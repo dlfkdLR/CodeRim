@@ -1,0 +1,528 @@
+{
+  "schema": 1,
+  "run": 45944451095,
+  "commit": "30f3c5db385da4fe9b49c442602da7463f415ec5",
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "platforms": {
+    "x64": {
+      "scanner": {
+        "job": 140325845624,
+        "result": "failure",
+        "logSha256": "6cc8a50f0c9d8c24bad63b0e3268462e00473b09053348cb6fe69e632dc18180",
+        "testArchiveSha256": "4e319296423ce5d8b09c08378fff3507ce7b27e2ec6cf31ab30fc169826cc953",
+        "failed": [
+          "Run product's .NET regression suite with the Rust host"
+        ],
+        "test": "CompanionFloatExportTests.ExactNumbersKeepTheReleasedEightMiBWriteBoundary",
+        "passed": 4660,
+        "total": 4661,
+        "error": "Framework-dependent test used current .NET10.0.15 default output to estimate the shipped 2.1.41 payload. On both archs the old length oracle over-counted 2 bytes when the exact exponent was serialized twice; expected 8388607 actual 8388605.",
+        "skipped": [
+          "Compare published WPF activity transitions and callbacks",
+          "Compare anonymous release selection and startup with the shipped Windows checker"
+        ]
+      },
+      "installer": {
+        "job": 140325845663,
+        "result": "failure",
+        "archive": {
+          "id": 15175120059,
+          "sha256": "7c5c690bc0105558633d3e234c0b54ad47ff6ccc60b09f10e6879a80751e0717",
+          "verifiedMembers": 339,
+          "bytes": 4687336
+        },
+        "logSha256": "4186557e0933fb04eaaef641133df20dee5c98534c56dc74f16454a6d80d9214",
+        "packageFileInventory": [
+          {
+            "name": "CodeRim-Windows-2.1.41-x64.zip",
+            "bytes": 150267977,
+            "sha256": "eeb2732dfe3685fcec2df60b29c14c60b961c27d9e05db03bc0cd3e1c79ff66c"
+          },
+          {
+            "name": "CodeRim-Windows-2.1.41-x64-Setup.msi",
+            "bytes": 142594048,
+            "sha256": "b19f242fd3fe92060f765b3cd74b501299282da54aabdb5389e96eb4ac5b565c"
+          },
+          {
+            "name": "CodeRim-Windows-2.1.41-x64.msix",
+            "bytes": 112121195,
+            "sha256": "04e771a912d2a54a4a0a8f698a3ff1c69d057ec9766f046624fb96f014a89a11"
+          }
+        ],
+        "completedMsiChecksBeforePublishedCheck": [
+          "signed-legacy-installation-rejected-before-write",
+          "initial-msi-install",
+          "injected-upgrade-failure-restores-binaries-registration-path-shortcut",
+          "installed-rust-cli-and-owned-compatibility-host",
+          "upgrade-current-version",
+          "downgrade-refused-without-changes",
+          "installed-native-ui-and-pinned-worker",
+          "uninstall-preserves-user-data-and-unrelated-path",
+          "portable-migration-failure-restores-files-path-shortcut",
+          "portable-migration-and-repair-keep-one-cli-path",
+          "portable-migration-uninstall-preserves-data-and-unrelated-path",
+          "public-2.1.11-msi-reproduces-duplicate-portable-path",
+          "public-2.1.11-failed-upgrade-restores-installation",
+          "public-2.1.11-upgrade-replaces-all-candidate-binaries",
+          "public-upgrade-uninstall-preserves-user-data-and-path"
+        ],
+        "publicMsiSha256": "1816cf6866cce5be8f626b5d85af1757ec890a8d9b8677f80a3385d602bf298d",
+        "publicUpgradePhases": [],
+        "steps": {
+          "Exercise MSI installation, rollback, repair and removal": "failure",
+          "Install, activate and remove the Store candidate": "skipped",
+          "Compare stable and candidate native WPF views": "success"
+        },
+        "publishedFailure": "On the released MSI installation, the script asserted all four exact powers had been formatted as the next double towards zero. It failed before the candidate upgrade or paired hashes were recorded.",
+        "separateNativeWpfFrame": {
+          "physicalPixelsCompared": true,
+          "physicalPixelsEqual": true,
+          "bothBlendChecksExact": true,
+          "compositorPixelsEqual": true
+        }
+      },
+      "standaloneCli": {
+        "id": 15173913646,
+        "archiveSha256": "86061d8011b94e3eb61368e832f2527b8e7cfc2a2facf6a712fbad17ba2aa9ef",
+        "members": 5,
+        "reportSha256": "776097086c48e7d8cc96d561a008c52916ec2422792db439709591870622cefa",
+        "binarySha256": "bc4cf936f6466d89a14a212ef748a3f9ceaa302acc64300dee95b6b5111a7bb9",
+        "counts": {
+          "native": 65,
+          "cases": 96,
+          "watch": 2
+        },
+        "selected": {
+          "native cost history usage json": {
+            "label": "native cost history usage json",
+            "status": 0,
+            "stdout": "8aa8283c62599fd6c33cfb4156e5f67b4b0b6613090515ce9e76201666f837f5",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "native cost history usage text": {
+            "label": "native cost history usage text",
+            "status": 0,
+            "stdout": "0adc6d60c7e4e04bc835d20236e5b068922709cec72dbc3a104a91b17526f6bc",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "native cost history limits json": {
+            "label": "native cost history limits json",
+            "status": 0,
+            "stdout": "23dc557155272bafeb86b87569688efeb5393055dae91e0558ec99defcca0413",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "native cost history limits text": {
+            "label": "native cost history limits text",
+            "status": 0,
+            "stdout": "d9066dcc1391d03f366fc821027b4d613c1fbb661287954c41e5c758d69002b6",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "native cost history tokens json": {
+            "label": "native cost history tokens json",
+            "status": 0,
+            "stdout": "8aec9019d8973cc33f2459675d592bc287c79372cc6bc1fa689fd680d5801a7b",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "native cost history tokens text": {
+            "label": "native cost history tokens text",
+            "status": 0,
+            "stdout": "3cccce04bea07856059913fc902eb7dc71aec5fb81e63c27abaea185074c9d04",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "native binary64 export": {
+            "label": "native binary64 export",
+            "status": 0,
+            "stdout": "dcfdaed5471b7384b608715cb8ce8f24b383c65d30a5f250ed78d699ca947d5a",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "typed binary64 export": {
+            "label": "typed binary64 export",
+            "status": 0,
+            "stdout": "7e85948ff135c64c2c0870060a0efbf34ae2203c31ad459b1f3cc1214f7ec5c8",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      }
+    },
+    "arm64": {
+      "scanner": {
+        "job": 140325845623,
+        "result": "failure",
+        "logSha256": "fd16b09805ede36fc58a93214f4b8441e7da1e90ccf6d7a8c5e6d4da8a7bdb23",
+        "testArchiveSha256": "5ca4c706165384a35e15739217e143a1d0c5f4878e3f00630ce707f90508aa2f",
+        "failed": [
+          "Run product's .NET regression suite with the Rust host"
+        ],
+        "test": "CompanionFloatExportTests.ExactNumbersKeepTheReleasedEightMiBWriteBoundary",
+        "passed": 4660,
+        "total": 4661,
+        "error": "Framework-dependent test used current .NET10.0.15 default output to estimate the shipped 2.1.41 payload. On both archs the old length oracle over-counted 2 bytes when the exact exponent was serialized twice; expected 8388607 actual 8388605.",
+        "skipped": [
+          "Compare published WPF activity transitions and callbacks",
+          "Compare anonymous release selection and startup with the shipped Windows checker"
+        ]
+      },
+      "installer": {
+        "job": 140325845773,
+        "result": "failure",
+        "archive": {
+          "id": 15174293581,
+          "sha256": "ecb25da5c4388b686ea56798677be42763c14196a99cf09b018b087105bfb7ac",
+          "verifiedMembers": 339,
+          "bytes": 4694190
+        },
+        "logSha256": "0f0dd1c811f38d31ad9eecfa55f3d2361912093f668a661909ed0b3ed4bd4246",
+        "packageFileInventory": [
+          {
+            "name": "CodeRim-Windows-2.1.41-arm64.zip",
+            "bytes": 141964441,
+            "sha256": "614bd3a86fb0c2ede367c0058612943edbbfafa9fc583868dc492b401e1549ab"
+          },
+          {
+            "name": "CodeRim-Windows-2.1.41-arm64-Setup.msi",
+            "bytes": 133648384,
+            "sha256": "74b550789156f7da73c5741433bcab56643391f0d804322e46242c7ac448e489"
+          },
+          {
+            "name": "CodeRim-Windows-2.1.41-arm64.msix",
+            "bytes": 105697901,
+            "sha256": "568632c71c938bf5773c1aa940f0e30455cf77aa01fa02eef3e45be5c1e43c09"
+          }
+        ],
+        "completedMsiChecksBeforePublishedCheck": [
+          "signed-legacy-installation-rejected-before-write",
+          "initial-msi-install",
+          "injected-upgrade-failure-restores-binaries-registration-path-shortcut",
+          "installed-rust-cli-and-owned-compatibility-host",
+          "upgrade-current-version",
+          "downgrade-refused-without-changes",
+          "installed-native-ui-and-pinned-worker",
+          "uninstall-preserves-user-data-and-unrelated-path",
+          "portable-migration-failure-restores-files-path-shortcut",
+          "portable-migration-and-repair-keep-one-cli-path",
+          "portable-migration-uninstall-preserves-data-and-unrelated-path",
+          "public-2.1.11-msi-reproduces-duplicate-portable-path",
+          "public-2.1.11-failed-upgrade-restores-installation",
+          "public-2.1.11-upgrade-replaces-all-candidate-binaries",
+          "public-upgrade-uninstall-preserves-user-data-and-path"
+        ],
+        "publicMsiSha256": "393302b1f679fdf1bf82147906c39eb4a045b2a70ed6b7cbb126cb0b0a401073",
+        "publicUpgradePhases": [],
+        "steps": {
+          "Exercise MSI installation, rollback, repair and removal": "failure",
+          "Install, activate and remove the Store candidate": "skipped",
+          "Compare stable and candidate native WPF views": "success"
+        },
+        "publishedFailure": "On the released MSI installation, the script asserted all four exact powers had been formatted as the next double towards zero. It failed before the candidate upgrade or paired hashes were recorded.",
+        "separateNativeWpfFrame": {
+          "physicalPixelsCompared": false,
+          "physicalPixelsEqual": null,
+          "bothBlendChecksExact": null,
+          "compositorPixelsEqual": true
+        }
+      },
+      "standaloneCli": {
+        "id": 15173699273,
+        "archiveSha256": "de852f55135fe293b7bac245d7eb3e513ee1116ac7dcd2c4c14cb0e35386c8ca",
+        "members": 5,
+        "reportSha256": "a31cd3ce6e2101b775f82aa2a3ef8d816dc4e0a4a7ed017173b03226bf6f3fa5",
+        "binarySha256": "8bb395a800f9cd83ce4896803c1805a620e2e0805c0432a20bd59abd4c898c3e",
+        "counts": {
+          "native": 65,
+          "cases": 96,
+          "watch": 2
+        },
+        "selected": {
+          "native cost history usage json": {
+            "label": "native cost history usage json",
+            "status": 0,
+            "stdout": "8aa8283c62599fd6c33cfb4156e5f67b4b0b6613090515ce9e76201666f837f5",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "native cost history usage text": {
+            "label": "native cost history usage text",
+            "status": 0,
+            "stdout": "a90b26bc97fc3cde23cb083750adbb57b88838e765ebe1d05703be248972d3b0",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "native cost history limits json": {
+            "label": "native cost history limits json",
+            "status": 0,
+            "stdout": "23dc557155272bafeb86b87569688efeb5393055dae91e0558ec99defcca0413",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "native cost history limits text": {
+            "label": "native cost history limits text",
+            "status": 0,
+            "stdout": "572f6b29edfa8c65fb9b8768e3cb883e2e3851cb46ec5c7839bf8127fff4fef1",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "native cost history tokens json": {
+            "label": "native cost history tokens json",
+            "status": 0,
+            "stdout": "8aec9019d8973cc33f2459675d592bc287c79372cc6bc1fa689fd680d5801a7b",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "native cost history tokens text": {
+            "label": "native cost history tokens text",
+            "status": 0,
+            "stdout": "5cfd70028ac5c0b53a867aa8f57537de708d4b85bff81a8f7c19873ae11f283f",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "native binary64 export": {
+            "label": "native binary64 export",
+            "status": 0,
+            "stdout": "dcfdaed5471b7384b608715cb8ce8f24b383c65d30a5f250ed78d699ca947d5a",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "typed binary64 export": {
+            "label": "typed binary64 export",
+            "status": 0,
+            "stdout": "e47d84ff80fb8cc67853b1b9649d55be38ef11e249a0c6bde1a13471661e7e2f",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      }
+    }
+  },
+  "downloadedRelease": {
+    "x64": {
+      "zipName": "CodeRim-Windows-2.1.41-x64.zip",
+      "zipSha256": "04152876246a9b1bfa266d0a51ea88dfd1a518e6cd7ad30cf8f8e37c8c86f41f",
+      "zipBytes": 152266293,
+      "cli": {
+        "installedPublishedExeSha256": "319b1cb7004a1cd558df214799206f25282c1b753f6b268f3e81024e460204a4",
+        "exeBytes": 85476168,
+        "bundleFormat": [
+          6,
+          0
+        ],
+        "manifestFiles": 185,
+        "runtimeConfig": {
+          "runtimeOptions": {
+            "tfm": "net10.0",
+            "includedFrameworks": [
+              {
+                "name": "Microsoft.NETCore.App",
+                "version": "10.0.15"
+              }
+            ],
+            "configProperties": {
+              "System.Reflection.Metadata.MetadataUpdater.IsSupported": false,
+              "System.Runtime.Serialization.EnableUnsafeBinaryFormatterSerialization": false
+            }
+          }
+        },
+        "runtimeLibraries": [],
+        "runtimeDlls": [
+          "System.Private.CoreLib.dll"
+        ]
+      },
+      "gui": {
+        "publishedGuiExeSha256": "504dc633338e9ddb796040e51fb300569fc2b5e68830704fc9c64850bb4b4d64",
+        "exeBytes": 81631335,
+        "bundleFormat": [
+          6,
+          0
+        ],
+        "manifestFiles": 467,
+        "runtimeConfig": {
+          "runtimeOptions": {
+            "tfm": "net10.0",
+            "includedFrameworks": [
+              {
+                "name": "Microsoft.NETCore.App",
+                "version": "10.0.15"
+              },
+              {
+                "name": "Microsoft.WindowsDesktop.App",
+                "version": "10.0.15"
+              }
+            ],
+            "configProperties": {
+              "System.Reflection.Metadata.MetadataUpdater.IsSupported": false,
+              "System.Runtime.Serialization.EnableUnsafeBinaryFormatterSerialization": false,
+              "CSWINRT_USE_WINDOWS_UI_XAML_PROJECTIONS": false
+            }
+          }
+        },
+        "runtimeLibraries": [],
+        "runtimeDlls": [
+          "System.Private.CoreLib.dll"
+        ]
+      },
+      "cliMatchesInstalledPublicSha256": "319b1cb7004a1cd558df214799206f25282c1b753f6b268f3e81024e460204a4"
+    },
+    "arm64": {
+      "zipName": "CodeRim-Windows-2.1.41-arm64.zip",
+      "zipSha256": "0e787a9787d2b81e24c575bd5d8c66b24392db13680c156778b1441ecb7af872",
+      "zipBytes": 143990124,
+      "cli": {
+        "installedPublishedExeSha256": "e4c865c960ece0ca2dda6ea2b2f04c56c9ad27d7103110cdea828f10fcb6dad4",
+        "exeBytes": 94323542,
+        "bundleFormat": [
+          6,
+          0
+        ],
+        "manifestFiles": 185,
+        "runtimeConfig": {
+          "runtimeOptions": {
+            "tfm": "net10.0",
+            "includedFrameworks": [
+              {
+                "name": "Microsoft.NETCore.App",
+                "version": "10.0.15"
+              }
+            ],
+            "configProperties": {
+              "System.Reflection.Metadata.MetadataUpdater.IsSupported": false,
+              "System.Runtime.Serialization.EnableUnsafeBinaryFormatterSerialization": false
+            }
+          }
+        },
+        "runtimeLibraries": [],
+        "runtimeDlls": [
+          "System.Private.CoreLib.dll"
+        ]
+      },
+      "gui": {
+        "publishedGuiExeSha256": "b1cc859f528cd725305b7199a93145fcbc5b2d9a4b9acca15e1408405a5a2130",
+        "exeBytes": 77223454,
+        "bundleFormat": [
+          6,
+          0
+        ],
+        "manifestFiles": 466,
+        "runtimeConfig": {
+          "runtimeOptions": {
+            "tfm": "net10.0",
+            "includedFrameworks": [
+              {
+                "name": "Microsoft.NETCore.App",
+                "version": "10.0.15"
+              },
+              {
+                "name": "Microsoft.WindowsDesktop.App",
+                "version": "10.0.15"
+              }
+            ],
+            "configProperties": {
+              "System.Reflection.Metadata.MetadataUpdater.IsSupported": false,
+              "System.Runtime.Serialization.EnableUnsafeBinaryFormatterSerialization": false,
+              "CSWINRT_USE_WINDOWS_UI_XAML_PROJECTIONS": false
+            }
+          }
+        },
+        "runtimeLibraries": [],
+        "runtimeDlls": [
+          "System.Private.CoreLib.dll"
+        ]
+      },
+      "cliMatchesInstalledPublicSha256": "e4c865c960ece0ca2dda6ea2b2f04c56c9ad27d7103110cdea828f10fcb6dad4"
+    }
+  },
+  "localRuntimeComparison": {
+    "10.0.12": {
+      "platform": "macOS arm64",
+      "originalTag": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+      "nativeWindows": false,
+      "samples": 7,
+      "inputs": 8,
+      "processesAcrossBothSides": 112,
+      "releasedBits": {
+        "cost": [
+          "0x1.fffffffffffffp-26",
+          "-0x1.fffffffffffffp-26",
+          "0x1.fffffffffffffp-959",
+          "-0x1.fffffffffffffp-959"
+        ],
+        "estimatedCost": [
+          "0x1.fffffffffffffp-26",
+          "-0x1.fffffffffffffp-26",
+          "0x1.fffffffffffffp-959",
+          "-0x1.fffffffffffffp-959"
+        ],
+        "usedPercent": [
+          "0x1.fffffffffffffp-26",
+          "0x1.fffffffffffffp-959"
+        ]
+      },
+      "rustBits": {
+        "cost": [
+          "0x1.0000000000000p-25",
+          "-0x1.0000000000000p-25",
+          "0x1.0000000000000p-958",
+          "-0x1.0000000000000p-958"
+        ],
+        "estimatedCost": [
+          "0x1.fffffffffffffp-26",
+          "-0x1.fffffffffffffp-26",
+          "0x1.fffffffffffffp-959",
+          "-0x1.fffffffffffffp-959"
+        ],
+        "usedPercent": [
+          "0x1.0000000000000p-25",
+          "0x1.0000000000000p-958"
+        ]
+      },
+      "publishedOutputSha256": "ace0bc5600068f75dce39243bad571edc22e1f5b8c44cdffb7f2afaff8200a94",
+      "correctedOutputSha256": "ff2257d13c8fcdefe495dcd0adc1be41090d978a780c75191a3917c9ff0b52da",
+      "candidateOutputSha256": "ff2257d13c8fcdefe495dcd0adc1be41090d978a780c75191a3917c9ff0b52da",
+      "receiptSha256": "35dde5ed822cf7dd58077d7532b65e8982d4dc1477dc0ef26ea89e7723168d2d"
+    },
+    "10.0.15": {
+      "platform": "macOS arm64",
+      "originalTag": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+      "nativeWindows": false,
+      "samples": 7,
+      "inputs": 8,
+      "processesAcrossBothSides": 112,
+      "releasedBits": {
+        "cost": [
+          "0x1.0000000000000p-25",
+          "-0x1.0000000000000p-25",
+          "0x1.0000000000000p-958",
+          "-0x1.0000000000000p-958"
+        ],
+        "estimatedCost": [
+          "0x1.fffffffffffffp-26",
+          "-0x1.fffffffffffffp-26",
+          "0x1.fffffffffffffp-959",
+          "-0x1.fffffffffffffp-959"
+        ],
+        "usedPercent": [
+          "0x1.0000000000000p-25",
+          "0x1.0000000000000p-958"
+        ]
+      },
+      "rustBits": {
+        "cost": [
+          "0x1.0000000000000p-25",
+          "-0x1.0000000000000p-25",
+          "0x1.0000000000000p-958",
+          "-0x1.0000000000000p-958"
+        ],
+        "estimatedCost": [
+          "0x1.fffffffffffffp-26",
+          "-0x1.fffffffffffffp-26",
+          "0x1.fffffffffffffp-959",
+          "-0x1.fffffffffffffp-959"
+        ],
+        "usedPercent": [
+          "0x1.0000000000000p-25",
+          "0x1.0000000000000p-958"
+        ]
+      },
+      "publishedOutputSha256": "ff2257d13c8fcdefe495dcd0adc1be41090d978a780c75191a3917c9ff0b52da",
+      "correctedOutputSha256": "ff2257d13c8fcdefe495dcd0adc1be41090d978a780c75191a3917c9ff0b52da",
+      "candidateOutputSha256": "ff2257d13c8fcdefe495dcd0adc1be41090d978a780c75191a3917c9ff0b52da",
+      "receiptSha256": "6d089c0d963b37466fd0a650dd8e931d0fe13616af8f715ae2d97e55cb0d79ac"
+    }
+  },
+  "scope": "The numeric differences seen in an initial macOS framework-dependent v2.1.41 source build on .NET 10.0.12 are not measurements of the shipped self-contained Windows CLI. The four installed candidate comparisons, WPF activity timing and release-selection checks were not executed to completion in this run. The published CLI and desktop bundle runtime metadata shown here are from official ZIPs; the CLI executable hash matches the public MSI installation on each architecture in run 45941997801. The exact-output and account-bounded standalone companion checks passed on both architectures before the two separate failures.",
+  "followup": {
+    "fixedInstalledProbe": "c31911a3a845b06a34ed723dcd1471b940779d8f",
+    "testCommonCause": "Relying on framework-dependent .NET 10.0.12 formatting as an unconditional proxy for the shipped .NET 10.0.15 serializer. The four signed binary64 powers require different behavior on those two runtimes.",
+    "oldMsiProbeSourceReproduced": "The old probe failed at line 99 on the tag source CLI under 10.0.15. The new probe checks exact and adjacent fields separately and records whole-output, stderr and status on both phases."
+  }
+}
