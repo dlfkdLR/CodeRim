@@ -24,7 +24,14 @@ public sealed class CompanionFloatExportTests
         try
         {
             var path = Path.Combine(directory.FullName, "snapshot.json");
-            CompanionFile.Write(new CompanionSnapshot(1, DateTimeOffset.UnixEpoch, [provider]), path);
+            var snapshot = new CompanionSnapshot(1, DateTimeOffset.UnixEpoch, [provider]);
+            CompanionFile.Write(snapshot, path);
+            var stockBytes = JsonSerializer.SerializeToUtf8Bytes(snapshot, CompanionFile.JsonOptions);
+            var stockBoundary = JsonSerializer.Deserialize<double>(JsonSerializer.Serialize(boundary));
+            if (stockBoundary == boundary)
+                Assert.Equal(stockBytes, File.ReadAllBytes(path));
+            else
+                Assert.Equal(stockBytes.Length, new FileInfo(path).Length);
             var restored = Assert.Single(CompanionFile.Read(path).Providers);
             foreach (var actual in new[] { restored.Limits, restored.CachedLimits! })
             {
@@ -34,8 +41,7 @@ public sealed class CompanionFloatExportTests
                 Assert.Equal(expected, actual.CostUsage!.Entries.Select(row => BitConverter.DoubleToInt64Bits(row.Cost!.Value)));
                 Assert.Equal(expected, actual.CostUsage.Entries.Select(row => BitConverter.DoubleToInt64Bits(row.EstimatedCost!.Value)));
             }
-            // Other numbers keep the public serializer's spelling, including the
-            // adjacent value that the released CLI printed for the boundary itself.
+            // Adjacent values keep the active runtime's original spelling.
             var adjacent = Math.BitDecrement(boundary);
             Assert.Equal(JsonSerializer.Serialize(adjacent), JsonSerializer.Serialize(adjacent, CompanionFile.ExportJsonOptions));
         }
@@ -50,12 +56,7 @@ public sealed class CompanionFloatExportTests
         var reading = new ProviderReading("codex", ReadingState.Ready, [new LimitWindow("quota", "Quota", value)]);
         var provider = new CompanionProvider("codex", "x", true, null, reading);
         var snapshot = new CompanionSnapshot(1, DateTimeOffset.UnixEpoch, [provider]);
-        // v2.1.41 emitted the same token for the exact value and the double below it.
-        // Newer .NET runtimes distinguish them. Size the fixture using the released spelling.
-        var releasedWindow = reading.Windows[0] with { UsedPercent = Math.BitDecrement(value) };
-        var releasedProvider = provider with { Limits = reading with { Windows = [releasedWindow] } };
-        var releasedSnapshot = snapshot with { Providers = [releasedProvider] };
-        var initialLength = JsonSerializer.SerializeToUtf8Bytes(releasedSnapshot, CompanionFile.JsonOptions).Length;
+        var initialLength = JsonSerializer.SerializeToUtf8Bytes(snapshot, CompanionFile.JsonOptions).Length;
         var directory = Directory.CreateTempSubdirectory("coderim-cost-size-");
         try
         {

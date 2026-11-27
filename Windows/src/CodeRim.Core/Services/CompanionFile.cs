@@ -32,31 +32,40 @@ public static class CompanionFile
     public static JsonSerializerOptions JsonOptions { get; } = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         WriteIndented = true, Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) } };
 
-    public static JsonSerializerOptions ExportJsonOptions { get; } = ExportOptions(compact: false);
-    private static JsonSerializerOptions SnapshotWriteOptions { get; } = ExportOptions(compact: true);
-
-    private static JsonSerializerOptions ExportOptions(bool compact) => new(JsonOptions) {
-        Converters = { new RoundTripDoubleConverter(compact) }
-    };
+    public static JsonSerializerOptions ExportJsonOptions => RoundTripDoubleConverter.Export;
+    private static JsonSerializerOptions SnapshotWriteOptions => RoundTripDoubleConverter.Disk;
 
     private sealed class RoundTripDoubleConverter(bool compact) : JsonConverter<double>
     {
+        private static readonly bool RepairAt25 = LosesPrecision(Math.ScaleB(1, -25));
+        private static readonly bool RepairAt958 = LosesPrecision(Math.ScaleB(1, -958));
+        internal static readonly JsonSerializerOptions Export = Options(compact: false);
+        internal static readonly JsonSerializerOptions Disk = Options(compact: true);
+
+        private static bool LosesPrecision(double magnitude) =>
+            JsonSerializer.Deserialize<double>(JsonSerializer.SerializeToUtf8Bytes(magnitude)) != magnitude;
+
+        // The published Windows 2.1.41 runtime writes both boundaries exactly.
+        // Older source-build runtimes need a converter for any boundary they round away.
+        private static JsonSerializerOptions Options(bool compact) =>
+            RepairAt25 || RepairAt958
+                ? new(JsonOptions) { Converters = { new RoundTripDoubleConverter(compact) } }
+                : JsonOptions;
+
         public override double Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
             => reader.GetDouble();
 
         public override void Write(Utf8JsonWriter writer, double value, JsonSerializerOptions options)
         {
-            // .NET 10's default JSON spellings for ±2^-25 and ±2^-958 read back
-            // as the adjacent double nearer zero. Preserve the input bits on export.
             var magnitude = BitConverter.DoubleToUInt64Bits(Math.Abs(value));
             var text = magnitude switch
             {
-                0x3e60_0000_0000_0000 => compact ? "29802322387695312E-24" : "2.9802322387695312E-08",
-                0x0410_0000_0000_0000 => compact ? "41045368012983762E-305" : "4.1045368012983762E-289",
+                0x3e60_0000_0000_0000 when RepairAt25 => compact ? "29802322387695312E-24" : "2.9802322387695312E-08",
+                0x0410_0000_0000_0000 when RepairAt958 => compact ? "41045368012983762E-305" : "4.1045368012983762E-289",
                 _ => null
             };
             // Integral coefficients keep snapshot bytes the same length as the
-            // release spelling, including at the 8 MiB atomic-write limit.
+            // older runtime spelling, including at the 8 MiB atomic-write limit.
             if (text is null)
                 writer.WriteNumberValue(value);
             else
