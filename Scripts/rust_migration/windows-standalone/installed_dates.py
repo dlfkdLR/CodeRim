@@ -15,6 +15,8 @@ p.add_argument("--cli", type=Path, required=True)
 p.add_argument("--writer-snapshot", type=Path, required=True)
 p.add_argument("--output", type=Path, required=True)
 p.add_argument("--published", type=Path)
+p.add_argument("--source-runtime-10-0-12", action="store_true",
+               help="compare a local v2.1.41 source build on .NET 10.0.12; the shipped MSI uses 10.0.15")
 args = p.parse_args()
 source = args.writer_snapshot.read_text(encoding="utf-8-sig")
 quota = json.loads(source)
@@ -60,7 +62,8 @@ def corrected_release_bytes(released):
     return corrected
 
 
-proof = {"executableSha256": hashlib.sha256(args.cli.read_bytes()).hexdigest(), "cases": {}}
+source_runtime = ".NET 10.0.12 source" if args.source_runtime_10_0_12 else "shipped MSI (.NET 10.0.15)"
+proof = {"reference": source_runtime, "executableSha256": hashlib.sha256(args.cli.read_bytes()).hexdigest(), "cases": {}}
 with tempfile.TemporaryDirectory(prefix="coderim-installed-dates-") as directory:
     path = Path(directory) / "input.json"
     for name, contents, output_format in [
@@ -98,19 +101,15 @@ with tempfile.TemporaryDirectory(prefix="coderim-installed-dates-") as directory
                 amounts = [row["cost"] for row in costs]
                 estimates = [row["estimatedCost"] for row in costs]
                 quota_values = [window["usedPercent"] for window in limits["windows"]]
-                if args.published:
-                    assert amounts == signed_boundaries, amounts
-                else:
-                    # Observe the original executable. Its bundled runtime may already
-                    # preserve some or all of the four values; no other change is valid.
-                    for actual, exact, neighbor in zip(amounts, signed_boundaries, neighbors, strict=True):
-                        assert actual in (exact, neighbor), (actual, exact, neighbor)
+                legacy_source = args.source_runtime_10_0_12 and not args.published
+                assert amounts == (neighbors if legacy_source else signed_boundaries), amounts
                 assert estimates == neighbors, estimates
                 assert quota_values == amounts[::2], quota_values
                 observed_values = {field: [value.hex() for value in values] for field, values in
                                    (("cost", amounts), ("estimatedCost", estimates), ("usedPercent", quota_values))}
                 if not args.published:
-                    expected_digest = hashlib.sha256(corrected_release_bytes(process.stdout)).hexdigest()
+                    expected_bytes = corrected_release_bytes(process.stdout) if legacy_source else process.stdout
+                    expected_digest = hashlib.sha256(expected_bytes).hexdigest()
             digests.add(hashlib.sha256(process.stdout).hexdigest())
         assert len(digests) == 1
         proof["cases"][name] = {"inputSha256": hashlib.sha256(payload).hexdigest(), "outputSha256": digests.pop(),
@@ -124,9 +123,10 @@ with tempfile.TemporaryDirectory(prefix="coderim-installed-dates-") as directory
 
 if args.published:
     published = json.loads(args.published.read_text(encoding="utf-8"))
+    assert published["reference"] == source_runtime, "Reference runtime differs between phases"
     for name, result in proof["cases"].items():
         for key in ("inputSha256", "outputSha256", "exitCode", "stderrSha256"):
-            expected_key = "correctedOutputSha256" if name == "exactBoundaries" and key == "outputSha256" else key
+            expected_key = "correctedOutputSha256" if args.source_runtime_10_0_12 and name == "exactBoundaries" and key == "outputSha256" else key
             assert result[key] == published["cases"][name][expected_key], f"{name} {key} differs from the installed public MSI"
     proof = {"comparison": "Seven fresh CLI processes per input in separate installed MSI phases.",
              "published": published, "candidate": proof}
