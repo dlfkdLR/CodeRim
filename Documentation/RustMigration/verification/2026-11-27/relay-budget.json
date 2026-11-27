@@ -474,7 +474,7 @@
   },
   "formalGate": {
     "decision": "REJECT",
-    "cause": "Both isolated package snapshots omit the repository-level Tests/Fixtures/mobile-snapshot-v1.json needed by the existing npm check. Independent review was not imported without operator TTY attestation."
+    "cause": "Both isolated package snapshots omit the repository-level Tests/Fixtures/mobile-desktop-v2141.json needed by the existing npm check. Independent review was not imported without operator TTY attestation."
   },
   "performanceVerdict": "INCONCLUSIVE. The synthetic accounting loop regresses and full request CPU varies by workload. Daily quota and row equivalence verified. No live production or release gate claimed."
 }
