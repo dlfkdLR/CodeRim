@@ -23,6 +23,8 @@ mod claude_json;
 mod claude_transcript_status;
 #[cfg(target_os = "macos")]
 mod codex_activity_session;
+#[cfg(any(target_os = "macos", test))]
+mod codex_import_ledger;
 #[cfg(target_os = "macos")]
 mod companion_export;
 #[cfg(target_os = "macos")]
@@ -42,7 +44,7 @@ mod glyph_points;
 mod json_compat;
 #[cfg(target_os = "macos")]
 mod line_breaks;
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", test))]
 mod log_timestamp;
 #[cfg(any(target_os = "ios", target_os = "macos", test))]
 mod mobile;
@@ -172,6 +174,7 @@ impl From<TokenUsage> for RawUsage {
 }
 
 #[repr(C)]
+#[derive(Clone, Copy, Default)]
 pub struct RawState<T> {
     high_water: RawUsage,
     at: T,
@@ -181,6 +184,7 @@ pub struct RawState<T> {
 }
 
 #[repr(C)]
+#[derive(Clone, Copy, Default)]
 pub struct RawObservation<T> {
     cumulative: RawUsage,
     last: RawUsage,

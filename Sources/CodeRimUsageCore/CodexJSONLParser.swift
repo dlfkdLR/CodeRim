@@ -55,16 +55,28 @@ package struct CodexJSONLParser: Sendable {
     private static let maximumPathLength = 4_096
 
     package func parse(_ line: Data) -> CodexParsedLine {
-        guard !line.isEmpty else { return .ignored }
-        guard line.count <= Self.maximumLineBytes else {
-            return .malformed("line exceeds the 1 MiB safety limit")
-        }
-
 #if CODERIM_RUST_ACCOUNTING
         if let token = RustCodexTokenParser.parse(line, parseTimestamp: parseTimestamp) {
             return token
         }
 #endif
+        return parseFoundation(line)
+    }
+
+    #if CODERIM_RUST_ACCOUNTING
+    package func parseForLedger(_ line: Data, state: inout cr_codex_ledger)
+        -> (line: CodexParsedLine, effect: cr_codex_ledger_effect?, at: Double) {
+        let (parsed, effect, at) = RustCodexTokenParser.parseForLedger(line, state: &state, parseTimestamp: parseTimestamp)
+        return (parsed ?? parseFoundation(line), effect, at)
+    }
+    #endif
+
+    private func parseFoundation(_ line: Data) -> CodexParsedLine {
+        guard !line.isEmpty else { return .ignored }
+        guard line.count <= Self.maximumLineBytes else {
+            return .malformed("line exceeds the 1 MiB safety limit")
+        }
+
         let object: Any
         do {
             object = try JSONSerialization.jsonObject(with: line)

@@ -2,7 +2,7 @@
 import CCodeRimAccounting
 import Foundation
 
-enum RustUsageNormalizer {
+package enum RustUsageNormalizer {
     static func normalize(
         _ observation: CodexTokenObservation,
         state: UsageNormalizationState
@@ -32,32 +32,8 @@ enum RustUsageNormalizer {
 
     private static func normalizeFull(_ observation: CodexTokenObservation,
                                       state: UsageNormalizationState) -> UsageNormalizationResult {
-        let highWater = pack(state.cumulativeHighWaterMark)
-        let last = pack(observation.lastUsage)
-        let cumulative = pack(observation.cumulativeUsage)
-        let priorDate: (at: Double, present: Int64)
-        if let date = state.lastObservedAt {
-            priorDate = (date.timeIntervalSinceReferenceDate, 1)
-        } else {
-            priorDate = (0, 0)
-        }
-        let previous = cr_state(
-            high_water: highWater.raw,
-            at: priorDate.at,
-            has_high_water: highWater.present,
-            has_at: priorDate.present,
-            quality: qualityCode(state.quality)
-        )
-        let sample = cr_observation(
-            cumulative: cumulative.raw,
-            last: last.raw,
-            at: observation.occurredAt.timeIntervalSinceReferenceDate,
-            has_cumulative: cumulative.present,
-            has_last: last.present
-        )
-        let result = cr_normalize_apple(previous, sample)
-        guard let quality = decodeQuality(result.state.quality),
-              diagnostics.indices.contains(Int(result.diagnostic)) else {
+        let result = cr_normalize_apple(pack(state), pack(observation))
+        guard let next = unpack(result.state), diagnostics.indices.contains(Int(result.diagnostic)) else {
             var failed = state
             failed.quality = .error
             return UsageNormalizationResult(delta: nil, state: failed,
@@ -65,13 +41,31 @@ enum RustUsageNormalizer {
         }
         return UsageNormalizationResult(
             delta: result.has_delta == 0 ? nil : unpack(result.delta),
-            state: UsageNormalizationState(
-                cumulativeHighWaterMark: result.state.has_high_water == 0 ? nil : unpack(result.state.high_water),
-                lastObservedAt: result.state.has_at == 0 ? nil : Date(timeIntervalSinceReferenceDate: result.state.at),
-                quality: quality
-            ),
+            state: next,
             diagnostic: diagnostics[Int(result.diagnostic)]
         )
+    }
+
+    package static func pack(_ state: UsageNormalizationState) -> cr_state {
+        let highWater = pack(state.cumulativeHighWaterMark)
+        return cr_state(high_water: highWater.raw, at: state.lastObservedAt?.timeIntervalSinceReferenceDate ?? 0,
+                        has_high_water: highWater.present, has_at: state.lastObservedAt == nil ? 0 : 1,
+                        quality: qualityCode(state.quality))
+    }
+
+    package static func pack(_ observation: CodexTokenObservation) -> cr_observation {
+        let cumulative = pack(observation.cumulativeUsage)
+        let last = pack(observation.lastUsage)
+        return cr_observation(cumulative: cumulative.raw, last: last.raw,
+                              at: observation.occurredAt.timeIntervalSinceReferenceDate,
+                              has_cumulative: cumulative.present, has_last: last.present)
+    }
+
+    package static func unpack(_ state: cr_state) -> UsageNormalizationState? {
+        guard let quality = decodeQuality(state.quality) else { return nil }
+        return UsageNormalizationState(cumulativeHighWaterMark: state.has_high_water == 0 ? nil : unpack(state.high_water),
+                                       lastObservedAt: state.has_at == 0 ? nil : Date(timeIntervalSinceReferenceDate: state.at),
+                                       quality: quality)
     }
 
     private static func pack(_ usage: TokenUsage?) -> (raw: cr_usage, present: Int64) {
@@ -85,7 +79,7 @@ enum RustUsageNormalizer {
         return (raw, 1)
     }
 
-    private static func unpack(_ usage: cr_usage) -> TokenUsage {
+    package static func unpack(_ usage: cr_usage) -> TokenUsage {
         TokenUsage(inputTokens: usage.input, cachedInputTokens: usage.cached,
                    cacheWriteInputTokens: usage.has_written == 0 ? nil : usage.written,
                    outputTokens: usage.output)

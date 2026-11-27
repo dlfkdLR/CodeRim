@@ -34,6 +34,18 @@ extern "C" {
 /* Uses the same borrowed-buffer contract. A zero-length metadata span is absent.
    All offsets refer to bytes within this call's input; no pointer is retained. */
 cr_codex_event cr_parse_codex_event(const uint8_t *bytes, size_t length);
+#ifdef __APPLE__
+typedef struct {
+    cr_codex_event event;
+    cr_codex_ledger_effect effect;
+    double at;
+    uint8_t reduced;
+} cr_parsed_ledger_event;
+/* Same bounded input contract. An accepted token updates the exclusively borrowed
+   ledger. Other records retain the original event and leave the ledger intact. */
+cr_parsed_ledger_event cr_parse_codex_ledger_event(cr_codex_ledger *state, const uint8_t *bytes,
+                                                   size_t length, int64_t high_context_threshold);
+#endif
 /* Borrow non-overlapping buffers for this call. Write at most capacity LF positions
    relative to input, stopping once the output is full. Does not retain either pointer. */
 size_t cr_jsonl_line_breaks(const uint8_t *bytes, size_t length, size_t *output, size_t capacity);

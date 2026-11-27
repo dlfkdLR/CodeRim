@@ -21,6 +21,27 @@ pub struct RawTokenJson {
     timestamp_length: usize,
 }
 
+#[cfg(any(target_os = "macos", test))]
+impl RawTokenJson {
+    pub(super) fn observation(
+        &self,
+        line: &[u8],
+    ) -> Option<(super::RawObservation<f64>, Option<i64>)> {
+        let end = self.timestamp_offset.checked_add(self.timestamp_length)?;
+        let at = super::log_timestamp::parse(line.get(self.timestamp_offset..end)?, false)?;
+        Some((
+            super::RawObservation {
+                cumulative: self.cumulative,
+                last: self.last,
+                at,
+                has_cumulative: self.has_cumulative,
+                has_last: self.has_last,
+            },
+            (self.has_ordinal != 0).then_some(self.ordinal),
+        ))
+    }
+}
+
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Event<'a> {
@@ -205,7 +226,7 @@ pub(super) fn parse(bytes: &[u8]) -> Option<RawTokenJson> {
 pub(super) unsafe fn decode_borrowed<T: Default>(
     bytes: *const u8,
     length: usize,
-    decode: fn(&[u8]) -> Option<T>,
+    decode: impl FnOnce(&[u8]) -> Option<T>,
 ) -> T {
     if bytes.is_null() || length == 0 || length > MAX_LINE {
         return T::default();

@@ -9,7 +9,7 @@ fn two(bytes: &[u8], at: usize) -> Option<u32> {
     (a <= 9 && b <= 9).then(|| u32::from(a) * 10 + u32::from(b))
 }
 
-fn parse(bytes: &[u8], milliseconds: bool) -> Option<f64> {
+pub(super) fn parse(bytes: &[u8], milliseconds: bool) -> Option<f64> {
     if !(20..=35).contains(&bytes.len())
         || bytes[4] != b'-'
         || bytes[7] != b'-'

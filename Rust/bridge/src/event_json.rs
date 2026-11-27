@@ -61,6 +61,13 @@ pub struct ParsedEvent {
     metadata: Metadata,
 }
 
+#[cfg(any(target_os = "macos", test))]
+impl ParsedEvent {
+    pub(super) fn token(&self) -> Option<&RawTokenJson> {
+        matches!(self.kind, EventKind::Token).then_some(&self.token)
+    }
+}
+
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Event<'a> {
@@ -151,7 +158,7 @@ fn metadata(bytes: &[u8]) -> Option<ParsedEvent> {
     })
 }
 
-fn parse_event(line: &[u8]) -> Option<ParsedEvent> {
+pub(super) fn parse_event(line: &[u8]) -> Option<ParsedEvent> {
     // Large unknown payloads should go straight to Foundation. An 8 KiB prefix
     // fits the entire bounded metadata record (including the 4096-byte cwd).
     // A miss on a larger variant only forgoes this optimization.

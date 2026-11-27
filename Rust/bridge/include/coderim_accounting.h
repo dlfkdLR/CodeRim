@@ -62,6 +62,26 @@ typedef struct {
 extern "C" {
 #endif
 #ifdef __APPLE__
+/* Foundation reference seconds are used for accounting comparisons. The two
+   session/task start seconds are Unix seconds for the historical floor test. */
+typedef struct {
+    cr_state counters;
+    int64_t boundary, images;
+    double started, cutoff;
+    uint8_t has_boundary, has_started, has_cutoff, inherits, replay_complete;
+} cr_codex_ledger;
+enum { CR_LEDGER_METADATA, CR_LEDGER_TASK, CR_LEDGER_CONTEXT, CR_LEDGER_IMAGES, CR_LEDGER_TOKEN, CR_LEDGER_MALFORMED };
+typedef struct {
+    cr_observation sample;
+    int64_t ordinal, images, high_context_threshold;
+    double started;
+    uint8_t kind, has_ordinal, has_started, inherits, at_source_start, has_session, loaded_session_matches;
+} cr_codex_ledger_record;
+enum { CR_LEDGER_NONE, CR_LEDGER_REPLACE_METADATA, CR_LEDGER_MERGE_CONTEXT, CR_LEDGER_APPEND_EVENT, CR_LEDGER_APPEND_EVIDENCE };
+typedef struct { cr_usage delta; int32_t action, pricing; uint8_t reload_counters; } cr_codex_ledger_effect;
+/* Types are flat by-value projections. Only the caller's exclusive in-out state
+   is updated. The host materializes requested strings, evidence and DB events. */
+cr_codex_ledger_effect cr_codex_ledger_consume(cr_codex_ledger *state, cr_codex_ledger_record row);
 typedef struct {
     int32_t status;
     cr_usage today, week, month, all_time;
