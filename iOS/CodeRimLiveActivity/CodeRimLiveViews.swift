@@ -388,6 +388,20 @@ private struct IslandGlyph: Shape {
         var path = Path()
         for loop in outline {
             guard let first = loop.first else { continue }
+            #if CODERIM_RUST_ISLAND_GLYPH
+            let projected = [CGPoint](unsafeUninitializedCapacity: loop.count) { buffer, count in
+                let success = loop.withUnsafeBufferPointer {
+                    cr_project_glyph_points($0.baseAddress, buffer.baseAddress, loop.count,
+                                            rect.minX, rect.minY, rect.width, rect.height)
+                }
+                count = success != 0 ? loop.count : 0
+            }
+            if !projected.isEmpty {
+                path.addLines(projected)
+                path.closeSubpath()
+                continue
+            }
+            #endif
             path.move(to: CGPoint(x: rect.minX + first.x * rect.width, y: rect.minY + first.y * rect.height))
             for point in loop.dropFirst() {
                 path.addLine(to: CGPoint(x: rect.minX + point.x * rect.width, y: rect.minY + point.y * rect.height))

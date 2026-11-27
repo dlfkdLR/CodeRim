@@ -36,6 +36,8 @@ mod event_json;
 mod github_device_policy;
 #[cfg(target_os = "macos")]
 mod glyph_path;
+#[cfg(target_vendor = "apple")]
+mod glyph_points;
 #[cfg(target_os = "macos")]
 mod json_compat;
 #[cfg(target_os = "macos")]

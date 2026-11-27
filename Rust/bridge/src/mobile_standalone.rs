@@ -7,6 +7,7 @@ use core::panic::PanicInfo;
 use core::ptr;
 
 mod digest_text;
+mod glyph_points;
 mod mobile;
 
 unsafe extern "C" {

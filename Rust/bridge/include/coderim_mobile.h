@@ -1,6 +1,9 @@
 #ifndef CODERIM_MOBILE_H
 #define CODERIM_MOBILE_H
 
+#if defined(__APPLE__)
+#include "coderim_glyph_points.h"
+#endif
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
