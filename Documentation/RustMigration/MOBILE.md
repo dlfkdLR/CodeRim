@@ -1,12 +1,21 @@
 # Mobile provider selection and Live Activity ordering
 
-The iOS app uses the same provider selection with and without the optional Rust archive. It keeps connected options in relay order, then appends a placeholder for each saved provider missing from the list. An empty selection means all connected providers. Enabling one appends it if absent. Disabling one removes every equal ID. The resulting explicit list must contain 1 through 100 entries. Swift assigns temporary integers using its native String equality and maps returned indices to the original strings, preserving their UTF-8 spelling and display names.
+The iOS app builds the Rust provider-selection policy from source by default. It keeps connected options in relay order, then appends a placeholder for each saved provider missing from the list. An empty selection means all connected providers. Enabling one appends it if absent. Disabling one removes every equal ID. The resulting explicit list must contain 1 through 100 entries. Swift assigns temporary integers using its native String equality and maps returned indices to the original strings, preserving their UTF-8 spelling and display names.
 
 The app and Live Activity extension also share the state replacement policy. The first difference in view revision, data version, or evaluation time wins. The evaluation comparison applies when both states include that field. Otherwise the stale deadline decides, accepting ties. Rust receives the four version fields and a presence flag. Rendering, relay communication, app settings serialization, and ActivityKit updates are handled by their existing Swift owners.
 
-## Build the optional iOS variant
+## Build the iPhone app and Live Activity
 
-The Xcode project uses Swift by default. From the repository root, build the existing Rust bridge for the iOS 17.2 deployment target. The two simulator archives produce one file that works for Apple Silicon and Intel simulator builds.
+Install the three Rust targets listed in [the iPhone build instructions](../../iOS/README.md). An ordinary Xcode build compiles the mobile policy archive for the selected SDK and architectures and links it into the app and embedded extension. For example, build the unsigned device binary with:
+
+```sh
+xcodebuild -project iOS/CodeRimMobile.xcodeproj -scheme CodeRimMobile \
+  -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+```
+
+The app uses Rust to reconcile incoming snapshots with displayed Live Activities, decide when to follow tasks and retry push registration, and encode the ActivityKit token. Swift keeps the native UI, ActivityKit calls, Keychain access and HTTP requests. Signing the app for a physical iPhone requires the existing provisioning setup.
+
+To supply a prebuilt archive, build the shared Rust bridge from the repository root for iOS 17.2. The two simulator archives below cover Apple Silicon and Intel simulator builds.
 
 ```sh
 rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
@@ -22,7 +31,7 @@ lipo -create \
   -output "$CARGO_TARGET_DIR/libcoderim_mobile_simulator.a"
 ```
 
-Pass the SDK-specific archive and `iOS/Config/RustMobile.xcconfig` to the same scheme for the app and its embedded extension. For a device build:
+Pass the SDK-specific archive to the same scheme for the app and its embedded extension. For a device build:
 
 ```sh
 xcodebuild -project iOS/CodeRimMobile.xcodeproj -scheme CodeRimMobile \
@@ -41,9 +50,9 @@ xcodebuild -project iOS/CodeRimMobile.xcodeproj -scheme CodeRimMobileUnitTests \
   -parallel-testing-enabled NO test
 ```
 
-Omitting the xcconfig and archive builds the original Swift paths. The same XCTest suite covers provider order, duplicate and canonically equivalent identifiers, the explicit selection limit, retained relay wire data, and stale or overlapping activity updates.
+The project already sets the mobile xcconfig on the app and extension. Omitting the archive override selects the source-built Rust library. Use the preserved v2.1.41 checkout for the original Swift app. The XCTest suite covers provider order, duplicate and canonically equivalent identifiers, the explicit selection limit, retained relay wire data, and stale or overlapping activity updates.
 
-## Local compatibility findings
+## Initial optional-build comparison
 
 Using the original v2.1.41 app model and shared state, the default Swift candidate, and the opt-in Rust candidate, the host differential compared 920 selection operations and 5,000 Live Activity update pairs. The option IDs, names, requested updates or rejections, and state ordering decisions were byte-identical. The combined result SHA-256 was `1a76014821ddd4b3d5ccdfafe7f9087fe72814238efd1da5b4aa547ce4a9c58c`. Inputs included duplicate and canonically equivalent identifiers, empty and oversized selections, absent timestamps, tied revisions, and nonfinite directly constructed timestamps.
 
