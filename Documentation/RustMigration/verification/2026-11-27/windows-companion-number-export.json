@@ -1,4 +1,18 @@
 {
+  "artifactScope": {
+    "localReference": "In this early comparison, public and release refer to the v2.1.41 source rebuilt on the stated .NET 10.0.12 host. Its four lossy outputs do not describe the published Windows MSIs.",
+    "shippedReference": "Both published CLI and GUI executables include .NET 10.0.15. See windows-30f3-native.json for archived payload identity.",
+    "runtime15Corpus": {
+      "runtime": "10.0.15",
+      "inputCount": 616496,
+      "inputSha256": "6e4565e7c35a6232cbd12707cb4ae50a63edb1734ab6dcf88caad882c83e7976",
+      "textDifferences": 0,
+      "firstDifferences": [],
+      "deserialization": [
+        "checked 616496 publicChanges 0"
+      ]
+    }
+  },
   "source": {
     "reference": "14c332b30fd35cd266b40a4f9384b4b065b63707",
     "text": "ceb35099",
