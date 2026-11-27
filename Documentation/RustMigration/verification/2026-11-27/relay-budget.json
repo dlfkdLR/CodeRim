@@ -1,0 +1,480 @@
+{
+  "product": "ebe5033d",
+  "qa": "df97ccbe",
+  "before": "3bc3e990",
+  "platform": "Apple Silicon macOS, Node 24 / local workerd SQLite. All traffic loopback and all records synthetic.",
+  "wasmBytes": {
+    "before": 6691,
+    "after": 7416
+  },
+  "nodeSuite": {
+    "tests": 105,
+    "passed": 105
+  },
+  "nodeSQLite": {
+    "environments": [
+      "v2.1.41",
+      "JavaScript",
+      "Rust"
+    ],
+    "restores": 41,
+    "frames": 492,
+    "calls": {
+      "budget_count": 389,
+      "budget_record": 389,
+      "budget_level": 2722,
+      "budget_reserve": 389
+    },
+    "digest": "d5c58ebd0e114e41f0522378da455625592109efef4f0cc676817e976603f8aa"
+  },
+  "workerSQLite": {
+    "cases": "c6950880df5197b82c2766249e0f659a5bae1d48bddb08f77fe95711fd07925f",
+    "frames": 492,
+    "events": "792bd9410b3a2d0630a28f26f1d68a841f766089be84e8aac1ec3f97dcafe822",
+    "count": 96,
+    "n": 10000,
+    "routes": {
+      "previous": [
+        32.444580000001224,
+        32.64249999999947,
+        30.53041000000121,
+        42.36540999999988,
+        30.364589999999225,
+        29.965830000001006,
+        30.981669999998758,
+        32.5583400000005,
+        30.87041999999883,
+        31.977919999999358,
+        44.733340000000226,
+        32.5324999999998,
+        33.780420000000504,
+        33.21916999999985,
+        28.851669999999103,
+        30.507920000000013,
+        46.897919999998976,
+        31.879579999999805,
+        30.5337499999996
+      ],
+      "candidate": [
+        34.96792000000141,
+        33.71165999999903,
+        31.660839999999553,
+        35.063749999999345,
+        42.672090000000935,
+        29.699580000001333,
+        30.647910000000138,
+        28.527090000000044,
+        32.970000000000255,
+        30.832080000000133,
+        43.27915999999959,
+        31.012499999999363,
+        54.780419999999594,
+        33.63207999999986,
+        31.430840000000444,
+        29.960000000000946,
+        46.42708000000084,
+        31.741660000000138,
+        30.958330000000842
+      ]
+    },
+    "unit": "microseconds per two counts, one level and amortized SQLite writes",
+    "timings": {
+      "previous": [
+        0.7940540999999939,
+        0.7366459000000077,
+        0.6915791000000127,
+        0.690629100000001,
+        0.7064750000000004,
+        0.7210084000000052,
+        0.6706750000000057,
+        0.6878875000000108,
+        0.6564791999999897,
+        0.6753791000000092,
+        0.694074999999998
+      ],
+      "candidate": [
+        0.8511458999999831,
+        0.8587792000000036,
+        0.7708082999999988,
+        0.7150041999999985,
+        0.7475750000000062,
+        0.7041958000000023,
+        0.7085415999999896,
+        0.6930374999999913,
+        0.7128124999999954,
+        0.718487499999992,
+        0.7978333000000021
+      ]
+    }
+  },
+  "cpuProfile": {
+    "normal/health": {
+      "observations": 9,
+      "operationsPerBatch": 24,
+      "responsesAndRowsEqualInEveryPair": true,
+      "cpuUs": {
+        "previousMedian": 821.6684029166667,
+        "candidateMedian": 875.4670137499994,
+        "pairedMedianChange": 73.93402791666654,
+        "candidateFasterPairs": 1
+      },
+      "wallUs": {
+        "previousMedian": 1725.994791666665,
+        "candidateMedian": 1765.2916666666745,
+        "pairedMedianChange": 178.16837500000315,
+        "candidateFasterPairs": 3
+      },
+      "rowsReadPerBatch": [
+        2
+      ],
+      "rowsWrittenPerBatch": [
+        4
+      ]
+    },
+    "normal/snapshot": {
+      "observations": 9,
+      "operationsPerBatch": 24,
+      "responsesAndRowsEqualInEveryPair": true,
+      "cpuUs": {
+        "previousMedian": 1199.2048608333334,
+        "candidateMedian": 1095.6284725000007,
+        "pairedMedianChange": -39.87499999999977,
+        "candidateFasterPairs": 5
+      },
+      "wallUs": {
+        "previousMedian": 2085.4409583333413,
+        "candidateMedian": 2508.0833333333126,
+        "pairedMedianChange": 76.12499999997135,
+        "candidateFasterPairs": 3
+      },
+      "rowsReadPerBatch": [
+        26
+      ],
+      "rowsWrittenPerBatch": [
+        4
+      ]
+    },
+    "normal/alarm": {
+      "observations": 9,
+      "operationsPerBatch": 24,
+      "responsesAndRowsEqualInEveryPair": true,
+      "cpuUs": {
+        "previousMedian": 889.6232637500011,
+        "candidateMedian": 961.4826387499988,
+        "pairedMedianChange": 5.388888750000319,
+        "candidateFasterPairs": 3
+      },
+      "wallUs": {
+        "previousMedian": 1905.9010416666144,
+        "candidateMedian": 2487.5156250000146,
+        "pairedMedianChange": 76.52083333330961,
+        "candidateFasterPairs": 4
+      },
+      "rowsReadPerBatch": [
+        194
+      ],
+      "rowsWrittenPerBatch": [
+        4
+      ]
+    },
+    "normal/settle": {
+      "observations": 9,
+      "operationsPerBatch": 24,
+      "responsesAndRowsEqualInEveryPair": true,
+      "cpuUs": {
+        "previousMedian": 597.3177083333306,
+        "candidateMedian": 534.6493054166691,
+        "pairedMedianChange": -62.668402916661535,
+        "candidateFasterPairs": 7
+      },
+      "wallUs": {
+        "previousMedian": 1111.8732499999926,
+        "candidateMedian": 1017.0087083333025,
+        "pairedMedianChange": -94.86454166669012,
+        "candidateFasterPairs": 8
+      },
+      "rowsReadPerBatch": [
+        0
+      ],
+      "rowsWrittenPerBatch": [
+        0
+      ]
+    },
+    "normal/idle": {
+      "observations": 3,
+      "operationsPerBatch": 1,
+      "responsesAndRowsEqualInEveryPair": true,
+      "cpuUs": {
+        "previousMedian": 0,
+        "candidateMedian": 0,
+        "pairedMedianChange": 0,
+        "candidateFasterPairs": 0
+      },
+      "wallUs": {
+        "previousMedian": 251047.166999997,
+        "candidateMedian": 251517.4999999981,
+        "pairedMedianChange": 470.3330000011192,
+        "candidateFasterPairs": 1
+      },
+      "rowsReadPerBatch": [
+        0
+      ],
+      "rowsWrittenPerBatch": [
+        0
+      ]
+    },
+    "busy/health": {
+      "observations": 9,
+      "operationsPerBatch": 24,
+      "responsesAndRowsEqualInEveryPair": true,
+      "cpuUs": {
+        "previousMedian": 372.37499999999574,
+        "candidateMedian": 411.6319445833388,
+        "pairedMedianChange": 18.668402916669436,
+        "candidateFasterPairs": 4
+      },
+      "wallUs": {
+        "previousMedian": 624.3142500000735,
+        "candidateMedian": 678.3142083333283,
+        "pairedMedianChange": 59.43054166664297,
+        "candidateFasterPairs": 4
+      },
+      "rowsReadPerBatch": [
+        2
+      ],
+      "rowsWrittenPerBatch": [
+        4
+      ]
+    },
+    "busy/snapshot": {
+      "observations": 9,
+      "operationsPerBatch": 24,
+      "responsesAndRowsEqualInEveryPair": true,
+      "cpuUs": {
+        "previousMedian": 540.9149308333383,
+        "candidateMedian": 546.6076387500038,
+        "pairedMedianChange": 49.39756958333419,
+        "candidateFasterPairs": 3
+      },
+      "wallUs": {
+        "previousMedian": 816.4444583333837,
+        "candidateMedian": 854.8975833333922,
+        "pairedMedianChange": 86.7604166666448,
+        "candidateFasterPairs": 3
+      },
+      "rowsReadPerBatch": [
+        26
+      ],
+      "rowsWrittenPerBatch": [
+        4
+      ]
+    },
+    "busy/alarm": {
+      "observations": 9,
+      "operationsPerBatch": 24,
+      "responsesAndRowsEqualInEveryPair": true,
+      "cpuUs": {
+        "previousMedian": 479.43055583333677,
+        "candidateMedian": 404.647569583337,
+        "pairedMedianChange": -77.53993083332483,
+        "candidateFasterPairs": 6
+      },
+      "wallUs": {
+        "previousMedian": 745.3298750000007,
+        "candidateMedian": 724.8524166667872,
+        "pairedMedianChange": -86.49829166673351,
+        "candidateFasterPairs": 5
+      },
+      "rowsReadPerBatch": [
+        194
+      ],
+      "rowsWrittenPerBatch": [
+        4
+      ]
+    },
+    "busy/settle": {
+      "observations": 9,
+      "operationsPerBatch": 24,
+      "responsesAndRowsEqualInEveryPair": true,
+      "cpuUs": {
+        "previousMedian": 399.36979166666714,
+        "candidateMedian": 380.6145833333403,
+        "pairedMedianChange": 4.7135420833323,
+        "candidateFasterPairs": 4
+      },
+      "wallUs": {
+        "previousMedian": 695.3107500000139,
+        "candidateMedian": 693.2309166666831,
+        "pairedMedianChange": 24.31941666676107,
+        "candidateFasterPairs": 3
+      },
+      "rowsReadPerBatch": [
+        0
+      ],
+      "rowsWrittenPerBatch": [
+        0
+      ]
+    },
+    "busy/idle": {
+      "observations": 3,
+      "operationsPerBatch": 1,
+      "responsesAndRowsEqualInEveryPair": true,
+      "cpuUs": {
+        "previousMedian": 0,
+        "candidateMedian": 0,
+        "pairedMedianChange": 0,
+        "candidateFasterPairs": 0
+      },
+      "wallUs": {
+        "previousMedian": 250330.29199999874,
+        "candidateMedian": 251164.49999999895,
+        "pairedMedianChange": 834.208000000217,
+        "candidateFasterPairs": 1
+      },
+      "rowsReadPerBatch": [
+        0
+      ],
+      "rowsWrittenPerBatch": [
+        0
+      ]
+    },
+    "critical/health": {
+      "observations": 9,
+      "operationsPerBatch": 24,
+      "responsesAndRowsEqualInEveryPair": true,
+      "cpuUs": {
+        "previousMedian": 507.2795137499971,
+        "candidateMedian": 513.3628470833287,
+        "pairedMedianChange": 26.921874999999318,
+        "candidateFasterPairs": 2
+      },
+      "wallUs": {
+        "previousMedian": 826.3593749998108,
+        "candidateMedian": 928.6979166666546,
+        "pairedMedianChange": 86.46183333348745,
+        "candidateFasterPairs": 3
+      },
+      "rowsReadPerBatch": [
+        2
+      ],
+      "rowsWrittenPerBatch": [
+        4
+      ]
+    },
+    "critical/snapshot": {
+      "observations": 9,
+      "operationsPerBatch": 24,
+      "responsesAndRowsEqualInEveryPair": true,
+      "cpuUs": {
+        "previousMedian": 530.8315974999971,
+        "candidateMedian": 501.91840250000536,
+        "pairedMedianChange": -50.774305833338474,
+        "candidateFasterPairs": 7
+      },
+      "wallUs": {
+        "previousMedian": 880.6302083333625,
+        "candidateMedian": 796.965291666614,
+        "pairedMedianChange": -83.66491666674847,
+        "candidateFasterPairs": 7
+      },
+      "rowsReadPerBatch": [
+        26
+      ],
+      "rowsWrittenPerBatch": [
+        4
+      ]
+    },
+    "critical/alarm": {
+      "observations": 9,
+      "operationsPerBatch": 24,
+      "responsesAndRowsEqualInEveryPair": true,
+      "cpuUs": {
+        "previousMedian": 461.79687500000455,
+        "candidateMedian": 530.3038191666664,
+        "pairedMedianChange": 6.989583333336213,
+        "candidateFasterPairs": 4
+      },
+      "wallUs": {
+        "previousMedian": 775.9184166664758,
+        "candidateMedian": 883.1284583332794,
+        "pairedMedianChange": 3.869749999770079,
+        "candidateFasterPairs": 4
+      },
+      "rowsReadPerBatch": [
+        194
+      ],
+      "rowsWrittenPerBatch": [
+        4
+      ]
+    },
+    "critical/settle": {
+      "observations": 9,
+      "operationsPerBatch": 24,
+      "responsesAndRowsEqualInEveryPair": true,
+      "cpuUs": {
+        "previousMedian": 363.13194458333936,
+        "candidateMedian": 347.0972220833346,
+        "pairedMedianChange": -17.805555416657626,
+        "candidateFasterPairs": 5
+      },
+      "wallUs": {
+        "previousMedian": 650.7326250002734,
+        "candidateMedian": 614.5763750000697,
+        "pairedMedianChange": -22.13716666634957,
+        "candidateFasterPairs": 5
+      },
+      "rowsReadPerBatch": [
+        0
+      ],
+      "rowsWrittenPerBatch": [
+        0
+      ]
+    },
+    "critical/idle": {
+      "observations": 3,
+      "operationsPerBatch": 1,
+      "responsesAndRowsEqualInEveryPair": true,
+      "cpuUs": {
+        "previousMedian": 0,
+        "candidateMedian": 0,
+        "pairedMedianChange": 0,
+        "candidateFasterPairs": 0
+      },
+      "wallUs": {
+        "previousMedian": 251172.08299999766,
+        "candidateMedian": 251235.20899999858,
+        "pairedMedianChange": 180.45900000288384,
+        "candidateFasterPairs": 1
+      },
+      "rowsReadPerBatch": [
+        0
+      ],
+      "rowsWrittenPerBatch": [
+        0
+      ]
+    }
+  },
+  "independent": {
+    "sha256": "25123e45de4e0b29d41b24d658ec92a14e3f216c417423f6f7fbfdd3a31ff199",
+    "operationsPerBuild": 206,
+    "concurrentRequests": 72,
+    "durableRestarts": 2,
+    "sqliteConstraintFailures": 7,
+    "tightLoopMs": [
+      3.254,
+      3.716
+    ]
+  },
+  "artifactDigests": {
+    "packet.json": "1edd7ba13a70daa666c327fe6df5e209b95e4d661c5ed537d0624b23b1648261",
+    "gate.json": "e5a20b0aaa495aaa04cc5cd60c72aab1cc81f2f5281f24884a9b4e7e908d3f08",
+    "node-final.json": "1b4475f30b509eba85adc25d207e10179a33f061a7ee89227f392d7ad205ad4f",
+    "workerd-final.json": "e1a7ee7e4dd7b80ddbb50b3ed2ed46aaae782734ec06f4bf22c54317631b78e5",
+    "route-process-profile.json": "c2a4408132886131d9f97f0b7d54ae598bffad04ca168a5e5ae6c5c231739266"
+  },
+  "formalGate": {
+    "decision": "REJECT",
+    "cause": "Both isolated package snapshots omit the repository-level Tests/Fixtures/mobile-snapshot-v1.json needed by the existing npm check. Independent review was not imported without operator TTY attestation."
+  },
+  "performanceVerdict": "INCONCLUSIVE. The synthetic accounting loop regresses and full request CPU varies by workload. Daily quota and row equivalence verified. No live production or release gate claimed."
+}
