@@ -1,0 +1,260 @@
+{
+  "source": {
+    "reference": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+    "text": "ceb35099",
+    "rustJSON": "6c0bec79",
+    "managedJSON": "991aeebb",
+    "nativeCICandidate": "30f3c5db385da4fe9b49c442602da7463f415ec5"
+  },
+  "approvedDifference": "Preserve the original double for the four signed inputs at 2^-25 and 2^-958 in Windows quota and cost exports. Previously written ambiguous numbers continue to decode as stored.",
+  "host": "Apple Silicon macOS, .NET 10.0.12, separate release processes, private synthetic snapshots",
+  "quotaText": {
+    "workerUniqueValues": 22526,
+    "workerLocaleBatches": 264,
+    "independentDistinct": 17502,
+    "independentProcesses": 696,
+    "independentMedianMs": {
+      "ordinary": {
+        "public": 99.109,
+        "A": 4.394,
+        "B": 4.293
+      },
+      "long": {
+        "public": 98.916,
+        "A": 105.127,
+        "B": 4.764
+      },
+      "large": {
+        "public": 100.811,
+        "A": 104.62,
+        "B": 4.61
+      },
+      "mediumCommon": {
+        "public": 100.916,
+        "A": 5.1,
+        "B": 5.334
+      },
+      "mixed": {
+        "public": 121.842,
+        "A": 119.668,
+        "B": 6.208
+      }
+    }
+  },
+  "rustJSON": {
+    "workerUniqueBitPatterns": 51260,
+    "workerAddedIntegers": 15,
+    "independentIdenticalInputBits": {
+      "uniqueBinary64Values": 616496,
+      "coverage": "Both signs of every normal binary exponent and all 32 adjacent representations on either side, subnormal boundaries, and pseudorandom finite raw bits; same bit pattern injected into .NET JsonSerializer.Serialize and frozen Rust J::Float(...).pretty().",
+      "differentCount": 4,
+      "different": [
+        {
+          "bits": "0410000000000000",
+          "exp2": -958,
+          "fraction": "0000000000000",
+          "csharp": "4.104536801298376E-289",
+          "rust": "4.1045368012983762E-289"
+        },
+        {
+          "bits": "8410000000000000",
+          "exp2": -958,
+          "fraction": "0000000000000",
+          "csharp": "-4.104536801298376E-289",
+          "rust": "-4.1045368012983762E-289"
+        },
+        {
+          "bits": "3e60000000000000",
+          "exp2": -25,
+          "fraction": "0000000000000",
+          "csharp": "2.980232238769531E-08",
+          "rust": "2.9802322387695312E-08"
+        },
+        {
+          "bits": "be60000000000000",
+          "exp2": -25,
+          "fraction": "0000000000000",
+          "csharp": "-2.980232238769531E-08",
+          "rust": "-2.9802322387695312E-08"
+        }
+      ],
+      "inputSha256": "6e4565e7c35a6232cbd12707cb4ae50a63edb1734ab6dcf88caad882c83e7976",
+      "roundTrip": "On the released CLR the four short representations parse to the adjacent binary64 value. On the candidate those four strings preserve their original bits. The CLI wire contract originally required byte equality."
+    },
+    "cli": {
+      "ordinaryOrBoundaryNumberTokens": 42999,
+      "moneyValuesRendered": 85998,
+      "mixedBatches": 120,
+      "mixedDelegation": {
+        "A": 0,
+        "B": 120
+      },
+      "mismatchedFieldsInMixedBatch": 4,
+      "combinedProcessResultsSHA256": {
+        "public": "fb9a2a4081796e465a3262c8de38be2c3c3706ca58da38073b334506813a8d32",
+        "A": "ba687ccdb283726428af20022fbdd304fa1a66ffe10e37459494d95fb34ca660",
+        "B": "fb9a2a4081796e465a3262c8de38be2c3c3706ca58da38073b334506813a8d32"
+      },
+      "inputSHA256": "eb48a2fb530513ddedf109696bf1025103dc19d7774d879d179fa659e3ed5d5a",
+      "extraProfiles": 8,
+      "extraCommandsPerProfile": 3,
+      "overflowAndOutOfRangeCounters": "Overflows such as 1e309 and signed-counter overflow including u64::MAX delegated and all three processes returned equal exit 1/stderr. Unsigned high integer amounts encoded as doubles, negative zero, underflow, large integer and null inputs were also checked."
+    },
+    "independentMedianMs": {
+      "fixed": {
+        "public": 133.62,
+        "A": 4.692,
+        "B": 4.556
+      },
+      "exp": {
+        "public": 220.701,
+        "A": 7.414,
+        "B": 252.716
+      },
+      "two-unsigned": {
+        "public": 244.092,
+        "A": 7.08,
+        "B": 291.092
+      },
+      "general-160": {
+        "public": 192.483,
+        "A": 6.963,
+        "B": 205.24
+      },
+      "fixed-160": {
+        "public": 271.148,
+        "A": 10.589,
+        "B": 8.615
+      }
+    }
+  },
+  "writerAndFallback": {
+    "sizeBoundary": {
+      "publicAtCapMinusOne": {
+        "B": {
+          "status": 0,
+          "bytes": 8388607,
+          "unchanged": false,
+          "error": ""
+        },
+        "A": {
+          "status": 0,
+          "bytes": 8388607,
+          "unchanged": true,
+          "error": ""
+        },
+        "P": {
+          "status": 0,
+          "bytes": 8388607,
+          "unchanged": false,
+          "error": ""
+        },
+        "changedNumericTokens": [
+          "29802322387695312E-24",
+          "-29802322387695312E-24",
+          "41045368012983762E-305",
+          "-41045368012983762E-305"
+        ],
+        "publicReaderBitsFromCandidate": [
+          "3e60000000000000",
+          "be60000000000000",
+          "0410000000000000",
+          "8410000000000000"
+        ]
+      },
+      "publicAtCap": {
+        "B": {
+          "status": 0,
+          "bytes": 8388608,
+          "unchanged": false,
+          "error": ""
+        },
+        "A": {
+          "status": 0,
+          "bytes": 8388608,
+          "unchanged": false,
+          "error": ""
+        },
+        "P": {
+          "status": 0,
+          "bytes": 8388608,
+          "unchanged": false,
+          "error": ""
+        },
+        "changedNumericTokens": [
+          "29802322387695312E-24",
+          "-29802322387695312E-24",
+          "41045368012983762E-305",
+          "-41045368012983762E-305"
+        ],
+        "publicReaderBitsFromCandidate": [
+          "3e60000000000000",
+          "be60000000000000",
+          "0410000000000000",
+          "8410000000000000"
+        ]
+      },
+      "bothOver": {
+        "B": {
+          "status": 1,
+          "bytes": 8388608,
+          "unchanged": true,
+          "error": "System.IO.InvalidDataException Snapshot is too large."
+        },
+        "A": {
+          "status": 1,
+          "bytes": 8388608,
+          "unchanged": true,
+          "error": "System.IO.InvalidDataException Snapshot is too large."
+        },
+        "P": {
+          "status": 1,
+          "bytes": 8388608,
+          "unchanged": true,
+          "error": "System.IO.InvalidDataException Snapshot is too large."
+        }
+      }
+    },
+    "normalCommandsAndReaderTests": "Independent arm64 macOS release builds of the actual managed CLI, private CLI compiled with Rust accounting and installed-host symbol, app writer/reader and actual package-default Rust process with a matching private compatibility sibling. .NET 10. Only synthetic snapshots and owned data directory. Native Windows upstream CI is separate.",
+    "directWriterTests": {
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "managedPackageProbeOnMac": {
+      "inputSha256": "f0d6a592a52751eeeb1811806b5fd5a67a8bc292e0748d473bb933565de2ee2e",
+      "outputSha256": "ff2257d13c8fcdefe495dcd0adc1be41090d978a780c75191a3917c9ff0b52da",
+      "samplesMs": [
+        303.623125,
+        261.077417,
+        208.272125,
+        226.392208,
+        211.086459,
+        184.298542,
+        149.612792
+      ],
+      "medianMs": 211.086459
+    },
+    "initialBug": "Using the standard corrected exponent spelling on disk grew each affected token by one byte and refused a previously valid 8 MiB snapshot. The final writer uses the equal-length integral coefficient."
+  },
+  "cliReplay": {
+    "nativeWithoutManagedSibling": 71,
+    "completeCandidate": 100,
+    "watchCases": 2
+  },
+  "formalHarness": {
+    "windows-percent-render": "INCONCLUSIVE",
+    "windows-cli-json-double": "INCONCLUSIVE",
+    "windows-cli-managed-roundtrip": "INCONCLUSIVE"
+  },
+  "localEvidenceSha256": {
+    "windows-percent-render/compare.json": "9e241693366232943eabc94023fe3a56fbfcd7e15fb26eafcb00a198c2452bf9",
+    "windows-percent-render/independent.json": "97d214363fc41a0ccf5feda39edf39019034cb29835d90fa4e2757179ede77ea",
+    "windows-cli-json-double/compare.json": "b0cdfbc73a7336111512d908fe6dba766a6d95e488434a961eecb6e432307b0c",
+    "windows-cli-json-double/independent.json": "7e9e7d59b77adda575a0703e4267cb25e6f730211d9bb4585abbd6f26b9226eb",
+    "windows-cli-managed-roundtrip/initial-independent.json": "423cfba034ac58e09f5b838bddae5a5ae12d28bda070f21927a65b7c857c828c",
+    "windows-cli-managed-roundtrip/final-independent.json": "858e1a09428120bfaa0ddf5d2a1d527d04bdc04a6f75e7dab5d93571026d0070",
+    "windows-cli-managed-roundtrip/peer-final/size-with-public.json": "b61e3859cf6949e17b416a7bcfb80238d79507a8a9ebe889bdac6b6a41c07091",
+    "integration-roundtrip-session/standalone.json": "0ffbbbfc8765bf4118ad6daaada438c65fc81e6aec3644e9b24ba0c575da66df"
+  }
+}
