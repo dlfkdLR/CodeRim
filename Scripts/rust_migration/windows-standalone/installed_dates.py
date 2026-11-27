@@ -33,7 +33,7 @@ reading["costUsage"] = {
 }
 quota_source = json.dumps(quota, ensure_ascii=False)
 
-# Windows .NET 10 writes these exact powers like the adjacent value toward zero.
+# Some .NET 10 builds print these powers like the adjacent value toward zero.
 # Include that neighbour in every row so correcting the wrong field fails the probe.
 boundary_snapshot = json.loads(quota_source)
 boundary_snapshot["providers"] = boundary_snapshot["providers"][:1]
@@ -95,24 +95,37 @@ with tempfile.TemporaryDirectory(prefix="coderim-installed-dates-") as directory
                 limits = providers[0]["limits"]
                 costs = limits["costUsage"]["entries"]
                 neighbors = [math.nextafter(x, 0.0) for x in signed_boundaries]
-                expected = signed_boundaries if args.published else neighbors
-                assert [row["cost"] for row in costs] == expected
-                assert [row["estimatedCost"] for row in costs] == neighbors
-                assert [window["usedPercent"] for window in limits["windows"]] == expected[::2]
+                amounts = [row["cost"] for row in costs]
+                estimates = [row["estimatedCost"] for row in costs]
+                quota_values = [window["usedPercent"] for window in limits["windows"]]
+                if args.published:
+                    assert amounts == signed_boundaries, amounts
+                else:
+                    # Observe the original executable. Its bundled runtime may already
+                    # preserve some or all of the four values; no other change is valid.
+                    for actual, exact, neighbor in zip(amounts, signed_boundaries, neighbors, strict=True):
+                        assert actual in (exact, neighbor), (actual, exact, neighbor)
+                assert estimates == neighbors, estimates
+                assert quota_values == amounts[::2], quota_values
+                observed_values = {field: [value.hex() for value in values] for field, values in
+                                   (("cost", amounts), ("estimatedCost", estimates), ("usedPercent", quota_values))}
                 if not args.published:
                     expected_digest = hashlib.sha256(corrected_release_bytes(process.stdout)).hexdigest()
             digests.add(hashlib.sha256(process.stdout).hexdigest())
         assert len(digests) == 1
         proof["cases"][name] = {"inputSha256": hashlib.sha256(payload).hexdigest(), "outputSha256": digests.pop(),
-                                "samplesMs": samples, "medianMs": statistics.median(samples)}
+                                "samplesMs": samples, "medianMs": statistics.median(samples),
+                                "exitCode": process.returncode, "stderrSha256": hashlib.sha256(process.stderr).hexdigest()}
 
-        if name == "exactBoundaries" and not args.published:
-            proof["cases"][name]["correctedOutputSha256"] = expected_digest
+        if name == "exactBoundaries":
+            proof["cases"][name]["observedHexValues"] = observed_values
+            if not args.published:
+                proof["cases"][name]["correctedOutputSha256"] = expected_digest
 
 if args.published:
     published = json.loads(args.published.read_text(encoding="utf-8"))
     for name, result in proof["cases"].items():
-        for key in ("inputSha256", "outputSha256"):
+        for key in ("inputSha256", "outputSha256", "exitCode", "stderrSha256"):
             expected_key = "correctedOutputSha256" if name == "exactBoundaries" and key == "outputSha256" else key
             assert result[key] == published["cases"][name][expected_key], f"{name} {key} differs from the installed public MSI"
     proof = {"comparison": "Seven fresh CLI processes per input in separate installed MSI phases.",
