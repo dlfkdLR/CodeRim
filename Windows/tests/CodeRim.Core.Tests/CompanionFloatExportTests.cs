@@ -50,7 +50,12 @@ public sealed class CompanionFloatExportTests
         var reading = new ProviderReading("codex", ReadingState.Ready, [new LimitWindow("quota", "Quota", value)]);
         var provider = new CompanionProvider("codex", "x", true, null, reading);
         var snapshot = new CompanionSnapshot(1, DateTimeOffset.UnixEpoch, [provider]);
-        var initialLength = JsonSerializer.SerializeToUtf8Bytes(snapshot, CompanionFile.JsonOptions).Length;
+        // v2.1.41 emitted the same token for the exact value and the double below it.
+        // Newer .NET runtimes distinguish them. Size the fixture using the released spelling.
+        var releasedWindow = reading.Windows[0] with { UsedPercent = Math.BitDecrement(value) };
+        var releasedProvider = provider with { Limits = reading with { Windows = [releasedWindow] } };
+        var releasedSnapshot = snapshot with { Providers = [releasedProvider] };
+        var initialLength = JsonSerializer.SerializeToUtf8Bytes(releasedSnapshot, CompanionFile.JsonOptions).Length;
         var directory = Directory.CreateTempSubdirectory("coderim-cost-size-");
         try
         {
