@@ -1,0 +1,1038 @@
+{
+  "subject": "macOS Codex file activity reduction for the Usage screen",
+  "release": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "3bc3e990c021c634e2b2e35be526033d1bbeccd2",
+  "product": [
+    "b05d647b474641dee99c856ad27dd3dfad4ffbf6",
+    "132d9e10ae8cae35e5e218e87fa0d6d81248a848"
+  ],
+  "qa": [
+    "30b647458e05963032aeaa792d91cba15478a84f",
+    "54467c4e56176d96424a3713f8350fb3a5bd77a7"
+  ],
+  "host": {
+    "machine": "arm64",
+    "macOS": "26.6.2",
+    "execution": [
+      "native arm64",
+      "x86_64 via Rosetta"
+    ]
+  },
+  "scope": "Rust processes the whole file-local state machine for Codex markers including escaped and malformed fields. The Swift host supplies local calendar days, Character-aware label transformation, canonical equality and the output FileActivity model. Production readCodex feeds the reducer and uses the original path fallback for missing metadata IDs. File enumeration, cross-file cache and the token event ledger retain their existing ownership.",
+  "safety": "Opaque reducer handles are uniquely owned and released by Swift. A copied parser clones the reducer on its first mutation. Alternate spellings use thread-safe shared bytes and are retained only by current state, a bounded lookup cache or a first-seen aggregate. Synchronous date and name callbacks receive borrowed slices. The optional alternate spelling sink copies Swift UTF-8 before the callback returns. Message content is inspected during consume and never retained. The product ABI and calendar/canonical names are exercised by the replay suites.",
+  "verification": {
+    "activity_fields": {
+      "observations_per_arch": 25084,
+      "sha256": "c00eda0753abd2ff79880b490fd2c21c1b2571962c2ab2b146d6f3d659ff89b4",
+      "command": "python3 Scripts/rust_migration/activity-fields/check.py --arch ARCH --archive BRIDGE_ARCHIVE"
+    },
+    "activity_charts": {
+      "complete_charts_per_arch": 196,
+      "sha256": "e4785798b656e88152c5a2cb786a4c9969de59cdfbd9e2f4d0049787d1a481b6",
+      "command": "python3 Scripts/rust_migration/activity-distribution/check.py --arch ARCH --archive BRIDGE_ARCHIVE --reference-source PUBLIC_SOURCE"
+    },
+    "actual_file_scanner": {
+      "rows_compared_after_each_consume_per_zone_per_arch": 2604,
+      "zone_snapshots": {
+        "UTC": "076352a92a9607b37bfe0b0e1076905ec1a3b0980b0d5541c47ac946745d162a",
+        "America/Los_Angeles": "a35b0b46d5bf7498eff422841e6b45cc3c744963331eea535b799ec9f480d93d",
+        "Australia/Lord_Howe": "45d7e9665b7682c522d180719c56bbb264521cb445521098eba00e109b5624a6"
+      },
+      "deterministic_spelling_chart_sets": 16,
+      "includes": "UTF-8 label spellings, model, parent changes, corrupted and escaped fields, rewound calendars, duplicate keys, copied parsers, cache eviction, cross-date chart aggregation and cache hits."
+    },
+    "local_checks": [
+      "cargo fmt --all -- --check",
+      "cargo clippy -p coderim-accounting-bridge --all-targets -- -D warnings",
+      "cargo test -p coderim-accounting-bridge: 76 passed",
+      "SwiftPM UsageActivityTests: 16 passed on arm64"
+    ]
+  },
+  "file_benchmark": {
+    "method": "Actual UsageActivityScanner.snapshot on synthetic private local files, one previously unread and one cached pass. Seven rotated paired process launches per scenario. Each version uses the same source folder and calendar. Shared host, no dedicated Intel hardware. Wall-time and process CPU-time pair in milliseconds; each array lists published, previous and candidate in that order.",
+    "matrix": {
+      "arm64": {
+        "normal0": {
+          "initial": [
+            [
+              1.192,
+              1.005
+            ],
+            [
+              1.182,
+              0.982
+            ],
+            [
+              1.351,
+              1.11
+            ]
+          ],
+          "cached": [
+            [
+              0.206,
+              0.217
+            ],
+            [
+              0.217,
+              0.222
+            ],
+            [
+              0.243,
+              0.248
+            ]
+          ]
+        },
+        "normal1": {
+          "initial": [
+            [
+              1.292,
+              1.094
+            ],
+            [
+              1.314,
+              1.08
+            ],
+            [
+              1.253,
+              1.056
+            ]
+          ],
+          "cached": [
+            [
+              0.246,
+              0.258
+            ],
+            [
+              0.239,
+              0.251
+            ],
+            [
+              0.229,
+              0.236
+            ]
+          ]
+        },
+        "normal600": {
+          "initial": [
+            [
+              7.253,
+              6.331
+            ],
+            [
+              2.615,
+              1.991
+            ],
+            [
+              2.971,
+              1.706
+            ]
+          ],
+          "cached": [
+            [
+              0.275,
+              0.293
+            ],
+            [
+              0.294,
+              0.282
+            ],
+            [
+              0.35,
+              0.327
+            ]
+          ]
+        },
+        "normal10080": {
+          "initial": [
+            [
+              56.994,
+              56.531
+            ],
+            [
+              9.837,
+              9.289
+            ],
+            [
+              5.271,
+              5.047
+            ]
+          ],
+          "cached": [
+            [
+              0.288,
+              0.293
+            ],
+            [
+              0.321,
+              0.319
+            ],
+            [
+              0.297,
+              0.306
+            ]
+          ]
+        },
+        "long2000": {
+          "initial": [
+            [
+              66.576,
+              65.827
+            ],
+            [
+              5.642,
+              5.408
+            ],
+            [
+              5.419,
+              5.064
+            ]
+          ],
+          "cached": [
+            [
+              0.268,
+              0.271
+            ],
+            [
+              0.214,
+              0.218
+            ],
+            [
+              0.273,
+              0.274
+            ]
+          ]
+        },
+        "dense600": {
+          "initial": [
+            [
+              16.393,
+              16.22
+            ],
+            [
+              3.927,
+              3.751
+            ],
+            [
+              3.691,
+              3.533
+            ]
+          ],
+          "cached": [
+            [
+              0.242,
+              0.245
+            ],
+            [
+              0.236,
+              0.242
+            ],
+            [
+              0.221,
+              0.226
+            ]
+          ]
+        },
+        "escaped600": {
+          "initial": [
+            [
+              5.8,
+              5.596
+            ],
+            [
+              1.903,
+              1.735
+            ],
+            [
+              1.602,
+              1.405
+            ]
+          ],
+          "cached": [
+            [
+              0.222,
+              0.229
+            ],
+            [
+              0.2,
+              0.203
+            ],
+            [
+              0.19,
+              0.193
+            ]
+          ]
+        }
+      },
+      "x86_64": {
+        "normal0": {
+          "initial": [
+            [
+              2.691,
+              2.59
+            ],
+            [
+              2.339,
+              2.241
+            ],
+            [
+              2.488,
+              2.381
+            ]
+          ],
+          "cached": [
+            [
+              0.332,
+              0.335
+            ],
+            [
+              0.299,
+              0.305
+            ],
+            [
+              0.373,
+              0.394
+            ]
+          ]
+        },
+        "normal1": {
+          "initial": [
+            [
+              2.547,
+              2.423
+            ],
+            [
+              2.491,
+              2.354
+            ],
+            [
+              2.312,
+              2.188
+            ]
+          ],
+          "cached": [
+            [
+              0.306,
+              0.319
+            ],
+            [
+              0.328,
+              0.351
+            ],
+            [
+              0.367,
+              0.361
+            ]
+          ]
+        },
+        "normal600": {
+          "initial": [
+            [
+              11.678,
+              11.532
+            ],
+            [
+              3.524,
+              3.301
+            ],
+            [
+              2.765,
+              2.658
+            ]
+          ],
+          "cached": [
+            [
+              0.347,
+              0.358
+            ],
+            [
+              0.292,
+              0.303
+            ],
+            [
+              0.298,
+              0.309
+            ]
+          ]
+        },
+        "normal10080": {
+          "initial": [
+            [
+              92.624,
+              91.67
+            ],
+            [
+              17.299,
+              16.943
+            ],
+            [
+              8.983,
+              8.698
+            ]
+          ],
+          "cached": [
+            [
+              0.42,
+              0.429
+            ],
+            [
+              0.412,
+              0.428
+            ],
+            [
+              0.412,
+              0.422
+            ]
+          ]
+        },
+        "long2000": {
+          "initial": [
+            [
+              105.258,
+              105.143
+            ],
+            [
+              9.785,
+              9.576
+            ],
+            [
+              7.869,
+              7.739
+            ]
+          ],
+          "cached": [
+            [
+              0.337,
+              0.348
+            ],
+            [
+              0.329,
+              0.344
+            ],
+            [
+              0.318,
+              0.328
+            ]
+          ]
+        },
+        "dense600": {
+          "initial": [
+            [
+              30.533,
+              30.375
+            ],
+            [
+              5.954,
+              5.822
+            ],
+            [
+              5.619,
+              5.441
+            ]
+          ],
+          "cached": [
+            [
+              0.317,
+              0.327
+            ],
+            [
+              0.323,
+              0.335
+            ],
+            [
+              0.332,
+              0.332
+            ]
+          ]
+        },
+        "escaped600": {
+          "initial": [
+            [
+              14.411,
+              13.669
+            ],
+            [
+              4.892,
+              4.557
+            ],
+            [
+              4.285,
+              3.691
+            ]
+          ],
+          "cached": [
+            [
+              0.409,
+              0.422
+            ],
+            [
+              0.458,
+              0.475
+            ],
+            [
+              0.354,
+              0.367
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "memory_and_stress": {
+    "method": "Five rotated launches of the real arm64 scanner, process-wide maximum RSS and peak physical footprint in bytes from /usr/bin/time -l. The local unpublished uncapped prototype is included only for alternate-spelling memory recovery.",
+    "alternate_spellings": {
+      "rows": 65536,
+      "bytes": 7208960,
+      "result_sha256": "95680ead2a8b489be1634abd240b7dde04443303bd65b65ca712ac56fae031e0",
+      "median": {
+        "release": {
+          "rss": 18464768,
+          "peakFootprint": 11207208,
+          "cpuMs": 574.367,
+          "wallMs": 586.458375
+        },
+        "previous": {
+          "rss": 11190272,
+          "peakFootprint": 3818048,
+          "cpuMs": 270.864,
+          "wallMs": 272.455958
+        },
+        "uncapped": {
+          "rss": 33210368,
+          "peakFootprint": 25625128,
+          "cpuMs": 312.369,
+          "wallMs": 320.137666
+        },
+        "candidate": {
+          "rss": 11386880,
+          "peakFootprint": 3883584,
+          "cpuMs": 269.512,
+          "wallMs": 274.572625
+        }
+      }
+    },
+    "tool_cardinality": {
+      "8": {
+        "median": [
+          {
+            "cpuMs": 51.555,
+            "wallMs": 51.85525,
+            "rss": 11747328,
+            "peakFootprint": 4473384
+          },
+          {
+            "cpuMs": 6.568,
+            "wallMs": 6.765875,
+            "rss": 11173888,
+            "peakFootprint": 3719720
+          },
+          {
+            "cpuMs": 4.316,
+            "wallMs": 4.546458,
+            "rss": 11239424,
+            "peakFootprint": 3670568
+          }
+        ],
+        "versions": [
+          "v2.1.41",
+          "previous",
+          "candidate"
+        ],
+        "result_sha256": "6a645146de3c2ee7a65cc2e0e77f668f1e74c148207561bd96c27b111aead0d1"
+      },
+      "128": {
+        "median": [
+          {
+            "cpuMs": 56.76,
+            "wallMs": 57.617208,
+            "rss": 11845632,
+            "peakFootprint": 4571688
+          },
+          {
+            "cpuMs": 6.548,
+            "wallMs": 6.709416,
+            "rss": 11272192,
+            "peakFootprint": 3801640
+          },
+          {
+            "cpuMs": 4.523,
+            "wallMs": 4.666167,
+            "rss": 11419648,
+            "peakFootprint": 3834408
+          }
+        ],
+        "versions": [
+          "v2.1.41",
+          "previous",
+          "candidate"
+        ],
+        "result_sha256": "60f527a9030256a6218c0215de5c879233e7bc9d8109060b885bd647f36dadfd"
+      },
+      "4096": {
+        "median": [
+          {
+            "cpuMs": 173.054,
+            "wallMs": 173.566334,
+            "rss": 13025280,
+            "peakFootprint": 5751336
+          },
+          {
+            "cpuMs": 9.036,
+            "wallMs": 9.287042,
+            "rss": 12517376,
+            "peakFootprint": 5046824
+          },
+          {
+            "cpuMs": 8.301,
+            "wallMs": 8.480791,
+            "rss": 12713984,
+            "peakFootprint": 5145104
+          }
+        ],
+        "versions": [
+          "v2.1.41",
+          "previous",
+          "candidate"
+        ],
+        "result_sha256": "69c20114265a186e4e60ec999a804bf0581ab344aaecd5b49d95256efb59072e"
+      }
+    }
+  },
+  "bridge_size": {
+    "arm64": {
+      "previous": {
+        "a": 20321304,
+        "dylib": 1068736
+      },
+      "candidate": {
+        "a": 20367688,
+        "dylib": 1106880
+      }
+    },
+    "x86_64": {
+      "previous": {
+        "a": 20469312,
+        "dylib": 1090440
+      },
+      "candidate": {
+        "a": 20529488,
+        "dylib": 1135912
+      }
+    }
+  },
+  "limitations": [
+    "Shared-host samples have run-to-run variation. Initial empty and short-file latency and memory do not improve in every comparison. Deployment, installed-app startup, idle CPU and battery were not measured in this module study.",
+    "The published chart can select canonically equivalent but byte-distinct labels from different days under per-process Swift dictionary randomization. Exact per-file first spellings and deterministic hash chart scenarios were compared.",
+    "Full app/OS parity, signing and release readiness are outside these results."
+  ],
+  "harness": {
+    "run_id": "run-126aabdc0a674cb898139554ad817947",
+    "packet_digest": "434adab570244361afda3858284132c9ed6e8cb65e3e2773465348adfae1bd34",
+    "gate": {
+      "run_id": "run-126aabdc0a674cb898139554ad817947",
+      "decision": "INCONCLUSIVE",
+      "candidate_hash": "246887619ce3d1239206c833375d2e1c6266a13414a1bbc61fdf415075a50ad7",
+      "gate_order": [
+        "SECURITY",
+        "FACTUAL",
+        "CONTENT",
+        "FUNCTIONAL",
+        "ACCESSIBILITY",
+        "RESPONSIVE",
+        "VISUAL_UX",
+        "CODE_QUALITY",
+        "PERFORMANCE"
+      ],
+      "blockers": [],
+      "missing_evidence": [
+        "baseline not passing",
+        "candidate check unavailable",
+        "independent code review missing/stale"
+      ],
+      "improved": false,
+      "regression_ready": false,
+      "dimensions": {},
+      "time": "2026-11-27T13:29:16.351066+00:00"
+    },
+    "native_checks": "Direct outside the harness npm-command adapter"
+  },
+  "raw_sha256": {
+    "arm64-file-timing.json": "491bba8374a86377d2cf920bee1adb4e6473175923beebc0c3a082740601684e",
+    "x86_64-file-timing.json": "7ac732869e8d7dfd89e000c7e5cb59beb6eec67b42a5ced27f1dd26d5d25ae32",
+    "distinct.json": "80ad644ec05f83d163a4e3314806762b1d9aae62fb0028f4dabf2366792fb841",
+    "unicode-memory.json": "2cf092efbec803d0396a8177b500d3d5de74fede300530564e135adbc9704aa1",
+    "ordered-chart-spellings.json": "062b4da395a4b4c46c0e8e34b494393a771b7021e85be86743f4c7205244329e",
+    "arm64-order-differential.log": "08120a5b9e4f591eb16838b6cac66bb9f7736d2716e108f7c86c79cd64873ce3",
+    "x86_64-order-differential.log": "5c8e7abc786c83a5ec1fa759242a07b3ab1f673e199cede7eb3936b89cc8fd2b",
+    "arm64-spellings.json": "e4785798b656e88152c5a2cb786a4c9969de59cdfbd9e2f4d0049787d1a481b6",
+    "x86_64-spellings.json": "e4785798b656e88152c5a2cb786a4c9969de59cdfbd9e2f4d0049787d1a481b6",
+    "arm64-bounded-rollout-parity.json": "00308b79f4c8d377dc3ee0003dd203f44b4725e828563d8ebc49aa3e430ba6e5",
+    "x86_64-bounded-rollout-parity.json": "00308b79f4c8d377dc3ee0003dd203f44b4725e828563d8ebc49aa3e430ba6e5",
+    "order-rust-tests.log": "f2eed1e400634168fd2e84a1b266dc470fc03fb855ab8d5f3cc1c77bcd1da5d2",
+    "order-clippy.log": "3b42a0aafa98cd15c842e24cdb782ff6d78ef4c7375e2b2cec3e8a41f96d8ddf",
+    "ordered-swiftpm.log": "d847725a243069b192e029d7a6dcd8944802eeb93e7fd10984ca5a9e05a0c084",
+    "ordered-packet.json": "ca6cd4cbd74c335b44c8d974477fc7a9d8fdb6c9915c1de47cd1be66575c7aee",
+    "gate.json": "41f38c2973b89e553898446724209ee7381410a784b2e6ddd500850a2f3457ab"
+  },
+  "independent": {
+    "sha256": "9eed7d27120c36828cd73a25a4e68848f5fc17f5350aab3ebc491bf187c1fa9a",
+    "summary": {
+      "functionality": "TIE",
+      "facts": "TIE",
+      "security": "TIE",
+      "maintainability": "B",
+      "scope": "A",
+      "performance": "A"
+    },
+    "observations": {
+      "casesPerZone": 442,
+      "rowTransitionsPerBuild": 4420,
+      "architectures": [
+        "arm64",
+        "x86_64"
+      ],
+      "zones": [
+        "UTC",
+        "Asia/Kathmandu",
+        "Pacific/Chatham",
+        "America/St_Johns",
+        "Africa/Casablanca"
+      ],
+      "publicBaseline": "v2.1.41",
+      "previous": "3bc3e990",
+      "persistentAppleSiliconTransitions": 19,
+      "seededExactBytes": 19,
+      "randomHashingExactBytes": 5,
+      "randomHashingCanonicallyEquivalent": 19,
+      "independentProbeBinaries": {
+        "arm64-release": {
+          "source_sha256": {
+            "Sources/CodeRim/Domain/ActivityModels.swift": "499d7905327c3dde5fa7d0cd9f49f2e75e41084c6956f71f4dfaf2e37df5720d",
+            "Sources/CodeRim/Sources/ActivityLogParser.swift": "9e09a0d52935d85759700578156f0743fe4a43d39097dab6c54846222d686f85",
+            "Sources/CodeRim/Sources/UsageActivityScanner.swift": "e4fb14c1fdcd82fba2d64e8ae4500b1f612767d957b3a5ecf28c93b1513407fc",
+            "Sources/CodeRim/Sources/UsageStorageIdentity.swift": "5b0deec30cba844d4daedecfa341757f551f4aaf472cfae91a2b69ccb0e80c48",
+            "Sources/CodeRim/App/AppPaths.swift": "0db068103c3ddc75d5563a059f33d9f68c49b4bbcb974ba0766e6ed2fb197b37",
+            "Sources/CodeRim/Domain/UsageProvider.swift": "de6c3374b46540ec64361ddbee3e82ae7ece1368736a2ea006c6e7ce063366dc",
+            "Sources/CodeRim/Utilities/TranscriptLines.swift": "0e26f903286d84a0e320398f877d2ebbfe1924e3eb8fb4ae728a82afc5d43497",
+            "Sources/CodeRim/Domain/AnalyticsModels.swift": "4cbf545f4ed8c081796b255c8240c84931781e81a55581106ced37a0f0621bc3"
+          },
+          "symbols": {
+            "_cr_codex_activity_session_consume": false,
+            "_cr_codex_activity_record": false
+          },
+          "probe_sha256": "53c253c41a8c98bc6ae4367fddeaafc3e43b8f600d91187b5808d9f0ea6d7b71"
+        },
+        "arm64-previous": {
+          "source_sha256": {
+            "Sources/CodeRim/Domain/ActivityModels.swift": "7a160335673c18bae63ac3f69dd0379c1312dec9d33fedfb4ecb1a0a7a1c1d0b",
+            "Sources/CodeRim/Sources/ActivityLogParser.swift": "f88fe161c11d3962e1c98ec76bf144a997c85b8d6d0995c7782abc65389e9354",
+            "Sources/CodeRim/Sources/UsageActivityScanner.swift": "3e3b066e7fff1f3f4b141a1951001566efc4350602010892ee8a96dac938046a",
+            "Sources/CodeRim/Sources/UsageStorageIdentity.swift": "72794186740591dbd01da7b59d9d69d9ab395a8966a9d559756930fb635b2b36",
+            "Sources/CodeRim/App/AppPaths.swift": "0db068103c3ddc75d5563a059f33d9f68c49b4bbcb974ba0766e6ed2fb197b37",
+            "Sources/CodeRim/Domain/UsageProvider.swift": "de6c3374b46540ec64361ddbee3e82ae7ece1368736a2ea006c6e7ce063366dc",
+            "Sources/CodeRim/Utilities/TranscriptLines.swift": "105c754619307eb686f9cc775be8234f8e82ffa6e1b508c86415e3827a7e225c",
+            "Sources/CodeRim/Domain/AnalyticsModels.swift": "4cbf545f4ed8c081796b255c8240c84931781e81a55581106ced37a0f0621bc3",
+            "archive": "de0f175db14e927f47ee180dec53d546632d9637bd5527681e9bdf13ae2e46ce"
+          },
+          "symbols": {
+            "_cr_codex_activity_session_consume": false,
+            "_cr_codex_activity_record": true
+          },
+          "probe_sha256": "85a3d1db92a331aa282430acbc13aa85cfc5966c6147aca6da4d1a1c3cd4701f"
+        },
+        "arm64-candidate": {
+          "source_sha256": {
+            "Sources/CodeRim/Domain/ActivityModels.swift": "7a160335673c18bae63ac3f69dd0379c1312dec9d33fedfb4ecb1a0a7a1c1d0b",
+            "Sources/CodeRim/Sources/ActivityLogParser.swift": "7e64eb35b884c1d7a349b1c039e4511000edb11f873b02f617f8ea7634819f29",
+            "Sources/CodeRim/Sources/UsageActivityScanner.swift": "3e3b066e7fff1f3f4b141a1951001566efc4350602010892ee8a96dac938046a",
+            "Sources/CodeRim/Sources/UsageStorageIdentity.swift": "72794186740591dbd01da7b59d9d69d9ab395a8966a9d559756930fb635b2b36",
+            "Sources/CodeRim/App/AppPaths.swift": "0db068103c3ddc75d5563a059f33d9f68c49b4bbcb974ba0766e6ed2fb197b37",
+            "Sources/CodeRim/Domain/UsageProvider.swift": "de6c3374b46540ec64361ddbee3e82ae7ece1368736a2ea006c6e7ce063366dc",
+            "Sources/CodeRim/Utilities/TranscriptLines.swift": "105c754619307eb686f9cc775be8234f8e82ffa6e1b508c86415e3827a7e225c",
+            "Sources/CodeRim/Domain/AnalyticsModels.swift": "4cbf545f4ed8c081796b255c8240c84931781e81a55581106ced37a0f0621bc3",
+            "archive": "f5df516168d718d5ab458df60c7a3e2f3306f9aea2fc3bde14e40dcce7e65502"
+          },
+          "symbols": {
+            "_cr_codex_activity_session_consume": true,
+            "_cr_codex_activity_record": true
+          },
+          "probe_sha256": "857e925f418a3994f63b43d78040454f317d7dbd1dea43133c614d2f77bac385"
+        },
+        "x86_64-release": {
+          "source_sha256": {
+            "Sources/CodeRim/Domain/ActivityModels.swift": "499d7905327c3dde5fa7d0cd9f49f2e75e41084c6956f71f4dfaf2e37df5720d",
+            "Sources/CodeRim/Sources/ActivityLogParser.swift": "9e09a0d52935d85759700578156f0743fe4a43d39097dab6c54846222d686f85",
+            "Sources/CodeRim/Sources/UsageActivityScanner.swift": "e4fb14c1fdcd82fba2d64e8ae4500b1f612767d957b3a5ecf28c93b1513407fc",
+            "Sources/CodeRim/Sources/UsageStorageIdentity.swift": "5b0deec30cba844d4daedecfa341757f551f4aaf472cfae91a2b69ccb0e80c48",
+            "Sources/CodeRim/App/AppPaths.swift": "0db068103c3ddc75d5563a059f33d9f68c49b4bbcb974ba0766e6ed2fb197b37",
+            "Sources/CodeRim/Domain/UsageProvider.swift": "de6c3374b46540ec64361ddbee3e82ae7ece1368736a2ea006c6e7ce063366dc",
+            "Sources/CodeRim/Utilities/TranscriptLines.swift": "0e26f903286d84a0e320398f877d2ebbfe1924e3eb8fb4ae728a82afc5d43497",
+            "Sources/CodeRim/Domain/AnalyticsModels.swift": "4cbf545f4ed8c081796b255c8240c84931781e81a55581106ced37a0f0621bc3"
+          },
+          "symbols": {
+            "_cr_codex_activity_session_consume": false,
+            "_cr_codex_activity_record": false
+          },
+          "probe_sha256": "26d1f9d5afc5dc2c9d47ba90dd7f26d03e78597d5d409c06e1fc5d3cca596a66"
+        },
+        "x86_64-previous": {
+          "source_sha256": {
+            "Sources/CodeRim/Domain/ActivityModels.swift": "7a160335673c18bae63ac3f69dd0379c1312dec9d33fedfb4ecb1a0a7a1c1d0b",
+            "Sources/CodeRim/Sources/ActivityLogParser.swift": "f88fe161c11d3962e1c98ec76bf144a997c85b8d6d0995c7782abc65389e9354",
+            "Sources/CodeRim/Sources/UsageActivityScanner.swift": "3e3b066e7fff1f3f4b141a1951001566efc4350602010892ee8a96dac938046a",
+            "Sources/CodeRim/Sources/UsageStorageIdentity.swift": "72794186740591dbd01da7b59d9d69d9ab395a8966a9d559756930fb635b2b36",
+            "Sources/CodeRim/App/AppPaths.swift": "0db068103c3ddc75d5563a059f33d9f68c49b4bbcb974ba0766e6ed2fb197b37",
+            "Sources/CodeRim/Domain/UsageProvider.swift": "de6c3374b46540ec64361ddbee3e82ae7ece1368736a2ea006c6e7ce063366dc",
+            "Sources/CodeRim/Utilities/TranscriptLines.swift": "105c754619307eb686f9cc775be8234f8e82ffa6e1b508c86415e3827a7e225c",
+            "Sources/CodeRim/Domain/AnalyticsModels.swift": "4cbf545f4ed8c081796b255c8240c84931781e81a55581106ced37a0f0621bc3",
+            "archive": "d2266265858003ccf8f705465eff20f1ea7ed0dc8631ea4f84b2e242a3e50f5e"
+          },
+          "symbols": {
+            "_cr_codex_activity_session_consume": false,
+            "_cr_codex_activity_record": true
+          },
+          "probe_sha256": "f670c5f41f681187bbc32b520c45704396b92c77c22a8a73cfa1a3667c1389ae"
+        },
+        "x86_64-candidate": {
+          "source_sha256": {
+            "Sources/CodeRim/Domain/ActivityModels.swift": "7a160335673c18bae63ac3f69dd0379c1312dec9d33fedfb4ecb1a0a7a1c1d0b",
+            "Sources/CodeRim/Sources/ActivityLogParser.swift": "7e64eb35b884c1d7a349b1c039e4511000edb11f873b02f617f8ea7634819f29",
+            "Sources/CodeRim/Sources/UsageActivityScanner.swift": "3e3b066e7fff1f3f4b141a1951001566efc4350602010892ee8a96dac938046a",
+            "Sources/CodeRim/Sources/UsageStorageIdentity.swift": "72794186740591dbd01da7b59d9d69d9ab395a8966a9d559756930fb635b2b36",
+            "Sources/CodeRim/App/AppPaths.swift": "0db068103c3ddc75d5563a059f33d9f68c49b4bbcb974ba0766e6ed2fb197b37",
+            "Sources/CodeRim/Domain/UsageProvider.swift": "de6c3374b46540ec64361ddbee3e82ae7ece1368736a2ea006c6e7ce063366dc",
+            "Sources/CodeRim/Utilities/TranscriptLines.swift": "105c754619307eb686f9cc775be8234f8e82ffa6e1b508c86415e3827a7e225c",
+            "Sources/CodeRim/Domain/AnalyticsModels.swift": "4cbf545f4ed8c081796b255c8240c84931781e81a55581106ced37a0f0621bc3",
+            "archive": "cbf6f29140c4bb20222b17af45befcc3e0af2ade1d4a01b80fa56b182bbbe434"
+          },
+          "symbols": {
+            "_cr_codex_activity_session_consume": true,
+            "_cr_codex_activity_record": true
+          },
+          "probe_sha256": "7ebfa3c343f72ecd2f9c319627ef1f2414e5cbb9bb648b7faa95be1d0dcf462b"
+        }
+      },
+      "coldFileTimingMsWallAndCpu": {
+        "arm64": {
+          "normal0": [
+            [
+              1.192,
+              1.005
+            ],
+            [
+              1.181833,
+              0.982
+            ],
+            [
+              1.351458,
+              1.11
+            ]
+          ],
+          "normal1": [
+            [
+              1.292208,
+              1.094
+            ],
+            [
+              1.313709,
+              1.08
+            ],
+            [
+              1.252667,
+              1.056
+            ]
+          ],
+          "normal600": [
+            [
+              7.252958,
+              6.331
+            ],
+            [
+              2.615,
+              1.991
+            ],
+            [
+              2.971209,
+              1.706
+            ]
+          ],
+          "normal10080": [
+            [
+              56.993709,
+              56.531
+            ],
+            [
+              9.836959,
+              9.289
+            ],
+            [
+              5.270583,
+              5.047
+            ]
+          ],
+          "long2000": [
+            [
+              66.576,
+              65.827
+            ],
+            [
+              5.641708,
+              5.408
+            ],
+            [
+              5.419042,
+              5.064
+            ]
+          ],
+          "dense600": [
+            [
+              16.39325,
+              16.22
+            ],
+            [
+              3.927334,
+              3.751
+            ],
+            [
+              3.690792,
+              3.533
+            ]
+          ],
+          "escaped600": [
+            [
+              5.80025,
+              5.596
+            ],
+            [
+              1.902792,
+              1.735
+            ],
+            [
+              1.60225,
+              1.405
+            ]
+          ]
+        },
+        "x86_64": {
+          "normal0": [
+            [
+              2.691083,
+              2.59
+            ],
+            [
+              2.33875,
+              2.241
+            ],
+            [
+              2.487541,
+              2.381
+            ]
+          ],
+          "normal1": [
+            [
+              2.547417,
+              2.423
+            ],
+            [
+              2.490541,
+              2.354
+            ],
+            [
+              2.312,
+              2.188
+            ]
+          ],
+          "normal600": [
+            [
+              11.67775,
+              11.532
+            ],
+            [
+              3.52375,
+              3.301
+            ],
+            [
+              2.765416,
+              2.658
+            ]
+          ],
+          "normal10080": [
+            [
+              92.623583,
+              91.67
+            ],
+            [
+              17.298709,
+              16.943
+            ],
+            [
+              8.983334,
+              8.698
+            ]
+          ],
+          "long2000": [
+            [
+              105.258292,
+              105.143
+            ],
+            [
+              9.785167,
+              9.576
+            ],
+            [
+              7.869292,
+              7.739
+            ]
+          ],
+          "dense600": [
+            [
+              30.532584,
+              30.375
+            ],
+            [
+              5.954375,
+              5.822
+            ],
+            [
+              5.618625,
+              5.441
+            ]
+          ],
+          "escaped600": [
+            [
+              14.410875,
+              13.669
+            ],
+            [
+              4.892333,
+              4.557
+            ],
+            [
+              4.285166,
+              3.691
+            ]
+          ]
+        }
+      },
+      "method": "Independently rebuilt the exact pinned Swift sources and inspected linked Rust export presence; supplied valid and malformed byte records, 120 canonical reordered model/tool spellings, invalid UTF-8, historical timestamp spellings and calendar changes. A retained scanner observed cache, split UTF-8, partial records, truncation, rename, permission denial/recovery, oversize sparse file, hidden file and removal."
+    },
+    "limitations": [
+      "Public v2.1.41 random-hash processes themselves choose different canonically equivalent series spelling across multiple days. Only chart-series ID/title may undergo NFC in this comparison. Day counts, series order and traits are checked independently; all seeded chart outputs are byte-exact.",
+      "x86_64 executed under Rosetta. The persistent filesystem harness ran natively on Apple Silicon.",
+      "Timing samples come from the actual separately captured release/previous/candidate scanner binaries, not independent machine repetitions."
+    ],
+    "artifacts": {
+      "ordered-packet.json": "ca6cd4cbd74c335b44c8d974477fc7a9d8fdb6c9915c1de47cd1be66575c7aee",
+      "peer-review/compare.py": "758385a9595236d09ef5390f02e09ee003b6819b9228e22da4070292214d2722",
+      "peer-review/main.swift": "d7d6ae2718d1f8f3d4fd588dc8fb71a8d0c3b10ee6e34e98c09b0375cb0f41f6",
+      "peer-review/result.json": "6d5f2a956eaf4e74e08bb1d9c14f658f80f41c226d2e2dd5c12476b5a0a19c10",
+      "peer-review/seeded.json": "56e360fcce46c530c7e3ce7844dbcc397484d82b2b0e01d10f41e7d8d89d50af",
+      "peer-review/build.json": "a8cc57265b14b3280f0ab029ff2d2b6007e053bae75b9c507d24452b012b8839",
+      "peer-review/self.log": "231a83eedc39a9c76a982329575683982a1fafc83c00d637a892e2299e6ad4e0",
+      "unicode-memory.json": "2cf092efbec803d0396a8177b500d3d5de74fede300530564e135adbc9704aa1"
+    },
+    "formal_import": {
+      "error": "Operator review requires an interactive terminal; a worker JSON/flag cannot attest it",
+      "decision": "INCONCLUSIVE"
+    }
+  }
+}
