@@ -52,7 +52,8 @@ def query(path):
                 "watermarks": [r[0] for r in watermark], "offsets": [r[0] for r in checkpoint]}
 
 
-def run_app(bundle, work, home, database, expected, source_size):
+def run_app(bundle, work, home, database, expected, source_size, *, watermark=None):
+    expected_watermark = sum(expected) if watermark is None else watermark
     info = plistlib.loads((bundle / "Contents/Info.plist").read_bytes())
     if info["CFBundleIdentifier"] != "dev.codexmeter.CodexMeter":
         raise ValueError("Expected the production bundle identifier in the disposable fixture")
@@ -78,7 +79,7 @@ def run_app(bundle, work, home, database, expected, source_size):
                 except sqlite3.OperationalError:
                     time.sleep(0.15)
                     continue
-                if ([row[1] for row in state["events"]] == expected and state["watermarks"] == [sum(expected)]
+                if ([row[1] for row in state["events"]] == expected and state["watermarks"] == [expected_watermark]
                         and state["offsets"] == [source_size] and state["integrity"] == "ok"
                         and state["schema"] == 18):
                     return state

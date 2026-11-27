@@ -18,19 +18,19 @@ RELEASE = "14c332b30fd35cd266b40a4f9384b4b065b63707"
 MARKERS = [b'"token_count"', b'"session_meta"', b'"task_started"', b'"turn_context"', b'"response_item"', b'"input_image"']
 
 
-def build(work, arch, archive=None):
+def build(work, arch, archive=None, *, source_root=ROOT, driver=HERE/"main.swift"):
     work.mkdir()
     def stage(relative):
         path = work/Path(relative).name
-        source = (ROOT/relative).read_bytes() if archive else subprocess.check_output(["git","show",RELEASE+":"+relative],cwd=ROOT)
+        source = (source_root/relative).read_bytes() if archive else subprocess.check_output(["git","show",RELEASE+":"+relative],cwd=ROOT)
         path.write_bytes(source)
         return path
     core_dir = "Sources/CodeRimUsageCore"
-    files = ([str(p.relative_to(ROOT)) for p in (ROOT/core_dir).glob("*.swift")] if archive else
+    files = ([str(p.relative_to(source_root)) for p in (source_root/core_dir).glob("*.swift")] if archive else
              subprocess.check_output(["git","ls-tree","-r","--name-only",RELEASE,core_dir],cwd=ROOT,text=True).splitlines())
     flags = ["swiftc","-swift-version","6","-target",arch+"-apple-macos14.0","-O","-whole-module-optimization","-warnings-as-errors","-package-name","CodeRim"]
     if archive:
-        flags += ["-D","CODERIM_RUST_ACCOUNTING","-I",ROOT/"Rust/bridge/include"]
+        flags += ["-D","CODERIM_RUST_ACCOUNTING","-I",source_root/"Rust/bridge/include"]
     subprocess.run([*flags,"-parse-as-library","-emit-library","-static","-emit-module","-module-name","CodeRimUsageCore",
                     "-emit-module-path",work/"CodeRimUsageCore.swiftmodule",*[stage(f) for f in files if f.endswith(".swift")],
                     "-o",work/"libCodeRimUsageCore.a"],check=True)
@@ -44,7 +44,7 @@ def build(work, arch, archive=None):
         expression = "line.containsASCII"+expression
     importer.write_text(text+"\nfunc fixtureSelects(_ line: Data) -> Bool { "+expression+" }\n")
     target = work/"importer"
-    subprocess.run([*flags,"-I",work,*host,HERE/"main.swift","-L",work,"-lCodeRimUsageCore",*([archive] if archive else []),
+    subprocess.run([*flags,"-I",work,*host,driver,"-L",work,"-lCodeRimUsageCore",*([archive] if archive else []),
                     "-Xlinker","-fatal_warnings","-o",target],check=True)
     return target
 
