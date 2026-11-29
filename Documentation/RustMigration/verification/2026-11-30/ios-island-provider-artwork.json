@@ -1,0 +1,184 @@
+{
+  "source": "0f4ddd890999b10bcaf66a90ee3503853d835dd1",
+  "reference": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "local": "Apple Silicon, macOS SwiftUI and CoreGraphics, iPhone 17 Pro simulator on iOS 26.5; unsigned device Release build",
+  "pathAndBitmap": {
+    "cases": 600,
+    "sha256": "f19d05285bc6891ac596031d26b3ead18a17b4e9fa58037274819cba32d8af34",
+    "candidateSha256": "f19d05285bc6891ac596031d26b3ead18a17b4e9fa58037274819cba32d8af34"
+  },
+  "independent": {
+    "packet": "550cf3e03088d207c9c5584015b657eb3e811c1b2e9bf78d616db4f7dcc488cd",
+    "run": "run-0d8166d5e07242b5959b3b89c303a262",
+    "platform": "arm64 macOS SwiftUI/CoreGraphics",
+    "pinnedReference": "v2.1.41",
+    "actualProductSources": {
+      "release": {
+        "source": "a84799644587f88f1c66d56a9f19daa373d0f82acadc1d8bf2fe148446729e29",
+        "binary": "b32a7287eb77abcd01dde032565c6831c383bbb97989845b8bb58d12cf5f2291",
+        "observations": 258,
+        "geometryAndRgba": "7039d2ae862f8d57d1487ca3c2ea0c17795e14b04406cbd8ee0111ec9000c55e",
+        "nonblank": 189
+      },
+      "external": {
+        "source": "8f40a9616632cadd219b7ec866eb9d6fe3e7ef5f5b305f33686211b2edb7cacb",
+        "binary": "2f7962e2fd07137a411cc9e18025660f6ba5921712ab6d3a44b7c205b1f9a0e5",
+        "observations": 258,
+        "geometryAndRgba": "7039d2ae862f8d57d1487ca3c2ea0c17795e14b04406cbd8ee0111ec9000c55e",
+        "nonblank": 189
+      },
+      "rust": {
+        "source": "8f40a9616632cadd219b7ec866eb9d6fe3e7ef5f5b305f33686211b2edb7cacb",
+        "binary": "78531929ce18620e00dd9e568043c3493e7e077d8d8ac143514c759f9cf4cf2a",
+        "observations": 258,
+        "geometryAndRgba": "7039d2ae862f8d57d1487ca3c2ea0c17795e14b04406cbd8ee0111ec9000c55e",
+        "nonblank": 189
+      }
+    },
+    "shapes": [
+      "openai",
+      "claude"
+    ],
+    "rectangles": 43,
+    "displayScales": [
+      1,
+      2,
+      3
+    ],
+    "format": "sRGB RGBA premultiplied-last big-endian; even-odd fill; all path element types and CGFloat bit patterns recorded.",
+    "memory": "Rust reads only the immutable per-loop slice, writes exactly count separate initialized points synchronously. Nil and 0 or >8192 counts return zero and select the existing native path. No iOS glyph cache or lifetime survives shape.path. The macOS immutable path cache remains keyed by glyph and rect in its separate module.",
+    "externalArchive": "Source flags enable the new ABI only on source-built mobile archives. Compiling the exact external-archive branch without the symbol reproduced v2.1.41 output.",
+    "limits": "Local SwiftUI rendering; no actual iPhone screen or Live Activity delivery sampled in this independent run.",
+    "probeSHA": "0bc94f2aa5fdd8f8af4107ca9a75423bfd248ae13cf150fba729a1229e8e296c"
+  },
+  "timing": {
+    "scope": "24,000 changing rectangles per provider per process, SwiftUI Path + boundingBoxOfPath, nine alternating runs per side, macOS arm64",
+    "checksum": {
+      "claude": "4693345571925262336",
+      "openai": "4697849424103800832"
+    },
+    "nsPerPath": {
+      "claude": {
+        "original": [
+          65322.97220833333,
+          43033.237875,
+          20294.479166666668,
+          12583.871541666667,
+          26277.63366666667,
+          26843.979166666668,
+          38136.612875,
+          29830.630208333332,
+          15553.763875
+        ],
+        "candidate": [
+          39329.61633333333,
+          39082.380208333336,
+          9231.789916666667,
+          7641.185791666667,
+          9447.555583333333,
+          12335.098958333334,
+          18934.060791666667,
+          22351.1875,
+          11812.322916666666
+        ]
+      },
+      "openai": {
+        "original": [
+          69396.87329166666,
+          43777.265625,
+          38981.43575,
+          32129.078125,
+          27313.696208333335,
+          81159.83158333333,
+          55402.64758333333,
+          41031.390625,
+          47341.59029166667
+        ],
+        "candidate": [
+          69534.67358333334,
+          52495.809,
+          27886.07116666667,
+          26164.866291666665,
+          21536.671875,
+          40869.911458333336,
+          49096.039958333335,
+          50730.56595833333,
+          30076.15625
+        ]
+      }
+    },
+    "medians": {
+      "claude": {
+        "original": 26843.979166666668,
+        "candidate": 12335.098958333334
+      },
+      "openai": {
+        "original": 43777.265625,
+        "candidate": 40869.911458333336
+      }
+    }
+  },
+  "appAndExtensionSymbols": {
+    "CodeRimMobile": "377aee42e76dbeb3936fe324ff0bc08740d175863a1aeef22e3cf1a2a572bea9",
+    "PlugIns/CodeRimLiveActivity.appex/CodeRimLiveActivity": "1e9d5e42806eb4ea92a45424aa22391577f371a3871a0782cd51e431b011efe7"
+  },
+  "simulator": {
+    "unitPassed": 47,
+    "uiPassed": [
+      "testSettingsAndRealDynamicIslandPresentation",
+      "testSetupAppearanceAndProviderDiscovery",
+      "testIdleDashboardKeepsUsageAndLetsThePersonChooseAComputer"
+    ],
+    "failed": 0,
+    "xcresultSummary": "{\"devicesAndConfigurations\":[{\"device\":{\"architecture\":\"arm64\",\"deviceId\":\"89078286-FADF-4B1D-BA08-52EA4D0BAFB6\",\"deviceName\":\"iPhone 17 Pro\",\"modelName\":\"iPhone 17 Pro\",\"osBuildNumber\":\"23F77\",\"osVersion\":\"26.5\",\"platform\":\"iOS Simulator\"},\"expectedFailures\":0,\"failedTests\":0,\"passedTests\":50,\"skippedTests\":0,\"testPlanConfiguration\":{\"configurationId\":\"1\",\"configurationName\":\"Test Scheme Action\"}}],\"environmentDescription\":\"CodeRimMobile · Built with macOS 26.6.2\",\"expectedFailures\":0,\"failedTests\":0,\"finishTime\":1795757296.566,\"passedTests\":50,\"result\":\"Passed\",\"runtimeWarnings\":[],\"skippedTests\":0,\"startTime\":1795757110.859,\"statistics\":[]"
+  },
+  "limits": "No physical iPhone, APNs service or release signing was exercised. Initial direct CoreGraphics contour creation matched the test rasters but changed native path coordinates. The shipped approach uses SwiftUI to construct paths after the shared Rust point projection.",
+  "formal": {
+    "run_id": "run-0d8166d5e07242b5959b3b89c303a262",
+    "decision": "REJECT",
+    "candidate_hash": "fbe7506b50d5be115942b6abe75b4623db34d3f2f15b9d8330678cfbd44c5435",
+    "gate_order": [
+      "SECURITY",
+      "FACTUAL",
+      "CONTENT",
+      "FUNCTIONAL",
+      "ACCESSIBILITY",
+      "RESPONSIVE",
+      "VISUAL_UX",
+      "CODE_QUALITY",
+      "PERFORMANCE"
+    ],
+    "blockers": [
+      {
+        "gate": "SECURITY",
+        "categories": [
+          "EVIDENCE_INVALID",
+          "SECURITY"
+        ],
+        "reason": "Candidate deterministic gate failed",
+        "evidence": [
+          {
+            "categories": [
+              "SECURITY",
+              "EVIDENCE_INVALID"
+            ],
+            "severity": "critical",
+            "message": "Verification input changed",
+            "paths": [
+              "iOS/Config/RustMobile.xcconfig"
+            ]
+          }
+        ]
+      }
+    ],
+    "missing_evidence": [
+      "baseline not passing",
+      "candidate required checks missing",
+      "independent code review missing/stale"
+    ],
+    "improved": false,
+    "regression_ready": false,
+    "dimensions": {},
+    "time": "2026-11-29T23:47:08.867008+00:00"
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "macOSProductInputs": "30f3c5db385da4fe9b49c442602da7463f415ec5",
+  "localReference": "Verified published v2.1.41 application. Data read/writes took place in a sandboxed synthetic profile.",
+  "packaged": {
+    "bundleID": "dev.codexmeter.CodexMeter",
+    "version": "2.1.41",
+    "installations": {
+      "zip": {
+        "executableSha256": "54042cfab25c66ea992e7d4278b84c85d2d629eb6d7d15f288a09750e5954c55",
+        "widgetSha256": "c5e10e3fe91e53c5b384aa8ae2bfe96ff97fca9b04dfe4a4377cea9040e2376a",
+        "restartHelperSha256": "c39bdaea8f5306ecdf121c4b6138ee84a2d4b1d15eb7729f358289b5be9c1529",
+        "verifiedRustWidget": true,
+        "version": "CodeRim CLI 2.1.41 (schema 1)",
+        "bytes": 25951873,
+        "packageSha256": "aabf46ff03347589c6421281d3846ef0a15741df24e67869d1b620153626b345"
+      },
+      "dmg": {
+        "executableSha256": "54042cfab25c66ea992e7d4278b84c85d2d629eb6d7d15f288a09750e5954c55",
+        "widgetSha256": "c5e10e3fe91e53c5b384aa8ae2bfe96ff97fca9b04dfe4a4377cea9040e2376a",
+        "restartHelperSha256": "c39bdaea8f5306ecdf121c4b6138ee84a2d4b1d15eb7729f358289b5be9c1529",
+        "verifiedRustWidget": true,
+        "version": "CodeRim CLI 2.1.41 (schema 1)",
+        "bytes": 29353381,
+        "packageSha256": "0a72c47ad424f5d8cd542d8aa12ecb44ef4615c3481e27c6d47549e13b092881"
+      }
+    }
+  },
+  "rollback": {
+    "bundles": {
+      "reference": {
+        "id": "dev.codexmeter.CodexMeter",
+        "version": "2.1.41",
+        "build": "20141",
+        "executableSha256": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64"
+      },
+      "candidate": {
+        "id": "dev.codexmeter.CodexMeter",
+        "version": "2.1.41",
+        "build": "20141",
+        "executableSha256": "54042cfab25c66ea992e7d4278b84c85d2d629eb6d7d15f288a09750e5954c55"
+      }
+    },
+    "stable": {
+      "schema": 18,
+      "integrity": "ok",
+      "events": [
+        [
+          "ad4a0f1af6497a865b091531441b8c207fe11f2cf96b887afe045899be241bd9",
+          100
+        ]
+      ],
+      "watermarks": [
+        100
+      ],
+      "offsets": [
+        352
+      ],
+      "version": "reference",
+      "fingerprintPreserved": true
+    },
+    "upgrade": {
+      "schema": 18,
+      "integrity": "ok",
+      "events": [
+        [
+          "ad4a0f1af6497a865b091531441b8c207fe11f2cf96b887afe045899be241bd9",
+          100
+        ],
+        [
+          "466f3bd78902d10a71830ec300d95498992fd3561322d2e9e1a2a57764db41ff",
+          25
+        ]
+      ],
+      "watermarks": [
+        125
+      ],
+      "offsets": [
+        635
+      ],
+      "version": "candidate",
+      "fingerprintPreserved": true
+    },
+    "rollback": {
+      "schema": 18,
+      "integrity": "ok",
+      "events": [
+        [
+          "ad4a0f1af6497a865b091531441b8c207fe11f2cf96b887afe045899be241bd9",
+          100
+        ],
+        [
+          "466f3bd78902d10a71830ec300d95498992fd3561322d2e9e1a2a57764db41ff",
+          25
+        ],
+        [
+          "3e651333010feedcfe766e8875c2d17528514d369da13320255432733c194ea0",
+          8
+        ]
+      ],
+      "watermarks": [
+        133
+      ],
+      "offsets": [
+        917
+      ],
+      "version": "reference",
+      "fingerprintPreserved": true
+    },
+    "restoredAndReplayed": {
+      "schema": 18,
+      "integrity": "ok",
+      "events": [
+        [
+          "ad4a0f1af6497a865b091531441b8c207fe11f2cf96b887afe045899be241bd9",
+          100
+        ],
+        [
+          "466f3bd78902d10a71830ec300d95498992fd3561322d2e9e1a2a57764db41ff",
+          25
+        ],
+        [
+          "3e651333010feedcfe766e8875c2d17528514d369da13320255432733c194ea0",
+          8
+        ]
+      ],
+      "watermarks": [
+        133
+      ],
+      "offsets": [
+        917
+      ]
+    }
+  },
+  "build": "Universal arm64 and x86_64, minimum macOS 14. The release script rebuilt and deep-verified the complete local ad-hoc app. The fresh CLI build used the official rustup compiler and included its LLVM library in the helper search path. No compiler warnings in either CLI build or the final bundle build.",
+  "coverage": "116 CLI process checks against each local ZIP and DMG installation. The functional app rollback ran on Apple Silicon. Notarization, Developer ID signing and production updates are outside this run."
+}

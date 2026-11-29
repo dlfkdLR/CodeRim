@@ -1,0 +1,252 @@
+{
+  "source": "61051f28",
+  "referenceRuntime": ".NET 10.0.15, embedded in the published x64 and ARM64 executables; .NET 10.0.12 is a rebuild of the same source.",
+  "hostReplay": {
+    "runtime": "10.0.15",
+    "inputCount": 616496,
+    "inputSha256": "6e4565e7c35a6232cbd12707cb4ae50a63edb1734ab6dcf88caad882c83e7976",
+    "textDifferences": 0,
+    "firstDifferences": [],
+    "deserialization": [
+      "checked 616496 publicChanges 0"
+    ]
+  },
+  "independent": {
+    "sourceCheckout": "v2.1.41 14c332b3; source reference compiled on each isolated CLR",
+    "candidate": "61051f28; frozen peer A",
+    "host": "macOS arm64, two separate .NET CLRs. All paths used disposable owned inputs. Native Windows MSI is observed in its own CI run.",
+    "packet": "819d9adfa79d3e1344d1b38c10f64effbc66b3d5a828ae38cad4fed58e7e9258",
+    "sourceWriterSha": "08a017ca2189ad2a1edf61c2dc083868a0da6ffd800e5a3c414566329787fad8",
+    "candidateWriterSha": "6ddc4d9de0126a7b0f3ba2ff377d245d66f536e96d45e62c783e59c5a36b89d4",
+    "runtimeEvidence": {
+      "10.0.12": {
+        "cli": {
+          "native": {
+            "sourceStdout": "7a0af20a192bd9d71a122920bb29f531ecd39e2fc0796107436d4a6972da5655",
+            "candidateStdout": "9e829958a7203818834625c5b0e1d41c128ccd51a3b41f6bcb3191031b27542d",
+            "nativeAbsentHostExit": 0,
+            "runtime": "10.0.12",
+            "inputSha": "ac29a4ba4f83ed7dc711a426e5d1ba1eb51195185b23685f1eb4969afa51bc6f",
+            "costBits": [
+              "3e60000000000000",
+              "be60000000000000",
+              "0410000000000000",
+              "8410000000000000"
+            ],
+            "estimatedBits": [
+              "3e5fffffffffffff",
+              "be5fffffffffffff",
+              "040fffffffffffff",
+              "840fffffffffffff"
+            ]
+          },
+          "needsHost": {
+            "sourceStdout": "b02fc9163f19b513896ef8d4386c9b4c3ee80d0175ff4d63cb29e41935e7e3b9",
+            "candidateStdout": "c9a42c0b14ca5f199d176eac0eb08ddfe0f39c9605c4be7223d721b3d9d5316f",
+            "nativeAbsentHostExit": 1,
+            "runtime": "10.0.12",
+            "inputSha": "5bcc2ea6ef86d1a1a5a79797e761207a4b3fc9aef7c4b9a1d3f5e5c3a83c266b",
+            "costBits": [
+              "3e60000000000000",
+              "be60000000000000",
+              "0410000000000000",
+              "8410000000000000"
+            ],
+            "estimatedBits": [
+              "3e5fffffffffffff",
+              "be5fffffffffffff",
+              "040fffffffffffff",
+              "840fffffffffffff"
+            ]
+          }
+        },
+        "writerLimitDeltaBytes": {
+          "-1": {
+            "ref": {
+              "exit": 0,
+              "bytes": 8388607,
+              "sha": "5adce36c7350842e4a0e560f6c852e9742bd6ac4a8b5eed1fb20078c4d47cffe",
+              "priorSha": "f8fb3f5d65aa4a4f73ac6a09c85925c4ffb3e1817293962bde133c7d90ce9ded"
+            },
+            "actual": {
+              "exit": 0,
+              "bytes": 8388607,
+              "sha": "de242875251ec2c9e68cbc064842c04f08e4eec53327d6a33f120acfe43e9813",
+              "priorSha": null
+            },
+            "reopenedByReleasedReader": [
+              "3e60000000000000",
+              "be60000000000000",
+              "0410000000000000",
+              "8410000000000000"
+            ]
+          },
+          "0": {
+            "ref": {
+              "exit": 0,
+              "bytes": 8388608,
+              "sha": "30684af7badde672aaac006babce983a1fb259abcf30c8d81e8a476ce56a0d35",
+              "priorSha": "5adce36c7350842e4a0e560f6c852e9742bd6ac4a8b5eed1fb20078c4d47cffe"
+            },
+            "actual": {
+              "exit": 0,
+              "bytes": 8388608,
+              "sha": "79ec7b70fa7d2d4e0761a38fa603688093feab8e86bebe6193cb7e1687040f93",
+              "priorSha": "de242875251ec2c9e68cbc064842c04f08e4eec53327d6a33f120acfe43e9813"
+            },
+            "reopenedByReleasedReader": [
+              "3e60000000000000",
+              "be60000000000000",
+              "0410000000000000",
+              "8410000000000000"
+            ]
+          },
+          "1": {
+            "ref": {
+              "exit": 1,
+              "bytes": 8388608,
+              "sha": "30684af7badde672aaac006babce983a1fb259abcf30c8d81e8a476ce56a0d35",
+              "priorSha": "30684af7badde672aaac006babce983a1fb259abcf30c8d81e8a476ce56a0d35"
+            },
+            "actual": {
+              "exit": 1,
+              "bytes": 8388608,
+              "sha": "79ec7b70fa7d2d4e0761a38fa603688093feab8e86bebe6193cb7e1687040f93",
+              "priorSha": "79ec7b70fa7d2d4e0761a38fa603688093feab8e86bebe6193cb7e1687040f93"
+            }
+          }
+        }
+      },
+      "10.0.15": {
+        "cli": {
+          "native": {
+            "sourceStdout": "9e829958a7203818834625c5b0e1d41c128ccd51a3b41f6bcb3191031b27542d",
+            "candidateStdout": "9e829958a7203818834625c5b0e1d41c128ccd51a3b41f6bcb3191031b27542d",
+            "nativeAbsentHostExit": 0,
+            "runtime": "10.0.15",
+            "inputSha": "ac29a4ba4f83ed7dc711a426e5d1ba1eb51195185b23685f1eb4969afa51bc6f",
+            "costBits": [
+              "3e60000000000000",
+              "be60000000000000",
+              "0410000000000000",
+              "8410000000000000"
+            ],
+            "estimatedBits": [
+              "3e5fffffffffffff",
+              "be5fffffffffffff",
+              "040fffffffffffff",
+              "840fffffffffffff"
+            ]
+          },
+          "needsHost": {
+            "sourceStdout": "c9a42c0b14ca5f199d176eac0eb08ddfe0f39c9605c4be7223d721b3d9d5316f",
+            "candidateStdout": "c9a42c0b14ca5f199d176eac0eb08ddfe0f39c9605c4be7223d721b3d9d5316f",
+            "nativeAbsentHostExit": 1,
+            "runtime": "10.0.15",
+            "inputSha": "5bcc2ea6ef86d1a1a5a79797e761207a4b3fc9aef7c4b9a1d3f5e5c3a83c266b",
+            "costBits": [
+              "3e60000000000000",
+              "be60000000000000",
+              "0410000000000000",
+              "8410000000000000"
+            ],
+            "estimatedBits": [
+              "3e5fffffffffffff",
+              "be5fffffffffffff",
+              "040fffffffffffff",
+              "840fffffffffffff"
+            ]
+          }
+        },
+        "writerLimitDeltaBytes": {
+          "-1": {
+            "ref": {
+              "exit": 0,
+              "bytes": 8388607,
+              "sha": "9f1795d39ea9e515ef829708dbe07c56564f88d53675bea4f8a2ac604d719268",
+              "priorSha": "74db8ca709d62f5a10458dd8b8480e691a9e1ba4f3c29299a0bc029c17a431b5"
+            },
+            "actual": {
+              "exit": 0,
+              "bytes": 8388607,
+              "sha": "9f1795d39ea9e515ef829708dbe07c56564f88d53675bea4f8a2ac604d719268",
+              "priorSha": null
+            },
+            "reopenedByReleasedReader": [
+              "3e60000000000000",
+              "be60000000000000",
+              "0410000000000000",
+              "8410000000000000"
+            ]
+          },
+          "0": {
+            "ref": {
+              "exit": 0,
+              "bytes": 8388608,
+              "sha": "df0ae8cd1e684fd6afafce782440ba68304ad7787e5204823edd67023aef5d19",
+              "priorSha": "9f1795d39ea9e515ef829708dbe07c56564f88d53675bea4f8a2ac604d719268"
+            },
+            "actual": {
+              "exit": 0,
+              "bytes": 8388608,
+              "sha": "df0ae8cd1e684fd6afafce782440ba68304ad7787e5204823edd67023aef5d19",
+              "priorSha": "9f1795d39ea9e515ef829708dbe07c56564f88d53675bea4f8a2ac604d719268"
+            },
+            "reopenedByReleasedReader": [
+              "3e60000000000000",
+              "be60000000000000",
+              "0410000000000000",
+              "8410000000000000"
+            ]
+          },
+          "1": {
+            "ref": {
+              "exit": 1,
+              "bytes": 8388608,
+              "sha": "df0ae8cd1e684fd6afafce782440ba68304ad7787e5204823edd67023aef5d19",
+              "priorSha": "df0ae8cd1e684fd6afafce782440ba68304ad7787e5204823edd67023aef5d19"
+            },
+            "actual": {
+              "exit": 1,
+              "bytes": 8388608,
+              "sha": "df0ae8cd1e684fd6afafce782440ba68304ad7787e5204823edd67023aef5d19",
+              "priorSha": "df0ae8cd1e684fd6afafce782440ba68304ad7787e5204823edd67023aef5d19"
+            }
+          }
+        }
+      }
+    },
+    "audit": "On .15 native serializer options are reused. On older runtime only either exact magnitude that fails the live serialization test is intercepted. File-size check, stream read validation and atomic replacement paths are unchanged by this patch."
+  },
+  "gate": {
+    "run_id": "run-4edebe85a4cc4ecda490fe1b0c662c12",
+    "decision": "INCONCLUSIVE",
+    "candidate_hash": "40c4fc049d5e34a3751e39523fc8af16e15f2120cce32459f8d8821bc3737100",
+    "gate_order": [
+      "SECURITY",
+      "FACTUAL",
+      "CONTENT",
+      "FUNCTIONAL",
+      "ACCESSIBILITY",
+      "RESPONSIVE",
+      "VISUAL_UX",
+      "CODE_QUALITY",
+      "PERFORMANCE"
+    ],
+    "blockers": [],
+    "missing_evidence": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ],
+    "improved": false,
+    "regression_ready": false,
+    "dimensions": {},
+    "time": "2026-11-29T23:47:09.124430+00:00"
+  },
+  "localUnitTests": {
+    "10.0.12": 3,
+    "10.0.15": 3
+  },
+  "nativeCI": "https://github.com/dlfkdLR/CodeRim/actions/runs/46324610798"
+}
