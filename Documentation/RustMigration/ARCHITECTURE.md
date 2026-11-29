@@ -34,6 +34,8 @@ The Windows candidate uses the same bounded token JSON decoder on eligible recor
 
 The first implementation uses the existing native views. There is no measured UI-toolkit winner. WidgetKit, ActivityKit, Sparkle and the signed Windows updater each have host-specific lifecycle or distribution requirements. Replacing a host will require preserving its identifiers, permissions, signed artifacts and upgrade path. The desktop Rust library runs in the existing app process. The bundled Rust CLI is invoked on demand.
 
+The macOS Codex import session passes portable replay and accounting decisions to the Rust source ledger. Its state tracks inherited history, attachment counts, cumulative token watermarks and partial evidence. Recognized token rows go directly from JSON parsing to the ledger. Swift projects session and project identifiers, restores counters asynchronously and supplies persisted events to the existing SQLite transaction. The [source ledger verification](verification/2026-11-28/macos-codex-import-ledger.json) covers both macOS architectures and the published application's SQLite rollback.
+
 ## Building and reproducing the comparisons
 
 - Run `cargo test --locked --workspace --manifest-path Rust/Cargo.toml` for the core and FFI tests.

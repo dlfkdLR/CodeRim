@@ -1,0 +1,519 @@
+{
+  "scope": "macOS Codex JSONL source import ledger and checkpoint-compatible results. Standard token JSON goes directly from bounded Rust parsing and reference-date conversion into the same state machine used for Foundation fallback rows. The Swift actor supplies keyed project materialization, asynchronous session-counter restore and the existing SQLite transaction.",
+  "versions": {
+    "published": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+    "previous": "e6d71836939c90159e6bb87b615f3a23283fca1e",
+    "product": "81d3b00ed129621cc81688e00bd5c149ff4d7b78",
+    "qa": "7b80709ab13cd215fd9d1d680bc56f13a809b7ab"
+  },
+  "execution": {
+    "machine": "arm64",
+    "system": "26.6.2",
+    "macOSHost": "Apple Silicon, native arm64 and x86_64 via Rosetta. Packaged app and SQLite runs used native arm64.",
+    "normal_entry": "CodexUsageCollector.process → SourceImportSession.consume → CodexJSONLParser.parseForLedger → Rust ledger → SQLiteDatabase.commit"
+  },
+  "parity": {
+    "method": "For each input row, compared checkpoint and metadata fields, current and persisted counter states, asynchronous load requests and errors, event keys, timestamps, prices and partial evidence. Compared fallback dates and escaped or unsupported JSON. Missing timestamps must be inside the actual read interval.",
+    "scenarios": {
+      "arm64": {
+        "compatible": {
+          "references": [
+            "release",
+            "previous",
+            "candidate"
+          ],
+          "scenarios": 122,
+          "rows": 2878,
+          "events": 108,
+          "evidence": 281,
+          "failedReads": 2,
+          "sha256": "b979572106cdbb94ea12dc60fcb6c9ae5838ce315ce84453d4dcfbf49a8998a3"
+        },
+        "damaged": {
+          "references": [
+            "previous",
+            "candidate"
+          ],
+          "scenarios": 32,
+          "rows": 192,
+          "events": 48,
+          "evidence": 24,
+          "failedReads": 0,
+          "sha256": "ce96e6f1ab5bd39a9ab0338a51c2cdc12cf8cefe351a08b5b121dbab8e26e293"
+        }
+      },
+      "x86_64": {
+        "compatible": {
+          "references": [
+            "release",
+            "previous",
+            "candidate"
+          ],
+          "scenarios": 122,
+          "rows": 2878,
+          "events": 108,
+          "evidence": 281,
+          "failedReads": 2,
+          "sha256": "b979572106cdbb94ea12dc60fcb6c9ae5838ce315ce84453d4dcfbf49a8998a3"
+        },
+        "damaged": {
+          "references": [
+            "previous",
+            "candidate"
+          ],
+          "scenarios": 32,
+          "rows": 192,
+          "events": 48,
+          "evidence": 24,
+          "failedReads": 0,
+          "sha256": "ce96e6f1ab5bd39a9ab0338a51c2cdc12cf8cefe351a08b5b121dbab8e26e293"
+        }
+      }
+    },
+    "damagedReference": "The integration predecessor already preserves a negative SQLite watermark across inherited, stale or incomplete rows and reanchors on a newer local cumulative without charging the gap. Its result is the reference for damaged restored states."
+  },
+  "nativeChecks": {
+    "rustBridgeTests": 82,
+    "clippy": "all targets with warnings denied",
+    "swiftTests": {
+      "CodexJSONLParserTests": 10,
+      "CodexUsageCollectorTests": 34,
+      "CodexUsageStressTests": 1,
+      "UsageNormalizerTests": 12,
+      "SQLiteDatabaseTests": 23
+    },
+    "collectorStress": {
+      "10000EventsSeconds": 0.181,
+      "100000EventsSeconds": 4.167
+    }
+  },
+  "appRollback": {
+    "databaseSchema": 18,
+    "phases": {
+      "stable": {
+        "inputEventDeltas": [
+          300
+        ],
+        "watermark": 1300,
+        "evidence": 1,
+        "images": 2,
+        "integrity": "ok"
+      },
+      "upgrade": {
+        "inputEventDeltas": [
+          300,
+          50
+        ],
+        "watermark": 1550,
+        "evidence": 1,
+        "images": 4,
+        "integrity": "ok"
+      },
+      "rollback": {
+        "inputEventDeltas": [
+          300,
+          50,
+          10
+        ],
+        "watermark": 1560,
+        "evidence": 1,
+        "images": 4,
+        "integrity": "ok"
+      },
+      "damaged-recovery": {
+        "inputEventDeltas": [
+          300,
+          50,
+          10,
+          4
+        ],
+        "watermark": 1604,
+        "evidence": 2,
+        "images": 4,
+        "integrity": "ok"
+      },
+      "reopen-recovered": {
+        "inputEventDeltas": [
+          300,
+          50,
+          10,
+          4,
+          5
+        ],
+        "watermark": 1609,
+        "evidence": 2,
+        "images": 4,
+        "integrity": "ok"
+      }
+    },
+    "checks": "Existing event IDs, evidence rows and times, parent/child identities and local image totals stayed intact across app versions. Backup restoration followed by replay produced the same persisted keys, counters and offsets.",
+    "restoredBackup": {
+      "schema": 18,
+      "integrity": "ok",
+      "events": [
+        [
+          "ad4a0f1af6497a865b091531441b8c207fe11f2cf96b887afe045899be241bd9",
+          100
+        ],
+        [
+          "466f3bd78902d10a71830ec300d95498992fd3561322d2e9e1a2a57764db41ff",
+          25
+        ],
+        [
+          "3e651333010feedcfe766e8875c2d17528514d369da13320255432733c194ea0",
+          8
+        ]
+      ],
+      "watermarks": [
+        133
+      ],
+      "offsets": [
+        917
+      ]
+    }
+  },
+  "performance": {
+    "perFile": "Seven release-optimized runs per side, alternating the order, actual SourceImportSession.consume with input and JSON result serialization excluded. Metrics are wall then CPU milliseconds. Source import and SQLite durability appear separately.",
+    "workloads": {
+      "arm64": {
+        "incremental": {
+          "rows": 3001,
+          "medianWallCpuMs": {
+            "published": [
+              286.624041,
+              281.969
+            ],
+            "previous": [
+              7.113541,
+              7.132
+            ],
+            "candidate": [
+              6.371625,
+              6.394
+            ]
+          }
+        },
+        "duplicates": {
+          "rows": 3001,
+          "medianWallCpuMs": {
+            "published": [
+              39.470958,
+              39.429
+            ],
+            "previous": [
+              4.248833,
+              4.262
+            ],
+            "candidate": [
+              4.058083,
+              4.071
+            ]
+          }
+        },
+        "inherited": {
+          "rows": 3001,
+          "medianWallCpuMs": {
+            "published": [
+              165.796833,
+              165.79
+            ],
+            "previous": [
+              6.287292,
+              6.301
+            ],
+            "candidate": [
+              5.835833,
+              5.845
+            ]
+          }
+        },
+        "cutoff": {
+          "rows": 3001,
+          "medianWallCpuMs": {
+            "published": [
+              46.337458,
+              46.326
+            ],
+            "previous": [
+              4.750041,
+              4.759
+            ],
+            "candidate": [
+              4.689375,
+              4.699
+            ]
+          }
+        },
+        "mixed": {
+          "rows": 6001,
+          "medianWallCpuMs": {
+            "published": [
+              373.785875,
+              373.726
+            ],
+            "previous": [
+              21.8155,
+              21.817
+            ],
+            "candidate": [
+              19.619667,
+              19.632
+            ]
+          }
+        }
+      },
+      "x86_64": {
+        "incremental": {
+          "rows": 3001,
+          "medianWallCpuMs": {
+            "published": [
+              702.364083,
+              702.374
+            ],
+            "previous": [
+              17.213042,
+              17.31
+            ],
+            "candidate": [
+              15.054792,
+              15.191
+            ]
+          }
+        },
+        "duplicates": {
+          "rows": 3001,
+          "medianWallCpuMs": {
+            "published": [
+              121.992583,
+              112.866
+            ],
+            "previous": [
+              13.540584,
+              12.496
+            ],
+            "candidate": [
+              13.480542,
+              11.17
+            ]
+          }
+        },
+        "inherited": {
+          "rows": 3001,
+          "medianWallCpuMs": {
+            "published": [
+              1102.885583,
+              729.967
+            ],
+            "previous": [
+              24.117041,
+              19.336
+            ],
+            "candidate": [
+              22.013083,
+              17.591
+            ]
+          }
+        },
+        "cutoff": {
+          "rows": 3001,
+          "medianWallCpuMs": {
+            "published": [
+              375.185334,
+              122.064
+            ],
+            "previous": [
+              14.008333,
+              12.637
+            ],
+            "candidate": [
+              13.943583,
+              10.991
+            ]
+          }
+        },
+        "mixed": {
+          "rows": 6001,
+          "medianWallCpuMs": {
+            "published": [
+              1030.630875,
+              861.199
+            ],
+            "previous": [
+              69.300042,
+              46.51
+            ],
+            "candidate": [
+              71.8155,
+              48.68
+            ]
+          }
+        }
+      }
+    },
+    "memory": "Five rotated fresh processes per side. Whole fixture process including Swift input decoding and retained events. All figures in bytes.",
+    "medianMemory": {
+      "arm64": {
+        "incremental": {
+          "published": {
+            "maximum resident set size": 16105472,
+            "peak memory footprint": 9601576
+          },
+          "previous": {
+            "maximum resident set size": 13025280,
+            "peak memory footprint": 6210112
+          },
+          "candidate": {
+            "maximum resident set size": 13041664,
+            "peak memory footprint": 6226472
+          }
+        },
+        "mixed": {
+          "published": {
+            "maximum resident set size": 18595840,
+            "peak memory footprint": 12321344
+          },
+          "previous": {
+            "maximum resident set size": 15007744,
+            "peak memory footprint": 8176168
+          },
+          "candidate": {
+            "maximum resident set size": 14647296,
+            "peak memory footprint": 7815720
+          }
+        }
+      },
+      "x86_64": {
+        "incremental": {
+          "published": {
+            "maximum resident set size": 12472320,
+            "peak memory footprint": 11351432
+          },
+          "previous": {
+            "maximum resident set size": 9691136,
+            "peak memory footprint": 8221920
+          },
+          "candidate": {
+            "maximum resident set size": 9740288,
+            "peak memory footprint": 8205560
+          }
+        },
+        "mixed": {
+          "published": {
+            "maximum resident set size": 15048704,
+            "peak memory footprint": 13923696
+          },
+          "previous": {
+            "maximum resident set size": 11546624,
+            "peak memory footprint": 10085696
+          },
+          "candidate": {
+            "maximum resident set size": 11632640,
+            "peak memory footprint": 10147208
+          }
+        }
+      }
+    },
+    "packagedApp": {
+      "fixtureRows": 2001,
+      "inputBytes": 559869,
+      "events": 2000,
+      "sha256EventKeysAndDeltas": "0bf2406f1c2ffe251b73ccf42574e875c045d8753684814557ea252c512a4534",
+      "median": {
+        "published": {
+          "seconds": 0.5011101249983767,
+          "userCpuSeconds": 0.5443849999999999,
+          "systemCpuSeconds": 0.104136
+        },
+        "candidate": {
+          "seconds": 0.3383137499986333,
+          "userCpuSeconds": 0.1847700000000001,
+          "systemCpuSeconds": 0.0429520000000001
+        }
+      },
+      "measurement": "Application launch through SQLite expected state and process exit, 150ms polling. Child process CPU time from RUSAGE_CHILDREN. New sandbox home and source per run. macOS arm64 only."
+    },
+    "packagedAppMedianTotalCpuSeconds": {
+      "published": 0.707455,
+      "candidate": 0.22613800000000017
+    }
+  },
+  "products": {
+    "published": {
+      "mainExecutableBytes": 109470416,
+      "bundleRegularFileBytes": 117676674,
+      "mainSha256": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+      "mainArchitectures": [
+        "x86_64",
+        "arm64"
+      ]
+    },
+    "candidate": {
+      "mainExecutableBytes": 56520384,
+      "bundleRegularFileBytes": 64366315,
+      "mainSha256": "53218b759511a6daea265eb36825f7dd50af53dd127ddeb779b17281527326ad",
+      "mainArchitectures": [
+        "x86_64",
+        "arm64"
+      ],
+      "symbolsByArchitecture": {
+        "arm64": [
+          "_cr_codex_ledger_consume",
+          "_cr_parse_codex_ledger_event"
+        ],
+        "x86_64": [
+          "_cr_codex_ledger_consume",
+          "_cr_parse_codex_ledger_event"
+        ]
+      },
+      "aarch64BridgeBytes": 20412264,
+      "x86_64BridgeBytes": 20569200
+    },
+    "previous": {
+      "aarch64BridgeBytes": 20400336,
+      "x86_64BridgeBytes": 20553800
+    }
+  },
+  "harness": {
+    "run": "run-f2d908f0a34247848cf0de433aa59a56",
+    "packetDigest": "b43daa49f7e0b9653a6f98620d741569f6708bde70fce085d5fd87e6a981615e",
+    "checks": {
+      "test": {
+        "status": "INCONCLUSIVE",
+        "reason": "No repository command"
+      }
+    },
+    "scopeViolations": [],
+    "decision": "INCONCLUSIVE",
+    "importResult": {
+      "error": "Operator review requires an interactive terminal; a worker JSON/flag cannot attest it",
+      "decision": "INCONCLUSIVE"
+    }
+  },
+  "limitations": [
+    "Shared local timings include scheduling variation. The mixed Rosetta workload consumed more CPU than the immediate predecessor; the candidate measured below the published source across all five workloads. Peak process memory changed in both directions versus the predecessor.",
+    "The published and candidate app size and launch measurements include other migration changes. The candidate app was signed ad hoc for local testing. Physical Intel, Windows, battery drain and released update delivery are outside these observations."
+  ],
+  "rawEvidenceSha256": {
+    "final-arm-parity.log": "e7f64d627149dd789ce08dfa73325cb55d843d6129cbb4ccc5999fc612826dac",
+    "final-x86-parity.log": "e7f64d627149dd789ce08dfa73325cb55d843d6129cbb4ccc5999fc612826dac",
+    "arm64-bench.json": "e76be1b4dd17f8890844ef0007c57bcca780aaf6f89916b6816f00231eafde31",
+    "x86_64-bench.json": "2d435ac2c0b03152aa6d5a6914c1d0271d6be1cd7abf63cdcaea2bb4b8c0961c",
+    "process-memory.json": "614d6ae87c6aeb7f228005f802328c18fad69eed5f5596b30c26f9861f363454",
+    "packages.json": "ccfae0ab2779b22f75fb95c35d0fb0e814d0c15332b1235ca3c2b50e6614fc5d",
+    "app-workload.json": "fd73e4eea88dd452c737232f981285bb5bb40bd4e0ee2786fd8b129159bac601",
+    "app-workload.py": "a78fd7c13f8a7abb840faf07834733d084cfed1e19037eb4b0f37fbf2ba5fa0a",
+    "db-rollback-final.json": "9cf791443f97e634a244a2aab16b44ad6abc113af4c6a4e6a8d4357494ddc30c",
+    "extended-rollback.json": "e56ca8fc3ee2d5201575b6fcc7b39d445f0f4f50b5f32fb2552050ceaf87861a",
+    "clippy.log": "a95d59caba26ffb7c5d9543749a1c4ecd16fcb6bcc3f0d8544a46eb61893ff63",
+    "rust-test.log": "6e9c14f6d5164ab68fb546bde8193436319444811135a7617607d8af2f5899cc",
+    "final-native.log": "b91494c3dcd9d4710882dff8a8e8ff61c9a59fa244f94c683c110a06043547ae",
+    "persistence.log": "62fbb4f3adedd009aa60d996aeb6564d0afe0cad2860bd54a1b54ea197dd245f",
+    "packet.json": "b72b5b4b9954cf030c758bd6a15dcd09960c130f28e6174eafaf7fe97952e9ed"
+  },
+  "independent": {
+    "sha256": "a6c9f2ccc8c1f319f4d34247a427f6d49ac61bd8a9913b94748927c01cc5be4e",
+    "dimensions": {},
+    "observations": [],
+    "limitations": []
+  }
+}
