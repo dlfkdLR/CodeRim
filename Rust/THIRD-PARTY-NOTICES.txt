@@ -2,6 +2,14 @@ CodeRim Rust accounting dependencies
 
 itoa 1.0.19, proc-macro2 1.0.107, quote 1.0.47, serde 1.0.229, serde_core 1.0.229, serde_derive 1.0.229, serde_json 1.0.154, syn 3.0.10, unicode-ident 1.0.27, zmij 1.0.23
 
+The macOS status menu uses objc2 0.6.5, objc2-encode 4.1.0,
+objc2-foundation 0.3.2, objc2-core-foundation 0.3.2 and objc2-app-kit
+0.3.2 under the MIT license. Upstream licensing notes are at
+https://github.com/madsmtm/objc2/blob/d7d2fa23ceaa5e6096c923b081040e5d81b3b9df/LICENSE.md
+
+bitflags 2.13.2 is used under the MIT license.
+Copyright (c) 2014 The Rust Project Developers
+
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
 documentation files (the "Software"), to deal in the

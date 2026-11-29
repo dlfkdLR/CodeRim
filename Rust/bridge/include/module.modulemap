@@ -58,3 +58,9 @@ module CCodeRimWidget {
     header "coderim_widget.h"
     export *
 }
+
+module CCodeRimStatusMenu {
+    requires objc
+    header "coderim_status_menu.h"
+    export *
+}

@@ -1,5 +1,8 @@
 import AppKit
 import os
+#if CODERIM_RUST_ACCOUNTING
+import CCodeRimStatusMenu
+#endif
 
 /// The one always-present entry point once the menu-bar popover is gone: a
 /// small status-bar item whose menu reaches Settings, the Usage window, and the
@@ -38,7 +41,11 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         button.imagePosition = .imageOnly
         button.toolTip = "CodeRim"
 
+        #if CODERIM_RUST_ACCOUNTING
+        let menu = cr_status_menu_create()
+        #else
         let menu = NSMenu()
+        #endif
         // Manage `isEnabled` directly (the updates item) rather than through
         // menu validation — there is no responder chain to validate against.
         menu.autoenablesItems = false
@@ -51,6 +58,11 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     // MARK: - Menu
 
     func menuNeedsUpdate(_ menu: NSMenu) {
+        #if CODERIM_RUST_ACCOUNTING
+        cr_status_menu_update(menu, self, #selector(openUsage), #selector(toggleNotch),
+                             #selector(openSettings), #selector(checkForUpdates), #selector(NSApplication.terminate(_:)),
+                             { _ in StatusItemController.shared.notchIsOn }, { _ in UpdateService.shared.isAvailable })
+        #else
         menu.autoenablesItems = false
         menu.removeAllItems()
 
@@ -92,6 +104,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
             keyEquivalent: "q"
         )
         menu.addItem(quitItem)
+        #endif
     }
 
     private var notchIsOn: Bool {
