@@ -130,7 +130,14 @@
       "testIdleDashboardKeepsUsageAndLetsThePersonChooseAComputer"
     ],
     "failed": 0,
-    "xcresultSummary": "{\"devicesAndConfigurations\":[{\"device\":{\"architecture\":\"arm64\",\"deviceId\":\"89078286-FADF-4B1D-BA08-52EA4D0BAFB6\",\"deviceName\":\"iPhone 17 Pro\",\"modelName\":\"iPhone 17 Pro\",\"osBuildNumber\":\"23F77\",\"osVersion\":\"26.5\",\"platform\":\"iOS Simulator\"},\"expectedFailures\":0,\"failedTests\":0,\"passedTests\":50,\"skippedTests\":0,\"testPlanConfiguration\":{\"configurationId\":\"1\",\"configurationName\":\"Test Scheme Action\"}}],\"environmentDescription\":\"CodeRimMobile · Built with macOS 26.6.2\",\"expectedFailures\":0,\"failedTests\":0,\"finishTime\":1795757296.566,\"passedTests\":50,\"result\":\"Passed\",\"runtimeWarnings\":[],\"skippedTests\":0,\"startTime\":1795757110.859,\"statistics\":[]"
+    "xcresultSummary": {
+      "result": "Passed",
+      "totalTestCount": 50,
+      "passedTests": 50,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "expectedFailures": 0
+    }
   },
   "limits": "No physical iPhone, APNs service or release signing was exercised. Initial direct CoreGraphics contour creation matched the test rasters but changed native path coordinates. The shipped approach uses SwiftUI to construct paths after the shared Rust point projection.",
   "formal": {
