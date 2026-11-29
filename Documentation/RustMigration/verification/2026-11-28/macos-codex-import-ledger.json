@@ -512,8 +512,213 @@
   },
   "independent": {
     "sha256": "a6c9f2ccc8c1f319f4d34247a427f6d49ac61bd8a9913b94748927c01cc5be4e",
-    "dimensions": {},
-    "observations": [],
-    "limitations": []
+    "source": "81d3b00ed129621cc81688e00bd5c149ff4d7b78",
+    "fixtureSource": "7b80709ab13cd215fd9d1d680bc56f13a809b7ab",
+    "differential": {
+      "intact": {
+        "inputSha256": "2f63101c9459e576bd56bedfd97533d21aa94d3fad878958e15ea39a95e3e336",
+        "sameRowOutputs": {
+          "scenarios": 160,
+          "rows": 5920,
+          "events": 103,
+          "evidence": 1030,
+          "failedReads": 15
+        },
+        "comparisons": {
+          "release-arm64": {
+            "executableSha256": "80443ee17c1b962aafb54acae221336288328ac8268c79301f7af886cf10768f",
+            "outputSha256": "f557d7f23782a5717bde5481747f8590a7d1a439db46ac62c28e9eeec981e13b"
+          },
+          "prev-arm64": {
+            "executableSha256": "7e9b093720025cd8256b1859ca605875869cbe0277fbb4871b8a832f86e57fef",
+            "outputSha256": "f557d7f23782a5717bde5481747f8590a7d1a439db46ac62c28e9eeec981e13b"
+          },
+          "candidate-arm64": {
+            "executableSha256": "d3c48237ed2bdf9d2d6eb13278e9cf909725d4368fdb6afb1cda39be879ec126",
+            "outputSha256": "f557d7f23782a5717bde5481747f8590a7d1a439db46ac62c28e9eeec981e13b"
+          },
+          "release-x86_64": {
+            "executableSha256": "4f122bd50a6e58636c4726eda0bd9f7544a5ebab18df1918b8981e1cd355e85a",
+            "outputSha256": "f557d7f23782a5717bde5481747f8590a7d1a439db46ac62c28e9eeec981e13b"
+          },
+          "prev-x86_64": {
+            "executableSha256": "babbad3dfb0d866be9f0058bd8cfb629d03566bf44feb5e3bec50ec383c3b403",
+            "outputSha256": "f557d7f23782a5717bde5481747f8590a7d1a439db46ac62c28e9eeec981e13b"
+          },
+          "candidate-x86_64": {
+            "executableSha256": "f0e17f52d30917a3f1503e4e7e322d32fb572664d22d9e1c1e0c18e1451a4fdf",
+            "outputSha256": "f557d7f23782a5717bde5481747f8590a7d1a439db46ac62c28e9eeec981e13b"
+          }
+        }
+      },
+      "restored": {
+        "inputSha256": "77eaa090127cec05e1bc55bcecde31c79071b6b61ccf8e19a0ef480b6b377ab8",
+        "sameRowOutputs": {
+          "scenarios": 40,
+          "rows": 1480,
+          "events": 20,
+          "evidence": 282,
+          "failedReads": 4
+        },
+        "comparisons": {
+          "prev-arm64": {
+            "executableSha256": "7e9b093720025cd8256b1859ca605875869cbe0277fbb4871b8a832f86e57fef",
+            "outputSha256": "ad1de04892352c739ea42d27e2fef6eaa99116fadf7d19a8f049fc5aa659fd6a"
+          },
+          "candidate-arm64": {
+            "executableSha256": "d3c48237ed2bdf9d2d6eb13278e9cf909725d4368fdb6afb1cda39be879ec126",
+            "outputSha256": "ad1de04892352c739ea42d27e2fef6eaa99116fadf7d19a8f049fc5aa659fd6a"
+          },
+          "prev-x86_64": {
+            "executableSha256": "babbad3dfb0d866be9f0058bd8cfb629d03566bf44feb5e3bec50ec383c3b403",
+            "outputSha256": "ad1de04892352c739ea42d27e2fef6eaa99116fadf7d19a8f049fc5aa659fd6a"
+          },
+          "candidate-x86_64": {
+            "executableSha256": "f0e17f52d30917a3f1503e4e7e322d32fb572664d22d9e1c1e0c18e1451a4fdf",
+            "outputSha256": "ad1de04892352c739ea42d27e2fef6eaa99116fadf7d19a8f049fc5aa659fd6a"
+          }
+        }
+      }
+    },
+    "sqliteSnapshots": {
+      "bundle": {
+        "public": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+        "candidate": "53218b759511a6daea265eb36825f7dd50af53dd127ddeb779b17281527326ad"
+      },
+      "stages": {
+        "publicSeed": {
+          "tables": {
+            "usage_events": {
+              "rows": 259,
+              "sha256": "31d9be30c7ea975ee642101c6502c78e419668835cf28f557a198dfbc82e535f"
+            },
+            "counters": {
+              "rows": 1,
+              "sha256": "379ddc25c88b3243f3a6a6476df647ec80602c889da211e97903222609a59cb7"
+            },
+            "checkpoint": {
+              "rows": 1,
+              "sha256": "7a034025d68678b38f2bf769b5002a653a0c4393eb4fbd29d0f6ae35a065e71c"
+            },
+            "partial_evidence": {
+              "rows": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            }
+          },
+          "watermark": [
+            2591
+          ],
+          "integrity": "ok",
+          "count": 259,
+          "offset": 72578
+        },
+        "candidateUpgrade": {
+          "tables": {
+            "usage_events": {
+              "rows": 571,
+              "sha256": "104ad0954eefee5dac64940048818b279bd7b238ddb21209da6b3a2ca7da5f9c"
+            },
+            "counters": {
+              "rows": 1,
+              "sha256": "015d75f4215d87be38246f2522067c1584fd4efad793e9973ff418efd0e8e1f8"
+            },
+            "checkpoint": {
+              "rows": 1,
+              "sha256": "8ac9b4c15d60d2777bf98a101afba6a03e3313c7044b26ac7e00a0653a318bf9"
+            },
+            "partial_evidence": {
+              "rows": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            }
+          },
+          "watermark": [
+            5708
+          ],
+          "integrity": "ok",
+          "count": 571,
+          "offset": 160102
+        },
+        "publicReopen": {
+          "tables": {
+            "usage_events": {
+              "rows": 578,
+              "sha256": "dfb3a88106554b2d9513a1d81bf1c15ae92045d153c19b9aeac319066327682f"
+            },
+            "counters": {
+              "rows": 1,
+              "sha256": "10c55f6a215cc779a975180aa307b0e611fc88fe2718d53330064deacd223fff"
+            },
+            "checkpoint": {
+              "rows": 1,
+              "sha256": "d757727e8bc071e1d49830c9245a6efe1e99984c7bad7986bcc3abc621e06476"
+            },
+            "partial_evidence": {
+              "rows": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            }
+          },
+          "watermark": [
+            5789
+          ],
+          "integrity": "ok",
+          "count": 578,
+          "offset": 162067
+        },
+        "publicReplayFromSeed": {
+          "tables": {
+            "usage_events": {
+              "rows": 578,
+              "sha256": "dfb3a88106554b2d9513a1d81bf1c15ae92045d153c19b9aeac319066327682f"
+            },
+            "counters": {
+              "rows": 1,
+              "sha256": "10c55f6a215cc779a975180aa307b0e611fc88fe2718d53330064deacd223fff"
+            },
+            "checkpoint": {
+              "rows": 1,
+              "sha256": "d757727e8bc071e1d49830c9245a6efe1e99984c7bad7986bcc3abc621e06476"
+            },
+            "partial_evidence": {
+              "rows": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            }
+          },
+          "watermark": [
+            5789
+          ],
+          "integrity": "ok",
+          "count": 578,
+          "offset": 162067
+        },
+        "candidateReplayFromSeed": {
+          "tables": {
+            "usage_events": {
+              "rows": 578,
+              "sha256": "dfb3a88106554b2d9513a1d81bf1c15ae92045d153c19b9aeac319066327682f"
+            },
+            "counters": {
+              "rows": 1,
+              "sha256": "10c55f6a215cc779a975180aa307b0e611fc88fe2718d53330064deacd223fff"
+            },
+            "checkpoint": {
+              "rows": 1,
+              "sha256": "d757727e8bc071e1d49830c9245a6efe1e99984c7bad7986bcc3abc621e06476"
+            },
+            "partial_evidence": {
+              "rows": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            }
+          },
+          "watermark": [
+            5789
+          ],
+          "integrity": "ok",
+          "count": 578,
+          "offset": 162067
+        }
+      },
+      "lastEventRowsMatchAcrossPublicAndCandidateReplay": true
+    },
+    "assessment": "The tested public profiles preserve the full event and checkpoint state, including failed lazy loads, restores, and crossings of multiple commit batches. Damaged-counter profiles retain the previous migration behavior. Mixed-input Rosetta timing is a separate performance observation."
   }
 }
