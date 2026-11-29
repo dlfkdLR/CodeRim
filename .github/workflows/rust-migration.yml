@@ -314,14 +314,23 @@ jobs:
             windows-${{ matrix.arch }}-scanner-sessions.json
             windows-${{ matrix.arch }}-codex-attachments.json
           if-no-files-found: error
-      - name: Compare the Windows activity tree with the release
+      - name: Check out the previous Windows reverse transcript reader
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 0f4ddd890999b10bcaf66a90ee3503853d835dd1
+          path: .migration-tail-previous
+          persist-credentials: false
+      - name: Compare the Windows activity tree and reverse transcript reader with the release
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
           python Scripts/rust_migration/windows-activity-groups/check.py --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-activity-groups.json"
+          python Scripts/rust_migration/windows-activity-tail/check.py --reference-source .migration-oracle --previous-source .migration-tail-previous --library "$library" --output "windows-${{ matrix.arch }}-activity-tail.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: windows-${{ matrix.arch }}-activity-groups
-          path: windows-${{ matrix.arch }}-activity-groups.json
+          path: |
+            windows-${{ matrix.arch }}-activity-groups.json
+            windows-${{ matrix.arch }}-activity-tail.json
           if-no-files-found: error
       - name: Check out the previous Windows activity timer implementation
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
