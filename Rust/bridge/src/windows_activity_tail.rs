@@ -1,0 +1,197 @@
+//! Locate the newest complete Codex or Claude activity boundary in a frozen file prefix.
+use core::ffi::c_void;
+use memchr::{memchr, memmem, memrchr_iter};
+
+const BLOCK: usize = 65_536;
+const MAX_LINE: u64 = 1_048_576;
+
+fn may_be_boundary(line: &[u8], claude: bool) -> bool {
+    let contains = |key: &[u8]| memmem::find(line, key).is_some();
+    let relevant = if claude {
+        contains(br#""assistant""#)
+            || contains(br#""user""#)
+            || contains(br#""continued-in""#)
+            || contains(br#""turn_duration""#)
+    } else {
+        contains(br#""event_msg""#)
+            && (contains(br#""task_started""#)
+                || contains(br#""task_complete""#)
+                || contains(br#""turn_aborted""#))
+    };
+    // The platform parser owns escaped names, UTF-8 error handling and date parsing.
+    relevant || memchr(b'\\', line).is_some() || !line.is_ascii()
+}
+
+fn scan(
+    lower: u64,
+    length: u64,
+    claude: bool,
+    mut read: impl FnMut(u64, &mut [u8]) -> Result<(), ()>,
+    mut inspect: impl FnMut(&[u8]) -> Result<bool, ()>,
+) -> Result<Option<u64>, ()> {
+    let mut position = length;
+    let mut line_end = None;
+    let mut complete = None;
+    let mut block = vec![0; (length - lower).min(BLOCK as u64) as usize];
+    let mut crossing = Vec::new();
+    while position > lower {
+        let start = position.saturating_sub(BLOCK as u64).max(lower);
+        let chunk = &mut block[..(position - start) as usize];
+        read(start, chunk)?;
+        // Include the start of the frozen input as an implicit separator.
+        // Read across a block boundary only for a complete record within the size limit.
+        let beginnings = memrchr_iter(b'\n', chunk)
+            .map(|i| (start + i as u64 + 1, Some(start + i as u64)))
+            .chain((start == lower).then_some((lower, None)));
+        for (begin, newline) in beginnings {
+            if let Some(end) = line_end {
+                let size = end - begin;
+                if (1..=MAX_LINE).contains(&size) {
+                    let line = if end <= position {
+                        &chunk[(begin - start) as usize..(end - start) as usize]
+                    } else {
+                        crossing.resize(size as usize, 0);
+                        read(begin, &mut crossing)?;
+                        &crossing
+                    };
+                    if may_be_boundary(line, claude) && inspect(line)? {
+                        return Ok(complete);
+                    }
+                }
+            }
+            if let Some(newline) = newline {
+                complete.get_or_insert(newline + 1);
+                line_end = Some(newline);
+            }
+        }
+        position = start;
+    }
+    Ok(complete)
+}
+
+type Read = unsafe extern "C" fn(*mut c_void, i64, *mut u8, u32) -> u8;
+type Inspect = unsafe extern "C" fn(*mut c_void, *const u8, u32) -> u8;
+
+/// # Safety
+/// Both callbacks and context must remain valid throughout the synchronous call.
+/// Read fills exactly count writable bytes or returns zero. Inspect borrows the
+/// read-only line for this call and returns 0 to continue, 1 to stop, 2 on error.
+/// Neither callback may retain a pointer or unwind through this boundary.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cr_windows_activity_tail(
+    lower: i64,
+    length: i64,
+    claude: u8,
+    context: *mut c_void,
+    read: Option<Read>,
+    inspect: Option<Inspect>,
+) -> i64 {
+    let (Some(read), Some(inspect)) = (read, inspect) else {
+        return i64::MIN;
+    };
+    if lower < 0 || lower > length || claude > 1 || context.is_null() {
+        return i64::MIN;
+    }
+    let result = scan(
+        lower as u64,
+        length as u64,
+        claude != 0,
+        |position, bytes| {
+            // SAFETY: the host owns its live stream and may fill only this borrowed slice.
+            match unsafe {
+                read(
+                    context,
+                    position as i64,
+                    bytes.as_mut_ptr(),
+                    bytes.len() as u32,
+                )
+            } {
+                1 => Ok(()),
+                _ => Err(()),
+            }
+        },
+        |line| {
+            // SAFETY: scan retains the buffer for the entire synchronous callback.
+            match unsafe { inspect(context, line.as_ptr(), line.len() as u32) } {
+                0 => Ok(false),
+                1 => Ok(true),
+                _ => Err(()),
+            }
+        },
+    );
+    match result {
+        Ok(Some(offset)) => offset as i64,
+        Ok(None) => -1,
+        Err(()) => i64::MIN,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn visit(input: &[u8], lower: usize, claude: bool) -> (Option<u64>, Vec<Vec<u8>>) {
+        let mut visited = vec![];
+        let complete = scan(
+            lower as u64,
+            input.len() as u64,
+            claude,
+            |offset, chunk| {
+                let start = offset as usize;
+                chunk.copy_from_slice(&input[start..start + chunk.len()]);
+                Ok(())
+            },
+            |line| {
+                visited.push(line.to_vec());
+                Ok(false)
+            },
+        )
+        .unwrap();
+        (complete, visited)
+    }
+
+    #[test]
+    fn returns_the_end_of_the_last_complete_record_within_the_cursor() {
+        let input = b"prefix\n\"user\"\nignored\n\"assistant\"";
+        assert_eq!(
+            visit(input, 7, true),
+            (Some(22), vec![b"\"user\"".to_vec()])
+        );
+        assert_eq!(visit(input, 22, true), (None, vec![]));
+        assert_eq!(visit(input, 0, false), (Some(22), vec![]));
+    }
+
+    #[test]
+    fn permits_a_cross_block_line_at_the_exact_limit_and_skips_the_oversized_line() {
+        let mut input = vec![b' '; MAX_LINE as usize];
+        input[..6].copy_from_slice(b"\"user\"");
+        let allowed = input.clone();
+        input.push(b'\n');
+        input.extend_from_slice(&allowed);
+        input.extend_from_slice(b" \n\\u1234\n");
+        let (complete, records) = visit(&input, 0, true);
+        assert_eq!(complete, Some(input.len() as u64));
+        assert_eq!(records, [b"\\u1234".to_vec(), allowed]);
+    }
+
+    #[test]
+    fn read_and_parser_failures_propagate_and_a_match_stops_before_older_input() {
+        assert_eq!(scan(0, 1, false, |_, _| Err(()), |_| Ok(false)), Err(()));
+        let input = b"\"user\"\n\"assistant\"\n";
+        let read = |start: u64, dest: &mut [u8]| {
+            dest.copy_from_slice(&input[start as usize..][..dest.len()]);
+            Ok(())
+        };
+        assert_eq!(
+            scan(0, input.len() as u64, true, read, |_| Err(())),
+            Err(())
+        );
+        let mut records = 0;
+        let complete = scan(0, input.len() as u64, true, read, |line| {
+            records += 1;
+            assert_eq!(line, br#""assistant""#);
+            Ok(true)
+        });
+        assert_eq!((complete, records), (Ok(Some(input.len() as u64)), 1));
+    }
+}

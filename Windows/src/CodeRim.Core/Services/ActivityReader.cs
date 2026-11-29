@@ -28,10 +28,6 @@ public static class ActivityReader
     private static readonly object CacheLock = new();
     public static SessionActivity? ReadCodex(string path, DateTimeOffset now, CancellationToken cancellationToken = default) => Read(path, now, false, cancellationToken);
     public static SessionActivity? ReadClaude(string path, DateTimeOffset now, CancellationToken cancellationToken = default) => Read(path, now, true, cancellationToken);
-    private static byte[] Bytes(FileStream stream, long position, int count)
-    {
-        stream.Position = position; var bytes = new byte[count]; stream.ReadExactly(bytes); return bytes;
-    }
     private static SessionActivity? Read(string path, DateTimeOffset now, bool claude, CancellationToken cancellationToken)
     {
         try
@@ -114,6 +110,22 @@ public static class ActivityReader
     }
     private static (Boundary? Event, long? Complete) Scan(FileStream stream, long lower, long length, bool claude, CancellationToken cancellationToken)
     {
+#if CODERIM_RUST_ACCOUNTING
+        Boundary? result = null;
+        var complete = RustActivityTail.Scan(stream, lower, length, claude, line =>
+        {
+            bool running; DateTimeOffset time;
+            if (!(claude ? TryClaude(line, out running, out time) : TryCodex(line, out running, out time))) return false;
+            result = new(running, time);
+            return true;
+        }, cancellationToken);
+        return (result, complete);
+#else
+        static byte[] Bytes(FileStream stream, long position, int count)
+        {
+            stream.Position = position; var bytes = new byte[count]; stream.ReadExactly(bytes); return bytes;
+        }
+
         long? lineEnd = null; long? complete = null;
         Boundary? Decode(long start, long end)
         {
@@ -137,6 +149,7 @@ public static class ActivityReader
             position = start;
         }
         return (lineEnd is { } finish ? Decode(lower, finish) : null, complete);
+#endif
     }
     public static bool TryClaude(ReadOnlyMemory<byte> line, out bool running, out DateTimeOffset time)
     {

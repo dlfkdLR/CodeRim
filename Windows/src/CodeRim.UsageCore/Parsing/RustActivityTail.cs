@@ -1,0 +1,103 @@
+#if CODERIM_RUST_ACCOUNTING
+using System.Buffers;
+using System.Runtime.CompilerServices;
+using System.Runtime.ExceptionServices;
+using System.Runtime.InteropServices;
+using CodeRim.Core.Domain;
+
+namespace CodeRim.Core.Parsing;
+
+internal static unsafe class RustActivityTail
+{
+    static RustActivityTail() => RustAccountingLibrary.EnsureResolverInstalled();
+
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [DllImport(RustAccountingLibrary.BridgeName, EntryPoint = "cr_windows_activity_tail",
+        CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+    private static extern long Find(long lower, long length, byte claude, nint context,
+        delegate* unmanaged[Cdecl]<nint, long, byte*, uint, byte> read,
+        delegate* unmanaged[Cdecl]<nint, byte*, uint, byte> inspect);
+
+    // JsonDocument borrows this memory only inside the synchronous Inspect callback.
+    // The parser disposes its document before the Rust scan advances or reuses the buffer.
+    private sealed class ScanContext(FileStream stream, Func<ReadOnlyMemory<byte>, bool> decode, CancellationToken token)
+        : MemoryManager<byte>
+    {
+        private byte* data;
+        private int size;
+        internal ExceptionDispatchInfo? Error;
+
+        internal void Read(long position, Span<byte> output)
+        {
+            token.ThrowIfCancellationRequested();
+            stream.Position = position;
+            stream.ReadExactly(output);
+        }
+
+        internal bool Inspect(byte* input, int length)
+        {
+            data = input;
+            size = length;
+            try { return decode(CreateMemory(length)); }
+            finally
+            {
+                data = null;
+                size = 0;
+            }
+        }
+
+        public override Span<byte> GetSpan() => new(data, size);
+        public override MemoryHandle Pin(int elementIndex = 0)
+        {
+            if ((uint)elementIndex > (uint)size) throw new ArgumentOutOfRangeException(nameof(elementIndex));
+            return new MemoryHandle(data + elementIndex);
+        }
+        public override void Unpin() { }
+        protected override void Dispose(bool disposing) { }
+    }
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static byte Read(nint state, long position, byte* buffer, uint size)
+    {
+        var context = (ScanContext)GCHandle.FromIntPtr(state).Target!;
+        try
+        {
+            context.Read(position, new Span<byte>(buffer, checked((int)size)));
+            return 1;
+        }
+        catch (Exception ex)
+        {
+            context.Error = ExceptionDispatchInfo.Capture(ex);
+            return 0;
+        }
+    }
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static byte Inspect(nint state, byte* buffer, uint length)
+    {
+        var context = (ScanContext)GCHandle.FromIntPtr(state).Target!;
+        try { return context.Inspect(buffer, checked((int)length)) ? (byte)1 : (byte)0; }
+        catch (Exception ex)
+        {
+            context.Error = ExceptionDispatchInfo.Capture(ex);
+            return 2;
+        }
+    }
+
+    internal static long? Scan(FileStream stream, long lower, long length, bool claude,
+        Func<ReadOnlyMemory<byte>, bool> decode, CancellationToken token)
+    {
+        if (length == lower) return null;
+        using var context = new ScanContext(stream, decode, token);
+        var handle = GCHandle.Alloc(context);
+        try
+        {
+            var complete = Find(lower, length, claude ? (byte)1 : (byte)0, GCHandle.ToIntPtr(handle), &Read, &Inspect);
+            context.Error?.Throw();
+            if (complete == long.MinValue) throw new InvalidOperationException("Invalid activity scan bounds.");
+            return complete < 0 ? null : complete;
+        }
+        finally { handle.Free(); }
+    }
+}
+#endif
