@@ -153,6 +153,23 @@ jobs:
           test "$(git rev-parse FETCH_HEAD)" = 50d0ec2627098bc7142775bfbc325a4026bf55f3
           test "$(git rev-parse 'refs/tags/v2.1.41^{commit}')" = 14c332b30fd35cd266b40a4f9384b4b065b63707
       - run: python3 Scripts/rust_migration/apple.py check
+      - name: Compare released and resumed Codex imports on the native host
+        run: |
+          baseline=e6d71836939c90159e6bb87b615f3a23283fca1e
+          git fetch --depth=1 --no-tags origin "$baseline"
+          git worktree add --detach "$RUNNER_TEMP/pre-ledger" "$baseline"
+          cargo build --manifest-path "$RUNNER_TEMP/pre-ledger/Rust/Cargo.toml" --package coderim-accounting-bridge \
+            --locked --release --target-dir "$RUNNER_TEMP/pre-ledger-target"
+          python3 Scripts/rust_migration/import-ledger/check.py --arch "$(uname -m)" \
+            --archive "$PWD/Rust/target/release/libcoderim_accounting_bridge.a" \
+            --previous-source "$RUNNER_TEMP/pre-ledger" \
+            --previous-archive "$RUNNER_TEMP/pre-ledger-target/release/libcoderim_accounting_bridge.a" \
+            --output "$RUNNER_TEMP/import-ledger.json"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: macos-${{ matrix.arch }}-import-ledger
+          path: ${{ runner.temp }}/import-ledger.json
+          if-no-files-found: error
       - name: Check the Rust CLI on the native host
         run: |
           cargo clippy --locked --manifest-path Rust/cli/Cargo.toml --features macos-companion --all-targets -- -D warnings
