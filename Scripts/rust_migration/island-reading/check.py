@@ -40,17 +40,19 @@ def main():
                        if side == "original" else (ROOT / path).read_bytes())
                 if path == VIEW:
                     # Retain the complete production types, including every localized word and color.
-                    start = raw.index(b"private enum IslandPalette")
-                    end = raw.index(b"/// Verbatim Codex/Claude", start)
-                    raw = b"import SwiftUI\n#if CODERIM_RUST_MOBILE_SELECTION\nimport CCodeRimMobile\n#endif\n" + raw[start:end]
+                    start = raw.index(b"private struct IslandGlyph:")
+                    raw = b"import SwiftUI\n#if CODERIM_RUST_MOBILE_SELECTION\nimport CCodeRimMobile\n#endif\n" + raw[start:] + (
+                        b"\nfunc islandProviderPath(openAI: Bool, in rect: CGRect) -> CGPath {\n"
+                        b"    IslandGlyph(outline: openAI ? IslandGlyphOutline.openai : IslandGlyphOutline.claude)"
+                        b".path(in: rect).cgPath\n}\n")
                 unit = dest / Path(path).name
                 unit.write_bytes(raw)
                 units.append(unit)
             binary = dest / "reading"
-            flags = (["-D", "CODERIM_RUST_MOBILE_SELECTION", "-I", ROOT / "Rust/bridge/include", archive, "-lsqlite3"]
+            flags = (["-D", "CODERIM_RUST_MOBILE_SELECTION", "-D", "CODERIM_RUST_ISLAND_GLYPH", "-I", ROOT / "Rust/bridge/include", archive, "-lsqlite3"]
                      if side == "rust" else [])
             subprocess.run(["swiftc", "-O", "-whole-module-optimization", "-swift-version", "6", "-warnings-as-errors",
-                            "-target", args.arch + "-apple-macos14.0", *units, HERE / "main.swift", *flags, "-o", binary], check=True)
+                            "-target", args.arch + "-apple-macos14.0", *units, HERE / "main.swift", HERE / "GlyphComparison.swift", *flags, "-o", binary], check=True)
             binaries[side] = binary
             results[side] = run(binary)
         if len(set(results.values())) != 1:
@@ -61,6 +63,10 @@ def main():
         print(args.arch, len(rows), "rows matched", hashlib.sha256(results["original"]).hexdigest())
         if args.output:
             args.output.write_bytes(results["original"])
+        drawings = [run(binary, "glyphs") for binary in binaries.values()]
+        if len(set(drawings)) != 1 or len(drawings[0].splitlines()) != 258:
+            raise ValueError("Provider artwork geometry or raster pixels differ")
+        print(args.arch, "258 provider artwork comparisons matched", hashlib.sha256(drawings[0]).hexdigest())
         if args.benchmark:
             samples = {side: [] for side in binaries}
             digests = set()

@@ -55,7 +55,9 @@ func panel(_ state: MobileActivityState, stale: Bool) -> Int {
     return labels + (r.quotaMessage?.utf8.count ?? 0) + Int(r.remaining ?? 0) + Int(r.secondaryRemaining ?? 0)
 }
 
-if CommandLine.arguments.last == "bench" {
+if CommandLine.arguments.last == "glyphs" {
+    compareProviderArtwork()
+} else if CommandLine.arguments.last == "bench" {
     let cases = (0..<192).map(sample)
     var checksum = 0
     let start = DispatchTime.now().uptimeNanoseconds
