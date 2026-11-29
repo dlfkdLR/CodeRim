@@ -103,9 +103,9 @@ mod sqlite_statistics;
 #[cfg(target_os = "macos")]
 mod sqlite_transaction;
 #[cfg(target_os = "macos")]
-mod storage_identity;
-#[cfg(target_os = "macos")]
 mod status_menu;
+#[cfg(target_os = "macos")]
+mod storage_identity;
 #[cfg(any(target_os = "macos", test))]
 mod threshold;
 mod token_json;
