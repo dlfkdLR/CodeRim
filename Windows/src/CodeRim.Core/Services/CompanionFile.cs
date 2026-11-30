@@ -1,5 +1,7 @@
 using System.Buffers.Binary;
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
+using System.Security.AccessControl;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -169,9 +171,7 @@ public static class CompanionFile
             File.WriteAllBytes(temporary, payload);
             return null;
         }
-        // A source reader that omits delete sharing can otherwise block the rename
-        // in the interval between closing the writer and publishing the new name.
-        using var writer = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.Delete);
+        using var writer = OpenStagingWriter(temporary);
         writer.Write(payload);
         writer.Flush();
         const uint deleteAccess = 0x0001_0000;
@@ -179,6 +179,25 @@ public static class CompanionFile
         // immediately be opened for read with the existing read/delete sharing mode.
         // If a filesystem cannot grant the lease, Publish still uses its bounded retries.
         return ReOpenFile(writer.SafeFileHandle, deleteAccess, FileShare.ReadWrite | FileShare.Delete, 0);
+    }
+
+    [SupportedOSPlatform("windows")]
+    internal static FileStream OpenStagingWriter(string temporary)
+    {
+        try
+        {
+            // Reserve DELETE while creating the writer, before another handle can deny
+            // the delete-only lease acquired after flushing. Inherit the usual file ACL.
+            return new FileInfo(temporary).Create(FileMode.Create,
+                FileSystemRights.Write | FileSystemRights.Synchronize | FileSystemRights.Delete,
+                FileShare.Delete, 4096, FileOptions.None, fileSecurity: null);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // Some directories permit writing the file and deleting children through
+            // the parent. Preserve the previous writer and bounded publication there.
+            return new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.Delete);
+        }
     }
 
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
