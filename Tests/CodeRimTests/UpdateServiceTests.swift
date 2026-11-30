@@ -65,6 +65,40 @@ final class UpdateServiceTests: XCTestCase {
         }
     }
 
+    func testBundleReadsNumericExpirationAndRequiresBooleanFlags() throws {
+        let files = FileManager.default
+        let root = files.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try files.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? files.removeItem(at: root) }
+        for (name, flag, expiration, allowed) in [
+            ("signed", NSNumber(value: true), NSNumber(value: -0.0), true),
+            ("number-as-flag", NSNumber(value: 1), NSNumber(value: 0), false),
+            ("boolean-as-expiration", NSNumber(value: true), NSNumber(value: false), false),
+        ] {
+            let url = root.appendingPathComponent(name + ".app")
+            let contents = url.appendingPathComponent("Contents")
+            try files.createDirectory(at: contents, withIntermediateDirectories: true)
+            var info = validInfo
+            info["CFBundleIdentifier"] = "dev.coderim.qa." + name
+            info["CFBundlePackageType"] = "APPL"
+            info["SURequireSignedFeed"] = flag
+            info["SUSignedFeedFailureExpirationInterval"] = expiration
+            let data = try PropertyListSerialization.data(fromPropertyList: info, format: .binary, options: 0)
+            try data.write(to: contents.appendingPathComponent("Info.plist"))
+            let bundle = try XCTUnwrap(Bundle(url: url))
+            XCTAssertEqual(UpdateService.canStartUpdater(bundle: bundle), allowed, name)
+        }
+    }
+
+    func testSwiftSubstringsKeepTheirOriginalFeedAndKeyType() {
+        let url = URL(fileURLWithPath: "/Applications/CodeRim.app")
+        for key in ["SUFeedURL", "SUPublicEDKey"] {
+            var info = validInfo
+            info[key] = Substring("https://example.com/feed")
+            XCTAssertFalse(UpdateService.canStartUpdater(bundleURL: url, infoDictionary: info), key)
+        }
+    }
+
     func testProductionPlistKeepsFeedAuthenticationMandatoryIndefinitely() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
