@@ -1,0 +1,50 @@
+{
+  "product": "0c9ed193677119567d20eecbfeb240fc68401960",
+  "reference": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "platform": "macOS ARM64",
+  "ui": "Windows notch provider ring. Rust computes progress and activity arcs, gradient vertices/colors and waiting opacity. Windows WPF retains the actual drawing context, timed invalidation, logo, text, accessibility and DPI.",
+  "sourceGeometry": {
+    "platform": "macOS ARM64, compiled Rust ABI compared with released WPF formulas",
+    "frames": 1920,
+    "gradientSegments": 82512,
+    "differentColorCount": 1788,
+    "singleArcs": 856,
+    "maximumCoordinateOrOpacityDifference": 1.4210854715202004e-14,
+    "bridgeSha256": "50122ecc349fe54698e106d833b617cfdc7f4d984bde20a6f2de905b153b455f",
+    "oracleSha256": "edae048c348c170b6f963db19067d8957f0902474867d7a90e5875f691982ba2"
+  },
+  "independent": {
+    "sha256": "e7df72557bacedd9b11a6d1f3aebdcdbba5b16ff90cba590359e34f94160c167",
+    "sourceSha256": {
+      "Windows/src/CodeRim.Windows/Views/ProviderRing.cs": "0172dad7c18524e1e9abe8b533aad87f63f827cbf789b5101ba717a4e1ae9f83",
+      "Windows/src/CodeRim.UsageCore/Domain/WindowsProviderRing.cs": "ec4ac772b6edcfbb4eaac748bd1e8e760f94820f57a8f28a92f63cb2f9c2e653",
+      "Rust/bridge/src/windows_provider_ring.rs": "14cd55a00b35c73e488c6c11e31b21ffe3d7a28d937d921f1520cfdafbf2cef3",
+      "Rust/bridge/src/lib.rs": "3feb766df193591506bf82fa1f0660387490537b212c42981d14880d3b1b7061"
+    },
+    "observations": {
+      "max_abs_error": 7.105427357601002e-15,
+      "exact_f64": 1656951,
+      "frames": 7200,
+      "segments": 399127,
+      "different_f64": 4357,
+      "refused_short_buffer": 4
+    },
+    "bitsSha256": "7edef483462a057890fac67b28b2e7fd371bef114ee6d4e93f0bb59c79ec447e"
+  },
+  "localChecks": {
+    "clippy": "passed",
+    "rustTests": 2,
+    "publicWpfProbeCrossBuild": "passed",
+    "candidateWpfProbeCrossBuild": "passed"
+  },
+  "harness": {
+    "decision": "INCONCLUSIVE",
+    "missingEvidence": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ],
+    "packet": "3dd86ac1fe9d977f9ca42eb3d0e84553d775399847e02aaa7ccb2b228cf05e44"
+  },
+  "nativeWindows": "The native CI compares a WPF element mounted on an HWND with the public build, including labels and premultiplied pixels at three DPIs. This local record measures geometry only."
+}
