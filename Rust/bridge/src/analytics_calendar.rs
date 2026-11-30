@@ -62,8 +62,9 @@ pub extern "C" fn cr_analytics_calendar(
     let mut cursor = start;
     while cursor <= through {
         let next = date(op, cursor, 1.0).unwrap_or(cursor + fallback);
-        emit(context, cursor, next.min(limit));
-        if next <= cursor || next > through {
+        // Foundation min keeps its first date on equal or unordered comparisons.
+        emit(context, cursor, if limit < next { limit } else { next });
+        if !(next > cursor && next <= through) {
             break;
         }
         cursor = next;
