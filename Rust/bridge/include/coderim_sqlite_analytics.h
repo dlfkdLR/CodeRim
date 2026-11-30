@@ -48,4 +48,11 @@ typedef void (*cr_visit_session)(void *, cr_session_summary);
 int32_t cr_read_apple_session_analytics(void *statement, void *metadata, const double *ends, size_t count,
                                         int64_t threshold, void *context, cr_visit_analytics visit,
                                         cr_visit_project projects, cr_visit_session sessions, int32_t *sessions_complete);
+/* The host lends count raw session IDs as packed bytes and per-ID lengths (1..256).
+   The opener transfers ownership of its SQLite connection or returns NULL.
+   On success output contains a nonnegative total or -1 per original ID; returns
+   0 for invalid spans without opening a connection or writing output. */
+int32_t cr_read_session_family_totals(const uint8_t *bytes, size_t length,
+    const uint16_t *lengths, size_t count, uint8_t claude, void *context,
+    void *(*open_reader)(void *), int64_t *output);
 #endif

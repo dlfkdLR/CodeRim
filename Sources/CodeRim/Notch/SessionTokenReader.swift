@@ -1,10 +1,16 @@
 import CSQLite
 import Foundation
+#if CODERIM_RUST_ACCOUNTING
+import CCodeRimAccounting
+#endif
 
 /// Reuse imported, deduplicated usage rather than summing cumulative transcript counters.
 enum SessionTokenReader {
     static func totals(for sessions: [AgentSession], provider: UsageProvider,
                        databaseURL: URL) -> [String: Int64] {
+        #if CODERIM_RUST_ACCOUNTING
+        return nativeTotals(for: sessions, provider: provider, databaseURL: databaseURL)
+        #else
         let roots = ActivitySummary(sessions: sessions)?.displayRows.filter { $0.depth == 0 } ?? []
         let identities: [(row: String, stored: String)] = roots.compactMap { row in
             let session = row.session
@@ -47,7 +53,55 @@ enum SessionTokenReader {
         return Dictionary(identities.compactMap { identity in
             measured[identity.stored].map { (identity.row, $0) }
         }, uniquingKeysWith: { first, _ in first })
+        #endif
     }
+
+    #if CODERIM_RUST_ACCOUNTING
+    private static func nativeTotals(for sessions: [AgentSession], provider: UsageProvider,
+                                     databaseURL: URL) -> [String: Int64] {
+        guard !sessions.isEmpty else { return [:] }
+        let roots: [AgentSession]
+        if sessions.allSatisfy({ $0.parentThread == nil || $0.parentThread?.id == $0.codexThreadID }) {
+            // All nodes are roots. The presentation's ordering cannot change a sum.
+            // Keep the first row even if a later duplicate would qualify for a total.
+            if sessions.count == 1 {
+                roots = sessions
+            } else {
+                var seen = Set<String>()
+                roots = sessions.filter { seen.insert($0.id).inserted }
+            }
+        } else {
+            roots = ActivitySummary(sessions: sessions)?.displayRows.compactMap {
+                $0.depth == 0 ? $0.session : nil
+            } ?? []
+        }
+        var rows: [String] = []
+        var lengths: [UInt16] = []
+        var bytes: [UInt8] = []
+        for session in roots where !session.isRemote {
+            let raw = provider == .codex ? session.codexThreadID : session.usageSessionID
+            guard let raw, (1...256).contains(raw.utf8.count) else { continue }
+            rows.append(session.id)
+            lengths.append(UInt16(raw.utf8.count))
+            bytes.append(contentsOf: raw.utf8)
+        }
+        guard !rows.isEmpty else { return [:] }
+        var totals = [Int64](repeating: -1, count: rows.count)
+        let status = withUnsafePointer(to: databaseURL) { url in
+            cr_read_session_family_totals(bytes, bytes.count, lengths, lengths.count,
+                                          provider == .claude ? 1 : 0, UnsafeMutableRawPointer(mutating: url), {
+                guard let raw = $0, let db = SessionTokenReader.openAccountingReader(raw.assumingMemoryBound(to: URL.self).pointee)
+                else { return nil }
+                sqlite3_busy_timeout(db, 100)
+                return UnsafeMutableRawPointer(db)
+            }, &totals)
+        }
+        guard status == 1 else { return [:] }
+        var result: [String: Int64] = [:]
+        for (row, value) in zip(rows, totals) where value >= 0 { result[row] = value }
+        return result
+    }
+    #endif
 
     private static func openAccountingReader(_ url: URL) -> OpaquePointer? {
         // A restored WAL database can be missing its -wal and -shm. Normal
