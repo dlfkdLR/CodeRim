@@ -16,4 +16,3 @@ uint8_t cr_read_claude_limit_file(const char *path, CRClaudeLimitReading *output
 /* All four dates below use Foundation reference-date seconds. NaN is an absent reset. */
 bool cr_claude_limits_stale(double now, double fetched, double weekly, double session);
 #endif
-
