@@ -2,6 +2,16 @@ using System.Diagnostics;
 using System.Text.Json;
 using CodeRim.Core.Services;
 
+if (args is ["--source-context", var contextPath])
+{
+    SourceContextProbe.Run(contextPath);
+    return;
+}
+if (args is ["--source-context-import", var contextRoot, var contextDatabase])
+{
+    await SourceContextProbe.Import(contextRoot, contextDatabase);
+    return;
+}
 if (args is ["--event-keys"])
 {
     EventKeyProbe.Run();
