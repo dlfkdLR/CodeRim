@@ -1,0 +1,340 @@
+{
+  "scope": "Persist the ordered Windows history correction markers. Repeated marked observations still increment LastWriteRepairedEvents; a repair of an existing damaged row uses exact ordinal ID and DateTimeOffset instant membership. Inserts on the original transaction recheck event presence before each marker. SQLite retains the earliest millisecond.",
+  "previous": "572171a4ecbc9cd146fa45bf8cbbaaee15cd67ac",
+  "product": "eacd9f99c39bb8b1434b442f9f1110fdfda5ac40",
+  "qa": "5a8cd74af0464c98e478381ca8e39838e16c842f",
+  "local": "Apple Silicon macOS .NET 10 and bundled SQLite with real repository production calls",
+  "retained": {
+    "cases": {
+      "UTF-8/merge": "fda3aa57eec2c087bde0b77899e7fa006fd29c2692c9f9b7c45fd7fd94787d7f",
+      "UTF-8/rebuild": "78fa4d17a401fbb7648525b0e6731f06978b969768839ffad7158fde31afc958",
+      "UTF-8/abort": "ab5f0fc82ac5a630d03e7536b8c6847b8c75b899b5f62c4e82efcb0d6d9d291f",
+      "UTF-16le/merge": "04f6d52c6e7c02ebb70bf91898de945e4b91faaedd2fe32f96280da1c36aa727",
+      "UTF-16le/rebuild": "26b4f81745553352eecf13e9666ba829975d794187b1c78ed0b9eb702542dc50",
+      "UTF-16le/abort": "3c1f12ac17f330b1aa754098bd9fd71642f0aae863adcabbd25c9570f7933751",
+      "UTF-16be/merge": "fda3aa57eec2c087bde0b77899e7fa006fd29c2692c9f9b7c45fd7fd94787d7f",
+      "UTF-16be/rebuild": "78fa4d17a401fbb7648525b0e6731f06978b969768839ffad7158fde31afc958",
+      "UTF-16be/abort": "ab5f0fc82ac5a630d03e7536b8c6847b8c75b899b5f62c4e82efcb0d6d9d291f"
+    },
+    "medianPer1800EventMerge": {
+      "ordinary": {
+        "release": {
+          "elapsedUs": 25165.1,
+          "bytes": 5430992.0
+        },
+        "managed": {
+          "elapsedUs": 23965.1,
+          "bytes": 3934224.0
+        },
+        "rust": {
+          "elapsedUs": 22990.25,
+          "bytes": 3825472.0
+        }
+      },
+      "damaged": {
+        "release": {
+          "elapsedUs": 46105.1,
+          "bytes": 8763792.0
+        },
+        "managed": {
+          "elapsedUs": 33793.15,
+          "bytes": 7398328.0
+        },
+        "rust": {
+          "elapsedUs": 30872.0,
+          "bytes": 6203272.0
+        }
+      }
+    },
+    "samplesPerBuild": 4
+  },
+  "independent": {
+    "packet": "5e7aafab280605234bc38d6e3180c58318cef1af1c058982ce455609eb6d1209",
+    "implementations": {
+      "public": "8f8bbba135099ee4b2b3164a8683228aa43dea7b1107f2017820cb9a942e4aee",
+      "shipping": "3f3aae5adc445087e146ee8e0f125c6e0b4036664b37d298317f67d31a6275d3",
+      "indexed": "1805fae92aad59a31779ba04863caac3654d6901ccb88b8122f466a54b2b1af8"
+    },
+    "driver": "f490cb5ef56af4e5e10ed17b07a12e12fd2d5966e1abbc1a613660b37826cb98",
+    "runner": "aeace1582d10121918ed11c0c0f55b52e2309bde38207bf2587ddc9a24513f9a",
+    "states": 66,
+    "inputsPerSide": 780,
+    "partialChecksPerSide": 1320,
+    "rowAndTriggerTableOrder": "all rows, 8 tables after each step",
+    "lastTraceRows": 1167
+  },
+  "cases": "Exact ID and offset-equivalent timestamps, 100 ns differences, repeated explicit corrections, earliest stored millisecond, trigger changes to following rows, exclusions/cutoffs, injected abort, complete rollback, restart and public cross-read.",
+  "damagedMedians": {
+    "128/0": {
+      "shipping": {
+        "elapsedUs": 5001.9,
+        "cpuUs": 4860.5,
+        "bytes": 514800.0
+      },
+      "indexed": {
+        "elapsedUs": 5231.95,
+        "cpuUs": 4918.0,
+        "bytes": 446688.0
+      }
+    },
+    "1800/0": {
+      "shipping": {
+        "elapsedUs": 52325.2,
+        "cpuUs": 61532.5,
+        "bytes": 6838176.0
+      },
+      "indexed": {
+        "elapsedUs": 40436.1,
+        "cpuUs": 45296.5,
+        "bytes": 5874488.0
+      }
+    },
+    "7500/0": {
+      "shipping": {
+        "elapsedUs": 317980.45,
+        "cpuUs": 321747.0,
+        "bytes": 28307328.0
+      },
+      "indexed": {
+        "elapsedUs": 212353.95,
+        "cpuUs": 208364.5,
+        "bytes": 24460720.0
+      }
+    },
+    "7500/1": {
+      "shipping": {
+        "elapsedUs": 412448.65,
+        "cpuUs": 369125.5,
+        "bytes": 28860440.0
+      },
+      "indexed": {
+        "elapsedUs": 230267.8,
+        "cpuUs": 214731.0,
+        "bytes": 23880520.0
+      }
+    },
+    "7500/7": {
+      "shipping": {
+        "elapsedUs": 444632.65,
+        "cpuUs": 371572.5,
+        "bytes": 28386344.0
+      },
+      "indexed": {
+        "elapsedUs": 268225.35,
+        "cpuUs": 224959.5,
+        "bytes": 24460776.0
+      }
+    }
+  },
+  "ordinaryMedians": {
+    "1/1": {
+      "shipping": {
+        "merge": {
+          "elapsedUs": 6123.3,
+          "cpuUs": 4807,
+          "bytes": 18392
+        },
+        "rebuild": {
+          "elapsedUs": 6532.5,
+          "cpuUs": 7311,
+          "bytes": 19976
+        }
+      },
+      "prepared": {
+        "merge": {
+          "elapsedUs": 7471.8,
+          "cpuUs": 6115,
+          "bytes": 18392
+        },
+        "rebuild": {
+          "elapsedUs": 6330.3,
+          "cpuUs": 3098,
+          "bytes": 19976
+        }
+      },
+      "indexed": {
+        "merge": {
+          "elapsedUs": 6632.4,
+          "cpuUs": 4762,
+          "bytes": 17760
+        },
+        "rebuild": {
+          "elapsedUs": 7301.7,
+          "cpuUs": 6563,
+          "bytes": 19344
+        }
+      }
+    },
+    "1500/0": {
+      "shipping": {
+        "merge": {
+          "elapsedUs": 50217.2,
+          "cpuUs": 39613,
+          "bytes": 3110352
+        },
+        "rebuild": {
+          "elapsedUs": 54694.7,
+          "cpuUs": 32695,
+          "bytes": 3111888
+        }
+      },
+      "prepared": {
+        "merge": {
+          "elapsedUs": 50659.8,
+          "cpuUs": 33900,
+          "bytes": 3110352
+        },
+        "rebuild": {
+          "elapsedUs": 48275.2,
+          "cpuUs": 36195,
+          "bytes": 3111888
+        }
+      },
+      "indexed": {
+        "merge": {
+          "elapsedUs": 61649.7,
+          "cpuUs": 36255,
+          "bytes": 3110352
+        },
+        "rebuild": {
+          "elapsedUs": 48461.7,
+          "cpuUs": 35884,
+          "bytes": 3111888
+        }
+      }
+    },
+    "1500/1": {
+      "shipping": {
+        "merge": {
+          "elapsedUs": 30672.8,
+          "cpuUs": 29564,
+          "bytes": 4205088
+        },
+        "rebuild": {
+          "elapsedUs": 34185.5,
+          "cpuUs": 28977,
+          "bytes": 4206624
+        }
+      },
+      "prepared": {
+        "merge": {
+          "elapsedUs": 29646.6,
+          "cpuUs": 26980,
+          "bytes": 3917280
+        },
+        "rebuild": {
+          "elapsedUs": 35336.6,
+          "cpuUs": 31055,
+          "bytes": 3918816
+        }
+      },
+      "indexed": {
+        "merge": {
+          "elapsedUs": 26887.9,
+          "cpuUs": 30156,
+          "bytes": 3209168
+        },
+        "rebuild": {
+          "elapsedUs": 29989.8,
+          "cpuUs": 29069,
+          "bytes": 3210704
+        }
+      }
+    },
+    "5000/17": {
+      "shipping": {
+        "merge": {
+          "elapsedUs": 92091.2,
+          "cpuUs": 79976,
+          "bytes": 10591296
+        },
+        "rebuild": {
+          "elapsedUs": 81804.8,
+          "cpuUs": 77999,
+          "bytes": 10592832
+        }
+      },
+      "prepared": {
+        "merge": {
+          "elapsedUs": 91294.5,
+          "cpuUs": 81383,
+          "bytes": 10534848
+        },
+        "rebuild": {
+          "elapsedUs": 92771.8,
+          "cpuUs": 85760,
+          "bytes": 10536384
+        }
+      },
+      "indexed": {
+        "merge": {
+          "elapsedUs": 83665.6,
+          "cpuUs": 85455,
+          "bytes": 10395488
+        },
+        "rebuild": {
+          "elapsedUs": 83190.2,
+          "cpuUs": 77854,
+          "bytes": 10397024
+        }
+      }
+    },
+    "5000/1": {
+      "shipping": {
+        "merge": {
+          "elapsedUs": 93724.9,
+          "cpuUs": 96154,
+          "bytes": 14084144
+        },
+        "rebuild": {
+          "elapsedUs": 93619.5,
+          "cpuUs": 94056,
+          "bytes": 14085680
+        }
+      },
+      "prepared": {
+        "merge": {
+          "elapsedUs": 79540.3,
+          "cpuUs": 83478,
+          "bytes": 13124336
+        },
+        "rebuild": {
+          "elapsedUs": 103189.5,
+          "cpuUs": 106672,
+          "bytes": 13125872
+        }
+      },
+      "indexed": {
+        "merge": {
+          "elapsedUs": 89102.4,
+          "cpuUs": 91134,
+          "bytes": 10764224
+        },
+        "rebuild": {
+          "elapsedUs": 83871,
+          "cpuUs": 87489,
+          "bytes": 10765760
+        }
+      }
+    }
+  },
+  "units": "Keys give input rows/explicit correction stride (zero means none). elapsedUs/cpuUs are local microseconds per whole Merge including its read. bytes is caller-thread managed allocation. The prepared-only .NET alternative retained the prior membership scan. Each local cell used six or seven measured iterations; exercise native Windows separately. Ordinary batch times vary, including slower unchanged-input rows.",
+  "digests": {
+    "independent.json": "fcc39df134572c2274232621759df004c9d7478d0c5998e5e0dd1bad7063a22e",
+    "retained.json": "90341b7f3d98291065ab92ce46a1fdcb6ce39ba13fda60aec9887ba88f929378",
+    "corrupt-shipping-candidate-indexed.json": "04a7dfdcef13469e4099d4d539bad2e50988245226cece6bb9e4174bbc8fb786",
+    "cost-shipping-prepared-indexed.json": "db4a295282a23070caea6984d5a4fc8ec67242bc2a0ad00df6e1e4bf558c65b0",
+    "cost-public-prior-candidate.json": "ebeaeedc6b18bc686ae9f96e5f1f72f8c1dd932dafa2462d2394aea673bee0d0",
+    "unit.log": "cef0b9bce4501d7b72d8c2fd4dd64350523d27096eaf9ca41c2e790a91d818aa",
+    "lint.log": "00c86df54b8c3a76bc71a2fc84068b00cc0dfc81dfdd5773cebc728d39fd2926"
+  },
+  "harness": {
+    "run_id": "run-e4f74992a90c40d6b541cec93b187159",
+    "decision": "INCONCLUSIVE",
+    "missing_evidence": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  }
+}
