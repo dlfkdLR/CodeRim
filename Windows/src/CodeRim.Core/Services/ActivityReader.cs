@@ -26,6 +26,9 @@ public static class ActivityReader
         byte[] Digest, Boundary? Event, SourceFileIdentity? Identity, string? SessionId);
     private static readonly Dictionary<string, Snapshot> Cache = new(StringComparer.Ordinal);
     private static readonly object CacheLock = new();
+#if CODERIM_RUST_ACCOUNTING
+    private static int firstSmallScan;
+#endif
     public static SessionActivity? ReadCodex(string path, DateTimeOffset now, CancellationToken cancellationToken = default) => Read(path, now, false, cancellationToken);
     public static SessionActivity? ReadClaude(string path, DateTimeOffset now, CancellationToken cancellationToken = default) => Read(path, now, true, cancellationToken);
     private static SessionActivity? Read(string path, DateTimeOffset now, bool claude, CancellationToken cancellationToken)
@@ -111,9 +114,11 @@ public static class ActivityReader
     private static (Boundary? Event, long? Complete) Scan(FileStream stream, long lower, long length, bool claude, CancellationToken cancellationToken)
     {
 #if CODERIM_RUST_ACCOUNTING
-        // A short first transcript fits in one FileStream buffer. Defer loading the
-        // bridge for that scan; use Rust for larger prefixes or an already-loaded bridge.
-        if (length - lower > 4096 || AppContext.GetData(CodeRim.Core.Domain.RustAccountingLoadState.AppContextKey) is true)
+        if (length == lower) return (null, null);
+        // Keep the first small file off the native load path. Subsequent files use Rust
+        // even if this process only ever sees transcripts shorter than a FileStream buffer.
+        if (length - lower > 4096 || CodeRim.Core.Domain.RustAccountingLoadState.IsLoaded
+            || Interlocked.Exchange(ref firstSmallScan, 1) != 0)
             return ScanNative(stream, lower, length, claude, cancellationToken);
 #endif
         static byte[] Bytes(FileStream stream, long position, int count)

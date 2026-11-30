@@ -190,6 +190,15 @@ def main():
         if args.unconditional_source:
             sources["unconditional"] = args.unconditional_source.resolve()
         sources["rust"] = ROOT
+        report["sourceSha256"] = {
+            side: hashlib.sha256(
+                (
+                    src / "Windows/src/CodeRim.Core/Services/ActivityReader.cs"
+                ).read_bytes()
+            ).hexdigest()
+            for side, src in sources.items()
+        }
+        report["librarySha256"] = hashlib.sha256(args.library.read_bytes()).hexdigest()
         for side, src in sources.items():
             out = folder / side
             cmd = [
@@ -257,7 +266,7 @@ def main():
                         if cohort != "all":
                             loads.append(loaded)
                         if (
-                            cohort.startswith("claude-")
+                            cohort == "claude-cold"
                             and side == "rust"
                             and loaded != (False, False)
                         ):
@@ -285,6 +294,14 @@ def main():
                             metrics.setdefault(key, {}).setdefault(side, []).append(
                                 allocated
                             )
+                    if (
+                        cohort == "claude-small-only"
+                        and side == "rust"
+                        and (loads[0] != (False, False) or loads[-1][1] is not True)
+                    ):
+                        raise ValueError(
+                            "Successive small transcripts failed to switch to the native reader"
+                        )
                     if loads:
                         native_load.setdefault(cohort, {}).setdefault(side, []).append(
                             [loads[0][0], loads[-1][1]]
