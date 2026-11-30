@@ -28,6 +28,19 @@ extern "C" {
 size_t cr_mobile_search_providers(CFArrayRef pairs, CFStringRef query, CFLocaleRef locale,
                                   size_t *output, size_t capacity);
 #endif
+/* One handle per snapshot HTTP task. Serialize all borrows. Append only borrows the given
+   chunk. Take transfers ownership of the resulting bytes independently of the handle.
+   Null bytes indicate an empty or unavailable body. Free nonnull bytes once with the
+   returned capacity and drop the handle once, including on cancellation or rejection. */
+typedef struct cr_mobile_snapshot_body cr_mobile_snapshot_body;
+typedef struct { uint8_t *data; size_t length, capacity; } cr_mobile_snapshot_bytes;
+enum { CR_SNAPSHOT_OK, CR_SNAPSHOT_INVALID, CR_SNAPSHOT_REJECTED, CR_SNAPSHOT_TOO_LARGE };
+cr_mobile_snapshot_body *cr_mobile_snapshot_body_new(void);
+uint8_t cr_mobile_snapshot_body_header(cr_mobile_snapshot_body *body, bool http, int64_t status);
+uint8_t cr_mobile_snapshot_body_append(cr_mobile_snapshot_body *body, const uint8_t *chunk, size_t count);
+cr_mobile_snapshot_bytes cr_mobile_snapshot_body_take(cr_mobile_snapshot_body *body);
+void cr_mobile_snapshot_body_drop(cr_mobile_snapshot_body *body);
+void cr_mobile_snapshot_bytes_free(uint8_t *data, size_t capacity);
 /* Age displayed by the dashboard, in seconds. Equal values share a label. */
 uint64_t cr_mobile_dashboard_display_seconds(double elapsed_seconds);
 /* Reads 32 digest bytes and writes 64 lowercase ASCII bytes on success. */

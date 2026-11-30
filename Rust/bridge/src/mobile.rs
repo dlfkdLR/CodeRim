@@ -12,6 +12,8 @@ mod reading;
 mod registration;
 #[path = "mobile_selection.rs"]
 mod selection;
+#[path = "mobile_snapshot_body.rs"]
+mod snapshot_body;
 
 /// The dashboard shows "just now", whole seconds, then whole minutes. Return
 /// the displayed age in seconds so equal labels share one numeric value.

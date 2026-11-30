@@ -1,4 +1,8 @@
 import Foundation
+#if CODERIM_RUST_MOBILE_FROM_SOURCE
+import CCodeRimMobile
+import os
+#endif
 
 public enum MobileRelayError: LocalizedError, Sendable {
     case invalidServer, invalidResponse, rejected(Int), tooLarge, keychain, expired
@@ -18,13 +22,105 @@ public enum MobileRelayError: LocalizedError, Sendable {
 }
 
 /// Authentication never follows a redirect, including redirects to another HTTPS origin.
-private final class MobileNoRedirect: NSObject, URLSessionTaskDelegate, Sendable {
+private class MobileNoRedirect: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
     func urlSession(_ session: URLSession, task: URLSessionTask,
                     willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest,
                     completionHandler: @escaping @Sendable (URLRequest?) -> Void) {
         completionHandler(nil)
     }
 }
+
+#if CODERIM_RUST_MOBILE_FROM_SOURCE
+/// URLSession owns the network task, while Rust owns the response bytes until JSONDecoder reads them.
+private final class MobileSnapshotTask: MobileNoRedirect, URLSessionDataDelegate, @unchecked Sendable {
+    private final class Body: @unchecked Sendable {
+        // Every access is serialized by the task's state lock.
+        let handle = cr_mobile_snapshot_body_new()
+        deinit { cr_mobile_snapshot_body_drop(handle) }
+
+        func take() -> Data {
+            let bytes = cr_mobile_snapshot_body_take(handle)
+            guard let data = bytes.data else { return Data() }
+            let capacity = bytes.capacity
+            return Data(bytesNoCopy: data, count: bytes.length, deallocator: .custom { pointer, _ in
+                cr_mobile_snapshot_bytes_free(pointer.assumingMemoryBound(to: UInt8.self), capacity)
+            })
+        }
+    }
+
+    private struct State {
+        let body = Body()
+        var task: URLSessionDataTask?
+        var continuation: CheckedContinuation<Data, Error>?
+        var cancelled = false
+    }
+    private let state = OSAllocatedUnfairLock(initialState: State())
+
+    static func read(_ request: URLRequest, on session: URLSession) async throws -> Data {
+        let reader = MobileSnapshotTask()
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                let task = session.dataTask(with: request)
+                task.delegate = reader
+                let cancelled = reader.state.withLock { value in
+                    value.task = task
+                    value.continuation = continuation
+                    return value.cancelled
+                }
+                if cancelled { task.cancel() }
+                task.resume()
+            }
+        } onCancel: {
+            let task = reader.state.withLock { value in
+                value.cancelled = true
+                return value.task
+            }
+            task?.cancel()
+        }
+    }
+
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask,
+                    didReceive response: URLResponse) async -> URLSession.ResponseDisposition {
+        let status = (response as? HTTPURLResponse)?.statusCode
+        let outcome = state.withLock { value in
+            cr_mobile_snapshot_body_header(value.body.handle, status != nil, Int64(status ?? 0))
+        }
+        switch Int(outcome) {
+        case CR_SNAPSHOT_OK: return .allow
+        case CR_SNAPSHOT_REJECTED: finish(error: MobileRelayError.rejected(status ?? 0))
+        default: finish(error: MobileRelayError.invalidResponse)
+        }
+        return .cancel
+    }
+
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
+        let outcome = state.withLock { value in
+            data.withUnsafeBytes { bytes in
+                cr_mobile_snapshot_body_append(value.body.handle, bytes.bindMemory(to: UInt8.self).baseAddress, bytes.count)
+            }
+        }
+        if Int(outcome) != CR_SNAPSHOT_OK {
+            finish(error: Int(outcome) == CR_SNAPSHOT_TOO_LARGE ? MobileRelayError.tooLarge : .invalidResponse)
+            dataTask.cancel()
+        }
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        finish(error: error)
+    }
+
+    private func finish(error: Error?) {
+        let completion = state.withLock { value -> (CheckedContinuation<Data, Error>, Result<Data, Error>)? in
+            guard let continuation = value.continuation else { return nil }
+            value.continuation = nil
+            value.task = nil
+            if let error { return (continuation, .failure(error)) }
+            return (continuation, .success(value.body.take()))
+        }
+        if let (continuation, result) = completion { continuation.resume(with: result) }
+    }
+}
+#endif
 
 public protocol MobileRelayServing: Sendable {
     var endpoint: URL { get }
@@ -99,6 +195,22 @@ public final class MobileRelayClient: MobileRelayServing, Sendable {
         request.httpMethod = method; request.httpBody = body
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
+        let data: Data
+#if CODERIM_RUST_MOBILE_FROM_SOURCE
+        if Response.self == MobileSnapshotResponse.self &&
+            ((method == "GET" && path == "/v1/snapshot") || (method == "POST" && path == "/v1/view")) {
+            data = try await MobileSnapshotTask.read(request, on: session)
+        } else {
+            data = try await responseData(request, on: session)
+        }
+#else
+        data = try await responseData(request, on: session)
+#endif
+        do { return try JSONDecoder().decode(Response.self, from: data) }
+        catch { throw MobileRelayError.invalidResponse }
+    }
+
+    private func responseData(_ request: URLRequest, on session: URLSession) async throws -> Data {
         let (bytes, response) = try await session.bytes(for: request, delegate: redirectDelegate)
         guard let http = response as? HTTPURLResponse else { throw MobileRelayError.invalidResponse }
         guard http.statusCode == 200 else { throw MobileRelayError.rejected(http.statusCode) }
@@ -107,7 +219,6 @@ public final class MobileRelayClient: MobileRelayServing, Sendable {
             guard data.count < 524_288 else { throw MobileRelayError.tooLarge }
             data.append(byte)
         }
-        do { return try JSONDecoder().decode(Response.self, from: data) }
-        catch { throw MobileRelayError.invalidResponse }
+        return data
     }
 }
