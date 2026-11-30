@@ -125,7 +125,7 @@ pub unsafe extern "C" fn cr_windows_venice_balance(
     output: *mut u8,
     capacity: usize,
 ) -> usize {
-    if data.is_null() || count > 64 * 1024 || percent.is_null() || output.is_null() {
+    if data.is_null() || count > 2 * 1024 * 1024 || percent.is_null() || output.is_null() {
         return 0;
     }
     let Some((value, description)) = project(unsafe { slice::from_raw_parts(data, count) }) else {
