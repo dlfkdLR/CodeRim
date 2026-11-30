@@ -127,6 +127,12 @@ int32_t cr_windows_ledger_boundary(cr_windows_ledger *state, uint32_t kind,
    standard pricing, high-context pricing. State and input may not alias. */
 cr_windows_ledger_effect cr_windows_ledger_token(cr_windows_ledger *state,
     const cr_windows_ledger_row *row);
+/* File admission returns -1 for an oversized file, -2 to resume next scan,
+   zero for a full event budget, or a positive file capacity. No pointers are retained. */
+int32_t cr_windows_scan_capacity(int64_t length, int64_t file_limit, int64_t bytes_read,
+    int64_t scan_limit, int32_t remaining_events, int32_t file_events, int32_t deadline_reached);
+int32_t cr_windows_scan_can_verify(int64_t prefix, int64_t after, int64_t bytes_read,
+    int64_t scan_limit, int32_t same_creation);
 /* Append an already formatted opt-in diagnostic record to the owned log directory. */
 #ifdef __APPLE__
 int32_t cr_append_diagnostic_line(const char *directory, const uint8_t *line, size_t length);

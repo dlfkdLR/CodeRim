@@ -27,10 +27,7 @@ public sealed class UsageScanner
     private long contentVersion = Interlocked.Increment(ref contentVersions);
     private readonly ConcurrentQueue<string> invalidatedPaths = new();
     private readonly int maximumSourceCount;
-    private readonly int maximumEventCount;
-    private readonly int maximumEventsPerSource;
-    private readonly long maximumSourceBytes;
-    private readonly long maximumBytesPerScan;
+    private readonly UsageScanBudget budget;
     private readonly long maximumTotalSourceBytes;
     private readonly TimeSpan maximumScanDuration;
     private readonly Action<string>? sourceParsed;
@@ -72,11 +69,10 @@ public sealed class UsageScanner
         this.roots = (roots ?? DefaultRoots()).Select(Path.GetFullPath).ToArray();
         this.sourceParsed = sourceParsed;
         this.maximumSourceCount = Math.Max(1, maximumSourceCount);
-        this.maximumEventCount = Math.Max(1, maximumEventCount);
-        this.maximumEventsPerSource = Math.Max(1, maximumEventsPerSource);
-        this.maximumSourceBytes = Math.Max(CodexJsonlParser.MaximumLineBytes + 1L, maximumSourceBytes);
-        this.maximumBytesPerScan = Math.Max(this.maximumSourceBytes, maximumBytesPerScan);
-        this.maximumTotalSourceBytes = Math.Max(this.maximumSourceBytes, maximumTotalSourceBytes);
+        var sourceBytes = Math.Max(CodexJsonlParser.MaximumLineBytes + 1L, maximumSourceBytes);
+        budget = new(sourceBytes, Math.Max(sourceBytes, maximumBytesPerScan),
+            Math.Max(1, maximumEventCount), Math.Max(1, maximumEventsPerSource));
+        this.maximumTotalSourceBytes = Math.Max(sourceBytes, maximumTotalSourceBytes);
         this.maximumScanDuration = maximumScanDuration > TimeSpan.Zero
             ? maximumScanDuration
             : TimeSpan.FromSeconds(1);
@@ -118,10 +114,18 @@ public sealed class UsageScanner
         DateTimeOffset now,
         CancellationToken cancellationToken = default)
     {
-        var cacheAtStart = cache.ToArray();
+        var startingCount = cache.Count;
+        KeyValuePair<string, CachedFile>[]? originalFiles = null;
+        // Warm scans only compare file stamps. Save the original owners on the
+        // first potential mutation so cancellation and repeated paths keep the same version rules.
+        void BeforeCacheChange()
+        {
+            if (startingCount != 0) originalFiles ??= cache.ToArray();
+        }
         var currentInvalidationGeneration = Volatile.Read(ref invalidationGeneration);
         if (currentInvalidationGeneration != appliedInvalidationGeneration)
         {
+            BeforeCacheChange();
             cache.Clear();
             while (invalidatedPaths.TryDequeue(out _))
             {
@@ -132,14 +136,14 @@ public sealed class UsageScanner
         {
             while (invalidatedPaths.TryDequeue(out var invalidatedPath))
             {
+                BeforeCacheChange();
                 cache.Remove(invalidatedPath);
             }
         }
 
         var scanStartedAt = Stopwatch.GetTimestamp();
-        var discovery = UsageSourceDiscovery.Discover(roots, requireCompleteSources, maximumSourceCount, maximumSourceBytes, maximumTotalSourceBytes, cancellationToken);
+        var discovery = UsageSourceDiscovery.Discover(roots, requireCompleteSources, maximumSourceCount, budget.SourceBytes, maximumTotalSourceBytes, cancellationToken);
         var sources = discovery.Sources;
-        var activePaths = new HashSet<string>(sources, StringComparer.OrdinalIgnoreCase);
         var partial = discovery.ResourceLimitReached;
         // Gaps no record marks: something not read at all. A file read in part marks its records instead
         // (below), so only the ranges holding them are partial.
@@ -148,9 +152,14 @@ public sealed class UsageScanner
         var resourceLimitReached = discovery.ResourceLimitReached;
         var scannedBytes = 0L;
 
-        foreach (var stale in cache.Keys.Where(path => !activePaths.Contains(path)).ToArray())
+        if (cache.Count > 0 && !HasSameSourcePaths(sources))
         {
-            cache.Remove(stale);
+            var activePaths = new HashSet<string>(sources, cache.Comparer);
+            foreach (var stale in cache.Keys.Where(path => !activePaths.Contains(path)).ToArray())
+            {
+                BeforeCacheChange();
+                cache.Remove(stale);
+            }
         }
         var cachedEventCount = cache.Values.Sum(value => value.Events.Count + (value.Details?.Attachments.Count ?? 0));
 
@@ -168,39 +177,31 @@ public sealed class UsageScanner
 
                 var previousEventCount = (cached?.Events.Count ?? 0) + (cached?.Details?.Attachments.Count ?? 0);
                 var retainedEventCount = cachedEventCount - previousEventCount;
-                if (before.Length > maximumSourceBytes)
-                {
-                    cache.Remove(source);
-                    cachedEventCount = retainedEventCount;
-                    partial = gaps = true;
-                    resourceLimitReached = true;
-                    continue;
-                }
-                if (scannedBytes > 0
-                    && (scannedBytes + before.Length > maximumBytesPerScan
-                        || Stopwatch.GetElapsedTime(scanStartedAt) >= maximumScanDuration))
+                var capacity = budget.Capacity(before.Length, scannedBytes, retainedEventCount,
+                    scannedBytes > 0 && Stopwatch.GetElapsedTime(scanStartedAt) >= maximumScanDuration);
+                if (capacity == UsageScanBudget.Deferred)
                 {
                     hasMoreWork = true;
                     break;
                 }
-                var remainingEventCapacity = maximumEventCount - retainedEventCount;
-                if (remainingEventCapacity <= 0)
+                if (capacity <= 0)
                 {
+                    BeforeCacheChange();
                     cache.Remove(source);
                     cachedEventCount = retainedEventCount;
                     partial = gaps = true;
                     resourceLimitReached = true;
+                    if (capacity == UsageScanBudget.Oversized) continue;
                     break;
                 }
 
-                var parsed = UsageSourceReader.Read(
-                    source,
-                    Math.Min(maximumEventsPerSource, remainingEventCapacity),
+                var parsed = UsageSourceReader.Read(source, capacity,
                     before.Length,
                     provider, projectKey, requireCompleteSources, cancellationToken);
                 scannedBytes += before.Length;
                 if (parsed.ResourceLimitReached)
                 {
+                    BeforeCacheChange();
                     cache.Remove(source);
                     cachedEventCount = retainedEventCount;
                     partial = gaps = true;
@@ -218,9 +219,8 @@ public sealed class UsageScanner
                     // verified prefix useful, and retry its tail on the next scan.
                     hasMoreWork = true;
                     partial = gaps = true;
-                    var canVerify = after.Length >= before.Length
-                        && after.CreationTimeTicks == before.CreationTimeTicks
-                        && scannedBytes + before.Length <= maximumBytesPerScan;
+                    var canVerify = budget.CanVerify(before.Length, after.Length, scannedBytes,
+                        after.CreationTimeTicks == before.CreationTimeTicks);
                     if (canVerify && sameFile)
                     {
                         scannedBytes += before.Length;
@@ -230,6 +230,7 @@ public sealed class UsageScanner
                 }
                 if (!sameFile)
                 {
+                    BeforeCacheChange();
                     cache.Remove(source);
                     cachedEventCount = retainedEventCount;
                     partial = gaps = true;
@@ -243,6 +244,7 @@ public sealed class UsageScanner
                 // periods they fall in stay partial after the file is gone; the file's own flag lasts only as long
                 // as the file.
                 var yielded = parsed.UncountedUsage ? parsed.Events.Select(e => e.Repaired ? e : e with { Repaired = true }).ToList() : parsed.Events;
+                BeforeCacheChange();
                 cache[source] = new CachedFile(before, yielded, parsed.Partial, parsed.Details);
                 cachedEventCount = retainedEventCount + parsed.Events.Count + (parsed.Details?.Attachments.Count ?? 0);
                 partial |= parsed.Partial; gaps |= parsed.Partial && parsed.Events.Count == 0;
@@ -251,6 +253,7 @@ public sealed class UsageScanner
                                           or UnauthorizedAccessException
                                           or System.Security.SecurityException)
             {
+                BeforeCacheChange();
                 cache.Remove(source);
                 cachedEventCount = cache.Values.Sum(value => value.Events.Count + (value.Details?.Attachments.Count ?? 0));
                 partial = gaps = true;
@@ -261,8 +264,8 @@ public sealed class UsageScanner
         partial |= mergeCapped;
         gaps |= mergeCapped;
         resourceLimitReached |= mergeCapped;
-        if (cacheAtStart.Length != cache.Count
-            || cacheAtStart.Any(entry => !cache.TryGetValue(entry.Key, out var current) || !ReferenceEquals(current, entry.Value)))
+        if (startingCount != cache.Count
+            || originalFiles is not null && originalFiles.Any(entry => !cache.TryGetValue(entry.Key, out var current) || !ReferenceEquals(current, entry.Value)))
             contentVersion = Interlocked.Increment(ref contentVersions);
         // Attachments become visible as their time arrives, which changes the stored sessions too.
 #if CODERIM_RUST_ACCOUNTING
@@ -305,6 +308,17 @@ public sealed class UsageScanner
         return true;
     }
 #endif
+
+    private bool HasSameSourcePaths(List<string> sources)
+    {
+        if (cache.Count != sources.Count) return false;
+        int index = 0;
+        // Discovery is sorted. An unchanged cache often already has that order.
+        // Different orders and repeated paths go through normal set membership.
+        foreach (var path in cache.Keys)
+            if (!cache.Comparer.Equals(path, sources[index++])) return false;
+        return true;
+    }
 
     private List<UsageEvent> MergeEvents(out bool capped)
     {
@@ -362,7 +376,7 @@ public sealed class UsageScanner
                     continue;
                 }
 
-                if (merged.Count >= maximumEventCount)
+                if (merged.Count >= budget.TotalEvents)
                 {
                     capped = true;
                     break;
@@ -372,7 +386,7 @@ public sealed class UsageScanner
             }
         }
 
-        var events = merged.Values.Take(maximumEventCount).ToList();
+        var events = merged.Values.Take(budget.TotalEvents).ToList();
 #if CODERIM_RUST_ACCOUNTING
         lastMergedSources = cache.Values.ToArray();
         // The parsed files already own unmodified records. Retain their order across
