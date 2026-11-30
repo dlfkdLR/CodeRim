@@ -241,6 +241,16 @@ with tempfile.TemporaryDirectory(prefix="coderim-official-hook-") as tmp:
     expect("retry", status, usage("b", 82, "2027-07-09T08:07:06.39Z"), b"5 hours 82%")
     assert json.loads(snapshot.read_bytes())["accountScope"] == B
     check_dashboard(B)
+    def instant(text):
+        return datetime.fromisoformat(text.replace("Z", "+00:00")).timestamp() if text else None
+
+    def assert_dashboard_reset(label, expected):
+        reading = json.loads(subprocess.check_output(
+            [args.producer.resolve(), "read"], cwd=root, env=env, timeout=20
+        ))
+        window = reading["Windows"][0]
+        assert window["UsedPercent"] == 82 and instant(window.get("ResetsAt")) == expected, (label, window)
+
     for label, reset, seconds in [
         ("fractional-legacy-reset", "7/9/2027 8:07:06.987 AM +00:00", 1815120426),
         ("earlier-than-epoch", "12/31/1969 11:59:59 PM +00:00", None),
@@ -251,13 +261,26 @@ with tempfile.TemporaryDirectory(prefix="coderim-official-hook-") as tmp:
         expect(label, status, usage("b", 82, reset), b"5 hours 82%")
         assert snapshot.stat().st_size <= 1_048_576, label
         if args.producer:
-            read = json.loads(subprocess.check_output(
-                [args.producer.resolve(), "read"], cwd=root, env=env, timeout=20
-            ))
-            window = read["Windows"][0]
-            text = window.get("ResetsAt")
-            actual = datetime.fromisoformat(text.replace("Z", "+00:00")).timestamp() if text else None
-            assert window["UsedPercent"] == 82 and actual == seconds, (label, window)
+            assert_dashboard_reset(label, seconds)
+    if args.producer:
+        current = snapshot.read_bytes()
+        try:
+            stored = json.loads(current)
+            assert isinstance(stored["captureResetText"], str)
+            for label, captured, reset, expected in [
+                ("capture-cross-positive", "2024-02-28T23:30:00Z", "8:07:06 +04:30", "2024-02-29T03:37:06Z"),
+                ("capture-cross-negative", "2024-02-29T00:30:00Z", "11:59 PM -08:00", "2024-02-29T07:59:00Z"),
+                ("restored-leap-day", "2024-02-28T23:30:00Z", "2/29", "2024-02-29T00:00:00Z"),
+                ("restored-non-leap-year", "2023-02-28T23:30:00Z", "2/29", None),
+                ("next-year-at-offset", "2024-12-31T23:50:00Z", "00:15 +14:00", "2024-12-31T10:15:00Z"),
+            ]:
+                stored["captureResetText"] = captured
+                stored["rate_limits"]["five_hour"]["resets_at"] = reset
+                snapshot.write_bytes(body(stored))
+                assert_dashboard_reset(label, instant(expected))
+                results[label] = [0, expected]
+        finally:
+            snapshot.write_bytes(current)
     if os.name == "nt":
         import ctypes
         from ctypes import wintypes
