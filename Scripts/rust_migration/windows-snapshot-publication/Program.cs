@@ -12,6 +12,7 @@ var destination = Path.GetFullPath(args[0]);
 var root = Directory.CreateTempSubdirectory("coderim-publication-comparison-");
 var rows = new List<object>();
 var stagingWindows = new List<object>();
+var accessWindows = new List<object>();
 var failures = new List<string>();
 try
 {
@@ -101,11 +102,21 @@ try
         if (!intact) failures.Add("Observed mixed bytes or lost staging contents");
         rows.Add(new {targetExists, location, desired, sharing, leaseValid, lockError, sameObject, move, attempts, moveUs, restore, native, intact});
     }
+    foreach (var allowParentDelete in new[] { false, true })
+    foreach (var targetExists in new[] { false, true })
+    {
+        try { accessWindows.Add(AccessComparison.Run(root, allowParentDelete, targetExists, failures)); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            accessWindows.Add(new { allowParentDelete, targetExists, error = error.ToString() });
+            failures.Add($"ACL fixture failed for parentDelete={allowParentDelete}, targetExists={targetExists}");
+        }
+    }
 }
 finally
 {
     File.WriteAllText(destination, JsonSerializer.Serialize(new { arch = RuntimeInformation.ProcessArchitecture.ToString(),
-        os = Environment.OSVersion.VersionString, rows, stagingWindows, failures }, new JsonSerializerOptions { WriteIndented = true }));
+        os = Environment.OSVersion.VersionString, rows, stagingWindows, accessWindows, failures }, new JsonSerializerOptions { WriteIndented = true }));
     root.Delete(recursive:true);
 }
 if (failures.Count != 0) throw new InvalidDataException(string.Join(", ", failures));
