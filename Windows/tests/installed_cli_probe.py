@@ -10,12 +10,14 @@ import tempfile
 installed = Path(sys.argv[1]).resolve(strict=True)
 with tempfile.TemporaryDirectory(prefix="coderim-installed-cli-") as directory:
     root = Path(directory)
-    env = dict(os.environ, CODERIM_DATA_DIR=str(root))
+    profile = root / "claude-profile"
+    profile.mkdir()
+    env = dict(os.environ, CODERIM_DATA_DIR=str(root), CLAUDE_CONFIG_DIR=str(profile))
     alone = root / installed.name
     shutil.copy2(installed, alone)
 
-    def run(exe, *args):
-        return subprocess.run([exe, *args], input=b"{}", env=env, cwd=root,
+    def run(exe, *args, input_bytes=b"{}"):
+        return subprocess.run([exe, *args], input=input_bytes, env=env, cwd=root,
                               capture_output=True, timeout=15)
 
     for command in ("help", "version"):
@@ -38,8 +40,18 @@ with tempfile.TemporaryDirectory(prefix="coderim-installed-cli-") as directory:
     complete = run(installed, *args)
     assert complete.returncode == 0 and not complete.stderr, (complete.stdout, complete.stderr)
     assert json.loads(complete.stdout)["providers"] == []
-    for argv in (args, ("claude-status",)):
+    for command, data, stdout in [
+        ("claude-session-start", b'{"session_id":"fixture"}', b""),
+        ("claude-status", b'{"rate_limits":{"five_hour":{"used_percentage":23.5}}}', b"5 hours 24%"),
+    ]:
+        direct = run(alone, command, input_bytes=data)
+        packaged = run(installed, command, input_bytes=data)
+        assert direct.returncode == packaged.returncode == 0, (command, direct.stderr, packaged.stderr)
+        assert direct.stdout == packaged.stdout and direct.stdout.rstrip(b"\r\n") == stdout
+        assert not direct.stderr and not packaged.stderr
+    assert not list(profile.iterdir())
+    for argv in (args, ("claude-connect",), ("claude-disconnect",)):
         isolated = run(alone, *argv)
-        assert isolated.returncode == 1 and not isolated.stdout
+        assert isolated.returncode == 1 and not isolated.stdout, (argv, isolated.returncode, isolated.stdout, isolated.stderr)
         assert b"CodeRimCLIHost could not be found" in isolated.stderr, isolated.stderr
-    print("PASS installed Rust help/version, typed snapshot, and explicit missing-host errors for snapshot and hook")
+    print("PASS installed Rust help/version/hook input, typed snapshot, and explicit missing-host errors for snapshot and hook installation")
