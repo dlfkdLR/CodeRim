@@ -1,0 +1,357 @@
+{
+  "product": "1339fa7668f4af6b549994511b81820ea9955130",
+  "normalPath": "A parsed common event_msg token is consumed once. The other paths retain exact byte-level raw hints including quoted strings in invalid input, and the complete parsers decide state changes. Windows allocates no temporary marker strings.",
+  "units": "Microseconds per record in the actual source session. Windows previous is the preceding turn-decoder checkout with the current test corpus. Mac previous is immediately before the marker-only change. Windows integrated additionally contains the later ledger.",
+  "nativeWindows": {
+    "AMD64": {
+      "binding": {
+        "sha256": "sha256:ffec66deacd4e520c1fdb0e6ffe211261b84e72e8fa80cccd166828967784988",
+        "artifactId": 15358977761,
+        "workflow": "https://github.com/dlfkdLR/CodeRim/actions/runs/46381769434",
+        "target": "AMD64",
+        "head": "0b608cad119c1fa0bed2150af9c0e29d0cdbd896"
+      },
+      "reportSha256": "a738fb2b70bcd19cbcd00edb90b7893dd7dc6e5346dfda8dd2cf71fc15664ae3",
+      "revisions": {
+        "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+        "previous": "538c7fd827c15b5d9390f6bf5a71d8eb8c2a04c9",
+        "candidate": "0b608cad119c1fa0bed2150af9c0e29d0cdbd896"
+      },
+      "cases": {
+        "text": 270,
+        "shapes": 22,
+        "cost-short": 2,
+        "cost-windows-turns": 2,
+        "cost-ascii-turns": 2,
+        "cost-unrelated": 2,
+        "raw-markers": 50,
+        "cost-prose": 2,
+        "cost-dense-underscores": 2
+      },
+      "events": 1174,
+      "sha256": "8f1fe46bdaff8e08a9b18ffc5a1902ff9f2b7bc3ebb8a3f1b0011387caf4e87f",
+      "timing": {
+        "public": {
+          "cost-ascii-turns": 5.03,
+          "cost-dense-underscores": 0.788,
+          "cost-prose": 1.809,
+          "cost-short": 14.209,
+          "cost-unrelated": 0.484,
+          "cost-windows-turns": 4.745
+        },
+        "previous": {
+          "cost-ascii-turns": 3.55,
+          "cost-dense-underscores": 0.617,
+          "cost-prose": 1.592,
+          "cost-short": 10.198,
+          "cost-unrelated": 0.395,
+          "cost-windows-turns": 4.123
+        },
+        "candidate": {
+          "cost-ascii-turns": 2.249,
+          "cost-dense-underscores": 0.597,
+          "cost-prose": 0.276,
+          "cost-short": 5.937,
+          "cost-unrelated": 0.157,
+          "cost-windows-turns": 2.198
+        }
+      },
+      "sqlite": [
+        {
+          "versions": [
+            "public",
+            "candidate",
+            "public"
+          ],
+          "stored": [
+            {
+              "events": 1,
+              "project": "\ubcf5\uc6d0",
+              "sha256": "39f04fc78b8a8a4cb927551cf205d849f91ea33657a9ddb8b81713312b1f27ce"
+            },
+            {
+              "events": 3,
+              "project": "B",
+              "sha256": "f700d949703127b5ccc89ba25e9a3e0bc5fa50e2fb1c602e3fc9732e9d36dad3"
+            },
+            {
+              "events": 3,
+              "project": "B",
+              "sha256": "f700d949703127b5ccc89ba25e9a3e0bc5fa50e2fb1c602e3fc9732e9d36dad3"
+            }
+          ]
+        },
+        {
+          "versions": [
+            "candidate",
+            "public",
+            "candidate"
+          ],
+          "stored": [
+            {
+              "events": 1,
+              "project": "\ubcf5\uc6d0",
+              "sha256": "39f04fc78b8a8a4cb927551cf205d849f91ea33657a9ddb8b81713312b1f27ce"
+            },
+            {
+              "events": 3,
+              "project": "B",
+              "sha256": "f700d949703127b5ccc89ba25e9a3e0bc5fa50e2fb1c602e3fc9732e9d36dad3"
+            },
+            {
+              "events": 3,
+              "project": "B",
+              "sha256": "f700d949703127b5ccc89ba25e9a3e0bc5fa50e2fb1c602e3fc9732e9d36dad3"
+            }
+          ]
+        },
+        {
+          "versions": [
+            "previous",
+            "candidate",
+            "previous"
+          ],
+          "stored": [
+            {
+              "events": 1,
+              "project": "\ubcf5\uc6d0",
+              "sha256": "39f04fc78b8a8a4cb927551cf205d849f91ea33657a9ddb8b81713312b1f27ce"
+            },
+            {
+              "events": 3,
+              "project": "B",
+              "sha256": "f700d949703127b5ccc89ba25e9a3e0bc5fa50e2fb1c602e3fc9732e9d36dad3"
+            },
+            {
+              "events": 3,
+              "project": "B",
+              "sha256": "f700d949703127b5ccc89ba25e9a3e0bc5fa50e2fb1c602e3fc9732e9d36dad3"
+            }
+          ]
+        }
+      ]
+    },
+    "ARM64": {
+      "binding": {
+        "sha256": "sha256:82fd64f0716ba57e6916c2d0e10f6bba8107a2ee8c1d78a2370358c6831af887",
+        "artifactId": 15358754299,
+        "workflow": "https://github.com/dlfkdLR/CodeRim/actions/runs/46381769434",
+        "target": "ARM64",
+        "head": "0b608cad119c1fa0bed2150af9c0e29d0cdbd896"
+      },
+      "reportSha256": "da42746a172b6118943f4b7af8a7f03df7f529c17891a227aaf1b3362b44e227",
+      "revisions": {
+        "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+        "previous": "538c7fd827c15b5d9390f6bf5a71d8eb8c2a04c9",
+        "candidate": "0b608cad119c1fa0bed2150af9c0e29d0cdbd896"
+      },
+      "cases": {
+        "text": 270,
+        "shapes": 22,
+        "cost-short": 2,
+        "cost-windows-turns": 2,
+        "cost-ascii-turns": 2,
+        "cost-unrelated": 2,
+        "raw-markers": 50,
+        "cost-prose": 2,
+        "cost-dense-underscores": 2
+      },
+      "events": 1174,
+      "sha256": "8f1fe46bdaff8e08a9b18ffc5a1902ff9f2b7bc3ebb8a3f1b0011387caf4e87f",
+      "timing": {
+        "public": {
+          "cost-ascii-turns": 5.76,
+          "cost-dense-underscores": 0.696,
+          "cost-prose": 1.815,
+          "cost-short": 22.46,
+          "cost-unrelated": 0.317,
+          "cost-windows-turns": 7.449
+        },
+        "previous": {
+          "cost-ascii-turns": 4.184,
+          "cost-dense-underscores": 0.688,
+          "cost-prose": 1.822,
+          "cost-short": 18.53,
+          "cost-unrelated": 0.36,
+          "cost-windows-turns": 6.256
+        },
+        "candidate": {
+          "cost-ascii-turns": 3.323,
+          "cost-dense-underscores": 0.889,
+          "cost-prose": 0.441,
+          "cost-short": 11.488,
+          "cost-unrelated": 0.195,
+          "cost-windows-turns": 3.75
+        }
+      },
+      "sqlite": [
+        {
+          "versions": [
+            "public",
+            "candidate",
+            "public"
+          ],
+          "stored": [
+            {
+              "events": 1,
+              "project": "\ubcf5\uc6d0",
+              "sha256": "2d31bb00c6bfd2fa865354028e21e60c7ddfef71c73f248c33b042b30e0ae75f"
+            },
+            {
+              "events": 3,
+              "project": "B",
+              "sha256": "18ad3d5408ea29481aa56240259cb83c387e5217d402ba49f16a264f21170bec"
+            },
+            {
+              "events": 3,
+              "project": "B",
+              "sha256": "18ad3d5408ea29481aa56240259cb83c387e5217d402ba49f16a264f21170bec"
+            }
+          ]
+        },
+        {
+          "versions": [
+            "candidate",
+            "public",
+            "candidate"
+          ],
+          "stored": [
+            {
+              "events": 1,
+              "project": "\ubcf5\uc6d0",
+              "sha256": "2d31bb00c6bfd2fa865354028e21e60c7ddfef71c73f248c33b042b30e0ae75f"
+            },
+            {
+              "events": 3,
+              "project": "B",
+              "sha256": "18ad3d5408ea29481aa56240259cb83c387e5217d402ba49f16a264f21170bec"
+            },
+            {
+              "events": 3,
+              "project": "B",
+              "sha256": "18ad3d5408ea29481aa56240259cb83c387e5217d402ba49f16a264f21170bec"
+            }
+          ]
+        },
+        {
+          "versions": [
+            "previous",
+            "candidate",
+            "previous"
+          ],
+          "stored": [
+            {
+              "events": 1,
+              "project": "\ubcf5\uc6d0",
+              "sha256": "2d31bb00c6bfd2fa865354028e21e60c7ddfef71c73f248c33b042b30e0ae75f"
+            },
+            {
+              "events": 3,
+              "project": "B",
+              "sha256": "18ad3d5408ea29481aa56240259cb83c387e5217d402ba49f16a264f21170bec"
+            },
+            {
+              "events": 3,
+              "project": "B",
+              "sha256": "18ad3d5408ea29481aa56240259cb83c387e5217d402ba49f16a264f21170bec"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "local": {
+    "platform": "macOS arm64 .NET 10",
+    "defaultTiered": {
+      "public": {
+        "cost-context-file": 4.518,
+        "cost-dense-underscores": 1.739,
+        "cost-image-file": 5.662,
+        "cost-noise": 0.516,
+        "cost-one-token": 10.982,
+        "cost-prose4k": 1.354,
+        "cost-quote-dense": 0.531,
+        "cost-sparse": 0.652,
+        "cost-token-file": 7.321
+      },
+      "previous": {
+        "cost-context-file": 2.708,
+        "cost-dense-underscores": 1.848,
+        "cost-image-file": 7.175,
+        "cost-noise": 0.297,
+        "cost-one-token": 4.694,
+        "cost-prose4k": 1.515,
+        "cost-quote-dense": 0.544,
+        "cost-sparse": 1.11,
+        "cost-token-file": 1.99
+      },
+      "candidate": {
+        "cost-context-file": 2.878,
+        "cost-dense-underscores": 2.0,
+        "cost-image-file": 6.351,
+        "cost-noise": 0.254,
+        "cost-one-token": 4.739,
+        "cost-prose4k": 0.434,
+        "cost-quote-dense": 0.417,
+        "cost-sparse": 0.786,
+        "cost-token-file": 1.788
+      }
+    },
+    "untiered": {
+      "previous": {
+        "cost-context-file": 2.051,
+        "cost-dense-underscores": 2.192,
+        "cost-image-file": 4.107,
+        "cost-noise": 0.187,
+        "cost-one-token": 3.265,
+        "cost-prose4k": 1.714,
+        "cost-quote-dense": 0.638,
+        "cost-sparse": 0.44,
+        "cost-token-file": 1.288
+      },
+      "candidate": {
+        "cost-context-file": 2.017,
+        "cost-dense-underscores": 1.779,
+        "cost-image-file": 4.023,
+        "cost-noise": 0.136,
+        "cost-one-token": 3.195,
+        "cost-prose4k": 0.239,
+        "cost-quote-dense": 0.236,
+        "cost-sparse": 0.385,
+        "cost-token-file": 1.138
+      },
+      "public": {
+        "cost-context-file": 3.798,
+        "cost-dense-underscores": 2.546,
+        "cost-image-file": 5.046,
+        "cost-noise": 0.369,
+        "cost-one-token": 8.966,
+        "cost-prose4k": 1.974,
+        "cost-quote-dense": 0.968,
+        "cost-sparse": 1.04,
+        "cost-token-file": 5.104
+      }
+    },
+    "retainedEvents": 1174,
+    "retainedDigest": "8f1fe46bdaff8e08a9b18ffc5a1902ff9f2b7bc3ebb8a3f1b0011387caf4e87f",
+    "bridgeTests": 107,
+    "usageCoreTests": 59
+  },
+  "independent": {
+    "packet": "ca5b183a009bdbfffe7c174520663d5d99a967ab32605abe1e3ec49bb43724cf",
+    "rawCases": 10740,
+    "rawDigest": "ac3f2313b61b15e191942e45ef7ce6bc80c91f5006d66a075e3c3ca33e504e46",
+    "managedStatesPerBuild": 1062,
+    "eventsPerBuild": 6063,
+    "stateDigest": "a6903908acaec10a16f64155aaff8260e2c9fde52af855c25d656f9568184792",
+    "observed": {
+      "Partial": 767,
+      "UncountedUsage": 767,
+      "Events": 1043,
+      "Details": 1043,
+      "exception": 19
+    },
+    "sha256": "b92c191ee093a374a2f68182d589ac9de2cea23a6a740c04c269a7cad361ee42"
+  },
+  "formalGate": "INCONCLUSIVE"
+}
