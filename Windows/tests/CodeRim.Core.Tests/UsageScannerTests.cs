@@ -90,6 +90,32 @@ public sealed class UsageScannerTests
         finally { Directory.Delete(root, true); }
     }
 
+    [Fact]
+    public async Task RepeatedRootsCannotHideRemovedFilesWhenCachedAndDiscoveredCountsMatch()
+    {
+        var root = CreateTemporaryDirectory();
+        var cancel = TestContext.Current.CancellationToken;
+        try
+        {
+            string first = Path.Combine(root, "a.jsonl"), second = Path.Combine(root, "b.jsonl");
+            const string header = """{"type":"session_meta","payload":{"id":"fixture"}}""";
+            await File.WriteAllTextAsync(first, header, cancel);
+            await File.WriteAllTextAsync(second, header.Replace("fixture", "second", StringComparison.Ordinal), cancel);
+            var scanner = new UsageScanner("codex", [root, root], new byte[32]);
+            var before = await scanner.ScanAsync(WeekStart.Monday, cancel);
+            Assert.Equal(2, before.Sessions.Count);
+
+            File.Delete(second);
+            scanner.InvalidateCachedSource(Path.Combine(root, "absent.jsonl"));
+            var removed = await scanner.ScanAsync(WeekStart.Monday, cancel);
+            Assert.Equal("fixture", Assert.Single(removed.Sessions).Id);
+            Assert.NotEqual(before.ContentVersion, removed.ContentVersion);
+            var same = await scanner.ScanAsync(WeekStart.Monday, cancel);
+            Assert.Equal(removed.ContentVersion, same.ContentVersion);
+        }
+        finally { Directory.Delete(root, true); }
+    }
+
     /// The normalizer turns an inconsistent delta into a valid one before the repository sees it. The
     /// repair still has to reach repaired_events through the real path, so the period stays partial
     /// once the log that showed it is gone.
