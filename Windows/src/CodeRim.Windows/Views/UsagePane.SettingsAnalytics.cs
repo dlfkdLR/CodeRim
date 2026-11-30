@@ -47,7 +47,7 @@ internal sealed partial class UsagePane
     {
         requestedSettingsSection = SettingsUsageSection.Analytics; settingsGrouping = SettingsUsageGrouping.TokenType;
         settingsSelectedDate = null; showsAllSettingsSessions = false; expandedSettingsSessions.Clear(); expandedSettingsPeriods.Clear();
-        analyticsSources.Clear(); detailAnalyticsFrame = null;
+        analyticsSources.Clear(); detailAnalyticsFrame = null; entityRange = null;
     }
     private AnalyticsSourceFrame? ReadAnalyticsFrame(string key)
     {

@@ -441,17 +441,21 @@ internal sealed partial class UsagePane : StackPanel
     }
     private void Detail()
     {
-        if (!AnalyticsReady()) return;
+        if (!AnalyticsReady()) { entityRange = null; return; }
         analyticsMetadata.Clear();
         if (destination is "projects" or "sessions")
             foreach (var item in store.SessionDetails.GetValueOrDefault(provider) ?? []) analyticsMetadata[item.Id] = item;
         detailAnalyticsFrame = ReadAnalyticsFrame(period);
         if (detailAnalyticsFrame is null)
         {
+            entityRange = null;
             readings.Children.Add(Ui.Text("Analytics are unavailable for this range. Refresh to read local usage.", 13, "#A6A6AA")); return;
         }
         var through = detailAnalyticsFrame.Through;
-        var events = Filter(through).ToArray();
+        var list = (destination is "projects" or "sessions") && project is null && session is null
+            ? ReadEntityRange(detailAnalyticsFrame, destination == "projects") : null;
+        if (list is null) entityRange = null;
+        var events = list?.Events ?? Filter(through).ToArray();
         if (destination == "activity")
         {
             var total = events.Aggregate(TokenUsage.Zero, (sum, item) => sum.Add(item.Usage));
@@ -472,7 +476,7 @@ internal sealed partial class UsagePane : StackPanel
             readings.Children.Add(AnalyticsValueRow("Sessions", events.Select(x => x.SessionId).Distinct(StringComparer.Ordinal).LongCount(), 14));
             return;
         }
-        if (destination is "projects" or "sessions" && project is null && session is null)
+        if (list is not null)
         {
             if (events.Length == 0)
             {
@@ -480,17 +484,18 @@ internal sealed partial class UsagePane : StackPanel
                 empty.Margin = new Thickness(24); readings.Children.Add(empty); return;
             }
             var quality = AnalyticsQuality(events);
-            var visibleSessions = events.Select(x => x.SessionId).ToHashSet(StringComparer.Ordinal);
             var childCounts = new Dictionary<string, int>(StringComparer.Ordinal);
             if (destination == "sessions" && settings.Current.AgentDetailsEnabled)
+            {
+                var visibleSessions = events.Select(x => x.SessionId).ToHashSet(StringComparer.Ordinal);
                 foreach (var metadata in analyticsMetadata.Values)
                     if (metadata.ParentId is { } parent && visibleSessions.Contains(metadata.Id))
                         childCounts[parent] = childCounts.GetValueOrDefault(parent) + 1;
-            var rows = events.GroupBy(x => destination == "projects" ? x.ProjectId : x.SessionId).Select(g =>
+            }
+            var rows = list.Groups.Select(item => new
             {
-                return new { Id = g.Key, Name = AnalyticsEntityName(g, g.Key, destination == "sessions"),
-                    Total = g.Aggregate(TokenUsage.Zero, (sum, x) => sum.Add(x.Usage)).TotalTokens, LastActivity = g.Max(x => x.OccurredAt),
-                    Sessions = g.Select(x => x.SessionId).Distinct(StringComparer.Ordinal).LongCount(), Cost = UsageAnalytics.Estimate(g) };
+                item.Group.Id, Name = AnalyticsEntityName(item.Group.Events, item.Group.Id, destination == "sessions"),
+                item.Group.Total, item.Group.LastActivity, item.Group.Sessions, item.Cost
             }).Where(g => g.Name.Contains(search, StringComparison.OrdinalIgnoreCase) || g.Id.Contains(search, StringComparison.OrdinalIgnoreCase));
             var groups = (destination == "projects"
                 ? rows.OrderByDescending(g => g.Total).ThenBy(g => g.Name, StringComparer.Ordinal).ThenBy(g => g.Id, StringComparer.Ordinal)
@@ -513,6 +518,25 @@ internal sealed partial class UsagePane : StackPanel
         }
         if (project is not null || session is not null) EntityDetail(events, through);
     }
+    private sealed record EntityGroupData(DashboardEntityGroup Group, CostSummary Cost);
+    private sealed record EntityRange(AnalyticsSourceFrame Frame, string Period, WeekStart WeekStart,
+        TimeZoneInfo Zone, string? Model, bool Projects, UsageEvent[] Events, EntityGroupData[] Groups);
+    private EntityRange? entityRange;
+
+    private EntityRange ReadEntityRange(AnalyticsSourceFrame frame, bool projects)
+    {
+        var zone = TimeZoneInfo.Local;
+        if (entityRange is { } prior && ReferenceEquals(prior.Frame, frame) && prior.Period == period
+            && prior.WeekStart == settings.Current.WeekStart && ReferenceEquals(prior.Zone, zone)
+            && prior.Model == selectedModel && prior.Projects == projects) return prior;
+        // AnalyticsSnapshotCache owns a read-only copy. A publication, range, time zone or
+        // model change replaces the grouping. Live account names and session labels stay outside it.
+        var events = Filter(frame.Through).ToArray();
+        var groups = DashboardEntityGroups.Build(events, projects)
+            .Select(group => new EntityGroupData(group, UsageAnalytics.Estimate(group.Events))).ToArray();
+        return entityRange = new(frame, period, settings.Current.WeekStart, zone, selectedModel, projects, events, groups);
+    }
+
     private string? PublishedSessionName(string id)
     {
         if (provider == "codex" && store.CodexAnalyticsLabels.GetValueOrDefault(id)?.SessionTitle is { } title) return title;
