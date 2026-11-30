@@ -5,6 +5,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using Microsoft.Data.Sqlite;
 using CodeRim.Core.Domain;
 using CodeRim.Core.Services;
 using CodeRim.Windows.Services;
@@ -31,9 +32,28 @@ internal static partial class NativeSmoke
             store.SessionDetails["codex"] = [new(Hash(child), Hash(parent), [])];
             store.Events["codex"] = [new("parent", now, new(100, 0, 20), SessionId: Hash(parent)),
                 new("child", now, new(30, 0, 4), SessionId: Hash(child))];
-            store.UpdateSessionActivity([new("agent", "codex", "Project", "waiting", now.AddMinutes(-2)) {
-                CodexThreadId = child, Detail = "Review changes", ParentThreadId = parent, ParentThreadTitle = "Main task",
-                UsageSessionId = Hash(child) }, new("other", "codex", "Other project", "busy", now)]);
+            var catalogue = Directory.CreateTempSubdirectory("coderim-task-group-");
+            try
+            {
+                var path = Path.Combine(catalogue.FullName, "state.sqlite");
+                using (var database = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path, Pooling = false }.ToString()))
+                {
+                    database.Open();
+                    using var command = database.CreateCommand();
+                    command.CommandText = "CREATE TABLE threads(id TEXT PRIMARY KEY,title,cwd,source); "
+                        + "INSERT INTO threads VALUES($parent,'Main task','Project',NULL),($child,'Review changes','Project',$spawn)";
+                    command.Parameters.AddWithValue("$child", child);
+                    command.Parameters.AddWithValue("$parent", parent);
+                    command.Parameters.AddWithValue("$spawn", JsonSerializer.Serialize(new { subagent = new { thread_spawn = new { parent_thread_id = parent } } }));
+                    command.ExecuteNonQuery();
+                }
+                var sessions = CodexActivityCatalogue.Enrich([new("agent", "codex", "Unenriched", "waiting", now.AddMinutes(-2))
+                    { CodexThreadId = child, UsageSessionId = Hash(child) }, new("other", "codex", "Other project", "busy", now)], path);
+                Require(sessions[0] is { Name: "Project", Detail: "Review changes", ParentThreadTitle: "Main task", ParentThreadId: parent },
+                    "Stored activity titles and ancestry did not reach the live task group");
+                store.UpdateSessionActivity(sessions);
+            }
+            finally { catalogue.Delete(recursive: true); }
             await store.WaitForSessionTokensAsync("codex");
             var expansion = new SessionExpansionState(); var navigations = 0;
             FrameworkElement Card() => NotchPopover.Create("codex", store, settings.Current, _ => navigations++, availableHeight: 260, expansion);
