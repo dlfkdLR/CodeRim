@@ -143,6 +143,23 @@ def fixtures(directory):
             [rng.choice([None, -1, *range(100)]) if i % 4 else None for i in range(90)],
             lambda i: (i + n) % 3 == 0,
         )
+    # Both optional catalogs keep the first valid spelling of a Swift-equivalent ID.
+    labels = ["	codex", "한", "한", "團體" * 80, "團體" * 81, "가" * 160,
+              "가" * 161, "e\u0301" * 160, "e\u0301" * 161, "A\r\nB", "A\nB",
+              "   제어\u00a0", "A\x00tail", b"A\xfeB", None, 78, " 👩‍💻 "]
+    add("catalog-labels", [None] * len(labels))
+    with sqlite3.connect(directory / "catalog-labels.db") as projects, sqlite3.connect(
+        directory / "desktop.db"
+    ) as desktop:
+        for i, value in enumerate(labels):
+            thread = "label-" + str(i)
+            project = "é" + str(i)
+            projects.execute("UPDATE threads SET id=?,project_id=?,name='',title='' WHERE id=?",
+                             (thread, project, identifier(i)))
+            projects.executemany("INSERT INTO projects VALUES(?,?)",
+                                 [("e\u0301" + str(i), value), (project, "fallback")])
+            desktop.executemany("INSERT INTO local_thread_catalog VALUES(?,?,?)",
+                                [(thread, "fallback", -3), (thread, value, 2)])
     add("cost-flat", [None] * 600)
     add("cost-star", [None] + [0] * 599)
     add("cost-chain", [None] + list(range(599)))
