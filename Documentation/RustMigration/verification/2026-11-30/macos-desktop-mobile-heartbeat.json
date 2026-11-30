@@ -1,0 +1,733 @@
+{
+  "product": "a8cb2d2acf384cb81f9ab3a06137fb10ba4341be",
+  "tests": "416714cd",
+  "baseline": "88d679ec3f43b8c81310a33389eaa4fa274c0d5e",
+  "released": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "packet": "fd5df4c31cc3fe1abb8bc475cda496f06d311f015e1a5176baeac33ff4471ba2",
+  "behavior": "Compare bounded fixed-shape mobile reports in memory before sending a desktop heartbeat. Foundation wire equivalence includes raw UTF-8, signed zero, equal invalid encodings, and ignoring the old generatedAt. Shape changes and oversized arrays use the original encoder. A due heartbeat always sends.",
+  "differential": {
+    "cases": 7369,
+    "send": 5646,
+    "skip": 1723,
+    "sha256": "c5bd4544fb9bf0c5283d7db320f365c55d3c3f0c5c552c68f2af7dc9e2fc4db5",
+    "variants": [
+      "arm64-candidate",
+      "arm64-previous",
+      "arm64-public",
+      "x86_64-candidate",
+      "x86_64-previous",
+      "x86_64-public"
+    ]
+  },
+  "independent": {
+    "fileSha256": "854cef23e44748329c72f84ceefc4fed10265a4846bfe0dd006499563a6d063d",
+    "method": "stock MobileModels and extracted unmodified shouldSend/sendSnapshot; simulated network failure with synthetic credentials; no external request",
+    "architectures": {
+      "arm64": {
+        "cases": 9573,
+        "signedZero": true,
+        "sent": 5843,
+        "suppressed": 3730,
+        "digest": "751da168d8b8d62f8dd7ad47b9a0d042995831dcaf018064fb9d2e1a22390dd6",
+        "oneFailed": 996,
+        "failedBoth": 2218,
+        "retry": [
+          [
+            "1",
+            "-1",
+            "300",
+            "true"
+          ],
+          [
+            "2",
+            "1",
+            "500",
+            "false"
+          ],
+          [
+            "2",
+            "1",
+            "500",
+            "false"
+          ],
+          [
+            "3",
+            "1",
+            "500",
+            "true"
+          ],
+          [
+            "4",
+            "2",
+            "500",
+            "false"
+          ],
+          [
+            "4",
+            "2",
+            "500",
+            "false"
+          ]
+        ],
+        "binarySha256": "b9e70a784ef60c629cda4318ab86798332b4961761eb76f80b1f13f3c3118529",
+        "archiveSha256": "836cdbb66f4821b6eeb6b01d8a715a2dc0a59fc58e359a89ed34c2645445c89a"
+      },
+      "x86_64": {
+        "cases": 9573,
+        "suppressed": 3730,
+        "oneFailed": 996,
+        "sent": 5843,
+        "failedBoth": 2218,
+        "signedZero": true,
+        "digest": "751da168d8b8d62f8dd7ad47b9a0d042995831dcaf018064fb9d2e1a22390dd6",
+        "retry": [
+          [
+            "1",
+            "-1",
+            "300",
+            "true"
+          ],
+          [
+            "2",
+            "1",
+            "500",
+            "false"
+          ],
+          [
+            "2",
+            "1",
+            "500",
+            "false"
+          ],
+          [
+            "3",
+            "1",
+            "500",
+            "true"
+          ],
+          [
+            "4",
+            "2",
+            "500",
+            "false"
+          ],
+          [
+            "4",
+            "2",
+            "500",
+            "false"
+          ]
+        ],
+        "binarySha256": "31b65b446c85387fdfc92c1d387e8cae6485b914370c71478cb97a67cdea402f",
+        "archiveSha256": "1669851070068d5031d96cbf8b4ac45f61a69125d4c4b78a3be59d5b3be1e366"
+      }
+    }
+  },
+  "nativePublisher": {
+    "method": "Complete arm64 store, ordinary 15s Task loop, model and MobileRelayClient from each revision, temporary UserDefaults, injected memory credential store and empty monitors. A URLProtocol forwards only the local test endpoint to isolated loopback HTTP workerd. Server returns interval 60 after successful reports and injects 503 on the second report. Local synthetic mobile and desktop used the normal start/claim/poll protocol.",
+    "worker": "3680e105",
+    "scenarios": {
+      "public": {
+        "observations": [
+          {
+            "s": 1,
+            "method": "POST",
+            "path": "/v1/pairing/start",
+            "status": 200
+          },
+          {
+            "s": 1.042,
+            "method": "POST",
+            "path": "/v1/accounts",
+            "status": 200
+          },
+          {
+            "s": 1.048,
+            "method": "POST",
+            "path": "/v1/pairing/claim",
+            "status": 200
+          },
+          {
+            "s": 1.048,
+            "method": "POST",
+            "path": "/v1/pairing/poll",
+            "status": 200
+          },
+          {
+            "s": 1.052,
+            "method": "PUT",
+            "path": "/v1/device",
+            "status": 200
+          },
+          {
+            "s": 1.056,
+            "method": "POST",
+            "path": "/v1/snapshot",
+            "status": 200,
+            "provider": "Alpha"
+          },
+          {
+            "s": 31.96,
+            "method": "POST",
+            "path": "/v1/snapshot",
+            "status": 503,
+            "provider": "Beta"
+          },
+          {
+            "s": 46.986,
+            "method": "POST",
+            "path": "/v1/snapshot",
+            "status": 200,
+            "provider": "Beta"
+          },
+          {
+            "s": 107.034,
+            "method": "POST",
+            "path": "/v1/snapshot",
+            "status": 200,
+            "provider": "Beta"
+          },
+          {
+            "s": 107.057,
+            "method": "GET",
+            "path": "/v1/snapshot",
+            "status": 200
+          },
+          {
+            "s": 107.064,
+            "method": "DELETE",
+            "path": "/v1/session",
+            "status": 200
+          }
+        ],
+        "outcome": "paired, initial Alpha, unchanged suppressed, changed Beta 503, retry, heartbeat, phone fetched Beta, disconnected"
+      },
+      "candidate": {
+        "observations": [
+          {
+            "s": 1.447,
+            "method": "POST",
+            "path": "/v1/pairing/start",
+            "status": 200
+          },
+          {
+            "s": 1.483,
+            "method": "POST",
+            "path": "/v1/accounts",
+            "status": 200
+          },
+          {
+            "s": 1.487,
+            "method": "POST",
+            "path": "/v1/pairing/claim",
+            "status": 200
+          },
+          {
+            "s": 1.487,
+            "method": "POST",
+            "path": "/v1/pairing/poll",
+            "status": 200
+          },
+          {
+            "s": 1.49,
+            "method": "PUT",
+            "path": "/v1/device",
+            "status": 200
+          },
+          {
+            "s": 1.494,
+            "method": "POST",
+            "path": "/v1/snapshot",
+            "status": 200,
+            "provider": "Alpha"
+          },
+          {
+            "s": 32.354,
+            "method": "POST",
+            "path": "/v1/snapshot",
+            "status": 503,
+            "provider": "Beta"
+          },
+          {
+            "s": 47.383,
+            "method": "POST",
+            "path": "/v1/snapshot",
+            "status": 200,
+            "provider": "Beta"
+          },
+          {
+            "s": 107.454,
+            "method": "POST",
+            "path": "/v1/snapshot",
+            "status": 200,
+            "provider": "Beta"
+          },
+          {
+            "s": 107.501,
+            "method": "GET",
+            "path": "/v1/snapshot",
+            "status": 200
+          },
+          {
+            "s": 107.512,
+            "method": "DELETE",
+            "path": "/v1/session",
+            "status": 200
+          }
+        ],
+        "outcome": "paired, initial Alpha, unchanged suppressed, changed Beta 503, retry, heartbeat, phone fetched Beta, disconnected"
+      }
+    }
+  },
+  "cpu": {
+    "unit": "process CPU microseconds per decision; median of 7 samples in each of 4 interleaved trials. Values at timer resolution are inconclusive.",
+    "orderedSides": [
+      "public",
+      "previous",
+      "candidate"
+    ],
+    "measurements": [
+      {
+        "architecture": "arm64",
+        "providers": 0,
+        "sessions": 0,
+        "mode": "heartbeat",
+        "medianUs": [
+          0.02,
+          0.02,
+          0.02
+        ]
+      },
+      {
+        "architecture": "arm64",
+        "providers": 0,
+        "sessions": 0,
+        "mode": "shape",
+        "medianUs": [
+          5.23,
+          5.28,
+          5.197
+        ]
+      },
+      {
+        "architecture": "arm64",
+        "providers": 0,
+        "sessions": 0,
+        "mode": "steady",
+        "medianUs": [
+          3.577,
+          3.553,
+          0.08
+        ]
+      },
+      {
+        "architecture": "arm64",
+        "providers": 1,
+        "sessions": 1,
+        "mode": "changed",
+        "medianUs": [
+          14.45,
+          15.25,
+          0.228
+        ]
+      },
+      {
+        "architecture": "arm64",
+        "providers": 1,
+        "sessions": 1,
+        "mode": "heartbeat",
+        "medianUs": [
+          0.022,
+          0.022,
+          0.022
+        ]
+      },
+      {
+        "architecture": "arm64",
+        "providers": 1,
+        "sessions": 1,
+        "mode": "shape",
+        "medianUs": [
+          15.967,
+          16.294,
+          15.994
+        ]
+      },
+      {
+        "architecture": "arm64",
+        "providers": 1,
+        "sessions": 1,
+        "mode": "steady",
+        "medianUs": [
+          14.533,
+          14.633,
+          0.222
+        ]
+      },
+      {
+        "architecture": "arm64",
+        "providers": 8,
+        "sessions": 6,
+        "mode": "changed",
+        "medianUs": [
+          75.825,
+          76.287,
+          1.212
+        ]
+      },
+      {
+        "architecture": "arm64",
+        "providers": 8,
+        "sessions": 6,
+        "mode": "heartbeat",
+        "medianUs": [
+          0.025,
+          0.025,
+          0.025
+        ]
+      },
+      {
+        "architecture": "arm64",
+        "providers": 8,
+        "sessions": 6,
+        "mode": "shape",
+        "medianUs": [
+          75.95,
+          78.25,
+          80.637
+        ]
+      },
+      {
+        "architecture": "arm64",
+        "providers": 8,
+        "sessions": 6,
+        "mode": "steady",
+        "medianUs": [
+          75.887,
+          77.262,
+          1.212
+        ]
+      },
+      {
+        "architecture": "arm64",
+        "providers": 32,
+        "sessions": 20,
+        "mode": "changed",
+        "medianUs": [
+          283.583,
+          279.083,
+          4.75
+        ]
+      },
+      {
+        "architecture": "arm64",
+        "providers": 32,
+        "sessions": 20,
+        "mode": "heartbeat",
+        "medianUs": [
+          0.083,
+          0.0,
+          0.083
+        ]
+      },
+      {
+        "architecture": "arm64",
+        "providers": 32,
+        "sessions": 20,
+        "mode": "shape",
+        "medianUs": [
+          271.375,
+          270.417,
+          277.875
+        ]
+      },
+      {
+        "architecture": "arm64",
+        "providers": 32,
+        "sessions": 20,
+        "mode": "steady",
+        "medianUs": [
+          271.5,
+          283.042,
+          4.583
+        ]
+      },
+      {
+        "architecture": "arm64",
+        "providers": 100,
+        "sessions": 64,
+        "mode": "changed",
+        "medianUs": [
+          850.667,
+          857.833,
+          14.0
+        ]
+      },
+      {
+        "architecture": "arm64",
+        "providers": 100,
+        "sessions": 64,
+        "mode": "heartbeat",
+        "medianUs": [
+          0.083,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "architecture": "arm64",
+        "providers": 100,
+        "sessions": 64,
+        "mode": "shape",
+        "medianUs": [
+          838.0,
+          855.667,
+          836.667
+        ]
+      },
+      {
+        "architecture": "arm64",
+        "providers": 100,
+        "sessions": 64,
+        "mode": "steady",
+        "medianUs": [
+          837.75,
+          857.583,
+          14.167
+        ]
+      },
+      {
+        "architecture": "x86_64",
+        "providers": 0,
+        "sessions": 0,
+        "mode": "heartbeat",
+        "medianUs": [
+          0.06,
+          0.053,
+          0.06
+        ]
+      },
+      {
+        "architecture": "x86_64",
+        "providers": 0,
+        "sessions": 0,
+        "mode": "shape",
+        "medianUs": [
+          10.5,
+          10.2,
+          10.353
+        ]
+      },
+      {
+        "architecture": "x86_64",
+        "providers": 0,
+        "sessions": 0,
+        "mode": "steady",
+        "medianUs": [
+          7.19,
+          7.373,
+          0.133
+        ]
+      },
+      {
+        "architecture": "x86_64",
+        "providers": 1,
+        "sessions": 1,
+        "mode": "changed",
+        "medianUs": [
+          27.661,
+          27.45,
+          0.378
+        ]
+      },
+      {
+        "architecture": "x86_64",
+        "providers": 1,
+        "sessions": 1,
+        "mode": "heartbeat",
+        "medianUs": [
+          0.056,
+          0.056,
+          0.056
+        ]
+      },
+      {
+        "architecture": "x86_64",
+        "providers": 1,
+        "sessions": 1,
+        "mode": "shape",
+        "medianUs": [
+          30.939,
+          29.85,
+          31.772
+        ]
+      },
+      {
+        "architecture": "x86_64",
+        "providers": 1,
+        "sessions": 1,
+        "mode": "steady",
+        "medianUs": [
+          27.644,
+          27.728,
+          0.367
+        ]
+      },
+      {
+        "architecture": "x86_64",
+        "providers": 8,
+        "sessions": 6,
+        "mode": "changed",
+        "medianUs": [
+          149.188,
+          148.262,
+          1.95
+        ]
+      },
+      {
+        "architecture": "x86_64",
+        "providers": 8,
+        "sessions": 6,
+        "mode": "heartbeat",
+        "medianUs": [
+          0.05,
+          0.075,
+          0.075
+        ]
+      },
+      {
+        "architecture": "x86_64",
+        "providers": 8,
+        "sessions": 6,
+        "mode": "shape",
+        "medianUs": [
+          158.387,
+          149.125,
+          146.475
+        ]
+      },
+      {
+        "architecture": "x86_64",
+        "providers": 8,
+        "sessions": 6,
+        "mode": "steady",
+        "medianUs": [
+          148.188,
+          145.238,
+          1.962
+        ]
+      },
+      {
+        "architecture": "x86_64",
+        "providers": 32,
+        "sessions": 20,
+        "mode": "changed",
+        "medianUs": [
+          521.292,
+          550.167,
+          7.333
+        ]
+      },
+      {
+        "architecture": "x86_64",
+        "providers": 32,
+        "sessions": 20,
+        "mode": "heartbeat",
+        "medianUs": [
+          0.083,
+          0.083,
+          0.083
+        ]
+      },
+      {
+        "architecture": "x86_64",
+        "providers": 32,
+        "sessions": 20,
+        "mode": "shape",
+        "medianUs": [
+          529.333,
+          522.167,
+          537.167
+        ]
+      },
+      {
+        "architecture": "x86_64",
+        "providers": 32,
+        "sessions": 20,
+        "mode": "steady",
+        "medianUs": [
+          529.375,
+          545.583,
+          7.25
+        ]
+      },
+      {
+        "architecture": "x86_64",
+        "providers": 100,
+        "sessions": 64,
+        "mode": "changed",
+        "medianUs": [
+          1592.583,
+          1616.167,
+          23.0
+        ]
+      },
+      {
+        "architecture": "x86_64",
+        "providers": 100,
+        "sessions": 64,
+        "mode": "heartbeat",
+        "medianUs": [
+          0.167,
+          0.167,
+          0.167
+        ]
+      },
+      {
+        "architecture": "x86_64",
+        "providers": 100,
+        "sessions": 64,
+        "mode": "shape",
+        "medianUs": [
+          1664.167,
+          1609.667,
+          1577.417
+        ]
+      },
+      {
+        "architecture": "x86_64",
+        "providers": 100,
+        "sessions": 64,
+        "mode": "steady",
+        "medianUs": [
+          1601.333,
+          1635.917,
+          22.833
+        ]
+      }
+    ],
+    "notes": "Equal shape means the same number of providers, sessions and windows. A change in array size has the JSON serialization cost. Four interleaved trials do not establish a consistent speedup for that path."
+  },
+  "checks": {
+    "swiftPackageTests": 17,
+    "rustBridgeTests": 97,
+    "macOSRelease": {
+      "revision": "d5b2464d",
+      "binarySha256": "cea882d62b3aba14e1d66f788bcc313fe8e44738046c890944282292edc3d588",
+      "architectures": [
+        "arm64",
+        "x86_64"
+      ],
+      "signature": "local ad-hoc deep/strict verification passed; both slices export cr_mobile_report_changed"
+    },
+    "harness": {
+      "run": "run-38720f01a1f1452f9d8c6747bca54fde",
+      "decision": "INCONCLUSIVE",
+      "missing": [
+        "baseline not passing",
+        "candidate check unavailable",
+        "independent code review missing/stale"
+      ]
+    }
+  }
+}
