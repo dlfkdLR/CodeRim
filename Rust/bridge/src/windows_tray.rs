@@ -8,19 +8,10 @@ const FIXED: u32 = 0;
 const NOTCH_VISIBILITY: u32 = 1;
 const UPDATE_AVAILABILITY: u32 = 2;
 
-// Command IDs and VK values also identify the host callbacks and Windows shortcuts.
-const MENU: [(u32, &CStr, u32, Option<&CStr>, u32); 7] = [
-    (1, c"Token Usage…", CTRL | 0x55, None, FIXED),
-    (0, c"", 0, None, FIXED),
-    (2, c"Show Notch", 0, None, NOTCH_VISIBILITY),
-    (3, c"Settings…", CTRL | 0xbc, Some(c"Ctrl+,"), FIXED),
-    (4, c"Check for Updates…", 0, None, UPDATE_AVAILABILITY),
-    (0, c"", 0, None, FIXED),
-    (5, c"Quit CodeRim", CTRL | 0x51, None, FIXED),
-];
-
 #[repr(C)]
+#[derive(Clone, Copy)]
 pub struct TrayCommand {
+    // Nullable pointers to the first UTF-8 byte of static NUL-terminated labels.
     title: *const c_char,
     display: *const c_char,
     id: u32,
@@ -28,26 +19,59 @@ pub struct TrayCommand {
     state_binding: u32,
 }
 
-/// Text pointers refer to static immutable UTF-8 for the lifetime of the bridge.
-/// A null title terminates the menu; separators have an empty, non-null title.
+const fn command(
+    id: u32,
+    title: &'static CStr,
+    shortcut: u32,
+    display: Option<&'static CStr>,
+    binding: u32,
+) -> TrayCommand {
+    TrayCommand {
+        id,
+        title: title.as_ptr(),
+        shortcut,
+        display: match display {
+            Some(text) => text.as_ptr(),
+            None => ptr::null(),
+        },
+        state_binding: binding,
+    }
+}
+
+// The private table contains only nulls and pointers to immutable static C strings.
+struct Menu([TrayCommand; 7]);
+unsafe impl Sync for Menu {}
+
+// Command IDs and VK values also identify the host callbacks and Windows shortcuts.
+static MENU: Menu = Menu([
+    command(1, c"Token Usage…", CTRL | 0x55, None, FIXED),
+    command(0, c"", 0, None, FIXED),
+    command(2, c"Show Notch", 0, None, NOTCH_VISIBILITY),
+    command(3, c"Settings…", CTRL | 0xbc, Some(c"Ctrl+,"), FIXED),
+    command(4, c"Check for Updates…", 0, None, UPDATE_AVAILABILITY),
+    command(0, c"", 0, None, FIXED),
+    command(5, c"Quit CodeRim", CTRL | 0x51, None, FIXED),
+]);
+
+/// Both the descriptor array and all label bytes are immutable for the lifetime of the bridge.
+#[unsafe(no_mangle)]
+pub extern "C" fn cr_windows_tray_commands(count: Option<&mut usize>) -> *const TrayCommand {
+    if let Some(count) = count {
+        *count = MENU.0.len();
+    }
+    MENU.0.as_ptr()
+}
+
+/// Existing hosts use a null title sentinel after the last command.
 #[unsafe(no_mangle)]
 pub extern "C" fn cr_windows_tray_command(index: u32) -> TrayCommand {
-    match MENU.get(index as usize) {
-        Some(&(id, title, shortcut, display, state_binding)) => TrayCommand {
-            id,
-            shortcut,
-            state_binding,
-            title: title.as_ptr(),
-            display: display.map_or(ptr::null(), CStr::as_ptr),
-        },
-        None => TrayCommand {
-            id: 0,
-            shortcut: 0,
-            state_binding: FIXED,
-            title: ptr::null(),
-            display: ptr::null(),
-        },
-    }
+    MENU.0.get(index as usize).copied().unwrap_or(TrayCommand {
+        title: ptr::null(),
+        display: ptr::null(),
+        id: 0,
+        shortcut: 0,
+        state_binding: FIXED,
+    })
 }
 
 #[repr(C)]
@@ -110,9 +134,9 @@ mod tests {
 
     #[test]
     fn commands_and_shortcuts_use_windows_order() {
-        assert_eq!(MENU.map(|e| e.0), [1, 0, 2, 3, 4, 0, 5]);
-        assert_eq!(MENU[3].3, Some(c"Ctrl+,"));
-        assert_eq!(MENU[6].2, CTRL | 0x51);
+        assert_eq!(MENU.0.map(|e| e.id), [1, 0, 2, 3, 4, 0, 5]);
+        assert_eq!(unsafe { CStr::from_ptr(MENU.0[3].display) }, c"Ctrl+,");
+        assert_eq!(MENU.0[6].shortcut, CTRL | 0x51);
         assert!(cr_windows_tray_command(7).title.is_null());
     }
 

@@ -27,11 +27,14 @@ internal sealed class TrayIconHost : IDisposable
             AccessibleName = "CodeRim", Renderer = new TrayMenuRenderer() };
         Action[] actions = [showUsage, toggleNotch, showSettings, checkUpdates, quit];
         ToolStripMenuItem? notch = null, updates = null;
-        foreach (var command in WindowsTrayState.Commands)
+        var commands = WindowsTrayState.Commands;
+        var items = new ToolStripItem[commands.Length];
+        for (int i = 0; i < commands.Length; i++)
         {
+            ref readonly var command = ref commands[i];
             if (command.Id == TrayCommandId.Separator)
             {
-                Menu.Items.Add(new ToolStripSeparator());
+                items[i] = new ToolStripSeparator();
                 continue;
             }
             var index = (int)command.Id - 1;
@@ -40,8 +43,9 @@ internal sealed class TrayIconHost : IDisposable
             if (command.Id == TrayCommandId.Quit) { item.Tag = TrayMenuSymbol.Quit; item.Image = quitGlyph; }
             if (command.Binding == TrayStateBinding.NotchVisibility) notch = item;
             if (command.Binding == TrayStateBinding.UpdateAvailability) updates = item;
-            Menu.Items.Add(item);
+            items[i] = item;
         }
+        Menu.Items.AddRange(items);
         notchItem = notch ?? throw new InvalidOperationException("Missing notch visibility command.");
         updateItem = updates ?? throw new InvalidOperationException("Missing update availability command.");
         Menu.Opening += (_, _) => RefreshState();

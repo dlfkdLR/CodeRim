@@ -48,16 +48,17 @@ public struct WindowsTrayState
 #if CODERIM_RUST_ACCOUNTING
         internal static readonly WindowsTrayCommand[] Items = Load();
 
-        private static WindowsTrayCommand[] Load()
+        private static unsafe WindowsTrayCommand[] Load()
         {
-            var entries = new List<WindowsTrayCommand>();
-            for (uint i = 0; ; i++)
+            var source = Native.Commands(out var count);
+            var entries = new WindowsTrayCommand[checked((int)count)];
+            for (int i = 0; i < entries.Length; i++)
             {
-                var command = Native.Command(i);
-                if (command.Title == 0) return entries.ToArray();
-                entries.Add(new(command.Id, Marshal.PtrToStringUTF8(command.Title)!, command.Shortcut,
-                    Marshal.PtrToStringUTF8(command.Display), command.Binding));
+                ref readonly var command = ref source[i];
+                entries[i] = new(command.Id, Marshal.PtrToStringUTF8(command.Title)!, command.Shortcut,
+                    Marshal.PtrToStringUTF8(command.Display), command.Binding);
             }
+            return entries;
         }
 #else
         internal static readonly WindowsTrayCommand[] Items =
@@ -82,11 +83,13 @@ public struct WindowsTrayState
         static Native() => RustAccountingLibrary.EnsureResolverInstalled();
 
         [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-        [DllImport(RustAccountingLibrary.BridgeName, EntryPoint = "cr_windows_tray_command", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        internal static extern NativeCommand Command(uint index);
+        [DllImport(RustAccountingLibrary.BridgeName, EntryPoint = "cr_windows_tray_commands", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [SuppressGCTransition]
+        internal static extern unsafe NativeCommand* Commands(out nuint count);
 
         [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
         [DllImport(RustAccountingLibrary.BridgeName, EntryPoint = "cr_windows_tray_advance", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [SuppressGCTransition]
         internal static extern TrayEffect Advance(ref WindowsTrayState state, TrayRequest request, int size, int color);
     }
 #endif
