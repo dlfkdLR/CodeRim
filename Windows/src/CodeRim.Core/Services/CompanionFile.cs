@@ -188,8 +188,8 @@ public static class CompanionFile
         {
             // Reserve DELETE while creating the writer, before another handle can deny
             // the delete-only lease acquired after flushing. Inherit the usual file ACL.
-            return new FileInfo(temporary).Create(FileMode.Create,
-                FileSystemRights.Write | FileSystemRights.Synchronize | FileSystemRights.Delete,
+            const FileSystemRights genericWrite = FileSystemRights.Write | FileSystemRights.ReadPermissions | FileSystemRights.Synchronize;
+            return new FileInfo(temporary).Create(FileMode.Create, genericWrite | FileSystemRights.Delete,
                 FileShare.Delete, 4096, FileOptions.None, fileSecurity: null);
         }
         catch (UnauthorizedAccessException)
