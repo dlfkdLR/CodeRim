@@ -111,16 +111,11 @@ public static class ActivityReader
     private static (Boundary? Event, long? Complete) Scan(FileStream stream, long lower, long length, bool claude, CancellationToken cancellationToken)
     {
 #if CODERIM_RUST_ACCOUNTING
-        Boundary? result = null;
-        var complete = RustActivityTail.Scan(stream, lower, length, claude, line =>
-        {
-            bool running; DateTimeOffset time;
-            if (!(claude ? TryClaude(line, out running, out time) : TryCodex(line, out running, out time))) return false;
-            result = new(running, time);
-            return true;
-        }, cancellationToken);
-        return (result, complete);
-#else
+        // A short first transcript fits in one FileStream buffer. Defer loading the
+        // bridge for that scan; use Rust for larger prefixes or an already-loaded bridge.
+        if (length - lower > 4096 || AppContext.GetData(CodeRim.Core.Domain.RustAccountingLoadState.AppContextKey) is true)
+            return ScanNative(stream, lower, length, claude, cancellationToken);
+#endif
         static byte[] Bytes(FileStream stream, long position, int count)
         {
             stream.Position = position; var bytes = new byte[count]; stream.ReadExactly(bytes); return bytes;
@@ -149,8 +144,23 @@ public static class ActivityReader
             position = start;
         }
         return (lineEnd is { } finish ? Decode(lower, finish) : null, complete);
-#endif
     }
+
+#if CODERIM_RUST_ACCOUNTING
+    private static (Boundary? Event, long? Complete) ScanNative(FileStream stream, long lower, long length,
+        bool claude, CancellationToken cancellationToken)
+    {
+        Boundary? result = null;
+        var complete = RustActivityTail.Scan(stream, lower, length, claude, line =>
+        {
+            bool running; DateTimeOffset time;
+            if (!(claude ? TryClaude(line, out running, out time) : TryCodex(line, out running, out time))) return false;
+            result = new(running, time);
+            return true;
+        }, cancellationToken);
+        return (result, complete);
+    }
+#endif
     public static bool TryClaude(ReadOnlyMemory<byte> line, out bool running, out DateTimeOffset time)
     {
         running = false; time = default;

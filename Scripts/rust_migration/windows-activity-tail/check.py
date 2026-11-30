@@ -158,12 +158,14 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--reference-source", type=Path, required=True)
     p.add_argument("--previous-source", type=Path)
+    p.add_argument("--unconditional-source", type=Path)
     p.add_argument("--library", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--samples", type=int, default=5)
+    p.add_argument("--cold-samples", type=int, default=12)
     args = p.parse_args()
-    if args.samples < 1:
-        p.error("--samples must be positive")
+    if min(args.samples, args.cold_samples) < 1:
+        p.error("Sample counts must be positive")
     env = {
         **os.environ,
         "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
@@ -173,6 +175,7 @@ def main():
     report = {
         "runtime": "native .NET host; synthetic files and explicit UTC clock",
         "samples": args.samples,
+        "coldSamples": args.cold_samples,
     }
     with tempfile.TemporaryDirectory(prefix="coderim-activity-tail-") as tmp:
         folder = Path(tmp)
@@ -184,6 +187,8 @@ def main():
         sources = {"legacy": args.reference_source.resolve()}
         if args.previous_source:
             sources["previous"] = args.previous_source.resolve()
+        if args.unconditional_source:
+            sources["unconditional"] = args.unconditional_source.resolve()
         sources["rust"] = ROOT
         for side, src in sources.items():
             out = folder / side
@@ -214,20 +219,63 @@ def main():
             cold = folder / (provider + "-cold.json")
             cold.write_text(json.dumps([{**first, "Steps": first["Steps"][:1]}]))
             fixtures[provider + "-cold"] = cold
+        small = folder / "claude-small-only.json"
+        first = next(s for s in corpus if s["Name"] == "claude-timing-4")
+        small.write_text(
+            json.dumps([{**first, "Name": f"small-{number}"} for number in range(128)])
+        )
+        fixtures["claude-small-only"] = small
         expected = {}
         times = {}
         metrics = {}
-        for sample in range(args.samples):
-            for side in list(sides) if sample % 2 == 0 else list(reversed(sides)):
+        native_load = {}
+        sides_in_order = list(sides)
+        for sample in range(max(args.samples, args.cold_samples)):
+            rotation = (sample // 2) % len(sides)
+            order = sides_in_order[rotation:] + sides_in_order[:rotation]
+            if sample % 2:
+                order.reverse()
+            for side in order:
                 for cohort, data in fixtures.items():
+                    if sample >= (
+                        args.cold_samples if cohort.endswith("-cold") else args.samples
+                    ):
+                        continue
                     raw = subprocess.check_output(
                         ["dotnet", sides[side], data, folder / "profile"], env=env
                     )
                     rows = json.loads(raw)
+                    loads = []
+                    batch = []
                     for row in rows:
                         ns = row.pop("ns", None)
                         allocated = row.pop("allocated", None)
-                        if "-timing-" in row["Name"] and ns is not None:
+                        loaded = (
+                            row.pop("nativeBefore", None),
+                            row.pop("nativeAfter", None),
+                        )
+                        if cohort != "all":
+                            loads.append(loaded)
+                        if (
+                            cohort.startswith("claude-")
+                            and side == "rust"
+                            and loaded != (False, False)
+                        ):
+                            raise ValueError(
+                                "A small Claude transcript loaded the native bridge"
+                            )
+                        if (
+                            side == "rust"
+                            and row["Name"] == "claude-timing-30000"
+                            and row["Label"] == "noise"
+                            and loaded[1] is not True
+                        ):
+                            raise ValueError(
+                                "The large Claude transcript never loaded the native bridge"
+                            )
+                        if cohort == "claude-small-only" and row["Name"] != "small-0":
+                            batch.append((ns, allocated))
+                        elif "-timing-" in row["Name"] and ns is not None:
                             key = (
                                 cohort
                                 if cohort != "all"
@@ -237,6 +285,17 @@ def main():
                             metrics.setdefault(key, {}).setdefault(side, []).append(
                                 allocated
                             )
+                    if loads:
+                        native_load.setdefault(cohort, {}).setdefault(side, []).append(
+                            [loads[0][0], loads[-1][1]]
+                        )
+                    if batch:
+                        times.setdefault(cohort, {}).setdefault(side, []).append(
+                            statistics.median(n for n, _ in batch)
+                        )
+                        metrics.setdefault(cohort, {}).setdefault(side, []).append(
+                            statistics.median(b for _, b in batch)
+                        )
                     previous = expected.setdefault(cohort, rows)
                     if rows != previous:
                         raise ValueError(
@@ -250,6 +309,7 @@ def main():
                 json.dumps(observations, sort_keys=True).encode()
             ).hexdigest(),
             exceptions=sum(bool(r.get("error")) for r in observations),
+            firstCallNativeLoad=native_load,
             timed={
                 key: {
                     side: {

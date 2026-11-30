@@ -18,6 +18,7 @@ foreach (var scenario in input)
             for (var i = 0; i < step.Repeat; i++) stream.Write(bytes);
         }
         File.SetLastWriteTimeUtc(path, now.UtcDateTime.AddSeconds(step.AgeSeconds));
+        var nativeBefore = NativeLoaded();
         var before = GC.GetAllocatedBytesForCurrentThread();
         var start = Stopwatch.GetTimestamp();
         try
@@ -28,7 +29,7 @@ foreach (var scenario in input)
             var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
             observations.Add(new { scenario.Name, step.Label, a?.Id, a?.Provider, display = a?.Name, a?.State,
                 ticks = a?.Since.UtcTicks, offset = a?.Since.Offset.Ticks, a?.CodexThreadId, a?.UsageSessionId,
-                error = (string?)null, ns, allocated });
+                error = (string?)null, ns, allocated, nativeBefore, nativeAfter = NativeLoaded() });
         }
         catch (Exception ex) when (ex is OperationCanceledException or InvalidOperationException)
         {
@@ -38,6 +39,8 @@ foreach (var scenario in input)
     File.Delete(path);
 }
 Console.WriteLine(JsonSerializer.Serialize(observations));
+
+static bool NativeLoaded() => AppContext.GetData("CodeRim.UsageCore.RustAccountingLibrary.Loaded") is true;
 
 internal sealed record Scenario(string Name, bool Claude, Step[] Steps);
 internal sealed record Step(string Label, bool Append, string Data, int Repeat, int AgeSeconds, bool Cancel);
