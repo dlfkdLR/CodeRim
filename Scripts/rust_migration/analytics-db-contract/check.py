@@ -48,10 +48,13 @@ def build(work, arch, archive=None, revision=None, driver=None):
     if archive:
         host.append(stage("Sources/CodeRim/Sources/UsageStorageIdentity.swift"))
         extra = ["-D","CODERIM_RUST_ACCOUNTING","-I",ROOT/"Rust/bridge/include",archive]
-        batch = "Sources/CodeRim/Persistence/RustSQLiteEventBatch.swift"
-        if revision is None or subprocess.run(["git", "cat-file", "-e", f"{revision}:{batch}"],
-                                               cwd=ROOT, stderr=subprocess.DEVNULL).returncode == 0:
-            host.append(stage(batch))
+        for name in ("RustSQLiteEventBatch", "RustSourceCommit"):
+            path = f"Sources/CodeRim/Persistence/{name}.swift"
+            exists = (ROOT/path).is_file() if revision is None else subprocess.run(
+                ["git", "cat-file", "-e", f"{revision}:{path}"], cwd=ROOT,
+                stderr=subprocess.DEVNULL).returncode == 0
+            if exists:
+                host.append(stage(path))
         if revision is None:
             extra += ["-D", "PROJECT_ANALYTICS_PROBE"]
     exe = work/"driver"
