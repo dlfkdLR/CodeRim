@@ -296,7 +296,12 @@ jobs:
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
           dotnet run --project Scripts/rust_migration/windows-snapshot-publication/Publication.csproj -c Release -p:CodeRimRustAccounting=true "-p:CodeRimRustAccountingLibrary=$library" -- "windows-${{ matrix.arch }}-snapshot-publication.json"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $tests = (Resolve-Path 'Windows/tests/CodeRim.Core.Tests/bin/Release/net10.0/CodeRim.Core.Tests.dll').Path
+          $testAssembly = 'Windows/tests/CodeRim.Core.Tests/bin/Release/net10.0/CodeRim.Core.Tests.dll'
+          if (!(Test-Path -LiteralPath $testAssembly)) {
+            dotnet build Windows/tests/CodeRim.Core.Tests --configuration Release -p:CodeRimRustAccounting=true "-p:CodeRimRustAccountingLibrary=$library"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          $tests = (Resolve-Path $testAssembly).Path
           $results = @()
           foreach ($sample in 0..11) {
             & dotnet "$tests" --filter-method 'CodeRim.Core.Tests.CompanionLimitPresentationTests.SnapshotRoundTripSeparatesPublicFreshQuotasFromRawRestartCache' --no-progress
