@@ -147,7 +147,14 @@ actor SQLiteDatabase {
     }
     private var checkpointCursor = ReadCursor()
     private var counterCursor = ReadCursor()
-    private var qualitySchema = cr_quality_schema()
+    private struct SnapshotReader: @unchecked Sendable { var handle: OpaquePointer? }
+    private var snapshotReader = SnapshotReader()
+    private final class SnapshotContext {
+        let quality: () throws -> Int32
+        var error: Error?
+        var message = ""
+        init(_ quality: @escaping () throws -> Int32) { self.quality = quality }
+    }
     private struct CommitCache: @unchecked Sendable { var handle: OpaquePointer? }
     private var commitCache = CommitCache()
 #endif
@@ -156,6 +163,7 @@ actor SQLiteDatabase {
         let localChanges: Int64
         let externalChanges: Int64
     }
+#if !CODERIM_RUST_ACCOUNTING
     private struct UsageCache {
         let revision: ReadRevision
         let today: Date
@@ -165,12 +173,13 @@ actor SQLiteDatabase {
         let nextEvent: TimeInterval?
         let snapshot: UsageSnapshot
     }
+    private var usageCache: UsageCache?
+#endif
     private struct EventBoundsCache {
         let revision: ReadRevision
         let oldest: Date?
         let newest: Date?
     }
-    private var usageCache: UsageCache?
     private var eventBoundsCache: EventBoundsCache?
 
     init(url: URL, maximumDatabaseBytes: Int64 = SQLiteDatabase.maximumDatabaseBytes) throws {
@@ -243,6 +252,7 @@ actor SQLiteDatabase {
 
     deinit {
 #if CODERIM_RUST_ACCOUNTING
+        cr_dispose_usage_reader(&snapshotReader.handle)
         cr_dispose_source_commit_cache(&commitCache.handle)
         if let statement = checkpointCursor.value.statement { sqlite3_finalize(OpaquePointer(statement)) }
         if let statement = counterCursor.value.statement { sqlite3_finalize(OpaquePointer(statement)) }
@@ -670,6 +680,43 @@ actor SQLiteDatabase {
         let week = bounds.week
         let month = bounds.month
 
+#if CODERIM_RUST_ACCOUNTING
+        guard let connection else { throw SQLiteDatabaseError.statement("database is closed") }
+        let since = min(week, month)
+        var dates = cr_snapshot_dates(today: today.timeIntervalSince1970, week: week.timeIntervalSince1970,
+            month: month.timeIntervalSince1970, end: now.timeIntervalSince1970, since: since.timeIntervalSince1970,
+            today_ref: today.timeIntervalSinceReferenceDate, week_ref: week.timeIntervalSinceReferenceDate,
+            month_ref: month.timeIntervalSinceReferenceDate, now_ref: now.timeIntervalSinceReferenceDate)
+        let context = SnapshotContext {
+            let current = try self.databaseQuality(hasEvents: true, since: since, includesBackfill: false)
+            let history = try self.databaseQuality(hasEvents: true)
+            return (current == .partial ? 2 : 0) | (history == .partial ? 1 : 0)
+        }
+        var result = cr_usage_snapshot()
+        let status = withExtendedLifetime(context) {
+            cr_read_usage_snapshot(UnsafeMutableRawPointer(connection.rawValue), &snapshotReader.handle,
+                &dates, &result, Unmanaged.passUnretained(context).toOpaque(), { raw in
+                    guard let raw else { return -1 }
+                    let context = Unmanaged<SnapshotContext>.fromOpaque(raw).takeUnretainedValue()
+                    do { return try context.quality() }
+                    catch { context.error = error; return -1 }
+                }, { raw, message in
+                    guard let raw, let message else { return }
+                    Unmanaged<SnapshotContext>.fromOpaque(raw).takeUnretainedValue().message = String(cString: message)
+                })
+        }
+        if let error = context.error { throw error }
+        if status == 2 { throw SQLiteDatabaseError.step(context.message) }
+        guard status == 0 else { throw SQLiteDatabaseError.statement(context.message) }
+        func usage(_ value: cr_usage) -> TokenUsage {
+            TokenUsage(inputTokens: value.input, cachedInputTokens: value.cached,
+                cacheWriteInputTokens: value.has_written == 0 ? nil : value.written, outputTokens: value.output)
+        }
+        let updated = result.has_updated == 0 ? nil : Date(timeIntervalSince1970: result.updated)
+        return UsageSnapshot(today: usage(result.today), week: usage(result.week), month: usage(result.month),
+            allTime: usage(result.all_time), quality: updated == nil ? .unavailable : result.partial == 0 ? .exact : .partial,
+            updatedAt: updated, historyIncomplete: result.history_incomplete != 0)
+#else
         try execute("BEGIN DEFERRED")
         do {
             let revision = try readRevision()
@@ -702,6 +749,7 @@ actor SQLiteDatabase {
             try? execute("ROLLBACK")
             throw error
         }
+#endif
     }
 
     func analyticsSnapshot(
@@ -1165,6 +1213,7 @@ actor SQLiteDatabase {
                             externalChanges: sqlite3_column_int64(statement, 0))
     }
 
+#if !CODERIM_RUST_ACCOUNTING
     private func minimumEventTimestamp(after date: Date) throws -> TimeInterval? {
         let statement = try prepare("SELECT MIN(occurred_at) FROM usage_events WHERE occurred_at > ?1")
         defer { sqlite3_finalize(statement) }
@@ -1175,6 +1224,7 @@ actor SQLiteDatabase {
         return sqlite3_column_type(statement, 0) == SQLITE_NULL
             ? nil : sqlite3_column_double(statement, 0)
     }
+#endif
 
     func eventCount() throws -> Int64 {
         let statement = try prepare("SELECT COUNT(*) FROM usage_events")
@@ -1463,58 +1513,12 @@ actor SQLiteDatabase {
     }
     #endif
 
+#if !CODERIM_RUST_ACCOUNTING
     private func usageTotals(today: Date, week: Date, month: Date, through end: Date) throws
         -> (today: TokenUsage, week: TokenUsage, month: TokenUsage, allTime: TokenUsage) {
-#if CODERIM_RUST_ACCOUNTING
-        // A dormant account can have years of history and no events in a current
-        // period. Let the date index rule out all three windows before decoding any timestamps.
-        let starts = [today.timeIntervalSince1970, week.timeIntervalSince1970, month.timeIntervalSince1970]
-        if starts.allSatisfy(\.isFinite), let earliest = starts.min(),
-           try !hasPeriodEvent(since: earliest, through: end.timeIntervalSince1970) {
-            return try (.zero, .zero, .zero, sum(from: nil, through: end))
-        }
-        // Finish or finalize the combined statement before opening the original
-        // scans on rows whose overflow or NULL behavior can depend on row order.
-        let result = try readPeriodTotals(today: today, week: week, month: month, through: end)
-        if result.status == 0 {
-            func usage(_ row: cr_usage) -> TokenUsage {
-                TokenUsage(inputTokens: row.input, cachedInputTokens: row.cached,
-                           cacheWriteInputTokens: row.has_written == 0 ? nil : row.written, outputTokens: row.output)
-            }
-            return (usage(result.today), usage(result.week), usage(result.month), usage(result.all_time))
-        }
-#endif
         return try (sum(from: today, through: end), sum(from: week, through: end),
                     sum(from: month, through: end), sum(from: nil, through: end))
     }
-
-#if CODERIM_RUST_ACCOUNTING
-    private func hasPeriodEvent(since start: TimeInterval, through end: TimeInterval) throws -> Bool {
-        let statement = try prepare("SELECT 1 FROM usage_events WHERE occurred_at >= ?1 AND occurred_at <= ?2 LIMIT 1")
-        defer { sqlite3_finalize(statement) }
-        sqlite3_bind_double(statement, 1, start)
-        sqlite3_bind_double(statement, 2, end)
-        switch sqlite3_step(statement) {
-        case SQLITE_ROW: return true
-        case SQLITE_DONE: return false
-        default: throw SQLiteDatabaseError.step(errorMessage)
-        }
-    }
-
-    private func readPeriodTotals(today: Date, week: Date, month: Date, through end: Date) throws
-        -> cr_sqlite_period_totals {
-        let statement = try prepare("""
-            SELECT input_tokens, cached_input_tokens, cache_write_input_tokens, output_tokens, occurred_at
-            FROM usage_events WHERE occurred_at <= ?1
-            """)
-        defer { sqlite3_finalize(statement) }
-        sqlite3_bind_double(statement, 1, end.timeIntervalSince1970)
-        let result = cr_read_apple_periods(UnsafeMutableRawPointer(statement), today.timeIntervalSince1970,
-                                          week.timeIntervalSince1970, month.timeIntervalSince1970)
-        guard result.status == 0 || result.status == 1 else { throw SQLiteDatabaseError.step(errorMessage) }
-        return result
-    }
-#endif
 
     private func sum(from start: Date?, through end: Date) throws -> TokenUsage {
         let statement: OpaquePointer
@@ -1590,20 +1594,10 @@ actor SQLiteDatabase {
 
     private func snapshotQuality(hasEvents: Bool, since: Date) throws -> (DataQuality, Bool) {
         guard hasEvents else { return (.unavailable, false) }
-#if CODERIM_RUST_ACCOUNTING
-        guard let connection else { throw SQLiteDatabaseError.statement("database is closed") }
-        switch cr_snapshot_quality(UnsafeMutableRawPointer(connection.rawValue), since.timeIntervalSince1970, &qualitySchema) {
-        case 0: return (.exact, false)
-        case 1: return (.exact, true)
-        case 2: return (.partial, true)
-        case -1: break
-        case -2: throw SQLiteDatabaseError.statement(errorMessage)
-        default: throw SQLiteDatabaseError.step(errorMessage)
-        }
-#endif
         let current = try databaseQuality(hasEvents: true, since: since, includesBackfill: false)
         return (current, try databaseQuality(hasEvents: true) == .partial)
     }
+#endif
 
     /// Partial when a session observed since `since` (any time when nil; a session whose time is unknown
     /// counts, conservatively) was read only partly, or —

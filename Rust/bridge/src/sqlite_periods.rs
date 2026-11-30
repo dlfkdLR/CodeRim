@@ -8,13 +8,13 @@ use super::apple_sqlite::{
 };
 
 #[repr(C)]
-#[derive(Default)]
+#[derive(Clone, Copy, Default)]
 pub struct ResultTotals {
-    status: c_int,
-    today: RawUsage,
-    week: RawUsage,
-    month: RawUsage,
-    all_time: RawUsage,
+    pub(super) status: c_int,
+    pub(super) today: RawUsage,
+    pub(super) week: RawUsage,
+    pub(super) month: RawUsage,
+    pub(super) all_time: RawUsage,
 }
 
 impl ResultTotals {
