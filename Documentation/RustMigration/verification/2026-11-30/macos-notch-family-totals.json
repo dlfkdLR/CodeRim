@@ -1,0 +1,452 @@
+{
+  "surface": "Codex and Claude root session token counts in the macOS notch tooltip. The NotchController requests counts for visible sessions. The existing token formatter still formats the final count.",
+  "published": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "1508614171e3b8496d6d147da2cc7565d8a32e39",
+  "product": [
+    "bbb2fcb84d0178dfcb4873f6ff575d757b030d9a",
+    "1a7976fd4eac809a32d93f4a361bd8a77a1db709"
+  ],
+  "normalChecks": [
+    "64f5bfdc6309cf18c978da27a8296cf9f49cfdea",
+    "6bea4fb9abe5385169f026fa75d49e3e91338243"
+  ],
+  "reader": "Swift selects local roots from the existing presentation tree. If every node is a root, it streams the first occurrence of each Swift ID without building a display tree or a second array of session models. Rust derives the original SHA-256 keys from raw UTF-8, sorts and groups digests, reads recursive family totals on the original SQLite connection, rejects unavailable and overflowing sums, then maps results to every eligible row. Single-root queries avoid a group sorter; larger queries use the sorted root ordinal through the recursive join. Distinct batches continue opening separate read snapshots.",
+  "direct": {
+    "targets": [
+      "x86_64",
+      "arm64"
+    ],
+    "x86Host": "Rosetta on Apple Silicon",
+    "variants": [
+      "public",
+      "previous",
+      "candidate"
+    ],
+    "standardStatesPerArchitecture": 54,
+    "standardReturnedRows": 5101,
+    "standardTrace": "4ce97c2a0e54330bdc513c38dc4f280356e312adadecfabaa60150a81294eac3",
+    "additionalStatesPerArchitecture": 414,
+    "additionalReturnedRows": 1744,
+    "additionalTrace": "e76f6989652b9c2a42c5988c0c940c1b81b90305ef621591cbdb9541f8884cd7",
+    "coverage": "Canonical and byte-distinct IDs, duplicate rows and aliases, remote and unknown sessions, sparse/orphan/cyclic/duplicate metadata, failed SUM groups with valid prefixes and later batches, integer, negative, REAL, BLOB, NULL and mixed restored counters, index creation and removal and read-only WAL snapshots.",
+    "writer": "Separate SQLite writer committed after the first SELECT for 257 unique IDs and 270 rows. All 12 reference/candidate/provider/architecture runs returned the old 10 for the first batch and 85 for later roots."
+  },
+  "peer": {
+    "receiptSha256": "810472ab3f7c1b31eda6fd3fcf060eafbc2588914dce3b33bb85fe05cda6393f",
+    "reads": 64,
+    "inputRows": 27856,
+    "returnedRows": 23584,
+    "boundary": "Published, previous and two candidates on native Apple Silicon and Rosetta. A writer committed at each boundary of 389 roots, producing totals 5, 22, 39 and 56. A refused second prepare and an interrupt after its first 17 rows preserved the exact published prefix and later batches.",
+    "abi": "28 C ABI conditions per architecture with ASan canaries; six opened handles per architecture closed without outstanding statements."
+  },
+  "cost": {
+    "sample": "Actual shipping-schema fixture created by the public SQLite actor with 2,400 synthetic events. Both implementations were linked into the same optimized executable. Each of 13 alternating pairs timed 8 complete lookups including open, family traversal, close and final dictionary. Values are ratios of candidate to previous process CPU time, median within paired runs.",
+    "cpu": [
+      {
+        "arch": "arm64",
+        "provider": "codex",
+        "roots": 1,
+        "mode": "flat",
+        "ratio": 0.976
+      },
+      {
+        "arch": "arm64",
+        "provider": "claude",
+        "roots": 1,
+        "mode": "flat",
+        "ratio": 1.194
+      },
+      {
+        "arch": "arm64",
+        "provider": "codex",
+        "roots": 8,
+        "mode": "flat",
+        "ratio": 1.061
+      },
+      {
+        "arch": "arm64",
+        "provider": "claude",
+        "roots": 8,
+        "mode": "flat",
+        "ratio": 0.956
+      },
+      {
+        "arch": "arm64",
+        "provider": "codex",
+        "roots": 64,
+        "mode": "flat",
+        "ratio": 0.837
+      },
+      {
+        "arch": "arm64",
+        "provider": "claude",
+        "roots": 64,
+        "mode": "flat",
+        "ratio": 0.83
+      },
+      {
+        "arch": "arm64",
+        "provider": "codex",
+        "roots": 128,
+        "mode": "flat",
+        "ratio": 0.819
+      },
+      {
+        "arch": "arm64",
+        "provider": "claude",
+        "roots": 128,
+        "mode": "flat",
+        "ratio": 0.809
+      },
+      {
+        "arch": "arm64",
+        "provider": "codex",
+        "roots": 129,
+        "mode": "flat",
+        "ratio": 0.83
+      },
+      {
+        "arch": "arm64",
+        "provider": "claude",
+        "roots": 129,
+        "mode": "flat",
+        "ratio": 0.811
+      },
+      {
+        "arch": "arm64",
+        "provider": "codex",
+        "roots": 257,
+        "mode": "flat",
+        "ratio": 0.805
+      },
+      {
+        "arch": "arm64",
+        "provider": "claude",
+        "roots": 257,
+        "mode": "flat",
+        "ratio": 0.798
+      },
+      {
+        "arch": "arm64",
+        "provider": "codex",
+        "roots": 128,
+        "mode": "alias",
+        "ratio": 0.743
+      },
+      {
+        "arch": "arm64",
+        "provider": "claude",
+        "roots": 128,
+        "mode": "alias",
+        "ratio": 0.749
+      },
+      {
+        "arch": "arm64",
+        "provider": "codex",
+        "roots": 64,
+        "mode": "tree",
+        "ratio": 0.854
+      },
+      {
+        "arch": "arm64",
+        "provider": "claude",
+        "roots": 64,
+        "mode": "tree",
+        "ratio": 0.94
+      },
+      {
+        "arch": "arm64",
+        "provider": "codex",
+        "roots": 64,
+        "mode": "remote",
+        "ratio": 0.889
+      },
+      {
+        "arch": "arm64",
+        "provider": "claude",
+        "roots": 64,
+        "mode": "remote",
+        "ratio": 0.899
+      },
+      {
+        "arch": "x86_64",
+        "provider": "codex",
+        "roots": 1,
+        "mode": "flat",
+        "ratio": 0.919
+      },
+      {
+        "arch": "x86_64",
+        "provider": "claude",
+        "roots": 1,
+        "mode": "flat",
+        "ratio": 0.889
+      },
+      {
+        "arch": "x86_64",
+        "provider": "codex",
+        "roots": 8,
+        "mode": "flat",
+        "ratio": 0.988
+      },
+      {
+        "arch": "x86_64",
+        "provider": "claude",
+        "roots": 8,
+        "mode": "flat",
+        "ratio": 0.877
+      },
+      {
+        "arch": "x86_64",
+        "provider": "codex",
+        "roots": 64,
+        "mode": "flat",
+        "ratio": 0.838
+      },
+      {
+        "arch": "x86_64",
+        "provider": "claude",
+        "roots": 64,
+        "mode": "flat",
+        "ratio": 0.851
+      },
+      {
+        "arch": "x86_64",
+        "provider": "codex",
+        "roots": 128,
+        "mode": "flat",
+        "ratio": 0.799
+      },
+      {
+        "arch": "x86_64",
+        "provider": "claude",
+        "roots": 128,
+        "mode": "flat",
+        "ratio": 0.819
+      },
+      {
+        "arch": "x86_64",
+        "provider": "codex",
+        "roots": 129,
+        "mode": "flat",
+        "ratio": 0.805
+      },
+      {
+        "arch": "x86_64",
+        "provider": "claude",
+        "roots": 129,
+        "mode": "flat",
+        "ratio": 0.786
+      },
+      {
+        "arch": "x86_64",
+        "provider": "codex",
+        "roots": 257,
+        "mode": "flat",
+        "ratio": 0.798
+      },
+      {
+        "arch": "x86_64",
+        "provider": "claude",
+        "roots": 257,
+        "mode": "flat",
+        "ratio": 0.779
+      },
+      {
+        "arch": "x86_64",
+        "provider": "codex",
+        "roots": 128,
+        "mode": "alias",
+        "ratio": 0.799
+      },
+      {
+        "arch": "x86_64",
+        "provider": "claude",
+        "roots": 128,
+        "mode": "alias",
+        "ratio": 0.777
+      },
+      {
+        "arch": "x86_64",
+        "provider": "codex",
+        "roots": 64,
+        "mode": "tree",
+        "ratio": 0.889
+      },
+      {
+        "arch": "x86_64",
+        "provider": "claude",
+        "roots": 64,
+        "mode": "tree",
+        "ratio": 0.809
+      },
+      {
+        "arch": "x86_64",
+        "provider": "codex",
+        "roots": 64,
+        "mode": "remote",
+        "ratio": 0.844
+      },
+      {
+        "arch": "x86_64",
+        "provider": "claude",
+        "roots": 64,
+        "mode": "remote",
+        "ratio": 0.852
+      }
+    ],
+    "singleRoot": "The short initial arm64 Claude sample showed a 1.194 CPU ratio. A separate 39-pair measurement with 86 complete reads per side and pair gave the following ratios. A consistent speedup for a single root on Apple Silicon is unconfirmed.",
+    "singleRootLong": [
+      {
+        "arch": "arm64",
+        "provider": "codex",
+        "ratio": 0.98,
+        "medianCpuMicroseconds": {
+          "previous": 525.5697674418604,
+          "candidate": 506.0813953488372
+        }
+      },
+      {
+        "arch": "arm64",
+        "provider": "claude",
+        "ratio": 0.994,
+        "medianCpuMicroseconds": {
+          "previous": 463.45348837209303,
+          "candidate": 458.75581395348837
+        }
+      },
+      {
+        "arch": "x86_64",
+        "provider": "codex",
+        "ratio": 0.972,
+        "medianCpuMicroseconds": {
+          "previous": 754.7558139534884,
+          "candidate": 731.9651162790698
+        }
+      },
+      {
+        "arch": "x86_64",
+        "provider": "claude",
+        "ratio": 0.949,
+        "medianCpuMicroseconds": {
+          "previous": 985,
+          "candidate": 912.6511627906976
+        }
+      }
+    ],
+    "heap": "Peak observed live-heap increase during SQLite statement, row and completion callbacks and while retaining the returned dictionary. Values are medians of nine alternating pairs within one process per configuration. Sampling excludes GUI, process RSS and allocations between probes.",
+    "heapBytes": [
+      {
+        "arch": "arm64",
+        "roots": 1,
+        "mode": "flat",
+        "previous": 238864,
+        "candidate": 231440
+      },
+      {
+        "arch": "arm64",
+        "roots": 8,
+        "mode": "flat",
+        "previous": 242576,
+        "candidate": 240768
+      },
+      {
+        "arch": "arm64",
+        "roots": 128,
+        "mode": "flat",
+        "previous": 381888,
+        "candidate": 311696
+      },
+      {
+        "arch": "arm64",
+        "roots": 257,
+        "mode": "flat",
+        "previous": 429344,
+        "candidate": 328000
+      },
+      {
+        "arch": "arm64",
+        "roots": 128,
+        "mode": "alias",
+        "previous": 258832,
+        "candidate": 255600
+      },
+      {
+        "arch": "arm64",
+        "roots": 64,
+        "mode": "tree",
+        "previous": 254960,
+        "candidate": 247200
+      },
+      {
+        "arch": "x86_64",
+        "roots": 1,
+        "mode": "flat",
+        "previous": 104832,
+        "candidate": 96960
+      },
+      {
+        "arch": "x86_64",
+        "roots": 8,
+        "mode": "flat",
+        "previous": 110128,
+        "candidate": 100512
+      },
+      {
+        "arch": "x86_64",
+        "roots": 128,
+        "mode": "flat",
+        "previous": 325088,
+        "candidate": 283392
+      },
+      {
+        "arch": "x86_64",
+        "roots": 257,
+        "mode": "flat",
+        "previous": 449088,
+        "candidate": 194512
+      },
+      {
+        "arch": "x86_64",
+        "roots": 128,
+        "mode": "alias",
+        "previous": 217328,
+        "candidate": 118912
+      },
+      {
+        "arch": "x86_64",
+        "roots": 64,
+        "mode": "tree",
+        "previous": 190880,
+        "candidate": 178576
+      }
+    ]
+  },
+  "universalPackage": {
+    "mainSha256": "597530931185c2c56ae9dfe95cf2e1f246e5df1b0bae6fa6668c5c82128f1c91",
+    "arch": [
+      "x86_64",
+      "arm64"
+    ],
+    "checked": "Each linked Mach-O slice exports _cr_read_session_family_totals. The ordinary app passes deep, strict codesign verification."
+  },
+  "harness": {
+    "run": "run-01fbde258f5a4ac1a1b11a42b708fe26",
+    "packet": "1ba88c8399e2a6a76c50a5156fe56cc7395ecc8d2563c07908fd846ad5f1f0f9",
+    "worker": "PASS",
+    "formalGate": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "evidenceSha256": {
+    "compact-comparison": "fab93c3093a44731645834cec322e69da9ebc12cbcb38b06d023f6cae989f327",
+    "interleave": "f9de242c2f574aa02535630af6017f7ba55463d3baa4c610453bdd3f09ded972",
+    "compact-shipping": "5899c474be70c20ed3c1f717d9fe72cbc81a5aeffc24ab94acfa8079d3f75a15",
+    "compact-heap": "565e54147dce96798d05fb9f669109d577e3d67dbaf43e58e0abc5203078b809",
+    "single-final": "db987ab90ff6a502a1b574302cf4c19508f6dcd896b5cd79ece750d5faf34ca6",
+    "independent": "810472ab3f7c1b31eda6fd3fcf060eafbc2588914dce3b33bb85fe05cda6393f"
+  }
+}
