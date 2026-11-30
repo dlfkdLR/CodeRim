@@ -1,0 +1,456 @@
+{
+  "public": "v2.1.41",
+  "previous": "bdc9769af1654dc8a18281f7d4132016be24c82e",
+  "initial": "47b78f43777b0fda4c45a9064c7d5784b9b1a38b",
+  "tests": "7ae19c5f8d7cfcad43373af496b8cee2e96dbdab",
+  "final": "1da5716dfb92a799906e17cc9ceb0acb0746e1ae",
+  "scope": "Rust restores the last-good provider readings used by the macOS notch. The startup store checks the current UserDefaults bytes before reusing the controller’s reading. An intervening save, deletion or malformed replacement therefore changes what the store can show. Codable handles extended or ambiguous data. The stored format and provider ownership fields use the released representation.",
+  "functional": {
+    "architectures": [
+      "x86_64",
+      "arm64"
+    ],
+    "variants": [
+      "public",
+      "previous",
+      "candidate",
+      "Swift fallback"
+    ],
+    "statesPerReader": 391,
+    "numbers": {
+      "actualHosts": 8,
+      "statesPerHost": 749,
+      "inputNumberTokens": 6433,
+      "doubleFieldsPerEntry": 4,
+      "sha256": "7d43683a9d9735190f8b2ebdad48988058bb16ba20e808ad158e960626c5b72b",
+      "differences": {
+        "arm64-public": [],
+        "arm64-previous": [],
+        "arm64-candidate": [],
+        "arm64-fallback": [],
+        "x86_64-public": [],
+        "x86_64-previous": [],
+        "x86_64-candidate": [],
+        "x86_64-fallback": []
+      }
+    },
+    "restoration": "Compared provider keys and their original UTF-8 text, owners, windows, stale timestamps and floating-point bits. Re-read after replacement, removal or invalid input, save/forget byte comparison, localized names, legacy data without ownership, BOM/UTF-16/UTF-32, duplicate members and 1 MiB boundaries.",
+    "positionalFix": "The first Rust build accepted a positional array in place of a Codable record. The final adapter requires objects for both a reading and every nested window. A malformed record follows the original all-or-empty restore.",
+    "outputDigest": "d0d5d56310358d062b54e6cb303339da62b5d7ff7af281614581293503f3bab2",
+    "directABIPerArchitecture": "96 window lists; all 96 truncations, stopping callbacks, borrowed-byte canaries, null, max and 1MiB bounds matched.",
+    "rustUnitTests": 111
+  },
+  "independent": {
+    "initial": {
+      "sha256": "b0433c2e24077239a0dc5967f3efcf67a4d2515a2ec1d635819d55a7bdb7f7a6",
+      "statesPerReader": 267,
+      "initialReadings": 868,
+      "writes": 264,
+      "concurrency": "Separate UUID suite and UserDefaults instances; two concurrent writers cycle between four complete snapshots and malformed data while six readers restore. Candidate reuse and owned reads can see either entire snapshot or empty; all values within a reading match the same published edition.",
+      "perProcess": "writers=2 writes=1800 readers=6 reads=2400 ownerReads=300"
+    },
+    "final": {
+      "sha256": "b5e30a893d851af6374ecedccc0ab15c5beb2aa8d4e07adc3b3866e45e1aafa8",
+      "cases": 2,
+      "caseDescriptions": [
+        "positional reading",
+        "positional nested window"
+      ],
+      "comparisons": [
+        "arm64-public",
+        "arm64-candidate",
+        "x86_64-public",
+        "x86_64-candidate"
+      ]
+    }
+  },
+  "CPU": {
+    "archive": "Seven interleaved process CPU samples per shape. Each pair contains a single read and the two reads during controller/store preparation.",
+    "archiveMediansNs": {
+      "arm64": {
+        "0": {
+          "medianNs": {
+            "public": [
+              2509,
+              4097
+            ],
+            "previous": [
+              2865,
+              4291
+            ],
+            "candidate": [
+              1274,
+              1824
+            ]
+          },
+          "candidateVsPrevious": [
+            0.4447,
+            0.4251
+          ]
+        },
+        "1": {
+          "medianNs": {
+            "public": [
+              26935,
+              51282
+            ],
+            "previous": [
+              26018,
+              49735
+            ],
+            "candidate": [
+              6276,
+              6559
+            ]
+          },
+          "candidateVsPrevious": [
+            0.2412,
+            0.1319
+          ]
+        },
+        "4": {
+          "medianNs": {
+            "public": [
+              93641,
+              186692
+            ],
+            "previous": [
+              95723,
+              179056
+            ],
+            "candidate": [
+              17897,
+              17159
+            ]
+          },
+          "candidateVsPrevious": [
+            0.187,
+            0.0958
+          ]
+        },
+        "15": {
+          "medianNs": {
+            "public": [
+              271878,
+              530417
+            ],
+            "previous": [
+              284557,
+              539583
+            ],
+            "candidate": [
+              50591,
+              48174
+            ]
+          },
+          "candidateVsPrevious": [
+            0.1778,
+            0.0893
+          ]
+        },
+        "60": {
+          "medianNs": {
+            "public": [
+              997394,
+              2051636
+            ],
+            "previous": [
+              990818,
+              1970712
+            ],
+            "candidate": [
+              182303,
+              180970
+            ]
+          },
+          "candidateVsPrevious": [
+            0.184,
+            0.0918
+          ]
+        },
+        "200": {
+          "medianNs": {
+            "public": [
+              3077805,
+              6258049
+            ],
+            "previous": [
+              3232171,
+              6199927
+            ],
+            "candidate": [
+              623146,
+              639951
+            ]
+          },
+          "candidateVsPrevious": [
+            0.1928,
+            0.1032
+          ]
+        }
+      },
+      "x86_64": {
+        "0": {
+          "medianNs": {
+            "public": [
+              3379,
+              5506
+            ],
+            "previous": [
+              3450,
+              5503
+            ],
+            "candidate": [
+              1441,
+              2165
+            ]
+          },
+          "candidateVsPrevious": [
+            0.4177,
+            0.3934
+          ]
+        },
+        "1": {
+          "medianNs": {
+            "public": [
+              37132,
+              72568
+            ],
+            "previous": [
+              37576,
+              72850
+            ],
+            "candidate": [
+              7821,
+              8297
+            ]
+          },
+          "candidateVsPrevious": [
+            0.2081,
+            0.1139
+          ]
+        },
+        "4": {
+          "medianNs": {
+            "public": [
+              138359,
+              273292
+            ],
+            "previous": [
+              140903,
+              276733
+            ],
+            "candidate": [
+              26651,
+              24441
+            ]
+          },
+          "candidateVsPrevious": [
+            0.1891,
+            0.0883
+          ]
+        },
+        "15": {
+          "medianNs": {
+            "public": [
+              474774,
+              938452
+            ],
+            "previous": [
+              477096,
+              933078
+            ],
+            "candidate": [
+              85330,
+              84513
+            ]
+          },
+          "candidateVsPrevious": [
+            0.1789,
+            0.0906
+          ]
+        },
+        "60": {
+          "medianNs": {
+            "public": [
+              1926894,
+              3825561
+            ],
+            "previous": [
+              1979364,
+              3791515
+            ],
+            "candidate": [
+              341833,
+              343318
+            ]
+          },
+          "candidateVsPrevious": [
+            0.1727,
+            0.0905
+          ]
+        },
+        "200": {
+          "medianNs": {
+            "public": [
+              6054878,
+              12095976
+            ],
+            "previous": [
+              6070415,
+              12119098
+            ],
+            "candidate": [
+              1067146,
+              1083268
+            ]
+          },
+          "candidateVsPrevious": [
+            0.1758,
+            0.0894
+          ]
+        }
+      }
+    },
+    "controllerStore": "Nine interleaved process CPU samples of the actual store construction and the controller’s provider selection. Apple Silicon and Rosetta. Excludes the window server, network fetch and full application process startup.",
+    "controllerStoreMedians": [
+      {
+        "arch": "arm64",
+        "providers": 0,
+        "ns": {
+          "public": 14975,
+          "previous": 18800,
+          "candidate": 13950
+        },
+        "candidateVsPrevious": 0.742
+      },
+      {
+        "arch": "arm64",
+        "providers": 1,
+        "ns": {
+          "public": 63675,
+          "previous": 71350,
+          "candidate": 25250
+        },
+        "candidateVsPrevious": 0.3539
+      },
+      {
+        "arch": "arm64",
+        "providers": 4,
+        "ns": {
+          "public": 188750,
+          "previous": 177450,
+          "candidate": 37100
+        },
+        "candidateVsPrevious": 0.2091
+      },
+      {
+        "arch": "arm64",
+        "providers": 15,
+        "ns": {
+          "public": 642733,
+          "previous": 632800,
+          "candidate": 122467
+        },
+        "candidateVsPrevious": 0.1935
+      },
+      {
+        "arch": "arm64",
+        "providers": 60,
+        "ns": {
+          "public": 2253867,
+          "previous": 2299467,
+          "candidate": 327667
+        },
+        "candidateVsPrevious": 0.1425
+      },
+      {
+        "arch": "x86_64",
+        "providers": 0,
+        "ns": {
+          "public": 30200,
+          "previous": 36875,
+          "candidate": 25950
+        },
+        "candidateVsPrevious": 0.7037
+      },
+      {
+        "arch": "x86_64",
+        "providers": 1,
+        "ns": {
+          "public": 124875,
+          "previous": 124450,
+          "candidate": 47150
+        },
+        "candidateVsPrevious": 0.3789
+      },
+      {
+        "arch": "x86_64",
+        "providers": 4,
+        "ns": {
+          "public": 331725,
+          "previous": 331900,
+          "candidate": 65925
+        },
+        "candidateVsPrevious": 0.1986
+      },
+      {
+        "arch": "x86_64",
+        "providers": 15,
+        "ns": {
+          "public": 1075600,
+          "previous": 1068800,
+          "candidate": 186933
+        },
+        "candidateVsPrevious": 0.1749
+      },
+      {
+        "arch": "x86_64",
+        "providers": 60,
+        "ns": {
+          "public": 5215000,
+          "previous": 5026000,
+          "candidate": 688267
+        },
+        "candidateVsPrevious": 0.1369
+      }
+    ]
+  },
+  "package": {
+    "integratedCommit": "e7ebfb43e68a3c3fd4746e86fcdfd9a41b499046",
+    "mainBinaryBytes": 57394704,
+    "mainBinarySHA256": "128f109a684b93d9003e37b5f3f59c6586bd6fc85c11e733560f58a1e88e4258",
+    "architectures": [
+      "x86_64",
+      "arm64"
+    ],
+    "symbol": "_cr_restore_reading_archive",
+    "deepStrictAdHoc": true,
+    "normalXCTest": "NotchUsageArchiveTests/testLaunchArchiveUsesReplacedPreferencesAndRejectsOneInvalidReading passed."
+  },
+  "formal": {
+    "run": "run-9d073969e5a94195a7abc0473a24a823",
+    "decision": "INCONCLUSIVE",
+    "packetDigest": "9392f27b3f79f54b26fa8b9b79e5b7ec7510fc905d5d46434e90cb966ad904b8",
+    "missingEvidence": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "evidenceSHA256": {
+    "cases.json": "aefd1aecb68702558387dded32ff1b0932b0d5fa9c929ce4b0ba74be9495e6d5",
+    "numbers.json": "894b828ef620c55e39e8500ee18dddf7b554550826ca5dea0cc30a28add831af",
+    "bench.json": "bc6cd1494a48f6f905a8b35825f87306ed78a8e3195ebebb06a4f572658a9af8",
+    "store-bench.json": "67768fd61579eff50c66445eb6ad1784384ff8ea8cff9f151b290a3c0ddb0326",
+    "final/abi-arm64.log": "276c69b34be4358b39a605cc12d93a794a2297870092583b207643d1cceedcac",
+    "final/abi-x86_64.log": "276c69b34be4358b39a605cc12d93a794a2297870092583b207643d1cceedcac",
+    "final/unit.log": "c0c0a7a14ff3e2da8e26778d35b287792c1e33c7f7d7917396e08703ac433610",
+    "final/clippy.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "independent.json": "b0433c2e24077239a0dc5967f3efcf67a4d2515a2ec1d635819d55a7bdb7f7a6",
+    "independent-positional.json": "b5e30a893d851af6374ecedccc0ab15c5beb2aa8d4e07adc3b3866e45e1aafa8",
+    "integrated-test.log": "8557ff471bdfcff61fe2fc441bc1763cdc711fe3857ddf459b4974df4b39c7de",
+    "integrated-package.log": "dacfa79b3283c34f5267ad459b8b1e2bda58dd7a86c581cbc36218ffbe99a1d6",
+    "final/gate.json": "7abe3ca76c15fcaca494b8abb98dfe5d26d99c037c8c14f1093b1735f0258269"
+  }
+}
