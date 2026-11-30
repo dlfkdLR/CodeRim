@@ -46,6 +46,8 @@ mod codex_import_ledger;
 #[cfg(target_os = "macos")]
 mod companion_export;
 #[cfg(target_os = "macos")]
+mod companion_publication;
+#[cfg(target_os = "macos")]
 mod copilot_quota;
 #[cfg(any(target_os = "windows", target_os = "macos"))]
 mod desktop_sha256;

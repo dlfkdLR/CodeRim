@@ -216,11 +216,15 @@ public enum CompanionSnapshotFile {
     }
 
     public static func write(_ snapshot: CompanionSnapshot, to url: URL) throws {
+        try write(to: url) { try encode(snapshot) }
+    }
+
+    static func write(to url: URL, encoded: () throws -> Data) throws {
         #if CODERIM_RUST_ACCOUNTING
         if url.isFileURL {
             let data: Data
             do {
-                data = try encode(snapshot)
+                data = try encoded()
             } catch {
                 // Preserve directory creation and failure precedence for an unencodable snapshot.
                 try prepareDestination(url)
@@ -246,7 +250,7 @@ public enum CompanionSnapshotFile {
         }
         #endif
         try prepareDestination(url)
-        let data = try encode(snapshot)
+        let data = try encoded()
         try data.write(to: url, options: [.atomic])
         try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
     }

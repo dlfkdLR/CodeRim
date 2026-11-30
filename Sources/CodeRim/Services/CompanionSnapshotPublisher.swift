@@ -15,18 +15,18 @@ final class CompanionSnapshotPublisher {
     private var subscriptions: Set<AnyCancellable> = []
     private var lastWidgetReload: Date?
     private var lastWidgetPublished: CompanionSnapshot?
-    private lazy var cliWriter = CompanionSnapshotWriter(label: "dev.coderim.companion.cli", write: { snapshot in
-        try CompanionSnapshotFile.write(snapshot, to: CompanionSnapshotFile.cliURL)
+    private lazy var cliWriter = CompanionSnapshotWriter(label: "dev.coderim.companion.cli", destination: {
+        CompanionSnapshotFile.cliURL
     }, completion: { [weak self] snapshot, success in
         Task { @MainActor in
             if !success { Self.log.error("Could not publish CLI usage snapshot.") }
             if CompanionSnapshotFile.usesLocalFile { self?.didPublishWidget(snapshot, success: success) }
         }
     })
-    private lazy var widgetWriter = CompanionSnapshotWriter(label: "dev.coderim.companion.widget", write: { snapshot in
+    private lazy var widgetWriter = CompanionSnapshotWriter(label: "dev.coderim.companion.widget", destination: {
         // Resolving an App Group URL may itself require filesystem/permission work.
         guard let url = CompanionSnapshotFile.widgetURL else { throw CompanionSnapshotFile.SnapshotError.invalidFile }
-        try CompanionSnapshotFile.write(snapshot, to: url)
+        return url
     }, completion: { [weak self] snapshot, success in
         Task { @MainActor in self?.didPublishWidget(snapshot, success: success) }
     })
@@ -159,8 +159,8 @@ final class CompanionSnapshotPublisher {
         }
         let snapshot = CompanionSnapshot(generatedAt: now, providers: providers)
         MobileConnectionStore.shared.receive(snapshot)
-        cliWriter.submit(snapshot)
-        if !CompanionSnapshotFile.usesLocalFile { widgetWriter.submit(snapshot) }
+        CompanionSnapshotWriter.publish(snapshot, to: cliWriter,
+            widget: CompanionSnapshotFile.usesLocalFile ? nil : widgetWriter)
     }
 
     private func didPublishWidget(_ snapshot: CompanionSnapshot, success: Bool) {
