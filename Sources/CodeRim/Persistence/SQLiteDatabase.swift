@@ -148,6 +148,8 @@ actor SQLiteDatabase {
     private var checkpointCursor = ReadCursor()
     private var counterCursor = ReadCursor()
     private var qualitySchema = cr_quality_schema()
+    private struct CommitCache: @unchecked Sendable { var handle: OpaquePointer? }
+    private var commitCache = CommitCache()
 #endif
 
     private struct ReadRevision: Equatable {
@@ -241,6 +243,7 @@ actor SQLiteDatabase {
 
     deinit {
 #if CODERIM_RUST_ACCOUNTING
+        cr_dispose_source_commit_cache(&commitCache.handle)
         if let statement = checkpointCursor.value.statement { sqlite3_finalize(OpaquePointer(statement)) }
         if let statement = counterCursor.value.statement { sqlite3_finalize(OpaquePointer(statement)) }
 #endif
@@ -386,6 +389,15 @@ actor SQLiteDatabase {
         excludedEventKeys: Set<String> = [],
         partialEvidence: [PartialEvidence] = []
     ) throws -> UsageNormalizationState? {
+        #if CODERIM_RUST_ACCOUNTING
+        guard let connection else { throw SQLiteDatabaseError.statement("database is closed") }
+        try RustSourceCommit.apply(to: connection.rawValue, cache: &commitCache.handle, checkpoint: checkpoint, state: normalizationState,
+            expectedState: expectedNormalizationState, expectedEpoch: expectedEpoch, byteLimit: databaseByteLimit,
+            hasEvents: !events.isEmpty, mergesMessages: mergesMessageUsage, evidence: partialEvidence,
+            excluded: excludedEventKeys) { statement in
+                try writeEvents(events, to: statement, generation: checkpoint.generation, mergesMessageUsage: mergesMessageUsage)
+            }
+        #else
         try execute("BEGIN IMMEDIATE")
         do {
             if let expectedEpoch, try dataEpochWithinTransaction() != expectedEpoch {
@@ -646,6 +658,7 @@ actor SQLiteDatabase {
             try? execute("ROLLBACK")
             throw error
         }
+        #endif
         try Self.protectDatabaseFiles(at: databaseURL)
         guard let sessionID = checkpoint.sessionID else { return nil }
         return try normalizationStateWithinTransaction(for: sessionID)
@@ -1378,6 +1391,7 @@ actor SQLiteDatabase {
     /// Claude-only additive metadata, created only by the message-ID importer.
     /// Keep hashes (not counts or content) across clear/rebuild so a later block
     /// of an excluded response cannot resurrect that response's old usage.
+    #if !CODERIM_RUST_ACCOUNTING
     private func prepareMessageExclusions() throws {
         try execute("""
             CREATE TABLE IF NOT EXISTS claude_message_exclusions (
@@ -1393,20 +1407,6 @@ actor SQLiteDatabase {
         let delete = try prepare("DELETE FROM usage_events WHERE event_key = ?1")
         defer { sqlite3_finalize(delete) }
         for eventKey in eventKeys {
-            #if CODERIM_RUST_ACCOUNTING
-            var key = eventKey
-            let status = key.withUTF8 { bytes in
-                cr_exclude_usage_message(UnsafeMutableRawPointer(insert), UnsafeMutableRawPointer(delete),
-                                         bytes.baseAddress, bytes.count)
-            }
-            switch status {
-            case 0: break
-            case 1: throw SQLiteDatabaseError.statement("text value is not safe to store")
-            case 2: throw SQLiteDatabaseError.statement(errorMessage)
-            case 3: throw SQLiteDatabaseError.step(errorMessage)
-            default: throw SQLiteDatabaseError.statement("invalid message exclusion statement")
-            }
-            #else
             for statement in [insert, delete] {
                 sqlite3_reset(statement)
                 sqlite3_clear_bindings(statement)
@@ -1415,9 +1415,10 @@ actor SQLiteDatabase {
                     throw SQLiteDatabaseError.step(errorMessage)
                 }
             }
-            #endif
         }
     }
+
+    #endif
 
     private func dataEpochWithinTransaction() throws -> Int64 {
         let statement = try prepare("SELECT value FROM app_metadata WHERE key = 'data_epoch'")
@@ -1432,6 +1433,7 @@ actor SQLiteDatabase {
         }
     }
 
+    #if !CODERIM_RUST_ACCOUNTING
     private func allocatedDatabaseBytesWithinTransaction() throws -> Int64 {
         let pageCount = try pragmaInt64("PRAGMA page_count")
         let pageSize = try pragmaInt64("PRAGMA page_size")
@@ -1451,7 +1453,6 @@ actor SQLiteDatabase {
         return sqlite3_column_int64(statement, 0)
     }
 
-    #if !CODERIM_RUST_ACCOUNTING
     private func incrementDataEpoch() throws {
         try execute(
             """

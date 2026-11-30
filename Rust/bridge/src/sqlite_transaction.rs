@@ -52,13 +52,13 @@ impl Connection {
         }
     }
 
-    pub(super) fn immediate(
+    pub(super) fn immediate<E: From<Failure>>(
         &self,
-        change: impl FnOnce() -> Result<(), Failure>,
-    ) -> Result<(), Failure> {
+        change: impl FnOnce() -> Result<(), E>,
+    ) -> Result<(), E> {
         // A failed BEGIN must never roll back a transaction belonging to the caller.
         self.execute(c"BEGIN IMMEDIATE")?;
-        let result = change().and_then(|()| self.execute(c"COMMIT"));
+        let result = change().and_then(|()| self.execute(c"COMMIT").map_err(E::from));
         if result.is_err() {
             let _ = self.execute(c"ROLLBACK");
         }
