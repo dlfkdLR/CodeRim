@@ -76,7 +76,8 @@ internal static class IsolatedAccountSignIn
             token.ThrowIfCancellationRequested();
             var latest = SavedAccounts.ReadLogin(provider, paths);
             if (latest.Identity.Id != account.Identity.Id) throw new IOException("The login changed during verification.");
-            verified = latest;
+            verified = OwnedProviderAccess.Enabled && provider == "claude" && Path.IsPathFullyQualified(executable)
+                ? latest with { OfficialExecutable = executable } : latest;
         }
         catch (Exception error) { failure = ExceptionDispatchInfo.Capture(error); }
         // Never invoke logout/revoke: only this disposable child directory is removed.

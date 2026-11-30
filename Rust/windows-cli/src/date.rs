@@ -7,6 +7,52 @@ pub fn now() -> i64 {
         .unwrap_or_default();
     621355968000000000 + unix.as_secs() as i64 * TICKS + unix.subsec_nanos() as i64 / 100
 }
+#[cfg(any(windows, target_os = "macos"))]
+pub fn utc_now_iso() -> String {
+    let ticks = now();
+    let elapsed = ticks / DAY;
+    let year_start = |year: i64| {
+        let prior = year - 1;
+        365 * prior + prior / 4 - prior / 100 + prior / 400
+    };
+    let mut year = elapsed / 365 + 1;
+    while year_start(year) > elapsed {
+        year -= 1;
+    }
+    let mut ordinal = elapsed - year_start(year);
+    let leap = year_start(year + 1) - year_start(year) == 366;
+    let months = [
+        31,
+        if leap { 29 } else { 28 },
+        31,
+        30,
+        31,
+        30,
+        31,
+        31,
+        30,
+        31,
+        30,
+        31,
+    ];
+    let mut month = 1;
+    for days in months {
+        if ordinal < days {
+            break;
+        }
+        ordinal -= days;
+        month += 1;
+    }
+    let second = ticks / TICKS % 86400;
+    format!(
+        "{year:04}-{month:02}-{:02}T{:02}:{:02}:{:02}.{:07}+00:00",
+        ordinal + 1,
+        second / 3600,
+        second / 60 % 60,
+        second % 60,
+        ticks % TICKS
+    )
+}
 #[derive(Clone, Copy)]
 pub struct Stamp<'a> {
     pub utc: i64,

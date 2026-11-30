@@ -7,7 +7,9 @@ using static CodeRim.Core.Providers.ProviderParsers;
 
 namespace CodeRim.Windows.Services;
 
-internal sealed record SavedLogin(string Provider, LoginIdentity Identity, string Credential, string? Profile);
+internal sealed record SavedLogin(string Provider, LoginIdentity Identity, string Credential, string? Profile,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    string? OfficialExecutable = null);
 internal sealed class AccountSwitchCommittedException() : InvalidOperationException(
     "The Codex login was changed, but verification did not finish. Check the current account in the official CLI before retrying.");
 internal sealed class SavedAccounts(CredentialVault vault, Func<AccountOperationLease>? operationLease = null)
@@ -43,8 +45,18 @@ internal sealed class SavedAccounts(CredentialVault vault, Func<AccountOperation
     }
     internal SavedLogin? SelectedForCodeRim(string provider)
     {
-        var id = vault.Load("selected-account:" + provider);
-        return id is null ? null : Read(provider).SingleOrDefault(account => account.Identity.Id == id);
+        var selection = vault.LoadVersioned("selected-account:" + provider);
+        if (selection is null || vault.LoadVersioned(AccountsKey(provider)) is not { } snapshot) return null;
+        var accounts = ParseSaved(provider, snapshot.Value);
+        var selected = accounts.SingleOrDefault(account => account.Identity.Id == selection.Value);
+        if (OwnedProviderAccess.Enabled && provider == "claude" && selected is not null &&
+            accounts.Count(x => x.Identity.Email == selected.Identity.Email && x.Identity.Organization == selected.Identity.Organization) == 1 &&
+            (selected.OfficialExecutable ?? ProviderConnections.ResolveExecutable("claude.exe")) is { } executable)
+        {
+            try { vault.PublishClaudeHookIdentity(selection.Version, snapshot.Version, selected.Identity, executable); }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
+        }
+        return selected;
     }
     internal void SelectForCodeRim(SavedLogin account)
     {
@@ -52,6 +64,7 @@ internal sealed class SavedAccounts(CredentialVault vault, Func<AccountOperation
         if (!Read(account.Provider).Any(saved => saved.Identity.Id == account.Identity.Id))
             throw new InvalidDataException("This saved account is unavailable.");
         vault.Save("selected-account:" + account.Provider, account.Identity.Id);
+        if (OwnedProviderAccess.Enabled && account.Provider == "claude") _ = SelectedForCodeRim("claude");
     }
     private static SavedLogin[] ParseSaved(string provider, string json)
     {

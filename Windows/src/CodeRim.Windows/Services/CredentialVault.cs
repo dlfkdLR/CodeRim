@@ -49,6 +49,15 @@ internal sealed class CredentialVault
         try { return new(Encoding.UTF8.GetString(bytes), AtomicCredentialFiles.Version(encrypted)); }
         finally { CryptographicOperations.ZeroMemory(bytes); }
     }
+    internal void PublishClaudeHookIdentity(string selectionVersion, string accountsVersion, LoginIdentity identity, string executable)
+    {
+        var proof = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(identity.Email + "\0" + identity.Organization)));
+        var metadata = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new {
+            id = identity.Id, proof, executable, selectionVersion, accountsVersion
+        });
+        entries.WriteDerived("official-hook-identity:claude", metadata, "selected-account:claude", selectionVersion,
+            "official-accounts:claude", accountsVersion);
+    }
     public void Delete(string id) => entries.Delete(id);
     internal Task<FileStream> AcquireRefreshAsync(string id, CancellationToken token) => entries.AcquireRefreshAsync(id, token);
     public static void RestrictDirectory(string path)

@@ -68,6 +68,19 @@ public sealed class AtomicCredentialFiles
         if ((current is null ? null : Version(current)) != expectedVersion) return false;
         WriteUnlocked(path, value); return true;
     }
+    // A read-only CLI can verify these opaque entry versions without decrypting saved accounts.
+    // An earlier dashboard read must never overwrite metadata for a newer account selection.
+    public void WriteDerived(string key, byte[] value, string selectionKey, string selectionVersion,
+        string accountsKey, string accountsVersion)
+    {
+        if (value.Length > MaximumBytes) throw new InvalidDataException("Derived entry is too large.");
+        using var lease = Acquire();
+        var path = PathFor(key);
+        if (ReadUnlocked(path) is { } prior && prior.AsSpan().SequenceEqual(value)) return;
+        if (ReadUnlocked(PathFor(selectionKey)) is not { } selection || Version(selection) != selectionVersion ||
+            ReadUnlocked(PathFor(accountsKey)) is not { } accounts || Version(accounts) != accountsVersion) return;
+        WriteUnlocked(path, value);
+    }
     public void Delete(string key)
     {
         using var lease = Acquire(); var path = PathFor(key); Check(path); File.Delete(path);

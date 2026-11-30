@@ -7,6 +7,8 @@ mod date;
 mod display;
 mod encoding;
 mod hook_input;
+#[cfg(any(windows, target_os = "macos"))]
+mod hook_owner;
 mod options;
 mod projection;
 mod system;

@@ -2,7 +2,6 @@
 use std::{ffi::c_void, io::Write, slice};
 
 unsafe extern "C" {
-    fn CC_SHA256(data: *const c_void, length: u32, output: *mut u8) -> *mut u8;
     fn CCHmac(
         algorithm: u32,
         key: *const c_void,
@@ -225,11 +224,7 @@ pub unsafe extern "C" fn cr_codex_event_identity(
 }
 
 pub(super) fn sha256_digest(bytes: &[u8]) -> Option<[u8; 32]> {
-    let length = u32::try_from(bytes.len()).ok()?;
-    let mut digest = [0; 32];
-    // SAFETY: CommonCrypto synchronously reads the slice and fills the 32-byte digest.
-    let output = unsafe { CC_SHA256(bytes.as_ptr().cast(), length, digest.as_mut_ptr()) };
-    (!output.is_null()).then_some(digest)
+    crate::desktop_sha256::sha256(bytes)
 }
 
 pub(super) fn sha256_hex(bytes: &[u8]) -> Option<[u8; 64]> {

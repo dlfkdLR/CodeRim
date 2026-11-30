@@ -223,7 +223,46 @@ fn read_string(object: &RawValue, key: &str) -> Result<(), String> {
     Ok(())
 }
 
+#[cfg(any(windows, target_os = "macos"))]
+fn hook_session(body: &RawValue) -> Option<String> {
+    serde_json::from_str(member(body, "session_id")?.get()).ok()
+}
+
+#[cfg(any(windows, target_os = "macos"))]
+fn reset(raw: Option<&RawValue>) -> serde_json::Value {
+    use serde_json::Value;
+    let Some(raw) = raw else {
+        return Value::Null;
+    };
+    if raw.get().starts_with('"') {
+        let Ok(text) = serde_json::from_str::<String>(raw.get()) else {
+            return Value::Null;
+        };
+        if let Some(stamp) = crate::date::parse(&text) {
+            return Value::from(stamp.utc / 10_000_000 - 62_135_596_800);
+        }
+        // The app's installed reader accepts additional invariant-culture date strings.
+        // Preserve them so the same reader can decide whether they provide a reset.
+        return Value::String(text);
+    }
+    let Ok(value) = raw.get().parse::<f64>() else {
+        return Value::Null;
+    };
+    let seconds = if value > 10_000_000_000.0 {
+        value / 1000.0
+    } else {
+        value
+    };
+    if seconds > 0.0 && seconds < 253_402_300_800.0 {
+        Value::from(seconds as i64)
+    } else {
+        Value::Null
+    }
+}
+
 pub(super) fn run(command: &str, input: impl Read) -> Result<Option<String>, String> {
+    #[cfg(any(windows, target_os = "macos"))]
+    let owner = crate::hook_owner::Selection::capture();
     let text = read_text(input)?;
     if !supported_depth(text.as_bytes()) {
         return Err(INVALID.to_owned());
@@ -231,12 +270,22 @@ pub(super) fn run(command: &str, input: impl Read) -> Result<Option<String>, Str
     let body = serde_json::from_str::<&RawValue>(&text).map_err(|_| INVALID.to_owned())?;
     if command == "claude-session-start" {
         read_string(body, "session_id")?;
+        #[cfg(any(windows, target_os = "macos"))]
+        if let Some(owner) = &owner
+            && let Some(session) = hook_session(body)
+        {
+            owner
+                .apply(&session, None)
+                .map_err(|_| INVALID.to_owned())?;
+        }
         return Ok(None);
     }
     let Some(limits) = member(body, "rate_limits") else {
         return Ok(None);
     };
     let mut windows = Vec::with_capacity(2);
+    #[cfg(any(windows, target_os = "macos"))]
+    let mut quotas = serde_json::Map::new();
     for (id, label) in [("five_hour", "5 hours"), ("seven_day", "Weekly")] {
         let Some(window) = member(limits, id) else {
             continue;
@@ -248,6 +297,15 @@ pub(super) fn run(command: &str, input: impl Read) -> Result<Option<String>, Str
             continue;
         };
         read_string(window, "resets_at")?;
+        #[cfg(any(windows, target_os = "macos"))]
+        if owner.is_some() {
+            quotas.insert(
+                id.to_owned(),
+                serde_json::json!({
+                    "used_percentage": used, "resets_at": reset(member(window, "resets_at"))
+                }),
+            );
+        }
         // CLR custom numeric formats first round to fifteen significant digits.
         let normalized = format!("{used:.14e}")
             .parse::<f64>()
@@ -263,5 +321,13 @@ pub(super) fn run(command: &str, input: impl Read) -> Result<Option<String>, Str
         return Ok(None);
     }
     read_string(body, "session_id")?;
+    #[cfg(any(windows, target_os = "macos"))]
+    if let Some(owner) = &owner
+        && let Some(session) = hook_session(body)
+    {
+        owner
+            .apply(&session, Some(quotas))
+            .map_err(|_| INVALID.to_owned())?;
+    }
     Ok(Some(windows.join(" · ")))
 }
