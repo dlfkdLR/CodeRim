@@ -241,6 +241,7 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - name: Verify native host and build Rust DLL
+        id: windows_bridge
         run: |
           if ([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture -ne '${{ matrix.arch }}') { throw 'Unexpected OS architecture' }
           if ((dotnet --info | Out-String) -notmatch 'Architecture:\s+${{ matrix.arch }}\b') { throw 'Unexpected .NET host architecture' }
@@ -296,6 +297,8 @@ jobs:
           path: Windows/tests/**/TestResults/*.log
           if-no-files-found: warn
       - name: Check out the stable Windows data reader
+        id: windows_oracle
+        if: ${{ !cancelled() && steps.windows_bridge.outcome == 'success' }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: 14c332b30fd35cd266b40a4f9384b4b065b63707 # v2.1.41
@@ -311,6 +314,7 @@ jobs:
           path: windows-${{ matrix.arch }}-data-rollback.json
           if-no-files-found: error
       - name: Compare native WPF notch outlines and rendering
+        if: ${{ !cancelled() && steps.windows_bridge.outcome == 'success' && steps.windows_oracle.outcome == 'success' }}
         id: notch_geometry
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
@@ -433,6 +437,7 @@ jobs:
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
           python Scripts/rust_migration/windows_bench.py --library "$library" --workload aggregate --output "windows-${{ matrix.arch }}-aggregate.json"
       - name: Compare native tray keyboard commands, icon lifecycle and popup rendering
+        if: ${{ !cancelled() && steps.windows_bridge.outcome == 'success' && steps.windows_oracle.outcome == 'success' }}
         id: native_tray_menu
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
@@ -446,6 +451,7 @@ jobs:
             windows-${{ matrix.arch }}-tray-menu-frames
           if-no-files-found: error
       - name: Compare mounted Settings charts, day selection and resize cost with the release
+        if: ${{ !cancelled() && steps.windows_bridge.outcome == 'success' && steps.windows_oracle.outcome == 'success' }}
         id: settings_chart_layout
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
@@ -459,6 +465,7 @@ jobs:
             windows-${{ matrix.arch }}-settings-chart-layout-frames
           if-no-files-found: error
       - name: Compare mounted activity token and cost timelines with the release
+        if: ${{ !cancelled() && steps.windows_bridge.outcome == 'success' && steps.windows_oracle.outcome == 'success' }}
         id: activity_timeline_layout
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
