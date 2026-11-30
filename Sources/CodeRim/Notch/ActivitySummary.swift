@@ -1,4 +1,7 @@
 import SwiftUI
+#if CODERIM_RUST_ACCOUNTING
+import CCodeRimAccounting
+#endif
 
 /// What the activity cell shows: the state of every live session, reduced to
 /// the one thing worth knowing at a glance.
@@ -69,7 +72,15 @@ struct ActivitySummary: Equatable {
     }
 
     var displayRows: [Row] {
+        if sessions.count == 1, let session = sessions.first,
+           session.parentThread == nil || session.parentThread?.id == session.codexThreadID {
+            return [Row(session: session, depth: 0, isContextOnly: false, isParent: false)]
+        }
         var nodes = Dictionary(sessions.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        #if CODERIM_RUST_ACCOUNTING
+        if sessions.allSatisfy({ $0.parentThread == nil || $0.parentThread?.id == $0.codexThreadID }),
+           let rows = Self.projectRows(nodes: nodes, parents: [:], context: []) { return rows }
+        #endif
         let byThread = Dictionary(sessions.compactMap { session in
             // Claude sessions are found by their transcript id, which is what a
             // sub-agent names as its parent.
@@ -91,6 +102,9 @@ struct ActivitySummary: Equatable {
             }
             parentIDs[session.id] = key
         }
+        #if CODERIM_RUST_ACCOUNTING
+        if let rows = Self.projectRows(nodes: nodes, parents: parentIDs, context: contextIDs) { return rows }
+        #endif
         // A corrupt relationship must not recurse forever or hide an agent.
         for key in parentIDs.keys.sorted() {
             var seen: Set<String> = [key]
@@ -135,6 +149,40 @@ struct ActivitySummary: Equatable {
         for root in ordered(nodes.keys.filter { parentIDs[$0] == nil }) { append(root, depth: 0) }
         return rows
     }
+
+    #if CODERIM_RUST_ACCOUNTING
+    private static func projectRows(nodes: [String: AgentSession], parents: [String: String], context: Set<String>) -> [Row]? {
+        guard let count = Int32(exactly: nodes.count) else { return nil }
+        let ordered = nodes.sorted { $0.key < $1.key }
+        let indices = parents.isEmpty ? [:] : Dictionary(uniqueKeysWithValues:
+            ordered.enumerated().map { ($0.element.key, Int32($0.offset)) })
+        var input: [CRActivityGroupNode] = []
+        input.reserveCapacity(ordered.count)
+        for (key, node) in ordered {
+            let time = node.since.timeIntervalSinceReferenceDate
+            guard !time.isNaN else { return nil }
+            // IEEE doubles sort by signed bits after reversing the negative mantissas.
+            // Foundation compares both spellings of zero as the same instant.
+            let bits = Int64(bitPattern: time.bitPattern)
+            let timestamp = time == 0 ? 0 : bits ^ ((bits >> 63) & Int64.max)
+            let rank: Int32 = switch node.state {
+            case .waiting: 0
+            case .busy: 1
+            case .idle: 2
+            case .unavailable: 3
+            }
+            input.append(.init(timestamp: timestamp, parent: parents[key].flatMap { indices[$0] } ?? -1, rank: rank))
+        }
+        var planned = [CRActivityGroupRow](repeating: .init(), count: ordered.count)
+        guard cr_order_activity_groups(input, count, &planned) == 1 else { return nil }
+        return planned.enumerated().map { offset, row in
+            let value = ordered[Int(row.index)]
+            let hasChildren = offset + 1 < planned.count && planned[offset + 1].depth > row.depth
+            return Row(session: value.value, depth: Int(row.depth),
+                       isContextOnly: context.contains(value.key), isParent: hasChildren)
+        }
+    }
+    #endif
 
     func presentation(cap: Int) -> (rows: [Row], hidden: Int) {
         let all = displayRows

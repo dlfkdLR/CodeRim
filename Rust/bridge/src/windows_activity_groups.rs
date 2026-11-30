@@ -1,4 +1,4 @@
-//! WPF session-tree ordering. Array indices follow the host's ordinal UTF-16 ID order.
+//! Session-tree ordering for Windows and macOS. The host supplies nodes in its native identifier order.
 use std::cmp::Reverse;
 use std::mem::MaybeUninit;
 use std::slice;
@@ -153,6 +153,21 @@ pub unsafe extern "C" fn cr_windows_activity_groups(
     let output = unsafe { slice::from_raw_parts_mut(output, count as usize) };
     plan(nodes, output);
     1
+}
+
+/// Order a macOS session tree using the same priority and cycle rules as the Windows view.
+/// The host encodes its reference-date seconds as an ordered signed key.
+///
+/// # Safety
+/// The host supplies the same initialized, aligned and disjoint buffers required by
+/// `cr_windows_activity_groups`. No pointers escape this call.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cr_order_activity_groups(
+    nodes: *const Node,
+    count: i32,
+    output: *mut MaybeUninit<Row>,
+) -> i32 {
+    unsafe { cr_windows_activity_groups(nodes, count, output) }
 }
 
 #[cfg(test)]
