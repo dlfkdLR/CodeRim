@@ -1,0 +1,322 @@
+{
+  "product": "f218a8fbc76c709103e6c154e9bd9bc6464636aa",
+  "integrated": "883876b395f7018a733b8c06156609cdbaa5ff05",
+  "behavior": "The Rust budget keeps per-file limits, first-file allowance, deferred chunks, overall event capacity and optional file recheck rules. An unchanged directory no longer copies the dictionary for every scan. The managed comparison still handles exclusions, cancellations and files changing during a read.",
+  "independentScanner": {
+    "product": "f218a8fbc76c709103e6c154e9bd9bc6464636aa",
+    "public": "v2.1.41",
+    "packetDigest": "1412f127b08c7f91d343e9f6298540fa6d8d97a4d30aa38cd46aedb57d09148d",
+    "platform": "macOS arm64 with real .NET frozen assemblies calling the corresponding local Rust dylib, APFS and SQLite. Native Windows validation is separate.",
+    "source": "Five constructor configurations on three actual implementations. Source list includes duplicate overlapping roots and an uppercased path. Same synthetic path and input mutations across processes, original return list modified by caller before the next scan. Production UsageRepository.Merge/Read/ReadSessionDetails and Scan/invalidations were used.",
+    "configurations": 5,
+    "statesPerImplementation": 100,
+    "eventsCompared": 331,
+    "persistedEventObservations": 402,
+    "attachments": 7,
+    "actualParsedCallbacks": 40,
+    "canceled": 7,
+    "stages": [
+      "empty",
+      "start",
+      "continued",
+      "warm",
+      "warm2",
+      "case-invalidate",
+      "case-rename",
+      "delete-add",
+      "future",
+      "all-invalidated",
+      "oversize",
+      "cancel-open",
+      "cancel-first",
+      "recover",
+      "refreshed",
+      "append-open",
+      "append-retry",
+      "restart",
+      "restart-next",
+      "restart-steady"
+    ],
+    "managedRowDigests": {
+      "public": "c032b7ed58d5fdf7bc7786365d24f3fe2233d85b193b91de0144aadc20679359",
+      "previous": "c032b7ed58d5fdf7bc7786365d24f3fe2233d85b193b91de0144aadc20679359",
+      "candidate": "c032b7ed58d5fdf7bc7786365d24f3fe2233d85b193b91de0144aadc20679359"
+    },
+    "allFiveDatabases": {
+      "tablesPerDb": 7,
+      "identical": true,
+      "rowsDigest": "c7780181f638d3d01c99776ac67c80997929f198833bf63145c130c5ecce94d2",
+      "tableRows": 66
+    },
+    "numericABI": {
+      "calls": 100000,
+      "capacity": {
+        "0": 10586,
+        "-1": 20279,
+        "-2": 16680,
+        "1": 1359,
+        "2147483647": 267,
+        "5": 829
+      },
+      "verify": [
+        35440,
+        14560
+      ],
+      "digest": "9b02c7e15e2c58845afea95a6d556b7ba64a356a9570e403ec801ffb1ebfec8d"
+    },
+    "sourceDigests": {
+      "numeric": "6bf1a6b8740e8c0dd19773d469a436b40af9fa53eeb829da63d872114e6fccd0",
+      "driver": "24dfb48b2326517af42044919eb5c41ca89be6a6d26c8305c9558f1b759ab1f6",
+      "run": "728a3d87dd02e23e5ab3755d0e07d1553a2ff1876c6f21cd423e96d5293da2fd",
+      "dylib": "0dff3ec6f0859c354103e66802fd26260e608222e31d815ee77d94bb2ad920f1"
+    }
+  },
+  "independentBudget": {
+    "product": "f218a8fb",
+    "packet": "1412f127b08c7f91d343e9f6298540fa6d8d97a4d30aa38cd46aedb57d09148d",
+    "host": "macOS arm64, release Rust dylib numeric exports via ctypes",
+    "architectureScope": "No Windows operating-system or SQLite/source scanner exercised here.",
+    "reference": "Public v2.1.41 UsageScanner branch order, signed unchecked 64-bit addition modeled with arbitrary-precision wrap, and normalized positive production per-file event limit. Additional negative file-event cap inputs only establish ABI behavior.",
+    "seed": 463811,
+    "counts": {
+      "capacity": 411416,
+      "verify": 89927,
+      "overflowingAdds": 124082,
+      "negativeEventLimitExternalOnly": 62333,
+      "zeroCap": 71035,
+      "deferred": 96093,
+      "oversize": 180503,
+      "positive": 63785,
+      "acceptVerify": 25663
+    },
+    "checksDigest": "5343ed73ad83d148966b66f56746a8465becba655f392ba13c68953c65eff5f4",
+    "librarySHA256": "0dff3ec6f0859c354103e66802fd26260e608222e31d815ee77d94bb2ad920f1",
+    "scriptSHA256": "6cbd8e7d87c5cf05b77a5a51e27efdf2984b4170f37143346780344525d68923"
+  },
+  "pairedLocal": {
+    "2": {
+      "public": {
+        "elapsed": 42.359,
+        "cpu": 42.5,
+        "bytes": 5368
+      },
+      "previous": {
+        "elapsed": 42.547,
+        "cpu": 42.812,
+        "bytes": 4208
+      },
+      "candidate": {
+        "elapsed": 38.856,
+        "cpu": 38.938,
+        "bytes": 3712
+      }
+    },
+    "80": {
+      "public": {
+        "elapsed": 819.625,
+        "cpu": 775.5,
+        "bytes": 86504
+      },
+      "previous": {
+        "elapsed": 794.175,
+        "cpu": 751.625,
+        "bytes": 78352
+      },
+      "candidate": {
+        "elapsed": 770.062,
+        "cpu": 729.75,
+        "bytes": 74888
+      }
+    },
+    "720": {
+      "public": {
+        "elapsed": 7787.1,
+        "cpu": 7511.5,
+        "bytes": 751776
+      },
+      "previous": {
+        "elapsed": 7403.85,
+        "cpu": 7267.5,
+        "bytes": 683224
+      },
+      "candidate": {
+        "elapsed": 7430.7,
+        "cpu": 7189,
+        "bytes": 656080
+      }
+    }
+  },
+  "hosted": {
+    "x64": {
+      "archive": {
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/46389646087",
+        "head": "883876b395f7018a733b8c06156609cdbaa5ff05",
+        "id": 15365681055,
+        "archiveSha256": "sha256:20661718e17ef2311b3d4df6722ca3d3c5a7f2e46144feea002bb3bdcb358378",
+        "reportSha256": "43072ff2d47f8a2a442b68740345fcbf68d33be87aec9669c78a198304cdebbc",
+        "architecture": "AMD64"
+      },
+      "librarySha256": "a1a804ad63adcecf2b2d1ccc35056bd1f293f97fdf34ff52fc8942769c37c4d8",
+      "reference": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+      "warmDirectories": {
+        "2": {
+          "observed": [
+            2,
+            1,
+            2,
+            "3C6C9DCD531B16E55C46F12F97C460E8200EC1CAC2818911DF0EA87E9A271CD7",
+            "A894D3FD19A5A81AE7D1A2D85880B0CFD6B90E4D38A4708DF15A7AA09019F75C"
+          ],
+          "samplesPerSide": 18,
+          "medians": {
+            "public": {
+              "microseconds": 292.95000000000005,
+              "allocated": 4640.0,
+              "cpu": 0.0
+            },
+            "candidate": {
+              "microseconds": 275.25,
+              "allocated": 2984.0,
+              "cpu": 0.0
+            }
+          }
+        },
+        "80": {
+          "observed": [
+            80,
+            16,
+            80,
+            "AAA3AEDB9C300890170F0836549D5E54D9042E349C98665DAF492C155613B3AB",
+            "6A9C43F1C116024ED9C5BF31DF7C4D33511160538A356D98C66926AE44E299C8"
+          ],
+          "samplesPerSide": 18,
+          "medians": {
+            "public": {
+              "microseconds": 5242.1,
+              "allocated": 67720.0,
+              "cpu": 0.0
+            },
+            "candidate": {
+              "microseconds": 5168.65,
+              "allocated": 56104.0,
+              "cpu": 0.0
+            }
+          }
+        },
+        "480": {
+          "observed": [
+            480,
+            96,
+            480,
+            "B7A4C1984D5C325AD99EFB0C13141D263ED5E35FEC43EEF2D9CB58F215A91253",
+            "6562652F96FEA498E2223141D9895F841E05AD19052F65B61121499F79EFE1B6"
+          ],
+          "samplesPerSide": 18,
+          "medians": {
+            "public": {
+              "microseconds": 32111.95,
+              "allocated": 416504.0,
+              "cpu": 31250.0
+            },
+            "candidate": {
+              "microseconds": 31248.35,
+              "allocated": 348648.0,
+              "cpu": 31250.0
+            }
+          }
+        }
+      }
+    },
+    "arm64": {
+      "archive": {
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/46389646087",
+        "head": "883876b395f7018a733b8c06156609cdbaa5ff05",
+        "id": 15365291138,
+        "archiveSha256": "sha256:4ae5a7e5bc55086d4a0043b516791e3b5cb6a3dc0f58030d9bad1ffb8ceb44c1",
+        "reportSha256": "6fba1dd1efeb361f264b0d2997d6dd1a165bf805138dd99bfd5f4d41080d8ff0",
+        "architecture": "ARM64"
+      },
+      "librarySha256": "8cba8a6f171210f3fb80a34f7013d07821c34d2bb9ee808a90ae99e1fb74a316",
+      "reference": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+      "warmDirectories": {
+        "2": {
+          "observed": [
+            2,
+            1,
+            2,
+            "3C6C9DCD531B16E55C46F12F97C460E8200EC1CAC2818911DF0EA87E9A271CD7",
+            "A894D3FD19A5A81AE7D1A2D85880B0CFD6B90E4D38A4708DF15A7AA09019F75C"
+          ],
+          "samplesPerSide": 18,
+          "medians": {
+            "public": {
+              "microseconds": 377.75,
+              "allocated": 4640.0,
+              "cpu": 0.0
+            },
+            "candidate": {
+              "microseconds": 353.15,
+              "allocated": 2984.0,
+              "cpu": 0.0
+            }
+          }
+        },
+        "80": {
+          "observed": [
+            80,
+            16,
+            80,
+            "AAA3AEDB9C300890170F0836549D5E54D9042E349C98665DAF492C155613B3AB",
+            "6A9C43F1C116024ED9C5BF31DF7C4D33511160538A356D98C66926AE44E299C8"
+          ],
+          "samplesPerSide": 18,
+          "medians": {
+            "public": {
+              "microseconds": 6731.9,
+              "allocated": 67720.0,
+              "cpu": 0.0
+            },
+            "candidate": {
+              "microseconds": 6567.85,
+              "allocated": 56104.0,
+              "cpu": 7812.5
+            }
+          }
+        },
+        "480": {
+          "observed": [
+            480,
+            96,
+            480,
+            "B7A4C1984D5C325AD99EFB0C13141D263ED5E35FEC43EEF2D9CB58F215A91253",
+            "6562652F96FEA498E2223141D9895F841E05AD19052F65B61121499F79EFE1B6"
+          ],
+          "samplesPerSide": 18,
+          "medians": {
+            "public": {
+              "microseconds": 41660.9,
+              "allocated": 416504.0,
+              "cpu": 46875.0
+            },
+            "candidate": {
+              "microseconds": 40236.2,
+              "allocated": 348648.0,
+              "cpu": 39062.5
+            }
+          }
+        }
+      }
+    }
+  },
+  "rawReports": {
+    "independent.json": "2893ff2a170d0345b69d21d6e88e5f18395ddce032bff588eb42db90820826e0",
+    "independent-numeric.json": "a24d333e96ba34d150dde22f61d094a8482a14b1b6b4cbd572b17ad315dac545",
+    "paired-cost.json": "6a70eb669958d3f132fd4811cc3ed2d39340d36f9131e463d2d0ac272da97995",
+    "retained.json": "a1ca523ec866abf8425d9908fb3ab463b8779600fee64819c7c5d08de6b68f11"
+  },
+  "formal": {
+    "decision": "INCONCLUSIVE",
+    "packet": "1412f127b08c7f91d343e9f6298540fa6d8d97a4d30aa38cd46aedb57d09148d"
+  },
+  "limits": "Hosted figures compare published source and integrated builds, and include other migrations. Local isolated pairs compare the immediate predecessor as well. Windows process CPU accounting is too coarse to resolve individual small scans."
+}
