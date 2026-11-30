@@ -6,6 +6,22 @@ using CodeRim.Core.Services;
 using Microsoft.Data.Sqlite;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+if (args[1] == "stored-event-reads")
+{
+    foreach (var path in File.ReadAllLines(args[0]))
+    {
+        try
+        {
+            var rows = new UsageRepository(path).Read("codex");
+            Console.WriteLine(JsonSerializer.Serialize(rows.Select(row => new { row, row.Repaired, row.PricingContext })));
+        }
+        catch (Exception error) when (error is InvalidOperationException or ArgumentOutOfRangeException or SqliteException)
+        {
+            Console.WriteLine(JsonSerializer.Serialize(new { type = error.GetType().FullName, error.Message }));
+        }
+    }
+    return;
+}
 if (args[1] == "event-upsert")
 {
     Console.WriteLine(JsonSerializer.Serialize(EventUpsertContract.Run(args)));
