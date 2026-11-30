@@ -6,6 +6,8 @@ using System.Text.Json;
 using CodeRim.Core.Services;
 using Microsoft.Win32.SafeHandles;
 
+if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("The sharing matrix needs Windows.");
+
 var destination = Path.GetFullPath(args[0]);
 var root = Directory.CreateTempSubdirectory("coderim-publication-comparison-");
 var rows = new List<object>();
@@ -25,13 +27,13 @@ try
         var path = Path.Combine(basePath, "snapshot.json");
         byte[] original = "old"u8.ToArray(), complete = "whole snapshot"u8.ToArray();
         if (targetExists) File.WriteAllBytes(path, original);
-        using var writer = reserveDelete ? Native.CreateStage(stage) :
-            File.OpenHandle(stage, FileMode.CreateNew, FileAccess.Write, FileShare.Delete);
-        if (writer.IsInvalid) throw new System.ComponentModel.Win32Exception(Marshal.GetLastPInvokeError());
-        RandomAccess.Write(writer, complete, 0);
+        using var writer = reserveDelete ? CompanionFile.OpenStagingWriter(stage) :
+            new FileStream(stage, FileMode.CreateNew, FileAccess.Write, FileShare.Delete);
+        writer.Write(complete);
+        writer.Flush();
         using var competing = Native.Hold(stage, 0x10000, share);
         int holdError = competing.IsInvalid ? Marshal.GetLastPInvokeError() : 0;
-        using var lease = Native.ReopenDelete(writer);
+        using var lease = Native.ReopenDelete(writer.SafeFileHandle);
         int leaseError = lease.IsInvalid ? Marshal.GetLastPInvokeError() : 0;
         writer.Dispose();
         int moveError, waits = 0;
@@ -43,6 +45,11 @@ try
             File.ReadAllBytes(stage).SequenceEqual(complete) && (targetExists ? File.ReadAllBytes(path).SequenceEqual(original) : !File.Exists(path));
         if (moveError != 0) CompanionFile.Publish(stage, path);
         if (!intact || !File.ReadAllBytes(path).SequenceEqual(complete)) failures.Add("Staging order lost complete contents");
+        bool refuseDelete = (share & (int)FileShare.Delete) == 0;
+        int expectedMove = refuseDelete && !reserveDelete ? 32 : 0;
+        int expectedHold = refuseDelete && reserveDelete ? 32 : 0;
+        if (holdError != expectedHold || leaseError != expectedMove || moveError != expectedMove || waits != (expectedMove == 0 ? 0 : 7))
+            failures.Add($"Unexpected staging result for reserveDelete={reserveDelete}, share={share}, targetExists={targetExists}");
         stagingWindows.Add(new { reserveDelete, share, targetExists, holdError, leaseError, moveError, waits, intact });
     }
     foreach (var targetExists in new[] { false, true })
@@ -111,7 +118,6 @@ internal static class Native
     internal static SafeFileHandle Hold(string path, uint access, int sharing) =>
         CreateFile(path, access, (uint)sharing, 0, 3, 0x80, 0);
 
-    internal static SafeFileHandle CreateStage(string path) => CreateFile(path, 0x40010000, 4, 0, 1, 0x80, 0);
 
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport("kernel32.dll", ExactSpelling=true, SetLastError=true)]
