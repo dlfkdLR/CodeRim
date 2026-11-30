@@ -180,6 +180,44 @@ jobs:
           cargo build --locked --release --manifest-path Rust/cli/Cargo.toml --features macos-companion
           python3 Tests/Scripts/companion_cli_tests.py Rust/target/release/CodeRimCLI
 
+  macos-storage-menu:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-26
+            arch: arm64
+          - runner: macos-26-intel
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Compare native import transactions and menu actions with the released Mac app sources
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/storage-menu-target
+        run: |
+          test "$(uname -m)" = "${{ matrix.arch }}"
+          previous=0f4ddd890999b10bcaf66a90ee3503853d835dd1
+          git fetch --no-tags --depth=1 origin refs/tags/v2.1.41:refs/tags/v2.1.41 "$previous"
+          test "$(git rev-parse 'refs/tags/v2.1.41^{commit}')" = 14c332b30fd35cd266b40a4f9384b4b065b63707
+          git worktree add --detach "$RUNNER_TEMP/pre-storage" "$previous"
+          cargo build --locked --release --package coderim-accounting-bridge --manifest-path "$RUNNER_TEMP/pre-storage/Rust/Cargo.toml"
+          cp "$CARGO_TARGET_DIR/release/libcoderim_accounting_bridge.a" "$RUNNER_TEMP/pre-storage.a"
+          cargo build --locked --release --package coderim-accounting-bridge --manifest-path Rust/Cargo.toml
+          archive="$CARGO_TARGET_DIR/release/libcoderim_accounting_bridge.a"
+          python3 Scripts/rust_migration/sqlite-source-commit/check.py --arch "$(uname -m)" --archive "$archive" \
+            --previous "$previous" --previous-archive "$RUNNER_TEMP/pre-storage.a" --output "$RUNNER_TEMP/import-transactions.json"
+          python3 Scripts/rust_migration/macos-status-menu/check.py --arch "$(uname -m)" --archive "$archive" \
+            --output "$RUNNER_TEMP/status-menu"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: macos-${{ matrix.arch }}-storage-and-menu
+          path: |
+            ${{ runner.temp }}/import-transactions.json
+            ${{ runner.temp }}/status-menu/observations.json
+          if-no-files-found: error
+
   windows:
     strategy:
       fail-fast: false
