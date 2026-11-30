@@ -110,6 +110,7 @@ internal static partial class NativeSmoke
                     emptyVault = true, addAccount = true, showsSaveCurrent = actions.Contains("accounts.saveCurrent"),
                     officialLogin = labels.Contains("Sign in to add an account to CodeRim.") }));
             accountWindow.Close();
+            await AnalyticsListsRegression(store, settings, directory);
         }
         finally
         {

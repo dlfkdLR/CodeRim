@@ -18,6 +18,7 @@ VIEWS = (
     "min-dark-general", "min-dark-usage", "min-dark-providers", "min-dark-notch",
     "min-light-general", "min-light-usage", "min-light-providers", "min-light-notch",
     "analytics-selected", "session-detail",
+    "windows-analytics-project-list-end", "windows-analytics-session-list-end", "windows-analytics-session-list-wide",
 )
 
 
@@ -72,6 +73,17 @@ def prepare(source, work, rust_library):
             return;
         }
 ''')
+    lists = views / "NativeSmoke.AnalyticsLists.cs"
+    replace_once(lists, "var now = DateTimeOffset.Now;", """var now = DateTimeOffset.Parse(
+                Environment.GetEnvironmentVariable("CODERIM_FIXTURE_SEED_CLOCK")!,
+                CultureInfo.InvariantCulture).ToLocalTime();""")
+    replace_once(lists, "Capture(viewport, Path.Combine(directory, capture));", """var target = Path.Combine(directory, Path.GetFileNameWithoutExtension(capture));
+                var area = SystemParameters.WorkArea;
+                window.Left = area.Left + Math.Max(0, (area.Width - window.ActualWidth) / 2);
+                window.Top = area.Top + Math.Max(0, (area.Height - window.ActualHeight) / 2);
+                window.Activate();
+                await Idle();
+                await OfferCompositorWindow(window, target);""")
     history = views / "NativeSmoke.ProfileHistory.cs"
     anchor = '            Capture(window, Path.Combine(directory, "windows-account-history-overview.png"));'
     replace_once(history, anchor, '''            if (File.Exists(Path.Combine(directory, "account-compositor.request")))
@@ -237,8 +249,12 @@ def main():
     for version in ("release", "candidate"):
         path = root / version / "views/switch-route.json"
         routes[version] = json.loads(path.read_text()) if path.is_file() else None
+    lists = {}
+    for version in ("release", "candidate"):
+        path = root / version / "views/windows-analytics-lists.json"
+        lists[version] = json.loads(path.read_text()) if path.is_file() else None
     combined = {**account, "previewSeedClock": seed_clock, "views": views, "fixtureErrors": errors,
-                "codexAccountSwitch": routes}
+                "codexAccountSwitch": routes, "dashboardEntityLists": lists}
     args.output.write_text(json.dumps(combined, indent=2) + "\n", encoding="utf-8")
     different = []
     missing = []
@@ -256,6 +272,9 @@ def main():
                 missing.append(name + " (desktop)")
             else:
                 print(f"::warning::{name}: ARM64 desktop comparison is unverified. See the ownership receipts.")
+    if (not lists["release"] or not lists["release"].get("completed")
+            or len(lists["release"].get("checks", [])) != 7 or lists["candidate"] != lists["release"]):
+        raise SystemExit("The Projects/Sessions search, focus, period or detail route checks differed or did not finish")
     if not account["accountMetricsEqual"]:
         raise SystemExit("Synthetic account totals or their displayed text differ or are missing")
     if any(errors.values()):
