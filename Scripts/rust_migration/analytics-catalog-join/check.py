@@ -92,8 +92,8 @@ def main():
         project_id = hashlib.sha256(b"named project").hexdigest()
         generic_id = hashlib.sha256(b"unresolved project").hexdigest()
         with sqlite3.connect(root / "usage.sqlite") as db:
-            db.execute("UPDATE usage_events SET project_path=CASE project_path WHEN 'p0' THEN ? ELSE ? END",
-                       (project_id, generic_id))
+            db.execute("""UPDATE usage_events SET project_path=CASE WHEN substr(session_id,1,1)<'8'
+                          THEN ? ELSE ? END""", (project_id, generic_id))
             db.execute("""INSERT INTO session_metadata(session_id,project_id,project_name,updated_at)
                           SELECT DISTINCT session_id,project_path,'Saved project',? FROM usage_events
                           WHERE project_path=?""", (END, project_id))
@@ -110,6 +110,8 @@ def main():
             names = dict(frames[0]["projects"])
             if names[project_id] != "Saved project" or names[generic_id] in ("", "Unknown Project"):
                 raise RuntimeError("The named and catalog-enriched projects were not exercised")
+            if generic_name and names[generic_id] == "Saved project":
+                raise RuntimeError("The fixture must keep metadata for the two groups independent")
             if not generic_name and names[generic_id] != "Second saved project":
                 raise RuntimeError("The second saved name was replaced")
             count += len(frames)
