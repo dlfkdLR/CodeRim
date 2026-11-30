@@ -1,0 +1,348 @@
+{
+  "base": "19daaae7909b1bc79763e784bb3455a0a88c1a91",
+  "product": "6048c3e7e1611d5a5ebf8d327134077c7a771834",
+  "qa": "ffaa3dd92fa54d368e57d3f7bc48131431647dde",
+  "entry": "DashboardStore reads local live Codex tasks. CodexActivityCatalogue.Enrich uses indexed lookups for the discovered thread IDs and recursively resolves accessible parent metadata. It maps the edge entering each root back to the stored spelling. SQLite commands are reused inside the existing read-only transaction. The Windows build shares the ordinary spawn decoder with the Mac catalogue.",
+  "tests": {
+    "platform": "Apple Silicon host, .NET 10 with an isolated synthetic SQLite catalogue and local release dylib",
+    "xunitPassed": 22,
+    "ciDriverChecks": 18,
+    "ciDriverRepetitionsEachPerBuild": 5,
+    "wpfCrossBuildWarnings": 0,
+    "msvcCheck": [
+      "x64",
+      "ARM64"
+    ],
+    "clippy": "passed"
+  },
+  "peer": {
+    "sha256": "ff53a040accbe773fe29982764a6d1737008447ff17fff38c7309bf9314a8b45",
+    "source": "6048c3e7e1611d5a5ebf8d327134077c7a771834",
+    "statesInEachOfSixProcesses": 151,
+    "comparedActivityRowsPerProcess": 11629,
+    "rawNativeGraphs": 102,
+    "rawGraphRows": 105996,
+    "sharedSpawnAbiInputs": 1312
+  },
+  "performance": {
+    "platform": "Apple Silicon .NET using the exact previous/candidate configured bridge and the public C# source",
+    "sevenInterleavedFreshProcessPairs": {
+      "one-cold": {
+        "public": {
+          "firstUs": 19574.4,
+          "firstBytes": 86880,
+          "repeatUs": 732.3499999999999,
+          "repeatBytes": 41048.0
+        },
+        "previous": {
+          "firstUs": 18933.7,
+          "firstBytes": 86880,
+          "repeatUs": 624.3,
+          "repeatBytes": 41048.0
+        },
+        "candidate": {
+          "firstUs": 19527.9,
+          "firstBytes": 86960,
+          "repeatUs": 630.4,
+          "repeatBytes": 40944.0
+        }
+      },
+      "one-after-history": {
+        "public": {
+          "firstUs": 26968.2,
+          "firstBytes": 86880,
+          "repeatUs": 802.55,
+          "repeatBytes": 41048.0
+        },
+        "previous": {
+          "firstUs": 24229.5,
+          "firstBytes": 86880,
+          "repeatUs": 636.1,
+          "repeatBytes": 41048.0
+        },
+        "candidate": {
+          "firstUs": 31209.9,
+          "firstBytes": 86960,
+          "repeatUs": 655.15,
+          "repeatBytes": 40944.0
+        }
+      },
+      "flat-cold": {
+        "public": {
+          "firstUs": 24351.8,
+          "firstBytes": 463376,
+          "repeatUs": 1823.4,
+          "repeatBytes": 411400.0
+        },
+        "previous": {
+          "firstUs": 25436,
+          "firstBytes": 463376,
+          "repeatUs": 1877.15,
+          "repeatBytes": 411400.0
+        },
+        "candidate": {
+          "firstUs": 21752.2,
+          "firstBytes": 430904,
+          "repeatUs": 1761.9,
+          "repeatBytes": 380816.0
+        }
+      },
+      "flat-after-history": {
+        "public": {
+          "firstUs": 22726.9,
+          "firstBytes": 463376,
+          "repeatUs": 2015.95,
+          "repeatBytes": 411400.0
+        },
+        "previous": {
+          "firstUs": 23408.2,
+          "firstBytes": 463376,
+          "repeatUs": 1843.0,
+          "repeatBytes": 411400.0
+        },
+        "candidate": {
+          "firstUs": 22397.1,
+          "firstBytes": 431008,
+          "repeatUs": 1636.65,
+          "repeatBytes": 380856.0
+        }
+      },
+      "chain-cold": {
+        "public": {
+          "firstUs": 31578.4,
+          "firstBytes": 439176,
+          "repeatUs": 2508.5,
+          "repeatBytes": 385704.0
+        },
+        "previous": {
+          "firstUs": 34678,
+          "firstBytes": 439176,
+          "repeatUs": 2548.65,
+          "repeatBytes": 385704.0
+        },
+        "candidate": {
+          "firstUs": 30038.7,
+          "firstBytes": 338416,
+          "repeatUs": 1686.35,
+          "repeatBytes": 288000.0
+        }
+      },
+      "chain-after-history": {
+        "public": {
+          "firstUs": 51312.7,
+          "firstBytes": 439176,
+          "repeatUs": 4405.6,
+          "repeatBytes": 385704.0
+        },
+        "previous": {
+          "firstUs": 41795.9,
+          "firstBytes": 439176,
+          "repeatUs": 3799.95,
+          "repeatBytes": 385704.0
+        },
+        "candidate": {
+          "firstUs": 43927,
+          "firstBytes": 327640,
+          "repeatUs": 2260.05,
+          "repeatBytes": 283464.0
+        }
+      },
+      "broad-cold": {
+        "public": {
+          "firstUs": 42617.2,
+          "firstBytes": 6425816,
+          "repeatUs": 21905.6,
+          "repeatBytes": 6373888.0
+        },
+        "previous": {
+          "firstUs": 41076.8,
+          "firstBytes": 6425816,
+          "repeatUs": 21661.45,
+          "repeatBytes": 6373888.0
+        },
+        "candidate": {
+          "firstUs": 36358.2,
+          "firstBytes": 5044632,
+          "repeatUs": 17170.3,
+          "repeatBytes": 4994352.0
+        }
+      },
+      "broad-after-history": {
+        "public": {
+          "firstUs": 38696.7,
+          "firstBytes": 6425816,
+          "repeatUs": 19608.65,
+          "repeatBytes": 6373888.0
+        },
+        "previous": {
+          "firstUs": 37531.9,
+          "firstBytes": 6425816,
+          "repeatUs": 19665.8,
+          "repeatBytes": 6373888.0
+        },
+        "candidate": {
+          "firstUs": 31562.8,
+          "firstBytes": 4858800,
+          "repeatUs": 14159.3,
+          "repeatBytes": 4808120.0
+        }
+      },
+      "seven-cold": {
+        "public": {
+          "firstUs": 20206.9,
+          "firstBytes": 177296,
+          "repeatUs": 814.85,
+          "repeatBytes": 127888.0
+        },
+        "previous": {
+          "firstUs": 19698,
+          "firstBytes": 177296,
+          "repeatUs": 829.85,
+          "repeatBytes": 127888.0
+        },
+        "candidate": {
+          "firstUs": 19732.9,
+          "firstBytes": 164280,
+          "repeatUs": 840.05,
+          "repeatBytes": 116344.0
+        }
+      },
+      "seven-after-history": {
+        "public": {
+          "firstUs": 19954.6,
+          "firstBytes": 177296,
+          "repeatUs": 780.25,
+          "repeatBytes": 127888.0
+        },
+        "previous": {
+          "firstUs": 20208,
+          "firstBytes": 177296,
+          "repeatUs": 835.3,
+          "repeatBytes": 127888.0
+        },
+        "candidate": {
+          "firstUs": 20135.7,
+          "firstBytes": 162720,
+          "repeatUs": 709.05,
+          "repeatBytes": 114832.0
+        }
+      },
+      "repeated-cold": {
+        "public": {
+          "firstUs": 42845.1,
+          "firstBytes": 8170688,
+          "repeatUs": 23930.55,
+          "repeatBytes": 8124928.0
+        },
+        "previous": {
+          "firstUs": 42501,
+          "firstBytes": 8170688,
+          "repeatUs": 23862.2,
+          "repeatBytes": 8124928.0
+        },
+        "candidate": {
+          "firstUs": 35292.8,
+          "firstBytes": 6791576,
+          "repeatUs": 17115.75,
+          "repeatBytes": 6745632.0
+        }
+      },
+      "repeated-after-history": {
+        "public": {
+          "firstUs": 42256.2,
+          "firstBytes": 8170688,
+          "repeatUs": 24655.0,
+          "repeatBytes": 8124928.0
+        },
+        "previous": {
+          "firstUs": 41367,
+          "firstBytes": 8170688,
+          "repeatUs": 24698.1,
+          "repeatBytes": 8124928.0
+        },
+        "candidate": {
+          "firstUs": 31517.3,
+          "firstBytes": 5146544,
+          "repeatUs": 13991.25,
+          "repeatBytes": 5100200.0
+        }
+      }
+    },
+    "focused31Pairs": {
+      "one-cold": {
+        "previous": {
+          "firstUs": 19371,
+          "firstBytes": 86880,
+          "repeatUs": 635.4,
+          "repeatBytes": 41048.0
+        },
+        "candidate": {
+          "firstUs": 19738.9,
+          "firstBytes": 86960,
+          "repeatUs": 564.6,
+          "repeatBytes": 40944.0
+        }
+      },
+      "one-after-history": {
+        "previous": {
+          "firstUs": 33268.6,
+          "firstBytes": 86880,
+          "repeatUs": 1312.3000000000002,
+          "repeatBytes": 41048.0
+        },
+        "candidate": {
+          "firstUs": 33920.9,
+          "firstBytes": 86960,
+          "repeatUs": 1088.25,
+          "repeatBytes": 40944.0
+        }
+      },
+      "flat-cold": {
+        "previous": {
+          "firstUs": 35793.2,
+          "firstBytes": 463376,
+          "repeatUs": 3214.8999999999996,
+          "repeatBytes": 411400.0
+        },
+        "candidate": {
+          "firstUs": 35917.2,
+          "firstBytes": 430904,
+          "repeatUs": 3108.55,
+          "repeatBytes": 380816.0
+        }
+      },
+      "flat-after-history": {
+        "previous": {
+          "firstUs": 21293.4,
+          "firstBytes": 463376,
+          "repeatUs": 1748.1,
+          "repeatBytes": 411400.0
+        },
+        "candidate": {
+          "firstUs": 21024,
+          "firstBytes": 431008,
+          "repeatUs": 1600.35,
+          "repeatBytes": 380856.0
+        }
+      }
+    },
+    "cold": "First call in the process. After-history runs one normal usage aggregation before the timed call. Repeat measures subsequent full Enrich calls, including opening SQLite, materializing the graph and projecting the output.",
+    "smallCase": "Single root, no parents. The 31-pair candidate first medians were 0.37 ms higher cold and 0.65 ms higher after history than the previous host. The corresponding repeat medians were 0.07 and 0.22 ms lower."
+  },
+  "formal": {
+    "packet": "8682ccb0217a4115463f309fe1bc31a6a04ca6c3c699aa9ae9f4bef5f7a0deea",
+    "gate": "INCONCLUSIVE"
+  },
+  "evidence": {
+    "activity-tests-final.log": "fba458ae1ec802ffe6f7e37ec90288239086435f69a622fc35b2a84a4340b76f",
+    "local-ci.json": "6453f7f9b8e912831d6495448a17191a9672bc24f6721612638f3eef899cbe11",
+    "cost-states.json": "edf3b2c3e5fc878d24401275a98e6441a80eca7bd106cbd79ee73c724eade44c",
+    "cost-first-recheck.json": "df79755de04d498c30295670e9f65abf506fd779c381f71085755bf89d76ec07",
+    "formal-final/gate.json": "8ceeffa7d88a0d9afbbdc3140b66dd55cbaa0088708707a5d004e399fbd92feb",
+    "msvc-x64.log": "be9d5788249d31b8c61419975cda0af86f0327839a6a6f478da44538a08605c5",
+    "msvc-arm64.log": "a0ec78fc7f06c165b03a4d8db060bdd211cdfa9e9208be11263d8c7a2d1b77c4",
+    "wpf.log": "1547364ec9b63b1590032a59fbf18b7bcf765671c427e0a49badf603464bf45f",
+    "independent.json": "ff53a040accbe773fe29982764a6d1737008447ff17fff38c7309bf9314a8b45"
+  },
+  "nativeWindows": "The new job and WPF smoke are committed. This local record predates Windows native execution of this change."
+}
