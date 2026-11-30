@@ -107,6 +107,22 @@ pub fn days_since_origin(bytes: &[u8]) -> Option<i64> {
     )
 }
 
+fn offset_minutes(zone: &[u8]) -> Option<i32> {
+    let sign = match zone.first()? {
+        b'+' => 1,
+        b'-' => -1,
+        _ => return None,
+    };
+    let hour = digits(zone, 1, 2)? as i32;
+    let minute = match zone.len() {
+        3 => 0,
+        6 if zone[3] == b':' => digits(zone, 4, 2)? as i32,
+        _ => return None,
+    };
+    (hour <= 14 && minute < 60 && (hour != 14 || minute == 0))
+        .then_some(sign * (hour * 60 + minute))
+}
+
 pub fn parse_explicit(s: &str) -> Option<Stamp<'_>> {
     let b = s.as_bytes();
     if b.len() < 20 || b[10] != b'T' || b[13] != b':' || b[16] != b':' {
@@ -149,15 +165,11 @@ pub fn parse_explicit(s: &str) -> Option<Stamp<'_>> {
         }
         0
     } else {
-        if b.len() != i + 6 || !matches!(b[i], b'+' | b'-') || b[i + 3] != b':' {
+        let zone = &b[i..];
+        if zone.len() != 6 || zone == b"-00:00" {
             return None;
         }
-        let oh = digits(b, i + 1, 2)?;
-        let om = digits(b, i + 4, 2)?;
-        if oh > 14 || om > 59 || (oh == 14 && om != 0) || (b[i] == b'-' && oh == 0 && om == 0) {
-            return None;
-        }
-        (oh * 60 + om) * if b[i] == b'-' { -1 } else { 1 }
+        i64::from(offset_minutes(zone)?)
     };
     let utc = local_days * DAY + ((h * 60 + min - off) * 60 + sec) * TICKS + frac;
     (0..=3155378975999999999).contains(&utc).then_some(Stamp {
@@ -172,17 +184,39 @@ pub fn parse(s: &str) -> Option<Stamp<'_>> {
     if let Some(date) = parse_explicit(s) {
         return Some(date);
     }
-    let b = s.as_bytes();
+    // A zone is only valid after hours and minutes. Keep the original
+    // canonical path above allocation-free when the writer already supplied it.
+    if s.len() > 42 {
+        return None;
+    }
+    let zone_at = s
+        .bytes()
+        .enumerate()
+        .skip(16)
+        .find(|(_, byte)| matches!(byte, b'Z' | b'+' | b'-'))
+        .map_or(s.len(), |(index, _)| index);
+    let (civil, zone) = s.split_at(zone_at);
+    // System.Text.Json accepts an empty fractional part only before a zone.
+    let civil = if !zone.is_empty() && civil.len() == 20 {
+        civil.strip_suffix('.').unwrap_or(civil)
+    } else {
+        civil
+    };
+    let b = civil.as_bytes();
     let padding = match b.len() {
-        10 => "T00:00:00",
+        10 if zone.is_empty() => "T00:00:00",
         16 => ":00",
         19 => "",
         21..=36 if b[19] == b'.' && b[20..].iter().all(u8::is_ascii_digit) => "",
         _ => return None,
     };
-    let as_utc = format!("{s}{padding}Z");
+    let as_utc = format!("{civil}{padding}Z");
     let wall = parse_explicit(&as_utc)?;
-    let offset = crate::system::wall_offset(wall.utc)?;
+    let offset = match zone {
+        "" => crate::system::wall_offset(wall.utc)?,
+        "Z" => 0,
+        _ => offset_minutes(zone.as_bytes())?,
+    };
     if !(-840..=840).contains(&offset) {
         return None;
     }
