@@ -1,0 +1,333 @@
+{
+  "product": "dc4f019c33996203b6079f66700edef503168d9a",
+  "base": "c0553235cd3816a329edef69c4ae1d1e2ec9be51",
+  "public": "v2.1.41",
+  "qa": "5248f76cf6c1d11fc9b3c50728bb17712c7f9a23",
+  "entry": "Windows ClaudeSessions.Read reads the title cursor for the live session registry. A borrowed input block reduces complete records. The original file cursor handles incomplete, oversized, unsupported and incremental records. Short cold reads avoid loading the bridge.",
+  "fixedPublicDefect": {
+    "input": "A selected custom/generated title contains invalid UTF-8 or an unpaired UTF-16 surrogate.",
+    "public": "A failure decoding the value propagated to the per-session catch and could omit the active row. Cursor carry could swallow the next valid title.",
+    "candidate": "Ignore only the invalid record. Keep the prior title, consume the record, and accept the next valid title.",
+    "observed": [
+      {
+        "afterHistory": false,
+        "publicError": "System.InvalidOperationException",
+        "publicNext": "generated",
+        "candidateRetained": "generated",
+        "candidateNext": "renamed"
+      },
+      {
+        "afterHistory": false,
+        "publicError": "System.InvalidOperationException",
+        "publicNext": "generated",
+        "candidateRetained": "generated",
+        "candidateNext": "renamed"
+      },
+      {
+        "afterHistory": true,
+        "publicError": "System.InvalidOperationException",
+        "publicNext": "generated",
+        "candidateRetained": "generated",
+        "candidateNext": "renamed"
+      },
+      {
+        "afterHistory": true,
+        "publicError": "System.InvalidOperationException",
+        "publicNext": "generated",
+        "candidateRetained": "generated",
+        "candidateNext": "renamed"
+      }
+    ]
+  },
+  "local": {
+    "machine": "Apple Silicon macOS, actual .NET 10 Core and Release Rust library, controlled temporary folders",
+    "comparisonStates": 274,
+    "extendedMutationStates": 448,
+    "extendedPublicExceptions": 146,
+    "extendedChangedStates": 148,
+    "extendedReference": "Public cursor with only the injected bad records blanked to the same length. Public and previous also ran on the untouched invalid bytes.",
+    "xunit": {
+      "passed": 5,
+      "skipped": 0
+    },
+    "wpfCrossBuild": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "windowsTargetsChecked": [
+      "x86_64-pc-windows-msvc",
+      "aarch64-pc-windows-msvc"
+    ]
+  },
+  "timing": {
+    "fields": [
+      "firstUs",
+      "firstBytes",
+      "repeatUs",
+      "repeatBytes"
+    ],
+    "fullFileReleasePairs": 3,
+    "fullFileMedians": {
+      "small-first": {
+        "public": [
+          2534,
+          70832,
+          36.0,
+          70416.0
+        ],
+        "candidate": [
+          2580.7,
+          5344,
+          31.15,
+          4928.0
+        ]
+      },
+      "small-after-history": {
+        "public": [
+          2113.9,
+          70832,
+          43.3,
+          70416.0
+        ],
+        "candidate": [
+          2164.7,
+          5344,
+          31.5,
+          4928.0
+        ]
+      },
+      "normal-first": {
+        "public": [
+          2769.2,
+          66904,
+          243.0,
+          66488.0
+        ],
+        "candidate": [
+          2780.6,
+          66904,
+          248.25,
+          66488.0
+        ]
+      },
+      "normal-after-history": {
+        "public": [
+          2260.5,
+          66904,
+          249.05,
+          66488.0
+        ],
+        "candidate": [
+          2331.5,
+          67048,
+          44.099999999999994,
+          66200.0
+        ]
+      },
+      "many-titles-first": {
+        "public": [
+          3899.9,
+          290496,
+          1549.75,
+          290080.0
+        ],
+        "candidate": [
+          4006,
+          290496,
+          1558.85,
+          290080.0
+        ]
+      },
+      "many-titles-after-history": {
+        "public": [
+          3498.9,
+          290496,
+          1528.45,
+          290080.0
+        ],
+        "candidate": [
+          3077,
+          67648,
+          242.8,
+          66560.0
+        ]
+      },
+      "large-first": {
+        "public": [
+          57470.9,
+          66936,
+          3150.6,
+          66488.0
+        ],
+        "candidate": [
+          6031.4,
+          68208,
+          297.45,
+          66200.0
+        ]
+      },
+      "large-after-history": {
+        "public": [
+          57686.4,
+          66936,
+          3163.45,
+          66488.0
+        ],
+        "candidate": [
+          2608,
+          67048,
+          288.9,
+          66200.0
+        ]
+      }
+    },
+    "shortAndOversizePreviousPairs": 25,
+    "separateProcessesAndRandomizedOrder": true,
+    "afterHistorySuffix": "True means the normal history operation had loaded the application bridge in that process.",
+    "separateMedians": {
+      "tiny-False": {
+        "previous": [
+          3099.8,
+          70896,
+          48.5,
+          70480
+        ],
+        "candidate": [
+          3212.9,
+          5504,
+          38.9,
+          5088
+        ]
+      },
+      "tiny-True": {
+        "previous": [
+          2873.7,
+          70896,
+          56,
+          70480
+        ],
+        "candidate": [
+          3065.6,
+          5504,
+          48.2,
+          5088
+        ]
+      },
+      "medium-False": {
+        "previous": [
+          2906.3,
+          66776,
+          215.9,
+          66360
+        ],
+        "candidate": [
+          3112.8,
+          66776,
+          211.5,
+          66360
+        ]
+      },
+      "medium-True": {
+        "previous": [
+          2145.7,
+          66776,
+          209.9,
+          66360
+        ],
+        "candidate": [
+          2331.4,
+          67104,
+          55.9,
+          66232
+        ]
+      },
+      "dense-False": {
+        "previous": [
+          4225.2,
+          338696,
+          1917.2,
+          338280
+        ],
+        "candidate": [
+          4318.6,
+          338696,
+          1995.1,
+          338280
+        ]
+      },
+      "dense-True": {
+        "previous": [
+          3927.1,
+          338696,
+          1924.5,
+          338280
+        ],
+        "candidate": [
+          2583.2,
+          67664,
+          313.1,
+          66792
+        ]
+      },
+      "giant-False": {
+        "previous": [
+          2929.1,
+          2098464,
+          526.1,
+          2098272
+        ],
+        "candidate": [
+          3248.7,
+          2098464,
+          591.6,
+          2098272
+        ]
+      },
+      "giant-True": {
+        "previous": [
+          2549.4,
+          2098464,
+          534.2,
+          2098272
+        ],
+        "candidate": [
+          2810,
+          2098464,
+          600,
+          2098272
+        ]
+      }
+    },
+    "scope": "Wall time in the cursor call and per-thread managed bytes. Each repeat reopens the cursor. Short first reads and an oversized line can have slightly higher latency."
+  },
+  "peer": {
+    "sha256": "9436296f9b60905fc7ba54eae04f44f3e798b5f62d0acf379e681a088eea8c61",
+    "initialAndFinalStates": 310,
+    "finalChangedStates": 12,
+    "publicCleanReference": "Replaced each injected malformed title record with an equal-length blank JSON object; compared title, offset, error and cached count.",
+    "sharedMacRuns": 6,
+    "sharedMacStatesEach": 249,
+    "nativeABIs": [
+      "arm64 macOS",
+      "x86_64 Rosetta"
+    ],
+    "nativeBlocks": 6000,
+    "nativeRecords": 597472
+  },
+  "formal": {
+    "packetDigest": "b35ea273fc76e307a8dc88fb7fd254671a61f50455785205ac7184955626af4b",
+    "decision": "REJECT",
+    "reason": "The installed matcher (?:config|lock)(?:[.]|$) treats the end of the two production filenames windows_claude_title_block.rs and RustClaudeTitleBlock.cs as frozen verification input. The recorded gate also reports missing baseline/required checks/independent-review attestation."
+  },
+  "evidence": {
+    "correctness-final.json": "cfbf9cce56664f884e3b753f49010d78e24829ed018cf6aedba1f7bcf9f643a1",
+    "local-ci-final.json": "44066390f42150eb139d123eb933971d94f2ac148809f198e1593847777d2381",
+    "short-final-cost.json": "28b6313840f01199090d98802d0a5d041ce1db81d51cedf2e37b42ed844df4c1",
+    "xunit-final.log": "ed8ad62e60b2e060876b868fafe53b7567f30a3f2e5ef1a52e6bba371b99a489",
+    "old-mac-abi-arm64.log": "86e3fa6bff617b8dffce6b437721dca2a92f0193e7480497e2224ebd0bc76000",
+    "old-mac-abi-x86_64.log": "86e3fa6bff617b8dffce6b437721dca2a92f0193e7480497e2224ebd0bc76000",
+    "formal-final/packet.json": "6f806b99b85cbbe20e2c246fa92a43b264482fc900b8f247727d50de98b64f44",
+    "formal-final/gate.json": "e55302a028640395190e83cfb3306b18db2d77ddeff4da5dae557c0cb2e6dae9"
+  },
+  "hostedWindows": "The two Windows jobs now run the file cursor comparison and the app activity check on synthetic live session state. This record predates those job results."
+}
