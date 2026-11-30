@@ -44,6 +44,22 @@ fn number(raw: Option<&RawValue>) -> Result<Option<f64>, ()> {
     if digits.is_empty() {
         return Ok(Some(0.0));
     }
+    if let Some((prefix, digits)) = digits.split_at_checked(2) {
+        let radix = match prefix {
+            "0x" | "0X" => Some(16),
+            "0o" | "0O" => Some(8),
+            "0b" | "0B" => Some(2),
+            _ => None,
+        };
+        if let Some(radix) = radix {
+            if digits.is_empty() || !digits.bytes().all(|b| (b as char).is_digit(radix)) {
+                return Err(());
+            }
+            return u64::from_str_radix(digits, radix)
+                .map(|n| Some(n as f64))
+                .map_err(|_| ());
+        }
+    }
     // Rust accepts case-insensitive NaN/Inf spellings. JavaScript's finite
     // decimal form only has digits, signs, an exponent and a decimal point.
     if !digits
