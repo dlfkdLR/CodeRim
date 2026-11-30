@@ -50,6 +50,25 @@ with tempfile.TemporaryDirectory(prefix="coderim-installed-cli-") as directory:
     assert json.loads(typed.stdout)["generatedAt"] == "2026-01-02T03:04:05+00:00"
     direct = run(alone, *args)
     assert (direct.returncode, direct.stdout, direct.stderr) == (0, typed.stdout, b"")
+    # A large quota-only file runs through the shipped executable without a CLR
+    # helper. A broken cached value still invalidates the installed command.
+    large = root / "large-quotas.json"
+    window = {"id": "quota", "name": "Quota", "durationMinutes": 60}
+    reading = {"id": "codex", "state": "ready", "windows": [window]}
+    cached = dict(reading, message="x" * (2 * 1024 * 1024))
+    record = {"id": "codex", "name": "Codex", "enabled": True, "limits": reading, "cachedLimits": cached}
+    document = {"schemaVersion": 1, "generatedAt": "2024-01-02T00:00:00Z", "providers": [record]}
+    large.write_text(json.dumps(document), encoding="utf-8")
+    quota_args = ("tokens", "--snapshot", str(large), "--format", "json")
+    packaged = run(installed, *quota_args)
+    native = run(alone, *quota_args)
+    assert (native.returncode, native.stdout, native.stderr) == (0, packaged.stdout, b"")
+    assert packaged.returncode == 0 and not packaged.stderr
+    assert [item["id"] for item in json.loads(native.stdout)["providers"]] == ["codex"]
+    cached["windows"] = [dict(window, usedCount=-1)]
+    large.write_text(json.dumps(document), encoding="utf-8")
+    invalid = run(installed, *quota_args)
+    assert invalid.returncode == 1 and not invalid.stdout and b"Unable to read valid CodeRim data." in invalid.stderr
     # Ordinary punctuated fields are omitted by the standalone projection.
     snapshot.write_text(json.dumps({"schemaVersion": 1, "generatedAt": "2026-01-02T03:04:05-00:00",
                                     "providers": [], "fixture-extension": True}), encoding="utf-8")

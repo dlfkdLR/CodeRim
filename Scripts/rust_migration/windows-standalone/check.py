@@ -14,6 +14,7 @@ import tempfile
 import time
 
 from large_history import with_history
+from provider_stream import fallback_streams, valid_streams
 from watch_frames import compare_watch_frames, private_fixture
 
 p=argparse.ArgumentParser(description=__doc__)
@@ -237,7 +238,26 @@ with private_fixture() as tmp:
                 compare(f"native history {size} {command} {output}", [command, "--snapshot", history_file, "--format", output],
                         native_env, native_cases)
                 assert native_cases[-1]["status"] == 0
+        catalog = json.loads((repo/'Windows/src/CodeRim.Core/Resources/providers.json').read_bytes())
+        provider_ids = [item['id'] for item in catalog]
+        stream_path = data/'provider-stream.json'
+        for label, wire in valid_streams(provider_ids):
+            stream_path.write_bytes(wire)
+            commands = [('tokens', 'json')]
+            if label in ('large-active-and-cached-windows', 'providers-first-escaped-key'):
+                commands = [(cmd, fmt) for cmd in ('usage', 'tokens', 'limits') for fmt in ('text', 'json')]
+            for cmd, fmt in commands:
+                argv = [cmd, '--snapshot', stream_path, '--format', fmt]
+                if label != 'zero-providers':
+                    argv += ['--provider', 'codex']
+                compare(f'stream {label} {cmd} {fmt}', argv, native_env, native_cases)
+                assert native_cases[-1]['status'] == 0
     finally: hidden.rename(host)
+    for label, wire, expected in fallback_streams(provider_ids):
+        stream_path.write_bytes(wire)
+        argv = ['tokens', '--provider', 'codex', '--snapshot', stream_path, '--format', 'json']
+        compare('stream fallback ' + label, argv, native_env)
+        assert cases[-1]['status'] == expected, label
     invalid_histories = [("over-count", with_history(originals, 10001)),
                          ("hidden-negative", with_history(originals, 513, hidden=True))]
     invalid_histories[1][1]["providers"][0]["cachedLimits"]["costUsage"]["entries"][-1]["inputTokens"] = -1
