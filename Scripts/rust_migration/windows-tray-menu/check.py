@@ -58,6 +58,8 @@ def main():
                         directory.mkdir(exist_ok=True)
                         cmd.append(directory.resolve())
                     data = json.loads(run(cmd, f"{side}-{i}", sandbox))
+                    if i == 0:
+                        (images / f"{side}-native.json").write_text(json.dumps(data, indent=2))
                     observed = {k: data[k] for k in ("commands", "frames", "iconPixels", "records", "closedByKeyboard", "disposed", "iconClicks", "hasTaskbar", "shellRegistered", "shellRemoved")}
                     shell[side].append({k: data[k] for k in ("hasTaskbar", "shellResult", "removed", "modified", "modifiedAfterDispose", "unknownIdAccepted", "shellRegistered", "shellRemoved", "control", "environment")})
                     if expected is None:
