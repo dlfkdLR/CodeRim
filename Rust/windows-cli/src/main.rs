@@ -11,6 +11,7 @@ mod hook_input;
 mod hook_owner;
 mod options;
 mod projection;
+mod snapshot;
 mod system;
 mod wire;
 

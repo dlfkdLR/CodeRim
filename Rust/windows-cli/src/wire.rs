@@ -20,7 +20,7 @@ pub enum J {
 // Only the persisted cost record permits a 10,000-element array. Carry its
 // exact structural location so extension arrays retain the normal bound.
 #[derive(Clone, Copy)]
-enum Location {
+pub(super) enum Location {
     Root,
     Providers,
     Provider,

@@ -113,7 +113,7 @@ fn local(v: &J, period: &str, now: i64) -> Option<J> {
     }
     Some(out)
 }
-fn window(v: &J) -> Option<J> {
+fn window(v: &J, show: bool) -> Option<J> {
     let keys = [
         "id",
         "name",
@@ -151,6 +151,18 @@ fn window(v: &J) -> Option<J> {
     for k in ["unit", "displayValue"] {
         opt_text(v.nullable(k))?;
     }
+    opt_text(v.nullable("group"))?;
+    let account = v.nullable("accountLimitName");
+    opt_text(account)?;
+    if account
+        .s()
+        .is_some_and(|s| s.trim().is_empty() || s.len() > 256 || s.chars().any(char::is_control))
+    {
+        return None;
+    }
+    if !show {
+        return Some(J::Null);
+    }
     let mut out = J::object([
         ("id", J::text(id)),
         ("name", J::text(name)),
@@ -163,16 +175,8 @@ fn window(v: &J) -> Option<J> {
         ("displayValue", v.nullable("displayValue").clone()),
     ]);
     for k in ["group", "accountLimitName"] {
-        if let Some(value) = v.get(k) {
-            opt_text(value)?;
-            if let Some(s) = value.s() {
-                if k == "accountLimitName"
-                    && (s.trim().is_empty() || s.len() > 256 || s.chars().any(char::is_control))
-                {
-                    return None;
-                }
-                out.put(k, J::text(s))?;
-            }
+        if let Some(s) = v.get(k).and_then(J::s) {
+            out.put(k, J::text(s))?;
         }
     }
     out.put(
@@ -206,7 +210,13 @@ fn account_metadata(account: &J) -> Option<()> {
     }
 }
 
-fn reading(v: &J, id: &str, now: i64, render_cost: bool) -> Option<J> {
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum ReadingView {
+    Hidden,
+    Text,
+    Json,
+}
+fn reading(v: &J, id: &str, now: i64, view: ReadingView) -> Option<J> {
     let keys = [
         "id",
         "state",
@@ -250,13 +260,20 @@ fn reading(v: &J, id: &str, now: i64, render_cost: bool) -> Option<J> {
         return None;
     }
     let mut seen = HashSet::new();
-    let mut windows = Vec::with_capacity(items.len());
+    let mut windows = Vec::with_capacity(if view == ReadingView::Hidden {
+        0
+    } else {
+        items.len()
+    });
     let mut expired = false;
     let mut winner: Option<(usize, f64)> = None;
     for (index, w) in items.iter().enumerate() {
-        let item = window(w)?;
-        if !seen.insert(item.get("id")?.s()?.to_owned()) {
+        let item = window(w, view != ReadingView::Hidden)?;
+        if !seen.insert(w.get("id")?.s()?) {
             return None;
+        }
+        if view == ReadingView::Hidden {
+            continue;
         }
         if let Some(t) = item.get("resetsAt")?.s() {
             expired |= date::parse(t)?.utc <= now;
@@ -267,6 +284,10 @@ fn reading(v: &J, id: &str, now: i64, render_cost: bool) -> Option<J> {
             winner = Some((index, p));
         }
         windows.push(item);
+    }
+    let cost = crate::cost::history(v.nullable("costUsage"), view == ReadingView::Json)?;
+    if view == ReadingView::Hidden {
+        return Some(J::Null);
     }
     if matches!(state, "ready" | "partial") {
         let stale = if let Some(t) = ts.s() {
@@ -298,10 +319,7 @@ fn reading(v: &J, id: &str, now: i64, render_cost: bool) -> Option<J> {
         ("updatedAt", ts),
         ("message", v.nullable("message").clone()),
         ("plan", v.nullable("plan").clone()),
-        (
-            "costUsage",
-            crate::cost::history(v.nullable("costUsage"), render_cost)?,
-        ),
+        ("costUsage", cost),
         ("headline", head),
     ]))
 }
@@ -311,6 +329,19 @@ pub fn render(options: &Options, bytes: &[u8]) -> Option<Result<String, String>>
     let json = crate::encoding::json_utf8(bytes)?;
     if json.first() != Some(&b'{') {
         return None;
+    }
+    if json.len() >= 64 * 1024
+        && let Some(snapshot) = crate::snapshot::header(&json)
+    {
+        let generated = date::parse(&snapshot.generated)?;
+        if generated.utc == 0 {
+            return None;
+        }
+        let now = date::now();
+        let mut found = HashSet::new();
+        let mut output = Vec::new();
+        snapshot.for_each_provider(|p| provider(p, options, now, &mut found, &mut output))?;
+        return finish(options, generated, output);
     }
     let root: J = serde_json::from_slice(&json).ok()?;
     if root.depth() > 63 {
@@ -348,59 +379,89 @@ pub fn render(options: &Options, bytes: &[u8]) -> Option<Result<String, String>>
     let mut found = HashSet::new();
     let mut output = Vec::with_capacity(input.len());
     for p in input {
-        p.fields(
-            &["id", "name", "enabled", "localUsage", "limits"],
-            &["accountScope", "cachedLimits"],
-        )?;
-        let id = p.get("id")?.s()?;
-        if !PROVIDERS.contains(&id) || !found.insert(id) {
+        provider(p, options, now, &mut found, &mut output)?;
+    }
+    finish(options, generated, output)
+}
+
+fn provider(
+    p: &J,
+    options: &Options,
+    now: i64,
+    found: &mut HashSet<&'static str>,
+    output: &mut Vec<J>,
+) -> Option<()> {
+    p.fields(
+        &["id", "name", "enabled", "localUsage", "limits"],
+        &["accountScope", "cachedLimits"],
+    )?;
+    let requested_id = p.get("id")?.s()?;
+    let id = PROVIDERS
+        .iter()
+        .copied()
+        .find(|known| *known == requested_id)?;
+    if !found.insert(id) {
+        return None;
+    }
+    let name = nonblank(p.get("name")?)?;
+    let enabled = p.get("enabled").unwrap_or(&J::Bool(false)).boolean()?;
+    if let Some(scope) = p.get("accountScope") {
+        opt_text(scope)?;
+        if scope.s().is_some_and(|s| s.encode_utf16().count() > 128) {
             return None;
         }
-        let name = nonblank(p.get("name")?)?;
-        let enabled = p.get("enabled").unwrap_or(&J::Bool(false)).boolean()?;
-        if let Some(scope) = p.get("accountScope") {
-            opt_text(scope)?;
-            if scope.s().is_some_and(|s| s.encode_utf16().count() > 128) {
-                return None;
-            }
-        }
-        let local = local(p.nullable("localUsage"), &options.period, now)?;
-        let selected = enabled
-            && options
-                .provider
-                .as_ref()
-                .is_none_or(|requested| requested == id);
-        let render_cost = selected && options.json && options.command != "tokens";
-        let limits = reading(p.get("limits")?, id, now, render_cost)?;
-        if let Some(cache) = p.get("cachedLimits")
-            && !matches!(cache, J::Null)
-        {
-            reading(cache, id, now, false)?;
-        }
-        if selected {
-            output.push(J::object([
-                ("id", J::text(id)),
-                ("name", J::text(name)),
-                ("enabled", J::Bool(true)),
-                (
-                    "localUsage",
-                    if options.command == "limits" {
-                        J::Null
-                    } else {
-                        local
-                    },
-                ),
-                (
-                    "limits",
-                    if options.command == "tokens" {
-                        J::Null
-                    } else {
-                        limits
-                    },
-                ),
-            ]));
-        }
     }
+    let local = local(p.nullable("localUsage"), &options.period, now)?;
+    let selected = enabled
+        && options
+            .provider
+            .as_ref()
+            .is_none_or(|requested| requested == id);
+    let view = if !selected || options.command == "tokens" {
+        ReadingView::Hidden
+    } else if options.json {
+        ReadingView::Json
+    } else {
+        ReadingView::Text
+    };
+    let limits = reading(p.get("limits")?, id, now, view)?;
+    if let Some(cache) = p.get("cachedLimits")
+        && !matches!(cache, J::Null)
+    {
+        reading(cache, id, now, ReadingView::Hidden)?;
+    }
+    if selected {
+        output.push(J::object([
+            ("id", J::text(id)),
+            ("name", J::text(name)),
+            ("enabled", J::Bool(true)),
+            (
+                "localUsage",
+                if options.command == "limits" {
+                    J::Null
+                } else {
+                    local
+                },
+            ),
+            (
+                "limits",
+                if options.command == "tokens" {
+                    J::Null
+                } else {
+                    limits
+                },
+            ),
+        ]));
+    }
+
+    Some(())
+}
+
+fn finish(
+    options: &Options,
+    generated: date::Stamp<'_>,
+    output: Vec<J>,
+) -> Option<Result<String, String>> {
     if options.provider.is_some() && output.is_empty() {
         return Some(Err("Unable to read valid CodeRim data.".into()));
     }
