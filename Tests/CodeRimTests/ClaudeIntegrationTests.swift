@@ -269,6 +269,41 @@ final class ClaudeIntegrationStoreTests: XCTestCase {
         XCTAssertTrue(store.statusMessage.contains("sign-in didn’t finish"))
     }
 
+    func testOwnedLimitFileAtSizeAndResetBoundariesRecoversAfterReplacement() async throws {
+        let fixture = try ClaudeIntegrationFixture()
+        defer { fixture.cleanup() }
+        let directory = fixture.limitsURL.deletingLastPathComponent()
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let account = ClaudeAccount(email: "limits@example.invalid", subscriptionType: "pro", authenticationMethod: "claude.ai")
+        fixture.defaults.set(true, forKey: "claudeEnabled")
+        fixture.defaults.set(true, forKey: "claudeAccountLinked")
+        fixture.defaults.set(account.linkIdentifier, forKey: "claudeLinkedAccountID")
+        let store = ClaudeIntegrationStore(authenticator: StaticClaudeAuthenticator(account: account),
+            installer: RecordingClaudeInstaller(), defaults: fixture.defaults, limitsURL: fixture.limitsURL,
+            now: { Date(timeIntervalSince1970: 1_800_000_000) }, automaticallyRefresh: false)
+
+        let json = #"{"fiveHour":{"usedPercentage":-0.0,"resetsAt":1800000000},"fetchedAt":1799999100}"#
+        var data = Data(json.utf8)
+        data.append(Data(repeating: 32, count: 131_072 - data.count))
+        try data.write(to: fixture.limitsURL, options: .atomic)
+        await store.refresh()
+        XCTAssertEqual(store.status, .stale)
+        XCTAssertEqual(store.snapshot?.windows.first?.usedPercent.bitPattern, (-0.0 as Double).bitPattern)
+        data.append(32)
+        try data.write(to: fixture.limitsURL, options: .atomic)
+        await store.refresh()
+        XCTAssertNil(store.snapshot)
+        XCTAssertEqual(store.status, .waitingForLimits)
+
+        let restored = #"{"future":true,"sevenDay":{"usedPercentage":111.5},"fetchedAt":1799999100}"#
+        try XCTUnwrap(restored.data(using: .utf16)).write(to: fixture.limitsURL, options: .atomic)
+        await store.refresh()
+        XCTAssertEqual(store.status, .ready)
+        XCTAssertEqual(store.snapshot?.windows.map(\.id), ["claude-seven-day"])
+        XCTAssertEqual(store.snapshot?.windows.first?.usedPercent, 111.5)
+    }
+
+
     func testConnectedAccountLoadsWeeklyThenFiveHourLimitsAndDisablesCleanly() async throws {
         let fixture = try ClaudeIntegrationFixture()
         defer { fixture.cleanup() }
