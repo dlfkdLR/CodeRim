@@ -85,13 +85,10 @@ actor CodexActivityReader {
         let fast = Self.fastTier(profile: profile)
         let local: [AgentSession] = threads.compactMap { thread in
             let path = thread.rollout.path
-            guard let attributes = try? FileManager.default.attributesOfItem(atPath: path),
-                  let modified = attributes[.modificationDate] as? Date,
-                  // Bound orphaned turns after a client crash with no end event.
-                  now.timeIntervalSince(modified) < 6 * 60 * 60 else { return nil }
-            guard let event = cache[path, default: CodexTurnActivity.Reader()].read(thread.rollout) else { return nil }
-            // Keep ended sessions briefly so completion detection can observe busy -> idle.
-            guard event.isRunning || now.timeIntervalSince(event.since) < 90 else { return nil }
+            // Preserve the six-hour orphan window and the brief completion visible to the notifier.
+            guard CodexTurnActivity.Reader.isRecent(thread.rollout, now: now),
+                  let event = cache[path, default: CodexTurnActivity.Reader()]
+                    .read(thread.rollout, visibleAt: now) else { return nil }
             return AgentSession(id: "\(profile.id).\(thread.id)", name: thread.projectName,
                                 detail: thread.displayTitle, state: event.isRunning ? .busy : .idle,
                                 waitingFor: nil, since: event.since, codexThreadID: thread.id,

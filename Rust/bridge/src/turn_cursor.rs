@@ -194,3 +194,95 @@ pub unsafe extern "C" fn cr_turn_cursor_read(
     unsafe { out.write(event) };
     true
 }
+
+fn file_stat(path: *const std::ffi::c_char) -> Option<libc::stat> {
+    let mut out = std::mem::MaybeUninit::uninit();
+    // SAFETY: the caller lends a NUL-terminated path and lstat initializes out on success.
+    (!path.is_null() && unsafe { libc::lstat(path, out.as_mut_ptr()) } == 0)
+        .then(|| unsafe { out.assume_init() })
+}
+
+fn reference_mtime(value: &libc::stat) -> f64 {
+    // Foundation constructs its Date relative to 2001 before adding the fractional
+    // second. Subtracting this after adding nanoseconds can shift the final bit.
+    (i128::from(value.st_mtime) - 978_307_200) as f64 + value.st_mtime_nsec as f64 / 1e9
+}
+
+/// # Safety
+/// The NUL-terminated filesystem path is borrowed for this call.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cr_turn_recent_rollout(path: *const std::ffi::c_char, now: f64) -> bool {
+    file_stat(path).is_some_and(|s| now - reference_mtime(&s) < 6.0 * 3600.0)
+}
+
+/// # Safety
+/// The caller lends a path and initialized output storage, then owns a successful descriptor.
+/// -1 means unavailable; -2 delegates special files and aliases to FileHandle.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cr_open_turn_rollout(
+    path: *const std::ffi::c_char,
+    out: *mut Metadata,
+) -> i32 {
+    use std::os::fd::{AsRawFd, FromRawFd, IntoRawFd, OwnedFd};
+    if out.is_null() {
+        return -1;
+    }
+    let Some(s) = file_stat(path) else { return -1 };
+    if s.st_mode & libc::S_IFMT != libc::S_IFREG {
+        return -2;
+    }
+    // The monitor's earlier eligibility check and this metadata observation are
+    // intentionally independent. The older cursor accepts the pathname metadata
+    // preceding open, including if a writer replaces the file between these calls.
+    let fd = unsafe { libc::open(path, libc::O_RDONLY | libc::O_CLOEXEC) };
+    if fd < 0 {
+        return -1;
+    }
+    let owned = unsafe { OwnedFd::from_raw_fd(fd) };
+    let mut after = std::mem::MaybeUninit::uninit();
+    if unsafe { libc::fstat(owned.as_raw_fd(), after.as_mut_ptr()) } != 0 {
+        return -1;
+    }
+    // Unlike raw open, FileHandle rejects directories even when readable.
+    if unsafe { after.assume_init() }.st_mode & libc::S_IFMT != libc::S_IFREG {
+        return -2;
+    }
+    unsafe {
+        out.write(Metadata {
+            device: s.st_dev as u64,
+            inode: s.st_ino,
+            size: s.st_size as u64,
+            modified: reference_mtime(&s),
+        })
+    };
+    owned.into_raw_fd()
+}
+
+/// # Safety
+/// Same exclusive descriptor/cursor/output and callback requirements as cr_turn_cursor_read.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cr_observe_turn_cursor(
+    cursor: *mut Cursor,
+    fd: i32,
+    meta: Metadata,
+    record_limit: usize,
+    context: *mut c_void,
+    decode: Option<Decode>,
+    filter_ended: bool,
+    now: f64,
+    out: *mut Event,
+) -> bool {
+    if !unsafe { cr_turn_cursor_read(cursor, fd, meta, record_limit, context, decode, out) } {
+        return false;
+    }
+    // Keep the underlying event even when it is hidden: moving the clock back
+    // or toggling an unfiltered read must return the same completion.
+    let event = unsafe { &mut *out };
+    if filter_ended
+        && event.kind == 2
+        && (now - event.since).partial_cmp(&90.0) != Some(std::cmp::Ordering::Less)
+    {
+        *event = Event::default();
+    }
+    true
+}

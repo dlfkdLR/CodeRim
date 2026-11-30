@@ -119,6 +119,14 @@ typedef bool (*CRTurnEventDecoder)(void *context, const uint8_t *record, size_t 
 // this cursor. Failed reads leave cursor and result untouched.
 bool cr_turn_cursor_read(CRTurnCursor *cursor, int32_t fd, CRTurnMetadata metadata,
                          size_t record_limit, void *context, CRTurnEventDecoder decode, CRTurnEvent *out);
+/* Poll eligibility observes the link itself, separately from open. The open
+   returns a new read descriptor, -1 on failure or -2 for Foundation file kinds.
+   Its metadata and cursor date use seconds since 2001-01-01. */
+bool cr_turn_recent_rollout(const char *path, double now);
+int32_t cr_open_turn_rollout(const char *path, CRTurnMetadata *out);
+bool cr_observe_turn_cursor(CRTurnCursor *cursor, int32_t fd, CRTurnMetadata metadata,
+                            size_t record_limit, void *context, CRTurnEventDecoder decode,
+                            bool filter_ended, double now, CRTurnEvent *out);
 typedef bool (*CRTurnDecoder)(void *context, const uint8_t *record, size_t length);
 // Returns false on a short read or I/O error. UINT64_MAX marks absent offsets.
 bool cr_turn_scan(int32_t fd, uint64_t lower, uint64_t end, bool include_first,

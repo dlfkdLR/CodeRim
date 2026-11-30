@@ -37,20 +37,42 @@ enum CodexTurnActivity {
         private var snapshot: Snapshot?
         #endif
 
-        mutating func read(_ url: URL) -> Event? {
+        static func isRecent(_ url: URL, now: Date) -> Bool {
+            #if CODERIM_RUST_ACCOUNTING
+            return url.withUnsafeFileSystemRepresentation { cr_turn_recent_rollout($0, now.timeIntervalSinceReferenceDate) }
+            #else
+            guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
+                  let modified = attributes[.modificationDate] as? Date else { return false }
+            return now.timeIntervalSince(modified) < 6 * 3600
+            #endif
+        }
+
+        #if CODERIM_RUST_ACCOUNTING
+        private static func open(_ url: URL) -> (FileHandle, CRTurnMetadata)? {
+            var metadata = CRTurnMetadata()
+            if url.isFileURL {
+                let fd = url.withUnsafeFileSystemRepresentation { cr_open_turn_rollout($0, &metadata) }
+                if fd >= 0 { return (FileHandle(fileDescriptor: fd, closeOnDealloc: true), metadata) }
+                if fd == -1 { return nil }
+            }
             guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
                   let modified = attributes[.modificationDate] as? Date,
                   let size = (attributes[.size] as? NSNumber)?.uint64Value,
                   let device = attributes[.systemNumber] as? NSNumber,
                   let inode = attributes[.systemFileNumber] as? NSNumber,
                   let handle = try? FileHandle(forReadingFrom: url) else { return nil }
-            defer { try? handle.close() }
+            return (handle, CRTurnMetadata(device: device.uint64Value, inode: inode.uint64Value,
+                size: size, modified: modified.timeIntervalSinceReferenceDate))
+        }
+        #endif
+
+        mutating func read(_ url: URL, visibleAt now: Date? = nil) -> Event? {
             #if CODERIM_RUST_ACCOUNTING
-            let metadata = CRTurnMetadata(device: device.uint64Value, inode: inode.uint64Value,
-                                          size: size, modified: modified.timeIntervalSinceReferenceDate)
+            guard let (handle, metadata) = Self.open(url) else { return nil }
+            defer { try? handle.close() }
             var event = CRTurnEvent()
             func advance(_ cursor: inout CRTurnCursor) -> Bool {
-                cr_turn_cursor_read(&cursor, handle.fileDescriptor, metadata, maximumRecordBytes, nil, {
+                cr_observe_turn_cursor(&cursor, handle.fileDescriptor, metadata, maximumRecordBytes, nil, {
                     _, bytes, count, output in
                     guard let bytes, let output else { return false }
                     let data = Data(bytesNoCopy: UnsafeMutableRawPointer(mutating: bytes), count: count, deallocator: .none)
@@ -58,9 +80,9 @@ enum CodexTurnActivity {
                     output.pointee = CRTurnEvent(since: decoded.since.timeIntervalSinceReferenceDate,
                                                 kind: decoded.isRunning ? 1 : 2)
                     return true
-                }, &event)
+                }, now != nil, now?.timeIntervalSinceReferenceDate ?? 0, &event)
             }
-            if size == 0 {
+            if metadata.size == 0 {
                 // A successful empty read has no prefix, committed line or boundary
                 // to restore. On read failure the previous cursor must remain intact.
                 var empty = CRTurnCursor()
@@ -71,6 +93,21 @@ enum CodexTurnActivity {
             guard let storage, advance(&storage.cursor), event.kind != 0 else { return nil }
             return Event(isRunning: event.kind == 1, since: Date(timeIntervalSinceReferenceDate: event.since))
             #else
+            guard let event = readStoredEvent(url) else { return nil }
+            if let now, !event.isRunning, !(now.timeIntervalSince(event.since) < 90) { return nil }
+            return event
+            #endif
+        }
+
+        #if !CODERIM_RUST_ACCOUNTING
+        private mutating func readStoredEvent(_ url: URL) -> Event? {
+            guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
+                  let modified = attributes[.modificationDate] as? Date,
+                  let size = (attributes[.size] as? NSNumber)?.uint64Value,
+                  let device = attributes[.systemNumber] as? NSNumber,
+                  let inode = attributes[.systemFileNumber] as? NSNumber,
+                  let handle = try? FileHandle(forReadingFrom: url) else { return nil }
+            defer { try? handle.close() }
             let identity = "\(device):\(inode)"
             do {
                 var previous = snapshot
@@ -105,8 +142,8 @@ enum CodexTurnActivity {
                 // Leave the cursor untouched so a transient read failure is retried.
                 return nil
             }
-            #endif
         }
+        #endif
 
         #if !CODERIM_RUST_ACCOUNTING
         private func boundaryMatches(_ saved: Snapshot, in handle: FileHandle) throws -> Bool {
