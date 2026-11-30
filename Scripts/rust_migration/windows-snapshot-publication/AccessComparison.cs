@@ -1,6 +1,7 @@
 using System.Runtime.Versioning;
 using System.Security.AccessControl;
 using System.Security.Principal;
+using System.Security.Cryptography;
 using CodeRim.Core.Services;
 
 [SupportedOSPlatform("windows")]
@@ -16,15 +17,18 @@ internal static class AccessComparison
         if (targetExists) File.WriteAllBytes(target.FullName, previous);
         using var identity = WindowsIdentity.GetCurrent();
         var user = identity.User ?? throw new InvalidOperationException("This local fixture requires a Windows user SID.");
-        const AccessControlSections access = AccessControlSections.Access;
-        var directoryAcl = directory.GetAccessControl(access);
-        var fileAcl = stage.GetAccessControl(AccessControlSections.Access);
-        var expectedDirectory = directoryAcl.GetSecurityDescriptorSddlForm(AccessControlSections.Access);
-        var expectedFile = fileAcl.GetSecurityDescriptorSddlForm(AccessControlSections.Access);
-
-        var expectedTarget = targetExists
-            ? target.GetAccessControl(access).GetSecurityDescriptorSddlForm(access)
-            : expectedFile;
+        // Windows can convert a newly inherited DACL to its current inheritance
+        // model on the first SetAccessControl. Observe this transition separately,
+        // before comparing the exact descriptor across a change/restore cycle.
+        var createdDirectory = Read(directory);
+        var createdFile = Read(stage);
+        var createdTarget = targetExists ? Read(target) : null;
+        Restore(directory, createdDirectory);
+        Restore(stage, createdFile);
+        if (createdTarget is not null) Restore(target, createdTarget);
+        var expectedDirectory = Read(directory);
+        var expectedFile = Read(stage);
+        var expectedTarget = targetExists ? Read(target) : expectedFile;
 
         int originalOpen, reservedOpen, moveError, waits = 0;
         bool leaseGranted, intact;
@@ -62,16 +66,22 @@ internal static class AccessComparison
             // name still present before the outer temporary directory is removed.
             // A descriptor read by GetAccessControl is initially clean. Mark the
             // DACL as modified so that SetAccessControl persists the saved rules.
-            directoryAcl.SetSecurityDescriptorSddlForm(expectedDirectory, access);
-            directory.SetAccessControl(directoryAcl);
+            Restore(directory, expectedDirectory);
             if (File.Exists(stage.FullName)) Restore(stage, expectedFile);
             if (File.Exists(target.FullName)) Restore(target, expectedTarget);
         }
 
-        bool aclRestored = directory.GetAccessControl(AccessControlSections.Access)
-            .GetSecurityDescriptorSddlForm(AccessControlSections.Access) == expectedDirectory &&
-            (!File.Exists(stage.FullName) || stage.GetAccessControl(access).GetSecurityDescriptorSddlForm(access) == expectedFile) &&
-            (!File.Exists(target.FullName) || target.GetAccessControl(access).GetSecurityDescriptorSddlForm(access) == expectedTarget);
+        var restoredDirectory = Read(directory);
+        var restoredFile = File.Exists(stage.FullName) ? Read(stage) : null;
+        var restoredTarget = File.Exists(target.FullName) ? Read(target) : null;
+        var aclStates = new {
+            directory = new { created = Describe(createdDirectory), baseline = Describe(expectedDirectory), restored = Describe(restoredDirectory) },
+            stage = new { created = Describe(createdFile), baseline = Describe(expectedFile), restored = Describe(restoredFile) },
+            target = new { created = Describe(createdTarget), baseline = Describe(expectedTarget), restored = Describe(restoredTarget) }
+        };
+        bool aclRestored = restoredDirectory == expectedDirectory
+            && (restoredFile is null || restoredFile == expectedFile)
+            && (restoredTarget is null || restoredTarget == expectedTarget);
         if (!aclRestored) failures.Add("Disposable fixture failed to restore its original DACL");
         int recoveryError = 0;
         if (moveError != 0)
@@ -82,14 +92,37 @@ internal static class AccessComparison
         }
         bool recovered = recoveryError == 0 && File.Exists(target.FullName) && File.ReadAllBytes(target.FullName).SequenceEqual(complete);
         if (!recovered) failures.Add("Complete staged bytes could not be published after restoring the fixture DACL");
-        return new { allowParentDelete, targetExists, originalOpen, reservedOpen, leaseGranted, moveError, waits, intact, aclRestored, recoveryError, recovered };
+        return new { allowParentDelete, targetExists, originalOpen, reservedOpen, leaseGranted, moveError, waits, intact, aclRestored, aclStates, recoveryError, recovered };
     }
 
-    private static void Restore(FileInfo file, string original)
+    private static string Read(FileSystemInfo file) => (file is DirectoryInfo directory
+        ? (FileSystemSecurity)directory.GetAccessControl(AccessControlSections.Access)
+        : ((FileInfo)file).GetAccessControl(AccessControlSections.Access)).GetSecurityDescriptorSddlForm(AccessControlSections.Access);
+
+    private static void Restore(FileSystemInfo file, string original)
     {
-        var descriptor = file.GetAccessControl(AccessControlSections.Access);
-        descriptor.SetSecurityDescriptorSddlForm(original, AccessControlSections.Access);
-        file.SetAccessControl(descriptor);
+        if (file is DirectoryInfo directory)
+        {
+            var descriptor = new DirectorySecurity();
+            descriptor.SetSecurityDescriptorSddlForm(original, AccessControlSections.Access);
+            directory.SetAccessControl(descriptor);
+        }
+        else
+        {
+            var descriptor = new FileSecurity();
+            descriptor.SetSecurityDescriptorSddlForm(original, AccessControlSections.Access);
+            ((FileInfo)file).SetAccessControl(descriptor);
+        }
+    }
+
+    private static object? Describe(string? sddl)
+    {
+        if (sddl is null) return null;
+        var descriptor = new RawSecurityDescriptor(sddl);
+        var rules = descriptor.DiscretionaryAcl ?? throw new InvalidDataException("The synthetic fixture requires a DACL.");
+        var data = new byte[rules.BinaryLength];
+        rules.GetBinaryForm(data, 0);
+        return new { control = descriptor.ControlFlags.ToString(), count = rules.Count, orderedRulesSha256 = Convert.ToHexString(SHA256.HashData(data)) };
     }
 
     private static int OpenError(string path, uint access)
