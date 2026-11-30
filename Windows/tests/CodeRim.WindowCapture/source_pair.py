@@ -16,6 +16,7 @@ from pathlib import Path
 FILES = Path("Windows/src/CodeRim.Windows/Views")
 HERE = Path(__file__).resolve().parent
 SESSION_END = "windows-analytics-session-list-end"
+DENSE_TIMELINE = "windows-analytics-dense-timeline"
 VIEWS = (
     "normal-general", "normal-notch", "normal-providers", "normal-codex", "normal-diagnostics", "normal-about",
     "min-dark-general", "min-dark-usage", "min-dark-providers", "min-dark-notch",
@@ -23,6 +24,7 @@ VIEWS = (
     "analytics-selected", "session-detail",
     "windows-analytics-project-list-end", "windows-analytics-session-list-end", "windows-analytics-session-list-wide",
     "windows-analytics-task-titles", "windows-analytics-project-titles",
+    DENSE_TIMELINE,
 )
 
 
@@ -45,6 +47,7 @@ def prepare(source, work, rust_library):
         shutil.copy2(source / "Rust/THIRD-PARTY-NOTICES.txt", isolated / "Rust")
     views = isolated / FILES
     shutil.copy2(HERE.parents[1] / "src/CodeRim.Windows/Views/NativeSmoke.Compositor.cs", views)
+    shutil.copy2(HERE.parents[1] / "src/CodeRim.Windows/Views/NativeSmoke.DenseTimeline.cs", views)
     shutil.copy2(HERE / "SourceViews.fixture", views / "NativeSmoke.ControlledViews.cs")
     # Match the original preview event times (images, sessions and quota resets).
     # Only the isolated source's synthetic seed receives this clock.
@@ -388,9 +391,10 @@ def main():
     candidates, errors["viewsCandidate"] = run("candidate", root / "candidate", probe, seed_clock)
     views = {view: compare(root, Path("views") / view, releases[view], candidates[view]) for view in VIEWS}
     for version in ("release", "candidate"):
-        sample = views[SESSION_END][version]
-        if sample.get("independent", {}).get("bgraSha256"):
-            save_owned_png(root / version / "views" / SESSION_END, sample, args.output.parent / SESSION_END / (version + ".png"))
+        for name in (SESSION_END, DENSE_TIMELINE):
+            sample = views[name][version]
+            if sample.get("independent", {}).get("bgraSha256"):
+                save_owned_png(root / version / "views" / name, sample, args.output.parent / name / (version + ".png"))
     routes = {}
     for version in ("release", "candidate"):
         path = root / version / "views/switch-route.json"

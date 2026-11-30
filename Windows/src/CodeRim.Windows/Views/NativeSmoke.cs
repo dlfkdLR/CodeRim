@@ -467,6 +467,7 @@ internal static partial class NativeSmoke
         await SettingsAnalyticsRegression(store, settings, directory);
         await AnalyticsRegression(store, settings, directory);
         await AnalyticsStateRegression(store, settings, directory);
+        await DenseTimelineRegression(store, settings, directory);
         await ChartRefreshRegression(store, settings, directory);
         await AnalyticsDetailsRegression(store, settings, directory);
         await ClaudeAgentUsageRegression(store, settings, directory);

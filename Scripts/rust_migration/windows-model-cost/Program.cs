@@ -3,6 +3,11 @@ using System.Text.Json;
 using CodeRim.Core.Domain;
 using CodeRim.Core.Services;
 
+if (args[0] is "timeline-states" or "timeline-cost")
+{
+    Console.WriteLine(JsonSerializer.Serialize(args[0] == "timeline-cost" ? TimelineBuckets.Cost() : TimelineBuckets.States(args[1])));
+    return;
+}
 var ledger = new UsageRepository(args[1]);
 var day = new DateTimeOffset(2026, 11, 20, 0, 0, 0, TimeSpan.Zero);
 string[] models = ["gpt-6-astra", "gpt-5.6", "unknown-사용량", "gpt-5.6-sol", "gpt-5.5", "gpt-4o", "e\u0301", "é"];

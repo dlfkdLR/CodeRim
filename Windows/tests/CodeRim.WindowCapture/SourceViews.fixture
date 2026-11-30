@@ -112,6 +112,13 @@ internal static partial class NativeSmoke
             accountWindow.Close();
             await AnalyticsListsRegression(store, settings, directory);
             await AnalyticsLabelsRegression(store, settings, directory);
+            await DenseTimelineRegression(store, settings, directory, async window =>
+            {
+                var target = Path.Combine(directory, "windows-analytics-dense-timeline");
+                window.Activate();
+                await Idle();
+                await OfferCompositorWindow(window, target);
+            });
         }
         finally
         {
