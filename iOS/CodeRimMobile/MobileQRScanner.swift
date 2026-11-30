@@ -15,8 +15,7 @@ struct MobileQRScanner: View {
         NavigationStack {
             VStack(spacing: 18) {
                 if DataScannerViewController.isSupported, DataScannerViewController.isAvailable {
-                    LiveScanner { text in
-                        guard let link = MobilePairingLink(text) else { invalid = true; return }
+                    LiveScanner { link in
                         dismiss(); onLink(link)
                     }
                     .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -58,7 +57,7 @@ struct MobileQRScanner: View {
 }
 
 private struct LiveScanner: UIViewControllerRepresentable {
-    let onCode: (String) -> Void
+    let onLink: (MobilePairingLink) -> Void
     func makeUIViewController(context: Context) -> DataScannerViewController {
         let scanner = DataScannerViewController(recognizedDataTypes: [.barcode(symbologies: [.qr])],
             qualityLevel: .balanced, isHighlightingEnabled: true)
@@ -67,17 +66,17 @@ private struct LiveScanner: UIViewControllerRepresentable {
         return scanner
     }
     func updateUIViewController(_ controller: DataScannerViewController, context: Context) {}
-    func makeCoordinator() -> Coordinator { Coordinator(onCode: onCode) }
+    func makeCoordinator() -> Coordinator { Coordinator(onLink: onLink) }
     static func dismantleUIViewController(_ controller: DataScannerViewController, coordinator: Coordinator) { controller.stopScanning() }
 
     final class Coordinator: NSObject, DataScannerViewControllerDelegate {
-        let onCode: (String) -> Void
+        let onLink: (MobilePairingLink) -> Void
         private var delivered = false
-        init(onCode: @escaping (String) -> Void) { self.onCode = onCode }
+        init(onLink: @escaping (MobilePairingLink) -> Void) { self.onLink = onLink }
         func dataScanner(_ scanner: DataScannerViewController, didAdd items: [RecognizedItem], allItems: [RecognizedItem]) {
             for case .barcode(let code) in items {
-                guard !delivered, let text = code.payloadStringValue, MobilePairingLink(text) != nil else { continue }
-                delivered = true; onCode(text); return
+                guard !delivered, let text = code.payloadStringValue, let link = MobilePairingLink(text) else { continue }
+                delivered = true; onLink(link); return
             }
         }
     }

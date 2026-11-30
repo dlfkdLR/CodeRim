@@ -326,13 +326,30 @@ public struct MobilePairingLink: Equatable, Sendable {
 
     public init?(_ text: String) {
         guard text.utf8.count <= 512 else { return nil }
+        #if CODERIM_RUST_MOBILE_FROM_SOURCE
+        var payload = text
+        guard let link = payload.withUTF8({ bytes -> Self? in
+            let fields = cr_mobile_pairing_fields(bytes.baseAddress, bytes.count)
+            guard fields.relay_start != 0 else { return nil }
+            let relayEnd = Int(fields.relay_end), idEnd = Int(fields.id_end)
+            let address = String(decoding: bytes[Int(fields.relay_start)..<relayEnd], as: UTF8.self)
+            guard address == address.trimmingCharacters(in: .whitespacesAndNewlines),
+                  let endpoint = try? MobileRelayClient.validatedEndpoint(address) else { return nil }
+            let id = String(decoding: bytes[(relayEnd + 1)..<idEnd], as: UTF8.self)
+            let secret = String(decoding: bytes[(idEnd + 1)...], as: UTF8.self)
+            return Self(relay: endpoint, id: id, secret: secret)
+        }) else { return nil }
+        self = link
+        #else
         let fields = text.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
         guard fields.count == 4, fields[0] == "CODERIM-PAIR-1",
               fields[1] == fields[1].trimmingCharacters(in: .whitespacesAndNewlines),
               let relay = try? MobileRelayClient.validatedEndpoint(fields[1]),
               Self.token(fields[2]), Self.token(fields[3]) else { return nil }
         self.init(relay: relay, id: fields[2], secret: fields[3])
+        #endif
     }
+    #if !CODERIM_RUST_MOBILE_FROM_SOURCE
     private static func token(_ value: String) -> Bool {
         (16...64).contains(value.count) && value.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-" || $0 == "_") }
     }

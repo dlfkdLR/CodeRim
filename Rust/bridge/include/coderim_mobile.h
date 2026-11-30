@@ -22,6 +22,10 @@ typedef struct {
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* UTF-8 byte offsets for relay, ID and secret in a CodeRim pairing payload.
+   A zero relay_start means invalid. The input is borrowed for this call only. */
+typedef struct { uint16_t relay_start, relay_end, id_end; } cr_mobile_pairing_ranges;
+cr_mobile_pairing_ranges cr_mobile_pairing_fields(const uint8_t *data, size_t length);
 #if defined(__APPLE__)
 /* Alternating CFString names and IDs. A nonempty query matches in the given locale.
    Output has room for one index per pair. Returns SIZE_MAX for an invalid buffer. */
