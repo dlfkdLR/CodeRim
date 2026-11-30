@@ -1,0 +1,836 @@
+{
+  "product": "27b6fd6e09b6de472f50b7bf13bb5da0b2bca888",
+  "packetDigest": "691dbfdac7da103022e6196cb7a051317f327b487bfaba17c5d595a8cb2ec1aa",
+  "formalDecision": "INCONCLUSIVE",
+  "independent": {
+    "product": "27b6fd6e09b6de472f50b7bf13bb5da0b2bca888",
+    "packet": "691dbfdac7da103022e6196cb7a051317f327b487bfaba17c5d595a8cb2ec1aa",
+    "packetFileSHA256": "83b64cf07d41f78c16b5eb8ad4d18f31b5bbf08ef50b6b10c8e9cef3956bb367",
+    "native": "ASan arm64 C consumer loaded previous and frozen candidate dylibs concurrently and validated all 7 rows, 2 non-null empty separators, optional shortcut display and UTF8 ellipses byte-for-byte. 8 threads \u00d7 4,096 table fetches, 229,376 rows compared to prior and new indexed entry point and public labels; stable addresses, optional null count, guard words around count and out-of-range sentinels including UINT32_MAX. No pointer used after library unload.",
+    "managed": "Actual .NET 10 UsageCore ARM64 Darwin copied strings, 1,024 parallel reads including forced GC and state transition calls for opening, closing and disposal.",
+    "hostCode": "TrayIconHost uses WinForms ContextMenuStrip. The local items array contains all seven prepared controls, in original order. Each nonseparator receives its original Action delegate and ShortcutKeys before Menu.Items.AddRange(items). Notch/update references are to the same controls. From assigning those references onward the candidate and predecessor source bytes are identical, including Opening, Opened, MouseClick, callbacks, and disposal. Menu is not externally published as the NotifyIcon context menu until after AddRange. WinForms item parenting/notifications were not exercised on a native Windows desktop.",
+    "result": "PASS table ABI, legacy API and managed lifetime; host source reviewed. Native Windows behavior and performance unmeasured in this independent check.",
+    "hashes": {
+      "peer/table.c": "0bf3f08d44597f06bcfa2c4e228762c6f33851d090b04cfac5e40c124e0fb406",
+      "peer/table.log": "b334c6f3393539359b38a8f59ee1201ecd852a168cd481b32891a06b08c3b642",
+      "peer/managed/Program.cs": "3e993db684dbef13ba002e3bec0044945b787b676cbbe706fccbd4f2cc4cfe02",
+      "peer/managed.log": "49713fdf61d945d26a1f14afbb7ea286740c9f571472ed2ed2b405a8904f80eb",
+      "target/release/libcoderim_accounting_bridge.dylib": "3e78651ca6e2b75fe69c48a9a6fda6932e8530a6483a12676da1eb4ea6aeafc1",
+      "native-prior/bin/TrayProbe/release/libcoderim_accounting_bridge.dylib": "7bc21583eb455f987166b2fc67bb7b8e062f5996580baab668704747eb7ccb89",
+      "portable-candidate/bin/TrayStartup/release/CodeRim.UsageCore.dll": "bb8e6730da561919e7c2fa62168fea2e0fbdc9344d5f7b2343779c757f243d07"
+    }
+  },
+  "metadataPreviousAndCandidate": {
+    "medians": {
+      "prior": {
+        "cold": {
+          "commandUs": 3736.5,
+          "commandBytes": 2680,
+          "stateUs": 191.8,
+          "stateBytes": 424
+        },
+        "history": {
+          "commandUs": 1408.3,
+          "commandBytes": 1520,
+          "stateUs": 173.2,
+          "stateBytes": 424
+        }
+      },
+      "candidate": {
+        "cold": {
+          "commandUs": 3480.6,
+          "commandBytes": 2224,
+          "stateUs": 135.6,
+          "stateBytes": 432
+        },
+        "history": {
+          "commandUs": 1202.5,
+          "commandBytes": 1064,
+          "stateUs": 106.2,
+          "stateBytes": 432
+        }
+      }
+    },
+    "samples": {
+      "prior": {
+        "cold": [
+          {
+            "commandUs": 5606.8,
+            "commandBytes": 2680,
+            "stateUs": 186.5,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 3736.5,
+            "commandBytes": 2680,
+            "stateUs": 185.2,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 3668.7,
+            "commandBytes": 2680,
+            "stateUs": 179.8,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 3758.7,
+            "commandBytes": 2680,
+            "stateUs": 191.8,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 3887.1,
+            "commandBytes": 2680,
+            "stateUs": 208.5,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 3559.9,
+            "commandBytes": 2680,
+            "stateUs": 178.8,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 3555.7,
+            "commandBytes": 2680,
+            "stateUs": 186.5,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 3718.5,
+            "commandBytes": 2680,
+            "stateUs": 190.6,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 3708.1,
+            "commandBytes": 2680,
+            "stateUs": 200,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 3735.9,
+            "commandBytes": 2680,
+            "stateUs": 202.8,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 3607.2,
+            "commandBytes": 2680,
+            "stateUs": 179.5,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 3834.7,
+            "commandBytes": 2680,
+            "stateUs": 208.2,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 3782.7,
+            "commandBytes": 2680,
+            "stateUs": 203.6,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 4436.8,
+            "commandBytes": 2680,
+            "stateUs": 230.7,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 3990.5,
+            "commandBytes": 2680,
+            "stateUs": 228.5,
+            "stateBytes": 424
+          }
+        ],
+        "history": [
+          {
+            "commandUs": 1404,
+            "commandBytes": 1520,
+            "stateUs": 168,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 1427.4,
+            "commandBytes": 1520,
+            "stateUs": 173.2,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 1418.9,
+            "commandBytes": 1520,
+            "stateUs": 178.3,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 1396.6,
+            "commandBytes": 1520,
+            "stateUs": 171.4,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 1379.5,
+            "commandBytes": 1520,
+            "stateUs": 174,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 1364.1,
+            "commandBytes": 1520,
+            "stateUs": 170.5,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 1407.2,
+            "commandBytes": 1520,
+            "stateUs": 170.6,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 1482.6,
+            "commandBytes": 1520,
+            "stateUs": 178.5,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 1547.8,
+            "commandBytes": 1520,
+            "stateUs": 180.8,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 1425.4,
+            "commandBytes": 1520,
+            "stateUs": 170.3,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 1370.9,
+            "commandBytes": 1520,
+            "stateUs": 171.6,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 1408.3,
+            "commandBytes": 1520,
+            "stateUs": 177.1,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 2078.3,
+            "commandBytes": 1520,
+            "stateUs": 229.2,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 1443.7,
+            "commandBytes": 1520,
+            "stateUs": 172,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 1389,
+            "commandBytes": 1520,
+            "stateUs": 186.3,
+            "stateBytes": 424
+          }
+        ]
+      },
+      "candidate": {
+        "cold": [
+          {
+            "commandUs": 387538,
+            "commandBytes": 2224,
+            "stateUs": 195.5,
+            "stateBytes": 432
+          },
+          {
+            "commandUs": 3516.1,
+            "commandBytes": 2224,
+            "stateUs": 123.6,
+            "stateBytes": 432
+          },
+          {
+            "commandUs": 3403.4,
+            "commandBytes": 2224,
+            "stateUs": 123.7,
+            "stateBytes": 432
+          },
+          {
+            "commandUs": 3684.4,
+            "commandBytes": 2224,
+            "stateUs": 147.2,
+            "stateBytes": 432
+          },
+          {
+            "commandUs": 3476,
+            "commandBytes": 2224,
+            "stateUs": 141.5,
+            "stateBytes": 432
+          },
+          {
+            "commandUs": 3416.8,
+            "commandBytes": 2224,
+            "stateUs": 127,
+            "stateBytes": 432
+          },
+          {
+            "commandUs": 3480.6,
+            "commandBytes": 2224,
+            "stateUs": 138.4,
+            "stateBytes": 432
+          },
+          {
+            "commandUs": 3473,
+            "commandBytes": 2224,
+            "stateUs": 135.6,
+            "stateBytes": 432
+          },
+          {
+            "commandUs": 3354.4,
+            "commandBytes": 2224,
+            "stateUs": 125.8,
+            "stateBytes": 432
+          },
+          {
+            "commandUs": 3436.3,
+            "commandBytes": 2224,
+            "stateUs": 131,
+            "stateBytes": 432
+          },
+          {
+            "commandUs": 3567.4,
+            "commandBytes": 2224,
+            "stateUs": 147.7,
+            "stateBytes": 432
+          },
+          {
+            "commandUs": 3530.7,
+            "commandBytes": 2224,
+            "stateUs": 132.1,
+            "stateBytes": 432
+          },
+          {
+            "commandUs": 3779.6,
+            "commandBytes": 2224,
+            "stateUs": 170.5,
+            "stateBytes": 432
+          },
+          {
+            "commandUs": 3390.1,
+            "commandBytes": 2224,
+            "stateUs": 126.4,
+            "stateBytes": 432
+          },
+          {
+            "commandUs": 4112.7,
+            "commandBytes": 2224,
+            "stateUs": 204.7,
+            "stateBytes": 432
+          }
+        ],
+        "history": [
+          {
+            "commandUs": 1169.8,
+            "commandBytes": 1064,
+            "stateUs": 107.8,
+            "stateBytes": 432
+          },
+          {
+            "commandUs": 1277.8,
+            "commandBytes": 1064,
+            "stateUs": 123.8,
+            "stateBytes": 432
+          },
+          {
+            "commandUs": 1200.2,
+            "commandBytes": 1064,
+            "stateUs": 102.2,
+            "stateBytes": 432
+          },
+          {
+            "commandUs": 1246.1,
+            "commandBytes": 1064,
+            "stateUs": 107.3,
+            "stateBytes": 432
+          },
+          {
+            "commandUs": 1196.8,
+            "commandBytes": 1064,
+            "stateUs": 105.5,
+            "stateBytes": 432
+          },
+          {
+            "commandUs": 1174.5,
+            "commandBytes": 1064,
+            "stateUs": 100.6,
+            "stateBytes": 432
+          },
+          {
+            "commandUs": 1202.5,
+            "commandBytes": 1064,
+            "stateUs": 109.9,
+            "stateBytes": 432
+          },
+          {
+            "commandUs": 1193.2,
+            "commandBytes": 1064,
+            "stateUs": 106.2,
+            "stateBytes": 432
+          },
+          {
+            "commandUs": 1180.6,
+            "commandBytes": 1064,
+            "stateUs": 102.7,
+            "stateBytes": 432
+          },
+          {
+            "commandUs": 1209.8,
+            "commandBytes": 1064,
+            "stateUs": 100.6,
+            "stateBytes": 432
+          },
+          {
+            "commandUs": 1276,
+            "commandBytes": 1064,
+            "stateUs": 121.5,
+            "stateBytes": 432
+          },
+          {
+            "commandUs": 1231,
+            "commandBytes": 1064,
+            "stateUs": 100.8,
+            "stateBytes": 432
+          },
+          {
+            "commandUs": 2526.3,
+            "commandBytes": 1064,
+            "stateUs": 266.6,
+            "stateBytes": 432
+          },
+          {
+            "commandUs": 1309.7,
+            "commandBytes": 1064,
+            "stateUs": 119.1,
+            "stateBytes": 432
+          },
+          {
+            "commandUs": 1158.7,
+            "commandBytes": 1064,
+            "stateUs": 102,
+            "stateBytes": 432
+          }
+        ]
+      }
+    }
+  },
+  "metadataManagedAndPrevious": {
+    "medians": {
+      "fallback": {
+        "cold": {
+          "commandUs": 242.5,
+          "commandBytes": 248,
+          "stateUs": 62,
+          "stateBytes": 0
+        },
+        "history": {
+          "commandUs": 193.6,
+          "commandBytes": 248,
+          "stateUs": 56.2,
+          "stateBytes": 0
+        }
+      },
+      "prior": {
+        "cold": {
+          "commandUs": 3720.2,
+          "commandBytes": 2680,
+          "stateUs": 188.3,
+          "stateBytes": 424
+        },
+        "history": {
+          "commandUs": 1426.7,
+          "commandBytes": 1520,
+          "stateUs": 173.8,
+          "stateBytes": 424
+        }
+      }
+    },
+    "samples": {
+      "fallback": {
+        "cold": [
+          {
+            "commandUs": 434.5,
+            "commandBytes": 248,
+            "stateUs": 69.5,
+            "stateBytes": 0
+          },
+          {
+            "commandUs": 240.5,
+            "commandBytes": 248,
+            "stateUs": 59.7,
+            "stateBytes": 0
+          },
+          {
+            "commandUs": 227,
+            "commandBytes": 248,
+            "stateUs": 59.4,
+            "stateBytes": 0
+          },
+          {
+            "commandUs": 239.2,
+            "commandBytes": 248,
+            "stateUs": 64.6,
+            "stateBytes": 0
+          },
+          {
+            "commandUs": 249.2,
+            "commandBytes": 248,
+            "stateUs": 62.1,
+            "stateBytes": 0
+          },
+          {
+            "commandUs": 241.9,
+            "commandBytes": 248,
+            "stateUs": 62,
+            "stateBytes": 0
+          },
+          {
+            "commandUs": 251.2,
+            "commandBytes": 248,
+            "stateUs": 61.6,
+            "stateBytes": 0
+          },
+          {
+            "commandUs": 245.8,
+            "commandBytes": 248,
+            "stateUs": 61.1,
+            "stateBytes": 0
+          },
+          {
+            "commandUs": 242.5,
+            "commandBytes": 248,
+            "stateUs": 61.6,
+            "stateBytes": 0
+          },
+          {
+            "commandUs": 237.3,
+            "commandBytes": 248,
+            "stateUs": 64.6,
+            "stateBytes": 0
+          },
+          {
+            "commandUs": 239.7,
+            "commandBytes": 248,
+            "stateUs": 64.3,
+            "stateBytes": 0
+          },
+          {
+            "commandUs": 248.3,
+            "commandBytes": 248,
+            "stateUs": 61.5,
+            "stateBytes": 0
+          },
+          {
+            "commandUs": 244.7,
+            "commandBytes": 248,
+            "stateUs": 65.1,
+            "stateBytes": 0
+          },
+          {
+            "commandUs": 229.8,
+            "commandBytes": 248,
+            "stateUs": 59,
+            "stateBytes": 0
+          },
+          {
+            "commandUs": 248.3,
+            "commandBytes": 248,
+            "stateUs": 65.4,
+            "stateBytes": 0
+          }
+        ],
+        "history": [
+          {
+            "commandUs": 393.5,
+            "commandBytes": 248,
+            "stateUs": 108.8,
+            "stateBytes": 0
+          },
+          {
+            "commandUs": 184.8,
+            "commandBytes": 248,
+            "stateUs": 52.1,
+            "stateBytes": 0
+          },
+          {
+            "commandUs": 201.8,
+            "commandBytes": 248,
+            "stateUs": 59.2,
+            "stateBytes": 0
+          },
+          {
+            "commandUs": 189.9,
+            "commandBytes": 248,
+            "stateUs": 55,
+            "stateBytes": 0
+          },
+          {
+            "commandUs": 193.5,
+            "commandBytes": 248,
+            "stateUs": 56.2,
+            "stateBytes": 0
+          },
+          {
+            "commandUs": 313.4,
+            "commandBytes": 248,
+            "stateUs": 117.3,
+            "stateBytes": 0
+          },
+          {
+            "commandUs": 196.3,
+            "commandBytes": 248,
+            "stateUs": 58.5,
+            "stateBytes": 0
+          },
+          {
+            "commandUs": 181.1,
+            "commandBytes": 248,
+            "stateUs": 54.7,
+            "stateBytes": 0
+          },
+          {
+            "commandUs": 189.3,
+            "commandBytes": 248,
+            "stateUs": 57.6,
+            "stateBytes": 0
+          },
+          {
+            "commandUs": 177.3,
+            "commandBytes": 248,
+            "stateUs": 50.9,
+            "stateBytes": 0
+          },
+          {
+            "commandUs": 174.7,
+            "commandBytes": 248,
+            "stateUs": 53,
+            "stateBytes": 0
+          },
+          {
+            "commandUs": 196.9,
+            "commandBytes": 248,
+            "stateUs": 55.5,
+            "stateBytes": 0
+          },
+          {
+            "commandUs": 193.6,
+            "commandBytes": 248,
+            "stateUs": 56.1,
+            "stateBytes": 0
+          },
+          {
+            "commandUs": 198.8,
+            "commandBytes": 248,
+            "stateUs": 58.5,
+            "stateBytes": 0
+          },
+          {
+            "commandUs": 199.9,
+            "commandBytes": 248,
+            "stateUs": 57.5,
+            "stateBytes": 0
+          }
+        ]
+      },
+      "prior": {
+        "cold": [
+          {
+            "commandUs": 244256.6,
+            "commandBytes": 2680,
+            "stateUs": 255.4,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 3454.1,
+            "commandBytes": 2680,
+            "stateUs": 179.5,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 3608.6,
+            "commandBytes": 2680,
+            "stateUs": 180.2,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 3700.7,
+            "commandBytes": 2680,
+            "stateUs": 193,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 4251.1,
+            "commandBytes": 2680,
+            "stateUs": 221.4,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 3472.4,
+            "commandBytes": 2680,
+            "stateUs": 175.2,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 3872.1,
+            "commandBytes": 2680,
+            "stateUs": 197.6,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 3476.8,
+            "commandBytes": 2680,
+            "stateUs": 175.8,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 3720.2,
+            "commandBytes": 2680,
+            "stateUs": 185.6,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 3529.9,
+            "commandBytes": 2680,
+            "stateUs": 183.5,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 3431,
+            "commandBytes": 2680,
+            "stateUs": 182.8,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 3771.9,
+            "commandBytes": 2680,
+            "stateUs": 196.8,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 4005.8,
+            "commandBytes": 2680,
+            "stateUs": 203,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 3878.6,
+            "commandBytes": 2680,
+            "stateUs": 202.4,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 3822.4,
+            "commandBytes": 2680,
+            "stateUs": 188.3,
+            "stateBytes": 424
+          }
+        ],
+        "history": [
+          {
+            "commandUs": 1451,
+            "commandBytes": 1520,
+            "stateUs": 167.5,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 1459.2,
+            "commandBytes": 1520,
+            "stateUs": 173.2,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 1387.6,
+            "commandBytes": 1520,
+            "stateUs": 169,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 1435.5,
+            "commandBytes": 1520,
+            "stateUs": 174.3,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 1408.9,
+            "commandBytes": 1520,
+            "stateUs": 169.9,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 1446.8,
+            "commandBytes": 1520,
+            "stateUs": 170,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 1422.7,
+            "commandBytes": 1520,
+            "stateUs": 175.5,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 1430.7,
+            "commandBytes": 1520,
+            "stateUs": 175.4,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 1379.8,
+            "commandBytes": 1520,
+            "stateUs": 173.2,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 1306.7,
+            "commandBytes": 1520,
+            "stateUs": 160.5,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 1426.7,
+            "commandBytes": 1520,
+            "stateUs": 183.1,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 1401.4,
+            "commandBytes": 1520,
+            "stateUs": 175,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 1732.2,
+            "commandBytes": 1520,
+            "stateUs": 309.7,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 1417.7,
+            "commandBytes": 1520,
+            "stateUs": 173.8,
+            "stateBytes": 424
+          },
+          {
+            "commandUs": 1487.5,
+            "commandBytes": 1520,
+            "stateUs": 176.9,
+            "stateBytes": 424
+          }
+        ]
+      }
+    }
+  },
+  "scope": "Native macOS arm64 managed policy initialization only. Every condition used 15 alternating fresh processes. WinForms constructor and first Paint run separately on Windows. Comparison fallback is the managed implementation of the command table, not the public WinForms constructor."
+}
