@@ -1,6 +1,7 @@
 import AppKit
 #if CODERIM_RUST_ACCOUNTING
 import CCodeRimAccounting
+import CoreText
 #endif
 
 /// Reference-pixel measurements use the conversion in NotchDesign.
@@ -134,6 +135,44 @@ enum NotchLayout {
     /// Measure wrapping and round up to whole line boxes so multi-line error guidance is not clipped.
     static func bodyTextHeight(_ text: String) -> CGFloat {
         guard !text.isEmpty else { return cardBodyLineHeight }
+        #if CODERIM_RUST_ACCOUNTING
+        // Printing and offscreen drawing can supply their own graphics context.
+        // Only share the context-free measurements used during ordinary layout.
+        if NSGraphicsContext.current == nil,
+           let height = text.utf8.withContiguousStorageIfAvailable({ bytes -> CGFloat in
+               _ = observeTextEnvironment
+               var generation: UInt64 = 0
+               let cached = cr_notch_text_height(bytes.baseAddress, bytes.count, &generation)
+               if cached > 0 { return cached }
+               let measured = measureBodyText(text)
+               if generation != 0 {
+                   cr_notch_store_text_height(bytes.baseAddress, bytes.count, generation, measured)
+               }
+               return measured
+           }) {
+            return height
+        }
+        #endif
+        return measureBodyText(text)
+    }
+
+    #if CODERIM_RUST_ACCOUNTING
+    private static let observeTextEnvironment: Void = {
+        // The observers live for the lifetime of this process-wide, fixed-font cache.
+        let registered = Notification.Name(kCTFontManagerRegisteredFontsChangedNotification as String)
+        for name in [NSFont.fontSetChangedNotification, registered, NSLocale.currentLocaleDidChangeNotification,
+                     NSApplication.didChangeScreenParametersNotification] {
+            _ = NotificationCenter.default.addObserver(forName: name, object: nil, queue: nil) { _ in
+                cr_notch_clear_text_heights()
+            }
+        }
+        _ = DistributedNotificationCenter.default().addObserver(forName: registered, object: nil, queue: nil) { _ in
+            cr_notch_clear_text_heights()
+        }
+    }()
+    #endif
+
+    private static func measureBodyText(_ text: String) -> CGFloat {
         let bounds = (text as NSString).boundingRect(
             with: CGSize(width: cardTextWidth, height: .greatestFiniteMagnitude),
             options: [.usesLineFragmentOrigin, .usesFontLeading],
@@ -325,10 +364,10 @@ enum NotchLayout {
     /// Reserve half a tooltip beyond the first/last ring: height on vertical edges, width on horizontal
     /// edges. Scale notch margins only; tooltip text keeps its screen-point size.
     static func slack(for edge: NotchEdge,
-                      maxCardHeight: CGFloat = defaultMaxCardHeight,
+                      maxCardHeight: @autoclosure () -> CGFloat = defaultMaxCardHeight,
                       notchScale: CGFloat = 1) -> CGFloat {
         edge.isVertical
-            ? max(endSlack * notchScale, maxCardHeight / 2 + cardCorner)
+            ? max(endSlack * notchScale, maxCardHeight() / 2 + cardCorner)
             : max(endSlack * notchScale, cardWidth / 2 + cardCorner)
     }
 

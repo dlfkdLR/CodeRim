@@ -86,6 +86,8 @@ mod notch_interaction;
 #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux", test))]
 mod notch_path;
 #[cfg(any(target_os = "macos", test))]
+mod notch_text_height;
+#[cfg(any(target_os = "macos", test))]
 mod notch_viewport;
 #[cfg(any(target_os = "macos", test))]
 mod ollama_key;

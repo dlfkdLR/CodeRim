@@ -2,6 +2,7 @@
 #define CODERIM_NOTCH_PATH_H
 
 #include <stdint.h>
+#include <stddef.h>
 
 enum { CR_NOTCH_RIGHT, CR_NOTCH_LEFT, CR_NOTCH_TOP, CR_NOTCH_BOTTOM };
 enum { CR_NOTCH_MOVE, CR_NOTCH_LINE, CR_NOTCH_ARC_CW, CR_NOTCH_ARC_CCW, CR_NOTCH_CLOSE };
@@ -39,6 +40,11 @@ typedef struct {
     double status_height, block_height;
 } cr_card_content;
 double cr_notch_card_height(cr_card_metrics metrics, cr_card_content content);
+/* Borrow exact UTF-8 for this call. Zero height requests AppKit measurement.
+   An invalidation between a miss and publication discards the stale height. */
+double cr_notch_text_height(const uint8_t *text, size_t length, uint64_t *generation);
+void cr_notch_store_text_height(const uint8_t *text, size_t length, uint64_t generation, double height);
+void cr_notch_clear_text_heights(void);
 int32_t cr_notch_sessions_fitting(cr_card_metrics metrics, cr_card_content content, double budget, int32_t ceiling);
 
 /* Zero commands requests the native fallback. No caller-owned buffer is retained. */
