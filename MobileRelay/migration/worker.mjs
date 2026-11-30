@@ -12,6 +12,7 @@ import { wasmExpiryPolicy } from '../src/expiry.mjs';
 import { wasmSessionAccess } from '../src/session-access.mjs';
 import { wasmBudgetPolicy } from '../src/budget.mjs';
 import { wasmActivityRegistration } from '../src/activity-registration.mjs';
+import { wasmStarterSettlement } from '../src/starter-settlement.mjs';
 import { wasmActivityDelivery } from '../src/activity-delivery.mjs';
 
 export { default } from '../src/worker.mjs';
@@ -47,7 +48,10 @@ export class RelayObject extends ShippingRelayObject {
       return getExports().device_report(changed, received, seen, previousWindow, nextWindow, now);
     };
     this.relay.activitySessions = wasmActivitySessions(getExports);
-    if (env.CODERIM_RUST_PUSH_STARTER === '1') this.relay.starterPlan = wasmStarterPlan(getExports);
+    if (env.CODERIM_RUST_PUSH_STARTER === '1') {
+      this.relay.starterPlan = wasmStarterPlan(getExports);
+      this.relay.starterSettlement = wasmStarterSettlement(getExports);
+    }
     if (env.CODERIM_RUST_SNAPSHOT_READ === '1') this.relay.snapshotRead = snapshotRead;
   }
 }

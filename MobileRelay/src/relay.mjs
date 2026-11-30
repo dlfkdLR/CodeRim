@@ -1,4 +1,5 @@
-import { activityCommand, registerActivity, START_COOLDOWN, START_RETRY } from './activity-registration.mjs';
+import { activityCommand, registerActivity, START_COOLDOWN } from './activity-registration.mjs';
+import { settleStarter } from './starter-settlement.mjs';
 import { JSRateWindows, DENIED, INCREMENT } from './admission.mjs';
 import { digest, secret, sealPairingGrant, openPairingGrant } from './crypto.mjs';
 import { HTTPError, requireValue, preferences, sanitizeSnapshot, activityPayload, desktopState, navigate, selectProvider, selectDevice,
@@ -53,7 +54,6 @@ function deviceReport(changed, received, seen, previousWindow, nextWindow, now) 
   return (previousWindow !== nextWindow ? REPORT_DEADLINE : 0)
     | (now >= Math.max(received, seen) + previousWindow ? REPORT_TICK : 0);
 }
-const rejectedToken = result => result.status === 410 || (result.status === 400 && refusedUpdateToken(result.reason));
 const day = now => Math.floor(now / 86400);
 
 /**
@@ -516,9 +516,21 @@ export class Relay {
     let due = Infinity;
     const starts = [];
     const live = new Set((listedActivities ?? this.store.activities(owner)).filter(a => !a.data.ending).map(a => a.session));
-    for (const starter of this.store.starters(owner)) {
-      const authorization = this.store.one('SELECT * FROM sessions WHERE hash=?', starter.session);
-      if (!authorization || authorization.owner !== starter.owner || !this.store.validSession(authorization, 'mobile', now)) {
+    // Preparing the join costs more for an empty or single-phone pass. Remember
+    // only which scope had several rows. Every pass still reads the actual rows.
+    const scope = owner || null;
+    const joined = this.starterSettlement && this.largeStarterScope === scope;
+    const starters = joined ? this.store.starterSessions(owner) : this.store.starters(owner);
+    if (this.starterSettlement) {
+      if (starters.length >= 4) this.largeStarterScope = scope;
+      else if (joined) this.largeStarterScope = undefined;
+    }
+    const writes = this.store.writes;
+    for (const starter of starters) {
+      const useJoined = joined && this.store.writes === writes;
+      const login = useJoined ? starter : this.store.one('SELECT * FROM sessions WHERE hash=?', starter.session);
+      if (!login || (useJoined ? login.loginOwner : login.owner) !== starter.owner
+          || !this.store.validSession(login, 'mobile', now)) {
         this.store.run('DELETE FROM starters WHERE session=?', starter.session);
         continue;
       }
@@ -546,18 +558,6 @@ export class Relay {
       }
       starter.data.startedAt = now; this.store.saveStarter(starter);
       due = Math.min(due, now + START_COOLDOWN);
-      // A token registered while this start was in flight is left as it is, but still gets its turn:
-      // the pass returns when that token may be tried, so an alarm wakes the relay then.
-      const replaced = current => current ? Math.max(now + 1, (current.data.startedAt ?? 0) + START_COOLDOWN) : Infinity;
-      const retry = () => {
-        // Not refused, just not delivered: try again in a minute rather than after the full cooldown,
-        // and make sure something wakes the relay then.
-        const current = this.store.starter(starter.session);
-        if (current?.data.token !== starter.data.token) return replaced(current);
-        if (current.data.startedAt !== now) return Infinity;
-        current.data.startedAt = now - START_COOLDOWN + START_RETRY; this.store.saveStarter(current);
-        return now + START_RETRY;
-      };
       const session = state.sessions[0];
       const name = state.providers.find(p => p.id === session?.providerID)?.name ?? 'CodeRim';
       const payload = activityPayload(state, now, 'start', {
@@ -566,15 +566,8 @@ export class Relay {
       starts.push((async () => {
         try {
           const result = await this.push(starter.data.token, payload, { priority: 10 });
-          if (rejectedToken(result)) {
-            // Only the token APNs refused. The phone may have registered a new one while this was in flight.
-            const current = this.store.starter(starter.session);
-            if (current?.data.token !== starter.data.token) return replaced(current);
-            this.store.run('DELETE FROM starters WHERE session=? AND data=?', starter.session, JSON.stringify(starter.data));
-            return Infinity;
-          }
-          return result.status === 200 ? Infinity : retry();
-        } catch { return retry(); }
+          return settleStarter(this.store, starter, now, result, this.starterSettlement);
+        } catch { return settleStarter(this.store, starter, now, { status: 0 }, this.starterSettlement); }
       })());
     }
     return Math.min(due, ...await Promise.all(starts));

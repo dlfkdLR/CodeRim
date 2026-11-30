@@ -147,6 +147,15 @@ export class Store {
     return (owner ? this.sql.all('SELECT * FROM starters WHERE owner=?', owner) : this.sql.all('SELECT * FROM starters'))
       .map(r => ({ ...r, data: JSON.parse(r.data) }));
   }
+  // Read each starter and its matching login in the same SQLite statement. The
+  // caller rechecks the login after writes, including effects of restored triggers.
+  starterSessions(owner) {
+    const query = `SELECT a.*, s.owner AS loginOwner, s.role, s.expires
+      FROM starters a LEFT JOIN sessions s ON s.hash=a.session`;
+    const rows = owner ? this.sql.all(query + ' WHERE a.owner=? ORDER BY a.rowid', owner)
+      : this.sql.all(query + ' ORDER BY a.rowid');
+    return rows.map(row => ({ ...row, data: JSON.parse(row.data) }));
+  }
   starter(session) {
     const row = this.one('SELECT * FROM starters WHERE session=?', session);
     return row && { ...row, data: JSON.parse(row.data) };

@@ -27,3 +27,46 @@ pub extern "C" fn starter_plan(
         _ => SKIP,
     }
 }
+
+/// A completion applies only to the registration and attempt that sent it.
+/// The host has already finished a successful or removed registration.
+#[unsafe(no_mangle)]
+pub extern "C" fn starter_result(
+    status: u32,
+    refused: bool,
+    same_token: bool,
+    same_attempt: bool,
+) -> u32 {
+    if !same_token {
+        1 // Schedule the replacement.
+    } else if status == 410 || (status == 400 && refused) {
+        2 // Conditionally delete the refused registration.
+    } else if same_attempt {
+        3 // Rearm this attempt.
+    } else {
+        0
+    }
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn starter_time(
+    action: u32,
+    now: f64,
+    started: f64,
+    cooldown: f64,
+    retry: f64,
+) -> f64 {
+    match action {
+        0 => now - cooldown + retry,
+        1 => now + retry,
+        _ => {
+            let earliest = now + 1.0;
+            let replacement = started + cooldown;
+            if earliest.is_nan() || replacement.is_nan() {
+                f64::NAN
+            } else {
+                earliest.max(replacement)
+            }
+        }
+    }
+}
