@@ -28,6 +28,8 @@ mod claude_activity_file;
 mod claude_activity_tools;
 mod claude_json;
 #[cfg(target_os = "macos")]
+mod claude_limits_file;
+#[cfg(target_os = "macos")]
 mod claude_notch_tail;
 #[cfg(target_os = "macos")]
 mod claude_transcript_status;

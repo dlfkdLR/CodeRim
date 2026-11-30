@@ -23,6 +23,27 @@ impl<'de, T: Deserialize<'de>> Deserialize<'de> for Object<T> {
     }
 }
 
+#[cfg(any(target_os = "macos", test))]
+pub(super) struct CodableNumber(pub f64);
+
+#[cfg(any(target_os = "macos", test))]
+impl<'de> Deserialize<'de> for CodableNumber {
+    fn deserialize<D: Deserializer<'de>>(source: D) -> Result<Self, D::Error> {
+        let number = <&serde_json::value::RawValue>::deserialize(source)?.get();
+        // Foundation rejects underflow that Rust's parser can round to zero.
+        // A zero mantissa with an exponent can be resolved by Foundation itself.
+        if number.len() <= 32
+            && let Ok(n) = number.parse::<f64>()
+            && n.is_finite()
+            && (n != 0.0 || number.bytes().all(|b| matches!(b, b'-' | b'.' | b'0')))
+        {
+            Ok(Self(n))
+        } else {
+            Err(serde::de::Error::custom("Foundation number"))
+        }
+    }
+}
+
 // The stable decoder accepts Unicode, escapes, wide integers and fractional
 // measurements with Foundation-specific coercions. Restrict the document to
 // ordinary metadata numbers that both JSON implementations accept.

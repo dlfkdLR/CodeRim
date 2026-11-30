@@ -46,6 +46,7 @@ module CCodeRimAccounting {
     header "coderim_notch_viewport.h"
     header "coderim_notch_path.h"
     header "coderim_claude_json.h"
+    header "coderim_claude_limits_file.h"
     link "sqlite3"
     export *
 }

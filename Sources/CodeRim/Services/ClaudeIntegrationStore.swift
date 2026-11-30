@@ -1,11 +1,12 @@
 import Combine
 import ClaudeBridgeCore
 import Foundation
+#if CODERIM_RUST_ACCOUNTING
+import CCodeRimAccounting
+#endif
 
 @MainActor
 final class ClaudeIntegrationStore: ObservableObject {
-    private static let maximumFreshLimitAge: TimeInterval = 15 * 60
-
     @Published private(set) var isEnabled: Bool
     @Published private(set) var isConnected = false
     @Published private(set) var detectedAccount: ClaudeAccount?
@@ -243,10 +244,7 @@ final class ClaudeIntegrationStore: ObservableObject {
     }
 
     private func loadLimits() {
-        guard let data = try? Data(contentsOf: limitsURL, options: .mappedIfSafe),
-              data.count <= 131_072,
-              let bridgeSnapshot = try? ClaudeRateLimitCodec.decode(data)
-        else {
+        guard let bridgeSnapshot = readLimits() else {
             snapshot = nil
             status = .waitingForLimits
             statusMessage = "Use Claude Code once, then refresh"
@@ -266,17 +264,59 @@ final class ClaudeIntegrationStore: ObservableObject {
             return
         }
         let currentDate = now()
+        #if CODERIM_RUST_ACCOUNTING
+        let stale = cr_claude_limits_stale(currentDate.timeIntervalSinceReferenceDate,
+            bridgeSnapshot.fetchedAt.timeIntervalSinceReferenceDate,
+            bridgeSnapshot.sevenDay?.resetsAt?.timeIntervalSinceReferenceDate ?? .nan,
+            bridgeSnapshot.fiveHour?.resetsAt?.timeIntervalSinceReferenceDate ?? .nan)
+        #else
         let age = currentDate.timeIntervalSince(bridgeSnapshot.fetchedAt)
-        let resetHasPassed = windows.contains { window in
-            window.resetsAt.map { $0 <= currentDate } ?? false
-        }
-        if age > Self.maximumFreshLimitAge || age < -300 || resetHasPassed {
+        let stale = age > 900 || age < -300 || windows.contains { $0.resetsAt.map { $0 <= currentDate } ?? false }
+        #endif
+        if stale {
             status = .stale
             statusMessage = "Use Claude Code to update limits"
         } else {
             status = .ready
             statusMessage = "Claude limits updated"
         }
+    }
+
+    private func readLimits() -> ClaudeRateLimitSnapshot? {
+        #if CODERIM_RUST_ACCOUNTING
+        if limitsURL.isFileURL, (limitsURL.host ?? "").isEmpty, !limitsURL.path.utf8.contains(0) {
+            var output = CRClaudeLimitReading()
+            var decoded: ClaudeRateLimitSnapshot?
+            let result = withUnsafeMutablePointer(to: &decoded) { target in
+                limitsURL.withUnsafeFileSystemRepresentation { path in
+                    cr_read_claude_limit_file(path, &output, target) { context, bytes, count in
+                        guard let context, let bytes else { return }
+                        // Foundation handles future fields, duplicate keys and its other
+                        // Codable encodings using the bytes from the same open file.
+                        let data = Data(bytesNoCopy: UnsafeMutableRawPointer(mutating: bytes),
+                                        count: count, deallocator: .none)
+                        context.assumingMemoryBound(to: Optional<ClaudeRateLimitSnapshot>.self).pointee =
+                            try? ClaudeRateLimitCodec.decode(data)
+                    }
+                }
+            }
+            switch Int(result) {
+            case CR_CLAUDE_FILE_NATIVE:
+                func window(_ used: Double, _ reset: Double) -> ClaudeRateLimitWindow? {
+                    used.isNaN ? nil : ClaudeRateLimitWindow(usedPercentage: used,
+                        resetsAt: reset.isNaN ? nil : Date(timeIntervalSince1970: reset))
+                }
+                return ClaudeRateLimitSnapshot(fiveHour: window(output.five_hour_used, output.five_hour_reset),
+                    sevenDay: window(output.seven_day_used, output.seven_day_reset),
+                    fetchedAt: Date(timeIntervalSince1970: output.fetched))
+            case CR_CLAUDE_FILE_DECODED: return decoded
+            case CR_CLAUDE_FILE_MISSING: return nil
+            default: break
+            }
+        }
+        #endif
+        guard let data = try? Data(contentsOf: limitsURL, options: .mappedIfSafe), data.count <= 131_072 else { return nil }
+        return try? ClaudeRateLimitCodec.decode(data)
     }
 
     // Status-line install touches the settings file and byte-compares the bundled

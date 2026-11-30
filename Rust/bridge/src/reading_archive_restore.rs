@@ -1,28 +1,8 @@
 //! Decode the native last-good archive into borrowed rows. Future or uncommon
 //! Foundation encodings go through the app's Codable reader as a whole.
-use crate::json_compat::Object;
-use serde::{Deserialize, Deserializer, de::Error};
-use serde_json::value::RawValue;
+use crate::json_compat::{CodableNumber as Finite, Object};
+use serde::Deserialize;
 use std::{borrow::Cow, ffi::c_void, ptr, slice};
-
-struct Finite(f64);
-
-impl<'de> Deserialize<'de> for Finite {
-    fn deserialize<D: Deserializer<'de>>(source: D) -> Result<Self, D::Error> {
-        let number = <&RawValue>::deserialize(source)?.get();
-        // Foundation rejects underflow that Rust's parser can round to zero.
-        // A zero mantissa with an exponent can be resolved by Foundation itself.
-        if number.len() <= 32
-            && let Ok(n) = number.parse::<f64>()
-            && n.is_finite()
-            && (n != 0.0 || number.bytes().all(|b| matches!(b, b'-' | b'.' | b'0')))
-        {
-            Ok(Self(n))
-        } else {
-            Err(D::Error::custom("Foundation number"))
-        }
-    }
-}
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
