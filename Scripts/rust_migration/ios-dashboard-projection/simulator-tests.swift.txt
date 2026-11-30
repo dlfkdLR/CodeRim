@@ -1,0 +1,98 @@
+final class DashboardProjectionChecks: XCTestCase {
+    @MainActor
+    private func open(_ shape:String) -> XCUIApplication {
+        let app=XCUIApplication()
+        app.launchArguments=["--ui-settings","--ui-dashboard","-AppleLanguages","(en)","-AppleLocale","en_US"]
+        app.launchEnvironment["CODERIM_QA_DASHBOARD"]=shape
+        app.launch()
+        XCTAssertTrue(app.buttons["dashboard-showing"].waitForExistence(timeout:10))
+        return app
+    }
+    @MainActor
+    private func capture(_ name:String, _ app:XCUIApplication) {
+        let shot=XCTAttachment(screenshot:app.screenshot());shot.name=name;shot.lifetime = .keepAlways;add(shot)
+        var rows=[[String:Any]]()
+        for element in app.descendants(matching:.any).allElementsBoundByIndex {
+            guard [.staticText,.button,.other,.navigationBar].contains(element.elementType) else {continue}
+            let label=element.label
+            guard !label.isEmpty || !element.identifier.isEmpty else {continue}
+            let f=element.frame
+            rows.append(["type":element.elementType.rawValue,"id":element.identifier,"label":label,
+                         "frame":[f.minX,f.minY,f.width,f.height].map{($0*2).rounded()/2},"selected":element.isSelected])
+        }
+        let ax=XCTAttachment(data:try! JSONSerialization.data(withJSONObject:rows,options:[.sortedKeys]),uniformTypeIdentifier:"public.json")
+        ax.name=name+"-accessibility";ax.lifetime = .keepAlways;add(ax)
+    }
+    @MainActor
+    func testCatalogAndFocusChanges() {
+        let app=open("waiting")
+        capture("waiting-top",app)
+        app.swipeUp()
+        XCTAssertTrue(app.descendants(matching:.any).matching(NSPredicate(format:"label CONTAINS %@", "첫 서비스")).firstMatch.exists)
+        capture("waiting-tasks",app)
+        app.swipeDown()
+        app.buttons["dashboard-computer-picker"].tap()
+        XCTAssertTrue(app.buttons["show-device-pc"].waitForExistence(timeout:4))
+        app.buttons["show-device-pc"].tap()
+        XCTAssertTrue(app.buttons["dashboard-computer-picker"].waitForExistence(timeout:5))
+        app.swipeUp()
+        XCTAssertTrue(app.descendants(matching:.any).matching(NSPredicate(format:"label CONTAINS %@", "새 이름")).firstMatch.exists)
+        XCTAssertFalse(app.descendants(matching:.any).matching(NSPredicate(format:"label CONTAINS %@", "첫 서비스")).firstMatch.exists)
+        capture("selected-tasks",app)
+        XCUIDevice.shared.press(.home);app.activate()
+        XCTAssertTrue(app.buttons["dashboard-showing"].exists)
+        app.terminate()
+    }
+    @MainActor
+    func testSettledOfflineTaskCard() {
+        let app=open("offline")
+        app.swipeUp()
+        // Allow the system scroll indicator to disappear before comparing the full frame.
+        Thread.sleep(forTimeInterval:1.5)
+        capture("settled-offline-tasks",app)
+        app.terminate()
+    }
+    @MainActor
+    func testOfflineAndIdle() {
+        for shape in ["offline","idle"] {
+            let app=open(shape);capture(shape+"-top",app);app.swipeUp();capture(shape+"-tasks",app);app.terminate()
+        }
+    }
+    @MainActor
+    func testDisconnectClearsTaskLabels() {
+        let app=open("waiting")
+        app.buttons["Settings"].tap()
+        let menu=app.buttons["device-options-mac"]
+        XCTAssertTrue(menu.waitForExistence(timeout:5));menu.tap()
+        app.buttons["Disconnect Mac 책상"].tap()
+        let confirm=app.buttons["Disconnect"];XCTAssertTrue(confirm.waitForExistence(timeout:4));confirm.tap()
+        let back=app.navigationBars.buttons.element(boundBy:0);if back.exists{back.tap()}
+        XCTAssertTrue(app.buttons["dashboard-scan"].waitForExistence(timeout:6))
+        XCTAssertFalse(app.buttons["dashboard-showing"].exists)
+        capture("disconnected",app)
+        app.buttons["dashboard-scan"].tap()
+        let paste=app.buttons["pastePairingLink"];XCTAssertTrue(paste.waitForExistence(timeout:5))
+        UIPasteboard.general.string=["CODERIM-PAIR-1","https://relay.example.com",String(repeating:"a",count:43),String(repeating:"b",count:43)].joined(separator:"\n")
+        paste.tap()
+        XCTAssertTrue(app.buttons["dashboard-showing"].waitForExistence(timeout:8))
+        app.swipeUp()
+        XCTAssertTrue(app.descendants(matching:.any).matching(NSPredicate(format:"label CONTAINS %@", "Repaired service")).firstMatch.exists)
+        XCTAssertFalse(app.descendants(matching:.any).matching(NSPredicate(format:"label CONTAINS %@", "첫 서비스")).firstMatch.exists)
+        capture("repaired-tasks",app);app.terminate()
+    }
+    @MainActor
+    func testOrdinaryDashboardReturnCost() { measureReturn("waiting") }
+    @MainActor
+    func testTwoComputerDashboardReturnCost() { measureReturn("ordinary") }
+    @MainActor
+    private func measureReturn(_ shape:String) {
+        let app=open(shape)
+        let options=XCTMeasureOptions();options.iterationCount=7;options.invocationOptions = [.manuallyStart,.manuallyStop]
+        measure(metrics:[XCTCPUMetric(application:app),XCTClockMetric()],options:options){
+            app.buttons["Settings"].tap()
+            let back=app.navigationBars.buttons.element(boundBy:0)
+            XCTAssertTrue(back.waitForExistence(timeout:4));startMeasuring()
+            back.tap();XCTAssertTrue(app.buttons["dashboard-showing"].waitForExistence(timeout:4));stopMeasuring()
+        }
+    }
+}

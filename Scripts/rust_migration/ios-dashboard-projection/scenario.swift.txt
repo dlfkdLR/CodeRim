@@ -1,0 +1,40 @@
+        if let shape = ProcessInfo.processInfo.environment["CODERIM_QA_DASHBOARD"] {
+            if shape == "ordinary" {
+                response.availableProviders = Array(response.availableProviders.prefix(2))
+            } else {
+            let other = selectedDeviceID == "pc"
+            var fixture = response.state
+            let online = shape != "offline"
+            fixture.focus = .init(deviceID: other ? "pc" : "mac", deviceName: other ? "Windows 책상" : "Mac 책상",
+                                  platform: other ? "windows" : "macOS", deviceIndex: other ? 2 : 1, deviceCount: 2,
+                                  providerIndex: 1, providerCount: 100)
+            fixture.connection = online ? "connected" : "offline"
+            fixture.staleAt = online ? 2_900_000_000 : 0
+            fixture.waitingCount = shape == "idle" ? 0 : 1
+            fixture.workingCount = shape == "idle" ? 0 : 1
+            fixture.additionalSessionCount = shape == "idle" ? 0 : 2
+            let focusID = other ? "novel" : "A\u{030A}-local"
+            fixture.providers = [.init(id: focusID, name: other ? "다른 서비스" : "Å Focus", state: online ? "ready" : "stale",
+                                       windows: [.init(name:"Quota", remainingPercent:42, resetsAt:nil)],
+                                       todayTokens:14200, localState:"partial", updatedAt:1)]
+            response.availableProviders = (0..<98).map { .init(id:"option-\($0)", name:"Source \($0)") }
+            response.availableProviders += [.init(id:"é-id",name:qaRepaired ? "Repaired service" : other ? "새 이름" : "첫 서비스"),
+                                            .init(id:"e\u{0301}-id",name:"Duplicate row")]
+            fixture.sessions = shape == "idle" ? [] : [
+                .init(providerID:"e\u{0301}-id",phase:.waiting,title:"",since:nil),
+                .init(providerID:other ? "missing-🧭" : "Å-local",phase:.idle,title:"",since:nil)]
+            response.devices = (0..<16).map {
+                .init(id:$0 == 0 ? "mac" : $0 == 1 ? "pc" : "unit-\($0)", name:$0 == 0 ? "Mac 책상" : $0 == 1 ? "Windows 책상" : "Device \($0)",
+                      platform:$0 == 1 ? "windows" : "macOS",online:online && $0%3 != 2,lastSeen:1)
+            }
+            if qaDisconnected {
+                fixture = .disconnected
+                // The released model accepts only a newer view after disconnection.
+                fixture.viewRevision = revision + 1
+                fixture.dataVersion = Double(revision + 1)
+                fixture.evaluatedAt = now
+                response.availableProviders=[];response.devices=[];response.displayProviders=[]
+            }
+            response.state = fixture
+            }
+        }
