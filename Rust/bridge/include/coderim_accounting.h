@@ -133,6 +133,9 @@ int32_t cr_windows_scan_capacity(int64_t length, int64_t file_limit, int64_t byt
     int64_t scan_limit, int32_t remaining_events, int32_t file_events, int32_t deadline_reached);
 int32_t cr_windows_scan_can_verify(int64_t prefix, int64_t after, int64_t bytes_read,
     int64_t scan_limit, int32_t same_creation);
+/* Decode exactly 64 uppercase hex digits, from 64 UTF-8 bytes or 128 native-endian
+   UTF-16 bytes. A zero result leaves the 32-byte output untouched. */
+int32_t cr_windows_stored_session_key(const uint8_t *input, size_t length, uint8_t output[32]);
 /* Append an already formatted opt-in diagnostic record to the owned log directory. */
 #ifdef __APPLE__
 int32_t cr_append_diagnostic_line(const char *directory, const uint8_t *line, size_t length);

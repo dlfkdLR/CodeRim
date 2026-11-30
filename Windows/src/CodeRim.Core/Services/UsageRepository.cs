@@ -333,6 +333,9 @@ public sealed partial class UsageRepository
         using var command = connection.CreateCommand();
         command.CommandText = "SELECT links.id,links.parentId,metadata.started,metadata.project,metadata.projectTime FROM session_links links LEFT JOIN session_metadata metadata ON metadata.provider=links.provider AND metadata.id=links.id WHERE links.provider=$provider";
         command.Parameters.AddWithValue("$provider", provider);
+#if CODERIM_RUST_ACCOUNTING
+        if (!IsNewerSchema) return ReadStoredSessions(command);
+#endif
         var links = new List<SessionDetails>();
         using (var reader = command.ExecuteReader())
             while (reader.Read()) links.Add(new(reader.GetString(0), reader.IsDBNull(1) ? null : reader.GetString(1), []) {
