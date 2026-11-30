@@ -1,0 +1,289 @@
+{
+  "surface": "The macOS Claude activity monitor reads per-process session status from bounded regular files in its configured registry. Rust borrows the JSON, validates the PID and working directory, and projects state, status source, surface, name, waiting reason and dates. Normal Gregorian UTC process start strings use the shared date parser. Foundation decodes exceptional spellings, encodings and number coercions. Swift keeps filesystem policy, PID lifetime queries, folder naming and its live-clock fallback.",
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "d5b2464d",
+  "product": "e849ef1cd208ffab0955699ff7df6d106c63851c",
+  "qa": "3edaffa83f4420cfa0c87bb5c9172f3ea8a4f9cb",
+  "direct": {
+    "recordDecoder": [
+      {
+        "arch": "arm64",
+        "states": 3311,
+        "accepted": 2885,
+        "clockFallback": 68,
+        "digest": "9a3a9c0a9b888893ca81f2fadf649e0009453a08a10ce545947214e49a5e9d40"
+      },
+      {
+        "arch": "x86_64",
+        "states": 3311,
+        "accepted": 2885,
+        "clockFallback": 68,
+        "digest": "9a3a9c0a9b888893ca81f2fadf649e0009453a08a10ce545947214e49a5e9d40"
+      }
+    ],
+    "ordinaryMonitor": "216 file/poll snapshots per architecture and variant from the repository test. The released app, preceding Rust build, candidate and Swift fallback produced the same output digest. The regular file contained only test-process PIDs. Age, working-directory limits, unknown statuses, precedence, timing, transcript names and subagents were represented.",
+    "timer": "Released, prior and candidate monitors had identical nine observable state transitions on Apple Silicon and Rosetta. Files were edited, replaced, temporarily symlinked and removed, with an apparent recycled PID, fallback JSON, monitor stop and restart.",
+    "abi": "47,498 ASan C consumer calls per architecture, including all 47,482 Gregorian dates from 1970 to 2099 inclusive, the registry byte ceiling, invalid pointers/lengths and unchanged output canaries on rejected/fallback records.",
+    "rustReleaseTests": 97,
+    "clippy": "pass"
+  },
+  "cost": {
+    "method": "Complete ClaudeSessionMonitor.read on private directories. Verified visible rows after every timed batch. One warm-up and nine alternating paired process runs per configuration. Reported process CPU excludes fixture creation. Peak process RSS includes setup and system allocations. The one-terminal ARM high-water mark rose 65,536 bytes; workload and hardware affect these figures. No independent power measurements.",
+    "measurements": [
+      {
+        "arch": "arm64",
+        "liveSessions": 1,
+        "statusShape": "terminal",
+        "pollsPerTrial": 180,
+        "pairs": 9,
+        "medianProcessCpuNsPerPoll": {
+          "previous": 43700,
+          "native": 39305
+        },
+        "candidateRatio": 0.899,
+        "medianProcessPeakRssBytes": {
+          "previous": 8306688,
+          "native": 8372224
+        }
+      },
+      {
+        "arch": "arm64",
+        "liveSessions": 1,
+        "statusShape": "desktop",
+        "pollsPerTrial": 100,
+        "pairs": 9,
+        "medianProcessCpuNsPerPoll": {
+          "previous": 103240,
+          "native": 52110
+        },
+        "candidateRatio": 0.505,
+        "medianProcessPeakRssBytes": {
+          "previous": 9912320,
+          "native": 9568256
+        }
+      },
+      {
+        "arch": "arm64",
+        "liveSessions": 24,
+        "statusShape": "typed",
+        "pollsPerTrial": 20,
+        "pairs": 9,
+        "medianProcessCpuNsPerPoll": {
+          "previous": 766500,
+          "native": 653750
+        },
+        "candidateRatio": 0.853,
+        "medianProcessPeakRssBytes": {
+          "previous": 8912896,
+          "native": 8814592
+        }
+      },
+      {
+        "arch": "arm64",
+        "liveSessions": 24,
+        "statusShape": "desktop",
+        "pollsPerTrial": 12,
+        "pairs": 9,
+        "medianProcessCpuNsPerPoll": {
+          "previous": 1822750,
+          "native": 669250
+        },
+        "candidateRatio": 0.367,
+        "medianProcessPeakRssBytes": {
+          "previous": 10387456,
+          "native": 9895936
+        }
+      },
+      {
+        "arch": "arm64",
+        "liveSessions": 64,
+        "statusShape": "terminal",
+        "pollsPerTrial": 12,
+        "pairs": 9,
+        "medianProcessCpuNsPerPoll": {
+          "previous": 1196500,
+          "native": 944916
+        },
+        "candidateRatio": 0.79,
+        "medianProcessPeakRssBytes": {
+          "previous": 9437184,
+          "native": 9240576
+        }
+      },
+      {
+        "arch": "x86_64",
+        "liveSessions": 1,
+        "statusShape": "terminal",
+        "pollsPerTrial": 180,
+        "pairs": 9,
+        "medianProcessCpuNsPerPoll": {
+          "previous": 56011,
+          "native": 48144
+        },
+        "candidateRatio": 0.86,
+        "medianProcessPeakRssBytes": {
+          "previous": 4931584,
+          "native": 4984832
+        }
+      },
+      {
+        "arch": "x86_64",
+        "liveSessions": 1,
+        "statusShape": "desktop",
+        "pollsPerTrial": 100,
+        "pairs": 9,
+        "medianProcessCpuNsPerPoll": {
+          "previous": 145100,
+          "native": 63500
+        },
+        "candidateRatio": 0.438,
+        "medianProcessPeakRssBytes": {
+          "previous": 5722112,
+          "native": 5484544
+        }
+      },
+      {
+        "arch": "x86_64",
+        "liveSessions": 24,
+        "statusShape": "typed",
+        "pollsPerTrial": 20,
+        "pairs": 9,
+        "medianProcessCpuNsPerPoll": {
+          "previous": 912750,
+          "native": 744750
+        },
+        "candidateRatio": 0.816,
+        "medianProcessPeakRssBytes": {
+          "previous": 5279744,
+          "native": 5197824
+        }
+      },
+      {
+        "arch": "x86_64",
+        "liveSessions": 24,
+        "statusShape": "desktop",
+        "pollsPerTrial": 12,
+        "pairs": 9,
+        "medianProcessCpuNsPerPoll": {
+          "previous": 2762000,
+          "native": 745083
+        },
+        "candidateRatio": 0.27,
+        "medianProcessPeakRssBytes": {
+          "previous": 6123520,
+          "native": 5619712
+        }
+      },
+      {
+        "arch": "x86_64",
+        "liveSessions": 64,
+        "statusShape": "terminal",
+        "pollsPerTrial": 12,
+        "pairs": 9,
+        "medianProcessCpuNsPerPoll": {
+          "previous": 1526083,
+          "native": 1189916
+        },
+        "candidateRatio": 0.78,
+        "medianProcessPeakRssBytes": {
+          "previous": 5894144,
+          "native": 5652480
+        }
+      }
+    ]
+  },
+  "independent": {
+    "sha256": "939d375f7f9bf364f51b21077f4afdb1c6a97baaf659c378c749f523e2f9b4fe",
+    "decoder": [
+      {
+        "arch": "arm64",
+        "tz": "UTC",
+        "rows": 1078,
+        "accepted": 968,
+        "sha256": "81af67906c18bd864eddcaef4c65fa3f23f1ffc398235f371b68ca55afbbea05"
+      },
+      {
+        "arch": "arm64",
+        "tz": "Pacific/Apia",
+        "rows": 1078,
+        "accepted": 968,
+        "sha256": "81af67906c18bd864eddcaef4c65fa3f23f1ffc398235f371b68ca55afbbea05"
+      },
+      {
+        "arch": "arm64",
+        "tz": "Australia/Lord_Howe",
+        "rows": 1078,
+        "accepted": 968,
+        "sha256": "81af67906c18bd864eddcaef4c65fa3f23f1ffc398235f371b68ca55afbbea05"
+      },
+      {
+        "arch": "arm64",
+        "tz": "Asia/Kathmandu",
+        "rows": 1078,
+        "accepted": 968,
+        "sha256": "81af67906c18bd864eddcaef4c65fa3f23f1ffc398235f371b68ca55afbbea05"
+      },
+      {
+        "arch": "x86_64",
+        "tz": "UTC",
+        "rows": 1078,
+        "accepted": 968,
+        "sha256": "81af67906c18bd864eddcaef4c65fa3f23f1ffc398235f371b68ca55afbbea05"
+      },
+      {
+        "arch": "x86_64",
+        "tz": "Pacific/Apia",
+        "rows": 1078,
+        "accepted": 968,
+        "sha256": "81af67906c18bd864eddcaef4c65fa3f23f1ffc398235f371b68ca55afbbea05"
+      },
+      {
+        "arch": "x86_64",
+        "tz": "Australia/Lord_Howe",
+        "rows": 1078,
+        "accepted": 968,
+        "sha256": "81af67906c18bd864eddcaef4c65fa3f23f1ffc398235f371b68ca55afbbea05"
+      },
+      {
+        "arch": "x86_64",
+        "tz": "Asia/Kathmandu",
+        "rows": 1078,
+        "accepted": 968,
+        "sha256": "81af67906c18bd864eddcaef4c65fa3f23f1ffc398235f371b68ca55afbbea05"
+      }
+    ],
+    "selfStartedProcesses": 4,
+    "realFileTransitions": 14,
+    "host": "Apple Silicon macOS native and x86_64 under Rosetta; actual process start and exit, generated local data, no installed app or physical Intel claimed."
+  },
+  "formal": {
+    "run": "run-8778727da1a94b52b8e0c0c38a9414ca",
+    "packet": "53c5b3839864073976f8b237d0ee2747a5301189abdca6da46ba1fa500f33768",
+    "decision": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "sha256": {
+    "timer.json": "ecbc4ac90be993115b1167a696d4bf46e715ee89fc5a4b9601b38b339e95540b",
+    "states.json": "9c0b968783e91e923bd938a77b621f15e7d5089718138111bf0614145c714b62",
+    "bench.json": "1249eb18dc81994c6d2720072433b89cfb2d11bf3830463ca5ab7283cfe89f8c",
+    "standard-arm64.log": "f4f7bedf603620105c587d1286aa3492cbbb79f4397b68e8968f6874bef5ceda",
+    "standard-x86_64.log": "a1241d576e7264ecce7e366be4629197f84d1f9396646efef4f91f83c62e95d4",
+    "abi-arm64.log": "48881df1e8ab638b0776c57485e88c11bcf402f29115801fa28a727e74e9af21",
+    "abi-x86_64.log": "48881df1e8ab638b0776c57485e88c11bcf402f29115801fa28a727e74e9af21"
+  },
+  "ordinaryReleasePackage": {
+    "source": "Integration reviewer verified the ordinary multi-architecture Release package.",
+    "integration": "7a62aed8",
+    "mainExecutableSha256": "9649423f9a9af302abcedf26c67511967889d743a8dc6d50c95a4ec0c6e4d3bd",
+    "slices": [
+      "arm64",
+      "x86_64"
+    ],
+    "symbol": "_cr_claude_registry_record",
+    "adHocCodesignDeepStrict": true
+  }
+}
