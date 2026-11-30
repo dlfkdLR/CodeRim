@@ -1,0 +1,241 @@
+{
+  "product": "714883a653ea6f4ceec069a2ef98b4f98dea3ef3",
+  "integrated": "883876b395f7018a733b8c06156609cdbaa5ff05",
+  "rule": "At the ninth underscore, skip bytes before the earliest possible marker containing t. The five whole quoted literals, byte casing, one-MiB limit, non-JSON behavior and mask bits stay the same.",
+  "independent": {
+    "commit": "714883a653ea6f4ceec069a2ef98b4f98dea3ef3",
+    "packet": "261f2a199030b771e229dfca75601d8c79bfe636f22aa8a90571cd3729ef5d07",
+    "previousAndCandidateLibraries": [
+      "278011e2d89c83d55bc1850fd31310bf6993a2db40293b90bf023c7041e785ff",
+      "51585344d6b16b81d72b0ff94e97820636a34a9740929ba6e97957eea47ae8a2"
+    ],
+    "host": "Apple Silicon macOS running the Rust raw ABI and actual CodeRim .NET UsageLogSession importer",
+    "naive": "Byte-search disjunction over the five quoted literals; maximum 1 MiB, independent of search switches and JSON decoding.",
+    "matrix": {
+      "around-marker": 40320,
+      "combined": 1008,
+      "incomplete": 204,
+      "limits": 75,
+      "seed": 4500
+    },
+    "rawCount": 46107,
+    "digest": "34c9fe7c2db78b9ba0f9b9043caa191d6696ea7e138cdf83c28481d3234a6dfd",
+    "nullGuardEach": 3,
+    "inputUnchanged": true,
+    "managed": [
+      {
+        "v": "public",
+        "states": 160,
+        "dll": "9eb48968bacb8116fc2b0ac8b41a446c154c398f7e0202e13fedaeefc2dbc226",
+        "output": "59d9d39ae5c58a59718692f84859793b2cb3c2cd8fea394810714248208a0685"
+      },
+      {
+        "v": "previous",
+        "states": 160,
+        "dll": "128d68f858bf2e41a2bad0d10b228b26096c1fc372b84328deaca1d380192629",
+        "output": "59d9d39ae5c58a59718692f84859793b2cb3c2cd8fea394810714248208a0685"
+      },
+      {
+        "v": "candidate",
+        "states": 160,
+        "dll": "128d68f858bf2e41a2bad0d10b228b26096c1fc372b84328deaca1d380192629",
+        "output": "59d9d39ae5c58a59718692f84859793b2cb3c2cd8fea394810714248208a0685"
+      }
+    ]
+  },
+  "formal": {
+    "packet": "261f2a199030b771e229dfca75601d8c79bfe636f22aa8a90571cd3729ef5d07",
+    "gate": "INCONCLUSIVE"
+  },
+  "rawSha256": {
+    "independent.json": "a0ab31a410f1518207800c3ca53122f88e4544e1d216d51b7f5567cc23b44e7c",
+    "bounded-default.json": "97740973e972fc21694019460ace305936f89022a4990ccb2dcb242f35885d12",
+    "bounded-untiered.json": "dae7cd537926e18bfaf8608b286bb09ba6c6c2c71a7bdd992441f187702ce199",
+    "suite.log": "0227b309a85b006137c46054fdc73d9244d509d098a1095426e6b2b25b69eb9a"
+  },
+  "localPairedUsPerRecord": {
+    "default": {
+      "previous": {
+        "cost-all-underscore": 2.861,
+        "cost-context-file": 7.179,
+        "cost-dense-underscores": 3.155,
+        "cost-dense-words": 2.726,
+        "cost-early-t": 3.015,
+        "cost-exact-dense": 1.708,
+        "cost-image-file": 8.355,
+        "cost-late-t": 2.798,
+        "cost-noise": 0.297,
+        "cost-one-token": 6.813,
+        "cost-prose4k": 0.476,
+        "cost-quote-dense": 0.457,
+        "cost-short-punct": 0.778,
+        "cost-sparse": 1.004,
+        "cost-token-file": 2.32
+      },
+      "candidate": {
+        "cost-all-underscore": 0.664,
+        "cost-context-file": 6.136,
+        "cost-dense-underscores": 2.482,
+        "cost-dense-words": 2.241,
+        "cost-early-t": 2.081,
+        "cost-exact-dense": 0.502,
+        "cost-image-file": 10.921,
+        "cost-late-t": 0.666,
+        "cost-noise": 0.387,
+        "cost-one-token": 8.364,
+        "cost-prose4k": 0.44,
+        "cost-quote-dense": 0.383,
+        "cost-short-punct": 0.451,
+        "cost-sparse": 1.048,
+        "cost-token-file": 2.212
+      }
+    },
+    "untiered": {
+      "previous": {
+        "cost-all-underscore": 1.916,
+        "cost-context-file": 2.982,
+        "cost-dense-underscores": 2.314,
+        "cost-dense-words": 2.123,
+        "cost-early-t": 2.018,
+        "cost-exact-dense": 1.073,
+        "cost-image-file": 5.815,
+        "cost-late-t": 2.255,
+        "cost-noise": 0.164,
+        "cost-one-token": 4.38,
+        "cost-prose4k": 0.34,
+        "cost-quote-dense": 0.298,
+        "cost-short-punct": 0.645,
+        "cost-sparse": 0.539,
+        "cost-token-file": 1.28
+      },
+      "candidate": {
+        "cost-all-underscore": 0.616,
+        "cost-context-file": 3.362,
+        "cost-dense-underscores": 2.248,
+        "cost-dense-words": 2.118,
+        "cost-early-t": 2.136,
+        "cost-exact-dense": 0.364,
+        "cost-image-file": 6.46,
+        "cost-late-t": 0.625,
+        "cost-noise": 0.17,
+        "cost-one-token": 6.079,
+        "cost-prose4k": 0.327,
+        "cost-quote-dense": 0.321,
+        "cost-short-punct": 0.403,
+        "cost-sparse": 0.54,
+        "cost-token-file": 1.208
+      }
+    }
+  },
+  "native": {
+    "ARM64": {
+      "archive": {
+        "sha256": "sha256:e7747d21b1994b0d5811ea3457a58f4133ab962c0d643a67ac863aaabca344a0",
+        "artifactId": 15364835002,
+        "workflow": "https://github.com/dlfkdLR/CodeRim/actions/runs/46389646087",
+        "target": "ARM64",
+        "head": "883876b395f7018a733b8c06156609cdbaa5ff05"
+      },
+      "reportSha256": "fc04ec8ec34534689bd2ed2f40d1c74ad200eed88edae7559dfe16402535db22",
+      "source": {
+        "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+        "previous": "538c7fd827c15b5d9390f6bf5a71d8eb8c2a04c9",
+        "candidate": "883876b395f7018a733b8c06156609cdbaa5ff05"
+      },
+      "cases": {
+        "text": 270,
+        "shapes": 22,
+        "cost-short": 2,
+        "cost-windows-turns": 2,
+        "cost-ascii-turns": 2,
+        "cost-unrelated": 2,
+        "raw-markers": 50,
+        "cost-prose": 2,
+        "cost-dense-underscores": 2
+      },
+      "events": 1174,
+      "resultSha256": "8f1fe46bdaff8e08a9b18ffc5a1902ff9f2b7bc3ebb8a3f1b0011387caf4e87f",
+      "medianUsPerRecord": {
+        "public": {
+          "cost-short": 22.946,
+          "cost-windows-turns": 7.599,
+          "cost-ascii-turns": 3.189,
+          "cost-unrelated": 0.303,
+          "cost-prose": 1.832,
+          "cost-dense-underscores": 0.68
+        },
+        "previous": {
+          "cost-short": 19.317,
+          "cost-windows-turns": 6.38,
+          "cost-ascii-turns": 4.278,
+          "cost-unrelated": 0.542,
+          "cost-prose": 5.992,
+          "cost-dense-underscores": 1.412
+        },
+        "candidate": {
+          "cost-short": 13.768,
+          "cost-windows-turns": 4.127,
+          "cost-ascii-turns": 3.099,
+          "cost-unrelated": 0.195,
+          "cost-prose": 0.442,
+          "cost-dense-underscores": 0.403
+        }
+      }
+    },
+    "AMD64": {
+      "archive": {
+        "sha256": "sha256:01a74cda639cdc2104143dc71ee8080ef901b491871eeb246cd8b7db0832ae12",
+        "artifactId": 15363671117,
+        "workflow": "https://github.com/dlfkdLR/CodeRim/actions/runs/46389646087",
+        "target": "AMD64",
+        "head": "883876b395f7018a733b8c06156609cdbaa5ff05"
+      },
+      "reportSha256": "50fccc63337a350b97bba1439d1d256a1299fe642a4240cc1783af8d68c45072",
+      "source": {
+        "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+        "previous": "538c7fd827c15b5d9390f6bf5a71d8eb8c2a04c9",
+        "candidate": "883876b395f7018a733b8c06156609cdbaa5ff05"
+      },
+      "cases": {
+        "text": 270,
+        "shapes": 22,
+        "cost-short": 2,
+        "cost-windows-turns": 2,
+        "cost-ascii-turns": 2,
+        "cost-unrelated": 2,
+        "raw-markers": 50,
+        "cost-prose": 2,
+        "cost-dense-underscores": 2
+      },
+      "events": 1174,
+      "resultSha256": "8f1fe46bdaff8e08a9b18ffc5a1902ff9f2b7bc3ebb8a3f1b0011387caf4e87f",
+      "medianUsPerRecord": {
+        "public": {
+          "cost-short": 43.652,
+          "cost-windows-turns": 13.3,
+          "cost-ascii-turns": 7.619,
+          "cost-unrelated": 0.397,
+          "cost-prose": 1.385,
+          "cost-dense-underscores": 0.63
+        },
+        "previous": {
+          "cost-short": 32.724,
+          "cost-windows-turns": 12.206,
+          "cost-ascii-turns": 7.241,
+          "cost-unrelated": 0.692,
+          "cost-prose": 1.515,
+          "cost-dense-underscores": 0.972
+        },
+        "candidate": {
+          "cost-short": 17.803,
+          "cost-windows-turns": 6.726,
+          "cost-ascii-turns": 5.643,
+          "cost-unrelated": 0.368,
+          "cost-prose": 0.836,
+          "cost-dense-underscores": 0.825
+        }
+      }
+    }
+  },
+  "limits": "The two hosted comparisons use the labeled published and 538c7fd8 baselines in the same run. They do not isolate 714883a6 from all earlier changes. The local comparison isolates the immediate marker implementation. AMD64 dense input was slower than the published binary rebuilt from source in this run."
+}
