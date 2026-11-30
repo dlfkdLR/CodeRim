@@ -74,10 +74,9 @@ public enum CompanionSnapshotFile {
     }
 
     #if CODERIM_RUST_WIDGET_ROWS
-    private struct CachedRead {
-        let data: Data
-        let snapshot: CompanionSnapshot
-        let skipComparisons: Int
+    private enum CachedRead {
+        case snapshot(Data, CompanionSnapshot)
+        case retryAfter(Int)
     }
 
     private final class WidgetReads: @unchecked Sendable {
@@ -91,32 +90,41 @@ public enum CompanionSnapshotFile {
                 defer { last = nil }
                 return last
             }
-            if let match = previous, match.data == data {
-                lock.withLock { last = match }
-                return match.snapshot
+            let reused: CompanionSnapshot?
+            let retryAfter: Int
+            switch previous {
+            case let .snapshot(bytes, snapshot):
+                if bytes == data {
+                    lock.withLock { last = previous }
+                    return snapshot
+                }
+                reused = changedRows(data, previous: bytes, old: snapshot.providers)
+                retryAfter = reused == nil ? 3 : 0
+            case let .retryAfter(remaining):
+                reused = nil
+                retryAfter = remaining - 1
+            case nil:
+                reused = nil
+                retryAfter = 0
             }
-            let reused = previous.flatMap { changedRows(data, previous: $0) }
-            // Periodically retry individual rows after a wholesale replacement.
-            let skip = previous.map { $0.skipComparisons > 0 ? $0.skipComparisons - 1 : 3 } ?? 0
-            // The full decoder can reuse storage from the discarded snapshot.
             previous = nil
             let snapshot = try reused ?? decode(data)
             guard snapshot.providers.count <= Int(CR_WIDGET_MAX_CACHED_PROVIDERS) else { return snapshot }
-            // Retain independent bytes even if the file read used mapped storage.
-            let saved = CachedRead(data: data.withUnsafeBytes { Data($0) }, snapshot: snapshot,
-                                   skipComparisons: reused == nil ? skip : 0)
-            lock.withLock { last = saved }
+            // After wholesale replacements, release both the rows and their bytes.
+            // Probe again after three full reads. Every call still reads the file.
+            let next: CachedRead = retryAfter > 0 ? .retryAfter(retryAfter)
+                : .snapshot(data.withUnsafeBytes { Data($0) }, snapshot)
+            lock.withLock { last = next }
             return snapshot
         }
 
-        private func changedRows(_ data: Data, previous: CachedRead) -> CompanionSnapshot? {
-            let old = previous.snapshot.providers
+        private func changedRows(_ data: Data, previous: Data, old: [CompanionProvider]) -> CompanionSnapshot? {
             return withUnsafeTemporaryAllocation(of: CRWidgetSnapshotRow.self, capacity: Int(CR_WIDGET_MAX_CACHED_PROVIDERS)) { rows in
-                let count = previous.data.withUnsafeBytes { before in
+                let count = previous.withUnsafeBytes { before in
                     data.withUnsafeBytes { after in
                         cr_widget_changed_rows(before.bindMemory(to: UInt8.self).baseAddress, before.count, old.count,
                                                after.bindMemory(to: UInt8.self).baseAddress, after.count,
-                                               previous.skipComparisons == 0, rows.baseAddress, rows.count)
+                                               true, rows.baseAddress, rows.count)
                     }
                 }
                 if count == Int(CR_WIDGET_SAME_PROVIDER_ARRAY) {
