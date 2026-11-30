@@ -1,0 +1,344 @@
+{
+  "commit": "525f0de5d6d3dc9eb6e07fb23962085d4a5c7d28",
+  "run": 46335237330,
+  "platforms": {
+    "x64": {
+      "artifact": {
+        "id": 15341085516,
+        "name": "windows-x64-activity-timeline-layout",
+        "digest": "sha256:3d25a4d43934dcf29b5818dd5e9a6d3260d65345414a18997780c55aad22a29c",
+        "size_in_bytes": 36614
+      },
+      "receiptSha256": "1bea6f1190c1dfdfaccb09198629bcf4fd3784038d6ba00f7b557c8b6e0c4f1c",
+      "completed": true,
+      "frames": 96,
+      "distinctPixels": 96,
+      "focus": 12,
+      "uiaSelected": 12,
+      "tabAndSpace": 6,
+      "space": 12,
+      "sha256": "a2fefe2f0f6ea2537108ea72a00483358ed978576b3dcf03beae859580132672",
+      "images": {
+        "hours-cost.png": {
+          "dimensions": [
+            478,
+            120
+          ],
+          "rgbaSha256": "6776177d2e6533d3541593de2f366a68b60bc3ddedb2d38e4ee8d35ad6818b88"
+        },
+        "hours-token.png": {
+          "dimensions": [
+            478,
+            120
+          ],
+          "rgbaSha256": "2a9a1df1e3f41e38eb3836cfb9922739c815aadcb0e9528bacbd391553477b05"
+        },
+        "thirty-cost.png": {
+          "dimensions": [
+            478,
+            120
+          ],
+          "rgbaSha256": "bb4858910628825e1e7e33b522c8dcfa2f7eb637ee1c496370013150d627a0a4"
+        },
+        "thirty-token.png": {
+          "dimensions": [
+            478,
+            120
+          ],
+          "rgbaSha256": "6b0256fe765afb1d9c301bab949e3b4d70c857e5fc3c5bbcc96c4b9ebdd6a035"
+        }
+      },
+      "timings": {
+        "midnight/token/1": {
+          "public": {
+            "ns": 108086.66666666667,
+            "bytes": 4889
+          },
+          "rust": {
+            "ns": 109946.66666666667,
+            "bytes": 4761
+          }
+        },
+        "midnight/cost/1": {
+          "public": {
+            "ns": 152253.33333333334,
+            "bytes": 6633
+          },
+          "rust": {
+            "ns": 146721.66666666666,
+            "bytes": 6505
+          }
+        },
+        "half-hour/token/1": {
+          "public": {
+            "ns": 835863.3333333334,
+            "bytes": 40840
+          },
+          "rust": {
+            "ns": 745981.6666666666,
+            "bytes": 37208
+          }
+        },
+        "half-hour/cost/1": {
+          "public": {
+            "ns": 806230,
+            "bytes": 39312
+          },
+          "rust": {
+            "ns": 710828.3333333334,
+            "bytes": 35680
+          }
+        },
+        "hours/token/20": {
+          "public": {
+            "ns": 1899686.6666666667,
+            "bytes": 95288
+          },
+          "rust": {
+            "ns": 1612063.3333333333,
+            "bytes": 91504
+          }
+        },
+        "hours/cost/20": {
+          "public": {
+            "ns": 1966795,
+            "bytes": 84592
+          },
+          "rust": {
+            "ns": 1858363.3333333333,
+            "bytes": 80808
+          }
+        },
+        "seven/token/7": {
+          "public": {
+            "ns": 1422335,
+            "bytes": 75631
+          },
+          "rust": {
+            "ns": 1365566.6666666667,
+            "bytes": 71951
+          }
+        },
+        "seven/cost/7": {
+          "public": {
+            "ns": 1413148.3333333333,
+            "bytes": 64935
+          },
+          "rust": {
+            "ns": 1297263.3333333333,
+            "bytes": 61255
+          }
+        },
+        "thirty/token/30": {
+          "public": {
+            "ns": 2672931.6666666665,
+            "bytes": 154869
+          },
+          "rust": {
+            "ns": 2722356.6666666665,
+            "bytes": 151005
+          }
+        },
+        "thirty/cost/30": {
+          "public": {
+            "ns": 2170243.3333333335,
+            "bytes": 109029
+          },
+          "rust": {
+            "ns": 2087380,
+            "bytes": 105165
+          }
+        },
+        "sparse/token/30": {
+          "public": {
+            "ns": 1365036.6666666667,
+            "bytes": 68758
+          },
+          "rust": {
+            "ns": 1305596.6666666667,
+            "bytes": 64894
+          }
+        },
+        "sparse/cost/30": {
+          "public": {
+            "ns": 1476205,
+            "bytes": 62646
+          },
+          "rust": {
+            "ns": 1229680,
+            "bytes": 58782
+          }
+        }
+      }
+    },
+    "arm64": {
+      "artifact": {
+        "id": 15340048645,
+        "name": "windows-arm64-activity-timeline-layout",
+        "digest": "sha256:9825cfff8c826bbe826ee678aaa5f5da99ddd198109ccdec5722c1e32fc21ce7",
+        "size_in_bytes": 32679
+      },
+      "receiptSha256": "0c6c2de878bba5b0f57a2d3364dd962ff337d46ce81e3420a92bfa5685d87517",
+      "completed": true,
+      "frames": 96,
+      "distinctPixels": 96,
+      "focus": 12,
+      "uiaSelected": 12,
+      "tabAndSpace": 6,
+      "space": 12,
+      "sha256": "f63f73da2e3377055de855abaf6ff44191fe989cc58d9f7b196e6b3d0e132f98",
+      "images": {
+        "hours-cost.png": {
+          "dimensions": [
+            478,
+            120
+          ],
+          "rgbaSha256": "bea1c43e202b7f654c378d012c7efbe63deebb9300f56c9ca316bde86a1516dc"
+        },
+        "hours-token.png": {
+          "dimensions": [
+            478,
+            120
+          ],
+          "rgbaSha256": "f6d15de47445396c5d4808ffe455a62503261b87ea5cfdac3b15535f406bb834"
+        },
+        "thirty-cost.png": {
+          "dimensions": [
+            478,
+            120
+          ],
+          "rgbaSha256": "9bcc76846d590e587de23756c2e4e70ac98c2c54ec321247de35acf326973eb6"
+        },
+        "thirty-token.png": {
+          "dimensions": [
+            478,
+            120
+          ],
+          "rgbaSha256": "75fa23b0b2d54f437273e8c4892beb6ff2149eb7e86753c0f36164d3dd0f0688"
+        }
+      },
+      "timings": {
+        "midnight/token/1": {
+          "public": {
+            "ns": 101281.66666666667,
+            "bytes": 4890
+          },
+          "rust": {
+            "ns": 99725,
+            "bytes": 4762
+          }
+        },
+        "midnight/cost/1": {
+          "public": {
+            "ns": 139451.66666666666,
+            "bytes": 6633
+          },
+          "rust": {
+            "ns": 134280,
+            "bytes": 6505
+          }
+        },
+        "half-hour/token/1": {
+          "public": {
+            "ns": 1086766.6666666667,
+            "bytes": 40840
+          },
+          "rust": {
+            "ns": 940620,
+            "bytes": 37208
+          }
+        },
+        "half-hour/cost/1": {
+          "public": {
+            "ns": 1008758.3333333334,
+            "bytes": 39313
+          },
+          "rust": {
+            "ns": 893178.3333333334,
+            "bytes": 35680
+          }
+        },
+        "hours/token/19": {
+          "public": {
+            "ns": 2346425,
+            "bytes": 99441
+          },
+          "rust": {
+            "ns": 2270326.6666666665,
+            "bytes": 95664
+          }
+        },
+        "hours/cost/19": {
+          "public": {
+            "ns": 2233830,
+            "bytes": 88744
+          },
+          "rust": {
+            "ns": 2143668.3333333335,
+            "bytes": 84968
+          }
+        },
+        "seven/token/7": {
+          "public": {
+            "ns": 1512508.3333333333,
+            "bytes": 76274
+          },
+          "rust": {
+            "ns": 1464716.6666666667,
+            "bytes": 72594
+          }
+        },
+        "seven/cost/7": {
+          "public": {
+            "ns": 1533731.6666666667,
+            "bytes": 65578
+          },
+          "rust": {
+            "ns": 1372053.3333333333,
+            "bytes": 61899
+          }
+        },
+        "thirty/token/30": {
+          "public": {
+            "ns": 2545038.3333333335,
+            "bytes": 154869
+          },
+          "rust": {
+            "ns": 2307866.6666666665,
+            "bytes": 151005
+          }
+        },
+        "thirty/cost/30": {
+          "public": {
+            "ns": 2118716.6666666665,
+            "bytes": 109029
+          },
+          "rust": {
+            "ns": 1985913.3333333333,
+            "bytes": 105165
+          }
+        },
+        "sparse/token/30": {
+          "public": {
+            "ns": 1468031.6666666667,
+            "bytes": 69535
+          },
+          "rust": {
+            "ns": 1282790,
+            "bytes": 65671
+          }
+        },
+        "sparse/cost/30": {
+          "public": {
+            "ns": 1367030,
+            "bytes": 63332
+          },
+          "rust": {
+            "ns": 1232681.6666666667,
+            "bytes": 59468
+          }
+        }
+      }
+    }
+  }
+}

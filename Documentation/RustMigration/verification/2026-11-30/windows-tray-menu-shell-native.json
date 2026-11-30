@@ -1,0 +1,916 @@
+{
+  "run": 46335237330,
+  "sha": "525f0de5d6d3dc9eb6e07fb23962085d4a5c7d28",
+  "platforms": {
+    "arm64": {
+      "artifact": {
+        "id": 15340396165,
+        "name": "windows-arm64-tray-menu",
+        "digest": "sha256:11823d7ed041599d1fe263fbe2bae3e6fd5e3966c6a278b53165087b81d4a2f6",
+        "size_in_bytes": 31291
+      },
+      "reportSha256": "690d9f25297f295659a38cb8d4c07ed81704c650bad3524a8606a359974912e6",
+      "completed": false,
+      "stage": "rust-4",
+      "error": "Explorer registration, unregistered control ID or removal failed",
+      "samples": {
+        "public": [
+          {
+            "createUs": 702493.1,
+            "createBytes": 288168,
+            "refreshUs": 582.7421875,
+            "refreshBytes": 1176,
+            "changeCount": 128,
+            "priorGdi": 17,
+            "afterGdi": 17,
+            "shellResult": -2147467259,
+            "removed": -2147467259
+          },
+          {
+            "createUs": 90255.6,
+            "createBytes": 275832,
+            "refreshUs": 585.01015625,
+            "refreshBytes": 1176,
+            "changeCount": 128,
+            "priorGdi": 17,
+            "afterGdi": 17,
+            "shellResult": -2147467259,
+            "removed": -2147467259
+          },
+          {
+            "createUs": 88320.5,
+            "createBytes": 288168,
+            "refreshUs": 584.821875,
+            "refreshBytes": 1176,
+            "changeCount": 128,
+            "priorGdi": 17,
+            "afterGdi": 17,
+            "shellResult": -2147467259,
+            "removed": -2147467259
+          },
+          {
+            "createUs": 83772.2,
+            "createBytes": 288168,
+            "refreshUs": 536.221875,
+            "refreshBytes": 1176,
+            "changeCount": 128,
+            "priorGdi": 17,
+            "afterGdi": 17,
+            "shellResult": -2147467259,
+            "removed": -2147467259
+          },
+          {
+            "createUs": 112726.4,
+            "createBytes": 288168,
+            "refreshUs": 520.3171875,
+            "refreshBytes": 1176,
+            "changeCount": 128,
+            "priorGdi": 17,
+            "afterGdi": 17,
+            "shellResult": -2147467259,
+            "removed": -2147467259
+          }
+        ],
+        "rust": [
+          {
+            "createUs": 128773.2,
+            "createBytes": 278096,
+            "refreshUs": 28.5046875,
+            "refreshBytes": 824,
+            "changeCount": 0,
+            "priorGdi": 17,
+            "afterGdi": 17,
+            "shellResult": -2147467259,
+            "removed": -2147467259
+          },
+          {
+            "createUs": 94900.4,
+            "createBytes": 278096,
+            "refreshUs": 28.28984375,
+            "refreshBytes": 824,
+            "changeCount": 0,
+            "priorGdi": 17,
+            "afterGdi": 17,
+            "shellResult": -2147467259,
+            "removed": -2147467259
+          },
+          {
+            "createUs": 96080.2,
+            "createBytes": 278096,
+            "refreshUs": 28.36015625,
+            "refreshBytes": 824,
+            "changeCount": 0,
+            "priorGdi": 17,
+            "afterGdi": 17,
+            "shellResult": -2147467259,
+            "removed": -2147467259
+          },
+          {
+            "createUs": 94698.2,
+            "createBytes": 290432,
+            "refreshUs": 27.80390625,
+            "refreshBytes": 824,
+            "changeCount": 0,
+            "priorGdi": 17,
+            "afterGdi": 17,
+            "shellResult": -2147467259,
+            "removed": -2147467259
+          },
+          {
+            "createUs": 84428.3,
+            "createBytes": 278096,
+            "refreshUs": 27.80078125,
+            "refreshBytes": 824,
+            "changeCount": 0,
+            "priorGdi": 17,
+            "afterGdi": 17,
+            "shellResult": -2147467259,
+            "removed": -2147467259
+          }
+        ]
+      },
+      "observationsSha256": "8757a10bc1fa28002e3d507812e3fa4af148cdab08f86856dd41440696cd2151",
+      "shell": {
+        "public": [
+          {
+            "hasTaskbar": true,
+            "shellResult": -2147467259,
+            "removed": -2147467259,
+            "modified": false,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": false,
+            "shellRemoved": true
+          },
+          {
+            "hasTaskbar": true,
+            "shellResult": -2147467259,
+            "removed": -2147467259,
+            "modified": false,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": false,
+            "shellRemoved": true
+          },
+          {
+            "hasTaskbar": true,
+            "shellResult": -2147467259,
+            "removed": -2147467259,
+            "modified": false,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": false,
+            "shellRemoved": true
+          },
+          {
+            "hasTaskbar": true,
+            "shellResult": -2147467259,
+            "removed": -2147467259,
+            "modified": false,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": false,
+            "shellRemoved": true
+          },
+          {
+            "hasTaskbar": true,
+            "shellResult": -2147467259,
+            "removed": -2147467259,
+            "modified": false,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": false,
+            "shellRemoved": true
+          }
+        ],
+        "rust": [
+          {
+            "hasTaskbar": true,
+            "shellResult": -2147467259,
+            "removed": -2147467259,
+            "modified": false,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": false,
+            "shellRemoved": true
+          },
+          {
+            "hasTaskbar": true,
+            "shellResult": -2147467259,
+            "removed": -2147467259,
+            "modified": false,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": false,
+            "shellRemoved": true
+          },
+          {
+            "hasTaskbar": true,
+            "shellResult": -2147467259,
+            "removed": -2147467259,
+            "modified": false,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": false,
+            "shellRemoved": true
+          },
+          {
+            "hasTaskbar": true,
+            "shellResult": -2147467259,
+            "removed": -2147467259,
+            "modified": false,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": false,
+            "shellRemoved": true
+          },
+          {
+            "hasTaskbar": true,
+            "shellResult": -2147467259,
+            "removed": -2147467259,
+            "modified": false,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": false,
+            "shellRemoved": true
+          }
+        ]
+      },
+      "observations": {
+        "commands": [
+          {
+            "Text": "Token Usage\u2026",
+            "AccessibleName": "Token Usage\u2026",
+            "role": "MenuItem",
+            "shortcut": 131157,
+            "display": null
+          },
+          {
+            "Text": "Show Notch",
+            "AccessibleName": "Show Notch",
+            "role": "MenuItem",
+            "shortcut": 0,
+            "display": null
+          },
+          {
+            "Text": "Settings\u2026",
+            "AccessibleName": "Settings\u2026",
+            "role": "MenuItem",
+            "shortcut": 131260,
+            "display": "Ctrl+,"
+          },
+          {
+            "Text": "Check for Updates\u2026",
+            "AccessibleName": "Check for Updates\u2026",
+            "role": "MenuItem",
+            "shortcut": 0,
+            "display": null
+          },
+          {
+            "Text": "Quit CodeRim",
+            "AccessibleName": "Quit CodeRim",
+            "role": "MenuItem",
+            "shortcut": 131153,
+            "display": null
+          }
+        ],
+        "frames": [
+          {
+            "check": false,
+            "enabled": false,
+            "pixels": "8A5ACF5F0EB226187A180B9618620B49DB6DDF58A857139AE8F9039E0FFC471B",
+            "Width": 193,
+            "Height": 126,
+            "rows": [
+              {
+                "X": 0,
+                "Y": 2,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 30,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 52,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 74,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 102,
+                "Width": 192,
+                "Height": 22
+              }
+            ]
+          },
+          {
+            "check": false,
+            "enabled": true,
+            "pixels": "A06540986E4C6D97CE5EC05C07005CD3E7B979AE56023E0D4C86937E0AF717F4",
+            "Width": 193,
+            "Height": 126,
+            "rows": [
+              {
+                "X": 0,
+                "Y": 2,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 30,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 52,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 74,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 102,
+                "Width": 192,
+                "Height": 22
+              }
+            ]
+          },
+          {
+            "check": true,
+            "enabled": false,
+            "pixels": "E5810FBFC0B9BDF162658599306096E613BFD81FB513FBC5FAD8F4DBF9F77DDE",
+            "Width": 193,
+            "Height": 126,
+            "rows": [
+              {
+                "X": 0,
+                "Y": 2,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 30,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 52,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 74,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 102,
+                "Width": 192,
+                "Height": 22
+              }
+            ]
+          },
+          {
+            "check": true,
+            "enabled": true,
+            "pixels": "3FD6AAFEE7057C606AD09DB8A7E35D44D695E83BF2AB8B03D31F51568EC80CF9",
+            "Width": 193,
+            "Height": 126,
+            "rows": [
+              {
+                "X": 0,
+                "Y": 2,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 30,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 52,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 74,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 102,
+                "Width": 192,
+                "Height": 22
+              }
+            ]
+          }
+        ],
+        "iconPixels": "E6A51ADD9D3E1038DC2BF35834FC7F81A1F565CA920C45488A1760B79ACC3003",
+        "records": [
+          "usage",
+          "notch",
+          "settings",
+          "updates",
+          "quit"
+        ],
+        "closedByKeyboard": true,
+        "disposed": true,
+        "iconClicks": 3,
+        "hasTaskbar": true,
+        "shellRegistered": false,
+        "shellRemoved": true
+      },
+      "images": {
+        "icon.png": {
+          "dimensions": [
+            16,
+            16
+          ],
+          "rgbaSha256": "e6a51add9d3e1038dc2bf35834fc7f81a1f565ca920c45488a1760b79acc3003"
+        },
+        "notch-False-updates-False.png": {
+          "dimensions": [
+            193,
+            126
+          ],
+          "rgbaSha256": "cb15ac59767683ca1cdf06a01478aeb7b2d47b661b63891706cb80d3ac182b6f"
+        },
+        "notch-False-updates-True.png": {
+          "dimensions": [
+            193,
+            126
+          ],
+          "rgbaSha256": "64495288178ddf3ece24659026bed94dfee765bb785a8448eaac56ad7240896f"
+        },
+        "notch-True-updates-False.png": {
+          "dimensions": [
+            193,
+            126
+          ],
+          "rgbaSha256": "5098a744c93f4b668b01c638892af7a7d48a772eee606fa196a4a64ec6a78279"
+        },
+        "notch-True-updates-True.png": {
+          "dimensions": [
+            193,
+            126
+          ],
+          "rgbaSha256": "1b1321d558241e58fa404b4181e2a43d145a9af343f2f181d9cf617ebb094006"
+        }
+      },
+      "medians": {
+        "public": {
+          "createUs": 90255.6,
+          "createBytes": 288168,
+          "refreshUs": 582.7421875,
+          "refreshBytes": 1176,
+          "changeCount": 128,
+          "priorGdi": 17,
+          "afterGdi": 17,
+          "shellResult": -2147467259,
+          "removed": -2147467259
+        },
+        "rust": {
+          "createUs": 94900.4,
+          "createBytes": 278096,
+          "refreshUs": 28.28984375,
+          "refreshBytes": 824,
+          "changeCount": 0,
+          "priorGdi": 17,
+          "afterGdi": 17,
+          "shellResult": -2147467259,
+          "removed": -2147467259
+        }
+      },
+      "pairedFirstCostUs": [
+        -573719.9,
+        4644.8,
+        7759.7,
+        10926.0,
+        -28298.1
+      ]
+    },
+    "x64": {
+      "artifact": {
+        "id": 15340546345,
+        "name": "windows-x64-tray-menu",
+        "digest": "sha256:af0f38a4e78559d1116eb1c07bd0955054836c971554a8fd8f85feebef63a4f1",
+        "size_in_bytes": 31332
+      },
+      "reportSha256": "867b84500f900bc3e6d915e08540dba98268fb00606966d01b973ffa30d8afcb",
+      "completed": true,
+      "observationsSha256": "9ab513cf7cef370112628167b7f0a490c32ebf49de2fd7dd64b6686a14e644e1",
+      "shell": {
+        "public": [
+          {
+            "hasTaskbar": true,
+            "shellResult": 0,
+            "removed": -2147467259,
+            "modified": true,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": true,
+            "shellRemoved": true
+          },
+          {
+            "hasTaskbar": true,
+            "shellResult": 0,
+            "removed": -2147467259,
+            "modified": true,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": true,
+            "shellRemoved": true
+          },
+          {
+            "hasTaskbar": true,
+            "shellResult": 0,
+            "removed": -2147467259,
+            "modified": true,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": true,
+            "shellRemoved": true
+          },
+          {
+            "hasTaskbar": true,
+            "shellResult": 0,
+            "removed": -2147467259,
+            "modified": true,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": true,
+            "shellRemoved": true
+          },
+          {
+            "hasTaskbar": true,
+            "shellResult": 0,
+            "removed": -2147467259,
+            "modified": true,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": true,
+            "shellRemoved": true
+          }
+        ],
+        "rust": [
+          {
+            "hasTaskbar": true,
+            "shellResult": 0,
+            "removed": -2147467259,
+            "modified": true,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": true,
+            "shellRemoved": true
+          },
+          {
+            "hasTaskbar": true,
+            "shellResult": 0,
+            "removed": -2147467259,
+            "modified": true,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": true,
+            "shellRemoved": true
+          },
+          {
+            "hasTaskbar": true,
+            "shellResult": 0,
+            "removed": -2147467259,
+            "modified": true,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": true,
+            "shellRemoved": true
+          },
+          {
+            "hasTaskbar": true,
+            "shellResult": 0,
+            "removed": -2147467259,
+            "modified": true,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": true,
+            "shellRemoved": true
+          },
+          {
+            "hasTaskbar": true,
+            "shellResult": 0,
+            "removed": -2147467259,
+            "modified": true,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": true,
+            "shellRemoved": true
+          }
+        ]
+      },
+      "observations": {
+        "commands": [
+          {
+            "Text": "Token Usage\u2026",
+            "AccessibleName": "Token Usage\u2026",
+            "role": "MenuItem",
+            "shortcut": 131157,
+            "display": null
+          },
+          {
+            "Text": "Show Notch",
+            "AccessibleName": "Show Notch",
+            "role": "MenuItem",
+            "shortcut": 0,
+            "display": null
+          },
+          {
+            "Text": "Settings\u2026",
+            "AccessibleName": "Settings\u2026",
+            "role": "MenuItem",
+            "shortcut": 131260,
+            "display": "Ctrl+,"
+          },
+          {
+            "Text": "Check for Updates\u2026",
+            "AccessibleName": "Check for Updates\u2026",
+            "role": "MenuItem",
+            "shortcut": 0,
+            "display": null
+          },
+          {
+            "Text": "Quit CodeRim",
+            "AccessibleName": "Quit CodeRim",
+            "role": "MenuItem",
+            "shortcut": 131153,
+            "display": null
+          }
+        ],
+        "frames": [
+          {
+            "check": false,
+            "enabled": false,
+            "pixels": "8A5ACF5F0EB226187A180B9618620B49DB6DDF58A857139AE8F9039E0FFC471B",
+            "Width": 193,
+            "Height": 126,
+            "rows": [
+              {
+                "X": 0,
+                "Y": 2,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 30,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 52,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 74,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 102,
+                "Width": 192,
+                "Height": 22
+              }
+            ]
+          },
+          {
+            "check": false,
+            "enabled": true,
+            "pixels": "A06540986E4C6D97CE5EC05C07005CD3E7B979AE56023E0D4C86937E0AF717F4",
+            "Width": 193,
+            "Height": 126,
+            "rows": [
+              {
+                "X": 0,
+                "Y": 2,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 30,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 52,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 74,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 102,
+                "Width": 192,
+                "Height": 22
+              }
+            ]
+          },
+          {
+            "check": true,
+            "enabled": false,
+            "pixels": "E5810FBFC0B9BDF162658599306096E613BFD81FB513FBC5FAD8F4DBF9F77DDE",
+            "Width": 193,
+            "Height": 126,
+            "rows": [
+              {
+                "X": 0,
+                "Y": 2,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 30,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 52,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 74,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 102,
+                "Width": 192,
+                "Height": 22
+              }
+            ]
+          },
+          {
+            "check": true,
+            "enabled": true,
+            "pixels": "3FD6AAFEE7057C606AD09DB8A7E35D44D695E83BF2AB8B03D31F51568EC80CF9",
+            "Width": 193,
+            "Height": 126,
+            "rows": [
+              {
+                "X": 0,
+                "Y": 2,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 30,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 52,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 74,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 102,
+                "Width": 192,
+                "Height": 22
+              }
+            ]
+          }
+        ],
+        "iconPixels": "E6A51ADD9D3E1038DC2BF35834FC7F81A1F565CA920C45488A1760B79ACC3003",
+        "records": [
+          "usage",
+          "notch",
+          "settings",
+          "updates",
+          "quit"
+        ],
+        "closedByKeyboard": true,
+        "disposed": true,
+        "iconClicks": 3,
+        "hasTaskbar": true,
+        "shellRegistered": true,
+        "shellRemoved": true
+      },
+      "images": {
+        "icon.png": {
+          "dimensions": [
+            16,
+            16
+          ],
+          "rgbaSha256": "e6a51add9d3e1038dc2bf35834fc7f81a1f565ca920c45488a1760b79acc3003"
+        },
+        "notch-False-updates-False.png": {
+          "dimensions": [
+            193,
+            126
+          ],
+          "rgbaSha256": "cb15ac59767683ca1cdf06a01478aeb7b2d47b661b63891706cb80d3ac182b6f"
+        },
+        "notch-False-updates-True.png": {
+          "dimensions": [
+            193,
+            126
+          ],
+          "rgbaSha256": "64495288178ddf3ece24659026bed94dfee765bb785a8448eaac56ad7240896f"
+        },
+        "notch-True-updates-False.png": {
+          "dimensions": [
+            193,
+            126
+          ],
+          "rgbaSha256": "5098a744c93f4b668b01c638892af7a7d48a772eee606fa196a4a64ec6a78279"
+        },
+        "notch-True-updates-True.png": {
+          "dimensions": [
+            193,
+            126
+          ],
+          "rgbaSha256": "1b1321d558241e58fa404b4181e2a43d145a9af343f2f181d9cf617ebb094006"
+        }
+      },
+      "medians": {
+        "public": {
+          "createUs": 95569.2,
+          "createBytes": 288168,
+          "refreshUs": 972.40859375,
+          "refreshBytes": 1176,
+          "changeCount": 128,
+          "priorGdi": 22,
+          "afterGdi": 22,
+          "shellResult": 0,
+          "removed": -2147467259
+        },
+        "rust": {
+          "createUs": 98792.1,
+          "createBytes": 290432,
+          "refreshUs": 62.94296875,
+          "refreshBytes": 824,
+          "changeCount": 0,
+          "priorGdi": 22,
+          "afterGdi": 22,
+          "shellResult": 0,
+          "removed": -2147467259
+        }
+      },
+      "pairedFirstCostUs": [
+        -356246.5,
+        1549.0,
+        4142.0,
+        6976.7,
+        3058.4
+      ]
+    }
+  }
+}
