@@ -88,6 +88,8 @@ with tempfile.TemporaryDirectory(prefix="coderim-installed-dates-") as directory
             ("negativeZeroOffset", source.replace(stamp, "2026-01-02T03:04:05-00:00"), "json"),
             ("shortOffset", source.replace(stamp, "2024-11-03T01:30-04"), "json"),
             ("offsetFraction", source.replace(stamp, "2023-06-15T09:20:10.1234567891234567+05:45"), "json"),
+            ("calendarFloorText", source.replace(stamp, "0001-01-01T00:00:00.0000001-00"), "text"),
+            ("calendarCeilingText", source.replace(stamp, "9999-12-31T09:59:59.9999999-14"), "text"),
             ("typedExtension", json.dumps(dict(json.loads(source), **{"fixture-extension": True})), "json"),
             ("nestedFields", json.dumps(extended, ensure_ascii=False), "json"),
             ("sparseRecords", json.dumps(sparse, ensure_ascii=False), "json"),
@@ -114,8 +116,10 @@ with tempfile.TemporaryDirectory(prefix="coderim-installed-dates-") as directory
                     assert b"SYNTHETIC_PRIVATE" not in process.stdout
                 if name == "creditHistory":
                     assert providers[0]["limits"]["costUsage"]["historyLabel"] == "fixture-credit"
-            else:
+            elif name == "quotaText":
                 assert all(f"Quota fixture {index}:".encode() in process.stdout for index in range(len(percentages)))
+            elif not process.stdout.startswith(b"CodeRim "):
+                raise AssertionError(f"{name} did not render its date")
             if name == "exactBoundaries":
                 limits = providers[0]["limits"]
                 costs = limits["costUsage"]["entries"]

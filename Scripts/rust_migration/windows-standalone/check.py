@@ -205,6 +205,16 @@ with private_fixture() as tmp:
                 for cmd in ('usage','limits','tokens'):
                     compare('native '+culture+' '+cmd,[cmd,'--snapshot',data/'medium.json'],dict(env,LC_ALL=culture,LANG=culture,TZ='UTC'),native_cases)
     finally: hidden.rename(host)
+    for name, stamp in [('floor', '0001-01-01T00:00:00.0000001-00'),
+                        ('early', '0042-02-03T12:30+00'),
+                        ('ceiling', '9999-12-31T09:59:59.9999999-14')]:
+        path = data / ('calendar-' + name + '.json')
+        path.write_text(json.dumps(dict(originals, generatedAt=stamp)), encoding='utf8')
+        zones = [('en_US', 'America/St_Johns'), ('de_DE', 'Europe/Berlin'),
+                 ('ko_KR', 'Asia/Kathmandu')] if os.name == 'posix' else [(None, None)]
+        for culture, zone in zones:
+            display_env = dict(env, LC_ALL=culture + '.UTF-8', TZ=zone) if culture else env
+            compare(f'calendar {name} {culture}', ['usage', '--snapshot', path], display_env)
     # An extension name containing punctuation exercises the managed stdin fallback.
     round_trip['fixture-extension'] = True
     check_round_trip(round_trip, data/'round-trip-typed-extension.json', 'typed binary64 export', values, cases)
