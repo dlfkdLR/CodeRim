@@ -1,0 +1,344 @@
+{
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "7670dc4e0821a96fbd6ae6f83d9d8da714cfe149",
+  "product": "6f1b096078d4a6c2c178d8618627dad142cce7fd",
+  "qa": "8f62908addd5cfd944b7b626438298f71c05fabd",
+  "surface": "The macOS notch displays parallel tool calls a live Claude session has made since its current turn began. The monitor can also return the complete ordered history of retained tool timestamps.",
+  "ownership": "Swift resolves the project and session URL, opens a verified regular descriptor and publishes AgentSession values. The existing first look starts within the last 4 MiB. Rust reads up to 8 MiB on subsequent changes, commits complete lines, counts every matching block in a non-sidechain assistant record and removes timestamps older than the same six-hour cutoff. Nonstandard Foundation JSON coercions or timestamp spellings use the original Swift decoder for the individual row.",
+  "representation": "An immutable Rust snapshot stores adjacent equal timestamps as cumulative counts. An ordered snapshot answers turn-threshold queries by binary search. Other snapshots retain the file order and sum matching counts in that order. Older activity values continue owning their own snapshot; requesting individual timestamps reconstructs every parallel occurrence.",
+  "direct": {
+    "architecture": [
+      "arm64 Apple Silicon",
+      "x86_64 via Rosetta on the same Mac"
+    ],
+    "standardFileStatesPerArch": 37,
+    "standardMonitorStatesPerArch": 63,
+    "structuredRecords": [
+      {
+        "arch": "arm64",
+        "states": 873,
+        "emittedStamps": 2063,
+        "digest": "c3e718c5937448c65e809d3165a92bf9e2629784cd22ea190925e1cb3891dc7b"
+      },
+      {
+        "arch": "x86_64",
+        "states": 873,
+        "emittedStamps": 2063,
+        "digest": "c3e718c5937448c65e809d3165a92bf9e2629784cd22ea190925e1cb3891dc7b"
+      }
+    ],
+    "additionalFFI": "ASan C consumers on both architectures exercised 65 distinct boundary alignments, partial final lines, growth after stat, out-of-order dates, exact retention and turn threshold, descriptor failure, absent and retained snapshots, immutable earlier snapshots, and reads of size 8 MiB minus one, equal and plus one.",
+    "actualPublication": "Six executables ran the released, previous and candidate ClaudeSessionMonitor on both architectures with a private registry and the fixture process as its only live PID. The real timer and filesystem source published these identical states. The partial append was held until newline, stopped polling preserved its prior reading, and the removed session disappeared after restart.",
+    "combine": [
+      [],
+      [
+        [
+          "busy",
+          "2",
+          "0"
+        ]
+      ],
+      [
+        [
+          "busy",
+          "3",
+          "0"
+        ]
+      ],
+      [
+        [
+          "idle",
+          "0",
+          "0"
+        ]
+      ],
+      [
+        [
+          "busy",
+          "5",
+          "0"
+        ]
+      ],
+      []
+    ],
+    "rustTests": 97,
+    "clippy": "pass"
+  },
+  "cost": {
+    "method": "Optimized previous and candidate readers in one executable. Nine alternating pairs per shape. Each call resolves a real private file, asks for its live session activity and counts calls since a supplied turn threshold. Measurements use process CPU microseconds per poll. Cached polls reuse the reader; append polls append another tool record. Heap figures are the observed live allocation increase after establishing a reader snapshot.",
+    "results": [
+      {
+        "arch": "arm64",
+        "shape": "quiet",
+        "mode": "cold",
+        "repetitionsInPair": 12,
+        "previousCpuUs": 2708.75,
+        "candidateCpuUs": 2722.833,
+        "pairedCpuRatio": 0.997,
+        "observedHeapBytes": [
+          360512,
+          262176
+        ]
+      },
+      {
+        "arch": "arm64",
+        "shape": "sparse",
+        "mode": "cold",
+        "repetitionsInPair": 10,
+        "previousCpuUs": 4381.3,
+        "candidateCpuUs": 3536,
+        "pairedCpuRatio": 0.782,
+        "observedHeapBytes": [
+          378928,
+          257520
+        ]
+      },
+      {
+        "arch": "arm64",
+        "shape": "parallel",
+        "mode": "cold",
+        "repetitionsInPair": 4,
+        "previousCpuUs": 8111.5,
+        "candidateCpuUs": 1162.75,
+        "pairedCpuRatio": 0.144,
+        "observedHeapBytes": [
+          948432,
+          83728
+        ]
+      },
+      {
+        "arch": "arm64",
+        "shape": "shuffled",
+        "mode": "cold",
+        "repetitionsInPair": 4,
+        "previousCpuUs": 3789.75,
+        "candidateCpuUs": 518.5,
+        "pairedCpuRatio": 0.14,
+        "observedHeapBytes": [
+          377360,
+          83728
+        ]
+      },
+      {
+        "arch": "arm64",
+        "shape": "parallel",
+        "mode": "cache",
+        "repetitionsInPair": 350,
+        "previousCpuUs": 75.386,
+        "candidateCpuUs": 2.817,
+        "pairedCpuRatio": 0.037,
+        "observedHeapBytes": [
+          948432,
+          83728
+        ]
+      },
+      {
+        "arch": "arm64",
+        "shape": "parallel",
+        "mode": "append",
+        "repetitionsInPair": 14,
+        "previousCpuUs": 302.714,
+        "candidateCpuUs": 221.5,
+        "pairedCpuRatio": 0.7,
+        "observedHeapBytes": [
+          952528,
+          83728
+        ]
+      },
+      {
+        "arch": "arm64",
+        "shape": "shuffled",
+        "mode": "append",
+        "repetitionsInPair": 14,
+        "previousCpuUs": 257.214,
+        "candidateCpuUs": 230.071,
+        "pairedCpuRatio": 0.898,
+        "observedHeapBytes": [
+          377360,
+          83728
+        ]
+      },
+      {
+        "arch": "x86_64",
+        "shape": "quiet",
+        "mode": "cold",
+        "repetitionsInPair": 12,
+        "previousCpuUs": 5596.5,
+        "candidateCpuUs": 5461.667,
+        "pairedCpuRatio": 0.982,
+        "observedHeapBytes": [
+          360016,
+          360064
+        ]
+      },
+      {
+        "arch": "x86_64",
+        "shape": "sparse",
+        "mode": "cold",
+        "repetitionsInPair": 10,
+        "previousCpuUs": 7913.4,
+        "candidateCpuUs": 6572,
+        "pairedCpuRatio": 0.798,
+        "observedHeapBytes": [
+          263968,
+          264176
+        ]
+      },
+      {
+        "arch": "x86_64",
+        "shape": "parallel",
+        "mode": "cold",
+        "repetitionsInPair": 4,
+        "previousCpuUs": 18832.75,
+        "candidateCpuUs": 1739,
+        "pairedCpuRatio": 0.093,
+        "observedHeapBytes": [
+          892336,
+          253168
+        ]
+      },
+      {
+        "arch": "x86_64",
+        "shape": "shuffled",
+        "mode": "cold",
+        "repetitionsInPair": 4,
+        "previousCpuUs": 9884.5,
+        "candidateCpuUs": 1162.25,
+        "pairedCpuRatio": 0.108,
+        "observedHeapBytes": [
+          274448,
+          188784
+        ]
+      },
+      {
+        "arch": "x86_64",
+        "shape": "parallel",
+        "mode": "cache",
+        "repetitionsInPair": 350,
+        "previousCpuUs": 159.869,
+        "candidateCpuUs": 5.523,
+        "pairedCpuRatio": 0.034,
+        "observedHeapBytes": [
+          920800,
+          201760
+        ]
+      },
+      {
+        "arch": "x86_64",
+        "shape": "parallel",
+        "mode": "append",
+        "repetitionsInPair": 14,
+        "previousCpuUs": 696.929,
+        "candidateCpuUs": 452.857,
+        "pairedCpuRatio": 0.593,
+        "observedHeapBytes": [
+          887840,
+          246432
+        ]
+      },
+      {
+        "arch": "x86_64",
+        "shape": "shuffled",
+        "mode": "append",
+        "repetitionsInPair": 14,
+        "previousCpuUs": 564.714,
+        "candidateCpuUs": 449.571,
+        "pairedCpuRatio": 0.832,
+        "observedHeapBytes": [
+          334640,
+          184192
+        ]
+      }
+    ],
+    "quiet": "The measured CPU cost for a cold file with no tool lines was similar on both architectures. Reviewed scopes cover this reader and monitor; GUI drawing, installed-app energy and perceived latency were not measured."
+  },
+  "harness": {
+    "run": "run-ccfe342fe7d341acbb9471b86088169b",
+    "frozenPacket": "29b4f087ed85ea80f6b5a934661e4988eaa5571101ba528362e642c541546982",
+    "worker": "PASS",
+    "formalGate": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "evidenceSha256": {
+    "rows.json": "91711d610deb49a2f54b2b513c48128e738c5f716376952819f8aabe3158d204",
+    "bench.json": "a1fa69d12d074884077377d5425606981bfed73c67569022eb337da3ff6b96e0",
+    "timer.json": "1dbe76fee66615cad24ed57215fdd3f892b777a1a297dbc8fbb5ca977b31bd81",
+    "abi-arm64.log": "6d2aa19271e0b3e3d99791893219313a967652274288234887a0ac2a012274ea",
+    "abi-x86_64.log": "6d2aa19271e0b3e3d99791893219313a967652274288234887a0ac2a012274ea",
+    "abi.c": "5f875c9e18ed878eb230a20c7a5505eb58d0f608b3cac1a8afc2a01064e946d9",
+    "checked-arm64.log": "baa827c446ceb5e91302deceb72ecef4fc6240e6efd045fc3aca14409330ae42",
+    "checked-x86_64.log": "4f6f75a634ee4ab5aef60e14fd65c85abdd87aec2f3cbd46323ae00862a6268b",
+    "monitor-arm64.log": "a8af06bf6004dcada03dd3815925490a1f151cb73f90e956ffc6bebcba50f9e6",
+    "monitor-x86_64.log": "71903057ba5ab9cc0578f3ca2ebf0982732d1ed02c7bba87ba818036d74c986a"
+  },
+  "independent": {
+    "sha256": "c99bc62cc54393c7e51eddfe04c067d465d51830cefbf56fb663c852880c70cc",
+    "frozenPacket": "29b4f087ed85ea80f6b5a934661e4988eaa5571101ba528362e642c541546982",
+    "architectures": {
+      "arm64": {
+        "archiveSha256": "adc7066385b9759486280e3c75f2bdc17527f2822a64a9ca5709d89a73652a24",
+        "executables": {
+          "release": "fccf2167157d3ee765a1dab50c2138748e1327dcfdce43fd5a4871567c114bdc",
+          "previous": "5d5775e372010afde32395d88beaef5df9c582886028440429efb77b5ec4bf42",
+          "rust": "1cb5e793c7d66ca28afe35018152d56cbb4853125a06e6345e0842d0a4198c01"
+        },
+        "states": 98,
+        "output": "7fdeed7768c54447494b1a285d8bfe1d0cd11f82e445e573f17a5a728c639c3c",
+        "explicitOffsets": 98,
+        "orderedTimestampComparisons": 1117,
+        "cutoffCounts": 420,
+        "heldReads": 15
+      },
+      "x86_64": {
+        "archiveSha256": "002c659cfcd0f5a984aad8d1d98f22bce8d3c25f4910a1ba366adca7a0394ac8",
+        "executables": {
+          "release": "91b1bfc67ee5e402f57dd870c5238104524e82549d3a41dda5022b8e22667174",
+          "previous": "b60ac7582351e499d830484b24d78c30a04afc31afd13b0c6d15563a4c3232a2",
+          "rust": "b1adfaa5e0b83974f10534f16588fbebda0f66ffadc6e07f6bd8946358180d2f"
+        },
+        "states": 98,
+        "output": "7fdeed7768c54447494b1a285d8bfe1d0cd11f82e445e573f17a5a728c639c3c",
+        "explicitOffsets": 98,
+        "orderedTimestampComparisons": 1117,
+        "cutoffCounts": 420,
+        "heldReads": 15
+      }
+    },
+    "fixtures": {
+      "firstLookAroundBytes": [
+        4194303,
+        4194305
+      ],
+      "incrementAroundBytes": [
+        8388607,
+        8388609
+      ],
+      "sixHourCutoff": "Synthetic timestamps placed further than 40 minutes to either side for independent process clocks. The initial sources crossed the six-hour cutoff while six drivers were building; moved those timestamp samples and reran all six frozen executables.",
+      "lifecycle": [
+        "partial + complete append",
+        "malformed/control bytes",
+        "held snapshots across change, truncate and retire",
+        "restart, remove, stale age trim",
+        "sidechain and mixed/duplicated tool timestamps"
+      ]
+    }
+  },
+  "universalPackage": {
+    "integration": "22895f0c",
+    "build": "Normal universal Release application produced by the repository packaging script.",
+    "executableSha256": "2d27ad372d19ca4a754c12fec9c99abd116facf07f82e2706791ab2ca11bf605",
+    "architectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "symbolsOnBoth": [
+      "_cr_claude_tool_history_read",
+      "_cr_claude_tool_history_count"
+    ],
+    "deepStrictSignature": "pass"
+  }
+}
