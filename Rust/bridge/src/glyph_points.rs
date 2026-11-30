@@ -46,6 +46,9 @@ mod artwork {
     const COMMON_MARKS: usize = 2;
     #[repr(align(8))]
     struct Aligned<const N: usize>([u8; N]);
+    // dyld protects this segment after loading. Keeping phone art here avoids
+    // allocating an additional 16 KiB __TEXT page in the app and the widget.
+    #[cfg_attr(target_os = "ios", unsafe(link_section = "__DATA_CONST,__const"))]
     static COMMON: Aligned<{ include_bytes!("glyph_artwork_common.bin").len() }> =
         Aligned(*include_bytes!("glyph_artwork_common.bin"));
     #[cfg(target_os = "macos")]
