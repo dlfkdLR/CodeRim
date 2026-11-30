@@ -1,5 +1,8 @@
 import CodeRimUsageCore
 import Foundation
+#if CODERIM_RUST_ACCOUNTING
+import CCodeRimAccounting
+#endif
 
 enum AnalyticsRange: String, CaseIterable, Identifiable, Hashable, Sendable {
     case today
@@ -19,6 +22,9 @@ enum AnalyticsRange: String, CaseIterable, Identifiable, Hashable, Sendable {
     }
 
     func interval(through end: Date, calendar: Calendar, oldestEvent: Date? = nil) -> DateInterval {
+        #if CODERIM_RUST_ACCOUNTING
+        return schedule(through: end, calendar: calendar, oldestEvent: oldestEvent, includesBuckets: false).interval
+        #else
         let today = calendar.startOfDay(for: end)
         let oldest = oldestEvent ?? end
         let monthStart = calendar.dateInterval(of: .month, for: oldest)?.start ?? today
@@ -36,9 +42,13 @@ enum AnalyticsRange: String, CaseIterable, Identifiable, Hashable, Sendable {
             allTimeStart
         }
         return DateInterval(start: start, end: end)
+        #endif
     }
 
     func bucketIntervals(through end: Date, calendar: Calendar, oldestEvent: Date? = nil) -> [DateInterval] {
+        #if CODERIM_RUST_ACCOUNTING
+        return schedule(through: end, calendar: calendar, oldestEvent: oldestEvent).buckets
+        #else
         let range = interval(through: end, calendar: calendar, oldestEvent: oldestEvent)
         let component: Calendar.Component = switch self {
         case .today: .hour
@@ -55,7 +65,58 @@ enum AnalyticsRange: String, CaseIterable, Identifiable, Hashable, Sendable {
             cursor = next
         }
         return buckets
+        #endif
     }
+
+    #if CODERIM_RUST_ACCOUNTING
+    private struct BucketContext {
+        let calendar: Calendar
+        var buckets: [DateInterval] = []
+    }
+
+    func schedule(through end: Date, calendar: Calendar, oldestEvent: Date? = nil,
+                  includesBuckets: Bool = true) -> (interval: DateInterval, buckets: [DateInterval]) {
+        let kind: UInt8 = switch self {
+        case .today: 0
+        case .sevenDays: 1
+        case .thirtyDays: 2
+        case .allTime: 3
+        }
+        var state = BucketContext(calendar: calendar)
+        let append: cr_calendar_bucket = { raw, start, end in
+            guard let raw else { return }
+            raw.assumingMemoryBound(to: BucketContext.self).pointee.buckets.append(
+                DateInterval(start: Date(timeIntervalSinceReferenceDate: start), end: Date(timeIntervalSinceReferenceDate: end)))
+        }
+        let start = withUnsafeMutablePointer(to: &state) { context in
+            cr_analytics_calendar(kind, end.timeIntervalSinceReferenceDate,
+                (oldestEvent ?? end).timeIntervalSinceReferenceDate, context, { raw, operation, from, value, output in
+                    guard let raw, let output else { return false }
+                    let calendar = raw.assumingMemoryBound(to: BucketContext.self).pointee.calendar
+                    let date = Date(timeIntervalSinceReferenceDate: from)
+                    let result: Date?
+                    switch operation {
+                    case CR_START_DAY: result = calendar.startOfDay(for: date)
+                    case CR_START_MONTH: result = calendar.dateInterval(of: .month, for: date)?.start
+                    case CR_START_YEAR: result = calendar.dateInterval(of: .year, for: date)?.start
+                    case CR_MONTH_COUNT:
+                        output.pointee = Double(calendar.dateComponents([.month], from: date,
+                            to: Date(timeIntervalSinceReferenceDate: value)).month ?? 0)
+                        return true
+                    case CR_ADD_HOUR: result = calendar.date(byAdding: .hour, value: Int(value), to: date)
+                    case CR_ADD_DAY: result = calendar.date(byAdding: .day, value: Int(value), to: date)
+                    case CR_ADD_MONTH: result = calendar.date(byAdding: .month, value: Int(value), to: date)
+                    case CR_ADD_YEAR: result = calendar.date(byAdding: .year, value: Int(value), to: date)
+                    default: return false
+                    }
+                    guard let result else { return false }
+                    output.pointee = result.timeIntervalSinceReferenceDate
+                    return true
+                }, includesBuckets ? append : nil)
+        }
+        return (DateInterval(start: Date(timeIntervalSinceReferenceDate: start), end: end), state.buckets)
+    }
+    #endif
 }
 
 struct ModelUsageSummary: Equatable, Sendable, Identifiable {

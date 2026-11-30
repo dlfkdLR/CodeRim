@@ -760,8 +760,12 @@ actor SQLiteDatabase {
         try execute("BEGIN DEFERRED")
         do {
             let oldestEvent = range == .allTime ? try oldestEventTimestamp(through: end) : nil
+            #if CODERIM_RUST_ACCOUNTING
+            let (interval, bucketIntervals) = range.schedule(through: end, calendar: calendar, oldestEvent: oldestEvent)
+            #else
             let interval = range.interval(through: end, calendar: calendar, oldestEvent: oldestEvent)
             let bucketIntervals = range.bucketIntervals(through: end, calendar: calendar, oldestEvent: oldestEvent)
+            #endif
             let (models, buckets, scannedProjects, scannedSessions) = try analyticsGroups(from: interval.start, through: end, intervals: bucketIntervals)
             let projects = try scannedProjects ?? projectUsage(from: interval.start, through: end)
             let sessions = try scannedSessions ?? sessionUsage(from: interval.start, through: end)
