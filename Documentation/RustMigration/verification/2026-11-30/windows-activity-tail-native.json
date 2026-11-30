@@ -1,0 +1,192 @@
+{
+  "run": 46329358800,
+  "candidate": "09e3fbce834bae2a82521e0ff7d8cbf49ee0f686",
+  "runtime": "Installed native Windows .NET host, repository synthetic files, five warm and twelve cold fresh processes. Cold measurements include startup of the real reader without CLI-process startup.",
+  "platforms": {
+    "x64": {
+      "job": 141555344990,
+      "artifact": {
+        "id": 15337672328,
+        "name": "windows-x64-activity-groups",
+        "digest": "sha256:3b6b0704ff4b500f257c9c6553327aee8776e2e9aa1881dbc15a6a775f09328a",
+        "size_in_bytes": 6682
+      },
+      "receiptSha256": "732383b21be34933a59142a1b6808b0fed93d7c6e515b866cf6daf87c5b79766",
+      "outputSha256": "540afa07b4a65a9ef12ad39403e9ea1f0363e39a422ff155e674d0bad0aa20ca",
+      "sourceSha256": {
+        "legacy": "47c83cf1f63efcde06a6e536428ad71fd826647b92fd9e27ccbf093008a88560",
+        "previous": "47c83cf1f63efcde06a6e536428ad71fd826647b92fd9e27ccbf093008a88560",
+        "rust": "03418a08d72359ecb2188b475e2ce9eabc3f890d71726e13804da969e824d203"
+      },
+      "bridgeSha256": "86ab8b82e85ae2c650c343b5b1688642772ac785d7ac03bb8e174c3d531a80e9",
+      "histories": 130,
+      "operations": 408,
+      "exceptions": 20,
+      "measurements": {
+        "codex-timing-30000/noise": {
+          "legacy": {
+            "medianMs": 96.3028,
+            "managedB": 19135344
+          },
+          "previous": {
+            "medianMs": 83.0173,
+            "managedB": 17150152
+          },
+          "rust": {
+            "medianMs": 9.6608,
+            "managedB": 5179088
+          }
+        },
+        "claude-timing-30000/noise": {
+          "legacy": {
+            "medianMs": 81.8218,
+            "managedB": 11868880
+          },
+          "previous": {
+            "medianMs": 78.714,
+            "managedB": 10908432
+          },
+          "rust": {
+            "medianMs": 10.2382,
+            "managedB": 137368
+          }
+        },
+        "codex-cold": {
+          "legacy": {
+            "medianMs": 29.25915,
+            "managedB": 278360.0
+          },
+          "previous": {
+            "medianMs": 27.8078,
+            "managedB": 147168.0
+          },
+          "rust": {
+            "medianMs": 28.26255,
+            "managedB": 147168.0
+          }
+        },
+        "claude-cold": {
+          "legacy": {
+            "medianMs": 28.0333,
+            "managedB": 146272.0
+          },
+          "previous": {
+            "medianMs": 27.2629,
+            "managedB": 146144.0
+          },
+          "rust": {
+            "medianMs": 27.79165,
+            "managedB": 146144.0
+          }
+        },
+        "claude-small-only": {
+          "legacy": {
+            "medianMs": 0.11885,
+            "managedB": 137768.0
+          },
+          "previous": {
+            "medianMs": 0.1177,
+            "managedB": 137672.0
+          },
+          "rust": {
+            "medianMs": 0.1194,
+            "managedB": 137560.0
+          }
+        }
+      }
+    },
+    "arm64": {
+      "job": 141555345035,
+      "artifact": {
+        "id": 15337762774,
+        "name": "windows-arm64-activity-groups",
+        "digest": "sha256:ee3d267bf40b67be2d6ae54f8e08110b6baa1dfd00fb1ebae3952055a94757f6",
+        "size_in_bytes": 6744
+      },
+      "receiptSha256": "b547ab084a374236c4206852867c76727ae86476db62d13e9dbbdb935fa74e3a",
+      "outputSha256": "540afa07b4a65a9ef12ad39403e9ea1f0363e39a422ff155e674d0bad0aa20ca",
+      "sourceSha256": {
+        "legacy": "47c83cf1f63efcde06a6e536428ad71fd826647b92fd9e27ccbf093008a88560",
+        "previous": "47c83cf1f63efcde06a6e536428ad71fd826647b92fd9e27ccbf093008a88560",
+        "rust": "03418a08d72359ecb2188b475e2ce9eabc3f890d71726e13804da969e824d203"
+      },
+      "bridgeSha256": "814d64364b864777076673de69907899272a582af01b15e2df5c323af7a1f49e",
+      "histories": 130,
+      "operations": 408,
+      "exceptions": 20,
+      "measurements": {
+        "codex-timing-30000/noise": {
+          "legacy": {
+            "medianMs": 221.648,
+            "managedB": 19135344
+          },
+          "previous": {
+            "medianMs": 189.0826,
+            "managedB": 17150152
+          },
+          "rust": {
+            "medianMs": 10.5574,
+            "managedB": 5179088
+          }
+        },
+        "claude-timing-30000/noise": {
+          "legacy": {
+            "medianMs": 202.9696,
+            "managedB": 11868880
+          },
+          "previous": {
+            "medianMs": 185.7214,
+            "managedB": 10908880
+          },
+          "rust": {
+            "medianMs": 11.1527,
+            "managedB": 137368
+          }
+        },
+        "codex-cold": {
+          "legacy": {
+            "medianMs": 31.708,
+            "managedB": 279120.0
+          },
+          "previous": {
+            "medianMs": 30.32145,
+            "managedB": 147928.0
+          },
+          "rust": {
+            "medianMs": 30.17825,
+            "managedB": 147928.0
+          }
+        },
+        "claude-cold": {
+          "legacy": {
+            "medianMs": 30.60965,
+            "managedB": 147032.0
+          },
+          "previous": {
+            "medianMs": 30.0186,
+            "managedB": 146904.0
+          },
+          "rust": {
+            "medianMs": 29.15285,
+            "managedB": 146904.0
+          }
+        },
+        "claude-small-only": {
+          "legacy": {
+            "medianMs": 0.22925,
+            "managedB": 137768.0
+          },
+          "previous": {
+            "medianMs": 0.22575,
+            "managedB": 137672.0
+          },
+          "rust": {
+            "medianMs": 0.2268,
+            "managedB": 137560.0
+          }
+        }
+      }
+    }
+  },
+  "independentReceiptSha256": "f9c12ab154e338b325b9e83e3b4c83b48ce43c8e5e125e88375f63158e39f436"
+}
