@@ -1,7 +1,11 @@
 //! Extract the two flat catalogs emitted by Relay.response. Only compact, unescaped
 //! id/name pairs take this path. Foundation still decodes every other snapshot field.
 use super::alloc::{boxed::Box, vec::Vec};
-use core::{ptr, slice};
+use core::{ffi::c_int, ptr, slice};
+
+unsafe extern "C" {
+    fn memchr(bytes: *const u8, byte: c_int, count: usize) -> *const u8;
+}
 
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
@@ -106,22 +110,43 @@ impl Reader<'_> {
         })
     }
 
+    // A notice or other retained string can be much larger than the catalogs. Darwin's
+    // byte search jumps to the next quote. An odd run of backslashes escapes that quote.
+    fn skip_quoted(&mut self) -> Option<()> {
+        loop {
+            let tail = &self.bytes[self.pos..];
+            // SAFETY: memchr reads at most tail.len() bytes and returns a pointer into tail.
+            let quote = unsafe { memchr(tail.as_ptr(), i32::from(b'"'), tail.len()) };
+            if quote.is_null() {
+                return None;
+            }
+            let index = unsafe { quote.offset_from(tail.as_ptr()) } as usize;
+            let slashes = tail[..index]
+                .iter()
+                .rev()
+                .take_while(|&&b| b == b'\\')
+                .count();
+            self.pos += index + 1;
+            if slashes.is_multiple_of(2) {
+                return Some(());
+            }
+        }
+    }
+
     // These bytes are copied verbatim for JSONDecoder. We need the end of the field,
     // including nested structures and quoted delimiters, without interpreting its value.
     fn skip_field(&mut self) -> Option<()> {
         let mut depth = 0_usize;
-        let mut quoted = false;
         while let Some(&b) = self.bytes.get(self.pos) {
             match b {
-                b'\\' if quoted => {
-                    self.bytes.get(self.pos + 1)?;
-                    self.pos += 2;
+                b'"' => {
+                    self.pos += 1;
+                    self.skip_quoted()?;
                     continue;
                 }
-                b'"' => quoted = !quoted,
-                b'{' | b'[' if !quoted => depth += 1,
-                b',' | b'}' if !quoted && depth == 0 => return Some(()),
-                b'}' | b']' if !quoted => depth = depth.checked_sub(1)?,
+                b'{' | b'[' => depth += 1,
+                b',' | b'}' if depth == 0 => return Some(()),
+                b'}' | b']' => depth = depth.checked_sub(1)?,
                 _ => {}
             }
             self.pos += 1;
@@ -153,6 +178,9 @@ fn parse(bytes: &[u8]) -> Option<Plan> {
             b"displayProviders" if display.is_none() => display = Some(reader.catalog(&mut rows)?),
             b"availableProviders" | b"displayProviders" => return None,
             _ => reader.skip_field()?,
+        }
+        if available.is_some() && display.is_some() && rows.len() < 24 {
+            return None;
         }
         if reader.take(b"}") {
             break;
