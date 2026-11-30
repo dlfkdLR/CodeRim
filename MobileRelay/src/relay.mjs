@@ -374,9 +374,9 @@ export class Relay {
     const view = this.snapshotRead ? this.store.view(session.hash) : undefined;
     const projection = this.snapshotRead?.(devices, view, user.dataFloor ?? 0, now);
     const context = this.snapshotRead && { user, view, projection };
-    const state = this.state(session.owner, session.hash, now, devices, context);
-    const displayProviders = eligibleProviders(devices.find(d => d.id === state.focus.deviceID), user.preferences)
-      .map(p => ({ id: p.id, name: p.name }));
+    const details = {};
+    const state = this.state(session.owner, session.hash, now, devices, context, details);
+    const displayProviders = details.eligible.map(p => ({ id: p.id, name: p.name }));
     return { state, preferences: user.preferences, displayProviders, notice: this.notice(),
       pushConfigured: this.pushConfigured,
       availableProviders: [...providers.values()].sort((a,b) => a.name.localeCompare(b.name)),
@@ -384,12 +384,12 @@ export class Relay {
         online: projection ? Boolean(projection.online & (1 << i)) : d.receivedAt > 0 && now < d.receivedAt + (d.onlineWindow ?? ONLINE_WINDOW),
         lastSeen: d.receivedAt })) };
   }
-  state(owner, sessionHash, now, devices = this.devices(owner, now), context, timing) {
+  state(owner, sessionHash, now, devices = this.devices(owner, now), context, details) {
     const user = context ? context.user : this.store.user(owner), view = context ? context.view : this.store.view(sessionHash);
     // Pushes and foreground reads use the same account-local device rows. Compute this at the start
     // of each synchronous state read, including when two queued activity updates run far apart.
     const projection = context ? context.projection : this.snapshotRead?.(devices, view, user.dataFloor ?? 0, now);
-    const state = desktopState(devices, user.preferences, view, now, this.quickPicker, projection?.focused, this.activitySessions, this.catalogRange, this.readingPolicy, timing);
+    const state = desktopState(devices, user.preferences, view, now, this.quickPicker, projection?.focused, this.activitySessions, this.catalogRange, this.readingPolicy, details);
     // Orders answers that share a view revision: a stored sequence that grows with every content change
     // from any of the account's computers, survives restarts and never repeats for different content.
     state.dataVersion = projection ? projection.dataVersion : this.contentSequence(owner);

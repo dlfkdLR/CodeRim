@@ -96,7 +96,13 @@ export function activityPayload(state, now, event = 'update', { alert, attribute
 // The full catalog stays in the relay. Each drilldown level has at most three choices.
 const nameOrder = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 export function eligibleProviders(device, prefs) {
-  return (device?.snapshot?.providers ?? []).filter(p => !prefs.providerIDs.length || prefs.providerIDs.includes(p.id));
+  const list = device?.snapshot?.providers ?? [];
+  // A large saved selection otherwise scans the entire preference list once per provider.
+  if (Array.isArray(list) && list.length >= 32 && Array.isArray(prefs.providerIDs) && prefs.providerIDs.length >= 32) {
+    const selected = new Set(prefs.providerIDs);
+    return list.filter(p => selected.has(p.id));
+  }
+  return list.filter(p => !prefs.providerIDs.length || prefs.providerIDs.includes(p.id));
 }
 function splitCatalog(list) {
   const size = Math.ceil(list.length / 3);
@@ -183,17 +189,20 @@ function catalogPicker(device, list, view, current, now, quickPicker, catalogRan
   return result;
 }
 // Each display has one source. Matching provider names never imply matching accounts.
-export function desktopState(devices, prefs, view, now, quickPicker, focusedIndex, activitySessions, catalogRange, readingPolicy, timing) {
-  return displayState(devices, prefs, view, now, { quickPicker, focusedIndex, activitySessions, catalogRange, readingPolicy, timing });
+export function desktopState(devices, prefs, view, now, quickPicker, focusedIndex, activitySessions, catalogRange, readingPolicy, details) {
+  return displayState(devices, prefs, view, now, { quickPicker, focusedIndex, activitySessions, catalogRange, readingPolicy, details });
 }
-function displayState(devices, prefs, view, now, { quickPicker, focusedIndex, activitySessions, catalogRange, groupIDsOnly, pickerTap, readingPolicy, timing }) {
+function displayState(devices, prefs, view, now, { quickPicker, focusedIndex, activitySessions, catalogRange, groupIDsOnly, pickerTap, readingPolicy, details }) {
   const device = focusedIndex !== undefined ? devices[focusedIndex]
     : devices.find(d => d.id === view?.deviceID) ?? devices.find(d => d.receivedAt + (d.onlineWindow ?? ONLINE_WINDOW) > now) ?? devices[0];
   const list = eligibleProviders(device, prefs);
   const provider = list.find(p => p.id === view?.providerID) ?? list[0];
   const selection = { providerIDs: provider ? [provider.id] : [] };
   const reading = readingPolicy?.(device, provider, now);
-  if (reading && timing) timing.nextChange = reading.nextChange;
+  if (details) {
+    details.eligible = list;
+    details.nextChange = reading?.nextChange;
+  }
   const state = reading
     ? sessionContent(device?.snapshot, selection, now, reading.connection, reading.staleAt, reading.providers, activitySessions)
     : contentState(device?.snapshot, selection, device?.receivedAt ?? 0, now, device?.onlineWindow, activitySessions);
