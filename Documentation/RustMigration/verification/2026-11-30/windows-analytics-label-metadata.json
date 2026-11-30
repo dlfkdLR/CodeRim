@@ -1,0 +1,1005 @@
+{
+  "product": "7836e5ba55b0af364580e139f9d596cbb9c3e105",
+  "legacyPublisherCorrection": "3f98135bcb59c51d67a782114e4deba213038726",
+  "sourceBaseline": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "runs": {
+    "46349230390": {
+      "commit": "c716c4c1b54c41f8871cefefa54a0bf67799c2d4",
+      "independentSha256": "c314401c30120f667aea72137b165c3d5808a999c75933d613b62b7c83140bb8",
+      "windows": {
+        "x64": {
+          "coreArtifact": {
+            "id": 15346180749,
+            "name": "windows-x64-analytics-labels",
+            "digest": "sha256:98d1232854c55656100edd50c77d0669c5f32aa507630f9be1a8fe54ce1cd2d0",
+            "size_in_bytes": 10538
+          },
+          "wpfArtifact": {
+            "id": 15345688408,
+            "name": "windows-x64-migration-installation",
+            "digest": "sha256:a52c3bbc57a45c2dba8a4ae403d5e11107591e67034e95c777a9690323a8bccf",
+            "size_in_bytes": 4702337
+          },
+          "library": "76f3b95f8053683909f9b8bf412cb2434b9c735f04c1e190e4f587225981a314",
+          "nativeKeys": {
+            "orderedDigestAndGuardCases": 1148,
+            "rejections": 6
+          },
+          "compatibilityCases": 8,
+          "views": {
+            "windows-analytics-task-titles": {
+              "changedCompositorPixels": {
+                "count": 0
+              },
+              "compositorEqual": true,
+              "physicalEqual": true,
+              "equalPhysicalBlend": true,
+              "physicalCompared": true,
+              "dimensions": [
+                [
+                  394,
+                  551
+                ],
+                [
+                  394,
+                  551
+                ]
+              ],
+              "hashes": [
+                "837f8cc5e361ac5f5c859a558b6d7c9253d5618533ed1d305c3bf34bef4ee35f",
+                "837f8cc5e361ac5f5c859a558b6d7c9253d5618533ed1d305c3bf34bef4ee35f"
+              ]
+            },
+            "windows-analytics-project-titles": {
+              "changedCompositorPixels": {
+                "count": 0
+              },
+              "compositorEqual": true,
+              "physicalEqual": true,
+              "equalPhysicalBlend": true,
+              "physicalCompared": true,
+              "dimensions": [
+                [
+                  394,
+                  551
+                ],
+                [
+                  394,
+                  551
+                ]
+              ],
+              "hashes": [
+                "c0035fca515eb6cb89bc827e1e41e29f8462bd5f0bf6cfc158cdb979d0b51dfc",
+                "c0035fca515eb6cb89bc827e1e41e29f8462bd5f0bf6cfc158cdb979d0b51dfc"
+              ]
+            }
+          },
+          "sourceChecks": [
+            "Stored/name/desktop priority, archived inclusion and remote exclusion",
+            "Mounted session list and child detail use resolved titles",
+            "Sorted generic project summary retains exact own totals",
+            "Missing optional labels retain history names and numeric data",
+            "Source databases unchanged"
+          ],
+          "data": {
+            "8192-sparse-after-scan": {
+              "matches": 47,
+              "freshProcesses": 4,
+              "median": {
+                "public": {
+                  "first": {
+                    "elapsedUs": 97497.0,
+                    "allocated": 13961432.0
+                  },
+                  "warm": {
+                    "elapsedUs": 35525.05,
+                    "allocated": 13932480.0
+                  }
+                },
+                "candidate": {
+                  "first": {
+                    "elapsedUs": 69955.8,
+                    "allocated": 1123480.0
+                  },
+                  "warm": {
+                    "elapsedUs": 15759.6,
+                    "allocated": 1093704.0
+                  }
+                }
+              },
+              "firstFaster": 3
+            },
+            "8192-dense-after-scan": {
+              "matches": 12193,
+              "freshProcesses": 24,
+              "median": {
+                "public": {
+                  "first": {
+                    "elapsedUs": 171154.0,
+                    "allocated": 21965832.0
+                  },
+                  "warm": {
+                    "elapsedUs": 74717.85,
+                    "allocated": 21934424.0
+                  }
+                },
+                "candidate": {
+                  "first": {
+                    "elapsedUs": 161947.15000000002,
+                    "allocated": 13038288.0
+                  },
+                  "warm": {
+                    "elapsedUs": 78556.6,
+                    "allocated": 13006536.0
+                  }
+                }
+              },
+              "firstFaster": 22
+            },
+            "8192-dense-single-after-scan": {
+              "matches": 4096,
+              "freshProcesses": 24,
+              "median": {
+                "public": {
+                  "first": {
+                    "elapsedUs": 116214.35,
+                    "allocated": 18073280.0
+                  },
+                  "warm": {
+                    "elapsedUs": 65782.3,
+                    "allocated": 18044328.0
+                  }
+                },
+                "candidate": {
+                  "first": {
+                    "elapsedUs": 98098.45,
+                    "allocated": 8139224.0
+                  },
+                  "warm": {
+                    "elapsedUs": 44043.55,
+                    "allocated": 8109448.0
+                  }
+                }
+              },
+              "firstFaster": 24
+            }
+          }
+        },
+        "arm64": {
+          "coreArtifact": {
+            "id": 15344844864,
+            "name": "windows-arm64-analytics-labels",
+            "digest": "sha256:ec6ffc414d57186271d1c43e62453a873ab47e2b0bfcfa1aa5425519cd1c3490",
+            "size_in_bytes": 11067
+          },
+          "wpfArtifact": {
+            "id": 15345424537,
+            "name": "windows-arm64-migration-installation",
+            "digest": "sha256:a52574e11e6449d680c02bbd80f8c9696429fc873099de116f6b8a17b19b1959",
+            "size_in_bytes": 4693814
+          },
+          "library": "483d1f46b8cfd4baefc754186d7135c2ee226285ba9ee54f445560e9741d0706",
+          "nativeKeys": {
+            "orderedDigestAndGuardCases": 1148,
+            "rejections": 6
+          },
+          "compatibilityCases": 8,
+          "views": {
+            "windows-analytics-task-titles": {
+              "changedCompositorPixels": {
+                "count": 0
+              },
+              "compositorEqual": true,
+              "physicalEqual": null,
+              "equalPhysicalBlend": null,
+              "physicalCompared": false,
+              "dimensions": [
+                [
+                  394,
+                  551
+                ],
+                [
+                  394,
+                  551
+                ]
+              ],
+              "hashes": [
+                "08d8b90dcde678b913d75813a156b4f1b9b15e17c6532a28d1e34324cb98908b",
+                "08d8b90dcde678b913d75813a156b4f1b9b15e17c6532a28d1e34324cb98908b"
+              ]
+            },
+            "windows-analytics-project-titles": {
+              "changedCompositorPixels": {
+                "count": 0
+              },
+              "compositorEqual": true,
+              "physicalEqual": null,
+              "equalPhysicalBlend": null,
+              "physicalCompared": false,
+              "dimensions": [
+                [
+                  394,
+                  551
+                ],
+                [
+                  394,
+                  551
+                ]
+              ],
+              "hashes": [
+                "c0035fca515eb6cb89bc827e1e41e29f8462bd5f0bf6cfc158cdb979d0b51dfc",
+                "c0035fca515eb6cb89bc827e1e41e29f8462bd5f0bf6cfc158cdb979d0b51dfc"
+              ]
+            }
+          },
+          "sourceChecks": [
+            "Stored/name/desktop priority, archived inclusion and remote exclusion",
+            "Mounted session list and child detail use resolved titles",
+            "Sorted generic project summary retains exact own totals",
+            "Missing optional labels retain history names and numeric data",
+            "Source databases unchanged"
+          ],
+          "data": {
+            "8192-sparse-after-scan": {
+              "matches": 47,
+              "freshProcesses": 4,
+              "median": {
+                "public": {
+                  "first": {
+                    "elapsedUs": 85011.25,
+                    "allocated": 13967720.0
+                  },
+                  "warm": {
+                    "elapsedUs": 36303.399999999994,
+                    "allocated": 13932480.0
+                  }
+                },
+                "candidate": {
+                  "first": {
+                    "elapsedUs": 68375.45,
+                    "allocated": 1123992.0
+                  },
+                  "warm": {
+                    "elapsedUs": 19245.75,
+                    "allocated": 1093704.0
+                  }
+                }
+              },
+              "firstFaster": 4
+            },
+            "8192-dense-after-scan": {
+              "matches": 12193,
+              "freshProcesses": 24,
+              "median": {
+                "public": {
+                  "first": {
+                    "elapsedUs": 158022.0,
+                    "allocated": 21971160.0
+                  },
+                  "warm": {
+                    "elapsedUs": 92049.8,
+                    "allocated": 21937652.0
+                  }
+                },
+                "candidate": {
+                  "first": {
+                    "elapsedUs": 159591.25,
+                    "allocated": 13043616.0
+                  },
+                  "warm": {
+                    "elapsedUs": 65901.15,
+                    "allocated": 13006536.0
+                  }
+                }
+              },
+              "firstFaster": 4
+            },
+            "8192-dense-single-after-scan": {
+              "matches": 4096,
+              "freshProcesses": 24,
+              "median": {
+                "public": {
+                  "first": {
+                    "elapsedUs": 101363.15,
+                    "allocated": 18076248.0
+                  },
+                  "warm": {
+                    "elapsedUs": 59437.9,
+                    "allocated": 18044364.0
+                  }
+                },
+                "candidate": {
+                  "first": {
+                    "elapsedUs": 94747.65,
+                    "allocated": 8142192.0
+                  },
+                  "warm": {
+                    "elapsedUs": 45410.600000000006,
+                    "allocated": 8109928.0
+                  }
+                }
+              },
+              "firstFaster": 23
+            }
+          }
+        }
+      },
+      "jobs": {
+        "windows (windows-11-arm, aarch64-pc-windows-msvc, arm64)": "failure",
+        "windows (windows-2025, x86_64-pc-windows-msvc, x64)": "failure",
+        "windows-package (windows-11-arm, arm64, aarch64-pc-windows-msvc)": "failure",
+        "windows-package (windows-2025, x64, x86_64-pc-windows-msvc)": "failure"
+      }
+    },
+    "46349933749": {
+      "commit": "74f7535c3a658d790897c6600845772547736742",
+      "independentSha256": "04e2d8623824cf670e902f8bb195896fc75de05fba262025790376b5fed0c3bb",
+      "windows": {
+        "x64": {
+          "coreArtifact": {
+            "id": 15346067186,
+            "name": "windows-x64-analytics-labels",
+            "digest": "sha256:30d1fc991a49513e36d41362eed23a1df454920d53b3f384032454e22b220929",
+            "size_in_bytes": 10408
+          },
+          "wpfArtifact": {
+            "id": 15345968226,
+            "name": "windows-x64-migration-installation",
+            "digest": "sha256:20def4210293cfa6b8dd9beab02ed773d0dcedee04a9e67808f4eef865f21122",
+            "size_in_bytes": 4705438
+          },
+          "library": "692cae8f2f1ef94d16250ace855232d1471b49b0cc5a1ad2510125e2bf9597c9",
+          "nativeKeys": {
+            "orderedDigestAndGuardCases": 1148,
+            "rejections": 6
+          },
+          "compatibilityCases": 8,
+          "views": {
+            "windows-analytics-task-titles": {
+              "changedCompositorPixels": {
+                "count": 0
+              },
+              "compositorEqual": true,
+              "physicalEqual": true,
+              "equalPhysicalBlend": true,
+              "physicalCompared": true,
+              "dimensions": [
+                [
+                  394,
+                  551
+                ],
+                [
+                  394,
+                  551
+                ]
+              ],
+              "hashes": [
+                "ea03f5e4c66fcf8bfe4e77fd7af31051faed09666cfcdfa91e288ec04f416ba4",
+                "ea03f5e4c66fcf8bfe4e77fd7af31051faed09666cfcdfa91e288ec04f416ba4"
+              ]
+            },
+            "windows-analytics-project-titles": {
+              "changedCompositorPixels": {
+                "count": 0
+              },
+              "compositorEqual": true,
+              "physicalEqual": true,
+              "equalPhysicalBlend": true,
+              "physicalCompared": true,
+              "dimensions": [
+                [
+                  394,
+                  551
+                ],
+                [
+                  394,
+                  551
+                ]
+              ],
+              "hashes": [
+                "c0035fca515eb6cb89bc827e1e41e29f8462bd5f0bf6cfc158cdb979d0b51dfc",
+                "c0035fca515eb6cb89bc827e1e41e29f8462bd5f0bf6cfc158cdb979d0b51dfc"
+              ]
+            }
+          },
+          "sourceChecks": [
+            "Stored/name/desktop priority, archived inclusion and remote exclusion",
+            "Mounted session list and child detail use resolved titles",
+            "Sorted generic project summary retains exact own totals",
+            "Missing optional labels retain history names and numeric data",
+            "Source databases unchanged"
+          ],
+          "data": {
+            "8192-sparse-after-scan": {
+              "matches": 47,
+              "freshProcesses": 4,
+              "median": {
+                "public": {
+                  "first": {
+                    "elapsedUs": 81896.2,
+                    "allocated": 13961432.0
+                  },
+                  "warm": {
+                    "elapsedUs": 30160.65,
+                    "allocated": 13932480.0
+                  }
+                },
+                "candidate": {
+                  "first": {
+                    "elapsedUs": 56019.7,
+                    "allocated": 1123480.0
+                  },
+                  "warm": {
+                    "elapsedUs": 12278.55,
+                    "allocated": 1093704.0
+                  }
+                }
+              },
+              "firstFaster": 4
+            },
+            "8192-dense-after-scan": {
+              "matches": 12193,
+              "freshProcesses": 24,
+              "median": {
+                "public": {
+                  "first": {
+                    "elapsedUs": 141666.9,
+                    "allocated": 21965832.0
+                  },
+                  "warm": {
+                    "elapsedUs": 64508.600000000006,
+                    "allocated": 21934424.0
+                  }
+                },
+                "candidate": {
+                  "first": {
+                    "elapsedUs": 134201.05,
+                    "allocated": 13038288.0
+                  },
+                  "warm": {
+                    "elapsedUs": 71897.3,
+                    "allocated": 13006536.0
+                  }
+                }
+              },
+              "firstFaster": 24
+            },
+            "8192-dense-single-after-scan": {
+              "matches": 4096,
+              "freshProcesses": 24,
+              "median": {
+                "public": {
+                  "first": {
+                    "elapsedUs": 96663.7,
+                    "allocated": 18073280.0
+                  },
+                  "warm": {
+                    "elapsedUs": 53013.85,
+                    "allocated": 18044328.0
+                  }
+                },
+                "candidate": {
+                  "first": {
+                    "elapsedUs": 80560.04999999999,
+                    "allocated": 8139224.0
+                  },
+                  "warm": {
+                    "elapsedUs": 35859.95,
+                    "allocated": 8109448.0
+                  }
+                }
+              },
+              "firstFaster": 24
+            }
+          }
+        },
+        "arm64": {
+          "coreArtifact": {
+            "id": 15345798110,
+            "name": "windows-arm64-analytics-labels",
+            "digest": "sha256:564affba97c5592ec1eb2f060d7de4e973c7f9bc6498ed2eb390876e50f8c471",
+            "size_in_bytes": 11129
+          },
+          "wpfArtifact": {
+            "id": 15346805164,
+            "name": "windows-arm64-migration-installation",
+            "digest": "sha256:d9fc82f82a0f57bdf87b993a02e4364ce8624f9c1e53cc4017ef450f0faddf85",
+            "size_in_bytes": 4705231
+          },
+          "library": "851a2725cf27b8e8cbadf6e813775e84b0ed050ae7cde02ec063597764551ab7",
+          "nativeKeys": {
+            "orderedDigestAndGuardCases": 1148,
+            "rejections": 6
+          },
+          "compatibilityCases": 8,
+          "views": {
+            "windows-analytics-task-titles": {
+              "changedCompositorPixels": {
+                "count": 0
+              },
+              "compositorEqual": true,
+              "physicalEqual": null,
+              "equalPhysicalBlend": null,
+              "physicalCompared": false,
+              "dimensions": [
+                [
+                  394,
+                  551
+                ],
+                [
+                  394,
+                  551
+                ]
+              ],
+              "hashes": [
+                "87baf7df9d2a8bd7aef51108bf492a57c08e270730536b13c53f1d2c682bdfa1",
+                "87baf7df9d2a8bd7aef51108bf492a57c08e270730536b13c53f1d2c682bdfa1"
+              ]
+            },
+            "windows-analytics-project-titles": {
+              "changedCompositorPixels": {
+                "count": 0
+              },
+              "compositorEqual": true,
+              "physicalEqual": null,
+              "equalPhysicalBlend": null,
+              "physicalCompared": false,
+              "dimensions": [
+                [
+                  394,
+                  551
+                ],
+                [
+                  394,
+                  551
+                ]
+              ],
+              "hashes": [
+                "c0035fca515eb6cb89bc827e1e41e29f8462bd5f0bf6cfc158cdb979d0b51dfc",
+                "c0035fca515eb6cb89bc827e1e41e29f8462bd5f0bf6cfc158cdb979d0b51dfc"
+              ]
+            }
+          },
+          "sourceChecks": [
+            "Stored/name/desktop priority, archived inclusion and remote exclusion",
+            "Mounted session list and child detail use resolved titles",
+            "Sorted generic project summary retains exact own totals",
+            "Missing optional labels retain history names and numeric data",
+            "Source databases unchanged"
+          ],
+          "data": {
+            "8192-sparse-after-scan": {
+              "matches": 47,
+              "freshProcesses": 4,
+              "median": {
+                "public": {
+                  "first": {
+                    "elapsedUs": 87582.3,
+                    "allocated": 13967720.0
+                  },
+                  "warm": {
+                    "elapsedUs": 32199.0,
+                    "allocated": 13932480.0
+                  }
+                },
+                "candidate": {
+                  "first": {
+                    "elapsedUs": 69474.45000000001,
+                    "allocated": 1123992.0
+                  },
+                  "warm": {
+                    "elapsedUs": 19365.25,
+                    "allocated": 1093704.0
+                  }
+                }
+              },
+              "firstFaster": 4
+            },
+            "8192-dense-after-scan": {
+              "matches": 12193,
+              "freshProcesses": 24,
+              "median": {
+                "public": {
+                  "first": {
+                    "elapsedUs": 160535.5,
+                    "allocated": 21971160.0
+                  },
+                  "warm": {
+                    "elapsedUs": 97909.8,
+                    "allocated": 21936456.0
+                  }
+                },
+                "candidate": {
+                  "first": {
+                    "elapsedUs": 156158.7,
+                    "allocated": 13043616.0
+                  },
+                  "warm": {
+                    "elapsedUs": 60598.95,
+                    "allocated": 13006536.0
+                  }
+                }
+              },
+              "firstFaster": 20
+            },
+            "8192-dense-single-after-scan": {
+              "matches": 4096,
+              "freshProcesses": 24,
+              "median": {
+                "public": {
+                  "first": {
+                    "elapsedUs": 105242.85,
+                    "allocated": 18076248.0
+                  },
+                  "warm": {
+                    "elapsedUs": 63406.85,
+                    "allocated": 18044364.0
+                  }
+                },
+                "candidate": {
+                  "first": {
+                    "elapsedUs": 98063.55,
+                    "allocated": 8142192.0
+                  },
+                  "warm": {
+                    "elapsedUs": 47197.55,
+                    "allocated": 8109928.0
+                  }
+                }
+              },
+              "firstFaster": 23
+            }
+          }
+        }
+      },
+      "jobs": {
+        "windows (windows-2025, x86_64-pc-windows-msvc, x64)": "failure",
+        "windows (windows-11-arm, aarch64-pc-windows-msvc, arm64)": "failure",
+        "windows-package (windows-11-arm, arm64, aarch64-pc-windows-msvc)": "failure",
+        "windows-package (windows-2025, x64, x86_64-pc-windows-msvc)": "failure"
+      }
+    },
+    "46350474762": {
+      "commit": "22895f0c09f21be105d6b637ef05d428f704cec2",
+      "independentSha256": "3329c7c181dab9a6f6159cf1a66f13c03de8ecbcd46e79627a570ee9e1fe08fa",
+      "windows": {
+        "x64": {
+          "coreArtifact": {
+            "id": 15346561160,
+            "name": "windows-x64-analytics-labels",
+            "digest": "sha256:d9a23edcc46683538de5dda0c55ff8e71657012ad02189590332c654f07e85f9",
+            "size_in_bytes": 10585
+          },
+          "wpfArtifact": {
+            "id": 15346840979,
+            "name": "windows-x64-migration-installation",
+            "digest": "sha256:124fb3789e84701c53576fa5e08cfd53e57e24079360063a50c378d6364d10ee",
+            "size_in_bytes": 9297954
+          },
+          "library": "e3704e17240bf1eca44eaf7b81a79477df3feb0c103aac9ee82706b7d9324da5",
+          "nativeKeys": {
+            "orderedDigestAndGuardCases": 1148,
+            "rejections": 6
+          },
+          "compatibilityCases": 8,
+          "views": {
+            "windows-analytics-task-titles": {
+              "changedCompositorPixels": {
+                "count": 0
+              },
+              "compositorEqual": true,
+              "physicalEqual": true,
+              "equalPhysicalBlend": true,
+              "physicalCompared": true,
+              "dimensions": [
+                [
+                  394,
+                  551
+                ],
+                [
+                  394,
+                  551
+                ]
+              ],
+              "hashes": [
+                "d80911d6f6f8349dc202459cc1b6c3c33d6f635319696f8660f5d3538a13e6b7",
+                "d80911d6f6f8349dc202459cc1b6c3c33d6f635319696f8660f5d3538a13e6b7"
+              ]
+            },
+            "windows-analytics-project-titles": {
+              "changedCompositorPixels": {
+                "count": 0
+              },
+              "compositorEqual": true,
+              "physicalEqual": true,
+              "equalPhysicalBlend": true,
+              "physicalCompared": true,
+              "dimensions": [
+                [
+                  394,
+                  551
+                ],
+                [
+                  394,
+                  551
+                ]
+              ],
+              "hashes": [
+                "c0035fca515eb6cb89bc827e1e41e29f8462bd5f0bf6cfc158cdb979d0b51dfc",
+                "c0035fca515eb6cb89bc827e1e41e29f8462bd5f0bf6cfc158cdb979d0b51dfc"
+              ]
+            }
+          },
+          "sourceChecks": [
+            "Stored/name/desktop priority, archived inclusion and remote exclusion",
+            "Mounted session list and child detail use resolved titles",
+            "Sorted generic project summary retains exact own totals",
+            "Missing optional labels retain history names and numeric data",
+            "Source databases unchanged"
+          ],
+          "data": {
+            "8192-sparse-after-scan": {
+              "matches": 47,
+              "freshProcesses": 4,
+              "median": {
+                "public": {
+                  "first": {
+                    "elapsedUs": 95183.35,
+                    "allocated": 13961432.0
+                  },
+                  "warm": {
+                    "elapsedUs": 35803.7,
+                    "allocated": 13932240.0
+                  }
+                },
+                "candidate": {
+                  "first": {
+                    "elapsedUs": 67140.1,
+                    "allocated": 1123480.0
+                  },
+                  "warm": {
+                    "elapsedUs": 17814.6,
+                    "allocated": 1093704.0
+                  }
+                }
+              },
+              "firstFaster": 4
+            },
+            "8192-dense-after-scan": {
+              "matches": 12193,
+              "freshProcesses": 24,
+              "median": {
+                "public": {
+                  "first": {
+                    "elapsedUs": 154272.5,
+                    "allocated": 21965832.0
+                  },
+                  "warm": {
+                    "elapsedUs": 95486.85,
+                    "allocated": 21934424.0
+                  }
+                },
+                "candidate": {
+                  "first": {
+                    "elapsedUs": 145622.15,
+                    "allocated": 13038288.0
+                  },
+                  "warm": {
+                    "elapsedUs": 75321.8,
+                    "allocated": 13006536.0
+                  }
+                }
+              },
+              "firstFaster": 24
+            },
+            "8192-dense-single-after-scan": {
+              "matches": 4096,
+              "freshProcesses": 24,
+              "median": {
+                "public": {
+                  "first": {
+                    "elapsedUs": 120142.65,
+                    "allocated": 18073280.0
+                  },
+                  "warm": {
+                    "elapsedUs": 74107.65,
+                    "allocated": 18044088.0
+                  }
+                },
+                "candidate": {
+                  "first": {
+                    "elapsedUs": 97496.25,
+                    "allocated": 8139224.0
+                  },
+                  "warm": {
+                    "elapsedUs": 51243.2,
+                    "allocated": 8109448.0
+                  }
+                }
+              },
+              "firstFaster": 23
+            }
+          }
+        },
+        "arm64": {
+          "coreArtifact": {
+            "id": 15346008473,
+            "name": "windows-arm64-analytics-labels",
+            "digest": "sha256:9bc4243692e3b8993d97972e1ddc4f74e355ab32f280681a3c32462f73a943bc",
+            "size_in_bytes": 11153
+          },
+          "wpfArtifact": {
+            "id": 15346508179,
+            "name": "windows-arm64-migration-installation",
+            "digest": "sha256:331446a70d873ea0af064a7a1d196e2d50d185bac005679dc1dc08c6f18d9cef",
+            "size_in_bytes": 9303133
+          },
+          "library": "d99071fd436f7148e10e1657c97d756d45bbd2c69b02a3300eebd6b130f49404",
+          "nativeKeys": {
+            "orderedDigestAndGuardCases": 1148,
+            "rejections": 6
+          },
+          "compatibilityCases": 8,
+          "views": {
+            "windows-analytics-task-titles": {
+              "changedCompositorPixels": {
+                "count": 0
+              },
+              "compositorEqual": true,
+              "physicalEqual": null,
+              "equalPhysicalBlend": null,
+              "physicalCompared": false,
+              "dimensions": [
+                [
+                  394,
+                  551
+                ],
+                [
+                  394,
+                  551
+                ]
+              ],
+              "hashes": [
+                "96ddb86306aa90ee3089ee82f522f15072f5f109c7a8b3acb7dcd7ea97cb2971",
+                "96ddb86306aa90ee3089ee82f522f15072f5f109c7a8b3acb7dcd7ea97cb2971"
+              ]
+            },
+            "windows-analytics-project-titles": {
+              "changedCompositorPixels": {
+                "count": 0
+              },
+              "compositorEqual": true,
+              "physicalEqual": null,
+              "equalPhysicalBlend": null,
+              "physicalCompared": false,
+              "dimensions": [
+                [
+                  394,
+                  551
+                ],
+                [
+                  394,
+                  551
+                ]
+              ],
+              "hashes": [
+                "c0035fca515eb6cb89bc827e1e41e29f8462bd5f0bf6cfc158cdb979d0b51dfc",
+                "c0035fca515eb6cb89bc827e1e41e29f8462bd5f0bf6cfc158cdb979d0b51dfc"
+              ]
+            }
+          },
+          "sourceChecks": [
+            "Stored/name/desktop priority, archived inclusion and remote exclusion",
+            "Mounted session list and child detail use resolved titles",
+            "Sorted generic project summary retains exact own totals",
+            "Missing optional labels retain history names and numeric data",
+            "Source databases unchanged"
+          ],
+          "data": {
+            "8192-sparse-after-scan": {
+              "matches": 47,
+              "freshProcesses": 4,
+              "median": {
+                "public": {
+                  "first": {
+                    "elapsedUs": 90492.3,
+                    "allocated": 13967720.0
+                  },
+                  "warm": {
+                    "elapsedUs": 32406.65,
+                    "allocated": 13932480.0
+                  }
+                },
+                "candidate": {
+                  "first": {
+                    "elapsedUs": 70549.5,
+                    "allocated": 1123992.0
+                  },
+                  "warm": {
+                    "elapsedUs": 19423.75,
+                    "allocated": 1093704.0
+                  }
+                }
+              },
+              "firstFaster": 4
+            },
+            "8192-dense-after-scan": {
+              "matches": 12193,
+              "freshProcesses": 24,
+              "median": {
+                "public": {
+                  "first": {
+                    "elapsedUs": 163486.40000000002,
+                    "allocated": 21971160.0
+                  },
+                  "warm": {
+                    "elapsedUs": 100175.4,
+                    "allocated": 21936568.0
+                  }
+                },
+                "candidate": {
+                  "first": {
+                    "elapsedUs": 162052.15,
+                    "allocated": 13043616.0
+                  },
+                  "warm": {
+                    "elapsedUs": 62735.8,
+                    "allocated": 13006536.0
+                  }
+                }
+              },
+              "firstFaster": 18
+            },
+            "8192-dense-single-after-scan": {
+              "matches": 4096,
+              "freshProcesses": 24,
+              "median": {
+                "public": {
+                  "first": {
+                    "elapsedUs": 108361.0,
+                    "allocated": 18076248.0
+                  },
+                  "warm": {
+                    "elapsedUs": 68247.35,
+                    "allocated": 18044360.0
+                  }
+                },
+                "candidate": {
+                  "first": {
+                    "elapsedUs": 96021.75,
+                    "allocated": 8142192.0
+                  },
+                  "warm": {
+                    "elapsedUs": 45551.15,
+                    "allocated": 8109928.0
+                  }
+                }
+              },
+              "firstFaster": 24
+            }
+          }
+        }
+      },
+      "jobs": {
+        "windows (windows-2025, x86_64-pc-windows-msvc, x64)": "failure",
+        "windows-package (windows-2025, x64, x86_64-pc-windows-msvc)": "success",
+        "windows-package (windows-11-arm, arm64, aarch64-pc-windows-msvc)": "success",
+        "windows (windows-11-arm, aarch64-pc-windows-msvc, arm64)": "failure"
+      }
+    }
+  },
+  "review": {
+    "sha256": "83716971de30f806683cdb85e13d8f0aadda2628cc57a3aac82ff296312980d9",
+    "summary": "105 actual SQLite query states, 8008 rows, 118 prefix collisions; native projection 13717 accepted and 14 rejected, all 4096 prefix positions."
+  },
+  "appleSiliconCost": {
+    "frozenSurface": "1f7d3290c78f46a86416d6185d1d43e636918cbb23f2c0cd5b71833694e43362",
+    "firstProcessTrials": 24,
+    "phases": "10872ca5eac662bf56b72a011e7eb7751fea4ecf41e05eb5025f28a9a2d1e8e1",
+    "normalPath": "new UsageScanner Scan followed by ReadAnalyticsLabels; timings exclude final WPF paint"
+  },
+  "harness": {
+    "packet": "420fa2132a74adff78c1d2de409643f2921bbc1e882dd5a11e1292b343a1c694",
+    "candidate": "INCONCLUSIVE"
+  }
+}

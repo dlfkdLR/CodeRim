@@ -1,0 +1,229 @@
+{
+  "run": 46350474762,
+  "sha": "22895f0c09f21be105d6b637ef05d428f704cec2",
+  "native": {
+    "x64": {
+      "artifact": {
+        "id": 15345774205,
+        "name": "windows-x64-snapshot-publication",
+        "digest": "sha256:304b58186495f8d0c7dd1f8b35f71577a14c66c1834050a8856de796e3737599",
+        "size_in_bytes": 2031
+      },
+      "rawSha256": "0f09eb4548ef1b745bcaa12181d93fbfbcad57251da1632650b17282df37affb",
+      "holdCases": 100,
+      "writerCases": 16,
+      "failures": [],
+      "repeat-exit-codes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "matrix": [
+        {
+          "allowParentDelete": false,
+          "targetExists": false,
+          "originalOpen": 0,
+          "reservedOpen": 5,
+          "leaseGranted": false,
+          "moveError": 5,
+          "waits": 7,
+          "intact": true,
+          "aclRestored": true,
+          "recoveryError": 0,
+          "recovered": true
+        },
+        {
+          "allowParentDelete": false,
+          "targetExists": true,
+          "originalOpen": 0,
+          "reservedOpen": 5,
+          "leaseGranted": false,
+          "moveError": 5,
+          "waits": 7,
+          "intact": true,
+          "aclRestored": true,
+          "recoveryError": 0,
+          "recovered": true
+        },
+        {
+          "allowParentDelete": true,
+          "targetExists": false,
+          "originalOpen": 0,
+          "reservedOpen": 0,
+          "leaseGranted": true,
+          "moveError": 0,
+          "waits": 0,
+          "intact": true,
+          "aclRestored": true,
+          "recoveryError": 0,
+          "recovered": true
+        },
+        {
+          "allowParentDelete": true,
+          "targetExists": true,
+          "originalOpen": 0,
+          "reservedOpen": 0,
+          "leaseGranted": true,
+          "moveError": 0,
+          "waits": 0,
+          "intact": true,
+          "aclRestored": true,
+          "recoveryError": 0,
+          "recovered": true
+        }
+      ],
+      "directoryDescriptor": {
+        "created": {
+          "control": "DiscretionaryAclPresent, SelfRelative",
+          "count": 3,
+          "orderedRulesSha256": "E95C9FF5DE2AF79C2412D0909E60547E34AE9867E8C337E20511130C67CAEA0E"
+        },
+        "baseline": {
+          "control": "DiscretionaryAclPresent, DiscretionaryAclAutoInherited, SelfRelative",
+          "count": 3,
+          "orderedRulesSha256": "E95C9FF5DE2AF79C2412D0909E60547E34AE9867E8C337E20511130C67CAEA0E"
+        },
+        "restored": {
+          "control": "DiscretionaryAclPresent, DiscretionaryAclAutoInherited, SelfRelative",
+          "count": 3,
+          "orderedRulesSha256": "E95C9FF5DE2AF79C2412D0909E60547E34AE9867E8C337E20511130C67CAEA0E"
+        }
+      }
+    },
+    "arm64": {
+      "artifact": {
+        "id": 15346411312,
+        "name": "windows-arm64-snapshot-publication",
+        "digest": "sha256:78eb5cf5fccf23fe62010713eb95fb796079508704c1ab016b7289f9d3292e8b",
+        "size_in_bytes": 2036
+      },
+      "rawSha256": "19d1cca19246e4179401fef42c505d88d45f78086c2bb83046836f158fff40ec",
+      "holdCases": 100,
+      "writerCases": 16,
+      "failures": [],
+      "repeat-exit-codes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "matrix": [
+        {
+          "allowParentDelete": false,
+          "targetExists": false,
+          "originalOpen": 0,
+          "reservedOpen": 5,
+          "leaseGranted": false,
+          "moveError": 5,
+          "waits": 7,
+          "intact": true,
+          "aclRestored": true,
+          "recoveryError": 0,
+          "recovered": true
+        },
+        {
+          "allowParentDelete": false,
+          "targetExists": true,
+          "originalOpen": 0,
+          "reservedOpen": 5,
+          "leaseGranted": false,
+          "moveError": 5,
+          "waits": 7,
+          "intact": true,
+          "aclRestored": true,
+          "recoveryError": 0,
+          "recovered": true
+        },
+        {
+          "allowParentDelete": true,
+          "targetExists": false,
+          "originalOpen": 0,
+          "reservedOpen": 0,
+          "leaseGranted": true,
+          "moveError": 0,
+          "waits": 0,
+          "intact": true,
+          "aclRestored": true,
+          "recoveryError": 0,
+          "recovered": true
+        },
+        {
+          "allowParentDelete": true,
+          "targetExists": true,
+          "originalOpen": 0,
+          "reservedOpen": 0,
+          "leaseGranted": true,
+          "moveError": 0,
+          "waits": 0,
+          "intact": true,
+          "aclRestored": true,
+          "recoveryError": 0,
+          "recovered": true
+        }
+      ],
+      "directoryDescriptor": {
+        "created": {
+          "control": "DiscretionaryAclPresent, SelfRelative",
+          "count": 3,
+          "orderedRulesSha256": "988D6DC1D1C82DD78778C08D61C5FC82A40D3C1885F46A7A74D22C6E60C0C31D"
+        },
+        "baseline": {
+          "control": "DiscretionaryAclPresent, DiscretionaryAclAutoInherited, SelfRelative",
+          "count": 3,
+          "orderedRulesSha256": "988D6DC1D1C82DD78778C08D61C5FC82A40D3C1885F46A7A74D22C6E60C0C31D"
+        },
+        "restored": {
+          "control": "DiscretionaryAclPresent, DiscretionaryAclAutoInherited, SelfRelative",
+          "count": 3,
+          "orderedRulesSha256": "988D6DC1D1C82DD78778C08D61C5FC82A40D3C1885F46A7A74D22C6E60C0C31D"
+        }
+      }
+    }
+  },
+  "firstSDDLComparison": {
+    "x64": [
+      "Disposable fixture failed to restore its original DACL",
+      "Disposable fixture failed to restore its original DACL",
+      "Disposable fixture failed to restore its original DACL",
+      "Disposable fixture failed to restore its original DACL"
+    ],
+    "arm64": [
+      "Disposable fixture failed to restore its original DACL",
+      "Disposable fixture failed to restore its original DACL",
+      "Disposable fixture failed to restore its original DACL",
+      "Disposable fixture failed to restore its original DACL"
+    ]
+  },
+  "previousFailureRun": 46347644150,
+  "rawFailureLogs": {
+    "x64": "eb506fdd17d50e00cc6acc5f42a1bd5bffef387219f9e7a7d07abf32634c4ef3",
+    "arm64": "7232e057625606c8255c557844cb8ade4ef4dcdf877846a34a07e7b49b45d35a"
+  },
+  "separateSuiteFailure": {
+    "sha256": "51fee7a38fb68403f7357d0e1e279108f453a1ac076dc42d290d61fc8813a522",
+    "test": "ProviderAccountMetadataTests.MetadataRoundTripAndLegacyAbsenceAreCompatible",
+    "sourceLine": 102,
+    "write": "first publish to a unique JSON path",
+    "exception": "IOException, process cannot access the file because it is being used by another process",
+    "stack": "CompanionFile.Publish:214 and CompanionFile.Write:162",
+    "occupyingProcess": null,
+    "leaseStatus": null
+  }
+}
