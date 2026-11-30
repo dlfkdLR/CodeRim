@@ -96,6 +96,9 @@ public static class ActivityReader
     }
     private static (byte[] Full, byte[] Previous) Hashes(FileStream stream, long length, long previousLength, CancellationToken cancellationToken)
     {
+#if CODERIM_RUST_ACCOUNTING
+        return RustActivityFingerprint.Read(stream, length, previousLength, cancellationToken);
+#else
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         var buffer = new byte[65536]; stream.Position = 0; long position = 0;
         byte[] previous = [];
@@ -110,6 +113,7 @@ public static class ActivityReader
             if (limit == previousLength) previous = hash.GetCurrentHash();
         }
         return (hash.GetHashAndReset(), previous);
+#endif
     }
     private static (Boundary? Event, long? Complete) Scan(FileStream stream, long lower, long length, bool claude, CancellationToken cancellationToken)
     {

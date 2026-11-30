@@ -1,41 +1,7 @@
 //! Derive the ordered opaque dashboard keys for a stored thread identifier.
 use std::slice;
 
-#[cfg(target_os = "windows")]
-fn sha256(input: &[u8]) -> Option<[u8; 32]> {
-    #[link(name = "bcrypt")]
-    unsafe extern "system" {
-        fn BCryptHash(
-            algorithm: usize,
-            secret: *const u8,
-            secret_length: u32,
-            input: *const u8,
-            length: u32,
-            output: *mut u8,
-            output_length: u32,
-        ) -> i32;
-    }
-    // BCRYPT_SHA256_ALG_HANDLE from the Windows SDK. This fixed pseudo-handle
-    // needs no open/close and selects the same platform algorithm as .NET SHA256.
-    const SHA256_ALGORITHM: usize = 0x41;
-    let mut digest = [0; 32];
-    // SAFETY: the short input and the fixed SHA256 output are valid for this synchronous call.
-    let status = unsafe {
-        BCryptHash(
-            SHA256_ALGORITHM,
-            std::ptr::null(),
-            0,
-            input.as_ptr(),
-            input.len() as u32,
-            digest.as_mut_ptr(),
-            32,
-        )
-    };
-    (status >= 0).then_some(digest)
-}
-
-#[cfg(target_os = "macos")]
-use crate::storage_identity::sha256_digest as sha256;
+use crate::desktop_sha256::sha256;
 
 /// # Safety
 /// The caller lends `length` UTF-16 units, a 4096-bit requested-prefix set and three
