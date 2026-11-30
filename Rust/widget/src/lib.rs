@@ -1,3 +1,5 @@
+mod snapshot_rows;
+
 use coderim_usage_core::companion_history::{HistoryDay, MAX_HISTORY_DAYS, valid_history};
 use coderim_usage_core::freshness::{stale_limits, stale_timestamp};
 

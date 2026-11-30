@@ -1,6 +1,6 @@
 import Foundation
 import Darwin
-#if CODERIM_RUST_WIDGET_HISTORY
+#if CODERIM_RUST_WIDGET_HISTORY || CODERIM_RUST_WIDGET_ROWS
 import CCodeRimWidget
 #endif
 #if CODERIM_RUST_ACCOUNTING
@@ -61,6 +61,97 @@ public enum CompanionSnapshotFile {
               let size = info.fileSize, size <= 1_048_576 else { throw SnapshotError.invalidFile }
         let data = try Data(contentsOf: url)
         guard data.count <= 1_048_576 else { throw SnapshotError.invalidFile }
+        #if CODERIM_RUST_WIDGET_ROWS
+        // An empty published snapshot is smaller than a provider record.
+        if data.count >= 128 { return try widgetReads.read(data) }
+        #endif
+        return try decode(data)
+    }
+
+    #if CODERIM_RUST_WIDGET_ROWS
+    private struct CachedRead {
+        let data: Data
+        let snapshot: CompanionSnapshot
+        let skipComparisons: Int
+    }
+
+    private final class WidgetReads: @unchecked Sendable {
+        private let lock = NSLock()
+        private var last: CachedRead?
+
+        func read(_ data: Data) throws -> CompanionSnapshot {
+            var previous = lock.withLock {
+                defer { last = nil }
+                return last
+            }
+            if let match = previous, match.data == data {
+                lock.withLock { last = match }
+                return match.snapshot
+            }
+            let reused = previous.flatMap { changedRows(data, previous: $0) }
+            // Periodically retry individual rows after a wholesale replacement.
+            let skip = previous.map { $0.skipComparisons > 0 ? $0.skipComparisons - 1 : 3 } ?? 0
+            // The full decoder can reuse storage from the discarded snapshot.
+            previous = nil
+            let snapshot = try reused ?? decode(data)
+            guard snapshot.providers.count <= Int(CR_WIDGET_MAX_CACHED_PROVIDERS) else { return snapshot }
+            // Retain independent bytes even if the file read used mapped storage.
+            let saved = CachedRead(data: data.withUnsafeBytes { Data($0) }, snapshot: snapshot,
+                                   skipComparisons: reused == nil ? skip : 0)
+            lock.withLock { last = saved }
+            return snapshot
+        }
+
+        private func changedRows(_ data: Data, previous: CachedRead) -> CompanionSnapshot? {
+            let old = previous.snapshot.providers
+            return withUnsafeTemporaryAllocation(of: CRWidgetSnapshotRow.self, capacity: Int(CR_WIDGET_MAX_CACHED_PROVIDERS)) { rows in
+                let count = previous.data.withUnsafeBytes { before in
+                    data.withUnsafeBytes { after in
+                        cr_widget_changed_rows(before.bindMemory(to: UInt8.self).baseAddress, before.count, old.count,
+                                               after.bindMemory(to: UInt8.self).baseAddress, after.count,
+                                               previous.skipComparisons == 0, rows.baseAddress, rows.count)
+                    }
+                }
+                if count == Int(CR_WIDGET_SAME_PROVIDER_ARRAY) {
+                    let all = rows[0]
+                    var envelope = Data(data.prefix(all.offset))
+                    envelope.append(data[(all.offset + all.length)...])
+                    guard var next = try? decode(envelope) else { return nil }
+                    next.providers = old
+                    return next
+                }
+                guard count > 0 else { return nil }
+                // Decode the original header, changed rows and footer at their original
+                // nesting depth. Errors go through the full decoder for the exact coding path.
+                var changed = Data(data.prefix(rows[0].offset))
+                var inserted = false
+                for row in rows.prefix(count) where !row.unchanged {
+                    if inserted { changed.append(UInt8(ascii: ",")) }
+                    changed.append(data[row.offset..<(row.offset + row.length)])
+                    inserted = true
+                }
+                let last = rows[count - 1]
+                changed.append(data[(last.offset + last.length)...])
+                guard var next = try? decode(changed) else { return nil }
+                var replacement = next.providers.makeIterator()
+                var combined: [CompanionProvider] = []
+                var ids: Set<String> = []
+                combined.reserveCapacity(count)
+                for i in 0..<count {
+                    guard let provider = rows[i].unchanged ? old[i] : replacement.next(),
+                          ids.insert(provider.id).inserted else { return nil }
+                    combined.append(provider)
+                }
+                next.providers = combined
+                return next
+            }
+        }
+    }
+
+    private static let widgetReads = WidgetReads()
+    #endif
+
+    private static func decode(_ data: Data) throws -> CompanionSnapshot {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         let snapshot = try decoder.decode(CompanionSnapshot.self, from: data)
