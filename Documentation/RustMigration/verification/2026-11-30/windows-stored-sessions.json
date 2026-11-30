@@ -1,0 +1,160 @@
+{
+  "scope": "Windows dashboard reads of session links, metadata and recorded attachments through UsageRepository.ReadSessionDetails on CodeRim-owned history databases.",
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "productCommits": [
+    "85448dbf1e8dd668b2f1fbfef28076d7f8157f04",
+    "d43d1184fe5a74dc0f14ef31b27f871abfe87a45"
+  ],
+  "candidateIntegratedHead": "4e25a2d943ebfaf77f536dba753cd2e76696e887",
+  "shippingLibrary": "Each report records the SHA-256 of the bridge used on that platform.",
+  "fixtures": "For each file encoding UTF-8, UTF-16le and UTF-16be and schema versions 2 and 97, open on public, candidate and public. Verify eight provider cases, row order, mutable and aliased lists, exact failure types/messages, unchanged user_version and integrity_check. Five cases intentionally raise the same error.",
+  "platforms": {
+    "x64": {
+      "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/46393279763",
+      "head": "4e25a2d943ebfaf77f536dba753cd2e76696e887",
+      "id": 15365714569,
+      "archiveSha256": "sha256:6211021f8adc2ada2bdb3614cdfa899f6c63bccdb3afb5e8701eb4e8531881de",
+      "reportSha256": "06eff788df9e1d551715d857abe841a0d482c37dc613a6a46bb2a9a4d0f54d5f",
+      "architecture": "AMD64",
+      "bridgeSha256": "cd15508f025e22ecd1527c0d564168ad1e86fff802ed414d59db42eaf5cbd3f1",
+      "comparisonsByFixture": {
+        "UTF-8-2": "cffa41f33fc861988ede49bd617117f78fce79ab65823af8c40ccdc5b728d9cd",
+        "UTF-8-97": "cffa41f33fc861988ede49bd617117f78fce79ab65823af8c40ccdc5b728d9cd",
+        "UTF-16le-2": "41d6881c9a106f64b1e93f91e4c982934ba60bc2fa8a53fec596b18674af026e",
+        "UTF-16le-97": "41d6881c9a106f64b1e93f91e4c982934ba60bc2fa8a53fec596b18674af026e",
+        "UTF-16be-2": "41d6881c9a106f64b1e93f91e4c982934ba60bc2fa8a53fec596b18674af026e",
+        "UTF-16be-97": "41d6881c9a106f64b1e93f91e4c982934ba60bc2fa8a53fec596b18674af026e"
+      },
+      "medianPerRead": {
+        "public": {
+          "links": {
+            "elapsed": 1314.85,
+            "allocated": 203040.0,
+            "cpuUs": 0.0
+          },
+          "images": {
+            "elapsed": 4667.35,
+            "allocated": 1251056.0,
+            "cpuUs": 0.0
+          }
+        },
+        "candidate": {
+          "links": {
+            "elapsed": 1355.0,
+            "allocated": 187464.0,
+            "cpuUs": 0.0
+          },
+          "images": {
+            "elapsed": 3854.55,
+            "allocated": 668360.0,
+            "cpuUs": 0.0
+          }
+        }
+      }
+    },
+    "arm64": {
+      "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/46393279763",
+      "head": "4e25a2d943ebfaf77f536dba753cd2e76696e887",
+      "id": 15367955375,
+      "archiveSha256": "sha256:421887cd1547755d7993fd287f3434ea175ea6df3b42046881e4ce1a63bed9ae",
+      "reportSha256": "b13c370b46f3184a9119bc0b929ea242c9a7fb0a0790f098c7d2ad349fffb56f",
+      "architecture": "ARM64",
+      "bridgeSha256": "bdaeb3124798fc7e530a2d215d0e8a55a5ed2b5263ee739a18e7ede8dcb88682",
+      "comparisonsByFixture": {
+        "UTF-8-2": "cffa41f33fc861988ede49bd617117f78fce79ab65823af8c40ccdc5b728d9cd",
+        "UTF-8-97": "cffa41f33fc861988ede49bd617117f78fce79ab65823af8c40ccdc5b728d9cd",
+        "UTF-16le-2": "41d6881c9a106f64b1e93f91e4c982934ba60bc2fa8a53fec596b18674af026e",
+        "UTF-16le-97": "41d6881c9a106f64b1e93f91e4c982934ba60bc2fa8a53fec596b18674af026e",
+        "UTF-16be-2": "41d6881c9a106f64b1e93f91e4c982934ba60bc2fa8a53fec596b18674af026e",
+        "UTF-16be-97": "41d6881c9a106f64b1e93f91e4c982934ba60bc2fa8a53fec596b18674af026e"
+      },
+      "medianPerRead": {
+        "public": {
+          "links": {
+            "elapsed": 2896.05,
+            "allocated": 203040.0,
+            "cpuUs": 0.0
+          },
+          "images": {
+            "elapsed": 9472.0,
+            "allocated": 1251056.0,
+            "cpuUs": 15625.0
+          }
+        },
+        "candidate": {
+          "links": {
+            "elapsed": 2672.6000000000004,
+            "allocated": 187464.0,
+            "cpuUs": 0.0
+          },
+          "images": {
+            "elapsed": 8233.1,
+            "allocated": 668360.0,
+            "cpuUs": 15625.0
+          }
+        }
+      }
+    }
+  },
+  "localIndependent": {
+    "platform": "macOS Apple Silicon .NET 10.0 Windows Core assemblies using their bundled ARM64 e_sqlite3. Windows native execution and performance outside this independent scope.",
+    "scope": "Six private databases per binary across UTF-8, UTF-16 LE/BE and existing/future schema. Exact uppercase, case variants, canonical Unicode pairs, non-text typed identifiers, embedded NUL/BLOB, optional metadata, stored times at epoch/year limits, count/NULL exceptions and repeated calls after failure. Caller added distinct attachments through each returned list, observed duplicates through record copies, then read again. Original snapshot hash remained unchanged.",
+    "outcome": "All exact rows, iteration order, attachment element types and values, list mutation/alias observations, errors and SQLite traces agree across public, prior managed, prior shipping Rust and final shipping Rust.",
+    "sqliteBoundary": "Native sqlite3_auto_extension installed trace_v2 on the actual newly opened managed connections after repository initialization. On entry to the second SELECT an independent Python SQLite connection committed both metadata and attachment updates. The active call returned original link metadata and the newly committed attachments; the following call saw both. A second uncommitted WAL writer was invisible and rolled back. The actual trace counted opens/closes and skipped second SELECTs after first-statement errors.",
+    "managedTotals": {
+      "calls": 624,
+      "returnedRows": 14112,
+      "opens": 624,
+      "closes": 624,
+      "secondSelects": 576
+    },
+    "nativeAbi": {
+      "checked": 4955,
+      "packed": 1890,
+      "overlap": 3355,
+      "nullCases": 6,
+      "archive": "c5d09db8c3da659940c7d2a6ee537e58b1a3c0253fdf423ae0719f21a372d3af"
+    },
+    "frozenPacket": "8bdd6e5bd1d0ae24c4f77a58727a00f2f40b29d81d47bbc8e5fbd857ba933f70"
+  },
+  "localPairedMedians": {
+    "500x0": {
+      "before-shipping": {
+        "cpu": 1537.0833333333335,
+        "elapsed": 1556.3916666666667,
+        "bytes": 293888.0
+      },
+      "candidate": {
+        "cpu": 1299.8333333333333,
+        "elapsed": 1329.4041666666667,
+        "bytes": 278312.0
+      }
+    },
+    "500x16": {
+      "before-shipping": {
+        "cpu": 9501.333333333332,
+        "elapsed": 9405.354166666666,
+        "bytes": 2853220.0
+      },
+      "candidate": {
+        "cpu": 8340.5,
+        "elapsed": 7226.112499999999,
+        "bytes": 1815590.0
+      }
+    }
+  },
+  "units": "elapsed and cpu are microseconds per read. allocated and bytes measure caller-thread managed bytes, excluding native and process working set. Windows CPU tick resolution limits these timings. Local paired figures compare prior shipping candidate vs new shipping candidate. Windows compares published source vs new shipping candidate.",
+  "costData": "500 links and either 0 or 4000 attachments on Windows. Local paired only benchmarks selected here contain 0 or 8000 attachments.",
+  "independentFileSha256": "037229674818166086bf30d8237a2cb5e897af104a3b78c62bb762f79d358981",
+  "localRetainedFileSha256": "173414fb1f4ad11e17b03333a4530c36a34bcff7ce0db6ae894cf9a037ce1941",
+  "localPairedFileSha256": "a4a62b7e74742b9050525088ded01becde6fb55f4783cb6f3d3edf6a7d7a0c8c",
+  "harness": {
+    "run": "run-f513219bb9314c2c910edbaea382cde2",
+    "decision": "INCONCLUSIVE",
+    "reasons": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  }
+}
