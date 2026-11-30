@@ -219,6 +219,28 @@ final class UsageActivityTests: XCTestCase {
 
     // MARK: - Scanner
 
+    func testActivityPackageRolloutAtCutoffDisappearsAfterTimestampMovesBack() async throws {
+        let files = FileManager.default
+        let root = files.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let package = root.appendingPathComponent("Activity.app", isDirectory: true)
+        try files.createDirectory(at: package, withIntermediateDirectories: true)
+        defer { try? files.removeItem(at: root) }
+        let rollout = package.appendingPathComponent("session.jsonl")
+        let record = #"{"type":"assistant","timestamp":"2026-10-29T10:00:00Z","message":{"id":"msg_fixture","model":"opus","content":[{"type":"tool_use","id":"test","name":"Bash","input":{}}]}}"#
+        try Data((record + "\n").utf8).write(to: rollout)
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(secondsFromGMT: 0))
+        let now = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-10-29T12:00:00Z"))
+        let cutoff = calendar.startOfDay(for: now)
+        try files.setAttributes([.modificationDate: cutoff], ofItemAtPath: rollout.path)
+        let scanner = UsageActivityScanner(roots: .init(claudeProjects: root, codexSessions: []), calendar: calendar)
+        let visible = await scanner.snapshot(provider: .claude, range: .today, now: now)
+        XCTAssertEqual(visible.tools.total, 1)
+        try files.setAttributes([.modificationDate: cutoff.addingTimeInterval(-1)], ofItemAtPath: rollout.path)
+        let expired = await scanner.snapshot(provider: .claude, range: .today, now: now)
+        XCTAssertEqual(expired.tools.total, 0)
+    }
+
     func testScannerRebuildsBothDayCachesWhenReportingCalendarChanges() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("activity-calendar-\(UUID())")
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
