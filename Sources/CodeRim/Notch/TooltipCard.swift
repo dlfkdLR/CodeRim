@@ -1,5 +1,8 @@
 import AppKit
 import SwiftUI
+#if CODERIM_RUST_ACCOUNTING
+import CCodeRimAccounting
+#endif
 
 /// Tangent shoulders join the tail and rounded card into one silhouette.
 private struct TooltipTail: Shape {
@@ -591,25 +594,54 @@ private struct SessionRow: View {
 struct SessionPresentation {
     struct Group: Identifiable {
         let parent: ActivitySummary.Row
-        var children: [ActivitySummary.Row]
+        let children: ArraySlice<ActivitySummary.Row>
         var id: String { parent.id }
     }
     let groups: [Group]
+    let rows: [ActivitySummary.Row]
     let hidden: Int
     let expanded: Bool
 
     init(summary: ActivitySummary?, cap: Int, expanded: Bool = false) {
-        var all: [Group] = []
-        for row in summary?.displayRows ?? [] {
-            if row.depth == 0 || all.isEmpty { all.append(Group(parent: row, children: [])) }
-            else { all[all.count - 1].children.append(row) }
+        let ordered = summary?.displayRows ?? []
+        let capacity = expanded ? ordered.count : min(ordered.count, max(0, cap))
+        let (ends, total) = Self.groupEnds(in: ordered, capacity: capacity)
+        let visibleCount = ends.last ?? 0
+        // Each child slice shares the visible rows. A collapsed card can release
+        // all records belonging to hidden families.
+        let visible = visibleCount == ordered.count ? ordered : Array(ordered.prefix(visibleCount))
+        rows = visible
+        var start = 0
+        groups = ends.map { end in
+            defer { start = end }
+            return Group(parent: visible[start], children: visible[(start + 1)..<end])
         }
-        groups = expanded ? all : Array(all.prefix(max(0, cap)))
-        hidden = all.count - groups.count
+        hidden = total - ends.count
         self.expanded = expanded
     }
-    var rows: [ActivitySummary.Row] {
-        groups.flatMap { [$0.parent] + $0.children }
+
+    private static func groupEnds(in rows: [ActivitySummary.Row], capacity: Int) -> ([Int], Int) {
+        guard rows.count > 1 else {
+            return (capacity == 0 ? [] : [1], rows.count)
+        }
+        #if CODERIM_RUST_ACCOUNTING
+        return withUnsafeTemporaryAllocation(of: UInt8.self, capacity: rows.count) { parents in
+            for (index, row) in rows.enumerated() { parents[index] = row.depth == 0 ? 1 : 0 }
+            var ends = [Int](repeating: 0, count: capacity)
+            let total = cr_notch_session_group_ends(parents.baseAddress, rows.count, &ends, capacity)
+            ends.removeLast(max(0, capacity - total))
+            return (ends, total)
+        }
+        #else
+        var ends: [Int] = []
+        var total = 1
+        for index in 1..<rows.count where rows[index].depth == 0 {
+            if total <= capacity { ends.append(index) }
+            total += 1
+        }
+        if total <= capacity { ends.append(rows.count) }
+        return (ends, total)
+        #endif
     }
     var showsDisclosure: Bool { hidden > 0 || (!groups.isEmpty && expanded) }
     func height(snapshot: ProviderSnapshot, now: Date, accountAction: Bool) -> CGFloat {
@@ -631,8 +663,11 @@ struct SessionList: View {
     let onToggleExpansion: () -> Void
     var tokenTotals: [String: Int64] = [:]
 
+    var prepared: SessionPresentation?
+
     var groups: SessionPresentation {
-        SessionPresentation(summary: summary, cap: cap, expanded: isExpanded)
+        if let prepared, prepared.expanded == isExpanded { return prepared }
+        return SessionPresentation(summary: summary, cap: cap, expanded: isExpanded)
     }
     var presentation: (rows: [ActivitySummary.Row], hidden: Int) {
         (groups.rows, groups.hidden)
@@ -705,14 +740,12 @@ struct TooltipCard: View {
 
     /// The same figure the hover region uses, so what is drawn and what is
     /// reachable can never drift apart.
-    private var height: CGFloat {
-        presentation.height(snapshot: snapshot, now: now, accountAction: onSwitchAccount != nil)
-    }
-
     var body: some View {
-        TooltipShell(height: min(height, maxHeight ?? height), direction: direction,
+        let projected = presentation
+        let height = projected.height(snapshot: snapshot, now: now, accountAction: onSwitchAccount != nil)
+        return TooltipShell(height: min(height, maxHeight ?? height), direction: direction,
                      scrolls: maxHeight.map { height > $0 } ?? false) {
-            cardContent
+            cardContent(for: projected)
         }
         .onChange(of: snapshot.id) { _, _ in
             showsAllSessions = false
@@ -721,7 +754,9 @@ struct TooltipCard: View {
 
     // Also measured without the shell in regression tests: the natural text
     // must fit the budget before the rounded mask is applied.
-    var cardContent: some View {
+    var cardContent: some View { cardContent(for: presentation) }
+
+    private func cardContent(for projected: SessionPresentation) -> some View {
         // Stacked, not replaced in place: during a swap both sets of rows
         // exist for a moment, and in a ZStack they overlap and dissolve
         // instead of shoving each other around. Top-aligned so neither
@@ -735,7 +770,7 @@ struct TooltipCard: View {
                                 isExpanded: showsAllSessions, onToggleExpansion: {
                         showsAllSessions.toggle()
                         onSessionExpansionChanged?(showsAllSessions)
-                    }, tokenTotals: tokenTotals)
+                    }, tokenTotals: tokenTotals, prepared: projected)
                 }
             }
             // Crossfade provider contents by identity; never interpolate rows between unrelated layouts.

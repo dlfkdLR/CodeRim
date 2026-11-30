@@ -242,9 +242,74 @@ pub unsafe extern "C" fn cr_catalog_roots(
     1
 }
 
+/// # Safety
+/// For this call the host lends `count` parent flags and a disjoint writable
+/// buffer of `capacity` indices. Empty buffers may be null.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cr_notch_session_group_ends(
+    is_parent: *const u8,
+    count: usize,
+    ends: *mut usize,
+    capacity: usize,
+) -> usize {
+    if count == 0 {
+        return 0;
+    }
+    if is_parent.is_null()
+        || count > isize::MAX as usize
+        || capacity > count
+        || capacity > isize::MAX as usize / size_of::<usize>()
+        || (capacity != 0 && ends.is_null())
+    {
+        return 0;
+    }
+    let parents = unsafe { slice::from_raw_parts(is_parent, count) };
+    let mut groups = 1;
+    for (index, &parent) in parents.iter().enumerate().skip(1) {
+        if parent != 0 {
+            if groups <= capacity {
+                unsafe { ends.add(groups - 1).write(index) };
+            }
+            groups += 1;
+        }
+    }
+    if groups <= capacity {
+        unsafe { ends.add(groups - 1).write(count) };
+    }
+    groups
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn disclosure_caps_whole_groups_and_keeps_the_first_orphan_row() {
+        for length in 0..=8 {
+            for mask in 0..(1 << length) {
+                let parents: Vec<u8> = (0..length).map(|i| ((mask >> i) & 1) as u8).collect();
+                let mut all: Vec<usize> = (1..length).filter(|&i| parents[i] != 0).collect();
+                if length != 0 {
+                    all.push(length);
+                }
+                for capacity in 0..=length {
+                    let mut ends = vec![usize::MAX; length + 1];
+                    let count = unsafe {
+                        cr_notch_session_group_ends(
+                            parents.as_ptr(),
+                            length,
+                            ends.as_mut_ptr(),
+                            capacity,
+                        )
+                    };
+                    let written = capacity.min(count);
+                    assert_eq!(count, all.len());
+                    assert_eq!(&ends[..written], &all[..written]);
+                    assert!(ends[written..].iter().all(|&v| v == usize::MAX));
+                }
+            }
+        }
+    }
 
     #[test]
     fn invalid_input_never_overwrites_the_callers_rows() {
