@@ -1323,7 +1323,7 @@ actor SQLiteDatabase {
             var epoch: Int64 = 0
             let status = withUnsafeMutablePointer(to: &read) { context in
                 cr_read_import_policy(UnsafeMutableRawPointer(connection.rawValue),
-                    &commitCache.handle, &epoch, context, { raw, bytes, count in
+                    &epoch, context, { raw, bytes, count in
                         guard let raw, let bytes else { return }
                         let text = String(decoding: UnsafeBufferPointer(start: bytes, count: count), as: UTF8.self)
                         raw.assumingMemoryBound(to: Read.self).pointee.cutoff = TimeInterval(text).map(Date.init(timeIntervalSince1970:))

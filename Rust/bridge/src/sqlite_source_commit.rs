@@ -106,6 +106,14 @@ pub struct CommitCache {
     cacheable: Cell<bool>,
 }
 impl CommitCache {
+    fn new(db: *mut c_void) -> Self {
+        Self {
+            db: Connection(db),
+            idle: RefCell::new(Vec::new()),
+            schema: Cell::new(None),
+            cacheable: Cell::new(false),
+        }
+    }
     fn clear(&self) {
         for (_, handle) in self.idle.borrow_mut().drain(..) {
             unsafe { sqlite3_finalize(handle) };
@@ -584,27 +592,6 @@ unsafe fn borrowed<'a, T>(p: *const T, n: usize) -> Option<&'a [T]> {
     Some(unsafe { slice::from_raw_parts(p, n) })
 }
 
-// The caller owns the slot and serializes all work on its connection.
-unsafe fn connection_cache(
-    db: *mut c_void,
-    slot: Option<&mut *mut CommitCache>,
-) -> Option<&CommitCache> {
-    if db.is_null() {
-        return None;
-    }
-    let slot = slot?;
-    if slot.is_null() {
-        *slot = Box::into_raw(Box::new(CommitCache {
-            db: Connection(db),
-            idle: RefCell::new(Vec::new()),
-            schema: Cell::new(None),
-            cacheable: Cell::new(false),
-        }));
-    }
-    let cache = unsafe { &**slot };
-    (cache.db.0 == db).then_some(cache)
-}
-
 fn stored_epoch(query: &Statement<'_>, column: i32) -> i64 {
     query
         .column_text(column)
@@ -618,30 +605,31 @@ fn stored_epoch(query: &Statement<'_>, column: i32) -> i64 {
 /// the cutoff so restored timestamps retain its exact TimeInterval grammar.
 ///
 /// # Safety
-/// The caller exclusively owns the live connection and its cache slot and provides
+/// The caller exclusively owns the live connection and provides
 /// a writable epoch. Callbacks may only borrow the bytes for the duration of the
 /// call and must not reenter the connection.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cr_read_import_policy(
     db: *mut c_void,
-    slot: *mut *mut CommitCache,
     epoch: *mut i64,
     context: *mut c_void,
     cutoff: Option<unsafe extern "C" fn(*mut c_void, *const u8, usize)>,
     report: Option<unsafe extern "C" fn(*mut c_void, *const c_char)>,
 ) -> i32 {
-    let (Some(epoch), Some(cutoff), Some(report), Some(cache)) =
-        (unsafe { epoch.as_mut() }, cutoff, report, unsafe {
-            connection_cache(db, slot.as_mut())
-        })
+    let (Some(epoch), Some(cutoff), Some(report)) = (unsafe { epoch.as_mut() }, cutoff, report)
     else {
         return 7;
     };
-    cache.refresh();
+    if db.is_null() {
+        return 7;
+    }
+    // Prepare fresh statements: SQLite authorizers and connection limits may
+    // change between reads, and a schema probe could consume a pending interrupt.
+    let connection = CommitCache::new(db);
     let mut read = || -> Result<()> {
         {
             let q = Statement::new(
-                cache,
+                &connection,
                 c"SELECT value FROM app_metadata WHERE key = 'import_cutoff'",
             )?;
             if q.step()?
@@ -651,7 +639,7 @@ pub unsafe extern "C" fn cr_read_import_policy(
             }
         }
         let q = Statement::new(
-            cache,
+            &connection,
             c"SELECT value FROM app_metadata WHERE key = 'data_epoch'",
         )?;
         *epoch = if q.step()? { stored_epoch(&q, 0) } else { 0 };
@@ -701,9 +689,19 @@ pub unsafe extern "C" fn cr_commit_usage_source(
     ) else {
         return 7;
     };
-    let Some(cache) = (unsafe { connection_cache(db, slot.as_mut()) }) else {
+    if db.is_null() {
+        return 7;
+    }
+    let Some(slot) = (unsafe { slot.as_mut() }) else {
         return 7;
     };
+    if slot.is_null() {
+        *slot = Box::into_raw(Box::new(CommitCache::new(db)));
+    }
+    let cache = unsafe { &**slot };
+    if cache.db.0 != db {
+        return 7;
+    }
     match cache.db.immediate(|| {
         cache.refresh();
         request.apply(cache, arena, evidence, excluded, context, writer)
