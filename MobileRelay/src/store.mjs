@@ -1,3 +1,4 @@
+import { jsPairing, OPEN, INSPECT } from './pairing.mjs';
 import { digest, secret } from './crypto.mjs';
 import { defaultPreferences, HTTPError } from './model.mjs';
 
@@ -221,18 +222,26 @@ export class Store {
     return this.one('SELECT MIN(expires) AS expires FROM (SELECT expires FROM pairs UNION ALL SELECT expires FROM sessions)').expires ?? Infinity;
   }
   /** Computers that can still connect: the pairing limit counts only these. */
-  hasPairingSlot(owner, now, limit) {
+  hasPairingSlot(owner, now, limit, pairing = jsPairing) {
     const active = 'FROM devices d JOIN sessions s ON d.session=s.hash WHERE d.owner=? AND s.expires>?';
-    if (this.one('SELECT COUNT(*) AS n ' + active, owner, now).n < limit) return true;
-    // At the cap, a restored identity conflict must leave room to pair again.
-    // The old row and its usage history stay available until explicitly removed.
-    const rows = this.sql.all('SELECT d.id, d.session, d.data ' + active, owner, now);
-    let usable = 0;
+    let usable = this.one('SELECT COUNT(*) AS n ' + active, owner, now).n;
+    const initial = pairing.slots(usable, usable, limit);
+    if (initial !== INSPECT) return initial === OPEN;
+    // Only a restored top-level identity can free a slot. Retain original JSON
+    // for escaped keys, duplicates and mixed types so JavaScript resolves them
+    // exactly as the writer does. Unreadable rows still occupy their slots.
+    const rows = this.sql.all(`SELECT d.id, d.session, d.data ` + active + `
+      AND CASE WHEN typeof(d.data)='text' AND json_valid(d.data) THEN
+        instr(d.data, char(92)) OR json_type(d.data, '$.id') IS NOT NULL OR json_type(d.data, '$.session') IS NOT NULL
+      ELSE 1 END`, owner, now);
+    let possible = rows.length;
     for (const row of rows) {
-      try { if (conflictsWithPairing(JSON.parse(row.data), row)) continue; }
+      const decision = pairing.slots(usable, possible, limit);
+      if (decision !== INSPECT) return decision === OPEN;
+      possible--;
+      try { if (conflictsWithPairing(JSON.parse(row.data), row)) usable--; }
       catch { /* An unreadable payload still occupies its slot. */ }
-      if (++usable >= limit) return false;
     }
-    return true;
+    return pairing.slots(usable, 0, limit) === OPEN;
   }
 }

@@ -7,6 +7,7 @@ mod budget;
 mod catalog;
 mod device_report;
 mod expiry;
+mod pairing;
 mod picker_action;
 mod provider_union;
 mod reading;

@@ -1,4 +1,5 @@
 import { activityCommand, registerActivity, START_COOLDOWN } from './activity-registration.mjs';
+import { POLL, AFTER_WAIT, CLAIM, EXPIRED, WAIT, PENDING, USED, INVALID, KEEP, WRAP, jsPairing } from './pairing.mjs';
 import { settleStarter } from './starter-settlement.mjs';
 import { JSRateWindows, DENIED, INCREMENT } from './admission.mjs';
 import { digest, secret, sealPairingGrant, openPairingGrant } from './crypto.mjs';
@@ -85,6 +86,7 @@ export class Relay {
     this.inflight = new Set();
     this.rateLimits = admission ?? new JSRateWindows();
     this.waiters = new Map();
+    this.pairing = jsPairing;
     // Steady heartbeats update only this; interval changes also persist their new deadline.
     this.seen = new Map();
     this.budget = new RelayBudget({ store, now, budgets, policy: budgetPolicy });
@@ -173,8 +175,10 @@ export class Relay {
     }
     if (method === 'POST' && path === '/v1/pairing/poll') {
       this.limit(`poll:${ip}`, 40, 300);
-      const pair = this.pair(body, now);
-      if (!pair.owner) {
+      const proof = this.pairProof(body);
+      let pair = this.pairRow(body.id);
+      const action = this.pairAction(POLL, pair, proof, now);
+      if (action === WAIT) {
         await new Promise(resolve => {
           const list = this.waiters.get(pair.id) ?? new Set();
           const wake = () => { clearTimeout(timer); resolve(); };
@@ -186,25 +190,31 @@ export class Relay {
           }, this.pollWait);
           list.add(wake); this.waiters.set(pair.id, list);
         });
+        pair = this.pairRow(body.id);
       }
-      const current = this.pair(body, this.now());
-      if (!current.owner) return { pending: true, expiresAt: current.expires };
+      // Only the waiter yielded. An immediate redelivery can reuse the same row,
+      // but still checks the current clock against its deadline.
+      const settledAt = this.now();
+      if ((action === WAIT || settledAt !== now) && this.pairAction(AFTER_WAIT, pair, proof, settledAt) === PENDING) {
+        return { pending: true, expiresAt: pair.expires };
+      }
       // Kept until the computer uses the token (its first snapshot) or the code expires: an answer lost on
       // the way, or a poll the computer gave up on, is answered again with the same token.
-      const data = JSON.parse(current.data);
+      const data = JSON.parse(pair.data);
       let token;
       try {
-        const context = { pairID: current.id, owner: current.owner, session: data.session };
+        const context = { pairID: pair.id, owner: pair.owner, session: data.session };
         const sealed = Object.hasOwn(data, 'grant');
         token = sealed ? openPairingGrant(data.grant, body.secret, context) : data.token;
-        if (typeof token !== 'string' || token.length > 128 || digest(token) !== data.session
-            || (sealed && Object.hasOwn(data, 'token') && data.token !== token)) throw Error('Invalid pairing grant');
+        const verified = typeof token === 'string' && token.length <= 128 && digest(token) === data.session;
+        const disposition = this.pairing.grant(verified, sealed, Object.hasOwn(data, 'token'), data.token === token);
+        if (disposition === INVALID) throw Error('Invalid pairing grant');
         // Pending offers written by the previous version are rewrapped only when
         // their authorized holder supplies the QR secret; no server key is added.
-        if (!sealed || Object.hasOwn(data, 'token')) {
-          const safe = { ...data, grant: sealed ? data.grant : sealPairingGrant(token, body.secret, context) };
+        if (disposition !== KEEP) {
+          const safe = { ...data, grant: disposition === WRAP ? sealPairingGrant(token, body.secret, context) : data.grant };
           delete safe.token;
-          store.run('UPDATE pairs SET data=? WHERE id=?', JSON.stringify(safe), current.id);
+          store.run('UPDATE pairs SET data=? WHERE id=?', JSON.stringify(safe), pair.id);
         }
       } catch { throw new HTTPError(401, 'pairing_expired'); }
       return { token, expiresAt: data.expiresAt, deviceID: data.deviceID };
@@ -220,10 +230,11 @@ export class Relay {
 
     if (method === 'POST' && path === '/v1/pairing/claim') {
       this.limit(`claim:${session.hash}`, 10, 300);
-      const pair = this.pair(body, now);
-      if (pair.owner) throw new HTTPError(409, 'pairing_used');
+      const proof = this.pairProof(body);
+      const pair = this.pairRow(body.id);
+      if (this.pairAction(CLAIM, pair, proof, now) === USED) throw new HTTPError(409, 'pairing_used');
       // Expired computers must pair again anyway, so they never hold a place under the limit.
-      requireValue(store.hasPairingSlot(session.owner, now, 16), 'device_limit');
+      requireValue(store.hasPairingSlot(session.owner, now, 16, this.pairing), 'device_limit');
       const { label } = JSON.parse(pair.data);
       const result = store.transaction(() => {
         const token = store.issue(session.owner, 'desktop', now), deviceID = secret(), hash = digest(token.token);
@@ -369,11 +380,15 @@ export class Relay {
     throw new HTTPError(404, 'not_found');
   }
 
-  pair(body, now) {
+  pairProof(body) {
     requireValue(typeof body.id === 'string' && body.id.length <= 64 && typeof body.secret === 'string' && body.secret.length <= 64);
-    const pair = this.store.one('SELECT * FROM pairs WHERE id=?', body.id);
-    if (!pair || pair.expires <= now || pair.secret !== digest(body.secret)) throw new HTTPError(401, 'pairing_expired');
-    return pair;
+    return digest(body.secret);
+  }
+  pairRow(id) { return this.store.one('SELECT * FROM pairs WHERE id=?', id); }
+  pairAction(command, pair, proof, now) {
+    const action = this.pairing.offer(command, pair?.secret === proof, Number(pair?.expires), now, Boolean(pair?.owner));
+    if (action === EXPIRED) throw new HTTPError(401, 'pairing_expired');
+    return action;
   }
 
   endActivities(activities) {
