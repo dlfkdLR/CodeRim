@@ -35,7 +35,7 @@ def main():
         binary = tmp / "compare"
         subprocess.run(["xcrun", "swiftc", "-target", args.arch + "-apple-macos14.0", "-O",
                         "-warnings-as-errors", "-I", ROOT / "Rust/bridge/include", tmp / "main.swift",
-                        args.archive.resolve(strict=True), "-o", binary], check=True)
+                        args.archive.resolve(strict=True), "-lsqlite3", "-o", binary], check=True)
         result = subprocess.check_output([binary])
     print(json.dumps({"arch": args.arch, "result": json.loads(result), "sha256": hashlib.sha256(result).hexdigest()}))
 
