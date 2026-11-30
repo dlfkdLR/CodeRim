@@ -3,6 +3,9 @@
 
 #if defined(__APPLE__)
 #include "coderim_glyph_points.h"
+#include <CoreFoundation/CFArray.h>
+#include <CoreFoundation/CFLocale.h>
+#include <CoreFoundation/CFString.h>
 #endif
 #include <stdbool.h>
 #include <stddef.h>
@@ -18,6 +21,12 @@ typedef struct {
 
 #ifdef __cplusplus
 extern "C" {
+#endif
+#if defined(__APPLE__)
+/* Alternating CFString names and IDs. A nonempty query matches in the given locale.
+   Output has room for one index per pair. Returns SIZE_MAX for an invalid buffer. */
+size_t cr_mobile_search_providers(CFArrayRef pairs, CFStringRef query, CFLocaleRef locale,
+                                  size_t *output, size_t capacity);
 #endif
 /* Age displayed by the dashboard, in seconds. Equal values share a label. */
 uint64_t cr_mobile_dashboard_display_seconds(double elapsed_seconds);

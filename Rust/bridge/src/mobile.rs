@@ -3,6 +3,9 @@ extern crate alloc;
 
 #[path = "mobile_follow.rs"]
 mod follow;
+#[cfg(target_vendor = "apple")]
+#[path = "mobile_provider_search.rs"]
+mod provider_search;
 #[path = "mobile_reading.rs"]
 mod reading;
 #[path = "mobile_registration.rs"]
