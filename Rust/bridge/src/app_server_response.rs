@@ -1,4 +1,7 @@
 //! Select the official account/rateLimits/read reply without decoding each notification.
+#[path = "app_server_limits.rs"]
+mod limits;
+
 use crate::json_compat::{Object, supported};
 use memchr::{memchr2, memmem};
 use serde::Deserialize;

@@ -34,7 +34,9 @@ struct AccountLimitsResponseParser: Sendable {
         switch AccountLimitResponseSelection.find(in: data, last: true) {
         case .absent: throw AccountLimitError.malformedResponse
         case .found(let range):
-            if let snapshot = try decode(data[range], fetchedAt: fetchedAt) { return snapshot }
+            let line = data[range]
+            if let snapshot = try project(line, fetchedAt: fetchedAt) { return snapshot }
+            if let snapshot = try decode(line, fetchedAt: fetchedAt) { return snapshot }
         case .foundation: break
         }
         #endif
@@ -43,6 +45,45 @@ struct AccountLimitsResponseParser: Sendable {
         }
         throw AccountLimitError.malformedResponse
     }
+
+
+    #if CODERIM_RUST_ACCOUNTING
+    private func project(_ line: Data, fetchedAt: Date) throws -> AccountLimitsSnapshot? {
+        var windows: [AccountLimitWindow] = []
+        return try line.withUnsafeBytes { bytes in
+            let result = withUnsafeMutablePointer(to: &windows) { target in
+                cr_project_account_limits(bytes.bindMemory(to: UInt8.self).baseAddress, bytes.count, target) {
+                    context, item in
+                    guard let context, let item else { return }
+                    let parser = AccountLimitsResponseParser()
+                    let w = item.pointee
+                    let id = w.group.text ?? ""
+                    let name = parser.sanitizedText(w.limit_name.text) ?? parser.sanitizedText(w.model_name.text)
+                        ?? parser.friendlyName(for: id)
+                    let reset = w.resets_at.isNaN ? nil : w.resets_at
+                    let window = AccountLimitWindow(id: "\(id)|\(w.duration)|\(reset ?? -1)", limitID: id,
+                        displayName: name, windowDurationMinutes: Int(w.duration), usedPercent: w.used,
+                        resetsAt: reset.map(Date.init(timeIntervalSince1970:)))
+                    context.assumingMemoryBound(to: [AccountLimitWindow].self).pointee.append(window)
+                }
+            }
+            switch Int(result.status) {
+            case CR_LIMIT_OK:
+                let count = result.has_count == 0 ? nil : Int(result.count)
+                let until = result.expires.isNaN ? nil : Date(timeIntervalSince1970: result.expires)
+                let credits = count != nil || result.unlimited != 0 || until != nil
+                    ? ResetCreditSummary(availableCount: count, unlimited: result.unlimited != 0, expiresAt: until)
+                    : nil
+                return AccountLimitsSnapshot(windows: displayOrder(windows), resetCredits: credits, fetchedAt: fetchedAt)
+            case CR_LIMIT_MALFORMED: throw AccountLimitError.malformedResponse
+            case CR_LIMIT_SERVER:
+                throw AccountLimitError.server(sanitizedText(result.message.text) ?? "Codex app-server rejected the limits request.")
+            default: return nil
+            }
+        }
+    }
+    #endif
+
 
     private func decode(_ line: Data, fetchedAt: Date) throws -> AccountLimitsSnapshot? {
         guard let object = try? JSONSerialization.jsonObject(with: Data(line)) as? [String: Any],
@@ -109,7 +150,11 @@ struct AccountLimitsResponseParser: Sendable {
                 )
             }
         }
-        return windows.sorted {
+        return displayOrder(windows)
+    }
+
+    private func displayOrder(_ windows: [AccountLimitWindow]) -> [AccountLimitWindow] {
+        windows.sorted {
             if $0.displayName != $1.displayName { return $0.displayName < $1.displayName }
             return $0.windowDurationMinutes < $1.windowDurationMinutes
         }
@@ -167,3 +212,11 @@ struct AccountLimitsResponseParser: Sendable {
         return result
     }
 }
+
+#if CODERIM_RUST_ACCOUNTING
+private extension cr_rpc_label {
+    var text: String? {
+        bytes.map { String(decoding: UnsafeBufferPointer(start: $0, count: count), as: UTF8.self) }
+    }
+}
+#endif

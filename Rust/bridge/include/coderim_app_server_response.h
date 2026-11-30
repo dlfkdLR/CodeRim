@@ -7,4 +7,24 @@ typedef struct { size_t offset, length; uint32_t status; } CRAppServerResponse;
 // Search complete and final unterminated JSON lines. Offsets borrow the input buffer.
 // Nonzero last selects the last reply. Foundation handles unusual numeric/string spellings.
 CRAppServerResponse cr_app_server_response(const uint8_t *input, size_t length, uint8_t last);
+
+typedef struct { const uint8_t *bytes; size_t count; } cr_rpc_label;
+typedef struct {
+    cr_rpc_label group, limit_name, model_name;
+    int64_t duration;
+    double used, resets_at;
+} cr_rpc_window;
+typedef void (*cr_rpc_receive_window)(void *, const cr_rpc_window *);
+enum { CR_LIMIT_FALLBACK, CR_LIMIT_OK, CR_LIMIT_MALFORMED, CR_LIMIT_SERVER };
+typedef struct {
+    cr_rpc_label message;
+    int64_t count;
+    double expires;
+    uint8_t status, has_count, unlimited;
+} cr_rpc_limits;
+/* Pass a line found by cr_app_server_response. Strings remain valid for the life of that input. NaN
+   marks an absent timestamp. On fallback discard any callback rows. */
+cr_rpc_limits cr_project_account_limits(const uint8_t *line, size_t length, void *context,
+                                        cr_rpc_receive_window receive);
+
 #endif
