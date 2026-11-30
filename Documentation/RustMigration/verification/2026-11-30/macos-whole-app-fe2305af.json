@@ -1,0 +1,428 @@
+{
+  "revision": "fe2305af9f74217363d72b195fb10b3d7ebb6109",
+  "reference": "published v2.1.41",
+  "host": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "binarySha256": {
+    "public": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+    "candidate": "96f65a9937410dc713869ff898b31293ba6df8145b8f5e2087a4b728ee47a6c8"
+  },
+  "method": "Normal universal bundles in disposable profiles with personal home and networking blocked. Launch is time to first visible notch. Both apps were already built. File caches, shared pages and other process activity were not controlled. The app process and the battery pack report different quantities.",
+  "launch": {
+    "pairs": 5,
+    "medianMs": {
+      "reference": {
+        "fresh_profile": 541.4730420015985,
+        "reopened_profile": 496.98004200763535
+      },
+      "candidate": {
+        "fresh_profile": 499.8360000026878,
+        "reopened_profile": 544.8193750053179
+      }
+    },
+    "pairObservations": [
+      {
+        "pair": 1,
+        "app": "reference",
+        "fresh_profile": 3699.202083997079,
+        "reopened_profile": 600.7463329879101
+      },
+      {
+        "pair": 1,
+        "app": "candidate",
+        "fresh_profile": 1783.8202499988256,
+        "reopened_profile": 524.7691670083441
+      },
+      {
+        "pair": 2,
+        "app": "candidate",
+        "fresh_profile": 499.8360000026878,
+        "reopened_profile": 544.8193750053179
+      },
+      {
+        "pair": 2,
+        "app": "reference",
+        "fresh_profile": 568.1276670075022,
+        "reopened_profile": 517.6883750100387
+      },
+      {
+        "pair": 3,
+        "app": "reference",
+        "fresh_profile": 516.0358330031158,
+        "reopened_profile": 496.98004200763535
+      },
+      {
+        "pair": 3,
+        "app": "candidate",
+        "fresh_profile": 478.6007919901749,
+        "reopened_profile": 624.4364169979235
+      },
+      {
+        "pair": 4,
+        "app": "candidate",
+        "fresh_profile": 532.5232079921989,
+        "reopened_profile": 554.2495419940678
+      },
+      {
+        "pair": 4,
+        "app": "reference",
+        "fresh_profile": 541.4730420015985,
+        "reopened_profile": 451.8308749975404
+      },
+      {
+        "pair": 5,
+        "app": "reference",
+        "fresh_profile": 487.0381249929778,
+        "reopened_profile": 486.9130830047652
+      },
+      {
+        "pair": 5,
+        "app": "candidate",
+        "fresh_profile": 498.1584999914048,
+        "reopened_profile": 501.99229099962395
+      }
+    ]
+  },
+  "idle": {
+    "pairs": 3,
+    "warmupSeconds": 5.0,
+    "sampleSeconds": 30.0,
+    "median": {
+      "reference": {
+        "cpu_ms": 214.48287500000004,
+        "energy_nj": 109754418,
+        "disk_read_bytes": 0,
+        "disk_written_bytes": 0,
+        "interrupt_wakeups": 179,
+        "package_idle_wakeups": 2,
+        "logical_writes": 0,
+        "cpu_percent": 0.7128534037396134,
+        "resident_bytes": 66764800,
+        "footprint_bytes": 22447016,
+        "peak_footprint_bytes": 22676392
+      },
+      "candidate": {
+        "cpu_ms": 75.68687499999999,
+        "energy_nj": 19220686,
+        "disk_read_bytes": 0,
+        "disk_written_bytes": 0,
+        "interrupt_wakeups": 130,
+        "package_idle_wakeups": 4,
+        "logical_writes": 0,
+        "cpu_percent": 0.25162282303639055,
+        "resident_bytes": 82542592,
+        "footprint_bytes": 21447496,
+        "peak_footprint_bytes": 21676872
+      }
+    },
+    "visible": [
+      {
+        "app": "reference",
+        "start": 1,
+        "end": 1
+      },
+      {
+        "app": "candidate",
+        "start": 1,
+        "end": 1
+      },
+      {
+        "app": "candidate",
+        "start": 1,
+        "end": 1
+      },
+      {
+        "app": "reference",
+        "start": 1,
+        "end": 1
+      },
+      {
+        "app": "reference",
+        "start": 1,
+        "end": 1
+      },
+      {
+        "app": "candidate",
+        "start": 1,
+        "end": 1
+      }
+    ]
+  },
+  "battery": {
+    "start": "2026-11-30T08:40:32.071337+00:00",
+    "finish": "2026-11-30T08:54:11.523972+00:00",
+    "periodSeconds": 72,
+    "updatesPerAppPeriod": 3,
+    "sampleUnit": "IORegistry AppleRawCurrentCapacity units as reported",
+    "medians": {
+      "public": {
+        "rawBatteryDraw": 21.0,
+        "processDeltas": {
+          "cpu_ms": 2199.54220833,
+          "energy_nj": 1479796202.5,
+          "interrupt_wakeups": 1017.0,
+          "package_idle_wakeups": 24.0,
+          "logical_writes": 237568.0,
+          "disk_read_bytes": 23099392.0,
+          "disk_written_bytes": 0.0
+        }
+      },
+      "candidate": {
+        "rawBatteryDraw": 23.5,
+        "processDeltas": {
+          "cpu_ms": 430.70562500499994,
+          "energy_nj": 228073832.5,
+          "interrupt_wakeups": 550.5,
+          "package_idle_wakeups": 9.5,
+          "logical_writes": 260096.0,
+          "disk_read_bytes": 19527680.0,
+          "disk_written_bytes": 0.0
+        }
+      },
+      "control": {
+        "rawBatteryDraw": 22.0
+      }
+    },
+    "periods": [
+      {
+        "index": 0,
+        "app": "control",
+        "fullyObserved": true,
+        "seconds": 72.265,
+        "rawBatteryDraw": 24,
+        "systemProcessCpuMedian": 400.5,
+        "compilerCpuPeak": 92.2
+      },
+      {
+        "index": 1,
+        "app": "public",
+        "fullyObserved": true,
+        "seconds": 72.675,
+        "rawBatteryDraw": 13,
+        "systemProcessCpuMedian": 270.0,
+        "compilerCpuPeak": 0.0,
+        "deltas": {
+          "cpu_ms": 613.832375,
+          "energy_nj": 287326385,
+          "interrupt_wakeups": 565,
+          "package_idle_wakeups": 95,
+          "logical_writes": 151552,
+          "disk_read_bytes": 696320,
+          "disk_written_bytes": 0
+        },
+        "endFootprintBytes": 22234024,
+        "database": {
+          "schema": 18,
+          "integrity": "ok",
+          "eventRows": 4,
+          "finalOffsets": [
+            1200
+          ]
+        }
+      },
+      {
+        "index": 2,
+        "app": "candidate",
+        "fullyObserved": true,
+        "seconds": 72.229,
+        "rawBatteryDraw": 19,
+        "systemProcessCpuMedian": 257.4,
+        "compilerCpuPeak": 524.1,
+        "deltas": {
+          "cpu_ms": 243.25183332999995,
+          "energy_nj": 87692642,
+          "interrupt_wakeups": 332,
+          "package_idle_wakeups": 19,
+          "logical_writes": 167936,
+          "disk_read_bytes": 1282048,
+          "disk_written_bytes": 0
+        },
+        "endFootprintBytes": 21332808,
+        "database": {
+          "schema": 18,
+          "integrity": "ok",
+          "eventRows": 4,
+          "finalOffsets": [
+            1200
+          ]
+        }
+      },
+      {
+        "index": 3,
+        "app": "candidate",
+        "fullyObserved": true,
+        "seconds": 72.29,
+        "rawBatteryDraw": 22,
+        "systemProcessCpuMedian": 305.5,
+        "compilerCpuPeak": 0.0,
+        "deltas": {
+          "cpu_ms": 1402.2867083299998,
+          "energy_nj": 913271855,
+          "interrupt_wakeups": 1388,
+          "package_idle_wakeups": 46,
+          "logical_writes": 245760,
+          "disk_read_bytes": 27144192,
+          "disk_written_bytes": 0
+        },
+        "endFootprintBytes": 22610760,
+        "database": {
+          "schema": 18,
+          "integrity": "ok",
+          "eventRows": 4,
+          "finalOffsets": [
+            1200
+          ]
+        }
+      },
+      {
+        "index": 4,
+        "app": "public",
+        "fullyObserved": true,
+        "seconds": 72.22,
+        "rawBatteryDraw": 17,
+        "systemProcessCpuMedian": 332.7,
+        "compilerCpuPeak": 161.2,
+        "deltas": {
+          "cpu_ms": 1955.0050833300002,
+          "energy_nj": 1442634317,
+          "interrupt_wakeups": 1010,
+          "package_idle_wakeups": 39,
+          "logical_writes": 200704,
+          "disk_read_bytes": 9666560,
+          "disk_written_bytes": 0
+        },
+        "endFootprintBytes": 22233976,
+        "database": {
+          "schema": 18,
+          "integrity": "ok",
+          "eventRows": 4,
+          "finalOffsets": [
+            1200
+          ]
+        }
+      },
+      {
+        "index": 5,
+        "app": "candidate",
+        "fullyObserved": true,
+        "seconds": 72.293,
+        "rawBatteryDraw": 32,
+        "systemProcessCpuMedian": 748.4,
+        "compilerCpuPeak": 598.9,
+        "deltas": {
+          "cpu_ms": 553.8987916699999,
+          "energy_nj": 300443829,
+          "interrupt_wakeups": 760,
+          "package_idle_wakeups": 0,
+          "logical_writes": 274432,
+          "disk_read_bytes": 11911168,
+          "disk_written_bytes": 0
+        },
+        "endFootprintBytes": 21447496,
+        "database": {
+          "schema": 18,
+          "integrity": "ok",
+          "eventRows": 4,
+          "finalOffsets": [
+            1200
+          ]
+        }
+      },
+      {
+        "index": 6,
+        "app": "public",
+        "fullyObserved": true,
+        "seconds": 72.941,
+        "rawBatteryDraw": 25,
+        "systemProcessCpuMedian": 620.5,
+        "compilerCpuPeak": 175.8,
+        "deltas": {
+          "cpu_ms": 4998.926791669999,
+          "energy_nj": 3753127635,
+          "interrupt_wakeups": 2206,
+          "package_idle_wakeups": 9,
+          "logical_writes": 274432,
+          "disk_read_bytes": 372006912,
+          "disk_written_bytes": 0
+        },
+        "endFootprintBytes": 21709688,
+        "database": {
+          "schema": 18,
+          "integrity": "ok",
+          "eventRows": 4,
+          "finalOffsets": [
+            1200
+          ]
+        }
+      },
+      {
+        "index": 7,
+        "app": "public",
+        "fullyObserved": true,
+        "seconds": 72.328,
+        "rawBatteryDraw": 30,
+        "systemProcessCpuMedian": 732.2,
+        "compilerCpuPeak": 505.3,
+        "deltas": {
+          "cpu_ms": 2444.07933333,
+          "energy_nj": 1516958088,
+          "interrupt_wakeups": 1024,
+          "package_idle_wakeups": 0,
+          "logical_writes": 278528,
+          "disk_read_bytes": 36532224,
+          "disk_written_bytes": 0
+        },
+        "endFootprintBytes": 21726096,
+        "database": {
+          "schema": 18,
+          "integrity": "ok",
+          "eventRows": 4,
+          "finalOffsets": [
+            1200
+          ]
+        }
+      },
+      {
+        "index": 8,
+        "app": "candidate",
+        "fullyObserved": true,
+        "seconds": 72.386,
+        "rawBatteryDraw": 25,
+        "systemProcessCpuMedian": 718.0,
+        "compilerCpuPeak": 192.5,
+        "deltas": {
+          "cpu_ms": 307.51245833999997,
+          "energy_nj": 155703836,
+          "interrupt_wakeups": 341,
+          "package_idle_wakeups": 0,
+          "logical_writes": 274432,
+          "disk_read_bytes": 28950528,
+          "disk_written_bytes": 0
+        },
+        "endFootprintBytes": 20497224,
+        "database": {
+          "schema": 18,
+          "integrity": "ok",
+          "eventRows": 4,
+          "finalOffsets": [
+            1200
+          ]
+        }
+      },
+      {
+        "index": 9,
+        "app": "control",
+        "fullyObserved": true,
+        "seconds": 72.188,
+        "rawBatteryDraw": 20,
+        "systemProcessCpuMedian": 652.5,
+        "compilerCpuPeak": 261.9
+      }
+    ]
+  },
+  "rawReports": {
+    "whole-app-battery.json": "03ffd5b076993c16abc656f2126a73ba9062300dfb98fee578271a762ca45dd6",
+    "whole-app-idle.json": "06f684c8dd3ac50ddbb9070506f54d96e0078ba3dbb90be96a2ec4932ebb8acd",
+    "whole-app-launch.json": "62efb3f1734e1a4251926cd91d828624127f125e701613a522ed8711c43a9465"
+  },
+  "limits": "The observed whole-device capacity draw includes operating system, other apps and compilers. It does not establish a battery-life improvement. The reopened-profile launch median and resident byte count were higher for this candidate."
+}

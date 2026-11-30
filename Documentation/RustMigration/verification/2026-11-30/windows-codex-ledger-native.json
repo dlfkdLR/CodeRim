@@ -1,0 +1,167 @@
+{
+  "product": "735cbef283a1868469037f24a07af8af7148cda6",
+  "scope": "Normal frozen file import in release, current managed and current native binaries. Twelve private synthetic files over byte/event caps, truncated prefixes, strict/relaxed parsing and repeated fork metadata. The database was reopened for three import legs in each upgrade and rollback sequence.",
+  "statesPerBuild": 144,
+  "databasesPerRunner": 3,
+  "snapshotsPerDatabase": 9,
+  "native": {
+    "AMD64": {
+      "sha256": "sha256:12c2e7f8c397ffb43478a632acd89887cf7698880ea6c33c5ae515b44b01acba",
+      "artifactId": 15360318747,
+      "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/46384396475",
+      "revision": "aed825556a8ee1bbe262ea423c6f0a3a8bab46e2",
+      "reportSha256": "67cb491655360e2e910c708067a0814be0ece71968d82f7b21a09c3fdcf25786",
+      "counts": {
+        "checks": 200,
+        "high": 92,
+        "standard": 108,
+        "corrected": 16,
+        "withWrites": 24,
+        "resourceLimitReached": 40
+      },
+      "outputs": {
+        "release": "4d3fc0a942c7510d25149c79063082f9e654b1767cb911d58062b589e456310d",
+        "managed": "4d3fc0a942c7510d25149c79063082f9e654b1767cb911d58062b589e456310d",
+        "rust": "4d3fc0a942c7510d25149c79063082f9e654b1767cb911d58062b589e456310d"
+      },
+      "nativeLibrary": "fdb02d638183255948f74f221303b5c4ac66c897491169b1ecc4d2273346d08b",
+      "timings": {
+        "release": {
+          "micros": 203.63,
+          "allocations": 150616.0,
+          "cpu": 390.625
+        },
+        "managed": {
+          "micros": 120.08250000000001,
+          "allocations": 18128.0,
+          "cpu": 0.0
+        },
+        "rust": {
+          "micros": 70.7475,
+          "allocations": 10880.0,
+          "cpu": 0.0
+        }
+      },
+      "rollback": {
+        "attachments": {
+          "count": 2,
+          "sha256": "986b602248714aae3e814376e0c61983003d0a2dfd8ba030f4cc87d5c4436993"
+        },
+        "cutoffs": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "events": {
+          "count": 18,
+          "sha256": "9945cd430d98bea32f541910a16464046ffb384c3aa6ec1d0c04895a109544e2"
+        },
+        "exclusions": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "repaired_events": {
+          "count": 2,
+          "sha256": "437361e5c984b40846d49ba9d80b5673ce5056e06f2d45b0cb4010f6ea476d07"
+        },
+        "session_links": {
+          "count": 3,
+          "sha256": "1b916d14e662171f979c1db7a41a03cc4c0a1572be3927333481df4dc0b3a329"
+        },
+        "session_metadata": {
+          "count": 3,
+          "sha256": "f73db32029fa684c39d907087378764d39b6eb254e82e082a56759ac4adba699"
+        }
+      },
+      "sqliteHistorySha256": "7315e385a29c9ba825369e4616d56faf08eeb2121015413be9b2f13a481ad452"
+    },
+    "ARM64": {
+      "sha256": "sha256:2c05782aa9d61198aa9c06c5fb6311e21031e97586363d4318056aa4777ec5dd",
+      "artifactId": 15359824517,
+      "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/46384396475",
+      "revision": "aed825556a8ee1bbe262ea423c6f0a3a8bab46e2",
+      "reportSha256": "113d9c05b8815ffcb9f4ee5ea0ba7ea3b41f90618dc7737c8cbf2a71c0dd7a10",
+      "counts": {
+        "checks": 200,
+        "high": 92,
+        "standard": 108,
+        "corrected": 16,
+        "withWrites": 24,
+        "resourceLimitReached": 40
+      },
+      "outputs": {
+        "release": "46d07393aca2cf61bee75d3a157b74ea5a61c7d8036be7cbc5d2f82f4584b7ea",
+        "managed": "46d07393aca2cf61bee75d3a157b74ea5a61c7d8036be7cbc5d2f82f4584b7ea",
+        "rust": "46d07393aca2cf61bee75d3a157b74ea5a61c7d8036be7cbc5d2f82f4584b7ea"
+      },
+      "nativeLibrary": "2641bf7bad93ad7c7b8dd02e6c15a1043d9b1d23b87fca856917696f6b28c104",
+      "timings": {
+        "release": {
+          "micros": 213.805,
+          "allocations": 150627.2,
+          "cpu": 0.0
+        },
+        "managed": {
+          "micros": 169.925,
+          "allocations": 18128.0,
+          "cpu": 0.0
+        },
+        "rust": {
+          "micros": 150.315,
+          "allocations": 10880.0,
+          "cpu": 0.0
+        }
+      },
+      "rollback": {
+        "attachments": {
+          "count": 2,
+          "sha256": "67024db2c8bbd2c2f3edc8b7ccb63d578fd4d96112f62fa5441a922af9ae2cdb"
+        },
+        "cutoffs": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "events": {
+          "count": 18,
+          "sha256": "e3dc18f517862241675dde447941c9c6c3a8ba838ec33ab72764dd868d9c69af"
+        },
+        "exclusions": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "repaired_events": {
+          "count": 2,
+          "sha256": "c45e02d7f19da26def9739e01df452c91a650bfa3217e8034edf5e34b1cde0a6"
+        },
+        "session_links": {
+          "count": 3,
+          "sha256": "1b916d14e662171f979c1db7a41a03cc4c0a1572be3927333481df4dc0b3a329"
+        },
+        "session_metadata": {
+          "count": 3,
+          "sha256": "4b4bbf266d5cb8a9e4e846d361aca5155b383dbdd99e00a5c7d89b548709af4d"
+        }
+      },
+      "sqliteHistorySha256": "6644e4467a72aeff7558b80a6b617ac33cfe01fcde841ca4b0cd810d7ba9995e"
+    }
+  },
+  "previousRun": "https://github.com/dlfkdLR/CodeRim/actions/runs/46381769434",
+  "previousFailure": "The test kept Python read handles alive until garbage collection. Windows refused to remove the temporary fixture database at teardown. The explicit read connection close does not change product storage.",
+  "localHandleLifetime": {
+    "previous": {
+      "before": 0,
+      "after": 27,
+      "rows": {
+        "count": 1,
+        "sha256": "923778a1b4e926e3fc9d2f202c91bd0b8d9d280b439fb8eeb8432b7ca499d7cb"
+      }
+    },
+    "fixed": {
+      "before": 0,
+      "after": 0,
+      "rows": {
+        "count": 1,
+        "sha256": "923778a1b4e926e3fc9d2f202c91bd0b8d9d280b439fb8eeb8432b7ca499d7cb"
+      }
+    }
+  }
+}
