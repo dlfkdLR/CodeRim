@@ -1,0 +1,116 @@
+{
+  "scope": "Synthetic CodeRim Windows WPF settings analytics session list scrolled to its final row. Source view and capture harness only. The session now remains offered while the owned HWND and desktop are independently observed until each repeats its own pixels in two consecutive samples (four-sample maximum). A persistent physical difference, incomplete ownership after a successful desktop sample, changing geometry, missing x64 desktop or unstable capture fails the gate.",
+  "publicSource": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "fixtureCommit": "5fddb6cfbff0cdfd888a46b7ba43ab7f039f483a",
+  "original": {
+    "githubRun": "https://github.com/dlfkdLR/CodeRim/actions/runs/46393279763",
+    "commit": "4e25a2d943ebfaf77f536dba753cd2e76696e887",
+    "arch": "x64",
+    "sourceReceiptSHA256": "0b460084fd6b77cd0ef52bf4799ef18e0a9b58d82cbb1a9b4a74f79764f8c5e4",
+    "width": 394,
+    "height": 521,
+    "pixelCount": 205274,
+    "upperLeft": [
+      315,
+      111
+    ],
+    "WGCdifferent": 0,
+    "WGCsha256": "d03e87aef1e89b5667546b2fd053f6904d940a06674448b21cf27339111d75af",
+    "sourcePublicDifferentFromOwnPhysical": 6303,
+    "sourceCandidateDifferentFromOwnPhysical": 0,
+    "rawSourcePNGsRetained": false,
+    "interpretation": "Both applications produced the same complete HWND pixels. Only the release desktop read differed from its own frame. That first run recorded one sample per layer, which cannot identify its transient cause."
+  },
+  "local": {
+    "crossCompiled": [
+      "public WPF app with injected fixture",
+      "candidate WPF app with injected fixture",
+      "independent Windows capture probe"
+    ],
+    "warnings": 0,
+    "errors": 0,
+    "tests": "Per-surface stabilization, loss of geometry/ownership, persistent physical mismatch rejection, owned PNG pixel order/dimensions and changed input refusal."
+  },
+  "independent": {
+    "receiptSHA256": "0ccebe38025b31945d00b5719cb900d2596f7aad14e5e0b4260ec9b9ccf7c8ff",
+    "testedSequences": 14641,
+    "observed": "A stable desktop mismatch remains a failing strict comparison, including a replay of the original per-surface digests."
+  },
+  "windowsConfirmation": {
+    "githubRun": "https://github.com/dlfkdLR/CodeRim/actions/runs/46398755958",
+    "commit": "69ef5059cdaa2f2f3f50da7ce0c6f8dbe2ff2a12",
+    "artifacts": "windows-{arch}-migration-installation/windows-analytics-session-list-end/{release,candidate}.png and windows-source-frame-pair.json",
+    "architectures": {
+      "x64": {
+        "packageJob": 141779420715,
+        "outcome": "success",
+        "clientPixels": [
+          394,
+          521
+        ],
+        "publicAndCandidatePNGsha256": "239e734a027bca1231a0324266e8bf59ea180c628ed25a56609d833d12f0ec4c",
+        "publicAndCandidateBGRAsha256": "920c457839a3478c1a5110659202f81081967fe47427a50c0b2600a3ee978642",
+        "changedPixels": 0,
+        "publicAndCandidateAccessibilityAndLayout": {
+          "id": "usage.session.session-120",
+          "name": "Task 120: 121 tokens, Nov 30, 2026 at 10:27 AM · 2 whole-session images",
+          "Focusable": true,
+          "X": 17,
+          "Y": 465.0799999999999,
+          "Width": 360,
+          "Height": 55.92,
+          "VerticalOffset": 6346.320000000007,
+          "ScrollableHeight": 6346.320000000007,
+          "ViewportHeight": 521
+        },
+        "observationsPerVersion": [
+          2,
+          2
+        ],
+        "desktop": "controlled-frame-compared",
+        "desktopPhysicalPixelsEqual": true,
+        "desktopBlendChecksExact": true,
+        "desktopBGRsha256": "148fd6db5c594746fed2df0126a53227f75df1f3e30b791c15d90bf3c7198d68",
+        "sourceReceiptSHA256": "65a2a8141f48d784538416df88fa81eb8e841590345665d7308568093c066598"
+      },
+      "arm64": {
+        "packageJob": 141779420795,
+        "outcome": "success",
+        "clientPixels": [
+          394,
+          521
+        ],
+        "publicAndCandidatePNGsha256": "a3b7bf90398edd065e540ed9e9aad9bf34aff85ba58b16eba05450bb92139235",
+        "publicAndCandidateBGRAsha256": "1f48bf7c65162b4ede5bf512e7f7e60a20ae4243a63eb51f23d7bfc718eff050",
+        "changedPixels": 0,
+        "publicAndCandidateAccessibilityAndLayout": {
+          "id": "usage.session.session-120",
+          "name": "Task 120: 121 tokens, Nov 30, 2026 at 2:30 AM · 2 whole-session images",
+          "Focusable": true,
+          "X": 17,
+          "Y": 465.0799999999999,
+          "Width": 360,
+          "Height": 55.92,
+          "VerticalOffset": 6346.320000000007,
+          "ScrollableHeight": 6346.320000000007,
+          "ViewportHeight": 521
+        },
+        "observationsPerVersion": [
+          2,
+          2
+        ],
+        "desktop": "fixture-not-visible",
+        "desktopPhysicalPixelsEqual": null,
+        "desktopBlendChecksExact": null,
+        "desktopBGRsha256": null,
+        "sourceReceiptSHA256": "6b3c5635fb337f0ae2c1679b6d710fc216f36db0383e81451dea2389d24e941c"
+      }
+    },
+    "limits": "Runner physical desktop available only on x64. ARM64 verifies both native HWND compositor images, row accessibility and source layout."
+  },
+  "formalHarness": {
+    "run": "run-30abf46d54b24b9da0df0bc04a98118b",
+    "verdict": "REJECT",
+    "reason": "The patch changes frozen verification inputs, including the capture probe, its tests and the artifact workflow. The independent and native results above do not override this controller decision."
+  }
+}
