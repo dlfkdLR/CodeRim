@@ -1,5 +1,8 @@
 //! Incremental state for one Codex rollout. The host owns the file descriptor and
 //! decodes matching JSON records into reference-epoch dates.
+#[path = "codex_attachment_title.rs"]
+mod attachment_title;
+
 use super::{Scan, read_at, scan};
 use std::{ffi::c_void, io};
 

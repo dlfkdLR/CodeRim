@@ -1,6 +1,9 @@
 import CryptoKit
 import Foundation
 import os
+#if CODERIM_RUST_ACCOUNTING
+import CCodeRimAccounting
+#endif
 
 /// A short display label from the first user request, kept in memory only.
 /// Attachment and environment messages can precede that request as separate records.
@@ -29,7 +32,49 @@ enum CodexChatTitle {
         return line.count > 160 ? String(line.prefix(159)) + "…" : line
     }
 
+    private static func title(in line: Data) -> String? {
+        guard let json = try? JSONSerialization.jsonObject(with: line) as? [String: Any],
+              let payload = json["payload"] as? [String: Any] else { return nil }
+        if json["type"] as? String == "event_msg", payload["type"] as? String == "user_message",
+           let message = payload["message"] as? String {
+            return request(in: message)
+        }
+        if json["type"] as? String == "response_item",
+           payload["type"] as? String == "message", payload["role"] as? String == "user",
+           let content = payload["content"] as? [[String: Any]] {
+            for part in content where part["type"] as? String == "input_text" {
+                if let text = part["text"] as? String, let label = request(in: text) { return label }
+            }
+        }
+        return nil
+    }
+
     static func read(_ url: URL) -> String? {
+        #if CODERIM_RUST_ACCOUNTING
+        let path = url.path
+        if url.isFileURL && !path.utf8.contains(0) {
+            var title: String?
+            url.withUnsafeFileSystemRepresentation { filename in
+                func resolve(_ canonical: UnsafePointer<CChar>?) {
+                    withUnsafeMutablePointer(to: &title) { result in
+                        cr_codex_attachment_title(filename, canonical, result, { Task.isCancelled }, { bytes, count, slot, write in
+                            guard let bytes, let write,
+                                  var label = CodexChatTitle.title(in: Data(bytes: bytes, count: count)) else { return }
+                            label.withUTF8 { write(slot, $0.baseAddress, $0.count) }
+                        }, { context, bytes, count in
+                            guard let context, let bytes else { return }
+                            context.assumingMemoryBound(to: String?.self).pointee =
+                                String(decoding: UnsafeBufferPointer(start: bytes, count: count), as: UTF8.self)
+                        })
+                    }
+                }
+                // Cache equality follows Swift String, including canonically equivalent path spellings.
+                if path.utf8.allSatisfy({ $0 < 128 }) { resolve(nil) }
+                else { path.precomposedStringWithCanonicalMapping.withCString { resolve($0) } }
+            }
+            return title
+        }
+        #endif
         guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
               attributes[.type] as? FileAttributeType == .typeRegular,
               let size = attributes[.size] as? NSNumber,
@@ -63,22 +108,7 @@ enum CodexChatTitle {
             while title == nil, cursor.readOffset < end {
                 let previous = cursor.readOffset
                 try cursor.read(handle, through: min(end, previous + UInt64(TranscriptLineCursor.chunkBytes))) { line in
-                    guard title == nil,
-                          let json = try? JSONSerialization.jsonObject(with: line) as? [String: Any],
-                          let payload = json["payload"] as? [String: Any] else { return }
-                    if json["type"] as? String == "event_msg", payload["type"] as? String == "user_message",
-                       let message = payload["message"] as? String {
-                        title = request(in: message)
-                    } else if json["type"] as? String == "response_item",
-                              payload["type"] as? String == "message", payload["role"] as? String == "user",
-                              let content = payload["content"] as? [[String: Any]] {
-                        for part in content where part["type"] as? String == "input_text" {
-                            if let text = part["text"] as? String, let label = request(in: text) {
-                                title = label
-                                break
-                            }
-                        }
-                    }
+                    if title == nil { title = Self.title(in: line) }
                 }
                 guard cursor.readOffset > previous else { break }
             }

@@ -43,6 +43,15 @@ double cr_claude_children_observe(CRClaudeChildren *, const uint8_t *, size_t, c
 void cr_claude_children_end(CRClaudeChildren *);
 void cr_claude_children_free(CRClaudeChildren *);
 
+/* Synchronous display-title read. The resolver uses the supplied writer only
+   while resolving its borrowed complete JSONL record. Neither pointer escapes.
+   A NULL canonical path uses the filename itself as the cache key. */
+typedef void (*CRAttachmentTitleText)(void *, const uint8_t *, size_t);
+typedef void (*CRAttachmentTitleResolver)(const uint8_t *, size_t, void *, CRAttachmentTitleText);
+void cr_codex_attachment_title(const char *filename, const char *canonical_path, void *context,
+                               bool (*cancelled)(void), CRAttachmentTitleResolver resolve,
+                               CRAttachmentTitleText output);
+
 /* Incremental title scan. Input carry belongs to the host. Outputs borrow
    bytes synchronously: kind 0 is a Foundation-specific title record, 1 and
    2 are custom and generated UTF-8 titles, 3 replaces the partial line, and 4 appends to the existing partial line.
