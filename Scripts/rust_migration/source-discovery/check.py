@@ -35,6 +35,11 @@ def main():
     args = p.parse_args()
     with tempfile.TemporaryDirectory(prefix="coderim-files-") as work:
         work = Path(work)
+        refresh = work / "refresh-pass"
+        subprocess.run(["clang", "-Wall", "-Wextra", "-Werror", "-O2", "-arch", args.arch,
+                        "-I", ROOT / "Rust/bridge/include", HERE / "pass.c", args.archive.resolve(),
+                        "-Wl,-dead_strip", "-framework", "Foundation", "-o", refresh], check=True)
+        subprocess.run([refresh], check=True)
         original = work / SOURCE.name
         original.write_bytes(subprocess.check_output(["git", "show", f"{STABLE}:{SOURCE}"], cwd=ROOT))
         build = {}
