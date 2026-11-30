@@ -214,8 +214,8 @@ struct UsageSettingsAnalytics: View {
     }
 
     private func topSessions(_ snapshot: AnalyticsSnapshot) -> some View {
-        let sessions = UsageAnalyticsPresentation.matchingSessions(
-            UsageAnalyticsPresentation.rankedSessions(snapshot.sessions), query: state.sessionSearch)
+        let sessions = UsageAnalyticsPresentation.visibleSessions(snapshot.sessions, query: state.sessionSearch,
+            limit: state.showsAllSessions || !state.sessionSearch.isEmpty ? 100 : 5)
         let indexed = UsageAnalyticsPresentation.matchingIndexedChats(
             snapshot.indexedChats, query: state.sessionSearch)
         return VStack(alignment: .leading, spacing: 12) {
@@ -225,16 +225,16 @@ struct UsageSettingsAnalytics: View {
             TextField("Search chats by title, date, or ID", text: $state.sessionSearch)
                 .textFieldStyle(.roundedBorder)
                 .accessibilityIdentifier("settings.usage.sessionSearch")
-            if !sessions.isEmpty || indexed.isEmpty {
+            if sessions.count > 0 || indexed.isEmpty {
                 card {
                     VStack(spacing: 0) {
                         tableHeader("Session", count: nil)
-                        if sessions.isEmpty && indexed.isEmpty {
+                        if sessions.count == 0 && indexed.isEmpty {
                             Divider()
                             Text(state.sessionSearch.isEmpty ? "No sessions in this period" : "No matching chats")
                                 .font(.callout).foregroundStyle(.secondary).padding(20)
                         }
-                        ForEach(Array(sessions.prefix(state.showsAllSessions || !state.sessionSearch.isEmpty ? 100 : 5))) { session in
+                        ForEach(sessions.rows) { session in
                             Divider().opacity(0.6)
                             DisclosureGroup(isExpanded: Binding(
                                 get: { state.expandedSessions.contains(session.id) },

@@ -86,6 +86,31 @@ struct UsageAnalyticsPresentation {
         }
     }
 
+    /// A search still reports every match. Only the visible rows need ranking and copying.
+    static func visibleSessions(_ sessions: [SessionUsageSummary], query: String, limit: Int)
+        -> (rows: [SessionUsageSummary], count: Int) {
+        let matches = matchingSessions(sessions, query: query)
+        let keep = min(max(limit, 0), matches.count)
+        guard keep > 0 else { return ([], matches.count) }
+        guard matches.count > 1 else { return (matches, matches.count) }
+        #if CODERIM_RUST_ACCOUNTING
+        if let count = UInt32(exactly: matches.count) {
+            let totals = matches.map { $0.usage.totalTokens }
+            var indices = [UInt32](repeating: 0, count: keep)
+            matches.withUnsafeBufferPointer { buffer in
+                cr_rank_settings_sessions(totals, count, &indices, UInt32(keep), buffer.baseAddress,
+                    { context, a, b in
+                        let rows = context!.assumingMemoryBound(to: SessionUsageSummary.self)
+                        let lhs = rows[Int(a)].id, rhs = rows[Int(b)].id
+                        return lhs == rhs ? 0 : (lhs < rhs ? -1 : 1)
+                    })
+            }
+            return (indices.map { matches[Int($0)] }, matches.count)
+        }
+        #endif
+        return (Array(rankedSessions(matches).prefix(keep)), matches.count)
+    }
+
     static func matchingSessions(_ sessions: [SessionUsageSummary], query: String) -> [SessionUsageSummary] {
         let query = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return sessions }
