@@ -6,6 +6,11 @@ using CodeRim.Core.Services;
 using Microsoft.Data.Sqlite;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+if (args[1] is "repair-marks" or "repair-cost")
+{
+    Console.WriteLine(JsonSerializer.Serialize(RepairMarkContract.Run(args)));
+    return;
+}
 if (args[1] == "session-writer-identity")
 {
     Console.WriteLine(JsonSerializer.Serialize(SessionWriteContract.Identity(args[0])));
