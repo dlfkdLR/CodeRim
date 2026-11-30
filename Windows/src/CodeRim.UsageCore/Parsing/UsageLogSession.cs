@@ -36,7 +36,9 @@ internal sealed class UsageLogSession
         sourceName = Path.GetFileNameWithoutExtension(path);
     }
 
-    internal bool Consume(byte[]? bytes, bool oversized)
+    internal bool Consume(byte[]? bytes, bool oversized) => ConsumeRecord(bytes.AsMemory(), oversized);
+
+    internal bool ConsumeRecord(ReadOnlyMemory<byte> line, bool oversized)
     {
         if (oversized)
         {
@@ -44,8 +46,7 @@ internal sealed class UsageLogSession
             return true;
         }
 
-        var line = bytes!;
-        if (requireCompleteSources && line.AsSpan().IndexOfAnyExcept((byte)' ', (byte)'\t', (byte)'\r') < 0) return true;
+        if (requireCompleteSources && line.Span.IndexOfAnyExcept((byte)' ', (byte)'\t', (byte)'\r') < 0) return true;
         if (requireCompleteSources)
         {
             try
@@ -74,7 +75,7 @@ internal sealed class UsageLogSession
             }
             return true;
         }
-        if (line.AsSpan().IndexOf("\"input_image\""u8) >= 0)
+        if (line.Span.IndexOf("\"input_image\""u8) >= 0)
         {
             try
             {
@@ -120,10 +121,10 @@ internal sealed class UsageLogSession
             catch (System.Text.Json.JsonException) { partial = uncountedUsage = true; }
         }
         ParsedLine? sourceHeader = null;
-        if (line.AsSpan().IndexOf("\"turn_context\""u8) >= 0 || line.AsSpan().IndexOf("\"session_meta\""u8) >= 0)
+        if (line.Span.IndexOf("\"turn_context\""u8) >= 0 || line.Span.IndexOf("\"session_meta\""u8) >= 0)
         {
 #if CODERIM_RUST_ACCOUNTING
-            if (RustCodexTokenParser.ReadSourceContext(line, sawSessionMetadata) is { } context)
+            if (RustCodexTokenParser.ReadSourceContext(line.Span, sawSessionMetadata) is { } context)
             {
                 model = context.Model ?? model;
                 if (context.Cwd is not null) UpdateProject(context.Cwd, context.ProjectDate);
@@ -149,7 +150,7 @@ internal sealed class UsageLogSession
             }
             catch (System.Text.Json.JsonException) { partial = uncountedUsage = true; }
         }
-        if (!requireCompleteSources && !ContainsRelevantMarker(line))
+        if (!requireCompleteSources && !ContainsRelevantMarker(line.Span))
         {
             return true;
         }
@@ -280,9 +281,8 @@ internal sealed class UsageLogSession
                 ProjectName = projectId == "unknown" ? null : project, ProjectObservedAt = projectObservedAt } : null,
             uncountedUsage || requireCompleteSources && !sawCompleteRecord);
 
-    private static bool ContainsRelevantMarker(byte[] line)
+    private static bool ContainsRelevantMarker(ReadOnlySpan<byte> bytes)
     {
-        var bytes = line.AsSpan();
         return bytes.IndexOf("\"token_count\""u8) >= 0
             || bytes.IndexOf("\"session_meta\""u8) >= 0
             || bytes.IndexOf("\"task_started\""u8) >= 0;

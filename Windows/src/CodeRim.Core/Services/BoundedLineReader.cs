@@ -15,14 +15,30 @@ internal static class BoundedLineReader
         Stream stream,
         long maximumBytes,
         CancellationToken cancellationToken,
-        IncrementalHash? prefixHash = null) =>
+        IncrementalHash? prefixHash = null)
+    {
+        foreach (var line in Records(stream, maximumBytes, prefixHash, cancellationToken))
+            yield return new BoundedLine(line?.ToArray(), !line.HasValue);
+    }
+
+    internal static void Consume(UsageLogSession session, Stream stream, long maximumBytes,
+        IncrementalHash prefixHash, CancellationToken cancellationToken)
+    {
+        foreach (var line in Records(stream, maximumBytes, prefixHash, cancellationToken))
+            if (!session.ConsumeRecord(line.GetValueOrDefault(), !line.HasValue)) break;
+    }
+
+    // A record borrows its input block or split-line buffer until the next move.
+    // Consume parses it synchronously. Read returns independently owned arrays.
+    private static IEnumerable<ReadOnlyMemory<byte>?> Records(Stream stream, long maximumBytes,
+        IncrementalHash? prefixHash, CancellationToken cancellationToken) =>
         maximumBytes <= ReadBlockBytes
             ? ReadSmall(stream, maximumBytes, prefixHash, cancellationToken)
             : ReadChunks(stream, maximumBytes, prefixHash, cancellationToken);
 
     // A frozen prefix that fits in one read is normally served directly from
     // this buffer. Keep a separate prefix only if the stream returns a short read.
-    private static IEnumerable<BoundedLine> ReadSmall(Stream stream, long budget, IncrementalHash? hash, CancellationToken token)
+    private static IEnumerable<ReadOnlyMemory<byte>?> ReadSmall(Stream stream, long budget, IncrementalHash? hash, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         if (budget <= 0) yield break;
@@ -50,16 +66,16 @@ internal static class BoundedLineReader
                     length += read - start;
                     break;
                 }
-                yield return new BoundedLine(CopyLine(prefix, length, input, start, end - start), false);
+                yield return JoinLine(ref prefix, length, input, start, end - start);
                 length = 0;
                 start = end + 1;
             }
             token.ThrowIfCancellationRequested();
         }
-        if (length > 0) yield return new BoundedLine(null, true);
+        if (length > 0) yield return null;
     }
 
-    private static IEnumerable<BoundedLine> ReadChunks(Stream stream, long maximumBytes, IncrementalHash? prefixHash, CancellationToken cancellationToken)
+    private static IEnumerable<ReadOnlyMemory<byte>?> ReadChunks(Stream stream, long maximumBytes, IncrementalHash? prefixHash, CancellationToken cancellationToken)
     {
         var readBuffer = ArrayPool<byte>.Shared.Rent(ReadBlockBytes);
         byte[]? prefix = null;
@@ -95,9 +111,9 @@ internal static class BoundedLineReader
                     {
                         var end = offset + (int)(ends[i] & ~BoundedLineChunk.Oversized);
                         if ((ends[i] & BoundedLineChunk.Oversized) != 0)
-                            yield return new BoundedLine(null, true);
+                            yield return null;
                         else
-                            yield return new BoundedLine(CopyLine(prefix, prefixLength, readBuffer, start, end - start), false);
+                            yield return JoinLine(ref prefix, prefixLength, readBuffer, start, end - start);
                         ResetPrefix(prefix, ref prefixLength);
                         start = end + 1;
                     }
@@ -113,7 +129,7 @@ internal static class BoundedLineReader
             }
             // A source can be frozen in the middle of a write. The release marks
             // every unfinished final record, including short ones, as oversized.
-            if (pending != 0) yield return new BoundedLine(null, true);
+            if (pending != 0) yield return null;
         }
         finally
         {
@@ -122,13 +138,11 @@ internal static class BoundedLineReader
         }
     }
 
-    private static byte[] CopyLine(byte[]? prefix, int prefixLength, byte[] source, int start, int length)
+    private static ReadOnlyMemory<byte> JoinLine(ref byte[]? prefix, int prefixLength, byte[] source, int start, int length)
     {
-        if (prefixLength + length == 0) return [];
-        var line = new byte[prefixLength + length];
-        if (prefixLength != 0) Buffer.BlockCopy(prefix!, 0, line, 0, prefixLength);
-        if (length != 0) Buffer.BlockCopy(source, start, line, prefixLength, length);
-        return line;
+        if (prefixLength == 0) return source.AsMemory(start, length);
+        Append(ref prefix, ref prefixLength, source, start, length);
+        return prefix.AsMemory(0, prefixLength);
     }
 
     private static void ResetPrefix(byte[]? prefix, ref int used)

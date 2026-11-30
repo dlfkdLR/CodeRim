@@ -11,12 +11,12 @@ internal static class UsageSourceReader
         string provider, byte[]? projectKey, bool requireCompleteSources, CancellationToken cancellationToken)
     {
         var session = new UsageLogSession(path, maximumEvents, provider, projectKey, requireCompleteSources);
+        // The line reader supplies the block and requests only the frozen prefix.
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read,
-            FileShare.ReadWrite | FileShare.Delete, 64 * 1024, FileOptions.SequentialScan);
+            FileShare.ReadWrite | FileShare.Delete, 1, FileOptions.SequentialScan);
         var identity = SourceFileIdentity.TryRead(stream.SafeFileHandle);
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        foreach (var line in BoundedLineReader.Read(stream, maximumBytes, cancellationToken, hash))
-            if (!session.Consume(line.Bytes, line.Oversized)) break;
+        BoundedLineReader.Consume(session, stream, maximumBytes, hash, cancellationToken);
         var parsed = session.Complete();
         return new UsageSourceReadResult(parsed.Events, parsed.Partial, parsed.ResourceLimitReached,
             parsed.ResourceLimitReached ? null : hash.GetHashAndReset(), identity, parsed.Details)
