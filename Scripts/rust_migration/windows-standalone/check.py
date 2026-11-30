@@ -13,6 +13,7 @@ import sys
 import tempfile
 import time
 
+from large_history import with_history
 from watch_frames import compare_watch_frames, private_fixture
 
 p=argparse.ArgumentParser(description=__doc__)
@@ -221,7 +222,31 @@ with private_fixture() as tmp:
             for culture in ('ko_KR.UTF-8','de_DE.UTF-8'):
                 for cmd in ('usage','limits','tokens'):
                     compare('native '+culture+' '+cmd,[cmd,'--snapshot',data/'medium.json'],dict(env,LC_ALL=culture,LANG=culture,TZ='UTC'),native_cases)
+        histories = {}
+        for size, count, hidden_cost, model_length in (("at-512", 512, False, 0), ("past-512", 513, False, 0),
+                ("ten-thousand", 10000, False, 0), ("hidden", 10000, True, 0), ("large-file", 3500, False, 700)):
+            sample = with_history(originals, count, hidden=hidden_cost, model_size=model_length)
+            history_file = data / ("history-" + size + ".json")
+            # A reader accepts escaped JSON field names and UTF-16 on disk as well.
+            contents = json.dumps(sample, separators=(",", ":"))
+            if size == "large-file":
+                contents = contents.replace('"entries":', '"entr\\u0069es":')
+            history_file.write_bytes(contents.encode("utf-16" if size == "large-file" else "utf-8"))
+            histories[size] = history_file
+            for command, output in (("usage", "json"), ("limits", "text"), ("tokens", "json")):
+                compare(f"native history {size} {command} {output}", [command, "--snapshot", history_file, "--format", output],
+                        native_env, native_cases)
+                assert native_cases[-1]["status"] == 0
     finally: hidden.rename(host)
+    invalid_histories = [("over-count", with_history(originals, 10001)),
+                         ("hidden-negative", with_history(originals, 513, hidden=True))]
+    invalid_histories[1][1]["providers"][0]["cachedLimits"]["costUsage"]["entries"][-1]["inputTokens"] = -1
+    for label, invalid_history in invalid_histories:
+        path = data / (label + ".json")
+        path.write_text(json.dumps(invalid_history), encoding="utf8")
+        compare("reject history " + label, ["tokens", "--snapshot", path, "--format", "json"])
+        assert cases[-1]["status"] == 1
+
     for name, stamp in [('floor', '0001-01-01T00:00:00.0000001-00'),
                         ('early', '0042-02-03T12:30+00'),
                         ('ceiling', '9999-12-31T09:59:59.9999999-14')]:
@@ -372,6 +397,7 @@ with private_fixture() as tmp:
         ('native-utc-fraction',['usage','--snapshot',data/'utc-3.json','--format','json']),
         ('native-root-extension',['tokens','--snapshot',data/'extra']),
         ('native-cost-history',['usage','--snapshot',cost_path,'--format','json']),
+        ('native-full-cost-history',['usage','--snapshot',histories['ten-thousand'],'--format','json']),
         ('native-display-account',['usage','--snapshot',data/'display-accounts.json','--format','json']),
         ('native-nested-fields',['usage','--snapshot',data/'nested-fields.json','--format','json']),
         ('native-sparse-records',['usage','--snapshot',data/'sparse-records.json','--format','json']),

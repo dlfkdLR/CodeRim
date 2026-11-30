@@ -10,6 +10,8 @@ import subprocess
 import tempfile
 import time
 
+from large_history import with_history
+
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument("--cli", type=Path, required=True)
 p.add_argument("--writer-snapshot", type=Path, required=True)
@@ -96,6 +98,7 @@ with tempfile.TemporaryDirectory(prefix="coderim-installed-dates-") as directory
             ("sparseRecords", json.dumps(sparse, ensure_ascii=False), "json"),
             ("rootExtension", json.dumps(dict(json.loads(source), futureProperty=["fixture", 1]), ensure_ascii=False), "json"),
             ("creditHistory", quota_source, "json"),
+            ("fullCreditHistory", json.dumps(with_history(quota, 10000), ensure_ascii=False), "json"),
             ("quotaText", quota_source, "text"),
             ("exactBoundaries", json.dumps(boundary_snapshot, ensure_ascii=False), "json"),
     ]:
@@ -115,6 +118,9 @@ with tempfile.TemporaryDirectory(prefix="coderim-installed-dates-") as directory
                 assert providers
                 if name == "nestedFields":
                     assert b"SYNTHETIC_PRIVATE" not in process.stdout
+                if name == "fullCreditHistory":
+                    items = providers[0]["limits"]["costUsage"]["entries"]
+                    assert len(items) == 10000 and items[-1]["inputTokens"] == 9999
                 if name == "creditHistory":
                     assert providers[0]["limits"]["costUsage"]["historyLabel"] == "fixture-credit"
             elif name == "quotaText":
