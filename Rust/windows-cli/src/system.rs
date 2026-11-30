@@ -148,7 +148,7 @@ pub struct Locale {
 mod dates {
     use super::{Local, Locale};
     #[repr(C)]
-    #[derive(Default)]
+    #[derive(Default, PartialEq, Eq)]
     struct Time {
         year: u16,
         month: u16,
@@ -176,8 +176,20 @@ mod dates {
         key: [u16; 128],
         disabled: u8,
     }
+    #[repr(C)]
+    #[derive(Default)]
+    struct YearZone {
+        bias: i32,
+        std_name: [u16; 32],
+        std_date: Time,
+        std_bias: i32,
+        day_name: [u16; 32],
+        day_date: Time,
+        day_bias: i32,
+    }
     #[link(name = "kernel32")]
     unsafe extern "system" {
+        fn GetTimeZoneInformationForYear(year: u16, zone: *const Zone, info: *mut YearZone) -> i32;
         fn FileTimeToSystemTime(file: *const FileTime, time: *mut Time) -> i32;
         fn SystemTimeToTzSpecificLocalTimeEx(
             zone: *const Zone,
@@ -224,20 +236,51 @@ mod dates {
         let z = zone()?;
         String::from_utf16(&z.key[..z.key.iter().position(|&n| n == 0)?]).ok()
     }
-    fn local(ticks: i64) -> Option<Time> {
+    fn system_time(ticks: i64) -> Option<Time> {
         let n = u64::try_from(ticks.checked_sub(504911232000000000)?).ok()?;
         let f = FileTime {
             low: n as u32,
             high: (n >> 32) as u32,
         };
-        let mut u = Time::default();
-        let mut l = Time::default();
-        if unsafe { FileTimeToSystemTime(&f, &mut u) } == 0
-            || unsafe { SystemTimeToTzSpecificLocalTimeEx(&zone()?, &u, &mut l) } == 0
-        {
-            return None;
+        let mut time = Time::default();
+        (unsafe { FileTimeToSystemTime(&f, &mut time) } != 0).then_some(time)
+    }
+    fn in_zone(ticks: i64, zone: &Zone) -> Option<Time> {
+        let utc = system_time(ticks)?;
+        let mut local = Time::default();
+        (unsafe { SystemTimeToTzSpecificLocalTimeEx(zone, &utc, &mut local) } != 0).then_some(local)
+    }
+    fn local(ticks: i64) -> Option<Time> {
+        in_zone(ticks, &zone()?)
+    }
+    pub(super) fn wall_offset(ticks: i64) -> Option<i32> {
+        zone()?.wall_offset(ticks)
+    }
+
+    impl Zone {
+        fn wall_offset(&self, ticks: i64) -> Option<i32> {
+            let wall = system_time(ticks)?;
+            if self.disabled != 0 {
+                return self.bias.checked_neg();
+            }
+            let mut rules = YearZone::default();
+            if unsafe { GetTimeZoneInformationForYear(wall.year, self, &mut rules) } == 0 {
+                return None;
+            }
+            let standard = rules.bias.checked_add(rules.std_bias)?.checked_neg()?;
+            if rules.day_date.month == 0 || rules.std_date.month == 0 {
+                return Some(standard);
+            }
+            let daylight = rules.bias.checked_add(rules.day_bias)?.checked_neg()?;
+            let at = |offset| in_zone(ticks - i64::from(offset) * 600_000_000, self);
+            // A newly constructed .NET local DateTime uses standard time in both
+            // repeated and skipped intervals. Prefer its standard UTC mapping.
+            if at(standard)? == wall || at(daylight)? != wall {
+                Some(standard)
+            } else {
+                Some(daylight)
+            }
         }
-        Some(l)
     }
     pub(super) fn parts(ticks: i64) -> Option<Local> {
         let t = local(ticks)?;
@@ -274,6 +317,49 @@ mod dates {
         Some(format!("{date} {time}"))
     }
 }
+#[cfg(windows)]
+pub fn wall_offset(ticks: i64) -> Option<i32> {
+    dates::wall_offset(ticks)
+}
+
+#[cfg(not(windows))]
+pub fn wall_offset(ticks: i64) -> Option<i32> {
+    let wall = (ticks - 621355968000000000).div_euclid(10_000_000) as libc::time_t;
+    let mut tm = std::mem::MaybeUninit::<libc::tm>::uninit();
+    if unsafe { libc::gmtime_r(&wall, tm.as_mut_ptr()) }.is_null() {
+        return None;
+    }
+    let input = unsafe { tm.assume_init() };
+    let candidate = |is_dst| {
+        let mut value = input;
+        value.tm_isdst = is_dst;
+        let unix = unsafe { libc::mktime(&mut value) };
+        let offset = i32::try_from(wall.checked_sub(unix)?).ok()?;
+        let matches = (
+            value.tm_year,
+            value.tm_mon,
+            value.tm_mday,
+            value.tm_hour,
+            value.tm_min,
+            value.tm_sec,
+        ) == (
+            input.tm_year,
+            input.tm_mon,
+            input.tm_mday,
+            input.tm_hour,
+            input.tm_min,
+            input.tm_sec,
+        );
+        (offset % 60 == 0).then_some((offset / 60, matches))
+    };
+    let (standard, exact) = candidate(0)?;
+    if exact {
+        return Some(standard);
+    }
+    let (daylight, exact) = candidate(1)?;
+    Some(if exact { daylight } else { standard })
+}
+
 #[cfg(windows)]
 pub fn local_parts(t: i64) -> Option<Local> {
     dates::parts(t)

@@ -1,4 +1,5 @@
 use crate::wire::J;
+use std::borrow::Cow;
 const TICKS: i64 = 10_000_000;
 pub const DAY: i64 = 86400 * TICKS;
 pub fn now() -> i64 {
@@ -53,10 +54,10 @@ pub fn utc_now_iso() -> String {
         ticks % TICKS
     )
 }
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 pub struct Stamp<'a> {
     pub utc: i64,
-    text: &'a str,
+    text: Cow<'a, str>,
     zulu: bool,
 }
 impl Stamp<'_> {
@@ -65,7 +66,7 @@ impl Stamp<'_> {
         J::Date(if self.zulu {
             format!("{}+00:00", self.text)
         } else {
-            self.text.to_owned()
+            self.text.into_owned()
         })
     }
 }
@@ -106,7 +107,7 @@ pub fn days_since_origin(bytes: &[u8]) -> Option<i64> {
     )
 }
 
-pub fn parse(s: &str) -> Option<Stamp<'_>> {
+pub fn parse_explicit(s: &str) -> Option<Stamp<'_>> {
     let b = s.as_bytes();
     if b.len() < 20 || b[10] != b'T' || b[13] != b':' || b[16] != b':' {
         return None;
@@ -161,10 +162,45 @@ pub fn parse(s: &str) -> Option<Stamp<'_>> {
     let utc = local_days * DAY + ((h * 60 + min - off) * 60 + sec) * TICKS + frac;
     (0..=3155378975999999999).contains(&utc).then_some(Stamp {
         utc,
-        text: if zulu { &s[..text_end] } else { s },
+        text: Cow::Borrowed(if zulu { &s[..text_end] } else { s }),
         zulu,
     })
 }
+/// Snapshot dates without a zone use the local offset for their civil date.
+/// The hook date grammar separately assumes UTC for unqualified text.
+pub fn parse(s: &str) -> Option<Stamp<'_>> {
+    if let Some(date) = parse_explicit(s) {
+        return Some(date);
+    }
+    let b = s.as_bytes();
+    let padding = match b.len() {
+        10 => "T00:00:00",
+        16 => ":00",
+        19 => "",
+        21..=36 if b[19] == b'.' && b[20..].iter().all(u8::is_ascii_digit) => "",
+        _ => return None,
+    };
+    let as_utc = format!("{s}{padding}Z");
+    let wall = parse_explicit(&as_utc)?;
+    let offset = crate::system::wall_offset(wall.utc)?;
+    if !(-840..=840).contains(&offset) {
+        return None;
+    }
+    let utc = wall.utc - i64::from(offset) * 60 * TICKS;
+    let sign = if offset < 0 { '-' } else { '+' };
+    let minutes = offset.unsigned_abs();
+    (0..=3155378975999999999).contains(&utc).then(|| Stamp {
+        utc,
+        text: Cow::Owned(format!(
+            "{}{sign}{:02}:{:02}",
+            wall.text,
+            minutes / 60,
+            minutes % 60
+        )),
+        zulu: false,
+    })
+}
+
 pub fn canonical(value: &J) -> Option<J> {
     if matches!(value, J::Null) {
         Some(J::Null)

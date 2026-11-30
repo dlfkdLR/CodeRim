@@ -242,7 +242,7 @@ fn reset(raw: Option<&RawValue>) -> serde_json::Value {
         // The companion JSON timestamp decoder truncates fractions beyond seven digits.
         let extended_fraction = text.as_bytes().get(19) == Some(&b'.')
             && text.as_bytes().get(27).is_some_and(u8::is_ascii_digit);
-        if !extended_fraction && let Some(stamp) = crate::date::parse(&text) {
+        if !extended_fraction && let Some(stamp) = crate::date::parse_explicit(&text) {
             return Value::from(stamp.utc / 10_000_000 - 62_135_596_800);
         }
         // Keep ordinary fallback strings for the dashboard's invariant date parser. On
