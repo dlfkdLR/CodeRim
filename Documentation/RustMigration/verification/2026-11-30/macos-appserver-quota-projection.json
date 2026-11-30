@@ -1,0 +1,312 @@
+{
+  "public": "v2.1.41",
+  "previous": "6de924322f30d9eb3b21451c42081463d4f21213",
+  "product": "de41311d5f350ecf016b8b2ca3eaa978d55639c5",
+  "tests": "b7768f61fff14960f38382dc73920690ef6af388",
+  "scope": "The macOS official Codex account/rateLimits/read reply passes through the existing selected JSON-RPC response, then Rust projects plan windows, durations, reset dates, credit aliases and errors. Swift constructs the localized display names, final IDs, ordered windows and public error types. The provider transport, local process invocation, signing and account lifecycle use the existing paths.",
+  "checks": {
+    "variants": [
+      "public",
+      "previous",
+      "candidate",
+      "Swift fallback"
+    ],
+    "architectures": [
+      "x86_64",
+      "arm64"
+    ],
+    "parserCasesPerExecutable": 693,
+    "includedReadLimitsWithInjectedRunner": 27,
+    "structuredOutputDigest": "629f2cfcdf184ecde7969121d378cdaedff1fd8a6faf34c12c2f438e3d2ceaf1",
+    "numberGrammar": {
+      "states": 869,
+      "spellings": 5210,
+      "digest": "2e4de84341a1686aaaf1626af8dac6a4e6a8aa5b3b12e31f6dce4c6601853283"
+    },
+    "childRPC": {
+      "normalAppServerExecutables": 8,
+      "statesPerExecutable": 25,
+      "observedWindows": 69,
+      "digest": "3d6e5fdd7c98ffb829dbfa599c16f9da9b312ff84f21d37db1827df90369d7f4",
+      "requestContract": "private child verified the normal initialize/initialized/account/rateLimits/read input, replied on three writes through production BoundedProcess; no actual account or network used."
+    },
+    "directABI": "1024 repeated alias-credit and duplicate-window observations, 305 partial inputs, borrowed text and no-output guards.",
+    "rustUnitTests": 112,
+    "ambiguousDictionaryKeys": {
+      "variableCases": 11,
+      "method": "100 fresh process hash seeds per examined binary. The published Foundation dictionary can choose different spellings for canonically equivalent keys. Such groups use Foundation in the candidate. Identical seeded runs compared exact output; independent randomized runs compared the candidate outcomes to the released distribution.",
+      "candidateOutsidePublished": 0
+    }
+  },
+  "independent": {
+    "receiptSHA256": "176181653edfdd8ab68bb9c60eea710354c89d508a449ed4b1c4112f02346738",
+    "parser": {
+      "statesPerBinary": 355,
+      "windowsPerBinary": 724,
+      "errorsPerBinary": 35,
+      "referenceSHA256": "59776493db7a9a685593259ab75e39f906421b1e3fab94c22138275f8b8ef5c2",
+      "differences": {
+        "arm64-public": [],
+        "arm64-previous": [],
+        "arm64-candidate": [],
+        "arm64-fallback": [],
+        "x86_64-public": [],
+        "x86_64-previous": [],
+        "x86_64-candidate": [],
+        "x86_64-fallback": []
+      }
+    },
+    "process": {
+      "statesPerBinary": 26,
+      "windowsPerBinary": 38,
+      "errorsPerBinary": 7,
+      "referenceSHA256": "d8d3239da9edaae3651bf53a9f5e57b049b4bf13849fb3362a0243d0a53a0638",
+      "differences": {
+        "arm64-public": [],
+        "arm64-previous": [],
+        "arm64-candidate": [],
+        "arm64-fallback": [],
+        "x86_64-public": [],
+        "x86_64-previous": [],
+        "x86_64-candidate": [],
+        "x86_64-fallback": []
+      }
+    }
+  },
+  "CPU": {
+    "method": "Nine interleaved process CPU samples per input and architecture around the selected response parser. Excludes process launch, network, system UI and whole-application refresh.",
+    "medianComparisons": [
+      {
+        "arch": "arm64",
+        "shape": "empty",
+        "n": 0,
+        "runs": 750,
+        "medianNs": {
+          "public": 8064,
+          "previous": 8063,
+          "candidate": 1069
+        },
+        "ratio": 0.1326
+      },
+      {
+        "arch": "arm64",
+        "shape": "legacy",
+        "n": 1,
+        "runs": 750,
+        "medianNs": {
+          "public": 18439,
+          "previous": 19013,
+          "candidate": 3855
+        },
+        "ratio": 0.2028
+      },
+      {
+        "arch": "arm64",
+        "shape": "official",
+        "n": 2,
+        "runs": 549,
+        "medianNs": {
+          "public": 28729,
+          "previous": 29237,
+          "candidate": 6647
+        },
+        "ratio": 0.2273
+      },
+      {
+        "arch": "arm64",
+        "shape": "medium",
+        "n": 16,
+        "runs": 215,
+        "medianNs": {
+          "public": 160377,
+          "previous": 160074,
+          "candidate": 41181
+        },
+        "ratio": 0.2573
+      },
+      {
+        "arch": "arm64",
+        "shape": "large",
+        "n": 90,
+        "runs": 99,
+        "medianNs": {
+          "public": 895253,
+          "previous": 885333,
+          "candidate": 240990
+        },
+        "ratio": 0.2722
+      },
+      {
+        "arch": "arm64",
+        "shape": "unicode",
+        "n": 14,
+        "runs": 229,
+        "medianNs": {
+          "public": 235271,
+          "previous": 233764,
+          "candidate": 234349
+        },
+        "ratio": 1.0025
+      },
+      {
+        "arch": "arm64",
+        "shape": "manyNotifications",
+        "n": 2,
+        "runs": 549,
+        "medianNs": {
+          "public": 83632,
+          "previous": 29785,
+          "candidate": 6692
+        },
+        "ratio": 0.2247
+      },
+      {
+        "arch": "arm64",
+        "shape": "error",
+        "n": 1,
+        "runs": 750,
+        "medianNs": {
+          "public": 5115,
+          "previous": 5139,
+          "candidate": 1296
+        },
+        "ratio": 0.2522
+      },
+      {
+        "arch": "x86_64",
+        "shape": "empty",
+        "n": 0,
+        "runs": 750,
+        "medianNs": {
+          "public": 14737,
+          "previous": 15239,
+          "candidate": 1940
+        },
+        "ratio": 0.1273
+      },
+      {
+        "arch": "x86_64",
+        "shape": "legacy",
+        "n": 1,
+        "runs": 750,
+        "medianNs": {
+          "public": 39091,
+          "previous": 38017,
+          "candidate": 8712
+        },
+        "ratio": 0.2292
+      },
+      {
+        "arch": "x86_64",
+        "shape": "official",
+        "n": 2,
+        "runs": 549,
+        "medianNs": {
+          "public": 60918,
+          "previous": 60213,
+          "candidate": 14791
+        },
+        "ratio": 0.2456
+      },
+      {
+        "arch": "x86_64",
+        "shape": "medium",
+        "n": 16,
+        "runs": 215,
+        "medianNs": {
+          "public": 319595,
+          "previous": 301949,
+          "candidate": 79107
+        },
+        "ratio": 0.262
+      },
+      {
+        "arch": "x86_64",
+        "shape": "large",
+        "n": 90,
+        "runs": 99,
+        "medianNs": {
+          "public": 1937465,
+          "previous": 1862798,
+          "candidate": 457919
+        },
+        "ratio": 0.2458
+      },
+      {
+        "arch": "x86_64",
+        "shape": "unicode",
+        "n": 14,
+        "runs": 229,
+        "medianNs": {
+          "public": 555651,
+          "previous": 533026,
+          "candidate": 544432
+        },
+        "ratio": 1.0214
+      },
+      {
+        "arch": "x86_64",
+        "shape": "manyNotifications",
+        "n": 2,
+        "runs": 549,
+        "medianNs": {
+          "public": 196477,
+          "previous": 54288,
+          "candidate": 12763
+        },
+        "ratio": 0.2351
+      },
+      {
+        "arch": "x86_64",
+        "shape": "error",
+        "n": 1,
+        "runs": 750,
+        "medianNs": {
+          "public": 10543,
+          "previous": 10572,
+          "candidate": 3111
+        },
+        "ratio": 0.2943
+      }
+    ],
+    "fallback": "Groups using Unicode normalization retained the Foundation path. Its median CPU cost was 0.25% higher on Apple Silicon and 2.14% higher in Rosetta in this run."
+  },
+  "package": {
+    "integratedCommit": "572171a4ecbc9cd146fa45bf8cbbaaee15cd67ac",
+    "mainBinaryBytes": 57460448,
+    "mainBinarySHA256": "cdeb5c0a58067d90fb7e6345263ab94525a24fe42e65a2a6c3c98c500e9ba0e6",
+    "architectures": [
+      "x86_64",
+      "arm64"
+    ],
+    "deepStrictAdHoc": true,
+    "symbol": "_cr_project_account_limits",
+    "normalXCTest": "AccountLimitsResponseParserTests/testExplicitNullCreditAliasesAndEquivalentMissingResetKeepTheFirstWindow passed."
+  },
+  "formal": {
+    "run": "run-1ca6f7a1bda049719d686606228b8099",
+    "decision": "INCONCLUSIVE",
+    "packetDigest": "fa2215d093db7bce8197a740c63f6237314b9378d0904d3ab5386903defe4221",
+    "missingEvidence": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "evidenceSHA256": {
+    "responses.json": "7aab9f50610af47f66396996231e9f9f5fed712ed6c2c59f8f0d242a27644bba",
+    "precision.json": "6eecd5f0d7b3fa570d64b1ab06f5b7ab4fa4c59bd1e47d0db6d83c74ae47e702",
+    "process.json": "7a854a3db446e6a25de256564e1088340f0347f1b112e876c839af3f6b7d564c",
+    "variable-public.json": "94202022e28d8670c43d892fd7c9fb62cd6e262d46d99d1cbce6041ba41559f5",
+    "ambiguous-raw.json": "37c08f8404a225506dc08ac6d15d8ec1c772b7c2d50623935d17760022269ed3",
+    "bench.json": "c7926f694cfa1e8fab21f53fb0eb9f2f3b908ce690b5fc5cf605d3e913f24348",
+    "abi-arm64.log": "29edf503027868ba7d58e7dd7e3a1b0ed1790b0fcc4003b4eae3c608b25a4ae5",
+    "abi-x86_64.log": "29edf503027868ba7d58e7dd7e3a1b0ed1790b0fcc4003b4eae3c608b25a4ae5",
+    "unit.log": "3cae7ff607f4911d118d8828a4f5ae092fec33696e3d5a704b768b58d882f322",
+    "clippy.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "independent.json": "176181653edfdd8ab68bb9c60eea710354c89d508a449ed4b1c4112f02346738",
+    "integrated-test.log": "2b5ebca023a0905169cd9b77033f01beb283920fc169a7261b8d963f0c1d472b",
+    "integrated-package.log": "0bd5976a747e0f671d43c61675232ab74625a49ecc5cd68fe8e49180499049a7",
+    "gate.json": "d07b9476fdb5985558cd41b7d9b0bb36524b0ebe6902c1fa36d73792a1c0bfb8"
+  }
+}
