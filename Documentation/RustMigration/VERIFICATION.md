@@ -356,6 +356,10 @@ Windows 설치용 CLI 호스트는 업데이터에서만 필요한 라이브러�
 
 공식 xAI 일별 청구 응답의 Rust 처리 실험은 양 아키텍처에서 각각 1,019건이 기존 QuickJS 결과와 일치했다. 실제 요청 범위인 30일에서 전체 처리 시간은 Apple Silicon 0.862→0.856ms, Rosetta 1.965→1.946ms였다. 적은 일수에서 이득이 일관되지 않아 해당 공급자의 기존 구현을 유지했다. [합성 응답과 채택 판단](verification/2026-11-26/xai-billing-evaluation.json)
 
+### Windows 노치 공급자 링
+
+공개판과 `09e3fbce`를 실제 Windows WPF 창에 장착해 96·144·192 DPI에서 비교했다. x64와 ARM64 각각 576개 상태별 프레임과 접근성 라벨이 5쌍의 프로세스에서 일치했고 서로 다른 이미지는 411개였다. 그라데이션 진행률 100%의 그리기 중앙값은 x64 578.38→159.52µs, ARM64 678.63→186.93µs였다. 관리 힙 할당은 두 환경에서 약 154.3KB에서 24.7KB로 줄었다. [네이티브 렌더링, 대표 PNG 해시와 시간](verification/2026-11-30/windows-provider-ring-native.json)
+
 ### Windows 기본 설치판과 사용량 스캐너
 
 Windows 활동 판독기는 파일 끝에서 가장 최근에 완성된 기록을 찾는다. Apple Silicon에서 실제 `ReadCodex`·`ReadClaude`의 파일 이력 130개·408개 출력과 독립 이력 84개·1,428개 출력이 공개판과 일치했다. 3만 줄이 추가된 파일을 다시 읽는 중앙값은 직전 구현 대비 Codex 41.20→4.30ms, Claude 38.69→4.88ms였다. 한 페이지 이하의 첫 파일은 관리 경로에서 처리하고 두 번째로 내용이 바뀐 파일부터 Rust를 사용한다. 첫 호출 24쌍에서 직전 구현과의 차이는 Codex +0.084ms, Claude +0.200ms였다. [파일 경계, 첫 호출, 반복 검색의 측정값](verification/2026-11-30/windows-activity-tail-local.json)

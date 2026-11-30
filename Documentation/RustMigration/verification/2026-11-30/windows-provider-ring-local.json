@@ -46,7 +46,7 @@
     ],
     "packet": "3dd86ac1fe9d977f9ca42eb3d0e84553d775399847e02aaa7ccb2b228cf05e44"
   },
-  "nativeWindows": "The native CI compares a WPF element mounted on an HWND with the public build, including labels and premultiplied pixels at three DPIs. This local record measures geometry only.",
+  "nativeWindows": "Verified Windows x64 and ARM64 pixel/label parity and real drawing costs on 09e3fbce. See windows-provider-ring-native.json.",
   "firstNativeAttempt": {
     "run": 46328199263,
     "sha": "a093cc7a282eded7c61dbdc200ec60331303e94c",

@@ -1,0 +1,140 @@
+{
+  "46324610798": {
+    "sha": "0f4ddd890999b10bcaf66a90ee3503853d835dd1",
+    "windowsJobs": {
+      "windows (windows-2025, x86_64-pc-windows-msvc, x64)": {
+        "id": 141540398466,
+        "result": "success"
+      },
+      "windows-package (windows-2025, x64, x86_64-pc-windows-msvc)": {
+        "id": 141540398501,
+        "result": "success"
+      },
+      "windows-package (windows-11-arm, arm64, aarch64-pc-windows-msvc)": {
+        "id": 141540398563,
+        "result": "failure"
+      },
+      "windows (windows-11-arm, aarch64-pc-windows-msvc, arm64)": {
+        "id": 141540398707,
+        "result": "success"
+      }
+    },
+    "x64": {
+      "artifact": {
+        "id": 15335947321,
+        "name": "windows-x64-migration-installation",
+        "digest": "sha256:59c69651ead642a0906c2c8b919280a8e44f3edda09ee234a0a0c8c4a3fb22b3",
+        "size_in_bytes": 9295599
+      },
+      "passedMsiChecks": 15,
+      "publicStages": [
+        "published-installed-and-profile-read",
+        "failed-upgrade-restored-public-registration-binaries-and-profile",
+        "upgraded-candidate-loaded-preserved-profile",
+        "direct-downgrade-refused-with-data-intact",
+        "published-msi-reinstalled-and-profile-read",
+        "published-uninstalled-and-data-preserved"
+      ],
+      "msiPackage": {
+        "name": "CodeRim-Windows-2.1.41-x64-Setup.msi",
+        "bytes": 142589952,
+        "sha256": "f1829311b4f283d782ebde4b9f2c96026808b125458dcdf879622defbd8b2308"
+      },
+      "publicMsiSha256": "1816cf6866cce5be8f626b5d85af1757ec890a8d9b8677f80a3385d602bf298d",
+      "installedCliCases": 8,
+      "exactBoundaryStdout": "4e79083aee2663960d91ac1b63dd4cd3f520dca959744471863739c7862f4ad7",
+      "frame": {
+        "physicalPixelsCompared": true,
+        "physicalPixelsEqual": true,
+        "compositorPixelsEqual": true
+      }
+    },
+    "arm64": {
+      "job": 141540398563,
+      "state": "unverified",
+      "annotation": "The hosted runner lost communication with the server. Anything in your workflow that terminates the runner process, starves it for CPU/Memory, or blocks its network access can cause this error.",
+      "msiArtifactAvailable": false
+    }
+  },
+  "46328199263": {
+    "sha": "a093cc7a282eded7c61dbdc200ec60331303e94c",
+    "windowsJobs": {
+      "windows-package (windows-11-arm, arm64, aarch64-pc-windows-msvc)": {
+        "id": 141551743453,
+        "result": "success"
+      },
+      "windows-package (windows-2025, x64, x86_64-pc-windows-msvc)": {
+        "id": 141551743501,
+        "result": "success"
+      },
+      "windows (windows-2025, x86_64-pc-windows-msvc, x64)": {
+        "id": 141551743511,
+        "result": "failure"
+      },
+      "windows (windows-11-arm, aarch64-pc-windows-msvc, arm64)": {
+        "id": 141551743535,
+        "result": "failure"
+      }
+    },
+    "x64": {
+      "artifact": {
+        "id": 15336863691,
+        "name": "windows-x64-migration-installation",
+        "digest": "sha256:75aef09f60b36731148b8d7478b15a8209bb8012bbcb51a235ae96196f13a0ae",
+        "size_in_bytes": 9298669
+      },
+      "passedMsiChecks": 15,
+      "publicStages": [
+        "published-installed-and-profile-read",
+        "failed-upgrade-restored-public-registration-binaries-and-profile",
+        "upgraded-candidate-loaded-preserved-profile",
+        "direct-downgrade-refused-with-data-intact",
+        "published-msi-reinstalled-and-profile-read",
+        "published-uninstalled-and-data-preserved"
+      ],
+      "msiPackage": {
+        "name": "CodeRim-Windows-2.1.41-x64-Setup.msi",
+        "bytes": 142618624,
+        "sha256": "4a02d674ad1ab995f19aa805d9cc874f0dad8b5110a40e2b0f9dacbe090ce130"
+      },
+      "publicMsiSha256": "1816cf6866cce5be8f626b5d85af1757ec890a8d9b8677f80a3385d602bf298d",
+      "installedCliCases": 8,
+      "exactBoundaryStdout": "4e79083aee2663960d91ac1b63dd4cd3f520dca959744471863739c7862f4ad7",
+      "frame": {
+        "physicalPixelsCompared": true,
+        "physicalPixelsEqual": true,
+        "compositorPixelsEqual": true
+      }
+    },
+    "arm64": {
+      "artifact": {
+        "id": 15336893585,
+        "name": "windows-arm64-migration-installation",
+        "digest": "sha256:992312a8535482518820f5ac91db97c79194fd6fa1e119b8db67dbc4ad35b2c1",
+        "size_in_bytes": 9294061
+      },
+      "passedMsiChecks": 15,
+      "publicStages": [
+        "published-installed-and-profile-read",
+        "failed-upgrade-restored-public-registration-binaries-and-profile",
+        "upgraded-candidate-loaded-preserved-profile",
+        "direct-downgrade-refused-with-data-intact",
+        "published-msi-reinstalled-and-profile-read",
+        "published-uninstalled-and-data-preserved"
+      ],
+      "msiPackage": {
+        "name": "CodeRim-Windows-2.1.41-arm64-Setup.msi",
+        "bytes": 133656576,
+        "sha256": "84dfd015c0530f7f80e0ee75da21e1d60963050ed1b429e5fedeec4665d4b81e"
+      },
+      "publicMsiSha256": "393302b1f679fdf1bf82147906c39eb4a045b2a70ed6b7cbb126cb0b0a401073",
+      "installedCliCases": 8,
+      "exactBoundaryStdout": "4e79083aee2663960d91ac1b63dd4cd3f520dca959744471863739c7862f4ad7",
+      "frame": {
+        "physicalPixelsCompared": false,
+        "physicalPixelsEqual": null,
+        "compositorPixelsEqual": true
+      }
+    }
+  }
+}

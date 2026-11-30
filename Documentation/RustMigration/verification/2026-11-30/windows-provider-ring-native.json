@@ -1,0 +1,169 @@
+{
+  "run": 46329358800,
+  "commit": "09e3fbce834bae2a82521e0ff7d8cbf49ee0f686",
+  "source": "Public v2.1.41 WPF control and candidate executed in an HWND; comparisons use RenderTargetBitmap and WPF accessibility labels at 96, 144 and 192 dpi. These are rendered WPF pixels, not physical display captures.",
+  "architectures": {
+    "x64": {
+      "job": 141555344990,
+      "archive": {
+        "id": 15337508456,
+        "name": "windows-x64-notch-outline",
+        "digest": "sha256:70d1d6202da6160ee69f8a51ce5873a0f35d1f6466b5e3435ca9713a2ab32415",
+        "size_in_bytes": 52690
+      },
+      "wpfReportSha256": "5d010571bc8f86c74571a0198ffc6b199a782aae185e126619a6b022a24a319d",
+      "framesPerSideAndProcess": 576,
+      "distinctFrames": 411,
+      "pairedProcesses": 5,
+      "frameAndLabelSha256": "c7466e8772ff5ec585ba563cc223524ed674692963548ba2077cea9075e98f7a",
+      "png88x152Sha256": {
+        "Fixed": "7b82e94f3beb346271cb5d2b777ed188900cc9a3b940fbe1bc498953aa64420f",
+        "Ocean": "04e836022c5a23064da91d9e33cc7c4bc3fd86b39bfedda44105b922ebe4947d",
+        "Spectrum": "8bfd0cc656197bbb485e8e2e8d6043734396fc51353ea4bbaf3096a6f33e20f4"
+      },
+      "warmDrawMedians": {
+        "Fixed/5": {
+          "public": {
+            "ns": 113808,
+            "bytes": 12045
+          },
+          "rust": {
+            "ns": 88986,
+            "bytes": 12045
+          }
+        },
+        "Fixed/55": {
+          "public": {
+            "ns": 115993,
+            "bytes": 12056
+          },
+          "rust": {
+            "ns": 95731,
+            "bytes": 12056
+          }
+        },
+        "Fixed/100": {
+          "public": {
+            "ns": 114410,
+            "bytes": 11600
+          },
+          "rust": {
+            "ns": 106267,
+            "bytes": 11600
+          }
+        },
+        "Gradient/5": {
+          "public": {
+            "ns": 150990,
+            "bytes": 18272
+          },
+          "rust": {
+            "ns": 103978,
+            "bytes": 11792
+          }
+        },
+        "Gradient/55": {
+          "public": {
+            "ns": 392357,
+            "bytes": 88852
+          },
+          "rust": {
+            "ns": 137342,
+            "bytes": 17568
+          }
+        },
+        "Gradient/100": {
+          "public": {
+            "ns": 578378,
+            "bytes": 154308
+          },
+          "rust": {
+            "ns": 159515,
+            "bytes": 24704
+          }
+        }
+      }
+    },
+    "arm64": {
+      "job": 141555345035,
+      "archive": {
+        "id": 15336859596,
+        "name": "windows-arm64-notch-outline",
+        "digest": "sha256:a1544fe9104e2656525e3dae3f146f87998bb8a10e9c44b6670c9f53cfd841d3",
+        "size_in_bytes": 52742
+      },
+      "wpfReportSha256": "e4ceff5555d54c5f3168dab34e26d1af02ab235e0d8bf69f863c274a991134dd",
+      "framesPerSideAndProcess": 576,
+      "distinctFrames": 411,
+      "pairedProcesses": 5,
+      "frameAndLabelSha256": "c7466e8772ff5ec585ba563cc223524ed674692963548ba2077cea9075e98f7a",
+      "png88x152Sha256": {
+        "Fixed": "7b82e94f3beb346271cb5d2b777ed188900cc9a3b940fbe1bc498953aa64420f",
+        "Ocean": "04e836022c5a23064da91d9e33cc7c4bc3fd86b39bfedda44105b922ebe4947d",
+        "Spectrum": "8bfd0cc656197bbb485e8e2e8d6043734396fc51353ea4bbaf3096a6f33e20f4"
+      },
+      "warmDrawMedians": {
+        "Fixed/5": {
+          "public": {
+            "ns": 157324,
+            "bytes": 12045
+          },
+          "rust": {
+            "ns": 150160,
+            "bytes": 12045
+          }
+        },
+        "Fixed/55": {
+          "public": {
+            "ns": 189600,
+            "bytes": 12060
+          },
+          "rust": {
+            "ns": 143810,
+            "bytes": 12056
+          }
+        },
+        "Fixed/100": {
+          "public": {
+            "ns": 173668,
+            "bytes": 11600
+          },
+          "rust": {
+            "ns": 141371,
+            "bytes": 11604
+          }
+        },
+        "Gradient/5": {
+          "public": {
+            "ns": 179377,
+            "bytes": 18276
+          },
+          "rust": {
+            "ns": 141031,
+            "bytes": 11796
+          }
+        },
+        "Gradient/55": {
+          "public": {
+            "ns": 446317,
+            "bytes": 88852
+          },
+          "rust": {
+            "ns": 165506,
+            "bytes": 17572
+          }
+        },
+        "Gradient/100": {
+          "public": {
+            "ns": 678632,
+            "bytes": 154308
+          },
+          "rust": {
+            "ns": 186925,
+            "bytes": 24708
+          }
+        }
+      }
+    }
+  }
+}
