@@ -1,0 +1,442 @@
+{
+  "product": "c3aa96f3ff0363e6773bdafe2897869382efbca1",
+  "reference": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "d05dff375510a9bea7e7e9103d2b60a348dab625",
+  "scope": "Borrow frozen rows during synchronous Windows usage import. Owning enumerators still return independently retained bytes. Default FileStream no longer allocates a second chunk buffer. All files were synthetic.",
+  "native": {
+    "AMD64": {
+      "binding": {
+        "digest": "sha256:20a73d0a9a908b59f5faaf0bc9d21894fbb385e4e4a4166d0707f8590064a502",
+        "reportSha256": "0f8bf51a96c0be15ab378d013530dcb15fe7fc70025c632d437665ca6eb8d7bd",
+        "artifact": 15358420692,
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/46376807159",
+        "revision": "3bf8d107480026db256759aee80c9b6bfcded98f"
+      },
+      "streamCases": 495,
+      "results": 24638,
+      "exceptions": 53,
+      "realScanEvents": 3072,
+      "frozenCases": 56,
+      "frozenHash": "b232e820cb17072fb3d045c9b8622fb0ae3088b9767b63d0929b05cf9019f22d",
+      "records": {
+        "claude-regular": 1250,
+        "codex-boundary-oversize": 1,
+        "codex-boundary-split": 1,
+        "codex-crlf": 1,
+        "codex-empty": 0,
+        "codex-ignored": 1,
+        "codex-regular": 920,
+        "codex-short": 1
+      },
+      "perFile": {
+        "release": {
+          "claude-regular": {
+            "samples": 15,
+            "microseconds": 10010.133,
+            "allocatedBytes": 1987784
+          },
+          "codex-crlf": {
+            "samples": 15,
+            "microseconds": 312.69,
+            "allocatedBytes": 136800
+          },
+          "codex-empty": {
+            "samples": 15,
+            "microseconds": 249.637,
+            "allocatedBytes": 67400
+          },
+          "codex-ignored": {
+            "samples": 15,
+            "microseconds": 7031.433,
+            "allocatedBytes": 1431064
+          },
+          "codex-regular": {
+            "samples": 15,
+            "microseconds": 7782.967,
+            "allocatedBytes": 2249120
+          },
+          "codex-short": {
+            "samples": 15,
+            "microseconds": 307.348,
+            "allocatedBytes": 136728
+          }
+        },
+        "managed": {
+          "claude-regular": {
+            "samples": 15,
+            "microseconds": 7941.7,
+            "allocatedBytes": 1297128
+          },
+          "codex-crlf": {
+            "samples": 15,
+            "microseconds": 298.61,
+            "allocatedBytes": 5344
+          },
+          "codex-empty": {
+            "samples": 15,
+            "microseconds": 239.693,
+            "allocatedBytes": 1752
+          },
+          "codex-ignored": {
+            "samples": 15,
+            "microseconds": 2012.033,
+            "allocatedBytes": 6592
+          },
+          "codex-regular": {
+            "samples": 15,
+            "microseconds": 6606.933,
+            "allocatedBytes": 1803344
+          },
+          "codex-short": {
+            "samples": 15,
+            "microseconds": 300.352,
+            "allocatedBytes": 5336
+          }
+        },
+        "rust": {
+          "claude-regular": {
+            "samples": 15,
+            "microseconds": 4121.5,
+            "allocatedBytes": 1067128
+          },
+          "codex-crlf": {
+            "samples": 15,
+            "microseconds": 290.392,
+            "allocatedBytes": 3752
+          },
+          "codex-empty": {
+            "samples": 15,
+            "microseconds": 237.812,
+            "allocatedBytes": 1752
+          },
+          "codex-ignored": {
+            "samples": 15,
+            "microseconds": 1928.233,
+            "allocatedBytes": 5000
+          },
+          "codex-regular": {
+            "samples": 15,
+            "microseconds": 2944.3,
+            "allocatedBytes": 476248
+          },
+          "codex-short": {
+            "samples": 15,
+            "microseconds": 282.215,
+            "allocatedBytes": 3744
+          }
+        }
+      }
+    },
+    "ARM64": {
+      "binding": {
+        "digest": "sha256:388e72a4915635f862228beb74a4ae564530e3fa6a82b2aeae896ec691254b9b",
+        "reportSha256": "4f94f1b5b388cf4db5547285ed4d4946886fb85328c4045f0d5b34b739e47985",
+        "artifact": 15357996670,
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/46376807159",
+        "revision": "3bf8d107480026db256759aee80c9b6bfcded98f"
+      },
+      "streamCases": 495,
+      "results": 24638,
+      "exceptions": 53,
+      "realScanEvents": 3072,
+      "frozenCases": 56,
+      "frozenHash": "55b977b788bdbb2f9147c31c5cea9f71663b57e7acada68052745e7adef6d1e4",
+      "records": {
+        "claude-regular": 1250,
+        "codex-boundary-oversize": 1,
+        "codex-boundary-split": 1,
+        "codex-crlf": 1,
+        "codex-empty": 0,
+        "codex-ignored": 1,
+        "codex-regular": 920,
+        "codex-short": 1
+      },
+      "perFile": {
+        "release": {
+          "claude-regular": {
+            "samples": 15,
+            "microseconds": 9465.333,
+            "allocatedBytes": 1987933
+          },
+          "codex-crlf": {
+            "samples": 15,
+            "microseconds": 306.41,
+            "allocatedBytes": 136822
+          },
+          "codex-empty": {
+            "samples": 15,
+            "microseconds": 216.032,
+            "allocatedBytes": 67414
+          },
+          "codex-ignored": {
+            "samples": 15,
+            "microseconds": 7304.067,
+            "allocatedBytes": 1431362
+          },
+          "codex-regular": {
+            "samples": 15,
+            "microseconds": 7571.267,
+            "allocatedBytes": 2249418
+          },
+          "codex-short": {
+            "samples": 15,
+            "microseconds": 303.223,
+            "allocatedBytes": 136750
+          }
+        },
+        "managed": {
+          "claude-regular": {
+            "samples": 15,
+            "microseconds": 7662.667,
+            "allocatedBytes": 1297277
+          },
+          "codex-crlf": {
+            "samples": 15,
+            "microseconds": 273.447,
+            "allocatedBytes": 5344
+          },
+          "codex-empty": {
+            "samples": 15,
+            "microseconds": 198.422,
+            "allocatedBytes": 1752
+          },
+          "codex-ignored": {
+            "samples": 15,
+            "microseconds": 1917.6,
+            "allocatedBytes": 6592
+          },
+          "codex-regular": {
+            "samples": 15,
+            "microseconds": 6652.967,
+            "allocatedBytes": 1803642
+          },
+          "codex-short": {
+            "samples": 15,
+            "microseconds": 271.25,
+            "allocatedBytes": 5336
+          }
+        },
+        "rust": {
+          "claude-regular": {
+            "samples": 15,
+            "microseconds": 3654.767,
+            "allocatedBytes": 1067128
+          },
+          "codex-crlf": {
+            "samples": 15,
+            "microseconds": 264.545,
+            "allocatedBytes": 3752
+          },
+          "codex-empty": {
+            "samples": 15,
+            "microseconds": 199.192,
+            "allocatedBytes": 1752
+          },
+          "codex-ignored": {
+            "samples": 15,
+            "microseconds": 1915.067,
+            "allocatedBytes": 5000
+          },
+          "codex-regular": {
+            "samples": 15,
+            "microseconds": 2565.433,
+            "allocatedBytes": 476248
+          },
+          "codex-short": {
+            "samples": 15,
+            "microseconds": 255.798,
+            "allocatedBytes": 3744
+          }
+        }
+      }
+    }
+  },
+  "local": {
+    "platform": "macOS arm64 hosting .NET 10",
+    "units": "Median per file in microseconds and thread-allocated bytes. Local previous is the immediate input to this module. On Windows release is v2.1.41 and managed is the current file reader with managed accounting.",
+    "matchedRuns": 15,
+    "timing": {
+      "default": {
+        "public": {
+          "claude-regular": {
+            "us": 14289.567,
+            "used": 1987701
+          },
+          "codex-crlf": {
+            "us": 56.718,
+            "used": 136575
+          },
+          "codex-empty": {
+            "us": 21.692,
+            "used": 67168
+          },
+          "codex-ignored": {
+            "us": 29123.9,
+            "used": 1430989
+          },
+          "codex-regular": {
+            "us": 12822.767,
+            "used": 2249045
+          },
+          "codex-short": {
+            "us": 52.942,
+            "used": 136664
+          }
+        },
+        "previous": {
+          "claude-regular": {
+            "us": 4838.4,
+            "used": 1452496
+          },
+          "codex-crlf": {
+            "us": 37.958,
+            "used": 69696
+          },
+          "codex-empty": {
+            "us": 19.578,
+            "used": 1576
+          },
+          "codex-ignored": {
+            "us": 2433.1,
+            "used": 1367024
+          },
+          "codex-regular": {
+            "us": 3571.867,
+            "used": 856552
+          },
+          "codex-short": {
+            "us": 41.778,
+            "used": 69623
+          }
+        },
+        "candidate": {
+          "claude-regular": {
+            "us": 5003.333,
+            "used": 1066896
+          },
+          "codex-crlf": {
+            "us": 36.217,
+            "used": 3520
+          },
+          "codex-empty": {
+            "us": 20.762,
+            "used": 1520
+          },
+          "codex-ignored": {
+            "us": 1983.9,
+            "used": 4776
+          },
+          "codex-regular": {
+            "us": 3298.067,
+            "used": 476024
+          },
+          "codex-short": {
+            "us": 35.288,
+            "used": 3512
+          }
+        }
+      },
+      "untiered": {
+        "public": {
+          "claude-regular": {
+            "us": 13509.733,
+            "used": 1987701
+          },
+          "codex-crlf": {
+            "us": 52.175,
+            "used": 136575
+          },
+          "codex-empty": {
+            "us": 20.9,
+            "used": 67168
+          },
+          "codex-ignored": {
+            "us": 18237,
+            "used": 1430989
+          },
+          "codex-regular": {
+            "us": 12000.833,
+            "used": 2249045
+          },
+          "codex-short": {
+            "us": 64.938,
+            "used": 136503
+          }
+        },
+        "previous": {
+          "claude-regular": {
+            "us": 4054.667,
+            "used": 1452496
+          },
+          "codex-crlf": {
+            "us": 37.712,
+            "used": 69696
+          },
+          "codex-empty": {
+            "us": 26.13,
+            "used": 1576
+          },
+          "codex-ignored": {
+            "us": 2099.3,
+            "used": 1367024
+          },
+          "codex-regular": {
+            "us": 2579.8,
+            "used": 856552
+          },
+          "codex-short": {
+            "us": 32.723,
+            "used": 69623
+          }
+        },
+        "candidate": {
+          "claude-regular": {
+            "us": 3776.9,
+            "used": 1066896
+          },
+          "codex-crlf": {
+            "us": 30.463,
+            "used": 3520
+          },
+          "codex-empty": {
+            "us": 19.79,
+            "used": 1520
+          },
+          "codex-ignored": {
+            "us": 1966.5,
+            "used": 4776
+          },
+          "codex-regular": {
+            "us": 2319.467,
+            "used": 476024
+          },
+          "codex-short": {
+            "us": 31.468,
+            "used": 3512
+          }
+        }
+      }
+    },
+    "retainedFixtureSHA256": "62379237279e9f95e381fa56ef12aa09fb4bf48901abacfad90647dc9eca49ca"
+  },
+  "independent": {
+    "inputFiles": 21,
+    "sourceReads": 105,
+    "openFileStages": 84,
+    "eachSide": 189,
+    "eventInstances": 120,
+    "attachmentInstances": 131,
+    "openHandleChanges": {
+      "append": 20,
+      "replace": 20,
+      "cancel": 20,
+      "truncate": 20
+    },
+    "separateOwnershipReview": {
+      "sha256": "743aa84e4885382e469121fc20255fa7491926cbb22097d1da15b842d2c216c5",
+      "sample": "180 split-read combinations, 16,242 events, 1,320 retained arrays, offset slices, after-callback mutations and cancellation."
+    },
+    "sha256": "d12481dec8b6bfeb6fc37ed43a368099c1969c301b590ef2470eef5c3608ff08"
+  },
+  "formalGate": "INCONCLUSIVE"
+}

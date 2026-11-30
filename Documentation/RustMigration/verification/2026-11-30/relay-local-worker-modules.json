@@ -1,0 +1,120 @@
+{
+  "product": "de52c641aa468b27978bb858473e3d35146b2d7a",
+  "firstIntegrated": "26e58ebc18fd6debbb6059cd65580dac0ac16d79",
+  "observedFailure": {
+    "workflow": "https://github.com/dlfkdLR/CodeRim/actions/runs/46362017457",
+    "step": "Replay both Worker entry points on local SQLite Durable Objects",
+    "cause": "Handwritten fixture module lists omitted imported migration modules. A subsequent local reproduction on the earlier input also failed loading provider-union.mjs."
+  },
+  "local": {
+    "runtime": "Node 24.14.1, Miniflare 5.20261123.1-beta, real workerd and SQLite Durable Objects",
+    "picker": "Default Wrangler entry and bindings matched the JavaScript reference on a local SQLite Durable Object.",
+    "catalog": {
+      "routes": 25,
+      "responseAndPersistedViewSHA256": "2b7bfec00aada412a8baee6585812ddb2f4c50beb44902ad3629a7cd290ff443",
+      "releasedRows": [
+        453,
+        43
+      ],
+      "beforeRows": [
+        422,
+        43
+      ],
+      "candidateRows": [
+        422,
+        43
+      ]
+    },
+    "starter": {
+      "steps": 7,
+      "sha256": "afdca18f0d1ad6237b67779d5d1c07b90188f2793266796c5f4f0eafb891f327",
+      "outbound": 0,
+      "benchmark": []
+    },
+    "budget": {
+      "cases": "c6950880df5197b82c2766249e0f659a5bae1d48bddb08f77fe95711fd07925f",
+      "frames": 492,
+      "events": "792bd9410b3a2d0630a28f26f1d68a841f766089be84e8aac1ec3f97dcafe822",
+      "count": 96
+    },
+    "checksums": {
+      "relay-picker.log": "7df052bb99e09f937e70859c1870eb9c93be98ccaca649fe53ff62d5276c4332",
+      "relay-catalog.log": "4a126d981a1926970a744236b48032225148b1c4e180a480b33a3340920550cf",
+      "relay-starter.log": "b62aabba22d32e6f392d34817b8eee34a8b309b34219e8f85bd43bcc70766dfb",
+      "relay-budget.log": "42c98f472d0277a19511ef56d553ea086f40b0813d3345acdc4dce182bbbe30b"
+    }
+  },
+  "independent": {
+    "sha256": "2f1cc885ad4c905b0fa3938a6cef9a93a551338de9c8759c758c46bb2a2c8693",
+    "wrangler": {
+      "version": "4.168.0",
+      "mode": "deploy --dry-run with macOS Seatbelt denying all network and an empty private Wrangler home. No deployment.",
+      "entry": "migration/worker.mjs",
+      "reachableLocalModules": 24,
+      "includedMigrationModuleTypes": [
+        [
+          "migration/picker.mjs",
+          "ESModule"
+        ],
+        [
+          "migration/provider-union.mjs",
+          "ESModule"
+        ],
+        [
+          "migration/quick_picker.wasm",
+          "CompiledWasm"
+        ],
+        [
+          "migration/reading.mjs",
+          "ESModule"
+        ],
+        [
+          "migration/sanitize.mjs",
+          "ESModule"
+        ],
+        [
+          "migration/snapshot-equality.mjs",
+          "ESModule"
+        ],
+        [
+          "migration/snapshot-read.mjs",
+          "ESModule"
+        ],
+        [
+          "migration/starter.mjs",
+          "ESModule"
+        ],
+        [
+          "migration/worker.mjs",
+          "ESModule"
+        ]
+      ],
+      "wasmBelongsToProduction": "a8be8a90b67ebb89300ffa17f8e838d283f6ee61a13b086f7dfa6641b792966a",
+      "sourceMapCoversReachableJS": true
+    },
+    "workerd": {
+      "fixture": [
+        "extra.wasm",
+        "later.mjs",
+        "shared.mjs",
+        "worker.mjs"
+      ],
+      "positiveResponse": 42,
+      "outbound": 0,
+      "negativeControl": "Removing the transitive shared.mjs caused real Workerd to fail resolving migration/shared.mjs. The unchanged source returned 42 after restoring it. A .mjs directory, a symlinked module, build.mjs and a Rust file were excluded.",
+      "actualFourCIReplays": {
+        "picker": "7df052bb99e09f937e70859c1870eb9c93be98ccaca649fe53ff62d5276c4332",
+        "catalog": "4a126d981a1926970a744236b48032225148b1c4e180a480b33a3340920550cf",
+        "starter": "b62aabba22d32e6f392d34817b8eee34a8b309b34219e8f85bd43bcc70766dfb",
+        "budget": "65c33f7991e9b6775975c061ec4730f7ebce7f49191ed013d73b88f2d6c458e8"
+      },
+      "stableAssertionSourceLines": {
+        "picker": 9,
+        "catalog": 11,
+        "starter": 8,
+        "budget": 8
+      }
+    }
+  },
+  "formalGate": "INCONCLUSIVE"
+}
