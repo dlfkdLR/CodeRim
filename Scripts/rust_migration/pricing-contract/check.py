@@ -20,8 +20,10 @@ with tempfile.TemporaryDirectory(prefix="coderim-pricing-") as tmp:
               "-package-name","CodeRim"]
     subprocess.run([*compiler,"-parse-as-library","-emit-library","-emit-module","-module-name","CodeRimUsageCore",
                    "-emit-module-path",str(run/"CodeRimUsageCore.swiftmodule"),"-static",
-                   str(root/"Sources/CodeRimUsageCore/TokenUsage.swift"),"-o",str(run/"libCodeRimUsageCore.a")],check=True)
+                   str(root/"Sources/CodeRimUsageCore/TokenUsage.swift"),str(root/"Sources/CodeRimUsageCore/UsageSnapshot.swift"),
+                   "-o",str(run/"libCodeRimUsageCore.a")],check=True)
     cmd=[*compiler,"-I",str(run),"-L",str(run),"-lCodeRimUsageCore",
+         str(root/"Sources/CodeRim/Domain/AnalyticsModels.swift"),
          *(str(root/"Sources/CodeRim/Pricing"/name) for name in ["CostEstimator.swift","PricingCatalog.swift","RustCostEstimator.swift"]),
          str(Path(__file__).with_name("main.swift"))]
     outputs={}
