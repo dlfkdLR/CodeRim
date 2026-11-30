@@ -52,10 +52,81 @@ enum CodexStore {
         }
     }
 
+    /// Retained values of the initial query; later statements may observe a newer WAL state.
+    private struct CatalogRow {
+        let id, rollout, cwd, prompt, project: String
+        let name, nickname, source, model, effort: String?
+        let tokens: Int64?
+        let created, updated: Date?
+        let daybreak: Bool
+
+        #if CODERIM_RUST_ACCOUNTING
+        init(_ row: CRLocalThreadRow) {
+            func title(_ name: CRLocalThreadName) -> String? {
+                guard let bytes = name.bytes else { return nil }
+                let value = String(decoding: UnsafeBufferPointer(start: bytes, count: name.length), as: UTF8.self)
+                return name.ready != 0 ? value : CodexStore.cleanTitle(value)
+            }
+            func optional(_ text: UnsafePointer<CChar>?) -> String? {
+                guard let text, text.pointee != 0 else { return nil }
+                return String(cString: text)
+            }
+            func date(_ milliseconds: Int64) -> Date? {
+                milliseconds > 0 ? Date(timeIntervalSince1970: TimeInterval(milliseconds) / 1_000) : nil
+            }
+            id = String(cString: row.id)
+            rollout = String(cString: row.rollout)
+            cwd = String(cString: row.cwd)
+            prompt = String(cString: row.prompt)
+            project = String(cString: row.project)
+            name = title(row.name)
+            nickname = title(row.nickname)
+            source = optional(row.source)
+            model = optional(row.model)
+            effort = optional(row.effort)
+            tokens = row.tokens > 0 ? row.tokens : nil
+            created = date(row.created)
+            updated = date(row.updated)
+            daybreak = row.daybreak || optional(row.daybreak_fallback)?.lowercased() == "true"
+        }
+        #else
+        init(_ row: [String]) {
+            id = row[0]
+            rollout = row[1]
+            cwd = row[2]
+            name = CodexStore.cleanTitle(row[3])
+            prompt = row[4]
+            project = row[5]
+            source = row[6]
+            nickname = CodexStore.cleanTitle(row[7])
+            model = row[8].isEmpty ? nil : row[8]
+            effort = row[9].isEmpty ? nil : row[9]
+            daybreak = row[10] == "1" || row[10].lowercased() == "true"
+            tokens = Int64(row[11]).flatMap { (1...1_000_000_000_000).contains($0) ? $0 : nil }
+            created = CodexStore.timestamp(milliseconds: row[12])
+            updated = CodexStore.timestamp(milliseconds: row[13])
+        }
+        #endif
+    }
+
     static func threads(in url: URL, desktopStore: URL? = nil,
                         limit: Int? = nil, includeArchived: Bool = false) -> [Thread] {
         guard let db = SQLiteStore.open(url) else { return [] }
         defer { sqlite3_close(db) }
+        #if CODERIM_RUST_ACCOUNTING
+        var rows: [CatalogRow] = []
+        let fields = withUnsafeMutablePointer(to: &rows) { output in
+            cr_read_local_thread_rows(UnsafeMutableRawPointer(db), includeArchived, limit != nil,
+                                      Int64(limit ?? 0), output) { context, raw in
+                guard let context, let raw else { return }
+                context.assumingMemoryBound(to: [CatalogRow].self).pointee.append(CatalogRow(raw.pointee))
+            }
+        }
+        guard fields & UInt8(CR_THREAD_ROLLOUT) != 0 else { return [] }
+        let name = fields & UInt8(CR_THREAD_NAME) != 0 ? "substr(name, 1, 161)" : "NULL"
+        let source = fields & UInt8(CR_THREAD_SOURCE) != 0 ? "substr(source, 1, 8193)" : "NULL"
+        let nickname = fields & UInt8(CR_THREAD_NICKNAME) != 0 ? "substr(agent_nickname, 1, 161)" : "NULL"
+        #else
         let columns = Set(SQLiteStore.rows(in: db, sql: "PRAGMA table_info(threads)", columns: 6).map { $0[1] })
         guard columns.contains("rollout_path") else { return [] }
         let name = columns.contains("name") ? "substr(name, 1, 161)" : "NULL"
@@ -82,7 +153,8 @@ enum CodexStore {
             in: db,
             sql: "SELECT id, rollout_path, cwd, \(name), substr(title, 1, 161), \(project), \(source), \(nickname), \(model), \(effort), \(daybreak), \(tokens), \(created), \(updated) FROM threads \(archiveFilter) ORDER BY \(updated) DESC\(bound)",
             columns: 14
-        )
+        ).map(CatalogRow.init)
+        #endif
         #if CODERIM_RUST_ACCOUNTING
         let projects = labels(in: db, desktop: false)
         #else
@@ -92,25 +164,25 @@ enum CodexStore {
         }, uniquingKeysWith: { first, _ in first })
         #endif
         let desktopTitles = desktopStore.map(titles(in:)) ?? [:]
-        let spawns = rows.map { spawn(in: $0[6], excluding: $0[0]) }
-        let agentNames = rows.indices.map { cleanTitle(rows[$0][7]) ?? spawns[$0]?.nickname }
+        let spawns = rows.map { row in row.source.flatMap { spawn(in: $0, excluding: row.id) } }
+        let agentNames = rows.indices.map { rows[$0].nickname ?? spawns[$0]?.nickname }
         let titles = rows.indices.map { index in
             let row = rows[index]
-            return title(name: row[3], desktopTitle: desktopTitles[row[0]], prompt: row[4],
-                         rollout: row[1], isAgent: agentNames[index] != nil || spawns[index] != nil)
+            return title(name: row.name, desktopTitle: desktopTitles[row.id], prompt: row.prompt,
+                         rollout: row.rollout, isAgent: agentNames[index] != nil || spawns[index] != nil)
         }
         // Resolve the main chat even when an intermediate agent has finished,
         // been archived, or fallen outside the live catalogue's limit.
         var parentIDs = Dictionary(rows.indices.compactMap { index in
-            spawns[index].map { (rows[index][0], $0.parentID) }
+            spawns[index].map { (rows[index].id, $0.parentID) }
         }, uniquingKeysWith: { first, _ in first })
         var resolvedTitles: [String: String] = [:]
         if !parentIDs.isEmpty {
             resolvedTitles = Dictionary(rows.indices.map { index in
-                (rows[index][0], titles[index] ?? agentNames[index] ?? "Task \(rows[index][0].prefix(8))")
+                (rows[index].id, titles[index] ?? agentNames[index] ?? "Task \(rows[index].id.prefix(8))")
             }, uniquingKeysWith: { first, _ in first })
         }
-        var known = parentIDs.isEmpty ? Set<String>() : Set(rows.map { $0[0] })
+        var known = parentIDs.isEmpty ? Set<String>() : Set(rows.map { $0.id })
         var frontier = Set(parentIDs.values).subtracting(known)
         for _ in 0..<64 {
             guard !frontier.isEmpty else { break }
@@ -128,7 +200,7 @@ enum CodexStore {
                     let nickname = cleanTitle(parent[3])
                     let spawn = spawn(in: parent[4], excluding: parent[0])
                     let isAgent = nickname != nil || spawn != nil
-                    resolvedTitles[parent[0]] = title(name: parent[1], desktopTitle: desktopTitles[parent[0]],
+                    resolvedTitles[parent[0]] = title(name: cleanTitle(parent[1]), desktopTitle: desktopTitles[parent[0]],
                         prompt: parent[2], rollout: parent[5], isAgent: isAgent)
                         ?? nickname ?? "Task \(parent[0].prefix(8))"
                     parentIDs[parent[0]] = spawn?.parentID
@@ -162,14 +234,12 @@ enum CodexStore {
         }
         return rows.indices.map { index in
             let row = rows[index]
-            let parent = mainParent(for: row[0])
-            return Thread(id: row[0], rollout: URL(fileURLWithPath: (row[1] as NSString).expandingTildeInPath),
-                   cwd: row[2], title: titles[index],
-                   savedProjectName: projects[row[5]], agentName: agentNames[index], parentThread: parent,
-                   model: row[8].isEmpty ? nil : row[8], effort: row[9].isEmpty ? nil : row[9],
-                   daybreak: row[10] == "1" || row[10].lowercased() == "true",
-                   indexedTokens: Int64(row[11]).flatMap { (1...1_000_000_000_000).contains($0) ? $0 : nil },
-                   createdAt: timestamp(milliseconds: row[12]), updatedAt: timestamp(milliseconds: row[13]))
+            let parent = mainParent(for: row.id)
+            return Thread(id: row.id, rollout: URL(fileURLWithPath: (row.rollout as NSString).expandingTildeInPath),
+                   cwd: row.cwd, title: titles[index],
+                   savedProjectName: projects[row.project], agentName: agentNames[index], parentThread: parent,
+                   model: row.model, effort: row.effort, daybreak: row.daybreak,
+                   indexedTokens: row.tokens, createdAt: row.created, updatedAt: row.updated)
         }
     }
 
@@ -191,9 +261,9 @@ enum CodexStore {
     }
     #endif
 
-    private static func title(name: String, desktopTitle: String?, prompt: String,
+    private static func title(name: String?, desktopTitle: String?, prompt: String,
                               rollout: String, isAgent: Bool) -> String? {
-        if let explicit = cleanTitle(name) ?? desktopTitle { return explicit }
+        if let explicit = name ?? desktopTitle { return explicit }
         let attachmentPreamble = prompt.hasPrefix("# Files mentioned by the user:")
         if !attachmentPreamble, let label = cleanTitle(prompt) { return label }
         // Only recover the attachment case where Codex saved the generated

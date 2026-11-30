@@ -56,6 +56,18 @@ int32_t cr_read_apple_session_analytics(void *statement, void *metadata, const d
 int32_t cr_read_session_family_totals(const uint8_t *bytes, size_t length,
     const uint16_t *lengths, size_t count, uint8_t claude, void *context,
     void *(*open_reader)(void *), int64_t *output);
+/* Pointers borrow the current SQLite row only. A null name denotes no
+   display title. When ready is zero Swift applies its Unicode title rules. */
+typedef struct { const uint8_t *bytes; size_t length; uint8_t ready; } CRLocalThreadName;
+typedef struct {
+    const char *id, *rollout, *cwd, *prompt, *project, *source, *model, *effort, *daybreak_fallback;
+    CRLocalThreadName name, nickname;
+    int64_t tokens, created, updated;
+    bool daybreak;
+} CRLocalThreadRow;
+enum { CR_THREAD_ROLLOUT = 1, CR_THREAD_NAME = 2, CR_THREAD_NICKNAME = 4, CR_THREAD_SOURCE = 8 };
+uint8_t cr_read_local_thread_rows(void *db, bool archived, bool limited, int64_t limit, void *context,
+                                  void (*visit)(void *, const CRLocalThreadRow *));
 /* Stream project labels (desktop = 0) or recent desktop titles (desktop = 1).
    The ID is NUL-terminated. The title has the supplied byte count. A zero
    ready flag asks Swift to apply Foundation title rules. Both expire on return. */

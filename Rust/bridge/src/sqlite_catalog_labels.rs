@@ -14,13 +14,43 @@ unsafe extern "C" {
     fn sqlite3_finalize(statement: *mut c_void) -> c_int;
 }
 
+pub(super) struct Statement(*mut c_void);
+impl Statement {
+    pub(super) fn prepare(db: *mut c_void, sql: &CStr) -> Option<Self> {
+        let mut stmt = ptr::null_mut();
+        (unsafe { sqlite3_prepare_v2(db, sql.as_ptr(), -1, &mut stmt, ptr::null_mut()) } == 0
+            && !stmt.is_null())
+        .then_some(Self(stmt))
+    }
+    pub(super) fn next(&mut self) -> bool {
+        unsafe { sqlite3_step(self.0) == SQLITE_ROW }
+    }
+    pub(super) fn text(&self, column: c_int) -> &CStr {
+        // A released String(cString:) stops at the first embedded NUL. NULL is
+        // the empty string, including when a BLOB cannot be converted to text.
+        let bytes = unsafe { sqlite3_column_text(self.0, column) };
+        if bytes.is_null() {
+            c""
+        } else {
+            unsafe { CStr::from_ptr(bytes.cast()) }
+        }
+    }
+}
+impl Drop for Statement {
+    fn drop(&mut self) {
+        unsafe {
+            sqlite3_finalize(self.0);
+        }
+    }
+}
+
 type Visit = extern "C" fn(*mut c_void, *const c_char, *const u8, usize, u8);
 
 fn trim_space(byte: u8) -> bool {
     matches!(byte, b' ' | b'\t'..=b'\r')
 }
 
-fn label(bytes: &[u8]) -> Option<(&[u8], u8)> {
+pub(super) fn label(bytes: &[u8]) -> Option<(&[u8], u8)> {
     let start = bytes.iter().position(|&b| !trim_space(b))?;
     let end = bytes.iter().rposition(|&b| !trim_space(b))?;
     let s = &bytes[start..=end];
@@ -74,23 +104,14 @@ pub unsafe extern "C" fn cr_read_codex_catalog_labels(
         1 => c"SELECT thread_id, display_title FROM local_thread_catalog ORDER BY source_updated_at DESC",
         _ => return,
     };
-    let mut stmt = ptr::null_mut();
-    if unsafe { sqlite3_prepare_v2(db, query.as_ptr(), -1, &mut stmt, ptr::null_mut()) } != 0 {
+    let Some(mut stmt) = Statement::prepare(db, query) else {
         return;
-    }
-    while unsafe { sqlite3_step(stmt) } == SQLITE_ROW {
-        let id = unsafe { sqlite3_column_text(stmt, 0) }.cast::<c_char>();
-        let raw = unsafe { sqlite3_column_text(stmt, 1) };
-        if raw.is_null() {
-            continue;
-        }
-        // String(cString:) in the released reader ends at the first NUL, including for BLOBs.
-        let name = unsafe { CStr::from_ptr(raw.cast()) }.to_bytes();
-        if let Some((value, ready)) = label(name) {
-            let id = if id.is_null() { c"".as_ptr() } else { id };
-            visit(context, id, value.as_ptr(), value.len(), ready);
+    };
+    // Keep the rows produced before a possible SQLite step error.
+    while stmt.next() {
+        let id = stmt.text(0);
+        if let Some((value, ready)) = label(stmt.text(1).to_bytes()) {
+            visit(context, id.as_ptr(), value.as_ptr(), value.len(), ready);
         }
     }
-    // The original catalog retains the rows received before a step error.
-    unsafe { sqlite3_finalize(stmt) };
 }

@@ -136,6 +136,8 @@ mod sqlite_source_commit;
 #[cfg(target_os = "macos")]
 mod sqlite_statistics;
 #[cfg(target_os = "macos")]
+mod sqlite_thread_query;
+#[cfg(target_os = "macos")]
 mod sqlite_transaction;
 #[cfg(target_os = "macos")]
 mod status_menu;
