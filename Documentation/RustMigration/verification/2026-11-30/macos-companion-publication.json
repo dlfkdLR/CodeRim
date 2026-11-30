@@ -1,0 +1,644 @@
+{
+  "scope": "macOS per-provider snapshot publication for the CLI, WidgetKit and mobile companion, including recovery when one reading contains invalid numbers.",
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "c7eada969001c6567eb9842f9e48cabf505ab736",
+  "frozenProduct": "0781065193385291e21dabbab20a325f0cb4947a",
+  "implementation": "CodeRim keeps the same encoder and on-disk interchange format. Rust accepts rows with finite JSON numbers and ordinary ISO 8601 dates, rejects a provider containing an unencodable number, and defers dates outside the common 1970–2099 range to Foundation. Unselected entries use value copies of the immutable catalog.",
+  "direct": {
+    "architectures": [
+      "Apple Silicon",
+      "Rosetta x86_64"
+    ],
+    "comparisonsPerArchitecture": 392,
+    "comparisonSHA256": "64d8e463e447950ab8be1437cc435f26ebaff1e0cccbd64a198a79aed7f23da4",
+    "modes": [
+      "published",
+      "previous",
+      "candidate"
+    ],
+    "cases": [
+      "whole catalog and isolated invalid readings",
+      "each nullable cost and percent; staleness interval",
+      "finite extremes, subnormal and negative zero",
+      "date bounds and adjacent values",
+      "mixed Unicode strings and complete nested history",
+      "schema of every validated wire type"
+    ]
+  },
+  "benchmark": {
+    "method": "Seven alternating paired arm64 Release iterations per selection size; 80 projections of a prebuilt catalog per process. Timing includes walking projected rows for the checksum. No Cloudflare, device or GUI CPU measurement.",
+    "initialUncached": [
+      [
+        0,
+        {
+          "release": 301325.525,
+          "previous": 8713.55,
+          "candidate": 12538.5375
+        }
+      ],
+      [
+        1,
+        {
+          "release": 241167.1875,
+          "previous": 18085.9375,
+          "candidate": 8571.35
+        }
+      ],
+      [
+        8,
+        {
+          "release": 303679.6875,
+          "previous": 90214.0625,
+          "candidate": 9341.6625
+        }
+      ],
+      [
+        35,
+        {
+          "release": 478526.5625,
+          "previous": 360273.4375,
+          "candidate": 12337.5
+        }
+      ],
+      [
+        70,
+        {
+          "release": 675686.975,
+          "previous": 664322.3875,
+          "candidate": 16439.5875
+        }
+      ]
+    ],
+    "frozenCatalog": [
+      {
+        "selected": 0,
+        "samplesNs": {
+          "release": [
+            684921.875,
+            477287.5,
+            542411.45,
+            548997.4,
+            493531.775,
+            450965.625,
+            474955.725
+          ],
+          "previous": [
+            13076.5625,
+            8427.0875,
+            16611.4625,
+            14161.9875,
+            8995.3125,
+            14200.0,
+            13773.9625
+          ],
+          "candidate": [
+            4475.525,
+            6119.2625,
+            3966.6625,
+            6180.725,
+            6097.925,
+            6177.6125,
+            5841.15
+          ]
+        },
+        "medianNs": {
+          "release": 493531.775,
+          "previous": 13773.9625,
+          "candidate": 6097.925
+        }
+      },
+      {
+        "selected": 1,
+        "samplesNs": {
+          "release": [
+            564380.7375,
+            512793.75,
+            457071.3625,
+            498252.0875,
+            429490.625,
+            515256.25,
+            573835.9375
+          ],
+          "previous": [
+            54833.85,
+            26148.4375,
+            52915.1,
+            42479.175,
+            25317.7125,
+            38909.375,
+            36217.7125
+          ],
+          "candidate": [
+            7607.2875,
+            7626.0375,
+            7565.625,
+            13683.3375,
+            13291.6625,
+            9535.425,
+            14661.4625
+          ]
+        },
+        "medianNs": {
+          "release": 512793.75,
+          "previous": 38909.375,
+          "candidate": 9535.425
+        }
+      },
+      {
+        "selected": 8,
+        "samplesNs": {
+          "release": [
+            588201.5625,
+            701447.4,
+            621519.275,
+            522035.9375,
+            607464.5875,
+            738761.975,
+            564331.25
+          ],
+          "previous": [
+            189885.4125,
+            190161.45,
+            196351.5625,
+            199938.55,
+            197127.075,
+            214634.375,
+            212711.9875
+          ],
+          "candidate": [
+            9590.1125,
+            20931.775,
+            17384.8875,
+            13389.0625,
+            19467.1875,
+            9645.3125,
+            27292.7125
+          ]
+        },
+        "medianNs": {
+          "release": 607464.5875,
+          "previous": 197127.075,
+          "candidate": 17384.8875
+        }
+      },
+      {
+        "selected": 35,
+        "samplesNs": {
+          "release": [
+            1043689.5875,
+            1083544.2625,
+            1067267.1875,
+            1002904.1625,
+            1233313.0125,
+            1527011.9875,
+            1032980.725
+          ],
+          "previous": [
+            824790.1125,
+            626105.725,
+            662475.5125,
+            711189.0625,
+            1581943.75,
+            691139.0625,
+            1081985.9375
+          ],
+          "candidate": [
+            31521.875,
+            17683.3375,
+            14973.4375,
+            15467.1875,
+            27288.025,
+            26439.575,
+            32832.2875
+          ]
+        },
+        "medianNs": {
+          "release": 1067267.1875,
+          "previous": 711189.0625,
+          "candidate": 26439.575
+        }
+      },
+      {
+        "selected": 70,
+        "samplesNs": {
+          "release": [
+            1496682.2875,
+            1456382.8125,
+            1612338.5375,
+            1666926.0375,
+            1397828.125,
+            1640514.5875,
+            1291311.975
+          ],
+          "previous": [
+            1721046.875,
+            1667500.525,
+            3380315.625,
+            3775472.4,
+            1518961.975,
+            1242202.075,
+            1220838.025
+          ],
+          "candidate": [
+            41558.85,
+            24842.7125,
+            56620.8375,
+            47809.8875,
+            43155.7375,
+            40715.625,
+            58194.7875
+          ]
+        },
+        "medianNs": {
+          "release": 1496682.2875,
+          "previous": 1667500.525,
+          "candidate": 43155.7375
+        }
+      }
+    ]
+  },
+  "peer": {
+    "receiptSHA256": "e0ac1fe9ed1ac11a94bc1ae5f5c6352e7de7d3efca2f1ecd662c01462f28eb17",
+    "scope": "Synthetic readings; disposable explicit paths. Published tag catalog map and final encodable call extracted around the injected synthetic reading. Each subsequent version executes its real projection methods in @MainActor on macOS arm64 and x86_64/Rosetta. Actual CompanionSnapshotFile write/read and two full CLI processes.",
+    "method": "Six projection programs produced byte-identical result sequence; public and Rust CLI raw semantic JSON, exit code and stderr agree for sampled owned files. Non-finite numbers isolated one provider; date boundary, currentness, reader rejection and retained copies observed. No physical Intel, widget UI, live provider account or production path touched. No CPU/maintainability claim in this independent review.",
+    "evidence": {
+      "candidate": "0781065193385291e21dabbab20a325f0cb4947a",
+      "release": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+      "previous": "c7eada969001c6567eb9842f9e48cabf505ab736",
+      "packetSHA256": "19f8e2d25f0937680727725c1d7aa88fcdf01e385463136c35f8420f47354549",
+      "packetDigest": "631fea0cf08cdd8c7dfe1f66d3972943af8d1a27be7fef2eeb20cad3405765cd",
+      "productFileSHA256": {
+        "Sources/CodeRim/Services/CompanionSnapshotPublisher.swift": "94645ab7db7a5c26e86b0374416b9b7a8eee3dfedd1e325f12baba702792b471",
+        "Rust/bridge/src/companion_export.rs": "1832db27a1b4d72048d967280d935bb5a7dcb41a4c0e804e86e4f36d65752fb0",
+        "Rust/bridge/include/coderim_companion_export.h": "30c4fa00cc934509b711213e8f42674684893ebde00df906f71fbb5c8eae22c8"
+      },
+      "outputSHA256": {
+        "published-arm64": "718319d97617e527f032c4dcb2da3759dd80ed27dbb9bff16b2ebcb8fc32357a",
+        "previous-arm64": "718319d97617e527f032c4dcb2da3759dd80ed27dbb9bff16b2ebcb8fc32357a",
+        "candidate-arm64": "718319d97617e527f032c4dcb2da3759dd80ed27dbb9bff16b2ebcb8fc32357a",
+        "published-x86_64": "718319d97617e527f032c4dcb2da3759dd80ed27dbb9bff16b2ebcb8fc32357a",
+        "previous-x86_64": "718319d97617e527f032c4dcb2da3759dd80ed27dbb9bff16b2ebcb8fc32357a",
+        "candidate-x86_64": "718319d97617e527f032c4dcb2da3759dd80ed27dbb9bff16b2ebcb8fc32357a"
+      },
+      "perExecutable": {
+        "encodedWriteReadStates": 320,
+        "wholeCatalogStates": 42,
+        "copyIsolationComparisons": 126,
+        "freshnessComparisons": 1600,
+        "differentReadings": {
+          "ready": 149,
+          "partial": 75,
+          "unavailable": 96
+        },
+        "invalidReaderResults": 64
+      },
+      "CLI": {
+        "args": "usage or limits --json --snapshot <owned synthetic path>",
+        "compiledOrPublishedExecutableSHA256": {
+          "published": "cf3626a28f31ba7c88e84679a9ad97afd838e8249911ff6ab95fc583da6802d1",
+          "candidate": "664a12785bea7bf50357a283e3dce7333e4a27b9262f8b648e0f4c26386b24b9"
+        },
+        "snapshotCount": 23,
+        "totalProcesses": 184,
+        "results": [
+          [
+            0,
+            "usage",
+            69,
+            "3971eb885c938a2c13a1410dd0a94284793729d82e75c5693d85309cfa07796d"
+          ],
+          [
+            0,
+            "limits",
+            69,
+            "3971eb885c938a2c13a1410dd0a94284793729d82e75c5693d85309cfa07796d"
+          ],
+          [
+            3,
+            "usage",
+            0,
+            "7f0eb3cf6256f94eb139449283f08769cac5c605c23ba1ca21e949ead162a578"
+          ],
+          [
+            3,
+            "limits",
+            0,
+            "7f0eb3cf6256f94eb139449283f08769cac5c605c23ba1ca21e949ead162a578"
+          ],
+          [
+            4,
+            "usage",
+            0,
+            "dc5e89d2d9cae02dd7c797f8f6f24b575c016b89e06bb94bacec90c282c5b5e2"
+          ],
+          [
+            4,
+            "limits",
+            0,
+            "dc5e89d2d9cae02dd7c797f8f6f24b575c016b89e06bb94bacec90c282c5b5e2"
+          ],
+          [
+            7,
+            "usage",
+            0,
+            "ebd4bdb321187b4536abec4a8a8d95d87d3d07f96309f10ed165ae3967aec94c"
+          ],
+          [
+            7,
+            "limits",
+            0,
+            "ebd4bdb321187b4536abec4a8a8d95d87d3d07f96309f10ed165ae3967aec94c"
+          ],
+          [
+            23,
+            "usage",
+            0,
+            "c993430f65af8f8be3c63587a54438804287ffddd4aa56f9c54a976019c7390d"
+          ],
+          [
+            23,
+            "limits",
+            0,
+            "c993430f65af8f8be3c63587a54438804287ffddd4aa56f9c54a976019c7390d"
+          ],
+          [
+            47,
+            "usage",
+            0,
+            "d916cd853051706aaa9c9fb66553e6f6802dc4d06915f26a3086d8c2100c77f9"
+          ],
+          [
+            47,
+            "limits",
+            0,
+            "d916cd853051706aaa9c9fb66553e6f6802dc4d06915f26a3086d8c2100c77f9"
+          ],
+          [
+            55,
+            "usage",
+            69,
+            "98d5e4454721bc081fd30c6e63f1a1fc80ea4ba76e90f49b0679417a64b54515"
+          ],
+          [
+            55,
+            "limits",
+            69,
+            "98d5e4454721bc081fd30c6e63f1a1fc80ea4ba76e90f49b0679417a64b54515"
+          ],
+          [
+            56,
+            "usage",
+            0,
+            "7be818ad2df879228cfb11cafcd6869e8378e31568b44b07d7bad5c8e2443db4"
+          ],
+          [
+            56,
+            "limits",
+            0,
+            "7be818ad2df879228cfb11cafcd6869e8378e31568b44b07d7bad5c8e2443db4"
+          ],
+          [
+            64,
+            "usage",
+            0,
+            "75ad2276db6494998150671e630ab743b114df87a82bdbeb3178590ff3331595"
+          ],
+          [
+            64,
+            "limits",
+            0,
+            "75ad2276db6494998150671e630ab743b114df87a82bdbeb3178590ff3331595"
+          ],
+          [
+            72,
+            "usage",
+            0,
+            "5d661c233c5d07190466e57b89df4693793a4af87a225b596a1a88479b128089"
+          ],
+          [
+            72,
+            "limits",
+            0,
+            "5d661c233c5d07190466e57b89df4693793a4af87a225b596a1a88479b128089"
+          ],
+          [
+            87,
+            "usage",
+            0,
+            "179d5c3ff7e836aab5784da80284c03a7c392c33d55fd6d03a0d040e8c3a3c92"
+          ],
+          [
+            87,
+            "limits",
+            0,
+            "179d5c3ff7e836aab5784da80284c03a7c392c33d55fd6d03a0d040e8c3a3c92"
+          ],
+          [
+            95,
+            "usage",
+            69,
+            "98d5e4454721bc081fd30c6e63f1a1fc80ea4ba76e90f49b0679417a64b54515"
+          ],
+          [
+            95,
+            "limits",
+            69,
+            "98d5e4454721bc081fd30c6e63f1a1fc80ea4ba76e90f49b0679417a64b54515"
+          ],
+          [
+            103,
+            "usage",
+            69,
+            "98d5e4454721bc081fd30c6e63f1a1fc80ea4ba76e90f49b0679417a64b54515"
+          ],
+          [
+            103,
+            "limits",
+            69,
+            "98d5e4454721bc081fd30c6e63f1a1fc80ea4ba76e90f49b0679417a64b54515"
+          ],
+          [
+            114,
+            "usage",
+            69,
+            "98d5e4454721bc081fd30c6e63f1a1fc80ea4ba76e90f49b0679417a64b54515"
+          ],
+          [
+            114,
+            "limits",
+            69,
+            "98d5e4454721bc081fd30c6e63f1a1fc80ea4ba76e90f49b0679417a64b54515"
+          ],
+          [
+            125,
+            "usage",
+            69,
+            "98d5e4454721bc081fd30c6e63f1a1fc80ea4ba76e90f49b0679417a64b54515"
+          ],
+          [
+            125,
+            "limits",
+            69,
+            "98d5e4454721bc081fd30c6e63f1a1fc80ea4ba76e90f49b0679417a64b54515"
+          ],
+          [
+            158,
+            "usage",
+            0,
+            "edb296ab021da16412663abeac3b9cf7584e2554af8465513aa0f5df72480ef1"
+          ],
+          [
+            158,
+            "limits",
+            0,
+            "edb296ab021da16412663abeac3b9cf7584e2554af8465513aa0f5df72480ef1"
+          ],
+          [
+            159,
+            "usage",
+            0,
+            "f901775e341dd68cc3eb668332fe25dcb2f0b983862257d6a78f28273f024905"
+          ],
+          [
+            159,
+            "limits",
+            0,
+            "f901775e341dd68cc3eb668332fe25dcb2f0b983862257d6a78f28273f024905"
+          ],
+          [
+            160,
+            "usage",
+            0,
+            "604a88ff4be2493b006da972c978679a323174f14364a7b7133a2e0e6a7498af"
+          ],
+          [
+            160,
+            "limits",
+            0,
+            "604a88ff4be2493b006da972c978679a323174f14364a7b7133a2e0e6a7498af"
+          ],
+          [
+            215,
+            "usage",
+            69,
+            "98d5e4454721bc081fd30c6e63f1a1fc80ea4ba76e90f49b0679417a64b54515"
+          ],
+          [
+            215,
+            "limits",
+            69,
+            "98d5e4454721bc081fd30c6e63f1a1fc80ea4ba76e90f49b0679417a64b54515"
+          ],
+          [
+            239,
+            "usage",
+            0,
+            "f901775e341dd68cc3eb668332fe25dcb2f0b983862257d6a78f28273f024905"
+          ],
+          [
+            239,
+            "limits",
+            0,
+            "f901775e341dd68cc3eb668332fe25dcb2f0b983862257d6a78f28273f024905"
+          ],
+          [
+            240,
+            "usage",
+            0,
+            "852591e742b54328de80d85c9e7ab895a2ae5008aa4eb1f063a824eabd335a8d"
+          ],
+          [
+            240,
+            "limits",
+            0,
+            "852591e742b54328de80d85c9e7ab895a2ae5008aa4eb1f063a824eabd335a8d"
+          ],
+          [
+            299,
+            "usage",
+            0,
+            "f901775e341dd68cc3eb668332fe25dcb2f0b983862257d6a78f28273f024905"
+          ],
+          [
+            299,
+            "limits",
+            0,
+            "f901775e341dd68cc3eb668332fe25dcb2f0b983862257d6a78f28273f024905"
+          ],
+          [
+            319,
+            "usage",
+            69,
+            "3971eb885c938a2c13a1410dd0a94284793729d82e75c5693d85309cfa07796d"
+          ],
+          [
+            319,
+            "limits",
+            69,
+            "3971eb885c938a2c13a1410dd0a94284793729d82e75c5693d85309cfa07796d"
+          ]
+        ]
+      }
+    }
+  },
+  "actualUniversalPackage": {
+    "source": "dccde3d0",
+    "method": "Release-bundle main executable and both embedded CLI slices. CLI reads synthetic, owner-only snapshots written by the published and candidate publishers. JSON, stderr, and exit code compared across bundles, sources and slices.",
+    "packages": {
+      "public": {
+        "helperSHA256": "63e21843437284359290d3acf6b363638b9053bdfa5338cbf8d555b5ffad7016",
+        "appSHA256": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+        "executableBytes": 109470416,
+        "bundleID": "dev.codexmeter.CodexMeter",
+        "arch": [
+          "x86_64",
+          "arm64"
+        ]
+      },
+      "candidate": {
+        "helperSHA256": "c39bdaea8f5306ecdf121c4b6138ee84a2d4b1d15eb7729f358289b5be9c1529",
+        "appSHA256": "362037c5ce323b66d1f9b205808036df8ba75959864ddace35879ce860182ec6",
+        "executableBytes": 56706656,
+        "bundleID": "dev.codexmeter.CodexMeter",
+        "arch": [
+          "x86_64",
+          "arm64"
+        ],
+        "linkedSymbolsInBothSlices": [
+          "_cr_companion_publication_values",
+          "_cr_read_usage_snapshot",
+          "_cr_claude_activity_file_consume"
+        ]
+      }
+    },
+    "comparedCLIProcesses": 208,
+    "distinctCommands": 26,
+    "semanticSHA256": "9a4238fcd4f791df6cf1bf506eb4b671cddc1ebc91b39e857bd27761b4dc3174"
+  },
+  "harness": {
+    "run_id": "run-7247fd2be35548f4b1ac35285bc0dfe8",
+    "decision": "INCONCLUSIVE",
+    "candidate_hash": "dfb0d748a6c4f610b97e6e1848fbbdfc4b78bfd2f617fb152fddcdd3073aad21",
+    "gate_order": [
+      "SECURITY",
+      "FACTUAL",
+      "CONTENT",
+      "FUNCTIONAL",
+      "ACCESSIBILITY",
+      "RESPONSIVE",
+      "VISUAL_UX",
+      "CODE_QUALITY",
+      "PERFORMANCE"
+    ],
+    "blockers": [],
+    "missing_evidence": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ],
+    "improved": false,
+    "regression_ready": false,
+    "dimensions": {},
+    "time": "2026-11-30T01:31:50.585781+00:00"
+  }
+}
