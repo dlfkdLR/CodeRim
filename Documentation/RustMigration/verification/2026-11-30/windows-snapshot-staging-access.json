@@ -1,0 +1,1268 @@
+{
+  "originalFailure": {
+    "source": "windows-448db-usage-and-package.json",
+    "run": 46340369274,
+    "archiveId": 15342012017,
+    "method": "CompanionLimitPresentationTests.SnapshotRoundTripSeparatesPublicFreshQuotasFromRawRestartCache",
+    "error": "Win32 sharing violation, first publication to fresh unique path. The log did not identify the lock holder."
+  },
+  "product": "8f69a407ebafa4acef35fc58dd53f93e4a0a237d",
+  "packageSource": "31b190fb20de879e0103a00bd13e78bb92c66729",
+  "frozenPacketDigest": "04b774cf448be6b905680fec6a09b9abf610e409e1377d2ac158ddbbe7c81772",
+  "frozenPacketSha256": "ed9f1e262ccdec4923d2b0ee1ed691b99227782592a40476fac441c74a9c677d",
+  "review": {
+    "sha256": "ba78ca1171c1fc12648416e16f351902d4e5c0789878bcc1cc46ff62f11c7c49",
+    "rights": {
+      "writeOnlyGenericMapped": "0x120116",
+      "priorPartialWithDelete": "0x110116",
+      "finalWithDelete": "0x130116",
+      "change": "WRITE_DATA, APPEND_DATA, WRITE_EA, WRITE_ATTRIBUTES, READ_CONTROL and SYNCHRONIZE comprise file generic write. The staging writer adds DELETE. Initial sharing is delete only, descriptor is inherited. The reopened lease requests DELETE only with read/write/delete sharing.",
+      "exceptionBoundary": "Only UnauthorizedAccessException from initial ACL-aware create triggers the old write-only open. An invalid returned reopen handle allows bounded publication to continue. A thrown write, flush or native reopen error unwinds the writer and runs temporary cleanup."
+    },
+    "limitsAtThisRevision": [
+      "The explicit ACL-denial fallback and disk I/O failure states were simulated at the managed file API boundary; these archived native matrices cover sharing and rename, not a real restricted DACL, remote SMB or filter-driver filesystem.",
+      "The earlier stage-evidence/artifacts build contains a pre-final PDB. The separate peer verified build is bound to 8f69a407."
+    ],
+    "local": {
+      "sourceHash": "7ea20ffc09709083c8a7c90ba7d2e843fa006b5f5390b9bb14d9df6c1412ddcd",
+      "fullGenericWrite": 1179926,
+      "reservingDelete": 1245462,
+      "partialPrecedingMask": 1114390,
+      "compiledWriterHandlers": 1,
+      "stageFinally": 1,
+      "publishFinally": 2,
+      "actualMacWrites": 18,
+      "failedDirectoryReplacementCleanup": true,
+      "traces": {
+        "normal": {
+          "steps": [
+            "create",
+            "write",
+            "flush",
+            "reopen",
+            "writer-close",
+            "publish",
+            "delete"
+          ],
+          "error": null
+        },
+        "invalid": {
+          "steps": [
+            "create",
+            "write",
+            "flush",
+            "reopen",
+            "writer-close",
+            "publish",
+            "delete"
+          ],
+          "error": null
+        },
+        "acl-allowed": {
+          "steps": [
+            "create",
+            "fallback",
+            "write",
+            "flush",
+            "reopen",
+            "writer-close",
+            "publish",
+            "delete"
+          ],
+          "error": null
+        },
+        "acl-invalid": {
+          "steps": [
+            "create",
+            "fallback",
+            "write",
+            "flush",
+            "reopen",
+            "writer-close",
+            "publish",
+            "delete"
+          ],
+          "error": null
+        },
+        "acl-deny": {
+          "steps": [
+            "create",
+            "fallback",
+            "delete"
+          ],
+          "error": "UnauthorizedAccessException"
+        },
+        "io": {
+          "steps": [
+            "create",
+            "delete"
+          ],
+          "error": "IOException"
+        },
+        "unavailable": {
+          "steps": [
+            "create",
+            "delete"
+          ],
+          "error": "PlatformNotSupportedException"
+        },
+        "write-fail": {
+          "steps": [
+            "create",
+            "write",
+            "writer-close",
+            "delete"
+          ],
+          "error": "IOException"
+        },
+        "flush-fail": {
+          "steps": [
+            "create",
+            "write",
+            "flush",
+            "writer-close",
+            "delete"
+          ],
+          "error": "IOException"
+        },
+        "reopen-exception": {
+          "steps": [
+            "create",
+            "write",
+            "flush",
+            "reopen",
+            "writer-close",
+            "delete"
+          ],
+          "error": "IOException"
+        },
+        "publish-fail": {
+          "steps": [
+            "create",
+            "write",
+            "flush",
+            "reopen",
+            "writer-close",
+            "publish",
+            "delete"
+          ],
+          "error": "IOException"
+        },
+        "other": {
+          "steps": [
+            "non-Windows-write",
+            "publish",
+            "delete"
+          ],
+          "error": null
+        }
+      }
+    },
+    "attribution": "The final run calls the genuine production writer on both Windows platforms and tests 16 configurations, 100 publication cases and twelve repeated fixture exits per architecture. The earlier run is independent pre-patch native model evidence. Raw files were read from the original zip, checked against unpacked data and bound to the exact Git source. Both native runs were already available; the peer did not submit a CI job."
+  },
+  "patch": "The writer reserves FILE_GENERIC_WRITE | DELETE at creation using the inherited security descriptor. Access denied falls back to the previous write-only stream. Publish retains File.Move and the previous bounded retries.",
+  "localCoreTest": {
+    "system": "macOS arm64 .NET, all CodeRim.Core.Tests",
+    "passed": 4611,
+    "platformSkips": 50,
+    "failed": 0
+  },
+  "windows": {
+    "46344361733": {
+      "sha": "fefe607e50a415e2e72d7c15b2c3cfab482bde88",
+      "kind": "independent native staging-order model",
+      "packages": {
+        "run": 46344361733,
+        "commit": "fefe607e50a415e2e72d7c15b2c3cfab482bde88",
+        "platforms": {
+          "x64": {
+            "job": 141603096719,
+            "archive": {
+              "id": 15343613726,
+              "name": "windows-x64-migration-installation",
+              "digest": "sha256:6f56b85d6929b564569c4ceed1bb1e71893ae559cc55b8a9847d6ffe6d65e3d6",
+              "size_in_bytes": 9278841
+            },
+            "packageMsi": {
+              "name": "CodeRim-Windows-2.1.41-x64-Setup.msi",
+              "bytes": 142643200,
+              "sha256": "f42715b53bf082230383b9a2d55efe9617c290a08c6964f580c0f640c49bb1b2"
+            },
+            "publishedMsiSha256": "1816cf6866cce5be8f626b5d85af1757ec890a8d9b8677f80a3385d602bf298d",
+            "footprint": {
+              "publishedMsiBytes": 144211968,
+              "candidateMsiBytes": 142643200,
+              "published": {
+                "files": 18,
+                "bytes": 210192960.0,
+                "publicCliBytes": 85476168
+              },
+              "candidate": {
+                "files": 22,
+                "bytes": 206377814.0,
+                "publicCliBytes": 507904
+              }
+            },
+            "candidatePhases": [
+              "signed-legacy-installation-rejected-before-write",
+              "initial-msi-install",
+              "injected-upgrade-failure-restores-binaries-registration-path-shortcut",
+              "installed-rust-cli-and-owned-compatibility-host",
+              "upgrade-current-version",
+              "downgrade-refused-without-changes",
+              "installed-native-ui-and-pinned-worker",
+              "uninstall-preserves-user-data-and-unrelated-path",
+              "portable-migration-failure-restores-files-path-shortcut",
+              "portable-migration-and-repair-keep-one-cli-path",
+              "portable-migration-uninstall-preserves-data-and-unrelated-path",
+              "public-2.1.11-msi-reproduces-duplicate-portable-path",
+              "public-2.1.11-failed-upgrade-restores-installation",
+              "public-2.1.11-upgrade-replaces-all-candidate-binaries",
+              "public-upgrade-uninstall-preserves-user-data-and-path"
+            ],
+            "releasedUpgradePhases": [
+              "published-installed-and-profile-read",
+              "failed-upgrade-restored-public-registration-binaries-and-profile",
+              "upgraded-candidate-loaded-preserved-profile",
+              "direct-downgrade-refused-with-data-intact",
+              "published-msi-reinstalled-and-profile-read",
+              "published-uninstalled-and-data-preserved"
+            ],
+            "installedCliCases": [
+              "writer",
+              "utcEpoch",
+              "utcFraction",
+              "typedLocalWallClock",
+              "rootExtension",
+              "creditHistory",
+              "quotaText",
+              "exactBoundaries"
+            ],
+            "installedOracleSha256": "319b1cb7004a1cd558df214799206f25282c1b753f6b268f3e81024e460204a4",
+            "installedRustSha256": "10d182d0701a445d6791b0b761e754041f308c67b2bd550ebda52e2c27336533"
+          },
+          "arm64": {
+            "job": 141603096671,
+            "archive": {
+              "id": 15344047761,
+              "name": "windows-arm64-migration-installation",
+              "digest": "sha256:7bcf14f6e867c163104aabac1f15474be7dc3bae27b471a8e0ce35077d3b8d99",
+              "size_in_bytes": 9301475
+            },
+            "packageMsi": {
+              "name": "CodeRim-Windows-2.1.41-arm64-Setup.msi",
+              "bytes": 133689344,
+              "sha256": "91f32895b830217caf7356e6b3cd77091e5e135c213791c7127175990e7ae727"
+            },
+            "publishedMsiSha256": "393302b1f679fdf1bf82147906c39eb4a045b2a70ed6b7cbb126cb0b0a401073",
+            "footprint": {
+              "publishedMsiBytes": 135503872,
+              "published": {
+                "files": 18,
+                "bytes": 213780552.0,
+                "publicCliBytes": 94323542
+              },
+              "candidate": {
+                "files": 22,
+                "bytes": 209869156.0,
+                "publicCliBytes": 453120
+              },
+              "candidateMsiBytes": 133689344
+            },
+            "candidatePhases": [
+              "signed-legacy-installation-rejected-before-write",
+              "initial-msi-install",
+              "injected-upgrade-failure-restores-binaries-registration-path-shortcut",
+              "installed-rust-cli-and-owned-compatibility-host",
+              "upgrade-current-version",
+              "downgrade-refused-without-changes",
+              "installed-native-ui-and-pinned-worker",
+              "uninstall-preserves-user-data-and-unrelated-path",
+              "portable-migration-failure-restores-files-path-shortcut",
+              "portable-migration-and-repair-keep-one-cli-path",
+              "portable-migration-uninstall-preserves-data-and-unrelated-path",
+              "public-2.1.11-msi-reproduces-duplicate-portable-path",
+              "public-2.1.11-failed-upgrade-restores-installation",
+              "public-2.1.11-upgrade-replaces-all-candidate-binaries",
+              "public-upgrade-uninstall-preserves-user-data-and-path"
+            ],
+            "releasedUpgradePhases": [
+              "published-installed-and-profile-read",
+              "failed-upgrade-restored-public-registration-binaries-and-profile",
+              "upgraded-candidate-loaded-preserved-profile",
+              "direct-downgrade-refused-with-data-intact",
+              "published-msi-reinstalled-and-profile-read",
+              "published-uninstalled-and-data-preserved"
+            ],
+            "installedCliCases": [
+              "writer",
+              "utcEpoch",
+              "utcFraction",
+              "typedLocalWallClock",
+              "rootExtension",
+              "creditHistory",
+              "quotaText",
+              "exactBoundaries"
+            ],
+            "installedOracleSha256": "e4c865c960ece0ca2dda6ea2b2f04c56c9ad27d7103110cdea828f10fcb6dad4",
+            "installedRustSha256": "776d78b0fedab4ebcebe5d23ec912da5fe1d124446ee9d23120922f80f5ea660"
+          }
+        }
+      },
+      "publication": {
+        "x64": {
+          "artifact": {
+            "id": 15343239223,
+            "name": "windows-x64-snapshot-publication",
+            "digest": "sha256:d3da3852bd32d7f730caa9f6d5b98f2843fd9bc24f89ce7dc0a736481a1c855d",
+            "size_in_bytes": 1562
+          },
+          "sha256": "8c928343eea93a71897feba7a6fab94724b2b4c6e21fe2d986d21938e482c7d7",
+          "stagingWindows": [
+            {
+              "reserveDelete": false,
+              "share": 2,
+              "targetExists": false,
+              "holdError": 0,
+              "leaseError": 32,
+              "moveError": 32,
+              "waits": 7,
+              "intact": true
+            },
+            {
+              "reserveDelete": false,
+              "share": 2,
+              "targetExists": true,
+              "holdError": 0,
+              "leaseError": 32,
+              "moveError": 32,
+              "waits": 7,
+              "intact": true
+            },
+            {
+              "reserveDelete": false,
+              "share": 3,
+              "targetExists": false,
+              "holdError": 0,
+              "leaseError": 32,
+              "moveError": 32,
+              "waits": 7,
+              "intact": true
+            },
+            {
+              "reserveDelete": false,
+              "share": 3,
+              "targetExists": true,
+              "holdError": 0,
+              "leaseError": 32,
+              "moveError": 32,
+              "waits": 7,
+              "intact": true
+            },
+            {
+              "reserveDelete": false,
+              "share": 6,
+              "targetExists": false,
+              "holdError": 0,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": false,
+              "share": 6,
+              "targetExists": true,
+              "holdError": 0,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": false,
+              "share": 7,
+              "targetExists": false,
+              "holdError": 0,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": false,
+              "share": 7,
+              "targetExists": true,
+              "holdError": 0,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": true,
+              "share": 2,
+              "targetExists": false,
+              "holdError": 32,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": true,
+              "share": 2,
+              "targetExists": true,
+              "holdError": 32,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": true,
+              "share": 3,
+              "targetExists": false,
+              "holdError": 32,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": true,
+              "share": 3,
+              "targetExists": true,
+              "holdError": 32,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": true,
+              "share": 6,
+              "targetExists": false,
+              "holdError": 0,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": true,
+              "share": 6,
+              "targetExists": true,
+              "holdError": 0,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": true,
+              "share": 7,
+              "targetExists": false,
+              "holdError": 0,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": true,
+              "share": 7,
+              "targetExists": true,
+              "holdError": 0,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            }
+          ],
+          "failures": [],
+          "rowCount": 100,
+          "equalHandleCases": 76,
+          "deniedHoldCount": 24,
+          "noncomparable": [],
+          "methodDifferences": [],
+          "firstWriteDifferences": [],
+          "codes": {
+            "move": [
+              0,
+              5
+            ],
+            "native": [
+              0,
+              5
+            ]
+          },
+          "actualTests": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "arm64": {
+          "artifact": {
+            "id": 15343996704,
+            "name": "windows-arm64-snapshot-publication",
+            "digest": "sha256:ba47d39d6b9144c1e41c0e9de807e463e38466b6fcc920713ebd77d0e42b8dad",
+            "size_in_bytes": 1532
+          },
+          "sha256": "c7c116eaa23e29d7e8a26ab38b9af5870440516a780b5b4511c6c8dc265844d3",
+          "stagingWindows": [
+            {
+              "reserveDelete": false,
+              "share": 2,
+              "targetExists": false,
+              "holdError": 0,
+              "leaseError": 32,
+              "moveError": 32,
+              "waits": 7,
+              "intact": true
+            },
+            {
+              "reserveDelete": false,
+              "share": 2,
+              "targetExists": true,
+              "holdError": 0,
+              "leaseError": 32,
+              "moveError": 32,
+              "waits": 7,
+              "intact": true
+            },
+            {
+              "reserveDelete": false,
+              "share": 3,
+              "targetExists": false,
+              "holdError": 0,
+              "leaseError": 32,
+              "moveError": 32,
+              "waits": 7,
+              "intact": true
+            },
+            {
+              "reserveDelete": false,
+              "share": 3,
+              "targetExists": true,
+              "holdError": 0,
+              "leaseError": 32,
+              "moveError": 32,
+              "waits": 7,
+              "intact": true
+            },
+            {
+              "reserveDelete": false,
+              "share": 6,
+              "targetExists": false,
+              "holdError": 0,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": false,
+              "share": 6,
+              "targetExists": true,
+              "holdError": 0,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": false,
+              "share": 7,
+              "targetExists": false,
+              "holdError": 0,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": false,
+              "share": 7,
+              "targetExists": true,
+              "holdError": 0,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": true,
+              "share": 2,
+              "targetExists": false,
+              "holdError": 32,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": true,
+              "share": 2,
+              "targetExists": true,
+              "holdError": 32,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": true,
+              "share": 3,
+              "targetExists": false,
+              "holdError": 32,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": true,
+              "share": 3,
+              "targetExists": true,
+              "holdError": 32,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": true,
+              "share": 6,
+              "targetExists": false,
+              "holdError": 0,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": true,
+              "share": 6,
+              "targetExists": true,
+              "holdError": 0,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": true,
+              "share": 7,
+              "targetExists": false,
+              "holdError": 0,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": true,
+              "share": 7,
+              "targetExists": true,
+              "holdError": 0,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            }
+          ],
+          "failures": [],
+          "rowCount": 100,
+          "equalHandleCases": 76,
+          "deniedHoldCount": 24,
+          "noncomparable": [],
+          "methodDifferences": [],
+          "firstWriteDifferences": [],
+          "codes": {
+            "move": [
+              0,
+              5
+            ],
+            "native": [
+              0,
+              5
+            ]
+          },
+          "actualTests": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "46345995607": {
+      "sha": "31b190fb20de879e0103a00bd13e78bb92c66729",
+      "kind": "production initial writer under the same live-handle schedule",
+      "packages": {
+        "run": 46345995607,
+        "commit": "31b190fb20de879e0103a00bd13e78bb92c66729",
+        "platforms": {
+          "x64": {
+            "job": 141608285336,
+            "archive": {
+              "id": 15344841173,
+              "name": "windows-x64-migration-installation",
+              "digest": "sha256:7a84068cd39985ef8333e3d3bfc001f34a6d3f8fb19b6b84a08e4623fbc163e0",
+              "size_in_bytes": 9309891
+            },
+            "packageMsi": {
+              "name": "CodeRim-Windows-2.1.41-x64-Setup.msi",
+              "bytes": 142663680,
+              "sha256": "f9a401e7f16089f751d8697a3c8a5fd6129d40079d87157414aa87f591c21f7d"
+            },
+            "publishedMsiSha256": "1816cf6866cce5be8f626b5d85af1757ec890a8d9b8677f80a3385d602bf298d",
+            "footprint": {
+              "candidate": {
+                "files": 22,
+                "bytes": 206378076.0,
+                "publicCliBytes": 507904
+              },
+              "published": {
+                "files": 18,
+                "bytes": 210192960.0,
+                "publicCliBytes": 85476168
+              },
+              "candidateMsiBytes": 142663680,
+              "publishedMsiBytes": 144211968
+            },
+            "candidatePhases": [
+              "signed-legacy-installation-rejected-before-write",
+              "initial-msi-install",
+              "injected-upgrade-failure-restores-binaries-registration-path-shortcut",
+              "installed-rust-cli-and-owned-compatibility-host",
+              "upgrade-current-version",
+              "downgrade-refused-without-changes",
+              "installed-native-ui-and-pinned-worker",
+              "uninstall-preserves-user-data-and-unrelated-path",
+              "portable-migration-failure-restores-files-path-shortcut",
+              "portable-migration-and-repair-keep-one-cli-path",
+              "portable-migration-uninstall-preserves-data-and-unrelated-path",
+              "public-2.1.11-msi-reproduces-duplicate-portable-path",
+              "public-2.1.11-failed-upgrade-restores-installation",
+              "public-2.1.11-upgrade-replaces-all-candidate-binaries",
+              "public-upgrade-uninstall-preserves-user-data-and-path"
+            ],
+            "releasedUpgradePhases": [
+              "published-installed-and-profile-read",
+              "failed-upgrade-restored-public-registration-binaries-and-profile",
+              "upgraded-candidate-loaded-preserved-profile",
+              "direct-downgrade-refused-with-data-intact",
+              "published-msi-reinstalled-and-profile-read",
+              "published-uninstalled-and-data-preserved"
+            ],
+            "installedCliCases": [
+              "writer",
+              "utcEpoch",
+              "utcFraction",
+              "typedLocalWallClock",
+              "rootExtension",
+              "creditHistory",
+              "quotaText",
+              "exactBoundaries"
+            ],
+            "installedOracleSha256": "319b1cb7004a1cd558df214799206f25282c1b753f6b268f3e81024e460204a4",
+            "installedRustSha256": "4bb317cfc875b292b5a947250efe20276f44493176515d81226a69b65eec8ef6"
+          },
+          "arm64": {
+            "job": 141608285489,
+            "archive": {
+              "id": 15344229083,
+              "name": "windows-arm64-migration-installation",
+              "digest": "sha256:b645b6445c15ae6aaad5abb2a961859b26b819b1f7c789e09d20b145ed20e21d",
+              "size_in_bytes": 9298748
+            },
+            "packageMsi": {
+              "name": "CodeRim-Windows-2.1.41-arm64-Setup.msi",
+              "bytes": 133693440,
+              "sha256": "65e0e6360e76d1b6bdda1928781a27145e6833bc61f79f8bc28317759a5eef89"
+            },
+            "publishedMsiSha256": "393302b1f679fdf1bf82147906c39eb4a045b2a70ed6b7cbb126cb0b0a401073",
+            "footprint": {
+              "candidateMsiBytes": 133693440,
+              "published": {
+                "files": 18,
+                "bytes": 213780552.0,
+                "publicCliBytes": 94323542
+              },
+              "candidate": {
+                "files": 22,
+                "bytes": 209869415.0,
+                "publicCliBytes": 453120
+              },
+              "publishedMsiBytes": 135503872
+            },
+            "candidatePhases": [
+              "signed-legacy-installation-rejected-before-write",
+              "initial-msi-install",
+              "injected-upgrade-failure-restores-binaries-registration-path-shortcut",
+              "installed-rust-cli-and-owned-compatibility-host",
+              "upgrade-current-version",
+              "downgrade-refused-without-changes",
+              "installed-native-ui-and-pinned-worker",
+              "uninstall-preserves-user-data-and-unrelated-path",
+              "portable-migration-failure-restores-files-path-shortcut",
+              "portable-migration-and-repair-keep-one-cli-path",
+              "portable-migration-uninstall-preserves-data-and-unrelated-path",
+              "public-2.1.11-msi-reproduces-duplicate-portable-path",
+              "public-2.1.11-failed-upgrade-restores-installation",
+              "public-2.1.11-upgrade-replaces-all-candidate-binaries",
+              "public-upgrade-uninstall-preserves-user-data-and-path"
+            ],
+            "releasedUpgradePhases": [
+              "published-installed-and-profile-read",
+              "failed-upgrade-restored-public-registration-binaries-and-profile",
+              "upgraded-candidate-loaded-preserved-profile",
+              "direct-downgrade-refused-with-data-intact",
+              "published-msi-reinstalled-and-profile-read",
+              "published-uninstalled-and-data-preserved"
+            ],
+            "installedCliCases": [
+              "writer",
+              "utcEpoch",
+              "utcFraction",
+              "typedLocalWallClock",
+              "rootExtension",
+              "creditHistory",
+              "quotaText",
+              "exactBoundaries"
+            ],
+            "installedOracleSha256": "e4c865c960ece0ca2dda6ea2b2f04c56c9ad27d7103110cdea828f10fcb6dad4",
+            "installedRustSha256": "de60bd975b4c8e2194a3f39cbea306258c04cb1c0993243233dc8dd9efd0e754"
+          }
+        }
+      },
+      "publication": {
+        "x64": {
+          "artifact": {
+            "id": 15344371940,
+            "name": "windows-x64-snapshot-publication",
+            "digest": "sha256:5fb49d151860036f57983085d089faaf8cd8606f1fb9819fc2e5a9900edd4837",
+            "size_in_bytes": 1557
+          },
+          "sha256": "c6297f4e8fe5cefbbd7f0c15394e3dcbc64c7fb463f1699c7d6bc5eb70865da9",
+          "stagingWindows": [
+            {
+              "reserveDelete": false,
+              "share": 2,
+              "targetExists": false,
+              "holdError": 0,
+              "leaseError": 32,
+              "moveError": 32,
+              "waits": 7,
+              "intact": true
+            },
+            {
+              "reserveDelete": false,
+              "share": 2,
+              "targetExists": true,
+              "holdError": 0,
+              "leaseError": 32,
+              "moveError": 32,
+              "waits": 7,
+              "intact": true
+            },
+            {
+              "reserveDelete": false,
+              "share": 3,
+              "targetExists": false,
+              "holdError": 0,
+              "leaseError": 32,
+              "moveError": 32,
+              "waits": 7,
+              "intact": true
+            },
+            {
+              "reserveDelete": false,
+              "share": 3,
+              "targetExists": true,
+              "holdError": 0,
+              "leaseError": 32,
+              "moveError": 32,
+              "waits": 7,
+              "intact": true
+            },
+            {
+              "reserveDelete": false,
+              "share": 6,
+              "targetExists": false,
+              "holdError": 0,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": false,
+              "share": 6,
+              "targetExists": true,
+              "holdError": 0,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": false,
+              "share": 7,
+              "targetExists": false,
+              "holdError": 0,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": false,
+              "share": 7,
+              "targetExists": true,
+              "holdError": 0,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": true,
+              "share": 2,
+              "targetExists": false,
+              "holdError": 32,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": true,
+              "share": 2,
+              "targetExists": true,
+              "holdError": 32,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": true,
+              "share": 3,
+              "targetExists": false,
+              "holdError": 32,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": true,
+              "share": 3,
+              "targetExists": true,
+              "holdError": 32,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": true,
+              "share": 6,
+              "targetExists": false,
+              "holdError": 0,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": true,
+              "share": 6,
+              "targetExists": true,
+              "holdError": 0,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": true,
+              "share": 7,
+              "targetExists": false,
+              "holdError": 0,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": true,
+              "share": 7,
+              "targetExists": true,
+              "holdError": 0,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            }
+          ],
+          "failures": [],
+          "rowCount": 100,
+          "equalHandleCases": 76,
+          "deniedHoldCount": 24,
+          "noncomparable": [],
+          "methodDifferences": [],
+          "firstWriteDifferences": [],
+          "codes": {
+            "move": [
+              0,
+              5
+            ],
+            "native": [
+              0,
+              5
+            ]
+          },
+          "actualTests": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "arm64": {
+          "artifact": {
+            "id": 15344456742,
+            "name": "windows-arm64-snapshot-publication",
+            "digest": "sha256:f91dd35b5df75b59c86724b902ce31f3ee1d54848b835e4a4b2dc37823d454bf",
+            "size_in_bytes": 1544
+          },
+          "sha256": "5fe0b887342f5ce9bfbe3097928225c502ed676f3d9a26d392111e608084d073",
+          "stagingWindows": [
+            {
+              "reserveDelete": false,
+              "share": 2,
+              "targetExists": false,
+              "holdError": 0,
+              "leaseError": 32,
+              "moveError": 32,
+              "waits": 7,
+              "intact": true
+            },
+            {
+              "reserveDelete": false,
+              "share": 2,
+              "targetExists": true,
+              "holdError": 0,
+              "leaseError": 32,
+              "moveError": 32,
+              "waits": 7,
+              "intact": true
+            },
+            {
+              "reserveDelete": false,
+              "share": 3,
+              "targetExists": false,
+              "holdError": 0,
+              "leaseError": 32,
+              "moveError": 32,
+              "waits": 7,
+              "intact": true
+            },
+            {
+              "reserveDelete": false,
+              "share": 3,
+              "targetExists": true,
+              "holdError": 0,
+              "leaseError": 32,
+              "moveError": 32,
+              "waits": 7,
+              "intact": true
+            },
+            {
+              "reserveDelete": false,
+              "share": 6,
+              "targetExists": false,
+              "holdError": 0,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": false,
+              "share": 6,
+              "targetExists": true,
+              "holdError": 0,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": false,
+              "share": 7,
+              "targetExists": false,
+              "holdError": 0,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": false,
+              "share": 7,
+              "targetExists": true,
+              "holdError": 0,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": true,
+              "share": 2,
+              "targetExists": false,
+              "holdError": 32,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": true,
+              "share": 2,
+              "targetExists": true,
+              "holdError": 32,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": true,
+              "share": 3,
+              "targetExists": false,
+              "holdError": 32,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": true,
+              "share": 3,
+              "targetExists": true,
+              "holdError": 32,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": true,
+              "share": 6,
+              "targetExists": false,
+              "holdError": 0,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": true,
+              "share": 6,
+              "targetExists": true,
+              "holdError": 0,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": true,
+              "share": 7,
+              "targetExists": false,
+              "holdError": 0,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            },
+            {
+              "reserveDelete": true,
+              "share": 7,
+              "targetExists": true,
+              "holdError": 0,
+              "leaseError": 0,
+              "moveError": 0,
+              "waits": 0,
+              "intact": true
+            }
+          ],
+          "failures": [],
+          "rowCount": 100,
+          "equalHandleCases": 76,
+          "deniedHoldCount": 24,
+          "noncomparable": [],
+          "methodDifferences": [],
+          "firstWriteDifferences": [],
+          "codes": {
+            "move": [
+              0,
+              5
+            ],
+            "native": [
+              0,
+              5
+            ]
+          },
+          "actualTests": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  }
+}
