@@ -32,7 +32,7 @@ private class MobileNoRedirect: NSObject, URLSessionTaskDelegate, @unchecked Sen
 
 #if CODERIM_RUST_MOBILE_FROM_SOURCE
 /// URLSession owns the network task, while Rust owns the response bytes until JSONDecoder reads them.
-private final class MobileSnapshotTask: MobileNoRedirect, URLSessionDataDelegate, @unchecked Sendable {
+private final class MobileRelayResponseTask: MobileNoRedirect, URLSessionDataDelegate, @unchecked Sendable {
     private final class Body: @unchecked Sendable {
         // Every access is serialized by the task's state lock.
         let handle = cr_mobile_snapshot_body_new()
@@ -57,7 +57,7 @@ private final class MobileSnapshotTask: MobileNoRedirect, URLSessionDataDelegate
     private let state = OSAllocatedUnfairLock(initialState: State())
 
     static func read(_ request: URLRequest, on session: URLSession) async throws -> Data {
-        let reader = MobileSnapshotTask()
+        let reader = MobileRelayResponseTask()
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { continuation in
                 let task = session.dataTask(with: request)
@@ -137,7 +137,9 @@ public final class MobileRelayClient: MobileRelayServing, Sendable {
     private static let sharedSession = URLSession(configuration: configuration(pairingPoll: false))
     private let session: URLSession
     private let pairingSession: URLSession
+    #if !CODERIM_RUST_MOBILE_FROM_SOURCE
     private let redirectDelegate = MobileNoRedirect()
+    #endif
 
     public static func validatedEndpoint(_ text: String) throws -> URL {
         guard let c = URLComponents(string: text.trimmingCharacters(in: .whitespacesAndNewlines)),
@@ -195,21 +197,16 @@ public final class MobileRelayClient: MobileRelayServing, Sendable {
         request.httpMethod = method; request.httpBody = body
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
-        let data: Data
-#if CODERIM_RUST_MOBILE_FROM_SOURCE
-        if Response.self == MobileSnapshotResponse.self &&
-            ((method == "GET" && path == "/v1/snapshot") || (method == "POST" && path == "/v1/view")) {
-            data = try await MobileSnapshotTask.read(request, on: session)
-        } else {
-            data = try await responseData(request, on: session)
-        }
-#else
-        data = try await responseData(request, on: session)
-#endif
+        #if CODERIM_RUST_MOBILE_FROM_SOURCE
+        let data = try await MobileRelayResponseTask.read(request, on: session)
+        #else
+        let data = try await responseData(request, on: session)
+        #endif
         do { return try JSONDecoder().decode(Response.self, from: data) }
         catch { throw MobileRelayError.invalidResponse }
     }
 
+    #if !CODERIM_RUST_MOBILE_FROM_SOURCE
     private func responseData(_ request: URLRequest, on session: URLSession) async throws -> Data {
         let (bytes, response) = try await session.bytes(for: request, delegate: redirectDelegate)
         guard let http = response as? HTTPURLResponse else { throw MobileRelayError.invalidResponse }
@@ -221,4 +218,5 @@ public final class MobileRelayClient: MobileRelayServing, Sendable {
         }
         return data
     }
+    #endif
 }
