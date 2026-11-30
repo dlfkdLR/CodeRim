@@ -147,16 +147,25 @@ private extension ActivityChart {
             }
         }
         guard !rows.isEmpty else { return .empty(days: days) }
+        return render(days: days, names: names, dayCount: dates.count, displaySlots: displaySlots,
+                      limit: limit, otherTitle: otherTitle) { ranks, labels, cells in
+            cr_activity_distribution(rows, rows.count, ranks, ranks.count, dates.count, limit, &labels, &cells)
+        }
+    }
+
+    static func render(days: [Date], names: [String], dayCount: Int, displaySlots: [UInt32],
+                                   limit: Int, otherTitle: String,
+                                   write: ([UInt32], inout [cr_activity_series], inout [Int64]) -> cr_activity_result)
+        -> ActivityChart? {
         let ordered = names.indices.sorted { names[$0] < names[$1] }
         var ranks = [UInt32](repeating: 0, count: names.count)
         for (rank, id) in ordered.enumerated() { ranks[id] = UInt32(rank) }
         let slots = min(limit, names.count) + 1
-        let (capacity, overflow) = slots.multipliedReportingOverflow(by: dates.count)
+        let (capacity, overflow) = slots.multipliedReportingOverflow(by: dayCount)
         guard !overflow else { return nil }
         var labels = [cr_activity_series](repeating: .init(), count: slots)
         var cells = [Int64](repeating: 0, count: capacity)
-        let projected = cr_activity_distribution(rows, rows.count, ranks, ranks.count,
-                                                 dates.count, limit, &labels, &cells)
+        let projected = write(ranks, &labels, &cells)
         guard projected.series_count >= 0 && projected.series_count <= slots else { return nil }
         var result: [ActivitySeries] = []
         result.reserveCapacity(projected.series_count)
@@ -164,13 +173,66 @@ private extension ActivityChart {
             let label = labels[i]
             let id = label.name == .max ? otherID : names[Int(label.name)]
             let title = label.name == .max ? otherTitle : id
-            let start = i * dates.count
+            let start = i * dayCount
             result.append(ActivitySeries(id: id, title: title, total: Int(label.total),
                                          counts: displaySlots.map { Int(cells[start + Int($0)]) }))
         }
         return ActivityChart(days: days, series: result, total: Int(projected.total))
     }
 }
+
+/// Preserves Swift's identity and display spelling, while Rust combines counts
+/// across files without keeping a copy of every file's rows in the input batch.
+final class CrossFileActivityChart {
+    private var fold: OpaquePointer?
+    private let dayCount: Int
+    private var ids: [String: UInt32] = [:]
+    private var names: [String] = []
+    private var pending: [cr_activity_count] = []
+
+    init(dayCount: Int) { self.dayCount = dayCount }
+    deinit { cr_activity_fold_free(fold) }
+
+    func add(_ counts: [String: Int], day: UInt32) -> Bool {
+        for (name, value) in counts {
+            let id: UInt32
+            if let existing = ids[name] {
+                // Equivalent labels can retain different UTF-8 spellings in each
+                // daily dictionary. Let the original dictionary traversal choose
+                // the visible representative in this uncommon case.
+                guard names[Int(existing)].utf8.elementsEqual(name.utf8) else { return false }
+                id = existing
+            } else {
+                guard names.count < Int(UInt32.max) - 1 else { return false }
+                id = UInt32(names.count)
+                names.append(name)
+                ids[name] = id
+            }
+            pending.append(.init(count: Int64(value), name: id, day: day))
+            if pending.count == 512 && !flush() { return false }
+        }
+        return true
+    }
+
+    func finish(days: [Date], slots: [UInt32]) -> ActivityChart? {
+        guard !names.isEmpty else { return .empty(days: days) }
+        if fold != nil && !flush() { return nil }
+        return ActivityChart.render(days: days, names: names, dayCount: days.count, displaySlots: slots,
+                                    limit: 5, otherTitle: "Other") { ranks, labels, cells in
+            if let fold { return cr_activity_fold_finish(fold, ranks, ranks.count, days.count, 5, &labels, &cells) }
+            return cr_activity_distribution(pending, pending.count, ranks, ranks.count, days.count, 5, &labels, &cells)
+        }
+    }
+
+    private func flush() -> Bool {
+        guard !pending.isEmpty else { return true }
+        if fold == nil { fold = cr_activity_fold_new(dayCount) }
+        let ok = cr_activity_fold_add(fold, pending, pending.count) == 1
+        pending.removeAll(keepingCapacity: true)
+        return ok
+    }
+}
+
 #endif
 
 struct ActivitySnapshot: Equatable, Sendable {

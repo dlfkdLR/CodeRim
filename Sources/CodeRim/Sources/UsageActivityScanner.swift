@@ -19,11 +19,25 @@ actor UsageActivityScanner {
         }
     }
 
-    private struct Cached {
+    private final class Cached {
         let size: UInt64
         let modified: Date
         let activity: FileActivity
+
+        init(size: UInt64, modified: Date, activity: FileActivity) {
+            self.size = size
+            self.modified = modified
+            self.activity = activity
+        }
     }
+
+    #if CODERIM_RUST_ACCOUNTING
+    private struct Projection {
+        let files: [Cached]
+        let snapshot: ActivitySnapshot
+    }
+    private var projections: [UsageProvider: Projection] = [:]
+    #endif
 
     /// The one the Usage screen asks, so what it has read is kept between visits.
     static let shared = UsageActivityScanner()
@@ -57,6 +71,9 @@ actor UsageActivityScanner {
             calendar = current
             days = ActivityDayResolver(calendar: current)
             cache.removeAll()
+            #if CODERIM_RUST_ACCOUNTING
+            projections.removeAll()
+            #endif
         }
         let interval = range.interval(through: now, calendar: calendar)
         var chartDays: [Date] = []
@@ -69,25 +86,75 @@ actor UsageActivityScanner {
         }
 
         let files = logFiles(for: provider, since: interval.start)
+        var activities: [Cached] = []
+        activities.reserveCapacity(files.count)
+        var seen = Set<String>()
+        for file in files {
+            guard !Task.isCancelled else { break }
+            let cacheKey = key(file, provider: provider)
+            seen.insert(cacheKey)
+            activities.append(read(file, forKey: cacheKey, provider: provider))
+        }
+        cache = cache.filter { seen.contains($0.key) || !$0.key.hasPrefix(prefix(for: provider)) }
+
+        #if CODERIM_RUST_ACCOUNTING
+        // The file array stays in enumeration order: a later file with the
+        // same session ID supplies the traits, even when both files are cached.
+        if let prior = projections[provider], prior.snapshot.range == range,
+           prior.snapshot.messages.days == chartDays, prior.files.elementsEqual(activities, by: { $0 === $1 }) {
+            return prior.snapshot
+        }
+        #endif
+        var traits: [String: SessionTraits] = [:]
+        for file in activities {
+            if let id = file.activity.sessionID, !file.activity.traits.isEmpty { traits[id] = file.activity.traits }
+        }
+        #if CODERIM_RUST_ACCOUNTING
+        let snapshot = Self.fold(activities, days: chartDays, range: range, traits: traits)
+            ?? Self.aggregate(activities, days: chartDays, range: range, traits: traits)
+        projections[provider] = Projection(files: activities, snapshot: snapshot)
+        return snapshot
+        #else
+        return Self.aggregate(activities, days: chartDays, range: range, traits: traits)
+        #endif
+    }
+
+    #if CODERIM_RUST_ACCOUNTING
+    private static func fold(_ files: [Cached], days: [Date], range: AnalyticsRange,
+                             traits: [String: SessionTraits]) -> ActivitySnapshot? {
+        guard days.count < Int(UInt32.max) else { return nil }
+        let display = days.indices.map(UInt32.init)
+        let slots = Dictionary(uniqueKeysWithValues: zip(days, display))
+        let messages = CrossFileActivityChart(dayCount: days.count)
+        let tools = CrossFileActivityChart(dayCount: days.count)
+        let skills = CrossFileActivityChart(dayCount: days.count)
+        for file in files {
+            for (day, counts) in file.activity.days {
+                guard let slot = slots[day] else { continue }
+                guard messages.add(counts.messagesByModel, day: slot), tools.add(counts.tools, day: slot),
+                      skills.add(counts.skills, day: slot) else { return nil }
+            }
+        }
+        guard let m = messages.finish(days: days, slots: display), let t = tools.finish(days: days, slots: display),
+              let s = skills.finish(days: days, slots: display) else { return nil }
+        return ActivitySnapshot(range: range, messages: m, tools: t, skills: s, traits: traits)
+    }
+    #endif
+
+    private static func aggregate(_ files: [Cached], days chartDays: [Date], range: AnalyticsRange,
+                                  traits: [String: SessionTraits]) -> ActivitySnapshot {
         var messages: [Date: [String: Int]] = [:]
         var tools: [Date: [String: Int]] = [:]
         var skills: [Date: [String: Int]] = [:]
-        var traits: [String: SessionTraits] = [:]
-        var seen = Set<String>()
         let wanted = Set(chartDays)
-
         for file in files {
-            guard !Task.isCancelled else { break }
-            seen.insert(key(file, provider: provider))
-            let activity = read(file, provider: provider)
-            if let id = activity.sessionID, !activity.traits.isEmpty { traits[id] = activity.traits }
+            let activity = file.activity
             for (day, counts) in activity.days where wanted.contains(day) {
                 for (model, count) in counts.messagesByModel { messages[day, default: [:]][model, default: 0] += count }
                 for (tool, count) in counts.tools { tools[day, default: [:]][tool, default: 0] += count }
                 for (skill, count) in counts.skills { skills[day, default: [:]][skill, default: 0] += count }
             }
         }
-        cache = cache.filter { seen.contains($0.key) || !$0.key.hasPrefix(prefix(for: provider)) }
 
         return ActivitySnapshot(
             range: range,
@@ -132,14 +199,19 @@ actor UsageActivityScanner {
         return found
     }
 
-    private func read(_ file: LogFile, provider: UsageProvider) -> FileActivity {
-        let cacheKey = key(file, provider: provider)
+    private func read(_ file: LogFile, forKey cacheKey: String, provider: UsageProvider) -> Cached {
         if let cached = cache[cacheKey], cached.size == file.size, cached.modified == file.modified {
-            return cached.activity
+            return cached
         }
+        #if CODERIM_RUST_ACCOUNTING
+        // Once any input changes, release the old file array before parsing
+        // its replacements. The projection must not keep old transcripts alive.
+        projections[provider] = nil
+        #endif
         let activity = provider == .claude ? readClaude(file.url) : readCodex(file.url)
-        cache[cacheKey] = Cached(size: file.size, modified: file.modified, activity: activity)
-        return activity
+        let cached = Cached(size: file.size, modified: file.modified, activity: activity)
+        cache[cacheKey] = cached
+        return cached
     }
 
     private func readClaude(_ url: URL) -> FileActivity {

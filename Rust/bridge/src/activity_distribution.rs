@@ -1,8 +1,9 @@
 //! Numeric daily message/tool/skill distributions. Swift retains dates, names,
 //! Unicode equality and the locale-independent lexical ordering of ties.
-use std::{cmp::Reverse, slice};
+use std::{cmp::Reverse, collections::HashMap, slice};
 
 #[repr(C)]
+#[derive(Clone, Copy)]
 pub struct Count {
     count: i64,
     name: u32,
@@ -24,7 +25,7 @@ const INVALID: Result = Result {
 };
 
 fn project(
-    rows: &[Count],
+    rows: impl Iterator<Item = Count> + Clone,
     name_order: &[u32],
     days: usize,
     limit: usize,
@@ -33,7 +34,7 @@ fn project(
 ) -> Option<Result> {
     let mut totals = vec![0_i64; name_order.len()];
     let (mut positive, mut negative) = (0_i64, 0_i64);
-    for row in rows {
+    for row in rows.clone() {
         if row.day != u32::MAX && row.day as usize >= days {
             return None;
         }
@@ -100,9 +101,40 @@ pub unsafe extern "C" fn cr_activity_distribution(
     series: *mut Series,
     cells: *mut i64,
 ) -> Result {
+    if row_count > isize::MAX as usize / size_of::<Count>() || (row_count > 0 && rows.is_null()) {
+        return INVALID;
+    }
+    let rows = if row_count == 0 {
+        &[]
+    } else {
+        // SAFETY: the caller supplies row_count initialized input values.
+        unsafe { slice::from_raw_parts(rows, row_count) }
+    };
+    // SAFETY: the caller supplies disjoint rank, label and cell arrays.
+    unsafe {
+        write_projection(
+            rows.iter().copied(),
+            name_order,
+            names,
+            days,
+            limit,
+            series,
+            cells,
+        )
+    }
+}
+
+unsafe fn write_projection(
+    rows: impl Iterator<Item = Count> + Clone,
+    name_order: *const u32,
+    names: usize,
+    days: usize,
+    limit: usize,
+    series: *mut Series,
+    cells: *mut i64,
+) -> Result {
     if names >= u32::MAX as usize
         || days >= u32::MAX as usize
-        || row_count > isize::MAX as usize / size_of::<Count>()
         || names > isize::MAX as usize / size_of::<u32>()
     {
         return INVALID;
@@ -113,7 +145,6 @@ pub unsafe extern "C" fn cr_activity_distribution(
     };
     if capacity > isize::MAX as usize / size_of::<Series>()
         || ncells > isize::MAX as usize / size_of::<i64>()
-        || (row_count > 0 && rows.is_null())
         || (names > 0 && name_order.is_null())
         || series.is_null()
         || (ncells > 0 && cells.is_null())
@@ -123,11 +154,6 @@ pub unsafe extern "C" fn cr_activity_distribution(
     // SAFETY: non-null lengths and representable slice sizes checked above;
     // allocation validity and disjointness are the caller contract.
     unsafe {
-        let rows = if row_count == 0 {
-            &[]
-        } else {
-            slice::from_raw_parts(rows, row_count)
-        };
         let order = if names == 0 {
             &[]
         } else {
@@ -141,4 +167,115 @@ pub unsafe extern "C" fn cr_activity_distribution(
         };
         project(rows, order, days, limit, series, cells).unwrap_or(INVALID)
     }
+}
+
+/// Numeric keys are assigned by Swift String and Calendar equality.
+#[derive(Default)]
+pub struct ActivityFold {
+    days: usize,
+    // Common series share a small contiguous daily matrix. Rare labels stay sparse.
+    dense: Vec<i64>,
+    sparse: HashMap<(u32, u32), i64>,
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn cr_activity_fold_new(days: usize) -> *mut ActivityFold {
+    if days >= u32::MAX as usize {
+        return std::ptr::null_mut();
+    }
+    Box::into_raw(Box::new(ActivityFold {
+        days,
+        ..ActivityFold::default()
+    }))
+}
+
+/// # Safety
+/// fold must be null or an exclusively owned handle returned by new, released once.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cr_activity_fold_free(fold: *mut ActivityFold) {
+    if !fold.is_null() {
+        // SAFETY: caller transfers ownership of the original allocation.
+        drop(unsafe { Box::from_raw(fold) });
+    }
+}
+
+/// # Safety
+/// The caller exclusively borrows a live fold and supplies count initialized rows.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cr_activity_fold_add(
+    fold: *mut ActivityFold,
+    rows: *const Count,
+    count: usize,
+) -> i32 {
+    if fold.is_null()
+        || count > isize::MAX as usize / size_of::<Count>()
+        || (count != 0 && rows.is_null())
+    {
+        return 0;
+    }
+    if count > 0 {
+        // SAFETY: caller exclusively owns fold and the checked input slice is disjoint.
+        let (fold, rows) = unsafe { (&mut *fold, slice::from_raw_parts(rows, count)) };
+        for row in rows {
+            // Actual transcript counts are nonnegative. Unexpected signed inputs use the host fallback.
+            if row.count < 0 || row.day as usize >= fold.days {
+                return 0;
+            }
+            let offset = u64::from(row.name) * fold.days as u64 + u64::from(row.day);
+            let value = if offset < 4096 {
+                let i = offset as usize;
+                if i >= fold.dense.len() {
+                    fold.dense.resize(i + 1, 0);
+                }
+                &mut fold.dense[i]
+            } else {
+                fold.sparse.entry((row.name, row.day)).or_default()
+            };
+            let Some(sum) = value.checked_add(row.count) else {
+                return 0;
+            };
+            *value = sum;
+        }
+    }
+    1
+}
+
+/// # Safety
+/// fold must be live for this call. Ranks and both disjoint output arrays follow
+/// the cr_activity_distribution contract. No pointer is retained.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cr_activity_fold_finish(
+    fold: *const ActivityFold,
+    name_order: *const u32,
+    names: usize,
+    days: usize,
+    limit: usize,
+    series: *mut Series,
+    cells: *mut i64,
+) -> Result {
+    if fold.is_null() {
+        return INVALID;
+    }
+    // SAFETY: caller lends its owning handle with no concurrent mutation.
+    let fold = unsafe { &*fold };
+    if fold.days != days {
+        return INVALID;
+    }
+    let dense = fold
+        .dense
+        .iter()
+        .enumerate()
+        .filter(|(_, count)| **count != 0)
+        .map(|(index, &count)| Count {
+            name: (index / days) as u32,
+            day: (index % days) as u32,
+            count,
+        });
+    let sparse = fold
+        .sparse
+        .iter()
+        .map(|(&(name, day), &count)| Count { name, day, count });
+    let rows = dense.chain(sparse);
+    // SAFETY: caller supplies the same disjoint bounded buffers as distribution.
+    unsafe { write_projection(rows, name_order, names, days, limit, series, cells) }
 }
