@@ -329,7 +329,7 @@ export class Relay {
       const reporting = store.reportingDevice(session.owner, session.hash, now);
       if (!reporting) throw new HTTPError(401, 'pairing_required');
       const { device, hasSiblings, needsValidation } = reporting;
-      const next = sanitizeSnapshot(body, now);
+      const next = sanitizeSnapshot(body, now, this.snapshotSanitizer);
       // The computer has its token: the pairing that handed it over is finished.
       if (!device.receivedAt) {
         for (const p of store.sql.all('SELECT id, data FROM pairs WHERE owner=?', session.owner)) {

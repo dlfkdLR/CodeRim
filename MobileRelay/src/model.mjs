@@ -6,7 +6,12 @@ export function requireValue(condition, code = 'invalid_request') {
 }
 const states = new Set(['ready', 'partial', 'stale', 'loading', 'disabled', 'unavailable', 'needsAuth', 'accessDenied', 'unsupported']);
 const phases = new Set(['working', 'waiting', 'idle', 'unavailable']);
-const text = (v, max) => typeof v === 'string' ? v.replace(/[\p{Cc}\p{Cf}]/gu, '').trim().slice(0, max).toWellFormed() : '';
+const needsTextCleanup = /[\p{Cc}\p{Cf}\p{Cs}]/u;
+function text(value, maximum) {
+  if (typeof value !== 'string') return '';
+  if (value.length <= maximum && value.trim() === value && !needsTextCleanup.test(value)) return value;
+  return value.replace(/[\p{Cc}\p{Cf}]/gu, '').trim().slice(0, maximum).toWellFormed();
+}
 const timestamp = v => Number.isFinite(v) && v >= 0 && v <= 4102444800 ? v : null;
 const percent = v => Number.isFinite(v) && v >= 0 && v <= 100 ? v : null;
 const tokens = v => Number.isSafeInteger(v) && v >= 0 ? v : null;
@@ -23,26 +28,48 @@ export function preferences(input) {
   requireValue(new Set(input.providerIDs).size === input.providerIDs.length);
   return { providerIDs: input.providerIDs };
 }
+const jsSnapshotSanitizer = {
+  header(version, providers, generated, now) {
+    if (version !== 1 || !Array.isArray(providers) || providers.length > 100) return 0;
+    return timestamp(generated) !== null && Math.abs(now - generated) <= 120 ? 2 : 1;
+  },
+  provider(validID, knownState, windows, today, updated) {
+    if (!validID || !knownState || !Array.isArray(windows) || windows.length > 2) return 0;
+    const a = windows[0], b = windows[1];
+    return 1 | ((tokens(today) !== null) << 1) | ((timestamp(updated) !== null) << 2)
+      | ((percent(a?.remainingPercent) !== null) << 3) | ((timestamp(a?.resetsAt) !== null) << 4)
+      | ((percent(b?.remainingPercent) !== null) << 5) | ((timestamp(b?.resetsAt) !== null) << 6);
+  },
+  session(knownProvider, knownPhase, since) {
+    return knownProvider && knownPhase ? 1 | ((timestamp(since) !== null) << 1) : 0;
+  },
+};
+
 // Reconstruct the allowlisted wire format; never forward prompts, paths or credentials.
-export function sanitizeSnapshot(input, now) {
-  requireValue(input?.schemaVersion === 1 && Array.isArray(input.providers) && input.providers.length <= 100);
-  requireValue(timestamp(input.generatedAt) !== null && Math.abs(now - input.generatedAt) <= 120, 'invalid_timestamp');
+export function sanitizeSnapshot(input, now, policy = jsSnapshotSanitizer) {
+  const header = policy.header(input?.schemaVersion, input?.providers, input?.generatedAt, now);
+  requireValue(header !== 0);
+  requireValue(header === 2, 'invalid_timestamp');
   const ids = new Set();
   const providers = input.providers.map(p => {
-    requireValue(typeof p.id === 'string' && /^[a-z0-9-]{1,48}$/.test(p.id) && !ids.has(p.id));
+    const validID = typeof p.id === 'string' && /^[a-z0-9-]{1,48}$/.test(p.id) && !ids.has(p.id);
+    const fields = policy.provider(validID, states.has(p.state), p.windows, p.todayTokens, p.updatedAt);
+    requireValue(fields !== 0);
     ids.add(p.id);
-    requireValue(states.has(p.state) && Array.isArray(p.windows) && p.windows.length <= 2);
     return {
       id: p.id, name: text(p.name, 32), state: p.state,
-      windows: p.windows.map(w => ({ name: text(w.name, 32), remainingPercent: percent(w.remainingPercent), resetsAt: timestamp(w.resetsAt) })),
-      todayTokens: tokens(p.todayTokens), localState: states.has(p.localState) ? p.localState : 'unavailable',
-      updatedAt: timestamp(p.updatedAt),
+      windows: p.windows.map((w,i) => ({ name: text(w.name, 32),
+        remainingPercent: fields & (8 << (2*i)) ? w.remainingPercent : null,
+        resetsAt: fields & (16 << (2*i)) ? w.resetsAt : null })),
+      todayTokens: fields & 2 ? p.todayTokens : null, localState: states.has(p.localState) ? p.localState : 'unavailable',
+      updatedAt: fields & 4 ? p.updatedAt : null,
     };
   });
   requireValue(Array.isArray(input.sessions) && input.sessions.length <= 64);
   const sessions = input.sessions.map(s => {
-    requireValue(ids.has(s.providerID) && phases.has(s.phase));
-    return { providerID: s.providerID, phase: s.phase, title: text(s.title, 60), since: timestamp(s.since) };
+    const fields = policy.session(ids.has(s.providerID), phases.has(s.phase), s.since);
+    requireValue(fields !== 0);
+    return { providerID: s.providerID, phase: s.phase, title: text(s.title, 60), since: fields & 2 ? s.since : null };
   });
   return { schemaVersion: 1, generatedAt: input.generatedAt, providers, sessions };
 }
