@@ -72,9 +72,19 @@ pub extern "C" fn registration_effects(
     }
 }
 
+// The numeric bridge supplies finite values. Math.min keeps the negative
+// sign when an existing zero ties a calculated positive zero.
+fn earlier(left: f64, right: f64) -> f64 {
+    if left < right || (left == right && left.is_sign_negative()) {
+        left
+    } else {
+        right
+    }
+}
+
 #[unsafe(no_mangle)]
 pub extern "C" fn registration_manual_until(now: f64, created: f64, lifetime: f64) -> f64 {
-    (now + lifetime - 360.0).min(created + lifetime - 360.0)
+    earlier(now + lifetime - 360.0, created + lifetime - 360.0)
 }
 
 #[unsafe(no_mangle)]
@@ -84,7 +94,7 @@ pub extern "C" fn registration_start_retry(
     cooldown: f64,
     retry: f64,
 ) -> f64 {
-    previous.min(now - cooldown + retry)
+    earlier(previous, now - cooldown + retry)
 }
 
 #[unsafe(no_mangle)]
