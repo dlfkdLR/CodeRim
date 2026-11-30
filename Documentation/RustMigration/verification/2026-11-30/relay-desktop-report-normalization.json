@@ -1,0 +1,571 @@
+{
+  "title": "Desktop report field projection in the default Relay Worker",
+  "release": "v2.1.41",
+  "startingRevision": "5700116f67f8e0021be3cbb4efc9070d14560e74",
+  "initialProduct": "9e41c856208863e196902748889ad1f26cc089d2",
+  "finalProduct": "a99484db24c7d1365ef0251edec66aa3df8fc267",
+  "qa": "1b043a20fa182ecaa92083ebd2401c729b354929",
+  "architecture": {
+    "entry": "Desktop POST /v1/snapshot in MobileRelay. The Rust Wasm exports accept only a numeric timestamp, collection counts, booleans, and numeric metadata for each provider or session. Optional number masks retain valid JavaScript values, including signed zero.",
+    "retainedHost": "Workerd decodes JSON, checks ID syntax/membership against the report and identifies the known state and phase names. It uses ECMAScript Unicode properties, trimming, UTF-16 limits and toWellFormed for public display strings. It reconstructs exactly the approved keys at each depth, in the original order; the SQLite transaction and schema are unchanged.",
+    "allocation": "The synchronously consumed Wasm return is a scalar mask. No request pointers or names enter the Wasm instance. Up to two window labels from the preceding provider can be reused within one report; no cross-report cache.",
+    "portableEntry": "The standalone Node/source Worker has a JavaScript policy with the same projection contract."
+  },
+  "behavior": {
+    "publicJSVsStandaloneAndNative": {
+      "rows": {
+        "total": 17970,
+        "accepted": 17685,
+        "errors": {
+          "invalid_request": 254,
+          "invalid_timestamp": 27,
+          "Cannot read properties of null (reading 'id')": 1,
+          "Cannot read properties of null (reading 'providerID')": 1,
+          "Cannot read properties of null (reading 'name')": 2
+        },
+        "prunedExtras": 11
+      },
+      "calls": {
+        "header": 17970,
+        "provider": 18827,
+        "session": 18143
+      },
+      "otherLabels": 220,
+      "publicRevision": "v2.1.41"
+    },
+    "realSQLiteWorkerd": {
+      "cases": 144,
+      "postsPerVersion": 288,
+      "releaseDigest": "0d319c0b0b8ec540fe2a0691a0bd0ad8e7034303c4650ca94dfde7895f9d9ca3",
+      "previousDigest": "0d319c0b0b8ec540fe2a0691a0bd0ad8e7034303c4650ca94dfde7895f9d9ca3",
+      "candidateDigest": "0d319c0b0b8ec540fe2a0691a0bd0ad8e7034303c4650ca94dfde7895f9d9ca3",
+      "restarts": [
+        {
+          "rev": "v2.1.41",
+          "step": 0,
+          "rows": "561b97d87086d1794f8cbe4a2c05e5eca4bfbb0fd9cdb87c31bbb55eb9ca1a9f"
+        },
+        {
+          "rev": "5700116f",
+          "step": 1,
+          "rows": "4aceedbd2312b238e10ce3eb2676f1fc601f58855faf90fa8dc6fb65fee157d6"
+        },
+        {
+          "rev": "candidate",
+          "step": 2,
+          "rows": "9f5e8fe18831faa8a11a3182d3a782588973e31dfaf50998e13eaa83e704e1e6"
+        },
+        {
+          "rev": "candidate",
+          "step": 0,
+          "rows": "561b97d87086d1794f8cbe4a2c05e5eca4bfbb0fd9cdb87c31bbb55eb9ca1a9f"
+        },
+        {
+          "rev": "5700116f",
+          "step": 1,
+          "rows": "4aceedbd2312b238e10ce3eb2676f1fc601f58855faf90fa8dc6fb65fee157d6"
+        },
+        {
+          "rev": "v2.1.41",
+          "step": 2,
+          "rows": "9f5e8fe18831faa8a11a3182d3a782588973e31dfaf50998e13eaa83e704e1e6"
+        }
+      ]
+    },
+    "nodeTests": 105,
+    "reproduciblePinnedWasm": true,
+    "newModuleRustfmt": true,
+    "wholeWorkerClippyWarningsDenied": true,
+    "externalServicesUsed": false
+  },
+  "independent": {
+    "fileSha256": "e40098993821dd3eba2f7c85aee694945e775fdfac503973a9d45caa71914424",
+    "packetDigest": "3caa99d4e1ae54cd058c477321ec1b6f2d4bc27002e065755358da70a437138c",
+    "wireProducers": {
+      "digests": {
+        "mac": "e11c7d4c57f738e0aff8fe319db727a05f5aee4ba38c6981c5bc27d659c5adfc",
+        "windows": "f80cbda5505894696286097c80a7e2fb6aa5101fd386d28a5b712c9f41a59d61"
+      },
+      "source": "public v2.1.41 MobileConnectionStore.snapshot -> Swift MobileRelayClient.send, and MobileSnapshotBuilder.Create -> C# MobileRelayClient.PublishAsync running under .NET 10 / macOS. Captured request bodies fed to workerd byte for byte."
+    },
+    "versions": [
+      "v2.1.41",
+      "5700116f67f8e0021be3cbb4efc9070d14560e74",
+      "9e41c856208863e196902748889ad1f26cc089d2",
+      "a99484db24c7d1365ef0251edec66aa3df8fc267"
+    ],
+    "cases": 71,
+    "postsPerVersion": 145,
+    "mobileGetsPerVersion": 284,
+    "sqliteTables": 8,
+    "diskRuntimeReopens": 6,
+    "claim": "Held release, preceding, first and final modules; compared official desktop client request bodies and source-selected field normalization on real local workerd. Other-account state and on-disk reopening were checked. The Windows C# producer ran on the Mac .NET runtime."
+  },
+  "footprint": {
+    "standaloneWasmBytes": {
+      "previous": 9720,
+      "candidate": 10520
+    },
+    "wranglerTotalKiB": {
+      "previous": 115.06,
+      "candidate": 118.6
+    },
+    "wranglerGzipKiB": {
+      "previous": 32.16,
+      "candidate": 33.2
+    },
+    "newDependencies": 0,
+    "persistentStorageChanges": 0
+  },
+  "cost": {
+    "units": "Local Apple Silicon CPU in microseconds per normalization or per real Worker request. Paired runs use complete immutable version bytes. Idle figures give total time for an unrequested 400-ms interval. All timings are local; no remote load, battery or deployment measurements.",
+    "shorterRun": "Actual public, preceding and final workerd Fetch handlers/SQLite, ten alternated pairs across two warm processes per revision. Each sample had 64 sequential posts or 400 ms of inactivity. Median CPU rates can move with process and sample duration.",
+    "shorterResults": {
+      "0-idle": {
+        "pairs": 10,
+        "versions": {
+          "v2.1.41": {
+            "cpuUs": 0.0,
+            "wallUs": 401634.33,
+            "footprintMiB": 36.52,
+            "interruptWakesPerBurst": 0.0,
+            "sampledBurstReadsAndWrites": null
+          },
+          "5700116f": {
+            "cpuUs": 0.0,
+            "wallUs": 402185.48,
+            "footprintMiB": 37.68,
+            "interruptWakesPerBurst": 0.0,
+            "sampledBurstReadsAndWrites": null
+          },
+          "candidate": {
+            "cpuUs": 0.0,
+            "wallUs": 401976.96,
+            "footprintMiB": 37.06,
+            "interruptWakesPerBurst": 0.0,
+            "sampledBurstReadsAndWrites": null
+          }
+        },
+        "lowerCpuInPairs": 0
+      },
+      "1-plain": {
+        "pairs": 10,
+        "versions": {
+          "v2.1.41": {
+            "cpuUs": 97.72,
+            "wallUs": 103.85,
+            "footprintMiB": 41.61,
+            "interruptWakesPerBurst": 1.0,
+            "sampledBurstReadsAndWrites": [
+              259,
+              8
+            ]
+          },
+          "5700116f": {
+            "cpuUs": 91.29,
+            "wallUs": 98.41,
+            "footprintMiB": 44.63,
+            "interruptWakesPerBurst": 1.0,
+            "sampledBurstReadsAndWrites": [
+              259,
+              8
+            ]
+          },
+          "candidate": {
+            "cpuUs": 90.64,
+            "wallUs": 107.66,
+            "footprintMiB": 44.52,
+            "interruptWakesPerBurst": 1.0,
+            "sampledBurstReadsAndWrites": [
+              259,
+              8
+            ]
+          }
+        },
+        "lowerCpuInPairs": 6
+      },
+      "1-unicode": {
+        "pairs": 10,
+        "versions": {
+          "v2.1.41": {
+            "cpuUs": 130.3,
+            "wallUs": 161.04,
+            "footprintMiB": 49.27,
+            "interruptWakesPerBurst": 1.0,
+            "sampledBurstReadsAndWrites": [
+              259,
+              8
+            ]
+          },
+          "5700116f": {
+            "cpuUs": 106.4,
+            "wallUs": 118.39,
+            "footprintMiB": 50.43,
+            "interruptWakesPerBurst": 1.0,
+            "sampledBurstReadsAndWrites": [
+              259,
+              8
+            ]
+          },
+          "candidate": {
+            "cpuUs": 113.26,
+            "wallUs": 99.68,
+            "footprintMiB": 50.06,
+            "interruptWakesPerBurst": 1.0,
+            "sampledBurstReadsAndWrites": [
+              259,
+              8
+            ]
+          }
+        },
+        "lowerCpuInPairs": 4
+      },
+      "16-unicode": {
+        "pairs": 10,
+        "versions": {
+          "v2.1.41": {
+            "cpuUs": 136.86,
+            "wallUs": 161.88,
+            "footprintMiB": 52.42,
+            "interruptWakesPerBurst": 1.0,
+            "sampledBurstReadsAndWrites": [
+              259,
+              8
+            ]
+          },
+          "5700116f": {
+            "cpuUs": 140.34,
+            "wallUs": 157.32,
+            "footprintMiB": 53.97,
+            "interruptWakesPerBurst": 1.0,
+            "sampledBurstReadsAndWrites": [
+              259,
+              8
+            ]
+          },
+          "candidate": {
+            "cpuUs": 152.14,
+            "wallUs": 159.64,
+            "footprintMiB": 53.44,
+            "interruptWakesPerBurst": 1.0,
+            "sampledBurstReadsAndWrites": [
+              259,
+              8
+            ]
+          }
+        },
+        "lowerCpuInPairs": 3
+      },
+      "64-plain": {
+        "pairs": 10,
+        "versions": {
+          "v2.1.41": {
+            "cpuUs": 311.9,
+            "wallUs": 317.17,
+            "footprintMiB": 58.87,
+            "interruptWakesPerBurst": 1.0,
+            "sampledBurstReadsAndWrites": [
+              259,
+              8
+            ]
+          },
+          "5700116f": {
+            "cpuUs": 282.4,
+            "wallUs": 310.18,
+            "footprintMiB": 60.3,
+            "interruptWakesPerBurst": 1.0,
+            "sampledBurstReadsAndWrites": [
+              259,
+              8
+            ]
+          },
+          "candidate": {
+            "cpuUs": 272.69,
+            "wallUs": 259.58,
+            "footprintMiB": 59.83,
+            "interruptWakesPerBurst": 1.0,
+            "sampledBurstReadsAndWrites": [
+              259,
+              8
+            ]
+          }
+        },
+        "lowerCpuInPairs": 6
+      },
+      "100-plain": {
+        "pairs": 10,
+        "versions": {
+          "v2.1.41": {
+            "cpuUs": 276.14,
+            "wallUs": 294.02,
+            "footprintMiB": 70.59,
+            "interruptWakesPerBurst": 1.0,
+            "sampledBurstReadsAndWrites": [
+              259,
+              8
+            ]
+          },
+          "5700116f": {
+            "cpuUs": 249.39,
+            "wallUs": 264.39,
+            "footprintMiB": 72.69,
+            "interruptWakesPerBurst": 1.0,
+            "sampledBurstReadsAndWrites": [
+              259,
+              8
+            ]
+          },
+          "candidate": {
+            "cpuUs": 249.55,
+            "wallUs": 263.08,
+            "footprintMiB": 72.29,
+            "interruptWakesPerBurst": 1.0,
+            "sampledBurstReadsAndWrites": [
+              259,
+              8
+            ]
+          }
+        },
+        "lowerCpuInPairs": 6
+      },
+      "100-unicode": {
+        "pairs": 10,
+        "versions": {
+          "v2.1.41": {
+            "cpuUs": 373.93,
+            "wallUs": 393.2,
+            "footprintMiB": 87.09,
+            "interruptWakesPerBurst": 1.0,
+            "sampledBurstReadsAndWrites": [
+              259,
+              8
+            ]
+          },
+          "5700116f": {
+            "cpuUs": 330.2,
+            "wallUs": 348.05,
+            "footprintMiB": 81.94,
+            "interruptWakesPerBurst": 1.0,
+            "sampledBurstReadsAndWrites": [
+              259,
+              8
+            ]
+          },
+          "candidate": {
+            "cpuUs": 329.23,
+            "wallUs": 344.26,
+            "footprintMiB": 81.89,
+            "interruptWakesPerBurst": 1.0,
+            "sampledBurstReadsAndWrites": [
+              259,
+              8
+            ]
+          }
+        },
+        "lowerCpuInPairs": 5
+      },
+      "100-unique": {
+        "pairs": 10,
+        "versions": {
+          "v2.1.41": {
+            "cpuUs": 392.69,
+            "wallUs": 408.62,
+            "footprintMiB": 96.95,
+            "interruptWakesPerBurst": 1.0,
+            "sampledBurstReadsAndWrites": [
+              259,
+              8
+            ]
+          },
+          "5700116f": {
+            "cpuUs": 457.17,
+            "wallUs": 515.42,
+            "footprintMiB": 90.62,
+            "interruptWakesPerBurst": 1.0,
+            "sampledBurstReadsAndWrites": [
+              259,
+              8
+            ]
+          },
+          "candidate": {
+            "cpuUs": 509.4,
+            "wallUs": 611.73,
+            "footprintMiB": 92.74,
+            "interruptWakesPerBurst": 1.0,
+            "sampledBurstReadsAndWrites": [
+              259,
+              8
+            ]
+          }
+        },
+        "lowerCpuInPairs": 2
+      },
+      "100-changed": {
+        "pairs": 10,
+        "versions": {
+          "v2.1.41": {
+            "cpuUs": 650.04,
+            "wallUs": 701.72,
+            "footprintMiB": 106.57,
+            "interruptWakesPerBurst": 1.0,
+            "sampledBurstReadsAndWrites": [
+              643,
+              72
+            ]
+          },
+          "5700116f": {
+            "cpuUs": 589.1,
+            "wallUs": 596.34,
+            "footprintMiB": 106.73,
+            "interruptWakesPerBurst": 1.0,
+            "sampledBurstReadsAndWrites": [
+              515,
+              72
+            ]
+          },
+          "candidate": {
+            "cpuUs": 565.76,
+            "wallUs": 598.25,
+            "footprintMiB": 108.09,
+            "interruptWakesPerBurst": 1.0,
+            "sampledBurstReadsAndWrites": [
+              515,
+              72
+            ]
+          }
+        },
+        "lowerCpuInPairs": 7
+      }
+    },
+    "isolatedNormalization": "Standalone workerd calls to the same product sanitizer; 4096 normalized report objects per sample and ten samples per version. Input type, number, shape and Unicode vary by dataset.",
+    "isolatedNormalizationMedianUs": {
+      "1-unicode": {
+        "v2.1.41": 0.99,
+        "5700116f": 1.04,
+        "candidate": 1.03
+      },
+      "16-unicode": {
+        "v2.1.41": 6.08,
+        "5700116f": 5.54,
+        "candidate": 4.05
+      },
+      "100-common": {
+        "v2.1.41": 16.66,
+        "5700116f": 19.22,
+        "candidate": 11.88
+      },
+      "100-unicode": {
+        "v2.1.41": 20.74,
+        "5700116f": 23.82,
+        "candidate": 16.98
+      },
+      "100-unique": {
+        "v2.1.41": 19.98,
+        "5700116f": 22.47,
+        "candidate": 20.15
+      }
+    },
+    "longerActualAndKernel": "Ten interleaved comparisons per scenario; each sample has 192 successful full POSTs plus 4096 independent function calls. The candidate column in this original experiment describes the unshipped first-provider-label alternative. The final product column is a99484db.",
+    "longerMedianUs": {
+      "1-unicode": {
+        "5700116f": {
+          "sanitize": 0.51,
+          "post": 57.32
+        },
+        "a99484db": {
+          "sanitize": 0.62,
+          "post": 55.43
+        },
+        "candidate": {
+          "sanitize": 0.64,
+          "post": 56.13
+        },
+        "candidateColumnMeaning": "Unshipped first-provider label prototype"
+      },
+      "16-unicode": {
+        "5700116f": {
+          "sanitize": 3.6,
+          "post": 98.23
+        },
+        "a99484db": {
+          "sanitize": 2.96,
+          "post": 95.13
+        },
+        "candidate": {
+          "sanitize": 2.98,
+          "post": 95.58
+        },
+        "candidateColumnMeaning": "Unshipped first-provider label prototype"
+      },
+      "100-common": {
+        "5700116f": {
+          "sanitize": 15.75,
+          "post": 208.79
+        },
+        "a99484db": {
+          "sanitize": 11.33,
+          "post": 207.08
+        },
+        "candidate": {
+          "sanitize": 11.95,
+          "post": 202.67
+        },
+        "candidateColumnMeaning": "Unshipped first-provider label prototype"
+      },
+      "100-unicode": {
+        "5700116f": {
+          "sanitize": 19.84,
+          "post": 301.02
+        },
+        "a99484db": {
+          "sanitize": 16.18,
+          "post": 292.21
+        },
+        "candidate": {
+          "sanitize": 16.23,
+          "post": 287.82
+        },
+        "candidateColumnMeaning": "Unshipped first-provider label prototype"
+      },
+      "100-unique": {
+        "5700116f": {
+          "sanitize": 18.08,
+          "post": 288.82
+        },
+        "a99484db": {
+          "sanitize": 18.49,
+          "post": 290.54
+        },
+        "candidate": {
+          "sanitize": 17.4,
+          "post": 296.28
+        },
+        "candidateColumnMeaning": "Unshipped first-provider label prototype"
+      }
+    },
+    "decision": "Keep the per-report cache of the previous label at each supported window position. The alternative first-provider projection improved the unique-label isolated loop but did not reduce its whole-request CPU. Neither one-provider normalization nor every type of desktop POST showed a general improvement. Public request latency, including SQL and other earlier migrations, must be distinguished from the isolated sanitizer."
+  },
+  "formalHarness": {
+    "run": "run-da00ceee50de43a6ae05fa41825fdd15",
+    "decision": "INCONCLUSIVE",
+    "remainingEvidence": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ],
+    "actualIndependentReport": "Separate from the controller review-import schema."
+  },
+  "rawHash": {
+    "final-product.patch": "f7267b9ef6d7f30a8cee8b5d8465d3f010f9e390ed8ec513c430d449422ae754",
+    "packet-final.json": "a983c9de20a0f8f3de3e5852801c0081939b0dcab31fd6bff1d227d613bdab0b",
+    "workerd-final.json": "7590332b4202b16ef4effdedf80170d5d03e90427f669fb8ef52ee83feec740b",
+    "policy-final.json": "da65225095e76fd409d3590cbaf50854352b59faff34552875b5dbf6668f2255",
+    "first-cost.json": "fda7c0c71724f373b2070ed554e171ec22419e5e2ab1d6236ffe722301b06b71",
+    "labels-cost.json": "b79e0c4573afe9a119c2b124ab09ffee5034268de8be3b3a3528383899c0602f",
+    "focused-cost.json": "c00b9d65bfc8a708e123c2f60f0eeade6bbd4562ce1d46c66a69f2bb07044a1b",
+    "final-cost.json": "afc80dd9a3ab58b93fe7114abbae825b282b4bc660c3929b2c708b8ccce813c7",
+    "kernel-final.json": "fb2ef95bea9853f046a11b2d15cd764db1da65707d39159b6c7813e71878d0ac",
+    "independent-final.json": "e40098993821dd3eba2f7c85aee694945e775fdfac503973a9d45caa71914424",
+    "first-provider-prototype.patch": "c2a7d7ae9b9d393f4f58e6d42822a998fc152b49b95ca7f6c3f088bbca311088"
+  }
+}
