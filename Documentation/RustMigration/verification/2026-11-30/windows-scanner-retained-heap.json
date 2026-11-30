@@ -1,0 +1,982 @@
+{
+  "product": "3b3137869a58e95a8f5881691584180fc051c00b",
+  "qa": "b1cb10947b6594bf1ee16f33a20398d2471853fd",
+  "packetDigest": "4ddc9616678e86faad2bda3b58f2c7257b20fd169f2a54ef34946d9966808a82",
+  "packetSha256": "56c925e0cb4b247481bd6bde9a7d6453170ccd96eb2c6de053b6682fa8e92dd2",
+  "gate": {
+    "decision": "INCONCLUSIVE",
+    "operatorAttestation": false,
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "independentPeer": {
+    "sha256": "73f2b2b4ecd4b7133b58cb5dddcc63c501c77785a9836b56e2dd0968214c170b",
+    "reviewer": "relay_arch independent local context",
+    "coverage": {
+      "actualSources": "Synthetic Codex and Claude disk files through actual UsageScanner.ScanAsync and real parser; 97 unique records per nonempty scan. Distinct filenames carry identical or conflicting revisions. Existing public, preceding and final .NET 10 assemblies are tested with the same consumer and the same synthetic key.",
+      "stagesPerBuild": 14,
+      "stages": [
+        "identical duplicates",
+        "one source invalidated with replacement revision",
+        "third independent disk copy",
+        "original deleted",
+        "truncated source and invalidation of every file",
+        "empty scan",
+        "source rediscovered"
+      ],
+      "fullGc": "At each stage a returned List remains strongly reachable while two compacting blocking gen-2 collections run. A second ScanAsync must return a distinct list with the same complete event values, offset-preserving timestamp, sessions, period snapshot, count, and status. Clearing or replacing the returned elements cannot affect the following scan. No runtime counters or compaction settings were changed.",
+      "originalAndMixed": [
+        {
+          "provider": "claude",
+          "label": "identical",
+          "before": false,
+          "after": false,
+          "strong": true,
+          "currentStrong": true
+        },
+        {
+          "provider": "claude",
+          "label": "revised",
+          "before": true,
+          "after": false,
+          "strong": false,
+          "currentStrong": false
+        },
+        {
+          "provider": "claude",
+          "label": "third copy",
+          "before": true,
+          "after": false,
+          "strong": false,
+          "currentStrong": false
+        },
+        {
+          "provider": "claude",
+          "label": "original removed",
+          "before": true,
+          "after": false,
+          "strong": false,
+          "currentStrong": false
+        },
+        {
+          "provider": "claude",
+          "label": "truncated",
+          "before": false,
+          "after": false,
+          "strong": true,
+          "currentStrong": true
+        },
+        {
+          "provider": "claude",
+          "label": "empty",
+          "before": false,
+          "after": false,
+          "strong": true,
+          "currentStrong": true
+        },
+        {
+          "provider": "claude",
+          "label": "rediscovered",
+          "before": false,
+          "after": false,
+          "strong": true,
+          "currentStrong": true
+        },
+        {
+          "provider": "codex",
+          "label": "identical",
+          "before": false,
+          "after": false,
+          "strong": true,
+          "currentStrong": true
+        },
+        {
+          "provider": "codex",
+          "label": "revised",
+          "before": false,
+          "after": false,
+          "strong": true,
+          "currentStrong": true
+        },
+        {
+          "provider": "codex",
+          "label": "third copy",
+          "before": false,
+          "after": false,
+          "strong": true,
+          "currentStrong": true
+        },
+        {
+          "provider": "codex",
+          "label": "original removed",
+          "before": false,
+          "after": false,
+          "strong": true,
+          "currentStrong": true
+        },
+        {
+          "provider": "codex",
+          "label": "truncated",
+          "before": false,
+          "after": false,
+          "strong": true,
+          "currentStrong": true
+        },
+        {
+          "provider": "codex",
+          "label": "empty",
+          "before": false,
+          "after": false,
+          "strong": true,
+          "currentStrong": true
+        },
+        {
+          "provider": "codex",
+          "label": "rediscovered",
+          "before": false,
+          "after": false,
+          "strong": true,
+          "currentStrong": true
+        }
+      ],
+      "mixedWeakArraysBeforeAndAfter": [
+        [
+          "claude",
+          "revised",
+          true,
+          false
+        ],
+        [
+          "claude",
+          "third copy",
+          true,
+          false
+        ],
+        [
+          "claude",
+          "original removed",
+          true,
+          false
+        ]
+      ],
+      "publicCallsPerBuild": 4096,
+      "publicReturnedDistinctObjectsOnEveryCall": true,
+      "publicMergeExactDataHash": "7FB14966CCF212D302F64C4B27D94E50FD01D6E25FCC8BAF76F8298C41E47480",
+      "directCandidateInternalOwnership": {
+        "first": 590,
+        "next": 256,
+        "synthesized": 3250,
+        "allResultsExactlyEqualToPublicMergeIncludingTimestampOffset": true
+      },
+      "codexMergeOwnedFirstInFiveDirectedCases": [
+        true,
+        false,
+        false,
+        false,
+        true
+      ],
+      "fingerprints": "Each side reported identical executable scan observations for all 14 stages. The equivalent-duplicates and synthesized arrays were inspected through reflection in the candidate. The Codex side covers changed cache-write, repair and pricing metadata through the actual merge helper; this particular file fixture retained original Codex records."
+    }
+  },
+  "local": {
+    "platform": "macOS arm64 .NET 10, production Windows UsageScanner with native Rust bridge",
+    "sideMeanings": {
+      "beforeScanCache": "Scanner immediately before the Rust duplicate merge",
+      "strongCache": "First Rust scanner implementation ecab6f33",
+      "conditionalCache": "3b313786"
+    },
+    "fieldReleaseMeasurement": "5 fresh processes for each version, provider and size. Release from clearing only the retained result while keeping entire scanner alive; measurement noise can be negative.",
+    "fieldRelease": {
+      "beforeScanCache": {
+        "codex-2048": {
+          "samples": 5,
+          "releasedOnClearingFieldMedianBytes": -24,
+          "synthesizedAtReturn": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "synthesizedAfterFullCollection": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "claude-2048": {
+          "samples": 5,
+          "releasedOnClearingFieldMedianBytes": -24,
+          "synthesizedAtReturn": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "synthesizedAfterFullCollection": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "codex-8192": {
+          "samples": 5,
+          "releasedOnClearingFieldMedianBytes": -24,
+          "synthesizedAtReturn": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "synthesizedAfterFullCollection": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "claude-8192": {
+          "samples": 5,
+          "releasedOnClearingFieldMedianBytes": -24,
+          "synthesizedAtReturn": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "synthesizedAfterFullCollection": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "strongCache": {
+        "codex-2048": {
+          "samples": 5,
+          "releasedOnClearingFieldMedianBytes": 1064176,
+          "synthesizedAtReturn": [
+            2048,
+            2048,
+            2048,
+            2048,
+            2048
+          ],
+          "synthesizedAfterFullCollection": [
+            2048,
+            2048,
+            2048,
+            2048,
+            2048
+          ]
+        },
+        "claude-2048": {
+          "samples": 5,
+          "releasedOnClearingFieldMedianBytes": 311320,
+          "synthesizedAtReturn": [
+            2048,
+            2048,
+            2048,
+            2048,
+            2048
+          ],
+          "synthesizedAfterFullCollection": [
+            2048,
+            2048,
+            2048,
+            2048,
+            2048
+          ]
+        },
+        "codex-8192": {
+          "samples": 5,
+          "releasedOnClearingFieldMedianBytes": 4892792,
+          "synthesizedAtReturn": [
+            8192,
+            8192,
+            8192,
+            8192,
+            8192
+          ],
+          "synthesizedAfterFullCollection": [
+            8192,
+            8192,
+            8192,
+            8192,
+            8192
+          ]
+        },
+        "claude-8192": {
+          "samples": 5,
+          "releasedOnClearingFieldMedianBytes": 1245208,
+          "synthesizedAtReturn": [
+            8192,
+            8192,
+            8192,
+            8192,
+            8192
+          ],
+          "synthesizedAfterFullCollection": [
+            8192,
+            8192,
+            8192,
+            8192,
+            8192
+          ]
+        }
+      },
+      "conditionalCache": {
+        "codex-2048": {
+          "samples": 5,
+          "releasedOnClearingFieldMedianBytes": 16408,
+          "synthesizedAtReturn": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "synthesizedAfterFullCollection": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "claude-2048": {
+          "samples": 5,
+          "releasedOnClearingFieldMedianBytes": 6992,
+          "synthesizedAtReturn": [
+            2047,
+            2047,
+            2047,
+            2047,
+            2047
+          ],
+          "synthesizedAfterFullCollection": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "codex-8192": {
+          "samples": 5,
+          "releasedOnClearingFieldMedianBytes": 65608,
+          "synthesizedAtReturn": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "synthesizedAfterFullCollection": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "claude-8192": {
+          "samples": 5,
+          "releasedOnClearingFieldMedianBytes": 0,
+          "synthesizedAtReturn": [
+            8191,
+            8191,
+            8191,
+            8191,
+            8191
+          ],
+          "synthesizedAfterFullCollection": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "forcedCollectionAndWarmMeasurement": "6 interleaved processes per side and size. 6 samples for each window, per provider and process; elapsed includes the scanner call, forced GC outside timing.",
+    "refresh": {
+      "beforeScanCache": {
+        "codex-8": {
+          "afterForcedCollection": {
+            "measured": 36,
+            "medianUs": 150.3,
+            "medianAllocatedBytes": 10640.0
+          },
+          "warm": {
+            "measured": 36,
+            "medianUs": 97.7,
+            "medianAllocatedBytes": 10640.0
+          }
+        },
+        "claude-8": {
+          "afterForcedCollection": {
+            "measured": 36,
+            "medianUs": 165.9,
+            "medianAllocatedBytes": 10000.0
+          },
+          "warm": {
+            "measured": 36,
+            "medianUs": 106.85,
+            "medianAllocatedBytes": 10000.0
+          }
+        },
+        "codex-256": {
+          "afterForcedCollection": {
+            "measured": 36,
+            "medianUs": 303.70000000000005,
+            "medianAllocatedBytes": 176808.0
+          },
+          "warm": {
+            "measured": 36,
+            "medianUs": 319.79999999999995,
+            "medianAllocatedBytes": 176808.0
+          }
+        },
+        "claude-256": {
+          "afterForcedCollection": {
+            "measured": 36,
+            "medianUs": 407.85,
+            "medianAllocatedBytes": 106880.0
+          },
+          "warm": {
+            "measured": 36,
+            "medianUs": 407.35,
+            "medianAllocatedBytes": 106880.0
+          }
+        },
+        "codex-2048": {
+          "afterForcedCollection": {
+            "measured": 36,
+            "medianUs": 1637.2,
+            "medianAllocatedBytes": 1416672.0
+          },
+          "warm": {
+            "measured": 36,
+            "medianUs": 1827.6,
+            "medianAllocatedBytes": 1416672.0
+          }
+        },
+        "claude-2048": {
+          "afterForcedCollection": {
+            "measured": 36,
+            "medianUs": 2951.6499999999996,
+            "medianAllocatedBytes": 830648.0
+          },
+          "warm": {
+            "measured": 36,
+            "medianUs": 2218.65,
+            "medianAllocatedBytes": 830648.0
+          }
+        },
+        "codex-8192": {
+          "afterForcedCollection": {
+            "measured": 36,
+            "medianUs": 2671.1,
+            "medianAllocatedBytes": 5240552.0
+          },
+          "warm": {
+            "measured": 36,
+            "medianUs": 4290.049999999999,
+            "medianAllocatedBytes": 5240552.0
+          }
+        },
+        "claude-8192": {
+          "afterForcedCollection": {
+            "measured": 36,
+            "medianUs": 7556.1,
+            "medianAllocatedBytes": 3016152.0
+          },
+          "warm": {
+            "measured": 36,
+            "medianUs": 7854.1,
+            "medianAllocatedBytes": 3016152.0
+          }
+        }
+      },
+      "strongCache": {
+        "codex-8": {
+          "afterForcedCollection": {
+            "measured": 36,
+            "medianUs": 182.7,
+            "medianAllocatedBytes": 5088.0
+          },
+          "warm": {
+            "measured": 36,
+            "medianUs": 84.0,
+            "medianAllocatedBytes": 5088.0
+          }
+        },
+        "claude-8": {
+          "afterForcedCollection": {
+            "measured": 36,
+            "medianUs": 124.55,
+            "medianAllocatedBytes": 6624.0
+          },
+          "warm": {
+            "measured": 36,
+            "medianUs": 99.15,
+            "medianAllocatedBytes": 6624.0
+          }
+        },
+        "codex-256": {
+          "afterForcedCollection": {
+            "measured": 36,
+            "medianUs": 150.64999999999998,
+            "medianAllocatedBytes": 7096.0
+          },
+          "warm": {
+            "measured": 36,
+            "medianUs": 72.3,
+            "medianAllocatedBytes": 7096.0
+          }
+        },
+        "claude-256": {
+          "afterForcedCollection": {
+            "measured": 36,
+            "medianUs": 246.35,
+            "medianAllocatedBytes": 10752.0
+          },
+          "warm": {
+            "measured": 36,
+            "medianUs": 158.65,
+            "medianAllocatedBytes": 10752.0
+          }
+        },
+        "codex-2048": {
+          "afterForcedCollection": {
+            "measured": 36,
+            "medianUs": 408.4,
+            "medianAllocatedBytes": 21440.0
+          },
+          "warm": {
+            "measured": 36,
+            "medianUs": 117.1,
+            "medianAllocatedBytes": 21440.0
+          }
+        },
+        "claude-2048": {
+          "afterForcedCollection": {
+            "measured": 36,
+            "medianUs": 924.3,
+            "medianAllocatedBytes": 25088.0
+          },
+          "warm": {
+            "measured": 36,
+            "medianUs": 612.7,
+            "medianAllocatedBytes": 25088.0
+          }
+        },
+        "codex-8192": {
+          "afterForcedCollection": {
+            "measured": 36,
+            "medianUs": 332.95,
+            "medianAllocatedBytes": 70592.0
+          },
+          "warm": {
+            "measured": 36,
+            "medianUs": 198.8,
+            "medianAllocatedBytes": 70592.0
+          }
+        },
+        "claude-8192": {
+          "afterForcedCollection": {
+            "measured": 36,
+            "medianUs": 1353.1,
+            "medianAllocatedBytes": 205336.0
+          },
+          "warm": {
+            "measured": 36,
+            "medianUs": 806.9,
+            "medianAllocatedBytes": 205336.0
+          }
+        }
+      },
+      "conditionalCache": {
+        "codex-8": {
+          "afterForcedCollection": {
+            "measured": 36,
+            "medianUs": 176.65,
+            "medianAllocatedBytes": 5088.0
+          },
+          "warm": {
+            "measured": 36,
+            "medianUs": 67.15,
+            "medianAllocatedBytes": 5088.0
+          }
+        },
+        "claude-8": {
+          "afterForcedCollection": {
+            "measured": 36,
+            "medianUs": 191.39999999999998,
+            "medianAllocatedBytes": 10008.0
+          },
+          "warm": {
+            "measured": 36,
+            "medianUs": 93.94999999999999,
+            "medianAllocatedBytes": 6624.0
+          }
+        },
+        "codex-256": {
+          "afterForcedCollection": {
+            "measured": 36,
+            "medianUs": 166.6,
+            "medianAllocatedBytes": 7096.0
+          },
+          "warm": {
+            "measured": 36,
+            "medianUs": 53.3,
+            "medianAllocatedBytes": 7096.0
+          }
+        },
+        "claude-256": {
+          "afterForcedCollection": {
+            "measured": 36,
+            "medianUs": 406.35,
+            "medianAllocatedBytes": 108864.0
+          },
+          "warm": {
+            "measured": 36,
+            "medianUs": 114.1,
+            "medianAllocatedBytes": 10752.0
+          }
+        },
+        "codex-2048": {
+          "afterForcedCollection": {
+            "measured": 36,
+            "medianUs": 464.25,
+            "medianAllocatedBytes": 21440.0
+          },
+          "warm": {
+            "measured": 36,
+            "medianUs": 228.14999999999998,
+            "medianAllocatedBytes": 21440.0
+          }
+        },
+        "claude-2048": {
+          "afterForcedCollection": {
+            "measured": 36,
+            "medianUs": 2095.1,
+            "medianAllocatedBytes": 846960.0
+          },
+          "warm": {
+            "measured": 36,
+            "medianUs": 571.8,
+            "medianAllocatedBytes": 25088.0
+          }
+        },
+        "codex-8192": {
+          "afterForcedCollection": {
+            "measured": 36,
+            "medianUs": 386.55,
+            "medianAllocatedBytes": 70592.0
+          },
+          "warm": {
+            "measured": 36,
+            "medianUs": 136.8,
+            "medianAllocatedBytes": 70592.0
+          }
+        },
+        "claude-8192": {
+          "afterForcedCollection": {
+            "measured": 36,
+            "medianUs": 3500.3,
+            "medianAllocatedBytes": 3081616.0
+          },
+          "warm": {
+            "measured": 36,
+            "medianUs": 534.55,
+            "medianAllocatedBytes": 205336.0
+          }
+        }
+      }
+    },
+    "localInputs": {
+      "projection-results-hybrid.json": "d94e37a812eb86d52f52467f7948c88605e03dfcd2d92d5fac154572d1ac6607",
+      "collected-results-hybrid.json": "fdcf0b9117f30355bab8a1f14c5287bfdb3236dcbc18969779c68bd6101b2306"
+    }
+  },
+  "windows": {
+    "run": 46344361733,
+    "sha": "fefe607e50a415e2e72d7c15b2c3cfab482bde88",
+    "wholeManagedHeapDefinition": "Per process GC.GetTotalMemory(true) difference before and after first scanner call; scanner stays alive and caller drops its result. Six more calls per provider per process, each immediately after a full blocking compacting gen-2 collection. This is a full managed heap delta.",
+    "platforms": {
+      "x64": {
+        "artifact": {
+          "id": 15344012719,
+          "name": "windows-x64-usage-merge",
+          "digest": "sha256:bda39bb99e7bddfd1c26f3a84239f715190565a5544cfbc9a04242fecc587353",
+          "size_in_bytes": 4817
+        },
+        "sha256": "02075f34447b55a8d47c65b059267bf8def0dfc887ae4c959ce4c05ad59af336",
+        "heapTrials": {
+          "public": {
+            "codex": {
+              "trials": 3,
+              "measuredScans": 18,
+              "retainedManagedBytes": [
+                7696136,
+                7696136,
+                7696136
+              ],
+              "medianRetainedManagedBytes": 7696136,
+              "medianPostGcScanUs": 5214.95,
+              "medianPostGcScanAllocatedBytes": 5240768.0
+            },
+            "claude": {
+              "trials": 3,
+              "measuredScans": 18,
+              "retainedManagedBytes": [
+                18155944,
+                18168232,
+                18155944
+              ],
+              "medianRetainedManagedBytes": 18155944,
+              "medianPostGcScanUs": 11082.65,
+              "medianPostGcScanAllocatedBytes": 3036392.0
+            }
+          },
+          "candidate": {
+            "codex": {
+              "trials": 3,
+              "measuredScans": 18,
+              "retainedManagedBytes": [
+                7778552,
+                7778552,
+                7778552
+              ],
+              "medianRetainedManagedBytes": 7778552,
+              "medianPostGcScanUs": 690.75,
+              "medianPostGcScanAllocatedBytes": 69968.0
+            },
+            "claude": {
+              "trials": 3,
+              "measuredScans": 18,
+              "retainedManagedBytes": [
+                18156368,
+                18156368,
+                18156368
+              ],
+              "medianRetainedManagedBytes": 18156368,
+              "medianPostGcScanUs": 6172.5,
+              "medianPostGcScanAllocatedBytes": 3080992.0
+            }
+          }
+        },
+        "diskStages": 21,
+        "revisions": [
+          {
+            "revisions": 16384,
+            "digest": "E642E5B1C5C01A326F3955EC096A9056DC9F721FF8D7248638C8716C36220954"
+          }
+        ],
+        "crossOpenedHistories": [
+          {
+            "provider": "codex",
+            "events": "7A3E16872EF104C9433FEA048E26132EC54F43DCF5C45ADA6EED0259CD46DA0A",
+            "sessions": "A443C70C4FC68F46A7D4DCFDB949C316BD957F1FBA3F32ADA6272E900703E0D4"
+          },
+          {
+            "provider": "claude",
+            "events": "22BD7671B2D4649940526B0B056A7A54AAB0104743F5D5D990BB6A91A7379569",
+            "sessions": "0EC882609F594A2F39EC947F2F28607707DDC6B0984E7D5E9112A6E3DB79D6DC"
+          }
+        ],
+        "medians": {
+          "public": {
+            "codex": {
+              "first": {
+                "elapsed": 207778,
+                "bytes": 16376512
+              },
+              "cached": {
+                "elapsed": 2243.05,
+                "bytes": 1416664.0
+              }
+            },
+            "claude": {
+              "first": {
+                "elapsed": 173003.6,
+                "bytes": 14926488
+              },
+              "cached": {
+                "elapsed": 3250.8500000000004,
+                "bytes": 876512.0
+              }
+            }
+          },
+          "candidate": {
+            "codex": {
+              "first": {
+                "elapsed": 175743,
+                "bytes": 15037944
+              },
+              "cached": {
+                "elapsed": 471.15,
+                "bytes": 20600.0
+              }
+            },
+            "claude": {
+              "first": {
+                "elapsed": 84581.4,
+                "bytes": 11787368
+              },
+              "cached": {
+                "elapsed": 710.1500000000001,
+                "bytes": 24240.0
+              }
+            }
+          }
+        }
+      },
+      "arm64": {
+        "artifact": {
+          "id": 15342984533,
+          "name": "windows-arm64-usage-merge",
+          "digest": "sha256:82a19b841a87bfc13bad4eae1cf395604dd003ae230ebf5da42a7d9e4e7c9a54",
+          "size_in_bytes": 4879
+        },
+        "sha256": "4f27b6d5f9621ca33a486c1c6e1d4cc50984afa7b55e2bb5cb6462ae0527fd3d",
+        "heapTrials": {
+          "public": {
+            "codex": {
+              "trials": 3,
+              "measuredScans": 18,
+              "retainedManagedBytes": [
+                7696480,
+                7696480,
+                7696480
+              ],
+              "medianRetainedManagedBytes": 7696480,
+              "medianPostGcScanUs": 5916.95,
+              "medianPostGcScanAllocatedBytes": 5240768.0
+            },
+            "claude": {
+              "trials": 3,
+              "measuredScans": 18,
+              "retainedManagedBytes": [
+                18155944,
+                18155944,
+                18155944
+              ],
+              "medianRetainedManagedBytes": 18155944,
+              "medianPostGcScanUs": 10499.0,
+              "medianPostGcScanAllocatedBytes": 3036392.0
+            }
+          },
+          "candidate": {
+            "codex": {
+              "trials": 3,
+              "measuredScans": 18,
+              "retainedManagedBytes": [
+                7778896,
+                7778896,
+                7778896
+              ],
+              "medianRetainedManagedBytes": 7778896,
+              "medianPostGcScanUs": 800.25,
+              "medianPostGcScanAllocatedBytes": 69968.0
+            },
+            "claude": {
+              "trials": 3,
+              "measuredScans": 18,
+              "retainedManagedBytes": [
+                18156368,
+                18156368,
+                18156368
+              ],
+              "medianRetainedManagedBytes": 18156368,
+              "medianPostGcScanUs": 4380.049999999999,
+              "medianPostGcScanAllocatedBytes": 3080992.0
+            }
+          }
+        },
+        "diskStages": 21,
+        "revisions": [
+          {
+            "revisions": 16384,
+            "digest": "E642E5B1C5C01A326F3955EC096A9056DC9F721FF8D7248638C8716C36220954"
+          }
+        ],
+        "crossOpenedHistories": [
+          {
+            "provider": "codex",
+            "events": "7A3E16872EF104C9433FEA048E26132EC54F43DCF5C45ADA6EED0259CD46DA0A",
+            "sessions": "A443C70C4FC68F46A7D4DCFDB949C316BD957F1FBA3F32ADA6272E900703E0D4"
+          },
+          {
+            "provider": "claude",
+            "events": "22BD7671B2D4649940526B0B056A7A54AAB0104743F5D5D990BB6A91A7379569",
+            "sessions": "0EC882609F594A2F39EC947F2F28607707DDC6B0984E7D5E9112A6E3DB79D6DC"
+          }
+        ],
+        "medians": {
+          "public": {
+            "codex": {
+              "first": {
+                "elapsed": 152709.2,
+                "bytes": 16378392
+              },
+              "cached": {
+                "elapsed": 1757.35,
+                "bytes": 1416664.0
+              }
+            },
+            "claude": {
+              "first": {
+                "elapsed": 126835,
+                "bytes": 14926664
+              },
+              "cached": {
+                "elapsed": 2874.4,
+                "bytes": 876512.0
+              }
+            }
+          },
+          "candidate": {
+            "codex": {
+              "first": {
+                "elapsed": 120180.5,
+                "bytes": 15039600
+              },
+              "cached": {
+                "elapsed": 618.3,
+                "bytes": 20600.0
+              }
+            },
+            "claude": {
+              "first": {
+                "elapsed": 75603.3,
+                "bytes": 11787768
+              },
+              "cached": {
+                "elapsed": 828.5,
+                "bytes": 24240.0
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "syntheticInput": "Three copied local usage sources at 8192 returned events per provider for retained heap. Whole-disk behavior comparison uses 21 scan phases, 16384 duplicate revision comparisons and SQLite cross-reopen."
+}
