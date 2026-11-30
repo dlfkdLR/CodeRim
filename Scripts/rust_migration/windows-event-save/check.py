@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 from session_writer import compare_session_writes
 from repair_marks import compare_repair_marks
+from event_upsert import compare_upserts
 import platform
 import sqlite3
 import statistics
@@ -62,6 +63,7 @@ def main():
                 "managed": build(work, "managed", ROOT, None), "rust": build(work, "rust", ROOT, library)}
         session_writes = compare_session_writes(work, bins, library, contents)
         repair_marks = compare_repair_marks(work, bins, contents)
+        upserts = compare_upserts(work, bins, contents)
         receipts = {}
         scenarios = [
             ("merge", ""), ("rebuild", ""), ("corrupt", "UPDATE events SET input=-901,output=-7"),
@@ -115,7 +117,8 @@ def main():
                                      for k in ("ns", "allocation")} for key, values in data.items()}})
         args.output.write_text(json.dumps({"arch": platform.machine(), "system": platform.system(),
             "librarySha256": hashlib.sha256(library.read_bytes()).hexdigest(),
-            "comparisons": receipts, "timings": summary, "sessionWrites": session_writes, "repairMarks": repair_marks}, indent=2) + "\n")
+            "comparisons": receipts, "timings": summary, "sessionWrites": session_writes, "repairMarks": repair_marks,
+            "eventUpserts": upserts}, indent=2) + "\n")
         print(f"{len(receipts)} durable write and rollback comparisons across three builds. Eight timed workloads.")
 
 

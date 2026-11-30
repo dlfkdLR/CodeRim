@@ -6,6 +6,11 @@ using CodeRim.Core.Services;
 using Microsoft.Data.Sqlite;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+if (args[1] == "event-upsert")
+{
+    Console.WriteLine(JsonSerializer.Serialize(EventUpsertContract.Run(args)));
+    return;
+}
 if (args[1] is "repair-marks" or "repair-cost")
 {
     Console.WriteLine(JsonSerializer.Serialize(RepairMarkContract.Run(args)));
