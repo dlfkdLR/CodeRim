@@ -48,6 +48,9 @@ typedef struct {
 } cr_mobile_catalog_result;
 cr_mobile_catalog_result cr_mobile_catalog_plan(const uint8_t *input, size_t length);
 void cr_mobile_catalog_free(cr_mobile_catalog_result plan);
+cr_mobile_catalog_span cr_mobile_refresh_clock_span(const uint8_t *input, size_t length, double decoded);
+double cr_mobile_refresh_clock(const uint8_t *previous, size_t previous_length, cr_mobile_catalog_span clock,
+                               const uint8_t *current, size_t length);
 /* One handle per snapshot HTTP task. Serialize all borrows. Append only borrows the given
    chunk. Take transfers ownership of the resulting bytes independently of the handle.
    Null bytes indicate an empty or unavailable body. Free nonnull bytes once with the

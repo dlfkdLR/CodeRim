@@ -21,6 +21,49 @@ public enum MobileRelayError: LocalizedError, Sendable {
     }
 }
 
+#if CODERIM_RUST_MOBILE_FROM_SOURCE
+/// Reuse an already decoded foreground response only after the new network body
+/// proves that the relay evaluation time is its sole change.
+private final class MobileSnapshotReads: @unchecked Sendable {
+    private typealias Entry = (bytes: Data, value: MobileSnapshotResponse, clock: cr_mobile_catalog_span)
+    private let lock = NSLock()
+    private var previous: Entry?
+
+    func read(_ data: Data) throws -> MobileSnapshotResponse {
+        guard (512...32_768).contains(data.count) else {
+            lock.withLock { previous = nil }
+            return try Self.decode(data)
+        }
+        let old = lock.withLock { previous }
+        if let old {
+            let seconds = old.bytes.withUnsafeBytes { before in
+                data.withUnsafeBytes { after in
+                    cr_mobile_refresh_clock(before.bindMemory(to: UInt8.self).baseAddress, before.count, old.clock,
+                                            after.bindMemory(to: UInt8.self).baseAddress, after.count)
+                }
+            }
+            if seconds.isFinite {
+                var updated = old.value
+                updated.state.evaluatedAt = seconds
+                return updated
+            }
+        }
+        let result = try Self.decode(data)
+        let clock = data.withUnsafeBytes { raw in
+            cr_mobile_refresh_clock_span(raw.bindMemory(to: UInt8.self).baseAddress, raw.count,
+                                         result.state.evaluatedAt ?? .nan)
+        }
+        lock.withLock { previous = clock.end > 0 ? (data, result, clock) : nil }
+        return result
+    }
+
+    private static func decode(_ data: Data) throws -> MobileSnapshotResponse {
+        if data.count >= 2048 { return try MobileRelayClient.decodeSnapshot(data) }
+        return try JSONDecoder().decode(MobileSnapshotResponse.self, from: data)
+    }
+}
+#endif
+
 /// Authentication never follows a redirect, including redirects to another HTTPS origin.
 private class MobileNoRedirect: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
     func urlSession(_ session: URLSession, task: URLSessionTask,
@@ -131,6 +174,9 @@ public protocol MobileRelayServing: Sendable {
 }
 
 public final class MobileRelayClient: MobileRelayServing, Sendable {
+    #if CODERIM_RUST_MOBILE_FROM_SOURCE
+    private let snapshotReads = MobileSnapshotReads()
+    #endif
     public let endpoint: URL
     // LiveActivityIntent creates a client for each tap. Reuse the app's ordinary connection so
     // opening a picker does not pay for a new DNS/TLS connection on every action.
@@ -232,8 +278,8 @@ public final class MobileRelayClient: MobileRelayServing, Sendable {
         #endif
         do {
             #if CODERIM_RUST_MOBILE_FROM_SOURCE
-            if Response.self == MobileSnapshotResponse.self, data.count >= 2048 {
-                return try Self.decodeSnapshot(data) as! Response
+            if Response.self == MobileSnapshotResponse.self {
+                return try snapshotReads.read(data) as! Response
             }
             #endif
             return try JSONDecoder().decode(Response.self, from: data)

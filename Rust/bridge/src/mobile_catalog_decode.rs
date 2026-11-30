@@ -7,6 +7,141 @@ unsafe extern "C" {
     fn memchr(bytes: *const u8, byte: c_int, count: usize) -> *const u8;
 }
 
+// Work only on an already-decoded snapshot, and keep at most one moderate response
+// per client. Tiny and very large bodies keep the ordinary decoder.
+const REFRESH_BODY_LIMIT: usize = 32 * 1024;
+
+fn refresh_seconds(field: &[u8]) -> Option<f64> {
+    let (seconds, fraction) = field
+        .iter()
+        .position(|&ch| ch == b'.')
+        .map_or((field, None), |dot| {
+            (&field[..dot], Some(&field[dot + 1..]))
+        });
+    if seconds.is_empty() || seconds.len() > 10 || (seconds.len() > 1 && seconds[0] == b'0') {
+        return None;
+    }
+    fn digits(bytes: &[u8]) -> Option<u64> {
+        bytes.iter().try_fold(0, |value, &ch| {
+            ch.is_ascii_digit()
+                .then(|| value * 10 + u64::from(ch - b'0'))
+        })
+    }
+    let whole = digits(seconds)?;
+    let millis = match fraction {
+        None => 0,
+        Some(f) if (1..=3).contains(&f.len()) => digits(f)? * [100, 10, 1][f.len() - 1],
+        _ => return None,
+    };
+    // Unix seconds from Date.now()/1000. This integer millisecond count is exact in a Double.
+    Some((whole * 1000 + millis) as f64 / 1000.0)
+}
+
+// The two markers have rare anchor bytes in an ordinary relay response. Darwin's
+// vectorized memchr skips whole provider lists between occurrences.
+fn find_marker(bytes: &[u8], marker: &[u8], anchor: usize) -> Option<usize> {
+    let mut cursor = anchor;
+    while cursor < bytes.len() {
+        let rest = &bytes[cursor..];
+        // SAFETY: memchr is bounded by rest and returns a pointer within it or null.
+        let found = unsafe { memchr(rest.as_ptr(), i32::from(marker[anchor]), rest.len()) };
+        if found.is_null() {
+            return None;
+        }
+        let position = cursor + unsafe { found.offset_from(rest.as_ptr()) } as usize;
+        let start = position - anchor;
+        if bytes[start..].starts_with(marker) {
+            return Some(start);
+        }
+        cursor = position + 1;
+    }
+    None
+}
+
+fn refresh_span(bytes: &[u8], decoded: f64) -> Option<Span> {
+    if !decoded.is_finite() {
+        return None;
+    }
+    // Codable already found state.evaluatedAt in this document. With no Unicode
+    // escapes, its ASCII property name must occur literally. A second occurrence
+    // (including in an unrelated object or string) makes the location ambiguous.
+    let key = br#""evaluatedAt""#;
+    let pos = find_marker(bytes, key, 10)? + key.len();
+    if bytes.get(pos) != Some(&b':')
+        || find_marker(&bytes[pos..], key, 10).is_some()
+        || find_marker(bytes, br"\u", 0).is_some()
+    {
+        return None;
+    }
+    let start = pos + 1;
+    let count = bytes
+        .get(start..)?
+        .iter()
+        .take_while(|b| b.is_ascii_digit() || **b == b'.')
+        .count();
+    let end = start + count;
+    if !matches!(bytes.get(end), Some(b',' | b'}'))
+        || refresh_seconds(&bytes[start..end])?.to_bits() != decoded.to_bits()
+    {
+        return None;
+    }
+    Some(Span {
+        start: start as u32,
+        end: end as u32,
+    })
+}
+
+/// # Safety
+/// The caller lends an initialized body already decoded as MobileSnapshotResponse
+/// and its state.evaluatedAt value. No pointers are retained.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cr_mobile_refresh_clock_span(
+    input: *const u8,
+    length: usize,
+    decoded: f64,
+) -> Span {
+    if input.is_null() || !(512..=REFRESH_BODY_LIMIT).contains(&length) {
+        return Span::default();
+    }
+    refresh_span(unsafe { slice::from_raw_parts(input, length) }, decoded).unwrap_or_default()
+}
+
+/// # Safety
+/// Both complete response spans are borrowed for this call. The range belongs to
+/// the previously decoded response. All bytes outside the replaced number must match.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cr_mobile_refresh_clock(
+    previous: *const u8,
+    old_len: usize,
+    span: Span,
+    current: *const u8,
+    len: usize,
+) -> f64 {
+    if previous.is_null()
+        || current.is_null()
+        || !(512..=REFRESH_BODY_LIMIT).contains(&old_len)
+        || !(512..=REFRESH_BODY_LIMIT).contains(&len)
+    {
+        return f64::NAN;
+    }
+    let (start, end) = (span.start as usize, span.end as usize);
+    if start == 0 || start >= end || end >= old_len {
+        return f64::NAN;
+    }
+    let Some(next_end) = len.checked_sub(old_len - end) else {
+        return f64::NAN;
+    };
+    if next_end <= start || next_end - start > 14 {
+        return f64::NAN;
+    }
+    let old = unsafe { slice::from_raw_parts(previous, old_len) };
+    let next = unsafe { slice::from_raw_parts(current, len) };
+    if old[..start] != next[..start] || old[end..] != next[next_end..] {
+        return f64::NAN;
+    }
+    refresh_seconds(&next[start..next_end]).unwrap_or(f64::NAN)
+}
+
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct Span {
