@@ -1,0 +1,242 @@
+{
+  "release": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "22b000b47a004d13394fc629691fa68bfd11692a",
+  "product": "1fd7d1937bb6e9417b8ddd256c7c650ac46e6a1e",
+  "qa": "5026b2563d997203e5967a0ed872faa72f50a69b",
+  "scope": "CodexStore.threads reads the columns present in the local Codex SQLite database, then queries the existing ordered and limited projection. Rust preserves NULL fallback, legacy timestamps, original text conversion and the partial prefix completed before a SQLite step error. Swift materializes the existing row model, supplies Unicode cleanup, and enriches titles and parent relationships. The catalog and its schema are opened for reading only.",
+  "actual": {
+    "versions": [
+      [
+        "arm64",
+        "public"
+      ],
+      [
+        "arm64",
+        "previous"
+      ],
+      [
+        "arm64",
+        "candidate"
+      ],
+      [
+        "arm64",
+        "fallback"
+      ],
+      [
+        "x86_64",
+        "public"
+      ],
+      [
+        "x86_64",
+        "previous"
+      ],
+      [
+        "x86_64",
+        "candidate"
+      ],
+      [
+        "x86_64",
+        "fallback"
+      ]
+    ],
+    "perExecutable": 258,
+    "rowsPerExecutable": 1584,
+    "fullRowDigest": "bce0301b317db3dfb72f65c1b71bc42e67413dcd331f1ae7ded493269ca6eaa6",
+    "eachRow": "16 public model fields incl both derived display labels and dates as reference-epoch bits",
+    "encodings": [
+      "UTF-8",
+      "UTF-16LE"
+    ]
+  },
+  "repositoryDifferential": "Each ISA: 280 project inputs, 14,705 rows, digest 0ae0a605ce2349cc1befaef7ed5a000e3aaf9c68e1a65e651e4cb4b6baa59413. Eight separate focused real XCTest driver executions passed.",
+  "abi": "1,765 ASan/UBSan assertions, 245 emitted rows per ISA: same connection, reentrant WAL writer, interrupted and failed steps, prepare/column denial and subsequent retry. Prepared statements finalized. Release bridge unit suite: 103 tests.",
+  "peer": {
+    "sha256": "382769c4bce932e1ef7f377ec27f379f2849d88e93c6cd46d760f485b57d9b54",
+    "queriesPerExecutable": 149,
+    "rowsPerExecutable": 3490,
+    "fieldsPerRow": 16,
+    "scope": "All eight live reader processes compared per mutation; synthetic UTF-16BE/WAL files, pending rename and delete behind WAL isolation, savepoint rollback and commit, views, desktop label changes and query signed limits."
+  },
+  "performance": {
+    "method": "Eleven alternating paired process-CPU samples over repeated complete CodexStore.threads calls on the same synthetic databases. Both readers included the desktop-title and parent observers.",
+    "results": [
+      {
+        "arch": "arm64",
+        "case": "empty",
+        "rows": 0,
+        "pairedRatio": 0.9921,
+        "medianUs": [
+          209.51,
+          213.26
+        ]
+      },
+      {
+        "arch": "x86_64",
+        "case": "empty",
+        "rows": 0,
+        "pairedRatio": 0.9863,
+        "medianUs": [
+          265.48,
+          268.19
+        ]
+      },
+      {
+        "arch": "arm64",
+        "case": "single ordinary",
+        "rows": 1,
+        "pairedRatio": 0.9664,
+        "medianUs": [
+          224.96,
+          217.42
+        ]
+      },
+      {
+        "arch": "x86_64",
+        "case": "single ordinary",
+        "rows": 1,
+        "pairedRatio": 0.9534,
+        "medianUs": [
+          338.66,
+          318.55
+        ]
+      },
+      {
+        "arch": "arm64",
+        "case": "six ordinary",
+        "rows": 6,
+        "pairedRatio": 1.0396,
+        "medianUs": [
+          305.87,
+          327.53
+        ]
+      },
+      {
+        "arch": "x86_64",
+        "case": "six ordinary",
+        "rows": 6,
+        "pairedRatio": 0.9766,
+        "medianUs": [
+          422.96,
+          443.9
+        ]
+      },
+      {
+        "arch": "arm64",
+        "case": "64 full",
+        "rows": 64,
+        "pairedRatio": 0.7421,
+        "medianUs": [
+          990.62,
+          666.81
+        ]
+      },
+      {
+        "arch": "x86_64",
+        "case": "64 full",
+        "rows": 64,
+        "pairedRatio": 0.7132,
+        "medianUs": [
+          1218.44,
+          912.06
+        ]
+      },
+      {
+        "arch": "arm64",
+        "case": "64 legacy",
+        "rows": 64,
+        "pairedRatio": 1.0017,
+        "medianUs": [
+          530.15,
+          537.55
+        ]
+      },
+      {
+        "arch": "x86_64",
+        "case": "64 legacy",
+        "rows": 64,
+        "pairedRatio": 0.9586,
+        "medianUs": [
+          744.95,
+          716.2
+        ]
+      },
+      {
+        "arch": "arm64",
+        "case": "mixed Unicode",
+        "rows": 64,
+        "pairedRatio": 0.8953,
+        "medianUs": [
+          977.33,
+          889.75
+        ]
+      },
+      {
+        "arch": "x86_64",
+        "case": "mixed Unicode",
+        "rows": 64,
+        "pairedRatio": 0.9127,
+        "medianUs": [
+          1501.42,
+          1338.33
+        ]
+      },
+      {
+        "arch": "arm64",
+        "case": "unbounded history",
+        "rows": 1200,
+        "pairedRatio": 0.6989,
+        "medianUs": [
+          6547.33,
+          4531.33
+        ]
+      },
+      {
+        "arch": "x86_64",
+        "case": "unbounded history",
+        "rows": 1200,
+        "pairedRatio": 0.6596,
+        "medianUs": [
+          11508.67,
+          7545.33
+        ]
+      }
+    ],
+    "limits": "The six-row ordinary ARM sample used 3.96% more CPU; 64 legacy rows were within 0.2% on ARM. Sixty-four modern and 1,200 unbounded rows benefited on each ISA. No general power, memory, physical Intel or GUI claim."
+  },
+  "normalRelease": {
+    "combined": "d05dff375510a9bea7e7e9103d2b60a348dab625",
+    "binaryBytes": 57175712,
+    "binarySHA256": "bfeba27a291e511f1305d272218d6f31409ecd307fcc2d91db4dd9f2fbc7f0b4",
+    "signature": "deep strict ad hoc",
+    "slices": [
+      "arm64",
+      "x86_64"
+    ],
+    "symbol": "_cr_read_local_thread_rows",
+    "test": "CodexActivityTests/testThreadCatalogUsesLegacyTimestampsAndNullTerminatedTokenText passed 1/1 in the normal project test build."
+  },
+  "formal": {
+    "run": "run-74d8756b31cf41e5864c2dc8e4f07137",
+    "packet": "7269f93a323cbfeadec7b27d963e7bb6c76a54e8c9d27277913d02911b720797",
+    "decision": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "evidenceSHA256": {
+    "product.patch": "94625018ea4ae64226adc6e8073b96ca3c5e5f5d724590eecdca6b222a464aec",
+    "actual.json": "1e0d3bdf08214b17fc89b0f88fa5c853bbe1e6c2c253e6d1db8fad7ea065ef82",
+    "c-arm64.log": "4613c335cff25b032695fea3ba83e24538b5b796e618914cca814f81f9c33dc5",
+    "c-x86_64.log": "4613c335cff25b032695fea3ba83e24538b5b796e618914cca814f81f9c33dc5",
+    "bench.json": "554847b609d5eae9e6fe1c5982ad8f83370b29e7c28fbb298dbf48b2b389c4be",
+    "independent.json": "382769c4bce932e1ef7f377ec27f379f2849d88e93c6cd46d760f485b57d9b54",
+    "unit-final.log": "2894d0d377891569df5ad48d816b3b1becacfe995d44d05beb880dd0423b0f08",
+    "project-arm64.log": "cc929665c820ef90b4340ea0909d66f94863fe2ac9635d0fa95e00b0c8adce10",
+    "project-x86_64.log": "d1ca98ba7cd6a45e715bd877fcc5a15aee7e85e7ced674b80fc4281d4614d8a9",
+    "integrated-package.log": "d488d76742b7b6037772ad02e04dbaaca6e388a4efa1bd0c4e2edf0a28bf0c03",
+    "integrated-tests.log": "614be2e03228a4407052ec6bf5d8e8e732930b565960b267ff001fd474c66737",
+    "gate.json": "7fa666e49d4d52249a5cb3046a13fd369d7d2949b6b9c2bab62cd62cd26cd4bb"
+  }
+}
