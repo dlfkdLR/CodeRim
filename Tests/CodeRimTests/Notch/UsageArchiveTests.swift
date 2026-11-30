@@ -74,4 +74,30 @@ final class NotchUsageArchiveTests: XCTestCase {
         archive.save(["codex": reading("codex", fetchedAt: now)])
         XCTAssertNil(archive.loadOwned()["codex"]?.accountIdentity)
     }
+
+    func testLaunchArchiveUsesReplacedPreferencesAndRejectsOneInvalidReading() throws {
+        let archive = UsageArchive(defaults: defaults)
+        let interval = Date(timeIntervalSinceReferenceDate: 60.125)
+        archive.save(["codex": reading("codex", fetchedAt: interval)], owners: ["codex": "first"])
+        let launch = archive.restore()
+        XCTAssertEqual(launch.readings["codex"]?.snapshot.accountIdentity, "first")
+
+        let secondWriter = UsageArchive(defaults: try XCTUnwrap(UserDefaults(suiteName: suite)))
+        secondWriter.save(["claude": reading("claude", fetchedAt: interval)], owners: ["claude": "second"])
+        let restored = archive.restore(reusing: launch)
+        XCTAssertEqual(Set(restored.readings.keys), ["claude"])
+        XCTAssertEqual(restored.readings["claude"]?.snapshot.accountIdentity, "second")
+        XCTAssertEqual(restored.readings["claude"]?.snapshot.glyph, .claude)
+        XCTAssertEqual(restored.readings["claude"]?.fetchedAt, interval)
+
+        let key = "notchLastGoodReadings"
+        let bytes = try XCTUnwrap(defaults.data(forKey: key))
+        let malformed = Data(bytes.dropLast()) + Data(",{}]".utf8)
+        defaults.set(malformed, forKey: key)
+        XCTAssertTrue(archive.restore(reusing: restored).readings.isEmpty)
+        XCTAssertEqual(defaults.data(forKey: key), malformed)
+        archive.forget("claude")
+        XCTAssertEqual(defaults.data(forKey: key), Data("[]".utf8))
+    }
+
 }
