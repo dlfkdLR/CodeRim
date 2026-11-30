@@ -461,5 +461,42 @@
     "rollback-child-final.json": "d8589cb441a36d35d7a166dd053b589fbe3c2e4ecec67319bedc8d2e0bc69428",
     "app-workload.json": "f16bf62e9f8cf6fb530ce2f7ba935a34db1013e52cef1b776197425d4636be03",
     "gate.json": "8a421bb48efe364a55ca81cae7358ce6602a9adfd0b21704db531b77dc6e155d"
+  },
+  "followUpSchemaCatalogComparison": {
+    "parent": "a093cc7a",
+    "fix": "99ea2df10b5c51d7b55e937484841de2c9d14a73",
+    "reproduction": "The unchanged permissions/rebuild fixture produced matching result, permissions, schema, and rows immediately after rebuilding and after rejecting a stale append. On the first accepted Claude append only sqlite_master.sql for claude_message_exclusions differed. Data rows, types and constraints matched. Reopening preserved the stored text.",
+    "beforeSql": {
+      "release": "CREATE TABLE claude_message_exclusions (\n    event_key TEXT PRIMARY KEY NOT NULL\n) WITHOUT ROWID",
+      "rust": "CREATE TABLE claude_message_exclusions(event_key TEXT PRIMARY KEY NOT NULL) WITHOUT ROWID"
+    },
+    "afterSql": "CREATE TABLE claude_message_exclusions (\n    event_key TEXT PRIMARY KEY NOT NULL\n) WITHOUT ROWID",
+    "fixBehavior": "The Rust import and exclusion maintenance paths now share the published CREATE TABLE statement. An existing table keeps its stored definition through CREATE TABLE IF NOT EXISTS.",
+    "evidence": {
+      "failingArchiveSha256": "140b78871df2a1b5d61eab5255b40e28e6e16c86591b9f920f0e89dbffcfa5ab",
+      "beforeRawDbs": {
+        "release": "6e1f222e09ae14280d6ec7ea88eff50a52d1c4294be1d9f78c2957b15034257a",
+        "rust": "737e80e343a4170b90d61ab326d826b9149c2f56473b976350025567c6cf0f9a"
+      },
+      "fixedRawDbs": {
+        "release": "a5dba5f7e3474bb15cc9ff431013fb40f2a445461818bd5690dac437f8e1c3ab",
+        "rust": "6005c3d002b68894bce9f6e995e0d4ba5ccf5de0d1ed5d95f826e6fbe1b07366"
+      },
+      "after": {
+        "permissions": [],
+        "stale": [],
+        "append-m-0": [],
+        "append-m-11": [],
+        "append-brand-new": [],
+        "reopen": []
+      },
+      "arm64NativeAndX8664Rosetta": {
+        "unmodifiedMaintenanceComparisonsPerArchitecture": 67,
+        "strengthenedSourceTransactionComparisonsPerArchitecture": 44,
+        "threeWaySourceDigest": "f2f194f992310c77973964662f599c8045ed84c703bcde49ffbb6b837941ad60"
+      },
+      "clippy": "passed with warnings denied",
+      "harnessPacket": "997d520af9a94fb1c6916e13ae5da200e3aecd620c9141341d42e8d2f2be5b83"
+    }
   }
 }
