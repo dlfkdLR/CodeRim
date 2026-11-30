@@ -1,0 +1,459 @@
+{
+  "subject": "Scheduled expiration of CodeRim-issued sessions, pairing offers, and orphaned computers in the default MobileRelay Worker. SQLite and the host retain the records and transactions.",
+  "baseline": "22895f0c09f21be105d6b637ef05d428f704cec2",
+  "product": "259000762b5315e6c115f4cfbf98b54a6a922a9f",
+  "qa": "707d81135f0ad6f1b9098f825510449ba3dd2fa2",
+  "release": "v2.1.41",
+  "nodeTests": 105,
+  "wasm": {
+    "totals": {
+      "native": 9216,
+      "compatibility": 16384,
+      "decisions": 25600,
+      "deadlines": 225
+    },
+    "uses": {
+      "retirement_action": 9216,
+      "next_retirement": 169
+    },
+    "moduleBytes": 9942,
+    "memoryBytes": 131072
+  },
+  "wasmBytesPrevious": 9720,
+  "workerd": {
+    "casesPerRevision": 66,
+    "maintenanceAndEndpointObservationsPerRevision": 396,
+    "registrationPostsPerRevision": 8,
+    "persistentDiskInstanceSequences": [
+      [
+        "release",
+        "previous",
+        "candidate"
+      ],
+      [
+        "candidate",
+        "previous",
+        "release"
+      ],
+      [
+        "candidate",
+        "candidate",
+        "candidate"
+      ]
+    ],
+    "restoreCasesAcrossThreeVersions": 36,
+    "restoreRestarts": 36,
+    "protectedCandidateCases": 12,
+    "checks": [
+      "QR retention and expiry, reported and unreported registrations, retained owner sequence, joined and orphan devices",
+      "mixed text and BLOB expiry affinity, invalid JSON, legacy sequence coercion, trigger-induced expiry between phases and failures with retry",
+      "three real SQLite version sequences, database integrity after process shutdown, aggregate rows",
+      "12 candidate device-id and session-id conflicts survived cleanup, disk reopen and replacement pairing with exact stored data; explicit owner-authorized device and account deletion cleared them",
+      "the previous and released versions discarded the broken device rows at cleanup in all 24 corresponding cases"
+    ]
+  },
+  "billing": {
+    "threeTablesWith1000FutureRowsEach": {
+      "alarmReadsPrevious": 5004,
+      "alarmReadsCandidate": 5004,
+      "readsNextExpiryPerCall": 2000
+    },
+    "threeTablesLastFourExpired": {
+      "alarmReadsPublicPreviousCandidate": [
+        8992,
+        8991,
+        7994
+      ],
+      "recordedWrites": [
+        26,
+        26,
+        26
+      ]
+    },
+    "probeOfOptionalExpiryIndexes": {
+      "firstBuildPer1000RowTable": {
+        "reads": 2007,
+        "writes": 1001
+      },
+      "additionalWritePerInsert": 1,
+      "shipped": false,
+      "reason": "Avoid permanent registration/renewal write amplification and an unbounded first-open index build."
+    },
+    "lastFourRemovedIn32RowTables": {
+      "alarmReadsPublicPreviousCandidate": [
+        280,
+        279,
+        250
+      ],
+      "recordedWrites": [
+        26,
+        26,
+        26
+      ]
+    }
+  },
+  "performance": {
+    "measurement": "Apple Silicon local workerd, actual Worker alarm handler or Fetch registration routes, SQLite-backed Durable Object; CPU via process rusage. Alternating order, two sets of fresh workers, 24 sequential requests per sample or 400 ms quiescence. Same synthetic epoch per set. Footprint is endpoint memory of the warmed process. No production traffic or battery measurement.",
+    "groups": {
+      "0-idle": {
+        "pairs": 10,
+        "samplesAtEachOfTwoWorkerStarts": 5,
+        "perVersion": {
+          "v2.1.41": {
+            "cpuMicrosecondsPerOperation": 0.0,
+            "wallMicrosecondsPerOperation": 402213.69,
+            "footprintMiB": 36.56,
+            "burstRowsReadAndWritten": null,
+            "interruptWakeupsPerBurstMedian": 0.0
+          },
+          "22895f0c": {
+            "cpuMicrosecondsPerOperation": 0.0,
+            "wallMicrosecondsPerOperation": 402300.44,
+            "footprintMiB": 36.98,
+            "burstRowsReadAndWritten": null,
+            "interruptWakeupsPerBurstMedian": 0.0
+          },
+          "candidate": {
+            "cpuMicrosecondsPerOperation": 0.0,
+            "wallMicrosecondsPerOperation": 402224.46,
+            "footprintMiB": 36.91,
+            "burstRowsReadAndWritten": null,
+            "interruptWakeupsPerBurstMedian": 0.0
+          }
+        },
+        "candidateLowerCpuThanPrevious": 0
+      },
+      "1-alarm": {
+        "pairs": 10,
+        "samplesAtEachOfTwoWorkerStarts": 5,
+        "perVersion": {
+          "v2.1.41": {
+            "cpuMicrosecondsPerOperation": 49.81,
+            "wallMicrosecondsPerOperation": 71.21,
+            "footprintMiB": 38.77,
+            "burstRowsReadAndWritten": [
+              218,
+              4
+            ],
+            "interruptWakeupsPerBurstMedian": 1.0
+          },
+          "22895f0c": {
+            "cpuMicrosecondsPerOperation": 54.68,
+            "wallMicrosecondsPerOperation": 79.85,
+            "footprintMiB": 39.37,
+            "burstRowsReadAndWritten": [
+              194,
+              4
+            ],
+            "interruptWakeupsPerBurstMedian": 1.0
+          },
+          "candidate": {
+            "cpuMicrosecondsPerOperation": 49.05,
+            "wallMicrosecondsPerOperation": 72.95,
+            "footprintMiB": 39.19,
+            "burstRowsReadAndWritten": [
+              194,
+              4
+            ],
+            "interruptWakeupsPerBurstMedian": 1.0
+          }
+        },
+        "candidateLowerCpuThanPrevious": 5
+      },
+      "1-account": {
+        "pairs": 10,
+        "samplesAtEachOfTwoWorkerStarts": 5,
+        "perVersion": {
+          "v2.1.41": {
+            "cpuMicrosecondsPerOperation": 193.1,
+            "wallMicrosecondsPerOperation": 227.75,
+            "footprintMiB": 41.59,
+            "burstRowsReadAndWritten": [
+              357,
+              186
+            ],
+            "interruptWakeupsPerBurstMedian": 1.0
+          },
+          "22895f0c": {
+            "cpuMicrosecondsPerOperation": 184.45,
+            "wallMicrosecondsPerOperation": 237.11,
+            "footprintMiB": 42.67,
+            "burstRowsReadAndWritten": [
+              357,
+              186
+            ],
+            "interruptWakeupsPerBurstMedian": 1.0
+          },
+          "candidate": {
+            "cpuMicrosecondsPerOperation": 176.4,
+            "wallMicrosecondsPerOperation": 211.62,
+            "footprintMiB": 42.29,
+            "burstRowsReadAndWritten": [
+              357,
+              186
+            ],
+            "interruptWakeupsPerBurstMedian": 1.0
+          }
+        },
+        "candidateLowerCpuThanPrevious": 7
+      },
+      "1-pairing": {
+        "pairs": 10,
+        "samplesAtEachOfTwoWorkerStarts": 5,
+        "perVersion": {
+          "v2.1.41": {
+            "cpuMicrosecondsPerOperation": 148.98,
+            "wallMicrosecondsPerOperation": 172.31,
+            "footprintMiB": 45.65,
+            "burstRowsReadAndWritten": [
+              353,
+              106
+            ],
+            "interruptWakeupsPerBurstMedian": 1.0
+          },
+          "22895f0c": {
+            "cpuMicrosecondsPerOperation": 149.78,
+            "wallMicrosecondsPerOperation": 173.58,
+            "footprintMiB": 45.65,
+            "burstRowsReadAndWritten": [
+              353,
+              106
+            ],
+            "interruptWakeupsPerBurstMedian": 1.0
+          },
+          "candidate": {
+            "cpuMicrosecondsPerOperation": 154.15,
+            "wallMicrosecondsPerOperation": 190.89,
+            "footprintMiB": 45.05,
+            "burstRowsReadAndWritten": [
+              353,
+              106
+            ],
+            "interruptWakeupsPerBurstMedian": 1.0
+          }
+        },
+        "candidateLowerCpuThanPrevious": 6
+      },
+      "1000-alarm": {
+        "pairs": 10,
+        "samplesAtEachOfTwoWorkerStarts": 5,
+        "perVersion": {
+          "v2.1.41": {
+            "cpuMicrosecondsPerOperation": 151.32,
+            "wallMicrosecondsPerOperation": 174.83,
+            "footprintMiB": 50.76,
+            "burstRowsReadAndWritten": [
+              120121,
+              50
+            ],
+            "interruptWakeupsPerBurstMedian": 1.0
+          },
+          "22895f0c": {
+            "cpuMicrosecondsPerOperation": 146.11,
+            "wallMicrosecondsPerOperation": 174.07,
+            "footprintMiB": 51.94,
+            "burstRowsReadAndWritten": [
+              120097,
+              50
+            ],
+            "interruptWakeupsPerBurstMedian": 1.0
+          },
+          "candidate": {
+            "cpuMicrosecondsPerOperation": 159.55,
+            "wallMicrosecondsPerOperation": 186.25,
+            "footprintMiB": 50.52,
+            "burstRowsReadAndWritten": [
+              120097,
+              50
+            ],
+            "interruptWakeupsPerBurstMedian": 1.0
+          }
+        },
+        "candidateLowerCpuThanPrevious": 3
+      },
+      "1000-account": {
+        "pairs": 10,
+        "samplesAtEachOfTwoWorkerStarts": 5,
+        "perVersion": {
+          "v2.1.41": {
+            "cpuMicrosecondsPerOperation": 193.47,
+            "wallMicrosecondsPerOperation": 241.12,
+            "footprintMiB": 53.28,
+            "burstRowsReadAndWritten": [
+              48309,
+              186
+            ],
+            "interruptWakeupsPerBurstMedian": 1.0
+          },
+          "22895f0c": {
+            "cpuMicrosecondsPerOperation": 200.22,
+            "wallMicrosecondsPerOperation": 245.75,
+            "footprintMiB": 53.99,
+            "burstRowsReadAndWritten": [
+              48309,
+              186
+            ],
+            "interruptWakeupsPerBurstMedian": 1.0
+          },
+          "candidate": {
+            "cpuMicrosecondsPerOperation": 190.62,
+            "wallMicrosecondsPerOperation": 234.55,
+            "footprintMiB": 53.16,
+            "burstRowsReadAndWritten": [
+              48309,
+              186
+            ],
+            "interruptWakeupsPerBurstMedian": 1.0
+          }
+        },
+        "candidateLowerCpuThanPrevious": 7
+      },
+      "1000-pairing": {
+        "pairs": 10,
+        "samplesAtEachOfTwoWorkerStarts": 5,
+        "perVersion": {
+          "v2.1.41": {
+            "cpuMicrosecondsPerOperation": 203.6,
+            "wallMicrosecondsPerOperation": 248.31,
+            "footprintMiB": 61.59,
+            "burstRowsReadAndWritten": [
+              48309,
+              114
+            ],
+            "interruptWakeupsPerBurstMedian": 1.0
+          },
+          "22895f0c": {
+            "cpuMicrosecondsPerOperation": 196.85,
+            "wallMicrosecondsPerOperation": 234.46,
+            "footprintMiB": 62.12,
+            "burstRowsReadAndWritten": [
+              48309,
+              114
+            ],
+            "interruptWakeupsPerBurstMedian": 1.0
+          },
+          "candidate": {
+            "cpuMicrosecondsPerOperation": 197.6,
+            "wallMicrosecondsPerOperation": 222.05,
+            "footprintMiB": 61.01,
+            "burstRowsReadAndWritten": [
+              48309,
+              114
+            ],
+            "interruptWakeupsPerBurstMedian": 1.0
+          }
+        },
+        "candidateLowerCpuThanPrevious": 7
+      },
+      "1000-backlog": {
+        "pairs": 10,
+        "samplesAtEachOfTwoWorkerStarts": 5,
+        "perVersion": {
+          "v2.1.41": {
+            "cpuMicrosecondsPerOperation": 252.8,
+            "wallMicrosecondsPerOperation": 276.03,
+            "footprintMiB": 64.02,
+            "burstRowsReadAndWritten": [
+              202561,
+              626
+            ],
+            "interruptWakeupsPerBurstMedian": 1.0
+          },
+          "22895f0c": {
+            "cpuMicrosecondsPerOperation": 257.59,
+            "wallMicrosecondsPerOperation": 272.76,
+            "footprintMiB": 64.31,
+            "burstRowsReadAndWritten": [
+              202537,
+              626
+            ],
+            "interruptWakeupsPerBurstMedian": 1.0
+          },
+          "candidate": {
+            "cpuMicrosecondsPerOperation": 224.38,
+            "wallMicrosecondsPerOperation": 248.71,
+            "footprintMiB": 63.81,
+            "burstRowsReadAndWritten": [
+              180817,
+              626
+            ],
+            "interruptWakeupsPerBurstMedian": 1.0
+          }
+        },
+        "candidateLowerCpuThanPrevious": 10
+      }
+    },
+    "steadyFollowUp": {
+      "reason": "Investigate the higher large-table steady-alarm CPU median in the shorter runs. With the same 1000 still-valid rows per table, the longer samples use 160 successive alarm runs. The third arm disables the new per-table minimum query on the candidate for this check only.",
+      "samples": 20,
+      "medians": {
+        "previous": {
+          "cpuUs": 121.08,
+          "wallUs": 125.61
+        },
+        "candidate-release-minimum": {
+          "cpuUs": 119.46,
+          "wallUs": 123.84
+        },
+        "candidate": {
+          "cpuUs": 105.2,
+          "wallUs": 110.19
+        }
+      },
+      "candidateLowerCpuThanPrevious": 20,
+      "candidateLowerCpuThanSameWorkerPreviousMinimum": 20
+    },
+    "limits": "Installed local workerd, simulated clocks and self-owned synthetic identities. Short and long steady samples disagree on CPU direction. No service-wide, battery, or deployment-level improvement established."
+  },
+  "bundles": {
+    "publicKiB": 66.1,
+    "publicGzipKiB": 16.98,
+    "previousKiB": 115.06,
+    "previousGzipKiB": 32.16,
+    "candidateKiB": 117.72,
+    "candidateGzipKiB": 32.96,
+    "unchangedInitialWasmMemory": 131072,
+    "newDependencies": 0,
+    "newSQLTablesOrIndexes": 0
+  },
+  "harness": {
+    "packet": "26877b67151598a2d149162337ce60d0e1f475a9b5958f9f03ba9917778759c8",
+    "requiredNestedNpmTest": "unsupported from repository root fixture context",
+    "workerPatch": "applied in isolated controller workspace",
+    "formalVerdict": "INCONCLUSIVE",
+    "remainingEvidence": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "externalEvidence": {
+    "packet.json": "1b4a496a702bc5174ea19dc79e295f8c9f44c8af2b5e53c9ea15b617115e003e",
+    "worker.json": "d5d3f7ff7fbbd47122b23c82f125a7495ee70972c713dc3a6bc70914dc9bcc17",
+    "restore.json": "8a9e8dbc40ea7a265b17e4a2b802cd85aeba2b52284c3317aab25a79a142019e",
+    "policy.json": "aa9910cda4924864ec3181cfaeb9045b0ad433409f543b07d9b35fab3f685b47",
+    "cost.json": "1c227c9df3c8dab7e33bdceb55da31886a26e330c21f00985f3c1a337dc33d57",
+    "steady-cost.json": "1fb220733a09ebd5e091e2549dd7949bc895fc84ad3671221e4e2adad5bd6e05",
+    "index-build-cost.json": "6d02ca6eb19add8de7ae8681987c6b7ad9622ba02780d81c573c385dd11c26a7",
+    "min-cost.json": "348a23e814ee33af958ab0952be405c6da15347c33218ddcdb3cc182325a08f1",
+    "product.patch": "0a32522a5bb13f754ca32337d835aeb3bcc4d959b52e4bc3943da8127f195f16"
+  },
+  "formatting": "The new expiry module passes pinned rustfmt. Full-module recursion reports a pre-existing comment alignment in picker_action.rs:39 on both the starting and candidate trees. Pinned clippy and deterministic Wasm rebuild pass. The existing migration workflow runs cargo fmt in Rust/. MobileRelay is a standalone rustc build outside that Cargo workspace. The existing Relay CI step runs Node tests.",
+  "independent": {
+    "sha256": "b1c7d4519e2d522b34cff0a4fef843fc3eb6a65282f10623910700bdc29a1c92",
+    "method": "Ran each staged production Worker module and its deployed Wasm inside real local workerd. An isolated DO subclass seeded synthetic SQLite rows, set its test clock, and called the inherited public fetch and alarm methods. Stored deadlines were read from the actual Durable Object alarm. External service access was disabled.",
+    "normalStatesPerVersion": 9,
+    "nextDeadlinesPerVersion": 144,
+    "normalResultsSha256": "9500e69fe02d69c500dfc5673bcb767839ac55c9fa502bd3195b72902c9df8a7",
+    "concurrent": {
+      "results": {
+        "public": "16cfe71578ca5e3b77db15536af06c8de63e860a6d1ba0851612e052c016a026",
+        "previous": "16cfe71578ca5e3b77db15536af06c8de63e860a6d1ba0851612e052c016a026",
+        "candidate": "16cfe71578ca5e3b77db15536af06c8de63e860a6d1ba0851612e052c016a026"
+      },
+      "roundsPerVersion": 12,
+      "concurrentEventsPerRound": 5
+    },
+    "candidateRestore": "Real disk restart, retained bytes, replacement enrollment and successful report, then account deletion with unaffected other-owner rows."
+  }
+}
