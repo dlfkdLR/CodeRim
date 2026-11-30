@@ -441,11 +441,83 @@
   "independentReview": {
     "independent-final.json": {
       "sha256": "6bfa3f6ef8dc1e43d7e33f529fd4bda615d0009709ba9d5b23f1d1830732d9bc",
-      "scope": null
+      "product": "83dbad12dd2cf4da9c6249e7de5b3a78713e24db",
+      "previous": "dfe1b10a16b7afdadd2c366cf4cb62993f05c61b",
+      "packetDigest": "dd58073c5c60468e990745da98852cad62fdbed12fda11d3c383ad02e5f16a7b",
+      "model": {
+        "count": 7000,
+        "projected": 3413,
+        "fallback": 3553,
+        "expectedErrors": 34,
+        "digest": "3877974049065dcdbbd554dbfd28c50b1cd1260f3b9268a6eebadb2515f24158"
+      },
+      "worker": {
+        "versions": [
+          "v2.1.41",
+          "7d6339d3^",
+          "7d6339d3"
+        ],
+        "projectionsCompared": 330,
+        "snapshotGets": 165,
+        "alarmCalls": 165,
+        "wasmPolicyCalls": 330,
+        "pushes": 29,
+        "hash": "3db2fa4ed90528abad9e09b27b4d56d27c2f55867d7703aae74489f9ada0553e"
+      },
+      "packet": "df1ea055c880579a0605b93d88970f570399bbcf5b5b78d319cbfa416ecd0c54",
+      "firstProductReviewSha256": "d705ba1d39e43ece71e129c5d367062810b62258a9715abaa1e5207be51ba780",
+      "finalModel": {
+        "count": 7000,
+        "projected": 3413,
+        "fallback": 3553,
+        "expectedErrors": 34,
+        "digest": "3877974049065dcdbbd554dbfd28c50b1cd1260f3b9268a6eebadb2515f24158"
+      },
+      "finalWorker": {
+        "revisions": [
+          "v2.1.41",
+          "7d6339d3^",
+          "7d6339d3",
+          "83dbad12"
+        ],
+        "counts": {
+          "normal": 98,
+          "restored": 98,
+          "publicRestoredDifferences": 98,
+          "gets": 98,
+          "alarms": 98,
+          "actualWasmCalls": 196,
+          "storedRows": 784
+        },
+        "digest": "270049a6ac2175613eb7879db9b2f5f254ea7370c96095476799794a5bb7ed32"
+      },
+      "finalWorkerScope": "Sequential frozen modules in four isolated local workerd SQLite objects. Real snapshots, pushed payloads, saved alarms, raw rows and alarms through the Fetch handler. Checked independent displayProviders projection for normal data, duplicate provider IDs and large selection boundaries. For restored mismatched identity compare the three migration versions (the already approved re-pair contract); public comparison reported separately. All accounts, reports and pushes synthetic."
     },
     "independent-parent.json": {
       "sha256": "d705ba1d39e43ece71e129c5d367062810b62258a9715abaa1e5207be51ba780",
-      "scope": null
+      "product": "7d6339d35f518d146f639d9487476ce352e44a77",
+      "previous": "dfe1b10a16b7afdadd2c366cf4cb62993f05c61b",
+      "packetDigest": "dd58073c5c60468e990745da98852cad62fdbed12fda11d3c383ad02e5f16a7b",
+      "model": {
+        "count": 7000,
+        "projected": 3413,
+        "fallback": 3553,
+        "expectedErrors": 34,
+        "digest": "3877974049065dcdbbd554dbfd28c50b1cd1260f3b9268a6eebadb2515f24158"
+      },
+      "worker": {
+        "versions": [
+          "v2.1.41",
+          "7d6339d3^",
+          "7d6339d3"
+        ],
+        "projectionsCompared": 330,
+        "snapshotGets": 165,
+        "alarmCalls": 165,
+        "wasmPolicyCalls": 330,
+        "pushes": 29,
+        "hash": "3db2fa4ed90528abad9e09b27b4d56d27c2f55867d7703aae74489f9ada0553e"
+      }
     }
   },
   "formalHarness": {
