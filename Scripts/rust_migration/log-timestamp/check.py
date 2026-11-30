@@ -36,6 +36,8 @@ def main():
             directory.mkdir()
             inputs = []
             sources = FILES + ([] if name == "release" else [CORE / "RustCodexTokenParser.swift"])
+            if name == "rust":
+                sources += [CORE / "UsageNormalizer.swift", CORE / "RustUsageNormalizer.swift"]
             for path in sources:
                 if version:
                     source = directory / path.name
