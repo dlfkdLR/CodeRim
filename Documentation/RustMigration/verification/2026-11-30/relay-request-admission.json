@@ -1,0 +1,594 @@
+{
+  "subject": "Per-object Relay request counters, rate-window expiry and durable SQLite admission for normal Fetch requests.",
+  "release": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "a051566d25aedacc917d4f6fb57de08a7adbb2be",
+  "product": "722c5bcf27c2256c9a7c63e1d60e3c2ab8034a15",
+  "qa": "824af73ca7fd5b54a7da7b4d89ae6d6444d7fae1",
+  "ownership": {
+    "rust": "Numeric counters, window reset and denial order, earliest expiry, relabeling compacted windows, 429 versus 503, durable row decision for numeric rows. One private Wasm instance per live Durable Object.",
+    "host": "Opaque keys and key-to-slot lookup, HTTP response, CodeRim digest and SQL, public comparison rules for TEXT/BLOB storage. Wrangler main and existing flags retain their shipping values.",
+    "memory": "The private linear memory grows in 64 KiB pages and retains its high-water allocation for the life of the object. The Worker-created code module is shared. Other policies use a separate instance so their borrowed typed views stay valid. There is one production Durable Object for the relay."
+  },
+  "build": {
+    "previousWasmBytes": 10742,
+    "wasmBytes": 12363,
+    "wasmSHA256": "a39035b8dee82b6689da691245b07783a713beca81b7a48807ea66e5d955500f",
+    "firstPrivateLinearBytes": 131072,
+    "bundleKiB": {
+      "previous": [
+        121.26,
+        33.98
+      ],
+      "candidate": [
+        125.31,
+        35.36
+      ],
+      "order": [
+        "raw",
+        "gzip"
+      ]
+    },
+    "wasmImports": 0,
+    "nodeTests": 105,
+    "rustc": "1.99.1 pinned wasm32-unknown-unknown",
+    "rustCheck": "native signed-zero, NaN, infinities and 2^53 SQLite comparisons, 13,122 decisions",
+    "workerd": "1.20261123.1",
+    "wrangler": "4.168.0",
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O"
+  },
+  "state": {
+    "wasm": {
+      "states": 198,
+      "entries": 1476591,
+      "decisions": 2970,
+      "swaps": 14736,
+      "durable": 1815,
+      "maxBytes": 393216,
+      "wasmSHA256": "a39035b8dee82b6689da691245b07783a713beca81b7a48807ea66e5d955500f"
+    },
+    "workerd": {
+      "recordsPerVersion": 86,
+      "digests": {
+        "v2.1.41": "e8170c57ca846c360635846457070a412b591df0decaa509b9dc3b9a29fe8988",
+        "a051566d": "e8170c57ca846c360635846457070a412b591df0decaa509b9dc3b9a29fe8988",
+        "candidate": "e8170c57ca846c360635846457070a412b591df0decaa509b9dc3b9a29fe8988"
+      },
+      "restores": [
+        {
+          "from": "v2.1.41",
+          "to": "candidate",
+          "files": 3,
+          "diskRow": "44a01d68e4c47e3cb2b9cc2ed52bc280badd3209040963161c4a2def2909b65f",
+          "restored": "44a01d68e4c47e3cb2b9cc2ed52bc280badd3209040963161c4a2def2909b65f",
+          "reset": "5c4ff525b7f86e2517ba801e4bfdab288efb482099f501619cea1dac99dbdcb8"
+        },
+        {
+          "from": "a051566d",
+          "to": "candidate",
+          "files": 3,
+          "diskRow": "44a01d68e4c47e3cb2b9cc2ed52bc280badd3209040963161c4a2def2909b65f",
+          "restored": "44a01d68e4c47e3cb2b9cc2ed52bc280badd3209040963161c4a2def2909b65f",
+          "reset": "5c4ff525b7f86e2517ba801e4bfdab288efb482099f501619cea1dac99dbdcb8"
+        },
+        {
+          "from": "candidate",
+          "to": "v2.1.41",
+          "files": 3,
+          "diskRow": "44a01d68e4c47e3cb2b9cc2ed52bc280badd3209040963161c4a2def2909b65f",
+          "restored": "44a01d68e4c47e3cb2b9cc2ed52bc280badd3209040963161c4a2def2909b65f",
+          "reset": "5c4ff525b7f86e2517ba801e4bfdab288efb482099f501619cea1dac99dbdcb8"
+        },
+        {
+          "from": "candidate",
+          "to": "candidate",
+          "files": 3,
+          "diskRow": "44a01d68e4c47e3cb2b9cc2ed52bc280badd3209040963161c4a2def2909b65f",
+          "restored": "44a01d68e4c47e3cb2b9cc2ed52bc280badd3209040963161c4a2def2909b65f",
+          "reset": "5c4ff525b7f86e2517ba801e4bfdab288efb482099f501619cea1dac99dbdcb8"
+        }
+      ],
+      "rowTypes": [
+        "INTEGER",
+        "REAL",
+        "TEXT",
+        "BLOB"
+      ],
+      "coverage": "Exact expiry, backwards clock, denied row with write trigger armed, failed partial operation and retry, independent request counting of rejected and invalid requests, original HTTP headers, capacity and expiries, real database reopening after each whole-runtime stop."
+    }
+  },
+  "processCpu": {
+    "description": "System-clock local workerd CPU and elapsed milliseconds, 12 alternating pairs after a warm-up. Normal requests traverse the released Durable Object fetch, HTTP handler and real SQLite adapter. Preparation uses owned test records. Hardware energy and remote Cloudflare execution were not measured.",
+    "counts": {
+      "health-1": 64,
+      "health-512": 64,
+      "mobile-32": 24,
+      "account": 8,
+      "health-capacity": 4,
+      "health-expired": 4,
+      "idleMs": 160
+    },
+    "medians": {
+      "idle": {
+        "v2.1.41": {
+          "cpuMs": 0.0,
+          "wallMs": 161.1578,
+          "footprint": 34186440.0,
+          "wakeups": 0.0
+        },
+        "candidate": {
+          "cpuMs": 0.0,
+          "wallMs": 161.1609,
+          "footprint": 38380864.0,
+          "wakeups": 0.0
+        },
+        "a051566d": {
+          "cpuMs": 0.0,
+          "wallMs": 161.1916,
+          "footprint": 38331616.0,
+          "wakeups": 0.0
+        }
+      },
+      "health-1": {
+        "v2.1.41": {
+          "cpuMs": 2.0056,
+          "wallMs": 2.6215,
+          "footprint": 40150216.0,
+          "wakeups": 1.0
+        },
+        "candidate": {
+          "cpuMs": 2.1398,
+          "wallMs": 2.7172,
+          "footprint": 40445452.0,
+          "wakeups": 1.0
+        },
+        "a051566d": {
+          "cpuMs": 2.089,
+          "wallMs": 2.6454,
+          "footprint": 42091744.0,
+          "wakeups": 1.0
+        }
+      },
+      "health-512": {
+        "v2.1.41": {
+          "cpuMs": 1.6063,
+          "wallMs": 2.3502,
+          "footprint": 45958368.0,
+          "wakeups": 1.0
+        },
+        "candidate": {
+          "cpuMs": 1.7089,
+          "wallMs": 2.5276,
+          "footprint": 47589224.0,
+          "wakeups": 1.0
+        },
+        "a051566d": {
+          "cpuMs": 1.5604,
+          "wallMs": 2.3323,
+          "footprint": 47891680.0,
+          "wakeups": 1.0
+        }
+      },
+      "mobile-32": {
+        "v2.1.41": {
+          "cpuMs": 2.4641,
+          "wallMs": 3.3589,
+          "footprint": 51291360.0,
+          "wakeups": 1.0
+        },
+        "candidate": {
+          "cpuMs": 2.1263,
+          "wallMs": 2.9098,
+          "footprint": 52111604.0,
+          "wakeups": 1.0
+        },
+        "a051566d": {
+          "cpuMs": 2.1119,
+          "wallMs": 2.9161,
+          "footprint": 52626656.0,
+          "wakeups": 1.0
+        }
+      },
+      "account": {
+        "v2.1.41": {
+          "cpuMs": 1.9474,
+          "wallMs": 2.7382,
+          "footprint": 54928608.0,
+          "wakeups": 1.0
+        },
+        "candidate": {
+          "cpuMs": 1.971,
+          "wallMs": 2.7316,
+          "footprint": 55233020.0,
+          "wakeups": 1.0
+        },
+        "a051566d": {
+          "cpuMs": 2.0673,
+          "wallMs": 2.9347,
+          "footprint": 56132856.0,
+          "wakeups": 1.0
+        }
+      },
+      "health-capacity": {
+        "v2.1.41": {
+          "cpuMs": 1.8415,
+          "wallMs": 2.3057,
+          "footprint": 69403896.0,
+          "wakeups": 1.0
+        },
+        "candidate": {
+          "cpuMs": 0.611,
+          "wallMs": 1.1895,
+          "footprint": 64523108.0,
+          "wakeups": 1.0
+        },
+        "a051566d": {
+          "cpuMs": 1.478,
+          "wallMs": 2.1515,
+          "footprint": 69059832.0,
+          "wakeups": 1.0
+        }
+      },
+      "health-expired": {
+        "v2.1.41": {
+          "cpuMs": 1.1912,
+          "wallMs": 1.8712,
+          "footprint": 87467256.0,
+          "wakeups": 1.0
+        },
+        "candidate": {
+          "cpuMs": 0.8469,
+          "wallMs": 1.4827,
+          "footprint": 74607796.0,
+          "wakeups": 1.0
+        },
+        "a051566d": {
+          "cpuMs": 1.3063,
+          "wallMs": 1.9337,
+          "footprint": 88401168.0,
+          "wakeups": 1.0
+        }
+      }
+    },
+    "paired": {
+      "idle": {
+        "cpuMs": {
+          "medianDifference": 0.0,
+          "candidateLower": 0,
+          "samples": 12
+        },
+        "wallMs": {
+          "medianDifference": -0.0275,
+          "candidateLower": 8,
+          "samples": 12
+        }
+      },
+      "health-1": {
+        "cpuMs": {
+          "medianDifference": 0.1362,
+          "candidateLower": 3,
+          "samples": 12
+        },
+        "wallMs": {
+          "medianDifference": 0.1054,
+          "candidateLower": 5,
+          "samples": 12
+        }
+      },
+      "health-512": {
+        "cpuMs": {
+          "medianDifference": 0.2466,
+          "candidateLower": 5,
+          "samples": 12
+        },
+        "wallMs": {
+          "medianDifference": 0.2234,
+          "candidateLower": 3,
+          "samples": 12
+        }
+      },
+      "mobile-32": {
+        "cpuMs": {
+          "medianDifference": -0.0609,
+          "candidateLower": 8,
+          "samples": 12
+        },
+        "wallMs": {
+          "medianDifference": -0.117,
+          "candidateLower": 7,
+          "samples": 12
+        }
+      },
+      "account": {
+        "cpuMs": {
+          "medianDifference": -0.0537,
+          "candidateLower": 8,
+          "samples": 12
+        },
+        "wallMs": {
+          "medianDifference": -0.3733,
+          "candidateLower": 8,
+          "samples": 12
+        }
+      },
+      "health-capacity": {
+        "cpuMs": {
+          "medianDifference": -0.865,
+          "candidateLower": 12,
+          "samples": 12
+        },
+        "wallMs": {
+          "medianDifference": -0.8873,
+          "candidateLower": 12,
+          "samples": 12
+        }
+      },
+      "health-expired": {
+        "cpuMs": {
+          "medianDifference": -0.3235,
+          "candidateLower": 12,
+          "samples": 12
+        },
+        "wallMs": {
+          "medianDifference": -0.4475,
+          "candidateLower": 10,
+          "samples": 12
+        }
+      }
+    },
+    "work": "At every sample the candidate and previous version matched both row counters and request counts. The earlier mobile snapshot migration already reduced reads per 24 requests from 121–122 to 49–50. The current change preserves those figures. The durable deny itself performs one lookup and zero writes.",
+    "gatewayFirstAndWarm": {
+      "v2.1.41": {
+        "firstCpu": 6.1469,
+        "firstWall": 7.8437,
+        "firstFootprint": 37553364.0,
+        "warmCpu": 16.5127,
+        "warmWall": 33.1311,
+        "warmFootprint": 40920264.0
+      },
+      "a051566d": {
+        "firstCpu": 5.3111,
+        "firstWall": 6.8398,
+        "firstFootprint": 38126852.0,
+        "warmCpu": 12.5647,
+        "warmWall": 20.01,
+        "warmFootprint": 41813300.0
+      },
+      "candidate": {
+        "firstCpu": 5.2608,
+        "firstWall": 7.0809,
+        "firstFootprint": 38626624.0,
+        "warmCpu": 15.1521,
+        "warmWall": 27.5485,
+        "warmFootprint": 42067276.0
+      }
+    },
+    "gatewayDetail": "12 fresh production Durable Objects per revision, one first HTTP request, three warmups, then 24 serial GETs through the shipping outer Worker, actual clocks and SQLite.",
+    "gatewaySteady": {
+      "v2.1.41": {
+        "cpu": 5.4439,
+        "wall": 10.0811,
+        "footprint": 41551048.0
+      },
+      "a051566d": {
+        "cpu": 6.0736,
+        "wall": 11.7919,
+        "footprint": 42575120.0
+      },
+      "candidate": {
+        "cpu": 6.2391,
+        "wall": 12.6461,
+        "footprint": 42640704.0
+      }
+    },
+    "gatewaySteadyPaired": {
+      "cpu": {
+        "medianDifference": 0.3141,
+        "candidateLower": 16,
+        "samples": 36
+      },
+      "wall": {
+        "medianDifference": 0.6273,
+        "candidateLower": 15,
+        "samples": 36
+      },
+      "footprint": {
+        "medianDifference": 172056.0,
+        "candidateLower": 13,
+        "samples": 36
+      }
+    },
+    "gatewaySteadyDetail": "36 alternating pairs across six independent groups of three live workers, 12 ordinary gateway GETs per sample.",
+    "alternatives": {
+      "denseVec": "A first prototype included a general allocator. Its compiled module was 27,471 bytes. The selected implementation uses existing fixed-layout linear memory and vacant tail slots.",
+      "sharedScratch": "A separate prototype 2d3510e5 kept JS bucket objects and shared static Wasm scratch. Its packaged module was 11,018 bytes. It had mixed normal costs and had to inspect JS records one-by-one at a due sweep.",
+      "secondSystemClockMedians": {
+        "idle": {
+          "2d3510e5": {
+            "cpuMs": 0.0,
+            "wallMs": 162.1078
+          },
+          "candidate": {
+            "cpuMs": 0.0,
+            "wallMs": 162.1037
+          },
+          "a051566d": {
+            "cpuMs": 0.0,
+            "wallMs": 162.1354
+          }
+        },
+        "health-1": {
+          "2d3510e5": {
+            "cpuMs": 3.1013,
+            "wallMs": 3.9432
+          },
+          "candidate": {
+            "cpuMs": 3.2986,
+            "wallMs": 3.8966
+          },
+          "a051566d": {
+            "cpuMs": 2.6508,
+            "wallMs": 3.4363
+          }
+        },
+        "health-512": {
+          "2d3510e5": {
+            "cpuMs": 2.1797,
+            "wallMs": 3.1102
+          },
+          "candidate": {
+            "cpuMs": 2.2246,
+            "wallMs": 3.1242
+          },
+          "a051566d": {
+            "cpuMs": 2.0659,
+            "wallMs": 2.9147
+          }
+        },
+        "mobile-32": {
+          "2d3510e5": {
+            "cpuMs": 2.4368,
+            "wallMs": 3.1594
+          },
+          "candidate": {
+            "cpuMs": 2.6789,
+            "wallMs": 3.3645
+          },
+          "a051566d": {
+            "cpuMs": 2.8319,
+            "wallMs": 3.7297
+          }
+        },
+        "account": {
+          "2d3510e5": {
+            "cpuMs": 2.5156,
+            "wallMs": 3.9652
+          },
+          "candidate": {
+            "cpuMs": 2.2132,
+            "wallMs": 3.2333
+          },
+          "a051566d": {
+            "cpuMs": 2.299,
+            "wallMs": 3.7351
+          }
+        },
+        "health-capacity": {
+          "2d3510e5": {
+            "cpuMs": 0.7127,
+            "wallMs": 1.3459
+          },
+          "candidate": {
+            "cpuMs": 0.6452,
+            "wallMs": 1.255
+          },
+          "a051566d": {
+            "cpuMs": 1.4107,
+            "wallMs": 2.1109
+          }
+        },
+        "health-expired": {
+          "2d3510e5": {
+            "cpuMs": 1.2713,
+            "wallMs": 1.9839
+          },
+          "candidate": {
+            "cpuMs": 0.9077,
+            "wallMs": 1.5123
+          },
+          "a051566d": {
+            "cpuMs": 1.1662,
+            "wallMs": 1.7645
+          }
+        }
+      },
+      "secondSteadyMedians": {
+        "2d3510e5": {
+          "cpu": 6.1009,
+          "wall": 10.6539,
+          "footprint": 43459880.0
+        },
+        "a051566d": {
+          "cpu": 6.4444,
+          "wall": 11.6493,
+          "footprint": 42894620.0
+        },
+        "candidate": {
+          "cpu": 6.2252,
+          "wall": 11.1767,
+          "footprint": 43009356.0
+        }
+      }
+    },
+    "interpretation": "The two end-to-end runs show the clearest CPU reduction at the capacity boundary. Ordinary health, small mobile reads and account creation vary by run. This receipt establishes neither an overall process improvement nor a battery improvement."
+  },
+  "harness": {
+    "run_id": "run-9e2765a9829c4cb7bef30216ea25a5e6",
+    "packetDigest": "d923bd3f8b70fa831769e5daf1bb2b2bbf68f44d4b8601601771c8f60bca82b5",
+    "patchSHA256": "7c2796909291d6237017c64cccc4a10e171dc87d0ebfb1911cfac1c3aff63c0e",
+    "baseline": "INCONCLUSIVE",
+    "candidate": "INCONCLUSIVE",
+    "missingCheck": "No test command at the repository root. The actual nested MobileRelay package test and local workerd runs were executed separately.",
+    "decision": "INCONCLUSIVE",
+    "decisionReasons": []
+  },
+  "evidence": {
+    "policy.json": "8363e0806add446605201e7b533d2c132b13b9a8a57a58907d97955a4c65ff4b",
+    "worker-complete.json": "e31e5822a449f80813cf268a7a745d0321476dc09cf1b4630e4f4cab36d9e55b",
+    "system-cost.json": "fc4b09a3bdfebed50d9476a10197b2daabc4ae0640b1158eb3300601ea85656e",
+    "gateway.json": "109b583d5e6675aaf4f0252f6ebab63f4ea973da974b1c4226099e87a66f9c2d",
+    "steady.json": "31ec3955344b101ce81dcdedebe60a5e89dcd739cfc9ab6d3b569f0d6d557613",
+    "alternative.json": "bc5c5903e843552b047e56698ca4370e832f465588d3faa853ecc25014069d61",
+    "alternative-steady.json": "83fff9abf068ee1635ab57f394e3e96c9c94399076b9eda064e392e748377c03",
+    "session-access.json": "b850dc747964cc9d4703d46e4854a9f1cd8532760deefcb177aa0fd23e14664f",
+    "bundle.log": "1b9a510fe9983da7666a02686fbe9de8cd3dc991e4cc8021574385716055e2f4",
+    "bundle-prior.log": "c4f285aabcd8cab49279149af7f3f46d75fb98c899c4b64fc6ba3b5dd36608e8",
+    "native.log": "0379233aef0f15ba56cd9ecf39f405be127a0e4a3e4a4604cd2a2e9933ba3478",
+    "node-final.log": "244b8a9e29801258dd31601a2553eec575153380026c180673fd1544e5358982"
+  },
+  "independent": {
+    "sha256": "6616fc941ade2d6f1f30396e041a1b65c17c6dcba5d7c5675d7f51afb2e21836",
+    "product": "722c5bcf27c2256c9a7c63e1d60e3c2ab8034a15",
+    "packet": "d923bd3f8b70fa831769e5daf1bb2b2bbf68f44d4b8601601771c8f60bca82b5",
+    "source": "Separate reviewer, owned clock/input sequences and local workerd persistence. Status counts below are in-process fixture decisions.",
+    "histories": {
+      "v2.1.41": {
+        "operations": 55033,
+        "digest": "500aa101e615c6dc060208d3224be06eba65ffc71123524233fc49f9e00cdb3d",
+        "counts": {
+          "200": 52357,
+          "429": 2144,
+          "503": 348
+        }
+      },
+      "a051566d": {
+        "operations": 55033,
+        "digest": "500aa101e615c6dc060208d3224be06eba65ffc71123524233fc49f9e00cdb3d",
+        "counts": {
+          "200": 52357,
+          "429": 2144,
+          "503": 348
+        }
+      },
+      "722c5bcf": {
+        "operations": 55033,
+        "digest": "500aa101e615c6dc060208d3224be06eba65ffc71123524233fc49f9e00cdb3d",
+        "counts": {
+          "200": 52357,
+          "429": 2144,
+          "503": 348
+        }
+      }
+    },
+    "crossVersionRestarts": 3,
+    "rawWasm": {
+      "distinctStores": 2,
+      "assigned": 24001,
+      "growths": 5,
+      "detachedViews": 5,
+      "removed": 8000,
+      "swapDigest": "bc7de6de2f091ddc2516cee2ba6947384aaf48698ee5c587b7b8533d480c9371",
+      "lastSweep": 16000
+    }
+  },
+  "releasePath": "Local built Worker and local SQLite only. Main, hosted service, signing, APNs and release are outside this verification."
+}
