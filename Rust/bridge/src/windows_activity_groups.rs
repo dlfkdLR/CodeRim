@@ -170,6 +170,78 @@ pub unsafe extern "C" fn cr_order_activity_groups(
     unsafe { cr_windows_activity_groups(nodes, count, output) }
 }
 
+/// Resolve every parent path once. A terminal node identifies itself, while a
+/// cycle and every chain that enters it have no trustworthy terminal node.
+fn catalog_roots(parents: &[i32]) -> Vec<i32> {
+    const UNKNOWN: i32 = -2;
+    const VISITING: i32 = -3;
+    let mut roots = vec![UNKNOWN; parents.len()];
+    for start in 0..parents.len() {
+        if roots[start] != UNKNOWN {
+            continue;
+        }
+        let mut cursor = start;
+        let root = loop {
+            match roots[cursor] {
+                VISITING => break ROOT,
+                UNKNOWN => {
+                    roots[cursor] = VISITING;
+                    if parents[cursor] == ROOT {
+                        break cursor as i32;
+                    }
+                    cursor = parents[cursor] as usize;
+                }
+                resolved => break resolved,
+            }
+        };
+        cursor = start;
+        while roots[cursor] == VISITING {
+            roots[cursor] = root;
+            if parents[cursor] == ROOT {
+                break;
+            }
+            cursor = parents[cursor] as usize;
+        }
+    }
+    roots
+}
+
+/// Accept -1 for a terminal or a valid parent index. Invalid input returns
+/// zero before modifying the output. An empty graph permits null pointers.
+///
+/// # Safety
+/// For a positive count the caller holds disjoint, aligned buffers valid for
+/// that many i32s until return. All input elements must be initialized.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cr_catalog_roots(
+    parents: *const i32,
+    count: i32,
+    output: *mut i32,
+) -> i32 {
+    if count == 0 {
+        return 1;
+    }
+    if count < 0
+        || parents.is_null()
+        || output.is_null()
+        || count as usize > isize::MAX as usize / size_of::<i32>()
+    {
+        return 0;
+    }
+    // SAFETY: The host holds the input buffer throughout this synchronous call.
+    let parents = unsafe { slice::from_raw_parts(parents, count as usize) };
+    if parents
+        .iter()
+        .any(|&parent| parent < ROOT || parent >= count)
+    {
+        return 0;
+    }
+    let roots = catalog_roots(parents);
+    // SAFETY: The result has exactly count entries; the caller supplies a disjoint output buffer.
+    unsafe { std::ptr::copy_nonoverlapping(roots.as_ptr(), output, roots.len()) }
+    1
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -7,4 +7,6 @@
 typedef struct { int64_t timestamp; int32_t parent, rank; } CRActivityGroupNode;
 typedef struct { int32_t index, depth; } CRActivityGroupRow;
 int32_t cr_order_activity_groups(const CRActivityGroupNode *nodes, int32_t count, CRActivityGroupRow *output);
+// For each node, emit its terminal index or -1 for a cycle or a path into one.
+int32_t cr_catalog_roots(const int32_t *parents, int32_t count, int32_t *roots);
 #endif

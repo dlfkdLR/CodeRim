@@ -1,5 +1,8 @@
 import Foundation
 import CSQLite
+#if CODERIM_RUST_ACCOUNTING
+import CCodeRimAccounting
+#endif
 
 enum CodexStore {
     static var stateURL: URL {
@@ -92,19 +95,25 @@ enum CodexStore {
             return title(name: row[3], desktopTitle: desktopTitles[row[0]], prompt: row[4],
                          rollout: row[1], isAgent: agentNames[index] != nil || spawns[index] != nil)
         }
-        var resolvedTitles = Dictionary(rows.indices.map { index in
-            (rows[index][0], titles[index] ?? agentNames[index] ?? "Task \(rows[index][0].prefix(8))")
-        }, uniquingKeysWith: { first, _ in first })
         // Resolve the main chat even when an intermediate agent has finished,
         // been archived, or fallen outside the live catalogue's limit.
         var parentIDs = Dictionary(rows.indices.compactMap { index in
             spawns[index].map { (rows[index][0], $0.parentID) }
         }, uniquingKeysWith: { first, _ in first })
-        var known = Set(rows.map { $0[0] })
+        var resolvedTitles: [String: String] = [:]
+        if !parentIDs.isEmpty {
+            resolvedTitles = Dictionary(rows.indices.map { index in
+                (rows[index][0], titles[index] ?? agentNames[index] ?? "Task \(rows[index][0].prefix(8))")
+            }, uniquingKeysWith: { first, _ in first })
+        }
+        var known = parentIDs.isEmpty ? Set<String>() : Set(rows.map { $0[0] })
+        var frontier = Set(parentIDs.values).subtracting(known)
         for _ in 0..<64 {
-            let missing = Set(parentIDs.values).subtracting(known).sorted()
-            guard !missing.isEmpty else { break }
-            known.formUnion(missing)
+            guard !frontier.isEmpty else { break }
+            let missing = frontier.sorted()
+            known.formUnion(frontier)
+            frontier.removeAll(keepingCapacity: true)
+            var updatedIDs: Set<String> = []
             for start in stride(from: 0, to: missing.count, by: 128) {
                 let ids = Array(missing[start..<min(start + 128, missing.count)])
                 let placeholders = Array(repeating: "?", count: ids.count).joined(separator: ",")
@@ -112,15 +121,30 @@ enum CodexStore {
                     sql: "SELECT id, \(name), substr(title, 1, 161), \(nickname), \(source), rollout_path FROM threads WHERE id IN (\(placeholders))",
                     columns: 6, bindings: ids)
                 for parent in parents {
-                    let isAgent = cleanTitle(parent[3]) != nil || spawn(in: parent[4], excluding: parent[0]) != nil
+                    let nickname = cleanTitle(parent[3])
+                    let spawn = spawn(in: parent[4], excluding: parent[0])
+                    let isAgent = nickname != nil || spawn != nil
                     resolvedTitles[parent[0]] = title(name: parent[1], desktopTitle: desktopTitles[parent[0]],
                         prompt: parent[2], rollout: parent[5], isAgent: isAgent)
-                        ?? cleanTitle(parent[3]) ?? "Task \(parent[0].prefix(8))"
-                    parentIDs[parent[0]] = spawn(in: parent[4], excluding: parent[0])?.parentID
+                        ?? nickname ?? "Task \(parent[0].prefix(8))"
+                    parentIDs[parent[0]] = spawn?.parentID
+                    updatedIDs.insert(parent[0])
                 }
             }
+            for id in updatedIDs {
+                if let next = parentIDs[id], !known.contains(next) { frontier.insert(next) }
+            }
         }
+        #if CODERIM_RUST_ACCOUNTING
+        let roots = resolvedRoots(parents: parentIDs)
+        #endif
         func mainParent(for id: String) -> AgentSession.ParentThread? {
+            #if CODERIM_RUST_ACCOUNTING
+            if let roots {
+                guard let root = roots[id] else { return nil }
+                return .init(id: root, title: resolvedTitles[root] ?? desktopTitles[root] ?? "Task \(root.prefix(8))")
+            }
+            #endif
             guard var current = parentIDs[id] else { return nil }
             var seen: Set<String> = [id]
             while seen.insert(current).inserted {
@@ -145,6 +169,24 @@ enum CodexStore {
         }
     }
 
+    #if CODERIM_RUST_ACCOUNTING
+    private static func resolvedRoots(parents: [String: String]) -> [String: String]? {
+        if parents.isEmpty { return [:] }
+        let ids = Array(Set(parents.keys).union(parents.values))
+        guard let count = Int32(exactly: ids.count) else { return nil }
+        let indices = Dictionary(uniqueKeysWithValues: ids.enumerated().map { ($0.element, Int32($0.offset)) })
+        let edges = ids.map { parents[$0].flatMap { indices[$0] } ?? -1 }
+        var roots = [Int32](repeating: -1, count: ids.count)
+        guard cr_catalog_roots(edges, count, &roots) == 1 else { return nil }
+        var result: [String: String] = [:]
+        result.reserveCapacity(parents.count)
+        for i in ids.indices where edges[i] >= 0 && roots[i] >= 0 {
+            result[ids[i]] = ids[Int(roots[i])]
+        }
+        return result
+    }
+    #endif
+
     private static func title(name: String, desktopTitle: String?, prompt: String,
                               rollout: String, isAgent: Bool) -> String? {
         if let explicit = cleanTitle(name) ?? desktopTitle { return explicit }
@@ -167,7 +209,7 @@ enum CodexStore {
     }
 
     private static func spawn(in source: String, excluding threadID: String) -> Spawn? {
-        guard source.utf8.count <= 8192,
+        guard !source.isEmpty, source.utf8.count <= 8192,
               let object = try? JSONSerialization.jsonObject(with: Data(source.utf8)) as? [String: Any],
               let subagent = object["subagent"] as? [String: Any],
               let spawn = subagent["thread_spawn"] as? [String: Any],
