@@ -1,0 +1,226 @@
+{
+  "surface": "The Claude activity monitor resolves a parent conversation title on every poll. The ordinary reader now streams bounded UTF-8 records through the Rust line reader used by activity scanning, selects the literal title marker, and projects complete custom/generated title changes. Swift retains the title strings, Unicode whitespace handling, path validation, cursor value semantics and 64-entry retention. Foundation handles atypical JSON and number or escape behavior. A partial record is lent to Rust across a read, and a still-incomplete suffix is appended only after the borrow ends.",
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "3edaffa83f4420cfa0c87bb5c9172f3ea8a4f9cb",
+  "product": "f4cf2f70d2fdabaf21d1537efab3563e8b5b4f83",
+  "qa": "41441fee90526b82d99b8698441fa28d4d8a45b5",
+  "executables": [
+    "Apple Silicon",
+    "x86_64 on Rosetta"
+  ],
+  "direct": {
+    "reader": {
+      "versions": 6,
+      "slices": [
+        "arm64",
+        "x86_64 via Rosetta"
+      ],
+      "polls": 837,
+      "spellingDigest": "15786f5ee5f71cac9b849f8d8134526c0e3e1ab75c2ec02f94a53f091ac1ae74",
+      "files": 83,
+      "nonempty": 816,
+      "fileBytesUnchangedByEveryPoll": true
+    },
+    "normalPoll": "227 complete file/poll states per architecture on public, previous, candidate and Swift fallback. Compared full session arrays and checked generated/custom title precedence and split, rewritten and oversized records.",
+    "ASanCConsumer": "203 successful or interrupted ABI requests, 57 split/short-read/descriptor combinations, 17 independently resumed cursor copies",
+    "releaseRustTests": 97,
+    "clippy": "pass"
+  },
+  "cost": {
+    "method": "Complete title(sessionID:cwd:) through private transcript files. Seven alternating CPU pairs after warm-up; peak RSS is the whole process high-water mark. The cold workload reopens a fresh reader over 65,000 unrelated complete rows before the title. Append adds 64 KiB and a finishing title. Cache hits leave file bytes unchanged. The fragment workload repeatedly appends one byte to an unfinished 896 KiB line. Whole-monitor battery or application GUI costs were not measured here.",
+    "results": [
+      {
+        "arch": "arm64",
+        "shape": "small",
+        "polls": 110,
+        "pairs": 7,
+        "medianCpuNs": {
+          "previous": 22436,
+          "native": 18972
+        },
+        "ratio": 0.846,
+        "medianProcessPeakRssBytes": {
+          "previous": 13041664,
+          "native": 13008896
+        }
+      },
+      {
+        "arch": "arm64",
+        "shape": "cold",
+        "polls": 2,
+        "pairs": 7,
+        "medianCpuNs": {
+          "previous": 26858000,
+          "native": 558000
+        },
+        "ratio": 0.021,
+        "medianProcessPeakRssBytes": {
+          "previous": 22298624,
+          "native": 12943360
+        }
+      },
+      {
+        "arch": "arm64",
+        "shape": "append",
+        "polls": 9,
+        "pairs": 7,
+        "medianCpuNs": {
+          "previous": 609666,
+          "native": 33444
+        },
+        "ratio": 0.055,
+        "medianProcessPeakRssBytes": {
+          "previous": 13500416,
+          "native": 13107200
+        }
+      },
+      {
+        "arch": "arm64",
+        "shape": "hit",
+        "polls": 700,
+        "pairs": 7,
+        "medianCpuNs": {
+          "previous": 1542,
+          "native": 1551
+        },
+        "ratio": 1.006,
+        "medianProcessPeakRssBytes": {
+          "previous": 12730368,
+          "native": 12877824
+        }
+      },
+      {
+        "arch": "x86_64",
+        "shape": "small",
+        "polls": 110,
+        "pairs": 7,
+        "medianCpuNs": {
+          "previous": 27081,
+          "native": 24072
+        },
+        "ratio": 0.889,
+        "medianProcessPeakRssBytes": {
+          "previous": 10493952,
+          "native": 10563584
+        }
+      },
+      {
+        "arch": "x86_64",
+        "shape": "cold",
+        "polls": 2,
+        "pairs": 7,
+        "medianCpuNs": {
+          "previous": 51050500,
+          "native": 825000
+        },
+        "ratio": 0.016,
+        "medianProcessPeakRssBytes": {
+          "previous": 21233664,
+          "native": 10571776
+        }
+      },
+      {
+        "arch": "x86_64",
+        "shape": "append",
+        "polls": 9,
+        "pairs": 7,
+        "medianCpuNs": {
+          "previous": 990666,
+          "native": 45777
+        },
+        "ratio": 0.046,
+        "medianProcessPeakRssBytes": {
+          "previous": 11161600,
+          "native": 10665984
+        }
+      },
+      {
+        "arch": "x86_64",
+        "shape": "hit",
+        "polls": 700,
+        "pairs": 7,
+        "medianCpuNs": {
+          "previous": 2320,
+          "native": 2287
+        },
+        "ratio": 0.986,
+        "medianProcessPeakRssBytes": {
+          "previous": 10485760,
+          "native": 10522624
+        }
+      },
+      {
+        "arch": "arm64",
+        "shape": "fragment",
+        "polls": 60,
+        "pairs": 7,
+        "medianCpuNs": {
+          "previous": 119133,
+          "native": 13633
+        },
+        "ratio": 0.114,
+        "medianProcessPeakRssBytes": {
+          "previous": 15859712,
+          "native": 14974976
+        }
+      },
+      {
+        "arch": "x86_64",
+        "shape": "fragment",
+        "polls": 60,
+        "pairs": 7,
+        "medianCpuNs": {
+          "previous": 125416,
+          "native": 19666
+        },
+        "ratio": 0.157,
+        "medianProcessPeakRssBytes": {
+          "previous": 15716352,
+          "native": 12767232
+        }
+      }
+    ],
+    "priorDesign": "The first candidate copied the partial buffer and increased Apple Silicon CPU on the 896 KiB append from 92.7 to 124.1 microseconds. After borrowing the existing prefix and applying the small suffix in place, the final candidate used 13.6 microseconds compared with 119.1 in the same paired run."
+  },
+  "independent": {
+    "sha256": "8aca2a1e9697a33f3825862dc5e9677f45d859f53b7f3163a38487b3bbb9f043",
+    "states": 312,
+    "assertedTitles": 18,
+    "method": "Six independent public/previous/candidate binaries, synthetic file hashes checked on every read, 64 KiB and 1 MiB boundaries, multiple Unicode spellings, repeated keys, deletion, restore and replacement."
+  },
+  "formal": {
+    "run": "run-eddf6e82f595407a896304ec8e87969b",
+    "packet": "9dc02e0f3b145850fbe73350203419d68d8a4fd6bc818a52b056d602a051ceb9",
+    "decision": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "evidenceSha256": {
+    "states.json": "1987a03f212ccb97c929e05b4afd71b06220a50930d4e12db3fa9757138a14d5",
+    "bench.json": "8ca6418c328fbf2de5ebf67455ceea796b64771e9c768bcc419ba01346e9a310",
+    "fragment.json": "2486ab5ff2d1ad6847c8a798111dce45b5a04b83409c226a273fe011ee7a5885",
+    "fragment-first.json": "f8ae0408f5aaa3a95c27de48b923da730036b0d19a8b3aa797ef2619eb8de998",
+    "abi-arm64.log": "86e3fa6bff617b8dffce6b437721dca2a92f0193e7480497e2224ebd0bc76000",
+    "abi-x86_64.log": "86e3fa6bff617b8dffce6b437721dca2a92f0193e7480497e2224ebd0bc76000",
+    "standard-final-arm64.log": "56f8caebe590e0988e8154e3af562a0e321562ada702f73d714132c8bde75e06",
+    "standard-final-x86_64.log": "61671074e955b33c21810f982075e0d6179acfd5595d89c5ee693f12f26beb32"
+  },
+  "ordinaryUniversalPackage": {
+    "integration": "2b0a5406",
+    "executableSha256": "e10230e92a7832b74743b82c898c5fd602445efdbee45e84dcc1fe208ea75bb9",
+    "adHocCodesignDeepStrict": true,
+    "slices": [
+      "arm64",
+      "x86_64"
+    ],
+    "symbolsInEachSlice": [
+      "_cr_claude_title_read",
+      "_cr_claude_registry_record",
+      "_cr_read_matching_project_sessions"
+    ],
+    "verification": "Parent integration reviewer inspected the normal Release application."
+  }
+}
