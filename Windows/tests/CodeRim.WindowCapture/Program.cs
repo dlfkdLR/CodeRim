@@ -15,14 +15,16 @@ internal static class Program
 {
     private static async Task<int> Main(string[] args)
     {
-        if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true" || args.Length is not (2 or 3) ||
+        if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true" || args.Length is not (2 or 3 or 4) ||
             !int.TryParse(args[0], out int pid)) return 2;
         NativeCapture.SetProcessDpiAwarenessContext(-4); // PER_MONITOR_AWARE_V2, before reading geometry.
         string directory = Path.GetFullPath(args[1]), prefix = Path.Combine(directory, "account-compositor");
         using var process = Process.GetProcessById(pid);
         _ = process.SafeHandle; // Keep the installed fixture's process identity alive for the entire rendezvous.
         string installed = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "CodeRim", "CodeRim.exe");
-        if (args.Length == 3)
+        bool held = args.Length == 4;
+        if (held && (args[3] != "--hold-session-list" || Path.GetFileName(directory) != "windows-analytics-session-list-end")) return 2;
+        if (args.Length >= 3)
         {
             if (args[2] is not ("release" or "candidate")) return 2;
             installed = Path.Combine(Environment.GetEnvironmentVariable("RUNNER_TEMP") ?? throw new InvalidOperationException(),
@@ -43,14 +45,14 @@ internal static class Program
                 nint hwnd = (nint)offer.RootElement.GetProperty("hwnd").GetInt64();
                 if (offer.RootElement.GetProperty("pid").GetInt32() != pid || !NativeCapture.Owned(hwnd, pid)) return 4;
                 bool raised = offer.RootElement.TryGetProperty("raised", out var value) && value.GetBoolean();
-                result = await Probe(hwnd, process, directory, prefix, args.Length == 3, raised);
+                result = await Probe(hwnd, process, directory, prefix, args.Length >= 3, raised);
             }
         }
         catch (Exception ex) when (ex is COMException or UnauthorizedAccessException or NotSupportedException or TimeoutException)
         {
             result = new { status = "compositor-unavailable", error = ex.GetType().Name, hr = ex.HResult };
         }
-        finally { File.WriteAllText(prefix + ".done", ""); }
+        finally { if (!held) File.WriteAllText(prefix + ".done", ""); }
         File.WriteAllText(prefix + ".json", JsonSerializer.Serialize(result));
         return 0;
     }

@@ -5,14 +5,17 @@ import json
 import os
 import re
 import shutil
+import struct
 import subprocess
 import time
+import zlib
 from datetime import datetime, timezone
 from pathlib import Path
 
 
 FILES = Path("Windows/src/CodeRim.Windows/Views")
 HERE = Path(__file__).resolve().parent
+SESSION_END = "windows-analytics-session-list-end"
 VIEWS = (
     "normal-general", "normal-notch", "normal-providers", "normal-codex", "normal-diagnostics", "normal-about",
     "min-dark-general", "min-dark-usage", "min-dark-providers", "min-dark-notch",
@@ -84,6 +87,22 @@ def prepare(source, work, rust_library):
                 window.Top = area.Top + Math.Max(0, (area.Height - window.ActualHeight) / 2);
                 window.Activate();
                 await Idle();
+                if (Path.GetFileName(target) == "windows-analytics-session-list-end")
+                {
+                    window.UpdateLayout();
+                    var visible = row.TransformToAncestor(viewport).TransformBounds(new Rect(row.RenderSize));
+                    var peer = System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(row)
+                        ?? throw new InvalidOperationException("Missing final row accessibility peer");
+                    Require(Math.Abs(viewport.VerticalOffset - viewport.ScrollableHeight) <= .1
+                        && visible.Top >= -.1 && visible.Bottom <= viewport.ActualHeight + .1
+                        && peer.GetAutomationId() == id && row.Focusable, "Session list did not reach its keyboard-accessible final row");
+                    File.WriteAllText(Path.Combine(target, "row-layout.json"), JsonSerializer.Serialize(new
+                    {
+                        id = peer.GetAutomationId(), name = peer.GetName(), row.Focusable,
+                        visible.X, visible.Y, visible.Width, visible.Height, viewport.VerticalOffset,
+                        viewport.ScrollableHeight, viewport.ViewportHeight
+                    }));
+                }
                 await OfferCompositorWindow(window, target);""")
     replace_once(lists, '            await Click("usage.destination.projects");', '''            var timings = new Dictionary<string, List<object>>();
             void Measure(string key, Action work)
@@ -173,6 +192,60 @@ def prepare(source, work, rust_library):
     subprocess.run(cmd, check=True)
 
 
+def settled_session_frame(capture):
+    # Hold the same window and scroll position. Each surface must repeat its OWN
+    # pixels, independent of the other surface or the other application version.
+    history = []
+    geometry = None
+    saw_desktop = False
+    settled = False
+    for _ in range(4):
+        receipt = capture()
+        frame = receipt.get("independent", {}).get("bgraSha256")
+        backing = receipt.get("backing", {})
+        status = backing.get("status")
+        desktop = backing.get("physicalBgrSha256")
+        bounds = tuple(receipt.get(k) for k in ("X", "Y", "Width", "Height"))
+        sample = {"frame": frame, "desktop": desktop, "status": status, "different": backing.get("different")}
+        history.append(sample)
+        if (not frame or receipt.get("fullClient") is not True or None in bounds
+                or (geometry is not None and bounds != geometry)):
+            break
+        if desktop:
+            if (status != "controlled-frame-compared" or
+                    not all(backing.get(k, {}).get("Complete") and backing[k].get("Target", 0) > 0
+                            for k in ("before", "after"))):
+                break
+            saw_desktop = True
+        elif saw_desktop or status != "fixture-not-visible":
+            break
+        geometry = bounds
+        if len(history) >= 2 and all(history[-2][k] == sample[k] for k in ("frame", "desktop", "status")):
+            settled = True
+            break
+    return {**receipt, "captureSettled": settled, "captureSamples": history}
+
+
+def save_owned_png(directory, receipt, destination):
+    # Only the validated HWND WGC item supplies these bytes. The desktop probe
+    # returns a digest and counts and never writes a physical screen bitmap.
+    raw = (directory / "owned-frame.bgra").read_bytes()
+    width, height = receipt["Width"], receipt["Height"]
+    if len(raw) != width * height * 4 or hashlib.sha256(raw).hexdigest() != receipt["independent"]["bgraSha256"]:
+        raise RuntimeError("Inconsistent synthetic window pixels for PNG")
+    rgba = bytearray(raw)
+    rgba[0::4], rgba[2::4] = raw[2::4], raw[0::4]
+    stride = width * 4
+    rows = b"".join(b"\0" + rgba[i:i + stride] for i in range(0, len(rgba), stride))
+
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+    destination.parent.mkdir(exist_ok=True)
+    destination.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">2I5B", width, height, 8, 6, 0, 0, 0))
+                            + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
+
+
 def run(version, work, probe, seed_clock=None):
     batch = seed_clock is not None
     output = work / ("views" if batch else "observed")
@@ -197,8 +270,23 @@ def run(version, work, probe, seed_clock=None):
                 if fixture.poll() is not None or time.monotonic() >= deadline:
                     raise RuntimeError(f"Window {view} was not offered")
                 time.sleep(0.05)
-            subprocess.run(["dotnet", str(probe), str(fixture.pid), str(directory), version], timeout=90, check=True)
-            receipts[view] = json.loads((directory / "account-compositor.json").read_text())
+            command = ["dotnet", str(probe), str(fixture.pid), str(directory), version]
+
+            def capture():
+                subprocess.run(command, timeout=90, check=True)
+                return json.loads((directory / "account-compositor.json").read_text())
+
+            if view == SESSION_END:
+                command.append("--hold-session-list")
+                try:
+                    receipts[view] = settled_session_frame(capture)
+                    if not (directory / "account-compositor.ready").is_file() or fixture.poll() is not None:
+                        raise RuntimeError("Session fixture released its window during capture")
+                    receipts[view]["rowLayout"] = json.loads((directory / "row-layout.json").read_text())
+                finally:
+                    (directory / "account-compositor.done").touch()
+            else:
+                receipts[view] = capture()
             if view == "account":
                 receipts[view]["metrics"] = json.loads((directory / "account-metrics.json").read_text())
         if fixture.wait(timeout=60) != 0:
@@ -260,6 +348,9 @@ def compare(root, folder, release, current):
                "physicalPixelsEqual": a["physicalBgrSha256"] == b["physicalBgrSha256"] if compared else None,
                "bothBlendChecksExact": all(v.get("exact") is True for v in (a, b)) if compared else None,
                "compositorPixelsEqual": ai["bgraSha256"] == bi["bgraSha256"] if compositor else None}
+    if folder.name == SESSION_END:
+        receipt["capturesSettled"] = all(r.get("captureSettled") is True for r in (release, current))
+        receipt["rowLayoutEqual"] = bool(release.get("rowLayout")) and release["rowLayout"] == current.get("rowLayout")
     if compositor:
         receipt["changedCompositorPixels"] = changed_pixels(
             root, (release["Width"], release["Height"]), (ai["bgraSha256"], bi["bgraSha256"]), folder)
@@ -296,6 +387,10 @@ def main():
     releases, errors["viewsRelease"] = run("release", root / "release", probe, seed_clock)
     candidates, errors["viewsCandidate"] = run("candidate", root / "candidate", probe, seed_clock)
     views = {view: compare(root, Path("views") / view, releases[view], candidates[view]) for view in VIEWS}
+    for version in ("release", "candidate"):
+        sample = views[SESSION_END][version]
+        if sample.get("independent", {}).get("bgraSha256"):
+            save_owned_png(root / version / "views" / SESSION_END, sample, args.output.parent / SESSION_END / (version + ".png"))
     routes = {}
     for version in ("release", "candidate"):
         path = root / version / "views/switch-route.json"
@@ -322,6 +417,8 @@ def main():
         if any(record[k] is False for k in ("clientSizeEqual", "clientPositionEqual", "physicalPixelsEqual",
                                             "compositorPixelsEqual", "bothBlendChecksExact")):
             different.append(name)
+        if name == SESSION_END and not (record["capturesSettled"] and record["rowLayoutEqual"]):
+            different.append(name + " (unstable capture or final row layout)")
         if any(record[k].get("fullClient") is False for k in ("release", "candidate")):
             different.append(name + " (client clipped)")
         if record["compositorPixelsEqual"] is None:
