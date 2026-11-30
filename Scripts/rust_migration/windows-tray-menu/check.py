@@ -59,7 +59,7 @@ def main():
                         cmd.append(directory.resolve())
                     data = json.loads(run(cmd, f"{side}-{i}", sandbox))
                     observed = {k: data[k] for k in ("commands", "frames", "iconPixels", "records", "closedByKeyboard", "disposed", "iconClicks", "hasTaskbar", "shellRegistered", "shellRemoved")}
-                    shell[side].append({k: data[k] for k in ("hasTaskbar", "shellResult", "removed", "modified", "modifiedAfterDispose", "unknownIdAccepted", "shellRegistered", "shellRemoved")})
+                    shell[side].append({k: data[k] for k in ("hasTaskbar", "shellResult", "removed", "modified", "modifiedAfterDispose", "unknownIdAccepted", "shellRegistered", "shellRemoved", "control", "environment")})
                     if expected is None:
                         expected = observed
                         (images / "public-observations.json").write_text(json.dumps(observed, indent=2))
@@ -81,11 +81,16 @@ def main():
                     after_history[side].append(row)
                     if row["bridgeBefore"] != (side == "rust") or row["bridgeAfter"] != (side == "rust"):
                         raise ValueError("Retained-history startup did not establish the expected bridge state")
-            if any(r["unknownIdAccepted"] or (r["hasTaskbar"] and (not r["shellRegistered"] or not r["shellRemoved"]))
-                   for rows in shell.values() for r in rows):
-                raise ValueError("Explorer registration, unregistered control ID or removal failed")
             report["observationsSha256"] = hashlib.sha256(json.dumps(expected, sort_keys=True).encode()).hexdigest()
             report["medians"] = {s: {k: statistics.median(r[k] for r in rows) for k in rows[0]} for s, rows in samples.items()}
+            for rows in shell.values():
+                for observation in rows:
+                    control = observation["control"]
+                    if not control["absentBefore"] or not control["absentAfter"] or (control["added"] and not (control["modified"] and control["removed"])):
+                        raise ValueError("The independent Win32 notification icon did not complete its own lifecycle")
+            if any(r["unknownIdAccepted"] or (r["hasTaskbar"] and (not r["shellRegistered"] or not r["shellRemoved"]))
+                   for rows in shell.values() for r in rows):
+                raise ValueError("Explorer registration, unregistered control ID or removal failed. See shell control and session observations.")
             report.update(completed=True, stage="complete")
     except Exception as error:
         report["error"] = str(error)

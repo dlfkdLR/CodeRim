@@ -66,6 +66,45 @@ internal static class Program
         return Shell_NotifyIconW(1, ref data);
     }
 
+    [DllImport("user32.dll", ExactSpelling = true)]
+    private static extern uint GetWindowThreadProcessId(nint window, out uint pid);
+
+    [DllImport("user32.dll", ExactSpelling = true)]
+    private static extern nint GetShellWindow();
+
+    private static object WindowOwner(nint window)
+    {
+        var thread = GetWindowThreadProcessId(window, out uint pid);
+        if (thread == 0) return new { present = false };
+        using var owner = Process.GetProcessById((int)pid);
+        return new { present = true, process = owner.ProcessName, session = owner.SessionId };
+    }
+
+    private static object ShellControl(ShellIconId id)
+    {
+        // This independent Win32 icon uses its own ID on this probe's HWND; it can never
+        // repair or remove the application's registration.
+        const string tooltip = "Synthetic CodeRim shell probe";
+        id.Id ^= 0x40000000;
+        var data = new NotifyData { Size = (uint)Marshal.SizeOf<NotifyData>(), Window = id.Window,
+            Id = id.Id, Flags = 2 | 4, Icon = SystemIcons.Application.Handle, Tip = tooltip };
+        bool absentBefore = !HasRegistration(id, tooltip);
+        bool added = Shell_NotifyIconW(0, ref data);
+        bool modified;
+        int bounds;
+        bool removed = false;
+        try
+        {
+            modified = HasRegistration(id, tooltip);
+            bounds = Shell_NotifyIconGetRect(in id, out _);
+        }
+        finally
+        {
+            if (added) removed = Shell_NotifyIconW(2, ref data);
+        }
+        return new { absentBefore, added, modified, bounds, removed, absentAfter = !HasRegistration(id, tooltip) };
+    }
+
     [DllImport("shell32.dll", ExactSpelling = true)]
     private static extern int Shell_NotifyIconGetRect(in ShellIconId icon, out Rectangle location);
 
@@ -159,7 +198,13 @@ internal static class Program
             Size = (uint)Marshal.SizeOf<ShellIconId>(), Window = iconWindow.Handle,
             Id = (uint)typeof(NotifyIcon).GetField("_id", Members)!.GetValue(notify)!
         };
-        var hasTaskbar = FindWindowW("Shell_TrayWnd", null) != 0;
+        var taskbar = FindWindowW("Shell_TrayWnd", null);
+        var hasTaskbar = taskbar != 0;
+        var environment = new { shell = WindowOwner(GetShellWindow()), taskbar = WindowOwner(taskbar),
+            iconOwner = WindowOwner(shellId.Window), ownSession = process.SessionId,
+            os = Environment.OSVersion.VersionString, interactive = Environment.UserInteractive,
+            notifyBytes = Marshal.SizeOf<NotifyData>(), identifierBytes = Marshal.SizeOf<ShellIconId>() };
+        var control = ShellControl(shellId);
         var unusedId = shellId; unusedId.Id ^= 0x80000000;
         bool unknownIdAccepted = HasRegistration(unusedId, notify.Text);
         int shellResult = Shell_NotifyIconGetRect(in shellId, out _);
