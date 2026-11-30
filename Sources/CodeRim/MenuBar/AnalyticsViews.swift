@@ -372,14 +372,8 @@ struct SessionsAnalyticsView: View {
     @AppStorage("attachmentMetadataEnabled") private var attachmentMetadataEnabled = AppPreferences.defaultAttachmentMetadataEnabled
     @State private var searchText = ""
 
-    private var matchingSessions: [SessionUsageSummary] {
-        UsageAnalyticsPresentation.matchingSessions(store.analyticsSnapshots[range]?.sessions ?? [], query: searchText)
-    }
-
-    private var matchingIndexedChats: [IndexedChatUsage] {
-        UsageAnalyticsPresentation.matchingIndexedChats(
-            store.analyticsSnapshots[range]?.indexedChats ?? [], query: searchText)
-    }
+    @State private var sessionSearch = AnalyticsSessionSearch()
+    @State private var indexedChatSearch = AnalyticsSessionSearch()
 
     var body: some View {
         AnalyticsDetailLayout {
@@ -397,11 +391,13 @@ struct SessionsAnalyticsView: View {
                     Text("No sessions in this range.").font(.caption).foregroundStyle(.secondary).padding(24)
                 }
                 if let snapshot = store.analyticsSnapshots[range] {
-                    if !searchText.isEmpty && matchingSessions.isEmpty && matchingIndexedChats.isEmpty
+                    let sessions = sessionSearch.sessions(snapshot.sessions, query: searchText, limit: 100)
+                    let indexed = indexedChatSearch.indexedChats(snapshot.indexedChats, query: searchText, limit: 100)
+                    if !searchText.isEmpty && sessions.rows.isEmpty && indexed.rows.isEmpty
                         && (!snapshot.sessions.isEmpty || !snapshot.indexedChats.isEmpty) {
                         Text("No matching chats.").font(.caption).foregroundStyle(.secondary).padding(24)
                     }
-                    ForEach(Array(matchingSessions.prefix(100))) { session in
+                    ForEach(sessions.rows) { session in
                         MenuLink(destination: .session(id: session.id, range: range)) {
                             analyticsRow(
                                 session.displayName,
@@ -413,10 +409,10 @@ struct SessionsAnalyticsView: View {
                             )
                         }
                     }
-                    if !matchingIndexedChats.isEmpty {
+                    if !indexed.rows.isEmpty {
                         Text("Codex index totals · detailed records unavailable")
                             .font(.caption.weight(.semibold)).foregroundStyle(.secondary).padding(12)
-                        ForEach(Array(matchingIndexedChats.prefix(100))) { chat in
+                        ForEach(indexed.rows) { chat in
                             MenuLink(destination: .session(id: chat.id, range: range)) {
                                 analyticsRow(chat.title,
                                              detail: "Index total · \(chat.updatedAt?.formatted(date: .abbreviated, time: .omitted) ?? "date unknown")",
@@ -425,7 +421,7 @@ struct SessionsAnalyticsView: View {
                             }
                         }
                     }
-                    if matchingSessions.count > 100 || matchingIndexedChats.count > 100 {
+                    if sessions.count > 100 || indexed.count > 100 {
                         Text("Showing up to 100 per section. Search to narrow the list.")
                             .font(.caption).foregroundStyle(.secondary).padding(12)
                     }

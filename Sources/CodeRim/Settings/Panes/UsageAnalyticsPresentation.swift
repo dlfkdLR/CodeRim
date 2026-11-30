@@ -87,9 +87,10 @@ struct UsageAnalyticsPresentation {
     }
 
     /// A search still reports every match. Only the visible rows need ranking and copying.
-    static func visibleSessions(_ sessions: [SessionUsageSummary], query: String, limit: Int)
+    static func visibleSessions(_ sessions: [SessionUsageSummary], query: String, limit: Int,
+                                search: AnalyticsSessionSearch = AnalyticsSessionSearch())
         -> (rows: [SessionUsageSummary], count: Int) {
-        let matches = matchingSessions(sessions, query: query)
+        let matches = search.sessions(sessions, query: query, limit: .max).rows
         let keep = min(max(limit, 0), matches.count)
         guard keep > 0 else { return ([], matches.count) }
         guard matches.count > 1 else { return (matches, matches.count) }
@@ -112,26 +113,11 @@ struct UsageAnalyticsPresentation {
     }
 
     static func matchingSessions(_ sessions: [SessionUsageSummary], query: String) -> [SessionUsageSummary] {
-        let query = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !query.isEmpty else { return sessions }
-        return sessions.filter {
-            $0.displayName.localizedStandardContains(query)
-                || $0.id.localizedStandardContains(query)
-                || $0.lastActivityAt.formatted(date: .abbreviated, time: .omitted).localizedStandardContains(query)
-                || $0.lastActivityAt.formatted(.iso8601).localizedStandardContains(query)
-        }
+        AnalyticsSessionSearch().sessions(sessions, query: query, limit: .max).rows
     }
 
     static func matchingIndexedChats(_ chats: [IndexedChatUsage], query: String) -> [IndexedChatUsage] {
-        let query = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !query.isEmpty else { return chats }
-        return chats.filter {
-            $0.title.localizedStandardContains(query)
-                || $0.id.localizedStandardContains(query)
-                || ($0.updatedAt?.formatted(date: .abbreviated, time: .omitted)
-                    .localizedStandardContains(query) ?? false)
-                || ($0.updatedAt?.formatted(.iso8601).localizedStandardContains(query) ?? false)
-        }
+        AnalyticsSessionSearch().indexedChats(chats, query: query, limit: .max).rows
     }
 
     private var leadingModels: [ModelUsageSummary] {
@@ -258,6 +244,94 @@ private extension cr_chart_stack {
 }
 #endif
 
+/// One view owns one index per input list. The bridge retains UTC labels across
+/// queries. Each traversal reads the current title, ID, date and input order.
+final class AnalyticsSessionSearch {
+    struct Matches<Row> {
+        let rows: [Row]
+        let count: Int
+    }
+
+#if CODERIM_RUST_ACCOUNTING
+    private var handle: OpaquePointer?
+    deinit { cr_analytics_search_free(handle) }
+#endif
+
+    func sessions(_ rows: [SessionUsageSummary], query: String, limit: Int) -> Matches<SessionUsageSummary> {
+        matches(rows, query: query, limit: limit) { ($0.displayName, $0.id, $0.lastActivityAt) }
+    }
+
+    func indexedChats(_ rows: [IndexedChatUsage], query: String, limit: Int) -> Matches<IndexedChatUsage> {
+        matches(rows, query: query, limit: limit) { ($0.title, $0.id, $0.updatedAt) }
+    }
+
+    private func matches<Row>(_ rows: [Row], query: String, limit: Int,
+                              fields: (Row) -> (String, String, Date?)) -> Matches<Row> {
+        let needle = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let keep = min(max(limit, 0), rows.count)
+        guard !needle.isEmpty, !rows.isEmpty else {
+#if CODERIM_RUST_ACCOUNTING
+            cr_analytics_search_free(handle)
+            handle = nil
+#endif
+            return Matches(rows: keep == rows.count ? rows : Array(rows.prefix(keep)), count: rows.count)
+        }
+#if CODERIM_RUST_ACCOUNTING
+        if handle == nil { handle = cr_analytics_search_new() }
+        cr_analytics_search_begin(handle, keep)
+        let queryString = needle as CFString
+        // Date.formatted(date:time:) uses the current calendar and time zone.
+        // The span identifies only days sharing this particular localized label.
+        let style = Date.FormatStyle(date: .abbreviated, time: .omitted)
+        var calendar = style.calendar
+        calendar.timeZone = style.timeZone
+        withUnsafePointer(to: &calendar) { context in
+            for (i, row) in rows.enumerated() {
+                let (title, id, date) = fields(row)
+                cr_analytics_search_row(handle, i, title as CFString, id as CFString, queryString,
+                                        date != nil, date?.timeIntervalSinceReferenceDate ?? 0,
+                                        context, analyticsSearchDate)
+            }
+        }
+        let result = cr_analytics_search_finish(handle)
+        let indices = UnsafeBufferPointer(start: result.indices, count: result.visible)
+        return Matches(rows: indices.map { rows[$0] }, count: result.total)
+#else
+        var visible: [Row] = []
+        var total = 0
+        for row in rows {
+            let (title, id, date) = fields(row)
+            guard title.localizedStandardContains(needle) || id.localizedStandardContains(needle)
+                    || date?.formatted(date: .abbreviated, time: .omitted).localizedStandardContains(needle) == true
+                    || date?.formatted(.iso8601).localizedStandardContains(needle) == true else { continue }
+            total += 1
+            if visible.count < keep { visible.append(row) }
+        }
+        return Matches(rows: visible, count: total)
+#endif
+    }
+}
+
+#if CODERIM_RUST_ACCOUNTING
+private func analyticsSearchDate(_ context: UnsafeRawPointer?, _ seconds: Double, _ iso: UInt8,
+                                 _ start: UnsafeMutablePointer<Double>?, _ end: UnsafeMutablePointer<Double>?)
+    -> UnsafeMutableRawPointer? {
+    let date = Date(timeIntervalSinceReferenceDate: seconds)
+    let label: String
+    if iso != 0 {
+        label = date.formatted(.iso8601)
+    } else {
+        label = date.formatted(date: .abbreviated, time: .omitted)
+        if let calendar = context?.assumingMemoryBound(to: Calendar.self).pointee,
+           let day = calendar.dateInterval(of: .day, for: date) {
+            start?.pointee = day.start.timeIntervalSinceReferenceDate
+            end?.pointee = day.end.timeIntervalSinceReferenceDate
+        }
+    }
+    return Unmanaged.passRetained(label as NSString).toOpaque()
+}
+#endif
+
 enum SettingsUsageSection: String, CaseIterable, Identifiable {
     case overview, analytics, limits
     var id: Self { self }
@@ -278,6 +352,8 @@ final class SettingsUsageAnalyticsState: ObservableObject {
     @Published var selectedDate: Date?
     @Published var showsAllSessions = false
     @Published var sessionSearch = ""
+    let sessionSearchIndex = AnalyticsSessionSearch()
+    let indexedChatSearch = AnalyticsSessionSearch()
     @Published var expandedSessions: Set<String> = []
     @Published var expandedPeriods: Set<UsagePeriod> = []
     /// What the agents did in the range, read from their logs, and which

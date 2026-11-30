@@ -215,9 +215,8 @@ struct UsageSettingsAnalytics: View {
 
     private func topSessions(_ snapshot: AnalyticsSnapshot) -> some View {
         let sessions = UsageAnalyticsPresentation.visibleSessions(snapshot.sessions, query: state.sessionSearch,
-            limit: state.showsAllSessions || !state.sessionSearch.isEmpty ? 100 : 5)
-        let indexed = UsageAnalyticsPresentation.matchingIndexedChats(
-            snapshot.indexedChats, query: state.sessionSearch)
+            limit: state.showsAllSessions || !state.sessionSearch.isEmpty ? 100 : 5, search: state.sessionSearchIndex)
+        let indexed = state.indexedChatSearch.indexedChats(snapshot.indexedChats, query: state.sessionSearch, limit: 100)
         return VStack(alignment: .leading, spacing: 12) {
             heading(range == .allTime ? "Chat history" : "Top sessions",
                     subtitle: range == .allTime ? "Retained local sessions and index totals"
@@ -225,11 +224,11 @@ struct UsageSettingsAnalytics: View {
             TextField("Search chats by title, date, or ID", text: $state.sessionSearch)
                 .textFieldStyle(.roundedBorder)
                 .accessibilityIdentifier("settings.usage.sessionSearch")
-            if sessions.count > 0 || indexed.isEmpty {
+            if sessions.count > 0 || indexed.rows.isEmpty {
                 card {
                     VStack(spacing: 0) {
                         tableHeader("Session", count: nil)
-                        if sessions.count == 0 && indexed.isEmpty {
+                        if sessions.count == 0 && indexed.rows.isEmpty {
                             Divider()
                             Text(state.sessionSearch.isEmpty ? "No sessions in this period" : "No matching chats")
                                 .font(.callout).foregroundStyle(.secondary).padding(20)
@@ -281,11 +280,11 @@ struct UsageSettingsAnalytics: View {
                     }
                 }
             }
-            if !indexed.isEmpty {
+            if !indexed.rows.isEmpty {
                 heading("Older chats", subtitle: "Codex index totals only · separate from local history charts")
                 card {
                     VStack(spacing: 0) {
-                        ForEach(Array(indexed.prefix(100))) { chat in
+                        ForEach(indexed.rows) { chat in
                             MenuLink(destination: .session(id: chat.id, range: range)) {
                                 HStack(spacing: 12) {
                                     VStack(alignment: .leading, spacing: 2) {

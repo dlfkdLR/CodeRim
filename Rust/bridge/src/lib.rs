@@ -13,6 +13,8 @@ mod analytics_calendar;
 mod analytics_catalog;
 mod analytics_chart;
 #[cfg(target_os = "macos")]
+mod analytics_search;
+#[cfg(target_os = "macos")]
 mod app_server_response;
 #[cfg(target_os = "macos")]
 mod apple_sqlite;
