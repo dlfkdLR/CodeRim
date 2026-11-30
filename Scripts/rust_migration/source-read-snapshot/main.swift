@@ -60,4 +60,3 @@ precondition(leftovers.isEmpty)
 #endif
 try input.close()
 print("frozen generation, descriptor flags, unlinked input, exhausted and single-spare reads passed; temporary directories:", leftovers.count)
-
