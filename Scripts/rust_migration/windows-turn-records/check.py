@@ -4,6 +4,7 @@ import argparse
 import base64
 import datetime as dt
 import hashlib
+import itertools
 import json
 import os
 import platform
@@ -16,6 +17,7 @@ from pathlib import Path
 here = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--reference-source", type=Path, required=True)
+parser.add_argument("--previous-source", type=Path)
 parser.add_argument("--library", type=Path, required=True)
 parser.add_argument("--output", type=Path, required=True)
 args = parser.parse_args()
@@ -170,12 +172,17 @@ def benchmarks():
     return result
 
 
+sources = [("public", reference)]
+if args.previous_source:
+    sources.append(("previous", args.previous_source.resolve()))
+sources.append(("candidate", candidate))
+
 report = {
     "system": platform.system(),
     "architecture": platform.machine(),
     "source": {
         s: subprocess.check_output(["git", "-C", p, "rev-parse", "HEAD"], text=True).strip()
-        for s, p in [("public", reference), ("candidate", candidate)]
+        for s, p in sources
     },
     "shapes": {},
 }
@@ -184,7 +191,7 @@ with tempfile.TemporaryDirectory(
 ) as folder:
     e = Path(folder)
     binaries = {}
-    for side, path in [("public", reference), ("candidate", candidate)]:
+    for side, path in sources:
         out = e / ("build-" + side)
         cmd = [
             "dotnet",
@@ -198,7 +205,7 @@ with tempfile.TemporaryDirectory(
             "--artifacts-path",
             out,
         ]
-        if side == "candidate":
+        if side != "public":
             cmd += ["-p:CodeRimRustAccounting=true", "-p:CodeRimRustAccountingLibrary=" + str(library)]
         subprocess.run(cmd, env=env, check=True)
         binaries[side] = out / "bin/TurnRecords/release/CodeRim.Core.Tests.dll"
@@ -231,10 +238,11 @@ with tempfile.TemporaryDirectory(
             ),
             encoding="utf8",
         )
+        orders = list(itertools.permutations(binaries))
         for i in range(n):
-            for side in list(binaries) if i % 4 in (0, 3) else reversed(binaries):
+            for side in orders[i % len(orders)]:
                 r = json.loads(subprocess.check_output(["dotnet", binaries[side], job], env=env))
-                assert r["loaded"] == (side == "candidate")
+                assert r["loaded"] == (side != "public")
                 results = [
                     r["states"],
                     r["fileStates"],
