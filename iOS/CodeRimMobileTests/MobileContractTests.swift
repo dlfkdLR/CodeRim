@@ -2,6 +2,18 @@ import XCTest
 @testable import CodeRimMobile
 
 final class MobileContractTests: XCTestCase {
+    func testRestoredProviderSearchKeepsMatchingNamesIDsAndDuplicateRowsInOrder() {
+        let rows = [
+            MobileProviderOption(id: "duplicate", name: "Report\0One"),
+            MobileProviderOption(id: "REPORT\0two", name: "Other service"),
+            MobileProviderOption(id: "duplicate", name: "Report\0Three"),
+            MobileProviderOption(id: "unrelated", name: "Unrelated"),
+        ]
+        XCTAssertEqual(rows.matchingProviderQuery("report\0"), Array(rows.prefix(3)))
+        XCTAssertEqual(rows.matchingProviderQuery("no\0match"), [])
+        XCTAssertEqual(rows.matchingProviderQuery(""), rows)
+    }
+
     func testSelectionKeepsOriginalSpellingAndDuplicateOptions() throws {
         let composed = "é", decomposed = "e\u{301}"
         let available = [MobileProviderOption(id: composed, name: "First reading"),

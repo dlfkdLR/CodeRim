@@ -46,4 +46,33 @@ final class ProviderSearchMeasurement: XCTestCase {
       app.staticTexts["No Results"].exists || !app.buttons["show-provider-codex"].exists)
     capture("settled-no-provider")
   }
+
+  @MainActor func testSelectionTraits() {
+    let app = XCUIApplication()
+    app.launchArguments = ["--ui-settings", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launch()
+    XCTAssertTrue(app.staticTexts["Personal Mac"].waitForExistence(timeout: 10))
+    app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75)).press(
+      forDuration: 0.05,
+      thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)))
+    let showing = app.buttons["island-showing"]
+    showing.tap()
+    let codex = app.buttons["show-provider-codex"]
+    let claude = app.buttons["show-provider-claude"]
+    XCTAssertTrue(codex.waitForExistence(timeout: 5))
+    XCTAssertEqual(codex.label, "Codex")
+    XCTAssertTrue(codex.isEnabled)
+    XCTAssertTrue(codex.isSelected)
+    XCTAssertFalse(claude.isSelected)
+    claude.tap()
+    XCTAssertTrue(showing.waitForExistence(timeout: 5))
+    showing.tap()
+    XCTAssertTrue(claude.waitForExistence(timeout: 5))
+    XCTAssertTrue(claude.isSelected)
+    XCTAssertFalse(codex.isSelected)
+    let attachment = XCTAttachment(string: claude.debugDescription + "\n" + codex.debugDescription)
+    attachment.name = "accessible-provider-selection"
+    attachment.lifetime = .keepAlways
+    add(attachment)
+  }
 }

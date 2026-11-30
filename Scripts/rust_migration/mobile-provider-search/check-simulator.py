@@ -45,7 +45,7 @@ def main():
             "xcodebuild", "test", "-project", "iOS/CodeRimMobile.xcodeproj", "-scheme", "CodeRimMobile",
             "-destination", "platform=iOS Simulator,id=" + args.device, "-parallel-testing-enabled", "NO",
             "-derivedDataPath", out / (label + "-build"), "-resultBundlePath", result,
-            "-only-testing:CodeRimMobileUITests/ProviderSearchMeasurement/testSearch",
+            "-only-testing:CodeRimMobileUITests/ProviderSearchMeasurement",
         ]
         with (out / (label + ".log")).open("w") as log:
             subprocess.run(command, cwd=destination, stdout=log, stderr=subprocess.STDOUT, check=True)
