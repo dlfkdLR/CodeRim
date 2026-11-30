@@ -9,10 +9,14 @@ fn markers(line: &[u8]) -> u8 {
     // Every marker has one underscore. Prose and repeated JSON values can
     // contain hundreds of quotes per line but usually have few underscores.
     for (index, at) in memchr::memchr_iter(b'_', line).enumerate() {
-        // Source text may itself contain thousands of underscores. At that
-        // density, bounded substring searches avoid a branch per separator.
-        if index == 32 {
+        // Dense identifiers can contain many underscores but no marker. Every
+        // word also contains 't', at most eleven bytes from its opening quote.
+        if index == 8 {
             let tail = &line[at.saturating_sub(8)..];
+            let Some(first_t) = memchr::memchr(b't', tail) else {
+                return found;
+            };
+            let tail = &tail[first_t.saturating_sub(11)..];
             for (word, mask) in [
                 (b"\"input_image\"".as_slice(), IMAGE),
                 (b"\"session_meta\"", CONTEXT | ACCOUNTING),
