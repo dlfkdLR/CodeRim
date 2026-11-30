@@ -1,0 +1,385 @@
+{
+  "reference": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "predecessor": "2fb22176f848cfb6e069038bc3f82a5c3b438516",
+  "product": "46de2358027d1a319d27bba0f6d0d8389c2f94b0",
+  "tests": "3351eb1f52adb2dec58c935c2f3523fefdb729b3",
+  "scope": "Wrangler default /v1/view, six Island picker command families. Wasm chooses open/close and initial page, bounded legacy page, full catalog, back to parent or quick picks, valid group, pin addition/removal and refused command. The host maps original IDs and history and commits the new view after a successful decision. An intermediate quick view used by a tap omits obsolete shortcuts; the saved response projects its new shortcuts normally.",
+  "runtime": {
+    "workerd": "1.20261123.1",
+    "miniflare": "5.20261123.1-beta",
+    "node": "v24.14.1",
+    "fixture": "Tests/Fixtures/mobile-desktop-v2141.json",
+    "fixtureCapturedInHarness": true,
+    "baselineNodeTests": 105,
+    "candidateNodeTests": 105
+  },
+  "direct": {
+    "operations": 14784,
+    "wasmCallsByAxis": {
+      "provider-picker": 1056,
+      "provider-page": 1056,
+      "provider-all": 1056,
+      "provider-back": 1056,
+      "provider-group": 7392,
+      "provider-pin": 1056
+    },
+    "resultSHA256": "bdb923892ce81e9d24992cbdee30146a22cb3ac48a78d0f50f3acbff9d3930dc"
+  },
+  "independent": {
+    "sha256": "fb6e40bc4aa8ca23215f78f4c3dded28d27bd23e113794eee58d8967f9ef5f50",
+    "results": {
+      "cases": 30360,
+      "successes": 17906,
+      "failures": 12454,
+      "nativeCalls": 19392,
+      "unmodified": 30360,
+      "modes": {
+        "quick": 6823,
+        "none": 6432,
+        "legacy": 2317,
+        "all": 2334
+      },
+      "errCodes": {
+        "picker_closed": 5717,
+        "invalid_request": 4536,
+        "group_unavailable": 1953,
+        "pin_limit": 248
+      },
+      "actions": {
+        "provider-picker": 3372,
+        "provider-page": 3384,
+        "provider-all": 3384,
+        "provider-back": 3384,
+        "provider-group": 3384,
+        "provider-pin": 3372,
+        "provider": 3360,
+        "device": 3360,
+        "unknown": 3360
+      },
+      "sha256": "2df78efd1ce34df9f06f34e87c3044984a5845b36390c09a42cc5d48d51ed494"
+    },
+    "method": "Independent replay of navigation against public and candidate JS model, using the shipped quick-picker WebAssembly and wrappers for every candidate action. Compared complete serialized next view and the subsequent visible desktop snapshot, retained or failed edit, error codes and unmodified inputs at every step. Catalog sizes 0 through 100, duplicate display names with Unicode collation, filtered preferences, restored invalid history entries, pinned and recently used services, old/nested group paths, both picker versions, stale or switched devices. Local model with WebAssembly; separate workerd tests exercise HTTP and Durable Object storage."
+  },
+  "localHTTP": {
+    "routes": 25,
+    "responseAndPersistedViewSHA256": "2b7bfec00aada412a8baee6585812ddb2f4c50beb44902ad3629a7cd290ff443",
+    "releasedRows": [
+      453,
+      43
+    ],
+    "beforeRows": [
+      422,
+      43
+    ],
+    "candidateRows": [
+      422,
+      43
+    ]
+  },
+  "revisionRestoration": {
+    "published": {
+      "sides": [
+        "published",
+        "published",
+        "published"
+      ],
+      "frames": 22,
+      "digest": "1b5d1d19b4547b23bbde04311ff5ee52cdc03f5b16805e3b5add59bd6f3b7ded",
+      "files": [
+        {
+          "revision": 5,
+          "bytes": 4096,
+          "viewSHA256": "90abf579a6aa8eba4a9c4dd7205ba2339c915da86fd01721cf087460bd2f1a1a"
+        },
+        {
+          "revision": 5,
+          "bytes": 4096,
+          "viewSHA256": "45522f3fa1c3361773e9d78fabf07f2849d1728deea318b68a28500da657db1f"
+        },
+        {
+          "revision": 9,
+          "bytes": 4096,
+          "viewSHA256": "39fa97d5e33c31b5509ff77526fe63922fbba38f350d8977a22da5f94996aae1"
+        }
+      ]
+    },
+    "previous": {
+      "sides": [
+        "previous",
+        "previous",
+        "previous"
+      ],
+      "frames": 22,
+      "digest": "1b5d1d19b4547b23bbde04311ff5ee52cdc03f5b16805e3b5add59bd6f3b7ded",
+      "files": [
+        {
+          "revision": 5,
+          "bytes": 4096,
+          "viewSHA256": "90abf579a6aa8eba4a9c4dd7205ba2339c915da86fd01721cf087460bd2f1a1a"
+        },
+        {
+          "revision": 5,
+          "bytes": 4096,
+          "viewSHA256": "45522f3fa1c3361773e9d78fabf07f2849d1728deea318b68a28500da657db1f"
+        },
+        {
+          "revision": 9,
+          "bytes": 4096,
+          "viewSHA256": "39fa97d5e33c31b5509ff77526fe63922fbba38f350d8977a22da5f94996aae1"
+        }
+      ]
+    },
+    "candidate": {
+      "sides": [
+        "candidate",
+        "candidate",
+        "candidate"
+      ],
+      "frames": 22,
+      "digest": "1b5d1d19b4547b23bbde04311ff5ee52cdc03f5b16805e3b5add59bd6f3b7ded",
+      "files": [
+        {
+          "revision": 5,
+          "bytes": 4096,
+          "viewSHA256": "90abf579a6aa8eba4a9c4dd7205ba2339c915da86fd01721cf087460bd2f1a1a"
+        },
+        {
+          "revision": 5,
+          "bytes": 4096,
+          "viewSHA256": "45522f3fa1c3361773e9d78fabf07f2849d1728deea318b68a28500da657db1f"
+        },
+        {
+          "revision": 9,
+          "bytes": 4096,
+          "viewSHA256": "39fa97d5e33c31b5509ff77526fe63922fbba38f350d8977a22da5f94996aae1"
+        }
+      ]
+    },
+    "upgrade": {
+      "sides": [
+        "published",
+        "candidate",
+        "candidate"
+      ],
+      "frames": 22,
+      "digest": "1b5d1d19b4547b23bbde04311ff5ee52cdc03f5b16805e3b5add59bd6f3b7ded",
+      "files": [
+        {
+          "revision": 5,
+          "bytes": 4096,
+          "viewSHA256": "90abf579a6aa8eba4a9c4dd7205ba2339c915da86fd01721cf087460bd2f1a1a"
+        },
+        {
+          "revision": 5,
+          "bytes": 4096,
+          "viewSHA256": "45522f3fa1c3361773e9d78fabf07f2849d1728deea318b68a28500da657db1f"
+        },
+        {
+          "revision": 9,
+          "bytes": 4096,
+          "viewSHA256": "39fa97d5e33c31b5509ff77526fe63922fbba38f350d8977a22da5f94996aae1"
+        }
+      ]
+    },
+    "rollback": {
+      "sides": [
+        "candidate",
+        "previous",
+        "published"
+      ],
+      "frames": 22,
+      "digest": "1b5d1d19b4547b23bbde04311ff5ee52cdc03f5b16805e3b5add59bd6f3b7ded",
+      "files": [
+        {
+          "revision": 5,
+          "bytes": 4096,
+          "viewSHA256": "90abf579a6aa8eba4a9c4dd7205ba2339c915da86fd01721cf087460bd2f1a1a"
+        },
+        {
+          "revision": 5,
+          "bytes": 4096,
+          "viewSHA256": "45522f3fa1c3361773e9d78fabf07f2849d1728deea318b68a28500da657db1f"
+        },
+        {
+          "revision": 9,
+          "bytes": 4096,
+          "viewSHA256": "39fa97d5e33c31b5509ff77526fe63922fbba38f350d8977a22da5f94996aae1"
+        }
+      ]
+    }
+  },
+  "requests": {
+    "method": "Nine alternating measured pairs following a warmup. Each sample was 48 complete workerd HTTP requests to the same synthetic SQLite account. Measured reads/writes and response hashes matched pairwise. CPU is user plus kernel workerd CPU sampled on this Mac. Wall time includes the local HTTP client and host. The unmodified read-only foreground workload is a control.",
+    "microsecondsPerRequest": {
+      "4/group": {
+        "previous": {
+          "cpuUs": 1073.9626737500002,
+          "wallUs": 1956.4704999999994,
+          "reads": 822,
+          "writes": 106,
+          "requests": 48
+        },
+        "candidate": {
+          "cpuUs": 1118.7369791666663,
+          "wallUs": 1823.8776041666636,
+          "reads": 822,
+          "writes": 106,
+          "requests": 48
+        },
+        "pairsWithHigherCandidateCPU": 3,
+        "pairs": 9
+      },
+      "4/toggle": {
+        "previous": {
+          "cpuUs": 878.7673610416674,
+          "wallUs": 1649.8975624999919,
+          "reads": 822,
+          "writes": 106,
+          "requests": 48
+        },
+        "candidate": {
+          "cpuUs": 851.6961806250005,
+          "wallUs": 1408.989583333323,
+          "reads": 822,
+          "writes": 106,
+          "requests": 48
+        },
+        "pairsWithHigherCandidateCPU": 3,
+        "pairs": 9
+      },
+      "4/foreground": {
+        "previous": {
+          "cpuUs": 522.0824654166686,
+          "wallUs": 848.750854166686,
+          "reads": 291,
+          "writes": 4,
+          "requests": 48
+        },
+        "candidate": {
+          "cpuUs": 517.9418404166682,
+          "wallUs": 886.3584999999906,
+          "reads": 291,
+          "writes": 4,
+          "requests": 48
+        },
+        "pairsWithHigherCandidateCPU": 5,
+        "pairs": 9
+      },
+      "100/group": {
+        "previous": {
+          "cpuUs": 1170.9270833333296,
+          "wallUs": 1964.4973958333292,
+          "reads": 822,
+          "writes": 106,
+          "requests": 48
+        },
+        "candidate": {
+          "cpuUs": 1166.098090208332,
+          "wallUs": 1900.0859375000043,
+          "reads": 822,
+          "writes": 106,
+          "requests": 48
+        },
+        "pairsWithHigherCandidateCPU": 5,
+        "pairs": 9
+      },
+      "100/toggle": {
+        "previous": {
+          "cpuUs": 1634.848090208332,
+          "wallUs": 3059.993916666675,
+          "reads": 822,
+          "writes": 106,
+          "requests": 48
+        },
+        "candidate": {
+          "cpuUs": 1435.6701389583293,
+          "wallUs": 2480.815104166671,
+          "reads": 822,
+          "writes": 106,
+          "requests": 48
+        },
+        "pairsWithHigherCandidateCPU": 3,
+        "pairs": 9
+      },
+      "100/foreground": {
+        "previous": {
+          "cpuUs": 1337.381076458333,
+          "wallUs": 2388.5468750000505,
+          "reads": 291,
+          "writes": 4,
+          "requests": 48
+        },
+        "candidate": {
+          "cpuUs": 1037.3845485416666,
+          "wallUs": 1809.4791666666576,
+          "reads": 291,
+          "writes": 4,
+          "requests": 48
+        },
+        "pairsWithHigherCandidateCPU": 4,
+        "pairs": 9
+      }
+    },
+    "interpretation": "Mixed results across catalog sizes and actions. The larger quick picker avoided a redundant ranking; its nine-round medians were lower, although control measurements also varied. Overall performance remains inconclusive."
+  },
+  "idleAndFirstTap": {
+    "method": "Seven alternate-order fresh runtime pairs. One complete first picker tap after the desktop snapshot was accepted, then settle and one second of idle wall time. No SQLite row writes during idle. Startup includes acquiring module sources: older git reads and current filesystem reads differ, so startup timings are unsuitable for comparison.",
+    "medians": {
+      "previous": {
+        "firstWallMs": 10.632707999997365,
+        "firstCpuMs": 6.008833330000002,
+        "idleMs": 1098.480207999999,
+        "idleCpuMs": 0.3130833400000057,
+        "residentBytes": 41582592,
+        "footprintBytes": 40207608,
+        "stableWrites": 0
+      },
+      "candidate": {
+        "firstWallMs": 12.142791999998735,
+        "firstCpuMs": 5.819208340000003,
+        "idleMs": 1119.9423749999987,
+        "idleCpuMs": 0.3966666600000224,
+        "residentBytes": 41451520,
+        "footprintBytes": 40092968,
+        "stableWrites": 0
+      }
+    }
+  },
+  "dryRun": {
+    "previousKiB": 98.94,
+    "candidateKiB": 101.58,
+    "previousGzipKiB": 27.46,
+    "candidateGzipKiB": 28.33,
+    "previousWasmBytes": 8283,
+    "candidateWasmBytes": 8503
+  },
+  "formalHarness": {
+    "decision": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ],
+    "workspaceHash": "29c932cfb1fd567f482c99de03a2a2b02c27b40ad0d43fb9ac8a94009d636eb9",
+    "independentReceiptSeparate": true,
+    "reason": "The full repository retains the shared fixture; the npm test project is MobileRelay, while the harness root adapter considers root scripts only. Local npm and workerd checks ran independently. No operator attestation was entered."
+  },
+  "evidenceSHA256": {
+    "packet.json": "d943b569d2a67332d358ab0e7df0738be3ed574bc974691d7f654f348da515e5",
+    "independent.json": "fb6e40bc4aa8ca23215f78f4c3dded28d27bd23e113794eee58d8967f9ef5f50",
+    "direct.json": "44ab6821e7b1fc4efafb4eddca43ad073a6fcd5e7071a8d2196977172a6de954",
+    "catalog-frozen.json": "4a126d981a1926970a744236b48032225148b1c4e180a480b33a3340920550cf",
+    "workerd-restore.json": "695754e6a7b0ace0c1c559b43312851077b3b4661064b930f10372c6f94d8395",
+    "workerd.mjs": "0452e804315b65cac1a7e08555ae96ff082a869920e832b9ad7e3e2a8b77faa2",
+    "profile.mjs": "364d3802b3079bf10dee12f4e06ba715abe0dc560f20855024d6b675a3034f93",
+    "profile.json": "cafb2d03e81152ebd4da69d42a167ff4fd86baf8e8804aeb1dbc586c4e69e632",
+    "idle.mjs": "382263915d07197e408871e1eca699cb9fbbb89621c75edea764ae3be3634f12",
+    "idle.json": "6f4bb6355476469f940e3f6b750c6d6f3606b84830baa15be3ebdb71e6a47c5d",
+    "node-frozen.log": "76ac0334c75a8f9a047f10c808e9ace70b982e8e4f77eca7c3c4ffc146a23517",
+    "node-previous.log": "f8c0c411d86f565b687a9a8d8943da9d8d218affd338f792cd14a09c3ba3fe9b",
+    "before-bundle.log": "99724e03a317f08578e2cb66737f5e402c72a1fb7412980b9c9b309ae2f37ee3",
+    "candidate-bundle.log": "d25ed506c8246731cdb56635832a41ca4ae5362141836bb0bc4101bddb047236",
+    "gate.json": "34a5ac919818e924e09f0b7b3c9bf468ad2bcefffe579922ef61a2eb4999aa5d"
+  },
+  "environment": "Local workerd and temporary storage with simulated services only. Cloud, physical iPhone, VoiceOver, watch battery, hosted metering and deployed alerts were not exercised by this Relay change."
+}
