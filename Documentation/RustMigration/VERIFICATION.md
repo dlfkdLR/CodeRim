@@ -664,3 +664,7 @@ Apple Silicon에서 후보의 채워진 이력을 읽는 CPU 시간은 세 구�
 ### macOS 세션 파일 변경 알림
 
 공개판과 후보는 Apple Silicon과 Rosetta에서 각각 경로·플래그 17,325개, 별도 검토 63,196개에서 같은 결과를 냈다. 일반 경로에서 파일 생성·수정·삭제 알림이 일치했다. 감시 대상 경로 한 건을 판정하는 CPU 시간 중앙값은 직전판 대비 Apple Silicon 9.31→3.85µs, Rosetta 15.58→6.57µs였다. /var로 등록한 경로의 파일을 삭제하면 FSEvents가 /private/var로 알리는 경우가 있으며, 이 조건에서는 공개판과 후보 모두 즉시 새로고침하지 않았다. [실제 알림·경로·CPU 비교](verification/2026-11-30/macos-session-watcher.json)
+
+### iPhone 페어링과 설정 응답
+
+iPhone 17 Pro 시뮬레이터에서 공개판으로 로컬 Relay에 페어링하고 후보 앱으로 업데이트해 공급자 선택을 저장한 뒤, 공개판을 다시 설치했다. 같은 Keychain 연결로 기존 기기·813토큰·선택한 공급자를 읽었다. 실제 Relay SQLite에는 계정 1개와 데스크톱·iPhone 세션 2개가 남았고 무결성 검사는 통과했다. 후보의 시뮬레이터 XCTest 51개가 통과했다. Apple Silicon에서 32KiB 설정 응답을 받는 데 쓴 프로세스 CPU 중앙값은 직전판 1.16ms, 후보 0.34ms였고, 400바이트에서는 둘 다 약 0.24ms였다. [페어링·복귀·HTTP·측정 기록](verification/2026-11-30/ios-relay-response-transport.json)

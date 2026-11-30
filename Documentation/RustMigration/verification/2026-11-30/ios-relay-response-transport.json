@@ -1,0 +1,350 @@
+{
+  "revisions": {
+    "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+    "previous": "74f7535c",
+    "product": "c13bb762",
+    "regressionTest": "90d75a8d",
+    "integrated": "22895f0c"
+  },
+  "scope": "iPhone source builds use the existing 512 KiB Rust reply buffer for ordinary CodeRim relay calls, including settings, anonymous enrollment, pairing and ActivityKit registration. Native URLSession retains request scheduling, cancellation and redirect rejection, and JSONDecoder retains validation. External archives retain their previous reading path.",
+  "host": {
+    "targets": [
+      "Apple Silicon",
+      "Rosetta x86_64"
+    ],
+    "variants": [
+      "public",
+      "previous",
+      "candidate",
+      "external archive fallback"
+    ],
+    "observationsPerVariant": 89,
+    "canonicalObservationsSha256": "b29c5aeca74f395c7792cbbe7071520855e283a89031c28157729cb5484ebda2",
+    "inputBytesMax": 262144,
+    "outputBytesMax": 524288,
+    "pollTimeoutSeconds": 30,
+    "ordinaryTimeoutSeconds": 15,
+    "concurrentCases": 20,
+    "observed": {
+      "boundary": "true",
+      "over": "large",
+      "outgoingOver": "large",
+      "lost": "NSURLErrorDomain/-1005",
+      "cancel": "NSURLErrorDomain/-999"
+    }
+  },
+  "simulatorTLS": {
+    "model": "disposable iPhone 17 Pro, iOS 26.5",
+    "method": "Each of the three immutable product clients used its default URLSession with a local HTTPS server and a CA trusted only by this simulator. No production server or credential was used.",
+    "requests": 39,
+    "scenariosPerBuild": 13,
+    "output": {
+      "busy": "http-503",
+      "cancel": "NSURLErrorDomain/-999",
+      "claim": "test",
+      "delete": "true",
+      "exact": "true",
+      "lost": "invalid",
+      "over": "large",
+      "poll": "pending",
+      "redirect": "http-307",
+      "register": "908.0",
+      "repeat": "pending",
+      "tiny": "true",
+      "unauthorized": "http-401"
+    },
+    "observed": "All three closed the connection before the server tail on 512 KiB + 1 byte, 401, 503 and cancellation. All returned 307 without requesting the destination. Foundation waited for the redirect body in this test."
+  },
+  "keychainAndRelay": {
+    "stages": {
+      "install": {
+        "result": "Passed",
+        "passedTests": 1,
+        "failedTests": 0,
+        "skippedTests": 0
+      },
+      "upgrade": {
+        "result": "Passed",
+        "passedTests": 1,
+        "failedTests": 0,
+        "skippedTests": 0
+      },
+      "rollback": {
+        "result": "Passed",
+        "passedTests": 1,
+        "failedTests": 0,
+        "skippedTests": 0
+      }
+    },
+    "HTTP": [
+      [
+        "GET",
+        "/v1/snapshot",
+        200,
+        6
+      ],
+      [
+        "POST",
+        "/v1/accounts",
+        200,
+        1
+      ],
+      [
+        "POST",
+        "/v1/pairing/claim",
+        200,
+        1
+      ],
+      [
+        "POST",
+        "/v1/pairing/poll",
+        200,
+        1
+      ],
+      [
+        "POST",
+        "/v1/pairing/start",
+        200,
+        1
+      ],
+      [
+        "POST",
+        "/v1/push-to-start",
+        200,
+        4
+      ],
+      [
+        "POST",
+        "/v1/snapshot",
+        200,
+        1
+      ],
+      [
+        "PUT",
+        "/v1/preferences",
+        200,
+        1
+      ]
+    ],
+    "database": {
+      "counts": {
+        "users": 1,
+        "sessions": 2,
+        "devices": 1,
+        "pairs": 0
+      },
+      "integrity": "ok",
+      "snapshotProvider": "sample",
+      "todayTokens": 813,
+      "selected": [
+        "sample"
+      ]
+    },
+    "source": "v2.1.41 public enrollment and Keychain save, update with 90d75a8d and save selection, reinstall v2.1.41 and read snapshot and selection, same disposable iPhone simulator and same frozen local workerd/SQLite"
+  },
+  "simulatorNativeTests": {
+    "result": "Passed",
+    "passedTests": 51,
+    "failedTests": 0,
+    "skippedTests": 0
+  },
+  "unsignedDeviceBuild": {
+    "executableSize": 2946384,
+    "executableSha256": "76d163791386310abaa20f1d47eff107ff0fa3f2fbca685c28697bf0eee99ffe",
+    "arch": "arm64",
+    "exports": [
+      "cr_mobile_snapshot_body_header",
+      "cr_mobile_snapshot_body_append",
+      "cr_mobile_snapshot_body_take"
+    ]
+  },
+  "processMeasurements": {
+    "method": "Local Mac, existing production client with a synthetic URLProtocol, PUT /v1/preferences including encoding and JSON response. Six interleaved triples with five timed rounds per process. Table gives median of the per-process medians. Small replies varied across trials. Rosetta uses the same Apple Silicon machine.",
+    "table": [
+      {
+        "arch": "arm64",
+        "responseBytes": 11,
+        "public": {
+          "cpuUs": 318.5,
+          "elapsedUs": 663.61
+        },
+        "previous": {
+          "cpuUs": 354.34,
+          "elapsedUs": 1100.77
+        },
+        "candidate": {
+          "cpuUs": 321.01,
+          "elapsedUs": 736.84
+        },
+        "candidateFasterCpuPairsVsPrevious": 4
+      },
+      {
+        "arch": "arm64",
+        "responseBytes": 400,
+        "public": {
+          "cpuUs": 255.96,
+          "elapsedUs": 299.07
+        },
+        "previous": {
+          "cpuUs": 237.99,
+          "elapsedUs": 284.47
+        },
+        "candidate": {
+          "cpuUs": 237.88,
+          "elapsedUs": 285.84
+        },
+        "candidateFasterCpuPairsVsPrevious": 4
+      },
+      {
+        "arch": "arm64",
+        "responseBytes": 4096,
+        "public": {
+          "cpuUs": 392.78,
+          "elapsedUs": 643.25
+        },
+        "previous": {
+          "cpuUs": 400.22,
+          "elapsedUs": 809.77
+        },
+        "candidate": {
+          "cpuUs": 302.23,
+          "elapsedUs": 413.74
+        },
+        "candidateFasterCpuPairsVsPrevious": 5
+      },
+      {
+        "arch": "arm64",
+        "responseBytes": 32768,
+        "public": {
+          "cpuUs": 1171.5,
+          "elapsedUs": 1654.07
+        },
+        "previous": {
+          "cpuUs": 1159.71,
+          "elapsedUs": 1536.08
+        },
+        "candidate": {
+          "cpuUs": 339.0,
+          "elapsedUs": 499.48
+        },
+        "candidateFasterCpuPairsVsPrevious": 6
+      },
+      {
+        "arch": "arm64",
+        "responseBytes": 524288,
+        "public": {
+          "cpuUs": 11932.67,
+          "elapsedUs": 16548.14
+        },
+        "previous": {
+          "cpuUs": 11903.83,
+          "elapsedUs": 16518.31
+        },
+        "candidate": {
+          "cpuUs": 1056.17,
+          "elapsedUs": 1292.65
+        },
+        "candidateFasterCpuPairsVsPrevious": 6
+      },
+      {
+        "arch": "x86_64",
+        "responseBytes": 11,
+        "public": {
+          "cpuUs": 615.93,
+          "elapsedUs": 881.81
+        },
+        "previous": {
+          "cpuUs": 717.79,
+          "elapsedUs": 1421.76
+        },
+        "candidate": {
+          "cpuUs": 613.02,
+          "elapsedUs": 1024.59
+        },
+        "candidateFasterCpuPairsVsPrevious": 4
+      },
+      {
+        "arch": "x86_64",
+        "responseBytes": 400,
+        "public": {
+          "cpuUs": 573.63,
+          "elapsedUs": 659.9
+        },
+        "previous": {
+          "cpuUs": 579.19,
+          "elapsedUs": 641.4
+        },
+        "candidate": {
+          "cpuUs": 544.77,
+          "elapsedUs": 555.2
+        },
+        "candidateFasterCpuPairsVsPrevious": 3
+      },
+      {
+        "arch": "x86_64",
+        "responseBytes": 4096,
+        "public": {
+          "cpuUs": 879.77,
+          "elapsedUs": 1042.22
+        },
+        "previous": {
+          "cpuUs": 759.97,
+          "elapsedUs": 860.62
+        },
+        "candidate": {
+          "cpuUs": 614.03,
+          "elapsedUs": 702.55
+        },
+        "candidateFasterCpuPairsVsPrevious": 6
+      },
+      {
+        "arch": "x86_64",
+        "responseBytes": 32768,
+        "public": {
+          "cpuUs": 2158.29,
+          "elapsedUs": 2772.87
+        },
+        "previous": {
+          "cpuUs": 2131.0,
+          "elapsedUs": 2752.66
+        },
+        "candidate": {
+          "cpuUs": 673.08,
+          "elapsedUs": 855.03
+        },
+        "candidateFasterCpuPairsVsPrevious": 6
+      },
+      {
+        "arch": "x86_64",
+        "responseBytes": 524288,
+        "public": {
+          "cpuUs": 20411.67,
+          "elapsedUs": 29624.76
+        },
+        "previous": {
+          "cpuUs": 19516.17,
+          "elapsedUs": 27326.42
+        },
+        "candidate": {
+          "cpuUs": 1911.17,
+          "elapsedUs": 2575.8
+        },
+        "candidateFasterCpuPairsVsPrevious": 6
+      }
+    ]
+  },
+  "independent": {
+    "reportSha256": "f04f75b809ad50a50fa61ff749fc66965e4364873ba9e4998f69c1f93de4b5de",
+    "coverage": "Source-linked Darwin URLSession. 672 local TCP requests across two architectures and four variants, including long poll, cancellation, immediate recovery, concurrent operations, redirects with zero arrivals, and decoded gzip boundaries."
+  },
+  "harness": {
+    "packet": "b76dfddb5d6c742d16336c7a2161f29176e7f622ee8eb92086dca0ebbbbbab9b",
+    "decision": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "limits": "Device build is unsigned. Physical iPhone, production relay, APNs and battery use were not exercised. Simulator XCTest emitted existing Xcode warnings about test-runner signed binaries and AppIntents metadata extraction."
+}
