@@ -6,6 +6,26 @@ import CCodeRimMobile
 
 final class MobileContractTests: XCTestCase {
 
+    func testPreferenceUploadPreservesOrderFallbackAndSizeLimit() throws {
+        let standard = (0..<100).map { "service-\($0)" }
+        for count in [0, 1, 7, 8, 9, 99, 100, 101] {
+            var ids = Array((standard + ["overflow"]).prefix(count))
+            for suffix in ["", "service-0", "a,b", "/", "\"", "\u{0}", "É", "e\u{301}", "설정😀", String(repeating: "x", count: 49)] {
+                if !ids.isEmpty { ids[ids.count - 1] = suffix }
+                let value = MobilePreferences(providerIDs: ids)
+                XCTAssertEqual(try MobileRelayClient.commandData(value), try JSONEncoder().encode(value))
+            }
+        }
+        // A single-key request has deterministic bytes on both SDK encoder paths.
+        let empty = MobilePreferences(providerIDs: [""])
+        let room = 262_144 - (try JSONEncoder().encode(empty).count)
+        let exact = MobilePreferences(providerIDs: [String(repeating: "a", count: room)])
+        XCTAssertEqual(try MobileRelayClient.commandData(exact).count, 262_144)
+        XCTAssertThrowsError(try MobileRelayClient.commandData(MobilePreferences(providerIDs: [exact.providerIDs[0] + "a"]))) {
+            guard case MobileRelayError.tooLarge = $0 else { return XCTFail("Unexpected error: \($0)") }
+        }
+    }
+
     func testPairingEnvelopeByteLimitAndOriginalScanFields() throws {
         let identifier = String(repeating: "a_", count: 32)
         let secret = String(repeating: "-Z", count: 32)

@@ -63,3 +63,22 @@ pub unsafe extern "C" fn cr_mobile_preferences_json(
     out[at..].copy_from_slice(b"]}");
     total
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn preserves_order_and_rejects_an_ambiguous_join() {
+        let mut scratch = [0xcc; 64];
+        let mut encode = |text: &[u8], count, cap| unsafe {
+            cr_mobile_preferences_json(text.as_ptr(), text.len(), count, scratch.as_mut_ptr(), cap)
+        };
+        assert_eq!(encode(b"a,b,c", 2, 64), 0);
+        assert_eq!(encode(b"a,,b", 3, 64), 0);
+        assert_eq!(encode(b"a-b,0", 2, 9), 0);
+        assert_eq!(encode(b"1,b-2,1", 3, 64), 31);
+        assert_eq!(&scratch[..31], br#"{"providerIDs":["1","b-2","1"]}"#);
+        assert_eq!(scratch[31], 0xcc);
+    }
+}
