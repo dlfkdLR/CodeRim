@@ -43,7 +43,7 @@ else
         var sources = Path.Combine(root, provider);
         Directory.CreateDirectory(sources);
         string Source(string name) => Path.Combine(sources, name + ".jsonl");
-        var count = bench ? 2048 : 96;
+        var count = bench ? (args.Length > 3 ? int.Parse(args[3]) : 2048) : 96;
         void Write(string path, int size, int revision, bool named = true)
         {
             var lines = new List<string>();
