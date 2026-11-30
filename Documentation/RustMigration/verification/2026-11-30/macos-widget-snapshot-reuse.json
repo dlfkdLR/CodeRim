@@ -1,0 +1,441 @@
+{
+  "public": "v2.1.41",
+  "previous": "e93421df383311551aa97ac8e8cdbf382bda1830",
+  "products": [
+    "d7a1be7ca8e2ae5212597a406f5d74a5cbe231be",
+    "cfa0b5d6d837b1fdde08572f8eb0f29c847c0c15",
+    "2f488d7db6f2671bb4ee22c3eced96037720cb43"
+  ],
+  "test": "cf1f9b062e1a8bece68f7a500b44a18beeca8cf9",
+  "scope": "WidgetKit still reads the current on-disk file, checks regular-file and size rules and handles symlinks and decoding errors. For 128 through 131072 bytes, Rust recognizes the compact published envelope and identifies byte-identical provider rows. Swift reuses only previously validated rows, checks duplicate Swift String identities across the result and passes original coding errors through Foundation. More than 128 providers or the 1 MiB wire limit uses the existing full decoder or file-size error. The larger application and CLI continue using their existing readers. No file or schema migration.",
+  "actualReader": {
+    "architectures": [
+      "Apple Silicon",
+      "x86_64 on Rosetta"
+    ],
+    "versionsPerArchitecture": [
+      "public",
+      "previous",
+      "candidate",
+      "fallback"
+    ],
+    "fileStatesEach": 485,
+    "sixteenEntryTimelinesEach": 203,
+    "allEqual": true,
+    "outputSha256": "5d99d14b061be9d263013cb82aee58161bf3342d6afa5b28c77f103b94929120",
+    "cases": "In-place writes, atomic replacements, hardlinks, symlinks, directories, disappearance, repeat and recovery, partial or wholesale changes, account/provider selection, Unicode identifiers, duplicate IDs, nesting, malformed rows, size thresholds and 128-provider boundary."
+  },
+  "widgets": {
+    "offscreenFramesPerVersion": 48,
+    "versions": [
+      "public",
+      "previous",
+      "candidate"
+    ],
+    "allRGBAEqual": true,
+    "method": "Native AppKit-hosted SwiftUI WidgetEntryView constructed from the real WidgetSnapshotReader timeline under a fixed clock. Light/dark, small/medium/large and error/restore states. A live Desktop widget was not installed."
+  },
+  "concurrency": {
+    "perArchitecture": {
+      "writers": 2,
+      "readers": 7,
+      "reads": 4480,
+      "atomicWrites": 1040,
+      "mixed": 0,
+      "reopenedInPlace": 4
+    },
+    "publicAndFinalRan": true
+  },
+  "cAbi": {
+    "eachArchitecture": {
+      "same": 610,
+      "partial": 3492,
+      "full": 1898,
+      "invalid": 4
+    },
+    "instrumentation": "clang AddressSanitizer and UndefinedBehaviorSanitizer around the release native library"
+  },
+  "cpu": {
+    "source": "process CPU of the actual disk reader, seven alternating fresh process pairs per cell",
+    "ratioCandidatePrevious": [
+      {
+        "arch": "arm64",
+        "providers": 8,
+        "days": 0,
+        "mode": "first",
+        "ratio": 1.014,
+        "medianNs": {
+          "previous": 1712000,
+          "candidate": 1736000
+        }
+      },
+      {
+        "arch": "x86_64",
+        "providers": 8,
+        "days": 0,
+        "mode": "first",
+        "ratio": 1.011,
+        "medianNs": {
+          "previous": 2757000,
+          "candidate": 2787000
+        }
+      },
+      {
+        "arch": "arm64",
+        "providers": 8,
+        "days": 0,
+        "mode": "repeat",
+        "ratio": 0.277,
+        "medianNs": {
+          "previous": 288033,
+          "candidate": 79733
+        }
+      },
+      {
+        "arch": "x86_64",
+        "providers": 8,
+        "days": 0,
+        "mode": "repeat",
+        "ratio": 0.256,
+        "medianNs": {
+          "previous": 490600,
+          "candidate": 125667
+        }
+      },
+      {
+        "arch": "arm64",
+        "providers": 8,
+        "days": 0,
+        "mode": "date",
+        "ratio": 0.325,
+        "medianNs": {
+          "previous": 290167,
+          "candidate": 94200
+        }
+      },
+      {
+        "arch": "x86_64",
+        "providers": 8,
+        "days": 0,
+        "mode": "date",
+        "ratio": 0.268,
+        "medianNs": {
+          "previous": 524533,
+          "candidate": 140733
+        }
+      },
+      {
+        "arch": "arm64",
+        "providers": 8,
+        "days": 0,
+        "mode": "one",
+        "ratio": 0.521,
+        "medianNs": {
+          "previous": 372400,
+          "candidate": 193867
+        }
+      },
+      {
+        "arch": "x86_64",
+        "providers": 8,
+        "days": 0,
+        "mode": "one",
+        "ratio": 0.371,
+        "medianNs": {
+          "previous": 535500,
+          "candidate": 198667
+        }
+      },
+      {
+        "arch": "arm64",
+        "providers": 8,
+        "days": 0,
+        "mode": "all",
+        "ratio": 1.031,
+        "medianNs": {
+          "previous": 294767,
+          "candidate": 304000
+        }
+      },
+      {
+        "arch": "x86_64",
+        "providers": 8,
+        "days": 0,
+        "mode": "all",
+        "ratio": 1.007,
+        "medianNs": {
+          "previous": 507833,
+          "candidate": 511533
+        }
+      },
+      {
+        "arch": "arm64",
+        "providers": 70,
+        "days": 365,
+        "mode": "first",
+        "ratio": 1.01,
+        "medianNs": {
+          "previous": 5882000,
+          "candidate": 5938000
+        }
+      },
+      {
+        "arch": "x86_64",
+        "providers": 70,
+        "days": 365,
+        "mode": "first",
+        "ratio": 1.002,
+        "medianNs": {
+          "previous": 10215000,
+          "candidate": 10235000
+        }
+      },
+      {
+        "arch": "arm64",
+        "providers": 70,
+        "days": 365,
+        "mode": "repeat",
+        "ratio": 0.188,
+        "medianNs": {
+          "previous": 4223125,
+          "candidate": 793875
+        }
+      },
+      {
+        "arch": "x86_64",
+        "providers": 70,
+        "days": 365,
+        "mode": "repeat",
+        "ratio": 0.175,
+        "medianNs": {
+          "previous": 7610625,
+          "candidate": 1331375
+        }
+      },
+      {
+        "arch": "arm64",
+        "providers": 70,
+        "days": 365,
+        "mode": "date",
+        "ratio": 0.186,
+        "medianNs": {
+          "previous": 4288375,
+          "candidate": 796250
+        }
+      },
+      {
+        "arch": "x86_64",
+        "providers": 70,
+        "days": 365,
+        "mode": "date",
+        "ratio": 0.177,
+        "medianNs": {
+          "previous": 7602750,
+          "candidate": 1345125
+        }
+      },
+      {
+        "arch": "arm64",
+        "providers": 70,
+        "days": 365,
+        "mode": "one",
+        "ratio": 0.24,
+        "medianNs": {
+          "previous": 4164750,
+          "candidate": 998500
+        }
+      },
+      {
+        "arch": "x86_64",
+        "providers": 70,
+        "days": 365,
+        "mode": "one",
+        "ratio": 0.213,
+        "medianNs": {
+          "previous": 7472000,
+          "candidate": 1594375
+        }
+      },
+      {
+        "arch": "arm64",
+        "providers": 70,
+        "days": 365,
+        "mode": "all",
+        "ratio": 1.02,
+        "medianNs": {
+          "previous": 4054250,
+          "candidate": 4134500
+        }
+      },
+      {
+        "arch": "x86_64",
+        "providers": 70,
+        "days": 365,
+        "mode": "all",
+        "ratio": 1.028,
+        "medianNs": {
+          "previous": 7589250,
+          "candidate": 7801750
+        }
+      }
+    ]
+  },
+  "memory": {
+    "inputBytes": 110931,
+    "repetitions": "15 new processes per version/architecture, rotating order, 96 complete replacements followed by one file above 128 KiB. Between samples the caller releases its returned snapshot. Steady is the median of each process\u2019s last 16 alternating reads, then the median across processes. Read 96 is a full comparison probe.",
+    "arrayUnits": [
+      "malloc size in use (bytes)",
+      "physical footprint (bytes)",
+      "kernel lifetime peak physical footprint (bytes)"
+    ],
+    "versionKeys": {
+      "previous": "pre-migration",
+      "capped": "cfa0b5d6",
+      "trial": "2f488d7d"
+    },
+    "results": {
+      "arm64": {
+        "previous": {
+          "steady": [
+            185072,
+            3899920,
+            3899920
+          ],
+          "read96": [
+            185552,
+            3899920,
+            3899920
+          ],
+          "afterDiscard": [
+            181808,
+            3899920,
+            3899920
+          ]
+        },
+        "capped": {
+          "steady": [
+            438192,
+            4096528,
+            4096528
+          ],
+          "read96": [
+            438672,
+            4096528,
+            4096528
+          ],
+          "afterDiscard": [
+            182560,
+            4096528,
+            4096528
+          ]
+        },
+        "trial": {
+          "steady": [
+            185952,
+            4014608,
+            4014608
+          ],
+          "read96": [
+            438672,
+            4014608,
+            4014608
+          ],
+          "afterDiscard": [
+            182560,
+            4014608,
+            4014608
+          ]
+        }
+      },
+      "x86_64": {
+        "previous": {
+          "steady": [
+            1459536,
+            7906552,
+            7906552
+          ],
+          "read96": [
+            1492048,
+            9381208,
+            9381208
+          ],
+          "afterDiscard": [
+            1586704,
+            9381208,
+            9381208
+          ]
+        },
+        "capped": {
+          "steady": [
+            1175456,
+            9139400,
+            9139400
+          ],
+          "read96": [
+            1175936,
+            9434312,
+            9434312
+          ],
+          "afterDiscard": [
+            927216,
+            9434312,
+            9434312
+          ]
+        },
+        "trial": {
+          "steady": [
+            1087040,
+            8142132,
+            8142132
+          ],
+          "read96": [
+            1294976,
+            9524664,
+            9524664
+          ],
+          "afterDiscard": [
+            1158656,
+            9524664,
+            9524664
+          ]
+        }
+      }
+    },
+    "interpretation": "Following wholesale changes, three of four reads retain only a counter. The fourth retains the typed snapshot and original bytes for a subsequent exact comparison. The 128 KiB cache ceiling and 1 MiB wire ceiling remain unchanged. The allocator and Rosetta can keep physical pages after releasing modeled rows. In this fixture final read-96 kernel peak exceeded previous by 114688 bytes on ARM and 143456 bytes under Rosetta."
+  },
+  "independent": {
+    "firstAndCappedSHA256": "93b5c3ab5dbfdec73f6dfb89c82eeff5730b371d6a3f9e1c5d0618bdfe3434d6",
+    "finalSHA256": "a57b624bfbda800a98cdd95cf76da9049adfca2b5c8c2482ee7b123c320e9c83",
+    "finalAdditionalChecks": "167 file states per eight builds, 350 requests per build, plus 2,560 reads during 318 atomic replacements."
+  },
+  "harness": {
+    "run": "run-2333067dfb5a4da7a119d6f9f0a4994c",
+    "packetDigest": "ef19602841b3bda6565338518a992faf7aa482ff4d3dadcc40b955f590af3c66",
+    "decision": "INCONCLUSIVE",
+    "reason": "The local controller lacks the native Cargo/Swift command adapters and a formally attested external review."
+  },
+  "extensionBuild": {
+    "method": "Normal build_widget.sh, local signing disabled for this extension build.",
+    "architectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "sha256": "346202908f0b80de929e945579dbdbb4bdda6eaa8a89bccba3f9ac864fd82173"
+  },
+  "measurementsOutsideScope": [
+    "physical Intel Mac",
+    "system-wide energy or battery life",
+    "public distribution or notarization"
+  ],
+  "integratedMacPackage": {
+    "commit": "502779b2212cdc975e8916fe30b6f5e5a0740bfe",
+    "mainSha256": "f1726e479d82147cadf296c4b961a660eae5a764b88d9ae6b2d6967794e8968f",
+    "widgetSha256": "e6b36f52059a1b109a56d926cb72f728de5a1e7a0a7f5e58611d75a765f57f19",
+    "checks": [
+      "Normal build_release.sh and embedded WidgetKit target",
+      "codesign --verify --deep --strict against local ad hoc CodeRim.app",
+      "nm -arch arm64/x86_64 each finds _cr_widget_changed_rows in the embedded extension",
+      "CompanionTests/testWidgetReadValidatesChangedProvidersAndRestoresThePreviousFile, one XCTest passed"
+    ]
+  }
+}
