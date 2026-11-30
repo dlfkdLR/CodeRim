@@ -1,6 +1,7 @@
 """Compare the independent Rust hook commands with a Windows CLI built before their migration."""
 
 import argparse
+import contextlib
 import hashlib
 import json
 import math
@@ -11,6 +12,7 @@ import statistics
 import subprocess
 import tempfile
 import time
+import threading
 
 
 def cases():
@@ -136,57 +138,90 @@ def cases():
     return result
 
 
-def split_input(exe, parts, env):
-    # Observe consumption through a duplicate read handle, so startup time cannot
-    # combine two test fragments into one read on a busy Windows runner.
-    reader, writer = os.pipe()
-    try:
+def split_input(exe, parts, env, timeout=12):
+    # Advance the input generator only after the child's stdin has consumed its fragment.
+    with contextlib.ExitStack() as resources:
+        if os.name == "nt":
+            import _winapi
+            import ctypes
+            import msvcrt
+            import uuid
+
+            name = rf"\\.\pipe\coderim-qa-{uuid.uuid4().hex}"
+            # The writer owns the server end. FlushFileBuffers on this end waits for
+            # consumption without competing with the next synchronous child ReadFile.
+            pipe = _winapi.CreateNamedPipe(
+                name, 2 | _winapi.FILE_FLAG_FIRST_PIPE_INSTANCE, 8, 1, 4096, 4096, 0, 0
+            )  # PIPE_ACCESS_OUTBOUND, PIPE_REJECT_REMOTE_CLIENTS, byte mode
+            writer = resources.enter_context(
+                os.fdopen(msvcrt.open_osfhandle(pipe, os.O_WRONLY | os.O_BINARY), "wb", 0)
+            )
+            reader = resources.enter_context(open(name, "rb", buffering=0))
+            flush = ctypes.WinDLL("kernel32", use_last_error=True).FlushFileBuffers
+            flush.argtypes, flush.restype = [ctypes.c_void_p], ctypes.c_int
+
+            def consumed():
+                if not flush(pipe):
+                    code = ctypes.get_last_error()
+                    if code in (109, 232, 233):  # The child finished and closed stdin.
+                        return False
+                    raise ctypes.WinError(code)
+                return True
+        else:
+            import array
+            import fcntl
+            import termios
+
+            read_fd, write_fd = os.pipe()
+            reader = resources.enter_context(os.fdopen(read_fd, "rb", 0))
+            writer = resources.enter_context(os.fdopen(write_fd, "wb", 0))
+
+            def consumed():
+                available = array.array("i", [0])
+                while child.poll() is None:
+                    fcntl.ioctl(reader, termios.FIONREAD, available, True)
+                    if not available[0]:
+                        return True
+                    time.sleep(0.005)
+                return False
+
         with subprocess.Popen(
-            [exe, "claude-session-start"],
-            stdin=reader,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            env=env,
+            [exe, "claude-session-start"], stdin=reader, stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE, env=env,
         ) as child:
             if os.name == "nt":
-                import ctypes
-                import msvcrt
+                reader.close()  # Only the child owns the client while the server flushes.
+            expired = threading.Event()
 
-                def available():
-                    n = ctypes.c_ulong()
-                    handle = ctypes.c_void_p(msvcrt.get_osfhandle(reader))
-                    if not ctypes.windll.kernel32.PeekNamedPipe(
-                        handle, None, 0, None, ctypes.byref(n), None
-                    ):
-                        raise ctypes.WinError()
-                    return n.value
-            else:
-                import array
-                import fcntl
-                import termios
+            def terminate():
+                expired.set()
+                child.kill()
 
-                def available():
-                    value = array.array("i", [0])
-                    fcntl.ioctl(reader, termios.FIONREAD, value, True)
-                    return value[0]
+            watchdog = threading.Timer(timeout, terminate)
+            watchdog.start()
+            fragment = 0
+            try:
+                for fragment, part in enumerate(parts, start=1):
+                    if child.poll() is not None:
+                        break
+                    try:
+                        writer.write(part)
+                    except BrokenPipeError:
+                        break
+                    if not consumed():
+                        break
+                writer.close()
+                output, error = child.communicate(timeout=timeout)
+                if expired.is_set():
+                    raise TimeoutError(f"{exe.name} stopped consuming input at fragment {fragment}")
+                return child.returncode, output, error
+            finally:
+                watchdog.cancel()
+                watchdog.join()
+                writer.close()
+                if child.poll() is None:
+                    child.kill()
 
-            for part in parts:
-                if child.poll() is not None:
-                    break
-                os.write(writer, part)
-                deadline = time.monotonic() + 12
-                while available() and child.poll() is None:
-                    if time.monotonic() >= deadline:
-                        raise TimeoutError("The hook did not consume its input.")
-                    time.sleep(0.005)
-            os.close(writer)
-            writer = None
-            output, error = child.communicate(timeout=12)
-            return child.returncode, output, error
-    finally:
-        os.close(reader)
-        if writer is not None:
-            os.close(writer)
 
 
 def main():
@@ -263,6 +298,13 @@ def main():
                         digest(actual[2]),
                     )
                 )
+        def checkpoint(phase, fragments=0):
+            print(f"{phase} ({len(rows)} command results, {fragments} fragmented cases)", flush=True)
+            args.output.write_text(json.dumps({
+                "completed": False, "phase": phase, "commands": len(rows), "splitPipeCases": fragments,
+            }, indent=2) + "\n", encoding="utf8")
+
+        checkpoint("Comparing fragmented stdin")
         fragmented = [
             (b"\xff", b"\xfe" + "{}".encode("utf-16le")),
             (b"\xff\xfe", b"\0\0" + "{}".encode("utf-32le")),
@@ -275,6 +317,7 @@ def main():
             expected = split_input(oracle, parts, env)
             actual = split_input(candidate, parts, env)
             assert actual == expected, (index, expected, actual)
+            checkpoint("Compared fragmented stdin", index + 1)
         modules = None
         if os.name == "nt":
             with subprocess.Popen(
@@ -302,6 +345,7 @@ def main():
                 ), modules
                 output, error = child.communicate(b"{}", timeout=12)
                 assert (child.returncode, output, error) == (0, b"", b"")
+        checkpoint("Measuring standalone startup", len(fragmented))
         timings = {}
         for cmd, data in [
             ("claude-session-start", b'{"session_id":"synthetic"}'),
@@ -336,6 +380,7 @@ def main():
         )
         assert list(install.iterdir()) == [candidate]
     out = {
+        "completed": True,
         "candidateSha256": digest(packaged.read_bytes()),
         "oracleSha256": digest(oracle.read_bytes()),
         "cases": len(corpus),

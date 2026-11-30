@@ -80,7 +80,7 @@ with tempfile.TemporaryDirectory(prefix="coderim-official-hook-") as tmp:
         action = key or "-"
         if args.producer:
             return subprocess.check_output(
-                [args.producer.resolve(), action], cwd=root, env=env, text=True
+                [args.producer.resolve(), action], cwd=root, env=env, text=True, timeout=20
             ).strip()
         fixture_entry = lambda k: vault / (upper(k.encode()) + ".bin")
         vault.mkdir(exist_ok=True)
@@ -144,7 +144,7 @@ with tempfile.TemporaryDirectory(prefix="coderim-official-hook-") as tmp:
         if args.producer:
             result = json.loads(
                 subprocess.check_output(
-                    [args.producer.resolve(), "read"], cwd=root, env=env
+                    [args.producer.resolve(), "read"], cwd=root, env=env, timeout=20
                 )
             )
             assert result["Id"] == "claude" and result["Windows"][0]["UsedPercent"] in (
@@ -158,6 +158,7 @@ with tempfile.TemporaryDirectory(prefix="coderim-official-hook-") as tmp:
     split_input = runpy.run_path(str(here.parent / "windows-hook-input/check.py"))["split_input"]
     for before, after in [("A", "B"), ("B", "A")]:
         session = f"changed-provider-{before}-{after}"
+        print(f"Checking official login during fragmented input: {session}", flush=True)
         provider(identity(before))
 
         def switched_stdin():
