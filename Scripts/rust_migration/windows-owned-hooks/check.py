@@ -73,6 +73,7 @@ with tempfile.TemporaryDirectory(prefix="coderim-official-hook-") as tmp:
         assert result[0] == code and result[1] == expected, (label, result)
         assert bool(result[2]) == (code != 0), (label, result)
         results[label] = [code, result[1].decode()]
+        args.output.write_text(json.dumps({"completed": False, "cases": results}, indent=2) + "\n")
 
     def select(key):
         action = key or "-"
@@ -190,9 +191,11 @@ with tempfile.TemporaryDirectory(prefix="coderim-official-hook-") as tmp:
         while not (real_cli / "observed").exists() and time.monotonic() < t:
             time.sleep(0.01)
         assert (real_cli / "observed").exists(), label
-        change()
-        (real_cli / "pause").unlink()
-        out, err = proc.communicate(timeout=8)
+        try:
+            change()
+        finally:
+            (real_cli / "pause").unlink(missing_ok=True)
+            out, err = proc.communicate(timeout=8)
         assert proc.returncode == 0 and not err, (label, proc.returncode, out, err)
         results[label] = [proc.returncode, out.strip().decode()]
 
@@ -256,6 +259,7 @@ with tempfile.TemporaryDirectory(prefix="coderim-official-hook-") as tmp:
 args.output.write_text(
     json.dumps(
         {
+            "completed": True,
             "platform": os.name,
             "cliSha256": upper(cli.read_bytes()),
             "actualWpfDpapi": args.producer is not None,

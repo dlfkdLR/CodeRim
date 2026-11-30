@@ -11,8 +11,17 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
-        var mode = args.Single();
-        var app = new Application();
+        var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        app.Dispatcher.BeginInvoke(() =>
+        {
+            try { app.Shutdown(RunOnDispatcher(args.Single())); }
+            catch (Exception error) { Console.Error.WriteLine(error.GetBaseException()); app.Shutdown(1); }
+        });
+        return app.Run();
+    }
+
+    private static int RunOnDispatcher(string mode)
+    {
         var assembly = Assembly.Load("CodeRim");
         var vaultType = assembly.GetType("CodeRim.Windows.Services.CredentialVault", true)!;
         var savedType = assembly.GetType("CodeRim.Windows.Services.SavedAccounts", true)!;

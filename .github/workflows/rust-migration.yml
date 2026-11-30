@@ -260,6 +260,7 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python Scripts/rust_migration/windows-owned-hooks/check.py --cli $cli --producer (Join-Path $out 'Producer.exe') --output 'windows-${{ matrix.arch }}-owned-hooks.json'
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
         with:
           name: windows-${{ matrix.arch }}-owned-hooks
           path: windows-${{ matrix.arch }}-owned-hooks.json
