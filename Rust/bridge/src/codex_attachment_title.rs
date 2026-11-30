@@ -10,6 +10,9 @@ use std::{
 
 const CHUNK: usize = 64 * 1024;
 const LIMIT: usize = 1024 * 1024;
+// Foundation accepts UTF-16 JSON. One two-byte code unit can become three UTF-8
+// bytes; a single grapheme may contain enough combining marks to fill the scan.
+const MAX_TITLE_UTF8: usize = LIMIT / 2 * 3 + '…'.len_utf8();
 const CACHE_ENTRIES: usize = 1024;
 type Text = extern "C" fn(*mut c_void, *const u8, usize);
 type Title = Arc<[u8]>;
@@ -44,7 +47,7 @@ fn may_contain_request(line: &[u8]) -> bool {
 }
 
 extern "C" fn retain_title(slot: *mut c_void, bytes: *const u8, count: usize) {
-    if slot.is_null() || bytes.is_null() || count == 0 || count > LIMIT + 3 {
+    if slot.is_null() || bytes.is_null() || count == 0 || count > MAX_TITLE_UTF8 {
         return;
     }
     // SAFETY: the synchronous resolve callback received this slot from scan
