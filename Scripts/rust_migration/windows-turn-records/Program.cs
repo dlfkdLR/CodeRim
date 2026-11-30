@@ -2,6 +2,16 @@ using System.Diagnostics;
 using System.Text.Json;
 using CodeRim.Core.Services;
 
+if (args is ["--event-keys"])
+{
+    EventKeyProbe.Run();
+    return;
+}
+if (args is ["--event-key-import", var scanRoot, var database])
+{
+    await EventKeyProbe.Import(scanRoot, database);
+    return;
+}
 if (args is ["--headers", var query])
 {
     HeaderParsingProbe.Run(query);

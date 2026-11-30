@@ -15,6 +15,7 @@ import tempfile
 from pathlib import Path
 
 import header_cases
+import event_key_cases
 
 here = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser(description=__doc__)
@@ -282,6 +283,7 @@ with tempfile.TemporaryDirectory(
             assert run[key] == fingerprints["public"][key], (side, key)
     report["fingerprints"] = fingerprints
     report["parsedHeaders"] = header_cases.compare(binaries, files, env)
+    report["eventKeys"] = event_key_cases.compare(binaries, files, env)
     header_steps, header_owners = metadata_steps(files)
     for shape, data, passes, fs, bc, load, n in [
         ("compat", lines, 1, steps(), [], True, 1),
