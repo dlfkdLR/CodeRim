@@ -639,13 +639,14 @@ struct SessionList: View {
     }
 
     var body: some View {
+        let projected = groups
         VStack(alignment: .leading, spacing: 0) {
             Rectangle()
                 .fill(NotchPalette.ringTrack)
                 .frame(height: NotchLayout.hairline)
                 .padding(.top, NotchLayout.blockSpacing)
 
-            ForEach(groups.groups) { group in
+            ForEach(projected.groups) { group in
                 VStack(alignment: .leading, spacing: 0) {
                     SessionRow(session: group.parent.session, tokenTotal: tokenTotals[group.id],
                         now: now, depth: 0, isContextOnly: group.parent.isContextOnly)
@@ -658,10 +659,10 @@ struct SessionList: View {
                 }
             }
 
-            if presentation.hidden > 0 || isExpanded {
+            if projected.hidden > 0 || isExpanded {
                 Button(action: onToggleExpansion) {
                     HStack(spacing: NotchLayout.statusDotGap) {
-                        Text(isExpanded ? "Show less" : "and \(presentation.hidden) more")
+                        Text(isExpanded ? "Show less" : "and \(projected.hidden) more")
                         Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
                             .font(.system(size: NotchLayout.statusDot, weight: .medium))
                             .accessibilityHidden(true)
@@ -672,7 +673,7 @@ struct SessionList: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(isExpanded ? "Show fewer tasks" : "Show all \(groups.groups.count + groups.hidden) tasks")
+                .accessibilityLabel(isExpanded ? "Show fewer tasks" : "Show all \(projected.groups.count + projected.hidden) tasks")
                 .accessibilityIdentifier(isExpanded ? "notch.sessions.showLess" : "notch.sessions.showAll")
                 .padding(.top, NotchLayout.blockSpacing)
             }
