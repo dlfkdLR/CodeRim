@@ -432,6 +432,19 @@ jobs:
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
           python Scripts/rust_migration/windows_bench.py --library "$library" --workload aggregate --output "windows-${{ matrix.arch }}-aggregate.json"
+      - name: Compare native tray keyboard commands, icon lifecycle and popup rendering
+        id: native_tray_menu
+        run: |
+          $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
+          python Scripts/rust_migration/windows-tray-menu/check.py --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-tray-menu.json"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() && (steps.native_tray_menu.outcome == 'success' || steps.native_tray_menu.outcome == 'failure') }}
+        with:
+          name: windows-${{ matrix.arch }}-tray-menu
+          path: |
+            windows-${{ matrix.arch }}-tray-menu.json
+            windows-${{ matrix.arch }}-tray-menu-frames
+          if-no-files-found: error
       - name: Compare mounted Settings charts, day selection and resize cost with the release
         id: settings_chart_layout
         run: |

@@ -1,0 +1,84 @@
+"""Compare the production tray's native menu, accessible commands, icon and lifecycle."""
+
+import argparse
+import hashlib
+import json
+import os
+import platform
+import statistics
+import subprocess
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--reference-source", type=Path, required=True)
+    parser.add_argument("--library", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    images = args.output.parent / (args.output.stem + "-frames")
+    images.mkdir(parents=True, exist_ok=True)
+    samples = {"public": [], "rust": []}
+    report = {"completed": False, "architecture": platform.machine(), "samples": samples}
+    env = {**os.environ, "DOTNET_CLI_TELEMETRY_OPTOUT": "1"}
+
+    def run(command, stage, directory):
+        report["stage"] = stage
+        result = subprocess.run(command, cwd=directory, env=env, capture_output=True, timeout=300)
+        if result.returncode:
+            (images / (stage + ".out")).write_bytes(result.stdout)
+            (images / (stage + ".err")).write_bytes(result.stderr)
+            raise RuntimeError(f"{stage} returned {result.returncode}: {(result.stderr or result.stdout).decode(errors='replace')[-2000:]}")
+        return result.stdout
+
+    try:
+        with tempfile.TemporaryDirectory(prefix="coderim-native-tray-") as temporary:
+            sandbox = Path(temporary)
+            hosts = {}
+            for side, source in [("public", args.reference_source.resolve(strict=True)), ("rust", ROOT)]:
+                output = sandbox / side
+                cmd = ["dotnet", "build", HERE / "TrayProbe.csproj", "-m:1", "-c", "Release",
+                       "-p:CodeRimSource=" + str(source), "--artifacts-path", output]
+                if side == "rust":
+                    cmd += ["-p:CodeRimRustAccounting=true", "-p:CodeRimRustAccountingLibrary=" + str(args.library.resolve(strict=True))]
+                run(cmd, "build-" + side, sandbox)
+                hosts[side] = next((output / "bin/TrayProbe").rglob("TrayProbe.dll"))
+            expected = None
+            for i in range(5):
+                for side in list(hosts) if i % 2 == 0 else list(reversed(hosts)):
+                    cmd = ["dotnet", hosts[side]]
+                    if i == 0:
+                        directory = images / side
+                        directory.mkdir(exist_ok=True)
+                        cmd.append(directory.resolve())
+                    data = json.loads(run(cmd, f"{side}-{i}", sandbox))
+                    observed = {k: data[k] for k in ("commands", "frames", "iconPixels", "records", "closedByKeyboard", "disposed")}
+                    if expected is None:
+                        expected = observed
+                        (images / "public-observations.json").write_text(json.dumps(observed, indent=2))
+                    if observed != expected:
+                        (images / f"{side}-{i}-observations.json").write_text(json.dumps(observed, indent=2))
+                        raise ValueError("Tray menu, accessibility, shell icon pixels, keyboard callbacks or disposal differed")
+                    if len(observed["frames"]) != 4 or len({f["pixels"] for f in observed["frames"]}) != 4:
+                        raise ValueError("Missing distinct native checked/enabled states")
+                    if data["changeCount"] != (0 if side == "rust" else 128):
+                        raise ValueError("Unexpected count of changed icon handles")
+                    if data["afterGdi"] > data["priorGdi"] + 4:
+                        raise ValueError("Repeated icon refresh accumulated GDI objects")
+                    samples[side].append({k: data[k] for k in ("createUs", "createBytes", "refreshUs", "refreshBytes", "changeCount", "priorGdi", "afterGdi")})
+            report["observationsSha256"] = hashlib.sha256(json.dumps(expected, sort_keys=True).encode()).hexdigest()
+            report["medians"] = {s: {k: statistics.median(r[k] for r in rows) for k in rows[0]} for s, rows in samples.items()}
+            report.update(completed=True, stage="complete")
+    except Exception as error:
+        report["error"] = str(error)
+        raise
+    finally:
+        args.output.write_text(json.dumps(report, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    main()

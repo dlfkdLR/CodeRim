@@ -1,0 +1,165 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Text.Json;
+using System.Windows.Forms;
+using System.Windows.Forms.Integration;
+using System.Windows.Threading;
+
+internal static class Program
+{
+    private const BindingFlags Members = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+    private static readonly Type Host = typeof(CodeRim.Windows.App).Assembly.GetType("CodeRim.Windows.Tray.TrayIconHost", true)!;
+
+    [DllImport("user32.dll", ExactSpelling = true, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool PostMessageW(nint window, uint message, nint key, nint data);
+
+    [DllImport("user32.dll", ExactSpelling = true)]
+    private static extern uint GetGuiResources(nint process, uint flags);
+
+    private static void Require(bool test, string message)
+    {
+        if (!test) throw new InvalidOperationException(message);
+    }
+
+    private static void PumpUntil(Func<bool> done, string description)
+    {
+        var timer = Stopwatch.StartNew();
+        do
+        {
+            var frame = new DispatcherFrame();
+            var tick = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(12) };
+            tick.Tick += (_, _) => { tick.Stop(); frame.Continue = false; };
+            tick.Start();
+            Dispatcher.PushFrame(frame);
+        } while (!done() && timer.Elapsed < TimeSpan.FromSeconds(3));
+        Require(done(), description);
+    }
+
+    private static void Key(ContextMenuStrip menu, Keys key, Func<bool> done)
+    {
+        if (!PostMessageW(menu.Handle, 0x100, (nint)key, 0) || !PostMessageW(menu.Handle, 0x101, (nint)key, unchecked((nint)(int)0xc0000001)))
+            throw new Win32Exception(Marshal.GetLastWin32Error());
+        PumpUntil(done, $"Tray key {key} failed. Visible {menu.Visible}, selected {menu.Items.Cast<ToolStripItem>().FirstOrDefault(i => i.Selected)?.Text}");
+    }
+
+    private static string Capture(Bitmap bitmap, string? path)
+    {
+        var rectangle = new Rectangle(Point.Empty, bitmap.Size);
+        var data = bitmap.LockBits(rectangle, ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
+        byte[] pixels = new byte[rectangle.Width * rectangle.Height * 4];
+        try
+        {
+            for (int y = 0; y < rectangle.Height; y++)
+                Marshal.Copy(data.Scan0 + y * data.Stride, pixels, y * rectangle.Width * 4, rectangle.Width * 4);
+        }
+        finally { bitmap.UnlockBits(data); }
+        if (path is not null) bitmap.Save(path, ImageFormat.Png);
+        return Convert.ToHexString(SHA256.HashData(pixels));
+    }
+
+    [STAThread]
+    private static void Main(string[] args)
+    {
+        WindowsFormsHost.EnableWindowsFormsInterop();
+        _ = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
+        var records = new List<string>();
+        bool visible = false, updates = false;
+        using var process = Process.GetCurrentProcess();
+        var allocation = GC.GetAllocatedBytesForCurrentThread();
+        var initial = Stopwatch.GetTimestamp();
+        IDisposable? owned = null;
+        using var tray = (IDisposable)Host.GetConstructors(Members).Single().Invoke([
+            (Action)(() => records.Add("usage")), (Action)(() => { visible = !visible; records.Add("notch"); }),
+            (Action)(() => records.Add("settings")), (Action)(() => records.Add("updates")),
+            (Action)(() => { records.Add("quit"); owned!.Dispose(); }),
+            (Func<bool>)(() => visible), (Func<bool>)(() => updates)
+        ]);
+        owned = tray;
+        var createUs = Stopwatch.GetElapsedTime(initial).TotalMicroseconds;
+        var createBytes = GC.GetAllocatedBytesForCurrentThread() - allocation;
+        var menu = (ContextMenuStrip)Host.GetProperty("Menu", Members)!.GetValue(tray)!;
+        var notify = (NotifyIcon)Host.GetField("notifyIcon", Members)!.GetValue(tray)!;
+        Require(notify.Visible && ReferenceEquals(notify.ContextMenuStrip, menu) && notify.Text == "CodeRim", "Missing native shell icon/menu");
+        var refresh = Host.GetMethod("RefreshAppearance", Members)!.CreateDelegate<Action>(tray);
+        var state = Host.GetMethod("RefreshState", Members)!.CreateDelegate<Action>(tray);
+        var show = Host.GetMethod("ShowMenu", Members)!.CreateDelegate<Action<Point>>(tray);
+        var area = Screen.PrimaryScreen!.WorkingArea;
+        var position = new Point(area.Left + area.Width / 2, area.Top + area.Height / 2);
+        var items = menu.Items.OfType<ToolStripMenuItem>().ToArray();
+        var commands = items.Select(item => new { item.Text, item.AccessibleName, role=item.AccessibilityObject.Role.ToString(), shortcut=(int)item.ShortcutKeys, display=item.ShortcutKeyDisplayString }).ToArray();
+        Require(items.Length == 5 && menu.Items.Count == 7 && menu.Items[1] is ToolStripSeparator && menu.Items[5] is ToolStripSeparator, "Unexpected tray groups");
+        string[] labels = ["Token Usage…", "Show Notch", "Settings…", "Check for Updates…", "Quit CodeRim"];
+        Require(commands.Select(i => i.Text).SequenceEqual(labels) && items.All(x => x.AccessibilityObject.Name == x.Text), "Accessible command name mismatch");
+        string? ImagePath(string name) => args.Length == 0 ? null : Path.Combine(args[0], name + ".png");
+        using var smallIcon = notify.Icon!.ToBitmap();
+        var iconPixels = Capture(smallIcon, ImagePath("icon"));
+        var frames = new List<object>();
+        foreach (var check in new[] { false, true })
+        foreach (var enabled in new[] { false, true })
+        {
+            visible = check; updates = enabled;
+            show(position); PumpUntil(() => menu.Visible, "Popup missing");
+            Require(area.Contains(menu.Bounds) && items[1].Checked == check && items[3].Enabled == enabled, "Opened menu state incorrect");
+            items[0].Select(); menu.Refresh();
+            using var frame = new Bitmap(menu.Width, menu.Height);
+            menu.DrawToBitmap(frame, new Rectangle(Point.Empty, frame.Size));
+            var key = $"notch-{check}-updates-{enabled}";
+            var pixels = Capture(frame, ImagePath(key));
+            frames.Add(new {check, enabled, pixels, frame.Width, frame.Height, rows=items.Select(x => new{x.Bounds.X,x.Bounds.Y,x.Bounds.Width,x.Bounds.Height}).ToArray()});
+            show(position); PumpUntil(() => !menu.Visible, "Second click did not close tray");
+        }
+        var changeCount = 0;
+        refresh();
+        var priorGdi = GetGuiResources(process.Handle, 0);
+        allocation = GC.GetAllocatedBytesForCurrentThread();
+        var timer = Stopwatch.GetTimestamp();
+        for (var i = 0; i < 128; i++)
+        {
+            var old = notify.Icon;
+            refresh();
+            if (!ReferenceEquals(old, notify.Icon)) changeCount++;
+        }
+        var refreshUs = Stopwatch.GetElapsedTime(timer).TotalMicroseconds / 128;
+        var refreshBytes = (GC.GetAllocatedBytesForCurrentThread() - allocation) / 128;
+        var afterGdi = GetGuiResources(process.Handle, 0);
+        using var refreshed = notify.Icon!.ToBitmap();
+        Require(iconPixels == Capture(refreshed, null), "Equal appearance changed icon pixels");
+        visible = false; updates = false; state();
+        items[3].PerformClick(); Require(records.Count == 0, "Disabled update executed");
+        show(position); PumpUntil(() => menu.Visible, "Escape setup failed");
+        ToolStripDropDownCloseReason? closed = null;
+        menu.Closed += (_, e) => closed = e.CloseReason;
+        Key(menu, Keys.Escape, () => !menu.Visible);
+        Require(closed == ToolStripDropDownCloseReason.Keyboard, "Popup did not dismiss via keyboard");
+        updates = true; state();
+        // The native menu skips separators and tracks the selected accessible item.
+        for (var target = 0; target < items.Length; target++)
+        {
+            show(position); PumpUntil(() => menu.Visible, "Keyboard setup failed");
+            items[0].Select();
+            for (var next = 1; next <= target; next++)
+            {
+                var item = items[next];
+                Key(menu, Keys.Down, () => item.Selected);
+            }
+            var count = records.Count;
+            Key(menu, Keys.Enter, () => records.Count == count + 1);
+            PumpUntil(() => !menu.Visible, "Enter did not close the popup");
+        }
+        Require(records.SequenceEqual(new[] {"usage","notch","settings","updates","quit"}), "Wrong command order");
+        Require(!notify.Visible && menu.IsDisposed, "Quit did not unregister/dispose the tray");
+        tray.Dispose(); state(); refresh(); show(position);
+        Console.WriteLine(JsonSerializer.Serialize(new {commands, frames, iconPixels, records, closedByKeyboard=true,
+            disposed=menu.IsDisposed, changeCount, createUs, createBytes, refreshUs, refreshBytes, priorGdi, afterGdi}));
+    }
+}
