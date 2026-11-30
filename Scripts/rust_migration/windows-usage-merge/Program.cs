@@ -17,6 +17,46 @@ if (mode == "reopen")
     foreach (var provider in new[] { "codex", "claude" })
         output.Add(new { provider, events = Events(repository.Read(provider)), sessions = Sessions(repository.ReadSessionDetails(provider)) });
 }
+else if (mode == "stored-sessions")
+{
+    var repository = new UsageRepository(database);
+    foreach (var provider in args.Skip(3))
+    {
+        try
+        {
+            var rows = repository.ReadSessionDetails(provider);
+            var aliases = rows.GroupBy(x => x.Id).SelectMany(g =>
+                g.Skip(1).Select(x => ReferenceEquals(g.First().Attachments, x.Attachments)));
+            output.Add(new { provider, digest = Sessions(rows), count = rows.Count,
+                images = rows.Sum(x => x.Attachments.Count), aliases = aliases.ToArray(),
+                mutable = rows.All(x => x.Attachments is IList<AttachmentObservation> { IsReadOnly: false }) });
+        }
+        catch (Exception error)
+        {
+            output.Add(new { provider, error = error.GetType().Name, error.Message });
+        }
+    }
+}
+else if (mode == "stored-session-cost")
+{
+    var repository = new UsageRepository(database);
+    using var process = Process.GetCurrentProcess();
+    foreach (var provider in args.Skip(3))
+    {
+        for (int i = 0; i < 10; i++)
+        {
+            long bytes = GC.GetAllocatedBytesForCurrentThread();
+            var cpu = process.TotalProcessorTime;
+            long start = Stopwatch.GetTimestamp();
+            var rows = repository.ReadSessionDetails(provider);
+            double elapsed = Stopwatch.GetElapsedTime(start).TotalMicroseconds;
+            long allocated = GC.GetAllocatedBytesForCurrentThread() - bytes;
+            double cpuUs = (process.TotalProcessorTime - cpu).TotalMicroseconds;
+            if (i >= 2) output.Add(new { provider, elapsed, allocated, cpuUs,
+                links = rows.Count, images = rows.Sum(r => r.Attachments.Count) });
+        }
+    }
+}
 else if (mode == "warm-directory")
 {
     int count = int.Parse(args[3]);

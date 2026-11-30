@@ -9,6 +9,8 @@ import statistics
 import subprocess
 import tempfile
 
+from stored_sessions import compare_stored_sessions
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 parser = argparse.ArgumentParser(description=__doc__)
@@ -36,6 +38,8 @@ with tempfile.TemporaryDirectory(prefix='coderim-scan-merge-') as temporary:
 
     def run(side, mode, fixture, database, *arguments):
         return json.loads(subprocess.check_output(['dotnet', binaries[side], mode, fixture, database, *arguments], env=env))
+
+    proof['storedSessions'] = compare_stored_sessions(work, run)
 
     for mode in ['revision', 'scan']:
         outputs = {side: run(side, mode, work / ('sources-' + side), work / (side + '.sqlite')) for side in binaries}
