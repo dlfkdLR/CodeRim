@@ -9,9 +9,42 @@ using Microsoft.Win32.SafeHandles;
 var destination = Path.GetFullPath(args[0]);
 var root = Directory.CreateTempSubdirectory("coderim-publication-comparison-");
 var rows = new List<object>();
+var stagingWindows = new List<object>();
 var failures = new List<string>();
 try
 {
+    // A helper with DELETE access and write sharing can coexist with a write-only
+    // staging handle while denying the later attempt to reopen for DELETE. Try the
+    // same external request after creating the file in both orders.
+    foreach (var reserveDelete in new[] { false, true })
+    foreach (var share in new[] { 2, 3, 6, 7 })
+    foreach (var targetExists in new[] { false, true })
+    {
+        var basePath = Directory.CreateDirectory(Path.Combine(root.FullName, Guid.NewGuid().ToString("N"))).FullName;
+        var stage = Path.Combine(basePath, "stage.tmp");
+        var path = Path.Combine(basePath, "snapshot.json");
+        byte[] original = "old"u8.ToArray(), complete = "whole snapshot"u8.ToArray();
+        if (targetExists) File.WriteAllBytes(path, original);
+        using var writer = reserveDelete ? Native.CreateStage(stage) :
+            File.OpenHandle(stage, FileMode.CreateNew, FileAccess.Write, FileShare.Delete);
+        if (writer.IsInvalid) throw new System.ComponentModel.Win32Exception(Marshal.GetLastPInvokeError());
+        RandomAccess.Write(writer, complete, 0);
+        using var competing = Native.Hold(stage, 0x10000, share);
+        int holdError = competing.IsInvalid ? Marshal.GetLastPInvokeError() : 0;
+        using var lease = Native.ReopenDelete(writer);
+        int leaseError = lease.IsInvalid ? Marshal.GetLastPInvokeError() : 0;
+        writer.Dispose();
+        int moveError, waits = 0;
+        try { CompanionFile.Publish(stage, path, _ => waits++); moveError = 0; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { moveError = ex.HResult & 0xffff; }
+        competing.Dispose();
+        lease.Dispose();
+        bool intact = moveError == 0 ? File.ReadAllBytes(path).SequenceEqual(complete) :
+            File.ReadAllBytes(stage).SequenceEqual(complete) && (targetExists ? File.ReadAllBytes(path).SequenceEqual(original) : !File.Exists(path));
+        if (moveError != 0) CompanionFile.Publish(stage, path);
+        if (!intact || !File.ReadAllBytes(path).SequenceEqual(complete)) failures.Add("Staging order lost complete contents");
+        stagingWindows.Add(new { reserveDelete, share, targetExists, holdError, leaseError, moveError, waits, intact });
+    }
     foreach (var targetExists in new[] { false, true })
     foreach (var location in targetExists ? new[] { "source", "destination" } : new[] { "source" })
     foreach (var desired in new uint[] { 0, 0x80, 0x80000000, 0x40000000, 0x10000 })
@@ -65,7 +98,7 @@ try
 finally
 {
     File.WriteAllText(destination, JsonSerializer.Serialize(new { arch = RuntimeInformation.ProcessArchitecture.ToString(),
-        os = Environment.OSVersion.VersionString, rows, failures }, new JsonSerializerOptions { WriteIndented = true }));
+        os = Environment.OSVersion.VersionString, rows, stagingWindows, failures }, new JsonSerializerOptions { WriteIndented = true }));
     root.Delete(recursive:true);
 }
 if (failures.Count != 0) throw new InvalidDataException(string.Join(", ", failures));
@@ -77,6 +110,13 @@ internal static class Native
     private static extern SafeFileHandle CreateFile(string file, uint access, uint share, nint security, uint creation, uint flags, nint template);
     internal static SafeFileHandle Hold(string path, uint access, int sharing) =>
         CreateFile(path, access, (uint)sharing, 0, 3, 0x80, 0);
+
+    internal static SafeFileHandle CreateStage(string path) => CreateFile(path, 0x40010000, 4, 0, 1, 0x80, 0);
+
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [DllImport("kernel32.dll", ExactSpelling=true, SetLastError=true)]
+    private static extern SafeFileHandle ReOpenFile(SafeFileHandle writer, uint access, uint share, uint flags);
+    internal static SafeFileHandle ReopenDelete(SafeFileHandle writer) => ReOpenFile(writer, 0x10000, 7, 0);
 
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport("kernel32.dll", ExactSpelling=true, SetLastError=true)]
