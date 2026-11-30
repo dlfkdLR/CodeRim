@@ -160,7 +160,9 @@ public sealed class ClaudeTranscriptTitles
                     case "ai-title": if (Text("aiTitle") is { } generated) scan.Generated = generated; break;
                 }
             }
-            catch (JsonException) { }
+            // GetString reports ill-formed UTF-8 and unpaired surrogate escapes as
+            // InvalidOperationException. Treat those like other malformed title records.
+            catch (Exception error) when (error is JsonException or InvalidOperationException) { }
         }
     }
 }
