@@ -78,6 +78,7 @@ enum CLIInstaller {
     #if CODERIM_RUST_ACCOUNTING
     private final class LinkOperations {
         let app: URL, helper: URL, directory: URL
+        private lazy var managedTargets = CLIInstaller.managedTargets(app: app, helper: helper)
         var error: Error?
 
         init(app: URL, helper: URL, directory: URL) {
@@ -100,7 +101,7 @@ enum CLIInstaller {
                         return Int32(CR_CLI_NO_LINK)
                     }
                     if target == helper.path { return Int32(CR_CLI_CURRENT) }
-                    return Int32(CLIInstaller.managedTargets(app: app, helper: helper).contains(target)
+                    return Int32(managedTargets.contains(target)
                         ? CR_CLI_MANAGED : CR_CLI_FOREIGN)
                 case CR_CLI_EXISTS:
                     return manager.fileExists(atPath: link.path) ? 1 : 0
