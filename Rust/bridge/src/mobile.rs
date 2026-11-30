@@ -10,6 +10,18 @@ mod registration;
 #[path = "mobile_selection.rs"]
 mod selection;
 
+/// The dashboard shows "just now", whole seconds, then whole minutes. Return
+/// the displayed age in seconds so equal labels share one numeric value.
+#[unsafe(no_mangle)]
+pub extern "C" fn cr_mobile_dashboard_display_seconds(elapsed_seconds: f64) -> u64 {
+    let seconds = elapsed_seconds as u64;
+    match seconds {
+        0..5 => 0,
+        5..60 => seconds,
+        _ => seconds - seconds % 60,
+    }
+}
+
 /// # Safety
 /// The caller lends 32 readable digest bytes and at least 64 writable output bytes.
 /// No input is retained.

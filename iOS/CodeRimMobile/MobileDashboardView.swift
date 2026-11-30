@@ -1,4 +1,40 @@
 import SwiftUI
+#if CODERIM_RUST_MOBILE_FROM_SOURCE
+import CCodeRimMobile
+
+/// Follow the original system timeline and skip ticks that repeat the same label.
+struct RelayRefreshSchedule: TimelineSchedule {
+    let anchor: Date
+    let lastRefresh: Date?
+
+    func entries(from startDate: Date, mode: Mode) -> Entries {
+        var seconds = PeriodicTimelineSchedule(from: anchor, by: 1).entries(from: startDate, mode: mode)
+        let first = seconds.next()
+        return Entries(seconds: seconds, upcoming: first, lastRefresh: lastRefresh)
+    }
+
+    struct Entries: Sequence, IteratorProtocol {
+        var seconds: PeriodicTimelineSchedule.Entries
+        var upcoming: Date?
+        let lastRefresh: Date?
+
+        mutating func next() -> Date? {
+            guard let current = upcoming else { return nil }
+            upcoming = nil
+            guard let lastRefresh else { return current }
+            let displayed = cr_mobile_dashboard_display_seconds(current.timeIntervalSince(lastRefresh))
+            // Use dates from the system iterator even across floating-point precision boundaries.
+            // Limit lookahead to one minute if the wall clock moved behind the last refresh.
+            for _ in 0..<60 {
+                guard let tick = seconds.next() else { break }
+                upcoming = tick
+                if cr_mobile_dashboard_display_seconds(tick.timeIntervalSince(lastRefresh)) != displayed { break }
+            }
+            return current
+        }
+    }
+}
+#endif
 
 /// Welcome until paired, then the dashboard with Settings one tap away.
 struct MobileRootView: View {
@@ -280,8 +316,16 @@ struct MobileDashboardView: View {
         }
     }
 
+    private var refreshSchedule: some TimelineSchedule {
+        #if CODERIM_RUST_MOBILE_FROM_SOURCE
+        RelayRefreshSchedule(anchor: .now, lastRefresh: model.lastRefresh)
+        #else
+        PeriodicTimelineSchedule(from: .now, by: 1)
+        #endif
+    }
+
     private var updated: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { context in
+        TimelineView(refreshSchedule) { context in
             Group {
                 if let last = model.lastRefresh {
                     let seconds = max(0, Int(context.date.timeIntervalSince(last)))
