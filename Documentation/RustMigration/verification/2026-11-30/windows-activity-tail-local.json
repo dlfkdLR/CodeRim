@@ -1,0 +1,259 @@
+{
+  "candidate": "aaeffbd25fdedf6c67f5da73c86c625d0a150098",
+  "qa": "11ea8ed6f36f9c4fef9c123d58f5b8e428afe446",
+  "reference": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "0f4ddd890999b10bcaf66a90ee3503853d835dd1",
+  "unconditional": "da82d3d195101789e9b39d630b315f81e4bb6981",
+  "runtime": "macOS arm64, local .NET 10.0.12, Rust native bridge, synthetic files and pinned independent source trees",
+  "scenarios": 130,
+  "operations": 408,
+  "sourceSha256": {
+    "legacy": "ef7b255bd1843edc373ab9e902887f49fc592d5d594d0cf6573f7af134fe5253",
+    "previous": "ef7b255bd1843edc373ab9e902887f49fc592d5d594d0cf6573f7af134fe5253",
+    "unconditional": "decf2810e444d5561659d8deccc61efedab73116f7e7868ff85090ebd5bba332",
+    "rust": "1624db5076a4844b3dd6931fe9307be09beed25e54e085ccf0d236f95e251186"
+  },
+  "librarySha256": "819d2f3c9e257c35ceef90d4f07397c55202089fa49739e0fb17eaf73d7a5fd0",
+  "resultSha256": "540afa07b4a65a9ef12ad39403e9ea1f0363e39a422ff155e674d0bad0aa20ca",
+  "tests": {
+    "dotnetPassed": 4611,
+    "dotnetPlatformSkipped": 50,
+    "rustReverseScanner": 3,
+    "clippy": "passed"
+  },
+  "independent": {
+    "normalEntry": {
+      "baseline": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+      "host": "macOS arm64 using .NET 10, synthetic data",
+      "histories": 84,
+      "observations": 1428,
+      "cancelled": 84,
+      "operations": [
+        "append",
+        "partial/newline",
+        "same-name file replacement",
+        "truncate",
+        "regrow",
+        "age",
+        "delete",
+        "cancel and resume"
+      ],
+      "fullPublicFieldsSHA256": "63f355f3e3f3fa4e8a9cbce57e5f3238b64bbf77e33d8b9fcf56cc930da406b3"
+    },
+    "abi": {
+      "calls": 2580,
+      "inspect": 3258,
+      "reads": 3087
+    },
+    "coldBoundary": [
+      {
+        "size": 128,
+        "start": false,
+        "empty": false,
+        "one": false,
+        "same": false,
+        "two": true,
+        "state": "busy"
+      },
+      {
+        "size": 4095,
+        "start": false,
+        "empty": false,
+        "one": false,
+        "same": false,
+        "two": true,
+        "state": "busy"
+      },
+      {
+        "size": 4096,
+        "start": false,
+        "empty": false,
+        "one": false,
+        "same": false,
+        "two": true,
+        "state": "busy"
+      },
+      {
+        "size": 4097,
+        "start": false,
+        "empty": false,
+        "one": true,
+        "same": true,
+        "two": true,
+        "state": "busy"
+      },
+      {
+        "size": 65536,
+        "start": false,
+        "empty": false,
+        "one": true,
+        "same": true,
+        "two": true,
+        "state": "busy"
+      }
+    ],
+    "reviewFileSha256": "f7ef3f7514233d5630f6b04a0ab369574769844fbb1e7454b3aac03939d48c0f"
+  },
+  "timings": {
+    "codex-cold": {
+      "legacy": {
+        "medianNs": 9877950.0,
+        "managedBytes": 284360.0
+      },
+      "previous": {
+        "medianNs": 9096750.0,
+        "managedBytes": 153168.0
+      },
+      "unconditional": {
+        "medianNs": 10274500.0,
+        "managedBytes": 154664.0
+      },
+      "rust": {
+        "medianNs": 9279300.0,
+        "managedBytes": 140832.0
+      },
+      "pairedNs": {
+        "previous": {
+          "median": 83600.0,
+          "candidateFaster": 9,
+          "pairs": 24
+        },
+        "unconditional": {
+          "median": -1064650.0,
+          "candidateFaster": 20,
+          "pairs": 24
+        }
+      }
+    },
+    "claude-cold": {
+      "legacy": {
+        "medianNs": 9420050.0,
+        "managedBytes": 152280.0
+      },
+      "previous": {
+        "medianNs": 9332750.0,
+        "managedBytes": 139816.0
+      },
+      "unconditional": {
+        "medianNs": 10713250.0,
+        "managedBytes": 153664.0
+      },
+      "rust": {
+        "medianNs": 9493300.0,
+        "managedBytes": 152152.0
+      },
+      "pairedNs": {
+        "previous": {
+          "median": 200100.0,
+          "candidateFaster": 9,
+          "pairs": 24
+        },
+        "unconditional": {
+          "median": -1119300.0,
+          "candidateFaster": 19,
+          "pairs": 24
+        }
+      }
+    },
+    "claude-small-only": {
+      "legacy": {
+        "medianNs": 20200.0,
+        "managedBytes": 137848.0
+      },
+      "previous": {
+        "medianNs": 20900.0,
+        "managedBytes": 137752.0
+      },
+      "unconditional": {
+        "medianNs": 19400.0,
+        "managedBytes": 137640.0
+      },
+      "rust": {
+        "medianNs": 19450.0,
+        "managedBytes": 137640.0
+      },
+      "pairedNs": {
+        "previous": {
+          "median": -1300.0,
+          "candidateFaster": 4,
+          "pairs": 7
+        },
+        "unconditional": {
+          "median": 100.0,
+          "candidateFaster": 2,
+          "pairs": 7
+        }
+      }
+    },
+    "codex-timing-30000/noise": {
+      "legacy": {
+        "medianNs": 58509400,
+        "managedBytes": 19135216
+      },
+      "previous": {
+        "medianNs": 41204700,
+        "managedBytes": 17150024
+      },
+      "unconditional": {
+        "medianNs": 4248900,
+        "managedBytes": 5178960
+      },
+      "rust": {
+        "medianNs": 4301200,
+        "managedBytes": 5178960
+      },
+      "pairedNs": {
+        "previous": {
+          "median": -36844900,
+          "candidateFaster": 7,
+          "pairs": 7
+        },
+        "unconditional": {
+          "median": 32200,
+          "candidateFaster": 3,
+          "pairs": 7
+        }
+      }
+    },
+    "claude-timing-30000/noise": {
+      "legacy": {
+        "medianNs": 39706700,
+        "managedBytes": 11868760
+      },
+      "previous": {
+        "medianNs": 38687100,
+        "managedBytes": 10908760
+      },
+      "unconditional": {
+        "medianNs": 4905000,
+        "managedBytes": 137472
+      },
+      "rust": {
+        "medianNs": 4879200,
+        "managedBytes": 137472
+      },
+      "pairedNs": {
+        "previous": {
+          "median": -33750400,
+          "candidateFaster": 7,
+          "pairs": 7
+        },
+        "unconditional": {
+          "median": 125000,
+          "candidateFaster": 2,
+          "pairs": 7
+        }
+      }
+    }
+  },
+  "samplesFileSha256": "7a479447a7c6569152cd26164b67fdcb0a5d28fcba0d53f7b7c8504b949a9f42",
+  "harness": {
+    "packet": "cef7af4210fea0cb82c7539dbc287ea59bf6895b0c132f04853aa9e63bff1bf2",
+    "gate": null,
+    "commandSlots": [
+      "cargo-test",
+      "dotnet-test"
+    ]
+  },
+  "windows": "CI probes run on both architectures. These samples were collected on macOS."
+}
