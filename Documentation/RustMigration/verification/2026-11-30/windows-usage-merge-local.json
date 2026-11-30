@@ -1,0 +1,496 @@
+{
+  "product": "ecab6f331b7395ed7fa6e34b3a105a334c8d3495",
+  "integrationTests": "9de0b03e7704fb0c96995ac118d7421a3fe0d315",
+  "fixedPrevious": "cc968a5f55ee03f0d7656f1e7ecb8ffa7168233f",
+  "packetDigest": "3b9a5556ef8a5e0417348df10c51239b2dfd1e900d50ccdd238fa803ca3b0de2",
+  "formalDecision": "INCONCLUSIVE",
+  "direct": {
+    "architecture": "arm64",
+    "system": "Darwin",
+    "reference": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+    "library": "ca778f542df2e9f26f277a65e94026d514868139dae61a017f3f68ea900a2142",
+    "revision": [
+      {
+        "revisions": 16384,
+        "digest": "E642E5B1C5C01A326F3955EC096A9056DC9F721FF8D7248638C8716C36220954"
+      }
+    ],
+    "crossOpenedHistories": [
+      {
+        "provider": "codex",
+        "events": "7A3E16872EF104C9433FEA048E26132EC54F43DCF5C45ADA6EED0259CD46DA0A",
+        "sessions": "A443C70C4FC68F46A7D4DCFDB949C316BD957F1FBA3F32ADA6272E900703E0D4"
+      },
+      {
+        "provider": "claude",
+        "events": "22BD7671B2D4649940526B0B056A7A54AAB0104743F5D5D990BB6A91A7379569",
+        "sessions": "0EC882609F594A2F39EC947F2F28607707DDC6B0984E7D5E9112A6E3DB79D6DC"
+      }
+    ],
+    "medians": {
+      "public": {
+        "codex": {
+          "first": {
+            "elapsed": 175090.5,
+            "bytes": 16424944
+          },
+          "cached": {
+            "elapsed": 609.3,
+            "bytes": 1417520.0
+          }
+        },
+        "claude": {
+          "first": {
+            "elapsed": 53281.3,
+            "bytes": 14917192
+          },
+          "cached": {
+            "elapsed": 1098.9,
+            "bytes": 877368.0
+          }
+        }
+      },
+      "candidate": {
+        "codex": {
+          "first": {
+            "elapsed": 159214,
+            "bytes": 15662824
+          },
+          "cached": {
+            "elapsed": 88.55000000000001,
+            "bytes": 21440.0
+          }
+        },
+        "claude": {
+          "first": {
+            "elapsed": 25834.7,
+            "bytes": 11778752
+          },
+          "cached": {
+            "elapsed": 187.3,
+            "bytes": 25104.0
+          }
+        }
+      }
+    }
+  },
+  "stages": [
+    {
+      "stage": "first",
+      "provider": "codex",
+      "count": 96,
+      "digest": "4A6D1B83DC75A326143E2D5A654AC850B26960B06450CFF7C45CB0D62042A71A",
+      "hasMoreWork": false
+    },
+    {
+      "stage": "cached",
+      "provider": "codex",
+      "count": 96,
+      "digest": "4A6D1B83DC75A326143E2D5A654AC850B26960B06450CFF7C45CB0D62042A71A",
+      "hasMoreWork": false
+    },
+    {
+      "stage": "new-week",
+      "provider": "codex",
+      "count": 96,
+      "digest": "4A6D1B83DC75A326143E2D5A654AC850B26960B06450CFF7C45CB0D62042A71A",
+      "hasMoreWork": false
+    },
+    {
+      "stage": "revised",
+      "provider": "codex",
+      "count": 108,
+      "digest": "84E16907F34F4B26A02A29252DB48AEB80D8132AF8AC5CAB4B09B53E3A83C49F",
+      "hasMoreWork": false
+    },
+    {
+      "stage": "agent-gone",
+      "provider": "codex",
+      "count": 108,
+      "digest": "84E16907F34F4B26A02A29252DB48AEB80D8132AF8AC5CAB4B09B53E3A83C49F",
+      "hasMoreWork": false
+    },
+    {
+      "stage": "rediscovered",
+      "provider": "codex",
+      "count": 108,
+      "digest": "84E16907F34F4B26A02A29252DB48AEB80D8132AF8AC5CAB4B09B53E3A83C49F",
+      "hasMoreWork": false
+    },
+    {
+      "stage": "empty",
+      "provider": "codex",
+      "count": 0,
+      "digest": "4F53CDA18C2BAA0C0354BB5F9A3ECBE5ED12AB4D8E11BA873C2F11161202B945",
+      "hasMoreWork": false
+    },
+    {
+      "stage": "returned",
+      "provider": "codex",
+      "count": 1,
+      "digest": "E3728800033ED95834B3347353347FFCFB9F6910A3AFC791D536182AFD32CA97",
+      "hasMoreWork": false
+    },
+    {
+      "stage": "after-cancellation",
+      "provider": "codex",
+      "count": 1,
+      "digest": "E3728800033ED95834B3347353347FFCFB9F6910A3AFC791D536182AFD32CA97",
+      "hasMoreWork": false
+    },
+    {
+      "stage": "cap",
+      "provider": "codex",
+      "count": null,
+      "digest": "4F53CDA18C2BAA0C0354BB5F9A3ECBE5ED12AB4D8E11BA873C2F11161202B945",
+      "hasMoreWork": false
+    },
+    {
+      "stage": "resume",
+      "provider": "codex",
+      "count": null,
+      "digest": "87302C3B746B22A42AB300F40E49E39DFA9F355897C5905E0999B9F3A8B5092C",
+      "hasMoreWork": false
+    },
+    {
+      "stage": "reparse-after-interruption",
+      "provider": "codex",
+      "count": null,
+      "digest": "FFF401A09051096A74BA7DC0E19353C9FFD868C8E84F37F92E77B600BF0A2269",
+      "hasMoreWork": null
+    },
+    {
+      "stage": "first",
+      "provider": "claude",
+      "count": 96,
+      "digest": "9081707382437EC7BC466C023C36662AA2B74D5ABED04D058644CA0A1D693C3E",
+      "hasMoreWork": false
+    },
+    {
+      "stage": "cached",
+      "provider": "claude",
+      "count": 96,
+      "digest": "9081707382437EC7BC466C023C36662AA2B74D5ABED04D058644CA0A1D693C3E",
+      "hasMoreWork": false
+    },
+    {
+      "stage": "new-week",
+      "provider": "claude",
+      "count": 96,
+      "digest": "9081707382437EC7BC466C023C36662AA2B74D5ABED04D058644CA0A1D693C3E",
+      "hasMoreWork": false
+    },
+    {
+      "stage": "revised",
+      "provider": "claude",
+      "count": 108,
+      "digest": "8BB2DF776F5298CDD753F1BE16A4215A7DA0FA50C1D07781BF01BB3C9831985B",
+      "hasMoreWork": false
+    },
+    {
+      "stage": "agent-gone",
+      "provider": "claude",
+      "count": 108,
+      "digest": "DB01DF27D2E385BD2D4D32D42AA64DF64F7660CD7A04693EBB690886502CD430",
+      "hasMoreWork": false
+    },
+    {
+      "stage": "rediscovered",
+      "provider": "claude",
+      "count": 108,
+      "digest": "1B614703620D529F6902542B8C6676EAB30125EB6B8C8B746FE002DFC14FF288",
+      "hasMoreWork": false
+    },
+    {
+      "stage": "empty",
+      "provider": "claude",
+      "count": 0,
+      "digest": "4F53CDA18C2BAA0C0354BB5F9A3ECBE5ED12AB4D8E11BA873C2F11161202B945",
+      "hasMoreWork": false
+    },
+    {
+      "stage": "returned",
+      "provider": "claude",
+      "count": 1,
+      "digest": "10A5198E5E1E9F23C8A1B3F357151B834C67ECB6D03CD6627AB794CDE97E810D",
+      "hasMoreWork": false
+    },
+    {
+      "stage": "after-cancellation",
+      "provider": "claude",
+      "count": 1,
+      "digest": "10A5198E5E1E9F23C8A1B3F357151B834C67ECB6D03CD6627AB794CDE97E810D",
+      "hasMoreWork": false
+    }
+  ],
+  "previousComparisons": {
+    "8": {
+      "previous": {
+        "codex": {
+          "first": {
+            "elapsed": 132212.95,
+            "bytes": 331832.0
+          },
+          "cached": {
+            "elapsed": 41.099999999999994,
+            "bytes": 10656.0
+          }
+        },
+        "claude": {
+          "first": {
+            "elapsed": 3039.3999999999996,
+            "bytes": 261496.0
+          },
+          "cached": {
+            "elapsed": 43.25,
+            "bytes": 10024.0
+          }
+        }
+      },
+      "candidate": {
+        "codex": {
+          "first": {
+            "elapsed": 139953.15000000002,
+            "bytes": 330240.0
+          },
+          "cached": {
+            "elapsed": 36.4,
+            "bytes": 5112.0
+          }
+        },
+        "claude": {
+          "first": {
+            "elapsed": 3256.65,
+            "bytes": 262080.0
+          },
+          "cached": {
+            "elapsed": 36.75,
+            "bytes": 6640.0
+          }
+        }
+      }
+    },
+    "256": {
+      "previous": {
+        "codex": {
+          "first": {
+            "elapsed": 135458.8,
+            "bytes": 2293984.0
+          },
+          "cached": {
+            "elapsed": 142.15,
+            "bytes": 176824.0
+          }
+        },
+        "claude": {
+          "first": {
+            "elapsed": 5203.35,
+            "bytes": 1648328.0
+          },
+          "cached": {
+            "elapsed": 156.2,
+            "bytes": 106888.0
+          }
+        }
+      },
+      "candidate": {
+        "codex": {
+          "first": {
+            "elapsed": 141711.90000000002,
+            "bytes": 2222944.0
+          },
+          "cached": {
+            "elapsed": 49.8,
+            "bytes": 7104.0
+          }
+        },
+        "claude": {
+          "first": {
+            "elapsed": 5021.2,
+            "bytes": 1650912.0
+          },
+          "cached": {
+            "elapsed": 62.849999999999994,
+            "bytes": 10768.0
+          }
+        }
+      }
+    },
+    "2048": {
+      "previous": {
+        "codex": {
+          "first": {
+            "elapsed": 188810.8,
+            "bytes": 16233296.0
+          },
+          "cached": {
+            "elapsed": 583.75,
+            "bytes": 1416680.0
+          }
+        },
+        "claude": {
+          "first": {
+            "elapsed": 22894.15,
+            "bytes": 11761904.0
+          },
+          "cached": {
+            "elapsed": 1090.5,
+            "bytes": 830664.0
+          }
+        }
+      },
+      "candidate": {
+        "codex": {
+          "first": {
+            "elapsed": 181765.95,
+            "bytes": 15660512.0
+          },
+          "cached": {
+            "elapsed": 109.75,
+            "bytes": 21456.0
+          }
+        },
+        "claude": {
+          "first": {
+            "elapsed": 29932.050000000003,
+            "bytes": 11778808.0
+          },
+          "cached": {
+            "elapsed": 220.0,
+            "bytes": 25112.0
+          }
+        }
+      }
+    },
+    "8192": {
+      "previous": {
+        "codex": {
+          "first": {
+            "elapsed": 281495.9,
+            "bytes": 63889908.0
+          },
+          "cached": {
+            "elapsed": 3317.2,
+            "bytes": 5240560.0
+          }
+        },
+        "claude": {
+          "first": {
+            "elapsed": 86291.85,
+            "bytes": 46062468.0
+          },
+          "cached": {
+            "elapsed": 3916.55,
+            "bytes": 3016168.0
+          }
+        }
+      },
+      "candidate": {
+        "codex": {
+          "first": {
+            "elapsed": 260809.3,
+            "bytes": 61599404.0
+          },
+          "cached": {
+            "elapsed": 118.25,
+            "bytes": 70608.0
+          }
+        },
+        "claude": {
+          "first": {
+            "elapsed": 75082.65,
+            "bytes": 46131444.0
+          },
+          "cached": {
+            "elapsed": 394.7,
+            "bytes": 205360.0
+          }
+        }
+      }
+    }
+  },
+  "independent": {
+    "candidate": "ecab6f331b7395ed7fa6e34b3a105a334c8d3495",
+    "previous": "cc968a5f55ee03f0d7656f1e7ecb8ffa7168233f",
+    "release": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+    "packet": "3b9a5556ef8a5e0417348df10c51239b2dfd1e900d50ccdd238fa803ca3b0de2",
+    "packetFileSha256": "4207a98abc648e3956ee79c76ccc52783bb19a95a94067ea9dd8cc6763d8793e",
+    "environment": "Apple Silicon macOS dotnet 10 shared Windows Core and UsageCore, rust bridge arm64 Darwin, actual APFS files and SQLite. Windows native kernel and UI not exercised. Local NuGet cache; no remote credential data.",
+    "sourceCheck": "All five changed product files equal frozen ecab6f33. Independent C# fixture built against three reference source projects.",
+    "result": "PASS local verified scope",
+    "snapshotsOrCommandsPerBuild": 236,
+    "countsByOperation": {
+      "save": 54,
+      "mutateReturn": 15,
+      "scan": 85,
+      "preCancel": 4,
+      "read": 58,
+      "all": 10,
+      "cancelBetween": 6,
+      "invalidate": 4
+    },
+    "providerScanCounts": {
+      "codex": [
+        80,
+        116
+      ],
+      "codex-capped": [
+        0,
+        9
+      ],
+      "codex-interrupt": [
+        80,
+        116
+      ],
+      "claude": [
+        80,
+        98
+      ]
+    },
+    "data": "34 initial Codex/Claude files across archived and active roots (one root deliberately repeated), overlapping timestamps and identities, UTC offsets, dual source spellings, duplicate usage revisions, time windows across the New York autumn DST transition, out-of-order rows and cache/token components. 52 seeded file mutations include append, delete, rename, same-size/mtime explicit invalidation, truncation, incomplete tail and cross-directory copies.",
+    "compared": "Event order, all date strings including offset, usage components, model/project IDs, pricing context, repaired and source owner/parent, session metadata, full Today/Week/Month/AllTime snapshot, scan quality/status, equality of content version across calls, event list mutation isolation. For the two internal capped/cancellation constructors only, the production parser generates random process project keys; their equality classes plus project names were compared. Normal provider scans used the same explicit fixture project key and their IDs were byte-for-byte compared.",
+    "restarts": {
+      "allThreeProcessesReplaced": 3,
+      "sqliteReaderWriterCombinations": 9,
+      "crossOpenedProviderReads": 18
+    },
+    "limits": "macOS filesystem sharing/locking and Darwin .NET, no Windows native installation, separate machine performance benchmark or live source.",
+    "hashes": {
+      "peer/source/Program.cs": "db80b9ae4709c23a8d3aeb5f66777c1d7920f615716891b3e925a6dba64fed8f",
+      "peer/source/PeerScan.csproj": "f524ca9a80ebfbbf43033a3e91f14ad0e5ecd993b9f0041b4dc6b3f1cb654304",
+      "peer/build.py": "b72be9d940fe30b0e8ef3a2c6e3fee0783a70a1a22883cd53d0bcce23c21632d",
+      "peer/replay.py": "5d9d61f9a0298a01d6a15b5a78bd8b8fe7bb25fc8cf395bb33403719943e011e",
+      "peer/replay-states.json": "dfa220625fd269ecc797ce91cd2d5ffd09901d0c22ff7bca0d187443f18734ab",
+      "peer/cross-open.json": "f77e4c21cf5f7995c1ac3cccab4484a328752d464f6fc77786fd6449bbcb1c4b",
+      "peer/build-public.log": "b9153823c3e09405e8801ccca6a61eb5cd44e6bde6721b62452f6e76d056a929",
+      "peer/build-previous.log": "a499351c22199729fab44af804bdb7d05e721deaec44e836ec8ee45846b9c9b2",
+      "peer/build-candidate.log": "e0306c9050a80c003858329899b38f43c425c8b8be437c7fe598582f9ca49cd3"
+    },
+    "binaries": {
+      "public": {
+        "CodeRim.Core.dll": "40b958beb219f6608ff9ab7c7dbc08ee26f2751055795169105ed79a65bcc31c",
+        "CodeRim.UsageCore.dll": "0787823d06ce455303fcfe1866ed36df4fe850844172b8a37e2c65cca762e019",
+        "CodeRim.Core.Tests.dll": "dd470d898085ed661a1d31e95c459ed7ffce27701f0d7c0ddb2b7ea12a0ede9d"
+      },
+      "previous": {
+        "CodeRim.Core.dll": "c0bf793f576676ee66c4824c4c17693eea69879d4d86b5cfcb83020501e30bd9",
+        "CodeRim.UsageCore.dll": "0ff1fe89fa48ca584476e6de2ae71c7cd8ce1139b3055f3bb344c52e39ff0690",
+        "CodeRim.Core.Tests.dll": "861ff99553ff0817d5c47ffb8897a1f39d7baf3e7577d0a3318bdc066e40b1e7",
+        "libcoderim_accounting_bridge.dylib": "7bc21583eb455f987166b2fc67bb7b8e062f5996580baab668704747eb7ccb89"
+      },
+      "candidate": {
+        "CodeRim.Core.dll": "661f4020032a6f55febdfca4dffd2ee41ce3282a3a8febdcf929436e6fd79239",
+        "CodeRim.UsageCore.dll": "28f317646ef64f7f24596aa1b6b6dd6ed906437693276e6932cd9d4eddc7b5e5",
+        "CodeRim.Core.Tests.dll": "32e81a3c0905f5b82ca8e1787f6e364f6f6793ad14e499454e466766896e4c02",
+        "libcoderim_accounting_bridge.dylib": "ca778f542df2e9f26f277a65e94026d514868139dae61a017f3f68ea900a2142"
+      }
+    }
+  },
+  "evidenceSha256": {
+    "packet.json": "4207a98abc648e3956ee79c76ccc52783bb19a95a94067ea9dd8cc6763d8793e",
+    "direct.json": "71545b007b4366be215d287150b55eab51ca91221d48dbf90eb83695cde1f33b",
+    "independent.json": "6a55c943e64a351f976d2509279f5801959dc18fc690ddca48eb9f75dc1ee2c2",
+    "previous-comparison.json": "91dc8690e0920cae73f1dff6c7cb9a55ff6fca497bfe64a4a545edec9cc744ac"
+  },
+  "limits": "Managed Windows product assemblies on macOS arm64 with native FFI and temporary SQLite; this receipt has no Windows native timings. A 26/27 scanner-suite pass excludes a native Windows file identity test. Another 60 Claude tests passed."
+}
