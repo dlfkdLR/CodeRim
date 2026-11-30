@@ -1,5 +1,8 @@
 import Darwin
 import Foundation
+#if CODERIM_RUST_ACCOUNTING
+import CCodeRimAccounting
+#endif
 
 /// An unlinked COW clone pins one generation of a growing transcript. No raw
 /// transcript path is left behind, even if the process exits during a scan.
@@ -13,6 +16,21 @@ final class SourceReadSnapshot: @unchecked Sendable {
     }
     deinit { try? handle.close() }
 
+#if CODERIM_RUST_ACCOUNTING
+    func accepts(_ current: stat) -> Bool {
+        withUnsafePointer(to: metadata) { saved in
+            withUnsafePointer(to: current) { cr_source_snapshot_accepts(saved, $0) != 0 }
+        }
+    }
+
+    static func capture(descriptor: Int32, metadata: stat) -> SourceReadSnapshot? {
+        let copied = FileManager.default.temporaryDirectory.withUnsafeFileSystemRepresentation { path in
+            withUnsafePointer(to: metadata) { cr_capture_source_snapshot(descriptor, $0, path) }
+        }
+        guard copied >= 0 else { return nil }
+        return SourceReadSnapshot(handle: FileHandle(fileDescriptor: copied, closeOnDealloc: true), metadata: metadata)
+    }
+#else
     func accepts(_ current: stat) -> Bool {
         guard current.st_dev == metadata.st_dev, current.st_ino == metadata.st_ino,
               current.st_size >= metadata.st_size else { return false }
@@ -51,4 +69,5 @@ final class SourceReadSnapshot: @unchecked Sendable {
         }
         return SourceReadSnapshot(handle: FileHandle(fileDescriptor: copied, closeOnDealloc: true), metadata: metadata)
     }
+#endif
 }

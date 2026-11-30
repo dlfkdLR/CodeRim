@@ -24,4 +24,11 @@ int32_t cr_read_source_stream(cr_source_stream *stream, int32_t fd, uint8_t expi
 /* kind 1 = row, 2 = commit, 3 = end of chunk, 0 = invalid call.
    Borrowed row and hash bytes expire on the next call on this handle. */
 cr_source_step cr_next_source_step(cr_source_stream *stream, size_t pending_events);
+#if defined(__APPLE__)
+#include <sys/stat.h>
+/* Darwin collector. The caller borrows its original fd and stat, then owns the
+   unlinked read-only result. A negative result requests strict live reading. */
+int32_t cr_capture_source_snapshot(int32_t fd, const struct stat *expected, const char *temporary_directory);
+uint8_t cr_source_snapshot_accepts(const struct stat *saved, const struct stat *current);
+#endif
 #endif
