@@ -46,9 +46,45 @@ test('a restored owner index keeps a bulk starter pass in the original mutation 
     store.saveStarter({session:'phone-'+i, owner:'account', data:{}});
   }
   await relay.startActivities('account', now, []);
-  store.run("UPDATE sessions SET role='desktop' WHERE hash='phone-0'");
+  let joined = 0;
+  const readJoined = store.starterSessions.bind(store);
+  store.starterSessions = owner => { joined++; return readJoined(owner); };
+  sql.exec("UPDATE sessions SET role='desktop' WHERE hash='phone-0'");
   sql.exec(`CREATE TRIGGER change_login AFTER DELETE ON starters WHEN old.session='phone-0'
     BEGIN UPDATE sessions SET role='desktop' WHERE hash='phone-4'; END`);
   await relay.startActivities('account', now, []);
+  assert.equal(joined, 1);
   assert.deepEqual(store.starters('account').map(row => row.session), ['phone-1','phone-2','phone-3']);
+});
+
+test('shared starter login reads expire at the next session boundary or an intervening write', async t => {
+  const sql = nodeSQL();
+  t.after(() => sql.close());
+  const store = new Store(sql);
+  const relay = new Relay({store, now:() => now});
+  relay.starterPlan = wasmStarterPlan(exports);
+  relay.starterSettlement = wasmStarterSettlement(exports);
+  for (let i = 0; i < 5; i++) {
+    store.run('INSERT INTO sessions VALUES (?,?,?,?)', 'phone-'+i, 'account', 'mobile', now+(i===0?15:100));
+    store.saveStarter({session:'phone-'+i, owner:'account', data:{}});
+  }
+  const batches = [];
+  const readJoined = store.starterSessions.bind(store);
+  store.starterSessions = owner => { batches.push(owner); return readJoined(owner); };
+  const pass = (time) => relay.startActivities('account', time, []);
+  await pass(now);
+  await pass(now+5);
+  assert.equal(batches.length, 1);
+  await pass(now+4);
+  assert.equal(batches.length, 1);
+  await pass(now+10);
+  assert.equal(batches.length, 2);
+  store.run("UPDATE sessions SET expires=expires+1 WHERE hash='phone-1'");
+  await pass(now+12);
+  assert.equal(batches.length, 2);
+  await pass(now+14);
+  assert.equal(batches.length, 3);
+  await pass(now+15);
+  assert.equal(batches.length, 3);
+  assert.equal(store.starter('phone-0'), undefined);
 });
