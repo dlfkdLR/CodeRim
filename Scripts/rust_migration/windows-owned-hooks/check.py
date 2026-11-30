@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import runpy
 from pathlib import Path
 import shutil
 import subprocess
@@ -154,6 +155,21 @@ with tempfile.TemporaryDirectory(prefix="coderim-official-hook-") as tmp:
 
     check_dashboard(A)
     saved = snapshot.read_bytes()
+    split_input = runpy.run_path(str(here.parent / "windows-hook-input/check.py"))["split_input"]
+    for before, after in [("A", "B"), ("B", "A")]:
+        session = f"changed-provider-{before}-{after}"
+        provider(identity(before))
+
+        def switched_stdin():
+            yield b'{"session_id":"'
+            # The real pipe probe has observed the child consume its first fragment.
+            provider(identity(after))
+            yield session.encode() + b'"}'
+
+        assert split_input(cli, switched_stdin(), env) == (0, b"", b"")
+        provider(identity("A"))
+        expect(session, status, usage(session, 54), b"5 hours 54%")
+        assert snapshot.read_bytes() == saved, session
     for i, invalid in enumerate(
         [
             {},

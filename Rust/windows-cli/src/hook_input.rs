@@ -262,7 +262,9 @@ fn reset(raw: Option<&RawValue>) -> serde_json::Value {
 
 pub(super) fn run(command: &str, input: impl Read) -> Result<Option<String>, String> {
     #[cfg(any(windows, target_os = "macos"))]
-    let owner = crate::hook_owner::Selection::capture();
+    // A session's identity must stay verified while its callback is still arriving.
+    let owner = crate::hook_owner::Selection::capture()
+        .filter(|s| command != "claude-session-start" || s.official_matches());
     let text = read_text(input)?;
     if !supported_depth(text.as_bytes()) {
         return Err(INVALID.to_owned());

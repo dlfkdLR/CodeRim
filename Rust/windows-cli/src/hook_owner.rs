@@ -169,7 +169,7 @@ impl Selection {
         let selection = Self::from_vault(&root)?;
         selection.current().then_some(selection)
     }
-    fn official_matches(&self) -> bool {
+    pub(super) fn official_matches(&self) -> bool {
         let mut command = Command::new(&self.executable);
         command
             .args(["auth", "status"])
