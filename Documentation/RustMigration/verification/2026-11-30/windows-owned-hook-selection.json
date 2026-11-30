@@ -537,6 +537,530 @@
           }
         }
       }
+    },
+    "nativeFinal": {
+      "sha256": "9f4c97c972b1afb2614f5d6dd78a2c5e86dade7d0879edfe6e79f1fa97e88e6d",
+      "evidence": {
+        "run": {
+          "run": 46368466310,
+          "sha": "f1192b698fc104e0248ae4f34fb03ed8c273052a",
+          "attempt": 1,
+          "runStatus": "queued",
+          "conclusion": null
+        },
+        "platforms": {
+          "x64": {
+            "archive": {
+              "id": 15353177976,
+              "name": "windows-x64-owned-hooks",
+              "digest": "sha256:d202d6302d079b0c7acef813d76e3921ce1de98fc33fd8291439df0efa6cf577",
+              "size_in_bytes": 633
+            },
+            "sha256": "283301c398162a7c91e6eeac60e36238f5d6a686c8a7e391a51c1ccbaff1dbb7",
+            "result": {
+              "completed": true,
+              "platform": "nt",
+              "cliSha256": "C57DD57055E4A5ECBB2D33846ABF64A7E0CB34DDDEDC7A841CF6913D995DE5C9",
+              "actualWpfDpapi": true,
+              "cases": {
+                "no-selection": [
+                  0,
+                  "5 hours 17%"
+                ],
+                "status-before-session": [
+                  0,
+                  "5 hours 17%"
+                ],
+                "session-A": [
+                  0,
+                  ""
+                ],
+                "first-publish": [
+                  0,
+                  "5 hours 17%"
+                ],
+                "changed-provider-A-B": [
+                  0,
+                  "5 hours 54%"
+                ],
+                "changed-provider-B-A": [
+                  0,
+                  "5 hours 54%"
+                ],
+                "unverified-0": [
+                  0,
+                  "5 hours 17%"
+                ],
+                "unverified-start-0": [
+                  0,
+                  ""
+                ],
+                "unverified-1": [
+                  0,
+                  "5 hours 17%"
+                ],
+                "unverified-start-1": [
+                  0,
+                  ""
+                ],
+                "unverified-2": [
+                  0,
+                  "5 hours 17%"
+                ],
+                "unverified-start-2": [
+                  0,
+                  ""
+                ],
+                "unverified-3": [
+                  0,
+                  "5 hours 17%"
+                ],
+                "unverified-start-3": [
+                  0,
+                  ""
+                ],
+                "unverified-4": [
+                  0,
+                  "5 hours 17%"
+                ],
+                "unverified-start-4": [
+                  0,
+                  ""
+                ],
+                "unverified-5": [
+                  0,
+                  "5 hours 17%"
+                ],
+                "unverified-start-5": [
+                  0,
+                  ""
+                ],
+                "input-error": [
+                  1,
+                  ""
+                ],
+                "switch-during-status": [
+                  0,
+                  "5 hours 17%"
+                ],
+                "A-not-rebound": [
+                  0,
+                  ""
+                ],
+                "A-not-assigned-to-B": [
+                  0,
+                  "5 hours 17%"
+                ],
+                "switch-during-session": [
+                  0,
+                  ""
+                ],
+                "aborted-registration": [
+                  0,
+                  "5 hours 17%"
+                ],
+                "old-selection-generation": [
+                  0,
+                  "5 hours 17%"
+                ],
+                "session-B": [
+                  0,
+                  ""
+                ],
+                "failed-publication": [
+                  1,
+                  ""
+                ],
+                "retry": [
+                  0,
+                  "5 hours 82%"
+                ],
+                "live-target-retains-quota": [
+                  1,
+                  ""
+                ],
+                "released-target-retries": [
+                  0,
+                  "5 hours 17%"
+                ],
+                "removed": [
+                  0,
+                  "5 hours 17%"
+                ]
+              }
+            }
+          },
+          "arm64": {
+            "archive": {
+              "id": 15353915791,
+              "name": "windows-arm64-owned-hooks",
+              "digest": "sha256:ffecb1b7ab9218cff52daa7a00c84457f965e2f936b1ee6058da3584f60b046a",
+              "size_in_bytes": 635
+            },
+            "sha256": "f8535c9d2886aafe5d8e8ae496260b4437a90a9380d945b126555ff967523bea",
+            "result": {
+              "completed": true,
+              "platform": "nt",
+              "cliSha256": "8F0FB44369996FA1B7E003795028413A71F1E6B3EFE24B57EE9CA2B593BF5A6F",
+              "actualWpfDpapi": true,
+              "cases": {
+                "no-selection": [
+                  0,
+                  "5 hours 17%"
+                ],
+                "status-before-session": [
+                  0,
+                  "5 hours 17%"
+                ],
+                "session-A": [
+                  0,
+                  ""
+                ],
+                "first-publish": [
+                  0,
+                  "5 hours 17%"
+                ],
+                "changed-provider-A-B": [
+                  0,
+                  "5 hours 54%"
+                ],
+                "changed-provider-B-A": [
+                  0,
+                  "5 hours 54%"
+                ],
+                "unverified-0": [
+                  0,
+                  "5 hours 17%"
+                ],
+                "unverified-start-0": [
+                  0,
+                  ""
+                ],
+                "unverified-1": [
+                  0,
+                  "5 hours 17%"
+                ],
+                "unverified-start-1": [
+                  0,
+                  ""
+                ],
+                "unverified-2": [
+                  0,
+                  "5 hours 17%"
+                ],
+                "unverified-start-2": [
+                  0,
+                  ""
+                ],
+                "unverified-3": [
+                  0,
+                  "5 hours 17%"
+                ],
+                "unverified-start-3": [
+                  0,
+                  ""
+                ],
+                "unverified-4": [
+                  0,
+                  "5 hours 17%"
+                ],
+                "unverified-start-4": [
+                  0,
+                  ""
+                ],
+                "unverified-5": [
+                  0,
+                  "5 hours 17%"
+                ],
+                "unverified-start-5": [
+                  0,
+                  ""
+                ],
+                "input-error": [
+                  1,
+                  ""
+                ],
+                "switch-during-status": [
+                  0,
+                  "5 hours 17%"
+                ],
+                "A-not-rebound": [
+                  0,
+                  ""
+                ],
+                "A-not-assigned-to-B": [
+                  0,
+                  "5 hours 17%"
+                ],
+                "switch-during-session": [
+                  0,
+                  ""
+                ],
+                "aborted-registration": [
+                  0,
+                  "5 hours 17%"
+                ],
+                "old-selection-generation": [
+                  0,
+                  "5 hours 17%"
+                ],
+                "session-B": [
+                  0,
+                  ""
+                ],
+                "failed-publication": [
+                  1,
+                  ""
+                ],
+                "retry": [
+                  0,
+                  "5 hours 82%"
+                ],
+                "live-target-retains-quota": [
+                  1,
+                  ""
+                ],
+                "released-target-retries": [
+                  0,
+                  "5 hours 17%"
+                ],
+                "removed": [
+                  0,
+                  "5 hours 17%"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "msi": {
+      "sha256": "196ee7284c6606abea8c08dfb825bcd9d7624fcd90a7df748fafcedcf20eb03f",
+      "evidence": {
+        "run": 46368466310,
+        "commit": "f1192b698fc104e0248ae4f34fb03ed8c273052a",
+        "platforms": {
+          "x64": {
+            "job": 141679553825,
+            "archive": {
+              "id": 15353803052,
+              "name": "windows-x64-migration-installation",
+              "digest": "sha256:62ba13e6e22bb5a0074f1dab3eaa9d9777298a30da60f7cf8fb813fb1fbcb3af",
+              "size_in_bytes": 9304032
+            },
+            "packageMsi": {
+              "name": "CodeRim-Windows-2.1.41-x64-Setup.msi",
+              "bytes": 142733312,
+              "sha256": "4f91dd7060ac336515e28193b803b2931a66d62700eb1005f81eaa5ffa75c916"
+            },
+            "publishedMsiSha256": "1816cf6866cce5be8f626b5d85af1757ec890a8d9b8677f80a3385d602bf298d",
+            "footprint": {
+              "published": {
+                "files": 18,
+                "bytes": 210192960.0,
+                "publicCliBytes": 85476168
+              },
+              "candidateMsiBytes": 142733312,
+              "candidate": {
+                "files": 22,
+                "bytes": 206640801.0,
+                "publicCliBytes": 729088
+              },
+              "publishedMsiBytes": 144211968
+            },
+            "candidatePhases": [
+              "signed-legacy-installation-rejected-before-write",
+              "initial-msi-install",
+              "injected-upgrade-failure-restores-binaries-registration-path-shortcut",
+              "installed-rust-cli-and-owned-compatibility-host",
+              "upgrade-current-version",
+              "downgrade-refused-without-changes",
+              "installed-native-ui-and-pinned-worker",
+              "uninstall-preserves-user-data-and-unrelated-path",
+              "portable-migration-failure-restores-files-path-shortcut",
+              "portable-migration-and-repair-keep-one-cli-path",
+              "portable-migration-uninstall-preserves-data-and-unrelated-path",
+              "public-2.1.11-msi-reproduces-duplicate-portable-path",
+              "public-2.1.11-failed-upgrade-restores-installation",
+              "public-2.1.11-upgrade-replaces-all-candidate-binaries",
+              "public-upgrade-uninstall-preserves-user-data-and-path"
+            ],
+            "releasedUpgradePhases": [
+              "published-installed-and-profile-read",
+              "failed-upgrade-restored-public-registration-binaries-and-profile",
+              "upgraded-candidate-loaded-preserved-profile",
+              "direct-downgrade-refused-with-data-intact",
+              "published-msi-reinstalled-and-profile-read",
+              "published-uninstalled-and-data-preserved"
+            ],
+            "installedCliCases": [
+              "writer",
+              "utcEpoch",
+              "utcFraction",
+              "typedLocalWallClock",
+              "rootExtension",
+              "creditHistory",
+              "quotaText",
+              "exactBoundaries"
+            ],
+            "installedOracleSha256": "319b1cb7004a1cd558df214799206f25282c1b753f6b268f3e81024e460204a4",
+            "installedRustSha256": "536fb14899fc5689099f1a92a2a80607e001da4d6fe40fd96dbad7e8a3c11b07",
+            "standaloneHookInput": {
+              "rawSha256": "3a3f37c6362d70d9d7f8c45e075f9c4bbb38fc4bbfa06695e9d27be288d1b6e4",
+              "commandCases": 130,
+              "split": 6,
+              "intentionalDifferences": 4,
+              "wire": "8cdeec4a23f6f063cf8c6fa233530d8d2570f54deceafc7aef2cfe610bec3220",
+              "loadedModules": [
+                "advapi32.dll",
+                "bcrypt.dll",
+                "bcryptprimitives.dll",
+                "coderimcli.exe",
+                "combase.dll",
+                "gdi32.dll",
+                "gdi32full.dll",
+                "imm32.dll",
+                "kernel32.dll",
+                "kernelbase.dll",
+                "msvcp_win.dll",
+                "msvcrt.dll",
+                "ntdll.dll",
+                "ole32.dll",
+                "rpcrt4.dll",
+                "sechost.dll",
+                "shcore.dll",
+                "shell32.dll",
+                "shlwapi.dll",
+                "ucrtbase.dll",
+                "user32.dll",
+                "vcruntime140.dll",
+                "win32u.dll",
+                "windows.storage.dll",
+                "wintypes.dll"
+              ],
+              "startup": {
+                "claude-session-start": {
+                  "public": 72.3548,
+                  "candidate": 12.79875
+                },
+                "claude-status": {
+                  "public": 82.1782,
+                  "candidate": 12.84975
+                }
+              }
+            }
+          },
+          "arm64": {
+            "job": 141679553854,
+            "archive": {
+              "id": 15353264901,
+              "name": "windows-arm64-migration-installation",
+              "digest": "sha256:823ce1e81f86ab33931f1e6e4ef1970de698f1c75367cef895bf7016db1ce1a8",
+              "size_in_bytes": 9307435
+            },
+            "packageMsi": {
+              "name": "CodeRim-Windows-2.1.41-arm64-Setup.msi",
+              "bytes": 133783552,
+              "sha256": "6a6dee9880a4be9fd456c3e3a430a8361a4e6d468b1de282447ad5bbe2033a5d"
+            },
+            "publishedMsiSha256": "393302b1f679fdf1bf82147906c39eb4a045b2a70ed6b7cbb126cb0b0a401073",
+            "footprint": {
+              "published": {
+                "files": 18,
+                "bytes": 213780552.0,
+                "publicCliBytes": 94323542
+              },
+              "candidateMsiBytes": 133783552,
+              "candidate": {
+                "files": 22,
+                "bytes": 210100909.0,
+                "publicCliBytes": 647680
+              },
+              "publishedMsiBytes": 135503872
+            },
+            "candidatePhases": [
+              "signed-legacy-installation-rejected-before-write",
+              "initial-msi-install",
+              "injected-upgrade-failure-restores-binaries-registration-path-shortcut",
+              "installed-rust-cli-and-owned-compatibility-host",
+              "upgrade-current-version",
+              "downgrade-refused-without-changes",
+              "installed-native-ui-and-pinned-worker",
+              "uninstall-preserves-user-data-and-unrelated-path",
+              "portable-migration-failure-restores-files-path-shortcut",
+              "portable-migration-and-repair-keep-one-cli-path",
+              "portable-migration-uninstall-preserves-data-and-unrelated-path",
+              "public-2.1.11-msi-reproduces-duplicate-portable-path",
+              "public-2.1.11-failed-upgrade-restores-installation",
+              "public-2.1.11-upgrade-replaces-all-candidate-binaries",
+              "public-upgrade-uninstall-preserves-user-data-and-path"
+            ],
+            "releasedUpgradePhases": [
+              "published-installed-and-profile-read",
+              "failed-upgrade-restored-public-registration-binaries-and-profile",
+              "upgraded-candidate-loaded-preserved-profile",
+              "direct-downgrade-refused-with-data-intact",
+              "published-msi-reinstalled-and-profile-read",
+              "published-uninstalled-and-data-preserved"
+            ],
+            "installedCliCases": [
+              "writer",
+              "utcEpoch",
+              "utcFraction",
+              "typedLocalWallClock",
+              "rootExtension",
+              "creditHistory",
+              "quotaText",
+              "exactBoundaries"
+            ],
+            "installedOracleSha256": "e4c865c960ece0ca2dda6ea2b2f04c56c9ad27d7103110cdea828f10fcb6dad4",
+            "installedRustSha256": "8e7e53db09103291599d40fb86ef65066702f68a7f4651b785a29760efd1b3ea",
+            "standaloneHookInput": {
+              "rawSha256": "cfc77981112038bc324da2c5ea0c7dec08e8137ed06e99238009987c78af9041",
+              "commandCases": 130,
+              "split": 6,
+              "intentionalDifferences": 4,
+              "wire": "8cdeec4a23f6f063cf8c6fa233530d8d2570f54deceafc7aef2cfe610bec3220",
+              "loadedModules": [
+                "advapi32.dll",
+                "bcrypt.dll",
+                "bcryptprimitives.dll",
+                "coderimcli.exe",
+                "combase.dll",
+                "gdi32.dll",
+                "gdi32full.dll",
+                "imm32.dll",
+                "kernel32.dll",
+                "kernelbase.dll",
+                "msvcp_win.dll",
+                "msvcrt.dll",
+                "ntdll.dll",
+                "ole32.dll",
+                "rpcrt4.dll",
+                "sechost.dll",
+                "shcore.dll",
+                "shell32.dll",
+                "shlwapi.dll",
+                "ucrtbase.dll",
+                "user32.dll",
+                "vcruntime140.dll",
+                "win32u.dll",
+                "windows.storage.dll"
+              ],
+              "startup": {
+                "claude-session-start": {
+                  "public": 84.93615,
+                  "candidate": 27.40285
+                },
+                "claude-status": {
+                  "public": 96.36705,
+                  "candidate": 26.9882
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "formalSelectionPacket": "e87878b319c3e6b178b1da351d57616cdedcdfb344fa24185ecf2949e62e3e79",
