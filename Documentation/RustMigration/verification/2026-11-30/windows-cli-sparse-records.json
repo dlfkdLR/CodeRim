@@ -1,0 +1,120 @@
+{
+  "product": "f2b1038ef552d2ce9e01aac855662d1f8683fead",
+  "actionQa": "55a41149ac349ffe1f90f7fe8a2141dd8c4b389e",
+  "formal": {
+    "packetDigest": "09df3583914d8a9a67a937566c2d51758ec996aa7c9c27c875c01bbf2f190bea",
+    "gate": "INCONCLUSIVE"
+  },
+  "independent": {
+    "sha256": "ff86261f15dbe5b322fd93d50f680e87613ce3b1d5f663e4fc076ad8fa4a0c89",
+    "packageParity": 762,
+    "validCostInputs": {
+      "combinations": 384,
+      "standalone": {
+        "delegated": 281,
+        "direct": 103
+      }
+    },
+    "missingCostHeader": {
+      "combinations": 378,
+      "standalone": {
+        "delegated": 378
+      }
+    }
+  },
+  "local": {
+    "processes": {
+      "full": {
+        "paired": 21,
+        "medianMs": {
+          "previous": 7.881584,
+          "candidate": 8.103875
+        }
+      },
+      "all-optionals-dropped": {
+        "paired": 21,
+        "medianMs": {
+          "previous": 258.063417,
+          "candidate": 8.143708
+        }
+      },
+      "all-extensions": {
+        "paired": 21,
+        "medianMs": {
+          "previous": 399.690666,
+          "candidate": 9.432541
+        }
+      }
+    },
+    "projection": {
+      "full": {
+        "previous": {
+          "samples": 15,
+          "medianNs": 103590,
+          "medianAllocations": 784,
+          "medianBytes": 75882
+        },
+        "candidate": {
+          "samples": 15,
+          "medianNs": 105886,
+          "medianAllocations": 781,
+          "medianBytes": 75783
+        }
+      },
+      "dense": {
+        "previous": {
+          "samples": 15,
+          "medianNs": 2955670,
+          "medianAllocations": 19619,
+          "medianBytes": 2178444
+        },
+        "candidate": {
+          "samples": 15,
+          "medianNs": 2594572,
+          "medianAllocations": 19106,
+          "medianBytes": 2161515
+        }
+      }
+    }
+  },
+  "windows": {
+    "run": 46381769434,
+    "sha": "0b608cad119c1fa0bed2150af9c0e29d0cdbd896",
+    "comparisonSha256": "d3f9153a14614d5ada4a5d4325b63644912ac43f0b046e88db345b9000f08d46",
+    "version": "Native Windows comparison CLI, managed source executable, current runtime and removed sibling; MSI installation runs separately.",
+    "platforms": {
+      "arm64": {
+        "archive": 15359895260,
+        "archiveDigest": "sha256:d36aaba7b711b4d3d21dc00db37f6a48a38c4e342c5229cdb1af23d59c1874e2",
+        "noSiblingCases": 86,
+        "completeCases": 98,
+        "medianMs": {
+          "native-nested-fields": {
+            "legacy": 211.85960000002524,
+            "rust": 25.678900000002614
+          },
+          "native-sparse-records": {
+            "legacy": 190.31169999993836,
+            "rust": 25.05709999991268
+          }
+        }
+      },
+      "x64": {
+        "archive": 15358498565,
+        "archiveDigest": "sha256:7fc78a4d5b102a4f08a089cc1c0f010775d376e9f0b79116dfd0e6c9feeef552",
+        "noSiblingCases": 86,
+        "completeCases": 98,
+        "medianMs": {
+          "native-nested-fields": {
+            "legacy": 138.46699999999146,
+            "rust": 10.360300000002098
+          },
+          "native-sparse-records": {
+            "legacy": 122.57790000001023,
+            "rust": 10.049400000013975
+          }
+        }
+      }
+    }
+  }
+}
