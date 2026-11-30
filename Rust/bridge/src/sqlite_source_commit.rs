@@ -463,14 +463,7 @@ impl Request {
                 db,
                 c"SELECT value FROM app_metadata WHERE key = 'data_epoch'",
             )?;
-            let epoch = if q.step()? {
-                q.column_text(0)
-                    .and_then(|s| str::from_utf8(s).ok())
-                    .and_then(|s| s.parse::<i64>().ok())
-                    .unwrap_or(0)
-            } else {
-                0
-            };
+            let epoch = if q.step()? { stored_epoch(&q, 0) } else { 0 };
             if epoch != self.epoch {
                 return Err(Error::Stale);
             }
@@ -591,6 +584,93 @@ unsafe fn borrowed<'a, T>(p: *const T, n: usize) -> Option<&'a [T]> {
     Some(unsafe { slice::from_raw_parts(p, n) })
 }
 
+// The caller owns the slot and serializes all work on its connection.
+unsafe fn connection_cache(
+    db: *mut c_void,
+    slot: Option<&mut *mut CommitCache>,
+) -> Option<&CommitCache> {
+    if db.is_null() {
+        return None;
+    }
+    let slot = slot?;
+    if slot.is_null() {
+        *slot = Box::into_raw(Box::new(CommitCache {
+            db: Connection(db),
+            idle: RefCell::new(Vec::new()),
+            schema: Cell::new(None),
+            cacheable: Cell::new(false),
+        }));
+    }
+    let cache = unsafe { &**slot };
+    (cache.db.0 == db).then_some(cache)
+}
+
+fn stored_epoch(query: &Statement<'_>, column: i32) -> i64 {
+    query
+        .column_text(column)
+        .and_then(|s| str::from_utf8(s).ok())
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(0)
+}
+
+/// Read both values from the collector's open deferred transaction. An absent row,
+/// a NULL value and a malformed number retain the original defaults. Swift parses
+/// the cutoff so restored timestamps retain its exact TimeInterval grammar.
+///
+/// # Safety
+/// The caller exclusively owns the live connection and its cache slot and provides
+/// a writable epoch. Callbacks may only borrow the bytes for the duration of the
+/// call and must not reenter the connection.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cr_read_import_policy(
+    db: *mut c_void,
+    slot: *mut *mut CommitCache,
+    epoch: *mut i64,
+    context: *mut c_void,
+    cutoff: Option<unsafe extern "C" fn(*mut c_void, *const u8, usize)>,
+    report: Option<unsafe extern "C" fn(*mut c_void, *const c_char)>,
+) -> i32 {
+    let (Some(epoch), Some(cutoff), Some(report), Some(cache)) =
+        (unsafe { epoch.as_mut() }, cutoff, report, unsafe {
+            connection_cache(db, slot.as_mut())
+        })
+    else {
+        return 7;
+    };
+    cache.refresh();
+    let mut read = || -> Result<()> {
+        {
+            let q = Statement::new(
+                cache,
+                c"SELECT value FROM app_metadata WHERE key = 'import_cutoff'",
+            )?;
+            if q.step()?
+                && let Some(value) = q.column_text(0)
+            {
+                unsafe { cutoff(context, value.as_ptr(), value.len()) };
+            }
+        }
+        let q = Statement::new(
+            cache,
+            c"SELECT value FROM app_metadata WHERE key = 'data_epoch'",
+        )?;
+        *epoch = if q.step()? { stored_epoch(&q, 0) } else { 0 };
+        Ok(())
+    };
+    match read() {
+        Ok(()) => 0,
+        Err(Error::Sql(Failure::Statement(message))) => {
+            unsafe { report(context, message.as_ptr()) };
+            1
+        }
+        Err(Error::Sql(Failure::Step(message))) => {
+            unsafe { report(context, message.as_ptr()) };
+            2
+        }
+        Err(_) => 7,
+    }
+}
+
 /// # Safety
 /// Database and request must be live for this entire synchronous operation. Arrays
 /// must contain the specified number of initialized values and input bytes. The
@@ -621,24 +701,9 @@ pub unsafe extern "C" fn cr_commit_usage_source(
     ) else {
         return 7;
     };
-    if db.is_null() {
-        return 7;
-    }
-    let Some(slot) = (unsafe { slot.as_mut() }) else {
+    let Some(cache) = (unsafe { connection_cache(db, slot.as_mut()) }) else {
         return 7;
     };
-    if slot.is_null() {
-        *slot = Box::into_raw(Box::new(CommitCache {
-            db: Connection(db),
-            idle: RefCell::new(Vec::new()),
-            schema: Cell::new(None),
-            cacheable: Cell::new(false),
-        }));
-    }
-    let cache = unsafe { &**slot };
-    if cache.db.0 != db {
-        return 7;
-    }
     match cache.db.immediate(|| {
         cache.refresh();
         request.apply(cache, arena, evidence, excluded, context, writer)
