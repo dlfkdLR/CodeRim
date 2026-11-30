@@ -1,0 +1,473 @@
+{
+  "surface": "Native macOS status menu. Active ordinary bundled app route in both slices.",
+  "publishedSource": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "75c154e295726fe84ffa1ed74fda854eee5019d0",
+  "implementation": "85fbe5806f533e9641aa71ff65e5134a15531e15",
+  "reviewedProduct": "9459d69e06364c50431c2411e80e9e9efd286e51",
+  "driver": "d46509c0dd389f67b2a9992be7c35d684a083bce",
+  "host": {
+    "os": "macOS 26.6.2 (25G83)",
+    "cpu": "Apple M5",
+    "compiler": "Xcode 27.2, Swift 6.4.2",
+    "deploymentFloor": "macOS 14.0 in both packaged slices"
+  },
+  "provenance": {
+    "independent.json": "33da1c999bdde0799e7d3d75b041f8898190de3f767e4d4a0602de29e2eb12d2",
+    "gate.json": "e42e4acdd0b89947ea07fccf5fe08422078e215cba41eed3b808f09a1e3542e8",
+    "bundle-results.json": "0cb2f4ffdd646925ec35192def5f82eff6603fb2ae2fea35db51e7664e67f044",
+    "status-object-unresolved.json": "014fae56878f9300df3de8c8e5081a136edf5672e42de1fb30a389106e6f2c39",
+    "full-app-actions.json": "31a9d528dadc3bcc75bdaef02ab34157f430509f44b527d054c1e0662ac58f48",
+    "packaged-visual.json": "3b8346d3bbb823bf8ca5c1e719fa21a07320b08f3525b5c5172827b78bc66194",
+    "repeated-actual.json": "513b6e3b5a195f2fae3ed50daa47f57ffb01b6f1c06d64db999782325535ee00",
+    "full-app-timings.json": "821bd9b662e03174795b5c705b6ff5e033265fc0a05cbe420cf44264c8a4fbb4",
+    "final-bench/observations.json": "326570a593ab516d99d84dccb01734b6f8653cc0381caf0a05fe9d595159ba7d",
+    "qa-intel/observations.json": "911cee15a758a445b74c28fb74ee41c3a65d9b07e00ccc9295c98cc774a73e8a",
+    "qa-arm64/observations.json": "99668f64a3464fae7ef42f6c3fc8a52c2b4cfeb2bfc954584b8db877767ac3ee"
+  },
+  "controller": {
+    "states": 4,
+    "rowsPerUpdate": 7,
+    "observedProperties": [
+      "item title/order",
+      "selector and weak target identity",
+      "key and modifiers",
+      "check mark",
+      "enabled state",
+      "separators",
+      "hidden flag",
+      "indent",
+      "tag",
+      "AX row role and title"
+    ],
+    "actions": [
+      "usage",
+      "notch toggle",
+      "settings",
+      "updater dispatch",
+      "Quit via application responder verified in the full bundle"
+    ],
+    "appleSilicon": true,
+    "rosettaX86_64": true,
+    "independentKeyboard": "AppKit performKeyEquivalent for Command-U, Command-comma and unsupported keys",
+    "syntheticServices": "Controller probe compiled each version of the production status controller and icon with test-only app services. Menu creation, tracking, keyboard and accessibility used AppKit."
+  },
+  "visual": {
+    "independentController": {
+      "light-checked": {
+        "width": 464,
+        "height": 304,
+        "rgbaSha": "1f8b68614d03a69322bcd3e131e1f25ccf0ad649ba7c131737688b517f1b4276",
+        "differentPixels": 0,
+        "visibleAXChildren": 7,
+        "windowBounds": {
+          "Height": 152,
+          "Width": 232,
+          "X": 400,
+          "Y": 744
+        }
+      },
+      "dark-unchecked": {
+        "width": 448,
+        "height": 304,
+        "rgbaSha": "bfd0efdcbebc60d0f4adad71c576760cf50348158c3d921880108e0d7470f836",
+        "differentPixels": 0,
+        "visibleAXChildren": 7,
+        "windowBounds": {
+          "Height": 152,
+          "Width": 224,
+          "X": 400,
+          "Y": 744
+        }
+      }
+    },
+    "packagedRealStatusButton": {
+      "size": [
+        464,
+        304
+      ],
+      "bounds": {
+        "Height": 152,
+        "Width": 232,
+        "X": -1095,
+        "Y": -720
+      },
+      "firstCapture": {
+        "differentPixels": 8,
+        "maxChannelDifference": 1,
+        "referenceRgbaSha256": "c79d8a894018c93524a6590a3a4b7558fd014ea0a18f68a1bedb002098341783",
+        "candidateRgbaSha256": "930c02c75f90e2fbc6849b41ca62c176349c2ff0bf586438721f78ceb2cf46e4",
+        "coordinates": [
+          [
+            8,
+            6
+          ],
+          [
+            455,
+            6
+          ],
+          [
+            458,
+            9
+          ],
+          [
+            462,
+            18
+          ],
+          [
+            0,
+            31
+          ],
+          [
+            463,
+            31
+          ],
+          [
+            8,
+            297
+          ],
+          [
+            9,
+            298
+          ]
+        ]
+      },
+      "samePublishedOpenMenuFirstToFourthFrame": {
+        "differentPixels": 8,
+        "maxChannelDifference": 1,
+        "referenceRgbaSha256": "c79d8a894018c93524a6590a3a4b7558fd014ea0a18f68a1bedb002098341783",
+        "candidateRgbaSha256": "930c02c75f90e2fbc6849b41ca62c176349c2ff0bf586438721f78ceb2cf46e4",
+        "coordinates": [
+          [
+            8,
+            6
+          ],
+          [
+            455,
+            6
+          ],
+          [
+            458,
+            9
+          ],
+          [
+            462,
+            18
+          ],
+          [
+            0,
+            31
+          ],
+          [
+            463,
+            31
+          ],
+          [
+            8,
+            297
+          ],
+          [
+            9,
+            298
+          ]
+        ]
+      },
+      "additionalPairedFrames": [
+        {
+          "differentPixels": 0,
+          "maxChannelDifference": 0,
+          "referenceRgbaSha256": "930c02c75f90e2fbc6849b41ca62c176349c2ff0bf586438721f78ceb2cf46e4",
+          "candidateRgbaSha256": "930c02c75f90e2fbc6849b41ca62c176349c2ff0bf586438721f78ceb2cf46e4",
+          "coordinates": []
+        },
+        {
+          "differentPixels": 0,
+          "maxChannelDifference": 0,
+          "referenceRgbaSha256": "930c02c75f90e2fbc6849b41ca62c176349c2ff0bf586438721f78ceb2cf46e4",
+          "candidateRgbaSha256": "930c02c75f90e2fbc6849b41ca62c176349c2ff0bf586438721f78ceb2cf46e4",
+          "coordinates": []
+        },
+        {
+          "differentPixels": 0,
+          "maxChannelDifference": 0,
+          "referenceRgbaSha256": "930c02c75f90e2fbc6849b41ca62c176349c2ff0bf586438721f78ceb2cf46e4",
+          "candidateRgbaSha256": "930c02c75f90e2fbc6849b41ca62c176349c2ff0bf586438721f78ceb2cf46e4",
+          "coordinates": []
+        },
+        {
+          "differentPixels": 0,
+          "maxChannelDifference": 0,
+          "referenceRgbaSha256": "930c02c75f90e2fbc6849b41ca62c176349c2ff0bf586438721f78ceb2cf46e4",
+          "candidateRgbaSha256": "930c02c75f90e2fbc6849b41ca62c176349c2ff0bf586438721f78ceb2cf46e4",
+          "coordinates": []
+        }
+      ],
+      "notes": "All eight initial differing pixels and their one-level per-channel changes reproduced within the same open published menu. The next four paired frames matched throughout. A separate public-vs-public launch acquired a hover highlight on Check for Updates before tracking ended; two highlighted screenshots were collected before the third capture became unavailable."
+    }
+  },
+  "packagedActions": {
+    "releases": [
+      "signed published v2.1.41",
+      "local ad-hoc candidate"
+    ],
+    "eventRoute": "AX press on the temporary app’s status item, menu row selection, then read the real owned windows or process exit",
+    "checks": [
+      [
+        "Settings…",
+        [
+          "Usage"
+        ]
+      ],
+      [
+        "Token Usage…",
+        [
+          "Usage"
+        ]
+      ],
+      [
+        "Quit CodeRim",
+        0
+      ]
+    ],
+    "allThreeMenuTreesExact": true
+  },
+  "packages": {
+    "public": {
+      "regularFileBytes": 117676674,
+      "signature": [
+        "Authority=Developer ID Application: Rang Lee (NT222PF2NA)",
+        "Authority=Developer ID Certification Authority",
+        "Authority=Apple Root CA",
+        "TeamIdentifier=NT222PF2NA"
+      ],
+      "targets": {
+        "app": {
+          "bytes": 109470416,
+          "sha256": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+          "architectures": [
+            "x86_64",
+            "arm64"
+          ]
+        },
+        "cli": {
+          "bytes": 2359760,
+          "sha256": "63e21843437284359290d3acf6b363638b9053bdfa5338cbf8d555b5ffad7016",
+          "architectures": [
+            "x86_64",
+            "arm64"
+          ]
+        },
+        "widget": {
+          "bytes": 1788640,
+          "sha256": "b11b936763e2ff0902d536b5792f8506334f1d269db52573483edeb52ce8bfd1",
+          "architectures": [
+            "x86_64",
+            "arm64"
+          ]
+        }
+      }
+    },
+    "before": {
+      "regularFileBytes": 64331953,
+      "signature": [
+        "Signature=adhoc",
+        "TeamIdentifier=not set"
+      ],
+      "targets": {
+        "app": {
+          "bytes": 56486160,
+          "sha256": "225e52564864c861d58e03122cfc12d5c45fd4bfe2cb7f91861d079beccb9646",
+          "architectures": [
+            "x86_64",
+            "arm64"
+          ]
+        },
+        "cli": {
+          "bytes": 2045712,
+          "sha256": "2d77fdda2899297bf83694b3418ab7c902d1da1cfe2f10ab420497cb5568bbca",
+          "architectures": [
+            "x86_64",
+            "arm64"
+          ]
+        },
+        "widget": {
+          "bytes": 1788608,
+          "sha256": "8f21d516a75ca8b697089f70c4d65239062f10f03eaa9543754d515aff2b3b1a",
+          "architectures": [
+            "x86_64",
+            "arm64"
+          ]
+        }
+      }
+    },
+    "after": {
+      "regularFileBytes": 64337484,
+      "signature": [
+        "Signature=adhoc",
+        "TeamIdentifier=not set"
+      ],
+      "targets": {
+        "app": {
+          "bytes": 56491376,
+          "sha256": "7dd0871ce7924c15612d10695df677a7604d266922c0cb6d54304c5523599ba7",
+          "architectures": [
+            "x86_64",
+            "arm64"
+          ]
+        },
+        "cli": {
+          "bytes": 2045712,
+          "sha256": "2d77fdda2899297bf83694b3418ab7c902d1da1cfe2f10ab420497cb5568bbca",
+          "architectures": [
+            "x86_64",
+            "arm64"
+          ]
+        },
+        "widget": {
+          "bytes": 1788528,
+          "sha256": "3cb705c159dc916758887604e1a693892d85bbc551970b37fecfecf215b375e9",
+          "architectures": [
+            "x86_64",
+            "arm64"
+          ]
+        }
+      }
+    }
+  },
+  "nativeInputs": {
+    "addedMacBridgeCrates": [
+      "objc2 0.6.5",
+      "objc2-encode 4.1.0",
+      "objc2-foundation 0.3.2",
+      "objc2-core-foundation 0.3.2",
+      "objc2-app-kit 0.3.2",
+      "bitflags 2.13.2"
+    ],
+    "cliOrWidgetUseTheseCrates": false,
+    "allThreeTargetsDirectDylibsMatchPreviousOnBothSlices": true,
+    "beforeAndAfterDeepStrictCodeSignatureVerify": true,
+    "productObjectUndefinedReferences": {
+      "pre-arm64": [],
+      "pre-x86_64": [],
+      "candidate-arm64": [
+        "_cr_status_menu_create",
+        "_cr_status_menu_update"
+      ],
+      "candidate-x86_64": [
+        "_cr_status_menu_create",
+        "_cr_status_menu_update"
+      ]
+    },
+    "packagedGlobalExportsOnEachSlice": {
+      "app": [
+        "_cr_status_menu_create",
+        "_cr_status_menu_update"
+      ],
+      "cli": [],
+      "widget": []
+    }
+  },
+  "timings": {
+    "controllerProbe": {
+      "reference": "v2.1.41 controller",
+      "new": "Rust controller",
+      "perProcess": "first installation and 400 refreshes, excluding first for the warm median",
+      "measurementsNanoseconds": {
+        "firstRefreshNs": {
+          "beforeMedian": 2182500,
+          "afterMedian": 1575583,
+          "pairedMedianDelta": 106542,
+          "candidateLowerPairs": 6,
+          "pairs": 13
+        },
+        "installationReadyNs": {
+          "beforeMedian": 85680542,
+          "afterMedian": 97644584,
+          "pairedMedianDelta": 5935167,
+          "candidateLowerPairs": 5,
+          "pairs": 13
+        },
+        "medianRefreshNs": {
+          "beforeMedian": 11458,
+          "afterMedian": 10584,
+          "pairedMedianDelta": -834,
+          "candidateLowerPairs": 10,
+          "pairs": 13
+        },
+        "processNs": {
+          "beforeMedian": 105676458,
+          "afterMedian": 122134208,
+          "pairedMedianDelta": 9090208,
+          "candidateLowerPairs": 5,
+          "pairs": 13
+        }
+      }
+    },
+    "actualApp": {
+      "reference": "preceding migration at 75c154e2",
+      "new": "menu candidate",
+      "measurements": {
+        "spawnToAXReady_s": {
+          "beforeMedian": 1.7455549579972285,
+          "afterMedian": 1.279001041999436,
+          "pairedMedianDelta": 0.03178091700101504,
+          "candidateLowerPairs": 2,
+          "pairs": 5
+        },
+        "openThroughAXRead_s": {
+          "beforeMedian": 0.15317704100016272,
+          "afterMedian": 0.08857604199874913,
+          "pairedMedianDelta": -0.06460099900141358,
+          "candidateLowerPairs": 3,
+          "pairs": 5
+        },
+        "targetCpuDuringFirstOpen_ms": {
+          "beforeMedian": 61.019124999999974,
+          "afterMedian": 38.15479166,
+          "pairedMedianDelta": -12.554666670000017,
+          "candidateLowerPairs": 3,
+          "pairs": 5
+        },
+        "footprintAtFirstMenu_bytes": {
+          "beforeMedian": 27231048,
+          "afterMedian": 27116360,
+          "pairedMedianDelta": -180224,
+          "candidateLowerPairs": 4,
+          "pairs": 5
+        },
+        "idleCpuDuring1p5sAfterStartup_ms": {
+          "beforeMedian": 50.16491667,
+          "afterMedian": 49.31070833000001,
+          "pairedMedianDelta": -2.3608750000000214,
+          "candidateLowerPairs": 3,
+          "pairs": 5
+        }
+      },
+      "method": "Five interleaved launches per version using temporary profiles. AX deadlines include observer launch and polling. Process CPU/footprint from proc_pid_rusage. OS disk caches and background work were uncontrolled."
+    },
+    "interpretation": "Warm item recreation was modestly faster in the controller probe. Isolated probe process startup and full-application launch results differ; five full-app pairs cannot establish a global launch, power or memory improvement."
+  },
+  "checks": {
+    "rustfmt": "PASS",
+    "clippy": "PASS -D warnings for macOS bridge",
+    "rustBridgeUnitTests": 79,
+    "normalUniversalBuilds": 2,
+    "swiftBuildWarningsAsErrors": true,
+    "buildNotes": "SwiftPM retried one unavailable dependency-cache fetch and subsequently verified the pinned checkout. Xcode emitted the usual Any Mac build-destination OS-version diagnostic. Both package scripts completed successfully.",
+    "formal": {
+      "run": "run-96053183204f4d82a576c474453f1555",
+      "decision": "INCONCLUSIVE",
+      "missing": [
+        "baseline not passing",
+        "candidate check unavailable",
+        "independent code review missing/stale"
+      ],
+      "packetDigest": "74356dcef3f80e2d0e569044d107f681c418c0a2d0f006c9f1d3550bdac119d4",
+      "formalScope": "The adapter has no native repository test command and freezes Cargo manifest/lock. The independent reviewer inspected the real product commit in addition to the source packet."
+    }
+  },
+  "limits": [
+    "Physical Intel hardware and macOS 14 were unavailable. The x86_64 controller probe ran under Rosetta; the actual signed-bundle menu actions ran on native arm64.",
+    "This local verification did not submit the candidate for Developer ID signing, notarization, remote CI, publication or merger.",
+    "No battery discharge measurement, upgrade workflow or long-running system power claim belongs to this scoped menu comparison."
+  ]
+}

@@ -1,0 +1,21 @@
+# macOS status menu
+
+The ordinary macOS app bundle builds the static accounting bridge and enables `CODERIM_RUST_ACCOUNTING`. The Rust menu module constructs an AppKit `NSMenu` at status-item installation, clears and rebuilds its seven native items when the delegate receives `menuNeedsUpdate`, and sets the targets, selectors, keyboard equivalents, check mark and updater availability. State is read synchronously at the same points as in v2.1.41. The non-Rust Swift build retains its original controller implementation.
+
+`StatusItemController` remains the main-actor owner of the `NSStatusItem`. It creates its icon, manages installation and retains the delegate. The marked Objective-C return transfers one retained menu into Swift ARC. The menu retains its items, and each item has the same weak target as the published application. Quit leaves the target empty so AppKit resolves `NSApplication.terminate(_:)` through the responder chain. Open Usage, Settings, notch toggling and update checks still dispatch to the existing Objective-C selectors. AppKit handles menu tracking, keyboard navigation, accessibility and appearance for both implementations.
+
+The macOS static bridge uses the `objc2` bindings for the AppKit and Foundation SDK interfaces. The bindings provide the receiver type, method signatures and reference-count ownership rules. Calling raw Objective-C messaging functions directly would require maintaining those signatures and return conventions manually. A replacement renderer would also need its own keyboard navigation, accessibility representation and appearance handling. The Rust CLI and WidgetKit extension link their own crates. The dedicated Clang module imports AppKit only for the macOS status menu. The iPhone bridge continues to use the existing C-only interface.
+
+Run the controller comparison on a Mac with the matching macOS bridge archive and an interactive login. Start with a fresh output directory. `--capture` measures each popup's own WindowServer surface. The probe has its own bundle identifier and action recipients. Its startup measurement includes creation of `NSApplication` and status item installation, and each timing sample executes 400 native delegate refreshes.
+
+```sh
+python3 Scripts/rust_migration/macos-status-menu/check.py \
+  --arch arm64 --archive /path/to/libcoderim_accounting_bridge.a \
+  --output /tmp/coderim-menu-comparison --capture --samples 13
+```
+
+Use `--arch x86_64` with the matching archive for the Intel binary. To drive the actual packaged applications, run `app_check.py` in the same directory with `--reference /path/to/published/CodeRim.app --candidate /path/to/built/CodeRim.app --output /tmp/coderim-app-menu.json`. The script runs the two signed copies in separate offline profiles, reads the accessibility attributes of their own status items, selects Settings and Token Usage, and terminates each temporary instance using its Quit item.
+
+Use `--capture-dir /tmp/coderim-package-pixels` on the package check to save each application's own open menu. The retained 464 × 304 captures have identical decoded RGBA values. The initial comparison had eight outer-edge pixels differing by one color or alpha level. The same eight changes occurred within a single open menu in the published application. [Published application](verification/2026-11-30/macos-status-menu-published.png) · [Rust candidate](verification/2026-11-30/macos-status-menu-candidate.png)
+
+Hardware and release-package observations, paired timings, dependency costs and verification bounds are recorded in [the native comparison](verification/2026-11-30/macos-status-menu.json). Its raw evidence hashes are relative to the local `macos-status-menu-evidence` collection.
