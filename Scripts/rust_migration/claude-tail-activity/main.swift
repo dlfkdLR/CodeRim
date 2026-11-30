@@ -6,12 +6,26 @@ struct Step: Decodable {
     let file: String?
 }
 
+#if CODERIM_TEST_TOOL_HISTORY
+typealias ObservedActivity = ClaudeTranscriptReader.Activity
+#else
+typealias ObservedActivity = (turn: ClaudeTranscript.Turn, since: Date, eventAt: Date?, followUps: Int,
+                              toolUses: [Date], details: ModelDetails?)
+#endif
+
 func bits(_ date: Date) -> String { String(date.timeIntervalSinceReferenceDate.bitPattern) }
 
-func state(_ reader: ClaudeTranscriptReader) -> [String: Any] {
-    guard let value = reader.activity(sessionID: "test", cwd: "/fixture") else { return ["missing": true] }
+func state(_ value: ObservedActivity?) -> [String: Any] {
+    guard let value else { return ["missing": true] }
+    let thresholds = [Date.distantPast, value.since.addingTimeInterval(-60), value.since,
+                      value.since.addingTimeInterval(1), Date.distantFuture]
+    #if CODERIM_TEST_TOOL_HISTORY
+    let counts = thresholds.map { ClaudeTranscriptReader.toolCalls(value, since: $0) }
+    #else
+    let counts = thresholds.map { ClaudeTranscriptReader.toolCalls(value.toolUses, since: $0) }
+    #endif
     return [
-        "turn": value.turn == .finished ? "finished" : "inFlight",
+        "thresholdCounts": counts, "turn": value.turn == .finished ? "finished" : "inFlight",
         "since": bits(value.since), "event": value.eventAt.map(bits) as Any,
         "followUps": value.followUps, "tools": value.toolUses.map(bits),
         "currentTools": ClaudeTranscriptReader.toolCalls(value.toolUses, since: value.since),
@@ -46,6 +60,7 @@ if args[3] == "measure" {
 } else {
     var reader = ClaudeTranscriptReader(projects: scratch)
     var rows = [[String: Any]]()
+    var held: ObservedActivity?
     for step in try JSONDecoder().decode([Step].self, from: Data(contentsOf: fixtures.appendingPathComponent("steps.json"))) {
         switch step.action {
         case "write", "append":
@@ -63,10 +78,14 @@ if args[3] == "measure" {
         case "restart": reader = ClaudeTranscriptReader(projects: scratch)
         case "retire": reader.retainSessions([])
         case "remove": try fm.removeItem(at: log)
+        case "hold": held = reader.activity(sessionID: "test", cwd: "/fixture")
+        case "held":
+            rows.append(state(held))
+            continue
         case "poll": break
         default: preconditionFailure("Unknown fixture operation")
         }
-        rows.append(state(reader))
+        rows.append(state(reader.activity(sessionID: "test", cwd: "/fixture")))
     }
     FileHandle.standardOutput.write(try JSONSerialization.data(withJSONObject: rows, options: [.sortedKeys]))
 }

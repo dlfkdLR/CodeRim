@@ -35,6 +35,8 @@ def build(path, label, arch, archive, *, driver=None, previous=PREVIOUS):
         host.append(stage("SourceLineBreaks.swift", source("Sources/SourceLineBreaks")))
     if label == "rust" or label == "previous":
         extra = ["-D", "CODERIM_RUST_ACCOUNTING", "-I", ROOT / "Rust/bridge/include", archive]
+    if label == "rust":
+        extra += ["-D", "CODERIM_TEST_TOOL_HISTORY"]
     exe = path / "reader"
     subprocess.run(["swiftc", "-swift-version", "6", "-O", "-whole-module-optimization", "-target", arch+"-apple-macos14.0",
                     "-warnings-as-errors", *host, driver or HERE / "main.swift", *extra, "-o", exe], check=True)
@@ -101,6 +103,17 @@ def fixtures(root):
     # Nonzero slice offsets, an exact 64 KiB tail and an unterminated final JSON record.
     step("write", b"partial:" + padded(65536-len(terminal)-1) + b"\n" + terminal)
     step("restart")
+    # Keep a previous activity alive while the live reader appends, resets and retires.
+    unordered = b"\n".join([assistant(-20, ["tool_use"]*3), assistant(-180, ["tool_use"]),
+                            assistant(-20, ["tool_use"]*2), assistant(-21680, ["tool_use"])])
+    step("write", unordered + b"\n" + tools + b"\n")
+    step("hold")
+    step("append", assistant(-10, ["tool_use"]*7) + b"\n")
+    step("held")
+    step("write", assistant(-50, ["tool_use"]*2) + b"\n")
+    step("held")
+    step("retire")
+    step("held")
     (root/"steps.json").write_text(json.dumps(steps))
     (root/"quiet").write_bytes(noise*24000+terminal+b"\n")
     (root/"sparse").write_bytes((noise*450+tools+b"\n")*50+terminal+b"\n")
