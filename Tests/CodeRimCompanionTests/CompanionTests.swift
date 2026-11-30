@@ -215,6 +215,30 @@ final class CompanionTests: XCTestCase {
         XCTAssertNil(provider.readableLocalUsage)
     }
 
+    func testWidgetReadValidatesChangedProvidersAndRestoresThePreviousFile() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("snapshot.json")
+        var value = fixture()
+        try CompanionSnapshotFile.write(value, to: url)
+        let original = try Data(contentsOf: url)
+        XCTAssertEqual(try CompanionSnapshotFile.read(from: url), value)
+
+        value.generatedAt.addTimeInterval(60)
+        value.providers[1].limits.message = #"literal },{"field": "quoted"}"#
+        try CompanionSnapshotFile.write(value, to: url)
+        XCTAssertEqual(try CompanionSnapshotFile.read(from: url), value)
+
+        value.providers[1].enabled = false
+        value.providers[1].id = value.providers[0].id
+        try CompanionSnapshotFile.write(value, to: url)
+        XCTAssertThrowsError(try CompanionSnapshotFile.read(from: url))
+        try original.write(to: url, options: .atomic)
+        XCTAssertEqual(try CompanionSnapshotFile.read(from: url), fixture())
+        XCTAssertEqual(try Data(contentsOf: url), original)
+    }
+
+
     func testHistoryRoundTripFreshnessAndInvalidCost() throws {
         let day = CompanionHistoryDay(date: now, tokens: 120, estimatedCostUSD: nil, costIsPartial: true)
         let history = CompanionHistory(state: .ready, updatedAt: now, days: [day], totalTokens: 120,
