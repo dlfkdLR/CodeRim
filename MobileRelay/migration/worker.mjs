@@ -5,6 +5,7 @@ import { wasmActivitySessions, wasmSnapshotRead } from './snapshot-read.mjs';
 import { wasmSnapshotEquality } from './snapshot-equality.mjs';
 import { wasmFocusedReading } from './reading.mjs';
 import { wasmStarterPlan } from './starter.mjs';
+import { wasmExpiryPolicy } from '../src/expiry.mjs';
 import { wasmSessionAccess } from '../src/session-access.mjs';
 import { wasmBudgetPolicy } from '../src/budget.mjs';
 import { wasmActivityRegistration } from '../src/activity-registration.mjs';
@@ -19,13 +20,14 @@ const catalogRange = wasmCatalogRange(getExports);
 const snapshotEquality = wasmSnapshotEquality(getExports);
 const readingPolicy = wasmFocusedReading(getExports);
 const snapshotRead = wasmSnapshotRead(getExports);
+const expiryPolicy = wasmExpiryPolicy(getExports);
 const sessionAccess = wasmSessionAccess(getExports);
 const budgetPolicy = wasmBudgetPolicy(getExports);
 const activityRegistration = wasmActivityRegistration(getExports);
 const activityDelivery = wasmActivityDelivery(getExports);
 export class RelayObject extends ShippingRelayObject {
   constructor(ctx, env) {
-    super(ctx, env, budgetPolicy, sessionAccess);
+    super(ctx, env, budgetPolicy, sessionAccess, expiryPolicy);
     this.relay.snapshotEquality = snapshotEquality;
     this.relay.readingPolicy = readingPolicy;
     this.relay.quickPicker = quickPicker;

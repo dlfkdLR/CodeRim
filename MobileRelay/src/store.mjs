@@ -1,6 +1,7 @@
 import { digest, secret } from './crypto.mjs';
 import { defaultPreferences, HTTPError } from './model.mjs';
 
+import { EXPLICIT, OFFER, SESSION, ORPHAN, KEEP, READ_OWNER, SAVE_FLOOR, PRESERVE_DEVICE, retirementAction } from './expiry.mjs';
 import { SIGN_IN, WRONG_ROLE, CURRENT, CHECK_DESKTOP, jsSessionAccess } from './session-access.mjs';
 
 // Both cases need the original row-by-row parsing and expiry checks after a restore.
@@ -19,9 +20,10 @@ function pairedData(row, writingSession) {
 
 export class Store {
   /** @param sql `durableSQL(storage)` in the Worker, `nodeSQL()` in tests. */
-  constructor(sql, sessionAccess = jsSessionAccess) {
+  constructor(sql, sessionAccess = jsSessionAccess, expiryPolicy) {
     this.sql = sql;
     this.sessionAccess = sessionAccess;
+    this.expiryPolicy = expiryPolicy;
     sql.exec(`CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, data TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, owner TEXT NOT NULL, role TEXT NOT NULL, expires REAL NOT NULL);
       CREATE TABLE IF NOT EXISTS pairs (id TEXT PRIMARY KEY, secret TEXT NOT NULL, owner TEXT, data TEXT NOT NULL, expires REAL NOT NULL);
@@ -154,21 +156,32 @@ export class Store {
   }
   meta(key) { const row = this.one('SELECT value FROM meta WHERE key=?', key); return row ? JSON.parse(row.value) : undefined; }
   saveMeta(key, value) { this.run('INSERT OR REPLACE INTO meta VALUES (?,?)', key, JSON.stringify(value)); }
-  /** Remove everything that belongs to one session. */
-  revoke(hash) {
+  /** Retire a credential and its associated state in one transaction. */
+  revoke(hash, reason = EXPLICIT) {
     this.transaction(() => {
       // Keep the account's content sequence from going backwards when its newest computer goes away.
-      const device = this.one('SELECT owner, data FROM devices WHERE session=?', hash);
-      const seq = device ? JSON.parse(device.data).seq ?? 0 : 0;
-      if (device && seq > 0) {
+      const device = this.one('SELECT id, session, owner, data FROM devices WHERE session=?', hash);
+      const data = device && JSON.parse(device.data);
+      const conflict = Boolean(device && reason !== EXPLICIT && conflictsWithPairing(data, device));
+      const reported = reason === OFFER && Boolean(device && data.receivedAt);
+      const seq = device ? data.seq ?? 0 : 0;
+      const decide = this.expiryPolicy?.retire ?? retirementAction;
+      const action = decide(reason, conflict, Boolean(device), reported, seq, false, 0);
+      if (action === KEEP) return;
+      if (action === READ_OWNER) {
         const user = this.user(device.owner);
-        if (seq > (user.dataFloor ?? 0)) this.saveUser(device.owner, { ...user, dataFloor: seq });
+        if (decide(reason, conflict, true, reported, seq, true, user.dataFloor ?? 0) === SAVE_FLOOR)
+          this.saveUser(device.owner, { ...user, dataFloor: seq });
       }
-      this.run('DELETE FROM sessions WHERE hash=?', hash);
-      this.run('DELETE FROM devices WHERE session=?', hash);
-      this.run('DELETE FROM views WHERE session=?', hash);
-      this.run('DELETE FROM starters WHERE session=?', hash);
+      // Keep a restored desktop's original usage until its owner explicitly removes it.
+      this.removeSessionState(hash, action === PRESERVE_DEVICE);
     });
+  }
+  removeSessionState(hash, preserveDevice = false) {
+    this.run('DELETE FROM sessions WHERE hash=?', hash);
+    if (!preserveDevice) this.run('DELETE FROM devices WHERE session=?', hash);
+    this.run('DELETE FROM views WHERE session=?', hash);
+    this.run('DELETE FROM starters WHERE session=?', hash);
   }
   prune(now) {
     // Only rows that are actually stale, so an idle maintenance pass costs no writes.
@@ -177,21 +190,24 @@ export class Store {
       // goes with its expired code, rather than staying listed until the token expires a year later.
       for (const pair of this.sql.all('SELECT data FROM pairs WHERE expires<=? AND owner IS NOT NULL', now)) {
         const { session } = JSON.parse(pair.data);
-        const device = session && this.one('SELECT data FROM devices WHERE session=?', session);
-        if (device && !JSON.parse(device.data).receivedAt) this.revoke(session);
+        if (session) this.revoke(session, OFFER);
       }
       this.run('DELETE FROM pairs WHERE expires<=?', now);
     }
     if (this.one('SELECT 1 AS x FROM limits WHERE until<=? LIMIT 1', now)) this.run('DELETE FROM limits WHERE until<=?', now);
-    if (this.one('SELECT 1 AS x FROM sessions WHERE expires<=? LIMIT 1', now)) {
-      for (const { hash } of this.sql.all('SELECT hash FROM sessions WHERE expires<=?', now)) this.revoke(hash);
-    }
-    // A computer whose token is gone can only pair again as a new device; its old row keeps nothing useful.
+    for (const { hash } of this.sql.all('SELECT hash FROM sessions WHERE expires<=?', now)) this.revoke(hash, SESSION);
+    // Ordinary orphaned desktops no longer hold a usable credential.
     for (const { session } of this.sql.all('SELECT d.session FROM devices d LEFT JOIN sessions s ON d.session=s.hash WHERE s.hash IS NULL')) {
-      this.revoke(session);
+      this.revoke(session, ORPHAN);
     }
   }
   nextExpiry() {
+    if (this.expiryPolicy) {
+      const { pair, session } = this.one('SELECT (SELECT MIN(expires) FROM pairs) AS pair, (SELECT MIN(expires) FROM sessions) AS session');
+      const deadline = this.expiryPolicy.next(pair, session);
+      if (deadline !== undefined) return deadline;
+    }
+    // SQLite determines storage-class and collation ordering for restored TEXT or BLOB deadlines.
     return this.one('SELECT MIN(expires) AS expires FROM (SELECT expires FROM pairs UNION ALL SELECT expires FROM sessions)').expires ?? Infinity;
   }
   /** Computers that can still connect: the pairing limit counts only these. */

@@ -255,6 +255,9 @@ export class Relay {
       this.endActivities(store.activities(session.owner));
       store.transaction(() => {
         for (const { hash } of store.sql.all('SELECT hash FROM sessions WHERE owner=?', session.owner)) store.revoke(hash);
+        // Expiry can preserve a restored computer after its credential has expired.
+        for (const { session: orphan } of store.sql.all(`SELECT d.session FROM devices d
+          WHERE d.owner=? AND NOT EXISTS (SELECT 1 FROM sessions s WHERE s.hash=d.session)`, session.owner)) store.removeSessionState(orphan);
         store.run('DELETE FROM users WHERE id=?', session.owner);
       });
       // The endings go out now, not whenever the next alarm happens to run.

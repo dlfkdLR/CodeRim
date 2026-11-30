@@ -6,6 +6,7 @@ mod activity_registration;
 mod budget;
 mod catalog;
 mod device_report;
+mod expiry;
 mod picker_action;
 mod reading;
 mod session_access;
