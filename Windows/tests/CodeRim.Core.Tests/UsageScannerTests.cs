@@ -108,7 +108,7 @@ public sealed class UsageScannerTests
             File.Delete(second);
             scanner.InvalidateCachedSource(Path.Combine(root, "absent.jsonl"));
             var removed = await scanner.ScanAsync(WeekStart.Monday, cancel);
-            Assert.Equal("fixture", Assert.Single(removed.Sessions).Id);
+            Assert.Equal(before.Sessions[0].Id, Assert.Single(removed.Sessions).Id);
             Assert.NotEqual(before.ContentVersion, removed.ContentVersion);
             var same = await scanner.ScanAsync(WeekStart.Monday, cancel);
             Assert.Equal(removed.ContentVersion, same.ContentVersion);

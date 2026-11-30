@@ -26,13 +26,13 @@ else if (mode == "warm-directory")
         var path = Path.Combine(root, $"source-{i:D4}.jsonl");
         if (File.Exists(path)) continue;
         var header = JsonSerializer.Serialize(new { type = "session_meta", payload = new { id = $"session-{i}" } });
-        const string token = """{"type":"event_msg","timestamp":"2026-05-16T11:59:00Z","payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":1},"last_token_usage":{"input_tokens":1}}}}""";
+        const string token = """{"type":"event_msg","timestamp":"2026-05-16T11:59:00Z","payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":1,"cached_input_tokens":0,"output_tokens":1},"last_token_usage":{"input_tokens":1,"cached_input_tokens":0,"output_tokens":1}}}}""";
         File.WriteAllText(path, i % 5 == 0 ? header + "\n" + token + "\n" : header + "\n");
     }
     var scanner = new UsageScanner("codex", [root], new byte[32]);
     var first = scanner.Scan(WeekStart.Monday, moment);
     if (first.Events.Count != (count + 4) / 5 || first.Sessions.Count != count)
-        throw new InvalidDataException("Incomplete warm-directory fixture");
+        throw new InvalidDataException($"Expected {(count+4)/5} events and {count} sessions, got {first.Events.Count} and {first.Sessions.Count}.");
     for (int warmup = 0; warmup < 3; warmup++) scanner.Scan(WeekStart.Monday, moment);
     using var process = Process.GetCurrentProcess();
     for (int i = 0; i < 9; i++)
