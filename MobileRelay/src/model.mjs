@@ -134,8 +134,13 @@ function catalogPicker(device, list, view, current, now, quickPicker, catalogRan
   }
   result.canGoBack = true;
   const path = view?.pickerPath ?? [];
-  const range = catalogRange?.(list.length, path);
   const sortByName = () => [...list].sort((a, b) => nameOrder.compare(a.name, b.name) || a.id.localeCompare(b.id));
+  // A small catalog is already a leaf even if an older view still has a group path.
+  if (list.length <= 3 && Array.isArray(path)) {
+    result.options = sortByName().map(option);
+    return result;
+  }
+  const range = catalogRange?.(list.length, path);
   if (range) {
     if (range.width === 0) {
       result.options = sortByName().slice(range.start, range.start + range.length).map(option);
