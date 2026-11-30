@@ -152,8 +152,9 @@ export class Store {
   starterSessions(owner) {
     const query = `SELECT a.*, s.owner AS loginOwner, s.role, s.expires
       FROM starters a LEFT JOIN sessions s ON s.hash=a.session`;
-    const rows = owner ? this.sql.all(query + ' WHERE a.owner=? ORDER BY a.rowid', owner)
-      : this.sql.all(query + ' ORDER BY a.rowid');
+    // Keep the original left-table scan order, including an owner index restored
+    // with a secondary sort key. Earlier row mutations can affect later logins.
+    const rows = owner ? this.sql.all(query + ' WHERE a.owner=?', owner) : this.sql.all(query);
     return rows.map(row => ({ ...row, data: JSON.parse(row.data) }));
   }
   starter(session) {
