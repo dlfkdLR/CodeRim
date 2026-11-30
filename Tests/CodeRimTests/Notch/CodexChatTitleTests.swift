@@ -25,6 +25,22 @@ final class CodexChatTitleTests: XCTestCase {
         XCTAssertEqual(CodexChatTitle.request(in: header + "실제 요청"), "실제 요청")
     }
 
+    func testEscapedRequestAtTheExactScanLimitKeepsItsOriginalSpelling() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".jsonl")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let title = "A\u{30A}와 e\u{301}"
+        let record = #"{"type":"event_msg","payload":{"type":"user_\u006dessage","message":""# + title + #""}}"#
+        let row = Data(record.utf8) + Data([10])
+        let prefix = Data(repeating: 32, count: CodexChatTitle.maximumScanBytes - row.count - 1) + Data([10])
+
+        try (prefix + row).write(to: url)
+        let found = try XCTUnwrap(CodexChatTitle.read(url))
+        XCTAssertEqual(Array(found.utf8), Array(title.utf8))
+
+        try (Data([32]) + prefix + row).write(to: url, options: .atomic)
+        XCTAssertNil(CodexChatTitle.read(url))
+    }
+
     func testIncompleteAppendAndRewrittenLogInvalidateTheTitleCache() throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".jsonl")
         defer { try? FileManager.default.removeItem(at: url) }
