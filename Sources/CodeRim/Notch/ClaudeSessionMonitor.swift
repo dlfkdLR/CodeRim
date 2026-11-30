@@ -132,8 +132,7 @@ final class ClaudeSessionMonitor: ObservableObject, AgentActivityMonitor {
             .compactMap { name -> ClaudeSessionRecord? in
                 let url = directory.appendingPathComponent(name)
                 guard let data = CredentialFileReader.data(at: url),
-                      let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                      let record = ClaudeSessionRecord(json: json),
+                      let record = ClaudeSessionRecord(data: data),
                       ProcessLiveness.isAlive(pid: record.pid, startedAt: record.startedAt)
                 else { return nil }
                 return record

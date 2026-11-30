@@ -13,6 +13,16 @@ int8_t cr_claude_transcript_stamp(const char *path, uint64_t previous_size, doub
 /* Nonempty and empty borrowed strings use an offset into the input, absent strings use SIZE_MAX. */
 enum { CR_CLAUDE_TAIL_EVENT = 1, CR_CLAUDE_TAIL_MODEL = 2, CR_CLAUDE_TAIL_QUEUE = 4 };
 typedef struct { size_t offset, count; } CRClaudeNotchText;
+/* Session registry projection: 0 requests the Foundation decoder, 1 rejects the
+   record, 2 writes the result. Dates are Unix seconds, NaN means absent. */
+typedef struct {
+    CRClaudeNotchText cwd, sessionID, name, waitingFor;
+    double startedAt, updatedAt;
+    int32_t pid;
+    uint8_t state, surface;
+} CRClaudeRegistryRecord;
+uint8_t cr_claude_registry_record(const uint8_t *data, size_t length, CRClaudeRegistryRecord *result);
+
 typedef uint8_t (*CRClaudeNotchFallback)(void *context, uint8_t wanted, size_t start, size_t length);
 typedef void (*CRClaudeNotchAccept)(void *context, uint8_t turn, CRClaudeNotchText timestamp,
                                    CRClaudeNotchText model, bool fast);
