@@ -199,3 +199,170 @@ pub unsafe extern "C" fn cr_read_local_thread_rows(
     // Parents use these three optional expressions after the label stores are read.
     (fields & (ROLLOUT | NAME | NICK | SOURCE)) as u8
 }
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Source<'a> {
+    #[serde(borrow)]
+    subagent: Subagent<'a>,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Subagent<'a> {
+    #[serde(borrow)]
+    thread_spawn: Spawn<'a>,
+}
+
+#[derive(serde::Deserialize)]
+struct Spawn<'a> {
+    parent_thread_id: &'a str,
+    agent_nickname: Option<&'a str>,
+    #[serde(rename = "depth")]
+    _depth: Option<i32>,
+    #[serde(rename = "agent_role")]
+    _role: Option<&'a str>,
+    #[serde(flatten)]
+    _additional: std::collections::BTreeMap<&'a str, ExtraScalar>,
+}
+
+// An unrecognized flat metadata field cannot select the parent. Only accept
+// scalars whose Foundation and serde representations are both unambiguous.
+#[derive(serde::Deserialize)]
+#[serde(try_from = "serde_json::Value")]
+struct ExtraScalar;
+impl TryFrom<serde_json::Value> for ExtraScalar {
+    type Error = &'static str;
+    fn try_from(value: serde_json::Value) -> Result<Self, Self::Error> {
+        use serde_json::Value;
+        match value {
+            Value::Null | Value::Bool(_) | Value::String(_) => Ok(Self),
+            Value::Number(n) if n.is_i64() => Ok(Self),
+            _ => Err("use the host for structured or nonintegral metadata"),
+        }
+    }
+}
+
+#[repr(C)]
+#[derive(Default)]
+pub struct SpawnText {
+    parent: *const u8,
+    parent_len: usize,
+    nickname: *const u8,
+    nickname_len: usize,
+}
+
+/// # Safety
+/// The input lends length bytes for this call and for as long as the returned
+/// spans are consumed. Unrecognized shapes request the host's full JSON reader.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cr_local_thread_spawn(bytes: *const u8, length: usize) -> SpawnText {
+    if bytes.is_null() || !(1..=8192).contains(&length) {
+        return SpawnText::default();
+    }
+    let bytes = unsafe { std::slice::from_raw_parts(bytes, length) };
+    // Foundation also accepts escapes, duplicate object keys and other source
+    // variants. Restrict the borrowed representation to ordinary unescaped fields.
+    if memchr::memchr(b'\\', bytes).is_some() {
+        return SpawnText::default();
+    }
+    let Ok(source) = serde_json::from_slice::<Source<'_>>(bytes) else {
+        return SpawnText::default();
+    };
+    let spawn = source.subagent.thread_spawn;
+    let nickname = spawn.agent_nickname;
+    SpawnText {
+        parent: spawn.parent_thread_id.as_ptr(),
+        parent_len: spawn.parent_thread_id.len(),
+        nickname: nickname.map_or(ptr::null(), str::as_ptr),
+        nickname_len: nickname.map_or(0, str::len),
+    }
+}
+
+#[repr(C)]
+pub struct ParentRow {
+    columns: [*const c_char; 6],
+}
+
+/// # Safety
+/// db is a live SQLite handle. The ordered keys are NUL-terminated and occupy
+/// exactly length borrowed bytes. The visitor copies its six temporary C strings.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cr_read_local_thread_ancestors(
+    db: *mut c_void,
+    fields: u8,
+    keys: *const u8,
+    length: usize,
+    context: *mut c_void,
+    visit: Option<extern "C" fn(*mut c_void, *const ParentRow)>,
+) {
+    let Some(visit) = visit else { return };
+    if db.is_null() || keys.is_null() || length == 0 || length > isize::MAX as usize {
+        return;
+    }
+    let keys = unsafe { std::slice::from_raw_parts(keys, length) };
+    if keys.last() != Some(&0) {
+        return;
+    }
+    let column = |flag: u16, expression| {
+        if u16::from(fields) & flag != 0 {
+            expression
+        } else {
+            "NULL"
+        }
+    };
+    let select = format!(
+        "SELECT id, {}, substr(title, 1, 161), {}, {}, rollout_path FROM threads WHERE id IN (",
+        column(NAME, "substr(name, 1, 161)"),
+        column(NICK, "substr(agent_nickname, 1, 161)"),
+        column(SOURCE, "substr(source, 1, 8193)")
+    );
+    let mut keys = keys.split_inclusive(|b| *b == 0);
+    let mut bindings = Vec::with_capacity(128);
+    let mut storage = Vec::<u8>::new();
+    let mut rows: Vec<[usize; 6]> = Vec::new();
+    loop {
+        bindings.clear();
+        bindings.extend(keys.by_ref().take(128));
+        if bindings.is_empty() {
+            break;
+        }
+        let mut sql = select.clone();
+        for i in 0..bindings.len() {
+            if i != 0 {
+                sql.push(',');
+            }
+            sql.push('?');
+        }
+        sql.push(')');
+        let sql = CString::new(sql).expect("trusted query fragments");
+        let Some(mut stmt) = Statement::prepare(db, &sql) else {
+            continue;
+        };
+        for (i, key) in bindings.iter().enumerate() {
+            stmt.bind_text(
+                i as i32 + 1,
+                CStr::from_bytes_with_nul(key).expect("one terminator"),
+            );
+        }
+        rows.clear();
+        storage.clear();
+        while stmt.next() {
+            let offsets = std::array::from_fn(|i| {
+                let offset = storage.len();
+                storage.extend_from_slice(stmt.text(i as i32).to_bytes_with_nul());
+                offset
+            });
+            rows.push(offsets);
+        }
+        // The released SQL reader returns a batch before resolving its titles.
+        // In particular an attachment lookup may overlap another writer's commit.
+        drop(stmt);
+        for offsets in &rows {
+            let row = ParentRow {
+                columns: offsets.map(|offset| storage[offset..].as_ptr().cast()),
+            };
+            visit(context, &row);
+        }
+    }
+}

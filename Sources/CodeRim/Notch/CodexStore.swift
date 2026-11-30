@@ -123,9 +123,6 @@ enum CodexStore {
             }
         }
         guard fields & UInt8(CR_THREAD_ROLLOUT) != 0 else { return [] }
-        let name = fields & UInt8(CR_THREAD_NAME) != 0 ? "substr(name, 1, 161)" : "NULL"
-        let source = fields & UInt8(CR_THREAD_SOURCE) != 0 ? "substr(source, 1, 8193)" : "NULL"
-        let nickname = fields & UInt8(CR_THREAD_NICKNAME) != 0 ? "substr(agent_nickname, 1, 161)" : "NULL"
         #else
         let columns = Set(SQLiteStore.rows(in: db, sql: "PRAGMA table_info(threads)", columns: 6).map { $0[1] })
         guard columns.contains("rollout_path") else { return [] }
@@ -190,23 +187,29 @@ enum CodexStore {
             known.formUnion(frontier)
             frontier.removeAll(keepingCapacity: true)
             var updatedIDs: Set<String> = []
+            func applyParent(_ id: String, _ name: String, _ prompt: String, _ rawNickname: String,
+                             _ source: String, _ rollout: String) {
+                let nickname = cleanTitle(rawNickname)
+                let spawn = spawn(in: source, excluding: id)
+                let isAgent = nickname != nil || spawn != nil
+                resolvedTitles[id] = title(name: cleanTitle(name), desktopTitle: desktopTitles[id],
+                    prompt: prompt, rollout: rollout, isAgent: isAgent)
+                    ?? nickname ?? "Task \(id.prefix(8))"
+                parentIDs[id] = spawn?.parentID
+                updatedIDs.insert(id)
+            }
+            #if CODERIM_RUST_ACCOUNTING
+            readAncestors(db, fields: fields, missing: missing, visit: applyParent)
+            #else
             for start in stride(from: 0, to: missing.count, by: 128) {
                 let ids = Array(missing[start..<min(start + 128, missing.count)])
                 let placeholders = Array(repeating: "?", count: ids.count).joined(separator: ",")
                 let parents = SQLiteStore.rows(in: db,
                     sql: "SELECT id, \(name), substr(title, 1, 161), \(nickname), \(source), rollout_path FROM threads WHERE id IN (\(placeholders))",
                     columns: 6, bindings: ids)
-                for parent in parents {
-                    let nickname = cleanTitle(parent[3])
-                    let spawn = spawn(in: parent[4], excluding: parent[0])
-                    let isAgent = nickname != nil || spawn != nil
-                    resolvedTitles[parent[0]] = title(name: cleanTitle(parent[1]), desktopTitle: desktopTitles[parent[0]],
-                        prompt: parent[2], rollout: parent[5], isAgent: isAgent)
-                        ?? nickname ?? "Task \(parent[0].prefix(8))"
-                    parentIDs[parent[0]] = spawn?.parentID
-                    updatedIDs.insert(parent[0])
-                }
+                for p in parents { applyParent(p[0], p[1], p[2], p[3], p[4], p[5]) }
             }
+            #endif
             for id in updatedIDs {
                 if let next = parentIDs[id], !known.contains(next) { frontier.insert(next) }
             }
@@ -244,6 +247,30 @@ enum CodexStore {
     }
 
     #if CODERIM_RUST_ACCOUNTING
+    private typealias ParentVisitor = (String, String, String, String, String, String) -> Void
+
+    private static func readAncestors(_ db: OpaquePointer, fields: UInt8, missing: [String], visit: ParentVisitor) {
+        var keys: [UInt8] = []
+        keys.reserveCapacity(missing.count * 37)
+        for id in missing {
+            // The original SQLite bind uses -1, including for an escaped NUL after a UUID.
+            keys.append(contentsOf: id.utf8.prefix { $0 != 0 })
+            keys.append(0)
+        }
+        withoutActuallyEscaping(visit) { receiver in
+            var receiver = receiver
+            withUnsafeMutablePointer(to: &receiver) { context in
+                cr_read_local_thread_ancestors(UnsafeMutableRawPointer(db), fields, keys, keys.count, context) { ctx, raw in
+                    guard let ctx, let raw else { return }
+                    let row = raw.pointee
+                    ctx.assumingMemoryBound(to: ParentVisitor.self).pointee(
+                        String(cString: row.id), String(cString: row.name), String(cString: row.prompt),
+                        String(cString: row.nickname), String(cString: row.source), String(cString: row.rollout))
+                }
+            }
+        }
+    }
+
     private static func resolvedRoots(parents: [String: String]) -> [String: String]? {
         if parents.isEmpty { return [:] }
         let ids = Array(Set(parents.keys).union(parents.values))
@@ -283,8 +310,24 @@ enum CodexStore {
     }
 
     private static func spawn(in source: String, excluding threadID: String) -> Spawn? {
-        guard !source.isEmpty, source.utf8.count <= 8192,
-              let object = try? JSONSerialization.jsonObject(with: Data(source.utf8)) as? [String: Any],
+        guard !source.isEmpty, source.utf8.count <= 8192 else { return nil }
+        #if CODERIM_RUST_ACCOUNTING
+        var contiguous = source
+        let borrowed: (String, String?)? = contiguous.withUTF8 { bytes in
+            let fields = cr_local_thread_spawn(bytes.baseAddress, bytes.count)
+            guard let parent = fields.parent else { return nil }
+            let id = String(decoding: UnsafeBufferPointer(start: parent, count: fields.parent_len), as: UTF8.self)
+            let nickname = fields.nickname.map {
+                String(decoding: UnsafeBufferPointer(start: $0, count: fields.nickname_len), as: UTF8.self)
+            }
+            return (id, nickname)
+        }
+        if let (parent, nickname) = borrowed {
+            guard UUID(uuidString: parent) != nil, parent != threadID else { return nil }
+            return Spawn(parentID: parent, nickname: nickname.flatMap(cleanTitle))
+        }
+        #endif
+        guard let object = try? JSONSerialization.jsonObject(with: Data(source.utf8)) as? [String: Any],
               let subagent = object["subagent"] as? [String: Any],
               let spawn = subagent["thread_spawn"] as? [String: Any],
               let parentID = spawn["parent_thread_id"] as? String,

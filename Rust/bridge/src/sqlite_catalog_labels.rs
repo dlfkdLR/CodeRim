@@ -11,6 +11,13 @@ unsafe extern "C" {
         output: *mut *mut c_void,
         tail: *mut *const c_char,
     ) -> c_int;
+    fn sqlite3_bind_text(
+        statement: *mut c_void,
+        index: c_int,
+        text: *const c_char,
+        length: c_int,
+        destructor: *const c_void,
+    ) -> c_int;
     fn sqlite3_finalize(statement: *mut c_void) -> c_int;
 }
 
@@ -21,6 +28,18 @@ impl Statement {
         (unsafe { sqlite3_prepare_v2(db, sql.as_ptr(), -1, &mut stmt, ptr::null_mut()) } == 0
             && !stmt.is_null())
         .then_some(Self(stmt))
+    }
+    pub(super) fn bind_text(&mut self, index: c_int, text: &CStr) {
+        // SQLITE_TRANSIENT and a null default on bind failure match the Swift reader.
+        unsafe {
+            sqlite3_bind_text(
+                self.0,
+                index,
+                text.as_ptr(),
+                -1,
+                (-1_isize) as *const c_void,
+            )
+        };
     }
     pub(super) fn next(&mut self) -> bool {
         unsafe { sqlite3_step(self.0) == SQLITE_ROW }

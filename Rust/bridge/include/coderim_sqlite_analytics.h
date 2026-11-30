@@ -68,6 +68,15 @@ typedef struct {
 enum { CR_THREAD_ROLLOUT = 1, CR_THREAD_NAME = 2, CR_THREAD_NICKNAME = 4, CR_THREAD_SOURCE = 8 };
 uint8_t cr_read_local_thread_rows(void *db, bool archived, bool limited, int64_t limit, void *context,
                                   void (*visit)(void *, const CRLocalThreadRow *));
+/* Borrow ordinary unescaped spawn metadata directly from the supplied source.
+   A null parent requests the host JSON reader for other input representations. */
+typedef struct { const uint8_t *parent; size_t parent_len; const uint8_t *nickname; size_t nickname_len; } CRLocalThreadSpawn;
+CRLocalThreadSpawn cr_local_thread_spawn(const uint8_t *bytes, size_t length);
+/* One breadth-first level of sorted, NUL-terminated SQLite binding strings.
+   All six C strings are borrowed only for the visit, after each SELECT has finalized. */
+typedef struct { const char *id, *name, *prompt, *nickname, *source, *rollout; } CRLocalThreadParent;
+void cr_read_local_thread_ancestors(void *db, uint8_t fields, const uint8_t *keys, size_t length,
+                                   void *context, void (*visit)(void *, const CRLocalThreadParent *));
 /* Stream project labels (desktop = 0) or recent desktop titles (desktop = 1).
    The ID is NUL-terminated. The title has the supplied byte count. A zero
    ready flag asks Swift to apply Foundation title rules. Both expire on return. */
