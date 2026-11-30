@@ -16,7 +16,10 @@ function sameSnapshot(previous, next, snapshotEquality) {
   if (Array.isArray(previous.providers) && Array.isArray(previous.sessions)) {
     if (previous.providers.length !== next.providers.length || previous.sessions.length !== next.sessions.length) return false;
     // For small reports native JSON serialization costs less than inspecting every field.
-    if (previous.providers.length + previous.sessions.length >= 16 && snapshotEquality?.(previous, next)) return true;
+    if (snapshotEquality && previous.providers.length + previous.sessions.length >= 16) {
+      const equal = snapshotEquality(previous, next);
+      if (equal !== undefined) return equal;
+    }
     for (let i = 0; i < previous.providers.length; i++) {
       const before = previous.providers[i], after = next.providers[i];
       if ((typeof before?.state === 'string' && before.state !== after.state)
