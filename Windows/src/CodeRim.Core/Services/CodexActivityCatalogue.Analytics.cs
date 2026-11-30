@@ -1,3 +1,4 @@
+using CodeRim.Core.Domain;
 using Microsoft.Data.Sqlite;
 
 namespace CodeRim.Core.Services;
@@ -14,6 +15,12 @@ public static partial class CodexActivityCatalogue
         var requested = sessionIds.Where(x => x.Length == 64 && x.All(char.IsAsciiHexDigit)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var result = new Dictionary<string, CodexAnalyticsLabel>(StringComparer.OrdinalIgnoreCase);
         if (requested.Count == 0 || !File.Exists(statePath)) return result;
+#if CODERIM_RUST_ACCOUNTING
+        var lookup = OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? new RustAnalyticsLabelLookup(requested) : null;
+        // Normal dashboard scans have loaded the bridge. An isolated lookup of a short
+        // catalog can finish before the cold DLL load pays for itself.
+        int managedPrefixRows = RustAccountingLoadState.IsLoaded ? 0 : 128;
+#endif
         try
         {
             SqliteReadSafety.ValidateFiles(statePath);
@@ -47,9 +54,13 @@ public static partial class CodexActivityCatalogue
                     if (++rows > 50000) return result;
                     string? Value(int column) => reader.IsDBNull(column) ? null : reader.GetString(column);
                     var id = Value(0); if (!ValidId(id)) continue;
-                    var keys = new[] { id!, id!.ToLowerInvariant(), id!.ToUpperInvariant() }.Distinct(StringComparer.Ordinal)
+                    IReadOnlyList<string> keys =
+#if CODERIM_RUST_ACCOUNTING
+                        (rows > managedPrefixRows ? lookup?.Match(id!) : null) ??
+#endif
+                        new[] { id!, id!.ToLowerInvariant(), id!.ToUpperInvariant() }.Distinct(StringComparer.Ordinal)
                         .Select(Parsing.ClaudeJsonlParser.Hash).Where(requested.Contains).ToArray();
-                    if (keys.Length == 0) continue;
+                    if (keys.Count == 0) continue;
                     if (!seen.Add(id!)) throw new InvalidDataException("Ambiguous analytics thread identity.");
                     var thread = new Thread(id!, Label(Value(1)), Label(Value(3)), Label(Value(4)) ?? Spawn(Value(6), id!)?.Nickname, Value(2), Value(5), null);
                     matches.AddRange(keys.Select(key => (key, thread)));

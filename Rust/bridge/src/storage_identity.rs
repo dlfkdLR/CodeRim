@@ -224,10 +224,14 @@ pub unsafe extern "C" fn cr_codex_event_identity(
     sha256_hex(&material).map_or(INVALID, |ascii| DigestText { ascii, valid: 1 })
 }
 
-pub(super) fn sha256_hex(bytes: &[u8]) -> Option<[u8; 64]> {
+pub(super) fn sha256_digest(bytes: &[u8]) -> Option<[u8; 32]> {
     let length = u32::try_from(bytes.len()).ok()?;
     let mut digest = [0; 32];
     // SAFETY: CommonCrypto synchronously reads the slice and fills the 32-byte digest.
     let output = unsafe { CC_SHA256(bytes.as_ptr().cast(), length, digest.as_mut_ptr()) };
-    (!output.is_null()).then(|| hex(&digest).ascii)
+    (!output.is_null()).then_some(digest)
+}
+
+pub(super) fn sha256_hex(bytes: &[u8]) -> Option<[u8; 64]> {
+    sha256_digest(bytes).map(|digest| hex(&digest).ascii)
 }

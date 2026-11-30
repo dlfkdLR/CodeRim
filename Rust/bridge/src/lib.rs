@@ -141,6 +141,8 @@ mod windows_activity_groups;
 mod windows_activity_refresh;
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
 mod windows_activity_tail;
+#[cfg(any(target_os = "windows", target_os = "macos"))]
+mod windows_analytics_labels;
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
 mod windows_bounded_lines;
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
