@@ -1,7 +1,7 @@
 //! Typed projection of the Windows companion's ProviderCostUsage record.
 use crate::{date, wire::J};
 
-fn entry(row: &J, credits: bool) -> Option<J> {
+fn entry(row: &J, credits: bool, render: bool) -> Option<J> {
     const COUNTS: [&str; 4] = ["inputTokens", "outputTokens", "reasoningTokens", "requests"];
     row.fields(
         &["date"],
@@ -21,13 +21,11 @@ fn entry(row: &J, credits: bool) -> Option<J> {
     if !matches!(model, J::Null) && model.s()?.encode_utf16().count() > 1024 {
         return None;
     }
-    let mut out = J::object([("date", J::text(day)), ("model", model.clone())]);
-    for key in COUNTS {
-        let value = row.get(key).unwrap_or(&J::Null);
+    let counts = COUNTS.map(|key| row.nullable(key));
+    for value in counts {
         if !matches!(value, J::Null) && value.int()? < 0 {
             return None;
         }
-        out.put(key, value.clone())?;
     }
     let amount = |key| match row.get(key) {
         None | Some(J::Null) => Some(None),
@@ -45,12 +43,19 @@ fn entry(row: &J, credits: bool) -> Option<J> {
     {
         return None;
     }
+    if !render {
+        return Some(J::Null);
+    }
+    let mut out = J::object([("date", J::text(day)), ("model", model.clone())]);
+    for (key, value) in COUNTS.into_iter().zip(counts) {
+        out.put(key, value.clone())?;
+    }
     out.put("cost", cost.map_or(J::Null, J::Float))?;
     out.put("estimatedCost", estimate.map_or(J::Null, J::Float))?;
     Some(out)
 }
 
-pub fn history(raw: &J) -> Option<J> {
+pub fn history(raw: &J, render: bool) -> Option<J> {
     if matches!(raw, J::Null) {
         return Some(J::Null);
     }
@@ -77,12 +82,21 @@ pub fn history(raw: &J) -> Option<J> {
         Some(v) => v.boolean()?,
         None => false,
     };
-    let entries = raw
-        .get("entries")?
-        .array()?
-        .iter()
-        .map(|row| entry(row, credits))
-        .collect::<Option<Vec<_>>>()?;
+    let rows = raw.get("entries")?.array()?;
+    let mut entries = if render {
+        Vec::with_capacity(rows.len())
+    } else {
+        Vec::new()
+    };
+    for row in rows {
+        let checked = entry(row, credits, render)?;
+        if render {
+            entries.push(checked);
+        }
+    }
+    if !render {
+        return Some(J::Null);
+    }
     Some(J::object([
         ("currency", J::text(currency)),
         ("historyDays", J::Int(days)),

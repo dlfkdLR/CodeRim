@@ -206,7 +206,7 @@ fn account_metadata(account: &J) -> Option<()> {
     }
 }
 
-fn reading(v: &J, id: &str, now: i64) -> Option<J> {
+fn reading(v: &J, id: &str, now: i64, render_cost: bool) -> Option<J> {
     let keys = [
         "id",
         "state",
@@ -298,7 +298,10 @@ fn reading(v: &J, id: &str, now: i64) -> Option<J> {
         ("updatedAt", ts),
         ("message", v.nullable("message").clone()),
         ("plan", v.nullable("plan").clone()),
-        ("costUsage", crate::cost::history(v.nullable("costUsage"))?),
+        (
+            "costUsage",
+            crate::cost::history(v.nullable("costUsage"), render_cost)?,
+        ),
         ("headline", head),
     ]))
 }
@@ -362,18 +365,19 @@ pub fn render(options: &Options, bytes: &[u8]) -> Option<Result<String, String>>
             }
         }
         let local = local(p.nullable("localUsage"), &options.period, now)?;
-        let limits = reading(p.get("limits")?, id, now)?;
-        if let Some(cache) = p.get("cachedLimits")
-            && !matches!(cache, J::Null)
-        {
-            reading(cache, id, now)?;
-        }
-        if enabled
+        let selected = enabled
             && options
                 .provider
                 .as_ref()
-                .is_none_or(|requested| requested == id)
+                .is_none_or(|requested| requested == id);
+        let render_cost = selected && options.json && options.command != "tokens";
+        let limits = reading(p.get("limits")?, id, now, render_cost)?;
+        if let Some(cache) = p.get("cachedLimits")
+            && !matches!(cache, J::Null)
         {
+            reading(cache, id, now, false)?;
+        }
+        if selected {
             output.push(J::object([
                 ("id", J::text(id)),
                 ("name", J::text(name)),
