@@ -18,6 +18,13 @@ internal static unsafe class RustActivityTail
         delegate* unmanaged[Cdecl]<nint, long, byte*, uint, byte> read,
         delegate* unmanaged[Cdecl]<nint, byte*, uint, byte> inspect);
 
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [DllImport(RustAccountingLibrary.BridgeName, EntryPoint = "cr_windows_activity_metadata",
+        CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+    private static extern int FindMetadata(long length, nint context,
+        delegate* unmanaged[Cdecl]<nint, long, byte*, uint, int> read,
+        delegate* unmanaged[Cdecl]<nint, byte*, uint, byte> inspect);
+
     // JsonDocument borrows this memory only inside the synchronous Inspect callback.
     // The parser disposes its document before the Rust scan advances or reuses the buffer.
     private sealed class ScanContext(FileStream stream, Func<ReadOnlyMemory<byte>, bool> decode, CancellationToken token)
@@ -32,6 +39,13 @@ internal static unsafe class RustActivityTail
             token.ThrowIfCancellationRequested();
             stream.Position = position;
             stream.ReadExactly(output);
+        }
+
+        internal int ReadSome(long position, Span<byte> output)
+        {
+            token.ThrowIfCancellationRequested();
+            stream.Position = position;
+            return stream.Read(output);
         }
 
         internal bool Inspect(byte* input, int length)
@@ -73,6 +87,18 @@ internal static unsafe class RustActivityTail
     }
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static int ReadSome(nint state, long position, byte* buffer, uint size)
+    {
+        var context = (ScanContext)GCHandle.FromIntPtr(state).Target!;
+        try { return context.ReadSome(position, new Span<byte>(buffer, checked((int)size))); }
+        catch (Exception ex)
+        {
+            context.Error = ExceptionDispatchInfo.Capture(ex);
+            return -1;
+        }
+    }
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
     private static byte Inspect(nint state, byte* buffer, uint length)
     {
         var context = (ScanContext)GCHandle.FromIntPtr(state).Target!;
@@ -82,6 +108,28 @@ internal static unsafe class RustActivityTail
             context.Error = ExceptionDispatchInfo.Capture(ex);
             return 2;
         }
+    }
+
+    internal static string SessionId(FileStream stream, long length, string fallback, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        string result = fallback;
+        using var context = new ScanContext(stream, line =>
+        {
+            var parsed = CodexJsonlParser.Parse(line);
+            if (parsed.Kind != ParsedLineKind.SessionMetadata) return false;
+            result = parsed.SessionMetadata!.Id ?? fallback;
+            return true;
+        }, token);
+        var handle = GCHandle.Alloc(context);
+        try
+        {
+            var status = FindMetadata(length, GCHandle.ToIntPtr(handle), &ReadSome, &Inspect);
+            context.Error?.Throw();
+            if (status < 0) throw new InvalidOperationException("Invalid activity metadata bounds.");
+            return result;
+        }
+        finally { handle.Free(); }
     }
 
     internal static long? Scan(FileStream stream, long lower, long length, bool claude,

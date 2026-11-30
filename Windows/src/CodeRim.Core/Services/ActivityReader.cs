@@ -85,6 +85,10 @@ public static class ActivityReader
         // Use the importer's first complete session_meta record, with the same
         // normalized filename/path fallback. A copied rollout must keep its owner.
         var fallback = UsageLogSession.SessionIdentifierFromFilename(path) ?? path;
+#if CODERIM_RUST_ACCOUNTING
+        if (CodeRim.Core.Domain.RustAccountingLoadState.IsLoaded)
+            return RustActivityTail.SessionId(stream, length, fallback, cancellationToken);
+#endif
         stream.Position = 0;
         foreach (var line in BoundedLineReader.Read(stream, length, cancellationToken))
         {
