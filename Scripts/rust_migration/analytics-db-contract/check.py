@@ -20,7 +20,7 @@ RELEASE = "14c332b30fd35cd266b40a4f9384b4b065b63707"
 END = 1793530800.0
 ENV = {**os.environ, "SWIFT_DETERMINISTIC_HASHING": "1"}
 
-def build(work, arch, archive=None, revision=None, driver=None):
+def build(work, arch, archive=None, revision=None, driver=None, additional_sources=()):
     work.mkdir()
     def source(name):
         if archive is not None and revision is None:
@@ -44,6 +44,7 @@ def build(work, arch, archive=None, revision=None, driver=None):
     stats.write_text("import Foundation\n" + collector[start:collector.index("\n}", start)+2])
     host = [stage("Sources/CodeRim/"+name+".swift") for name in ("Persistence/SQLiteDatabase","Persistence/SQLiteSchema",
             "Domain/SourceCheckpoint","Domain/PartialEvidence","Domain/AnalyticsModels")]
+    host.extend(stage(name) for name in additional_sources)
     extra = []
     if archive:
         host.append(stage("Sources/CodeRim/Sources/UsageStorageIdentity.swift"))
