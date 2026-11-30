@@ -7,6 +7,32 @@ namespace CodeRim.Core.Services;
 
 public sealed partial class UsageRepository
 {
+    private static List<UsageEvent> ReadStoredEvents(SqliteDataReader reader, string provider)
+    {
+        var events = new List<UsageEvent>();
+        // Short histories use the existing reader without opening another native handle.
+        while (events.Count < 16)
+        {
+            if (!reader.Read()) return events;
+            events.Add(ReadStoredEvent(reader, provider));
+        }
+        if (!reader.Read()) return events;
+        using var native = OpenStoredEventReader();
+        do
+        {
+            events.Add(native?.Read(reader.Handle!, provider) ?? ReadStoredEvent(reader, provider));
+        } while (reader.Read());
+        return events;
+    }
+
+    private static RustStoredEventReader? OpenStoredEventReader()
+    {
+        if (!(OperatingSystem.IsWindows() || OperatingSystem.IsMacOS())) return null;
+        var version = raw.sqlite3_libversion();
+        var source = raw.sqlite3_sourceid();
+        return RustStoredEventReader.Open(in version.GetPinnableReference(), in source.GetPinnableReference());
+    }
+
     private static UsageEvent ReadStoredEvent(SqliteDataReader reader, string provider)
     {
         // Microsoft.Data.Sqlite has already stepped this exact statement on its connection.

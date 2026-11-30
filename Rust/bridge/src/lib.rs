@@ -194,6 +194,8 @@ mod windows_codex_ledger;
 mod windows_companion;
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
 mod windows_entity_groups;
+#[cfg(any(target_os = "windows", target_os = "macos"))]
+mod windows_event_reader;
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
 mod windows_history;
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]

@@ -80,6 +80,8 @@ pub(super) struct Api {
     pub(super) clear: Unary,
     pub(super) column_type: ColumnType,
     pub(super) column_integer: ColumnInteger,
+    pub(super) column_text: unsafe extern "C" fn(Statement, c_int) -> *const u8,
+    pub(super) column_bytes: unsafe extern "C" fn(Statement, c_int) -> c_int,
 }
 
 impl Api {
@@ -118,6 +120,14 @@ impl Api {
             clear: function!(c"sqlite3_clear_bindings", Unary),
             column_type: function!(c"sqlite3_column_type", ColumnType),
             column_integer: function!(c"sqlite3_column_int64", ColumnInteger),
+            column_text: function!(
+                c"sqlite3_column_text",
+                unsafe extern "C" fn(Statement, c_int) -> *const u8
+            ),
+            column_bytes: function!(
+                c"sqlite3_column_bytes",
+                unsafe extern "C" fn(Statement, c_int) -> c_int
+            ),
         })
     }
 }

@@ -32,9 +32,9 @@ pub extern "C" fn cr_prepare_windows_history(raw: RawUsage, already_repaired: i6
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Restored {
-    ticks: i64,
-    input: i64,
-    context: i32,
+    pub(super) ticks: i64,
+    pub(super) input: i64,
+    pub(super) context: i32,
 }
 
 // The signed integer columns historically record EXCLUSIVE prompt input plus cache reads and

@@ -387,15 +387,12 @@ public sealed partial class UsageRepository
 #endif
         command.Parameters.AddWithValue("$provider", provider);
         using var reader = command.ExecuteReader();
+#if CODERIM_RUST_ACCOUNTING
+        if (!newerSchema) return ReadStoredEvents(reader, provider);
+#endif
         var result = new List<UsageEvent>();
         while (reader.Read())
-        {
-#if CODERIM_RUST_ACCOUNTING
-            result.Add(newerSchema ? ReadEvent(reader, provider) : ReadStoredEvent(reader, provider));
-#else
             result.Add(ReadEvent(reader, provider));
-#endif
-        }
         return result;
     }
 
