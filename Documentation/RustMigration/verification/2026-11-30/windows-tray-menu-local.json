@@ -1,0 +1,194 @@
+{
+  "product": "2f2768fdf3842d9ea6089af5de39ec3cdc45f119",
+  "reference": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "packet": "65bbba5aaf018b5584c616767bde7f85fae6ee5fe48b669f93564f0255fa303a",
+  "nativeQa": "a0a5a072",
+  "shellQa": "eb6d213f",
+  "portableManagedAndRust": {
+    "sequences": 4096,
+    "events": 327680,
+    "counts": [
+      165898,
+      53710,
+      54288,
+      49688,
+      4096
+    ],
+    "commands": [
+      {
+        "Id": 1,
+        "Title": "Token Usage…",
+        "Shortcut": 131157,
+        "Display": null,
+        "Binding": 0
+      },
+      {
+        "Id": 0,
+        "Title": "",
+        "Shortcut": 0,
+        "Display": null,
+        "Binding": 0
+      },
+      {
+        "Id": 2,
+        "Title": "Show Notch",
+        "Shortcut": 0,
+        "Display": null,
+        "Binding": 1
+      },
+      {
+        "Id": 3,
+        "Title": "Settings…",
+        "Shortcut": 131260,
+        "Display": "Ctrl+,",
+        "Binding": 0
+      },
+      {
+        "Id": 4,
+        "Title": "Check for Updates…",
+        "Shortcut": 0,
+        "Display": null,
+        "Binding": 2
+      },
+      {
+        "Id": 0,
+        "Title": "",
+        "Shortcut": 0,
+        "Display": null,
+        "Binding": 0
+      },
+      {
+        "Id": 5,
+        "Title": "Quit CodeRim",
+        "Shortcut": 131153,
+        "Display": null,
+        "Binding": 0
+      }
+    ],
+    "sha256": "E6BB6A9B9287341749891E6EF01C806B3ED447582E34D75542A35C9EC50A40B3"
+  },
+  "matchedJsonSha256": "c0e4bd2c4412039ebead11fa3aea3d2f46fa3e2ffe8265325bba4fb6e02cebfd",
+  "abi": {
+    "librarySha256": "ab6f6a486d592359e0196219d275a6715aa0970216af3a081cf51d1e2ae8eb07",
+    "commands": [
+      [
+        1,
+        "Token Usage…",
+        131157,
+        null,
+        0
+      ],
+      [
+        0,
+        "",
+        0,
+        null,
+        0
+      ],
+      [
+        2,
+        "Show Notch",
+        0,
+        null,
+        1
+      ],
+      [
+        3,
+        "Settings…",
+        131260,
+        "Ctrl+,",
+        0
+      ],
+      [
+        4,
+        "Check for Updates…",
+        0,
+        null,
+        2
+      ],
+      [
+        0,
+        "",
+        0,
+        null,
+        0
+      ],
+      [
+        5,
+        "Quit CodeRim",
+        131153,
+        null,
+        0
+      ]
+    ],
+    "sentinels": 5,
+    "abiTransitions": 6600,
+    "replaceEffects": 633,
+    "runtime": "macOS arm64 release bridge, direct ABI. The WinForms/Explorer integration runs on native Windows CI."
+  },
+  "independentReceiptSha256": "f961a07b27a05db8b88a7dc82225dce72dd1809e0451f3576488546c1141313b",
+  "independent": {
+    "platform": "macOS arm64, .NET 10, actual released and candidate TrayIconHost.cs compiled unedited against independent fake WinForms, GDI and foreground activation controls. Candidate calls its production WindowsTray.cs and RustAccountingLibrary resolver with the product native dylib.",
+    "candidateNativeLoadObserved": true,
+    "publicNativeLoadObserved": false,
+    "bridgeSha256": "ab6f6a486d592359e0196219d275a6715aa0970216af3a081cf51d1e2ae8eb07",
+    "hostDllSha256": {
+      "public": "bb658c54795600c0bbfd29b965064317ec79001f69b39ae8b75fef6c14136cb3",
+      "candidate": "7911edd68c5bbc7e300de31f430d4389889a045e6955b685080f69fdf9a41a59"
+    },
+    "inputsSha256": {
+      "shared/Stubs.cs": "a4eb9f51d481851375f68fd1e53fec0b94a788a6304351977c0239a5fbab7aa1",
+      "shared/Program.cs": "82d41788bdbeafa9b5313e833c75ad171ce4c772db46ab03f1d51ae9ccb07862",
+      "foreground.c": "049c27ad288021c4ed2abdd07efb3ebd465922269ab7450abe3510465bc20f8c",
+      "direct.py": "c0153c5a23cc4093035078160c1cdfff150dbd971593a6194a642b1405ac142a"
+    },
+    "serialTraces": 37,
+    "stableFrames": 3034,
+    "frameSha256": "4cd3a717630981646026b5bea630b2f6948769d070e74eae0e0372eb0500b9b7",
+    "observableState": "Compared command strings/accessible names, shortcut values/display, separators/glyph tags, callbacks, checked/enabled updates, popup position/open/close, balloon arguments, icon logical RGBA and clamped dimensions, menu invalidation, repeated disposal and post-disposal calls.",
+    "retryTests": {
+      "failedCreates": 12,
+      "failedIconAssignments": 12,
+      "correctExistingPresentationAfterEachFailure": 24,
+      "successfulRetries": 24,
+      "replacementAndPriorDisposedOnRetryAndExit": {
+        "public": 12,
+        "candidate": 24
+      },
+      "interpretation": "For injected setter failures, the candidate releases the failed replacement and later releases the previous icon; the public host has no explicit Dispose of the original icon in that sequence. These counts instrument managed Dispose calls only."
+    },
+    "modeledResourceCounts": {
+      "public": {
+        "made": 829,
+        "freed": 817,
+        "fonts": 61,
+        "glyphs": 122
+      },
+      "candidate": {
+        "made": 558,
+        "freed": 558,
+        "fonts": 61,
+        "glyphs": 122
+      }
+    },
+    "directRustAbi": {
+      "validCommands": 7,
+      "terminalIndices": 6,
+      "sequences": 90,
+      "requests": 10710,
+      "digest": "780bc1d945ecdd9a483d1eef0eb4e9c325cf3899b3559c02da8aaa295a3c71a7"
+    }
+  },
+  "unchangedRendering": {
+    "Windows/src/CodeRim.Windows/Tray/TrayMark.cs": "70cf65e340b13bdd8c633704e28d96e1599c6dd30aff9ac3932c5addf5391a71",
+    "Windows/src/CodeRim.Windows/Tray/TrayMenuRenderer.cs": "e5329ac9455b220ace961f5561af62f175d657e7b7d9e98033aa14abfe67bebe",
+    "Windows/src/CodeRim.Windows/Tray/TrayMenuGlyph.cs": "e5c940dc49bbdcf0db975aedaafeb2cb0bda69d1ee0f502d5b064fc32f5a2595"
+  },
+  "formalVerdict": "INCONCLUSIVE",
+  "formalMissing": [
+    "baseline not passing",
+    "candidate check unavailable",
+    "independent code review missing/stale"
+  ],
+  "nativeWindows": "The official CI probe constructs the real NotifyIcon and WinForms popup, checks actual HWND mouse/keyboard routing and Shell_NotifyIconGetRect when the Windows desktop shell is present. These local measurements use the macOS arm64 bridge, source closures and test doubles."
+}
