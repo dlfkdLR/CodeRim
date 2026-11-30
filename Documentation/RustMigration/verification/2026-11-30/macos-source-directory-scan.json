@@ -1,0 +1,268 @@
+{
+  "stable": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "d05dff375510a9bea7e7e9103d2b60a348dab625",
+  "product": "3b59748c3767e6018dedd7fb582607102d0604ba",
+  "tests": "81129220b4328dca6c38040805dc273ca27cb6d8",
+  "scope": "CodexUsageCollector and the Claude-compatible local importer run the Darwin URL enumerator in Rust to skip invisible files, package descendants and symlinks before selecting regular lowercase-jsonl files. Swift retains the source URL normalization, grapheme-aware containment and final lstat of the accepted path. Cancellation is checked for every returned directory entry before querying its resource keys. Explicitly listed package roots are traversed. The existing stable order of duplicates from overlapping roots and cross-root 50,000 default limit are preserved.",
+  "filesystem": {
+    "actualDrivers": 8,
+    "sourceVersions": [
+      "v2.1.41",
+      "previous Rust path order",
+      "candidate",
+      "Swift fallback"
+    ],
+    "architectures": [
+      "arm64 native",
+      "x86_64 Rosetta"
+    ],
+    "mutations": 40,
+    "seenEntriesPerDriver": 1364,
+    "returnedRowsPerDriver": 645,
+    "conditions": [
+      "paths removed while being enumerated",
+      "atomic directory replacement and root renames",
+      "hidden/packaged/denied folders, hard links, dead symlinks, FIFOs",
+      "relative and file-reference roots",
+      "limits and cancellation at a specified visit"
+    ],
+    "limits": [
+      {
+        "maximum": 49999,
+        "extra": false,
+        "result": "error CodexSourceDiscoveryError More than 49,999 Codex session files were found",
+        "sha": "6bb0a21286ff33774c36898009a3c292f7952b440650b13f684ed6df1c4b5283"
+      },
+      {
+        "maximum": 50000,
+        "extra": false,
+        "result": 50000,
+        "sha": "b1d434e9581a432235842e2173f1f4663b26e13a20f2ffe117037e62c13caeef"
+      },
+      {
+        "maximum": 50000,
+        "extra": true,
+        "result": "error CodexSourceDiscoveryError More than 50,000 Codex session files were found",
+        "sha": "a0dcb145f11dcbab8b79734e96e686bf6e5eb0cfbf139af4ec86df3a4867d19e"
+      },
+      {
+        "maximum": 50001,
+        "extra": true,
+        "result": 50001,
+        "sha": "9d5bb459de259c0c1491d71c33eb15f73093749e7d2bf7ea3896c64ab39951b4"
+      }
+    ],
+    "projectComparison": "65 actual filesystem cases and 56,560 rotated-source pass checks per ISA."
+  },
+  "collector": {
+    "statesPerBuild": 34,
+    "builds": 6,
+    "lastEventsPerProvider": {
+      "codex": 8,
+      "claude": 8
+    },
+    "evidence": "Compared the actor refresh and every persisted SQLite column with a test-only fixed wall clock. Included hidden/package moves, link swaps, rejected writes, retry, overlapping roots, cancellation and actor restart."
+  },
+  "directABI": "ASan/UBSan C consumer on both architectures made 1,065 assertions per ISA, checked retained enumerators, null inputs, cancellation, concurrent source deletion and descriptor count. Darwin prefetch retained the old regular-file eligibility after a name was removed. The product still runs the original lstat before admitting it.",
+  "performance": {
+    "method": "Nine alternating paired process-CPU samples over repeated directory enumeration against the same generated APFS tree. Both versions returned the same count.",
+    "cases": [
+      {
+        "case": "empty",
+        "arch": "arm64",
+        "entries": 0,
+        "accepted": 0,
+        "pairedRatio": 1.0054403928242612,
+        "medianUs": [
+          72.28222222222222,
+          73.21555555555557
+        ]
+      },
+      {
+        "case": "empty",
+        "arch": "x86_64",
+        "entries": 0,
+        "accepted": 0,
+        "pairedRatio": 1.0139327164785794,
+        "medianUs": [
+          78.39333333333333,
+          80.14444444444443
+        ]
+      },
+      {
+        "case": "tiny",
+        "arch": "arm64",
+        "entries": 4,
+        "accepted": 4,
+        "pairedRatio": 0.822107969151671,
+        "medianUs": [
+          198.93076923076922,
+          168.92307692307693
+        ]
+      },
+      {
+        "case": "tiny",
+        "arch": "x86_64",
+        "entries": 4,
+        "accepted": 4,
+        "pairedRatio": 0.8093722456174713,
+        "medianUs": [
+          271.7153846153846,
+          220.4923076923077
+        ]
+      },
+      {
+        "case": "sessions",
+        "arch": "arm64",
+        "entries": 40,
+        "accepted": 40,
+        "pairedRatio": 0.7709769094138543,
+        "medianUs": [
+          1126.0,
+          872.24
+        ]
+      },
+      {
+        "case": "sessions",
+        "arch": "x86_64",
+        "entries": 40,
+        "accepted": 40,
+        "pairedRatio": 0.7978305198763901,
+        "medianUs": [
+          1541.92,
+          1187.6
+        ]
+      },
+      {
+        "case": "dense",
+        "arch": "arm64",
+        "entries": 1200,
+        "accepted": 1200,
+        "pairedRatio": 0.7976684992873142,
+        "medianUs": [
+          59175.5,
+          47254.5
+        ]
+      },
+      {
+        "case": "dense",
+        "arch": "x86_64",
+        "entries": 1200,
+        "accepted": 1200,
+        "pairedRatio": 0.7607903341815303,
+        "medianUs": [
+          93863.5,
+          73698.0
+        ]
+      },
+      {
+        "case": "mixed",
+        "arch": "arm64",
+        "entries": 1800,
+        "accepted": 90,
+        "pairedRatio": 0.7797283412274766,
+        "medianUs": [
+          40988.666666666664,
+          32016.0
+        ]
+      },
+      {
+        "case": "mixed",
+        "arch": "x86_64",
+        "entries": 1800,
+        "accepted": 90,
+        "pairedRatio": 0.6456085998156114,
+        "medianUs": [
+          58402.333333333336,
+          33150.33333333333
+        ]
+      },
+      {
+        "case": "nested",
+        "arch": "arm64",
+        "entries": 4800,
+        "accepted": 48,
+        "pairedRatio": 0.6737644103604877,
+        "medianUs": [
+          61530.0,
+          42519.0
+        ]
+      },
+      {
+        "case": "nested",
+        "arch": "x86_64",
+        "entries": 4800,
+        "accepted": 48,
+        "pairedRatio": 0.5569113942187146,
+        "medianUs": [
+          88722.0,
+          50854.0
+        ]
+      }
+    ],
+    "limits": "Empty directories used 0.5% and 1.4% more CPU in the paired ARM and Rosetta samples. This is discovery cost only. It does not establish whole-application energy or physical Intel performance."
+  },
+  "peer": {
+    "receiptSHA256": "f50892f8e87fa8869c7fe6605fd4388a394213daa19b5f22ba16c713701226fc",
+    "perDiscoveryDriver": 29,
+    "orderedRows": 170,
+    "collector": {
+      "runsPerActor": 22,
+      "resultSha256": "1efb09c118ac41454afc13b73521d7a12b9f9d044de8fbf652b4c52dfd83d5d2",
+      "stagesPerProvider": 11,
+      "finalEvents": {
+        "codex": 3,
+        "claude": 4
+      },
+      "tableCounts": [
+        7,
+        8,
+        9
+      ],
+      "comparison": "all persisted table row values, types and orders after canonical sorting plus provider quality/bytes/fingerprint/revision/hasMoreWork, name changes, overlapping roots, cancel, actor restart, external committed/rolled-back transaction on a private auxiliary table and restoring the original root directory."
+    }
+  },
+  "normalRelease": {
+    "combined": "fef207f1935ba1e558cf6cb3ab23f131777e3e3b",
+    "productInCombined": "f394c750",
+    "binaryBytes": 57176704,
+    "binarySHA256": "ed3d0e2e2b25d080edb1d4ab0d78f15ec360b387e2d1579674ef82e936b3c466",
+    "signature": "codesign --verify --deep --strict, ad hoc",
+    "slices": [
+      "arm64",
+      "x86_64"
+    ],
+    "symbols": [
+      "_cr_create_source_directory",
+      "_cr_next_source_url"
+    ],
+    "testCount": 2
+  },
+  "normalTests": "CodexSourceDiscoveryTests: 2 passed in the normal app build. The same two tests also ran on 8 individually built shipping-source binaries.",
+  "formal": {
+    "run": "run-060aa384a6944d02a3e39ca3fd2cd4b1",
+    "packetDigest": "d4e5f42ec61d774f5827a95f388c33f1177ca560d2a4c69174be6de4dcfd12ae",
+    "decision": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "evidenceSHA256": {
+    "races.json": "37c6d33cc6911bb8bcb9dc995711489b4b098a780dede18bc1482edd753c691e",
+    "limits.json": "88883d1a7f4ce478bed59731e1c1c79ff5ab66d809b6579b01ab17c2363b47d2",
+    "collector.json": "3a04e3b8ea2a3e46c1f86901cb14401bfa04f808d50ea22608307a9450e16c80",
+    "project-arm64.log": "6aa330717eff034cb69e83ae9e3808674607846487cfaac055722ccdd62dd10d",
+    "project-x86_64.log": "c8c1aeabeebd5e4da8fa068ce43f37eeb72dcf12308cfbb5df9c6cf39347a3af",
+    "abi-arm64.log": "fc7b384c7da0d063f25457d1c1fc50c58e30f605ecefb7a288805974d7f3475e",
+    "abi-x86_64.log": "fc7b384c7da0d063f25457d1c1fc50c58e30f605ecefb7a288805974d7f3475e",
+    "unit.log": "f1e46aaf310f922a32a7a6c85c47500465f0e735fca0836acaefd213443fb4d9",
+    "clippy.log": "93ac5fb9334ab8a554a74814c8f580ad877e60800bb35970272682aeb5bf5f04",
+    "perf.json": "8107028b07cdbfb54a2faa961bd2f3f161fce448fb32445ee13b0e8e9ac31db5",
+    "independent.json": "f50892f8e87fa8869c7fe6605fd4388a394213daa19b5f22ba16c713701226fc",
+    "integrated-test.log": "8f22aaf04034f86873e45a58f6bd191f9a35f6bd17b7b6e94072a13919887254",
+    "integrated-package/validation.json": "f3a9d27cba644122a57cace6fe7132b0b8714efbccd8dec7d4ecba0868e37c2f",
+    "gate.json": "16cbd250ae38c5298b45c64e3b0430894bce7fa039c9d48fa2568f7c79c71ba5"
+  }
+}
