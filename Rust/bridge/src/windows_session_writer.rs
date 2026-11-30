@@ -130,24 +130,26 @@ impl Writer {
             }
             _ => return Err(SQLITE_MISUSE),
         }
+        // Microsoft.Data.Sqlite starts a new retry budget for the first step of
+        // each statement, independent of the time spent preparing it.
         let start = Instant::now();
-        loop {
+        let mut rc = loop {
             let rc = unsafe { (self.api.step)(stmt) };
-            if rc == SQLITE_DONE {
-                break;
-            }
-            // PRAGMA count_changes can produce a row before completion.
-            if rc == SQLITE_ROW {
-                continue;
-            }
             if !matches!(rc, SQLITE_BUSY | SQLITE_LOCKED | SQLITE_LOCKED_SHAREDCACHE) {
-                return Err(rc);
+                break rc;
             }
             if timeout_ms >= 0 && start.elapsed().as_millis() >= timeout_ms as u128 {
                 return Err(rc);
             }
             unsafe { (self.api.reset)(stmt) };
             std::thread::sleep(Duration::from_millis(150));
+        };
+        // PRAGMA count_changes can yield a result before completion.
+        while rc == SQLITE_ROW {
+            rc = unsafe { (self.api.step)(stmt) };
+        }
+        if rc != SQLITE_DONE {
+            return Err(rc);
         }
         check(unsafe { (self.api.reset)(stmt) })?;
         check(unsafe { (self.api.clear)(stmt) })

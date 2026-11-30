@@ -37,7 +37,7 @@ public sealed partial class UsageRepository
 
         private void Execute(ref sqlite3_stmt? statement, string sql, SessionWriteKind kind, string id, string? value, long ticks, long detail)
         {
-            long remaining = timeout == 0 ? -1 : timeout * 1000L;
+            long timeoutMs = timeout == 0 ? -1 : timeout * 1000L;
             if (statement == null)
             {
                 long start = Stopwatch.GetTimestamp();
@@ -52,16 +52,15 @@ public sealed partial class UsageRepository
                     using (prepared)
                     {
                         if (rc is not (raw.SQLITE_BUSY or raw.SQLITE_LOCKED or raw.SQLITE_LOCKED_SHAREDCACHE)
-                            || (remaining >= 0 && Stopwatch.GetElapsedTime(start).TotalMilliseconds >= remaining))
+                            || (timeoutMs >= 0 && Stopwatch.GetElapsedTime(start).TotalMilliseconds >= timeoutMs))
                             SqliteException.ThrowExceptionForRC(rc, database);
                     }
                     Thread.Sleep(150);
                 }
-                if (remaining >= 0) remaining = Math.Max(0, remaining - (long)Stopwatch.GetElapsedTime(start).TotalMilliseconds);
             }
             // All cursors and the write transaction belong to this call. The connection and
             // statements are released only after the synchronous Rust call has returned.
-            int result = writer.Execute(statement.DangerousGetHandle(), kind, id, value, ticks, detail, remaining);
+            int result = writer.Execute(statement.DangerousGetHandle(), kind, id, value, ticks, detail, timeoutMs);
             SqliteException.ThrowExceptionForRC(result, database);
         }
 
