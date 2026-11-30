@@ -13,6 +13,8 @@ using System.Text.Json;
 using System.Windows.Forms;
 using System.Windows.Forms.Integration;
 using System.Windows.Threading;
+using CodeRim.Core.Domain;
+using CodeRim.Core.Services;
 
 internal static class Program
 {
@@ -116,6 +118,16 @@ internal static class Program
     {
         WindowsFormsHost.EnableWindowsFormsInterop();
         _ = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
+        bool afterHistory = args.Contains("--after-history");
+        if (afterHistory)
+        {
+            // DashboardStore aggregates retained events before App constructs TrayIconHost.
+            var through = new DateTimeOffset(2026, 1, 12, 12, 0, 0, TimeSpan.Zero);
+            UsageAggregation.Aggregate([new UsageEvent("synthetic", through, new TokenUsage(12, 1, 7))],
+                through, WeekStart.Monday, false, TimeZoneInfo.Utc);
+        }
+        const string bridgeState = "CodeRim.UsageCore.RustAccountingLibrary.Loaded";
+        bool bridgeBefore = AppContext.GetData(bridgeState) is true;
         var records = new List<string>();
         bool visible = false, updates = false;
         using var process = Process.GetCurrentProcess();
@@ -131,6 +143,12 @@ internal static class Program
         owned = tray;
         var createUs = Stopwatch.GetElapsedTime(initial).TotalMicroseconds;
         var createBytes = GC.GetAllocatedBytesForCurrentThread() - allocation;
+        bool bridgeAfter = AppContext.GetData(bridgeState) is true;
+        if (afterHistory)
+        {
+            Console.WriteLine(JsonSerializer.Serialize(new {createUs, createBytes, bridgeBefore, bridgeAfter}));
+            return;
+        }
         var menu = (ContextMenuStrip)Host.GetProperty("Menu", Members)!.GetValue(tray)!;
         var notify = (NotifyIcon)Host.GetField("notifyIcon", Members)!.GetValue(tray)!;
         Require(notify.Visible && ReferenceEquals(notify.ContextMenuStrip, menu) && notify.Text == "CodeRim", "Missing native shell icon/menu");
@@ -245,6 +263,6 @@ internal static class Program
         }
         Console.WriteLine(JsonSerializer.Serialize(new {commands, frames, iconPixels, records, closedByKeyboard=true,
             disposed=menu.IsDisposed, iconClicks=3, hasTaskbar, shellRegistered=registered, shellRemoved=removed != 0 && !modifiedAfterDispose,
-            shellResult, removed, modified, modifiedAfterDispose, unknownIdAccepted, changeCount, createUs, createBytes, refreshUs, refreshBytes, priorGdi, afterGdi}));
+            shellResult, removed, modified, modifiedAfterDispose, unknownIdAccepted, bridgeBefore, bridgeAfter, changeCount, createUs, createBytes, refreshUs, refreshBytes, priorGdi, afterGdi}));
     }
 }

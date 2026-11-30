@@ -24,7 +24,8 @@ def main():
     images.mkdir(parents=True, exist_ok=True)
     samples = {"public": [], "rust": []}
     shell = {"public": [], "rust": []}
-    report = {"completed": False, "architecture": platform.machine(), "samples": samples, "shell": shell}
+    after_history = {"public": [], "rust": []}
+    report = {"completed": False, "architecture": platform.machine(), "samples": samples, "shell": shell, "createAfterHistory": after_history}
     env = {**os.environ, "DOTNET_CLI_TELEMETRY_OPTOUT": "1"}
 
     def run(command, stage, directory):
@@ -67,11 +68,19 @@ def main():
                         raise ValueError("Tray menu, accessibility, shell icon pixels, keyboard callbacks or disposal differed")
                     if len(observed["frames"]) != 4 or len({f["pixels"] for f in observed["frames"]}) != 4:
                         raise ValueError("Missing distinct native checked/enabled states")
+                    if data["bridgeBefore"] or data["bridgeAfter"] != (side == "rust"):
+                        raise ValueError("Unexpected bridge state on cold tray creation")
                     if data["changeCount"] != (0 if side == "rust" else 128):
                         raise ValueError("Unexpected count of changed icon handles")
                     if data["afterGdi"] > data["priorGdi"] + 4:
                         raise ValueError("Repeated icon refresh accumulated GDI objects")
                     samples[side].append({k: data[k] for k in ("createUs", "createBytes", "refreshUs", "refreshBytes", "changeCount", "priorGdi", "afterGdi", "shellResult", "removed")})
+            for i in range(5):
+                for side in list(hosts) if i % 2 == 0 else list(reversed(hosts)):
+                    row = json.loads(run(["dotnet", hosts[side], "--after-history"], f"after-history-{side}-{i}", sandbox))
+                    after_history[side].append(row)
+                    if row["bridgeBefore"] != (side == "rust") or row["bridgeAfter"] != (side == "rust"):
+                        raise ValueError("Retained-history startup did not establish the expected bridge state")
             if any(r["unknownIdAccepted"] or (r["hasTaskbar"] and (not r["shellRegistered"] or not r["shellRemoved"]))
                    for rows in shell.values() for r in rows):
                 raise ValueError("Explorer registration, unregistered control ID or removal failed")
