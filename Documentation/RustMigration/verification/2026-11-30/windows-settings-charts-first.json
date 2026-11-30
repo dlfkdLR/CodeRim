@@ -1,0 +1,212 @@
+{
+  "product": "d2b9156d34902f4d338948946649cd20b63d81aa",
+  "published": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "initialQa": "e662a308e7015f7aa8373123c7b3b079b2f57290",
+  "keyboardQa": "18554de92e7db38f13ef9087d9ca96fbb02d911a",
+  "resourceFix": "e052f609",
+  "localGeometry": {
+    "cases": 7520,
+    "points": 557800,
+    "exact": 1254188,
+    "unequal": 0,
+    "maxAbsolute": 0
+  },
+  "independentGeometry": {
+    "sourceArrays": 697,
+    "cases": 12546,
+    "exact": 1180566,
+    "near": 0,
+    "maxRelative": 0,
+    "rejected": 11,
+    "sha256": "97a797b1346a1ab84a3bcc9b300ae10f89a65508ede687bbcab99b8f90b416d2"
+  },
+  "independentReviewSha256": "4315a97f65cd391f033ba69c3d94d6b90a6c928586f0dd37696ceb8bc46f6645",
+  "packet": "25abea1fe0897ce247bcbb5a88441cb65e1524b18aad263676fd9a66960616eb",
+  "formalVerdict": "INCONCLUSIVE",
+  "formalMissing": [
+    "baseline not passing",
+    "candidate check unavailable",
+    "independent code review missing/stale"
+  ],
+  "nativeRun": 46330294681,
+  "commit": "e2b2d4ac79110cc624647f4a9fa3f2f0670cffa8",
+  "nativeResults": {
+    "x64": {
+      "job": 141558308355,
+      "receiptSha256": "e8dc28c69d7beb7e4e5b552f1653bdaffe5a3d8b4394e04a555a26e5b1f85a89",
+      "archive": {
+        "id": 15338471852,
+        "name": "windows-x64-settings-chart-layout",
+        "digest": "sha256:a6d956ba467383c75d3e227e10819bf5b2f5720c5066a96c07c137b16b10b4f4",
+        "size_in_bytes": 1284
+      },
+      "stage": "public-0",
+      "observedFrames": 0,
+      "error": "public-0 returned 3762504530: Unhandled exception. System.Exception: The component 'ChartApplication' does not have a resource identified by the URI '/CodeRim;V2.1.41.0;component/app.xaml'."
+    },
+    "arm64": {
+      "job": 141558308413,
+      "receiptSha256": "13e8d66f442c32aad7269133c4bfca5f9c85b196b4c98aa7b61cb5ec3251b53b",
+      "archive": {
+        "id": 15337889811,
+        "name": "windows-arm64-settings-chart-layout",
+        "digest": "sha256:60b8db5aeea7b7a826fbc2e006d05736aa7e81d2dc966fcd8167f3039bf03348",
+        "size_in_bytes": 1294
+      },
+      "stage": "public-0",
+      "observedFrames": 0,
+      "error": "public-0 returned 3762504530: Unhandled exception. System.Exception: The component 'ChartApplication' does not have a resource identified by the URI '/CodeRim;V2.1.41.0;component/app.xaml'."
+    }
+  },
+  "fixCrossBuild": {
+    "probe": {
+      "assembly": "ebc662e25be68b9030966affb62bc81de9266b2f89150962523625a0c64513f9",
+      "baml": "83fe1ad25cf37d21046d221a9f3bf310c24787df802b562cb51ca609a54354dc",
+      "fixture": "93f45273bf54035c5554a0e1d3fd4b2ca1413769e13bb4bcc4396ec337fa852b"
+    },
+    "public-probe": {
+      "assembly": "66c22b0bb7e012aba265034702213cab85700b3870538c5bfda3ec602d1d5baf",
+      "baml": "83fe1ad25cf37d21046d221a9f3bf310c24787df802b562cb51ca609a54354dc",
+      "fixture": "140cab86ec969509a574e6a1d85914f7a641ea0629fba977b43a87beda2218ab"
+    }
+  },
+  "packages": {
+    "run": 46330294681,
+    "commit": "e2b2d4ac79110cc624647f4a9fa3f2f0670cffa8",
+    "platforms": {
+      "x64": {
+        "job": 141558308419,
+        "archive": {
+          "id": 15337992076,
+          "name": "windows-x64-migration-installation",
+          "digest": "sha256:121c5eb03de566c368a2112bd8b374eb55ca4e893060f85abdd063e8b6fc7f49",
+          "size_in_bytes": 9312209
+        },
+        "packageMsi": {
+          "name": "CodeRim-Windows-2.1.41-x64-Setup.msi",
+          "bytes": 142618624,
+          "sha256": "502e7c59e7a697f06bab0cde82c108de02a73d4b5d4c6fcf782e1fdd38d52522"
+        },
+        "publishedMsiSha256": "1816cf6866cce5be8f626b5d85af1757ec890a8d9b8677f80a3385d602bf298d",
+        "footprint": {
+          "candidate": {
+            "files": 22,
+            "bytes": 206335100.0,
+            "publicCliBytes": 507904
+          },
+          "candidateMsiBytes": 142618624,
+          "publishedMsiBytes": 144211968,
+          "published": {
+            "files": 18,
+            "bytes": 210192960.0,
+            "publicCliBytes": 85476168
+          }
+        },
+        "candidatePhases": [
+          "signed-legacy-installation-rejected-before-write",
+          "initial-msi-install",
+          "injected-upgrade-failure-restores-binaries-registration-path-shortcut",
+          "installed-rust-cli-and-owned-compatibility-host",
+          "upgrade-current-version",
+          "downgrade-refused-without-changes",
+          "installed-native-ui-and-pinned-worker",
+          "uninstall-preserves-user-data-and-unrelated-path",
+          "portable-migration-failure-restores-files-path-shortcut",
+          "portable-migration-and-repair-keep-one-cli-path",
+          "portable-migration-uninstall-preserves-data-and-unrelated-path",
+          "public-2.1.11-msi-reproduces-duplicate-portable-path",
+          "public-2.1.11-failed-upgrade-restores-installation",
+          "public-2.1.11-upgrade-replaces-all-candidate-binaries",
+          "public-upgrade-uninstall-preserves-user-data-and-path"
+        ],
+        "releasedUpgradePhases": [
+          "published-installed-and-profile-read",
+          "failed-upgrade-restored-public-registration-binaries-and-profile",
+          "upgraded-candidate-loaded-preserved-profile",
+          "direct-downgrade-refused-with-data-intact",
+          "published-msi-reinstalled-and-profile-read",
+          "published-uninstalled-and-data-preserved"
+        ],
+        "installedCliCases": [
+          "writer",
+          "utcEpoch",
+          "utcFraction",
+          "typedLocalWallClock",
+          "rootExtension",
+          "creditHistory",
+          "quotaText",
+          "exactBoundaries"
+        ],
+        "installedOracleSha256": "319b1cb7004a1cd558df214799206f25282c1b753f6b268f3e81024e460204a4",
+        "installedRustSha256": "d71718cd46bc9eca29bcf951f3db549dd408a45a6535d6608439f7cb40f3eecc"
+      },
+      "arm64": {
+        "job": 141558308449,
+        "archive": {
+          "id": 15338526219,
+          "name": "windows-arm64-migration-installation",
+          "digest": "sha256:203f08c27a104befd8ce734ca10bb804a601a4f347f80c3b1de2ce6fd8991438",
+          "size_in_bytes": 9301605
+        },
+        "packageMsi": {
+          "name": "CodeRim-Windows-2.1.41-arm64-Setup.msi",
+          "bytes": 133681152,
+          "sha256": "91de19ac99ecc01fe8dbb5553ba5e96c7fe7a3e0e8e2b72a13db516a9e59f455"
+        },
+        "publishedMsiSha256": "393302b1f679fdf1bf82147906c39eb4a045b2a70ed6b7cbb126cb0b0a401073",
+        "footprint": {
+          "publishedMsiBytes": 135503872,
+          "candidate": {
+            "files": 22,
+            "bytes": 209823881.0,
+            "publicCliBytes": 453120
+          },
+          "published": {
+            "files": 18,
+            "bytes": 213780552.0,
+            "publicCliBytes": 94323542
+          },
+          "candidateMsiBytes": 133681152
+        },
+        "candidatePhases": [
+          "signed-legacy-installation-rejected-before-write",
+          "initial-msi-install",
+          "injected-upgrade-failure-restores-binaries-registration-path-shortcut",
+          "installed-rust-cli-and-owned-compatibility-host",
+          "upgrade-current-version",
+          "downgrade-refused-without-changes",
+          "installed-native-ui-and-pinned-worker",
+          "uninstall-preserves-user-data-and-unrelated-path",
+          "portable-migration-failure-restores-files-path-shortcut",
+          "portable-migration-and-repair-keep-one-cli-path",
+          "portable-migration-uninstall-preserves-data-and-unrelated-path",
+          "public-2.1.11-msi-reproduces-duplicate-portable-path",
+          "public-2.1.11-failed-upgrade-restores-installation",
+          "public-2.1.11-upgrade-replaces-all-candidate-binaries",
+          "public-upgrade-uninstall-preserves-user-data-and-path"
+        ],
+        "releasedUpgradePhases": [
+          "published-installed-and-profile-read",
+          "failed-upgrade-restored-public-registration-binaries-and-profile",
+          "upgraded-candidate-loaded-preserved-profile",
+          "direct-downgrade-refused-with-data-intact",
+          "published-msi-reinstalled-and-profile-read",
+          "published-uninstalled-and-data-preserved"
+        ],
+        "installedCliCases": [
+          "writer",
+          "utcEpoch",
+          "utcFraction",
+          "typedLocalWallClock",
+          "rootExtension",
+          "creditHistory",
+          "quotaText",
+          "exactBoundaries"
+        ],
+        "installedOracleSha256": "e4c865c960ece0ca2dda6ea2b2f04c56c9ad27d7103110cdea828f10fcb6dad4",
+        "installedRustSha256": "6448d3b98f6febc496ba623a5949ee57fc9c311151d66c5ed35a8a0dacfd644c"
+      }
+    }
+  },
+  "scope": "Arm64 macOS/.NET compared the geometry and input matrix with the published Windows formulas. Both native Windows renderers failed during first reference app startup due to the fixture subclass being in a different assembly from its App.xaml; no chart frame or interaction was observed in this CI run. Native chart results for the corrected test are tracked separately."
+}
