@@ -1,0 +1,502 @@
+{
+  "scope": "Cross-device availableProviders on the normal mobile snapshot GET and view responses.",
+  "release": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "22b000b47a004d13394fc629691fa68bfd11692a",
+  "products": [
+    "8c93a34678d9a71945c46e5cccb33ec92baf4d0a",
+    "74f28e9f7666bb11ac12ed7b844a6b2ec69eb7de",
+    "10649dc7c3d2a66b178f81f7e76478e4a427071e"
+  ],
+  "qa": "c3cb69d47e2cd2bf47121234906fe86116281768",
+  "runtime": "Node 24.14.1, local workerd 1.20261123.1 and SQLite on Apple Silicon. Synthetic accounts with shipping Wrangler flags. No external service or device traffic.",
+  "behavior": {
+    "rust": "Bounded cross-device first-slot and last-winner planning. Only integer ordinals and lengths enter the module. The first ID occurrence determines stable ordering under equal ICU names.",
+    "host": "JS projects new response objects, re-reads each winning label, and uses the runtime default localeCompare. Eligibility is 32–1600 input providers and at most 16 devices. A changed owner, changed ID layout, over-limit or unusual rows use the ordinary map. Contiguous reads reuse an exact ID arrangement, without comparing quota records or user inputs by hash.",
+    "wireStorage": "Existing desktop uploads, SQLite tables and public JSON are unchanged. No migration or durable writes for caching. A single per-object plan holds bounded copies of IDs and winner labels. Shared Wasm views rebind after memory growth.",
+    "costLimits": "Cold construction copies distinct IDs and labels. Reading many disjoint catalogs benefits most. A cold process and small/interleaved reads carry measured costs."
+  },
+  "baselineProfile": {
+    "cpuUsPerCallAt8x64Disjoint": {
+      "catalog": 123.6,
+      "ordinaryHttp": 545.3
+    },
+    "cpuUsPerCallAt1x2": {
+      "catalog": 1.2,
+      "ordinaryHttp": 131.4
+    },
+    "artifact": "baseline-cost.json",
+    "rounds": 3
+  },
+  "functional": {
+    "nodeTests": 105,
+    "directWasm": {
+      "cases": 1544,
+      "rows": 337438,
+      "rustCalls": 385,
+      "detachedBuffers": 4,
+      "objects": 2,
+      "rawBounds": 4
+    },
+    "workerd": {
+      "refs": [
+        "v2.1.41",
+        "22b000b4",
+        "10649dc7"
+      ],
+      "casesPerVersion": 108,
+      "http": 264,
+      "sqlRows": 711,
+      "completeComparisons": "c9e08d5834fca70c17347345dc4f29fa1cb7305f8d6758ff134b48666cb77149",
+      "restart": [
+        {
+          "ref": "v2.1.41",
+          "step": 0,
+          "public": "dc6af5f4f53112344f643af69574bdc8ba1f0431a357e67f54b0aebf8d9da7cf",
+          "rows": "ea681076911b0199ada11dc1858cfbe3b8a9eece9718b88d51e22b45a1153429",
+          "count": 16
+        },
+        {
+          "ref": "10649dc7",
+          "step": 1,
+          "public": "dc6af5f4f53112344f643af69574bdc8ba1f0431a357e67f54b0aebf8d9da7cf",
+          "rows": "ea681076911b0199ada11dc1858cfbe3b8a9eece9718b88d51e22b45a1153429",
+          "count": 16
+        },
+        {
+          "ref": "v2.1.41",
+          "step": 2,
+          "public": "dc6af5f4f53112344f643af69574bdc8ba1f0431a357e67f54b0aebf8d9da7cf",
+          "rows": "ea681076911b0199ada11dc1858cfbe3b8a9eece9718b88d51e22b45a1153429",
+          "count": 16
+        },
+        {
+          "ref": "10649dc7",
+          "step": 0,
+          "public": "dc6af5f4f53112344f643af69574bdc8ba1f0431a357e67f54b0aebf8d9da7cf",
+          "rows": "ea681076911b0199ada11dc1858cfbe3b8a9eece9718b88d51e22b45a1153429",
+          "count": 16
+        },
+        {
+          "ref": "22b000b4",
+          "step": 1,
+          "public": "dc6af5f4f53112344f643af69574bdc8ba1f0431a357e67f54b0aebf8d9da7cf",
+          "rows": "ea681076911b0199ada11dc1858cfbe3b8a9eece9718b88d51e22b45a1153429",
+          "count": 16
+        },
+        {
+          "ref": "10649dc7",
+          "step": 2,
+          "public": "dc6af5f4f53112344f643af69574bdc8ba1f0431a357e67f54b0aebf8d9da7cf",
+          "rows": "ea681076911b0199ada11dc1858cfbe3b8a9eece9718b88d51e22b45a1153429",
+          "count": 16
+        },
+        {
+          "ref": "22b000b4",
+          "step": 0,
+          "public": "dc6af5f4f53112344f643af69574bdc8ba1f0431a357e67f54b0aebf8d9da7cf",
+          "rows": "ea681076911b0199ada11dc1858cfbe3b8a9eece9718b88d51e22b45a1153429",
+          "count": 16
+        },
+        {
+          "ref": "10649dc7",
+          "step": 1,
+          "public": "dc6af5f4f53112344f643af69574bdc8ba1f0431a357e67f54b0aebf8d9da7cf",
+          "rows": "ea681076911b0199ada11dc1858cfbe3b8a9eece9718b88d51e22b45a1153429",
+          "count": 16
+        },
+        {
+          "ref": "22b000b4",
+          "step": 2,
+          "public": "dc6af5f4f53112344f643af69574bdc8ba1f0431a357e67f54b0aebf8d9da7cf",
+          "rows": "ea681076911b0199ada11dc1858cfbe3b8a9eece9718b88d51e22b45a1153429",
+          "count": 16
+        }
+      ]
+    },
+    "independent": {
+      "receiptSHA256": "b815ae47fff5bca9091f9847d10805a66a4c504cfcac43b33fb7a8a42cd195ed",
+      "perBuildGET": 228,
+      "states": 114,
+      "digest": "21da809f4711be068dd8ae71462902c1edcb36baf1c358dfe3e511ff9dd90f6c",
+      "entries": 15100,
+      "sharedModule": {
+        "projected": 567,
+        "ordinary": 153,
+        "moduleClosures": 3,
+        "growths": 6,
+        "calls": 720,
+        "outputRows": 21600,
+        "digest": "426c2205a8b185c0f2e9b4b0a0a96403dc1b54e6e5eaffa532d19bb4a8d97841"
+      }
+    }
+  },
+  "cost": {
+    "method": "The worker handled an ordinary authorized GET, queried actual SQLite and serialized the response. Three simultaneously loaded revision processes, two fresh generations each. Each case has twenty interleaved samples of 44 GETs per version. CPU is whole workerd process time measured from the host. Millisecond wall includes the local dispatch and JSON response.",
+    "versions": [
+      "v2.1.41",
+      "22b000b4",
+      "10649dc7"
+    ],
+    "wholeHttp": [
+      {
+        "devices": 1,
+        "providersPerDevice": 2,
+        "overlapping": true,
+        "mode": "http",
+        "medianCpuUs": [
+          165.054,
+          167.005,
+          156.692
+        ],
+        "medianWallMs": [
+          0.202,
+          0.183,
+          0.188
+        ],
+        "medianPairedDeltaUs": 1.384,
+        "candidateFasterPairs": 8,
+        "pairs": 20,
+        "observedSQLDeltasEqual": true
+      },
+      {
+        "devices": 1,
+        "providersPerDevice": 2,
+        "overlapping": true,
+        "mode": "alternate",
+        "medianCpuUs": [
+          178.288,
+          168.279,
+          168.954
+        ],
+        "medianWallMs": [
+          0.208,
+          0.178,
+          0.208
+        ],
+        "medianPairedDeltaUs": 3.135,
+        "candidateFasterPairs": 10,
+        "pairs": 20,
+        "observedSQLDeltasEqual": true
+      },
+      {
+        "devices": 2,
+        "providersPerDevice": 14,
+        "overlapping": true,
+        "mode": "http",
+        "medianCpuUs": [
+          176.772,
+          145.687,
+          187.555
+        ],
+        "medianWallMs": [
+          0.222,
+          0.181,
+          0.228
+        ],
+        "medianPairedDeltaUs": 14.798,
+        "candidateFasterPairs": 9,
+        "pairs": 20,
+        "observedSQLDeltasEqual": true
+      },
+      {
+        "devices": 2,
+        "providersPerDevice": 14,
+        "overlapping": true,
+        "mode": "alternate",
+        "medianCpuUs": [
+          197.104,
+          137.777,
+          188.355
+        ],
+        "medianWallMs": [
+          0.25,
+          0.187,
+          0.253
+        ],
+        "medianPairedDeltaUs": 29.172,
+        "candidateFasterPairs": 5,
+        "pairs": 20,
+        "observedSQLDeltasEqual": true
+      },
+      {
+        "devices": 8,
+        "providersPerDevice": 64,
+        "overlapping": true,
+        "mode": "http",
+        "medianCpuUs": [
+          885.119,
+          541.025,
+          492.493
+        ],
+        "medianWallMs": [
+          1.003,
+          0.586,
+          0.541
+        ],
+        "medianPairedDeltaUs": -18.732,
+        "candidateFasterPairs": 15,
+        "pairs": 20,
+        "observedSQLDeltasEqual": true
+      },
+      {
+        "devices": 8,
+        "providersPerDevice": 64,
+        "overlapping": true,
+        "mode": "alternate",
+        "medianCpuUs": [
+          775.894,
+          530.963,
+          513.901
+        ],
+        "medianWallMs": [
+          0.883,
+          0.63,
+          0.617
+        ],
+        "medianPairedDeltaUs": -21.171,
+        "candidateFasterPairs": 11,
+        "pairs": 20,
+        "observedSQLDeltasEqual": true
+      },
+      {
+        "devices": 16,
+        "providersPerDevice": 100,
+        "overlapping": true,
+        "mode": "http",
+        "medianCpuUs": [
+          1854.902,
+          1071.002,
+          1006.809
+        ],
+        "medianWallMs": [
+          1.999,
+          1.163,
+          1.071
+        ],
+        "medianPairedDeltaUs": -37.798,
+        "candidateFasterPairs": 11,
+        "pairs": 20,
+        "observedSQLDeltasEqual": true
+      },
+      {
+        "devices": 16,
+        "providersPerDevice": 100,
+        "overlapping": true,
+        "mode": "alternate",
+        "medianCpuUs": [
+          1785.757,
+          1036.503,
+          1078.868
+        ],
+        "medianWallMs": [
+          1.784,
+          1.131,
+          1.148
+        ],
+        "medianPairedDeltaUs": 48.334,
+        "candidateFasterPairs": 8,
+        "pairs": 20,
+        "observedSQLDeltasEqual": true
+      },
+      {
+        "devices": 8,
+        "providersPerDevice": 64,
+        "overlapping": false,
+        "mode": "http",
+        "medianCpuUs": [
+          810.729,
+          608.487,
+          467.282
+        ],
+        "medianWallMs": [
+          0.899,
+          0.668,
+          0.498
+        ],
+        "medianPairedDeltaUs": -187.734,
+        "candidateFasterPairs": 19,
+        "pairs": 20,
+        "observedSQLDeltasEqual": true
+      },
+      {
+        "devices": 8,
+        "providersPerDevice": 64,
+        "overlapping": false,
+        "mode": "alternate",
+        "medianCpuUs": [
+          921.564,
+          778.853,
+          892.441
+        ],
+        "medianWallMs": [
+          1.031,
+          0.884,
+          1.04
+        ],
+        "medianPairedDeltaUs": 42.186,
+        "candidateFasterPairs": 7,
+        "pairs": 20,
+        "observedSQLDeltasEqual": true
+      }
+    ],
+    "sameWorkerdToggle": "Same final process, only the catalog callback disabled or enabled. Thirty paired samples. The isolated catalog parses neither HTTP nor SQLite. Only 8×64 uses disjoint catalogs in this toggle.",
+    "sameProcess": [
+      {
+        "devices": 1,
+        "providersPerDevice": 2,
+        "mode": "http",
+        "medianCpuUs": [
+          63.765,
+          61.175
+        ],
+        "medianPairedDeltaUs": -3.676,
+        "candidateFasterPairs": 18,
+        "pairs": 30
+      },
+      {
+        "devices": 1,
+        "providersPerDevice": 2,
+        "mode": "alternate",
+        "medianCpuUs": [
+          56.453,
+          55.376
+        ],
+        "medianPairedDeltaUs": 0.817,
+        "candidateFasterPairs": 14,
+        "pairs": 30
+      },
+      {
+        "devices": 1,
+        "providersPerDevice": 2,
+        "mode": "catalog",
+        "medianCpuUs": [
+          0.289,
+          0.308
+        ],
+        "medianPairedDeltaUs": 0.017,
+        "candidateFasterPairs": 2,
+        "pairs": 30
+      },
+      {
+        "devices": 2,
+        "providersPerDevice": 14,
+        "mode": "http",
+        "medianCpuUs": [
+          77.984,
+          80.618
+        ],
+        "medianPairedDeltaUs": 4.026,
+        "candidateFasterPairs": 13,
+        "pairs": 30
+      },
+      {
+        "devices": 2,
+        "providersPerDevice": 14,
+        "mode": "alternate",
+        "medianCpuUs": [
+          74.246,
+          76.342
+        ],
+        "medianPairedDeltaUs": 3.337,
+        "candidateFasterPairs": 11,
+        "pairs": 30
+      },
+      {
+        "devices": 2,
+        "providersPerDevice": 14,
+        "mode": "catalog",
+        "medianCpuUs": [
+          2.211,
+          2.214
+        ],
+        "medianPairedDeltaUs": 0.002,
+        "candidateFasterPairs": 15,
+        "pairs": 30
+      },
+      {
+        "devices": 8,
+        "providersPerDevice": 64,
+        "mode": "http",
+        "medianCpuUs": [
+          473.242,
+          351.463
+        ],
+        "medianPairedDeltaUs": -123.186,
+        "candidateFasterPairs": 28,
+        "pairs": 30
+      },
+      {
+        "devices": 8,
+        "providersPerDevice": 64,
+        "mode": "alternate",
+        "medianCpuUs": [
+          457.557,
+          459.847
+        ],
+        "medianPairedDeltaUs": 1.562,
+        "candidateFasterPairs": 12,
+        "pairs": 30
+      },
+      {
+        "devices": 8,
+        "providersPerDevice": 64,
+        "mode": "catalog",
+        "medianCpuUs": [
+          107.871,
+          5.904
+        ],
+        "medianPairedDeltaUs": -101.959,
+        "candidateFasterPairs": 30,
+        "pairs": 30
+      }
+    ],
+    "coldRestart": "Six new workerd processes per version, each from an existing populated disk DB with 8 devices and 512 different providers. First CPU/wall are milliseconds, footprint bytes, and idle CPU milliseconds across 900 ms. Includes first authenticated GET, JSON return and Worker initialization.",
+    "cold": {
+      "22b000b4": {
+        "firstCPU": 7.096,
+        "firstWall": 8.458,
+        "firstFootprint": 39978304.0,
+        "warmFootprint": 40764760.0,
+        "idleCPU": 0.0
+      },
+      "10649dc7": {
+        "firstCPU": 7.305,
+        "firstWall": 9.236,
+        "firstFootprint": 40101184.0,
+        "warmFootprint": 41428324.0,
+        "idleCPU": 0.0
+      }
+    },
+    "interpretation": "The 512-distinct-provider case improved in 19/20 whole-HTTP pairs and 28/30 same-process pairs. Overall performance is inconclusive. Small requests and alternating accounts have mixed whole-request results and some slower medians. Restored cold GET CPU/footprint and bundle size increased.",
+    "bundle": {
+      "priorGzipKiB": 35.36,
+      "finalGzipKiB": 36.49,
+      "priorWasmBytes": 12363,
+      "finalWasmBytes": 12697,
+      "initialWasmMemoryBytesBoth": 131072
+    }
+  },
+  "formal": {
+    "run": "run-5b1473df862c4ece9ba605b47c5ce1cc",
+    "digest": "63b60bad8bf59810396e6c2c302a55dc34954471cc4c852593372e73700529ac",
+    "decision": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ],
+    "direct": "The repository-root controller has no npm test mapping. The actual npm test command lives in MobileRelay. Peer source and HTTP results are separately recorded without an operator attestation."
+  },
+  "artifacts": {
+    "baseline-cost.json": "41f7c6a25e494d1032cfe7d28db1e94dd69f11bad9e9996ea9abac06559c694d",
+    "churn-cost.json": "fe4c1554dc3b6fdfbe9f42f38363048d32eae85ac9a1cb4f0968de39e6159c4d",
+    "reuse-cost.json": "059e9edee31161995291cd6ffa5abfcefd6212f79fac1dbb015abe12d8e61a61",
+    "paired-serving.json": "970cf1ad080cfa9eb8d6625267a5a9e257a345293e3dd063bc29fc92fc7971f1",
+    "same-process-toggle.json": "6b736d9bfd1830c5514ceaa8ee1820175f5b17bcc007a70bda0e14e40434f53b",
+    "cold-idle.json": "4df48860f144d94135966affb637c7b6019b70fb0f1e5a35d51d590d5290564e",
+    "workerd-committed.json": "8dc2a22a7f1469876ebb9fd8374f7504ad2ddca5167182f8a9641ea12f2b31a0",
+    "wasm-committed.json": "eb9cbc39b8cc48305349b1a8f00b701ff3ec9a31a21bf29981f8e32714397036",
+    "independent-final.json": "b815ae47fff5bca9091f9847d10805a66a4c504cfcac43b33fb7a8a42cd195ed",
+    "packet-reuse.json": "8fe9e5fef0c674d4ff67a2bf5316becdf71ac31421b3a8a7cdc66b0c9af4e206"
+  }
+}

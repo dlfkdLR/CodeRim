@@ -78,6 +78,8 @@ The macOS collector commits local Codex and Claude batches through the Rust sour
 
 On ordinary macOS startup, the app asks Rust to repair either existing managed CLI link after an app update or move. The Settings Install CLI action uses the same engine to install `coderim` and update a previously managed `codexmeter`. Foundation resolves the app and bin URLs, compares Unicode destinations and carries Cocoa errors back to Settings. [CLI link installation and repair verification](verification/2026-11-30/macos-cli-link-installer.json)
 
+A Relay snapshot read combines provider IDs from the account's paired desktops. For 32–1,600 entries across up to 16 devices, Rust chooses the last contributing row for each ID in first-seen order. A repeat read of the same arrangement fetches fresh winning labels and reuses their host ICU order when those labels match. Each response receives new objects. A single bounded per-object cache holds copied catalog strings. The ordinary map handles small lists, one-off changes of owner or arrangement, and irregular restored records. An eight-device read with 512 distinct providers improved in 19 of 20 paired HTTP CPU samples. Small, cold and alternating-account results are reported separately. [Relay provider catalog verification](verification/2026-11-30/relay-provider-union.json)
+
 ## Rollback and release
 
 Work continues on `migration/full-rust`. The requested delivery ends with a review pull request once verification is complete. Merging into `main` and publishing a release are reserved for the maintainer.
