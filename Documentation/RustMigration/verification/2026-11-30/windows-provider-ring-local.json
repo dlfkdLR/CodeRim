@@ -46,5 +46,23 @@
     ],
     "packet": "3dd86ac1fe9d977f9ca42eb3d0e84553d775399847e02aaa7ccb2b228cf05e44"
   },
-  "nativeWindows": "The native CI compares a WPF element mounted on an HWND with the public build, including labels and premultiplied pixels at three DPIs. This local record measures geometry only."
+  "nativeWindows": "The native CI compares a WPF element mounted on an HWND with the public build, including labels and premultiplied pixels at three DPIs. This local record measures geometry only.",
+  "firstNativeAttempt": {
+    "run": 46328199263,
+    "sha": "a093cc7a282eded7c61dbdc200ec60331303e94c",
+    "jobs": {
+      "x64": 141551743511,
+      "arm64": 141551743535
+    },
+    "logsSha256": {
+      "x64": "872f52cfd39be04ae30e4b90fada1b7dcfc984780d5f9d5c50a121b6667e23b6",
+      "arm64": "716a25f033927a5077cbc0138d5ea2fe1beaa2e421e02177f2b7df2487f0458d"
+    },
+    "phase": "Published WPF probe startup",
+    "message": "System.InvalidOperationException: The 'ResourceAssembly' property of the 'Application' type cannot be changed after it has been set.",
+    "comparedRingFrames": 0,
+    "correction": "Embed each source tree\u2019s OpenAI.svg at the normal WPF pack URI. Verified through the resources of both final probe DLLs. Subsequent failure retains stage, process output and any produced frames.",
+    "embeddedResourceKey": "assets/providerlogos/openai.svg",
+    "bothComparedGlyphsSha256": "a099b42c25d9a82e2f700986dcd54bf35d166c1f0c3ef32508da1b964040cc50"
+  }
 }
