@@ -246,6 +246,10 @@ mod dates {
             minute: t.minute.into(),
         })
     }
+    pub(super) fn negative_sign() -> Option<String> {
+        // LOCALE_SNEGATIVESIGN includes the current Windows user's numeric override.
+        buffer(|p, n| unsafe { GetLocaleInfoEx(std::ptr::null(), 0x51, p, n) })
+    }
     pub(super) fn locale() -> Option<Locale> {
         let name = std::ptr::null();
         let code = buffer(|p, n| unsafe { GetUserDefaultLocaleName(p, n) })?;
@@ -290,6 +294,14 @@ pub fn local_parts(t: i64) -> Option<Local> {
         minute: t.tm_min,
     })
 }
+pub fn negative_sign() -> String {
+    #[cfg(windows)]
+    if let Some(sign) = dates::negative_sign() {
+        return sign;
+    }
+    "-".to_owned()
+}
+
 pub fn locale() -> Option<Locale> {
     if std::env::var_os("DOTNET_STARTUP_HOOKS").is_some()
         || std::env::var_os("DOTNET_SYSTEM_GLOBALIZATION_INVARIANT").is_some()

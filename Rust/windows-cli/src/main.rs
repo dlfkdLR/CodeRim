@@ -1,11 +1,12 @@
 //! Only a sibling from this executable's own installation handles
-//! hook commands or compatibility snapshots. No program lookup through PATH.
+//! hook installation or compatibility snapshots. No program lookup through PATH.
 #[cfg(windows)]
 mod console;
 mod cost;
 mod date;
 mod display;
 mod encoding;
+mod hook_input;
 mod options;
 mod projection;
 mod system;
@@ -135,7 +136,11 @@ fn compatible(options: &options::Options, bytes: &[u8]) -> Result<i32, String> {
 }
 fn run(args: Vec<OsString>) -> Result<i32, String> {
     // Keep UTF-16 arguments that cannot be represented by Rust strings intact.
-    if args.iter().any(|a| a.to_str().is_none()) {
+    let hook_input = matches!(
+        args.first().and_then(|name| name.to_str()),
+        Some("claude-session-start" | "claude-status")
+    );
+    if !hook_input && args.iter().any(|a| a.to_str().is_none()) {
         return delegate(&args);
     }
     let options = options::parse(&args)?;
@@ -164,7 +169,13 @@ fn run(args: Vec<OsString>) -> Result<i32, String> {
             print(&path.to_string_lossy())?;
             return Ok(0);
         }
-        "claude-connect" | "claude-disconnect" | "claude-session-start" | "claude-status" => {
+        "claude-session-start" | "claude-status" => {
+            if let Some(status) = hook_input::run(&options.command, io::stdin().lock())? {
+                print(&status)?;
+            }
+            return Ok(0);
+        }
+        "claude-connect" | "claude-disconnect" => {
             return delegate(&args);
         }
         "usage" | "tokens" | "limits" => {}
