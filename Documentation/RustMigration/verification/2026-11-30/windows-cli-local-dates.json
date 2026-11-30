@@ -1,0 +1,86 @@
+{
+  "reference": "v2.1.41",
+  "product": "502dcbe9332a7b8bdf0cdf16d5a3f219bf2164dc",
+  "unixHistoricalFallback": "a82e329333171e6d54be0f4046bef3c1a2519efa",
+  "win32RegistryProbeFix": "a1140a56e274988fb2ff9f240a06b29289e696ab",
+  "host": {
+    "reference": "Public .NET CLI and production-mode Rust CLI with an installed comparison sibling on macOS arm64",
+    "matrix": 160,
+    "independentMatchingPackagedCases": 279,
+    "independentDirectCases": 168,
+    "independentDelegatedCases": 111,
+    "independentZones": 9,
+    "independentSha256": "cf51a54cdcb7b782c55beb7fcf94bd3e9b679d2e7dfdc3d1b67e5ee0b02f577d",
+    "samoa": "The Unix and .NET zone readers differed by one hour just before a 2011 date-line move. The final Unix comparison build delegates civil times around such moves to its original typed reader."
+  },
+  "formal": {
+    "packetDigest": "190551e7c38301bbe05c4ec0deb40cc505812d56c0397639900f2dacd7795bc1",
+    "verdict": "INCONCLUSIVE"
+  },
+  "windows": {
+    "run": 46377098139,
+    "integration": "2949b14ca53de8ae01b13f0d09f333f38fee098b",
+    "independentPackageSha256": "0766b38993ad7cc732cb6c5ec49071027f2343afec706f44c1404358f343bb4e",
+    "installation": {
+      "x64": {
+        "artifactId": 15357911427,
+        "artifactDigest": "sha256:27725e4346e818db1fbcfce3c0c8a7319e4f417f0e3f70a2a7fd2fd35440c947",
+        "cases": 12,
+        "samplesPerCaseAndBinary": 7,
+        "dateMediansMs": {
+          "localWallClock": {
+            "published": 226.667,
+            "candidate": 11.383
+          },
+          "localDateOnly": {
+            "published": 215.318,
+            "candidate": 11.561
+          },
+          "localMinute": {
+            "published": 213.904,
+            "candidate": 11.345
+          },
+          "localFraction": {
+            "published": 215.796,
+            "candidate": 11.368
+          },
+          "typedNegativeZeroOffset": {
+            "published": 212.935,
+            "candidate": 228.323
+          }
+        },
+        "rawSha256": "dd4f1a06e1bd4ac3b8b854e9e8a9f387085647716da06496200b1e4830af0d9f"
+      },
+      "arm64": {
+        "artifactId": 15357756607,
+        "artifactDigest": "sha256:62707419c02c301609d98bdef3e1c7a665647c4e02bd65187ed9d0b1629859bc",
+        "cases": 12,
+        "samplesPerCaseAndBinary": 7,
+        "dateMediansMs": {
+          "localWallClock": {
+            "published": 195.862,
+            "candidate": 16.455
+          },
+          "localDateOnly": {
+            "published": 195.786,
+            "candidate": 17.054
+          },
+          "localMinute": {
+            "published": 193.692,
+            "candidate": 16.825
+          },
+          "localFraction": {
+            "published": 192.116,
+            "candidate": 16.828
+          },
+          "typedNegativeZeroOffset": {
+            "published": 193.42,
+            "candidate": 222.155
+          }
+        },
+        "rawSha256": "fb04aea911ea2105de3fccb25ff2725d1de73c56dff71dc4d755c9586883e436"
+      }
+    },
+    "registryReference": "The first x64 and ARM64 runners generated 4,250 .NET reference rows each. Linking the QA-only zone enumerator failed with LNK2019 before comparison. The follow-up links advapi32 and records compared rows and differing offsets."
+  }
+}
