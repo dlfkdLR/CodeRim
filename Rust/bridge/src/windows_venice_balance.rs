@@ -52,10 +52,14 @@ fn number(raw: Option<&RawValue>) -> Result<Option<f64>, ()> {
             _ => None,
         };
         if let Some(radix) = radix {
-            if digits.is_empty() || !digits.bytes().all(|b| (b as char).is_digit(radix)) {
+            if digits.is_empty()
+                || digits.len() > 8
+                || !digits.bytes().all(|b| (b as char).is_digit(radix))
+            {
                 return Err(());
             }
-            return u64::from_str_radix(digits, radix)
+            // The bundled engine has its own overflow policy for larger radix literals.
+            return u16::from_str_radix(digits, radix)
                 .map(|n| Some(n as f64))
                 .map_err(|_| ());
         }
