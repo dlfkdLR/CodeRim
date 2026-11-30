@@ -1,0 +1,99 @@
+{
+  "product": "b661cc17ffd69c5f1846ecb3cdd9e0d5a8fdc2a5",
+  "oracle": "v2.1.41",
+  "package": "default Worker with local SQLite Durable Objects and no outbound service calls",
+  "scope": "Foreground reads and mobile view actions. The host ICU collator preserves localized ordering. The Rust function receives only a provider count and an ordinal path.",
+  "model": {
+    "comparisons": 49329,
+    "reachableProviders": 5050,
+    "sha256": "d283060c16644cf408b5487d08bb53e9ca49ff1827aaa0212b992a43be53fe90"
+  },
+  "workerd": {
+    "routes": 25,
+    "responseAndPersistedViewSHA256": "2b7bfec00aada412a8baee6585812ddb2f4c50beb44902ad3629a7cd290ff443",
+    "releasedRows": [
+      453,
+      43
+    ],
+    "beforeRows": [
+      422,
+      43
+    ],
+    "candidateRows": [
+      422,
+      43
+    ]
+  },
+  "checkedProductTests": 105,
+  "independentCoverage": "441774 catalog ranges, 12 unsupported inputs, 45 authenticated requests per implementation, two isolated test accounts",
+  "independentFinalFileSha256": "b23e183eae8e95fe1c864df56e7b3e2954cb0417a80ed8674281d22f4c99049d",
+  "independentOriginalFileSha256": "dfcb05b74dcfa237f84d91a8310a50d594310764b913f308b96cf1496add533c",
+  "processSample": {
+    "source": "Local workerd process, nine alternating measured blocks of 48 public requests after one warm-up. Before disables the catalog adapter. Wall time includes local dispatch.",
+    "rawReportSha256": "dc474f1d52c5e0c7d56630062ab6578db542203578a0e562ab1284754d572e8a",
+    "median": {
+      "4/group": {
+        "before": {
+          "cpuUs": 1768.62,
+          "wallUs": 6777.19,
+          "reads": 822,
+          "writes": 106
+        },
+        "after": {
+          "cpuUs": 1660.77,
+          "wallUs": 5884.8,
+          "reads": 822,
+          "writes": 106
+        }
+      },
+      "4/foreground": {
+        "before": {
+          "cpuUs": 1224.19,
+          "wallUs": 2773.4,
+          "reads": 291,
+          "writes": 4
+        },
+        "after": {
+          "cpuUs": 1189.19,
+          "wallUs": 2659.06,
+          "reads": 291,
+          "writes": 4
+        }
+      },
+      "100/group": {
+        "before": {
+          "cpuUs": 1883.69,
+          "wallUs": 3800.09,
+          "reads": 822,
+          "writes": 106
+        },
+        "after": {
+          "cpuUs": 1758.58,
+          "wallUs": 3688.84,
+          "reads": 822,
+          "writes": 106
+        }
+      },
+      "100/foreground": {
+        "before": {
+          "cpuUs": 1412.45,
+          "wallUs": 3765.44,
+          "reads": 291,
+          "writes": 4
+        },
+        "after": {
+          "cpuUs": 1364.36,
+          "wallUs": 3071.31,
+          "reads": 291,
+          "writes": 4
+        }
+      }
+    }
+  },
+  "limitations": "A 94-provider rendered catalog had similar isolated model CPU in peer measurements. Overall latency and hosted energy have no established improvement. All public request samples were local.",
+  "harness": {
+    "packet": "c1350ff058cf7aaad490254c787d83400ec8d804116359831604614327719a69",
+    "decision": "REJECT",
+    "reason": "The isolated MobileRelay package lacks the shared repository fixture Tests/Fixtures/mobile-desktop-v2141.json. Both isolated npm tests failed. The complete checkout passed all 105 tests."
+  }
+}
