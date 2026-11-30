@@ -59,4 +59,23 @@ final class MobileSnapshotTests: XCTestCase {
         XCTAssertEqual(result.sessions[0].phase, .waiting)
         XCTAssertEqual(result.sessions[0].title.count, 60)
     }
+
+    func testEnabledProviderLimitAndExpiredUnshownWindowInMobileReport() {
+        let windows = [
+            CompanionLimitWindow(id: "A\u{30a}", name: "First spelling", usedPercent: 28),
+            CompanionLimitWindow(id: "Å", name: "Equivalent spelling", usedPercent: 90),
+            CompanionLimitWindow(id: "weekly", name: "Second window", usedPercent: 12),
+            CompanionLimitWindow(id: "old", name: "Old window", resetsAt: now)
+        ]
+        var inputs = (0..<102).map { index in
+            CompanionProvider(id: String(index), name: "Provider", localUsage: nil,
+                limits: .init(state: .partial, updatedAt: nil, windows: windows, headlineID: "Å"))
+        }
+        inputs[0].enabled = false
+        let report = MobileConnectionStore.snapshot(.init(providers: inputs), sessions: [:], shareTitles: false, now: now)
+        XCTAssertEqual(report.providers.map(\.id), (1...100).map(String.init))
+        XCTAssertEqual(report.providers[0].state, "stale")
+        XCTAssertEqual(report.providers[0].windows.map(\.name), ["First spelling", "Second window"])
+        XCTAssertEqual(report.providers[0].windows.map(\.remainingPercent), [72, 88])
+    }
 }
