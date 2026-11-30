@@ -1,7 +1,7 @@
 //! An object-only decoder for the Windows writer's canonical shape. A repeated
 //! member must go to System.Text.Json because an earlier invalid value can fail
 //! before a later value replaces it.
-use serde::de::{self, MapAccess, SeqAccess, Visitor};
+use serde::de::{self, DeserializeSeed, MapAccess, SeqAccess, Visitor};
 use serde::{Deserialize, Deserializer};
 use std::{fmt, fmt::Write as _};
 
@@ -17,9 +17,41 @@ pub enum J {
     Array(Vec<J>),
     Obj(Vec<(String, J)>),
 }
+// Only the persisted cost record permits a 10,000-element array. Carry its
+// exact structural location so extension arrays retain the normal bound.
+#[derive(Clone, Copy)]
+enum Location {
+    Root,
+    Providers,
+    Provider,
+    Reading,
+    CostUsage,
+    Entries,
+    Other,
+}
+
+impl Location {
+    fn field(self, name: &str) -> Self {
+        match (self, name) {
+            (Self::Root, "providers") => Self::Providers,
+            (Self::Provider, "limits" | "cachedLimits") => Self::Reading,
+            (Self::Reading, "costUsage") => Self::CostUsage,
+            (Self::CostUsage, "entries") => Self::Entries,
+            _ => Self::Other,
+        }
+    }
+}
+
 impl<'de> Deserialize<'de> for J {
     fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
-        struct Any;
+        Location::Root.deserialize(d)
+    }
+}
+
+impl<'de> DeserializeSeed<'de> for Location {
+    type Value = J;
+    fn deserialize<D: Deserializer<'de>>(self, d: D) -> Result<J, D::Error> {
+        struct Any(Location);
         impl<'de> Visitor<'de> for Any {
             type Value = J;
             fn expecting(&self, f: &mut fmt::Formatter) -> fmt::Result {
@@ -48,8 +80,18 @@ impl<'de> Deserialize<'de> for J {
             }
             fn visit_seq<A: SeqAccess<'de>>(self, mut a: A) -> Result<J, A::Error> {
                 let mut v = Vec::new();
-                while let Some(x) = a.next_element()? {
-                    if v.len() >= 512 {
+                let element = if matches!(self.0, Location::Providers) {
+                    Location::Provider
+                } else {
+                    Location::Other
+                };
+                let limit = if matches!(self.0, Location::Entries) {
+                    10_000
+                } else {
+                    512
+                };
+                while let Some(x) = a.next_element_seed(element)? {
+                    if v.len() >= limit {
                         return Err(de::Error::custom("compatibility array"));
                     }
                     v.push(x);
@@ -58,16 +100,17 @@ impl<'de> Deserialize<'de> for J {
             }
             fn visit_map<A: MapAccess<'de>>(self, mut a: A) -> Result<J, A::Error> {
                 let mut v = Vec::new();
-                while let Some((k, x)) = a.next_entry::<String, J>()? {
+                while let Some(k) = a.next_key::<String>()? {
                     if v.len() >= 32 || v.iter().any(|(key, _)| key == &k) {
                         return Err(de::Error::custom("compatibility object"));
                     }
-                    v.push((k, x));
+                    let value = a.next_value_seed(self.0.field(&k))?;
+                    v.push((k, value));
                 }
                 Ok(J::Obj(v))
             }
         }
-        d.deserialize_any(Any)
+        d.deserialize_any(Any(self))
     }
 }
 impl J {

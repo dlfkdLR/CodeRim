@@ -305,9 +305,6 @@ fn reading(v: &J, id: &str, now: i64) -> Option<J> {
 pub fn render(options: &Options, bytes: &[u8]) -> Option<Result<String, String>> {
     // Keep the original bytes alive for an exact in-memory handoff when an uncommon
     // type, legacy encoding error or extended date requires the Windows typed reader.
-    if bytes.len() > 2 * 1024 * 1024 {
-        return None;
-    }
     let json = crate::encoding::json_utf8(bytes)?;
     if json.first() != Some(&b'{') {
         return None;
@@ -326,6 +323,22 @@ pub fn render(options: &Options, bytes: &[u8]) -> Option<Result<String, String>>
     }
     let input = root.get("providers")?.array()?;
     if input.len() > 70 {
+        return None;
+    }
+    // Keep the wider file budget for actual persisted histories, including
+    // JSON with escaped key names or UTF-16/32 on disk.
+    if bytes.len() > 2 * 1024 * 1024
+        && !input.iter().any(|provider| {
+            ["limits", "cachedLimits"].iter().any(|name| {
+                provider
+                    .get(name)
+                    .and_then(|reading| reading.get("costUsage"))
+                    .and_then(|cost| cost.get("entries"))
+                    .and_then(J::array)
+                    .is_some()
+            })
+        })
+    {
         return None;
     }
     let now = date::now();
