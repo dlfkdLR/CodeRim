@@ -61,45 +61,6 @@ pub unsafe extern "C" fn cr_order_session_paths(
     1
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn order(bytes: &[u8], count: usize) -> (u8, Vec<u32>) {
-        let mut indices = vec![u32::MAX; count];
-        // SAFETY: these are aligned, disjoint buffers, live across the call.
-        let code = unsafe {
-            cr_order_session_paths(bytes.as_ptr(), bytes.len(), indices.as_mut_ptr(), count)
-        };
-        (code, indices)
-    }
-
-    #[test]
-    fn identical_paths_keep_enumeration_order() {
-        assert_eq!(order(b"/a/z\0/a/a\0/a/z\0", 3), (1, vec![1, 0, 2]));
-        assert_eq!(
-            order("/한글/z\0/한글/7\0/한글/a\0".as_bytes(), 3),
-            (1, vec![1, 2, 0])
-        );
-    }
-
-    #[test]
-    fn unsupported_batches_leave_destination_untouched() {
-        for names in [
-            "/a\0/b",
-            "/a\0\0",
-            "/a\0/b\0/c\0",
-            "/a\0",
-            "/한글/가\0/한글/a\0",
-            "/한글/a\0/다른/b\0",
-            "/a\0/é\0",
-        ] {
-            assert_eq!(order(names.as_bytes(), 2), (0, vec![u32::MAX; 2]));
-        }
-        assert_eq!(order(b"/z\0", 0), (0, vec![]));
-    }
-}
-
 /// Return 1 for a source directory, its parent, or a descendant. ASCII paths
 /// have the same separator boundaries in Swift and Rust. Other paths retain
 /// Swift's canonical-equivalence and grapheme-aware prefix comparisons.
@@ -142,4 +103,43 @@ pub unsafe extern "C" fn cr_watch_path(
             .split(|&b| b == 0)
             .any(|root| root == path || child_of(path, root) || child_of(root, path)),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn order(bytes: &[u8], count: usize) -> (u8, Vec<u32>) {
+        let mut indices = vec![u32::MAX; count];
+        // SAFETY: these are aligned, disjoint buffers, live across the call.
+        let code = unsafe {
+            cr_order_session_paths(bytes.as_ptr(), bytes.len(), indices.as_mut_ptr(), count)
+        };
+        (code, indices)
+    }
+
+    #[test]
+    fn identical_paths_keep_enumeration_order() {
+        assert_eq!(order(b"/a/z\0/a/a\0/a/z\0", 3), (1, vec![1, 0, 2]));
+        assert_eq!(
+            order("/한글/z\0/한글/7\0/한글/a\0".as_bytes(), 3),
+            (1, vec![1, 2, 0])
+        );
+    }
+
+    #[test]
+    fn unsupported_batches_leave_destination_untouched() {
+        for names in [
+            "/a\0/b",
+            "/a\0\0",
+            "/a\0/b\0/c\0",
+            "/a\0",
+            "/한글/가\0/한글/a\0",
+            "/한글/a\0/다른/b\0",
+            "/a\0/é\0",
+        ] {
+            assert_eq!(order(names.as_bytes(), 2), (0, vec![u32::MAX; 2]));
+        }
+        assert_eq!(order(b"/z\0", 0), (0, vec![]));
+    }
 }
