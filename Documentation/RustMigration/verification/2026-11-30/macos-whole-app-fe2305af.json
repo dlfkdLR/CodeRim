@@ -422,7 +422,96 @@
   "rawReports": {
     "whole-app-battery.json": "03ffd5b076993c16abc656f2126a73ba9062300dfb98fee578271a762ca45dd6",
     "whole-app-idle.json": "06f684c8dd3ac50ddbb9070506f54d96e0078ba3dbb90be96a2ec4932ebb8acd",
-    "whole-app-launch.json": "62efb3f1734e1a4251926cd91d828624127f125e701613a522ed8711c43a9465"
+    "whole-app-launch.json": "62efb3f1734e1a4251926cd91d828624127f125e701613a522ed8711c43a9465",
+    "whole-app-residency.json": "f883c5f080966a4013b0d153c9156da0f2d7bc78c131444506c58cae7e0aa05c",
+    "whole-app-residency.py": "81944113d2b5d5caba5553b7fe91dd81c1c89adb1d0b09b0902b9b5690410b79"
   },
-  "limits": "The observed whole-device capacity draw includes operating system, other apps and compilers. It does not establish a battery-life improvement. The reopened-profile launch median and resident byte count were higher for this candidate."
+  "limits": "Whole-device capacity measurements include the operating system, other apps and compilers. The reopened-profile timing and resident-byte result depend on run and observation method.",
+  "reopenedFollowup": {
+    "procedure": "Same two verified copies per run, unlocked Apple Silicon desktop. A resident CoreGraphics observer sampled the first visible layer-25 window. Alternated nine pairs of fresh and reopened test profiles. The first pair on newly copied binaries is shown separately. At 30s from spawn on three reopens per side, process counters were read before vmmap was attached. Jobs and system paging continued on this host.",
+    "firstPairMs": {
+      "public": {
+        "new": 10540.35,
+        "reopen": 1554.34
+      },
+      "candidate": {
+        "new": 3627.64,
+        "reopen": 460.09
+      }
+    },
+    "eightPairMedianMs": {
+      "public": {
+        "new": 788.9400834974367,
+        "reopen": 538.771645493398
+      },
+      "candidate": {
+        "new": 562.6033539956552,
+        "reopen": 489.19420849415474
+      }
+    },
+    "pairedReopensFasterForCandidate": 5,
+    "memoryMedianBytes": {
+      "public": {
+        "resident_bytes": 23068672,
+        "footprint_bytes": 21332856,
+        "peak_footprint_bytes": 21922680
+      },
+      "candidate": {
+        "resident_bytes": 22593536,
+        "footprint_bytes": 20415304,
+        "peak_footprint_bytes": 20874056
+      }
+    },
+    "memoryRuns": [
+      {
+        "pairIndex": 1,
+        "side": "candidate",
+        "visibleMs": 563.58,
+        "residentBytes": 28377088,
+        "footprintBytes": 20415304,
+        "vmmapTextRegion": "__TEXT                             1.3G   181.4M      16K       0K       0K       0K       0K     1083"
+      },
+      {
+        "pairIndex": 1,
+        "side": "public",
+        "visibleMs": 1087.03,
+        "residentBytes": 18415616,
+        "footprintBytes": 21513176,
+        "vmmapTextRegion": "__TEXT                             1.3G   156.7M     160K       0K       0K       0K       0K     1083"
+      },
+      {
+        "pairIndex": 4,
+        "side": "public",
+        "visibleMs": 527.73,
+        "residentBytes": 23068672,
+        "footprintBytes": 21332832,
+        "vmmapTextRegion": "__TEXT                             1.3G   139.9M       0K       0K       0K       0K       0K     1083"
+      },
+      {
+        "pairIndex": 4,
+        "side": "candidate",
+        "visibleMs": 578.96,
+        "residentBytes": 22544384,
+        "footprintBytes": 20448072,
+        "vmmapTextRegion": "__TEXT                             1.3G   142.4M       0K       0K       0K       0K       0K     1083"
+      },
+      {
+        "pairIndex": 7,
+        "side": "candidate",
+        "visibleMs": 387.83,
+        "residentBytes": 22593536,
+        "footprintBytes": 20267848,
+        "vmmapTextRegion": "__TEXT                             1.3G   162.2M       0K       0K       0K       0K       0K     1083"
+      },
+      {
+        "pairIndex": 7,
+        "side": "public",
+        "visibleMs": 694.11,
+        "residentBytes": 27328512,
+        "footprintBytes": 21332856,
+        "vmmapTextRegion": "__TEXT                             1.3G   209.2M       0K       0K       0K       0K       0K     1083"
+      }
+    ],
+    "interpretation": "The earlier relative increases in reopened launch and RSS changed direction in this separate run. The physical footprint was lower in both observations. Shared mapped pages and competing work varied, so these runs do not establish a stable RSS or reopen-time advantage."
+  }
 }
