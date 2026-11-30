@@ -26,6 +26,22 @@ function sameSnapshot(previous, next, snapshotEquality) {
   }
   return JSON.stringify({ ...previous, generatedAt: 0 }) === JSON.stringify({ ...next, generatedAt: 0 });
 }
+function providerCatalogChanged(before, after) {
+  if (Array.isArray(before)) {
+    let changed = before.length !== after.length;
+    let index = 0;
+    for (const provider of before) {
+      if (typeof provider?.id !== 'string' || typeof provider.name !== 'string') break;
+      if (!changed && (provider.id !== after[index].id || provider.name !== after[index].name)) changed = true;
+      index++;
+    }
+    if (index === before.length) return changed;
+  }
+  // Restored rows can lack the array or contain unusual members. Keep the
+  // release's projection and its errors before replacing any stored snapshot.
+  const catalog = providers => JSON.stringify(providers.map(p => [p.id, p.name]));
+  return catalog(before) !== catalog(after);
+}
 // Actions shared with the default Worker's Rust device_report export.
 const REPORT_CONTENT = 1, REPORT_DEADLINE = 2, REPORT_TICK = 4;
 function deviceReport(changed, received, seen, previousWindow, nextWindow, now) {
@@ -323,7 +339,8 @@ export class Relay {
       const plan = this.deviceReport?.(changed, device.receivedAt, lastSeen, previousWindow, onlineWindow, now)
         ?? deviceReport(changed, device.receivedAt, lastSeen, previousWindow, onlineWindow, now);
       if (plan & REPORT_CONTENT) {
-        const previousProviders = device.snapshot?.providers ?? [];
+        const previousProviders = device.snapshot == null ? [] : device.snapshot.providers;
+        const catalogChanged = providerCatalogChanged(previousProviders, next.providers);
         // Written with the content it numbers, so it costs no extra row write.
         if (needsValidation) {
           device.seq = this.contentSequence(session.owner) + 1;
@@ -334,9 +351,6 @@ export class Relay {
         }
         device.snapshot = next; device.receivedAt = now; device.onlineWindow = onlineWindow;
         store.saveDevice(session.owner, device);
-        // The new report has already been sanitized: both catalog fields are strings.
-        const catalogChanged = previousProviders.length !== next.providers.length
-          || !previousProviders.every((p, index) => p.id === next.providers[index].id && p.name === next.providers[index].name);
         if (catalogChanged
             || eligibleProviders(device, user.preferences).length < 2) {
           this.settlePickers(session.owner, { deviceID: device.id, context: catalogChanged && previousProviders.length > 0 ? device.id : false });
