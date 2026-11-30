@@ -126,6 +126,36 @@ internal static class Program
     [DllImport("shell32.dll", ExactSpelling = true)]
     private static extern int SHQueryUserNotificationState(out int state);
 
+    [DllImport("user32.dll", ExactSpelling = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetForegroundWindow(nint window);
+
+    [DllImport("user32.dll", ExactSpelling = true, CharSet = CharSet.Unicode)]
+    private static extern int GetClassNameW(nint window, System.Text.StringBuilder name, int capacity);
+
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [DllImport("kernel32.dll", ExactSpelling = true)]
+    private static extern Microsoft.Win32.SafeHandles.SafeProcessHandle OpenProcess(uint access, int inherit, uint id);
+
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [DllImport("kernel32.dll", ExactSpelling = true, CharSet = CharSet.Unicode)]
+    private static extern int GetApplicationUserModelId(Microsoft.Win32.SafeHandles.SafeProcessHandle process,
+        ref uint capacity, System.Text.StringBuilder identifier);
+
+    private static object ForegroundOwner()
+    {
+        var window = GetForegroundWindow();
+        if (GetWindowThreadProcessId(window, out var pid) == 0) return new { present = false };
+        var windowClass = new System.Text.StringBuilder(256);
+        GetClassNameW(window, windowClass, windowClass.Capacity);
+        using var process = OpenProcess(0x1000, 0, pid); // PROCESS_QUERY_LIMITED_INFORMATION
+        var app = new System.Text.StringBuilder(512);
+        uint count = (uint)app.Capacity;
+        int result = process.IsInvalid ? -1 : GetApplicationUserModelId(process, ref count, app);
+        return new { owner = WindowOwner(window), windowClass = windowClass.ToString(),
+            application = result == 0 ? app.ToString() : null, applicationResult = result };
+    }
+
     private static object TopLevelShellControl()
     {
         // Use a real, visible top-level Win32 window and its own low icon ID. The
@@ -137,11 +167,16 @@ internal static class Program
         {
             UpdateWindow(window);
             Application.DoEvents();
+            var beforeActivation = ForegroundOwner();
+            bool activated = SetForegroundWindow(window);
+            Application.DoEvents();
+            var afterActivation = ForegroundOwner();
             var result = SHQueryUserNotificationState(out int state);
             var iconId = new ShellIconId { Size = (uint)Marshal.SizeOf<ShellIconId>(), Window = window, Id = 1 };
             return new { registration = ShellControl(iconId, callbacks: true), notificationResult = result,
                 notificationState = state, remoteSession = GetSystemMetrics(0x1000) != 0,
-                foreground = WindowOwner(GetForegroundWindow()), ownForeground = GetForegroundWindow() == window };
+                foreground = WindowOwner(GetForegroundWindow()), ownForeground = GetForegroundWindow() == window,
+                beforeActivation, activated, afterActivation };
         }
         finally { DestroyWindow(window); }
     }
