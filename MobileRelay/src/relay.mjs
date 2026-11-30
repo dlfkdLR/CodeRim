@@ -521,10 +521,9 @@ export class Relay {
     const scope = owner || null;
     const joined = this.starterSettlement && this.largeStarterScope === scope;
     const starters = joined ? this.store.starterSessions(owner) : this.store.starters(owner);
-    if (this.starterSettlement) {
-      if (starters.length >= 4) this.largeStarterScope = scope;
-      else if (joined) this.largeStarterScope = undefined;
-    }
+    // A write can change later logins through SQLite triggers. Avoid prefetching
+    // repeatedly for a scope that sends or retires registrations on every pass.
+    if (joined) this.largeStarterScope = undefined;
     const writes = this.store.writes;
     for (const starter of starters) {
       const useJoined = joined && this.store.writes === writes;
@@ -569,6 +568,9 @@ export class Relay {
           return settleStarter(this.store, starter, now, result, this.starterSettlement);
         } catch { return settleStarter(this.store, starter, now, { status: 0 }, this.starterSettlement); }
       })());
+    }
+    if (this.starterSettlement && starters.length >= 4 && this.store.writes === writes) {
+      this.largeStarterScope = scope;
     }
     return Math.min(due, ...await Promise.all(starts));
   }
