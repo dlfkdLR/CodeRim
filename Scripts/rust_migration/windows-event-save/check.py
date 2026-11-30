@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from session_writer import compare_session_writes
 import platform
 import sqlite3
 import statistics
@@ -58,6 +59,7 @@ def main():
         work = Path(temp)
         bins = {"release": build(work, "release", args.reference_source.resolve(), None),
                 "managed": build(work, "managed", ROOT, None), "rust": build(work, "rust", ROOT, library)}
+        session_writes = compare_session_writes(work, bins, library, contents)
         receipts = {}
         scenarios = [
             ("merge", ""), ("rebuild", ""), ("corrupt", "UPDATE events SET input=-901,output=-7"),
@@ -111,7 +113,7 @@ def main():
                                      for k in ("ns", "allocation")} for key, values in data.items()}})
         args.output.write_text(json.dumps({"arch": platform.machine(), "system": platform.system(),
             "librarySha256": hashlib.sha256(library.read_bytes()).hexdigest(),
-            "comparisons": receipts, "timings": summary}, indent=2) + "\n")
+            "comparisons": receipts, "timings": summary, "sessionWrites": session_writes}, indent=2) + "\n")
         print(f"{len(receipts)} durable write and rollback comparisons across three builds. Eight timed workloads.")
 
 

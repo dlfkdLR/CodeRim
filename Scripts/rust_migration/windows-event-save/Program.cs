@@ -6,6 +6,16 @@ using CodeRim.Core.Services;
 using Microsoft.Data.Sqlite;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+if (args[1] == "session-writer-identity")
+{
+    Console.WriteLine(JsonSerializer.Serialize(SessionWriteContract.Identity(args[0])));
+    return;
+}
+if (args[1] is "session-case" or "session-cost")
+{
+    Console.WriteLine(JsonSerializer.Serialize(SessionWriteContract.Run(args)));
+    return;
+}
 var database = args[0];
 var ledger = new UsageRepository(database);
 var operation = args[1];
