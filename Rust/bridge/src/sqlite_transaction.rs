@@ -60,8 +60,16 @@ impl Connection {
         &self,
         change: impl FnOnce() -> Result<(), E>,
     ) -> Result<(), E> {
+        self.transaction(c"BEGIN IMMEDIATE", change)
+    }
+
+    pub(super) fn transaction<E: From<Failure>>(
+        &self,
+        begin: &'static CStr,
+        change: impl FnOnce() -> Result<(), E>,
+    ) -> Result<(), E> {
         // A failed BEGIN must never roll back a transaction belonging to the caller.
-        self.execute(c"BEGIN IMMEDIATE")?;
+        self.execute(begin)?;
         let result = change().and_then(|()| self.execute(c"COMMIT").map_err(E::from));
         if result.is_err() {
             let _ = self.execute(c"ROLLBACK");

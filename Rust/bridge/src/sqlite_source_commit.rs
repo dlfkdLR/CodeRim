@@ -600,7 +600,7 @@ fn stored_epoch(query: &Statement<'_>, column: i32) -> i64 {
         .unwrap_or(0)
 }
 
-/// Read both values from the collector's open deferred transaction. An absent row,
+/// Read both values in the collector's deferred transaction. An absent row,
 /// a NULL value and a malformed number retain the original defaults. Swift parses
 /// the cutoff so restored timestamps retain its exact TimeInterval grammar.
 ///
@@ -626,7 +626,7 @@ pub unsafe extern "C" fn cr_read_import_policy(
     // Prepare fresh statements: SQLite authorizers and connection limits may
     // change between reads, and a schema probe could consume a pending interrupt.
     let connection = CommitCache::new(db);
-    let mut read = || -> Result<()> {
+    let read = || -> Result<()> {
         {
             let q = Statement::new(
                 &connection,
@@ -645,7 +645,7 @@ pub unsafe extern "C" fn cr_read_import_policy(
         *epoch = if q.step()? { stored_epoch(&q, 0) } else { 0 };
         Ok(())
     };
-    match read() {
+    match connection.db.transaction(c"BEGIN DEFERRED", read) {
         Ok(()) => 0,
         Err(Error::Sql(Failure::Statement(message))) => {
             unsafe { report(context, message.as_ptr()) };

@@ -1311,42 +1311,42 @@ actor SQLiteDatabase {
     }
 
     func importPolicy() throws -> ImportPolicy {
+        #if CODERIM_RUST_ACCOUNTING
+        guard let connection else { throw SQLiteDatabaseError.statement("database is closed") }
+        struct Read {
+            var cutoff: Date?
+            var message = "Unable to read import policy"
+        }
+        var read = Read()
+        var epoch: Int64 = 0
+        let status = withUnsafeMutablePointer(to: &read) { context in
+            cr_read_import_policy(UnsafeMutableRawPointer(connection.rawValue),
+                &epoch, context, { raw, bytes, count in
+                    guard let raw, let bytes else { return }
+                    let text = String(decoding: UnsafeBufferPointer(start: bytes, count: count), as: UTF8.self)
+                    raw.assumingMemoryBound(to: Read.self).pointee.cutoff = TimeInterval(text).map(Date.init(timeIntervalSince1970:))
+                }, { raw, message in
+                    guard let raw, let message else { return }
+                    raw.assumingMemoryBound(to: Read.self).pointee.message = String(cString: message)
+                })
+        }
+        if status == 2 { throw SQLiteDatabaseError.step(read.message) }
+        guard status == 0 else { throw SQLiteDatabaseError.statement(read.message) }
+        return ImportPolicy(cutoff: read.cutoff, dataEpoch: epoch)
+        #else
         try execute("BEGIN DEFERRED")
         do {
-            #if CODERIM_RUST_ACCOUNTING
-            guard let connection else { throw SQLiteDatabaseError.statement("database is closed") }
-            struct Read {
-                var cutoff: Date?
-                var message = "Unable to read import policy"
-            }
-            var read = Read()
-            var epoch: Int64 = 0
-            let status = withUnsafeMutablePointer(to: &read) { context in
-                cr_read_import_policy(UnsafeMutableRawPointer(connection.rawValue),
-                    &epoch, context, { raw, bytes, count in
-                        guard let raw, let bytes else { return }
-                        let text = String(decoding: UnsafeBufferPointer(start: bytes, count: count), as: UTF8.self)
-                        raw.assumingMemoryBound(to: Read.self).pointee.cutoff = TimeInterval(text).map(Date.init(timeIntervalSince1970:))
-                    }, { raw, message in
-                        guard let raw, let message else { return }
-                        raw.assumingMemoryBound(to: Read.self).pointee.message = String(cString: message)
-                    })
-            }
-            if status == 2 { throw SQLiteDatabaseError.step(read.message) }
-            guard status == 0 else { throw SQLiteDatabaseError.statement(read.message) }
-            let policy = ImportPolicy(cutoff: read.cutoff, dataEpoch: epoch)
-            #else
             let policy = ImportPolicy(
                 cutoff: try importCutoffWithinTransaction(),
                 dataEpoch: try dataEpochWithinTransaction()
             )
-            #endif
             try execute("COMMIT")
             return policy
         } catch {
             try? execute("ROLLBACK")
             throw error
         }
+        #endif
     }
 
     private func importCutoffWithinTransaction() throws -> Date? {

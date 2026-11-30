@@ -24,7 +24,7 @@ typedef struct {
 typedef struct cr_commit_cache cr_commit_cache;
 /* Use a separate initially NULL slot per connection and dispose it before close. */
 void cr_dispose_source_commit_cache(cr_commit_cache **cache);
-/* Read the import cutoff and epoch inside the caller's deferred read transaction.
+/* Read the import cutoff and epoch in a deferred transaction on the caller's connection.
    The cutoff callback borrows the original SQLite UTF-8 bytes. Return 0 on
    success, 1 on prepare failure, 2 on step failure, or 7 for an invalid call. */
 int32_t cr_read_import_policy(void *db, int64_t *epoch,
