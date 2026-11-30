@@ -185,6 +185,21 @@ final class CodexActivityTests: XCTestCase {
         XCTAssertEqual(after.first?.since, before.first?.since)
     }
 
+    func testArchivedParentWithNulSuffixRetainsTheOriginalNavigationID() throws {
+        try addSpawnMetadata()
+        let parent = "11111111-1111-1111-1111-111111111111"
+        let originalID = parent + "\u{0}from-backup"
+        let child = "22222222-2222-2222-2222-222222222222"
+        try thread(parent, body: "", name: "Archived parent")
+        try execute("UPDATE threads SET archived = 1 WHERE id = '\(parent)'")
+        try thread(child, body: "", name: "")
+        try setSpawn(child, parent: originalID)
+        let rows = CodexStore.threads(in: store, limit: 1)
+        XCTAssertEqual(rows.map(\.id), [child])
+        XCTAssertEqual(rows.first?.parentThread, .init(id: originalID, title: "Task 11111111"))
+    }
+
+
     func testMissingParentIsIdentifiedWithoutLeakingRawPromptAsTitle() throws {
         try addSpawnMetadata()
         let child = "22222222-2222-2222-2222-222222222222"
