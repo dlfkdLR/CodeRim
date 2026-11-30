@@ -50,9 +50,14 @@ with tempfile.TemporaryDirectory(prefix="coderim-installed-cli-") as directory:
     assert json.loads(typed.stdout)["generatedAt"] == "2026-01-02T03:04:05+00:00"
     direct = run(alone, *args)
     assert (direct.returncode, direct.stdout, direct.stderr) == (0, typed.stdout, b"")
-    # Punctuation in an extension name is reserved for the typed compatibility reader.
+    # Ordinary punctuated fields are omitted by the standalone projection.
     snapshot.write_text(json.dumps({"schemaVersion": 1, "generatedAt": "2026-01-02T03:04:05-00:00",
                                     "providers": [], "fixture-extension": True}), encoding="utf-8")
+    direct = run(alone, *args)
+    assert (direct.returncode, direct.stdout, direct.stderr) == (0, typed.stdout, b"")
+    # An alternate case of a known field still exercises the installed private reader.
+    snapshot.write_text(json.dumps({"schemaVersion": 1, "generatedAt": "2026-01-02T03:04:05-00:00",
+                                    "providers": [], "SchemaVersion": 33}), encoding="utf-8")
     handed_off = run(installed, *args)
     assert (handed_off.returncode, handed_off.stdout, handed_off.stderr) == (0, typed.stdout, b"")
     for command, data, stdout in [
