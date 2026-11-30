@@ -1,0 +1,513 @@
+{
+  "subject": "macOS update availability, replacement identity and restart recovery",
+  "reference": "v2.1.41",
+  "previous": "7a62aed8",
+  "updaterProduct": "62c75ae4",
+  "recoveryProduct": "3ef7e73c",
+  "tests": "41f69e8b",
+  "platforms": [
+    "Apple Silicon arm64 native",
+    "x86_64 translated on the same Mac"
+  ],
+  "boundaries": "Rust reads the borrowed Foundation Info dictionary, tests the two genuine CFBoolean flags, zero numeric expiration and key presence, reads executable identity, and retains modal/user intent. Foundation URL keeps the released parsing behavior. Sparkle owns signature checks, installation and its native user driver.",
+  "differential": {
+    "swiftCases": 107520,
+    "swiftAccepted": 1659,
+    "swiftDigest": "ac14fd679309ced45a15da2136bd8a43af30ce44c9c4ce74729bde5e8291f61d",
+    "bundleCases": 360,
+    "bundleAccepted": 16,
+    "bundleNotLoadable": 0,
+    "bundleDigest": "e00d5686851033f32d5abed6d31fb18b068a69d52dd6477e79e248f95fd82416",
+    "executables": [
+      "arm64-public",
+      "arm64-previous",
+      "arm64-candidate",
+      "x86_64-public",
+      "x86_64-previous",
+      "x86_64-candidate"
+    ],
+    "cpuMedianNanoseconds": {
+      "arm64-candidate": {
+        "missing-signature.app": 710.8,
+        "typical-undisturbed.app": 1863.0,
+        "normal.app": 1267.2
+      },
+      "arm64-previous": {
+        "missing-signature.app": 2422.8,
+        "typical-undisturbed.app": 10371.0,
+        "normal.app": 2894.4
+      },
+      "arm64-public": {
+        "missing-signature.app": 2486.4,
+        "typical-undisturbed.app": 10302.0,
+        "normal.app": 2830.0
+      },
+      "x86_64-candidate": {
+        "typical-undisturbed.app": 2957.0,
+        "missing-signature.app": 1010.8,
+        "normal.app": 2075.6
+      },
+      "x86_64-previous": {
+        "typical-undisturbed.app": 16451.0,
+        "normal.app": 4761.6,
+        "missing-signature.app": 3959.6
+      },
+      "x86_64-public": {
+        "typical-undisturbed.app": 16943.0,
+        "normal.app": 4732.0,
+        "missing-signature.app": 4104.8
+      }
+    }
+  },
+  "methodCost": "Five randomized fresh release processes per version, fixture and architecture. Each process reported nine process CPU intervals, with 2500 checks for normal/rejected bundles, 1000 for a bundle with 60 unrelated properties. Results are median nanoseconds per eligibility check; outside startup, download, or signature verification.",
+  "appkit": {
+    "executables": [
+      "arm64-public",
+      "arm64-previous",
+      "arm64-candidate",
+      "x86_64-public",
+      "x86_64-previous",
+      "x86_64-candidate"
+    ],
+    "identical": true,
+    "observations": {
+      "identity": {
+        "automatic": false,
+        "available": true,
+        "copiedNewInode": true,
+        "danglingIsNil": true,
+        "directoryIsNil": true,
+        "initial": false,
+        "linkToOriginal": true,
+        "missingIsNil": true,
+        "missingPending": false,
+        "original": true,
+        "recovered": true,
+        "replacedPending": true,
+        "restored": true,
+        "started": true
+      },
+      "labels": [
+        [
+          "A newer version was downloaded but can't replace CodeRim while it is running. Restarting applies it. You can keep using this version until then.",
+          "Later",
+          "Restart CodeRim to finish updating",
+          "Restart Now"
+        ],
+        [
+          "A newer version was downloaded but can't replace CodeRim while it is running. Restarting applies it. You can keep using this version until then.",
+          "Later",
+          "Restart CodeRim to finish updating",
+          "Restart Now"
+        ],
+        [
+          "A newer version was downloaded but can't replace CodeRim while it is running. Restarting applies it. You can keep using this version until then.",
+          "Later",
+          "Restart CodeRim to finish updating",
+          "Restart Now"
+        ],
+        [
+          "A newer version was downloaded but can't replace CodeRim while it is running. Restarting applies it. You can keep using this version until then.",
+          "Later",
+          "Restart CodeRim to finish updating",
+          "Restart Now"
+        ]
+      ],
+      "nestedDispatched": true,
+      "observations": {
+        "afterFinish": 0,
+        "backgroundFailure": 0,
+        "controlledManualChecks": 8,
+        "differentDomain": 0,
+        "repeated-4002": 0,
+        "repeated-4003": 0,
+        "repeated-4004": 0,
+        "repeated-4005": 0,
+        "repeated-4006": 0,
+        "staleNestedCheck": 1,
+        "userFailure-4002": 0,
+        "userFailure-4003": 1,
+        "userFailure-4004": 1,
+        "userFailure-4005": 1,
+        "userFailure-4006": 0,
+        "userWithoutReplacement": 0
+      }
+    },
+    "method": "Signed disposable bundles with loopback feed and automatic checks disabled. Started the true Sparkle updater and compared real executable inode changes, absent/dangling paths, restored file and same-file symlink. The UI displayed actual AppKit recovery alerts. A test controller then received manual requests and returned deterministic results through the production delegate methods. No download or install."
+  },
+  "independent": {
+    "updater": {
+      "product": "62c75ae43933be14ab912bbb8453aa785f7b0a2a",
+      "packet": "85f06526cbcbcedd855c594c16011ed209ef7e25d78350549c043ee7a15575f1",
+      "boundFiles": [
+        "Rust/bridge/include/coderim_updater.h",
+        "Rust/bridge/include/module.modulemap",
+        "Rust/bridge/src/lib.rs",
+        "Rust/bridge/src/macos_updater.rs",
+        "Scripts/rust_migration/restart-contract/check.py",
+        "Sources/CodeRim/Services/UpdateService.swift"
+      ],
+      "architectures": [
+        "Apple Silicon arm64",
+        "x86_64 via Rosetta"
+      ],
+      "observations": {
+        "approved": 27,
+        "calls": 5263,
+        "decisionHash": "10745820519208024391",
+        "bundles": 340,
+        "allowedBundles": 74,
+        "unreadableBundles": 0,
+        "bundleHash": "e92fc52cdb3a50ea57e951d3d59c84d680b6e05bc6d83ee2c4152d2a49f07da0",
+        "stateStepsPerArchitecture": {
+          "arm64": "runtime 2187500",
+          "x86_64": "runtime 2187500"
+        }
+      },
+      "realAbi": "84 file identities matched, 4860 config combinations matched, 12 validated feeds",
+      "method": "Built the released, preceding and candidate UpdateService.swift directly for both ISAs, with Sparkle linked in each executable. Created 340 isolated XML and binary Info.plists; verified every file hash after all reads. Combined independent Foundation feed/key Unicode, NSNumber/CFBoolean, NSDecimalNumber, invalid values and properness candidates, and ran seven-step nested request/finish/prompt sequences from all four states on the main actor. ASan Objective-C C-ABI consumer checked store widths, raw null parameters under documented contracts, Unicode file names, sparse files over 4 GiB, nanosecond-only identity, negative timestamps, directories, FIFO, hardlinks, file- and directory-symlinks, link loops, moved/unlinked-open and closed descriptors. Actual Sparkle callbacks/GUI are separate parent tests; this review made no network requests or installations.",
+      "driverSha256": {
+        "Probe.swift": "a8583db84bf5bf14b5d6f1f5e88539dce522ee5360208f5ed0676fbf40438fef",
+        "abi.m": "1c6d1913d2351349aaa0f32794c7c90f511d34d873f155ce907d0590eeaee800",
+        "plist.py": "3de45a869acdce823301b531f13f3654f682d318cb8cc92ae3d42fa2e9f70cf8",
+        "abi.py": "d61077261d87d734ed0334a7281e6cf944d90b4de6532989aa11530c9a4a1de2",
+        "build.py": "75a92c83aeaa6e934a005eecbf1a54d9ef1b12c4851d0e93c9cf3826816f7c71"
+      }
+    },
+    "restart": {
+      "product": "3ef7e73c670abd6f956db36907ee67f10a380a40",
+      "previous": "62c75ae43933be14ab912bbb8453aa785f7b0a2a",
+      "packet": "2fa21507de31fc7670a30d009e3d02b53cc03e9ee446e58d096aa1ee97a8a9fb",
+      "boundFile": "Rust/cli/src/restart.rs",
+      "sourceSha256": "46034a287f9bf485d612459bd368d3323838b45449752f1c1a8b6cfb6e2c1630",
+      "interception": "Only absolute /usr/bin/open was replaced in isolated copies. Each process used the original alias dispatch and wait/kqueue, the real system monotonic clock and one synthetic enclosing app per version and ISA. The mock recorded argv and accepted delivery per successful invocation. No LaunchServices service was called.",
+      "scope": "Only a failed first attempt whose stderr ends in ASCII space then -600, optional one period and ASCII trailing whitespace, receives one retry after 200ms. Locale and arbitrary preceding raw bytes are deliberately not parsed; this is a numeric suffix classifier, not an authenticated error domain. The always-live original parent retains a single open at the 60-second deadline. Successful captured stdout/stderr are not forwarded. A signalled first process maps to status 1. The published helper targets the enclosing app via canonical current_exe, not a caller argument.",
+      "direct": {
+        "before": {
+          "cases": 34,
+          "calls": 34,
+          "successfulDeliveries": 4,
+          "maxSuccessfulDeliveriesPerRun": 1,
+          "deadlines": [
+            [
+              "arm64",
+              60.251,
+              1
+            ],
+            [
+              "x86_64",
+              60.568,
+              1
+            ]
+          ]
+        },
+        "fixed": {
+          "cases": 34,
+          "calls": 46,
+          "successfulDeliveries": 10,
+          "maxSuccessfulDeliveriesPerRun": 1,
+          "deadlines": [
+            [
+              "arm64",
+              60.194,
+              1
+            ],
+            [
+              "x86_64",
+              60.637,
+              1
+            ]
+          ]
+        }
+      },
+      "actualParentAndInvalidArguments": [
+        {
+          "source": "before",
+          "arch": "arm64",
+          "realParentExit": [
+            [
+              0,
+              73230476732000,
+              [
+                "/Users/dlfkd/Developer/CodeRim-rust-migration-evidence-20261126/macos-updater-runtime-evidence/restart-fix/peer/before/arm64/Open 대화 Ω -600.app"
+              ],
+              false
+            ]
+          ],
+          "invalidArgCases": 6,
+          "outsideBundleExit": 66
+        },
+        {
+          "source": "before",
+          "arch": "x86_64",
+          "realParentExit": [
+            [
+              0,
+              73231022037041,
+              [
+                "/Users/dlfkd/Developer/CodeRim-rust-migration-evidence-20261126/macos-updater-runtime-evidence/restart-fix/peer/before/x86_64/Open 대화 Ω -600.app"
+              ],
+              false
+            ]
+          ],
+          "invalidArgCases": 6,
+          "outsideBundleExit": 66
+        },
+        {
+          "source": "fixed",
+          "arch": "arm64",
+          "realParentExit": [
+            [
+              0,
+              73231787238541,
+              [
+                "/Users/dlfkd/Developer/CodeRim-rust-migration-evidence-20261126/macos-updater-runtime-evidence/restart-fix/peer/fixed/arm64/Open 대화 Ω -600.app"
+              ],
+              false
+            ],
+            [
+              1,
+              73232014467291,
+              [
+                "/Users/dlfkd/Developer/CodeRim-rust-migration-evidence-20261126/macos-updater-runtime-evidence/restart-fix/peer/fixed/arm64/Open 대화 Ω -600.app"
+              ],
+              true
+            ]
+          ],
+          "invalidArgCases": 6,
+          "outsideBundleExit": 66
+        },
+        {
+          "source": "fixed",
+          "arch": "x86_64",
+          "realParentExit": [
+            [
+              0,
+              73232573679791,
+              [
+                "/Users/dlfkd/Developer/CodeRim-rust-migration-evidence-20261126/macos-updater-runtime-evidence/restart-fix/peer/fixed/x86_64/Open 대화 Ω -600.app"
+              ],
+              false
+            ],
+            [
+              1,
+              73232812100458,
+              [
+                "/Users/dlfkd/Developer/CodeRim-rust-migration-evidence-20261126/macos-updater-runtime-evidence/restart-fix/peer/fixed/x86_64/Open 대화 Ω -600.app"
+              ],
+              true
+            ]
+          ],
+          "invalidArgCases": 6,
+          "outsideBundleExit": 66
+        }
+      ],
+      "resultsSha256": "f62c06d7c9b3e795b4d9b939f8d60886751980d928a6b54ec745c4451c6baff5",
+      "reviewDriverHashes": {
+        "review.py": "92bee6018d7c84a1241415ce44e14750a8fad1ca4d8f445e9c79d136cb920149",
+        "extras.py": "62fbbf3f791b4ad5c7bd1b72e4f7c994fb524cd0c5cce9f7669218587d95fbe4"
+      },
+      "physicalIntel": false,
+      "realLaunchServices": "separate parent-owned exercise"
+    }
+  },
+  "updateRestart": {
+    "cause": "An automatic LaunchServices reopen may address the just-exited old process. Rosetta produced _LSOpenURLsWithCompletionHandler() failed with error -600 after graceful exit, with body and bundle unchanged. The signed helper retries this single failure once after 200ms. A vetoed parent at the 60s deadline uses the previous one-open behavior. The approved legacy rename timeout is handled by a separate command.",
+    "firstPublishedContractFailure": {
+      "case": "rust",
+      "error": "Timed out waiting for reopened.json"
+    },
+    "controlledTrialsBefore": {
+      "count": 24,
+      "byResult": {
+        "launched": 23,
+        "None": 1
+      },
+      "failed": [
+        {
+          "arch": "x86_64",
+          "mode": "graceful",
+          "side": "rust",
+          "event": null,
+          "stderr": "_LSOpenURLsWithCompletionHandler() failed with error -600.\n"
+        }
+      ]
+    },
+    "controlledTrialsAfter": {
+      "count": 32,
+      "byResult": {
+        "launched": 32
+      },
+      "modes": [
+        "graceful",
+        "kill"
+      ]
+    },
+    "openUnderRealLaunchServices": [
+      {
+        "arch": "arm64",
+        "results": [
+          {
+            "case": "published",
+            "callback": "sh",
+            "launchServicesEvent": "launched",
+            "observedWaitChildren": 4,
+            "waitChildNames": [
+              "(sleep)",
+              "sleep"
+            ],
+            "secondsToReopen": 0.2515
+          },
+          {
+            "case": "rust",
+            "callback": "CodeRimRestart",
+            "launchServicesEvent": "launched",
+            "observedWaitChildren": 0,
+            "waitChildNames": [],
+            "secondsToReopen": 0.1008
+          },
+          {
+            "case": "rapid-exit",
+            "callback": "CodeRimRestart",
+            "launchServicesEvent": "launched",
+            "observedWaitChildren": 0,
+            "waitChildNames": [],
+            "secondsToReopen": 0.0926
+          },
+          {
+            "case": "rolled-back-bundle",
+            "callback": "sh",
+            "launchServicesEvent": "launched",
+            "observedWaitChildren": 5,
+            "waitChildNames": [
+              "(sleep)",
+              "sleep"
+            ],
+            "secondsToReopen": 0.195
+          }
+        ]
+      },
+      {
+        "arch": "x86_64",
+        "results": [
+          {
+            "case": "published",
+            "callback": "sh",
+            "launchServicesEvent": "launched",
+            "observedWaitChildren": 5,
+            "waitChildNames": [
+              "(bash)",
+              "(sleep)",
+              "kill",
+              "sh",
+              "sleep"
+            ],
+            "secondsToReopen": 0.3361
+          },
+          {
+            "case": "rust",
+            "callback": "CodeRimRestart",
+            "launchServicesEvent": "launched",
+            "observedWaitChildren": 0,
+            "waitChildNames": [],
+            "secondsToReopen": 0.1694
+          },
+          {
+            "case": "rapid-exit",
+            "callback": "CodeRimRestart",
+            "launchServicesEvent": "launched",
+            "observedWaitChildren": 0,
+            "waitChildNames": [],
+            "secondsToReopen": 0.3327
+          },
+          {
+            "case": "rolled-back-bundle",
+            "callback": "sh",
+            "launchServicesEvent": "launched",
+            "observedWaitChildren": 6,
+            "waitChildNames": [
+              "(bash)",
+              "(kill)",
+              "(sleep)",
+              "sleep"
+            ],
+            "secondsToReopen": 0.1797
+          },
+          {
+            "case": "published-veto-through-timeout",
+            "callback": "sh",
+            "launchServicesEvent": "reopen-running",
+            "observedWaitChildren": 7,
+            "waitChildNames": [
+              "(bash)",
+              "(kill)",
+              "(sleep)",
+              "sleep"
+            ],
+            "secondsToReopen": 74.2363
+          },
+          {
+            "case": "veto-through-timeout",
+            "callback": "CodeRimRestart",
+            "launchServicesEvent": "reopen-running",
+            "observedWaitChildren": 0,
+            "waitChildNames": [],
+            "secondsToReopen": 61.6983
+          }
+        ]
+      }
+    ]
+  },
+  "testsLocal": {
+    "XCTest": 11,
+    "RustBridge": 97,
+    "RustCLI": 3,
+    "cargoFmtAndClippy": "passed"
+  },
+  "integratedPackage": {
+    "revision": "adb4ab40",
+    "signature": "ad hoc, codesign --verify --deep --strict",
+    "macosExecutableSHA256": "5c9dbb95a0f1c8267c0f60ef19f8b6c0e51fbb25db197f8b032509a5fc56adbf",
+    "restartCompanionSHA256": "26f93e34c40d5dafd7a3f1fea9e15d2ecdf104cee279b08837f2555c1d9206c2",
+    "architectures": [
+      "arm64",
+      "x86_64"
+    ]
+  },
+  "limits": "No physical Intel Mac or certificate-backed feed installation. Eligibility/alert/relaunch tests do not measure whole-application speed, battery or network performance.",
+  "harness": [
+    {
+      "run_id": "run-2950ef32497d4a88b17533ae523c190c",
+      "decision": "INCONCLUSIVE",
+      "missing_evidence": [
+        "baseline not passing",
+        "candidate check unavailable",
+        "independent code review missing/stale"
+      ]
+    },
+    {
+      "run_id": "run-fe03268fef1c40259f68f1f37dfc4274",
+      "decision": "INCONCLUSIVE",
+      "missing_evidence": [
+        "baseline not passing",
+        "candidate check unavailable",
+        "independent code review missing/stale"
+      ]
+    }
+  ],
+  "rawSHA256": {
+    "Events.swift": "8198f08f8ef23979adc2b854bc70e61780579f619ee51857e58507ea2f071c31",
+    "events.py": "64ca2b98a3fce312bd4c311ee9502b9d2c6fe9f362f825258e42e6c313e34b87",
+    "comparisons.json": "7458e86b7666dcce26b1738f98a948a600060e3ecf1df9d8637ca4379d72b653",
+    "costs.jsonl": "b7ca2861de6a5229dd6ff71f3c83731a91cfb0ba8bc4530785408a04837990f2",
+    "events.json": "9f40d6c5b5dfd02c7507dd3c5443c5e0d576fe429449f923b001cb7bf2533611",
+    "product.patch": "b676c089fa32cb742b3a6817cbac6b08b145c20e5dade0284a0adc7317a0e90c",
+    "independent.json": "5305d7b7274475af48b81be29b35af4ff875fbde71d357d5cdb7aea8f48fd8ec",
+    "restart-investigation.json": "5425d6fdd14c5d7d903806e5b7c322c534ecca6cc46683454d4d3360f1d2c7bf",
+    "restart-fixed-trials.json": "8c2a80bd069e7a8de67b6162fbc01bfa4dfe6593604f767b1874152f9e5192b8",
+    "restart-fix/product.patch": "82a2833ee7cac69b0363d5e92393f7b50193be47dd8e8d5521773d81c56cf347",
+    "restart-fix/independent.json": "342dfeaeaffcc3b9965dfa2f5e1ce51c70252862493ea82efe051853df1b0526",
+    "restart-fix/arm64.json": "b0c8119d9fe6e7444b92dae22d23bb5692f8eaaf12a0d0546fb73e0a01f6f11b",
+    "restart-fix/x86_64.json": "99f9e37daf173f0624374dd958f9640a8e5e3662fe929f1ed7159c77310c1712"
+  }
+}
