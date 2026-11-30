@@ -80,11 +80,21 @@ if CommandLine.arguments.count == 5 {
     }
     return values
   }
+  let formatter = DateFormatter()
+  formatter.locale = Locale(identifier: "en_US_POSIX")
+  formatter.timeZone = TimeZone(identifier: "UTC")
+  formatter.dateFormat = "EEE MMM d HH:mm:ss yyyy"
+  let processStart = ProcessLiveness.startTime(pid: getpid())!
+  let liveStart = formatter.string(from: processStart)
+  let recycledStart = formatter.string(from: processStart.addingTimeInterval(-310))
   var outputs = [[[String: Any]]]()
   for step in steps {
     let url = root.appendingPathComponent(step.path ?? "unused")
     let bytes = Data(
-      (step.text ?? "").replacingOccurrences(of: "__PID__", with: String(getpid())).utf8)
+      (step.text ?? "")
+        .replacingOccurrences(of: "__PID__", with: String(getpid()))
+        .replacingOccurrences(of: "__PROCESS_START__", with: liveStart)
+        .replacingOccurrences(of: "__RECYCLED_START__", with: recycledStart).utf8)
     switch step.kind {
     case "write", "replace", "append":
       try manager.createDirectory(

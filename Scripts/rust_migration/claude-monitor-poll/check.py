@@ -221,6 +221,32 @@ def fixtures():
     return steps
 
 
+def registry_fixtures():
+    # Only the fixture's own live process may be referenced in an on-disk record.
+    steps = []
+    base = {
+        "pid": "__PID__", "cwd": "/fixture/é", "statusUpdatedAt": 2_000_000_000_000,
+        "waitingFor": "first", "needs": "second",
+    }
+
+    def write(**changes):
+        text = json.dumps(base | changes, ensure_ascii=False).replace('"__PID__"', "__PID__")
+        steps.append({"kind": "replace", "path": "sessions/fixture.json", "text": text})
+
+    for tempo in [None, "blocked", "active", "idle", "other"]:
+        for status in [None, "idle", "waiting", "busy", "other"]:
+            for entrypoint in [None, "local-agent", "claude-desktop", "claude-desktop-3p", "claude-vscode"]:
+                write(tempo=tempo, status=status, entrypoint=entrypoint)
+    for cwd in ["/", "/fixture/", "/fixture/e\u0301", "x" * 4096, "x" * 4097, "x\0y", "", 1]:
+        for name in [None, "", "표시"]:
+            write(cwd=cwd, name=name, status="busy")
+    for start in ["__PROCESS_START__", "__RECYCLED_START__"]:
+        write(procStart=start, status="busy", sessionId="registry-probe")
+    write(status="busy", startedAt=1, procStart="__PROCESS_START__")
+    write(status="waiting", entrypoint="claude-vscode", needs="한글", waitingFor=None)
+    return steps
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", type=Path, required=True)
@@ -237,7 +263,8 @@ def main():
             label: build(work / label, label, args.arch, args.archive.resolve())
             for label in ("release", "previous", "native", "swift")
         }
-        steps = fixtures()
+        original_steps = fixtures()
+        steps = original_steps + registry_fixtures()
         plan = work / "steps.json"
         plan.write_text(json.dumps(steps))
         runs = {
@@ -259,7 +286,9 @@ def main():
         assert any(row["name"] == "child" for row in exp[50]) and all(
             row["name"] != "child" for row in exp[52]
         )
-        assert not exp[-5] and exp[-1][0]["state"] == "busy"
+        assert not exp[len(original_steps) - 5] and exp[len(original_steps) - 1][0]["state"] == "busy"
+        assert exp[-4][0]["state"] == "busy" and not exp[-3] and not exp[-2]
+        assert exp[-1][0]["state"] == "waiting" and exp[-1][0]["waiting"] == "한글"
         digest = hashlib.sha256(json.dumps(exp, sort_keys=True).encode()).hexdigest()
         print(
             args.arch,
