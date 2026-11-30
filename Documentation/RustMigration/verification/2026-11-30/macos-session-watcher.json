@@ -1,0 +1,366 @@
+{
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "341bc971",
+  "product": "35046559",
+  "formatOnly": "d7edf738",
+  "integratedPackage": "7670dc4e",
+  "scope": "macOS FSEvents filter for registered usage source directories. Known ASCII roots use the Rust component comparison; Unicode preserves Swift path equality. Native FSEvents stream start, stop and recovery flags remain part of the same watcher.",
+  "method": "Swift host with the unmodified released and previous watcher and the source-built Rust candidate on the same Apple Silicon Mac. Intel measurements use Rosetta.",
+  "host": {
+    "arm64": {
+      "comparisons": 17325,
+      "resultSha256": "9f25c630431152311eec3decaea41b5bc3cae3d71c42e091530b9c74e34238e0",
+      "cpuMedianNsPublicPreviousCandidate": {
+        "within": [
+          9242.5,
+          9311.25,
+          3848.75
+        ],
+        "unrelated": [
+          9711.25,
+          9463.75,
+          9177.5
+        ],
+        "recovery": [
+          6.25,
+          7.5,
+          5.0
+        ],
+        "source": [
+          10165.0,
+          10343.75,
+          4986.25
+        ]
+      },
+      "nativeEvents": [
+        [
+          "create",
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        [
+          "alias",
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ],
+        [
+          "irrelevant",
+          [
+            2,
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ],
+        [
+          "delete",
+          [
+            2,
+            2,
+            2
+          ],
+          [
+            3,
+            3,
+            3
+          ]
+        ]
+      ],
+      "independentPredicates": {
+        "entries": 63196,
+        "accepted": 39151,
+        "digest": "d2d1437e9daee588b600b7ef42db9148f28a561f40ecc3502e76b0089af9be4c"
+      },
+      "independentLive": {
+        "liveWorkspace": {
+          "created": [
+            true,
+            true,
+            true
+          ],
+          "modified": [
+            true,
+            true,
+            true
+          ],
+          "siblingIgnored": [
+            false,
+            false,
+            false
+          ],
+          "removeExisting": [
+            true,
+            true,
+            true
+          ],
+          "stop": [
+            {
+              "count": 4,
+              "stopped": true
+            },
+            {
+              "count": 4,
+              "stopped": true
+            },
+            {
+              "count": 4,
+              "stopped": true
+            }
+          ],
+          "afterStopWriteNoFurtherOutput": true
+        },
+        "livePrivateVar": {
+          "created": [
+            true,
+            true,
+            true
+          ],
+          "modified": [
+            true,
+            true,
+            true
+          ],
+          "siblingIgnored": [
+            false,
+            false,
+            false
+          ],
+          "removeExisting": [
+            false,
+            false,
+            false
+          ],
+          "stop": [
+            {
+              "count": 2,
+              "stopped": true
+            },
+            {
+              "count": 2,
+              "stopped": true
+            },
+            {
+              "count": 2,
+              "stopped": true
+            }
+          ],
+          "afterStopWriteNoFurtherOutput": true
+        }
+      }
+    },
+    "x86_64": {
+      "comparisons": 17325,
+      "resultSha256": "9f25c630431152311eec3decaea41b5bc3cae3d71c42e091530b9c74e34238e0",
+      "cpuMedianNsPublicPreviousCandidate": {
+        "within": [
+          15661.25,
+          15581.25,
+          6573.75
+        ],
+        "unrelated": [
+          14387.5,
+          14282.5,
+          13885.0
+        ],
+        "recovery": [
+          17.5,
+          16.25,
+          12.5
+        ],
+        "source": [
+          13476.25,
+          13988.75,
+          6011.25
+        ]
+      },
+      "nativeEvents": [
+        [
+          "create",
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        [
+          "alias",
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ],
+        [
+          "irrelevant",
+          [
+            2,
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ],
+        [
+          "delete",
+          [
+            2,
+            2,
+            2
+          ],
+          [
+            3,
+            3,
+            3
+          ]
+        ]
+      ],
+      "independentPredicates": {
+        "entries": 63196,
+        "accepted": 39151,
+        "digest": "d2d1437e9daee588b600b7ef42db9148f28a561f40ecc3502e76b0089af9be4c"
+      },
+      "independentLive": {
+        "liveWorkspace": {
+          "created": [
+            true,
+            true,
+            true
+          ],
+          "modified": [
+            true,
+            true,
+            true
+          ],
+          "siblingIgnored": [
+            false,
+            false,
+            false
+          ],
+          "removeExisting": [
+            true,
+            true,
+            true
+          ],
+          "stop": [
+            {
+              "count": 3,
+              "stopped": true
+            },
+            {
+              "count": 3,
+              "stopped": true
+            },
+            {
+              "count": 3,
+              "stopped": true
+            }
+          ],
+          "afterStopWriteNoFurtherOutput": true
+        },
+        "livePrivateVar": {
+          "created": [
+            true,
+            true,
+            true
+          ],
+          "modified": [
+            true,
+            true,
+            true
+          ],
+          "siblingIgnored": [
+            false,
+            false,
+            false
+          ],
+          "removeExisting": [
+            false,
+            false,
+            false
+          ],
+          "stop": [
+            {
+              "count": 2,
+              "stopped": true
+            },
+            {
+              "count": 2,
+              "stopped": true
+            },
+            {
+              "count": 2,
+              "stopped": true
+            }
+          ],
+          "afterStopWriteNoFurtherOutput": true
+        }
+      }
+    }
+  },
+  "independent": {
+    "product": "350465591c391272a0bd8930b1b85ed2db0e5989",
+    "reportSha256": "22df07d10b2c4ab7e6b8977e43b35474178accc591e4e95fafdd508e5cea0a54"
+  },
+  "package": {
+    "machO": "597530931185c2c56ae9dfe95cf2e1f246e5df1b0bae6fa6668c5c82128f1c91",
+    "slices": [
+      "arm64",
+      "x86_64"
+    ],
+    "export": "cr_watch_path",
+    "deepStrictCodeSign": true,
+    "nativeXCTest": 4
+  },
+  "harness": {
+    "initialPacket": "29847c660d133e3c883c99fc1d35c2de582ad18800a83d34d083c9a49cd2101a",
+    "formatOnlyPacket": "95faa063c741db7ecddc13509b37247230c9d996a783d6de34be5b6345fcb8b0",
+    "decision": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "physicalAliasDeletion": {
+    "observed": "An actual removal flag arrives as /private/var/... for a root configured as /var/.... Foundation retains the physical prefix after unlink. The released watcher, previous revision and tested candidate all suppress the notification. Creating or changing a still-present file delivers immediately. Removing an ordinary workspace file delivers immediately.",
+    "traceFlags": [
+      103168,
+      104192
+    ],
+    "peerObservationSeconds": 4,
+    "scope": "This receipt records the behavior of 35046559 and 7670dc4e."
+  }
+}
