@@ -33,14 +33,15 @@ test('a delayed launch reply targets the attempt and token that were submitted',
   assert.equal(store.starter(sent.session), undefined);
 });
 
-test('a bulk starter pass sees a login changed by an earlier row mutation', async t => {
+test('a restored owner index keeps a bulk starter pass in the original mutation order', async t => {
   const sql = nodeSQL();
   t.after(() => sql.close());
   const store = new Store(sql);
   const relay = new Relay({store, now:() => now});
   relay.starterPlan = wasmStarterPlan(exports);
   relay.starterSettlement = wasmStarterSettlement(exports);
-  for (let i = 0; i < 5; i++) {
+  sql.exec('DROP INDEX starters_owner; CREATE INDEX restored_order ON starters(owner,session)');
+  for (let i = 4; i >= 0; i--) {
     store.run('INSERT INTO sessions VALUES (?,?,?,?)', 'phone-'+i, 'account', 'mobile', now + 1000);
     store.saveStarter({session:'phone-'+i, owner:'account', data:{}});
   }
