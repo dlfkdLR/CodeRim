@@ -36,7 +36,7 @@ function project(plan, devices) {
 }
 
 export function wasmProviderUnion(getExports) {
-  let lengths, input, winners, collect, cached;
+  let memory, address, lengths, input, winners, collect, cached;
   return (owner, devices) => {
     if (cached && cached.owner !== owner) cached = undefined;
     let count = 0;
@@ -53,13 +53,16 @@ export function wasmProviderUnion(getExports) {
       return result;
     }
     cached = undefined;
-    if (!input) {
-      const {memory, provider_union_buffer, provider_union} = getExports();
-      const address = provider_union_buffer();
+    if (!memory) {
+      const exports = getExports();
+      memory = exports.memory;
+      address = exports.provider_union_buffer();
+      collect = exports.provider_union;
+    }
+    if (input?.buffer !== memory.buffer) {
       lengths = new Uint16Array(memory.buffer, address, 16);
       input = new Uint16Array(memory.buffer, address + 32, capacity);
       winners = new Uint16Array(memory.buffer, address + 32 + capacity * 2, capacity);
-      collect = provider_union;
     }
     const ids = new Array(count), slots = new Map(), uniqueIDs = [];
     let index = 0;
