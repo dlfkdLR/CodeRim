@@ -1,0 +1,544 @@
+{
+  "sourceCommits": {
+    "standalone": "66595a7c63cd790b29b776ef78409ab0e3a22d31",
+    "selection": "63bf84eec68adf9468fd422ba0970025023409e6",
+    "changingOfficialLogin": "4c7c24953232d137147639b171d327518ce93517",
+    "pipeProbe": "c746f6ce17ec1ca4f4bff24f6248e7947df735b8"
+  },
+  "localMacOSArm64": {
+    "publicCLIAndApprovedDifferences": {
+      "sha256": "bf55ff19bb1c8d70dd046a335a7ea45267ce4060a6b38c7fff1791b6b8339039",
+      "result": {
+        "completed": true,
+        "candidateSha256": "46a9ce0d07aac50e92560a3087cf2fcff83d3376fa7cf1e48929ca82486ad1b1",
+        "oracleSha256": "3431eca53719e077784f6aa71d2c7fbaff5d5a6dc9cce3dc70b5e2b054159455",
+        "cases": 65,
+        "commands": 130,
+        "approvedMalformedCases": 4,
+        "resultDigest": "12834a0fd55002867c63a6af4946f939c6acf5a47e03f1e9b02dc6a33d9e80cb",
+        "splitPipeCases": 6,
+        "loadedWindowsModules": null,
+        "platform": "posix",
+        "startup": {
+          "claude-session-start": {
+            "milliseconds": {
+              "public": [
+                30.623292,
+                30.5925,
+                30.134208,
+                30.949709,
+                30.556166,
+                29.986833,
+                30.026292,
+                28.1315,
+                28.802584,
+                28.20425,
+                31.01175,
+                29.826375
+              ],
+              "candidate": [
+                2.7105,
+                2.093333,
+                2.599167,
+                2.210459,
+                2.611334,
+                2.24175,
+                2.390583,
+                2.106584,
+                2.481,
+                2.238625,
+                2.498375,
+                2.313
+              ]
+            },
+            "median": {
+              "public": 30.08025,
+              "candidate": 2.3517915
+            }
+          },
+          "claude-status": {
+            "milliseconds": {
+              "public": [
+                32.498834,
+                30.623792,
+                31.199042,
+                29.940166,
+                32.963792,
+                32.887542,
+                33.320709,
+                31.020625,
+                30.729542,
+                31.23825,
+                30.343791,
+                31.145833
+              ],
+              "candidate": [
+                2.402833,
+                2.043167,
+                2.413333,
+                2.181875,
+                2.46275,
+                2.43425,
+                2.659583,
+                2.20425,
+                2.663,
+                2.144166,
+                2.489,
+                2.192959
+              ]
+            },
+            "median": {
+              "public": 31.1724375,
+              "candidate": 2.4080830000000004
+            }
+          }
+        }
+      }
+    },
+    "independentCLI": {
+      "sha256": "5a2cd26329433a33a54c74e09190b7f53c9d3abf87467958c8cd0bde7417a8b2",
+      "result": {
+        "product": "66595a7c63cd790b29b776ef78409ab0e3a22d31",
+        "sourceSha256": {
+          "Rust/windows-cli/Cargo.toml": "5129da26d955906fdf7332c04bd81d47a82b58356f4e3d68d5b56c0dba964ca2",
+          "Rust/windows-cli/src/hook_input.rs": "5cb25a5f0a14cc1b0b578bb3469c8220e0b3fd5d8306605742648aa47537577f",
+          "Rust/windows-cli/src/main.rs": "a4416335e69b60cfffcb6bcb8b0bda207032082cbf59e7bb73df501026f3dc49",
+          "Rust/windows-cli/src/system.rs": "75b1f4c5e48698e66dc1a1d8eb34ece2bda617a812c19a41c443cda419f70d0d"
+        },
+        "managedPublicThenManagedPreviousThenRust": [
+          "3431eca53719e077784f6aa71d2c7fbaff5d5a6dc9cce3dc70b5e2b054159455",
+          "3431eca53719e077784f6aa71d2c7fbaff5d5a6dc9cce3dc70b5e2b054159455",
+          "4b639a63af429f5880d231b58de402cf642265c8327c75b244e4e5f7d9476f51"
+        ],
+        "inputs": 159,
+        "matchedCompleteCLIInvocationsPerVariant": 318,
+        "splitStdinInvocationsPerVariant": 29,
+        "commandDigest": "5c887f7244a3e52697c271bf2a4f89b3e13eb33937ded4f33f405998305c1203",
+        "fragmentedDigest": "af0f15bfb26fa0f962982ea114d98d8c1b8cea525427b1b2ba5723c2bdd92e66",
+        "approvedInvalidSelectedString": [
+          1,
+          "Unable to read valid CodeRim data."
+        ],
+        "coverage": "Actual subprocess commands claude-status and claude-session-start in separately isolated empty Claude and CodeRim data paths. Checked every stdout/stderr byte and exit code, escaped and repeated selected keys, skipped fields, 15-digit numeric rounding around half boundaries, negative zero, tiny/oversized values, BOMs and incremental UTF-8/16/32 decoding, depth and 524,288 UTF-16-unit boundaries, invalid options, and unchanged empty directories.",
+        "scope": "Local macOS arm64 .NET host and Rust executable. Windows filesystem, PE loader, native console, and remote CI are separate evidence. No real accounts or restricted credential data used.",
+        "drivers": {
+          "check.py": "3c1a170a389b0a33fed9b024146a5bf61fa98cf45a2569ecfaed94bac37063c9",
+          "split.py": "a623ce948bd2152f786684c0657d39a0acecbfcc8a8dc335ca5c3a7f57804129"
+        }
+      }
+    },
+    "independentSelection": {
+      "sha256": "37f61ec0145b3f6799b0a4bc0bea6a54952977fc8493d178ca7343316e7421da",
+      "result": {
+        "cases": 73,
+        "callsToSyntheticOfficial": 61,
+        "ordinaryInvocations": 70,
+        "raceProcesses": 3,
+        "caseNames": [
+          "empty claude-session-start",
+          "empty claude-status",
+          "no-bound",
+          "register",
+          "write",
+          "identity0claude-status",
+          "identity0claude-session-start",
+          "identity1claude-status",
+          "identity1claude-session-start",
+          "identity2claude-status",
+          "identity2claude-session-start",
+          "identity3claude-status",
+          "identity3claude-session-start",
+          "identity4claude-status",
+          "identity4claude-session-start",
+          "identity5claude-status",
+          "identity5claude-session-start",
+          "identity6claude-status",
+          "identity6claude-session-start",
+          "identity7claude-status",
+          "identity7claude-session-start",
+          "identity8claude-status",
+          "identity8claude-session-start",
+          "identity9claude-status",
+          "identity9claude-session-start",
+          "identity10claude-status",
+          "identity10claude-session-start",
+          "process-denied",
+          "inclusive 16384",
+          "exclusive 16385",
+          "bad input",
+          "locked",
+          "UTF16 length 128",
+          "UTF16 length 129",
+          "UTF16 length 0",
+          "switch mid-quota",
+          "A stale",
+          "B cannot adopt A",
+          "B after old register",
+          "B register",
+          "B quota",
+          "removed while registering",
+          "cleared",
+          "restored exact original A",
+          "accounts record rotates under stable selection",
+          "bad generation",
+          "new gen excludes A old marker",
+          "parallel register 4",
+          "parallel register 1",
+          "parallel register 2",
+          "parallel register 0",
+          "parallel register 5",
+          "parallel register 3",
+          "parallel register 6",
+          "parallel register 7",
+          "parallel register 8",
+          "parallel register 9",
+          "parallel register 10",
+          "parallel register 11",
+          "parallel publish 2",
+          "parallel publish 6",
+          "parallel publish 4",
+          "parallel publish 5",
+          "parallel publish 7",
+          "parallel publish 1",
+          "parallel publish 3",
+          "parallel publish 0",
+          "parallel publish 9",
+          "parallel publish 11",
+          "parallel publish 8",
+          "parallel publish 10",
+          "invalid destination retains prior copy",
+          "successful recovery"
+        ],
+        "sandboxPolicy": "macOS sandbox-exec denied all reads/writes below an explicitly synthetic outside store, and a separate cat verified the denial. Hook and stub ran under that profile. Calls to the official stub were counted, including zero calls without valid selection/registration.",
+        "returnedDisplay": "Published status and no-write paths retain formatted quota stdout.",
+        "restoreSemantics": "A full original vault generation restored byte-for-byte allowed its old A session only after official A identity matched. Re-selecting A with different selected-entry ciphertext rejected the old marker.",
+        "nativeWindows": "not executed by this reviewer; WPF, DPAPI, Win32 share/reparse semantics and on-device launching require hosted Windows results.",
+        "limitations": "Selection files in this test are opaque synthetic bytes. The QA executable emits only the official auth status payload for fictitious accounts.",
+        "product": "63bf84eec68adf9468fd422ba0970025023409e6",
+        "packet": "e87878b319c3e6b178b1da351d57616cdedcdfb344fa24185ecf2949e62e3e79",
+        "cliSha256": "2B23A25C6991A47F41E29250F73DFEABD2AD2FC2C5B8F897466CDA8EC9A940F7",
+        "reviewerDriverSha256": "1D55E54BAB24F59B0D067D4C62F3F096E3F593BE36573E585C80575AF68DF6BB"
+      }
+    },
+    "independentOfficialChange": {
+      "sha256": "fbd9d8846be7c810319fbbc84ce4fc17efdc67a1ce2015ab8df9378a64e9adc0",
+      "result": {
+        "product": "4c7c24953232d137147639b171d327518ce93517",
+        "parentReview": "37f61ec0145b3f6799b0a4bc0bea6a54952977fc8493d178ca7343316e7421da",
+        "platform": "macOS ARM64; standalone Rust executable, sandbox-denied synthetic outside storage",
+        "case": [
+          {
+            "first": "A",
+            "second": "B",
+            "firstStatusFinishedBeforeSecondInput": true,
+            "officialHookCalls": 2,
+            "registered": false,
+            "quotasPublished": false
+          },
+          {
+            "first": "B",
+            "second": "A",
+            "firstStatusFinishedBeforeSecondInput": true,
+            "officialHookCalls": 1,
+            "registered": false,
+            "quotasPublished": false
+          },
+          {
+            "first": "A",
+            "second": "A",
+            "firstStatusFinishedBeforeSecondInput": true,
+            "officialHookCalls": 2,
+            "registered": true,
+            "quotasPublished": true
+          },
+          {
+            "first": "B",
+            "second": "B",
+            "firstStatusFinishedBeforeSecondInput": true,
+            "officialHookCalls": 1,
+            "registered": false,
+            "quotasPublished": false
+          }
+        ],
+        "cliSha256": "46A9CE0D07AAC50E92560A3087CF2FCFF83D3376FA7CF1E48929CA82486AD1B1",
+        "driver": "F31BC83EFC92993B6DF5DAE2642B894AE543CAFD84D698C6F3336BD7B76A6B26"
+      }
+    }
+  },
+  "Windows": {
+    "run": 46364810666,
+    "integratedGitHead": "65245319aeca270f46501bab75b006a9a48285bd",
+    "builtNativeCliAndWpfDpapi": true,
+    "sourceReceiptSha256": "87f172096414be5f256549d8c366b8bbb7b8289c38d8a53f5a452ab2b0f56171",
+    "platforms": {
+      "x64": {
+        "archive": {
+          "id": 15352265967,
+          "name": "windows-x64-owned-hooks",
+          "digest": "sha256:15047bebfd96b3d0412e53b032dbbfbfcb37dcb663fe8e257f61c630d83f66e9",
+          "size_in_bytes": 604
+        },
+        "sha256": "b66a8260895e564287b145dca2133e3cc3b802d5ee3cd9475196b982c19493a2",
+        "result": {
+          "completed": true,
+          "platform": "nt",
+          "cliSha256": "DE8B2C12BB29CEFA720CD87236A0ABBB38D78E51DFCCCE418473E98F321DB82A",
+          "actualWpfDpapi": true,
+          "cases": {
+            "no-selection": [
+              0,
+              "5 hours 17%"
+            ],
+            "status-before-session": [
+              0,
+              "5 hours 17%"
+            ],
+            "session-A": [
+              0,
+              ""
+            ],
+            "first-publish": [
+              0,
+              "5 hours 17%"
+            ],
+            "unverified-0": [
+              0,
+              "5 hours 17%"
+            ],
+            "unverified-start-0": [
+              0,
+              ""
+            ],
+            "unverified-1": [
+              0,
+              "5 hours 17%"
+            ],
+            "unverified-start-1": [
+              0,
+              ""
+            ],
+            "unverified-2": [
+              0,
+              "5 hours 17%"
+            ],
+            "unverified-start-2": [
+              0,
+              ""
+            ],
+            "unverified-3": [
+              0,
+              "5 hours 17%"
+            ],
+            "unverified-start-3": [
+              0,
+              ""
+            ],
+            "unverified-4": [
+              0,
+              "5 hours 17%"
+            ],
+            "unverified-start-4": [
+              0,
+              ""
+            ],
+            "unverified-5": [
+              0,
+              "5 hours 17%"
+            ],
+            "unverified-start-5": [
+              0,
+              ""
+            ],
+            "input-error": [
+              1,
+              ""
+            ],
+            "switch-during-status": [
+              0,
+              "5 hours 17%"
+            ],
+            "A-not-rebound": [
+              0,
+              ""
+            ],
+            "A-not-assigned-to-B": [
+              0,
+              "5 hours 17%"
+            ],
+            "switch-during-session": [
+              0,
+              ""
+            ],
+            "aborted-registration": [
+              0,
+              "5 hours 17%"
+            ],
+            "old-selection-generation": [
+              0,
+              "5 hours 17%"
+            ],
+            "session-B": [
+              0,
+              ""
+            ],
+            "failed-publication": [
+              1,
+              ""
+            ],
+            "retry": [
+              0,
+              "5 hours 82%"
+            ],
+            "live-target-retains-quota": [
+              1,
+              ""
+            ],
+            "released-target-retries": [
+              0,
+              "5 hours 17%"
+            ],
+            "removed": [
+              0,
+              "5 hours 17%"
+            ]
+          }
+        }
+      },
+      "arm64": {
+        "archive": {
+          "id": 15352675018,
+          "name": "windows-arm64-owned-hooks",
+          "digest": "sha256:9da7f24cb27fe8dd4f1f88cf13e688dd4ddebc93b38941740073c6fce4e6a772",
+          "size_in_bytes": 608
+        },
+        "sha256": "8bdb1ad887772fba7e3e0d41f7c191cba5fdba980ad94976d6b3780b97b5608e",
+        "result": {
+          "completed": true,
+          "platform": "nt",
+          "cliSha256": "8350547D49F9BF9908B2A27FF53C0070FAE8E8B444A89AB3CC411C4562E53849",
+          "actualWpfDpapi": true,
+          "cases": {
+            "no-selection": [
+              0,
+              "5 hours 17%"
+            ],
+            "status-before-session": [
+              0,
+              "5 hours 17%"
+            ],
+            "session-A": [
+              0,
+              ""
+            ],
+            "first-publish": [
+              0,
+              "5 hours 17%"
+            ],
+            "unverified-0": [
+              0,
+              "5 hours 17%"
+            ],
+            "unverified-start-0": [
+              0,
+              ""
+            ],
+            "unverified-1": [
+              0,
+              "5 hours 17%"
+            ],
+            "unverified-start-1": [
+              0,
+              ""
+            ],
+            "unverified-2": [
+              0,
+              "5 hours 17%"
+            ],
+            "unverified-start-2": [
+              0,
+              ""
+            ],
+            "unverified-3": [
+              0,
+              "5 hours 17%"
+            ],
+            "unverified-start-3": [
+              0,
+              ""
+            ],
+            "unverified-4": [
+              0,
+              "5 hours 17%"
+            ],
+            "unverified-start-4": [
+              0,
+              ""
+            ],
+            "unverified-5": [
+              0,
+              "5 hours 17%"
+            ],
+            "unverified-start-5": [
+              0,
+              ""
+            ],
+            "input-error": [
+              1,
+              ""
+            ],
+            "switch-during-status": [
+              0,
+              "5 hours 17%"
+            ],
+            "A-not-rebound": [
+              0,
+              ""
+            ],
+            "A-not-assigned-to-B": [
+              0,
+              "5 hours 17%"
+            ],
+            "switch-during-session": [
+              0,
+              ""
+            ],
+            "aborted-registration": [
+              0,
+              "5 hours 17%"
+            ],
+            "old-selection-generation": [
+              0,
+              "5 hours 17%"
+            ],
+            "session-B": [
+              0,
+              ""
+            ],
+            "failed-publication": [
+              1,
+              ""
+            ],
+            "retry": [
+              0,
+              "5 hours 82%"
+            ],
+            "live-target-retains-quota": [
+              1,
+              ""
+            ],
+            "released-target-retries": [
+              0,
+              "5 hours 17%"
+            ],
+            "removed": [
+              0,
+              "5 hours 17%"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "formalSelectionPacket": "e87878b319c3e6b178b1da351d57616cdedcdfb344fa24185ecf2949e62e3e79",
+  "formalVerdict": "INCONCLUSIVE (test selector unsupported in this staging tree)"
+}
