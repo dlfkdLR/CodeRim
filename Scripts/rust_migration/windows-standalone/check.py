@@ -140,6 +140,28 @@ with private_fixture() as tmp:
             for fmt in ('json', 'text'):
                 compare(f'native cost history {cmd} {fmt}', [cmd, '--snapshot', cost_path,
                         '--format', fmt], native_env, native_cases)
+        extended = copy.deepcopy(cost_snapshot)
+        provider = extended['providers'][0]
+        provider['limits']['account'] = {'source': 'QA', 'label': 'SYNTHETIC_PRIVATE', 'futureRegion': 'test'}
+        for node in (provider, provider['localUsage'], provider['localUsage']['totals']['today'],
+                     provider['limits'], provider['limits']['windows'][0], provider['cachedLimits'],
+                     provider['limits']['costUsage'], provider['limits']['costUsage']['entries'][0]):
+            node['futureMetadata'] = {'notes': ['SYNTHETIC_PRIVATE', 1]}
+        sparse = copy.deepcopy(originals)
+        provider = sparse['providers'][0]
+        for key in ('updatedAt', 'message', 'plan', 'costUsage', 'state'):
+            provider['limits'].pop(key, None)
+        provider['limits']['windows'] = [{'name': 'Window', 'id': 'window'}]
+        provider['localUsage']['totals']['today'] = {}
+        for name, fixture_data in [('nested-fields', extended), ('sparse-records', sparse)]:
+            file = data / (name + '.json')
+            file.write_text(json.dumps(fixture_data), encoding='utf8')
+            for command in ('usage', 'limits', 'tokens'):
+                for fmt in ('json', 'text'):
+                    argv = [command, '--snapshot', file, '--format', fmt]
+                    compare(f'native {name} {command} {fmt}', argv, native_env, native_cases)
+                    code, stdout, stderr = execute(candidate, argv, native_env)
+                    assert code == 0 and not stderr and b'SYNTHETIC_PRIVATE' not in stdout
         # These exact values and their adjacent doubles must survive both readers.
         round_trip = copy.deepcopy(cost_snapshot)
         round_trip['providers'] = round_trip['providers'][:1]
@@ -315,6 +337,8 @@ with private_fixture() as tmp:
         ('native-root-extension',['tokens','--snapshot',data/'extra']),
         ('native-cost-history',['usage','--snapshot',cost_path,'--format','json']),
         ('native-display-account',['usage','--snapshot',data/'display-accounts.json','--format','json']),
+        ('native-nested-fields',['usage','--snapshot',data/'nested-fields.json','--format','json']),
+        ('native-sparse-records',['usage','--snapshot',data/'sparse-records.json','--format','json']),
         ('native-local-wall-clock',['tokens','--snapshot',data/'local-wall-clock']),
         ('typed-negative-zero-offset',['tokens','--snapshot',data/'negative-zero-offset'])]:
         samples={m:[] for m in ['legacy','rust']}

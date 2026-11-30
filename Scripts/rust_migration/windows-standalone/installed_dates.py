@@ -62,6 +62,17 @@ def corrected_release_bytes(released):
     return corrected
 
 
+sparse = json.loads(quota_source)
+sparse_reading = sparse["providers"][0]["limits"]
+for key in ("updatedAt", "costUsage", "plan", "message", "state"):
+    sparse_reading.pop(key, None)
+sparse_reading["windows"] = [{"id": "installed-fixture", "name": "Installed fixture"}]
+extended = json.loads(quota_source)
+extended_limits = extended["providers"][0]["limits"]
+for node in (extended["providers"][0], extended_limits, extended_limits["windows"][0],
+             extended_limits["costUsage"]["entries"][0]):
+    node["futureMetadata"] = {"notes": ["SYNTHETIC_PRIVATE", 1]}
+
 source_runtime = ".NET 10.0.12 source" if args.source_runtime_10_0_12 else "shipped MSI (.NET 10.0.15)"
 proof = {"reference": source_runtime, "executableSha256": hashlib.sha256(args.cli.read_bytes()).hexdigest(), "cases": {}}
 with tempfile.TemporaryDirectory(prefix="coderim-installed-dates-") as directory:
@@ -75,6 +86,8 @@ with tempfile.TemporaryDirectory(prefix="coderim-installed-dates-") as directory
             ("localMinute", source.replace(stamp, "2024-11-03T01:30"), "json"),
             ("localFraction", source.replace(stamp, "2024-03-10T02:30:00.1234567891234567"), "json"),
             ("typedNegativeZeroOffset", source.replace(stamp, "2026-01-02T03:04:05-00:00"), "json"),
+            ("nestedFields", json.dumps(extended, ensure_ascii=False), "json"),
+            ("sparseRecords", json.dumps(sparse, ensure_ascii=False), "json"),
             ("rootExtension", json.dumps(dict(json.loads(source), futureProperty=["fixture", 1]), ensure_ascii=False), "json"),
             ("creditHistory", quota_source, "json"),
             ("quotaText", quota_source, "text"),
@@ -94,6 +107,8 @@ with tempfile.TemporaryDirectory(prefix="coderim-installed-dates-") as directory
             if output_format == "json":
                 providers = json.loads(process.stdout)["providers"]
                 assert providers
+                if name == "nestedFields":
+                    assert b"SYNTHETIC_PRIVATE" not in process.stdout
                 if name == "creditHistory":
                     assert providers[0]["limits"]["costUsage"]["historyLabel"] == "fixture-credit"
             else:
