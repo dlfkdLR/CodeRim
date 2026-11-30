@@ -224,6 +224,19 @@
       },
       "total": 131080,
       "rustPercent": 22.311
+    },
+    "c7edb083": {
+      "lines": {
+        "Rust": 32034,
+        "JavaScript": 5629,
+        "Objective-C": 211,
+        "C++": 11,
+        "Swift": 49958,
+        "C#": 47211,
+        "XAML": 165
+      },
+      "total": 135219,
+      "rustPercent": 23.69
     }
   }
 }

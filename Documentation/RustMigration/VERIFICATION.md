@@ -12,7 +12,9 @@
 
 계정 연결 범위는 공식 로그인·API 키·CodeRim 자체 저장소다. Ollama 키의 공백 교체 입력은 기존 키를 보존한다. Relay 복원 후 기기 ID가 SQLite 행과 다를 때는 기존 기록을 보존하고 재페어링을 요구한다. 예전 이름의 Mac 앱은 재실행 승인 후 기존 프로세스가 60초 안에 종료되지 않으면 대기를 중단한다. Windows의 네 경계 숫자는 부동소수점 값을 정확히 왕복하며, 실제 공개 설치본과 이전 .NET 소스 재빌드의 차이를 별도로 기록했다. [Ollama 키](MAC_OLLAMA_KEY.md) · [Mac 앱 이름 변경](verification/2026-11-30/macos-legacy-rename.json) · [Windows 숫자](WINDOWS_COMPANION_NUMBERS.md)
 
-제품 소스의 언어별 집계와 실제로 검증한 기능 범위는 별도로 추적한다. `36170a20`에서 Rust는 23,110줄로 집계 대상 122,599줄의 18.850%였다. 아래 기록은 해당 시점의 커밋과 시험 조건을 기준으로 읽는다. [집계 경로와 기준 수치](verification/2026-11-26/production-source-lines.json)
+Windows에서는 공개판과 후보가 사용량 1,536건을 같은 화면에 표시했다. 30일 구간에서 막대를 선택한 뒤 창의 326,274픽셀을 비교해 x64와 ARM64 모두 차이가 없었다. x64는 실제 데스크톱에서도 일치했고 ARM64는 합성된 앱 창에서 확인했다. iPhone의 공급자 선택은 시뮬레이터 화면과 Relay에 저장한 요청 본문을 확인했다. [Windows 차트 화면 비교](verification/2026-11-30/windows-activity-period-buckets-native.json) · [Windows 사용량 복원·쓰기](verification/2026-11-30/windows-event-upsert-local.json) · [iPhone 공급자 선택](verification/2026-11-30/ios-preference-upload.json)
+
+제품 소스의 물리적 줄 수는 `c7edb083`에서 135,219줄이다. Rust는 32,034줄(23.690%), Swift는 49,958줄, C#은 47,211줄이다. 같은 범위에서 공개판은 총 88,673줄이었다. 이 집계에는 소스 내 테스트와 주석·빈 줄이 포함된다. 기능별 전환과 검증은 위 표의 실행 결과로 추적한다. [집계 범위와 버전별 수치](verification/2026-11-26/production-source-lines.json)
 
 ## First integrated candidate
 
