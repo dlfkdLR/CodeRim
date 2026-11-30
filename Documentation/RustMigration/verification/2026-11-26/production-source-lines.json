@@ -198,6 +198,19 @@
       },
       "total": 122599,
       "rustPercent": 18.85
+    },
+    "2bbc9105": {
+      "lines": {
+        "Rust": 26999,
+        "JavaScript": 5385,
+        "Objective-C": 211,
+        "C++": 11,
+        "Swift": 49184,
+        "C#": 46032,
+        "XAML": 165
+      },
+      "total": 127987,
+      "rustPercent": 21.095
     }
   }
 }
