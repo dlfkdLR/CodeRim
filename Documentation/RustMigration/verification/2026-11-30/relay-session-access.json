@@ -1,0 +1,250 @@
+{
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "0b0c9cd5a4708bfae8325669334db48351d5a7e7",
+  "product": "2a6088c91af4de6b55b1980cd72372c2b3d7310d",
+  "qa": "6a4955ec4362e60b62df4603f740b64be92cdd63",
+  "scope": "Rust handles admission, required roles, the strict 30-day renewal window, one-year issue and renewal expiry for CodeRim's own Relay sessions. Background activity and starter reads check validity without renewing. JavaScript owns the signed-in request, exact legacy error strings, token generation and digest, restored non-numeric SQLite values, SQL operations and transaction order. A mobile snapshot reuses the user row obtained synchronously in the same request.",
+  "behavior": {
+    "workerdScenariosPerVersion": 140,
+    "compared": [
+      "HTTP status and body",
+      "stored SQL rows",
+      "alarm scheduling",
+      "mock APNs",
+      "billed row reads and writes"
+    ],
+    "candidateComparedWithPrevious": "Identical observables for all 140 cases, same writes in each and no case used more reads. A normal authenticated mobile snapshot saves one SQL row read.",
+    "publicVsCandidateExceptBilledWork": [
+      "pair-conflict-near-renewal",
+      "pair-conflict-current",
+      "pair-conflict-delete"
+    ],
+    "restorePolicy": "When a restored desktop identity conflicts, the owner must pair it again. The original rows and expiry survive rejected renewal or writes.",
+    "directPolicy": {
+      "comparisons": 6624,
+      "renewed": 368,
+      "denied": 4944,
+      "checkedDesktop": 69,
+      "issueBoundaryBits": 8,
+      "unknownRawRoleDenials": 4
+    },
+    "disk": {
+      "versionSequences": [
+        [
+          "v2.1.41",
+          "v2.1.41",
+          "v2.1.41"
+        ],
+        [
+          "0b0c9cd5",
+          "0b0c9cd5",
+          "0b0c9cd5"
+        ],
+        [
+          "candidate",
+          "candidate",
+          "candidate"
+        ],
+        [
+          "v2.1.41",
+          "candidate",
+          "v2.1.41"
+        ],
+        [
+          "0b0c9cd5",
+          "candidate",
+          "0b0c9cd5"
+        ],
+        [
+          "candidate",
+          "0b0c9cd5",
+          "candidate"
+        ]
+      ],
+      "instances": 18,
+      "checks": [
+        "actual account issuance and desktop QR pairing",
+        "desktop snapshot and strict 30-day boundary",
+        "injected SQL abort during insert and renewal, retry",
+        "session and then account revocation",
+        "close actual workerd SQLite and inspect integrity and remaining rows before reopening"
+      ]
+    }
+  },
+  "quotaReplay": {
+    "source": "64 identical authenticated GETs, initial read count 590, synthetic daily read limit 1000. The notice in each response and the level after each request were checked against the rows actually used. Each delayed warning follows a lower read count, so wall time to a quota warning can change for the same incoming requests.",
+    "perVersion": {
+      "v2.1.41": {
+        "readsWrites": [
+          516,
+          10
+        ],
+        "finalReads": 1106,
+        "firstBusyRequest": 14,
+        "firstCriticalRequest": 39
+      },
+      "0b0c9cd5": {
+        "readsWrites": [
+          324,
+          10
+        ],
+        "finalReads": 914,
+        "firstBusyRequest": 22,
+        "firstCriticalRequest": 62
+      },
+      "candidate": {
+        "readsWrites": [
+          259,
+          8
+        ],
+        "finalReads": 849,
+        "firstBusyRequest": 28,
+        "firstCriticalRequest": null
+      }
+    }
+  },
+  "localTiming": {
+    "method": "macOS native workerd child CPU, 64 real Fetch calls per sample, two launch orders and eight measured triplets after warmup. Values are microseconds per request, except idle which is total CPU microseconds over 400 ms.",
+    "medians": {
+      "health": {
+        "public": 29.05,
+        "previous": 30.05,
+        "candidate": 31.29,
+        "pairs": 8,
+        "candidateSlowerThanPreviousPairs": 5
+      },
+      "mobileSnapshot": {
+        "public": 73.86,
+        "previous": 72.44,
+        "candidate": 69.13,
+        "pairs": 8,
+        "candidateSlowerThanPreviousPairs": 3
+      },
+      "renewBoundary": {
+        "public": 80.93,
+        "previous": 66.68,
+        "candidate": 64.15,
+        "pairs": 8,
+        "candidateSlowerThanPreviousPairs": 1
+      },
+      "renewedMobiles": {
+        "public": 99.92,
+        "previous": 92.48,
+        "candidate": 100.06,
+        "pairs": 8,
+        "candidateSlowerThanPreviousPairs": 5
+      },
+      "expiredMobiles": {
+        "public": 43.61,
+        "previous": 35.12,
+        "candidate": 39.7,
+        "pairs": 8,
+        "candidateSlowerThanPreviousPairs": 5
+      },
+      "absent": {
+        "public": 35.75,
+        "previous": 36.87,
+        "candidate": 36.24,
+        "pairs": 8,
+        "candidateSlowerThanPreviousPairs": 1
+      },
+      "wrongDevice": {
+        "public": 47.24,
+        "previous": 41.19,
+        "candidate": 36.29,
+        "pairs": 8,
+        "candidateSlowerThanPreviousPairs": 2
+      },
+      "idle": {
+        "public": 0.0,
+        "previous": 0.0,
+        "candidate": 0.0,
+        "pairs": 8,
+        "candidateSlowerThanPreviousPairs": 0
+      }
+    },
+    "isolatedFollowup": {
+      "renewedMobiles": {
+        "public": 227.49,
+        "previous": 176.96,
+        "candidate": 188.93,
+        "pairs": 8,
+        "candidateSlowerThanPreviousPairs": 2
+      },
+      "expiredMobiles": {
+        "public": 92.52,
+        "previous": 85.56,
+        "candidate": 85.26,
+        "pairs": 8,
+        "candidateSlowerThanPreviousPairs": 3
+      }
+    },
+    "interpretation": "Ordinary snapshots used less CPU in this sample. Repeating only renewal and expiry workloads changed both absolute values and the frequency of slower samples. Eight full renewals pairs had a higher candidate median in both runs, with five then two individual pairs slower. Overall CPU and long-run memory, energy or real-service latency improvements remain unestablished."
+  },
+  "size": {
+    "wasmBytes": {
+      "previous": 9411,
+      "candidate": 9559
+    },
+    "wranglerDryRunKiB": {
+      "previous": {
+        "raw": 108.88,
+        "gzip": 30.53
+      },
+      "candidate": {
+        "raw": 110.62,
+        "gzip": 31.06
+      }
+    }
+  },
+  "checks": {
+    "existingNodeTests": 105,
+    "rustfmtEdition": 2024,
+    "reproduciblePackagedWasmSha256": "0badcf7ee4bed2500b61663b5a68f1ebab7465b5969898e8871b68629d66478f"
+  },
+  "independent": {
+    "host": "macOS arm64 Node v24.14.1 / node:sqlite and WebAssembly.instantiate",
+    "comparisonsPerVersion": 370,
+    "publicDifferences": 6,
+    "previousEqualsCandidate": true,
+    "diskVersionPairs": 9,
+    "actualWasmCalls": {
+      "access": 203,
+      "expires": 60
+    },
+    "checks": [
+      "SQLite role/expiry decisions for four stored roles and six required roles, exact and adjacent expiry and 30-day boundaries, restored text and blob expiry. Both comparison and storage state checked.",
+      "On failed session renewal and account transaction at each write, checked SQLite rows before and after retry. Background activity and starter checks never extended expiry. Routes exercised both allowed and wrong-role snapshots.",
+      "For malformed restored device ID or session fields, prior and candidate reject write, rename and revocation and preserve both rows and expiry. Public v2.1.41 differs in the six user-approved cases.",
+      "Nine on-disk databases, 3 writers \u00d7 3 readers. Genuinely pair a new desktop through start, claim and poll, post a snapshot, close and reopen, and check earlier two rows byte-for-byte.",
+      "Built migration Wasm matches stored bytes using node MobileRelay/migration/build.mjs --check. All independently loaded source files were verified against their Git objects; candidate files also verified against the frozen packet."
+    ]
+  },
+  "formal": {
+    "packetDigest": "7b0309c3c695e1fdc9cc65e5de1b6150197a847230b1c3996c5a0f73e6cca01c",
+    "gate": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ],
+    "context": "Repository root with the shared fixtures. The adapter could not run the nested package check. Independent evidence is separately bound to the frozen source; the formal gate does not import that file."
+  },
+  "evidence": {
+    "directory": "/Users/dlfkd/Developer/CodeRim-rust-migration-evidence-20261126/relay-session-access-evidence",
+    "sha256": {
+      "checked.json": "e393d6154d4ddd699c48202e7f70c70342f0493c38dd8d252c35abd66ae01a10",
+      "checked-policy.json": "fcf1caf86257be1d709088fe8a037f5bf5d0730beff4da446f62045fff017972",
+      "checked-restore.json": "dcf552e1ff21c58ad5665a7ffb21598132765e62bfa15bd02ae3635d7fc84be7",
+      "checked-quota.json": "dcac12d06311beca7f1799799f509247f602a20110f717755455fafab34ecb4d",
+      "timing.json": "772c09361d829b54605dc05848697288bca7cb9f14f62f96a577178c62743dec",
+      "timing-renew-expired.json": "7769497a7c8a396d9b94774809f09bc774dd7168a1ac65bcb3964c91c53ce90d",
+      "independent.json": "63998cda648bfd32242d5fb287b9fc9e04cf6aa4c139db0bea555794d8bb9187",
+      "bundle-previous.log": "dd7cb9380cd9d6e8c2eadef7b11ca2e93d515e31a2dec34e624e30eb7b1d4b45",
+      "bundle-candidate.log": "4098d7ad3eec31cc92e4bd62f5e9bdbc8b4c895fa8625b5d60b949eb59c6a7fe",
+      "node.log": "49fa2fb512f151301c5d45ed8d7abdaa4de928486c18ec4c56e331b119b6fc1c",
+      "packet.json": "3a54ecbb019e28e323faa5e0e8d4cd0f42ab2a822c16da6f4dac4fd64c4f9ae8",
+      "gate.json": "264fb2c6258aa590cbc88932e784c756967c2cbcd75f9be1e97fd7b7e2b953c7"
+    }
+  }
+}
