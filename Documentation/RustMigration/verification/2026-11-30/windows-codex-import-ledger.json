@@ -1,0 +1,307 @@
+{
+  "scope": "Windows Codex source importer, inherited replay gates, cumulative high water, event corrections, stored price context and partial-quality decisions.",
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "3bf8d107480026db256759aee80c9b6bfcded98f",
+  "products": [
+    "56de1be49a6fd8a40ec8d67561390218084c2ba6",
+    "735cbef283a1868469037f24a07af8af7148cda6"
+  ],
+  "qa": "02556d5e2c59fce4452eecd5fd953b0e54e5f0a3",
+  "semantics": {
+    "state": "The per-source Rust state uses Windows UTC ticks. First session metadata supplies identity; repeated inherited metadata reopens replay while keeping the original parent, start and watermark. Strictly greater ordinals resume tracking. With no ordinal boundary a task compares whole UTC seconds, images compare 100 ns instants, and a token alone cannot end inherited replay.",
+    "accounting": "Rows in inherited replay still advance the cumulative baseline. The .NET host retains display names, offset presentation, event list and key materialization. Rust uses the existing checked increment and Windows normalization, preserves repaired zero, enables a matching cache-write correction, and computes whether price context is standard, high or unknown. UTF-8 canonical timestamps use .NET round-trip parsing and other formats use the public invariant-culture fallback.",
+    "database": "Schema, transaction and file formats unchanged; the source reader owns bounded file bytes, event IDs, SQLite writes and rollback. The source build without the Rust flag retains equivalent managed behavior."
+  },
+  "local": {
+    "host": "Apple Silicon .NET 10 Release and system Rust. Process and SQL figures are from the Mac running Windows desktop source, using generated input directories only.",
+    "source": {
+      "cases": 708,
+      "events": 21650,
+      "high": 3,
+      "repaired": 6,
+      "withWrites": 54,
+      "digest": "ca9688e97afc17d97ab886539321eef2320fea12493c505fd32d63f9734729d3"
+    },
+    "sqlite": {
+      "orders": 4,
+      "processes": 12,
+      "statesPerOrder": 10,
+      "failedTransactions": 4,
+      "states": "2f16ff725d3d631bd006e2b4974a8e1590b2135b74dca40a3e27fc0d03e572c3",
+      "final": {
+        "attachments": [
+          57,
+          "57900c0c9d1c3c35ec1d435560107ac5e73fb04a8755d7f05f8b64e3c216e4d3"
+        ],
+        "cutoffs": [
+          0,
+          "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        ],
+        "events": [
+          790,
+          "063743bee90be73e5ff8ae3b7d57270a70ed71049b57ff94e285274c4cf98a94"
+        ],
+        "exclusions": [
+          0,
+          "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        ],
+        "repaired_events": [
+          2,
+          "b6c4100c398682796a2a69c982df66006c26ae71ca6dd302b7d3fb03389d589c"
+        ],
+        "session_links": [
+          5,
+          "02a0cd6d1fc3c6a400cf402e561e961d5541788b243b015d0b8932224784b52d"
+        ],
+        "session_metadata": [
+          5,
+          "4e817032e0a3b437ee0be07f14d1054aaf7d90fd51e600892f30ca2be4dc9de7"
+        ]
+      }
+    },
+    "dates": {
+      "shas": {
+        "public": "f67bdfe4fd3ae12bed6212ed8e7902dbbf8293157073d8bb27f19b7dece10b98",
+        "previous": "f67bdfe4fd3ae12bed6212ed8e7902dbbf8293157073d8bb27f19b7dece10b98",
+        "candidate": "f67bdfe4fd3ae12bed6212ed8e7902dbbf8293157073d8bb27f19b7dece10b98",
+        "managed": "f67bdfe4fd3ae12bed6212ed8e7902dbbf8293157073d8bb27f19b7dece10b98"
+      },
+      "inputs": 16564,
+      "inputHash": "2f50619c18c88d8e01612e0969df2b9f41827dbb5da963d794482b9798d26a42",
+      "accepted": 14620,
+      "timeZone": "Pacific/Apia"
+    },
+    "unit": {
+      "rustPassed": 105,
+      "rustClippy": "-D warnings passed",
+      "dotnetPassed": 4611,
+      "platformSkipped": 50,
+      "addedFocusedPassed": 9,
+      "crossTypeChecked": [
+        "x86_64-pc-windows-msvc",
+        "aarch64-pc-windows-msvc"
+      ]
+    },
+    "rawEvidenceSHA256": {
+      "full-file.json": "f8d22ea76f3963b6e56d05b18be6b9949148bbb477f31a12e0ac14fa8800b7c1",
+      "sqlite.json": "1d8e69bfbf0eeb12876111a4c87f62d37a402dd8f2d6ae05d2d2f0bce2d081fb",
+      "clock.json": "34bf02748c331dc2279fa5a9220e91d664b047e05b5ab0c8c3ffc73fc3a179ec",
+      "cost.json": "aeafed97fdb2bea4b77dde66fe89bd8e06c83605c8639e8db43fb42d299a3ed3",
+      "cost-initial.json": "227db0bd8bd33474dc74bb4a052373873ab1e8db8fc4620d39f24fcad704838d",
+      "target-check.log": "44b83c07c6e7a5f57d9b596dfb8ddadceb1e095cd1663680aca5486c7470a8ac"
+    }
+  },
+  "peer": {
+    "receiptSHA256": "11be70c836ca6b01252b43d2613b97168da9abdc149c27a0892cfeea966a8e5b",
+    "sourceFiles": 48,
+    "statesPerBuild": 576,
+    "digest": "07fb3e3733237aa2acf7edf9b115b7ee00c0701f080a035ce51e766de2c11a1d",
+    "counts": {
+      "checks": 1016,
+      "corrected": 96,
+      "standard": 808,
+      "high": 120,
+      "unknown": 88,
+      "withWrites": 272,
+      "resourceLimitReached": 200,
+      "partial": 456,
+      "uncountedUsage": 256
+    },
+    "sqlite": "Twelve processes in four version sequences, eight snapshots per sequence. Final database carried 30 event rows, 5 repaired markers, 18 attachments and 5 sessions. Integrity and cells matched the public run; all generated source hashes were preserved."
+  },
+  "performance": {
+    "comparison": [
+      "public",
+      "previous",
+      "candidate"
+    ],
+    "method": "Whole source opens and reads with prefix SHA-256 and full token projection, warm processes and interleaved version order over eleven rounds. Outputs include hidden price and repaired flags. The three varied-time files advance the instant and change numeric zone offsets across 720 observations. The first prototype regressed before the checked-increment and UTF-8 changes.",
+    "cases": [
+      {
+        "source": "enrich",
+        "eventsPerRead": 5,
+        "wallUs": [
+          117.7,
+          41.2,
+          38.2
+        ],
+        "processCpuUs": [
+          115.7,
+          41.3,
+          38.2
+        ],
+        "allocatedBytes": [
+          148450.2,
+          8304.0,
+          8304.0
+        ],
+        "pairedFasterVsPrevious": 8,
+        "pairs": 11
+      },
+      {
+        "source": "ordinary",
+        "eventsPerRead": 720,
+        "wallUs": [
+          7074.3,
+          1539.3,
+          1335.5
+        ],
+        "processCpuUs": [
+          7037.2,
+          1540.0,
+          1336.0
+        ],
+        "allocatedBytes": [
+          1811313.3,
+          376936.0,
+          376936.0
+        ],
+        "pairedFasterVsPrevious": 11,
+        "pairs": 11
+      },
+      {
+        "source": "duplicate",
+        "eventsPerRead": 0,
+        "wallUs": [
+          6122.4,
+          1113.9,
+          890.2
+        ],
+        "processCpuUs": [
+          6122.7,
+          1114.2,
+          890.3
+        ],
+        "allocatedBytes": [
+          743073.3,
+          147080.0,
+          147080.0
+        ],
+        "pairedFasterVsPrevious": 11,
+        "pairs": 11
+      },
+      {
+        "source": "stream",
+        "eventsPerRead": 3200,
+        "wallUs": [
+          31027.8,
+          6888.4,
+          6271.5
+        ],
+        "processCpuUs": [
+          31024.3,
+          6835.3,
+          6290.7
+        ],
+        "allocatedBytes": [
+          7675917.3,
+          1657021.3,
+          1657021.3
+        ],
+        "pairedFasterVsPrevious": 11,
+        "pairs": 11
+      },
+      {
+        "source": "mixed",
+        "eventsPerRead": 46,
+        "wallUs": [
+          2820.5,
+          1026.7,
+          1054.3
+        ],
+        "processCpuUs": [
+          2821.2,
+          1027.2,
+          1038.3
+        ],
+        "allocatedBytes": [
+          597774.7,
+          174686.7,
+          174686.7
+        ],
+        "pairedFasterVsPrevious": 9,
+        "pairs": 11
+      },
+      {
+        "source": "varied-time-0",
+        "eventsPerRead": 710,
+        "wallUs": [
+          6980.5,
+          1646.5,
+          1422.2
+        ],
+        "processCpuUs": [
+          6891.5,
+          1609.3,
+          1401.3
+        ],
+        "allocatedBytes": [
+          1769865.3,
+          372144.0,
+          372144.0
+        ],
+        "pairedFasterVsPrevious": 11,
+        "pairs": 11
+      },
+      {
+        "source": "varied-time-3",
+        "eventsPerRead": 710,
+        "wallUs": [
+          6815.7,
+          1517.1,
+          1354.0
+        ],
+        "processCpuUs": [
+          6797.8,
+          1517.7,
+          1353.5
+        ],
+        "allocatedBytes": [
+          1780281.3,
+          372072.0,
+          372072.0
+        ],
+        "pairedFasterVsPrevious": 11,
+        "pairs": 11
+      },
+      {
+        "source": "varied-time-7",
+        "eventsPerRead": 710,
+        "wallUs": [
+          6779.3,
+          1538.1,
+          1330.4
+        ],
+        "processCpuUs": [
+          6779.7,
+          1539.0,
+          1332.0
+        ],
+        "allocatedBytes": [
+          1787113.3,
+          371976.0,
+          371976.0
+        ],
+        "pairedFasterVsPrevious": 11,
+        "pairs": 11
+      }
+    ],
+    "interpretation": "Normal, repeated, large and offset-varying token streams improved in the measured host workloads. Mixed streams showed variable costs. Windows native UI, CPU and battery are outside these host measurements.",
+    "usageCoreDllBytes": {
+      "previous": 186880,
+      "candidate": 201728
+    },
+    "sizeScope": "Managed Release assembly, without native libraries or packaging."
+  },
+  "formal": {
+    "run": "run-4325914bd4884442891c0f77dffa03c4",
+    "packetDigest": "e9d5cbfea20909b63c5eff39541c35d9f8c324561612b6907a23255d60093058",
+    "decision": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ],
+    "direct": "Project-root npm mapping is unavailable. Native tests and external independent review are recorded separately."
+  }
+}
