@@ -47,8 +47,15 @@ export function wasmCatalogOrder(getExports) {
       latest.index = undefined;
       return;
     }
-    const order = naturalOrder(list, compare)
-      ?? Uint8Array.from(list.keys()).sort((a, b) => compare(list[a], list[b]));
+    let order = naturalOrder(list, compare);
+    if (!order) {
+      // Keep the exact object-array sort used by the public worker. ICU comparisons
+      // involving mixed numeric scripts can produce a different traversal in
+      // TypedArray.prototype.sort even when both algorithms are stable.
+      const original = new Map(list.map((p, i) => [p, i]));
+      if (original.size !== list.length) { latest.index = undefined; return; }
+      order = Uint8Array.from([...list].sort(compare), p => original.get(p));
+    }
     latest.index = { ids: list.map(p => p.id), names: list.map(p => p.name), order };
     return order;
   };
