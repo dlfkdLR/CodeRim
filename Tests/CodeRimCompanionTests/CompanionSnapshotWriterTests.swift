@@ -58,6 +58,43 @@ final class CompanionSnapshotWriterTests: XCTestCase {
         XCTAssertEqual(recorder.values.count, 2)
     }
 
+    func testPairedExportRetriesOnlyFailedFileAndPreservesConfirmedTimestamp() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let widgetDirectory = root.appendingPathComponent("widget")
+        let cliURL = root.appendingPathComponent("cli/snapshot.json")
+        let widgetURL = widgetDirectory.appendingPathComponent("snapshot.json")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        try Data([1]).write(to: widgetDirectory)
+
+        let cliSuccess = expectation(description: "CLI file committed")
+        let widgetFailure = expectation(description: "Widget directory unavailable")
+        let widgetSuccess = expectation(description: "Widget file committed after repair")
+        let cli = CompanionSnapshotWriter(label: "test.paired.cli", destination: { cliURL }, completion: { _, ok in
+            XCTAssertTrue(ok)
+            cliSuccess.fulfill()
+        })
+        let widget = CompanionSnapshotWriter(label: "test.paired.widget", destination: { widgetURL }, completion: { _, ok in
+            if ok { widgetSuccess.fulfill() } else { widgetFailure.fulfill() }
+        })
+        let providers = CompanionProviderID.allCases.prefix(20).map { provider in
+            CompanionProvider(id: provider.rawValue, name: provider.name, localUsage: nil,
+                limits: CompanionLimits(state: .disabled, updatedAt: nil, windows: []))
+        }
+        let initial = CompanionSnapshot(generatedAt: Date(timeIntervalSince1970: 1_800_000_000), providers: providers)
+        CompanionSnapshotWriter.publish(initial, to: cli, widget: widget)
+        await fulfillment(of: [cliSuccess, widgetFailure], timeout: 3)
+        XCTAssertEqual(try Data(contentsOf: widgetDirectory), Data([1]))
+        try FileManager.default.removeItem(at: widgetDirectory)
+
+        var retry = initial
+        retry.generatedAt = initial.generatedAt.addingTimeInterval(60)
+        CompanionSnapshotWriter.publish(retry, to: cli, widget: widget)
+        await fulfillment(of: [widgetSuccess], timeout: 3)
+        XCTAssertEqual(try CompanionSnapshotFile.read(from: cliURL), initial)
+        XCTAssertEqual(try CompanionSnapshotFile.read(from: widgetURL), retry)
+    }
+
     private func snapshot(_ marker: String) -> CompanionSnapshot {
         .init(providers: [.init(id: "openrouter", name: "OpenRouter", localUsage: nil,
             limits: .init(state: .ready, updatedAt: Date(timeIntervalSince1970: 1), windows: [], message: marker))])
