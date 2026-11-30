@@ -1,0 +1,498 @@
+{
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "502779b2212cdc975e8916fe30b6f5e5a0740bfe",
+  "product": "a0266063f4a7cffff2f0e8cc75c0ba4438ef8d18",
+  "regressionTest": "56995316216c51f1b814bc055f5d3cab12c9171f",
+  "scope": "The Mac exporter queues the newest pending snapshot independently for the owner-only CLI destination and Widget App Group. Both writers share one sorted Foundation encoding for larger paired payloads. The successful provider state remains destination-specific and eligible for a retry after error. One small publication or a single destination can encode independently. The normal CodeRim publisher includes all 70 installed provider definitions.",
+  "functional": {
+    "architectures": [
+      "arm64",
+      "x86_64 through Rosetta"
+    ],
+    "fileDriver": {
+      "states": 181,
+      "CLICompletions": 116,
+      "widgetCompletions": 97,
+      "resultDigest": "5a0f8a9c9a75ee2296e96fe1e7fcca93b960bbd0984599f9e9094d3d0c7423de",
+      "observed": "Blocked independent destinations; coalescing, write failures and same-value retry, equal provider lists with changed generatedAt, Unicode and reordered providers, failed non-finite encodings, POSIX permissions and symbolic link handling. The first local baseline reused a Foundation URL with cached symbolic-link metadata. Normal destination properties instead construct a fresh URL. The final local driver constructs a fresh URL per lookup."
+    },
+    "publisher": {
+      "statesPerVersion": 193,
+      "successfulWritesPerDestination": 168,
+      "digest": "cd06888c2efac9dbaa7e7a7bd8501b57f429227b30970bcd23dcc637babead2c",
+      "observed": "Actual published method and real companion file I/O/JSON readers from macOS tag, previous integration, Rust candidate and fallback on both architectures, initialized from synthetic provider stores. Matched both output file hashes and normal decoders on every step; archived samples had mode 0600. Included disabled providers, updated prices/history, 30/45/91-day data, timezone changes and selected provider switches."
+    },
+    "nativeOwnership": {
+      "perArchitectureSubmissions": 72000,
+      "concurrentEncodeCalls": 200,
+      "actualEncodes": 25,
+      "sanitizers": [
+        "AddressSanitizer",
+        "UndefinedBehaviorSanitizer"
+      ],
+      "memcmp": "All created references were released."
+    },
+    "nativeChecks": {
+      "releaseCargoTests": 116,
+      "clippyWarningsDenied": true,
+      "isolatedSwiftPMWriterXCTests": 3
+    }
+  },
+  "cost": {
+    "measurement": "Median process CPU and elapsed nanoseconds per actual complete publication in nine alternating fresh-process pairs. Files were updated atomically. These times are local to one Apple Silicon Mac, with x86_64 under Rosetta.",
+    "rows": [
+      {
+        "name": "1-0",
+        "mode": "cli",
+        "arch": "arm64",
+        "n": 45,
+        "pairs": 9,
+        "medians": {
+          "previous": [
+            257489,
+            288597
+          ],
+          "candidate": [
+            209600,
+            268203
+          ]
+        },
+        "ratios": [
+          0.814,
+          0.929
+        ]
+      },
+      {
+        "name": "1-0",
+        "mode": "cli",
+        "arch": "x86_64",
+        "n": 45,
+        "pairs": 9,
+        "medians": {
+          "previous": [
+            319933,
+            410975
+          ],
+          "candidate": [
+            316467,
+            403208
+          ]
+        },
+        "ratios": [
+          0.989,
+          0.981
+        ]
+      },
+      {
+        "name": "1-0",
+        "mode": "dual",
+        "arch": "arm64",
+        "n": 45,
+        "pairs": 9,
+        "medians": {
+          "previous": [
+            605356,
+            660131
+          ],
+          "candidate": [
+            632467,
+            757104
+          ]
+        },
+        "ratios": [
+          1.045,
+          1.147
+        ]
+      },
+      {
+        "name": "1-0",
+        "mode": "dual",
+        "arch": "x86_64",
+        "n": 45,
+        "pairs": 9,
+        "medians": {
+          "previous": [
+            676556,
+            858693
+          ],
+          "candidate": [
+            719822,
+            1253740
+          ]
+        },
+        "ratios": [
+          1.064,
+          1.46
+        ]
+      },
+      {
+        "name": "8-0",
+        "mode": "cli",
+        "arch": "arm64",
+        "n": 45,
+        "pairs": 9,
+        "medians": {
+          "previous": [
+            459156,
+            596946
+          ],
+          "candidate": [
+            432867,
+            560581
+          ]
+        },
+        "ratios": [
+          0.943,
+          0.939
+        ]
+      },
+      {
+        "name": "8-0",
+        "mode": "cli",
+        "arch": "x86_64",
+        "n": 45,
+        "pairs": 9,
+        "medians": {
+          "previous": [
+            687844,
+            949436
+          ],
+          "candidate": [
+            697978,
+            934680
+          ]
+        },
+        "ratios": [
+          1.015,
+          0.984
+        ]
+      },
+      {
+        "name": "8-0",
+        "mode": "dual",
+        "arch": "arm64",
+        "n": 45,
+        "pairs": 9,
+        "medians": {
+          "previous": [
+            901356,
+            1294884
+          ],
+          "candidate": [
+            935889,
+            1005292
+          ]
+        },
+        "ratios": [
+          1.038,
+          0.776
+        ]
+      },
+      {
+        "name": "8-0",
+        "mode": "dual",
+        "arch": "x86_64",
+        "n": 45,
+        "pairs": 9,
+        "medians": {
+          "previous": [
+            1369622,
+            2420368
+          ],
+          "candidate": [
+            1286178,
+            2153260
+          ]
+        },
+        "ratios": [
+          0.939,
+          0.89
+        ]
+      },
+      {
+        "name": "32-30",
+        "mode": "cli",
+        "arch": "arm64",
+        "n": 45,
+        "pairs": 9,
+        "medians": {
+          "previous": [
+            1107556,
+            1387740
+          ],
+          "candidate": [
+            730444,
+            776064
+          ]
+        },
+        "ratios": [
+          0.66,
+          0.559
+        ]
+      },
+      {
+        "name": "32-30",
+        "mode": "cli",
+        "arch": "x86_64",
+        "n": 45,
+        "pairs": 9,
+        "medians": {
+          "previous": [
+            1078311,
+            1140856
+          ],
+          "candidate": [
+            1098711,
+            1190974
+          ]
+        },
+        "ratios": [
+          1.019,
+          1.044
+        ]
+      },
+      {
+        "name": "32-30",
+        "mode": "dual",
+        "arch": "arm64",
+        "n": 45,
+        "pairs": 9,
+        "medians": {
+          "previous": [
+            1972044,
+            1199840
+          ],
+          "candidate": [
+            1032667,
+            846445
+          ]
+        },
+        "ratios": [
+          0.524,
+          0.705
+        ]
+      },
+      {
+        "name": "32-30",
+        "mode": "dual",
+        "arch": "x86_64",
+        "n": 45,
+        "pairs": 9,
+        "medians": {
+          "previous": [
+            2201911,
+            1247445
+          ],
+          "candidate": [
+            1247822,
+            1122409
+          ]
+        },
+        "ratios": [
+          0.567,
+          0.9
+        ]
+      },
+      {
+        "name": "70-365",
+        "mode": "cli",
+        "arch": "arm64",
+        "n": 24,
+        "pairs": 9,
+        "medians": {
+          "previous": [
+            1904208,
+            1970498
+          ],
+          "candidate": [
+            1763958,
+            1794349
+          ]
+        },
+        "ratios": [
+          0.926,
+          0.911
+        ]
+      },
+      {
+        "name": "70-365",
+        "mode": "cli",
+        "arch": "x86_64",
+        "n": 24,
+        "pairs": 9,
+        "medians": {
+          "previous": [
+            3220333,
+            3287462
+          ],
+          "candidate": [
+            3236958,
+            3293019
+          ]
+        },
+        "ratios": [
+          1.005,
+          1.002
+        ]
+      },
+      {
+        "name": "70-365",
+        "mode": "dual",
+        "arch": "arm64",
+        "n": 24,
+        "pairs": 9,
+        "medians": {
+          "previous": [
+            5620292,
+            3131677
+          ],
+          "candidate": [
+            2185292,
+            2053988
+          ]
+        },
+        "ratios": [
+          0.389,
+          0.656
+        ]
+      },
+      {
+        "name": "70-365",
+        "mode": "dual",
+        "arch": "x86_64",
+        "n": 24,
+        "pairs": 9,
+        "medians": {
+          "previous": [
+            7359500,
+            3834543
+          ],
+          "candidate": [
+            3544667,
+            3522918
+          ]
+        },
+        "ratios": [
+          0.482,
+          0.919
+        ]
+      },
+      {
+        "name": "native-catalog",
+        "mode": "cli",
+        "arch": "arm64",
+        "n": 45,
+        "pairs": 9,
+        "medians": {
+          "previous": [
+            373044,
+            392322
+          ],
+          "candidate": [
+            376133,
+            412779
+          ]
+        },
+        "ratios": [
+          1.008,
+          1.052
+        ]
+      },
+      {
+        "name": "native-catalog",
+        "mode": "cli",
+        "arch": "x86_64",
+        "n": 45,
+        "pairs": 9,
+        "medians": {
+          "previous": [
+            688133,
+            741584
+          ],
+          "candidate": [
+            652044,
+            708437
+          ]
+        },
+        "ratios": [
+          0.948,
+          0.955
+        ]
+      },
+      {
+        "name": "native-catalog",
+        "mode": "dual",
+        "arch": "arm64",
+        "n": 45,
+        "pairs": 9,
+        "medians": {
+          "previous": [
+            1093733,
+            673876
+          ],
+          "candidate": [
+            735489,
+            714716
+          ]
+        },
+        "ratios": [
+          0.672,
+          1.061
+        ]
+      },
+      {
+        "name": "native-catalog",
+        "mode": "dual",
+        "arch": "x86_64",
+        "n": 45,
+        "pairs": 9,
+        "medians": {
+          "previous": [
+            1471756,
+            883606
+          ],
+          "candidate": [
+            953000,
+            829631
+          ]
+        },
+        "ratios": [
+          0.648,
+          0.939
+        ]
+      }
+    ],
+    "notes": "The small one-provider dual-write case on Rosetta recorded 0.859 to 1.254 ms wall time. For the real 70-row catalog with mostly disabled providers, paired writes took 0.672x / 0.648x CPU and 1.061x / 0.939x elapsed on ARM/Rosetta. The tested 70-provider 365-day export took 0.389x / 0.482x CPU. There was no measured universal latency or energy improvement."
+  },
+  "peer": {
+    "receiptSHA256": "ba7be2fd59a854d6ab507fec818fa9cbb755d4a631a3806ee4dda2428dc12208",
+    "statesPerHost": 236,
+    "submissionsPerHost": 341,
+    "executables": 8,
+    "ownershipObjectsPerArch": 34133,
+    "reentrantReleases": 8192,
+    "sourceCorrection": "The two original worker fallback builds predated the final shared-encoding threshold. The separate independent reviewer compiled the exact candidate and fallback from the frozen sources and repeated the full cases."
+  },
+  "harness": {
+    "run": "run-59948704df0141e89783e19126acb396",
+    "packet": "e6a0a99f0fd3f9e8a1071218f77177ba6e2d884f9a1c509acea5b22c2a758468",
+    "gate": "INCONCLUSIVE",
+    "details": "Installed harness has no cargo-test or swift-test adapter or formally imported independent attestation."
+  },
+  "nativeDeployment": "No public distribution, production account, physical Intel Mac, WidgetKit entitlement validation, or signing service was used.",
+  "integratedPackage": {
+    "revision": "1a047d94199ee7b43688a3f3e9d7f022832dda4c",
+    "mainBytes": 57493920,
+    "mainSHA256": "c1fd9543028cc333c9352cc463816e096bef435c9c49b4650345601c1ed28bda",
+    "slices": [
+      "x86_64",
+      "arm64"
+    ],
+    "signed": "ad-hoc, deep strict verification passed",
+    "XCTests": "CompanionSnapshotWriterTests; 3 executed, 0 failed",
+    "symbols": [
+      "cr_companion_queue_submit",
+      "cr_companion_encode_once"
+    ]
+  }
+}
