@@ -68,6 +68,7 @@ public static partial class CodexActivityCatalogue
             }
             var projects = ProjectNames(connection, transaction, matches.Select(x => x.Thread.ProjectId), cancellationToken);
             var titles = DesktopTitles(desktopStore, matches.Select(x => x.Thread.Id), cancellationToken);
+            result.EnsureCapacity(matches.Count);
             foreach (var (key, thread) in matches)
             {
                 var title = thread.Name ?? titles.GetValueOrDefault(thread.Id) ?? thread.Title;
