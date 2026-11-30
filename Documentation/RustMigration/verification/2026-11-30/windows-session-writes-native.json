@@ -1,0 +1,259 @@
+{
+  "workflowHead": "69ef5059cdaa2f2f3f50da7ce0c6f8dbe2ff2a12",
+  "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/46398755958",
+  "scope": "Real bundled e_sqlite3 on Windows x64 and Windows ARM64. Each writer used exact matches for both module identity addresses and rejected three mismatched/missing pairs. Compared durable state as public/managed/migration executables cross-opened SQLite databases using three encodings.",
+  "units": "Microseconds per normal warm Merge. bytes measures caller-thread managed allocations, excluding native allocations. Every cost fixture verifies the SQLite rows against both other builds.",
+  "platforms": {
+    "x64": {
+      "sha": "69ef5059cdaa2f2f3f50da7ce0c6f8dbe2ff2a12",
+      "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/46398755958",
+      "artifact": 15369329608,
+      "zipSha256": "dcaae0706a3df63d06f049b8b5fc92e61486b271b831b9d775dd8390efcfaea8",
+      "jsonSha256": "772d65d5a69ac42e6af16772b8244240623233f0f318ba33546468f28778fcde",
+      "bridgeSha256": "f3d7eb00f7ddd6abe7bb6a44c3d0e2453bd51ddfed39ccb7727afd943be3b26e",
+      "arch": "AMD64",
+      "activeProviderIdentity": {
+        "verified": true,
+        "sqlite": "3.53.4",
+        "providerLibrary": "e_sqlite3",
+        "mismatchesRejected": 3
+      },
+      "durableCases": {
+        "codex/merge": "72951b1ad7e727c68ae163ca36bcf3d236fdc26b8740b35db3c2fac63d5eaf8a",
+        "codex/rebuild": "54e436ea355f950e8cfe450ee6387f953ef0b2b3116ba8407b83862ba848d844",
+        "codex/enumerator": "f72530652ceaad84425aa85052ef7f293ec1f6e646fc3b8896cc73a563e440fd",
+        "codex/null-image": "5ca978ebea5eaca784949c1adfbea3633578aaa5440c22f48189878cc512eb35",
+        "codex/link": "1a2b3a018dc68295db51dac27a6945dcd2c069378b021f28157cbf8e1a91622e",
+        "codex/metadata": "1a2b3a018dc68295db51dac27a6945dcd2c069378b021f28157cbf8e1a91622e",
+        "codex/attachment": "1a2b3a018dc68295db51dac27a6945dcd2c069378b021f28157cbf8e1a91622e",
+        "claude/merge": "7763cd26815e9a3c13de1ea171a367ba637f797bb2f1de4f110ba7c37736a121",
+        "claude/rebuild": "7d4a17ce8eb9c86de32d778bc7618559f7304e190ef876d42f4925bea62d5a2f",
+        "claude/enumerator": "8a007e0acfb86be6b41cd37f8cfbc4c7a9239e63847722dce90c50ee391966f2",
+        "claude/null-image": "6691b2e5634f94a85dc662af3fd9d1b56e8ba271fe24d5de641cfe0e243d53d8",
+        "claude/link": "728b8c56c25bcf4168026fca263d480d950608716c8ef89040c1fea0876a566e",
+        "claude/metadata": "728b8c56c25bcf4168026fca263d480d950608716c8ef89040c1fea0876a566e",
+        "claude/attachment": "728b8c56c25bcf4168026fca263d480d950608716c8ef89040c1fea0876a566e",
+        "Codex/merge": "3f25dcdd470abd46987b0b6fa545b56871efefdcdc6b6f901e6220e49fcb745a",
+        "Codex/rebuild": "a77fdd73c12ee329507389492ef0987edecb711771b716b3c39176293811758f",
+        "Codex/enumerator": "b9b46d3c5c7953d4e86485c7fa67b94168eb4a09861a2cf8541f0593d9c55f7b",
+        "Codex/null-image": "0bd82a1a870bc770a93e4b59753ef5db56f59040a9f71eb341b5928effabb986",
+        "Codex/link": "08e73762d93e35f363c9f07d52b4151f0b5ddf1342dc2f874100c587c8113d09",
+        "Codex/metadata": "08e73762d93e35f363c9f07d52b4151f0b5ddf1342dc2f874100c587c8113d09",
+        "Codex/attachment": "08e73762d93e35f363c9f07d52b4151f0b5ddf1342dc2f874100c587c8113d09"
+      },
+      "medianPerWarmMerge": {
+        "codex/1x0": {
+          "release": {
+            "elapsedUs": 1654.3,
+            "bytes": 14192
+          },
+          "managed": {
+            "elapsedUs": 1534.8,
+            "bytes": 14192
+          },
+          "rust": {
+            "elapsedUs": 1523.1,
+            "bytes": 12480
+          }
+        },
+        "codex/300x6": {
+          "release": {
+            "elapsedUs": 36446.4,
+            "bytes": 3008352
+          },
+          "managed": {
+            "elapsedUs": 36142.2,
+            "bytes": 3008352
+          },
+          "rust": {
+            "elapsedUs": 8036.5,
+            "bytes": 22480
+          }
+        },
+        "codex/1500x1": {
+          "release": {
+            "elapsedUs": 143332.8,
+            "bytes": 7378752
+          },
+          "managed": {
+            "elapsedUs": 141923.9,
+            "bytes": 7378752
+          },
+          "rust": {
+            "elapsedUs": 11348.8,
+            "bytes": 60888
+          }
+        },
+        "claude/1x0": {
+          "release": {
+            "elapsedUs": 1557.2,
+            "bytes": 14192
+          },
+          "managed": {
+            "elapsedUs": 1603.1,
+            "bytes": 14192
+          },
+          "rust": {
+            "elapsedUs": 1616.9,
+            "bytes": 12480
+          }
+        },
+        "claude/300x6": {
+          "release": {
+            "elapsedUs": 38103.2,
+            "bytes": 3008352
+          },
+          "managed": {
+            "elapsedUs": 37525.3,
+            "bytes": 3008352
+          },
+          "rust": {
+            "elapsedUs": 7764,
+            "bytes": 22488
+          }
+        },
+        "claude/1500x1": {
+          "release": {
+            "elapsedUs": 147475.7,
+            "bytes": 7378752
+          },
+          "managed": {
+            "elapsedUs": 151181.1,
+            "bytes": 7378752
+          },
+          "rust": {
+            "elapsedUs": 14893.7,
+            "bytes": 60888
+          }
+        }
+      },
+      "warmSamplesPerBuild": 5
+    },
+    "arm64": {
+      "sha": "69ef5059cdaa2f2f3f50da7ce0c6f8dbe2ff2a12",
+      "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/46398755958",
+      "artifact": 15368774589,
+      "zipSha256": "e95e4bd8234787aec65208bb4422d5900e569f6a713f2c53b24580d5c0dc4487",
+      "jsonSha256": "bc8525ceb784feaa568f44070114737485f9f926135c4a49a8d180a95c7ee4ed",
+      "bridgeSha256": "e0a0596307cfee8f4c86f6b3947c7f787d902d6322cc3f527af6088065c5afde",
+      "arch": "ARM64",
+      "activeProviderIdentity": {
+        "verified": true,
+        "sqlite": "3.53.4",
+        "providerLibrary": "e_sqlite3",
+        "mismatchesRejected": 3
+      },
+      "durableCases": {
+        "codex/merge": "72951b1ad7e727c68ae163ca36bcf3d236fdc26b8740b35db3c2fac63d5eaf8a",
+        "codex/rebuild": "54e436ea355f950e8cfe450ee6387f953ef0b2b3116ba8407b83862ba848d844",
+        "codex/enumerator": "f72530652ceaad84425aa85052ef7f293ec1f6e646fc3b8896cc73a563e440fd",
+        "codex/null-image": "5ca978ebea5eaca784949c1adfbea3633578aaa5440c22f48189878cc512eb35",
+        "codex/link": "1a2b3a018dc68295db51dac27a6945dcd2c069378b021f28157cbf8e1a91622e",
+        "codex/metadata": "1a2b3a018dc68295db51dac27a6945dcd2c069378b021f28157cbf8e1a91622e",
+        "codex/attachment": "1a2b3a018dc68295db51dac27a6945dcd2c069378b021f28157cbf8e1a91622e",
+        "claude/merge": "7763cd26815e9a3c13de1ea171a367ba637f797bb2f1de4f110ba7c37736a121",
+        "claude/rebuild": "7d4a17ce8eb9c86de32d778bc7618559f7304e190ef876d42f4925bea62d5a2f",
+        "claude/enumerator": "8a007e0acfb86be6b41cd37f8cfbc4c7a9239e63847722dce90c50ee391966f2",
+        "claude/null-image": "6691b2e5634f94a85dc662af3fd9d1b56e8ba271fe24d5de641cfe0e243d53d8",
+        "claude/link": "728b8c56c25bcf4168026fca263d480d950608716c8ef89040c1fea0876a566e",
+        "claude/metadata": "728b8c56c25bcf4168026fca263d480d950608716c8ef89040c1fea0876a566e",
+        "claude/attachment": "728b8c56c25bcf4168026fca263d480d950608716c8ef89040c1fea0876a566e",
+        "Codex/merge": "3f25dcdd470abd46987b0b6fa545b56871efefdcdc6b6f901e6220e49fcb745a",
+        "Codex/rebuild": "a77fdd73c12ee329507389492ef0987edecb711771b716b3c39176293811758f",
+        "Codex/enumerator": "b9b46d3c5c7953d4e86485c7fa67b94168eb4a09861a2cf8541f0593d9c55f7b",
+        "Codex/null-image": "0bd82a1a870bc770a93e4b59753ef5db56f59040a9f71eb341b5928effabb986",
+        "Codex/link": "08e73762d93e35f363c9f07d52b4151f0b5ddf1342dc2f874100c587c8113d09",
+        "Codex/metadata": "08e73762d93e35f363c9f07d52b4151f0b5ddf1342dc2f874100c587c8113d09",
+        "Codex/attachment": "08e73762d93e35f363c9f07d52b4151f0b5ddf1342dc2f874100c587c8113d09"
+      },
+      "medianPerWarmMerge": {
+        "codex/1x0": {
+          "release": {
+            "elapsedUs": 1861.6,
+            "bytes": 14192
+          },
+          "managed": {
+            "elapsedUs": 1830.8,
+            "bytes": 14192
+          },
+          "rust": {
+            "elapsedUs": 1807.6,
+            "bytes": 12480
+          }
+        },
+        "codex/300x6": {
+          "release": {
+            "elapsedUs": 37027.6,
+            "bytes": 3008352
+          },
+          "managed": {
+            "elapsedUs": 36582.8,
+            "bytes": 3008352
+          },
+          "rust": {
+            "elapsedUs": 7116,
+            "bytes": 22480
+          }
+        },
+        "codex/1500x1": {
+          "release": {
+            "elapsedUs": 134499.1,
+            "bytes": 7378752
+          },
+          "managed": {
+            "elapsedUs": 134206.6,
+            "bytes": 7378752
+          },
+          "rust": {
+            "elapsedUs": 10895,
+            "bytes": 60888
+          }
+        },
+        "claude/1x0": {
+          "release": {
+            "elapsedUs": 1775.5,
+            "bytes": 14192
+          },
+          "managed": {
+            "elapsedUs": 1963.3,
+            "bytes": 14192
+          },
+          "rust": {
+            "elapsedUs": 1835.7,
+            "bytes": 12480
+          }
+        },
+        "claude/300x6": {
+          "release": {
+            "elapsedUs": 39830.7,
+            "bytes": 3008352
+          },
+          "managed": {
+            "elapsedUs": 39495.7,
+            "bytes": 3008352
+          },
+          "rust": {
+            "elapsedUs": 8806.6,
+            "bytes": 22488
+          }
+        },
+        "claude/1500x1": {
+          "release": {
+            "elapsedUs": 140887.2,
+            "bytes": 7378752
+          },
+          "managed": {
+            "elapsedUs": 144022.6,
+            "bytes": 7378752
+          },
+          "rust": {
+            "elapsedUs": 15373.8,
+            "bytes": 60888
+          }
+        }
+      },
+      "warmSamplesPerBuild": 5
+    }
+  },
+  "limits": "These event-save steps exercise the domain DLL on native Windows. UI and MSI steps have separate results, and the x64 hosted image is Windows Server 2025."
+}
