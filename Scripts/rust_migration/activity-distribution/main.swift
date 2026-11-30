@@ -77,7 +77,7 @@ private func validate(_ directory: URL) async throws -> [Capture] {
         precondition(added.tools.total == first.tools.total * 2)
         let repeatRead = await scanner.snapshot(provider: provider, range: .sevenDays, now: fixed, calendar: calendar)
         precondition(added == repeatRead)
-        let cancelled = await Task {
+        let cancelled = await Task { [calendar] in
             withUnsafeCurrentTask { $0?.cancel() }
             return await scanner.snapshot(provider: provider, range: .sevenDays, now: fixed, calendar: calendar)
         }.value
