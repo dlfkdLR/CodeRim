@@ -567,5 +567,67 @@
     "kernel-final.json": "fb2ef95bea9853f046a11b2d15cd764db1da65707d39159b6c7813e71878d0ac",
     "independent-final.json": "e40098993821dd3eba2f7c85aee694945e775fdfac503973a9d45caa71914424",
     "first-provider-prototype.patch": "c2a7d7ae9b9d393f4f58e6d42822a998fc152b49b95ca7f6c3f088bbca311088"
+  },
+  "combinedWithExpiration": {
+    "normalizer": "ed148c79",
+    "expiryPolicy": "0ffb4027",
+    "rustCompiler": "1.99.1",
+    "reproducibleWasmBytes": 10742,
+    "wasmSha256": "afeaf3035f2fd1747c1d5d92bbe01e251ffb706be94b6f224c30acbcec6fd955",
+    "workerNodeTests": 105,
+    "shape": {
+      "rows": {
+        "total": 17970,
+        "accepted": 17685,
+        "errors": {
+          "invalid_request": 254,
+          "invalid_timestamp": 27,
+          "Cannot read properties of null (reading 'id')": 1,
+          "Cannot read properties of null (reading 'providerID')": 1,
+          "Cannot read properties of null (reading 'name')": 2
+        },
+        "prunedExtras": 11
+      },
+      "calls": {
+        "header": 17970,
+        "provider": 18827,
+        "session": 18143
+      },
+      "otherLabels": 220,
+      "publicRevision": "v2.1.41"
+    },
+    "workerCases": 144,
+    "postsPerVersion": 288,
+    "matchingWorkerDigests": {
+      "releaseDigest": "0d319c0b0b8ec540fe2a0691a0bd0ad8e7034303c4650ca94dfde7895f9d9ca3",
+      "previousDigest": "0d319c0b0b8ec540fe2a0691a0bd0ad8e7034303c4650ca94dfde7895f9d9ca3",
+      "candidateDigest": "0d319c0b0b8ec540fe2a0691a0bd0ad8e7034303c4650ca94dfde7895f9d9ca3"
+    },
+    "expirationCases": 66,
+    "actionsPerImplementation": 396,
+    "documentedPublishedDifferences": [
+      [
+        "reported conflict at expiry",
+        "alarm"
+      ],
+      [
+        "reported conflict at expiry",
+        "next"
+      ]
+    ],
+    "restoreRows": 36,
+    "restoreDetails": {
+      "cases": 36,
+      "restarts": 36,
+      "oldRemoved": 24,
+      "preserved": 12
+    },
+    "limits": "Local workerd with synthetic account and usage rows. No deployed Worker or production APNs.",
+    "rawSHA256": {
+      "expiry-restore.json": "8a9e8dbc40ea7a265b17e4a2b802cd85aeba2b52284c3317aab25a79a142019e",
+      "expiry.json": "d5d3f7ff7fbbd47122b23c82f125a7495ee70972c713dc3a6bc70914dc9bcc17",
+      "sanitize-worker.json": "7590332b4202b16ef4effdedf80170d5d03e90427f669fb8ef52ee83feec740b",
+      "shape.json": "da65225095e76fd409d3590cbaf50854352b59faff34552875b5dbf6668f2255"
+    }
   }
 }
