@@ -1,0 +1,315 @@
+{
+  "surface": "macOS Projects and Sessions names in analytics, including indexed-only chats in the all-time list. Actual source CodeRim/Sources/CodexUsageCollector.analyticsSnapshot.",
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "da2b7afd30c105d679dfcf42c98578a7c27c6ba4",
+  "product": "8d75917f1bb565c657ea2f2709ff60ad54719722",
+  "QA": "7d17c822104c2f68a4b8b06354a3c530a14b9f0e",
+  "runtime": "Rust hashes the raw catalog ID once per thread with the established CommonCrypto function, looks up the first row with that digest, records detailed sessions, excludes ineligible indexed counters and sorts eligible entries. Foundation retains the existence check on the actual URL in source order, title derivation, and Swift canonical equivalence for project names; exceptional Foundation ordering falls back on the selected subset. The join is owned by one request across the cutoff await. Release and prior data schemas and opaque IDs remain compatible.",
+  "localComparison": {
+    "platforms": [
+      "arm64",
+      "x86_64 via Rosetta"
+    ],
+    "collectorPerArchitecture": 134,
+    "queries": "The complete production analytics method, actual CodexStore and SQLiteDatabase actors and real synthetic CodeRim + multiple profile state and desktop SQLite files. Public, previous and candidate outputs compared including full models, daily buckets, quality, projects, sessions, indexed chats, costs inputs, timestamps and localized errors. Includes same raw ID in two profiles, absent/regular/directory/symlink paths, updates, schema loss and recovery, four ranges, four time zones and cutoff changes. Owned databases had identical logical SQL dumps before and after reads.",
+    "digests": {
+      "arm64": "aa284fd88b021f2184588f363010c71f6736164583cb67dce155771a50d46b14",
+      "x86_64": "91d7ddd70bf5190117599907dcdf8626158eb8ff9044e03787919c0713fd5b1a"
+    },
+    "ciPerArchitecture": 80,
+    "ciConcurrentRequests": 48,
+    "rustTests": 97,
+    "clippy": "pass",
+    "fmt": "pass"
+  },
+  "queryTracing": {
+    "sourceInstrumentation": "Within separate reconstructed executables, the actual analytics database connection runs sqlite3_trace_v2 and interrupts at the membership or cutoff SELECT; file-existence and hash counters wrap original operations. Each architecture compared 36 range/provider/cutoff/failure states against public and previous.",
+    "counts": "For 719 catalog entries on an all-time read: public and prior computed 1248 hashes and checked 639 paths. Candidate computed 719 hashes; it checked 172 with no cutoff, 43 with the earlier cutoff, and zero with the current cutoff. Remaining path checks preserved original ordering. All three implementations returned the same projection or error.",
+    "traceSha256": {
+      "arm64": "e9eb16e7288f5959bbb70399c8fa09723e199bc0943170bff33fb789f8907745",
+      "x86_64": "a1ef223afa7675df949bf690ca51c501474174b8af700b6e197cf1b03c7ad2b6"
+    }
+  },
+  "independent": {
+    "sha256": "c76461081a845c127f393b99135683ed5e940b5290bfbfab33bd1d0b7dcd497f",
+    "receipt": "independent-parent.json",
+    "perArchitecture": "96 native handles, 20868 inserted catalog entries, 10527 matches, 576 index projections, 32537 file-presence callbacks and 21686 emitted rows. Four WAL-backed files; the released, previous and candidate native collector implementations each received 30 queries, showing 1762 indexed rows and 792 detailed sessions."
+  },
+  "timing": {
+    "method": "17 rotated requests per implementation and shape, one persistent collector for each, using identical owned databases and paths. CPU and wall time bracketed the entire collector analytics call before output serialization. Translated Intel is separate from hardware Intel. No inference for energy, process lifetime or frame rate.",
+    "medianMilliseconds": {
+      "arm64": {
+        "0catalog-0detail-mixedfiles0-cut0-allTime": {
+          "public": {
+            "wall": 0.5633,
+            "cpu": 0.564
+          },
+          "prior": {
+            "wall": 0.5113,
+            "cpu": 0.512
+          },
+          "candidate": {
+            "wall": 0.5128,
+            "cpu": 0.513
+          }
+        },
+        "1catalog-1detail-mixedfiles1-cut0-allTime": {
+          "public": {
+            "wall": 0.6438,
+            "cpu": 0.644
+          },
+          "prior": {
+            "wall": 0.5472,
+            "cpu": 0.546
+          },
+          "candidate": {
+            "wall": 0.5458,
+            "cpu": 0.547
+          }
+        },
+        "128catalog-88detail-mixedfiles0-cut0-sevenDays": {
+          "public": {
+            "wall": 4.5332,
+            "cpu": 4.522
+          },
+          "prior": {
+            "wall": 1.6599,
+            "cpu": 1.663
+          },
+          "candidate": {
+            "wall": 1.6287,
+            "cpu": 1.628
+          }
+        },
+        "128catalog-88detail-mixedfiles1-cut0-allTime": {
+          "public": {
+            "wall": 6.7302,
+            "cpu": 6.718
+          },
+          "prior": {
+            "wall": 1.9372,
+            "cpu": 1.937
+          },
+          "candidate": {
+            "wall": 1.7738,
+            "cpu": 1.778
+          }
+        },
+        "1200catalog-700detail-mixedfiles1-cut0-allTime": {
+          "public": {
+            "wall": 49.8463,
+            "cpu": 49.79
+          },
+          "prior": {
+            "wall": 11.9844,
+            "cpu": 11.959
+          },
+          "candidate": {
+            "wall": 9.8498,
+            "cpu": 9.808
+          }
+        },
+        "1200catalog-700detail-mixedfiles1-cut1-allTime": {
+          "public": {
+            "wall": 51.047,
+            "cpu": 50.996
+          },
+          "prior": {
+            "wall": 11.2909,
+            "cpu": 11.287
+          },
+          "candidate": {
+            "wall": 9.0297,
+            "cpu": 9.037
+          }
+        },
+        "1800catalog-0detail-mixedfiles1-cut0-allTime": {
+          "public": {
+            "wall": 69.9292,
+            "cpu": 69.904
+          },
+          "prior": {
+            "wall": 13.5889,
+            "cpu": 13.576
+          },
+          "candidate": {
+            "wall": 11.2168,
+            "cpu": 11.208
+          }
+        },
+        "1800catalog-0detail-mixedfiles0-cut0-sevenDays": {
+          "public": {
+            "wall": 40.3837,
+            "cpu": 40.366
+          },
+          "prior": {
+            "wall": 9.6031,
+            "cpu": 9.614
+          },
+          "candidate": {
+            "wall": 9.0925,
+            "cpu": 9.097
+          }
+        }
+      },
+      "x86_64": {
+        "0catalog-0detail-mixedfiles0-cut0-allTime": {
+          "public": {
+            "wall": 0.7621,
+            "cpu": 0.763
+          },
+          "prior": {
+            "wall": 0.7233,
+            "cpu": 0.724
+          },
+          "candidate": {
+            "wall": 0.7317,
+            "cpu": 0.733
+          }
+        },
+        "1catalog-1detail-mixedfiles1-cut0-allTime": {
+          "public": {
+            "wall": 0.9231,
+            "cpu": 0.923
+          },
+          "prior": {
+            "wall": 0.7713,
+            "cpu": 0.771
+          },
+          "candidate": {
+            "wall": 0.76,
+            "cpu": 0.76
+          }
+        },
+        "128catalog-88detail-mixedfiles0-cut0-sevenDays": {
+          "public": {
+            "wall": 8.6659,
+            "cpu": 8.673
+          },
+          "prior": {
+            "wall": 2.5991,
+            "cpu": 2.606
+          },
+          "candidate": {
+            "wall": 2.5063,
+            "cpu": 2.512
+          }
+        },
+        "128catalog-88detail-mixedfiles1-cut0-allTime": {
+          "public": {
+            "wall": 13.4705,
+            "cpu": 13.474
+          },
+          "prior": {
+            "wall": 3.1825,
+            "cpu": 3.189
+          },
+          "candidate": {
+            "wall": 2.7234,
+            "cpu": 2.731
+          }
+        },
+        "1200catalog-700detail-mixedfiles1-cut0-allTime": {
+          "public": {
+            "wall": 103.0199,
+            "cpu": 102.834
+          },
+          "prior": {
+            "wall": 19.4685,
+            "cpu": 19.487
+          },
+          "candidate": {
+            "wall": 16.1258,
+            "cpu": 16.148
+          }
+        },
+        "1200catalog-700detail-mixedfiles1-cut1-allTime": {
+          "public": {
+            "wall": 100.7669,
+            "cpu": 100.703
+          },
+          "prior": {
+            "wall": 18.1365,
+            "cpu": 18.144
+          },
+          "candidate": {
+            "wall": 14.5561,
+            "cpu": 14.554
+          }
+        },
+        "1800catalog-0detail-mixedfiles1-cut0-allTime": {
+          "public": {
+            "wall": 147.0181,
+            "cpu": 146.875
+          },
+          "prior": {
+            "wall": 21.7007,
+            "cpu": 21.639
+          },
+          "candidate": {
+            "wall": 17.1175,
+            "cpu": 17.066
+          }
+        },
+        "1800catalog-0detail-mixedfiles0-cut0-sevenDays": {
+          "public": {
+            "wall": 81.1489,
+            "cpu": 81.09
+          },
+          "prior": {
+            "wall": 15.9026,
+            "cpu": 15.915
+          },
+          "candidate": {
+            "wall": 14.2794,
+            "cpu": 14.27
+          }
+        }
+      }
+    }
+  },
+  "packaged": {
+    "integration": "5a4d5555",
+    "sha256": "32999dbae5b5dbbdd8d63ee44f727b463253611d75e298707a5068f8029fe242",
+    "architectures": {
+      "arm64": {
+        "_cr_analytics_catalog_add": true,
+        "_cr_analytics_catalog_match": true,
+        "_cr_analytics_catalog_indexed": true
+      },
+      "x86_64": {
+        "_cr_analytics_catalog_add": true,
+        "_cr_analytics_catalog_match": true,
+        "_cr_analytics_catalog_indexed": true
+      }
+    },
+    "application": "Published signed bundle and migration ad-hoc universal app each imported 114 distinct fixture sessions in isolated temp homes. The console was locked in both attempts. Visible Settings chat labels, focus navigation and pixels remain unverified for this run.",
+    "logSHA": {
+      "public": "186a2bd0bedf3e1fb9a2a0c607266efb5bb6eca3d5b9ce63aad5be9e20ff43e4",
+      "candidate": "25c36b29c614b1ad81abdd6eaa038bd67228f07b15492713bfa3e14a12dec0e7"
+    }
+  },
+  "harness": {
+    "packet": "e9a1bf0cefb28ab9b26e84d1530cb7632062bdb7662a6a54e76d8ea6bd861552",
+    "formal": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "evidence": {
+    "product.patch": "3a9850f45f5cf2a951938378d857065ea490ae6d9b24ae8678e9bccb2b827864",
+    "independent-parent.json": "c76461081a845c127f393b99135683ed5e940b5290bfbfab33bd1d0b7dcd497f",
+    "build.py": "cc4b27df421e5b4741aa69c18309ba3ec9243e5d86bfc5c3b77dd5febdb40b11",
+    "runtime.swift": "d04336c970433e8c3ec2908c70758451cde21dfce0559b51e12e42db6985f7a1",
+    "exercise.py": "c4191dc50dfee49bb9416a1ce8bee3a0fdfc6c3c02f4d949ab1bacc71782d891",
+    "bench.py": "9e1d8b67ca1168499d26bdef319d8f70fdd911500c8e9667e0b55c0339dbbdf6",
+    "trace-support.swift": "74f4dbfc650bc1f7c5e7ec37be9c75f6555b7bb23966198445f65e88c49638b8",
+    "trace.py": "a1c5b09db9f964735130835c5137340a243c6f8b765af03693665ea429ec9eb0",
+    "arm64-bench.json": "6189bd5926500310139e910af544fd9f83ebdfdc8c6f7de68c2804cc23b42dbe",
+    "x86_64-bench.json": "cecc8f44d7a9a7cd8c9b0cafdb497e67b49772067a732f2ceac4d558a951c600",
+    "qa-arm.log": "90129060c7957301cfb767498017fb9396c2bcaaadb1128a506bc2ba49759e10",
+    "qa-x86.log": "41d0c84e85e4965dd6640fb28af9299eee13442629c2a9836671986586a26dd4"
+  }
+}
