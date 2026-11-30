@@ -519,12 +519,16 @@ export class Relay {
     // Preparing the join costs more for an empty or single-phone pass. Remember
     // only which scope had several rows. Every pass still reads the actual rows.
     const scope = owner || null;
-    const joined = this.starterSettlement && this.largeStarterScope === scope;
+    const hint = this.largeStarterScope;
+    const writes = this.store.writes;
+    const joined = this.starterSettlement && hint?.scope === scope && hint.writes === writes
+      && now >= hint.observed && now < hint.until;
     const starters = joined ? this.store.starterSessions(owner) : this.store.starters(owner);
     // A write can change later logins through SQLite triggers. Avoid prefetching
     // repeatedly for a scope that sends or retires registrations on every pass.
-    if (joined) this.largeStarterScope = undefined;
-    const writes = this.store.writes;
+    if (hint?.scope === scope) this.largeStarterScope = undefined;
+    const remember = this.starterSettlement && starters.length >= 4;
+    let expires = Infinity;
     for (const starter of starters) {
       const useJoined = joined && this.store.writes === writes;
       const login = useJoined ? starter : this.store.one('SELECT * FROM sessions WHERE hash=?', starter.session);
@@ -533,6 +537,7 @@ export class Relay {
         this.store.run('DELETE FROM starters WHERE session=?', starter.session);
         continue;
       }
+      if (remember) expires = typeof login.expires === 'number' ? Math.min(expires, login.expires) : -Infinity;
       let state;
       const plan = this.starterPlan?.(Boolean(starter.data.suppressed), Boolean(starter.data.token),
         live.has(starter.session), starter.data.startedAt ?? 0, now, START_COOLDOWN,
@@ -569,8 +574,10 @@ export class Relay {
         } catch { return settleStarter(this.store, starter, now, { status: 0 }, this.starterSettlement); }
       })());
     }
-    if (this.starterSettlement && starters.length >= 4 && this.store.writes === writes) {
-      this.largeStarterScope = scope;
+    // Re-read individually after an intervening write, a clock reversal, login
+    // expiry, or a starter reaching its next attempt.
+    if (remember && this.store.writes === writes) {
+      this.largeStarterScope = {scope, writes, observed:now, until:Math.min(expires, due)};
     }
     return Math.min(due, ...await Promise.all(starts));
   }
