@@ -1,0 +1,215 @@
+{
+  "stable": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "1e0bb7be518818a820e36e7b5673941abcd62719",
+  "initial": "0dd208f5128b6c5e839cdf11729d91691c8a66a0",
+  "product": "c50a8ded5fa05dba3f6bb06320a30125f0309a9a",
+  "tests": [
+    "497305bb2f1cf1e88da989016dcc69b67315a586",
+    "add172dd35c1f44c24b96eabbb4e4c36663f034e"
+  ],
+  "scope": "CodexStore recovers an attachment-first chat title only when explicit and desktop names are missing and the thread is not an agent. The Rust file reader uses the same path/device/inode cache identity, modification time, 64 KiB chunks, 1 MiB boundary, 1,024-entry eviction and prefix re-read used by the released application. The original JSON decoder and Swift grapheme rules choose the first valid user request. Nothing is written to the rollout or SQLite. Non-file URLs keep the original host reader.",
+  "actual": {
+    "perExecutable": 340,
+    "rowsPerExecutable": 3045,
+    "versions": [
+      [
+        "arm64",
+        "public"
+      ],
+      [
+        "arm64",
+        "previous"
+      ],
+      [
+        "arm64",
+        "candidate"
+      ],
+      [
+        "x86_64",
+        "public"
+      ],
+      [
+        "x86_64",
+        "previous"
+      ],
+      [
+        "x86_64",
+        "candidate"
+      ]
+    ],
+    "digest": "3a8bf8685e39e73f9edd5b1e14963bde72f4dec94c21fa0e4c31f74dc0ac70ff",
+    "originalFixtureFilesHashed": 1049
+  },
+  "openFileChanges": {
+    "controlledMutations": 49,
+    "statesPerHost": 196,
+    "sha256": "f828b4309001a338c4df77762cefaa256ea1648e27b0bdb5810e8e3261dcbef8",
+    "descriptions": [
+      "same-length rewrite ahead of digest with previous mtime",
+      "truncate before digest",
+      "unlink with original descriptor retained",
+      "atomic inode replace",
+      "replace with directory",
+      "concurrent append",
+      "rename away and restore same inode"
+    ],
+    "condition": "Six actual shipping-source readers stop at the first successful request projection, then read the independently changed source for the saved digest exactly as released."
+  },
+  "independent": {
+    "sha256": "e33983b4d1ff1cfcf32196de7b9b820db98fe8ae01091d7653cc84729f2796f8",
+    "statesPerExecutable": 80,
+    "titlesCheckedPerExecutable": 949,
+    "unchangedFixtures": 18,
+    "scope": "Separate reviewer ran the six public/previous/candidate programs on arm64 and Rosetta against synthetic SQLite and transcripts. Additional original/rewritten UTF-16 files included 350,000 and 524,100 combining characters, and two original rows whose terminating newline was outside the 1 MiB cap."
+  },
+  "encodingCorrection": {
+    "issue": "The first candidate bounded the projected UTF-8 title by the byte length permitted for the source. Foundation accepts UTF-16 JSON. A single displayed grapheme can carry enough combining marks to be larger in UTF-8 than the entire source.",
+    "correction": "The native callback now accepts three UTF-8 bytes per two source bytes, plus the possible ellipsis. The highest verified positive source was 1,048,559 bytes with a 1,572,631-byte title. A 1,048,577-byte source with the final newline beyond the cap still returns nil. All returned bytes matched the released reader."
+  },
+  "fdAndCancel": "Per ISA: 72 ASan/UBSan consumer assertions, including null callbacks, a reentrant read, 0 and 1 available descriptors, cancellation during a scan, directory and hard-link changes, failure preservation and later retries. Each of six actual XCTest drivers passed the four project tests.",
+  "performance": {
+    "measurementProduct": "0dd208f5128b6c5e839cdf11729d91691c8a66a0",
+    "method": "Thirteen alternating pairs, normal synthetic files and the actual CodexStore.threads query. Medians are process CPU per call. The later UTF-16 output bound changes only the rejection size and was checked with separate larger inputs.",
+    "cases": [
+      {
+        "arch": "arm64",
+        "case": "unmodified 1",
+        "pairedCpuRatio": 0.0632,
+        "previousUs": 33.82,
+        "candidateUs": 2.14
+      },
+      {
+        "arch": "arm64",
+        "case": "unmodified 28",
+        "pairedCpuRatio": 0.0637,
+        "previousUs": 961.91,
+        "candidateUs": 60.2
+      },
+      {
+        "arch": "arm64",
+        "case": "cold typical",
+        "pairedCpuRatio": 0.1915,
+        "previousUs": 477.0,
+        "candidateUs": 90.0
+      },
+      {
+        "arch": "arm64",
+        "case": "cold medium",
+        "pairedCpuRatio": 0.0845,
+        "previousUs": 1946.0,
+        "candidateUs": 165.0
+      },
+      {
+        "arch": "arm64",
+        "case": "cold near scan limit",
+        "pairedCpuRatio": 0.0532,
+        "previousUs": 18364.0,
+        "candidateUs": 976.0
+      },
+      {
+        "arch": "arm64",
+        "case": "same inode append",
+        "pairedCpuRatio": 0.3011,
+        "previousUs": 96.0,
+        "candidateUs": 28.0
+      },
+      {
+        "arch": "arm64",
+        "case": "complete thread catalog 28",
+        "pairedCpuRatio": 0.2891,
+        "previousUs": 1221.33,
+        "candidateUs": 353.5
+      },
+      {
+        "arch": "x86_64",
+        "case": "unmodified 1",
+        "pairedCpuRatio": 0.0771,
+        "previousUs": 42.48,
+        "candidateUs": 3.19
+      },
+      {
+        "arch": "x86_64",
+        "case": "unmodified 28",
+        "pairedCpuRatio": 0.0748,
+        "previousUs": 1185.8,
+        "candidateUs": 87.51
+      },
+      {
+        "arch": "x86_64",
+        "case": "cold typical",
+        "pairedCpuRatio": 0.2083,
+        "previousUs": 934.0,
+        "candidateUs": 214.0
+      },
+      {
+        "arch": "x86_64",
+        "case": "cold medium",
+        "pairedCpuRatio": 0.1317,
+        "previousUs": 3489.0,
+        "candidateUs": 452.0
+      },
+      {
+        "arch": "x86_64",
+        "case": "cold near scan limit",
+        "pairedCpuRatio": 0.1009,
+        "previousUs": 31745.0,
+        "candidateUs": 3211.0
+      },
+      {
+        "arch": "x86_64",
+        "case": "same inode append",
+        "pairedCpuRatio": 0.4833,
+        "previousUs": 209.0,
+        "candidateUs": 102.0
+      },
+      {
+        "arch": "x86_64",
+        "case": "complete thread catalog 28",
+        "pairedCpuRatio": 0.3205,
+        "previousUs": 1672.0,
+        "candidateUs": 535.83
+      }
+    ],
+    "limits": "The thread-catalog benchmark has 28 attachment-first chats. The measurements do not establish general app startup, physical Intel, battery, GUI cost, or a general memory improvement."
+  },
+  "normalRelease": {
+    "revision": "22b000b47a004d13394fc629691fa68bfd11692a",
+    "sha256": "383b24771c8e251973833f95fdafeb9822e0c63104081d952afdd7e838a21986",
+    "bytes": 57175488,
+    "slices": [
+      "x86_64",
+      "arm64"
+    ],
+    "attachmentTitleSymbol": {
+      "x86_64": true,
+      "arm64": true
+    }
+  },
+  "normalProjectTest": "CodexChatTitleTests 4/4 passed on the combined normal build. Deep strict ad hoc signature verified locally.",
+  "formal": {
+    "run": "run-a92071897e5e4ba79edb1e40f22a715f",
+    "packet": "665a73ed8b9d81c04af1e8f98f49db7831e591b783866f40826cab6a9049d770",
+    "verdict": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "rawEvidence": {
+    "rows.json": "bdf7d5e06adb126762f445340ecbfa3fb76bef7f29b5c5aeee910498f4ad8d61",
+    "races.json": "ec89de940099a1d2ff0bf9d23446e04a3a9ec26e5b38362cc388304b6979467f",
+    "unicode-initial.json": "190d0bbd9ca53b1f9f04a2535ec33eb5c21c4da89606c8f4fb85e649c51815e5",
+    "unicode-final.json": "23a94b953d4a8a783043c5a1d3c567fc4b2199e64a2a2955feffda2c7bd58fc8",
+    "tests-final.log": "93e80576fd12cf59c9c8a109f187853465bedae5f2624785da521eb3af9f14d8",
+    "focus-final.log": "a0cd9dd421d6d4a5b146746a9af115dfe9c7c07be583e735e948a9de6551f58b",
+    "final-fault-arm64.log": "fa36db810282ad49f3094fd0b1580197f52d1ea381de343700565bc3a7aaa4d2",
+    "final-fault-x86_64.log": "fa36db810282ad49f3094fd0b1580197f52d1ea381de343700565bc3a7aaa4d2",
+    "bench.json": "79e9053df7377cfd2f375a651529bf6e22d53da31e899adebb5c65e8018264b9",
+    "peer/independent.json": "e33983b4d1ff1cfcf32196de7b9b820db98fe8ae01091d7653cc84729f2796f8",
+    "product-final.patch": "710459273cdc36db96b96fc92ff5847179480bffd88de954302ff3df2b9975a4",
+    "integrated-package/validation.json": "c57e7217a8cdd7f10b0d22d91a19fa31b368aedfe1af4f9e512bb2a5044f8872",
+    "integrated-tests.log": "8b35dee80fde255fd1a7e6602a734a4d01c08d763dc803435654ff3ad60c0c24",
+    "gate.json": "e39fb6405ee0b876d9a1955e583f79f4f3b5c2e44a880a782057def6ce841945"
+  }
+}
