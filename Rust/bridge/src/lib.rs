@@ -39,8 +39,6 @@ mod codex_activity_session;
 mod codex_event_identity;
 #[cfg(any(target_os = "macos", test))]
 mod codex_import_ledger;
-#[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
-mod windows_codex_ledger;
 #[cfg(target_os = "macos")]
 mod companion_export;
 #[cfg(target_os = "macos")]
@@ -172,6 +170,8 @@ mod windows_bounded_lines;
 mod windows_claude_event;
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
 mod windows_codex_attachments;
+#[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
+mod windows_codex_ledger;
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
 mod windows_companion;
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
