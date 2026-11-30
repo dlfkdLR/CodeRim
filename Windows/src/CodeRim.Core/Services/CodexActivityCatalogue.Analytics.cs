@@ -54,13 +54,13 @@ public static partial class CodexActivityCatalogue
                     if (++rows > 50000) return result;
                     string? Value(int column) => reader.IsDBNull(column) ? null : reader.GetString(column);
                     var id = Value(0); if (!ValidId(id)) continue;
-                    IReadOnlyList<string> keys =
+                    var keys =
 #if CODERIM_RUST_ACCOUNTING
                         (rows > managedPrefixRows ? lookup?.Match(id!) : null) ??
 #endif
                         new[] { id!, id!.ToLowerInvariant(), id!.ToUpperInvariant() }.Distinct(StringComparer.Ordinal)
                         .Select(Parsing.ClaudeJsonlParser.Hash).Where(requested.Contains).ToArray();
-                    if (keys.Count == 0) continue;
+                    if (keys is []) continue;
                     if (!seen.Add(id!)) throw new InvalidDataException("Ambiguous analytics thread identity.");
                     var thread = new Thread(id!, Label(Value(1)), Label(Value(3)), Label(Value(4)) ?? Spawn(Value(6), id!)?.Nickname, Value(2), Value(5), null);
                     matches.AddRange(keys.Select(key => (key, thread)));
