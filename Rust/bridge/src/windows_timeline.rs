@@ -16,13 +16,16 @@ fn project(
     width: f64,
     axis: bool,
 ) {
+    let duration = through.abs_diff(start) as f64;
     let x = |date: i64| {
         if through <= start {
             width / 2.0
+        } else if date <= start {
+            width * 0.0
+        } else if date >= through {
+            width
         } else {
-            let elapsed = (i128::from(date) - i128::from(start)) as f64;
-            let duration = (i128::from(through) - i128::from(start)) as f64;
-            width * (elapsed / duration).clamp(0.0, 1.0)
+            width * (date.abs_diff(start) as f64 / duration)
         }
     };
     let Some(&first) = dates.first() else { return };
