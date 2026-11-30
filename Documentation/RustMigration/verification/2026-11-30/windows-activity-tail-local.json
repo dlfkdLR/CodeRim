@@ -249,10 +249,15 @@
   "samplesFileSha256": "7a479447a7c6569152cd26164b67fdcb0a5d28fcba0d53f7b7c8504b949a9f42",
   "harness": {
     "packet": "cef7af4210fea0cb82c7539dbc287ea59bf6895b0c132f04853aa9e63bff1bf2",
-    "gate": null,
+    "gate": "INCONCLUSIVE",
     "commandSlots": [
       "cargo-test",
       "dotnet-test"
+    ],
+    "missingEvidence": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
     ]
   },
   "windows": "CI probes run on both architectures. These samples were collected on macOS."
