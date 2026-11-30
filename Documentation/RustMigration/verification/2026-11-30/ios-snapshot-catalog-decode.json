@@ -1,0 +1,1117 @@
+{
+  "scope": "GET /v1/snapshot and POST /v1/view through the source-built iPhone MobileRelayClient, including the ordinary dashboard and the Live Activity navigation intent.",
+  "published": "ea7a29c58ee7ab51228ed79880820f51192e8ebe",
+  "prior": "2d11a6a09a10a12627604a7d3f664d3fcc717488",
+  "products": [
+    "ed8e2af9eff2bcef5350ad58b9ac4c8ce3a45bcf",
+    "7f9c369472a4208a63fb8ba852ced893b99388b3"
+  ],
+  "qa": "e6b2dcf432193d52642d29a2698fb90f4ba4dd2f",
+  "ownership": "Rust validates canonical UTF-8 id/name arrays, returns owned rows of borrowed byte offsets and bounded catalog omission ranges. Swift holds the incoming Data, decodes the remaining envelope with the usual JSONDecoder, materializes options, and releases the row table. Reply bytes, option spelling, duplicates, order, and existing fields are preserved. Small, escaped, extended or unsupported arrays use the full Foundation decoder. A zero-length display array and a missing display field remain distinct.",
+  "bounds": {
+    "bodyBytes": [
+      2048,
+      524288
+    ],
+    "combinedOptionCount": [
+      24,
+      1700
+    ],
+    "cachedBetweenRequests": false,
+    "maximumReturnedRowBytes": 27200
+  },
+  "host": {
+    "compatibility": {
+      "cases": 510,
+      "variants": 8,
+      "successful": 364,
+      "invalid": 146,
+      "aggregate": "452653e16a7b974d3f6b1a4df985b7a5f780f0d0270ce6de7e82ec4de0eac661"
+    },
+    "sourceArchive": "Previous probe links the prechange archive; fallback probes link the 27908276 external archive built for each host architecture. Two separately signed iOS binaries use their SDK-specific archives.",
+    "asan": {
+      "arm64": {
+        "files": 510,
+        "plans": 103,
+        "rows": 30243,
+        "detachedChecksum": 1366466
+      },
+      "x86_64": {
+        "files": 510,
+        "plans": 103,
+        "rows": 30243,
+        "detachedChecksum": 1366466
+      }
+    },
+    "decodeCPU": [
+      {
+        "architecture": "arm64",
+        "n": 2,
+        "cpuUs": {
+          "candidate": 19.21,
+          "previous": 19.2,
+          "candidateLowerOfPairs": 3
+        },
+        "pairs": 7
+      },
+      {
+        "architecture": "arm64",
+        "n": 16,
+        "cpuUs": {
+          "candidate": 64.77,
+          "previous": 69.15,
+          "candidateLowerOfPairs": 3
+        },
+        "pairs": 7
+      },
+      {
+        "architecture": "arm64",
+        "n": 32,
+        "cpuUs": {
+          "candidate": 21.24,
+          "previous": 114.9,
+          "candidateLowerOfPairs": 7
+        },
+        "pairs": 7
+      },
+      {
+        "architecture": "arm64",
+        "n": 100,
+        "cpuUs": {
+          "candidate": 34.36,
+          "previous": 332.01,
+          "candidateLowerOfPairs": 7
+        },
+        "pairs": 7
+      },
+      {
+        "architecture": "arm64",
+        "n": 512,
+        "cpuUs": {
+          "candidate": 68.93,
+          "previous": 896.0,
+          "candidateLowerOfPairs": 7
+        },
+        "pairs": 7
+      },
+      {
+        "architecture": "arm64",
+        "n": 1600,
+        "cpuUs": {
+          "candidate": 171.12,
+          "previous": 2452.88,
+          "candidateLowerOfPairs": 7
+        },
+        "pairs": 7
+      },
+      {
+        "architecture": "x86_64",
+        "n": 2,
+        "cpuUs": {
+          "candidate": 35.42,
+          "previous": 34.46,
+          "candidateLowerOfPairs": 1
+        },
+        "pairs": 7
+      },
+      {
+        "architecture": "x86_64",
+        "n": 16,
+        "cpuUs": {
+          "candidate": 120.23,
+          "previous": 116.81,
+          "candidateLowerOfPairs": 3
+        },
+        "pairs": 7
+      },
+      {
+        "architecture": "x86_64",
+        "n": 32,
+        "cpuUs": {
+          "candidate": 31.43,
+          "previous": 198.58,
+          "candidateLowerOfPairs": 7
+        },
+        "pairs": 7
+      },
+      {
+        "architecture": "x86_64",
+        "n": 100,
+        "cpuUs": {
+          "candidate": 48.09,
+          "previous": 577.12,
+          "candidateLowerOfPairs": 7
+        },
+        "pairs": 7
+      },
+      {
+        "architecture": "x86_64",
+        "n": 512,
+        "cpuUs": {
+          "candidate": 101.11,
+          "previous": 1731.56,
+          "candidateLowerOfPairs": 7
+        },
+        "pairs": 7
+      },
+      {
+        "architecture": "x86_64",
+        "n": 1600,
+        "cpuUs": {
+          "candidate": 268.5,
+          "previous": 5151.38,
+          "candidateLowerOfPairs": 7
+        },
+        "pairs": 7
+      }
+    ],
+    "fallbackCPU": [
+      {
+        "architecture": "arm64",
+        "bytes": 978,
+        "cpuUs": {
+          "candidate": 19.65,
+          "previous": 18.0,
+          "candidateLowerOfPairs": 4
+        },
+        "pairs": 9
+      },
+      {
+        "architecture": "arm64",
+        "bytes": 1490,
+        "cpuUs": {
+          "candidate": 18.92,
+          "previous": 18.99,
+          "candidateLowerOfPairs": 5
+        },
+        "pairs": 9
+      },
+      {
+        "architecture": "arm64",
+        "bytes": 2514,
+        "cpuUs": {
+          "candidate": 22.68,
+          "previous": 20.31,
+          "candidateLowerOfPairs": 3
+        },
+        "pairs": 9
+      },
+      {
+        "architecture": "arm64",
+        "bytes": 4562,
+        "cpuUs": {
+          "candidate": 25.55,
+          "previous": 26.08,
+          "candidateLowerOfPairs": 4
+        },
+        "pairs": 9
+      },
+      {
+        "architecture": "arm64",
+        "bytes": 8658,
+        "cpuUs": {
+          "candidate": 33.26,
+          "previous": 33.19,
+          "candidateLowerOfPairs": 5
+        },
+        "pairs": 9
+      },
+      {
+        "architecture": "arm64",
+        "bytes": 16850,
+        "cpuUs": {
+          "candidate": 44.92,
+          "previous": 43.7,
+          "candidateLowerOfPairs": 4
+        },
+        "pairs": 9
+      },
+      {
+        "architecture": "arm64",
+        "bytes": 33234,
+        "cpuUs": {
+          "candidate": 70.65,
+          "previous": 68.33,
+          "candidateLowerOfPairs": 2
+        },
+        "pairs": 9
+      },
+      {
+        "architecture": "x86_64",
+        "bytes": 978,
+        "cpuUs": {
+          "candidate": 42.07,
+          "previous": 41.01,
+          "candidateLowerOfPairs": 3
+        },
+        "pairs": 9
+      },
+      {
+        "architecture": "x86_64",
+        "bytes": 1490,
+        "cpuUs": {
+          "candidate": 48.98,
+          "previous": 48.53,
+          "candidateLowerOfPairs": 2
+        },
+        "pairs": 9
+      },
+      {
+        "architecture": "x86_64",
+        "bytes": 2514,
+        "cpuUs": {
+          "candidate": 49.63,
+          "previous": 50.65,
+          "candidateLowerOfPairs": 4
+        },
+        "pairs": 9
+      },
+      {
+        "architecture": "x86_64",
+        "bytes": 4562,
+        "cpuUs": {
+          "candidate": 46.53,
+          "previous": 44.23,
+          "candidateLowerOfPairs": 1
+        },
+        "pairs": 9
+      },
+      {
+        "architecture": "x86_64",
+        "bytes": 8658,
+        "cpuUs": {
+          "candidate": 50.64,
+          "previous": 50.75,
+          "candidateLowerOfPairs": 4
+        },
+        "pairs": 9
+      },
+      {
+        "architecture": "x86_64",
+        "bytes": 16850,
+        "cpuUs": {
+          "candidate": 64.03,
+          "previous": 63.13,
+          "candidateLowerOfPairs": 4
+        },
+        "pairs": 9
+      },
+      {
+        "architecture": "x86_64",
+        "bytes": 33234,
+        "cpuUs": {
+          "candidate": 87.63,
+          "previous": 88.68,
+          "candidateLowerOfPairs": 3
+        },
+        "pairs": 9
+      }
+    ],
+    "firstFallbackCPU": [
+      {
+        "architecture": "arm64",
+        "bytes": 978,
+        "cpuUs": {
+          "candidate": 19.96,
+          "previous": 19.2,
+          "candidateLowerOfPairs": 3
+        },
+        "pairs": 9
+      },
+      {
+        "architecture": "arm64",
+        "bytes": 1490,
+        "cpuUs": {
+          "candidate": 20.06,
+          "previous": 19.79,
+          "candidateLowerOfPairs": 4
+        },
+        "pairs": 9
+      },
+      {
+        "architecture": "arm64",
+        "bytes": 2514,
+        "cpuUs": {
+          "candidate": 25.29,
+          "previous": 22.32,
+          "candidateLowerOfPairs": 0
+        },
+        "pairs": 9
+      },
+      {
+        "architecture": "arm64",
+        "bytes": 4562,
+        "cpuUs": {
+          "candidate": 32.55,
+          "previous": 24.05,
+          "candidateLowerOfPairs": 0
+        },
+        "pairs": 9
+      },
+      {
+        "architecture": "arm64",
+        "bytes": 8658,
+        "cpuUs": {
+          "candidate": 45.6,
+          "previous": 32.35,
+          "candidateLowerOfPairs": 0
+        },
+        "pairs": 9
+      },
+      {
+        "architecture": "arm64",
+        "bytes": 16850,
+        "cpuUs": {
+          "candidate": 73.53,
+          "previous": 46.33,
+          "candidateLowerOfPairs": 0
+        },
+        "pairs": 9
+      },
+      {
+        "architecture": "arm64",
+        "bytes": 33234,
+        "cpuUs": {
+          "candidate": 127.91,
+          "previous": 73.41,
+          "candidateLowerOfPairs": 0
+        },
+        "pairs": 9
+      },
+      {
+        "architecture": "x86_64",
+        "bytes": 978,
+        "cpuUs": {
+          "candidate": 39.46,
+          "previous": 39.29,
+          "candidateLowerOfPairs": 2
+        },
+        "pairs": 9
+      },
+      {
+        "architecture": "x86_64",
+        "bytes": 1490,
+        "cpuUs": {
+          "candidate": 37.43,
+          "previous": 35.65,
+          "candidateLowerOfPairs": 1
+        },
+        "pairs": 9
+      },
+      {
+        "architecture": "x86_64",
+        "bytes": 2514,
+        "cpuUs": {
+          "candidate": 42.65,
+          "previous": 37.01,
+          "candidateLowerOfPairs": 0
+        },
+        "pairs": 9
+      },
+      {
+        "architecture": "x86_64",
+        "bytes": 4562,
+        "cpuUs": {
+          "candidate": 49.97,
+          "previous": 41.47,
+          "candidateLowerOfPairs": 0
+        },
+        "pairs": 9
+      },
+      {
+        "architecture": "x86_64",
+        "bytes": 8658,
+        "cpuUs": {
+          "candidate": 61.19,
+          "previous": 48.65,
+          "candidateLowerOfPairs": 0
+        },
+        "pairs": 9
+      },
+      {
+        "architecture": "x86_64",
+        "bytes": 16850,
+        "cpuUs": {
+          "candidate": 84.83,
+          "previous": 62.76,
+          "candidateLowerOfPairs": 0
+        },
+        "pairs": 9
+      },
+      {
+        "architecture": "x86_64",
+        "bytes": 33234,
+        "cpuUs": {
+          "candidate": 140.87,
+          "previous": 84.26,
+          "candidateLowerOfPairs": 0
+        },
+        "pairs": 9
+      }
+    ],
+    "memory": {
+      "method": "Median of seven fresh processes per ISA, fixture and build. Each times one previously loaded reply after a small warm-up. Deltas are task_info physical/peak memory and malloc-zone bytes in use after retaining or dropping the model.",
+      "rows": [
+        {
+          "arch": "arm64",
+          "n": 2,
+          "version": "previous",
+          "physicalDeltaBytes": 114688,
+          "peakDeltaBytes": 114688,
+          "liveHeapDeltaBytes": 800,
+          "releasedHeapDeltaBytes": 1184
+        },
+        {
+          "arch": "arm64",
+          "n": 2,
+          "version": "candidate",
+          "physicalDeltaBytes": 98304,
+          "peakDeltaBytes": 98304,
+          "liveHeapDeltaBytes": 800,
+          "releasedHeapDeltaBytes": 1184
+        },
+        {
+          "arch": "arm64",
+          "n": 100,
+          "version": "previous",
+          "physicalDeltaBytes": 245760,
+          "peakDeltaBytes": 245760,
+          "liveHeapDeltaBytes": 16960,
+          "releasedHeapDeltaBytes": 1184
+        },
+        {
+          "arch": "arm64",
+          "n": 100,
+          "version": "candidate",
+          "physicalDeltaBytes": 114688,
+          "peakDeltaBytes": 114688,
+          "liveHeapDeltaBytes": 12864,
+          "releasedHeapDeltaBytes": 1184
+        },
+        {
+          "arch": "arm64",
+          "n": 1600,
+          "version": "previous",
+          "physicalDeltaBytes": 720920,
+          "peakDeltaBytes": 720920,
+          "liveHeapDeltaBytes": 147168,
+          "releasedHeapDeltaBytes": 1184
+        },
+        {
+          "arch": "arm64",
+          "n": 1600,
+          "version": "candidate",
+          "physicalDeltaBytes": 360448,
+          "peakDeltaBytes": 360448,
+          "liveHeapDeltaBytes": 112352,
+          "releasedHeapDeltaBytes": 1184
+        },
+        {
+          "arch": "x86_64",
+          "n": 2,
+          "version": "previous",
+          "physicalDeltaBytes": 4096,
+          "peakDeltaBytes": 4096,
+          "liveHeapDeltaBytes": 2288,
+          "releasedHeapDeltaBytes": 2608
+        },
+        {
+          "arch": "x86_64",
+          "n": 2,
+          "version": "candidate",
+          "physicalDeltaBytes": 8192,
+          "peakDeltaBytes": 8192,
+          "liveHeapDeltaBytes": 3776,
+          "releasedHeapDeltaBytes": 3888
+        },
+        {
+          "arch": "x86_64",
+          "n": 100,
+          "version": "previous",
+          "physicalDeltaBytes": 147480,
+          "peakDeltaBytes": 147480,
+          "liveHeapDeltaBytes": 86000,
+          "releasedHeapDeltaBytes": 74800
+        },
+        {
+          "arch": "x86_64",
+          "n": 100,
+          "version": "candidate",
+          "physicalDeltaBytes": 20480,
+          "peakDeltaBytes": 20480,
+          "liveHeapDeltaBytes": 14000,
+          "releasedHeapDeltaBytes": 4976
+        },
+        {
+          "arch": "x86_64",
+          "n": 1600,
+          "version": "previous",
+          "physicalDeltaBytes": 635000,
+          "peakDeltaBytes": 635000,
+          "liveHeapDeltaBytes": 523280,
+          "releasedHeapDeltaBytes": 466528
+        },
+        {
+          "arch": "x86_64",
+          "n": 1600,
+          "version": "candidate",
+          "physicalDeltaBytes": 245808,
+          "peakDeltaBytes": 245808,
+          "liveHeapDeltaBytes": 138416,
+          "releasedHeapDeltaBytes": 131152
+        }
+      ]
+    }
+  },
+  "simulator": {
+    "runtime": "iOS 26.5, arm64 iPhone simulator on Apple Silicon, CodeRim-owned fixture account and disposable TLS CA. No physical phone, hosted APNs or cloud traffic.",
+    "wire": "Fresh HTTPS connection pool in each executable; original typed nonoptional app GET and POST alternate. Raw server replies captured from real local workerd SQLite durable objects without reserialization.",
+    "referenceCaptures": [
+      {
+        "ref": "v2.1.41",
+        "n": 0,
+        "bytes": 659,
+        "display": 0
+      },
+      {
+        "ref": "v2.1.41",
+        "n": 2,
+        "bytes": 982,
+        "display": 2
+      },
+      {
+        "ref": "v2.1.41",
+        "n": 16,
+        "bytes": 2019,
+        "display": 16
+      },
+      {
+        "ref": "v2.1.41",
+        "n": 32,
+        "bytes": 3208,
+        "display": 32
+      },
+      {
+        "ref": "v2.1.41",
+        "n": 100,
+        "bytes": 8237,
+        "display": 100
+      },
+      {
+        "ref": "v2.1.41",
+        "n": 512,
+        "bytes": 24724,
+        "display": 100
+      },
+      {
+        "ref": "v2.1.41",
+        "n": 1600,
+        "bytes": 69196,
+        "display": 100
+      },
+      {
+        "ref": "2d11a6a0",
+        "n": 0,
+        "bytes": 659,
+        "display": 0
+      },
+      {
+        "ref": "2d11a6a0",
+        "n": 2,
+        "bytes": 982,
+        "display": 2
+      },
+      {
+        "ref": "2d11a6a0",
+        "n": 16,
+        "bytes": 2019,
+        "display": 16
+      },
+      {
+        "ref": "2d11a6a0",
+        "n": 32,
+        "bytes": 3208,
+        "display": 32
+      },
+      {
+        "ref": "2d11a6a0",
+        "n": 100,
+        "bytes": 8237,
+        "display": 100
+      },
+      {
+        "ref": "2d11a6a0",
+        "n": 512,
+        "bytes": 24724,
+        "display": 100
+      },
+      {
+        "ref": "2d11a6a0",
+        "n": 1600,
+        "bytes": 69196,
+        "display": 100
+      }
+    ],
+    "pairedRequests": 2898,
+    "warmupRequests": 42,
+    "requestCost": [
+      {
+        "architecture": "iPhone 17 Pro simulator arm64",
+        "n": 0,
+        "cpuUs": {
+          "candidate": 1177.04,
+          "previous": 1215.67,
+          "public": 1201.25,
+          "candidateLowerOfPairs": 7
+        },
+        "pairs": 7,
+        "wallUs": {
+          "candidate": 1176.31,
+          "previous": 1260.24,
+          "public": 1270.81,
+          "candidateLowerOfPairs": 7
+        }
+      },
+      {
+        "architecture": "iPhone 17 Pro simulator arm64",
+        "n": 2,
+        "cpuUs": {
+          "candidate": 1126.17,
+          "previous": 1165.0,
+          "public": 1270.83,
+          "candidateLowerOfPairs": 3
+        },
+        "pairs": 7,
+        "wallUs": {
+          "candidate": 1152.5,
+          "previous": 1246.13,
+          "public": 1367.06,
+          "candidateLowerOfPairs": 3
+        }
+      },
+      {
+        "architecture": "iPhone 17 Pro simulator arm64",
+        "n": 16,
+        "cpuUs": {
+          "candidate": 1427.38,
+          "previous": 1505.17,
+          "public": 1902.42,
+          "candidateLowerOfPairs": 4
+        },
+        "pairs": 7,
+        "wallUs": {
+          "candidate": 1437.58,
+          "previous": 1644.04,
+          "public": 3150.57,
+          "candidateLowerOfPairs": 4
+        }
+      },
+      {
+        "architecture": "iPhone 17 Pro simulator arm64",
+        "n": 32,
+        "cpuUs": {
+          "candidate": 1484.21,
+          "previous": 1473.0,
+          "public": 1616.92,
+          "candidateLowerOfPairs": 4
+        },
+        "pairs": 7,
+        "wallUs": {
+          "candidate": 1681.71,
+          "previous": 1516.76,
+          "public": 1732.78,
+          "candidateLowerOfPairs": 4
+        }
+      },
+      {
+        "architecture": "iPhone 17 Pro simulator arm64",
+        "n": 100,
+        "cpuUs": {
+          "candidate": 1359.75,
+          "previous": 1610.0,
+          "public": 1926.96,
+          "candidateLowerOfPairs": 7
+        },
+        "pairs": 7,
+        "wallUs": {
+          "candidate": 1507.67,
+          "previous": 1673.25,
+          "public": 2022.76,
+          "candidateLowerOfPairs": 7
+        }
+      },
+      {
+        "architecture": "iPhone 17 Pro simulator arm64",
+        "n": 512,
+        "cpuUs": {
+          "candidate": 1541.75,
+          "previous": 2371.5,
+          "public": 2951.0,
+          "candidateLowerOfPairs": 7
+        },
+        "pairs": 7,
+        "wallUs": {
+          "candidate": 1608.8,
+          "previous": 2462.35,
+          "public": 3112.53,
+          "candidateLowerOfPairs": 7
+        }
+      },
+      {
+        "architecture": "iPhone 17 Pro simulator arm64",
+        "n": 1600,
+        "cpuUs": {
+          "candidate": 2145.83,
+          "previous": 4476.0,
+          "public": 5869.17,
+          "candidateLowerOfPairs": 7
+        },
+        "pairs": 7,
+        "wallUs": {
+          "candidate": 2445.4,
+          "previous": 5125.15,
+          "public": 6416.15,
+          "candidateLowerOfPairs": 7
+        }
+      }
+    ],
+    "optionalControl": "A separate exploratory run inferred an Optional response, bypassing the specialized type. Its timings were excluded from the ordinary typed request results.",
+    "contractTests": {
+      "total": 18,
+      "failures": 0,
+      "coverage": "Hosted Release XCTest. Real GET/POST with compact Unicode duplicates and extended escaped/pinned/phase options."
+    },
+    "install": {
+      "stages": [
+        {
+          "version": "previous",
+          "appSHA256": "b8687685a810cd37b196a670fb45c82e280b4040c652e02ec40ed2bfa41bb788",
+          "ownedGET": [
+            [
+              "GET",
+              "/v1/snapshot",
+              "wire-2d11a6a0-100",
+              8237
+            ]
+          ],
+          "markerSHA256": "e59fdd37be99a486f621959420e4d2ed56c5d45076d05fcaf76bfb5413df0bd5",
+          "screenshotSHA256": "3c8cca361a1407e75fd0269191ba5fac3a6c119570a7807a86507272ff494866"
+        },
+        {
+          "version": "candidate",
+          "appSHA256": "bcb4a5d3874a1dfca69a1e25d7e33ccfd2f27d0afaa0aface44b93966da37e5d",
+          "ownedGET": [
+            [
+              "GET",
+              "/v1/snapshot",
+              "wire-2d11a6a0-100",
+              8237
+            ]
+          ],
+          "markerSHA256": "e59fdd37be99a486f621959420e4d2ed56c5d45076d05fcaf76bfb5413df0bd5",
+          "screenshotSHA256": "8b530f377ee97c35e8f3d4f2f323636861d9d9efca17e5ba24386e954b755d3f"
+        },
+        {
+          "version": "previous",
+          "appSHA256": "b8687685a810cd37b196a670fb45c82e280b4040c652e02ec40ed2bfa41bb788",
+          "ownedGET": [
+            [
+              "GET",
+              "/v1/snapshot",
+              "wire-2d11a6a0-100",
+              8237
+            ]
+          ],
+          "markerSHA256": "e59fdd37be99a486f621959420e4d2ed56c5d45076d05fcaf76bfb5413df0bd5",
+          "screenshotSHA256": "c3bea46a005035d018aed65ac58bfc97d588c4718976b8ed3748b6d2072f3516"
+        },
+        {
+          "version": "public",
+          "appSHA256": "77a9001deb5856a14cdabd26e1c850f469bb1f534f271c1f0ea0ed533a309aac",
+          "ownedGET": [
+            [
+              "GET",
+              "/v1/snapshot",
+              "wire-2d11a6a0-100",
+              8237
+            ]
+          ],
+          "markerSHA256": "e59fdd37be99a486f621959420e4d2ed56c5d45076d05fcaf76bfb5413df0bd5",
+          "screenshotSHA256": "50c770707def9c988cee9135cf1716dfb1c105bd3149fc43fe5f93e18f79fc86"
+        }
+      ],
+      "pixelComparisonWithPrevious": [
+        {
+          "bounds": [
+            40,
+            464,
+            91,
+            515
+          ],
+          "file": "settled-1-candidate.png",
+          "pixels": 1740,
+          "size": [
+            1206,
+            2622
+          ]
+        },
+        {
+          "bounds": [
+            40,
+            41,
+            791,
+            515
+          ],
+          "file": "settled-2-previous.png",
+          "pixels": 41128,
+          "size": [
+            1206,
+            2622
+          ]
+        },
+        {
+          "bounds": [
+            41,
+            41,
+            791,
+            514
+          ],
+          "file": "settled-3-public.png",
+          "pixels": 41096,
+          "size": [
+            1206,
+            2622
+          ]
+        }
+      ],
+      "firstPublicComparison": [
+        {
+          "bounds": [
+            0,
+            0,
+            791,
+            516
+          ],
+          "file": "installed-1-candidate.png",
+          "pixels": 41468,
+          "size": [
+            1206,
+            2622
+          ]
+        },
+        {
+          "bounds": [
+            39,
+            463,
+            92,
+            516
+          ],
+          "file": "installed-2-public.png",
+          "pixels": 1948,
+          "size": [
+            1206,
+            2622
+          ]
+        }
+      ],
+      "observations": [
+        {
+          "file": "settled-0-previous.png",
+          "lines": [
+            "9:41",
+            "CodeRim",
+            "All quiet",
+            "• 1 computer • 1 online",
+            "HO v",
+            "desk-0",
+            "• Idle",
+            "No active tasks",
+            "No quota data",
+            "Today 81 tokens",
+            "Unavailable",
+            "•",
+            "Show in Dynamic Island",
+            "Usage • * O",
+            "Today on desk-0",
+            "81 tokens",
+            "Tasks",
+            "• O working",
+            "• O need you",
+            "Nothing running",
+            "Tasks you start on a computer show up here.",
+            "Relay checked just now"
+          ]
+        },
+        {
+          "file": "settled-1-candidate.png",
+          "lines": [
+            "9:41",
+            "CodeRim",
+            "All quiet",
+            "• 1 computer • 1 online",
+            "HO v",
+            "desk-0",
+            "• Idle",
+            "No active tasks",
+            "No quota data",
+            "Today 81 tokens",
+            "Unavailable",
+            "•",
+            "Show in Dynamic Island",
+            "Usage • * O",
+            "Today on desk-0",
+            "81 tokens",
+            "Tasks",
+            "• O working",
+            "• O need you",
+            "Nothing running",
+            "Tasks you start on a computer show up here.",
+            "Relay checked just now"
+          ]
+        },
+        {
+          "file": "settled-2-previous.png",
+          "lines": [
+            "9:41",
+            "CodeRim",
+            "All quiet",
+            "• 1 computer • 1 online",
+            "HO v",
+            "desk-0",
+            "O Idle",
+            "No active tasks",
+            "No quota data",
+            "Today 81 tokens",
+            "Unavailable",
+            "•",
+            "Show in Dynamic Island",
+            "Usage • * O",
+            "Today on desk-0",
+            "81 tokens",
+            "Tasks",
+            "• O working",
+            "• O need you",
+            "Nothing running",
+            "Tasks you start on a computer show up here.",
+            "Relay checked just now"
+          ]
+        },
+        {
+          "file": "settled-3-public.png",
+          "lines": [
+            "9:41",
+            "CodeRim",
+            "All quiet",
+            "• 1 computer • 1 online",
+            "HO v",
+            "desk-0",
+            "O Idle",
+            "No active tasks",
+            "No quota data",
+            "Today 81 tokens",
+            "Unavailable",
+            "•",
+            "Show in Dynamic Island",
+            "Usage • * O",
+            "Today on desk-0",
+            "81 tokens",
+            "Tasks",
+            "• O working",
+            "• O need you",
+            "Nothing running",
+            "Tasks you start on a computer show up here.",
+            "Relay checked just now"
+          ]
+        }
+      ],
+      "details": "Each ordinary launch loaded the existing synthetic Keychain connection and received the identical 100-provider snapshot. Marker content survived each replacement. The test removed the owned login and marker. Screenshot pixels include system bar and live status drawing."
+    }
+  },
+  "device": {
+    "method": "Unsigned generic iOS arm64 Release from Xcode. The extension uses the same typed POST /v1/view contract.",
+    "variants": {
+      "previous": {
+        "CodeRimMobile": {
+          "bytes": 2939984,
+          "sha256": "24dc1086fd98b1b87becdf0f7c333846b5c40e0862842c480586df28a2139746",
+          "catalog": false
+        },
+        "CodeRimLiveActivity": {
+          "bytes": 1448848,
+          "sha256": "d80048ff90c0a8ac27667d5f0f4f52b6a3560cdd7d2033d6c3e10f578c6dfdfb",
+          "catalog": false
+        }
+      },
+      "candidate": {
+        "CodeRimMobile": {
+          "bytes": 2943904,
+          "sha256": "1731d9bf708273027ea01ec8c078e5383cb2a3620dbcf2ef48ca87417fc2970a",
+          "catalog": true
+        },
+        "CodeRimLiveActivity": {
+          "bytes": 1469528,
+          "sha256": "8f5c42ae496c5158b2aa64c98d2877f5c7cafb3edeeebe0c2de5fd0e42c08c35",
+          "catalog": true
+        }
+      },
+      "legacy": {
+        "CodeRimMobile": {
+          "bytes": 2855424,
+          "sha256": "1b17eeb28308c7e622994d164b73225fc93b8f5d079e5fb7365c6428a17db3ed",
+          "catalog": false
+        },
+        "CodeRimLiveActivity": {
+          "bytes": 1408320,
+          "sha256": "b2419439925a4fa09c3b6b05c72cdc5ee6825b185ce768df067fdb0c32bd952a",
+          "catalog": false
+        }
+      }
+    }
+  },
+  "localChecks": [
+    "107 bridge library tests passed",
+    "cargo clippy bridge library with -D warnings passed",
+    "rustfmt changed file and git diff --check passed"
+  ],
+  "independent": {
+    "receiptSHA256": "4a6049b35d1a4fbdd720da83997ba7e8f24bd71eb4bab55d6d2919a4698c2271",
+    "product": "7f9c369472a4208a63fb8ba852ced893b99388b3",
+    "packet": "f1f885fec2eb6100e53e59e28855d49303e362b9bb441fb4d09493f95e0dd3ee",
+    "samples": 309,
+    "requestsPerProcess": 627,
+    "successful": 401,
+    "errors": 226,
+    "result": "79e9671e7976259093ee4ed5f9c69112ec38bdfe8fbe251c74b498a3a979e2e5",
+    "variants": 8,
+    "raw": [
+      {
+        "isa": "arm64",
+        "states": 309,
+        "nonnull": 124,
+        "decodedRangesMatched": 105,
+        "guardedNullAndSize": 4,
+        "outputDigest": "ee14c446f35560d2a5356f6b92aa76847ffc475363e4f25d9641dc0abb88cfb8",
+        "binary": "96728dd08bb512a5bfed3aa0ece1be38dc9fb5f1ddab8ca0e24771d319043cfb"
+      },
+      {
+        "isa": "x86_64",
+        "states": 309,
+        "nonnull": 124,
+        "decodedRangesMatched": 105,
+        "guardedNullAndSize": 4,
+        "outputDigest": "ee14c446f35560d2a5356f6b92aa76847ffc475363e4f25d9641dc0abb88cfb8",
+        "binary": "da350a51b7809ef0bf0cf6babc6114c985013f070164ccab96cd2ec8b1eb124e"
+      }
+    ]
+  },
+  "measurements": "The large catalog path improved CPU for all seven paired iPhone requests at each of 100, 512 and 1600 providers. The small reply results varied. Timings are local process CPU and host wall time, excluding physical-radio and hosted infrastructure costs. The first implementation scanned small catalogs followed by long notices and regressed CPU. Its final guard and quoted-string scan reduced that overhead.",
+  "harness": {
+    "packet": "f1f885fec2eb6100e53e59e28855d49303e362b9bb441fb4d09493f95e0dd3ee",
+    "decision": "INCONCLUSIVE",
+    "reasons": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  }
+}

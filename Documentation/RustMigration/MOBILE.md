@@ -52,6 +52,12 @@ xcodebuild -project iOS/CodeRimMobile.xcodeproj -scheme CodeRimMobileUnitTests \
 
 The project already sets the mobile xcconfig on the app and extension. Omitting the archive override selects the source-built Rust library. Use the preserved v2.1.41 checkout for the original Swift app. The XCTest suite covers provider order, duplicate and canonically equivalent identifiers, the explicit selection limit, retained relay wire data, and stale or overlapping activity updates.
 
+## Snapshot provider catalogs
+
+The iPhone dashboard reads `/v1/snapshot`. The app and the Live Activity navigation intent also receive a snapshot from `/v1/view`. In source builds, Rust locates the UTF-8 ID and name of each provider in the two compact arrays emitted by the relay. Swift constructs the options in their original order and decodes the remaining envelope with Foundation. Duplicate IDs and the original spelling of each name are preserved.
+
+The specialization requires at least 2 KiB of response data and 24–1,700 combined options. Small replies, escaped strings in either catalog, optional pin or phase fields, and external archive builds use the original decoder. The app retains the usual 512 KiB response limit. Each Rust allocation lives through one decode. [Snapshot catalog compatibility and costs](verification/2026-11-30/ios-snapshot-catalog-decode.json)
+
 ## Initial optional-build comparison
 
 Using the original v2.1.41 app model and shared state, the default Swift candidate, and the opt-in Rust candidate, the host differential compared 920 selection operations and 5,000 Live Activity update pairs. The option IDs, names, requested updates or rejections, and state ordering decisions were byte-identical. The combined result SHA-256 was `1a76014821ddd4b3d5ccdfafe7f9087fe72814238efd1da5b4aa547ce4a9c58c`. Inputs included duplicate and canonically equivalent identifiers, empty and oversized selections, absent timestamps, tied revisions, and nonfinite directly constructed timestamps.
