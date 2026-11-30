@@ -41,10 +41,11 @@ def main():
                 if path == VIEW:
                     # Retain the complete production types, including every localized word and color.
                     start = raw.index(b"private struct IslandGlyph:")
-                    raw = b"import SwiftUI\n#if CODERIM_RUST_MOBILE_SELECTION\nimport CCodeRimMobile\n#endif\n" + raw[start:] + (
-                        b"\nfunc islandProviderPath(openAI: Bool, in rect: CGRect) -> CGPath {\n"
-                        b"    IslandGlyph(outline: openAI ? IslandGlyphOutline.openai : IslandGlyphOutline.claude)"
-                        b".path(in: rect).cgPath\n}\n")
+                    shape = (b"IslandGlyph(mark: openAI ? .openai : .claude)" if b"enum Mark: UInt8" in raw[start:]
+                             else b"IslandGlyph(outline: openAI ? IslandGlyphOutline.openai : IslandGlyphOutline.claude)")
+                    raw = (b"import SwiftUI\n#if CODERIM_RUST_MOBILE_SELECTION\nimport CCodeRimMobile\n#endif\n" + raw[start:]
+                           + b"\nfunc islandProviderPath(openAI: Bool, in rect: CGRect) -> CGPath {\n    "
+                           + shape + b".path(in: rect).cgPath\n}\n")
                 unit = dest / Path(path).name
                 unit.write_bytes(raw)
                 units.append(unit)
