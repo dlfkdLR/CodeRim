@@ -92,6 +92,8 @@ The Windows Codex importer passes parsed source observations into a per-file Rus
 
 The mobile Relay uses Rust to reconcile unsuccessful Live Activity start replies with the phone’s current registration. A replacement keeps its own delivery deadline. A rejected token removes only the registration that was submitted. For a stable scope containing four or more phones, the worker can read current registrations and their logins together in SQLite. A write or expiry returns subsequent work to individual login checks. In the local 48-registration alarm with empty tokens, median process CPU fell from 449 to 235 µs across nine pairs. Successful sends with one or 32 phones took more CPU in five of seven pairs. [Starter settlement and restored registration verification](verification/2026-11-30/relay-starter-settlement.json)
 
+When the iPhone opens All Providers, the Relay can reuse the verified order of the last two device catalogs. Rust proposes the numeric order of short alphanumeric names. The worker checks it against the same ICU comparator used by the public release and uses the original object sort for other names. Pinned state and activity phases come from the current response. With 100 providers, all eleven paired HTTP measurements used less CPU for both English and mixed Unicode names. The five-process cold and three-device rotation results are included separately. [All Providers order and HTTP verification](verification/2026-11-30/relay-sorted-catalog.json)
+
 ## Rollback and release
 
 Work continues on `migration/full-rust`. The requested delivery ends with a review pull request once verification is complete. Merging into `main` and publishing a release are reserved for the maintainer.

@@ -1,0 +1,362 @@
+{
+  "subject": "Normal All Providers roots, ranges and leaf options on the iPhone-facing Relay snapshot and view endpoints.",
+  "reference": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "69db17bb271a205e0a882505481947c2d5e41e39",
+  "products": [
+    "d98a8c93126e9d47c319ec778b1867e1e038777a",
+    "d558d8054e78db92999e573478e22e901a43c659",
+    "8ff7fcff4b8fa35f21d9d8b3fb4b6f4846790efa"
+  ],
+  "qa": [
+    "b9f0464895ad737e56881bf048f88d6950b67aca",
+    "e67fe0fdaae567407c387e244608ea95f9384938",
+    "7e20faf48bd5a8cda9aad440eecab8fd1c183afa"
+  ],
+  "runtime": "Apple Silicon; Apple-hosted Node 24.14.1, ICU 78.2 and local workerd 2026-11-23, real SQLite Durable Objects, generated service names and owned rooms.",
+  "ownership": "Rust sorts bounded short alphanumeric names by case-folded segments, numeric magnitude and original ordinal. The host checks adjacent rows using the real numeric English ICU collator, provider ID collation and input ordinal. Instead of accepting a failed numeric plan, the host uses the original object-array sort. The existing Rust catalog range selects each group or leaf. Every option or name is read from the present snapshot, including current activity and pinning.",
+  "bounds": "Two recently visited device IDs per Durable Object, up to 100 eligible providers per device, each ID at most 64 UTF-16 code units and name at most 128. At most 38,400 UTF-16 units in retained catalog labels/IDs plus two 100-byte orders and container overhead. Rust uses 6,600 scratch bytes. On three-way rotation each first visit uses the ordinary sort. Short lists under 16, a device seen for the first time, and unusually long restored values likewise use the ordinary sort. No stored schema or row mutation for the cache.",
+  "revisions": {
+    "first": "A single retained device had 8/9 slower CPU pairs for two alternating 100-provider devices. The second bounded slot was added, and three-device eviction was measured separately.",
+    "second": "In this runtime a typed-array sort of ordinals could produce different mixed-script numeric ordering from sorting the original objects. With sixteen normal unique provider IDs, three of fourteen actual picker paths differed from the release. The final implementation preserves the original object-array sort.",
+    "mixedDigitActualWorkerd": [
+      {
+        "rev": "v2.1.41",
+        "sha256": "e756ad1c047948451b0d9da50264937083a22d93bc018504005746c9319beee7",
+        "different": []
+      },
+      {
+        "rev": "69db17bb",
+        "sha256": "e756ad1c047948451b0d9da50264937083a22d93bc018504005746c9319beee7",
+        "different": []
+      },
+      {
+        "rev": "d558d805",
+        "sha256": "0900fa68059875d743da970659f1c6eac9f3a6c07bd0cf337cd1bec3d415c0b1",
+        "different": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      {
+        "rev": "8ff7fcff",
+        "sha256": "e756ad1c047948451b0d9da50264937083a22d93bc018504005746c9319beee7",
+        "different": []
+      }
+    ]
+  },
+  "validation": {
+    "defaultNodeTests": 111,
+    "localWorker": {
+      "versions": [
+        {
+          "rev": "v2.1.41",
+          "requests": 934,
+          "fullBodyAndStatus": "e7db09b188d25c0e71e02a5e8cf7d85ecebd851de0719e242862c81190e10547",
+          "rows": "94a0965c11dd2f1e90c1c542f24a304d8e378f2c68f1eca1f1d615bb90c7f042",
+          "states": 60
+        },
+        {
+          "rev": "69db17bb",
+          "requests": 934,
+          "fullBodyAndStatus": "e7db09b188d25c0e71e02a5e8cf7d85ecebd851de0719e242862c81190e10547",
+          "rows": "94a0965c11dd2f1e90c1c542f24a304d8e378f2c68f1eca1f1d615bb90c7f042",
+          "states": 60
+        },
+        {
+          "rev": "8ff7fcff",
+          "requests": 934,
+          "fullBodyAndStatus": "e7db09b188d25c0e71e02a5e8cf7d85ecebd851de0719e242862c81190e10547",
+          "rows": "94a0965c11dd2f1e90c1c542f24a304d8e378f2c68f1eca1f1d615bb90c7f042",
+          "states": 60
+        }
+      ],
+      "rolls": [
+        {
+          "order": [
+            "v2.1.41",
+            "8ff7fcff",
+            "v2.1.41"
+          ],
+          "states": [
+            "6687d949b7e1afb403f33cdc43a20cc1d2eff7a1cd3feb79d588ac94d618689c",
+            "eb8ac19485daf9ffeaebe51ae734b2609e8899c9862aac1f24af30e660ab62ad",
+            "6f70918a0c6a13a479d3964263b7eb9c35bf06310cbc2b63811c92b242e51608"
+          ]
+        },
+        {
+          "order": [
+            "8ff7fcff",
+            "v2.1.41",
+            "8ff7fcff"
+          ],
+          "states": [
+            "6687d949b7e1afb403f33cdc43a20cc1d2eff7a1cd3feb79d588ac94d618689c",
+            "eb8ac19485daf9ffeaebe51ae734b2609e8899c9862aac1f24af30e660ab62ad",
+            "6f70918a0c6a13a479d3964263b7eb9c35bf06310cbc2b63811c92b242e51608"
+          ]
+        }
+      ]
+    },
+    "ordinaryDesktopUploadThenIslandDrillSelect": [
+      {
+        "rev": "v2.1.41",
+        "http": 80,
+        "output": "af85ab3435ca9d1857128a82d3b795527c8f64ba1d41d1b17ac317f77d2ab629",
+        "sql": "f7553ba32f1b2b3f964f065553680c5304dda6211b79f19af9c4732088b0f83b"
+      },
+      {
+        "rev": "69db17bb",
+        "http": 80,
+        "output": "af85ab3435ca9d1857128a82d3b795527c8f64ba1d41d1b17ac317f77d2ab629",
+        "sql": "f7553ba32f1b2b3f964f065553680c5304dda6211b79f19af9c4732088b0f83b"
+      },
+      {
+        "rev": "8ff7fcff",
+        "http": 80,
+        "output": "af85ab3435ca9d1857128a82d3b795527c8f64ba1d41d1b17ac317f77d2ab629",
+        "sql": "f7553ba32f1b2b3f964f065553680c5304dda6211b79f19af9c4732088b0f83b"
+      }
+    ],
+    "directWasmAndOrdering": {
+      "reads": 8200,
+      "ordinary": 3486,
+      "verifiedOrdinals": 249909,
+      "nativeSorts": 1860,
+      "growth": 9,
+      "digest": "054e0435a8e7339a8faaa148ae2c5fc80cbabe04f59cc448e047c32ba624d557"
+    },
+    "independent": {
+      "sha256": "f729d5ae6d046b1aab533feb5d17a1b4d78395f9360babdc717ac15ce1de7d7a",
+      "requestsPerVersion": 504,
+      "leavesPerVersion": 236,
+      "response": "71ded8d104729ee4162d4682c39cf8159ed1acbc1df195ea4cc971c15859df29",
+      "sqlite": "28abb1a6868ad66d31a657cef3e10c7f06038fae6f6e8f5ba6a01f7cdb48b61c",
+      "orderedComparisons": 21750,
+      "detachedBuffers": 19,
+      "previousCandidateDifferences": 799,
+      "finalDifferences": 0
+    },
+    "surface": "Checks exercise the exact HTTP data consumed by the picker and its SQLite view revisions. The iPhone application and APNs were not run for this Worker-only change."
+  },
+  "cost": {
+    "definition": "Eleven alternating-order pairs. Each sample measures native workerd CPU for 42 complete GET requests on the shipping Fetch path, including SQLite/authentication/JSON encoding and reading the response. No data interpretation relies on HTTP wall-clock speed.",
+    "columns": [
+      "providers",
+      "labels",
+      "mode",
+      "path",
+      "previousCpuUs",
+      "candidateCpuUs",
+      "pairsCandidateLower",
+      "previousReads",
+      "candidateReads",
+      "previousWrites",
+      "candidateWrites"
+    ],
+    "http": [
+      [
+        3,
+        "ascii",
+        "all",
+        "",
+        161.7,
+        165.8,
+        5,
+        5.048,
+        5.048,
+        0.095,
+        0.095
+      ],
+      [
+        18,
+        "ascii",
+        "all",
+        "",
+        190.9,
+        168.2,
+        8,
+        5.048,
+        5.048,
+        0.095,
+        0.095
+      ],
+      [
+        64,
+        "ascii",
+        "all",
+        "",
+        242.8,
+        209.7,
+        11,
+        5.048,
+        5.048,
+        0.095,
+        0.095
+      ],
+      [
+        100,
+        "ascii",
+        "all",
+        "",
+        314.5,
+        242.6,
+        11,
+        5.048,
+        5.048,
+        0.095,
+        0.095
+      ],
+      [
+        100,
+        "unicode",
+        "all",
+        "",
+        398.6,
+        291.5,
+        11,
+        5.048,
+        5.048,
+        0.095,
+        0.095
+      ],
+      [
+        100,
+        "unicode",
+        "all",
+        "0.1.1.0",
+        398.5,
+        318.5,
+        11,
+        5.048,
+        5.048,
+        0.095,
+        0.095
+      ],
+      [
+        100,
+        "ascii",
+        "quick",
+        "",
+        265.5,
+        275.3,
+        6,
+        5.048,
+        5.048,
+        0.095,
+        0.095
+      ],
+      [
+        100,
+        "ascii",
+        "alternate",
+        "",
+        337.1,
+        267.0,
+        10,
+        5.548,
+        5.548,
+        0.095,
+        0.095
+      ]
+    ],
+    "coldColumns": [
+      "workload",
+      "previousCpuUs",
+      "candidateCpuUs",
+      "previousFootprintBytes",
+      "candidateFootprintBytes"
+    ],
+    "coldFiveFreshProcessesPerSide": [
+      [
+        "first",
+        11467.2,
+        11265.6,
+        38225216,
+        38274368
+      ],
+      [
+        "building",
+        2562.8,
+        2373.1,
+        38618480,
+        38749528
+      ],
+      [
+        "stable",
+        480.1,
+        358.6,
+        41960816,
+        42042784
+      ],
+      [
+        "two",
+        437.7,
+        332.6,
+        43763104,
+        44008864
+      ],
+      [
+        "three",
+        394.9,
+        406.2,
+        45090208,
+        45254072
+      ]
+    ],
+    "interpretation": "Repeated 64–100-provider All reads improve in the measured workloads. Tiny catalogs, Quick access, first dispatch and three distinct cycling devices do not demonstrate a consistent improvement. Footprints measure the full workerd process and include the JIT, SQLite and request payloads.",
+    "algorithm": "A standalone Node 100-label fresh index measured about 51 us for the certified bounded Shell sort versus 81 us for JS host sorting of ordinals. The earlier generic Rust sort increased the Wasm module by 6,089 bytes. Both figures are separate from HTTP costs."
+  },
+  "artifact": {
+    "previousWasmBytes": 12907,
+    "finalWasmBytes": 14394,
+    "wasm": "cf3464dbcd26fd3afeba9e1b1252dc3b38333ab8331a23be966b8ffb1e7cc8e5",
+    "wranglerDryRunKiB": [
+      131.89,
+      136.22
+    ],
+    "wranglerDryRunGzipKiB": [
+      37.28,
+      38.77
+    ],
+    "deployment": false
+  },
+  "formal": {
+    "run": "run-4fc00816dabf44deb8ba8be8e0663508",
+    "digest": "d108eeafb3da6898ec93ef08921e2e35d910a7ac460f743012cc8ddecb0d43b7",
+    "gate": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "rawDigests": {
+    "verify.mjs": "b65e55b0451e2b31f66beaf3568cef59922b0a3e8226256a8f1dc5f98423de0f",
+    "fixture.mjs": "4d19b06cc949ccd6186596741cad6b1e26db3ee60eff7d8a3d5f8dfb13af8647",
+    "measure.mjs": "69f1988eac8d5364e94fa97b3c478c601b6473601d40671449570432bf2eb1c3",
+    "cold.mjs": "4d52547e9aa99c6555c3372bfa76551edc8d150c7d1f763dcdac02083fdaa467",
+    "raw.mjs": "95cfc48f4ef2d3646d68fb9c46f777a9538c7b05d5b5d8316e7e3f6b57f441e1",
+    "mixed.mjs": "a7392438613e4df09f37c4a69d92871edbb80b3888d3c3337a03fba16cda6e3c",
+    "lifecycle.mjs": "c67edc3ff2ed82b4a882c8c3ce8c04c32546c800d865ae854276a83c9a4690e8",
+    "workerd-frozen.json": "6178f4b5997f804a78be40b3f1ee8de4df77c9e90955f71220f72d5106ae112d",
+    "lifecycle.json": "681b361512d98acf21b8f104f67a7bd2552608ebac99cda797c026862a0f88db",
+    "mixed-workerd.json": "f733f58834781d34a52b0d92b407a3347faeb1df46bcbc89514ae0993f839de8",
+    "minimal-icu.json": "d96c317f248fbc7a0b9b04de0bc80e41396be22ad146f44c340bd2cbb93216d6",
+    "raw.json": "c1c6db8ce5101acd19e56b5115403880b8404f321a679ddb5bba0f00cf12028c",
+    "cold-and-rotation.json": "6154364cf3af5dc234c54a208d1aac6b4221d06162a7e123b0dfade25c7053eb",
+    "frozen-costs.json": "ba7e021b3b69ae218322472a656688b571a719f076f2dc076c9d82a730151bd0",
+    "sort-cost.log": "b045621dd048a6ecbeda489a2dbf97967da0d4e557cdf8294b39f0302a53d523",
+    "independent.json": "f729d5ae6d046b1aab533feb5d17a1b4d78395f9360babdc717ac15ce1de7d7a",
+    "packet-frozen.json": "952b8cd32742d8460210c6f8ee15964a7d918b8e9edfa28ddcee9f819afcf7de",
+    "gate-frozen.json": "7f9a463366f37aac60f8645ffea65bcec8e2d32afa5627b0a0f4e8f01a4357bb"
+  }
+}
