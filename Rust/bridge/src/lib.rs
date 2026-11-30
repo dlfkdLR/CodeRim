@@ -47,7 +47,13 @@ mod copilot_quota;
 mod desktop_sha256;
 #[cfg(target_os = "macos")]
 mod diagnostic_log;
-#[cfg(any(target_os = "ios", target_os = "macos", test))]
+#[cfg(any(
+    target_os = "ios",
+    target_os = "macos",
+    target_os = "windows",
+    target_os = "linux",
+    test
+))]
 mod digest_text;
 mod event_json;
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
