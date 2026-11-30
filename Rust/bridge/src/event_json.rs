@@ -158,6 +158,20 @@ fn metadata(bytes: &[u8]) -> Option<ParsedEvent> {
     })
 }
 
+/// Only a fully recognized session header may supply the monitor's owner.
+/// Missing or empty identifiers return an empty slice to select the filename.
+pub(super) fn session_identifier(line: &[u8]) -> Option<&[u8]> {
+    if line.len() > 8192 {
+        return None;
+    }
+    let event = metadata(line)?;
+    if !matches!(event.kind, EventKind::Session) {
+        return None;
+    }
+    let id = event.metadata.id;
+    line.get(id.offset..id.offset + id.length)
+}
+
 /// Decode common session and task-start headers using the same grammar as
 /// the desktop collector. All text ranges address the borrowed input.
 ///
@@ -233,6 +247,29 @@ pub unsafe extern "C" fn cr_parse_codex_event(bytes: *const u8, length: usize) -
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn monitor_identifiers_borrow_only_fully_decoded_session_headers() {
+        let known = br#"{"type":"session_meta","payload":{"id":"copied"}}"#;
+        let id = session_identifier(known).unwrap();
+        assert_eq!(id, b"copied");
+        assert!(known.as_ptr_range().contains(&id.as_ptr()));
+        assert_eq!(
+            session_identifier(br#"{"type":"session_meta","payload":{"id":""}}"#),
+            Some([].as_slice())
+        );
+        assert_eq!(
+            session_identifier(br#"{"type":"session_meta","payload":{"id":"one","id":"two"}}"#),
+            None
+        );
+        assert_eq!(
+            session_identifier(br#"{"type":"event_msg","payload":{"type":"task_started"}}"#),
+            None
+        );
+        let mut padded = known.to_vec();
+        padded.resize(8193, b' ');
+        assert_eq!(session_identifier(&padded), None);
+    }
 
     #[test]
     fn rejected_lengths_and_null_do_not_read_input() {

@@ -41,7 +41,7 @@ public static class CodexJsonlParser
 #if CODERIM_RUST_ACCOUNTING
         if (RustCodexTokenParser.TryParse(line.Span) is { } token)
             return new ParsedLine(ParsedLineKind.Token, Token: token);
-        if (RustCodexTokenParser.TryMetadata(line.Span) is { } header) return header;
+        if (RustAccountingLoadState.IsLoaded && RustCodexTokenParser.TryMetadata(line.Span) is { } header) return header;
 #endif
         return ParseManaged(line);
     }

@@ -1,5 +1,6 @@
 #if CODERIM_RUST_ACCOUNTING
 using System.Buffers;
+using System.Text;
 using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
@@ -19,11 +20,11 @@ internal static unsafe class RustActivityTail
         delegate* unmanaged[Cdecl]<nint, byte*, uint, byte> inspect);
 
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    [DllImport(RustAccountingLibrary.BridgeName, EntryPoint = "cr_windows_activity_metadata",
+    [DllImport(RustAccountingLibrary.BridgeName, EntryPoint = "cr_windows_activity_session_id",
         CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
     private static extern int FindMetadata(long length, nint context,
         delegate* unmanaged[Cdecl]<nint, long, byte*, uint, int> read,
-        delegate* unmanaged[Cdecl]<nint, byte*, uint, byte> inspect);
+        delegate* unmanaged[Cdecl]<nint, byte*, uint, byte, byte> inspect);
 
     // JsonDocument borrows this memory only inside the synchronous Inspect callback.
     // The parser disposes its document before the Rust scan advances or reuses the buffer.
@@ -33,6 +34,7 @@ internal static unsafe class RustActivityTail
         private byte* data;
         private int size;
         internal ExceptionDispatchInfo? Error;
+        internal string? HeaderId;
 
         internal void Read(long position, Span<byte> output)
         {
@@ -110,13 +112,31 @@ internal static unsafe class RustActivityTail
         }
     }
 
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static byte InspectHeader(nint state, byte* data, uint length, byte isId)
+    {
+        var context = (ScanContext)GCHandle.FromIntPtr(state).Target!;
+        try
+        {
+            if (isId == 0) return context.Inspect(data, checked((int)length)) ? (byte)1 : (byte)0;
+            if (length != 0) context.HeaderId = Encoding.ASCII.GetString(new ReadOnlySpan<byte>(data, checked((int)length)));
+            return 1;
+        }
+        catch (Exception ex)
+        {
+            context.Error = ExceptionDispatchInfo.Capture(ex);
+            return 2;
+        }
+    }
+
     internal static string SessionId(FileStream stream, long length, string fallback, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         string result = fallback;
         using var context = new ScanContext(stream, line =>
         {
-            var parsed = CodexJsonlParser.Parse(line);
+            // Rust already declined this record. Retain the typed decoder and its errors.
+            var parsed = CodexJsonlParser.ParseManaged(line);
             if (parsed.Kind != ParsedLineKind.SessionMetadata) return false;
             result = parsed.SessionMetadata!.Id ?? fallback;
             return true;
@@ -124,10 +144,10 @@ internal static unsafe class RustActivityTail
         var handle = GCHandle.Alloc(context);
         try
         {
-            var status = FindMetadata(length, GCHandle.ToIntPtr(handle), &ReadSome, &Inspect);
+            var status = FindMetadata(length, GCHandle.ToIntPtr(handle), &ReadSome, &InspectHeader);
             context.Error?.Throw();
             if (status < 0) throw new InvalidOperationException("Invalid activity metadata bounds.");
-            return result;
+            return context.HeaderId ?? result;
         }
         finally { handle.Free(); }
     }

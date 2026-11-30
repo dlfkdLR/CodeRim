@@ -180,24 +180,16 @@ fn find_metadata(
     Ok(false)
 }
 
-/// Find the first complete line the existing session metadata parser accepts.
-/// A small initial read covers ordinary rollout headers without scanning an
-/// entire block of later activity records. Long and split lines stay bounded.
-///
-/// # Safety
-/// The read callback fills up to the given capacity and returns the byte count
-/// (negative for an error). The inspector borrows its line only for that call.
-/// The caller owns the live context and callbacks until the scan returns.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn cr_windows_activity_metadata(
+type ReadSome = unsafe extern "C" fn(*mut c_void, i64, *mut u8, u32) -> i32;
+type InspectHeader = unsafe extern "C" fn(*mut c_void, *const u8, u32, u8) -> u8;
+
+unsafe fn scan_headers(
     length: i64,
     context: *mut c_void,
-    read: Option<unsafe extern "C" fn(*mut c_void, i64, *mut u8, u32) -> i32>,
-    inspect: Option<Inspect>,
+    read: Option<ReadSome>,
+    mut inspect: impl FnMut(&[u8]) -> u8,
 ) -> i32 {
-    let (Some(read), Some(inspect)) = (read, inspect) else {
-        return -1;
-    };
+    let Some(read) = read else { return -1 };
     if context.is_null() || length < 0 {
         return -1;
     }
@@ -214,13 +206,64 @@ pub unsafe extern "C" fn cr_windows_activity_metadata(
             };
             usize::try_from(n).map_err(|_| ())
         },
-        |line| match unsafe { inspect(context, line.as_ptr(), line.len() as u32) } {
+        |line| match inspect(line) {
             0 => Ok(false),
             1 => Ok(true),
             _ => Err(()),
         },
     );
     found.map_or(-1, i32::from)
+}
+
+/// Find the first complete line the existing session metadata parser accepts.
+/// A small initial read covers ordinary rollout headers without scanning an
+/// entire block of later activity records. Long and split lines stay bounded.
+///
+/// # Safety
+/// The read callback fills up to the given capacity and returns the byte count
+/// (negative for an error). The inspector borrows its line only for that call.
+/// The caller owns the live context and callbacks until the scan returns.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cr_windows_activity_metadata(
+    length: i64,
+    context: *mut c_void,
+    read: Option<ReadSome>,
+    inspect: Option<Inspect>,
+) -> i32 {
+    let Some(inspect) = inspect else { return -1 };
+    unsafe {
+        scan_headers(length, context, read, |line| {
+            inspect(context, line.as_ptr(), line.len() as u32)
+        })
+    }
+}
+
+/// Scan the same complete lines, returning an already-decoded ASCII identifier
+/// (kind 1) or the entire original record for platform parsing (kind 0).
+///
+/// # Safety
+/// The callbacks and context must remain live throughout this synchronous call.
+/// The visitor borrows at most the supplied length and must copy retained text.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cr_windows_activity_session_id(
+    length: i64,
+    context: *mut c_void,
+    read: Option<ReadSome>,
+    inspect: Option<InspectHeader>,
+) -> i32 {
+    let Some(inspect) = inspect else { return -1 };
+    unsafe {
+        scan_headers(length, context, read, |line| {
+            let id = crate::event_json::session_identifier(line);
+            let bytes = id.unwrap_or(line);
+            inspect(
+                context,
+                bytes.as_ptr(),
+                bytes.len() as u32,
+                u8::from(id.is_some()),
+            )
+        })
+    }
 }
 
 #[cfg(test)]
