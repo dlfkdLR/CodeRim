@@ -1,0 +1,958 @@
+{
+  "products": [
+    "de329942",
+    "46fd4476"
+  ],
+  "reference": "public v2.1.41",
+  "scope": "Read-only Codex thread catalog. Preserve archived and absent parents and the 64 SQL rounds of at most 128 requested identifiers each. A path entering a corrupt cycle has no displayed root.",
+  "queries": {
+    "arm64": "arm64 270 14595 471062884e24901a5c30df5f27600216df5e4e41bdea50b133a56e4e05ad5fe7",
+    "x86_64": "x86_64 270 14595 471062884e24901a5c30df5f27600216df5e4e41bdea50b133a56e4e05ad5fe7"
+  },
+  "independent": {
+    "product": "de3299422f09161f51147834d92b669becc366e4",
+    "public": "v2.1.41",
+    "packet": "d832cc8dbb90cf63eabddcf1db017829a868ce32885d6ddc6d4b9aca5827e19d",
+    "files": {
+      "Sources/CodeRim/Notch/CodexStore.swift": "36811355fbdcd86daa974abca3afce17de1c650f5c530b81188ec1c7fd5ae73f",
+      "Rust/bridge/src/windows_activity_groups.rs": "3997dffed7b0402e73edf625fad95df1528e5dcbc63030c2a1e67a17c7ffe04c",
+      "Rust/bridge/include/coderim_activity_groups.h": "cb7d5de8c534a94f141c2ad5d284df8c8348d760734f22bdad703144f09d6a13"
+    },
+    "database_queries": 83,
+    "total_thread_rows_per_executable": 15620,
+    "darwin": [
+      "native arm64",
+      "Rosetta x86_64"
+    ],
+    "checks": [
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        false,
+        null,
+        310,
+        "6c83310a4754be2e6663979687f910debb52aaecdaf609289271c68e1b00e59c"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        false,
+        -6,
+        1,
+        "e68c87c3d43964be9d8e2c636d4922dcd43573e918b939210645a07e4d24c983"
+      ],
+      [
+        "cases ?#é.sqlite",
+        null,
+        false,
+        -6,
+        1,
+        "e68c87c3d43964be9d8e2c636d4922dcd43573e918b939210645a07e4d24c983"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        false,
+        0,
+        1,
+        "e68c87c3d43964be9d8e2c636d4922dcd43573e918b939210645a07e4d24c983"
+      ],
+      [
+        "cases ?#é.sqlite",
+        null,
+        false,
+        0,
+        1,
+        "e68c87c3d43964be9d8e2c636d4922dcd43573e918b939210645a07e4d24c983"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        false,
+        1,
+        1,
+        "e68c87c3d43964be9d8e2c636d4922dcd43573e918b939210645a07e4d24c983"
+      ],
+      [
+        "cases ?#é.sqlite",
+        null,
+        false,
+        1,
+        1,
+        "e68c87c3d43964be9d8e2c636d4922dcd43573e918b939210645a07e4d24c983"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        false,
+        2,
+        2,
+        "d2c590aa238ff313e1e849a395300928c50201fc51d89bc04d56abde801c22da"
+      ],
+      [
+        "cases ?#é.sqlite",
+        null,
+        false,
+        2,
+        2,
+        "b39c442b8afd944a29beb70e0b18f061f234fcf9de03422541ba7df86655bbed"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        false,
+        63,
+        63,
+        "e60177101d52cf4d9ef667b002245c9b1955464d88d4ff058aab0fa722f8926c"
+      ],
+      [
+        "cases ?#é.sqlite",
+        null,
+        false,
+        63,
+        63,
+        "008c476550d3f55a0d7e465063af48ddfc5e6ecced70ddad216974bbe5938c47"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        false,
+        64,
+        64,
+        "c2c615ba559487628667a0921be5b1a619906980cc734a57c1ebc2d50a9f8095"
+      ],
+      [
+        "cases ?#é.sqlite",
+        null,
+        false,
+        64,
+        64,
+        "d6fd9974aa4f750522c6d5231043f271b9ab45d10612180181cb50ac82316c73"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        false,
+        65,
+        65,
+        "c1593bde9f6c3a366a7120a6b63ee4ccef7fa905d301a96740e93f04b2e85f10"
+      ],
+      [
+        "cases ?#é.sqlite",
+        null,
+        false,
+        65,
+        65,
+        "413e7ab56bf2fc3ec8b3df82814b51124c7b79df8591e94c130081bcf0c76b42"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        false,
+        127,
+        127,
+        "ef83e705ade7589243c0f1bf3649b79f297a85c67352596441564fc72d96dadc"
+      ],
+      [
+        "cases ?#é.sqlite",
+        null,
+        false,
+        127,
+        127,
+        "0df2810052ab3d30464cb06afca24d86a027f9b6966fcaa56a2abc04cb1cc0d9"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        false,
+        128,
+        128,
+        "2c8441c06aaa795fe398badf4aa1db0d4d16d6ab3e80639dba19919b6a88b300"
+      ],
+      [
+        "cases ?#é.sqlite",
+        null,
+        false,
+        128,
+        128,
+        "85cdc65e36e0368bd6752d99cd3e631f1af6a5e7472eb618b00aaf00a7e05593"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        false,
+        129,
+        129,
+        "92b5834ad642fd20f06e21e4dfe4fc7c1dc02cf2f0a8061a0005e82177fdcbf4"
+      ],
+      [
+        "cases ?#é.sqlite",
+        null,
+        false,
+        129,
+        129,
+        "99f791bac59db1f7d0ed87aa75f6abd56714bcd9da38047d532bbc5be16caf16"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        false,
+        255,
+        255,
+        "0980b318a0f4b2e3a93a07d2b11dbdd515dd929b9f82ed97be87d097ab26ceb6"
+      ],
+      [
+        "cases ?#é.sqlite",
+        null,
+        false,
+        255,
+        255,
+        "2f31e1f1693798cc6a331a7d7d92924f1381823111011b1ae130b1fd665415b0"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        false,
+        256,
+        256,
+        "d4794bc6e68cb4398495a58ea71372bd8a454dd32f0c45f0afabb5e98192ca3b"
+      ],
+      [
+        "cases ?#é.sqlite",
+        null,
+        false,
+        256,
+        256,
+        "0a0097c82897a3f27fe44fb627bb78f30b1bc261199722d14101be9daba16178"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        false,
+        257,
+        257,
+        "44fa6300e9440fab7e6c1f6265ab9b7024cd96c4dbd755fb2aa529540f5edbb5"
+      ],
+      [
+        "cases ?#é.sqlite",
+        null,
+        false,
+        257,
+        257,
+        "74e02d92be099c3cda8e2d5a3cf6b7ba69d05b20a08c733299f0c525254bff87"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        false,
+        511,
+        310,
+        "6c83310a4754be2e6663979687f910debb52aaecdaf609289271c68e1b00e59c"
+      ],
+      [
+        "cases ?#é.sqlite",
+        null,
+        false,
+        511,
+        310,
+        "f56595feaf70400fdf2e1940222b60593a03956cd27bebd21becbef5087a7549"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        false,
+        2048,
+        310,
+        "6c83310a4754be2e6663979687f910debb52aaecdaf609289271c68e1b00e59c"
+      ],
+      [
+        "cases ?#é.sqlite",
+        null,
+        false,
+        2048,
+        310,
+        "f56595feaf70400fdf2e1940222b60593a03956cd27bebd21becbef5087a7549"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        false,
+        null,
+        310,
+        "6c83310a4754be2e6663979687f910debb52aaecdaf609289271c68e1b00e59c"
+      ],
+      [
+        "cases ?#é.sqlite",
+        null,
+        false,
+        null,
+        310,
+        "f56595feaf70400fdf2e1940222b60593a03956cd27bebd21becbef5087a7549"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        true,
+        -6,
+        1,
+        "e68c87c3d43964be9d8e2c636d4922dcd43573e918b939210645a07e4d24c983"
+      ],
+      [
+        "cases ?#é.sqlite",
+        null,
+        true,
+        -6,
+        1,
+        "e68c87c3d43964be9d8e2c636d4922dcd43573e918b939210645a07e4d24c983"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        true,
+        0,
+        1,
+        "e68c87c3d43964be9d8e2c636d4922dcd43573e918b939210645a07e4d24c983"
+      ],
+      [
+        "cases ?#é.sqlite",
+        null,
+        true,
+        0,
+        1,
+        "e68c87c3d43964be9d8e2c636d4922dcd43573e918b939210645a07e4d24c983"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        true,
+        1,
+        1,
+        "e68c87c3d43964be9d8e2c636d4922dcd43573e918b939210645a07e4d24c983"
+      ],
+      [
+        "cases ?#é.sqlite",
+        null,
+        true,
+        1,
+        1,
+        "e68c87c3d43964be9d8e2c636d4922dcd43573e918b939210645a07e4d24c983"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        true,
+        2,
+        2,
+        "d2c590aa238ff313e1e849a395300928c50201fc51d89bc04d56abde801c22da"
+      ],
+      [
+        "cases ?#é.sqlite",
+        null,
+        true,
+        2,
+        2,
+        "b39c442b8afd944a29beb70e0b18f061f234fcf9de03422541ba7df86655bbed"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        true,
+        63,
+        63,
+        "e60177101d52cf4d9ef667b002245c9b1955464d88d4ff058aab0fa722f8926c"
+      ],
+      [
+        "cases ?#é.sqlite",
+        null,
+        true,
+        63,
+        63,
+        "008c476550d3f55a0d7e465063af48ddfc5e6ecced70ddad216974bbe5938c47"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        true,
+        64,
+        64,
+        "c2c615ba559487628667a0921be5b1a619906980cc734a57c1ebc2d50a9f8095"
+      ],
+      [
+        "cases ?#é.sqlite",
+        null,
+        true,
+        64,
+        64,
+        "d6fd9974aa4f750522c6d5231043f271b9ab45d10612180181cb50ac82316c73"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        true,
+        65,
+        65,
+        "c1593bde9f6c3a366a7120a6b63ee4ccef7fa905d301a96740e93f04b2e85f10"
+      ],
+      [
+        "cases ?#é.sqlite",
+        null,
+        true,
+        65,
+        65,
+        "413e7ab56bf2fc3ec8b3df82814b51124c7b79df8591e94c130081bcf0c76b42"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        true,
+        127,
+        127,
+        "ef83e705ade7589243c0f1bf3649b79f297a85c67352596441564fc72d96dadc"
+      ],
+      [
+        "cases ?#é.sqlite",
+        null,
+        true,
+        127,
+        127,
+        "0df2810052ab3d30464cb06afca24d86a027f9b6966fcaa56a2abc04cb1cc0d9"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        true,
+        128,
+        128,
+        "2c8441c06aaa795fe398badf4aa1db0d4d16d6ab3e80639dba19919b6a88b300"
+      ],
+      [
+        "cases ?#é.sqlite",
+        null,
+        true,
+        128,
+        128,
+        "85cdc65e36e0368bd6752d99cd3e631f1af6a5e7472eb618b00aaf00a7e05593"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        true,
+        129,
+        129,
+        "92b5834ad642fd20f06e21e4dfe4fc7c1dc02cf2f0a8061a0005e82177fdcbf4"
+      ],
+      [
+        "cases ?#é.sqlite",
+        null,
+        true,
+        129,
+        129,
+        "99f791bac59db1f7d0ed87aa75f6abd56714bcd9da38047d532bbc5be16caf16"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        true,
+        255,
+        255,
+        "0980b318a0f4b2e3a93a07d2b11dbdd515dd929b9f82ed97be87d097ab26ceb6"
+      ],
+      [
+        "cases ?#é.sqlite",
+        null,
+        true,
+        255,
+        255,
+        "2f31e1f1693798cc6a331a7d7d92924f1381823111011b1ae130b1fd665415b0"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        true,
+        256,
+        256,
+        "d4794bc6e68cb4398495a58ea71372bd8a454dd32f0c45f0afabb5e98192ca3b"
+      ],
+      [
+        "cases ?#é.sqlite",
+        null,
+        true,
+        256,
+        256,
+        "0a0097c82897a3f27fe44fb627bb78f30b1bc261199722d14101be9daba16178"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        true,
+        257,
+        257,
+        "44fa6300e9440fab7e6c1f6265ab9b7024cd96c4dbd755fb2aa529540f5edbb5"
+      ],
+      [
+        "cases ?#é.sqlite",
+        null,
+        true,
+        257,
+        257,
+        "74e02d92be099c3cda8e2d5a3cf6b7ba69d05b20a08c733299f0c525254bff87"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        true,
+        511,
+        511,
+        "1b53b421b2c33f8cbdacbb3fb5b1a30eb753114d0617a9294db14f5855855384"
+      ],
+      [
+        "cases ?#é.sqlite",
+        null,
+        true,
+        511,
+        511,
+        "93dd20158d2060bda555167a78edbfdcb449d339a5437dde6a97a15edcb7f3f0"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        true,
+        2048,
+        1215,
+        "aa6497cdf37a53ca6e458bb025fea583a2f8c4f29ab2e3ad60a2a587937dd47e"
+      ],
+      [
+        "cases ?#é.sqlite",
+        null,
+        true,
+        2048,
+        1215,
+        "bdd64d786444dbf2a053e016698924f64f0d1d1b35fb0904656427b504208b0f"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        true,
+        null,
+        1215,
+        "aa6497cdf37a53ca6e458bb025fea583a2f8c4f29ab2e3ad60a2a587937dd47e"
+      ],
+      [
+        "cases ?#é.sqlite",
+        null,
+        true,
+        null,
+        1215,
+        "bdd64d786444dbf2a053e016698924f64f0d1d1b35fb0904656427b504208b0f"
+      ],
+      [
+        "minimal.sqlite",
+        null,
+        true,
+        1,
+        1,
+        "1534aa91668d32748f05a150f5a4570401ac04313ed528fd4bbda12addbf0ff6"
+      ],
+      [
+        "minimal.sqlite",
+        null,
+        false,
+        1,
+        1,
+        "1534aa91668d32748f05a150f5a4570401ac04313ed528fd4bbda12addbf0ff6"
+      ],
+      [
+        "nopath.sqlite",
+        null,
+        true,
+        1,
+        0,
+        "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      ],
+      [
+        "nopath.sqlite",
+        null,
+        false,
+        1,
+        0,
+        "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      ],
+      [
+        "nocwd.sqlite",
+        null,
+        true,
+        1,
+        0,
+        "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      ],
+      [
+        "nocwd.sqlite",
+        null,
+        false,
+        1,
+        0,
+        "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      ],
+      [
+        "absent.sqlite",
+        null,
+        true,
+        1,
+        0,
+        "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      ],
+      [
+        "absent.sqlite",
+        null,
+        false,
+        1,
+        0,
+        "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      ],
+      [
+        "corrupt.sqlite",
+        null,
+        true,
+        1,
+        0,
+        "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      ],
+      [
+        "corrupt.sqlite",
+        null,
+        false,
+        1,
+        0,
+        "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "corrupt.sqlite",
+        false,
+        null,
+        310,
+        "f56595feaf70400fdf2e1940222b60593a03956cd27bebd21becbef5087a7549"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        false,
+        null,
+        310,
+        "6c83310a4754be2e6663979687f910debb52aaecdaf609289271c68e1b00e59c"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        false,
+        null,
+        310,
+        "6c83310a4754be2e6663979687f910debb52aaecdaf609289271c68e1b00e59c"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        false,
+        null,
+        310,
+        "5dd9568b1ba01a0faf3604fc93ea0b5613aa4d307d3ddd3ed43e23ecbc7696f9"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        false,
+        null,
+        310,
+        "5dd9568b1ba01a0faf3604fc93ea0b5613aa4d307d3ddd3ed43e23ecbc7696f9"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        false,
+        null,
+        310,
+        "5dd9568b1ba01a0faf3604fc93ea0b5613aa4d307d3ddd3ed43e23ecbc7696f9"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        false,
+        null,
+        310,
+        "c1e9f1226bd4c95ea4ef823b9f0a8a922d7e66d17e9d7d1ad06678e86688fd4c"
+      ],
+      [
+        "cases ?#é.sqlite",
+        "desktop ?#.sqlite",
+        false,
+        null,
+        0,
+        "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      ]
+    ],
+    "ffi": {
+      "cases": 9037,
+      "sha256": "44981a401254b45966e5b16c6c1ff433f8dcd9d0a2bde0ed0406a4b0f866dc8a",
+      "included": "All functional graphs of sizes 1–5; 550 seeded graphs; malformed indices preserve initialized outputs; two 20,000-node paths ending at a terminal or cycle."
+    },
+    "coverage": "Real CodexStore.threads, SQLiteStore and CodexChatTitle with owned synthetic SQLite/JSONL. 63/64/65/66/93 archived generations and 277 distinct missing parents; all branches and exact cutoffs asserted. Includes disk/WAL uncommitted/commit/rollback/checkpoint, missing/corrupt/optional schemas, case-sensitive UUIDs, generated titles, upper/lower/special chars, Unicode and corrupt JSON; matched every Thread field as UTF8/date bits for each row and its computed display names. DB files unchanged by final read.",
+    "limits": "No physical Intel or full UI. External account/profile paths are never resolved. No performance claim from this independent probe.",
+    "drivers": {
+      "main.swift": "a7952fbc798e649856879e6f4d1fecf4d9fc4e63520535386ca10a6d242d366b",
+      "build.py": "5e87c94c502785cac8d6b69eedea7de26ae67353dd42cab9815a3279c6228134",
+      "run.py": "8a374e0d56d070ded36fe1775f3ed3d0e2e7fcc405d9b47c1307686e18475522"
+    }
+  },
+  "independentSha256": "2cccb6d2eb62aa1a016a3867704a917a5ddb45ac6105d3b4498e22aa11ca4847",
+  "cpuNs": {
+    "cost-flat": {
+      "samplesNs": {
+        "public": [
+          4354500.0,
+          4201000.0,
+          5326500.0,
+          6210750.0,
+          4149500.0,
+          4275750.0,
+          4611750.0
+        ],
+        "candidate": [
+          4145750.0,
+          4059000.0,
+          4002750.0,
+          4144750.0,
+          4343500.0,
+          4244000.0,
+          4643000.0
+        ]
+      },
+      "medianNs": {
+        "public": 4354500.0,
+        "candidate": 4145750.0
+      }
+    },
+    "cost-star": {
+      "samplesNs": {
+        "public": [
+          5826250.0,
+          5627250.0,
+          5940500.0,
+          8286250.0,
+          5582250.0,
+          5566250.0,
+          5748750.0
+        ],
+        "candidate": [
+          5607500.0,
+          5454750.0,
+          5431750.0,
+          5521750.0,
+          5829250.0,
+          5711000.0,
+          5795750.0
+        ]
+      },
+      "medianNs": {
+        "public": 5748750.0,
+        "candidate": 5607500.0
+      }
+    },
+    "cost-chain": {
+      "samplesNs": {
+        "public": [
+          42707000.0,
+          41270750.0,
+          41781250.0,
+          44916500.0,
+          40280000.0,
+          41484750.0,
+          40724500.0
+        ],
+        "candidate": [
+          5495000.0,
+          5572000.0,
+          5528750.0,
+          5646000.0,
+          5614250.0,
+          5404250.0,
+          8443000.0
+        ]
+      },
+      "medianNs": {
+        "public": 41484750.0,
+        "candidate": 5572000.0
+      }
+    },
+    "cost-cycle": {
+      "samplesNs": {
+        "public": [
+          72840000.0,
+          77938250.0,
+          71439500.0,
+          70947500.0,
+          75504000.0,
+          72562500.0,
+          76155250.0
+        ],
+        "candidate": [
+          5356250.0,
+          5514500.0,
+          5340000.0,
+          5644000.0,
+          5404500.0,
+          5627500.0,
+          6653500.0
+        ]
+      },
+      "medianNs": {
+        "public": 72840000.0,
+        "candidate": 5514500.0
+      }
+    }
+  },
+  "timing": "Same Apple Silicon host, released source and candidate. Seven alternating orders, four full CodexStore.threads SQLite queries per sample. 600 fixture threads per shape.",
+  "package": {
+    "source": "041a3f9b",
+    "hash": "9d5bf15355c359492ef673d0ee5cfcb2787ed752d57703c85e09a62bf63190b7",
+    "deepStrictAdHoc": true,
+    "symbols": {
+      "arm64": [
+        "_cr_catalog_roots",
+        "_cr_order_activity_groups"
+      ],
+      "x86_64": [
+        "_cr_catalog_roots",
+        "_cr_order_activity_groups"
+      ]
+    },
+    "importPublished": {
+      "version": "public",
+      "signatureChecked": true,
+      "schema": 18,
+      "integrity": "ok",
+      "events": 114,
+      "sourceCatalogUnchanged": true,
+      "canonicalRowsSha256": "cbc58b49a9359d8c3ba4ef12dd02924005357a17d9a4c93d3e6cba96b7acdddd"
+    },
+    "importCandidate": {
+      "version": "candidate",
+      "signatureChecked": true,
+      "schema": 18,
+      "integrity": "ok",
+      "events": 114,
+      "sourceCatalogUnchanged": true,
+      "canonicalRowsSha256": "cbc58b49a9359d8c3ba4ef12dd02924005357a17d9a4c93d3e6cba96b7acdddd"
+    },
+    "rollback": {
+      "bundles": {
+        "reference": {
+          "id": "dev.codexmeter.CodexMeter",
+          "version": "2.1.41",
+          "build": "20141",
+          "executableSha256": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64"
+        },
+        "candidate": {
+          "id": "dev.codexmeter.CodexMeter",
+          "version": "2.1.41",
+          "build": "20141",
+          "executableSha256": "9d5bf15355c359492ef673d0ee5cfcb2787ed752d57703c85e09a62bf63190b7"
+        }
+      },
+      "stable": {
+        "schema": 18,
+        "integrity": "ok",
+        "events": [
+          [
+            "ad4a0f1af6497a865b091531441b8c207fe11f2cf96b887afe045899be241bd9",
+            100
+          ]
+        ],
+        "watermarks": [
+          100
+        ],
+        "offsets": [
+          352
+        ],
+        "version": "reference",
+        "fingerprintPreserved": true
+      },
+      "upgrade": {
+        "schema": 18,
+        "integrity": "ok",
+        "events": [
+          [
+            "ad4a0f1af6497a865b091531441b8c207fe11f2cf96b887afe045899be241bd9",
+            100
+          ],
+          [
+            "466f3bd78902d10a71830ec300d95498992fd3561322d2e9e1a2a57764db41ff",
+            25
+          ]
+        ],
+        "watermarks": [
+          125
+        ],
+        "offsets": [
+          635
+        ],
+        "version": "candidate",
+        "fingerprintPreserved": true
+      },
+      "rollback": {
+        "schema": 18,
+        "integrity": "ok",
+        "events": [
+          [
+            "ad4a0f1af6497a865b091531441b8c207fe11f2cf96b887afe045899be241bd9",
+            100
+          ],
+          [
+            "466f3bd78902d10a71830ec300d95498992fd3561322d2e9e1a2a57764db41ff",
+            25
+          ],
+          [
+            "3e651333010feedcfe766e8875c2d17528514d369da13320255432733c194ea0",
+            8
+          ]
+        ],
+        "watermarks": [
+          133
+        ],
+        "offsets": [
+          917
+        ],
+        "version": "reference",
+        "fingerprintPreserved": true
+      },
+      "restoredAndReplayed": {
+        "schema": 18,
+        "integrity": "ok",
+        "events": [
+          [
+            "ad4a0f1af6497a865b091531441b8c207fe11f2cf96b887afe045899be241bd9",
+            100
+          ],
+          [
+            "466f3bd78902d10a71830ec300d95498992fd3561322d2e9e1a2a57764db41ff",
+            25
+          ],
+          [
+            "3e651333010feedcfe766e8875c2d17528514d369da13320255432733c194ea0",
+            8
+          ]
+        ],
+        "watermarks": [
+          133
+        ],
+        "offsets": [
+          917
+        ]
+      }
+    }
+  },
+  "harness": "INCONCLUSIVE",
+  "limits": [
+    "Apple Intel used Rosetta for this local run. Hosted native jobs tracked separately.",
+    "The Settings screenshot attempt stopped because the macOS session was locked. The headless packaged check verified 114 imported event identities, exact token counts and unchanged synthetic source databases. It did not observe the catalog titles in that window."
+  ]
+}
