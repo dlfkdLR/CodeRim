@@ -70,7 +70,7 @@ public static class ProviderParsers
     public static IReadOnlyList<LimitWindow> CapturedClaude(JsonElement root) =>
         Claude(root, Get(root, "captureResetText").ValueKind == JsonValueKind.True);
 
-    private static IReadOnlyList<LimitWindow> Claude(JsonElement root, bool capturedText)
+    private static List<LimitWindow> Claude(JsonElement root, bool capturedText)
     {
         var limits = Get(root, "rate_limits");
         var result = new List<LimitWindow>();
