@@ -1,0 +1,267 @@
+{
+  "scope": "macOS Settings > Usage > Usage analytics and Overview > Open Sessions. The status menu opens the same Settings window. The two views include detailed and indexed-only chat records.",
+  "reference": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "7a62aed8a622872b7417c4c4811faf64841adda4",
+  "product": "2ef4d7a0ef7eff1aef09cd48df931bfa019eba29",
+  "initial": "b49c243a65be669281b2d5f5531eb6326bd93052",
+  "stableOrder": "afba05eb10757f699f9851c56afacaacfd1cca8e",
+  "qa": "1fcf9edf87c05a65128bcf71b885eb8ee3ec7805",
+  "implementation": "Rust traverses the borrowed title/identifier/date, returns ordered row indices and the complete count, calls NSString.localizedStandardContainsString, groups Foundation localized day matches per query and holds at most 1024 UTC date labels per view across searches. A miss past the bound still formats and compares the exact timestamp. No persistent storage or format change. The Settings top-k ranker handles the normal ASCII stored identities. Where Swift < can order neither of two distinct canonically related IDs, the exact public stable sort runs on the full original input before Rust filtering.",
+  "local": {
+    "differential": {
+      "architectures": [
+        "Apple Silicon",
+        "Rosetta x86_64"
+      ],
+      "localeAndZonePairs": 7,
+      "queryAndLimitRuns": 2352,
+      "rowsPerCase": 291,
+      "currentListEdits": 720,
+      "retainedUnicodeRegressionRows": 33
+    },
+    "nativeTests": 97,
+    "clippyWarnings": 0,
+    "package": {
+      "size": 57040800,
+      "sha256": "0b67ae20cf15058cb8076f76b1556deb9fb3949639e0f4f8624e4f1a4938c172",
+      "architectures": [
+        "x86_64",
+        "arm64"
+      ],
+      "adHocStrictDeepVerify": true
+    },
+    "app": {
+      "fixtureFiles": 114,
+      "indexOnlyThreads": 21,
+      "orderedScreenStates": 11,
+      "states": [
+        "ranked",
+        "ranked-name",
+        "ranked-missing",
+        "ranked-index",
+        "sessions",
+        "session-name",
+        "session-index",
+        "session-missing",
+        "session-cleared",
+        "selected",
+        "returned"
+      ],
+      "case": "Live AX search, indexed selection and return on standard signed bundles in a network-blocked synthetic home. The published and candidate packages produced the same ordered visible content and counts.",
+      "foregroundScreens": [
+        {
+          "state": "ranked-index",
+          "size": [
+            1920,
+            1344
+          ],
+          "different": 284
+        },
+        {
+          "state": "ranked-missing",
+          "size": [
+            1920,
+            1344
+          ],
+          "different": 284
+        },
+        {
+          "state": "ranked-name",
+          "size": [
+            1920,
+            1344
+          ],
+          "different": 284
+        },
+        {
+          "state": "ranked",
+          "size": [
+            1920,
+            1344
+          ],
+          "different": 284
+        },
+        {
+          "state": "returned",
+          "size": [
+            1920,
+            1344
+          ],
+          "different": 0
+        },
+        {
+          "state": "selected",
+          "size": [
+            1920,
+            1344
+          ],
+          "different": 0
+        },
+        {
+          "state": "session-cleared",
+          "size": [
+            1920,
+            1344
+          ],
+          "different": 0
+        },
+        {
+          "state": "session-index",
+          "size": [
+            1920,
+            1344
+          ],
+          "different": 0
+        },
+        {
+          "state": "session-missing",
+          "size": [
+            1920,
+            1344
+          ],
+          "different": 0
+        },
+        {
+          "state": "session-name",
+          "size": [
+            1920,
+            1344
+          ],
+          "different": 0
+        },
+        {
+          "state": "sessions",
+          "size": [
+            1920,
+            1344
+          ],
+          "different": 0
+        }
+      ],
+      "screenDifference": "Seven actual session-detail navigation/search captures matched all pixels. The other four Settings frames differ by the same 284 pixels at the wall-clock last-update label displayed one minute later.",
+      "offscreen": "Actual AppKit NSTextField delegate and complete product SwiftUI sources. 22 pairs of native frames matched every RGBA pixel; the 20 initial cases were distinct, and the two edited fields reproduced the matching fixture state."
+    },
+    "performance": {
+      "normalPackageCpuMsPerFourQueries": {
+        "public": 191.93504167000037,
+        "bounded": 126.50372917000004
+      },
+      "scope": "Six successive groups of four real edits per separate package process. Wall-clock timing, COW retention, recent app work and OS contention can influence this local observation.",
+      "presentationCPUmsPerQuery": {
+        "arm64-1-sparse": {
+          "release": 0.032627500000000004,
+          "previous": 0.02650125,
+          "candidate": 0.027764999999999998
+        },
+        "arm64-16-sparse": {
+          "release": 0.3619583333333334,
+          "previous": 0.37684375000000003,
+          "candidate": 0.17485416666666664
+        },
+        "arm64-1500-shared": {
+          "release": 30.86065,
+          "previous": 29.73965,
+          "candidate": 8.02905
+        },
+        "arm64-1500-distinct": {
+          "release": 33.6738,
+          "previous": 30.51645,
+          "candidate": 9.7241
+        },
+        "arm64-1500-names": {
+          "release": 7.8285,
+          "previous": 5.265750000000001,
+          "candidate": 2.3046249999999997
+        },
+        "arm64-1500-empty": {
+          "release": 1.8941249999999998,
+          "previous": 0.049875,
+          "candidate": 0.075
+        },
+        "x86_64-1-sparse": {
+          "release": 0.0621375,
+          "previous": 0.06523000000000001,
+          "candidate": 0.0542725
+        },
+        "x86_64-16-sparse": {
+          "release": 0.8170104166666667,
+          "previous": 0.7468333333333335,
+          "candidate": 0.37636458333333334
+        },
+        "x86_64-1500-shared": {
+          "release": 66.93345000000001,
+          "previous": 61.60265,
+          "candidate": 20.58735
+        },
+        "x86_64-1500-distinct": {
+          "release": 62.82965,
+          "previous": 61.56569999999999,
+          "candidate": 18.760199999999998
+        },
+        "x86_64-1500-names": {
+          "release": 16.96,
+          "previous": 11.561250000000001,
+          "candidate": 4.25725
+        },
+        "x86_64-1500-empty": {
+          "release": 4.026875,
+          "previous": 0.083125,
+          "candidate": 0.105
+        }
+      },
+      "cpuMethod": "Six alternating-process samples per revision, CPU-clock medians, three normal search and ranking calls per query. Empty input and very small fixtures do not establish a speedup.",
+      "retainedMallocBytesAfterThirdQueryAndReleaseArm64": {
+        "1": [
+          1104,
+          64
+        ],
+        "64": [
+          28080,
+          64
+        ],
+        "12000": [
+          442800,
+          64
+        ]
+      },
+      "unboundedTwelveThousandTimestampsBytes": 3975600,
+      "memoryNotes": "12,000 source rows in three search handles; caches cleared when the arrays are cleared. Rosetta process allocator deltas vary with Foundation and allocator warmup and are in memory.json. Physical Intel and battery life unmeasured."
+    }
+  },
+  "independent": {
+    "first": "Full public search comparisons found an existing two-position rank difference on the previous and initial Rust paths. canonical-rank.json retains the reduced 33-row input.",
+    "orderedResults": {
+      "steps": 2720,
+      "inputRows": 361510,
+      "returnedIndices": 85752,
+      "hash": "194c11bd116266b8650b6c037c5d38f838c9fa70f85c1603017909f0555ccfed"
+    },
+    "boundedResults": {
+      "combinations": 4,
+      "stepsPerCombination": 63,
+      "inputRowsPerCombination": 57168,
+      "hash": "772ec5285fb86fa4527263f19835b352dacf82c24e32debab4273679f468b138"
+    },
+    "host": "Separate local reviewer using ARM and Rosetta."
+  },
+  "evidenceDirectory": "macos-analytics-search-evidence",
+  "evidenceSHA256": {
+    "app-final.json": "389b6a59d7966a832d9d6a60e27d3440b9a98cd1dfd272d0aa7faa460ce1b246",
+    "differential.json": "cf1be8c115f139265d7581007054faf4bb28b737683aa66159b81ce09092b0ad",
+    "changes.json": "e2a05822f4c2b6b820c0c89445403a7410f602f08da539fdaac91c5d6ddf815c",
+    "canonical-rank.json": "0303f117655d2c02259bc783e3044db4641a7743acb6b3cc14d855163967934d",
+    "cost.json": "75808ea1a2865d620376aad8487e7d607f080fe9721facbf1142e915d1a001b0",
+    "memory.json": "d315c1b42ca15e241d37d9146768b94fd75f255cfe923da2ff90acf1603234cb",
+    "memory-unbounded.json": "b22d8d31478b5f32ff62977323cb6449d206adb2911587d6d30653d9cae42d40",
+    "independent.json": "18140b27b1b5a40ce2febb62a54a0d34656a97855773f40152665acfcc8fa1e2",
+    "independent-final.json": "194c11bd116266b8650b6c037c5d38f838c9fa70f85c1603017909f0555ccfed",
+    "independent-bounded.json": "772ec5285fb86fa4527263f19835b352dacf82c24e32debab4273679f468b138",
+    "packet-bounded.json": "fb80f3aac8e6435d188b5807a4775b269c9fffbdfa4f02ea553e8da89e40ad85",
+    "gate.json": "c4aa83a3ed29a2b016b917634b9444ae6bacd0b65fdadcae780890b8e1022fb7"
+  },
+  "harness": {
+    "verdict": "INCONCLUSIVE",
+    "packetDigest": "4232207ff88e2d5c9d629551a9e3a2db0a62b769231c44c8549b2419e3b4e58b",
+    "reason": "Root harness adapter did not expose the nested Swift and Cargo test commands; local native verification and independent receipts are recorded separately."
+  }
+}
