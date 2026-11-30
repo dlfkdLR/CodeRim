@@ -26,6 +26,9 @@ def examples():
     }.items():
         for value in values:
             cases.append({"Body": json.dumps({"weeklyTokenLimit": {key: value, "remainingPercent": 25, "renewAt": 1790000000}})})
+    for key in ["percentUsed", "usedCredits", "maxCredits"]:
+        cases.append({"Body": json.dumps({"weeklyTokenLimit": {"percentUsed": 0.5, "maxCredits": 12, key: -0.0}})})
+    cases.append({"Body": json.dumps({"package": "\u0085", "data": {"tier": "\ufeffA\u0085", "weeklyTokenLimit": {"percent": 12}}})})
     for status in [200, 201, 301, 401, 403, 429, 500]:
         for payload in ["", "invalid", body]:
             cases.append({"Status": status, "Body": payload})
