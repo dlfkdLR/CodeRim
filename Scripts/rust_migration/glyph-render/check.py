@@ -23,6 +23,7 @@ def main():
         "--arch", default=platform.machine(), choices=["arm64", "x86_64"]
     )
     parser.add_argument("--benchmark", type=Path)
+    parser.add_argument("--previous", help="Also replay a prior Rust glyph implementation")
     parser.add_argument("--diagnose", type=Path)
     args = parser.parse_args()
     subprocess.run(["python3", HERE / "pack.py"], check=True)
@@ -30,7 +31,10 @@ def main():
         root = Path(work)
         results = {}
         binaries = {}
-        for mode in ["original", "candidate"]:
+        revisions = {"original": RELEASE}
+        if args.previous:
+            revisions["previous"] = args.previous
+        for mode in [*revisions, "candidate"]:
             folder = root / mode
             folder.mkdir()
             sources = []
@@ -40,9 +44,9 @@ def main():
                 "NotchDesign.swift",
             ]:
                 src = NOTCH / name
-                if mode == "original":
+                if mode in revisions:
                     contents = subprocess.check_output(
-                        ["git", "show", f"{RELEASE}:{src}"], cwd=ROOT
+                        ["git", "show", f"{revisions[mode]}:{src}"], cwd=ROOT
                     )
                 else:
                     contents = (ROOT / src).read_bytes()
@@ -99,6 +103,8 @@ def main():
         ):
             if left != right:
                 raise ValueError(f"Row {index}: {left} != {right}")
+        if args.previous and results["previous"] != results["original"]:
+            raise ValueError("The prior Rust geometry or pixels differ from the released source")
         rows = results["original"]
         geometry = sum(r.startswith("shape ") for r in rows)
         pixels = sum(
