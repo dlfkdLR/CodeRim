@@ -373,7 +373,7 @@ jobs:
         if: ${{ !cancelled() && steps.windows_bridge.outcome == 'success' && steps.windows_oracle.outcome == 'success' }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: 22895f0c09f21be105d6b637ef05d428f704cec2
+          ref: 538c7fd827c15b5d9390f6bf5a71d8eb8c2a04c9
           path: .migration-previous-turn-reader
       - name: Compare Windows turn boundaries and retained transcript reads
         if: ${{ !cancelled() && steps.windows_bridge.outcome == 'success' && steps.windows_oracle.outcome == 'success' }}

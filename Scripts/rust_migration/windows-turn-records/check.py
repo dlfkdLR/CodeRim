@@ -216,6 +216,14 @@ with tempfile.TemporaryDirectory(
         + asbytes({"type": "assistant", "timestamp": stamp, "message": {"stop_reason": "tool_use"}})
         + b"\n"
     )
+    fingerprints = {}
+    for side, binary in binaries.items():
+        run = json.loads(subprocess.check_output(["dotnet", binary, "--fingerprint", files], env=env))
+        assert run["loaded"] == (side != "public")
+        fingerprints[side] = run
+        for key in ["entries", "outcomes", "digest"]:
+            assert run[key] == fingerprints["public"][key], (side, key)
+    report["fingerprints"] = fingerprints
     for shape, data, passes, fs, bc, load, n in [
         ("compat", lines, 1, steps(), [], True, 1),
         ("typical", normal, 9, [], [], True, 6),

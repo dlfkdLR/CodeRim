@@ -2,6 +2,15 @@ using System.Diagnostics;
 using System.Text.Json;
 using CodeRim.Core.Services;
 
+if (args is ["--fingerprint", var directory])
+{
+    var warmup = Path.Combine(directory, "fingerprint-warmup.jsonl");
+    File.WriteAllText(warmup, new string(' ', 8192) + "\n{\"type\":\"assistant\",\"timestamp\":\"2026-11-20T01:00:00Z\",\"message\":{\"stop_reason\":\"tool_use\"}}\n");
+    try { _ = ActivityReader.ReadClaude(warmup, DateTimeOffset.UtcNow); }
+    finally { File.Delete(warmup); }
+    FingerprintProbe.Run(directory);
+    return;
+}
 var job = JsonSerializer.Deserialize<Query>(File.ReadAllText(args[0]))!;
 if (job.Load)
 {
