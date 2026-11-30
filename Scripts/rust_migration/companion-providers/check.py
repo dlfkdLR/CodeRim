@@ -15,14 +15,15 @@ RELEASE = '14c332b30fd35cd266b40a4f9384b4b065b63707'
 PUBLISHER = 'Sources/CodeRim/Services/CompanionSnapshotPublisher.swift'
 
 
-def build(work, arch, version):
+def build(work, arch, version, archive, previous):
     def source(path):
-        if version == 'release':
-            return subprocess.check_output(['git', 'show', f'{RELEASE}:{path}'], cwd=ROOT, text=True)
+        if version != 'candidate':
+            revision = RELEASE if version == 'release' else previous
+            return subprocess.check_output(['git', 'show', f'{revision}:{path}'], cwd=ROOT, text=True)
         return (ROOT / path).read_text()
     src = source(PUBLISHER)
     def method(name):
-        start = src.index('    static func ' + name + '(')
+        start = src.index('static func ' + name + '(')
         end = src.index('\n    }', start) + len('\n    }')
         return src[start:end]
     if version == 'release':
@@ -42,7 +43,15 @@ def build(work, arch, version):
     folder = work / version
     folder.mkdir()
     publisher = folder / 'Publisher.swift'
-    publisher.write_text('import Foundation\nenum Publisher {\n' + projection + '\n' +
+    imports = 'import Foundation\n'
+    validation = ''
+    flags = []
+    if version == 'candidate':
+        imports += 'import CCodeRimAccounting\n'
+        catalog = next(line for line in src.splitlines() if 'static let disabledCatalog =' in line)
+        validation = catalog + '\n' + method('publicationValues') + '\n'
+        flags = ['-D', 'CODERIM_RUST_ACCOUNTING', '-I', ROOT / 'Rust/bridge/include', archive, '-lsqlite3']
+    publisher.write_text(imports + 'enum Publisher {\n' + projection + '\n' + validation +
                          method('disabled') + '\n' + method('encodable') + '\n}\n')
     sources = [publisher, HERE / 'main.swift']
     for name in ('CompanionProviderID', 'CompanionSnapshot'):
@@ -51,7 +60,7 @@ def build(work, arch, version):
         sources.append(path)
     exe = folder / 'project'
     subprocess.run(['swiftc', '-target', arch+'-apple-macos14.0', '-swift-version', '6', '-O',
-                    '-whole-module-optimization', '-warnings-as-errors', *sources, '-o', exe], check=True)
+                    '-whole-module-optimization', '-warnings-as-errors', '-Xlinker', '-fatal_warnings', *sources, *flags, '-o', exe], check=True)
     return exe
 
 
@@ -59,13 +68,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--arch', choices=['x86_64','arm64'], default=platform.machine())
     parser.add_argument('--benchmark-output', type=Path)
+    parser.add_argument('--archive', required=True, type=Path)
+    parser.add_argument('--previous', help='Also run the prior release-path implementation from this git revision')
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix='coderim-companion-projection-') as temp:
-        bins = {k: build(Path(temp), args.arch, k) for k in ('release', 'candidate')}
+        modes = ('release', 'previous', 'candidate') if args.previous else ('release', 'candidate')
+        bins = {k: build(Path(temp), args.arch, k, args.archive.resolve(strict=True), args.previous) for k in modes}
         outputs = [subprocess.check_output([exe]) for exe in bins.values()]
-        if outputs[0] != outputs[1]:
+        if any(row != outputs[0] for row in outputs[1:]):
             raise ValueError('Projected providers differ from v2.1.41')
-        print(f'{args.arch}: {len(outputs[0].splitlines())} full catalog snapshots; '
+        print(f'{args.arch}: {len(outputs[0].splitlines())} snapshot and provider projections; '
               f'{hashlib.sha256(outputs[0]).hexdigest()}', flush=True)
         if args.benchmark_output:
             observations = []

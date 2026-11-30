@@ -51,3 +51,65 @@ if CommandLine.arguments.count > 1 {
         }
     }
 }
+
+/// Exercise every wire field that can contain a non-finite amount. Each changed reading
+/// is projected between two healthy ones to verify that one bad input stays isolated.
+if CommandLine.arguments.count == 1 {
+    let encoder = JSONEncoder()
+    encoder.dateEncodingStrategy = .iso8601
+    encoder.outputFormatting = [.sortedKeys]
+    let dates = [(-978_307_200.0).nextDown, -978_307_200, 0, 3_124_137_600.0.nextDown,
+                 3_124_137_600, Date.distantPast.timeIntervalSinceReferenceDate,
+                 Date.distantFuture.timeIntervalSinceReferenceDate]
+    let numbers: [Double?] = [nil, 0, -0.0, .leastNonzeroMagnitude, -.leastNonzeroMagnitude,
+                              .greatestFiniteMagnitude, -.greatestFiniteMagnitude,
+                              1.0 / 33_554_432, -.infinity, .infinity,
+                              Double(bitPattern: 0x7ff8000000000037)]
+    let base = reading(.codex, phase: 1)
+    for (di, seconds) in dates.enumerated() {
+        let stamp = Date(timeIntervalSinceReferenceDate: seconds)
+        for (ni, number) in numbers.enumerated() {
+            for position in 0..<4 {
+                var row = base
+                row.id = "sample-é-\(position)"
+                row.name = "nul\u{0}·가·\(ni)"
+                row.localUsage = CompanionLocalUsage(state: .stale, updatedAt: di % 2 == 0 ? nil : stamp,
+                    periodsAsOf: stamp, timeZoneIdentifier: "Pacific/Chatham",
+                    totals: ["all-time": CompanionTokens(inputTokens: .max, cachedInputTokens: .min, outputTokens: 14)])
+                row.history!.days = Array(repeating: CompanionHistoryDay(date: stamp, tokens: .min,
+                    estimatedCostUSD: nil, costIsPartial: true), count: 31)
+                row.history!.updatedAt = stamp
+                row.history!.days[29].estimatedCostUSD = position == 0 ? number : 0.5
+                row.history!.estimatedCostUSD = position == 1 ? number : nil
+                row.limits.staleAfterSeconds = position == 2 ? (number ?? 0) : 300
+                row.limits.updatedAt = di.isMultiple(of: 2) ? stamp : nil
+                row.limits.windows = Array(repeating: CompanionLimitWindow(id: "echo", name: "간격𝘊",
+                    usedPercent: nil, resetsAt: stamp), count: 4)
+                row.limits.windows[2].usedPercent = position == 3 ? number : nil
+                let projected = [base, row, base].map(Publisher.encodable)
+                precondition(projected[0] == base && projected[2] == base)
+                let expectedState: CompanionState = number?.isFinite == false ? .unavailable : .ready
+                precondition(projected[1].limits.state == expectedState)
+                let json = try encoder.encode(projected[1])
+                print("provider", di, ni, position, json.base64EncodedString())
+            }
+        }
+    }
+}
+
+// Detect schema extensions that need to participate in publication validation.
+if CommandLine.arguments.count == 1 {
+    func fields<T>(_ value: T, _ expected: String) {
+        let actual = Set(Mirror(reflecting: value).children.compactMap(\.label))
+        precondition(actual == Set(expected.split(separator: " ").map(String.init)))
+    }
+    let row = reading(.codex, phase: 1)
+    fields(row, "id name enabled fidelity localUsage history plan limits")
+    fields(row.limits, "state updatedAt windows staleAfterSeconds message headlineID")
+    fields(row.limits.windows[0], "id name durationMinutes usedPercent remainingCount usedCount unit displayValue resetsAt")
+    fields(row.history!, "scope state updatedAt timeZoneIdentifier days totalTokens estimatedCostUSD costIsPartial")
+    fields(row.history!.days[0], "date tokens estimatedCostUSD costIsPartial")
+    fields(CompanionLocalUsage(state: .ready, updatedAt: nil, periodsAsOf: date, totals: [:]),
+           "scope state updatedAt periodsAsOf timeZoneIdentifier totals historyComplete")
+    fields(CompanionTokens(inputTokens: 0, cachedInputTokens: 0, outputTokens: 0), "inputTokens cachedInputTokens outputTokens")
+}

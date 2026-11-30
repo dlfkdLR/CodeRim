@@ -184,7 +184,7 @@ def compare_hosts(work):
                     "--archive", archive, "--arch", platform.machine()], check=True)
     subprocess.run(["python3", Path(__file__).parent / "claude-tail-activity/compare-projections.py",
                     "--archive", archive, "--arch", platform.machine()], check=True)
-    subprocess.run(["python3", Path(__file__).parent / "companion-providers/check.py"], check=True)
+    subprocess.run(["python3", Path(__file__).parent / "companion-providers/check.py", "--archive", archive], check=True)
 
     widget = build_library(package="coderim-widget")
     subprocess.run(["python3", Path(__file__).parent / "widget-contract/check.py", "--archive", widget], check=True)
