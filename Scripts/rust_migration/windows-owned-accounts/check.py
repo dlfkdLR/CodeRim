@@ -28,9 +28,10 @@ with tempfile.TemporaryDirectory(prefix='coderim-owned-account-qa-') as tmp:
         raise RuntimeError(receipt.read_text(encoding='utf-8-sig') if receipt.is_file() else
                            f'No app receipt for exit {process.returncode}.')
     report = json.loads(receipt.read_text(encoding='utf-8-sig'))
+    args.output.write_text(json.dumps(dict(rid=args.rid, **report), indent=2) + '\n', encoding='utf8')
     assert report['providers'] > 40 and report['missingSentRequests'] == 0
     assert report['historicalLabelPreserved']
-    assert report['officialDevice'] and report['vaultRestored'] and report['apiKey'] and report['httpRequests'] == 5
+    assert report['officialDevice'] and report['vaultRestored'] and report['apiKey'] and report['httpRequests'] == 6
+    assert report['syntheticWeeklyPercent'] == 25 and report['syntheticDisconnected']
     assert report['veniceBalance'] == 'DIEM 2.63 / 8.00 epoch allocation' and report['veniceDisconnected']
-    args.output.write_text(json.dumps(dict(rid=args.rid, **report), indent=2) + '\n', encoding='utf8')
     print(f"{args.rid}: {report['providers']} provider routes, device approval, DPAPI restore and explicit API key passed")
