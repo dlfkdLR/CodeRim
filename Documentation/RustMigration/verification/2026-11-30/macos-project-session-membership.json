@@ -1,0 +1,221 @@
+{
+  "product": "2817365bdc9d715939f4299ac0e95f609b68fdd0",
+  "integratedCommit": "3710690b",
+  "retainedChecks": [
+    "c193e446",
+    "b8390b66"
+  ],
+  "versions": [
+    "v2.1.41",
+    "538c7fd8",
+    "2817365bdc9d715939f4299ac0e95f609b68fdd0"
+  ],
+  "platforms": [
+    "arm64 Apple Silicon",
+    "x86_64 under Rosetta"
+  ],
+  "scope": "Project display names in the usage dashboard and activity monitor. Query the existing SQLite statement on its connection. Rust filters canonical project keys in row order; Swift retains Unicode-equivalent and unusual stored keys and its choice of display names. No schema changes. When all projects need labels use the existing unfiltered read.",
+  "database": {
+    "executables": 6,
+    "generatedRows": 2217,
+    "statesPerExecutable": 132,
+    "expectedPrepareOrStepErrors": 24,
+    "inputs": "Negative and empty date intervals, 4095/4096/4097 keys, Unicode, BLOB, NUL, failed preparation, mid-read failures, commit and recovery in a disposable WAL database."
+  },
+  "analyticsSnapshot": {
+    "outputsPerArchitecture": 96,
+    "checks": "Retained release and candidate actor output including distinct sessions across named and generic project groups, concurrent provider/date requests."
+  },
+  "standaloneChecks": {
+    "bridgeTests": 97,
+    "selectedXCTest": 6,
+    "formatAndClippy": "passed"
+  },
+  "peer": {
+    "actualCollector": {
+      "executables": 6,
+      "generatedMethodsFrom": [
+        "v2.1.41",
+        "538c7fd8",
+        "2817365b"
+      ],
+      "states": 10,
+      "framesEach": 80,
+      "description": "Kept all six collector/database actors alive on a generated WAL usage database and separate thread index. Mixed generic, saved NUL-bearing and decomposed Unicode names, cross-project sessions, concurrent uncommitted changes and committed changes in each database, rollback, cutoffs and indexed-only chats returned byte-identical display frames. All usage events, session metadata and catalog tables plus SQLite integrity were unchanged by reads. Opening new actors after acquiring a write lock correctly blocked startup and was not used to test active actors.",
+      "digest": "9ed7c7c340187df098fdb8b3a2f080d2fd213c3fe7a3622bb2f49a71cdd4354f"
+    },
+    "actualMembership": {
+      "versions": 6,
+      "rows": 521,
+      "states": 34,
+      "expectedErrors": 6,
+      "resultDigest": "5cb278147f53721945f33dad2cedfdb343f4c683b7e93b5fa4b3b7f59b757276",
+      "counts": [
+        34,
+        30,
+        34,
+        0,
+        0,
+        0,
+        2,
+        2,
+        2,
+        8,
+        8,
+        8,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        2
+      ]
+    },
+    "cAbi": {
+      "consumer": "C caller with AddressSanitizer, compiled and linked for each architecture",
+      "result": "108 x two prepared DISTINCT scans; 3222 visited rows each side; a33d0d758c3528c0; WAL, STEP error, interrupt and 4 pre-step rejections",
+      "description": "Real DISTINCT with INTEGER, TEXT, partial UTF-8, empty and nonempty BLOB, scalar evaluation errors, interrupt after delivery, another SQLite writer committing during the active reader and unsupported keys rejection before the first step. Compared SQLite result code, each visit including raw bytes/length/recheck flag, and statement finalization."
+    },
+    "limits": "Direct functional review. Whole-process energy, physical Intel, installed UI and costs were not independently measured here."
+  },
+  "benchmarks": {
+    "metric": "Median CPU milliseconds per membership read in a release process",
+    "events": 13500,
+    "projects": 96,
+    "batchesPerCaseAndSide": 5,
+    "readsPerBatch": 4,
+    "rawSamples": 240,
+    "medians": {
+      "arm64": {
+        "all": {
+          "public": 6.292,
+          "previous": 6.098,
+          "candidate": 6.178
+        },
+        "all-collector-path": {
+          "public": 6.246,
+          "previous": 6.238,
+          "candidate": 6.362
+        },
+        "half": {
+          "public": 5.833,
+          "previous": 6.869,
+          "candidate": 5.017
+        },
+        "legacy": {
+          "public": 6.684,
+          "previous": 7.362,
+          "candidate": 4.334
+        },
+        "majority": {
+          "public": 6.529,
+          "previous": 6.277,
+          "candidate": 5.976
+        },
+        "none": {
+          "public": 6.013,
+          "previous": 6.654,
+          "candidate": 2.813
+        },
+        "one": {
+          "public": 5.995,
+          "previous": 6.075,
+          "candidate": 3.191
+        },
+        "six": {
+          "public": 5.758,
+          "previous": 6.652,
+          "candidate": 2.982
+        }
+      },
+      "x86_64": {
+        "all": {
+          "public": 10.233,
+          "previous": 10.231,
+          "candidate": 10.983
+        },
+        "all-collector-path": {
+          "public": 10.08,
+          "previous": 11.023,
+          "candidate": 10.368
+        },
+        "half": {
+          "public": 10.375,
+          "previous": 9.95,
+          "candidate": 7.886
+        },
+        "legacy": {
+          "public": 10.377,
+          "previous": 10.266,
+          "candidate": 6.415
+        },
+        "majority": {
+          "public": 10.002,
+          "previous": 10.061,
+          "candidate": 10.156
+        },
+        "none": {
+          "public": 10.25,
+          "previous": 10.577,
+          "candidate": 4.342
+        },
+        "one": {
+          "public": 10.069,
+          "previous": 10.436,
+          "candidate": 5.12
+        },
+        "six": {
+          "public": 10.582,
+          "previous": 10.137,
+          "candidate": 5.506
+        }
+      }
+    },
+    "allProjects": "all forces the proposed filter; all-collector-path follows the actual production choice for all-generic dashboards. Wall time, whole-app CPU and battery were not measured."
+  },
+  "localPackage": {
+    "integratedRevision": "7a62aed8",
+    "architectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "identity": "ad hoc, codesign --verify --deep --strict",
+    "binarySha256": "9649423f9a9af302abcedf26c67511967889d743a8dc6d50c95a4ec0c6e4d3bd",
+    "symbol": "_cr_read_matching_project_sessions"
+  },
+  "harness": {
+    "run_id": "run-4bdc6ed9b06448838b3894c6264e3707",
+    "decision": "INCONCLUSIVE",
+    "missing_evidence": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "packet": "150fb5616f9e342496a26dd4d3886dd65ed2dacfc3d03643aee69b2388422857",
+  "rawSHA256": {
+    "states.json": "b68f9ec85ea6a15674171d5e31022c506f3fae2ce367dc4241531342a4bde987",
+    "costs.json": "7b8b3f3a583e54e28e77e81a3a129e31028db0e035982237db9d96b560990dd3",
+    "first-costs.json": "07dd29f146f73c3b73019793680db781c5afa0da3ef81132f3d67b20682a254c",
+    "independent.json": "62dba6246a480c4484ac720fc608c282edc99e62e7b9e6ea485dce9ab3fd23c6",
+    "collector-verified-arm64.log": "08ed19ebc5bf69759cd824d1f84921f3eb32d2c78dfb30fa3110275fbfec3633",
+    "collector-verified-x86_64.log": "35f653dc3ed731ec7664ddd83794ed776a64e010bdefc90bbd7339d114bb90f2",
+    "product.patch": "137bf5a12999385525189f4393ed76fcceba8f21249cd838b9cb30056c9f049e"
+  }
+}
