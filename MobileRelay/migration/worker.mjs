@@ -1,4 +1,5 @@
 import module from './quick_picker.wasm';
+import { wasmAdmission } from '../src/admission.mjs';
 import { RelayObject as ShippingRelayObject } from '../src/worker.mjs';
 import { lazyExports, wasmQuickPicker, wasmCatalogRange } from './picker.mjs';
 import { wasmActivitySessions, wasmSnapshotRead } from './snapshot-read.mjs';
@@ -29,7 +30,7 @@ const activityRegistration = wasmActivityRegistration(getExports);
 const activityDelivery = wasmActivityDelivery(getExports);
 export class RelayObject extends ShippingRelayObject {
   constructor(ctx, env) {
-    super(ctx, env, budgetPolicy, sessionAccess, expiryPolicy);
+    super(ctx, env, budgetPolicy, sessionAccess, expiryPolicy, wasmAdmission(module));
     this.relay.snapshotSanitizer = snapshotSanitizer;
     this.relay.snapshotEquality = snapshotEquality;
     this.relay.readingPolicy = readingPolicy;

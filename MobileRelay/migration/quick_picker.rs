@@ -9,6 +9,7 @@ mod device_report;
 mod expiry;
 mod picker_action;
 mod reading;
+mod request_admission;
 mod sanitize;
 mod session_access;
 mod session_summary;

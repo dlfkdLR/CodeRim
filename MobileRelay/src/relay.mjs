@@ -1,4 +1,5 @@
 import { activityCommand, registerActivity, START_COOLDOWN, START_RETRY } from './activity-registration.mjs';
+import { JSRateWindows, DENIED, INCREMENT } from './admission.mjs';
 import { digest, secret, sealPairingGrant, openPairingGrant } from './crypto.mjs';
 import { HTTPError, requireValue, preferences, sanitizeSnapshot, activityPayload, desktopState, navigate, selectProvider, selectDevice,
   deviceLabel, eligibleProviders, ONLINE_WINDOW, READING_AGE } from './model.mjs';
@@ -77,12 +78,12 @@ function freshUntil(state, now) {
 
 export class Relay {
   constructor({ store, push = async () => ({ status: 200 }), now = relayClock, budgets = FREE_DAILY,
-    pollWait = 20000, schedule = () => {}, pushConfigured = true, quickPicker, snapshotRead, budgetPolicy }) {
+    pollWait = 20000, schedule = () => {}, pushConfigured = true, quickPicker, snapshotRead, budgetPolicy, admission }) {
     Object.assign(this, { store, push, now, budgets, pollWait, schedule, pushConfigured, quickPicker, snapshotRead });
     this.serialTasks = new Map();
     this.ticking = new Map();
     this.inflight = new Set();
-    this.rateLimits = new Map();
+    this.rateLimits = admission ?? new JSRateWindows();
     this.waiters = new Map();
     // Steady heartbeats update only this; interval changes also persist their new deadline.
     this.seen = new Map();
@@ -119,20 +120,14 @@ export class Relay {
   durableLimit(key, maximum, period) {
     const now = this.now(), id = digest(key);
     const row = this.store.one('SELECT count, until FROM limits WHERE key=?', id);
-    if (row && now < row.until) {
-      if (row.count >= maximum) throw new HTTPError(429, 'try_again_later');
+    const action = this.rateLimits.durable(row, now, maximum);
+    if (action === DENIED) throw new HTTPError(429, 'try_again_later');
+    if (action === INCREMENT) {
       this.store.run('UPDATE limits SET count=count+1 WHERE key=?', id);
     } else this.store.run('INSERT OR REPLACE INTO limits VALUES (?,?,?)', id, 1, now + period);
   }
   limit(key, maximum, period = 60) {
-    const now = this.now();
-    const bucket = this.rateLimits.get(key);
-    if (!bucket || now >= bucket.until) this.rateLimits.set(key, { count: 1, until: now + period });
-    else if (++bucket.count > maximum) throw new HTTPError(429, 'try_again_later');
-    if (this.rateLimits.size > 10000) {
-      for (const [k, v] of this.rateLimits) if (v.until <= now) this.rateLimits.delete(k);
-      if (this.rateLimits.size > 10000) throw new HTTPError(503, 'busy');
-    }
+    this.rateLimits.limit(key, maximum, period, this.now());
   }
 
   devices(owner, now) {
