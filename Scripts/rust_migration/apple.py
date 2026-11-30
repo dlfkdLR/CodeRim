@@ -172,7 +172,7 @@ def compare_hosts(work):
     for suite in ["pricing-contract", "cost-display", "claude-parser-contract", "analytics-chart-contract", "settings-session-rank", "notch-card-contract",
                   "opencode-activity-contract", "line-breaks-contract", "storage-identity-contract", "activity-distribution", "macos-session-groups", "macos-thread-catalog", "quota-window",
                   "transcript-contract", "threshold-contract", "analytics-db-contract", "analytics-calendar", "analytics-catalog-join", "window-placement",
-                  "notch-cursor", "turn-activity", "log-timestamp", "provider-order",
+                  "notch-cursor", "turn-activity", "log-timestamp", "provider-order", "provider-refresh-order",
                   "copilot-quota", "ollama-quota", "ollama-local", "app-server-response", "glyph-render", "activity-fields",
                   "source-discovery", "notch-viewport", "desktop-mobile-order", "companion-export",
                   "sqlite-event-import", "sqlite-checkpoint", "sqlite-session-counter", "statistics-bounds", "snapshot-quality", "sqlite-legacy-ids", "sqlite-schema-runtime", "sqlite-history-maintenance", "source-fingerprint", "import-selection",
