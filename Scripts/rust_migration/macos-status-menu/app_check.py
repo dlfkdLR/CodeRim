@@ -13,9 +13,10 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from benchmark_gui_idle import isolated_process
 from check_macos_data_rollback import PROFILE
+from check import compare_rasters
 
 
-def drive(app, profile, observer):
+def drive(app, profile, observer, capture_path):
     binary = app / "Contents/MacOS/CodeRim"
     policy = profile / "fixture.sb"
     policy.write_text(PROFILE)
@@ -40,6 +41,11 @@ def drive(app, profile, observer):
             with subprocess.Popen([*command, "open"], stdout=subprocess.PIPE) as opener:
                 try:
                     record = {"selection": action, "rows": json.loads(observe("tree"))}
+                    if capture_path and action == "Settings…":
+                        window = json.loads(observe("popup-window"))
+                        time.sleep(0.35)
+                        subprocess.run(["/usr/sbin/screencapture", "-x", "-o", f"-l{window['window']}", capture_path], check=True, timeout=4)
+                        result["popupBounds"] = window["bounds"]
                     subprocess.run([*command, "choose", action], timeout=6, check=True)
                     if action == "Quit CodeRim":
                         record["exitCode"] = process.wait(timeout=10)
@@ -61,7 +67,10 @@ def main():
     parser.add_argument("--reference", required=True, type=Path)
     parser.add_argument("--candidate", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--capture-dir", type=Path, help="new directory for each application's owned popup PNG")
     args = parser.parse_args()
+    if args.capture_dir:
+        args.capture_dir.mkdir(parents=True, exist_ok=False)
     output = {}
     with tempfile.TemporaryDirectory(prefix="coderim-status-menu-", dir="/private/tmp") as name:
         temp = Path(name)
@@ -74,8 +83,15 @@ def main():
             app = directory / "CodeRim.app"
             subprocess.run(["cp", "-cpR", source.resolve(strict=True), app], check=True)
             subprocess.run(["codesign", "--verify", "--deep", "--strict", app], check=True)
-            output[side] = drive(app, profile, observer)
+            image = args.capture_dir / f"{side}.png" if args.capture_dir else None
+            output[side] = drive(app, profile, observer, image)
+        if args.capture_dir:
+            decoder = temp / "rgba"
+            subprocess.run(["xcrun", "swiftc", HERE / "rgba.swift", "-o", decoder], check=True)
+            output["visual"] = compare_rasters(decoder, [args.capture_dir / f"{side}.png" for side in ("reference", "candidate")])
     args.output.write_text(json.dumps(output, indent=2) + "\n")
+    if args.capture_dir and output["visual"]["differentPixels"]:
+        raise RuntimeError("The two packaged popup captures differ; inspect the PNGs")
     if output["reference"]["actions"] != output["candidate"]["actions"]:
         raise RuntimeError("Accessibility properties, action results or exit status differed")
 

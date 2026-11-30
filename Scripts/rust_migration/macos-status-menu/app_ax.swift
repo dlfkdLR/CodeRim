@@ -46,6 +46,21 @@ if arguments[3] == "windows" {
   printJSON((attr(app, "AXWindows") as? [AXUIElement] ?? []).map { str($0, "AXTitle") })
   exit(0)
 }
+if arguments[3] == "popup-window" {
+  let layer = CGWindowLevelForKey(.popUpMenuWindow)
+  let windows =
+    CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+    as? [[String: Any]] ?? []
+  let matching = windows.filter { window in
+    window[kCGWindowOwnerPID as String] as? Int32 == pid
+      && window[kCGWindowLayer as String] as? Int32 == layer
+  }
+  guard matching.count == 1, let number = matching[0][kCGWindowNumber as String] as? Int,
+    let bounds = matching[0][kCGWindowBounds as String] as? [String: Any]
+  else { fail("Owned popup window unavailable") }
+  printJSON(["window": number, "bounds": bounds])
+  exit(0)
+}
 guard AXIsProcessTrusted(), let extraRef = attr(app, "AXExtrasMenuBar"),
   CFGetTypeID(extraRef) == AXUIElementGetTypeID()
 else { fail("AXExtrasMenuBar unavailable") }

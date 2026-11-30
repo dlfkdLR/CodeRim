@@ -69,6 +69,17 @@ def capture(binary, path):
                 process.kill()
 
 
+def compare_rasters(decoder, paths):
+    rasters = [subprocess.check_output([decoder, path]).split(b"\n", 1) for path in paths]
+    (size_a, a), (size_b, b) = rasters
+    if size_a != size_b or len(a) != len(b):
+        raise RuntimeError("The two popup sizes differ")
+    return {
+        "size": list(map(int, size_a.split())),
+        "differentPixels": sum(a[i:i + 4] != b[i:i + 4] for i in range(0, len(a), 4)),
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", required=True, type=Path, help="matching macOS Rust bridge static library")
@@ -88,19 +99,13 @@ def main():
     if args.capture:
         decoder = args.output / "rgba"
         subprocess.run(["xcrun", "swiftc", HERE / "rgba.swift", "-o", decoder], check=True)
-        rasters = []
+        paths = []
         for side, binary in binaries.items():
             path = args.output / f"{side}-popup.png"
             observations[side]["popup"] = capture(binary, path)
             observations[side]["statusButton"] = observe(binary, "--open", "--button")
-            rasters.append(subprocess.check_output([decoder, path]).split(b"\n", 1))
-        (size_a, a), (size_b, b) = rasters
-        if size_a != size_b or len(a) != len(b):
-            raise RuntimeError("The two popup sizes differ")
-        observations["visual"] = {
-            "size": list(map(int, size_a.split())),
-            "differentPixels": sum(a[i:i + 4] != b[i:i + 4] for i in range(0, len(a), 4)),
-        }
+            paths.append(path)
+        observations["visual"] = compare_rasters(decoder, paths)
     for index in range(args.samples):
         for side in (SIDES if index % 2 else reversed(SIDES)):
             start = time.perf_counter_ns()
