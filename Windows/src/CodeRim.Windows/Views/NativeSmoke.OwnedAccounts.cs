@@ -55,6 +55,9 @@ internal static partial class NativeSmoke
                     "https://github.com/login/oauth/access_token" => """{"access_token":"gho_synthetic_owned_fixture"}""",
                     "https://api.github.com/copilot_internal/user" when request.Headers.Authorization?.Parameter == sample => """{"quota_snapshots":{"chat":{"remaining":300,"entitlement":400}}}""",
                     "https://api.deepseek.com/user/balance" when request.Headers.Authorization?.Parameter == "synthetic-api-key" => """{"is_available":true,"balance_infos":[{"currency":"USD","total_balance":"3","granted_balance":"0","topped_up_balance":"3"}]}""",
+                    "https://api.venice.ai/api/v1/billing/balance" when request.Method == HttpMethod.Get &&
+                        request.Headers.Authorization?.Parameter == "synthetic-venice-key" =>
+                        """{"canConsume":true,"balances":{"diem":2.625},"diemEpochAllocation":8}""",
                     _ => throw new InvalidOperationException("Unexpected fixture transport.")
                 };
                 return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json) });
@@ -92,8 +95,20 @@ internal static partial class NativeSmoke
             vault.Save("provider:deepseek", "synthetic-api-key");
             var balance = await connections.FetchAsync("deepseek", settings, CancellationToken.None);
             if (balance.State != ReadingState.Ready || requests.Count != 4) throw new InvalidDataException("Explicit API key did not reach the fixed provider endpoint.");
+            const string veniceSlot = "setting:venice:VENICE_API_KEY";
+            vault.Save(veniceSlot, "synthetic-venice-key");
+            var venice = await connections.FetchAsync("venice", settings, CancellationToken.None);
+            var selected = venice.Windows.SingleOrDefault();
+            if (connections.Scope("venice") is null || venice.State != ReadingState.Ready || venice.Account?.Source != "api" ||
+                selected?.Id != "primary" || selected.UsedPercent != 67.1875 || selected.DisplayValue != "DIEM 2.63 / 8.00 epoch allocation" ||
+                requests.Count != 5)
+                throw new InvalidDataException("The official Venice balance did not reach the provider window.");
+            vault.Delete(veniceSlot);
+            var disconnected = await connections.FetchAsync("venice", settings, CancellationToken.None);
+            if (disconnected.State != ReadingState.NeedsAuth || connections.Scope("venice") is not null || requests.Count != 5)
+                throw new InvalidDataException("A removed Venice key still reached the fixture endpoint.");
             return JsonSerializer.Serialize(new { providers = ProviderCatalog.All.Count,
-                historicalLabelPreserved = true, missingSentRequests = 0, officialDevice = signed.SignedIn, vaultRestored = true, apiKey = true, httpRequests = requests.Count });
+                historicalLabelPreserved = true, missingSentRequests = 0, officialDevice = signed.SignedIn, vaultRestored = true, apiKey = true, veniceBalance = selected.DisplayValue, veniceDisconnected = true, httpRequests = requests.Count });
         }
         finally { Directory.Delete(root, recursive: true); }
     }
