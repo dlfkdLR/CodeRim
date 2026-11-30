@@ -1,0 +1,448 @@
+{
+  "component": "CodeRim Mobile provider inclusion preference upload",
+  "reference": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "immediateBaseline": "572171a4ecbc9cd146fa45bf8cbbaaee15cd67ac",
+  "product": "f13000a90ef2ad3b2397fc04d051edb806dc03d6",
+  "retainedTests": "8d55f5f879184bfc5a5f9007e62602d3305ff25c",
+  "path": "MobileAppModel.selectProvider -> MobileRelayClient.send(\"/v1/preferences\", method: \"PUT\") -> URLSession. Toggling a provider in the default catalog expands the current selection to individual IDs. The from-source build encodes 8–100 ordered canonical IDs in Rust; the existing JSONEncoder handles all other bodies, including external archive builds. The existing 262,144-byte limit is applied after encoding.",
+  "simulator": {
+    "target": "iPhone 17 Pro arm64 simulator, optimized source; private URL initializer for loopback HTTP; shipping HTTPS URL scheme check retained",
+    "pairedRuns": 7,
+    "encodesPerRun": 3500,
+    "loopbackRequestsPerRun": 40,
+    "medians": {
+      "empty0/encode": {
+        "medianUsPerOperation": {
+          "public": {
+            "elapsed": 0.831,
+            "processCPU": 0.831
+          },
+          "previous": {
+            "elapsed": 0.985,
+            "processCPU": 0.985
+          },
+          "candidate": {
+            "elapsed": 0.947,
+            "processCPU": 0.947
+          }
+        },
+        "candidateElapsedFasterThanPreviousPairs": 4,
+        "candidateCPUFasterThanPreviousPairs": 4
+      },
+      "empty0/HTTP": {
+        "medianUsPerOperation": {
+          "public": {
+            "elapsed": 774.868,
+            "processCPU": 815.65
+          },
+          "previous": {
+            "elapsed": 754.146,
+            "processCPU": 831.275
+          },
+          "candidate": {
+            "elapsed": 737.473,
+            "processCPU": 824.325
+          }
+        },
+        "candidateElapsedFasterThanPreviousPairs": 4,
+        "candidateCPUFasterThanPreviousPairs": 3
+      },
+      "full12/encode": {
+        "medianUsPerOperation": {
+          "public": {
+            "elapsed": 3.033,
+            "processCPU": 3.034
+          },
+          "previous": {
+            "elapsed": 2.957,
+            "processCPU": 2.957
+          },
+          "candidate": {
+            "elapsed": 2.964,
+            "processCPU": 2.965
+          }
+        },
+        "candidateElapsedFasterThanPreviousPairs": 4,
+        "candidateCPUFasterThanPreviousPairs": 4
+      },
+      "full12/HTTP": {
+        "medianUsPerOperation": {
+          "public": {
+            "elapsed": 732.158,
+            "processCPU": 827.1
+          },
+          "previous": {
+            "elapsed": 690.719,
+            "processCPU": 823.0
+          },
+          "candidate": {
+            "elapsed": 694.209,
+            "processCPU": 815.3
+          }
+        },
+        "candidateElapsedFasterThanPreviousPairs": 3,
+        "candidateCPUFasterThanPreviousPairs": 4
+      },
+      "preferences2/encode": {
+        "medianUsPerOperation": {
+          "public": {
+            "elapsed": 2.685,
+            "processCPU": 2.637
+          },
+          "previous": {
+            "elapsed": 2.587,
+            "processCPU": 2.588
+          },
+          "candidate": {
+            "elapsed": 2.567,
+            "processCPU": 2.567
+          }
+        },
+        "candidateElapsedFasterThanPreviousPairs": 4,
+        "candidateCPUFasterThanPreviousPairs": 4
+      },
+      "preferences2/HTTP": {
+        "medianUsPerOperation": {
+          "public": {
+            "elapsed": 763.015,
+            "processCPU": 851.65
+          },
+          "previous": {
+            "elapsed": 752.429,
+            "processCPU": 861.1
+          },
+          "candidate": {
+            "elapsed": 778.757,
+            "processCPU": 870.25
+          }
+        },
+        "candidateElapsedFasterThanPreviousPairs": 3,
+        "candidateCPUFasterThanPreviousPairs": 4
+      },
+      "preferences7/encode": {
+        "medianUsPerOperation": {
+          "public": {
+            "elapsed": 4.313,
+            "processCPU": 4.309
+          },
+          "previous": {
+            "elapsed": 4.296,
+            "processCPU": 4.285
+          },
+          "candidate": {
+            "elapsed": 4.209,
+            "processCPU": 4.198
+          }
+        },
+        "candidateElapsedFasterThanPreviousPairs": 5,
+        "candidateCPUFasterThanPreviousPairs": 5
+      },
+      "preferences7/HTTP": {
+        "medianUsPerOperation": {
+          "public": {
+            "elapsed": 751.376,
+            "processCPU": 819.5
+          },
+          "previous": {
+            "elapsed": 724.204,
+            "processCPU": 822.625
+          },
+          "candidate": {
+            "elapsed": 733.646,
+            "processCPU": 834.3
+          }
+        },
+        "candidateElapsedFasterThanPreviousPairs": 2,
+        "candidateCPUFasterThanPreviousPairs": 1
+      },
+      "preferences8/encode": {
+        "medianUsPerOperation": {
+          "public": {
+            "elapsed": 4.481,
+            "processCPU": 4.481
+          },
+          "previous": {
+            "elapsed": 4.737,
+            "processCPU": 4.737
+          },
+          "candidate": {
+            "elapsed": 0.697,
+            "processCPU": 0.697
+          }
+        },
+        "candidateElapsedFasterThanPreviousPairs": 7,
+        "candidateCPUFasterThanPreviousPairs": 7
+      },
+      "preferences8/HTTP": {
+        "medianUsPerOperation": {
+          "public": {
+            "elapsed": 739.779,
+            "processCPU": 825.1
+          },
+          "previous": {
+            "elapsed": 759.403,
+            "processCPU": 840.175
+          },
+          "candidate": {
+            "elapsed": 759.94,
+            "processCPU": 843.75
+          }
+        },
+        "candidateElapsedFasterThanPreviousPairs": 5,
+        "candidateCPUFasterThanPreviousPairs": 4
+      },
+      "preferences20/encode": {
+        "medianUsPerOperation": {
+          "public": {
+            "elapsed": 8.308,
+            "processCPU": 8.287
+          },
+          "previous": {
+            "elapsed": 8.608,
+            "processCPU": 8.488
+          },
+          "candidate": {
+            "elapsed": 1.379,
+            "processCPU": 1.369
+          }
+        },
+        "candidateElapsedFasterThanPreviousPairs": 7,
+        "candidateCPUFasterThanPreviousPairs": 7
+      },
+      "preferences20/HTTP": {
+        "medianUsPerOperation": {
+          "public": {
+            "elapsed": 784.197,
+            "processCPU": 852.5
+          },
+          "previous": {
+            "elapsed": 747.359,
+            "processCPU": 844.65
+          },
+          "candidate": {
+            "elapsed": 751.027,
+            "processCPU": 867.55
+          }
+        },
+        "candidateElapsedFasterThanPreviousPairs": 1,
+        "candidateCPUFasterThanPreviousPairs": 3
+      },
+      "preferences100/encode": {
+        "medianUsPerOperation": {
+          "public": {
+            "elapsed": 32.195,
+            "processCPU": 31.791
+          },
+          "previous": {
+            "elapsed": 32.038,
+            "processCPU": 31.927
+          },
+          "candidate": {
+            "elapsed": 5.547,
+            "processCPU": 5.542
+          }
+        },
+        "candidateElapsedFasterThanPreviousPairs": 7,
+        "candidateCPUFasterThanPreviousPairs": 7
+      },
+      "preferences100/HTTP": {
+        "medianUsPerOperation": {
+          "public": {
+            "elapsed": 847.718,
+            "processCPU": 901.125
+          },
+          "previous": {
+            "elapsed": 819.132,
+            "processCPU": 880.425
+          },
+          "candidate": {
+            "elapsed": 806.933,
+            "processCPU": 876.125
+          }
+        },
+        "candidateElapsedFasterThanPreviousPairs": 6,
+        "candidateCPUFasterThanPreviousPairs": 4
+      },
+      "unicode16/encode": {
+        "medianUsPerOperation": {
+          "public": {
+            "elapsed": 8.786,
+            "processCPU": 8.742
+          },
+          "previous": {
+            "elapsed": 9.151,
+            "processCPU": 9.04
+          },
+          "candidate": {
+            "elapsed": 8.908,
+            "processCPU": 8.865
+          }
+        },
+        "candidateElapsedFasterThanPreviousPairs": 5,
+        "candidateCPUFasterThanPreviousPairs": 7
+      },
+      "unicode16/HTTP": {
+        "medianUsPerOperation": {
+          "public": {
+            "elapsed": 788.27,
+            "processCPU": 855.225
+          },
+          "previous": {
+            "elapsed": 765.714,
+            "processCPU": 853.5
+          },
+          "candidate": {
+            "elapsed": 774.151,
+            "processCPU": 839.1
+          }
+        },
+        "candidateElapsedFasterThanPreviousPairs": 3,
+        "candidateCPUFasterThanPreviousPairs": 3
+      },
+      "custom16/encode": {
+        "medianUsPerOperation": {
+          "public": {
+            "elapsed": 1.905,
+            "processCPU": 1.907
+          },
+          "previous": {
+            "elapsed": 1.857,
+            "processCPU": 1.857
+          },
+          "candidate": {
+            "elapsed": 1.959,
+            "processCPU": 1.959
+          }
+        },
+        "candidateElapsedFasterThanPreviousPairs": 2,
+        "candidateCPUFasterThanPreviousPairs": 2
+      },
+      "custom16/HTTP": {
+        "medianUsPerOperation": {
+          "public": {
+            "elapsed": 718.826,
+            "processCPU": 815.975
+          },
+          "previous": {
+            "elapsed": 706.036,
+            "processCPU": 831.975
+          },
+          "candidate": {
+            "elapsed": 688.257,
+            "processCPU": 801.6
+          }
+        },
+        "candidateElapsedFasterThanPreviousPairs": 2,
+        "candidateCPUFasterThanPreviousPairs": 3
+      }
+    },
+    "assessment": "Encoding-only process CPU improves for canonical 8–100 IDs. End-to-end latency and CPU vary by workload. Device battery, physical iPhone time and production Relay time were not measured."
+  },
+  "appSettings": {
+    "runs": "Public and candidate optimized Release binaries with the existing DEBUG synthetic UI launch profile. XCTest selected the same setting twice and verified each resulting value.",
+    "originalScreens": {
+      "preference-1": {
+        "size": [
+          1206,
+          2622
+        ],
+        "changedPixels": 988,
+        "bounds": [
+          170,
+          79,
+          273,
+          116
+        ]
+      },
+      "preference-0": {
+        "size": [
+          1206,
+          2622
+        ],
+        "changedPixels": 988,
+        "bounds": [
+          170,
+          79,
+          273,
+          116
+        ]
+      }
+    },
+    "fixedClock": "09:41",
+    "fixedClockScreens": {
+      "preference-1": {
+        "size": [
+          1206,
+          2622
+        ],
+        "changedPixels": 0,
+        "bounds": null
+      },
+      "preference-0": {
+        "size": [
+          1206,
+          2622
+        ],
+        "changedPixels": 0,
+        "bounds": null
+      }
+    },
+    "statusBar": "Displayed minutes differed on the first pair. The simulator-only status-bar override was cleared after the fixed-time captures."
+  },
+  "relay": {
+    "transport": "Three iOS simulator URLSession clients emitted identical 14 PUT bodies each. A local workerd replayed these exact bytes through authenticated /v1/preferences for two isolated, synthetic accounts.",
+    "versions": [
+      "public -> candidate -> public",
+      "candidate -> public -> candidate"
+    ],
+    "processes": 6,
+    "PUT": 84,
+    "HTTP200": 72,
+    "HTTP400": 12,
+    "persistence": "Six raw SQLite tables checked at each request and after all four version transitions. Rejected input kept prior row values, and the other owner remained unchanged.",
+    "bodySamplesSHA256": "f7854a562e08f0d357c783a02838d6e5865253031b7dc0ff16d5d8bb183714d8",
+    "storageResultsSHA256": "0e2822c4e3db62620404bd6f1bf26ab54dc4f82a164f0fc99f892a7afd7cb9d9"
+  },
+  "genericIOSDeviceRelease": {
+    "configuration": "Unsigned generic iOS device Release builds from the immediate predecessor and frozen product. Mach-O sizes include symbols and link metadata.",
+    "files": {
+      "previous": {
+        "CodeRimMobile": {
+          "bytes": 2944112,
+          "sha256": "59e41efd77a192b701e7bd0d54f875b8baffa0e329940b3f3778b0603abfb5da"
+        },
+        "CodeRimLiveActivity": {
+          "bytes": 1306224,
+          "sha256": "ef10a1212d1e47e66031647fe031343ff53286c93b37edb336ca4fc984b5f197"
+        }
+      },
+      "candidate": {
+        "CodeRimMobile": {
+          "bytes": 2945328,
+          "sha256": "0a37b8894bbbb3d4d523240aaf0e8eb9c4a328acf89b14f6110a26c7ffba9687"
+        },
+        "CodeRimLiveActivity": {
+          "bytes": 1306992,
+          "sha256": "88463d416f12736f0f4128fa357956c60f2e37f7d3f778fabe9583381d2a5938"
+        }
+      }
+    },
+    "changeBytes": {
+      "CodeRimMobile": 1216,
+      "CodeRimLiveActivity": 768
+    }
+  },
+  "verification": {
+    "unit": "Swift MobileContractTests.testPreferenceUploadPreservesOrderFallbackAndSizeLimit passed on the iOS simulator. The retained Rust unit test passed.",
+    "independent": "Eight Mac host readers (arm64/Rosetta × four source configurations), 192 model cases and 179 actual URLSession PUTs each; 5,380 checks and four limit/null cases per direct ABI.",
+    "independentSHA256": "554dc19c66303a2d99965e5c1ced2513333bf4210a39a2f172be456dd6a72fb7",
+    "packetDigest": "8f1cad5c3c30247338f0b392cb9e700593fdba608cbc455b8efa0b1a666c20c8",
+    "simulatorMeasurementsSHA256": "9491f5e920ce81ac5d0cbee70c0dfa6fc0c0500df4b9773fdd02e3717923dd7b",
+    "formalGate": "INCONCLUSIVE",
+    "formalMissing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  }
+}
