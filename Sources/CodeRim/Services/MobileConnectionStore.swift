@@ -316,6 +316,12 @@ final class MobileConnectionStore: ObservableObject {
 
     static func snapshot(_ snapshot: CompanionSnapshot, sessions: [String: [AgentSession]], shareTitles: Bool,
                          now: Date = Date()) -> MobileSnapshot {
+        #if CODERIM_RUST_ACCOUNTING
+        let calendar = Calendar.current
+        let providers = Array(snapshot.providers.lazy.filter(\.enabled).prefix(100).map {
+            mobileProvider($0, now: now, calendar: calendar)
+        })
+        #else
         let providers = snapshot.evaluated(at: now).providers.filter(\.enabled).prefix(100).map { provider in
             let windows = provider.limits.windows
             let headline = provider.limits.headline
@@ -329,6 +335,7 @@ final class MobileConnectionStore: ObservableObject {
                 todayTokens: tokens, localState: provider.localUsage?.state.rawValue ?? "unavailable",
                 updatedAt: provider.limits.updatedAt?.timeIntervalSince1970)
         }
+        #endif
         let selected = Set(providers.map(\.id))
         let groups = sessions.filter { selected.contains($0.key) }
         func reading(_ provider: String, _ session: AgentSession) -> MobileSession {
@@ -358,6 +365,53 @@ final class MobileConnectionStore: ObservableObject {
     }
 
     #if CODERIM_RUST_ACCOUNTING
+    private struct ReportWindows {
+        let values: [CompanionLimitWindow]
+        let headline: String?
+    }
+
+    private static func mobileProvider(_ provider: CompanionProvider, now: Date, calendar: Calendar) -> MobileProvider {
+        let limits = provider.limits, usage = provider.localUsage
+        let ageLocal = usage?.state == .ready || usage?.state == .partial
+        let reading = CRMobileProviderReading(
+            local_updated: usage?.updatedAt?.timeIntervalSinceReferenceDate ?? 0,
+            limits_updated: limits.updatedAt?.timeIntervalSinceReferenceDate ?? 0,
+            limit_age: limits.staleAfterSeconds,
+            today: usage?.totals[CompanionPeriod.today.rawValue]?.totalTokens ?? -1,
+            age_local: ageLocal, has_local_date: usage?.updatedAt != nil,
+            age_limits: limits.state == .ready || limits.state == .partial,
+            partial_limits: limits.state == .partial, has_limit_date: limits.updatedAt != nil)
+        let windows = ReportWindows(values: limits.windows, headline: limits.headlineID ?? limits.windows.first?.id)
+        let projection = withUnsafePointer(to: windows) { context in
+            cr_mac_mobile_provider(reading, now.timeIntervalSinceReferenceDate, limits.windows.count, context) { context, index in
+                let source = context!.assumingMemoryBound(to: ReportWindows.self)
+                let row = source.pointee.values[index]
+                return CRMobileReportWindow(reset: row.resetsAt?.timeIntervalSinceReferenceDate ?? .nan,
+                                            used: row.usedPercent ?? .nan,
+                                            matches_headline: row.id == source.pointee.headline)
+            }
+        }
+        var shown: [MobileUsageWindow] = []
+        func appendWindow(_ index: Int, remaining: Double) {
+            guard index >= 0 else { return }
+            let entry = limits.windows[index]
+            shown.append(MobileUsageWindow(name: String(entry.name.prefix(32)),
+                remainingPercent: remaining.isNaN ? nil : remaining, resetsAt: entry.resetsAt?.timeIntervalSince1970))
+        }
+        appendWindow(projection.first, remaining: projection.first_remaining)
+        appendWindow(projection.second, remaining: projection.second_remaining)
+        var localState = usage?.state ?? .unavailable
+        if let usage, ageLocal, projection.stale_local
+            || !calendar.isDate(usage.periodsAsOf, inSameDayAs: now)
+            || usage.timeZoneIdentifier != calendar.timeZone.identifier {
+            localState = .stale
+        }
+        return MobileProvider(id: provider.id, name: String(provider.name.prefix(32)),
+            state: (projection.stale_limits ? CompanionState.stale : limits.state).rawValue,
+            windows: shown, todayTokens: projection.today < 0 ? nil : projection.today,
+            localState: localState.rawValue, updatedAt: limits.updatedAt?.timeIntervalSince1970)
+    }
+
     /// Keep private fields on this Mac. Convert only the selected rows to the mobile wire format.
     private static func rankedSessions(in groups: [String: [AgentSession]],
                                        reading: (String, AgentSession) -> MobileSession) -> [MobileSession]? {
