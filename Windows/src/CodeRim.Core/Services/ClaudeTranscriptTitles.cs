@@ -49,15 +49,36 @@ public sealed class ClaudeTranscriptTitles
                 if (end > scan.ReadOffset)
                 {
                     stream.Seek(scan.ReadOffset, SeekOrigin.Begin);
-                    var chunk = new byte[ChunkBytes];
+                    var chunk = new byte[(int)Math.Min(ChunkBytes, end - scan.ReadOffset)];
                     while (scan.ReadOffset < end)
                     {
                         var read = stream.Read(chunk, 0, (int)Math.Min(chunk.Length, end - scan.ReadOffset));
                         if (read == 0) break;
                         var data = chunk.AsSpan(0, read);
+#if CODERIM_RUST_ACCOUNTING
+                        // Small first reads and single oversized rows need no native library load.
+                        bool useNative = CodeRim.Core.Domain.RustAccountingLoadState.IsLoaded ||
+                            end - scan.ReadOffset >= LineBytes;
+#endif
                         while (!data.IsEmpty)
                         {
                             var newline = data.IndexOf((byte)'\n');
+#if CODERIM_RUST_ACCOUNTING
+                            // At a record boundary the borrowed block can skip ordinary logs and
+                            // reduce completed title updates together. A partial or unusual record
+                            // resumes the same incremental reader at the first unconsumed byte.
+                            if (useNative && newline >= 0 && scan.CarryCount == 0 && !scan.Discarding && data.Length >= 512)
+                            {
+                                var consumed = RustClaudeTitleBlock.Consume(data, ref scan.Custom, ref scan.Generated);
+                                if (consumed > 0)
+                                {
+                                    scan.ReadOffset += consumed;
+                                    scan.Offset = scan.ReadOffset;
+                                    data = data[consumed..];
+                                    continue;
+                                }
+                            }
+#endif
                             var part = newline < 0 ? data : data[..newline];
                             if (!scan.Discarding)
                             {

@@ -31,6 +31,8 @@ mod claude_json;
 mod claude_limits_file;
 #[cfg(target_os = "macos")]
 mod claude_notch_tail;
+#[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
+mod claude_title_record;
 #[cfg(target_os = "macos")]
 mod claude_transcript_status;
 #[cfg(target_os = "macos")]
@@ -178,6 +180,8 @@ mod windows_analytics_labels;
 mod windows_bounded_lines;
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
 mod windows_claude_event;
+#[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
+mod windows_claude_title_block;
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
 mod windows_codex_attachments;
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]

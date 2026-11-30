@@ -54,7 +54,7 @@ pub(super) fn supported(bytes: &[u8], valid_text: impl Fn(&[u8]) -> bool) -> boo
 
 // Borrowed projections may also skip ordinary JSON escapes in unrelated strings.
 // Unicode escapes stay with Foundation, including its surrogate-pair semantics.
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
 pub(super) fn supported_strings<const SIMPLE_ESCAPES: bool>(
     bytes: &[u8],
     valid_text: impl Fn(&[u8]) -> bool,

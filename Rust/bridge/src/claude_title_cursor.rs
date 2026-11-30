@@ -1,36 +1,11 @@
 //! Resolve title-bearing records without copying unrelated transcript lines into Swift.
 use super::filter::{Cancelled, LineState, read_lines};
-use crate::json_compat::{Object, supported_strings};
+use crate::claude_title_record::{MARKER, project};
 use memchr::memmem::Finder;
-use serde::Deserialize;
 use std::{ffi::c_void, slice};
 
 const LIMIT: usize = 1024 * 1024;
-const MARKER: &[u8] = br#"-title""#;
 type Field = extern "C" fn(*mut c_void, u8, *const u8, usize);
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct Metadata<'a> {
-    #[serde(rename = "type")]
-    kind: Option<&'a str>,
-    custom_title: Option<&'a str>,
-    ai_title: Option<&'a str>,
-}
-
-fn project(line: &[u8]) -> Option<(u8, &[u8])> {
-    if !supported_strings::<true>(line, |text| str::from_utf8(text).is_ok()) {
-        return Some((0, line));
-    }
-    let Ok(Object(row)) = serde_json::from_slice::<Object<Metadata<'_>>>(line) else {
-        return Some((0, line));
-    };
-    match row.kind {
-        Some("custom-title") => row.custom_title.map(|s| (1, s.as_bytes())),
-        Some("ai-title") => row.ai_title.map(|s| (2, s.as_bytes())),
-        _ => None,
-    }
-}
 
 #[repr(C)]
 pub struct Cursor {
