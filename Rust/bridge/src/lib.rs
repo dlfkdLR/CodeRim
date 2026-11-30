@@ -157,6 +157,8 @@ mod sqlite_transaction;
 mod status_menu;
 #[cfg(target_os = "macos")]
 mod storage_identity;
+#[cfg(any(target_os = "macos", target_os = "windows", test))]
+mod thread_spawn;
 #[cfg(any(target_os = "macos", test))]
 mod threshold;
 mod token_json;

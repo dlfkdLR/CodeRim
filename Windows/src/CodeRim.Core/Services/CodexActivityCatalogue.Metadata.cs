@@ -56,16 +56,14 @@ public static partial class CodexActivityCatalogue
             connection.Open(); SqliteReadSafety.Configure(connection, token);
             using var transaction = connection.BeginTransaction(deferred: true);
             SqliteReadSafety.ValidateStoredTable(connection, transaction, "local_thread_catalog", "host_id", "thread_id", "display_title", "source_updated_at");
+            using var command = connection.CreateCommand();
+            command.Transaction = transaction;
             foreach (var batch in threadIds.Distinct(StringComparer.OrdinalIgnoreCase).Take(8192).Chunk(128))
             {
                 token.ThrowIfCancellationRequested();
-                using var command = connection.CreateCommand(); command.Transaction = transaction;
-                var lookups = LookupIds(batch);
-                var parameters = lookups.Select((_, index) => "$thread" + index).ToArray();
                 // A remote catalogue copy must never rename a local task with a colliding UUID.
-                command.CommandText = "SELECT substr(thread_id,1,37),substr(display_title,1,161) FROM local_thread_catalog WHERE host_id='local' AND thread_id IN ("
-                    + string.Join(",", parameters) + ") ORDER BY source_updated_at DESC LIMIT 1024";
-                for (var index = 0; index < lookups.Length; index++) command.Parameters.AddWithValue(parameters[index], lookups[index]);
+                BindThreadIds(command, batch, "SELECT substr(thread_id,1,37),substr(display_title,1,161) FROM local_thread_catalog WHERE host_id='local' AND thread_id IN (",
+                    ") ORDER BY source_updated_at DESC LIMIT 1024");
                 using var reader = command.ExecuteReader();
                 while (reader.Read())
                 {
