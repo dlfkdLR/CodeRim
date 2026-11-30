@@ -1,0 +1,637 @@
+{
+  "sha": "31b190fb20de879e0103a00bd13e78bb92c66729",
+  "run": 46345995607,
+  "nativeEvidence": "4cf8d5f7300ce4591ed5d9155153a80f9f576669336f1d0d6371255029da0d82",
+  "platforms": {
+    "arm64": {
+      "artifact": {
+        "id": 15344643419,
+        "name": "windows-arm64-tray-menu",
+        "digest": "sha256:a162ab406966507beab14f7134e4c1fe393005f7bb5da0ceb602d68a50504aa1",
+        "size_in_bytes": 35050
+      },
+      "passesShellGate": false,
+      "shellOutcome": {
+        "public": [
+          {
+            "iconRegistered": false,
+            "bareControlAdded": false,
+            "visibleControlAdded": false,
+            "activated": false,
+            "ownForeground": false,
+            "beforeActivation": {
+              "owner": {
+                "present": true,
+                "process": "WWAHost",
+                "session": 2
+              },
+              "windowClass": "Windows.UI.Core.CoreWindow",
+              "application": "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App",
+              "applicationResult": 0
+            },
+            "afterActivation": {
+              "owner": {
+                "present": true,
+                "process": "WWAHost",
+                "session": 2
+              },
+              "windowClass": "Windows.UI.Core.CoreWindow",
+              "application": "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App",
+              "applicationResult": 0
+            },
+            "explorerInSession": true,
+            "taskbarInSession": true
+          },
+          {
+            "iconRegistered": false,
+            "bareControlAdded": false,
+            "visibleControlAdded": false,
+            "activated": false,
+            "ownForeground": false,
+            "beforeActivation": {
+              "owner": {
+                "present": true,
+                "process": "WWAHost",
+                "session": 2
+              },
+              "windowClass": "Windows.UI.Core.CoreWindow",
+              "application": "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App",
+              "applicationResult": 0
+            },
+            "afterActivation": {
+              "owner": {
+                "present": true,
+                "process": "WWAHost",
+                "session": 2
+              },
+              "windowClass": "Windows.UI.Core.CoreWindow",
+              "application": "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App",
+              "applicationResult": 0
+            },
+            "explorerInSession": true,
+            "taskbarInSession": true
+          },
+          {
+            "iconRegistered": false,
+            "bareControlAdded": false,
+            "visibleControlAdded": false,
+            "activated": false,
+            "ownForeground": false,
+            "beforeActivation": {
+              "owner": {
+                "present": true,
+                "process": "WWAHost",
+                "session": 2
+              },
+              "windowClass": "Windows.UI.Core.CoreWindow",
+              "application": "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App",
+              "applicationResult": 0
+            },
+            "afterActivation": {
+              "owner": {
+                "present": true,
+                "process": "WWAHost",
+                "session": 2
+              },
+              "windowClass": "Windows.UI.Core.CoreWindow",
+              "application": "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App",
+              "applicationResult": 0
+            },
+            "explorerInSession": true,
+            "taskbarInSession": true
+          },
+          {
+            "iconRegistered": false,
+            "bareControlAdded": false,
+            "visibleControlAdded": false,
+            "activated": false,
+            "ownForeground": false,
+            "beforeActivation": {
+              "owner": {
+                "present": true,
+                "process": "WWAHost",
+                "session": 2
+              },
+              "windowClass": "Windows.UI.Core.CoreWindow",
+              "application": "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App",
+              "applicationResult": 0
+            },
+            "afterActivation": {
+              "owner": {
+                "present": true,
+                "process": "WWAHost",
+                "session": 2
+              },
+              "windowClass": "Windows.UI.Core.CoreWindow",
+              "application": "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App",
+              "applicationResult": 0
+            },
+            "explorerInSession": true,
+            "taskbarInSession": true
+          },
+          {
+            "iconRegistered": false,
+            "bareControlAdded": false,
+            "visibleControlAdded": false,
+            "activated": false,
+            "ownForeground": false,
+            "beforeActivation": {
+              "owner": {
+                "present": true,
+                "process": "WWAHost",
+                "session": 2
+              },
+              "windowClass": "Windows.UI.Core.CoreWindow",
+              "application": "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App",
+              "applicationResult": 0
+            },
+            "afterActivation": {
+              "owner": {
+                "present": true,
+                "process": "WWAHost",
+                "session": 2
+              },
+              "windowClass": "Windows.UI.Core.CoreWindow",
+              "application": "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App",
+              "applicationResult": 0
+            },
+            "explorerInSession": true,
+            "taskbarInSession": true
+          }
+        ],
+        "rust": [
+          {
+            "iconRegistered": false,
+            "bareControlAdded": false,
+            "visibleControlAdded": false,
+            "activated": false,
+            "ownForeground": false,
+            "beforeActivation": {
+              "owner": {
+                "present": true,
+                "process": "WWAHost",
+                "session": 2
+              },
+              "windowClass": "Windows.UI.Core.CoreWindow",
+              "application": "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App",
+              "applicationResult": 0
+            },
+            "afterActivation": {
+              "owner": {
+                "present": true,
+                "process": "WWAHost",
+                "session": 2
+              },
+              "windowClass": "Windows.UI.Core.CoreWindow",
+              "application": "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App",
+              "applicationResult": 0
+            },
+            "explorerInSession": true,
+            "taskbarInSession": true
+          },
+          {
+            "iconRegistered": false,
+            "bareControlAdded": false,
+            "visibleControlAdded": false,
+            "activated": false,
+            "ownForeground": false,
+            "beforeActivation": {
+              "owner": {
+                "present": true,
+                "process": "WWAHost",
+                "session": 2
+              },
+              "windowClass": "Windows.UI.Core.CoreWindow",
+              "application": "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App",
+              "applicationResult": 0
+            },
+            "afterActivation": {
+              "owner": {
+                "present": true,
+                "process": "WWAHost",
+                "session": 2
+              },
+              "windowClass": "Windows.UI.Core.CoreWindow",
+              "application": "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App",
+              "applicationResult": 0
+            },
+            "explorerInSession": true,
+            "taskbarInSession": true
+          },
+          {
+            "iconRegistered": false,
+            "bareControlAdded": false,
+            "visibleControlAdded": false,
+            "activated": false,
+            "ownForeground": false,
+            "beforeActivation": {
+              "owner": {
+                "present": true,
+                "process": "WWAHost",
+                "session": 2
+              },
+              "windowClass": "Windows.UI.Core.CoreWindow",
+              "application": "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App",
+              "applicationResult": 0
+            },
+            "afterActivation": {
+              "owner": {
+                "present": true,
+                "process": "WWAHost",
+                "session": 2
+              },
+              "windowClass": "Windows.UI.Core.CoreWindow",
+              "application": "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App",
+              "applicationResult": 0
+            },
+            "explorerInSession": true,
+            "taskbarInSession": true
+          },
+          {
+            "iconRegistered": false,
+            "bareControlAdded": false,
+            "visibleControlAdded": false,
+            "activated": false,
+            "ownForeground": false,
+            "beforeActivation": {
+              "owner": {
+                "present": true,
+                "process": "WWAHost",
+                "session": 2
+              },
+              "windowClass": "Windows.UI.Core.CoreWindow",
+              "application": "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App",
+              "applicationResult": 0
+            },
+            "afterActivation": {
+              "owner": {
+                "present": true,
+                "process": "WWAHost",
+                "session": 2
+              },
+              "windowClass": "Windows.UI.Core.CoreWindow",
+              "application": "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App",
+              "applicationResult": 0
+            },
+            "explorerInSession": true,
+            "taskbarInSession": true
+          },
+          {
+            "iconRegistered": false,
+            "bareControlAdded": false,
+            "visibleControlAdded": false,
+            "activated": false,
+            "ownForeground": false,
+            "beforeActivation": {
+              "owner": {
+                "present": true,
+                "process": "WWAHost",
+                "session": 2
+              },
+              "windowClass": "Windows.UI.Core.CoreWindow",
+              "application": "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App",
+              "applicationResult": 0
+            },
+            "afterActivation": {
+              "owner": {
+                "present": true,
+                "process": "WWAHost",
+                "session": 2
+              },
+              "windowClass": "Windows.UI.Core.CoreWindow",
+              "application": "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App",
+              "applicationResult": 0
+            },
+            "explorerInSession": true,
+            "taskbarInSession": true
+          }
+        ]
+      },
+      "job": {
+        "name": "windows (windows-11-arm, aarch64-pc-windows-msvc, arm64)",
+        "id": 141608285300,
+        "conclusion": "failure",
+        "failed": [
+          "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+        ]
+      }
+    },
+    "x64": {
+      "artifact": {
+        "id": 15344822047,
+        "name": "windows-x64-tray-menu",
+        "digest": "sha256:5977f6852fc64af96f7b629236eb2b763840647241794c506fe955b978b71747",
+        "size_in_bytes": 34778
+      },
+      "passesShellGate": true,
+      "shellOutcome": {
+        "public": [
+          {
+            "iconRegistered": true,
+            "bareControlAdded": true,
+            "visibleControlAdded": true,
+            "activated": true,
+            "ownForeground": true,
+            "beforeActivation": {
+              "owner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "windowClass": "Static",
+              "application": null,
+              "applicationResult": 15703
+            },
+            "afterActivation": {
+              "owner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "windowClass": "Static",
+              "application": null,
+              "applicationResult": 15703
+            },
+            "explorerInSession": true,
+            "taskbarInSession": true
+          },
+          {
+            "iconRegistered": true,
+            "bareControlAdded": true,
+            "visibleControlAdded": true,
+            "activated": true,
+            "ownForeground": true,
+            "beforeActivation": {
+              "owner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "windowClass": "Static",
+              "application": null,
+              "applicationResult": 15703
+            },
+            "afterActivation": {
+              "owner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "windowClass": "Static",
+              "application": null,
+              "applicationResult": 15703
+            },
+            "explorerInSession": true,
+            "taskbarInSession": true
+          },
+          {
+            "iconRegistered": true,
+            "bareControlAdded": true,
+            "visibleControlAdded": true,
+            "activated": true,
+            "ownForeground": true,
+            "beforeActivation": {
+              "owner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "windowClass": "Static",
+              "application": null,
+              "applicationResult": 15703
+            },
+            "afterActivation": {
+              "owner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "windowClass": "Static",
+              "application": null,
+              "applicationResult": 15703
+            },
+            "explorerInSession": true,
+            "taskbarInSession": true
+          },
+          {
+            "iconRegistered": true,
+            "bareControlAdded": true,
+            "visibleControlAdded": true,
+            "activated": true,
+            "ownForeground": true,
+            "beforeActivation": {
+              "owner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "windowClass": "Static",
+              "application": null,
+              "applicationResult": 15703
+            },
+            "afterActivation": {
+              "owner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "windowClass": "Static",
+              "application": null,
+              "applicationResult": 15703
+            },
+            "explorerInSession": true,
+            "taskbarInSession": true
+          },
+          {
+            "iconRegistered": true,
+            "bareControlAdded": true,
+            "visibleControlAdded": true,
+            "activated": true,
+            "ownForeground": true,
+            "beforeActivation": {
+              "owner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "windowClass": "Static",
+              "application": null,
+              "applicationResult": 15703
+            },
+            "afterActivation": {
+              "owner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "windowClass": "Static",
+              "application": null,
+              "applicationResult": 15703
+            },
+            "explorerInSession": true,
+            "taskbarInSession": true
+          }
+        ],
+        "rust": [
+          {
+            "iconRegistered": true,
+            "bareControlAdded": true,
+            "visibleControlAdded": true,
+            "activated": true,
+            "ownForeground": true,
+            "beforeActivation": {
+              "owner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "windowClass": "Static",
+              "application": null,
+              "applicationResult": 15703
+            },
+            "afterActivation": {
+              "owner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "windowClass": "Static",
+              "application": null,
+              "applicationResult": 15703
+            },
+            "explorerInSession": true,
+            "taskbarInSession": true
+          },
+          {
+            "iconRegistered": true,
+            "bareControlAdded": true,
+            "visibleControlAdded": true,
+            "activated": true,
+            "ownForeground": true,
+            "beforeActivation": {
+              "owner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "windowClass": "Static",
+              "application": null,
+              "applicationResult": 15703
+            },
+            "afterActivation": {
+              "owner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "windowClass": "Static",
+              "application": null,
+              "applicationResult": 15703
+            },
+            "explorerInSession": true,
+            "taskbarInSession": true
+          },
+          {
+            "iconRegistered": true,
+            "bareControlAdded": true,
+            "visibleControlAdded": true,
+            "activated": true,
+            "ownForeground": true,
+            "beforeActivation": {
+              "owner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "windowClass": "Static",
+              "application": null,
+              "applicationResult": 15703
+            },
+            "afterActivation": {
+              "owner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "windowClass": "Static",
+              "application": null,
+              "applicationResult": 15703
+            },
+            "explorerInSession": true,
+            "taskbarInSession": true
+          },
+          {
+            "iconRegistered": true,
+            "bareControlAdded": true,
+            "visibleControlAdded": true,
+            "activated": true,
+            "ownForeground": true,
+            "beforeActivation": {
+              "owner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "windowClass": "Static",
+              "application": null,
+              "applicationResult": 15703
+            },
+            "afterActivation": {
+              "owner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "windowClass": "Static",
+              "application": null,
+              "applicationResult": 15703
+            },
+            "explorerInSession": true,
+            "taskbarInSession": true
+          },
+          {
+            "iconRegistered": true,
+            "bareControlAdded": true,
+            "visibleControlAdded": true,
+            "activated": true,
+            "ownForeground": true,
+            "beforeActivation": {
+              "owner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "windowClass": "Static",
+              "application": null,
+              "applicationResult": 15703
+            },
+            "afterActivation": {
+              "owner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "windowClass": "Static",
+              "application": null,
+              "applicationResult": 15703
+            },
+            "explorerInSession": true,
+            "taskbarInSession": true
+          }
+        ]
+      },
+      "job": {
+        "name": "windows (windows-2025, x86_64-pc-windows-msvc, x64)",
+        "id": 141608285423,
+        "conclusion": "success",
+        "failed": []
+      }
+    }
+  },
+  "separateRunnerLoss": {
+    "run": 46342244160,
+    "job": 141596362990,
+    "arch": "arm64",
+    "annotation": "The hosted runner lost communication with the server. Anything in your workflow that terminates the runner process, starves it for CPU/Memory, or blocks its network access can cause this error."
+  }
+}
