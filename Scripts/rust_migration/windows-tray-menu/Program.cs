@@ -35,6 +35,35 @@ internal static class Program
         internal Guid Guid;
     }
 
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct NotifyData
+    {
+        internal uint Size;
+        internal nint Window;
+        internal uint Id, Flags, CallbackMessage;
+        internal nint Icon;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] internal string? Tip;
+        internal uint State, StateMask;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 256)] internal string? Info;
+        internal uint Timeout;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 64)] internal string? InfoTitle;
+        internal uint InfoFlags;
+        internal Guid Item;
+        internal nint BalloonIcon;
+    }
+
+    [DllImport("shell32.dll", ExactSpelling = true, CharSet = CharSet.Unicode)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool Shell_NotifyIconW(uint message, ref NotifyData icon);
+
+    private static bool HasRegistration(ShellIconId id, string tooltip)
+    {
+        // NIM_MODIFY the existing tooltip. Explorer can accept this for an overflow icon
+        // even when it cannot expose a rectangle in the taskbar's current layout.
+        var data = new NotifyData { Size = (uint)Marshal.SizeOf<NotifyData>(), Window = id.Window, Id = id.Id, Flags = 4, Tip = tooltip };
+        return Shell_NotifyIconW(1, ref data);
+    }
+
     [DllImport("shell32.dll", ExactSpelling = true)]
     private static extern int Shell_NotifyIconGetRect(in ShellIconId icon, out Rectangle location);
 
@@ -113,10 +142,18 @@ internal static class Program
             Id = (uint)typeof(NotifyIcon).GetField("_id", Members)!.GetValue(notify)!
         };
         var hasTaskbar = FindWindowW("Shell_TrayWnd", null) != 0;
+        var unusedId = shellId; unusedId.Id ^= 0x80000000;
+        bool unknownIdAccepted = HasRegistration(unusedId, notify.Text);
         int shellResult = Shell_NotifyIconGetRect(in shellId, out _);
-        if (hasTaskbar)
-            PumpUntil(() => (shellResult = Shell_NotifyIconGetRect(in shellId, out _)) == 0,
-                $"The Windows taskbar could not locate the registered icon, initial HRESULT {shellResult:X8}.");
+        bool modified = HasRegistration(shellId, notify.Text);
+        if (hasTaskbar && shellResult != 0 && !modified)
+        {
+            var timeout = Stopwatch.StartNew();
+            PumpUntil(() => (shellResult = Shell_NotifyIconGetRect(in shellId, out _)) == 0
+                || (modified = HasRegistration(shellId, notify.Text)) || timeout.ElapsedMilliseconds >= 2500,
+                "Shell registration checks did not finish.");
+        }
+        bool registered = shellResult == 0 || modified;
         uint callback = (uint)(int)typeof(NotifyIcon).GetField("WM_TRAYMOUSEMESSAGE", BindingFlags.NonPublic | BindingFlags.Static)!.GetRawConstantValue()!;
         var refresh = Host.GetMethod("RefreshAppearance", Members)!.CreateDelegate<Action>(tray);
         var state = Host.GetMethod("RefreshState", Members)!.CreateDelegate<Action>(tray);
@@ -198,10 +235,16 @@ internal static class Program
         Require(!notify.Visible && menu.IsDisposed, "Quit did not unregister/dispose the tray");
         tray.Dispose(); state(); refresh(); show(position);
         int removed = Shell_NotifyIconGetRect(in shellId, out _);
-        if (hasTaskbar)
-            PumpUntil(() => (removed = Shell_NotifyIconGetRect(in shellId, out _)) != 0, "The taskbar still reports the disposed icon.");
+        bool modifiedAfterDispose = HasRegistration(shellId, "CodeRim");
+        if (hasTaskbar && (removed == 0 || modifiedAfterDispose))
+        {
+            var timeout = Stopwatch.StartNew();
+            PumpUntil(() => (removed = Shell_NotifyIconGetRect(in shellId, out _)) != 0
+                && !(modifiedAfterDispose = HasRegistration(shellId, "CodeRim")) || timeout.ElapsedMilliseconds >= 2500,
+                "Shell removal checks did not finish.");
+        }
         Console.WriteLine(JsonSerializer.Serialize(new {commands, frames, iconPixels, records, closedByKeyboard=true,
-            disposed=menu.IsDisposed, iconClicks=3, hasTaskbar, shellRegistered=shellResult == 0, shellRemoved=removed != 0,
-            shellResult, removed, changeCount, createUs, createBytes, refreshUs, refreshBytes, priorGdi, afterGdi}));
+            disposed=menu.IsDisposed, iconClicks=3, hasTaskbar, shellRegistered=registered, shellRemoved=removed != 0 && !modifiedAfterDispose,
+            shellResult, removed, modified, modifiedAfterDispose, unknownIdAccepted, changeCount, createUs, createBytes, refreshUs, refreshBytes, priorGdi, afterGdi}));
     }
 }

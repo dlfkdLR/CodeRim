@@ -23,7 +23,8 @@ def main():
     images = args.output.parent / (args.output.stem + "-frames")
     images.mkdir(parents=True, exist_ok=True)
     samples = {"public": [], "rust": []}
-    report = {"completed": False, "architecture": platform.machine(), "samples": samples}
+    shell = {"public": [], "rust": []}
+    report = {"completed": False, "architecture": platform.machine(), "samples": samples, "shell": shell}
     env = {**os.environ, "DOTNET_CLI_TELEMETRY_OPTOUT": "1"}
 
     def run(command, stage, directory):
@@ -57,6 +58,7 @@ def main():
                         cmd.append(directory.resolve())
                     data = json.loads(run(cmd, f"{side}-{i}", sandbox))
                     observed = {k: data[k] for k in ("commands", "frames", "iconPixels", "records", "closedByKeyboard", "disposed", "iconClicks", "hasTaskbar", "shellRegistered", "shellRemoved")}
+                    shell[side].append({k: data[k] for k in ("hasTaskbar", "shellResult", "removed", "modified", "modifiedAfterDispose", "unknownIdAccepted", "shellRegistered", "shellRemoved")})
                     if expected is None:
                         expected = observed
                         (images / "public-observations.json").write_text(json.dumps(observed, indent=2))
@@ -70,6 +72,9 @@ def main():
                     if data["afterGdi"] > data["priorGdi"] + 4:
                         raise ValueError("Repeated icon refresh accumulated GDI objects")
                     samples[side].append({k: data[k] for k in ("createUs", "createBytes", "refreshUs", "refreshBytes", "changeCount", "priorGdi", "afterGdi", "shellResult", "removed")})
+            if any(r["unknownIdAccepted"] or (r["hasTaskbar"] and (not r["shellRegistered"] or not r["shellRemoved"]))
+                   for rows in shell.values() for r in rows):
+                raise ValueError("Explorer registration, unregistered control ID or removal failed")
             report["observationsSha256"] = hashlib.sha256(json.dumps(expected, sort_keys=True).encode()).hexdigest()
             report["medians"] = {s: {k: statistics.median(r[k] for r in rows) for k in rows[0]} for s, rows in samples.items()}
             report.update(completed=True, stage="complete")
