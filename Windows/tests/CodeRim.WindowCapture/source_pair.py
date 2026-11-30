@@ -84,6 +84,37 @@ def prepare(source, work, rust_library):
                 window.Activate();
                 await Idle();
                 await OfferCompositorWindow(window, target);""")
+    replace_once(lists, '            await Click("usage.destination.projects");', '''            var timings = new Dictionary<string, List<object>>();
+            void Measure(string key, Action work)
+            {
+                var before = GC.GetAllocatedBytesForCurrentThread();
+                var start = System.Diagnostics.Stopwatch.GetTimestamp();
+                work(); window.UpdateLayout();
+                var elapsed = System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalNanoseconds;
+                var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+                if (!timings.TryGetValue(key, out var samples)) timings.Add(key, samples = []);
+                samples.Add(new { elapsed, bytes });
+            }
+            void Open(string destination)
+            {
+                var button = FindButton("usage.destination." + destination);
+                button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            }
+            Measure("projects-first", () => Open("projects"));
+            await Idle();''')
+    replace_once(lists, '            await Click("usage.destination.sessions");', '''            Measure("sessions-first", () => Open("sessions"));
+            await Idle();''')
+    replace_once(lists, '            await End("usage.project.project-0",', '''            for (int sample = 0; sample < 7; sample++) Measure("projects-refresh", pane.Update);
+            await End("usage.project.project-0",''')
+    replace_once(lists, '            filter.Text = ""; await Idle(); Continuous("session", 121);', '''            for (int sample = 0; sample < 7; sample++)
+            {
+                Measure("sessions-search-all", () => filter.Text = "");
+                Continuous("session", 121);
+                Measure("sessions-search-one", () => filter.Text = "Task 120");
+                Continuous("session", 1);
+            }
+            File.WriteAllText(Path.Combine(directory, "windows-entity-costs.json"), JsonSerializer.Serialize(timings));
+            filter.Text = ""; await Idle(); Continuous("session", 121);''')
     history = views / "NativeSmoke.ProfileHistory.cs"
     anchor = '            Capture(window, Path.Combine(directory, "windows-account-history-overview.png"));'
     replace_once(history, anchor, '''            if (File.Exists(Path.Combine(directory, "account-compositor.request")))
@@ -253,7 +284,11 @@ def main():
     for version in ("release", "candidate"):
         path = root / version / "views/windows-analytics-lists.json"
         lists[version] = json.loads(path.read_text()) if path.is_file() else None
-    combined = {**account, "previewSeedClock": seed_clock, "views": views, "fixtureErrors": errors,
+    costs = {}
+    for version in ("release", "candidate"):
+        path = root / version / "views/windows-entity-costs.json"
+        costs[version] = json.loads(path.read_text()) if path.is_file() else None
+    combined = {**account, "dashboardEntityCosts": costs, "previewSeedClock": seed_clock, "views": views, "fixtureErrors": errors,
                 "codexAccountSwitch": routes, "dashboardEntityLists": lists}
     args.output.write_text(json.dumps(combined, indent=2) + "\n", encoding="utf-8")
     different = []
@@ -272,6 +307,12 @@ def main():
                 missing.append(name + " (desktop)")
             else:
                 print(f"::warning::{name}: ARM64 desktop comparison is unverified. See the ownership receipts.")
+    samples = {"projects-first": 1, "sessions-first": 1, "projects-refresh": 7, "sessions-search-all": 7, "sessions-search-one": 7}
+    for version, timings in costs.items():
+        if (not timings or set(timings) != set(samples)
+                or any(len(timings[key]) != n or any(s["elapsed"] <= 0 or s["bytes"] <= 0 for s in timings[key])
+                       for key, n in samples.items())):
+            raise SystemExit(f"The {version} dashboard entity timings did not finish")
     if (not lists["release"] or not lists["release"].get("completed")
             or len(lists["release"].get("checks", [])) != 7 or lists["candidate"] != lists["release"]):
         raise SystemExit("The Projects/Sessions search, focus, period or detail route checks differed or did not finish")
