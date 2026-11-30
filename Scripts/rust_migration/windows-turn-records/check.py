@@ -146,6 +146,61 @@ def steps():
     return all
 
 
+def metadata_steps(directory):
+    guid = "117a6637-2106-48d8-a831-f28062387bfb"
+    filename = "rollout-" + guid.upper() + ".jsonl"
+    bare = "session-header-no-uuid.jsonl"
+    event = asbytes({"type": "event_msg", "payload": {"type": "task_started"}, "timestamp": stamp}) + b"\n"
+    meta = lambda i: asbytes({"type": "session_meta", "payload": {"id": i}})
+    header = meta("first")
+    next_header = meta("later") + b"\n"
+    timeline = []
+    owners = []
+
+    def add(body, owner, action="write", name=filename):
+        timeline.append(dict(Provider="codex", Name=name, Action=action, Data=b64(body)))
+        owners.append(owner)
+
+    for position in (0, 1, 40, 4095, 4096, 4097, 65535, 65536, 65537, 69631, 69632, 69633):
+        add(b" " * position + header + b"\r\n" + next_header + event, "first")
+    for width in (1048575, 1048576, 1048577):
+        add(header.ljust(width, b" ") + b"\n" + next_header + event, "first" if width <= 1048576 else "later")
+    for value in ("", None, 5, [], "a\0b", "a" * 257, "x" * 256, "مستودع", "세션😀", " ", guid.upper()):
+        expected = value if isinstance(value, str) and 0 < len(value) <= 256 and "\0" not in value else guid
+        add(meta(value) + b"\n" + next_header + event, expected)
+    for false_match in (
+        b'{"type":"other","text":"session_meta"}',
+        b'{"type":"session_meta","payload":null}',
+        b'{"type":"session_meta"',
+        b'{"type":"session_meta","type":"other","payload":{"id":"wrong"}}',
+        b'{"type":"session\\u005fmeta","payload":{"id":"skipped"}}',
+        b'\xff"session_meta"',
+    ):
+        add(false_match + b"\n" + next_header + event, "later")
+    add(b'{"type":"session_meta","payload":{"id":"old","id":"new"}}\n' + event, "new")
+    add(event + header, str(directory / bare), name=bare)
+    add(b"\n", "first", action="append", name=bare)
+    add(event + meta("other") + b"\n", "other", name=bare)
+    add(b"", "other", action="poll", name=bare)
+    add(b"", "cancelled", action="cancel", name=bare)
+    add(b"", "other", action="poll", name=bare)
+    add(event, guid)
+    add(b"", None, action="delete")
+    add(event, guid)
+    return timeline, owners
+
+
+def verify_metadata(states, owners):
+    assert len(states) == len(owners)
+    for index, (state, owner) in enumerate(zip(states, owners)):
+        if owner == "cancelled":
+            assert state == {"error": "OperationCanceledException"}, (index, state)
+        else:
+            assert state["CodexThreadId"] == owner, (index, state, owner)
+            expected_hash = hashlib.sha256(owner.encode("utf8")).hexdigest().upper() if owner else None
+            assert state["UsageSessionId"] == expected_hash, (index, state, owner)
+
+
 def benchmarks():
     result = []
     for provider in ["claude", "codex"]:
@@ -224,8 +279,10 @@ with tempfile.TemporaryDirectory(
         for key in ["entries", "outcomes", "digest"]:
             assert run[key] == fingerprints["public"][key], (side, key)
     report["fingerprints"] = fingerprints
+    header_steps, header_owners = metadata_steps(files)
     for shape, data, passes, fs, bc, load, n in [
         ("compat", lines, 1, steps(), [], True, 1),
+        ("metadata", [], 1, header_steps, [], True, 1),
         ("typical", normal, 9, [], [], True, 6),
         ("real-files", [], 1, [], benchmarks(), False, 12),
     ]:
@@ -251,6 +308,8 @@ with tempfile.TemporaryDirectory(
             for side in orders[i % len(orders)]:
                 r = json.loads(subprocess.check_output(["dotnet", binaries[side], job], env=env))
                 assert r["loaded"] == (side != "public")
+                if shape == "metadata":
+                    verify_metadata(r["fileStates"], header_owners)
                 results = [
                     r["states"],
                     r["fileStates"],

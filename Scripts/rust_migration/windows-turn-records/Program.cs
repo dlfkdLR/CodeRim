@@ -47,16 +47,17 @@ for (int pass = 0; pass < job.Passes; pass++)
 var fileStates = new List<object>();
 foreach (var step in job.FileSteps)
 {
-    var path = Path.Combine(job.Directory,"retained-"+step.Provider+".jsonl");
+    var path = Path.Combine(job.Directory, step.Name ?? ("retained-" + step.Provider + ".jsonl"));
     var body = Convert.FromBase64String(step.Data);
     if (step.Action == "write") File.WriteAllBytes(path,body);
     if (step.Action == "append") { using var f = new FileStream(path, FileMode.Append); f.Write(body); }
     if (step.Action == "delete") File.Delete(path);
     if (File.Exists(path)) File.SetLastWriteTimeUtc(path,job.Now.UtcDateTime);
+    var token = new CancellationToken(step.Action == "cancel");
     try
     {
-        var result = step.Provider == "claude" ? ActivityReader.ReadClaude(path,job.Now) : ActivityReader.ReadCodex(path,job.Now);
-        fileStates.Add(new { result?.State, ticks = result?.Since.Ticks, offset = result?.Since.Offset.Ticks, result?.CodexThreadId });
+        var result = step.Provider == "claude" ? ActivityReader.ReadClaude(path, job.Now, token) : ActivityReader.ReadCodex(path, job.Now, token);
+        fileStates.Add(new { result?.State, ticks = result?.Since.Ticks, offset = result?.Since.Offset.Ticks, result?.CodexThreadId, result?.UsageSessionId, uri = result?.CodexThreadUri?.AbsoluteUri });
     }
     catch (Exception e) { fileStates.Add(new { error = e.GetType().Name }); }
 }
@@ -86,5 +87,5 @@ foreach (var scenario in job.Benchmarks ?? [])
 }
 Console.WriteLine(JsonSerializer.Serialize(new { states, fileStates, samples, fileCosts, loaded = AppContext.GetData("CodeRim.UsageCore.RustAccountingLibrary.Loaded") is true }));
 internal sealed record Query(string Directory, bool Load, string[] Lines, int Passes, DateTimeOffset Now, Step[] FileSteps, Scenario[]? Benchmarks);
-internal sealed record Step(string Provider, string Action, string Data);
+internal sealed record Step(string Provider, string Action, string Data, string? Name);
 internal sealed record Scenario(string Provider,int Bytes,string Data,string Append);
