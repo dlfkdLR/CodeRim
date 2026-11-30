@@ -2,6 +2,9 @@ import CodeRimUsageCore
 import Combine
 import CodeRimShared
 import Foundation
+#if CODERIM_RUST_ACCOUNTING
+import CCodeRimAccounting
+#endif
 import WidgetKit
 import os
 
@@ -148,15 +151,19 @@ final class CompanionSnapshotPublisher {
             costIsPartial: costs.total.isPartial)
     }
 
+    // Catalog fields are immutable. Each snapshot changes only its own selected entries.
+    private static let disabledCatalog = CompanionProviderID.allCases.map(disabled)
+
     static func projectedProviders(
         selected: Set<String>, reading: (CompanionProviderID) -> CompanionProvider
     ) -> [CompanionProvider] {
-        CompanionProviderID.allCases.map { id in
-            // Disabled entries contain catalog literals and empty windows. Only an
-            // actual reading can require the per-provider JSON error fallback.
-            guard selected.contains(id.rawValue) else { return disabled(id) }
-            return encodable(reading(id))
+        var providers = disabledCatalog
+        if !selected.isEmpty {
+            for (index, id) in CompanionProviderID.allCases.enumerated() where selected.contains(id.rawValue) {
+                providers[index] = encodable(reading(id))
+            }
         }
+        return providers
     }
 
     static func disabled(_ id: CompanionProviderID) -> CompanionProvider {
@@ -217,11 +224,45 @@ final class CompanionSnapshotPublisher {
         return minutes < Double(Int32.max) ? Int(minutes) : 0
     }
 
+    #if CODERIM_RUST_ACCOUNTING
+    /// The wire model's local totals are integers. Its fallible floating-point values
+    /// occur in the window readings, history costs and staleness interval.
+    private static func publicationValues(_ provider: CompanionProvider) -> UInt8 {
+        var values: [CRCompanionPublicationValue] = []
+        values.reserveCapacity(4 + provider.limits.windows.count + (provider.history?.days.count ?? 0))
+        func append(_ number: Double?, _ date: Date?) {
+            values.append(CRCompanionPublicationValue(number: number ?? 0,
+                                                      reference_date: date?.timeIntervalSinceReferenceDate ?? 0))
+        }
+        append(provider.limits.staleAfterSeconds, provider.limits.updatedAt)
+        for window in provider.limits.windows { append(window.usedPercent, window.resetsAt) }
+        if let local = provider.localUsage {
+            append(nil, local.updatedAt)
+            append(nil, local.periodsAsOf)
+        }
+        if let history = provider.history {
+            append(history.estimatedCostUSD, history.updatedAt)
+            for day in history.days { append(day.estimatedCostUSD, day.date) }
+        }
+        return cr_companion_publication_values(values, values.count)
+    }
+    #endif
+
     /// A provider whose projection still cannot be written is replaced by an unavailable entry, so it alone
     /// is missing from the CLI and widgets, never everyone else's numbers.
     static func encodable(_ provider: CompanionProvider) -> CompanionProvider {
-        let encoder = JSONEncoder(); encoder.dateEncodingStrategy = .iso8601
-        if (try? encoder.encode(provider)) != nil { return provider }
+        #if CODERIM_RUST_ACCOUNTING
+        let disposition = Int(publicationValues(provider))
+        if disposition == CR_COMPANION_ENCODABLE { return provider }
+        let needsEncoder = disposition == CR_COMPANION_CHECK_ENCODER
+        #else
+        let needsEncoder = true
+        #endif
+        if needsEncoder {
+            let encoder = JSONEncoder()
+            encoder.dateEncodingStrategy = .iso8601
+            if (try? encoder.encode(provider)) != nil { return provider }
+        }
         return CompanionProvider(id: provider.id, name: provider.name, localUsage: nil,
             limits: CompanionLimits(state: .unavailable, updatedAt: nil, windows: [],
                                     message: "Usage is temporarily unavailable."),

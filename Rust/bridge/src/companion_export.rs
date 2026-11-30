@@ -160,3 +160,34 @@ pub unsafe extern "C" fn cr_publish_companion_file(
         .err()
         .map_or(0, |error| error.raw_os_error().unwrap_or(libc::EINVAL))
 }
+
+#[repr(C)]
+pub struct PublicationValue {
+    number: f64,
+    reference_date: f64,
+}
+
+/// # Safety
+/// The caller lends an aligned slice of initialized value pairs until this returns.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cr_companion_publication_values(
+    values: *const PublicationValue,
+    count: usize,
+) -> u8 {
+    if values.is_null() || count > isize::MAX as usize / size_of::<PublicationValue>() {
+        return 0;
+    }
+    // The default JSONEncoder float strategy rejects infinities and every NaN.
+    // ISO 8601 formatting of modern timestamps is defined on every supported macOS.
+    // Foundation retains its own behavior for dates outside 1970 through 2099.
+    let mut disposition = 1;
+    for value in unsafe { slice::from_raw_parts(values, count) } {
+        if !value.number.is_finite() {
+            return 2;
+        }
+        if !(-978_307_200.0..3_124_137_600.0).contains(&value.reference_date) {
+            disposition = 0;
+        }
+    }
+    disposition
+}
