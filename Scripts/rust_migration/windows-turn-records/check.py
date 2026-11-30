@@ -14,6 +14,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+import header_cases
+
 here = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--reference-source", type=Path, required=True)
@@ -279,6 +281,7 @@ with tempfile.TemporaryDirectory(
         for key in ["entries", "outcomes", "digest"]:
             assert run[key] == fingerprints["public"][key], (side, key)
     report["fingerprints"] = fingerprints
+    report["parsedHeaders"] = header_cases.compare(binaries, files, env)
     header_steps, header_owners = metadata_steps(files)
     for shape, data, passes, fs, bc, load, n in [
         ("compat", lines, 1, steps(), [], True, 1),

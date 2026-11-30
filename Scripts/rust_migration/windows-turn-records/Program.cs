@@ -2,6 +2,11 @@ using System.Diagnostics;
 using System.Text.Json;
 using CodeRim.Core.Services;
 
+if (args is ["--headers", var query])
+{
+    HeaderParsingProbe.Run(query);
+    return;
+}
 if (args is ["--fingerprint", var directory])
 {
     var warmup = Path.Combine(directory, "fingerprint-warmup.jsonl");
