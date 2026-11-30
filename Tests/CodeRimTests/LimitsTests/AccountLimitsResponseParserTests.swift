@@ -70,4 +70,24 @@ final class AccountLimitsResponseParserTests: XCTestCase {
             XCTAssertEqual(error as? AccountLimitError, .malformedResponse)
         }
     }
+
+    func testExplicitNullCreditAliasesAndEquivalentMissingResetKeepTheFirstWindow() throws {
+        let reply = """
+            {"id":2,"result":{"rateLimits":{"modelName":"  Workspace  ",
+            "primary":{"windowDurationMins":300,"remainingPercent":12.25},
+            "secondary":{"windowDurationMins":300,"usedPercent":25,"resetsAt":-1}},
+            "rateLimitResetCredits":{"availableCount":null,"count":8,"expiresAt":null,"expiry":900,"unlimited":true}}}
+            """.replacingOccurrences(of: "\n", with: "")
+        let snapshot = try parser.parse(Data(reply.utf8))
+        XCTAssertEqual(snapshot.windows.count, 1)
+        let first = try XCTUnwrap(snapshot.windows.first)
+        XCTAssertEqual(first.displayName, "Workspace")
+        XCTAssertEqual(first.id, "codex|300|-1.0")
+        XCTAssertEqual(first.usedPercent, 87.75)
+        XCTAssertNil(first.resetsAt)
+        let credit = try XCTUnwrap(snapshot.resetCredits)
+        XCTAssertTrue(credit.unlimited)
+        XCTAssertNil(credit.availableCount)
+        XCTAssertNil(credit.expiresAt)
+    }
 }
