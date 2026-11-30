@@ -677,3 +677,7 @@ Apple Silicon에서 후보의 채워진 이력을 읽는 CPU 시간은 세 구�
 ### iPhone 페어링과 설정 응답
 
 iPhone 17 Pro 시뮬레이터에서 공개판으로 로컬 Relay에 페어링하고 후보 앱으로 업데이트해 공급자 선택을 저장한 뒤, 공개판을 다시 설치했다. 같은 Keychain 연결로 기존 기기·813토큰·선택한 공급자를 읽었다. 실제 Relay SQLite에는 계정 1개와 데스크톱·iPhone 세션 2개가 남았고 무결성 검사는 통과했다. 후보의 시뮬레이터 XCTest 51개가 통과했다. Apple Silicon에서 32KiB 설정 응답을 받는 데 쓴 프로세스 CPU 중앙값은 직전판 1.16ms, 후보 0.34ms였고, 400바이트에서는 둘 다 약 0.24ms였다. [페어링·복귀·HTTP·측정 기록](verification/2026-11-30/ios-relay-response-transport.json)
+
+### iPhone 페어링 코드 붙여넣기
+
+iPhone 17 Pro 시뮬레이터에서 공개판과 후보 각각의 페어링 화면에 로컬 Relay가 발급한 코드를 붙여넣었다. 두 앱 모두 설정에서 같은 이름의 컴퓨터를 표시했고, 앱 Keychain에 저장한 연결로 사용량을 다시 조회했다. 대시보드와 설정 화면의 1206×2622 캡처는 각각 시스템 시계 영역의 425픽셀에서만 달랐다. Apple Silicon에서 유효한 코드 한 건의 판독 CPU 중앙값은 직전판 5.41µs, 후보 2.81µs였다. 실제 카메라 촬영은 미검증이다. [화면 비교·코드 판독·서버 응답 기록](verification/2026-11-30/ios-pairing-envelope.json)

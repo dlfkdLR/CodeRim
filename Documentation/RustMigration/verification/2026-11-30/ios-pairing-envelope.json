@@ -1,0 +1,220 @@
+{
+  "scope": "iOS reads the CodeRim-owned QR/pasted pairing envelope. The Rust structural reader checks four newline-separated fields, the 512 UTF-8 byte bound and ASCII identifier/secret. Foundation validates the HTTPS origin and Swift passes a parsed link to the camera handler once.",
+  "released": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "product": [
+    "172ccd4970f008cc20374c1d0f7defb7bb6bd743",
+    "b881deb45c1b06730daf97a5aeb912f92cbf9b6d"
+  ],
+  "regressionTests": "a1a83601",
+  "packet": "45578bdbf3ab0ad6e92abd460eff718a23c1e4a59efccc12d65f9a460167b888",
+  "differential": {
+    "count": 10842,
+    "accepted": 470,
+    "rejected": 10372,
+    "digest": "c9dc599b90decf37ae5a4f8502b3be0743512e7f9965a5d02d3a7e5b5954088c",
+    "variants": [
+      "arm64-candidate",
+      "arm64-fallback",
+      "arm64-previous",
+      "arm64-public",
+      "x86_64-candidate",
+      "x86_64-fallback",
+      "x86_64-previous",
+      "x86_64-public"
+    ]
+  },
+  "nativeUI": {
+    "device": "iPhone 17 Pro, iOS 26.5 simulator on Apple Silicon",
+    "builds": [
+      "v2.1.41 source",
+      "a1a83601"
+    ],
+    "flow": "For each app separately, requested a fresh synthetic desktop offer from local workerd over HTTPS. Tapped Scan QR code and the system paste control, opened Settings, found the advertised computer, relaunched the fixture host, loaded the app Keychain and fetched the authenticated snapshot containing that computer.",
+    "testStatuses": [
+      "public-clear 0",
+      "public-ui 0",
+      "public-check 0",
+      "candidate-clear 0",
+      "candidate-ui 0",
+      "candidate-check 0"
+    ],
+    "allResponses": {
+      "GET /v1/snapshot": {
+        "status": 200,
+        "count": 7
+      },
+      "POST /v1/accounts": {
+        "status": 200,
+        "count": 2
+      },
+      "POST /v1/pairing/claim": {
+        "status": 200,
+        "count": 2
+      },
+      "POST /v1/pairing/start": {
+        "status": 200,
+        "count": 2
+      },
+      "POST /v1/push-to-start": {
+        "status": 200,
+        "count": 8
+      }
+    },
+    "finalLocalTableCounts": {
+      "devices": 1,
+      "pairs": 1,
+      "sessions": 3,
+      "users": 2
+    },
+    "sqliteIntegrity": "ok, local object and alarm metadata databases",
+    "screenshots": {
+      "paired-settings": {
+        "sha256": [
+          "711745cb2252ffdf7e693159127f715ffd78ba66d4b5b0ef5981fcfac32ee8de",
+          "fea76cb351a8d9a3e769d69ff7f5c4d963a70a7bb051f6f216ffef1e912affb8"
+        ],
+        "pixels": {
+          "height": 2622,
+          "top160": 425,
+          "bounds": [
+            244,
+            79,
+            272,
+            116
+          ],
+          "belowStatus": 0,
+          "width": 1206,
+          "different": 425
+        }
+      },
+      "paired-dashboard": {
+        "sha256": [
+          "d0ea99cd2827f5f851f37fc8fd9e86728f178055a9cf9fcc53be885b55456a5e",
+          "96a5c13e77449dcba8e635aec3f40787bc6b5b540cf92802d133202e0295f46b"
+        ],
+        "pixels": {
+          "width": 1206,
+          "height": 2622,
+          "bounds": [
+            244,
+            79,
+            272,
+            116
+          ],
+          "belowStatus": 0,
+          "different": 425,
+          "top160": 425
+        }
+      }
+    },
+    "pixels": "Both scenes differed only within the simulated system clock. Exact app content below the 160-pixel status region in both images.",
+    "relaySource": "3680e105",
+    "camera": "VisionKit coordinator delivered the first valid scanned item at most once in synthesized delegate events. Physical camera capture was not exercised."
+  },
+  "tests": {
+    "simulatorXCTestPassed": 52,
+    "deviceRelease": "unsigned arm64 build for iphoneos; _cr_mobile_pairing_fields present",
+    "deviceExecutableSha256": "2280ddecb30cdc4bc666d5933f69ceae45f4659695b80c3d7968dd6cfb573b6c"
+  },
+  "cpu": {
+    "metric": "median process CPU microseconds per supplied payload, seven samples from six interleaved batches per version and mode",
+    "architectures": {
+      "arm64": {
+        "accepted": {
+          "candidate-camera": 2.82,
+          "candidate-once": 2.805,
+          "previous-once": 5.41,
+          "previous-twice": 10.968,
+          "public-once": 5.492,
+          "public-twice": 10.892
+        },
+        "rejected": {
+          "candidate-camera": 0.05,
+          "candidate-once": 0.051,
+          "previous-once": 2.108,
+          "previous-twice": 2.116,
+          "public-once": 2.123,
+          "public-twice": 2.086
+        },
+        "mixed": {
+          "candidate-camera": 0.665,
+          "candidate-once": 0.672,
+          "previous-once": 3.662,
+          "previous-twice": 5.079,
+          "public-once": 3.601,
+          "public-twice": 4.939
+        }
+      },
+      "x86_64": {
+        "accepted": {
+          "candidate-camera": 5.361,
+          "candidate-once": 5.379,
+          "previous-once": 9.051,
+          "previous-twice": 17.998,
+          "public-once": 9.027,
+          "public-twice": 18.093
+        },
+        "rejected": {
+          "candidate-camera": 0.124,
+          "candidate-once": 0.123,
+          "previous-once": 3.965,
+          "previous-twice": 3.986,
+          "public-once": 3.966,
+          "public-twice": 3.954
+        },
+        "mixed": {
+          "candidate-camera": 1.281,
+          "candidate-once": 1.297,
+          "previous-once": 6.474,
+          "previous-twice": 9.128,
+          "public-once": 6.829,
+          "public-twice": 9.263
+        }
+      }
+    },
+    "scope": "Darwin release harness, x86_64 via Rosetta. The camera timing exercises accepted-link parsing and handoff, not image recognition."
+  },
+  "independent": {
+    "receiptSha256": "1fcb32dcc2df29dc29492bd7a5d9c328caf6fb1b630d85fe3bbf25258cdfae5e",
+    "method": "Compiled full MobileModels.swift and MobileRelayClient.swift from each revision and the original camera coordinator with data-only stand-ins for VisionKit recognized items on Darwin. Checked native and fallback outputs and order, callback at most once over multiple item batches. No live camera capture, outbound enrollment or real capability used.",
+    "architectures": {
+      "arm64": {
+        "payloads": 3951,
+        "valid": 314,
+        "validStructuralFields": 490,
+        "rawNonUtf8": 1086,
+        "scanSequences": 283,
+        "distinctBatches": 980,
+        "firstDelivery": 241,
+        "scanDigest": "d2b21864aa9669bd2eeb31223d58caffb184390cbc8516a873edf68f9d59b56a",
+        "outputsDigest": "922b22cae30e730a27f6df954bd34f142388cd089242c4590156bfd40eb38f38",
+        "fieldsDigest": "9f6873d6b77eddbf05ff2030a547f91aa46e9c07916ef61e28ca5cfcfd6cbfe3",
+        "asan": "65 alignments x 514 lengths, input preserved, null and size limit accepted",
+        "archiveSha256": "afc8aeaf90218864638b24c95b3f808ee80f64f56ed75f045fb8e300b3ebc16a"
+      },
+      "x86_64": {
+        "payloads": 3951,
+        "valid": 314,
+        "validStructuralFields": 490,
+        "rawNonUtf8": 1086,
+        "scanSequences": 283,
+        "distinctBatches": 980,
+        "firstDelivery": 241,
+        "scanDigest": "d2b21864aa9669bd2eeb31223d58caffb184390cbc8516a873edf68f9d59b56a",
+        "outputsDigest": "922b22cae30e730a27f6df954bd34f142388cd089242c4590156bfd40eb38f38",
+        "fieldsDigest": "9f6873d6b77eddbf05ff2030a547f91aa46e9c07916ef61e28ca5cfcfd6cbfe3",
+        "asan": "65 alignments x 514 lengths, input preserved, null and size limit accepted",
+        "archiveSha256": "1cee78b274640d08753362c16ccce7bd01ee593b94d4c6d8f3c1df2901b6b1c8"
+      }
+    }
+  },
+  "harness": {
+    "run": "run-93e38c99a2b24afcade599569d0a6edd",
+    "decision": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  }
+}
