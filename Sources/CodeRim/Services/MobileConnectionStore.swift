@@ -258,11 +258,61 @@ final class MobileConnectionStore: ObservableObject {
                            heartbeat: TimeInterval, now: Date = Date()) -> Bool {
         guard let last else { return true }
         if now.timeIntervalSince(last.at) >= heartbeat { return true }
+        #if CODERIM_RUST_ACCOUNTING
+        // Both original encoders see the current generation time, including if it cannot be encoded.
+        guard body.generatedAt.isFinite else { return false }
+        if let changed = reportChanged(last.body, body) { return changed }
+        #endif
         var previous = last.body; previous.generatedAt = body.generatedAt
         // Sorted keys: the encoder's key order is not otherwise stable between calls.
         let encoder = JSONEncoder(); encoder.outputFormatting = .sortedKeys
         return (try? encoder.encode(previous)) != (try? encoder.encode(body))
     }
+
+    #if CODERIM_RUST_ACCOUNTING
+    private static func reportChanged(_ previous: MobileSnapshot, _ next: MobileSnapshot) -> Bool? {
+        guard previous.providers.count == next.providers.count, previous.sessions.count == next.sessions.count,
+              next.providers.count <= 100, next.sessions.count <= 64 else { return nil }
+        // A provider has one timestamp and at most two windows with two optional numbers each.
+        let capacity = next.providers.count * 5 + next.sessions.count
+        return withUnsafeTemporaryAllocation(of: CRMobileReportNumberPair.self, capacity: capacity) { pairs in
+            var count = 0
+            var equal = previous.schemaVersion == next.schemaVersion
+            func bits(_ number: Double?) -> UInt64 {
+                guard let number else { return .max }
+                return number.isFinite ? number.bitPattern : Double.infinity.bitPattern
+            }
+            func append(_ before: Double?, _ after: Double?) {
+                pairs[count] = CRMobileReportNumberPair(before: bits(before), after: bits(after))
+                count += 1
+            }
+            // Foundation writes the original scalar sequence, including canonically equivalent spellings.
+            func same(_ a: String, _ b: String) -> Bool { a.utf8.elementsEqual(b.utf8) }
+            for (before, after) in zip(previous.providers, next.providers) {
+                guard before.windows.count == after.windows.count, after.windows.count <= 2 else { return nil }
+                equal = equal && before.todayTokens == after.todayTokens && same(before.id, after.id)
+                    && same(before.name, after.name) && same(before.state, after.state)
+                    && same(before.localState, after.localState)
+                append(before.updatedAt, after.updatedAt)
+                for (a, b) in zip(before.windows, after.windows) {
+                    equal = equal && same(a.name, b.name)
+                    append(a.remainingPercent, b.remainingPercent)
+                    append(a.resetsAt, b.resetsAt)
+                }
+            }
+            for (before, after) in zip(previous.sessions, next.sessions) {
+                equal = equal && before.phase == after.phase && same(before.providerID, after.providerID)
+                    && same(before.title, after.title)
+                append(before.since, after.since)
+            }
+            switch cr_mobile_report_changed(pairs.baseAddress, count, equal) {
+            case 0: return false
+            case 1: return true
+            default: return nil
+            }
+        }
+    }
+    #endif
 
     static func snapshot(_ snapshot: CompanionSnapshot, sessions: [String: [AgentSession]], shareTitles: Bool,
                          now: Date = Date()) -> MobileSnapshot {
