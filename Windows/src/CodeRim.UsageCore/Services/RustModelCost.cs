@@ -27,6 +27,10 @@ internal static class RustModelCost
     [DllImport(BridgeName, EntryPoint = "cr_windows_model_cost_table_v1", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
     private static unsafe extern int FoldTable(Summary* summaries, nuint models, Event* events, nuint count, long highContextThreshold);
 
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [DllImport(BridgeName, EntryPoint = "cr_windows_timeline_model_cost", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+    private static unsafe extern int FoldTimeline(Summary* summaries, nuint models, Event* events, nuint count, long highContextThreshold, RawUsage* total);
+
     private static Event Pack(UsageEvent row, int model = 0) => new(RawUsage.From(row.Usage), row.PricingContext switch {
         null => -1, PricingContext.Standard => 0, PricingContext.HighContext => 1, _ => 2
     }, model);
@@ -66,11 +70,11 @@ internal static class RustModelCost
             return index;
         }
 
-        internal unsafe void Fold(Event* buffer, int count)
+        internal unsafe void Fold(Event* buffer, int count, RawUsage* total)
         {
             if (extra is null)
             {
-                FoldPage(first, Names.Count, buffer, count);
+                FoldPage(first, Names.Count, buffer, count, total);
                 return;
             }
             // Dense model IDs grow in encounter order. Keep a very large catalog
@@ -87,16 +91,20 @@ internal static class RustModelCost
                     if (origin != 0) buffer[end] = buffer[end] with { Model = buffer[end].Model - origin };
                     end++;
                 }
-                FoldPage(page < 0 ? first : extra[page], length, buffer + start, end - start);
+                FoldPage(page < 0 ? first : extra[page], length, buffer + start, end - start, total);
                 start = end;
             }
         }
 
-        private static unsafe void FoldPage(Summary[] page, int models, Event* buffer, int count)
+        private static unsafe void FoldPage(Summary[] page, int models, Event* buffer, int count, RawUsage* total)
         {
             fixed (Summary* output = page)
-                if (FoldTable(output, (nuint)models, buffer, (nuint)count, TokenUsage.HighContextInputThreshold) != 1)
-                    throw new InvalidDataException("Invalid Windows model cost table.");
+            {
+                int status = total == null
+                    ? FoldTable(output, (nuint)models, buffer, (nuint)count, TokenUsage.HighContextInputThreshold)
+                    : FoldTimeline(output, (nuint)models, buffer, (nuint)count, TokenUsage.HighContextInputThreshold, total);
+                if (status != 1) throw new InvalidDataException("Invalid Windows model cost table.");
+            }
         }
 
         public void Dispose()
@@ -109,7 +117,17 @@ internal static class RustModelCost
         }
     }
 
-    internal static unsafe ModelTable SummarizeModels(UsageEvent[] events)
+    internal static unsafe ModelTable SummarizeModels(ReadOnlySpan<UsageEvent> events) => SummarizeModels(events, null);
+
+    internal static unsafe ModelTable SummarizeBucket(ReadOnlySpan<UsageEvent> events, out TokenUsage usage)
+    {
+        var total = RawUsage.From(TokenUsage.Zero);
+        var table = SummarizeModels(events, &total);
+        usage = total.ToUsage();
+        return table;
+    }
+
+    private static unsafe ModelTable SummarizeModels(ReadOnlySpan<UsageEvent> events, RawUsage* total)
     {
         var table = new ModelTable();
         try
@@ -139,7 +157,7 @@ internal static class RustModelCost
                     }
                     buffer[i] = Pack(row, index);
                 }
-                table.Fold(buffer, size);
+                table.Fold(buffer, size, total);
             }
             return table;
         }

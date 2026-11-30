@@ -34,7 +34,33 @@ public static class AnalyticsTimeline
         DateTimeOffset now, TimeZoneInfo zone)
     {
         var start = Start(range, now, zone);
-        var events = source.Where(e => e.OccurredAt >= start && e.OccurredAt <= now).OrderBy(e => e.OccurredAt).ToArray();
+        var filtered = source.Where(e => e.OccurredAt >= start && e.OccurredAt <= now);
+#if CODERIM_RUST_ACCOUNTING
+        if (source is UsageEvent[] { Length: >= 512 and <= 1_000_000 })
+        {
+            // Snapshot caller-owned references once. SQLite returns them in time order;
+            // keep equal-time events in their original order on other sources as well.
+            var selected = filtered.ToArray();
+            if (selected.Length >= 512)
+            {
+                for (int i = 1; i < selected.Length; i++)
+                {
+                    if (selected[i].OccurredAt >= selected[i - 1].OccurredAt) continue;
+                    selected = selected.OrderBy(e => e.OccurredAt).ToArray();
+                    break;
+                }
+                return BuildBuckets(selected, range, start, now, zone, useNativeBuckets: true);
+            }
+            filtered = selected;
+        }
+#endif
+        var events = filtered.OrderBy(e => e.OccurredAt).ToArray();
+        return BuildBuckets(events, range, start, now, zone, useNativeBuckets: false);
+    }
+
+    private static List<AnalyticsBucket> BuildBuckets(UsageEvent[] events, AnalyticsRange range,
+        DateTimeOffset start, DateTimeOffset now, TimeZoneInfo zone, bool useNativeBuckets)
+    {
         var excludedModels = UsageAnalytics.Estimate(events).ExcludedModels.ToHashSet(StringComparer.Ordinal);
         var output = new List<AnalyticsBucket>(); var index = 0;
         for (var cursor = start; cursor <= now;)
@@ -42,11 +68,22 @@ public static class AnalyticsTimeline
             var next = range == AnalyticsRange.Today ? cursor.AddHours(1)
                 : UsageCalendar.LocalMidnight(TimeZoneInfo.ConvertTime(cursor, zone).Date.AddDays(1), zone);
             var end = next <= now ? next : now == DateTimeOffset.MaxValue ? now : now.AddTicks(1);
-            var rows = new List<UsageEvent>();
-            while (index < events.Length && events[index].OccurredAt < end) rows.Add(events[index++]);
-            var usage = rows.Aggregate(TokenUsage.Zero, (sum, e) => sum.Add(e.Usage));
-            // Missing coverage is a gap; an actually empty measured interval is zero.
-            output.Add(new(cursor, end, usage, UsageAnalytics.Estimate(rows, excludedModels)));
+#if CODERIM_RUST_ACCOUNTING
+            if (useNativeBuckets)
+            {
+                int first = index;
+                while (index < events.Length && events[index].OccurredAt < end) index++;
+                var cost = UsageAnalytics.EstimateBucket(events.AsSpan(first, index - first), excludedModels, out var usage);
+                output.Add(new(cursor, end, usage, cost));
+            }
+            else
+#endif
+            {
+                var rows = new List<UsageEvent>();
+                while (index < events.Length && events[index].OccurredAt < end) rows.Add(events[index++]);
+                var usage = rows.Aggregate(TokenUsage.Zero, (sum, e) => sum.Add(e.Usage));
+                output.Add(new(cursor, end, usage, UsageAnalytics.Estimate(rows, excludedModels)));
+            }
             if (next <= cursor || next > now) break;
             cursor = next;
         }

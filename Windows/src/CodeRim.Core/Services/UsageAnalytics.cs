@@ -21,19 +21,17 @@ public static class UsageAnalytics
         if (events is UsageEvent[] { Length: 0 }
             || events is List<UsageEvent> { Count: 0 } list && list.GetType() == typeof(List<UsageEvent>))
             return new CostSummary(0m, 0, []);
-        decimal amount = 0;
-        long excluded = 0;
-        var models = new HashSet<string>(StringComparer.Ordinal);
-        var any = false;
 #if CODERIM_RUST_ACCOUNTING
         if (events is UsageEvent[] { Length: >= 512 and <= 1_000_000 } rows)
         {
             using var table = RustModelCost.SummarizeModels(rows);
-            for (int i = 0; i < table.Names.Count; i++)
-                any |= AddPricedModel(table.Names[i], table[i], excludingModels, models, ref amount, ref excluded);
+            return PriceTable(table, excludingModels);
         }
-        else
 #endif
+        decimal amount = 0;
+        long excluded = 0;
+        var models = new HashSet<string>(StringComparer.Ordinal);
+        var any = false;
         foreach (var group in events.GroupBy(item => item.Model, StringComparer.Ordinal))
         {
 #if CODERIM_RUST_ACCOUNTING
@@ -66,6 +64,28 @@ public static class UsageAnalytics
         return new CostSummary(any || models.Count == 0 ? amount : null, excluded, models.Order(StringComparer.Ordinal).ToArray());
     }
 #if CODERIM_RUST_ACCOUNTING
+    internal static CostSummary EstimateBucket(ReadOnlySpan<UsageEvent> rows, IReadOnlySet<string> excluding, out TokenUsage usage)
+    {
+        if (rows.IsEmpty)
+        {
+            usage = TokenUsage.Zero;
+            return new CostSummary(0m, 0, []);
+        }
+        using var table = RustModelCost.SummarizeBucket(rows, out usage);
+        return PriceTable(table, excluding);
+    }
+
+    private static CostSummary PriceTable(RustModelCost.ModelTable table, IReadOnlySet<string>? excluding)
+    {
+        decimal amount = 0;
+        long excluded = 0;
+        var models = new HashSet<string>(StringComparer.Ordinal);
+        var any = false;
+        for (int i = 0; i < table.Names.Count; i++)
+            any |= AddPricedModel(table.Names[i], table[i], excluding, models, ref amount, ref excluded);
+        return new CostSummary(any || models.Count == 0 ? amount : null, excluded, models.Order(StringComparer.Ordinal).ToArray());
+    }
+
     private static bool AddPricedModel(string name, RustModelCost.Summary summary, IReadOnlySet<string>? excludingModels,
         HashSet<string> models, ref decimal amount, ref long excluded)
     {

@@ -97,20 +97,92 @@ unsafe extern "C" fn cr_windows_model_cost_table_v1(
     count: usize,
     high_context_threshold: i64,
 ) -> i32 {
-    if summaries.is_null()
-        || events.is_null()
-        || !(1..=128).contains(&count)
-        || !(1..=1_000_000).contains(&models)
-    {
+    unsafe {
+        fold_models(
+            summaries,
+            models,
+            events,
+            count,
+            high_context_threshold,
+            std::ptr::null_mut(),
+        )
+    }
+}
+
+/// Include the chronological token total as well as each model's pricing tiers.
+/// Folding across all models in event order preserves signed overflow behavior.
+///
+/// # Safety
+/// Same span requirements as cr_windows_model_cost_table_v1. The initialized total
+/// is exclusive and disjoint from both spans for this synchronous call.
+#[unsafe(no_mangle)]
+unsafe extern "C" fn cr_windows_timeline_model_cost(
+    summaries: *mut Summary,
+    models: usize,
+    events: *const ModelEvent,
+    count: usize,
+    threshold: i64,
+    total: *mut RawUsage,
+) -> i32 {
+    if total.is_null() {
         return 0;
+    }
+    unsafe { fold_models(summaries, models, events, count, threshold, total) }
+}
+
+fn span<T>(pointer: *const T, length: usize) -> Option<std::ops::Range<usize>> {
+    if pointer.is_null() || !pointer.is_aligned() {
+        return None;
+    }
+    let start = pointer.addr();
+    Some(start..start.checked_add(length.checked_mul(size_of::<T>())?)?)
+}
+
+fn overlap(left: &std::ops::Range<usize>, right: &std::ops::Range<usize>) -> bool {
+    left.start < right.end && right.start < left.end
+}
+
+unsafe fn fold_models(
+    summaries: *mut Summary,
+    models: usize,
+    events: *const ModelEvent,
+    count: usize,
+    high_context_threshold: i64,
+    total: *mut RawUsage,
+) -> i32 {
+    if !(1..=128).contains(&count) || !(1..=1_000_000).contains(&models) {
+        return 0;
+    }
+    let (Some(output), Some(input)) = (span(summaries, models), span(events, count)) else {
+        return 0;
+    };
+    if overlap(&output, &input) {
+        return 0;
+    }
+    if !total.is_null() {
+        let Some(tally) = span(total, 1) else {
+            return 0;
+        };
+        if overlap(&tally, &input) || overlap(&tally, &output) {
+            return 0;
+        }
     }
     let rows = unsafe { std::slice::from_raw_parts(events, count) };
     if rows.iter().any(|row| row.model as usize >= models) {
         return 0;
     }
     let groups = unsafe { std::slice::from_raw_parts_mut(summaries, models) };
-    for row in rows {
-        groups[row.model as usize].add(row.usage, row.context, high_context_threshold);
+    if let Some(total) = unsafe { total.as_mut() } {
+        let mut usage = TokenUsage::from(*total);
+        for row in rows {
+            groups[row.model as usize].add(row.usage, row.context, high_context_threshold);
+            usage = usage.adding(row.usage.into());
+        }
+        *total = usage.into();
+    } else {
+        for row in rows {
+            groups[row.model as usize].add(row.usage, row.context, high_context_threshold);
+        }
     }
     1
 }
@@ -155,6 +227,65 @@ mod tests {
         assert_eq!(TokenUsage::from(output.total).written, None);
         assert_eq!(TokenUsage::from(output.high).written, Some(4));
         assert_eq!(output.standard.input, 544_001);
+    }
+
+    #[test]
+    fn bucket_sums_in_time_order_and_rejects_invalid_blocks_before_writing() {
+        let mut groups = [Summary::default(); 2];
+        let make = |input, model| ModelEvent {
+            usage: event(input, 0, Some(0), 0).usage,
+            context: 0,
+            model,
+        };
+        let rows = [make(i64::MAX, 0), make(1, 1), make(-5, 0)];
+        let mut total: RawUsage = TokenUsage::ZERO.into();
+        unsafe {
+            assert_eq!(
+                cr_windows_timeline_model_cost(
+                    groups.as_mut_ptr(),
+                    2,
+                    rows.as_ptr(),
+                    3,
+                    272_000,
+                    &mut total
+                ),
+                1
+            );
+            assert_eq!(total.input, i64::MAX - 5);
+            assert_eq!(groups[0].total.input, i64::MAX - 5);
+            assert_eq!(groups[1].total.input, 1);
+            let prior = total.input;
+            let bad = [make(300, 0), make(200, 3)];
+            assert_eq!(
+                cr_windows_timeline_model_cost(
+                    groups.as_mut_ptr(),
+                    2,
+                    bad.as_ptr(),
+                    2,
+                    272_000,
+                    &mut total
+                ),
+                0
+            );
+            let cursor = groups.as_mut_ptr();
+            assert_eq!(
+                cr_windows_timeline_model_cost(cursor, 2, rows.as_ptr(), 3, 272_000, cursor.cast()),
+                0
+            );
+            assert_eq!(
+                cr_windows_timeline_model_cost(
+                    cursor,
+                    2,
+                    rows.as_ptr(),
+                    usize::MAX,
+                    272_000,
+                    &mut total
+                ),
+                0
+            );
+            assert_eq!(total.input, prior);
+            assert_eq!(groups[1].total.input, 1);
+        }
     }
 
     #[test]
