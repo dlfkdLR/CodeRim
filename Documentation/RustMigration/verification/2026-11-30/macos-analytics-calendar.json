@@ -1,0 +1,677 @@
+{
+  "publicSource": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "6da4ea005b8436b606e27900a0710edceb00844b",
+  "product": [
+    "982e2f3e",
+    "48b3a175"
+  ],
+  "integratedBuild": "4f9878ae",
+  "scope": "The real analytics SQL transaction now computes its range and buckets together. Rust selects range units, the 120-month boundary, the microsecond-inclusive last bucket and the next cursor. Foundation supplies local day, month, year and calendar additions. The Swift-reference build retains its original implementation.",
+  "contract": {
+    "calendar": {
+      "arm64": "arm64 7680 ranges, 189577 buckets 214c07e2abd46a2e9c2d43c41eb77b4369ae5475aa3d5c9c1cd52c2527b2ac97",
+      "x86_64": "x86_64 7680 ranges, 189577 buckets 214c07e2abd46a2e9c2d43c41eb77b4369ae5475aa3d5c9c1cd52c2527b2ac97"
+    },
+    "sqlite": {
+      "arm64": "arm64: 276 complete persisted analytics snapshots or errors matched.",
+      "x86_64": "x86_64: 276 complete persisted analytics snapshots or errors matched."
+    },
+    "calendarCount": 16,
+    "zoneCount": 10,
+    "tests": "97 Rust bridge tests; fmt and release Clippy with warnings denied passed."
+  },
+  "schedulingBenchmark": {
+    "unit": "process CPU nanoseconds, 1500 range queries per sample, each of six order permutations",
+    "samples": {
+      "today": {
+        "result": [
+          "1500",
+          "5250",
+          "16666030008314533212"
+        ],
+        "cpuNanosecondsPerQuery": {
+          "public": [
+            25780.0,
+            25578.666666666668,
+            26177.333333333332,
+            25646.666666666668,
+            25992.666666666668,
+            26632.666666666668
+          ],
+          "previous": [
+            26036.0,
+            25594.666666666668,
+            25989.333333333332,
+            25540.0,
+            25703.333333333332,
+            25543.333333333332
+          ],
+          "candidate": [
+            2334.0,
+            2309.3333333333335,
+            2511.3333333333335,
+            2358.6666666666665,
+            2322.6666666666665,
+            2674.0
+          ]
+        },
+        "medians": {
+          "public": 25886.333333333336,
+          "previous": 25649.0,
+          "candidate": 2346.333333333333
+        }
+      },
+      "sevenDays": {
+        "result": [
+          "1500",
+          "10500",
+          "3153125930803041628"
+        ],
+        "cpuNanosecondsPerQuery": {
+          "public": [
+            41874.0,
+            29384.0,
+            29094.666666666668,
+            28945.333333333332,
+            29130.0,
+            29135.333333333332
+          ],
+          "previous": [
+            37576.0,
+            29724.0,
+            29595.333333333332,
+            29092.666666666668,
+            30001.333333333332,
+            29090.666666666668
+          ],
+          "candidate": [
+            8289.333333333334,
+            5706.666666666667,
+            5798.0,
+            5585.333333333333,
+            5552.0,
+            5676.666666666667
+          ]
+        },
+        "medians": {
+          "public": 29132.666666666664,
+          "previous": 29659.666666666664,
+          "candidate": 5691.666666666667
+        }
+      },
+      "thirtyDays": {
+        "result": [
+          "1500",
+          "45000",
+          "12568429744973321564"
+        ],
+        "cpuNanosecondsPerQuery": {
+          "public": [
+            39193.333333333336,
+            38906.666666666664,
+            38988.0,
+            39421.333333333336,
+            41150.0,
+            38542.666666666664
+          ],
+          "previous": [
+            38608.0,
+            38578.666666666664,
+            38300.0,
+            38868.666666666664,
+            39625.333333333336,
+            38866.666666666664
+          ],
+          "candidate": [
+            15818.0,
+            15986.0,
+            15887.333333333334,
+            16217.333333333334,
+            16177.333333333334,
+            15808.666666666666
+          ]
+        },
+        "medians": {
+          "public": 39090.66666666667,
+          "previous": 38737.33333333333,
+          "candidate": 15936.666666666668
+        }
+      },
+      "allTime": {
+        "result": [
+          "1500",
+          "75250",
+          "1583742081062835548"
+        ],
+        "cpuNanosecondsPerQuery": {
+          "public": [
+            63401.333333333336,
+            64598.0,
+            63642.0,
+            63064.0,
+            66324.0,
+            62796.666666666664
+          ],
+          "previous": [
+            63856.666666666664,
+            63174.0,
+            63394.0,
+            67738.0,
+            66160.0,
+            63054.0
+          ],
+          "candidate": [
+            50893.333333333336,
+            52118.666666666664,
+            51016.666666666664,
+            51878.0,
+            51690.666666666664,
+            50956.0
+          ]
+        },
+        "medians": {
+          "public": 63521.66666666667,
+          "previous": 63625.33333333333,
+          "candidate": 51353.666666666664
+        }
+      }
+    }
+  },
+  "databaseBenchmark": {
+    "unit": "wall nanoseconds per complete SQLite analytics read, 40 reads per sample, each of six order permutations",
+    "samples": {
+      "0-today": {
+        "sum": "0",
+        "wallNanosecondsPerRead": {
+          "public": [
+            107000,
+            98043,
+            57356,
+            59151,
+            58777,
+            54807
+          ],
+          "previous": [
+            49808,
+            42853,
+            19078,
+            18316,
+            17825,
+            18214
+          ],
+          "candidate": [
+            34307,
+            30931,
+            11687,
+            11725,
+            11877,
+            11676
+          ]
+        },
+        "median": {
+          "public": 58964.0,
+          "previous": 18697.0,
+          "candidate": 11801.0
+        }
+      },
+      "0-sevenDays": {
+        "sum": "0",
+        "wallNanosecondsPerRead": {
+          "public": [
+            60253,
+            61709,
+            60325,
+            60370,
+            60037,
+            60715
+          ],
+          "previous": [
+            20631,
+            20152,
+            20748,
+            20143,
+            20430,
+            20208
+          ],
+          "candidate": [
+            14078,
+            14127,
+            14231,
+            14077,
+            13850,
+            14454
+          ]
+        },
+        "median": {
+          "public": 60347.5,
+          "previous": 20319.0,
+          "candidate": 14102.5
+        }
+      },
+      "0-thirtyDays": {
+        "sum": "0",
+        "wallNanosecondsPerRead": {
+          "public": [
+            90741,
+            91064,
+            89863,
+            90069,
+            90415,
+            88138
+          ],
+          "previous": [
+            31492,
+            29514,
+            30710,
+            30195,
+            29956,
+            31391
+          ],
+          "candidate": [
+            25205,
+            24570,
+            25317,
+            24489,
+            24693,
+            25340
+          ]
+        },
+        "median": {
+          "public": 90242.0,
+          "previous": 30452.5,
+          "candidate": 24949.0
+        }
+      },
+      "0-allTime": {
+        "sum": "0",
+        "wallNanosecondsPerRead": {
+          "public": [
+            52021,
+            53121,
+            52758,
+            52389,
+            144969,
+            66527
+          ],
+          "previous": [
+            18847,
+            18757,
+            19205,
+            18840,
+            32343,
+            18402
+          ],
+          "candidate": [
+            13907,
+            13754,
+            13643,
+            13940,
+            13552,
+            13934
+          ]
+        },
+        "median": {
+          "public": 52939.5,
+          "previous": 18843.5,
+          "candidate": 13830.5
+        }
+      },
+      "512-today": {
+        "sum": "200",
+        "wallNanosecondsPerRead": {
+          "public": [
+            68635,
+            82525,
+            68827,
+            67946,
+            69683,
+            68141
+          ],
+          "previous": [
+            30351,
+            28476,
+            29444,
+            29190,
+            28460,
+            28508
+          ],
+          "candidate": [
+            24300,
+            22972,
+            22511,
+            22080,
+            22029,
+            24995
+          ]
+        },
+        "median": {
+          "public": 68731.0,
+          "previous": 28849.0,
+          "candidate": 22741.5
+        }
+      },
+      "512-sevenDays": {
+        "sum": "96200",
+        "wallNanosecondsPerRead": {
+          "public": [
+            168476,
+            167294,
+            166568,
+            166662,
+            168435,
+            163396
+          ],
+          "previous": [
+            100050,
+            98497,
+            101839,
+            99627,
+            99735,
+            101228
+          ],
+          "candidate": [
+            94847,
+            92705,
+            94500,
+            92872,
+            94564,
+            98561
+          ]
+        },
+        "median": {
+          "public": 166978.0,
+          "previous": 99892.5,
+          "candidate": 94532.0
+        }
+      },
+      "512-thirtyDays": {
+        "sum": "1940240",
+        "wallNanosecondsPerRead": {
+          "public": [
+            523685,
+            530820,
+            519682,
+            521677,
+            533218,
+            521317
+          ],
+          "previous": [
+            281760,
+            287318,
+            286226,
+            280287,
+            284912,
+            283953
+          ],
+          "candidate": [
+            281739,
+            279300,
+            285253,
+            282619,
+            272340,
+            276523
+          ]
+        },
+        "median": {
+          "public": 522681.0,
+          "previous": 284432.5,
+          "candidate": 280519.5
+        }
+      },
+      "512-allTime": {
+        "sum": "5335040",
+        "wallNanosecondsPerRead": {
+          "public": [
+            792222,
+            780028,
+            771509,
+            763889,
+            770979,
+            757723
+          ],
+          "previous": [
+            424560,
+            421031,
+            416876,
+            415368,
+            420796,
+            414948
+          ],
+          "candidate": [
+            440572,
+            417377,
+            426434,
+            409573,
+            413117,
+            416665
+          ]
+        },
+        "median": {
+          "public": 771244.0,
+          "previous": 418836.0,
+          "candidate": 417021.0
+        }
+      }
+    }
+  },
+  "independentFileSha256": "162f076afabeb72313788e41b04c53e8525d853bd2cc59040c3ea1ffabbc377e",
+  "independent": {
+    "reviewer": "relay_arch independent fixture and source review",
+    "product": "48b3a1757054c46eb80a4da1033e246cf9f08094",
+    "originalProduct": "982e2f3e1aae30331b39ec62ee44e56195f4c523",
+    "previous": "6da4ea005b8436b606e27900a0710edceb00844b",
+    "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+    "packets": {
+      "packet.json": {
+        "id": "packet-adbdf4c88a5149ea84c97e80e038a82b",
+        "digest": "1e95c98cafa2b9398d2e883911e003c8e164dd8e0659991192d6c5ed1de9fc9a",
+        "fileSha256": "4a6aa3d8a8fef02441cdf4750d770210956833bed445a0b4bdda095566ed2d08"
+      },
+      "packet-final.json": {
+        "id": "packet-d3725a2d1e884622902c64b449d9661b",
+        "digest": "173b0d9947b1327a69cf9ceb8504c97057a2e7ea337e9c6721b06e03bdb142a3",
+        "fileSha256": "316dab499958720ac19da1f36ae20ef675aa1f274f5a3d53cf55ffcba91bcff5"
+      }
+    },
+    "candidateSourcesMatchedFinalPacket": {
+      "Rust/bridge/src/analytics_calendar.rs": "283c6173381252bd28f7a96b9dcc4e0f0d1f7e875b1e419fa56d93193017e40e",
+      "Rust/bridge/src/lib.rs": "46264c42f2121790b675fd5c44568f4893f6081a9f0da25238f1772c949b7e60",
+      "Rust/bridge/include/coderim_analytics_calendar.h": "223f646030ee2d9e5f96e54ab729c8cc083bf889f49e7d58199093f7323b84a1",
+      "Rust/bridge/include/module.modulemap": "b005c0a17ea7672d560cbc61e9d4bfe55e51063bf241b85022fe8fa933987606",
+      "Sources/CodeRim/Domain/AnalyticsModels.swift": "ab9336b98a700ff8ced3f4d1d045b66b98d44742f16700b225df93b83baf6476",
+      "Sources/CodeRim/Persistence/SQLiteDatabase.swift": "5fd9095b42227806f84cabbc2ff0eefd0fdfd78ae6992aa0fa8cf1eb23ed1006"
+    },
+    "executedBinaries": {
+      "public-arm64": {
+        "hash": "1c7426d0dd57b8b5df12037b697f8f11d53994e9f9ac55bc213350fbf5fc46ad",
+        "hasRustCalendar": false
+      },
+      "public-x86_64": {
+        "hash": "b7b6724b2ee26a36f8f044e30504aee7efe11aaf2c15bba55e7e650ca8169ad0",
+        "hasRustCalendar": false
+      },
+      "previous-arm64": {
+        "hash": "4e8fdf650d6be2f3563478874c7244f58836ac3a689b61d19be207a9309c776f",
+        "hasRustCalendar": false
+      },
+      "previous-x86_64": {
+        "hash": "fd944fb224e68fb3650a2848e4ab3903bd88f8a86f8a7624ac66522eac134cc4",
+        "hasRustCalendar": false
+      },
+      "candidate-arm64": {
+        "hash": "0ac0266a917c013c2fef2efaecca53e1af646bb7e93cc6f8909c4715678c356e",
+        "hasRustCalendar": true
+      },
+      "candidate-x86_64": {
+        "hash": "2e1cf1bbc4f49e547fdfbf549f15a99e6112781b0bc8f40c3b5cf3d07ffaa408",
+        "hasRustCalendar": true
+      }
+    },
+    "host": "26.6.2",
+    "evidence": {
+      "main.swift": "76fb8cea154402fa6a23a5b5860f5d00639ceda3f1a2ecc557c4c49c716d43b2",
+      "build.py": "ddc4385a36e0ffe1858901c6b7b92a7ab89294f47ad5d679edbb050940bb5ddd",
+      "compare.py": "30c8eec7b50f2c877ee00a311668b36dc51514bccae27eb909f64c22b6c85a04",
+      "report.json": "bca1ff8d074ca0b00fa5ced30e2262d0f4132c9f6d606a812cc5aa6a24a534ae",
+      "schedule.json": "933237e684c074dc9b0c2be3db28daf3fa2433c92beea6da9f9b104cbd6c6a8f",
+      "long-sqlite.json": "ef4fb308d6da07c9066674abaf87ced24f511bc304b1d667153bf9a5d89523f8",
+      "threshold-sqlite.json": "8317eefc90f79767e445a7155141a3a5ae02ef0124d927f7f0d9adf244a6955f",
+      "callbacks/build.sh": "5fff6a041e93c56af597b4757e3edb0249c7ea08ed1fe6380b5dcaf45129dffa",
+      "callbacks/main.swift": "56352b986daf7c5c848d56788eb52926e179eedf78e77bc19e0cd7cbc8318358",
+      "callbacks/build.log": "32e2dc42881a4365f49ab5556b78f5b3c3d62a9159a91eb5b84e1c315348528a",
+      "timer/main.swift": "e7ea45d3b4ee786639755483e23288a427ee0bea3cb55455462bb276670bb665",
+      "timer/measure.py": "d8bc53e435e08be833d324cac64600fc72b6439cff66e9bed56496e0eae890c6",
+      "timer/metrics.json": "d5120098eb08b780e31375363e5d9f0e7bf56eaefd2b8fbdcb1bf3839ac6c040",
+      "receipt.py": "de0b4764dbf784b9dfe7963c08ecfbae9653de35c43854872b3a83c23c7de43b"
+    },
+    "schedule": {
+      "cases": 6024,
+      "bucketRows": 148572,
+      "fixtureEventRows": 240,
+      "sha256": "93044ab041cc0e962456a7619eb4664ab026990b62bebde6e571942e421db7be",
+      "sixExecutables": [
+        "public-arm64",
+        "previous-arm64",
+        "candidate-arm64",
+        "public-x86_64",
+        "previous-x86_64",
+        "candidate-x86_64"
+      ]
+    },
+    "sqliteLong": {
+      "cases": 480,
+      "bucketRows": 55155,
+      "fixtureEventRows": 240,
+      "sha256": "fe579b9c06679d52f3ce2d7a6c985f94690d6f86384a59eecf5b6c796920324b",
+      "sixExecutables": [
+        "public-arm64",
+        "previous-arm64",
+        "candidate-arm64",
+        "public-x86_64",
+        "previous-x86_64",
+        "candidate-x86_64"
+      ]
+    },
+    "sqliteThreshold": {
+      "cases": 256,
+      "bucketRows": 7068,
+      "fixtureEventRows": 7,
+      "sha256": "9e0e68871908f4c06c3880fc560715a72b40d1b0e571ed474a4113259569c465",
+      "sixExecutables": [
+        "public-arm64",
+        "previous-arm64",
+        "candidate-arm64",
+        "public-x86_64",
+        "previous-x86_64",
+        "candidate-x86_64"
+      ]
+    },
+    "coverage": {
+      "zoneCount": 20,
+      "calendarCount": 8,
+      "distinctLocatedHistoricalUTCOffsetChanges": 19,
+      "dates": "Kwajalein 23h backward and 24h forward; Kiritimati date-line; Africa/Monrovia subminute change; Antarctica/Casey 3h change; Colombo; St Johns; Nuuk; Troll; Amman; Gaza; Windhoek; Hebrew leap Adar and Chinese leap month; Japanese transition; Gregorian October 1582; Coptic leap month civil edge; 2038; fraction and both sides of each selected instant.",
+      "sqlite": "Actual SQLiteDatabase.analyticsSnapshot using real Foundation calendars. Byte comparison covered interval, through time, all bucket dates and models, quality, totals, sorted models, projects, sessions and metadata. A separate SQLite inclusive WHERE and SUM checked actual input and output totals at all 736 instants. Only synthetic event stores; independent peer drivers statically linked release core and product source at each revision.",
+      "stepABI": {
+        "architectures": [
+          "arm64",
+          "x86_64 via Rosetta"
+        ],
+        "perArchitecture": {
+          "scenarios": 23,
+          "orderedOperationAndArgumentChecks": 46,
+          "orderedBucketPairChecks": 13
+        },
+        "scope": "Both archives exercised with retained Swift object and synchronously verified actual enum, both argument bits and callback return path. Selected nil starts/month counts/additions deliberately wrote an output sentinel before reporting failure. Checks both 120/121 component choices, invalid ranges, null callback/emitter, lack of forward progress, cap rounded to endpoint, NaN payload and both signed zeros against Swift.min. The released Swift implementation eagerly recalculates unused options; its observable interval results, not the number of Foundation calls it made, are compared by the schedule fixture."
+      }
+    },
+    "timing": {
+      "method": "Native arm64; 7 fresh processes per revision/range, randomized run order, 96 sequential warm and cold-in-process SQLiteDatabase reads per run across Gregorian/Chinese/Hebrew/Coptic, same 240-row database. Per-query process CPU and wall clock exclude initialization and printing, include query and Foundation work. Every checksum and bucket count matched. Samples recorded in peer/timer/metrics.json.",
+      "medianCpuWallNs": {
+        "today": {
+          "public": [
+            134531.25,
+            134842.44791666666
+          ],
+          "previous": [
+            144375.0,
+            144571.1875
+          ],
+          "candidate": [
+            120770.83333333333,
+            121061.625
+          ]
+        },
+        "sevenDays": {
+          "candidate": [
+            133218.75,
+            133698.79166666666
+          ],
+          "previous": [
+            157062.5,
+            157295.57291666666
+          ],
+          "public": [
+            147864.58333333334,
+            148084.63541666666
+          ]
+        },
+        "thirtyDays": {
+          "candidate": [
+            197312.5,
+            197678.8125
+          ],
+          "public": [
+            209239.58333333334,
+            209562.5
+          ],
+          "previous": [
+            221947.91666666666,
+            222146.70833333334
+          ]
+        },
+        "allTime": {
+          "previous": [
+            5900593.75,
+            5924735.239583333
+          ],
+          "public": [
+            5916218.75,
+            5927119.791666667
+          ],
+          "candidate": [
+            5889583.333333333,
+            5933535.15625
+          ]
+        }
+      }
+    },
+    "assessment": {
+      "functionality": "TIE on covered actual outputs; the source reduces repeated calendar computation and retains Foundation civil arithmetic.",
+      "facts": "TIE; unchanged observable dates and financial usage data in all synthetic comparisons.",
+      "security": "TIE within observed scope. One stack-backed synchronous bridge with non-escaping callbacks; Step output read only after success; no persistence, networking or credentials added.",
+      "scope": "TIE; actual analytics query now uses the new calendar path.",
+      "maintainability": "Baseline has fewer bridges and a single-language range rule. Joint interval/bucket computation improves call-site simplicity in the candidate.",
+      "performance": "Candidate lower native per-read median CPU and wall for today, 7-day and 30-day scenarios versus prior and publication. All-time wall medians within 0.2% here, with the candidate slightly slower. Broad improvement not established.",
+      "limits": "No native Intel Mac, installed app interactions, CI, physical energy, or destructive data changes were part of this independent peer measurement. The packet labels cargo-test and swift-test INCONCLUSIVE; these independent direct observations do not change its formal status."
+    }
+  },
+  "binary": {
+    "bytes": 56904656,
+    "sha256": "a928729c17ea1cbae59d3dc72ea71b619c22fba1e1a60aea3048bd27700d6ded",
+    "verification": "normal universal package. Deep strict local ad-hoc verification passed. Both arm64 and x86_64 export cr_analytics_calendar."
+  },
+  "harness": {
+    "packetDigest": "173b0d9947b1327a69cf9ceb8504c97057a2e7ea337e9c6721b06e03bdb142a3",
+    "decision": "INCONCLUSIVE",
+    "missingEvidence": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "limits": [
+    "Apple Silicon CPU and wall-clock observations. Local Intel comparisons used Rosetta. No physical battery measurements or new release.",
+    "The independent full-history query showed a 0.15% wall-time increase versus the previous build. No conclusion about full-history latency on target devices."
+  ]
+}
