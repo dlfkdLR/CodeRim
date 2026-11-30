@@ -83,10 +83,14 @@ enum CodexStore {
             sql: "SELECT id, rollout_path, cwd, \(name), substr(title, 1, 161), \(project), \(source), \(nickname), \(model), \(effort), \(daybreak), \(tokens), \(created), \(updated) FROM threads \(archiveFilter) ORDER BY \(updated) DESC\(bound)",
             columns: 14
         )
+        #if CODERIM_RUST_ACCOUNTING
+        let projects = labels(in: db, desktop: false)
+        #else
         let projectRows = SQLiteStore.rows(in: db, sql: "SELECT id, name FROM projects", columns: 2)
         let projects = Dictionary(projectRows.compactMap { row in
             cleanTitle(row[1]).map { (row[0], $0) }
         }, uniquingKeysWith: { first, _ in first })
+        #endif
         let desktopTitles = desktopStore.map(titles(in:)) ?? [:]
         let spawns = rows.map { spawn(in: $0[6], excluding: $0[0]) }
         let agentNames = rows.indices.map { cleanTitle(rows[$0][7]) ?? spawns[$0]?.nickname }
@@ -221,11 +225,32 @@ enum CodexStore {
     private static func titles(in url: URL) -> [String: String] {
         guard let db = SQLiteStore.open(url) else { return [:] }
         defer { sqlite3_close(db) }
+        #if CODERIM_RUST_ACCOUNTING
+        return labels(in: db, desktop: true)
+        #else
         let rows = SQLiteStore.rows(in: db,
             sql: "SELECT thread_id, display_title FROM local_thread_catalog ORDER BY source_updated_at DESC", columns: 2)
         return Dictionary(rows.compactMap { row in cleanTitle(row[1]).map { (row[0], $0) } },
                           uniquingKeysWith: { first, _ in first })
+        #endif
     }
+
+    #if CODERIM_RUST_ACCOUNTING
+    private static func labels(in db: OpaquePointer, desktop: Bool) -> [String: String] {
+        var labels: [String: String] = [:]
+        withUnsafeMutablePointer(to: &labels) { output in
+            cr_read_codex_catalog_labels(UnsafeMutableRawPointer(db), desktop ? 1 : 0, output) { context, rawID, bytes, length, ready in
+                guard let context, let rawID, let bytes else { return }
+                let output = context.assumingMemoryBound(to: [String: String].self)
+                let id = String(cString: rawID)
+                guard output.pointee[id] == nil else { return }
+                let value = String(decoding: UnsafeBufferPointer(start: bytes, count: length), as: UTF8.self)
+                output.pointee[id] = ready != 0 ? value : CodexStore.cleanTitle(value)
+            }
+        }
+        return labels
+    }
+    #endif
 
     /// Never surface an entire pasted prompt or attachment preamble as a name.
     private static func cleanTitle(_ value: String) -> String? {

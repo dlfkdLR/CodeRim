@@ -55,4 +55,9 @@ int32_t cr_read_apple_session_analytics(void *statement, void *metadata, const d
 int32_t cr_read_session_family_totals(const uint8_t *bytes, size_t length,
     const uint16_t *lengths, size_t count, uint8_t claude, void *context,
     void *(*open_reader)(void *), int64_t *output);
+/* Stream project labels (desktop = 0) or recent desktop titles (desktop = 1).
+   The ID is NUL-terminated. The title has the supplied byte count. A zero
+   ready flag asks Swift to apply Foundation title rules. Both expire on return. */
+void cr_read_codex_catalog_labels(void *db, uint8_t desktop, void *context,
+    void (*visit)(void *, const char *id, const uint8_t *title, size_t length, uint8_t ready));
 #endif

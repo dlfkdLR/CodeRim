@@ -98,6 +98,8 @@ mod source_import_stream;
 #[cfg(target_os = "macos")]
 mod sqlite_analytics;
 #[cfg(target_os = "macos")]
+mod sqlite_catalog_labels;
+#[cfg(target_os = "macos")]
 mod sqlite_checkpoint;
 #[cfg(target_os = "macos")]
 mod sqlite_event_import;
