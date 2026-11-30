@@ -115,6 +115,46 @@
           }
         }
       }
+    },
+    "installedPublicMsiComparison": {
+      "packageReceiptSha256": "f69f8ef79b5c01691917cc5f745a9194d1818a0239e6f3a98efafba1b0ee20bc",
+      "samplesPerCaseAndBinary": 7,
+      "architectures": {
+        "x64": {
+          "artifactId": 15360250241,
+          "archiveSha256": "sha256:8e7dd598ad4d15631bbd8c09542af79e9a1ae7e5fb626aca06cbabce2e5611ee",
+          "installedCliCases": 14,
+          "lifecycleCases": 15,
+          "releasedTransitionSteps": 6,
+          "medianMs": {
+            "nestedFields": {
+              "published": 183.1816,
+              "candidate": 10.6922
+            },
+            "sparseRecords": {
+              "published": 163.1462,
+              "candidate": 10.3745
+            }
+          }
+        },
+        "arm64": {
+          "artifactId": 15359292339,
+          "archiveSha256": "sha256:c53c9294d7e12dec0a70ebfabe63f514fe796b794c020c9c3be1c78d2470b3ae",
+          "installedCliCases": 14,
+          "lifecycleCases": 15,
+          "releasedTransitionSteps": 6,
+          "medianMs": {
+            "nestedFields": {
+              "published": 203.2122,
+              "candidate": 14.4396
+            },
+            "sparseRecords": {
+              "published": 183.421,
+              "candidate": 14.0958
+            }
+          }
+        }
+      }
     }
   }
 }
