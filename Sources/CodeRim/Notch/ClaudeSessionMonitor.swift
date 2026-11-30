@@ -189,14 +189,14 @@ final class ClaudeSessionMonitor: ObservableObject, AgentActivityMonitor {
                   eventAt > record.session.since else {
                 return record.session.with(
                     details: activity.details,
-                    toolCalls: ClaudeTranscriptReader.toolCalls(activity.toolUses, since: record.session.since))
+                    toolCalls: ClaudeTranscriptReader.toolCalls(activity, since: record.session.since))
             }
         }
         return record.session(state: activity.turn == .inFlight ? .busy : .idle,
                               since: activity.since,
                               followUps: activity.turn == .inFlight ? activity.followUps : 0,
                               toolCalls: activity.turn == .inFlight
-                                  ? ClaudeTranscriptReader.toolCalls(activity.toolUses, since: activity.since) : 0,
+                                  ? ClaudeTranscriptReader.toolCalls(activity, since: activity.since) : 0,
                               details: activity.details)
     }
 

@@ -1,5 +1,8 @@
 //! Resolve the latest visible Claude turn and model in a bounded, locally supplied tail.
 //! Foundation handles individual records with platform-specific string, number or JSON behavior.
+#[path = "claude_tool_history.rs"]
+mod tool_history;
+
 use crate::json_compat::{Object, supported_strings};
 use memchr::memmem;
 use serde::Deserialize;

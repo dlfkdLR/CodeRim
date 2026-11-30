@@ -262,20 +262,50 @@ enum ClaudeTranscript {
     /// Count tool blocks, including parallel calls, but exclude sidechains. Screen bytes before parsing
     /// JSON.
     static func toolUses(inTail data: Data) -> [Date] {
+        #if CODERIM_RUST_ACCOUNTING
+        var stamps: [Date] = []
+        withUnsafeMutablePointer(to: &stamps) { output in
+            data.withUnsafeBytes { bytes in
+                cr_claude_tool_runs(bytes.bindMemory(to: UInt8.self).baseAddress, bytes.count, output,
+                                    { ClaudeTranscript.toolFallback($0, $1) }, { ClaudeTranscript.appendRun($0, $1) })
+            }
+        }
+        return stamps
+        #else
         let needle = Data("\"tool_use\"".utf8)
         guard data.range(of: needle) != nil else { return [] }
         var stamps: [Date] = []
         for line in Lines(data) where line.range(of: needle) != nil {
-            guard let json = (try? JSONSerialization.jsonObject(with: line)) as? [String: Any],
-                  json["type"] as? String == "assistant", json["isSidechain"] as? Bool != true,
-                  let message = json["message"] as? [String: Any],
-                  let content = message["content"] as? [[String: Any]],
-                  let stamp = (json["timestamp"] as? String).flatMap(TranscriptLines.parse) else { continue }
-            let calls = content.filter { $0["type"] as? String == "tool_use" }.count
-            stamps.append(contentsOf: Array(repeating: stamp, count: calls))
+            if let (stamp, calls) = toolRecord(line) {
+                stamps.append(contentsOf: repeatElement(stamp, count: calls))
+            }
         }
         return stamps
+        #endif
     }
+
+    private static func toolRecord(_ line: Data) -> (Date, Int)? {
+        guard let json = (try? JSONSerialization.jsonObject(with: line)) as? [String: Any],
+              json["type"] as? String == "assistant", json["isSidechain"] as? Bool != true,
+              let message = json["message"] as? [String: Any],
+              let content = message["content"] as? [[String: Any]],
+              let stamp = (json["timestamp"] as? String).flatMap(TranscriptLines.parse) else { return nil }
+        return (stamp, content.filter { $0["type"] as? String == "tool_use" }.count)
+    }
+
+    #if CODERIM_RUST_ACCOUNTING
+    fileprivate static func toolFallback(_ bytes: UnsafePointer<UInt8>?, _ length: Int) -> CRClaudeToolRun {
+        guard let bytes else { return .init() }
+        let data = Data(bytesNoCopy: UnsafeMutableRawPointer(mutating: bytes), count: length, deallocator: .none)
+        guard let (date, count) = toolRecord(data) else { return .init() }
+        return .init(date: date.timeIntervalSinceReferenceDate, count: count)
+    }
+
+    fileprivate static func appendRun(_ context: UnsafeMutableRawPointer?, _ run: CRClaudeToolRun) {
+        context?.assumingMemoryBound(to: [Date].self).pointee.append(
+            contentsOf: repeatElement(Date(timeIntervalSinceReferenceDate: run.date), count: run.count))
+    }
+    #endif
 
     /// Queued instructions do not start a new turn; retain their timestamps separately from activity
     /// transitions.
@@ -353,8 +383,34 @@ final class ClaudeTranscriptReader {
     @TaskLocal static var beforeSubagentMetadataOpenForTesting: (@Sendable (URL) -> Void)?
     @TaskLocal static var afterSubagentMetadataOpenForTesting: (@Sendable (URL) -> Void)?
 #endif
+    #if CODERIM_RUST_ACCOUNTING
+    fileprivate final class ToolHistory {
+        let handle: OpaquePointer
+        init(_ handle: OpaquePointer) { self.handle = handle }
+        deinit { cr_claude_tool_history_free(handle) }
+    }
+
+    struct Activity {
+        let turn: ClaudeTranscript.Turn
+        let since: Date
+        let eventAt: Date?
+        let followUps: Int
+        fileprivate let history: ToolHistory?
+        let details: ModelDetails?
+
+        // Consumers requesting individual timestamps still receive the original file order.
+        var toolUses: [Date] {
+            var values: [Date] = []
+            withUnsafeMutablePointer(to: &values) { output in
+                cr_claude_tool_history_visit(history?.handle, output, { ClaudeTranscript.appendRun($0, $1) })
+            }
+            return values
+        }
+    }
+    #else
     typealias Activity = (turn: ClaudeTranscript.Turn, since: Date, eventAt: Date?, followUps: Int,
                           toolUses: [Date], details: ModelDetails?)
+    #endif
 
     private struct Cached {
         let modified: Date
@@ -411,7 +467,11 @@ final class ClaudeTranscriptReader {
     /// Where each session's tool calls have been read up to, and when they were
     /// made. The end of the file shows only the last few calls of a long turn;
     /// reading on from where it stopped last time counts them all.
+    #if CODERIM_RUST_ACCOUNTING
+    private var toolScans: [String: (offset: UInt64, history: ToolHistory?)] = [:]
+    #else
     private var toolScans: [String: (offset: UInt64, stamps: [Date])] = [:]
+    #endif
     /// The most read in one look, and how far back a first look goes.
     private static let toolScanChunk = 8 * 1024 * 1024
     private static let toolScanFirstLook: UInt64 = 4 * 1024 * 1024
@@ -461,13 +521,35 @@ final class ClaudeTranscriptReader {
                 since = event.timestamp ?? modified
                 entered[sessionID] = (event.turn, since)
             }
+            #if CODERIM_RUST_ACCOUNTING
+            activity = Activity(turn: event.turn, since: since, eventAt: event.timestamp,
+                                followUps: Self.followUps(tail.queued, since: since), history: toolUses,
+                                details: tail.details)
+            #else
             activity = (event.turn, since, event.timestamp, Self.followUps(tail.queued, since: since),
                         toolUses, tail.details)
+            #endif
         }
         cache[sessionID] = Cached(modified: modified, size: size, activity: activity)
         return activity
     }
 
+    #if CODERIM_RUST_ACCOUNTING
+    private func scanToolUses(sessionID: String, url: URL, size: UInt64) -> ToolHistory? {
+        var state = toolScans[sessionID] ?? (size > Self.toolScanFirstLook ? size - Self.toolScanFirstLook : 0, nil)
+        if size < state.offset { state = (0, nil) }
+        if size > state.offset, let file = ClaudeTranscript.openTranscript(at: url) {
+            defer { try? file.close() }
+            var replacement: OpaquePointer?
+            let changed = cr_claude_tool_history_read(file.fileDescriptor, &state.offset, size,
+                state.history?.handle, { ClaudeTranscript.toolFallback($0, $1) },
+                { Date().addingTimeInterval(-6 * 3600).timeIntervalSinceReferenceDate }, &replacement)
+            if changed == 1 { state.history = replacement.map(ToolHistory.init) }
+        }
+        toolScans[sessionID] = state
+        return state.history
+    }
+    #else
     private func scanToolUses(sessionID: String, url: URL, size: UInt64) -> [Date] {
         var state = toolScans[sessionID] ?? (size > Self.toolScanFirstLook ? size - Self.toolScanFirstLook : 0, [])
         if size < state.offset { state = (0, []) }
@@ -486,6 +568,16 @@ final class ClaudeTranscriptReader {
         }
         toolScans[sessionID] = state
         return state.stamps
+    }
+
+    #endif
+
+    static func toolCalls(_ activity: Activity, since: Date) -> Int {
+        #if CODERIM_RUST_ACCOUNTING
+        cr_claude_tool_history_count(activity.history?.handle, since.timeIntervalSinceReferenceDate)
+        #else
+        toolCalls(activity.toolUses, since: since)
+        #endif
     }
 
     /// Calls made since a turn began, from the stamps `activity` returns.
