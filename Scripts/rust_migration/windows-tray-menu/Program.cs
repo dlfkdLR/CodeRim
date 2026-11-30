@@ -80,14 +80,14 @@ internal static class Program
         return new { present = true, process = owner.ProcessName, session = owner.SessionId };
     }
 
-    private static object ShellControl(ShellIconId id)
+    private static object ShellControl(ShellIconId id, bool callbacks = false)
     {
         // This independent Win32 icon uses its own ID on this probe's HWND; it can never
         // repair or remove the application's registration.
         const string tooltip = "Synthetic CodeRim shell probe";
-        id.Id ^= 0x40000000;
         var data = new NotifyData { Size = (uint)Marshal.SizeOf<NotifyData>(), Window = id.Window,
-            Id = id.Id, Flags = 2 | 4, Icon = SystemIcons.Application.Handle, Tip = tooltip };
+            Id = id.Id, Flags = callbacks ? 1u | 2u | 4u : 2u | 4u, CallbackMessage = callbacks ? 0x8001u : 0u,
+            Icon = SystemIcons.Application.Handle, Tip = tooltip };
         bool absentBefore = !HasRegistration(id, tooltip);
         bool added = Shell_NotifyIconW(0, ref data);
         bool modified;
@@ -103,6 +103,47 @@ internal static class Program
             if (added) removed = Shell_NotifyIconW(2, ref data);
         }
         return new { absentBefore, added, modified, bounds, removed, absentAfter = !HasRegistration(id, tooltip) };
+    }
+
+    [DllImport("user32.dll", ExactSpelling = true, CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern nint CreateWindowExW(uint extendedStyle, string windowClass, string title, uint style,
+        int x, int y, int width, int height, nint parent, nint menu, nint instance, nint parameter);
+
+    [DllImport("user32.dll", ExactSpelling = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool DestroyWindow(nint window);
+
+    [DllImport("user32.dll", ExactSpelling = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool UpdateWindow(nint window);
+
+    [DllImport("user32.dll", ExactSpelling = true)]
+    private static extern nint GetForegroundWindow();
+
+    [DllImport("user32.dll", ExactSpelling = true)]
+    private static extern int GetSystemMetrics(int index);
+
+    [DllImport("shell32.dll", ExactSpelling = true)]
+    private static extern int SHQueryUserNotificationState(out int state);
+
+    private static object TopLevelShellControl()
+    {
+        // Use a real, visible top-level Win32 window and its own low icon ID. The
+        // previous control used a separate ID on the framework-owned NotifyIcon HWND.
+        var window = CreateWindowExW(0, "STATIC", "CodeRim notification area probe",
+            0x10CF0000, 60, 60, 240, 100, 0, 0, 0, 0);
+        if (window == 0) throw new Win32Exception(Marshal.GetLastPInvokeError());
+        try
+        {
+            UpdateWindow(window);
+            Application.DoEvents();
+            var result = SHQueryUserNotificationState(out int state);
+            var iconId = new ShellIconId { Size = (uint)Marshal.SizeOf<ShellIconId>(), Window = window, Id = 1 };
+            return new { registration = ShellControl(iconId, callbacks: true), notificationResult = result,
+                notificationState = state, remoteSession = GetSystemMetrics(0x1000) != 0,
+                foreground = WindowOwner(GetForegroundWindow()), ownForeground = GetForegroundWindow() == window };
+        }
+        finally { DestroyWindow(window); }
     }
 
     [DllImport("shell32.dll", ExactSpelling = true)]
@@ -256,7 +297,9 @@ internal static class Program
             iconOwner = WindowOwner(shellId.Window), ownSession = process.SessionId,
             os = Environment.OSVersion.VersionString, interactive = Environment.UserInteractive,
             notifyBytes = Marshal.SizeOf<NotifyData>(), identifierBytes = Marshal.SizeOf<ShellIconId>() };
-        var control = ShellControl(shellId);
+        var controlId = shellId;
+        controlId.Id ^= 0x40000000;
+        var control = ShellControl(controlId);
         var unusedId = shellId; unusedId.Id ^= 0x80000000;
         bool unknownIdAccepted = HasRegistration(unusedId, notify.Text);
         int shellResult = Shell_NotifyIconGetRect(in shellId, out _);
@@ -358,8 +401,9 @@ internal static class Program
                 && !(modifiedAfterDispose = HasRegistration(shellId, "CodeRim")) || timeout.ElapsedMilliseconds >= 2500,
                 "Shell removal checks did not finish.");
         }
+        var visibleControl = TopLevelShellControl();
         Console.WriteLine(JsonSerializer.Serialize(new {commands, frames, iconPixels, records, closedByKeyboard=true,
             disposed=menu.IsDisposed, iconClicks=3, hasTaskbar, shellRegistered=registered, shellRemoved=removed != 0 && !modifiedAfterDispose,
-            shellResult, removed, modified, modifiedAfterDispose, unknownIdAccepted, control, environment, bridgeBefore, bridgeAfter, changeCount, createUs, createBytes, refreshUs, refreshBytes, priorGdi, afterGdi}));
+            shellResult, removed, modified, modifiedAfterDispose, unknownIdAccepted, control, visibleControl, environment, bridgeBefore, bridgeAfter, changeCount, createUs, createBytes, refreshUs, refreshBytes, priorGdi, afterGdi}));
     }
 }

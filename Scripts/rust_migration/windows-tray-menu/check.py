@@ -61,7 +61,7 @@ def main():
                     if i == 0:
                         (images / f"{side}-native.json").write_text(json.dumps(data, indent=2))
                     observed = {k: data[k] for k in ("commands", "frames", "iconPixels", "records", "closedByKeyboard", "disposed", "iconClicks", "hasTaskbar", "shellRegistered", "shellRemoved")}
-                    shell[side].append({k: data[k] for k in ("hasTaskbar", "shellResult", "removed", "modified", "modifiedAfterDispose", "unknownIdAccepted", "shellRegistered", "shellRemoved", "control", "environment")})
+                    shell[side].append({k: data[k] for k in ("hasTaskbar", "shellResult", "removed", "modified", "modifiedAfterDispose", "unknownIdAccepted", "shellRegistered", "shellRemoved", "control", "visibleControl", "environment")})
                     if expected is None:
                         expected = observed
                         (images / "public-observations.json").write_text(json.dumps(observed, indent=2))
@@ -87,9 +87,9 @@ def main():
             report["medians"] = {s: {k: statistics.median(r[k] for r in rows) for k in rows[0]} for s, rows in samples.items()}
             for rows in shell.values():
                 for observation in rows:
-                    control = observation["control"]
-                    if not control["absentBefore"] or not control["absentAfter"] or (control["added"] and not (control["modified"] and control["removed"])):
-                        raise ValueError("The independent Win32 notification icon did not complete its own lifecycle")
+                    for control in (observation["control"], observation["visibleControl"]["registration"]):
+                        if not control["absentBefore"] or not control["absentAfter"] or (control["added"] and not (control["modified"] and control["removed"])):
+                            raise ValueError("The independent Win32 notification icon did not complete its own lifecycle")
             if any(r["unknownIdAccepted"] or (r["hasTaskbar"] and (not r["shellRegistered"] or not r["shellRemoved"]))
                    for rows in shell.values() for r in rows):
                 raise ValueError("Explorer registration, unregistered control ID or removal failed. See shell control and session observations.")
