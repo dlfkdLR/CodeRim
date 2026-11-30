@@ -1,0 +1,79 @@
+{
+  "reference": "v2.1.41",
+  "product": "7b2a0fb49c7992daa58ab610b5528057125f09af",
+  "windowsQa": "b3037a4984517ea0915d5760f91683b01bff67fe",
+  "independent": {
+    "independent-quota-initial.json": {
+      "product": "4c7c24953232d137147639b171d327518ce93517",
+      "sha256": "6091445e29216b00bde2d1b3b2f9572dcf4e6082f518a01f1fb44483be980ed5",
+      "captured": 12,
+      "different": [
+        "us fractional",
+        "nonzero offset",
+        "large UTF8",
+        "short + very wide offset",
+        "ancient"
+      ]
+    },
+    "independent-quota-final.json": {
+      "product": "98ab52833f3141df804470404de91ba57aaa233c",
+      "sha256": "ad7492ac432dbcb246ce82e81483b140079db08d397a66ae0ca382d8af192379",
+      "captured": 21,
+      "different": [],
+      "existingSnapshots": 12
+    },
+    "independent-quota-history-final.json": {
+      "product": "7b2a0fb49c7992daa58ab610b5528057125f09af",
+      "sha256": "81df3bacf84a51ac1b225507607981c755177c3614a3110eb6f5844878b00e50",
+      "controlledClockCases": 12,
+      "method": "Apple Silicon macOS; only own CLI and .NET test processes receive the two test wall-clock functions. Every launch validates UtcNow and the captured snapshot timestamp. No system clock change. Monotonic time is untouched. Both stores and official process use synthetic inputs."
+    }
+  },
+  "nativeWindows": {
+    "46372930559": {
+      "integrated": "22b000b47a004d13394fc629691fa68bfd11692a",
+      "sha256": "ac00fd420aaa2a42a75da4a0c2e77b3b1b0111086ddda86de3f3cd9af6623ac1",
+      "jobArchives": {
+        "x64": {
+          "artifactId": 15355042993,
+          "archiveSha256": "sha256:7a46b5f8233f02b33c02886e921bceb293f6092a0cd02aa903403957878a5943",
+          "cliSha256": "23AC331258A0169C15A2297714BCE7EBA43F4516FF5E8BAF78B17FE391B90238",
+          "states": 36,
+          "wpfDpapi": true
+        },
+        "arm64": {
+          "artifactId": 15355147861,
+          "archiveSha256": "sha256:724c8d9b2b6be5ca374a58c41b0ac14cc68cd0b1cf4fa9321ef9b9aead4fa202",
+          "cliSha256": "84FB379339D8AC0335D45715DF1378D274F30189C1E76273188A3194FD055264",
+          "states": 36,
+          "wpfDpapi": true
+        }
+      }
+    },
+    "46373780205": {
+      "integrated": "0d2f7e6d6f107ac422137feae534eefaaceb886e",
+      "sha256": "8d328eb5393d35632d3992b79c154430605e940ca3b49f1044a2059ce2999b2f",
+      "jobArchives": {
+        "x64": {
+          "artifactId": 15356070601,
+          "archiveSha256": "sha256:206d999835ea99a6ed492759914ffe653f5b98250d5b1d74ee4f2ae1941a6fdd",
+          "cliSha256": "3AF0BB193F68302B3A891C2F4A9784AB848E7C302D6BAB98E1D2EF733219FB67",
+          "states": 41,
+          "wpfDpapi": true
+        },
+        "arm64": {
+          "artifactId": 15356210332,
+          "archiveSha256": "sha256:525deaefcdb94db7841db5b2ed620f988ebee0de99c7e1dfce1922a6ec3f9f55",
+          "cliSha256": "7E8EE5A312390D4A08B9F2CAE0FE02E14E6C702EDAF717341D7783DA11F63916",
+          "states": 41,
+          "wpfDpapi": true
+        }
+      }
+    }
+  },
+  "formal": {
+    "packetDigest": "98cda389170ca72c85e8562677f87da395170b1db615badbcbb315ab3fa0aad3",
+    "gate": "INCONCLUSIVE",
+    "detail": "Automatic test selection and operator attestation unavailable."
+  }
+}
