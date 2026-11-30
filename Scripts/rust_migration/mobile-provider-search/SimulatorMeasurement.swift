@@ -1,0 +1,49 @@
+import XCTest
+
+/// App-process CPU for typing into the real provider picker on the iOS Simulator.
+final class ProviderSearchMeasurement: XCTestCase {
+  @MainActor func testSearch() {
+    let app = XCUIApplication()
+    app.launchArguments = ["--ui-settings", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launch()
+    XCTAssertTrue(app.staticTexts["Personal Mac"].waitForExistence(timeout: 10))
+    app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75)).press(
+      forDuration: 0.05,
+      thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)))
+    app.buttons["island-showing"].tap()
+    func capture(_ name: String) {
+      Thread.sleep(forTimeInterval: 0.75)
+      let attachment = XCTAttachment(screenshot: app.screenshot())
+      attachment.name = name
+      attachment.lifetime = .keepAlways
+      add(attachment)
+    }
+    capture("settled-provider-list")
+    let field = app.searchFields.firstMatch
+    field.tap()
+    let opts = XCTMeasureOptions()
+    opts.iterationCount = 7
+    opts.invocationOptions = [.manuallyStart, .manuallyStop]
+    var capturedResult = false
+    measure(metrics: [XCTCPUMetric(application: app), XCTClockMetric()], options: opts) {
+      startMeasuring()
+      field.typeText("Service 80")
+      let result = app.buttons["show-provider-service-80"]
+      XCTAssertTrue(result.waitForExistence(timeout: 3))
+      stopMeasuring()
+      XCTAssertEqual(result.label, "Service 80")
+      if !capturedResult {
+        capture("settled-provider-match")
+        capturedResult = true
+      }
+      let clear = field.buttons.firstMatch
+      XCTAssertTrue(clear.exists)
+      clear.tap()
+      XCTAssertTrue(app.buttons["show-provider-codex"].waitForExistence(timeout: 3))
+    }
+    field.typeText("no-such-provider")
+    XCTAssertTrue(
+      app.staticTexts["No Results"].exists || !app.buttons["show-provider-codex"].exists)
+    capture("settled-no-provider")
+  }
+}
