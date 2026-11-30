@@ -529,7 +529,11 @@
     "candidate": "INCONCLUSIVE",
     "missingCheck": "No test command at the repository root. The actual nested MobileRelay package test and local workerd runs were executed separately.",
     "decision": "INCONCLUSIVE",
-    "decisionReasons": []
+    "decisionReasons": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
   },
   "evidence": {
     "policy.json": "8363e0806add446605201e7b533d2c132b13b9a8a57a58907d97955a4c65ff4b",
