@@ -1,4 +1,7 @@
 import Foundation
+#if CODERIM_RUST_ACCOUNTING
+import CCodeRimAccounting
+#endif
 
 /// Counts what the agents did, from their own logs: the messages sent to each
 /// model, the tools and skills they called, and what each session ran on.
@@ -185,6 +188,21 @@ actor UsageActivityScanner {
     private func logFiles(for provider: UsageProvider, since date: Date) -> [LogFile] {
         let directories = provider == .claude ? [roots.claudeProjects] : roots.codexSessions
         var found: [LogFile] = []
+        #if CODERIM_RUST_ACCOUNTING
+        let keys = [URLResourceKey.contentModificationDateKey.rawValue, URLResourceKey.fileSizeKey.rawValue] as CFArray
+        let fileExtension = "jsonl" as CFString
+        withUnsafeMutablePointer(to: &found) { output in
+            for directory in directories {
+                cr_visit_activity_logs(directory as CFURL, keys, fileExtension, date.timeIntervalSinceReferenceDate,
+                                       Self.fileLimit, output) { context, url, size, modified in
+                    guard let context, let url else { return }
+                    context.assumingMemoryBound(to: [LogFile].self).pointee.append(
+                        LogFile(url: url as URL, size: size, modified: Date(timeIntervalSinceReferenceDate: modified))
+                    )
+                }
+            }
+        }
+        #else
         for directory in directories {
             guard let walker = FileManager.default.enumerator(
                 at: directory, includingPropertiesForKeys: [.contentModificationDateKey, .fileSizeKey],
@@ -196,6 +214,7 @@ actor UsageActivityScanner {
                 found.append(LogFile(url: url, size: size, modified: modified))
             }
         }
+        #endif
         return found
     }
 

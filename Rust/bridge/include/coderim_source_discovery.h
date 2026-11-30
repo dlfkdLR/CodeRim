@@ -12,6 +12,11 @@
 CFURLEnumeratorRef cr_create_source_directory(CFURLRef root, CFArrayRef keys) CF_RETURNS_RETAINED;
 int8_t cr_next_source_url(CFURLEnumeratorRef enumerator, CFArrayRef keys, CFStringRef extension,
                           uint8_t (*cancelled)(void), CFURLRef *url, CFErrorRef *error);
+/* Activity charts include package descendants, skip hidden entries, and apply inclusive
+   date/size limits to every matching extension. Dates are CF absolute time. */
+void cr_visit_activity_logs(CFURLRef root, CFArrayRef keys, CFStringRef extension,
+                            double since, uint64_t maximum_size, void *context,
+                            void (*visit)(void *context, CFURLRef url, uint64_t size, double modified));
 #endif
 
 // Packed paths end in NUL. On success indices contains a stable permutation.
