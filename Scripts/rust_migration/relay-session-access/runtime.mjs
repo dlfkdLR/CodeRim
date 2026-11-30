@@ -8,9 +8,9 @@ if(!deps)throw Error('Expected the local Miniflare installation directory');
 const root=resolve(work,'MobileRelay'),git=(...args)=>execFileSync('git',args,{cwd:work});
 const {Miniflare,convertV4MiniflareOptions}=createRequire(resolve(deps,'package.json'))('miniflare');
 const base=1804000000;
-async function launch(rev,dir) {
+async function launch(rev,dir,fixture = new URL('fixture.mjs', import.meta.url)) {
   const live=rev==='candidate',entry=rev==='v2.1.41'?'src/worker.mjs':'migration/worker.mjs';
-  const modules=[{path:join(root,'fixture.mjs'),type:'ESModule',contents:(await readFile(new URL('fixture.mjs',import.meta.url),'utf8')).replaceAll('ENTRY','./'+entry)}];
+  const modules=[{path:join(root,'fixture.mjs'),type:'ESModule',contents:(await readFile(fixture,'utf8')).replaceAll('ENTRY','./'+entry)}];
   for (const d of rev==='v2.1.41'?['src']:['src','migration']) {
     const names=live?await readdir(join(root,d)):git('ls-tree','--name-only',rev+':MobileRelay/'+d).toString().trim().split('\n');
     for(const f of names) {
