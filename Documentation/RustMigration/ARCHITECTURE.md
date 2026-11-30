@@ -88,6 +88,8 @@ A Relay snapshot read combines provider IDs from the account's paired desktops. 
 
 The Windows Codex importer passes parsed source observations into a per-file Rust ledger. It preserves cumulative high water while replaying a fork, distinguishes a task's seconds boundary from an attachment's 100 ns timestamp, and emits append, cache-write correction, price and diagnostic decisions. The .NET host constructs public records and commits them through its existing SQLite repository. [Windows Codex ledger verification](verification/2026-11-30/windows-codex-import-ledger.json)
 
+The mobile Relay uses Rust to reconcile unsuccessful Live Activity start replies with the phone’s current registration. A replacement keeps its own delivery deadline. A rejected token removes only the registration that was submitted. For a stable scope containing four or more phones, the worker can read current registrations and their logins together in SQLite. A write or expiry returns subsequent work to individual login checks. In the local 48-registration alarm with empty tokens, median process CPU fell from 449 to 235 µs across nine pairs. Successful sends with one or 32 phones took more CPU in five of seven pairs. [Starter settlement and restored registration verification](verification/2026-11-30/relay-starter-settlement.json)
+
 ## Rollback and release
 
 Work continues on `migration/full-rust`. The requested delivery ends with a review pull request once verification is complete. Merging into `main` and publishing a release are reserved for the maintainer.

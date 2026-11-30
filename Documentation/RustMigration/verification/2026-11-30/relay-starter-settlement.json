@@ -1,0 +1,613 @@
+{
+  "scope": "RelayObject registration delivery after a phone or desktop update and during the durable alarm.",
+  "release": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "baa410b62172b5bf5e1911e7f9cc5b2f07892302",
+  "products": [
+    "41ff5b166c1454cde12fe4128e33116270c8ae58",
+    "ee5f66e4b747f17af2fa90a658ba16721d59f53c",
+    "c01d7c92994944fd83c108a4ff8be3129f32f6ef",
+    "f1c16139290da9a59943a7f7e2bc25e4132696e7"
+  ],
+  "qa": [
+    "1b50dcb11c4d7183d53eba0b64036155bdb0391c",
+    "6f9fad4ea6919f128ee22e0098980c7ea6b278ad",
+    "9e3aa52f632cc6b1b89d71def5e62d6ca633a7fe"
+  ],
+  "environment": "Apple Silicon Mac; Node v24.14.1, workerd 2026-11-23 and real SQLite Durable Objects; Node SQLite for retained tests. Only generated rooms and locally completed APNs promises. Default Wrangler flags.",
+  "implementation": {
+    "native": "Wasm chooses replacement, conditional removal, rearm or retention and computes deadlines for unsuccessful submissions. The host performs the actual I/O, serializes the submitted registration for the guarded deletion, and re-reads current rows on failure. Irregular persisted JS numeric values use the original coercion rules.",
+    "storage": "The ordinary path lists starters and looks up their login individually. After a write-free scope with at least four starters, the next matching scope may fetch starters and current logins in one LEFT JOIN. The hint stores only scope, the observed write count, current time and first applicable expiry/cooldown. Any intervening write, clock reversal or deadline disables it. A write during an active join causes subsequent logins to be re-read. SQLite retains the order of the left starter scan, including restored owner indexes. No schema change.",
+    "limitedBenefit": "Repeated large, stable scopes use fewer SQLite calls. The number of billed rows in the final measured scenarios stayed equal to the previous build. A restored trigger can still require fresh reads during the joined scan. No overall HTTP or active-send CPU improvement demonstrated."
+  },
+  "baseline": {
+    "v2.1.41": {
+      "cpuUs": 2638.61,
+      "readsPerPass": 386
+    },
+    "baa410b6": {
+      "cpuUs": 464.0,
+      "readsPerPass": 146
+    }
+  },
+  "baselineFixture": "48 persisted registrations without a token. Samples preceding the change; existing starter planning makes public versus previous costs differ.",
+  "functional": {
+    "nodeTests": 108,
+    "compiledWasmMatchesCheckedIn": true,
+    "retainedWasmAndWorkerd": {
+      "steps": 7,
+      "sha256": "afdca18f0d1ad6237b67779d5d1c07b90188f2793266796c5f4f0eafb891f327",
+      "outbound": 0,
+      "benchmark": []
+    },
+    "directWasm": {
+      "time": 1200,
+      "status": 64
+    },
+    "localWorkerd": {
+      "cases": 99,
+      "observedPushesPerVariant": 235,
+      "rowStatusDigest": "46bef0f8b453f1f5d8130df72a16d94f606a4ada08ed68e37f39873e1369838a",
+      "rollbacks": [
+        {
+          "order": [
+            "v2.1.41",
+            "f1c16139",
+            "v2.1.41"
+          ],
+          "rows": [
+            "f45f74ec3ae28ae25a6bf977c2b129fbefc3b14c09afe435b50e36a7af42a765",
+            "6779783943ae1b047879831c03541d03a7bf2ce8682a02145e0dd88670bbbb21",
+            "46b5893e4300e37302337fc895711091c19d1db27673613a204a0d1428b0c8b4"
+          ]
+        },
+        {
+          "order": [
+            "f1c16139",
+            "v2.1.41",
+            "f1c16139"
+          ],
+          "rows": [
+            "f45f74ec3ae28ae25a6bf977c2b129fbefc3b14c09afe435b50e36a7af42a765",
+            "6779783943ae1b047879831c03541d03a7bf2ce8682a02145e0dd88670bbbb21",
+            "46b5893e4300e37302337fc895711091c19d1db27673613a204a0d1428b0c8b4"
+          ]
+        }
+      ]
+    },
+    "http": {
+      "perVersion": 36,
+      "methods": [
+        "GET",
+        "POST",
+        "DELETE"
+      ],
+      "statuses": [
+        200,
+        400,
+        403
+      ],
+      "mockPushes": 34,
+      "fullResponseRowsDeliveriesAndDeadlines": "9de08ef43135bcacddac012521aa0df8771d278622c406e0824af12bda6a47ef",
+      "budgetUsageDigests": {
+        "v2.1.41": "2f8f48b7f0c118ab987193ba941c114ea8bc6d5f979760b9ef27b957ebe4b7fd",
+        "baa410b6": "2cb2a9baa53ab2b65d6b6deeacf8f82a78d157ae12b9412d43644db9ac57bf63",
+        "f1c16139": "2cb2a9baa53ab2b65d6b6deeacf8f82a78d157ae12b9412d43644db9ac57bf63"
+      },
+      "budgetQualification": "Public and previous usage counters already differ. The candidate agrees with previous on every measured budget snapshot."
+    }
+  },
+  "independent": {
+    "peer": "Separate source-revision workerd processes, own fixtures and SQLite files.",
+    "packetDigest": "411f28c1cffbd1c6ae245ba26af7d7883b0b87f68c0bc3afe7bb146cd9d83b56",
+    "sha256": "9d06e25f78e3eb70752577a41c3f690dfb53f9eed8f075249bb926e8756d1468",
+    "scenariosPerVersion": 46,
+    "pushesPerVersion": 488,
+    "restoredIndexOrdering": "With the owner/session replacement index, a trigger changing a later phone login removes that starter for owner-only traversal and preserves it when global traversal had already sent it. Both traversal orders match release. Two earlier candidates forced rowid order and were corrected.",
+    "rowAndDeliveryDigest": "9a8121f2e523f306bf354cf6d720464b0a5a5c812d57913ac95974034cae0e5a",
+    "bidirectionalRestart": [
+      {
+        "order": [
+          "v2.1.41",
+          "f1c16139",
+          "v2.1.41"
+        ],
+        "states": [
+          "5df2f0f6c03f18817b06d08a85f0d943ec61627b90e6c386c6dc304bc3106bbd",
+          "c8086435ca128319480275d132c529999b4af011f4ba94a5fc56ade73c9fd217",
+          "07ac81c5f370174b60289a8cbbaed602f558f31cb12a5cf182403b3386633099"
+        ]
+      },
+      {
+        "order": [
+          "f1c16139",
+          "v2.1.41",
+          "f1c16139"
+        ],
+        "states": [
+          "5df2f0f6c03f18817b06d08a85f0d943ec61627b90e6c386c6dc304bc3106bbd",
+          "c8086435ca128319480275d132c529999b4af011f4ba94a5fc56ade73c9fd217",
+          "07ac81c5f370174b60289a8cbbaed602f558f31cb12a5cf182403b3386633099"
+        ]
+      }
+    ],
+    "initial": "ce14c6fd991a8a8195f03cf563cffd2a82baf0b56c2efc2ccdcac1ddd3b20aae"
+  },
+  "pairedCost": {
+    "units": "Each pair is previous then candidate in these arrays. Launch order alternates between pairs. CPU is native workerd process time per operation, including real DO SQL. Read/write counts come from the workerd cursor. SELECT count describes host calls; one scan can read many rows.",
+    "samples": [
+      {
+        "state": "no-token",
+        "phones": 0,
+        "operation": "pass",
+        "pairs": 9,
+        "cpuUs": [
+          37.05,
+          37.5
+        ],
+        "candidateLower": 3,
+        "selects": [
+          3.0,
+          3.0
+        ],
+        "rowsRead": [
+          2.0,
+          2.0
+        ],
+        "rowsWritten": [
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "state": "no-token",
+        "phones": 1,
+        "operation": "pass",
+        "pairs": 9,
+        "cpuUs": [
+          46.41,
+          39.41
+        ],
+        "candidateLower": 6,
+        "selects": [
+          4.0,
+          4.0
+        ],
+        "rowsRead": [
+          5.0,
+          5.0
+        ],
+        "rowsWritten": [
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "state": "no-token",
+        "phones": 8,
+        "operation": "pass",
+        "pairs": 9,
+        "cpuUs": [
+          125.54,
+          87.67
+        ],
+        "candidateLower": 8,
+        "selects": [
+          11.0,
+          3.0
+        ],
+        "rowsRead": [
+          26.0,
+          26.0
+        ],
+        "rowsWritten": [
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "state": "no-token",
+        "phones": 48,
+        "operation": "pass",
+        "pairs": 9,
+        "cpuUs": [
+          432.01,
+          212.02
+        ],
+        "candidateLower": 9,
+        "selects": [
+          51.0,
+          3.0
+        ],
+        "rowsRead": [
+          146.0,
+          146.0
+        ],
+        "rowsWritten": [
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "state": "no-token",
+        "phones": 48,
+        "operation": "alarm",
+        "pairs": 9,
+        "cpuUs": [
+          449.02,
+          234.54
+        ],
+        "candidateLower": 9,
+        "selects": [
+          55.0,
+          9.0
+        ],
+        "rowsRead": [
+          200.04,
+          200.04
+        ],
+        "rowsWritten": [
+          0.08,
+          0.08
+        ]
+      },
+      {
+        "state": "idle",
+        "phones": 1,
+        "operation": "pass",
+        "pairs": 9,
+        "cpuUs": [
+          84.67,
+          90.41
+        ],
+        "candidateLower": 4,
+        "selects": [
+          7.0,
+          7.0
+        ],
+        "rowsRead": [
+          8.0,
+          8.0
+        ],
+        "rowsWritten": [
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "state": "idle",
+        "phones": 8,
+        "operation": "pass",
+        "pairs": 9,
+        "cpuUs": [
+          368.25,
+          332.83
+        ],
+        "candidateLower": 7,
+        "selects": [
+          35.0,
+          27.0
+        ],
+        "rowsRead": [
+          50.0,
+          50.0
+        ],
+        "rowsWritten": [
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "state": "idle",
+        "phones": 48,
+        "operation": "pass",
+        "pairs": 9,
+        "cpuUs": [
+          1923.88,
+          1682.76
+        ],
+        "candidateLower": 8,
+        "selects": [
+          195.0,
+          147.0
+        ],
+        "rowsRead": [
+          290.0,
+          290.0
+        ],
+        "rowsWritten": [
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "state": "idle",
+        "phones": 16,
+        "operation": "rotate",
+        "pairs": 9,
+        "cpuUs": [
+          970.18,
+          1078.7
+        ],
+        "candidateLower": 5,
+        "selects": [
+          70.0,
+          70.0
+        ],
+        "rowsRead": [
+          102.0,
+          102.0
+        ],
+        "rowsWritten": [
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "state": "no-token",
+        "phones": 16,
+        "operation": "http",
+        "pairs": 9,
+        "cpuUs": [
+          237.32,
+          208.48
+        ],
+        "candidateLower": 4,
+        "selects": [
+          3.0,
+          3.0
+        ],
+        "rowsRead": [
+          3.0,
+          3.0
+        ],
+        "rowsWritten": [
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "state": "work",
+        "phones": 1,
+        "operation": "send",
+        "pairs": 7,
+        "cpuUs": [
+          128.1,
+          141.26
+        ],
+        "candidateLower": 2,
+        "selects": [
+          8.0,
+          8.0
+        ],
+        "rowsRead": [
+          12.0,
+          12.0
+        ],
+        "rowsWritten": [
+          2.0,
+          2.0
+        ]
+      },
+      {
+        "state": "work",
+        "phones": 8,
+        "operation": "send",
+        "pairs": 7,
+        "cpuUs": [
+          400.99,
+          390.07
+        ],
+        "candidateLower": 4,
+        "selects": [
+          36.0,
+          36.0
+        ],
+        "rowsRead": [
+          61.0,
+          61.0
+        ],
+        "rowsWritten": [
+          9.0,
+          9.0
+        ]
+      },
+      {
+        "state": "work",
+        "phones": 32,
+        "operation": "send",
+        "pairs": 7,
+        "cpuUs": [
+          1385.66,
+          1526.45
+        ],
+        "candidateLower": 2,
+        "selects": [
+          132.0,
+          132.0
+        ],
+        "rowsRead": [
+          229.0,
+          229.0
+        ],
+        "rowsWritten": [
+          33.0,
+          33.0
+        ]
+      },
+      {
+        "state": "work",
+        "phones": 8,
+        "operation": "retry",
+        "pairs": 7,
+        "cpuUs": [
+          568.68,
+          482.35
+        ],
+        "candidateLower": 6,
+        "selects": [
+          44.0,
+          44.0
+        ],
+        "rowsRead": [
+          77.0,
+          77.0
+        ],
+        "rowsWritten": [
+          17.0,
+          17.0
+        ]
+      },
+      {
+        "state": "work",
+        "phones": 32,
+        "operation": "retry",
+        "pairs": 7,
+        "cpuUs": [
+          1801.59,
+          1734.86
+        ],
+        "candidateLower": 4,
+        "selects": [
+          164.0,
+          164.0
+        ],
+        "rowsRead": [
+          293.0,
+          293.0
+        ],
+        "rowsWritten": [
+          65.0,
+          65.0
+        ]
+      }
+    ],
+    "coldAndIdle": [
+      {
+        "phones": 1,
+        "pairs": 5,
+        "processCpuMsFirstDispatch": [
+          6.1,
+          6.02
+        ],
+        "dispatchWallMs": [
+          8.57,
+          9.33
+        ],
+        "cpuMsIn750msIdle": [
+          0,
+          0
+        ],
+        "firstSelects": [
+          4,
+          4
+        ],
+        "firstRowsRead": [
+          5,
+          5
+        ],
+        "processFootprintMedianBytes": [
+          38307088,
+          38176016
+        ]
+      },
+      {
+        "phones": 48,
+        "pairs": 5,
+        "processCpuMsFirstDispatch": [
+          7.46,
+          7.25
+        ],
+        "dispatchWallMs": [
+          9.99,
+          9.94
+        ],
+        "cpuMsIn750msIdle": [
+          0,
+          0
+        ],
+        "firstSelects": [
+          51,
+          51
+        ],
+        "firstRowsRead": [
+          146,
+          146
+        ],
+        "processFootprintMedianBytes": [
+          38716688,
+          38290680
+        ]
+      }
+    ],
+    "interpretation": "For 48 stable empty-token registrations, time per pass and alarm fell in all nine pairs. Forty-eight registered idle phones improved in eight of nine pairs. A normal successful send with one or 32 phones took more CPU in five of seven pairs. Repeated and rotating HTTP registrations, zero/one-phone scans and 32-phone retries remain mixed. Cold first-dispatch and idle measurements have five samples per side."
+  },
+  "correctedReadCost": {
+    "32Phones": [
+      "cooldown",
+      "desktop-change",
+      "expired"
+    ],
+    "previousRows": [
+      256,
+      256,
+      96
+    ],
+    "intermediateRows": [
+      287,
+      287,
+      127
+    ],
+    "finalRows": [
+      256,
+      256,
+      96
+    ],
+    "note": "These transitions were compared at 4, 8 and 32 phones with identical output and writes. A previously write-free pass alone was insufficient to avoid the extra reads."
+  },
+  "package": {
+    "wrangler": "4.168.0 dry-run",
+    "wasmBytes": [
+      12697,
+      12907
+    ],
+    "bundleKiB": [
+      129.27,
+      131.89
+    ],
+    "gzipKiB": [
+      36.49,
+      37.28
+    ],
+    "deployed": false
+  },
+  "formal": {
+    "run": "run-badaa22266ce477e9f1fe9258d961bd1",
+    "packet": "411f28c1cffbd1c6ae245ba26af7d7883b0b87f68c0bc3afe7bb146cd9d83b56",
+    "gate": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "localArtifacts": {
+    "fixture.mjs": "50c8c291443ff83c5df9dc6c88f35c494b0c4b505b0acba40df52b0a00288af5",
+    "cost.mjs": "89f866e0bcb65d17602819e78a064005aed5614972b14fe5b5ef284568179421",
+    "http.mjs": "fa7f37ea36d4f5d4ef9fd901cfb022ede708d0b4db2dd1e377b5ab33aba59f87",
+    "verify.mjs": "4751d82433640641072c640aedfc3c64c2481fd110fe64468f6e2ebf224bb06b",
+    "transitions.mjs": "5cd80c8e70847edb14f7beb43ebc0a1b0f11b386a85e12dfa9054b4185c28486",
+    "transitions.json": "176e145c5f4f0c7890175fa8b3a6a1c647e3a19b186df4a04ae63e2cdeb60795",
+    "http-complete.json": "e6953b86072b12ed28fdc29d8ce68607f29fb4e044a48b400bb18ee310349b12",
+    "verification-complete.json": "117478d3cedd4da7b08bbf3db008bfe8854debcbcf3c585c6d083708da3feb9b",
+    "completed-cost.json": "1ebdb55f192fd423dbcf5369d4dfbf4aedcd4f32a92434a816a42cf14db96c72",
+    "completed-active.json": "05c7f6588c9cb6e6e6869c19a27c2d1dd7c0c62d1bd26a0b608a6116f5991048",
+    "cold.json": "691eb1077a9f3ab2a02ed0aa307e9ac6f2414967217e395da5033cc1bc91b29b",
+    "cold.mjs": "5ba44305f991201fd12447ed5381a678490ce193032cd2b094cc19cd08107468",
+    "baseline-cost.json": "ca24734c08b2d252a60b62d63a8efe2ab9a3b9985bfddfd021226bffb0c00f70",
+    "active-cost.json": "1e6fae434dbd0b635a571d9e2ef9a3837f0a71fa521c39dfe8b712c02ddb1678",
+    "abi.json": "12964401349488aec7772b2e081df6e4f4f884488efa6d9e1ef04c37f93fd560",
+    "independent-timed.json": "9d06e25f78e3eb70752577a41c3f690dfb53f9eed8f075249bb926e8756d1468",
+    "packet-complete.json": "d361b6265cc887ceec5083c0209435dd11492a8540811922c6a90e4352449c5f",
+    "gate.json": "f3599a801afb1c4085c9a5dde4e262177bdc1f88d2de8862d7397603a3fd4a28"
+  }
+}
