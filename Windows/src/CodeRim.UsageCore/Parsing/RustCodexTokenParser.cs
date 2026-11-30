@@ -99,6 +99,23 @@ internal static class RustCodexTokenParser
         return new SourceContext(header, model, cwd, projectDate);
     }
 
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [DllImport(BridgeName, EntryPoint = "cr_windows_usage_markers", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+    private static extern unsafe CodexMarkers Markers(byte* input, nuint length);
+
+    // The short leaf scans at most 256 borrowed bytes, without allocation,
+    // callbacks or blocking. Larger records keep the normal GC transition.
+    [SuppressGCTransition]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [DllImport(BridgeName, EntryPoint = "cr_windows_usage_markers", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+    private static extern unsafe CodexMarkers ShortMarkers(byte* input, nuint length);
+
+    internal static unsafe CodexMarkers FindMarkers(ReadOnlySpan<byte> line)
+    {
+        fixed (byte* bytes = line)
+            return line.Length <= 256 ? ShortMarkers(bytes, (nuint)line.Length) : Markers(bytes, (nuint)line.Length);
+    }
+
     internal static unsafe ParsedLine? TryMetadata(ReadOnlySpan<byte> line)
     {
         if (!RustAccountingLoadState.IsLoaded || line.Length > 8192) return null;

@@ -5,6 +5,9 @@ using CodeRim.Core.Domain;
 
 namespace CodeRim.Core.Parsing;
 
+[Flags]
+internal enum CodexMarkers : byte { None = 0, Image = 1, Context = 2, Accounting = 4 }
+
 /// Per-source accounting state; input is bounded bytes, never a filesystem path to open.
 internal sealed class UsageLogSession
 {
@@ -75,7 +78,16 @@ internal sealed class UsageLogSession
             }
             return true;
         }
-        if (line.Span.IndexOf("\"input_image\""u8) >= 0)
+        ParsedLine? parsedLine = null;
+#if CODERIM_RUST_ACCOUNTING
+        // A token accepted by this strict grammar is already fully parsed.
+        // It cannot be an attachment or model-context record.
+        if (line.Span.StartsWith("{\"type\":\"event_msg\""u8)
+            && RustCodexTokenParser.TryParse(line.Span) is { } token)
+            parsedLine = new ParsedLine(ParsedLineKind.Token, Token: token);
+#endif
+        var markers = parsedLine is null ? FindMarkers(line.Span) : CodexMarkers.Accounting;
+        if ((markers & CodexMarkers.Image) != 0)
         {
             try
             {
@@ -120,16 +132,15 @@ internal sealed class UsageLogSession
             }
             catch (System.Text.Json.JsonException) { partial = uncountedUsage = true; }
         }
-        ParsedLine? sourceHeader = null;
-        if (line.Span.IndexOf("\"turn_context\""u8) >= 0 || line.Span.IndexOf("\"session_meta\""u8) >= 0)
+        if ((markers & CodexMarkers.Context) != 0)
         {
 #if CODERIM_RUST_ACCOUNTING
             if (RustCodexTokenParser.ReadSourceContext(line.Span, sawSessionMetadata) is { } context)
             {
                 model = context.Model ?? model;
                 if (context.Cwd is not null) UpdateProject(context.Cwd, context.ProjectDate);
-                sourceHeader = context.Header;
-                if (sourceHeader is null) return true;
+                parsedLine = context.Header;
+                if (parsedLine is null) return true;
             }
             else
 #endif
@@ -150,12 +161,12 @@ internal sealed class UsageLogSession
             }
             catch (System.Text.Json.JsonException) { partial = uncountedUsage = true; }
         }
-        if (!requireCompleteSources && !ContainsRelevantMarker(line.Span))
+        if (!requireCompleteSources && (markers & CodexMarkers.Accounting) == 0)
         {
             return true;
         }
 
-        var parsed = sourceHeader ?? CodexJsonlParser.Parse(line);
+        var parsed = parsedLine ?? CodexJsonlParser.Parse(line);
         switch (parsed.Kind)
         {
             case ParsedLineKind.SessionMetadata:
@@ -281,11 +292,18 @@ internal sealed class UsageLogSession
                 ProjectName = projectId == "unknown" ? null : project, ProjectObservedAt = projectObservedAt } : null,
             uncountedUsage || requireCompleteSources && !sawCompleteRecord);
 
-    private static bool ContainsRelevantMarker(ReadOnlySpan<byte> bytes)
+    private static CodexMarkers FindMarkers(ReadOnlySpan<byte> bytes)
     {
-        return bytes.IndexOf("\"token_count\""u8) >= 0
-            || bytes.IndexOf("\"session_meta\""u8) >= 0
-            || bytes.IndexOf("\"task_started\""u8) >= 0;
+#if CODERIM_RUST_ACCOUNTING
+        if (RustAccountingLoadState.IsLoaded && bytes.Length <= CodexJsonlParser.MaximumLineBytes)
+            return RustCodexTokenParser.FindMarkers(bytes);
+#endif
+        var markers = bytes.IndexOf("\"input_image\""u8) >= 0 ? CodexMarkers.Image : CodexMarkers.None;
+        if (bytes.IndexOf("\"session_meta\""u8) >= 0) return markers | CodexMarkers.Context | CodexMarkers.Accounting;
+        if (bytes.IndexOf("\"turn_context\""u8) >= 0) markers |= CodexMarkers.Context;
+        if (bytes.IndexOf("\"token_count\""u8) >= 0 || bytes.IndexOf("\"task_started\""u8) >= 0)
+            markers |= CodexMarkers.Accounting;
+        return markers;
     }
 
     private static string EventKey(string sessionId, TokenObservation observation)
