@@ -262,7 +262,7 @@ export class Relay {
           ? selectProvider(devices, freshUser.preferences, previous, body.providerID, body.deviceID, this.now(), this.quickPicker, this.catalogRange)
           : body.axis === 'device-select'
             ? selectDevice(devices, freshUser.preferences, previous, body.deviceID, this.now(), this.quickPicker, this.catalogRange)
-            : navigate(devices, freshUser.preferences, previous, body.axis, body.direction, this.now(), { groupID: body.groupID, pickerVersion: body.pickerVersion, quickPicker: this.quickPicker, catalogRange: this.catalogRange });
+            : navigate(devices, freshUser.preferences, previous, body.axis, body.direction, this.now(), { groupID: body.groupID, pickerVersion: body.pickerVersion, quickPicker: this.quickPicker, catalogRange: this.catalogRange, pickerAction: this.pickerAction });
         store.saveView(session.hash, view);
         // The relay's own bookkeeping for the new screen (its idle clock, its next wake) follows now.
         this.later(() => this.tick(session.owner));

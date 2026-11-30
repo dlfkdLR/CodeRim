@@ -110,7 +110,7 @@ function advancedView(devices, view, deviceID, providerID, remember = false) {
   return { deviceID, providerID, providerHistory: history, pickerVersion: view?.pickerVersion,
     revision: (view?.revision ?? 0) + 1 };
 }
-function catalogPicker(device, list, view, current, now, quickPicker, catalogRange, groupIDsOnly) {
+function catalogPicker(device, list, view, current, now, quickPicker, catalogRange, groupIDsOnly, pickerTap) {
   const history = historyFor(view, device.id);
   const pinned = history.pinned.filter(id => list.some(p => p.id === id));
   const phase = id => {
@@ -122,6 +122,13 @@ function catalogPicker(device, list, view, current, now, quickPicker, catalogRan
   const result = { mode: view?.pickerMode === 'all' ? 'all' : 'quick', groups: [], canGoBack: false,
     isCurrentPinned: pinned.includes(current?.id), canPinCurrent: Boolean(current && (pinned.includes(current.id) || pinned.length < 3)) };
   if (result.mode === 'quick') {
+    // A tap consumes the open state and group IDs. Its response builds the new visible
+    // shortcuts after the view is saved. Avoid ranking the old screen's shortcuts twice.
+    // Irregular restored rows still pass through the ordinary projection and its errors.
+    const sessions = device.snapshot?.sessions ?? [];
+    if (pickerTap && Array.isArray(history.recent) && Array.isArray(sessions)
+        && typeof device.receivedAt === 'number' && typeof (device.onlineWindow ?? ONLINE_WINDOW) === 'number'
+        && !list.includes(null) && !list.includes(undefined) && !sessions.includes(null) && !sessions.includes(undefined)) return result;
     if (quickPicker) {
       const online = !(now >= device.receivedAt + (device.onlineWindow ?? ONLINE_WINDOW));
       const options = quickPicker(list, pinned, history.recent, current, online ? (device.snapshot?.sessions ?? []) : []);
@@ -175,7 +182,7 @@ function catalogPicker(device, list, view, current, now, quickPicker, catalogRan
 export function desktopState(devices, prefs, view, now, quickPicker, focusedIndex, activitySessions, catalogRange) {
   return displayState(devices, prefs, view, now, { quickPicker, focusedIndex, activitySessions, catalogRange });
 }
-function displayState(devices, prefs, view, now, { quickPicker, focusedIndex, activitySessions, catalogRange, groupIDsOnly }) {
+function displayState(devices, prefs, view, now, { quickPicker, focusedIndex, activitySessions, catalogRange, groupIDsOnly, pickerTap }) {
   const device = focusedIndex !== undefined ? devices[focusedIndex]
     : devices.find(d => d.id === view?.deviceID) ?? devices.find(d => d.receivedAt + (d.onlineWindow ?? ONLINE_WINDOW) > now) ?? devices[0];
   const list = eligibleProviders(device, prefs);
@@ -191,42 +198,79 @@ function displayState(devices, prefs, view, now, { quickPicker, focusedIndex, ac
     options: list.slice(page * 3, page * 3 + 3).map(p => ({ id: p.id, name: p.name })) };
   // An explicit capability prevents an older app from labeling shortcuts as catalog pages.
   if (view?.pickerVersion === 2 && view?.pickerMode !== 'legacy' && device) {
-    Object.assign(state.providerPicker, catalogPicker(device, list, view?.deviceID === device.id ? view : {}, provider, now, quickPicker, catalogRange, groupIDsOnly));
+    Object.assign(state.providerPicker, catalogPicker(device, list, view?.deviceID === device.id ? view : {}, provider, now, quickPicker, catalogRange, groupIDsOnly, pickerTap));
   }
   state.viewRevision = view?.revision ?? 0;
   return state;
 }
-export function navigate(devices, prefs, view, axis, direction, now, { groupID, pickerVersion, quickPicker, catalogRange } = {}) {
-  requireValue(['provider', 'device', 'provider-picker', 'provider-page', 'provider-all', 'provider-back', 'provider-group', 'provider-pin'].includes(axis) && [-1, 1].includes(direction));
-  const current = displayState(devices, prefs, view, now, { quickPicker, catalogRange, groupIDsOnly: true });
+const TOGGLE = 0, PAGE = 1, ALL = 2, BACK = 3, GROUP = 4, PIN = 5;
+const OPEN_QUICK = 0, CLOSE_QUICK = 1, LEGACY_PAGE = 2, CATALOG_ROOT = 3,
+  CATALOG_PARENT = 4, QUICK_PARENT = 5, CHILD_GROUP = 6, ADD_PIN = 7, REMOVE_PIN = 8;
+const pickerAxes = ['provider-picker', 'provider-page', 'provider-all', 'provider-back', 'provider-group', 'provider-pin'];
+const pickerErrors = ['picker_closed', 'group_unavailable', 'provider_unavailable', 'pin_limit'];
+
+// The portable JS entry point and the shipping Wasm module share the same decision interface.
+// Access is 0 when closed, 1 for the legacy pager, and 2 for an open version-2 picker.
+function jsPickerAction(action, access, position, count, direction) {
+  if (action === TOGGLE) return Math.floor(Math.max(0, position - 1) / 3) * 16 + (access ? CLOSE_QUICK : OPEN_QUICK);
+  if (action === PAGE && access) return Math.min(count - 1, Math.max(0, position + direction)) * 16 + LEGACY_PAGE;
+  if (access < 2) return -1;
+  if (action === ALL) return CATALOG_ROOT;
+  if (action === BACK) return position ? CATALOG_PARENT : QUICK_PARENT;
+  if (action === GROUP) return position ? CHILD_GROUP : -2;
+  if (!position) return -3;
+  if (position === 2) return REMOVE_PIN;
+  return count < 3 ? ADD_PIN : -4;
+}
+
+function changePicker(action, decide, current, view, next, devices, prefs, direction, pickerVersion, groupID) {
+  const picker = current.providerPicker;
+  const access = picker.isOpen ? (view?.pickerVersion === 2 ? 2 : 1) : 0;
+  const path = view?.pickerPath ?? [];
+  let position = 0, count = 0, history, pinned;
+  switch (action) {
+    case TOGGLE: position = current.focus.providerIndex; break;
+    case PAGE: position = picker.page; count = picker.pageCount; break;
+    case BACK: if (access === 2) position = Number(Boolean(path.length)); break;
+    case GROUP: if (access === 2) position = Number(picker.groups?.some(group => group.id === groupID) ?? false); break;
+    case PIN:
+      if (access === 2 && next.providerID) {
+        history = historyFor(view, next.deviceID);
+        const allowed = eligibleProviders(devices.find(d => d.id === next.deviceID), prefs);
+        pinned = history.pinned.filter(id => allowed.some(p => p.id === id));
+        position = pinned.includes(next.providerID) ? 2 : 1;
+        count = pinned.length;
+      }
+      break;
+  }
+  // The high bits carry an optional page, the low four bits identify the view edit.
+  // A historical oversized collection can exceed the signed Wasm result.
+  const select = Math.max(position, count) <= 0x07ffffff ? decide : jsPickerAction;
+  const plan = select(action, access, position, count, direction);
+  if (plan < 0) throw new HTTPError(400, pickerErrors[-plan - 1]);
+  const edit = plan % 16, page = Math.floor(plan / 16);
+  if (edit === OPEN_QUICK || edit === CLOSE_QUICK) return { ...next, pickerVersion, pickerOpen: edit === OPEN_QUICK,
+    pickerMode: 'quick', pickerPath: [], pickerPage: page };
+  if (edit === LEGACY_PAGE) return { ...next, pickerOpen: true, pickerMode: 'legacy', pickerPage: page };
+  const opened = { ...next, pickerOpen: true, pickerMode: view.pickerMode, pickerPath: path };
+  if (edit === CATALOG_ROOT) return { ...opened, pickerMode: 'all', pickerPath: [] };
+  if (edit === CATALOG_PARENT || edit === QUICK_PARENT) {
+    return { ...opened, pickerMode: edit === CATALOG_PARENT ? 'all' : 'quick', pickerPath: path.slice(0, -1) };
+  }
+  if (edit === CHILD_GROUP) return { ...opened, pickerMode: 'all', pickerPath: groupID.split('.').map(Number) };
+  opened.providerHistory[next.deviceID] = { recent: history.recent,
+    pinned: edit === ADD_PIN ? [...pinned, next.providerID] : pinned.filter(id => id !== next.providerID) };
+  return opened;
+}
+
+export function navigate(devices, prefs, view, axis, direction, now,
+    { groupID, pickerVersion, quickPicker, catalogRange, pickerAction = jsPickerAction } = {}) {
+  const action = pickerAxes.indexOf(axis);
+  requireValue((axis === 'provider' || axis === 'device' || action >= 0) && [-1, 1].includes(direction));
+  const current = displayState(devices, prefs, view, now, { quickPicker, catalogRange, groupIDsOnly: true, pickerTap: action >= 0 && pickerAction !== jsPickerAction });
   let deviceID = current.focus.deviceID, providerID = current.providers[0]?.id;
   const next = advancedView(devices, view, deviceID, providerID);
-  if (axis === 'provider-picker') {
-    return { ...next, pickerVersion, pickerOpen: !current.providerPicker.isOpen,
-      pickerMode: 'quick', pickerPath: [], pickerPage: Math.floor(Math.max(0, current.focus.providerIndex - 1) / 3) };
-  }
-  if (['provider-all', 'provider-back', 'provider-group', 'provider-pin'].includes(axis)) {
-    requireValue(current.providerPicker.isOpen && view?.pickerVersion === 2, 'picker_closed');
-    const opened = { ...next, pickerOpen: true, pickerMode: view.pickerMode, pickerPath: view.pickerPath ?? [] };
-    if (axis === 'provider-all') return { ...opened, pickerMode: 'all', pickerPath: [] };
-    if (axis === 'provider-back') return { ...opened, pickerMode: opened.pickerPath.length ? 'all' : 'quick', pickerPath: opened.pickerPath.slice(0, -1) };
-    if (axis === 'provider-group') {
-      requireValue(current.providerPicker.groups?.some(group => group.id === groupID), 'group_unavailable');
-      return { ...opened, pickerMode: 'all', pickerPath: groupID.split('.').map(Number) };
-    }
-    requireValue(providerID, 'provider_unavailable');
-    const history = historyFor(view, deviceID), allowed = eligibleProviders(devices.find(d => d.id === deviceID), prefs);
-    const pinned = history.pinned.filter(id => allowed.some(p => p.id === id));
-    requireValue(pinned.includes(providerID) || pinned.length < 3, 'pin_limit');
-    opened.providerHistory[deviceID] = { recent: history.recent,
-      pinned: pinned.includes(providerID) ? pinned.filter(id => id !== providerID) : [...pinned, providerID] };
-    return opened;
-  }
-  if (axis === 'provider-page') {
-    requireValue(current.providerPicker.isOpen, 'picker_closed');
-    return { ...next, pickerOpen: true, pickerMode: 'legacy',
-      pickerPage: Math.min(current.providerPicker.pageCount - 1, Math.max(0, current.providerPicker.page + direction)) };
-  }
+  if (action >= 0) return changePicker(action, pickerAction, current, view, next, devices, prefs, direction, pickerVersion, groupID);
   if (axis === 'device' && devices.length) {
     const index = (current.focus.deviceIndex - 1 + direction + devices.length) % devices.length;
     deviceID = devices[index].id;
