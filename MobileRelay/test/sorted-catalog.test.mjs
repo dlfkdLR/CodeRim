@@ -66,3 +66,17 @@ test('two recurring devices reuse their order and a third replaces the older one
   assert.equal(order('third',list,compare), b);
   assert.equal(dependencies, 2);
 });
+
+test('mixed digit scripts retain the released object sort at every leaf', async () => {
+  const {instance: {exports: wasm}} = await WebAssembly.instantiate(bytes);
+  const engine = wasmCatalogOrder(() => wasm);
+  const collator = new Intl.Collator('en', {numeric:true, sensitivity:'base'});
+  const compare = (a,b) => collator.compare(a.name,b.name) || a.id.localeCompare(b.id);
+  const names = ['ßA\u030a', '001𝟙', '0𝟙', '001ss', 'Åo', 'da1', 'A\u030aØ', 'ö𝟙',
+    'AØ', 'ö＋', 'Øda', 'ßß2', '0ß2', '하나1234', 'Aß', '𝟙ss'];
+  const ids = [2,3,0,1,2,3,4,5,6,0,1,2,3,4,5,6];
+  const list = names.map((name,i) => ({id:'a'+ids[i]+'-'+i, name}));
+  const expected = [...list].sort(compare).map(p => p.id);
+  engine('desk',list,compare);
+  assert.deepEqual(Array.from(engine('desk',list,compare), i => list[i].id), expected);
+});
