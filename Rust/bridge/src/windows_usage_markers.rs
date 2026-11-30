@@ -69,7 +69,7 @@ mod tests {
 
     #[test]
     fn dense_text_keeps_markers_on_both_sides_of_the_search_switch() {
-        for underscores in 29..36 {
+        for underscores in [0, 1, 7, 8, 9, 10, 29, 31, 32, 33, 35] {
             let filler = "_".repeat(underscores);
             for (word, expected) in [
                 ("input_image", IMAGE),
@@ -80,9 +80,14 @@ mod tests {
             ] {
                 let input = format!(r#"{filler}"{word}"{filler}"#);
                 assert_eq!(markers(input.as_bytes()), expected);
+                let late = format!(r#"{filler}{}"{word}""#, "x".repeat(128));
+                assert_eq!(markers(late.as_bytes()), expected);
+                let partial = format!(r#"{filler}{word}"{filler}"{word}x""#);
+                assert_eq!(markers(partial.as_bytes()), 0);
             }
             let all = format!(r#""turn_context"{filler}"input_image"{filler}"task_started""#);
             assert_eq!(markers(all.as_bytes()), IMAGE | CONTEXT | ACCOUNTING);
+            assert_eq!(markers(format!("{filler}t{filler}").as_bytes()), 0);
         }
     }
 
