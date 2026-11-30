@@ -110,7 +110,7 @@ function advancedView(devices, view, deviceID, providerID, remember = false) {
   return { deviceID, providerID, providerHistory: history, pickerVersion: view?.pickerVersion,
     revision: (view?.revision ?? 0) + 1 };
 }
-function catalogPicker(device, list, view, current, now, quickPicker) {
+function catalogPicker(device, list, view, current, now, quickPicker, catalogRange, groupIDsOnly) {
   const history = historyFor(view, device.id);
   const pinned = history.pinned.filter(id => list.some(p => p.id === id));
   const phase = id => {
@@ -133,8 +133,28 @@ function catalogPicker(device, list, view, current, now, quickPicker) {
     return result;
   }
   result.canGoBack = true;
-  let catalog = [...list].sort((a, b) => nameOrder.compare(a.name, b.name) || a.id.localeCompare(b.id));
   const path = view?.pickerPath ?? [];
+  const range = catalogRange?.(list.length, path);
+  const sortByName = () => [...list].sort((a, b) => nameOrder.compare(a.name, b.name) || a.id.localeCompare(b.id));
+  if (range) {
+    if (range.width === 0) {
+      result.options = sortByName().slice(range.start, range.start + range.length).map(option);
+      return result;
+    }
+    // A navigation action only checks group IDs. Sorting display names cannot
+    // change these IDs. Keep the normal collation for unusual restored records.
+    const sorted = groupIDsOnly && list.every(p => typeof p?.id === 'string' && typeof p.name === 'string')
+      ? undefined : sortByName();
+    result.options = [];
+    for (let offset = 0; offset < range.length; offset += range.width) {
+      const id = [...path, result.groups.length].join('.');
+      const count = Math.min(range.width, range.length - offset);
+      const first = range.start + offset;
+      result.groups.push(sorted ? { id, firstName: sorted[first].name, lastName: sorted[first + count - 1].name, count } : { id });
+    }
+    return result;
+  }
+  let catalog = sortByName();
   for (const index of path) {
     if (catalog.length <= 3) break;
     catalog = splitCatalog(catalog)[index] ?? [];
@@ -147,7 +167,10 @@ function catalogPicker(device, list, view, current, now, quickPicker) {
   return result;
 }
 // Each display has one source. Matching provider names never imply matching accounts.
-export function desktopState(devices, prefs, view, now, quickPicker, focusedIndex, activitySessions) {
+export function desktopState(devices, prefs, view, now, quickPicker, focusedIndex, activitySessions, catalogRange) {
+  return displayState(devices, prefs, view, now, { quickPicker, focusedIndex, activitySessions, catalogRange });
+}
+function displayState(devices, prefs, view, now, { quickPicker, focusedIndex, activitySessions, catalogRange, groupIDsOnly }) {
   const device = focusedIndex !== undefined ? devices[focusedIndex]
     : devices.find(d => d.id === view?.deviceID) ?? devices.find(d => d.receivedAt + (d.onlineWindow ?? ONLINE_WINDOW) > now) ?? devices[0];
   const list = eligibleProviders(device, prefs);
@@ -163,14 +186,14 @@ export function desktopState(devices, prefs, view, now, quickPicker, focusedInde
     options: list.slice(page * 3, page * 3 + 3).map(p => ({ id: p.id, name: p.name })) };
   // An explicit capability prevents an older app from labeling shortcuts as catalog pages.
   if (view?.pickerVersion === 2 && view?.pickerMode !== 'legacy' && device) {
-    Object.assign(state.providerPicker, catalogPicker(device, list, view?.deviceID === device.id ? view : {}, provider, now, quickPicker));
+    Object.assign(state.providerPicker, catalogPicker(device, list, view?.deviceID === device.id ? view : {}, provider, now, quickPicker, catalogRange, groupIDsOnly));
   }
   state.viewRevision = view?.revision ?? 0;
   return state;
 }
-export function navigate(devices, prefs, view, axis, direction, now, { groupID, pickerVersion, quickPicker } = {}) {
+export function navigate(devices, prefs, view, axis, direction, now, { groupID, pickerVersion, quickPicker, catalogRange } = {}) {
   requireValue(['provider', 'device', 'provider-picker', 'provider-page', 'provider-all', 'provider-back', 'provider-group', 'provider-pin'].includes(axis) && [-1, 1].includes(direction));
-  const current = desktopState(devices, prefs, view, now, quickPicker);
+  const current = displayState(devices, prefs, view, now, { quickPicker, catalogRange, groupIDsOnly: true });
   let deviceID = current.focus.deviceID, providerID = current.providers[0]?.id;
   const next = advancedView(devices, view, deviceID, providerID);
   if (axis === 'provider-picker') {
@@ -212,8 +235,8 @@ export function navigate(devices, prefs, view, axis, direction, now, { groupID, 
   return advancedView(devices, view, deviceID, providerID, axis === 'provider');
 }
 // Direct selection is tied to the computer and revision the phone actually showed.
-export function selectProvider(devices, prefs, view, providerID, deviceID, now, quickPicker) {
-  const current = desktopState(devices, prefs, view, now, quickPicker);
+export function selectProvider(devices, prefs, view, providerID, deviceID, now, quickPicker, catalogRange) {
+  const current = displayState(devices, prefs, view, now, { quickPicker, catalogRange, groupIDsOnly: true });
   requireValue(typeof providerID === 'string' && deviceID === current.focus.deviceID, 'display_changed');
   const device = devices.find(d => d.id === deviceID);
   requireValue(eligibleProviders(device, prefs).some(p => p.id === providerID), 'provider_unavailable');
@@ -221,11 +244,11 @@ export function selectProvider(devices, prefs, view, providerID, deviceID, now, 
 }
 // Direct computer selection is bound to the phone's view revision by the route. Never accept an
 // arbitrary computer ID from another account, and remember the last service on each computer.
-export function selectDevice(devices, prefs, view, deviceID, now, quickPicker) {
+export function selectDevice(devices, prefs, view, deviceID, now, quickPicker, catalogRange) {
   requireValue(typeof deviceID === 'string' && deviceID.length <= 64, 'device_unavailable');
   const device = devices.find(d => d.id === deviceID);
   requireValue(device, 'device_unavailable');
-  const current = desktopState(devices, prefs, view, now, quickPicker);
+  const current = displayState(devices, prefs, view, now, { quickPicker, catalogRange, groupIDsOnly: true });
   const list = eligibleProviders(device, prefs);
   const recent = historyFor(view, deviceID).recent;
   const providerID = recent.find(id => list.some(p => p.id === id))

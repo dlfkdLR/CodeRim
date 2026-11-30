@@ -1,6 +1,6 @@
 import module from './quick_picker.wasm';
 import { RelayObject as ShippingRelayObject } from '../src/worker.mjs';
-import { lazyExports, wasmQuickPicker } from './picker.mjs';
+import { lazyExports, wasmQuickPicker, wasmCatalogRange } from './picker.mjs';
 import { wasmActivitySessions, wasmSnapshotRead } from './snapshot-read.mjs';
 import { wasmStarterPlan } from './starter.mjs';
 import { wasmBudgetPolicy } from '../src/budget.mjs';
@@ -8,12 +8,14 @@ import { wasmBudgetPolicy } from '../src/budget.mjs';
 export { default } from '../src/worker.mjs';
 const getExports = lazyExports(module);
 const quickPicker = wasmQuickPicker(module, getExports);
+const catalogRange = wasmCatalogRange(getExports);
 const snapshotRead = wasmSnapshotRead(getExports);
 const budgetPolicy = wasmBudgetPolicy(getExports);
 export class RelayObject extends ShippingRelayObject {
   constructor(ctx, env) {
     super(ctx, env, budgetPolicy);
     this.relay.quickPicker = quickPicker;
+    this.relay.catalogRange = catalogRange;
     this.relay.deviceReport = (changed, received, seen, previousWindow, nextWindow, now) => {
       // Unusual legacy values keep the original JavaScript coercion.
       if (typeof received !== 'number' || typeof seen !== 'number' || typeof previousWindow !== 'number') return undefined;

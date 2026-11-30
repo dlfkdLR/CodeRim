@@ -248,10 +248,10 @@ export class Relay {
         if (body.groupID !== undefined) requireValue(body.axis === 'provider-group' && typeof body.groupID === 'string' && body.groupID.length <= 16);
         if (['provider-all', 'provider-back', 'provider-group', 'provider-pin'].includes(body.axis) || body.pickerVersion === 2) requireValue(Number.isSafeInteger(body.expectedRevision));
         const view = body.providerID !== undefined
-          ? selectProvider(devices, freshUser.preferences, previous, body.providerID, body.deviceID, this.now(), this.quickPicker)
+          ? selectProvider(devices, freshUser.preferences, previous, body.providerID, body.deviceID, this.now(), this.quickPicker, this.catalogRange)
           : body.axis === 'device-select'
-            ? selectDevice(devices, freshUser.preferences, previous, body.deviceID, this.now(), this.quickPicker)
-            : navigate(devices, freshUser.preferences, previous, body.axis, body.direction, this.now(), { groupID: body.groupID, pickerVersion: body.pickerVersion, quickPicker: this.quickPicker });
+            ? selectDevice(devices, freshUser.preferences, previous, body.deviceID, this.now(), this.quickPicker, this.catalogRange)
+            : navigate(devices, freshUser.preferences, previous, body.axis, body.direction, this.now(), { groupID: body.groupID, pickerVersion: body.pickerVersion, quickPicker: this.quickPicker, catalogRange: this.catalogRange });
         store.saveView(session.hash, view);
         // The relay's own bookkeeping for the new screen (its idle clock, its next wake) follows now.
         this.later(() => this.tick(session.owner));
@@ -449,7 +449,7 @@ export class Relay {
     // Pushes and foreground reads use the same account-local device rows. Compute this at the start
     // of each synchronous state read, including when two queued activity updates run far apart.
     const projection = context ? context.projection : this.snapshotRead?.(devices, view, user.dataFloor ?? 0, now);
-    const state = desktopState(devices, user.preferences, view, now, this.quickPicker, projection?.focused, this.activitySessions);
+    const state = desktopState(devices, user.preferences, view, now, this.quickPicker, projection?.focused, this.activitySessions, this.catalogRange);
     // Orders answers that share a view revision: a stored sequence that grows with every content change
     // from any of the account's computers, survives restarts and never repeats for different content.
     state.dataVersion = projection ? projection.dataVersion : this.contentSequence(owner);
@@ -484,13 +484,13 @@ export class Relay {
     for (const { session } of sessions) {
       const view = this.store.view(session);
       // `context` names a computer when only phones showing that computer are affected.
-      const affected = context === true || (context && desktopState(devices, prefs, view, this.now(), this.quickPicker).focus.deviceID === context);
+      const affected = context === true || (context && desktopState(devices, prefs, view, this.now(), this.quickPicker, undefined, undefined, this.catalogRange).focus.deviceID === context);
       if (affected) {
         this.store.saveView(session, { ...view, pickerOpen: false, pickerPage: undefined, pickerPath: undefined, revision: (view.revision ?? 0) + 1 });
         continue;
       }
       if (!view.pickerOpen) continue;
-      const state = desktopState(this.devices(owner, this.now()), this.store.user(owner).preferences, view, this.now(), this.quickPicker);
+      const state = desktopState(this.devices(owner, this.now()), this.store.user(owner).preferences, view, this.now(), this.quickPicker, undefined, undefined, this.catalogRange);
       if (reset || (deviceID !== null && view.deviceID === deviceID) || !state.providerPicker.isOpen) {
         this.store.saveView(session, { ...view, pickerOpen: false, pickerPage: undefined, pickerPath: undefined, revision: (view.revision ?? 0) + 1 });
       }

@@ -39,3 +39,22 @@ export function wasmQuickPicker(module, getExports = lazyExports(module)) {
     return options;
   };
 }
+
+// Encode bounded group ordinals in low-to-high order. Older persisted paths
+// with JS property keys still use the original array lookup and coercion.
+export function wasmCatalogRange(getExports) {
+  let locate;
+  return (count, path) => {
+    if (count > 100 || !Array.isArray(path) || path.length > 8) return undefined;
+    let packed = 0;
+    for (let i = 0; i < path.length; i++) {
+      const index = path[i];
+      if (!Number.isInteger(index) || index < 0 || index > 2) return undefined;
+      packed |= (index + 1) << (i * 2);
+    }
+    locate ??= getExports().catalog_range;
+    const result = locate(count, packed) >>> 0;
+    if (result === 0xffffffff) return undefined;
+    return { start: result & 127, length: (result >>> 7) & 127, width: result >>> 14 };
+  };
+}
