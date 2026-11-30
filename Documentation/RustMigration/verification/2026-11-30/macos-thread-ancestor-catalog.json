@@ -1,0 +1,293 @@
+{
+  "reference": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "723c2acf9c67367199b60925813bd2dc7fc50510",
+  "product": "4c5e9a744b87bc300bacf78dbef8d2996305f2a6",
+  "tests": "3b33c1283a7208d4f403f14ef192082d9ec2f77d",
+  "scope": "The local Codex thread catalog reads each missing-parent frontier in ordered SQLite batches of 128 and finalizes their statements before resolving any titles. Rust borrows ordinary unescaped spawn metadata. Foundation retains unusual JSON spellings, UUID interpretation and title cleanup. The breadth-first 64-level limit, Swift string identity and cycle handling are preserved.",
+  "actualThreadCatalog": {
+    "builds": 8,
+    "architectures": [
+      "x86_64",
+      "arm64"
+    ],
+    "ordinaryStatesPerDriver": 258,
+    "ordinaryRowsPerDriver": 1584,
+    "ancestorStatesPerDriver": 78,
+    "ancestorRowsPerDriver": 6576,
+    "publicFieldsPerRow": 16,
+    "encodings": [
+      "UTF-8",
+      "UTF-16LE",
+      "UTF-16BE"
+    ],
+    "conditions": "127/128/129 and 255/256/257 frontiers, archived chains, cycles, raw SQLite NULL and blobs, canonical Unicode, UUIDs followed by escaped NUL, near the 8 KiB limit, duplicate and unknown keys, partial/faulted JSON, real WAL state, rollback and externally changed titles. Existing repository differential also returned the same 14,705 rows in 280 queries on each architecture."
+  },
+  "directABI": "ASan/UBSan C readers used 387 synthetic rows on each architecture. On the first finalized batch a separate WAL writer changed six names. Later batches saw new values. Failure on row 145 retained its prefix and all later batches, and a caller-owned transaction retained its snapshot until rollback. Nested JSON, scalars, invalid dimensions and pointer spans were checked directly.",
+  "peer": {
+    "receiptSHA256": "428594da222bd195f803badb4caa29e907c140279b5bd82742be181686a68b2d",
+    "states": 40,
+    "rowsPerVersion": 3760,
+    "parentLinksPerVersion": 3701,
+    "dataIntegrity": "Logical state.sqlite/desktop.sqlite plus fixture rollout bytes checked before/after each set of eight reads; explicit writer transactions owned by the fixture.",
+    "scope": "Cancellation set inside Swift Task before sync CodexStore.threads. Public returns catalog from already-cancelled task and falls back on four attachment-derived parent titles. Matching candidate/previous/source fallback on both ISAs. OS Intel hardware and active real user profiles excluded."
+  },
+  "performance": {
+    "method": "Thirteen alternating paired CPU samples on the complete CodexStore.threads call, separately for each architecture and generated catalog. Ratios compare the final candidate to the preceding integrated version.",
+    "rows": [
+      {
+        "case": "ordinary",
+        "visible": 0,
+        "arch": "arm64",
+        "readsPerPair": 65,
+        "pairs": 13,
+        "ratio": 1.0005356186395287,
+        "medianUs": [
+          442.96923076923076,
+          440.3076923076923
+        ]
+      },
+      {
+        "case": "ordinary",
+        "visible": 0,
+        "arch": "x86_64",
+        "readsPerPair": 65,
+        "pairs": 13,
+        "ratio": 1.0036518370328031,
+        "medianUs": [
+          516.5384615384615,
+          515.276923076923
+        ]
+      },
+      {
+        "case": "ordinary",
+        "visible": 1,
+        "arch": "arm64",
+        "readsPerPair": 60,
+        "pairs": 13,
+        "ratio": 0.9887538909529069,
+        "medianUs": [
+          498.6166666666667,
+          492.35
+        ]
+      },
+      {
+        "case": "ordinary",
+        "visible": 1,
+        "arch": "x86_64",
+        "readsPerPair": 60,
+        "pairs": 13,
+        "ratio": 1.0316785985891486,
+        "medianUs": [
+          635.55,
+          681.8666666666667
+        ]
+      },
+      {
+        "case": "ordinary",
+        "visible": 64,
+        "arch": "arm64",
+        "readsPerPair": 18,
+        "pairs": 13,
+        "ratio": 1.0239006298934479,
+        "medianUs": [
+          1006.5555555555555,
+          1017.0555555555555
+        ]
+      },
+      {
+        "case": "ordinary",
+        "visible": 64,
+        "arch": "x86_64",
+        "readsPerPair": 18,
+        "pairs": 13,
+        "ratio": 0.9726504457652303,
+        "medianUs": [
+          1293.4444444444446,
+          1285.2222222222222
+        ]
+      },
+      {
+        "case": "known",
+        "visible": 64,
+        "arch": "arm64",
+        "readsPerPair": 12,
+        "pairs": 13,
+        "ratio": 0.7304604486422668,
+        "medianUs": [
+          1483.8333333333333,
+          1083.8333333333333
+        ]
+      },
+      {
+        "case": "known",
+        "visible": 64,
+        "arch": "x86_64",
+        "readsPerPair": 12,
+        "pairs": 13,
+        "ratio": 0.6782002969053329,
+        "medianUs": [
+          2276.5,
+          1488.25
+        ]
+      },
+      {
+        "case": "fallback",
+        "visible": 64,
+        "arch": "arm64",
+        "readsPerPair": 12,
+        "pairs": 13,
+        "ratio": 0.8007612703699297,
+        "medianUs": [
+          1444.0,
+          1158.4166666666667
+        ]
+      },
+      {
+        "case": "fallback",
+        "visible": 64,
+        "arch": "x86_64",
+        "readsPerPair": 12,
+        "pairs": 13,
+        "ratio": 0.760268857356236,
+        "medianUs": [
+          2161.6666666666665,
+          1637.4166666666667
+        ]
+      },
+      {
+        "case": "archived",
+        "visible": 1,
+        "arch": "arm64",
+        "readsPerPair": 45,
+        "pairs": 13,
+        "ratio": 0.9640076522667617,
+        "medianUs": [
+          496.1333333333333,
+          481.4222222222223
+        ]
+      },
+      {
+        "case": "archived",
+        "visible": 1,
+        "arch": "x86_64",
+        "readsPerPair": 45,
+        "pairs": 13,
+        "ratio": 0.9374851679831848,
+        "medianUs": [
+          752.4666666666666,
+          682.1111111111111
+        ]
+      },
+      {
+        "case": "archived",
+        "visible": 64,
+        "arch": "arm64",
+        "readsPerPair": 10,
+        "pairs": 13,
+        "ratio": 0.6838785389467508,
+        "medianUs": [
+          2787.7,
+          1913.4
+        ]
+      },
+      {
+        "case": "archived",
+        "visible": 64,
+        "arch": "x86_64",
+        "readsPerPair": 10,
+        "pairs": 13,
+        "ratio": 0.6994784616609603,
+        "medianUs": [
+          4808.3,
+          3269.7
+        ]
+      },
+      {
+        "case": "archived",
+        "visible": 257,
+        "arch": "arm64",
+        "readsPerPair": 3,
+        "pairs": 13,
+        "ratio": 0.6231656349181409,
+        "medianUs": [
+          11522.0,
+          6807.0
+        ]
+      },
+      {
+        "case": "archived",
+        "visible": 257,
+        "arch": "x86_64",
+        "readsPerPair": 3,
+        "pairs": 13,
+        "ratio": 0.6067555493263723,
+        "medianUs": [
+          19871.333333333332,
+          11544.333333333334
+        ]
+      },
+      {
+        "case": "archived",
+        "visible": 1024,
+        "arch": "arm64",
+        "readsPerPair": 1,
+        "pairs": 13,
+        "ratio": 0.634686522994678,
+        "medianUs": [
+          40606.0,
+          26566.0
+        ]
+      },
+      {
+        "case": "archived",
+        "visible": 1024,
+        "arch": "x86_64",
+        "readsPerPair": 1,
+        "pairs": 13,
+        "ratio": 0.6140443878993498,
+        "medianUs": [
+          67457.0,
+          41378.0
+        ]
+      }
+    ],
+    "limits": "Ordinary catalogs with no agent work ranged from approximately -2.7% to +3.2% CPU. In a first candidate, unknown scalar metadata added 7\u201313%; the final reader handles unrecognized flat scalar fields and delegates structured and nonintegral variants to Foundation. These measurements cover an individual read on Apple Silicon and Rosetta, without a physical Intel machine or whole-app power measurement."
+  },
+  "package": {
+    "integratedProduct": "24405aa636171cc82e0452938595e0f4a5549623",
+    "integratedTest": "fc3370f5895c9186e244dc338e1dac2fbb93a37e",
+    "binarySHA256": "048b731823981699bc473bfe08008388026c27b85e8cc08846e268620a67d38d",
+    "binaryBytes": 57295680,
+    "architectures": [
+      "x86_64",
+      "arm64"
+    ],
+    "adHocDeepStrict": true,
+    "normalXCTest": "CodexActivityTests/testArchivedParentWithNulSuffixRetainsTheOriginalNavigationID passed. Eight public, preceding, candidate and fallback source test binaries also passed."
+  },
+  "formal": {
+    "run": "run-1be250d9c0384ca88c839355d01a2028",
+    "packetDigest": "1d4e0b760dc2180905c70202eaab7505b023f4f934b4ae0019fc7745f71c9156",
+    "verdict": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "evidenceSHA256": {
+    "ancestry.json": "a5ac3f4afbb9484d9c54dce9c6290f74cfc7613ec7ce5106f6779dbd61fb4d68",
+    "actual.json": "b70082fa88353d701760442f1469e96640b1649eeaf659389de72c7e0c92df4d",
+    "project-arm64.log": "cc929665c820ef90b4340ea0909d66f94863fe2ac9635d0fa95e00b0c8adce10",
+    "project-x86_64.log": "d1ca98ba7cd6a45e715bd877fcc5a15aee7e85e7ced674b80fc4281d4614d8a9",
+    "bounds-arm64.log": "7b8d52a95fc04799ca06c572c2ebaee92bb38cb4efd7bb9944b4eb9b72f1882b",
+    "bounds-x86_64.log": "cfecbec3f5cec125c0749975f1e71dcbc9a1cfb02bf2a8b4fb0f5878f7e86fe7",
+    "unit.log": "625d817f43d2dd65b38929c59603b99684d7c3790ba338448733b81a8ac23f4d",
+    "clippy.log": "705b73bcf9e636da60e0e20e8badad4ba8d59b8fbdc27e9f3614fe48db66fd4b",
+    "bench.json": "b5a168220e0fda6c3c6876f284f1bc6e30b6da1c2b249ece27b22561a1624c84",
+    "independent.json": "428594da222bd195f803badb4caa29e907c140279b5bd82742be181686a68b2d",
+    "integrated-test.log": "bea3bb97b9d1a9aaf9900ea7f0e01d53d63ffce18e1c5dc12b3a65dc5ae36377",
+    "integrated-package.log": "de92e3761e3a47b94bb6973d65a5fd52c0f76337f0b4b8f1d6be30d4b13204d2",
+    "gate.json": "f3e78eb34ccc65d065c7ebfaca145bac8342fc13c28556bd2b1f77a64b339698"
+  }
+}
