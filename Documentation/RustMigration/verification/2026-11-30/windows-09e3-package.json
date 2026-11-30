@@ -1,0 +1,82 @@
+{
+  "run": 46329358800,
+  "candidate": "09e3fbce834bae2a82521e0ff7d8cbf49ee0f686",
+  "x64": {
+    "job": 141555344925,
+    "provenance": "GitHub check run annotation",
+    "annotation": "The hosted runner lost communication with the server. Anything in your workflow that terminates the runner process, starves it for CPU/Memory, or blocks its network access can cause this error.",
+    "annotationSha256": "ead8d4e3120691b63f4b4db12448f50c6ad317bac014ee353a488b752e497b8c",
+    "logEndpoint": "404 BlobNotFound",
+    "result": "MSI install and rollback unverified at this SHA"
+  },
+  "arm64": {
+    "job": 141555345026,
+    "archive": {
+      "id": 15337917053,
+      "name": "windows-arm64-migration-installation",
+      "digest": "sha256:9b551c35e3eecf3c4a2c15ece19d8c0524bbdceb4ea1516120fa300c6aeea959",
+      "size_in_bytes": 9315164
+    },
+    "packageMsi": {
+      "name": "CodeRim-Windows-2.1.41-arm64-Setup.msi",
+      "bytes": 133656576,
+      "sha256": "06be16845c824cb3b7433282cd8430e59ec5fba1da00709da3fb8092feb04e8a"
+    },
+    "publishedMsiSha256": "393302b1f679fdf1bf82147906c39eb4a045b2a70ed6b7cbb126cb0b0a401073",
+    "footprint": {
+      "candidateMsiBytes": 133656576,
+      "published": {
+        "files": 18,
+        "bytes": 213780552.0,
+        "publicCliBytes": 94323542
+      },
+      "candidate": {
+        "files": 22,
+        "bytes": 209811254.0,
+        "publicCliBytes": 453120
+      },
+      "publishedMsiBytes": 135503872
+    },
+    "candidatePhases": [
+      "signed-legacy-installation-rejected-before-write",
+      "initial-msi-install",
+      "injected-upgrade-failure-restores-binaries-registration-path-shortcut",
+      "installed-rust-cli-and-owned-compatibility-host",
+      "upgrade-current-version",
+      "downgrade-refused-without-changes",
+      "installed-native-ui-and-pinned-worker",
+      "uninstall-preserves-user-data-and-unrelated-path",
+      "portable-migration-failure-restores-files-path-shortcut",
+      "portable-migration-and-repair-keep-one-cli-path",
+      "portable-migration-uninstall-preserves-data-and-unrelated-path",
+      "public-2.1.11-msi-reproduces-duplicate-portable-path",
+      "public-2.1.11-failed-upgrade-restores-installation",
+      "public-2.1.11-upgrade-replaces-all-candidate-binaries",
+      "public-upgrade-uninstall-preserves-user-data-and-path"
+    ],
+    "releasedUpgradePhases": [
+      "published-installed-and-profile-read",
+      "failed-upgrade-restored-public-registration-binaries-and-profile",
+      "upgraded-candidate-loaded-preserved-profile",
+      "direct-downgrade-refused-with-data-intact",
+      "published-msi-reinstalled-and-profile-read",
+      "published-uninstalled-and-data-preserved"
+    ],
+    "installedCliCases": [
+      "writer",
+      "utcEpoch",
+      "utcFraction",
+      "typedLocalWallClock",
+      "rootExtension",
+      "creditHistory",
+      "quotaText",
+      "exactBoundaries"
+    ],
+    "installedOracleSha256": "e4c865c960ece0ca2dda6ea2b2f04c56c9ad27d7103110cdea828f10fcb6dad4",
+    "installedRustSha256": "6f702b306018be89c6963979c1cd7090c1f861d99c5944be93605e997221b277"
+  },
+  "nextVerifiedRuns": {
+    "e2b2d4ac": 46330294681,
+    "db154594": 46332286625
+  }
+}
