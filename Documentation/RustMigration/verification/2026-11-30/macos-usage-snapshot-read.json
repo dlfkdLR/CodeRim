@@ -1,0 +1,503 @@
+{
+  "surface": "macOS current local usage totals read by the status menu, Settings, and cached/refresh collector requests.",
+  "publicSource": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previousMigration": "c7eada969001c6567eb9842f9e48cabf505ab736",
+  "product": "1dda33216dd7817f4ab450cf0b66d7370f5454fa",
+  "finalReviewedSource": "195beacc8e645b7b5fe72837166502e4592473f0",
+  "qa": [
+    "17ff0c67ae1b829a57c0c3d95c3384a54382c1ef",
+    "195beacc8e645b7b5fe72837166502e4592473f0"
+  ],
+  "runtime": "Foundation resolves the selected time zone and week start. Rust begins the deferred read on the actor-owned SQLite connection, reads local and external revisions, controls cache reuse and future-event expiration, computes four period totals, null/overflow semantics, last update, current and historical quality, then commits before publishing the result. SQLite supplies the existing transaction and locking behavior. The original Swift quality queries still handle restored or unusual schema objects inside the same transaction when the combined query declines them.",
+  "maintenance": "The migration shares the existing period fold and restored-schema quality queries. The reader adds a C ABI, snapshot cache and SQL transaction implementation; the Swift-only build still contains its own reader. The evidence measures runtime and compatibility for this operation. Long-term maintenance cost was not measured.",
+  "normalCommand": "Scripts/rust_migration/apple.py check includes the usage-snapshot-read executable comparison on the native runner architecture.",
+  "direct": {
+    "platforms": [
+      "Apple Silicon arm64",
+      "x86_64 under Rosetta on Apple Silicon"
+    ],
+    "threeWay": {
+      "arm64": {
+        "calls": 383,
+        "sqlErrors": 3,
+        "fullOutputSha256": "1d43d317a1bf6d98cbe54c74cef2c1d8846abaabad3eb1362e36d9187d84cf2c"
+      },
+      "x86_64": {
+        "calls": 383,
+        "sqlErrors": 3,
+        "fullOutputSha256": "1d43d317a1bf6d98cbe54c74cef2c1d8846abaabad3eb1362e36d9187d84cf2c"
+      }
+    },
+    "releaseAndCandidateOnNormalEntry": {
+      "arm": [
+        {
+          "calls": 383,
+          "sqlErrors": 3,
+          "fullOutputSha256": "1d43d317a1bf6d98cbe54c74cef2c1d8846abaabad3eb1362e36d9187d84cf2c"
+        },
+        {
+          "public": {
+            "reads": 160,
+            "writerCommits": 185,
+            "observed": [
+              [
+                24005,
+                "exact",
+                "no"
+              ],
+              [
+                24023,
+                "partial",
+                "yes"
+              ]
+            ]
+          },
+          "candidate": {
+            "reads": 160,
+            "writerCommits": 78,
+            "observed": [
+              [
+                24005,
+                "exact",
+                "no"
+              ],
+              [
+                24023,
+                "partial",
+                "yes"
+              ]
+            ]
+          }
+        }
+      ],
+      "x86": [
+        {
+          "calls": 383,
+          "sqlErrors": 3,
+          "fullOutputSha256": "1d43d317a1bf6d98cbe54c74cef2c1d8846abaabad3eb1362e36d9187d84cf2c"
+        },
+        {
+          "public": {
+            "reads": 160,
+            "writerCommits": 242,
+            "observed": [
+              [
+                24005,
+                "exact",
+                "no"
+              ],
+              [
+                24023,
+                "partial",
+                "yes"
+              ]
+            ]
+          },
+          "candidate": {
+            "reads": 160,
+            "writerCommits": 98,
+            "observed": [
+              [
+                24005,
+                "exact",
+                "no"
+              ],
+              [
+                24023,
+                "partial",
+                "yes"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "existingQuality": {
+      "arm": "arm64 350 matching full usageSnapshot observations",
+      "x86": "x86_64 350 matching full usageSnapshot observations"
+    },
+    "wal": {
+      "arm64": {
+        "public": {
+          "reads": 160,
+          "writerCommits": 228,
+          "observed": [
+            [
+              24005,
+              "exact",
+              "no"
+            ],
+            [
+              24023,
+              "partial",
+              "yes"
+            ]
+          ]
+        },
+        "prior": {
+          "reads": 160,
+          "writerCommits": 82,
+          "observed": [
+            [
+              24005,
+              "exact",
+              "no"
+            ],
+            [
+              24023,
+              "partial",
+              "yes"
+            ]
+          ]
+        },
+        "candidate": {
+          "reads": 160,
+          "writerCommits": 75,
+          "observed": [
+            [
+              24005,
+              "exact",
+              "no"
+            ],
+            [
+              24023,
+              "partial",
+              "yes"
+            ]
+          ]
+        }
+      },
+      "x86_64": {
+        "public": {
+          "reads": 160,
+          "writerCommits": 305,
+          "observed": [
+            [
+              24005,
+              "exact",
+              "no"
+            ],
+            [
+              24023,
+              "partial",
+              "yes"
+            ]
+          ]
+        },
+        "prior": {
+          "reads": 160,
+          "writerCommits": 153,
+          "observed": [
+            [
+              24005,
+              "exact",
+              "no"
+            ],
+            [
+              24023,
+              "partial",
+              "yes"
+            ]
+          ]
+        },
+        "candidate": {
+          "reads": 160,
+          "writerCommits": 129,
+          "observed": [
+            [
+              24005,
+              "exact",
+              "no"
+            ],
+            [
+              24023,
+              "partial",
+              "yes"
+            ]
+          ]
+        }
+      }
+    },
+    "comparison": "Compared exact weekly/monthly/day/all-time input, cached, nullable write, and output counts, quality flags, Foundation date bits, error descriptions and subsequent recovery. Checked same-actor commits/clear, external transactions, time moving backward/through future records, DST and calendar changes, missing tables, negative values and aggregate overflow."
+  },
+  "failureRecovery": {
+    "localSystemSQLiteBothArchitectures": "commit denial, nested caller, authorizer invalidation, fallback flags/error, interrupt, retry, close all passed",
+    "scope": "Caller-owned nested transaction remains active after a failed BEGIN. Denied COMMIT or PRAGMA, interrupted row scan and host fallback failure roll back the new read and allow a retry. The reader releases its cached statement before closing the database."
+  },
+  "independent": {
+    "receiptSha256": "72fdbdeaf5a839a01364907f067514f64d0e49b34b59441fcf9d37346f8ac4c0",
+    "method": "Independently generated 131 valid SQLite events. Each actual public/prior/candidate UsageDatabase actor ran against its own new profile. A separate SQLite connection held open 21 write transactions with inner savepoints while the live reader polled. Two live restores from SQLite online-backup, three process restarts, external schema rename/error/recovery, index creation/removal, VACUUM, actor-owned writes, 6 time zones and seven historical/calendar boundaries. Checked every total, nullable write counter, flags, timestamp bits and error text, retained SQL counts and integrity after reading. Native arm64 and translated x86_64.",
+    "snapshotReadsPerHost": 518,
+    "sixHostDigest": "e56d1576a46e09b32cf26d196599926a2d2f8b560c865c4ec34b8158513e1411",
+    "profiles": [
+      "arm64-public",
+      "arm64-prior",
+      "arm64-candidate",
+      "x86_64-public",
+      "x86_64-prior",
+      "x86_64-candidate"
+    ]
+  },
+  "packagedApplication": {
+    "publicExecutableSha256": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+    "published": {
+      "appCompletedRefresh": "refresh_completed quality=exact sources=1 processed_bytes=1267",
+      "userVersion": 18,
+      "sourcePositions": [
+        1267
+      ],
+      "sqliteIntegrity": "ok",
+      "expectedAndObservedPeriodInput": [
+        7,
+        7,
+        49,
+        86
+      ],
+      "snapshot": [
+        "7,0,_,0",
+        "7,0,_,0",
+        "49,0,_,0",
+        "86,0,_,0",
+        "exact",
+        "no",
+        "4740142530237274924"
+      ],
+      "eventRows": 4
+    },
+    "candidateExecutableSha256": "4a905f508949310144e86d89fa09f7102dd17a60bb78854af4eb4e4398542d2c",
+    "candidateUpgrade": {
+      "appCompletedRefresh": "refresh_completed quality=partial sources=1 processed_bytes=294",
+      "userVersion": 18,
+      "sourcePositions": [
+        1561
+      ],
+      "sqliteIntegrity": "ok",
+      "expectedAndObservedPeriodInput": [
+        18,
+        18,
+        60,
+        97
+      ],
+      "snapshot": [
+        "18,0,_,0",
+        "18,0,_,0",
+        "60,0,_,0",
+        "97,0,_,0",
+        "partial",
+        "yes",
+        "4740142530245663532"
+      ],
+      "eventRows": 5
+    },
+    "publishedDowngrade": {
+      "appCompletedRefresh": "refresh_completed quality=exact sources=1 processed_bytes=295",
+      "userVersion": 18,
+      "sourcePositions": [
+        1856
+      ],
+      "sqliteIntegrity": "ok",
+      "expectedAndObservedPeriodInput": [
+        47,
+        47,
+        89,
+        126
+      ],
+      "snapshot": [
+        "47,0,_,0",
+        "47,0,_,0",
+        "89,0,_,0",
+        "126,0,_,0",
+        "exact",
+        "no",
+        "4740142530254052140"
+      ],
+      "eventRows": 6
+    },
+    "candidateReplayFromPublicBackup": {
+      "appCompletedRefresh": "refresh_completed quality=exact sources=1 processed_bytes=589",
+      "userVersion": 18,
+      "sourcePositions": [
+        1856
+      ],
+      "sqliteIntegrity": "ok",
+      "expectedAndObservedPeriodInput": [
+        47,
+        47,
+        89,
+        126
+      ],
+      "snapshot": [
+        "47,0,_,0",
+        "47,0,_,0",
+        "89,0,_,0",
+        "126,0,_,0",
+        "exact",
+        "no",
+        "4740142530254052140"
+      ],
+      "eventRows": 6
+    },
+    "signing": "Both disposable bundles passed codesign --deep --strict. The candidate is a locally ad-hoc signed Universal app. Both slices of the candidate export cr_read_usage_snapshot.",
+    "observation": "Actual app diagnostics reported completion with the recorded quality and source count. The public and candidate SQLite actors reopened the resulting local database and agreed on all four period counts. The fixture pre-created its diagnostic log under an isolated home and blocked personal home access, network and subprocesses. No companion export path or production data was examined."
+  },
+  "performance": {
+    "method": "One Apple Silicon host, nine rotating public/prior/candidate rounds against identical 18,000-row profiles. Wall and process CPU in microseconds per real SQLiteDatabase.usageSnapshot call, including calendar bounds and the Swift actor hop. The warm workload repeated 2,000 times, advancing 70 times, dormant 22 times and active uncached 21 times. Other local jobs may affect the machine. These figures describe these queries.",
+    "microseconds": {
+      "arm64": {
+        "cache hit": {
+          "public": {
+            "wall": 14.84,
+            "cpu": 14.15
+          },
+          "prior": {
+            "wall": 13.32,
+            "cpu": 12.7
+          },
+          "candidate": {
+            "wall": 12.73,
+            "cpu": 12.09
+          }
+        },
+        "advancing into events": {
+          "public": {
+            "wall": 394.74,
+            "cpu": 379.39
+          },
+          "prior": {
+            "wall": 160.37,
+            "cpu": 154.06
+          },
+          "candidate": {
+            "wall": 156.7,
+            "cpu": 149.16
+          }
+        },
+        "cold dormant history": {
+          "public": {
+            "wall": 1513.05,
+            "cpu": 1451.5
+          },
+          "prior": {
+            "wall": 1519.77,
+            "cpu": 1463.86
+          },
+          "candidate": {
+            "wall": 1350.01,
+            "cpu": 1298.64
+          }
+        },
+        "active uncached": {
+          "public": {
+            "wall": 5385.83,
+            "cpu": 5170.05
+          },
+          "prior": {
+            "wall": 1846.32,
+            "cpu": 1783.48
+          },
+          "candidate": {
+            "wall": 1840.54,
+            "cpu": 1778.33
+          }
+        }
+      },
+      "x86_64": {
+        "cache hit": {
+          "public": {
+            "wall": 29.1,
+            "cpu": 28.13
+          },
+          "prior": {
+            "wall": 26.42,
+            "cpu": 25.47
+          },
+          "candidate": {
+            "wall": 25.72,
+            "cpu": 25.04
+          }
+        },
+        "advancing into events": {
+          "public": {
+            "wall": 593.63,
+            "cpu": 569.21
+          },
+          "prior": {
+            "wall": 237.1,
+            "cpu": 228.26
+          },
+          "candidate": {
+            "wall": 231.68,
+            "cpu": 224.07
+          }
+        },
+        "cold dormant history": {
+          "public": {
+            "wall": 2306.05,
+            "cpu": 2214.5
+          },
+          "prior": {
+            "wall": 2394.86,
+            "cpu": 2291.77
+          },
+          "candidate": {
+            "wall": 2041.78,
+            "cpu": 1963.45
+          }
+        },
+        "active uncached": {
+          "public": {
+            "wall": 6919.05,
+            "cpu": 6854.67
+          },
+          "prior": {
+            "wall": 2560.12,
+            "cpu": 2523.05
+          },
+          "candidate": {
+            "wall": 2470.59,
+            "cpu": 2453.76
+          }
+        }
+      }
+    }
+  },
+  "harness": {
+    "run": "run-9264a67dea304ffb86c0bd627644b3c4",
+    "packetDigest": "68799322ac2845044336138ce62b46b885978f77334ff33e6d83a54712181a2c",
+    "worker": "PASS",
+    "decision": "INCONCLUSIVE",
+    "missingEvidence": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ],
+    "import": {
+      "error": "Operator review requires an interactive terminal; a worker JSON/flag cannot attest it",
+      "decision": "INCONCLUSIVE"
+    }
+  },
+  "staticChecks": {
+    "rustfmt": "passed",
+    "clippy": "passed with warnings denied",
+    "rustBridgeUnitTests": "95",
+    "gitDiffCheck": "passed"
+  },
+  "artifactSha256": {
+    "arm64-compare.json": "3c56eff4b50bc6986735186ff0b7e2b1b06cfcbf2f55f7ecbb2c61a5993cf686",
+    "x86_64-compare.json": "3c56eff4b50bc6986735186ff0b7e2b1b06cfcbf2f55f7ecbb2c61a5993cf686",
+    "arm64-bench.json": "1c8f8e9c90c8f50856bcbd8571036e28123f4000bb9176681695c2676f38ce6b",
+    "x86_64-bench.json": "979af1e3c16a23661032bc1345c04e22139db76455fd0f1d587c864be2d821d6",
+    "normal-arm.log": "b98500c16ee05e0b386df34f178e7053079a7e1b05c05ea5a585a281d2e7d244",
+    "normal-x86.log": "1f1e8146e8506e8611eb415cf33eb2d71431ff3671ab5fd607f3a9967e2a394b",
+    "quality-arm.log": "547fc53d92fbd7cc3cc389eab3cc1fef898abfb12b82160c5e3d428a9dc99726",
+    "quality-x86.log": "ba9bb9cbb66e156e419182b1f8fb20072511b048abc95adaaf470a80aca657ef",
+    "wal.json": "627c986c79be65a36779c5fbc312d02fc63ae367a7d67c624cabfa1d5defbff4",
+    "raw.c": "07a93599611a5d012466010c08bbd13ad267414eff9a5f242cd4f289a1477e05",
+    "raw-arm64.log": "6bd2e05c46d186ed4890331353d06f63fc65a561052b952cd8837b20cbefe651",
+    "raw-x86_64.log": "6bd2e05c46d186ed4890331353d06f63fc65a561052b952cd8837b20cbefe651",
+    "independent.json": "72fdbdeaf5a839a01364907f067514f64d0e49b34b59441fcf9d37346f8ac4c0",
+    "packet.json": "cd9eeef1ffe680d865e7e02343787f3c25bdbdf37db8b924ff55dfd9195bb73c",
+    "gate.json": "207d5dce41b4e3317580c5dd67b151f35402f4e8882cd2ecc246ab984fad1999",
+    "packaged-read.json": "0a3ff20a965dd63e0087cca19c93ce2d6705b38a85ed275cd12906ffd7a75f4b"
+  }
+}
