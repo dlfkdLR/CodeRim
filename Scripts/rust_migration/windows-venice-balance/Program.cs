@@ -7,6 +7,8 @@ using CodeRim.Core.Domain;
 using CodeRim.Core.Providers;
 
 var json = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+var id = args.FirstOrDefault() ?? "venice";
+var expectedKey = id switch { "venice" => "VENICE_API_KEY", "synthetic" => "SYNTHETIC_API_KEY", _ => throw new ArgumentException() };
 string? line;
 while ((line = Console.ReadLine()) != null)
 {
@@ -18,7 +20,7 @@ while ((line = Console.ReadLine()) != null)
     var keyIndex = 0;
     string? Setting(string name)
     {
-        if (name != "VENICE_API_KEY") throw new InvalidOperationException();
+        if (name != expectedKey) throw new InvalidOperationException();
         var keys = input.Keys ?? ["fixture"];
         return keys[Math.Min(keyIndex++, keys.Length - 1)];
     }
@@ -29,8 +31,8 @@ while ((line = Console.ReadLine()) != null)
     try
     {
         var owned = typeof(ScriptProviders).GetMethod("FetchOwnedAsync");
-        var call = owned == null ? provider.FetchAsync("venice", Setting, null, cancellation.Token)
-            : (Task<ProviderReading>)owned.Invoke(provider, ["venice", (Func<string, string?>)Setting, cancellation.Token])!;
+        var call = owned == null ? provider.FetchAsync(id, Setting, null, cancellation.Token)
+            : (Task<ProviderReading>)owned.Invoke(provider, [id, (Func<string, string?>)Setting, cancellation.Token])!;
         var reading = await call;
         result = new { reading.Id, state = reading.State.ToString(), reading.Windows,
             validTimestamp = reading.UpdatedAt is null || reading.UpdatedAt >= start && reading.UpdatedAt <= DateTimeOffset.Now,

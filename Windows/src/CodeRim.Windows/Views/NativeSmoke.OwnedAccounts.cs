@@ -58,6 +58,9 @@ internal static partial class NativeSmoke
                     "https://api.venice.ai/api/v1/billing/balance" when request.Method == HttpMethod.Get &&
                         request.Headers.Authorization?.Parameter == "synthetic-venice-key" =>
                         """{"canConsume":true,"balances":{"diem":2.625},"diemEpochAllocation":8}""",
+                    "https://api.synthetic.new/v2/quotas" when request.Method == HttpMethod.Get &&
+                        request.Headers.Authorization?.Parameter == "fixture-quota-key" =>
+                        """{"plan":"Fixture","weeklyTokenLimit":{"percentUsed":0.25,"windowDays":7,"resetsAt":1780000000.125}}""",
                     _ => throw new InvalidOperationException("Unexpected fixture transport.")
                 };
                 return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json) });
@@ -107,8 +110,20 @@ internal static partial class NativeSmoke
             var disconnected = await connections.FetchAsync("venice", settings, CancellationToken.None);
             if (disconnected.State != ReadingState.NeedsAuth || connections.Scope("venice") is not null || requests.Count != 5)
                 throw new InvalidDataException("A removed Venice key still reached the fixture endpoint.");
+            const string quotaSlot = "setting:synthetic:SYNTHETIC_API_KEY";
+            vault.Save(quotaSlot, "fixture-quota-key");
+            var quota = await connections.FetchAsync("synthetic", settings, CancellationToken.None);
+            var weekly = quota.Windows.SingleOrDefault();
+            if (connections.Scope("synthetic") is null || quota.State != ReadingState.Ready || quota.Account?.Source != "api" ||
+                quota.Plan != "Fixture" || weekly?.Id != "secondary" || weekly.UsedPercent != 25 || weekly.DurationMinutes != 10080 ||
+                weekly.ResetsAt?.ToUnixTimeMilliseconds() != 1780000000125 || requests.Count != 6)
+                throw new InvalidDataException("The official Synthetic quota did not reach the weekly provider window.");
+            vault.Delete(quotaSlot);
+            if ((await connections.FetchAsync("synthetic", settings, CancellationToken.None)).State != ReadingState.NeedsAuth ||
+                connections.Scope("synthetic") is not null || requests.Count != 6)
+                throw new InvalidDataException("A removed Synthetic key still reached the fixture endpoint.");
             return JsonSerializer.Serialize(new { providers = ProviderCatalog.All.Count,
-                historicalLabelPreserved = true, missingSentRequests = 0, officialDevice = signed.SignedIn, vaultRestored = true, apiKey = true, veniceBalance = selected.DisplayValue, veniceDisconnected = true, httpRequests = requests.Count });
+                historicalLabelPreserved = true, missingSentRequests = 0, officialDevice = signed.SignedIn, vaultRestored = true, apiKey = true, veniceBalance = selected.DisplayValue, veniceDisconnected = true, syntheticWeeklyPercent = weekly.UsedPercent, syntheticDisconnected = true, httpRequests = requests.Count });
         }
         finally { Directory.Delete(root, recursive: true); }
     }

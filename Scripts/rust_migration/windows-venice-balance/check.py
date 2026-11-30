@@ -12,40 +12,49 @@ here = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser()
 parser.add_argument("--reference-source", type=Path, required=True)
 parser.add_argument("--library", type=Path, required=True)
+parser.add_argument("--provider", choices=("venice", "synthetic"), default="venice")
 parser.add_argument("--output", type=Path, required=True)
 args = parser.parse_args()
 
-base = {"canConsume": True, "consumptionCurrency": "DIEM", "balances": {"diem": 2.625}, "diemEpochAllocation": 8}
-ordinary = json.dumps(base, separators=(",", ":"))
-cases = [{"Body": ordinary}]
-for amount in [0, -0.003, -1.125, 0.0625, 2.675, 2.625, 10**20, 10**21,
-               "0x9", "0b110", "0o17", "0x1fffffffffffff", "0o7777777777777", "   ", "3e-32", True, [], None]:
-    for currency, key in [("USD", "usd"), ("DIEM", "diem")]:
-        cases.append({"Body": json.dumps(base | {"consumptionCurrency": currency, "balances": {key: amount}})})
-for value in [False, {}, None, [], base | {"canConsume": False}, base | {"balances": []}, [True, "USD", {"usd": 4.5}, None],
-              base | {"balances": [4.5, 3.2]}, [False, None, {"diem": 7}, None]]:
-    cases.append({"Body": json.dumps(value)})
-for status in [200, 201, 301, 401, 403, 429, 500]:
-    for body in ["", "invalid", ordinary]:
-        cases.append({"Status": status, "Body": body})
-large_outcomes = {}
-for status in [200, 401, 403]:
-    for size in [2**21-1, 2**21, 2**21+1]:
-        if size <= 2**21:
-            large_outcomes[len(cases)] = "Ready" if status == 200 else "NeedsAuth"
-        cases.append({"Status": status, "Body": ordinary.ljust(size), "Declared": 5})
-    cases.append({"Status": status, "Body": "{}", "Declared": 2**21+1})
-for raw in [b'{"canConsume":true,"balances":{"usd":4},"x":"\\ud800"}',
-            b'{"canConsume":true,"balances":{"usd":1,"usd":5}}',
-            b'{"canConsume":true,"balances":{"usd":5},"unused":"\xff"}']:
-    cases.append({"Raw": base64.b64encode(raw).decode()})
-for keys in [[None], [" "], ["first", " "], ["first", "rotation"]]:
-    cases.append({"Body": ordinary, "Keys": keys})
-for reason in ["timeout", "network", "io"]:
-    cases.append({"Body": ordinary, "Error": reason})
-for cancel in ["before", "inside"]:
-    cases.append({"Body": ordinary, "Cancel": cancel})
+def venice_cases():
+    base = {"canConsume": True, "consumptionCurrency": "DIEM", "balances": {"diem": 2.625}, "diemEpochAllocation": 8}
+    ordinary = json.dumps(base, separators=(",", ":"))
+    cases = [{"Body": ordinary}]
+    for amount in [0, -0.003, -1.125, 0.0625, 2.675, 2.625, 10**20, 10**21,
+                   "0x9", "0b110", "0o17", "0x1fffffffffffff", "0o7777777777777", "   ", "3e-32", True, [], None]:
+        for currency, key in [("USD", "usd"), ("DIEM", "diem")]:
+            cases.append({"Body": json.dumps(base | {"consumptionCurrency": currency, "balances": {key: amount}})})
+    for value in [False, {}, None, [], base | {"canConsume": False}, base | {"balances": []}, [True, "USD", {"usd": 4.5}, None],
+                  base | {"balances": [4.5, 3.2]}, [False, None, {"diem": 7}, None]]:
+        cases.append({"Body": json.dumps(value)})
+    for status in [200, 201, 301, 401, 403, 429, 500]:
+        for body in ["", "invalid", ordinary]:
+            cases.append({"Status": status, "Body": body})
+    large_outcomes = {}
+    for status in [200, 401, 403]:
+        for size in [2**21-1, 2**21, 2**21+1]:
+            if size <= 2**21:
+                large_outcomes[len(cases)] = "Ready" if status == 200 else "NeedsAuth"
+            cases.append({"Status": status, "Body": ordinary.ljust(size), "Declared": 5})
+        cases.append({"Status": status, "Body": "{}", "Declared": 2**21+1})
+    for raw in [b'{"canConsume":true,"balances":{"usd":4},"x":"\\ud800"}',
+                b'{"canConsume":true,"balances":{"usd":1,"usd":5}}',
+                b'{"canConsume":true,"balances":{"usd":5},"unused":"\xff"}']:
+        cases.append({"Raw": base64.b64encode(raw).decode()})
+    for keys in [[None], [" "], ["first", " "], ["first", "rotation"]]:
+        cases.append({"Body": ordinary, "Keys": keys})
+    for reason in ["timeout", "network", "io"]:
+        cases.append({"Body": ordinary, "Error": reason})
+    for cancel in ["before", "inside"]:
+        cases.append({"Body": ordinary, "Cancel": cancel})
+    return cases, large_outcomes
 
+
+if args.provider == "synthetic":
+    from synthetic_cases import examples
+    cases, large_outcomes = examples()
+else:
+    cases, large_outcomes = venice_cases()
 
 def run(program, selection):
     content = "".join(json.dumps(row) + "\n" for row in selection).encode()
@@ -70,7 +79,7 @@ with tempfile.TemporaryDirectory(prefix="coderim-venice-") as tmp:
         if side == "candidate":
             build += ["-p:CodeRimRustAccounting=true", "-p:CodeRimRustAccountingLibrary=" + str(args.library.resolve())]
         subprocess.run(build, check=True, timeout=240)
-        programs[side] = ["dotnet", str(output / "Venice.dll")]
+        programs[side] = ["dotnet", str(output / "Venice.dll"), args.provider]
         rows[side] = [observation(x) for x in run(programs[side], cases)]
 
     differences = []
