@@ -73,7 +73,7 @@ pub struct Rates {
 }
 type MakeDecimal = extern "C" fn(i64) -> AppleDecimal;
 #[repr(C)]
-#[derive(Default)]
+#[derive(Clone, Copy, Default)]
 pub struct Breakdown {
     uncached_input: AppleDecimal,
     cached_input: AppleDecimal,
@@ -81,6 +81,7 @@ pub struct Breakdown {
     output: AppleDecimal,
 }
 #[repr(C)]
+#[derive(Clone, Copy)]
 pub struct PreparedRates {
     standard: Breakdown,
     high: Breakdown,
@@ -222,4 +223,126 @@ pub extern "C" fn cr_apple_add_display_price(
         available: 1,
         amount: subtotal.plus(cr_apple_price_total(sample.accumulated)),
     }
+}
+
+#[repr(C)]
+pub struct HistoryModel {
+    usage: RawUsage,
+    high: RawUsage,
+    unknown_context: i64,
+    identity: usize,
+    price: isize,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+pub struct HistorySummary {
+    tokens: i64,
+    amount: AppleDecimal,
+    available: u8,
+    partial: u8,
+}
+
+unsafe fn history_slice<'a, T>(data: *const T, count: usize) -> Option<&'a [T]> {
+    if count == 0 {
+        Some(&[])
+    } else if data.is_null() || count > isize::MAX as usize / std::mem::size_of::<T>() {
+        None
+    } else {
+        Some(unsafe { std::slice::from_raw_parts(data, count) })
+    }
+}
+
+fn token_sum(left: i64, right: i64) -> i64 {
+    // The released Swift TokenUsage uses Int64.max on either overflow direction.
+    left.checked_add(right).unwrap_or(i64::MAX)
+}
+
+/// # Safety
+/// All arrays lend their specified lengths for this synchronous call. Output
+/// holds one distinct writable summary per group, with the whole-range group
+/// first. A price of -1 represents a model without a catalog entry.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cr_apple_companion_history(
+    models: *const HistoryModel,
+    model_count: usize,
+    groups: *const usize,
+    group_count: usize,
+    rates: *const PreparedRates,
+    rate_count: usize,
+    output: *mut HistorySummary,
+    decimal: Option<MakeDecimal>,
+) -> u8 {
+    let Some(decimal) = decimal else { return 0 };
+    if group_count == 0
+        || output.is_null()
+        || group_count > isize::MAX as usize / std::mem::size_of::<HistorySummary>()
+    {
+        return 0;
+    }
+    let Some(groups) = (unsafe { history_slice(groups, group_count) }) else {
+        return 0;
+    };
+    let Some(rates) = (unsafe { history_slice(rates, rate_count) }) else {
+        return 0;
+    };
+    let Some(models) = (unsafe { history_slice(models, model_count) }) else {
+        return 0;
+    };
+    if groups.iter().try_fold(0usize, |a, &n| a.checked_add(n)) != Some(model_count)
+        || models
+            .iter()
+            .any(|m| m.price != -1 && (m.price as usize) >= rate_count)
+    {
+        return 0;
+    }
+    let output = unsafe { std::slice::from_raw_parts_mut(output, group_count) };
+    let mut excluded = std::collections::HashSet::new();
+    let zero = decimal(0);
+    let mut remaining = models;
+    for (group, (&count, result)) in groups.iter().zip(output).enumerate() {
+        let (rows, tail) = remaining.split_at(count);
+        remaining = tail;
+        let (mut input, mut generated) = (0, 0);
+        let mut amount = zero;
+        let mut partial = false;
+        let mut priced = false;
+        for m in rows {
+            input = token_sum(input, m.usage.input);
+            generated = token_sum(generated, m.usage.output);
+            if TokenUsage::from(m.usage).is_zero() {
+                continue;
+            }
+            if group != 0 && excluded.contains(&m.identity) {
+                partial = true;
+                continue;
+            }
+            if let Some(rate) = rates.get(m.price as usize) {
+                let price = cr_apple_add_display_price(
+                    m.usage,
+                    m.high,
+                    m.unknown_context,
+                    *rate,
+                    amount,
+                    decimal,
+                );
+                if price.available != 0 {
+                    amount = price.amount;
+                    priced = true;
+                    continue;
+                }
+            }
+            partial = true;
+            if group == 0 {
+                excluded.insert(m.identity);
+            }
+        }
+        *result = HistorySummary {
+            tokens: token_sum(input, generated),
+            amount,
+            partial: u8::from(partial),
+            available: u8::from(priced || !partial),
+        };
+    }
+    1
 }

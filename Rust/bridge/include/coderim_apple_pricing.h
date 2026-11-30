@@ -37,4 +37,13 @@ typedef struct { int64_t available; NSDecimal amount; } cr_display_subtotal;
 cr_display_subtotal cr_apple_add_display_price(cr_usage total, cr_usage high, int64_t unknown_context,
                                             cr_prepared_rates rates, NSDecimal subtotal,
                                             cr_price_integer make_decimal);
+/* First group contains the range models, followed by each day's models in order.
+   Price -1 denotes a missing rate. Output holds group_count nonoverlapping records.
+   On invalid dimensions no output is written. */
+typedef struct { cr_usage usage, high; int64_t unknown_context; size_t identity; intptr_t price; } cr_companion_history_model;
+typedef struct { int64_t tokens; NSDecimal amount; uint8_t available, partial; } cr_companion_history_summary;
+uint8_t cr_apple_companion_history(const cr_companion_history_model *models, size_t model_count,
+                                   const size_t *groups, size_t group_count,
+                                   const cr_prepared_rates *rates, size_t rate_count,
+                                   cr_companion_history_summary *output, cr_price_integer decimal);
 #endif

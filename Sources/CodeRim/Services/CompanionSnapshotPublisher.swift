@@ -30,6 +30,48 @@ final class CompanionSnapshotPublisher {
     }, completion: { [weak self] snapshot, success in
         Task { @MainActor in self?.didPublishWidget(snapshot, success: success) }
     })
+    #if CODERIM_RUST_ACCOUNTING
+    private struct HistoryInput {
+        let models: [ModelUsageSummary]
+        let buckets: [UsageBucket]
+        let usage: TokenUsage
+        let through: Date
+        let quality: DataQuality
+        let value: CompanionHistory
+
+        func matches(_ snapshot: AnalyticsSnapshot) -> Bool {
+            guard through == snapshot.through, quality == snapshot.quality, usage == snapshot.usage,
+                  value.timeZoneIdentifier == TimeZone.current.identifier else { return false }
+            // The saved arrays stay alive during comparison. Sharing the same immutable
+            // buffer proves that its elements and all nested model arrays still match.
+            func sharesElements<T>(_ previous: [T], _ current: [T]) -> Bool {
+                guard previous.count == current.count else { return false }
+                return previous.isEmpty || previous.withUnsafeBufferPointer { old in
+                    current.withUnsafeBufferPointer { old.baseAddress == $0.baseAddress }
+                }
+            }
+            return sharesElements(models, snapshot.models) && sharesElements(buckets, snapshot.buckets)
+        }
+    }
+    private var histories: [CompanionProviderID: HistoryInput] = [:]
+
+    private func history(_ id: CompanionProviderID, _ snapshot: AnalyticsSnapshot?) -> CompanionHistory? {
+        guard let snapshot, snapshot.quality != .unavailable, snapshot.quality != .error else {
+            histories.removeValue(forKey: id)
+            return nil
+        }
+        if let held = histories[id], held.matches(snapshot) { return held.value }
+        guard let value = Self.history(snapshot) else { return nil }
+        histories[id] = HistoryInput(models: snapshot.models, buckets: snapshot.buckets, usage: snapshot.usage,
+                                     through: snapshot.through, quality: snapshot.quality, value: value)
+        return value
+    }
+    #else
+    private func history(_ id: CompanionProviderID, _ snapshot: AnalyticsSnapshot?) -> CompanionHistory? {
+        Self.history(snapshot)
+    }
+    #endif
+
     private var requestedHistory: Set<UsageProvider> = []
     private var localPeriodsAsOf: [UsageProvider: Date] = [:]
     private let codex: UsageStore
@@ -88,21 +130,28 @@ final class CompanionSnapshotPublisher {
         default: .unavailable
         }
         let readings = Dictionary(notch.snapshots.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let providers = Self.projectedProviders(selected: notch.selectedProviderIDs) { id in
+        let selected = notch.selectedProviderIDs
+        #if CODERIM_RUST_ACCOUNTING
+        if !selected.contains(CompanionProviderID.codex.rawValue) { histories.removeValue(forKey: .codex) }
+        if !claudeIntegration.isEnabled || !selected.contains(CompanionProviderID.claude.rawValue) {
+            histories.removeValue(forKey: .claude)
+        }
+        #endif
+        let providers = Self.projectedProviders(selected: selected) { id in
             switch id {
             case .codex:
                 return CompanionProvider(id: id.rawValue, name: id.name,
                     localUsage: Self.localUsage(codex, calculatedAt: localPeriodsAsOf[.codex]),
                     limits: Self.limitUsage(limits.snapshot, state: codexState,
                         codexPlan: CodexAccountStore.shared.currentPlanType),
-                    history: Self.history(codex.analyticsSnapshot(for: .thirtyDays)),
+                    history: history(.codex, codex.analyticsSnapshot(for: .thirtyDays)),
                     plan: CodexAccountStore.shared.currentPlanType)
             case .claude:
                 return CompanionProvider(id: id.rawValue, name: id.name,
                     localUsage: claudeIntegration.isEnabled
                         ? Self.localUsage(claude, calculatedAt: localPeriodsAsOf[.claude]) : nil,
                     limits: Self.limitUsage(claudeIntegration.snapshot, state: claudeState),
-                    history: claudeIntegration.isEnabled ? Self.history(claude.analyticsSnapshot(for: .thirtyDays)) : nil)
+                    history: claudeIntegration.isEnabled ? history(.claude, claude.analyticsSnapshot(for: .thirtyDays)) : nil)
             default:
                 return Self.provider(id, snapshot: readings[id.rawValue],
                                      updatedAt: notch.lastUpdatedAt(providerID: id.rawValue))
@@ -138,13 +187,29 @@ final class CompanionSnapshotPublisher {
 
     static func history(_ snapshot: AnalyticsSnapshot?) -> CompanionHistory? {
         guard let snapshot, snapshot.quality != .unavailable, snapshot.quality != .error else { return nil }
+        let state: CompanionState = snapshot.quality == .stale ? .stale : snapshot.quality == .partial ? .partial : .ready
+        #if CODERIM_RUST_ACCOUNTING
+        if snapshot.buckets.count > 7 || snapshot.models.count > 8
+            || snapshot.buckets.contains(where: { $0.models.count > 8 }),
+           let rows = RustCostEstimator.history(snapshot) {
+            func amount(_ i: Int) -> Double? {
+                rows[i].available == 0 ? nil : NSDecimalNumber(decimal: rows[i].amount).doubleValue
+            }
+            let days = snapshot.buckets.indices.map { i in
+                CompanionHistoryDay(date: snapshot.buckets[i].start, tokens: rows[i + 1].tokens,
+                                    estimatedCostUSD: amount(i + 1), costIsPartial: rows[i + 1].partial != 0)
+            }
+            return CompanionHistory(state: state, updatedAt: snapshot.through, days: days,
+                                    totalTokens: snapshot.usage.totalTokens, estimatedCostUSD: amount(0),
+                                    costIsPartial: rows[0].partial != 0)
+        }
+        #endif
         let costs = CostChartSummary(snapshot: snapshot)
         let days = costs.buckets.map { value in
             CompanionHistoryDay(date: value.bucket.start, tokens: value.bucket.usage.totalTokens,
                 estimatedCostUSD: value.cost.amountUSD.map { NSDecimalNumber(decimal: $0).doubleValue },
                 costIsPartial: value.cost.isPartial)
         }
-        let state: CompanionState = snapshot.quality == .stale ? .stale : snapshot.quality == .partial ? .partial : .ready
         return CompanionHistory(state: state, updatedAt: snapshot.through, days: days,
             totalTokens: snapshot.usage.totalTokens,
             estimatedCostUSD: costs.total.amountUSD.map { NSDecimalNumber(decimal: $0).doubleValue },

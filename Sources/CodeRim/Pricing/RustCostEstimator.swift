@@ -69,6 +69,69 @@ enum RustCostEstimator {
         }
     }
 
+    @MainActor private static var historyPrices: [String: cr_prepared_rates] = [:]
+
+    @MainActor private static func historyPrice(_ id: String) -> cr_prepared_rates? {
+        if let rate = historyPrices[id] { return rate }
+        guard let pricing = PricingCatalog.current.pricing(for: id) else { return nil }
+        if let rate = historyPrices[pricing.modelID] { return rate }
+        let rate = prepare(pricing)
+        // Only canonical entries from the immutable bundled catalog are retained.
+        historyPrices[pricing.modelID] = rate
+        return rate
+    }
+
+    /// The first group contains range totals. Daily prices use the identities
+    /// excluded from that total, even when a single day could price them.
+    @MainActor static func history(_ snapshot: AnalyticsSnapshot) -> [cr_companion_history_summary]? {
+        // Bound the temporary packed model table to 3.25 MiB. Large synthetic or
+        // restored histories use the ordinary streaming price calculation.
+        let maximumRows = 32_768
+        var rowCount = snapshot.models.count
+        guard rowCount <= maximumRows else { return nil }
+        for bucket in snapshot.buckets {
+            guard bucket.models.count <= maximumRows - rowCount else { return nil }
+            rowCount += bucket.models.count
+        }
+        struct Model {
+            let identity: Int
+            let price: Int
+        }
+        var known: [String: Model] = [:]
+        var rates: [cr_prepared_rates] = []
+        func model(_ id: String) -> Model {
+            if let found = known[id] { return found }
+            let price = historyPrice(id)
+            let entry = Model(identity: known.count, price: price == nil ? -1 : rates.count)
+            known[id] = entry
+            if let price { rates.append(price) }
+            return entry
+        }
+
+        var rows: [cr_companion_history_model] = []
+        rows.reserveCapacity(rowCount)
+        var groups: [Int] = []
+        groups.reserveCapacity(snapshot.buckets.count + 1)
+        func append(_ source: [ModelUsageSummary]) {
+            groups.append(source.count)
+            for row in source {
+                let key = model(row.id)
+                let price = row.modelID == nil ? model("unknown").price : key.price
+                rows.append(cr_companion_history_model(
+                    usage: pack(row.usage), high: pack(row.highContextUsage),
+                    unknown_context: row.hasUnknownPricingContext ? 1 : 0,
+                    identity: key.identity, price: price))
+            }
+        }
+        append(snapshot.models)
+        for bucket in snapshot.buckets { append(bucket.models) }
+        var summaries = [cr_companion_history_summary](repeating: .init(), count: groups.count)
+        guard cr_apple_companion_history(rows, rows.count, groups, groups.count, rates, rates.count,
+                                         &summaries, { Decimal($0) }) == 1 else { return nil }
+        return summaries
+    }
+
+
     private static func prepare(_ price: ModelPricing) -> cr_prepared_rates {
         let rates = cr_pricing_rates(
             input: price.inputUSDPerMillionTokens, cached: price.cachedInputUSDPerMillionTokens,
