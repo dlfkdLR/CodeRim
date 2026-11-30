@@ -1,0 +1,553 @@
+{
+  "product": "69c4eb2b73614c00120471e2f7f7ae3d0f3e7521",
+  "integrated": "d05dff375510a9bea7e7e9103d2b60a348dab625",
+  "scope": "Real Windows UsageLogSession and UsageScanner/UsageRepository. The bounded Rust projection borrows original quoted strings. Windows handles UTF-16 display and identifier limits, exact settings dates and original project time zone offsets. Other event shapes retain existing parsing.",
+  "windows": {
+    "windows-arm64-turn-records": {
+      "artifact": {
+        "sha256": "sha256:76237e7350a9fe07ef570c751d719f6dd34bc4ddc9d7f01850bf0a34636c1f7a",
+        "artifactId": 15356606918,
+        "workflow": "https://github.com/dlfkdLR/CodeRim/actions/runs/46375009475",
+        "target": "ARM64",
+        "head": "d05dff375510a9bea7e7e9103d2b60a348dab625"
+      },
+      "revisions": {
+        "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+        "previous": "538c7fd827c15b5d9390f6bf5a71d8eb8c2a04c9",
+        "candidate": "d05dff375510a9bea7e7e9103d2b60a348dab625"
+      },
+      "sha256": "6b36ae84f31d36fed2cf58edff62f231517ed76cdb5885781054fd2cf5a8212d",
+      "shapeDigest": "f15b2b1fcf04d8ce9e93c34880f958047095011e6d4f5a7906561e515c6b46a0",
+      "cases": {
+        "text": 270,
+        "shapes": 22,
+        "cost-short": 2,
+        "cost-windows-turns": 2,
+        "cost-ascii-turns": 2,
+        "cost-unrelated": 2
+      },
+      "events": 976,
+      "databaseJourneys": [
+        {
+          "versions": [
+            "public",
+            "candidate",
+            "public"
+          ],
+          "stored": [
+            {
+              "events": 1,
+              "project": "복원",
+              "sha256": "7976988a30451113c7e28338701560d7dd14680f863c416647c184064f081d30"
+            },
+            {
+              "events": 3,
+              "project": "B",
+              "sha256": "ec4460b78bb217961d89a573234b3eb2e48c18b5d879c20ef31c4114594b5f64"
+            },
+            {
+              "events": 3,
+              "project": "B",
+              "sha256": "ec4460b78bb217961d89a573234b3eb2e48c18b5d879c20ef31c4114594b5f64"
+            }
+          ]
+        },
+        {
+          "versions": [
+            "candidate",
+            "public",
+            "candidate"
+          ],
+          "stored": [
+            {
+              "events": 1,
+              "project": "복원",
+              "sha256": "7976988a30451113c7e28338701560d7dd14680f863c416647c184064f081d30"
+            },
+            {
+              "events": 3,
+              "project": "B",
+              "sha256": "ec4460b78bb217961d89a573234b3eb2e48c18b5d879c20ef31c4114594b5f64"
+            },
+            {
+              "events": 3,
+              "project": "B",
+              "sha256": "ec4460b78bb217961d89a573234b3eb2e48c18b5d879c20ef31c4114594b5f64"
+            }
+          ]
+        },
+        {
+          "versions": [
+            "previous",
+            "candidate",
+            "previous"
+          ],
+          "stored": [
+            {
+              "events": 1,
+              "project": "복원",
+              "sha256": "7976988a30451113c7e28338701560d7dd14680f863c416647c184064f081d30"
+            },
+            {
+              "events": 3,
+              "project": "B",
+              "sha256": "ec4460b78bb217961d89a573234b3eb2e48c18b5d879c20ef31c4114594b5f64"
+            },
+            {
+              "events": 3,
+              "project": "B",
+              "sha256": "ec4460b78bb217961d89a573234b3eb2e48c18b5d879c20ef31c4114594b5f64"
+            }
+          ]
+        }
+      ],
+      "perRecord": {
+        "public": {
+          "cost-ascii-turns": {
+            "medianUs": 5.8972,
+            "medianManagedBytes": 893.91,
+            "samples": 15
+          },
+          "cost-short": {
+            "medianUs": 22.3476,
+            "medianManagedBytes": 4432.0,
+            "samples": 15
+          },
+          "cost-unrelated": {
+            "medianUs": 0.4216,
+            "medianManagedBytes": 125.0,
+            "samples": 15
+          },
+          "cost-windows-turns": {
+            "medianUs": 8.067,
+            "medianManagedBytes": 1114.24,
+            "samples": 15
+          }
+        },
+        "previous": {
+          "cost-ascii-turns": {
+            "medianUs": 4.2532,
+            "medianManagedBytes": 753.92,
+            "samples": 15
+          },
+          "cost-short": {
+            "medianUs": 18.7032,
+            "medianManagedBytes": 4024.0,
+            "samples": 15
+          },
+          "cost-unrelated": {
+            "medianUs": 0.5522,
+            "medianManagedBytes": 113.33,
+            "samples": 15
+          },
+          "cost-windows-turns": {
+            "medianUs": 6.7821,
+            "medianManagedBytes": 975.04,
+            "samples": 15
+          }
+        },
+        "candidate": {
+          "cost-ascii-turns": {
+            "medianUs": 3.179,
+            "medianManagedBytes": 582.4,
+            "samples": 15
+          },
+          "cost-short": {
+            "medianUs": 15.1268,
+            "medianManagedBytes": 2616.0,
+            "samples": 15
+          },
+          "cost-unrelated": {
+            "medianUs": 0.4761,
+            "medianManagedBytes": 61.33,
+            "samples": 15
+          },
+          "cost-windows-turns": {
+            "medianUs": 4.8176,
+            "medianManagedBytes": 803.52,
+            "samples": 15
+          }
+        }
+      }
+    },
+    "windows-x64-turn-records": {
+      "artifact": {
+        "sha256": "sha256:b9c1af05b93569966f3ac9944c17e0196517def7fb51e177a0ad794f8851daa1",
+        "artifactId": 15355714171,
+        "workflow": "https://github.com/dlfkdLR/CodeRim/actions/runs/46375009475",
+        "target": "AMD64",
+        "head": "d05dff375510a9bea7e7e9103d2b60a348dab625"
+      },
+      "revisions": {
+        "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+        "previous": "538c7fd827c15b5d9390f6bf5a71d8eb8c2a04c9",
+        "candidate": "d05dff375510a9bea7e7e9103d2b60a348dab625"
+      },
+      "sha256": "0f6417f6bba32688b38df842568a249ad6def0f7df9eacf4fbc26ffe3936989c",
+      "shapeDigest": "f15b2b1fcf04d8ce9e93c34880f958047095011e6d4f5a7906561e515c6b46a0",
+      "cases": {
+        "text": 270,
+        "shapes": 22,
+        "cost-short": 2,
+        "cost-windows-turns": 2,
+        "cost-ascii-turns": 2,
+        "cost-unrelated": 2
+      },
+      "events": 976,
+      "databaseJourneys": [
+        {
+          "versions": [
+            "public",
+            "candidate",
+            "public"
+          ],
+          "stored": [
+            {
+              "events": 1,
+              "project": "복원",
+              "sha256": "ba8563759df7889172249264970d227e50bda38904ebc1ae314218b47b8e5b32"
+            },
+            {
+              "events": 3,
+              "project": "B",
+              "sha256": "e4e6c96020df6137d59d9206af530579497ace86d5644409c6970384f72d2e9c"
+            },
+            {
+              "events": 3,
+              "project": "B",
+              "sha256": "e4e6c96020df6137d59d9206af530579497ace86d5644409c6970384f72d2e9c"
+            }
+          ]
+        },
+        {
+          "versions": [
+            "candidate",
+            "public",
+            "candidate"
+          ],
+          "stored": [
+            {
+              "events": 1,
+              "project": "복원",
+              "sha256": "ba8563759df7889172249264970d227e50bda38904ebc1ae314218b47b8e5b32"
+            },
+            {
+              "events": 3,
+              "project": "B",
+              "sha256": "e4e6c96020df6137d59d9206af530579497ace86d5644409c6970384f72d2e9c"
+            },
+            {
+              "events": 3,
+              "project": "B",
+              "sha256": "e4e6c96020df6137d59d9206af530579497ace86d5644409c6970384f72d2e9c"
+            }
+          ]
+        },
+        {
+          "versions": [
+            "previous",
+            "candidate",
+            "previous"
+          ],
+          "stored": [
+            {
+              "events": 1,
+              "project": "복원",
+              "sha256": "ba8563759df7889172249264970d227e50bda38904ebc1ae314218b47b8e5b32"
+            },
+            {
+              "events": 3,
+              "project": "B",
+              "sha256": "e4e6c96020df6137d59d9206af530579497ace86d5644409c6970384f72d2e9c"
+            },
+            {
+              "events": 3,
+              "project": "B",
+              "sha256": "e4e6c96020df6137d59d9206af530579497ace86d5644409c6970384f72d2e9c"
+            }
+          ]
+        }
+      ],
+      "perRecord": {
+        "public": {
+          "cost-ascii-turns": {
+            "medianUs": 6.855,
+            "medianManagedBytes": 895.09,
+            "samples": 15
+          },
+          "cost-short": {
+            "medianUs": 36.599,
+            "medianManagedBytes": 4432.0,
+            "samples": 15
+          },
+          "cost-unrelated": {
+            "medianUs": 0.4204,
+            "medianManagedBytes": 124.88,
+            "samples": 15
+          },
+          "cost-windows-turns": {
+            "medianUs": 11.0898,
+            "medianManagedBytes": 1114.24,
+            "samples": 15
+          }
+        },
+        "previous": {
+          "cost-ascii-turns": {
+            "medianUs": 6.0129,
+            "medianManagedBytes": 758.07,
+            "samples": 15
+          },
+          "cost-short": {
+            "medianUs": 26.7408,
+            "medianManagedBytes": 4024.0,
+            "samples": 15
+          },
+          "cost-unrelated": {
+            "medianUs": 0.6447,
+            "medianManagedBytes": 113.33,
+            "samples": 15
+          },
+          "cost-windows-turns": {
+            "medianUs": 8.7459,
+            "medianManagedBytes": 975.04,
+            "samples": 15
+          }
+        },
+        "candidate": {
+          "cost-ascii-turns": {
+            "medianUs": 4.8515,
+            "medianManagedBytes": 582.4,
+            "samples": 15
+          },
+          "cost-short": {
+            "medianUs": 14.874,
+            "medianManagedBytes": 2616.0,
+            "samples": 15
+          },
+          "cost-unrelated": {
+            "medianUs": 0.8098,
+            "medianManagedBytes": 61.33,
+            "samples": 15
+          },
+          "cost-windows-turns": {
+            "medianUs": 5.1462,
+            "medianManagedBytes": 803.52,
+            "samples": 15
+          }
+        }
+      }
+    }
+  },
+  "localDotNet": {
+    "revisions": {
+      "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+      "previous": "22b000b47a004d13394fc629691fa68bfd11692a",
+      "candidate": "ecd483a8f58f03c60c7181e7118e0262993ee111"
+    },
+    "sha256": "3b0b1a3c9ab249c4e65380c5f98f5e9bb7f95ea31cf424c94f9b0e81618d34f1",
+    "shapeDigest": "f15b2b1fcf04d8ce9e93c34880f958047095011e6d4f5a7906561e515c6b46a0",
+    "cases": {
+      "text": 270,
+      "shapes": 22,
+      "cost-short": 2,
+      "cost-windows-turns": 2,
+      "cost-ascii-turns": 2,
+      "cost-unrelated": 2
+    },
+    "events": 976,
+    "databaseJourneys": [
+      {
+        "versions": [
+          "public",
+          "candidate",
+          "public"
+        ],
+        "stored": [
+          {
+            "events": 1,
+            "project": "복원",
+            "sha256": "9d065e1ab8318fdd38529d936d673be7fc169ffdc0da20413028bf9a031efdfd"
+          },
+          {
+            "events": 3,
+            "project": "B",
+            "sha256": "0469acab807582fcc0bb5ed9542ed762f607dc2488770e087f11332e77d48763"
+          },
+          {
+            "events": 3,
+            "project": "B",
+            "sha256": "0469acab807582fcc0bb5ed9542ed762f607dc2488770e087f11332e77d48763"
+          }
+        ]
+      },
+      {
+        "versions": [
+          "candidate",
+          "public",
+          "candidate"
+        ],
+        "stored": [
+          {
+            "events": 1,
+            "project": "복원",
+            "sha256": "9d065e1ab8318fdd38529d936d673be7fc169ffdc0da20413028bf9a031efdfd"
+          },
+          {
+            "events": 3,
+            "project": "B",
+            "sha256": "0469acab807582fcc0bb5ed9542ed762f607dc2488770e087f11332e77d48763"
+          },
+          {
+            "events": 3,
+            "project": "B",
+            "sha256": "0469acab807582fcc0bb5ed9542ed762f607dc2488770e087f11332e77d48763"
+          }
+        ]
+      },
+      {
+        "versions": [
+          "previous",
+          "candidate",
+          "previous"
+        ],
+        "stored": [
+          {
+            "events": 1,
+            "project": "복원",
+            "sha256": "9d065e1ab8318fdd38529d936d673be7fc169ffdc0da20413028bf9a031efdfd"
+          },
+          {
+            "events": 3,
+            "project": "B",
+            "sha256": "0469acab807582fcc0bb5ed9542ed762f607dc2488770e087f11332e77d48763"
+          },
+          {
+            "events": 3,
+            "project": "B",
+            "sha256": "0469acab807582fcc0bb5ed9542ed762f607dc2488770e087f11332e77d48763"
+          }
+        ]
+      }
+    ],
+    "perRecord": {
+      "public": {
+        "cost-ascii-turns": {
+          "medianUs": 4.0916,
+          "medianManagedBytes": 893.12,
+          "samples": 15
+        },
+        "cost-short": {
+          "medianUs": 8.7884,
+          "medianManagedBytes": 4432.0,
+          "samples": 15
+        },
+        "cost-unrelated": {
+          "medianUs": 0.4036,
+          "medianManagedBytes": 125.0,
+          "samples": 15
+        },
+        "cost-windows-turns": {
+          "medianUs": 2.9911,
+          "medianManagedBytes": 1114.24,
+          "samples": 15
+        }
+      },
+      "previous": {
+        "cost-ascii-turns": {
+          "medianUs": 2.6348,
+          "medianManagedBytes": 702.4,
+          "samples": 15
+        },
+        "cost-short": {
+          "medianUs": 6.3958,
+          "medianManagedBytes": 2944.0,
+          "samples": 15
+        },
+        "cost-unrelated": {
+          "medianUs": 0.1479,
+          "medianManagedBytes": 61.33,
+          "samples": 15
+        },
+        "cost-windows-turns": {
+          "medianUs": 2.6468,
+          "medianManagedBytes": 931.84,
+          "samples": 15
+        }
+      },
+      "candidate": {
+        "cost-ascii-turns": {
+          "medianUs": 1.3931,
+          "medianManagedBytes": 582.4,
+          "samples": 15
+        },
+        "cost-short": {
+          "medianUs": 4.2448,
+          "medianManagedBytes": 2616.0,
+          "samples": 15
+        },
+        "cost-unrelated": {
+          "medianUs": 0.3598,
+          "medianManagedBytes": 61.33,
+          "samples": 15
+        },
+        "cost-windows-turns": {
+          "medianUs": 1.5208,
+          "medianManagedBytes": 803.52,
+          "samples": 15
+        }
+      }
+    }
+  },
+  "independent": {
+    "sha256": "491e661c3c7238e6f9a7b192a5eb54c4e668fe467c02ac9376b9f65518a5a03a",
+    "product": "69c4eb2b73614c00120471e2f7f7ae3d0f3e7521",
+    "packet": "44ce504e1b1566eac198c13296c4b78fc9af0b9661ad1fd452fe6bc9cb892f50",
+    "runtime": "Mac arm64, actual three Windows managed UsageLogSession assemblies; platform Windows filesystem separate",
+    "batches": 360,
+    "sources": 720,
+    "checkpoints": 11436,
+    "positiveEventEmissions": 4920,
+    "distinctModels": 329,
+    "distinctProjectIds": 10,
+    "projectObservationOffsetSuffixes": [
+      "+00:00",
+      "+03:30",
+      "+10:45",
+      "-07:30"
+    ],
+    "historyDigest": "c0243f7f45a053192169da8eaf683cfde1d55224c22af039e3fd6fb0e6e59301",
+    "notes": "Cumulative+last counts, models and labels at every event, keyed project ID, source details incl timestamp offset, repeated session headers, escaped Windows/UNC paths, nulls, duplicate/escaped property names, 256/512 UTF16 units, strict and permissive modes and JSON depth 62–66.",
+    "separateReviewerABI": {
+      "sha256": "901a218d5d4a8d7bd00dac621ca543f2308e1fee0964252eeee42f2c96b3c25a",
+      "result": {
+        "product": "69c4eb2b73614c00120471e2f7f7ae3d0f3e7521",
+        "packetDigest": "44ce504e1b1566eac198c13296c4b78fc9af0b9661ad1fd452fe6bc9cb892f50",
+        "packetSHA": "8cff677d818a46abe9769549c159526d574da57714978263d34c2f3d22fd6529",
+        "librarySHA": "0a57711a21ef1cdf54ee9f97df1939f5135a9f8704abd6e88ebde745cd19ead8",
+        "driverSHA": "eaf1fc95bbbd4667a507dc66b03bae749518d3b75055747baa9b524ecc798c74",
+        "platform": "macOS arm64 C ABI, not native Windows execution",
+        "accepted": 4502,
+        "rejectedUnchanged": 13,
+        "nullCalls": 2,
+        "decodedQuotedRanges": 17866,
+        "rowBytes": 128,
+        "canaryBytes": 64,
+        "test": "independent seed 593103, UTF-8 plus ASCII escapes, numeric/non-string values, UTC offset text, input offset 0..10, 8192-byte bound, output field bounds and input/canary ownership",
+        "result": "PASS"
+      }
+    }
+  },
+  "units": "Median microseconds and current-thread managed allocations per input header or unrelated record, including file-state creation and one emitted token per generated file. Public, prior and candidate were interleaved in each run. The local immediate prior and older hosted prior have different revisions; check each record.",
+  "limits": "The x64 unrelated-record workload was slower. This file benchmark is separate from whole-application CPU, battery, signing or release review.",
+  "tests": {
+    "rustBridge": 105,
+    "usageCore": 59,
+    "lockedTargets": [
+      "x86_64-pc-windows-msvc",
+      "aarch64-pc-windows-msvc"
+    ],
+    "rustfmt": true,
+    "clippyWarningsAsErrors": true,
+    "harness": "INCONCLUSIVE"
+  }
+}
