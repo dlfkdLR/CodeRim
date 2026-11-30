@@ -38,6 +38,11 @@ def main():
         if len(set(states)) != 1:
             raise ValueError("Turn boundaries, incremental state, timestamps or limited reads diverged")
         print(f"Matched {len(json.loads(states[0]))} turn-state observations on {args.arch} ({hashlib.sha256(states[0]).hexdigest()}).")
+        cursor_fault = work / "cursor-fault"
+        subprocess.run(["xcrun", "clang", "-O2", "-arch", args.arch, "-I", ROOT / "Rust/bridge/include",
+                        HERE / "cursor_fault.c", args.archive.resolve(strict=True), "-framework", "AppKit",
+                        "-framework", "Security", "-lsqlite3", "-o", cursor_fault], check=True)
+        subprocess.run([cursor_fault, work / "cursor-rewrite.jsonl"], check=True)
         if args.benchmark_output:
             measures = []
             for spacing, mib in [(64, 0), (128, 1), (2048, 8), (65536, 8), (1048576, 8)]:

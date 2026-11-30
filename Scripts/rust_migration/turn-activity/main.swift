@@ -69,5 +69,18 @@ if CommandLine.arguments.count > 1 {
     try FileManager.default.removeItem(at: file)
     rows.append(code(reader.read(file)))
     try record(end + lf, atomic: true)
+    try record(start + lf, atomic: true)
+    let originalDate = try FileManager.default.attributesOfItem(atPath: file.path)[.modificationDate] as! Date
+    var copied = reader
+    let second = Data(String(decoding: start, as: UTF8.self)
+        .replacingOccurrences(of: "2026-05-", with: "2026-06-").utf8)
+    precondition(second.count == start.count && second != start)
+    try (second + lf).write(to: file)
+    try FileManager.default.setAttributes([.modificationDate: originalDate.addingTimeInterval(2)], ofItemAtPath: file.path)
+    rows.append(code(reader.read(file)))
+    // The copy still owns its original, unchanged-size/unchanged-time checkpoint.
+    try FileManager.default.setAttributes([.modificationDate: originalDate], ofItemAtPath: file.path)
+    rows.append(code(copied.read(file)))
+    rows.append(code(reader.read(file)))
     try FileHandle.standardOutput.write(contentsOf: JSONEncoder().encode(rows))
 }
