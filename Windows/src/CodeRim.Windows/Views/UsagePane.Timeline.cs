@@ -114,18 +114,16 @@ internal sealed partial class UsagePane
                 chart.Children.Add(button);
                 marks.Add((button, fill, bucket.Start));
             }
+            var layout = new WindowsTimelineLayout(marks.Select(mark => mark.Start), domainStart, through, axis: false);
             chart.SizeChanged += (_, _) =>
             {
-                var centers = marks.Select(mark => AnalyticsTimeline.Position(mark.Start, domainStart, through, chart.ActualWidth)).ToArray();
+                var positions = layout.Resize(chart.ActualWidth);
                 for (var i = 0; i < marks.Count; i++)
                 {
-                    // Hit regions end halfway between dates. Fixed-width hit boxes
-                    // overlap in narrow 30D charts and can select the next interval.
-                    var left = i == 0 ? 0 : (centers[i - 1] + centers[i]) / 2;
-                    var right = i == marks.Count - 1 ? chart.ActualWidth : (centers[i] + centers[i + 1]) / 2;
-                    marks[i].Button.Width = Math.Max(0, right - left);
-                    marks[i].Button.Margin = new Thickness(left, 0, 0, 0);
-                    marks[i].Fill.Margin = new Thickness(centers[i] - left - 4, 0, 0, 0);
+                    var position = positions[i];
+                    marks[i].Button.Width = position.Width;
+                    marks[i].Button.Margin = new Thickness(position.Left, 0, 0, 0);
+                    marks[i].Fill.Margin = new Thickness(position.X - position.Left - 4, 0, 0, 0);
                 }
             };
             readings.Children.Add(chart);
@@ -169,24 +167,34 @@ internal sealed partial class UsagePane
             labels.Children.Add(text); Canvas.SetTop(text, 4);
             return (tick.Date, Line: line, Text: text);
         }).ToArray();
+        var layout = new WindowsTimelineLayout(marks.Select(mark => mark.Date), start, through, axis: true);
+        (CultureInfo, FlowDirection, FontFamily, FontStyle, FontWeight, FontStretch, double, double)? previousFont = null;
+        var ellipsis = 0d;
         chart.SizeChanged += (_, _) =>
         {
+            var positions = layout.Resize(chart.ActualWidth);
             for (var i = 0; i < marks.Length; i++)
             {
-                var x = AnalyticsTimeline.Position(marks[i].Date, start, through, chart.ActualWidth);
-                var next = i + 1 < marks.Length ? AnalyticsTimeline.Position(marks[i + 1].Date, start, through, chart.ActualWidth) : chart.ActualWidth;
-                marks[i].Line.X1 = marks[i].Line.X2 = x; marks[i].Line.Y2 = chart.ActualHeight;
+                var position = positions[i];
+                marks[i].Line.X1 = marks[i].Line.X2 = position.X; marks[i].Line.Y2 = chart.ActualHeight;
                 // Keep a right-edge tick at its date; clip its label instead of
                 // moving the date to another position merely to make the text fit.
-                Canvas.SetLeft(marks[i].Text, x + 4);
-                if (i + 1 < marks.Length) marks[i].Text.Width = Math.Max(0, next - x - 8);
+                Canvas.SetLeft(marks[i].Text, position.Left);
+                if (i + 1 < marks.Length) marks[i].Text.Width = position.Width;
                 else
                 {
                     var text = marks[i].Text;
-                    var remaining = Math.Max(0, chart.ActualWidth - x - 4);
-                    var ellipsis = new FormattedText("…", CultureInfo.CurrentCulture, text.FlowDirection,
-                        new Typeface(text.FontFamily, text.FontStyle, text.FontWeight, text.FontStretch), text.FontSize,
-                        text.Foreground, VisualTreeHelper.GetDpi(text).PixelsPerDip).WidthIncludingTrailingWhitespace;
+                    var remaining = position.Width;
+                    var dpi = VisualTreeHelper.GetDpi(text).PixelsPerDip;
+                    var font = (CultureInfo.CurrentCulture, text.FlowDirection, text.FontFamily, text.FontStyle,
+                        text.FontWeight, text.FontStretch, text.FontSize, dpi);
+                    if (previousFont != font)
+                    {
+                        ellipsis = new FormattedText("…", CultureInfo.CurrentCulture, text.FlowDirection,
+                            new Typeface(text.FontFamily, text.FontStyle, text.FontWeight, text.FontStretch), text.FontSize,
+                            text.Foreground, dpi).WidthIncludingTrailingWhitespace;
+                        previousFont = font;
+                    }
                     // Swift Charts retains a clipped glyph prefix when even an
                     // ellipsis cannot fit. A zero-width TextBlock loses that ink.
                     // The axis still clips at the plot boundary, including when
