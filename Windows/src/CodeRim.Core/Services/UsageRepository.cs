@@ -140,7 +140,7 @@ public sealed partial class UsageRepository
         fix.Transaction = transaction;
         fix.CommandText = "UPDATE events SET input=$input, cached=$cached, output=$output, written=$written WHERE provider=$provider AND id=$id";
         var importedLinks = new Dictionary<string, string?>(StringComparer.Ordinal);
-        var repaired = 0;
+        HashSet<(string Id, DateTimeOffset Time)>? repairedKeys = null;
         var repairedRows = new List<(string Id, DateTimeOffset Time)>();
         // Bind the first matching event normally and reuse its parameters for later rows.
         // Empty or entirely filtered imports do not need an event statement's parameters.
@@ -175,8 +175,9 @@ public sealed partial class UsageRepository
 #endif
             if (wasRepaired)
             {
-                repaired++;
-                repairedRows.Add((usageEvent.EventKey, usageEvent.OccurredAt));
+                var repair = (usageEvent.EventKey, usageEvent.OccurredAt);
+                repairedRows.Add(repair);
+                repairedKeys?.Add(repair);
             }
             if (provider == "claude" && usageEvent.ImportParentSessionId is { } parent)
             {
@@ -200,9 +201,13 @@ public sealed partial class UsageRepository
                 foreach (var name in new[] { "$provider", "$id", "$input", "$cached", "$output", "$written" })
                     fix.Parameters.AddWithValue(name, command.Parameters[name].Value);
                 fix.ExecuteNonQuery();
-                if (!repairedRows.Contains((usageEvent.EventKey, usageEvent.OccurredAt)))
+                if (!wasRepaired)
                 {
-                    repaired++; repairedRows.Add((usageEvent.EventKey, usageEvent.OccurredAt));
+                    // Only a damaged stored row needs membership lookup. The ordered list
+                    // still records each already-marked input, including repeated observations.
+                    repairedKeys ??= new(repairedRows);
+                    var repair = (usageEvent.EventKey, usageEvent.OccurredAt);
+                    if (repairedKeys.Add(repair)) repairedRows.Add(repair);
                 }
             }
         }
@@ -232,18 +237,35 @@ public sealed partial class UsageRepository
         }
         // The correction is kept with the history it affects, so the period stays partial even after the
         // source logs that showed the inconsistency are gone.
-        foreach (var (id, time) in repairedRows)
+        if (repairedRows.Count != 0)
         {
-            command.Parameters.Clear();
-            command.CommandText = "INSERT INTO repaired_events SELECT $provider,$id,$time WHERE EXISTS(SELECT 1 FROM events WHERE provider=$provider AND id=$id) ON CONFLICT(provider,id) DO UPDATE SET time=MIN(time,excluded.time)";
-            command.Parameters.AddWithValue("$provider", provider); command.Parameters.AddWithValue("$id", id);
-            command.Parameters.AddWithValue("$time", time.ToUnixTimeMilliseconds()); command.ExecuteNonQuery();
+#if CODERIM_RUST_ACCOUNTING
+            using var writer = NativeSessionWriter.TryOpen(connection, provider, command.CommandTimeout);
+            if (writer != null)
+            {
+                foreach (var (id, time) in repairedRows) writer.WriteRepair(id, time);
+            }
+            else
+#endif
+            {
+                foreach (var (id, time) in repairedRows)
+                {
+                    command.Parameters.Clear();
+                    command.CommandText = RepairMarkSql;
+                    command.Parameters.AddWithValue("$provider", provider);
+                    command.Parameters.AddWithValue("$id", id);
+                    command.Parameters.AddWithValue("$time", time.ToUnixTimeMilliseconds());
+                    command.ExecuteNonQuery();
+                }
+            }
         }
         var result = Read(provider, connection, IsNewerSchema, transaction);
         transaction.Commit();
-        LastWriteRepairedEvents = repaired;
+        LastWriteRepairedEvents = repairedRows.Count;
         return result;
     }
+
+    private const string RepairMarkSql = "INSERT INTO repaired_events SELECT $provider,$id,$time WHERE EXISTS(SELECT 1 FROM events WHERE provider=$provider AND id=$id) ON CONFLICT(provider,id) DO UPDATE SET time=MIN(time,excluded.time)";
 
     private const string LinkSql = "INSERT INTO session_links VALUES($provider,$id,$parent) ON CONFLICT(provider,id) DO UPDATE SET parentId=COALESCE(excluded.parentId,parentId)";
 

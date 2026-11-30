@@ -140,7 +140,7 @@ int32_t cr_windows_stored_session_key(const uint8_t *input, size_t length, uint8
    SQLite identity addresses must match before its module is used. UTF-16 text
    uses aligned uint16_t units borrowed for one call. A NULL pointer with zero
    length denotes SQL NULL. Rows use the native C alignment and kind 0 (link),
-   1 (metadata) or 2 (attachment). UTC ticks are measured from 0001-01-01 and
+   1 (metadata), 2 (attachment) or 3 (repair marker). UTC ticks are measured from 0001-01-01 and
    a negative timestamp denotes SQL NULL. A negative timeout waits indefinitely.
    Report SQLite errors on the owning connection before finalizing statements. */
 typedef struct cr_windows_session_writer cr_windows_session_writer;

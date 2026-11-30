@@ -5,7 +5,7 @@ using Microsoft.Win32.SafeHandles;
 
 namespace CodeRim.Core.Services;
 
-internal enum SessionWriteKind { Link, Metadata, Attachment }
+internal enum SessionWriteKind { Link, Metadata, Attachment, Repair }
 
 internal sealed unsafe class RustSessionWriter : SafeHandleZeroOrMinusOneIsInvalid
 {

@@ -10,7 +10,7 @@ public sealed partial class UsageRepository
 {
     private sealed class NativeSessionWriter(sqlite3 database, RustSessionWriter writer, int timeout) : IDisposable
     {
-        private sqlite3_stmt? link, metadata, attachment;
+        private sqlite3_stmt? link, metadata, attachment, repair;
 
         internal static NativeSessionWriter? TryOpen(SqliteConnection connection, string provider, int timeout)
         {
@@ -34,6 +34,9 @@ public sealed partial class UsageRepository
                 else Execute(ref attachment, AttachmentSql, SessionWriteKind.Attachment, image.Id, session.Id, image.OccurredAt.UtcTicks, image.Count);
             }
         }
+
+        internal void WriteRepair(string id, DateTimeOffset time) =>
+            Execute(ref repair, RepairMarkSql, SessionWriteKind.Repair, id, null, time.UtcTicks, 0);
 
         private void Execute(ref sqlite3_stmt? statement, string sql, SessionWriteKind kind, string id, string? value, long ticks, long detail)
         {
@@ -66,6 +69,7 @@ public sealed partial class UsageRepository
 
         public void Dispose()
         {
+            repair?.Dispose();
             attachment?.Dispose();
             metadata?.Dispose();
             link?.Dispose();

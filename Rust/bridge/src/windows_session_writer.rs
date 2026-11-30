@@ -1,4 +1,4 @@
-//! Execute the three session-history UPSERTs with borrowed SQLite statements.
+//! Persist session history and repair marks using borrowed SQLite statements.
 //! Statement preparation, transaction lifetime and exception construction stay
 //! with the same Microsoft.Data.Sqlite connection that owns the import.
 use super::windows_sqlite_api::{Api, Statement};
@@ -20,6 +20,7 @@ const SQLITE_LOCKED_SHAREDCACHE: i32 = SQLITE_LOCKED | (1 << 8);
 const LINK: i32 = 0;
 const METADATA: i32 = 1;
 const ATTACHMENT: i32 = 2;
+const REPAIR: i32 = 3;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -118,6 +119,7 @@ impl Writer {
         self.text(stmt, 2, row.id)?;
         match row.kind {
             LINK => self.text(stmt, 3, row.value)?,
+            REPAIR => self.date(stmt, 3, row.time_ticks)?,
             METADATA => {
                 self.date(stmt, 3, row.time_ticks)?;
                 self.text(stmt, 4, row.value)?;
@@ -198,7 +200,7 @@ pub unsafe extern "C" fn cr_write_windows_session_row(
     }
     // Validate both spans and the statement kind before binding any value.
     let row = unsafe { &*row };
-    if !matches!(row.kind, LINK | METADATA | ATTACHMENT) {
+    if !matches!(row.kind, LINK | METADATA | ATTACHMENT | REPAIR) {
         return SQLITE_MISUSE;
     }
     if let Err(error) = row.id.validate().and_then(|()| row.value.validate()) {
