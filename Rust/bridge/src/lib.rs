@@ -122,6 +122,8 @@ mod sqlite_project_sessions;
 #[cfg(target_os = "macos")]
 mod sqlite_quality;
 #[cfg(target_os = "macos")]
+mod sqlite_remote_catalog;
+#[cfg(target_os = "macos")]
 mod sqlite_schema_runtime;
 #[cfg(target_os = "macos")]
 mod sqlite_session_family;

@@ -67,4 +67,16 @@ void cr_read_codex_catalog_labels(void *db, uint8_t desktop, void *context,
    during the callback. Non-ASCII project IDs require Swift membership checking. */
 int32_t cr_read_matching_project_sessions(void *statement, const uint8_t *keys, size_t count,
     void *context, void (*visit)(void *, const uint8_t *, size_t, const uint8_t *, size_t, bool));
+
+typedef struct { const uint8_t *bytes; size_t count; } CRRemoteCatalogText;
+typedef struct {
+    const char *host, *thread, *timestamp;
+    CRRemoteCatalogText title, project;
+    uint8_t formatted;
+} CRRemoteCatalogRow;
+/* The callback consumes all borrowed fields before the next SQLite step.
+   For formatted rows, an empty title requests the ordinary thread-ID title.
+   Raw rows retain the original title and current working directory for Foundation. */
+void cr_read_remote_session_catalog(void *db, const char *lower, const char *upper,
+                                    void *context, void (*visit)(void *, CRRemoteCatalogRow));
 #endif

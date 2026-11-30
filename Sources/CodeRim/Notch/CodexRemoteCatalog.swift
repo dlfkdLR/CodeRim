@@ -1,5 +1,8 @@
 import Foundation
 import CSQLite
+#if CODERIM_RUST_ACCOUNTING
+import CCodeRimAccounting
+#endif
 
 /// Desktop catalog entries identify remote tasks, not their runtime state.
 /// Show a bounded recent list with an explicit unknown status until a live
@@ -11,6 +14,25 @@ enum CodexRemoteCatalog {
         // profile databases can be copies and must not duplicate its remote rows.
         guard profile.slug == nil, let db = SQLiteStore.open(url) else { return [] }
         defer { sqlite3_close(db) }
+        #if CODERIM_RUST_ACCOUNTING
+        var output = Output(profileID: profile.id)
+        let lower = String(now.addingTimeInterval(-6 * 3600).timeIntervalSince1970)
+        let upper = String(now.timeIntervalSince1970)
+        withUnsafeMutablePointer(to: &output) { context in
+            cr_read_remote_session_catalog(UnsafeMutableRawPointer(db), lower, upper, context) { context, row in
+                guard let context, let timestamp = Double(String(cString: row.timestamp)), timestamp.isFinite else { return }
+                let result = context.assumingMemoryBound(to: Output.self)
+                let host = String(cString: row.host), thread = String(cString: row.thread)
+                let title = CodexRemoteCatalog.string(row.title), project = CodexRemoteCatalog.string(row.project)
+                let names = row.formatted != 0
+                    ? (title.isEmpty ? "Task \(thread.prefix(8))" : title, project)
+                    : CodexRemoteCatalog.displayNames(thread: thread, title: title, cwd: project)
+                result.pointee.sessions.append(CodexRemoteCatalog.session(profileID: result.pointee.profileID, host: host,
+                    thread: thread, timestamp: timestamp, title: names.0, project: names.1))
+            }
+        }
+        return output.sessions
+        #else
         let rows = SQLiteStore.rows(in: db, sql: """
             SELECT c.host_id, c.thread_id, substr(c.display_title, 1, 161),
                    substr(c.cwd, 1, 4097), c.source_updated_at
@@ -29,17 +51,40 @@ enum CodexRemoteCatalog {
             let host = row[0], thread = row[1]
             guard !host.isEmpty, host != "local", UUID(uuidString: thread) != nil,
                   let timestamp = Double(row[4]), timestamp.isFinite else { return nil }
-            let title = label(row[2]) ?? "Task \(thread.prefix(8))"
-            // Windows paths are not POSIX file URLs on this Mac.
-            let folder = row[3].replacingOccurrences(of: "\\", with: "/")
-                .split(separator: "/").last.map(String.init)
-            let project = folder.flatMap(label).flatMap { CodexStore.Thread.isGeneric($0) ? nil : $0 }
-                ?? "Remote task"
-            return AgentSession(id: "\(profile.id).remote.\(host).\(thread)", name: CodexStore.Thread.isProjectlessWorkspace(row[3]) ? "" : project,
-                detail: title, state: .unavailable, waitingFor: nil,
-                since: Date(timeIntervalSince1970: timestamp), codexThreadID: thread,
-                remoteHostID: host)
+            let (title, project) = displayNames(thread: thread, title: row[2], cwd: row[3])
+            return session(profileID: profile.id, host: host, thread: thread, timestamp: timestamp,
+                           title: title, project: project)
         }
+        #endif
+    }
+
+    #if CODERIM_RUST_ACCOUNTING
+    private struct Output {
+        let profileID: String
+        var sessions: [AgentSession] = []
+    }
+
+    private static func string(_ value: CRRemoteCatalogText) -> String {
+        String(decoding: UnsafeBufferPointer(start: value.bytes, count: value.count), as: UTF8.self)
+    }
+    #endif
+
+    private static func session(profileID: String, host: String, thread: String, timestamp: Double,
+                                title: String, project: String) -> AgentSession {
+        AgentSession(id: "\(profileID).remote.\(host).\(thread)", name: project,
+                     detail: title, state: .unavailable, waitingFor: nil,
+                     since: Date(timeIntervalSince1970: timestamp), codexThreadID: thread,
+                     remoteHostID: host)
+    }
+
+    private static func displayNames(thread: String, title: String, cwd: String) -> (String, String) {
+        let title = label(title) ?? "Task \(thread.prefix(8))"
+        // Windows paths are not POSIX file URLs on this Mac.
+        let folder = cwd.replacingOccurrences(of: "\\", with: "/")
+            .split(separator: "/").last.map(String.init)
+        let project = folder.flatMap(label).flatMap { CodexStore.Thread.isGeneric($0) ? nil : $0 }
+            ?? "Remote task"
+        return (title, CodexStore.Thread.isProjectlessWorkspace(cwd) ? "" : project)
     }
 
     private static func label(_ value: String) -> String? {
