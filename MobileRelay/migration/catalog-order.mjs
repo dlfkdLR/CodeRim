@@ -1,10 +1,10 @@
 // The host's ICU rules are authoritative, including ties between distinct IDs.
-// Keep one small ordering per Durable Object. Every displayed object still comes
+// Keep the last two device orderings per Durable Object. Every displayed object still comes
 // from the current snapshot, including quota values and activity phases.
 const maximum = 100, nameBytes = 64;
 const simpleName = /^[A-Za-z0-9 ]{1,64}$/;
 export function wasmCatalogOrder(getExports) {
-  let scope, held, buffer, keys, lengths, ordinals;
+  let latest, previous, buffer, keys, lengths, ordinals;
 
   function naturalOrder(list, compare) {
     if (!list.every(p => simpleName.test(p.name))) return;
@@ -32,20 +32,24 @@ export function wasmCatalogOrder(getExports) {
 
   return (deviceID, list, compare) => {
     if (list.length < 16 || list.length > maximum || typeof deviceID !== 'string' || deviceID.length > 64) return;
-    if (scope !== deviceID) {
-      scope = deviceID;
-      held = undefined;
-      return;
+    if (latest?.scope !== deviceID) {
+      if (previous?.scope !== deviceID) {
+        previous = latest;
+        latest = {scope: deviceID};
+        return;
+      }
+      [latest, previous] = [previous, latest];
     }
+    const held = latest.index;
     if (held?.ids.length === list.length && list.every((p, i) =>
       p?.id === held.ids[i] && p.name === held.names[i])) return held.order;
     if (!list.every(p => typeof p?.id === 'string' && p.id.length <= 64 && typeof p.name === 'string' && p.name.length <= 128)) {
-      held = undefined;
+      latest.index = undefined;
       return;
     }
     const order = naturalOrder(list, compare)
       ?? Uint8Array.from(list.keys()).sort((a, b) => compare(list[a], list[b]));
-    held = { ids: list.map(p => p.id), names: list.map(p => p.name), order };
+    latest.index = { ids: list.map(p => p.id), names: list.map(p => p.name), order };
     return order;
   };
 }
