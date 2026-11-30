@@ -1,6 +1,7 @@
 """Exercise the standalone Rust hook against a temporary CodeRim profile and synthetic official CLI."""
 
 import argparse
+from datetime import datetime
 import hashlib
 import json
 import os
@@ -240,6 +241,23 @@ with tempfile.TemporaryDirectory(prefix="coderim-official-hook-") as tmp:
     expect("retry", status, usage("b", 82, "2027-07-09T08:07:06.39Z"), b"5 hours 82%")
     assert json.loads(snapshot.read_bytes())["accountScope"] == B
     check_dashboard(B)
+    for label, reset, seconds in [
+        ("fractional-legacy-reset", "7/9/2027 8:07:06.987 AM +00:00", 1815120426),
+        ("earlier-than-epoch", "12/31/1969 11:59:59 PM +00:00", None),
+        ("unusable-large-reset", "여" * 360_000, None),
+        ("large-valid-date", "\u3000" * 360_000 + "7/9/2027 8:07:06.987 AM +00:00", 1815120426),
+        ("rounded-second", "2027-07-09T08:07:06.99999999Z", 1815120427),
+    ]:
+        expect(label, status, usage("b", 82, reset), b"5 hours 82%")
+        assert snapshot.stat().st_size <= 1_048_576, label
+        if args.producer:
+            read = json.loads(subprocess.check_output(
+                [args.producer.resolve(), "read"], cwd=root, env=env, timeout=20
+            ))
+            window = read["Windows"][0]
+            text = window.get("ResetsAt")
+            actual = datetime.fromisoformat(text.replace("Z", "+00:00")).timestamp() if text else None
+            assert window["UsedPercent"] == 82 and actual == seconds, (label, window)
     if os.name == "nt":
         import ctypes
         from ctypes import wintypes
