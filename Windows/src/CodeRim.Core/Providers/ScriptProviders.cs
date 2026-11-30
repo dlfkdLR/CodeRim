@@ -75,6 +75,10 @@ public sealed partial class ScriptProviders : IDisposable
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(30));
         try
         {
+#if CODERIM_RUST_ACCOUNTING
+            if (owned && id == "venice" && PinnedVenice.Value)
+                return await Task.Run(() => FetchVenice(definition, setting, deadline.Token), deadline.Token).ConfigureAwait(false);
+#endif
             return await Task.Run(() => Fetch(id, definition, setting, cookie, cookieForUri, deadline.Token), deadline.Token).ConfigureAwait(false);
         }
         catch (Exception error) when (error is not OutOfMemoryException)
@@ -85,14 +89,14 @@ public sealed partial class ScriptProviders : IDisposable
             return new(id, auth ? ReadingState.NeedsAuth : ReadingState.Error, [], Message: auth ? "Connect the provider or update its credential." : "The provider could not return a reading. Check the connection and refresh.");
         }
     }
-    private ProviderReading Fetch(string id, ScriptDefinition definition, Func<string, string?> setting, string? cookie, Func<Uri, string?>? cookieForUri, CancellationToken token)
+    private ProviderReading Fetch(string id, ScriptDefinition definition, Func<string, string?> setting, string? cookie, Func<Uri, string?>? cookieForUri, CancellationToken token, string? bufferedResponse = null)
     {
         using var engine = Engine(token);
         engine.Execute("var __provider; function defineProvider(p) { __provider = p; }").Execute(Resource(definition.Id));
         using var meta = JsonDocument.Parse(engine.Evaluate("JSON.stringify(__provider)").AsString());
         var root = meta.RootElement; var auth = Get(root, "auth");
         var secretKey = Text(auth, "secret");
-        if (secretKey is not null && string.IsNullOrWhiteSpace(setting(secretKey))) throw new ScriptAuthenticationException();
+        if (bufferedResponse is null && secretKey is not null && string.IsNullOrWhiteSpace(setting(secretKey))) throw new ScriptAuthenticationException();
         if (definition.CookieDomains.Length > 0 && string.IsNullOrWhiteSpace(cookie) && cookieForUri is null) throw new ScriptAuthenticationException();
         var count = 0; var totalBytes = 0L; var lastRequiredRequestWasAuthenticationFailure = false;
         engine.SetValue("__setting", new Func<string, string?>(key => definition.Settings.Any(x => x.Key == key) ? setting(key) : null));
@@ -112,6 +116,7 @@ public sealed partial class ScriptProviders : IDisposable
             try
             {
             token.ThrowIfCancellationRequested();
+            if (bufferedResponse is not null) return bufferedResponse;
             if (++count > 32) throw new InvalidDataException("Request budget exceeded.");
             var uri = new Uri(url, UriKind.Absolute);
             if (!IsAllowed(uri, Get(root, "endpoints"), setting)) throw new InvalidDataException("Provider endpoint rejected.");
@@ -149,16 +154,7 @@ public sealed partial class ScriptProviders : IDisposable
             if (method == "POST") request.Content = new StringContent(Text(requestOptions, "bodyJSON") ?? "{}", Encoding.UTF8, "application/json");
             using var response = client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, requestToken).GetAwaiter().GetResult();
             if (!auxiliaryAuthentication) lastRequiredRequestWasAuthenticationFailure = response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden;
-            if (response.Content.Headers.ContentLength > 2 * 1024 * 1024) throw new InvalidDataException();
-            using var stream = response.Content.ReadAsStream(requestToken); using var memory = new MemoryStream(); var buffer = new byte[16384];
-            int length;
-            while ((length = stream.ReadAsync(buffer, requestToken).AsTask().GetAwaiter().GetResult()) > 0)
-            {
-                totalBytes += length;
-                if (memory.Length + length > 2 * 1024 * 1024 || totalBytes > 8 * 1024 * 1024) throw new InvalidDataException();
-                memory.Write(buffer, 0, length);
-            }
-            return JsonSerializer.Serialize(new { status = (int)response.StatusCode, headers = response.Headers.ToDictionary(x => x.Key.ToLowerInvariant(), x => string.Join(",", x.Value)), bodyText = Encoding.UTF8.GetString(memory.ToArray()) });
+            return EncodeScriptResponse(response, ReadScriptBody(response, requestToken, ref totalBytes));
             }
             catch (Exception error) when (!token.IsCancellationRequested && error is HttpRequestException or IOException or OperationCanceledException)
             {
@@ -188,6 +184,28 @@ public sealed partial class ScriptProviders : IDisposable
         using var output = JsonDocument.Parse(jsonText);
         return Map(id, output.RootElement, definition);
     }
+    private static byte[] ReadScriptBody(HttpResponseMessage response, CancellationToken token, ref long totalBytes)
+    {
+        const int responseLimit = 2 * 1024 * 1024;
+        if (response.Content.Headers.ContentLength > responseLimit) throw new InvalidDataException();
+        using var stream = response.Content.ReadAsStream(token);
+        using var memory = new MemoryStream();
+        var buffer = new byte[16384];
+        int length;
+        while ((length = stream.ReadAsync(buffer, token).AsTask().GetAwaiter().GetResult()) > 0)
+        {
+            totalBytes += length;
+            if (memory.Length + length > responseLimit || totalBytes > 8 * 1024 * 1024) throw new InvalidDataException();
+            memory.Write(buffer, 0, length);
+        }
+        return memory.ToArray();
+    }
+
+    private static string EncodeScriptResponse(HttpResponseMessage response, byte[] body) =>
+        JsonSerializer.Serialize(new { status = (int)response.StatusCode,
+            headers = response.Headers.ToDictionary(x => x.Key.ToLowerInvariant(), x => string.Join(",", x.Value)),
+            bodyText = Encoding.UTF8.GetString(body) });
+
     public static bool IsAllowed(Uri uri, JsonElement endpoints, Func<string, string?> setting)
     {
         if (uri.UserInfo.Length > 0 || uri.Fragment.Length > 0 || endpoints.ValueKind != JsonValueKind.Array) return false;
