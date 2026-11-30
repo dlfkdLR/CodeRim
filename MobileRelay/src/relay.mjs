@@ -4,8 +4,10 @@ import { HTTPError, requireValue, preferences, sanitizeSnapshot, activityPayload
 
 export { FREE_DAILY } from './budget.mjs';
 import { FREE_DAILY, RelayBudget, relayClock } from './budget.mjs';
+import { ACTIVITY_LIFETIME, BEGIN_IDLE, CLEAR_IDLE, CLEAR_CONTENT, END, REMOVE, RETRY,
+  jsActivityDelivery, refusedUpdateToken } from './activity-delivery.mjs';
 export const HEARTBEAT = { normal: 300, busy: 600, critical: 1800 };
-const IDLE_END = 120, START_COOLDOWN = 300, START_RETRY = 60, ACTIVITY_LIFETIME = 8 * 3600;
+const START_COOLDOWN = 300, START_RETRY = 60;
 const MAX_ACTIVITIES_PER_PHONE = 16;
 
 function sameSnapshot(previous, next) {
@@ -29,7 +31,7 @@ function deviceReport(changed, received, seen, previousWindow, nextWindow, now) 
   return (previousWindow !== nextWindow ? REPORT_DEADLINE : 0)
     | (now >= Math.max(received, seen) + previousWindow ? REPORT_TICK : 0);
 }
-const rejectedToken = result => result.status === 410 || (result.status === 400 && ['BadDeviceToken', 'DeviceTokenNotForTopic'].includes(result.reason));
+const rejectedToken = result => result.status === 410 || (result.status === 400 && refusedUpdateToken(result.reason));
 const day = now => Math.floor(now / 86400);
 
 /**
@@ -38,10 +40,19 @@ const day = now => Math.floor(now / 86400);
  */
 const working = state => state.connection === 'connected' && state.workingCount + state.waitingCount > 0;
 /** When the first reading shown as current turns stale by time alone. */
-const freshUntil = (state, now) => Math.min(Infinity, ...state.providers
-  .filter(p => p.state === 'ready' || p.state === 'partial')
-  .flatMap(p => [p.updatedAt ? p.updatedAt + READING_AGE + 1 : Infinity, ...p.windows.map(w => w.resetsAt ?? Infinity)])
-  .filter(at => at > now));
+function freshUntil(state, now) {
+  let earliest = Infinity;
+  for (const provider of state.providers) {
+    if (provider.state !== 'ready' && provider.state !== 'partial') continue;
+    const stale = provider.updatedAt ? provider.updatedAt + READING_AGE + 1 : Infinity;
+    if (stale > now) earliest = Math.min(earliest, stale);
+    for (const window of provider.windows) {
+      const reset = window.resetsAt ?? Infinity;
+      if (reset > now) earliest = Math.min(earliest, reset);
+    }
+  }
+  return earliest;
+}
 
 export class Relay {
   constructor({ store, push = async () => ({ status: 200 }), now = relayClock, budgets = FREE_DAILY,
@@ -622,66 +633,62 @@ export class Relay {
     const activity = this.store.activity(listed.id);
     if (!activity) return Infinity;
     const now = this.now(), a = activity.data;
-    if (now - a.createdAt >= ACTIVITY_LIFETIME) { this.store.deleteActivity(activity.id); return Infinity; }
+    const policy = this.activityDelivery?.(a, now) ?? jsActivityDelivery;
+    const age = policy.age(now, a.createdAt);
+    if (age === 2) { this.store.deleteActivity(activity.id); return Infinity; }
     const session = this.store.one('SELECT expires FROM sessions WHERE hash=?', activity.session);
-    if (!session || session.expires <= now || now - a.createdAt >= ACTIVITY_LIFETIME - 360) a.ending = true;
     const state = this.state(activity.owner, activity.session, now);
-    // Automatic task activities end shortly after work stops. A person who tapped "Show now"
-    // keeps a usage glance through idle time, bounded by ActivityKit's lifetime.
-    if (!a.ending) {
-      if (working(state) || a.manualUntil > now) {
-        if (a.idleSince) { delete a.idleSince; this.store.saveActivity(activity); }
-      }
-      else if (!a.idleSince) { a.idleSince = now; this.store.saveActivity(activity); }
-      else if (now - a.idleSince >= IDLE_END) a.ending = true;
+    const busy = working(state);
+    const phase = policy.phase(!session || session.expires <= now || age === 1,
+      a.ending, busy, now, a.manualUntil, a.idleSince);
+    if (phase === END) a.ending = true;
+    if (phase === BEGIN_IDLE || phase === CLEAR_IDLE) {
+      if (phase === CLEAR_IDLE) delete a.idleSince;
+      else a.idleSince = now;
+      this.store.saveActivity(activity);
     }
     const clearedContent = a.ending && Object.hasOwn(a, 'sentKey');
     if (clearedContent) delete a.sentKey;
-    const key = JSON.stringify({ ...state, updatedAt: 0, staleAt: 0, dataVersion: 0, evaluatedAt: 0 });
     const navigated = a.sentRevision !== undefined && a.sentRevision !== state.viewRevision;
-    const changed = a.ending || a.needsPush || navigated || key !== a.sentKey;
-    // A computer that goes quiet sends nothing more, so nothing else wakes the relay when its connection
-    // lapses. Wake then, so the idle clock starts and the Island ends IDLE_END later.
-    // A reading also turns stale with time alone, when its limit resets or it grows old; a computer asleep
-    // sends nothing then either, so the relay wakes to show it.
-    const idleDue = a.ending ? Infinity
-      : Math.min(a.manualUntil > now ? a.manualUntil : a.idleSince ? a.idleSince + IDLE_END : working(state) ? state.staleAt : Infinity,
-        freshUntil(state, now));
-    if (!changed) return Math.min(idleDue, a.createdAt + ACTIVITY_LIFETIME - 360);
-    // APNs budgets Live Activity updates; space routine ones 15 seconds apart.
-    if (!a.ending && !a.needsPush && !navigated && now - a.sentAt < 15) return a.sentAt + 15;
-    // APNs timestamps order deliveries. Never enqueue competing content in the same second.
-    if (Math.floor(a.lastEnqueuedAt ?? a.sentAt) >= Math.floor(now)) {
+    const urgent = Boolean(a.ending || a.needsPush || navigated);
+    const contentKey = () => JSON.stringify({ ...state, updatedAt: 0, staleAt: 0, dataVersion: 0, evaluatedAt: 0 });
+    let key = urgent ? undefined : contentKey();
+    // Wake even without a new report when the computer, a reading, or the manual glance expires.
+    const wake = policy.wake(a.ending, busy, now, a.manualUntil, a.idleSince, state.staleAt,
+      a.ending ? Infinity : freshUntil(state, now), a.createdAt);
+    const due = policy.hold(now, a.sentAt, a.lastEnqueuedAt ?? a.sentAt,
+      a.retryAfter, urgent, key !== a.sentKey, wake);
+    if (due !== undefined) {
       if (clearedContent) this.store.saveActivity(activity);
-      return now + 1;
+      return due;
     }
-    if (a.retryAfter && now < a.retryAfter) {
-      if (clearedContent) this.store.saveActivity(activity);
-      return a.retryAfter;
-    }
-    const alert = state.notice && a.noticeDay !== day(now) ? { title: 'CodeRim', body: state.notice } : undefined;
+    const envelope = policy.envelope(Boolean(state.notice), a.noticeDay === day(now), state.waitingCount > 0);
+    const alert = envelope === 2 ? { title: 'CodeRim', body: state.notice } : undefined;
+    if (!a.ending && key === undefined) key = contentKey();
     try {
       a.lastEnqueuedAt = now; this.store.saveActivity(activity);
       const result = await this.push(a.token, activityPayload(state, now, a.ending ? 'end' : 'update', { alert }),
-        { priority: alert || state.waitingCount > 0 ? 10 : 5 });
+        { priority: envelope ? 10 : 5 });
       const current = this.store.activity(activity.id);
       if (!current || current.data.token !== a.token) return Infinity;
-      if (rejectedToken(result)
-          || (result.status === 200 && a.ending)) { this.store.deleteActivity(activity.id); return Infinity; }
-      if (result.status === 200) {
+      const status = result.status;
+      const action = policy.reply(status, status === 400 && refusedUpdateToken(result.reason), a.ending, current.data.ending);
+      if (action === REMOVE) { this.store.deleteActivity(activity.id); return Infinity; }
+      if (action !== RETRY) {
         Object.assign(current.data, { sentAt: now, sentRevision: state.viewRevision, retryAfter: 0, needsPush: false,
           ...(alert ? { noticeDay: day(now) } : {}) });
-        // A late answer for an earlier update cannot restore content cleared by logout/deletion.
-        if (current.data.ending) delete current.data.sentKey;
+        // A late update cannot restore content cleared by logout or deletion.
+        if (action === CLEAR_CONTENT) delete current.data.sentKey;
         else current.data.sentKey = key;
         this.store.saveActivity(current);
-        return Math.min(idleDue, a.createdAt + ACTIVITY_LIFETIME - 360);
+        return wake;
       }
-      current.data.retryAfter = now + 60; this.store.saveActivity(current); return now + 60;
+      current.data.retryAfter = policy.retry(now); this.store.saveActivity(current); return current.data.retryAfter;
     } catch {
       const current = this.store.activity(activity.id);
-      if (current && current.data.token === a.token) { current.data.retryAfter = now + 60; this.store.saveActivity(current); }
-      return now + 60;
+      const retry = policy.retry(now);
+      if (current && current.data.token === a.token) { current.data.retryAfter = retry; this.store.saveActivity(current); }
+      return retry;
     }
   }
 }
