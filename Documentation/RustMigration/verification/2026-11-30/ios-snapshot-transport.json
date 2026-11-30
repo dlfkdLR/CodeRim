@@ -1,0 +1,556 @@
+{
+  "revisions": {
+    "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+    "previous": "7d835e0b8101226eae41604221421248b033ebf2",
+    "candidate": "7684e09144e6c3fe1f3f334a0cf9cd5cdfb8e0d9",
+    "QA": "4fc411d989db0ac76595649b9dc3e10f688ae621"
+  },
+  "scope": "Existing iPhone restore loads its CodeRim Keychain connection and fetches the current snapshot. Only source-built typed GET /v1/snapshot and POST /v1/view now use a per-task Rust HTTP status and bounded body. Swift URLSession, redirect rejection, all other routes, domain JSON validation and the 512 KiB decoded-byte contract are preserved. No new persistent snapshot file.",
+  "simulator": {
+    "model": "iPhone 17 Pro, iOS 26.5",
+    "installed": true,
+    "lifecycleWithEphemeralProtocol": {
+      "matchedObservationsPerBuild": 45,
+      "reconnectedModelAndSelectedPreferences": true,
+      "afterOversized": "preserved existing state and previous refresh time; successful refresh cleared error",
+      "afterUnauthorized": "signed out and removed synthetic stored connection"
+    },
+    "realHTTP": {
+      "server": "ephemeral HTTPS 127.0.0.1, separate temporary simulator trusted only test CA; unmodified production client and default configuration; no internet service contacted by fixture",
+      "scenariosPerBuild": 8,
+      "outputs": {
+        "cancel": "NSURLErrorDomain/-999",
+        "exact": "명칭é🪴",
+        "http": "http-429",
+        "lost": "The server response could not be read.",
+        "over": "large",
+        "repeat": "명칭é🪴",
+        "tiny": "명칭é🪴",
+        "view": "명칭é🪴"
+      },
+      "closedBeforeServerTail": [
+        "524289th delivered byte",
+        "429",
+        "user cancellation"
+      ],
+      "serverFirstChunkBoundary": 9493,
+      "droppedLastChunk": "Foundation completed with truncated JSON on this socket, which all builds reported as invalid response. Injected URLProtocol networkConnectionLost propagated -1005 on all builds."
+    },
+    "keychainUpgradeRollback": {
+      "sequence": "seed actual v2.1.41 MobileCredentialStore once, normal launch of public, candidate, then public on the same disposable simulator",
+      "accessibility": {
+        "baseline": "provider-toggle-alpha 명칭é🪴 1 (16.0, 327.66666666666663, 370.0, 72.00000000000006) true",
+        "upgrade": "provider-toggle-alpha 명칭é🪴 1 (16.0, 327.66666666666663, 370.0, 72.00000000000006) true",
+        "rollback": "provider-toggle-alpha 명칭é🪴 1 (16.0, 327.66666666666663, 370.0, 72.00000000000006) true"
+      },
+      "pixelComparisonAfterNextForegroundPoll": {
+        "upgrade": {
+          "different": 0,
+          "height": 2622,
+          "belowStatus": 0,
+          "bounds": [
+            1206,
+            2622,
+            -1,
+            -1
+          ],
+          "top160": 0,
+          "width": 1206
+        },
+        "rollback": {
+          "height": 2622,
+          "belowStatus": 209,
+          "bounds": [
+            6,
+            2324,
+            1199,
+            2619
+          ],
+          "top160": 0,
+          "different": 209,
+          "width": 1206
+        }
+      },
+      "earlierSnapshots": "A public capture before its next poll had a transient cancelled error. A second public launch did not. An earlier public/candidate pair differed at 244 bottom pixels. No global pixel equivalence claim."
+    },
+    "appHostCosts": {
+      "units": "CPU and elapsed ns per complete request and typed decode via synthetic URLProtocol; five batches per size, 30/18/8/2 requests per batch; idle is one ~500ms interval per process",
+      "samples": {
+        "public": {
+          "32768": [
+            618250,
+            562473,
+            620250,
+            562921,
+            626500,
+            572661,
+            675500,
+            594536,
+            631125,
+            573505
+          ],
+          "380": [
+            232166,
+            149763,
+            190400,
+            129438,
+            186733,
+            131445,
+            177066,
+            124015,
+            191900,
+            128754
+          ],
+          "4096": [
+            223277,
+            169097,
+            225111,
+            169553,
+            225277,
+            170458,
+            221277,
+            166944,
+            239500,
+            172768
+          ],
+          "524288": [
+            6822000,
+            6569062,
+            6696000,
+            6437062,
+            6614500,
+            6346583,
+            6248500,
+            6018854,
+            6019500,
+            5844916
+          ],
+          "idle": [
+            8659000,
+            507826541
+          ]
+        },
+        "previous": {
+          "32768": [
+            586750,
+            535062,
+            585375,
+            534296,
+            574000,
+            516520,
+            577000,
+            510625,
+            565750,
+            509281
+          ],
+          "380": [
+            309833,
+            199968,
+            239400,
+            165490,
+            221966,
+            152745,
+            212633,
+            146540,
+            207200,
+            139880
+          ],
+          "4096": [
+            244611,
+            183243,
+            236944,
+            180020,
+            229611,
+            172217,
+            224500,
+            169377,
+            233111,
+            172666
+          ],
+          "524288": [
+            6107000,
+            5911437,
+            6541500,
+            6361687,
+            6757000,
+            6579312,
+            6434500,
+            6282604,
+            6682500,
+            6479687
+          ],
+          "idle": [
+            10286000,
+            525990084
+          ]
+        },
+        "candidate": {
+          "32768": [
+            207750,
+            147151,
+            208500,
+            144270,
+            202250,
+            141474,
+            203625,
+            147406,
+            205500,
+            146473
+          ],
+          "380": [
+            183433,
+            135130,
+            172433,
+            120673,
+            203900,
+            137626,
+            182433,
+            124987,
+            180900,
+            128033
+          ],
+          "4096": [
+            167722,
+            117152,
+            173777,
+            121173,
+            186777,
+            126365,
+            179000,
+            125409,
+            170666,
+            132025
+          ],
+          "524288": [
+            924500,
+            718812,
+            745000,
+            563583,
+            899500,
+            585083,
+            811000,
+            597583,
+            924000,
+            782271
+          ],
+          "idle": [
+            7160000,
+            513678875
+          ]
+        }
+      },
+      "medians": {
+        "public": {
+          "32768": {
+            "cpuMedianNs": 626500,
+            "wallMedianNs": 572661
+          },
+          "380": {
+            "cpuMedianNs": 190400,
+            "wallMedianNs": 129438
+          },
+          "4096": {
+            "cpuMedianNs": 225111,
+            "wallMedianNs": 169553
+          },
+          "524288": {
+            "cpuMedianNs": 6614500,
+            "wallMedianNs": 6346583
+          },
+          "idle": {
+            "cpuMedianNs": 8659000,
+            "wallMedianNs": 507826541
+          }
+        },
+        "previous": {
+          "32768": {
+            "cpuMedianNs": 577000,
+            "wallMedianNs": 516520
+          },
+          "380": {
+            "cpuMedianNs": 221966,
+            "wallMedianNs": 152745
+          },
+          "4096": {
+            "cpuMedianNs": 233111,
+            "wallMedianNs": 172666
+          },
+          "524288": {
+            "cpuMedianNs": 6541500,
+            "wallMedianNs": 6361687
+          },
+          "idle": {
+            "cpuMedianNs": 10286000,
+            "wallMedianNs": 525990084
+          }
+        },
+        "candidate": {
+          "32768": {
+            "cpuMedianNs": 205500,
+            "wallMedianNs": 146473
+          },
+          "380": {
+            "cpuMedianNs": 182433,
+            "wallMedianNs": 128033
+          },
+          "4096": {
+            "cpuMedianNs": 173777,
+            "wallMedianNs": 125409
+          },
+          "524288": {
+            "cpuMedianNs": 899500,
+            "wallMedianNs": 597583
+          },
+          "idle": {
+            "cpuMedianNs": 7160000,
+            "wallMedianNs": 513678875
+          }
+        }
+      }
+    },
+    "optimizedSimulatorExecutableSizes": {
+      "public": {
+        "CodeRimMobile": {
+          "bytes": 6797008,
+          "sha256": "bcfe0e1161942f33ff953fa3c24fe32dd6e9f44b27dfbac6c44d8bca9e9f17ef"
+        },
+        "CodeRimLiveActivity": {
+          "bytes": 3175392,
+          "sha256": "c67bb8d317b943cda26af3874efccc6d0e33a69da5f21f919ae423982a84fe27"
+        }
+      },
+      "previous": {
+        "CodeRimMobile": {
+          "bytes": 6994352,
+          "sha256": "6aeac1bf9a0915f500d3ed84cc1389fe5e83dd91701a4f3888789f06c1aafbd8"
+        },
+        "CodeRimLiveActivity": {
+          "bytes": 3261248,
+          "sha256": "071a67856fc6c6b82ded4385143992f8d195798b207ac2b04e2c8e1f066d523d"
+        }
+      },
+      "candidate": {
+        "CodeRimMobile": {
+          "bytes": 7087520,
+          "sha256": "4bc2ff97ad486e6fd0a2890ee47b77285d4730a8034549416484e12839aa89fe"
+        },
+        "CodeRimLiveActivity": {
+          "bytes": 3355104,
+          "sha256": "1a8e97624b750865176683a4e37055ba2b8516739529748aa2c14bcaefc5e594"
+        }
+      }
+    }
+  },
+  "host": {
+    "identicalProtocolObservations": 45,
+    "additionalBoundaries": "UTF8/16/32, non-HTTP, non-200 statuses, incorrect advertised length, raw JSON, 12 interleaved GET/POST, cancellation before header and in body, retry; arm64 and Rosetta public, preceding, candidate, and older compiled archive without new symbols",
+    "fullRequestCPUNs": {
+      "arm64": {
+        "400": {
+          "public": 214210.5,
+          "previous": 232277.0,
+          "candidate": 205121.5
+        },
+        "4096": {
+          "public": 345975.0,
+          "previous": 236825.0,
+          "candidate": 138825.0
+        },
+        "32768": {
+          "public": 1104999.5,
+          "previous": 1126833.0,
+          "candidate": 325999.5
+        },
+        "524288": {
+          "public": 11595000.0,
+          "previous": 12421000.0,
+          "candidate": 990250.0
+        }
+      },
+      "x86_64": {
+        "400": {
+          "public": 284799.5,
+          "previous": 287022.0,
+          "candidate": 289877.5
+        },
+        "4096": {
+          "public": 572175.0,
+          "previous": 627975.0,
+          "candidate": 511975.0
+        },
+        "32768": {
+          "public": 1919944.0,
+          "previous": 1625055.0,
+          "candidate": 494222.0
+        },
+        "524288": {
+          "public": 19062500.0,
+          "previous": 19567750.0,
+          "candidate": 1809500.0
+        }
+      }
+    },
+    "samples": "four fresh processes per implementation/size/architecture, five repeated batches each. Small responses saw mixed outcomes.",
+    "FFI": "Two architectures, each 420 owned buffers still valid after handle drop and 420 rejected oversized lengths. ARM C caller used ASan."
+  },
+  "independent": {
+    "sha256": "92e7d585563dbb063788c77d7823945f512e6f68538372410e617de5905d9f58",
+    "perArchitecture": {
+      "arm64": {
+        "comparisons": 71,
+        "resultsSHA256": "3557a8d1ea8c928394046abd5e5b68d5003a9a7e758ba539f553c25d5da30f3b",
+        "wirePerHost": {
+          "public": 65,
+          "candidate": 65
+        },
+        "connectionClosedBeforeChunkTerminator": {
+          "public": {
+            "n524289": true,
+            "singleOver": true,
+            "post-over": true,
+            "gzip-over": true,
+            "status401": true,
+            "redirect301": false,
+            "redirect307": false,
+            "status503": true
+          },
+          "candidate": {
+            "n524289": true,
+            "singleOver": true,
+            "post-over": true,
+            "gzip-over": true,
+            "status401": true,
+            "redirect301": false,
+            "redirect307": false,
+            "status503": true
+          }
+        },
+        "swiftTaskReadersCreated": 71,
+        "swiftTaskReadersDestroyed": 71,
+        "rustBodyHandlesDroppedBySwift": 71,
+        "noCopySwiftDataTaken": 42,
+        "noCopySwiftCustomDeallocatorCalls": 42,
+        "instrumentedInSeparateBuild": true,
+        "ffiOwnership": {
+          "handles": 470,
+          "chunks": 4879,
+          "borrowedBytes": 94827972,
+          "bytesComparedAfterHandleDrop": 68083058,
+          "rejectedRequests": 62,
+          "oversized": 51
+        },
+        "ffiChecks": "AddressSanitizer-instrumented independent C consumer linked to supplied candidate then independently rebuilt fixed Git source. Identical results. Dropped handles before inspecting caller-held returned buffers, modified and freed each borrowed input after append, and freed with original capacity. No sanitizer diagnostics. Global process leak detection disabled.",
+        "suppliedRustArchiveSha256": "d91f1c5e9417f5516f28555e6d08d2b00bb3db70be8b8178379f69ad189d07c6",
+        "independentRustArchiveSha256": "073592fdfd20b45bc6adc5d2665be9371155c63c7b28bca3cf8d3a940f57d739"
+      },
+      "x86_64": {
+        "comparisons": 71,
+        "resultsSHA256": "3557a8d1ea8c928394046abd5e5b68d5003a9a7e758ba539f553c25d5da30f3b",
+        "wirePerHost": {
+          "public": 65,
+          "candidate": 65
+        },
+        "connectionClosedBeforeChunkTerminator": {
+          "public": {
+            "n524289": true,
+            "singleOver": true,
+            "post-over": true,
+            "gzip-over": true,
+            "status401": true,
+            "redirect301": false,
+            "redirect307": false,
+            "status503": true
+          },
+          "candidate": {
+            "n524289": true,
+            "singleOver": true,
+            "post-over": true,
+            "gzip-over": true,
+            "status401": true,
+            "redirect301": false,
+            "redirect307": false,
+            "status503": true
+          }
+        },
+        "swiftTaskReadersCreated": 71,
+        "swiftTaskReadersDestroyed": 71,
+        "rustBodyHandlesDroppedBySwift": 71,
+        "noCopySwiftDataTaken": 42,
+        "noCopySwiftCustomDeallocatorCalls": 42,
+        "instrumentedInSeparateBuild": true,
+        "ffiOwnership": {
+          "handles": 470,
+          "chunks": 4879,
+          "borrowedBytes": 94827972,
+          "bytesComparedAfterHandleDrop": 68083058,
+          "rejectedRequests": 62,
+          "oversized": 51
+        },
+        "ffiChecks": "AddressSanitizer-instrumented independent C consumer linked to supplied candidate then independently rebuilt fixed Git source. Identical results. Dropped handles before inspecting caller-held returned buffers, modified and freed each borrowed input after append, and freed with original capacity. No sanitizer diagnostics. Global process leak detection disabled.",
+        "suppliedRustArchiveSha256": "e3a16ec27def2a0af4818d4a855fc718794e04597570837c6f924e9228a3b49d",
+        "independentRustArchiveSha256": "8ed9568de89f1fa43141172a55168db4c564f8d0700c9a019d48d1eb3cfc9dea"
+      }
+    },
+    "environment": "independent macOS URLSession TCP loopback; separate init limited to the probe; C lifetime and selective route counters."
+  },
+  "localChecks": {
+    "cargoBridgeTests": 97,
+    "unmodifiedSimulatorAppUnitTests": 49,
+    "iphoneOSDeviceRelease": "Full unsigned arm64 phone and extension built; not installed on physical iPhone",
+    "deviceExecutables": {
+      "CodeRimMobile": {
+        "sha256": "d2a2aa3e36502b197af53efa66bee4716a85d15b747778f22b5f2ded3545b539",
+        "bytes": 2933712
+      },
+      "PlugIns/CodeRimLiveActivity.appex/CodeRimLiveActivity": {
+        "sha256": "95c836c061e43d7a398613b42d21c57466c1fcf10fd1c55f7d3624334e5e6ed5",
+        "bytes": 1288880
+      }
+    },
+    "realBatteryPercent": "unmeasured",
+    "sourceCost": "Additional delegate, status/buffer ABI and explicit ownership; overlapping networking and decoding compatibility verified. Actual device radio, battery, production latency and APNs unmeasured."
+  },
+  "harness": {
+    "packet": "65d8499955a4a3b6a8c0ce77beab232605d97c513e6ad7b1a6292032295a99f7",
+    "decision": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "rawSha256": {
+    "verified-public.log": "40a9953f92c8f2c7787e1ad81a0a7b59c90ccaf20ec52542c63f62bf63993c68",
+    "verified-previous.log": "609b7fd76b725f674c91a480f5c26a8eb63a7b1deaa4304283766350ccd75c1a",
+    "verified-candidate.log": "37418923fc5dd3011713041e97feb0b0b6005e9f33fb83831e74260ce161d498",
+    "product.patch": "077a5ffea6ea39ab0e17c71ca964a9503d73e528d8e8a085f9f5fb6d5f831fdb",
+    "packet.json": "b0df528163de79dc0ddea1740b7a8e76e8d6302ddc13957ddb2e1295a05e0e3e",
+    "independent.json": "92e7d585563dbb063788c77d7823945f512e6f68538372410e617de5905d9f58",
+    "gate.json": "493e6c84fe1721216ba5769d03c92c31ad5ce850685582d627228b6471d4e2ab",
+    "cargo.log": "d637f506ab6392ec3b5cf5f6461bd192e148d202a25a8d7bcea24c0f032f3493",
+    "normal-suite.log": "93050e07f6268291d8c9ef5bcc3a2f8ae06670318045ea96607783dba1ca4383",
+    "normal-iphoneos.log": "baf7b844470b5d1bee2194b02cf59e3ea6a0f4002586e8648b4832bb78a1450b",
+    "iphoneos-symbols.txt": "819e27f4607fbb56c7a1600c7b4fbfebefd4bb701970a72ed8ebe2dbb936f5bf",
+    "wire-requests.jsonl": "54c38f88c253435704ada82d8d0f5c1849c574c123dae03c9bf4b91ce224e81a",
+    "host-costs.jsonl": "78f50f3d61c86e677a8eb805d8915a3954a469879bc251427e5cde0900a8a8a1",
+    "host-compare.log": "6a890e25c2ecd2e18b66713af016b886789c7153b39ce69dc2e8d4642da4f140",
+    "body-lifetime.c": "68b7a60b0e5b901c9ae64eafc8cd637fd0c41a0e29755fa8ace733b27e2735e5",
+    "SnapshotQA.swift": "49bb9fa09dc8f78506b9870f2cf592b34e2b4135064dc032ac32ccbc3e751c7d",
+    "polled-pixels.json": "22af414d6a1e287c81356f754e59320f11522720a7752abafc1e2af5c36b3d51",
+    "pixels.json": "d823ea80fd9e0b1b3855a94cb0d957a6d76aa01adea24b19d892e02715db6a17",
+    "stable-pixels.json": "7bda4605eb1c4392dc4c0ad50c165e61756a6bd68e9612453874c109607be352",
+    "fresh-tls.py": "752544525e6c6ada2030e671766beb719ee5390ed8552caf3536f7521a70ebba",
+    "disposable-device.json": "87a90055d1b04d1ab0702109176d9ca77d4758f18ab06d6a7ab67aa74d18241c",
+    "ui-status.log": "bf31c20876eaf4b450f849e6b4f3c2b9e02dc7fc5d78a91d737150c0928d00de",
+    "polled-status.log": "6a6e92ae4196a97bfdc4cbd669004488c808d8ecf2e17b60f3bd88b6ced0bd7c",
+    "archive-and-screens.log": "f1cfb8d5aa089a18f868df7bce54e7dce6c67880e6ea1634a0740d7e451d3029",
+    "arm64-fallback/older-archive.json": "3261e49879dc9d37b37c586256711f05d8c9ee989d2a978aed59c44a1eeb59ec",
+    "x86_64-fallback/older-archive.json": "3261e49879dc9d37b37c586256711f05d8c9ee989d2a978aed59c44a1eeb59ec",
+    "polled-baseline.log": "1971098af3069cbac6ba4bed76eccacd92a80a4f3f46ac60e6e35286380b2b4b",
+    "polled-upgrade.log": "07e0763e59bf00d4df56096f8af20e4b0f817459ede19a03d8feaf209ca01571",
+    "polled-rollback.log": "0406ec823addcbe4efda18060c700abdef760e3eea479287ab4ba89b29539d71",
+    "polled-shots-baseline/restored.png": "e79e1fb856e3b4618e91be97589d731619cacf390d6fc835ac7c43e2a59d9796",
+    "polled-shots-upgrade/restored.png": "e79e1fb856e3b4618e91be97589d731619cacf390d6fc835ac7c43e2a59d9796",
+    "polled-shots-rollback/restored.png": "01cbc4f00506075b087a15f357d765d7e17329f0b81366753a41f7b2d3abe794"
+  }
+}
