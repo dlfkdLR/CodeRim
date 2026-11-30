@@ -202,9 +202,55 @@ public final class MobileRelayClient: MobileRelayServing, Sendable {
         #else
         let data = try await responseData(request, on: session)
         #endif
-        do { return try JSONDecoder().decode(Response.self, from: data) }
-        catch { throw MobileRelayError.invalidResponse }
+        do {
+            #if CODERIM_RUST_MOBILE_FROM_SOURCE
+            if Response.self == MobileSnapshotResponse.self, data.count >= 2048 {
+                return try Self.decodeSnapshot(data) as! Response
+            }
+            #endif
+            return try JSONDecoder().decode(Response.self, from: data)
+        } catch { throw MobileRelayError.invalidResponse }
     }
+
+    #if CODERIM_RUST_MOBILE_FROM_SOURCE
+    /// Decode compact catalogs from the relay's UTF-8 bytes. JSONDecoder reads the same
+    /// envelope with the two catalogs emptied, retaining its handling of all other fields.
+    static func decodeSnapshot(_ data: Data) throws -> MobileSnapshotResponse {
+        let decoder = JSONDecoder()
+        return try data.withUnsafeBytes { raw in
+            let bytes = raw.bindMemory(to: UInt8.self)
+            let plan = cr_mobile_catalog_plan(bytes.baseAddress, bytes.count)
+            guard let rows = plan.providers, let start = bytes.baseAddress else {
+                return try decoder.decode(MobileSnapshotResponse.self, from: data)
+            }
+            defer { cr_mobile_catalog_free(plan) }
+            let available = plan.available.content, display = plan.display.content
+            let ranges = available.start <= display.start ? [available, display] : [display, available]
+            let omitted = Int((available.end - available.start) + (display.end - display.start))
+            var envelope = Data(capacity: bytes.count - omitted)
+            var cursor = 0
+            for span in ranges where span.start > 0 {
+                envelope.append(start + cursor, count: Int(span.start) - cursor)
+                cursor = Int(span.end)
+            }
+            envelope.append(start + cursor, count: bytes.count - cursor)
+            var result = try decoder.decode(MobileSnapshotResponse.self, from: envelope)
+            func text(_ span: cr_mobile_catalog_span) -> String {
+                String(decoding: bytes[Int(span.start)..<Int(span.end)], as: UTF8.self)
+            }
+            func providers(_ catalog: cr_mobile_catalog_range) -> [MobileProviderOption] {
+                let first = Int(catalog.first)
+                return (first..<(first + Int(catalog.count))).map { index in
+                    let row = rows[index]
+                    return MobileProviderOption(id: text(row.id), name: text(row.name))
+                }
+            }
+            result.availableProviders = providers(plan.available)
+            if display.start > 0 { result.displayProviders = providers(plan.display) }
+            return result
+        }
+    }
+    #endif
 
     #if !CODERIM_RUST_MOBILE_FROM_SOURCE
     private func responseData(_ request: URLRequest, on session: URLSession) async throws -> Data {

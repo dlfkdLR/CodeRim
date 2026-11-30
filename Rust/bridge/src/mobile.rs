@@ -1,6 +1,8 @@
 //! Policy functions shared by the Xcode iOS static library and host contract tests.
 extern crate alloc;
 
+#[path = "mobile_catalog_decode.rs"]
+mod catalog_decode;
 #[path = "mobile_dashboard.rs"]
 mod dashboard;
 #[path = "mobile_follow.rs"]

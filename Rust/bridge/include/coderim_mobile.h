@@ -32,6 +32,18 @@ cr_mobile_pairing_ranges cr_mobile_pairing_fields(const uint8_t *data, size_t le
 size_t cr_mobile_search_providers(CFArrayRef pairs, CFStringRef query, CFLocaleRef locale,
                                   size_t *output, size_t capacity);
 #endif
+/* Byte offsets refer to the borrowed compact UTF-8 response. Nonnull rows are owned
+   by the returned plan. A zero content.start indicates an absent catalog. */
+typedef struct { uint32_t start, end; } cr_mobile_catalog_span;
+typedef struct { cr_mobile_catalog_span id, name; } cr_mobile_catalog_row;
+typedef struct { cr_mobile_catalog_span content; uint32_t first, count; } cr_mobile_catalog_range;
+typedef struct {
+    cr_mobile_catalog_row *providers;
+    size_t count;
+    cr_mobile_catalog_range available, display;
+} cr_mobile_catalog_result;
+cr_mobile_catalog_result cr_mobile_catalog_plan(const uint8_t *input, size_t length);
+void cr_mobile_catalog_free(cr_mobile_catalog_result plan);
 /* One handle per snapshot HTTP task. Serialize all borrows. Append only borrows the given
    chunk. Take transfers ownership of the resulting bytes independently of the handle.
    Null bytes indicate an empty or unavailable body. Free nonnull bytes once with the
