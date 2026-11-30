@@ -100,8 +100,8 @@ fn bound(db: &Connection, query: &CStr, now: f64) -> Result<Option<f64>, Failure
     )
 }
 
-const ALL: &CStr=c"SELECT input_tokens, cached_input_tokens, cache_write_input_tokens, output_tokens FROM usage_events WHERE occurred_at <= ?1";
-const PERIOD: &CStr=c"SELECT input_tokens, cached_input_tokens, cache_write_input_tokens, output_tokens FROM usage_events WHERE occurred_at >= ?1 AND occurred_at <= ?2";
+const ALL: &CStr = c"SELECT input_tokens, cached_input_tokens, cache_write_input_tokens, output_tokens FROM usage_events WHERE occurred_at <= ?1";
+const PERIOD: &CStr = c"SELECT input_tokens, cached_input_tokens, cache_write_input_tokens, output_tokens FROM usage_events WHERE occurred_at >= ?1 AND occurred_at <= ?2";
 const ZERO: RawUsage = RawUsage {
     input: 0,
     cached: 0,
@@ -154,7 +154,8 @@ fn totals(db: &Connection, d: &Dates) -> Result<ResultTotals, Failure> {
             });
         }
     }
-    let q=Statement::prepare(db,c"SELECT input_tokens, cached_input_tokens, cache_write_input_tokens, output_tokens, occurred_at FROM usage_events WHERE occurred_at <= ?1",&[d.end])?;
+    let query = c"SELECT input_tokens, cached_input_tokens, cache_write_input_tokens, output_tokens, occurred_at FROM usage_events WHERE occurred_at <= ?1";
+    let q = Statement::prepare(db, query, &[d.end])?;
     let value = unsafe { cr_read_apple_periods(q.0, d.today, d.week, d.month) };
     match value.status {
         0 => Ok(value),
@@ -184,6 +185,8 @@ impl From<Failure> for Error {
 }
 
 impl Reader {
+    // Reset the pragma before COMMIT. data_version observes other writers and
+    // total_changes64 includes mutations on this connection.
     fn revision(&mut self) -> Result<[i64; 2], Failure> {
         let stmt = match self.revision.take() {
             Some(s) if unsafe { sqlite3_expired(s.0) } == 0 => s,
@@ -203,7 +206,10 @@ impl Reader {
         }
         Ok(value)
     }
+
     fn read(&mut self, d: &Dates, ctx: *mut c_void, fallback: Fallback) -> Result<Snapshot, Error> {
+        // A failed BEGIN may belong to an existing caller transaction. Only roll
+        // back after our BEGIN succeeds, and publish the cache after COMMIT.
         self.db.execute(c"BEGIN DEFERRED")?;
         let result = (|| {
             let revision = self.revision()?;

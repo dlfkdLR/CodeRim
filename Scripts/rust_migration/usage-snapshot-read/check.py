@@ -9,9 +9,12 @@ import math
 from pathlib import Path
 import platform
 import random
+import sqlite3
 import statistics
 import subprocess
 import tempfile
+import threading
+import time
 
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("database_contract", HERE.parent / "analytics-db-contract/check.py")
@@ -24,7 +27,8 @@ EVENT = "INSERT INTO usage_events(event_key,occurred_at,input_tokens,cached_inpu
 class Host:
     def __init__(self, executable, folder):
         folder.mkdir()
-        self.proc = subprocess.Popen([executable, folder / "profile.sqlite"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        self.path = folder / "profile.sqlite"
+        self.proc = subprocess.Popen([executable, self.path], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 
     def call(self, **fields):
         self.proc.stdin.write(json.dumps({"utc": BASE, **fields}) + "\n")
@@ -103,6 +107,57 @@ def compare(hosts):
             "fullOutputSha256":hashlib.sha256(json.dumps(rows).encode()).hexdigest()}
 
 
+def concurrent_wal(host):
+    seed = """WITH RECURSIVE n(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM n WHERE i<3000)
+    INSERT INTO usage_events(event_key,occurred_at,input_tokens,cached_input_tokens,output_tokens,source_generation,source_path,source_position)
+    SELECT 'race'||i,1710048500.0,8,0,1,0,'race',i FROM n"""
+    host.call(sql=seed+";"+EVENT+"('signal',1710048500.0,5,0,NULL,1,0,'signal',1)")
+    stop = threading.Event()
+    ready = threading.Event()
+    commits = []
+    errors = []
+
+    def write():
+        db = sqlite3.connect(host.path, isolation_level=None)
+        try:
+            assert db.execute("PRAGMA journal_mode").fetchone()[0]=="wal"
+            while not stop.is_set():
+                flag = len(commits)%2 == 0
+                db.execute("BEGIN IMMEDIATE")
+                db.execute("UPDATE usage_events SET input_tokens=? WHERE event_key='signal'", (23 if flag else 5,))
+                if flag:
+                    db.execute("INSERT OR REPLACE INTO app_metadata VALUES('partial_source_quality:race','1')")
+                else:
+                    db.execute("DELETE FROM app_metadata WHERE key='partial_source_quality:race'")
+                db.execute("COMMIT")
+                commits.append(flag)
+                ready.set()
+                time.sleep(.001)
+        except Exception as err:
+            errors.append(str(err))
+            ready.set()
+        finally:
+            db.close()
+
+    writer=threading.Thread(target=write)
+    writer.start()
+    observed=set()
+    try:
+        if not ready.wait(5):
+            raise RuntimeError("Concurrent writer failed to open")
+        for n in range(160):
+            # Descending instants force reads while both sides of each update commit atomically.
+            result=host.call(utc=BASE+20-n/128)["snapshot"]
+            state=(int(result[3].split(",")[0]),result[4],result[5])
+            assert state in {(24005,"exact","no"),(24023,"partial","yes")},state
+            observed.add(state)
+    finally:
+        stop.set()
+        writer.join()
+    assert not errors and len(commits)>2 and len(observed)==2,(errors,commits,observed)
+    return {"reads":160,"writerCommits":len(commits),"observed":sorted(observed)}
+
+
 def bench(hosts):
     sql="""WITH RECURSIVE s(n) AS (VALUES(1) UNION ALL SELECT n+1 FROM s WHERE n<18000)
     INSERT INTO usage_events(event_key, occurred_at,input_tokens,cached_input_tokens,cache_write_input_tokens,output_tokens,source_generation,source_path,source_position)
@@ -139,4 +194,5 @@ if __name__=="__main__":
                 host=Host(path,work/(prefix+k));stack.callback(host.close);result[k]=host
             return result
         print(json.dumps(compare(hosts("test"))))
+        print(json.dumps({s: concurrent_wal(h) for s,h in hosts("wal").items()}))
         if args.benchmark:print(json.dumps(bench(hosts("bench"))))
