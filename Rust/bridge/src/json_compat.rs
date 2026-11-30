@@ -4,8 +4,8 @@ use serde::{
 };
 use std::{fmt, marker::PhantomData};
 
-// serde's derived structs also accept positional arrays. Foundation requires a dictionary
-// at each of these levels; constrain the deserializer without reparsing the same bytes.
+// Serde's derived structs also accept positional arrays. Require an object to match
+// the Foundation and System.Text.Json readers without reparsing the same bytes.
 pub(super) struct Object<T>(pub T);
 impl<'de, T: Deserialize<'de>> Deserialize<'de> for Object<T> {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
@@ -26,12 +26,14 @@ impl<'de, T: Deserialize<'de>> Deserialize<'de> for Object<T> {
 // The stable decoder accepts Unicode, escapes, wide integers and fractional
 // measurements with Foundation-specific coercions. Restrict the document to
 // ordinary metadata numbers that both JSON implementations accept.
+#[cfg(target_os = "macos")]
 pub(super) fn supported(bytes: &[u8], valid_text: impl Fn(&[u8]) -> bool) -> bool {
     supported_strings::<false>(bytes, valid_text)
 }
 
 // Borrowed projections may also skip ordinary JSON escapes in unrelated strings.
 // Unicode escapes stay with Foundation, including its surrogate-pair semantics.
+#[cfg(target_os = "macos")]
 pub(super) fn supported_strings<const SIMPLE_ESCAPES: bool>(
     bytes: &[u8],
     valid_text: impl Fn(&[u8]) -> bool,
