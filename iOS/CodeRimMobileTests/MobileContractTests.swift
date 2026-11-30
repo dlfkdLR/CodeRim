@@ -217,11 +217,31 @@ private final class RelayResponseBoundaryProtocol: URLProtocol, @unchecked Senda
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
 
+    static func catalogData(extended: Bool) throws -> Data {
+        var disconnected = MobileActivityState.disconnected
+        disconnected.updatedAt = 1_800_000_000
+        let state = try JSONEncoder().encode(disconnected)
+        let rows = (0..<80).map { i in
+            #"{"id":"service-\#(i % 7)","name":"한글 Å \#(i)"}"#
+        }.joined(separator: ",")
+        let extra = extended ? #",{"name":"quoted \"service\"","id":"legacy","isPinned":true,"phase":"waiting"}"# : ""
+        let json = #"{"displayProviders":[\#(rows)],"preferences":{"providerIDs":["service-6"]},"state":\#(String(decoding: state, as: UTF8.self)),"notice":"catalog","availableProviders":[\#(rows)\#(extra)]}"#
+        return Data(json.utf8)
+    }
+
     override func startLoading() {
         let response = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: "HTTP/1.1",
                                        headerFields: ["Content-Type": "application/json"])!
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
         do {
+            let token = request.value(forHTTPHeaderField: "Authorization")
+            if token == "Bearer compact-catalog" || token == "Bearer extended-catalog" {
+                let body = try Self.catalogData(extended: token == "Bearer extended-catalog")
+                client?.urlProtocol(self, didLoad: body.prefix(2103))
+                client?.urlProtocol(self, didLoad: body.dropFirst(2103))
+                client?.urlProtocolDidFinishLoading(self)
+                return
+            }
             let body: Data
             switch request.url?.path {
             case "/v1/pairing/poll":
@@ -258,6 +278,25 @@ extension MobileContractTests {
         } catch MobileRelayError.tooLarge {}
         let preferences: MobileOK = try await client.send("PUT", "/v1/preferences", token: "next", body: MobilePreferences())
         XCTAssertTrue(preferences.ok)
+    }
+
+    @MainActor
+    func testCompleteCatalogOnSnapshotAndViewRoutes() async throws {
+        let client = try MobileRelayClient(endpoint: URL(string: "https://fixture.invalid")!,
+                                           protocolClasses: [RelayResponseBoundaryProtocol.self])
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        for extended in [false, true] {
+            let data = try RelayResponseBoundaryProtocol.catalogData(extended: extended)
+            let expected = try JSONDecoder().decode(MobileSnapshotResponse.self, from: data)
+            let token = extended ? "extended-catalog" : "compact-catalog"
+            let snapshot: MobileSnapshotResponse = try await client.get("/v1/snapshot", token: token)
+            let view: MobileSnapshotResponse = try await client.send("POST", "/v1/view", token: token, body: MobileEmpty())
+            for actual in [snapshot, view] {
+                XCTAssertEqual(try encoder.encode(actual), try encoder.encode(expected))
+                XCTAssertEqual(actual.availableProviders.count, extended ? 81 : 80)
+            }
+        }
     }
 
     @MainActor

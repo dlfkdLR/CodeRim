@@ -198,3 +198,60 @@ pub unsafe extern "C" fn cr_mobile_catalog_free(plan: Plan) {
         };
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::super::alloc::{format, string::String};
+    use super::*;
+
+    fn document(second: &str) -> String {
+        let rows = core::iter::repeat_n(r#"{"id":"같은 ID","name":"Å 길게 쓴 이름"}"#, 80)
+            .collect::<Vec<_>>()
+            .join(",");
+        format!(
+            r#"{{"state":{{"nested":{{"availableProviders":[]}}}},"availableProviders":[{rows}]{second}}}"#
+        )
+    }
+
+    #[test]
+    fn owned_ranges_keep_duplicate_rows_and_the_original_utf8() {
+        let input = document(r#","displayProviders":[{"id":"a","name":"b"}]"#);
+        let plan = unsafe { cr_mobile_catalog_plan(input.as_ptr(), input.len()) };
+        assert_eq!(
+            (plan.available.count, plan.display.count, plan.count),
+            (80, 1, 81)
+        );
+        let rows = unsafe { slice::from_raw_parts(plan.providers, plan.count) };
+        for row in &rows[..80] {
+            assert_eq!(
+                &input[row.id.start as usize..row.id.end as usize],
+                "같은 ID"
+            );
+            assert_eq!(
+                &input[row.name.start as usize..row.name.end as usize],
+                "Å 길게 쓴 이름"
+            );
+        }
+        drop(input);
+        assert_eq!(rows[80].id.end - rows[80].id.start, 1);
+        unsafe { cr_mobile_catalog_free(plan) };
+    }
+
+    #[test]
+    fn noncanonical_and_ambiguous_catalogs_return_to_the_native_decoder() {
+        for field in [
+            r#","availableProviders":[]"#,
+            r#","displayProviders":null"#,
+            r#","displayProviders":[{"id":"x","name":"y","isPinned":true}]"#,
+            r#","displayProviders":[{"id":"x","name":"\u0061"}]"#,
+            r#","displayProviders":[{"id":"x","name":"y","name":"z"}]"#,
+            r#","display\u0050roviders":[]"#,
+        ] {
+            assert!(parse(document(field).as_bytes()).is_none(), "{field}");
+        }
+        let mut bytes = document("").into_bytes();
+        let pos = bytes.iter().position(|&b| b >= 128).unwrap();
+        bytes[pos] = 0xff;
+        assert!(parse(&bytes).is_none());
+    }
+}
