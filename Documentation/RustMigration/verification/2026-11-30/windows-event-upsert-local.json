@@ -1,0 +1,565 @@
+{
+  "reference": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "prior": "c0553235",
+  "product": "1cc835e6bc9c8e602645dfa1185bb3e34ee2c8b0",
+  "integration": "51b622b6",
+  "retainedTests": "4fed503b",
+  "scope": "Windows DashboardStore normal scan Merge and data Rebuild. The native path accepts concrete arrays or Lists with at least 16 inputs and all required text parameters. Microsoft.Data.Sqlite prepares the original ordered event UPSERT on the active provider connection. Rust binds the event and inspects its RETURNING values on the same transaction. The original provider supplies SQL errors and localized NULL diagnostics.",
+  "dataContract": "Provider-specific conflict resolution, earliest event time, cutoffs/exclusions, repaired history, order of triggers and link insertion, exception/rollback, the eight existing tables and schema version are preserved. On missing required input parameters or custom enumerables the managed provider retains its existing behavior.",
+  "host": "Darwin arm64 .NET 10 with bundled Microsoft.Data.Sqlite/SQLitePCLRaw and final Rust native module. Windows native CI separate. Own JSON protocol, SQLite seeds and triggers; public API UsageRepository.Merge/Rebuild called for every state.",
+  "independent": {
+    "sqlSourceIDs": {
+      "public": "2026-07-24 19:02:57 bf7c7f30031888f4e796e429ab3978879485813aaca6f641c7b33e4e09459bcc",
+      "prior": "2026-07-24 19:02:57 bf7c7f30031888f4e796e429ab3978879485813aaca6f641c7b33e4e09459bcc",
+      "final": "2026-07-24 19:02:57 bf7c7f30031888f4e796e429ab3978879485813aaca6f641c7b33e4e09459bcc"
+    },
+    "tests": [
+      {
+        "case": "ignore",
+        "steps": 8,
+        "errors": [],
+        "digest": "89d8b4648b8fa86d54b83784271ee79ba34fd116eb7b24a669d0bc78c3700cee"
+      },
+      {
+        "case": "abort",
+        "steps": 8,
+        "errors": [
+          [
+            2,
+            "Microsoft.Data.Sqlite.SqliteException"
+          ],
+          [
+            3,
+            "Microsoft.Data.Sqlite.SqliteException"
+          ],
+          [
+            4,
+            "Microsoft.Data.Sqlite.SqliteException"
+          ],
+          [
+            5,
+            "Microsoft.Data.Sqlite.SqliteException"
+          ]
+        ],
+        "digest": "c7636bd83d687c2c9b2365fcce3b8923ab7a74c2f5152e018fd811a42ee189fc"
+      },
+      {
+        "case": "fail",
+        "steps": 8,
+        "errors": [
+          [
+            2,
+            "Microsoft.Data.Sqlite.SqliteException"
+          ],
+          [
+            4,
+            "Microsoft.Data.Sqlite.SqliteException"
+          ]
+        ],
+        "digest": "a043d2f598962459e79eea12072244c20ef4f7b824ef4e343721a68d0b558d57"
+      },
+      {
+        "case": "after",
+        "steps": 8,
+        "errors": [],
+        "digest": "b8e9c2bd8d7ce504e38b8a4f39cbb1bcd111805a4dce18c072c49a70fa243e0e"
+      },
+      {
+        "case": "rollback",
+        "steps": 8,
+        "errors": [
+          [
+            2,
+            "Microsoft.Data.Sqlite.SqliteException"
+          ],
+          [
+            3,
+            "Microsoft.Data.Sqlite.SqliteException"
+          ],
+          [
+            4,
+            "Microsoft.Data.Sqlite.SqliteException"
+          ],
+          [
+            5,
+            "Microsoft.Data.Sqlite.SqliteException"
+          ]
+        ],
+        "digest": "500fae4490765088625993850c4df64a6b46fba02a8b2ea83f385cf565c42244"
+      },
+      {
+        "case": "capture",
+        "steps": 8,
+        "errors": [],
+        "digest": "de8bf937bd5b54db177649d3e8d4801439698771499fd045220e6a45b87129cf"
+      },
+      {
+        "case": "plain",
+        "steps": 8,
+        "errors": [],
+        "digest": "d4154d7db58f103096a5f4e75c5ba4b93a8705dc7a31a98fe0437641ace33e0b"
+      },
+      {
+        "case": "odd",
+        "steps": 8,
+        "errors": [],
+        "digest": "03f435400064f175c307ecbf69ada907d04871519eb18cc839bd3ed520fad137"
+      },
+      {
+        "case": "nulls",
+        "steps": 8,
+        "errors": [
+          [
+            2,
+            "System.InvalidOperationException"
+          ],
+          [
+            4,
+            "System.InvalidOperationException"
+          ]
+        ],
+        "digest": "edfb4223ec3500743fa73a4ad9d1855d72d1ed7d258179e07390ac4be996c19b"
+      },
+      {
+        "case": "bad-input",
+        "steps": 8,
+        "errors": [
+          [
+            2,
+            "System.InvalidOperationException"
+          ],
+          [
+            4,
+            "System.InvalidOperationException"
+          ]
+        ],
+        "digest": "d728933765430c002ab97f68705a56bb3c7def14ecbe2a3b8d92b7d95265c282"
+      }
+    ],
+    "betweenVersionPersistedChains": [
+      "bdbbf9d485ba0c74e65258d4ca2981633ef91a013ac9b302cbff44f26d93c3e0",
+      "bdbbf9d485ba0c74e65258d4ca2981633ef91a013ac9b302cbff44f26d93c3e0",
+      "bdbbf9d485ba0c74e65258d4ca2981633ef91a013ac9b302cbff44f26d93c3e0"
+    ],
+    "concurrent": [
+      {
+        "digest": "a18de8cc4d8e43f39b4d79b8ea13248ce5f3a4e0b7cbbd0f0a2585f004bbac8b",
+        "events": 80
+      },
+      {
+        "digest": "a18de8cc4d8e43f39b4d79b8ea13248ce5f3a4e0b7cbbd0f0a2585f004bbac8b",
+        "events": 80
+      },
+      {
+        "digest": "a18de8cc4d8e43f39b4d79b8ea13248ce5f3a4e0b7cbbd0f0a2585f004bbac8b",
+        "events": 80
+      }
+    ],
+    "discrepancies": 0,
+    "nativeCallTrace": {
+      "method": "LLDB first stopped inside cr_write_windows_event_row on an ordinary 17-event concrete List, then set a module-scoped breakpoint on sqlite3_step. At its invocation the stack contained the bundled provider at frame 0 and the Rust event writer at frames 2/3, and the process completed normally.",
+      "providerSHA256": "2b27f45233818ae11d97016ca2a16dffcf63a53c46f60bcd52b342fc187b0c83",
+      "providerTraceSHA256": "348586bf84b897c0e3d6d08393fe91cecf67b07759f10f696b3579929e455665",
+      "imageTraceSHA256": "bf11f2170d69cf9931d7e319a5c09fc6e8b4e4acd8d57fedc5ad2e86afca668a"
+    }
+  },
+  "retained": {
+    "comparedUpserts": 44,
+    "scenarios": {
+      "codex/plain/array/0": "abb5f653ea153c0f3d65e6ca4710809d7bd6aacbae104100a45a0fbedc387941",
+      "codex/plain/array/1": "f74f0142a780a35eb2d6c645f8e820e37a3efd30ac7c980af93d9233c1147c61",
+      "codex/plain/array/15": "83d44388d2b09ba0435bc71ad587169ff1c5a070083021ecceac0bdd61cfe636",
+      "codex/plain/array/16": "15fd91acd90f028dd3468b2d2be4a46222e190bae2433bbd7709efb976dcbb1e",
+      "codex/plain/array/17": "15fd91acd90f028dd3468b2d2be4a46222e190bae2433bbd7709efb976dcbb1e",
+      "codex/plain/array/96": "687f29cf4527e37a084d946f57933e548b8b1e8be261ed21fef9d35aeebe9868",
+      "codex/rebuild/list/96": "687f29cf4527e37a084d946f57933e548b8b1e8be261ed21fef9d35aeebe9868",
+      "codex/ignore/list/96": "f723401bb632aac9e0f8dec245c8e2c536761f936943331b0948f19f36c11838",
+      "codex/abort/list/96": "eb007947f7bbad6efb667655f643d846dcde06873e8ed08432cbf23713497a50",
+      "codex/rollback/list/96": "eb007947f7bbad6efb667655f643d846dcde06873e8ed08432cbf23713497a50",
+      "codex/null-input/list/96": "555082a42b45e38a2f73fa1ebd7f20756c78c43264bfe98947ad405038ccc857",
+      "codex/null-cached/list/96": "4db985f8b4f6128dbcc438b7bba522e22848ea9902a64b440512b4db19ae4a5e",
+      "codex/null-output/list/96": "16986fc77d969082d20dc77889dd3fc2808611b00bcdafce0fefb5ffe685deb1",
+      "codex/odd-storage/list/96": "7103587e6f2969a0739596a8cad5012298b054299850b4cd33b3dd3524e218ac",
+      "codex/missing-id/list/96": "255b28770e117404b79ebbe18e5ebe493c71816730984ee389d47916cc470b7a",
+      "codex/missing-model/list/96": "255b28770e117404b79ebbe18e5ebe493c71816730984ee389d47916cc470b7a",
+      "codex/missing-project/list/96": "255b28770e117404b79ebbe18e5ebe493c71816730984ee389d47916cc470b7a",
+      "codex/missing-projectId/list/96": "255b28770e117404b79ebbe18e5ebe493c71816730984ee389d47916cc470b7a",
+      "codex/missing-session/list/96": "255b28770e117404b79ebbe18e5ebe493c71816730984ee389d47916cc470b7a",
+      "codex/missing-row/list/96": "c742c6f66e70336704900c9b72e1913177cbadb7cdd3332e5692b879bcf946a5",
+      "codex/throw/stream/96": "bf76eeb6c9965f3bb00ae7527b2746b8c8b7a2671064bb52417660c484eab42f",
+      "codex/plain/stream/96": "301b271b909002ab8999c75bd1d508d877480f33669cdbaec1d1cee2a4e86589",
+      "claude/plain/array/0": "b0ce8f84b799506410143be86d6a3ba83f4f475523b530d77d6f249a22029629",
+      "claude/plain/array/1": "8d9fe65de4c9055c488e581bbdd29ccce1067ea14dcb6148c779566d02989d27",
+      "claude/plain/array/15": "42240b8d773bced7ee41d4520564fe266bb231340cf6bee79180703c4171e791",
+      "claude/plain/array/16": "78ca9b6deef29636d6bf729c2e0a42b6d817ab1b518211223fae4e8b6f24e866",
+      "claude/plain/array/17": "78ca9b6deef29636d6bf729c2e0a42b6d817ab1b518211223fae4e8b6f24e866",
+      "claude/plain/array/96": "933af7ad8c97548274a7b015559f25a507b0cc7d0792514193bd1ec32d1868fb",
+      "claude/rebuild/list/96": "933af7ad8c97548274a7b015559f25a507b0cc7d0792514193bd1ec32d1868fb",
+      "claude/ignore/list/96": "b78f59031a127a64feba634910a87f55dac1ab5e396f99494b029de0d66d4725",
+      "claude/abort/list/96": "ecd8ddaefa1f15594d5a09b60c6bfe15ec700a41e04794cadb2dec42544f9cb6",
+      "claude/rollback/list/96": "ecd8ddaefa1f15594d5a09b60c6bfe15ec700a41e04794cadb2dec42544f9cb6",
+      "claude/null-input/list/96": "ab669e152db6fbb863d6c171a040c6f1543cc6529da155760501993c9a9e6921",
+      "claude/null-cached/list/96": "edf92460963ef52ab65d9515bdd4a61e6ffbdffb8fd67411555d114db0ff6b51",
+      "claude/null-output/list/96": "de9a72d42b4d0708e6d3fb5269684aae0090bb7beedcd5d10de2dc3d27cf1723",
+      "claude/odd-storage/list/96": "701ac288eb88fc969b63693d354a51915b33ded4b802bf484f0d1dc1c40f91ea",
+      "claude/missing-id/list/96": "e4946012f6cc119b659c6b944e5d263c346cbc85c5711bc78f801529b675f621",
+      "claude/missing-model/list/96": "e4946012f6cc119b659c6b944e5d263c346cbc85c5711bc78f801529b675f621",
+      "claude/missing-project/list/96": "e4946012f6cc119b659c6b944e5d263c346cbc85c5711bc78f801529b675f621",
+      "claude/missing-projectId/list/96": "e4946012f6cc119b659c6b944e5d263c346cbc85c5711bc78f801529b675f621",
+      "claude/missing-session/list/96": "e4946012f6cc119b659c6b944e5d263c346cbc85c5711bc78f801529b675f621",
+      "claude/missing-row/list/96": "de799f8da34837a72acd0bbe570ee899cc7445eed9ab56494f65b93baf8b4751",
+      "claude/throw/stream/96": "29bb882af98c196b78f5b4e567e8855d7300ffcdc8fdf36e1ee46afcedebd757",
+      "claude/plain/stream/96": "b78341dba7ce140625fddbb00655303746db61382721e9838181ee42076b2436"
+    },
+    "existingThreeBuildDurableCases": 18,
+    "fixtureInputs": "UTF-8 and UTF-16BE files, signed and nullable counters; duplicate IDs with NULs, invalid UTF-16 and non-ASCII names; restored nullable/blob/real/text values; ignored/aborted/rolled-back inserts, enumerator exceptions and reopen across builds."
+  },
+  "pairedLocalPerformance": {
+    "method": "Same Apple Silicon host and release .NET runtime. Seven recorded shuffled rounds after warmup for each Merge/Rebuild; synthetic database, process CPU and wall microseconds, managed allocation bytes. Each version reaches the same persisted state for each workload. Concurrent system work and filesystem caches were uncontrolled.",
+    "cases": {
+      "1/1": {
+        "stateHashes": {
+          "public": "d25846eacda70ddab84518221c1dd35b17b09025357e0730af6062a1fbbfd995",
+          "prior": "d25846eacda70ddab84518221c1dd35b17b09025357e0730af6062a1fbbfd995",
+          "final": "d25846eacda70ddab84518221c1dd35b17b09025357e0730af6062a1fbbfd995"
+        },
+        "medians": {
+          "public": {
+            "merge": {
+              "elapsedUs": 1117.5,
+              "cpuUs": 1059,
+              "bytes": 18080
+            },
+            "rebuild": {
+              "elapsedUs": 1399.7,
+              "cpuUs": 1287,
+              "bytes": 19616
+            }
+          },
+          "prior": {
+            "merge": {
+              "elapsedUs": 1196,
+              "cpuUs": 1145,
+              "bytes": 17560
+            },
+            "rebuild": {
+              "elapsedUs": 1497,
+              "cpuUs": 1407,
+              "bytes": 19096
+            }
+          },
+          "final": {
+            "merge": {
+              "elapsedUs": 1270.5,
+              "cpuUs": 1196,
+              "bytes": 17568
+            },
+            "rebuild": {
+              "elapsedUs": 1388.5,
+              "cpuUs": 1325,
+              "bytes": 19104
+            }
+          }
+        }
+      },
+      "250/0": {
+        "stateHashes": {
+          "public": "5958597dc56413f12516f38a818aa8815ba3bccf35021cd3511a00616bfaef20",
+          "prior": "5958597dc56413f12516f38a818aa8815ba3bccf35021cd3511a00616bfaef20",
+          "final": "5958597dc56413f12516f38a818aa8815ba3bccf35021cd3511a00616bfaef20"
+        },
+        "medians": {
+          "public": {
+            "merge": {
+              "elapsedUs": 4266.2,
+              "cpuUs": 4156,
+              "bytes": 736296
+            },
+            "rebuild": {
+              "elapsedUs": 4208.1,
+              "cpuUs": 4111,
+              "bytes": 737832
+            }
+          },
+          "prior": {
+            "merge": {
+              "elapsedUs": 4140.3,
+              "cpuUs": 4056,
+              "bytes": 529192
+            },
+            "rebuild": {
+              "elapsedUs": 4091,
+              "cpuUs": 3986,
+              "bytes": 530728
+            }
+          },
+          "final": {
+            "merge": {
+              "elapsedUs": 3305,
+              "cpuUs": 3234,
+              "bytes": 84152
+            },
+            "rebuild": {
+              "elapsedUs": 3349.8,
+              "cpuUs": 3271,
+              "bytes": 85744
+            }
+          }
+        }
+      },
+      "250/4": {
+        "stateHashes": {
+          "public": "359ed3b36230fad52c868c21b99ceb9b4589efe2362bdd01dd48b527eec44893",
+          "prior": "359ed3b36230fad52c868c21b99ceb9b4589efe2362bdd01dd48b527eec44893",
+          "final": "359ed3b36230fad52c868c21b99ceb9b4589efe2362bdd01dd48b527eec44893"
+        },
+        "medians": {
+          "public": {
+            "merge": {
+              "elapsedUs": 4095.3,
+              "cpuUs": 4029,
+              "bytes": 781512
+            },
+            "rebuild": {
+              "elapsedUs": 4249.6,
+              "cpuUs": 4180,
+              "bytes": 783048
+            }
+          },
+          "prior": {
+            "merge": {
+              "elapsedUs": 4119.4,
+              "cpuUs": 4041,
+              "bytes": 532656
+            },
+            "rebuild": {
+              "elapsedUs": 4151,
+              "cpuUs": 4066,
+              "bytes": 534192
+            }
+          },
+          "final": {
+            "merge": {
+              "elapsedUs": 3300,
+              "cpuUs": 3226,
+              "bytes": 87624
+            },
+            "rebuild": {
+              "elapsedUs": 3399.9,
+              "cpuUs": 3311,
+              "bytes": 89216
+            }
+          }
+        }
+      },
+      "1500/0": {
+        "stateHashes": {
+          "public": "a7cf345e28b7d5dced10ffa0c1a7f50efeca0ee103677eb312cf2ec544d0b36c",
+          "prior": "a7cf345e28b7d5dced10ffa0c1a7f50efeca0ee103677eb312cf2ec544d0b36c",
+          "final": "a7cf345e28b7d5dced10ffa0c1a7f50efeca0ee103677eb312cf2ec544d0b36c"
+        },
+        "medians": {
+          "public": {
+            "merge": {
+              "elapsedUs": 24505,
+              "cpuUs": 23469,
+              "bytes": 4357456
+            },
+            "rebuild": {
+              "elapsedUs": 24619.5,
+              "cpuUs": 23106,
+              "bytes": 4358992
+            }
+          },
+          "prior": {
+            "merge": {
+              "elapsedUs": 26977.7,
+              "cpuUs": 23486,
+              "bytes": 3110352
+            },
+            "rebuild": {
+              "elapsedUs": 25727.5,
+              "cpuUs": 23474,
+              "bytes": 3111888
+            }
+          },
+          "final": {
+            "merge": {
+              "elapsedUs": 18436.1,
+              "cpuUs": 17811,
+              "bytes": 445312
+            },
+            "rebuild": {
+              "elapsedUs": 19009,
+              "cpuUs": 17343,
+              "bytes": 446904
+            }
+          }
+        }
+      },
+      "1500/1": {
+        "stateHashes": {
+          "public": "e50e0649a500fc610ced670da5ae1ddd63b159fe9fa560b3cc58fd92c7b2b8d8",
+          "prior": "e50e0649a500fc610ced670da5ae1ddd63b159fe9fa560b3cc58fd92c7b2b8d8",
+          "final": "e50e0649a500fc610ced670da5ae1ddd63b159fe9fa560b3cc58fd92c7b2b8d8"
+        },
+        "medians": {
+          "public": {
+            "merge": {
+              "elapsedUs": 26613.5,
+              "cpuUs": 25880,
+              "bytes": 5452192
+            },
+            "rebuild": {
+              "elapsedUs": 27772.6,
+              "cpuUs": 25882,
+              "bytes": 5453728
+            }
+          },
+          "prior": {
+            "merge": {
+              "elapsedUs": 24667.5,
+              "cpuUs": 24306,
+              "bytes": 3209168
+            },
+            "rebuild": {
+              "elapsedUs": 32602,
+              "cpuUs": 26871,
+              "bytes": 3210704
+            }
+          },
+          "final": {
+            "merge": {
+              "elapsedUs": 22371.2,
+              "cpuUs": 21271,
+              "bytes": 544136
+            },
+            "rebuild": {
+              "elapsedUs": 23458.3,
+              "cpuUs": 22726,
+              "bytes": 545728
+            }
+          }
+        }
+      },
+      "5000/17": {
+        "stateHashes": {
+          "public": "ecfc209fabed8db38982ef2a245daf2facac098885fd8cf1bafcdec2d9ca8d05",
+          "prior": "ecfc209fabed8db38982ef2a245daf2facac098885fd8cf1bafcdec2d9ca8d05",
+          "final": "ecfc209fabed8db38982ef2a245daf2facac098885fd8cf1bafcdec2d9ca8d05"
+        },
+        "medians": {
+          "public": {
+            "merge": {
+              "elapsedUs": 88328.9,
+              "cpuUs": 82430,
+              "bytes": 14750392
+            },
+            "rebuild": {
+              "elapsedUs": 85713.6,
+              "cpuUs": 78870,
+              "bytes": 14751928
+            }
+          },
+          "prior": {
+            "merge": {
+              "elapsedUs": 86094.5,
+              "cpuUs": 79578,
+              "bytes": 10395488
+            },
+            "rebuild": {
+              "elapsedUs": 85847.7,
+              "cpuUs": 77425,
+              "bytes": 10397024
+            }
+          },
+          "final": {
+            "merge": {
+              "elapsedUs": 80002.7,
+              "cpuUs": 62574,
+              "bytes": 1514456
+            },
+            "rebuild": {
+              "elapsedUs": 64044.7,
+              "cpuUs": 59706,
+              "bytes": 1516048
+            }
+          }
+        }
+      },
+      "5000/1": {
+        "stateHashes": {
+          "public": "0665836fc32e86c4300e839d1afe2440b6c74fc83c59aed14a6dc27415288ec0",
+          "prior": "0665836fc32e86c4300e839d1afe2440b6c74fc83c59aed14a6dc27415288ec0",
+          "final": "0665836fc32e86c4300e839d1afe2440b6c74fc83c59aed14a6dc27415288ec0"
+        },
+        "medians": {
+          "public": {
+            "merge": {
+              "elapsedUs": 104099.8,
+              "cpuUs": 94268,
+              "bytes": 18243248
+            },
+            "rebuild": {
+              "elapsedUs": 99872.8,
+              "cpuUs": 96981,
+              "bytes": 18244784
+            }
+          },
+          "prior": {
+            "merge": {
+              "elapsedUs": 93743.4,
+              "cpuUs": 86359,
+              "bytes": 10764224
+            },
+            "rebuild": {
+              "elapsedUs": 98545.2,
+              "cpuUs": 86933,
+              "bytes": 10765760
+            }
+          },
+          "final": {
+            "merge": {
+              "elapsedUs": 76326.7,
+              "cpuUs": 71917,
+              "bytes": 1883192
+            },
+            "rebuild": {
+              "elapsedUs": 80685,
+              "cpuUs": 75266,
+              "bytes": 1884784
+            }
+          }
+        }
+      }
+    },
+    "smallCase": "One-row inputs stay on the managed SQL path. In this run the prior/final median wall was 1196/1270 microseconds; their allocations were 17,560/17,568 B."
+  },
+  "directRust": {
+    "bridgeTests": 116,
+    "checkedTargets": [
+      "aarch64-apple-darwin",
+      "x86_64-pc-windows-msvc",
+      "aarch64-pc-windows-msvc"
+    ]
+  },
+  "developmentHarness": {
+    "run": "run-2ca037edc30c449c95ab358c265a29a3",
+    "packet": "f72a34131113d0f988206c5dfc36c355a24fd228428b7a52b803117cb59c9e6c",
+    "decision": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "evidenceSha256": {
+    "independent.json": "036c745ff29c06fdde6e9280352835e1e5bed8377ec515455e705c6d8c9304f5",
+    "retained-trial.json": "94eb4b820a7ed655096f48a624781744124671a62c3e28fa9145410dd38b8725",
+    "upsert-only.json": "5bf03b80e7571f38f0f4bdcadc97c4732ef4a3d77602c42446c5bd5a52d7119b",
+    "cost-public-prior-final.json": "cb93d622bbd8493030fb6a87d5acc55ed24a14ff4824bcd9ac61bc66417cb940",
+    "gate.json": "91f66e7c1a0ff30009561d6842f8d7d7dafc71cdd0dc8b0f0809e011d8768b52",
+    "unit-final.log": "9aa25c18792263c01cdaea62199bcaebc6c89af52c95ac86c76f0a35a1292137"
+  },
+  "platform": "Darwin ARM64 actual Microsoft.Data.Sqlite plus e_sqlite3, Windows cross-target Clippy. Native Windows results require the CI revision containing 51b622b6."
+}
