@@ -26,11 +26,11 @@ def source(path, ref=None):
     return subprocess.check_output(["git", "show", ref + ":" + path], cwd=ROOT, text=True)
 
 
-def build(out, variant, arch, archive):
+def build(out, variant, arch, archive, previous=PREVIOUS):
     """Keep file reads, filtering, offsets and stop order from the corresponding source.
     Replace the database/ledger observers with per-row and per-commit digests."""
     out.mkdir()
-    ref = {"public": PUBLISHED, "previous": PREVIOUS, "candidate": None}[variant]
+    ref = {"public": PUBLISHED, "previous": previous, "candidate": None}[variant]
     collector = source(COLLECTOR, ref)
     if variant == "candidate":
         start = collector.index("        var readOffset = startingOffset")
@@ -156,12 +156,13 @@ if __name__ == "__main__":
     arg = argparse.ArgumentParser()
     arg.add_argument("archive", type=Path)
     arg.add_argument("previous_archive", type=Path)
+    arg.add_argument("--previous", default=PREVIOUS)
     arg.add_argument("--arch", choices=["arm64", "x86_64"], required=True)
     arg.add_argument("--benchmark", action="store_true")
     a = arg.parse_args()
     with tempfile.TemporaryDirectory(prefix="coderim-source-stream-") as d:
         root = Path(d)
-        bins = {s: build(root/s, s, a.arch, a.previous_archive if s == "previous" else a.archive)
+        bins = {s: build(root/s, s, a.arch, a.previous_archive if s == "previous" else a.archive, a.previous)
                 for s in ["public", "previous", "candidate"]}
         inputs = root / "fixtures"
         inputs.mkdir()
