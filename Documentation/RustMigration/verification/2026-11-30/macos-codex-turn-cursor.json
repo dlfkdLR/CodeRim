@@ -1,0 +1,228 @@
+{
+  "surface": "The macOS Codex activity monitor publishes the last completed turn marker in each visible local rollout. Each cached reader follows a file across polling ticks and subsequent writes.",
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "54728fdb719aa4adb2f922c5b9b0ef4d3261b861",
+  "firstProduct": "d8a5f47318a01595f44fcd47dcad201d51bbe92c",
+  "rewriteFix": "4c49057b5db803438d0f3007e286d2342399d411",
+  "normalCheck": "c24ebb697631dbc5f7fc3e7684d5aa73b2817985",
+  "product": "66ee100860f068f91d52f7888191908fe736397f",
+  "productBoundary": "Rust validates the stat identity, committed prefix, cursor anchor and last marker, selects append scanning or recovery, locates complete records and stores the checkpoint. Swift opens the existing file, provides Foundation date and JSON decoding, and owns the per-URL reader dictionary. An empty reader occupies one optional reference. Successful stateful reads mutate the uniquely owned checkpoint or detach it on copy.",
+  "direct": {
+    "machines": [
+      "Apple Silicon arm64",
+      "translated x86_64 on the same Mac"
+    ],
+    "comparands": [
+      "published Swift",
+      "immediate predecessor",
+      "Rust candidate"
+    ],
+    "observationsPerArchInNormalAppleCheck": 1150,
+    "normalTraceSha256": "b8069be028c8f71a12c4b8e6f152ce91ac5e17786d779e0d754f3d5798043fbc",
+    "mutationsAndCopiesPerArch": 631,
+    "mutationTraceSha256": "3702c55f29ecbb3676e48ef77dd1ee1e41e0157ae96513fb3270ee92fa9dec8f",
+    "wholeReaderPerArch": {
+      "sqliteActorStates": 79,
+      "completeReturnedSessions": 2861,
+      "fixture": "75 synthetic files and private SQLite/WAL state, active and archived rows, provider catalog, local and remote sessions, and file replacement."
+    },
+    "monitor": "Each of the six executables ran the unmodified monitor with a real timer and Combine subscriber. An unfinished line kept the busy state. Its newline published idle. Rotation while stopped appeared after restart. An archive transaction removed the session after commit.",
+    "monitorPublications": [
+      "empty",
+      "busy",
+      "idle",
+      "busy",
+      "empty"
+    ]
+  },
+  "concurrentRewrite": "An earlier candidate retained the saved last marker when the marker lay inside a matched anchor. A deterministic file rewrite during decoding demonstrated that the anchor itself could be captured after that rewrite. The final reader rereads and decodes the saved marker whenever reusing the checkpoint. The regression runs in the normal Apple check.",
+  "independent": {
+    "receiptSha256": "7dab483c23d78ae63da5d9fdbde47e77521b2a5bcb0553bcb125a309b2cf7eee",
+    "readerOperationsPerArch": 611,
+    "valueCopies": 145,
+    "actorStatesPerArch": 80,
+    "actorSessionsPerArch": 925,
+    "asanConditionsPerArch": 52,
+    "asanCallsPerArch": 364,
+    "failedCallsLeavingCursorAndOutputUnchangedPerArch": 104,
+    "coverage": "Independently built released, previous and two candidate revisions; exact byte boundaries around 4 MiB, replacement of an event timestamp while retaining its kind, empty-file retention after failure, release of successful empty state, and pointer identity of copied readers."
+  },
+  "cost": {
+    "units": "Median microseconds of process CPU per reader call. Each of 18 paired samples ran 220 calls in alternating order in the same executable. Ratios are the medians of within-pair ratios.",
+    "reader": [
+      {
+        "arch": "arm64",
+        "mode": "warm",
+        "cpuUs": {
+          "previous": 47.86590909090909,
+          "candidate": 45.788636363636364
+        },
+        "ratio": 0.9625631273485591
+      },
+      {
+        "arch": "arm64",
+        "mode": "cold",
+        "cpuUs": {
+          "previous": 59.763636363636365,
+          "candidate": 55.622727272727275
+        },
+        "ratio": 0.9245476643425429
+      },
+      {
+        "arch": "arm64",
+        "mode": "append",
+        "cpuUs": {
+          "previous": 71.5,
+          "candidate": 61.775000000000006
+        },
+        "ratio": 0.8887827002709348
+      },
+      {
+        "arch": "arm64",
+        "mode": "interior",
+        "cpuUs": {
+          "previous": 69.57954545454545,
+          "candidate": 61.86363636363636
+        },
+        "ratio": 0.8994330335894594
+      },
+      {
+        "arch": "arm64",
+        "mode": "replace",
+        "cpuUs": {
+          "previous": 68.70454545454545,
+          "candidate": 60.98863636363636
+        },
+        "ratio": 0.8885513012040385
+      },
+      {
+        "arch": "x86_64",
+        "mode": "warm",
+        "cpuUs": {
+          "previous": 78.53636363636363,
+          "candidate": 74.2590909090909
+        },
+        "ratio": 0.9431549547674226
+      },
+      {
+        "arch": "x86_64",
+        "mode": "cold",
+        "cpuUs": {
+          "previous": 112.10227272727272,
+          "candidate": 102.33863636363637
+        },
+        "ratio": 0.9075147931445531
+      },
+      {
+        "arch": "x86_64",
+        "mode": "append",
+        "cpuUs": {
+          "previous": 123.5,
+          "candidate": 105.21363636363637
+        },
+        "ratio": 0.8648654166309311
+      },
+      {
+        "arch": "x86_64",
+        "mode": "interior",
+        "cpuUs": {
+          "previous": 85.89318181818182,
+          "candidate": 75.36136363636363
+        },
+        "ratio": 0.8625594298421924
+      },
+      {
+        "arch": "x86_64",
+        "mode": "replace",
+        "cpuUs": {
+          "previous": 101.12045454545455,
+          "candidate": 86.75681818181818
+        },
+        "ratio": 0.8648736929804791
+      }
+    ],
+    "heap": "Live allocation delta in bytes across 64 simultaneously retained readers. Each median comes from 16 alternating measurements of the same process. Swift reader value stride fell from 112 bytes in the predecessor to 8 bytes. An interim inline cursor measured 592 bytes per Swift value.",
+    "retainedHeapBytes": [
+      {
+        "arch": "arm64",
+        "mode": "empty",
+        "previous": 34496,
+        "candidate": 13504
+      },
+      {
+        "arch": "arm64",
+        "mode": "short",
+        "previous": 79552,
+        "candidate": 66752
+      },
+      {
+        "arch": "arm64",
+        "mode": "populated",
+        "previous": 100032,
+        "candidate": 66752
+      },
+      {
+        "arch": "x86_64",
+        "mode": "empty",
+        "previous": 27968,
+        "candidate": 9024
+      },
+      {
+        "arch": "x86_64",
+        "mode": "short",
+        "previous": 77152,
+        "candidate": 60784
+      },
+      {
+        "arch": "x86_64",
+        "mode": "populated",
+        "previous": 92464,
+        "candidate": 54896
+      }
+    ],
+    "wholeReaderWall": "Warm reads across the synthetic database and rollout set, nine paired samples per architecture. Milliseconds per complete actor read.",
+    "wholeReaderMillis": [
+      {
+        "arch": "arm64",
+        "previous": 6.786,
+        "candidate": 6.225
+      },
+      {
+        "arch": "x86_64",
+        "previous": 15.056,
+        "candidate": 12.089
+      }
+    ]
+  },
+  "harness": {
+    "run": "run-c8e27410b64f416389d5f25f9272d8e6",
+    "packet": "24c22710231b1c875208bb46281bdad455d361c540facdefeda57a326feaeb11",
+    "worker": "PASS",
+    "formalGate": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "evidenceSha256": {
+    "differential": "f74871c819d89d37b42d83456cd82ba24af891d6a1a03f2f59cce59055d6536e",
+    "actor": "99d6d627f4b5cb07dc708cfe14106b97f84a91724113e7e729dde2a03b479931",
+    "timer": "db36f7bb9f918102abf4733e308d9287e007db7c935d7925e425549ee71d5c09",
+    "bench": "6f307bc31294018dd095d1d3f9dba75ef73f3c637039af593945c0f887d0eaab",
+    "memory": "656c44056a4087842752e591f587b1c7e94f971b3e4dde871a051bbd754008cc",
+    "first-memory": "67a78c7414a21e35899488f5493c5c3394e842064e268d66ca8338bd22f63450",
+    "independent": "7dab483c23d78ae63da5d9fdbde47e77521b2a5bcb0553bcb125a309b2cf7eee"
+  },
+  "coverageLimit": "The monitor test observes Combine publications. It does not measure redraw, installed-application energy or a physical Intel Mac.",
+  "universalPackage": {
+    "bundle": "integrated-package/CodeRim.app",
+    "mainSha256": "4b21f96a503270a09eab978191180e819cd9ce39adb0405f180335888eae762f",
+    "architectures": [
+      "x86_64",
+      "arm64"
+    ],
+    "rustCursorSymbol": "_cr_turn_cursor_read in each Mach-O slice",
+    "signature": "codesign --verify --deep --strict succeeded"
+  }
+}
