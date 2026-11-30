@@ -1,0 +1,232 @@
+{
+  "commit": "db1545946a4c50e98e1e5698ec5a4b2b9d5d6b16",
+  "run": 46332286625,
+  "platforms": {
+    "x64": {
+      "artifact": {
+        "id": 15338618944,
+        "name": "windows-x64-settings-chart-layout",
+        "digest": "sha256:20a1738f1e52561c3e4b531afd30000dcb37ddd898fdb02232ab37dbaefe0978",
+        "size_in_bytes": 86097
+      },
+      "receiptSha256": "657e7e0b1714b515cf807019945b616d6fcb573afc60a3660c0f6b881c14ef94",
+      "completed": true,
+      "frames": 60,
+      "distinctPixels": 48,
+      "focus": 18,
+      "uiaSelected": 18,
+      "tabAndSpace": 6,
+      "sha256": "22f9ef3bfcf71eff7b02d199daddabad5334e6d279951fbbb8792cf3c94249a5",
+      "images": {
+        "line-model.png": {
+          "dimensions": [
+            478,
+            240
+          ],
+          "rgbaSha256": "dbc9cf07b2e69bcfb9c311f8c286c645518a161ca5cbc9b1b473fc99dbe46294"
+        },
+        "stack-model.png": {
+          "dimensions": [
+            478,
+            285
+          ],
+          "rgbaSha256": "0f6b10413ea82f79bba9653e4e99967effd9dd041868e9f7e7ce14c6b4f64dd5"
+        },
+        "stack-token.png": {
+          "dimensions": [
+            478,
+            285
+          ],
+          "rgbaSha256": "2932d379d3fb8af2152057572ef5034568d7463c35dc2762480e05f93a8681c7"
+        }
+      },
+      "timings": {
+        "stack-token/7": {
+          "public": {
+            "ns": 1391278.3333333333,
+            "bytes": 143885
+          },
+          "rust": {
+            "ns": 692740,
+            "bytes": 79173
+          }
+        },
+        "stack-model/7": {
+          "public": {
+            "ns": 1375063.3333333333,
+            "bytes": 157565
+          },
+          "rust": {
+            "ns": 758448.3333333334,
+            "bytes": 92821
+          }
+        },
+        "line-model/7": {
+          "public": {
+            "ns": 2429691.6666666665,
+            "bytes": 366413
+          },
+          "rust": {
+            "ns": 734900,
+            "bytes": 87677
+          }
+        },
+        "stack-token/30": {
+          "public": {
+            "ns": 2468471.6666666665,
+            "bytes": 256325
+          },
+          "rust": {
+            "ns": 1446491.6666666667,
+            "bytes": 172334
+          }
+        },
+        "stack-model/30": {
+          "public": {
+            "ns": 2973105,
+            "bytes": 295302
+          },
+          "rust": {
+            "ns": 2029770,
+            "bytes": 228518
+          }
+        },
+        "line-model/30": {
+          "public": {
+            "ns": 7078915,
+            "bytes": 1131640
+          },
+          "rust": {
+            "ns": 1657073.3333333333,
+            "bytes": 151582
+          }
+        }
+      }
+    },
+    "arm64": {
+      "artifact": {
+        "id": 15339361511,
+        "name": "windows-arm64-settings-chart-layout",
+        "digest": "sha256:e993208e1917704430dce6456c652143dc746ec22aa60990bb8e73dd4cf127c9",
+        "size_in_bytes": 86203
+      },
+      "receiptSha256": "1d0503a47e66e65f0c34508dd127fd3ee90cb353770bb23071c0f26001358b35",
+      "completed": true,
+      "frames": 60,
+      "distinctPixels": 48,
+      "focus": 18,
+      "uiaSelected": 18,
+      "tabAndSpace": 6,
+      "sha256": "b24512bf21f75f916bb5f151abfcfa5ee2c3f9da3c29c5ec0b4a6fb8a7148e4c",
+      "images": {
+        "line-model.png": {
+          "dimensions": [
+            478,
+            240
+          ],
+          "rgbaSha256": "dbc9cf07b2e69bcfb9c311f8c286c645518a161ca5cbc9b1b473fc99dbe46294"
+        },
+        "stack-model.png": {
+          "dimensions": [
+            478,
+            285
+          ],
+          "rgbaSha256": "0f6b10413ea82f79bba9653e4e99967effd9dd041868e9f7e7ce14c6b4f64dd5"
+        },
+        "stack-token.png": {
+          "dimensions": [
+            478,
+            285
+          ],
+          "rgbaSha256": "2932d379d3fb8af2152057572ef5034568d7463c35dc2762480e05f93a8681c7"
+        }
+      },
+      "timings": {
+        "stack-token/7": {
+          "public": {
+            "ns": 3672133.3333333335,
+            "bytes": 143939
+          },
+          "rust": {
+            "ns": 2312990,
+            "bytes": 79179
+          }
+        },
+        "stack-model/7": {
+          "public": {
+            "ns": 4045680,
+            "bytes": 157565
+          },
+          "rust": {
+            "ns": 2549333.3333333335,
+            "bytes": 92832
+          }
+        },
+        "line-model/7": {
+          "public": {
+            "ns": 5759635,
+            "bytes": 349947
+          },
+          "rust": {
+            "ns": 2399876.6666666665,
+            "bytes": 87677
+          }
+        },
+        "stack-token/30": {
+          "public": {
+            "ns": 5094761.666666667,
+            "bytes": 256325
+          },
+          "rust": {
+            "ns": 3623090,
+            "bytes": 172379
+          }
+        },
+        "stack-model/30": {
+          "public": {
+            "ns": 5123238.333333333,
+            "bytes": 295337
+          },
+          "rust": {
+            "ns": 3747940,
+            "bytes": 228520
+          }
+        },
+        "line-model/30": {
+          "public": {
+            "ns": 10425135,
+            "bytes": 1104828
+          },
+          "rust": {
+            "ns": 3150523.3333333335,
+            "bytes": 151584
+          }
+        }
+      }
+    }
+  },
+  "independentSha256": "ce86e7be4a5faab9ffa561be549d0e46a7fcf736e88ba1c8ee074ca11dc6e601",
+  "msiReceiptSha256": "810f28875224d2e94634e104e593ce7def8ca219eef809101ca42395d0774074",
+  "msiSummary": {
+    "x64": {
+      "job": 141564623869,
+      "phases": 15,
+      "publicUpgradePhases": 6,
+      "msi": {
+        "name": "CodeRim-Windows-2.1.41-x64-Setup.msi",
+        "bytes": 142630912,
+        "sha256": "f9b4cf6624a4fc3a088cf5373d7fe9306d4c662d07d50569e7bd891cfb9e4fcc"
+      }
+    },
+    "arm64": {
+      "job": 141564623821,
+      "phases": 15,
+      "publicUpgradePhases": 6,
+      "msi": {
+        "name": "CodeRim-Windows-2.1.41-arm64-Setup.msi",
+        "bytes": 133677056,
+        "sha256": "17151066e325ea6b0f4e8114295ad925929e7e5d8c75de440372413b989cae4c"
+      }
+    }
+  }
+}
