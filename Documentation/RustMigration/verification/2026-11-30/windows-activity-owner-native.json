@@ -1,0 +1,736 @@
+{
+  "product": "9f5371d63a4d304c98d36d4fcdb1c0bc43fe076e",
+  "integrated": "d1428645b4df14bc07b9c0bb0104363cae6ca359",
+  "scope": "The activity monitor asks Rust for the ID only when the shared grammar recognizes the complete session header. Unicode, unknown fields and typed fallback behavior are preserved. Usage imports continue to decode the full metadata.",
+  "relativeRuns": "Within each hosted runner, the three programs read identical generated transcripts in permuted process order. Public is v2.1.41; previous is 538c7fd8. The run at f1192b69 demonstrated a cold small-file regression with projected whole headers. The later run measures the corrected owner path. Compare speeds within the same run.",
+  "measurements": {
+    "46368466310": {
+      "windows-arm64-turn-records": {
+        "bound": {
+          "sha256": "sha256:8fc21d18a90d6ce56f083270e46817760d134ccf0bbbdfb87c3fdb0b293a52d4",
+          "artifactId": 15353408906,
+          "workflow": "https://github.com/dlfkdLR/CodeRim/actions/runs/46368466310",
+          "target": "ARM64",
+          "head": "f1192b698fc104e0248ae4f34fb03ed8c273052a"
+        },
+        "revisions": {
+          "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+          "previous": "538c7fd827c15b5d9390f6bf5a71d8eb8c2a04c9",
+          "candidate": "f1192b698fc104e0248ae4f34fb03ed8c273052a"
+        },
+        "activityFileMicrosecondsAndAllocatedBytes": {
+          "public": {
+            "212/append": [
+              312.95,
+              204168.0
+            ],
+            "212/first": [
+              4222.75,
+              269848.0
+            ],
+            "212/unchanged": [
+              261.8,
+              71520.0
+            ],
+            "81575/append": [
+              471.7,
+              204192.0
+            ],
+            "81575/first": [
+              546.35,
+              269880.0
+            ],
+            "81575/unchanged": [
+              250.15,
+              67416.0
+            ]
+          },
+          "previous": {
+            "212/append": [
+              308.45,
+              138696.0
+            ],
+            "212/first": [
+              4197.7,
+              138408.0
+            ],
+            "212/unchanged": [
+              206.45,
+              71520.0
+            ],
+            "81575/append": [
+              473.35,
+              138232.0
+            ],
+            "81575/first": [
+              2188.2,
+              200832.0
+            ],
+            "81575/unchanged": [
+              273.65,
+              67416.0
+            ]
+          },
+          "candidate": {
+            "212/append": [
+              241.85,
+              6520.0
+            ],
+            "212/first": [
+              4709.25,
+              7144.0
+            ],
+            "212/unchanged": [
+              159.1,
+              5608.0
+            ],
+            "81575/append": [
+              399.6,
+              6680.0
+            ],
+            "81575/first": [
+              443.25,
+              2720.0
+            ],
+            "81575/unchanged": [
+              235.15,
+              1640.0
+            ]
+          }
+        },
+        "importHeaderMicrosecondsAndAllocatedBytes": {
+          "public": {
+            "ordinary": [
+              2.9775,
+              389.333
+            ],
+            "mixed": [
+              2.5558,
+              354.667
+            ],
+            "fallback": [
+              2.224,
+              320.0
+            ],
+            "unrelated": [
+              1.2266,
+              176.0
+            ]
+          },
+          "previous": {
+            "ordinary": [
+              3.1567,
+              389.333
+            ],
+            "mixed": [
+              2.6369,
+              354.667
+            ],
+            "fallback": [
+              2.3431,
+              320.0
+            ],
+            "unrelated": [
+              1.3081,
+              176.0
+            ]
+          },
+          "candidate": {
+            "ordinary": [
+              1.3125,
+              168.0
+            ],
+            "mixed": [
+              1.8353,
+              244.0
+            ],
+            "fallback": [
+              2.4095,
+              320.0
+            ],
+            "unrelated": [
+              1.3388,
+              176.0
+            ]
+          }
+        },
+        "differentialHeaders": 359,
+        "metadataFileStates": 42,
+        "fileTrialsPerVersion": 12
+      },
+      "windows-x64-turn-records": {
+        "bound": {
+          "sha256": "sha256:c23f48707912d777f044ce14811e67aa5050ef34982de057d6d718875a715ef7",
+          "artifactId": 15353184009,
+          "workflow": "https://github.com/dlfkdLR/CodeRim/actions/runs/46368466310",
+          "target": "AMD64",
+          "head": "f1192b698fc104e0248ae4f34fb03ed8c273052a"
+        },
+        "revisions": {
+          "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+          "previous": "538c7fd827c15b5d9390f6bf5a71d8eb8c2a04c9",
+          "candidate": "f1192b698fc104e0248ae4f34fb03ed8c273052a"
+        },
+        "activityFileMicrosecondsAndAllocatedBytes": {
+          "public": {
+            "212/append": [
+              119.05,
+              204168.0
+            ],
+            "212/first": [
+              2749.1,
+              269848.0
+            ],
+            "212/unchanged": [
+              105.65,
+              71520.0
+            ],
+            "81575/append": [
+              218.75,
+              204192.0
+            ],
+            "81575/first": [
+              271.3,
+              269880.0
+            ],
+            "81575/unchanged": [
+              97.75,
+              67416.0
+            ]
+          },
+          "previous": {
+            "212/append": [
+              93.9,
+              138696.0
+            ],
+            "212/first": [
+              2915.1,
+              138408.0
+            ],
+            "212/unchanged": [
+              61.95,
+              71520.0
+            ],
+            "81575/append": [
+              206.0,
+              138232.0
+            ],
+            "81575/first": [
+              1551.4,
+              200832.0
+            ],
+            "81575/unchanged": [
+              111.35,
+              67416.0
+            ]
+          },
+          "candidate": {
+            "212/append": [
+              69.0,
+              6520.0
+            ],
+            "212/first": [
+              3555.55,
+              7144.0
+            ],
+            "212/unchanged": [
+              50.35,
+              5608.0
+            ],
+            "81575/append": [
+              157.85,
+              6680.0
+            ],
+            "81575/first": [
+              193.35,
+              2720.0
+            ],
+            "81575/unchanged": [
+              90.3,
+              1640.0
+            ]
+          }
+        },
+        "importHeaderMicrosecondsAndAllocatedBytes": {
+          "public": {
+            "ordinary": [
+              2.4682,
+              389.333
+            ],
+            "mixed": [
+              2.1568,
+              354.667
+            ],
+            "fallback": [
+              1.942,
+              320.0
+            ],
+            "unrelated": [
+              1.5384,
+              176.0
+            ]
+          },
+          "previous": {
+            "ordinary": [
+              2.5618,
+              389.333
+            ],
+            "mixed": [
+              2.2117,
+              354.667
+            ],
+            "fallback": [
+              1.9766,
+              320.0
+            ],
+            "unrelated": [
+              1.5922,
+              176.0
+            ]
+          },
+          "candidate": {
+            "ordinary": [
+              1.0105,
+              168.0
+            ],
+            "mixed": [
+              1.5036,
+              244.0
+            ],
+            "fallback": [
+              2.0502,
+              320.0
+            ],
+            "unrelated": [
+              1.1931,
+              176.0
+            ]
+          }
+        },
+        "differentialHeaders": 359,
+        "metadataFileStates": 42,
+        "fileTrialsPerVersion": 12
+      }
+    },
+    "46370283442": {
+      "windows-arm64-turn-records": {
+        "bound": {
+          "sha256": "sha256:3967f3e261d3fe9cfb0bab4a829e07eb2b99cf514502ee0f6cd978c35a346e6d",
+          "artifactId": 15354487755,
+          "workflow": "https://github.com/dlfkdLR/CodeRim/actions/runs/46370283442",
+          "target": "ARM64",
+          "head": "d1428645b4df14bc07b9c0bb0104363cae6ca359"
+        },
+        "revisions": {
+          "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+          "previous": "538c7fd827c15b5d9390f6bf5a71d8eb8c2a04c9",
+          "candidate": "d1428645b4df14bc07b9c0bb0104363cae6ca359"
+        },
+        "activityFileMicrosecondsAndAllocatedBytes": {
+          "public": {
+            "212/append": [
+              311.25,
+              204168.0
+            ],
+            "212/first": [
+              3714.75,
+              269848.0
+            ],
+            "212/unchanged": [
+              244.45,
+              71520.0
+            ],
+            "81575/append": [
+              463.6,
+              204192.0
+            ],
+            "81575/first": [
+              531.8,
+              269880.0
+            ],
+            "81575/unchanged": [
+              254.05,
+              67416.0
+            ]
+          },
+          "previous": {
+            "212/append": [
+              288.4,
+              138696.0
+            ],
+            "212/first": [
+              3839.85,
+              138408.0
+            ],
+            "212/unchanged": [
+              202.5,
+              71520.0
+            ],
+            "81575/append": [
+              455.75,
+              138232.0
+            ],
+            "81575/first": [
+              2024.0,
+              200832.0
+            ],
+            "81575/unchanged": [
+              273.65,
+              67416.0
+            ]
+          },
+          "candidate": {
+            "212/append": [
+              233.8,
+              6400.0
+            ],
+            "212/first": [
+              3124.9,
+              6648.0
+            ],
+            "212/unchanged": [
+              173.6,
+              5608.0
+            ],
+            "81575/append": [
+              386.4,
+              6560.0
+            ],
+            "81575/first": [
+              432.6,
+              2600.0
+            ],
+            "81575/unchanged": [
+              238.5,
+              1640.0
+            ]
+          }
+        },
+        "importHeaderMicrosecondsAndAllocatedBytes": {
+          "public": {
+            "ordinary": [
+              2.8863,
+              389.333
+            ],
+            "mixed": [
+              2.5019,
+              354.667
+            ],
+            "fallback": [
+              2.2262,
+              320.0
+            ],
+            "unrelated": [
+              1.2149,
+              176.0
+            ]
+          },
+          "previous": {
+            "ordinary": [
+              3.0771,
+              389.333
+            ],
+            "mixed": [
+              2.6016,
+              354.667
+            ],
+            "fallback": [
+              2.3237,
+              320.0
+            ],
+            "unrelated": [
+              1.305,
+              176.0
+            ]
+          },
+          "candidate": {
+            "ordinary": [
+              1.2974,
+              168.0
+            ],
+            "mixed": [
+              1.8409,
+              244.0
+            ],
+            "fallback": [
+              2.41,
+              320.0
+            ],
+            "unrelated": [
+              1.32,
+              176.0
+            ]
+          }
+        },
+        "differentialHeaders": 359,
+        "metadataFileStates": 42,
+        "fileTrialsPerVersion": 12
+      },
+      "windows-x64-turn-records": {
+        "bound": {
+          "sha256": "sha256:431cb68496ec771c1763ad9acbc431c6fb0735ebb4dc79d91196aad0f98dfd3f",
+          "artifactId": 15354148647,
+          "workflow": "https://github.com/dlfkdLR/CodeRim/actions/runs/46370283442",
+          "target": "AMD64",
+          "head": "d1428645b4df14bc07b9c0bb0104363cae6ca359"
+        },
+        "revisions": {
+          "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+          "previous": "538c7fd827c15b5d9390f6bf5a71d8eb8c2a04c9",
+          "candidate": "d1428645b4df14bc07b9c0bb0104363cae6ca359"
+        },
+        "activityFileMicrosecondsAndAllocatedBytes": {
+          "public": {
+            "212/append": [
+              162.85,
+              204168.0
+            ],
+            "212/first": [
+              3368.4,
+              269848.0
+            ],
+            "212/unchanged": [
+              133.2,
+              71520.0
+            ],
+            "81575/append": [
+              297.75,
+              204192.0
+            ],
+            "81575/first": [
+              412.55,
+              269880.0
+            ],
+            "81575/unchanged": [
+              126.9,
+              67416.0
+            ]
+          },
+          "previous": {
+            "212/append": [
+              129.95,
+              138696.0
+            ],
+            "212/first": [
+              3539.8,
+              138408.0
+            ],
+            "212/unchanged": [
+              83.6,
+              71520.0
+            ],
+            "81575/append": [
+              269.9,
+              138232.0
+            ],
+            "81575/first": [
+              1991.2,
+              200832.0
+            ],
+            "81575/unchanged": [
+              149.65,
+              67416.0
+            ]
+          },
+          "candidate": {
+            "212/append": [
+              79.3,
+              6400.0
+            ],
+            "212/first": [
+              3121.4,
+              6648.0
+            ],
+            "212/unchanged": [
+              71.45,
+              5608.0
+            ],
+            "81575/append": [
+              187.75,
+              6560.0
+            ],
+            "81575/first": [
+              240.3,
+              2600.0
+            ],
+            "81575/unchanged": [
+              113.35,
+              1640.0
+            ]
+          }
+        },
+        "importHeaderMicrosecondsAndAllocatedBytes": {
+          "public": {
+            "ordinary": [
+              5.2286,
+              389.333
+            ],
+            "mixed": [
+              4.7651,
+              354.667
+            ],
+            "fallback": [
+              4.4144,
+              320.0
+            ],
+            "unrelated": [
+              3.0083,
+              176.0
+            ]
+          },
+          "previous": {
+            "ordinary": [
+              5.3594,
+              389.333
+            ],
+            "mixed": [
+              4.8409,
+              354.667
+            ],
+            "fallback": [
+              4.556,
+              320.0
+            ],
+            "unrelated": [
+              3.5419,
+              176.0
+            ]
+          },
+          "candidate": {
+            "ordinary": [
+              1.1689,
+              168.0
+            ],
+            "mixed": [
+              2.843,
+              244.0
+            ],
+            "fallback": [
+              4.5559,
+              320.0
+            ],
+            "unrelated": [
+              2.9103,
+              176.0
+            ]
+          }
+        },
+        "differentialHeaders": 359,
+        "metadataFileStates": 42,
+        "fileTrialsPerVersion": 12
+      }
+    }
+  },
+  "localMacDotNet": {
+    "public": {
+      "212/append": [
+        36.5,
+        204200.0
+      ],
+      "212/first": [
+        1111.9,
+        269880.0
+      ],
+      "212/unchanged": [
+        20.9,
+        71560.0
+      ],
+      "81575/append": [
+        92.25,
+        204216.0
+      ],
+      "81575/first": [
+        119.85,
+        269904.0
+      ],
+      "81575/unchanged": [
+        45.0,
+        67448.0
+      ]
+    },
+    "previous": {
+      "212/append": [
+        22.0,
+        6592.0
+      ],
+      "212/first": [
+        1489.35,
+        7336.0
+      ],
+      "212/unchanged": [
+        14.65,
+        5720.0
+      ],
+      "81575/append": [
+        79.0,
+        6736.0
+      ],
+      "81575/first": [
+        99.2,
+        2808.0
+      ],
+      "81575/unchanged": [
+        41.4,
+        1736.0
+      ]
+    },
+    "candidate": {
+      "212/append": [
+        24.5,
+        6472.0
+      ],
+      "212/first": [
+        1054.15,
+        6800.0
+      ],
+      "212/unchanged": [
+        15.15,
+        5720.0
+      ],
+      "81575/append": [
+        80.1,
+        6616.0
+      ],
+      "81575/first": [
+        105.55,
+        2688.0
+      ],
+      "81575/unchanged": [
+        42.55,
+        1736.0
+      ]
+    }
+  },
+  "independent": {
+    "product": "9f5371d63a4d304c98d36d4fcdb1c0bc43fe076e",
+    "packet": "8035726ea3a4219a137720c85b708d611a200721e929b221f9f41ac08b9b6678",
+    "platform": "macOS ARM64 frozen dylibs, synchronous Rust callbacks, no deployed Windows",
+    "sourcePairs": 760,
+    "nativeCalls": 2280,
+    "readCallbacks": 36210,
+    "visitorCalls": 2787,
+    "finalVisitorMode": {
+      "0": 510,
+      "1": 265
+    },
+    "recognizedEmptyIds": 159,
+    "returnedErrorsMatched": 350,
+    "contracts": "old export and previous export saw exactly same original lines and read positions; new owner export returned same acceptance, named/nameless owner, cursor and propagated failures; full original fallback bytes and all borrowed owner bytes verified including over-8192, CRLF, truncated final rows and consumer skip"
+  },
+  "independentSha256": "89827e48d9a780c681be278cfc6cd4b5e7b3d7ea7dd0fad62bebb023b410fff2",
+  "checks": {
+    "bridgeUnit": 101,
+    "usageCoreUnit": 59,
+    "clippyAndFmt": "passed"
+  },
+  "formal": {
+    "run": "run-77ddc72edc97467eb9fd8d59ab2ff6df",
+    "packet": "8035726ea3a4219a137720c85b708d611a200721e929b221f9f41ac08b9b6678",
+    "decision": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  }
+}

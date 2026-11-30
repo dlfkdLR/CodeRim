@@ -237,7 +237,7 @@
     }
   },
   "conditions": "Apple Silicon macOS arm64, .NET Release, same fixture, 12 independent processes per side, permuted order. First refers to the first read of that specific file. Each process reads a small and a large Claude file before its small and large Codex files.",
-  "nativeTarget": "Native Windows results tracked separately from the portable host test.",
+  "nativeTarget": "Windows x64 and ARM64 native runs, source revisions and archive SHA-256 values are in windows-activity-owner-native.json.",
   "formal": {
     "run": "run-6697e261ae574556a88f33861b6d44f8",
     "packet": "17d8bd297d5881fc33a4817c0a7aae49e950d7b4330c6d7752a50fdce123fd7b",

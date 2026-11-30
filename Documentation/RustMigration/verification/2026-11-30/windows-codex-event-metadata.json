@@ -145,7 +145,7 @@
       }
     }
   },
-  "nativeTarget": "Hosted Windows results are tracked separately.",
+  "nativeTarget": "Windows x64 and ARM64 native runs, source revisions and archive SHA-256 values are in windows-activity-owner-native.json.",
   "coldReadObservation": "In the independent-process file benchmark on this Mac, the 212-byte first Codex read lagged the preceding build. The importer benchmark measures already-initialized parsing. These are different costs.",
   "checks": {
     "bridgeUnit": 100,
