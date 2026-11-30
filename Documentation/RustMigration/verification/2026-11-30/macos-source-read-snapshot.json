@@ -1,0 +1,440 @@
+{
+  "surface": "The macOS usage collector selects a COW clone for a changed source above half its current read budget (over 64 MiB at the normal 128 MiB budget). Its default Swift caller lends the original descriptor, stat and Foundation temporary directory. Rust creates a private 0700 directory with an uppercase UUID, asks Darwin to clone the original, opens the clone read-only with CLOEXEC and NOFOLLOW and unlinks it. It rechecks source device/inode/size/mtime/ctime to the nanosecond and clone length before transferring an owned descriptor to FileHandle. Unsupported captures use the existing strict live verification. Only the existing four cached snapshots survive between eligible passes. Persistent schema and fingerprint formats are unchanged.",
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "adb4ab40d12dd69bab3ad59188a720dc5f433373",
+  "first": "7c31aea505f403aedc223d84bff4bddd88bc47b4",
+  "product": "85a2cb1a9cec436ad430df32d581846eb0571f8a",
+  "qa": "a2469099c5e77c14468d1081313fbae894e1b3f9",
+  "fix": "An exhausted process could clone the source and then fail to open it. Cleanup by recursively enumerating the private directory also required an available descriptor. The candidate unlinks the known clone name before checking the open result, allowing directory removal without another descriptor. With zero and then one free slot, both the release and candidate returned failure then success. The public Swift path left two names, including one private file containing the synthetic input. The final build left none. Both Swift test copies used the same isolated temporary-directory provider, since Darwin Foundation can ignore TMPDIR.",
+  "direct": {
+    "architectures": [
+      "arm64",
+      "x86_64 on Rosetta"
+    ],
+    "defaultCollector": "Six public, previous and candidate collector executables. Every refresh output and row value was compared; wall-clock updated_at fields in parsing_state and session_metadata were checked by SQLite type, since each executable writes independently. All other stored values were compared including their SQLite type and bytes. The read-only spool used a dedicated isolated temporary directory in all six forced-fallback copies.",
+    "collector": [
+      {
+        "provider": "codex",
+        "budget": 2097154,
+        "large": false,
+        "fallback": false,
+        "states": 58,
+        "digest": "b2fe56bea2f43e3d654e8b317049e8f2f1acb220c55013e4b6bb6fbf27eb6db5",
+        "last": {
+          "bytes": 824,
+          "events": 31,
+          "fingerprint": 824,
+          "more": false,
+          "quality": "partial",
+          "revision": 18,
+          "sources": 7
+        }
+      },
+      {
+        "provider": "claude",
+        "budget": 2097154,
+        "large": false,
+        "fallback": false,
+        "states": 58,
+        "digest": "6ba607cf1bf992a3da54dd6c52d1d76a89ad160ddc9f303366d85aefcc19820e",
+        "last": {
+          "bytes": 544,
+          "events": 31,
+          "fingerprint": 544,
+          "more": false,
+          "quality": "exact",
+          "revision": 18,
+          "sources": 7
+        }
+      },
+      {
+        "provider": "codex",
+        "budget": 2097154,
+        "large": false,
+        "fallback": true,
+        "states": 57,
+        "digest": "a439ff9cbd3147ecce7457f9f460e6319b046cca8ab17fcc1457166a5d745a4e",
+        "last": {
+          "bytes": 824,
+          "events": 31,
+          "fingerprint": 824,
+          "more": false,
+          "quality": "partial",
+          "revision": 15,
+          "sources": 7
+        }
+      },
+      {
+        "provider": "codex",
+        "budget": 134217728,
+        "large": true,
+        "fallback": false,
+        "states": 13,
+        "digest": "cf4468df0cdca5bbbb14b517403e22defa82ae8e5324f70bbb2f551474f7bb3a",
+        "last": {
+          "bytes": 0,
+          "events": 12,
+          "fingerprint": 0,
+          "more": false,
+          "quality": "partial",
+          "revision": 10,
+          "sources": 3
+        }
+      }
+    ],
+    "descriptorPressure": [
+      [
+        "abi-arm64",
+        "184 assertions, 39 stat variations, 1 spare fd, zero leak or named snapshot"
+      ],
+      [
+        "exhaust-arm64-public",
+        "false true 2 [\"source\"]"
+      ],
+      [
+        "exhaust-arm64-native",
+        "false true 0 []"
+      ],
+      [
+        "abi-x86_64",
+        "184 assertions, 39 stat variations, 1 spare fd, zero leak or named snapshot"
+      ],
+      [
+        "exhaust-x86_64-public",
+        "false true 2 [\"source\"]"
+      ],
+      [
+        "exhaust-x86_64-native",
+        "false true 0 []"
+      ]
+    ],
+    "ASan": "184 assertions per ISA, 39 stat variations, pipe, closed/unlinked/renamed source, raw flags, stale generation, one and zero available descriptors, no leftover file or descriptor.",
+    "releaseBridgeTests": 97,
+    "clippy": "pass"
+  },
+  "cost": {
+    "method": "Seven alternating CPU pairs after warm-up for the Swift capture entry, fixed synthetic APFS source per workload and normal 022 umask. The 64 MiB + 1 and 128 MiB files were sparse, with a 16 KiB written prefix. Stale alternates a one-nanosecond mismatched original version with a valid one. Whole-process peak RSS and wall time are separate.",
+    "rows": [
+      {
+        "arch": "arm64",
+        "sourceSize": 0,
+        "action": "capture",
+        "capturesPerPair": 64,
+        "pairs": 7,
+        "columns": [
+          "CPU us",
+          "wall us",
+          "max RSS bytes"
+        ],
+        "medians": {
+          "previous": [
+            394.64,
+            551.92,
+            7356416
+          ],
+          "native": [
+            305.86,
+            368.67,
+            6717440
+          ]
+        },
+        "cpuRatio": 0.775
+      },
+      {
+        "arch": "x86_64",
+        "sourceSize": 0,
+        "action": "capture",
+        "capturesPerPair": 64,
+        "pairs": 7,
+        "columns": [
+          "CPU us",
+          "wall us",
+          "max RSS bytes"
+        ],
+        "medians": {
+          "previous": [
+            380.44,
+            489.86,
+            4358144
+          ],
+          "native": [
+            280.75,
+            403.89,
+            4210688
+          ]
+        },
+        "cpuRatio": 0.738
+      },
+      {
+        "arch": "arm64",
+        "sourceSize": 1048576,
+        "action": "capture",
+        "capturesPerPair": 40,
+        "pairs": 7,
+        "columns": [
+          "CPU us",
+          "wall us",
+          "max RSS bytes"
+        ],
+        "medians": {
+          "previous": [
+            342.9,
+            413.97,
+            7208960
+          ],
+          "native": [
+            305.27,
+            440.53,
+            6668288
+          ]
+        },
+        "cpuRatio": 0.8903
+      },
+      {
+        "arch": "x86_64",
+        "sourceSize": 1048576,
+        "action": "capture",
+        "capturesPerPair": 40,
+        "pairs": 7,
+        "columns": [
+          "CPU us",
+          "wall us",
+          "max RSS bytes"
+        ],
+        "medians": {
+          "previous": [
+            388.4,
+            457.5,
+            4321280
+          ],
+          "native": [
+            273.57,
+            325.22,
+            4165632
+          ]
+        },
+        "cpuRatio": 0.7044
+      },
+      {
+        "arch": "arm64",
+        "sourceSize": 67108865,
+        "action": "capture",
+        "capturesPerPair": 36,
+        "pairs": 7,
+        "columns": [
+          "CPU us",
+          "wall us",
+          "max RSS bytes"
+        ],
+        "medians": {
+          "previous": [
+            299.33,
+            331.86,
+            7176192
+          ],
+          "native": [
+            259.03,
+            321.28,
+            6635520
+          ]
+        },
+        "cpuRatio": 0.8654
+      },
+      {
+        "arch": "x86_64",
+        "sourceSize": 67108865,
+        "action": "capture",
+        "capturesPerPair": 36,
+        "pairs": 7,
+        "columns": [
+          "CPU us",
+          "wall us",
+          "max RSS bytes"
+        ],
+        "medians": {
+          "previous": [
+            302.36,
+            329.47,
+            4247552
+          ],
+          "native": [
+            275.22,
+            314.39,
+            4153344
+          ]
+        },
+        "cpuRatio": 0.9102
+      },
+      {
+        "arch": "arm64",
+        "sourceSize": 134217728,
+        "action": "stale",
+        "capturesPerPair": 32,
+        "pairs": 7,
+        "columns": [
+          "CPU us",
+          "wall us",
+          "max RSS bytes"
+        ],
+        "medians": {
+          "previous": [
+            276.81,
+            305.06,
+            7143424
+          ],
+          "native": [
+            235.28,
+            270.25,
+            6619136
+          ]
+        },
+        "cpuRatio": 0.85
+      },
+      {
+        "arch": "x86_64",
+        "sourceSize": 134217728,
+        "action": "stale",
+        "capturesPerPair": 32,
+        "pairs": 7,
+        "columns": [
+          "CPU us",
+          "wall us",
+          "max RSS bytes"
+        ],
+        "medians": {
+          "previous": [
+            320.0,
+            356.84,
+            4284416
+          ],
+          "native": [
+            239.16,
+            281.69,
+            4120576
+          ]
+        },
+        "cpuRatio": 0.7474
+      }
+    ],
+    "limits": "Apple Silicon one-MiB median elapsed cost rose from 413.97 to 440.53 microseconds although process CPU fell. The first candidate also had variable wall time. Scope is snapshot capture on this volume, excluding whole-app memory, physical Intel, battery and cross-volume APFS performance."
+  },
+  "independent": {
+    "sha256": "07bba61d47c189235df0e8f14d0f5528eae07df4716dbdc1d8a795f365acee64",
+    "method": "Each run starts 6 real production collectors with the same overlapping-in-time reads. The independent driver uses the existing post-read callback as a barrier: all readers stop on the same first partial source, then the test atomically replaces its path before allowing the read to finish. Other steps prune two of six sources, add a new source, reconstitute the collector, install an actual SQLite rejection trigger, remove it, replay and restart. After each command all six responses (CPU excluded) and all SQLite tables, storage types and value bytes match. Volatile wall-clock last-updated columns compare storage class only.",
+    "collector": {
+      "codex": {
+        "resultsPerVersion": 53,
+        "comparedSQLTables": [
+          "analytics_backfill_sources",
+          "app_metadata",
+          "parsing_state",
+          "partial_evidence",
+          "session_counters",
+          "session_metadata",
+          "usage_events"
+        ],
+        "comparedSQLiteDigests": 318,
+        "postReadBarrier": {
+          "writerReplaced": [
+            "local-04.jsonl"
+          ],
+          "snapshots": 6
+        },
+        "unchangedBeforeRollback": 12,
+        "committedAfterRetry": 17,
+        "raw": "ac7dafe57ed0703d30dd07c4cb53afd698ab7a7d652454d0a5f5462578e82659"
+      },
+      "claude": {
+        "resultsPerVersion": 53,
+        "comparedSQLTables": [
+          "analytics_backfill_sources",
+          "app_metadata",
+          "claude_message_exclusions",
+          "parsing_state",
+          "partial_evidence",
+          "session_counters",
+          "session_metadata",
+          "usage_events"
+        ],
+        "comparedSQLiteDigests": 318,
+        "postReadBarrier": {
+          "writerReplaced": [
+            "local-04.jsonl"
+          ],
+          "snapshots": 6
+        },
+        "unchangedBeforeRollback": 12,
+        "committedAfterRetry": 17,
+        "raw": "7561941fe1f469fb0ed13510a8ae07bd928417c097c7b387f6d9ca44acfe3661"
+      }
+    },
+    "resourceLimit": {
+      "childSQLSoftLimit": 24,
+      "children": 6,
+      "iterationsPerChild": 26,
+      "committedRowsAtEnd": 10,
+      "raw": "f77e89e2e33b2fb45d50b6eaeb4e1dfead511dba3f23568ea222a1ec3d72ca35",
+      "rawCFD": "77f94fef0ef05efd42565facf0c3d3cf0b3a1be3baedb553bcedacc864c36354",
+      "cases": 60,
+      "masks": [
+        "000",
+        "117",
+        "777"
+      ],
+      "spares": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "firstVersionResidues": 6,
+      "finalVersionResidues": 0,
+      "description": "Native ABI was called in a separately spawned real process for each architecture/limit/umask. At 0 spares, all six first-version runs left a private clone directory, and all six final runs returned failure with a clean explicitly assigned base directory. With 1\u20134 spares each successful handle was already unlinked, had FD_CLOEXEC, preserved original data after an owned source write, rejected the stale metadata, and a fresh capture succeeded. Releasing the artificial descriptors restored normal capture in every case."
+    }
+  },
+  "combinedPackage": {
+    "revision": "65245319aeca270f46501bab75b006a9a48285bd",
+    "sha256": "d2d9070ea14312b3e887549f5c7a5bdd3fab56b60f8d0813e2605c5bd7eaf37e",
+    "size": 57141632,
+    "architectures": "x86_64 arm64",
+    "signature": [
+      "/Users/dlfkd/Developer/CodeRim-rust-migration-evidence-20261126/macos-source-snapshot-clone-evidence/integrated-package/CodeRim.app: valid on disk",
+      "/Users/dlfkd/Developer/CodeRim-rust-migration-evidence-20261126/macos-source-snapshot-clone-evidence/integrated-package/CodeRim.app: satisfies its Designated Requirement"
+    ],
+    "symbols": {
+      "arm64": [
+        "cr_notch_session_group_ends",
+        "cr_capture_source_snapshot",
+        "cr_source_snapshot_accepts",
+        "cr_analytics_search_new"
+      ],
+      "x86_64": [
+        "cr_notch_session_group_ends",
+        "cr_capture_source_snapshot",
+        "cr_source_snapshot_accepts",
+        "cr_analytics_search_new"
+      ]
+    }
+  },
+  "formal": {
+    "run": "run-89802ec6fba54f11bb14d48eeb5c4b20",
+    "digest": "390bf6e6b3feea6f81e9c8ea7aab526a747a2e9679668044d695f060ca40b131",
+    "decision": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "supportingSha256": {
+    "fd-pressure.json": "994bdafa027873f929fc122b2de5739c7049b85d6118ddb2eb937a08a0b3c70e",
+    "standard-arm64.log": "a44edf340e946cfe5eea978e09b0e011a9174b9ac757a160359318eff4b34db9",
+    "standard-x86_64.log": "a44edf340e946cfe5eea978e09b0e011a9174b9ac757a160359318eff4b34db9",
+    "collector.json": "49a6b896b82a99a72deb7becf5a6b90708bc311c74990fb7e02a61450693c248",
+    "bench-default.json": "f0278d38cf515f733fd0187f28e588ecd22172014f1b8671e47285e4d34f5752",
+    "unit.log": "20cea555c2e526da208885bf296e80ff4522431451f2469e6683e6ec46eb252a",
+    "clippy.log": "9f979d4f3bb284a1ab98cc5c3ad1927d4cdf3eaafa4e296214c5439864437e68",
+    "integrated-package/validation.json": "22d908150cf3af17717cbe117956dbcb1a912a6fe7bc56f22f0b410a7cccf323"
+  }
+}
