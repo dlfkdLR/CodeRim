@@ -1,7 +1,31 @@
 import XCTest
+#if CODERIM_RUST_ISLAND_GLYPH
+import CCodeRimMobile
+#endif
 @testable import CodeRimMobile
 
 final class MobileContractTests: XCTestCase {
+    #if CODERIM_RUST_ISLAND_GLYPH
+    func testPhoneContainsOnlyItsTwoProviderOutlines() {
+        let lengths = [[148], [57, 28, 25, 24, 23, 22, 20, 16]]
+        for (mark, loops) in lengths.enumerated() {
+            let mark = UInt8(mark)
+            XCTAssertEqual(Int(cr_glyph_contour_count(mark)), loops.count)
+            for (index, expected) in loops.enumerated() {
+                let span = cr_glyph_contour(mark, UInt16(index))
+                XCTAssertEqual(span.count, expected)
+                XCTAssertNotNil(span.points)
+                XCTAssertEqual(span.points, cr_glyph_contour(mark, UInt16(index)).points)
+            }
+            XCTAssertNil(cr_glyph_contour(mark, UInt16(loops.count)).points)
+        }
+        for mark in UInt8(2)...UInt8.max {
+            XCTAssertEqual(cr_glyph_contour_count(mark), 0)
+            XCTAssertNil(cr_glyph_contour(mark, 0).points)
+        }
+    }
+    #endif
+
     func testRestoredProviderSearchKeepsMatchingNamesIDsAndDuplicateRowsInOrder() {
         let rows = [
             MobileProviderOption(id: "duplicate", name: "Report\0One"),
