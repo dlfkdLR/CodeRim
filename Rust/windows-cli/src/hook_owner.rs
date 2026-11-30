@@ -245,6 +245,15 @@ impl Selection {
         {
             return Ok(());
         }
+        // Record the date before the official status subprocess can cross midnight.
+        let capture_time = quotas
+            .as_ref()
+            .filter(|windows| {
+                windows
+                    .values()
+                    .any(|window| window["resets_at"].is_string())
+            })
+            .map(|_| crate::date::utc_now_iso());
         if !self.official_matches() {
             return Ok(());
         }
@@ -260,10 +269,9 @@ impl Selection {
             if !directory(&bindings) || read(&target, 160).as_deref() != Some(marker.as_bytes()) {
                 return Ok(());
             }
-            let has_text = quotas.values().any(|quota| quota["resets_at"].is_string());
             let mut snapshot = json!({"updatedAt":crate::date::utc_now_iso(),"accountScope":self.id,"rate_limits":quotas});
-            if has_text {
-                snapshot["captureResetText"] = true.into();
+            if let Some(time) = capture_time {
+                snapshot["captureResetText"] = time.into();
             }
             let path = self.root.parent().unwrap().join("claude-limits.json");
             if let Ok(m) = fs::symlink_metadata(&path)

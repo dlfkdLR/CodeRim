@@ -65,12 +65,21 @@ public static class ProviderParsers
         var text = value?.Trim();
         return string.IsNullOrEmpty(text) || System.Text.Encoding.UTF8.GetByteCount(text) > 256 || text.Any(char.IsControl) ? null : text;
     }
-    public static IReadOnlyList<LimitWindow> Claude(JsonElement root) => Claude(root, capturedText: false);
+    public static IReadOnlyList<LimitWindow> Claude(JsonElement root) => Claude(root, null);
 
-    public static IReadOnlyList<LimitWindow> CapturedClaude(JsonElement root) =>
-        Claude(root, Get(root, "captureResetText").ValueKind == JsonValueKind.True);
+    public static IReadOnlyList<LimitWindow> CapturedClaude(JsonElement root)
+    {
+        var marker = Get(root, "captureResetText");
+        var captured = marker.ValueKind switch
+        {
+            JsonValueKind.True => Date(Get(root, "updatedAt")),
+            JsonValueKind.String => Date(marker),
+            _ => null
+        };
+        return Claude(root, captured);
+    }
 
-    private static List<LimitWindow> Claude(JsonElement root, bool capturedText)
+    private static List<LimitWindow> Claude(JsonElement root, DateTimeOffset? captured)
     {
         var limits = Get(root, "rate_limits");
         var result = new List<LimitWindow>();
@@ -80,15 +89,49 @@ public static class ProviderParsers
             if (Number(window, "used_percentage") is { } percent && percent is >= 0 and <= 100)
             {
                 var raw = Get(window, "resets_at");
-                var reset = Date(raw);
-                // The published hook saved Unix seconds before the dashboard read the quota.
-                if (capturedText && raw.ValueKind == JsonValueKind.String && reset is { } date)
-                    reset = UnixDate(date.ToUnixTimeSeconds(), milliseconds: false);
+                var reset = captured is { } at && raw.ValueKind == JsonValueKind.String
+                    ? CapturedClaudeDate(raw.GetString()!, at) : Date(raw);
                 result.Add(new LimitWindow(id, name, percent, reset, duration));
             }
         }
         return result;
     }
+    // Invariant parsing asks its calendar for today's year/month/day only where
+    // the incoming text omitted them. Supply the original callback's date instead.
+    private sealed class CaptureCalendar(DateTime date) : GregorianCalendar
+    {
+        internal DateTime DefaultDate { get; set; } = date;
+        public override int GetYear(DateTime time) => DefaultDate.Year;
+        public override int GetMonth(DateTime time) => DefaultDate.Month;
+        public override int GetDayOfMonth(DateTime time) => DefaultDate.Day;
+    }
+
+    private static DateTimeOffset? CapturedClaudeDate(string text, DateTimeOffset captured)
+    {
+        var now = DateTimeOffset.UtcNow;
+        if (captured.UtcDateTime.Date == now.UtcDateTime.Date
+            && DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var current)
+            && DayAtOffset(captured, current.Offset) == DayAtOffset(now, current.Offset))
+            return UnixDate(current.ToUnixTimeSeconds(), milliseconds: false);
+
+        var calendar = new CaptureCalendar(captured.UtcDateTime.Date);
+        var format = (DateTimeFormatInfo)DateTimeFormatInfo.InvariantInfo.Clone();
+        format.Calendar = calendar;
+        if (!DateTimeOffset.TryParse(text, format, DateTimeStyles.AssumeUniversal, out var date)) return null;
+
+        // A time-only value with an explicit offset defaults to the day at that offset.
+        var localDate = DayAtOffset(captured, date.Offset);
+        if (localDate != calendar.DefaultDate)
+        {
+            calendar.DefaultDate = localDate;
+            if (!DateTimeOffset.TryParse(text, format, DateTimeStyles.AssumeUniversal, out date)) return null;
+        }
+        return UnixDate(date.ToUnixTimeSeconds(), milliseconds: false);
+    }
+
+    private static DateTime DayAtOffset(DateTimeOffset instant, TimeSpan offset) =>
+        new DateTime(Math.Clamp(instant.UtcTicks + offset.Ticks, DateTime.MinValue.Ticks, DateTime.MaxValue.Ticks), DateTimeKind.Unspecified).Date;
+
     public static IReadOnlyList<LimitWindow> Copilot(JsonElement root)
     {
         var quotas = Get(root, "quota_snapshots");
