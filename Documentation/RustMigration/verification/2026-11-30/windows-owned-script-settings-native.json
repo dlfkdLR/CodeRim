@@ -1,0 +1,116 @@
+{
+  "run": 46393279763,
+  "sha": "4e25a2d943ebfaf77f536dba753cd2e76696e887",
+  "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/46393279763",
+  "samples": "Seven independent paired fresh-process observations per task on each Windows runner",
+  "architectures": {
+    "x64": {
+      "job": 141760798936,
+      "artifactId": 15364488924,
+      "artifactSha256": "2db68e3d70902fec7a393b0677649b7d5bb11fdbe146e9f805de86e5c7bb87fa",
+      "cases": {
+        "official": {
+          "medianMs": {
+            "public": 211.8873,
+            "candidate": 35.4407
+          },
+          "medianAllocatedBytes": {
+            "public": 4496336,
+            "candidate": 1122632
+          },
+          "resultSha256": "cdb0c159351c284f9a4b6741a3a556f5bc5c7f4f71dc2a1ad6370bcd0ed3ff65"
+        },
+        "firstReading": {
+          "medianMs": {
+            "public": 364.265,
+            "candidate": 357.1943
+          },
+          "medianAllocatedBytes": {
+            "public": 5873360,
+            "candidate": 2890848
+          },
+          "resultSha256": "272af681a70f81abf86df67d16b9e485662deeaf8fb66a9eb4acdfd83da3733c"
+        },
+        "one": {
+          "medianMs": {
+            "public": 213.4038,
+            "candidate": 35.7714
+          },
+          "medianAllocatedBytes": {
+            "public": 4495696,
+            "candidate": 393880
+          },
+          "resultSha256": "8670f37ce75ebbcf45857955c6d2e9ca9dc0400e697ee486361152368a657fa2"
+        },
+        "unmatched": {
+          "medianMs": {
+            "public": 209.0741,
+            "candidate": 30.178
+          },
+          "medianAllocatedBytes": {
+            "public": 4495776,
+            "candidate": 208472
+          },
+          "resultSha256": "35fb6c29a60c561b5e545ce63790bc374e4275d72be40828e8177f9f3bbc6502"
+        }
+      }
+    },
+    "arm64": {
+      "job": 141760798993,
+      "artifactId": 15364199074,
+      "artifactSha256": "145fb4186fa891c018d6e415a9cadb5b89b0ace8c3354272c8e1ed4217162cb2",
+      "cases": {
+        "official": {
+          "medianMs": {
+            "public": 307.8628,
+            "candidate": 49.935
+          },
+          "medianAllocatedBytes": {
+            "public": 4501696,
+            "candidate": 1122632
+          },
+          "resultSha256": "cdb0c159351c284f9a4b6741a3a556f5bc5c7f4f71dc2a1ad6370bcd0ed3ff65"
+        },
+        "firstReading": {
+          "medianMs": {
+            "public": 513.7402,
+            "candidate": 511.6691
+          },
+          "medianAllocatedBytes": {
+            "public": 5888488,
+            "candidate": 2903400
+          },
+          "resultSha256": "272af681a70f81abf86df67d16b9e485662deeaf8fb66a9eb4acdfd83da3733c"
+        },
+        "one": {
+          "medianMs": {
+            "public": 305.4894,
+            "candidate": 49.2651
+          },
+          "medianAllocatedBytes": {
+            "public": 4501056,
+            "candidate": 393880
+          },
+          "resultSha256": "8670f37ce75ebbcf45857955c6d2e9ca9dc0400e697ee486361152368a657fa2"
+        },
+        "unmatched": {
+          "medianMs": {
+            "public": 313.1978,
+            "candidate": 44.188
+          },
+          "medianAllocatedBytes": {
+            "public": 4501136,
+            "candidate": 208472
+          },
+          "resultSha256": "35fb6c29a60c561b5e545ce63790bc374e4275d72be40828e8177f9f3bbc6502"
+        }
+      }
+    }
+  },
+  "packagedWpf": {
+    "status": "Failed before checking the four fields",
+    "cause": "OpenRouter was missing from the synthetic enabled-provider list, so Navigate rendered Providers instead of the OpenRouter page on both architectures.",
+    "followup": "81453b6b74c8a00369b707d2eb4785890844608e",
+    "previousInstalledCli": "Both installed standalone CLIs passed including portable and delegated missing-host routes."
+  }
+}
