@@ -39,7 +39,7 @@ internal sealed partial class DashboardWindow
             else AddSecretField(key, id, id == "copilot" ? "Save access token" : "Save API key");
         }
         var fields = NativeProviders.Settings(id).Select(x => (x.Key, Title: x.Label, Type: x.Key.Contains("SECRET", StringComparison.Ordinal) || x.Key.EndsWith("_TOKEN", StringComparison.Ordinal) ? "secure" : "text"));
-        if (ScriptProviders.Catalog.TryGetValue(id, out var script))
+        if (ScriptProviders.TryGetOwnedDefinition(id, out var script))
             fields = fields.Concat(script.Settings.Select(x => (x.Key, x.Title, x.Type)));
         foreach (var field in fields.DistinctBy(x => x.Key))
         {

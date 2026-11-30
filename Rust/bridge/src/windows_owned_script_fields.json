@@ -1,0 +1,218 @@
+[
+  {
+    "provider": "xai",
+    "sha256": "feb0408f79c9a1c40da643fd63bd3649a1c7a655869c385d6c1d4a41a3b7d245",
+    "settings": [
+      {
+        "key": "XAI_MANAGEMENT_API_KEY",
+        "title": "Management API key",
+        "type": "secure"
+      },
+      {
+        "key": "XAI_TEAM_ID",
+        "title": "Team ID",
+        "type": "plain"
+      }
+    ]
+  },
+  {
+    "provider": "sub2api",
+    "sha256": "5b1cf8a5d868698cfc248e2f2812d1ef3bf88982db902fb90daa79286a27b333",
+    "settings": [
+      {
+        "key": "SUB2API_API_KEY",
+        "title": "API key",
+        "type": "secure"
+      },
+      {
+        "key": "SUB2API_BASE_URL",
+        "title": "Base URL",
+        "type": "plain"
+      }
+    ]
+  },
+  {
+    "provider": "venice",
+    "sha256": "3b1550023cc5785a8056c0cc142540b0e66d0e619c24b2d88228fb3b2dd05a54",
+    "settings": [
+      {
+        "key": "VENICE_API_KEY",
+        "title": "API key",
+        "type": "secure"
+      }
+    ]
+  },
+  {
+    "provider": "openai",
+    "sha256": "26eadfd580c14a6d27e50954d18a142daa1036b35256a6e483549e668d1f6bc1",
+    "settings": [
+      {
+        "key": "OPENAI_API_KEY",
+        "title": "API key",
+        "type": "secure"
+      },
+      {
+        "key": "OPENAI_PROJECT_ID",
+        "title": "Project ID",
+        "type": "plain"
+      },
+      {
+        "key": "OPENAI_HISTORY_DAYS",
+        "title": "History days",
+        "type": "plain"
+      },
+      {
+        "key": "OPENAI_ALLOW_BALANCE_FALLBACK",
+        "title": "Balance fallback",
+        "type": "plain"
+      }
+    ]
+  },
+  {
+    "provider": "crof",
+    "sha256": "b6f2651716d467ecd6c4c0c49d4b198e039dd4c53dbf8dcbc9100b54aa59532b",
+    "settings": [
+      {
+        "key": "CROF_API_KEY",
+        "title": "API key",
+        "type": "secure"
+      }
+    ]
+  },
+  {
+    "provider": "clawrouter",
+    "sha256": "a639d0a3744d0517234ad017fcfda5bdd7a632b53e6b9d3a6e84973b94f62315",
+    "settings": [
+      {
+        "key": "CLAWROUTER_API_KEY",
+        "title": "API key",
+        "type": "secure"
+      },
+      {
+        "key": "CLAWROUTER_BASE_URL",
+        "title": "Base URL",
+        "type": "plain"
+      }
+    ]
+  },
+  {
+    "provider": "deepgram",
+    "sha256": "4b3e91ca11e000154d97e1f48488f7ac3113405c52974f1aa55c0a194bec8f66",
+    "settings": [
+      {
+        "key": "DEEPGRAM_API_KEY",
+        "title": "API key",
+        "type": "secure"
+      },
+      {
+        "key": "DEEPGRAM_PROJECT_ID",
+        "title": "Project ID",
+        "type": "plain"
+      },
+      {
+        "key": "DEEPGRAM_API_URL",
+        "title": "API URL",
+        "type": "plain"
+      }
+    ]
+  },
+  {
+    "provider": "synthetic",
+    "sha256": "89715f5d075f086dc35a87f11d50f9bc618339f4eca48939a25f7643a4be2021",
+    "settings": [
+      {
+        "key": "SYNTHETIC_API_KEY",
+        "title": "API key",
+        "type": "secure"
+      }
+    ]
+  },
+  {
+    "provider": "glm",
+    "sha256": "d878ff171a585ade7ab77756c88b693484bc3cdfde23f94ae7b4645b05c64ec8",
+    "settings": [
+      {
+        "key": "Z_AI_API_KEY",
+        "title": "API key",
+        "type": "secure"
+      },
+      {
+        "key": "Z_AI_REGION",
+        "title": "API region",
+        "type": "plain"
+      },
+      {
+        "key": "Z_AI_USAGE_SCOPE",
+        "title": "Usage scope",
+        "type": "plain"
+      },
+      {
+        "key": "Z_AI_ORGANIZATION",
+        "title": "Organization",
+        "type": "plain"
+      },
+      {
+        "key": "Z_AI_PROJECT",
+        "title": "Project",
+        "type": "plain"
+      },
+      {
+        "key": "Z_AI_QUOTA_ENDPOINT",
+        "title": "Quota endpoint",
+        "type": "plain"
+      },
+      {
+        "key": "Z_AI_MODEL_USAGE_ENDPOINT",
+        "title": "Model usage endpoint",
+        "type": "plain"
+      },
+      {
+        "key": "Z_AI_BALANCE_ENDPOINT",
+        "title": "Balance endpoint",
+        "type": "plain"
+      }
+    ]
+  },
+  {
+    "provider": "openrouter",
+    "sha256": "73dd97480ed923afbbb29231b9e5b4d51e7214c1dbbdc4ea3b5cbfa2c40ff772",
+    "settings": [
+      {
+        "key": "OPENROUTER_API_KEY",
+        "title": "API key",
+        "type": "secure"
+      },
+      {
+        "key": "OPENROUTER_MANAGEMENT_API_KEY",
+        "title": "Management API key",
+        "type": "secure"
+      },
+      {
+        "key": "OPENROUTER_API_URL",
+        "title": "API URL",
+        "type": "plain"
+      },
+      {
+        "key": "OPENROUTER_HTTP_REFERER",
+        "title": "HTTP referer",
+        "type": "plain"
+      },
+      {
+        "key": "OPENROUTER_X_TITLE",
+        "title": "Client title",
+        "type": "plain"
+      }
+    ]
+  },
+  {
+    "provider": "poe",
+    "sha256": "c6188e47903656b0bda900700013a7430011db1ce5dce3c7451da322292ba9aa",
+    "settings": [
+      {
+        "key": "POE_API_KEY",
+        "title": "API key",
+        "type": "secure"
+      }
+    ]
+  }
+]

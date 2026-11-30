@@ -13,7 +13,7 @@ public sealed record ProviderSetting(string Key, string Title, string Type);
 public sealed record ScriptDefinition(string Id, ProviderSetting[] Settings, string[] CookieDomains);
 
 /// Executes only bundled, pinned vendor readers. No CLR, filesystem, subprocess, or user-script access.
-public sealed class ScriptProviders : IDisposable
+public sealed partial class ScriptProviders : IDisposable
 {
     private static readonly string[] Scripts = ["t3chat", "xai", "sub2api", "venice", "openai", "manus", "crof", "clawrouter", "deepgram", "qoder", "clinepass", "synthetic", "perplexity", "zai", "openrouter", "poe"];
     private readonly HttpClient client;
@@ -64,9 +64,14 @@ public sealed class ScriptProviders : IDisposable
     public Task<ProviderReading> FetchAsync(string id, Func<string, string?> setting, string? cookie, CancellationToken token = default)
         => FetchAsync(id, setting, cookie, null, token);
 
-    public async Task<ProviderReading> FetchAsync(string id, Func<string, string?> setting, string? cookie, Func<Uri, string?>? cookieForUri, CancellationToken token = default)
+    public Task<ProviderReading> FetchAsync(string id, Func<string, string?> setting, string? cookie, Func<Uri, string?>? cookieForUri, CancellationToken token = default)
+        => FetchAsync(id, setting, cookie, cookieForUri, owned: false, token);
+
+    private async Task<ProviderReading> FetchAsync(string id, Func<string, string?> setting, string? cookie,
+        Func<Uri, string?>? cookieForUri, bool owned, CancellationToken token)
     {
-        if (!Catalog.TryGetValue(id, out var definition)) return new(id, ReadingState.Unsupported, []);
+        if (!(owned ? TryGetOwnedDefinition(id, out var definition) : Catalog.TryGetValue(id, out definition)))
+            return new(id, ReadingState.Unsupported, []);
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(30));
         try
         {

@@ -55,7 +55,7 @@ internal sealed partial class ProviderConnections
         var key = OwnedCredential(id);
         if (key is null) return null;
         var names = NativeProviders.Settings(id).Select(x => x.Key)
-            .Concat(ScriptProviders.Catalog.TryGetValue(id, out var script) ? script.Settings.Select(x => x.Key) : [])
+            .Concat(ScriptProviders.TryGetOwnedDefinition(id, out var script) ? script.Settings.Select(x => x.Key) : [])
             .Concat(NativeProviders.ScopeAliases(id)).Concat(ProviderCatalog.Find(id)?.EnvironmentKeys ?? [])
             .Where(OwnedProviderAccess.IsConnectionSetting).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal);
         return ScopeHash(JsonSerializer.Serialize(new { source = "coderim-owned-v1", id, key,
@@ -100,11 +100,11 @@ internal sealed partial class ProviderConnections
             "ANTIGRAVITY_USAGE_SOURCE" => "oauth",
             _ => OwnedSetting(id, name)
         };
-        if (ScriptProviders.Catalog.TryGetValue(id, out var script))
+        if (ScriptProviders.TryGetOwnedDefinition(id, out _))
         {
             var keys = OwnedProviderAccess.CredentialKeys(id);
-            return await scripts.FetchAsync(id, name => keys.Contains(name, StringComparer.Ordinal) ? Setting(name) ?? credential : Setting(name),
-                null, null, token).ConfigureAwait(false);
+            return await scripts.FetchOwnedAsync(id, name => keys.Contains(name, StringComparer.Ordinal) ? Setting(name) ?? credential : Setting(name),
+                token).ConfigureAwait(false);
         }
         if (NativeProviders.Supported.Contains(id))
             return await native.FetchAsync(id, credential, Setting, token).ConfigureAwait(false);
