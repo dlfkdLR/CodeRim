@@ -19,6 +19,7 @@ def main():
     parser.add_argument("--reference-source", type=Path, required=True)
     parser.add_argument("--library", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--timeline", action="store_true", help="Exercise the activity token and cost timeline")
     args = parser.parse_args()
     images = args.output.parent / (args.output.stem + "-frames")
     images.mkdir(parents=True, exist_ok=True)
@@ -80,10 +81,12 @@ def main():
                         directory = images / side
                         directory.mkdir(exist_ok=True)
                         cmd.append(directory)
+                    if args.timeline:
+                        cmd.append("--timeline")
                     data = json.loads(run(cmd, f"{side}-{i}"))
                     for b in data["bench"]:
                         key = f"{b['mode']}/{b['count']}"
-                        if b["retained"] != (side == "rust"):
+                        if not args.timeline and b["retained"] != (side == "rust"):
                             raise ValueError(
                                 "Unexpected WPF gridline lifetime in " + key
                             )
@@ -114,7 +117,7 @@ def main():
                         raise ValueError(
                             "Released and candidate chart frames, hit targets, focus or selection differ"
                         )
-                    if len(data["frames"]) != 60 or len(data["selections"]) != 18:
+                    if len(data["frames"]) != (96 if args.timeline else 60) or len(data["selections"]) != (12 if args.timeline else 18):
                         raise ValueError("Incomplete chart observations")
             report["frames"] = len(expected["frames"])
             report["distinctPixels"] = len(
@@ -126,15 +129,20 @@ def main():
             report["selectedDateVerified"] = sum(
                 s["day"] == s["selected"] for s in expected["selections"]
             )
-            report["tabAndSpaceVerified"] = sum(
+            report["spaceVerified"] = sum(
                 row["retained"] and row["selected"] != row["before"]
+                for row in expected["keyboard"]
+            )
+            report["tabAndSpaceVerified"] = sum(
+                row.get("traversed", True) and row["retained"] and row["selected"] != row["before"]
                 for row in expected["keyboard"]
             )
             if (
                 report["distinctPixels"] < 30
-                or report["selectedDateVerified"] != 18
-                or report["focusVerified"] != 18
-                or report["tabAndSpaceVerified"] != 6
+                or report["selectedDateVerified"] != (12 if args.timeline else 18)
+                or report["focusVerified"] != (12 if args.timeline else 18)
+                or report["spaceVerified"] != (12 if args.timeline else 6)
+                or report["tabAndSpaceVerified"] < 6
             ):
                 raise ValueError(
                     "Captured chart states or dispatched date commands are incomplete"

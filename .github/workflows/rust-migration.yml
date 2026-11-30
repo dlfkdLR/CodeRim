@@ -458,6 +458,19 @@ jobs:
             windows-${{ matrix.arch }}-settings-chart-layout.json
             windows-${{ matrix.arch }}-settings-chart-layout-frames
           if-no-files-found: error
+      - name: Compare mounted activity token and cost timelines with the release
+        id: activity_timeline_layout
+        run: |
+          $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
+          python Scripts/rust_migration/windows-settings-chart-layout/check.py --timeline --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-activity-timeline-layout.json"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() && (steps.activity_timeline_layout.outcome == 'success' || steps.activity_timeline_layout.outcome == 'failure') }}
+        with:
+          name: windows-${{ matrix.arch }}-activity-timeline-layout
+          path: |
+            windows-${{ matrix.arch }}-activity-timeline-layout.json
+            windows-${{ matrix.arch }}-activity-timeline-layout-frames
+          if-no-files-found: error
       - name: Compare the Settings chart legend and day stacks
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path

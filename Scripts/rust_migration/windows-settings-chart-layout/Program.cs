@@ -33,7 +33,7 @@ internal static class Program
     private static extern uint MapVirtualKeyW(uint code, uint mapType);
 
     // Dispatch a normal Win32 key pair only to this test's WPF window.
-    private static void PressKey(nint window, uint key, Func<bool> observed, string action)
+    internal static void PressKey(nint window, uint key, Func<bool> observed, string action)
     {
         uint keyDown = 1 | (MapVirtualKeyW(key, 0) << 16);
         if (!PostMessageW(window, 0x100, (nint)key, (nint)keyDown) ||
@@ -75,7 +75,7 @@ internal static class Program
             Usage(count, 5), DataQuality.Exact, days, models, []);
     }
 
-    private static string Capture(Grid chart, double dpi, string? filename)
+    internal static string Capture(Grid chart, double dpi, string? filename)
     {
         var width = Math.Max(1, (int)Math.Ceiling(chart.ActualWidth * dpi / 96));
         var height = Math.Max(1, (int)Math.Ceiling(chart.ActualHeight * dpi / 96));
@@ -98,8 +98,10 @@ internal static class Program
         var application = new CodeRim.Windows.ChartProbeApplication(); application.InitializeComponent();
         var apply = TypeOf("Views.SettingsTheme").GetMethod("Apply", BindingFlags.NonPublic | BindingFlags.Static)!;
         apply.Invoke(null, [true, false]);
+        var timeline = args.Contains("--timeline");
         var settings = new AppSettingsStore();
         settings.Save(settings.Current with { ReduceMotion = true });
+        if (timeline) settings.Save(settings.Current with { CostEstimatesEnabled = true });
         var vault = Create(TypeOf("Services.CredentialVault"));
         using var store = (IDisposable)Create(TypeOf("ViewModels.DashboardStore"), settings, vault, true);
         var paneType = TypeOf("Views.UsagePane");
@@ -116,6 +118,11 @@ internal static class Program
         window.Show();
         window.Activate();
         var handle = new WindowInteropHelper(window).Handle;
+        if (timeline)
+        {
+            ActivityTimelineProbe.Run(pane, panel, handle, args.Skip(1).FirstOrDefault(a => a != "--timeline"));
+            return;
+        }
         var frames = new List<object>(); var selections = new List<object>(); var bench = new List<object>();
         var keyboard = new List<object>();
         int image = 0;
