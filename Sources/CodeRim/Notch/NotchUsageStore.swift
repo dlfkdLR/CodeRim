@@ -1,6 +1,9 @@
 import AppKit
 import Combine
 import os
+#if CODERIM_RUST_ACCOUNTING
+import CCodeRimAccounting
+#endif
 
 /// Fetches every provider on a timer and keeps the last good answer around, so
 /// a dropped network shows yesterday's number dimmed rather than a blank ring.
@@ -48,10 +51,71 @@ final class NotchUsageStore: ObservableObject {
         }
     }
 
+    #if CODERIM_RUST_ACCOUNTING
+    private struct Registration {
+        let source: [String]
+        let preference: [String]
+        let positions: [Int]
+        let keys: [String]
+        private let ranks: [String: UInt16]
+
+        init(source: [String], preference: [String]) {
+            self.source = source
+            self.preference = preference
+            positions = ProviderOrder.arrange(Array(source.indices), by: preference) { source[$0] }
+            keys = positions.map { source[$0] }
+            var indexed: [String: UInt16] = [:]
+            if keys.count <= 4096 {
+                indexed.reserveCapacity(keys.count)
+                for (i, key) in keys.enumerated() {
+                    if indexed.updateValue(UInt16(i), forKey: key) != nil {
+                        indexed.removeAll()
+                        break
+                    }
+                }
+            }
+            self.ranks = indexed
+        }
+
+        /// A single fetch replaces, inserts or removes one known provider. Restored
+        /// snapshots with duplicate, unexpected or unsorted IDs use the full ordering rule.
+        func updating(_ items: [ProviderSnapshot], with fresh: ProviderSnapshot?, for key: String) -> [ProviderSnapshot]? {
+            guard let rank = ranks[key], items.count <= 4096 else { return nil }
+            if let fresh, fresh.id != key { return nil }
+            let current = items.map { ranks[$0.id] ?? UInt16.max }
+            let slot = Int(cr_provider_update_slot(current, UInt16(current.count), rank))
+            guard slot >= 0 else { return nil }
+            var updated = items
+            if slot < current.count, current[slot] == rank {
+                if let fresh { updated[slot] = fresh } else { updated.remove(at: slot) }
+            } else if let fresh {
+                updated.insert(fresh, at: slot)
+            }
+            return updated
+        }
+    }
+
+    private var registrationCache: Registration?
+
+    private func registration() -> Registration {
+        if let cached = registrationCache, cached.preference == order,
+           providers.indices.allSatisfy({ providers[$0].id == cached.source[$0] }) {
+            return cached
+        }
+        let resolved = Registration(source: providers.map(\.id), preference: order)
+        registrationCache = resolved
+        return resolved
+    }
+    #endif
+
     /// `providers` in the user's order. Every read of `providers` that ends up
     /// on screen goes through this.
     private var orderedProviders: [any NotchProvider] {
-        ProviderOrder.arrange(providers, by: order, id: \.id)
+        #if CODERIM_RUST_ACCOUNTING
+        return registration().positions.map { providers[$0] }
+        #else
+        return ProviderOrder.arrange(providers, by: order, id: \.id)
+        #endif
     }
 
     /// Whether any provider is actively being used right now. Your usage cannot
@@ -327,11 +391,26 @@ final class NotchUsageStore: ObservableObject {
             fresh?.localTokenUsage = reading
             fresh?.todaysTokens = reading.total
         }
+        #if CODERIM_RUST_ACCOUNTING
+        // Removing the only visible row leaves at most one result to publish.
+        if snapshots.isEmpty || (snapshots.count == 1 && snapshots[0].id == providerID) {
+            snapshots = fresh.map { [$0] } ?? []
+            return
+        }
+        let registered = registration()
+        if let updated = registered.updating(snapshots, with: fresh, for: providerID) {
+            snapshots = updated
+            return
+        }
+        let keys = registered.keys
+        #else
+        let keys = orderedProviders.map(\.id)
+        #endif
         var updated = snapshots.filter { $0.id != providerID }
         if let fresh { updated.append(fresh) }
         // Include registration order for providers missing from the saved order.
         // Publish once so a refresh never briefly removes or moves a visible ring.
-        snapshots = ProviderOrder.arrange(updated, by: orderedProviders.map(\.id), id: \.id)
+        snapshots = ProviderOrder.arrange(updated, by: keys, id: \.id)
     }
 
     private func finishRefresh(_ providerID: String) {
