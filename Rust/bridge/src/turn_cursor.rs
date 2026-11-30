@@ -67,13 +67,9 @@ impl Cursor {
         if self.boundary_start == NONE {
             return Ok(true);
         }
-        // A record wholly inside the verified windows still decodes to the same event.
-        if self.boundary_end <= prefix.len() as u64
-            || (self.boundary_end <= self.offset
-                && (self.boundary_start >= anchor_start || anchor_start <= prefix.len() as u64))
-        {
-            return Ok(true);
-        }
+        // The file can change between decoding an event and recording its
+        // prefix/anchor. Even an overlapping window cannot attest that the
+        // saved event still describes those bytes. Decode its boundary again.
         let mut bytes = vec![0; (self.boundary_end - self.boundary_start) as usize];
         read_at(fd, self.boundary_start, &mut bytes)?;
         Ok(decode(&bytes) == Some(self.event))
