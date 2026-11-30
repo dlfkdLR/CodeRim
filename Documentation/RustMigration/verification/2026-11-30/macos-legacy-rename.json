@@ -402,5 +402,31 @@
     "scope": "Rename from CodexMeter.app to CodeRim.app, after a successful atomic move and relaunch signal. The ordinary update restart has a separate contract.",
     "selected": "60초가 지나면 중단하고 차이 기록",
     "observed": "With the original parent held for 62.03 seconds, the legacy shell reopened once per architecture and the native helper reopened zero times."
+  },
+  "acceptedDeadlineRegression": {
+    "revision": "86c48a24",
+    "method": "The real bundled helper received the relaunch signal and the synthetic parent stayed alive. The parent checked that the helper was running at 58 seconds and had exited with status 1 before the parent exited at 62 seconds. No LaunchServices marker was created.",
+    "results": {
+      "arm64": {
+        "waitingAt58": "true",
+        "status": "1"
+      },
+      "x86_64 (Rosetta)": {
+        "status": "1",
+        "waitingAt58": "true"
+      }
+    },
+    "helperSuspension": [
+      {
+        "arch": "arm64",
+        "parentExitSeconds": 62.223,
+        "opened": 0
+      },
+      {
+        "arch": "x86_64",
+        "parentExitSeconds": 62.23,
+        "opened": 0
+      }
+    ]
   }
 }

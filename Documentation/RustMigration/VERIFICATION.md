@@ -1,5 +1,19 @@
 # Rust migration verification
 
+## 2026년 11월 30일 마이그레이션 현황
+
+공개 기준은 데스크톱 v2.1.41(`14c332b3`)이다. 원격 백업 브랜치 `legacy/pre-rust-migration-v2.1.41`과 태그 `pre-rust-migration-v2.1.41-20261126`이 같은 커밋을 가리킨다. 개발·CI 대상은 `migration/full-rust`이며, 사용자가 최종 병합을 보류했다. 전체 이전과 검증은 진행 중이다. [기능별 비교 기준](BASELINE.md) · [아키텍처](ARCHITECTURE.md)
+
+| 범위 | 확인한 결과와 남은 항목 |
+|---|---|
+| macOS | 사용량 SQLite, 공급자 정렬, 노치, CLI, ZIP·DMG의 개별 검증이 있다. M5에서 공개판과 `120190ca`를 비교한 새 프로필 시작 시간은 251.22→251.47ms, 재시작은 276.87→262.08ms, 유휴 CPU는 0.675→0.238%였다. 전원 어댑터에서 측정했으며 배터리 지속 시간은 미측정이다. 로컬 Intel 실행은 Rosetta이고 네이티브 Intel 결과에는 해당 CI 리비전을 명시한다. [전체 앱 측정](verification/2026-11-30/macos-whole-app-120190ca.json) · [공급자 새로고침](verification/2026-11-30/macos-provider-refresh-order.json) |
+| Windows | x64·ARM64의 실제 CLI와 설치본, SQLite 이력, 대시보드와 트레이 메뉴를 비교했다. `3f9f6990`의 첫 메뉴 화면 표시는 조건별로 결과가 달랐다. 호스팅된 Windows 11 ARM64에서는 공개판·후보·독립 제어창 모두 알림 아이콘 등록에 실패했다. x64 네이티브 CI는 Windows Server 2025이고, 별도 Windows 11 x64 데스크톱은 미검증이다. [첫 화면·스캔·파일 핸들](verification/2026-11-30/windows-3f9f-tray-scan-publication.json) · [ARM64 셸](verification/2026-11-30/windows-070bc-shell-control.json) |
+| iPhone·Relay | iPhone 시뮬레이터에서 대시보드와 Live Activity를 비교했고 기기용 바이너리도 빌드했다. Relay는 로컬 workerd와 지속 SQLite로 요청·알람·복원을 확인했다. 실기기 배터리, 실제 APNs와 운영 서비스 검증은 남아 있다. [iPhone 데이터 수신](verification/2026-11-30/ios-snapshot-transport.json) · [Live Activity 그래픽](verification/2026-11-30/ios-shared-provider-artwork.json) · [Relay 알람과 저장 상태](verification/2026-11-30/relay-reading-freshness.json) |
+
+계정 연결 범위는 공식 로그인·API 키·CodeRim 자체 저장소다. Ollama 키의 공백 교체 입력은 기존 키를 보존한다. Relay 복원 후 기기 ID가 SQLite 행과 다를 때는 기존 기록을 보존하고 재페어링을 요구한다. 예전 이름의 Mac 앱은 재실행 승인 후 기존 프로세스가 60초 안에 종료되지 않으면 대기를 중단한다. Windows의 네 경계 숫자는 부동소수점 값을 정확히 왕복하며, 실제 공개 설치본과 이전 .NET 소스 재빌드의 차이를 별도로 기록했다. [Ollama 키](MAC_OLLAMA_KEY.md) · [Mac 앱 이름 변경](verification/2026-11-30/macos-legacy-rename.json) · [Windows 숫자](WINDOWS_COMPANION_NUMBERS.md)
+
+제품 소스의 언어별 집계와 실제로 검증한 기능 범위는 별도로 추적한다. `5a4d5555`에서 Rust는 22,378줄로 집계 대상 121,349줄의 18.441%였다. 아래 기록은 해당 시점의 커밋과 시험 조건을 기준으로 읽는다. [집계 경로와 기준 수치](verification/2026-11-26/production-source-lines.json)
+
 ## First integrated candidate
 
 The reference is the released v2.1.41 implementation. The first migrated slice at `ff1c5ed` links Rust accounting into a Swift or .NET desktop application when enabled. Its user interfaces, updater, provider account storage and CLI still use their existing implementations. The measurements below describe this revision. Recheck changed paths before using them for a release decision.
