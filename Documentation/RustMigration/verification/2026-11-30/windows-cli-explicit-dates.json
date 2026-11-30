@@ -1,0 +1,144 @@
+{
+  "product": "a0a69fffd3c3b19ab439ddc6139b5b48daca7eb7",
+  "calendarFollowup": "4ca925832a9fafa3b8106bf43ede15b9bf30bb5c",
+  "calendarQa": "582afd1364cb54b2b621595c7e492df206e02a99",
+  "formal": {
+    "packetDigest": "6a3ddeb4793f27fccbc1dae6383a9a0ca9c3d9c42843c67e9bc478d84b5f9d43",
+    "verdict": "INCONCLUSIVE"
+  },
+  "independent": {
+    "sha256": "2adbfdf28792275b607fc860abd752d8146cbdd897a5fbed7b5f6bcda1d3d87e",
+    "snapshotOutputs": 224,
+    "calendarTexts": 70,
+    "ownedHookCaptures": 14,
+    "startingSnapshotParity": 222,
+    "startingCalendarTextParity": 12
+  },
+  "normalization": {
+    "total": 10472,
+    "native": 883,
+    "agree": 10472,
+    "deferred": 0,
+    "wrong": 0,
+    "public": "cf2c72d2ecfa7b4904ffc9b2e674444a872bbf8aa94629d4ba01f9d8b4af791f",
+    "rust": "cf2c72d2ecfa7b4904ffc9b2e674444a872bbf8aa94629d4ba01f9d8b4af791f",
+    "input": "a40b9478484a84e29aba70a8abf3fea7a3d35dd489c3811077195838f36a41e3"
+  },
+  "local": {
+    "corpusComparableCultures": [
+      "en-US",
+      "de-DE",
+      "ko-KR"
+    ],
+    "host": "macOS arm64, local CLR from the released source and the production Rust CLI with the private typed host. The actual Windows job uses the native binaries.",
+    "paired": {
+      "normal": {
+        "pairs": 21,
+        "medianMs": {
+          "previous": 8.320333,
+          "candidate": 6.905125
+        }
+      },
+      "negative-zero": {
+        "pairs": 21,
+        "medianMs": {
+          "previous": 192.148041,
+          "candidate": 6.247708
+        }
+      },
+      "short": {
+        "pairs": 21,
+        "medianMs": {
+          "previous": 183.6355,
+          "candidate": 6.732709
+        }
+      },
+      "fraction": {
+        "pairs": 21,
+        "medianMs": {
+          "previous": 172.879,
+          "candidate": 7.394125
+        }
+      }
+    }
+  },
+  "windows": {
+    "integrated": "aed825556a8ee1bbe262ea423c6f0a3a8bab46e2",
+    "workflow": 46384396475,
+    "standaloneReceipt": "4ceaa6f9bb05eb486d290fdaeaff5aa21e128d7a002020fc9f010e9e5437b9db",
+    "packageReceipt": "24391674e83877768b02a20b61f35e2b3d20df1a7b0c3b73bcea346f94348aba",
+    "samplesPerInstalledInput": 7,
+    "architectures": {
+      "x64": {
+        "installerArchive": 15361090612,
+        "archiveDigest": "sha256:b98d18aaf854677fd15a7c688c5c01f52a132f7353d122dc0af7682037a81f17",
+        "standaloneDirect": 95,
+        "complete": 103,
+        "lifecycle": 15,
+        "upgradeAndRollback": 6,
+        "installedCases": 19,
+        "mediansMs": {
+          "negativeZeroOffset": {
+            "published": 164.3714,
+            "candidate": 9.3922
+          },
+          "shortOffset": {
+            "published": 164.7298,
+            "candidate": 9.3416
+          },
+          "offsetFraction": {
+            "published": 164.7296,
+            "candidate": 9.4071
+          },
+          "calendarFloorText": {
+            "published": 159.32,
+            "candidate": 165.5788
+          },
+          "calendarCeilingText": {
+            "published": 157.5159,
+            "candidate": 8.9338
+          },
+          "typedExtension": {
+            "published": 164.5529,
+            "candidate": 181.1349
+          }
+        }
+      },
+      "arm64": {
+        "installerArchive": 15359779181,
+        "archiveDigest": "sha256:2ebc26a95d93edf0f68994a39d830151457a262efe0e8148a1ba40ec1c2e3f1e",
+        "standaloneDirect": 95,
+        "complete": 103,
+        "lifecycle": 15,
+        "upgradeAndRollback": 6,
+        "installedCases": 19,
+        "mediansMs": {
+          "negativeZeroOffset": {
+            "published": 200.6534,
+            "candidate": 15.091
+          },
+          "shortOffset": {
+            "published": 198.247,
+            "candidate": 15.215
+          },
+          "offsetFraction": {
+            "published": 198.3834,
+            "candidate": 15.7172
+          },
+          "calendarFloorText": {
+            "published": 196.5952,
+            "candidate": 207.2217
+          },
+          "calendarCeilingText": {
+            "published": 195.8889,
+            "candidate": 16.4693
+          },
+          "typedExtension": {
+            "published": 209.0278,
+            "candidate": 226.7139
+          }
+        }
+      }
+    }
+  }
+}
