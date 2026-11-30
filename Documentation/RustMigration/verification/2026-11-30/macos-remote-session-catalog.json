@@ -1,0 +1,621 @@
+{
+  "product": "ddd2924304a09548ad3603d3951ee680ce9e534a",
+  "initial": "11346551f36e83f6b3d96ad38dd8452c371bd4e4",
+  "qa": "a025ed475b01247f90a86ea01037a06d183e666f",
+  "previous": "a051566d25aedacc917d4f6fb57de08a7adbb2be",
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "surface": "CodexActivityReader periodically combines its local rollout sessions with read-only metadata from the default desktop profile. The Rust path runs the existing six-hour ordered query and its six-row limit before validating host IDs and UUIDs. It streams each valid row into the unavailable-session model. For common ASCII, precomposed Hangul and unified Han text, the title, folder and projectless path are selected from borrowed bytes. Other Unicode and normalized text keep the same Swift grapheme, control and ICU regular-expression rules. String-to-Double conversion and Date/AgentSession construction remain in Swift. The two UTC bound strings live until SQLite finishes stepping and finalizes the statement. No network, credentials, remote agent activity or schema writes are involved.",
+  "direct": {
+    "states": {
+      "states": 375,
+      "remoteAndLocalRows": 1545,
+      "orderedFullDigest": "b27fe53a2efa536b817701c47374cbcea2adab1982a89107aae2fb84d5d33870",
+      "programs": [
+        [
+          "arm64",
+          "public"
+        ],
+        [
+          "arm64",
+          "previous"
+        ],
+        [
+          "arm64",
+          "candidate"
+        ],
+        [
+          "x86_64",
+          "public"
+        ],
+        [
+          "x86_64",
+          "previous"
+        ],
+        [
+          "x86_64",
+          "candidate"
+        ]
+      ]
+    },
+    "description": "Six compiled public, previous and candidate sources on Apple Silicon and Rosetta, using the ordinary read-only SQLite open and the full CodexActivityReader method. A local open rollout and the remote catalog share a synthetic profile. The fixtures cover partial step errors, uncommitted/committed WAL and savepoints, vacuum/rebuild, missing catalog, invalid UTF-8, control and Unicode labels, UUIDs, window boundaries and suppression of alternate profiles.",
+    "asanEachISA": "4 invalid calls; 8 column-authorizer failures with retries; 2 SQLite resource limits, transaction and DDL recovery; 0737a30e96b443ad",
+    "regressionXCTest": "A separate SQLite regression tests six higher-priority malformed IDs masking the seventh row before validation. Removing one malformed entry exposes the valid Unicode title and projectless directory. Passed on release/candidate sources, arm64 and x86_64.",
+    "normalRemoteSessionXCTest": 7,
+    "releaseBridgeTests": 98,
+    "rustfmtAndClippy": "pass"
+  },
+  "cost": {
+    "method": "Two experiments measure process CPU per complete call. Separate executables collected seven alternating pairs per workload, including an indexed catalog of 30,000 rows. A second executable per ISA co-linked the exact previous and candidate remote methods and complete activity readers. Seventeen alternating pairs of 128 calls reused one process per architecture. Ratios are paired medians. Whole-app energy and physical Intel were not measured.",
+    "separate": [
+      {
+        "kind": "empty",
+        "mode": "remote",
+        "arch": "arm64",
+        "iterations": 160,
+        "pairs": 7,
+        "medianCpuUsAndPeakRss": {
+          "previous": [
+            124.8,
+            9797632
+          ],
+          "candidate": [
+            137.181,
+            9830400
+          ]
+        },
+        "ratio": 1.0992
+      },
+      {
+        "kind": "empty",
+        "mode": "remote",
+        "arch": "x86_64",
+        "iterations": 160,
+        "pairs": 7,
+        "medianCpuUsAndPeakRss": {
+          "previous": [
+            151.481,
+            6447104
+          ],
+          "candidate": [
+            151.106,
+            6107136
+          ]
+        },
+        "ratio": 0.9975
+      },
+      {
+        "kind": "empty",
+        "mode": "actor",
+        "arch": "arm64",
+        "iterations": 160,
+        "pairs": 7,
+        "medianCpuUsAndPeakRss": {
+          "previous": [
+            459.188,
+            11436032
+          ],
+          "candidate": [
+            476.019,
+            11337728
+          ]
+        },
+        "ratio": 1.0367
+      },
+      {
+        "kind": "empty",
+        "mode": "actor",
+        "arch": "x86_64",
+        "iterations": 160,
+        "pairs": 7,
+        "medianCpuUsAndPeakRss": {
+          "previous": [
+            628.731,
+            8368128
+          ],
+          "candidate": [
+            704.163,
+            8466432
+          ]
+        },
+        "ratio": 1.12
+      },
+      {
+        "kind": "invalid",
+        "mode": "remote",
+        "arch": "arm64",
+        "iterations": 160,
+        "pairs": 7,
+        "medianCpuUsAndPeakRss": {
+          "previous": [
+            151.131,
+            11485184
+          ],
+          "candidate": [
+            134.894,
+            11419648
+          ]
+        },
+        "ratio": 0.8926
+      },
+      {
+        "kind": "invalid",
+        "mode": "remote",
+        "arch": "x86_64",
+        "iterations": 160,
+        "pairs": 7,
+        "medianCpuUsAndPeakRss": {
+          "previous": [
+            185.463,
+            8568832
+          ],
+          "candidate": [
+            181.425,
+            8654848
+          ]
+        },
+        "ratio": 0.9782
+      },
+      {
+        "kind": "common",
+        "mode": "remote",
+        "arch": "arm64",
+        "iterations": 160,
+        "pairs": 7,
+        "medianCpuUsAndPeakRss": {
+          "previous": [
+            163.45,
+            11796480
+          ],
+          "candidate": [
+            135.394,
+            11583488
+          ]
+        },
+        "ratio": 0.8284
+      },
+      {
+        "kind": "common",
+        "mode": "remote",
+        "arch": "x86_64",
+        "iterations": 160,
+        "pairs": 7,
+        "medianCpuUsAndPeakRss": {
+          "previous": [
+            258.156,
+            10072064
+          ],
+          "candidate": [
+            197.319,
+            8863744
+          ]
+        },
+        "ratio": 0.7643
+      },
+      {
+        "kind": "common",
+        "mode": "actor",
+        "arch": "arm64",
+        "iterations": 160,
+        "pairs": 7,
+        "medianCpuUsAndPeakRss": {
+          "previous": [
+            493.606,
+            11878400
+          ],
+          "candidate": [
+            463.744,
+            11649024
+          ]
+        },
+        "ratio": 0.9395
+      },
+      {
+        "kind": "common",
+        "mode": "actor",
+        "arch": "x86_64",
+        "iterations": 160,
+        "pairs": 7,
+        "medianCpuUsAndPeakRss": {
+          "previous": [
+            643.2,
+            10854400
+          ],
+          "candidate": [
+            587.569,
+            9015296
+          ]
+        },
+        "ratio": 0.9135
+      },
+      {
+        "kind": "hangul",
+        "mode": "remote",
+        "arch": "arm64",
+        "iterations": 160,
+        "pairs": 7,
+        "medianCpuUsAndPeakRss": {
+          "previous": [
+            153.537,
+            11894784
+          ],
+          "candidate": [
+            127.556,
+            11649024
+          ]
+        },
+        "ratio": 0.8308
+      },
+      {
+        "kind": "hangul",
+        "mode": "remote",
+        "arch": "x86_64",
+        "iterations": 160,
+        "pairs": 7,
+        "medianCpuUsAndPeakRss": {
+          "previous": [
+            217.981,
+            10854400
+          ],
+          "candidate": [
+            177.181,
+            9023488
+          ]
+        },
+        "ratio": 0.8128
+      },
+      {
+        "kind": "fallback",
+        "mode": "remote",
+        "arch": "arm64",
+        "iterations": 160,
+        "pairs": 7,
+        "medianCpuUsAndPeakRss": {
+          "previous": [
+            153.881,
+            11894784
+          ],
+          "candidate": [
+            157.338,
+            11649024
+          ]
+        },
+        "ratio": 1.0225
+      },
+      {
+        "kind": "fallback",
+        "mode": "remote",
+        "arch": "x86_64",
+        "iterations": 160,
+        "pairs": 7,
+        "medianCpuUsAndPeakRss": {
+          "previous": [
+            224.113,
+            10903552
+          ],
+          "candidate": [
+            223.363,
+            9363456
+          ]
+        },
+        "ratio": 0.9967
+      },
+      {
+        "kind": "fallback",
+        "mode": "actor",
+        "arch": "arm64",
+        "iterations": 160,
+        "pairs": 7,
+        "medianCpuUsAndPeakRss": {
+          "previous": [
+            506.756,
+            11894784
+          ],
+          "candidate": [
+            528.538,
+            11649024
+          ]
+        },
+        "ratio": 1.043
+      },
+      {
+        "kind": "fallback",
+        "mode": "actor",
+        "arch": "x86_64",
+        "iterations": 160,
+        "pairs": 7,
+        "medianCpuUsAndPeakRss": {
+          "previous": [
+            648.106,
+            10956800
+          ],
+          "candidate": [
+            665.056,
+            9617408
+          ]
+        },
+        "ratio": 1.0262
+      },
+      {
+        "kind": "catalog",
+        "mode": "remote",
+        "arch": "arm64",
+        "iterations": 32,
+        "pairs": 7,
+        "medianCpuUsAndPeakRss": {
+          "previous": [
+            166.406,
+            11911168
+          ],
+          "candidate": [
+            138.875,
+            11649024
+          ]
+        },
+        "ratio": 0.8346
+      },
+      {
+        "kind": "catalog",
+        "mode": "remote",
+        "arch": "x86_64",
+        "iterations": 32,
+        "pairs": 7,
+        "medianCpuUsAndPeakRss": {
+          "previous": [
+            242.531,
+            10981376
+          ],
+          "candidate": [
+            198.125,
+            9641984
+          ]
+        },
+        "ratio": 0.8169
+      }
+    ],
+    "paired": [
+      {
+        "arch": "arm64",
+        "scenario": "empty",
+        "mode": "remote",
+        "pairs": 17,
+        "iterations": 128,
+        "ratioMedian": 0.997,
+        "pairedRatioQuartiles": [
+          0.9185,
+          0.997,
+          1.0097
+        ],
+        "medianCpuUs": {
+          "remote": 116.469,
+          "priorRemote": 119.031
+        }
+      },
+      {
+        "arch": "arm64",
+        "scenario": "empty",
+        "mode": "actor",
+        "pairs": 17,
+        "iterations": 128,
+        "ratioMedian": 1.0037,
+        "pairedRatioQuartiles": [
+          0.9753,
+          1.0037,
+          1.0151
+        ],
+        "medianCpuUs": {
+          "actor": 433.453,
+          "priorActor": 435.992
+        }
+      },
+      {
+        "arch": "arm64",
+        "scenario": "common",
+        "mode": "remote",
+        "pairs": 17,
+        "iterations": 128,
+        "ratioMedian": 0.8196,
+        "pairedRatioQuartiles": [
+          0.8064,
+          0.8196,
+          0.8264
+        ],
+        "medianCpuUs": {
+          "remote": 125.547,
+          "priorRemote": 154.109
+        }
+      },
+      {
+        "arch": "arm64",
+        "scenario": "common",
+        "mode": "actor",
+        "pairs": 17,
+        "iterations": 128,
+        "ratioMedian": 0.9426,
+        "pairedRatioQuartiles": [
+          0.9205,
+          0.9426,
+          0.9873
+        ],
+        "medianCpuUs": {
+          "actor": 481.664,
+          "priorActor": 500.773
+        }
+      },
+      {
+        "arch": "arm64",
+        "scenario": "fallback",
+        "mode": "remote",
+        "pairs": 17,
+        "iterations": 128,
+        "ratioMedian": 0.9984,
+        "pairedRatioQuartiles": [
+          0.9689,
+          0.9984,
+          1.0067
+        ],
+        "medianCpuUs": {
+          "remote": 160.0,
+          "priorRemote": 159.422
+        }
+      },
+      {
+        "arch": "arm64",
+        "scenario": "fallback",
+        "mode": "actor",
+        "pairs": 17,
+        "iterations": 128,
+        "ratioMedian": 0.9957,
+        "pairedRatioQuartiles": [
+          0.9804,
+          0.9957,
+          1.0122
+        ],
+        "medianCpuUs": {
+          "actor": 495.289,
+          "priorActor": 493.617
+        }
+      },
+      {
+        "arch": "x86_64",
+        "scenario": "empty",
+        "mode": "remote",
+        "pairs": 17,
+        "iterations": 128,
+        "ratioMedian": 1.0066,
+        "pairedRatioQuartiles": [
+          0.9958,
+          1.0066,
+          1.0302
+        ],
+        "medianCpuUs": {
+          "remote": 142.797,
+          "priorRemote": 143.031
+        }
+      },
+      {
+        "arch": "x86_64",
+        "scenario": "empty",
+        "mode": "actor",
+        "pairs": 17,
+        "iterations": 128,
+        "ratioMedian": 1.0133,
+        "pairedRatioQuartiles": [
+          0.9747,
+          1.0133,
+          1.0346
+        ],
+        "medianCpuUs": {
+          "actor": 569.367,
+          "priorActor": 574.055
+        }
+      },
+      {
+        "arch": "x86_64",
+        "scenario": "common",
+        "mode": "remote",
+        "pairs": 17,
+        "iterations": 128,
+        "ratioMedian": 0.7789,
+        "pairedRatioQuartiles": [
+          0.7624,
+          0.7789,
+          0.813
+        ],
+        "medianCpuUs": {
+          "remote": 176.805,
+          "priorRemote": 221.383
+        }
+      },
+      {
+        "arch": "x86_64",
+        "scenario": "common",
+        "mode": "actor",
+        "pairs": 17,
+        "iterations": 128,
+        "ratioMedian": 0.92,
+        "pairedRatioQuartiles": [
+          0.8684,
+          0.92,
+          0.9462
+        ],
+        "medianCpuUs": {
+          "actor": 624.273,
+          "priorActor": 686.742
+        }
+      },
+      {
+        "arch": "x86_64",
+        "scenario": "fallback",
+        "mode": "remote",
+        "pairs": 17,
+        "iterations": 128,
+        "ratioMedian": 0.9963,
+        "pairedRatioQuartiles": [
+          0.9849,
+          0.9963,
+          1.0287
+        ],
+        "medianCpuUs": {
+          "remote": 220.906,
+          "priorRemote": 222.898
+        }
+      },
+      {
+        "arch": "x86_64",
+        "scenario": "fallback",
+        "mode": "actor",
+        "pairs": 17,
+        "iterations": 128,
+        "ratioMedian": 1.0223,
+        "pairedRatioQuartiles": [
+          0.9587,
+          1.0223,
+          1.0856
+        ],
+        "medianCpuUs": {
+          "actor": 710.398,
+          "priorActor": 685.688
+        }
+      }
+    ],
+    "limits": "Independent-process empty and Unicode workloads varied in direction. In the paired full reader, empty ARM/Rosetta ratios were 1.004/1.013, and mixed Unicode 0.996/1.022. Common six-row full readers measured 0.943/0.920. The Swift fallback and native statement add maintenance surface."
+  },
+  "independent": {
+    "digest": "de69ea56f9d08c14ae4d653b9b180704906a0f80f4b82c797a61021c8a130da2",
+    "summary": "331 file states, 721 displayed rows per executable across six readers. UTF-8 and UTF-16LE SQLite sources, ICU line boundaries, Hangul and combining Unicode, callbacks, WAL, profile gates, timestamp ties and fallbacks."
+  },
+  "normalPackage": {
+    "revision": "ddbf08ffac639ca91031dd723a085a4ddec5c0e9",
+    "sha256": "7fbd18e77834727e9d2308f696e08637d2c21b0d547bb705e3d3fefac27cc29e",
+    "size": 57141728,
+    "signature": [
+      "/Users/dlfkd/Developer/CodeRim-rust-migration-evidence-20261126/macos-remote-session-catalog-evidence/integrated-package/CodeRim.app: valid on disk",
+      "/Users/dlfkd/Developer/CodeRim-rust-migration-evidence-20261126/macos-remote-session-catalog-evidence/integrated-package/CodeRim.app: satisfies its Designated Requirement"
+    ],
+    "symbolPerSlice": {
+      "x86_64": true,
+      "arm64": true
+    }
+  },
+  "formal": {
+    "run": "run-2d595d23f1294eddaaab9ff8369a843e",
+    "frozenPacket": "55f9f32103644d77e6e7da042507f37bc4ddbf98ba604f83053a465885725dfe",
+    "decision": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "supportingSha256": {
+    "states.json": "9feb88b3760aa8ba9cafc8efd701655140df7aa9e1e37f22e95cb420812a64a7",
+    "bench.json": "8f45525906c4887295db2cd1a516bdecc432586afeb4451026f967d05a9eb085",
+    "paired.json": "634a4c13a2e72f2eeaf7891322c513da5921abbea1c9d880944e7e57045849ee",
+    "abi-arm64.log": "c25bbbf8d152005a81f527276b3721c2eaee5787eabcb51bc85ca6812ca90573",
+    "abi-x86_64.log": "c25bbbf8d152005a81f527276b3721c2eaee5787eabcb51bc85ca6812ca90573",
+    "unit-final.log": "6c32cf65fb1bf24e4593c336da46e93589591813178fda17a262a174dfc67ad5",
+    "clippy-final.log": "44deaeec9da29fa80ccfc38b377961c2a25230ccd9c862e45ec653e9fe01e3ad",
+    "integrated-tests.log": "f56e408e7b30530edb253671562edda0f09a4d2a7b6cb33ca47b0ca69d4c063d",
+    "integrated-package/validation.json": "5682ef184c5b0449091ce40d1ad65429f974e13ba14745915c25301e2d469853"
+  }
+}
