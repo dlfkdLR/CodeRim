@@ -12,17 +12,14 @@ enum AppIdentityMigration {
     @MainActor
     static func prepareForLaunch() {
         let bundle = Bundle.main
-        let roots = [URL(fileURLWithPath: "/Applications", isDirectory: true),
-                     FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications")]
-        if let destination = migrationDestination(for: bundle.bundleURL,
-                                                   info: bundle.infoDictionary ?? [:], applicationDirectories: roots, caskrooms: homebrewCaskrooms) {
+        if bundle.bundleURL.lastPathComponent == "CodexMeter.app",
+           let destination = migrationDestination(for: bundle.bundleURL,
+               info: bundle.infoDictionary ?? [:], applicationDirectories: applicationDirectories,
+               caskrooms: homebrewCaskrooms) {
             // Start the relaunch helper before moving anything. EOF cancels it
             // on failure; only a successful atomic rename sends the go-ahead.
             let gate = Pipe()
-            let helper = Process()
-            helper.executableURL = URL(fileURLWithPath: "/bin/sh")
-            helper.arguments = ["-c", relaunchScript, "coderim-rename",
-                                String(ProcessInfo.processInfo.processIdentifier), destination.path, "/usr/bin/open"]
+            let helper = relaunchHelper(for: bundle.bundleURL, destination: destination)
             helper.standardInput = gate
             helper.standardOutput = FileHandle.nullDevice
             helper.standardError = FileHandle.nullDevice
@@ -42,6 +39,27 @@ enum AppIdentityMigration {
             exit(EXIT_SUCCESS)
         }
         refreshRegistration(bundle: bundle)
+    }
+
+    private static var applicationDirectories: [URL] {
+        [URL(fileURLWithPath: "/Applications", isDirectory: true),
+         FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications")]
+    }
+
+    static func relaunchHelper(for source: URL, destination: URL) -> Process {
+        let helper = Process()
+        let pid = String(ProcessInfo.processInfo.processIdentifier)
+        #if CODERIM_RUST_ACCOUNTING
+        let bundled = source.appendingPathComponent("Contents/Helpers/CodeRimRename")
+        if FileManager.default.isExecutableFile(atPath: bundled.path) {
+            helper.executableURL = bundled
+            helper.arguments = [pid]
+            return helper
+        }
+        #endif
+        helper.executableURL = URL(fileURLWithPath: "/bin/sh")
+        helper.arguments = ["-c", relaunchScript, "coderim-rename", pid, destination.path, "/usr/bin/open"]
+        return helper
     }
 
     /// Arguments carry paths literally, including spaces, quotes and shell syntax.

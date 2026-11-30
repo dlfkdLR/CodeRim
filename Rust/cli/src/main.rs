@@ -95,9 +95,13 @@ fn run() -> Result<(), (i32, String)> {
 #[cfg(target_os = "macos")]
 fn main() -> std::process::ExitCode {
     let invocation = std::env::args_os().next().unwrap_or_default();
-    if std::path::Path::new(&invocation).file_name() == Some(std::ffi::OsStr::new("CodeRimRestart"))
+    match std::path::Path::new(&invocation)
+        .file_name()
+        .and_then(|n| n.to_str())
     {
-        return restart::run();
+        Some("CodeRimRestart") => return restart::run(),
+        Some("CodeRimRename") => return restart::rename(),
+        _ => {}
     }
     if let Err((status, msg)) = run() {
         use std::io::Write;

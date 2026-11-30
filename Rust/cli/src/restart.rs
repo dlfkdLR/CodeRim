@@ -1,7 +1,8 @@
 //! Restart mode of the signed companion, reached through its private bundle alias.
-use std::ffi::OsStr;
-use std::io;
+use std::ffi::{CStr, OsStr};
+use std::io::{self, Read};
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
+use std::os::unix::ffi::OsStrExt;
 use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
@@ -23,7 +24,7 @@ fn parent() -> libc::pid_t {
     unsafe { libc::getppid() }
 }
 
-fn wait_event(pid: libc::pid_t, deadline: Instant) -> io::Result<()> {
+fn wait_event(pid: libc::pid_t, deadline: Instant) -> io::Result<bool> {
     // SAFETY: a successful kqueue returns a new file descriptor exclusively owned here.
     let fd = unsafe { libc::kqueue() };
     if fd < 0 {
@@ -55,11 +56,11 @@ fn wait_event(pid: libc::pid_t, deadline: Instant) -> io::Result<()> {
     loop {
         // Guard the registration race, including reparenting before this helper was scheduled.
         if parent() != pid {
-            return Ok(());
+            return Ok(true);
         }
         let remaining = deadline.saturating_duration_since(Instant::now());
         if remaining.is_zero() {
-            return Ok(());
+            return Ok(false);
         }
         let timeout = libc::timespec {
             tv_sec: remaining.as_secs() as _,
@@ -78,7 +79,7 @@ fn wait_event(pid: libc::pid_t, deadline: Instant) -> io::Result<()> {
             )
         };
         if result >= 0 {
-            return Ok(());
+            return Ok(result > 0);
         }
         let error = io::Error::last_os_error();
         if error.kind() != io::ErrorKind::Interrupted {
@@ -87,30 +88,32 @@ fn wait_event(pid: libc::pid_t, deadline: Instant) -> io::Result<()> {
     }
 }
 
-fn wait_for_parent(pid: libc::pid_t, duration: Duration) {
+fn wait_for_parent(pid: libc::pid_t, duration: Duration) -> bool {
     let deadline = Instant::now() + duration;
-    if parent() != pid || wait_event(pid, deadline).is_ok() {
-        return;
+    if parent() != pid {
+        return true;
+    }
+    if let Ok(exited) = wait_event(pid, deadline) {
+        return exited;
     }
     // Systems which restrict NOTE_EXIT still retain the original bounded polling cadence.
     while parent() == pid {
         let remaining = deadline.saturating_duration_since(Instant::now());
         if remaining.is_zero() {
-            break;
+            return false;
         }
         std::thread::sleep(remaining.min(Duration::from_millis(200)));
     }
+    true
+}
+
+fn pid_from(argument: &OsStr) -> Option<libc::pid_t> {
+    argument.to_str()?.parse().ok().filter(|pid| *pid > 1)
 }
 
 pub fn run() -> ExitCode {
     let mut args = std::env::args_os().skip(1);
-    let Some(pid) = args
-        .next()
-        .as_deref()
-        .and_then(OsStr::to_str)
-        .and_then(|text| text.parse::<libc::pid_t>().ok())
-        .filter(|value| *value > 1)
-    else {
+    let Some(pid) = args.next().as_deref().and_then(pid_from) else {
         return ExitCode::from(64);
     };
     if args.next().is_some() {
@@ -127,6 +130,55 @@ pub fn run() -> ExitCode {
     wait_for_parent(pid, Duration::from_secs(60));
     let error = Command::new("/usr/bin/open").arg(app).exec();
     eprintln!("Unable to reopen CodeRim: {error}");
+    ExitCode::FAILURE
+}
+
+/// Darwin's current_exe remembers the launch alias even after the bundle moves.
+fn renamed_application() -> Option<PathBuf> {
+    let mut buffer = [0u8; libc::PROC_PIDPATHINFO_MAXSIZE as usize];
+    // SAFETY: proc_pidpath fills at most this many bytes and only queries our own PID.
+    let length = unsafe {
+        libc::proc_pidpath(
+            std::process::id() as _,
+            buffer.as_mut_ptr().cast(),
+            buffer.len() as _,
+        )
+    };
+    if length <= 0 {
+        return None;
+    }
+    let path = OsStr::from_bytes(CStr::from_bytes_until_nul(&buffer).ok()?.to_bytes());
+    application(Path::new(path)).filter(|app| app.file_name() == Some(OsStr::new("CodeRim.app")))
+}
+
+pub fn rename() -> ExitCode {
+    let mut args = std::env::args_os().skip(1);
+    let Some(arg) = args.next() else {
+        return ExitCode::from(64);
+    };
+    if args.next().is_some() {
+        return ExitCode::from(64);
+    }
+    if arg == "--protocol-version" {
+        println!("coderim-rename-v1");
+        return ExitCode::SUCCESS;
+    }
+    let Some(pid) = pid_from(&arg) else {
+        return ExitCode::from(64);
+    };
+    let mut action = [0; 9];
+    if io::stdin().read_exact(&mut action).is_err() || &action != b"relaunch\n" {
+        return ExitCode::SUCCESS;
+    }
+    if !wait_for_parent(pid, Duration::from_secs(60)) {
+        return ExitCode::FAILURE;
+    }
+    // Resolve our actual executable after the move; no launch destination is supplied by the caller.
+    let Some(app) = renamed_application() else {
+        return ExitCode::from(66);
+    };
+    let error = Command::new("/usr/bin/open").arg("-n").arg(&app).exec();
+    eprintln!("Unable to reopen renamed CodeRim: {error}");
     ExitCode::FAILURE
 }
 
