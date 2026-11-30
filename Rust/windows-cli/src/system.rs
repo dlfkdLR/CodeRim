@@ -133,10 +133,13 @@ pub struct Local {
     pub year: i32,
     pub month: i32,
     pub day: i32,
+    #[cfg(not(windows))]
     pub hour: i32,
+    #[cfg(not(windows))]
     pub minute: i32,
 }
 pub struct Locale {
+    #[cfg(not(windows))]
     pub code: String,
     pub thousands: String,
     pub decimal: String,
@@ -242,8 +245,6 @@ mod dates {
             year: t.year.into(),
             month: t.month.into(),
             day: t.day.into(),
-            hour: t.hour.into(),
-            minute: t.minute.into(),
         })
     }
     pub(super) fn negative_sign() -> Option<String> {
@@ -261,7 +262,6 @@ mod dates {
             return None;
         }
         Some(Locale {
-            code,
             thousands: value(0x0f)?,
             decimal: value(0x0e)?,
         })
