@@ -386,8 +386,12 @@ export class Relay {
 
   response(session, now, user = this.store.user(session.owner)) {
     const devices = this.devices(session.owner, now);
-    const providers = new Map();
-    for (const device of devices) for (const p of device.snapshot?.providers ?? []) providers.set(p.id, { id: p.id, name: p.name });
+    const sortedCatalog = this.providerUnion?.(session.owner, devices);
+    let providers;
+    if (!sortedCatalog) {
+      providers = new Map();
+      for (const device of devices) for (const p of device.snapshot?.providers ?? []) providers.set(p.id, { id: p.id, name: p.name });
+    }
     const view = this.snapshotRead ? this.store.view(session.hash) : undefined;
     const projection = this.snapshotRead?.(devices, view, user.dataFloor ?? 0, now);
     const context = this.snapshotRead && { user, view, projection };
@@ -396,7 +400,7 @@ export class Relay {
     const displayProviders = details.eligible.map(p => ({ id: p.id, name: p.name }));
     return { state, preferences: user.preferences, displayProviders, notice: this.notice(),
       pushConfigured: this.pushConfigured,
-      availableProviders: [...providers.values()].sort((a,b) => a.name.localeCompare(b.name)),
+      availableProviders: sortedCatalog ?? [...providers.values()].sort((a,b) => a.name.localeCompare(b.name)),
       devices: devices.map((d, i) => ({ id: d.id, name: d.name, platform: d.platform,
         online: projection ? Boolean(projection.online & (1 << i)) : d.receivedAt > 0 && now < d.receivedAt + (d.onlineWindow ?? ONLINE_WINDOW),
         lastSeen: d.receivedAt })) };

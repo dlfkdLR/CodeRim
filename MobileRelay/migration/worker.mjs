@@ -3,6 +3,7 @@ import { wasmAdmission } from '../src/admission.mjs';
 import { RelayObject as ShippingRelayObject } from '../src/worker.mjs';
 import { lazyExports, wasmQuickPicker, wasmCatalogRange } from './picker.mjs';
 import { wasmActivitySessions, wasmSnapshotRead } from './snapshot-read.mjs';
+import { wasmProviderUnion } from './provider-union.mjs';
 import { wasmSnapshotSanitizer } from './sanitize.mjs';
 import { wasmSnapshotEquality } from './snapshot-equality.mjs';
 import { wasmFocusedReading } from './reading.mjs';
@@ -33,6 +34,7 @@ export class RelayObject extends ShippingRelayObject {
     super(ctx, env, budgetPolicy, sessionAccess, expiryPolicy, wasmAdmission(module));
     this.relay.snapshotSanitizer = snapshotSanitizer;
     this.relay.snapshotEquality = snapshotEquality;
+    this.relay.providerUnion = wasmProviderUnion(getExports);
     this.relay.readingPolicy = readingPolicy;
     this.relay.quickPicker = quickPicker;
     this.relay.pickerAction = pickerAction;

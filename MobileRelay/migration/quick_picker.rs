@@ -8,6 +8,7 @@ mod catalog;
 mod device_report;
 mod expiry;
 mod picker_action;
+mod provider_union;
 mod reading;
 mod request_admission;
 mod sanitize;
