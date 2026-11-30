@@ -122,17 +122,6 @@ if [[ -z "${packaged_uuids}" || "${packaged_uuids}" != "${symbol_uuids}" ]]; the
 fi
 install -m 755 "${claude_bridge_path}" "${app_path}/Contents/Helpers/CodeRimClaudeBridge"
 install -m 755 "${cli_path}" "${app_path}/Contents/Helpers/CodeRimCLI"
-if [[ "${CODERIM_MIGRATION_RESTART:-1}" == "1" ]]; then
-  # The private entry points share the signed CLI binary.
-  ln -s CodeRimCLI "${app_path}/Contents/Helpers/CodeRimRestart"
-  # External CLI builds may predate the rename protocol. Only advertise an alias
-  # the staged companion understands, so those packages keep their shell fallback.
-  rename_helper="${app_path}/Contents/Helpers/CodeRimRename"
-  ln -s CodeRimCLI "${rename_helper}"
-  if ! rename_protocol=$("${rename_helper}" --protocol-version 2>/dev/null) || [[ "${rename_protocol}" != "coderim-rename-v1" ]]; then
-    rm "${rename_helper}"
-  fi
-fi
 mkdir -p "${app_path}/Contents/PlugIns"
 ditto --norsrc --noextattr "${widget_path}" "${app_path}/Contents/PlugIns/CodeRimWidget.appex"
 install -m 644 "${project_root}/Assets/AppIcon.icns" "${app_path}/Contents/Resources/CodeRimOpenRim.icns"
@@ -178,6 +167,17 @@ fi
 xattr -cr "${app_path}"
 codesign --force --sign - "${app_path}/Contents/Helpers/CodeRimClaudeBridge"
 codesign --force --sign - "${app_path}/Contents/Helpers/CodeRimCLI"
+if [[ "${CODERIM_MIGRATION_RESTART:-1}" == "1" ]]; then
+  # The private entry points share the signed CLI binary.
+  ln -s CodeRimCLI "${app_path}/Contents/Helpers/CodeRimRestart"
+  # External CLI builds may predate the rename protocol. Only advertise an alias
+  # the staged companion understands, so those packages keep their shell fallback.
+  rename_helper="${app_path}/Contents/Helpers/CodeRimRename"
+  ln -s CodeRimCLI "${rename_helper}"
+  if ! rename_protocol=$("${rename_helper}" --protocol-version 2>/dev/null) || [[ "${rename_protocol}" != "coderim-rename-v1" ]]; then
+    rm "${rename_helper}"
+  fi
+fi
 codesign --force --sign - --entitlements "${project_root}/WidgetExtension/CodeRimWidget-Local.entitlements" \
   "${app_path}/Contents/PlugIns/CodeRimWidget.appex"
 if [[ "${adhoc_hardened_runtime}" == "1" ]]; then
