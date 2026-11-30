@@ -1,0 +1,47 @@
+{
+  "product": "92eb9135d57916da96e4fc33d4e777d6edb0aa42",
+  "qa": "04848873a2ca48115885677f6ba2db7899112bf5",
+  "platform": "Windows Core .NET 10 on macOS arm64 with the migration Rust dylib and an injected HTTP handler. Native Windows WPF and DPAPI are verified by their own runner artifacts.",
+  "formalDigest": "70b939f3ca17f00e5ec4c5c24e2ddc0a3bd3f668e1a47562f6fd8b8871fb1d93",
+  "formalDecision": "INCONCLUSIVE",
+  "independentSha256": "9994046e6309edb486f6b047ab10363fc9555a5ca7874675ffd4a2d4c9047edc",
+  "independentCases": 400,
+  "historicalDifferences": "The initial candidate retained negative zero in three cost formatting cases, and chose an incorrect plan in eight cases using U+0085. The final uses the pinned engine for this whitespace and canonicalizes numeric zero as JSON.stringify does. All 400 public, previous and final results matched in the independent corpus.",
+  "serialParity": {
+    "cases": 267,
+    "mismatches": [],
+    "results": {
+      "public": "c599c379f20d0d4e560b6694d0fb88f11fae5244fbaaf84e80ef6caa76c8c8ad",
+      "previous": "c599c379f20d0d4e560b6694d0fb88f11fae5244fbaaf84e80ef6caa76c8c8ad",
+      "candidate": "c599c379f20d0d4e560b6694d0fb88f11fae5244fbaaf84e80ef6caa76c8c8ad"
+    }
+  },
+  "sample": {
+    "normal": 94,
+    "differences": [],
+    "resultSha256": {
+      "public": "7e28e9ae5f7401c3f1032c622a1e0b3e65abd70095850b48fdc475ece654b075",
+      "candidate": "7e28e9ae5f7401c3f1032c622a1e0b3e65abd70095850b48fdc475ece654b075"
+    },
+    "sevenFreshPairs": {
+      "public": {
+        "firstMs": 676.3358,
+        "firstBytes": 12816416,
+        "warmMs": 5.8999500000000005,
+        "warmBytes": 967816.0
+      },
+      "candidate": {
+        "firstMs": 28.6003,
+        "firstBytes": 504456,
+        "warmMs": 0.040749999999999995,
+        "warmBytes": 31920.0
+      }
+    }
+  },
+  "sharedTransportVeniceRegression": {
+    "count": 91,
+    "differences": []
+  },
+  "runtimeBoundaries": "The Rust projection reads up to 64 KiB of quota JSON, at most 1,024 nested values and a bounded output. Other accepted values and changed scripts keep their original engine. An unusual body is replayed locally after the original fixed GET. The HTTP body cap is 2 MiB.",
+  "scope": "Synthetic API keys come from the CodeRim vault. The migration preserves the fixed endpoint, cancellation, plan, numeric percent, amounts, window slots and original Date interpretation."
+}
