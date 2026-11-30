@@ -247,6 +247,38 @@ def registry_fixtures():
     return steps
 
 
+def title_fixtures():
+    steps = []
+    expected = []
+    path = "projects/-fixture/title-probe.jsonl"
+
+    def change(kind, content, result):
+        steps.append({"kind": kind, "path": path, "text": content})
+        expected.append(result)
+
+    registry = {"pid": "__PID__", "cwd": "/fixture", "sessionId": "title-probe",
+                "status": "busy", "statusUpdatedAt": 2_000_000_000_000, "name": "registry"}
+    steps.append({"kind": "replace", "path": "sessions/fixture.json",
+                  "text": json.dumps(registry).replace('"__PID__"', "__PID__")})
+    expected.append("registry")
+    # The literal marker can cross a read boundary. A trailing partial is
+    # retained across polls until a newline completes the bounded record.
+    title = '{"type":"ai-title","aiTitle":" generated "}'
+    padding = " " * (65536 - 11)
+    change("write", padding + title[:-3], "registry")
+    change("append", title[-3:] + "\n", "generated")
+    change("append", '{"type":"custom-title","customTitle":" 일본어·e\u0301 "}\n', "일본어·e\u0301")
+    change("append", title + "\n", "일본어·e\u0301")
+    custom = '{"type":"custom-title","customTitle":"exact"}'
+    change("replace", "", "registry")
+    change("append", " " * (1024 * 1024 - len(custom)) + custom, "registry")
+    change("append", "\n", "exact")
+    change("append", " " * (1024 * 1024 - len(custom) + 1) + custom.replace("exact", "large"), "exact")
+    change("append", "\n" + title + "\n", "exact")
+    change("replace", title + "\n", "generated")
+    return steps, expected
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", type=Path, required=True)
@@ -265,6 +297,8 @@ def main():
         }
         original_steps = fixtures()
         steps = original_steps + registry_fixtures()
+        title_steps, expected_titles = title_fixtures()
+        steps += title_steps
         plan = work / "steps.json"
         plan.write_text(json.dumps(steps))
         runs = {
@@ -287,8 +321,10 @@ def main():
             row["name"] != "child" for row in exp[52]
         )
         assert not exp[len(original_steps) - 5] and exp[len(original_steps) - 1][0]["state"] == "busy"
-        assert exp[-4][0]["state"] == "busy" and not exp[-3] and not exp[-2]
-        assert exp[-1][0]["state"] == "waiting" and exp[-1][0]["waiting"] == "한글"
+        registry_end = len(steps) - len(title_steps)
+        assert exp[registry_end-4][0]["state"] == "busy" and not exp[registry_end-3] and not exp[registry_end-2]
+        assert exp[registry_end-1][0]["state"] == "waiting" and exp[registry_end-1][0]["waiting"] == "한글"
+        assert [frame[0]["name"] for frame in exp[registry_end:]] == expected_titles
         digest = hashlib.sha256(json.dumps(exp, sort_keys=True).encode()).hexdigest()
         print(
             args.arch,
