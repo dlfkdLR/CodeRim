@@ -2,8 +2,8 @@ param([Parameter(Mandatory)][string]$Target, [Parameter(Mandatory)][string]$Outp
 $ErrorActionPreference = 'Stop'
 $zoneIds = @('UTC','Eastern Standard Time','Pacific Standard Time','GMT Standard Time',
     'Lord Howe Standard Time','New Zealand Standard Time','Chatham Islands Standard Time',
-    'India Standard Time','Nepal Standard Time','Morocco Standard Time')
-$days = @('2006-04-02','2006-10-29','2007-03-11','2007-11-04','2018-05-13','2018-06-17',
+    'India Standard Time','Nepal Standard Time','Morocco Standard Time','Samoa Standard Time')
+$days = @('2006-04-02','2006-10-29','2007-03-11','2007-11-04','2011-12-29','2011-12-30','2011-12-31','2018-05-13','2018-06-17',
     '2024-02-29','2024-03-10','2024-03-31','2024-04-07','2024-09-29','2024-10-06',
     '2024-10-27','2024-11-03','2038-01-19','2100-03-14','2100-11-07')
 $rows = [Collections.Generic.List[string]]::new()

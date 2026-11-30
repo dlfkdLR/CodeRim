@@ -334,6 +334,18 @@ pub fn wall_offset(ticks: i64) -> Option<i32> {
         return None;
     }
     let input = unsafe { tm.assume_init() };
+    // Unix and the .NET TZif reader may assign different offsets next to a
+    // date-line move. The installed typed reader preserves its historical rule.
+    let offset_near = |instant| {
+        let mut local = std::mem::MaybeUninit::<libc::tm>::uninit();
+        if unsafe { libc::localtime_r(&instant, local.as_mut_ptr()) }.is_null() {
+            return None;
+        }
+        Some(unsafe { local.assume_init() }.tm_gmtoff)
+    };
+    if offset_near(wall - 2 * 86_400)?.abs_diff(offset_near(wall + 2 * 86_400)?) > 3 * 3600 {
+        return None;
+    }
     let candidate = |is_dst| {
         let mut value = input;
         value.tm_isdst = is_dst;
