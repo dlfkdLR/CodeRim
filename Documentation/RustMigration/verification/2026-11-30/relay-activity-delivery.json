@@ -1,0 +1,320 @@
+{
+  "reference": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "a093cc7a282eded7c61dbdc200ec60331303e94c",
+  "product": "f60987b47e6885aeaf229e0a37c8b4970ed69cf8",
+  "verificationCommit": "496f8b25b0474785d326fd15c014a6d9e6b1aca5",
+  "scope": "Default Worker update and end decisions for an existing Live Activity. Rust computes the hard age limit, idle and ending transitions, alarm deadline, throttling, retry and APNs settlement. The host retains authorization, token comparisons, SQLite, generated content, network I/O and APNs signing. Plain JavaScript callers and historical values requiring JavaScript coercion use the compatibility policy.",
+  "nodeTests": {
+    "before": 105,
+    "after": 105,
+    "command": "npm --prefix MobileRelay test"
+  },
+  "numeric": {
+    "cases": 70000,
+    "restoredRowsOnHost": 5662
+  },
+  "workerd": {
+    "version": "1.20261123.1",
+    "miniflare": "5.20261123.1-beta",
+    "result": {
+      "cases": 54,
+      "observablesSha256": "18981a1414e9634779ff0c30ed57aad26a1b250b12084c1f9418bd8135b27789",
+      "persistedResponsesCostsSha256": "e078aa7fc4f7d4f33f1f2e6eeb647a2e4de961449b46473fbc9d41b7e21c33e7",
+      "externalRequests": 0
+    },
+    "coverage": [
+      "Full payload, priority, APNs responses and saved activity per case",
+      "Concurrent slow and fast phones and mid-flight token rotation",
+      "HTTP register, malformed registration and removal",
+      "SQLite trigger rollback and retry, stale replies and daily notice"
+    ],
+    "persistentRestores": [
+      "predecessor to candidate",
+      "candidate to predecessor",
+      "v2.1.41 to candidate"
+    ],
+    "recovery": "An update received a 429, the runtime closed, and a new instance reopened the same disk store. All three paths held the exact pending update before its +60s deadline and acknowledged it on the deadline."
+  },
+  "processMeasurements": {
+    "order": [
+      "predecessor",
+      "candidate"
+    ],
+    "warmup": "Seven alternating pairs per group, each including 18 workerd fetches after a warmup pass. The unchanged, send, retry and end fixtures use eight registered activities. Idle uses seven 250 ms waits with zero fetches.",
+    "counters": "Process CPU and physical footprint from the local workerd child, elapsed time from the calling client. Forced-send, retry and end work reseeds synthetic rows within the timed worker call before the metered production pass. HTTP includes the real registration handler and pending work. The read/write figures cover the pass; the optional third number is HTTP status.",
+    "samples": {
+      "empty": {
+        "cpuMsMedian": [
+          4.249,
+          4.705
+        ],
+        "wallMsMedian": [
+          8.72,
+          9.305
+        ],
+        "footprintBytesMedian": [
+          46859584,
+          45958392
+        ],
+        "interruptWakeupsMedian": [
+          18,
+          18
+        ],
+        "candidateHigherCpuPairs": 3,
+        "meteredRowsPerPass": [
+          [
+            3,
+            0
+          ]
+        ]
+      },
+      "unchanged": {
+        "cpuMsMedian": [
+          10.663,
+          11.671
+        ],
+        "wallMsMedian": [
+          14.177,
+          14.353
+        ],
+        "footprintBytesMedian": [
+          53265728,
+          52462840
+        ],
+        "interruptWakeupsMedian": [
+          18,
+          18
+        ],
+        "candidateHigherCpuPairs": 4,
+        "meteredRowsPerPass": [
+          [
+            58,
+            0
+          ],
+          [
+            82,
+            16
+          ]
+        ]
+      },
+      "send": {
+        "cpuMsMedian": [
+          12.287,
+          12.127
+        ],
+        "wallMsMedian": [
+          16.221,
+          15.177
+        ],
+        "footprintBytesMedian": [
+          56362328,
+          55608616
+        ],
+        "interruptWakeupsMedian": [
+          18,
+          18
+        ],
+        "candidateHigherCpuPairs": 2,
+        "meteredRowsPerPass": [
+          [
+            82,
+            16
+          ]
+        ]
+      },
+      "retry": {
+        "cpuMsMedian": [
+          11.866,
+          10.354
+        ],
+        "wallMsMedian": [
+          13.187,
+          13.345
+        ],
+        "footprintBytesMedian": [
+          59278680,
+          58311976
+        ],
+        "interruptWakeupsMedian": [
+          18,
+          18
+        ],
+        "candidateHigherCpuPairs": 1,
+        "meteredRowsPerPass": [
+          [
+            82,
+            16
+          ],
+          [
+            90,
+            24
+          ]
+        ]
+      },
+      "end": {
+        "cpuMsMedian": [
+          9.974,
+          9.951
+        ],
+        "wallMsMedian": [
+          12.99,
+          13.117
+        ],
+        "footprintBytesMedian": [
+          61244760,
+          60114216
+        ],
+        "interruptWakeupsMedian": [
+          18,
+          18
+        ],
+        "candidateHigherCpuPairs": 4,
+        "meteredRowsPerPass": [
+          [
+            82,
+            16
+          ]
+        ]
+      },
+      "http-register": {
+        "cpuMsMedian": [
+          14.282,
+          11.691
+        ],
+        "wallMsMedian": [
+          20.266,
+          14.668
+        ],
+        "footprintBytesMedian": [
+          68781400,
+          67552552
+        ],
+        "interruptWakeupsMedian": [
+          18,
+          18
+        ],
+        "candidateHigherCpuPairs": 0,
+        "meteredRowsPerPass": [
+          [
+            72,
+            3,
+            200
+          ],
+          [
+            73,
+            5,
+            200
+          ],
+          [
+            94,
+            19,
+            200
+          ]
+        ]
+      },
+      "idle": {
+        "cpuMsMedian": [
+          0,
+          0
+        ],
+        "wallMsMedian": [
+          252.086,
+          252.127
+        ],
+        "footprintBytesMedian": [
+          70075736,
+          68912424
+        ],
+        "interruptWakeupsMedian": [
+          0,
+          0
+        ],
+        "candidateHigherCpuPairs": 0,
+        "meteredRowsPerPass": []
+      }
+    },
+    "verdict": "INCONCLUSIVE across workloads. Registration used less CPU in all seven pairs on this host, while unchanged and empty passes showed higher candidate medians. Idle median CPU and interrupt wakeups were zero for both. Production wall time, Cloudflare billing and hardware energy were unmeasured."
+  },
+  "wrangler": {
+    "version": "4.168.0",
+    "localDryRun": true,
+    "wasmBytes": [
+      7606,
+      8283
+    ],
+    "workerJSBytes": [
+      88959,
+      93032
+    ],
+    "uncompressedUploadKiB": [
+      94.3,
+      98.94
+    ],
+    "gzipUploadKiB": [
+      25.95,
+      27.46
+    ],
+    "bindings": "Same RelayObject Durable Object, two migration variables, bundle ID and APNS_ENVIRONMENT in the local bundles. No remote upload or APNs request."
+  },
+  "independent": {
+    "receipt": "c8279b2939354afb9c0af67b36bad2d39b847a9556cf9231333acdcc164267cd",
+    "dimensions": {
+      "functionality": "TIE",
+      "facts": "TIE",
+      "security": "TIE",
+      "maintainability": "INCONCLUSIVE",
+      "scope": "TIE",
+      "performance": "INCONCLUSIVE"
+    },
+    "cases": 135,
+    "routeCalls": 13,
+    "pushesInMatrixAndRoutes": 118,
+    "separateNoticeCases": 32,
+    "nativeExports": [
+      "activity_age",
+      "activity_envelope",
+      "activity_hold",
+      "activity_phase",
+      "activity_reply",
+      "activity_retry",
+      "activity_wake"
+    ],
+    "runtimeRestarts": {
+      "cycles": [
+        "published",
+        "previous",
+        "candidate",
+        "upgrade",
+        "downgrade"
+      ],
+      "runtimeInstances": 15,
+      "durableRowsReadFromDisk": 15,
+      "sha256": "4856bb5a4e54bafd821705525479bbaa03a826ab0c817bede61589ea7bbfa2a9",
+      "retryAfter": 1839127331,
+      "lastEnqueuedAt": 1839127271,
+      "terminal": "end"
+    },
+    "regularNumbers": 10574,
+    "legacyFallbacks": 36
+  },
+  "formal": {
+    "run": "run-3ebb6658527b4c6b9a84aba78a069abf",
+    "decision": "INCONCLUSIVE",
+    "missingEvidence": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ],
+    "reason": "The whole-repository adapter retains the shared release fixture but has no root test command. Node and workerd ran directly. The independent review is stored separately and has no operator attestation.",
+    "packetDigest": "9956bcfa105d0e80abbda048d33c48e004962b230ec18db76080065dd26e6bb6",
+    "sharedFixtureSha256": "388f0eec4e30f844f425e04fd925d911c04b73d2a0b546dc07aa8d4be5fe253c"
+  },
+  "localArtifacts": {
+    "final-workerd.json": "ffe4e279ee50fd646d1869fab21516c0a8cafa0da0bcf2a57915808add3d6393",
+    "numeric.json": "7fba29d0738cd89ba53248d44e19e7da292661f78c49bc170e872e08e56e6f7b",
+    "node-final.log": "3fb2f99433427e69985fb66c118f0555a62c2b7a7628dd0d47c09761bc37442e",
+    "packet.json": "f00b24f0bcfad350109fe4b288d0301655b1af0dbfab3941e1f97a7b9260f928",
+    "gate.json": "62343c899aee7e832646e78dd6061bc561bc5ef67c8150579612a7f60d1b71ba",
+    "independent.json": "c8279b2939354afb9c0af67b36bad2d39b847a9556cf9231333acdcc164267cd"
+  }
+}

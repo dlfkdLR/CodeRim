@@ -459,6 +459,8 @@
     "operationsPerBuild": 206,
     "concurrentRequests": 72,
     "durableRestarts": 2,
+    "durableRestartEvidence": "The original independent runner reused an option silently ignored by Miniflare 5. A separate 2026-11-30 replay used resourcePersistencePath and read each marker plus ordered meta rows from ten objects after disposing and reopening both sets of runtimes.",
+    "durableRestartCorrectionSha256": "cf40740b6109b24c2ee784e99ae086cd8be14f6ab485d07767a551a0f4b6e346",
     "sqliteConstraintFailures": 7,
     "tightLoopMs": [
       3.254,
