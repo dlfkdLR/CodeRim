@@ -62,6 +62,35 @@ final class RemoteSessionTests: XCTestCase {
         }
     }
 
+    func testRemoteCatalogValidatesAfterTheSQLLimitAndPreservesUnicodeTitles() throws {
+        try database { url, db in
+            let schema = """
+                CREATE TABLE local_thread_catalog_hosts (host_id TEXT, host_kind TEXT);
+                CREATE TABLE local_thread_catalog (host_id TEXT, thread_id TEXT, display_title TEXT,
+                    cwd TEXT, source_updated_at REAL, missing_candidate INTEGER, source_kind TEXT);
+                INSERT INTO local_thread_catalog_hosts VALUES ('vm', 'ssh');
+                WITH RECURSIVE n(i) AS (VALUES (0) UNION ALL SELECT i + 1 FROM n WHERE i < 5)
+                INSERT INTO local_thread_catalog
+                    SELECT 'vm', 'bad-' || i, '', '/p', 1800000000 - i, 0, 'task' FROM n;
+                INSERT INTO local_thread_catalog VALUES ('vm', '\(parentID)', '  원격 é  ',
+                    '/Documents/Codex/２０２６-０８-１９/work', 1799999990, 0, 'task');
+                """
+            XCTAssertEqual(sqlite3_exec(db, schema, nil, nil, nil), SQLITE_OK)
+            XCTAssertTrue(CodexRemoteCatalog.sessions(in: url, now: now).isEmpty)
+            XCTAssertEqual(sqlite3_exec(db, "DELETE FROM local_thread_catalog WHERE thread_id = 'bad-0'",
+                                        nil, nil, nil), SQLITE_OK)
+            let rows = CodexRemoteCatalog.sessions(in: url, now: now)
+            XCTAssertEqual(rows.count, 1)
+            let row = try XCTUnwrap(rows.first)
+            XCTAssertEqual(Array(row.detail.utf8), Array("원격 é".utf8))
+            XCTAssertEqual(row.name, "")
+            XCTAssertEqual(row.state, .unavailable)
+            XCTAssertEqual(row.remoteHostID, "vm")
+            XCTAssertEqual(row.since.timeIntervalSince1970, 1_799_999_990)
+        }
+    }
+
+
     func testCatalogOnlyRemoteTasksReachMonitorWithoutLocalDatabase() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
