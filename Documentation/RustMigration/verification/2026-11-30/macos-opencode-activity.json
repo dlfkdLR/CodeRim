@@ -1,0 +1,239 @@
+{
+  "product": "fe6425d79dcee562a540c4a489920ed5fa72a636",
+  "normal_check": "3f7b14fe674bf6f7b70910838d3c3db2659eee6d",
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "product_paths": [
+    "Rust/bridge/include/coderim_opencode_activity.h",
+    "Rust/bridge/include/module.modulemap",
+    "Rust/bridge/src/lib.rs",
+    "Rust/bridge/src/opencode_activity.rs",
+    "Sources/CodeRim/Notch/NotchSQLiteStore.swift",
+    "Sources/CodeRim/Notch/OpenCodeActivityMonitor.swift"
+  ],
+  "scope": "OpenCode notch polling projects SQLite rows directly into busy, compacting or recently-finished sessions. Polls after an empty query check whether any session qualifies before preparing the message subqueries. Reads still open and close a fresh connection. The reusable URI value is matched against the current file path on each open.",
+  "publication": {
+    "monitor": "The released and candidate complete OpenCodeActivityMonitor.start/stop on arm64 and Rosetta ran with their real Timer and Combine publication over a synthetic WAL database. An uncommitted write stayed invisible and the stopped monitor held its previous reading.",
+    "series": [
+      "empty",
+      "busy",
+      "idle after restart",
+      "compacting",
+      "empty after archive"
+    ],
+    "digest": "3aaf0872840f69d9f20f27761187713defe3544c888e52531a5216efe2fb5eff"
+  },
+  "normal_comparison": {
+    "states_per_arch": 20,
+    "variants": [
+      "released Swift",
+      "current Swift fallback",
+      "Rust-backed macOS host"
+    ],
+    "digest": "21f0e6f292fea1a6dd28e71d29ecce21279c1272bba675ac11f99b5510014359"
+  },
+  "product_comparison": {
+    "architectures": [
+      "arm64",
+      "x86_64 translated on Apple Silicon"
+    ],
+    "states_per_arch": 124,
+    "rows_per_arch": 732,
+    "digest": "6b39e569569404fef37f4daef4514a30cdfed719e23b50510fcade4b659196ca",
+    "coverage": "read transactions, savepoints, open-ended/recent sessions, exact linger and horizon boundaries, date bits, canonical spelling, malformed JSON and missing tables, exotic numeric strings, embedded NUL, file replacement and restoration"
+  },
+  "peer": {
+    "receipt_sha256": "e4549c6b700d1dbc58f73695cb01ff83f38a0604da415a1b0747717d2abc4125",
+    "states_per_arch": 387,
+    "rows_per_arch": 9174,
+    "fields_per_row": 14,
+    "result": "Exact released agreement for all returned fields and dates from the independently compiled and exercised SQLite scanner."
+  },
+  "shared_reader": {
+    "thread_catalog": "270 states, 14,595 rows; released digest 471062884e24901a5c30df5f27600216df5e4e41bdea50b133a56e4e05ad5fe7",
+    "analytics_catalog": "80 collector queries matched the released host",
+    "architecture": "arm64"
+  },
+  "sqlite_trace": {
+    "arm64": {
+      "public": {
+        "opened": 12,
+        "closed": 12,
+        "readonly": 12,
+        "roURI": 12,
+        "rows": 3,
+        "full": 12,
+        "probe": 0,
+        "fullSteps": 612,
+        "probeSteps": 0
+      },
+      "candidate": {
+        "opened": 12,
+        "closed": 12,
+        "readonly": 12,
+        "roURI": 12,
+        "rows": 4,
+        "full": 5,
+        "probe": 8,
+        "fullSteps": 456,
+        "probeSteps": 88
+      }
+    },
+    "x86_64": {
+      "public": {
+        "opened": 12,
+        "closed": 12,
+        "readonly": 12,
+        "roURI": 12,
+        "rows": 3,
+        "full": 12,
+        "probe": 0,
+        "fullSteps": 612,
+        "probeSteps": 0
+      },
+      "candidate": {
+        "opened": 12,
+        "closed": 12,
+        "readonly": 12,
+        "roURI": 12,
+        "rows": 4,
+        "full": 5,
+        "probe": 8,
+        "fullSteps": 456,
+        "probeSteps": 88
+      }
+    }
+  },
+  "cpu_measurement": {
+    "method": "19 alternating pairs per workload and architecture using a single process with the released and current scanner. CPU time per scan in microseconds. Output was compared for every pair. The missing-file case took roughly two microseconds and had a small cost increase; the sparse and unindexed cases were nearly tied.",
+    "cases": [
+      {
+        "architecture": "arm64",
+        "case": "missing",
+        "scans_per_sample": 750,
+        "public_us": 1.977,
+        "candidate_us": 2.017,
+        "paired_median_candidate_over_public": 1.0506
+      },
+      {
+        "architecture": "arm64",
+        "case": "empty",
+        "scans_per_sample": 100,
+        "public_us": 120.28,
+        "candidate_us": 109.46,
+        "paired_median_candidate_over_public": 0.8877
+      },
+      {
+        "architecture": "arm64",
+        "case": "stale",
+        "scans_per_sample": 100,
+        "public_us": 116.33,
+        "candidate_us": 104.26,
+        "paired_median_candidate_over_public": 0.9124
+      },
+      {
+        "architecture": "arm64",
+        "case": "sparse",
+        "scans_per_sample": 120,
+        "public_us": 121,
+        "candidate_us": 120.092,
+        "paired_median_candidate_over_public": 0.9924
+      },
+      {
+        "architecture": "arm64",
+        "case": "indexed",
+        "scans_per_sample": 70,
+        "public_us": 200.486,
+        "candidate_us": 189.357,
+        "paired_median_candidate_over_public": 0.9435
+      },
+      {
+        "architecture": "arm64",
+        "case": "lingered",
+        "scans_per_sample": 70,
+        "public_us": 185.6,
+        "candidate_us": 168.629,
+        "paired_median_candidate_over_public": 0.9017
+      },
+      {
+        "architecture": "arm64",
+        "case": "unindexed",
+        "scans_per_sample": 12,
+        "public_us": 1474.917,
+        "candidate_us": 1467.667,
+        "paired_median_candidate_over_public": 0.9852
+      },
+      {
+        "architecture": "x86_64",
+        "case": "missing",
+        "scans_per_sample": 750,
+        "public_us": 2.203,
+        "candidate_us": 2.267,
+        "paired_median_candidate_over_public": 1.0216
+      },
+      {
+        "architecture": "x86_64",
+        "case": "empty",
+        "scans_per_sample": 100,
+        "public_us": 163.7,
+        "candidate_us": 146,
+        "paired_median_candidate_over_public": 0.8558
+      },
+      {
+        "architecture": "x86_64",
+        "case": "stale",
+        "scans_per_sample": 100,
+        "public_us": 164.87,
+        "candidate_us": 150.24,
+        "paired_median_candidate_over_public": 0.9277
+      },
+      {
+        "architecture": "x86_64",
+        "case": "sparse",
+        "scans_per_sample": 120,
+        "public_us": 172.633,
+        "candidate_us": 173.825,
+        "paired_median_candidate_over_public": 0.9936
+      },
+      {
+        "architecture": "x86_64",
+        "case": "indexed",
+        "scans_per_sample": 70,
+        "public_us": 288.871,
+        "candidate_us": 270.314,
+        "paired_median_candidate_over_public": 0.9412
+      },
+      {
+        "architecture": "x86_64",
+        "case": "lingered",
+        "scans_per_sample": 70,
+        "public_us": 287.057,
+        "candidate_us": 243.286,
+        "paired_median_candidate_over_public": 0.8422
+      },
+      {
+        "architecture": "x86_64",
+        "case": "unindexed",
+        "scans_per_sample": 12,
+        "public_us": 2083.417,
+        "candidate_us": 2085.833,
+        "paired_median_candidate_over_public": 0.9952
+      }
+    ],
+    "raw_sha256": "511259be30a03af57ef618ff3d5fc3158a6c64c9da27b415f0fc6b7ffa27cb49",
+    "separate_process_measurements_sha256": "99c364fb717a97a815c52719e25d1b9e962b4dd4cf6691088c290a22199b6395"
+  },
+  "checks": {
+    "bridge_unit_tests": 97,
+    "clippy": "pass",
+    "formal_gate": "INCONCLUSIVE",
+    "formal_missing_evidence": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ],
+    "formal_packet_digest": "3668da01b05644cc6c8986330ef283855890c1c0efa154c1f5467988aefcc05e"
+  },
+  "limits": [
+    "Synthetic third-party database only. The timer and published models were exercised on macOS; this receipt has no hardware Intel, installed GUI, power or production-user measurement."
+  ]
+}
