@@ -163,3 +163,43 @@ final class MobileContractTests: XCTestCase {
     }
 
 }
+
+private final class SnapshotBoundaryProtocol: URLProtocol, @unchecked Sendable {
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+
+    override func startLoading() {
+        let response = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: "HTTP/1.1",
+                                       headerFields: ["Content-Type": "application/json"])!
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        let snapshot = MobileSnapshotResponse(state: .disconnected, preferences: .init(providerIDs: ["sample"]),
+                                              availableProviders: [.init(id: "sample", name: "표시")])
+        do {
+            let body = try JSONEncoder().encode(snapshot)
+            client?.urlProtocol(self, didLoad: body)
+            client?.urlProtocol(self, didLoad: Data(repeating: 32, count: 524_288 - body.count))
+            if request.value(forHTTPHeaderField: "Authorization") == "Bearer overflow" {
+                client?.urlProtocol(self, didLoad: Data([32]))
+            }
+            client?.urlProtocolDidFinishLoading(self)
+        } catch { client?.urlProtocol(self, didFailWithError: error) }
+    }
+
+    override func stopLoading() {}
+}
+
+extension MobileContractTests {
+    @MainActor
+    func testSnapshotLimitAndNextViewResponse() async throws {
+        let client = try MobileRelayClient(endpoint: URL(string: "https://fixture.invalid")!,
+                                           protocolClasses: [SnapshotBoundaryProtocol.self])
+        let exact: MobileSnapshotResponse = try await client.get("/v1/snapshot", token: "exact")
+        XCTAssertEqual(exact.availableProviders.first?.name, "표시")
+        do {
+            let _: MobileSnapshotResponse = try await client.get("/v1/snapshot", token: "overflow")
+            XCTFail("A snapshot one byte over the limit must fail")
+        } catch MobileRelayError.tooLarge {}
+        let view: MobileSnapshotResponse = try await client.send("POST", "/v1/view", token: "next", body: MobileEmpty())
+        XCTAssertEqual(view.preferences.providerIDs, ["sample"])
+    }
+}
