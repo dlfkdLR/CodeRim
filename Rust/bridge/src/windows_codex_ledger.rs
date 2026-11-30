@@ -1,6 +1,6 @@
 //! Per-source Windows accounting uses .NET UTC ticks. The Apple importer has a
 //! different cutoff, timestamp representation and repaired-zero policy.
-use super::{RawObservation, RawState, RawUsage, cr_normalize_windows};
+use super::{RawObservation, RawResult, RawState, RawUsage, cr_normalize_windows};
 use coderim_usage_core::TokenUsage;
 
 const SEEN: u32 = 1;
@@ -114,6 +114,30 @@ fn same_counts(a: RawUsage, b: RawUsage) -> bool {
     a.input == b.input && a.cached == b.cached && a.output == b.output
 }
 
+fn normalize(prior: RawState<i64>, sample: RawObservation<i64>) -> RawResult<i64> {
+    if prior.has_high_water != 0
+        && sample.has_cumulative != 0
+        && (prior.has_at == 0 || sample.at >= prior.at)
+        && let Some(delta) =
+            TokenUsage::from(sample.cumulative).valid_increment_from(prior.high_water.into())
+    {
+        return RawResult {
+            state: RawState {
+                high_water: sample.cumulative,
+                at: sample.at,
+                has_high_water: 1,
+                has_at: 1,
+                quality: prior.quality,
+            },
+            delta: delta.into(),
+            has_delta: i64::from(!delta.is_zero()),
+            diagnostic: 0,
+            repaired: 0,
+        };
+    }
+    cr_normalize_windows(prior, sample)
+}
+
 /// # Safety
 /// The host lends a unique initialized ledger and a disjoint readable sample.
 /// Only integers cross the boundary. No references survive the call.
@@ -122,7 +146,7 @@ pub unsafe extern "C" fn cr_windows_ledger_token(state: &mut Ledger, token: &Tok
     let sample = token.sample;
     let replay = state.within_replay((token.has_ordinal != 0).then_some(token.ordinal), None);
     let prior = state.state;
-    let result = cr_normalize_windows(prior, sample);
+    let result = normalize(prior, sample);
     state.state = result.state;
     let mut effect = Effect::default();
     if result.state.quality == 1 {

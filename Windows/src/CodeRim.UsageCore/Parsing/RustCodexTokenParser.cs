@@ -142,6 +142,33 @@ internal static class RustCodexTokenParser
         return null;
     }
 
+    // Token timestamps are UTC on Windows. The standard .NET round-trip parser
+    // reads ASCII ISO dates directly and validates their calendar/offset. Other
+    // forms retain the importer's invariant-culture parsing, including rounding.
+    private static DateTimeOffset? ParseUsageDate(ReadOnlySpan<byte> raw)
+    {
+        if (raw.Length >= 20 && (raw[^1] == (byte)'Z' || raw.Length >= 25 && raw[^6] is (byte)'+' or (byte)'-'))
+        {
+            int zone = raw[^1] == (byte)'Z' ? raw.Length - 1 : raw.Length - 6;
+            if (zone == 27 && System.Buffers.Text.Utf8Parser.TryParse(raw, out DateTimeOffset value,
+                out int consumed, 'O') && consumed == raw.Length) return value.ToUniversalTime();
+            if (zone == 19 || zone is >= 21 and <= 26 && raw[19] == (byte)'.')
+            {
+                Span<byte> canonical = stackalloc byte[33];
+                raw[..zone].CopyTo(canonical);
+                if (zone == 19) canonical[19] = (byte)'.';
+                canonical[Math.Max(zone, 20)..27].Fill((byte)'0');
+                raw[zone..].CopyTo(canonical[27..]);
+                var formatted = canonical[..(27 + raw.Length - zone)];
+                if (System.Buffers.Text.Utf8Parser.TryParse(formatted, out value, out consumed, 'O')
+                    && consumed == formatted.Length) return value.ToUniversalTime();
+            }
+        }
+        Span<char> text = stackalloc char[raw.Length];
+        Encoding.ASCII.GetChars(raw, text);
+        return CodexJsonlParser.ParseTimestamp(text);
+    }
+
     internal static unsafe TokenObservation? TryParse(ReadOnlySpan<byte> line)
     {
         if (line.IndexOf("\"token_count\""u8) < 0) return null;
@@ -155,9 +182,8 @@ internal static class RustCodexTokenParser
         if (row.Length > 64 || row.Offset > (nuint)line.Length || row.Length > (nuint)line.Length - row.Offset)
             throw new InvalidDataException("Rust returned an invalid timestamp range.");
 
-        Span<char> timestamp = stackalloc char[(int)row.Length];
-        Encoding.ASCII.GetChars(line.Slice((int)row.Offset, (int)row.Length), timestamp);
-        if (CodexJsonlParser.ParseTimestamp(timestamp) is not { } date) return null;
+        var rawDate = line.Slice((int)row.Offset, (int)row.Length);
+        if (ParseUsageDate(rawDate) is not { } date) return null;
         return new TokenObservation(date, row.HasOrdinal == 0 ? null : row.Ordinal,
             row.HasLast == 0 ? null : row.Last.ToUsage(), row.HasCumulative == 0 ? null : row.Cumulative.ToUsage());
     }
