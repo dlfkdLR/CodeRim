@@ -186,7 +186,7 @@ public sealed partial class ScriptProviders : IDisposable
         var jsonText = result.AsString();
         if (jsonText.Length > 2 * 1024 * 1024) throw new InvalidDataException();
         using var output = JsonDocument.Parse(jsonText);
-        return Map(id, output.RootElement);
+        return Map(id, output.RootElement, definition);
     }
     public static bool IsAllowed(Uri uri, JsonElement endpoints, Func<string, string?> setting)
     {
@@ -209,7 +209,9 @@ public sealed partial class ScriptProviders : IDisposable
         if (next <= local.DateTime) next = next.AddDays(1);
         return new DateTimeOffset(next, timezone.GetUtcOffset(next));
     }
-    public static ProviderReading Map(string id, JsonElement root)
+    public static ProviderReading Map(string id, JsonElement root) => Map(id, root, null);
+
+    private static ProviderReading Map(string id, JsonElement root, ScriptDefinition? definition)
     {
         var windows = new List<LimitWindow>();
         void AddWindow(string key, string name, JsonElement value)
@@ -260,7 +262,8 @@ public sealed partial class ScriptProviders : IDisposable
                 if (Text(row, "value") is { } display) windows.Add(new("detail-" + windows.Count, Text(row, "label") ?? Text(detail, "title") ?? "Usage", DisplayValue: display + (Text(row, "secondaryValue") is { } secondary ? " · " + secondary : "")));
         }
         var identity = Get(root, "identity");
-        var account = Catalog.TryGetValue(id, out var definition)
+        if (definition is null) Catalog.TryGetValue(id, out definition);
+        var account = definition is not null
             ? new ProviderAccountMetadata(ProviderAccountMetadata.DisplayText(Text(identity, "accountEmail")),
                 definition.CookieDomains.Length > 0 ? "web" : "api") : null;
         return new(id, windows.Count > 0 ? Text(root, "dataConfidence") == "estimated" ? ReadingState.Partial : ReadingState.Ready : ReadingState.Unavailable, windows, DateTimeOffset.Now, Plan: ProviderAccountMetadata.DisplayText(Text(identity, "loginMethod")), CostUsage: activity, Account: account);
