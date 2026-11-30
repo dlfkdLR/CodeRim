@@ -66,6 +66,8 @@ enum MobileRoute: Hashable { case settings, showing, computers }
 
 /// Only snapshot-dependent fields are cached. Date-based stale and reset labels remain live.
 struct MobileDashboardPresentation {
+    static let empty = Self(devices: [], catalogue: [], state: .disconnected)
+
     let online: Int
     let headline: String
     let subtitle: String

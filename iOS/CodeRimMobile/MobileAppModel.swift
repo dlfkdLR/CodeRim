@@ -103,7 +103,8 @@ final class MobileAppModel: ObservableObject {
 
     var dashboard: MobileDashboardPresentation {
         if let cachedDashboard { return cachedDashboard }
-        let value = MobileDashboardPresentation(devices: devices, catalogue: providers, state: state)
+        let value: MobileDashboardPresentation = devices.isEmpty && state.providers.isEmpty
+            ? .empty : MobileDashboardPresentation(devices: devices, catalogue: providers, state: state)
         cachedDashboard = value
         return value
     }
