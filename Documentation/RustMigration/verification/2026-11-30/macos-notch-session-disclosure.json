@@ -1,0 +1,421 @@
+{
+  "product": "202a5617fba89dd5053add1789f83702a25b64cb",
+  "integratedProduct": "d3cb4ed4",
+  "public": "v2.1.41",
+  "scope": "The macOS notch card uses a single session presentation for height and content. Rust computes visible group boundaries; SwiftUI measures and renders the original native views.",
+  "platforms": [
+    "arm64 on Apple Silicon",
+    "x86_64 on the same Mac under Rosetta"
+  ],
+  "groupMatrix": {
+    "statesPerArchitecture": 2772,
+    "canonicalDigest": "a910ac3986c4144813836b8cd75124dad6b331bae8de3d3cde77bace0eb0528d"
+  },
+  "nativeWindow": {
+    "observations": {
+      "arm64": [
+        {
+          "phase": 0,
+          "size": [
+            820,
+            920
+          ],
+          "visibleLabels": [
+            "Workspace 0",
+            "Review requested",
+            "L, Workspace 1",
+            "Session 1",
+            "L, Workspace 3",
+            "Session 3",
+            "Restored parent",
+            "Session 4",
+            "L Workspace 4",
+            "Review requested",
+            "and 4 more v",
+            ") waiting",
+            "123K tokens",
+            "O idle",
+            "O idle",
+            ") waiting"
+          ],
+          "sha256": "ddde20f4f896ab8ab721a748a69702764f4a76d213b494857ce350f5df747f05"
+        },
+        {
+          "phase": 1,
+          "size": [
+            820,
+            920
+          ],
+          "visibleLabels": [
+            "Workspace 0",
+            "Review requested",
+            "L, Workspace 1",
+            "Session 1",
+            "L, Workspace 3",
+            "Session 3",
+            "Restored parent",
+            "Session 4",
+            "L Workspace 4",
+            "Review requested",
+            "Workspace 5",
+            "Session 5",
+            "Workspace 7",
+            "Session 7",
+            "Workspace 2",
+            "Session 2",
+            "® Workspace 6",
+            "Session 6",
+            "Show less",
+            ") waiting",
+            "123K tokens",
+            "O idle",
+            "O idle",
+            ") waiting",
+            "O idle",
+            "O idle",
+            "unknown",
+            "27 tokens",
+            "unknown",
+            "9.78K tokens"
+          ],
+          "sha256": "7c6fb83facbce5d14720c86481d982f497010bbd0144e926e3f02e743a8aef38"
+        },
+        {
+          "phase": 2,
+          "size": [
+            820,
+            920
+          ],
+          "visibleLabels": [
+            "Workspace 0",
+            "Review requested",
+            "L, Workspace 1",
+            "Session 1",
+            "L, Workspace 3",
+            "Session 3",
+            "Restored parent",
+            "Session 4",
+            "L Workspace 4",
+            "Review requested",
+            "and 4 more v",
+            ") waiting",
+            "123K tokens",
+            "O idle",
+            "O idle",
+            ") waiting"
+          ],
+          "sha256": "ddde20f4f896ab8ab721a748a69702764f4a76d213b494857ce350f5df747f05"
+        }
+      ],
+      "x86_64": [
+        {
+          "phase": 0,
+          "size": [
+            820,
+            920
+          ],
+          "visibleLabels": [
+            "Workspace 0",
+            "Review requested",
+            "L, Workspace 1",
+            "Session 1",
+            "L, Workspace 3",
+            "Session 3",
+            "Restored parent",
+            "Session 4",
+            "L Workspace 4",
+            "Review requested",
+            "and 4 more v",
+            ") waiting",
+            "123K tokens",
+            "O idle",
+            "O idle",
+            ") waiting"
+          ],
+          "sha256": "ddde20f4f896ab8ab721a748a69702764f4a76d213b494857ce350f5df747f05"
+        },
+        {
+          "phase": 1,
+          "size": [
+            820,
+            920
+          ],
+          "visibleLabels": [
+            "Workspace 0",
+            "Review requested",
+            "L, Workspace 1",
+            "Session 1",
+            "L, Workspace 3",
+            "Session 3",
+            "Restored parent",
+            "Session 4",
+            "L Workspace 4",
+            "Review requested",
+            "Workspace 5",
+            "Session 5",
+            "Workspace 7",
+            "Session 7",
+            "Workspace 2",
+            "Session 2",
+            "® Workspace 6",
+            "Session 6",
+            "Show less",
+            ") waiting",
+            "123K tokens",
+            "O idle",
+            "O idle",
+            ") waiting",
+            "O idle",
+            "O idle",
+            "unknown",
+            "27 tokens",
+            "unknown",
+            "9.78K tokens"
+          ],
+          "sha256": "7c6fb83facbce5d14720c86481d982f497010bbd0144e926e3f02e743a8aef38"
+        },
+        {
+          "phase": 2,
+          "size": [
+            820,
+            920
+          ],
+          "visibleLabels": [
+            "Workspace 0",
+            "Review requested",
+            "L, Workspace 1",
+            "Session 1",
+            "L, Workspace 3",
+            "Session 3",
+            "Restored parent",
+            "Session 4",
+            "L Workspace 4",
+            "Review requested",
+            "and 4 more v",
+            ") waiting",
+            "123K tokens",
+            "O idle",
+            "O idle",
+            ") waiting"
+          ],
+          "sha256": "ddde20f4f896ab8ab721a748a69702764f4a76d213b494857ce350f5df747f05"
+        }
+      ]
+    },
+    "interaction": "Real SwiftUI session list in an AppKit window. Collapsed, clicked, expanded and collapsed again. Compare rendered text and the 820×920 decoded pixels."
+  },
+  "presentationCPU": {
+    "unit": "median microseconds per constructed presentation",
+    "processSamples": 324,
+    "shape": "0 represents roots; other shapes include child sessions. The last three columns of each case are shape, visible cap and expansion.",
+    "values": {
+      "x86_64": {
+        "12 sessions, shape 2, cap 2, expanded False": {
+          "public": 36.309,
+          "previous": 25.113,
+          "candidate": 21.891
+        },
+        "0 sessions, shape 0, cap 3, expanded False": {
+          "public": 0.051,
+          "previous": 0.049,
+          "candidate": 0.035
+        },
+        "250 sessions, shape 3, cap 0, expanded False": {
+          "candidate": 610.0,
+          "public": 4200.5,
+          "previous": 690.312
+        },
+        "96 sessions, shape 0, cap 2, expanded False": {
+          "public": 320.913,
+          "candidate": 113.763,
+          "previous": 123.675
+        },
+        "1 sessions, shape 0, cap 0, expanded False": {
+          "previous": 0.365,
+          "public": 1.521,
+          "candidate": 0.211
+        },
+        "96 sessions, shape 0, cap 2, expanded True": {
+          "candidate": 120.225,
+          "previous": 141.2,
+          "public": 358.825
+        },
+        "1 sessions, shape 0, cap 3, expanded False": {
+          "candidate": 0.442,
+          "public": 2.053,
+          "previous": 0.825
+        },
+        "12 sessions, shape 0, cap 2, expanded False": {
+          "previous": 11.387,
+          "public": 27.017,
+          "candidate": 12.547
+        },
+        "140 sessions, shape 2, cap 1, expanded False": {
+          "previous": 292.821,
+          "candidate": 274.196,
+          "public": 604.071
+        }
+      },
+      "arm64": {
+        "250 sessions, shape 3, cap 0, expanded False": {
+          "previous": 305.25,
+          "candidate": 310.188,
+          "public": 2324.125
+        },
+        "96 sessions, shape 0, cap 2, expanded True": {
+          "candidate": 56.5,
+          "previous": 70.175,
+          "public": 151.588
+        },
+        "1 sessions, shape 0, cap 0, expanded False": {
+          "previous": 0.179,
+          "candidate": 0.092,
+          "public": 0.723
+        },
+        "0 sessions, shape 0, cap 3, expanded False": {
+          "candidate": 0.016,
+          "public": 0.025,
+          "previous": 0.025
+        },
+        "140 sessions, shape 2, cap 1, expanded False": {
+          "candidate": 126.179,
+          "previous": 139.0,
+          "public": 292.214
+        },
+        "12 sessions, shape 0, cap 2, expanded False": {
+          "public": 12.575,
+          "previous": 5.647,
+          "candidate": 4.793
+        },
+        "96 sessions, shape 0, cap 2, expanded False": {
+          "previous": 57.275,
+          "public": 140.938,
+          "candidate": 54.175
+        },
+        "12 sessions, shape 2, cap 2, expanded False": {
+          "candidate": 13.062,
+          "public": 16.728,
+          "previous": 12.606
+        },
+        "1 sessions, shape 0, cap 3, expanded False": {
+          "candidate": 0.208,
+          "previous": 0.403,
+          "public": 0.989
+        }
+      }
+    }
+  },
+  "mountedView": {
+    "unit": "process CPU nanoseconds per mounted view update",
+    "medians": {
+      "arm64": {
+        "1": {
+          "public": 158555.55555555556,
+          "previous": 175644.44444444444,
+          "candidate": 167533.3333333333
+        },
+        "12": {
+          "public": 3722066.666666667,
+          "previous": 3643788.888888889,
+          "candidate": 3508966.6666666665
+        },
+        "60": {
+          "public": 5137066.666666666,
+          "previous": 3583466.666666667,
+          "candidate": 3716966.6666666665
+        }
+      },
+      "x86_64": {
+        "1": {
+          "public": 378233.3333333333,
+          "previous": 367011.1111111111,
+          "candidate": 264966.6666666667
+        },
+        "12": {
+          "public": 7248922.222222222,
+          "previous": 7119255.555555556,
+          "candidate": 7732344.444444444
+        },
+        "60": {
+          "public": 9818077.777777778,
+          "previous": 7238255.555555556,
+          "candidate": 6714322.222222222
+        }
+      }
+    },
+    "scope": "Hosting view layout remeasurement can increase or decrease depending on session count and architecture. Timing for this view is separate from presentation CPU."
+  },
+  "independent": {
+    "product": "202a5617fba89dd5053add1789f83702a25b64cb",
+    "packet": "685c6bb093b654c6fd7f94927e4785466b157504d2c89bf4056a4bab04713f84",
+    "boundFiles": {
+      "Rust/bridge/include/coderim_activity_groups.h": "1eda764dd94059b8cc2b1b2f70eafe8b138c525b02adae792af01a5581437468",
+      "Rust/bridge/src/windows_activity_groups.rs": "4e9d7d728ef96e588b89eb65e2b8560ad9576bd7e82657b99bddaec589330a73",
+      "Sources/CodeRim/Notch/TooltipCard.swift": "c5d882dc8c29762da1ed9394d34e937a9e4371cdd6d3b373597cb90b3a627d1e"
+    },
+    "sessionList": {
+      "frames": 152,
+      "rows": 3962,
+      "groups": 1530,
+      "mountedFittingSizeFrames": 32,
+      "uniqueMeasuredHeights": 27,
+      "sha256": "d2a8a91be453384ad7691f102140a3fe86089ef12b53b4d27d2703ba6fc59c62",
+      "programs": [
+        [
+          "arm64",
+          "public"
+        ],
+        [
+          "arm64",
+          "previous"
+        ],
+        [
+          "arm64",
+          "candidate"
+        ],
+        [
+          "x86_64",
+          "public"
+        ],
+        [
+          "x86_64",
+          "previous"
+        ],
+        [
+          "x86_64",
+          "candidate"
+        ]
+      ]
+    },
+    "scenarios": "Interleaved virtual/orphan roots, mixed hosts, repeated names, unseen parents, remote Unicode equivalents, zero and negative through Int.max caps, expanded/collapsed, multiple account names. A retained earlier presentation remained unchanged while a fresh projection was selected. Every implementation used the product SessionPresentation and SessionList. For the candidate every third frame also passed a deliberately opposite expansion snapshot and exercised the fallback. The ordinary TooltipCard passes the projection generated from its same activity/cap/expanded inputs synchronously to sizing and SessionList.",
+    "mountedMeasurement": "The first 32 frames replaced rootView of one NSHostingView and measured fitting and intrinsic height after layout with real SwiftUI content. 27 distinct fitting heights were compared. No synthetic accessibility event or final enclosing TooltipShell capture was used in this independent run.",
+    "ffiEachISA": "98665 group/capacity projections; 6 invalid and all canaries intact",
+    "direct": "Apple Silicon native and x86_64 Rosetta, shared-release/previous/candidate view extracts plus separate generated applications and ASan test processes.",
+    "drivers": {
+      "main.swift": "628bf9f1241c986a08f7155689f3662accf1de9bcd2e664ca93ad48fd4e072e9",
+      "validate.py": "612103b8c2025bafbed5e8f22d0540766a79cd73a882ec8625c4d7f83ca1054c",
+      "independent.c": "f847fceea7c2d87b44a2ca2d42f1d9498a41109e4f5211d97272f073a7759af0"
+    }
+  },
+  "independentReportSha256": "04c016abb777a11ece6052f9db5b3ffa0ff7818cd43847e3756574261b0091fb",
+  "checks": {
+    "integratedXCTests": 45,
+    "bridgeTests": 98,
+    "formatAndClippy": "passed"
+  },
+  "universalPackage": {
+    "revision": "65245319aeca270f46501bab75b006a9a48285bd",
+    "mainExecutableSha256": "d2d9070ea14312b3e887549f5c7a5bdd3fab56b60f8d0813e2605c5bd7eaf37e",
+    "mainExecutableBytes": 57141632,
+    "slices": "x86_64 arm64",
+    "signature": "deep strict ad hoc verification passed",
+    "symbol": "cr_notch_session_group_ends exported on each slice"
+  },
+  "formal": {
+    "run": "run-db707cd3551a46999cf0fa4f689c0ca4",
+    "packet": "685c6bb093b654c6fd7f94927e4785466b157504d2c89bf4056a4bab04713f84",
+    "decision": "INCONCLUSIVE",
+    "limitations": []
+  },
+  "limits": "No physical Intel Mac, live provider account, production signing, or notarization is covered by these samples."
+}

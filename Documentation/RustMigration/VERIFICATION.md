@@ -701,3 +701,7 @@ iPhone 17 Pro 시뮬레이터에서 공개판과 후보 각각의 페어링 화�
 ### Mac 업데이트 가능 여부와 재시작
 
 공개판·직전판·후보의 실제 실행 파일로 서명 설정 107,520개와 앱 번들 360개를 비교했다. Apple Silicon과 Rosetta에서 판정이 같았다. Apple Silicon에서 일반 번들 한 건의 판정 CPU 중앙값은 직전판 2.89µs, 후보 1.27µs였다. 실행 파일을 교체하면 재시작 안내가 한 번만 열렸고 ‘나중에’로 닫혔다. Rosetta에서 앱이 방금 종료된 프로세스로 열기 요청을 보내 실패하는 경우(LaunchServices −600)도 재현했다. 해당 오류를 한 번 재시도하도록 수정한 후 정상·강제 종료 32회에서 앱이 다시 열렸다. [실제 AppKit 창·재실행·벤치마크·독립 검토 기록](verification/2026-11-30/macos-updater-recovery.json)
+
+### Mac 노치의 세션 목록 펼치기
+
+공개판과 Rust 후보에서 Apple Silicon과 Rosetta 각각 2,772개 상태의 그룹 경계와 표시 행이 일치했다. 실제 SwiftUI 창에서 목록을 펼쳤다가 접었을 때 세 화면의 텍스트와 픽셀도 같았다. Apple Silicon에서 루트 세션 96개를 펼친 표시 데이터의 생성 시간은 직전판 70.2µs에서 후보 56.5µs로 줄었다. SwiftUI 뷰 전체의 레이아웃 시간은 세션 수와 아키텍처에 따라 늘거나 줄었다. [화면 비교·비용 측정·독립 검토 기록](verification/2026-11-30/macos-notch-session-disclosure.json)
