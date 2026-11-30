@@ -54,6 +54,33 @@ final class MobilePairingTests: XCTestCase {
         XCTAssertTrue(MobileConnectionStore.shouldSend(changed, after: (body, now), heartbeat: 300, now: now + 20))
     }
 
+    func testHeartbeatPreservesEncodedTextAndSignedZero() {
+        let now = Date(timeIntervalSince1970: 1_790_000_000)
+        var previous = MobileSnapshot(generatedAt: 1, providers: [], sessions: [
+            MobileSession(providerID: "codex", phase: .working, title: "é", since: 0)
+        ])
+        var next = previous
+        next.sessions[0].title = "e\u{301}"
+        XCTAssertTrue(MobileConnectionStore.shouldSend(next, after: (previous, now), heartbeat: 300, now: now))
+        previous = next
+        next.sessions[0].since = -0.0
+        XCTAssertTrue(MobileConnectionStore.shouldSend(next, after: (previous, now), heartbeat: 300, now: now))
+    }
+
+    func testHeartbeatComparesEncodingFailuresAndStillSendsWhenDue() {
+        let now = Date(timeIntervalSince1970: 1_790_000_000)
+        let previous = MobileSnapshot(generatedAt: 1, providers: [], sessions: [
+            MobileSession(providerID: "codex", phase: .idle, since: .nan)
+        ])
+        var next = previous
+        next.sessions[0].since = .infinity
+        next.sessions[0].phase = .waiting
+        XCTAssertFalse(MobileConnectionStore.shouldSend(next, after: (previous, now), heartbeat: 300, now: now))
+        XCTAssertTrue(MobileConnectionStore.shouldSend(next, after: (previous, now), heartbeat: 300, now: now + 300))
+        next.sessions[0].since = nil
+        XCTAssertTrue(MobileConnectionStore.shouldSend(next, after: (previous, now), heartbeat: 300, now: now))
+    }
+
     func testLegacyMacNameUsesComputerNameWhileCustomNameIsPreserved() {
         let suite = "MobilePairingName.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suite)!
