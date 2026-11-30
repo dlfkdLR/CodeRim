@@ -1,9 +1,15 @@
 import CoreServices
 import Foundation
+#if CODERIM_RUST_ACCOUNTING
+import CCodeRimAccounting
+#endif
 
 final class CodexSessionWatcher: @unchecked Sendable {
     private let roots: [URL]
     private let sourceRoots: [String]
+    #if CODERIM_RUST_ACCOUNTING
+    private let asciiRoots: [UInt8]?
+    #endif
     private let queue = DispatchQueue(label: "dev.coderim.session-watcher", qos: .utility)
     private let lock = NSLock()
     private var stream: FSEventStreamRef?
@@ -15,6 +21,13 @@ final class CodexSessionWatcher: @unchecked Sendable {
         self.sourceRoots = Array(Set((sourceRoots ?? roots).flatMap {
             [$0.standardizedFileURL.path, $0.resolvingSymlinksInPath().standardizedFileURL.path]
         }))
+        #if CODERIM_RUST_ACCOUNTING
+        if self.sourceRoots.allSatisfy({ !$0.isEmpty && $0.utf8.allSatisfy { $0 > 0 && $0 < 128 } }) {
+            self.asciiRoots = self.sourceRoots.flatMap { Array($0.utf8) + [0] }
+        } else {
+            self.asciiRoots = nil
+        }
+        #endif
         let pair = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
         events = pair.stream
         continuation = pair.continuation
@@ -86,13 +99,33 @@ final class CodexSessionWatcher: @unchecked Sendable {
         )
         if flags & rescanFlags != 0 { return true }
         let url = URL(fileURLWithPath: path)
+        #if CODERIM_RUST_ACCOUNTING
+        if matchesSource(url.standardizedFileURL.path) { return true }
+        return matchesSource(url.resolvingSymlinksInPath().standardizedFileURL.path)
+        #else
         let paths = [url.standardizedFileURL.path, url.resolvingSymlinksInPath().standardizedFileURL.path]
         return paths.contains { path in
             sourceRoots.contains { root in
                 path == root || path.hasPrefix(root + "/") || root.hasPrefix(path + "/")
             }
         }
+        #endif
     }
+
+    #if CODERIM_RUST_ACCOUNTING
+    private func matchesSource(_ path: String) -> Bool {
+        if let asciiRoots {
+            var path = path
+            let result = path.withUTF8 { bytes in
+                cr_watch_path(asciiRoots, asciiRoots.count, bytes.baseAddress, bytes.count)
+            }
+            if result < 2 { return result == 1 }
+        }
+        return sourceRoots.contains { root in
+            path == root || path.hasPrefix(root + "/") || root.hasPrefix(path + "/")
+        }
+    }
+    #endif
 
     func stop() {
         lock.lock()

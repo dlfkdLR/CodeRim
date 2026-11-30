@@ -99,3 +99,47 @@ mod tests {
         assert_eq!(order(b"/z\0", 0), (0, vec![]));
     }
 }
+
+/// Return 1 for a source directory, its parent, or a descendant. ASCII paths
+/// have the same separator boundaries in Swift and Rust. Other paths retain
+/// Swift's canonical-equivalence and grapheme-aware prefix comparisons.
+///
+/// # Safety
+/// Each non-empty buffer must be readable for the supplied length. The first
+/// buffer contains NUL-terminated ASCII roots prepared by the watcher. No
+/// pointer is retained. A return value of 2 requests the Swift comparison.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cr_watch_path(
+    roots: *const u8,
+    roots_len: usize,
+    path: *const u8,
+    path_len: usize,
+) -> u8 {
+    if roots_len == 0 {
+        return 0;
+    }
+    if roots.is_null()
+        || path.is_null()
+        || roots_len > isize::MAX as usize
+        || path_len > isize::MAX as usize
+    {
+        return 2;
+    }
+    let roots = unsafe { slice::from_raw_parts(roots, roots_len) };
+    let path = unsafe { slice::from_raw_parts(path, path_len) };
+    let Some(roots) = roots.strip_suffix(&[0]) else {
+        return 2;
+    };
+    if !path.is_ascii() {
+        return 2;
+    }
+    fn child_of(path: &[u8], parent: &[u8]) -> bool {
+        path.strip_prefix(parent)
+            .is_some_and(|tail| tail.first() == Some(&b'/'))
+    }
+    u8::from(
+        roots
+            .split(|&b| b == 0)
+            .any(|root| root == path || child_of(path, root) || child_of(root, path)),
+    )
+}
