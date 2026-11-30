@@ -143,7 +143,8 @@ impl J {
                 primary.contains(&name)
                     || other.contains(&name)
                     || (!name.is_empty()
-                        && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                        && !name.starts_with('$')
+                        && !name.chars().any(char::is_control)
                         && !primary
                             .iter()
                             .chain(other)
