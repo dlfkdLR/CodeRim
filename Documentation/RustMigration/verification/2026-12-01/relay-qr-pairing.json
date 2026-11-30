@@ -1,0 +1,466 @@
+{
+  "scope": "Default CodeRim Relay QR offer, wait, approval, capacity and grant redelivery. Production uses its existing SQLite schema, transactions, QR hashing and grant encryption. Rust sees only verified booleans, times and counts. First desktop report retains its existing acknowledgement and deletion.",
+  "revisions": {
+    "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+    "previous": "453ad18e40bfd4784dc345499be86625e0f911c8",
+    "product": "1e35fc5aee0f8d328e01c8ae9447e8372c8e2297",
+    "tests": "c4dffef8042c19d0e8c08edf36151528d2fca85b"
+  },
+  "pairing": "The first lookup verifies the QR proof and expiry. An already claimed offer can use its row through the synchronous delivery step. After a wait the host always reads SQLite again, checks the same proof and evaluates the current clock. Grant verification is local to the existing crypto provider. The Rust disposition retains, wraps, strips or rejects the stored grant.",
+  "capacity": "At the configured 16-device threshold SQL returns possible restored identities. Escaped and duplicate keys, non-text and malformed rows retain the prior JavaScript parser semantics. A mismatched SQL identity frees a slot for re-pairing and both original rows and their usage remain untouched. Rust stops examining rows once the number of remaining possible conflicts cannot change the result.",
+  "experiments": "A json_each prototype doubled or tripled SQLite reads, so the shipped selection uses the root JSON types with conservative fallback. There is no extra stored index, device marker or write on ordinary desktop reports.",
+  "correctness": {
+    "node": 115,
+    "workerd": {
+      "ordinaryScenariosPerVersion": 30,
+      "restoredCapacityPerVersion": 18,
+      "restores": [
+        {
+          "order": [
+            "v2.1.41",
+            "candidate",
+            "453ad18e"
+          ],
+          "record": [
+            {
+              "rows": [
+                16,
+                17,
+                1,
+                1
+              ],
+              "existingDeviceDigest": "a6defb28e3670d7dac41bf02b005835aeeea51cc633922bb62390f6778bf5da6",
+              "sameOwnedSessions": null
+            },
+            {
+              "rows": [
+                16,
+                17,
+                1,
+                1
+              ],
+              "existingDeviceDigest": "a6defb28e3670d7dac41bf02b005835aeeea51cc633922bb62390f6778bf5da6",
+              "sameOwnedSessions": true
+            },
+            {
+              "rows": [
+                16,
+                17,
+                0,
+                1
+              ],
+              "existingDeviceDigest": "a6defb28e3670d7dac41bf02b005835aeeea51cc633922bb62390f6778bf5da6",
+              "sameOwnedSessions": true
+            }
+          ]
+        },
+        {
+          "order": [
+            "453ad18e",
+            "candidate",
+            "453ad18e"
+          ],
+          "record": [
+            {
+              "rows": [
+                16,
+                17,
+                1,
+                1
+              ],
+              "existingDeviceDigest": "a6defb28e3670d7dac41bf02b005835aeeea51cc633922bb62390f6778bf5da6",
+              "sameOwnedSessions": null
+            },
+            {
+              "rows": [
+                16,
+                17,
+                1,
+                1
+              ],
+              "existingDeviceDigest": "a6defb28e3670d7dac41bf02b005835aeeea51cc633922bb62390f6778bf5da6",
+              "sameOwnedSessions": true
+            },
+            {
+              "rows": [
+                16,
+                17,
+                0,
+                1
+              ],
+              "existingDeviceDigest": "a6defb28e3670d7dac41bf02b005835aeeea51cc633922bb62390f6778bf5da6",
+              "sameOwnedSessions": true
+            }
+          ]
+        },
+        {
+          "order": [
+            "candidate",
+            "453ad18e",
+            "candidate"
+          ],
+          "record": [
+            {
+              "rows": [
+                16,
+                17,
+                1,
+                1
+              ],
+              "existingDeviceDigest": "a6defb28e3670d7dac41bf02b005835aeeea51cc633922bb62390f6778bf5da6",
+              "sameOwnedSessions": null
+            },
+            {
+              "rows": [
+                16,
+                17,
+                1,
+                1
+              ],
+              "existingDeviceDigest": "a6defb28e3670d7dac41bf02b005835aeeea51cc633922bb62390f6778bf5da6",
+              "sameOwnedSessions": true
+            },
+            {
+              "rows": [
+                16,
+                17,
+                0,
+                1
+              ],
+              "existingDeviceDigest": "a6defb28e3670d7dac41bf02b005835aeeea51cc633922bb62390f6778bf5da6",
+              "sameOwnedSessions": true
+            }
+          ]
+        },
+        {
+          "order": [
+            "candidate",
+            "candidate",
+            "candidate"
+          ],
+          "record": [
+            {
+              "rows": [
+                16,
+                17,
+                1,
+                1
+              ],
+              "existingDeviceDigest": "a6defb28e3670d7dac41bf02b005835aeeea51cc633922bb62390f6778bf5da6",
+              "sameOwnedSessions": null
+            },
+            {
+              "rows": [
+                16,
+                17,
+                1,
+                1
+              ],
+              "existingDeviceDigest": "a6defb28e3670d7dac41bf02b005835aeeea51cc633922bb62390f6778bf5da6",
+              "sameOwnedSessions": true
+            },
+            {
+              "rows": [
+                16,
+                17,
+                0,
+                1
+              ],
+              "existingDeviceDigest": "a6defb28e3670d7dac41bf02b005835aeeea51cc633922bb62390f6778bf5da6",
+              "sameOwnedSessions": true
+            }
+          ]
+        }
+      ],
+      "coverage": "Concurrent rightful approvals and polls, repeated delivery, first upload and retirement, exact 300-second expiry, injected BEFORE UPDATE rollback and retry, existing account/device rows. Four three-process sequences inspect nonempty on-disk SQLite and check integrity after every stop."
+    },
+    "independent": {
+      "sha256": "79b00ab98c132f6fc7be1013eb37e790aa0efcd4704c0e1b1d062c1c14eab088",
+      "stepsPerVersion": 248,
+      "restoredInputs": 36,
+      "acceptedDifferenceFromRelease": 10,
+      "scope": "Independent actual workerd instances with the published, prior and candidate worker, restoration and retries. Full prior and candidate observations match, with the approved re-pair policy retained."
+    }
+  },
+  "cost": {
+    "units": "CPU in process microseconds. Elapsed is end-to-end milliseconds. Reads and writes are actual workerd SQL rows. Medians per operation from seven rotating group runs or eleven groups of four QR lifecycles. Separate baseline and three-way final runs.",
+    "scenarios": {
+      "('poll', 1, 5, True)": {
+        "v2.1.41": {
+          "cpu": 223.462,
+          "elapsed": 0.261,
+          "reads": 2.083,
+          "writes": 0.167
+        },
+        "453ad18e": {
+          "cpu": 188.493,
+          "elapsed": 0.241,
+          "reads": 2.083,
+          "writes": 0.167
+        },
+        "candidate": {
+          "cpu": 185.715,
+          "elapsed": 0.254,
+          "reads": 1.083,
+          "writes": 0.167
+        },
+        "paired": {
+          "rounds": 7,
+          "candidateCPUFaster": 5,
+          "medianCPUDelta": -5.01
+        }
+      },
+      "('poll', 1, 5, False)": {
+        "v2.1.41": {
+          "cpu": 350.132,
+          "elapsed": 7.037,
+          "reads": 2.083,
+          "writes": 0.167
+        },
+        "453ad18e": {
+          "cpu": 323.972,
+          "elapsed": 7.062,
+          "reads": 2.083,
+          "writes": 0.167
+        },
+        "candidate": {
+          "cpu": 263.0,
+          "elapsed": 7.09,
+          "reads": 2.083,
+          "writes": 0.167
+        },
+        "paired": {
+          "rounds": 7,
+          "candidateCPUFaster": 5,
+          "medianCPUDelta": -31.75
+        }
+      },
+      "('claim', 1, 5, True)": {
+        "v2.1.41": {
+          "cpu": 251.306,
+          "elapsed": 0.405,
+          "reads": 3.0,
+          "writes": 0.0
+        },
+        "453ad18e": {
+          "cpu": 261.215,
+          "elapsed": 0.462,
+          "reads": 3.0,
+          "writes": 0.0
+        },
+        "candidate": {
+          "cpu": 281.326,
+          "elapsed": 0.461,
+          "reads": 3.0,
+          "writes": 0.0
+        },
+        "paired": {
+          "rounds": 7,
+          "candidateCPUFaster": 2,
+          "medianCPUDelta": 19.639
+        }
+      },
+      "('claim', 16, 85, False)": {
+        "v2.1.41": {
+          "cpu": 260.868,
+          "elapsed": 0.398,
+          "reads": 35.0,
+          "writes": 0.0
+        },
+        "453ad18e": {
+          "cpu": 775.813,
+          "elapsed": 0.959,
+          "reads": 67.0,
+          "writes": 0.0
+        },
+        "candidate": {
+          "cpu": 754.417,
+          "elapsed": 0.932,
+          "reads": 51.0,
+          "writes": 0.0
+        },
+        "paired": {
+          "rounds": 7,
+          "candidateCPUFaster": 5,
+          "medianCPUDelta": -34.069
+        }
+      },
+      "('slot', 1, 5, False)": {
+        "v2.1.41": {
+          "cpu": 26.267,
+          "elapsed": 0.055,
+          "reads": 2.0,
+          "writes": 0.0
+        },
+        "453ad18e": {
+          "cpu": 26.857,
+          "elapsed": 0.052,
+          "reads": 2.0,
+          "writes": 0.0
+        },
+        "candidate": {
+          "cpu": 26.519,
+          "elapsed": 0.05,
+          "reads": 2.0,
+          "writes": 0.0
+        },
+        "paired": {
+          "rounds": 7,
+          "candidateCPUFaster": 3,
+          "medianCPUDelta": 0.178
+        }
+      },
+      "('slot', 16, 0, False)": {
+        "v2.1.41": {
+          "cpu": 48.953,
+          "elapsed": 0.094,
+          "reads": 32.0,
+          "writes": 0.0
+        },
+        "453ad18e": {
+          "cpu": 81.106,
+          "elapsed": 0.125,
+          "reads": 64.0,
+          "writes": 0.0
+        },
+        "candidate": {
+          "cpu": 70.713,
+          "elapsed": 0.126,
+          "reads": 48.0,
+          "writes": 0.0
+        },
+        "paired": {
+          "rounds": 7,
+          "candidateCPUFaster": 5,
+          "medianCPUDelta": -4.516
+        }
+      },
+      "('slot', 16, 85, False)": {
+        "v2.1.41": {
+          "cpu": 25.08,
+          "elapsed": 0.045,
+          "reads": 32.0,
+          "writes": 0.0
+        },
+        "453ad18e": {
+          "cpu": 485.552,
+          "elapsed": 0.531,
+          "reads": 64.0,
+          "writes": 0.0
+        },
+        "candidate": {
+          "cpu": 408.074,
+          "elapsed": 0.434,
+          "reads": 48.0,
+          "writes": 0.0
+        },
+        "paired": {
+          "rounds": 7,
+          "candidateCPUFaster": 7,
+          "medianCPUDelta": -63.12
+        }
+      },
+      "('slot', 16, 100, False)": {
+        "v2.1.41": {
+          "cpu": 26.714,
+          "elapsed": 0.047,
+          "reads": 32.0,
+          "writes": 0.0
+        },
+        "453ad18e": {
+          "cpu": 522.195,
+          "elapsed": 0.552,
+          "reads": 64.0,
+          "writes": 0.0
+        },
+        "candidate": {
+          "cpu": 446.122,
+          "elapsed": 0.468,
+          "reads": 48.0,
+          "writes": 0.0
+        },
+        "paired": {
+          "rounds": 7,
+          "candidateCPUFaster": 7,
+          "medianCPUDelta": -76.073
+        }
+      }
+    },
+    "startClaimPoll": {
+      "v2.1.41": {
+        "cpu": 1198.635,
+        "elapsed": 1.5,
+        "reads": 23.75,
+        "writes": 12.25
+      },
+      "453ad18e": {
+        "cpu": 1455.01,
+        "elapsed": 1.913,
+        "reads": 23.75,
+        "writes": 12.25
+      },
+      "candidate": {
+        "cpu": 1295.594,
+        "elapsed": 1.751,
+        "reads": 22.75,
+        "writes": 12.25
+      },
+      "paired": {
+        "rounds": 11,
+        "candidateCPUFaster": 7,
+        "medianCPUDelta": -283.042
+      }
+    },
+    "includingFirstUploadAndClosedPoll": {
+      "v2.1.41": {
+        "cpu": 1874.146,
+        "elapsed": 3.069,
+        "reads": 54.75,
+        "writes": 14.25
+      },
+      "453ad18e": {
+        "cpu": 1940.688,
+        "elapsed": 3.022,
+        "reads": 65.75,
+        "writes": 14.25
+      },
+      "candidate": {
+        "cpu": 2086.365,
+        "elapsed": 4.317,
+        "reads": 64.75,
+        "writes": 14.25
+      },
+      "paired": {
+        "rounds": 11,
+        "candidateCPUFaster": 6,
+        "medianCPUDelta": -286.792
+      }
+    },
+    "interpretation": "Immediate grant delivery eliminates one SQL read. Slot reads and CPU at the cap improved against the prior migration. The published code omits the user-approved restored identity validation. End-to-end CPU including the first desktop upload remains inconclusive: median 1941 to 2086 microseconds, candidate faster in six of eleven paired rounds. No general speed or provider billing claim."
+  },
+  "wasmBytes": {
+    "previous": 14394,
+    "candidate": 14605
+  },
+  "formal": {
+    "decision": "INCONCLUSIVE",
+    "digest": "039eea8966ef3dbede27a471377e187e8d02d56f28e0acdd8714085ac6669b7f",
+    "reason": "The formal gate has no root test command configured for this nested Node project and lacks complete attestations. Direct tests and separately recorded independent evidence are available."
+  },
+  "artifacts": {
+    "fixture.mjs": "ecbe59cae874afcc6caa5a36cbc55a4776d8ba3bfc04b90408bb97eeb5ec5f8b",
+    "journey.mjs": "b9a633ad4079ad7ab53ad8e20217d0fef269cbfe2487f40fbff0db788248c0a4",
+    "journey.json": "0d62d42f7a4d3400357476cfaa5cab9a6ffe48d538fa06c1e390cfe3857d6803",
+    "cost.mjs": "f3727ad1d80951c3f38f6b428b2d2c744bd10a751fd07ecca5562b9e8f6410e5",
+    "cost-success.mjs": "f08ed0d66435a3ba002b00a5d7ac8de98af7d47ca30f87c7495aad72cd35968e",
+    "cost-final.json": "d696881938ce4793bcf7f1c174e08d98c11a4d9e2929ad9af63aabaf657b4c72",
+    "cost-success.json": "39db21fe5e634e73c1fbccf45948e59ff461f253601f1f24f21a0f3a83802259",
+    "cost-sql.json": "900474b60d97a09d9ecec2b068dce870cbe7581d71233826dfc8502d606400ac",
+    "baseline-cost.json": "f055ee63ecfdaf46f3d528bcd8ee0bdc651758c17e79d37aad31f8742d4d9106",
+    "node-final.log": "78ae04261b4c0b91dabd98f848fe421718ad396754a79e8e2d178f6fba418ed2",
+    "product.patch": "ce5fcea60129d4ae6a5a600144726481fac2046d6e5a42926cf2264f82001ff6",
+    "packet.json": "9ba3daeadb5a5d5f42c0d448bde35f270741b4fe91b47c53ec353b0adc31717b",
+    "independent.json": "79b00ab98c132f6fc7be1013eb37e790aa0efcd4704c0e1b1d062c1c14eab088"
+  },
+  "environment": "Local Apple Silicon, official default Wrangler compatibility flags, isolated workerd Durable Objects/SQLite. All accounts, devices, QR inputs and histories were generated and discarded locally; no external APNs or service endpoint. No remote deployment or production measurements."
+}
