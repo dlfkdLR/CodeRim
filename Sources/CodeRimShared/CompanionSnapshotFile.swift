@@ -62,8 +62,13 @@ public enum CompanionSnapshotFile {
         let data = try Data(contentsOf: url)
         guard data.count <= 1_048_576 else { throw SnapshotError.invalidFile }
         #if CODERIM_RUST_WIDGET_ROWS
-        // An empty published snapshot is smaller than a provider record.
-        if data.count >= 128 { return try widgetReads.read(data) }
+        // Large files can contain individual strings approaching the 1 MiB wire
+        // limit. Avoid retaining those strings and a second copy of the source.
+        if data.count > 131_072 {
+            widgetReads.discard()
+        } else if data.count >= 128 {
+            return try widgetReads.read(data)
+        }
         #endif
         return try decode(data)
     }
@@ -78,6 +83,8 @@ public enum CompanionSnapshotFile {
     private final class WidgetReads: @unchecked Sendable {
         private let lock = NSLock()
         private var last: CachedRead?
+
+        func discard() { lock.withLock { last = nil } }
 
         func read(_ data: Data) throws -> CompanionSnapshot {
             var previous = lock.withLock {
