@@ -95,13 +95,15 @@ fn capture(fd: c_int, expected: &stat, base: &CStr) -> Option<OwnedFd> {
     }
     let flags = libc::O_RDONLY | libc::O_CLOEXEC | libc::O_NOFOLLOW;
     let copied = unsafe { libc::open(path.as_ptr(), flags) };
+    // An exhausted descriptor table can still create the clone. Remove its known
+    // name before checking open, without requiring a descriptor for cleanup.
+    unsafe { libc::unlink(path.as_ptr()) };
     if copied < 0 {
         return None;
     }
     // SAFETY: a successful open gives the clone an independently owned fd. Its
     // content remains addressable through that fd after the path is removed.
     let copied = unsafe { OwnedFd::from_raw_fd(copied) };
-    unsafe { libc::unlink(path.as_ptr()) };
     if same_version(expected, &metadata(fd)?)
         && metadata(copied.as_raw_fd())?.st_size == expected.st_size
     {
