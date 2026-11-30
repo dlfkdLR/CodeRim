@@ -152,7 +152,15 @@ with private_fixture() as tmp:
         limits['windows'] = [dict(limits['windows'][0], id=f'q{i}', usedPercent=abs(v))
                              for i, v in enumerate(values)]
         check_round_trip(round_trip, data/'round-trip.json', 'native binary64 export', values, native_cases)
+        round_trip['generatedAt'] = '2023-06-15T09:20:10'
+        check_round_trip(round_trip, data/'round-trip-local.json', 'native local binary64 export', values, native_cases)
         stamp = originals['generatedAt']
+        for index, value in enumerate(('2024-02-29', '2024-02-29T23:59', '2024-11-03T01:30:00',
+                                       '2024-03-10T02:30:00.1234567891234567')):
+            path = data / f'wall-{index}.json'
+            path.write_text(source.replace(stamp, value), encoding='utf-8')
+            for fmt in ('json', 'text'):
+                compare(f'native local {index} {fmt}', ['usage', '--snapshot', path, '--format', fmt], native_env, native_cases)
         for index, value in enumerate(('1970-01-01T00:00:00Z', '2024-02-29T23:59:59.00000000Z',
                                        '2024-03-01T00:00:00.12000Z', '2023-06-15T09:20:10.1234567891234567Z')):
             path = data / f'utc-{index}.json'
@@ -167,9 +175,9 @@ with private_fixture() as tmp:
                 for cmd in ('usage','limits','tokens'):
                     compare('native '+culture+' '+cmd,[cmd,'--snapshot',data/'medium.json'],dict(env,LC_ALL=culture,LANG=culture,TZ='UTC'),native_cases)
     finally: hidden.rename(host)
-    # A timezone-free release timestamp exercises the actual managed stdin fallback.
-    round_trip['generatedAt'] = '2023-06-15T09:20:10'
-    check_round_trip(round_trip, data/'round-trip-local.json', 'typed binary64 export', values, cases)
+    # Negative zero offset exercises the actual managed stdin fallback.
+    round_trip['generatedAt'] = '2023-06-15T09:20:10-00:00'
+    check_round_trip(round_trip, data/'round-trip-offset-alias.json', 'typed binary64 export', values, cases)
     for mode in ('usage','tokens','limits'):
         for period in ('today','week','month','all-time'):
             for fmt in ('text','json'):
@@ -186,6 +194,7 @@ with private_fixture() as tmp:
         target=data/label;target.write_text(json.dumps(wire,ensure_ascii=False),encoding='utf8');return target
     unusual=[variant('extra',lambda v:v.update(unknown={'more':[1]})),
              variant('local-wall-clock', lambda v:v.update(generatedAt='2026-01-02T03:04:05')),
+             variant('negative-zero-offset', lambda v:v.update(generatedAt='2026-01-02T03:04:05-00:00')),
              variant('bad-disabled',lambda v:v['providers'][4]['localUsage']['totals']['week'].update(cachedInputTokens=99999999)),
              variant('escaped',lambda v:v['providers'][0].update(name='é e\u0301 · 한글 😀 +<>&\'"\\')),
              variant('null-local',lambda v:v['providers'][0].update(localUsage=None)),
@@ -306,13 +315,14 @@ with private_fixture() as tmp:
         ('native-root-extension',['tokens','--snapshot',data/'extra']),
         ('native-cost-history',['usage','--snapshot',cost_path,'--format','json']),
         ('native-display-account',['usage','--snapshot',data/'display-accounts.json','--format','json']),
-        ('typed-local-wall-clock',['tokens','--snapshot',data/'local-wall-clock'])]:
+        ('native-local-wall-clock',['tokens','--snapshot',data/'local-wall-clock']),
+        ('typed-negative-zero-offset',['tokens','--snapshot',data/'negative-zero-offset'])]:
         samples={m:[] for m in ['legacy','rust']}
         for pair in range(7):
             for mode in (('legacy','rust') if pair%2==0 else ('rust','legacy')):
                 samples[mode].append(process_sample(oracle if mode=='legacy' else candidate,argv))
         assert len({r['checksum'] for side in samples.values() for r in side})==1
-        if label=='typed-local-wall-clock':
+        if label=='typed-negative-zero-offset':
             # The elapsed time includes the child. Parent-only process RSS/CPU is not a tree measurement.
             for sample in samples['rust']:sample.pop('cpuMs');sample.pop('peakRss')
         bench[label]=samples

@@ -273,6 +273,15 @@ jobs:
           name: windows-${{ matrix.arch }}-owned-accounts
           path: windows-${{ matrix.arch }}-owned-accounts.json
           if-no-files-found: error
+      - name: Compare Rust local-date offsets against Windows regional rules
+        shell: pwsh
+        run: ./Scripts/rust_migration/windows-standalone/wall_clock.ps1 -Target "${{ matrix.target }}" -Output "windows-${{ matrix.arch }}-wall-clock.json"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: windows-${{ matrix.arch }}-wall-clock
+          path: windows-${{ matrix.arch }}-wall-clock.json
+          if-no-files-found: error
       - name: Build and compare the opt-in standalone Windows companion
         run: |
           cargo build --locked --manifest-path Rust/Cargo.toml --release --target ${{ matrix.target }} -p coderim-windows-companion --features comparison-hosts

@@ -147,6 +147,10 @@ pub struct Locale {
 #[cfg(windows)]
 mod dates {
     use super::{Local, Locale};
+    #[cfg(test)]
+    mod tests {
+        include!("windows_wall_clock_tests.rs");
+    }
     #[repr(C)]
     #[derive(Default, PartialEq, Eq)]
     struct Time {
