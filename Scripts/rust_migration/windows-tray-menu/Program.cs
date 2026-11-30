@@ -26,6 +26,21 @@ internal static class Program
     [DllImport("user32.dll", ExactSpelling = true)]
     private static extern uint GetGuiResources(nint process, uint flags);
 
+    [StructLayout(LayoutKind.Sequential)]
+    private struct ShellIconId
+    {
+        internal uint Size;
+        internal nint Window;
+        internal uint Id;
+        internal Guid Guid;
+    }
+
+    [DllImport("shell32.dll", ExactSpelling = true)]
+    private static extern int Shell_NotifyIconGetRect(in ShellIconId icon, out Rectangle location);
+
+    [DllImport("user32.dll", ExactSpelling = true, CharSet = CharSet.Unicode)]
+    private static extern nint FindWindowW(string className, string? title);
+
     private static void Require(bool test, string message)
     {
         if (!test) throw new InvalidOperationException(message);
@@ -90,6 +105,19 @@ internal static class Program
         var menu = (ContextMenuStrip)Host.GetProperty("Menu", Members)!.GetValue(tray)!;
         var notify = (NotifyIcon)Host.GetField("notifyIcon", Members)!.GetValue(tray)!;
         Require(notify.Visible && ReferenceEquals(notify.ContextMenuStrip, menu) && notify.Text == "CodeRim", "Missing native shell icon/menu");
+        // WinForms registers this HWND/uID pair with the shell. Exercise only this process's icon.
+        var iconWindow = (NativeWindow)typeof(NotifyIcon).GetField("_window", Members)!.GetValue(notify)!;
+        var shellId = new ShellIconId
+        {
+            Size = (uint)Marshal.SizeOf<ShellIconId>(), Window = iconWindow.Handle,
+            Id = (uint)typeof(NotifyIcon).GetField("_id", Members)!.GetValue(notify)!
+        };
+        var hasTaskbar = FindWindowW("Shell_TrayWnd", null) != 0;
+        int shellResult = Shell_NotifyIconGetRect(in shellId, out _);
+        if (hasTaskbar)
+            PumpUntil(() => (shellResult = Shell_NotifyIconGetRect(in shellId, out _)) == 0,
+                $"The Windows taskbar could not locate the registered icon, initial HRESULT {shellResult:X8}.");
+        uint callback = (uint)(int)typeof(NotifyIcon).GetField("WM_TRAYMOUSEMESSAGE", BindingFlags.NonPublic | BindingFlags.Static)!.GetRawConstantValue()!;
         var refresh = Host.GetMethod("RefreshAppearance", Members)!.CreateDelegate<Action>(tray);
         var state = Host.GetMethod("RefreshState", Members)!.CreateDelegate<Action>(tray);
         var show = Host.GetMethod("ShowMenu", Members)!.CreateDelegate<Action<Point>>(tray);
@@ -118,6 +146,16 @@ internal static class Program
             frames.Add(new {check, enabled, pixels, frame.Width, frame.Height, rows=items.Select(x => new{x.Bounds.X,x.Bounds.Y,x.Bounds.Width,x.Bounds.Height}).ToArray()});
             show(position); PumpUntil(() => !menu.Visible, "Second click did not close tray");
         }
+        void ClickIcon(int buttonUp, bool opens)
+        {
+            if (!PostMessageW(shellId.Window, callback, (nint)shellId.Id, (nint)buttonUp))
+                throw new Win32Exception(Marshal.GetLastWin32Error());
+            PumpUntil(() => menu.Visible == opens, $"Icon mouse message {buttonUp:X} missed its popup");
+        }
+        ClickIcon(0x202, true);  // WM_LBUTTONUP reaches the product's left-click callback.
+        ClickIcon(0x202, false);
+        ClickIcon(0x205, true);  // WM_RBUTTONUP opens the WinForms-owned context menu.
+        Key(menu, Keys.Escape, () => !menu.Visible);
         var changeCount = 0;
         refresh();
         var priorGdi = GetGuiResources(process.Handle, 0);
@@ -159,7 +197,11 @@ internal static class Program
         Require(records.SequenceEqual(new[] {"usage","notch","settings","updates","quit"}), "Wrong command order");
         Require(!notify.Visible && menu.IsDisposed, "Quit did not unregister/dispose the tray");
         tray.Dispose(); state(); refresh(); show(position);
+        int removed = Shell_NotifyIconGetRect(in shellId, out _);
+        if (hasTaskbar)
+            PumpUntil(() => (removed = Shell_NotifyIconGetRect(in shellId, out _)) != 0, "The taskbar still reports the disposed icon.");
         Console.WriteLine(JsonSerializer.Serialize(new {commands, frames, iconPixels, records, closedByKeyboard=true,
-            disposed=menu.IsDisposed, changeCount, createUs, createBytes, refreshUs, refreshBytes, priorGdi, afterGdi}));
+            disposed=menu.IsDisposed, iconClicks=3, hasTaskbar, shellRegistered=shellResult == 0, shellRemoved=removed != 0,
+            shellResult, removed, changeCount, createUs, createBytes, refreshUs, refreshBytes, priorGdi, afterGdi}));
     }
 }

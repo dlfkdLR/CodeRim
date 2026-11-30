@@ -56,7 +56,7 @@ def main():
                         directory.mkdir(exist_ok=True)
                         cmd.append(directory.resolve())
                     data = json.loads(run(cmd, f"{side}-{i}", sandbox))
-                    observed = {k: data[k] for k in ("commands", "frames", "iconPixels", "records", "closedByKeyboard", "disposed")}
+                    observed = {k: data[k] for k in ("commands", "frames", "iconPixels", "records", "closedByKeyboard", "disposed", "iconClicks", "hasTaskbar", "shellRegistered", "shellRemoved")}
                     if expected is None:
                         expected = observed
                         (images / "public-observations.json").write_text(json.dumps(observed, indent=2))
@@ -69,7 +69,7 @@ def main():
                         raise ValueError("Unexpected count of changed icon handles")
                     if data["afterGdi"] > data["priorGdi"] + 4:
                         raise ValueError("Repeated icon refresh accumulated GDI objects")
-                    samples[side].append({k: data[k] for k in ("createUs", "createBytes", "refreshUs", "refreshBytes", "changeCount", "priorGdi", "afterGdi")})
+                    samples[side].append({k: data[k] for k in ("createUs", "createBytes", "refreshUs", "refreshBytes", "changeCount", "priorGdi", "afterGdi", "shellResult", "removed")})
             report["observationsSha256"] = hashlib.sha256(json.dumps(expected, sort_keys=True).encode()).hexdigest()
             report["medians"] = {s: {k: statistics.median(r[k] for r in rows) for k in rows[0]} for s, rows in samples.items()}
             report.update(completed=True, stage="complete")
