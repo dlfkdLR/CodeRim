@@ -104,6 +104,23 @@ with private_fixture() as tmp:
         for cmd in ('usage', 'tokens', 'limits'):
             for fmt in ('json', 'text'):
                 compare('native root extension '+cmd+' '+fmt, [cmd, '--snapshot', extra, '--format', fmt], native_env, native_cases)
+        extended = copy.deepcopy(originals)
+        for node, key in [(extended, 'fixture-extension'),
+                          (extended['providers'][0], '作者.설정'),
+                          (extended['providers'][0]['limits'], 'display:title'),
+                          (extended['providers'][0]['limits']['windows'][0], 'rate/ⓦ')]:
+            node[key] = {'extra': 'SYNTHETIC_PRIVATE'}
+        punctuation = data / 'punctuated-fields.json'
+        punctuation.write_text(json.dumps(extended, ensure_ascii=False), encoding='utf8')
+        for cmd in ('usage', 'tokens', 'limits'):
+            for fmt in ('json', 'text'):
+                compare('native punctuated fields ' + cmd + ' ' + fmt,
+                        [cmd, '--snapshot', punctuation, '--format', fmt], native_env, native_cases)
+        alias = dict(originals, SchemaVersion=33)
+        alias_path = data / 'typed-extension'
+        alias_path.write_text(json.dumps(alias), encoding='utf8')
+        status, _, error = execute(candidate, ['usage', '--snapshot', alias_path], native_env)
+        assert status and b'compatibility component' in error
         # Account labels are private display metadata. The public CLI validates them
         # even for hidden/cached providers and omits them from every rendering.
         accounts = copy.deepcopy(originals)
@@ -215,8 +232,8 @@ with private_fixture() as tmp:
         for culture, zone in zones:
             display_env = dict(env, LC_ALL=culture + '.UTF-8', TZ=zone) if culture else env
             compare(f'calendar {name} {culture}', ['usage', '--snapshot', path], display_env)
-    # An extension name containing punctuation exercises the managed stdin fallback.
-    round_trip['fixture-extension'] = True
+    # A case variant of a known property exercises the managed stdin fallback.
+    round_trip['SchemaVersion'] = 33
     check_round_trip(round_trip, data/'round-trip-typed-extension.json', 'typed binary64 export', values, cases)
     for mode in ('usage','tokens','limits'):
         for period in ('today','week','month','all-time'):
@@ -234,7 +251,7 @@ with private_fixture() as tmp:
         target=data/label;target.write_text(json.dumps(wire,ensure_ascii=False),encoding='utf8');return target
     unusual=[variant('extra',lambda v:v.update(unknown={'more':[1]})),
              variant('local-wall-clock', lambda v:v.update(generatedAt='2026-01-02T03:04:05')),
-             variant('typed-extension', lambda v:v.update({'fixture-extension': True})),
+             alias_path,
              variant('negative-zero-offset', lambda v:v.update(generatedAt='2026-01-02T03:04:05-00:00')),
              variant('bad-disabled',lambda v:v['providers'][4]['localUsage']['totals']['week'].update(cachedInputTokens=99999999)),
              variant('escaped',lambda v:v['providers'][0].update(name='é e\u0301 · 한글 😀 +<>&\'"\\')),
@@ -360,6 +377,7 @@ with private_fixture() as tmp:
         ('native-sparse-records',['usage','--snapshot',data/'sparse-records.json','--format','json']),
         ('native-local-wall-clock',['tokens','--snapshot',data/'local-wall-clock']),
         ('native-negative-zero-offset',['tokens','--snapshot',data/'negative-zero-offset']),
+        ('native-punctuated-fields',['tokens','--snapshot',punctuation]),
         ('typed-extension',['tokens','--snapshot',data/'typed-extension'])]:
         samples={m:[] for m in ['legacy','rust']}
         for pair in range(7):

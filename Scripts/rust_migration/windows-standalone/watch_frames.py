@@ -37,7 +37,7 @@ def compare_watch_frames(legacy, native, snapshot, env, interrupt):
         changed = json.loads(watched.read_bytes())
         changed["providers"][0]["name"] = "Synthetic replaced frame"
         changed["generatedAt"] = "2026-01-02T03:04:05-00:00"
-        changed["fixture-extension"] = {"compatibility": True}
+        changed["SchemaVersion"] = 33
         replacement.write_bytes(b"\xfe\xff" + json.dumps(changed).encode("utf-16-be"))
         frames = [subprocess.check_output([exe, "tokens", "--snapshot", path], env=env, timeout=20)
                   for path in (watched, replacement)]

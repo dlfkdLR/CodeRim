@@ -69,7 +69,7 @@ def compare(public, full, companion, temp, pairs):
 
     snapshot = temp / "typed-extension.json"
     snapshot.write_text(json.dumps({"schemaVersion": 1, "generatedAt": "2026-01-02T03:04:05-00:00",
-                                    "providers": [], "fixture-extension": True}), encoding="utf-8")
+                                    "providers": [], "SchemaVersion": 33}), encoding="utf-8")
     cases = {"snapshot": (["usage", "--snapshot", str(snapshot), "--format", "json"], b""),
              "hook": (["claude-status"], b'{"rate_limits":{"five_hour":{"used_percentage":53}}}')}
     result = {}
