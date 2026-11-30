@@ -24,6 +24,8 @@ The macOS usage dashboard now reads period totals in one prepared SQLite scan. S
 
 The Windows candidate uses the same bounded token JSON decoder on eligible records. .NET preserves timestamp parsing, the input rejection behavior and the fallback parser. Its retained-event aggregation crosses the native boundary once per batch and uses the same local date boundaries. The migration targets official sign-in, explicitly supplied API keys and CodeRim-owned account storage.
 
+The macOS local usage importer reads verified Codex and Claude files through a Rust stream. The stream owns its bounded file buffer, complete record positions, authenticated byte ranges, oversized-record quarantine, and line or event commit thresholds. The collector verifies the source generation and awaits the existing ledger and SQLite transaction. [Source stream verification](verification/2026-11-30/macos-source-import-stream.json)
+
 ## Rendering and system interfaces
 
 | Option | What it provides | CodeRim decision |

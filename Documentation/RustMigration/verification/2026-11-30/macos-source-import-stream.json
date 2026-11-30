@@ -1,0 +1,365 @@
+{
+  "scope": "Bounded local Codex and Claude source ingestion from an already-verified macOS file descriptor through complete rows, stable byte positions, quarantine and commit checkpoints.",
+  "published": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "f1de3fdc",
+  "product": "1c9e05d79365dd94085294bf20549c37460eceac",
+  "verification": "578e3a3a8b7a86b67a6517995268acef2f7f360c",
+  "build": "Universal ad-hoc package from Scripts/build_release.sh using the normal Rust accounting archive. Both executable slices contained cr_read_source_stream and cr_next_source_step.",
+  "behavior": "The Rust stream reads up to 256 KiB into its own buffer. It retains unfinished records, coalesces authenticated bytes through a commit or read boundary, and quarantines an unfinished record longer than 1 MiB. Complete Codex rows pass the shared marker selector. Claude rows retain original bytes. The Swift actor owns the file generation, clock, cancellation, CryptoKit state, ledger and SQLite commit task. A selected row is copied before crossing an await. Database commits occur after 1,000 completed lines or 256 accumulated events, plus the final checkpoint.",
+  "productChecks": {
+    "rustBridgePassed": 85,
+    "rustClippy": "passed with warnings denied",
+    "swiftPassed": 70,
+    "swiftSkipped": 1,
+    "swiftSkip": "Independent Claude projection requires a local external validation directory.",
+    "stress": "10,000 and 100,000 synthetic import events.",
+    "scope": "Importer/database/Claude suites include live rewrites during final and intermediate commits, append while reading, read budget and oversized partial-accounting recovery."
+  },
+  "differential": {
+    "arm64": {
+      "passes": 296,
+      "intermediateAndFinalCommits": 1861,
+      "semanticSha256": "c8398a00abab5845f84b7676611ae6792f9f258bf1cf99445d3ebaaa043e2466"
+    },
+    "x86_64": {
+      "passes": 296,
+      "intermediateAndFinalCommits": 1861,
+      "semanticSha256": "c8398a00abab5845f84b7676611ae6792f9f258bf1cf99445d3ebaaa043e2466"
+    }
+  },
+  "differentialMethod": "The driver compiles the actual product loop from all three revisions, keeps real file-descriptor reads and observes every row digest, file position, committed byte digest, pending count, evidence, skipping and stop flag. Scripted event accumulation and commit snapshots isolate stream behavior from pricing or SQLite overhead.",
+  "independentReview": {
+    "sha256": "1fea9811123f526ea99f682304e339f195a0ad55f13e2c5a75a1945d5d798ade",
+    "inputs": 914,
+    "appendCases": 206,
+    "savePoints": 1097,
+    "prefixHashes": 1097,
+    "io": {
+      "scope": "macOS arm64 Rust reader C ABI. An invalid file descriptor returns an I/O error before the first read and after each drained block. A second read cannot overwrite outstanding rows. Resuming through the correct descriptor yielded exact prefix hashes in all checkpoint outputs. No database calls are made by this driver.",
+      "completeBytes": 327680,
+      "fileBytes": 327685,
+      "intermediateCommits": 32,
+      "chunkEnds": 2,
+      "committedPrefixSha256": "f545469dec1103222ce059053870806e11bb8ed36d9ba866a49c83f2c7afc1cb"
+    },
+    "result": "All six hosts returned identical complete JSON, including row digest, order, offsets, pending count, quality, evidence and budget state.",
+    "productionCommitReview": "The candidate extracts commitSourceBatch. Compared the called operations and arguments with the previous two inline commit paths. The fingerprint is checked before database.commit, which receives events, checkpoint, expected epoch/state, excluded keys, partial evidence and normalization state. Pending events and evidence are cleared only after the awaited database call succeeds. Driver saves are in memory; this check did not inject a SQLite transaction failure."
+  },
+  "packagedApp": {
+    "identity": {
+      "reference": {
+        "id": "dev.codexmeter.CodexMeter",
+        "version": "2.1.41",
+        "build": "20141",
+        "executableSha256": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64"
+      },
+      "candidate": {
+        "id": "dev.codexmeter.CodexMeter",
+        "version": "2.1.41",
+        "build": "20141",
+        "executableSha256": "84e13b4aa9312792e80ab969234b7f4351e960ccb584ac1c9865be88265b3f4e"
+      }
+    },
+    "v2141Reinstall": {
+      "stable": {
+        "events": 1,
+        "offsets": [
+          352
+        ],
+        "watermarks": [
+          100
+        ],
+        "integrity": "ok"
+      },
+      "upgrade": {
+        "events": 2,
+        "offsets": [
+          635
+        ],
+        "watermarks": [
+          125
+        ],
+        "integrity": "ok"
+      },
+      "rollback": {
+        "events": 3,
+        "offsets": [
+          917
+        ],
+        "watermarks": [
+          133
+        ],
+        "integrity": "ok"
+      },
+      "restoredAndReplayed": {
+        "events": 3,
+        "offsets": [
+          917
+        ],
+        "watermarks": [
+          133
+        ],
+        "integrity": "ok"
+      }
+    },
+    "partialAndOversizedReplay": {
+      "published": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+      "candidate": "84e13b4aa9312792e80ab969234b7f4351e960ccb584ac1c9865be88265b3f4e",
+      "publishedPartial": {
+        "offset": 17881,
+        "events": 1,
+        "eventSha256": "d78a09fcfca81fbfb292b0d208719b2ae0ca9a4ce5467079697e685ad31cec58",
+        "watermark": 100,
+        "integrity": "ok",
+        "schema": 18
+      },
+      "candidateQuarantine": {
+        "offset": 1689797,
+        "events": 272,
+        "eventSha256": "bcd3f1b39bd119f2fc45fd2eaf40f38579ee0a4e9560a148f1f3e7839e564e4e",
+        "watermark": 390,
+        "integrity": "ok",
+        "schema": 18
+      },
+      "publishedResumed": {
+        "offset": 1690075,
+        "events": 273,
+        "eventSha256": "bd600eecd6f9ff3189a46123d93aad753a6ffdd76d9acd69fd077594c9a6c9ba",
+        "watermark": 395,
+        "integrity": "ok",
+        "schema": 18
+      },
+      "resumedTableDigests": {
+        "analytics_backfill_sources": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "app_metadata": "610c66ad815ce7036c26422bcc36dd2b1e435ee4a8ca6208667f3b0949970758",
+        "parsing_state": "7a072fe048349cb5f53df94225f2182390315f44419fad797e5bea838f8c8a0f",
+        "partial_evidence": "ef419fca03a97c797d833545148615ae469a4692f034bcdd97ce37f872f045ad",
+        "session_counters": "988ec9d92fc96964888a5667bdfc438c4b45c82a404f8a9104259eb66252cc06",
+        "session_metadata": "2228a1c66e22145e7078928c2c6cf17ff70326085150e8cb4454600d144083c0",
+        "usage_events": "101bb6c9b593ce1b5d80e3df0c3b1c5a955dcdf02d0701f942586471d46f3bcd"
+      },
+      "restoredAndReplayed-published": {
+        "offset": 1690075,
+        "events": 273,
+        "eventSha256": "bd600eecd6f9ff3189a46123d93aad753a6ffdd76d9acd69fd077594c9a6c9ba",
+        "watermark": 395,
+        "integrity": "ok",
+        "schema": 18
+      },
+      "restoredAndReplayed-candidate": {
+        "offset": 1690075,
+        "events": 273,
+        "eventSha256": "bd600eecd6f9ff3189a46123d93aad753a6ffdd76d9acd69fd077594c9a6c9ba",
+        "watermark": 395,
+        "integrity": "ok",
+        "schema": 18
+      },
+      "notes": "All table columns compared, except two wall-clock update timestamps and the timestamp of undated partial evidence, each validated separately. Synthetic file inode and fingerprint key retained across all replays. No personal profile, outbound network or external credentials."
+    },
+    "scope": "Real offline signed executables ran on Apple Silicon in disposable macOS homes. Both final replays restored the same pre-upgrade database and retained the source inode and fingerprint key."
+  },
+  "performance": {
+    "streamRuns": {
+      "sample": "Seven rotated process measurements, each opening and consuming the workload twelve times. Array values are wall milliseconds, user+system process CPU milliseconds, and peak process footprint in bytes. Elapsed time is affected by concurrent compilation and host scheduling.",
+      "medians": {
+        "arm64": {
+          "dense/codex": {
+            "public": [
+              1049.16175,
+              238.1909999999998,
+              4538896
+            ],
+            "previous": [
+              97.284625,
+              77.28499999999988,
+              4440592
+            ],
+            "candidate": [
+              105.096583,
+              75.08400000000002,
+              3899896
+            ]
+          },
+          "silent/codex": {
+            "public": [
+              8155.375666,
+              2105.6369999999993,
+              9896464
+            ],
+            "previous": [
+              453.029166,
+              132.18700000000118,
+              11338256
+            ],
+            "candidate": [
+              366.920625,
+              130.11900000000153,
+              5341712
+            ]
+          },
+          "silent/claude": {
+            "public": [
+              514.637125,
+              477.5750000000014,
+              10732048
+            ],
+            "previous": [
+              451.497167,
+              375.2820000000001,
+              10469904
+            ],
+            "candidate": [
+              335.114291,
+              318.9759999999995,
+              5325328
+            ]
+          },
+          "quarantined/claude": {
+            "public": [
+              111.397542,
+              109.06000000000083,
+              6423056
+            ],
+            "previous": [
+              22.718125,
+              20.454000000000192,
+              6537744
+            ],
+            "candidate": [
+              22.13425,
+              19.907999999996928,
+              3916304
+            ]
+          }
+        },
+        "x86_64": {
+          "dense/codex": {
+            "public": [
+              289.209333,
+              265.74899999999997,
+              6382696
+            ],
+            "previous": [
+              94.374125,
+              90.70800000000004,
+              5960784
+            ],
+            "candidate": [
+              97.889167,
+              91.04499999999999,
+              5342336
+            ]
+          },
+          "silent/codex": {
+            "public": [
+              2748.189125,
+              2588.3050000000003,
+              16434304
+            ],
+            "previous": [
+              336.218583,
+              297.52599999999927,
+              16844144
+            ],
+            "candidate": [
+              308.198125,
+              288.4870000000003,
+              8103136
+            ]
+          },
+          "silent/claude": {
+            "public": [
+              862.139,
+              812.1169999999993,
+              17224928
+            ],
+            "previous": [
+              711.293708,
+              651.8609999999984,
+              17470592
+            ],
+            "candidate": [
+              692.715958,
+              656.057000000001,
+              8283288
+            ]
+          },
+          "quarantined/claude": {
+            "public": [
+              239.725208,
+              227.40199999999678,
+              17749072
+            ],
+            "previous": [
+              74.401167,
+              70.79900000000072,
+              19035216
+            ],
+            "candidate": [
+              70.032375,
+              66.14700000000018,
+              11310088
+            ]
+          }
+        }
+      },
+      "interpretation": "Every tested median footprint fell against the immediate predecessor. Process CPU and elapsed results vary by data and architecture, including slightly higher Rosetta CPU for dense Codex and the silent Claude case."
+    },
+    "realApplication": {
+      "fixtureRows": 32001,
+      "events": 2000,
+      "bytes": 2913264,
+      "eventDigest": "0bf2406f1c2ffe251b73ccf42574e875c045d8753684814557ea252c512a4534",
+      "medians": {
+        "published": {
+          "medianWallMs": 476.261,
+          "medianProcessCpuMs": 503.798
+        },
+        "priorPackage": {
+          "medianWallMs": 318.307,
+          "medianProcessCpuMs": 172.749
+        },
+        "candidate": {
+          "medianWallMs": 315.757,
+          "medianProcessCpuMs": 178.536
+        }
+      },
+      "method": "Application launch through SQLite expected state and process exit, 150ms polling. Child process CPU time from RUSAGE_CHILDREN. New sandbox home and source per run. macOS arm64 only.",
+      "priorPackage": "The previously built SQLite transaction validation package includes an earlier selection of migration changes. These application-level timings include the rest of the program and cannot isolate the new stream."
+    }
+  },
+  "harness": {
+    "run": "run-b681e185c6f0458aa217eadec96dd571",
+    "packetDigest": "3612118286d1a0ed62129d26cb56e5628a14b1b17e105847bc600c33b2b37926",
+    "workerStatus": "PASS",
+    "scopeViolations": [],
+    "decision": "INCONCLUSIVE",
+    "limitations": "The root adapter has no repository test command. Independent findings are retained here. Operator import requires an interactive terminal."
+  },
+  "limits": [
+    "Native Apple Silicon and Rosetta drivers were run locally. A physical Intel machine was unavailable.",
+    "Battery, idle CPU, UI pixels, network performance, real account data, release signing and notarization are outside this scanner check.",
+    "A separate integration audit corrected the stored SQL text of the Claude exclusions table in commit 99ea2df1. This source-stream worktree predates that integration fix."
+  ],
+  "artifactSha256": {
+    "product.patch": "55c3c2af9fb3dd05e3f187cbe80acfd4d32696cfd3993e8b006e0579392aed73",
+    "packet.json": "c0c942464a620614c3efdcbd93e8509496f26ab63d22ce3198067fa554255781",
+    "independent-native.json": "1fea9811123f526ea99f682304e339f195a0ad55f13e2c5a75a1945d5d798ade",
+    "native.log": "e918795f41f907a360b6bf5b2030387b7d48dc2b4df4bcbce9ec1e2efe0b63bc",
+    "clippy.log": "f40cf683f0a8b7767372b788faeb40bf28031e0747cee2344c7c53c0893dc839",
+    "rust.log": "a693cd372cd7ad60e6bd7813d06b5e0d1dadac202fc76a5c6f364df42dfac5b0",
+    "arm64-parity.json": "25ba8db8ff2eceebde52eff05dd8aec824784816d084f8ce867989f1f1fa01ad",
+    "x86_64-parity.json": "25ba8db8ff2eceebde52eff05dd8aec824784816d084f8ce867989f1f1fa01ad",
+    "arm64-bench.json": "8dfcb43a94a0cf8fe483a1737d51c37ad578dbfacd001963af3d9c448f9b9b26",
+    "x86_64-bench.json": "a8f2b5410522fce7cbfd680d3c9a832a82e8c845bb047d1072b838c16c0ff502",
+    "arm64-long-bench.json": "a0657d3dd63329358a7256490705b82bdd824649af28fdff1af7b478e3160fbd",
+    "x86_64-long-bench.json": "eeb2827865784e969a220de3f701612ccd8e43929e37f82d8794f7ed6bdd5be1",
+    "long-bench-module.py": "90505cba62be75e78390a2d282e96e7f97e5babc21763bfd25dbc3895a5a1cab",
+    "rollback.json": "2d791f3d3e5af10456d591f24d2e76eea01245aa790afecf84351f4b827c50ec",
+    "app-stream.py": "8c0ba16f5f1080e4eb9945bfb1d268d6c704457213684a200e33576a25ede566",
+    "app-stream.json": "303927e5cc7756d1c4ea8513bdcbf01964bb093cb8db5240c94fae418391c8ff",
+    "app-throughput.py": "a642675b1614a21fa8537e72d4e62620be6434d2fbff2e20635b2f2f516f2d91",
+    "app-throughput.json": "9a6d4ebd44f3b1a66d98016f5f5ddd16f6284378970028e96e9ba53b4cca3fec",
+    "gate.json": "59e2a0bc8018ef8584ae36bcf27e3e30495c8279f50867f8f57c1e190cd1b7ef"
+  }
+}
