@@ -1,0 +1,496 @@
+{
+  "published": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "predecessor": "e2b2d4ac79110cc624647f4a9fa3f2f0670cffa8",
+  "product": [
+    "aaad5a281c90add20611a0e00331a74f895f03b4",
+    "05450bdc865847a3e2f3092bae7e0354398a8da2"
+  ],
+  "testCommits": [
+    "2b1b0658a2228f10e41bfbb555cc2f15e0fac121",
+    "a80d56cccb5dcad8b147a8f8115d36b86acb5112",
+    "ccfee2f2908aa418711542fa4ef18b7269307ab3"
+  ],
+  "scope": "Search results in Show in Island from the paired dashboard or settings, and in Manage providers. Rust compares display name then ID with Darwin CoreFoundation native locale and canonical matching and returns the original row positions. Each view uses the same projection for empty state, rows and count. The existing selection binding, App Intent, Live Activity and WidgetKit presentation are retained.",
+  "storedData": "Read-only presentation. No preference, disk schema, relay request or migration of old data. Saved unavailable options and duplicate IDs keep their existing positions.",
+  "intentionalChange": "On macOS the published Swift String predicate raised a UTF-16 index exception for an unusual restored search query containing a NUL. This was observed with the published source in a native driver. The candidate directly requests a Boolean from CoreFoundation. Older mobile archives use the NSString Boolean API for NUL queries. The public app was not driven through the exception scenario. Candidate-only restored-input checks compare safe results and original row order.",
+  "qa": {
+    "native": {
+      "arches": [
+        "macOS arm64",
+        "macOS x86_64 under Rosetta"
+      ],
+      "locales": [
+        "en_US",
+        "ko_KR",
+        "tr_TR",
+        "az_AZ",
+        "lt_LT",
+        "de_DE",
+        "sv_SE",
+        "ja_JP",
+        "zh_TW",
+        "hu_HU",
+        "es_ES",
+        "ar_EG"
+      ],
+      "queriesPerLocale": 414,
+      "optionsPerQuery": 192,
+      "publicEquivalence": "Each complete sequence of option values (ID, display name, metadata and duplicates) compared equal to the two published list predicates.",
+      "restored": "Eight restored and ordinary search cases per architecture in both source and external-archive modes, with identical result ordinals in the current locale."
+    },
+    "rustBridgeTests": 91,
+    "simulator": "Local iPhone 17 Pro, iOS 26.5 (23F77), native arm64. XCTest drove selection, deselection, search, keyboard, empty lists, missing results, persisted selection and dismissal.",
+    "account": "Only the app-owned --ui-settings synthetic catalogue and an in-process preview transport. No pairing, remote APNs or real device account.",
+    "functionalCandidate": {
+      "result": "Passed",
+      "passedTests": 50,
+      "failedTests": 0,
+      "skippedTests": 0
+    },
+    "traits": {
+      "public": {
+        "result": "Passed",
+        "passedTests": 1,
+        "failedTests": 0
+      },
+      "candidate": {
+        "result": "Passed",
+        "passedTests": 2,
+        "failedTests": 0
+      }
+    },
+    "publicAndCandidateSettledPixels": {
+      "settled-no-provider": {
+        "different": 1186,
+        "top160": 1186,
+        "width": 1206,
+        "bounds": [
+          168,
+          79,
+          276,
+          116
+        ],
+        "belowStatus": 0,
+        "height": 2622
+      },
+      "settled-provider-match": {
+        "different": 1629,
+        "width": 1206,
+        "belowStatus": 0,
+        "height": 2622,
+        "top160": 1629,
+        "bounds": [
+          168,
+          79,
+          276,
+          116
+        ]
+      },
+      "settled-provider-list": {
+        "top160": 1629,
+        "belowStatus": 0,
+        "height": 2622,
+        "different": 1629,
+        "bounds": [
+          168,
+          79,
+          276,
+          116
+        ],
+        "width": 1206
+      }
+    },
+    "previousAndCandidateSettledPixels": {
+      "settled-no-provider": {
+        "belowStatus": 0,
+        "width": 1206,
+        "bounds": [
+          168,
+          79,
+          276,
+          116
+        ],
+        "height": 2622,
+        "top160": 1171,
+        "different": 1171
+      },
+      "settled-provider-match": {
+        "belowStatus": 0,
+        "bounds": [
+          169,
+          79,
+          275,
+          116
+        ],
+        "width": 1206,
+        "different": 1327,
+        "height": 2622,
+        "top160": 1327
+      },
+      "settled-provider-list": {
+        "width": 1206,
+        "belowStatus": 53325,
+        "bounds": [
+          0,
+          79,
+          275,
+          553
+        ],
+        "top160": 1327,
+        "different": 54652,
+        "height": 2622
+      }
+    },
+    "measurement": "Images are complete UIKit screenshots decoded in sRGB. belowStatus measures all rows below the first 160 device pixels; different includes the status bar. In the immediate control, the initial list showed a variation in the upper-left region whose cause was not established, while the settled published and candidate app pixels matched in all three states.",
+    "screenshots": {
+      "ios-provider-search-published.png": "ef598793c45ccbc19843b6e00b900526417a7506a04cff56d6f885f51dbc9dc7",
+      "ios-provider-search-candidate.png": "a1aac2ddf0a00251f208fd4e81180dd4e53ca1c7c50117114901227700c359d4"
+    }
+  },
+  "package": {
+    "swiftReleaseDevice": {
+      "previous": {
+        "bundleBytes": 4209572,
+        "searchSymbol": false,
+        "appBytes": 2890328,
+        "widgetBytes": 1249416
+      },
+      "source": {
+        "bundleBytes": 4208972,
+        "searchSymbol": true,
+        "appBytes": 2889728,
+        "widgetBytes": 1249416
+      },
+      "external": {
+        "bundleBytes": 4176308,
+        "searchSymbol": false,
+        "appBytes": 2858440,
+        "widgetBytes": 1248040
+      }
+    },
+    "frameworksAdded": [
+      "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation"
+    ],
+    "verification": "Unsigned generic iPhoneOS arm64 Release app plus embedded extension. The normal source app exposes cr_mobile_search_providers; the old externally supplied archive links and uses the Swift/NSString compatibility branch. Static library and app symbols were inspected. No physical iPhone installation or hardware energy result."
+  },
+  "nativeProjection": {
+    "arm64": {
+      "4": {
+        "single": 753,
+        "show": 1340,
+        "settings": 2116,
+        "rust": 203
+      },
+      "82": {
+        "single": 11599,
+        "show": 24573,
+        "settings": 35432,
+        "rust": 3278
+      },
+      "100": {
+        "single": 14096,
+        "show": 26146,
+        "settings": 40347,
+        "rust": 4206
+      }
+    },
+    "intel": {
+      "4": {
+        "single": 1368,
+        "show": 3242,
+        "settings": 4939,
+        "rust": 746
+      },
+      "82": {
+        "single": 24919,
+        "show": 51495,
+        "settings": 76599,
+        "rust": 6117
+      },
+      "100": {
+        "single": 30006,
+        "show": 59569,
+        "settings": 86293,
+        "rust": 6714
+      }
+    },
+    "units": "Median process microseconds for 81 mixed searches. Nine rotated samples. single is one published filtering pass, show uses both released show-list evaluations, and settings includes all three released settings evaluations. rust uses one source-built projection for all values."
+  },
+  "simulatorApplication": {
+    "debugXCTest": {
+      "public": {
+        "Clock Monotonic Time": {
+          "median": 1.692697,
+          "unit": "s",
+          "range": [
+            1.558633901,
+            2.0545240220000003
+          ],
+          "n": 7
+        },
+        "CPU Cycles (mobile)": {
+          "median": 1160537.45,
+          "unit": "kC",
+          "range": [
+            1032915.075,
+            1944464.435
+          ],
+          "n": 7
+        },
+        "CPU Instructions Retired (mobile)": {
+          "median": 1779989.694,
+          "unit": "kI",
+          "range": [
+            1655059.407,
+            3417117.964
+          ],
+          "n": 7
+        },
+        "CPU Time (mobile)": {
+          "median": 0.297276,
+          "unit": "s",
+          "range": [
+            0.25166972600000004,
+            0.510452911
+          ],
+          "n": 7
+        }
+      },
+      "previous": {
+        "Clock Monotonic Time": {
+          "median": 1.538881,
+          "unit": "s",
+          "range": [
+            1.528992869,
+            1.60802656
+          ],
+          "n": 7
+        },
+        "CPU Cycles (mobile)": {
+          "median": 1014753.758,
+          "unit": "kC",
+          "range": [
+            913689.423,
+            1111179.682
+          ],
+          "n": 7
+        },
+        "CPU Instructions Retired (mobile)": {
+          "median": 1806321.258,
+          "unit": "kI",
+          "range": [
+            1673722.765,
+            1808728.311
+          ],
+          "n": 7
+        },
+        "CPU Time (mobile)": {
+          "median": 0.245852,
+          "unit": "s",
+          "range": [
+            0.222489985,
+            0.28367953300000004
+          ],
+          "n": 7
+        }
+      },
+      "candidate": {
+        "Clock Monotonic Time": {
+          "median": 1.603965,
+          "unit": "s",
+          "range": [
+            1.5546569010000002,
+            1.8904512880000002
+          ],
+          "n": 7
+        },
+        "CPU Cycles (mobile)": {
+          "median": 1158948.361,
+          "unit": "kC",
+          "range": [
+            998344.188,
+            3021010.958
+          ],
+          "n": 7
+        },
+        "CPU Instructions Retired (mobile)": {
+          "median": 1731901.908,
+          "unit": "kI",
+          "range": [
+            1624477.173,
+            4486270.113
+          ],
+          "n": 7
+        },
+        "CPU Time (mobile)": {
+          "median": 0.309056,
+          "unit": "s",
+          "range": [
+            0.24198819100000002,
+            0.838518101
+          ],
+          "n": 7
+        }
+      }
+    },
+    "optimizedXCTest": {
+      "previous": {
+        "Clock Monotonic Time": {
+          "n": 14,
+          "unit": "s",
+          "first": 1.521544,
+          "second": 1.522802,
+          "combinedMedian": 1.522173
+        },
+        "CPU Cycles (mobile)": {
+          "n": 14,
+          "unit": "kC",
+          "first": 919808.151,
+          "second": 886645.746,
+          "combinedMedian": 914239.7945
+        },
+        "CPU Instructions Retired (mobile)": {
+          "n": 14,
+          "unit": "kI",
+          "first": 1763135.823,
+          "second": 1762050.503,
+          "combinedMedian": 1762065.096
+        },
+        "CPU Time (mobile)": {
+          "n": 14,
+          "unit": "s",
+          "first": 0.224623,
+          "second": 0.226529,
+          "combinedMedian": 0.225576
+        }
+      },
+      "candidate": {
+        "Clock Monotonic Time": {
+          "n": 14,
+          "unit": "s",
+          "first": 1.571956,
+          "second": 1.51073,
+          "combinedMedian": 1.526243
+        },
+        "CPU Cycles (mobile)": {
+          "n": 14,
+          "unit": "kC",
+          "first": 984472.44,
+          "second": 862817.54,
+          "combinedMedian": 876672.72
+        },
+        "CPU Instructions Retired (mobile)": {
+          "n": 14,
+          "unit": "kI",
+          "first": 1734009.596,
+          "second": 1717818.434,
+          "combinedMedian": 1718067.835
+        },
+        "CPU Time (mobile)": {
+          "n": 14,
+          "unit": "s",
+          "first": 0.241544,
+          "second": 0.210728,
+          "combinedMedian": 0.223403
+        }
+      }
+    },
+    "measurement": "XCTCPUMetric(application:) and XCTClockMetric while typing Service 80 and awaiting the accessibility result. Seven measurements per run; system keyboard, automation runner and work outside the app process are excluded from CPU. Debug builds used the synthetic paired fixture. Optimized Release builds used the same synthetic fixture enabled with DEBUG, testability and arm64 simulator, with no changes to app source. Each optimized side ran twice in candidate, previous, previous, candidate order.",
+    "optimizedPublished": {
+      "Clock Monotonic Time": {
+        "median": 1.537267,
+        "unit": "s",
+        "range": [
+          1.520477128,
+          1.619027393
+        ],
+        "n": 7
+      },
+      "CPU Cycles (mobile)": {
+        "median": 866153.882,
+        "unit": "kC",
+        "range": [
+          815880.014,
+          899981.742
+        ],
+        "n": 7
+      },
+      "CPU Instructions Retired (mobile)": {
+        "median": 1739401.273,
+        "unit": "kI",
+        "range": [
+          1702674.387,
+          1744353.569
+        ],
+        "n": 7
+      },
+      "CPU Time (mobile)": {
+        "median": 0.233241,
+        "unit": "s",
+        "range": [
+          0.213625211,
+          0.24843224300000002
+        ],
+        "n": 7
+      }
+    },
+    "footprint": {
+      "opt-previous-2": {
+        "samples": 87,
+        "medianBytes": 77695304,
+        "maximumBytes": 78563656
+      },
+      "opt-candidate-2": {
+        "samples": 89,
+        "medianBytes": 77777248,
+        "maximumBytes": 78989664
+      }
+    },
+    "footprintMethod": "Darwin proc_pid_rusage physical footprint sampled approximately every 0.4 seconds from the synthetic simulator app PID in the second complete run of each optimized build. This includes the surrounding screen and XCTest interaction, not just the temporary search buffer.",
+    "verdict": "The isolated provider-list projection used less CPU than even one released Swift filtering pass. Whole-app search CPU changed direction when reversing run order. Its elapsed medians remained close. Retired instructions were lower in both optimized candidate groups. Application-wide CPU and latency improvement remains inconclusive. No persistent search cache is introduced; the temporary names and IDs live only for a nonempty query evaluation.",
+    "power": "Hardware battery and energy consumption were not measured."
+  },
+  "independent": {
+    "receiptSha256": "8400367e2f351af465e60291b2ed6325cac8c83bd07d003bd15805331b3d6e7c",
+    "method": "Distinct synthetic fixtures compared both released mobile SwiftUI predicates with candidate Rust and older-archive fallback. SIX Darwin current locales and native arm64 / translated x86_64. Byte-identical ordered source ordinals preserve repeated IDs, names and canonically equivalent spellings.",
+    "abi": {
+      "arm64": "6 calls, order and canaries passed",
+      "x86_64": "6 calls, order and canaries passed"
+    },
+    "limits": "No iPhone simulator or physical screen capture in this independent run. The repaired case used candidate and compatibility code only. Product-wide performance and power were not measured here.",
+    "normalQueriesPerArchitectureAndLocale": 608,
+    "normalOptionEvaluationsPerArchitectureAndLocale": 24700,
+    "restoredCasesPerArchitectureAndLocale": 5
+  },
+  "formal": {
+    "run": "run-0baf75171f044e87a3be90bf9254e066",
+    "decision": "INCONCLUSIVE",
+    "missingEvidence": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ],
+    "packet": "c595d5a4b296f80716425687926437145cdc5a65eaf2c0b5b81ac30b9dbb76cc",
+    "detail": "This native XCTest/Cargo workflow is unsupported by the whole-repository harness adapter. The dependent direct builds and test artifacts are kept separately. The source-bound independent receipt was not imported with operator TTY attestation."
+  },
+  "rawDigests": {
+    "final-packet.json": "04e3e7ad77d9f3f1bc7bd6c4923c6c003b2ef03246ceef3c130cb2869e90a4b4",
+    "gate.json": "7ba87d214e1c8ccbb97e21ed5d5c8021a778f26ecaf4107b58af4822d53f4594",
+    "device-bundles.json": "d2ce63208c50b1fcc3a2032b992839c319d283af24bb1c1e1aa0bc590c0c02cf",
+    "settled-pixels.json": "2ba5a9d189fced05f2c87d5be031203b5f0d4bd08711cd43ca124bf6995d1411",
+    "independent.json": "8400367e2f351af465e60291b2ed6325cac8c83bd07d003bd15805331b3d6e7c",
+    "functional-final.json": "bead634e4a7205d3c836df1c84b11470895a93e8663f0fac4a2ad723824e5234",
+    "traits-candidate-summary.json": "2795a4eaebe35945b47a3814dbdef056f376c4c3a130b75272fc411e1ee2fc2c",
+    "traits-public-summary.json": "cd2629823fbf2f9826e71237d52d10634c9541cc370a301b27e21c19f0681d28",
+    "metrics-public.json": "e265184fd186a437149f8f293eb0e9e239cbbeb6dbe9c703039beee54d764494",
+    "metrics-previous.json": "7e811556c83842636656c3af7b0f537a2c041cbf9d1a0e75e9e643e290d366bc",
+    "metrics-candidate.json": "1745f92a2be5421076858f21db1a9b7fc6363452901cf5f9fe24aa26d4ed6e46",
+    "opt-candidate-1.json": "38d70334f97de4eba40a197e4da89ebb72472be03267a25234213cc09259b759",
+    "opt-previous-1.json": "4d4b333b65f2b1fc3cd4b857c88b6c58a50bdded15f5bae1f1bea7ed022d1846",
+    "opt-previous-2.json": "948a94f1c42a804dc3a03328dd369fe4daf4f19732ff6072f5a0b5049950d0cc",
+    "opt-candidate-2.json": "09d0db91e131c9bf817587bd4cc23ebe72c27c8aa85976a99a12f807fd4a7c58",
+    "locales.json": "0e8f49cfc16ee190c5eca9fcddaaa8f1334691b733be5567642fa57219ef36ff",
+    "opt-public.json": "c685b2a5e1a2a269a26d666c62da3b046ae4121fa9811f499d7e551f345c1e82",
+    "optimized-footprint.jsonl": "6a4d694f85439a7c9d377eb1d2a4fd1ddc6382e6c93d2e29013055ad58dbacef"
+  }
+}
