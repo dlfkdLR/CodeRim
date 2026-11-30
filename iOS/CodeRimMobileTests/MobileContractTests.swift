@@ -240,7 +240,9 @@ private final class RelayResponseBoundaryProtocol: URLProtocol, @unchecked Senda
     static func catalogData(extended: Bool) throws -> Data {
         var disconnected = MobileActivityState.disconnected
         disconnected.updatedAt = 1_800_000_000
-        let state = try JSONEncoder().encode(disconnected)
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        let state = try encoder.encode(disconnected)
         let rows = (0..<80).map { i in
             #"{"id":"service-\#(i % 7)","name":"한글 Å \#(i)"}"#
         }.joined(separator: ",")
@@ -259,6 +261,15 @@ private final class RelayResponseBoundaryProtocol: URLProtocol, @unchecked Senda
                 let body = try Self.catalogData(extended: token == "Bearer extended-catalog")
                 client?.urlProtocol(self, didLoad: body.prefix(2103))
                 client?.urlProtocol(self, didLoad: body.dropFirst(2103))
+                client?.urlProtocolDidFinishLoading(self)
+                return
+            }
+            if let token, token.hasPrefix("Bearer clock-") {
+                let parts = token.dropFirst("Bearer clock-".count).split(separator: "-")
+                var data = String(decoding: try Self.catalogData(extended: false), as: UTF8.self)
+                data = data.replacingOccurrences(of: #""state":{"#, with: #""state":{"evaluatedAt":\#(parts[0]),"#)
+                data = data.replacingOccurrences(of: "한글 Å 0", with: String(parts[1]))
+                client?.urlProtocol(self, didLoad: Data(data.utf8))
                 client?.urlProtocolDidFinishLoading(self)
                 return
             }
@@ -298,6 +309,27 @@ extension MobileContractTests {
         } catch MobileRelayError.tooLarge {}
         let preferences: MobileOK = try await client.send("PUT", "/v1/preferences", token: "next", body: MobilePreferences())
         XCTAssertTrue(preferences.ok)
+    }
+
+    @MainActor
+    func testForegroundSnapshotClocksAndCatalogChangesOverTheSameConnection() async throws {
+        let client = try MobileRelayClient(endpoint: URL(string: "https://fixture.invalid")!,
+                                           protocolClasses: [RelayResponseBoundaryProtocol.self])
+        var saved: MobileSnapshotResponse?
+        for (index, seconds) in ["1804000000", "1804000000.001", "1804000000.02", "1804000001"].enumerated() {
+            let variant = index % 3 == 2 ? "changed" : "same"
+            let input = "clock-" + seconds + "-" + variant
+            var response: MobileSnapshotResponse = try await client.get("/v1/snapshot", token: input)
+            XCTAssertEqual(response.state.evaluatedAt?.bitPattern, Double(seconds)!.bitPattern)
+            XCTAssertEqual(response.availableProviders.first?.name, variant)
+            if index == 0 {
+                response.availableProviders.removeAll()
+                response.state.evaluatedAt = -10
+                saved = response
+            }
+        }
+        XCTAssertEqual(saved?.state.evaluatedAt, -10)
+        XCTAssertEqual(saved?.availableProviders.count, 0)
     }
 
     @MainActor

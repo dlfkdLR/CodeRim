@@ -377,6 +377,39 @@ mod tests {
     }
 
     #[test]
+    fn refreshed_clock_requires_an_unambiguous_field_and_exact_surrounding_bytes() {
+        let before = format!(
+            r#"{{"state":{{"evaluatedAt":12.01}},"notice":"{}"}}"#,
+            "x".repeat(512)
+        );
+        let span = refresh_span(before.as_bytes(), 12.01).unwrap();
+        let update = |after: &str| unsafe {
+            cr_mobile_refresh_clock(
+                before.as_ptr(),
+                before.len(),
+                span,
+                after.as_ptr(),
+                after.len(),
+            )
+        };
+        for millis in [0, 1, 10, 99, 100, 999] {
+            let number = format!("1804000000.{millis:03}");
+            let next = before.replace("12.01", &number);
+            assert_eq!(
+                update(&next).to_bits(),
+                number.parse::<f64>().unwrap().to_bits()
+            );
+        }
+        for replacement in ["01", "-0", "12e0", "1.", "0.1234", "0,1"] {
+            assert!(update(&before.replace("12.01", replacement)).is_nan());
+        }
+        assert!(update(&before.replace('x', "y")).is_nan());
+        assert!(refresh_span(before.replace("notice", "evaluatedAt").as_bytes(), 12.01).is_none());
+        assert!(refresh_span(before.replace("notice", r"not\u0069ce").as_bytes(), 12.01).is_none());
+        assert!(refresh_span(before.as_bytes(), 12.0).is_none());
+    }
+
+    #[test]
     fn owned_ranges_keep_duplicate_rows_and_the_original_utf8() {
         let input = document(r#","displayProviders":[{"id":"a","name":"b"}]"#);
         let plan = unsafe { cr_mobile_catalog_plan(input.as_ptr(), input.len()) };
