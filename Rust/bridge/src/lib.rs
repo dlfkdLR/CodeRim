@@ -73,6 +73,8 @@ mod ollama_local;
 #[cfg(target_os = "macos")]
 mod ollama_quota;
 #[cfg(target_os = "macos")]
+mod opencode_activity;
+#[cfg(target_os = "macos")]
 mod pricing;
 #[cfg(target_os = "macos")]
 mod provider_order;
@@ -108,8 +110,6 @@ mod sqlite_periods;
 mod sqlite_quality;
 #[cfg(target_os = "macos")]
 mod sqlite_schema_runtime;
-#[cfg(target_os = "macos")]
-mod opencode_activity;
 #[cfg(target_os = "macos")]
 mod sqlite_snapshot;
 #[cfg(target_os = "macos")]
