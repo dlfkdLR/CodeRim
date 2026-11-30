@@ -255,7 +255,9 @@ mod dates {
         (unsafe { SystemTimeToTzSpecificLocalTimeEx(zone, &utc, &mut local) } != 0).then_some(local)
     }
     fn local(ticks: i64) -> Option<Time> {
-        in_zone(ticks, &zone()?)
+        let local = in_zone(ticks, &zone()?)?;
+        // .NET clamps local display to its calendar range at the UTC limit.
+        (local.year <= 9999).then_some(local)
     }
     pub(super) fn wall_offset(ticks: i64) -> Option<i32> {
         zone()?.wall_offset(ticks)
@@ -388,6 +390,11 @@ pub fn local_parts(t: i64) -> Option<Local> {
         return None;
     }
     let t = unsafe { v.assume_init() };
+    // .NET represents only whole-minute offsets and years 1 through 9999.
+    // Its typed reader handles historical local mean time and boundary clamps.
+    if t.tm_gmtoff % 60 != 0 || !(1..=9999).contains(&(t.tm_year + 1900)) {
+        return None;
+    }
     Some(Local {
         year: t.tm_year + 1900,
         month: t.tm_mon + 1,
@@ -446,7 +453,7 @@ pub fn format_date(t: i64, locale: &Locale) -> Option<String> {
         let h = if t.hour % 12 == 0 { 12 } else { t.hour % 12 };
         Some(match locale.code.as_str() {
             "en-US" => format!(
-                "{}/{}/{} {}:{:02}\u{202f}{}",
+                "{}/{}/{:04} {}:{:02}\u{202f}{}",
                 t.month,
                 t.day,
                 t.year,
@@ -459,7 +466,7 @@ pub fn format_date(t: i64, locale: &Locale) -> Option<String> {
                 t.day, t.month, t.year, t.hour, t.minute
             ),
             "ko-KR" => format!(
-                "{}. {}. {}. {} {}:{:02}",
+                "{:04}. {}. {}. {} {}:{:02}",
                 t.year,
                 t.month,
                 t.day,
