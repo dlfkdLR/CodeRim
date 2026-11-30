@@ -385,7 +385,6 @@ jobs:
           python Scripts/rust_migration/windows-claude-events/check.py --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-claude-events.json"
           python Scripts/rust_migration/windows-scanner-sessions/check.py --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-scanner-sessions.json"
           python Scripts/rust_migration/windows-codex-attachments/check.py --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-codex-attachments.json"
-          python Scripts/rust_migration/windows-usage-merge/check.py --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-usage-merge.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: windows-${{ matrix.arch }}-scanner-sessions
@@ -393,7 +392,18 @@ jobs:
             windows-${{ matrix.arch }}-claude-events.json
             windows-${{ matrix.arch }}-scanner-sessions.json
             windows-${{ matrix.arch }}-codex-attachments.json
-            windows-${{ matrix.arch }}-usage-merge.json
+          if-no-files-found: error
+      - name: Compare fresh and cached usage scans with the release
+        id: scan_merge
+        if: ${{ !cancelled() && steps.windows_bridge.outcome == 'success' && steps.windows_oracle.outcome == 'success' }}
+        run: |
+          $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
+          python Scripts/rust_migration/windows-usage-merge/check.py --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-usage-merge.json"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() && steps.scan_merge.outcome == 'success' }}
+        with:
+          name: windows-${{ matrix.arch }}-usage-merge
+          path: windows-${{ matrix.arch }}-usage-merge.json
           if-no-files-found: error
       - name: Check out the previous Windows reverse transcript reader
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -462,6 +472,8 @@ jobs:
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
           python Scripts/rust_migration/windows_bench.py --library "$library" --workload aggregate --output "windows-${{ matrix.arch }}-aggregate.json"
       - name: Check out the prior native Windows tray
+        id: tray_startup_previous
+        if: ${{ !cancelled() && steps.windows_bridge.outcome == 'success' && steps.windows_oracle.outcome == 'success' }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: 070bc7cdd698149cf97e67b9ac97bb48f43eeaa4
@@ -469,6 +481,7 @@ jobs:
           persist-credentials: false
       - name: Compare fresh tray creation and first painted popup
         id: tray_startup
+        if: ${{ !cancelled() && steps.tray_startup_previous.outcome == 'success' }}
         run: |
           $previous = Join-Path $env:RUNNER_TEMP 'coderim-tray-startup-previous'
           cargo build --locked --manifest-path .migration-tray-startup-previous/Rust/Cargo.toml --target ${{ matrix.target }} --target-dir "$previous" --release -p coderim-accounting-bridge
