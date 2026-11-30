@@ -1,6 +1,7 @@
 """Compare the dashboard's read-only session and project name lookup against the public implementation."""
 import argparse
 import ctypes
+from contextlib import closing, contextmanager
 import hashlib
 import json
 import os
@@ -40,6 +41,12 @@ def digest(text):
 
 def db_bytes(path):
     return {p.name:sha(p.read_bytes()) for p in [path,Path(str(path)+'-wal')] if p.exists()}
+
+@contextmanager
+def database(path):
+    with closing(sqlite3.connect(path)) as connection, connection:
+        yield connection
+
 
 def check_native_keys():
     u16, u64, u8 = ctypes.c_uint16, ctypes.c_uint64, ctypes.c_uint8
@@ -109,7 +116,7 @@ with tempfile.TemporaryDirectory(prefix='coderim-analytics-labels-',dir=Path(tem
             assert values['public']['rows']==expected,(label,values['public'],expected)
         report['cases'][label]=values['candidate']
     state=work/'labels.sqlite';desktop=work/'desktop.sqlite'
-    with sqlite3.connect(state) as conn, sqlite3.connect(desktop) as local:
+    with database(state) as conn, database(desktop) as local:
         conn.execute('PRAGMA journal_mode=WAL')
         conn.execute(schema)
         conn.execute('CREATE TABLE projects(id TEXT,name TEXT)')
@@ -136,13 +143,13 @@ with tempfile.TemporaryDirectory(prefix='coderim-analytics-labels-',dir=Path(tem
         compare('ambiguous matched ID',state,[digest(first.lower())],[])
         compare('unmatched ambiguous sibling',state,[digest(second)],[[digest(second),'Desktop title','Local project']],desktop=desktop)
     over=work/'over.sqlite'
-    with sqlite3.connect(over) as db:
+    with database(over) as db:
         db.execute(schema);db.execute('INSERT INTO threads (id) VALUES(?)',(first,))
         db.executemany("INSERT INTO threads (id) VALUES('invalid')",( () for _ in range(50000)))
     compare('50001 rows discard earlier matches',over,[digest(first)],[])
     for size in [4,128,2048,8192]:
         source=work/f'size-{size}.sqlite'
-        with sqlite3.connect(source) as conn:
+        with database(source) as conn:
             conn.execute(schema)
             conn.executemany("INSERT INTO threads(id,title,cwd,archived) VALUES(?,?,?,?)",
                              ((thread_id(i),'Task '+str(i),'C:/Work/Project',i%2) for i in range(size)))
