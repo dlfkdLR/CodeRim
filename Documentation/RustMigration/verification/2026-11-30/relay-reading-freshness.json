@@ -1,0 +1,477 @@
+{
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "dfe1b10a16b7afdadd2c366cf4cb62993f05c61b",
+  "product": "83dbad12dd2cf4da9c6249e7de5b3a78713e24db",
+  "qa": "858e8a8a93ccf02c64a8e1dcb85f84b3b7f13cea",
+  "scope": "Ordinary MobileRelay HTTP snapshot reads and Live Activity update/alarm reads. The focused provider has zero, one or two windows on the production wire. Rust now computes desktop connection, expiry, projected stale state and the next reset or age deadline together. JS handles stored record shapes, builds public objects and issues SQLite and APNs operations. Reporting and retention formats are unchanged.",
+  "behavior": "Direct complete comparison of GET, desktop POST, failures, real SQLite rows, deadlines set using Durable Object storage, and mock APNs payloads and priorities, over the same local workerd runtime as v2.1.41. The known mismatched restored identity returns 401 pairing_required in both migration revisions, while publication returned 500 for this seed; its two identity fields and row remained intact. This follows the user-approved re-pairing rule.",
+  "counts": {
+    "scenarios": 20,
+    "http": 222,
+    "alarms": 168,
+    "mockPushes": 39,
+    "deadlineRequests": 172,
+    "policyHostEntries": 372,
+    "candidateReadWrite": [
+      4680,
+      150
+    ],
+    "allRowsEqualToPrevious": true,
+    "scenariosDetail": {
+      "empty": {
+        "steps": 12,
+        "mockPushes": 0,
+        "rowsReadWritten": [
+          48,
+          2
+        ]
+      },
+      "no report": {
+        "steps": 12,
+        "mockPushes": 0,
+        "rowsReadWritten": [
+          72,
+          2
+        ]
+      },
+      "ready": {
+        "steps": 24,
+        "mockPushes": 3,
+        "rowsReadWritten": [
+          310,
+          10
+        ]
+      },
+      "partial": {
+        "steps": 24,
+        "mockPushes": 3,
+        "rowsReadWritten": [
+          310,
+          10
+        ]
+      },
+      "zero reset": {
+        "steps": 24,
+        "mockPushes": 3,
+        "rowsReadWritten": [
+          310,
+          10
+        ]
+      },
+      "catalog": {
+        "steps": 24,
+        "mockPushes": 3,
+        "rowsReadWritten": [
+          310,
+          10
+        ]
+      },
+      "filtered 100": {
+        "steps": 24,
+        "mockPushes": 3,
+        "rowsReadWritten": [
+          310,
+          10
+        ]
+      },
+      "restored repeated preference": {
+        "steps": 24,
+        "mockPushes": 3,
+        "rowsReadWritten": [
+          310,
+          10
+        ]
+      },
+      "restored string preference": {
+        "steps": 24,
+        "mockPushes": 3,
+        "rowsReadWritten": [
+          310,
+          10
+        ]
+      },
+      "second desktop": {
+        "steps": 24,
+        "mockPushes": 3,
+        "rowsReadWritten": [
+          382,
+          10
+        ]
+      },
+      "legacy timestamp": {
+        "steps": 24,
+        "mockPushes": 3,
+        "rowsReadWritten": [
+          310,
+          10
+        ]
+      },
+      "long window": {
+        "steps": 24,
+        "mockPushes": 2,
+        "rowsReadWritten": [
+          307,
+          8
+        ]
+      },
+      "restored null heartbeat window": {
+        "steps": 24,
+        "mockPushes": 2,
+        "rowsReadWritten": [
+          307,
+          8
+        ]
+      },
+      "old three-reset reading": {
+        "steps": 24,
+        "mockPushes": 3,
+        "rowsReadWritten": [
+          310,
+          10
+        ]
+      },
+      "restored null reset entry": {
+        "steps": 12,
+        "mockPushes": 0,
+        "rowsReadWritten": [
+          72,
+          2
+        ]
+      },
+      "duplicate provider ID": {
+        "steps": 24,
+        "mockPushes": 3,
+        "rowsReadWritten": [
+          310,
+          10
+        ]
+      },
+      "untracked state": {
+        "steps": 24,
+        "mockPushes": 2,
+        "rowsReadWritten": [
+          307,
+          8
+        ]
+      },
+      "heartbeats": {
+        "steps": 7,
+        "mockPushes": 0,
+        "rowsReadWritten": [
+          48,
+          6
+        ]
+      },
+      "mismatched identity": {
+        "steps": 7,
+        "mockPushes": 0,
+        "rowsReadWritten": [
+          28,
+          2
+        ]
+      },
+      "rejected requests": {
+        "steps": 4,
+        "mockPushes": 0,
+        "rowsReadWritten": [
+          9,
+          2
+        ]
+      }
+    }
+  },
+  "costBaseline": {
+    "publishedReadyDayFirstReadAndAlarm": [
+      [
+        9,
+        2
+      ],
+      [
+        25,
+        2
+      ]
+    ],
+    "publishedReadyWarmReadAndAlarm": [
+      [
+        9,
+        0
+      ],
+      [
+        22,
+        0
+      ]
+    ],
+    "candidateReadyWarmReadAndAlarm": [
+      [
+        6,
+        0
+      ],
+      [
+        19,
+        0
+      ]
+    ],
+    "candidateHeartbeatReadWrite": [
+      [
+        9,
+        3
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        9,
+        1
+      ],
+      [
+        9,
+        1
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        9,
+        1
+      ]
+    ],
+    "zeroContentWrites": "The normal steady heartbeats do not write a row; first use and content differences have their original budget or storage effects."
+  },
+  "restore": {
+    "databaseReopens": 12,
+    "workerdProcesses": 18,
+    "sequences": [
+      [
+        "v2.1.41",
+        "v2.1.41",
+        "v2.1.41"
+      ],
+      [
+        "dfe1b10a",
+        "dfe1b10a",
+        "dfe1b10a"
+      ],
+      [
+        "candidate",
+        "candidate",
+        "candidate"
+      ],
+      [
+        "v2.1.41",
+        "candidate",
+        "v2.1.41"
+      ],
+      [
+        "dfe1b10a",
+        "candidate",
+        "dfe1b10a"
+      ],
+      [
+        "candidate",
+        "dfe1b10a",
+        "candidate"
+      ]
+    ],
+    "checks": "Each runtime shuts down and its actual SQLite file passes integrity_check. Raw device, view and activity rows are compared before the first normal HTTP request after reopening. Its recovery work and alarm then run and all three product versions are compared, including the stored alarm and mock push."
+  },
+  "policy": {
+    "count": 58080,
+    "changed": 22240,
+    "signed": 1208
+  },
+  "nodeTests": 105,
+  "bundle": {
+    "publishedKiB": 66.1,
+    "previousKiB": 105.81,
+    "candidateKiB": 108.88,
+    "publishedGzipKiB": 16.98,
+    "previousGzipKiB": 29.66,
+    "candidateGzipKiB": 30.53,
+    "wasmBefore": 8975,
+    "wasmAfter": 9411,
+    "wasmSha256": "6d48de722d8d8f935c89a93dffbc21045be0bc5273fee26a3dee41f32ee2c5e6",
+    "check": "Local Wrangler dry runs; release archive rebuild verified with pinned Rust 1.99.1."
+  },
+  "performance": {
+    "method": "Two fresh public/prior/candidate worker groups with reversed startup order, four retained pairs per group following a warmup. Each batch issued 64 ordinary HTTP requests or 24 Durable Object alarms. A macOS process counter sampled workerd CPU. Elapsed time includes the local instrumentation request. Idle includes a 400ms wait only. Measurements are local and workloads ran alongside other work on this Mac.",
+    "result": {
+      "health": {
+        "unit": "microseconds per complete request",
+        "medians": {
+          "v2.1.41": {
+            "cpu": 44.385,
+            "elapsed": 61.477
+          },
+          "candidate": {
+            "cpu": 38.006,
+            "elapsed": 50.368
+          },
+          "dfe1b10a": {
+            "cpu": 38.86,
+            "elapsed": 55.573
+          }
+        },
+        "pairedCandidateCpuHigherThanPrevious": 6,
+        "pairs": 8
+      },
+      "offline": {
+        "unit": "microseconds per complete request",
+        "medians": {
+          "v2.1.41": {
+            "cpu": 107.913,
+            "elapsed": 127.298
+          },
+          "candidate": {
+            "cpu": 88.357,
+            "elapsed": 109.063
+          },
+          "dfe1b10a": {
+            "cpu": 104.35,
+            "elapsed": 107.083
+          }
+        },
+        "pairedCandidateCpuHigherThanPrevious": 5,
+        "pairs": 8
+      },
+      "ready": {
+        "unit": "microseconds per complete request",
+        "medians": {
+          "v2.1.41": {
+            "cpu": 121.078,
+            "elapsed": 119.798
+          },
+          "candidate": {
+            "cpu": 91.611,
+            "elapsed": 128.195
+          },
+          "dfe1b10a": {
+            "cpu": 88.506,
+            "elapsed": 106.478
+          }
+        },
+        "pairedCandidateCpuHigherThanPrevious": 3,
+        "pairs": 8
+      },
+      "catalog": {
+        "unit": "microseconds per complete request",
+        "medians": {
+          "v2.1.41": {
+            "cpu": 236.696,
+            "elapsed": 359.57
+          },
+          "candidate": {
+            "cpu": 199.242,
+            "elapsed": 236.525
+          },
+          "dfe1b10a": {
+            "cpu": 183.787,
+            "elapsed": 259.788
+          }
+        },
+        "pairedCandidateCpuHigherThanPrevious": 4,
+        "pairs": 8
+      },
+      "filtered": {
+        "unit": "microseconds per complete request",
+        "medians": {
+          "v2.1.41": {
+            "cpu": 214.714,
+            "elapsed": 225.486
+          },
+          "candidate": {
+            "cpu": 160.305,
+            "elapsed": 179.158
+          },
+          "dfe1b10a": {
+            "cpu": 165.392,
+            "elapsed": 175.127
+          }
+        },
+        "pairedCandidateCpuHigherThanPrevious": 3,
+        "pairs": 8
+      },
+      "liveAlarm": {
+        "unit": "microseconds per complete request",
+        "medians": {
+          "v2.1.41": {
+            "cpu": 103.007,
+            "elapsed": 121.204
+          },
+          "candidate": {
+            "cpu": 84.517,
+            "elapsed": 111.793
+          },
+          "dfe1b10a": {
+            "cpu": 81.413,
+            "elapsed": 125.754
+          }
+        },
+        "pairedCandidateCpuHigherThanPrevious": 5,
+        "pairs": 8
+      },
+      "idle": {
+        "unit": "ms per 400 ms idle interval",
+        "medians": {
+          "v2.1.41": {
+            "cpu": 0.0,
+            "elapsed": 401.161
+          },
+          "candidate": {
+            "cpu": 0.0,
+            "elapsed": 400.658
+          },
+          "dfe1b10a": {
+            "cpu": 0.0,
+            "elapsed": 400.533
+          }
+        },
+        "pairedCandidateCpuHigherThanPrevious": 0,
+        "pairs": 8
+      }
+    },
+    "conclusion": "Database effects were equal to the immediate predecessor. Filtered 100-provider median CPU was lower in both final and supplementary samples. The single-provider, plain catalog and alarm results varied, including an increased unfiltered-catalog median in the final sample. The unmodified health control also varied. Broad CPU, memory, physical energy and production latency improvements are unproven."
+  },
+  "compatibility": "Existing deployments restart without schema changes. Native code preserves irregular expiry values, extra window arrays and existing errors when the typed bridge cannot process them. Signed zeros at the raw Wasm deadline boundary are covered.",
+  "independentReview": {
+    "independent-final.json": {
+      "sha256": "6bfa3f6ef8dc1e43d7e33f529fd4bda615d0009709ba9d5b23f1d1830732d9bc",
+      "scope": null
+    },
+    "independent-parent.json": {
+      "sha256": "d705ba1d39e43ece71e129c5d367062810b62258a9715abaa1e5207be51ba780",
+      "scope": null
+    }
+  },
+  "formalHarness": {
+    "decision": "INCONCLUSIVE",
+    "missingEvidence": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ],
+    "packetDigest": "df1ea055c880579a0605b93d88970f570399bbcf5b5b78d319cbfa416ecd0c54",
+    "note": "The project root snapshot contains the shared fixture. Its adapter could not invoke the nested MobileRelay test script. The direct runs and peer material are recorded separately."
+  },
+  "evidenceSha256": {
+    "packet-final.json": "c378542bfbfe4229f2579845abca40120d459f3641863f18e6e4b60c3a68d209",
+    "product-final.patch": "aa0ff465bc20fa3a7f42db110da22f22b727e1b50eb4e39631dbb1a4ff707ee6",
+    "checked-worker.json": "f91ca7a49570ec63402e6e566849af5b6c0e5103e8aad4b003e9c393f556d4a4",
+    "checked-reopen.json": "c1baf79b46d80dd2028aba170c033dfd46f4048d6c4c5a8966ce3d4e113e8457",
+    "policy.log": "5aa5f3ff026b0d6bbb021453f4f04e7db6e43eb3e690835e5f26ba9674dd9536",
+    "suite-final.log": "37c6b9ce6011a28e7f137c540e87a4191ac61a4b2eeb7840a29581640dc19665",
+    "timings-final.json": "ab2fbf5aa327361ebf67fafc18d7740b48d3a928b2d6a3f2c1367c8a44c944e2",
+    "filtered-reuse.json": "e0e8655ee877cf0130494b8d17dc752ab51a92d0ae213d8175ba5edf7d2b9847",
+    "filtered-initial.json": "d8cf89d87eccc8b3c9a93f4ef04906014370c863e333dac6d12375e97646d5f8",
+    "filter-cost.json": "f554a1970a83e98bc3cf0c0ee44dbee785a5fc0f12a6834e352a28367d3cfb9d",
+    "bundle-public.log": "e98f957d986da0bb90e65c0b25d93895754c0fa15cb4b2e9f1ab975060a19445",
+    "bundle-previous.log": "2e4687dafb00285f483fa237cc94f24e6dc8ae6ebb15e88e78c431d4228e29e9",
+    "bundle-candidate.log": "dd7cb9380cd9d6e8c2eadef7b11ca2e93d515e31a2dec34e624e30eb7b1d4b45",
+    "gate.json": "e9bd9eafd2256977bc85c4a9b20684a95bb9a70c7efd44afc10281bbc5a98669"
+  }
+}
