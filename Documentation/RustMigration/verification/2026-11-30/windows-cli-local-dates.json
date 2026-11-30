@@ -81,6 +81,59 @@
         "rawSha256": "fb04aea911ea2105de3fccb25ff2725d1de73c56dff71dc4d755c9586883e436"
       }
     },
-    "registryReference": "The first x64 and ARM64 runners generated 4,250 .NET reference rows each. Linking the QA-only zone enumerator failed with LNK2019 before comparison. The follow-up links advapi32 and records compared rows and differing offsets."
+    "registryReference": "The first x64 and ARM64 runners generated 4,250 .NET reference rows each. Linking the QA-only zone enumerator failed with LNK2019 before comparison. The follow-up links advapi32 and records compared rows and differing offsets.",
+    "regionalRuleComparison": {
+      "head": "0b608cad119c1fa0bed2150af9c0e29d0cdbd896",
+      "run": 46381769434,
+      "independentSha256": "ab879009a801f1fe0fafb539b197ab976dd2ea98e9bf70867954789ce03453bd",
+      "architectures": {
+        "x64": {
+          "archiveId": 15358214560,
+          "archiveDigest": "sha256:5f29da4d19dfaf2f64d5b351f89dfe4f189f07d6842ab6639da0d49486cc7082",
+          "runtime": "10.0.15",
+          "os": "Microsoft Windows NT 10.0.26100.0",
+          "zones": [
+            "UTC",
+            "Eastern Standard Time",
+            "Pacific Standard Time",
+            "GMT Standard Time",
+            "Lord Howe Standard Time",
+            "New Zealand Standard Time",
+            "Chatham Islands Standard Time",
+            "India Standard Time",
+            "Nepal Standard Time",
+            "Morocco Standard Time",
+            "Samoa Standard Time"
+          ],
+          "compared": 5500,
+          "differences": 0,
+          "ambiguous": 56,
+          "invalid": 48
+        },
+        "arm64": {
+          "archiveId": 15359290552,
+          "archiveDigest": "sha256:c6a5468ad6a907c44b62e7483357b3e0d2ea2d0b3b602414bd26c80b081415f9",
+          "runtime": "10.0.15",
+          "os": "Microsoft Windows NT 10.0.26200.0",
+          "zones": [
+            "UTC",
+            "Eastern Standard Time",
+            "Pacific Standard Time",
+            "GMT Standard Time",
+            "Lord Howe Standard Time",
+            "New Zealand Standard Time",
+            "Chatham Islands Standard Time",
+            "India Standard Time",
+            "Nepal Standard Time",
+            "Morocco Standard Time",
+            "Samoa Standard Time"
+          ],
+          "compared": 5500,
+          "differences": 0,
+          "ambiguous": 56,
+          "invalid": 48
+        }
+      }
+    }
   }
 }
