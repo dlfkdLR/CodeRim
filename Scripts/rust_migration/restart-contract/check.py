@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Observe update restart and a real AppKit termination veto in disposable signed bundles."""
 import argparse
+import base64
 import ctypes
 import json
 import os
@@ -23,21 +24,22 @@ SERVICE = Path("Sources/CodeRim/Services/UpdateService.swift")
 STABLE = "14c332b30fd35cd266b40a4f9384b4b065b63707"
 
 
-def build_driver(directory, source, frameworks, arch, rust):
+def build_driver(directory, source, frameworks, arch, rust, recovery=False):
     # Only lift visibility of the existing button callback for the QA executable.
     method = "private static func relaunch()"
-    if source.count(method) != 1:
+    if not recovery and source.count(method) != 1:
         raise RuntimeError("Could not identify the production Restart Now callback")
     directory.mkdir()
     service = directory / "UpdateService.swift"
-    service.write_text(source.replace(method, "static func relaunch()"))
+    service.write_text(source if recovery else source.replace(method, "static func relaunch()"))
+    main = HERE / "recovery/main.swift" if recovery else HERE / "main.swift"
     binary = directory / "Probe"
     flags = []
     if rust:
         triple = "aarch64-apple-darwin" if arch == "arm64" else "x86_64-apple-darwin"
         flags = ["-D", "CODERIM_RUST_ACCOUNTING", "-I", ROOT / "Rust/bridge/include", build_library(triple)]
     subprocess.run(["swiftc", "-O", "-target", arch + "-apple-macosx14.0", *flags, "-F", frameworks,
-                    "-Xlinker", "-rpath", "-Xlinker", frameworks, service, HERE / "main.swift",
+                    "-Xlinker", "-rpath", "-Xlinker", frameworks, service, main,
                     "-o", binary], check=True)
     return binary
 
@@ -157,6 +159,28 @@ def exercise(directory, label, driver, helper, arch, hold):
                 parent.wait(timeout=5)
 
 
+def check_recovery(work, source, frameworks, arch, rust):
+    """Start the real updater, replace the disposable app executable and dismiss the actual alert."""
+    root = work / ("recovery-candidate" if rust else "recovery-public")
+    driver = build_driver(root, source, frameworks, arch, rust, recovery=True)
+    app = root / "Recovery QA.app"
+    executable = app / "Contents/MacOS/Probe"
+    executable.parent.mkdir(parents=True)
+    shutil.copy2(driver, executable)
+    identifier = "dev.coderim.qa.recovery." + uuid.uuid4().hex
+    info = dict(CFBundleIdentifier=identifier, CFBundleName="CodeRim Recovery QA", CFBundleExecutable="Probe",
+                CFBundlePackageType="APPL", CFBundleVersion="1", CFBundleShortVersionString="1.0",
+                LSUIElement=True, SUFeedURL="https://127.0.0.1:9/fixture.xml",
+                SUPublicEDKey=base64.b64encode(bytes(range(32))).decode("ascii"),
+                SURequireSignedFeed=True, SUVerifyUpdateBeforeExtraction=True,
+                SUSignedFeedFailureExpirationInterval=0, SUEnableAutomaticChecks=False)
+    (app / "Contents/Info.plist").write_bytes(plistlib.dumps(info))
+    subprocess.run(["codesign", "--force", "--sign", "-", app], check=True)
+    env = {**os.environ, "CFFIXED_USER_HOME": str(root)}
+    output = subprocess.check_output([executable], env=env, timeout=45)
+    return json.loads(output)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--frameworks", type=Path, required=True, help="directory containing Sparkle.framework")
@@ -169,8 +193,13 @@ def main():
     released = subprocess.check_output(["git", "-C", ROOT, "show", f"{STABLE}:{SERVICE}"], text=True)
     with tempfile.TemporaryDirectory(prefix="coderim-restart-") as temp:
         work = Path(temp).resolve()
+        candidate = (ROOT / SERVICE).read_text()
+        public_alert = check_recovery(work, released, frameworks, args.arch, False)
+        candidate_alert = check_recovery(work, candidate, frameworks, args.arch, True)
+        if public_alert != candidate_alert:
+            raise RuntimeError("Update restart alert changed between released and candidate apps")
         legacy = build_driver(work / "original", released, frameworks, args.arch, False)
-        rust = build_driver(work / "rust-driver", (ROOT / SERVICE).read_text(), frameworks, args.arch, True)
+        rust = build_driver(work / "rust-driver", candidate, frameworks, args.arch, True)
         cases = [("published", legacy, None, .7), ("rust", rust, args.helper, .7),
                  ("rapid-exit", rust, args.helper, 0), ("rolled-back-bundle", rust, None, .7)]
         if args.veto_timeout:
@@ -183,7 +212,7 @@ def main():
                 row = {"case": label, "error": str(error) or type(error).__name__}
             results.append(row)
             print(json.dumps(row), flush=True)
-    args.output.write_text(json.dumps({"arch": args.arch, "results": results}, indent=2) + "\n")
+    args.output.write_text(json.dumps({"arch": args.arch, "results": results, "recoveryAlert": candidate_alert}, indent=2) + "\n")
     if any("error" in row for row in results):
         raise SystemExit("One or more production restart callbacks failed")
 
