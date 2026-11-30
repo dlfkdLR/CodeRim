@@ -1,0 +1,283 @@
+{
+  "stable": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "81129220b4328dca6c38040805dc273ca27cb6d8",
+  "product": "6ea213016344bdd87ef98613eeb8a9359fdf47d9",
+  "tests": "2fb30fbbd989c8a1eff95428156e1c7797367cdc",
+  "scope": "The standard UsageActivityScanner snapshot for local Codex and Claude traverses Darwin URLs in Rust, including package descendants. The original case-sensitive file extension, hidden-file behavior, size and inclusive timestamp cutoff decide eligibility. The host receives the original Foundation URL and metadata, retains the parser/cache and import ordering, and checks cancellation after discovery.",
+  "catalog": {
+    "states": 90,
+    "returned": 3849,
+    "digest": "d60bcae2667fe504a6c1c86d8647a67cb28b982569ede261dfcdd4f9ac05c4c4",
+    "versions": [
+      [
+        "arm64",
+        "public"
+      ],
+      [
+        "arm64",
+        "previous"
+      ],
+      [
+        "arm64",
+        "candidate"
+      ],
+      [
+        "x86_64",
+        "public"
+      ],
+      [
+        "x86_64",
+        "previous"
+      ],
+      [
+        "x86_64",
+        "candidate"
+      ]
+    ]
+  },
+  "snapshots": {
+    "states": 84,
+    "versions": [
+      [
+        "arm64",
+        "public"
+      ],
+      [
+        "arm64",
+        "previous"
+      ],
+      [
+        "arm64",
+        "candidate"
+      ],
+      [
+        "arm64",
+        "fallback"
+      ],
+      [
+        "x86_64",
+        "public"
+      ],
+      [
+        "x86_64",
+        "previous"
+      ],
+      [
+        "x86_64",
+        "candidate"
+      ],
+      [
+        "x86_64",
+        "fallback"
+      ]
+    ],
+    "digest": "fc86c75932529f43c8646175fdefd549560bab2a863ba9c31214dc158d5f214f"
+  },
+  "races": {
+    "synchronizedStages": 14,
+    "returnedRowsPerDriver": 550,
+    "states": "Replace a root, file, nested folder or metadata while each reader is paused on its own nth accepted URL. Both providers returned the same ordered values as the release."
+  },
+  "bounds": "The protected C consumers exercised 375 assertions and 336 metadata comparisons on each architecture, with nested callbacks and unchanged open descriptor count. The previous import collector retained 65 filesystem and 56,560 ordering cases per architecture.",
+  "performance": {
+    "method": "Eleven alternating-pair process CPU samples on the actual snapshot call; previous vs candidate at fixed synthetic roots. Measurements include the existing parser and cache.",
+    "rows": [
+      {
+        "arch": "arm64",
+        "case": "empty",
+        "total": 0,
+        "accepted": 0,
+        "pairs": 11,
+        "ratio": 1.0137614678899083,
+        "medianUs": [
+          112.0,
+          113.5
+        ]
+      },
+      {
+        "arch": "x86_64",
+        "case": "empty",
+        "total": 0,
+        "accepted": 0,
+        "pairs": 11,
+        "ratio": 0.9391891891891891,
+        "medianUs": [
+          147.5,
+          141.0
+        ]
+      },
+      {
+        "arch": "arm64",
+        "case": "one",
+        "total": 1,
+        "accepted": 1,
+        "pairs": 11,
+        "ratio": 0.9454022988505747,
+        "medianUs": [
+          173.5,
+          165.0
+        ]
+      },
+      {
+        "arch": "x86_64",
+        "case": "one",
+        "total": 1,
+        "accepted": 1,
+        "pairs": 11,
+        "ratio": 0.8708971553610503,
+        "medianUs": [
+          229.0,
+          200.0
+        ]
+      },
+      {
+        "arch": "arm64",
+        "case": "ordinary",
+        "total": 36,
+        "accepted": 36,
+        "pairs": 11,
+        "ratio": 0.8739517153748412,
+        "medianUs": [
+          1929.5,
+          1700.0
+        ]
+      },
+      {
+        "arch": "x86_64",
+        "case": "ordinary",
+        "total": 36,
+        "accepted": 36,
+        "pairs": 11,
+        "ratio": 0.8127421437795953,
+        "medianUs": [
+          2324.0,
+          1890.0
+        ]
+      },
+      {
+        "arch": "arm64",
+        "case": "mixed",
+        "total": 500,
+        "accepted": 42,
+        "pairs": 11,
+        "ratio": 0.8516633473482333,
+        "medianUs": [
+          6802.5,
+          5781.5
+        ]
+      },
+      {
+        "arch": "x86_64",
+        "case": "mixed",
+        "total": 500,
+        "accepted": 42,
+        "pairs": 11,
+        "ratio": 0.804101838755304,
+        "medianUs": [
+          7866.5,
+          6273.5
+        ]
+      },
+      {
+        "arch": "arm64",
+        "case": "wide",
+        "total": 3200,
+        "accepted": 80,
+        "pairs": 11,
+        "ratio": 0.7679948397689624,
+        "medianUs": [
+          16627.0,
+          12771.5
+        ]
+      },
+      {
+        "arch": "x86_64",
+        "case": "wide",
+        "total": 3200,
+        "accepted": 80,
+        "pairs": 11,
+        "ratio": 0.7126696832579186,
+        "medianUs": [
+          20746.0,
+          14994.5
+        ]
+      },
+      {
+        "arch": "arm64",
+        "case": "dense",
+        "total": 800,
+        "accepted": 800,
+        "pairs": 11,
+        "ratio": 0.7229049393482915,
+        "medianUs": [
+          12682.5,
+          9143.0
+        ]
+      },
+      {
+        "arch": "x86_64",
+        "case": "dense",
+        "total": 800,
+        "accepted": 800,
+        "pairs": 11,
+        "ratio": 0.6557869009683507,
+        "medianUs": [
+          16123.0,
+          10577.0
+        ]
+      }
+    ],
+    "limits": "The small empty tree on native arm64 used 1.38% more CPU in this sample. These figures cover a single dashboard snapshot and x86_64 via Rosetta, without a physical Intel computer or application-wide power measurement."
+  },
+  "peer": {
+    "sha256": "2410c4df01b4e0b8ee5c3deb50524688f08cdfec98abf838e2c68351348632b3",
+    "catalog": {
+      "states": 34,
+      "rowsPerVersion": 266,
+      "exact": "Ordered raw URL + path UTF-8, integer size and binary64 modification time; cutoffs at both adjacent representable clocks, positive/negative offsets and exact equality."
+    },
+    "scanner": {
+      "states": 28,
+      "preCancelled": 6,
+      "positive": 22,
+      "exact": "Real provider scanner chart day/time bits, series ids/titles/counts, traits and range from the same long-lived scanner instance on every side."
+    },
+    "cases": "Packages and dot directories, UF_HIDDEN, hard links, external/dangling symlinks, aliased and restored second root, decomposed Unicode and punctuation, equal mtimes plus submicrosecond differences, rename, unlink, replacement inode at same mtime and different data, DST-boundary queries, 4 ranges, canceled scans."
+  },
+  "normalRelease": {
+    "integratedCommit": "fe2305af9f74217363d72b195fb10b3d7ebb6109",
+    "binaryBytes": 57177152,
+    "executableSHA256": "96f65a9937410dc713869ff898b31293ba6df8145b8f5e2087a4b728ee47a6c8",
+    "architectures": [
+      "x86_64",
+      "arm64"
+    ],
+    "adHocDeepStrictVerified": true,
+    "activitySymbolInBothSlices": true,
+    "normalXCTest": "UsageActivityTests/testActivityPackageRolloutAtCutoffDisappearsAfterTimestampMovesBack passed."
+  },
+  "formal": {
+    "run": "run-804a3cc29157467fb6139eb2066f3664",
+    "packetDigest": "5773d17d905d41e384074180f75752996c7672b4f9796e7d2be0ec9b20e6c399",
+    "verdict": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "evidenceSHA256": {
+    "catalog-rows.json": "746c8afc6294755b5c65f1d1c09b5b844620ec9240ab9ad5c3f8721e4f255131",
+    "snapshots.json": "6451815c4e7f426a6c87bd2d52ef48602d96841acc75e3f06340385c4c5d5862",
+    "races.json": "c84fd654505a3930f1b16e4097754b0103a5b8b46aec448ffb8423309a087098",
+    "abi-final-arm64.log": "fa648a37ac9e71e9bb8b0b2cc77e2ccfbe7aaae45870e9f2bb6a910b0e928a5d",
+    "abi-final-x86_64.log": "fa648a37ac9e71e9bb8b0b2cc77e2ccfbe7aaae45870e9f2bb6a910b0e928a5d",
+    "final-unit.log": "1720636d7fb2945558a6e998b0ab0aa024623ebfb0147894636de739d3b7e86a",
+    "final-clippy.log": "6b61b18e710864a9e5b4e0f275aba2d2878cce61e7f4d38c64dea9d8aff34bc2",
+    "perf.json": "e58e6beafdc7f9d133a60bfd7649309466f7ac164b97e15f615b7412711c45b8",
+    "independent.json": "2410c4df01b4e0b8ee5c3deb50524688f08cdfec98abf838e2c68351348632b3",
+    "integrated-test.log": "0e9a5498a201645dc4e148c313f8e8a67cbcd749e8eac12c5d1dbf93c8158331",
+    "integrated-package.log": "106d0221e48ceed46ea09338d5d8cfa38e4cd141daebec5d0f8f007dc34d020f",
+    "gate.json": "1e202458649362d54c113c8b0e208af21dc2045e4bad8e4f83d057e0af06efaa"
+  }
+}
