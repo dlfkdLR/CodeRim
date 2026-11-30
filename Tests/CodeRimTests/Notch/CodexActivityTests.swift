@@ -70,6 +70,32 @@ final class CodexActivityTests: XCTestCase {
         XCTAssertEqual(beforeFileLimit.first?.since, started)
     }
 
+    func testThreadCatalogUsesLegacyTimestampsAndNullTerminatedTokenText() throws {
+        try execute("ALTER TABLE threads ADD COLUMN updated_at_ms TEXT")
+        try execute("ALTER TABLE threads ADD COLUMN created_at INTEGER")
+        try execute("ALTER TABLE threads ADD COLUMN tokens_used BLOB")
+        try execute("ALTER TABLE threads ADD COLUMN daybreak_enabled TEXT")
+        try thread("first", body: "")
+        try thread("second", body: "")
+        try execute("""
+            UPDATE threads SET updated_at = 42, created_at = 3, tokens_used = X'2B31320039',
+                               daybreak_enabled = 'TRUE', name = '  e\u{301}  ';
+            UPDATE threads SET updated_at_ms = '999', archived = 1 WHERE id = 'second';
+            """)
+        let rows = CodexStore.threads(in: store, desktopStore: desktop, limit: Int.min)
+        let row = try XCTUnwrap(rows.first)
+        XCTAssertEqual(rows.count, 1)
+        XCTAssertEqual(row.id, "first")
+        XCTAssertEqual(row.createdAt?.timeIntervalSince1970, 3)
+        XCTAssertEqual(row.updatedAt?.timeIntervalSince1970, 42)
+        XCTAssertEqual(row.indexedTokens, 12)
+        XCTAssertTrue(row.daybreak)
+        XCTAssertEqual(Array(row.displayTitle.utf8), Array("e\u{301}".utf8))
+        let restored = CodexStore.threads(in: store, desktopStore: desktop, includeArchived: true)
+        let archived = try XCTUnwrap(restored.first { $0.id == "second" })
+        XCTAssertEqual(archived.updatedAt?.timeIntervalSince1970 ?? 0, 0.999, accuracy: 0.000001)
+    }
+
     func testSilentTurnRemainsWorkingWithProjectAndTaskNames() async throws {
         let began = now.addingTimeInterval(-300)
         try thread("one", body: event("task_started", at: began))
