@@ -1,6 +1,9 @@
 import Combine
 import CSQLite
 import Foundation
+#if CODERIM_RUST_ACCOUNTING
+import CCodeRimAccounting
+#endif
 
 /// What OpenCode sessions are doing, read from its own database.
 ///
@@ -16,12 +19,15 @@ final class OpenCodeActivityMonitor: ObservableObject, AgentActivityMonitor {
     var sessionsPublisher: AnyPublisher<[AgentSession], Never> { $sessions.eraseToAnyPublisher() }
 
     private let database: URL
+    private let location: SQLiteStore.Location
     private let interval: TimeInterval
+    private var previousQueryWasEmpty = false
     private var timer: Timer?
     private var scan: Task<Void, Never>?
 
     init(database: URL = OpenCodeActivityMonitor.defaultDatabase, interval: TimeInterval = 2) {
         self.database = database
+        self.location = SQLiteStore.Location(path: database.path)
         self.interval = interval
     }
 
@@ -50,12 +56,15 @@ final class OpenCodeActivityMonitor: ObservableObject, AgentActivityMonitor {
     private func rescan() {
         guard scan == nil else { return }
         let database = database
+        let location = location
+        let checkEmpty = previousQueryWasEmpty
         scan = Task { [weak self] in
             let found = await Task.detached(priority: .utility) {
-                Self.read(database: database)
+                Self.scan(database: database, now: Date(), checkEmpty: checkEmpty, location: location)
             }.value
             guard let self, !Task.isCancelled else { return }
-            if found != sessions { sessions = found }
+            previousQueryWasEmpty = found.empty
+            if found.sessions != sessions { sessions = found.sessions }
             scan = nil
         }
     }
@@ -67,11 +76,10 @@ final class OpenCodeActivityMonitor: ObservableObject, AgentActivityMonitor {
     /// see `busy` become `idle`.
     nonisolated static let lingerAfterFinish: TimeInterval = 90
 
-    nonisolated static func read(database: URL, now: Date = Date()) -> [AgentSession] {
-        guard let db = SQLiteStore.open(database) else { return [] }
-        defer { sqlite3_close(db) }
-        let cutoff = Int((now.timeIntervalSince1970 - horizon) * 1000)
-        let rows = SQLiteStore.rows(in: db, sql: """
+    private nonisolated static let recentSessions =
+        "FROM session s WHERE s.time_archived IS NULL AND s.parent_id IS NULL AND s.time_updated > ?"
+    private nonisolated static let emptyQuery = "SELECT 1 \(recentSessions) LIMIT 1"
+    private nonisolated static let activityQuery = """
             SELECT s.id, s.directory, s.title, COALESCE(s.time_compacting, 0),
               COALESCE((SELECT json_extract(m.data,'$.role') FROM message m
                         WHERE m.session_id = s.id ORDER BY m.time_created DESC, m.id DESC LIMIT 1), ''),
@@ -81,11 +89,39 @@ final class OpenCodeActivityMonitor: ObservableObject, AgentActivityMonitor {
               COALESCE((SELECT json_extract(m.data,'$.time.completed') FROM message m
                         WHERE m.session_id = s.id AND json_extract(m.data,'$.role') = 'assistant'
                         ORDER BY m.time_created DESC, m.id DESC LIMIT 1), 0)
-            FROM session s
-            WHERE s.time_archived IS NULL AND s.parent_id IS NULL AND s.time_updated > ?
+            \(recentSessions)
             ORDER BY s.time_updated DESC LIMIT 32
-            """, columns: 7, bindings: [String(cutoff)])
-        return rows.compactMap { session(from: $0, now: now) }
+            """
+
+    nonisolated static func read(database: URL, now: Date = Date()) -> [AgentSession] {
+        scan(database: database, now: now, checkEmpty: false).sessions
+    }
+
+    nonisolated static func scan(database: URL, now: Date, checkEmpty: Bool, location: SQLiteStore.Location? = nil)
+        -> (sessions: [AgentSession], empty: Bool) {
+        guard let db = SQLiteStore.open(database, location: location) else { return ([], true) }
+        defer { sqlite3_close(db) }
+        let cutoff = Int((now.timeIntervalSince1970 - horizon) * 1000)
+        #if CODERIM_RUST_ACCOUNTING
+        var sessions = [AgentSession]()
+        let seen = withUnsafeMutablePointer(to: &sessions) { output in
+            cr_opencode_activity_read(UnsafeMutableRawPointer(db), activityQuery, checkEmpty ? emptyQuery : "", String(cutoff),
+                now.timeIntervalSinceReferenceDate, Date.timeIntervalBetween1970AndReferenceDate,
+                lingerAfterFinish, output, { text in
+                    Double(String(cString: text)) ?? 0
+                }, { context, row in
+                    let session = OpenCodeActivityMonitor.session(
+                        id: String(cString: row.id), directory: String(cString: row.directory),
+                        title: String(cString: row.title), busy: row.busy != 0,
+                        since: row.since, compacting: row.compacting != 0)
+                    context.assumingMemoryBound(to: [AgentSession].self).pointee.append(session)
+                })
+        }
+        return (sessions, seen == 0)
+        #else
+        let rows = SQLiteStore.rows(in: db, sql: activityQuery, columns: 7, bindings: [String(cutoff)])
+        return (rows.compactMap { session(from: $0, now: now) }, rows.isEmpty)
+        #endif
     }
 
     nonisolated static func session(from row: [String], now: Date) -> AgentSession? {
@@ -101,19 +137,22 @@ final class OpenCodeActivityMonitor: ObservableObject, AgentActivityMonitor {
         // to the previous turn.
         let working = lastRole == "user" || (completed == 0 && lastRole == "assistant")
             || completed < userCreated
-        let folder = (directory as NSString).lastPathComponent
-        let project = folder.isEmpty || folder == "/" ? title : folder
-        let started = Date(timeIntervalSince1970: userCreated)
-
         if working || compacting > 0 {
             guard userCreated > 0 else { return nil }
-            return AgentSession(id: "opencode.\(id)", name: project, detail: title, state: .busy,
-                                waitingFor: nil, since: started, projectKey: project,
-                                isCompacting: compacting > 0)
+            return session(id: id, directory: directory, title: title, busy: true,
+                           since: userCreated, compacting: compacting > 0)
         }
-        let ended = Date(timeIntervalSince1970: completed)
-        guard now.timeIntervalSince(ended) < lingerAfterFinish else { return nil }
-        return AgentSession(id: "opencode.\(id)", name: project, detail: title, state: .idle,
-                            waitingFor: nil, since: ended, projectKey: project)
+        guard now.timeIntervalSince(Date(timeIntervalSince1970: completed)) < lingerAfterFinish else { return nil }
+        return session(id: id, directory: directory, title: title, busy: false,
+                       since: completed, compacting: false)
+    }
+
+    private nonisolated static func session(id: String, directory: String, title: String,
+                                            busy: Bool, since: Double, compacting: Bool) -> AgentSession {
+        let folder = (directory as NSString).lastPathComponent
+        let project = folder.isEmpty || folder == "/" ? title : folder
+        return AgentSession(id: "opencode.\(id)", name: project, detail: title, state: busy ? .busy : .idle,
+                            waitingFor: nil, since: Date(timeIntervalSince1970: since),
+                            projectKey: project, isCompacting: compacting)
     }
 }

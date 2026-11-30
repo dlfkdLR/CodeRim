@@ -109,6 +109,8 @@ mod sqlite_quality;
 #[cfg(target_os = "macos")]
 mod sqlite_schema_runtime;
 #[cfg(target_os = "macos")]
+mod opencode_activity;
+#[cfg(target_os = "macos")]
 mod sqlite_snapshot;
 #[cfg(target_os = "macos")]
 mod sqlite_source_commit;

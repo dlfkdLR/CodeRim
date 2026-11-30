@@ -1,6 +1,7 @@
 module CCodeRimAccounting {
     header "coderim_accounting.h"
     header "coderim_analytics_calendar.h"
+    header "coderim_opencode_activity.h"
     header "coderim_cli_links.h"
     header "coderim_companion_export.h"
     header "coderim_account_history.h"

@@ -18,18 +18,37 @@ import CSQLite
 /// when there is no write-ahead log left to miss, which is exactly when ignoring
 /// it costs nothing.
 enum SQLiteStore {
-    static func open(_ url: URL) -> OpaquePointer? {
-        guard FileManager.default.fileExists(atPath: url.path) else { return nil }
-        let path = uriPath(url.path)
-        for query in ["mode=ro", "immutable=1"] {
-            var db: OpaquePointer?
-            if sqlite3_open_v2("file:\(path)?\(query)", &db,
-                               SQLITE_OPEN_READONLY | SQLITE_OPEN_URI, nil) == SQLITE_OK,
-               let db {
-                return db
-            }
-            sqlite3_close(db)
+    struct Location: Sendable {
+        fileprivate let path: String
+        fileprivate let readOnlyURI: String
+        fileprivate let immutableURI: String
+
+        init(path: String) {
+            self.path = path
+            let prefix = "file:" + SQLiteStore.uriPath(path)
+            readOnlyURI = prefix + "?mode=ro"
+            immutableURI = prefix + "?immutable=1"
         }
+    }
+
+    static func open(_ url: URL, location: Location? = nil) -> OpaquePointer? {
+        let path = url.path
+        guard FileManager.default.fileExists(atPath: path) else { return nil }
+        // A file-reference URL can resolve to a different path after a move.
+        if let location, path.utf8.elementsEqual(location.path.utf8) {
+            return connection(location.readOnlyURI) ?? connection(location.immutableURI)
+        }
+        let prefix = "file:" + uriPath(path)
+        return connection(prefix + "?mode=ro") ?? connection(prefix + "?immutable=1")
+    }
+
+    private static func connection(_ uri: String) -> OpaquePointer? {
+        var db: OpaquePointer?
+        if sqlite3_open_v2(uri, &db, SQLITE_OPEN_READONLY | SQLITE_OPEN_URI, nil) == SQLITE_OK,
+           let db {
+            return db
+        }
+        sqlite3_close(db)
         return nil
     }
 
