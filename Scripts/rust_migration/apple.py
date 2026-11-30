@@ -170,7 +170,7 @@ def compare_hosts(work):
         print(f"{suite}: {len(json.loads(outputs[0]))} records matched including timestamp bits.")
 
     for suite in ["pricing-contract", "cost-display", "claude-parser-contract", "analytics-chart-contract", "settings-session-rank", "notch-card-contract",
-                  "line-breaks-contract", "storage-identity-contract", "activity-distribution", "macos-session-groups", "macos-thread-catalog", "quota-window",
+                  "opencode-activity-contract", "line-breaks-contract", "storage-identity-contract", "activity-distribution", "macos-session-groups", "macos-thread-catalog", "quota-window",
                   "transcript-contract", "threshold-contract", "analytics-db-contract", "analytics-calendar", "analytics-catalog-join", "window-placement",
                   "notch-cursor", "turn-activity", "log-timestamp", "provider-order",
                   "copilot-quota", "ollama-quota", "ollama-local", "app-server-response", "glyph-render", "activity-fields",
