@@ -353,6 +353,7 @@ public struct MobilePairingLink: Equatable, Sendable {
     private static func token(_ value: String) -> Bool {
         (16...64).contains(value.count) && value.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-" || $0 == "_") }
     }
+    #endif
 }
 public struct MobileSessionToken: Codable, Sendable {
     public var token: String
