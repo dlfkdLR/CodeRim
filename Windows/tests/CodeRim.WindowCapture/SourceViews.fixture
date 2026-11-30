@@ -111,6 +111,7 @@ internal static partial class NativeSmoke
                     officialLogin = labels.Contains("Sign in to add an account to CodeRim.") }));
             accountWindow.Close();
             await AnalyticsListsRegression(store, settings, directory);
+            await AnalyticsLabelsRegression(store, settings, directory);
         }
         finally
         {

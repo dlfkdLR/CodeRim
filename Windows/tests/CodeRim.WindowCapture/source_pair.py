@@ -19,6 +19,7 @@ VIEWS = (
     "min-light-general", "min-light-usage", "min-light-providers", "min-light-notch",
     "analytics-selected", "session-detail",
     "windows-analytics-project-list-end", "windows-analytics-session-list-end", "windows-analytics-session-list-wide",
+    "windows-analytics-task-titles", "windows-analytics-project-titles",
 )
 
 
@@ -115,6 +116,25 @@ def prepare(source, work, rust_library):
             }
             File.WriteAllText(Path.Combine(directory, "windows-entity-costs.json"), JsonSerializer.Serialize(timings));
             filter.Text = ""; await Idle(); Continuous("session", 121);''')
+    labels = views / "NativeSmoke.AnalyticsLabels.cs"
+    replace_once(labels, "DateTimeOffset.Now.AddMinutes(-1)", """DateTimeOffset.Parse(
+                Environment.GetEnvironmentVariable("CODERIM_FIXTURE_SEED_CLOCK")!,
+                System.Globalization.CultureInfo.InvariantCulture).ToLocalTime().AddMinutes(-1)""")
+    replace_once(labels, 'Width = 410, Height = 740, Title = "Analytics title fixture"',
+                 'Width = 410, Height = 590, Title = "Analytics title fixture"')
+    anchor = "window.Show(); await Idle();"
+    replace_once(labels, anchor, anchor + """
+            async Task OfferLabels(string name)
+            {
+                var area = SystemParameters.WorkArea;
+                window.Left = area.Left + Math.Max(0, (area.Width - window.ActualWidth) / 2);
+                window.Top = area.Top + Math.Max(0, (area.Height - window.ActualHeight) / 2);
+                window.Activate();
+                await Idle();
+                await OfferCompositorWindow(window, Path.Combine(directory, name));
+            }""")
+    for name in ("windows-analytics-task-titles", "windows-analytics-project-titles"):
+        replace_once(labels, f'Capture(pane, Path.Combine(directory, "{name}.png"));', f'await OfferLabels("{name}");')
     history = views / "NativeSmoke.ProfileHistory.cs"
     anchor = '            Capture(window, Path.Combine(directory, "windows-account-history-overview.png"));'
     replace_once(history, anchor, '''            if (File.Exists(Path.Combine(directory, "account-compositor.request")))
@@ -284,12 +304,16 @@ def main():
     for version in ("release", "candidate"):
         path = root / version / "views/windows-analytics-lists.json"
         lists[version] = json.loads(path.read_text()) if path.is_file() else None
+    labels = {}
+    for version in ("release", "candidate"):
+        path = root / version / "views/windows-analytics-labels.json"
+        labels[version] = json.loads(path.read_text()) if path.is_file() else None
     costs = {}
     for version in ("release", "candidate"):
         path = root / version / "views/windows-entity-costs.json"
         costs[version] = json.loads(path.read_text()) if path.is_file() else None
     combined = {**account, "dashboardEntityCosts": costs, "previewSeedClock": seed_clock, "views": views, "fixtureErrors": errors,
-                "codexAccountSwitch": routes, "dashboardEntityLists": lists}
+                "codexAccountSwitch": routes, "dashboardEntityLists": lists, "dashboardAnalyticsLabels": labels}
     args.output.write_text(json.dumps(combined, indent=2) + "\n", encoding="utf-8")
     different = []
     missing = []
@@ -316,6 +340,9 @@ def main():
     if (not lists["release"] or not lists["release"].get("completed")
             or len(lists["release"].get("checks", [])) != 7 or lists["candidate"] != lists["release"]):
         raise SystemExit("The Projects/Sessions search, focus, period or detail route checks differed or did not finish")
+    if (not labels["release"] or not labels["release"].get("completed")
+            or len(labels["release"].get("checks", [])) != 5 or labels["candidate"] != labels["release"]):
+        raise SystemExit("The titles, project totals, missing-title fallback or source-integrity checks differed or did not finish")
     if not account["accountMetricsEqual"]:
         raise SystemExit("Synthetic account totals or their displayed text differ or are missing")
     if any(errors.values()):
