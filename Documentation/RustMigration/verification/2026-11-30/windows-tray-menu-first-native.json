@@ -1,0 +1,315 @@
+{
+  "run": 46333188577,
+  "sha": "471689fd8846523543e895260ec7bceedf688cf3",
+  "platforms": {
+    "arm64": {
+      "artifact": {
+        "id": 15339702367,
+        "name": "windows-arm64-tray-menu",
+        "digest": "sha256:99106a5f14a719d35ea8434e7dc6203867ba418b0baa2514b21b36c2ba6d67f7",
+        "size_in_bytes": 1161
+      },
+      "reportSha256": "0fcaba8833a1205a5edfa847e6de42b41c62dea1d27288feee2538003f815e74",
+      "completed": false,
+      "stage": "public-0",
+      "error": "public-0 returned 3762504530: Unhandled exception. System.InvalidOperationException: The Windows taskbar could not locate the registered icon, initial HRESULT 80004005.\r\n   at Program.Require(Boolean test, String message) in C:\\a\\CodeRim\\CodeRim\\Scripts\\rust_migration\\windows-tray-menu\\Program.cs:line 46\r\n   at Program.PumpUntil(Func`1 done, String description) in C:\\a\\CodeRim\\CodeRim\\Scripts\\rust_migration\\windows-tray-menu\\Program.cs:line 60\r\n   at Program.Main(String[] args) in C:\\a\\CodeRim\\CodeRim\\Scripts\\rust_migration\\windows-tray-menu\\Program.cs:line 118\r\n",
+      "samples": {
+        "public": [],
+        "rust": []
+      }
+    },
+    "x64": {
+      "artifact": {
+        "id": 15339746737,
+        "name": "windows-x64-tray-menu",
+        "digest": "sha256:f10f8abfa43c04d529fb8870e4e67a9bf10fd115d5f119083905056b45570c63",
+        "size_in_bytes": 31194
+      },
+      "reportSha256": "af68fd812a21622938429656870a68bc8d126b7268439ca14b85865aac5787ca",
+      "completed": true,
+      "observations": {
+        "commands": [
+          {
+            "Text": "Token Usage\u2026",
+            "AccessibleName": "Token Usage\u2026",
+            "role": "MenuItem",
+            "shortcut": 131157,
+            "display": null
+          },
+          {
+            "Text": "Show Notch",
+            "AccessibleName": "Show Notch",
+            "role": "MenuItem",
+            "shortcut": 0,
+            "display": null
+          },
+          {
+            "Text": "Settings\u2026",
+            "AccessibleName": "Settings\u2026",
+            "role": "MenuItem",
+            "shortcut": 131260,
+            "display": "Ctrl+,"
+          },
+          {
+            "Text": "Check for Updates\u2026",
+            "AccessibleName": "Check for Updates\u2026",
+            "role": "MenuItem",
+            "shortcut": 0,
+            "display": null
+          },
+          {
+            "Text": "Quit CodeRim",
+            "AccessibleName": "Quit CodeRim",
+            "role": "MenuItem",
+            "shortcut": 131153,
+            "display": null
+          }
+        ],
+        "frames": [
+          {
+            "check": false,
+            "enabled": false,
+            "pixels": "8A5ACF5F0EB226187A180B9618620B49DB6DDF58A857139AE8F9039E0FFC471B",
+            "Width": 193,
+            "Height": 126,
+            "rows": [
+              {
+                "X": 0,
+                "Y": 2,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 30,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 52,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 74,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 102,
+                "Width": 192,
+                "Height": 22
+              }
+            ]
+          },
+          {
+            "check": false,
+            "enabled": true,
+            "pixels": "A06540986E4C6D97CE5EC05C07005CD3E7B979AE56023E0D4C86937E0AF717F4",
+            "Width": 193,
+            "Height": 126,
+            "rows": [
+              {
+                "X": 0,
+                "Y": 2,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 30,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 52,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 74,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 102,
+                "Width": 192,
+                "Height": 22
+              }
+            ]
+          },
+          {
+            "check": true,
+            "enabled": false,
+            "pixels": "E5810FBFC0B9BDF162658599306096E613BFD81FB513FBC5FAD8F4DBF9F77DDE",
+            "Width": 193,
+            "Height": 126,
+            "rows": [
+              {
+                "X": 0,
+                "Y": 2,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 30,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 52,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 74,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 102,
+                "Width": 192,
+                "Height": 22
+              }
+            ]
+          },
+          {
+            "check": true,
+            "enabled": true,
+            "pixels": "3FD6AAFEE7057C606AD09DB8A7E35D44D695E83BF2AB8B03D31F51568EC80CF9",
+            "Width": 193,
+            "Height": 126,
+            "rows": [
+              {
+                "X": 0,
+                "Y": 2,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 30,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 52,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 74,
+                "Width": 192,
+                "Height": 22
+              },
+              {
+                "X": 0,
+                "Y": 102,
+                "Width": 192,
+                "Height": 22
+              }
+            ]
+          }
+        ],
+        "iconPixels": "E6A51ADD9D3E1038DC2BF35834FC7F81A1F565CA920C45488A1760B79ACC3003",
+        "records": [
+          "usage",
+          "notch",
+          "settings",
+          "updates",
+          "quit"
+        ],
+        "closedByKeyboard": true,
+        "disposed": true,
+        "iconClicks": 3,
+        "hasTaskbar": true,
+        "shellRegistered": true,
+        "shellRemoved": true
+      },
+      "images": {
+        "icon.png": {
+          "dimensions": [
+            16,
+            16
+          ],
+          "rgbaSha256": "e6a51add9d3e1038dc2bf35834fc7f81a1f565ca920c45488a1760b79acc3003"
+        },
+        "notch-False-updates-False.png": {
+          "dimensions": [
+            193,
+            126
+          ],
+          "rgbaSha256": "cb15ac59767683ca1cdf06a01478aeb7b2d47b661b63891706cb80d3ac182b6f"
+        },
+        "notch-False-updates-True.png": {
+          "dimensions": [
+            193,
+            126
+          ],
+          "rgbaSha256": "64495288178ddf3ece24659026bed94dfee765bb785a8448eaac56ad7240896f"
+        },
+        "notch-True-updates-False.png": {
+          "dimensions": [
+            193,
+            126
+          ],
+          "rgbaSha256": "5098a744c93f4b668b01c638892af7a7d48a772eee606fa196a4a64ec6a78279"
+        },
+        "notch-True-updates-True.png": {
+          "dimensions": [
+            193,
+            126
+          ],
+          "rgbaSha256": "1b1321d558241e58fa404b4181e2a43d145a9af343f2f181d9cf617ebb094006"
+        }
+      },
+      "medians": {
+        "public": {
+          "createUs": 91340.8,
+          "createBytes": 275832,
+          "refreshUs": 905.46796875,
+          "refreshBytes": 1176,
+          "changeCount": 128,
+          "priorGdi": 22,
+          "afterGdi": 22,
+          "shellResult": 0,
+          "removed": -2147467259
+        },
+        "rust": {
+          "createUs": 95904.6,
+          "createBytes": 278096,
+          "refreshUs": 20.128125,
+          "refreshBytes": 824,
+          "changeCount": 0,
+          "priorGdi": 22,
+          "afterGdi": 22,
+          "shellResult": 0,
+          "removed": -2147467259
+        }
+      },
+      "pairedFirstCostUs": [
+        -326438.9,
+        4289.7,
+        4893.8,
+        5352.5,
+        2743.2
+      ]
+    }
+  },
+  "receiptSha256": "62b96dac642ae499b840797068b6d2cbfa38798d8c926810fa39806967cdefc0",
+  "registrationFix": "0069e6da",
+  "retainedHistoryStartupProbe": "c6f4b682",
+  "scope": "The original first native ARM64 run failed on public v2.1.41 before mounting any comparison frames. Shell_NotifyIconGetRect reports a visible rectangle, independently from whether an existing tray icon responds to Shell_NotifyIconW NIM_MODIFY. The follow-up checks the same HWND and ID with its unchanged tooltip, a deliberately unregistered ID and the disposed original."
+}
