@@ -240,7 +240,7 @@ export class Relay {
       this.later(() => this.tick(session.owner));
       return { ok: true };
     }
-    if (method === 'GET' && path === '/v1/snapshot') return this.response(session, now);
+    if (method === 'GET' && path === '/v1/snapshot') return this.response(session, now, user);
     if (method === 'POST' && path === '/v1/view') {
       // View changes must not queue behind APNs: a slow push otherwise blocks the next Island tap.
       return this.serial(`view:${session.hash}`, () => {
@@ -367,8 +367,8 @@ export class Relay {
     }
   }
 
-  response(session, now) {
-    const user = this.store.user(session.owner), devices = this.devices(session.owner, now);
+  response(session, now, user = this.store.user(session.owner)) {
+    const devices = this.devices(session.owner, now);
     const providers = new Map();
     for (const device of devices) for (const p of device.snapshot?.providers ?? []) providers.set(p.id, { id: p.id, name: p.name });
     const view = this.snapshotRead ? this.store.view(session.hash) : undefined;
@@ -497,7 +497,7 @@ export class Relay {
     const live = new Set((listedActivities ?? this.store.activities(owner)).filter(a => !a.data.ending).map(a => a.session));
     for (const starter of this.store.starters(owner)) {
       const authorization = this.store.one('SELECT * FROM sessions WHERE hash=?', starter.session);
-      if (!authorization || authorization.owner !== starter.owner || authorization.role !== 'mobile' || authorization.expires <= now) {
+      if (!authorization || authorization.owner !== starter.owner || !this.store.validSession(authorization, 'mobile', now)) {
         this.store.run('DELETE FROM starters WHERE session=?', starter.session);
         continue;
       }
@@ -569,7 +569,7 @@ export class Relay {
     const timing = {};
     const state = this.state(activity.owner, activity.session, now, undefined, undefined, timing);
     const busy = working(state);
-    const phase = policy.phase(!session || session.expires <= now || age === 1,
+    const phase = policy.phase(!this.store.validSession(session, null, now) || age === 1,
       a.ending, busy, now, a.manualUntil, a.idleSince);
     if (phase === END) a.ending = true;
     if (phase === BEGIN_IDLE || phase === CLEAR_IDLE) {

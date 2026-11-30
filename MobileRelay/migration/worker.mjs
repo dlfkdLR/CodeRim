@@ -4,6 +4,7 @@ import { lazyExports, wasmQuickPicker, wasmCatalogRange } from './picker.mjs';
 import { wasmActivitySessions, wasmSnapshotRead } from './snapshot-read.mjs';
 import { wasmFocusedReading } from './reading.mjs';
 import { wasmStarterPlan } from './starter.mjs';
+import { wasmSessionAccess } from '../src/session-access.mjs';
 import { wasmBudgetPolicy } from '../src/budget.mjs';
 import { wasmActivityRegistration } from '../src/activity-registration.mjs';
 import { wasmActivityDelivery } from '../src/activity-delivery.mjs';
@@ -16,12 +17,13 @@ const pickerAction = (action, access, position, count, direction) =>
 const catalogRange = wasmCatalogRange(getExports);
 const readingPolicy = wasmFocusedReading(getExports);
 const snapshotRead = wasmSnapshotRead(getExports);
+const sessionAccess = wasmSessionAccess(getExports);
 const budgetPolicy = wasmBudgetPolicy(getExports);
 const activityRegistration = wasmActivityRegistration(getExports);
 const activityDelivery = wasmActivityDelivery(getExports);
 export class RelayObject extends ShippingRelayObject {
   constructor(ctx, env) {
-    super(ctx, env, budgetPolicy);
+    super(ctx, env, budgetPolicy, sessionAccess);
     this.relay.readingPolicy = readingPolicy;
     this.relay.quickPicker = quickPicker;
     this.relay.pickerAction = pickerAction;

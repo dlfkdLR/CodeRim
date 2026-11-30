@@ -8,6 +8,7 @@ mod catalog;
 mod device_report;
 mod picker_action;
 mod reading;
+mod session_access;
 mod session_summary;
 mod snapshot_read;
 mod starter;

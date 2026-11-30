@@ -12,9 +12,9 @@ import { alarmScheduler } from './alarms.mjs';
  * Workers Free plan's daily allowance on purpose.
  */
 export class RelayObject extends DurableObject {
-  constructor(ctx, env, budgetPolicy) {
+  constructor(ctx, env, budgetPolicy, sessionAccess) {
     super(ctx, env);
-    const store = new Store(durableSQL(ctx.storage));
+    const store = new Store(durableSQL(ctx.storage), sessionAccess);
     // Without an Apple Push key the relay still pairs computers and serves usage to the
     // iPhone app while it is open; only background Live Activity updates are unavailable.
     const pushReady = Boolean(env.APPLE_TEAM_ID && env.APNS_KEY_ID && env.APNS_PRIVATE_KEY);

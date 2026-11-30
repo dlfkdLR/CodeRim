@@ -1,10 +1,8 @@
 import { digest, secret } from './crypto.mjs';
 import { defaultPreferences, HTTPError } from './model.mjs';
 
-// Tokens renew on use, so an iPhone or computer that keeps connecting never has
-// to pair again; one left unused for a year expires.
-const TOKEN_LIFETIME = 365 * 86400;
-const RENEW_WITHIN = 30 * 86400;
+import { SIGN_IN, WRONG_ROLE, CURRENT, CHECK_DESKTOP, jsSessionAccess } from './session-access.mjs';
+
 // Both cases need the original row-by-row parsing and expiry checks after a restore.
 // Keep the predicate identical in the partial index and its lookup.
 const needsDeviceValidation = "CASE WHEN typeof(data)='text' AND json_valid(data) THEN json_type(data)='null' ELSE 1 END";
@@ -21,8 +19,9 @@ function pairedData(row, writingSession) {
 
 export class Store {
   /** @param sql `durableSQL(storage)` in the Worker, `nodeSQL()` in tests. */
-  constructor(sql) {
+  constructor(sql, sessionAccess = jsSessionAccess) {
     this.sql = sql;
+    this.sessionAccess = sessionAccess;
     sql.exec(`CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, data TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, owner TEXT NOT NULL, role TEXT NOT NULL, expires REAL NOT NULL);
       CREATE TABLE IF NOT EXISTS pairs (id TEXT PRIMARY KEY, secret TEXT NOT NULL, owner TEXT, data TEXT NOT NULL, expires REAL NOT NULL);
@@ -53,22 +52,25 @@ export class Store {
   }
   saveUser(id, value) { this.run('INSERT OR REPLACE INTO users VALUES (?,?)', id, JSON.stringify(value)); }
   issue(owner, role, now) {
-    const token = secret(), expiresAt = now + TOKEN_LIFETIME;
+    const token = secret(), expiresAt = this.sessionAccess.expiresAt(now);
     this.run('INSERT INTO sessions VALUES (?,?,?,?)', digest(token), owner, role, expiresAt);
     return { token, expiresAt };
   }
   auth(token, role, now) {
     if (typeof token !== 'string' || token.length > 128) throw new HTTPError(401, 'sign_in_required');
     const session = this.one('SELECT * FROM sessions WHERE hash=?', digest(token));
-    if (!session || session.expires <= now) throw new HTTPError(401, 'sign_in_required');
-    if (role && session.role !== role) throw new HTTPError(403, 'wrong_device_role');
-    if (session.expires - now < RENEW_WITHIN) {
-      if (session.role === 'desktop') this.checkDevicePairing(session);
-      session.expires = now + TOKEN_LIFETIME;
+    const access = this.sessionAccess.access(session, role, now);
+    if (access === SIGN_IN) throw new HTTPError(401, 'sign_in_required');
+    if (access === WRONG_ROLE) throw new HTTPError(403, 'wrong_device_role');
+    if (access > CURRENT) {
+      if (access === CHECK_DESKTOP) this.checkDevicePairing(session);
+      session.expires = this.sessionAccess.expiresAt(now);
       this.run('UPDATE sessions SET expires=? WHERE hash=?', session.expires, session.hash);
     }
     return session;
   }
+  // An activity may check an existing session without extending its lifetime.
+  validSession(row, role, now) { return this.sessionAccess.access(row, role, now) >= CURRENT; }
   devices(owner, now, writingSession) {
     return this.sql.all('SELECT d.*, s.expires FROM devices d LEFT JOIN sessions s ON d.session=s.hash WHERE d.owner=? ORDER BY d.rowid', owner)
       .map(row => { const data = pairedData(row, writingSession); return { ...data, id: row.id, session: row.session,
