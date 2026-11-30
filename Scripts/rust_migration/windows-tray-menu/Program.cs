@@ -152,6 +152,14 @@ internal static class Program
         return Convert.ToHexString(SHA256.HashData(pixels));
     }
 
+#if CODERIM_TRAY_POLICY
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static int CommandCount() => WindowsTrayState.Commands.Length;
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static TrayEffect FirstIcon(ref WindowsTrayState state) => state.Advance(TrayRequest.Appearance, 16, -1);
+#endif
+
     [STAThread]
     private static void Main(string[] args)
     {
@@ -167,6 +175,27 @@ internal static class Program
         }
         const string bridgeState = "CodeRim.UsageCore.RustAccountingLibrary.Loaded";
         bool bridgeBefore = AppContext.GetData(bridgeState) is true;
+        if (args.Contains("--policy-cost"))
+        {
+#if CODERIM_TRAY_POLICY
+            var begin = Stopwatch.GetTimestamp();
+            var initialBytes = GC.GetAllocatedBytesForCurrentThread();
+            int count = CommandCount();
+            var commandEnd = Stopwatch.GetTimestamp();
+            var commandTotal = GC.GetAllocatedBytesForCurrentThread();
+            var initialState = new WindowsTrayState();
+            var effect = FirstIcon(ref initialState);
+            var end = Stopwatch.GetTimestamp();
+            var stateTotal = GC.GetAllocatedBytesForCurrentThread();
+            Require(count == 7 && effect == TrayEffect.ReplaceIcon, "Missing startup menu/appearance decisions");
+            Console.WriteLine(JsonSerializer.Serialize(new { commandUs = Stopwatch.GetElapsedTime(begin, commandEnd).TotalMicroseconds,
+                commandBytes = commandTotal - initialBytes, stateUs = Stopwatch.GetElapsedTime(commandEnd, end).TotalMicroseconds,
+                stateBytes = stateTotal - commandTotal, bridgeBefore, bridgeAfter = AppContext.GetData(bridgeState) is true }));
+            return;
+#else
+            throw new InvalidOperationException("The release has no separate tray policy entry point.");
+#endif
+        }
         var records = new List<string>();
         bool visible = false, updates = false;
         using var process = Process.GetCurrentProcess();
@@ -183,6 +212,29 @@ internal static class Program
         var createUs = Stopwatch.GetElapsedTime(initial).TotalMicroseconds;
         var createBytes = GC.GetAllocatedBytesForCurrentThread() - allocation;
         bool bridgeAfter = AppContext.GetData(bridgeState) is true;
+        if (args.Contains("--first-popup"))
+        {
+            var popup = (ContextMenuStrip)Host.GetProperty("Menu", Members)!.GetValue(tray)!;
+            var showPopup = Host.GetMethod("ShowMenu", Members)!.CreateDelegate<Action<Point>>(tray);
+            var popupArea = Screen.PrimaryScreen!.WorkingArea;
+            var popupPosition = new Point(popupArea.Left + popupArea.Width / 2, popupArea.Top + popupArea.Height / 2);
+            bool opened = false, painted = false;
+            popup.Opened += (_, _) => opened = true;
+            popup.Paint += (_, _) => painted = true;
+            var beforeOpen = GC.GetAllocatedBytesForCurrentThread();
+            var openStart = Stopwatch.GetTimestamp();
+            showPopup(popupPosition);
+            popup.Update();
+            PumpUntil(() => opened && painted && popup.Visible, "The first native popup was not painted");
+            var openEnd = Stopwatch.GetTimestamp();
+            var openTotal = GC.GetAllocatedBytesForCurrentThread();
+            Require(popup.Items.Count == 7 && popup.Items[0].AccessibleName == "Token Usage…", "The first painted menu omitted its commands");
+            popup.Close();
+            Console.WriteLine(JsonSerializer.Serialize(new { createUs, createBytes, bridgeBefore, bridgeAfter, opened, painted,
+                popupUs = Stopwatch.GetElapsedTime(openStart, openEnd).TotalMicroseconds, popupBytes = openTotal - beforeOpen,
+                elapsedToPaintUs = Stopwatch.GetElapsedTime(initial, openEnd).TotalMicroseconds }));
+            return;
+        }
         if (afterHistory)
         {
             Console.WriteLine(JsonSerializer.Serialize(new {createUs, createBytes, bridgeBefore, bridgeAfter}));

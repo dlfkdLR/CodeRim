@@ -438,6 +438,27 @@ jobs:
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
           python Scripts/rust_migration/windows_bench.py --library "$library" --workload aggregate --output "windows-${{ matrix.arch }}-aggregate.json"
+      - name: Check out the prior native Windows tray
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 070bc7cdd698149cf97e67b9ac97bb48f43eeaa4
+          path: .migration-tray-startup-previous
+          persist-credentials: false
+      - name: Compare fresh tray creation and first painted popup
+        id: tray_startup
+        run: |
+          $previous = Join-Path $env:RUNNER_TEMP 'coderim-tray-startup-previous'
+          cargo build --locked --manifest-path .migration-tray-startup-previous/Rust/Cargo.toml --target ${{ matrix.target }} --target-dir "$previous" --release -p coderim-accounting-bridge
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $previousLibrary = Join-Path $previous '${{ matrix.target }}/release/coderim_accounting_bridge.dll'
+          $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
+          python Scripts/rust_migration/windows-tray-menu/startup.py --reference-source .migration-oracle --previous-source .migration-tray-startup-previous --previous-library "$previousLibrary" --library "$library" --output "windows-${{ matrix.arch }}-tray-first-popup.json"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() && (steps.tray_startup.outcome == 'success' || steps.tray_startup.outcome == 'failure') }}
+        with:
+          name: windows-${{ matrix.arch }}-tray-first-popup
+          path: windows-${{ matrix.arch }}-tray-first-popup.json
+          if-no-files-found: error
       - name: Compare native tray keyboard commands, icon lifecycle and popup rendering
         if: ${{ !cancelled() && steps.windows_bridge.outcome == 'success' && steps.windows_oracle.outcome == 'success' }}
         id: native_tray_menu
