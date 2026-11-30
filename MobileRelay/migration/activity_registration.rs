@@ -55,7 +55,11 @@ pub extern "C" fn registration_effects(
         REGISTER if !has_current && count >= 16 => -429,
         REGISTER => {
             let save = if suppressed { SAVE_ENDING } else { SAVE_ACTIVE };
-            let finish = if manual { CLEAR_MANUAL | (WAKE << 4) } else { WAKE };
+            let finish = if manual {
+                CLEAR_MANUAL | (WAKE << 4)
+            } else {
+                WAKE
+            };
             END_OTHERS | (save << 4) | (finish << 8)
         }
         STOP => {
@@ -74,7 +78,12 @@ pub extern "C" fn registration_manual_until(now: f64, created: f64, lifetime: f6
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn registration_start_retry(previous: f64, now: f64, cooldown: f64, retry: f64) -> f64 {
+pub extern "C" fn registration_start_retry(
+    previous: f64,
+    now: f64,
+    cooldown: f64,
+    retry: f64,
+) -> f64 {
     previous.min(now - cooldown + retry)
 }
 
