@@ -9,6 +9,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="$(CodeRimSource)/Windows/src/CodeRim.Windows/CodeRim.Windows.csproj"/>
+    <ProjectReference Include="$(CodeRimSource)/Windows/src/CodeRim.Windows/CodeRim.Windows.csproj"
+        AdditionalProperties="CustomAfterMicrosoftCommonTargets=$(MSBuildThisFileDirectory)ChartFixture.targets"/>
   </ItemGroup>
 </Project>

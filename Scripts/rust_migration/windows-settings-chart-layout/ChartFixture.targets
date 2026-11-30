@@ -1,0 +1,6 @@
+<Project>
+  <!-- WPF requires the root component and its compiled App.xaml to share an assembly. -->
+  <ItemGroup Condition="'$(AssemblyName)' == 'CodeRim'">
+    <Compile Include="$(MSBuildThisFileDirectory)ChartProbeApplication.cs.fixture" Link="ChartProbeApplication.cs"/>
+  </ItemGroup>
+</Project>

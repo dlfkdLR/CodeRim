@@ -1,0 +1,7 @@
+namespace CodeRim.Windows;
+
+// Load the real compiled App.xaml without starting background account or file collection.
+public sealed class ChartProbeApplication : App
+{
+    protected override void OnStartup(System.Windows.StartupEventArgs e) { }
+}

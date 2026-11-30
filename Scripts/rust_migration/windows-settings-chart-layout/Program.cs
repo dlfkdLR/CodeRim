@@ -19,12 +19,6 @@ using CodeRim.Core.Domain;
 using CodeRim.Core.Services;
 using CodeRim.Windows.Services;
 
-internal sealed class ChartApplication : CodeRim.Windows.App
-{
-    // Use the published WPF application resources without starting account or file collection.
-    protected override void OnStartup(StartupEventArgs e) { }
-}
-
 internal static class Program
 {
     private const BindingFlags Instance = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
@@ -101,7 +95,7 @@ internal static class Program
     {
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
         Environment.SetEnvironmentVariable("CODERIM_DATA_DIR", args[0]);
-        var application = new ChartApplication(); application.InitializeComponent();
+        var application = new CodeRim.Windows.ChartProbeApplication(); application.InitializeComponent();
         var apply = TypeOf("Views.SettingsTheme").GetMethod("Apply", BindingFlags.NonPublic | BindingFlags.Static)!;
         apply.Invoke(null, [true, false]);
         var settings = new AppSettingsStore();
