@@ -1,0 +1,313 @@
+{
+  "product": "9ee9c2d55e895f8796ca3ccc72d52ffa4fb1179f",
+  "qa": "c88030e05fc3dcd44658b23f40b06ff8bd828771",
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "41441fee90526b82d99b8698441fa28d4d8a45b5",
+  "scope": "The ordinary macOS Claude monitor checks each parent\u2019s child activity. Rust projects active, quiet and settled metadata/log generations and owns the settled-child cache. Swift retains Foundation directory enumeration, display ordering, birth times and fallback for exceptional metadata or injected file managers. The separate Swift implementation remains available for migration validation. No persistent format changed.",
+  "direct": {
+    "readers": {
+      "readerExecutables": 6,
+      "states": 259,
+      "returnedChildrenPerVersion": 11589,
+      "orderedRowsWithDateBitsDigest": "dc02e889ca3047af2dd25d96c805ba71b88e7a17d01537acd79b3494a381dafe"
+    },
+    "beforeAndAfterOpen": {
+      "versions": 6,
+      "perVersion": 20,
+      "stages": [
+        [],
+        [
+          "first"
+        ],
+        [
+          "second"
+        ],
+        [
+          "first"
+        ],
+        [],
+        [
+          "first"
+        ],
+        [
+          "second"
+        ],
+        [
+          "first"
+        ],
+        [],
+        [
+          "first"
+        ],
+        [
+          "second"
+        ],
+        [
+          "first"
+        ],
+        [],
+        [
+          "first"
+        ],
+        [
+          "second"
+        ],
+        [
+          "first"
+        ],
+        [],
+        [
+          "first"
+        ],
+        [
+          "second"
+        ],
+        [
+          "first"
+        ]
+      ]
+    },
+    "normalMonitor": "240 complete monitor states per ISA, public, previous, candidate and fallback, output 1f727cb4c6a8a64bfa0bcf33e16cb77a889ed2b99b7bbb47d8f9f783932e6ae0.",
+    "livePolling": [
+      [],
+      [
+        "working"
+      ],
+      [],
+      [
+        "resumed"
+      ],
+      [],
+      [
+        "resumed"
+      ],
+      [],
+      [
+        "new"
+      ],
+      []
+    ],
+    "ABICasesPerISA": 198,
+    "balancedCallbacksPerISA": 83,
+    "releaseBridgeTests": 97,
+    "clippy": "pass"
+  },
+  "independent": {
+    "sha256": "a582acb534c077bf508e56850c015a1a2a33726caa9ffd8b7b83431b81ce7b2f",
+    "product": "9ee9c2d55e895f8796ca3ccc72d52ffa4fb1179f",
+    "versions": [
+      "v2.1.41",
+      "41441fee",
+      "9ee9c2d5"
+    ],
+    "architectures": [
+      "arm64 native",
+      "x86_64 on Rosetta"
+    ],
+    "method": "Six actual ClaudeTranscriptReader.subagents processes using separate long-lived readers on generated files. Original metadata and log identities restored by rename after reading temporary alternatives. Includes 1h settled cache, clock reversal, retain/restart and two parent sessions with identical child names.",
+    "statesPerExecutable": 165,
+    "matchedActiveRowsPerExecutable": 2430,
+    "checkedFixtureFiles": 85,
+    "orderedOutputDigest": "6c26957a5094709cb50673d153319b91189228dba4fdf9c9debd9308ba26144d",
+    "driver": "e32a1c7027ec5cd0cddbdce6ebd81e93b230876a53ac0427561b2bfeb36158ac"
+  },
+  "cost": {
+    "method": "Reader-level process CPU, seven alternating pairs per workload and ISA. RSS is the process high-water mark. Wall-clock polling and all-app energy were not measured.",
+    "rows": [
+      {
+        "arch": "arm64",
+        "children": 0,
+        "case": "warm",
+        "pollsPerPair": 1200,
+        "pairs": 7,
+        "medianCpuNs": {
+          "previous": 30280,
+          "native": 28294
+        },
+        "candidateRatio": 0.934,
+        "medianPeakRssBytes": {
+          "previous": 7340032,
+          "native": 7340032
+        }
+      },
+      {
+        "arch": "arm64",
+        "children": 1,
+        "case": "warm",
+        "pollsPerPair": 1000,
+        "pairs": 7,
+        "medianCpuNs": {
+          "previous": 36788,
+          "native": 34488
+        },
+        "candidateRatio": 0.937,
+        "medianPeakRssBytes": {
+          "previous": 7569408,
+          "native": 7962624
+        }
+      },
+      {
+        "arch": "arm64",
+        "children": 400,
+        "case": "warm",
+        "pollsPerPair": 15,
+        "pairs": 7,
+        "medianCpuNs": {
+          "previous": 1654733,
+          "native": 1545200
+        },
+        "candidateRatio": 0.934,
+        "medianPeakRssBytes": {
+          "previous": 9682944,
+          "native": 9764864
+        }
+      },
+      {
+        "arch": "arm64",
+        "children": 400,
+        "case": "cold",
+        "pollsPerPair": 5,
+        "pairs": 7,
+        "medianCpuNs": {
+          "previous": 10075800,
+          "native": 6881200
+        },
+        "candidateRatio": 0.683,
+        "medianPeakRssBytes": {
+          "previous": 9502720,
+          "native": 9240576
+        }
+      },
+      {
+        "arch": "arm64",
+        "children": 64,
+        "case": "active",
+        "pollsPerPair": 12,
+        "pairs": 7,
+        "medianCpuNs": {
+          "previous": 3639583,
+          "native": 3375666
+        },
+        "candidateRatio": 0.927,
+        "medianPeakRssBytes": {
+          "previous": 8732672,
+          "native": 8749056
+        }
+      },
+      {
+        "arch": "x86_64",
+        "children": 0,
+        "case": "warm",
+        "pollsPerPair": 1200,
+        "pairs": 7,
+        "medianCpuNs": {
+          "previous": 33397,
+          "native": 34470
+        },
+        "candidateRatio": 1.032,
+        "medianPeakRssBytes": {
+          "previous": 4542464,
+          "native": 4657152
+        }
+      },
+      {
+        "arch": "x86_64",
+        "children": 1,
+        "case": "warm",
+        "pollsPerPair": 1000,
+        "pairs": 7,
+        "medianCpuNs": {
+          "previous": 44629,
+          "native": 36279
+        },
+        "candidateRatio": 0.813,
+        "medianPeakRssBytes": {
+          "previous": 4763648,
+          "native": 5087232
+        }
+      },
+      {
+        "arch": "x86_64",
+        "children": 400,
+        "case": "warm",
+        "pollsPerPair": 15,
+        "pairs": 7,
+        "medianCpuNs": {
+          "previous": 2034666,
+          "native": 1853333
+        },
+        "candidateRatio": 0.911,
+        "medianPeakRssBytes": {
+          "previous": 5931008,
+          "native": 5902336
+        }
+      },
+      {
+        "arch": "x86_64",
+        "children": 400,
+        "case": "cold",
+        "pollsPerPair": 5,
+        "pairs": 7,
+        "medianCpuNs": {
+          "previous": 10626000,
+          "native": 7138800
+        },
+        "candidateRatio": 0.672,
+        "medianPeakRssBytes": {
+          "previous": 5578752,
+          "native": 5423104
+        }
+      },
+      {
+        "arch": "x86_64",
+        "children": 64,
+        "case": "active",
+        "pollsPerPair": 12,
+        "pairs": 7,
+        "medianCpuNs": {
+          "previous": 4467166,
+          "native": 3844250
+        },
+        "candidateRatio": 0.861,
+        "medianPeakRssBytes": {
+          "previous": 5226496,
+          "native": 5185536
+        }
+      }
+    ],
+    "limits": "Zero-child Rosetta CPU increased by 3.2 percent in this run. One-child Apple Silicon RSS increased by 393216 bytes. Maintaining the native and injected Swift paths adds source and comparison tests."
+  },
+  "package": {
+    "git": "adb4ab40d12dd69bab3ad59188a720dc5f433373",
+    "binarySha256": "5c9dbb95a0f1c8267c0f60ef19f8b6c0e51fbb25db197f8b032509a5fc56adbf",
+    "slices": [
+      "arm64",
+      "x86_64"
+    ],
+    "symbol": "_cr_claude_children_observe",
+    "signature": "ad hoc strict verified in combined Release bundle",
+    "standalonePhysicalIntel": false
+  },
+  "formal": {
+    "run": "run-2e7f2b6e170d425881556a2121a3f688",
+    "packet": "5310b4166fdcb37d303eb847fcac23947eba3a6fa0f6b68d55aadf96cf8c021a",
+    "decision": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "evidenceSha256": {
+    "states.json": "028739b4060f0de65921b65646e0ebb71ca9d00a0beb8019bb954dc77b914585",
+    "races.json": "28d64e99949fd34899f7f33bbd36798c7a4c4af8ef6339c2fb5c867810c55964",
+    "timer.json": "586cbbc32b4e4e3fda54b1361b9a7230fa95d3cf9a999742bb3a35c173a7d869",
+    "abi-arm64.log": "7a0b6ad7240db8d790263688093ad049be7e8c164fe839593d9b6d4aded9b4c8",
+    "abi-x86_64.log": "7a0b6ad7240db8d790263688093ad049be7e8c164fe839593d9b6d4aded9b4c8",
+    "standard-arm64.log": "14603fcb73f786081becf09e05f3c3d9e9d5a1aeec759e127eb24cb562b668ef",
+    "standard-x86_64.log": "22ad73abc82dc0e2b9d19a51d6f9d85e7e87be26f151bf0aa30e8027502efbb1",
+    "bench.json": "0e9fc87adb186429a6f84da2ba03c202add1a680681408ff720ae28fb5a8e068",
+    "tests-final.log": "85eef742cfec01575b9a0b8c9f65ad85595a23af568e8ea7278376e7f56d04d4",
+    "clippy-final.log": "78134b8bcc20d297d83033885f3a204c752ab867fd1f0ed2c65f06349972b6d3"
+  }
+}
