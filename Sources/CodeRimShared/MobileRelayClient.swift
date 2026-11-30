@@ -181,9 +181,37 @@ public final class MobileRelayClient: MobileRelayServing, Sendable {
     public func send<Response: Decodable & Sendable, Body: Encodable & Sendable>(
         _ method: String, _ path: String, token: String? = nil, body: Body
     ) async throws -> Response {
+        let data = try Self.commandData(body)
+        return try await request(method, path, token: token, body: data)
+    }
+
+    static func commandData<Body: Encodable>(_ body: Body) throws -> Data {
+        #if CODERIM_RUST_MOBILE_FROM_SOURCE
+        if Body.self == MobilePreferences.self, let preferences = body as? MobilePreferences {
+            let ids = preferences.providerIDs
+            // The relay accepts up to 100 IDs of 48 bytes each. Small writes need
+            // no scratch buffer. Nonstandard restored values keep Codable's spelling.
+            if (8...100).contains(ids.count),
+               let first = ids.first, first.utf8.allSatisfy({ $0 < 128 }),
+               ids.allSatisfy({ $0.utf8.count <= 48 }) {
+                var joined = ids.joined(separator: ",")
+                let data: Data? = joined.withUTF8 { text in
+                    var output = Data(count: 18 + text.count + 2 * ids.count)
+                    let count = output.withUnsafeMutableBytes { bytes in
+                        cr_mobile_preferences_json(text.baseAddress, text.count, ids.count,
+                                                   bytes.bindMemory(to: UInt8.self).baseAddress, bytes.count)
+                    }
+                    guard count > 0 else { return nil }
+                    output.count = count
+                    return output
+                }
+                if let data { return data }
+            }
+        }
+        #endif
         let data = try JSONEncoder().encode(body)
         guard data.count <= 262_144 else { throw MobileRelayError.tooLarge }
-        return try await request(method, path, token: token, body: data)
+        return data
     }
     public func get<Response: Decodable & Sendable>(_ path: String, token: String) async throws -> Response {
         try await request("GET", path, token: token, body: nil)

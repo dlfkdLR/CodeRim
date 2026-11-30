@@ -7,6 +7,8 @@ mod catalog_decode;
 mod dashboard;
 #[path = "mobile_follow.rs"]
 mod follow;
+#[path = "mobile_preferences_wire.rs"]
+mod preferences_wire;
 #[path = "mobile_pairing.rs"]
 mod pairing;
 #[cfg(target_vendor = "apple")]

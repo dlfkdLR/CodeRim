@@ -22,6 +22,10 @@ typedef struct {
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* Writes a complete JSON preferences request for ordinary comma-separated relay IDs.
+   Count is the host array count. On fallback returns zero; discard the scratch output. */
+size_t cr_mobile_preferences_json(const uint8_t *input, size_t length, size_t count,
+                                  uint8_t *output, size_t capacity);
 /* UTF-8 byte offsets for relay, ID and secret in a CodeRim pairing payload.
    A zero relay_start means invalid. The input is borrowed for this call only. */
 typedef struct { uint16_t relay_start, relay_end, id_end; } cr_mobile_pairing_ranges;
