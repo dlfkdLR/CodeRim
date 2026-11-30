@@ -28,7 +28,7 @@ def snapshot(path):
     with closing(sqlite3.connect(path)) as db:
         assert db.execute("pragma integrity_check").fetchall() == [("ok",)]
         assert db.execute("pragma foreign_key_check").fetchall() == []
-        tables = {}
+        tables = {"sqlite_master": db.execute("SELECT type,name,tbl_name,sql FROM sqlite_master ORDER BY type,name").fetchall()}
         for (name,) in db.execute("select name from sqlite_master where type='table' order by name"):
             names = [row[1] for row in db.execute(f'pragma table_info("{name}")')]
             cols = []

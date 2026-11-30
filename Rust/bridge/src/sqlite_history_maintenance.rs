@@ -1,7 +1,7 @@
 //! Rebuild and clear settings operations share the epoch advance and the ordered derived-table reset.
 use super::{
     apple_sqlite::{SQLITE_DONE, sqlite3_step},
-    sqlite_transaction::{Connection, Failure},
+    sqlite_transaction::{CREATE_MESSAGE_EXCLUSIONS, Connection, Failure},
 };
 use std::ffi::{CStr, c_char, c_int, c_void};
 use std::ptr;
@@ -70,7 +70,7 @@ pub unsafe extern "C" fn cr_reset_usage_history(
     let result = db.immediate(|| {
         db.execute(c"INSERT INTO app_metadata(key, value) VALUES('data_epoch', '1')\nON CONFLICT(key) DO UPDATE SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT)")?;
         if mode == 2 {
-            db.execute(c"CREATE TABLE IF NOT EXISTS claude_message_exclusions (\n    event_key TEXT PRIMARY KEY NOT NULL\n) WITHOUT ROWID")?;
+            db.execute(CREATE_MESSAGE_EXCLUSIONS)?;
             bound_update(&db,c"INSERT OR IGNORE INTO claude_message_exclusions(event_key)\nSELECT event_key FROM usage_events WHERE occurred_at <= ?1",|stmt| {
                 // The original host steps this statement after binding the one valid double.
                 unsafe { sqlite3_bind_double(stmt,1,cutoff) }; 0

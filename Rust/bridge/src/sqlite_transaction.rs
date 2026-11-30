@@ -21,6 +21,10 @@ pub(super) enum Failure {
     Migration(CString),
 }
 
+// SQLite preserves this text in sqlite_master on the first Claude import or history clear.
+pub(super) const CREATE_MESSAGE_EXCLUSIONS: &CStr =
+    c"CREATE TABLE IF NOT EXISTS claude_message_exclusions (\n    event_key TEXT PRIMARY KEY NOT NULL\n) WITHOUT ROWID";
+
 pub(super) struct Connection(pub(super) *mut c_void);
 
 impl Connection {

@@ -3,7 +3,7 @@
 //! projection and retains file protection and the post-commit counter read.
 use super::RawState;
 use super::apple_sqlite::{self as sql, SQLITE_DONE, SQLITE_NULL, SQLITE_ROW};
-use super::sqlite_transaction::{Connection, Failure};
+use super::sqlite_transaction::{CREATE_MESSAGE_EXCLUSIONS, Connection, Failure};
 use std::cell::{Cell, RefCell};
 use std::ffi::{CStr, c_char, c_int, c_void};
 use std::{ptr, slice};
@@ -554,7 +554,7 @@ impl Request {
         }
         let merge = self.merges_messages != 0;
         if merge {
-            db.db.execute(c"CREATE TABLE IF NOT EXISTS claude_message_exclusions(event_key TEXT PRIMARY KEY NOT NULL) WITHOUT ROWID")?;
+            db.db.execute(CREATE_MESSAGE_EXCLUSIONS)?;
             if !excluded.is_empty() {
                 let insert = Statement::new(
                     db,
