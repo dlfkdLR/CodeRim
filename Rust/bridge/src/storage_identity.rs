@@ -15,8 +15,8 @@ unsafe extern "C" {
 
 #[repr(C)]
 pub struct DigestText {
-    ascii: [u8; 64],
-    valid: u8,
+    pub(crate) ascii: [u8; 64],
+    pub(crate) valid: u8,
 }
 
 fn hex(bytes: &[u8; 32]) -> DigestText {

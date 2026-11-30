@@ -13,6 +13,22 @@ typedef struct {
     uint8_t has_ordinal, has_last, has_cumulative;
 } cr_event_identity;
 
+/* Ordered catalog IDs are borrowed at insertion, hashed once, and joined by
+   exact stored SHA-256 text. Match returns the first source row, or -1. */
+typedef struct CRAnalyticsCatalog CRAnalyticsCatalog;
+CRAnalyticsCatalog *cr_analytics_catalog_new(void);
+void cr_analytics_catalog_free(CRAnalyticsCatalog *catalog);
+/* Flags: 1 created is present, 2 updated is present, 4 indexed tokens > 0. */
+int32_t cr_analytics_catalog_add(CRAnalyticsCatalog *catalog, const uint8_t *id, size_t length,
+    uint8_t flags, double created, double updated);
+intptr_t cr_analytics_catalog_match(CRAnalyticsCatalog *catalog, const uint8_t *id, size_t length, bool detailed);
+typedef bool (*CRCatalogMissingFile)(void *context, size_t index);
+typedef void (*CRCatalogEmitChat)(void *context, size_t index, cr_digest_text digest);
+/* Callbacks borrow context synchronously and cannot mutate the catalog.
+   1 means sorted output; 2 returns source order for exceptional Foundation dates. */
+int32_t cr_analytics_catalog_indexed(const CRAnalyticsCatalog *catalog, double cutoff, bool has_cutoff,
+    double through, double distant_past, void *context, CRCatalogMissingFile missing, CRCatalogEmitChat emit);
+
 // Borrows exactly 32 digest bytes for the call. Returns all 64 lowercase digits by value.
 cr_digest_text cr_digest_hex(const uint8_t *digest, size_t length);
 // Borrows the session's UTF-8 spelling. An unsupported length requests the existing host formatter.

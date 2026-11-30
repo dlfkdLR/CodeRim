@@ -89,11 +89,11 @@ actor CodexUsageCollector {
                                includeArchived: true)
         }
         let projectSessions = try await database.projectSessionIDs(from: snapshot.interval.start, through: end)
-        var displayed = CodexAnalyticsNames.applying(threads, to: snapshot, projectSessions: projectSessions)
+        let catalog = CodexAnalyticsNames(threads: threads, snapshot: snapshot)
+        var displayed = catalog.applying(projectSessions: projectSessions)
         if range == .allTime {
             let cutoff = try await database.importCutoff()
-            displayed.indexedChats = CodexAnalyticsNames.indexedChats(
-                threads, excluding: displayed.sessions, cutoff: cutoff, through: end)
+            displayed.indexedChats = catalog.indexedChats(cutoff: cutoff)
         }
         return displayed
     }
