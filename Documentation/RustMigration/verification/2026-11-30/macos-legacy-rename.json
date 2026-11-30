@@ -5,7 +5,7 @@
     "1550b2f7"
   ],
   "integratedPackageRevision": "6da4ea005b8436b606e27900a0710edceb00844b",
-  "status": "Open behavior difference: parent exits 62 seconds after the rename gate. Public shell reopens; the strict 60-second Rust helper exits without reopening. No full parity verdict.",
+  "status": "Accepted behavior difference for legacy-bundle rename. Stop waiting at 60 seconds if the old process has not exited.",
   "method": "Production prepareForLaunch in a disposable app. Changed only the eligible Applications root and bundle ID in the host driver. The native helper and the published shell run unchanged. Delay cases hold the controlled parent after the normal pipe signal. Local arm64 and Rosetta.",
   "callbacks": {
     "arm": {
@@ -397,5 +397,10 @@
     "Packages locally ad-hoc signed. Installations used temporary folders. No Developer ID signing, notarization or public release.",
     "An early isolated test with a locally assembled unsealed universal helper was killed. The documented veto measurements use the ad-hoc signed executable. Final packaging signs its CLI before checking the private alias.",
     "Timing is local and includes LaunchServices. The shell deadline depends on scheduling and helper process creation."
-  ]
+  ],
+  "ownerDecision": {
+    "scope": "Rename from CodexMeter.app to CodeRim.app, after a successful atomic move and relaunch signal. The ordinary update restart has a separate contract.",
+    "selected": "60초가 지나면 중단하고 차이 기록",
+    "observed": "With the original parent held for 62.03 seconds, the legacy shell reopened once per architecture and the native helper reopened zero times."
+  }
 }
