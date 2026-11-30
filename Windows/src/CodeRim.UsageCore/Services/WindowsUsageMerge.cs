@@ -28,15 +28,19 @@ internal static class WindowsUsageMerge
     [SuppressGCTransition]
     private static extern CodexRevision MergeCodex(RawUsage first, RawUsage next, int firstRepaired, int nextRepaired);
 
-    internal static UsageEvent Claude(UsageEvent first, UsageEvent next)
+    internal static UsageEvent Claude(UsageEvent first, UsageEvent next, bool reuseUnchangedOwner = false)
     {
         var revision = MergeClaude(RawUsage.From(first.Usage), RawUsage.From(next.Usage),
             first.OccurredAt.UtcTicks, next.OccurredAt.UtcTicks, first.ImportParentSessionId is null ? 0 : 1,
             next.ImportParentSessionId == first.SessionId ? 1 : 0, first.Repaired ? 1 : 0, next.Repaired ? 1 : 0);
         var owner = revision.NextOwner != 0 ? next : first;
+        var usage = revision.Usage.ToUsage();
+        var occurredAt = revision.NextTime != 0 ? next.OccurredAt : first.OccurredAt;
+        if (reuseUnchangedOwner && owner.Usage == usage && owner.OccurredAt.EqualsExact(occurredAt)
+            && owner.Repaired == (revision.Repaired != 0)) return owner;
         return owner with {
-            Usage = revision.Usage.ToUsage(),
-            OccurredAt = revision.NextTime != 0 ? next.OccurredAt : first.OccurredAt,
+            Usage = usage,
+            OccurredAt = occurredAt,
             Repaired = revision.Repaired != 0 };
     }
 
@@ -44,9 +48,12 @@ internal static class WindowsUsageMerge
     {
         var revision = MergeCodex(RawUsage.From(first.Usage), RawUsage.From(next.Usage),
             first.Repaired ? 1 : 0, next.Repaired ? 1 : 0);
+        var price = revision.AcceptPrice != 0 ? next.PricingContext ?? first.PricingContext : first.PricingContext;
+        if (revision.NextUsage == 0 && first.PricingContext == price && first.Repaired == (revision.Repaired != 0))
+            return first;
         return first with {
             Usage = revision.NextUsage != 0 ? next.Usage : first.Usage,
-            PricingContext = revision.AcceptPrice != 0 ? next.PricingContext ?? first.PricingContext : first.PricingContext,
+            PricingContext = price,
             Repaired = revision.Repaired != 0 };
     }
 }

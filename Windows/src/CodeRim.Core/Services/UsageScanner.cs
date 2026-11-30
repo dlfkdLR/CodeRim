@@ -292,7 +292,8 @@ public sealed class UsageScanner
 
 #if CODERIM_RUST_ACCOUNTING
     private CachedFile[] lastMergedSources = [];
-    private UsageEvent[] lastMergedEvents = [];
+    private UsageEvent[]? lastOriginalEvents;
+    private WeakReference<UsageEvent[]>? lastMergedEvents;
     private bool lastMergeCapped;
 
     private bool HasSameMergeSources()
@@ -312,9 +313,14 @@ public sealed class UsageScanner
         // first copy supplies metadata, even if the set of files stays the same.
         if (HasSameMergeSources())
         {
-            capped = lastMergeCapped;
-            return new List<UsageEvent>(lastMergedEvents);
+            var retained = lastOriginalEvents;
+            if (retained is not null || (lastMergedEvents is not null && lastMergedEvents.TryGetTarget(out retained)))
+            {
+                capped = lastMergeCapped;
+                return new List<UsageEvent>(retained);
+            }
         }
+        bool synthesized = false;
 #endif
         capped = false;
         var merged = new Dictionary<string, UsageEvent>(StringComparer.Ordinal);
@@ -324,14 +330,25 @@ public sealed class UsageScanner
             {
                 if (provider == "claude")
                 {
-                    merged[usageEvent.EventKey] = merged.TryGetValue(usageEvent.EventKey, out var claudeExisting)
-                        ? ClaudeJsonlParser.Merge(claudeExisting, usageEvent) : usageEvent;
+                    if (merged.TryGetValue(usageEvent.EventKey, out var claudeExisting))
+                    {
+#if CODERIM_RUST_ACCOUNTING
+                        var revision = WindowsUsageMerge.Claude(claudeExisting, usageEvent, reuseUnchangedOwner: true);
+                        synthesized |= !ReferenceEquals(revision, claudeExisting) && !ReferenceEquals(revision, usageEvent);
+                        merged[usageEvent.EventKey] = revision;
+#else
+                        merged[usageEvent.EventKey] = ClaudeJsonlParser.Merge(claudeExisting, usageEvent);
+#endif
+                    }
+                    else merged.Add(usageEvent.EventKey, usageEvent);
                     continue;
                 }
                 if (merged.TryGetValue(usageEvent.EventKey, out var existing))
                 {
 #if CODERIM_RUST_ACCOUNTING
-                    merged[usageEvent.EventKey] = WindowsUsageMerge.Codex(existing, usageEvent);
+                    var revision = WindowsUsageMerge.Codex(existing, usageEvent);
+                    synthesized |= !ReferenceEquals(revision, existing);
+                    merged[usageEvent.EventKey] = revision;
 #else
                     existing = existing with { Repaired = existing.Repaired || usageEvent.Repaired };
                     if (existing.Usage.InputTokens == usageEvent.Usage.InputTokens
@@ -358,7 +375,13 @@ public sealed class UsageScanner
         var events = merged.Values.Take(maximumEventCount).ToList();
 #if CODERIM_RUST_ACCOUNTING
         lastMergedSources = cache.Values.ToArray();
-        lastMergedEvents = events.ToArray();
+        // The parsed files already own unmodified records. Retain their order across
+        // collections, but let a collection reclaim materialized mixed revisions.
+        var snapshot = events.ToArray();
+        lastOriginalEvents = synthesized ? null : snapshot;
+        if (!synthesized) lastMergedEvents = null;
+        else if (lastMergedEvents is null) lastMergedEvents = new(snapshot);
+        else lastMergedEvents.SetTarget(snapshot);
         lastMergeCapped = capped;
 #endif
         return events;
