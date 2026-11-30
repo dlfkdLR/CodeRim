@@ -42,12 +42,19 @@ with tempfile.TemporaryDirectory(prefix="coderim-installed-cli-") as directory:
     assert json.loads(complete.stdout)["providers"] == []
     standalone = run(alone, *args)
     assert (standalone.returncode, standalone.stdout, standalone.stderr) == (0, complete.stdout, b"")
-    # The negative zero offset spelling is normalized by the typed reader.
+    # Both executable layouts normalize the explicit negative-zero offset.
     snapshot.write_text(json.dumps({"schemaVersion": 1, "generatedAt": "2026-01-02T03:04:05-00:00",
                                     "providers": []}), encoding="utf-8")
     typed = run(installed, *args)
     assert typed.returncode == 0 and not typed.stderr
     assert json.loads(typed.stdout)["generatedAt"] == "2026-01-02T03:04:05+00:00"
+    direct = run(alone, *args)
+    assert (direct.returncode, direct.stdout, direct.stderr) == (0, typed.stdout, b"")
+    # Punctuation in an extension name is reserved for the typed compatibility reader.
+    snapshot.write_text(json.dumps({"schemaVersion": 1, "generatedAt": "2026-01-02T03:04:05-00:00",
+                                    "providers": [], "fixture-extension": True}), encoding="utf-8")
+    handed_off = run(installed, *args)
+    assert (handed_off.returncode, handed_off.stdout, handed_off.stderr) == (0, typed.stdout, b"")
     for command, data, stdout in [
         ("claude-session-start", b'{"session_id":"fixture"}', b""),
         ("claude-status", b'{"rate_limits":{"five_hour":{"used_percentage":23.5}}}', b"5 hours 24%"),

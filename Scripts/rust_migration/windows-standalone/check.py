@@ -176,7 +176,15 @@ with private_fixture() as tmp:
         check_round_trip(round_trip, data/'round-trip.json', 'native binary64 export', values, native_cases)
         round_trip['generatedAt'] = '2023-06-15T09:20:10'
         check_round_trip(round_trip, data/'round-trip-local.json', 'native local binary64 export', values, native_cases)
+        round_trip['generatedAt'] = '2023-06-15T09:20:10-00:00'
+        check_round_trip(round_trip, data/'round-trip-zero-offset.json', 'native zero offset binary64', values, native_cases)
         stamp = originals['generatedAt']
+        for index, value in enumerate(('2024-11-03T01:30-04', '2024-02-29T23:59Z', '2024-10-06T02:14:29.+10:30',
+                                       '2024-03-10T02:30:00.1234567891234567-07:00')):
+            path = data / f'offset-{index}.json'
+            path.write_text(source.replace(stamp, value), encoding='utf-8')
+            for fmt in ('json', 'text'):
+                compare(f'native explicit offset {index} {fmt}', ['usage', '--snapshot', path, '--format', fmt], native_env, native_cases)
         for index, value in enumerate(('2024-02-29', '2024-02-29T23:59', '2024-11-03T01:30:00',
                                        '2024-03-10T02:30:00.1234567891234567')):
             path = data / f'wall-{index}.json'
@@ -197,9 +205,9 @@ with private_fixture() as tmp:
                 for cmd in ('usage','limits','tokens'):
                     compare('native '+culture+' '+cmd,[cmd,'--snapshot',data/'medium.json'],dict(env,LC_ALL=culture,LANG=culture,TZ='UTC'),native_cases)
     finally: hidden.rename(host)
-    # Negative zero offset exercises the actual managed stdin fallback.
-    round_trip['generatedAt'] = '2023-06-15T09:20:10-00:00'
-    check_round_trip(round_trip, data/'round-trip-offset-alias.json', 'typed binary64 export', values, cases)
+    # An extension name containing punctuation exercises the managed stdin fallback.
+    round_trip['fixture-extension'] = True
+    check_round_trip(round_trip, data/'round-trip-typed-extension.json', 'typed binary64 export', values, cases)
     for mode in ('usage','tokens','limits'):
         for period in ('today','week','month','all-time'):
             for fmt in ('text','json'):
@@ -216,6 +224,7 @@ with private_fixture() as tmp:
         target=data/label;target.write_text(json.dumps(wire,ensure_ascii=False),encoding='utf8');return target
     unusual=[variant('extra',lambda v:v.update(unknown={'more':[1]})),
              variant('local-wall-clock', lambda v:v.update(generatedAt='2026-01-02T03:04:05')),
+             variant('typed-extension', lambda v:v.update({'fixture-extension': True})),
              variant('negative-zero-offset', lambda v:v.update(generatedAt='2026-01-02T03:04:05-00:00')),
              variant('bad-disabled',lambda v:v['providers'][4]['localUsage']['totals']['week'].update(cachedInputTokens=99999999)),
              variant('escaped',lambda v:v['providers'][0].update(name='é e\u0301 · 한글 😀 +<>&\'"\\')),
@@ -340,13 +349,14 @@ with private_fixture() as tmp:
         ('native-nested-fields',['usage','--snapshot',data/'nested-fields.json','--format','json']),
         ('native-sparse-records',['usage','--snapshot',data/'sparse-records.json','--format','json']),
         ('native-local-wall-clock',['tokens','--snapshot',data/'local-wall-clock']),
-        ('typed-negative-zero-offset',['tokens','--snapshot',data/'negative-zero-offset'])]:
+        ('native-negative-zero-offset',['tokens','--snapshot',data/'negative-zero-offset']),
+        ('typed-extension',['tokens','--snapshot',data/'typed-extension'])]:
         samples={m:[] for m in ['legacy','rust']}
         for pair in range(7):
             for mode in (('legacy','rust') if pair%2==0 else ('rust','legacy')):
                 samples[mode].append(process_sample(oracle if mode=='legacy' else candidate,argv))
         assert len({r['checksum'] for side in samples.values() for r in side})==1
-        if label=='typed-negative-zero-offset':
+        if label=='typed-extension':
             # The elapsed time includes the child. Parent-only process RSS/CPU is not a tree measurement.
             for sample in samples['rust']:sample.pop('cpuMs');sample.pop('peakRss')
         bench[label]=samples
