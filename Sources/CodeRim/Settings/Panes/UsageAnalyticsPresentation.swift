@@ -90,6 +90,13 @@ struct UsageAnalyticsPresentation {
     static func visibleSessions(_ sessions: [SessionUsageSummary], query: String, limit: Int,
                                 search: AnalyticsSessionSearch = AnalyticsSessionSearch())
         -> (rows: [SessionUsageSummary], count: Int) {
+        // Swift String.< on some canonically related ID spellings yields neither direction
+        // even when == is false. Only the original stable sort of the whole input reproduces
+        // that ordering. The persisted digest IDs follow the ASCII fast path.
+        if search.needsPublicSort(sessions) {
+            let found = search.sessions(rankedSessions(sessions), query: query, limit: limit)
+            return (found.rows, found.count)
+        }
         let matches = search.sessions(sessions, query: query, limit: .max).rows
         let keep = min(max(limit, 0), matches.count)
         guard keep > 0 else { return ([], matches.count) }
@@ -256,6 +263,23 @@ final class AnalyticsSessionSearch {
     private var handle: OpaquePointer?
     deinit { cr_analytics_search_free(handle) }
 #endif
+
+    // Holding the current Swift array makes an in-place edit copy its backing storage.
+    // Identity therefore covers IDs, replacements, reordering and slices without a rescan
+    // on every keystroke. Each settings pane retains at most its current ranked input.
+    private var inspectedRows: [SessionUsageSummary] = []
+    private var containsNonASCIIID = false
+
+    fileprivate func needsPublicSort(_ rows: [SessionUsageSummary]) -> Bool {
+        let sameInput = rows.count == inspectedRows.count && rows.withUnsafeBufferPointer { incoming in
+            inspectedRows.withUnsafeBufferPointer { $0.baseAddress == incoming.baseAddress }
+        }
+        if !sameInput {
+            containsNonASCIIID = rows.contains { $0.id.utf8.contains { $0 >= 0x80 } }
+            inspectedRows = rows
+        }
+        return containsNonASCIIID
+    }
 
     func sessions(_ rows: [SessionUsageSummary], query: String, limit: Int) -> Matches<SessionUsageSummary> {
         matches(rows, query: query, limit: limit) { ($0.displayName, $0.id, $0.lastActivityAt) }
