@@ -1,0 +1,569 @@
+{
+  "run": 46337495979,
+  "commit": "5d80122a014c2e6423c0876043ff3c002a000f31",
+  "architectures": {
+    "x64": {
+      "artifact": {
+        "id": 15340204285,
+        "name": "windows-x64-migration-installation",
+        "digest": "sha256:71c382d6fb5933af12955e150531002f8693a56440095ad647d64b2753dbe5b1",
+        "size_in_bytes": 9297635
+      },
+      "reportSha256": "5065d9fae11940c66dcf22e12a72f8666687c31d29e43c958deff7e36b5a66d8",
+      "checks": [
+        "All 122 projects and 121 recent sessions are present without manual pagination",
+        "Final rows visible and keyboard focusable in one outer viewport",
+        "Late-list project/session navigation retains own totals and Back restores the full list",
+        "Refresh, saved range and 7D/30D filtering retain all matching entities",
+        "Find locates entities beyond the former 40-row page",
+        "360/650-width final-row bounds and captures",
+        "One metadata-source scan per render, range-scoped children and whole-session image counts"
+      ],
+      "frames": {
+        "windows-analytics-project-list-end": {
+          "size": [
+            394,
+            521
+          ],
+          "bgraSha256": "4cc5b99018704185e76a36cf74732ee6b18c63ba179c1bb695dc00b6de30b3a8",
+          "physicalBgrSha256": "03f8108f0372450ebbdd59d33e4b82d116e39af21b5c8d4d820b50dde4703e44",
+          "changedCompositorPixels": 0
+        },
+        "windows-analytics-session-list-end": {
+          "size": [
+            394,
+            521
+          ],
+          "bgraSha256": "41f543fb1533cad63049608f30cbda3b0490edcde1583db05bb63ffba5da17e8",
+          "physicalBgrSha256": "f41c2e4114b3ec0da2812e98ca390bcb2374fc548512a9d47888a30363b2e424",
+          "changedCompositorPixels": 0
+        },
+        "windows-analytics-session-list-wide": {
+          "size": [
+            684,
+            521
+          ],
+          "bgraSha256": "2388cea7c67a0e3c4ac0457f4d4477a7a0c44fef831896dfb21d04ce0b228899",
+          "physicalBgrSha256": "14bec54b5a21ad0dac9559e8fcdee49271e10d438a73e0bcf9716244b540b1cd",
+          "changedCompositorPixels": 0
+        }
+      }
+    }
+  },
+  "product": "f02a1a6df7fc364f66eea7d811201efa9e41fbe0",
+  "framesQA": "493b2af6",
+  "oracle": {
+    "cases": 960,
+    "rows": 12234,
+    "eventReferences": 548544,
+    "sha256": "9B29F359FF7C283FC3DF86F97B3A9A8DA7988B43744B685F2B43961DA1EF5F6C"
+  },
+  "abi": {
+    "product": "f02a1a6df7fc364f66eea7d811201efa9e41fbe0",
+    "packet": "74e905893b5317c287370e1bd63b1411e238b31d8960d5f49b1ab118110d7e70",
+    "runner": "Apple arm64 linked library, Python ctypes and independently written ordinal, signed saturation, first-max and membership model",
+    "calls": 281,
+    "events": 1426719,
+    "groups": 6267,
+    "zeroWriteRejects": 21,
+    "large": [
+      65535,
+      65536,
+      65537,
+      100000,
+      1000000
+    ],
+    "sha256": "3959f57169f78c987029b3b9d61999f6ed0ef36e23caf3a8a4f3161e134f6bd2",
+    "bridgeSha256": "8a67782f5b8bb2d2a49c80ceabf4f5f6016ede8688e73a2f4badfc969c0a010c"
+  },
+  "managed": {
+    "product": "f02a1a6df7fc364f66eea7d811201efa9e41fbe0",
+    "public": "v2.1.41",
+    "frozen": {
+      "Rust/bridge/src/lib.rs": "55655dd961d4903ea2c6ff4da94ce5dbefb776abfbe2e0b639ca6527567eeacb",
+      "Rust/bridge/src/windows_entity_groups.rs": "6e8d4c362ec49c92967ac01820ca8130a7b1fe31f5b4a8209fe4d748480b91aa",
+      "Windows/src/CodeRim.UsageCore/Services/DashboardEntityGroups.cs": "98394f5a67c3f024a869590f1ebbc4fe07a3d53ffd731fd85b3e6d2eae4dd8a1",
+      "Windows/src/CodeRim.Windows/Views/UsagePane.cs": "a1813d9ca2a9c127360ccdd8e1fed44a2f9927cb890da05ba47cfb443c6f1a17",
+      "Windows/src/CodeRim.Windows/Views/UsagePane.SettingsAnalytics.cs": "467c5f4cec61c60adf9a9596de4d8ca588b618bd364dd994ef6d3c2cf229e04e"
+    },
+    "packet": "74e905893b5317c287370e1bd63b1411e238b31d8960d5f49b1ab118110d7e70",
+    "runtime": ".NET 10.0.12 on local macOS Arm64",
+    "rawGroups": 30,
+    "memberIdentityAndOrderComparisons": 6396434,
+    "bounds": [
+      0,
+      1,
+      17,
+      63,
+      64,
+      65,
+      121,
+      255,
+      1023,
+      65535,
+      65536,
+      65537,
+      999999,
+      1000000,
+      1000001
+    ],
+    "coverage": "Exact source groups and service: Ordinal raw IDs, canonical/unpaired case forms, embedded NUL, equal UTC instants with different offsets, saturating signed totals, group insertion order, exact event reference for every member, large 65535/65536/65537 pool transition and one-million fallback, null ID legacy fallback. Runtime native library not loaded at 63 then loaded at 64, actual array-segment output from 64 through 1M, LINQ outside. After 220 concurrent group builds previous group member arrays remained valid.",
+    "host": {
+      "states": 30,
+      "reused": 14,
+      "invalidated": 14,
+      "scope": "Compiled actual released LINQ rows, ordering and search expressions, candidate ReadEntityRange, both filters and ReadAnalyticsFrame, real AnalyticsSnapshotCache and UsageAnalytics.Estimate. Exercised repeated search, display-name callback updates, input copy, published frame replacement, period/model/side/week-start/zone changes, provider switch, epoch reset, stale/fresh/loading/null transitions. Readiness/detail selection/reset lifecycle branches separately source-checked."
+    },
+    "limits": "In-process managed UI methods with synthetic publisher/settings and name callback. No WPF/Wine/native Windows window, external account lookup, or end-to-end UX/performance claim from this probe. Windows UI evidence belongs to hosted tests.",
+    "sources": {
+      "EntityPeer.csproj": "4da425a21de83f98476b11082803a5c87b89ce0553b7438580e390b5c60e8e5a",
+      "Program.cs": "ba6e04735bbeab016b80b75cc29eb88883dde805075f152051f7d0c03a9fcd41",
+      "Captured.cs": "4b040eb1d502545c34499795a0049aee6620df774563640696e22244c23d7a81",
+      "extract.py": "9b04f395c19f22abf53ae5a0e9c83351f5fffc4cd4dc76673ca35327210c459c",
+      "managed-output.json": "9974edb0271cc8097048b97afd6a19f7b2e1f66934a81d5c017a0f7d10131ed3",
+      "out/CodeRim.Core.dll": "a52978a4cc01481528d4a12cee0d12714fb289c883f359fd9b5f8b8d0d18eb0e",
+      "out/CodeRim.UsageCore.dll": "f2fef2de4fe79738fe6a2ddc5b98f8ee835e110b1bddcf35c35a1848804d633f",
+      "out/libcoderim_accounting_bridge.dylib": "8a67782f5b8bb2d2a49c80ceabf4f5f6016ede8688e73a2f4badfc969c0a010c"
+    }
+  },
+  "formalGate": "INCONCLUSIVE",
+  "measurements": {
+    "portable-bench-pool.jsonl": [
+      {
+        "count": 1,
+        "projects": false,
+        "prior": {
+          "ns": 477.45000000000005,
+          "bytes": 1000.0
+        },
+        "candidate": {
+          "ns": 447.2,
+          "bytes": 1000.0
+        }
+      },
+      {
+        "count": 1,
+        "projects": true,
+        "prior": {
+          "ns": 390.5,
+          "bytes": 1000.0
+        },
+        "candidate": {
+          "ns": 395.0,
+          "bytes": 1000.0
+        }
+      },
+      {
+        "count": 24,
+        "projects": false,
+        "prior": {
+          "ns": 4449.2,
+          "bytes": 7928.0
+        },
+        "candidate": {
+          "ns": 4450.65,
+          "bytes": 7928.0
+        }
+      },
+      {
+        "count": 24,
+        "projects": true,
+        "prior": {
+          "ns": 2705.55,
+          "bytes": 4064.0
+        },
+        "candidate": {
+          "ns": 2714.95,
+          "bytes": 4064.0
+        }
+      },
+      {
+        "count": 63,
+        "projects": false,
+        "prior": {
+          "ns": 7037.25,
+          "bytes": 9184.0
+        },
+        "candidate": {
+          "ns": 7049.95,
+          "bytes": 9184.0
+        }
+      },
+      {
+        "count": 63,
+        "projects": true,
+        "prior": {
+          "ns": 5227.1,
+          "bytes": 5560.0
+        },
+        "candidate": {
+          "ns": 5212.8,
+          "bytes": 5560.0
+        }
+      },
+      {
+        "count": 64,
+        "projects": false,
+        "prior": {
+          "ns": 7096.75,
+          "bytes": 9184.0
+        },
+        "candidate": {
+          "ns": 1149.2,
+          "bytes": 3040.0
+        }
+      },
+      {
+        "count": 64,
+        "projects": true,
+        "prior": {
+          "ns": 5285.3,
+          "bytes": 5560.0
+        },
+        "candidate": {
+          "ns": 1672.15,
+          "bytes": 2608.0
+        }
+      },
+      {
+        "count": 65,
+        "projects": false,
+        "prior": {
+          "ns": 7095.6,
+          "bytes": 9272.0
+        },
+        "candidate": {
+          "ns": 1138.1,
+          "bytes": 3048.0
+        }
+      },
+      {
+        "count": 65,
+        "projects": true,
+        "prior": {
+          "ns": 5300.7,
+          "bytes": 5560.0
+        },
+        "candidate": {
+          "ns": 1691.65,
+          "bytes": 2616.0
+        }
+      },
+      {
+        "count": 121,
+        "projects": false,
+        "prior": {
+          "ns": 10576.247689463955,
+          "bytes": 10752.0
+        },
+        "candidate": {
+          "ns": 1791.4048059149723,
+          "bytes": 3496.0
+        }
+      },
+      {
+        "count": 121,
+        "projects": true,
+        "prior": {
+          "ns": 9019.685767097966,
+          "bytes": 7440.0
+        },
+        "candidate": {
+          "ns": 2887.1534195933455,
+          "bytes": 3064.0
+        }
+      },
+      {
+        "count": 256,
+        "projects": false,
+        "prior": {
+          "ns": 18576.7578125,
+          "bytes": 15232.0
+        },
+        "candidate": {
+          "ns": 3513.671875,
+          "bytes": 4576.0
+        }
+      },
+      {
+        "count": 256,
+        "projects": true,
+        "prior": {
+          "ns": 18063.671875,
+          "bytes": 11144.0
+        },
+        "candidate": {
+          "ns": 6117.96875,
+          "bytes": 4144.0
+        }
+      },
+      {
+        "count": 1024,
+        "projects": false,
+        "prior": {
+          "ns": 64442.96875,
+          "bytes": 33656.0
+        },
+        "candidate": {
+          "ns": 14600.0,
+          "bytes": 10720.0
+        }
+      },
+      {
+        "count": 1024,
+        "projects": true,
+        "prior": {
+          "ns": 71656.25,
+          "bytes": 29768.0
+        },
+        "candidate": {
+          "ns": 27225.78125,
+          "bytes": 10288.0
+        }
+      },
+      {
+        "count": 4096,
+        "projects": false,
+        "prior": {
+          "ns": 270853.125,
+          "bytes": 164155.0
+        },
+        "candidate": {
+          "ns": 61356.25,
+          "bytes": 48147.0
+        }
+      },
+      {
+        "count": 4096,
+        "projects": true,
+        "prior": {
+          "ns": 314521.875,
+          "bytes": 219283.0
+        },
+        "candidate": {
+          "ns": 119403.125,
+          "bytes": 43699.0
+        }
+      }
+    ],
+    "portable-bench-pool-default.jsonl": [
+      {
+        "count": 1,
+        "projects": false,
+        "prior": {
+          "ns": 1395.85,
+          "bytes": 1000.0
+        },
+        "candidate": {
+          "ns": 700.5,
+          "bytes": 1000.0
+        }
+      },
+      {
+        "count": 1,
+        "projects": true,
+        "prior": {
+          "ns": 909.75,
+          "bytes": 1000.0
+        },
+        "candidate": {
+          "ns": 966.1,
+          "bytes": 1000.0
+        }
+      },
+      {
+        "count": 24,
+        "projects": false,
+        "prior": {
+          "ns": 9153.9,
+          "bytes": 7928.0
+        },
+        "candidate": {
+          "ns": 10641.25,
+          "bytes": 7928.0
+        }
+      },
+      {
+        "count": 24,
+        "projects": true,
+        "prior": {
+          "ns": 6135.95,
+          "bytes": 4064.0
+        },
+        "candidate": {
+          "ns": 5524.85,
+          "bytes": 4064.0
+        }
+      },
+      {
+        "count": 63,
+        "projects": false,
+        "prior": {
+          "ns": 9894.2,
+          "bytes": 8832.0
+        },
+        "candidate": {
+          "ns": 8273.8,
+          "bytes": 8669.0
+        }
+      },
+      {
+        "count": 63,
+        "projects": true,
+        "prior": {
+          "ns": 2351.65,
+          "bytes": 5304.0
+        },
+        "candidate": {
+          "ns": 1962.6,
+          "bytes": 5304.0
+        }
+      },
+      {
+        "count": 64,
+        "projects": false,
+        "prior": {
+          "ns": 2869.3,
+          "bytes": 8480.0
+        },
+        "candidate": {
+          "ns": 2778.9,
+          "bytes": 3040.0
+        }
+      },
+      {
+        "count": 64,
+        "projects": true,
+        "prior": {
+          "ns": 8774.3,
+          "bytes": 5304.0
+        },
+        "candidate": {
+          "ns": 10447.35,
+          "bytes": 2608.0
+        }
+      },
+      {
+        "count": 65,
+        "projects": false,
+        "prior": {
+          "ns": 12139.55,
+          "bytes": 8568.0
+        },
+        "candidate": {
+          "ns": 20456.5,
+          "bytes": 3048.0
+        }
+      },
+      {
+        "count": 65,
+        "projects": true,
+        "prior": {
+          "ns": 17102.45,
+          "bytes": 5304.0
+        },
+        "candidate": {
+          "ns": 16117.9,
+          "bytes": 2616.0
+        }
+      },
+      {
+        "count": 121,
+        "projects": false,
+        "prior": {
+          "ns": 11146.30314232902,
+          "bytes": 10048.0
+        },
+        "candidate": {
+          "ns": 29739.64879852126,
+          "bytes": 3496.0
+        }
+      },
+      {
+        "count": 121,
+        "projects": true,
+        "prior": {
+          "ns": 21502.957486136784,
+          "bytes": 7184.0
+        },
+        "candidate": {
+          "ns": 25482.809611829944,
+          "bytes": 3064.0
+        }
+      },
+      {
+        "count": 256,
+        "projects": false,
+        "prior": {
+          "ns": 24957.421875,
+          "bytes": 14528.0
+        },
+        "candidate": {
+          "ns": 31151.953125,
+          "bytes": 4576.0
+        }
+      },
+      {
+        "count": 256,
+        "projects": true,
+        "prior": {
+          "ns": 23765.4296875,
+          "bytes": 10888.0
+        },
+        "candidate": {
+          "ns": 35512.3046875,
+          "bytes": 4144.0
+        }
+      },
+      {
+        "count": 1024,
+        "projects": false,
+        "prior": {
+          "ns": 98814.0625,
+          "bytes": 32952.0
+        },
+        "candidate": {
+          "ns": 90878.90625,
+          "bytes": 10720.0
+        }
+      },
+      {
+        "count": 1024,
+        "projects": true,
+        "prior": {
+          "ns": 127057.8125,
+          "bytes": 29512.0
+        },
+        "candidate": {
+          "ns": 166505.46875,
+          "bytes": 10288.0
+        }
+      },
+      {
+        "count": 4096,
+        "projects": false,
+        "prior": {
+          "ns": 571878.125,
+          "bytes": 158843.0
+        },
+        "candidate": {
+          "ns": 347771.875,
+          "bytes": 48147.0
+        }
+      },
+      {
+        "count": 4096,
+        "projects": true,
+        "prior": {
+          "ns": 435668.75,
+          "bytes": 217235.0
+        },
+        "candidate": {
+          "ns": 272925.0,
+          "bytes": 43699.0
+        }
+      }
+    ]
+  },
+  "scope": "Portable measurements cover row construction on macOS arm64. The x64 Windows frames come from the released and candidate WPF applications. This run predates WPF elapsed/allocation measurements."
+}
