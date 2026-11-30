@@ -41,6 +41,19 @@ final class CodexChatTitleTests: XCTestCase {
         XCTAssertNil(CodexChatTitle.read(url))
     }
 
+    func testUTF16RequestCanExpandPastTheScanByteLimitAsOneGrapheme() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".jsonl")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let title = "Z" + String(repeating: "\u{20DD}", count: 350_000)
+        let json = #"{"type":"event_msg","payload":{"type":"user_message","message":""# + title + #""}}"#
+        let record = Data([0xff, 0xfe]) + (try XCTUnwrap(json.data(using: .utf16LittleEndian))) + Data([10])
+        XCTAssertLessThan(record.count, CodexChatTitle.maximumScanBytes)
+        XCTAssertGreaterThan(title.utf8.count, CodexChatTitle.maximumScanBytes)
+        try record.write(to: url)
+        let found = try XCTUnwrap(CodexChatTitle.read(url))
+        XCTAssertTrue(found.utf8.elementsEqual(title.utf8))
+    }
+
     func testIncompleteAppendAndRewrittenLogInvalidateTheTitleCache() throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".jsonl")
         defer { try? FileManager.default.removeItem(at: url) }
