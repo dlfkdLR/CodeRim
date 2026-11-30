@@ -1,0 +1,401 @@
+{
+  "publicRevision": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "sourceProduct": [
+    "2a066d98",
+    "1550b2f7"
+  ],
+  "integratedPackageRevision": "6da4ea005b8436b606e27900a0710edceb00844b",
+  "status": "Open behavior difference: parent exits 62 seconds after the rename gate. Public shell reopens; the strict 60-second Rust helper exits without reopening. No full parity verdict.",
+  "method": "Production prepareForLaunch in a disposable app. Changed only the eligible Applications root and bundle ID in the host driver. The native helper and the published shell run unchanged. Delay cases hold the controlled parent after the normal pipe signal. Local arm64 and Rosetta.",
+  "callbacks": {
+    "arm": {
+      "arch": "arm64",
+      "samples": [
+        {
+          "mode": "public",
+          "action": "normal"
+        },
+        {
+          "mode": "public",
+          "action": "eof"
+        },
+        {
+          "mode": "public",
+          "action": "short"
+        },
+        {
+          "mode": "public",
+          "action": "wrong"
+        },
+        {
+          "mode": "rust",
+          "action": "normal"
+        },
+        {
+          "mode": "rust",
+          "action": "eof"
+        },
+        {
+          "mode": "rust",
+          "action": "short"
+        },
+        {
+          "mode": "rust",
+          "action": "wrong"
+        },
+        {
+          "mode": "fallback",
+          "action": "normal"
+        },
+        {
+          "mode": "fallback",
+          "action": "eof"
+        },
+        {
+          "mode": "fallback",
+          "action": "short"
+        },
+        {
+          "mode": "fallback",
+          "action": "wrong"
+        },
+        {
+          "mode": "public",
+          "action": "delay",
+          "waitingChildren": [
+            "sleep"
+          ],
+          "releaseToObservedLaunchMs": 167.6949169996078
+        },
+        {
+          "mode": "rust",
+          "action": "delay",
+          "waitingChildren": [],
+          "releaseToObservedLaunchMs": 70.87529200362042
+        },
+        {
+          "mode": "rust",
+          "action": "delay",
+          "waitingChildren": [],
+          "releaseToObservedLaunchMs": 80.24320799449924
+        },
+        {
+          "mode": "public",
+          "action": "delay",
+          "waitingChildren": [
+            "sleep"
+          ],
+          "releaseToObservedLaunchMs": 168.04754199984018
+        },
+        {
+          "mode": "public",
+          "action": "delay",
+          "waitingChildren": [
+            "sleep"
+          ],
+          "releaseToObservedLaunchMs": 166.0227920001489
+        },
+        {
+          "mode": "rust",
+          "action": "delay",
+          "waitingChildren": [],
+          "releaseToObservedLaunchMs": 71.97283300047275
+        },
+        {
+          "mode": "rust",
+          "action": "delay",
+          "waitingChildren": [],
+          "releaseToObservedLaunchMs": 120.52337500063004
+        },
+        {
+          "mode": "public",
+          "action": "delay",
+          "waitingChildren": [
+            "sleep"
+          ],
+          "releaseToObservedLaunchMs": 156.2633339999593
+        },
+        {
+          "mode": "public",
+          "action": "delay",
+          "waitingChildren": [
+            "sleep"
+          ],
+          "releaseToObservedLaunchMs": 175.43133300205227
+        },
+        {
+          "mode": "rust",
+          "action": "delay",
+          "waitingChildren": [],
+          "releaseToObservedLaunchMs": 59.4263749953825
+        },
+        {
+          "mode": "rust",
+          "action": "delay",
+          "waitingChildren": [],
+          "releaseToObservedLaunchMs": 81.39112500066403
+        },
+        {
+          "mode": "public",
+          "action": "delay",
+          "waitingChildren": [
+            "sleep"
+          ],
+          "releaseToObservedLaunchMs": 172.2249579979689
+        }
+      ],
+      "medianMs": {
+        "public": 167.871229499724,
+        "rust": 76.108020497486
+      }
+    },
+    "x86": {
+      "arch": "x86_64",
+      "samples": [
+        {
+          "mode": "public",
+          "action": "normal"
+        },
+        {
+          "mode": "public",
+          "action": "eof"
+        },
+        {
+          "mode": "public",
+          "action": "short"
+        },
+        {
+          "mode": "public",
+          "action": "wrong"
+        },
+        {
+          "mode": "rust",
+          "action": "normal"
+        },
+        {
+          "mode": "rust",
+          "action": "eof"
+        },
+        {
+          "mode": "rust",
+          "action": "short"
+        },
+        {
+          "mode": "rust",
+          "action": "wrong"
+        },
+        {
+          "mode": "fallback",
+          "action": "normal"
+        },
+        {
+          "mode": "fallback",
+          "action": "eof"
+        },
+        {
+          "mode": "fallback",
+          "action": "short"
+        },
+        {
+          "mode": "fallback",
+          "action": "wrong"
+        },
+        {
+          "mode": "public",
+          "action": "delay",
+          "waitingChildren": [
+            "sleep"
+          ],
+          "releaseToObservedLaunchMs": 416.79491700051585
+        },
+        {
+          "mode": "rust",
+          "action": "delay",
+          "waitingChildren": [],
+          "releaseToObservedLaunchMs": 207.39570799923968
+        },
+        {
+          "mode": "rust",
+          "action": "delay",
+          "waitingChildren": [],
+          "releaseToObservedLaunchMs": 226.43216700089397
+        },
+        {
+          "mode": "public",
+          "action": "delay",
+          "waitingChildren": [
+            "sleep"
+          ],
+          "releaseToObservedLaunchMs": 424.0133749990491
+        }
+      ],
+      "medianMs": {
+        "public": 420.4041459997825,
+        "rust": 216.91393750006682
+      }
+    }
+  },
+  "veto": {
+    "parentStayedAlive": true,
+    "veto": {
+      "candidate": {
+        "seconds": 60.0181007919964,
+        "code": 1
+      },
+      "previous": {
+        "seconds": 63.96882829199603,
+        "code": 1
+      }
+    },
+    "processSamples": {
+      "1": {
+        "previous": [
+          "sleep"
+        ],
+        "candidate": []
+      },
+      "14": {
+        "previous": [
+          "(sleep)"
+        ],
+        "candidate": []
+      },
+      "41": {
+        "previous": [
+          "sleep"
+        ],
+        "candidate": []
+      }
+    }
+  },
+  "previousUpdaterContract": {
+    "arch": "arm64",
+    "results": [
+      {
+        "case": "published",
+        "callback": "sh",
+        "launchServicesEvent": "launched",
+        "observedWaitChildren": 7,
+        "waitChildNames": [
+          "(sleep)",
+          "sleep"
+        ],
+        "secondsToReopen": 0.1511
+      },
+      {
+        "case": "rust",
+        "callback": "CodeRimRestart",
+        "launchServicesEvent": "launched",
+        "observedWaitChildren": 0,
+        "waitChildNames": [],
+        "secondsToReopen": 0.057
+      },
+      {
+        "case": "rapid-exit",
+        "callback": "CodeRimRestart",
+        "launchServicesEvent": "launched",
+        "observedWaitChildren": 0,
+        "waitChildNames": [],
+        "secondsToReopen": 0.0645
+      },
+      {
+        "case": "rolled-back-bundle",
+        "callback": "sh",
+        "launchServicesEvent": "launched",
+        "observedWaitChildren": 5,
+        "waitChildNames": [
+          "(sleep)",
+          "sleep"
+        ],
+        "secondsToReopen": 0.1518
+      },
+      {
+        "case": "published-veto-through-timeout",
+        "callback": "sh",
+        "launchServicesEvent": "reopen-running",
+        "observedWaitChildren": 5,
+        "waitChildNames": [
+          "sleep"
+        ],
+        "secondsToReopen": 65.0119
+      },
+      {
+        "case": "veto-through-timeout",
+        "callback": "CodeRimRestart",
+        "launchServicesEvent": "reopen-running",
+        "observedWaitChildren": 0,
+        "waitChildNames": [],
+        "secondsToReopen": 60.0649
+      }
+    ]
+  },
+  "installations": {
+    "bundleID": "dev.codexmeter.CodexMeter",
+    "version": "2.1.41",
+    "installations": {
+      "zip": {
+        "executableSha256": "ddc63f526d64bcb473b7153530d93eb6a7a81d93e52c1b7b28336b92d2eae2a9",
+        "widgetSha256": "c5e10e3fe91e53c5b384aa8ae2bfe96ff97fca9b04dfe4a4377cea9040e2376a",
+        "restartHelperSha256": "77f320898a680fdb5f84e642c3c4558028958a11116992c293e3d16cabe63672",
+        "renameHelperSha256": "77f320898a680fdb5f84e642c3c4558028958a11116992c293e3d16cabe63672",
+        "verifiedRustWidget": true,
+        "version": "CodeRim CLI 2.1.41 (schema 1)",
+        "bytes": 26132056,
+        "packageSha256": "6302a177282cd2a7f748ad1c54d3367c326333d5b6b94e70281fb9dac1765a3d"
+      },
+      "dmg": {
+        "executableSha256": "ddc63f526d64bcb473b7153530d93eb6a7a81d93e52c1b7b28336b92d2eae2a9",
+        "widgetSha256": "c5e10e3fe91e53c5b384aa8ae2bfe96ff97fca9b04dfe4a4377cea9040e2376a",
+        "restartHelperSha256": "77f320898a680fdb5f84e642c3c4558028958a11116992c293e3d16cabe63672",
+        "renameHelperSha256": "77f320898a680fdb5f84e642c3c4558028958a11116992c293e3d16cabe63672",
+        "verifiedRustWidget": true,
+        "version": "CodeRim CLI 2.1.41 (schema 1)",
+        "bytes": 29540531,
+        "packageSha256": "873cb04372e7e574890ad8b6bf95d044ad2696995fea6a976a3d0903e0eb5bf8"
+      }
+    }
+  },
+  "independent": {
+    "sha256": "9705ec3280b32414d26f3ed191948cf5723d7386b8f3a04f1a23e4829ee60386",
+    "lateParentExit": [
+      {
+        "side": "public",
+        "slice": "arm64",
+        "parentEndSeconds": 62.033,
+        "helperStillWaiting": true,
+        "opened": 1
+      },
+      {
+        "side": "public",
+        "slice": "x86_64",
+        "parentEndSeconds": 62.032,
+        "helperStillWaiting": true,
+        "opened": 1
+      },
+      {
+        "side": "candidate",
+        "slice": "arm64",
+        "parentEndSeconds": 62.033,
+        "helperStillWaiting": false,
+        "opened": 0
+      },
+      {
+        "side": "candidate",
+        "slice": "x86_64",
+        "parentEndSeconds": 62.034,
+        "helperStillWaiting": false,
+        "opened": 0
+      }
+    ],
+    "finalPackaging": "1550b2f79085baa33d69caa7bf13794fcde0fac4",
+    "limits": [
+      "The synthetic .app is a private LaunchServices background sentinel, not an installed CodeRim application. Application eligibility, Finder aliases, post-upgrade preferences and signed public distribution are outside this reviewer run. No real application was installed or moved. The exact signing-and-probe script fragment was exercised; the overall build script was not run in this reviewer process.",
+      "Intel execution uses Rosetta on Apple Silicon, not a physical Intel Mac. Actual power consumption, general application startup CPU and resident memory have not been measured here. The packet harness declares cargo-test and swift-test INCONCLUSIVE for missing adapter commands."
+    ]
+  },
+  "limits": [
+    "Packages locally ad-hoc signed. Installations used temporary folders. No Developer ID signing, notarization or public release.",
+    "An early isolated test with a locally assembled unsealed universal helper was killed. The documented veto measurements use the ad-hoc signed executable. Final packaging signs its CLI before checking the private alias.",
+    "Timing is local and includes LaunchServices. The shell deadline depends on scheduling and helper process creation."
+  ]
+}
