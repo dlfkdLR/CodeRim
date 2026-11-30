@@ -10,5 +10,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="$(CodeRimSource)/Windows/src/CodeRim.Windows/CodeRim.Windows.csproj"/>
+    <Resource Include="$(CodeRimSource)/Windows/src/CodeRim.Windows/Assets/ProviderLogos/OpenAI.svg" Link="Assets/ProviderLogos/OpenAI.svg"/>
   </ItemGroup>
 </Project>

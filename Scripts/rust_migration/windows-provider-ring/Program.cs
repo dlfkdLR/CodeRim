@@ -24,8 +24,10 @@ internal static class Program
     private static void Main(string[] args)
     {
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
-        Application.ResourceAssembly = typeof(CodeRim.Windows.App).Assembly;
         _ = new Application();
+        var sourceGlyph = Application.GetResourceStream(new Uri("pack://application:,,,/Assets/ProviderLogos/OpenAI.svg"));
+        if (sourceGlyph is null) throw new InvalidOperationException("Missing reference provider glyph in the probe resources.");
+        sourceGlyph.Stream.Dispose();
         var ring = (FrameworkElement)Activator.CreateInstance(Ring)!;
         Settings.SetValue(ring, AppSettings.Default with { ReduceMotion = true });
         using var window = new HwndSource(new HwndSourceParameters("CodeRim ring comparison")
@@ -57,11 +59,17 @@ internal static class Program
                 var pixels = new byte[width * height * 4];
                 bitmap.CopyPixels(pixels, width * 4, 0);
                 results.Add(new { theme, used, state, scale, label, rgba = Convert.ToHexString(SHA256.HashData(pixels)) });
-                if (args.Length == 1 && scale == 2 && (theme, used, state) is ("Fixed", 12.5, 2) or ("Ocean", 99.99, 1) or ("Spectrum", 50, 3))
+                var mismatch = args.Length == 2 && int.Parse(args[1], CultureInfo.InvariantCulture) == results.Count - 1;
+                if (mismatch || args.Length == 1 && scale == 2 && (theme, used, state) is ("Fixed", 12.5, 2) or ("Ocean", 99.99, 1) or ("Spectrum", 50, 3))
                 {
                     var png = new PngBitmapEncoder(); png.Frames.Add(BitmapFrame.Create(bitmap));
-                    using var target = System.IO.File.Create(System.IO.Path.Combine(args[0], theme + ".png"));
+                    using var target = System.IO.File.Create(System.IO.Path.Combine(args[0], mismatch ? "mismatch.png" : theme + ".png"));
                     png.Save(target);
+                    if (mismatch)
+                    {
+                        System.IO.File.WriteAllBytes(System.IO.Path.Combine(args[0], "mismatch.pbgra"), pixels);
+                        return;
+                    }
                 }
             }
         }
