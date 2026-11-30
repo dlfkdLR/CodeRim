@@ -9,6 +9,7 @@ $days = @('2006-04-02','2006-10-29','2007-03-11','2007-11-04','2011-12-29','2011
 $rows = [Collections.Generic.List[string]]::new()
 $summary = [ordered]@{}
 $file = [IO.Path]::GetTempFileName()
+$observed = [IO.Path]::GetTempFileName()
 try {
     foreach ($id in $zoneIds) {
         $zone = [TimeZoneInfo]::FindSystemTimeZoneById($id)
@@ -31,12 +32,16 @@ try {
     }
     [IO.File]::WriteAllLines($file, $rows)
     $env:CODERIM_QA_WALL_CLOCK_ROWS = $file
+    $env:CODERIM_QA_WALL_CLOCK_RESULT = $observed
     cargo test --locked --release --manifest-path Rust/Cargo.toml -p coderim-windows-companion --target $Target -- windows_regional_wall_clock_offsets --ignored
     if ($LASTEXITCODE) { throw "Rust regional comparison failed with exit code $LASTEXITCODE" }
     $passed = $true
 } finally {
-    [ordered]@{ target = $Target; runtime = [Environment]::Version.ToString(); windows = [Environment]::OSVersion.VersionString
-        rows = $rows.Count; zones = $summary; passed = $passed -eq $true } | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8 $Output
+    $comparison = $null
+    if ((Get-Item $observed).Length -gt 0) { $comparison = Get-Content -Raw $observed | ConvertFrom-Json }
+    [ordered]@{ comparison = $comparison; target = $Target; runtime = [Environment]::Version.ToString(); windows = [Environment]::OSVersion.VersionString
+        rows = $rows.Count; zones = $summary; passed = $passed -eq $true } | ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 $Output
     Remove-Item Env:CODERIM_QA_WALL_CLOCK_ROWS -ErrorAction SilentlyContinue
-    Remove-Item -LiteralPath $file
+    Remove-Item Env:CODERIM_QA_WALL_CLOCK_RESULT -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath $file, $observed
 }

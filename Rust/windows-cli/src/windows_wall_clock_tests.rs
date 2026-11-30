@@ -1,7 +1,7 @@
 use super::Zone;
 use std::{collections::HashMap, mem::MaybeUninit};
 
-#[link(name = "kernel32")]
+#[link(name = "advapi32")]
 unsafe extern "system" {
     fn EnumDynamicTimeZoneInformation(index: u32, zone: *mut Zone) -> u32;
 }
@@ -25,18 +25,35 @@ fn windows_regional_wall_clock_offsets() {
     let path = std::env::var_os("CODERIM_QA_WALL_CLOCK_ROWS").unwrap();
     let text = std::fs::read_to_string(path).unwrap();
     let mut checked = 0;
+    let mut differences = Vec::new();
     for row in text.lines() {
         let mut fields = row.split('\t');
         let name = fields.next().unwrap();
         let ticks = fields.next().unwrap().parse::<i64>().unwrap();
         let expected = fields.next().unwrap().parse::<i32>().unwrap();
         assert!(fields.next().is_none());
-        assert_eq!(
-            zones[name].wall_offset(ticks),
-            Some(expected),
-            "{name} {ticks}"
-        );
+        let actual = zones[name].wall_offset(ticks);
+        if actual != Some(expected) {
+            differences.push(
+                serde_json::json!({"zone":name,"ticks":ticks,"expected":expected,"actual":actual}),
+            );
+        }
         checked += 1;
     }
+    let results = std::env::var_os("CODERIM_QA_WALL_CLOCK_RESULT").unwrap();
+    std::fs::write(
+        results,
+        serde_json::to_vec(&serde_json::json!({
+            "compared":checked, "differences":differences
+        }))
+        .unwrap(),
+    )
+    .unwrap();
     assert!(checked >= 1_000);
+    assert!(
+        differences.is_empty(),
+        "{} differing offsets, first {:?}",
+        differences.len(),
+        differences.first()
+    );
 }
