@@ -120,6 +120,31 @@ final class CompanionPublisherTests: XCTestCase {
         XCTAssertThrowsError(try CLIInstaller.install(appURL: app, binDirectory: bin))
         XCTAssertEqual(try String(contentsOf: link, encoding: .utf8), "keep me")
     }
+    func testExportedDailyCostUsesRangeCoverageAndKeepsAllTokens() throws {
+        let date = Date(timeIntervalSince1970: 1_800_000_000)
+        let count = TokenUsage(inputTokens: 1_000_000, cachedInputTokens: 0,
+                               cacheWriteInputTokens: 0, outputTokens: 0)
+        let priced = ModelUsageSummary(modelID: "gpt-5.4-mini", usage: count)
+        let invalid = ModelUsageSummary(modelID: "gpt-5.4", usage: TokenUsage(
+            inputTokens: 1, cachedInputTokens: 2, outputTokens: 0))
+        let ordinarilyPriced = ModelUsageSummary(modelID: "gpt-5.4", usage: count)
+        let days = (0..<8).map { index in
+            let start = date.addingTimeInterval(Double(index) * 86_400)
+            return UsageBucket(start: start, end: start.addingTimeInterval(86_400), models: [ordinarilyPriced, priced])
+        }
+        let snapshot = AnalyticsSnapshot(range: .thirtyDays, interval: .init(start: date, end: days[7].end),
+            through: days[7].end, usage: count, quality: .partial, buckets: days, models: [invalid, priced],
+            projects: [], sessions: [])
+        let history = try XCTUnwrap(CompanionSnapshotPublisher.history(snapshot))
+        XCTAssertEqual(history.totalTokens, 1_000_000)
+        XCTAssertEqual(history.estimatedCostUSD, 0.75)
+        XCTAssertTrue(history.costIsPartial)
+        XCTAssertEqual(history.days.map(\.tokens), Array(repeating: 2_000_000, count: 8))
+        XCTAssertEqual(history.days.map(\.estimatedCostUSD), Array(repeating: 0.75, count: 8))
+        XCTAssertTrue(history.days.allSatisfy(\.costIsPartial))
+    }
+
+
     func testExportedHistoryKeepsUnpricedUsageWithoutInventingZeroCost() throws {
         let now = Date()
         let model = ModelUsageSummary(modelID: "unknown-private-model", usage: .init(inputTokens: 100, cachedInputTokens: 40, outputTokens: 20))
