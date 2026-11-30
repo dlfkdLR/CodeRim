@@ -419,7 +419,7 @@ internal static partial class NativeSmoke
         else
         {
             var enabledBefore = settings.Current.EnabledProviders;
-            string[] inspected = ["cursor", "jetbrains", "kiro", "perplexity", "ollama"];
+            string[] inspected = ["cursor", "jetbrains", "kiro", "perplexity", "ollama", "openrouter"];
             try
             {
                 settings.Save(settings.Current with { EnabledProviders = enabledBefore.Union(inspected).ToArray() });
