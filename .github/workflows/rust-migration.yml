@@ -289,6 +289,29 @@ jobs:
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
           dotnet test Windows/tests/CodeRim.Core.Tests --configuration Release -p:CodeRimRustAccounting=true "-p:CodeRimRustAccountingLibrary=$library"
+      - name: Compare snapshot publication under the same native Windows file handles
+        id: snapshot_publish
+        if: ${{ !cancelled() && steps.windows_bridge.outcome == 'success' }}
+        run: |
+          $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
+          dotnet run --project Scripts/rust_migration/windows-snapshot-publication/Publication.csproj -c Release -p:CodeRimRustAccounting=true "-p:CodeRimRustAccountingLibrary=$library" -- "windows-${{ matrix.arch }}-snapshot-publication.json"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $tests = (Resolve-Path 'Windows/tests/CodeRim.Core.Tests/bin/Release/net10.0/CodeRim.Core.Tests.dll').Path
+          $results = @()
+          foreach ($sample in 0..11) {
+            & dotnet "$tests" --filter-method 'CodeRim.Core.Tests.CompanionLimitPresentationTests.SnapshotRoundTripSeparatesPublicFreshQuotasFromRawRestartCache' --no-progress
+            $results += [int]$LASTEXITCODE
+          }
+          ConvertTo-Json -InputObject $results | Set-Content "windows-${{ matrix.arch }}-snapshot-test-repeats.json"
+          if ($results -ne 0) { exit 1 }
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() && (steps.snapshot_publish.outcome == 'success' || steps.snapshot_publish.outcome == 'failure') }}
+        with:
+          name: windows-${{ matrix.arch }}-snapshot-publication
+          path: |
+            windows-${{ matrix.arch }}-snapshot-publication.json
+            windows-${{ matrix.arch }}-snapshot-test-repeats.json
+          if-no-files-found: error
       - name: Preserve product test diagnostics
         if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
