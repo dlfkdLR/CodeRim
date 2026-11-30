@@ -198,10 +198,14 @@ mod windows_release_page;
 mod windows_scan_budget;
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
 mod windows_scan_sessions;
+#[cfg(any(target_os = "windows", target_os = "macos"))]
+mod windows_session_writer;
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
 mod windows_settings_chart;
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
 mod windows_settings_history;
+#[cfg(any(target_os = "windows", target_os = "macos"))]
+mod windows_sqlite_api;
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
 mod windows_stored_sessions;
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]

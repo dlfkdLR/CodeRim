@@ -136,6 +136,25 @@ int32_t cr_windows_scan_can_verify(int64_t prefix, int64_t after, int64_t bytes_
 /* Decode exactly 64 uppercase hex digits, from 64 UTF-8 bytes or 128 native-endian
    UTF-16 bytes. A zero result leaves the 32-byte output untouched. */
 int32_t cr_windows_stored_session_key(const uint8_t *input, size_t length, uint8_t output[32]);
+/* The active SQLite provider owns every statement and transaction. Both static
+   SQLite identity addresses must match before its module is used. UTF-16 text
+   uses aligned uint16_t units borrowed for one call. A NULL pointer with zero
+   length denotes SQL NULL. Rows use the native C alignment and kind 0 (link),
+   1 (metadata) or 2 (attachment). UTC ticks are measured from 0001-01-01 and
+   a negative timestamp denotes SQL NULL. A negative timeout waits indefinitely.
+   Report SQLite errors on the owning connection before finalizing statements. */
+typedef struct cr_windows_session_writer cr_windows_session_writer;
+typedef struct { const uint16_t *units; size_t count; } cr_windows_session_text;
+typedef struct {
+    int32_t kind;
+    cr_windows_session_text id, value;
+    int64_t time_ticks, project_ticks_or_count;
+} cr_windows_session_row;
+cr_windows_session_writer *cr_open_windows_session_writer(const uint8_t *version, const uint8_t *source,
+    cr_windows_session_text provider);
+int32_t cr_write_windows_session_row(cr_windows_session_writer *writer, void *statement,
+    const cr_windows_session_row *row, int64_t timeout_ms);
+void cr_close_windows_session_writer(cr_windows_session_writer *writer);
 /* Append an already formatted opt-in diagnostic record to the owned log directory. */
 #ifdef __APPLE__
 int32_t cr_append_diagnostic_line(const char *directory, const uint8_t *line, size_t length);

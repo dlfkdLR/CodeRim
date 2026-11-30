@@ -211,51 +211,23 @@ public sealed partial class UsageRepository
             foreach (var item in sessions ?? []) { importedLinks.Remove(item.Id); yield return item; }
             foreach (var (id, parent) in importedLinks) yield return new SessionDetails(id, parent, []);
         }
-        foreach (var session in ImportedSessions())
+        using (var sessionRows = ImportedSessions().GetEnumerator())
         {
-            command.Parameters.Clear();
-            command.CommandText = "INSERT INTO session_links VALUES($provider,$id,$parent) ON CONFLICT(provider,id) DO UPDATE SET parentId=COALESCE(excluded.parentId,parentId)";
-            command.Parameters.AddWithValue("$provider", provider); command.Parameters.AddWithValue("$id", session.Id);
-            command.Parameters.AddWithValue("$parent", (object?)session.ParentId ?? DBNull.Value);
-            command.ExecuteNonQuery();
-            command.Parameters.Clear();
-            command.CommandText = """
-                INSERT INTO session_metadata(provider,id,started,project,projectTime)
-                VALUES($provider,$id,CASE WHEN $provider='claude' THEN
-                    (SELECT MIN(time) FROM events WHERE provider=$provider AND session=$id) ELSE $started END,
-                    CASE WHEN $provider='claude' THEN
-                        (SELECT project FROM events WHERE provider=$provider AND session=$id AND projectId!='unknown' ORDER BY time DESC,project ASC LIMIT 1) ELSE $project END,
-                    CASE WHEN $provider='claude' THEN
-                        (SELECT MAX(time) FROM events WHERE provider=$provider AND session=$id AND projectId!='unknown') ELSE $projectTime END)
-                ON CONFLICT(provider,id) DO UPDATE SET
-                    started=CASE WHEN provider='claude' THEN excluded.started ELSE COALESCE(started,excluded.started) END,
-                    project=CASE WHEN provider='claude' THEN excluded.project WHEN excluded.project IS NOT NULL AND (project IS NULL OR
-                        COALESCE(excluded.projectTime,-9223372036854775808)>COALESCE(projectTime,-9223372036854775808) OR
-                        COALESCE(excluded.projectTime,-9223372036854775808)=COALESCE(projectTime,-9223372036854775808) AND excluded.project<project)
-                        THEN excluded.project ELSE project END,
-                    projectTime=CASE WHEN provider='claude' THEN excluded.projectTime WHEN excluded.project IS NOT NULL AND (project IS NULL OR
-                        COALESCE(excluded.projectTime,-9223372036854775808)>COALESCE(projectTime,-9223372036854775808))
-                        THEN excluded.projectTime ELSE projectTime END;
-                """;
-            command.Parameters.AddWithValue("$provider", provider); command.Parameters.AddWithValue("$id", session.Id);
-            command.Parameters.AddWithValue("$started", (object?)session.StartedAt?.ToUnixTimeMilliseconds() ?? DBNull.Value);
-            command.Parameters.AddWithValue("$project", (object?)session.ProjectName ?? DBNull.Value);
-            command.Parameters.AddWithValue("$projectTime", (object?)session.ProjectObservedAt?.ToUnixTimeMilliseconds() ?? DBNull.Value);
-            command.ExecuteNonQuery();
-            foreach (var attachment in session.Attachments)
+            if (sessionRows.MoveNext())
             {
-                if (attachment.Count <= 0) continue;
-                command.CommandText = """
-                    INSERT INTO attachments(provider,id,session,time,count)
-                    SELECT $provider,$id,$session,$time,$count
-                    WHERE NOT EXISTS(SELECT 1 FROM exclusions WHERE provider=$provider AND id=$id)
-                        AND $time > COALESCE((SELECT time FROM cutoffs WHERE provider=$provider),-1)
-                    ON CONFLICT(provider,id) DO UPDATE SET count=MAX(count,excluded.count);
-                    """;
-                command.Parameters.Clear();
-                command.Parameters.AddWithValue("$provider", provider); command.Parameters.AddWithValue("$id", attachment.Id);
-                command.Parameters.AddWithValue("$session", session.Id); command.Parameters.AddWithValue("$time", attachment.OccurredAt.ToUnixTimeMilliseconds());
-                command.Parameters.AddWithValue("$count", attachment.Count); command.ExecuteNonQuery();
+#if CODERIM_RUST_ACCOUNTING
+                using var writer = NativeSessionWriter.TryOpen(connection, provider, command.CommandTimeout);
+#endif
+                do
+                {
+                    var session = sessionRows.Current;
+#if CODERIM_RUST_ACCOUNTING
+                    if (writer != null) writer.Write(session, command, provider);
+                    else
+#endif
+                        WriteManagedSession(command, provider, session);
+                }
+                while (sessionRows.MoveNext());
             }
         }
         // The correction is kept with the history it affects, so the period stays partial even after the
@@ -271,6 +243,70 @@ public sealed partial class UsageRepository
         transaction.Commit();
         LastWriteRepairedEvents = repaired;
         return result;
+    }
+
+    private const string LinkSql = "INSERT INTO session_links VALUES($provider,$id,$parent) ON CONFLICT(provider,id) DO UPDATE SET parentId=COALESCE(excluded.parentId,parentId)";
+
+    private const string MetadataSql = """
+        INSERT INTO session_metadata(provider,id,started,project,projectTime)
+        VALUES($provider,$id,CASE WHEN $provider='claude' THEN
+            (SELECT MIN(time) FROM events WHERE provider=$provider AND session=$id) ELSE $started END,
+            CASE WHEN $provider='claude' THEN
+                (SELECT project FROM events WHERE provider=$provider AND session=$id AND projectId!='unknown' ORDER BY time DESC,project ASC LIMIT 1) ELSE $project END,
+            CASE WHEN $provider='claude' THEN
+                (SELECT MAX(time) FROM events WHERE provider=$provider AND session=$id AND projectId!='unknown') ELSE $projectTime END)
+        ON CONFLICT(provider,id) DO UPDATE SET
+            started=CASE WHEN provider='claude' THEN excluded.started ELSE COALESCE(started,excluded.started) END,
+            project=CASE WHEN provider='claude' THEN excluded.project WHEN excluded.project IS NOT NULL AND (project IS NULL OR
+                COALESCE(excluded.projectTime,-9223372036854775808)>COALESCE(projectTime,-9223372036854775808) OR
+                COALESCE(excluded.projectTime,-9223372036854775808)=COALESCE(projectTime,-9223372036854775808) AND excluded.project<project)
+                THEN excluded.project ELSE project END,
+            projectTime=CASE WHEN provider='claude' THEN excluded.projectTime WHEN excluded.project IS NOT NULL AND (project IS NULL OR
+                COALESCE(excluded.projectTime,-9223372036854775808)>COALESCE(projectTime,-9223372036854775808))
+                THEN excluded.projectTime ELSE projectTime END;
+        """;
+
+    private const string AttachmentSql = """
+        INSERT INTO attachments(provider,id,session,time,count)
+        SELECT $provider,$id,$session,$time,$count
+        WHERE NOT EXISTS(SELECT 1 FROM exclusions WHERE provider=$provider AND id=$id)
+            AND $time > COALESCE((SELECT time FROM cutoffs WHERE provider=$provider),-1)
+        ON CONFLICT(provider,id) DO UPDATE SET count=MAX(count,excluded.count);
+        """;
+
+    private static void WriteManagedSession(SqliteCommand command, string provider, SessionDetails session)
+    {
+        command.Parameters.Clear();
+        command.CommandText = LinkSql;
+        command.Parameters.AddWithValue("$provider", provider);
+        command.Parameters.AddWithValue("$id", session.Id);
+        command.Parameters.AddWithValue("$parent", (object?)session.ParentId ?? DBNull.Value);
+        command.ExecuteNonQuery();
+        command.Parameters.Clear();
+        command.CommandText = MetadataSql;
+        command.Parameters.AddWithValue("$provider", provider);
+        command.Parameters.AddWithValue("$id", session.Id);
+        command.Parameters.AddWithValue("$started", (object?)session.StartedAt?.ToUnixTimeMilliseconds() ?? DBNull.Value);
+        command.Parameters.AddWithValue("$project", (object?)session.ProjectName ?? DBNull.Value);
+        command.Parameters.AddWithValue("$projectTime", (object?)session.ProjectObservedAt?.ToUnixTimeMilliseconds() ?? DBNull.Value);
+        command.ExecuteNonQuery();
+        foreach (var attachment in session.Attachments)
+        {
+            if (attachment.Count <= 0) continue;
+            WriteManagedAttachment(command, provider, session.Id, attachment);
+        }
+    }
+
+    private static void WriteManagedAttachment(SqliteCommand command, string provider, string sessionId, AttachmentObservation attachment)
+    {
+        command.CommandText = AttachmentSql;
+        command.Parameters.Clear();
+        command.Parameters.AddWithValue("$provider", provider);
+        command.Parameters.AddWithValue("$id", attachment.Id);
+        command.Parameters.AddWithValue("$session", sessionId);
+        command.Parameters.AddWithValue("$time", attachment.OccurredAt.ToUnixTimeMilliseconds());
+        command.Parameters.AddWithValue("$count", attachment.Count);
+        command.ExecuteNonQuery();
     }
 
     /// Whether a stored event at or after `since` had to be corrected when it was saved.
