@@ -1,0 +1,793 @@
+{
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "58ffa2472c83c84bac52f8803e03c12a6b3ff4e6",
+  "product": [
+    "8237d29a7927a9e418d22c8a1da82d9b72b8e848",
+    "bd0a3513ae2421bdf5946e919479af904047f620"
+  ],
+  "QA": [
+    "57bafc9f1f3939b442953b7c340f672a6776435b",
+    "e4355632d82a5f173a4ffab0eb9472d11ccbb91e"
+  ],
+  "scope": "The SwiftUI app and Live Activity use immutable Swift-compatible double coordinates from the same Rust table as macOS. The public artwork is unchanged. The two phone marks have 363 points over nine contours. Only old external mobile archives compile the Swift coordinate arrays.",
+  "tableBytes": {
+    "common": 5856,
+    "desktop": 25608
+  },
+  "buildCache": {
+    "unchangedReuseAndDesktopOnlyChange": true,
+    "commonChangeRebuildsArchive": true,
+    "measurements": {
+      "initial": [
+        "c78e5d39a7ffe76a21c531c16c911716c2b61126b88fb0eebdbccd958dfbd6db",
+        1796004998644763199,
+        "2c39b7abb5c3c4d8201bb7cb7bd7d235ca5bb9c605a28df39e219bf4f2f2d374"
+      ],
+      "unchanged": [
+        "c78e5d39a7ffe76a21c531c16c911716c2b61126b88fb0eebdbccd958dfbd6db",
+        1796004998644763199,
+        "2c39b7abb5c3c4d8201bb7cb7bd7d235ca5bb9c605a28df39e219bf4f2f2d374"
+      ],
+      "desktopOnlyChanged": [
+        "c78e5d39a7ffe76a21c531c16c911716c2b61126b88fb0eebdbccd958dfbd6db",
+        1796004998644763199,
+        "2c39b7abb5c3c4d8201bb7cb7bd7d235ca5bb9c605a28df39e219bf4f2f2d374"
+      ],
+      "commonChanged": [
+        "3817bb9744f83cea9f79fea210382c3e55da6e500697a90c2ca514a4682d5ba3",
+        1796004999724044172,
+        "a9502bafd8f3b0ea18ab3e9fff67ad1efe65ecc11313aee6abe951ead68027e3"
+      ]
+    }
+  },
+  "iOSDeviceRelease": {
+    "architecture": "arm64, unsigned, local Xcode normal app and extension builds",
+    "binaries": {
+      "previous": {
+        "CodeRimMobile": {
+          "bytes": 2890056,
+          "sha256": "96299df490fb6a9514c289d3351d1b061e0872756c606bdd1b1672fb0eb4d70b",
+          "commonTableCopies": 0,
+          "desktopTableCopies": 0,
+          "cpu": "arm64"
+        },
+        "CodeRimLiveActivity": {
+          "bytes": 1404608,
+          "sha256": "f7a1a1b3dfa9dd4fc3e5721fdeb13b120e201fa9df0a839becca9b858b35468d",
+          "commonTableCopies": 0,
+          "desktopTableCopies": 0,
+          "cpu": "arm64"
+        },
+        "libcoderim_mobile.a": {
+          "bytes": 3739112,
+          "sha256": "df72048458a17fb91653cb1cee2279f85b46a582ebc36b8b96ce756d0beb5c2f",
+          "commonTableCopies": 0,
+          "desktopTableCopies": 0,
+          "cpu": "arm64"
+        }
+      },
+      "candidate": {
+        "CodeRimMobile": {
+          "bytes": 2908264,
+          "sha256": "ad52ab812f054a421bb6705f82fff2912ef55e841378c06cfda8c68abc937d66",
+          "commonTableCopies": 1,
+          "desktopTableCopies": 0,
+          "cpu": "arm64"
+        },
+        "CodeRimLiveActivity": {
+          "bytes": 1423264,
+          "sha256": "eba70c40d6d34a12d44dc1480cc5698b1e0cb5f38a791d3c828e7b0231413f0f",
+          "commonTableCopies": 1,
+          "desktopTableCopies": 0,
+          "cpu": "arm64"
+        },
+        "libcoderim_mobile.a": {
+          "bytes": 3747928,
+          "sha256": "9bfb3f93af4a9deb4ac2f1b7988d1cb842fba3a86dc782e26a0cdb50137bf4dc",
+          "commonTableCopies": 1,
+          "desktopTableCopies": 0,
+          "cpu": "arm64"
+        }
+      },
+      "external": {
+        "CodeRimMobile": {
+          "bytes": 2862552,
+          "sha256": "2fb108e09c004717095f612d350bc4e101b114ff85f09d0bb2f414102a3a4d1e",
+          "commonTableCopies": 0,
+          "desktopTableCopies": 0,
+          "cpu": "arm64"
+        },
+        "CodeRimLiveActivity": {
+          "bytes": 1406952,
+          "sha256": "d3a78450b31975fa125efb8c10aaea9febf3b4897769ca4dbb9313860416702c",
+          "commonTableCopies": 0,
+          "desktopTableCopies": 0,
+          "cpu": "arm64"
+        },
+        "libcoderim_mobile.a": {
+          "bytes": 3736424,
+          "sha256": "5e509d567b21859d865aa18d4d9fc93c8b1d4e755a86a0d463ed0701bb4939ff",
+          "commonTableCopies": 0,
+          "desktopTableCopies": 0,
+          "cpu": "arm64"
+        }
+      },
+      "final": {
+        "CodeRimLiveActivity": {
+          "bytes": 1406880,
+          "sha256": "29d5228780bcd06b7f4e42bd6d50959c41c8706f445ef30014a117092d529e4d",
+          "commonTableCopies": 1,
+          "desktopTableCopies": 0,
+          "cpu": "arm64"
+        },
+        "CodeRimMobile": {
+          "bytes": 2891880,
+          "sha256": "8d784e33e02fb028ade9ebe50f6963bcb4ef82a662cfa6f3c5726e9c91674adc",
+          "commonTableCopies": 1,
+          "desktopTableCopies": 0,
+          "cpu": "arm64"
+        },
+        "libcoderim_mobile.a": {
+          "bytes": 3748032,
+          "sha256": "5e735907c5fd3f9b1dcd80dc8c5d5c5425beaa51d5e4159fec2e72760f0799cb",
+          "commonTableCopies": 1,
+          "desktopTableCopies": 0,
+          "cpu": "arm64"
+        }
+      }
+    },
+    "completeContourOccurrenceCounts": {
+      "previous": {
+        "CodeRimLiveActivity": {
+          "common": [
+            1,
+            8
+          ],
+          "desktop": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CodeRimMobile": {
+          "common": [
+            1,
+            8
+          ],
+          "desktop": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "libcoderim_mobile.a": {
+          "common": [
+            0,
+            0
+          ],
+          "desktop": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "candidate": {
+        "CodeRimLiveActivity": {
+          "common": [
+            1,
+            8
+          ],
+          "desktop": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CodeRimMobile": {
+          "common": [
+            1,
+            8
+          ],
+          "desktop": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "libcoderim_mobile.a": {
+          "common": [
+            1,
+            8
+          ],
+          "desktop": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "external": {
+        "CodeRimLiveActivity": {
+          "common": [
+            1,
+            8
+          ],
+          "desktop": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CodeRimMobile": {
+          "common": [
+            1,
+            8
+          ],
+          "desktop": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "libcoderim_mobile.a": {
+          "common": [
+            0,
+            0
+          ],
+          "desktop": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "final": {
+        "CodeRimLiveActivity": {
+          "common": [
+            1,
+            8
+          ],
+          "desktop": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "CodeRimMobile": {
+          "common": [
+            1,
+            8
+          ],
+          "desktop": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "libcoderim_mobile.a": {
+          "common": [
+            1,
+            8
+          ],
+          "desktop": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "nativePackaging": "The final common table is in the dyld-protected __DATA_CONST,__const section. No complete desktop contour from the other nine marks was present. __TEXT is the same size as before. Old external archive builds retained their native fallback."
+  },
+  "phoneSimulator": {
+    "model": "iPhone 17 Pro, iOS 26.5, arm64",
+    "appHostedShapeAndImages": {
+      "geometryCases": 148,
+      "renderedViews": 72,
+      "pixelFormat": "sRGB RGBA, even-odd SwiftUI provider marks at 1x/2x/3x and fallback text",
+      "matchedHashes": {
+        "public": "a445a2232a062c9d7db6f5f8c17906ce8cdd104aac5a3aa290d2d2a1e8869f3e c06529384edf631b8b07cfd0dc76853419e9087c4050be03245d55236f73c8fd 457320 2304",
+        "previous": "a445a2232a062c9d7db6f5f8c17906ce8cdd104aac5a3aa290d2d2a1e8869f3e c06529384edf631b8b07cfd0dc76853419e9087c4050be03245d55236f73c8fd 457320 2304",
+        "candidate": "a445a2232a062c9d7db6f5f8c17906ce8cdd104aac5a3aa290d2d2a1e8869f3e c06529384edf631b8b07cfd0dc76853419e9087c4050be03245d55236f73c8fd 457320 2304"
+      }
+    },
+    "SpringBoardAndSetup": {
+      "flows": "native scan screen, opt-in preview, pushless ActivityKit start, expanded and compact Island, focus Codex to Claude to Codex then change to Work PC",
+      "versions": [
+        "public",
+        "initialCandidate",
+        "finalCandidate"
+      ],
+      "regionsInFullScreenshots": {
+        "dynamic-island-expanded": {
+          "wholeChangedPixels": 114467,
+          "marks": [
+            {
+              "rectangleLeftTopRightBottom": [
+                142,
+                232,
+                281,
+                383
+              ],
+              "changed": 0,
+              "releaseSHA256": "a8f65ac64b62f9b1e33c375e5b48e6fee2fe9b96f65b90f6a2c1010fee0234bb",
+              "candidateSHA256": "a8f65ac64b62f9b1e33c375e5b48e6fee2fe9b96f65b90f6a2c1010fee0234bb",
+              "bytes": 83956
+            }
+          ]
+        },
+        "dynamic-island-claude": {
+          "wholeChangedPixels": 114467,
+          "marks": [
+            {
+              "rectangleLeftTopRightBottom": [
+                142,
+                232,
+                281,
+                383
+              ],
+              "changed": 0,
+              "releaseSHA256": "34f90d9a714725f5f7b15c24868837dab179ae454d58e30707f912fb09ba2f20",
+              "candidateSHA256": "34f90d9a714725f5f7b15c24868837dab179ae454d58e30707f912fb09ba2f20",
+              "bytes": 83956
+            }
+          ]
+        },
+        "dynamic-island-compact": {
+          "wholeChangedPixels": 121411,
+          "marks": [
+            {
+              "rectangleLeftTopRightBottom": [
+                334,
+                52,
+                426,
+                145
+              ],
+              "changed": 0,
+              "releaseSHA256": "6ccc226f38639e043c28ce22427569c93a1615ea0d0f0a3a0d52b685c2cfe2e3",
+              "candidateSHA256": "6ccc226f38639e043c28ce22427569c93a1615ea0d0f0a3a0d52b685c2cfe2e3",
+              "bytes": 34224
+            }
+          ]
+        },
+        "island-provider-picker": {
+          "wholeChangedPixels": 114467,
+          "marks": [
+            {
+              "rectangleLeftTopRightBottom": [
+                290,
+                255,
+                438,
+                374
+              ],
+              "changed": 0,
+              "releaseSHA256": "2bde21bafbf9fe4a0a411eabb937527ebdcc06d932aae1722bd7627c8c0f098f",
+              "candidateSHA256": "2bde21bafbf9fe4a0a411eabb937527ebdcc06d932aae1722bd7627c8c0f098f",
+              "bytes": 70448
+            },
+            {
+              "rectangleLeftTopRightBottom": [
+                767,
+                255,
+                923,
+                374
+              ],
+              "changed": 0,
+              "releaseSHA256": "7ce1ff8872d4f8517a19b0bdc73f7ebfcc418639a9bd010f926a1704439434dd",
+              "candidateSHA256": "7ce1ff8872d4f8517a19b0bdc73f7ebfcc418639a9bd010f926a1704439434dd",
+              "bytes": 74256
+            }
+          ]
+        },
+        "live-and-offline-views": {
+          "wholeChangedPixels": 2109,
+          "marks": [
+            {
+              "rectangleLeftTopRightBottom": [
+                146,
+                724,
+                300,
+                907
+              ],
+              "changed": 0,
+              "releaseSHA256": "0c2142205c8aa0306def2b9137603991d34502ecb695e1a7ad3b7bf22621a458",
+              "candidateSHA256": "0c2142205c8aa0306def2b9137603991d34502ecb695e1a7ad3b7bf22621a458",
+              "bytes": 112728
+            },
+            {
+              "rectangleLeftTopRightBottom": [
+                146,
+                1326,
+                300,
+                1510
+              ],
+              "changed": 0,
+              "releaseSHA256": "14941314cb548ad5dd0ee1444f47ad7618dfa8f1e4b19610249df337711fcf22",
+              "candidateSHA256": "14941314cb548ad5dd0ee1444f47ad7618dfa8f1e4b19610249df337711fcf22",
+              "bytes": 113344
+            }
+          ]
+        }
+      },
+      "outsideMarks": "Screenshots include OS time, background app icons and other system content. Whole viewport differences are recorded."
+    },
+    "originalSuiteAndAudit": {
+      "finalNativeTestsIncludingAdditionalFixture": 50,
+      "providerCountAndRangeContractTest": true
+    },
+    "appProcessCosts": {
+      "units": "ns per shape build and bounds or full SwiftUI view render; arrays interleave app process CPU and wall. Nine batches of 3,200 shape builds, five batches of 120 view renders.",
+      "samples": {
+        "public": {
+          "openaiView": [
+            88308,
+            41309,
+            87358,
+            37998,
+            82525,
+            37745,
+            80916,
+            37936,
+            71616,
+            37576
+          ],
+          "openai": [
+            9773,
+            5820,
+            9658,
+            5689,
+            9562,
+            5691,
+            10436,
+            6229,
+            12936,
+            7765,
+            10254,
+            6110,
+            9805,
+            6016,
+            10786,
+            6039,
+            7334,
+            6355
+          ],
+          "claudeView": [
+            53783,
+            38838,
+            49525,
+            34977,
+            49075,
+            34835,
+            55958,
+            35146,
+            49925,
+            34708
+          ],
+          "claude": [
+            5340,
+            3954,
+            4865,
+            3941,
+            3940,
+            3941,
+            3963,
+            3855,
+            3831,
+            3831,
+            3823,
+            3823,
+            3817,
+            3817,
+            3824,
+            3824,
+            3836,
+            3836
+          ]
+        },
+        "previous": {
+          "claude": [
+            2748,
+            2747,
+            2834,
+            2836,
+            2789,
+            2789,
+            2821,
+            2824,
+            2945,
+            2945,
+            2920,
+            2921,
+            2822,
+            2822,
+            2753,
+            2755,
+            2658,
+            2658
+          ],
+          "claudeView": [
+            45283,
+            36779,
+            47483,
+            35800,
+            49466,
+            36117,
+            50600,
+            36475,
+            58425,
+            37671
+          ],
+          "openai": [
+            8101,
+            4884,
+            8325,
+            5026,
+            8128,
+            4879,
+            8082,
+            4811,
+            7902,
+            4776,
+            7361,
+            4663,
+            7531,
+            4425,
+            7553,
+            4609,
+            7736,
+            4597
+          ],
+          "openaiView": [
+            64208,
+            39263,
+            61791,
+            35769,
+            59975,
+            35585,
+            60458,
+            37604,
+            59041,
+            35471
+          ]
+        },
+        "candidate": {
+          "claudeView": [
+            49325,
+            35979,
+            46716,
+            33388,
+            46641,
+            32679,
+            49675,
+            32936,
+            50033,
+            34423
+          ],
+          "openai": [
+            7775,
+            4645,
+            7846,
+            4631,
+            7829,
+            4619,
+            7750,
+            4612,
+            7717,
+            4651,
+            7606,
+            4494,
+            7522,
+            4416,
+            7588,
+            4473,
+            7791,
+            4494
+          ],
+          "openaiView": [
+            87666,
+            38609,
+            55575,
+            34497,
+            62183,
+            36683,
+            71341,
+            41143,
+            68300,
+            40020
+          ],
+          "claude": [
+            4028,
+            4029,
+            4148,
+            4158,
+            4324,
+            4324,
+            4200,
+            4200,
+            4141,
+            4128,
+            4216,
+            4219,
+            4268,
+            4273,
+            4329,
+            4535,
+            4370,
+            4532
+          ]
+        }
+      }
+    },
+    "pairedShapeBench": {
+      "units": "ns per path including bounds; 11 fresh simulator process pairs, randomized order, 15,000 renders per mark and process, after 900 warmups. Electronic device energy unmeasured.",
+      "medians": {
+        "claude": {
+          "public": {
+            "threadCPU": 3849,
+            "processCPU": 3849,
+            "wall": 3851
+          },
+          "previous": {
+            "threadCPU": 2798,
+            "processCPU": 2798,
+            "wall": 2798
+          },
+          "candidate": {
+            "threadCPU": 2751,
+            "processCPU": 2751,
+            "wall": 2752
+          }
+        },
+        "openai": {
+          "public": {
+            "threadCPU": 6669,
+            "processCPU": 6669,
+            "wall": 6672
+          },
+          "previous": {
+            "threadCPU": 5722,
+            "processCPU": 5722,
+            "wall": 5744
+          },
+          "candidate": {
+            "threadCPU": 5629,
+            "processCPU": 5629,
+            "wall": 5632
+          }
+        }
+      },
+      "sha256": "5f40c39377929a65a356bd9c33aca22dd9ce4bcbb5b44fca7db796452eaf52ed"
+    },
+    "performanceConclusion": "Standalone path CPU slightly lower in this sample. Whole-view wall time varies by mark and app process. Overall rendering speed and device energy are inconclusive."
+  },
+  "macOS": {
+    "architectures": [
+      "native arm64",
+      "Rosetta x86_64"
+    ],
+    "perArchitecture": {
+      "originalVsCandidatePaths": 156,
+      "images": 312,
+      "pixels": 1562184,
+      "reentrantCacheObjectsAcrossThreads": 6144,
+      "islandGeometryAndBitmapComparisons": 258,
+      "islandReadingStates": 12000
+    }
+  },
+  "independent": {
+    "initialSHA": "cd565af2e7081eab8c372ec4573eac4c2a25e875d9a344f47226311f3d8af082",
+    "finalSHA": "b3060d9a5285bccad3f41491b725ed1dbfec343177ff9f8da98b4bad4450e57a",
+    "packet": "c8ebe844200af22de9f9638635cfaa1916071c9d60b9a19509351153bdef2100",
+    "finalMachOSections": "Independent parser verified SG_READ_ONLY, address alignment and all 363 point pairs against the original simulation in each final arm64 device executable.",
+    "limits": "Physical target binary inspection, no physical phone execution. First review executed the exact original points in a separate iOS 26.5 simulator plus native Mac/Rosetta, with 42 UI captures and 170 paths per executable. Final relocation was checked in the actual device binaries; its normal simulator lifecycle belongs to the implementer."
+  },
+  "formal": {
+    "decision": "INCONCLUSIVE",
+    "missingEvidence": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ],
+    "packet": "c8ebe844200af22de9f9638635cfaa1916071c9d60b9a19509351153bdef2100"
+  },
+  "rawSha256": {
+    "product.patch": "eb098fd9c30e65f4be0b571583b52ef9b8e823103b194d112e6a57d1389c3fb4",
+    "section.patch": "bab2dd0e1ec5544cd2aca51dc2f6902fc411ac2b921914e456d66241e0399281",
+    "packet.json": "aa18f83a49c26aebf8ec4d94925e8f34130dd21a4d8d7c3b42214172c9c41a82",
+    "final-packet.json": "53c710a80e841d4654634ffb2ef2d63d9fb51b597f3314dd36046349195663f3",
+    "independent.json": "cd565af2e7081eab8c372ec4573eac4c2a25e875d9a344f47226311f3d8af082",
+    "independent-final.json": "b3060d9a5285bccad3f41491b725ed1dbfec343177ff9f8da98b4bad4450e57a",
+    "gate.json": "9eb5319dccf98833a9df3722dadd354af5eacff707b83f81822348d2b165547e",
+    "draw-public.log": "7bcecea34ea086c73e1543152cb6428cfc610403c03c76a201dde41a532040cb",
+    "fixed-previous.log": "5ca22675d8ae39c61a3431248986956e239aee1817df27b95e876b7845c5cb58",
+    "final-candidate.log": "dfba31d7f7cc6f9348155c2a36962e718f66b49812a1ea7c142a59cb38407c8c",
+    "island-public.log": "9f0a8945404c4057eaf0d8bd2230ae038ae06fa0c1c0e823f2e171b0d44373f8",
+    "final-island.log": "f93f830581314fc0b0f2d4632e570e4094a13ed59710f0ec8a94f33067e093e2",
+    "device-previous.log": "c9b3a6c6ff5e59494a75c1bdd931edd20c27776472711f61db6e9e94af3d7b5e",
+    "device-final.log": "f4955f7bc9f4e8fda78c4c52173814cc0d8d5275a35e796bb84a84d6a5c28191",
+    "device-external.log": "40f922b85e2c8ffb26653ea7957fb618bd65902e910c4d995f7386b6af28deaa",
+    "archive-check.json": "bc49940ed44bd4ce783d644aa3025b72975eec3288335a6e4d05af0a43556fe5",
+    "mac-arm64.log": "87c3bc162e47e18e46754c420624b1d71c81537608d5e3d7bff18c16510cf09e",
+    "mac-x86_64.log": "50a2f34daec4a28068cb9105091354d53a9b5f2c5b2183f83714194c7813a342",
+    "island-arm64.log": "125c3cf58a59a6e3f68cb9398a40806333bd4c5ee485bd48f16b7d574e58bc39",
+    "island-x86_64.log": "b36c8e894f9d245eb0f40b3592b3b58adf875797a40eb3c9b39831ecd4253f08",
+    "release-contours.json": "319f46806a87f874f36907d44f9dd723620e72dc74c5becc6f63bc4e2cb62997",
+    "system-pixels.json": "a5c01032be7060c799d6f79c3e866d0602db9d9b4f43dcc9dfc67d42c6a8a6da",
+    "paired-sim.json": "5f40c39377929a65a356bd9c33aca22dd9ce4bcbb5b44fca7db796452eaf52ed",
+    "paired.py": "d3ff6ee982c57e7e70211c7c65f2f0748282fb4cd8dba2862633e7901d251ded",
+    "app-test.swift": "fecce53c43401bd86c19ae39ffeb6b25107b1d0a2cc6025db72e3d18cab15b3d"
+  }
+}

@@ -577,3 +577,9 @@ iPhone은 CodeRim Keychain의 연결 정보로 Relay에서 현재 스냅샷을 �
 Apple Silicon에서 4,000회씩 경로를 만든 7회 측정에서 네 아이콘 모두 공개 소스보다 빨랐다. 직전 후보와 비교하면 크기가 변하는 OpenAI는 8.72→6.73µs, Copilot은 10.01→8.82µs였고, Claude는 4.57→4.81µs, Ollama는 14.79→15.87µs였다. Universal 실행 파일과 앱 내 일반 파일의 합은 각각 직전 패키지보다 96바이트 커졌다. 로컬 ZIP과 DMG를 각각 임시 위치에 설치해 체크섬, ad-hoc 서명, 위젯, 재시작 도우미와 CLI 116건을 확인했다. [아이콘·설치·크기·원측정](verification/2026-11-30/macos-provider-artwork.json)
 
 같은 경로와 규칙으로 집계한 `5a4d5555`의 제품 소스는 121,349줄이다. Rust 22,378줄(18.441%), Swift 48,055줄, C# 45,525줄, JavaScript 5,004줄, Objective-C 211줄, XAML 165줄, C++ 11줄이다. 주석·빈 줄·제품 모듈 내부 테스트를 포함한다. [기준 버전과 언어별 집계](verification/2026-11-26/production-source-lines.json)
+
+### iPhone과 Mac의 Claude·OpenAI 도형 원본
+
+iPhone 앱과 Live Activity가 사용하는 Claude·OpenAI 도형은 Mac과 같은 Rust 좌표 테이블에서 읽는다. 공통 테이블은 9개 윤곽에 363점, 5,856바이트다. 실제 iPhone용 arm64 Release 앱과 확장에서 이 테이블을 각각 한 번씩 찾았고 Mac 전용 도형 9개의 윤곽은 없었다. 직전 대비 실행 파일은 앱 1,824바이트, 확장 2,272바이트 늘었다. 외부 기존 아카이브를 지정한 빌드도 통과했다.
+
+iPhone 17 Pro 시뮬레이터에서 공개판·직전·후보의 경로 148개와 SwiftUI 이미지 72개가 같았다. SpringBoard에서 Codex와 Claude를 차례로 선택했고, 펼친 화면·축소 화면·선택 목록·앱 미리보기의 도형 영역 7개에서 공개판 대비 차이는 0픽셀이었다. 새 프로세스 11쌍의 경로 생성 CPU 중앙값은 직전→후보 기준 Claude 2.80→2.75µs, OpenAI 5.72→5.63µs였다. 전체 SwiftUI 뷰 렌더 시간은 도형에 따라 달랐고 실기기 배터리는 측정하지 않았다. [화면 영역·원측정값·기기 실행 파일과 독립 검토](verification/2026-11-30/ios-shared-provider-artwork.json)
