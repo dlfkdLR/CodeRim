@@ -21,16 +21,28 @@ fn trim_space(byte: u8) -> bool {
 }
 
 fn label(bytes: &[u8]) -> Option<(&[u8], u8)> {
-    // Foundation supplies Unicode case folding, whitespace, grapheme counts and
-    // the original interpretation of CRLF as a single Swift Character.
-    if !bytes.is_ascii() {
-        return Some((bytes, 0));
-    }
     let start = bytes.iter().position(|&b| !trim_space(b))?;
     let end = bytes.iter().rposition(|&b| !trim_space(b))?;
     let s = &bytes[start..=end];
+    // Foundation preserves the original treatment of CRLF as one Swift Character.
     if s.contains(&b'\n') {
         return Some((bytes, 0));
+    }
+    if !s.is_ascii() {
+        // Precomposed Hangul syllables and unified Han ideographs each form one
+        // grapheme among ASCII and these same characters. They cannot fold to a
+        // generic ASCII title. Other scripts and combining marks stay in Swift.
+        let Ok(text) = str::from_utf8(s) else {
+            return Some((bytes, 0));
+        };
+        let mut count = 0;
+        for ch in text.chars() {
+            if !ch.is_ascii() && !matches!(ch, '가'..='힣' | '一'..='鿿') {
+                return Some((bytes, 0));
+            }
+            count += 1;
+        }
+        return (count <= 160).then_some((s, 1));
     }
     if s.len() > 160
         || s == b"/"
