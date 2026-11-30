@@ -1,306 +1,259 @@
 {
-  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
-  "product": "ca78e7a007a3bddbcfb9cf91ffe6e489918e0238",
-  "optimized": "afc10402",
-  "qa": "d03a8393",
-  "localPlatform": "macOS arm64, actual pinned .NET host and release Rust dylib. Seven interleaved geometry-only samples of 20,000 width changes per shape. Includes neither WPF painting nor the measured ellipsis text operation.",
-  "firstIndependent": "59922d0e811c87d4da8fe445c4e4c3e1e541014d0fe95ab03df674898fda0383",
-  "optimizedIndependent": "2a150e7c5c78ad3a2acf8020e08a3fce88c552005fa800b55347b4360b14bda2",
-  "managed": {
-    "scopes": 1384,
-    "resizeCount": 20760,
-    "positions": 347760,
-    "fields": 1043280,
-    "same": 2768,
-    "ordered": 340,
-    "mixed": 340,
-    "zoneDateSeries": 12,
-    "sha256": "16cd108711d1a4cebb9f2fed2c40634e8725c37f35f08847b45b6d3805784c1f"
-  },
-  "ffi": 483,
-  "optimizedChecks": {
-    "product": "afc10402b3342b36ef614a9477b649c17431ddce",
-    "reference": "14c332b30fd35cd266b40a4f9384b4b065b63707",
-    "frozenFiles": {
-      "Rust/bridge/src/lib.rs": "4d71de877b3de8ffbbda09b1b2b171e4a61bbcb00364df6cfe9664359670f99d",
-      "Rust/bridge/src/windows_timeline.rs": "7244155dee78d2976b1a7b7c8cb69d6ef067b90d3fe30bf1751f8f0d25efe00e",
-      "Windows/src/CodeRim.UsageCore/Domain/WindowsTimelineLayout.cs": "c084a14296ae021917bdcce8311e3507599ecf4de892583d7115d8c7c4c3a182",
-      "Windows/src/CodeRim.Windows/Views/UsagePane.Timeline.cs": "94f6b17103c7d7fca599c8d0fc74cb29593912ce27ed10b93dcdcbba96e899ea"
+  "surface": "Windows WPF Usage > Activity. Hourly and daily total tokens, priced and excluded models, selected date and interval.",
+  "reference": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "69ef5059cdaa2f2f3f50da7ce0c6f8dbe2ff2a12",
+  "frozenProduct": "b0aacfab4715a79252552f69fded1bf50c33b6d9",
+  "integratedProduct": "ac4f71fc",
+  "retainedTests": "ab30f400",
+  "method": "For snapshot arrays between 512 and 1,000,000 rows and at least 512 in range, preserve chronological order, stable-sort only when required, then feed chronological bucket slices to the existing Rust model/tier table. The host retains local-calendar bounds, .NET decimal rates, and interactive selection. Smaller and enumerable inputs follow their existing path.",
+  "local": {
+    "platform": "macOS arm64 .NET 10.0, actual AnalyticsTimeline.Build/Nearest; fresh 6 valid on-disk SQLite merges and restored reads per executable",
+    "threeWay": {
+      "cases": 402,
+      "sourceRows": 597158,
+      "exceptions": 77,
+      "bucketCount": 5562,
+      "decimalBitArrays": 4309,
+      "selectionCount": 22248,
+      "mismatches": []
     },
-    "packetSHA256": "b4de6d8d2c9aa1bbe6c12e46459924f02adc82202c0d36c519db41e2d2266546",
-    "publisher": "Apple Silicon, local .NET 10 host, production C# binding to release candidate dylib",
-    "method": "Extracted the actual published DateTimeOffset positioning function. Compared the public WPF midpoint and axis formulas with the production managed Resize and P/Invoke path for empty, repeated, mixed or ordered dates, UTC limits, signed offsets and local midnight sequences in four zones. All observations include strongly unequal and degenerate domains. No WPF render or Windows OS in this review.",
-    "driverHash": "5806209b48d770babb7782804012f07f7030ceda2f4b255e0504df82dbaaa91d",
-    "releaseFunctionHash": "34270270eed8245f25d25dceea815b7213d096da1d76afae1786a821dddede17",
-    "dylibSha": "120431b35e110972657eddf9f966a01bfbb48933bf8552c817f9bb40d3051857",
-    "managed": {
-      "scopes": 1384,
-      "resizeCount": 20760,
-      "positions": 347760,
-      "fields": 1043280,
-      "same": 2768,
-      "ordered": 340,
-      "mixed": 340,
-      "zoneDateSeries": 12,
-      "sha256": "16cd108711d1a4cebb9f2fed2c40634e8725c37f35f08847b45b6d3805784c1f"
+    "rawNativeInterface": {
+      "chronological": {
+        "blocksAccepted": 175,
+        "events": 7550,
+        "methods": "An independent arbitrary-precision reference maps both positive and negative signed overflow to i64::MAX after each addition. Model/tier summaries and first/unknown/invalid flags are compared after every block. Input and surrounding canaries checked on every call."
+      },
+      "millionModels": "Demand-zeroed complete span, first/last mutated, middle unchanged, separate null/1,000,001 and block-129 cases rejected."
     },
-    "ffiCapacityNullAxisWidthAndCanaries": 483,
-    "allSignedTickExtremesCheckedDoubles": 292008,
-    "extremesDigest": "a2fae42d178ce44755214f0a8b645ae086476fa82d5de7fc42f40b12eb82a70e"
+    "rawInvalidInputsWithOutputsUnchanged": 35,
+    "retainedContractPrices": 1481,
+    "retainedContractTimelineStates": 266,
+    "repositoryTimelineTests": 9,
+    "releaseAndCandidateWpf": "Both isolated WPF programs compiled on Apple Silicon with 0 warnings and 0 errors. New synthetic fixture publishes 1,536 events, navigates Today / 7D / 30D and selects each interval. UI execution and pixel equality require the Windows runner."
   },
-  "geometryCost": {
-    "samplesSha256": "2347b792e3ac830ca7258398d988ae1b5c997465ecb158c48be84c3310cb4f03",
-    "nsPerResize": {
-      "1/buckets": {
+  "performance": {
+    "environment": "Same Apple Silicon Mac, release .NET Windows core on Darwin. Wall microseconds per projection, managed allocation bytes; no claim about whole UI or battery.",
+    "releasePreviousOptimized": {
+      "24-3-sorted": {
         "public": {
-          "ns": 49.88,
-          "bytes": 176.0024,
-          "sum": 5469866.125
+          "elapsedUs": 38.18,
+          "bytes": 31912
         },
-        "rust": {
-          "ns": 6.73,
-          "bytes": 0.0024,
-          "sum": 5469866.125
+        "prior": {
+          "elapsedUs": 34.125,
+          "bytes": 29800
+        },
+        "final": {
+          "elapsedUs": 32.708333333333336,
+          "bytes": 29800
         }
       },
-      "1/axis": {
+      "128-4-sorted": {
         "public": {
-          "ns": 4.76,
-          "bytes": 0.0024,
-          "sum": 5469866.125
+          "elapsedUs": 102.49333333333334,
+          "bytes": 84336
         },
-        "rust": {
-          "ns": 16.51,
-          "bytes": 0.0024,
-          "sum": 5469866.125
+        "prior": {
+          "elapsedUs": 98.115,
+          "bytes": 81296
+        },
+        "final": {
+          "elapsedUs": 97.2,
+          "bytes": 81296
         }
       },
-      "7/buckets": {
+      "512-5-sorted": {
         "public": {
-          "ns": 56.4,
-          "bytes": 224.0024,
-          "sum": 35515609.6285
+          "elapsedUs": 206.9633333333333,
+          "bytes": 142112
         },
-        "rust": {
-          "ns": 13.06,
-          "bytes": 0.0024,
-          "sum": 35515609.6285
+        "prior": {
+          "elapsedUs": 181.01000000000002,
+          "bytes": 126944
+        },
+        "final": {
+          "elapsedUs": 99.22166666666666,
+          "bytes": 53440
         }
       },
-      "7/axis": {
+      "4096-6-sqlite": {
         "public": {
-          "ns": 13.935,
-          "bytes": 0.0024,
-          "sum": 37346820.6673
+          "elapsedUs": 1187.5733333333333,
+          "bytes": 642064
         },
-        "rust": {
-          "ns": 15.015,
-          "bytes": 0.0024,
-          "sum": 37346820.6673
+        "prior": {
+          "elapsedUs": 923.48,
+          "bytes": 507968
+        },
+        "final": {
+          "elapsedUs": 432.4866666666667,
+          "bytes": 82112
         }
       },
-      "24/buckets": {
+      "16384-5-sorted": {
         "public": {
-          "ns": 110.2,
-          "bytes": 360.0024,
-          "sum": 128144664.4886
+          "elapsedUs": 4046.4199999999996,
+          "bytes": 2013192
         },
-        "rust": {
-          "ns": 32.99,
-          "bytes": 0.0024,
-          "sum": 128144664.4886
+        "prior": {
+          "elapsedUs": 3230.7599999999998,
+          "bytes": 1464032
+        },
+        "final": {
+          "elapsedUs": 1406.22,
+          "bytes": 180416
         }
       },
-      "24/axis": {
+      "4096-128-sorted": {
         "public": {
-          "ns": 45.025,
-          "bytes": 0.0024,
-          "sum": 128914766.5814
+          "elapsedUs": 2187.6266666666666,
+          "bytes": 1446600
         },
-        "rust": {
-          "ns": 39.8,
-          "bytes": 0.0024,
-          "sum": 128914766.5814
+        "prior": {
+          "elapsedUs": 1978.1466666666668,
+          "bytes": 1353528
+        },
+        "final": {
+          "elapsedUs": 1150.3666666666666,
+          "bytes": 741528
         }
       },
-      "30/buckets": {
+      "4096-3-reverse": {
         "public": {
-          "ns": 160.415,
-          "bytes": 408.0024,
-          "sum": 160934001.3389
+          "elapsedUs": 1101.2933333333335,
+          "bytes": 598352
         },
-        "rust": {
-          "ns": 39.67,
-          "bytes": 0.0024,
-          "sum": 160934001.3389
-        }
-      },
-      "30/axis": {
-        "public": {
-          "ns": 75.96,
-          "bytes": 0.0024,
-          "sum": 161407525.1773
+        "prior": {
+          "elapsedUs": 864.9133333333334,
+          "bytes": 416600
         },
-        "rust": {
-          "ns": 62.615,
-          "bytes": 0.0024,
-          "sum": 161407525.1773
-        }
-      },
-      "125/buckets": {
-        "public": {
-          "ns": 447.905,
-          "bytes": 1168.0024,
-          "sum": 680480203.7569
-        },
-        "rust": {
-          "ns": 217.495,
-          "bytes": 0.0024,
-          "sum": 680480203.7569
-        }
-      },
-      "125/axis": {
-        "public": {
-          "ns": 369.23,
-          "bytes": 0.0024,
-          "sum": 687721222.522
-        },
-        "rust": {
-          "ns": 248.305,
-          "bytes": 0.0024,
-          "sum": 687721222.522
+        "final": {
+          "elapsedUs": 557.1866666666666,
+          "bytes": 212184
         }
       }
-    }
-  },
-  "initialGeometryCost": {
-    "samplesSha256": "6e4aa6fe9ceb12f5f477432e3c9092e58943cd6c12edbf19fcef639c1334489a",
-    "nsPerResize": {
-      "1/buckets": {
-        "public": {
-          "ns": 50.015,
-          "bytes": 176.0024,
-          "sum": 5469866.125
+    },
+    "alternativeAgainstFrozen": {
+      "24-3-sorted": {
+        "prior": {
+          "elapsedUs": 29.758333333333333,
+          "bytes": 29800
         },
-        "rust": {
-          "ns": 9.77,
-          "bytes": 0.0024,
-          "sum": 5469866.125
+        "sliced": {
+          "elapsedUs": 31.608333333333334,
+          "bytes": 31536
+        },
+        "frozen": {
+          "elapsedUs": 29.701666666666664,
+          "bytes": 29800
         }
       },
-      "1/axis": {
-        "public": {
-          "ns": 2.355,
-          "bytes": 0.0024,
-          "sum": 5469866.125
+      "128-4-sorted": {
+        "prior": {
+          "elapsedUs": 98.05833333333334,
+          "bytes": 81296
         },
-        "rust": {
-          "ns": 9.905,
-          "bytes": 0.0024,
-          "sum": 5469866.125
+        "sliced": {
+          "elapsedUs": 98.67833333333333,
+          "bytes": 77120
+        },
+        "frozen": {
+          "elapsedUs": 97.36166666666666,
+          "bytes": 81296
         }
       },
-      "7/buckets": {
-        "public": {
-          "ns": 66.65,
-          "bytes": 224.0024,
-          "sum": 35515609.6285
+      "512-5-sorted": {
+        "prior": {
+          "elapsedUs": 195.48833333333332,
+          "bytes": 126944
         },
-        "rust": {
-          "ns": 26.71,
-          "bytes": 0.0024,
-          "sum": 35515609.6285
+        "sliced": {
+          "elapsedUs": 174.89666666666665,
+          "bytes": 97488
+        },
+        "frozen": {
+          "elapsedUs": 105.93166666666666,
+          "bytes": 53440
         }
       },
-      "7/axis": {
-        "public": {
-          "ns": 15.82,
-          "bytes": 0.0024,
-          "sum": 37346820.6673
+      "4096-6-sqlite": {
+        "prior": {
+          "elapsedUs": 932.48,
+          "bytes": 507968
         },
-        "rust": {
-          "ns": 27.435,
-          "bytes": 0.0024,
-          "sum": 37346820.6673
+        "sliced": {
+          "elapsedUs": 795.14,
+          "bytes": 270272
+        },
+        "frozen": {
+          "elapsedUs": 424.12,
+          "bytes": 82112
         }
       },
-      "24/buckets": {
-        "public": {
-          "ns": 135.955,
-          "bytes": 360.0024,
-          "sum": 128144664.4886
+      "16384-5-sorted": {
+        "prior": {
+          "elapsedUs": 3305.8199999999997,
+          "bytes": 1464032
         },
-        "rust": {
-          "ns": 69.905,
-          "bytes": 0.0024,
-          "sum": 128144664.4886
+        "sliced": {
+          "elapsedUs": 2612.2400000000002,
+          "bytes": 518336
+        },
+        "frozen": {
+          "elapsedUs": 1452.8799999999999,
+          "bytes": 180416
         }
       },
-      "24/axis": {
-        "public": {
-          "ns": 51.385,
-          "bytes": 0.0024,
-          "sum": 128914766.5814
+      "4096-128-sorted": {
+        "prior": {
+          "elapsedUs": 2014.3133333333333,
+          "bytes": 1353528
         },
-        "rust": {
-          "ns": 72.26,
-          "bytes": 0.0024,
-          "sum": 128914766.5814
+        "sliced": {
+          "elapsedUs": 1953.7333333333333,
+          "bytes": 1115832
+        },
+        "frozen": {
+          "elapsedUs": 1175.3533333333332,
+          "bytes": 741528
         }
       },
-      "30/buckets": {
-        "public": {
-          "ns": 152.56,
-          "bytes": 408.0024,
-          "sum": 160934001.3389
+      "4096-3-reverse": {
+        "prior": {
+          "elapsedUs": 845.84,
+          "bytes": 416600
         },
-        "rust": {
-          "ns": 108.185,
-          "bytes": 0.0024,
-          "sum": 160934001.3389
-        }
-      },
-      "30/axis": {
-        "public": {
-          "ns": 75.81,
-          "bytes": 0.0024,
-          "sum": 161407525.1773
+        "sliced": {
+          "elapsedUs": 840.2333333333333,
+          "bytes": 326664
         },
-        "rust": {
-          "ns": 113.62,
-          "bytes": 0.0024,
-          "sum": 161407525.1773
-        }
-      },
-      "125/buckets": {
-        "public": {
-          "ns": 505.95,
-          "bytes": 1168.0024,
-          "sum": 680480203.7569
-        },
-        "rust": {
-          "ns": 387.885,
-          "bytes": 0.0024,
-          "sum": 680480203.7569
-        }
-      },
-      "125/axis": {
-        "public": {
-          "ns": 296.795,
-          "bytes": 0.0024,
-          "sum": 687721222.522
-        },
-        "rust": {
-          "ns": 396.57,
-          "bytes": 0.0024,
-          "sum": 687721222.522
+        "frozen": {
+          "elapsedUs": 554.58,
+          "bytes": 212184
         }
       }
-    }
+    },
+    "alternative": "sliced: same chronology check and retained index ranges, managed bucket materialization and pricing. Prior and frozen cases use the actual production paths."
   },
-  "initialPacket": "9c168ae09e3a4374a0062458a2a9085fbcac79252b7a663537aa74f5fa28c670",
-  "initialGate": "INCONCLUSIVE",
-  "optimizedPacket": "3f6252f923d6071a5b5bddd803a47a6015c37fbf507c16713a7c49a3cf349b80",
-  "optimizedGate": "INCONCLUSIVE",
-  "nativeWindows": "Separate native CI compares 96 rendered token and cost frames, mouse hit regions, focus, actual keyboard activation, and resized native controls."
+  "developmentHarness": {
+    "run": "run-ea00fad209b14e3ca79d988cf46655ed",
+    "packet": "767dfbcca401444fb66f052a87d2676d327ca4e1816bbcf33d1902150792791f",
+    "decision": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "evidenceSha256": {
+    "independent.json": "baef99997bcf9228e672d3e478f8aa5f3231872924b281f43393d5e626f86b22",
+    "independent-abi.json": "d25bb7dee2a08de7b24d9589a404ff386040df260be23ca0857a1fee91dcd929",
+    "retained.json": "302fb0db80089cb31e4930c7610e37864bf58485ffadd4cd44a2b33fc345fd6f",
+    "cost-public-prior-final.json": "8ef974ccf091dc94a7953a21a82980d1461b61d9c76682422ae960fefc569de4",
+    "cost-prior-sliced-frozen.json": "536596e0388a1da3123e9b54910ae6ef3ead1cd39e08675ce9f7f14037b60216",
+    "source-public-build.log": "e8e46f87c3aef82c9d043a61951ef648671503b92ec59a83a54a52de2c2cebfe",
+    "source-candidate-build.log": "fc6d917baa6f55a62626846c380a35dd949487dbe787bcfa5e8d5b394953f9ef",
+    "dotnet-tests.log": "9bf36fbfe2aa5da34beebc2f9b8ffc5d041ab4b32ec9a096d25cd956cb4c8952",
+    "gate.json": "ed796c62a6165612d1b86ac34932a4c58bc2afd949d7837cb54fdcf575f8bcb3"
+  }
 }
