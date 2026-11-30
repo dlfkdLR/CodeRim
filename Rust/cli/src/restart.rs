@@ -1,6 +1,6 @@
 //! Restart mode of the signed companion, reached through its private bundle alias.
 use std::ffi::{CStr, OsStr};
-use std::io::{self, Read};
+use std::io::{self, Read, Write};
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
 use std::os::unix::ffi::OsStrExt;
 use std::os::unix::process::CommandExt;
@@ -111,6 +111,11 @@ fn pid_from(argument: &OsStr) -> Option<libc::pid_t> {
     argument.to_str()?.parse().ok().filter(|pid| *pid > 1)
 }
 
+fn process_not_found(message: &[u8]) -> bool {
+    let text = message.trim_ascii_end();
+    text.strip_suffix(b".").unwrap_or(text).ends_with(b" -600")
+}
+
 pub fn run() -> ExitCode {
     let mut args = std::env::args_os().skip(1);
     let Some(pid) = args.next().as_deref().and_then(pid_from) else {
@@ -126,8 +131,26 @@ pub fn run() -> ExitCode {
     else {
         return ExitCode::from(66);
     };
-    // The enclosing application is the only launch target. No external path or shell program is accepted.
-    wait_for_parent(pid, Duration::from_secs(60));
+    // LaunchServices briefly retains the exiting app as its reopen target. A
+    // procNotFound reply means it could not deliver the event to that process.
+    if wait_for_parent(pid, Duration::from_secs(60)) {
+        match Command::new("/usr/bin/open").arg(&app).output() {
+            Ok(first) if first.status.success() => return ExitCode::SUCCESS,
+            Ok(first) if process_not_found(&first.stderr) => {
+                std::thread::sleep(Duration::from_millis(200));
+            }
+            Ok(first) => {
+                let _ = io::stderr().write_all(&first.stderr);
+                return ExitCode::from(first.status.code().unwrap_or(1) as u8);
+            }
+            Err(error) => {
+                eprintln!("Unable to reopen CodeRim: {error}");
+                return ExitCode::FAILURE;
+            }
+        }
+    }
+    // A live parent at the deadline receives one normal reopen. After confirmed
+    // exit, retry only a failed delivery and keep the same enclosing-bundle URL.
     let error = Command::new("/usr/bin/open").arg(app).exec();
     eprintln!("Unable to reopen CodeRim: {error}");
     ExitCode::FAILURE
@@ -200,6 +223,19 @@ mod tests {
         ] {
             assert!(application(Path::new(path)).is_none());
         }
+    }
+
+    #[test]
+    fn retries_only_the_reported_missing_process_status() {
+        assert!(process_not_found(
+            b"_LSOpenURLsWithCompletionHandler() failed with error -600.\n"
+        ));
+        assert!(process_not_found("상태 -600\n".as_bytes()));
+        assert!(!process_not_found(b"error -6000.\n"));
+        assert!(!process_not_found(
+            b"CodeRim -600.app failed with error -10810."
+        ));
+        assert!(!process_not_found(b""));
     }
 
     #[test]
