@@ -111,25 +111,55 @@ internal sealed class ProviderRing : FrameworkElement
         var color = settings.RingColor == RingColorMode.Usage ? NotchGeometry.BandColor(percent, settings.AccentColor) : settings.AccentColor;
         var rotation = RefreshRotation * Math.PI / 180;
         var gradientPhase = settings.AnimateGradient && Animates ? Phase : 0;
-        if (settings.RingColor != RingColorMode.Gradient) DrawArc(dc, Ui.Brush(color), radius, NotchMetrics.Progress, -Math.PI / 2 + rotation, fraction);
-        for (var i = 0; settings.RingColor == RingColorMode.Gradient && i < Math.Ceiling(fraction * 120); i++)
+        var animated = Animates;
+        var seconds = Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
+        var activityPhase = animated && (Waiting || Active)
+            ? NotchMotion.Phase(seconds, Waiting ? NotchMotion.WaitingPeriod : NotchMotion.ActivityPeriod) : 0;
+        Span<RingStroke> segments = stackalloc RingStroke[WindowsProviderRing.GradientSteps];
+        var gradient = settings.RingColor == RingColorMode.Gradient ? settings.Gradient ?? "" : null;
+        var projected = WindowsProviderRing.TryProject(radius, activityRadius, rotation, fraction, gradientPhase,
+            activityPhase, gradient, Active, Waiting, animated, segments, out var frame);
+        if (projected)
         {
-            var start = -Math.PI / 2 + rotation + i / 120d * Math.Tau;
-            var end = -Math.PI / 2 + rotation + Math.Min(fraction, (i + 1) / 120d) * Math.Tau;
-            var brush = settings.RingColor == RingColorMode.Gradient ? Gradient(i / 120d + gradientPhase) : Ui.Brush(color);
-            dc.DrawLine(new Pen(brush, 3) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round },
-                new Point(22 + Math.Cos(start) * radius, 22 + Math.Sin(start) * radius), new Point(22 + Math.Cos(end) * radius, 22 + Math.Sin(end) * radius));
+            if (frame.Progress.Shape != RingStrokeShape.None)
+                DrawStroke(dc, frame.Progress, Ui.Brush(color), radius, NotchMetrics.Progress);
+            foreach (ref readonly var segment in segments[..(int)frame.GradientCount])
+                dc.DrawLine(GradientPen(segment.Rgb), new Point(segment.X1, segment.Y1), new Point(segment.X2, segment.Y2));
+        }
+        else
+        {
+            if (settings.RingColor != RingColorMode.Gradient) DrawArc(dc, Ui.Brush(color), radius, NotchMetrics.Progress, -Math.PI / 2 + rotation, fraction);
+            for (var i = 0; settings.RingColor == RingColorMode.Gradient && i < Math.Ceiling(fraction * 120); i++)
+            {
+                var start = -Math.PI / 2 + rotation + i / 120d * Math.Tau;
+                var end = -Math.PI / 2 + rotation + Math.Min(fraction, (i + 1) / 120d) * Math.Tau;
+                var brush = settings.RingColor == RingColorMode.Gradient ? Gradient(i / 120d + gradientPhase) : Ui.Brush(color);
+                dc.DrawLine(new Pen(brush, 3) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round },
+                    new Point(22 + Math.Cos(start) * radius, 22 + Math.Sin(start) * radius), new Point(22 + Math.Cos(end) * radius, 22 + Math.Sin(end) * radius));
+            }
         }
         dc.PushOpacity(percent >= 100 ? 0.35 : 1);
         ProviderMark.Draw(dc, ProviderId, new Rect(13.35, 13.35, 17.3, 17.3)); dc.Pop(); dc.Pop();
-        var seconds = Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
-        if (Waiting)
+        if (projected)
         {
+            if (Waiting)
+            {
+                dc.PushOpacity(frame.ActivityOpacity);
+                dc.DrawEllipse(null, new Pen(Ui.Brush("#F2FF00"), activityStroke), center, activityRadius, activityRadius);
+                dc.Pop();
+            }
+            else if (frame.Activity.Shape != RingStrokeShape.None)
+                DrawStroke(dc, frame.Activity, Brushes.White, activityRadius, activityStroke);
+        }
+        else if (Waiting)
+        {
+            seconds = Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
             var alpha = Animates ? 0.3 + 0.7 * (1 + Math.Cos(Math.Tau * NotchMotion.Phase(seconds, NotchMotion.WaitingPeriod))) / 2 : 1;
             dc.PushOpacity(alpha); dc.DrawEllipse(null, new Pen(Ui.Brush("#F2FF00"), activityStroke), center, activityRadius, activityRadius); dc.Pop();
         }
         else if (Active)
         {
+            seconds = Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
             var start = (Animates ? NotchMotion.Phase(seconds, NotchMotion.ActivityPeriod) : 0) * Math.Tau;
             DrawArc(dc, Brushes.White, activityRadius, activityStroke, start, 0.25);
         }
@@ -143,18 +173,50 @@ internal sealed class ProviderRing : FrameworkElement
             new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal), 14, Brushes.White, VisualTreeHelper.GetDpi(this).PixelsPerDip);
         dc.DrawText(formatted, new Point(22 - formatted.Width / 2, 54));
     }
+    [ThreadStatic] private static Dictionary<uint, Pen>? gradientPens;
+
+    // Every color comes from one of four finite 8-bit palettes sampled by the renderer.
+    private static Pen GradientPen(uint rgb)
+    {
+        var pens = gradientPens ??= [];
+        if (pens.TryGetValue(rgb, out var existing)) return existing;
+        var brush = new SolidColorBrush(Color.FromRgb((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb));
+        var pen = new Pen(brush, 3) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+        pen.Freeze();
+        return pens[rgb] = pen;
+    }
+
+    private static void DrawStroke(DrawingContext dc, RingStroke stroke, Brush brush, double radius, double width)
+    {
+        var pen = new Pen(brush, width) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+        if (stroke.Shape == RingStrokeShape.Ellipse)
+        {
+            dc.DrawEllipse(null, pen, new Point(22, 22), radius, radius);
+            return;
+        }
+        var geometry = new StreamGeometry();
+        using (var path = geometry.Open())
+        {
+            path.BeginFigure(new Point(stroke.X1, stroke.Y1), false, false);
+            path.ArcTo(new Point(stroke.X2, stroke.Y2), new Size(radius, radius), 0,
+                stroke.Shape == RingStrokeShape.LargeArc, SweepDirection.Clockwise, true, false);
+        }
+        geometry.Freeze();
+        dc.DrawGeometry(null, pen, geometry);
+    }
+
     private static void DrawArc(DrawingContext dc, Brush brush, double radius, double stroke, double start, double fraction)
     {
         if (fraction <= 0) return;
-        var pen = new Pen(brush, stroke) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
-        if (fraction >= 1) { dc.DrawEllipse(null, pen, new Point(22, 22), radius, radius); return; }
-        var end = start + fraction * Math.Tau; var path = new StreamGeometry();
-        using (var context = path.Open())
+        if (fraction >= 1)
         {
-            context.BeginFigure(new Point(22 + Math.Cos(start) * radius, 22 + Math.Sin(start) * radius), false, false);
-            context.ArcTo(new Point(22 + Math.Cos(end) * radius, 22 + Math.Sin(end) * radius), new Size(radius, radius), 0, fraction > 0.5, SweepDirection.Clockwise, true, false);
+            DrawStroke(dc, new RingStroke(0, 0, 0, 0, RingStrokeShape.Ellipse, 0), brush, radius, stroke);
+            return;
         }
-        path.Freeze(); dc.DrawGeometry(null, pen, path);
+        var end = start + fraction * Math.Tau;
+        DrawStroke(dc, new RingStroke(22 + Math.Cos(start) * radius, 22 + Math.Sin(start) * radius,
+            22 + Math.Cos(end) * radius, 22 + Math.Sin(end) * radius,
+            fraction > .5 ? RingStrokeShape.LargeArc : RingStrokeShape.Arc, 0), brush, radius, stroke);
     }
     private static string Percent(double value) => LimitFormatting.Percent(value);
     private SolidColorBrush Gradient(double position)
