@@ -36,9 +36,16 @@ function project(plan, devices) {
 }
 
 export function wasmProviderUnion(getExports) {
-  let memory, address, lengths, input, winners, collect, cached;
+  let memory, address, lengths, input, winners, collect, cached, previousOwner;
   return (owner, devices) => {
-    if (cached && cached.owner !== owner) cached = undefined;
+    // One object serves many accounts. Build a plan only when it can plausibly
+    // serve a second read. Interleaved accounts use the ordinary one-pass map.
+    if (previousOwner !== owner) {
+      const first = previousOwner === undefined;
+      previousOwner = owner;
+      cached = undefined;
+      if (!first) return;
+    }
     let count = 0;
     for (const d of devices) {
       const list = d.snapshot?.providers;
@@ -47,12 +54,11 @@ export function wasmProviderUnion(getExports) {
       count += list.length;
     }
     if (count < 32 || count > capacity || devices.length > 16) { cached = undefined; return; }
-    if (cached && sameIDs(cached, devices)) {
-      const result = project(cached, devices);
+    if (cached) {
+      const result = sameIDs(cached, devices) ? project(cached, devices) : undefined;
       if (!result) cached = undefined;
       return result;
     }
-    cached = undefined;
     if (!memory) {
       const exports = getExports();
       memory = exports.memory;
@@ -85,7 +91,7 @@ export function wasmProviderUnion(getExports) {
     for (let i = 0; i < unique; i++) {
       first[i] = { device: winners[i] >>> 11, row: winners[i] & 2047, id: uniqueIDs[i] };
     }
-    const plan = { owner, ids, first, lengths: lengths.slice(0, devices.length) };
+    const plan = { ids, first, lengths: lengths.slice(0, devices.length) };
     const result = project(plan, devices);
     if (result) cached = plan;
     return result;
