@@ -238,11 +238,38 @@ fn reset(raw: Option<&RawValue>) -> serde_json::Value {
         let Ok(text) = serde_json::from_str::<String>(raw.get()) else {
             return Value::Null;
         };
-        if let Some(stamp) = crate::date::parse(&text) {
+        // DateTimeOffset.TryParse can round fractional seconds across the next second.
+        // The companion JSON timestamp decoder truncates fractions beyond seven digits.
+        let extended_fraction = text.as_bytes().get(19) == Some(&b'.')
+            && text.as_bytes().get(27).is_some_and(u8::is_ascii_digit);
+        if !extended_fraction && let Some(stamp) = crate::date::parse(&text) {
             return Value::from(stamp.utc / 10_000_000 - 62_135_596_800);
         }
-        // The app's installed reader accepts additional invariant-culture date strings.
-        // Preserve them so the same reader can decide whether they provide a reset.
+        // Keep ordinary fallback strings for the dashboard's invariant date parser. On
+        // very large inputs only whitespace and ASCII can occur unboundedly in an
+        // invariant date. Month/day names, eras, Hebrew numerals and CJK field suffixes
+        // occupy a bounded number of tokens. Limit UTF-8 expansion of the captured JSON.
+        if text.len() > 256 * 1024 {
+            if text
+                .chars()
+                .filter(|c| !c.is_ascii() && !c.is_whitespace())
+                .nth(256)
+                .is_some()
+            {
+                return Value::Null;
+            }
+            return Value::String(
+                text.chars()
+                    .map(|c| {
+                        if !c.is_ascii() && c.is_whitespace() {
+                            ' '
+                        } else {
+                            c
+                        }
+                    })
+                    .collect(),
+            );
+        }
         return Value::String(text);
     }
     let Ok(value) = raw.get().parse::<f64>() else {

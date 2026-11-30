@@ -260,7 +260,11 @@ impl Selection {
             if !directory(&bindings) || read(&target, 160).as_deref() != Some(marker.as_bytes()) {
                 return Ok(());
             }
-            let snapshot = json!({"updatedAt":crate::date::utc_now_iso(),"accountScope":self.id,"rate_limits":quotas});
+            let has_text = quotas.values().any(|quota| quota["resets_at"].is_string());
+            let mut snapshot = json!({"updatedAt":crate::date::utc_now_iso(),"accountScope":self.id,"rate_limits":quotas});
+            if has_text {
+                snapshot["captureResetText"] = true.into();
+            }
             let path = self.root.parent().unwrap().join("claude-limits.json");
             if let Ok(m) = fs::symlink_metadata(&path)
                 && (!m.is_file() || !regular(&m))

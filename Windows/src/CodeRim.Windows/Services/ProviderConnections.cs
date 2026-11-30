@@ -234,7 +234,7 @@ internal sealed partial class ProviderConnections : IDisposable
         if (scope is null || ProviderParsers.Text(root, "accountScope") != scope)
             return new(id, ReadingState.Loading, [], Message: "Start a new Claude Code session, then refresh");
         var updated = ProviderParsers.Date(ProviderParsers.Get(root, "updatedAt"));
-        var windows = ProviderParsers.Claude(root);
+        var windows = ProviderParsers.CapturedClaude(root);
         return new ProviderReading(id, windows.Count > 0 ? ReadingState.Ready : ReadingState.Unavailable, windows, updated).Evaluated(DateTimeOffset.Now);
     }
 

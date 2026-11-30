@@ -65,7 +65,12 @@ public static class ProviderParsers
         var text = value?.Trim();
         return string.IsNullOrEmpty(text) || System.Text.Encoding.UTF8.GetByteCount(text) > 256 || text.Any(char.IsControl) ? null : text;
     }
-    public static IReadOnlyList<LimitWindow> Claude(JsonElement root)
+    public static IReadOnlyList<LimitWindow> Claude(JsonElement root) => Claude(root, capturedText: false);
+
+    public static IReadOnlyList<LimitWindow> CapturedClaude(JsonElement root) =>
+        Claude(root, Get(root, "captureResetText").ValueKind == JsonValueKind.True);
+
+    private static IReadOnlyList<LimitWindow> Claude(JsonElement root, bool capturedText)
     {
         var limits = Get(root, "rate_limits");
         var result = new List<LimitWindow>();
@@ -73,7 +78,14 @@ public static class ProviderParsers
         {
             var window = Get(limits, id);
             if (Number(window, "used_percentage") is { } percent && percent is >= 0 and <= 100)
-                result.Add(new LimitWindow(id, name, percent, Date(Get(window, "resets_at")), duration));
+            {
+                var raw = Get(window, "resets_at");
+                var reset = Date(raw);
+                // The published hook saved Unix seconds before the dashboard read the quota.
+                if (capturedText && raw.ValueKind == JsonValueKind.String && reset is { } date)
+                    reset = UnixDate(date.ToUnixTimeSeconds(), milliseconds: false);
+                result.Add(new LimitWindow(id, name, percent, reset, duration));
+            }
         }
         return result;
     }
@@ -133,7 +145,12 @@ public static class ProviderParsers
     public static DateTimeOffset? Date(JsonElement value, bool milliseconds = false)
     {
         if (value.ValueKind == JsonValueKind.String && DateTimeOffset.TryParse(value.GetString(), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var date)) return date;
-        if (value.ValueKind != JsonValueKind.Number || !value.TryGetDouble(out var number) || !double.IsFinite(number) || number <= 0) return null;
+        return value.ValueKind == JsonValueKind.Number && value.TryGetDouble(out var number) ? UnixDate(number, milliseconds) : null;
+    }
+
+    private static DateTimeOffset? UnixDate(double number, bool milliseconds)
+    {
+        if (!double.IsFinite(number) || number <= 0) return null;
         try { return DateTimeOffset.UnixEpoch.AddSeconds(milliseconds || number > 10_000_000_000 ? number / 1000 : number); }
         catch (ArgumentOutOfRangeException) { return null; }
     }
