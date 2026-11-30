@@ -1,0 +1,688 @@
+{
+  "reference": "v2.1.41 / 14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "graph": "81ff0cdb5c3d60a2ad5ccfdc958592214c01f5ce",
+  "deduplicateView": "a779549e",
+  "normalPackage": {
+    "revision": "d7b510e7",
+    "command": "Scripts/build_release.sh",
+    "deepStrictAdHocSignature": "verified",
+    "Mach-O slices": "x86_64 arm64",
+    "binarySha256": "ca1e0ab0f385844279330ef336ae316e56b6b35d588e3a9c66d37da3b0fe6470",
+    "linkedExports": {
+      "arm64": [
+        "_cr_order_activity_groups",
+        "_cr_companion_publication_values",
+        "_cr_read_usage_snapshot"
+      ],
+      "x86_64": [
+        "_cr_order_activity_groups",
+        "_cr_companion_publication_values",
+        "_cr_read_usage_snapshot"
+      ]
+    }
+  },
+  "authored": {
+    "completeOutputsPerArchitecture": 2772,
+    "sourceCasesPerArchitecture": 924,
+    "sha256": "a910ac3986c4144813836b8cd75124dad6b331bae8de3d3cde77bace0eb0528d"
+  },
+  "independent": {
+    "product": "c81e950b7d3bdadd156d585fcaa175a535a43b0a",
+    "render_product": "537994dc",
+    "public": "v2.1.41",
+    "packet": "packet-57b40df5524647c5b293e853392c3cd7",
+    "frozen": {
+      "graph": {
+        "Sources/CodeRim/Notch/ActivitySummary.swift": "7e1f1ace5aff72be6c49a87e0fbd20e8baa75ba4a65a51409f343ee3cc0150c7",
+        "Rust/bridge/src/windows_activity_groups.rs": "3dd3fc904854b4fceae4fb865f3da5345405b6c1b4c1e22b1c932ebe154e769d",
+        "Rust/bridge/include/coderim_activity_groups.h": "ae9c5a51f73c1b5eeb8b3c129c556e287140f1728f7679cd4003a895a9d0dd96",
+        "Rust/bridge/include/module.modulemap": "b3d426f7720a61b1ca40aad7e77e76747f3c646e731ae6788d9f6bbd2913fbb4"
+      },
+      "render": {
+        "Sources/CodeRim/Notch/TooltipCard.swift": "5ac10eb493a26d846c048f0d3bd5e5641c6717f92ee4ac6485abd8078acf637f"
+      }
+    },
+    "test": "Independent deterministic Swift hash seed to match even first raw spelling of equal String IDs. Same direct + mounted entry points from git show; 8 caps x original row limit and group disclosure both states: compare every AgentSession stored field, raw UTF8, date bits, Row depth/context/parent/inline, grouped and flattened rows, expanded/disclosure/hidden flags.",
+    "inputs": {
+      "traces": 338,
+      "total_input_rows": 5299,
+      "seed": 67002518,
+      "sha": "0f46fe9d64af61322dbcf36897680cda4d24347a66d7a73c4521fe794e980c54",
+      "cases": "Empty, self, context key collision, duplicate NFC/NFD, remote namespaces, Claude subagent transcript and cyclic parent, mixed rank with signed zeros, subnormals, infinities, adjacent doubles and NaN; shuffled randomized combinations"
+    },
+    "model_digest": "2a7a14c0ca02f4841ca7ecb2d7d0ddd492b6bda382f24a19ede0301592da8850",
+    "platforms": [
+      "local Apple Silicon arm64",
+      "local Rosetta x86_64"
+    ],
+    "model_count": 6,
+    "deep": {
+      "shared": 1109,
+      "candidate_only": 40009,
+      "iterations": 3,
+      "checks": "Exact depth, ID, isParent and isContextOnly for every node on every run",
+      "raw_ms": {
+        "graph/x86_64-deep-long.json": [
+          137.619333,
+          128.191541,
+          132.045
+        ],
+        "graph/x86_64-deep-shared.json": [
+          3.163458,
+          2.646,
+          2.655875
+        ],
+        "graph/arm64-deep-shared.json": [
+          2.622167,
+          1.394833,
+          1.379042
+        ],
+        "graph/arm64-deep-long.json": [
+          75.672916,
+          70.655292,
+          70.5085
+        ],
+        "old/x86_64-deep-shared.json": [
+          213.930458,
+          164.37625,
+          158.945833
+        ],
+        "old/arm64-deep-shared.json": [
+          121.840833,
+          99.616083,
+          93.709083
+        ]
+      }
+    },
+    "mounted": {
+      "input": "263a398c5fe879a979c2b3b5efe1a735db2ff7cf9977c4d31e910b2a1278d1e7",
+      "scope": "Real NSWindow + NSHostingView with exact release/candidate SessionList, SessionRow, SplitRow, StatusRing, token formatting, theme and layout; fixture-mounted isolated in accessory process. Fixed Korean + remote + nested session + token display. AppKit mouseDown/mouseUp sent to same coordinates in own window invoke actual SwiftUI disclosure callback in all six combinations.",
+      "states": [
+        "collapsed",
+        "expanded",
+        "recollapsed"
+      ],
+      "raster_sha": [
+        "fd19dbb1da81ac358bcd300b7b5b56345c6eb13d111cee8248187ea3c93e9efe",
+        "1f6f0fee7591d2fe23b61d8f25b9b4d850960d64eefc29363706be182a6c1172",
+        "fd19dbb1da81ac358bcd300b7b5b56345c6eb13d111cee8248187ea3c93e9efe"
+      ],
+      "width": 850,
+      "height": 1080,
+      "PNG": [
+        "748407eb60c05813836cba44d001ebba566de05ffda2e1b728dcbedef765a4c3",
+        "6b6cabde3f4524094128c5729cbdaa3bd4bcda7295540020d0783fb71fd719d7",
+        "748407eb60c05813836cba44d001ebba566de05ffda2e1b728dcbedef765a4c3"
+      ],
+      "limits": "The in-process accessibility tree disclosed only the hosting group. AX action/labels and complete app window were not independently verified here. No physical Intel Mac; no external focus action."
+    },
+    "outcome": "PASS scoped complete model, deep iterative chain, mounted visual and real mouse disclosure; measured deep invocation times only, no whole-app or broad efficiency claim.",
+    "drivers": {
+      "main.swift": "14a5f3a5173786315a86848972ecc969c91b65f22e1ee7acd2b1e85785f0d24c",
+      "build.py": "0b0c027c91233e1b4baf2e7eb3673e82458337a0c84930a88b05e3ab59ecc17a",
+      "generate.py": "b3d37aa4abddc062e5b2a948d0158ab06e7e3ba39c886ac4e6f65101a24e57f9",
+      "AX.h": "bbfcd70a574797eb82619b44b7e15a0957571f2ca439071b219ba617eed4aa36",
+      "AX.m": "f58abb2686b023c9d8175b83a482e78bab135a582b520a0946cb4e86377b14d8"
+    }
+  },
+  "independentSha256": "81c55f40ad00b7ef0426a16b352e32671e2a25100b90385106bb626748604e52",
+  "mounted": {
+    "arm64": {
+      "compared": [
+        "public-release-source",
+        "graph-only",
+        "graph-and-single-projection"
+      ],
+      "workload": "Actual SwiftUI SessionList, SessionRow, SplitRow and StatusRing in an AppKit window. Vision identifies the disclosure in the captured pixels. AppKit sends mouse down and up to the window. Fixture checks that its actual button toggles twice.",
+      "phases": [
+        {
+          "phase": 0,
+          "size": [
+            820,
+            920
+          ],
+          "visibleLabels": [
+            "Workspace 0",
+            "Review requested",
+            "L, Workspace 1",
+            "Session 1",
+            "L, Workspace 3",
+            "Session 3",
+            "Restored parent",
+            "Session 4",
+            "L Workspace 4",
+            "Review requested",
+            "and 4 more v",
+            ") waiting",
+            "123K tokens",
+            "O idle",
+            "O idle",
+            ") waiting"
+          ],
+          "sha256": "ddde20f4f896ab8ab721a748a69702764f4a76d213b494857ce350f5df747f05"
+        },
+        {
+          "phase": 1,
+          "size": [
+            820,
+            920
+          ],
+          "visibleLabels": [
+            "Workspace 0",
+            "Review requested",
+            "L, Workspace 1",
+            "Session 1",
+            "L, Workspace 3",
+            "Session 3",
+            "Restored parent",
+            "Session 4",
+            "L Workspace 4",
+            "Review requested",
+            "Workspace 5",
+            "Session 5",
+            "Workspace 7",
+            "Session 7",
+            "Workspace 2",
+            "Session 2",
+            "® Workspace 6",
+            "Session 6",
+            "Show less",
+            ") waiting",
+            "123K tokens",
+            "O idle",
+            "O idle",
+            ") waiting",
+            "O idle",
+            "O idle",
+            "unknown",
+            "27 tokens",
+            "unknown",
+            "9.78K tokens"
+          ],
+          "sha256": "7c6fb83facbce5d14720c86481d982f497010bbd0144e926e3f02e743a8aef38"
+        },
+        {
+          "phase": 2,
+          "size": [
+            820,
+            920
+          ],
+          "visibleLabels": [
+            "Workspace 0",
+            "Review requested",
+            "L, Workspace 1",
+            "Session 1",
+            "L, Workspace 3",
+            "Session 3",
+            "Restored parent",
+            "Session 4",
+            "L Workspace 4",
+            "Review requested",
+            "and 4 more v",
+            ") waiting",
+            "123K tokens",
+            "O idle",
+            "O idle",
+            ") waiting"
+          ],
+          "sha256": "ddde20f4f896ab8ab721a748a69702764f4a76d213b494857ce350f5df747f05"
+        }
+      ]
+    },
+    "x86_64 under Rosetta": {
+      "compared": [
+        "public-release-source",
+        "graph-only",
+        "graph-and-single-projection"
+      ],
+      "workload": "Actual SwiftUI SessionList, SessionRow, SplitRow and StatusRing in an AppKit window. Vision identifies the disclosure in the captured pixels. AppKit sends mouse down and up to the window. Fixture checks that its actual button toggles twice.",
+      "phases": [
+        {
+          "phase": 0,
+          "size": [
+            820,
+            920
+          ],
+          "visibleLabels": [
+            "Workspace 0",
+            "Review requested",
+            "L, Workspace 1",
+            "Session 1",
+            "L, Workspace 3",
+            "Session 3",
+            "Restored parent",
+            "Session 4",
+            "L Workspace 4",
+            "Review requested",
+            "and 4 more v",
+            ") waiting",
+            "123K tokens",
+            "O idle",
+            "O idle",
+            ") waiting"
+          ],
+          "sha256": "ddde20f4f896ab8ab721a748a69702764f4a76d213b494857ce350f5df747f05"
+        },
+        {
+          "phase": 1,
+          "size": [
+            820,
+            920
+          ],
+          "visibleLabels": [
+            "Workspace 0",
+            "Review requested",
+            "L, Workspace 1",
+            "Session 1",
+            "L, Workspace 3",
+            "Session 3",
+            "Restored parent",
+            "Session 4",
+            "L Workspace 4",
+            "Review requested",
+            "Workspace 5",
+            "Session 5",
+            "Workspace 7",
+            "Session 7",
+            "Workspace 2",
+            "Session 2",
+            "® Workspace 6",
+            "Session 6",
+            "Show less",
+            ") waiting",
+            "123K tokens",
+            "O idle",
+            "O idle",
+            ") waiting",
+            "O idle",
+            "O idle",
+            "unknown",
+            "27 tokens",
+            "unknown",
+            "9.78K tokens"
+          ],
+          "sha256": "7c6fb83facbce5d14720c86481d982f497010bbd0144e926e3f02e743a8aef38"
+        },
+        {
+          "phase": 2,
+          "size": [
+            820,
+            920
+          ],
+          "visibleLabels": [
+            "Workspace 0",
+            "Review requested",
+            "L, Workspace 1",
+            "Session 1",
+            "L, Workspace 3",
+            "Session 3",
+            "Restored parent",
+            "Session 4",
+            "L Workspace 4",
+            "Review requested",
+            "and 4 more v",
+            ") waiting",
+            "123K tokens",
+            "O idle",
+            "O idle",
+            ") waiting"
+          ],
+          "sha256": "ddde20f4f896ab8ab721a748a69702764f4a76d213b494857ce350f5df747f05"
+        }
+      ]
+    }
+  },
+  "projectionProcessNs": {
+    "1-0": {
+      "samplesNs": {
+        "public": [
+          553.84375,
+          816.7605,
+          597.5625,
+          527.698,
+          582.58325,
+          679.9375,
+          614.4375
+        ],
+        "candidate": [
+          63.07275,
+          58.1875,
+          60.3125,
+          59.27075,
+          137.125,
+          70.26025,
+          61.802
+        ]
+      },
+      "medianNs": {
+        "public": 597.5625,
+        "candidate": 61.802
+      }
+    },
+    "3-0": {
+      "samplesNs": {
+        "public": [
+          1505.244705882353,
+          2717.156470588235,
+          1588.724705882353,
+          1500.4411764705883,
+          1604.6564705882354,
+          2432.9411764705883,
+          2139.7552941176473
+        ],
+        "candidate": [
+          1062.304705882353,
+          1003.6282352941176,
+          956.6176470588235,
+          978.8235294117648,
+          1129.5588235294117,
+          1352.0588235294117,
+          1089.1176470588234
+        ]
+      },
+      "medianNs": {
+        "public": 1604.6564705882354,
+        "candidate": 1062.304705882353
+      }
+    },
+    "9-0": {
+      "samplesNs": {
+        "public": [
+          5259.6375,
+          9900.2625,
+          5331.38125,
+          5399.48125,
+          5506.771875,
+          5562.890625,
+          5831.38125
+        ],
+        "candidate": [
+          2567.70625,
+          2606.5125,
+          2743.490625,
+          2486.328125,
+          2732.68125,
+          3492.059375,
+          2744.271875
+        ]
+      },
+      "medianNs": {
+        "public": 5506.771875,
+        "candidate": 2732.68125
+      }
+    },
+    "40-2": {
+      "samplesNs": {
+        "public": [
+          56068.40833333333,
+          82940.625,
+          56761.458333333336,
+          56695.48333333333,
+          57074.65,
+          100824.65,
+          60669.1
+        ],
+        "candidate": [
+          30167.358333333334,
+          37680.9,
+          30603.125,
+          29374.65,
+          37626.041666666664,
+          39456.941666666666,
+          36114.583333333336
+        ]
+      },
+      "medianNs": {
+        "public": 57074.65,
+        "candidate": 36114.583333333336
+      }
+    },
+    "90-4": {
+      "samplesNs": {
+        "public": [
+          402216.6666666667,
+          433419.44444444444,
+          391558.3333333333,
+          389173.15555555554,
+          406076.85555555555,
+          487951.3888888889,
+          426845.36666666664
+        ],
+        "candidate": [
+          184600.0,
+          251220.3777777778,
+          179900.46666666667,
+          176201.85555555555,
+          223586.56666666668,
+          216080.55555555556,
+          185188.88888888888
+        ]
+      },
+      "medianNs": {
+        "public": 406076.85555555555,
+        "candidate": 185188.88888888888
+      }
+    },
+    "230-0": {
+      "samplesNs": {
+        "public": [
+          368930.9428571428,
+          385277.3714285714,
+          364975.0,
+          367836.9142857143,
+          409520.2571428571,
+          400448.8,
+          397986.9142857143
+        ],
+        "candidate": [
+          124611.91428571429,
+          221838.08571428573,
+          113034.5142857143,
+          117500.0,
+          126582.14285714286,
+          131622.6,
+          120140.4857142857
+        ]
+      },
+      "medianNs": {
+        "public": 385277.3714285714,
+        "candidate": 124611.91428571429
+      }
+    },
+    "250-1": {
+      "samplesNs": {
+        "public": [
+          1995395.875,
+          2041640.625,
+          1977604.125,
+          1985541.625,
+          2261250.0,
+          2117453.125,
+          2096796.875
+        ],
+        "candidate": [
+          237755.25,
+          500578.125,
+          227625.0,
+          226411.5,
+          327739.625,
+          231828.125,
+          226776.0
+        ]
+      },
+      "medianNs": {
+        "public": 2041640.625,
+        "candidate": 231828.125
+      }
+    },
+    "360-3": {
+      "samplesNs": {
+        "public": [
+          4296466.6,
+          4269458.4,
+          4210216.6,
+          4208091.6,
+          5015616.6,
+          4467258.4,
+          4385783.2
+        ],
+        "candidate": [
+          320625.0,
+          345350.0,
+          312575.0,
+          317041.6,
+          340091.6,
+          321558.2,
+          325591.6
+        ]
+      },
+      "medianNs": {
+        "public": 4296466.6,
+        "candidate": 321558.2
+      }
+    }
+  },
+  "mountedProcessNs": {
+    "unit": "process CPU nanoseconds per mounted view update",
+    "updatesPerRun": 45,
+    "order": [
+      [
+        "public",
+        "previous",
+        "candidate"
+      ],
+      [
+        "public",
+        "candidate",
+        "previous"
+      ],
+      [
+        "previous",
+        "public",
+        "candidate"
+      ],
+      [
+        "previous",
+        "candidate",
+        "public"
+      ],
+      [
+        "candidate",
+        "public",
+        "previous"
+      ],
+      [
+        "candidate",
+        "previous",
+        "public"
+      ]
+    ],
+    "samples": {
+      "1": {
+        "public": [
+          146088.88888888888,
+          282511.1111111111,
+          108844.44444444444,
+          252555.55555555556,
+          244888.88888888888,
+          74666.66666666667
+        ],
+        "previous": [
+          258777.77777777778,
+          188555.55555555556,
+          243511.11111111112,
+          90333.33333333333,
+          282022.22222222225,
+          64088.88888888889
+        ],
+        "candidate": [
+          151022.22222222222,
+          77511.11111111111,
+          230355.55555555556,
+          248266.66666666666,
+          101222.22222222222,
+          62800.0
+        ]
+      },
+      "12": {
+        "public": [
+          2042022.2222222222,
+          1877400.0,
+          1878133.3333333333,
+          1136022.2222222222,
+          1902333.3333333333,
+          1312866.6666666667
+        ],
+        "previous": [
+          1363644.4444444445,
+          1880311.111111111,
+          1855688.888888889,
+          1913622.2222222222,
+          1219044.4444444445,
+          1226555.5555555555
+        ],
+        "candidate": [
+          1817266.6666666667,
+          1851444.4444444445,
+          1445177.7777777778,
+          1798600.0,
+          1866933.3333333333,
+          1134933.3333333333
+        ]
+      },
+      "60": {
+        "public": [
+          2463444.4444444445,
+          2102822.222222222,
+          2469266.6666666665,
+          2449822.222222222,
+          1998333.3333333333,
+          1789733.3333333333
+        ],
+        "previous": [
+          2156688.888888889,
+          2125800.0,
+          2121466.6666666665,
+          2185355.5555555555,
+          1654866.6666666667,
+          1469666.6666666667
+        ],
+        "candidate": [
+          1868333.3333333333,
+          1169644.4444444445,
+          1119355.5555555555,
+          1833555.5555555555,
+          1464155.5555555555,
+          1154822.2222222222
+        ]
+      }
+    },
+    "medians": {
+      "1": {
+        "public": 195488.88888888888,
+        "previous": 216033.33333333334,
+        "candidate": 126122.22222222222
+      },
+      "12": {
+        "public": 1877766.6666666665,
+        "previous": 1609666.6666666667,
+        "candidate": 1807933.3333333335
+      },
+      "60": {
+        "public": 2276322.222222222,
+        "previous": 2123633.333333333,
+        "candidate": 1316900.0
+      }
+    }
+  },
+  "verification": {
+    "cargo": "workspace tests passed (102), rustfmt and Clippy -D warnings",
+    "harnessGraph": "INCONCLUSIVE",
+    "harnessView": "INCONCLUSIVE"
+  },
+  "limits": [
+    "Images exercise the actual production view mounted in an isolated window. Published binary and candidate full-app startup and idle were measured separately on the settings revision.",
+    "Observer did not enumerate individual AX controls in the standalone host. The reproduced disclosure here uses real AppKit mouse events. OCR is an additional check on visible labels.",
+    "No physical Intel desktop or battery discharge measurements in this test. Measurements describe view updates and session projection, not the whole application."
+  ]
+}
