@@ -14,12 +14,12 @@ ROOT = HERE.parents[2]
 RELEASE = "14c332b30fd35cd266b40a4f9384b4b065b63707"
 PREVIOUS = "8eb26fe4b98a04fd03ef14399f304320a3f18b74"
 
-def build(path, label, arch, archive):
+def build(path, label, arch, archive, *, driver=None, previous=PREVIOUS):
     path.mkdir()
     def source(name):
         relative = "Sources/CodeRim/" + name + ".swift"
         if label in ("release", "previous"):
-            revision = RELEASE if label == "release" else PREVIOUS
+            revision = RELEASE if label == "release" else previous
             return subprocess.check_output(["git", "show", f"{revision}:{relative}"], cwd=ROOT)
         return (ROOT / relative).read_bytes()
     def stage(name, data):
@@ -35,11 +35,9 @@ def build(path, label, arch, archive):
         host.append(stage("SourceLineBreaks.swift", source("Sources/SourceLineBreaks")))
     if label == "rust" or label == "previous":
         extra = ["-D", "CODERIM_RUST_ACCOUNTING", "-I", ROOT / "Rust/bridge/include", archive]
-    if label == "previous":
-        host[1].write_bytes(subprocess.check_output(["git","show",f"{PREVIOUS}:Sources/CodeRim/Notch/ClaudeTranscript.swift"],cwd=ROOT))
     exe = path / "reader"
     subprocess.run(["swiftc", "-swift-version", "6", "-O", "-whole-module-optimization", "-target", arch+"-apple-macos14.0",
-                    "-warnings-as-errors", *host, HERE / "main.swift", *extra, "-o", exe], check=True)
+                    "-warnings-as-errors", *host, driver or HERE / "main.swift", *extra, "-o", exe], check=True)
     return exe
 
 def fixtures(root):
@@ -113,6 +111,7 @@ def main():
     parser.add_argument("--archive",type=Path,required=True)
     parser.add_argument("--arch",default=platform.machine(),choices=["arm64","x86_64"])
     parser.add_argument("--benchmark-output",type=Path)
+    parser.add_argument("--previous", default=PREVIOUS)
     args=parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="coderim-claude-activity-") as tmp:
         root=Path(tmp)
@@ -120,7 +119,7 @@ def main():
         inputs.mkdir()
         fixtures(inputs)
         labels=["release","swift","rust"]+(["previous"] if args.benchmark_output else [])
-        bins={label:build(root/label,label,args.arch,args.archive.resolve(strict=True)) for label in labels}
+        bins={label:build(root/label,label,args.arch,args.archive.resolve(strict=True),previous=args.previous) for label in labels}
         def execute(label,*commands):
             with tempfile.TemporaryDirectory(dir=root) as profile:
                 return subprocess.check_output([bins[label],profile,inputs,*commands])
