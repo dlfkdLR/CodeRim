@@ -2,6 +2,8 @@
 use std::slice;
 #[path = "transcript_filter.rs"]
 mod filter;
+#[path = "claude_title_cursor.rs"]
+mod title_cursor;
 
 const EMIT: u32 = 0;
 const SKIP: u32 = 1;

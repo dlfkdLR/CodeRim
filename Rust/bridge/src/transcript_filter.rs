@@ -3,7 +3,7 @@ use memchr::memmem::Finder;
 use std::{ffi::c_void, io, mem::MaybeUninit, slice};
 
 const CHUNK: usize = 64 * 1024;
-type Cancelled = extern "C" fn() -> bool;
+pub(super) type Cancelled = extern "C" fn() -> bool;
 type Visit = extern "C" fn(*mut c_void, *const u8, usize);
 
 /// # Safety
@@ -58,18 +58,48 @@ pub unsafe extern "C" fn cr_transcript_match_file(
     if !packed.is_empty() {
         return -1;
     }
+    let mut state = LineState::default();
+    read_lines(fd, end, line_limit, &mut state, cancelled, |line| {
+        if matchers.iter().any(|needle| needle.find(line).is_some()) {
+            visit(context, line.as_ptr(), line.len());
+        }
+    })
+}
+
+#[derive(Default)]
+pub(super) struct LineState<'a> {
+    pub prefix: &'a [u8],
+    pub offset: u64,
+    pub carry: Vec<u8>,
+    pub discarding: bool,
+}
+
+pub(super) fn read_lines(
+    fd: i32,
+    end: u64,
+    line_limit: usize,
+    state: &mut LineState<'_>,
+    cancelled: Cancelled,
+    mut consume: impl FnMut(&[u8]),
+) -> i32 {
     let mut buffer = vec![0u8; CHUNK];
-    let mut carry = Vec::new();
-    let mut discarding = false;
-    let mut offset = 0;
+    let carry = &mut state.carry;
+    let mut discarding = state.discarding;
     let mut spans = [super::Span::default(); 128];
-    while offset < end {
+    while state.offset < end {
         if cancelled() {
             return 1;
         }
-        let capacity = (end - offset).min(CHUNK as u64) as usize;
+        let capacity = (end - state.offset).min(CHUNK as u64) as usize;
         // Positional reads never change the host's descriptor offset.
-        let size = unsafe { libc::pread(fd, buffer.as_mut_ptr().cast(), capacity, offset as i64) };
+        let size = unsafe {
+            libc::pread(
+                fd,
+                buffer.as_mut_ptr().cast(),
+                capacity,
+                state.offset as i64,
+            )
+        };
         if size == 0 {
             break;
         }
@@ -79,29 +109,45 @@ pub unsafe extern "C" fn cr_transcript_match_file(
             }
             return 2;
         }
-        offset += size as u64;
+        state.offset += size as u64;
         let mut input = &buffer[..size as usize];
         while !input.is_empty() {
-            let count = super::plan(input, carry.len(), discarding, line_limit, &mut spans);
+            let count = super::plan(
+                input,
+                state.prefix.len() + carry.len(),
+                discarding,
+                line_limit,
+                &mut spans,
+            );
             let mut from = 0;
             for span in &spans[..count] {
                 let part = &input[from..span.end];
                 match span.action {
                     super::EMIT => {
-                        let line = if carry.is_empty() {
+                        let combined;
+                        let line = if !state.prefix.is_empty() {
+                            // Materialize a borrowed partial record only when its newline arrives.
+                            let mut bytes =
+                                Vec::with_capacity(state.prefix.len() + carry.len() + part.len());
+                            bytes.extend_from_slice(state.prefix);
+                            bytes.extend_from_slice(carry);
+                            bytes.extend_from_slice(part);
+                            combined = bytes;
+                            state.prefix = &[];
+                            combined.as_slice()
+                        } else if carry.is_empty() {
                             part
                         } else {
                             carry.extend_from_slice(part);
-                            &carry
+                            carry.as_slice()
                         };
-                        if matchers.iter().any(|needle| needle.find(line).is_some()) {
-                            visit(context, line.as_ptr(), line.len());
-                        }
+                        consume(line);
                         carry.clear();
                         discarding = false;
                         from = span.end + 1;
                     }
                     super::SKIP => {
+                        state.prefix = &[];
                         carry.clear();
                         discarding = false;
                         from = span.end + 1;
@@ -111,6 +157,7 @@ pub unsafe extern "C" fn cr_transcript_match_file(
                         from = span.end;
                     }
                     _ => {
+                        state.prefix = &[];
                         carry.clear();
                         discarding = true;
                         from = span.end;
@@ -119,6 +166,7 @@ pub unsafe extern "C" fn cr_transcript_match_file(
             }
             input = &input[from..];
         }
+        state.discarding = discarding;
     }
     0
 }

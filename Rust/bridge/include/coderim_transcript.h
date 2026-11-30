@@ -30,6 +30,16 @@ typedef void (*CRClaudeNotchEnqueue)(void *context, double referenceDate);
 void cr_claude_notch_tail(const uint8_t *data, size_t length, uint8_t fields, void *context,
                          CRClaudeNotchFallback fallback, CRClaudeNotchAccept accept, CRClaudeNotchEnqueue enqueue);
 
+/* Incremental title scan. Input carry belongs to the host. Outputs borrow
+   bytes synchronously: kind 0 is a Foundation-specific title record, 1 and
+   2 are custom and generated UTF-8 titles, 3 replaces the partial line, and 4 appends to the existing partial line.
+   Offset and partial state advance only for successfully consumed chunks. */
+typedef struct { uint64_t readOffset; bool discarding; } CRClaudeTitleCursor;
+typedef void (*CRClaudeTitleField)(void *, uint8_t, const uint8_t *, size_t);
+void cr_claude_title_read(int32_t fd, uint64_t end, CRClaudeTitleCursor *state,
+                         const uint8_t *carry, size_t count, void *context,
+                         bool (*cancelled)(void), CRClaudeTitleField field);
+
 /* Parallel tool calls share a timestamp. The original order is preserved.
    The fallback borrows one record synchronously. Read returns 1 for a replacement
    snapshot (NULL means empty), 0 to keep the old one. The offset can advance in

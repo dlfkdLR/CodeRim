@@ -477,12 +477,63 @@ final class ClaudeTranscriptReader {
     private static let toolScanFirstLook: UInt64 = 4 * 1024 * 1024
 
     struct TitleScan {
-        var access: UInt64 = 0
+        #if CODERIM_RUST_ACCOUNTING
+        struct Cursor {
+            var position = CRClaudeTitleCursor()
+            var carry = Data()
+            var readOffset: UInt64 { position.readOffset }
+        }
+        var cursor = Cursor()
+        #else
         var cursor = TranscriptLineCursor()
+        #endif
+        var access: UInt64 = 0
         var custom: String?
         var generated: String?
         /// A name the user gave the session outranks the generated one.
         var title: String? { custom ?? generated }
+
+        #if CODERIM_RUST_ACCOUNTING
+        mutating func readTitles(_ handle: FileHandle, through end: UInt64) {
+            struct Read {
+                var titles = TitleScan()
+                var tailAction: UInt8 = 0
+                var tail = Data()
+            }
+            var output = Read()
+            output.titles.custom = custom
+            output.titles.generated = generated
+            var position = cursor.position
+            cursor.carry.withUnsafeBytes { bytes in
+                withUnsafeMutablePointer(to: &output) { result in
+                    cr_claude_title_read(handle.fileDescriptor, end, &position,
+                        bytes.bindMemory(to: UInt8.self).baseAddress, bytes.count, result, { Task.isCancelled },
+                        { context, kind, bytes, count in
+                            guard let context, let bytes else { return }
+                            let target = context.assumingMemoryBound(to: Read.self)
+                            switch kind {
+                            case 0:
+                                ClaudeTranscript.titles(in: Data(bytes: bytes, count: count), into: &target.pointee.titles)
+                            case 1, 2:
+                                let value = String(decoding: UnsafeBufferPointer(start: bytes, count: count),
+                                                   as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+                                guard !value.isEmpty else { return }
+                                if kind == 1 { target.pointee.titles.custom = value }
+                                else { target.pointee.titles.generated = value }
+                            default:
+                                target.pointee.tailAction = kind
+                                target.pointee.tail = count == 0 ? Data() : Data(bytes: bytes, count: count)
+                            }
+                        })
+                }
+            }
+            custom = output.titles.custom
+            generated = output.titles.generated
+            if output.tailAction == 3 { cursor.carry = output.tail }
+            if output.tailAction == 4 { cursor.carry.append(output.tail) }
+            cursor.position = position
+        }
+        #endif
     }
 
     init(projects: URL, fileManager: FileManager = .default) {
@@ -607,11 +658,17 @@ final class ClaudeTranscriptReader {
         state.access = titleAccess
         if end > state.cursor.readOffset, let handle = ClaudeTranscript.openTranscript(at: url) {
             defer { try? handle.close() }
+            #if CODERIM_RUST_ACCOUNTING
+            // Let an unfinished record grow in place after Rust releases its borrowed bytes.
+            if !state.cursor.carry.isEmpty { titles.removeValue(forKey: sessionID) }
+            state.readTitles(handle, through: end)
+            #else
             var cursor = state.cursor
             try? cursor.read(handle, through: end) { line in
                 ClaudeTranscript.titles(in: line, into: &state)
             }
             state.cursor = cursor
+            #endif
         }
         titles[sessionID] = state
         return state.title
