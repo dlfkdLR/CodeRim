@@ -37,6 +37,10 @@ fn number(raw: Option<&RawValue>) -> Result<Option<f64>, ()> {
     } else {
         Cow::Borrowed(value)
     };
+    ascii_number(&text)
+}
+
+pub(super) fn ascii_number(text: &str) -> Result<Option<f64>, ()> {
     if !text.is_ascii() {
         return Err(());
     }

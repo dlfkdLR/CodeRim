@@ -76,8 +76,8 @@ public sealed partial class ScriptProviders : IDisposable
         try
         {
 #if CODERIM_RUST_ACCOUNTING
-            if (owned && id == "venice" && PinnedVenice.Value)
-                return await Task.Run(() => FetchVenice(definition, setting, deadline.Token), deadline.Token).ConfigureAwait(false);
+            if (owned && PinnedQuota(id) is { } quota)
+                return await Task.Run(() => FetchFixedQuota(quota, definition, setting, deadline.Token), deadline.Token).ConfigureAwait(false);
 #endif
             return await Task.Run(() => Fetch(id, definition, setting, cookie, cookieForUri, deadline.Token), deadline.Token).ConfigureAwait(false);
         }
@@ -230,12 +230,15 @@ public sealed partial class ScriptProviders : IDisposable
     public static ProviderReading Map(string id, JsonElement root) => Map(id, root, null);
 
     private static ProviderReading Map(string id, JsonElement root, ScriptDefinition? definition)
+        => MapProjection(id, root, definition, null);
+
+    private static ProviderReading MapProjection(string id, JsonElement root, ScriptDefinition? definition, Func<JsonElement, DateTimeOffset?>? reset)
     {
         var windows = new List<LimitWindow>();
         void AddWindow(string key, string name, JsonElement value)
         {
             var percent = Number(value, "usedPercent");
-            if (percent is not null && percent >= 0) windows.Add(new(key, name, percent, Date(Get(value, "resetsAt")), (int)Math.Clamp(Number(value, "windowMinutes") ?? 0, 0, int.MaxValue), DisplayValue: Text(value, "resetDescription")));
+            if (percent is not null && percent >= 0) windows.Add(new(key, name, percent, reset is null ? Date(Get(value, "resetsAt")) : reset(Get(value, "resetsAt")), (int)Math.Clamp(Number(value, "windowMinutes") ?? 0, 0, int.MaxValue), DisplayValue: Text(value, "resetDescription")));
         }
         foreach (var (key, name) in new[] { ("primary", "Primary"), ("secondary", "Secondary"), ("tertiary", "Tertiary") }) AddWindow(key, name, Get(root, key));
         var extra = Get(root, "extraWindows");

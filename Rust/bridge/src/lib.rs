@@ -209,6 +209,8 @@ mod windows_sqlite_api;
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
 mod windows_stored_sessions;
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
+mod windows_synthetic_quota;
+#[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
 mod windows_timeline;
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
 mod windows_tray;
