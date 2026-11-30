@@ -1,0 +1,326 @@
+{
+  "public": "v2.1.41",
+  "previous": "baa410b62172b5bf5e1911e7f9cc5b2f07892302",
+  "product": "b94fde2af62194c2ec3091c48414b14023085650",
+  "tests": "d33997cdb726acdaf089689f43cfcf1c1a50e8ea",
+  "scope": "The macOS companion publisher reuses per-provider retained 30-day history only while all scalar and immutable array inputs and the current time zone agree. For larger histories Rust groups the total/day pricing while preserving Foundation Decimal arithmetic order and range-wide detection of unpriced models. Small inputs and more than 32,768 flattened rows use the original pricing loop. No schema change.",
+  "functional": {
+    "architectures": [
+      "x86_64",
+      "arm64"
+    ],
+    "builds": 8,
+    "scenariosPerBuild": 193,
+    "writerChangedSubmissionsPerBuild": 168,
+    "dailyDomains": "Codex and Claude. Fixed clock, mixed and unavailable costs, date/time-zone changes, replaced arrays, partial/error/disabled/re-enabled catalog entries, invalid and oversized wire output, actual widget and CLI companion files with scoped paths.",
+    "rowCounts": [
+      32767,
+      32768,
+      32769,
+      36000
+    ],
+    "CLI": {
+      "rootedExportCases": [
+        "0",
+        "13",
+        "26",
+        "39",
+        "52",
+        "65",
+        "78",
+        "91",
+        "104",
+        "117",
+        "130",
+        "143",
+        "156",
+        "169",
+        "179",
+        "180",
+        "181",
+        "182",
+        "189",
+        "190",
+        "191",
+        "192"
+      ],
+      "executableComparisons": 88,
+      "commands": [
+        "usage",
+        "limits"
+      ],
+      "exitStatuses": {
+        "0": 36,
+        "69": 52
+      }
+    },
+    "knownValue": "Each of eight executable variants reported $0.75 per two-million-token day for the constructed eight-day partial-price fixture.",
+    "abi": "360 threshold/decimal comparisons, 46,321 model rows, seven no-write invalid dimensions plus an empty group on each architecture.",
+    "rustUnitTests": 111
+  },
+  "independent": {
+    "receiptSHA256": "72d5507ca1d302e4ff978b436e4e4eb8883b0a6f9b29d18cb7aff0d867a73f8b",
+    "statesPerExecutable": 282,
+    "publishPerExecutable": 363,
+    "filesObservedPerExecutable": 564,
+    "native": {
+      "arm64": {
+        "vectors": 303,
+        "rows": 107195,
+        "groupChecks": 8571,
+        "invalidWithUnwrittenCanaries": 12,
+        "overflowDirections": 2
+      },
+      "x86_64": {
+        "vectors": 303,
+        "rows": 107195,
+        "groupChecks": 8571,
+        "invalidWithUnwrittenCanaries": 12,
+        "overflowDirections": 2
+      }
+    },
+    "scope": "Synthetic source host; did not operate the installed menu process or measure export speed in this independent check. Two Apple ISAs, x86_64 through Rosetta."
+  },
+  "CPU": {
+    "method": "15 interleaved pairs exercising change and retained content, process CPU while executing the publisher and submitting to its writers. Excludes physical disk completion and unrelated app/UI startup.",
+    "samples": [
+      {
+        "case": "single",
+        "arch": "arm64",
+        "mode": "newContent",
+        "ratio": 1.0909090909090908,
+        "medianUs": [
+          73.0,
+          80.0
+        ]
+      },
+      {
+        "case": "single",
+        "arch": "arm64",
+        "mode": "retainedContent",
+        "ratio": 0.20065789473684212,
+        "medianUs": [
+          65.6,
+          12.6
+        ]
+      },
+      {
+        "case": "week",
+        "arch": "arm64",
+        "mode": "newContent",
+        "ratio": 0.991304347826087,
+        "medianUs": [
+          411.0,
+          420.0
+        ]
+      },
+      {
+        "case": "week",
+        "arch": "arm64",
+        "mode": "retainedContent",
+        "ratio": 0.035283194057567316,
+        "medianUs": [
+          399.0,
+          12.2
+        ]
+      },
+      {
+        "case": "month",
+        "arch": "arm64",
+        "mode": "newContent",
+        "ratio": 1.0321608040201005,
+        "medianUs": [
+          2937.0,
+          3035.0
+        ]
+      },
+      {
+        "case": "month",
+        "arch": "arm64",
+        "mode": "retainedContent",
+        "ratio": 0.006398599043577828,
+        "medianUs": [
+          2915.4,
+          16.6
+        ]
+      },
+      {
+        "case": "long",
+        "arch": "arm64",
+        "mode": "newContent",
+        "ratio": 1.027656899719563,
+        "medianUs": [
+          18021.0,
+          18635.0
+        ]
+      },
+      {
+        "case": "long",
+        "arch": "arm64",
+        "mode": "retainedContent",
+        "ratio": 0.0008945354077496206,
+        "medianUs": [
+          17751.4,
+          15.8
+        ]
+      },
+      {
+        "case": "mixed",
+        "arch": "arm64",
+        "mode": "newContent",
+        "ratio": 0.8617886178861789,
+        "medianUs": [
+          513.0,
+          453.0
+        ]
+      },
+      {
+        "case": "mixed",
+        "arch": "arm64",
+        "mode": "retainedContent",
+        "ratio": 0.02394185549380077,
+        "medianUs": [
+          497.0,
+          12.2
+        ]
+      },
+      {
+        "case": "single",
+        "arch": "x86_64",
+        "mode": "newContent",
+        "ratio": 1.083969465648855,
+        "medianUs": [
+          131.0,
+          142.0
+        ]
+      },
+      {
+        "case": "single",
+        "arch": "x86_64",
+        "mode": "retainedContent",
+        "ratio": 0.20280811232449297,
+        "medianUs": [
+          115.6,
+          23.2
+        ]
+      },
+      {
+        "case": "week",
+        "arch": "x86_64",
+        "mode": "newContent",
+        "ratio": 1.0206043956043955,
+        "medianUs": [
+          732.0,
+          750.0
+        ]
+      },
+      {
+        "case": "week",
+        "arch": "x86_64",
+        "mode": "retainedContent",
+        "ratio": 0.03742595584275713,
+        "medianUs": [
+          711.4,
+          25.8
+        ]
+      },
+      {
+        "case": "month",
+        "arch": "x86_64",
+        "mode": "newContent",
+        "ratio": 1.0113955119214586,
+        "medianUs": [
+          5541.0,
+          5449.0
+        ]
+      },
+      {
+        "case": "month",
+        "arch": "x86_64",
+        "mode": "retainedContent",
+        "ratio": 0.006262801323459902,
+        "medianUs": [
+          5187.0,
+          29.2
+        ]
+      },
+      {
+        "case": "long",
+        "arch": "x86_64",
+        "mode": "newContent",
+        "ratio": 1.042886020836573,
+        "medianUs": [
+          31449.0,
+          32886.0
+        ]
+      },
+      {
+        "case": "long",
+        "arch": "x86_64",
+        "mode": "retainedContent",
+        "ratio": 0.0009815000161430925,
+        "medianUs": [
+          32244.6,
+          30.8
+        ]
+      },
+      {
+        "case": "mixed",
+        "arch": "x86_64",
+        "mode": "newContent",
+        "ratio": 0.8473389355742297,
+        "medianUs": [
+          1026.0,
+          969.0
+        ]
+      },
+      {
+        "case": "mixed",
+        "arch": "x86_64",
+        "mode": "retainedContent",
+        "ratio": 0.03442240373395566,
+        "medianUs": [
+          1139.8,
+          29.2
+        ]
+      }
+    ],
+    "interpretation": "Previous-to-candidate CPU ratio is child cost divided by previous cost. With changed single-day inputs the candidate used 8.4–9.1% more CPU; for other new-input shapes CPU ranged from 15.3% less to 4.3% more. Repeated unchanged inputs benefited most. Whole-process energy, Intel hardware and installed widget visuals were outside this run."
+  },
+  "package": {
+    "integratedCommit": "7259bcf4c21c2a56b8926cc1c833fe3b437c3b7e",
+    "architectures": [
+      "x86_64",
+      "arm64"
+    ],
+    "binaryBytes": 57345040,
+    "binarySHA256": "7c50b368e5284ff691c420425b5b6e9d1f14e616a363c7f991ae876c427e8714",
+    "deepStrictAdHoc": true,
+    "normalXCTest": "CompanionPublisherTests/testExportedDailyCostUsesRangeCoverageAndKeepsAllTokens passed."
+  },
+  "formal": {
+    "run": "run-6c653af67aa5415782bece546e82dd6c",
+    "decision": "INCONCLUSIVE",
+    "packet": "328e2c5be1c31f7c0d9b9635e0772146a447f50f8ce25fddae9a908c37cd77e4",
+    "missingEvidence": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "evidenceSHA256": {
+    "exports.json": "425cc69d3330330a66a40f61e1a7e246161ec69e564ad352de7db43d22c79326",
+    "row-bounds.json": "3d4c0c468fae801ad2a3f3aec974dceed1ea283336090244e8ffddcfcdebbcd6",
+    "cli-readers.json": "50d18cb126193fcf17159b6cb667ba967b905a53332192a1e6a2dff907cb090a",
+    "checks-arm64.log": "02e9283394fbbc4a833901ac1616f5af3aadd154edd6bb441ee47a8aedf874a0",
+    "checks-x86_64.log": "02e9283394fbbc4a833901ac1616f5af3aadd154edd6bb441ee47a8aedf874a0",
+    "expected-values.log": "0bd1e69692f169465223d07cd967004864bc6ec883c26007024a6329e5a1606b",
+    "fresh.json": "867ef3cd9e2be4d4570ebca4824fb009eed4a8efd19a2652ff74ddf12138b240",
+    "unit.log": "949674aa47927d06b96a848497dfc695d12d8b5570a8f14d7180c1f079b59065",
+    "clippy.log": "1ec6a3a390b36e970696913bcd16c4059445081c1439cc98aa3f41c849bdfe97",
+    "independent.json": "72d5507ca1d302e4ff978b436e4e4eb8883b0a6f9b29d18cb7aff0d867a73f8b",
+    "integrated-test.log": "b9381d411986eb2d0ffa18e41cf738b9aa50520b8eedaff2574a549fb7bf6a7e",
+    "integrated-package.log": "4896bf4ae8d3821fde521490179dae789c199112c8a6612e3f9f3e0f1e20faff",
+    "gate.json": "2b64c4513f914d99046cf2b81e6ae87657b018cd37be1276f9e1ad448bc55387"
+  }
+}

@@ -38,6 +38,8 @@ The macOS activity dashboard filters transcript files for the selected period wh
 
 The macOS Codex thread catalog reads archived or omitted parents in ordered SQLite batches. Rust decodes ordinary spawn metadata and releases the batch statement before the host resolves titles. The [archived ancestry comparison](verification/2026-11-30/macos-thread-ancestor-catalog.json) covers navigation IDs, multiple generations, failed batches and simultaneous writes.
 
+The macOS companion publisher retains unchanged per-provider daily history and uses Rust to group larger day-by-model cost projections. Both widget and CLI files use the existing encoding and atomic writers. The [history export comparison](verification/2026-11-30/macos-companion-history.json) includes changed-input costs, retained snapshots, formatted dates and unavailable prices.
+
 The Apple candidate links Rust statically. Its JSON reader uses Serde on bounded token records and passes timestamp byte indices back to Foundation. Swift retains ownership of the buffer throughout the call. The bridge validates the length before borrowing it, returns owned integer fields, and retains no pointers to that buffer. JSON records outside the supported shapes use the original parser, including its error messages. The Windows candidate loads its matching bridge from the application directory and passes UTC ticks by value.
 
 The macOS Codex activity reader streams recent remote sessions from the local desktop SQLite catalog through Rust. The original query applies its six-row limit before UUID validation. Swift retains the read-only connection policy, unusual Unicode display rules and platform session objects. [Remote session catalog verification](verification/2026-11-30/macos-remote-session-catalog.json).
