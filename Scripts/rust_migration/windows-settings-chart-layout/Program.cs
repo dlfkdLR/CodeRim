@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Windows;
@@ -29,6 +30,38 @@ internal static class Program
     private const BindingFlags Instance = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
     private static readonly Assembly Product = typeof(CodeRim.Windows.App).Assembly;
     private static Type TypeOf(string name) => Product.GetType("CodeRim.Windows." + name, true)!;
+
+    [DllImport("user32.dll", ExactSpelling = true, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool PostMessageW(nint window, uint message, nint wParam, nint lParam);
+
+    [DllImport("user32.dll", ExactSpelling = true)]
+    private static extern uint MapVirtualKeyW(uint code, uint mapType);
+
+    // Dispatch a normal Win32 key pair only to this test's WPF window.
+    private static void PressKey(nint window, uint key, Func<bool> observed, string action)
+    {
+        uint keyDown = 1 | (MapVirtualKeyW(key, 0) << 16);
+        if (!PostMessageW(window, 0x100, (nint)key, (nint)keyDown) ||
+            !PostMessageW(window, 0x101, (nint)key, unchecked((nint)(int)(keyDown | 0xc0000000))))
+            throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+
+        var dispatcher = Dispatcher.CurrentDispatcher;
+        var timeout = Stopwatch.StartNew();
+        while (!observed() && timeout.Elapsed < TimeSpan.FromSeconds(3))
+        {
+            var frame = new DispatcherFrame();
+            var timer = new DispatcherTimer(DispatcherPriority.Background, dispatcher)
+            {
+                Interval = TimeSpan.FromMilliseconds(10)
+            };
+            timer.Tick += (_, _) => { timer.Stop(); frame.Continue = false; };
+            timer.Start();
+            Dispatcher.PushFrame(frame);
+        }
+        if (!observed())
+            throw new InvalidOperationException($"{action} failed, focused control {Keyboard.FocusedElement}, modifiers {Keyboard.Modifiers}");
+    }
 
     private static object Create(Type type, params object?[] inputs)
     {
@@ -79,14 +112,23 @@ internal static class Program
         var pane = (FrameworkElement)Create(paneType, store, settings, "codex", (Action<string?>)(_ => {}));
         var build = paneType.GetMethod("SettingsUsageChart", Instance)!;
         var selectedDate = paneType.GetField("settingsSelectedDate", Instance)!;
-        using var source = new HwndSource(new HwndSourceParameters("Synthetic Settings chart")
-            { Width = 960, Height = 320, WindowStyle = unchecked((int)0x90000000) });
-        var panel = new Grid(); source.RootVisual = panel;
+        var panel = new Grid { Focusable = true };
+        var window = new Window
+        {
+            Title = "Synthetic Settings chart", Content = panel,
+            Width = 960, Height = 320, WindowStyle = WindowStyle.None,
+            ShowInTaskbar = false, ShowActivated = true
+        };
+        window.Show();
+        window.Activate();
+        var handle = new WindowInteropHelper(window).Handle;
         var frames = new List<object>(); var selections = new List<object>(); var bench = new List<object>();
+        var keyboard = new List<object>();
         int image = 0;
         foreach (var count in new[] {7,30})
         foreach (var mode in new[] {"stack-token","stack-model","line-model"})
         {
+            Keyboard.Focus(panel);
             var snapshot = Snapshot(count);
             var chart = (Grid)build.Invoke(pane,[snapshot, mode == "stack-token" ? SettingsUsageGrouping.TokenType : SettingsUsageGrouping.Model, mode == "line-model"])!;
             chart.HorizontalAlignment = HorizontalAlignment.Left; chart.VerticalAlignment = VerticalAlignment.Top;
@@ -121,12 +163,27 @@ internal static class Program
                 if (!ReferenceEquals(hit,button)) throw new InvalidOperationException("Day hit target differs: "+i);
                 var focused = button.Focus(); Resize(612.5);
                 var retainedFocus = button.IsKeyboardFocused; Resize(600);
-                if (focused && !retainedFocus) throw new InvalidOperationException("Resize discarded the focused day.");
+                if (!focused || !retainedFocus || !ReferenceEquals(button, Keyboard.FocusedElement))
+                    throw new InvalidOperationException($"Day {i} focus failed for {mode}/{count}, active {window.IsActive}, focusable {button.Focusable}, tab stop {button.IsTabStop}, actual {Keyboard.FocusedElement}");
                 var peer = new ButtonAutomationPeer(button);
                 ((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)!).Invoke();
                 Dispatcher.CurrentDispatcher.Invoke(() => {}, DispatcherPriority.ApplicationIdle);
                 selections.Add(new {mode,count,i,focused,retainedFocus,hit=ReferenceEquals(hit,button),selected=((DateTimeOffset?)selectedDate.GetValue(pane))?.UtcTicks,day=snapshot.Days[i].Start.UtcTicks});
             }
+            var firstDay = buttons[0];
+            var nextDay = buttons[1];
+            if (!firstDay.IsTabStop || !nextDay.IsTabStop || !firstDay.Focus() || !firstDay.IsKeyboardFocused)
+                throw new InvalidOperationException($"Could not begin Tab navigation for {mode}/{count}.");
+            PressKey(handle, 0x09, () => nextDay.IsKeyboardFocused, $"Tab to second day in {mode}/{count}");
+            Resize(612.5);
+            var retained = nextDay.IsKeyboardFocused && ReferenceEquals(Keyboard.FocusedElement, nextDay);
+            if (!retained) throw new InvalidOperationException($"Resizing lost keyboard focus in {mode}/{count}.");
+            var before = (DateTimeOffset?)selectedDate.GetValue(pane);
+            var target = snapshot.Days[1].Start;
+            if (before == target) throw new InvalidOperationException("Expected a different date before keyboard activation.");
+            PressKey(handle, 0x20, () => (DateTimeOffset?)selectedDate.GetValue(pane) == target, $"Space to select second day in {mode}/{count}");
+            keyboard.Add(new {mode, count, focus=AutomationProperties.GetAutomationId(nextDay), retained, selected=target.UtcTicks, before=before?.UtcTicks});
+            Resize(600);
             var plot = chart.Children.OfType<Canvas>().First();
             var first = plot.Children[0];
             var allocated = GC.GetAllocatedBytesForCurrentThread(); var timer=Stopwatch.GetTimestamp();
@@ -135,6 +192,6 @@ internal static class Program
             bench.Add(new {mode,count,ns,bytes=(GC.GetAllocatedBytesForCurrentThread()-allocated)/60,retained=ReferenceEquals(first,plot.Children[0])});
             panel.Children.Clear();
         }
-        Console.WriteLine(JsonSerializer.Serialize(new{frames,selections,bench,image}));
+        Console.WriteLine(JsonSerializer.Serialize(new{frames,selections,keyboard,bench,image}));
     }
 }

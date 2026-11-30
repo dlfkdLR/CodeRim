@@ -91,7 +91,7 @@ def main():
                             timed.setdefault(key, {}).setdefault(side, {}).setdefault(
                                 metric, []
                             ).append(b[metric])
-                    observations = {k: data[k] for k in ("frames", "selections")}
+                    observations = {k: data[k] for k in ("frames", "selections", "keyboard")}
                     if expected is None:
                         expected = observations
                     report["observations"].append(
@@ -126,7 +126,16 @@ def main():
             report["selectedDateVerified"] = sum(
                 s["day"] == s["selected"] for s in expected["selections"]
             )
-            if report["distinctPixels"] < 30 or report["selectedDateVerified"] != 18:
+            report["tabAndSpaceVerified"] = sum(
+                row["retained"] and row["selected"] != row["before"]
+                for row in expected["keyboard"]
+            )
+            if (
+                report["distinctPixels"] < 30
+                or report["selectedDateVerified"] != 18
+                or report["focusVerified"] != 18
+                or report["tabAndSpaceVerified"] != 6
+            ):
                 raise ValueError(
                     "Captured chart states or dispatched date commands are incomplete"
                 )
