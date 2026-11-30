@@ -1,0 +1,397 @@
+{
+  "scope": "CodeRim Windows history session links, project metadata and attachments written in the existing Merge/Rebuild transaction. SQL, schema, transaction lifecycle, preparation on the owning SQLitePCL handle and error reporting remain in the host. The native writer is used after both static SQLite addresses match the already-loaded module and retains it for the duration of the synchronous writes.",
+  "inputAndLifetime": "The host pins each UTF-16 span for the call. Null and empty strings remain distinct. Rust checks span descriptors and kind before binding, encodes exact UTF-8 with replacement for unmatched surrogates and passes SQLITE_TRANSIENT. Three native prepared statements are created on demand and finalized before the transaction ends. A provider identity mismatch runs the matching managed implementation.",
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "69db17bb271a205e0a882505481947c2d5e41e39",
+  "product": [
+    "598faf554a9270eb46038c938c2e15643a8f4552",
+    "07b54af671ce6bbe5b9979ca8f7639df1b0ec83d"
+  ],
+  "qa": "d5ac8fde",
+  "integrated": "572171a4ecbc9cd146fa45bf8cbbaaee15cd67ac",
+  "localSystem": "Apple Silicon macOS executing the Windows domain assembly under .NET 10 and its real native e_sqlite3. The independent module lifetime tests also ran under Rosetta.",
+  "retained": {
+    "activeProviderIdentity": {
+      "verified": true,
+      "sqlite": "3.53.4",
+      "providerLibrary": "e_sqlite3",
+      "mismatchesRejected": 3
+    },
+    "durableCases": {
+      "codex/merge": "72951b1ad7e727c68ae163ca36bcf3d236fdc26b8740b35db3c2fac63d5eaf8a",
+      "codex/rebuild": "54e436ea355f950e8cfe450ee6387f953ef0b2b3116ba8407b83862ba848d844",
+      "codex/enumerator": "f72530652ceaad84425aa85052ef7f293ec1f6e646fc3b8896cc73a563e440fd",
+      "codex/null-image": "5ca978ebea5eaca784949c1adfbea3633578aaa5440c22f48189878cc512eb35",
+      "codex/link": "1a2b3a018dc68295db51dac27a6945dcd2c069378b021f28157cbf8e1a91622e",
+      "codex/metadata": "1a2b3a018dc68295db51dac27a6945dcd2c069378b021f28157cbf8e1a91622e",
+      "codex/attachment": "1a2b3a018dc68295db51dac27a6945dcd2c069378b021f28157cbf8e1a91622e",
+      "claude/merge": "7763cd26815e9a3c13de1ea171a367ba637f797bb2f1de4f110ba7c37736a121",
+      "claude/rebuild": "7d4a17ce8eb9c86de32d778bc7618559f7304e190ef876d42f4925bea62d5a2f",
+      "claude/enumerator": "8a007e0acfb86be6b41cd37f8cfbc4c7a9239e63847722dce90c50ee391966f2",
+      "claude/null-image": "6691b2e5634f94a85dc662af3fd9d1b56e8ba271fe24d5de641cfe0e243d53d8",
+      "claude/link": "728b8c56c25bcf4168026fca263d480d950608716c8ef89040c1fea0876a566e",
+      "claude/metadata": "728b8c56c25bcf4168026fca263d480d950608716c8ef89040c1fea0876a566e",
+      "claude/attachment": "728b8c56c25bcf4168026fca263d480d950608716c8ef89040c1fea0876a566e",
+      "Codex/merge": "3f25dcdd470abd46987b0b6fa545b56871efefdcdc6b6f901e6220e49fcb745a",
+      "Codex/rebuild": "a77fdd73c12ee329507389492ef0987edecb711771b716b3c39176293811758f",
+      "Codex/enumerator": "b9b46d3c5c7953d4e86485c7fa67b94168eb4a09861a2cf8541f0593d9c55f7b",
+      "Codex/null-image": "0bd82a1a870bc770a93e4b59753ef5db56f59040a9f71eb341b5928effabb986",
+      "Codex/link": "08e73762d93e35f363c9f07d52b4151f0b5ddf1342dc2f874100c587c8113d09",
+      "Codex/metadata": "08e73762d93e35f363c9f07d52b4151f0b5ddf1342dc2f874100c587c8113d09",
+      "Codex/attachment": "08e73762d93e35f363c9f07d52b4151f0b5ddf1342dc2f874100c587c8113d09"
+    },
+    "medianPerWarmMerge": {
+      "codex/1x0": {
+        "release": {
+          "elapsedUs": 687.8,
+          "bytes": 14832
+        },
+        "managed": {
+          "elapsedUs": 670.1,
+          "bytes": 14832
+        },
+        "rust": {
+          "elapsedUs": 681.2,
+          "bytes": 13128
+        }
+      },
+      "codex/300x6": {
+        "release": {
+          "elapsedUs": 23713.2,
+          "bytes": 3004208
+        },
+        "managed": {
+          "elapsedUs": 25871.6,
+          "bytes": 3004208
+        },
+        "rust": {
+          "elapsedUs": 4385,
+          "bytes": 23128
+        }
+      },
+      "codex/1500x1": {
+        "release": {
+          "elapsedUs": 99777.8,
+          "bytes": 7355408
+        },
+        "managed": {
+          "elapsedUs": 98206,
+          "bytes": 7355408
+        },
+        "rust": {
+          "elapsedUs": 7351.2,
+          "bytes": 61528
+        }
+      },
+      "claude/1x0": {
+        "release": {
+          "elapsedUs": 628.6,
+          "bytes": 14832
+        },
+        "managed": {
+          "elapsedUs": 740.7,
+          "bytes": 14832
+        },
+        "rust": {
+          "elapsedUs": 711.2,
+          "bytes": 13128
+        }
+      },
+      "claude/300x6": {
+        "release": {
+          "elapsedUs": 24876.4,
+          "bytes": 3004208
+        },
+        "managed": {
+          "elapsedUs": 25143.7,
+          "bytes": 3004208
+        },
+        "rust": {
+          "elapsedUs": 4669.8,
+          "bytes": 23128
+        }
+      },
+      "claude/1500x1": {
+        "release": {
+          "elapsedUs": 97060.9,
+          "bytes": 7355408
+        },
+        "managed": {
+          "elapsedUs": 96447.2,
+          "bytes": 7355408
+        },
+        "rust": {
+          "elapsedUs": 9805.1,
+          "bytes": 61528
+        }
+      }
+    },
+    "warmSamplesPerBuild": 5
+  },
+  "privateTransactionMatrix": {
+    "casesPerBuild": 180,
+    "builds": [
+      "published source",
+      "prior migration",
+      "first frozen native writer"
+    ],
+    "scope": "15 operations on each combination of 3 database encodings and 4 provider names, including damaged schemas, future schema, iterator failures and invalid rows. Public and candidate swapped for seeding. Exact error details, iterator disposal, recovery and transaction state compared. The separate frozen-final peer and retained tests are recorded below."
+  },
+  "comparisonOfAlternatives": {
+    "scope": "Local alternating six measured rounds after warm-up. Published results and prepared-only prototype were also compared using separate fixtures with identical durable row hashes. These first-prototype measurements preceded the final timeout change. Each timing includes normal Merge and its subsequent read.",
+    "units": "elapsed and cpuUs in microseconds. bytes measures only managed thread allocation.",
+    "samples": {
+      "300x6-codex": {
+        "prior": {
+          "replace": {
+            "elapsed": 30675.7,
+            "cpuUs": 32358.0,
+            "bytes": 3003328.0
+          },
+          "merge": {
+            "elapsed": 26031.15,
+            "cpuUs": 26747.5,
+            "bytes": 3001792.0
+          }
+        },
+        "prepared": {
+          "replace": {
+            "elapsed": 13766.0,
+            "cpuUs": 13338.0,
+            "bytes": 1682720.0
+          },
+          "merge": {
+            "elapsed": 9316.1,
+            "cpuUs": 10389.5,
+            "bytes": 1653744.0
+          }
+        },
+        "candidate": {
+          "replace": {
+            "elapsed": 9070.95,
+            "cpuUs": 11897.0,
+            "bytes": 24912.0
+          },
+          "merge": {
+            "elapsed": 4707.6,
+            "cpuUs": 8143.0,
+            "bytes": 23272.0
+          }
+        }
+      },
+      "1500x1-codex": {
+        "prior": {
+          "replace": {
+            "elapsed": 97429.5,
+            "cpuUs": 100783.5,
+            "bytes": 7344712.0
+          },
+          "merge": {
+            "elapsed": 91162.7,
+            "cpuUs": 92051.0,
+            "bytes": 7343176.0
+          }
+        },
+        "prepared": {
+          "replace": {
+            "elapsed": 22120.75,
+            "cpuUs": 22867.5,
+            "bytes": 2836816.0
+          },
+          "merge": {
+            "elapsed": 15562.75,
+            "cpuUs": 15547.5,
+            "bytes": 2835224.0
+          }
+        },
+        "candidate": {
+          "replace": {
+            "elapsed": 14280.400000000001,
+            "cpuUs": 17179.0,
+            "bytes": 63312.0
+          },
+          "merge": {
+            "elapsed": 7474.85,
+            "cpuUs": 8974.5,
+            "bytes": 61672.0
+          }
+        }
+      },
+      "1500x1-claude": {
+        "prior": {
+          "replace": {
+            "elapsed": 102933.79999999999,
+            "cpuUs": 104462.0,
+            "bytes": 7344712.0
+          },
+          "merge": {
+            "elapsed": 96191.5,
+            "cpuUs": 97234.0,
+            "bytes": 7343176.0
+          }
+        },
+        "prepared": {
+          "replace": {
+            "elapsed": 25370.15,
+            "cpuUs": 26084.0,
+            "bytes": 2836816.0
+          },
+          "merge": {
+            "elapsed": 16920.05,
+            "cpuUs": 19184.0,
+            "bytes": 2835224.0
+          }
+        },
+        "candidate": {
+          "replace": {
+            "elapsed": 17205.25,
+            "cpuUs": 19198.0,
+            "bytes": 63312.0
+          },
+          "merge": {
+            "elapsed": 10208.5,
+            "cpuUs": 12142.0,
+            "bytes": 61672.0
+          }
+        }
+      }
+    }
+  },
+  "independent": {
+    "scope": "Independently authored .NET host exercised public UsageRepository.Merge/Rebuild on macOS arm64 with real bundled e_sqlite3, including a candidate managed build; native ABI exercised on arm64 and Rosetta Intel. No Windows VM, Windows loader test, production data, external profiles or remote CI used for this receipt.",
+    "managed": {
+      "implementations": [
+        "public",
+        "prior",
+        "managed",
+        "candidate"
+      ],
+      "fixture": [
+        "UTF-8/count_changes=0",
+        "UTF-8/count_changes=1",
+        "UTF-16le/count_changes=0",
+        "UTF-16le/count_changes=1",
+        "UTF-16be/count_changes=0",
+        "UTF-16be/count_changes=1"
+      ],
+      "operationsPerVersion": 120,
+      "rollbackCasesPerVersion": 42,
+      "openedClosedConnectionsPerVersion": 120,
+      "statementsLiveOnClose": 0,
+      "points": [
+        "All return counts, repair counts, exception type/message/primary/extended codes, iterator progress and disposal, INSERT execution counts and transaction completion signals equal.",
+        "Compared all eight application/test tables with rowid, raw bytes and storage types (BLOB, REAL, INTEGER, TEXT or NULL), including audit triggers and preserved unrelated rows. Checked SQLite integrity at every state read.",
+        "UTF-8/LE/BE, connection-scoped count_changes 0/1, embedded NUL, surrogate replacement, NFD/NFC, project metadata and timestamp ordering, cutoffs and exclusions.",
+        "RAISE(FAIL), RAISE(ABORT), RAISE(ROLLBACK), null attachment ID, null attachment and null session, cancellation inside lazy source plus recovery. All rejected writes left the entire pre-write state intact."
+      ]
+    },
+    "locking": {
+      "actualManagedContendedTransactions": 24,
+      "processesPerContendedTransaction": 2,
+      "blockingObservationMilliseconds": 120,
+      "cases": "Eight version orders each repeated three times on the same file, including public/candidate and candidate/public, prior/candidate, successful commit, iterator cancellation, rebuild and subsequent merge. After first writer had yielded six rows the WAL reader still saw previous rows and second child had not returned. All committed/rolled-back cells, exceptions and logs matched.",
+      "nativeRealSQLiteBusy": [
+        {
+          "case": "zero",
+          "ms": 0.131,
+          "limit": 0,
+          "rc": 5,
+          "rows": []
+        },
+        {
+          "case": "one-tick",
+          "ms": 160.223,
+          "limit": 35,
+          "rc": 5,
+          "rows": []
+        },
+        {
+          "case": "release",
+          "ms": 310.55,
+          "limit": 1000,
+          "rc": 0,
+          "rows": [
+            [
+              "a",
+              "a",
+              "a"
+            ]
+          ]
+        },
+        {
+          "case": "no-limit",
+          "ms": 480.266,
+          "limit": -1,
+          "rc": 0,
+          "rows": [
+            [
+              "a",
+              "a",
+              "a"
+            ]
+          ]
+        }
+      ]
+    },
+    "abi": {
+      "providers": [
+        "packaged libe_sqlite3.dylib",
+        "system libsqlite3.dylib"
+      ],
+      "architectures": [
+        "arm64",
+        "x86_64 via Rosetta"
+      ],
+      "cases": {
+        "pin-packaged-final.json": {
+          "sourceRefused": 9,
+          "rowsWhilePinned": 300,
+          "invalidRows": 6,
+          "drained": true,
+          "statementsAfterFinalize": 0
+        },
+        "pin-system-final.json": {
+          "sourceRefused": 9,
+          "rowsWhilePinned": 300,
+          "invalidRows": 6,
+          "drained": true,
+          "statementsAfterFinalize": 0
+        },
+        "pin-packaged-intel.json": {
+          "sourceRefused": 9,
+          "rowsWhilePinned": 300,
+          "invalidRows": 6,
+          "drained": true,
+          "statementsAfterFinalize": 0
+        },
+        "pin-system-intel.json": {
+          "sourceRefused": 9,
+          "rowsWhilePinned": 300,
+          "invalidRows": 6,
+          "drained": true,
+          "statementsAfterFinalize": 0
+        }
+      },
+      "observations": "Both original provider addresses required. Equal-byte copies, plus-one version/source, null and cross-module source declined. Removed external library handle then executed on retained provider. 300 successive permitted row writes per provider/architecture with count_changes=1 and checked inactive statement after every call. Verified all 300 rows use the exact UTF-16 offset bytes including embedded NUL and no boundary sentinels; finalized, rolled back and closed successfully."
+    },
+    "limits": "Absolute timeout after failing at preparation and again at execution is supported here by source inspection of the two independent clocks. The forced direct lock cases start after successful statement preparation. Physical Windows tests and timing improvements are outside this host comparison.",
+    "packetDigest": "a0723c3f3fe6c574791ceed334da4ddbc96c44577e680f4052336932270f6ac0"
+  },
+  "evidenceSHA256": {
+    "independent.json": "0c776266fd4d456c4f0fd5ab009951b606ffa060f3366c2e1d72f30a65213318",
+    "retained-sessions-final.json": "b02b4cac2e63747b15b23cf670de9671ddd1720c269dcff4781d766ed779731b",
+    "tx-cases.json": "055567cd9554cf816b2595f1c34a9a2fd3c9f1a595a6e128925f824261d6a131",
+    "cost-prior-prepared-candidate.json": "3eb7114b88cf9f8807dfe5aa225901d87ed475652a5fa156b173b8aefe6573a7",
+    "cost-public-prior.json": "db544c3455501d3cb19e0d74572b814b5669349fa441eff078a2dc03325482c4"
+  },
+  "harness": {
+    "run_id": "run-7576cdeeb72b41239baab916efd2027e",
+    "decision": "INCONCLUSIVE",
+    "missing_evidence": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "limits": "Native Windows loader, installed GUI, signing and system-wide performance are separate. Native application allocations and resident memory are outside managed-allocation measurements. Per-file results do not establish whole-app energy use."
+}
