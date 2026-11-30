@@ -50,13 +50,19 @@ test('All Providers retains ICU, stable duplicate order and current rows across 
   for (const path of [[],[0],[2,1],[2,2,0],[2,2,0,1]]) check(changed, path);
 });
 
-test('small catalogs and alternating devices keep the ordinary sort', async () => {
+test('two recurring devices reuse their order and a third replaces the older one', async () => {
   const {instance: {exports: wasm}} = await WebAssembly.instantiate(bytes);
   let dependencies = 0;
   const order = wasmCatalogOrder(() => { dependencies++; return wasm; });
   const compare = (a,b) => a.name.localeCompare(b.name);
   const list = snapshot(Array.from({ length: 17 }, (_, i) => 'Local ' + i)).snapshot.providers;
-  for (const device of ['first','second','first','second']) assert.equal(order(device,list,compare), undefined);
+  for (const device of ['first','second','third','first','second','third']) assert.equal(order(device,list,compare), undefined);
   assert.equal(order('second',list.slice(0, 15),compare), undefined);
   assert.equal(dependencies, 0);
+  const a = order('second',list,compare);
+  const b = order('third',list,compare);
+  assert.equal(dependencies, 2);
+  assert.equal(order('second',list,compare), a);
+  assert.equal(order('third',list,compare), b);
+  assert.equal(dependencies, 2);
 });
