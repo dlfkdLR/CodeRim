@@ -1,0 +1,227 @@
+{
+  "baseline": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "3f9f6990509294888ef31009e4956888cd149947",
+  "product": "abe6201de866a100f96d3b71c8f91c8e3bdbe4f0",
+  "integratedPackage": "d11b7b9a",
+  "package": {
+    "architectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "binarySHA256": "07e4967d49bcc47830e767b563dd9434630f4f16dd213048bf20c095198fe100",
+    "presentSymbols": [
+      "_cr_arrange_providers",
+      "_cr_provider_update_slot"
+    ],
+    "signature": "deep strict local ad-hoc verification"
+  },
+  "publicationContract": {
+    "publicationsPerArchitecture": 4823,
+    "rowsPerArchitecture": 199441,
+    "sequenceSHA256": "950b4f1deef303accfb77e2797c0b9e4a7fc12aab5377f5fad716835b399b9cb",
+    "slices": [
+      "arm64 native",
+      "x86_64 Rosetta"
+    ]
+  },
+  "publicationCPU": {
+    "unit": "ns per publication, local synthetic provider array",
+    "medianByRows": {
+      "1": {
+        "public": 1224.2857142857142,
+        "previous": 905.7142857142858,
+        "candidate": 779.6428571428571
+      },
+      "4": {
+        "public": 1203.2142857142858,
+        "previous": 1257.5,
+        "candidate": 1118.9285714285716
+      },
+      "12": {
+        "public": 1715.0,
+        "previous": 1748.5714285714284,
+        "candidate": 1497.8571428571427
+      },
+      "70": {
+        "public": 9090.714285714286,
+        "previous": 9081.785714285714,
+        "candidate": 2655.714285714286
+      },
+      "192": {
+        "public": 47500.0,
+        "previous": 34128.21428571429,
+        "candidate": 5788.571428571428
+      }
+    }
+  },
+  "independent": {
+    "sha256": "b919867b3788c61e092c5f88212834c3aa51cb8352d6ec21399a2ec3220c7c05",
+    "method": "Full unmodified NotchUsageStore.refresh() / refresh(providerID:) including interleaved task completion, connection versioning, per-provider queued retry, duplicate registration, order replacement and disconnection didSet, bindLocalUsage, real Combine publication and real UsageArchive serialization/restore. Readings came from synthetic @MainActor NotchProviders. Archive persisted into an isolated in-memory UserDefaults subclass. No production adapters, OS sign-in events or account stores were called.",
+    "actualStore": {
+      "duplicate": {
+        "states": 2,
+        "emissions": 15,
+        "snapshots": 4
+      },
+      "empty": {
+        "states": 2,
+        "emissions": 3,
+        "snapshots": 1
+      },
+      "partial": {
+        "states": 9,
+        "emissions": 117,
+        "snapshots": 33
+      },
+      "single": {
+        "states": 3,
+        "emissions": 13,
+        "snapshots": 4
+      }
+    },
+    "boundary": {
+      "cases": [
+        [
+          "4095",
+          "4",
+          "99dfcbfa294c3fd30828110cd27ba1799ad60653ab7085804ab1f3803888cbd3",
+          "cf5ffa42e426de3657e284d19856108581bcf2f244a389aee1a5187503869b31",
+          "10cd308651aac5785f5432dfd79c7e56a350fa948f871ae45e644c18585eb565"
+        ],
+        [
+          "4096",
+          "4",
+          "8d26ea0af7ce1091d00454ef7ddd07a89508ff9284937529076aec988b3f484d",
+          "b08be08cfa4ff280776724ee8d089624f57caa3955630bd30957bca975b2dc24",
+          "2bed1eb1d0a55e67685b03629478ad42997112d996f89d11c62b12d53eddb9ae"
+        ],
+        [
+          "4097",
+          "4",
+          "5c439d56d004f8925efe6d5020a9c714aa88ce7be8a44a865252b47127eceb3d",
+          "7a60cd0e42f57bb6ce72bcb6e8ac31159b3ea88957e312e2aff03d249e680c18",
+          "628feee25899c2ac181a6279f39cf6c54ed04c71c1e539445b9cef16c0dee7ba"
+        ]
+      ],
+      "eachComparedAcrossSixExecutables": true,
+      "fields": "4095/4096/4097 registered providers. Initialization order then targeted replacement, user reorder and another targeted refresh. Checked number of Combine publications, before/after SHA-256 over ordered session provider IDs, display names and window IDs."
+    },
+    "abi": {
+      "executionsPerSlice": 58803,
+      "referenceDigest": "4517292648709755809",
+      "method": "Independent C linear oracle for rank insertion, maximum count, null, unknown rank, malformed descending or duplicate arrays; executable linked to the release Rust archive on each architecture."
+    },
+    "completeRefreshCPU": {
+      "units": "microseconds of process CPU per complete refresh",
+      "reference": "Immediate previous product. Each refresh awaited all real store tasks and ran real archive serialization against private memory. Nine alternating pairs per width/architecture; matching output checksum and publication count asserted.",
+      "byCase": [
+        {
+          "arch": "arm64",
+          "width": 1,
+          "loops": 100,
+          "cpuMedianUs": {
+            "previous": 22.67,
+            "candidate": 23.17
+          },
+          "pairedRatio": 1.0127922364358182
+        },
+        {
+          "arch": "arm64",
+          "width": 4,
+          "loops": 45,
+          "cpuMedianUs": {
+            "previous": 64.07,
+            "candidate": 62.02
+          },
+          "pairedRatio": 0.9622770919067215
+        },
+        {
+          "arch": "arm64",
+          "width": 16,
+          "loops": 14,
+          "cpuMedianUs": {
+            "previous": 273.71,
+            "candidate": 231.57
+          },
+          "pairedRatio": 0.8340174448435095
+        },
+        {
+          "arch": "arm64",
+          "width": 32,
+          "loops": 7,
+          "cpuMedianUs": {
+            "previous": 701.86,
+            "candidate": 539.71
+          },
+          "pairedRatio": 0.7583415597235932
+        },
+        {
+          "arch": "x86_64",
+          "width": 1,
+          "loops": 100,
+          "cpuMedianUs": {
+            "previous": 39.17,
+            "candidate": 38.7
+          },
+          "pairedRatio": 0.979850952249517
+        },
+        {
+          "arch": "x86_64",
+          "width": 4,
+          "loops": 45,
+          "cpuMedianUs": {
+            "previous": 124.89,
+            "candidate": 117.16
+          },
+          "pairedRatio": 0.932994923857868
+        },
+        {
+          "arch": "x86_64",
+          "width": 16,
+          "loops": 14,
+          "cpuMedianUs": {
+            "previous": 474.07,
+            "candidate": 403.0
+          },
+          "pairedRatio": 0.8513313609467456
+        },
+        {
+          "arch": "x86_64",
+          "width": 32,
+          "loops": 7,
+          "cpuMedianUs": {
+            "previous": 1208.0,
+            "candidate": 933.43
+          },
+          "pairedRatio": 0.7551951951951952
+        }
+      ],
+      "rawSha256": "db6d2f6dcdee71967ab69ec23977b179fc623ccd5d9bdf95affbbd33ca2262ce"
+    },
+    "scopeLimits": [
+      "Apple Silicon is physical; x86_64 runs using Rosetta. The check covers the published Combine state. It does not establish GUI frame time, physical Intel, live provider latency, energy, real sign-in, or account-specific data.",
+      "Single-provider performance was near-tied; the measured Apple Silicon median was slightly higher on this workload. Larger populated stores reduced CPU in the measured full refresh."
+    ]
+  },
+  "directChecks": {
+    "releaseBridgeTests": 97,
+    "rustClippyWarningsDenied": true,
+    "normalSwiftPackageWithRust": {
+      "suite": "NotchUsageStoreOrderTests",
+      "passed": 7,
+      "failed": 0,
+      "build": "debug arm64",
+      "logSHA256": "6f218fd3f64eafaa87ab2a807cf86ebe3a313ab2f4af477fc17bd59898dd2fd1"
+    },
+    "otherConfiguration": "An extra multi-architecture Release XCTest build failed to compile tests that reference DEBUG-only test hooks. The repository uses Debug for XCTest. The normal Release application built."
+  },
+  "harness": {
+    "digest": "b99abec25b7802f75719c5af87b725803623fa406145e8d14cafeb3d3a6d78a8",
+    "gate": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  }
+}
