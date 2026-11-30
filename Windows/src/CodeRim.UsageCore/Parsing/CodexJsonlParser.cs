@@ -41,6 +41,7 @@ public static class CodexJsonlParser
 #if CODERIM_RUST_ACCOUNTING
         if (RustCodexTokenParser.TryParse(line.Span) is { } token)
             return new ParsedLine(ParsedLineKind.Token, Token: token);
+        if (RustCodexTokenParser.TryMetadata(line.Span) is { } header) return header;
 #endif
         return ParseManaged(line);
     }
@@ -225,6 +226,11 @@ public static class CodexJsonlParser
             return null;
         }
 
+        return UnixTimestamp(seconds);
+    }
+
+    internal static DateTimeOffset? UnixTimestamp(double seconds)
+    {
         try
         {
             return DateTimeOffset.UnixEpoch.AddSeconds(seconds);

@@ -158,6 +158,33 @@ fn metadata(bytes: &[u8]) -> Option<ParsedEvent> {
     })
 }
 
+/// Decode common session and task-start headers using the same grammar as
+/// the desktop collector. All text ranges address the borrowed input.
+///
+/// # Safety
+/// A non-null input must be readable for its stated length (up to 8192).
+/// Output must be aligned, writable and disjoint from the input for this call.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cr_parse_codex_metadata(
+    bytes: *const u8,
+    length: usize,
+    output: *mut Metadata,
+) -> u32 {
+    if length > 8192 || output.is_null() {
+        return 0;
+    }
+    unsafe {
+        token_json::decode_borrowed(bytes, length, |line| {
+            let parsed = metadata(line)?;
+            if !matches!(parsed.kind, EventKind::Session | EventKind::Task) {
+                return None;
+            }
+            output.write(parsed.metadata);
+            Some(parsed.kind as u32)
+        })
+    }
+}
+
 pub(super) fn parse_event(line: &[u8]) -> Option<ParsedEvent> {
     // Large unknown payloads should go straight to Foundation. An 8 KiB prefix
     // fits the entire bounded metadata record (including the 4096-byte cwd).

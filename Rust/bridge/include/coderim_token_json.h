@@ -34,6 +34,9 @@ extern "C" {
 /* Uses the same borrowed-buffer contract. A zero-length metadata span is absent.
    All offsets refer to bytes within this call's input; no pointer is retained. */
 cr_codex_event cr_parse_codex_event(const uint8_t *bytes, size_t length);
+/* Writes metadata only when returning CR_EVENT_SESSION or CR_EVENT_TASK.
+   Input of at most 8192 bytes and the aligned output must not overlap. */
+uint32_t cr_parse_codex_metadata(const uint8_t *bytes, size_t length, cr_event_metadata *output);
 #ifdef __APPLE__
 typedef struct {
     cr_codex_event event;
