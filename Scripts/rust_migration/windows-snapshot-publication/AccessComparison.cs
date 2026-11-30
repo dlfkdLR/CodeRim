@@ -16,10 +16,15 @@ internal static class AccessComparison
         if (targetExists) File.WriteAllBytes(target.FullName, previous);
         using var identity = WindowsIdentity.GetCurrent();
         var user = identity.User ?? throw new InvalidOperationException("This local fixture requires a Windows user SID.");
-        var directoryAcl = directory.GetAccessControl(AccessControlSections.Access);
+        const AccessControlSections access = AccessControlSections.Access;
+        var directoryAcl = directory.GetAccessControl(access);
         var fileAcl = stage.GetAccessControl(AccessControlSections.Access);
         var expectedDirectory = directoryAcl.GetSecurityDescriptorSddlForm(AccessControlSections.Access);
         var expectedFile = fileAcl.GetSecurityDescriptorSddlForm(AccessControlSections.Access);
+
+        var expectedTarget = targetExists
+            ? target.GetAccessControl(access).GetSecurityDescriptorSddlForm(access)
+            : expectedFile;
 
         int originalOpen, reservedOpen, moveError, waits = 0;
         bool leaseGranted, intact;
@@ -55,20 +60,36 @@ internal static class AccessComparison
         {
             // Renamed files retain their own security descriptor. Restore every fixture
             // name still present before the outer temporary directory is removed.
+            // A descriptor read by GetAccessControl is initially clean. Mark the
+            // DACL as modified so that SetAccessControl persists the saved rules.
+            directoryAcl.SetSecurityDescriptorSddlForm(expectedDirectory, access);
             directory.SetAccessControl(directoryAcl);
-            foreach (var file in new[] { stage, target })
-                if (File.Exists(file.FullName)) file.SetAccessControl(fileAcl);
+            if (File.Exists(stage.FullName)) Restore(stage, expectedFile);
+            if (File.Exists(target.FullName)) Restore(target, expectedTarget);
         }
 
         bool aclRestored = directory.GetAccessControl(AccessControlSections.Access)
             .GetSecurityDescriptorSddlForm(AccessControlSections.Access) == expectedDirectory &&
-            new[] { stage, target }.Where(file => File.Exists(file.FullName)).All(file =>
-                file.GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorSddlForm(AccessControlSections.Access) == expectedFile);
+            (!File.Exists(stage.FullName) || stage.GetAccessControl(access).GetSecurityDescriptorSddlForm(access) == expectedFile) &&
+            (!File.Exists(target.FullName) || target.GetAccessControl(access).GetSecurityDescriptorSddlForm(access) == expectedTarget);
         if (!aclRestored) failures.Add("Disposable fixture failed to restore its original DACL");
-        if (moveError != 0) CompanionFile.Publish(stage.FullName, target.FullName);
-        bool recovered = File.ReadAllBytes(target.FullName).SequenceEqual(complete);
+        int recoveryError = 0;
+        if (moveError != 0)
+        {
+            try { CompanionFile.Publish(stage.FullName, target.FullName); }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            { recoveryError = error.HResult & 0xffff; }
+        }
+        bool recovered = recoveryError == 0 && File.Exists(target.FullName) && File.ReadAllBytes(target.FullName).SequenceEqual(complete);
         if (!recovered) failures.Add("Complete staged bytes could not be published after restoring the fixture DACL");
-        return new { allowParentDelete, targetExists, originalOpen, reservedOpen, leaseGranted, moveError, waits, intact, aclRestored, recovered };
+        return new { allowParentDelete, targetExists, originalOpen, reservedOpen, leaseGranted, moveError, waits, intact, aclRestored, recoveryError, recovered };
+    }
+
+    private static void Restore(FileInfo file, string original)
+    {
+        var descriptor = file.GetAccessControl(AccessControlSections.Access);
+        descriptor.SetSecurityDescriptorSddlForm(original, AccessControlSections.Access);
+        file.SetAccessControl(descriptor);
     }
 
     private static int OpenError(string path, uint access)
