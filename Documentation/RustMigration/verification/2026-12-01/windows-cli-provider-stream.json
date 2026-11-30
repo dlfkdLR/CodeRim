@@ -1,0 +1,289 @@
+{
+  "product": "39b899f6",
+  "integrated": "91598425",
+  "reference": "v2.1.41",
+  "scope": "Windows companion CLI on Apple Silicon, using the public managed source build and the production Rust executable with regular sibling files. Hosted Windows x64 and ARM64 receipts are separate.",
+  "behavior": "Canonical snapshots at least 64 KiB are read one provider at a time; the file limit stays 8 MiB. The CLI validates all cached, disabled and filtered providers before printing. Unusual wire shapes retain the original bytes for the installed compatibility reader.",
+  "coverage": {
+    "fixtureCount": 38,
+    "commands": 228,
+    "deployments": [
+      "public",
+      "previous installed",
+      "candidate installed",
+      "candidate with helper removed"
+    ],
+    "installedDifferences": 0,
+    "suiteNativeComparisons": 150,
+    "suiteCompleteComparisons": 135,
+    "watchFrames": {
+      "legacy": {
+        "frames": "e99fa41ad8d0cd0ae62fed2ea115cea9db717451f816ef933d111fdb7d030ae6",
+        "interruptExit": 0
+      },
+      "rust": {
+        "frames": "e99fa41ad8d0cd0ae62fed2ea115cea9db717451f816ef933d111fdb7d030ae6",
+        "interruptExit": 0
+      }
+    },
+    "inputBoundaries": [
+      "64 KiB / 2 MiB / 8 MiB",
+      "0–71 providers",
+      "512/513 quota windows",
+      "UTF-8/16/32 preambles",
+      "duplicate, alias, malformed hidden and cached records"
+    ]
+  },
+  "independent": {
+    "product": "39b899f6",
+    "previous": "8dd5f1c5",
+    "published": "v2.1.41",
+    "packet": "39a0bba3f53eec7f51bdd32e467207bc3f31e1fbbc137a2e952897b7d9708713",
+    "scope": "Darwin arm64 command-line processes operating only on explicitly passed synthetic companion snapshots. Complete candidate used the pinned executable and regular hardlinked files from the compatible typed sibling package. The standalone folder had no sibling. Each command executed in a fresh process, and the Rust decoder heap was measured separately in a retained process.",
+    "executables": {
+      "public": "3431eca53719e077784f6aa71d2c7fbaff5d5a6dc9cce3dc70b5e2b054159455",
+      "previousComplete": "a956ad27be2d5bdbb3754ed0e096d1d53c884a8405329305723ba0881b19e6ae",
+      "finalComplete": "967c5c7031e19046d38355968d1d04966a4f458ef4fe4ef547594212e7194cd5",
+      "previousAlone": "a956ad27be2d5bdbb3754ed0e096d1d53c884a8405329305723ba0881b19e6ae",
+      "finalAlone": "967c5c7031e19046d38355968d1d04966a4f458ef4fe4ef547594212e7194cd5"
+    },
+    "fixtureCountDistinct": 86,
+    "commandInputs": 167,
+    "processes": 835,
+    "fullPackageDifferences": 0,
+    "standaloneMatchingOutput": {
+      "previous": 62,
+      "candidate": 82
+    },
+    "inputUnchangedEveryTime": true,
+    "coverage": [
+      "65535..65537 and 2/8 MiB minus/at/plus one",
+      "1/25/40/7 providers with large current and cached visible/filtered limits",
+      "duplicate and case-varied keys, uppercase reading state, escaped header, UTF-16LE/UTF-32LE",
+      "nulls, negative counters, 32-bit overflow and non-finite numerical overflow",
+      "disabled/filtered providers and displayed/cached 511–513 windows",
+      "filtered reset offsets near DateTime extrema, Pacific/Apia dateline, St Johns and Kathmandu",
+      "nested 58..65,69..71 extension levels and 69–71 provider records",
+      "tokens, limits JSON and text and unfiltered limits JSON"
+    ],
+    "largeWorkingSets": [
+      {
+        "case": "distribution-0",
+        "bytes": 2729869,
+        "nativePrevious": false,
+        "nativeFinal": true,
+        "publicMaxRssBytes": 77103104,
+        "previousCompleteMaxRssBytes": 67108864,
+        "candidateCompleteMaxRssBytes": 8503296
+      },
+      {
+        "case": "distribution-1",
+        "bytes": 3416189,
+        "nativePrevious": false,
+        "nativeFinal": true,
+        "publicMaxRssBytes": 79724544,
+        "previousCompleteMaxRssBytes": 69402624,
+        "candidateCompleteMaxRssBytes": 5898240
+      },
+      {
+        "case": "distribution-2",
+        "bytes": 5184531,
+        "nativePrevious": false,
+        "nativeFinal": true,
+        "publicMaxRssBytes": 98697216,
+        "previousCompleteMaxRssBytes": 79790080,
+        "candidateCompleteMaxRssBytes": 7651328
+      },
+      {
+        "case": "distribution-3",
+        "bytes": 4450681,
+        "nativePrevious": false,
+        "nativeFinal": true,
+        "publicMaxRssBytes": 96550912,
+        "previousCompleteMaxRssBytes": 77398016,
+        "candidateCompleteMaxRssBytes": 7766016
+      }
+    ],
+    "retainedRustDecoder": {
+      "method": "Frozen snapshot.rs with an appended test and global allocator forwarding to System. The buffers stay live before measurement. Count net allocator bytes at each visitor callback and after dropping the borrowed header. The visitor inspects and drops each provider without accumulating projected visible output.",
+      "repetitionsPerShape": 10,
+      "shapes": [
+        {
+          "providers": 1,
+          "inputBytes": 623869,
+          "maximumAdditionalAllocatedBytes": 770504,
+          "afterEachDecodeAdditionalBytes": [
+            0
+          ]
+        },
+        {
+          "providers": 4,
+          "inputBytes": 2495267,
+          "maximumAdditionalAllocatedBytes": 770512,
+          "afterEachDecodeAdditionalBytes": [
+            0
+          ]
+        },
+        {
+          "providers": 12,
+          "inputBytes": 7485683,
+          "maximumAdditionalAllocatedBytes": 770532,
+          "afterEachDecodeAdditionalBytes": [
+            0
+          ]
+        }
+      ]
+    },
+    "hashes": {
+      "peer/check.py": "f2db015ad2c80234a3eb97990aae7dfb017abdb6538c294cdb5aa0dc5bb5eb52",
+      "peer/observations.json": "ca6dd49e71ead28d9048a6fb42a96b45127e5dce379dbc967649be2c183b3af3",
+      "peer/retained.log": "39d38e523426e85c6093824c5a6152013c142859ca95cddbb98d9f21815493bb",
+      "peer/retained-source/Rust/windows-cli/src/snapshot.rs": "6aaed54e0bbd9461bfe93f919affe8788c5b4deae2d412e7c7773a96b2bb9722",
+      "packet.json": "d09a9c525bac47456ceba71447d832a72f95c6bcde492a2889b68e4edfe7fe83"
+    },
+    "nativeWindows": "Independent results use the Mac desktop. Hosted Windows installation and rendering are separate."
+  },
+  "performance": {
+    "method": "Five measured alternating-order repetitions after one warmup per distribution; wall time of actual process invocation, with SHA-256 matching stdout and stderr. CPU/RSS are the Darwin wait4 values; process-tree attribution for delegated reads is unspecified.",
+    "medians": {
+      "one": {
+        "fileBytes": 472,
+        "stdout": "31c0927fe71742e395fa7cd919f3d58e5a4c805803db16aab21d53587c1403b8",
+        "values": {
+          "public": {
+            "wallMs": 50.469208,
+            "parentCpuMs": 48.228,
+            "parentMaxRssBytes": 53968896
+          },
+          "prior-host": {
+            "wallMs": 1.601459,
+            "parentCpuMs": 1.2789999999999997,
+            "parentMaxRssBytes": 1933312
+          },
+          "trial": {
+            "wallMs": 1.532208,
+            "parentCpuMs": 1.1969999999999998,
+            "parentMaxRssBytes": 1933312
+          }
+        }
+      },
+      "twelve": {
+        "fileBytes": 55506,
+        "stdout": "31c0927fe71742e395fa7cd919f3d58e5a4c805803db16aab21d53587c1403b8",
+        "values": {
+          "public": {
+            "wallMs": 49.022458,
+            "parentCpuMs": 47.004999999999995,
+            "parentMaxRssBytes": 54542336
+          },
+          "prior-host": {
+            "wallMs": 1.981417,
+            "parentCpuMs": 1.643,
+            "parentMaxRssBytes": 2621440
+          },
+          "trial": {
+            "wallMs": 1.775083,
+            "parentCpuMs": 1.4,
+            "parentMaxRssBytes": 2490368
+          }
+        }
+      },
+      "near2m": {
+        "fileBytes": 1120394,
+        "stdout": "31c0927fe71742e395fa7cd919f3d58e5a4c805803db16aab21d53587c1403b8",
+        "values": {
+          "public": {
+            "wallMs": 57.165875,
+            "parentCpuMs": 55.472,
+            "parentMaxRssBytes": 66699264
+          },
+          "prior-host": {
+            "wallMs": 7.982958,
+            "parentCpuMs": 7.48,
+            "parentMaxRssBytes": 8290304
+          },
+          "trial": {
+            "wallMs": 5.561292,
+            "parentCpuMs": 5.084,
+            "parentMaxRssBytes": 3620864
+          }
+        }
+      },
+      "largeQuotas": {
+        "fileBytes": 3156882,
+        "stdout": "31c0927fe71742e395fa7cd919f3d58e5a4c805803db16aab21d53587c1403b8",
+        "values": {
+          "public": {
+            "wallMs": 77.340667,
+            "parentCpuMs": 74.643,
+            "parentMaxRssBytes": 81608704
+          },
+          "prior-host": {
+            "wallMs": 91.983083,
+            "parentCpuMs": 91.209,
+            "parentMaxRssBytes": 73596928
+          },
+          "trial": {
+            "wallMs": 15.248834,
+            "parentCpuMs": 14.658999999999999,
+            "parentMaxRssBytes": 5881856
+          }
+        }
+      },
+      "oneWide": {
+        "fileBytes": 2273624,
+        "stdout": "31c0927fe71742e395fa7cd919f3d58e5a4c805803db16aab21d53587c1403b8",
+        "values": {
+          "public": {
+            "wallMs": 55.426875,
+            "parentCpuMs": 53.172,
+            "parentMaxRssBytes": 75317248
+          },
+          "prior-host": {
+            "wallMs": 57.647375,
+            "parentCpuMs": 55.56199999999999,
+            "parentMaxRssBytes": 65781760
+          },
+          "trial": {
+            "wallMs": 2.802333,
+            "parentCpuMs": 2.378,
+            "parentMaxRssBytes": 7421952
+          }
+        }
+      }
+    }
+  },
+  "harness": {
+    "run_id": "run-9966e3903ef4473ebc7afa4698aeb4be",
+    "decision": "INCONCLUSIVE",
+    "candidate_hash": "8e6a21e59b6377a7dfd48688d47156d4c9fbaae0091498c89c1113d06bc5e289",
+    "gate_order": [
+      "SECURITY",
+      "FACTUAL",
+      "CONTENT",
+      "FUNCTIONAL",
+      "ACCESSIBILITY",
+      "RESPONSIVE",
+      "VISUAL_UX",
+      "CODE_QUALITY",
+      "PERFORMANCE"
+    ],
+    "blockers": [],
+    "missing_evidence": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ],
+    "improved": false,
+    "regression_ready": false,
+    "dimensions": {},
+    "time": "2026-11-30T11:27:42.250074+00:00"
+  },
+  "sha256": {
+    "independent.json": "33febf1c48572a4ef01ae13c4acbc1bbbdff9f8d06c258134b88f04b8d2a2d83",
+    "four-commands.json": "3e272b3204e2bcd90dcbe21bd99e2abd44d8a848e0ad977ac26df4b0887eb80e",
+    "retained-cli.json": "2a1b26087ee2811d16010f0e117d5adc2a37b27a1fcf584d530110a52dc5dbc0",
+    "paired-public-prior-host-stream-standalone-trial.json": "ab12b530100ae56222dad88ddede2917f32bc104473a455d985d60bc241b23a7",
+    "product.patch": "fe87b68604b87198a339dff5e29f959b93760fcb81ce59ae208ba21784501dbb"
+  }
+}
