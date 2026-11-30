@@ -1,0 +1,306 @@
+{
+  "surface": "iOS MobileRelayClient foreground snapshot responses",
+  "published": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "prior": "a87009811492999e9ec841fd7988a851bafc69c3",
+  "product": "727c327a4e89911f3fa24d3d76397fe1695da381",
+  "retainedTests": "d026e45381d34b3984cd4e409a83cd93ea74d650",
+  "productPath": "Each typed GET /v1/snapshot or POST /v1/view still reads the entire HTTP response before decoding. The active app polls every five seconds and on return to the foreground. One successful, typed 512–32768-byte response is retained per client. Rust verifies the unique decoded clock and compares all remaining bytes. Any change outside the clock requires the existing decoder. Escaped or ambiguous clocks and out-of-range body sizes also use that decoder. New results are value copies. No disk format or database changes.",
+  "capture": {
+    "localWorkerd": "126 complete response bodies from public and prior Relay, nine catalogue sizes, seven clock steps each. Cases include a task, quota reset, expired reading and device offline. The first three responses differ only at state.evaluatedAt in all nine profiles. Separate no-task responses cover ordinary idle presentation.",
+    "receiptSHA256": "4082289527b7547eb5c63485d9a360f271bd120c80321fc613d3948749734a17",
+    "dataSources": "Temporary CodeRim SQLite rooms and in-memory synthetic connections. Local URLSession harness uses a 127.0.0.1 initializer in the test copy."
+  },
+  "performance": {
+    "target": "iPhone 17 Pro simulator arm64, optimized source, HTTP GET transfers the real local workerd response bodies from a loopback server. After completing app builds, nine pairs of runs rotated the two binaries; 62 full requests or 1400 local decodes per run, or 48/490 for the 880-provider cap case. Values are per-operation medians. Each workload alternates three received evaluation clocks.",
+    "columns": [
+      "providers/change/path",
+      "priorProcessCPUus",
+      "newProcessCPUus",
+      "newCPUFasterPairs",
+      "priorElapsedUs",
+      "newElapsedUs",
+      "newElapsedFasterPairs"
+    ],
+    "ninePairedRuns": [
+      [
+        "2/stable/decode",
+        18.874,
+        0.19,
+        9,
+        18.882,
+        0.191,
+        9
+      ],
+      [
+        "2/stable/http",
+        467.468,
+        427.177,
+        9,
+        429.787,
+        420.859,
+        8
+      ],
+      [
+        "82/stable/decode",
+        28.952,
+        0.306,
+        9,
+        29.563,
+        0.311,
+        9
+      ],
+      [
+        "82/stable/http",
+        411.161,
+        385.742,
+        9,
+        370.546,
+        340.87,
+        7
+      ],
+      [
+        "280/stable/decode",
+        41.769,
+        0.495,
+        9,
+        41.997,
+        0.496,
+        9
+      ],
+      [
+        "280/stable/http",
+        460.645,
+        408.484,
+        8,
+        426.607,
+        383.251,
+        8
+      ],
+      [
+        "880/stable/decode",
+        76.3,
+        76.214,
+        5,
+        76.476,
+        76.253,
+        5
+      ],
+      [
+        "880/stable/http",
+        478.125,
+        479.375,
+        6,
+        513.888,
+        502.628,
+        4
+      ]
+    ],
+    "changedPayloadCost": "With a genuinely different working count on every response, the cache misses. The host ARM64 five-pair run showed a per-decode overhead. Those loaded-process measurements are distinct from the nine-pair simulator report.",
+    "changingHostFivePairs": [
+      [
+        "2/allchanged/decode",
+        46.58,
+        50.181,
+        1,
+        47.968,
+        51.884,
+        2
+      ],
+      [
+        "2/allchanged/http",
+        643.31,
+        670.476,
+        3,
+        764.188,
+        856.482,
+        3
+      ],
+      [
+        "24/allchanged/decode",
+        43.661,
+        49.111,
+        2,
+        46.548,
+        51.52,
+        1
+      ],
+      [
+        "24/allchanged/http",
+        548.786,
+        479.5,
+        3,
+        622.697,
+        559.858,
+        3
+      ],
+      [
+        "82/allchanged/decode",
+        61.425,
+        63.615,
+        1,
+        76.666,
+        71.611,
+        2
+      ],
+      [
+        "82/allchanged/http",
+        772.595,
+        784.071,
+        1,
+        1048.757,
+        904.962,
+        1
+      ],
+      [
+        "280/allchanged/decode",
+        75.595,
+        77.485,
+        2,
+        76.657,
+        78.297,
+        3
+      ],
+      [
+        "280/allchanged/http",
+        797.929,
+        810.476,
+        1,
+        1100.947,
+        1455.075,
+        1
+      ]
+    ],
+    "evidenceSHA256": {
+      "sim-previous-candidate-isolated": "67cd03ff76383244d024a66114b2d1fa11672f044899b19a69dc21726f540227",
+      "sim-public-previous-candidate-cost": "e16a5547a7e5d4927ccca042aad7f7c627a83d3951347cdafed7702f1c448a09",
+      "arm64-previous-candidate-changing": "bafe1e3a9eed8edd33b417537f3d82b8f90d4adee6baf058381e9d4c28d985f8"
+    },
+    "interpretation": "The local measurements cover the decoder and transport; whole-app scrolling, physical-device power and remote network latency have not been measured."
+  },
+  "memory": {
+    "study": "Seven fresh Mac arm64 host processes per case. Both consumed input Data prepared before reading and dropped the returned model. malloc size_in_use is compared with the first warm 659-byte read; host test fixtures already retain raw input. Counts therefore measure the additional live typed allocations rather than the on-device total.",
+    "after2_8_82_82_280_280_880_2ProvidersAndClientRelease": {
+      "previous": [
+        0,
+        480,
+        544,
+        688,
+        752,
+        848,
+        912,
+        976,
+        1040,
+        -496
+      ],
+      "candidate": [
+        0,
+        1168,
+        2032,
+        11392,
+        11456,
+        24064,
+        24128,
+        752,
+        1728,
+        -1280
+      ]
+    },
+    "sourceLimitBytes": 32768,
+    "measurementSHA256": "0fc51a6c9e33057c7bf673df8104f7519fdcc3f0caf10717ba6059e0ae2a3512"
+  },
+  "binaryBytes": {
+    "CodeRimMobile": {
+      "prior": 2945328,
+      "candidate": 2964528,
+      "delta": 19200
+    },
+    "CodeRimLiveActivity": {
+      "prior": 1306992,
+      "candidate": 1310696,
+      "delta": 3704
+    }
+  },
+  "build": "Unsigned generic iOS Release device executables; the simulator app injected an in-memory owned connection and allowed a localhost endpoint, retaining the normal model, transport, foreground and SwiftUI paths.",
+  "screens": {
+    "foreground": "Release simulator applications with public, prior, candidate, public rollback. An additional three installations cover the idle state. Each app makes actual GETs after foreground transitions. All 28 settled captures were 1206×2622. The offline screen was exactly equal across all installed variants in the active and idle fixtures. Online screenshot pixels varied; full-image difference counts are retained. Rendered headlines, provider, online counts, token usage, quota and tasks agree. The first active public install also differed from the public rollback in the momentary Show in Dynamic Island action.",
+    "columnOrder": [
+      "publishedToPrior",
+      "publishedToCandidate",
+      "priorToCandidate"
+    ],
+    "changedPixels": {
+      "idle-10": [
+        41152,
+        41144,
+        1428
+      ],
+      "idle-11": [
+        41688,
+        2364,
+        40304
+      ],
+      "idle-13": [
+        2192,
+        40008,
+        41720
+      ],
+      "idle-16": [
+        0,
+        0,
+        0
+      ],
+      "settled-0": [
+        755943,
+        755927,
+        204
+      ],
+      "settled-1": [
+        1379,
+        40139,
+        40672
+      ],
+      "settled-3": [
+        41718,
+        2306,
+        41696
+      ],
+      "settled-6": [
+        0,
+        0,
+        0
+      ]
+    },
+    "outputsSHA256": {
+      "settled-gui": "862572ca05d6da698664de9200c0278ef948350edbdaf5241eab74cf13d61472",
+      "idle-gui": "b3d05f0c4279e5dbeb5845e6881d4a4bfd79bc877f9811498bb3f48e37dc42e2",
+      "ui-diffs": "cbbf64f51dc414af83750b773b8a2d1efc909986c6b4294cc5776aca3109062a",
+      "settled-ocr": "5b841e30bd15127c2cb65711ec1bff9474122d0387f9767e14e6b2fbd46b409d",
+      "idle-ocr": "706448971067f0c986d878d5f95670358656a125ef19715c9aa759857ddd3d93",
+      "simulator-restored": "404b24b21c4e2f45a15d508263f401cfc305bde96659155948410651a58fc27d"
+    },
+    "teardown": "Restored ordinary source app without the synthetic connection initializer and reset the temporary simulator status bar."
+  },
+  "correctness": {
+    "independent": {
+      "source": "Independent new Swift and C fixtures on Darwin arm64 and Rosetta, four implementations",
+      "requestsPerVariant": 725,
+      "get": 360,
+      "post": 365,
+      "errors": 57,
+      "concurrentGroups": 75,
+      "CABI": "14,584 supported clock observations and 29,168 mutation rejections for each ISA, with ASan and UBSan.",
+      "SHA256": "7c59de9a221e3e4ce111b976ee908bf556fade42f7adfdbb389190799c257dd5"
+    },
+    "unit": "MobileContractTests.testForegroundSnapshotClocksAndCatalogChangesOverTheSameConnection passed on iOS. Three Rust mobile catalog tests passed.",
+    "developmentHarness": {
+      "run": "run-cfb233a13b3c42a6924aca19fb18bfff",
+      "packet": "59ccbd77143ad19612cce020c841f61fa7265c67ff4c6482cc3a578dc770247f",
+      "gate": "INCONCLUSIVE",
+      "missing": [
+        "baseline not passing",
+        "candidate check unavailable",
+        "independent code review missing/stale"
+      ]
+    }
+  }
+}
