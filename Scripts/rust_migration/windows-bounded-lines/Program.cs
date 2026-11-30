@@ -224,6 +224,11 @@ internal static class Program
 
     static void Main(string[] args)
     {
+        if (args is ["import", var root])
+        {
+            ImportProbe.Run(root);
+            return;
+        }
         if (args[0] == "interleaved")
         {
             Console.WriteLine(JsonSerializer.Serialize(InterleavedReaders()));

@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Compare Windows bounded-line enumeration and end-to-end file scans on deterministic synthetic input."""
+import import_cases
+
 import argparse
 import hashlib
 import json
@@ -76,6 +78,7 @@ def main():
             data = subprocess.check_output([dotnet, binaries[kind], mode, synthetic], env=env)
             return [json.loads(line) for line in data.splitlines()]
 
+        report["frozenImports"] = import_cases.compare(binaries, work / "frozen-imports", dotnet, env)
         interleaved = run("release", "interleaved")
         for kind in list(roots)[1:]:
             if run(kind, "interleaved") != interleaved:
