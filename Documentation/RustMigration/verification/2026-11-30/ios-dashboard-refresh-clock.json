@@ -1,0 +1,170 @@
+{
+  "implementation": "226d9db4",
+  "reference": "v2.1.41",
+  "display": "SwiftUI retains its own one-second dates and represents equal freshness labels with one scheduled entry. A clock rollback is re-evaluated within 60 native ticks.",
+  "localComparisons": [
+    {
+      "arch": "arm64",
+      "result": {
+        "baselineHour": 3600,
+        "candidateHour": 60,
+        "candidateTicks": 87364,
+        "distinctLabels": 88,
+        "originalTicks": 1094688,
+        "schedules": 3024
+      },
+      "sha256": "084b87672f557e6aca03822ccd38daea6eabab937b86caebcbc7876528169ee5"
+    },
+    {
+      "arch": "x86_64",
+      "result": {
+        "baselineHour": 3600,
+        "candidateHour": 60,
+        "candidateTicks": 87364,
+        "distinctLabels": 88,
+        "originalTicks": 1094688,
+        "schedules": 3024
+      },
+      "sha256": "084b87672f557e6aca03822ccd38daea6eabab937b86caebcbc7876528169ee5"
+    }
+  ],
+  "independent": {
+    "sha256": "d956b3b9841e8903dd64614e29d6b694df1a16b93cbe7eb1b0adcb323ade6708",
+    "coverage": {
+      "originalTicks": 833760,
+      "pairedSchedules": 4320,
+      "resumeOrReplacementStarts": 2160,
+      "sameLabelYields": 4368,
+      "suppressedTicks": 749840,
+      "yieldedTicks": 83920
+    },
+    "visibleUI": {
+      "host": "Native AppKit NSPanel containing two real SwiftUI TimelineViews. Both label expressions and the candidate schedule were extracted from their product source. The view model published changing dates on the main queue.",
+      "samplingIntervalSeconds": 0.1,
+      "samples": 284,
+      "mismatchedRenderedLabels": 0,
+      "actualContentEvaluations": {
+        "public": 32,
+        "candidate": 18
+      },
+      "coalescedVisibleLabelsByStage": {
+        "initial": {
+          "public": [
+            "Checking\u2026"
+          ],
+          "candidate": [
+            "Checking\u2026"
+          ]
+        },
+        "new-after-nil": {
+          "public": [
+            "Relay checked 56s ago",
+            "Relay checked 57s ago",
+            "Relay checked 58s ago",
+            "Relay checked 59s ago",
+            "Relay checked 1m ago"
+          ],
+          "candidate": [
+            "Relay checked 56s ago",
+            "Relay checked 57s ago",
+            "Relay checked 58s ago",
+            "Relay checked 59s ago",
+            "Relay checked 1m ago"
+          ]
+        },
+        "new-minute-boundary": {
+          "public": [
+            "Relay checked 1m ago",
+            "Relay checked 2m ago"
+          ],
+          "candidate": [
+            "Relay checked 1m ago",
+            "Relay checked 2m ago"
+          ]
+        },
+        "last-in-future": {
+          "public": [
+            "Relay checked just now",
+            "Relay checked 5s ago",
+            "Relay checked 6s ago",
+            "Relay checked 7s ago"
+          ],
+          "candidate": [
+            "Relay checked just now",
+            "Relay checked 5s ago",
+            "Relay checked 6s ago",
+            "Relay checked 7s ago"
+          ]
+        },
+        "disconnect-nil": {
+          "public": [
+            "Checking\u2026"
+          ],
+          "candidate": [
+            "Checking\u2026"
+          ]
+        },
+        "restored": {
+          "public": [
+            "Relay checked 1m ago"
+          ],
+          "candidate": [
+            "Relay checked 1m ago"
+          ]
+        },
+        "offscreen-update": {
+          "public": [
+            "Relay checked 57s ago",
+            "Relay checked 58s ago"
+          ],
+          "candidate": [
+            "Relay checked 57s ago",
+            "Relay checked 58s ago"
+          ]
+        },
+        "returned": {
+          "public": [
+            "Relay checked 59s ago",
+            "Relay checked 1m ago"
+          ],
+          "candidate": [
+            "Relay checked 59s ago",
+            "Relay checked 1m ago"
+          ]
+        }
+      }
+    }
+  },
+  "simulator": {
+    "device": {
+      "architecture": "arm64",
+      "deviceId": "89078286-FADF-4B1D-BA08-52EA4D0BAFB6",
+      "deviceName": "iPhone 17 Pro",
+      "modelName": "iPhone 17 Pro",
+      "osBuildNumber": "23F77",
+      "osVersion": "26.5",
+      "platform": "iOS Simulator"
+    },
+    "passed": 50,
+    "failed": 0,
+    "skipped": 0,
+    "ui": [
+      "Dashboard freshness advances and resets after choosing another computer",
+      "Home screen pairing and relay notice",
+      "Idle usage, computer chooser and return to dashboard"
+    ]
+  },
+  "releaseDeviceBuild": {
+    "configuration": "Unsigned generic iOS arm64 release",
+    "priorArchiveSha256": "5e509d567b21859d865aa18d4d9fc93c8b1d4e755a86a0d463ed0701bb4939ff",
+    "priorOverrideLinks": true,
+    "symbolInOverrideExecutable": false,
+    "symbolInSourceBuiltExecutable": true
+  },
+  "scope": "The hour fixture starts with a one-minute-old observation. Device activity, system callbacks and actual battery consumption also depend on foreground refresh and OS scheduling. Physical iPhone energy was not measured.",
+  "harness": {
+    "result": "REJECT",
+    "packet": "f59f7afa934a19f8b075d59cad1f6c6fd06be0325d99648ab31801e30e89626e",
+    "reason": "Source-build flag changed the frozen iOS/Config/RustMobile.xcconfig input. Native build, simulator and independent results are recorded separately."
+  }
+}
