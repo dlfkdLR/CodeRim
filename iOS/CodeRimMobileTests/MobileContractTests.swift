@@ -188,7 +188,7 @@ final class MobileContractTests: XCTestCase {
 
 }
 
-private final class SnapshotBoundaryProtocol: URLProtocol, @unchecked Sendable {
+private final class RelayResponseBoundaryProtocol: URLProtocol, @unchecked Sendable {
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
 
@@ -196,10 +196,18 @@ private final class SnapshotBoundaryProtocol: URLProtocol, @unchecked Sendable {
         let response = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: "HTTP/1.1",
                                        headerFields: ["Content-Type": "application/json"])!
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
-        let snapshot = MobileSnapshotResponse(state: .disconnected, preferences: .init(providerIDs: ["sample"]),
-                                              availableProviders: [.init(id: "sample", name: "표시")])
         do {
-            let body = try JSONEncoder().encode(snapshot)
+            let body: Data
+            switch request.url?.path {
+            case "/v1/pairing/poll":
+                body = Data(#"{"pending":true}"#.utf8)
+            case "/v1/preferences":
+                body = Data(#"{"ok":true}"#.utf8)
+            default:
+                let snapshot = MobileSnapshotResponse(state: .disconnected, preferences: .init(providerIDs: ["sample"]),
+                                                      availableProviders: [.init(id: "sample", name: "표시")])
+                body = try JSONEncoder().encode(snapshot)
+            }
             client?.urlProtocol(self, didLoad: body)
             client?.urlProtocol(self, didLoad: Data(repeating: 32, count: 524_288 - body.count))
             if request.value(forHTTPHeaderField: "Authorization") == "Bearer overflow" {
@@ -214,9 +222,23 @@ private final class SnapshotBoundaryProtocol: URLProtocol, @unchecked Sendable {
 
 extension MobileContractTests {
     @MainActor
+    func testPairingPollSizeLimitAndSubsequentSettingsWrite() async throws {
+        let client = try MobileRelayClient(endpoint: URL(string: "https://fixture.invalid")!,
+                                           protocolClasses: [RelayResponseBoundaryProtocol.self])
+        let poll: MobilePairingPoll = try await client.send("POST", "/v1/pairing/poll", token: "exact", body: MobileEmpty())
+        XCTAssertEqual(poll.pending, true)
+        do {
+            let _: MobilePairingPoll = try await client.send("POST", "/v1/pairing/poll", token: "overflow", body: MobileEmpty())
+            XCTFail("A pairing reply over 512 KiB must fail")
+        } catch MobileRelayError.tooLarge {}
+        let preferences: MobileOK = try await client.send("PUT", "/v1/preferences", token: "next", body: MobilePreferences())
+        XCTAssertTrue(preferences.ok)
+    }
+
+    @MainActor
     func testSnapshotLimitAndNextViewResponse() async throws {
         let client = try MobileRelayClient(endpoint: URL(string: "https://fixture.invalid")!,
-                                           protocolClasses: [SnapshotBoundaryProtocol.self])
+                                           protocolClasses: [RelayResponseBoundaryProtocol.self])
         let exact: MobileSnapshotResponse = try await client.get("/v1/snapshot", token: "exact")
         XCTAssertEqual(exact.availableProviders.first?.name, "표시")
         do {
