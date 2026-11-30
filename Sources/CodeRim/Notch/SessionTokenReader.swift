@@ -60,30 +60,29 @@ enum SessionTokenReader {
     private static func nativeTotals(for sessions: [AgentSession], provider: UsageProvider,
                                      databaseURL: URL) -> [String: Int64] {
         guard !sessions.isEmpty else { return [:] }
-        let roots: [AgentSession]
-        if sessions.allSatisfy({ $0.parentThread == nil || $0.parentThread?.id == $0.codexThreadID }) {
-            // All nodes are roots. The presentation's ordering cannot change a sum.
-            // Keep the first row even if a later duplicate would qualify for a total.
-            if sessions.count == 1 {
-                roots = sessions
-            } else {
-                var seen = Set<String>()
-                roots = sessions.filter { seen.insert($0.id).inserted }
-            }
-        } else {
-            roots = ActivitySummary(sessions: sessions)?.displayRows.compactMap {
-                $0.depth == 0 ? $0.session : nil
-            } ?? []
-        }
         var rows: [String] = []
         var lengths: [UInt16] = []
         var bytes: [UInt8] = []
-        for session in roots where !session.isRemote {
+        func appendRoot(_ session: AgentSession) {
+            guard !session.isRemote else { return }
             let raw = provider == .codex ? session.codexThreadID : session.usageSessionID
-            guard let raw, (1...256).contains(raw.utf8.count) else { continue }
+            guard let raw else { return }
+            let size = raw.utf8.count
+            guard (1...256).contains(size) else { return }
             rows.append(session.id)
-            lengths.append(UInt16(raw.utf8.count))
+            lengths.append(UInt16(size))
             bytes.append(contentsOf: raw.utf8)
+        }
+        if sessions.allSatisfy({ $0.parentThread == nil || $0.parentThread?.id == $0.codexThreadID }) {
+            // All nodes are roots. The presentation's ordering cannot change a sum.
+            // Keep the first row even if a later duplicate would qualify for a total.
+            if sessions.count == 1 { appendRoot(sessions[0]) }
+            else {
+                var seen = Set<String>()
+                for session in sessions where seen.insert(session.id).inserted { appendRoot(session) }
+            }
+        } else if let summary = ActivitySummary(sessions: sessions) {
+            for row in summary.displayRows where row.depth == 0 { appendRoot(row.session) }
         }
         guard !rows.isEmpty else { return [:] }
         var totals = [Int64](repeating: -1, count: rows.count)
