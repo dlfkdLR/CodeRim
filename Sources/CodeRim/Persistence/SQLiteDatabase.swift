@@ -1017,7 +1017,8 @@ actor SQLiteDatabase {
 
     /// Opaque associations for display-name enrichment, including a session
     /// that used more than one working directory in the selected range.
-    func projectSessionIDs(from start: Date, through end: Date) throws -> [String: Set<String>] {
+    func projectSessionIDs(from start: Date, through end: Date,
+                           matching projectIDs: Set<String>? = nil) throws -> [String: Set<String>] {
         let statement = try prepare("""
             SELECT DISTINCT project_path, session_id FROM usage_events
             WHERE occurred_at >= ?1 AND occurred_at <= ?2
@@ -1026,14 +1027,55 @@ actor SQLiteDatabase {
         defer { sqlite3_finalize(statement) }
         sqlite3_bind_double(statement, 1, start.timeIntervalSince1970)
         sqlite3_bind_double(statement, 2, end.timeIntervalSince1970)
+#if CODERIM_RUST_ACCOUNTING
+        if let projectIDs, let result = try matchingProjectSessions(in: statement, requested: projectIDs) {
+            return result
+        }
+#endif
         var result: [String: Set<String>] = [:]
         try forEachRow(statement) {
-            if let project = text(statement, column: 0), let session = text(statement, column: 1) {
+            if let project = text(statement, column: 0), projectIDs?.contains(project) != false,
+               let session = text(statement, column: 1) {
                 result[project, default: []].insert(session)
             }
         }
         return result
     }
+
+#if CODERIM_RUST_ACCOUNTING
+    private func matchingProjectSessions(in statement: OpaquePointer, requested: Set<String>) throws
+        -> [String: Set<String>]? {
+        guard requested.count <= 4096 else { return nil }
+        var keys: [UInt8] = []
+        keys.reserveCapacity(requested.count * 64)
+        for id in requested {
+            guard id.utf8.count == 64 else { return nil }
+            keys.append(contentsOf: id.utf8)
+        }
+
+        struct Matches {
+            let requested: Set<String>
+            var sessions: [String: Set<String>] = [:]
+        }
+        var matches = Matches(requested: requested)
+        let status = withUnsafeMutablePointer(to: &matches) { output in
+            keys.withUnsafeBufferPointer { packed in
+                cr_read_matching_project_sessions(UnsafeMutableRawPointer(statement), packed.baseAddress,
+                                                  requested.count, output) { context, projectBytes, projectLength, sessionBytes, sessionLength, checkSpelling in
+                    guard let context, let projectBytes, let sessionBytes else { return }
+                    let output = context.assumingMemoryBound(to: Matches.self)
+                    let project = String(decoding: UnsafeBufferPointer(start: projectBytes, count: projectLength), as: UTF8.self)
+                    if checkSpelling && !output.pointee.requested.contains(project) { return }
+                    let session = String(decoding: UnsafeBufferPointer(start: sessionBytes, count: sessionLength), as: UTF8.self)
+                    output.pointee.sessions[project, default: []].insert(session)
+                }
+            }
+        }
+        if status == -1 { return nil }
+        guard status == SQLITE_DONE else { throw SQLiteDatabaseError.step(errorMessage) }
+        return matches.sessions
+    }
+#endif
 
     private func projectSessionCounts(from start: Date, through end: Date) throws -> [String: Int] {
         let statement = try prepare(

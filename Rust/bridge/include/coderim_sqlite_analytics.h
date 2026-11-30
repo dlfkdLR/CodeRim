@@ -2,6 +2,7 @@
 #define CODERIM_SQLITE_ANALYTICS_H
 #include "coderim_accounting.h"
 #include <stddef.h>
+#include <stdbool.h>
 typedef struct {
     int32_t bucket;
     const uint8_t *model;
@@ -60,4 +61,10 @@ int32_t cr_read_session_family_totals(const uint8_t *bytes, size_t length,
    ready flag asks Swift to apply Foundation title rules. Both expire on return. */
 void cr_read_codex_catalog_labels(void *db, uint8_t desktop, void *context,
     void (*visit)(void *, const char *id, const uint8_t *title, size_t length, uint8_t ready));
+/* Read a bound DISTINCT project, session query through SQLITE_DONE or its SQLite error.
+   keys contains count fixed 64-byte lowercase project digests (at most 4096).
+   Return -1 before stepping for unsupported inputs. Borrow both row spans only
+   during the callback. Non-ASCII project IDs require Swift membership checking. */
+int32_t cr_read_matching_project_sessions(void *statement, const uint8_t *keys, size_t count,
+    void *context, void (*visit)(void *, const uint8_t *, size_t, const uint8_t *, size_t, bool));
 #endif

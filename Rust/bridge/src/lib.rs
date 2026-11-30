@@ -110,6 +110,8 @@ mod sqlite_legacy_ids;
 #[cfg(target_os = "macos")]
 mod sqlite_periods;
 #[cfg(target_os = "macos")]
+mod sqlite_project_sessions;
+#[cfg(target_os = "macos")]
 mod sqlite_quality;
 #[cfg(target_os = "macos")]
 mod sqlite_schema_runtime;

@@ -136,7 +136,11 @@ actor CodexUsageCollector {
                                desktopStore: directory.appendingPathComponent("sqlite/codex-dev.db"),
                                includeArchived: true)
         }
-        let projectSessions = try await database.projectSessionIDs(from: snapshot.interval.start, through: end)
+        let genericProjects = Set(snapshot.projects.lazy.filter { CodexStore.Thread.isGeneric($0.name) }.map(\.id))
+        // If every visible project needs a name, the full membership read already has the right cost.
+        let requested = !genericProjects.isEmpty && genericProjects.count == snapshot.projects.count ? nil : genericProjects
+        let projectSessions = try await database.projectSessionIDs(from: snapshot.interval.start, through: end,
+                                                                  matching: requested)
         let catalog = CodexAnalyticsNames(threads: threads, snapshot: snapshot)
         var displayed = catalog.applying(projectSessions: projectSessions)
         if range == .allTime {
