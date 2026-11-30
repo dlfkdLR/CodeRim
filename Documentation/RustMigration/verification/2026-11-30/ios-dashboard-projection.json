@@ -1,0 +1,1102 @@
+{
+  "scope": "The default iPhone application derives dashboard header, quota and token-line visibility, and ordered session provider names on first presentation after a devices, available providers or activity state change.",
+  "released": "14c332b3",
+  "previous": "b2ec69f4f96440cac8af7d88d95f564c2c368cf6",
+  "products": [
+    "826247cfbaffcb147c593314bfc37a925c3a037f",
+    "3325fb8c8e9856926d8caa76d37d2fe9b1666590"
+  ],
+  "qa": "15fee30367f1244823d52699e1f4750464341fc1",
+  "ownership": {
+    "rust": "A synchronous dashboard projection chooses the header, quota card and token row and requests each label source in display order. It reuses consecutive equivalent session IDs, with an original per-row spelling on a raw-ID fallback.",
+    "swift": "CodeRim owns its observable device, catalogue and state snapshots. Swift counts online devices once and supplies canonical String equality, the first available name, the first focused name or original ID. The cache stores the display strings and flags while the current model inputs are valid. The original SwiftUI layout, accessibility, color and relative date rendering consume those fields. An older external static archive uses the Swift path.",
+    "normalSize": "The released MobileRelay sends at most two visible sessions and carries any remainder in additionalSessionCount. The host correctness checks also cover restored larger input."
+  },
+  "host": {
+    "inputSnapshots": 856,
+    "outputsPerVariant": 3424,
+    "matrix": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        2,
+        0
+      ],
+      [
+        2,
+        2,
+        2
+      ],
+      [
+        2,
+        100,
+        2
+      ],
+      [
+        16,
+        100,
+        2
+      ],
+      [
+        16,
+        100,
+        1
+      ]
+    ],
+    "readsPerSnapshot": [
+      1,
+      3,
+      12
+    ],
+    "sha256ByArch": {
+      "arm64": "c2a4a2184d4ce18fdfecedaf81e7f7a49ed19bb618698eb218a1306b6e6d3653",
+      "x86_64": "c2a4a2184d4ce18fdfecedaf81e7f7a49ed19bb618698eb218a1306b6e6d3653"
+    },
+    "fiveSampleMedianNanosecondsPerSnapshot": {
+      "arm64": {
+        "public": [
+          [
+            56.55,
+            113.95,
+            317.26
+          ],
+          [
+            262.01,
+            692.32,
+            2559.87
+          ],
+          [
+            430.1,
+            1283.93,
+            4880.41
+          ],
+          [
+            444.49,
+            1274.67,
+            5103.26
+          ],
+          [
+            1216.17,
+            3626.97,
+            14170.28
+          ],
+          [
+            1061.47,
+            3151.61,
+            13043.8
+          ]
+        ],
+        "previous": [
+          [
+            54.32,
+            110.26,
+            316.66
+          ],
+          [
+            245.8,
+            673.26,
+            2551.61
+          ],
+          [
+            421.0,
+            1194.71,
+            5001.18
+          ],
+          [
+            433.68,
+            1322.16,
+            4901.85
+          ],
+          [
+            1238.32,
+            3622.32,
+            14811.6
+          ],
+          [
+            1072.11,
+            3194.79,
+            12331.31
+          ]
+        ],
+        "candidate": [
+          [
+            68.0,
+            107.28,
+            259.58
+          ],
+          [
+            153.7,
+            222.66,
+            430.17
+          ],
+          [
+            236.57,
+            292.66,
+            508.12
+          ],
+          [
+            245.21,
+            287.05,
+            484.37
+          ],
+          [
+            558.17,
+            606.27,
+            813.49
+          ],
+          [
+            376.08,
+            430.08,
+            639.83
+          ]
+        ],
+        "legacy": [
+          [
+            68.44,
+            105.46,
+            257.05
+          ],
+          [
+            141.9,
+            193.27,
+            432.99
+          ],
+          [
+            227.97,
+            258.41,
+            485.7
+          ],
+          [
+            205.69,
+            300.53,
+            499.04
+          ],
+          [
+            646.98,
+            629.92,
+            762.92
+          ],
+          [
+            383.1,
+            436.28,
+            613.25
+          ]
+        ]
+      },
+      "x86_64": {
+        "public": [
+          [
+            112.41,
+            215.3,
+            684.51
+          ],
+          [
+            575.73,
+            1584.22,
+            6610.06
+          ],
+          [
+            1038.47,
+            3207.93,
+            14660.91
+          ],
+          [
+            1421.2,
+            4168.29,
+            14479.36
+          ],
+          [
+            3258.35,
+            9198.25,
+            46199.44
+          ],
+          [
+            2339.97,
+            9565.49,
+            36422.52
+          ]
+        ],
+        "previous": [
+          [
+            184.7,
+            271.21,
+            809.71
+          ],
+          [
+            776.38,
+            1963.78,
+            8925.78
+          ],
+          [
+            1302.72,
+            3722.73,
+            13019.99
+          ],
+          [
+            1248.33,
+            5075.09,
+            16802.96
+          ],
+          [
+            3972.38,
+            12025.23,
+            39431.23
+          ],
+          [
+            2959.57,
+            7218.79,
+            42928.55
+          ]
+        ],
+        "candidate": [
+          [
+            186.95,
+            261.43,
+            651.83
+          ],
+          [
+            362.84,
+            618.17,
+            1404.43
+          ],
+          [
+            587.81,
+            914.1,
+            1309.05
+          ],
+          [
+            544.92,
+            736.51,
+            1136.45
+          ],
+          [
+            1069.24,
+            1432.06,
+            1923.12
+          ],
+          [
+            766.09,
+            912.51,
+            1396.88
+          ]
+        ],
+        "legacy": [
+          [
+            177.03,
+            293.69,
+            649.66
+          ],
+          [
+            536.14,
+            433.66,
+            845.24
+          ],
+          [
+            411.61,
+            519.89,
+            1049.73
+          ],
+          [
+            424.24,
+            684.78,
+            1120.77
+          ],
+          [
+            1081.51,
+            1019.06,
+            1515.76
+          ],
+          [
+            903.93,
+            993.74,
+            1194.82
+          ]
+        ]
+      }
+    }
+  },
+  "nativePeer": {
+    "first": "e69dd8fb7c47f3b1e13558d35c39e907d55f14d0f0b3024a7c1ddb8d55af1fd0",
+    "final": "c3efed112c7c997b082cfeb5d9f98e0a4ad5f940ac8c002a55c16a30fddbcc30",
+    "sources": "3325fb8c8e9856926d8caa76d37d2fe9b1666590",
+    "appliedPerVariant": 752,
+    "actualCombinePublisherReadsPerVariant": 1905,
+    "binaries": 8,
+    "firstAbiCallsPerISA": 14400,
+    "labelLookupsPerISA": 63673,
+    "firstPacket": "8fec01590d391016dd057c6dfb1753e67aa18a49662db29dc772feb31220041a",
+    "finalPacket": "d22ace86bffcc2808a333493dc437f009793f69aab356d63c5afa21b7a12e8fc"
+  },
+  "simulator": {
+    "hardware": "Apple Silicon iPhone 17 Pro simulator, iOS 26.5 (23F77), 1206 × 2622 pixels. A fresh simulator was used only for this review.",
+    "normalUI": "Optimized simulator builds include the existing debug-only in-memory relay entry. Regular MobileAppModel.restore, apply, real SwiftUI rows, XCTest taps, selection, background/resume, Remove and QR paste are exercised. The fixture provides synthetic data only. Newer view revisions model successful disconnect and re-pair events.",
+    "normalLiveScreens": {
+      "disconnected": {
+        "pixels": {
+          "size": [
+            1206,
+            2622
+          ],
+          "changedPixels": 0,
+          "bounds": null
+        },
+        "accessibilityRows": 14,
+        "sameAccessibility": true
+      },
+      "idle-tasks": {
+        "pixels": {
+          "size": [
+            1206,
+            2622
+          ],
+          "changedPixels": 1976,
+          "bounds": [
+            38,
+            580,
+            93,
+            635
+          ]
+        },
+        "accessibilityRows": 35,
+        "sameAccessibility": false
+      },
+      "idle-top": {
+        "pixels": {
+          "size": [
+            1206,
+            2622
+          ],
+          "changedPixels": 880,
+          "bounds": [
+            46,
+            588,
+            85,
+            627
+          ]
+        },
+        "accessibilityRows": 35,
+        "sameAccessibility": true
+      },
+      "offline-tasks": {
+        "pixels": {
+          "size": [
+            1206,
+            2622
+          ],
+          "changedPixels": 0,
+          "bounds": null
+        },
+        "accessibilityRows": 41,
+        "sameAccessibility": true
+      },
+      "offline-top": {
+        "pixels": {
+          "size": [
+            1206,
+            2622
+          ],
+          "changedPixels": 0,
+          "bounds": null
+        },
+        "accessibilityRows": 41,
+        "sameAccessibility": true
+      },
+      "selected-tasks": {
+        "pixels": {
+          "size": [
+            1206,
+            2622
+          ],
+          "changedPixels": 2836,
+          "bounds": [
+            34,
+            389,
+            99,
+            449
+          ]
+        },
+        "accessibilityRows": 41,
+        "sameAccessibility": false
+      },
+      "waiting-tasks": {
+        "pixels": {
+          "size": [
+            1206,
+            2622
+          ],
+          "changedPixels": 2760,
+          "bounds": [
+            35,
+            389,
+            97,
+            449
+          ]
+        },
+        "accessibilityRows": 41,
+        "sameAccessibility": false
+      },
+      "waiting-top": {
+        "pixels": {
+          "size": [
+            1206,
+            2622
+          ],
+          "changedPixels": 940,
+          "bounds": [
+            45,
+            587,
+            86,
+            628
+          ]
+        },
+        "accessibilityRows": 41,
+        "sameAccessibility": false
+      }
+    },
+    "repairScreens": {
+      "disconnected": {
+        "pixels": {
+          "size": [
+            1206,
+            2622
+          ],
+          "changedPixels": 0,
+          "bounds": null
+        },
+        "accessibilityRows": 14,
+        "sameAccessibility": true
+      },
+      "repaired-tasks": {
+        "pixels": {
+          "size": [
+            1206,
+            2622
+          ],
+          "changedPixels": 1818,
+          "bounds": [
+            40,
+            392,
+            91,
+            443
+          ]
+        },
+        "accessibilityRows": 41,
+        "sameAccessibility": false
+      }
+    },
+    "fixedAgeAndLiveDot": "Timestamp was set to an age of 60 minutes and the online dot took its existing Reduce Motion branch in symmetric fixture copies. All eight ordered accessibility snapshots matched. Seven initial paired RGBA captures matched exactly. The offline task capture contained a transient system scrollbar in pixels x=1188..1196. Repeating that same state after scroll settling matched its entire RGBA frame.",
+    "fixedScreens": {
+      "disconnected": {
+        "pixels": {
+          "size": [
+            1206,
+            2622
+          ],
+          "changedPixels": 0,
+          "bounds": null
+        },
+        "accessibilityRows": 14,
+        "sameAccessibility": true
+      },
+      "idle-tasks": {
+        "pixels": {
+          "size": [
+            1206,
+            2622
+          ],
+          "changedPixels": 0,
+          "bounds": null
+        },
+        "accessibilityRows": 35,
+        "sameAccessibility": true
+      },
+      "idle-top": {
+        "pixels": {
+          "size": [
+            1206,
+            2622
+          ],
+          "changedPixels": 0,
+          "bounds": null
+        },
+        "accessibilityRows": 35,
+        "sameAccessibility": true
+      },
+      "offline-tasks": {
+        "pixels": {
+          "size": [
+            1206,
+            2622
+          ],
+          "changedPixels": 15701,
+          "bounds": [
+            1188,
+            682,
+            1196,
+            2426
+          ]
+        },
+        "accessibilityRows": 41,
+        "sameAccessibility": true
+      },
+      "offline-top": {
+        "pixels": {
+          "size": [
+            1206,
+            2622
+          ],
+          "changedPixels": 0,
+          "bounds": null
+        },
+        "accessibilityRows": 41,
+        "sameAccessibility": true
+      },
+      "selected-tasks": {
+        "pixels": {
+          "size": [
+            1206,
+            2622
+          ],
+          "changedPixels": 0,
+          "bounds": null
+        },
+        "accessibilityRows": 41,
+        "sameAccessibility": true
+      },
+      "waiting-tasks": {
+        "pixels": {
+          "size": [
+            1206,
+            2622
+          ],
+          "changedPixels": 0,
+          "bounds": null
+        },
+        "accessibilityRows": 41,
+        "sameAccessibility": true
+      },
+      "waiting-top": {
+        "pixels": {
+          "size": [
+            1206,
+            2622
+          ],
+          "changedPixels": 0,
+          "bounds": null
+        },
+        "accessibilityRows": 41,
+        "sameAccessibility": true
+      }
+    },
+    "settled": {
+      "settled-offline-tasks": {
+        "pixels": {
+          "size": [
+            1206,
+            2622
+          ],
+          "changedPixels": 0,
+          "bounds": null
+        },
+        "accessibilityRows": 41,
+        "sameAccessibility": true
+      }
+    },
+    "uiAndModelTests": {
+      "full-model": {
+        "failedTests": 0,
+        "passedTests": 52,
+        "skippedTests": 0
+      },
+      "final-candidate": {
+        "failedTests": 0,
+        "passedTests": 4,
+        "skippedTests": 0
+      },
+      "final-public": {
+        "failedTests": 0,
+        "passedTests": 1,
+        "skippedTests": 0
+      },
+      "repair-public": {
+        "failedTests": 0,
+        "passedTests": 1,
+        "skippedTests": 0
+      },
+      "repair-candidate": {
+        "failedTests": 0,
+        "passedTests": 1,
+        "skippedTests": 0
+      },
+      "settled-public": {
+        "failedTests": 0,
+        "passedTests": 1,
+        "skippedTests": 0
+      },
+      "settled-candidate": {
+        "failedTests": 0,
+        "passedTests": 1,
+        "skippedTests": 0
+      },
+      "stable-public": {
+        "failedTests": 0,
+        "passedTests": 3,
+        "skippedTests": 0
+      },
+      "stable-candidate": {
+        "failedTests": 0,
+        "passedTests": 3,
+        "skippedTests": 0
+      },
+      "small-public": {
+        "failedTests": 0,
+        "passedTests": 1,
+        "skippedTests": 0
+      },
+      "small-previous": {
+        "failedTests": 0,
+        "passedTests": 1,
+        "skippedTests": 0
+      },
+      "small-candidate": {
+        "failedTests": 0,
+        "passedTests": 1,
+        "skippedTests": 0
+      }
+    },
+    "rustBridgeTests": 100,
+    "ordinaryDefaultReleaseInstall": {
+      "fixture": "Normal Release application with no test launch arguments. The synthetic simulator had no saved account. Reinstallation preserved a marker in its app container. Mocked signed-in state was checked separately.",
+      "observations": [
+        {
+          "side": "public",
+          "sameContainer": true,
+          "payloadSHA256": "3605843864d07f48c687c188fb3d837c4622dbb19a7d475f12bd0b12b89d6a40",
+          "launch": "dev.coderim.mobile: 43126",
+          "image": "installation-0-public.png"
+        },
+        {
+          "side": "candidate",
+          "sameContainer": false,
+          "payloadSHA256": "3605843864d07f48c687c188fb3d837c4622dbb19a7d475f12bd0b12b89d6a40",
+          "launch": "dev.coderim.mobile: 43189",
+          "image": "installation-1-candidate.png"
+        },
+        {
+          "side": "public",
+          "sameContainer": false,
+          "payloadSHA256": "3605843864d07f48c687c188fb3d837c4622dbb19a7d475f12bd0b12b89d6a40",
+          "launch": "dev.coderim.mobile: 43244",
+          "image": "installation-2-public.png"
+        },
+        {
+          "side": "candidate",
+          "sameContainer": false,
+          "payloadSHA256": "3605843864d07f48c687c188fb3d837c4622dbb19a7d475f12bd0b12b89d6a40",
+          "launch": "dev.coderim.mobile: 43297",
+          "image": "installation-3-candidate.png"
+        }
+      ]
+    },
+    "defaultWelcomeOCR": true,
+    "physicalDevice": {
+      "previous": {
+        "CodeRimMobile": {
+          "bytes": 2946032,
+          "sha256": "a436ba0209ca80e5b9ff66a384ecaa3dfcdc683e1a81a41ecb51d7e648f3e0b7",
+          "dashboardSymbol": false
+        },
+        "CodeRimLiveActivity": {
+          "bytes": 1286768,
+          "sha256": "a755383ef0038b32e96db592293f248fa88d66126ec8064dca7494d638624ad4",
+          "dashboardSymbol": false
+        }
+      },
+      "candidate": {
+        "CodeRimMobile": {
+          "bytes": 2939752,
+          "sha256": "36d16ca3d5048f006f0275e7609eb3e78392f33e0bd9708f05491b6a0e3508d0",
+          "dashboardSymbol": true
+        },
+        "CodeRimLiveActivity": {
+          "bytes": 1286768,
+          "sha256": "67ce121c8f527e17c1035a4e059d4307f597f3fffb3e77a94c7e372c2d8c8cdd",
+          "dashboardSymbol": false
+        }
+      },
+      "external": {
+        "CodeRimMobile": {
+          "bytes": 2855344,
+          "sha256": "a74834f6baf6ddb9897863f8129b478ece23950c7dc556b356553952a937d67a",
+          "dashboardSymbol": false
+        },
+        "CodeRimLiveActivity": {
+          "bytes": 1252568,
+          "sha256": "279af6ea23ed75d18c4e7cd976c541d2706677a5f4909a1970f1a2a8eb9f6d8b",
+          "dashboardSymbol": false
+        }
+      }
+    }
+  },
+  "processMetrics": {
+    "operation": "Open Settings, then measure the tap and actual return to the dashboard. Seven XCTest samples per installed optimized app. The OS and app execute on the iPhone simulator. CPU Time is in seconds.",
+    "twoDevicesTwoProvidersTwoTasks": {
+      "public": {
+        "Clock Monotonic Time": {
+          "unit": "s",
+          "median": 2.21908,
+          "measurements": [
+            2.2351376320000003,
+            2.2224403830000004,
+            2.204617683,
+            2.2007462170000003,
+            2.2190798590000003,
+            2.21468347,
+            2.2213511770000003
+          ]
+        },
+        "CPU Cycles (mobile)": {
+          "unit": "kC",
+          "median": 767265.34,
+          "measurements": [
+            961621.225,
+            822776.963,
+            739555.318,
+            715002.923,
+            783034.421,
+            767265.34,
+            757507.822
+          ]
+        },
+        "CPU Instructions Retired (mobile)": {
+          "unit": "kI",
+          "median": 1581722.435,
+          "measurements": [
+            1636057.28,
+            1594161.622,
+            1581240.236,
+            1585907.981,
+            1577414.61,
+            1580425.904,
+            1581722.435
+          ]
+        },
+        "CPU Time (mobile)": {
+          "unit": "s",
+          "median": 0.287389,
+          "measurements": [
+            0.26904847800000004,
+            0.27082976400000003,
+            0.28738888500000004,
+            0.273319694,
+            0.38239211700000003,
+            0.319035063,
+            0.296268378
+          ]
+        }
+      },
+      "previous": {
+        "Clock Monotonic Time": {
+          "unit": "s",
+          "median": 2.229779,
+          "measurements": [
+            2.239453579,
+            2.224739253,
+            2.2342620770000003,
+            2.24096324,
+            2.22961731,
+            2.2297786040000003,
+            2.203458162
+          ]
+        },
+        "CPU Cycles (mobile)": {
+          "unit": "kC",
+          "median": 755427.856,
+          "measurements": [
+            854407.49,
+            828148.912,
+            762160.335,
+            742816.823,
+            716159.418,
+            755427.856,
+            751047.174
+          ]
+        },
+        "CPU Instructions Retired (mobile)": {
+          "unit": "kI",
+          "median": 1586625.647,
+          "measurements": [
+            1612704.692,
+            1587008.232,
+            1583248.708,
+            1583104.19,
+            1580105.127,
+            1586625.647,
+            1588949.133
+          ]
+        },
+        "CPU Time (mobile)": {
+          "unit": "s",
+          "median": 0.353467,
+          "measurements": [
+            0.35346739600000004,
+            0.386951235,
+            0.347503249,
+            0.362754101,
+            0.314088413,
+            0.36656033600000004,
+            0.29667595900000004
+          ]
+        }
+      },
+      "candidate": {
+        "Clock Monotonic Time": {
+          "unit": "s",
+          "median": 2.229633,
+          "measurements": [
+            2.151129821,
+            2.246017187,
+            2.312027146,
+            2.231362598,
+            2.228174069,
+            2.229632562,
+            2.2082805000000003
+          ]
+        },
+        "CPU Cycles (mobile)": {
+          "unit": "kC",
+          "median": 804274.629,
+          "measurements": [
+            804274.629,
+            859332.469,
+            1015121.617,
+            902324.049,
+            773463.382,
+            761908.56,
+            776812.281
+          ]
+        },
+        "CPU Instructions Retired (mobile)": {
+          "unit": "kI",
+          "median": 1592360.159,
+          "measurements": [
+            1584733.367,
+            1631608.371,
+            1627776.052,
+            1597796.585,
+            1592360.159,
+            1574595.208,
+            1582407.463
+          ]
+        },
+        "CPU Time (mobile)": {
+          "unit": "s",
+          "median": 0.285777,
+          "measurements": [
+            0.36687734800000005,
+            0.28133626,
+            0.285777216,
+            0.28306691100000003,
+            0.277815754,
+            0.31354012000000003,
+            0.323198859
+          ]
+        }
+      }
+    },
+    "sixteenDevicesHundredProvidersTwoTasks": {
+      "public": {
+        "Clock Monotonic Time": {
+          "unit": "s",
+          "median": 2.173329,
+          "measurements": [
+            2.134752084,
+            2.2004491720000003,
+            2.1221706190000003,
+            2.173329025,
+            2.135904102,
+            2.211988007,
+            2.178553286
+          ]
+        },
+        "CPU Cycles (mobile)": {
+          "unit": "kC",
+          "median": 771022.2,
+          "measurements": [
+            750621.498,
+            771022.2,
+            768553.256,
+            793838.341,
+            778734.929,
+            814127.011,
+            736639.799
+          ]
+        },
+        "CPU Instructions Retired (mobile)": {
+          "unit": "kI",
+          "median": 1468572.47,
+          "measurements": [
+            1473276.934,
+            1469854.219,
+            1465972.275,
+            1468572.47,
+            1466500.078,
+            1489661.421,
+            1468323.95
+          ]
+        },
+        "CPU Time (mobile)": {
+          "unit": "s",
+          "median": 0.342998,
+          "measurements": [
+            0.351019409,
+            0.36156493700000003,
+            0.325823597,
+            0.304868866,
+            0.3429978,
+            0.34436896300000003,
+            0.304067193
+          ]
+        }
+      },
+      "previous": {
+        "Clock Monotonic Time": {
+          "unit": "s",
+          "median": 2.230141,
+          "measurements": [
+            2.230140839,
+            2.227481579,
+            2.3283596600000003,
+            2.2708870080000003,
+            2.227931882,
+            2.22328076,
+            2.233926779
+          ]
+        },
+        "CPU Cycles (mobile)": {
+          "unit": "kC",
+          "median": 808798.98,
+          "measurements": [
+            880686.463,
+            849183.242,
+            768530.278,
+            790343.042,
+            768055.29,
+            808798.98,
+            830788.557
+          ]
+        },
+        "CPU Instructions Retired (mobile)": {
+          "unit": "kI",
+          "median": 1492424.728,
+          "measurements": [
+            1529447.378,
+            1494851.633,
+            1494007.329,
+            1490115.275,
+            1491246.773,
+            1492424.728,
+            1480618.304
+          ]
+        },
+        "CPU Time (mobile)": {
+          "unit": "s",
+          "median": 0.25446,
+          "measurements": [
+            0.254460473,
+            0.248402436,
+            0.25086620800000003,
+            0.25636238100000003,
+            0.245155687,
+            0.265113462,
+            0.32283605000000004
+          ]
+        }
+      },
+      "candidate": {
+        "Clock Monotonic Time": {
+          "unit": "s",
+          "median": 2.162229,
+          "measurements": [
+            2.151340479,
+            2.211029796,
+            2.1622292180000002,
+            2.147673685,
+            2.1716083370000003,
+            2.204570861,
+            2.15306744
+          ]
+        },
+        "CPU Cycles (mobile)": {
+          "unit": "kC",
+          "median": 729542.754,
+          "measurements": [
+            729542.754,
+            744431.769,
+            808137.301,
+            723754.565,
+            673860.656,
+            736175.379,
+            716059.629
+          ]
+        },
+        "CPU Instructions Retired (mobile)": {
+          "unit": "kI",
+          "median": 1480618.43,
+          "measurements": [
+            1530329.161,
+            1502568.856,
+            1515169.252,
+            1480618.43,
+            1472580.142,
+            1476631.189,
+            1472549.618
+          ]
+        },
+        "CPU Time (mobile)": {
+          "unit": "s",
+          "median": 0.275671,
+          "measurements": [
+            0.28916980200000003,
+            0.26936918000000004,
+            0.258219599,
+            0.245140927,
+            0.275670552,
+            0.36524046400000004,
+            0.324072364
+          ]
+        }
+      }
+    },
+    "interpretation": "Data construction and repeated presentation reads improve on paired inputs. The cached Swift fallback is also faster than the public per-render scans. Whole application CPU and elapsed time vary with the workload, so no general latency, CPU, or battery improvement is established. The empty first read costs 68 ns versus 57 ns in the native arm64 host sample."
+  },
+  "limits": "The app received generated account and task data. Physical battery, on-device performance, live relay, and APNs were outside this comparison. The installation marker demonstrates preserved data across a changing container path. The projected view does not change persistence or schema.",
+  "harness": {
+    "run": "run-abe96d0b755d4a8591d02d989b84bb52",
+    "decision": "INCONCLUSIVE",
+    "missingEvidence": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ],
+    "verification": "Nested Xcode and Rust checks and separate peer receipts were run directly."
+  },
+  "digests": {
+    "host-final.json": "1d448ade40c2b7602c06e21ba72d2473ab121146d379a95655ab9c51bc1dedb9",
+    "device.json": "c4b1510c79c35e2877e9482321fb843bfff1140c19c82d153985ecb6540197a8",
+    "install.json": "32870434db1d578f8f9e0a49d30084d1e5e20aba42406124f96cf56f27a96184",
+    "full-model-summary.json": "01c37b2c673351d7b411253c0d23e26011f0520b75ac62972d528d470aaba21e",
+    "cargo-test.log": "8dd38501c75f0b95bcde75c9e6f71ab9e2331498f6798d2af6a33cb26284f7df",
+    "stable-screens.json": "d4099e7d798c273d98f4f2f53fff6af9f5288101830b9eaf95a1665c96119946",
+    "settled-screens.json": "c57af2ce42aab3f76be8285c44efafe353fbab1ba0889d474159e66fdbd48fa2",
+    "repair-screens.json": "ba464deae513c5f11be3072c59f5cb30ee27db30db010480e984ad7643cddade",
+    "ordinary-screens.json": "9433c9d287c03f700e2c8b80cdcad1d8ed7b3de7d291ec465560bc19c7a28541",
+    "final-packet.json": "045ea4b19f977eb11b5331d0805c8f8cdaab63e2b8ab65b957b27766a790bf45",
+    "independent-final.json": "c3efed112c7c997b082cfeb5d9f98e0a4ad5f940ac8c002a55c16a30fddbcc30",
+    "release-ocr.jsonl": "e41bcfbed1b938fc5d7bcbb9a7d0c56c01f5fad428f657dff47729e8d1850b76"
+  }
+}
