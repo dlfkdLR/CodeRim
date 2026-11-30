@@ -1,0 +1,284 @@
+{
+  "surface": "macOS application startup, the Settings Install CLI action, managed coderim and codexmeter links",
+  "publishedSource": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "base": "e2b2d4ac79110cc624647f4a9fa3f2f0670cffa8",
+  "productCommits": [
+    "1426a7997dd3665664e12165e59d55a7c6eca564",
+    "52c0b9dcc76c49a59b0ee892e881e2a7e1c7cfa8",
+    "569cadb2676eaf87d552b93ff2d4c94c1e4bba2c"
+  ],
+  "comparisonCommits": [
+    "7e850815f2bcdcbf4b99fdfde3663650b14991ce",
+    "acea8bfd45999ec687cca652f659093fc34844bb",
+    "793ce3132eeb011f6a94ab1f850988f358723244"
+  ],
+  "hostBoundary": "The original Swift entry points resolve the bundle and command directory, validate the helper, create directories and links with Foundation and propagate Cocoa errors. The default package calls Rust to identify owned destinations, install or repair opted-in primary and legacy names, count changes, atomically rename an owned replacement and clean up a failed replacement. A Unicode or undecodable destination uses native String equality and Foundation path conversion. Nonfile and embedded-NUL URLs preserve the original Swift installer.",
+  "differential": {
+    "platforms": [
+      "Apple Silicon arm64",
+      "x86_64 via Rosetta on the same macOS host"
+    ],
+    "scenariosPerArchitecture": 308,
+    "callsPerSideAndArchitecture": 924,
+    "normalizedDigest": "5634f90df4df4df67debbea6c906d63afcee1153f250336c0bdefe337449a862",
+    "assertions": "Exact method result or NSError domain, code, description, userInfo and underlying error; filesystem type, raw link bytes, permission bits and ordinary file contents after each of three sequential calls. Covered missing and moved apps, file/relative/nonfile URLs, aliases, invalid and canonically equivalent Unicode, external and dangling links, FIFOs, directories, non-executable helpers, read-only and immutable destinations.",
+    "concurrency": "Twelve processes of the same version operated on three disposable command-directory layouts on each architecture. Existing and foreign final targets, third-party contents, lack of leaked temporaries and legitimate competing-create outcomes were checked. The public and candidate retained the already-repaired primary when the immutable legacy link failed with EPERM and repaired exactly one link on retry."
+  },
+  "ordinaryApplication": {
+    "publicExecutableSha256": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+    "candidateExecutableSha256": "f5e966b0999808c9ad7e6efa068394978d394e4c84c1c858a988563edc4872f2",
+    "architectures": [
+      "x86_64",
+      "arm64"
+    ],
+    "candidateSigning": "ad hoc, verified using codesign --deep --strict",
+    "actualRuns": {
+      "publishedNoOptIn": {
+        "events": 1,
+        "watermarks": [
+          1
+        ],
+        "integrity": "ok",
+        "binExists": false,
+        "primaryKind": "absent",
+        "legacyKind": "absent"
+      },
+      "publishedExisting": {
+        "events": 2,
+        "watermarks": [
+          2
+        ],
+        "integrity": "ok",
+        "binExists": true,
+        "primaryKind": "link",
+        "legacyKind": "link"
+      },
+      "candidateNoOptIn": {
+        "events": 3,
+        "watermarks": [
+          3
+        ],
+        "integrity": "ok",
+        "binExists": false,
+        "primaryKind": "absent",
+        "legacyKind": "absent"
+      },
+      "candidateAfterAppMove": {
+        "events": 4,
+        "watermarks": [
+          4
+        ],
+        "integrity": "ok",
+        "binExists": true,
+        "primaryKind": "link",
+        "legacyKind": "link"
+      },
+      "candidateRepeat": {
+        "events": 5,
+        "watermarks": [
+          5
+        ],
+        "integrity": "ok",
+        "binExists": true,
+        "primaryKind": "link",
+        "legacyKind": "link"
+      },
+      "candidateForeignPrimary": {
+        "events": 6,
+        "watermarks": [
+          6
+        ],
+        "integrity": "ok",
+        "binExists": true,
+        "primaryKind": "file",
+        "legacyKind": "link"
+      },
+      "publishedDowngrade": {
+        "events": 7,
+        "watermarks": [
+          7
+        ],
+        "integrity": "ok",
+        "binExists": true,
+        "primaryKind": "file",
+        "legacyKind": "link"
+      }
+    },
+    "installedHelperExecution": {
+      "public": {
+        "bin": [
+          "coderim",
+          "codexmeter"
+        ],
+        "helpBytes": 1445,
+        "helpSha256": "93710a3cff8d49df26225787499a17a4238ad0f8c096b3543c653472af492346",
+        "exit": 0,
+        "stderrBytes": 0,
+        "helperSha256": "63e21843437284359290d3acf6b363638b9053bdfa5338cbf8d555b5ffad7016"
+      },
+      "candidate": {
+        "bin": [
+          "coderim",
+          "codexmeter"
+        ],
+        "helpBytes": 1445,
+        "helpSha256": "93710a3cff8d49df26225787499a17a4238ad0f8c096b3543c653472af492346",
+        "exit": 0,
+        "stderrBytes": 0,
+        "helperSha256": "c39bdaea8f5306ecdf121c4b6138ee84a2d4b1d15eb7729f358289b5be9c1529"
+      }
+    },
+    "explicitInstall": "The differential host called the same production method as the Settings button. Startup repair was observed in the actual app; a physical Settings click and a Sparkle download were outside this local link test.",
+    "profile": "Private synthetic bin, bundle locations and profile. Both app versions ran under sandbox-exec with a disposable home, blocked network and blocked writes outside the fixture.",
+    "sandboxProbe": "Before allowing the single disposable bundle helper as executable, both the public and candidate CLIInstaller returned zero repairs: Foundation isExecutableFile saw the Seatbelt execution restriction. Allowing only that helper returned true and repaired the original link in both."
+  },
+  "wallTimeMicroseconds": {
+    "method": "Same release Swift host and identical real filesystem fixtures. Both slices used nine rotating paired rounds. The ordinary cases made 250 in-process calls per round. Mutating and conflicting cases used 35 individually timed calls against fresh fixtures per round, recording the median of the round medians. These measurements include the original Swift entry point and native calls and exclude app launch, substrate setup and IPC. Other local builds ran concurrently.",
+    "warm": {
+      "arm64": {
+        "no installed links": {
+          "public": 114.0,
+          "candidate": 64.6
+        },
+        "current primary": {
+          "public": 271.2,
+          "candidate": 90.1
+        },
+        "two opted-in links": {
+          "public": 197.4,
+          "candidate": 92.6
+        },
+        "unrelated commands": {
+          "public": 170.8,
+          "candidate": 83.9
+        },
+        "repeat explicit install": {
+          "public": 156.1,
+          "candidate": 88.8
+        }
+      },
+      "x86_64": {
+        "no installed links": {
+          "public": 784.3,
+          "candidate": 115.2
+        },
+        "current primary": {
+          "public": 386.5,
+          "candidate": 115.1
+        },
+        "two opted-in links": {
+          "public": 177.9,
+          "candidate": 158.8
+        },
+        "unrelated commands": {
+          "public": 326.2,
+          "candidate": 88.0
+        },
+        "repeat explicit install": {
+          "public": 783.7,
+          "candidate": 160.6
+        }
+      }
+    },
+    "fresh": {
+      "arm64": {
+        "first explicit with missing bin": {
+          "public": 326.0,
+          "candidate": 331.2
+        },
+        "replace two managed links": {
+          "public": 778.7,
+          "candidate": 631.3
+        },
+        "unicode replace canonical old helper and legacy": {
+          "public": 975.5,
+          "candidate": 963.5
+        },
+        "explicit foreign conflict": {
+          "public": 167.6,
+          "candidate": 168.5
+        }
+      },
+      "x86_64": {
+        "first explicit with missing bin": {
+          "public": 416.2,
+          "candidate": 419.7
+        },
+        "replace two managed links": {
+          "public": 1083.7,
+          "candidate": 883.6
+        },
+        "unicode replace canonical old helper and legacy": {
+          "public": 1556.2,
+          "candidate": 1331.9
+        },
+        "explicit foreign conflict": {
+          "public": 328.0,
+          "candidate": 272.6
+        }
+      }
+    },
+    "interpretation": "No-opt-in and current-link startup probes and replacement of two ordinary managed links had lower medians in both slices. Initial explicit installation was marginally slower in both and Unicode replacement had a small arm64 difference. Measurements support claims only for the listed workloads."
+  },
+  "buildChecks": {
+    "cargoFmt": "pass",
+    "clippyWarningsDenied": "pass",
+    "bridgeTestsPassed": 91,
+    "rustArchivesSha256": {
+      "aarch64": "c706d8d98cd7973e36173e9c8b4d39ef81beb57d9c5551e189f44b73cc3cb43d",
+      "x86_64": "33196c7741887b05f3678fd60fcdb5f9e7d34c9c2b0e8d1efecf5c0b36edfb38"
+    },
+    "packagedFixSymbols": "The application and separate debug symbols include Rust CLI installation and the call-scoped Unicode ownership cache in both slices."
+  },
+  "independent": {
+    "receiptFile": "independent.json",
+    "receiptSha256": "ff032bdb7ab3255174dc8dfe2b19556ae44b7b68d74412829a7e98f725e440f4",
+    "platforms": {
+      "arm64": {
+        "cases": 144,
+        "observedMutationsAndIdempotentCalls": 576,
+        "fullStateDigest": "f13b7de0ef3fbac7fce33eb185a8cc34e76764d905672ba0acc2ea0da29e9df8"
+      },
+      "x86_64": {
+        "cases": 144,
+        "observedMutationsAndIdempotentCalls": 576,
+        "fullStateDigest": "f13b7de0ef3fbac7fce33eb185a8cc34e76764d905672ba0acc2ea0da29e9df8"
+      }
+    },
+    "scope": "All combinations of 12 primary/legacy command states with 4 install/repair calls per scenario, Unicode app parents, alias bin directory, nonexecutable and usable helpers. Compared public return URLs, full Cocoa error details, actual link-target bytes, permissions and regular content. Added independent assertions that unrelated files/links/directories survive and no temporary replacement remains."
+  },
+  "harness": {
+    "run": "run-e5992a160ad547d4b2fd01d723adbe61",
+    "finalPacketDigest": "0ca012b2a0860a8ce773b0424f2b5021711a2ca3e854281a10358e5e42e66838",
+    "worker": "PASS",
+    "formalGate": "INCONCLUSIVE",
+    "requiredCheck": {
+      "status": "INCONCLUSIVE",
+      "reason": "No repository command"
+    },
+    "missingEvidence": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ],
+    "reviewImport": {
+      "error": "Operator review requires an interactive terminal; a worker JSON/flag cannot attest it",
+      "decision": "INCONCLUSIVE"
+    }
+  },
+  "localArtifacts": {
+    "app-links.json": "9d9c1ad85051bb424870e9935b9bd1cd8900672332ecbe54d74c3bf46d668c96",
+    "exec-links.json": "838d7114bf1fc294d4a1317bcb86efeaf321a4f2c4d2ee1cce145314f95f657a",
+    "arm64-parity.json": "44c26d9636288c901e7922eb8f6d5516dee0dde3b7f177a639137e4d9d50d24b",
+    "x86_64-parity.json": "44c26d9636288c901e7922eb8f6d5516dee0dde3b7f177a639137e4d9d50d24b",
+    "arm64-bench.json": "9f590e80daade5c1bbf5fbf7c4f87152ceab0bff5bd1bb9859824dec66a84a68",
+    "x86_64-bench.json": "10195da784ea236413f6764b30e64a096f3662f451754e5ec04c34df8ffc6eef",
+    "mutating-bench.json": "9bd0382284afa487edd270822ab2053d64d32b987ef9cfb4d2c985eeb21000f2",
+    "concurrent.json": "6f501b2e02578ee1ac9398602818dcee903e8b08dda7d10c6abc50bd7e4962cd",
+    "packet-qa.json": "27b0872bc42167456fab461d4de04d8e85579db4174aff1754558bfb16be2971",
+    "independent.json": "ff032bdb7ab3255174dc8dfe2b19556ae44b7b68d74412829a7e98f725e440f4",
+    "gate.json": "698ba74864f301211f51d3a4d36ade2a8711d19d5ddd67b8e20d871d9877208b",
+    "package-symbols.json": "c04ee03267d33001356ab1af6b8cbfba0c620779273ad401dc0c6acb6a2cfb5c",
+    "frozen-files.json": "92684780df84b6513b81d246d724326bc4a01305a70f8e1b4e5ff52894ca1132"
+  }
+}

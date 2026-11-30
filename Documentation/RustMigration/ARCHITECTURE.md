@@ -50,6 +50,8 @@ The macOS Codex import session passes portable replay and accounting decisions t
 
 The macOS collector commits local Codex and Claude batches through the Rust source transaction on its actor-owned system SQLite connection. The transaction checks the data epoch and expected counter, writes evidence, exclusions and events, and advances the checkpoint atomically. Prepared statements belong to that connection until schema invalidation or close. The default Universal app reopened the published v2.1.41 schema in both directions. [Source commit verification](verification/2026-11-30/macos-sqlite-source-commit.json)
 
+On ordinary macOS startup, the app asks Rust to repair either existing managed CLI link after an app update or move. The Settings Install CLI action uses the same engine to install `coderim` and update a previously managed `codexmeter`. Foundation resolves the app and bin URLs, compares Unicode destinations and carries Cocoa errors back to Settings. [CLI link installation and repair verification](verification/2026-11-30/macos-cli-link-installer.json)
+
 ## Rollback and release
 
 Work continues on `migration/full-rust`. The requested delivery ends with a review pull request once verification is complete. Merging into `main` and publishing a release are reserved for the maintainer.
