@@ -1,0 +1,306 @@
+{
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "product": "ca78e7a007a3bddbcfb9cf91ffe6e489918e0238",
+  "optimized": "afc10402",
+  "qa": "d03a8393",
+  "localPlatform": "macOS arm64, actual pinned .NET host and release Rust dylib. Seven interleaved geometry-only samples of 20,000 width changes per shape. Includes neither WPF painting nor the measured ellipsis text operation.",
+  "firstIndependent": "59922d0e811c87d4da8fe445c4e4c3e1e541014d0fe95ab03df674898fda0383",
+  "optimizedIndependent": "2a150e7c5c78ad3a2acf8020e08a3fce88c552005fa800b55347b4360b14bda2",
+  "managed": {
+    "scopes": 1384,
+    "resizeCount": 20760,
+    "positions": 347760,
+    "fields": 1043280,
+    "same": 2768,
+    "ordered": 340,
+    "mixed": 340,
+    "zoneDateSeries": 12,
+    "sha256": "16cd108711d1a4cebb9f2fed2c40634e8725c37f35f08847b45b6d3805784c1f"
+  },
+  "ffi": 483,
+  "optimizedChecks": {
+    "product": "afc10402b3342b36ef614a9477b649c17431ddce",
+    "reference": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+    "frozenFiles": {
+      "Rust/bridge/src/lib.rs": "4d71de877b3de8ffbbda09b1b2b171e4a61bbcb00364df6cfe9664359670f99d",
+      "Rust/bridge/src/windows_timeline.rs": "7244155dee78d2976b1a7b7c8cb69d6ef067b90d3fe30bf1751f8f0d25efe00e",
+      "Windows/src/CodeRim.UsageCore/Domain/WindowsTimelineLayout.cs": "c084a14296ae021917bdcce8311e3507599ecf4de892583d7115d8c7c4c3a182",
+      "Windows/src/CodeRim.Windows/Views/UsagePane.Timeline.cs": "94f6b17103c7d7fca599c8d0fc74cb29593912ce27ed10b93dcdcbba96e899ea"
+    },
+    "packetSHA256": "b4de6d8d2c9aa1bbe6c12e46459924f02adc82202c0d36c519db41e2d2266546",
+    "publisher": "Apple Silicon, local .NET 10 host, production C# binding to release candidate dylib",
+    "method": "Extracted the actual published DateTimeOffset positioning function. Compared the public WPF midpoint and axis formulas with the production managed Resize and P/Invoke path for empty, repeated, mixed or ordered dates, UTC limits, signed offsets and local midnight sequences in four zones. All observations include strongly unequal and degenerate domains. No WPF render or Windows OS in this review.",
+    "driverHash": "5806209b48d770babb7782804012f07f7030ceda2f4b255e0504df82dbaaa91d",
+    "releaseFunctionHash": "34270270eed8245f25d25dceea815b7213d096da1d76afae1786a821dddede17",
+    "dylibSha": "120431b35e110972657eddf9f966a01bfbb48933bf8552c817f9bb40d3051857",
+    "managed": {
+      "scopes": 1384,
+      "resizeCount": 20760,
+      "positions": 347760,
+      "fields": 1043280,
+      "same": 2768,
+      "ordered": 340,
+      "mixed": 340,
+      "zoneDateSeries": 12,
+      "sha256": "16cd108711d1a4cebb9f2fed2c40634e8725c37f35f08847b45b6d3805784c1f"
+    },
+    "ffiCapacityNullAxisWidthAndCanaries": 483,
+    "allSignedTickExtremesCheckedDoubles": 292008,
+    "extremesDigest": "a2fae42d178ce44755214f0a8b645ae086476fa82d5de7fc42f40b12eb82a70e"
+  },
+  "geometryCost": {
+    "samplesSha256": "2347b792e3ac830ca7258398d988ae1b5c997465ecb158c48be84c3310cb4f03",
+    "nsPerResize": {
+      "1/buckets": {
+        "public": {
+          "ns": 49.88,
+          "bytes": 176.0024,
+          "sum": 5469866.125
+        },
+        "rust": {
+          "ns": 6.73,
+          "bytes": 0.0024,
+          "sum": 5469866.125
+        }
+      },
+      "1/axis": {
+        "public": {
+          "ns": 4.76,
+          "bytes": 0.0024,
+          "sum": 5469866.125
+        },
+        "rust": {
+          "ns": 16.51,
+          "bytes": 0.0024,
+          "sum": 5469866.125
+        }
+      },
+      "7/buckets": {
+        "public": {
+          "ns": 56.4,
+          "bytes": 224.0024,
+          "sum": 35515609.6285
+        },
+        "rust": {
+          "ns": 13.06,
+          "bytes": 0.0024,
+          "sum": 35515609.6285
+        }
+      },
+      "7/axis": {
+        "public": {
+          "ns": 13.935,
+          "bytes": 0.0024,
+          "sum": 37346820.6673
+        },
+        "rust": {
+          "ns": 15.015,
+          "bytes": 0.0024,
+          "sum": 37346820.6673
+        }
+      },
+      "24/buckets": {
+        "public": {
+          "ns": 110.2,
+          "bytes": 360.0024,
+          "sum": 128144664.4886
+        },
+        "rust": {
+          "ns": 32.99,
+          "bytes": 0.0024,
+          "sum": 128144664.4886
+        }
+      },
+      "24/axis": {
+        "public": {
+          "ns": 45.025,
+          "bytes": 0.0024,
+          "sum": 128914766.5814
+        },
+        "rust": {
+          "ns": 39.8,
+          "bytes": 0.0024,
+          "sum": 128914766.5814
+        }
+      },
+      "30/buckets": {
+        "public": {
+          "ns": 160.415,
+          "bytes": 408.0024,
+          "sum": 160934001.3389
+        },
+        "rust": {
+          "ns": 39.67,
+          "bytes": 0.0024,
+          "sum": 160934001.3389
+        }
+      },
+      "30/axis": {
+        "public": {
+          "ns": 75.96,
+          "bytes": 0.0024,
+          "sum": 161407525.1773
+        },
+        "rust": {
+          "ns": 62.615,
+          "bytes": 0.0024,
+          "sum": 161407525.1773
+        }
+      },
+      "125/buckets": {
+        "public": {
+          "ns": 447.905,
+          "bytes": 1168.0024,
+          "sum": 680480203.7569
+        },
+        "rust": {
+          "ns": 217.495,
+          "bytes": 0.0024,
+          "sum": 680480203.7569
+        }
+      },
+      "125/axis": {
+        "public": {
+          "ns": 369.23,
+          "bytes": 0.0024,
+          "sum": 687721222.522
+        },
+        "rust": {
+          "ns": 248.305,
+          "bytes": 0.0024,
+          "sum": 687721222.522
+        }
+      }
+    }
+  },
+  "initialGeometryCost": {
+    "samplesSha256": "6e4aa6fe9ceb12f5f477432e3c9092e58943cd6c12edbf19fcef639c1334489a",
+    "nsPerResize": {
+      "1/buckets": {
+        "public": {
+          "ns": 50.015,
+          "bytes": 176.0024,
+          "sum": 5469866.125
+        },
+        "rust": {
+          "ns": 9.77,
+          "bytes": 0.0024,
+          "sum": 5469866.125
+        }
+      },
+      "1/axis": {
+        "public": {
+          "ns": 2.355,
+          "bytes": 0.0024,
+          "sum": 5469866.125
+        },
+        "rust": {
+          "ns": 9.905,
+          "bytes": 0.0024,
+          "sum": 5469866.125
+        }
+      },
+      "7/buckets": {
+        "public": {
+          "ns": 66.65,
+          "bytes": 224.0024,
+          "sum": 35515609.6285
+        },
+        "rust": {
+          "ns": 26.71,
+          "bytes": 0.0024,
+          "sum": 35515609.6285
+        }
+      },
+      "7/axis": {
+        "public": {
+          "ns": 15.82,
+          "bytes": 0.0024,
+          "sum": 37346820.6673
+        },
+        "rust": {
+          "ns": 27.435,
+          "bytes": 0.0024,
+          "sum": 37346820.6673
+        }
+      },
+      "24/buckets": {
+        "public": {
+          "ns": 135.955,
+          "bytes": 360.0024,
+          "sum": 128144664.4886
+        },
+        "rust": {
+          "ns": 69.905,
+          "bytes": 0.0024,
+          "sum": 128144664.4886
+        }
+      },
+      "24/axis": {
+        "public": {
+          "ns": 51.385,
+          "bytes": 0.0024,
+          "sum": 128914766.5814
+        },
+        "rust": {
+          "ns": 72.26,
+          "bytes": 0.0024,
+          "sum": 128914766.5814
+        }
+      },
+      "30/buckets": {
+        "public": {
+          "ns": 152.56,
+          "bytes": 408.0024,
+          "sum": 160934001.3389
+        },
+        "rust": {
+          "ns": 108.185,
+          "bytes": 0.0024,
+          "sum": 160934001.3389
+        }
+      },
+      "30/axis": {
+        "public": {
+          "ns": 75.81,
+          "bytes": 0.0024,
+          "sum": 161407525.1773
+        },
+        "rust": {
+          "ns": 113.62,
+          "bytes": 0.0024,
+          "sum": 161407525.1773
+        }
+      },
+      "125/buckets": {
+        "public": {
+          "ns": 505.95,
+          "bytes": 1168.0024,
+          "sum": 680480203.7569
+        },
+        "rust": {
+          "ns": 387.885,
+          "bytes": 0.0024,
+          "sum": 680480203.7569
+        }
+      },
+      "125/axis": {
+        "public": {
+          "ns": 296.795,
+          "bytes": 0.0024,
+          "sum": 687721222.522
+        },
+        "rust": {
+          "ns": 396.57,
+          "bytes": 0.0024,
+          "sum": 687721222.522
+        }
+      }
+    }
+  },
+  "initialPacket": "9c168ae09e3a4374a0062458a2a9085fbcac79252b7a663537aa74f5fa28c670",
+  "initialGate": "INCONCLUSIVE",
+  "optimizedPacket": "3f6252f923d6071a5b5bddd803a47a6015c37fbf507c16713a7c49a3cf349b80",
+  "optimizedGate": "INCONCLUSIVE",
+  "nativeWindows": "Separate native CI compares 96 rendered token and cost frames, mouse hit regions, focus, actual keyboard activation, and resized native controls."
+}
