@@ -37,7 +37,7 @@ else if (mode == "revision")
 else
 {
     Directory.CreateDirectory(root);
-    var bench = mode == "bench";
+    var bench = mode is "bench" or "heap";
     foreach (var provider in new[] { "codex", "claude" })
     {
         var sources = Path.Combine(root, provider);
@@ -75,6 +75,28 @@ else
         Write(agent, count - 1, 2);
         var scanner = new UsageScanner(provider, [sources], new byte[32]);
         string? priorVersion = null;
+        if (mode == "heap")
+        {
+            var before = GC.GetTotalMemory(forceFullCollection: true);
+            var initial = ReadAndDrop(scanner, moment);
+            var retained = GC.GetTotalMemory(forceFullCollection: true);
+            var samples = new List<object>();
+            for (var trial = 0; trial < 6; trial++)
+            {
+                GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
+                GC.WaitForPendingFinalizers();
+                var startBytes = GC.GetAllocatedBytesForCurrentThread();
+                var start = Stopwatch.GetTimestamp();
+                var after = ReadAndDrop(scanner, moment);
+                var elapsedUs = Stopwatch.GetElapsedTime(start).TotalMicroseconds;
+                var allocated = GC.GetAllocatedBytesForCurrentThread() - startBytes;
+                if (after != initial || initial != count) throw new InvalidDataException("Post-GC scan lost events");
+                samples.Add(new { elapsedUs, allocated });
+            }
+            output.Add(new { provider, initial, copiedSources = 3, retainedManagedBytes = retained - before, samples });
+            GC.KeepAlive(scanner);
+            continue;
+        }
         if (bench)
         {
             for (int i = 0; i < 13; i++)
@@ -163,3 +185,6 @@ static object Row(UsageEvent e) => new { e.EventKey, at = e.OccurredAt.ToString(
 static string Digest<T>(T value) => Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(value)));
 static string Events(IEnumerable<UsageEvent> rows) => Digest(rows.Select(Row));
 static string Sessions(IEnumerable<SessionDetails> rows) => Digest(rows);
+
+[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+static int ReadAndDrop(UsageScanner scanner, DateTimeOffset now) => scanner.Scan(WeekStart.Monday, now).Events.Count;

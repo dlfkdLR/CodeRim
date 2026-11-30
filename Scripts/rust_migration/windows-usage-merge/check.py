@@ -34,8 +34,8 @@ with tempfile.TemporaryDirectory(prefix='coderim-scan-merge-') as temporary:
         subprocess.run(cmd, check=True, env=env)
         binaries[name] = out / 'bin/MergeComparison/release/CodeRim.Core.Tests.dll'
 
-    def run(side, mode, fixture, database):
-        return json.loads(subprocess.check_output(['dotnet', binaries[side], mode, fixture, database], env=env))
+    def run(side, mode, fixture, database, *arguments):
+        return json.loads(subprocess.check_output(['dotnet', binaries[side], mode, fixture, database, *arguments], env=env))
 
     for mode in ['revision', 'scan']:
         outputs = {side: run(side, mode, work / ('sources-' + side), work / (side + '.sqlite')) for side in binaries}
@@ -60,4 +60,10 @@ with tempfile.TemporaryDirectory(prefix='coderim-scan-merge-') as temporary:
                                              if row['provider'] == provider and (row['i'] == 0 if phase == 'first' else row['i'] >= 3))
                     for field in ('elapsed', 'bytes')}
             for phase in ['first', 'cached']} for provider in ['codex', 'claude']} for side in samples}
+    proof['heapTrials'] = {side: [] for side in binaries}
+    for i, order in enumerate([('public', 'candidate'), ('candidate', 'public'), ('public', 'candidate')]):
+        for side in order:
+            rows = run(side, 'heap', work / f'heap-{i}-{side}', work / 'unused.sqlite', '8192')
+            assert [r['initial'] for r in rows] == [8192,8192] and all(len(r['samples']) == 6 for r in rows)
+            proof['heapTrials'][side].append(rows)
 args.output.write_text(json.dumps(proof, indent=2) + '\n', encoding='utf-8')
