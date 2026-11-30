@@ -74,7 +74,7 @@ mod artwork {
     #[unsafe(no_mangle)]
     pub extern "C" fn cr_glyph_contour(glyph: u8, contour: u16) -> Contour {
         let empty = Contour {
-            points: std::ptr::null(),
+            points: core::ptr::null(),
             count: 0,
         };
         if usize::from(glyph) >= MARK_COUNT {
