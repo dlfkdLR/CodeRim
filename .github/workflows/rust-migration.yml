@@ -318,6 +318,7 @@ jobs:
           path: |
             windows-${{ matrix.arch }}-notch-outline.json
             windows-${{ matrix.arch }}-provider-ring.json
+            windows-${{ matrix.arch }}-provider-ring-frames
           if-no-files-found: error
       - name: Compare Windows durable event writes across release and migration builds
         run: |

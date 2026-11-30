@@ -54,9 +54,12 @@ def main():
             hosts[side] = next((out / "bin/Probe").rglob("Probe.dll"))
         for sample in range(5):
             for side in list(hosts) if sample % 2 == 0 else list(reversed(hosts)):
-                result = json.loads(
-                    subprocess.check_output(["dotnet", hosts[side]], env=env)
-                )
+                command = ["dotnet", hosts[side]]
+                if sample == 0:
+                    capture = args.output.parent / (args.output.stem + "-frames") / side
+                    capture.mkdir(parents=True, exist_ok=True)
+                    command.append(capture)
+                result = json.loads(subprocess.check_output(command, env=env))
                 actual = result["results"]
                 if observations is None:
                     observations = actual

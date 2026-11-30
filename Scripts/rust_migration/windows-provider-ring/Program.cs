@@ -21,7 +21,7 @@ internal static class Program
     private static readonly MethodInfo Render = Ring.GetMethod("OnRender", BindingFlags.Instance | BindingFlags.NonPublic)!;
 
     [STAThread]
-    private static void Main()
+    private static void Main(string[] args)
     {
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
         Application.ResourceAssembly = typeof(CodeRim.Windows.App).Assembly;
@@ -57,6 +57,12 @@ internal static class Program
                 var pixels = new byte[width * height * 4];
                 bitmap.CopyPixels(pixels, width * 4, 0);
                 results.Add(new { theme, used, state, scale, label, rgba = Convert.ToHexString(SHA256.HashData(pixels)) });
+                if (args.Length == 1 && scale == 2 && (theme, used, state) is ("Fixed", 12.5, 2) or ("Ocean", 99.99, 1) or ("Spectrum", 50, 3))
+                {
+                    var png = new PngBitmapEncoder(); png.Frames.Add(BitmapFrame.Create(bitmap));
+                    using var target = System.IO.File.Create(System.IO.Path.Combine(args[0], theme + ".png"));
+                    png.Save(target);
+                }
             }
         }
         var samples = new Dictionary<string, object>();
