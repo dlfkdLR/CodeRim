@@ -1,0 +1,1855 @@
+{
+  "platform": "GitHub hosted native Windows 2025 x64 and Windows 11 ARM64; matching official release sources and optimized candidate with Rust DLL",
+  "turnRecords": {
+    "run": 46357161351,
+    "sha": "538c7fd827c15b5d9390f6bf5a71d8eb8c2a04c9",
+    "receiptSha256": "09a183bc90fb86745f24e7ae19af81b14c3f4f362a1a619c397d34c9ebc5a7e7",
+    "architectures": {
+      "x64": {
+        "archive": {
+          "id": 15348724227,
+          "name": "windows-x64-turn-records",
+          "digest": "sha256:2914970bc6d43557406238bae69de3b0e5a060f20825a665eae25fab6ca44f8e",
+          "size_in_bytes": 12873
+        },
+        "sources": {
+          "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+          "previous": "22895f0c09f21be105d6b637ef05d428f704cec2",
+          "candidate": "538c7fd827c15b5d9390f6bf5a71d8eb8c2a04c9"
+        },
+        "rawSha256": "6a3f79afbbfad687d546dee2a7035197c47ca7c14bc846916fb23620a21c450f",
+        "cases": {
+          "compat": {
+            "processesPerSide": 1,
+            "lines": 990,
+            "returned": 1980,
+            "fileStates": 18,
+            "fileReads": 0,
+            "digest": "f454c10fca300fefc20fb9c45bbc5f6d0735874b25634c7ee8a7705e8a16e561"
+          },
+          "typical": {
+            "processesPerSide": 6,
+            "lines": 1300,
+            "returned": 2600,
+            "fileStates": 0,
+            "fileReads": 0,
+            "digest": "3c0b5d8aa0eaebbe042f1e273d4aae95b72fa99fbd3d0231a3fb69b5c8561958"
+          },
+          "real-files": {
+            "processesPerSide": 12,
+            "lines": 0,
+            "returned": 0,
+            "fileStates": 0,
+            "fileReads": 40,
+            "digest": "4d0a104d53c3e83ac33a0a0bf9187379061c7003bc6af31864f926717e1ae560"
+          }
+        },
+        "fingerprints": null,
+        "medians": {
+          "public": {
+            "directWarmUs": 6741.8,
+            "directWarmAllocated": 631016.0,
+            "realFiles": {
+              "claude/135/first": {
+                "us": 27451.300000000003,
+                "allocated": 155520.0,
+                "n": 12
+              },
+              "claude/135/unchanged": {
+                "us": 126.15,
+                "allocated": 71256.0,
+                "n": 48
+              },
+              "claude/135/append": {
+                "us": 167.45,
+                "allocated": 137664.0,
+                "n": 60
+              },
+              "claude/81498/first": {
+                "us": 305.55,
+                "allocated": 203112.0,
+                "n": 12
+              },
+              "claude/81498/unchanged": {
+                "us": 133.85,
+                "allocated": 67152.0,
+                "n": 48
+              },
+              "claude/81498/append": {
+                "us": 271.35,
+                "allocated": 137680.0,
+                "n": 60
+              },
+              "codex/212/first": {
+                "us": 3352.05,
+                "allocated": 269848.0,
+                "n": 12
+              },
+              "codex/212/unchanged": {
+                "us": 143.10000000000002,
+                "allocated": 71520.0,
+                "n": 48
+              },
+              "codex/212/append": {
+                "us": 186.35,
+                "allocated": 204168.0,
+                "n": 60
+              },
+              "codex/81575/first": {
+                "us": 372.15,
+                "allocated": 269880.0,
+                "n": 12
+              },
+              "codex/81575/unchanged": {
+                "us": 133.15,
+                "allocated": 67416.0,
+                "n": 48
+              },
+              "codex/81575/append": {
+                "us": 310.4,
+                "allocated": 204192.0,
+                "n": 60
+              }
+            }
+          },
+          "previous": {
+            "directWarmUs": 6504.4,
+            "directWarmAllocated": 464616.0,
+            "realFiles": {
+              "claude/135/first": {
+                "us": 27749.25,
+                "allocated": 155360.0,
+                "n": 12
+              },
+              "claude/135/unchanged": {
+                "us": 125.80000000000001,
+                "allocated": 71256.0,
+                "n": 48
+              },
+              "claude/135/append": {
+                "us": 177.14999999999998,
+                "allocated": 137472.0,
+                "n": 60
+              },
+              "claude/81498/first": {
+                "us": 295.45,
+                "allocated": 133368.0,
+                "n": 12
+              },
+              "claude/81498/unchanged": {
+                "us": 138.75,
+                "allocated": 67152.0,
+                "n": 48
+              },
+              "claude/81498/append": {
+                "us": 275.8,
+                "allocated": 137488.0,
+                "n": 60
+              },
+              "codex/212/first": {
+                "us": 3555.15,
+                "allocated": 138640.0,
+                "n": 12
+              },
+              "codex/212/unchanged": {
+                "us": 97.4,
+                "allocated": 71520.0,
+                "n": 48
+              },
+              "codex/212/append": {
+                "us": 157.60000000000002,
+                "allocated": 138928.0,
+                "n": 60
+              },
+              "codex/81575/first": {
+                "us": 1784.1,
+                "allocated": 201064.0,
+                "n": 12
+              },
+              "codex/81575/unchanged": {
+                "us": 158.1,
+                "allocated": 67416.0,
+                "n": 48
+              },
+              "codex/81575/append": {
+                "us": 298.75,
+                "allocated": 138464.0,
+                "n": 60
+              }
+            }
+          },
+          "candidate": {
+            "directWarmUs": 1305.25,
+            "directWarmAllocated": 40.0,
+            "realFiles": {
+              "claude/135/first": {
+                "us": 27520.45,
+                "allocated": 155360.0,
+                "n": 12
+              },
+              "claude/135/unchanged": {
+                "us": 124.75,
+                "allocated": 71256.0,
+                "n": 48
+              },
+              "claude/135/append": {
+                "us": 166.65,
+                "allocated": 137248.0,
+                "n": 60
+              },
+              "claude/81498/first": {
+                "us": 297.3,
+                "allocated": 133144.0,
+                "n": 12
+              },
+              "claude/81498/unchanged": {
+                "us": 145.25,
+                "allocated": 67152.0,
+                "n": 48
+              },
+              "claude/81498/append": {
+                "us": 271.2,
+                "allocated": 137264.0,
+                "n": 60
+              },
+              "codex/212/first": {
+                "us": 3564.45,
+                "allocated": 138408.0,
+                "n": 12
+              },
+              "codex/212/unchanged": {
+                "us": 105.25,
+                "allocated": 71520.0,
+                "n": 48
+              },
+              "codex/212/append": {
+                "us": 160.3,
+                "allocated": 138696.0,
+                "n": 60
+              },
+              "codex/81575/first": {
+                "us": 1787.25,
+                "allocated": 200832.0,
+                "n": 12
+              },
+              "codex/81575/unchanged": {
+                "us": 152.95,
+                "allocated": 67416.0,
+                "n": 48
+              },
+              "codex/81575/append": {
+                "us": 295.6,
+                "allocated": 138232.0,
+                "n": 60
+              }
+            }
+          }
+        }
+      },
+      "arm64": {
+        "archive": {
+          "id": 15348689409,
+          "name": "windows-arm64-turn-records",
+          "digest": "sha256:b640695b61fd2d544a85cef0ca9edd159c50fbe60b09b48a93805c306df69332",
+          "size_in_bytes": 13210
+        },
+        "sources": {
+          "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+          "previous": "22895f0c09f21be105d6b637ef05d428f704cec2",
+          "candidate": "538c7fd827c15b5d9390f6bf5a71d8eb8c2a04c9"
+        },
+        "rawSha256": "4a393e55155d8acd90f6575724b347d6f222a7892ee8b98e5f5640df443a8b5e",
+        "cases": {
+          "compat": {
+            "processesPerSide": 1,
+            "lines": 990,
+            "returned": 1980,
+            "fileStates": 18,
+            "fileReads": 0,
+            "digest": "44976ee1e8ae1039cfc11d54346eef8e7d0e9dc76e3831ac5198493cccb218f3"
+          },
+          "typical": {
+            "processesPerSide": 6,
+            "lines": 1300,
+            "returned": 2600,
+            "fileStates": 0,
+            "fileReads": 0,
+            "digest": "a072408e341efde54b7702fb1a65e5606a7d480ae08a64627f0e0086a042442f"
+          },
+          "real-files": {
+            "processesPerSide": 12,
+            "lines": 0,
+            "returned": 0,
+            "fileStates": 0,
+            "fileReads": 40,
+            "digest": "e345f1729891f76ae6dde1f7a8ca9c46fac65daaf8bd11291c0238e40cce8774"
+          }
+        },
+        "fingerprints": null,
+        "medians": {
+          "public": {
+            "directWarmUs": 6025.5,
+            "directWarmAllocated": 631016.0,
+            "realFiles": {
+              "claude/135/first": {
+                "us": 32666.9,
+                "allocated": 156280.0,
+                "n": 12
+              },
+              "claude/135/unchanged": {
+                "us": 242.25,
+                "allocated": 71256.0,
+                "n": 48
+              },
+              "claude/135/append": {
+                "us": 298.55,
+                "allocated": 137664.0,
+                "n": 60
+              },
+              "claude/81498/first": {
+                "us": 426.45,
+                "allocated": 203112.0,
+                "n": 12
+              },
+              "claude/81498/unchanged": {
+                "us": 241.15,
+                "allocated": 67152.0,
+                "n": 48
+              },
+              "claude/81498/append": {
+                "us": 382.2,
+                "allocated": 137680.0,
+                "n": 60
+              },
+              "codex/212/first": {
+                "us": 3966.6499999999996,
+                "allocated": 269848.0,
+                "n": 12
+              },
+              "codex/212/unchanged": {
+                "us": 211.1,
+                "allocated": 71520.0,
+                "n": 48
+              },
+              "codex/212/append": {
+                "us": 341.75,
+                "allocated": 204168.0,
+                "n": 60
+              },
+              "codex/81575/first": {
+                "us": 535.3,
+                "allocated": 269880.0,
+                "n": 12
+              },
+              "codex/81575/unchanged": {
+                "us": 268.7,
+                "allocated": 67416.0,
+                "n": 48
+              },
+              "codex/81575/append": {
+                "us": 503.15,
+                "allocated": 204192.0,
+                "n": 60
+              }
+            }
+          },
+          "previous": {
+            "directWarmUs": 5714.15,
+            "directWarmAllocated": 464616.0,
+            "realFiles": {
+              "claude/135/first": {
+                "us": 31814.15,
+                "allocated": 156120.0,
+                "n": 12
+              },
+              "claude/135/unchanged": {
+                "us": 238.1,
+                "allocated": 71256.0,
+                "n": 48
+              },
+              "claude/135/append": {
+                "us": 334.4,
+                "allocated": 137472.0,
+                "n": 60
+              },
+              "claude/81498/first": {
+                "us": 458.15,
+                "allocated": 133368.0,
+                "n": 12
+              },
+              "claude/81498/unchanged": {
+                "us": 234.05,
+                "allocated": 67152.0,
+                "n": 48
+              },
+              "claude/81498/append": {
+                "us": 391.54999999999995,
+                "allocated": 137488.0,
+                "n": 60
+              },
+              "codex/212/first": {
+                "us": 4178.1,
+                "allocated": 138640.0,
+                "n": 12
+              },
+              "codex/212/unchanged": {
+                "us": 193.2,
+                "allocated": 71520.0,
+                "n": 48
+              },
+              "codex/212/append": {
+                "us": 327.70000000000005,
+                "allocated": 138928.0,
+                "n": 60
+              },
+              "codex/81575/first": {
+                "us": 2310.1000000000004,
+                "allocated": 201064.0,
+                "n": 12
+              },
+              "codex/81575/unchanged": {
+                "us": 280.95,
+                "allocated": 67416.0,
+                "n": 48
+              },
+              "codex/81575/append": {
+                "us": 488.15,
+                "allocated": 138464.0,
+                "n": 60
+              }
+            }
+          },
+          "candidate": {
+            "directWarmUs": 1430.1999999999998,
+            "directWarmAllocated": 40.0,
+            "realFiles": {
+              "claude/135/first": {
+                "us": 32328.8,
+                "allocated": 156120.0,
+                "n": 12
+              },
+              "claude/135/unchanged": {
+                "us": 242.45,
+                "allocated": 71256.0,
+                "n": 48
+              },
+              "claude/135/append": {
+                "us": 351.4,
+                "allocated": 137248.0,
+                "n": 60
+              },
+              "claude/81498/first": {
+                "us": 441.1,
+                "allocated": 133144.0,
+                "n": 12
+              },
+              "claude/81498/unchanged": {
+                "us": 241.25,
+                "allocated": 67152.0,
+                "n": 48
+              },
+              "claude/81498/append": {
+                "us": 386.75,
+                "allocated": 137264.0,
+                "n": 60
+              },
+              "codex/212/first": {
+                "us": 4287.05,
+                "allocated": 138408.0,
+                "n": 12
+              },
+              "codex/212/unchanged": {
+                "us": 195.0,
+                "allocated": 71520.0,
+                "n": 48
+              },
+              "codex/212/append": {
+                "us": 323.54999999999995,
+                "allocated": 138696.0,
+                "n": 60
+              },
+              "codex/81575/first": {
+                "us": 2343.2,
+                "allocated": 200832.0,
+                "n": 12
+              },
+              "codex/81575/unchanged": {
+                "us": 283.05,
+                "allocated": 67416.0,
+                "n": 48
+              },
+              "codex/81575/append": {
+                "us": 510.35,
+                "allocated": 138232.0,
+                "n": 60
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "fingerprints": {
+    "run": 46360278265,
+    "sha": "0190e30350a632f1700fee27aedc9ab0d1f85b38",
+    "receiptSha256": "00c22ee33351ce4c59ef1998c123632a9e42cf2f83055feffba5e98d7c96e365",
+    "architectures": {
+      "x64": {
+        "archive": {
+          "id": 15349908908,
+          "name": "windows-x64-turn-records",
+          "digest": "sha256:3ff79275fc0f2e8f0b8c5e2480c4577bcdd2e714802ca4a500b8690212ca2bb4",
+          "size_in_bytes": 13606
+        },
+        "sources": {
+          "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+          "previous": "538c7fd827c15b5d9390f6bf5a71d8eb8c2a04c9",
+          "candidate": "0190e30350a632f1700fee27aedc9ab0d1f85b38"
+        },
+        "rawSha256": "96e140b9cde25c6f8b073ee1ad950b85b832f1d8f2b3cccd4724d94310bf5325",
+        "cases": {
+          "compat": {
+            "processesPerSide": 1,
+            "lines": 990,
+            "returned": 1980,
+            "fileStates": 18,
+            "fileReads": 0,
+            "digest": "71b3777c01fd3e136c8c4eb4ba30a76d78a0a9ef2bf0b89794691f44d5e3eade"
+          },
+          "typical": {
+            "processesPerSide": 6,
+            "lines": 1300,
+            "returned": 2600,
+            "fileStates": 0,
+            "fileReads": 0,
+            "digest": "7c885cb0b470efc05a78181444e7b803551274eb532e00ade11d4714fe171f5e"
+          },
+          "real-files": {
+            "processesPerSide": 12,
+            "lines": 0,
+            "returned": 0,
+            "fileStates": 0,
+            "fileReads": 40,
+            "digest": "a04a490cec8a00bf6edc0391ba9a76f4b8cc1c021793741ce2858acda5945d5f"
+          }
+        },
+        "fingerprints": {
+          "public": {
+            "entries": 108,
+            "outcomes": [
+              "truncated",
+              "closed",
+              "cancelled-65536",
+              "cancelled-103",
+              "cancelled-65000",
+              "cancelled-65536",
+              "cancelled-65536"
+            ],
+            "loaded": false,
+            "digest": "BA1B6742FF20E498DEDFCA5F467E197B30E157EB89931DB28E43AAD465D43BC9",
+            "costs": [
+              {
+                "length": 119,
+                "prefix": 0,
+                "elapsedUs": 12.73125,
+                "allocated": 66140
+              },
+              {
+                "length": 119,
+                "prefix": 100,
+                "elapsedUs": 16.6875,
+                "allocated": 66140
+              },
+              {
+                "length": 119,
+                "prefix": 119,
+                "elapsedUs": 25.825,
+                "allocated": 66228
+              },
+              {
+                "length": 2048,
+                "prefix": 0,
+                "elapsedUs": 27.0375,
+                "allocated": 66140
+              },
+              {
+                "length": 2048,
+                "prefix": 2029,
+                "elapsedUs": 15.19375,
+                "allocated": 66140
+              },
+              {
+                "length": 2048,
+                "prefix": 2048,
+                "elapsedUs": 15.25,
+                "allocated": 66228
+              },
+              {
+                "length": 32768,
+                "prefix": 0,
+                "elapsedUs": 33.99375,
+                "allocated": 65882
+              },
+              {
+                "length": 32768,
+                "prefix": 32749,
+                "elapsedUs": 73.63125,
+                "allocated": 66154
+              },
+              {
+                "length": 32768,
+                "prefix": 32768,
+                "elapsedUs": 23.7875,
+                "allocated": 65970
+              },
+              {
+                "length": 65536,
+                "prefix": 0,
+                "elapsedUs": 77.20625,
+                "allocated": 65882
+              },
+              {
+                "length": 65536,
+                "prefix": 65517,
+                "elapsedUs": 43.66875,
+                "allocated": 66140
+              },
+              {
+                "length": 65536,
+                "prefix": 65536,
+                "elapsedUs": 45.7625,
+                "allocated": 65970
+              },
+              {
+                "length": 65537,
+                "prefix": 0,
+                "elapsedUs": 43.34375,
+                "allocated": 66140
+              },
+              {
+                "length": 65537,
+                "prefix": 65518,
+                "elapsedUs": 45.21875,
+                "allocated": 66140
+              },
+              {
+                "length": 65537,
+                "prefix": 65537,
+                "elapsedUs": 44.94375,
+                "allocated": 66228
+              },
+              {
+                "length": 262144,
+                "prefix": 0,
+                "elapsedUs": 164.5875,
+                "allocated": 65882
+              },
+              {
+                "length": 262144,
+                "prefix": 262125,
+                "elapsedUs": 165.4875,
+                "allocated": 66140
+              },
+              {
+                "length": 262144,
+                "prefix": 262144,
+                "elapsedUs": 161.21875,
+                "allocated": 65970
+              },
+              {
+                "length": 1048887,
+                "prefix": 0,
+                "elapsedUs": 646.20625,
+                "allocated": 66140
+              },
+              {
+                "length": 1048887,
+                "prefix": 1048868,
+                "elapsedUs": 638.1625,
+                "allocated": 66140
+              },
+              {
+                "length": 1048887,
+                "prefix": 1048887,
+                "elapsedUs": 674.36875,
+                "allocated": 66228
+              }
+            ]
+          },
+          "previous": {
+            "entries": 108,
+            "outcomes": [
+              "truncated",
+              "closed",
+              "cancelled-65536",
+              "cancelled-103",
+              "cancelled-65000",
+              "cancelled-65536",
+              "cancelled-65536"
+            ],
+            "loaded": true,
+            "digest": "BA1B6742FF20E498DEDFCA5F467E197B30E157EB89931DB28E43AAD465D43BC9",
+            "costs": [
+              {
+                "length": 119,
+                "prefix": 0,
+                "elapsedUs": 12.68125,
+                "allocated": 66140
+              },
+              {
+                "length": 119,
+                "prefix": 100,
+                "elapsedUs": 14.30625,
+                "allocated": 66140
+              },
+              {
+                "length": 119,
+                "prefix": 119,
+                "elapsedUs": 25.61875,
+                "allocated": 66228
+              },
+              {
+                "length": 2048,
+                "prefix": 0,
+                "elapsedUs": 28.10625,
+                "allocated": 66140
+              },
+              {
+                "length": 2048,
+                "prefix": 2029,
+                "elapsedUs": 16.25,
+                "allocated": 66140
+              },
+              {
+                "length": 2048,
+                "prefix": 2048,
+                "elapsedUs": 14.81875,
+                "allocated": 66228
+              },
+              {
+                "length": 32768,
+                "prefix": 0,
+                "elapsedUs": 32.05625,
+                "allocated": 65882
+              },
+              {
+                "length": 32768,
+                "prefix": 32749,
+                "elapsedUs": 75.83125,
+                "allocated": 66154
+              },
+              {
+                "length": 32768,
+                "prefix": 32768,
+                "elapsedUs": 23.575,
+                "allocated": 65970
+              },
+              {
+                "length": 65536,
+                "prefix": 0,
+                "elapsedUs": 41.90625,
+                "allocated": 65882
+              },
+              {
+                "length": 65536,
+                "prefix": 65517,
+                "elapsedUs": 44.85625,
+                "allocated": 66140
+              },
+              {
+                "length": 65536,
+                "prefix": 65536,
+                "elapsedUs": 43.60625,
+                "allocated": 65970
+              },
+              {
+                "length": 65537,
+                "prefix": 0,
+                "elapsedUs": 43.1625,
+                "allocated": 66140
+              },
+              {
+                "length": 65537,
+                "prefix": 65518,
+                "elapsedUs": 44.93125,
+                "allocated": 66140
+              },
+              {
+                "length": 65537,
+                "prefix": 65537,
+                "elapsedUs": 43.2375,
+                "allocated": 66228
+              },
+              {
+                "length": 262144,
+                "prefix": 0,
+                "elapsedUs": 159.78125,
+                "allocated": 65882
+              },
+              {
+                "length": 262144,
+                "prefix": 262125,
+                "elapsedUs": 162.375,
+                "allocated": 66140
+              },
+              {
+                "length": 262144,
+                "prefix": 262144,
+                "elapsedUs": 160.24375,
+                "allocated": 65970
+              },
+              {
+                "length": 1048887,
+                "prefix": 0,
+                "elapsedUs": 640.325,
+                "allocated": 66140
+              },
+              {
+                "length": 1048887,
+                "prefix": 1048868,
+                "elapsedUs": 635.19375,
+                "allocated": 66140
+              },
+              {
+                "length": 1048887,
+                "prefix": 1048887,
+                "elapsedUs": 639.23125,
+                "allocated": 66228
+              }
+            ]
+          },
+          "candidate": {
+            "entries": 108,
+            "outcomes": [
+              "truncated",
+              "closed",
+              "cancelled-65536",
+              "cancelled-103",
+              "cancelled-65000",
+              "cancelled-65536",
+              "cancelled-65536"
+            ],
+            "loaded": true,
+            "digest": "BA1B6742FF20E498DEDFCA5F467E197B30E157EB89931DB28E43AAD465D43BC9",
+            "costs": [
+              {
+                "length": 119,
+                "prefix": 0,
+                "elapsedUs": 1.375,
+                "allocated": 316
+              },
+              {
+                "length": 119,
+                "prefix": 100,
+                "elapsedUs": 4.7625,
+                "allocated": 540
+              },
+              {
+                "length": 119,
+                "prefix": 119,
+                "elapsedUs": 0.69375,
+                "allocated": 316
+              },
+              {
+                "length": 2048,
+                "prefix": 0,
+                "elapsedUs": 2.11875,
+                "allocated": 316
+              },
+              {
+                "length": 2048,
+                "prefix": 2029,
+                "elapsedUs": 2.7375,
+                "allocated": 540
+              },
+              {
+                "length": 2048,
+                "prefix": 2048,
+                "elapsedUs": 1.70625,
+                "allocated": 316
+              },
+              {
+                "length": 32768,
+                "prefix": 0,
+                "elapsedUs": 20.9125,
+                "allocated": 58
+              },
+              {
+                "length": 32768,
+                "prefix": 32749,
+                "elapsedUs": 23.25,
+                "allocated": 540
+              },
+              {
+                "length": 32768,
+                "prefix": 32768,
+                "elapsedUs": 20.76875,
+                "allocated": 58
+              },
+              {
+                "length": 65536,
+                "prefix": 0,
+                "elapsedUs": 39.66875,
+                "allocated": 58
+              },
+              {
+                "length": 65536,
+                "prefix": 65517,
+                "elapsedUs": 43.96875,
+                "allocated": 540
+              },
+              {
+                "length": 65536,
+                "prefix": 65536,
+                "elapsedUs": 39.70625,
+                "allocated": 58
+              },
+              {
+                "length": 65537,
+                "prefix": 0,
+                "elapsedUs": 41.78125,
+                "allocated": 452
+              },
+              {
+                "length": 65537,
+                "prefix": 65518,
+                "elapsedUs": 43.1125,
+                "allocated": 540
+              },
+              {
+                "length": 65537,
+                "prefix": 65537,
+                "elapsedUs": 41.7125,
+                "allocated": 452
+              },
+              {
+                "length": 262144,
+                "prefix": 0,
+                "elapsedUs": 159.475,
+                "allocated": 194
+              },
+              {
+                "length": 262144,
+                "prefix": 262125,
+                "elapsedUs": 160.04375,
+                "allocated": 540
+              },
+              {
+                "length": 262144,
+                "prefix": 262144,
+                "elapsedUs": 157.7,
+                "allocated": 194
+              },
+              {
+                "length": 1048887,
+                "prefix": 0,
+                "elapsedUs": 634.4375,
+                "allocated": 452
+              },
+              {
+                "length": 1048887,
+                "prefix": 1048868,
+                "elapsedUs": 635.7875,
+                "allocated": 540
+              },
+              {
+                "length": 1048887,
+                "prefix": 1048887,
+                "elapsedUs": 633.81875,
+                "allocated": 452
+              }
+            ]
+          }
+        },
+        "medians": {
+          "public": {
+            "directWarmUs": 6793.25,
+            "directWarmAllocated": 631016.0,
+            "realFiles": {
+              "claude/135/first": {
+                "us": 28464.6,
+                "allocated": 155520.0,
+                "n": 12
+              },
+              "claude/135/unchanged": {
+                "us": 130.25,
+                "allocated": 71256.0,
+                "n": 48
+              },
+              "claude/135/append": {
+                "us": 166.89999999999998,
+                "allocated": 137664.0,
+                "n": 60
+              },
+              "claude/81498/first": {
+                "us": 311.65,
+                "allocated": 203112.0,
+                "n": 12
+              },
+              "claude/81498/unchanged": {
+                "us": 134.7,
+                "allocated": 67152.0,
+                "n": 48
+              },
+              "claude/81498/append": {
+                "us": 272.15,
+                "allocated": 137680.0,
+                "n": 60
+              },
+              "codex/212/first": {
+                "us": 3464.05,
+                "allocated": 269848.0,
+                "n": 12
+              },
+              "codex/212/unchanged": {
+                "us": 149.95,
+                "allocated": 71520.0,
+                "n": 48
+              },
+              "codex/212/append": {
+                "us": 173.35000000000002,
+                "allocated": 204168.0,
+                "n": 60
+              },
+              "codex/81575/first": {
+                "us": 377.75,
+                "allocated": 269880.0,
+                "n": 12
+              },
+              "codex/81575/unchanged": {
+                "us": 133.8,
+                "allocated": 67416.0,
+                "n": 48
+              },
+              "codex/81575/append": {
+                "us": 315.45,
+                "allocated": 204192.0,
+                "n": 60
+              }
+            }
+          },
+          "previous": {
+            "directWarmUs": 1276.0,
+            "directWarmAllocated": 40.0,
+            "realFiles": {
+              "claude/135/first": {
+                "us": 28234.9,
+                "allocated": 155360.0,
+                "n": 12
+              },
+              "claude/135/unchanged": {
+                "us": 129.14999999999998,
+                "allocated": 71256.0,
+                "n": 48
+              },
+              "claude/135/append": {
+                "us": 168.64999999999998,
+                "allocated": 137248.0,
+                "n": 60
+              },
+              "claude/81498/first": {
+                "us": 283.54999999999995,
+                "allocated": 133144.0,
+                "n": 12
+              },
+              "claude/81498/unchanged": {
+                "us": 137.55,
+                "allocated": 67152.0,
+                "n": 48
+              },
+              "claude/81498/append": {
+                "us": 264.55,
+                "allocated": 137264.0,
+                "n": 60
+              },
+              "codex/212/first": {
+                "us": 3660.0,
+                "allocated": 138408.0,
+                "n": 12
+              },
+              "codex/212/unchanged": {
+                "us": 97.1,
+                "allocated": 71520.0,
+                "n": 48
+              },
+              "codex/212/append": {
+                "us": 157.25,
+                "allocated": 138696.0,
+                "n": 60
+              },
+              "codex/81575/first": {
+                "us": 1802.9499999999998,
+                "allocated": 200832.0,
+                "n": 12
+              },
+              "codex/81575/unchanged": {
+                "us": 160.05,
+                "allocated": 67416.0,
+                "n": 48
+              },
+              "codex/81575/append": {
+                "us": 296.35,
+                "allocated": 138232.0,
+                "n": 60
+              }
+            }
+          },
+          "candidate": {
+            "directWarmUs": 1277.25,
+            "directWarmAllocated": 40.0,
+            "realFiles": {
+              "claude/135/first": {
+                "us": 24202.300000000003,
+                "allocated": 21504.0,
+                "n": 12
+              },
+              "claude/135/unchanged": {
+                "us": 84.30000000000001,
+                "allocated": 5344.0,
+                "n": 48
+              },
+              "claude/135/append": {
+                "us": 119.15,
+                "allocated": 5824.0,
+                "n": 60
+              },
+              "claude/81498/first": {
+                "us": 277.0,
+                "allocated": 67328.0,
+                "n": 12
+              },
+              "claude/81498/unchanged": {
+                "us": 115.5,
+                "allocated": 1376.0,
+                "n": 48
+              },
+              "claude/81498/append": {
+                "us": 218.35000000000002,
+                "allocated": 5976.0,
+                "n": 60
+              },
+              "codex/212/first": {
+                "us": 3580.5,
+                "allocated": 6760.0,
+                "n": 12
+              },
+              "codex/212/unchanged": {
+                "us": 80.8,
+                "allocated": 5608.0,
+                "n": 48
+              },
+              "codex/212/append": {
+                "us": 128.7,
+                "allocated": 7272.0,
+                "n": 60
+              },
+              "codex/81575/first": {
+                "us": 1717.15,
+                "allocated": 3896.0,
+                "n": 12
+              },
+              "codex/81575/unchanged": {
+                "us": 120.05000000000001,
+                "allocated": 1640.0,
+                "n": 48
+              },
+              "codex/81575/append": {
+                "us": 242.3,
+                "allocated": 6944.0,
+                "n": 60
+              }
+            }
+          }
+        }
+      },
+      "arm64": {
+        "archive": {
+          "id": 15350114281,
+          "name": "windows-arm64-turn-records",
+          "digest": "sha256:7980822e3d74f3698736736e9c6b69db54a7f28ab681b68e5329f82abf7666c3",
+          "size_in_bytes": 14047
+        },
+        "sources": {
+          "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+          "previous": "538c7fd827c15b5d9390f6bf5a71d8eb8c2a04c9",
+          "candidate": "0190e30350a632f1700fee27aedc9ab0d1f85b38"
+        },
+        "rawSha256": "9898ddeebccd841f1c0856bb0c254efdbcba5436c4f61c8312b5c17c0dfe2cc8",
+        "cases": {
+          "compat": {
+            "processesPerSide": 1,
+            "lines": 990,
+            "returned": 1980,
+            "fileStates": 18,
+            "fileReads": 0,
+            "digest": "caa9040118545ddd7462a5ee21356e8642cf8805d69505d74de890cd8fa6c4bb"
+          },
+          "typical": {
+            "processesPerSide": 6,
+            "lines": 1300,
+            "returned": 2600,
+            "fileStates": 0,
+            "fileReads": 0,
+            "digest": "17df2083fe42077eb76d84f2f76810cecd72acb837c68e2224842f7a9ac40cb0"
+          },
+          "real-files": {
+            "processesPerSide": 12,
+            "lines": 0,
+            "returned": 0,
+            "fileStates": 0,
+            "fileReads": 40,
+            "digest": "d16e35699c79f44fb13040dfacd8e4273fe9b075e1b5a52b066f5cbcadcfe74c"
+          }
+        },
+        "fingerprints": {
+          "public": {
+            "entries": 108,
+            "outcomes": [
+              "truncated",
+              "closed",
+              "cancelled-65536",
+              "cancelled-103",
+              "cancelled-65000",
+              "cancelled-65536",
+              "cancelled-65536"
+            ],
+            "loaded": false,
+            "digest": "BA1B6742FF20E498DEDFCA5F467E197B30E157EB89931DB28E43AAD465D43BC9",
+            "costs": [
+              {
+                "length": 119,
+                "prefix": 0,
+                "elapsedUs": 7.5125,
+                "allocated": 66140
+              },
+              {
+                "length": 119,
+                "prefix": 100,
+                "elapsedUs": 28.0375,
+                "allocated": 66154
+              },
+              {
+                "length": 119,
+                "prefix": 119,
+                "elapsedUs": 6.94375,
+                "allocated": 66228
+              },
+              {
+                "length": 2048,
+                "prefix": 0,
+                "elapsedUs": 12.54375,
+                "allocated": 66154
+              },
+              {
+                "length": 2048,
+                "prefix": 2029,
+                "elapsedUs": 7.45,
+                "allocated": 66140
+              },
+              {
+                "length": 2048,
+                "prefix": 2048,
+                "elapsedUs": 12.3875,
+                "allocated": 66242
+              },
+              {
+                "length": 32768,
+                "prefix": 0,
+                "elapsedUs": 34.94375,
+                "allocated": 65882
+              },
+              {
+                "length": 32768,
+                "prefix": 32749,
+                "elapsedUs": 49.80625,
+                "allocated": 66154
+              },
+              {
+                "length": 32768,
+                "prefix": 32768,
+                "elapsedUs": 35.98125,
+                "allocated": 65970
+              },
+              {
+                "length": 65536,
+                "prefix": 0,
+                "elapsedUs": 62.73125,
+                "allocated": 65896
+              },
+              {
+                "length": 65536,
+                "prefix": 65517,
+                "elapsedUs": 63.11875,
+                "allocated": 66140
+              },
+              {
+                "length": 65536,
+                "prefix": 65536,
+                "elapsedUs": 64.5625,
+                "allocated": 65984
+              },
+              {
+                "length": 65537,
+                "prefix": 0,
+                "elapsedUs": 60.28125,
+                "allocated": 66140
+              },
+              {
+                "length": 65537,
+                "prefix": 65518,
+                "elapsedUs": 71.98125,
+                "allocated": 66154
+              },
+              {
+                "length": 65537,
+                "prefix": 65537,
+                "elapsedUs": 62.20625,
+                "allocated": 66228
+              },
+              {
+                "length": 262144,
+                "prefix": 0,
+                "elapsedUs": 207.55,
+                "allocated": 65896
+              },
+              {
+                "length": 262144,
+                "prefix": 262125,
+                "elapsedUs": 212.64375,
+                "allocated": 66140
+              },
+              {
+                "length": 262144,
+                "prefix": 262144,
+                "elapsedUs": 218.78125,
+                "allocated": 65984
+              },
+              {
+                "length": 1048887,
+                "prefix": 0,
+                "elapsedUs": 779.44375,
+                "allocated": 66140
+              },
+              {
+                "length": 1048887,
+                "prefix": 1048868,
+                "elapsedUs": 786.0125,
+                "allocated": 66154
+              },
+              {
+                "length": 1048887,
+                "prefix": 1048887,
+                "elapsedUs": 779.05,
+                "allocated": 66228
+              }
+            ]
+          },
+          "previous": {
+            "entries": 108,
+            "outcomes": [
+              "truncated",
+              "closed",
+              "cancelled-65536",
+              "cancelled-103",
+              "cancelled-65000",
+              "cancelled-65536",
+              "cancelled-65536"
+            ],
+            "loaded": true,
+            "digest": "BA1B6742FF20E498DEDFCA5F467E197B30E157EB89931DB28E43AAD465D43BC9",
+            "costs": [
+              {
+                "length": 119,
+                "prefix": 0,
+                "elapsedUs": 6.63125,
+                "allocated": 66140
+              },
+              {
+                "length": 119,
+                "prefix": 100,
+                "elapsedUs": 25.6375,
+                "allocated": 66154
+              },
+              {
+                "length": 119,
+                "prefix": 119,
+                "elapsedUs": 8.2625,
+                "allocated": 66228
+              },
+              {
+                "length": 2048,
+                "prefix": 0,
+                "elapsedUs": 11.975,
+                "allocated": 66154
+              },
+              {
+                "length": 2048,
+                "prefix": 2029,
+                "elapsedUs": 6.98125,
+                "allocated": 66140
+              },
+              {
+                "length": 2048,
+                "prefix": 2048,
+                "elapsedUs": 12,
+                "allocated": 66242
+              },
+              {
+                "length": 32768,
+                "prefix": 0,
+                "elapsedUs": 34.5,
+                "allocated": 65882
+              },
+              {
+                "length": 32768,
+                "prefix": 32749,
+                "elapsedUs": 46.61875,
+                "allocated": 66154
+              },
+              {
+                "length": 32768,
+                "prefix": 32768,
+                "elapsedUs": 38.66875,
+                "allocated": 65970
+              },
+              {
+                "length": 65536,
+                "prefix": 0,
+                "elapsedUs": 60.825,
+                "allocated": 65896
+              },
+              {
+                "length": 65536,
+                "prefix": 65517,
+                "elapsedUs": 63.30625,
+                "allocated": 66140
+              },
+              {
+                "length": 65536,
+                "prefix": 65536,
+                "elapsedUs": 64.6875,
+                "allocated": 65984
+              },
+              {
+                "length": 65537,
+                "prefix": 0,
+                "elapsedUs": 60.01875,
+                "allocated": 66140
+              },
+              {
+                "length": 65537,
+                "prefix": 65518,
+                "elapsedUs": 67.175,
+                "allocated": 66154
+              },
+              {
+                "length": 65537,
+                "prefix": 65537,
+                "elapsedUs": 60.93125,
+                "allocated": 66228
+              },
+              {
+                "length": 262144,
+                "prefix": 0,
+                "elapsedUs": 205.2125,
+                "allocated": 65896
+              },
+              {
+                "length": 262144,
+                "prefix": 262125,
+                "elapsedUs": 202.05,
+                "allocated": 66140
+              },
+              {
+                "length": 262144,
+                "prefix": 262144,
+                "elapsedUs": 202.3375,
+                "allocated": 65984
+              },
+              {
+                "length": 1048887,
+                "prefix": 0,
+                "elapsedUs": 775.1125,
+                "allocated": 66140
+              },
+              {
+                "length": 1048887,
+                "prefix": 1048868,
+                "elapsedUs": 783.20625,
+                "allocated": 66154
+              },
+              {
+                "length": 1048887,
+                "prefix": 1048887,
+                "elapsedUs": 778.91875,
+                "allocated": 66228
+              }
+            ]
+          },
+          "candidate": {
+            "entries": 108,
+            "outcomes": [
+              "truncated",
+              "closed",
+              "cancelled-65536",
+              "cancelled-103",
+              "cancelled-65000",
+              "cancelled-65536",
+              "cancelled-65536"
+            ],
+            "loaded": true,
+            "digest": "BA1B6742FF20E498DEDFCA5F467E197B30E157EB89931DB28E43AAD465D43BC9",
+            "costs": [
+              {
+                "length": 119,
+                "prefix": 0,
+                "elapsedUs": 2.46875,
+                "allocated": 316
+              },
+              {
+                "length": 119,
+                "prefix": 100,
+                "elapsedUs": 5.31875,
+                "allocated": 540
+              },
+              {
+                "length": 119,
+                "prefix": 119,
+                "elapsedUs": 2.01875,
+                "allocated": 316
+              },
+              {
+                "length": 2048,
+                "prefix": 0,
+                "elapsedUs": 2.80625,
+                "allocated": 316
+              },
+              {
+                "length": 2048,
+                "prefix": 2029,
+                "elapsedUs": 4.85625,
+                "allocated": 540
+              },
+              {
+                "length": 2048,
+                "prefix": 2048,
+                "elapsedUs": 3.15625,
+                "allocated": 316
+              },
+              {
+                "length": 32768,
+                "prefix": 0,
+                "elapsedUs": 29.6375,
+                "allocated": 58
+              },
+              {
+                "length": 32768,
+                "prefix": 32749,
+                "elapsedUs": 38.9375,
+                "allocated": 540
+              },
+              {
+                "length": 32768,
+                "prefix": 32768,
+                "elapsedUs": 29.05,
+                "allocated": 58
+              },
+              {
+                "length": 65536,
+                "prefix": 0,
+                "elapsedUs": 51.4375,
+                "allocated": 58
+              },
+              {
+                "length": 65536,
+                "prefix": 65517,
+                "elapsedUs": 61.85,
+                "allocated": 540
+              },
+              {
+                "length": 65536,
+                "prefix": 65536,
+                "elapsedUs": 51.85,
+                "allocated": 58
+              },
+              {
+                "length": 65537,
+                "prefix": 0,
+                "elapsedUs": 58.14375,
+                "allocated": 452
+              },
+              {
+                "length": 65537,
+                "prefix": 65518,
+                "elapsedUs": 62.86875,
+                "allocated": 540
+              },
+              {
+                "length": 65537,
+                "prefix": 65537,
+                "elapsedUs": 58.38125,
+                "allocated": 452
+              },
+              {
+                "length": 262144,
+                "prefix": 0,
+                "elapsedUs": 198.54375,
+                "allocated": 194
+              },
+              {
+                "length": 262144,
+                "prefix": 262125,
+                "elapsedUs": 208.625,
+                "allocated": 540
+              },
+              {
+                "length": 262144,
+                "prefix": 262144,
+                "elapsedUs": 194.6,
+                "allocated": 194
+              },
+              {
+                "length": 1048887,
+                "prefix": 0,
+                "elapsedUs": 778.275,
+                "allocated": 452
+              },
+              {
+                "length": 1048887,
+                "prefix": 1048868,
+                "elapsedUs": 784.06875,
+                "allocated": 540
+              },
+              {
+                "length": 1048887,
+                "prefix": 1048887,
+                "elapsedUs": 787.84375,
+                "allocated": 452
+              }
+            ]
+          }
+        },
+        "medians": {
+          "public": {
+            "directWarmUs": 6036.85,
+            "directWarmAllocated": 631016.0,
+            "realFiles": {
+              "claude/135/first": {
+                "us": 32780.149999999994,
+                "allocated": 156280.0,
+                "n": 12
+              },
+              "claude/135/unchanged": {
+                "us": 242.3,
+                "allocated": 71256.0,
+                "n": 48
+              },
+              "claude/135/append": {
+                "us": 299.95,
+                "allocated": 137664.0,
+                "n": 60
+              },
+              "claude/81498/first": {
+                "us": 426.35,
+                "allocated": 203112.0,
+                "n": 12
+              },
+              "claude/81498/unchanged": {
+                "us": 236.60000000000002,
+                "allocated": 67152.0,
+                "n": 48
+              },
+              "claude/81498/append": {
+                "us": 380.3,
+                "allocated": 137680.0,
+                "n": 60
+              },
+              "codex/212/first": {
+                "us": 4027.05,
+                "allocated": 269848.0,
+                "n": 12
+              },
+              "codex/212/unchanged": {
+                "us": 213.3,
+                "allocated": 71520.0,
+                "n": 48
+              },
+              "codex/212/append": {
+                "us": 349.15,
+                "allocated": 204168.0,
+                "n": 60
+              },
+              "codex/81575/first": {
+                "us": 534.4000000000001,
+                "allocated": 269880.0,
+                "n": 12
+              },
+              "codex/81575/unchanged": {
+                "us": 270.70000000000005,
+                "allocated": 67416.0,
+                "n": 48
+              },
+              "codex/81575/append": {
+                "us": 505.25,
+                "allocated": 204192.0,
+                "n": 60
+              }
+            }
+          },
+          "previous": {
+            "directWarmUs": 1441.25,
+            "directWarmAllocated": 40.0,
+            "realFiles": {
+              "claude/135/first": {
+                "us": 32544.75,
+                "allocated": 156120.0,
+                "n": 12
+              },
+              "claude/135/unchanged": {
+                "us": 243.1,
+                "allocated": 71256.0,
+                "n": 48
+              },
+              "claude/135/append": {
+                "us": 338.75,
+                "allocated": 137248.0,
+                "n": 60
+              },
+              "claude/81498/first": {
+                "us": 439.0,
+                "allocated": 133144.0,
+                "n": 12
+              },
+              "claude/81498/unchanged": {
+                "us": 236.7,
+                "allocated": 67152.0,
+                "n": 48
+              },
+              "claude/81498/append": {
+                "us": 372.15,
+                "allocated": 137264.0,
+                "n": 60
+              },
+              "codex/212/first": {
+                "us": 4223.55,
+                "allocated": 138408.0,
+                "n": 12
+              },
+              "codex/212/unchanged": {
+                "us": 191.75,
+                "allocated": 71520.0,
+                "n": 48
+              },
+              "codex/212/append": {
+                "us": 318.54999999999995,
+                "allocated": 138696.0,
+                "n": 60
+              },
+              "codex/81575/first": {
+                "us": 2273.4,
+                "allocated": 200832.0,
+                "n": 12
+              },
+              "codex/81575/unchanged": {
+                "us": 275.65,
+                "allocated": 67416.0,
+                "n": 48
+              },
+              "codex/81575/append": {
+                "us": 493.15,
+                "allocated": 138232.0,
+                "n": 60
+              }
+            }
+          },
+          "candidate": {
+            "directWarmUs": 1448.85,
+            "directWarmAllocated": 40.0,
+            "realFiles": {
+              "claude/135/first": {
+                "us": 28278.0,
+                "allocated": 22264.0,
+                "n": 12
+              },
+              "claude/135/unchanged": {
+                "us": 175.8,
+                "allocated": 5344.0,
+                "n": 48
+              },
+              "claude/135/append": {
+                "us": 252.60000000000002,
+                "allocated": 5824.0,
+                "n": 60
+              },
+              "claude/81498/first": {
+                "us": 463.85,
+                "allocated": 67328.0,
+                "n": 12
+              },
+              "claude/81498/unchanged": {
+                "us": 224.95,
+                "allocated": 1376.0,
+                "n": 48
+              },
+              "claude/81498/append": {
+                "us": 379.15,
+                "allocated": 5976.0,
+                "n": 60
+              },
+              "codex/212/first": {
+                "us": 4194.2,
+                "allocated": 6760.0,
+                "n": 12
+              },
+              "codex/212/unchanged": {
+                "us": 177.25,
+                "allocated": 5608.0,
+                "n": 48
+              },
+              "codex/212/append": {
+                "us": 265.85,
+                "allocated": 7272.0,
+                "n": 60
+              },
+              "codex/81575/first": {
+                "us": 2073.75,
+                "allocated": 3896.0,
+                "n": 12
+              },
+              "codex/81575/unchanged": {
+                "us": 241.35000000000002,
+                "allocated": 1640.0,
+                "n": 48
+              },
+              "codex/81575/append": {
+                "us": 423.9,
+                "allocated": 6944.0,
+                "n": 60
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "independentAppleSilicon": {
+    "turnRecords": {
+      "file": "independent.json",
+      "sha256": "8b63a6759bdafa70a4ad0477995a98b8e1c2cd4f96f812835d49eab2749114e5"
+    },
+    "targetBuilds": {
+      "file": "independent.json",
+      "sha256": "6794f2e3d01db373d6915bcd695430c91886598e6d4f9d9455754def83bfc7b5"
+    },
+    "fingerprint": {
+      "file": "independent.json",
+      "sha256": "cc284539ce960eba59cc6856c94d0c135aeb3095236f944cd391915a5c0d40c8"
+    }
+  },
+  "firstFailedTarget": {
+    "run": 46356246792,
+    "sha": "5700116f67f8e0021be3cbb4efc9070d14560e74",
+    "bothWindowsSourceAndPackage": "Rust E0432, shared JSON reader unavailable on Windows; fixed target declarations before measuring."
+  },
+  "scope": "The measured files are synthetic. The first measured source run passed x64 but ARM64 Explorer declined tray registration for the public product, Rust product and two controls. The second run passed both measured steps while both MSI jobs stopped on the obsolete standalone hook routing assertion. These module receipts do not assert overall workflow or MSI success."
+}

@@ -1,0 +1,330 @@
+{
+  "product": "491c1d9536ed0d1689a1a797d3ccc46b180e19f6",
+  "localMacOriginal": "85fe691e81a871e59ddf8a6ef160b5e71900f911cf1ceda8d571754eb827b2b3",
+  "samples": {
+    "all-variants": {
+      "medians": {
+        "public": {
+          "first": {
+            "us": 54739.0,
+            "IQR": [
+              54344.62499999999,
+              54739.0,
+              55518.575
+            ],
+            "alloc": 21969472.0
+          },
+          "third": {
+            "us": 28435.95,
+            "IQR": [
+              28116.625,
+              28435.95,
+              28703.925000000003
+            ],
+            "alloc": 21937864.0
+          }
+        },
+        "initial": {
+          "first": {
+            "us": 49775.149999999994,
+            "IQR": [
+              49636.25,
+              49775.149999999994,
+              50480.0
+            ],
+            "alloc": 13037168.0
+          },
+          "third": {
+            "us": 18293.45,
+            "IQR": [
+              18145.875,
+              18293.45,
+              18723.45
+            ],
+            "alloc": 13009920.0
+          }
+        },
+        "row": {
+          "first": {
+            "us": 49803.8,
+            "IQR": [
+              49635.45,
+              49803.8,
+              52940.525
+            ],
+            "alloc": 12503832.0
+          },
+          "third": {
+            "us": 17974.9,
+            "IQR": [
+              17851.625,
+              17974.9,
+              18419.3
+            ],
+            "alloc": 12476592.0
+          }
+        }
+      },
+      "resultHash": "F98AEE072164BDE5755077221E7A773497C1254782C67D61963C35C6C5D1D08F",
+      "rounds": 24,
+      "firstFasterThanPublic": {
+        "initial": 24,
+        "row": 21
+      }
+    },
+    "one-variant": {
+      "medians": {
+        "public": {
+          "first": {
+            "us": 34558.05,
+            "IQR": [
+              34032.95,
+              34558.05,
+              35436.0
+            ],
+            "alloc": 18079376.0
+          },
+          "third": {
+            "us": 20567.050000000003,
+            "IQR": [
+              20215.4,
+              20567.050000000003,
+              21767.675
+            ],
+            "alloc": 18047728.0
+          }
+        },
+        "initial": {
+          "first": {
+            "us": 29957.6,
+            "IQR": [
+              29734.75,
+              29957.6,
+              30340.500000000004
+            ],
+            "alloc": 8140560.0
+          },
+          "third": {
+            "us": 13610.85,
+            "IQR": [
+              13546.6,
+              13610.85,
+              13668.25
+            ],
+            "alloc": 8112832.0
+          }
+        },
+        "row": {
+          "first": {
+            "us": 29950.45,
+            "IQR": [
+              29552.5,
+              29950.45,
+              30131.149999999998
+            ],
+            "alloc": 7825368.0
+          },
+          "third": {
+            "us": 13524.0,
+            "IQR": [
+              13397.649999999998,
+              13524.0,
+              13754.8
+            ],
+            "alloc": 7797648.0
+          }
+        }
+      },
+      "resultHash": "2C0E5ECE365CE63D576A3AEE3162C161592459000CCB56C5B727F4323242EEAA",
+      "rounds": 24,
+      "firstFasterThanPublic": {
+        "initial": 24,
+        "row": 24
+      }
+    }
+  },
+  "independent": {
+    "sha256": "7aa01416ee09f94bdd7e65328ab857982fa64365a743a5b519b511896c6d2b58",
+    "result": {
+      "candidate": "491c1d9536ed0d1689a1a797d3ccc46b180e19f6",
+      "platform": "arm64 macOS release .NET, Windows-managed implementation and native Rust arm64 library",
+      "generatedRows": 5671,
+      "executables": {
+        "public": "35c345fe4b0e67db959a0756778c388fa238909097e1d58931bc6eec03c83d96",
+        "previous": "54f72b03a165e69071db748f7bb7d6be19619cc0075bb67b662b315ad4e97647",
+        "candidate": "fae25211e72ff190e00f8965697b235dcb26c6dfaf887f3af2b42f634bd7f600"
+      },
+      "cases": [
+        {
+          "label": "zero",
+          "count": 0,
+          "inputKeys": 0,
+          "digest": "4F53CDA18C2BAA0C0354BB5F9A3ECBE5ED12AB4D8E11BA873C2F11161202B945",
+          "cancel": false,
+          "processesPerSide": 1,
+          "warmBytes": {
+            "public": 144,
+            "previous": 144,
+            "candidate": 144
+          },
+          "warmWallUs": {
+            "public": 0.6,
+            "previous": 0.5,
+            "candidate": 0.6
+          }
+        },
+        {
+          "label": "no matches",
+          "count": 0,
+          "inputKeys": 3,
+          "digest": "4F53CDA18C2BAA0C0354BB5F9A3ECBE5ED12AB4D8E11BA873C2F11161202B945",
+          "cancel": false,
+          "processesPerSide": 1,
+          "warmBytes": {
+            "public": 9665976,
+            "previous": 701232,
+            "candidate": 701232
+          },
+          "warmWallUs": {
+            "public": 13305.5,
+            "previous": 4594.2,
+            "candidate": 6012.2
+          }
+        },
+        {
+          "label": "mixed duplicate requests",
+          "count": 1418,
+          "inputKeys": 3116,
+          "digest": "451640310C1C4D4992EFA31F7865AFAB08670DBCB6A239EAABC274A0EC38CE74",
+          "cancel": false,
+          "processesPerSide": 4,
+          "warmBytes": {
+            "public": 11011728.0,
+            "previous": 3353368.0,
+            "candidate": 3296000.0
+          },
+          "warmWallUs": {
+            "public": 12071.95,
+            "previous": 7847.75,
+            "candidate": 8445.4
+          }
+        },
+        {
+          "label": "all three casing variants",
+          "count": 16967,
+          "inputKeys": 19444,
+          "digest": "9193598A2BD0E56C718E06AC6F698177CBC0AC53627B08F2A68101C81894FAAF",
+          "cancel": false,
+          "processesPerSide": 6,
+          "warmBytes": {
+            "public": 19426496.0,
+            "previous": 13357688.0,
+            "candidate": 12906344.0
+          },
+          "warmWallUs": {
+            "public": 28871.55,
+            "previous": 23712.1,
+            "candidate": 22142.95
+          }
+        },
+        {
+          "label": "single",
+          "count": 1,
+          "inputKeys": 1,
+          "digest": "E4CE51E3C9646FAA4E0A9649F4144B810D0DC74D9B6F30713CBC56F54F4E1734",
+          "cancel": false,
+          "processesPerSide": 1,
+          "warmBytes": {
+            "public": 9666968,
+            "previous": 701696,
+            "candidate": 701696
+          },
+          "warmWallUs": {
+            "public": 8308.5,
+            "previous": 4801.5,
+            "candidate": 4432.2
+          }
+        },
+        {
+          "label": "cancel",
+          "count": 0,
+          "inputKeys": 6,
+          "digest": null,
+          "cancel": true,
+          "processesPerSide": 1,
+          "warmBytes": {
+            "public": null,
+            "previous": null,
+            "candidate": null
+          },
+          "warmWallUs": {
+            "public": null,
+            "previous": null,
+            "candidate": null
+          }
+        },
+        {
+          "label": "ambiguous requested source",
+          "count": 0,
+          "inputKeys": 2,
+          "digest": "4F53CDA18C2BAA0C0354BB5F9A3ECBE5ED12AB4D8E11BA873C2F11161202B945",
+          "cancel": false,
+          "processesPerSide": 1,
+          "warmBytes": {
+            "public": 9668296,
+            "previous": 702752,
+            "candidate": 702752
+          },
+          "warmWallUs": {
+            "public": 7803.7,
+            "previous": 4365.4,
+            "candidate": 4664
+          }
+        },
+        {
+          "label": "duplicate outside selection",
+          "count": 2,
+          "inputKeys": 2,
+          "digest": "F476599AA35B3571C022B725DCF3624840D64D636512D355DFAC6EF4CEE93520",
+          "cancel": false,
+          "processesPerSide": 1,
+          "warmBytes": {
+            "public": 9669152,
+            "previous": 703056,
+            "candidate": 703056
+          },
+          "warmWallUs": {
+            "public": 8485,
+            "previous": 4482.2,
+            "candidate": 4349.7
+          }
+        },
+        {
+          "label": "recovery",
+          "count": 7,
+          "inputKeys": 7,
+          "digest": "78E7E5D2C2E493B38B18DEE8393211C8DEC4BE9B9D05A63933F486432FA61A0D",
+          "cancel": false,
+          "processesPerSide": 1,
+          "warmBytes": {
+            "public": 9671424,
+            "previous": 711816,
+            "candidate": 711680
+          },
+          "warmWallUs": {
+            "public": 7972.4,
+            "previous": 4977.9,
+            "candidate": 4398.8
+          }
+        }
+      ],
+      "driver": "9ae0bd14802b5215b227594bab0ad21c1e4ffef6d9477660b10e35a9d2da1053",
+      "versions": "public v2.1.41; preceding source; candidate with EnsureCapacity(matches.Count)"
+    }
+  },
+  "deadline": {
+    "sha256": "88ed5b6ab5237faefd55bf1f921603ce3ab7ad1bc02d615d965bda9ffd58bfd6",
+    "method": "1150 ms injected delay versus the real 1 second source deadline; normal, timeout, and next normal read agreed across the three source versions. Historical timeout cause was not established."
+  },
+  "environment": "macOS arm64 native .NET host and actual SQLite; Windows/WPF latency not measured by these runs."
+}
