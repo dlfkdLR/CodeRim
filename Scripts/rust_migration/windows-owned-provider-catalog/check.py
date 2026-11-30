@@ -29,7 +29,7 @@ with tempfile.TemporaryDirectory(prefix="coderim-owned-script-") as temp:
         programs[side] = ["dotnet", str(output / "Catalog.dll")]
 
     receipts = {}
-    for label, ids in (("official", []), ("one", ["openrouter"]), ("unmatched", ["ollama", "OPENROUTER", "unknown"])):
+    for label, ids in (("official", []), ("firstReading", ["--read"]), ("one", ["openrouter"]), ("unmatched", ["ollama", "OPENROUTER", "unknown"])):
         times = {side: [] for side in programs}
         sizes = {side: [] for side in programs}
         expected = None
