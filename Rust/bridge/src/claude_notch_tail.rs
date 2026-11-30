@@ -1,5 +1,7 @@
 //! Resolve the latest visible Claude turn and model in a bounded, locally supplied tail.
 //! Foundation handles individual records with platform-specific string, number or JSON behavior.
+#[path = "claude_subagents.rs"]
+mod children;
 #[path = "claude_session_registry.rs"]
 mod registry;
 #[path = "claude_tool_history.rs"]

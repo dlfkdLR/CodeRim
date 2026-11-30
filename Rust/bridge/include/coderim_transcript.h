@@ -30,6 +30,19 @@ typedef void (*CRClaudeNotchEnqueue)(void *context, double referenceDate);
 void cr_claude_notch_tail(const uint8_t *data, size_t length, uint8_t fields, void *context,
                          CRClaudeNotchFallback fallback, CRClaudeNotchAccept accept, CRClaudeNotchEnqueue enqueue);
 
+/* Per-session child lifecycle. Begin/observe/end visit one Foundation directory listing.
+   A null canonical key reuses the raw filename. Phase hooks are synchronous.
+   Metadata kind 0 requests Foundation JSON (result 0 invalid, 1 finished, 2 active).
+   Kind 1 delivers an active UTF-8 title. Observe returns log Unix seconds or NaN. */
+typedef struct CRClaudeChildren CRClaudeChildren;
+CRClaudeChildren *cr_claude_children_new(void);
+void cr_claude_children_begin(CRClaudeChildren *, const uint8_t *, size_t);
+double cr_claude_children_observe(CRClaudeChildren *, const uint8_t *, size_t, const uint8_t *, size_t,
+                                 double, void *, void (*)(void *, uint8_t),
+                                 uint8_t (*)(void *, uint8_t, const uint8_t *, size_t));
+void cr_claude_children_end(CRClaudeChildren *);
+void cr_claude_children_free(CRClaudeChildren *);
+
 /* Incremental title scan. Input carry belongs to the host. Outputs borrow
    bytes synchronously: kind 0 is a Foundation-specific title record, 1 and
    2 are custom and generated UTF-8 titles, 3 replaces the partial line, and 4 appends to the existing partial line.

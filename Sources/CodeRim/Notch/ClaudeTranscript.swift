@@ -449,6 +449,19 @@ final class ClaudeTranscriptReader {
     }
     /// A settled result is reusable only while its observed file stays unchanged.
     private var settledSubagents: [String: [String: SettledSubagent]] = [:]
+    #if CODERIM_RUST_ACCOUNTING
+    private final class ChildCache {
+        let handle = cr_claude_children_new()
+        let directory: URL
+        let directoryPath: String
+        init(directory: URL) {
+            self.directory = directory
+            self.directoryPath = directory.path
+        }
+        deinit { cr_claude_children_free(handle) }
+    }
+    private var childCaches: [String: ChildCache] = [:]
+    #endif
     private let fileManager: FileManager
     /// Where each live session's transcript turned out to be. The registry
     /// retires all associated caches when the session leaves.
@@ -549,6 +562,9 @@ final class ClaudeTranscriptReader {
         titles = titles.filter { sessionIDs.contains($0.key) }
         toolScans = toolScans.filter { sessionIDs.contains($0.key) }
         settledSubagents = settledSubagents.filter { sessionIDs.contains($0.key) }
+        #if CODERIM_RUST_ACCOUNTING
+        childCaches = childCaches.filter { sessionIDs.contains($0.key) }
+        #endif
     }
 
     /// What the session is doing, and when it last moved. Nil when there is no
@@ -687,11 +703,24 @@ final class ClaudeTranscriptReader {
     /// not marked finished is working; anything else is history.
     func subagents(sessionID: String, cwd: String, now: Date = Date()) -> [Subagent] {
         guard let transcript = path(sessionID: sessionID, cwd: cwd) else { return [] }
+        #if CODERIM_RUST_ACCOUNTING
+        // The transcript URL is fixed until retainSessions retires both entries.
+        let directory = childCaches[sessionID]?.directory ?? transcript.deletingPathExtension().appendingPathComponent("subagents")
+        #else
         let directory = transcript.deletingPathExtension().appendingPathComponent("subagents")
+        #endif
         guard let names = try? fileManager.contentsOfDirectory(atPath: directory.path) else {
             settledSubagents[sessionID] = nil
+            #if CODERIM_RUST_ACCOUNTING
+            childCaches.removeValue(forKey: sessionID)
+            #endif
             return []
         }
+        #if CODERIM_RUST_ACCOUNTING
+        if fileManager === FileManager.default {
+            return nativeSubagents(sessionID: sessionID, directory: directory, names: names, now: now)
+        }
+        #endif
         let metadata = names.filter { $0.hasSuffix(".meta.json") }
         if let settled = settledSubagents[sessionID] {
             let present = Set(metadata.map { String($0.dropLast(".meta.json".count)) })
@@ -744,8 +773,81 @@ final class ClaudeTranscriptReader {
             let title = (json["description"] as? String).flatMap { $0.isEmpty ? nil : $0 }
                 ?? (json["agentType"] as? String) ?? "Sub-agent"
             return Subagent(id: id, title: title, startedAt: started)
-        }.sorted { $0.startedAt == $1.startedAt ? $0.id < $1.id : $0.startedAt < $1.startedAt }
+        }.sorted(by: Self.childOrder)
     }
+
+    private static func childOrder(_ first: Subagent, _ second: Subagent) -> Bool {
+        first.startedAt == second.startedAt ? first.id < second.id : first.startedAt < second.startedAt
+    }
+
+    #if CODERIM_RUST_ACCOUNTING
+    private struct ChildObservation {
+        let directory: URL
+        let name: String
+        var title: String?
+        var url: URL { directory.appendingPathComponent(name) }
+    }
+
+    private func nativeSubagents(sessionID: String, directory: URL, names: [String], now: Date) -> [Subagent] {
+        guard !names.isEmpty else {
+            childCaches.removeValue(forKey: sessionID)
+            return []
+        }
+        let cache = childCaches[sessionID] ?? ChildCache(directory: directory)
+        childCaches[sessionID] = cache
+        var path = cache.directoryPath
+        path.withUTF8 { cr_claude_children_begin(cache.handle, $0.baseAddress, $0.count) }
+        defer { cr_claude_children_end(cache.handle) }
+
+        typealias Hook = @convention(c) (UnsafeMutableRawPointer?, UInt8) -> Void
+        #if DEBUG
+        let hook: Hook? = { context, phase in
+            guard let context else { return }
+            let observation = context.assumingMemoryBound(to: ChildObservation.self)
+            if phase == 0 { ClaudeTranscriptReader.beforeSubagentMetadataOpenForTesting?(observation.pointee.url) }
+            else { ClaudeTranscriptReader.afterSubagentMetadataOpenForTesting?(observation.pointee.url) }
+        }
+        #else
+        let hook: Hook? = nil
+        #endif
+
+        var rows = [Subagent]()
+        for var name in names where name.hasSuffix(".meta.json") {
+            var observation = ChildObservation(directory: directory, name: name)
+            let seconds = name.withUTF8 { bytes in
+                func visit(_ normalized: UnsafeBufferPointer<UInt8>?) -> Double {
+                    withUnsafeMutablePointer(to: &observation) { context in
+                        cr_claude_children_observe(cache.handle, bytes.baseAddress, bytes.count,
+                            normalized?.baseAddress, normalized?.count ?? 0, now.timeIntervalSinceReferenceDate,
+                            context, hook, { context, kind, bytes, length in
+                                guard let context, let bytes else { return 0 }
+                                let result = context.assumingMemoryBound(to: ChildObservation.self)
+                                if kind == 1 {
+                                    result.pointee.title = String(decoding: UnsafeBufferPointer(start: bytes, count: length), as: UTF8.self)
+                                    return 2
+                                }
+                                guard let json = try? JSONSerialization.jsonObject(with: Data(bytes: bytes, count: length)) as? [String: Any]
+                                else { return 0 }
+                                if json["finished"] as? Bool == true { return 1 }
+                                result.pointee.title = (json["description"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+                                    ?? (json["agentType"] as? String) ?? "Sub-agent"
+                                return 2
+                            })
+                    }
+                }
+                if bytes.allSatisfy({ $0 < 128 }) { return visit(nil) }
+                var canonical = observation.name.precomposedStringWithCanonicalMapping
+                return canonical.withUTF8 { visit($0) }
+            }
+            if seconds.isFinite, let title = observation.title {
+                let started = ((try? fileManager.attributesOfItem(atPath: observation.url.path))?[.creationDate] as? Date)
+                    ?? Date(timeIntervalSince1970: seconds)
+                rows.append(Subagent(id: String(name.dropLast(".meta.json".count)), title: title, startedAt: started))
+            }
+        }
+        return rows.sorted(by: Self.childOrder)
+    }
+    #endif
 
     private func fileStamp(at url: URL, previous: Cached? = nil) -> (modified: Date?, size: UInt64?, unchanged: Bool)? {
 #if CODERIM_RUST_ACCOUNTING
