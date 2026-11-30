@@ -1,0 +1,138 @@
+{
+  "run": 46339337569,
+  "commit": "070bc7cdd698149cf97e67b9ac97bb48f43eeaa4",
+  "platforms": {
+    "x64": {
+      "job": 141587011392,
+      "archive": {
+        "id": 15342037197,
+        "name": "windows-x64-migration-installation",
+        "digest": "sha256:727b24de47c91e89c3347f130d5a8f720719c3df00a396cafec0971a2f6fb44f",
+        "size_in_bytes": 9289700
+      },
+      "packageMsi": {
+        "name": "CodeRim-Windows-2.1.41-x64-Setup.msi",
+        "bytes": 142643200,
+        "sha256": "5939427427059e4525fcbd3d13efbb6ff406d4e2c64a4976f1b70884905c0bf5"
+      },
+      "publishedMsiSha256": "1816cf6866cce5be8f626b5d85af1757ec890a8d9b8677f80a3385d602bf298d",
+      "footprint": {
+        "published": {
+          "files": 18,
+          "bytes": 210192960.0,
+          "publicCliBytes": 85476168
+        },
+        "publishedMsiBytes": 144211968,
+        "candidateMsiBytes": 142643200,
+        "candidate": {
+          "files": 22,
+          "bytes": 206370609.0,
+          "publicCliBytes": 507904
+        }
+      },
+      "candidatePhases": [
+        "signed-legacy-installation-rejected-before-write",
+        "initial-msi-install",
+        "injected-upgrade-failure-restores-binaries-registration-path-shortcut",
+        "installed-rust-cli-and-owned-compatibility-host",
+        "upgrade-current-version",
+        "downgrade-refused-without-changes",
+        "installed-native-ui-and-pinned-worker",
+        "uninstall-preserves-user-data-and-unrelated-path",
+        "portable-migration-failure-restores-files-path-shortcut",
+        "portable-migration-and-repair-keep-one-cli-path",
+        "portable-migration-uninstall-preserves-data-and-unrelated-path",
+        "public-2.1.11-msi-reproduces-duplicate-portable-path",
+        "public-2.1.11-failed-upgrade-restores-installation",
+        "public-2.1.11-upgrade-replaces-all-candidate-binaries",
+        "public-upgrade-uninstall-preserves-user-data-and-path"
+      ],
+      "releasedUpgradePhases": [
+        "published-installed-and-profile-read",
+        "failed-upgrade-restored-public-registration-binaries-and-profile",
+        "upgraded-candidate-loaded-preserved-profile",
+        "direct-downgrade-refused-with-data-intact",
+        "published-msi-reinstalled-and-profile-read",
+        "published-uninstalled-and-data-preserved"
+      ],
+      "installedCliCases": [
+        "writer",
+        "utcEpoch",
+        "utcFraction",
+        "typedLocalWallClock",
+        "rootExtension",
+        "creditHistory",
+        "quotaText",
+        "exactBoundaries"
+      ],
+      "installedOracleSha256": "319b1cb7004a1cd558df214799206f25282c1b753f6b268f3e81024e460204a4",
+      "installedRustSha256": "0cfb19d20700458260149166e80e6f2400aeff77f54ca785469e847fff005611"
+    },
+    "arm64": {
+      "job": 141587011326,
+      "archive": {
+        "id": 15342001600,
+        "name": "windows-arm64-migration-installation",
+        "digest": "sha256:85193caf8743e55d8b24f48f12acbbd7450b4e989bb31d6e0f3a67991e847766",
+        "size_in_bytes": 9302998
+      },
+      "packageMsi": {
+        "name": "CodeRim-Windows-2.1.41-arm64-Setup.msi",
+        "bytes": 133693440,
+        "sha256": "d22a85d975fd0de4a3711c2c19285aeee788423e553ecb3cdbfb60ed4341ff65"
+      },
+      "publishedMsiSha256": "393302b1f679fdf1bf82147906c39eb4a045b2a70ed6b7cbb126cb0b0a401073",
+      "footprint": {
+        "candidateMsiBytes": 133693440,
+        "publishedMsiBytes": 135503872,
+        "published": {
+          "files": 18,
+          "bytes": 213780552.0,
+          "publicCliBytes": 94323542
+        },
+        "candidate": {
+          "files": 22,
+          "bytes": 209861953.0,
+          "publicCliBytes": 453120
+        }
+      },
+      "candidatePhases": [
+        "signed-legacy-installation-rejected-before-write",
+        "initial-msi-install",
+        "injected-upgrade-failure-restores-binaries-registration-path-shortcut",
+        "installed-rust-cli-and-owned-compatibility-host",
+        "upgrade-current-version",
+        "downgrade-refused-without-changes",
+        "installed-native-ui-and-pinned-worker",
+        "uninstall-preserves-user-data-and-unrelated-path",
+        "portable-migration-failure-restores-files-path-shortcut",
+        "portable-migration-and-repair-keep-one-cli-path",
+        "portable-migration-uninstall-preserves-data-and-unrelated-path",
+        "public-2.1.11-msi-reproduces-duplicate-portable-path",
+        "public-2.1.11-failed-upgrade-restores-installation",
+        "public-2.1.11-upgrade-replaces-all-candidate-binaries",
+        "public-upgrade-uninstall-preserves-user-data-and-path"
+      ],
+      "releasedUpgradePhases": [
+        "published-installed-and-profile-read",
+        "failed-upgrade-restored-public-registration-binaries-and-profile",
+        "upgraded-candidate-loaded-preserved-profile",
+        "direct-downgrade-refused-with-data-intact",
+        "published-msi-reinstalled-and-profile-read",
+        "published-uninstalled-and-data-preserved"
+      ],
+      "installedCliCases": [
+        "writer",
+        "utcEpoch",
+        "utcFraction",
+        "typedLocalWallClock",
+        "rootExtension",
+        "creditHistory",
+        "quotaText",
+        "exactBoundaries"
+      ],
+      "installedOracleSha256": "e4c865c960ece0ca2dda6ea2b2f04c56c9ad27d7103110cdea828f10fcb6dad4",
+      "installedRustSha256": "bc454f8164148579106db398ac3451898753cfea400b521d83341371346f1272"
+    }
+  }
+}

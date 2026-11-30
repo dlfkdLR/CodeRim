@@ -1,0 +1,612 @@
+{
+  "run": 46339337569,
+  "commit": "070bc7cdd698149cf97e67b9ac97bb48f43eeaa4",
+  "architectures": {
+    "x64": {
+      "artifact": {
+        "id": 15342037197,
+        "name": "windows-x64-migration-installation",
+        "digest": "sha256:727b24de47c91e89c3347f130d5a8f720719c3df00a396cafec0971a2f6fb44f",
+        "size_in_bytes": 9289700
+      },
+      "reportSha256": "0dae17ad9363c8b2d93f1f17a8042a14fcdb2517d5af7a354b089d9e8569db41",
+      "checks": [
+        "All 122 projects and 121 recent sessions are present without manual pagination",
+        "Final rows visible and keyboard focusable in one outer viewport",
+        "Late-list project/session navigation retains own totals and Back restores the full list",
+        "Refresh, saved range and 7D/30D filtering retain all matching entities",
+        "Find locates entities beyond the former 40-row page",
+        "360/650-width final-row bounds and captures",
+        "One metadata-source scan per render, range-scoped children and whole-session image counts"
+      ],
+      "frames": {
+        "windows-analytics-project-list-end": {
+          "size": [
+            394,
+            521
+          ],
+          "bgraSha256": "4cc5b99018704185e76a36cf74732ee6b18c63ba179c1bb695dc00b6de30b3a8",
+          "physicalBgrSha256": "03f8108f0372450ebbdd59d33e4b82d116e39af21b5c8d4d820b50dde4703e44",
+          "changedCompositorPixels": 0
+        },
+        "windows-analytics-session-list-end": {
+          "size": [
+            394,
+            521
+          ],
+          "bgraSha256": "d75fb327b8ff8a0a8f845ab2344568c0fa66848cc8a2d026a8a2e413478ba24f",
+          "physicalBgrSha256": "6d8616472a7d4f8b1e15b9125dffcc191d218905de202138a9ab53284a5f59ec",
+          "changedCompositorPixels": 0
+        },
+        "windows-analytics-session-list-wide": {
+          "size": [
+            684,
+            521
+          ],
+          "bgraSha256": "b31403126267de3cacbd9b61153e2f7797b17622242b21b82210ddb151e30595",
+          "physicalBgrSha256": "d216d4073de909047d719875581e9fada55919a704aac4754e35051dbde0aebd",
+          "changedCompositorPixels": 0
+        }
+      },
+      "samples": {
+        "release": {
+          "projects-first": [
+            {
+              "elapsed": 70966300,
+              "bytes": 10834472
+            }
+          ],
+          "projects-refresh": [
+            {
+              "elapsed": 75873900,
+              "bytes": 11204288
+            },
+            {
+              "elapsed": 72092000,
+              "bytes": 11134608
+            },
+            {
+              "elapsed": 75354000,
+              "bytes": 11125032
+            },
+            {
+              "elapsed": 67425500,
+              "bytes": 11125104
+            },
+            {
+              "elapsed": 87584800,
+              "bytes": 11143648
+            },
+            {
+              "elapsed": 77706100,
+              "bytes": 11125032
+            },
+            {
+              "elapsed": 70003600,
+              "bytes": 11125160
+            }
+          ],
+          "sessions-first": [
+            {
+              "elapsed": 91473200,
+              "bytes": 11176440
+            }
+          ],
+          "sessions-search-all": [
+            {
+              "elapsed": 87488300,
+              "bytes": 10957376
+            },
+            {
+              "elapsed": 96758000,
+              "bytes": 10941440
+            },
+            {
+              "elapsed": 95646300,
+              "bytes": 10948976
+            },
+            {
+              "elapsed": 92282500,
+              "bytes": 10941464
+            },
+            {
+              "elapsed": 93072700,
+              "bytes": 10941392
+            },
+            {
+              "elapsed": 95239900,
+              "bytes": 10951760
+            },
+            {
+              "elapsed": 94771800,
+              "bytes": 10941480
+            }
+          ],
+          "sessions-search-one": [
+            {
+              "elapsed": 5867500,
+              "bytes": 975640
+            },
+            {
+              "elapsed": 11794300,
+              "bytes": 980096
+            },
+            {
+              "elapsed": 10930300,
+              "bytes": 976160
+            },
+            {
+              "elapsed": 10131000,
+              "bytes": 975840
+            },
+            {
+              "elapsed": 9511200,
+              "bytes": 981448
+            },
+            {
+              "elapsed": 11819400,
+              "bytes": 976160
+            },
+            {
+              "elapsed": 9542200,
+              "bytes": 976160
+            }
+          ]
+        },
+        "candidate": {
+          "projects-first": [
+            {
+              "elapsed": 70325200,
+              "bytes": 10732920
+            }
+          ],
+          "projects-refresh": [
+            {
+              "elapsed": 99440000,
+              "bytes": 10947872
+            },
+            {
+              "elapsed": 72401300,
+              "bytes": 10885336
+            },
+            {
+              "elapsed": 66124500,
+              "bytes": 10877920
+            },
+            {
+              "elapsed": 72660300,
+              "bytes": 10877576
+            },
+            {
+              "elapsed": 80374000,
+              "bytes": 10892632
+            },
+            {
+              "elapsed": 67847500,
+              "bytes": 10877920
+            },
+            {
+              "elapsed": 73965700,
+              "bytes": 10877632
+            }
+          ],
+          "sessions-first": [
+            {
+              "elapsed": 89527200,
+              "bytes": 11067528
+            }
+          ],
+          "sessions-search-all": [
+            {
+              "elapsed": 95666800,
+              "bytes": 10708192
+            },
+            {
+              "elapsed": 96875000,
+              "bytes": 10706368
+            },
+            {
+              "elapsed": 100367300,
+              "bytes": 10699720
+            },
+            {
+              "elapsed": 95008800,
+              "bytes": 10702584
+            },
+            {
+              "elapsed": 105905200,
+              "bytes": 10709856
+            },
+            {
+              "elapsed": 92599500,
+              "bytes": 10699720
+            },
+            {
+              "elapsed": 89194400,
+              "bytes": 10707256
+            }
+          ],
+          "sessions-search-one": [
+            {
+              "elapsed": 9666900,
+              "bytes": 734536
+            },
+            {
+              "elapsed": 12561600,
+              "bytes": 734704
+            },
+            {
+              "elapsed": 10010800,
+              "bytes": 734072
+            },
+            {
+              "elapsed": 10181900,
+              "bytes": 739720
+            },
+            {
+              "elapsed": 10393600,
+              "bytes": 734664
+            },
+            {
+              "elapsed": 18199000,
+              "bytes": 734184
+            },
+            {
+              "elapsed": 11073500,
+              "bytes": 734072
+            }
+          ]
+        }
+      },
+      "measured": {
+        "release": {
+          "projects-first": {
+            "medianMs": 70.9663,
+            "medianBytes": 10834472
+          },
+          "projects-refresh": {
+            "medianMs": 75.354,
+            "medianBytes": 11125160
+          },
+          "sessions-first": {
+            "medianMs": 91.4732,
+            "medianBytes": 11176440
+          },
+          "sessions-search-all": {
+            "medianMs": 94.7718,
+            "medianBytes": 10941480
+          },
+          "sessions-search-one": {
+            "medianMs": 10.131,
+            "medianBytes": 976160
+          }
+        },
+        "candidate": {
+          "projects-first": {
+            "medianMs": 70.3252,
+            "medianBytes": 10732920
+          },
+          "projects-refresh": {
+            "medianMs": 72.6603,
+            "medianBytes": 10877920
+          },
+          "sessions-first": {
+            "medianMs": 89.5272,
+            "medianBytes": 11067528
+          },
+          "sessions-search-all": {
+            "medianMs": 95.6668,
+            "medianBytes": 10706368
+          },
+          "sessions-search-one": {
+            "medianMs": 10.3936,
+            "medianBytes": 734536
+          }
+        }
+      }
+    },
+    "arm64": {
+      "artifact": {
+        "id": 15342001600,
+        "name": "windows-arm64-migration-installation",
+        "digest": "sha256:85193caf8743e55d8b24f48f12acbbd7450b4e989bb31d6e0f3a67991e847766",
+        "size_in_bytes": 9302998
+      },
+      "reportSha256": "51fdb8ed3a48d25e97c43c07d71c47c92a90b1aa081a00438600ab49c1929840",
+      "checks": [
+        "All 122 projects and 121 recent sessions are present without manual pagination",
+        "Final rows visible and keyboard focusable in one outer viewport",
+        "Late-list project/session navigation retains own totals and Back restores the full list",
+        "Refresh, saved range and 7D/30D filtering retain all matching entities",
+        "Find locates entities beyond the former 40-row page",
+        "360/650-width final-row bounds and captures",
+        "One metadata-source scan per render, range-scoped children and whole-session image counts"
+      ],
+      "frames": {
+        "windows-analytics-project-list-end": {
+          "size": [
+            394,
+            521
+          ],
+          "bgraSha256": "4cc5b99018704185e76a36cf74732ee6b18c63ba179c1bb695dc00b6de30b3a8",
+          "physicalBgrSha256": null,
+          "changedCompositorPixels": 0
+        },
+        "windows-analytics-session-list-end": {
+          "size": [
+            394,
+            521
+          ],
+          "bgraSha256": "2ba38eef37e5d0c403d909b97384bb398920df237d48e7b7298c85539ab573f6",
+          "physicalBgrSha256": null,
+          "changedCompositorPixels": 0
+        },
+        "windows-analytics-session-list-wide": {
+          "size": [
+            684,
+            521
+          ],
+          "bgraSha256": "b95d6bd896ef14ee953d63ada321bfac432d3d8341e1e0b25b95d04419b19ba5",
+          "physicalBgrSha256": null,
+          "changedCompositorPixels": 0
+        }
+      },
+      "samples": {
+        "release": {
+          "projects-first": [
+            {
+              "elapsed": 119847200,
+              "bytes": 10864824
+            }
+          ],
+          "projects-refresh": [
+            {
+              "elapsed": 117625200,
+              "bytes": 11226400
+            },
+            {
+              "elapsed": 98808500,
+              "bytes": 11157360
+            },
+            {
+              "elapsed": 112334500,
+              "bytes": 11163752
+            },
+            {
+              "elapsed": 98938100,
+              "bytes": 11157352
+            },
+            {
+              "elapsed": 96156700,
+              "bytes": 11169528
+            },
+            {
+              "elapsed": 95139100,
+              "bytes": 11132840
+            },
+            {
+              "elapsed": 98181000,
+              "bytes": 11141648
+            }
+          ],
+          "sessions-first": [
+            {
+              "elapsed": 134595200,
+              "bytes": 11210272
+            }
+          ],
+          "sessions-search-all": [
+            {
+              "elapsed": 120954400,
+              "bytes": 10957656
+            },
+            {
+              "elapsed": 120378000,
+              "bytes": 10948056
+            },
+            {
+              "elapsed": 132890000,
+              "bytes": 10954960
+            },
+            {
+              "elapsed": 113064100,
+              "bytes": 10954672
+            },
+            {
+              "elapsed": 115183300,
+              "bytes": 10948056
+            },
+            {
+              "elapsed": 121510700,
+              "bytes": 10961008
+            },
+            {
+              "elapsed": 110250500,
+              "bytes": 10948200
+            }
+          ],
+          "sessions-search-one": [
+            {
+              "elapsed": 10430000,
+              "bytes": 980216
+            },
+            {
+              "elapsed": 10285200,
+              "bytes": 983792
+            },
+            {
+              "elapsed": 10502500,
+              "bytes": 980168
+            },
+            {
+              "elapsed": 9982500,
+              "bytes": 980320
+            },
+            {
+              "elapsed": 11995600,
+              "bytes": 980288
+            },
+            {
+              "elapsed": 10656800,
+              "bytes": 980168
+            },
+            {
+              "elapsed": 10737400,
+              "bytes": 980168
+            }
+          ]
+        },
+        "candidate": {
+          "projects-first": [
+            {
+              "elapsed": 110531900,
+              "bytes": 10726600
+            }
+          ],
+          "projects-refresh": [
+            {
+              "elapsed": 97277200,
+              "bytes": 10953768
+            },
+            {
+              "elapsed": 94182400,
+              "bytes": 10878000
+            },
+            {
+              "elapsed": 135855000,
+              "bytes": 10878024
+            },
+            {
+              "elapsed": 99519200,
+              "bytes": 10878048
+            },
+            {
+              "elapsed": 90750600,
+              "bytes": 10877920
+            },
+            {
+              "elapsed": 87590100,
+              "bytes": 10891352
+            },
+            {
+              "elapsed": 88231900,
+              "bytes": 10878048
+            }
+          ],
+          "sessions-first": [
+            {
+              "elapsed": 121609100,
+              "bytes": 11069792
+            }
+          ],
+          "sessions-search-all": [
+            {
+              "elapsed": 110563000,
+              "bytes": 10710512
+            },
+            {
+              "elapsed": 116723600,
+              "bytes": 10710392
+            },
+            {
+              "elapsed": 109449900,
+              "bytes": 10707664
+            },
+            {
+              "elapsed": 109725500,
+              "bytes": 10715712
+            },
+            {
+              "elapsed": 106131900,
+              "bytes": 10705416
+            },
+            {
+              "elapsed": 103359900,
+              "bytes": 10705416
+            },
+            {
+              "elapsed": 103674200,
+              "bytes": 10712048
+            }
+          ],
+          "sessions-search-one": [
+            {
+              "elapsed": 10268000,
+              "bytes": 734728
+            },
+            {
+              "elapsed": 11378400,
+              "bytes": 734840
+            },
+            {
+              "elapsed": 10503700,
+              "bytes": 734680
+            },
+            {
+              "elapsed": 12534600,
+              "bytes": 734856
+            },
+            {
+              "elapsed": 11463900,
+              "bytes": 734824
+            },
+            {
+              "elapsed": 23094900,
+              "bytes": 736984
+            },
+            {
+              "elapsed": 12111700,
+              "bytes": 734704
+            }
+          ]
+        }
+      },
+      "measured": {
+        "release": {
+          "projects-first": {
+            "medianMs": 119.8472,
+            "medianBytes": 10864824
+          },
+          "projects-refresh": {
+            "medianMs": 98.8085,
+            "medianBytes": 11157360
+          },
+          "sessions-first": {
+            "medianMs": 134.5952,
+            "medianBytes": 11210272
+          },
+          "sessions-search-all": {
+            "medianMs": 120.378,
+            "medianBytes": 10954672
+          },
+          "sessions-search-one": {
+            "medianMs": 10.5025,
+            "medianBytes": 980216
+          }
+        },
+        "candidate": {
+          "projects-first": {
+            "medianMs": 110.5319,
+            "medianBytes": 10726600
+          },
+          "projects-refresh": {
+            "medianMs": 94.1824,
+            "medianBytes": 10878048
+          },
+          "sessions-first": {
+            "medianMs": 121.6091,
+            "medianBytes": 11069792
+          },
+          "sessions-search-all": {
+            "medianMs": 109.4499,
+            "medianBytes": 10710392
+          },
+          "sessions-search-one": {
+            "medianMs": 11.4639,
+            "medianBytes": 734824
+          }
+        }
+      }
+    }
+  }
+}

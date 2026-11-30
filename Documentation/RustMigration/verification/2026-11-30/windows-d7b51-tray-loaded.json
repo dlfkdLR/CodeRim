@@ -1,0 +1,238 @@
+{
+  "run": 46336206062,
+  "sha": "d7b510e7cd9bc558d634380347ae99f3503c2473",
+  "architecture": {
+    "arm64": {
+      "artifact": {
+        "id": 15341076877,
+        "name": "windows-arm64-tray-menu",
+        "digest": "sha256:5b3592ba4612e74fcc37ceaaa8c0e207c2d924a2f353018f27348c7910c4fbd5",
+        "size_in_bytes": 31447
+      },
+      "reportSha256": "a61b4b2532f832965e307ed4209a6aa931b6b0ef24912d12d8f99ef0d5946fbf",
+      "medians": {
+        "public": {
+          "createUs": 88628.1,
+          "createBytes": 275832,
+          "refreshUs": 579.29375,
+          "refreshBytes": 1176,
+          "changeCount": 128,
+          "priorGdi": 17,
+          "afterGdi": 17,
+          "shellResult": -2147467259,
+          "removed": -2147467259
+        },
+        "rust": {
+          "createUs": 92756.8,
+          "createBytes": 278096,
+          "refreshUs": 29.56953125,
+          "refreshBytes": 824,
+          "changeCount": 0,
+          "priorGdi": 17,
+          "afterGdi": 17,
+          "shellResult": -2147467259,
+          "removed": -2147467259
+        }
+      },
+      "createAfterHistory": {
+        "public": [
+          {
+            "createUs": 91090.2,
+            "createBytes": 288168,
+            "bridgeBefore": false,
+            "bridgeAfter": false
+          },
+          {
+            "createUs": 90531.2,
+            "createBytes": 275832,
+            "bridgeBefore": false,
+            "bridgeAfter": false
+          },
+          {
+            "createUs": 95424.1,
+            "createBytes": 275832,
+            "bridgeBefore": false,
+            "bridgeAfter": false
+          },
+          {
+            "createUs": 89981.1,
+            "createBytes": 275832,
+            "bridgeBefore": false,
+            "bridgeAfter": false
+          },
+          {
+            "createUs": 88075.6,
+            "createBytes": 275832,
+            "bridgeBefore": false,
+            "bridgeAfter": false
+          }
+        ],
+        "rust": [
+          {
+            "createUs": 91589,
+            "createBytes": 277584,
+            "bridgeBefore": true,
+            "bridgeAfter": true
+          },
+          {
+            "createUs": 90321,
+            "createBytes": 302208,
+            "bridgeBefore": true,
+            "bridgeAfter": true
+          },
+          {
+            "createUs": 90569.2,
+            "createBytes": 277584,
+            "bridgeBefore": true,
+            "bridgeAfter": true
+          },
+          {
+            "createUs": 91412.9,
+            "createBytes": 302208,
+            "bridgeBefore": true,
+            "bridgeAfter": true
+          },
+          {
+            "createUs": 93395.3,
+            "createBytes": 277584,
+            "bridgeBefore": true,
+            "bridgeAfter": true
+          }
+        ]
+      },
+      "afterHistoryMedians": {
+        "public": {
+          "createUs": 90531.2,
+          "createBytes": 275832
+        },
+        "rust": {
+          "createUs": 91412.9,
+          "createBytes": 277584
+        }
+      },
+      "pairedAfterHistoryCostUs": [
+        498.8,
+        -210.2,
+        -4854.9,
+        1431.8,
+        5319.7
+      ]
+    },
+    "x64": {
+      "artifact": {
+        "id": 15340567098,
+        "name": "windows-x64-tray-menu",
+        "digest": "sha256:ed2c2ad03474e004848871d81aa03913218e468203395069174a319ad4793ebb",
+        "size_in_bytes": 31447
+      },
+      "reportSha256": "25fdfd6b38242a6fb7ac968cf36f8840a21323f64f1615a02e4a5d9534d2b20e",
+      "medians": {
+        "public": {
+          "createUs": 92747.3,
+          "createBytes": 275832,
+          "refreshUs": 929.415625,
+          "refreshBytes": 1176,
+          "changeCount": 128,
+          "priorGdi": 22,
+          "afterGdi": 22,
+          "shellResult": 0,
+          "removed": -2147467259
+        },
+        "rust": {
+          "createUs": 96423.1,
+          "createBytes": 278096,
+          "refreshUs": 16.83671875,
+          "refreshBytes": 824,
+          "changeCount": 0,
+          "priorGdi": 22,
+          "afterGdi": 22,
+          "shellResult": 0,
+          "removed": -2147467259
+        }
+      },
+      "createAfterHistory": {
+        "public": [
+          {
+            "createUs": 93141.8,
+            "createBytes": 275832,
+            "bridgeBefore": false,
+            "bridgeAfter": false
+          },
+          {
+            "createUs": 91780.2,
+            "createBytes": 275832,
+            "bridgeBefore": false,
+            "bridgeAfter": false
+          },
+          {
+            "createUs": 92729.7,
+            "createBytes": 275832,
+            "bridgeBefore": false,
+            "bridgeAfter": false
+          },
+          {
+            "createUs": 92943.4,
+            "createBytes": 275832,
+            "bridgeBefore": false,
+            "bridgeAfter": false
+          },
+          {
+            "createUs": 92374.3,
+            "createBytes": 275832,
+            "bridgeBefore": false,
+            "bridgeAfter": false
+          }
+        ],
+        "rust": [
+          {
+            "createUs": 97790,
+            "createBytes": 277584,
+            "bridgeBefore": true,
+            "bridgeAfter": true
+          },
+          {
+            "createUs": 94384.4,
+            "createBytes": 277584,
+            "bridgeBefore": true,
+            "bridgeAfter": true
+          },
+          {
+            "createUs": 94330.2,
+            "createBytes": 277584,
+            "bridgeBefore": true,
+            "bridgeAfter": true
+          },
+          {
+            "createUs": 96120.9,
+            "createBytes": 277584,
+            "bridgeBefore": true,
+            "bridgeAfter": true
+          },
+          {
+            "createUs": 97317.5,
+            "createBytes": 277584,
+            "bridgeBefore": true,
+            "bridgeAfter": true
+          }
+        ]
+      },
+      "afterHistoryMedians": {
+        "public": {
+          "createUs": 92729.7,
+          "createBytes": 275832
+        },
+        "rust": {
+          "createUs": 96120.9,
+          "createBytes": 277584
+        }
+      },
+      "pairedAfterHistoryCostUs": [
+        4648.2,
+        2604.2,
+        1600.5,
+        3177.5,
+        4943.2
+      ]
+    }
+  }
+}
