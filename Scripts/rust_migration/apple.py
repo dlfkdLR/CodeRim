@@ -180,6 +180,8 @@ def compare_hosts(work):
         subprocess.run(["python3", str(Path(__file__).parent / suite / "check.py"),
                         "--archive", str(archive)], check=True)
 
+    subprocess.run(["python3", Path(__file__).parent / "source-read-snapshot/check.py",
+                    "--archive", archive, "--arch", platform.machine()], check=True)
     subprocess.run(["python3", Path(__file__).parent / "usage-snapshot-read/check.py",
                     "--archive", archive, "--arch", platform.machine()], check=True)
     subprocess.run(["python3", Path(__file__).parent / "cli-link-install/check.py",
