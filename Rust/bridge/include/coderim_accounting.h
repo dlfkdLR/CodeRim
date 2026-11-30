@@ -104,6 +104,29 @@ cr_increment_counts cr_try_token_increment(cr_increment_counts previous,
                                            int32_t both_writes_known);
 cr_result cr_normalize_apple(cr_state state, cr_observation sample);
 cr_result_ticks cr_normalize_windows(cr_state_ticks state, cr_observation_ticks sample);
+
+/* One zero-initialized ledger per Windows input source. Dates are .NET UTC ticks.
+   Boundary kind 0 installs the first session metadata, 1 checks task-start at
+   whole seconds, and 2 checks an attachment at full precision. A missing date
+   is -1. The return value selects the first metadata or a non-replayed row. */
+typedef struct {
+    cr_state_ticks counters;
+    int64_t boundary, started;
+    uint32_t flags;
+} cr_windows_ledger;
+typedef struct {
+    cr_observation_ticks sample;
+    cr_usage prior_event;
+    int64_t ordinal, threshold;
+    int32_t has_ordinal, can_enrich;
+} cr_windows_ledger_row;
+typedef struct { cr_usage delta; uint32_t flags; } cr_windows_ledger_effect;
+int32_t cr_windows_ledger_boundary(cr_windows_ledger *state, uint32_t kind,
+    int64_t ordinal, int64_t at, int32_t has_ordinal, int32_t inherits);
+/* Result bits: append, enrich prior event, partial, uncounted, repaired,
+   standard pricing, high-context pricing. State and input may not alias. */
+cr_windows_ledger_effect cr_windows_ledger_token(cr_windows_ledger *state,
+    const cr_windows_ledger_row *row);
 /* Append an already formatted opt-in diagnostic record to the owned log directory. */
 #ifdef __APPLE__
 int32_t cr_append_diagnostic_line(const char *directory, const uint8_t *line, size_t length);

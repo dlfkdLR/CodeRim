@@ -21,12 +21,8 @@ internal sealed class UsageLogSession
     private string? parentSession;
     private bool partial, uncountedUsage, resourceLimitReached;
     private string sessionId;
-    private UsageNormalizationState state = UsageNormalizationState.Empty;
-    private bool inheritsHistory;
-    private bool historyReplayComplete = true;
-    private long? inheritedHistoryEndOrdinal;
+    private CodexImportLedger ledger;
     private DateTimeOffset? sessionStartedAt;
-    private bool sawSessionMetadata;
     private string model = "unknown", project = "Unknown project", projectId = "unknown";
     private DateTimeOffset? projectObservedAt;
     private bool sawCompleteRecord;
@@ -111,13 +107,7 @@ internal sealed class UsageLogSession
                     if (imageCount > 0 && DateTimeOffset.TryParse(JsonFields.Text(root, "timestamp"), CultureInfo.InvariantCulture,
                         DateTimeStyles.AssumeUniversal, out var timestamp))
                     {
-                        if (inheritsHistory && !historyReplayComplete)
-                        {
-                            if (inheritedHistoryEndOrdinal is not null && ordinal > inheritedHistoryEndOrdinal
-                                || inheritedHistoryEndOrdinal is null && sessionStartedAt is not null && timestamp >= sessionStartedAt)
-                                historyReplayComplete = true;
-                        }
-                        if (!inheritsHistory || historyReplayComplete)
+                        if (ledger.Attachment(ordinal, timestamp))
                         {
                             if (events.Count + attachments.Count >= maximumEvents) return ReachedLimit();
                             // Stable across copied/reformatted logs. The fallback keeps
@@ -135,7 +125,7 @@ internal sealed class UsageLogSession
         if ((markers & CodexMarkers.Context) != 0)
         {
 #if CODERIM_RUST_ACCOUNTING
-            if (RustCodexTokenParser.ReadSourceContext(line.Span, sawSessionMetadata) is { } context)
+            if (RustCodexTokenParser.ReadSourceContext(line.Span, ledger.SawMetadata) is { } context)
             {
                 model = context.Model ?? model;
                 if (context.Cwd is not null) UpdateProject(context.Cwd, context.ProjectDate);
@@ -148,7 +138,7 @@ internal sealed class UsageLogSession
             {
                 using var document = System.Text.Json.JsonDocument.Parse(line);
                 var root = document.RootElement; var type = JsonFields.Text(root, "type");
-                if (type == "turn_context" || type == "session_meta" && !sawSessionMetadata)
+                if (type == "turn_context" || type == "session_meta" && !ledger.SawMetadata)
                 {
                     var payload = JsonFields.Object(root, "payload");
                     model = JsonFields.Text(payload, "model") ?? model;
@@ -170,106 +160,30 @@ internal sealed class UsageLogSession
         switch (parsed.Kind)
         {
             case ParsedLineKind.SessionMetadata:
-                if (sawSessionMetadata)
-                {
-                    if (inheritsHistory)
-                    {
-                        historyReplayComplete = false;
-                    }
-                    break;
-                }
-
-                sawSessionMetadata = true;
                 var metadata = parsed.SessionMetadata!;
-                if (metadata.Id is not null)
+                if (ledger.Metadata(metadata))
                 {
-                    sessionId = HashIdentifier(metadata.Id);
+                    if (metadata.Id is not null) sessionId = HashIdentifier(metadata.Id);
+                    parentSession = metadata.ParentThreadId is null ? null : HashIdentifier(metadata.ParentThreadId);
+                    sessionStartedAt = metadata.OccurredAt;
                 }
-
-                parentSession = metadata.ParentThreadId is null ? null : HashIdentifier(metadata.ParentThreadId);
-                inheritsHistory = metadata.InheritsHistory;
-                sessionStartedAt = metadata.OccurredAt;
-                inheritedHistoryEndOrdinal = metadata.SubagentHistoryStartOrdinal;
-                historyReplayComplete = !metadata.InheritsHistory;
                 break;
-
             case ParsedLineKind.TaskStarted:
-                if (!inheritsHistory || historyReplayComplete)
-                {
-                    break;
-                }
-
-                var task = parsed.TaskStarted!;
-                if (inheritedHistoryEndOrdinal is not null
-                    && task.Ordinal is not null
-                    && task.Ordinal.Value > inheritedHistoryEndOrdinal.Value)
-                {
-                    historyReplayComplete = true;
-                }
-                else if (inheritedHistoryEndOrdinal is null
-                         && sessionStartedAt is not null
-                         && task.StartedAt is not null
-                         && Math.Floor(task.StartedAt.Value.ToUnixTimeMilliseconds() / 1000d)
-                         >= Math.Floor(sessionStartedAt.Value.ToUnixTimeMilliseconds() / 1000d))
-                {
-                    historyReplayComplete = true;
-                }
+                ledger.Task(parsed.TaskStarted!);
                 break;
-
             case ParsedLineKind.Token:
                 var observation = parsed.Token!;
-                var isInheritedReplay = false;
-                if (inheritsHistory && !historyReplayComplete)
-                {
-                    if (inheritedHistoryEndOrdinal is not null
-                        && observation.Ordinal is not null
-                        && observation.Ordinal.Value > inheritedHistoryEndOrdinal.Value)
-                    {
-                        historyReplayComplete = true;
-                    }
-                    else
-                    {
-                        isInheritedReplay = true;
-                    }
-                }
-
-                var priorCumulative = state.CumulativeHighWaterMark;
-                var priorObservedAt = state.LastObservedAt;
-                var normalized = UsageNormalizer.Normalize(observation, state);
-                // A repeated cumulative snapshot can supply cache metadata
-                // for the last reported event without adding any new tokens.
-                if (!isInheritedReplay && normalized.Delta is null && events.Count > 0
-                    && (priorObservedAt is null || observation.OccurredAt >= priorObservedAt)
-                    && observation.CumulativeUsage is { } cumulative && priorCumulative is { } previous
-                    && cumulative.InputTokens == previous.InputTokens && cumulative.CachedInputTokens == previous.CachedInputTokens
-                    && cumulative.OutputTokens == previous.OutputTokens
-                    && observation.LastUsage is { CacheWriteInputTokens: not null } enriched
-                    && events[^1] is { } last && last.SessionId == sessionId && last.Usage.CacheWriteInputTokens is null
-                    && last.Usage.InputTokens == enriched.InputTokens && last.Usage.CachedInputTokens == enriched.CachedInputTokens
-                    && last.Usage.OutputTokens == enriched.OutputTokens && enriched.IsValid)
-                    events[^1] = last with { Usage = enriched };
-                state = normalized.State;
-                partial |= state.Quality == DataQuality.Partial;
-                uncountedUsage |= state.Quality == DataQuality.Partial && !normalized.Repaired && normalized.Diagnostic is not null;
-                if (isInheritedReplay || normalized.Delta is not { } delta || delta.IsZero && !normalized.Repaired)
-                {
-                    break;
-                }
-
-                if (events.Count + attachments.Count >= maximumEvents)
-                {
-                    return ReachedLimit();
-                }
-
-                events.Add(new UsageEvent(
-                    EventKey(sessionId, observation),
-                    observation.OccurredAt,
+                var last = events.Count > 0 ? events[^1] : null;
+                var effect = ledger.Token(observation, last, sessionId);
+                if (effect.Enrich) events[^1] = last! with { Usage = observation.LastUsage!.Value };
+                partial |= effect.Partial;
+                uncountedUsage |= effect.Uncounted;
+                if (effect.Delta is not { } delta) break;
+                if (events.Count + attachments.Count >= maximumEvents) return ReachedLimit();
+                events.Add(new UsageEvent(EventKey(sessionId, observation), observation.OccurredAt,
                     delta, model, project, sessionId, "codex", projectId) {
-                        Repaired = normalized.Repaired,
-                        PricingContext = delta.InputTokens <= TokenUsage.HighContextInputThreshold ? PricingContext.Standard
-                            : observation.LastUsage == delta ? PricingContext.HighContext : null });
+                    Repaired = effect.Repaired, PricingContext = effect.Pricing });
                 break;
-
             case ParsedLineKind.Malformed:
                 partial = uncountedUsage = true;
                 break;
