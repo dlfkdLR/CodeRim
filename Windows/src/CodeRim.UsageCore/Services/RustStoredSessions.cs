@@ -7,7 +7,13 @@ namespace CodeRim.Core.Services;
 internal static class RustStoredSessions
 {
     [StructLayout(LayoutKind.Sequential)]
-    internal readonly record struct Key(ulong A, ulong B, ulong C, ulong D);
+    internal readonly record struct Key(ulong A, ulong B, ulong C, ulong D)
+    {
+        // Include all 32 bytes in the process-seeded hash when reading a restored database.
+        public override int GetHashCode() => HashCode.Combine(
+            (uint)A, (uint)(A >> 32), (uint)B, (uint)(B >> 32),
+            (uint)C, (uint)(C >> 32), (uint)D, (uint)(D >> 32));
+    }
 
     static RustStoredSessions() => RustAccountingLibrary.EnsureResolverInstalled();
 

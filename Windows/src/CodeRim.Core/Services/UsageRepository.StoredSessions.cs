@@ -20,16 +20,23 @@ public sealed partial class UsageRepository
         };
     }
 
-    private static long SessionTicks(SqliteDataReader reader, int column) =>
-        reader.IsDBNull(column) ? -1 : DateTimeOffset.FromUnixTimeMilliseconds(reader.GetInt64(column)).UtcTicks;
+    private static long SessionTicks(SqliteDataReader reader, int column)
+    {
+        long value = raw.sqlite3_column_int64(reader.Handle!, column);
+        return value == 0 && reader.IsDBNull(column) ? -1 : DateTimeOffset.FromUnixTimeMilliseconds(value).UtcTicks;
+    }
 
     private static SessionDetails[] ReadStoredSessions(SqliteCommand command)
     {
         var links = new List<StoredLink>();
         using (var reader = command.ExecuteReader())
             while (reader.Read())
-                links.Add(new(reader.GetString(0), reader.IsDBNull(1) ? null : reader.GetString(1),
-                    SessionTicks(reader, 2), reader.IsDBNull(3) ? null : reader.GetString(3), SessionTicks(reader, 4)));
+            {
+                var statement = reader.Handle!;
+                var id = raw.sqlite3_column_text(statement, 0).utf8_to_string() ?? reader.GetString(0);
+                links.Add(new(id, raw.sqlite3_column_text(statement, 1).utf8_to_string(),
+                    SessionTicks(reader, 2), raw.sqlite3_column_text(statement, 3).utf8_to_string(), SessionTicks(reader, 4)));
+            }
 
         command.CommandText = "SELECT id,session,time,count FROM attachments WHERE provider=$provider";
         Dictionary<RustStoredSessions.Key, List<AttachmentObservation>>? known = null;
