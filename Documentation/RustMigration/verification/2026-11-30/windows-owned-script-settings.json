@@ -1,0 +1,194 @@
+{
+  "product": "3ee6c66477386f00220d72833c44805b3c9320cb",
+  "desktopTargetFollowup": "efe8e569fec1a20302be748b1fc789372da484c5",
+  "ciAndRealSettings": "2c7ecfac732eefcf33369970a21f6504d2d1e1e7",
+  "scope": "Windows WPF owned connector fields, scope labels and calls to the official provider reader. Source-only public vendor scripts on macOS .NET 10 and local callback fixtures; native Windows UI and MSI execution pending.",
+  "source": "v2.1.41 and aed82555 have identical ScriptProviders.cs and all bundled provider JavaScript. Complete source SHA-256, normalized for the build checkout line endings, selects native fields. Changed resources retain the Jint definition.",
+  "formal": {
+    "digest": "61c09fee7c50795ae79aeb1602a7efe2990b0c8a80b4c3dbdc099dd7b0617036",
+    "verdict": "INCONCLUSIVE"
+  },
+  "local": {
+    "release": "v2.1.41",
+    "instructions": "7 fresh managed processes for each shape and version, alternated in pairs. Wall time and full GC allocation counters bracket the catalog lookup. HTTP transport is in-process and never connects to a remote endpoint.",
+    "shapes": {
+      "official": {
+        "samplesMs": {
+          "public": [
+            1070.3889,
+            752.8939,
+            776.237,
+            768.7036,
+            786.9968,
+            753.4383,
+            753.1023
+          ],
+          "candidate": [
+            519.171,
+            35.4542,
+            37.9827,
+            34.5862,
+            44.3597,
+            37.133,
+            36.1436
+          ]
+        },
+        "allocatedBytes": {
+          "public": [
+            11654192,
+            11651824,
+            11653328,
+            11654424,
+            11653456,
+            11654456,
+            11652112
+          ],
+          "candidate": [
+            923168,
+            923280,
+            923280,
+            923472,
+            923216,
+            923280,
+            923280
+          ]
+        },
+        "medianMs": {
+          "public": 768.7036,
+          "candidate": 37.133
+        },
+        "medianAllocatedBytes": {
+          "public": 11653456,
+          "candidate": 923280
+        },
+        "resultSha256": "cdb0c159351c284f9a4b6741a3a556f5bc5c7f4f71dc2a1ad6370bcd0ed3ff65"
+      },
+      "one": {
+        "samplesMs": {
+          "public": [
+            751.5015,
+            757.5443,
+            741.5225,
+            775.1063,
+            793.7832,
+            789.771,
+            821.5316
+          ],
+          "candidate": [
+            36.1586,
+            37.5118,
+            34.97,
+            39.1518,
+            38.556,
+            37.4957,
+            45.8411
+          ]
+        },
+        "allocatedBytes": {
+          "public": [
+            11651824,
+            11652112,
+            11651824,
+            11651632,
+            11652304,
+            11653168,
+            11652688
+          ],
+          "candidate": [
+            365232,
+            364656,
+            352512,
+            356456,
+            365040,
+            352640,
+            352320
+          ]
+        },
+        "medianMs": {
+          "public": 775.1063,
+          "candidate": 37.5118
+        },
+        "medianAllocatedBytes": {
+          "public": 11652112,
+          "candidate": 356456
+        },
+        "resultSha256": "8670f37ce75ebbcf45857955c6d2e9ca9dc0400e697ee486361152368a657fa2"
+      },
+      "unmatched": {
+        "samplesMs": {
+          "public": [
+            756.6593,
+            775.0439,
+            764.5812,
+            769.9149,
+            804.9699,
+            776.085,
+            758.6142
+          ],
+          "candidate": [
+            29.1483,
+            29.7106,
+            29.7,
+            32.6952,
+            28.5673,
+            46.1251,
+            29.5808
+          ]
+        },
+        "allocatedBytes": {
+          "public": [
+            11652384,
+            11653448,
+            11651904,
+            11653672,
+            11653152,
+            11651520,
+            11651616
+          ],
+          "candidate": [
+            220744,
+            218464,
+            208024,
+            218464,
+            206128,
+            218464,
+            218464
+          ]
+        },
+        "medianMs": {
+          "public": 769.9149,
+          "candidate": 29.7
+        },
+        "medianAllocatedBytes": {
+          "public": 11652384,
+          "candidate": 218464
+        },
+        "resultSha256": "35fb6c29a60c561b5e545ce63790bc374e4275d72be40828e8177f9f3bbc6502"
+      }
+    },
+    "builds": [
+      "Mac ARM64 Release and all four clippy targets (Mac ARM64, Windows x64, Windows ARM64 and Linux x64), -D warnings.",
+      "Managed WPF cross-build on macOS with an existing x64 bridge as package input; no Windows product execution."
+    ]
+  },
+  "independent": {
+    "sha256": "b94b6e8f3d21f02bf771ca0d0a21ad13da2473cb0377f706f0838b916b520c09",
+    "summary": {
+      "queriesPerHost": 1152,
+      "concurrentWorkers": 12,
+      "rejectedInputsPerHost": 15,
+      "fullBundledScripts": 16,
+      "ownedDefinitions": 11,
+      "orderedSettings": 30,
+      "publicSettingsDigest": "e2248d0bdb0dcd8bdd0176fd8737d28f4fb5fbd4a52bb3d03890c13cfef214d4",
+      "fullCatalogDigest": "85c8532376759c5c5c0587642847ab67bd072659d2d0e2217520f6ee3bcfdda4",
+      "checked": [
+        "All pinned resources match the release (complete source after .NET decoding and canonical CRLF) and all ordered settings, IDs, labels, types, and domains of the actual Jint catalog; rejected IDs include non-owned, alias, case, embedded NUL and Unicode.",
+        "Independent simultaneous lookup followed by stable object identity on every accepted ID; zero Jint catalog initialization for original or CRLF-only bundle and only one owned Lazy materialized for first known ID.",
+        "In a private source-only build, editing a single synthetic setting label before compilation changes the xai resource digest, executes actual Jint definition discovery, and returns the amended label, preserving the other fifteen definitions. CRLF-only rebuild uses the same native projection.",
+        "Direct ABI validates 16 real digests and 4096 one-bit perturbations, 128 out-of-contract lengths with untouched canaries, null output/argument handling and returned stable immutable pointer.",
+        "Follow-up target cfg only enables digest_text on Windows/Linux. Verified target source delta; no native Windows/Linux run claimed here."
+      ]
+    }
+  }
+}
