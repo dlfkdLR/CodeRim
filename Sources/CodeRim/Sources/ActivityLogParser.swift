@@ -160,9 +160,36 @@ struct ClaudeActivityParser {
     private static let toolUse = Data("\"type\":\"tool_use\"".utf8)
 
     private(set) var activity = FileActivity()
+    #if CODERIM_RUST_ACCOUNTING
+    private final class FileState {
+        let handle: OpaquePointer
+        init() { handle = cr_claude_activity_file_new()! }
+        init(copying other: FileState) { handle = cr_claude_activity_file_copy(other.handle)! }
+        deinit { cr_claude_activity_file_free(handle) }
+    }
+    private var state = FileState()
+    private typealias Context = (parser: UnsafeMutablePointer<ClaudeActivityParser>, line: Data)
+    private static func field(_ bytes: UnsafePointer<UInt8>?, _ size: Int) -> String {
+        String(decoding: UnsafeBufferPointer(start: bytes, count: size), as: UTF8.self)
+    }
+    private static let emit: CRClaudeActivityEmit = { context, kind, seconds, bytes, length, count in
+        let parser = context!.assumingMemoryBound(to: Context.self).pointee.parser
+        let label = ClaudeActivityParser.field(bytes, length)
+        switch Int(kind) {
+        case CR_ACTIVITY_MESSAGES:
+            parser.pointee.activity.edit(Date(timeIntervalSinceReferenceDate: seconds)) {
+                $0.messagesByModel[label, default: 0] += Int(count)
+            }
+        case CR_ACTIVITY_MODELS: parser.pointee.activity.traits.models[label, default: 0] += Int(count)
+        case CR_ACTIVITY_SPEEDS: parser.pointee.activity.traits.speeds[ActivityNames.speed(label), default: 0] += Int(count)
+        default: break
+        }
+    }
+    #else
     private var waiting: [Date] = []
     private var lastModel: String?
     private var lastMessage: String?
+    #endif
     private var seenToolCalls: Set<String> = []
     private let days: ActivityDayResolver
 
@@ -171,6 +198,33 @@ struct ClaudeActivityParser {
     }
 
     mutating func consume(_ line: Data) {
+        #if CODERIM_RUST_ACCOUNTING
+        if !isKnownUniquelyReferenced(&state) { state = FileState(copying: state) }
+        let handle = state.handle
+        withUnsafeMutablePointer(to: &self) { parser in
+            var context: Context = (parser, line)
+            withUnsafeMutablePointer(to: &context) { input in
+                line.withUnsafeBytes { bytes in
+                    cr_claude_activity_file_consume(
+                        handle, bytes.bindMemory(to: UInt8.self).baseAddress, bytes.count, input,
+                        { context, bytes, count in
+                            let parser = context!.assumingMemoryBound(to: Context.self).pointee.parser
+                            let stamp = ClaudeActivityParser.field(bytes, count)
+                            return parser.pointee.days.day(of: stamp)?.timeIntervalSinceReferenceDate ?? .nan
+                        }, { context, day in
+                            let input = context!.assumingMemoryBound(to: Context.self).pointee
+                            input.parser.pointee.countTools(in: input.line, on: Date(timeIntervalSinceReferenceDate: day))
+                        }, Self.emit, { bytes, count in
+                            let model = ClaudeActivityParser.field(bytes, count)
+                            return !model.isEmpty && !model.hasPrefix("<")
+                        }, { left, leftCount, right, rightCount in
+                            ClaudeActivityParser.field(left, leftCount) == ClaudeActivityParser.field(right, rightCount)
+                        }
+                    )
+                }
+            }
+        }
+        #else
         // Where `type` sits among a record's keys varies, and a message carries
         // a `type` of its own, so the kind is looked for rather than read first.
         let kind: String
@@ -205,10 +259,10 @@ struct ClaudeActivityParser {
         if let speed = LogBytes.string(after: Self.speed, in: line)?.value {
             activity.traits.speeds[ActivityNames.speed(speed), default: 0] += 1
         }
+        #endif
     }
 
     private mutating func countTools(in line: Data, on day: Date) {
-        guard LogBytes.contains(line, Self.toolUse) else { return }
         #if CODERIM_RUST_ACCOUNTING
         let projected = withUnsafeMutablePointer(to: &self) { parser in
             var context = (parser, day)
@@ -227,6 +281,8 @@ struct ClaudeActivityParser {
             }
         }
         if projected { return }
+        #else
+        guard LogBytes.contains(line, Self.toolUse) else { return }
         #endif
         guard let record = try? JSONSerialization.jsonObject(with: line) as? [String: Any],
               let message = record["message"] as? [String: Any],
@@ -250,11 +306,20 @@ struct ClaudeActivityParser {
 
     /// Messages still waiting for an answer are credited to the last model seen.
     mutating func finish() -> FileActivity {
+        #if CODERIM_RUST_ACCOUNTING
+        if !isKnownUniquelyReferenced(&state) { state = FileState(copying: state) }
+        let handle = state.handle
+        withUnsafeMutablePointer(to: &self) { parser in
+            var context: Context = (parser, Data())
+            withUnsafeMutablePointer(to: &context) { cr_claude_activity_file_finish(handle, $0, Self.emit) }
+        }
+        #else
         if !waiting.isEmpty {
             let model = lastModel ?? "Unknown"
             for sent in waiting { activity.edit(sent) { $0.messagesByModel[model, default: 0] += 1 } }
             waiting.removeAll()
         }
+        #endif
         return activity
     }
 }

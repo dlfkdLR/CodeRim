@@ -74,7 +74,7 @@ pub unsafe extern "C" fn cr_activity_field(
     find_field(bytes, marker, from, quoted)
 }
 
-fn find_field(bytes: &[u8], marker: &[u8], from: usize, quoted: bool) -> Field {
+pub(super) fn find_field(bytes: &[u8], marker: &[u8], from: usize, quoted: bool) -> Field {
     let Some(relative) = memmem::find(&bytes[from..], marker) else {
         return Field::ABSENT;
     };

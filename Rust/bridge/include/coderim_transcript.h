@@ -20,6 +20,18 @@ typedef void (*CRClaudeNotchEnqueue)(void *context, double referenceDate);
 void cr_claude_notch_tail(const uint8_t *data, size_t length, uint8_t fields, void *context,
                          CRClaudeNotchFallback fallback, CRClaudeNotchAccept accept, CRClaudeNotchEnqueue enqueue);
 
+/* Per-file Usage settings message attribution. Copies own independent state.
+   Pointers and callbacks are borrowed for the duration of consume or finish. */
+typedef struct CRClaudeActivityFile CRClaudeActivityFile;
+typedef void (*CRClaudeActivityEmit)(void *, uint8_t, double, const uint8_t *, size_t, int64_t);
+CRClaudeActivityFile *cr_claude_activity_file_new(void);
+CRClaudeActivityFile *cr_claude_activity_file_copy(const CRClaudeActivityFile *);
+void cr_claude_activity_file_free(CRClaudeActivityFile *);
+void cr_claude_activity_file_consume(CRClaudeActivityFile *, const uint8_t *, size_t, void *,
+    double (*day)(void *, const uint8_t *, size_t), void (*tools)(void *, double), CRClaudeActivityEmit,
+    bool (*validModel)(const uint8_t *, size_t), bool (*equal)(const uint8_t *, size_t, const uint8_t *, size_t));
+void cr_claude_activity_file_finish(CRClaudeActivityFile *, void *, CRClaudeActivityEmit);
+
 enum { CR_TRANSCRIPT_EMIT = 0, CR_TRANSCRIPT_SKIP, CR_TRANSCRIPT_CARRY, CR_TRANSCRIPT_DISCARD };
 typedef struct {
     size_t end;       /* relative, excludes a terminating LF */

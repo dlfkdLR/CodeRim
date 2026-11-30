@@ -99,7 +99,7 @@ fn range<'a>(line: &'a [u8], field: &Field) -> Option<&'a [u8]> {
 
 // Match LogBytes.string's historical escape handling: the 2048-byte bound
 // is checked only after appending an ordinary byte, never after an escape.
-fn value<'a>(line: &'a [u8], field: &Field, marker: &[u8]) -> Option<Cow<'a, [u8]>> {
+pub(super) fn value<'a>(line: &'a [u8], field: &Field, marker: &[u8]) -> Option<Cow<'a, [u8]>> {
     if field.start != -2 {
         return range(line, field).map(Cow::Borrowed);
     }
@@ -121,7 +121,7 @@ fn value<'a>(line: &'a [u8], field: &Field, marker: &[u8]) -> Option<Cow<'a, [u8
     None
 }
 
-fn ordinary_minute(stamp: &[u8]) -> Option<[u8; 16]> {
+pub(super) fn ordinary_minute(stamp: &[u8]) -> Option<[u8; 16]> {
     // Calendar semantics belong to Swift. Only reuse the last result when
     // Swift's first 16 Characters are provably these 16 ASCII bytes.
     let prefix: [u8; 16] = stamp.get(..16)?.try_into().ok()?;
