@@ -1,0 +1,223 @@
+{
+  "run": 46340369274,
+  "sha": "448db6f43121f0d2f15b8766457c6e41cc3c9f15",
+  "artifact": {
+    "id": 15342292391,
+    "name": "windows-x64-scanner-sessions",
+    "digest": "sha256:d2e484e4bd4e76de9d8056df2fb1eb3aff50bac950a9c6834c74211d4770c006",
+    "size_in_bytes": 24313
+  },
+  "usageMergeSha256": "c00127f75e16ff1cc99e853b404e107248ac57bf68e21fe0e189a6892a94cba0",
+  "medians": {
+    "public": {
+      "codex": {
+        "first": {
+          "elapsed": 204441.7,
+          "bytes": 16376512
+        },
+        "cached": {
+          "elapsed": 2277.3,
+          "bytes": 1416664.0
+        }
+      },
+      "claude": {
+        "first": {
+          "elapsed": 173483.2,
+          "bytes": 14926488
+        },
+        "cached": {
+          "elapsed": 3240.45,
+          "bytes": 876512.0
+        }
+      }
+    },
+    "candidate": {
+      "codex": {
+        "first": {
+          "elapsed": 176081,
+          "bytes": 15627600
+        },
+        "cached": {
+          "elapsed": 519.35,
+          "bytes": 20600.0
+        }
+      },
+      "claude": {
+        "first": {
+          "elapsed": 82225.9,
+          "bytes": 11787488
+        },
+        "cached": {
+          "elapsed": 748.95,
+          "bytes": 24240.0
+        }
+      }
+    }
+  },
+  "revision": [
+    {
+      "revisions": 16384,
+      "digest": "E642E5B1C5C01A326F3955EC096A9056DC9F721FF8D7248638C8716C36220954"
+    }
+  ],
+  "diskScans": 21,
+  "crossOpenedHistories": [
+    {
+      "provider": "codex",
+      "events": "7A3E16872EF104C9433FEA048E26132EC54F43DCF5C45ADA6EED0259CD46DA0A",
+      "sessions": "A443C70C4FC68F46A7D4DCFDB949C316BD957F1FBA3F32ADA6272E900703E0D4"
+    },
+    {
+      "provider": "claude",
+      "events": "22BD7671B2D4649940526B0B056A7A54AAB0104743F5D5D990BB6A91A7379569",
+      "sessions": "0EC882609F594A2F39EC947F2F28607707DDC6B0984E7D5E9112A6E3DB79D6DC"
+    }
+  ],
+  "note": "Compiled release-source/candidate scan comparison on Windows x64; the ARM64 source job skipped this row following a separate full .NET-suite failure.",
+  "arm64CoreTests": {
+    "artifactId": 15342012017,
+    "zipSha256": "8a576150e26581814e1900a7956a40681f2f5c572d99d3e85d73379d4c4010e7",
+    "passed": 4660,
+    "failed": 1,
+    "test": "CompanionLimitPresentationTests.SnapshotRoundTripSeparatesPublicFreshQuotasFromRawRestartCache",
+    "stage": "First write to unique temporary directory filename; CompanionFile.Publish called File.Move at CompanionFile.cs:195; IOException said another process was using the file. The log did not identify the handle owner or report lease state."
+  },
+  "msiReceipts": {
+    "run": 46340369274,
+    "commit": "448db6f43121f0d2f15b8766457c6e41cc3c9f15",
+    "platforms": {
+      "x64": {
+        "job": 141590337995,
+        "archive": {
+          "id": 15341884099,
+          "name": "windows-x64-migration-installation",
+          "digest": "sha256:e93c2d388949a714853cd48dac4d663783d94ab7aa482ba8be4afb0953424223",
+          "size_in_bytes": 9297719
+        },
+        "packageMsi": {
+          "name": "CodeRim-Windows-2.1.41-x64-Setup.msi",
+          "bytes": 142639104,
+          "sha256": "58d811a83ee01166505cfb1e2e3138f615258b0b343bfddd7a1a5668fa6f6171"
+        },
+        "publishedMsiSha256": "1816cf6866cce5be8f626b5d85af1757ec890a8d9b8677f80a3385d602bf298d",
+        "footprint": {
+          "publishedMsiBytes": 144211968,
+          "candidate": {
+            "files": 22,
+            "bytes": 206377741.0,
+            "publicCliBytes": 507904
+          },
+          "published": {
+            "files": 18,
+            "bytes": 210192960.0,
+            "publicCliBytes": 85476168
+          },
+          "candidateMsiBytes": 142639104
+        },
+        "candidatePhases": [
+          "signed-legacy-installation-rejected-before-write",
+          "initial-msi-install",
+          "injected-upgrade-failure-restores-binaries-registration-path-shortcut",
+          "installed-rust-cli-and-owned-compatibility-host",
+          "upgrade-current-version",
+          "downgrade-refused-without-changes",
+          "installed-native-ui-and-pinned-worker",
+          "uninstall-preserves-user-data-and-unrelated-path",
+          "portable-migration-failure-restores-files-path-shortcut",
+          "portable-migration-and-repair-keep-one-cli-path",
+          "portable-migration-uninstall-preserves-data-and-unrelated-path",
+          "public-2.1.11-msi-reproduces-duplicate-portable-path",
+          "public-2.1.11-failed-upgrade-restores-installation",
+          "public-2.1.11-upgrade-replaces-all-candidate-binaries",
+          "public-upgrade-uninstall-preserves-user-data-and-path"
+        ],
+        "releasedUpgradePhases": [
+          "published-installed-and-profile-read",
+          "failed-upgrade-restored-public-registration-binaries-and-profile",
+          "upgraded-candidate-loaded-preserved-profile",
+          "direct-downgrade-refused-with-data-intact",
+          "published-msi-reinstalled-and-profile-read",
+          "published-uninstalled-and-data-preserved"
+        ],
+        "installedCliCases": [
+          "writer",
+          "utcEpoch",
+          "utcFraction",
+          "typedLocalWallClock",
+          "rootExtension",
+          "creditHistory",
+          "quotaText",
+          "exactBoundaries"
+        ],
+        "installedOracleSha256": "319b1cb7004a1cd558df214799206f25282c1b753f6b268f3e81024e460204a4",
+        "installedRustSha256": "e76f55dbc7704de357551c34bfaf76e5950a2dabcb3d9c5486b7c0ccbdbf3896"
+      },
+      "arm64": {
+        "job": 141590338010,
+        "archive": {
+          "id": 15341419133,
+          "name": "windows-arm64-migration-installation",
+          "digest": "sha256:6c03c493890538f1ebe08153f824aedcd0b63893b2705c66c3a6cb32bbce2ab4",
+          "size_in_bytes": 9307252
+        },
+        "packageMsi": {
+          "name": "CodeRim-Windows-2.1.41-arm64-Setup.msi",
+          "bytes": 133697536,
+          "sha256": "f2f5eed96e5aba459b33154879951e2cc1b4acf477fce99c059af0e397c2cce8"
+        },
+        "publishedMsiSha256": "393302b1f679fdf1bf82147906c39eb4a045b2a70ed6b7cbb126cb0b0a401073",
+        "footprint": {
+          "candidateMsiBytes": 133697536,
+          "candidate": {
+            "files": 22,
+            "bytes": 209868573.0,
+            "publicCliBytes": 453120
+          },
+          "published": {
+            "files": 18,
+            "bytes": 213780552.0,
+            "publicCliBytes": 94323542
+          },
+          "publishedMsiBytes": 135503872
+        },
+        "candidatePhases": [
+          "signed-legacy-installation-rejected-before-write",
+          "initial-msi-install",
+          "injected-upgrade-failure-restores-binaries-registration-path-shortcut",
+          "installed-rust-cli-and-owned-compatibility-host",
+          "upgrade-current-version",
+          "downgrade-refused-without-changes",
+          "installed-native-ui-and-pinned-worker",
+          "uninstall-preserves-user-data-and-unrelated-path",
+          "portable-migration-failure-restores-files-path-shortcut",
+          "portable-migration-and-repair-keep-one-cli-path",
+          "portable-migration-uninstall-preserves-data-and-unrelated-path",
+          "public-2.1.11-msi-reproduces-duplicate-portable-path",
+          "public-2.1.11-failed-upgrade-restores-installation",
+          "public-2.1.11-upgrade-replaces-all-candidate-binaries",
+          "public-upgrade-uninstall-preserves-user-data-and-path"
+        ],
+        "releasedUpgradePhases": [
+          "published-installed-and-profile-read",
+          "failed-upgrade-restored-public-registration-binaries-and-profile",
+          "upgraded-candidate-loaded-preserved-profile",
+          "direct-downgrade-refused-with-data-intact",
+          "published-msi-reinstalled-and-profile-read",
+          "published-uninstalled-and-data-preserved"
+        ],
+        "installedCliCases": [
+          "writer",
+          "utcEpoch",
+          "utcFraction",
+          "typedLocalWallClock",
+          "rootExtension",
+          "creditHistory",
+          "quotaText",
+          "exactBoundaries"
+        ],
+        "installedOracleSha256": "e4c865c960ece0ca2dda6ea2b2f04c56c9ad27d7103110cdea828f10fcb6dad4",
+        "installedRustSha256": "328e7b84f1d6639fc6f1f9011b3da642d47406e72da0c5abd8cdd54ec2d8fc68"
+      }
+    }
+  }
+}

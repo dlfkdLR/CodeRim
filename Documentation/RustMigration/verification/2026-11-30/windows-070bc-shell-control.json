@@ -1,0 +1,912 @@
+{
+  "sha": "070bc7cdd698149cf97e67b9ac97bb48f43eeaa4",
+  "run": 46339337569,
+  "platforms": {
+    "arm64": {
+      "artifact": {
+        "id": 15342511748,
+        "name": "windows-arm64-tray-menu",
+        "digest": "sha256:5e1ef5dd9c71ec1aa7e95c122f40e2eae53e45e352192fdacb0fdb1a0572de17",
+        "size_in_bytes": 34321
+      },
+      "reportSha256": "8f09acc2208efc624d343fd7364258d24639f72fe108b4cc69dc6d455ec279f0",
+      "completed": false,
+      "images": {
+        "icon.png": {
+          "dimensions": [
+            16,
+            16
+          ],
+          "rgbaSha256": "e6a51add9d3e1038dc2bf35834fc7f81a1f565ca920c45488a1760b79acc3003"
+        },
+        "notch-False-updates-False.png": {
+          "dimensions": [
+            193,
+            126
+          ],
+          "rgbaSha256": "cb15ac59767683ca1cdf06a01478aeb7b2d47b661b63891706cb80d3ac182b6f"
+        },
+        "notch-False-updates-True.png": {
+          "dimensions": [
+            193,
+            126
+          ],
+          "rgbaSha256": "64495288178ddf3ece24659026bed94dfee765bb785a8448eaac56ad7240896f"
+        },
+        "notch-True-updates-False.png": {
+          "dimensions": [
+            193,
+            126
+          ],
+          "rgbaSha256": "5098a744c93f4b668b01c638892af7a7d48a772eee606fa196a4a64ec6a78279"
+        },
+        "notch-True-updates-True.png": {
+          "dimensions": [
+            193,
+            126
+          ],
+          "rgbaSha256": "1b1321d558241e58fa404b4181e2a43d145a9af343f2f181d9cf617ebb094006"
+        }
+      },
+      "shell": {
+        "public": [
+          {
+            "hasTaskbar": true,
+            "shellResult": -2147467259,
+            "removed": -2147467259,
+            "modified": false,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": false,
+            "shellRemoved": true,
+            "control": {
+              "absentBefore": true,
+              "added": false,
+              "modified": false,
+              "bounds": -2147467259,
+              "removed": false,
+              "absentAfter": true
+            },
+            "environment": {
+              "shell": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "taskbar": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "iconOwner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "ownSession": 2,
+              "os": "Microsoft Windows NT 10.0.26200.0",
+              "interactive": true,
+              "notifyBytes": 976,
+              "identifierBytes": 40
+            }
+          },
+          {
+            "hasTaskbar": true,
+            "shellResult": -2147467259,
+            "removed": -2147467259,
+            "modified": false,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": false,
+            "shellRemoved": true,
+            "control": {
+              "absentBefore": true,
+              "added": false,
+              "modified": false,
+              "bounds": -2147467259,
+              "removed": false,
+              "absentAfter": true
+            },
+            "environment": {
+              "shell": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "taskbar": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "iconOwner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "ownSession": 2,
+              "os": "Microsoft Windows NT 10.0.26200.0",
+              "interactive": true,
+              "notifyBytes": 976,
+              "identifierBytes": 40
+            }
+          },
+          {
+            "hasTaskbar": true,
+            "shellResult": -2147467259,
+            "removed": -2147467259,
+            "modified": false,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": false,
+            "shellRemoved": true,
+            "control": {
+              "absentBefore": true,
+              "added": false,
+              "modified": false,
+              "bounds": -2147467259,
+              "removed": false,
+              "absentAfter": true
+            },
+            "environment": {
+              "shell": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "taskbar": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "iconOwner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "ownSession": 2,
+              "os": "Microsoft Windows NT 10.0.26200.0",
+              "interactive": true,
+              "notifyBytes": 976,
+              "identifierBytes": 40
+            }
+          },
+          {
+            "hasTaskbar": true,
+            "shellResult": -2147467259,
+            "removed": -2147467259,
+            "modified": false,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": false,
+            "shellRemoved": true,
+            "control": {
+              "absentBefore": true,
+              "added": false,
+              "modified": false,
+              "bounds": -2147467259,
+              "removed": false,
+              "absentAfter": true
+            },
+            "environment": {
+              "shell": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "taskbar": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "iconOwner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "ownSession": 2,
+              "os": "Microsoft Windows NT 10.0.26200.0",
+              "interactive": true,
+              "notifyBytes": 976,
+              "identifierBytes": 40
+            }
+          },
+          {
+            "hasTaskbar": true,
+            "shellResult": -2147467259,
+            "removed": -2147467259,
+            "modified": false,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": false,
+            "shellRemoved": true,
+            "control": {
+              "absentBefore": true,
+              "added": false,
+              "modified": false,
+              "bounds": -2147467259,
+              "removed": false,
+              "absentAfter": true
+            },
+            "environment": {
+              "shell": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "taskbar": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "iconOwner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "ownSession": 2,
+              "os": "Microsoft Windows NT 10.0.26200.0",
+              "interactive": true,
+              "notifyBytes": 976,
+              "identifierBytes": 40
+            }
+          }
+        ],
+        "rust": [
+          {
+            "hasTaskbar": true,
+            "shellResult": -2147467259,
+            "removed": -2147467259,
+            "modified": false,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": false,
+            "shellRemoved": true,
+            "control": {
+              "absentBefore": true,
+              "added": false,
+              "modified": false,
+              "bounds": -2147467259,
+              "removed": false,
+              "absentAfter": true
+            },
+            "environment": {
+              "shell": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "taskbar": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "iconOwner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "ownSession": 2,
+              "os": "Microsoft Windows NT 10.0.26200.0",
+              "interactive": true,
+              "notifyBytes": 976,
+              "identifierBytes": 40
+            }
+          },
+          {
+            "hasTaskbar": true,
+            "shellResult": -2147467259,
+            "removed": -2147467259,
+            "modified": false,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": false,
+            "shellRemoved": true,
+            "control": {
+              "absentBefore": true,
+              "added": false,
+              "modified": false,
+              "bounds": -2147467259,
+              "removed": false,
+              "absentAfter": true
+            },
+            "environment": {
+              "shell": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "taskbar": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "iconOwner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "ownSession": 2,
+              "os": "Microsoft Windows NT 10.0.26200.0",
+              "interactive": true,
+              "notifyBytes": 976,
+              "identifierBytes": 40
+            }
+          },
+          {
+            "hasTaskbar": true,
+            "shellResult": -2147467259,
+            "removed": -2147467259,
+            "modified": false,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": false,
+            "shellRemoved": true,
+            "control": {
+              "absentBefore": true,
+              "added": false,
+              "modified": false,
+              "bounds": -2147467259,
+              "removed": false,
+              "absentAfter": true
+            },
+            "environment": {
+              "shell": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "taskbar": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "iconOwner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "ownSession": 2,
+              "os": "Microsoft Windows NT 10.0.26200.0",
+              "interactive": true,
+              "notifyBytes": 976,
+              "identifierBytes": 40
+            }
+          },
+          {
+            "hasTaskbar": true,
+            "shellResult": -2147467259,
+            "removed": -2147467259,
+            "modified": false,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": false,
+            "shellRemoved": true,
+            "control": {
+              "absentBefore": true,
+              "added": false,
+              "modified": false,
+              "bounds": -2147467259,
+              "removed": false,
+              "absentAfter": true
+            },
+            "environment": {
+              "shell": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "taskbar": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "iconOwner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "ownSession": 2,
+              "os": "Microsoft Windows NT 10.0.26200.0",
+              "interactive": true,
+              "notifyBytes": 976,
+              "identifierBytes": 40
+            }
+          },
+          {
+            "hasTaskbar": true,
+            "shellResult": -2147467259,
+            "removed": -2147467259,
+            "modified": false,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": false,
+            "shellRemoved": true,
+            "control": {
+              "absentBefore": true,
+              "added": false,
+              "modified": false,
+              "bounds": -2147467259,
+              "removed": false,
+              "absentAfter": true
+            },
+            "environment": {
+              "shell": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "taskbar": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "iconOwner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "ownSession": 2,
+              "os": "Microsoft Windows NT 10.0.26200.0",
+              "interactive": true,
+              "notifyBytes": 976,
+              "identifierBytes": 40
+            }
+          }
+        ]
+      }
+    },
+    "x64": {
+      "artifact": {
+        "id": 15342192071,
+        "name": "windows-x64-tray-menu",
+        "digest": "sha256:b5de64815edfd9c008cc78d6d75529399e00e1c04ee151ebef6eaee24abee9c7",
+        "size_in_bytes": 34201
+      },
+      "reportSha256": "bfae11e5f94553188422cd2d8f3509593197df973c9cede715dc03fce3b4c1a3",
+      "completed": true,
+      "images": {
+        "icon.png": {
+          "dimensions": [
+            16,
+            16
+          ],
+          "rgbaSha256": "e6a51add9d3e1038dc2bf35834fc7f81a1f565ca920c45488a1760b79acc3003"
+        },
+        "notch-False-updates-False.png": {
+          "dimensions": [
+            193,
+            126
+          ],
+          "rgbaSha256": "cb15ac59767683ca1cdf06a01478aeb7b2d47b661b63891706cb80d3ac182b6f"
+        },
+        "notch-False-updates-True.png": {
+          "dimensions": [
+            193,
+            126
+          ],
+          "rgbaSha256": "64495288178ddf3ece24659026bed94dfee765bb785a8448eaac56ad7240896f"
+        },
+        "notch-True-updates-False.png": {
+          "dimensions": [
+            193,
+            126
+          ],
+          "rgbaSha256": "5098a744c93f4b668b01c638892af7a7d48a772eee606fa196a4a64ec6a78279"
+        },
+        "notch-True-updates-True.png": {
+          "dimensions": [
+            193,
+            126
+          ],
+          "rgbaSha256": "1b1321d558241e58fa404b4181e2a43d145a9af343f2f181d9cf617ebb094006"
+        }
+      },
+      "shell": {
+        "public": [
+          {
+            "hasTaskbar": true,
+            "shellResult": 0,
+            "removed": -2147467259,
+            "modified": true,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": true,
+            "shellRemoved": true,
+            "control": {
+              "absentBefore": true,
+              "added": true,
+              "modified": true,
+              "bounds": 0,
+              "removed": true,
+              "absentAfter": true
+            },
+            "environment": {
+              "shell": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "taskbar": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "iconOwner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "ownSession": 2,
+              "os": "Microsoft Windows NT 10.0.26100.0",
+              "interactive": true,
+              "notifyBytes": 976,
+              "identifierBytes": 40
+            }
+          },
+          {
+            "hasTaskbar": true,
+            "shellResult": 0,
+            "removed": -2147467259,
+            "modified": true,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": true,
+            "shellRemoved": true,
+            "control": {
+              "absentBefore": true,
+              "added": true,
+              "modified": true,
+              "bounds": 0,
+              "removed": true,
+              "absentAfter": true
+            },
+            "environment": {
+              "shell": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "taskbar": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "iconOwner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "ownSession": 2,
+              "os": "Microsoft Windows NT 10.0.26100.0",
+              "interactive": true,
+              "notifyBytes": 976,
+              "identifierBytes": 40
+            }
+          },
+          {
+            "hasTaskbar": true,
+            "shellResult": 0,
+            "removed": -2147467259,
+            "modified": true,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": true,
+            "shellRemoved": true,
+            "control": {
+              "absentBefore": true,
+              "added": true,
+              "modified": true,
+              "bounds": 0,
+              "removed": true,
+              "absentAfter": true
+            },
+            "environment": {
+              "shell": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "taskbar": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "iconOwner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "ownSession": 2,
+              "os": "Microsoft Windows NT 10.0.26100.0",
+              "interactive": true,
+              "notifyBytes": 976,
+              "identifierBytes": 40
+            }
+          },
+          {
+            "hasTaskbar": true,
+            "shellResult": 0,
+            "removed": -2147467259,
+            "modified": true,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": true,
+            "shellRemoved": true,
+            "control": {
+              "absentBefore": true,
+              "added": true,
+              "modified": true,
+              "bounds": 0,
+              "removed": true,
+              "absentAfter": true
+            },
+            "environment": {
+              "shell": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "taskbar": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "iconOwner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "ownSession": 2,
+              "os": "Microsoft Windows NT 10.0.26100.0",
+              "interactive": true,
+              "notifyBytes": 976,
+              "identifierBytes": 40
+            }
+          },
+          {
+            "hasTaskbar": true,
+            "shellResult": 0,
+            "removed": -2147467259,
+            "modified": true,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": true,
+            "shellRemoved": true,
+            "control": {
+              "absentBefore": true,
+              "added": true,
+              "modified": true,
+              "bounds": 0,
+              "removed": true,
+              "absentAfter": true
+            },
+            "environment": {
+              "shell": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "taskbar": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "iconOwner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "ownSession": 2,
+              "os": "Microsoft Windows NT 10.0.26100.0",
+              "interactive": true,
+              "notifyBytes": 976,
+              "identifierBytes": 40
+            }
+          }
+        ],
+        "rust": [
+          {
+            "hasTaskbar": true,
+            "shellResult": 0,
+            "removed": -2147467259,
+            "modified": true,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": true,
+            "shellRemoved": true,
+            "control": {
+              "absentBefore": true,
+              "added": true,
+              "modified": true,
+              "bounds": 0,
+              "removed": true,
+              "absentAfter": true
+            },
+            "environment": {
+              "shell": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "taskbar": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "iconOwner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "ownSession": 2,
+              "os": "Microsoft Windows NT 10.0.26100.0",
+              "interactive": true,
+              "notifyBytes": 976,
+              "identifierBytes": 40
+            }
+          },
+          {
+            "hasTaskbar": true,
+            "shellResult": 0,
+            "removed": -2147467259,
+            "modified": true,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": true,
+            "shellRemoved": true,
+            "control": {
+              "absentBefore": true,
+              "added": true,
+              "modified": true,
+              "bounds": 0,
+              "removed": true,
+              "absentAfter": true
+            },
+            "environment": {
+              "shell": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "taskbar": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "iconOwner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "ownSession": 2,
+              "os": "Microsoft Windows NT 10.0.26100.0",
+              "interactive": true,
+              "notifyBytes": 976,
+              "identifierBytes": 40
+            }
+          },
+          {
+            "hasTaskbar": true,
+            "shellResult": 0,
+            "removed": -2147467259,
+            "modified": true,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": true,
+            "shellRemoved": true,
+            "control": {
+              "absentBefore": true,
+              "added": true,
+              "modified": true,
+              "bounds": 0,
+              "removed": true,
+              "absentAfter": true
+            },
+            "environment": {
+              "shell": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "taskbar": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "iconOwner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "ownSession": 2,
+              "os": "Microsoft Windows NT 10.0.26100.0",
+              "interactive": true,
+              "notifyBytes": 976,
+              "identifierBytes": 40
+            }
+          },
+          {
+            "hasTaskbar": true,
+            "shellResult": 0,
+            "removed": -2147467259,
+            "modified": true,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": true,
+            "shellRemoved": true,
+            "control": {
+              "absentBefore": true,
+              "added": true,
+              "modified": true,
+              "bounds": 0,
+              "removed": true,
+              "absentAfter": true
+            },
+            "environment": {
+              "shell": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "taskbar": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "iconOwner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "ownSession": 2,
+              "os": "Microsoft Windows NT 10.0.26100.0",
+              "interactive": true,
+              "notifyBytes": 976,
+              "identifierBytes": 40
+            }
+          },
+          {
+            "hasTaskbar": true,
+            "shellResult": 0,
+            "removed": -2147467259,
+            "modified": true,
+            "modifiedAfterDispose": false,
+            "unknownIdAccepted": false,
+            "shellRegistered": true,
+            "shellRemoved": true,
+            "control": {
+              "absentBefore": true,
+              "added": true,
+              "modified": true,
+              "bounds": 0,
+              "removed": true,
+              "absentAfter": true
+            },
+            "environment": {
+              "shell": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "taskbar": {
+                "present": true,
+                "process": "explorer",
+                "session": 2
+              },
+              "iconOwner": {
+                "present": true,
+                "process": "dotnet",
+                "session": 2
+              },
+              "ownSession": 2,
+              "os": "Microsoft Windows NT 10.0.26100.0",
+              "interactive": true,
+              "notifyBytes": 976,
+              "identifierBytes": 40
+            }
+          }
+        ]
+      }
+    }
+  }
+}
