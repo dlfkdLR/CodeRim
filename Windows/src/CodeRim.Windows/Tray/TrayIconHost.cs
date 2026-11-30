@@ -1,6 +1,7 @@
 using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
+using CodeRim.Core.Domain;
 
 namespace CodeRim.Windows.Tray;
 
@@ -15,7 +16,7 @@ internal sealed class TrayIconHost : IDisposable
     private readonly Bitmap settingsGlyph = TrayMenuGlyph.Render(TrayMenuSymbol.Settings);
     private readonly Bitmap quitGlyph = TrayMenuGlyph.Render(TrayMenuSymbol.Quit);
     private Icon? icon;
-    private bool disposed;
+    private WindowsTrayState state;
     internal ContextMenuStrip Menu { get; }
 
     public TrayIconHost(Action showUsage, Action toggleNotch, Action showSettings, Action checkUpdates,
@@ -24,15 +25,25 @@ internal sealed class TrayIconHost : IDisposable
         this.notchVisible = notchVisible; this.canCheckUpdates = canCheckUpdates;
         Menu = new ContextMenuStrip { Font = menuFont, ShowImageMargin = true, ShowCheckMargin = false,
             AccessibleName = "CodeRim", Renderer = new TrayMenuRenderer() };
-        Menu.Items.Add(Item("Token Usage…", showUsage, Keys.Control | Keys.U));
-        Menu.Items.Add(new ToolStripSeparator());
-        notchItem = Item("Show Notch", toggleNotch); Menu.Items.Add(notchItem);
-        var settingsItem = Item("Settings…", showSettings, Keys.Control | Keys.Oemcomma, "Ctrl+,");
-        settingsItem.Tag = TrayMenuSymbol.Settings; settingsItem.Image = settingsGlyph; Menu.Items.Add(settingsItem);
-        updateItem = Item("Check for Updates…", checkUpdates); Menu.Items.Add(updateItem);
-        Menu.Items.Add(new ToolStripSeparator());
-        var quitItem = Item("Quit CodeRim", quit, Keys.Control | Keys.Q);
-        quitItem.Tag = TrayMenuSymbol.Quit; quitItem.Image = quitGlyph; Menu.Items.Add(quitItem);
+        Action[] actions = [showUsage, toggleNotch, showSettings, checkUpdates, quit];
+        ToolStripMenuItem? notch = null, updates = null;
+        foreach (var command in WindowsTrayState.Commands)
+        {
+            if (command.Id == TrayCommandId.Separator)
+            {
+                Menu.Items.Add(new ToolStripSeparator());
+                continue;
+            }
+            var index = (int)command.Id - 1;
+            var item = Item(command.Title, actions[index], (Keys)command.Shortcut, command.Display);
+            if (command.Id == TrayCommandId.Settings) { item.Tag = TrayMenuSymbol.Settings; item.Image = settingsGlyph; }
+            if (command.Id == TrayCommandId.Quit) { item.Tag = TrayMenuSymbol.Quit; item.Image = quitGlyph; }
+            if (command.Binding == TrayStateBinding.NotchVisibility) notch = item;
+            if (command.Binding == TrayStateBinding.UpdateAvailability) updates = item;
+            Menu.Items.Add(item);
+        }
+        notchItem = notch ?? throw new InvalidOperationException("Missing notch visibility command.");
+        updateItem = updates ?? throw new InvalidOperationException("Missing update availability command.");
         Menu.Opening += (_, _) => RefreshState();
         // The left-click path uses the same popup as right click. Foreground activation
         // lets the framework dismiss it on an outside click, even without a dashboard.
@@ -42,36 +53,50 @@ internal sealed class TrayIconHost : IDisposable
         RefreshAppearance(); RefreshState(); notifyIcon.Visible = true;
     }
 
-    private ToolStripMenuItem Item(string title, Action action, Keys shortcut = Keys.None, string? display = null)
+    private ToolStripMenuItem Item(string title, Action action, Keys shortcut, string? display)
     {
         var item = new ToolStripMenuItem(title) { AccessibleName = title, ShortcutKeys = shortcut };
         if (display is not null) item.ShortcutKeyDisplayString = display;
-        item.Click += (_, _) => { action(); if (!disposed) RefreshState(); };
+        item.Click += (_, _) => { action(); RefreshState(); };
         return item;
     }
     internal void ShowMenu(Point location)
     {
-        if (disposed) return;
-        if (Menu.Visible) { Menu.Close(); return; }
-        Menu.Show(location);
+        switch (state.Advance(Menu.Visible ? TrayRequest.PopupVisible : TrayRequest.PopupClosed))
+        {
+            case TrayEffect.Show: Menu.Show(location); break;
+            case TrayEffect.Close: Menu.Close(); break;
+        }
     }
     internal void RefreshState()
     {
-        if (disposed) return;
+        if (state.IsDisposed) return;
         notchItem.Checked = notchVisible(); updateItem.Enabled = canCheckUpdates();
     }
     internal void RefreshAppearance()
     {
-        if (disposed) return;
-        var previous = icon;
-        icon = TrayMark.Create(SystemInformation.SmallIconSize.Width, TrayMark.Foreground());
-        notifyIcon.Icon = icon; previous?.Dispose(); Menu.Invalidate();
+        if (state.IsDisposed) return;
+        var size = SystemInformation.SmallIconSize.Width;
+        var color = TrayMark.Foreground();
+        var next = state;
+        if (next.Advance(TrayRequest.Appearance, size, color.ToArgb()) == TrayEffect.ReplaceIcon)
+        {
+            var replacement = TrayMark.Create(size, color);
+            try { notifyIcon.Icon = replacement; }
+            catch { replacement.Dispose(); throw; }
+            var previous = icon;
+            icon = replacement;
+            state = next;
+            previous?.Dispose();
+        }
+        // The native menu palette may change even while the taskbar icon stays the same.
+        Menu.Invalidate();
     }
     public void Notify(string title, string message) => notifyIcon.ShowBalloonTip(6000, title, message, ToolTipIcon.Info);
     public void Dispose()
     {
-        if (disposed) return;
-        disposed = true; notifyIcon.Visible = false; notifyIcon.Dispose(); Menu.Dispose(); icon?.Dispose(); menuFont.Dispose();
+        if (state.Advance(TrayRequest.Dispose) != TrayEffect.Dispose) return;
+        notifyIcon.Visible = false; notifyIcon.Dispose(); Menu.Dispose(); icon?.Dispose(); menuFont.Dispose();
         settingsGlyph.Dispose(); quitGlyph.Dispose();
     }
     [DllImport("user32.dll")]

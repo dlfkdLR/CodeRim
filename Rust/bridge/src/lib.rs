@@ -151,6 +151,8 @@ mod windows_scan_sessions;
 mod windows_settings_chart;
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
 mod windows_settings_history;
+#[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
+mod windows_tray;
 
 use coderim_usage_core::{
     Diagnostic, Observation, Quality, State, TokenUsage, ZeroPolicy, normalize,
