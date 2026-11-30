@@ -1,0 +1,141 @@
+{
+  "code": "572171a4ecbc9cd146fa45bf8cbbaaee15cd67ac",
+  "public": "published macOS v2.1.41",
+  "platform": "macOS Apple Silicon. Both architecture slices were validated; the main data transition ran natively on arm64.",
+  "localPackages": {
+    "bundleID": "dev.codexmeter.CodexMeter",
+    "version": "2.1.41",
+    "installations": {
+      "zip": {
+        "executableSha256": "cdeb5c0a58067d90fb7e6345263ab94525a24fe42e65a2a6c3c98c500e9ba0e6",
+        "widgetSha256": "c5e10e3fe91e53c5b384aa8ae2bfe96ff97fca9b04dfe4a4377cea9040e2376a",
+        "restartHelperSha256": "26f93e34c40d5dafd7a3f1fea9e15d2ecdf104cee279b08837f2555c1d9206c2",
+        "renameHelperSha256": "26f93e34c40d5dafd7a3f1fea9e15d2ecdf104cee279b08837f2555c1d9206c2",
+        "verifiedRustWidget": true,
+        "version": "CodeRim CLI 2.1.41 (schema 1)",
+        "bytes": 26395460,
+        "packageSha256": "25d776945ed7cf7e922641f7eb1de25621be00e57e6ed9c50b557dfe09e6a96a"
+      },
+      "dmg": {
+        "executableSha256": "cdeb5c0a58067d90fb7e6345263ab94525a24fe42e65a2a6c3c98c500e9ba0e6",
+        "widgetSha256": "c5e10e3fe91e53c5b384aa8ae2bfe96ff97fca9b04dfe4a4377cea9040e2376a",
+        "restartHelperSha256": "26f93e34c40d5dafd7a3f1fea9e15d2ecdf104cee279b08837f2555c1d9206c2",
+        "renameHelperSha256": "26f93e34c40d5dafd7a3f1fea9e15d2ecdf104cee279b08837f2555c1d9206c2",
+        "verifiedRustWidget": true,
+        "version": "CodeRim CLI 2.1.41 (schema 1)",
+        "bytes": 29839545,
+        "packageSha256": "0864d14a930d908a49803c2914d404c2f541d1d6e6ea33e5d545fea20158f91d"
+      }
+    }
+  },
+  "restoreRun": {
+    "bundles": {
+      "reference": {
+        "id": "dev.codexmeter.CodexMeter",
+        "version": "2.1.41",
+        "build": "20141",
+        "executableSha256": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64"
+      },
+      "candidate": {
+        "id": "dev.codexmeter.CodexMeter",
+        "version": "2.1.41",
+        "build": "20141",
+        "executableSha256": "cdeb5c0a58067d90fb7e6345263ab94525a24fe42e65a2a6c3c98c500e9ba0e6"
+      }
+    },
+    "stable": {
+      "schema": 18,
+      "integrity": "ok",
+      "events": [
+        [
+          "ad4a0f1af6497a865b091531441b8c207fe11f2cf96b887afe045899be241bd9",
+          100
+        ]
+      ],
+      "watermarks": [
+        100
+      ],
+      "offsets": [
+        352
+      ],
+      "version": "reference",
+      "fingerprintPreserved": true
+    },
+    "upgrade": {
+      "schema": 18,
+      "integrity": "ok",
+      "events": [
+        [
+          "ad4a0f1af6497a865b091531441b8c207fe11f2cf96b887afe045899be241bd9",
+          100
+        ],
+        [
+          "466f3bd78902d10a71830ec300d95498992fd3561322d2e9e1a2a57764db41ff",
+          25
+        ]
+      ],
+      "watermarks": [
+        125
+      ],
+      "offsets": [
+        635
+      ],
+      "version": "candidate",
+      "fingerprintPreserved": true
+    },
+    "rollback": {
+      "schema": 18,
+      "integrity": "ok",
+      "events": [
+        [
+          "ad4a0f1af6497a865b091531441b8c207fe11f2cf96b887afe045899be241bd9",
+          100
+        ],
+        [
+          "466f3bd78902d10a71830ec300d95498992fd3561322d2e9e1a2a57764db41ff",
+          25
+        ],
+        [
+          "3e651333010feedcfe766e8875c2d17528514d369da13320255432733c194ea0",
+          8
+        ]
+      ],
+      "watermarks": [
+        133
+      ],
+      "offsets": [
+        917
+      ],
+      "version": "reference",
+      "fingerprintPreserved": true
+    },
+    "restoredAndReplayed": {
+      "schema": 18,
+      "integrity": "ok",
+      "events": [
+        [
+          "ad4a0f1af6497a865b091531441b8c207fe11f2cf96b887afe045899be241bd9",
+          100
+        ],
+        [
+          "466f3bd78902d10a71830ec300d95498992fd3561322d2e9e1a2a57764db41ff",
+          25
+        ],
+        [
+          "3e651333010feedcfe766e8875c2d17528514d369da13320255432733c194ea0",
+          8
+        ]
+      ],
+      "watermarks": [
+        133
+      ],
+      "offsets": [
+        917
+      ]
+    }
+  },
+  "installation": "Installed ZIP and read-only mounted DMG into new temporary directories. Checked the main executable, nested ad-hoc signature, widget, helper signatures, both architecture slices and the installed CLI fixtures from both packages.",
+  "rollback": "Launched public, candidate and public binaries against one synthetic home under sandbox. Snapshot copy restored and replayed independently. Account credentials, signed updates on the production feed, physical Intel hardware and notarization are outside this run.",
+  "packageReportSha256": "368dbb23289b3dfa2027e0eb083b170aaa79adbf381660eb94b016fc2d12dbc6",
+  "rollbackReportSha256": "f601080e48471dbd6c73b0f4df708402bc7ab5c79dc32afa2c05d4c4d8bf7b13"
+}
