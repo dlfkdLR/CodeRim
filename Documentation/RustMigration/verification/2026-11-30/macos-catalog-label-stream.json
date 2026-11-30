@@ -1,0 +1,279 @@
+{
+  "surface": "The macOS Codex activity monitor and usage dashboard read optional project names and desktop thread titles from two read-only SQLite catalogs. Each query keeps the first displayed name accepted for an identifier in the original query order.",
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "88d679ec3f43b8c81310a33389eaa4fa274c0d5e",
+  "products": [
+    "887f7323e544645cfe7cd3c6b4866f0f2ec42c76",
+    "083bc5495373dacc4095ba73747f8290f23e6098"
+  ],
+  "qa": "e18a3a89b8cb25ce24b6a089144287dfbb4e7b82",
+  "ownership": "Rust prepares each original SQL statement on the host\u2019s existing connection, applies the safe title rules to common ASCII, precomposed Hangul and Han text, and visits rows as SQLite produces them. Swift retains the first valid spelling under its own String equality. Foundation handles additional Unicode graphemes, newline and whitespace behavior, and malformed bytes. The lookup no longer materializes arrays of every raw SQLite row and then copies accepted pairs into a second collection. The original read-only URI opening and WAL visibility stay on the Swift host.",
+  "direct": {
+    "architecture": [
+      "arm64 Apple Silicon",
+      "x86_64 via Rosetta on the same Mac"
+    ],
+    "normalRepoCheck": "280 complete queries and 14,705 thread rows per architecture, including labels chosen from both tables, 64/128 limits and cyclic/missing parent lookups. Query results compared by complete encoded fields with the public implementation. Input database bytes verified after the reads.",
+    "allCatalogRows": {
+      "inputs": 2335,
+      "actualCatalogRequestsPerVersionPerArch": 26,
+      "threadRowsPerVersionPerArch": 21356,
+      "methods": [
+        "CodexStore.threads(projects + desktop labels)",
+        "data/write-ahead-log snapshots before and after each read"
+      ],
+      "outputDigest": "a859a28d9a909970e3b1e3410d1453e491a62fcc8f685a7bd8d042d0699d4eff"
+    },
+    "additionalLabels": "2,335 labels include every byte value at different positions, malformed text and embedded NUL, duplicate/canonically equivalent IDs, UTF-8, controls, 159/160/161 grapheme boundaries and conflicting parent titles. The source and desktop stores had independent WAL writers. Checked uncommitted updates, commit, rollback, missing/restored tables, and an index rebuilt after restore.",
+    "actualMonitor": {
+      "executables": 6,
+      "notifications": [
+        [],
+        [
+          [
+            "codex.fixture",
+            "\ud504\ub85c\uc81d\ud2b8 \ud558\ub098",
+            "\uc791\uc5c5 \uc81c\ubaa9",
+            "busy",
+            "4740142633382355928"
+          ]
+        ],
+        [
+          [
+            "codex.fixture",
+            "\ud504\ub85c\uc81d\ud2b8 \ud558\ub098",
+            "\ub300\uccb4 \uc81c\ubaa9",
+            "busy",
+            "4740142633382355928"
+          ]
+        ],
+        [
+          [
+            "codex.fixture",
+            "\ud83d\udcdd",
+            "\ub300\uccb4 \uc81c\ubaa9",
+            "busy",
+            "4740142633382355928"
+          ]
+        ],
+        [
+          [
+            "codex.fixture",
+            "\ud83d\udcdd",
+            "Task fixture",
+            "busy",
+            "4740142633382355928"
+          ]
+        ],
+        [
+          [
+            "codex.fixture",
+            "\ud83d\udcdd",
+            "Restored",
+            "busy",
+            "4740142633382355928"
+          ]
+        ],
+        [
+          [
+            "codex.fixture",
+            "\ud83d\udcdd",
+            "Restored",
+            "idle",
+            "4740142633382355928"
+          ]
+        ],
+        [
+          [
+            "codex.fixture",
+            "\ud83d\udcdd",
+            "Restored",
+            "busy",
+            "4740142633382355928"
+          ]
+        ],
+        []
+      ],
+      "scope": "Independent private files using the real CodexActivityMonitor timer and sessionsPublisher. Both SQL writers commit while the monitor runs."
+    },
+    "cAbi": "Each ASan-linked C consumer interrupted 50 reads at different delivered rows and injected 22 scalar-function failures in SQLite. Two denied preparations, retries, prefix delivery, neutral null/invalid parameters, opening transaction state and zero leaked statements were verified on both architectures.",
+    "releaseRustTests": 97,
+    "clippy": "pass"
+  },
+  "cost": {
+    "method": "Full production CodexStore.threads with its normal limit of 64. Both read-only SQLite catalogs were backed by a live WAL connection. The harness asserted returned row count and actual visible label values. One warm-up and nine alternating previous/candidate process CPU pairs per workload. Peak RSS is one process high-water reading per shape. Whole-application energy and rendering cost were not sampled.",
+    "results": [
+      {
+        "rowsEachTable": 6,
+        "shape": "ascii",
+        "arch": "arm64",
+        "pairs": 9,
+        "cpuMedianUs": [
+          201.83,
+          192.83
+        ],
+        "pairedRatio": 0.9591,
+        "observedMaxRssBytes": [
+          9912320,
+          10010624
+        ]
+      },
+      {
+        "rowsEachTable": 6,
+        "shape": "ascii",
+        "arch": "x86_64",
+        "pairs": 9,
+        "cpuMedianUs": [
+          281.61,
+          266.56
+        ],
+        "pairedRatio": 0.9474,
+        "observedMaxRssBytes": [
+          6250496,
+          6258688
+        ]
+      },
+      {
+        "rowsEachTable": 6000,
+        "shape": "ascii",
+        "arch": "arm64",
+        "pairs": 9,
+        "cpuMedianUs": [
+          7976.0,
+          1985.5
+        ],
+        "pairedRatio": 0.2454,
+        "observedMaxRssBytes": [
+          12288000,
+          11829248
+        ]
+      },
+      {
+        "rowsEachTable": 6000,
+        "shape": "ascii",
+        "arch": "x86_64",
+        "pairs": 9,
+        "cpuMedianUs": [
+          12946.0,
+          3316.0
+        ],
+        "pairedRatio": 0.2506,
+        "observedMaxRssBytes": [
+          13549568,
+          11808768
+        ]
+      },
+      {
+        "rowsEachTable": 6000,
+        "shape": "unicode",
+        "arch": "arm64",
+        "pairs": 9,
+        "cpuMedianUs": [
+          11445.5,
+          5435.5
+        ],
+        "pairedRatio": 0.4755,
+        "observedMaxRssBytes": [
+          13631488,
+          13336576
+        ]
+      },
+      {
+        "rowsEachTable": 6000,
+        "shape": "unicode",
+        "arch": "x86_64",
+        "pairs": 9,
+        "cpuMedianUs": [
+          19034.0,
+          9968.0
+        ],
+        "pairedRatio": 0.4868,
+        "observedMaxRssBytes": [
+          20389888,
+          17117184
+        ]
+      },
+      {
+        "rowsEachTable": 28000,
+        "shape": "duplicates",
+        "arch": "arm64",
+        "pairs": 9,
+        "cpuMedianUs": [
+          35574.5,
+          5247.5
+        ],
+        "pairedRatio": 0.1445,
+        "observedMaxRssBytes": [
+          17252352,
+          13156352
+        ]
+      },
+      {
+        "rowsEachTable": 28000,
+        "shape": "duplicates",
+        "arch": "x86_64",
+        "pairs": 9,
+        "cpuMedianUs": [
+          56929.0,
+          8233.0
+        ],
+        "pairedRatio": 0.1455,
+        "observedMaxRssBytes": [
+          35852288,
+          15831040
+        ]
+      }
+    ]
+  },
+  "harness": {
+    "run": "run-92d16468b2c44c7da7ed44df5f71227f",
+    "frozenPacket": "3490a09565ad9b569f098bf79b5b83aad4c5851240ea3d0ec4744a7d8880f5ac",
+    "worker": "PASS",
+    "decision": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "evidenceSha256": {
+    "states.json": "8af3e333c70fa9ccf4f29e5eb7a8e99539dafe14875562c6e27e19099054ec43",
+    "timer.json": "7dd6133fbcd24531c66962012f75601bf5a40d87786a6b9fe2cb5dcec0d7c7a9",
+    "bench.json": "ece175e548e89d84026bb0c0242a6d76078aa2cf4c3c4ad4faa4dcc13b89352b",
+    "direct.c": "cf833a3993ba8a9e3b51db27d1049f6062466e32d4936d29cd06885eb7b225a5",
+    "abi-arm64.log": "678cdf2d1170939010b00de891c089a6db3967b5422f3fd562370e3adc19ee51",
+    "abi-x86_64.log": "678cdf2d1170939010b00de891c089a6db3967b5422f3fd562370e3adc19ee51",
+    "labels-standard-arm64.log": "cc929665c820ef90b4340ea0909d66f94863fe2ac9635d0fa95e00b0c8adce10",
+    "labels-standard-x86_64.log": "d1ca98ba7cd6a45e715bd877fcc5a15aee7e85e7ced674b80fc4281d4614d8a9"
+  },
+  "independent": {
+    "sha256": "0f488951a18766f62e7e0d7e6d059e2011b552926649f442561d8d1385bb5d7c",
+    "observations": {
+      "product": "083bc549",
+      "packet": "3490a09565ad9b569f098bf79b5b83aad4c5851240ea3d0ec4744a7d8880f5ac",
+      "versions": 3,
+      "architectures": [
+        "arm64",
+        "x86_64 under Rosetta"
+      ],
+      "method": "Persistent real CodexStore.threads readers; separately open WAL project and desktop databases. Schema views produce a data-dependent SQLite scalar error while rows are being stepped, plus missing catalogs during prepare.",
+      "threads": 72,
+      "rows_per_catalog": 216,
+      "distinct_equivalent_id_pairs": 6,
+      "simultaneous_or_individual_step_error_states": 45,
+      "states": 52,
+      "decision_digest": "6f14ab9adf2a8a62ee2db52a17e705c75a9f557f96a44509aad00e58a9b344bd"
+    }
+  },
+  "ordinaryUniversalPackage": {
+    "integration": "d5b2464d",
+    "source": "Integration reviewer verified the normal Release package.",
+    "executableSha256": "cea882d62b3aba14e1d66f788bcc313fe8e44738046c890944282292edc3d588",
+    "adHocDeepStrictCodeSign": "pass",
+    "machoArchitecturesWithCatalogSymbol": [
+      "arm64",
+      "x86_64"
+    ],
+    "symbol": "_cr_read_codex_catalog_labels"
+  }
+}
