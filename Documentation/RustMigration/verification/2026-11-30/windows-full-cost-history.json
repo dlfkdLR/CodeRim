@@ -1,0 +1,265 @@
+{
+  "initialProduct": "70c6d634cea5611922b4ade7c1fae782597f736b",
+  "finalProduct": "953e93f2ea54f86619053e94ef67a9adccf40ffd",
+  "qa": "599ce8c28bca82004620ce399bd51da786566f10",
+  "scope": "Darwin arm64 execution of the Windows CLI, private generated files, .NET reference 10.0.12, production Rust with and without the compatibility executable. No Windows guest or signed MSI in this receipt.",
+  "reference": "v2.1.41",
+  "nativeAloneComparisons": 122,
+  "installedLayoutComparisons": 115,
+  "sourceReplayCases": 21,
+  "sourceReplay10000": {
+    "published": 387.338458,
+    "candidate": 28.072542
+  },
+  "independent": {
+    "sha256": "3e129100e6441617d5b80a5161c49e6f64c6a2620386ba2a8ccc18cd3bf2fae3",
+    "fixtureFiles": 98,
+    "commands": 228,
+    "executions": 1596,
+    "products": [
+      "70c6d634",
+      "953e93f2"
+    ],
+    "historyPlacement": "Six unrelated uses of entries, active and cached cost histories, UTF-16/32 variant and invalid final rows."
+  },
+  "publicPreviousNative": {
+    "one-usage-json": {
+      "public": {
+        "ms": 155.398166,
+        "cpu": 141.926,
+        "peak": 56082432
+      },
+      "prev": {
+        "ms": 5.779375,
+        "cpu": 3.679,
+        "peak": 2048000
+      },
+      "candidate": {
+        "ms": 5.452375,
+        "cpu": 3.4499999999999997,
+        "peak": 2031616
+      }
+    },
+    "512-usage-json": {
+      "public": {
+        "ms": 166.370834,
+        "cpu": 149.73499999999999,
+        "peak": 57720832
+      },
+      "prev": {
+        "ms": 7.811208,
+        "cpu": 4.949,
+        "peak": 3211264
+      },
+      "candidate": {
+        "ms": 7.031709,
+        "cpu": 4.9750000000000005,
+        "peak": 3194880
+      }
+    },
+    "513-usage-json": {
+      "public": {
+        "ms": 146.081833,
+        "cpu": 138.124,
+        "peak": 57606144
+      },
+      "prev": {
+        "ms": 160.609667,
+        "cpu": 149.069,
+        "peak": 65372160
+      },
+      "candidate": {
+        "ms": 6.722625,
+        "cpu": 4.751999999999999,
+        "peak": 3227648
+      }
+    },
+    "1200-limits-text": {
+      "public": {
+        "ms": 117.329542,
+        "cpu": 111.822,
+        "peak": 58458112
+      },
+      "prev": {
+        "ms": 120.352917,
+        "cpu": 114.442,
+        "peak": 65257472
+      },
+      "candidate": {
+        "ms": 7.180541,
+        "cpu": 5.393999999999999,
+        "peak": 4227072
+      }
+    },
+    "wide4000-usage-json": {
+      "public": {
+        "ms": 155.436416,
+        "cpu": 149.35999999999999,
+        "peak": 91078656
+      },
+      "prev": {
+        "ms": 163.279834,
+        "cpu": 162.403,
+        "peak": 86278144
+      },
+      "candidate": {
+        "ms": 21.943833,
+        "cpu": 20.502,
+        "peak": 21413888
+      }
+    },
+    "wide4000-tokens-text": {
+      "public": {
+        "ms": 124.799375,
+        "cpu": 122.197,
+        "peak": 80658432
+      },
+      "prev": {
+        "ms": 125.260375,
+        "cpu": 122.14,
+        "peak": 78102528
+      },
+      "candidate": {
+        "ms": 14.747083,
+        "cpu": 12.86,
+        "peak": 15777792
+      }
+    },
+    "10000-usage-json": {
+      "public": {
+        "ms": 148.000791,
+        "cpu": 144.71,
+        "peak": 73809920
+      },
+      "prev": {
+        "ms": 156.152209,
+        "cpu": 153.734,
+        "peak": 81379328
+      },
+      "candidate": {
+        "ms": 17.380333,
+        "cpu": 15.562999999999999,
+        "peak": 17088512
+      }
+    },
+    "hidden-tokens-text": {
+      "public": {
+        "ms": 121.543125,
+        "cpu": 118.34400000000001,
+        "peak": 61800448
+      },
+      "prev": {
+        "ms": 125.368833,
+        "cpu": 120.592,
+        "peak": 68059136
+      },
+      "candidate": {
+        "ms": 13.187292,
+        "cpu": 11.479999999999999,
+        "peak": 12156928
+      }
+    }
+  },
+  "firstNativeToFinalNative": {
+    "one-usage-json": {
+      "previousNative": {
+        "ms": 3.846375,
+        "cpuMs": 2.472,
+        "peakBytes": 1998848
+      },
+      "candidateNative": {
+        "ms": 3.8835,
+        "cpuMs": 2.458,
+        "peakBytes": 2015232
+      }
+    },
+    "512-usage-json": {
+      "previousNative": {
+        "ms": 4.913958,
+        "cpuMs": 3.5689999999999995,
+        "peakBytes": 3162112
+      },
+      "candidateNative": {
+        "ms": 5.006042,
+        "cpuMs": 3.61,
+        "peakBytes": 3162112
+      }
+    },
+    "1200-limits-text": {
+      "previousNative": {
+        "ms": 6.289041,
+        "cpuMs": 4.672,
+        "peakBytes": 4210688
+      },
+      "candidateNative": {
+        "ms": 5.503458,
+        "cpuMs": 3.9369999999999994,
+        "peakBytes": 3309568
+      }
+    },
+    "10000-usage-json": {
+      "previousNative": {
+        "ms": 17.82475,
+        "cpuMs": 15.79,
+        "peakBytes": 17088512
+      },
+      "candidateNative": {
+        "ms": 18.0815,
+        "cpuMs": 15.549,
+        "peakBytes": 17104896
+      }
+    },
+    "10000-tokens-json": {
+      "previousNative": {
+        "ms": 12.728417,
+        "cpuMs": 11.168999999999999,
+        "peakBytes": 11927552
+      },
+      "candidateNative": {
+        "ms": 7.206709,
+        "cpuMs": 5.62,
+        "peakBytes": 5488640
+      }
+    },
+    "hidden-tokens-text": {
+      "previousNative": {
+        "ms": 13.166416,
+        "cpuMs": 11.283999999999999,
+        "peakBytes": 12124160
+      },
+      "candidateNative": {
+        "ms": 7.555167,
+        "cpuMs": 5.771,
+        "peakBytes": 5685248
+      }
+    },
+    "wide4000-usage-json": {
+      "previousNative": {
+        "ms": 24.287875,
+        "cpuMs": 21.368,
+        "peakBytes": 21381120
+      },
+      "candidateNative": {
+        "ms": 24.642291,
+        "cpuMs": 21.467,
+        "peakBytes": 21397504
+      }
+    },
+    "wide4000-limits-text": {
+      "previousNative": {
+        "ms": 15.950042,
+        "cpuMs": 13.666,
+        "peakBytes": 15745024
+      },
+      "candidateNative": {
+        "ms": 12.97925,
+        "cpuMs": 10.507,
+        "peakBytes": 10485760
+      }
+    }
+  },
+  "formal": {
+    "packet": "210b31b7f1419734501fc2448badf70ff7004a871f890d04f95cc970aa6f9571",
+    "verdict": "INCONCLUSIVE"
+  }
+}
