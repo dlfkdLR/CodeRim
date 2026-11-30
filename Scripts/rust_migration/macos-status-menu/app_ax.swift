@@ -1,0 +1,97 @@
+import AppKit
+import ApplicationServices
+
+func fail(_ message: String) -> Never {
+  FileHandle.standardError.write(Data((message + "\n").utf8))
+  exit(1)
+}
+let arguments = CommandLine.arguments
+guard arguments.count >= 4, let pid = Int32(arguments[1]) else {
+  fail("usage: pid temporary-bundle command")
+}
+let bundle = URL(fileURLWithPath: arguments[2]).resolvingSymlinksInPath()
+let binary = bundle.appendingPathComponent("Contents/MacOS/CodeRim").path
+var path = [CChar](repeating: 0, count: 4096)
+let temp = URL(fileURLWithPath: "/private/tmp").resolvingSymlinksInPath().path
+let pathCount = proc_pidpath(pid, &path, UInt32(path.count))
+let actual = URL(fileURLWithPath: String(cString: path)).resolvingSymlinksInPath().path
+guard bundle.path.hasPrefix(temp + "/coderim-status-menu-"),
+  bundle.lastPathComponent == "CodeRim.app",
+  pathCount > 0, actual == binary
+else {
+  fail(
+    "Unowned app (pidpath=\(pathCount), expected=\(binary), actual=\(actual.contains("coderim-status-menu-") ? actual : "outside"))"
+  )
+}
+let app = AXUIElementCreateApplication(pid)
+func attr(_ item: AXUIElement, _ name: String) -> CFTypeRef? {
+  var value: CFTypeRef?
+  guard AXUIElementCopyAttributeValue(item, name as CFString, &value) == .success else {
+    return nil
+  }
+  return value
+}
+func children(_ item: AXUIElement) -> [AXUIElement] {
+  attr(item, "AXChildren") as? [AXUIElement] ?? []
+}
+func str(_ item: AXUIElement, _ name: String) -> String { attr(item, name) as? String ?? "" }
+func walk(_ item: AXUIElement, _ depth: Int = 0) -> [AXUIElement] {
+  [item] + (depth < 3 ? children(item).flatMap { walk($0, depth + 1) } : [])
+}
+func printJSON(_ object: Any) {
+  let data = try! JSONSerialization.data(withJSONObject: object, options: [.sortedKeys])
+  print(String(decoding: data, as: UTF8.self))
+}
+if arguments[3] == "windows" {
+  printJSON((attr(app, "AXWindows") as? [AXUIElement] ?? []).map { str($0, "AXTitle") })
+  exit(0)
+}
+guard AXIsProcessTrusted(), let extraRef = attr(app, "AXExtrasMenuBar"),
+  CFGetTypeID(extraRef) == AXUIElementGetTypeID()
+else { fail("AXExtrasMenuBar unavailable") }
+let extra = extraRef as! AXUIElement
+let items = children(extra)
+guard
+  let button = items.first(where: { e in
+    [str(e, "AXTitle"), str(e, "AXDescription"), str(e, "AXHelp")].contains("CodeRim")
+  })
+else {
+  fail(
+    "Owned status button unavailable: "
+      + items.map {
+        [str($0, "AXRole"), str($0, "AXTitle"), str($0, "AXDescription"), str($0, "AXHelp")].joined(
+          separator: "|")
+      }.joined(separator: ","))
+}
+if arguments[3] == "ready" {
+  print("ready")
+  exit(0)
+}
+if arguments[3] == "open" {
+  print(AXUIElementPerformAction(button, kAXPressAction as CFString).rawValue)
+  exit(0)
+}
+let menus = walk(button).filter { str($0, "AXRole") == "AXMenu" }
+guard let menu = menus.first else {
+  fail(
+    "Menu is not exposed. Nodes: " + walk(button).map { str($0, "AXRole") }.joined(separator: ","))
+}
+if arguments[3] == "tree" {
+  let info = children(menu).map { row -> [String: Any] in
+    [
+      "title": str(row, "AXTitle"), "role": str(row, "AXRole"),
+      "enabled": (attr(row, "AXEnabled") as? Bool) ?? false,
+      "mark": str(row, "AXMenuItemMarkChar"), "key": str(row, "AXMenuItemCmdChar"),
+      "modifiers": (attr(row, "AXMenuItemCmdModifiers") as? Int) ?? -1,
+    ]
+  }
+  printJSON(info)
+} else if arguments[3] == "choose", arguments.count == 5,
+  ["Settings…", "Token Usage…", "Quit CodeRim", "Show Notch"].contains(arguments[4]),
+  let row = children(menu).first(where: { str($0, "AXTitle") == arguments[4] })
+{
+  let result = AXUIElementPerformAction(row, kAXPressAction as CFString)
+  if result != .success { fail("Selection failed: \(result.rawValue)") }
+} else {
+  fail("Unknown action or missing target")
+}

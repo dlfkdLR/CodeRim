@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Select the status menu's actions in two isolated CodeRim application bundles."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import time
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from benchmark_gui_idle import isolated_process
+from check_macos_data_rollback import PROFILE
+
+
+def drive(app, profile, observer):
+    binary = app / "Contents/MacOS/CodeRim"
+    policy = profile / "fixture.sb"
+    policy.write_text(PROFILE)
+    result = {"sha256": hashlib.sha256(binary.read_bytes()).hexdigest(), "actions": []}
+    options = ["-AppleLanguages", "(en)", "-notchSelectedProviders", "codex"]
+    with isolated_process(binary, profile, policy, options) as (process, _, _):
+        command = [observer, str(process.pid), app]
+
+        def observe(*args, accept=lambda value: True):
+            deadline = time.monotonic() + 12
+            while time.monotonic() < deadline:
+                attempt = subprocess.run([*command, *args], capture_output=True, text=True, timeout=6)
+                if attempt.returncode == 0 and accept(attempt.stdout):
+                    return attempt.stdout
+                if process.poll() is not None:
+                    raise RuntimeError(f"CodeRim exited while waiting for {args}")
+                time.sleep(0.06)
+            raise RuntimeError(f"{args}: {attempt.stdout} {attempt.stderr}")
+
+        observe("ready")
+        for action in ("Settings…", "Token Usage…", "Quit CodeRim"):
+            with subprocess.Popen([*command, "open"], stdout=subprocess.PIPE) as opener:
+                try:
+                    record = {"selection": action, "rows": json.loads(observe("tree"))}
+                    subprocess.run([*command, "choose", action], timeout=6, check=True)
+                    if action == "Quit CodeRim":
+                        record["exitCode"] = process.wait(timeout=10)
+                    else:
+                        titles = {"Usage"} if action == "Token Usage…" else {"Usage", "Settings", "CodeRim Settings", "General"}
+                        windows = observe("windows", accept=lambda value: bool(titles.intersection(json.loads(value))))
+                        record["settingsTitles"] = sorted(titles.intersection(json.loads(windows)))
+                    result["actions"].append(record)
+                finally:
+                    try:
+                        opener.wait(timeout=7)
+                    except subprocess.TimeoutExpired:
+                        opener.kill()
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--reference", required=True, type=Path)
+    parser.add_argument("--candidate", required=True, type=Path)
+    parser.add_argument("--output", required=True, type=Path)
+    args = parser.parse_args()
+    output = {}
+    with tempfile.TemporaryDirectory(prefix="coderim-status-menu-", dir="/private/tmp") as name:
+        temp = Path(name)
+        observer = temp / "app-ax"
+        subprocess.run(["xcrun", "swiftc", HERE / "app_ax.swift", "-o", observer], check=True)
+        for side, source in (("reference", args.reference), ("candidate", args.candidate)):
+            directory = temp / side
+            profile = directory / "profile"
+            profile.mkdir(parents=True)
+            app = directory / "CodeRim.app"
+            subprocess.run(["cp", "-cpR", source.resolve(strict=True), app], check=True)
+            subprocess.run(["codesign", "--verify", "--deep", "--strict", app], check=True)
+            output[side] = drive(app, profile, observer)
+    args.output.write_text(json.dumps(output, indent=2) + "\n")
+    if output["reference"]["actions"] != output["candidate"]["actions"]:
+        raise RuntimeError("Accessibility properties, action results or exit status differed")
+
+
+if __name__ == "__main__":
+    main()

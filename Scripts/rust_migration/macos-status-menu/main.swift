@@ -44,9 +44,10 @@ if CommandLine.arguments.contains("--bench") {
     autoreleasepool { controller.menuNeedsUpdate(menu) }
     samples.append(DispatchTime.now().uptimeNanoseconds - t)
   }
+  let warm = samples.dropFirst().sorted()
   emit([
-    "firstPaintReadyNs": ready - start, "firstRefreshNs": samples[0],
-    "medianRefreshNs": samples.dropFirst().sorted()[samples.count / 2],
+    "installationReadyNs": ready - start, "firstRefreshNs": samples[0],
+    "medianRefreshNs": warm[warm.count / 2],
   ])
 } else if CommandLine.arguments.contains("--open") {
   controller.menuNeedsUpdate(menu)
