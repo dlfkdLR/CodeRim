@@ -1,0 +1,472 @@
+{
+  "published": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previousGeometrySource": "98c9690e13402b2b2afbf06f1b33379b31b41924",
+  "productChanges": [
+    "1d34aeff4da3b47e2e0cc436f9baf6a44a5506de",
+    "77fc5e16330d2e38169d810a1466ae89ca46cf37"
+  ],
+  "packageBuiltAt": "58ffa2472c83c84bac52f8803e03c12a6b3ff4e6",
+  "geometry": "Eleven unique macOS outlines use 31,456 bytes of immutable linked data. Coordinates retain binary64 precision. SwiftUI and CoreGraphics construct and paint Path. The compatibility build uses the original Swift point arrays.",
+  "driver": {
+    "arm64": [
+      "48 workers, 6144 retained objects survived cache replacement",
+      "arm64 156 path comparisons 312 images 1562184 pixels 3c9a5016915b8d8e1aa909c93f91f03e7777d2c64bb902ccc5008d1703908042"
+    ],
+    "x86_64_Rosetta": [
+      "48 workers, 6144 retained objects survived cache replacement",
+      "x86_64 156 path comparisons 312 images 1562184 pixels 8dbedb92bbd2c7a057532c42f82170e4662d6905b347cf728eea97d11b0924dc"
+    ]
+  },
+  "independent": {
+    "release": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+    "previous": "98c9690e13402b2b2afbf06f1b33379b31b41924",
+    "candidate": "41a32a06494fa2cf3198eb309de60941b952d8e2",
+    "packetDigest": "15abec0105b8832a4ec181fc552372783be614c0a1e67bfdc74c69fc0781ed25",
+    "method": "Each pinned production ProviderGlyph and GlyphShape compiled with real SwiftUI/CoreGraphics. The host uses the package design scale and a descriptor stub only for unrelated catalog-backed artwork. On 14 built-in/alias/fallback identities, use 84 fractional, signed or degenerate boxes and fractional render sizes/scales. Packed coordinates are compared to compiled PUBLIC Swift literals, independent of canonical pack.py. Source-specific C ABI modules were independently compiled from Git for current and previous implementations. Images include actual traced filled views and system fallback artwork in this local fixture. macOS Apple arm64 plus x86_64 under Rosetta.",
+    "platforms": {
+      "arm64": {
+        "counts.json": {
+          "bytes": 101,
+          "sha256": "3f0c5e952f40d4b4dcc6ebe746174e9742ab9c9f0ceadc89acb49a42aed0812d"
+        },
+        "paths.bin": {
+          "bytes": 3495408,
+          "sha256": "b648ed2ed931a3cebf8e96ffd62845d04da7c4c5c088ba4b4d00b0ed31c39601"
+        },
+        "contours.bin": {
+          "bytes": 39472,
+          "sha256": "2a2a2eb336e4709d1170ca8b7932e00fa7c86e0b5e40da2ff4c99aec19249551"
+        },
+        "pixels.bin": {
+          "bytes": 1357664,
+          "sha256": "12d6a99a1146da39ef971a1eb80a20f1a28d02f41264cd3f84b712187c170580"
+        },
+        "shapes": 1176,
+        "pathCommands": 209496,
+        "pointsIncludingOllamaAlias": 2436,
+        "images": 126,
+        "pixels": 339164,
+        "abi": {
+          "completeIndexPairs": 16777216,
+          "invalid": 16777176,
+          "validContours": 40,
+          "uniqueVerifiedBinary64CoordinatePairs": 1953,
+          "coordinatePairsIncludingAlias": 2436,
+          "readOnlyRegionsCoveringContours": 40,
+          "threads": 24,
+          "stableConcurrentContourReads": 41280
+        }
+      },
+      "x86_64": {
+        "counts.json": {
+          "bytes": 101,
+          "sha256": "3f0c5e952f40d4b4dcc6ebe746174e9742ab9c9f0ceadc89acb49a42aed0812d"
+        },
+        "paths.bin": {
+          "bytes": 3495408,
+          "sha256": "b648ed2ed931a3cebf8e96ffd62845d04da7c4c5c088ba4b4d00b0ed31c39601"
+        },
+        "contours.bin": {
+          "bytes": 39472,
+          "sha256": "2a2a2eb336e4709d1170ca8b7932e00fa7c86e0b5e40da2ff4c99aec19249551"
+        },
+        "pixels.bin": {
+          "bytes": 1357664,
+          "sha256": "12d6a99a1146da39ef971a1eb80a20f1a28d02f41264cd3f84b712187c170580"
+        },
+        "shapes": 1176,
+        "pathCommands": 209496,
+        "pointsIncludingOllamaAlias": 2436,
+        "images": 126,
+        "pixels": 339164,
+        "abi": {
+          "completeIndexPairs": 16777216,
+          "invalid": 16777176,
+          "validContours": 40,
+          "uniqueVerifiedBinary64CoordinatePairs": 1953,
+          "coordinatePairsIncludingAlias": 2436,
+          "readOnlyRegionsCoveringContours": 40,
+          "threads": 24,
+          "stableConcurrentContourReads": 41280
+        }
+      }
+    },
+    "fixtureSources": {
+      "Driver.swift": "9a6a6d71ecd4c4a436cd63dfda6a58103bccc58ed88a7957ea56e7ee4233a305",
+      "build-peer.py": "6f0d39982518d79ffb3cb284270c3941101bf13124dfb46dd8e807c0cd28a040",
+      "read-only.c": "b5f58989218f9cf37f9df1901be3c55787e728f615576caa12a73d02af139c8b",
+      "run-c-abi.py": "0d8e8488ee201aa3601e1f7e2397bc7f6ef3c963197668f37132bffb6a419718"
+    }
+  },
+  "independentFileSha256": "756322c92c4ecfb04e2970991e20fb3c09435ac7bac0d7c3c5beee227cea4919",
+  "pathTiming": {
+    "unit": "wall clock nanoseconds per projected path and boundingBoxOfPath in an optimized local arm64 process",
+    "samplesPerImplementation": 7,
+    "iterationsPerSample": 4000,
+    "samples": {
+      "claude-fixed": {
+        "original": {
+          "medianNs": 6414.32275,
+          "samples": [
+            5442.85425,
+            6878.6145,
+            4582.45825,
+            6756.0415,
+            5822.78125,
+            6414.32275,
+            7672.125
+          ]
+        },
+        "previous": {
+          "medianNs": 2598.0625,
+          "samples": [
+            2163.72925,
+            2838.83325,
+            2629.27075,
+            1714.1875,
+            2438.3125,
+            2726.79175,
+            2598.0625
+          ]
+        },
+        "candidate": {
+          "medianNs": 2626.823,
+          "samples": [
+            1827.875,
+            1740.8855,
+            2626.823,
+            1858.42725,
+            2978.3125,
+            4914.45825,
+            2906.59375
+          ]
+        }
+      },
+      "claude-resizing": {
+        "original": {
+          "medianNs": 6853.021,
+          "samples": [
+            5819.5415,
+            7203.448,
+            6853.021,
+            7277.125,
+            5828.271,
+            6395.72925,
+            6906.823
+          ]
+        },
+        "previous": {
+          "medianNs": 4573.677,
+          "samples": [
+            5660.948,
+            4708.75,
+            4573.677,
+            3850.79175,
+            3874.15625,
+            5360.04175,
+            4437.1665
+          ]
+        },
+        "candidate": {
+          "medianNs": 4808.427,
+          "samples": [
+            4513.1355,
+            4808.427,
+            4086.60425,
+            3842.9165,
+            5114.6875,
+            8165.896,
+            5661.41675
+          ]
+        }
+      },
+      "openai-fixed": {
+        "original": {
+          "medianNs": 9141.88525,
+          "samples": [
+            9153.59375,
+            9881.6355,
+            9141.88525,
+            9023.177,
+            7616.46875,
+            8662.75,
+            9816.625
+          ]
+        },
+        "previous": {
+          "medianNs": 3746.0835,
+          "samples": [
+            4024.375,
+            4975.58325,
+            3746.0835,
+            4966.3125,
+            3729.6145,
+            3429.323,
+            3574.78125
+          ]
+        },
+        "candidate": {
+          "medianNs": 4035.3125,
+          "samples": [
+            4035.3125,
+            3115.21875,
+            3755.052,
+            2974.39575,
+            4388.0,
+            5033.646,
+            4732.5105
+          ]
+        }
+      },
+      "openai-resizing": {
+        "original": {
+          "medianNs": 9425.2395,
+          "samples": [
+            9106.5625,
+            14286.34375,
+            9672.08325,
+            10842.5625,
+            8205.78125,
+            8000.1665,
+            9425.2395
+          ]
+        },
+        "previous": {
+          "medianNs": 8724.646,
+          "samples": [
+            7837.34375,
+            8924.78125,
+            7359.75,
+            10041.3645,
+            6958.44775,
+            10017.21875,
+            8724.646
+          ]
+        },
+        "candidate": {
+          "medianNs": 6729.375,
+          "samples": [
+            6560.0835,
+            6290.16675,
+            6729.375,
+            6502.8855,
+            8420.271,
+            18020.51025,
+            8683.15625
+          ]
+        }
+      },
+      "copilot-fixed": {
+        "original": {
+          "medianNs": 11501.21875,
+          "samples": [
+            10484.625,
+            19807.78125,
+            11720.8855,
+            14741.375,
+            11501.21875,
+            9850.78125,
+            11251.03125
+          ]
+        },
+        "previous": {
+          "medianNs": 4362.85425,
+          "samples": [
+            4098.979,
+            4154.58325,
+            4542.70825,
+            4362.85425,
+            3647.8125,
+            4484.677,
+            4609.86475
+          ]
+        },
+        "candidate": {
+          "medianNs": 4233.98975,
+          "samples": [
+            4298.573,
+            4233.98975,
+            3762.229,
+            4295.51025,
+            4211.41675,
+            25046.4895,
+            3991.35425
+          ]
+        }
+      },
+      "copilot-resizing": {
+        "original": {
+          "medianNs": 12531.33325,
+          "samples": [
+            12660.3855,
+            23558.0,
+            11091.552,
+            14108.9895,
+            12531.33325,
+            9844.03125,
+            10016.927
+          ]
+        },
+        "previous": {
+          "medianNs": 10008.875,
+          "samples": [
+            10008.875,
+            11161.70825,
+            8387.625,
+            12710.1875,
+            7950.7605,
+            10442.21875,
+            9707.51025
+          ]
+        },
+        "candidate": {
+          "medianNs": 8824.9165,
+          "samples": [
+            9057.5625,
+            7684.27075,
+            8824.9165,
+            7438.2395,
+            14706.6145,
+            12665.6875,
+            7819.71875
+          ]
+        }
+      },
+      "ollama-fixed": {
+        "original": {
+          "medianNs": 21983.89575,
+          "samples": [
+            19448.1355,
+            22412.0,
+            20091.5625,
+            21250.39575,
+            25536.802,
+            21984.552,
+            21983.89575
+          ]
+        },
+        "previous": {
+          "medianNs": 7248.427,
+          "samples": [
+            7248.427,
+            6587.10425,
+            6625.46875,
+            8790.5105,
+            7806.96875,
+            7079.4895,
+            8781.15625
+          ]
+        },
+        "candidate": {
+          "medianNs": 6851.375,
+          "samples": [
+            6354.479,
+            5521.53125,
+            6437.41675,
+            6851.375,
+            13472.625,
+            29778.45825,
+            10734.66675
+          ]
+        }
+      },
+      "ollama-resizing": {
+        "original": {
+          "medianNs": 21386.75,
+          "samples": [
+            19689.448,
+            26088.25,
+            17487.58325,
+            19796.77075,
+            21386.75,
+            22162.27075,
+            21387.03125
+          ]
+        },
+        "previous": {
+          "medianNs": 14793.0625,
+          "samples": [
+            13682.6665,
+            15591.83325,
+            14504.53125,
+            16539.5415,
+            14901.3335,
+            13952.41675,
+            14793.0625
+          ]
+        },
+        "candidate": {
+          "medianNs": 15872.125,
+          "samples": [
+            13280.4895,
+            11038.47925,
+            11725.5625,
+            15872.125,
+            22529.625,
+            21027.8855,
+            16912.40625
+          ]
+        }
+      }
+    }
+  },
+  "packagedApplications": {
+    "published": {
+      "machOBytes": 109470416,
+      "machOSha256": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+      "bundleRegularFileBytes": 117676674
+    },
+    "previous": {
+      "machOBytes": 56838480,
+      "machOSha256": "9d5bf15355c359492ef673d0ee5cfcb2787ed752d57703c85e09a62bf63190b7",
+      "bundleRegularFileBytes": 64684209
+    },
+    "candidate": {
+      "machOBytes": 56838576,
+      "machOSha256": "103c9522f25c4b2b7a7f90c36284794bc713c193fce1ca1dd331e4a2adb17a63",
+      "bundleRegularFileBytes": 64684305
+    }
+  },
+  "installer": {
+    "bundleID": "dev.codexmeter.CodexMeter",
+    "version": "2.1.41",
+    "installations": {
+      "zip": {
+        "executableSha256": "103c9522f25c4b2b7a7f90c36284794bc713c193fce1ca1dd331e4a2adb17a63",
+        "widgetSha256": "c5e10e3fe91e53c5b384aa8ae2bfe96ff97fca9b04dfe4a4377cea9040e2376a",
+        "restartHelperSha256": "c39bdaea8f5306ecdf121c4b6138ee84a2d4b1d15eb7729f358289b5be9c1529",
+        "verifiedRustWidget": true,
+        "version": "CodeRim CLI 2.1.41 (schema 1)",
+        "bytes": 26101555,
+        "packageSha256": "8fa16cd1aad2782c61341f5deb104d168f5d2c31f243a0b6ac0ba49f0826f839"
+      },
+      "dmg": {
+        "executableSha256": "103c9522f25c4b2b7a7f90c36284794bc713c193fce1ca1dd331e4a2adb17a63",
+        "widgetSha256": "c5e10e3fe91e53c5b384aa8ae2bfe96ff97fca9b04dfe4a4377cea9040e2376a",
+        "restartHelperSha256": "c39bdaea8f5306ecdf121c4b6138ee84a2d4b1d15eb7729f358289b5be9c1529",
+        "verifiedRustWidget": true,
+        "version": "CodeRim CLI 2.1.41 (schema 1)",
+        "bytes": 29507818,
+        "packageSha256": "9387b125957efab965e1d015bac9e36d53133755d0e180b91e7b53eb172f36d0"
+      }
+    }
+  },
+  "packageChecks": [
+    "Universal x86_64 and arm64. nm found cr_glyph_contour and cr_glyph_contour_count in each.",
+    "codesign --verify --deep --strict passed on the locally ad-hoc signed candidate.",
+    "ZIP and read-only DMG were installed in separate temporary folders, each ran 116 CLI checks across 70 synthetic providers."
+  ],
+  "harness": {
+    "packetDigest": "15abec0105b8832a4ec181fc552372783be614c0a1e67bfdc74c69fc0781ed25",
+    "decision": "INCONCLUSIVE",
+    "missingEvidence": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "limits": [
+    "Local x86_64 used Rosetta. Graphical comparisons use real SwiftUI provider views. Physical display and battery energy were not measured for this change.",
+    "Published ZIP and app use the release signature and symbol settings. Other changes precede this slice. The closest prior normal build is the size comparator."
+  ]
+}
