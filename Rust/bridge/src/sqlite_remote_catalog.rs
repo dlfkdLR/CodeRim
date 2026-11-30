@@ -1,5 +1,5 @@
 //! Project the six most recent remote desktop catalog rows into unavailable sessions.
-use crate::apple_sqlite::{SQLITE_ROW, cr_bind_sqlite_text, sqlite3_column_text, sqlite3_step};
+use crate::apple_sqlite::{SQLITE_ROW, sqlite3_column_text, sqlite3_step};
 use std::ffi::{CStr, c_char, c_int, c_void};
 use std::ptr;
 
@@ -12,6 +12,13 @@ unsafe extern "C" {
         tail: *mut *const c_char,
     ) -> c_int;
     fn sqlite3_finalize(stmt: *mut c_void) -> c_int;
+    fn sqlite3_bind_text(
+        stmt: *mut c_void,
+        index: c_int,
+        text: *const c_char,
+        length: c_int,
+        destructor: *const c_void,
+    ) -> c_int;
 }
 
 const QUERY: &CStr = c"SELECT c.host_id, c.thread_id, substr(c.display_title, 1, 161),
@@ -132,7 +139,7 @@ fn project_name(path: &str) -> &str {
 
 /// # Safety
 /// The caller lends an open SQLite connection and two NUL-terminated UTC
-/// bound strings. The synchronous visitor must copy all borrowed row slices
+/// immutable bound strings until this function returns. The synchronous visitor must copy all borrowed row slices
 /// before returning. No transaction or caller-owned file is modified.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cr_read_remote_session_catalog(
@@ -152,8 +159,9 @@ pub unsafe extern "C" fn cr_read_remote_session_catalog(
     }
     let stmt = Statement(stmt);
     for (i, bound) in [lower, upper].into_iter().enumerate() {
-        let bytes = unsafe { CStr::from_ptr(bound) }.to_bytes();
-        unsafe { cr_bind_sqlite_text(stmt.0, i as c_int + 1, bytes.as_ptr(), bytes.len()) };
+        // Swift lends both C strings until this entire query returns; the
+        // local statement is finalized before that borrow ends (SQLITE_STATIC).
+        unsafe { sqlite3_bind_text(stmt.0, i as c_int + 1, bound, -1, ptr::null()) };
     }
     while unsafe { sqlite3_step(stmt.0) } == SQLITE_ROW {
         let host = stmt.text(0);
