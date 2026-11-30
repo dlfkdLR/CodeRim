@@ -1,0 +1,465 @@
+{
+  "scope": "Complete local Codex and Claude source write transaction in the default macOS package",
+  "published": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "immediatePredecessor": "0f4ddd890999b10bcaf66a90ee3503853d835dd1",
+  "product": "5495a237ec200b26311cd8a8239a83636e1fe776",
+  "comparisonDriver": "20db78ac8455e9d2a7b138905c51dc1fa10dc5df",
+  "host": "Apple Silicon macOS 26.6.2",
+  "architectures": {
+    "arm64": "Native product driver and packaged app.",
+    "x86_64": "Product driver under Rosetta and linked Universal package slice."
+  },
+  "behavior": "The actor owns a connection-scoped Rust statement cache. BEGIN IMMEDIATE, expected epoch and watermark checks, evidence, capacity, exclusions, events, normalization, checkpoint, metadata, backfill and COMMIT use the same system SQLite connection. Failure rolls back pending writes. The Swift adapter marshals bounded event batches and restores database file permissions after success.",
+  "compatibility": {
+    "directCasesPerArchitecture": 44,
+    "scope": "All user tables with SQLite storage types and integrity checks. The two wall-clock audit columns are validated for type and credible time then normalized. Tested errors include six triggers, deferred constraint failure at COMMIT, stale epoch and counter, malformed values, database cap, 513 rows, two concurrent actors, an external writer lock, and live table rename/restore.",
+    "semanticSha256": "6f3cccd2c56834644e798b40076f0dd6490ff03b041e6f407a1f0c168b87f01e",
+    "finalTablesSha256": "e13b3718b6813b78930df3b5c6e24b2512b25da94bae2d076896cec96ea2fed1",
+    "correction": "A cached but unexecuted event statement could expose a changed schema at step instead of prepare. The cache now retains only previously stepped statements and rechecks schema on reuse."
+  },
+  "tests": {
+    "swiftProduct": {
+      "executed": 71,
+      "passed": 70,
+      "skipped": 1,
+      "skip": "Opt-in local Claude projection requires an external validation directory.",
+      "stress": "Synthetic 10,000 and 100,000-row importer stress enabled."
+    },
+    "rustBridge": {
+      "passed": 79,
+      "clippyWarningsAsErrors": "passed"
+    },
+    "additionalEarlierChecks": {
+      "arm64Counter": 641,
+      "arm64CounterReopens": 264,
+      "rosettaEventTransactions": 26,
+      "scope": "Earlier transaction build before cache finalization."
+    }
+  },
+  "packagedApp": {
+    "bundles": {
+      "reference": {
+        "id": "dev.codexmeter.CodexMeter",
+        "version": "2.1.41",
+        "build": "20141",
+        "executableSha256": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64"
+      },
+      "candidate": {
+        "id": "dev.codexmeter.CodexMeter",
+        "version": "2.1.41",
+        "build": "20141",
+        "executableSha256": "ab2fb90bffbed2f96b27e8ae12b4e1a014e991d1ab7e9f08469680370a2765a6"
+      }
+    },
+    "sameProfilePhases": {
+      "stable": {
+        "events": 1,
+        "offsets": [
+          352
+        ],
+        "watermarks": [
+          100
+        ],
+        "integrity": "ok",
+        "schema": 18
+      },
+      "upgrade": {
+        "events": 2,
+        "offsets": [
+          635
+        ],
+        "watermarks": [
+          125
+        ],
+        "integrity": "ok",
+        "schema": 18
+      },
+      "rollback": {
+        "events": 3,
+        "offsets": [
+          917
+        ],
+        "watermarks": [
+          133
+        ],
+        "integrity": "ok",
+        "schema": 18
+      },
+      "restoredAndReplayed": {
+        "events": 3,
+        "offsets": [
+          917
+        ],
+        "watermarks": [
+          133
+        ],
+        "integrity": "ok",
+        "schema": 18
+      }
+    },
+    "childAndDamagedWatermark": {
+      "stable": {
+        "events": 1,
+        "evidence": 1,
+        "watermarks": [
+          1300
+        ],
+        "integrity": "ok"
+      },
+      "upgrade": {
+        "events": 2,
+        "evidence": 1,
+        "watermarks": [
+          1550
+        ],
+        "integrity": "ok"
+      },
+      "rollback": {
+        "events": 3,
+        "evidence": 1,
+        "watermarks": [
+          1560
+        ],
+        "integrity": "ok"
+      },
+      "damaged-recovery": {
+        "events": 4,
+        "evidence": 2,
+        "watermarks": [
+          1604
+        ],
+        "integrity": "ok"
+      },
+      "reopen-recovered": {
+        "events": 5,
+        "evidence": 2,
+        "watermarks": [
+          1609
+        ],
+        "integrity": "ok"
+      }
+    },
+    "testConditions": "The published v2.1.41 binary and ad-hoc-signed Universal candidate opened the same disposable, sandboxed profile offline. Each candidate slice exported the Rust commit entry. The child fixture substituted the transaction symbol assertion in the previously verified child rollback driver."
+  },
+  "performance": {
+    "sqliteMedians": {
+      "arm64": {
+        "checkpoint-only": {
+          "transactions": 140,
+          "eventsPerBatch": 0,
+          "wallAndCpuMs": {
+            "published": [
+              55.212584,
+              43.087
+            ],
+            "previous": [
+              45.320166,
+              39.953
+            ],
+            "candidate": [
+              51.375833,
+              41.495
+            ]
+          }
+        },
+        "small-claude": {
+          "transactions": 80,
+          "eventsPerBatch": 8,
+          "wallAndCpuMs": {
+            "published": [
+              38.486167,
+              32.096
+            ],
+            "previous": [
+              46.066666,
+              33.712
+            ],
+            "candidate": [
+              29.651625,
+              22.202
+            ]
+          }
+        },
+        "full-codex": {
+          "transactions": 24,
+          "eventsPerBatch": 256,
+          "wallAndCpuMs": {
+            "published": [
+              44.469209,
+              35.211
+            ],
+            "previous": [
+              36.673291,
+              27.316
+            ],
+            "candidate": [
+              32.430167,
+              25.73
+            ]
+          }
+        },
+        "partial": {
+          "transactions": 65,
+          "eventsPerBatch": 1,
+          "wallAndCpuMs": {
+            "published": [
+              31.226291,
+              23.298
+            ],
+            "previous": [
+              32.207167,
+              26.11
+            ],
+            "candidate": [
+              23.83375,
+              18.1
+            ]
+          }
+        }
+      },
+      "x86_64": {
+        "checkpoint-only": {
+          "transactions": 140,
+          "eventsPerBatch": 0,
+          "wallAndCpuMs": {
+            "published": [
+              134.0895,
+              76.251
+            ],
+            "previous": [
+              128.782042,
+              74.314
+            ],
+            "candidate": [
+              75.386625,
+              54.069
+            ]
+          }
+        },
+        "small-claude": {
+          "transactions": 80,
+          "eventsPerBatch": 8,
+          "wallAndCpuMs": {
+            "published": [
+              101.18225,
+              54.975
+            ],
+            "previous": [
+              67.548083,
+              45.677
+            ],
+            "candidate": [
+              89.786125,
+              37.17
+            ]
+          }
+        },
+        "full-codex": {
+          "transactions": 24,
+          "eventsPerBatch": 256,
+          "wallAndCpuMs": {
+            "published": [
+              69.046583,
+              53.711
+            ],
+            "previous": [
+              62.361375,
+              40.127
+            ],
+            "candidate": [
+              76.889709,
+              40.785
+            ]
+          }
+        },
+        "partial": {
+          "transactions": 65,
+          "eventsPerBatch": 1,
+          "wallAndCpuMs": {
+            "published": [
+              38.499833,
+              29.167
+            ],
+            "previous": [
+              24.750542,
+              20.6
+            ],
+            "candidate": [
+              29.020792,
+              21.311
+            ]
+          }
+        }
+      }
+    },
+    "sqliteMethod": "Seven fresh database runs per workload and version, alternating order. CPU includes user and system time. Shared host and Rosetta elapsed time varied. Some workloads had higher medians than the immediate predecessor.",
+    "fiveRunPeakBytes": {
+      "arm64": {
+        "public": {
+          "maximum resident set size": 10272768,
+          "peak memory footprint": 3654136
+        },
+        "previous": {
+          "maximum resident set size": 10600448,
+          "peak memory footprint": 3850792
+        },
+        "candidate": {
+          "maximum resident set size": 10616832,
+          "peak memory footprint": 3703336
+        }
+      },
+      "x86_64": {
+        "public": {
+          "maximum resident set size": 6295552,
+          "peak memory footprint": 4719624
+        },
+        "previous": {
+          "maximum resident set size": 6545408,
+          "peak memory footprint": 4961312
+        },
+        "candidate": {
+          "maximum resident set size": 6496256,
+          "peak memory footprint": 4895704
+        }
+      }
+    },
+    "memoryMethod": "External macOS time -l measured the complete local driver from launch through 24 transactions of 256 Codex events each. Values are medians of five fresh runs.",
+    "appWorkload": {
+      "events": 2000,
+      "inputBytes": 559869,
+      "sha256OfStoredKeysAndDeltas": "0bf2406f1c2ffe251b73ccf42574e875c045d8753684814557ea252c512a4534",
+      "median": {
+        "published": {
+          "wallMs": 322.565,
+          "processCpuMs": 430.161
+        },
+        "candidate": {
+          "wallMs": 317.566,
+          "processCpuMs": 159.644
+        }
+      },
+      "method": "Application launch through SQLite expected state and process exit, 150ms polling. Child process CPU time from RUSAGE_CHILDREN. New sandbox home and source per run. macOS arm64 only.",
+      "scope": "Candidate contains earlier migration work. This app-level change cannot be attributed to the SQLite commit alone."
+    }
+  },
+  "independentReview": {
+    "sha256": "1e6a340da2f1ca2d9026b0d11731d5f1498589b5532d710bccf08d76bc8f660e",
+    "coverage": {
+      "sidesPerArchitecture": 3,
+      "architectures": 2,
+      "twoProcessRaces": 24,
+      "twoActorComparisonAndSwapRaces": 36,
+      "alternateVersionBackupReopens": 6,
+      "rollingWarmCacheStepsPerDriver": 10,
+      "historicalCounterCasesPerDriver": 5,
+      "timingRunsPerCasePerSide": 7
+    },
+    "semanticResult": {
+      "arm64": {
+        "public": "195af2f27ee76c121ae67777792e994d9b8d2b523c3f223b30a34f19ed50b911",
+        "previous": "195af2f27ee76c121ae67777792e994d9b8d2b523c3f223b30a34f19ed50b911",
+        "candidate": "195af2f27ee76c121ae67777792e994d9b8d2b523c3f223b30a34f19ed50b911"
+      },
+      "x86_64": {
+        "public": "195af2f27ee76c121ae67777792e994d9b8d2b523c3f223b30a34f19ed50b911",
+        "previous": "195af2f27ee76c121ae67777792e994d9b8d2b523c3f223b30a34f19ed50b911",
+        "candidate": "195af2f27ee76c121ae67777792e994d9b8d2b523c3f223b30a34f19ed50b911"
+      }
+    },
+    "wallAndCpu": {
+      "arm64/partial+checkpoint": {
+        "public": {
+          "cpuMs": 39.514,
+          "wallMs": 51.765208
+        },
+        "previous": {
+          "cpuMs": 37.253,
+          "wallMs": 60.079167
+        },
+        "candidate": {
+          "cpuMs": 31.783,
+          "wallMs": 48.390875
+        }
+      },
+      "arm64/duplicate-event-upsert": {
+        "public": {
+          "cpuMs": 29.905,
+          "wallMs": 51.840458
+        },
+        "previous": {
+          "cpuMs": 26.546,
+          "wallMs": 37.4865
+        },
+        "candidate": {
+          "cpuMs": 24.286,
+          "wallMs": 29.852458
+        }
+      },
+      "x86_64/partial+checkpoint": {
+        "public": {
+          "cpuMs": 62.602,
+          "wallMs": 142.074875
+        },
+        "previous": {
+          "cpuMs": 60.558,
+          "wallMs": 133.981458
+        },
+        "candidate": {
+          "cpuMs": 45.496,
+          "wallMs": 125.739375
+        }
+      },
+      "x86_64/duplicate-event-upsert": {
+        "public": {
+          "cpuMs": 54.069,
+          "wallMs": 63.246708
+        },
+        "previous": {
+          "cpuMs": 44.367,
+          "wallMs": 68.346416
+        },
+        "candidate": {
+          "cpuMs": 33.916,
+          "wallMs": 53.209
+        }
+      }
+    },
+    "dimensions": {
+      "functionality": "Equivalent for the exercised source commit, cross-version restore, stored tables and failure paths.",
+      "facts": "Source hashes and the two arch-specific exported entry points bind the exercised candidate to the frozen comparison.",
+      "security": "Actor-serialized per-connection cache, synchronous borrowed inputs and static SQL examined. Database error messages preserved. No general security audit inferred.",
+      "maintainability": "The candidate centralizes a full write transaction and adds an ABI projection and cached SQL lifetime to maintain. The Swift fallback retains parallel persistence SQL; overall maintenance improvement is unproven.",
+      "scope": "Changes are confined to local source commits and their native bridge; personal data, production services and release channels were untouched.",
+      "performance": "Both additional realistic commit mixtures used less median process CPU than the two references on each tested architecture. Full-app latency, battery and physical Intel performance were not measured by this independent fixture."
+    }
+  },
+  "harness": {
+    "runId": "run-623612f1eb5e4725a9bed40a918bf378",
+    "packetDigest": "0f5e3e74c02930cb88a0d64e94009f6c224c4f782eed0e32967d1180548f7467",
+    "workerStatus": "PASS",
+    "scopeViolations": [],
+    "decision": "INCONCLUSIVE",
+    "formalLimit": "The repository-root test adapter did not find an npm test command. Independent review is recorded separately. Operator import requires an interactive terminal."
+  },
+  "limits": [
+    "Physical Intel hardware, Windows, iOS and production behavior are outside this macOS module check.",
+    "No product-wide battery, idle CPU, signing, notarization or update-channel conclusion."
+  ],
+  "artifactSha256": {
+    "final.patch": "0183daae988cec67a453fcd267dee0aba8d5c8a7b2833df7770d6f228500683d",
+    "packet.json": "c5e969f7e50e8860c79e3d965fbe69db287385d0846cd8653719242067919b90",
+    "independent.json": "1e6a340da2f1ca2d9026b0d11731d5f1498589b5532d710bccf08d76bc8f660e",
+    "head-native-tests.log": "5524eba898571c19227836256040d1baaad740be5a9d2dc212a842528c4ccabc",
+    "head-rust-tests.log": "9098300cc8f75ba21fe903e6722d5b9e9ab5a31db2fd97ffb2460674afaa9db2",
+    "head-clippy.log": "0aa92ed7e097ad45f6d422dfcc5415aff1967dca7c136d7b1901a63d79bcdbca",
+    "head-arm-parity.log": "e5921cb81e91e3728af1065f53b9d286f6b03b5f6d6f94275f8750010d1e0e1a",
+    "head-x86-parity.log": "e5921cb81e91e3728af1065f53b9d286f6b03b5f6d6f94275f8750010d1e0e1a",
+    "arm64-bench.json": "06d41ee36a300c0d93fae71ace2095090e3deffb86ad6007bc518cf1e13d8865",
+    "x86_64-bench.json": "ba6ed8979c18b212fbf199667c9d8552461ec085213284e3e8c9b751b0f9262a",
+    "footprint.json": "dc79083cdb8e2015fc6da5246fd74a5cf65399242b9fd0b7d5dfc11ed2f77377",
+    "rollback-final.json": "fd58699a6c17fbd45292fdded852323b580a8c62bd9799e8a94dddca72946c9b",
+    "rollback-child-final.json": "d8589cb441a36d35d7a166dd053b589fbe3c2e4ecec67319bedc8d2e0bc69428",
+    "app-workload.json": "f16bf62e9f8cf6fb530ce2f7ba935a34db1013e52cef1b776197425d4636be03",
+    "gate.json": "8a421bb48efe364a55ca81cae7358ce6602a9adfd0b21704db531b77dc6e155d"
+  }
+}

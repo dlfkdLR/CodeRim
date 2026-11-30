@@ -46,6 +46,8 @@ The macOS Codex import session passes portable replay and accounting decisions t
 - On this branch the normal macOS package command, `Scripts/build_release.sh`, builds the Rust app bridge, widget library, bundled CLI and public-stdin Claude status-line helper. Install the Rust standard libraries for both Darwin architectures with `rustup target add aarch64-apple-darwin x86_64-apple-darwin`. Existing prebuilt inputs are accepted per component. The builder retains the SwiftPM dSYM and strips the packaged executable. It signs and checks the complete bundle in a sibling directory before replacing the local destination atomically. The release scripts supply signing and update configuration.
 - Use the preserved release source for the macOS reference bundle. The differential suites also exercise their existing Swift fallback paths. Windows comparisons can build without the migration MSBuild properties.
 
+The macOS collector commits local Codex and Claude batches through the Rust source transaction on its actor-owned system SQLite connection. The transaction checks the data epoch and expected counter, writes evidence, exclusions and events, and advances the checkpoint atomically. Prepared statements belong to that connection until schema invalidation or close. The default Universal app reopened the published v2.1.41 schema in both directions. [Source commit verification](verification/2026-11-30/macos-sqlite-source-commit.json)
+
 ## Rollback and release
 
 Work continues on `migration/full-rust`. The requested delivery ends with a review pull request once verification is complete. Merging into `main` and publishing a release are reserved for the maintainer.
