@@ -5,7 +5,7 @@
   "scope": "Windows WPF owned connector fields, scope labels and calls to the official provider reader. Source-only public vendor scripts on macOS .NET 10 and local callback fixtures; native Windows UI and MSI execution pending.",
   "source": "v2.1.41 and aed82555 have identical ScriptProviders.cs and all bundled provider JavaScript. Complete source SHA-256, normalized for the build checkout line endings, selects native fields. Changed resources retain the Jint definition.",
   "formal": {
-    "digest": "61c09fee7c50795ae79aeb1602a7efe2990b0c8a80b4c3dbdc099dd7b0617036",
+    "digest": "37d473075d88c3b9ca7082e841554cf142ef681d62526263d5c4237d5c78d0b3",
     "verdict": "INCONCLUSIVE"
   },
   "local": {
@@ -189,6 +189,89 @@
         "Direct ABI validates 16 real digests and 4096 one-bit perturbations, 128 out-of-contract lengths with untouched canaries, null output/argument handling and returned stable immutable pointer.",
         "Follow-up target cfg only enables digest_text on Windows/Linux. Verified target source delta; no native Windows/Linux run claimed here."
       ]
+    }
+  },
+  "fetchProjection": "a48fa605821e906f5c8da5f5b7488d5252ee0d69",
+  "fetchQa": "a2fba6bdc1de29000336ff248e2cb116e196a627",
+  "firstOfficialReading": {
+    "comparison": "Real OpenRouter bundled script and immediate in-process HTTPS response, fresh process each time, 21 alternating pairs.",
+    "summaries": {
+      "public": {
+        "wallMs": {
+          "p25": 932.961292,
+          "median": 956.206625,
+          "p75": 1394.740917
+        },
+        "readerMs": {
+          "p25": 871.5099,
+          "median": 894.9157,
+          "p75": 1171.3551499999999
+        },
+        "cpuMs": {
+          "p25": 932.5374999999996,
+          "median": 941.5599999999998,
+          "p75": 1095.7784999999997
+        },
+        "allocated": {
+          "p25": 13031464.0,
+          "median": 13033440,
+          "p75": 13033632.0
+        }
+      },
+      "candidate": {
+        "wallMs": {
+          "p25": 929.6750414999999,
+          "median": 968.95025,
+          "p75": 1147.8592505000001
+        },
+        "readerMs": {
+          "p25": 867.21105,
+          "median": 894.3316,
+          "p75": 1079.1783
+        },
+        "cpuMs": {
+          "p25": 927.2764999999986,
+          "median": 949.3400000000014,
+          "p75": 1007.6704999999998
+        },
+        "allocated": {
+          "p25": 10011428.0,
+          "median": 10013352,
+          "p75": 10014568.0
+        }
+      }
+    },
+    "rawSha256": "1e3557d642f486fa8e8e8d1da914009fdd26fc536171b090d93a2ef9b0b1231f",
+    "independentSha256": "fca4b57f00f71c12cd0e35c3fed636db89a40e86de08c4258c9685d4de4c622b",
+    "independent": {
+      "product": "a48fa605821e906f5c8da5f5b7488d5252ee0d69",
+      "previousLookupPeer": "b94b6e8f3d21f02bf771ca0d0a21ad13da2473cb0377f706f0838b916b520c09",
+      "environment": "Apple Silicon local .NET release binary, packaged Rust dylib, fixed HttpMessageHandler without external traffic. Production WPF & Windows handled separately.",
+      "assemblies": {
+        "public": {
+          "dll": "ac4ed2e0524b580be3bba51bd7abe02f0f37d38b45c3fddd40f3e67c1ee6b07c",
+          "observation": "0c4c53b80356295979ef5936e02495f512678853c60ff8ac62aaba88cdcec305",
+          "beforeExplicitLegacyMap": true,
+          "afterExplicitLegacyMap": true
+        },
+        "previous": {
+          "dll": "466f3ca411326b0300dbed1b80a96b39483254f3b71bcf7b7fe9b2c99b5406f6",
+          "observation": "0c4c53b80356295979ef5936e02495f512678853c60ff8ac62aaba88cdcec305",
+          "beforeExplicitLegacyMap": true,
+          "afterExplicitLegacyMap": true
+        },
+        "candidate": {
+          "dll": "ab5469044acde6a6aaeaeb63d763ce670bd1790d77745756b1ef9cf80efd73c7",
+          "observation": "58d63c7edebe3bbb80882e9bbedc493680a70ec57eed5b3c9e806d9d5ca246aa",
+          "beforeExplicitLegacyMap": false,
+          "afterExplicitLegacyMap": true
+        }
+      },
+      "fetchCasesPerHost": 10,
+      "successesPerHost": 4,
+      "localHttpRequestsPerHost": 9,
+      "directLegacyMapsPerHost": 4,
+      "compared": "Exact response and status, each quota row and field, plan/account origin/label, failure category and timestamp presence; wall-clock UpdatedAt excluded since separate real executions each stamp DateTimeOffset.Now. Candidate keeps full Jint catalog lazy throughout official fetch successes and errors; explicit public Map still initializes it. No credentials or provider profile accessed."
     }
   }
 }
