@@ -1,5 +1,5 @@
-//! Read the official Claude hook JSON from stdin. Desktop migration builds have no
-//! external login scope, so these callbacks do not read or update an account store.
+//! Read official Claude hook JSON and render its status. The selected CodeRim account
+//! can receive the same quota only after the official CLI confirms the session owner.
 use crate::INVALID;
 use serde_json::value::RawValue;
 use std::fmt::Write as _;
