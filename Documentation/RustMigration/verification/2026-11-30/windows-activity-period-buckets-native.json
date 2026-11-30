@@ -1,0 +1,36 @@
+{
+  "commit": "a1be80eb69eb0309b57a7b35cc76d86c4186a6d7",
+  "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/46404111998",
+  "scenario": "In the WPF store 512, 1280 and 1536 published events entered the Today, 7D and 30D Activity frames. The same fixture checked total tokens, both chart bar labels, selected interval, subtotal and unpriced model disclosure. For the screenshot it selected the 256-event interval in 30D and scrolled it into view.",
+  "architectures": {
+    "x64": {
+      "artifact": 15371544362,
+      "archiveSha256": "6229e6c5d817629c796786ad612783cfaa550f676372c91ee099d1d7cb375a38",
+      "observationSha256": "daacfde34ae891ed31c862d9686df145c5da6f99bb3b7752234ebb1ea4cc1cad",
+      "samplePngSha256": "24b4f327854ec5565497f1093ffb2c8fcb859409e98c9d1380b40feaf4fcffe3",
+      "clientPixels": 326274,
+      "releaseAndCandidateBgraSha256": "e1f7d2e364f0f8f831ec7e310227f783c18e20110dcfb7d4a0bfde0dc29131a6",
+      "width": 534,
+      "height": 611,
+      "changedPixels": 0,
+      "desktopObserved": true,
+      "desktopEqual": true,
+      "desktopOwnership": "controlled-frame-compared"
+    },
+    "arm64": {
+      "artifact": 15373440096,
+      "archiveSha256": "3928df0cd8215611c7b54c61f5cd69459fd792c3744244efc586a943f8eae02c",
+      "observationSha256": "ef8f95e8aff32995547ae6d27831396cd97bf085e6b3fb05542581fcf0b9adb5",
+      "samplePngSha256": "24b4f327854ec5565497f1093ffb2c8fcb859409e98c9d1380b40feaf4fcffe3",
+      "clientPixels": 326274,
+      "releaseAndCandidateBgraSha256": "e1f7d2e364f0f8f831ec7e310227f783c18e20110dcfb7d4a0bfde0dc29131a6",
+      "width": 534,
+      "height": 611,
+      "changedPixels": 0,
+      "desktopObserved": false,
+      "desktopEqual": null,
+      "desktopOwnership": "fixture-not-visible"
+    }
+  },
+  "limits": "Compares v2.1.41 and candidate source builds with the same isolated WPF fixture. The native x64 runner uses Windows Server 2025. The ARM64 desktop was not visible to the foreground ownership probe. A separate general CI step had a stale owned-account request-count assertion."
+}
