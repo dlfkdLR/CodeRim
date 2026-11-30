@@ -105,6 +105,91 @@ pub unsafe extern "C" fn cr_watch_path(
     )
 }
 
+/// Per-invocation state stays on the actor's async frame while a source is processed.
+#[derive(Default)]
+#[repr(C)]
+pub struct SourceRefreshPass {
+    cursor: usize,
+    visited: usize,
+    preferred_plus_one: usize,
+    processed: i64,
+    fingerprint: i64,
+    has_more: u8,
+}
+
+#[derive(Default)]
+#[repr(C)]
+pub struct SourceRefreshStep {
+    index: usize,
+    byte_limit: i64,
+}
+
+/// # Safety
+/// The caller grants exclusive access to a live, initialized pass during this call.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cr_source_refresh_next(
+    pass: *mut SourceRefreshPass,
+    count: usize,
+    maximum_bytes: i64,
+    minimum_source_bytes: i64,
+    before_deadline: u8,
+) -> SourceRefreshStep {
+    let Some(p) = (unsafe { pass.as_mut() }) else {
+        return SourceRefreshStep::default();
+    };
+    if p.visited >= count || p.cursor >= count || minimum_source_bytes < 0 {
+        return SourceRefreshStep::default();
+    }
+    let remaining = maximum_bytes
+        .saturating_sub(p.processed)
+        .saturating_sub(p.fingerprint);
+    // A slow discovery must still leave the first source a chance to make progress.
+    if remaining <= 0 || (p.visited != 0 && before_deadline == 0) {
+        p.has_more = 1;
+        return SourceRefreshStep::default();
+    }
+    let index = p.cursor;
+    p.visited += 1;
+    p.cursor = if index + 1 == count { 0 } else { index + 1 };
+    // Reserve a complete-line read for another source, even during prefix verification.
+    let reserve = if p.visited < count && remaining / 2 >= minimum_source_bytes {
+        minimum_source_bytes
+    } else {
+        0
+    };
+    SourceRefreshStep {
+        index,
+        byte_limit: remaining - reserve,
+    }
+}
+
+/// # Safety
+/// The caller grants exclusive access to the same pass after processing its selected index.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cr_source_refresh_complete(
+    pass: *mut SourceRefreshPass,
+    index: usize,
+    processed: i64,
+    fingerprint: i64,
+    has_more: u8,
+) {
+    let Some(p) = (unsafe { pass.as_mut() }) else {
+        return;
+    };
+    if processed < 0 || fingerprint < 0 {
+        return;
+    }
+    if has_more != 0 {
+        p.has_more = 1;
+        // Only a source reached after earlier work received a reduced allowance.
+        if p.preferred_plus_one == 0 && (p.processed != 0 || p.fingerprint != 0) {
+            p.preferred_plus_one = index.saturating_add(1);
+        }
+    }
+    p.processed = p.processed.saturating_add(processed);
+    p.fingerprint = p.fingerprint.saturating_add(fingerprint);
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -169,6 +169,10 @@ final class SourceIntegrityReader {
     private var fingerprintVerificationStates: [String: FingerprintVerificationState] = [:]
     private var readSnapshots: [String: SourceReadSnapshot] = [:]
 
+    var hasCachedSources: Bool {
+        !fingerprintVerificationStates.isEmpty || !readSnapshots.isEmpty
+    }
+
     func prune(activeKeys: Set<String>) {
         fingerprintVerificationStates = fingerprintVerificationStates.filter { activeKeys.contains($0.key) }
         readSnapshots = readSnapshots.filter { activeKeys.contains($0.key) }

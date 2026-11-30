@@ -1,6 +1,9 @@
 import CodeRimUsageCore
 import Darwin
 import Foundation
+#if CODERIM_RUST_ACCOUNTING
+import CCodeRimAccounting
+#endif
 
 struct CollectorRefreshResult: Sendable {
     let snapshot: UsageSnapshot
@@ -25,6 +28,51 @@ private struct SourceProcessResult {
     let processedBytes: Int64
     let fingerprintBytesRead: Int64
     let hasMore: Bool
+}
+
+#if CODERIM_RUST_ACCOUNTING
+private typealias CollectorRefreshPass = CRSourceRefreshPass
+#else
+private struct CollectorRefreshPass {
+    var cursor = 0, visited = 0, preferred_plus_one = 0
+    var processed: Int64 = 0, fingerprint: Int64 = 0
+    var has_more: UInt8 = 0
+}
+#endif
+
+private extension CollectorRefreshPass {
+    mutating func next(count: Int, maximumBytes: Int64, beforeDeadline: Bool) -> (index: Int, bytes: Int64)? {
+        let minimum = Int64((CodexJSONLParser.maximumLineBytes + 1) * 2)
+        #if CODERIM_RUST_ACCOUNTING
+        let step = cr_source_refresh_next(&self, count, maximumBytes, minimum, beforeDeadline ? 1 : 0)
+        return step.byte_limit > 0 ? (step.index, step.byte_limit) : nil
+        #else
+        let remaining = maximumBytes - processed - fingerprint
+        guard remaining > 0, visited == 0 || beforeDeadline else {
+            has_more = 1
+            return nil
+        }
+        let index = cursor
+        visited += 1
+        cursor = (index + 1) % count
+        let reserve = visited < count && remaining >= minimum * 2 ? minimum : 0
+        return (index, remaining - reserve)
+        #endif
+    }
+
+    mutating func complete(_ result: SourceProcessResult, at index: Int) {
+        #if CODERIM_RUST_ACCOUNTING
+        cr_source_refresh_complete(&self, index, result.processedBytes,
+                                   result.fingerprintBytesRead, result.hasMore ? 1 : 0)
+        #else
+        if result.hasMore {
+            has_more = 1
+            if preferred_plus_one == 0, processed != 0 || fingerprint != 0 { preferred_plus_one = index + 1 }
+        }
+        processed += result.processedBytes
+        fingerprint += result.fingerprintBytesRead
+        #endif
+    }
 }
 
 private enum CollectorResourceLimits {
@@ -102,57 +150,38 @@ actor CodexUsageCollector {
         // The pass budget starts before discovery, so listing many sources counts against it too.
         let clock = ContinuousClock()
         let deadline = clock.now.advanced(by: maximumRefreshDuration)
-        var sources = try discovery.discover(in: roots)
-        if let nextSourcePath, let start = sources.firstIndex(where: { $0.url.path == nextSourcePath }) {
-            sources = Array(sources[start...]) + Array(sources[..<start])
+        let sources = try discovery.discover(in: roots)
+        var pass = CollectorRefreshPass()
+        if let nextSourcePath {
+            pass.cursor = sources.firstIndex { $0.url.path == nextSourcePath } ?? 0
         }
-        let activeCheckpointKeys = Set(
-            sources.map { UsageStorageIdentity.digest($0.url.standardizedFileURL.path) }
-        )
-        sourceReader.prune(activeKeys: activeCheckpointKeys)
+        // Most passes have no partial fingerprint or frozen descriptor to prune.
+        // If there are any, retain the keys for the individual checkpoint reads below.
+        let checkpointKeys = sourceReader.hasCachedSources ? sources.map(Self.checkpointKey) : nil
+        if let checkpointKeys { sourceReader.prune(activeKeys: Set(checkpointKeys)) }
         let importPolicy = try await database.importPolicy()
         if lastImportEpoch != importPolicy.dataEpoch {
             analyticsRevision &+= 1
             lastImportEpoch = importPolicy.dataEpoch
         }
-        var processedBytes: Int64 = 0
-        var fingerprintBytesRead: Int64 = 0
-        var hasMoreWork = false
         var skippedSource = false
-        var constrainedSourcePath: String?
-        for (index, source) in sources.enumerated() {
+        while pass.visited < sources.count {
             try Task.checkCancellation()
-            let remainingBytes = maximumBytesPerRefresh - processedBytes - fingerprintBytesRead
-            // The first source always gets a turn, so a slow discovery cannot stall progress for good.
-            guard remainingBytes > 0, index == 0 || clock.now < deadline else {
-                hasMoreWork = true
-                break
-            }
-            nextSourcePath = sources[(index + 1) % sources.count].url.path
-            // Keep one complete-line read available for another source. A large
-            // prefix verification must not consume the entire pass before a
-            // small live transcript can publish its newly appended usage.
-            let minimumSourceBudget = Int64((CodexJSONLParser.maximumLineBytes + 1) * 2)
-            let reservedBytes = index + 1 < sources.count && remainingBytes >= minimumSourceBudget * 2
-                ? minimumSourceBudget : 0
+            guard let step = pass.next(count: sources.count, maximumBytes: maximumBytesPerRefresh,
+                                       beforeDeadline: pass.visited == 0 || clock.now < deadline) else { break }
+            // Publish the continuation before awaiting a source. A reentrant refresh can observe it.
+            nextSourcePath = sources[pass.cursor].url.path
+            let source = sources[step.index]
             do {
                 let result = try await process(
                     source,
+                    checkpointKey: checkpointKeys?[step.index] ?? Self.checkpointKey(source),
                     importCutoff: importPolicy.cutoff,
                     expectedEpoch: importPolicy.dataEpoch,
-                    maximumBytes: remainingBytes - reservedBytes,
+                    maximumBytes: step.bytes,
                     deadline: deadline
                 )
-                processedBytes += result.processedBytes
-                fingerprintBytesRead += result.fingerprintBytesRead
-                if result.hasMore {
-                    hasMoreWork = true
-                    // A source that only received the remainder gets a full
-                    // budget next time, even if it keeps growing between passes.
-                    if remainingBytes < maximumBytesPerRefresh, constrainedSourcePath == nil {
-                        constrainedSourcePath = source.url.path
-                    }
-                }
+                pass.complete(result, at: step.index)
             } catch is SourceReadError {
                 skippedSource = true
             } catch let SQLiteDatabaseError.step(message) {
@@ -163,7 +192,7 @@ actor CodexUsageCollector {
             }
         }
 
-        if let constrainedSourcePath { nextSourcePath = constrainedSourcePath }
+        if pass.preferred_plus_one != 0 { nextSourcePath = sources[pass.preferred_plus_one - 1].url.path }
 
         var snapshot = try await database.usageSnapshot(now: now, calendar: calendar, weekStart: weekStart)
         if skippedSource {
@@ -173,10 +202,10 @@ actor CodexUsageCollector {
         return CollectorRefreshResult(
             snapshot: snapshot,
             sourceCount: sources.count,
-            processedBytes: processedBytes,
-            fingerprintBytesRead: fingerprintBytesRead,
+            processedBytes: pass.processed,
+            fingerprintBytesRead: pass.fingerprint,
             statistics: statistics,
-            hasMoreWork: hasMoreWork,
+            hasMoreWork: pass.has_more != 0,
             maintenanceWarning: nil,
             analyticsRevision: analyticsRevision
         )
@@ -209,14 +238,18 @@ actor CodexUsageCollector {
         )
     }
 
+    private static func checkpointKey(_ source: CodexSessionSource) -> String {
+        UsageStorageIdentity.digest(source.url.standardizedFileURL.path)
+    }
+
     private func process(
         _ source: CodexSessionSource,
+        checkpointKey: String,
         importCutoff: Date?,
         expectedEpoch: Int64,
         maximumBytes: Int64,
         deadline: ContinuousClock.Instant
     ) async throws -> SourceProcessResult {
-        let checkpointKey = UsageStorageIdentity.digest(source.url.standardizedFileURL.path)
         var checkpoint = try await database.checkpoint(for: checkpointKey)
             ?? SourceCheckpoint.fresh(sourcePath: checkpointKey, fileIdentity: source.identity)
         let previousCheckpoint = checkpoint

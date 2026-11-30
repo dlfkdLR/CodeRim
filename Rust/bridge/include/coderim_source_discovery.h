@@ -10,4 +10,19 @@ uint8_t cr_order_session_paths(const uint8_t *bytes, size_t length,
 /* Compare a path with the watcher's NUL-terminated ASCII directory names.
    Returns 1 for a match, 0 for an unrelated path, or 2 for Swift comparison. */
 uint8_t cr_watch_path(const uint8_t *roots, size_t roots_len, const uint8_t *path, size_t path_len);
+/* Start each pass with zeroed totals/flags and cursor set to its first source.
+   preferred_plus_one names the first source to resume with a fresh byte budget. */
+typedef struct {
+    size_t cursor, visited, preferred_plus_one;
+    int64_t processed, fingerprint;
+    uint8_t has_more;
+} CRSourceRefreshPass;
+typedef struct {
+    size_t index;
+    int64_t byte_limit;
+} CRSourceRefreshStep;
+CRSourceRefreshStep cr_source_refresh_next(CRSourceRefreshPass *pass, size_t count,
+    int64_t maximum_bytes, int64_t minimum_source_bytes, uint8_t before_deadline);
+void cr_source_refresh_complete(CRSourceRefreshPass *pass, size_t index,
+    int64_t processed, int64_t fingerprint, uint8_t has_more);
 #endif
