@@ -235,5 +235,20 @@
   },
   "limits": [
     "Synthetic third-party database only. The timer and published models were exercised on macOS; this receipt has no hardware Intel, installed GUI, power or production-user measurement."
-  ]
+  ],
+  "local_universal_app": {
+    "integration": "d11b7b9a",
+    "binary_sha256": "07e4967d49bcc47830e767b563dd9434630f4f16dd213048bf20c095198fe100",
+    "adhoc_strict_deep": "pass",
+    "slices": {
+      "arm64": [
+        "_cr_provider_update_slot",
+        "_cr_opencode_activity_read"
+      ],
+      "x86_64": [
+        "_cr_provider_update_slot",
+        "_cr_opencode_activity_read"
+      ]
+    }
+  }
 }
