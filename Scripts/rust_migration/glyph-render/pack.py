@@ -9,7 +9,7 @@ import struct
 
 ROOT = Path(__file__).resolve().parents[3]
 SOURCE = ROOT / "Sources/CodeRim/Notch/GlyphOutline.swift"
-ASSET = ROOT / "Rust/bridge/src/glyph_artwork.bin"
+ASSETS = ROOT / "Rust/bridge/src"
 MARKS = (
     "claude",
     "openai",
@@ -25,12 +25,12 @@ MARKS = (
 )
 
 
-def pack():
+def pack(marks):
     source = SOURCE.read_text()
     glyphs, contours, points = [], [], []
     number = r"-?(?:\d+(?:\.\d*)?|\.\d+)"
     pair = re.compile(rf"CGPoint\(x:\s*({number}),\s*y:\s*({number})\)")
-    for mark in MARKS:
+    for mark in marks:
         declaration = re.search(
             rf"static let {mark}: \[\[CGPoint\]\] = (\[.*?\n    \])", source, re.S
         )
@@ -57,10 +57,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
-    data = pack()
-    if args.write:
-        ASSET.write_bytes(data)
-    elif data != ASSET.read_bytes():
-        raise SystemExit(
-            "Glyph coordinate data is stale. Regenerate with pack.py --write."
-        )
+    for filename, marks in [
+        ("glyph_artwork_common.bin", MARKS[:2]),
+        ("glyph_artwork_desktop.bin", MARKS[2:]),
+    ]:
+        asset = ASSETS / filename
+        data = pack(marks)
+        if args.write:
+            asset.write_bytes(data)
+        elif data != asset.read_bytes():
+            raise SystemExit(f"{filename} is stale. Regenerate with pack.py --write.")

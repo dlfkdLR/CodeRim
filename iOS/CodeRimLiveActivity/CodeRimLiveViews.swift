@@ -367,9 +367,9 @@ struct IslandProviderMark: View {
     var body: some View {
         switch id {
         case "codex", "openai":
-            IslandGlyph(outline: IslandGlyphOutline.openai).fill(style: FillStyle(eoFill: true))
+            IslandGlyph(mark: .openai).fill(style: FillStyle(eoFill: true))
         case "claude":
-            IslandGlyph(outline: IslandGlyphOutline.claude).fill(style: FillStyle(eoFill: true))
+            IslandGlyph(mark: .claude).fill(style: FillStyle(eoFill: true))
         default:
             if let name {
                 // Stable, non-vendor fallback supports new providers without pretending to own their logo.
@@ -383,31 +383,33 @@ struct IslandProviderMark: View {
 }
 
 private struct IslandGlyph: Shape {
-    let outline: [[CGPoint]]
+    enum Mark: UInt8 { case claude, openai }
+    let mark: Mark
+
     func path(in rect: CGRect) -> Path {
         var path = Path()
+        #if CODERIM_RUST_ISLAND_GLYPH
+        for index in 0..<cr_glyph_contour_count(mark.rawValue) {
+            let contour = cr_glyph_contour(mark.rawValue, index)
+            let projected = [CGPoint](unsafeUninitializedCapacity: contour.count) { buffer, count in
+                let success = cr_project_glyph_points(contour.points, buffer.baseAddress, contour.count,
+                                                      rect.minX, rect.minY, rect.width, rect.height)
+                count = success != 0 ? contour.count : 0
+            }
+            path.addLines(projected)
+            path.closeSubpath()
+        }
+        #else
+        let outline = mark == .claude ? IslandGlyphOutline.claude : IslandGlyphOutline.openai
         for loop in outline {
             guard let first = loop.first else { continue }
-            #if CODERIM_RUST_ISLAND_GLYPH
-            let projected = [CGPoint](unsafeUninitializedCapacity: loop.count) { buffer, count in
-                let success = loop.withUnsafeBufferPointer {
-                    cr_project_glyph_points($0.baseAddress, buffer.baseAddress, loop.count,
-                                            rect.minX, rect.minY, rect.width, rect.height)
-                }
-                count = success != 0 ? loop.count : 0
-            }
-            if !projected.isEmpty {
-                path.addLines(projected)
-                path.closeSubpath()
-                continue
-            }
-            #endif
             path.move(to: CGPoint(x: rect.minX + first.x * rect.width, y: rect.minY + first.y * rect.height))
             for point in loop.dropFirst() {
                 path.addLine(to: CGPoint(x: rect.minX + point.x * rect.width, y: rect.minY + point.y * rect.height))
             }
             path.closeSubpath()
         }
+        #endif
         return path
     }
 }
@@ -580,6 +582,7 @@ struct IslandReading {
     }
 }
 
+#if !CODERIM_RUST_ISLAND_GLYPH
 /// Verbatim Codex/Claude paths from Sources/CodeRim/Notch/GlyphOutline.swift.
 /// Same existing traced artwork and provenance as the Mac app; do not redraw these independently.
 private enum IslandGlyphOutline {
@@ -715,3 +718,4 @@ private enum IslandGlyphOutline {
     ]
 
 }
+#endif

@@ -7,8 +7,9 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-#if TARGET_OS_OSX
-/* Built-in desktop artwork is immutable for the process lifetime. An unknown
+#if TARGET_OS_OSX || TARGET_OS_IOS
+/* Built-in artwork is immutable for the process lifetime. iOS includes Claude
+   (0) and OpenAI (1). macOS also contains the nine desktop marks. An unknown
    glyph or contour returns zero or an empty span. */
 typedef struct { const CGPoint *points; size_t count; } CRGlyphContour;
 uint16_t cr_glyph_contour_count(uint8_t glyph);
