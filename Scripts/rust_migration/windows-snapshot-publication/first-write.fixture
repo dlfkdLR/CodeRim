@@ -1,0 +1,60 @@
+using System.Collections.Concurrent;
+using System.Text.Json;
+using CodeRim.Core.Domain;
+using CodeRim.Core.Services;
+
+string root = Path.GetFullPath(args[0]);
+var receipts = new List<object>();
+var now = new DateTimeOffset(2026, 11, 20, 0, 0, 0, TimeSpan.Zero);
+var reading = new ProviderReading("poe", ReadingState.Ready, [new("quota", "Quota", 42)], now,
+    Account: new("테스트@example.invalid", "api"));
+var full = new CompanionSnapshot(1, now, [new("poe", "Poe", true, null, reading, "fixture-scope")]);
+var previous = new CompanionSnapshot(1, now, []);
+string oracle = Path.Combine(root,"expected.json");
+CompanionFile.Write(full,oracle);
+byte[] expected = File.ReadAllBytes(oracle);
+File.Delete(oracle);
+CompanionFile.Write(previous,oracle);
+byte[] old = File.ReadAllBytes(oracle);
+File.Delete(oracle);
+
+var ambient = new AsyncLocal<Trace?>();
+CompanionFile.Diagnostic = (phase, code, stageExists, targetExists) =>
+{
+    var trace = ambient.Value;
+    if (trace is null) return;
+    if (phase == "lease") trace.Lease = code;
+    if (phase == "fallback") trace.Fallback = true;
+    if (phase == "move") trace.Errors.Add(new { code, stageExists, targetExists });
+};
+foreach (var degree in new[] { 1, 8 })
+foreach (var replace in new[] { false, true })
+{
+    const int count = 160;
+    var observations = new ConcurrentQueue<object>();
+    int failed = 0, invalid = 0, retried = 0, unavailable = 0, fallback = 0;
+    Parallel.For(0,count,new ParallelOptions { MaxDegreeOfParallelism = degree },i =>
+    {
+        string path = Path.Combine(root, Guid.NewGuid()+".json");
+        if (replace) File.WriteAllBytes(path,old);
+        var trace = new Trace(); ambient.Value = trace;
+        int code = 0;
+        try { CompanionFile.Write(full,path); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { code = error.HResult & 0xffff; }
+        finally { ambient.Value = null; }
+        if (code != 0) Interlocked.Increment(ref failed);
+        if (trace.Fallback) Interlocked.Increment(ref fallback);
+        if (trace.Lease > 0) Interlocked.Increment(ref unavailable);
+        if (trace.Errors.Count > 0) Interlocked.Increment(ref retried);
+        bool exists = File.Exists(path);
+        bool intact = code == 0 ? exists && File.ReadAllBytes(path).SequenceEqual(expected)
+            : replace ? exists && File.ReadAllBytes(path).SequenceEqual(old) : !exists;
+        if (!intact) Interlocked.Increment(ref invalid);
+        if (code != 0 || !intact || trace.Errors.Count > 0 || trace.Lease > 0 || trace.Fallback)
+            observations.Enqueue(new { index=i, code, trace.Lease, trace.Fallback, trace.Errors, intact, exists });
+        if (exists) File.Delete(path);
+    });
+    receipts.Add(new { degree, replace, count, failed, invalidBytes=invalid, retried, unavailable, fallback, observations });
+}
+Console.WriteLine(JsonSerializer.Serialize(receipts));
+internal sealed class Trace { internal int? Lease; internal bool Fallback; internal List<object> Errors { get; } = []; }

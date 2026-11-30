@@ -357,6 +357,18 @@ jobs:
             windows-${{ matrix.arch }}-provider-ring.json
             windows-${{ matrix.arch }}-provider-ring-frames
           if-no-files-found: error
+      - name: Diagnose original and candidate concurrent snapshot publication
+        if: ${{ !cancelled() && steps.windows_bridge.outcome == 'success' && steps.windows_oracle.outcome == 'success' }}
+        id: first_write
+        run: |
+          $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
+          python Scripts/rust_migration/windows-snapshot-publication/first-write.py --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-first-write.json"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() && (steps.first_write.outcome == 'success' || steps.first_write.outcome == 'failure') }}
+        with:
+          name: windows-${{ matrix.arch }}-first-write
+          path: windows-${{ matrix.arch }}-first-write.json
+          if-no-files-found: error
       - name: Compare Windows durable event writes across release and migration builds
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
