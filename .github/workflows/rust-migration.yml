@@ -621,7 +621,7 @@ jobs:
             --helper "$app/Contents/Helpers/CodeRimRestart" --veto-timeout --output "$RUNNER_TEMP/migration-packages/restart.json"
       - name: Exercise the legacy app rename and cancellation
         run: |
-          python3 Scripts/rust_migration/rename-contract/check.py --arch "$(uname -m)" \
+          python3 Scripts/rust_migration/rename-contract/check.py --check-timeout --arch "$(uname -m)" \
             --helper "$RUNNER_TEMP/rust-app/CodeRim.app/Contents/Helpers/CodeRimCLI" \
             --output "$RUNNER_TEMP/migration-packages/rename.json"
       - name: Reopen published usage data across upgrade, rollback and backup replay

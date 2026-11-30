@@ -78,7 +78,7 @@ def exercise(folder, driver, helper, mode, action):
             released = time.monotonic()
             (folder / "release").touch()
         try:
-            assert parent.wait(timeout=15) == 0
+            assert parent.wait(timeout=80 if action == "deadline" else 15) == 0
         except subprocess.TimeoutExpired:
             parent.kill()
             raise
@@ -89,6 +89,11 @@ def exercise(folder, driver, helper, mode, action):
         assert opened["id"] == bundle_id and Path(opened["path"]).samefile(target)
         if action == "delay":
             result["releaseToObservedLaunchMs"] = (time.monotonic() - released) * 1000
+    elif action == "deadline":
+        # The original process observed the helper status before exiting at 62 seconds.
+        result["deadline"] = wait_record(folder / "deadline")
+        assert result["deadline"] == {"waitingAt58": "true", "status": "1"}, result
+        assert not (folder / "opened").exists()
     else:
         assert wait_record(folder / "cancelled") == {"status": "0"}
         assert not (folder / "opened").exists()
@@ -101,6 +106,7 @@ def main():
     parser.add_argument("--arch", choices=["arm64", "x86_64"], required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--pairs", type=int, default=1)
+    parser.add_argument("--check-timeout", action="store_true", help="Hold the old app for 62 seconds")
     args = parser.parse_args()
     if args.pairs < 1:
         parser.error("--pairs must be at least one")
@@ -119,6 +125,8 @@ def main():
         for mode in ("public", "rust", "fallback"):
             for action in ("normal", "eof", "short", "wrong"):
                 run(mode, action)
+        if args.check_timeout:
+            run("rust", "deadline")
         for i in range(args.pairs):
             for mode in (("rust", "public") if i % 2 else ("public", "rust")):
                 run(mode, "delay")

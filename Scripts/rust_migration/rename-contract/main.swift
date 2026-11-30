@@ -29,7 +29,7 @@ if opened {
     try child.run()
     try AppIdentityMigration.moveWithoutReplacing(from: bundle.bundleURL, to: destination)
     let action = CommandLine.arguments[1]
-    let message = ["delay": "relaunch\n", "short": "rel", "wrong": "reject!!\n"][action] ?? ""
+    let message = ["delay": "relaunch\n", "deadline": "relaunch\n", "short": "rel", "wrong": "reject!!\n"][action] ?? ""
     try gate.fileHandleForWriting.write(contentsOf: Data(message.utf8))
     try gate.fileHandleForWriting.close()
     try record("helper", ["pid": String(child.processIdentifier), "name": child.executableURL!.lastPathComponent])
@@ -39,6 +39,12 @@ if opened {
             if Date() >= until { exit(71) }
             Thread.sleep(forTimeInterval: 0.01)
         }
+    } else if action == "deadline" {
+        Thread.sleep(forTimeInterval: 58)
+        let waitingBeforeDeadline = child.isRunning
+        Thread.sleep(forTimeInterval: 4)
+        try record("deadline", ["waitingAt58": String(waitingBeforeDeadline),
+                                "status": child.isRunning ? "running" : String(child.terminationStatus)])
     } else {
         child.waitUntilExit()
         try record("cancelled", ["status": String(child.terminationStatus)])
