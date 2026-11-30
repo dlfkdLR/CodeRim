@@ -54,4 +54,3 @@ int main(void) {
     printf("Matched %u rotated source passes\n", checks);
     return 0;
 }
-
