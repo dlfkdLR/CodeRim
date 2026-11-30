@@ -18,3 +18,7 @@
 - `Scripts/rust_migration/windows-standalone/installed_dates.py`는 두 MSI를 실제로 설치한 단계에서 동일 입력을 사용한다. 두 실행 파일 모두 숫자의 정확한 비트를 출력하고, 인접값·stdout 전체·종료 코드·stderr까지 일치해야 한다. 명시적인 `--source-runtime-10-0-12` 모드는 예전 런타임으로 소스를 재빌드했을 때의 차이를 비교한다.
 
 [공개 실행 파일의 내장 런타임 확인](verification/2026-11-27/windows-30f3-native.json) · [소스 빌드와 Rust 비교](verification/2026-11-27/windows-companion-number-export.json)
+
+## 설치된 공개판과 후보의 비교
+
+`c3b81806`의 Windows x64와 ARM64에서 공개 MSI를 설치한 뒤 후보로 업그레이드했다. 각 아키텍처에서 두 실행 파일에 같은 8개 입력을 7회씩 주었으며 모든 표준 출력 바이트, 빈 표준 오류와 종료 코드가 일치했다. 네 경계 및 이웃값을 담은 입력의 중앙값은 x64에서 235.42→9.92ms, ARM64에서 203.56→12.21ms였다. 시간대 없는 로컬 날짜를 포함해 관리 호스트를 호출하는 경우의 값도 기록했다. 실제 MSI 검사 15개와 공개판 재설치까지의 6개 단계에서 기존 프로필을 보존했다. [아키텍처별 숫자 비트, 실행 시간, MSI 해시와 CI](verification/2026-11-30/windows-c3b81806-native.json)

@@ -1,0 +1,446 @@
+{
+  "commit": "c3b81806ab3888bbed15d3c7dac32f14cf1868d4",
+  "run": 46325301647,
+  "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/46325301647",
+  "reference": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "filesSha256": {
+    "independent.json": "89f762d3e524cd9f93f2bb92eff310c9b67317efe420399b7a2e0b703eaff7eb",
+    "installed-cli-independent.json": "34a23700e31133a42557ef2ac962713ca5fd2f6be6b19e4c272c925156045b95"
+  },
+  "platforms": {
+    "x64": {
+      "jobs": {
+        "package": 141542587369,
+        "scanner": 141542587499
+      },
+      "archives": {
+        "activity-refresh": {
+          "id": 15336425932,
+          "bytes": 11256,
+          "sha256": "73acbd7d0a778a332de273eb74f53d85dfea81bd4df4c2b4a2fb36e81a6a7805",
+          "membersChecked": 1
+        },
+        "release-selection": {
+          "id": 15336236625,
+          "bytes": 2684,
+          "sha256": "00e470342481e6558e83576f668d26bcdda87ec584f0bab9c6f3fe1c2b751c03",
+          "membersChecked": 1
+        },
+        "migration-installation": {
+          "id": 15335887296,
+          "bytes": 9294376,
+          "sha256": "b687b931ee137af6f2c91be6c9f2cb14ea4be887ae6345e53329874d7665da57",
+          "membersChecked": 586
+        }
+      },
+      "runtime": {
+        "frameworkDescription": ".NET 10.0.15",
+        "osDescription": "Microsoft Windows 10.0.26100",
+        "architecture": "X64"
+      },
+      "msi": {
+        "name": "CodeRim-Windows-2.1.41-x64-Setup.msi",
+        "bytes": 142598144,
+        "sha256": "847d943759649f57753ee8f3b730caf7bf2393a3f497c9650c56feac072fcc39"
+      },
+      "officialMsiSha256": "1816cf6866cce5be8f626b5d85af1757ec890a8d9b8677f80a3385d602bf298d",
+      "upgrade": [
+        "published-installed-and-profile-read",
+        "failed-upgrade-restored-public-registration-binaries-and-profile",
+        "upgraded-candidate-loaded-preserved-profile",
+        "direct-downgrade-refused-with-data-intact",
+        "published-msi-reinstalled-and-profile-read",
+        "published-uninstalled-and-data-preserved"
+      ],
+      "lifecycle": [
+        "signed-legacy-installation-rejected-before-write",
+        "initial-msi-install",
+        "injected-upgrade-failure-restores-binaries-registration-path-shortcut",
+        "installed-rust-cli-and-owned-compatibility-host",
+        "upgrade-current-version",
+        "downgrade-refused-without-changes",
+        "installed-native-ui-and-pinned-worker",
+        "uninstall-preserves-user-data-and-unrelated-path",
+        "portable-migration-failure-restores-files-path-shortcut",
+        "portable-migration-and-repair-keep-one-cli-path",
+        "portable-migration-uninstall-preserves-data-and-unrelated-path",
+        "public-2.1.11-msi-reproduces-duplicate-portable-path",
+        "public-2.1.11-failed-upgrade-restores-installation",
+        "public-2.1.11-upgrade-replaces-all-candidate-binaries",
+        "public-upgrade-uninstall-preserves-user-data-and-path"
+      ],
+      "msixCheckCount": 6,
+      "footprint": {
+        "candidate": {
+          "files": 22,
+          "bytes": 206289452.0,
+          "publicCliBytes": 507904
+        },
+        "published": {
+          "files": 18,
+          "bytes": 210192960.0,
+          "publicCliBytes": 85476168
+        },
+        "publishedMsiBytes": 144211968,
+        "candidateMsiBytes": 142598144
+      },
+      "frame": {
+        "physicalPixelsCompared": true,
+        "physicalPixelsEqual": true,
+        "bothBlendChecksExact": true,
+        "compositorPixelsEqual": true,
+        "changedCompositorPixels": {
+          "count": 0
+        }
+      },
+      "installedCli": {
+        "source": "shipped MSI (.NET 10.0.15)",
+        "publicExeSha256": "319b1cb7004a1cd558df214799206f25282c1b753f6b268f3e81024e460204a4",
+        "candidateExeSha256": "3ad80b5dd9632e8470ebfd88ffad09cf8c9215aae62a87a0729571e9d4b8f617",
+        "samplesPerInputPerSide": 7,
+        "cases": {
+          "writer": {
+            "stdoutSha256": "e32eec23cb1f16d6e88a579645794bf298575e250a93dba05811c67a10b42aad",
+            "publicMedianMs": 212.992,
+            "candidateMedianMs": 10.678
+          },
+          "utcEpoch": {
+            "stdoutSha256": "577b7a278cbdf88af9ab52f06841677486514a8cf21370c60da9e6cca50634a8",
+            "publicMedianMs": 214.731,
+            "candidateMedianMs": 10.636
+          },
+          "utcFraction": {
+            "stdoutSha256": "ea213d199dc7399f9f1e13f5d17e68ac25525a581337353930026da45948671a",
+            "publicMedianMs": 213.951,
+            "candidateMedianMs": 12.425
+          },
+          "typedLocalWallClock": {
+            "stdoutSha256": "9d921de642ced4c2e007309d6d86b3178ce8de3c5a6d0a87dfc9496565a593b7",
+            "publicMedianMs": 213.316,
+            "candidateMedianMs": 228.401
+          },
+          "rootExtension": {
+            "stdoutSha256": "e32eec23cb1f16d6e88a579645794bf298575e250a93dba05811c67a10b42aad",
+            "publicMedianMs": 213.976,
+            "candidateMedianMs": 10.54
+          },
+          "creditHistory": {
+            "stdoutSha256": "2a847880c3c5ef0eb406819d3d2dd812b2ec1d5d8a19590492547fc65b032bdc",
+            "publicMedianMs": 246.197,
+            "candidateMedianMs": 10.454
+          },
+          "quotaText": {
+            "stdoutSha256": "46a970bd8eddbc28d41775bcdef3fa646b733b51dbcbbdcf11ff0a9184cafc9b",
+            "publicMedianMs": 237.009,
+            "candidateMedianMs": 10.853
+          },
+          "exactBoundaries": {
+            "stdoutSha256": "4e79083aee2663960d91ac1b63dd4cd3f520dca959744471863739c7862f4ad7",
+            "publicMedianMs": 235.416,
+            "candidateMedianMs": 9.92
+          }
+        },
+        "bits": {
+          "cost": [
+            "0x1.0000000000000p-25",
+            "-0x1.0000000000000p-25",
+            "0x1.0000000000000p-958",
+            "-0x1.0000000000000p-958"
+          ],
+          "estimatedCost": [
+            "0x1.fffffffffffffp-26",
+            "-0x1.fffffffffffffp-26",
+            "0x1.fffffffffffffp-959",
+            "-0x1.fffffffffffffp-959"
+          ],
+          "usedPercent": [
+            "0x1.0000000000000p-25",
+            "0x1.0000000000000p-958"
+          ]
+        },
+        "standaloneCounts": {
+          "native": 65,
+          "cases": 96,
+          "watch": 2
+        }
+      },
+      "activity": {
+        "contract": {
+          "cases": 1486,
+          "digest": "5b102c9a25e7d55d1b509896f92d869a4ddc263ed7d5e25acb6a2f93ef5fb909",
+          "managedErrors": 186,
+          "rows": 18765,
+          "sounds": 184,
+          "attentions": 355,
+          "changed": 974
+        },
+        "firstThree64Active": {
+          "public": {
+            "us": 4135.4,
+            "bytes": 49552
+          },
+          "previous": {
+            "us": 9833.6,
+            "bytes": 18816
+          },
+          "rust": {
+            "us": 4779.7,
+            "bytes": 2296
+          },
+          "pairedCandidateMinusPreviousUs": -5021.7
+        }
+      },
+      "updates": {
+        "contract": {
+          "cases": 39,
+          "sha256": "4bc85821c9375d85082dda85f7bfc59f9f37f92a1638c3257a5fc334250be0c3"
+        },
+        "coldSingle": {
+          "public": {
+            "us": 24597.1,
+            "managedBytes": 108640,
+            "metadataBytes": 3175
+          },
+          "rust": {
+            "us": 24439.7,
+            "managedBytes": 96720,
+            "metadataBytes": 3175
+          },
+          "pairedUsChange": -192.3,
+          "candidateFasterPairs": 3
+        },
+        "warmMixed": {
+          "public": {
+            "us": 1137.65,
+            "managedBytes": 1581143,
+            "metadataBytes": 194946
+          },
+          "rust": {
+            "us": 579.056,
+            "managedBytes": 882199,
+            "metadataBytes": 194946
+          },
+          "pairedUsChange": -560.176,
+          "candidateFasterPairs": 5
+        }
+      }
+    },
+    "arm64": {
+      "jobs": {
+        "package": 141542587460,
+        "scanner": 141542587537
+      },
+      "archives": {
+        "release-selection": {
+          "id": 15336570226,
+          "bytes": 2735,
+          "sha256": "be150f8dd8c601a038a03bd0327a13925b98e177f355699f2cc8e44f4f80f446",
+          "membersChecked": 1
+        },
+        "migration-installation": {
+          "id": 15335917161,
+          "bytes": 9310011,
+          "sha256": "1c564ad7deff1d2542f7a635da7ffd2a8f7a7573fdbb0820cc9d4a7ac9f04606",
+          "membersChecked": 586
+        },
+        "activity-refresh": {
+          "id": 15335504740,
+          "bytes": 11366,
+          "sha256": "c96709cdc1923fc497ed6dcc3c4f21f8fa65d7827861aaadfd65a9aea4e795e4",
+          "membersChecked": 1
+        }
+      },
+      "runtime": {
+        "frameworkDescription": ".NET 10.0.15",
+        "osDescription": "Microsoft Windows 10.0.26200",
+        "architecture": "Arm64"
+      },
+      "msi": {
+        "name": "CodeRim-Windows-2.1.41-arm64-Setup.msi",
+        "bytes": 133640192,
+        "sha256": "249eb181740bf598764dd2234c9d636159cc2795ca51e4523ad7610f8ee0365c"
+      },
+      "officialMsiSha256": "393302b1f679fdf1bf82147906c39eb4a045b2a70ed6b7cbb126cb0b0a401073",
+      "upgrade": [
+        "published-installed-and-profile-read",
+        "failed-upgrade-restored-public-registration-binaries-and-profile",
+        "upgraded-candidate-loaded-preserved-profile",
+        "direct-downgrade-refused-with-data-intact",
+        "published-msi-reinstalled-and-profile-read",
+        "published-uninstalled-and-data-preserved"
+      ],
+      "lifecycle": [
+        "signed-legacy-installation-rejected-before-write",
+        "initial-msi-install",
+        "injected-upgrade-failure-restores-binaries-registration-path-shortcut",
+        "installed-rust-cli-and-owned-compatibility-host",
+        "upgrade-current-version",
+        "downgrade-refused-without-changes",
+        "installed-native-ui-and-pinned-worker",
+        "uninstall-preserves-user-data-and-unrelated-path",
+        "portable-migration-failure-restores-files-path-shortcut",
+        "portable-migration-and-repair-keep-one-cli-path",
+        "portable-migration-uninstall-preserves-data-and-unrelated-path",
+        "public-2.1.11-msi-reproduces-duplicate-portable-path",
+        "public-2.1.11-failed-upgrade-restores-installation",
+        "public-2.1.11-upgrade-replaces-all-candidate-binaries",
+        "public-upgrade-uninstall-preserves-user-data-and-path"
+      ],
+      "msixCheckCount": 6,
+      "footprint": {
+        "candidate": {
+          "files": 22,
+          "bytes": 209778750.0,
+          "publicCliBytes": 453120
+        },
+        "publishedMsiBytes": 135503872,
+        "published": {
+          "files": 18,
+          "bytes": 213780552.0,
+          "publicCliBytes": 94323542
+        },
+        "candidateMsiBytes": 133640192
+      },
+      "frame": {
+        "physicalPixelsCompared": false,
+        "physicalPixelsEqual": null,
+        "bothBlendChecksExact": null,
+        "compositorPixelsEqual": true,
+        "changedCompositorPixels": {
+          "count": 0
+        }
+      },
+      "installedCli": {
+        "source": "shipped MSI (.NET 10.0.15)",
+        "publicExeSha256": "e4c865c960ece0ca2dda6ea2b2f04c56c9ad27d7103110cdea828f10fcb6dad4",
+        "candidateExeSha256": "91151898ff058173abcb1a1e3633c07d3480d779169c44d0d4078fb5ccc15588",
+        "samplesPerInputPerSide": 7,
+        "cases": {
+          "writer": {
+            "stdoutSha256": "e32eec23cb1f16d6e88a579645794bf298575e250a93dba05811c67a10b42aad",
+            "publicMedianMs": 187.556,
+            "candidateMedianMs": 12.574
+          },
+          "utcEpoch": {
+            "stdoutSha256": "577b7a278cbdf88af9ab52f06841677486514a8cf21370c60da9e6cca50634a8",
+            "publicMedianMs": 186.828,
+            "candidateMedianMs": 12.446
+          },
+          "utcFraction": {
+            "stdoutSha256": "ea213d199dc7399f9f1e13f5d17e68ac25525a581337353930026da45948671a",
+            "publicMedianMs": 185.471,
+            "candidateMedianMs": 12.365
+          },
+          "typedLocalWallClock": {
+            "stdoutSha256": "423459988a0bcd13b8115aac148884630bbd23ccffa36ee4f7c334939bd3311a",
+            "publicMedianMs": 183.644,
+            "candidateMedianMs": 207.367
+          },
+          "rootExtension": {
+            "stdoutSha256": "e32eec23cb1f16d6e88a579645794bf298575e250a93dba05811c67a10b42aad",
+            "publicMedianMs": 182.956,
+            "candidateMedianMs": 12.951
+          },
+          "creditHistory": {
+            "stdoutSha256": "2a847880c3c5ef0eb406819d3d2dd812b2ec1d5d8a19590492547fc65b032bdc",
+            "publicMedianMs": 204.444,
+            "candidateMedianMs": 12.852
+          },
+          "quotaText": {
+            "stdoutSha256": "1dfc37143e7de9da1ab9d20ebdea71fa919781538711e17d5f832911577a5e7c",
+            "publicMedianMs": 190.697,
+            "candidateMedianMs": 12.726
+          },
+          "exactBoundaries": {
+            "stdoutSha256": "4e79083aee2663960d91ac1b63dd4cd3f520dca959744471863739c7862f4ad7",
+            "publicMedianMs": 203.561,
+            "candidateMedianMs": 12.208
+          }
+        },
+        "bits": {
+          "cost": [
+            "0x1.0000000000000p-25",
+            "-0x1.0000000000000p-25",
+            "0x1.0000000000000p-958",
+            "-0x1.0000000000000p-958"
+          ],
+          "estimatedCost": [
+            "0x1.fffffffffffffp-26",
+            "-0x1.fffffffffffffp-26",
+            "0x1.fffffffffffffp-959",
+            "-0x1.fffffffffffffp-959"
+          ],
+          "usedPercent": [
+            "0x1.0000000000000p-25",
+            "0x1.0000000000000p-958"
+          ]
+        },
+        "standaloneCounts": {
+          "native": 65,
+          "cases": 96,
+          "watch": 2
+        }
+      },
+      "activity": {
+        "contract": {
+          "cases": 1486,
+          "digest": "5b102c9a25e7d55d1b509896f92d869a4ddc263ed7d5e25acb6a2f93ef5fb909",
+          "managedErrors": 186,
+          "rows": 18765,
+          "sounds": 184,
+          "attentions": 355,
+          "changed": 974
+        },
+        "firstThree64Active": {
+          "public": {
+            "us": 3427.1,
+            "bytes": 49552
+          },
+          "previous": {
+            "us": 8236.7,
+            "bytes": 18816
+          },
+          "rust": {
+            "us": 4037.1,
+            "bytes": 2296
+          },
+          "pairedCandidateMinusPreviousUs": -4175.8
+        }
+      },
+      "updates": {
+        "contract": {
+          "cases": 39,
+          "sha256": "4bc85821c9375d85082dda85f7bfc59f9f37f92a1638c3257a5fc334250be0c3"
+        },
+        "coldSingle": {
+          "public": {
+            "us": 20171.8,
+            "managedBytes": 109152,
+            "metadataBytes": 3175
+          },
+          "rust": {
+            "us": 21352,
+            "managedBytes": 97232,
+            "metadataBytes": 3175
+          },
+          "pairedUsChange": 1208.9,
+          "candidateFasterPairs": 1
+        },
+        "warmMixed": {
+          "public": {
+            "us": 1507.808,
+            "managedBytes": 1581177,
+            "metadataBytes": 194946
+          },
+          "rust": {
+            "us": 716.128,
+            "managedBytes": 882199,
+            "metadataBytes": 194946
+          },
+          "pairedUsChange": -730.038,
+          "candidateFasterPairs": 5
+        }
+      }
+    }
+  }
+}
