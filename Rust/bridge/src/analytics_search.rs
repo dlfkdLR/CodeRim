@@ -27,6 +27,10 @@ impl Ord for Instant {
     }
 }
 
+// Date text is cheap to recreate. A long history of unique instants must not pin
+// a Foundation string for every session between keystrokes.
+const MAX_CACHED_ISO_LABELS: usize = 1024;
+
 struct IsoLabel {
     label: Retained<NSString>,
     matched: bool,
@@ -116,6 +120,7 @@ impl Search {
         if matches_day {
             return true;
         }
+        let can_store = self.iso.len() < MAX_CACHED_ISO_LABELS;
         let entry = match self.iso.entry(key) {
             std::collections::hash_map::Entry::Occupied(e) => e.into_mut(),
             std::collections::hash_map::Entry::Vacant(e) => {
@@ -127,6 +132,9 @@ impl Search {
                 else {
                     return false;
                 };
+                if !can_store {
+                    return label.localizedStandardContainsString(query);
+                }
                 e.insert(IsoLabel {
                     label,
                     matched: false,
