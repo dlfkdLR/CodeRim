@@ -1,5 +1,6 @@
 //! The billing projection for the pinned Venice provider. Unusual JavaScript
 //! number/string conversions use the bundled script on the already-read body.
+use crate::json_compat::Object;
 use serde::Deserialize;
 use serde_json::value::RawValue;
 use std::{borrow::Cow, ptr, slice};
@@ -11,7 +12,7 @@ struct Balance<'a> {
     #[serde(borrow)]
     consumption_currency: Option<Cow<'a, str>>,
     #[serde(borrow)]
-    balances: Amounts<'a>,
+    balances: Object<Amounts<'a>>,
     #[serde(borrow)]
     diem_epoch_allocation: Option<&'a RawValue>,
 }
@@ -79,13 +80,13 @@ fn fixed(number: f64) -> Option<String> {
 }
 
 fn project(data: &[u8]) -> Option<(f64, String)> {
-    let parsed: Balance<'_> = serde_json::from_slice(data).ok()?;
+    let Object(parsed): Object<Balance<'_>> = serde_json::from_slice(data).ok()?;
     let currency = parsed.consumption_currency.as_deref().unwrap_or_default();
     if !currency.is_ascii() {
         return None;
     }
-    let usd = number(parsed.balances.usd).ok()?;
-    let diem = number(parsed.balances.diem).ok()?;
+    let usd = number(parsed.balances.0.usd).ok()?;
+    let diem = number(parsed.balances.0.diem).ok()?;
     let allocation = number(parsed.diem_epoch_allocation).ok()?;
     if !parsed.can_consume {
         return Some((100.0, "Balance unavailable for API calls".into()));
