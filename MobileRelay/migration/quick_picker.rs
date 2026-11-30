@@ -10,6 +10,7 @@ mod picker_action;
 mod reading;
 mod session_access;
 mod session_summary;
+mod snapshot_equality;
 mod snapshot_read;
 mod starter;
 use core::ptr::addr_of_mut;

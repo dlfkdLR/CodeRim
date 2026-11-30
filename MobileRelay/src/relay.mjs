@@ -10,11 +10,13 @@ import { BEGIN_IDLE, CLEAR_IDLE, CLEAR_CONTENT, END, REMOVE, RETRY,
 export const HEARTBEAT = { normal: 300, busy: 600, critical: 1800 };
 
 
-function sameSnapshot(previous, next) {
+function sameSnapshot(previous, next, snapshotEquality) {
   if (!previous) return false;
   // A change to a known reading proves inequality without serializing both full reports.
   if (Array.isArray(previous.providers) && Array.isArray(previous.sessions)) {
     if (previous.providers.length !== next.providers.length || previous.sessions.length !== next.sessions.length) return false;
+    // For small reports native JSON serialization costs less than inspecting every field.
+    if (previous.providers.length + previous.sessions.length >= 16 && snapshotEquality?.(previous, next)) return true;
     for (let i = 0; i < previous.providers.length; i++) {
       const before = previous.providers[i], after = next.providers[i];
       if ((typeof before?.state === 'string' && before.state !== after.state)
@@ -317,7 +319,7 @@ export class Relay {
       const previousWindow = device.onlineWindow ?? ONLINE_WINDOW;
       this.seen.set(device.id, now);
       // Steady unchanged content is a heartbeat: remembered in memory, never written.
-      const changed = !device.receivedAt || !sameSnapshot(device.snapshot, next);
+      const changed = !device.receivedAt || !sameSnapshot(device.snapshot, next, this.snapshotEquality);
       const plan = this.deviceReport?.(changed, device.receivedAt, lastSeen, previousWindow, onlineWindow, now)
         ?? deviceReport(changed, device.receivedAt, lastSeen, previousWindow, onlineWindow, now);
       if (plan & REPORT_CONTENT) {
