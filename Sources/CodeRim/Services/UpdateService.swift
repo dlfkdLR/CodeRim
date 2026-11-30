@@ -3,6 +3,9 @@ import CoreFoundation
 import Darwin
 import Foundation
 import Sparkle
+#if CODERIM_RUST_ACCOUNTING
+import CCodeRimAccounting
+#endif
 
 @MainActor
 final class UpdateService: NSObject, SPUUpdaterDelegate {
@@ -15,8 +18,12 @@ final class UpdateService: NSObject, SPUUpdaterDelegate {
     private var launchExecutableIdentity: ExecutableIdentity?
     /// Set while a user-initiated check is in flight, so a background check that
     /// fails never pops an unsolicited modal on this menu-bar app.
+    #if CODERIM_RUST_ACCOUNTING
+    private var runtime = CRUpdaterRuntime()
+    #else
     private var checkIsUserInitiated = false
     private var isPromptingRestart = false
+    #endif
 
     private override init() { super.init() }
 
@@ -46,14 +53,20 @@ final class UpdateService: NSObject, SPUUpdaterDelegate {
 
     func checkForUpdates() {
         start()
-        if pendingUpdateNeedsRestart {
+        let replaced = pendingUpdateNeedsRestart
+        #if CODERIM_RUST_ACCOUNTING
+        let needsPrompt = cr_updater_request(&runtime, replaced)
+        #else
+        let needsPrompt = replaced
+        if !replaced { checkIsUserInitiated = true }
+        #endif
+        if needsPrompt {
             // A newer build is already on disk from an earlier update. Sparkle
             // cannot install over it from this stale process; a restart is the
             // only thing that helps, so say so instead of failing later.
             promptRestartToFinishUpdate()
             return
         }
-        checkIsUserInitiated = true
         updaterController?.checkForUpdates(nil)
     }
 
@@ -66,8 +79,12 @@ final class UpdateService: NSObject, SPUUpdaterDelegate {
     // MARK: - SPUUpdaterDelegate
 
     func updater(_ updater: SPUUpdater, didAbortWithError error: any Error) {
+        #if CODERIM_RUST_ACCOUNTING
+        let userInitiated = cr_updater_end_check(&runtime)
+        #else
         let userInitiated = checkIsUserInitiated
         checkIsUserInitiated = false
+        #endif
 
         // Only take over the failure when we have positive evidence a restart
         // fixes it: a newer build is already on disk and Sparkle aborted an
@@ -88,7 +105,11 @@ final class UpdateService: NSObject, SPUUpdaterDelegate {
     func updater(_ updater: SPUUpdater,
                  didFinishUpdateCycleFor updateCheck: SPUUpdateCheck,
                  error: (any Error)?) {
+        #if CODERIM_RUST_ACCOUNTING
+        _ = cr_updater_end_check(&runtime)
+        #else
         checkIsUserInitiated = false
+        #endif
     }
 
     /// `SUSparkleErrorDomain` codes raised while applying an update. On their own
@@ -103,9 +124,14 @@ final class UpdateService: NSObject, SPUUpdaterDelegate {
     // MARK: - Restart recovery
 
     private func promptRestartToFinishUpdate() {
+        #if CODERIM_RUST_ACCOUNTING
+        guard cr_updater_begin_prompt(&runtime) else { return }
+        defer { cr_updater_end_prompt(&runtime) }
+        #else
         guard !isPromptingRestart else { return }
         isPromptingRestart = true
         defer { isPromptingRestart = false }
+        #endif
 
         let alert = NSAlert()
         alert.alertStyle = .informational
@@ -184,6 +210,11 @@ final class UpdateService: NSObject, SPUUpdaterDelegate {
 
     nonisolated static func currentExecutableIdentity() -> ExecutableIdentity? {
         guard let path = Bundle.main.executableURL?.path else { return nil }
+        #if CODERIM_RUST_ACCOUNTING
+        var file = CRUpdaterFile()
+        guard path.withCString({ cr_updater_file($0, &file) }) else { return nil }
+        return ExecutableIdentity(device: file.device, inode: file.inode, modified: file.modified, size: file.size)
+        #else
         var info = stat()
         guard stat(path, &info) == 0, info.st_mode & S_IFMT == S_IFREG else { return nil }
         return ExecutableIdentity(
@@ -192,6 +223,7 @@ final class UpdateService: NSObject, SPUUpdaterDelegate {
             modified: Int64(info.st_mtimespec.tv_sec),
             size: Int64(info.st_size)
         )
+        #endif
     }
 
     /// Only reports a replacement when both readings are present and differ. A
@@ -205,16 +237,29 @@ final class UpdateService: NSObject, SPUUpdaterDelegate {
     // MARK: - Availability
 
     nonisolated static func canStartUpdater(bundle: Bundle) -> Bool {
-        canStartUpdater(
-            bundleURL: bundle.bundleURL,
-            infoDictionary: bundle.infoDictionary ?? [:]
-        )
+        #if CODERIM_RUST_ACCOUNTING
+        guard bundle.bundleURL.pathExtension == "app" else { return false }
+        return withExtendedLifetime(bundle) {
+            cr_updater_allows_bundle(Unmanaged.passUnretained(bundle).toOpaque(), validFeed)
+        }
+        #else
+        return canStartUpdater(bundleURL: bundle.bundleURL, infoDictionary: bundle.infoDictionary ?? [:])
+        #endif
     }
 
     nonisolated static func canStartUpdater(
         bundleURL: URL,
         infoDictionary: [String: Any]
     ) -> Bool {
+        #if CODERIM_RUST_ACCOUNTING
+        // A Swift Substring can bridge to NSString even when an original String cast would fail.
+        guard bundleURL.pathExtension == "app", infoDictionary["SUFeedURL"] is String,
+              infoDictionary["SUPublicEDKey"] is String else { return false }
+        let info = infoDictionary as NSDictionary
+        return withExtendedLifetime(info) {
+            cr_updater_allows_dictionary(Unmanaged.passUnretained(info).toOpaque(), validFeed)
+        }
+        #else
         guard bundleURL.pathExtension == "app",
               let feed = infoDictionary["SUFeedURL"] as? String,
               let feedURL = URL(string: feed),
@@ -231,5 +276,15 @@ final class UpdateService: NSObject, SPUUpdaterDelegate {
             return false
         }
         return true
+        #endif
     }
+
+    #if CODERIM_RUST_ACCOUNTING
+    private nonisolated static let validFeed: @convention(c) (UnsafeRawPointer?) -> Bool = { raw in
+        guard let raw else { return false }
+        let feed = Unmanaged<NSString>.fromOpaque(raw).takeUnretainedValue() as String
+        guard let url = URL(string: feed) else { return false }
+        return url.scheme == "https" && url.host != nil
+    }
+    #endif
 }

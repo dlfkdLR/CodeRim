@@ -58,6 +58,8 @@ mod json_compat;
 mod line_breaks;
 #[cfg(any(target_os = "macos", test))]
 mod log_timestamp;
+#[cfg(target_os = "macos")]
+mod macos_updater;
 #[cfg(any(target_os = "ios", target_os = "macos", test))]
 mod mobile;
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]

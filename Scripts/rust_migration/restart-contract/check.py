@@ -10,12 +10,15 @@ import plistlib
 import shutil
 import signal
 import subprocess
+import sys
 import tempfile
 import time
 import uuid
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
+sys.path.insert(0, str(HERE.parent))
+from apple import build_library
 SERVICE = Path("Sources/CodeRim/Services/UpdateService.swift")
 STABLE = "14c332b30fd35cd266b40a4f9384b4b065b63707"
 
@@ -29,7 +32,10 @@ def build_driver(directory, source, frameworks, arch, rust):
     service = directory / "UpdateService.swift"
     service.write_text(source.replace(method, "static func relaunch()"))
     binary = directory / "Probe"
-    flags = ["-D", "CODERIM_RUST_ACCOUNTING"] if rust else []
+    flags = []
+    if rust:
+        triple = "aarch64-apple-darwin" if arch == "arm64" else "x86_64-apple-darwin"
+        flags = ["-D", "CODERIM_RUST_ACCOUNTING", "-I", ROOT / "Rust/bridge/include", build_library(triple)]
     subprocess.run(["swiftc", "-O", "-target", arch + "-apple-macosx14.0", *flags, "-F", frameworks,
                     "-Xlinker", "-rpath", "-Xlinker", frameworks, service, HERE / "main.swift",
                     "-o", binary], check=True)
