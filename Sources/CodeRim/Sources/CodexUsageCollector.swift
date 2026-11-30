@@ -410,21 +410,58 @@ actor CodexUsageCollector {
         var session = SourceImportSession(checkpoint: checkpoint, state: initialState, provider: provider,
             sourceURL: source.url, importCutoff: importCutoff, projectKey: fingerprintKey,
             loadState: { [database] id in try await database.normalizationState(for: id) })
-        var completedLineCount = 0
         let startingOffset = session.checkpoint.committedOffset
         var parsedFingerprintAccumulator = fingerprintAccumulator
         guard Darwin.lseek(handle.fileDescriptor, off_t(startingOffset), SEEK_SET) == off_t(startingOffset) else {
             throw SourceReadError.sourceUnavailable
         }
 
+        var readOffset = startingOffset
+        var stoppedForBudget = false
+        let clock = ContinuousClock()
+        #if CODERIM_RUST_ACCOUNTING
+        let stream = try SourceImportStream(offset: startingOffset, budget: scanByteBudget,
+            maximumLine: CodexJSONLParser.maximumLineBytes, codex: provider == .codex,
+            skipping: session.checkpoint.isSkippingOversizedLine)
+        while true {
+            let count = try stream.read(descriptor: handle.fileDescriptor, deadlineExpired: clock.now >= deadline)
+            guard count > 0 else {
+                stoppedForBudget = count == -2
+                break
+            }
+            try Self.afterSourceReadForTesting?(source.url, readOffset)
+            try Task.checkCancellation()
+            readOffset += Int64(count)
+            chunk: while true {
+                let step = try stream.next(pendingEvents: session.pendingEvents.count) {
+                    parsedFingerprintAccumulator.append($0)
+                }
+                session.checkpoint.isSkippingOversizedLine = stream.skipping
+                switch step {
+                case .row(let row, let position):
+                    session.checkpoint.committedOffset = position
+                    try await session.consume(row, position: position, preselected: provider == .codex)
+                case .commit:
+                    session.checkpoint.committedOffset = stream.committedOffset
+                    fingerprintBytesRead += try await commitSourceBatch(&session, previous: previousCheckpoint,
+                        expectedEpoch: expectedEpoch, accumulator: &fingerprintAccumulator,
+                        parsedFingerprint: parsedFingerprintAccumulator.fingerprint,
+                        statusChangeTime: openedStatusChangeTime, descriptor: handle.fileDescriptor)
+                case .end(let oversized, let evidencePosition):
+                    session.checkpoint.committedOffset = stream.committedOffset
+                    if oversized { session.normalizationState.quality = .partial }
+                    if let evidencePosition { session.recordEvidence(position: evidencePosition, occurredAt: nil) }
+                    break chunk
+                }
+            }
+        }
+        #else
+        var completedLineCount = 0
         var lineBreaks = SourceLineBreaks()
         var lineBuffer = Data()
         lineBuffer.reserveCapacity(64 * 1024)
         var lineStartOffset = session.checkpoint.committedOffset
-        var readOffset = session.checkpoint.committedOffset
         var skippingOversizedLine = session.checkpoint.isSkippingOversizedLine
-        var stoppedForBudget = false
-        let clock = ContinuousClock()
 
         while true {
             let scannedBytes = readOffset - startingOffset
@@ -483,36 +520,10 @@ actor CodexUsageCollector {
                 if completedLineCount >= 1_000 || session.pendingEvents.count >= 256 {
                     parsedFingerprintAccumulator.append(lineBuffer[fingerprintStart..<consumedThrough])
                     fingerprintStart = consumedThrough
-                    fingerprintBytesRead += try sourceReader.updateCheckpointFingerprint(
-                        &session.checkpoint,
-                        accumulator: &fingerprintAccumulator,
-                        expectedFingerprint: parsedFingerprintAccumulator.fingerprint,
-                        expectedStatusChangeTime: openedStatusChangeTime,
-                        fileDescriptor: handle.fileDescriptor
-                    )
-                    let committedNormalizationState = try await database.commit(
-                        events: session.pendingEvents,
-                        checkpoint: session.checkpoint,
-                        normalizationState: session.normalizationState,
-                        expectedEpoch: expectedEpoch,
-                        expectedNormalizationState: session.checkpoint.sessionID == nil ? nil : session.persistedNormalizationState,
-                        mergesMessageUsage: provider == .claude,
-                        excludedEventKeys: session.excludedEventKeys,
-                        partialEvidence: session.pendingEvidence
-                    )
-                    if !session.pendingEvents.isEmpty || !session.excludedEventKeys.isEmpty || !session.pendingEvidence.isEmpty
-                        || analyticsMetadataChanged(session.checkpoint, from: previousCheckpoint) {
-                        analyticsRevision &+= 1
-                    }
-                    if let committedNormalizationState {
-                        session.persistedNormalizationState = committedNormalizationState
-                        if session.normalizationState.cumulativeHighWaterMark != nil {
-                            session.normalizationState = committedNormalizationState
-                        }
-                    }
-                    session.pendingEvidence.removeAll(keepingCapacity: true)
-                    session.pendingEvents.removeAll(keepingCapacity: true)
-                    session.excludedEventKeys.removeAll(keepingCapacity: true)
+                    fingerprintBytesRead += try await commitSourceBatch(&session, previous: previousCheckpoint,
+                        expectedEpoch: expectedEpoch, accumulator: &fingerprintAccumulator,
+                        parsedFingerprint: parsedFingerprintAccumulator.fingerprint,
+                        statusChangeTime: openedStatusChangeTime, descriptor: handle.fileDescriptor)
                     completedLineCount = 0
                 }
             }
@@ -544,6 +555,7 @@ actor CodexUsageCollector {
         if skippingOversizedLine {
             session.checkpoint.committedOffset = readOffset
         }
+        #endif
         var finalStat = stat()
         snapshotCompleted = !stoppedForBudget
         let sourceGrewWhileReading = fstat(liveHandle.fileDescriptor, &finalStat) == 0
@@ -551,32 +563,10 @@ actor CodexUsageCollector {
         session.checkpoint.hasPendingImport = stoppedForBudget || sourceGrewWhileReading
 
         if session.checkpoint.committedOffset > startingOffset || session.checkpoint != previousCheckpoint {
-            fingerprintBytesRead += try sourceReader.updateCheckpointFingerprint(
-                &session.checkpoint,
-                accumulator: &fingerprintAccumulator,
-                expectedFingerprint: parsedFingerprintAccumulator.fingerprint,
-                expectedStatusChangeTime: openedStatusChangeTime,
-                fileDescriptor: handle.fileDescriptor
-            )
-            let committedNormalizationState = try await database.commit(
-                events: session.pendingEvents,
-                checkpoint: session.checkpoint,
-                normalizationState: session.normalizationState,
-                expectedEpoch: expectedEpoch,
-                expectedNormalizationState: session.checkpoint.sessionID == nil ? nil : session.persistedNormalizationState,
-                mergesMessageUsage: provider == .claude,
-                excludedEventKeys: session.excludedEventKeys,
-                partialEvidence: session.pendingEvidence
-            )
-            if !session.pendingEvents.isEmpty || !session.excludedEventKeys.isEmpty || !session.pendingEvidence.isEmpty
-                || analyticsMetadataChanged(session.checkpoint, from: previousCheckpoint) {
-                analyticsRevision &+= 1
-            }
-            session.pendingEvidence.removeAll(keepingCapacity: true)
-            if let committedNormalizationState,
-               session.normalizationState.cumulativeHighWaterMark != nil {
-                session.normalizationState = committedNormalizationState
-            }
+            fingerprintBytesRead += try await commitSourceBatch(&session, previous: previousCheckpoint,
+                expectedEpoch: expectedEpoch, accumulator: &fingerprintAccumulator,
+                parsedFingerprint: parsedFingerprintAccumulator.fingerprint,
+                statusChangeTime: openedStatusChangeTime, descriptor: handle.fileDescriptor)
         }
         sourceReader.cacheFingerprintState(
             checkpointKey: checkpointKey,
@@ -591,6 +581,32 @@ actor CodexUsageCollector {
             fingerprintBytesRead: fingerprintBytesRead,
             hasMore: stoppedForBudget || sourceGrewWhileReading
         )
+    }
+
+    private func commitSourceBatch(_ session: inout SourceImportSession, previous: SourceCheckpoint,
+                                   expectedEpoch: Int64, accumulator: inout SourceFingerprintAccumulator,
+                                   parsedFingerprint: String, statusChangeTime: Int64, descriptor: Int32) async throws -> Int64 {
+        let read = try sourceReader.updateCheckpointFingerprint(&session.checkpoint, accumulator: &accumulator,
+            expectedFingerprint: parsedFingerprint, expectedStatusChangeTime: statusChangeTime, fileDescriptor: descriptor)
+        let committed = try await database.commit(events: session.pendingEvents, checkpoint: session.checkpoint,
+            normalizationState: session.normalizationState, expectedEpoch: expectedEpoch,
+            expectedNormalizationState: session.checkpoint.sessionID == nil ? nil : session.persistedNormalizationState,
+            mergesMessageUsage: provider == .claude, excludedEventKeys: session.excludedEventKeys,
+            partialEvidence: session.pendingEvidence)
+        if !session.pendingEvents.isEmpty || !session.excludedEventKeys.isEmpty || !session.pendingEvidence.isEmpty
+            || analyticsMetadataChanged(session.checkpoint, from: previous) {
+            analyticsRevision &+= 1
+        }
+        if let committed {
+            session.persistedNormalizationState = committed
+            if session.normalizationState.cumulativeHighWaterMark != nil {
+                session.normalizationState = committed
+            }
+        }
+        session.pendingEvidence.removeAll(keepingCapacity: true)
+        session.pendingEvents.removeAll(keepingCapacity: true)
+        session.excludedEventKeys.removeAll(keepingCapacity: true)
+        return read
     }
 
     private func analyticsMetadataChanged(_ current: SourceCheckpoint, from previous: SourceCheckpoint) -> Bool {

@@ -81,6 +81,8 @@ mod source_discovery;
 #[cfg(target_os = "macos")]
 mod source_fingerprint;
 #[cfg(target_os = "macos")]
+mod source_import_stream;
+#[cfg(target_os = "macos")]
 mod sqlite_analytics;
 #[cfg(target_os = "macos")]
 mod sqlite_checkpoint;
