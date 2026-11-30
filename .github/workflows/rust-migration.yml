@@ -555,13 +555,18 @@ jobs:
 
       - name: Verify offline install from the release ZIP and DMG
         id: package
-        run: python3 Scripts/rust_migration/check_macos_package.py --require-rust-widget --require-restart-helper "$RUNNER_TEMP/rust-app/CodeRim.app" "$RUNNER_TEMP/migration-packages"
+        run: python3 Scripts/rust_migration/check_macos_package.py --require-rust-widget --require-restart-helper --require-rename-helper "$RUNNER_TEMP/rust-app/CodeRim.app" "$RUNNER_TEMP/migration-packages"
       - name: Observe the production update restart callback and bounded AppKit veto
         run: |
           git fetch --no-tags --depth=1 origin 14c332b30fd35cd266b40a4f9384b4b065b63707
           app="$RUNNER_TEMP/rust-app/CodeRim.app"
           python3 Scripts/rust_migration/restart-contract/check.py --frameworks "$app/Contents/Frameworks" \
             --helper "$app/Contents/Helpers/CodeRimRestart" --veto-timeout --output "$RUNNER_TEMP/migration-packages/restart.json"
+      - name: Exercise the legacy app rename and cancellation
+        run: |
+          python3 Scripts/rust_migration/rename-contract/check.py --arch "$(uname -m)" \
+            --helper "$RUNNER_TEMP/rust-app/CodeRim.app/Contents/Helpers/CodeRimCLI" \
+            --output "$RUNNER_TEMP/migration-packages/rename.json"
       - name: Reopen published usage data across upgrade, rollback and backup replay
         run: |
           reference="$RUNNER_TEMP/published-v2.1.41"
@@ -593,6 +598,7 @@ jobs:
             ${{ runner.temp }}/migration-packages/verified.json
             ${{ runner.temp }}/migration-packages/rollback.json
             ${{ runner.temp }}/migration-packages/restart.json
+            ${{ runner.temp }}/migration-packages/rename.json
           if-no-files-found: error
 
   windows-package:
