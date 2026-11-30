@@ -174,7 +174,7 @@ def compare_hosts(work):
                   "transcript-contract", "threshold-contract", "analytics-db-contract", "sqlite-import-policy", "analytics-calendar", "analytics-catalog-join", "window-placement",
                   "notch-cursor", "turn-activity", "log-timestamp", "provider-order", "provider-refresh-order",
                   "copilot-quota", "ollama-quota", "ollama-local", "app-server-response", "glyph-render", "activity-fields",
-                  "source-discovery", "notch-viewport", "desktop-mobile-order", "companion-export",
+                  "source-discovery", "session-watcher", "notch-viewport", "desktop-mobile-order", "companion-export",
                   "sqlite-event-import", "sqlite-checkpoint", "sqlite-session-counter", "statistics-bounds", "snapshot-quality", "sqlite-legacy-ids", "sqlite-schema-runtime", "sqlite-history-maintenance", "source-fingerprint", "import-selection",
                   "claude-tail-activity", "claude-monitor-poll", "session-completion", "usage-refresh"]:
         subprocess.run(["python3", str(Path(__file__).parent / suite / "check.py"),
