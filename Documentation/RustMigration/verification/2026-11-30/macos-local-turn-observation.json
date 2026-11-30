@@ -1,0 +1,194 @@
+{
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "ddbf08ffac639ca91031dd723a085a4ddec5c0e9",
+  "product": "96f58a31411a6998e42e1b199fc9b344d31b696a",
+  "qa": "335d5a830f8d18b98249907279987281d2878570",
+  "scope": "CodeRim periodically reads up to 64 local rollout files listed in a read-only thread catalog. Both the initial modification-time check and the subsequent cursor open observe the filesystem independently. The ordinary regular-file path uses lstat, a read-only O_CLOEXEC descriptor and fstat. Symlinks and nonregular files preserve the original Foundation handling. A completion remains cached when clock-based visibility hides it. A successful move or restore can make a cached session visible again. No data or schema migration is required for downgrade.",
+  "actor": {
+    "compiled": [
+      [
+        "arm64",
+        "public"
+      ],
+      [
+        "arm64",
+        "previous"
+      ],
+      [
+        "arm64",
+        "candidate"
+      ],
+      [
+        "x86_64",
+        "public"
+      ],
+      [
+        "x86_64",
+        "previous"
+      ],
+      [
+        "x86_64",
+        "candidate"
+      ]
+    ],
+    "states": 201,
+    "returnedPerExecutable": 3953,
+    "digest": "d3ef8e6454f5ec1d8456f559018f1f962cc9291a709f2532e29977dff3b4d7e1"
+  },
+  "betweenObservations": {
+    "perExecutable": 36,
+    "versions": [
+      [
+        "arm64",
+        "public"
+      ],
+      [
+        "arm64",
+        "previous"
+      ],
+      [
+        "arm64",
+        "candidate"
+      ],
+      [
+        "x86_64",
+        "public"
+      ],
+      [
+        "x86_64",
+        "previous"
+      ],
+      [
+        "x86_64",
+        "candidate"
+      ]
+    ],
+    "orderedDigest": "f58f41d2bf0b4730115d752927b7d241e311c596f8e90a13494aee6c4d2ddba5",
+    "controlledPoint": "Only the private test copy separates the existing eligibility observation from the second metadata/open. Six readers then observe the same single filesystem mutation."
+  },
+  "nativeEachArchitecture": {
+    "foundationComparisonCount": 5604,
+    "checks": "Actual Foundation size, device, inode and modification-date bits, including dates on both sides of the reference epoch, read-only and CLOEXEC descriptors, missing/special files and symlinks.",
+    "asanAssertions": 584,
+    "filteredAndUnfilteredSteps": 192,
+    "repositoryCursorChecks": 1150
+  },
+  "regression": "One XCTest executes the actual actor with its own temporary profile and SQLite database, hides the result at the exact 90-second or six-hour boundary and checks its return after a backward clock adjustment. Passed on three versions and both host architectures, and in the normal project test build. The existing released/fallback/candidate file cursor comparison also passed on each architecture.",
+  "independent": {
+    "evidenceSha256": "27a084ed9c371e0cddc1db7e98c0854c26e72eedd66751502cbe34367bbf786f",
+    "statesPerProcess": 124,
+    "orderedRowsPerProcess": 6165,
+    "versions": "Public, previous, candidate on arm64 and Rosetta. Replacement while an earlier writer retained its descriptor, WAL changes, restoring an earlier inode, a hard link, exact time boundaries and 80 unchanged reads. Each process retained three descriptors. All 62 original fixtures kept their original SHA-256."
+  },
+  "cpu": {
+    "method": "Process CPU of the complete actor call on synthetic catalogs with local JSONL and remote SQLite. Twelve interleaved pairs per scenario. Ratios below are paired medians (candidate / previous). Peak RSS and individual medians are retained in the raw receipt.",
+    "ratio": [
+      {
+        "arch": "arm64",
+        "files": 0,
+        "case": "empty",
+        "ratio": 1.0221
+      },
+      {
+        "arch": "x86_64",
+        "files": 0,
+        "case": "empty",
+        "ratio": 0.9812
+      },
+      {
+        "arch": "arm64",
+        "files": 1,
+        "case": "active",
+        "ratio": 0.8525
+      },
+      {
+        "arch": "x86_64",
+        "files": 1,
+        "case": "active",
+        "ratio": 0.8677
+      },
+      {
+        "arch": "arm64",
+        "files": 64,
+        "case": "active",
+        "ratio": 0.2875
+      },
+      {
+        "arch": "x86_64",
+        "files": 64,
+        "case": "active",
+        "ratio": 0.3037
+      },
+      {
+        "arch": "arm64",
+        "files": 64,
+        "case": "expired",
+        "ratio": 0.3003
+      },
+      {
+        "arch": "x86_64",
+        "files": 64,
+        "case": "expired",
+        "ratio": 0.3312
+      },
+      {
+        "arch": "arm64",
+        "files": 64,
+        "case": "mixed",
+        "ratio": 0.2916
+      },
+      {
+        "arch": "x86_64",
+        "files": 64,
+        "case": "mixed",
+        "ratio": 0.3087
+      }
+    ],
+    "limits": "The empty catalog does not touch the changed branch. Rosetta runs on Apple Silicon. Physical Intel, physical battery consumption, real customer workloads, direct UI timing and a general memory improvement were not measured."
+  },
+  "normalPackage": {
+    "revision": "2bbc9105e10b8ba562646831b15ed0a51c8c7642",
+    "sha256": "e157ea297548675a8dc1fbc4c59ae8d5afff32acd59952e4c3757d1102e354c5",
+    "size": 57141936,
+    "symbols": {
+      "x86_64": [
+        "cr_turn_recent_rollout",
+        "cr_open_turn_rollout",
+        "cr_observe_turn_cursor"
+      ],
+      "arm64": [
+        "cr_turn_recent_rollout",
+        "cr_open_turn_rollout",
+        "cr_observe_turn_cursor"
+      ]
+    }
+  },
+  "packageVerification": "Ad hoc deep strict signature verified locally, all three exported functions present in both binary slices.",
+  "releaseRustTests": 100,
+  "formal": {
+    "run": "run-da2f2e86d8944156a25d859f02e0022d",
+    "packetDigest": "e20ccbf4f4e47c350264ecb6583577da309c37288fe40a37b185562234d8f7dd",
+    "verdict": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "rawEvidence": {
+    "actor.json": "e567145c40c78119190029fbe7df1e399d0ff8639223e9afad966ee392dd4b50",
+    "races.json": "b65398c691085cc80464dfe0ee25636acf17d52d9fe3bee55895b5d3b06b6dca",
+    "peer/independent.json": "27a084ed9c371e0cddc1db7e98c0854c26e72eedd66751502cbe34367bbf786f",
+    "integrated-package/validation.json": "2c7e60df2329ec59aaee5be41f866cb806d00b199313cf4e10fe0cddabaedc10",
+    "bench.json": "f7e56f0df91cf57001c1e0b0f8d1af7e6bc9853dd293cab98733e0cb4a2589a0",
+    "gate.json": "edef0c01800f5b48bfe621fb1dfe6bb1a192c5abe2e14bab00fd86baa92b1273",
+    "unit.log": "b08d6085decad05510e19d40c6ddcf562a6ff5e5637c4f78f15e05ea54981a3e",
+    "repo-arm64.log": "52f56259ad0bbebbff8cf22aaf2ec5a2fd5ba04a9d0eac4b2a5b10ef72794c6c",
+    "repo-x86_64.log": "57e657f089bf8c349c6ec2ea128b7d1761ba2d205d1800185ff67356de52e444",
+    "meta/arm64.log": "a7174f8c69694e8d917c2ce25711208d83a89bc216dfa74ff21b9d09080de153",
+    "meta/x86_64.log": "a7174f8c69694e8d917c2ce25711208d83a89bc216dfa74ff21b9d09080de153",
+    "observer-arm64.log": "be9afac7d325d72f98653793dd55c46a5dc25e73edfd60a2b7b1b5b14b3391b4",
+    "observer-x86_64.log": "be9afac7d325d72f98653793dd55c46a5dc25e73edfd60a2b7b1b5b14b3391b4",
+    "integrated-tests.log": "a17a381b292a68e0785117867b0590b4384fba2cf403124df3ea6a7f5e979df6"
+  }
+}
