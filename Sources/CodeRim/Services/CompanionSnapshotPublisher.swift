@@ -152,7 +152,7 @@ final class CompanionSnapshotPublisher {
     }
 
     // Catalog fields are immutable. Each snapshot changes only its own selected entries.
-    private static let disabledCatalog = CompanionProviderID.allCases.map(disabled)
+    private static let disabledCatalog = CompanionProviderID.allCases.map { disabled($0) }
 
     static func projectedProviders(
         selected: Set<String>, reading: (CompanionProviderID) -> CompanionProvider
