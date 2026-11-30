@@ -507,3 +507,7 @@ Windows CLI는 CodeRim 스냅샷 안의 계정 표시 정보를 Rust에서 검�
 공개 v2.1.41의 x64·ARM64 ZIP에서 GUI와 CLI 실행 파일의 .NET 번들 정보를 확인했다. CLI는 Microsoft.NETCore.App 10.0.15를 포함하며, GUI는 같은 버전의 WindowsDesktop.App도 포함한다. 두 CLI의 SHA-256은 앞서 실제 공개 MSI를 설치해 기록한 값과 일치했다. 공개 소스를 .NET 10.0.12에서 빌드하면 ±2⁻²⁵와 ±2⁻⁹⁵⁸가 0 쪽으로 인접한 값과 같은 JSON으로 출력된다. 10.0.15에서는 원래 숫자로 읽힌다.
 
 `30f3c5db`의 양쪽 Windows CI에서 비용 이력 JSON·텍스트, Rust 직접 경로의 정확한 숫자, 관리 호스트 표준입력 경로가 통과했다. 이어지는 .NET 테스트는 크기 기준을 2바이트 크게 잡아 4,661건 중 1건이 실패했다. MSI 작업은 공개 실행 파일이 네 숫자를 모두 이웃값으로 내놓는다고 가정해 후보로 업그레이드하기 전에 중단됐다. 이 실행에서는 중형 WPF 갱신과 업데이트 선택의 성능을 측정하지 못했다. 수정한 MSI 검사는 필드별 비트와 실행별 전체 출력·종료 상태를 대조한다. [Windows 실패 로그, 실제 배포 파일 해시, 두 런타임의 비교](verification/2026-11-27/windows-30f3-native.json)
+
+### macOS 사용량 설정의 세션 목록
+
+격리한 공개판과 Universal 후보에 같은 세션 114개를 넣어 설정의 사용량 화면을 비교했다. 접기·펼치기·검색·결과 없음·검색 삭제·다시 접기에서 표시 행은 순서대로 5·100·5·0·100·5개였다. 각 행의 제목·모델·사용 비율·토큰 수, 전체 일치 건수, 버튼 상태가 같았다. 비교한 네 상태의 목록 영역은 0픽셀 차이였다. 빈 화면은 창 전체도 동일했고 나머지 세 상태에서는 목록 밖의 픽셀 차이가 남았다. 1,000건 중 5건을 정렬하는 시간 중앙값은 Apple Silicon에서 1.269ms에서 0.008ms로 줄었다. [검증과 원측정값](verification/2026-11-30/macos-settings-session-ranking.json) · [공개판 검색 화면](verification/2026-11-30/settings-session-search/public.png) · [후보 검색 화면](verification/2026-11-30/settings-session-search/candidate.png)
