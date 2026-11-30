@@ -119,8 +119,19 @@ internal sealed class UsageLogSession
             }
             catch (System.Text.Json.JsonException) { partial = uncountedUsage = true; }
         }
+        ParsedLine? sourceHeader = null;
         if (line.AsSpan().IndexOf("\"turn_context\""u8) >= 0 || line.AsSpan().IndexOf("\"session_meta\""u8) >= 0)
         {
+#if CODERIM_RUST_ACCOUNTING
+            if (RustCodexTokenParser.ReadSourceContext(line, sawSessionMetadata) is { } context)
+            {
+                model = context.Model ?? model;
+                if (context.Cwd is not null) UpdateProject(context.Cwd, context.ProjectDate);
+                sourceHeader = context.Header;
+                if (sourceHeader is null) return true;
+            }
+            else
+#endif
             try
             {
                 using var document = System.Text.Json.JsonDocument.Parse(line);
@@ -131,9 +142,8 @@ internal sealed class UsageLogSession
                     model = JsonFields.Text(payload, "model") ?? model;
                     if (JsonFields.Text(payload, "cwd") is { } cwd)
                     {
-                        project = JsonFields.Folder(cwd); projectId = ClaudeJsonlParser.ProjectIdentity(cwd, projectKey);
-                        projectObservedAt = DateTimeOffset.TryParse(JsonFields.Text(root, "timestamp"), CultureInfo.InvariantCulture,
-                            DateTimeStyles.AssumeUniversal, out var observed) ? observed : null;
+                        UpdateProject(cwd, DateTimeOffset.TryParse(JsonFields.Text(root, "timestamp"), CultureInfo.InvariantCulture,
+                            DateTimeStyles.AssumeUniversal, out var observed) ? observed : null);
                     }
                 }
             }
@@ -144,7 +154,7 @@ internal sealed class UsageLogSession
             return true;
         }
 
-        var parsed = CodexJsonlParser.Parse(line);
+        var parsed = sourceHeader ?? CodexJsonlParser.Parse(line);
         switch (parsed.Kind)
         {
             case ParsedLineKind.SessionMetadata:
@@ -253,6 +263,13 @@ internal sealed class UsageLogSession
                 break;
         }
         return true;
+    }
+
+    private void UpdateProject(string cwd, DateTimeOffset? observed)
+    {
+        project = JsonFields.Folder(cwd);
+        projectId = ClaudeJsonlParser.ProjectIdentity(cwd, projectKey);
+        projectObservedAt = observed;
     }
 
     private bool ReachedLimit() { resourceLimitReached = true; return false; }

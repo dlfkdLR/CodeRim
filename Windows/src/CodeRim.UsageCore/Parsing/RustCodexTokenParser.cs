@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Runtime.InteropServices;
+using System.Text.Json;
 using System.Text;
 using CodeRim.Core.Domain;
 using static CodeRim.Core.Domain.RustAccountingLibrary;
@@ -26,6 +28,15 @@ internal static class RustCodexTokenParser
         internal string? Identifier(ReadOnlySpan<byte> line) =>
             Length == 0 ? null : Encoding.ASCII.GetString(Slice(line, 256));
 
+        internal string? JsonString(ReadOnlySpan<byte> line)
+        {
+            if (Length == 0) return null;
+            var reader = new Utf8JsonReader(Slice(line, 8192));
+            if (!reader.Read() || reader.TokenType != JsonTokenType.String)
+                throw new InvalidDataException("Rust returned an invalid source string.");
+            return reader.GetString();
+        }
+
         internal DateTimeOffset? Timestamp(ReadOnlySpan<byte> line)
         {
             if (Length == 0) return null;
@@ -47,11 +58,46 @@ internal static class RustCodexTokenParser
     [DllImport(BridgeName, EntryPoint = "cr_parse_token_json", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
     private static extern unsafe TokenRow Parse(byte* input, nuint length);
 
-    private enum HeaderKind : uint { Missing = 0, Session = 2, TaskStart = 4 }
+    private enum HeaderKind : uint { Missing = 0, Session = 2, Context = 3, TaskStart = 4 }
 
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport(BridgeName, EntryPoint = "cr_parse_codex_metadata", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
     private static extern unsafe HeaderKind ParseMetadata(byte* input, nuint length, out MetadataRow row);
+
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [DllImport(BridgeName, EntryPoint = "cr_windows_codex_source_context", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+    private static extern unsafe HeaderKind ParseSourceContext(byte* input, nuint length, out MetadataRow row);
+
+    internal readonly record struct SourceContext(ParsedLine? Header, string? Model, string? Cwd, DateTimeOffset? ProjectDate);
+
+    internal static unsafe SourceContext? ReadSourceContext(ReadOnlySpan<byte> line, bool sawMetadata)
+    {
+        if (!RustAccountingLoadState.IsLoaded || line.Length > 8192) return null;
+        MetadataRow row;
+        HeaderKind kind;
+        fixed (byte* bytes = line) kind = ParseSourceContext(bytes, (nuint)line.Length, out row);
+        if (kind is not (HeaderKind.Session or HeaderKind.Context)) return null;
+
+        ParsedLine? header = null;
+        string? model = null, cwd = null, date = null;
+        DateTimeOffset? projectDate = null;
+        if (kind == HeaderKind.Context || !sawMetadata)
+        {
+            model = JsonFields.DisplayText(row.Model.JsonString(line));
+            cwd = JsonFields.DisplayText(row.Cwd.JsonString(line));
+            if (cwd is not null)
+            {
+                date = row.Timestamp.JsonString(line);
+                if (DateTimeOffset.TryParse(JsonFields.DisplayText(date), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var value))
+                    projectDate = value;
+            }
+        }
+        if (kind == HeaderKind.Session)
+            header = new ParsedLine(ParsedLineKind.SessionMetadata, SessionMetadata: new SessionMetadata(
+                CodexJsonlParser.Identifier(row.Id.JsonString(line)), CodexJsonlParser.Identifier(row.Fork.JsonString(line)), CodexJsonlParser.Identifier(row.Parent.JsonString(line)),
+                row.HasOrdinal == 0 ? null : row.Ordinal, CodexJsonlParser.ParseTimestamp(date ?? row.Timestamp.JsonString(line))));
+        return new SourceContext(header, model, cwd, projectDate);
+    }
 
     internal static unsafe ParsedLine? TryMetadata(ReadOnlySpan<byte> line)
     {

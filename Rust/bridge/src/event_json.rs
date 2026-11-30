@@ -199,6 +199,91 @@ pub unsafe extern "C" fn cr_parse_codex_metadata(
     }
 }
 
+// The Windows importer records the original offset alongside the project and
+// accepts escaped Windows paths. Return quoted tokens for System.Text.Json's
+// string decoding and DateTimeOffset's calendar and offset semantics.
+#[derive(Deserialize)]
+struct SourceHeader<'a> {
+    #[serde(rename = "type")]
+    kind: &'a str,
+    timestamp: Option<&'a serde_json::value::RawValue>,
+    #[serde(borrow)]
+    payload: SourceFields<'a>,
+}
+
+#[derive(Deserialize)]
+struct SourceFields<'a> {
+    #[serde(borrow)]
+    id: Option<&'a serde_json::value::RawValue>,
+    model: Option<&'a serde_json::value::RawValue>,
+    cwd: Option<&'a serde_json::value::RawValue>,
+    forked_from_id: Option<&'a serde_json::value::RawValue>,
+    parent_thread_id: Option<&'a serde_json::value::RawValue>,
+    subagent_history_start_ordinal: Option<i64>,
+}
+
+fn source_context(bytes: &[u8]) -> Option<(EventKind, Metadata)> {
+    // Arrays can initialize positional Serde structs. Counting opening braces
+    // also conservatively excludes input beyond System.Text.Json's depth limit.
+    if memchr::memchr(b'[', bytes).is_some() || memchr::memchr_iter(b'{', bytes).nth(64).is_some() {
+        return None;
+    }
+    let header: SourceHeader<'_> = serde_json::from_slice(bytes).ok()?;
+    let kind = match header.kind {
+        "turn_context" => EventKind::Context,
+        "session_meta" => EventKind::Session,
+        _ => return None,
+    };
+    let field = |raw: Option<&serde_json::value::RawValue>| {
+        let s = raw
+            .map(serde_json::value::RawValue::get)
+            .filter(|v| v.starts_with('"'));
+        Span::from_field(bytes, s, bytes.len())
+    };
+    let p = header.payload;
+    let ordinal = p
+        .subagent_history_start_ordinal
+        .filter(|n| (0..=MAX_COUNT).contains(n));
+    Some((
+        kind,
+        Metadata {
+            timestamp: field(header.timestamp)?,
+            id: field(p.id)?,
+            model: field(p.model)?,
+            cwd: field(p.cwd)?,
+            fork: field(p.forked_from_id)?,
+            parent: field(p.parent_thread_id)?,
+            ordinal: ordinal.unwrap_or_default(),
+            has_ordinal: i64::from(ordinal.is_some()),
+            ..Metadata::default()
+        },
+    ))
+}
+
+/// Project a Windows importer's ordinary source header in one bounded pass.
+/// String spans include the JSON quotes and refer to the original input.
+///
+/// # Safety
+/// The input must be readable for its stated length through this call. Output
+/// must be aligned, writable, and disjoint from the input. No pointer is retained.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cr_windows_codex_source_context(
+    bytes: *const u8,
+    length: usize,
+    output: *mut Metadata,
+) -> u32 {
+    if length > 8192 || output.is_null() {
+        return 0;
+    }
+    unsafe {
+        token_json::decode_borrowed(bytes, length, |line| {
+            let (kind, row) = source_context(line)?;
+            output.write(row);
+            Some(kind as u32)
+        })
+    }
+}
+
 pub(super) fn parse_event(line: &[u8]) -> Option<ParsedEvent> {
     // Large unknown payloads should go straight to Foundation. An 8 KiB prefix
     // fits the entire bounded metadata record (including the 4096-byte cwd).
@@ -247,6 +332,34 @@ pub unsafe extern "C" fn cr_parse_codex_event(bytes: *const u8, length: usize) -
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn windows_source_context_keeps_quoted_windows_paths_and_original_offset() {
+        let line = br#"{"type":"turn_context","timestamp":"2026-03-01T05:22:33-08:00","payload":{"cwd":"C:\\a\\b","model":"m\u006fdel","sandbox_policy":{"mode":"read"}}}"#;
+        let (kind, row) = source_context(line).unwrap();
+        assert!(matches!(kind, EventKind::Context));
+        let span = |field: Span| &line[field.offset..field.offset + field.length];
+        assert_eq!(span(row.cwd), br#""C:\\a\\b""#);
+        assert_eq!(span(row.model), br#""m\u006fdel""#);
+        assert_eq!(span(row.timestamp), br#""2026-03-01T05:22:33-08:00""#);
+    }
+
+    #[test]
+    fn windows_source_context_defers_duplicate_fields_arrays_and_deep_unknowns() {
+        for line in [
+            br#"{"type":"turn_context","payload":{"cwd":"a","cwd":"b"}}"#.as_slice(),
+            br#"{"type":"session_meta","payload":["id"]}"#,
+            br#"{"type":"session_meta","payload":{"subagent_history_start_ordinal":"42"}}"#,
+        ] {
+            assert!(source_context(line).is_none());
+        }
+        let deep = format!(
+            r#"{{"type":"turn_context","payload":{{}},"extra":{}0{}}}"#,
+            r#"{"child":"#.repeat(64),
+            "}".repeat(64),
+        );
+        assert!(source_context(deep.as_bytes()).is_none());
+    }
 
     #[test]
     fn monitor_identifiers_borrow_only_fully_decoded_session_headers() {

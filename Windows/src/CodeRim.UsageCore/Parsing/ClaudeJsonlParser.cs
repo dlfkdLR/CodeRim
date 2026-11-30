@@ -98,8 +98,11 @@ internal static class JsonFields
     internal static string? Text(JsonElement parent, string name)
     {
         var value = Object(parent, name);
-        if (value.ValueKind != JsonValueKind.String) return null;
-        var text = value.GetString();
+        return value.ValueKind == JsonValueKind.String ? DisplayText(value.GetString()) : null;
+    }
+
+    internal static string? DisplayText(string? text)
+    {
         if (text is not { Length: > 0 and <= 512 }) return null;
         foreach (char character in text)
             if (char.IsControl(character)) return null;

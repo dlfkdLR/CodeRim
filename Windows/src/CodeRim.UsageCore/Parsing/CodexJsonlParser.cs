@@ -249,13 +249,15 @@ public static class CodexJsonlParser
             return null;
         }
 
-        var value = element.GetString();
-        return string.IsNullOrEmpty(value)
+        return Identifier(element.GetString(), maximumLength);
+    }
+
+    internal static string? Identifier(string? value, int maximumLength = MaximumIdentifierLength) =>
+        string.IsNullOrEmpty(value)
             || value.Length > maximumLength
             || value.Contains('\0', StringComparison.Ordinal)
             ? null
             : value;
-    }
 
     private static ParsedLine Malformed(string diagnostic) =>
         new(ParsedLineKind.Malformed, Diagnostic: diagnostic);
