@@ -13,10 +13,10 @@ final class MobileAppModel: ObservableObject {
     /// The relay's own notice while it is rationing its free daily allowance.
     @Published private(set) var serverNotice: String?
     @Published private(set) var preferences = MobilePreferences()
-    @Published private(set) var devices: [MobileDevice] = []
-    @Published private(set) var providers: [MobileProviderOption] = []
+    @Published private(set) var devices: [MobileDevice] = [] { didSet { cachedDashboard = nil } }
+    @Published private(set) var providers: [MobileProviderOption] = [] { didSet { cachedDashboard = nil } }
     @Published private(set) var displayProviders: [MobileProviderOption] = []
-    @Published private(set) var state = MobileActivityState.disconnected
+    @Published private(set) var state = MobileActivityState.disconnected { didSet { cachedDashboard = nil } }
     @Published private(set) var activityStatus = "Off"
     @Published private(set) var activityActive = false
     @Published private(set) var errorMessage: String?
@@ -97,6 +97,15 @@ final class MobileAppModel: ObservableObject {
             }
         }
         return error.localizedDescription
+    }
+
+    private var cachedDashboard: MobileDashboardPresentation?
+
+    var dashboard: MobileDashboardPresentation {
+        if let cachedDashboard { return cachedDashboard }
+        let value = MobileDashboardPresentation(devices: devices, catalogue: providers, state: state)
+        cachedDashboard = value
+        return value
     }
 
     var selectionOptions: [MobileProviderOption] {

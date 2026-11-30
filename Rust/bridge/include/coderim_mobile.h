@@ -45,6 +45,16 @@ uint8_t cr_mobile_snapshot_body_append(cr_mobile_snapshot_body *body, const uint
 cr_mobile_snapshot_bytes cr_mobile_snapshot_body_take(cr_mobile_snapshot_body *body);
 void cr_mobile_snapshot_body_drop(cr_mobile_snapshot_body *body);
 void cr_mobile_snapshot_bytes_free(uint8_t *data, size_t capacity);
+/* Synchronous callback appends a label when the requested source matches. The context
+   belongs to the caller and is never retained. Session ordinals preserve display order. */
+enum { CR_DASH_REPEAT, CR_DASH_CATALOG, CR_DASH_FOCUS, CR_DASH_ID };
+enum { CR_DASH_EMPTY, CR_DASH_ASLEEP, CR_DASH_WAITING, CR_DASH_WORKING, CR_DASH_QUIET };
+typedef bool (*cr_mobile_dashboard_label)(void *context, size_t row, uint8_t source);
+typedef struct { uint8_t headline; bool usage, tokens; } cr_mobile_dashboard_display;
+cr_mobile_dashboard_display cr_mobile_dashboard_projection(
+    size_t devices, size_t online, int64_t working, int64_t waiting,
+    bool windows, bool token_count, bool readable_tokens, size_t session_count,
+    void *context, cr_mobile_dashboard_label resolve);
 /* Age displayed by the dashboard, in seconds. Equal values share a label. */
 uint64_t cr_mobile_dashboard_display_seconds(double elapsed_seconds);
 /* Reads 32 digest bytes and writes 64 lowercase ASCII bytes on success. */

@@ -64,24 +64,111 @@ struct MobileRootView: View {
 
 enum MobileRoute: Hashable { case settings, showing, computers }
 
+/// Only snapshot-dependent fields are cached. Date-based stale and reset labels remain live.
+struct MobileDashboardPresentation {
+    let online: Int
+    let headline: String
+    let subtitle: String
+    let providerNames: [String]
+    let showsUsage: Bool
+    let showsTokens: Bool
+    let drawsQuota: Bool
+
+    init(devices: [MobileDevice], catalogue: [MobileProviderOption], state: MobileActivityState) {
+        let onlineCount = devices.reduce(into: 0) { if $1.online { $0 += 1 } }
+        online = onlineCount
+        let count = devices.count == 1 ? "1 computer" : "\(devices.count) computers"
+        subtitle = devices.isEmpty ? "Open Settings to pair a Mac or Windows PC." : "\(count) · \(onlineCount) online"
+        let provider = state.providers.first
+        let hasWindows = provider?.windows.isEmpty == false
+        let hasTokens = provider?.todayTokens != nil
+        let readableTokens = provider?.localState == "ready" || provider?.localState == "partial"
+        drawsQuota = provider.map { !$0.windows.isEmpty && (IslandReading.drawsQuota($0.state) || $0.state == "stale") } ?? false
+        #if CODERIM_RUST_MOBILE_FROM_SOURCE
+        var labels = DashboardLabels(sessions: state.sessions, catalogue: catalogue, focused: state.providers)
+        if !devices.isEmpty { labels.names.reserveCapacity(state.sessions.count) }
+        let plan = withUnsafeMutablePointer(to: &labels) { pointer in
+            cr_mobile_dashboard_projection(devices.count, onlineCount, Int64(state.workingCount), Int64(state.waitingCount),
+                                           hasWindows, hasTokens, readableTokens, state.sessions.count, pointer) { context, row, source in
+                context!.assumingMemoryBound(to: DashboardLabels.self).pointee.resolve(row, source)
+            }
+        }
+        providerNames = labels.names
+        showsUsage = plan.usage
+        showsTokens = plan.tokens
+        switch Int(plan.headline) {
+        case CR_DASH_EMPTY: headline = "Add a computer"
+        case CR_DASH_ASLEEP: headline = "Computers are asleep"
+        case CR_DASH_WAITING: headline = state.waitingCount == 1 ? "A task needs you" : "\(state.waitingCount) tasks need you"
+        case CR_DASH_WORKING: headline = state.workingCount == 1 ? "1 task running" : "\(state.workingCount) tasks running"
+        default: headline = "All quiet"
+        }
+        #else
+        if devices.isEmpty { headline = "Add a computer" }
+        else if onlineCount == 0 { headline = "Computers are asleep" }
+        else if state.waitingCount > 0 { headline = state.waitingCount == 1 ? "A task needs you" : "\(state.waitingCount) tasks need you" }
+        else if state.workingCount > 0 { headline = state.workingCount == 1 ? "1 task running" : "\(state.workingCount) tasks running" }
+        else { headline = "All quiet" }
+        showsUsage = hasWindows || hasTokens
+        showsTokens = hasTokens && readableTokens
+        providerNames = devices.isEmpty ? [] : state.sessions.map { session in
+            catalogue.first { $0.id == session.providerID }?.name
+                ?? state.providers.first { $0.id == session.providerID }?.name ?? session.providerID
+        }
+        #endif
+    }
+}
+
+#if CODERIM_RUST_MOBILE_FROM_SOURCE
+private struct DashboardLabels {
+    let sessions: [MobileSession]
+    let catalogue: [MobileProviderOption]
+    let focused: [MobileProvider]
+    var names: [String] = []
+    var usedRawID = false
+
+    mutating func resolve(_ row: Int, _ source: UInt8) -> Bool {
+        let id = sessions[row].providerID
+        switch Int(source) {
+        case CR_DASH_REPEAT:
+            guard id == sessions[row - 1].providerID else { return false }
+            // Keep each session's original Unicode spelling when its raw ID is displayed.
+            names.append(usedRawID ? id : names[row - 1])
+        case CR_DASH_CATALOG:
+            guard let item = catalogue.first(where: { $0.id == id }) else { return false }
+            names.append(item.name)
+            usedRawID = false
+        case CR_DASH_FOCUS:
+            guard let item = focused.first(where: { $0.id == id }) else { return false }
+            names.append(item.name)
+            usedRawID = false
+        default:
+            names.append(id)
+            usedRawID = true
+        }
+        return true
+    }
+}
+#endif
+
 /// What the connected computers are doing right now: the Island, its tasks and usage.
 struct MobileDashboardView: View {
     @ObservedObject var model: MobileAppModel
     @State private var scanning = false
     private var state: MobileActivityState { model.state }
     private var provider: MobileProvider? { state.providers.first }
-    private var online: Int { model.devices.filter(\.online).count }
 
     var body: some View {
-        ScrollView {
+        let presentation = model.dashboard
+        return ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                header
+                header(presentation)
                 if let notice = model.serverNotice { relayNotice(notice) }
                 if model.devices.isEmpty { addComputer } else {
                     islandCard
                     if !model.activityActive { islandButton }
-                    usageSummary
-                    tasks
+                    usageSummary(presentation)
+                    tasks(presentation)
                 }
                 if let error = model.errorMessage {
                     Label(error, systemImage: "exclamationmark.circle.fill")
@@ -110,13 +197,13 @@ struct MobileDashboardView: View {
 
     // MARK: Header
 
-    private var header: some View {
+    private func header(_ presentation: MobileDashboardPresentation) -> some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(headline).font(.system(.title2, design: .rounded, weight: .bold))
+                Text(presentation.headline).font(.system(.title2, design: .rounded, weight: .bold))
                 HStack(spacing: 7) {
-                    if online > 0 { LiveDot() }
-                    Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
+                    if presentation.online > 0 { LiveDot() }
+                    Text(presentation.subtitle).font(.subheadline).foregroundStyle(.secondary)
                 }
             }
             Spacer(minLength: 0)
@@ -124,19 +211,6 @@ struct MobileDashboardView: View {
         .padding(.top, 8)
         .accessibilityElement(children: .combine)
     }
-    private var headline: String {
-        if model.devices.isEmpty { return "Add a computer" }
-        if online == 0 { return "Computers are asleep" }
-        if state.waitingCount > 0 { return state.waitingCount == 1 ? "A task needs you" : "\(state.waitingCount) tasks need you" }
-        if state.workingCount > 0 { return state.workingCount == 1 ? "1 task running" : "\(state.workingCount) tasks running" }
-        return "All quiet"
-    }
-    private var subtitle: String {
-        if model.devices.isEmpty { return "Open Settings to pair a Mac or Windows PC." }
-        let count = model.devices.count == 1 ? "1 computer" : "\(model.devices.count) computers"
-        return "\(count) · \(online) online"
-    }
-
     // MARK: Notices
 
     /// The shared relay is rationing its free daily allowance. Settings has always said so; the
@@ -226,8 +300,10 @@ struct MobileDashboardView: View {
 
     // MARK: Tasks
 
-    private var tasks: some View {
-        DashboardCard(title: "Tasks") {
+    private func tasks(_ presentation: MobileDashboardPresentation) -> some View {
+        let sessions = state.sessions
+        let additional = state.additionalSessionCount
+        return DashboardCard(title: "Tasks") {
             // Side by side while they fit, stacked once the text is large.
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 8) {
@@ -240,7 +316,7 @@ struct MobileDashboardView: View {
                 }
             }
         } content: {
-            if state.sessions.isEmpty {
+            if sessions.isEmpty {
                 HStack(spacing: 12) {
                     Image(systemName: "moon.zzz.fill").font(.title3).foregroundStyle(.secondary)
                     VStack(alignment: .leading, spacing: 2) {
@@ -252,14 +328,14 @@ struct MobileDashboardView: View {
                 .padding(.vertical, 6)
             } else {
                 VStack(spacing: 0) {
-                    ForEach(Array(state.sessions.enumerated()), id: \.offset) { index, session in
-                        TaskRow(session: session, providerName: providerName(session.providerID))
-                        if index < state.sessions.count - 1 || state.additionalSessionCount > 0 {
+                    ForEach(sessions.indices, id: \.self) { index in
+                        TaskRow(session: sessions[index], providerName: presentation.providerNames[index])
+                        if index < sessions.count - 1 || additional > 0 {
                             Divider().padding(.leading, 30)
                         }
                     }
-                    if state.additionalSessionCount > 0 {
-                        Text("+\(state.additionalSessionCount) more")
+                    if additional > 0 {
+                        Text("+\(additional) more")
                             .font(.footnote).foregroundStyle(.secondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.leading, 30).padding(.vertical, 10)
@@ -268,17 +344,13 @@ struct MobileDashboardView: View {
             }
         }
     }
-    private func providerName(_ id: String) -> String {
-        model.providers.first { $0.id == id }?.name ?? state.providers.first { $0.id == id }?.name ?? id
-    }
-
     // MARK: Usage
 
     /// Usage is independent of task activity. An unavailable reading needs an explanation, not an absent card.
-    private var usageSummary: some View {
+    private func usageSummary(_ presentation: MobileDashboardPresentation) -> some View {
         Group {
-            if let provider, !provider.windows.isEmpty || provider.todayTokens != nil {
-                usage(provider)
+            if let provider, presentation.showsUsage {
+                usage(provider, presentation)
             } else {
                 DashboardCard(title: provider.map { "Usage · \($0.name)" } ?? "Usage") {
                     EmptyView()
@@ -290,7 +362,7 @@ struct MobileDashboardView: View {
         }
     }
 
-    private func usage(_ provider: MobileProvider) -> some View {
+    private func usage(_ provider: MobileProvider, _ presentation: MobileDashboardPresentation) -> some View {
         DashboardCard(title: "Usage · \(provider.name)") {
             EmptyView()
         } content: {
@@ -300,10 +372,10 @@ struct MobileDashboardView: View {
                         .font(.footnote).foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                ForEach(Array(provider.windows.enumerated()), id: \.offset) { _, window in
-                    UsageBar(window: window, drawsQuota: IslandReading.drawsQuota(provider.state) || provider.state == "stale")
+                ForEach(provider.windows.indices, id: \.self) { index in
+                    UsageBar(window: provider.windows[index], drawsQuota: presentation.drawsQuota)
                 }
-                if let tokens = provider.todayTokens, ["ready", "partial"].contains(provider.localState) {
+                if let tokens = provider.todayTokens, presentation.showsTokens {
                     HStack {
                         Text("Today on \(state.focus?.deviceName ?? "this computer")").foregroundStyle(.secondary)
                         Spacer()
