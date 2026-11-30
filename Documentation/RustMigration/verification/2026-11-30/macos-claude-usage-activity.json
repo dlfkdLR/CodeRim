@@ -1,0 +1,390 @@
+{
+  "scope": "macOS Settings > Usage, Claude per-file pending messages, tool and skill counts, model and speed traits. No schema change.",
+  "product": "c5495bfa",
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "601c22c75e4df82a06304a3d7b943a41fa1942d8",
+  "direct": {
+    "modes": [
+      "published Swift",
+      "candidate"
+    ],
+    "architectures": [
+      "Apple Silicon",
+      "translated x86_64"
+    ],
+    "checksPerArchitecture": 26434,
+    "fullOutputSHA256": "8dce30a3bf2a130603cee5e97a59c79cfa98c7f2772a6fe43814d9fcdbf2a7e1",
+    "scannerChartStatesPerArchitecture": 196,
+    "scannerSHA256": "e4785798b656e88152c5a2cb786a4c9969de59cdfbd9e2f4d0049787d1a481b6"
+  },
+  "independent": {
+    "receiptSHA256": "fb1cacbd0847b6a2fd813306dad19e5714ed4efb4b6ab62f6570a044b7aa28ca",
+    "productCommit": "5715997af0e598a3c18d7f4a0dd6dde78e0a94d1",
+    "packetSHA256": "ac9b504eb67187d499924c15f87e40070be4b7fdb0bab6480a5a794d5f7e294a",
+    "series": {
+      "direct-0": {
+        "operations": 387,
+        "inputSHA256": "b29533c69fe8d9ea355e9dc4be0cc4c30b0f837eedd618af30e831a92045b148",
+        "calendar": "gregorian",
+        "zone": "Pacific/Chatham",
+        "outputs": {
+          "published-arm64": "64f1625c551e01123e40ef5a479da35218991ddc90d1dae776d4ff9edd699476",
+          "previous-arm64": "64f1625c551e01123e40ef5a479da35218991ddc90d1dae776d4ff9edd699476",
+          "candidate-arm64": "64f1625c551e01123e40ef5a479da35218991ddc90d1dae776d4ff9edd699476",
+          "published-x86_64": "64f1625c551e01123e40ef5a479da35218991ddc90d1dae776d4ff9edd699476",
+          "previous-x86_64": "64f1625c551e01123e40ef5a479da35218991ddc90d1dae776d4ff9edd699476",
+          "candidate-x86_64": "64f1625c551e01123e40ef5a479da35218991ddc90d1dae776d4ff9edd699476"
+        },
+        "nonemptyPendingObservations": 146,
+        "idempotentObservations": 387
+      },
+      "direct-1": {
+        "operations": 387,
+        "inputSHA256": "170f960d99e8bf733dfa3dce9f558dca255ce0113ea9039adfe3a494d597b3cc",
+        "calendar": "gregorian",
+        "zone": "America/St_Johns",
+        "outputs": {
+          "published-arm64": "7b3035cccb02f95981a47ddf2595b582a73260001ba3ec042671246917f7d9d8",
+          "previous-arm64": "7b3035cccb02f95981a47ddf2595b582a73260001ba3ec042671246917f7d9d8",
+          "candidate-arm64": "7b3035cccb02f95981a47ddf2595b582a73260001ba3ec042671246917f7d9d8",
+          "published-x86_64": "7b3035cccb02f95981a47ddf2595b582a73260001ba3ec042671246917f7d9d8",
+          "previous-x86_64": "7b3035cccb02f95981a47ddf2595b582a73260001ba3ec042671246917f7d9d8",
+          "candidate-x86_64": "7b3035cccb02f95981a47ddf2595b582a73260001ba3ec042671246917f7d9d8"
+        },
+        "nonemptyPendingObservations": 146,
+        "idempotentObservations": 387
+      },
+      "direct-2": {
+        "operations": 387,
+        "inputSHA256": "09c8635df0f34dd4ce10402a64cb740871d1b82b5739d835a4f97e3abab907cd",
+        "calendar": "buddhist",
+        "zone": "Asia/Kathmandu",
+        "outputs": {
+          "published-arm64": "e6ecdb3a96539bdcac2ec2af7d9bf67083d061fab45bbb4e2ae6e42531f44b07",
+          "previous-arm64": "e6ecdb3a96539bdcac2ec2af7d9bf67083d061fab45bbb4e2ae6e42531f44b07",
+          "candidate-arm64": "e6ecdb3a96539bdcac2ec2af7d9bf67083d061fab45bbb4e2ae6e42531f44b07",
+          "published-x86_64": "e6ecdb3a96539bdcac2ec2af7d9bf67083d061fab45bbb4e2ae6e42531f44b07",
+          "previous-x86_64": "e6ecdb3a96539bdcac2ec2af7d9bf67083d061fab45bbb4e2ae6e42531f44b07",
+          "candidate-x86_64": "e6ecdb3a96539bdcac2ec2af7d9bf67083d061fab45bbb4e2ae6e42531f44b07"
+        },
+        "nonemptyPendingObservations": 146,
+        "idempotentObservations": 387
+      },
+      "direct-3": {
+        "operations": 387,
+        "inputSHA256": "8732c052072ec628ad3ead341ddee99f8a1cdacea2ea39ff7d5134a73a2c3693",
+        "calendar": "hebrew",
+        "zone": "Australia/Lord_Howe",
+        "outputs": {
+          "published-arm64": "7dadf1cb9bb22e841efb12ca6c003dd90c9439b2ec2f51d5d43d975fe62a0ba9",
+          "previous-arm64": "7dadf1cb9bb22e841efb12ca6c003dd90c9439b2ec2f51d5d43d975fe62a0ba9",
+          "candidate-arm64": "7dadf1cb9bb22e841efb12ca6c003dd90c9439b2ec2f51d5d43d975fe62a0ba9",
+          "published-x86_64": "7dadf1cb9bb22e841efb12ca6c003dd90c9439b2ec2f51d5d43d975fe62a0ba9",
+          "previous-x86_64": "7dadf1cb9bb22e841efb12ca6c003dd90c9439b2ec2f51d5d43d975fe62a0ba9",
+          "candidate-x86_64": "7dadf1cb9bb22e841efb12ca6c003dd90c9439b2ec2f51d5d43d975fe62a0ba9"
+        },
+        "nonemptyPendingObservations": 146,
+        "idempotentObservations": 387
+      },
+      "files-0": {
+        "operations": 82,
+        "inputSHA256": "a71f8add5125ae9e4e613d53684dff875623cc53caafdd13dd692a8dd7524255",
+        "calendar": "gregorian",
+        "zone": "Pacific/Chatham",
+        "outputs": {
+          "published-arm64": "c9a1a9c8bd0093ff77d8c4b82a79ac1a600d89a7e64ca81166c4d8867ffc6fbf",
+          "previous-arm64": "c9a1a9c8bd0093ff77d8c4b82a79ac1a600d89a7e64ca81166c4d8867ffc6fbf",
+          "candidate-arm64": "c9a1a9c8bd0093ff77d8c4b82a79ac1a600d89a7e64ca81166c4d8867ffc6fbf",
+          "published-x86_64": "c9a1a9c8bd0093ff77d8c4b82a79ac1a600d89a7e64ca81166c4d8867ffc6fbf",
+          "previous-x86_64": "c9a1a9c8bd0093ff77d8c4b82a79ac1a600d89a7e64ca81166c4d8867ffc6fbf",
+          "candidate-x86_64": "c9a1a9c8bd0093ff77d8c4b82a79ac1a600d89a7e64ca81166c4d8867ffc6fbf"
+        },
+        "maximumChartTotals": [
+          8,
+          18,
+          6
+        ]
+      },
+      "files-1": {
+        "operations": 82,
+        "inputSHA256": "77689de8bd88f7d72d49faf26f2b6a61ed676070cf39935bd44ec6fc1e60408b",
+        "calendar": "gregorian",
+        "zone": "America/St_Johns",
+        "outputs": {
+          "published-arm64": "5fa45869bee7b3d1a62dc932cb34344c80d96bfb5fca131c63dc4216ec0cfb22",
+          "previous-arm64": "5fa45869bee7b3d1a62dc932cb34344c80d96bfb5fca131c63dc4216ec0cfb22",
+          "candidate-arm64": "5fa45869bee7b3d1a62dc932cb34344c80d96bfb5fca131c63dc4216ec0cfb22",
+          "published-x86_64": "5fa45869bee7b3d1a62dc932cb34344c80d96bfb5fca131c63dc4216ec0cfb22",
+          "previous-x86_64": "5fa45869bee7b3d1a62dc932cb34344c80d96bfb5fca131c63dc4216ec0cfb22",
+          "candidate-x86_64": "5fa45869bee7b3d1a62dc932cb34344c80d96bfb5fca131c63dc4216ec0cfb22"
+        },
+        "maximumChartTotals": [
+          8,
+          18,
+          6
+        ]
+      },
+      "files-2": {
+        "operations": 82,
+        "inputSHA256": "c85d60bc8e376360842dfff047f71709b33fd8b75fdfc27f41193bd5e9713dfd",
+        "calendar": "buddhist",
+        "zone": "Asia/Kathmandu",
+        "outputs": {
+          "published-arm64": "35de137f316409f0d7b5b99eb0dafb72473649e25d3020f3ce93c3813fc2e5db",
+          "previous-arm64": "35de137f316409f0d7b5b99eb0dafb72473649e25d3020f3ce93c3813fc2e5db",
+          "candidate-arm64": "35de137f316409f0d7b5b99eb0dafb72473649e25d3020f3ce93c3813fc2e5db",
+          "published-x86_64": "35de137f316409f0d7b5b99eb0dafb72473649e25d3020f3ce93c3813fc2e5db",
+          "previous-x86_64": "35de137f316409f0d7b5b99eb0dafb72473649e25d3020f3ce93c3813fc2e5db",
+          "candidate-x86_64": "35de137f316409f0d7b5b99eb0dafb72473649e25d3020f3ce93c3813fc2e5db"
+        },
+        "maximumChartTotals": [
+          8,
+          18,
+          6
+        ]
+      },
+      "files-3": {
+        "operations": 82,
+        "inputSHA256": "7b0fb4bd07101b12ec04ebab34f162af1f255ca510548944eae38bce83d19c19",
+        "calendar": "hebrew",
+        "zone": "Australia/Lord_Howe",
+        "outputs": {
+          "published-arm64": "75279d834df986305dae1eac3aa92400d09128f38dd8b2139188d277cfe0d479",
+          "previous-arm64": "75279d834df986305dae1eac3aa92400d09128f38dd8b2139188d277cfe0d479",
+          "candidate-arm64": "75279d834df986305dae1eac3aa92400d09128f38dd8b2139188d277cfe0d479",
+          "published-x86_64": "75279d834df986305dae1eac3aa92400d09128f38dd8b2139188d277cfe0d479",
+          "previous-x86_64": "75279d834df986305dae1eac3aa92400d09128f38dd8b2139188d277cfe0d479",
+          "candidate-x86_64": "75279d834df986305dae1eac3aa92400d09128f38dd8b2139188d277cfe0d479"
+        },
+        "maximumChartTotals": [
+          8,
+          18,
+          6
+        ]
+      }
+    }
+  },
+  "benchmark": {
+    "method": "Five alternating optimized binary invocations per implementation on one Apple Silicon Mac. Each fixture includes observation of aggregates, no GUI, disk or battery measurement. Unchanged Codex control included.",
+    "times": {
+      "codex-60": {
+        "released": {
+          "medianMs": 4.66275,
+          "samplesMs": [
+            4.837875,
+            5.274541,
+            4.66275,
+            3.537,
+            3.579625
+          ]
+        },
+        "previous": {
+          "medianMs": 1.577667,
+          "samplesMs": [
+            1.577667,
+            1.460375,
+            1.728542,
+            1.38575,
+            1.766958
+          ]
+        },
+        "rust": {
+          "medianMs": 1.555792,
+          "samplesMs": [
+            1.485625,
+            1.555792,
+            1.473542,
+            1.602417,
+            1.565125
+          ]
+        }
+      },
+      "codex-1440": {
+        "released": {
+          "medianMs": 38.543875,
+          "samplesMs": [
+            49.701583,
+            39.1715,
+            36.339667,
+            36.100458,
+            38.543875
+          ]
+        },
+        "previous": {
+          "medianMs": 1.409209,
+          "samplesMs": [
+            1.355083,
+            1.735791,
+            1.409209,
+            1.39225,
+            1.787417
+          ]
+        },
+        "rust": {
+          "medianMs": 1.507,
+          "samplesMs": [
+            1.504875,
+            1.9595,
+            1.373042,
+            1.507,
+            2.169208
+          ]
+        }
+      },
+      "codex-10080": {
+        "released": {
+          "medianMs": 282.590958,
+          "samplesMs": [
+            381.996542,
+            282.590958,
+            258.44225,
+            290.586083,
+            272.456083
+          ]
+        },
+        "previous": {
+          "medianMs": 9.783209,
+          "samplesMs": [
+            10.18725,
+            10.80075,
+            9.489375,
+            9.036875,
+            9.783209
+          ]
+        },
+        "rust": {
+          "medianMs": 9.619417,
+          "samplesMs": [
+            9.328666,
+            9.619417,
+            9.754542,
+            9.476541,
+            10.394709
+          ]
+        }
+      },
+      "claude-60": {
+        "released": {
+          "medianMs": 2.031333,
+          "samplesMs": [
+            2.064958,
+            1.819416,
+            2.595459,
+            2.031333,
+            1.958417
+          ]
+        },
+        "previous": {
+          "medianMs": 0.240292,
+          "samplesMs": [
+            0.240292,
+            0.260625,
+            0.223208,
+            0.213625,
+            0.267125
+          ]
+        },
+        "rust": {
+          "medianMs": 0.217917,
+          "samplesMs": [
+            0.217917,
+            0.214625,
+            0.222208,
+            0.19375,
+            0.345958
+          ]
+        }
+      },
+      "claude-1440": {
+        "released": {
+          "medianMs": 38.790166,
+          "samplesMs": [
+            44.247625,
+            38.006542,
+            45.762667,
+            38.790166,
+            38.434167
+          ]
+        },
+        "previous": {
+          "medianMs": 2.268875,
+          "samplesMs": [
+            2.165292,
+            3.114458,
+            2.268875,
+            2.152208,
+            3.323041
+          ]
+        },
+        "rust": {
+          "medianMs": 2.168125,
+          "samplesMs": [
+            2.7545,
+            2.168125,
+            2.073416,
+            2.100875,
+            2.928291
+          ]
+        }
+      },
+      "claude-10080": {
+        "released": {
+          "medianMs": 301.922292,
+          "samplesMs": [
+            301.922292,
+            267.483625,
+            298.505542,
+            405.587917,
+            328.898
+          ]
+        },
+        "previous": {
+          "medianMs": 15.8265,
+          "samplesMs": [
+            16.467208,
+            15.8265,
+            15.514666,
+            15.366209,
+            17.524542
+          ]
+        },
+        "rust": {
+          "medianMs": 14.884375,
+          "samplesMs": [
+            14.429958,
+            14.884375,
+            15.960583,
+            14.21225,
+            16.638625
+          ]
+        }
+      }
+    }
+  },
+  "harness": {
+    "run_id": "run-e428d49955134ddabe994b18a3a7b94c",
+    "decision": "INCONCLUSIVE",
+    "candidate_hash": "48ce4ac4e0d70ca2b3da95d8739fdb8abc05327ad025e6b1f368ff92f0cabc30",
+    "gate_order": [
+      "SECURITY",
+      "FACTUAL",
+      "CONTENT",
+      "FUNCTIONAL",
+      "ACCESSIBILITY",
+      "RESPONSIVE",
+      "VISUAL_UX",
+      "CODE_QUALITY",
+      "PERFORMANCE"
+    ],
+    "blockers": [],
+    "missing_evidence": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ],
+    "improved": false,
+    "regression_ready": false,
+    "dimensions": {},
+    "time": "2026-11-30T01:11:03.093930+00:00"
+  }
+}
