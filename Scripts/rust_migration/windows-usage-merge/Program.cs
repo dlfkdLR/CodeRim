@@ -17,6 +17,38 @@ if (mode == "reopen")
     foreach (var provider in new[] { "codex", "claude" })
         output.Add(new { provider, events = Events(repository.Read(provider)), sessions = Sessions(repository.ReadSessionDetails(provider)) });
 }
+else if (mode == "warm-directory")
+{
+    int count = int.Parse(args[3]);
+    Directory.CreateDirectory(root);
+    for (int i = 0; i < count; i++)
+    {
+        var path = Path.Combine(root, $"source-{i:D4}.jsonl");
+        if (File.Exists(path)) continue;
+        var header = JsonSerializer.Serialize(new { type = "session_meta", payload = new { id = $"session-{i}" } });
+        const string token = """{"type":"event_msg","timestamp":"2026-05-16T11:59:00Z","payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":1},"last_token_usage":{"input_tokens":1}}}}""";
+        File.WriteAllText(path, i % 5 == 0 ? header + "\n" + token + "\n" : header + "\n");
+    }
+    var scanner = new UsageScanner("codex", [root], new byte[32]);
+    var first = scanner.Scan(WeekStart.Monday, moment);
+    if (first.Events.Count != (count + 4) / 5 || first.Sessions.Count != count)
+        throw new InvalidDataException("Incomplete warm-directory fixture");
+    for (int warmup = 0; warmup < 3; warmup++) scanner.Scan(WeekStart.Monday, moment);
+    using var process = Process.GetCurrentProcess();
+    for (int i = 0; i < 9; i++)
+    {
+        var begin = process.TotalProcessorTime;
+        var bytes = GC.GetAllocatedBytesForCurrentThread();
+        var start = Stopwatch.GetTimestamp();
+        var scan = scanner.Scan(WeekStart.Monday, moment);
+        var microseconds = Stopwatch.GetElapsedTime(start).TotalMicroseconds;
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - bytes;
+        var cpu = (process.TotalProcessorTime - begin).TotalMicroseconds;
+        if (scan.ContentVersion != first.ContentVersion) throw new InvalidDataException("Unchanged directory changed version");
+        output.Add(new { scan.SourceCount, n = scan.Events.Count, sessions = scan.Sessions.Count,
+            eventHash = Events(scan.Events), sessionHash = Sessions(scan.Sessions), microseconds, allocated, cpu });
+    }
+}
 else if (mode == "revision")
 {
     using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);

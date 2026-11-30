@@ -60,6 +60,23 @@ with tempfile.TemporaryDirectory(prefix='coderim-scan-merge-') as temporary:
                                              if row['provider'] == provider and (row['i'] == 0 if phase == 'first' else row['i'] >= 3))
                     for field in ('elapsed', 'bytes')}
             for phase in ['first', 'cached']} for provider in ['codex', 'claude']} for side in samples}
+    proof['warmDirectories'] = {}
+    for count in (2, 80, 480):
+        samples = {side: [] for side in binaries}
+        expected = None
+        for order in [('public', 'candidate'), ('candidate', 'public')]:
+            for side in order:
+                rows = run(side, 'warm-directory', work / f'warm-{count}', work / 'unused.sqlite', str(count))
+                for row in rows:
+                    observed = [row[k] for k in ('SourceCount', 'n', 'sessions', 'eventHash', 'sessionHash')]
+                    assert observed[:3] == [count, (count+4)//5, count]
+                    assert expected is None or observed == expected
+                    expected = observed
+                samples[side].extend(rows)
+        proof['warmDirectories'][count] = {
+            'observed': expected, 'samplesPerSide': len(samples['public']),
+            'medians': {side: {key: statistics.median(row[key] for row in rows)
+                               for key in ('microseconds', 'allocated', 'cpu')} for side, rows in samples.items()}}
     proof['heapTrials'] = {side: [] for side in binaries}
     for i, order in enumerate([('public', 'candidate'), ('candidate', 'public'), ('public', 'candidate')]):
         for side in order:
