@@ -96,6 +96,15 @@ final class NotchUsageArchiveTests: XCTestCase {
         defaults.set(malformed, forKey: key)
         XCTAssertTrue(archive.restore(reusing: restored).readings.isEmpty)
         XCTAssertEqual(defaults.data(forKey: key), malformed)
+        // Codable requires keyed objects for both entries and window values.
+        let positional = [
+            #"[["codex","test","third","official",null,null,10,[]]]"#,
+            #"[{"id":"codex","displayName":"test","glyph":"third","fidelity":"official","fetchedAt":2,"windows":[["id",null,"name",null,0.25,null,null,null,null]]}]"#
+        ]
+        for json in positional {
+            defaults.set(Data(json.utf8), forKey: key)
+            XCTAssertTrue(archive.load().isEmpty)
+        }
         archive.forget("claude")
         XCTAssertEqual(defaults.data(forKey: key), Data("[]".utf8))
     }

@@ -1,5 +1,6 @@
 //! Decode the native last-good archive into borrowed rows. Future or uncommon
 //! Foundation encodings go through the app's Codable reader as a whole.
+use crate::json_compat::Object;
 use serde::{Deserialize, Deserializer, de::Error};
 use serde_json::value::RawValue;
 use std::{borrow::Cow, ffi::c_void, ptr, slice};
@@ -40,7 +41,7 @@ struct Reading<'a> {
     account_identity: Option<Cow<'a, str>>,
     fetched_at: Finite,
     #[serde(borrow)]
-    windows: Vec<Window<'a>>,
+    windows: Vec<Object<Window<'a>>>,
 }
 
 #[derive(Deserialize)]
@@ -151,13 +152,18 @@ pub unsafe extern "C" fn cr_restore_reading_archive(
         return 0;
     }
     let data = unsafe { slice::from_raw_parts(data, count) };
-    let Ok(readings) = serde_json::from_slice::<Vec<Reading>>(data) else {
+    let Ok(readings) = serde_json::from_slice::<Vec<Object<Reading>>>(data) else {
         return 0;
     };
     let mut windows = Vec::new();
-    for reading in readings {
+    for Object(reading) in readings {
         windows.clear();
-        windows.extend(reading.windows.iter().map(ArchiveWindow::from));
+        windows.extend(
+            reading
+                .windows
+                .iter()
+                .map(|Object(w)| ArchiveWindow::from(w)),
+        );
         let row = ArchiveReading {
             id: reading.id.as_ref().into(),
             name: reading.display_name.as_ref().into(),
