@@ -206,7 +206,8 @@ def compare(drivers, root):
             def normalized(obj):
                 value = json.dumps(obj, sort_keys=True)
                 for spelling in [str(root), str(root).removeprefix("/private")]:
-                    value = value.replace(spelling,"$FIXTURE").replace(os.fsencode(spelling).hex(),"$HEX")
+                    for form, label in [(spelling, "$FIXTURE"), (spelling.swapcase(), "$CASE_FIXTURE")]:
+                        value = value.replace(form, label).replace(os.fsencode(form).hex(), label + "_HEX")
                 return value
             records.append([kind,a,b,first,hashlib.sha256(normalized(expected).encode()).hexdigest(),expected[0][0]])
     return records
