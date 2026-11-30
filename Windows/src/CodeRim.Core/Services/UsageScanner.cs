@@ -257,42 +257,10 @@ public sealed class UsageScanner
             }
         }
 
-        var merged = new Dictionary<string, UsageEvent>(StringComparer.Ordinal);
-        foreach (var cached in cache.Values)
-        {
-            foreach (var usageEvent in cached.Events)
-            {
-                if (provider == "claude")
-                {
-                    merged[usageEvent.EventKey] = merged.TryGetValue(usageEvent.EventKey, out var claudeExisting)
-                        ? ClaudeJsonlParser.Merge(claudeExisting, usageEvent) : usageEvent;
-                    continue;
-                }
-                if (merged.TryGetValue(usageEvent.EventKey, out var existing))
-                {
-                    existing = existing with { Repaired = existing.Repaired || usageEvent.Repaired };
-                    if (existing.Usage.InputTokens == usageEvent.Usage.InputTokens
-                        && existing.Usage.CachedInputTokens == usageEvent.Usage.CachedInputTokens
-                        && existing.Usage.OutputTokens == usageEvent.Usage.OutputTokens)
-                        existing = existing with {
-                            Usage = existing.Usage.CacheWriteInputTokens is null && usageEvent.Usage.CacheWriteInputTokens is not null ? usageEvent.Usage : existing.Usage,
-                            PricingContext = usageEvent.PricingContext ?? existing.PricingContext };
-                    merged[usageEvent.EventKey] = existing;
-                    continue;
-                }
-
-                if (merged.Count >= maximumEventCount)
-                {
-                    partial = gaps = true;
-                    resourceLimitReached = true;
-                    break;
-                }
-
-                merged.Add(usageEvent.EventKey, usageEvent);
-            }
-        }
-
-        var events = merged.Values.Take(maximumEventCount).ToList();
+        var events = MergeEvents(out var mergeCapped);
+        partial |= mergeCapped;
+        gaps |= mergeCapped;
+        resourceLimitReached |= mergeCapped;
         if (cacheAtStart.Length != cache.Count
             || cacheAtStart.Any(entry => !cache.TryGetValue(entry.Key, out var current) || !ReferenceEquals(current, entry.Value)))
             contentVersion = Interlocked.Increment(ref contentVersions);
@@ -320,6 +288,80 @@ public sealed class UsageScanner
         return new ScanResult(snapshot, sources.Count, status.Replace("Codex", provider == "claude" ? "Claude Code" : "Codex", StringComparison.Ordinal), hasMoreWork) { Events = events,
             ContentVersion = contentVersion.ToString(CultureInfo.InvariantCulture) + ":" + dueAttachments.ToString(CultureInfo.InvariantCulture),
             Sessions = provider == "claude" ? ClaudeSessions(events) : codexSessions };
+    }
+
+#if CODERIM_RUST_ACCOUNTING
+    private CachedFile[] lastMergedSources = [];
+    private UsageEvent[] lastMergedEvents = [];
+    private bool lastMergeCapped;
+
+    private bool HasSameMergeSources()
+    {
+        if (lastMergedSources.Length != cache.Count) return false;
+        var index = 0;
+        foreach (var file in cache.Values)
+            if (!ReferenceEquals(file, lastMergedSources[index++])) return false;
+        return true;
+    }
+#endif
+
+    private List<UsageEvent> MergeEvents(out bool capped)
+    {
+#if CODERIM_RUST_ACCOUNTING
+        // The source records are replaced after a reparse. Include order because the
+        // first copy supplies metadata, even if the set of files stays the same.
+        if (HasSameMergeSources())
+        {
+            capped = lastMergeCapped;
+            return new List<UsageEvent>(lastMergedEvents);
+        }
+#endif
+        capped = false;
+        var merged = new Dictionary<string, UsageEvent>(StringComparer.Ordinal);
+        foreach (var cached in cache.Values)
+        {
+            foreach (var usageEvent in cached.Events)
+            {
+                if (provider == "claude")
+                {
+                    merged[usageEvent.EventKey] = merged.TryGetValue(usageEvent.EventKey, out var claudeExisting)
+                        ? ClaudeJsonlParser.Merge(claudeExisting, usageEvent) : usageEvent;
+                    continue;
+                }
+                if (merged.TryGetValue(usageEvent.EventKey, out var existing))
+                {
+#if CODERIM_RUST_ACCOUNTING
+                    merged[usageEvent.EventKey] = WindowsUsageMerge.Codex(existing, usageEvent);
+#else
+                    existing = existing with { Repaired = existing.Repaired || usageEvent.Repaired };
+                    if (existing.Usage.InputTokens == usageEvent.Usage.InputTokens
+                        && existing.Usage.CachedInputTokens == usageEvent.Usage.CachedInputTokens
+                        && existing.Usage.OutputTokens == usageEvent.Usage.OutputTokens)
+                        existing = existing with {
+                            Usage = existing.Usage.CacheWriteInputTokens is null && usageEvent.Usage.CacheWriteInputTokens is not null ? usageEvent.Usage : existing.Usage,
+                            PricingContext = usageEvent.PricingContext ?? existing.PricingContext };
+                    merged[usageEvent.EventKey] = existing;
+#endif
+                    continue;
+                }
+
+                if (merged.Count >= maximumEventCount)
+                {
+                    capped = true;
+                    break;
+                }
+
+                merged.Add(usageEvent.EventKey, usageEvent);
+            }
+        }
+
+        var events = merged.Values.Take(maximumEventCount).ToList();
+#if CODERIM_RUST_ACCOUNTING
+        lastMergedSources = cache.Values.ToArray();
+        lastMergedEvents = events.ToArray();
+        lastMergeCapped = capped;
+#endif
+        return events;
     }
 
     internal static SessionDetails[] ClaudeSessions(List<UsageEvent> events) =>

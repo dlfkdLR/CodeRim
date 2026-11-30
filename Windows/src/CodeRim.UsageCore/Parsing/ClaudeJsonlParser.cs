@@ -58,6 +58,9 @@ public static class ClaudeJsonlParser
     // Stream revisions take maxima of disjoint components, never max(total input).
     public static UsageEvent Merge(UsageEvent first, UsageEvent next)
     {
+#if CODERIM_RUST_ACCOUNTING
+        return Services.WindowsUsageMerge.Claude(first, next);
+#else
         var read = Math.Max(first.Usage.CachedInputTokens, next.Usage.CachedInputTokens);
         var write = Math.Max(first.Usage.CacheWriteInputTokens ?? 0, next.Usage.CacheWriteInputTokens ?? 0);
         var input = Math.Max(first.Usage.UncachedInputTokens, next.Usage.UncachedInputTokens);
@@ -70,6 +73,7 @@ public static class ClaudeJsonlParser
             Usage = new TokenUsage(input + read + write, read, Math.Max(first.Usage.OutputTokens, next.Usage.OutputTokens), write),
             Repaired = first.Repaired || next.Repaired
         };
+#endif
     }
 
     private static string? AgentIdentifier(string? value)

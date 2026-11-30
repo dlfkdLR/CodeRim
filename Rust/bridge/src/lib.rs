@@ -163,6 +163,8 @@ mod windows_settings_history;
 mod windows_timeline;
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
 mod windows_tray;
+#[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
+mod windows_usage_merge;
 
 use coderim_usage_core::{
     Diagnostic, Observation, Quality, State, TokenUsage, ZeroPolicy, normalize,
