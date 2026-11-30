@@ -1,4 +1,8 @@
 //! Order session paths without repeatedly asking Foundation to construct strings.
+#[cfg(target_os = "macos")]
+#[path = "source_directory_scan.rs"]
+mod directory;
+
 use std::slice;
 
 const MAX_FILES: usize = 50_000;

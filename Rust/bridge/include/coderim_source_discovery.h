@@ -3,6 +3,17 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#ifdef __APPLE__
+#include <CoreFoundation/CFURLEnumerator.h>
+/* The input keys are the directory, regular file and symlink resource keys.
+   The enumerator owns its current URL until the next call. On a resource error
+   the caller receives a retained CFError. Status: found 1, end 0, cancelled -1,
+   lookup failure -2. The callback is invoked once per enumerated entry. */
+CFURLEnumeratorRef cr_create_source_directory(CFURLRef root, CFArrayRef keys) CF_RETURNS_RETAINED;
+int8_t cr_next_source_url(CFURLEnumeratorRef enumerator, CFArrayRef keys, CFStringRef extension,
+                          uint8_t (*cancelled)(void), CFURLRef *url, CFErrorRef *error);
+#endif
+
 // Packed paths end in NUL. On success indices contains a stable permutation.
 // Unsupported Unicode ordering, excessive sizes, or bad framing returns zero.
 uint8_t cr_order_session_paths(const uint8_t *bytes, size_t length,

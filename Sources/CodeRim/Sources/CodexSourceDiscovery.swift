@@ -52,21 +52,41 @@ struct CodexSourceDiscovery: Sendable {
             let rootPath = root.standardizedFileURL.path
             let rootPrefix = rootPath + "/"
             guard FileManager.default.fileExists(atPath: rootPath) else { continue }
+            #if CODERIM_RUST_ACCOUNTING
+            let resourceKeys = keys.map(\.rawValue) as CFArray
+            guard let enumerator = cr_create_source_directory(root as CFURL, resourceKeys) else { continue }
+            let fileExtension = "jsonl" as CFString
+            func nextCandidate() throws -> URL? {
+                var url: Unmanaged<CFURL>?
+                var error: Unmanaged<CFError>?
+                let result = cr_next_source_url(enumerator, resourceKeys, fileExtension,
+                                                { Task.isCancelled ? 1 : 0 }, &url, &error)
+                if result == -1 { throw CancellationError() }
+                if let error { throw error.takeRetainedValue() as Error }
+                return url?.takeUnretainedValue() as URL?
+            }
+            #else
             guard let enumerator = FileManager.default.enumerator(
                 at: root,
                 includingPropertiesForKeys: keys,
                 options: [.skipsHiddenFiles, .skipsPackageDescendants]
             ) else { continue }
 
-            for case let candidate as URL in enumerator {
-                try Task.checkCancellation()
-                let values = try candidate.resourceValues(forKeys: Set(keys))
-                if values.isSymbolicLink == true {
-                    if values.isDirectory == true { enumerator.skipDescendants() }
-                    continue
+            func nextCandidate() throws -> URL? {
+                while let candidate = enumerator.nextObject() as? URL {
+                    try Task.checkCancellation()
+                    let values = try candidate.resourceValues(forKeys: Set(keys))
+                    if values.isSymbolicLink == true {
+                        if values.isDirectory == true { enumerator.skipDescendants() }
+                        continue
+                    }
+                    if values.isRegularFile == true, candidate.pathExtension == "jsonl" { return candidate }
                 }
-                guard values.isRegularFile == true, candidate.pathExtension == "jsonl" else { continue }
+                return nil
+            }
+            #endif
 
+            while let candidate = try nextCandidate() {
                 let standardized = candidate.standardizedFileURL
                 let path = standardized.path
                 guard path == rootPath || path.hasPrefix(rootPrefix) else {
