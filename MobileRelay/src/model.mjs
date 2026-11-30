@@ -135,6 +135,7 @@ export function activityPayload(state, now, event = 'update', { alert, attribute
 
 // The full catalog stays in the relay. Each drilldown level has at most three choices.
 const nameOrder = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+const compareProviderNames = (a, b) => nameOrder.compare(a.name, b.name) || a.id.localeCompare(b.id);
 export function eligibleProviders(device, prefs) {
   const list = device?.snapshot?.providers ?? [];
   // A large saved selection otherwise scans the entire preference list once per provider.
@@ -191,7 +192,7 @@ function catalogPicker(device, list, view, current, now, quickPicker, catalogRan
   }
   result.canGoBack = true;
   const path = view?.pickerPath ?? [];
-  const sortByName = () => [...list].sort((a, b) => nameOrder.compare(a.name, b.name) || a.id.localeCompare(b.id));
+  const sortByName = () => [...list].sort(compareProviderNames);
   // A small catalog is already a leaf even if an older view still has a group path.
   if (list.length <= 3 && Array.isArray(path)) {
     result.options = sortByName().map(option);
@@ -199,20 +200,27 @@ function catalogPicker(device, list, view, current, now, quickPicker, catalogRan
   }
   const range = catalogRange?.(list.length, path);
   if (range) {
+    const order = !groupIDsOnly && catalogRange.order?.(device.id, list, compareProviderNames);
     if (range.width === 0) {
-      result.options = sortByName().slice(range.start, range.start + range.length).map(option);
+      const leaf = order
+        ? Array.from(order.subarray(range.start, range.start + range.length), i => list[i])
+        : sortByName().slice(range.start, range.start + range.length);
+      result.options = leaf.map(option);
       return result;
     }
     // A navigation action only checks group IDs. Sorting display names cannot
     // change these IDs. Keep the normal collation for unusual restored records.
-    const sorted = groupIDsOnly && list.every(p => typeof p?.id === 'string' && typeof p.name === 'string')
-      ? undefined : sortByName();
+    const onlyIDs = groupIDsOnly && list.every(p => typeof p?.id === 'string' && typeof p.name === 'string');
+    const sorted = order || onlyIDs ? undefined : sortByName();
     result.options = [];
     for (let offset = 0; offset < range.length; offset += range.width) {
       const id = [...path, result.groups.length].join('.');
       const count = Math.min(range.width, range.length - offset);
       const first = range.start + offset;
-      result.groups.push(sorted ? { id, firstName: sorted[first].name, lastName: sorted[first + count - 1].name, count } : { id });
+      if (onlyIDs) { result.groups.push({ id }); continue; }
+      const last = first + count - 1;
+      result.groups.push({ id, firstName: (order ? list[order[first]] : sorted[first]).name,
+        lastName: (order ? list[order[last]] : sorted[last]).name, count });
     }
     return result;
   }

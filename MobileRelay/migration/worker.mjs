@@ -3,6 +3,7 @@ import { wasmAdmission } from '../src/admission.mjs';
 import { RelayObject as ShippingRelayObject } from '../src/worker.mjs';
 import { lazyExports, wasmQuickPicker, wasmCatalogRange } from './picker.mjs';
 import { wasmActivitySessions, wasmSnapshotRead } from './snapshot-read.mjs';
+import { wasmCatalogOrder } from './catalog-order.mjs';
 import { wasmProviderUnion } from './provider-union.mjs';
 import { wasmSnapshotSanitizer } from './sanitize.mjs';
 import { wasmSnapshotEquality } from './snapshot-equality.mjs';
@@ -20,7 +21,6 @@ const getExports = lazyExports(module);
 const quickPicker = wasmQuickPicker(module, getExports);
 const pickerAction = (action, access, position, count, direction) =>
   getExports().picker_action(action, access, position, count, direction);
-const catalogRange = wasmCatalogRange(getExports);
 const snapshotSanitizer = wasmSnapshotSanitizer(getExports);
 const snapshotEquality = wasmSnapshotEquality(getExports);
 const readingPolicy = wasmFocusedReading(getExports);
@@ -39,7 +39,7 @@ export class RelayObject extends ShippingRelayObject {
     this.relay.readingPolicy = readingPolicy;
     this.relay.quickPicker = quickPicker;
     this.relay.pickerAction = pickerAction;
-    this.relay.catalogRange = catalogRange;
+    this.relay.catalogRange = Object.assign(wasmCatalogRange(getExports), {order: wasmCatalogOrder(getExports)});
     this.relay.activityDelivery = activityDelivery;
     this.relay.activityRegistration = activityRegistration;
     this.relay.deviceReport = (changed, received, seen, previousWindow, nextWindow, now) => {
