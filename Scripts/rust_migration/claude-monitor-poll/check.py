@@ -279,6 +279,32 @@ def title_fixtures():
     return steps, expected
 
 
+def child_fixtures():
+    prefix = "projects/-fixture/title-probe/subagents/agent-실험"
+    log, meta = prefix + ".jsonl", prefix + ".meta.json"
+    rows, expected = [], []
+
+    def add(kind, path, result, text=None, stamp=None, offset=None):
+        rows.append(dict(kind=kind, path=path, text=text, stamp=stamp, offset=offset))
+        expected.append(result)
+
+    add("write", log, [], "{}\n", 0)
+    add("write", meta, ["Type"], '{"description":"","agentType":"Type","finished":false}')
+    # The ordinary parent monitor reads the child's current wall clock independently.
+    add("age", log, ["Type"], offset=30)
+    add("age", log, [], offset=180)
+    add("age", log, [], offset=3650)
+    add("poll", None, [])
+    add("replace", log, ["Type"], "{}\n", 100000000)
+    add("replace", meta, [], '{"finished":1}')
+    add("poll", None, [])
+    add("replace", meta, ["Resumed"], '{"finished":0,"description":"Resumed"}')
+    add("remove", meta, [])
+    add("write", meta, ["Sub-agent"], '{}')
+    add("remove", log, [])
+    return rows, expected
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", type=Path, required=True)
@@ -299,6 +325,9 @@ def main():
         steps = original_steps + registry_fixtures()
         title_steps, expected_titles = title_fixtures()
         steps += title_steps
+        title_end = len(steps)
+        child_steps, expected_children = child_fixtures()
+        steps += child_steps
         plan = work / "steps.json"
         plan.write_text(json.dumps(steps))
         runs = {
@@ -321,10 +350,12 @@ def main():
             row["name"] != "child" for row in exp[52]
         )
         assert not exp[len(original_steps) - 5] and exp[len(original_steps) - 1][0]["state"] == "busy"
-        registry_end = len(steps) - len(title_steps)
+        registry_end = title_end - len(title_steps)
         assert exp[registry_end-4][0]["state"] == "busy" and not exp[registry_end-3] and not exp[registry_end-2]
         assert exp[registry_end-1][0]["state"] == "waiting" and exp[registry_end-1][0]["waiting"] == "한글"
-        assert [frame[0]["name"] for frame in exp[registry_end:]] == expected_titles
+        assert [frame[0]["name"] for frame in exp[registry_end:title_end]] == expected_titles
+        actual_children = [[r["name"] for r in frame if "parentId" in r] for frame in exp[title_end:]]
+        assert actual_children == expected_children, (actual_children, expected_children)
         digest = hashlib.sha256(json.dumps(exp, sort_keys=True).encode()).hexdigest()
         print(
             args.arch,

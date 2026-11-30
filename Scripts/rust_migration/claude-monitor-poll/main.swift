@@ -112,6 +112,9 @@ if CommandLine.arguments.count == 5 {
       try manager.createSymbolicLink(
         atPath: url.path, withDestinationPath: root.appendingPathComponent(step.text!).path)
     case "directory": try manager.createDirectory(at: url, withIntermediateDirectories: true)
+    case "age":
+      let modified = Date().addingTimeInterval(-(step.offset ?? 0))
+      try manager.setAttributes([.modificationDate: modified], ofItemAtPath: url.path)
     case "deny": try manager.setAttributes([.posixPermissions: 0], ofItemAtPath: url.path)
     case "restore": try manager.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
     case "restart": reader = ClaudeTranscriptReader(projects: projects)
