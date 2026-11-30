@@ -1,0 +1,583 @@
+{
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "e6bd61916dec0158067976f7dd8df3c6cf5fc1b9",
+  "products": [
+    "b961358d2df6e4f25af2a0d0a02099e73d1a581c",
+    "22e75153a10f2188c426a39694d8173c0a204861",
+    "3680e105bd6a2d1b19421d98a5196bec85083986"
+  ],
+  "qa": "fe5dcc58d22573f3a0d85c0042116cc5cc17d357",
+  "scope": "The default Worker compares normalized desktop reports before deciding whether to persist a new content sequence, change an advertised heartbeat deadline or notify phones. For a combined 16 or more provider and session records it checks the exact V8 own-member layout of JSON-parsed records and compares numeric pairs in Rust without copying titles or provider names into Wasm. Smaller reports retain native serialization. Unusual restored record layouts or field types run the existing serializer. No session state, snapshots or fingerprints are cached between requests.",
+  "compatibility": {
+    "workerdScenarios": 56,
+    "stepsPerRevision": 171,
+    "operations": "Repeating the POST, reading the phone view, and simulating a device UPDATE failure followed by retry. Verified HTTP body and status, raw owner/device/session rows and content sequence, stored alarm, scheduled deadlines and mock notifications. Three sequences opened nine separate workerd instances; SQLite integrity and device rows were checked from disk between versions.",
+    "publicComparedWithCandidate": [
+      "restore collision/post",
+      "restore collision/again",
+      "restore collision/phone"
+    ],
+    "publicDifferenceReason": "Only the previously approved device-ID collision policy differed. The restored owner must pair the desktop again and old raw rows survive rejected reports.",
+    "priorRestoreFix": {
+      "observations": 30,
+      "cases": [
+        "null after different count",
+        "null after different field",
+        "null provider",
+        "providers missing",
+        "providers null",
+        "providers number",
+        "providers object",
+        "providers string",
+        "snapshot array",
+        "snapshot primitive"
+      ],
+      "reason": "The earlier migration inspected the prior catalog after writing the new device row. An invalid old providers container or null provider could produce a 500 after updating the sequence, or an apparent success with missing providers. Comparing the stored catalog before a write restores the published failure and preserves the original bytes on retries. A nonstandard member uses the published JSON pair projection and its error handling."
+    },
+    "policy": {
+      "same": 882,
+      "changed": 5513,
+      "unknown": 4151,
+      "releaseEqual": 882,
+      "comparisons": 10546,
+      "rawChecks": 200
+    },
+    "reopenSequences": [
+      [
+        "v2.1.41",
+        "e6bd6191",
+        "candidate"
+      ],
+      [
+        "candidate",
+        "e6bd6191",
+        "v2.1.41"
+      ],
+      [
+        "candidate",
+        "v2.1.41",
+        "candidate"
+      ]
+    ],
+    "existingNodeTests": 105,
+    "rustfmt": "2024 edition",
+    "clippy": "clippy-driver on the production no_std Wasm crate with -Dwarnings",
+    "wasmBuild": "pinned build.mjs --check matched packaged bytes"
+  },
+  "cost": {
+    "host": "Apple Silicon macOS, native local workerd with SQLite. A counter sampled the matched process CPU and physical footprint; elapsed times include dispatching the test workload. The ordinary HTTP path is invoked inside the test Worker for each synthetic request.",
+    "method": "Two launch orders, 12 measured triplets per case, 64 real POSTs per burst. Unchanged reports differ in generatedAt. The changed workloads alternate only the last session title, forcing a normal content write for every request. Process CPU and elapsed times are per request; for idle they are the total over 400 milliseconds. Billed counters include any durable budget checkpoint that falls within a burst.",
+    "byWorkload": {
+      "0-idle": {
+        "pairs": 12,
+        "medianCpuMicroseconds": {
+          "public": 0.0,
+          "previous": 0.0,
+          "candidate": 0.0
+        },
+        "medianWallMicroseconds": {
+          "public": 401214.98,
+          "previous": 401883.292,
+          "candidate": 401710.333
+        },
+        "medianProcessFootprintMiB": {
+          "public": 33.657,
+          "previous": 35.743,
+          "candidate": 33.798
+        },
+        "medianInterruptWakeupsPerBurst": {
+          "public": 0.0,
+          "previous": 0.0,
+          "candidate": 0.0
+        },
+        "candidateLowerCpuPairs": 0
+      },
+      "1-steady": {
+        "pairs": 12,
+        "medianCpuMicroseconds": {
+          "public": 230.095,
+          "previous": 211.598,
+          "candidate": 188.977
+        },
+        "medianWallMicroseconds": {
+          "public": 396.767,
+          "previous": 362.596,
+          "candidate": 289.333
+        },
+        "medianProcessFootprintMiB": {
+          "public": 38.079,
+          "previous": 42.29,
+          "candidate": 41.665
+        },
+        "medianInterruptWakeupsPerBurst": {
+          "public": 1.0,
+          "previous": 1.0,
+          "candidate": 1.0
+        },
+        "candidateLowerCpuPairs": 6,
+        "billedRowsReadsWritesByRevision": {
+          "public": [
+            [
+              259,
+              8
+            ]
+          ],
+          "previous": [
+            [
+              259,
+              8
+            ]
+          ],
+          "candidate": [
+            [
+              259,
+              8
+            ]
+          ]
+        }
+      },
+      "1-changed": {
+        "pairs": 12,
+        "medianCpuMicroseconds": {
+          "public": 366.289,
+          "previous": 396.13,
+          "candidate": 442.266
+        },
+        "medianWallMicroseconds": {
+          "public": 741.284,
+          "previous": 731.395,
+          "candidate": 1006.52
+        },
+        "medianProcessFootprintMiB": {
+          "public": 46.814,
+          "previous": 48.095,
+          "candidate": 47.322
+        },
+        "medianInterruptWakeupsPerBurst": {
+          "public": 1.0,
+          "previous": 1.0,
+          "candidate": 1.0
+        },
+        "candidateLowerCpuPairs": 5,
+        "billedRowsReadsWritesByRevision": {
+          "public": [
+            [
+              771,
+              72
+            ]
+          ],
+          "previous": [
+            [
+              643,
+              72
+            ]
+          ],
+          "candidate": [
+            [
+              643,
+              72
+            ]
+          ]
+        }
+      },
+      "16-steady": {
+        "pairs": 12,
+        "medianCpuMicroseconds": {
+          "public": 362.815,
+          "previous": 308.951,
+          "candidate": 304.929
+        },
+        "medianWallMicroseconds": {
+          "public": 550.161,
+          "previous": 464.977,
+          "candidate": 523.411
+        },
+        "medianProcessFootprintMiB": {
+          "public": 51.22,
+          "previous": 51.595,
+          "candidate": 52.501
+        },
+        "medianInterruptWakeupsPerBurst": {
+          "public": 1.0,
+          "previous": 1.0,
+          "candidate": 1.0
+        },
+        "candidateLowerCpuPairs": 5,
+        "billedRowsReadsWritesByRevision": {
+          "public": [
+            [
+              259,
+              8
+            ]
+          ],
+          "previous": [
+            [
+              259,
+              8
+            ]
+          ],
+          "candidate": [
+            [
+              259,
+              8
+            ]
+          ]
+        }
+      },
+      "16-changed": {
+        "pairs": 12,
+        "medianCpuMicroseconds": {
+          "public": 643.766,
+          "previous": 554.997,
+          "candidate": 527.731
+        },
+        "medianWallMicroseconds": {
+          "public": 1350.033,
+          "previous": 1312.7,
+          "candidate": 1062.765
+        },
+        "medianProcessFootprintMiB": {
+          "public": 57.165,
+          "previous": 57.501,
+          "candidate": 58.408
+        },
+        "medianInterruptWakeupsPerBurst": {
+          "public": 1.0,
+          "previous": 1.0,
+          "candidate": 1.0
+        },
+        "candidateLowerCpuPairs": 5,
+        "billedRowsReadsWritesByRevision": {
+          "public": [
+            [
+              643,
+              72
+            ]
+          ],
+          "previous": [
+            [
+              515,
+              72
+            ]
+          ],
+          "candidate": [
+            [
+              515,
+              72
+            ]
+          ]
+        }
+      },
+      "64-steady": {
+        "pairs": 12,
+        "medianCpuMicroseconds": {
+          "public": 649.926,
+          "previous": 529.02,
+          "candidate": 508.379
+        },
+        "medianWallMicroseconds": {
+          "public": 1020.701,
+          "previous": 650.308,
+          "candidate": 720.689
+        },
+        "medianProcessFootprintMiB": {
+          "public": 68.236,
+          "previous": 69.04,
+          "candidate": 72.243
+        },
+        "medianInterruptWakeupsPerBurst": {
+          "public": 1.0,
+          "previous": 1.0,
+          "candidate": 1.0
+        },
+        "candidateLowerCpuPairs": 6,
+        "billedRowsReadsWritesByRevision": {
+          "public": [
+            [
+              259,
+              8
+            ]
+          ],
+          "previous": [
+            [
+              259,
+              8
+            ]
+          ],
+          "candidate": [
+            [
+              259,
+              8
+            ]
+          ]
+        }
+      },
+      "64-changed": {
+        "pairs": 12,
+        "medianCpuMicroseconds": {
+          "public": 946.822,
+          "previous": 920.624,
+          "candidate": 800.355
+        },
+        "medianWallMicroseconds": {
+          "public": 1432.764,
+          "previous": 1635.608,
+          "candidate": 1362.02
+        },
+        "medianProcessFootprintMiB": {
+          "public": 77.525,
+          "previous": 78.642,
+          "candidate": 81.65
+        },
+        "medianInterruptWakeupsPerBurst": {
+          "public": 1.0,
+          "previous": 1.0,
+          "candidate": 1.0
+        },
+        "candidateLowerCpuPairs": 9,
+        "billedRowsReadsWritesByRevision": {
+          "public": [
+            [
+              643,
+              72
+            ]
+          ],
+          "previous": [
+            [
+              515,
+              72
+            ]
+          ],
+          "candidate": [
+            [
+              515,
+              72
+            ]
+          ]
+        }
+      },
+      "100-steady": {
+        "pairs": 12,
+        "medianCpuMicroseconds": {
+          "public": 667.608,
+          "previous": 671.513,
+          "candidate": 477.436
+        },
+        "medianWallMicroseconds": {
+          "public": 783.88,
+          "previous": 822.544,
+          "candidate": 689.67
+        },
+        "medianProcessFootprintMiB": {
+          "public": 96.736,
+          "previous": 97.493,
+          "candidate": 99.283
+        },
+        "medianInterruptWakeupsPerBurst": {
+          "public": 1.0,
+          "previous": 1.0,
+          "candidate": 1.0
+        },
+        "candidateLowerCpuPairs": 10,
+        "billedRowsReadsWritesByRevision": {
+          "public": [
+            [
+              259,
+              8
+            ]
+          ],
+          "previous": [
+            [
+              259,
+              8
+            ]
+          ],
+          "candidate": [
+            [
+              259,
+              8
+            ]
+          ]
+        }
+      },
+      "100-changed": {
+        "pairs": 12,
+        "medianCpuMicroseconds": {
+          "public": 1012.813,
+          "previous": 1080.351,
+          "candidate": 994.864
+        },
+        "medianWallMicroseconds": {
+          "public": 1443.199,
+          "previous": 1512.275,
+          "candidate": 1259.233
+        },
+        "medianProcessFootprintMiB": {
+          "public": 108.189,
+          "previous": 109.259,
+          "candidate": 110.876
+        },
+        "medianInterruptWakeupsPerBurst": {
+          "public": 1.0,
+          "previous": 1.0,
+          "candidate": 1.0
+        },
+        "candidateLowerCpuPairs": 8,
+        "billedRowsReadsWritesByRevision": {
+          "public": [
+            [
+              643,
+              72
+            ]
+          ],
+          "previous": [
+            [
+              515,
+              72
+            ]
+          ],
+          "candidate": [
+            [
+              515,
+              72
+            ]
+          ]
+        }
+      }
+    },
+    "pairedFollowups": {
+      "unchanged": {
+        "1": {
+          "pairs": 16,
+          "medianPairedCandidateOverPrevious": 1.021,
+          "candidateLowerCPU": 6
+        },
+        "8": {
+          "pairs": 16,
+          "medianPairedCandidateOverPrevious": 1.01,
+          "candidateLowerCPU": 6
+        },
+        "16": {
+          "pairs": 16,
+          "medianPairedCandidateOverPrevious": 0.976,
+          "candidateLowerCPU": 10
+        },
+        "64": {
+          "pairs": 16,
+          "medianPairedCandidateOverPrevious": 0.844,
+          "candidateLowerCPU": 15
+        },
+        "100": {
+          "pairs": 16,
+          "medianPairedCandidateOverPrevious": 0.871,
+          "candidateLowerCPU": 13
+        }
+      },
+      "changed": {
+        "1": {
+          "pairs": 14,
+          "medianPairedCandidateOverPrevious": 1.045,
+          "candidateLowerCPU": 5
+        },
+        "8": {
+          "pairs": 14,
+          "medianPairedCandidateOverPrevious": 1.063,
+          "candidateLowerCPU": 5
+        },
+        "64": {
+          "pairs": 14,
+          "medianPairedCandidateOverPrevious": 0.939,
+          "candidateLowerCPU": 13
+        },
+        "100": {
+          "pairs": 14,
+          "medianPairedCandidateOverPrevious": 0.942,
+          "candidateLowerCPU": 11
+        }
+      },
+      "changedPositiveProofPrototype": {
+        "1": {
+          "pairs": 14,
+          "medianPairedCandidateOverPrevious": 0.974,
+          "candidateLowerCPU": 8
+        },
+        "8": {
+          "pairs": 14,
+          "medianPairedCandidateOverPrevious": 1.018,
+          "candidateLowerCPU": 6
+        },
+        "64": {
+          "pairs": 14,
+          "medianPairedCandidateOverPrevious": 1.031,
+          "candidateLowerCPU": 4
+        },
+        "100": {
+          "pairs": 14,
+          "medianPairedCandidateOverPrevious": 1.073,
+          "candidateLowerCPU": 2
+        }
+      }
+    },
+    "tradeoff": "For 100-provider reports the normalized-field comparison reduced CPU in both the repeated-report and alternating-title workloads. The initial positive-only prototype regressed on the latter and was superseded by a verified false result for fully inspected records. Small report results vary between runs. Long-run fleet CPU, RSS, battery use and remote latency remain unverified. The measured working buffer is 1 KiB, bounded at 64 f64 pairs, and adds no Wasm memory page."
+  },
+  "size": {
+    "module": {
+      "previous": {
+        "wasmBytes": 9559,
+        "initialLinearMemoryBytes": 131072
+      },
+      "complete": {
+        "wasmBytes": 9720,
+        "initialLinearMemoryBytes": 131072
+      }
+    },
+    "wranglerDryRunKiB": {
+      "previous": {
+        "raw": 110.62,
+        "gzip": 31.06
+      },
+      "candidate": {
+        "raw": 115.06,
+        "gzip": 32.16
+      }
+    }
+  },
+  "independent": {
+    "packet": "6d8514a7453638018c530fc502b0e3f4b45bf382ac6e973ca93328ca97872f18",
+    "casesPerRevision": 205,
+    "actualPosts": 1640,
+    "numericMatrix": 3168,
+    "invalidCounts": 4,
+    "directCases": 205,
+    "result": "In the independent four-version replay the final responses, stored bytes and seq matched the public version on all 205 restored states and their retries. The earlier migration accepted a stored object missing providers; the public and final workers rejected it without replacing the row."
+  },
+  "formal": {
+    "packetDigest": "6d8514a7453638018c530fc502b0e3f4b45bf382ac6e973ca93328ca97872f18",
+    "decision": "INCONCLUSIVE",
+    "missingEvidence": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ],
+    "context": "Root checkout with shared fixtures. The controller adapter did not execute the nested Relay package script. The independent receipt remains separate from a formal reviewer import."
+  },
+  "evidence": {
+    "directory": "/Users/dlfkd/Developer/CodeRim-rust-migration-evidence-20261126/relay-snapshot-equality-evidence",
+    "sha256": {
+      "worker-comparison-complete.json": "6c433b361857c7cc992b75c0a3dfd445a5f57a5d79aa8e1bd67b444459391b20",
+      "policy-final.json": "897c1f6797021957a765973e5aefff8f210d01868b53037c25c12b3b2b9849c0",
+      "complete-workerd-performance.json": "4e5feb6dcae5ba748e1f9aebcaece854cad4abf60c4c34af7036f53757ac2102",
+      "steady-final-cost.json": "047f88ff09c7a3a3e8d167d06cdd7a2860b4b3471d5d5ed0276b6645873e6010",
+      "changed-final-cost.json": "6e3c8999369c63bc4c67d7c90e3c9fd67ef44a08dce18108f5ad50e0286c6847",
+      "changed-cost.json": "9f70c3002d8f59fa32977cc226ac2bdcf4f929568727c3650220909787c5afbd",
+      "pure-cost.json": "19c4989509cb9c82b8205ba4c03f927d4046f40ed7ef3172d3d0e311e4d21c54",
+      "module-footprint.json": "2fc7713b3a92881a5e5691bc044c94abbf5c2bc6584fe6fee88d79e151dd3b27",
+      "independent-complete.json": "752ddd8658bb5da56e39c9d181df2b0f552347b1c8454ba70cfd8ccefd765f16",
+      "packet-complete.json": "f999c1aaf3f0a6f88da120c43263af0190f3954b475e89ffd8c376f82ddc7339",
+      "gate.json": "a21f185ed0529861710bca356d93872f77707ae1bb85289f82cef4a9f1c696ce",
+      "node-complete.log": "dbd2f4905bf0320897d80fac1965922db2272423be1df66bfa059edbe0b42813",
+      "bundle-complete.log": "ecc45a47aaaf1ac95949ff5958d637d0b93f16b8e7338095f4670726b6770fd9",
+      "bundle-previous.log": "4098d7ad3eec31cc92e4bd62f5e9bdbc8b4c895fa8625b5d60b949eb59c6a7fe"
+    }
+  }
+}
