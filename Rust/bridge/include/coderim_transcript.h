@@ -10,6 +10,16 @@ typedef struct { uint64_t size; double modified; bool unchanged; } CRClaudeTrans
 int8_t cr_claude_transcript_stamp(const char *path, uint64_t previous_size, double previous_modified,
                                  CRClaudeTranscriptStamp *stamp);
 
+/* Nonempty and empty borrowed strings use an offset into the input, absent strings use SIZE_MAX. */
+enum { CR_CLAUDE_TAIL_EVENT = 1, CR_CLAUDE_TAIL_MODEL = 2, CR_CLAUDE_TAIL_QUEUE = 4 };
+typedef struct { size_t offset, count; } CRClaudeNotchText;
+typedef uint8_t (*CRClaudeNotchFallback)(void *context, uint8_t wanted, size_t start, size_t length);
+typedef void (*CRClaudeNotchAccept)(void *context, uint8_t turn, CRClaudeNotchText timestamp,
+                                   CRClaudeNotchText model, bool fast);
+typedef void (*CRClaudeNotchEnqueue)(void *context, double referenceDate);
+void cr_claude_notch_tail(const uint8_t *data, size_t length, uint8_t fields, void *context,
+                         CRClaudeNotchFallback fallback, CRClaudeNotchAccept accept, CRClaudeNotchEnqueue enqueue);
+
 enum { CR_TRANSCRIPT_EMIT = 0, CR_TRANSCRIPT_SKIP, CR_TRANSCRIPT_CARRY, CR_TRANSCRIPT_DISCARD };
 typedef struct {
     size_t end;       /* relative, excludes a terminating LF */

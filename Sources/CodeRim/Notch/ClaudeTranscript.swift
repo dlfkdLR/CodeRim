@@ -116,13 +116,82 @@ enum ClaudeTranscript {
     }
 
     fileprivate static func activity(inTail data: Data) -> (event: Event?, queued: [Date], details: ModelDetails?) {
+        #if CODERIM_RUST_ACCOUNTING
+        let state = project(data, fields: CR_CLAUDE_TAIL_EVENT | CR_CLAUDE_TAIL_MODEL | CR_CLAUDE_TAIL_QUEUE)
+        return (state.event, state.queue, state.details)
+        #else
         let lines = Array(Lines(data))
         return (event(in: lines), queuedInstructions(in: lines), details(in: lines))
+        #endif
     }
+
+    #if CODERIM_RUST_ACCOUNTING
+    private struct TailProjection {
+        let data: Data
+        var event: Event?
+        var details: ModelDetails?
+        var queue = [Date]()
+
+        func text(_ field: CRClaudeNotchText) -> String? {
+            guard field.offset >= 0 else { return nil }
+            let start = data.startIndex + field.offset
+            return String(decoding: data[start..<(start + field.count)], as: UTF8.self)
+        }
+
+        // A restored record can use Foundation-specific JSON or Unicode coercions.
+        // Visit only that line with the original parser and report which values it supplied.
+        mutating func inspect(_ fields: UInt8, start: Int, length: Int) -> UInt8 {
+            let lower = data.startIndex + start
+            let line = data[lower..<(lower + length)]
+            var found: UInt8 = 0
+            if fields & UInt8(CR_CLAUDE_TAIL_EVENT) != 0, let value = ClaudeTranscript.event(in: [line]) {
+                event = value
+                found |= UInt8(CR_CLAUDE_TAIL_EVENT)
+            }
+            if fields & UInt8(CR_CLAUDE_TAIL_MODEL) != 0, let value = ClaudeTranscript.details(in: [line]) {
+                details = value
+                found |= UInt8(CR_CLAUDE_TAIL_MODEL)
+            }
+            if fields & UInt8(CR_CLAUDE_TAIL_QUEUE) != 0 {
+                queue.append(contentsOf: ClaudeTranscript.queuedInstructions(in: [line]))
+            }
+            return found
+        }
+    }
+
+    private static func project(_ data: Data, fields: Int) -> TailProjection {
+        var result = TailProjection(data: data)
+        withUnsafeMutablePointer(to: &result) { output in
+            data.withUnsafeBytes { bytes in
+                cr_claude_notch_tail(bytes.bindMemory(to: UInt8.self).baseAddress, bytes.count, UInt8(fields), output,
+                    { context, fields, start, length in
+                        context!.assumingMemoryBound(to: TailProjection.self).pointee.inspect(fields, start: start, length: length)
+                    }, { context, turn, timestamp, model, fast in
+                        let state = context!.assumingMemoryBound(to: TailProjection.self)
+                        if turn != 0 {
+                            let date = state.pointee.text(timestamp).flatMap(TranscriptLines.parse)
+                            state.pointee.event = Event(turn: turn == 2 ? .finished : .inFlight, timestamp: date)
+                        }
+                        if let name = state.pointee.text(model) {
+                            state.pointee.details = ModelDetails(model: name, effort: nil, fast: fast)
+                        }
+                    }, { context, referenceDate in
+                        context!.assumingMemoryBound(to: TailProjection.self).pointee.queue.append(
+                            Date(timeIntervalSinceReferenceDate: referenceDate))
+                    })
+            }
+        }
+        return result
+    }
+    #endif
 
     /// The model and tier of the latest assistant message in the tail.
     static func details(inTail data: Data) -> ModelDetails? {
+        #if CODERIM_RUST_ACCOUNTING
+        project(data, fields: CR_CLAUDE_TAIL_MODEL).details
+        #else
         details(in: Array(Lines(data)))
+        #endif
     }
 
     private static func details(in lines: [Data]) -> ModelDetails? {
@@ -138,7 +207,11 @@ enum ClaudeTranscript {
     }
 
     static func event(inTail data: Data) -> Event? {
+        #if CODERIM_RUST_ACCOUNTING
+        project(data, fields: CR_CLAUDE_TAIL_EVENT).event
+        #else
         event(in: Array(Lines(data)))
+        #endif
     }
 
     private static func event(in lines: [Data]) -> Event? {
@@ -207,7 +280,11 @@ enum ClaudeTranscript {
     /// Queued instructions do not start a new turn; retain their timestamps separately from activity
     /// transitions.
     static func queuedInstructions(inTail data: Data) -> [Date] {
+        #if CODERIM_RUST_ACCOUNTING
+        project(data, fields: CR_CLAUDE_TAIL_QUEUE).queue
+        #else
         queuedInstructions(in: Lines(data))
+        #endif
     }
 
     private static func queuedInstructions(in lines: some Sequence<Data>) -> [Date] {

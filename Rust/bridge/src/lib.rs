@@ -20,6 +20,8 @@ mod card_layout;
 mod claude_activity_tools;
 mod claude_json;
 #[cfg(target_os = "macos")]
+mod claude_notch_tail;
+#[cfg(target_os = "macos")]
 mod claude_transcript_status;
 #[cfg(target_os = "macos")]
 mod codex_activity_session;
