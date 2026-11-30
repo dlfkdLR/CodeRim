@@ -1,5 +1,6 @@
 //! The v2 identity is serialized data shared with pre-migration databases.
-use std::{ffi::c_void, io::Write, slice};
+use crate::codex_event_identity::Event;
+use std::{ffi::c_void, slice};
 
 unsafe extern "C" {
     fn CCHmac(
@@ -159,33 +160,6 @@ pub unsafe extern "C" fn cr_claude_lineage_identity(
     ClaudeLineage { session, parent }
 }
 
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub struct Usage {
-    input: i64,
-    cached: i64,
-    output: i64,
-}
-
-#[repr(C)]
-pub struct Event {
-    timestamp_bits: u64,
-    ordinal: i64,
-    last: Usage,
-    cumulative: Usage,
-    has_ordinal: u8,
-    has_last: u8,
-    has_cumulative: u8,
-}
-
-fn append_usage(out: &mut Vec<u8>, usage: Usage, present: bool) -> std::io::Result<()> {
-    if present {
-        write!(out, "{},{},{}", usage.input, usage.cached, usage.output)
-    } else {
-        out.write_all(b"none")
-    }
-}
-
 /// # Safety
 /// The input must provide `length` readable bytes for the call, or may be null when empty.
 #[unsafe(no_mangle)]
@@ -198,26 +172,13 @@ pub unsafe extern "C" fn cr_codex_event_identity(
         return INVALID;
     }
     let mut material = Vec::with_capacity(length + 240);
-    material.extend_from_slice(b"event-v2|session:");
-    if length != 0 {
-        // SAFETY: the caller holds the session buffer and the length was checked.
-        material.extend_from_slice(unsafe { slice::from_raw_parts(session, length) });
-    }
-    // Vec's Write implementation can append the decimal representation without a temporary String.
-    if write!(&mut material, "|time:{}|ordinal:", event.timestamp_bits).is_err() {
-        return INVALID;
-    }
-    if event.has_ordinal == 0 {
-        material.extend_from_slice(b"none");
-    } else if write!(&mut material, "{}", event.ordinal).is_err() {
-        return INVALID;
-    }
-    material.extend_from_slice(b"|last:");
-    if append_usage(&mut material, event.last, event.has_last != 0).is_err() {
-        return INVALID;
-    }
-    material.extend_from_slice(b"|cumulative:");
-    if append_usage(&mut material, event.cumulative, event.has_cumulative != 0).is_err() {
+    let session = if length == 0 {
+        &[][..]
+    } else {
+        // SAFETY: the host lends these checked bytes until return.
+        unsafe { slice::from_raw_parts(session, length) }
+    };
+    if crate::codex_event_identity::encode(&mut material, session, event).is_err() {
         return INVALID;
     }
     sha256_hex(&material).map_or(INVALID, |ascii| DigestText { ascii, valid: 1 })

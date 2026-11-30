@@ -35,6 +35,8 @@ mod claude_transcript_status;
 mod cli_links;
 #[cfg(target_os = "macos")]
 mod codex_activity_session;
+#[cfg(any(target_os = "windows", target_os = "macos"))]
+mod codex_event_identity;
 #[cfg(any(target_os = "macos", test))]
 mod codex_import_ledger;
 #[cfg(target_os = "macos")]

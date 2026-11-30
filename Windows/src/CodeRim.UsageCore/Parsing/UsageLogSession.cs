@@ -273,6 +273,9 @@ internal sealed class UsageLogSession
 
     private static string EventKey(string sessionId, TokenObservation observation)
     {
+#if CODERIM_RUST_ACCOUNTING
+        if (RustEventKey.TryHash(sessionId, observation) is { } key) return key;
+#endif
         var material = string.Join(
             '|',
             "event-v2",
