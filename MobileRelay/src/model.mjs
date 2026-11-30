@@ -45,12 +45,25 @@ const jsSnapshotSanitizer = {
   },
 };
 
+// Desktop reports repeat the same one or two quota-window labels across
+// providers. Reuse only normalized strings from this report.
+function windowName(value, index, cache) {
+  if (!cache) return text(value, 32);
+  const slot = 2 * index;
+  if (cache[slot] !== value) {
+    cache[slot] = value;
+    cache[slot + 1] = text(value, 32);
+  }
+  return cache[slot + 1];
+}
+
 // Reconstruct the allowlisted wire format; never forward prompts, paths or credentials.
 export function sanitizeSnapshot(input, now, policy = jsSnapshotSanitizer) {
   const header = policy.header(input?.schemaVersion, input?.providers, input?.generatedAt, now);
   requireValue(header !== 0);
   requireValue(header === 2, 'invalid_timestamp');
   const ids = new Set();
+  const windowNames = input.providers.length > 1 ? [undefined, '', undefined, ''] : undefined;
   const providers = input.providers.map(p => {
     const validID = typeof p.id === 'string' && /^[a-z0-9-]{1,48}$/.test(p.id) && !ids.has(p.id);
     const fields = policy.provider(validID, states.has(p.state), p.windows, p.todayTokens, p.updatedAt);
@@ -58,7 +71,7 @@ export function sanitizeSnapshot(input, now, policy = jsSnapshotSanitizer) {
     ids.add(p.id);
     return {
       id: p.id, name: text(p.name, 32), state: p.state,
-      windows: p.windows.map((w,i) => ({ name: text(w.name, 32),
+      windows: p.windows.map((w,i) => ({ name: windowName(w.name, i, windowNames),
         remainingPercent: fields & (8 << (2*i)) ? w.remainingPercent : null,
         resetsAt: fields & (16 << (2*i)) ? w.resetsAt : null })),
       todayTokens: fields & 2 ? p.todayTokens : null, localState: states.has(p.localState) ? p.localState : 'unavailable',
