@@ -76,9 +76,26 @@ struct UsageArchive {
         load().mapValues { ($0.snapshot, $0.fetchedAt, $0.snapshot.accountIdentity) }
     }
 
-    func load() -> [String: (snapshot: ProviderSnapshot, fetchedAt: Date)] {
-        guard let data = defaults.data(forKey: key),
-              let entries = try? JSONDecoder().decode([Entry].self, from: data)
+    struct Restore {
+        fileprivate let data: Data?
+        let readings: [String: Reading]
+    }
+
+    /// The controller and store both need the startup archive. Re-read the
+    /// preference before reuse so an intervening writer still takes effect.
+    func restore(reusing previous: Restore? = nil) -> Restore {
+        let data = defaults.data(forKey: key)
+        if let previous, previous.data == data { return previous }
+        return Restore(data: data, readings: data.map(Self.decode) ?? [:])
+    }
+
+    func load() -> [String: Reading] { restore().readings }
+
+    private static func decode(_ data: Data) -> [String: Reading] {
+        #if CODERIM_RUST_ACCOUNTING
+        if let readings = nativeReadings(data) { return readings }
+        #endif
+        guard let entries = try? JSONDecoder().decode([Entry].self, from: data)
         else { return [:] }
 
         var result: [String: (snapshot: ProviderSnapshot, fetchedAt: Date)] = [:]
@@ -98,6 +115,42 @@ struct UsageArchive {
         }
         return result
     }
+
+    #if CODERIM_RUST_ACCOUNTING
+    private static func nativeReadings(_ data: Data) -> [String: Reading]? {
+        var rows: [String: Reading] = [:]
+        let success = withUnsafeMutablePointer(to: &rows) { context in
+            data.withUnsafeBytes { bytes in
+                cr_restore_reading_archive(bytes.bindMemory(to: UInt8.self).baseAddress, bytes.count, context) {
+                    context, row in
+                    guard let context, let row else { return 0 }
+                    let r = row.pointee
+                    guard let glyph = ProviderGlyph(rawValue: r.glyph.string),
+                          let fidelity = Fidelity(rawValue: r.fidelity.string) else { return 0 }
+                    let id = r.id.string
+                    let date = Date(timeIntervalSinceReferenceDate: r.fetched_at)
+                    let windows = UnsafeBufferPointer(start: r.windows, count: r.count).map { w in
+                        LimitWindow(id: w.id.string, group: w.group.optionalString, label: w.label.string,
+                                    usedFraction: w.fraction.isNaN ? nil : w.fraction,
+                                    remaining: w.has_remaining == 0 ? nil : Int(w.remaining),
+                                    used: w.has_used == 0 ? nil : Int(w.used),
+                                    resetsAt: w.resets_at.isNaN ? nil : Date(timeIntervalSinceReferenceDate: w.resets_at),
+                                    duration: w.duration.isNaN ? nil : w.duration,
+                                    displayValue: w.display_value.optionalString)
+                    }
+                    var snapshot = ProviderSnapshot(id: id, displayName: r.name.string,
+                        glyph: glyph == .third ? NotchProviderCatalog.glyph(for: id) : glyph,
+                        fidelity: fidelity, status: .stale(since: date), windows: windows,
+                        headlineID: r.headline.optionalString)
+                    snapshot.accountIdentity = r.owner.optionalString
+                    context.assumingMemoryBound(to: [String: Reading].self).pointee[id] = (snapshot, date)
+                    return 1
+                }
+            }
+        }
+        return success == 0 ? nil : rows
+    }
+    #endif
 
     func save(_ readings: [String: (snapshot: ProviderSnapshot, fetchedAt: Date)], owners: [String: String] = [:]) {
         // Sorted so an unchanged set of readings encodes to identical bytes —
@@ -188,9 +241,15 @@ struct UsageArchive {
 
     /// Drop what we remember about one provider.
     func forget(_ providerID: String) {
-        var readings = loadOwned()
+        var readings = load()
         readings.removeValue(forKey: providerID)
-        save(readings.mapValues { ($0.snapshot, $0.fetchedAt) },
-             owners: readings.compactMapValues { $0.accountIdentity })
+        save(readings, owners: readings.compactMapValues { $0.snapshot.accountIdentity })
     }
 }
+
+#if CODERIM_RUST_ACCOUNTING
+private extension cr_archive_string {
+    var string: String { String(decoding: UnsafeBufferPointer(start: bytes, count: count), as: UTF8.self) }
+    var optionalString: String? { bytes == nil ? nil : string }
+}
+#endif

@@ -156,6 +156,7 @@ final class NotchUsageStore: ObservableObject {
         idleRefreshInterval: TimeInterval = 5 * 60,
         staleAfter: TimeInterval = 15 * 60,
         archive: UsageArchive = UsageArchive(),
+        startupArchive: UsageArchive.Restore? = nil,
         disconnected: Set<String> = [],
         order: [String] = []
     ) {
@@ -172,9 +173,8 @@ final class NotchUsageStore: ObservableObject {
         // a plain assignment runs the `didSet`, which sorts a `snapshots` that
         // does not exist yet and is then immediately thrown away below.
         _order = Published(initialValue: order)
-        let remembered = archive.loadOwned()
-        lastGood = remembered.mapValues { ($0.snapshot, $0.fetchedAt) }
-        lastGoodOwners = remembered.compactMapValues { $0.accountIdentity }
+        lastGood = archive.restore(reusing: startupArchive).readings
+        lastGoodOwners = lastGood.compactMapValues { $0.snapshot.accountIdentity }
         // A reading taken for another account — one signed out while CodeRim was not running, or
         // one archived before readings recorded their account — is not restored, not even dimmed.
         var restoredForeignAccount = false

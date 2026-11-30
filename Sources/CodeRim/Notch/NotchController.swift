@@ -102,11 +102,13 @@ final class NotchController: ObservableObject {
         ] as [any NotchProvider]).map(HybridNotchProvider.wrapping)
         #endif
         providers += ExtendedProviderCatalog.makeProviders()
-        var existing = Set(UsageArchive().load().values.filter { $0.snapshot.hasReading }.map { $0.snapshot.id })
+        let archive = UsageArchive()
+        let startupArchive = archive.restore()
+        var existing = Set(startupArchive.readings.values.filter { $0.snapshot.hasReading }.map { $0.snapshot.id })
         existing.insert("codex")
         if claudeIntegration.isEnabled { existing.insert("claude") }
         selectedProviderIDs = NotchProviderSelection.load(existing: existing)
-        let store = NotchUsageStore(providers: providers,
+        let store = NotchUsageStore(providers: providers, archive: archive, startupArchive: startupArchive,
             disconnected: Set(providers.map(\.id)).subtracting(selectedProviderIDs), order: Self.storedProviderOrder())
         self.store = store
         if let codexUsage { store.bindLocalUsage(codexUsage, providerID: "codex") }
