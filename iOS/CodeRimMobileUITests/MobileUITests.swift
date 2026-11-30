@@ -122,6 +122,21 @@ final class MobileUITests: XCTestCase {
     }
 
     @MainActor
+    func testDashboardFreshnessChangesAndRestartsAfterDeviceSelection() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-settings", "--ui-dashboard", "--ui-idle-usage"]
+        app.launch()
+        let recent = app.staticTexts["Relay checked just now"]
+        let elapsed = app.staticTexts.containing(NSPredicate(format: "label MATCHES %@", "Relay checked [0-9]+s ago")).firstMatch
+        XCTAssertTrue(recent.waitForExistence(timeout: 8))
+        XCTAssertTrue(elapsed.waitForExistence(timeout: 12))
+        app.buttons["dashboard-computer-picker"].tap()
+        app.buttons["show-device-pc"].tap()
+        XCTAssertTrue(recent.waitForExistence(timeout: 8))
+        XCTAssertTrue(elapsed.waitForExistence(timeout: 12))
+    }
+
+    @MainActor
     func testAComputerCanBeDisconnectedFromAVisibleMenu() throws {
         let app = XCUIApplication()
         app.launchArguments = ["--ui-settings"]
