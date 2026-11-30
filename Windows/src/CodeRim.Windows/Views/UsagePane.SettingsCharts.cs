@@ -4,6 +4,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using CodeRim.Core.Domain;
 using CodeRim.Core.Services;
 using CodeRim.Windows.Services;
 
@@ -46,13 +47,8 @@ internal sealed partial class UsagePane
         var project = SettingsUsageAnalytics.CreateSeriesProjection(snapshot, grouping, settings.Current.ShowCachedInput);
         var series = project(null);
         var days = snapshot.Days.Select(day => (Day: day, Series: project(day))).ToArray();
-        var maximum = line ? days.SelectMany(day => day.Series).Select(s => (double)s.Tokens).DefaultIfEmpty(0).Max()
-            : days.Select(day => day.Series.Sum(s => (double)s.Tokens)).DefaultIfEmpty(0).Max();
-        // A desired count is a scale hint. Round to an automatic readable step,
-        // instead of promising four labels for every possible token magnitude.
-        var rough = Math.Max(1, maximum) / 3; var power = Math.Pow(10, Math.Floor(Math.Log10(rough)));
-        var factor = rough / power; var step = (factor <= 1 ? 1 : factor <= 2 ? 2 : factor <= 5 ? 5 : 10) * power;
-        var top = Math.Max(step, Math.Ceiling(maximum / step) * step);
+        var layout = new WindowsSettingsChart(days.SelectMany(row => row.Series.Select(value => value.Tokens)).ToArray(),
+            days.Length, series.Count, line);
         var chart = new Grid { Height = line ? 160 : 190, Margin = new Thickness(0, 18, 0, 0) };
         chart.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(48) }); chart.ColumnDefinitions.Add(new ColumnDefinition());
         chart.RowDefinitions.Add(new RowDefinition()); chart.RowDefinitions.Add(new RowDefinition { Height = new GridLength(18) });
@@ -87,52 +83,92 @@ internal sealed partial class UsagePane
             timelineButtons[AutomationProperties.GetAutomationId(button)] = button;
             Grid.SetColumn(button, 1); chart.Children.Add(button); marks.Add((button, stack, day));
         }
+        var axes = new List<(Line Gridline, TextBlock Label)>();
+        var dates = new List<(int Day, TextBlock Label)>();
+        var polylines = new List<Polyline>();
+        var symbols = new List<Shape>();
+        var initialized = false;
+
+        void CreateVisuals()
+        {
+            foreach (var _ in layout.Ticks)
+            {
+                var gridline = new Line { StrokeThickness = 1, Opacity = .25 };
+                gridline.SetResourceReference(Shape.StrokeProperty, "DividerBrush");
+                plot.Children.Add(gridline);
+                var text = Ui.Text("", 11, "#A6A6AA");
+                text.Margin = new Thickness(0); text.Width = 42; text.TextWrapping = TextWrapping.NoWrap;
+                text.TextTrimming = TextTrimming.CharacterEllipsis; yAxis.Children.Add(text);
+                axes.Add((gridline, text));
+            }
+            var interval = snapshot.Range == AnalyticsRange.SevenDays ? 3 : 10;
+            for (var i = 0; i < marks.Count; i += interval)
+            {
+                var date = Ui.Text(AnalyticsDateText.Format(marks[i].Day.Start, AnalyticsDateStyle.AxisDay), 11, "#A6A6AA");
+                date.Margin = new Thickness(0); date.TextWrapping = TextWrapping.NoWrap;
+                date.TextTrimming = TextTrimming.CharacterEllipsis; xAxis.Children.Add(date);
+                dates.Add((i, date));
+            }
+            if (line)
+            {
+                for (var index = 0; index < series.Count; index++)
+                {
+                    var color = SettingsSeriesColor(index);
+                    var path = new Polyline { Stroke = color, StrokeThickness = 2 };
+                    if (index == 0) path.SetResourceReference(Shape.StrokeProperty, "AccentBrush");
+                    for (var i = 0; i < days.Length; i++)
+                    {
+                        path.Points.Add(new Point());
+                        var symbol = SettingsSeriesSymbol(index, color);
+                        if (index == 0) symbol.SetResourceReference(Shape.FillProperty, "AccentBrush");
+                        symbols.Add(symbol); plot.Children.Add(symbol);
+                    }
+                    polylines.Add(path); plot.Children.Add(path);
+                }
+            }
+            initialized = true;
+        }
+
         void Draw()
         {
-            var width = Math.Max(0, plot.ActualWidth); var height = Math.Max(0, plot.ActualHeight);
-            plot.Children.Clear(); yAxis.Children.Clear(); xAxis.Children.Clear();
-            var slot = width / Math.Max(1, days.Length);
-            for (var tick = 0d; tick <= top + step * .001; tick += step)
+            var width = Math.Max(0, plot.ActualWidth);
+            layout.Resize(width, Math.Max(0, plot.ActualHeight));
+            if (!initialized) CreateVisuals();
+            for (var i = 0; i < axes.Count; i++)
             {
-                var y = height * (1 - tick / top);
-                var gridline = new Line { X2 = width, Y1 = y, Y2 = y, StrokeThickness = 1, Opacity = .25 };
-                gridline.SetResourceReference(Shape.StrokeProperty, "DividerBrush"); plot.Children.Add(gridline);
-                var count = tick >= long.MaxValue ? long.MaxValue : (long)Math.Max(0, tick);
-                var text = Ui.Text(CodeRim.Core.Services.TokenFormatter.Format(count, settings.Current.NumberStyle), 11, "#A6A6AA");
-                text.Margin = new Thickness(0); text.Width = 42; text.TextWrapping = TextWrapping.NoWrap; text.TextTrimming = TextTrimming.CharacterEllipsis;
-                Canvas.SetTop(text, Math.Clamp(y - 7, 0, Math.Max(0, height - 14))); yAxis.Children.Add(text);
+                var tick = layout.Ticks[i]; var (gridline, label) = axes[i];
+                gridline.X2 = width; gridline.Y1 = gridline.Y2 = tick.Y;
+                var count = tick.Value >= long.MaxValue ? long.MaxValue : (long)Math.Max(0, tick.Value);
+                label.Text = TokenFormatter.Format(count, settings.Current.NumberStyle);
+                Canvas.SetTop(label, tick.LabelTop);
             }
             for (var i = 0; i < marks.Count; i++)
             {
-                marks[i].Button.Width = slot; marks[i].Button.Margin = new Thickness(i * slot, 0, 0, 0);
-                if (marks[i].Stack is { } stack)
-                {
-                    stack.Width = Math.Max(0, slot * .55);
-                    foreach (var segment in stack.Children.OfType<Border>()) segment.Height = height * (double)segment.Tag / top;
-                }
-                if (i % (snapshot.Range == AnalyticsRange.SevenDays ? 3 : 10) == 0)
-                {
-                    var date = Ui.Text(AnalyticsDateText.Format(marks[i].Day.Start, AnalyticsDateStyle.AxisDay), 11, "#A6A6AA");
-                    date.Margin = new Thickness(0); date.TextWrapping = TextWrapping.NoWrap;
-                    date.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-                    date.MaxWidth = width; date.TextTrimming = TextTrimming.CharacterEllipsis;
-                    var labelWidth = Math.Min(width, date.DesiredSize.Width);
-                    Canvas.SetLeft(date, Math.Clamp((i + .5) * slot - labelWidth / 2, 0, Math.Max(0, width - labelWidth)));
-                    xAxis.Children.Add(date);
-                }
+                marks[i].Button.Width = layout.Measurement.Slot;
+                marks[i].Button.Margin = new Thickness(layout.Days[i].Left, 0, 0, 0);
+                if (marks[i].Stack is not { } stack) continue;
+                stack.Width = layout.Measurement.BarWidth;
+                for (var j = 0; j < stack.Children.Count; j++)
+                    ((Border)stack.Children[j]).Height = layout.Cell(i, stack.Children.Count - j - 1);
             }
-            if (!line) return;
-            for (var index = 0; index < series.Count; index++)
+            foreach (var (day, label) in dates)
             {
-                var color = SettingsSeriesColor(index); var path = new Polyline { Stroke = color, StrokeThickness = 2 };
+                label.Text = AnalyticsDateText.Format(marks[day].Day.Start, AnalyticsDateStyle.AxisDay);
+                label.MaxWidth = double.PositiveInfinity;
+                label.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                label.MaxWidth = width;
+                var labelWidth = Math.Min(width, label.DesiredSize.Width);
+                Canvas.SetLeft(label, Math.Clamp(layout.Days[day].Center - labelWidth / 2, 0, Math.Max(0, width - labelWidth)));
+            }
+            for (var index = 0; index < polylines.Count; index++)
+            {
                 for (var i = 0; i < days.Length; i++)
                 {
-                    var x = (i + .5) * slot; var y = height * (1 - days[i].Series[index].Tokens / top);
-                    path.Points.Add(new Point(x, y));
-                    var symbol = SettingsSeriesSymbol(index, color);
-                    Canvas.SetLeft(symbol, x - 2); Canvas.SetTop(symbol, y - 2); plot.Children.Add(symbol);
+                    var x = layout.Days[i].Center; var y = layout.Cell(i, index);
+                    polylines[index].Points[i] = new Point(x, y);
+                    var symbol = symbols[index * days.Length + i];
+                    Canvas.SetLeft(symbol, x - 2); Canvas.SetTop(symbol, y - 2);
                 }
-                plot.Children.Add(path);
             }
         }
         plot.SizeChanged += (_, _) => Draw(); chart.Loaded += (_, _) => Draw();
