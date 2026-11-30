@@ -12,7 +12,7 @@
 
 계정 연결 범위는 공식 로그인·API 키·CodeRim 자체 저장소다. Ollama 키의 공백 교체 입력은 기존 키를 보존한다. Relay 복원 후 기기 ID가 SQLite 행과 다를 때는 기존 기록을 보존하고 재페어링을 요구한다. 예전 이름의 Mac 앱은 재실행 승인 후 기존 프로세스가 60초 안에 종료되지 않으면 대기를 중단한다. Windows의 네 경계 숫자는 부동소수점 값을 정확히 왕복하며, 실제 공개 설치본과 이전 .NET 소스 재빌드의 차이를 별도로 기록했다. [Ollama 키](MAC_OLLAMA_KEY.md) · [Mac 앱 이름 변경](verification/2026-11-30/macos-legacy-rename.json) · [Windows 숫자](WINDOWS_COMPANION_NUMBERS.md)
 
-제품 소스의 언어별 집계와 실제로 검증한 기능 범위는 별도로 추적한다. `5a4d5555`에서 Rust는 22,378줄로 집계 대상 121,349줄의 18.441%였다. 아래 기록은 해당 시점의 커밋과 시험 조건을 기준으로 읽는다. [집계 경로와 기준 수치](verification/2026-11-26/production-source-lines.json)
+제품 소스의 언어별 집계와 실제로 검증한 기능 범위는 별도로 추적한다. `36170a20`에서 Rust는 23,110줄로 집계 대상 122,599줄의 18.850%였다. 아래 기록은 해당 시점의 커밋과 시험 조건을 기준으로 읽는다. [집계 경로와 기준 수치](verification/2026-11-26/production-source-lines.json)
 
 ## First integrated candidate
 
