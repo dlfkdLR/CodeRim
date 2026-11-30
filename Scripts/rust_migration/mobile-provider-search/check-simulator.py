@@ -34,22 +34,33 @@ def main():
     parser.add_argument("--device", required=True, help="Available iPhone Simulator UDID")
     parser.add_argument("--out", type=Path, required=True, help="New directory for source and results")
     parser.add_argument("--candidate", default="HEAD")
+    parser.add_argument("--optimized", action="store_true",
+                        help="Measure Release code with the synthetic debug fixture, in reversed pairs")
     args = parser.parse_args()
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
-    for label, revision in [("previous", PREVIOUS), ("candidate", args.candidate), ("published", "v2.1.41")]:
+    builds = {"previous": PREVIOUS, "candidate": args.candidate, "published": "v2.1.41"}
+    order = ["candidate", "previous", "previous", "candidate"] if args.optimized else list(builds)
+    for index, label in enumerate(order, 1):
         destination = out / label
-        stage(revision, destination)
-        result = out / (label + ".xcresult")
+        if not destination.exists():
+            stage(builds[label], destination)
+        run = f"{index}-{label}"
+        result = out / (run + ".xcresult")
         command = [
             "xcodebuild", "test", "-project", "iOS/CodeRimMobile.xcodeproj", "-scheme", "CodeRimMobile",
             "-destination", "platform=iOS Simulator,id=" + args.device, "-parallel-testing-enabled", "NO",
             "-derivedDataPath", out / (label + "-build"), "-resultBundlePath", result,
             "-only-testing:CodeRimMobileUITests/ProviderSearchMeasurement",
         ]
-        with (out / (label + ".log")).open("w") as log:
+        if args.optimized:
+            # DEBUG supplies the existing synthetic relay; the optimized target and
+            # the application code under measurement otherwise use Release settings.
+            command.extend(["-configuration", "Release", "SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) DEBUG",
+                            "ENABLE_TESTABILITY=YES", "ARCHS=arm64", "ONLY_ACTIVE_ARCH=YES"])
+        with (out / (run + ".log")).open("w") as log:
             subprocess.run(command, cwd=destination, stdout=log, stderr=subprocess.STDOUT, check=True)
-        with (out / (label + "-metrics.json")).open("w") as metrics:
+        with (out / (run + "-metrics.json")).open("w") as metrics:
             subprocess.run(["xcrun", "xcresulttool", "get", "test-results", "metrics", "--path", result],
                            stdout=metrics, check=True)
 
