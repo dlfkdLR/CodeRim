@@ -25,9 +25,22 @@ internal static partial class NativeSmoke
                 JsonSerializer.Serialize(new { pid = process.Id, cwd = "Fixture", sessionId = id, startedAt = began.ToUnixTimeMilliseconds(), statusUpdatedAt = updated.ToUnixTimeMilliseconds(), tempo = state });
             var record = Path.Combine(root, "sessions", "one.json");
             File.WriteAllText(record, Registry("complete", start, now.AddDays(-2), "busy"));
-            File.WriteAllText(Path.Combine(root, "projects", "fixture", "complete.jsonl"),
+            var transcript = Path.Combine(root, "projects", "fixture", "complete.jsonl");
+            File.WriteAllText(transcript, string.Concat(Enumerable.Repeat("{\"type\":\"user\",\"note\":\"fixture\"}\n", 100)) +
+                JsonSerializer.Serialize(new { type = "ai-title", aiTitle = "Generated fixture" }) + "\n" +
                 JsonSerializer.Serialize(new { type = "assistant", timestamp = now.AddDays(-1), message = new { stop_reason = "end_turn" } }) + "\n");
             Require(ClaudeSessions.Read().Single().State == "idle", "Live Claude registry ignored the older explicit transcript completion");
+            Require(ClaudeSessions.Read().Single() is { Name: "Generated fixture", Detail: "Fixture" },
+                "The generated Claude transcript title did not reach the activity row");
+            File.AppendAllText(transcript, "{\"type\":\"custom-title\",\"customTitle\":\"  Renamed fixture");
+            Require(ClaudeSessions.Read().Single().Name == "Generated fixture", "An incomplete title replaced the activity row");
+            File.AppendAllText(transcript, "  \"}\n{\"type\":\"ai-title\",\"aiTitle\":\"Later fixture\"}\n");
+            Require(ClaudeSessions.Read().Single() is { Name: "Renamed fixture", Detail: "Fixture" },
+                "The complete custom Claude title did not take precedence");
+            File.AppendAllText(transcript, "{\"type\":\"custom-title\",\"customTitle\":\"\\ud800\"}\n");
+            Require(ClaudeSessions.Read().Single().Name == "Renamed fixture", "A malformed title hid the active session");
+            File.AppendAllText(transcript, "{\"type\":\"custom-title\",\"customTitle\":\"Recovered fixture\"}\n");
+            Require(ClaudeSessions.Read().Single().Name == "Recovered fixture", "The next valid title was lost");
             File.Delete(record);
             foreach (var reverse in new[] { false, true })
             {
