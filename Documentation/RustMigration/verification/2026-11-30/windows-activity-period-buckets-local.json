@@ -1,0 +1,259 @@
+{
+  "surface": "Windows WPF Usage > Activity. Hourly and daily total tokens, priced and excluded models, selected date and interval.",
+  "reference": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "69ef5059cdaa2f2f3f50da7ce0c6f8dbe2ff2a12",
+  "frozenProduct": "b0aacfab4715a79252552f69fded1bf50c33b6d9",
+  "integratedProduct": "ac4f71fc",
+  "retainedTests": "ab30f400",
+  "method": "For snapshot arrays between 512 and 1,000,000 rows and at least 512 in range, preserve chronological order, stable-sort only when required, then feed chronological bucket slices to the existing Rust model/tier table. The host retains local-calendar bounds, .NET decimal rates, and interactive selection. Smaller and enumerable inputs follow their existing path.",
+  "local": {
+    "platform": "macOS arm64 .NET 10.0, actual AnalyticsTimeline.Build/Nearest; fresh 6 valid on-disk SQLite merges and restored reads per executable",
+    "threeWay": {
+      "cases": 402,
+      "sourceRows": 597158,
+      "exceptions": 77,
+      "bucketCount": 5562,
+      "decimalBitArrays": 4309,
+      "selectionCount": 22248,
+      "mismatches": []
+    },
+    "rawNativeInterface": {
+      "chronological": {
+        "blocksAccepted": 175,
+        "events": 7550,
+        "methods": "An independent arbitrary-precision reference maps both positive and negative signed overflow to i64::MAX after each addition. Model/tier summaries and first/unknown/invalid flags are compared after every block. Input and surrounding canaries checked on every call."
+      },
+      "millionModels": "Demand-zeroed complete span, first/last mutated, middle unchanged, separate null/1,000,001 and block-129 cases rejected."
+    },
+    "rawInvalidInputsWithOutputsUnchanged": 35,
+    "retainedContractPrices": 1481,
+    "retainedContractTimelineStates": 266,
+    "repositoryTimelineTests": 9,
+    "releaseAndCandidateWpf": "Both isolated WPF programs compiled on Apple Silicon with 0 warnings and 0 errors. New synthetic fixture publishes 1,536 events, navigates Today / 7D / 30D and selects each interval. UI execution and pixel equality require the Windows runner."
+  },
+  "performance": {
+    "environment": "Same Apple Silicon Mac, release .NET Windows core on Darwin. Wall microseconds per projection, managed allocation bytes; no claim about whole UI or battery.",
+    "releasePreviousOptimized": {
+      "24-3-sorted": {
+        "public": {
+          "elapsedUs": 38.18,
+          "bytes": 31912
+        },
+        "prior": {
+          "elapsedUs": 34.125,
+          "bytes": 29800
+        },
+        "final": {
+          "elapsedUs": 32.708333333333336,
+          "bytes": 29800
+        }
+      },
+      "128-4-sorted": {
+        "public": {
+          "elapsedUs": 102.49333333333334,
+          "bytes": 84336
+        },
+        "prior": {
+          "elapsedUs": 98.115,
+          "bytes": 81296
+        },
+        "final": {
+          "elapsedUs": 97.2,
+          "bytes": 81296
+        }
+      },
+      "512-5-sorted": {
+        "public": {
+          "elapsedUs": 206.9633333333333,
+          "bytes": 142112
+        },
+        "prior": {
+          "elapsedUs": 181.01000000000002,
+          "bytes": 126944
+        },
+        "final": {
+          "elapsedUs": 99.22166666666666,
+          "bytes": 53440
+        }
+      },
+      "4096-6-sqlite": {
+        "public": {
+          "elapsedUs": 1187.5733333333333,
+          "bytes": 642064
+        },
+        "prior": {
+          "elapsedUs": 923.48,
+          "bytes": 507968
+        },
+        "final": {
+          "elapsedUs": 432.4866666666667,
+          "bytes": 82112
+        }
+      },
+      "16384-5-sorted": {
+        "public": {
+          "elapsedUs": 4046.4199999999996,
+          "bytes": 2013192
+        },
+        "prior": {
+          "elapsedUs": 3230.7599999999998,
+          "bytes": 1464032
+        },
+        "final": {
+          "elapsedUs": 1406.22,
+          "bytes": 180416
+        }
+      },
+      "4096-128-sorted": {
+        "public": {
+          "elapsedUs": 2187.6266666666666,
+          "bytes": 1446600
+        },
+        "prior": {
+          "elapsedUs": 1978.1466666666668,
+          "bytes": 1353528
+        },
+        "final": {
+          "elapsedUs": 1150.3666666666666,
+          "bytes": 741528
+        }
+      },
+      "4096-3-reverse": {
+        "public": {
+          "elapsedUs": 1101.2933333333335,
+          "bytes": 598352
+        },
+        "prior": {
+          "elapsedUs": 864.9133333333334,
+          "bytes": 416600
+        },
+        "final": {
+          "elapsedUs": 557.1866666666666,
+          "bytes": 212184
+        }
+      }
+    },
+    "alternativeAgainstFrozen": {
+      "24-3-sorted": {
+        "prior": {
+          "elapsedUs": 29.758333333333333,
+          "bytes": 29800
+        },
+        "sliced": {
+          "elapsedUs": 31.608333333333334,
+          "bytes": 31536
+        },
+        "frozen": {
+          "elapsedUs": 29.701666666666664,
+          "bytes": 29800
+        }
+      },
+      "128-4-sorted": {
+        "prior": {
+          "elapsedUs": 98.05833333333334,
+          "bytes": 81296
+        },
+        "sliced": {
+          "elapsedUs": 98.67833333333333,
+          "bytes": 77120
+        },
+        "frozen": {
+          "elapsedUs": 97.36166666666666,
+          "bytes": 81296
+        }
+      },
+      "512-5-sorted": {
+        "prior": {
+          "elapsedUs": 195.48833333333332,
+          "bytes": 126944
+        },
+        "sliced": {
+          "elapsedUs": 174.89666666666665,
+          "bytes": 97488
+        },
+        "frozen": {
+          "elapsedUs": 105.93166666666666,
+          "bytes": 53440
+        }
+      },
+      "4096-6-sqlite": {
+        "prior": {
+          "elapsedUs": 932.48,
+          "bytes": 507968
+        },
+        "sliced": {
+          "elapsedUs": 795.14,
+          "bytes": 270272
+        },
+        "frozen": {
+          "elapsedUs": 424.12,
+          "bytes": 82112
+        }
+      },
+      "16384-5-sorted": {
+        "prior": {
+          "elapsedUs": 3305.8199999999997,
+          "bytes": 1464032
+        },
+        "sliced": {
+          "elapsedUs": 2612.2400000000002,
+          "bytes": 518336
+        },
+        "frozen": {
+          "elapsedUs": 1452.8799999999999,
+          "bytes": 180416
+        }
+      },
+      "4096-128-sorted": {
+        "prior": {
+          "elapsedUs": 2014.3133333333333,
+          "bytes": 1353528
+        },
+        "sliced": {
+          "elapsedUs": 1953.7333333333333,
+          "bytes": 1115832
+        },
+        "frozen": {
+          "elapsedUs": 1175.3533333333332,
+          "bytes": 741528
+        }
+      },
+      "4096-3-reverse": {
+        "prior": {
+          "elapsedUs": 845.84,
+          "bytes": 416600
+        },
+        "sliced": {
+          "elapsedUs": 840.2333333333333,
+          "bytes": 326664
+        },
+        "frozen": {
+          "elapsedUs": 554.58,
+          "bytes": 212184
+        }
+      }
+    },
+    "alternative": "sliced: same chronology check and retained index ranges, managed bucket materialization and pricing. Prior and frozen cases use the actual production paths."
+  },
+  "developmentHarness": {
+    "run": "run-ea00fad209b14e3ca79d988cf46655ed",
+    "packet": "767dfbcca401444fb66f052a87d2676d327ca4e1816bbcf33d1902150792791f",
+    "decision": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "evidenceSha256": {
+    "independent.json": "baef99997bcf9228e672d3e478f8aa5f3231872924b281f43393d5e626f86b22",
+    "independent-abi.json": "d25bb7dee2a08de7b24d9589a404ff386040df260be23ca0857a1fee91dcd929",
+    "retained.json": "302fb0db80089cb31e4930c7610e37864bf58485ffadd4cd44a2b33fc345fd6f",
+    "cost-public-prior-final.json": "8ef974ccf091dc94a7953a21a82980d1461b61d9c76682422ae960fefc569de4",
+    "cost-prior-sliced-frozen.json": "536596e0388a1da3123e9b54910ae6ef3ead1cd39e08675ce9f7f14037b60216",
+    "source-public-build.log": "e8e46f87c3aef82c9d043a61951ef648671503b92ec59a83a54a52de2c2cebfe",
+    "source-candidate-build.log": "fc6d917baa6f55a62626846c380a35dd949487dbe787bcfa5e8d5b394953f9ef",
+    "dotnet-tests.log": "9bf36fbfe2aa5da34beebc2f9b8ffc5d041ab4b32ec9a096d25cd956cb4c8952",
+    "gate.json": "ed796c62a6165612d1b86ac34932a4c58bc2afd949d7837cb54fdcf575f8bcb3"
+  }
+}
