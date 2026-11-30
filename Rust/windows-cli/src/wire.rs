@@ -133,17 +133,26 @@ impl J {
     pub fn object(fields: impl IntoIterator<Item = (&'static str, J)>) -> Self {
         J::Obj(fields.into_iter().map(|(k, v)| (k.to_owned(), v)).collect())
     }
-    pub fn shape(&self, required: &[&str], optional: &[&str]) -> Option<()> {
-        let fields = self.obj()?;
-        if fields.len() > required.len() + optional.len()
-            || !fields
-                .iter()
-                .all(|(k, _)| required.contains(&k.as_str()) || optional.contains(&k.as_str()))
-            || !required.iter().all(|k| self.get(k).is_some())
-        {
-            return None;
-        }
-        Some(())
+    /// Ordinary extension fields are ignored by the typed snapshot reader.
+    /// Delegate case aliases, metadata names and duplicate-object handling.
+    pub fn fields(&self, primary: &[&str], other: &[&str]) -> Option<()> {
+        self.obj()?
+            .iter()
+            .all(|(key, _)| {
+                let name = key.as_str();
+                primary.contains(&name)
+                    || other.contains(&name)
+                    || (!name.is_empty()
+                        && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                        && !primary
+                            .iter()
+                            .chain(other)
+                            .any(|known| name.eq_ignore_ascii_case(known)))
+            })
+            .then_some(())
+    }
+    pub fn nullable(&self, key: &str) -> &J {
+        self.get(key).unwrap_or(&J::Null)
     }
     pub fn depth(&self) -> usize {
         match self {

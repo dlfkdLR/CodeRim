@@ -3,7 +3,7 @@ use crate::{date, wire::J};
 
 fn entry(row: &J, credits: bool) -> Option<J> {
     const COUNTS: [&str; 4] = ["inputTokens", "outputTokens", "reasoningTokens", "requests"];
-    row.shape(
+    row.fields(
         &["date"],
         &[
             "model",
@@ -54,7 +54,7 @@ pub fn history(raw: &J) -> Option<J> {
     if matches!(raw, J::Null) {
         return Some(J::Null);
     }
-    raw.shape(
+    raw.fields(
         &["currency", "historyDays", "historyLabel", "entries"],
         &["windowEnd", "allowCredits"],
     )?;

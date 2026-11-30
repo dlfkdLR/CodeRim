@@ -27,14 +27,14 @@ fn tokens(t: &J) -> Option<J> {
         "outputTokens",
         "cacheWriteInputTokens",
     ];
-    t.shape(
+    t.fields(
         &keys,
         &["isZero", "totalTokens", "isValid", "uncachedInputTokens"],
     )?;
-    let i = t.get(keys[0])?.int()?;
-    let c = t.get(keys[1])?.int()?;
-    let o = t.get(keys[2])?.int()?;
-    let w = opt_int(t.get(keys[3])?)?;
+    let i = t.get(keys[0]).unwrap_or(&J::Int(0)).int()?;
+    let c = t.get(keys[1]).unwrap_or(&J::Int(0)).int()?;
+    let o = t.get(keys[2]).unwrap_or(&J::Int(0)).int()?;
+    let w = opt_int(t.nullable(keys[3]))?;
     if i < 0 || c < 0 || o < 0 || c > i || w.is_some_and(|x| x < 0 || x > i - c) {
         return None;
     }
@@ -64,12 +64,12 @@ fn local(v: &J, period: &str, now: i64) -> Option<J> {
         "timeZoneIdentifier",
         "totals",
     ];
-    v.shape(&keys, &["stale"])?;
+    v.fields(&keys, &["stale"])?;
     if v.get("scope")?.s()? != "this-pc" {
         return None;
     }
     let mut state = v.get("state")?.s()?;
-    let updated = date::canonical(v.get("updatedAt")?)?;
+    let updated = date::canonical(v.nullable("updatedAt"))?;
     let asof = date::parse(v.get("periodsAsOf")?.s()?)?;
     let clock = asof.utc;
     let zone = v.get("timeZoneIdentifier")?.s()?;
@@ -125,10 +125,10 @@ fn window(v: &J) -> Option<J> {
         "unit",
         "displayValue",
     ];
-    v.shape(&keys, &["group", "accountLimitName", "remainingPercent"])?;
-    nonblank(v.get("id")?)?;
-    nonblank(v.get("name")?)?;
-    let raw = v.get("usedPercent")?;
+    v.fields(&keys, &["group", "accountLimitName", "remainingPercent"])?;
+    let id = nonblank(v.get("id")?)?;
+    let name = nonblank(v.get("name")?)?;
+    let raw = v.nullable("usedPercent");
     let percent = if matches!(raw, J::Null) {
         None
     } else {
@@ -138,22 +138,30 @@ fn window(v: &J) -> Option<J> {
         }
         Some(x)
     };
-    let reset = date::canonical(v.get("resetsAt")?)?;
-    let duration = i32::try_from(v.get("durationMinutes")?.int()?).ok()?;
+    let reset = date::canonical(v.nullable("resetsAt"))?;
+    let duration = i32::try_from(v.get("durationMinutes").unwrap_or(&J::Int(0)).int()?).ok()?;
     if duration < 0 {
         return None;
     }
     for k in ["usedCount", "remainingCount"] {
-        if opt_int(v.get(k)?)?.is_some_and(|n| n < 0) {
+        if opt_int(v.nullable(k))?.is_some_and(|n| n < 0) {
             return None;
         }
     }
     for k in ["unit", "displayValue"] {
-        opt_text(v.get(k)?)?;
+        opt_text(v.nullable(k))?;
     }
-    let mut out = J::object(keys.into_iter().map(|k| (k, v.get(k).unwrap().clone())));
-    out.put("usedPercent", percent.map_or(J::Null, J::Float))?;
-    out.put("resetsAt", reset)?;
+    let mut out = J::object([
+        ("id", J::text(id)),
+        ("name", J::text(name)),
+        ("usedPercent", percent.map_or(J::Null, J::Float)),
+        ("resetsAt", reset),
+        ("durationMinutes", J::Int(i64::from(duration))),
+        ("usedCount", v.nullable("usedCount").clone()),
+        ("remainingCount", v.nullable("remainingCount").clone()),
+        ("unit", v.nullable("unit").clone()),
+        ("displayValue", v.nullable("displayValue").clone()),
+    ]);
     for k in ["group", "accountLimitName"] {
         if let Some(value) = v.get(k) {
             opt_text(value)?;
@@ -179,7 +187,7 @@ fn account_metadata(account: &J) -> Option<()> {
     if matches!(account, J::Null) {
         return Some(());
     }
-    account.shape(&["source"], &["label", "region"])?;
+    account.fields(&["source"], &["label", "region"])?;
     for key in ["source", "label"] {
         match account.get(key) {
             None | Some(J::Null) if key == "label" => continue,
@@ -208,14 +216,17 @@ fn reading(v: &J, id: &str, now: i64) -> Option<J> {
         "plan",
         "costUsage",
     ];
-    v.shape(&keys, &["account", "headline"])?;
+    v.fields(&keys, &["account", "headline"])?;
     if v.get("id")?.s()? != id {
         return None;
     }
     if let Some(account) = v.get("account") {
         account_metadata(account)?;
     }
-    let mut state = v.get("state")?.s()?;
+    let mut state = match v.get("state") {
+        Some(value) => value.s()?,
+        None => "ready",
+    };
     if !matches!(
         state,
         "ready"
@@ -230,9 +241,9 @@ fn reading(v: &J, id: &str, now: i64) -> Option<J> {
     ) {
         return None;
     }
-    let ts = date::canonical(v.get("updatedAt")?)?;
+    let ts = date::canonical(v.nullable("updatedAt"))?;
     for k in ["message", "plan"] {
-        opt_text(v.get(k)?)?;
+        opt_text(v.nullable(k))?;
     }
     let items = v.get("windows")?.array()?;
     if items.len() > 512 {
@@ -285,9 +296,9 @@ fn reading(v: &J, id: &str, now: i64) -> Option<J> {
         ("state", J::text(state)),
         ("windows", J::Array(windows)),
         ("updatedAt", ts),
-        ("message", v.get("message")?.clone()),
-        ("plan", v.get("plan")?.clone()),
-        ("costUsage", crate::cost::history(v.get("costUsage")?)?),
+        ("message", v.nullable("message").clone()),
+        ("plan", v.nullable("plan").clone()),
+        ("costUsage", crate::cost::history(v.nullable("costUsage"))?),
         ("headline", head),
     ]))
 }
@@ -305,23 +316,7 @@ pub fn render(options: &Options, bytes: &[u8]) -> Option<Result<String, String>>
     if root.depth() > 63 {
         return None;
     }
-    // CompanionSnapshot has only these three CLR properties. Its typed reader
-    // ignores ordinary extension properties; their values do not enter output.
-    // Keep metadata, unusual names and case aliases with the compatibility reader.
-    const ROOT_FIELDS: [&str; 3] = ["schemaVersion", "generatedAt", "providers"];
-    for (name, _) in root.obj()? {
-        if ROOT_FIELDS.contains(&name.as_str()) {
-            continue;
-        }
-        if name.is_empty()
-            || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
-            || ROOT_FIELDS
-                .iter()
-                .any(|known| name.eq_ignore_ascii_case(known))
-        {
-            return None;
-        }
-    }
+    root.fields(&["schemaVersion", "generatedAt", "providers"], &[])?;
     if root.get("schemaVersion")?.int()? != 1 {
         return None;
     }
@@ -337,7 +332,7 @@ pub fn render(options: &Options, bytes: &[u8]) -> Option<Result<String, String>>
     let mut found = HashSet::new();
     let mut output = Vec::with_capacity(input.len());
     for p in input {
-        p.shape(
+        p.fields(
             &["id", "name", "enabled", "localUsage", "limits"],
             &["accountScope", "cachedLimits"],
         )?;
@@ -346,14 +341,14 @@ pub fn render(options: &Options, bytes: &[u8]) -> Option<Result<String, String>>
             return None;
         }
         let name = nonblank(p.get("name")?)?;
-        let enabled = p.get("enabled")?.boolean()?;
+        let enabled = p.get("enabled").unwrap_or(&J::Bool(false)).boolean()?;
         if let Some(scope) = p.get("accountScope") {
             opt_text(scope)?;
             if scope.s().is_some_and(|s| s.encode_utf16().count() > 128) {
                 return None;
             }
         }
-        let local = local(p.get("localUsage")?, &options.period, now)?;
+        let local = local(p.nullable("localUsage"), &options.period, now)?;
         let limits = reading(p.get("limits")?, id, now)?;
         if let Some(cache) = p.get("cachedLimits")
             && !matches!(cache, J::Null)
