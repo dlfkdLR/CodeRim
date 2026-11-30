@@ -67,6 +67,32 @@ private func validate(_ directory: URL) async throws -> [Capture] {
         precondition(value.tools.total > 0)
         for chart in [value.messages, value.tools, value.skills] { result.append(Capture(chart)) }
     }
+    // A loaded chart must follow source replacement, removal, task cancellation,
+    // and the reporting calendar even when the previous result is cached.
+    for (provider, folder, lines) in [(UsageProvider.codex, codex, text), (.claude, claude, event + "\n")] {
+        let file = folder.appendingPathComponent("second.jsonl")
+        let first = await scanner.snapshot(provider: provider, range: .sevenDays, now: fixed, calendar: calendar)
+        try lines.write(to: file, atomically: true, encoding: .utf8)
+        let added = await scanner.snapshot(provider: provider, range: .sevenDays, now: fixed, calendar: calendar)
+        precondition(added.tools.total == first.tools.total * 2)
+        let repeatRead = await scanner.snapshot(provider: provider, range: .sevenDays, now: fixed, calendar: calendar)
+        precondition(added == repeatRead)
+        let cancelled = await Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            return await scanner.snapshot(provider: provider, range: .sevenDays, now: fixed, calendar: calendar)
+        }.value
+        precondition(cancelled.tools.total == 0 && cancelled.traits.isEmpty)
+        try FileManager.default.removeItem(at: file)
+        let restored = await scanner.snapshot(provider: provider, range: .sevenDays, now: fixed, calendar: calendar)
+        precondition(restored == first)
+        var reporting = calendar
+        reporting.timeZone = TimeZone(identifier: "Asia/Kathmandu")!
+        let changed = await scanner.snapshot(provider: provider, range: .sevenDays, now: fixed, calendar: reporting)
+        precondition(changed.tools.days != restored.tools.days)
+        for value in [added, cancelled, restored, changed] {
+            for chart in [value.messages, value.tools, value.skills] { result.append(Capture(chart)) }
+        }
+    }
     return result
 }
 @inline(never) private func sum(_ value: ActivityChart) -> Int {
