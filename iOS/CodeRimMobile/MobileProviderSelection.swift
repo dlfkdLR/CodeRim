@@ -8,25 +8,27 @@ extension Array where Element == MobileProviderOption {
     func matchingProviderQuery(_ query: String) -> Self {
         guard !query.isEmpty, !isEmpty else { return self }
         #if CODERIM_RUST_MOBILE_FROM_SOURCE
-        // A restored query may contain NULs; preserve the Swift String search's
-        // handling of their UTF-16 boundaries on the current OS.
-        if !query.utf8.contains(0) {
-            var pairs = [String]()
-            pairs.reserveCapacity(count * 2)
-            for provider in self {
-                pairs.append(provider.name)
-                pairs.append(provider.id)
-            }
-            var valid = true
-            let indices = [Int](unsafeUninitializedCapacity: count) { buffer, written in
-                let result = cr_mobile_search_providers(pairs as CFArray, query as CFString,
-                                                        Locale.current as CFLocale, buffer.baseAddress, count)
-                valid = (0...count).contains(result)
-                written = valid ? result : 0
-            }
-            if valid { return indices.count == count ? self : indices.map { self[$0] } }
+        var pairs = [String]()
+        pairs.reserveCapacity(count * 2)
+        for provider in self {
+            pairs.append(provider.name)
+            pairs.append(provider.id)
         }
+        var valid = true
+        let indices = [Int](unsafeUninitializedCapacity: count) { buffer, written in
+            let result = cr_mobile_search_providers(pairs as CFArray, query as CFString,
+                                                    Locale.current as CFLocale, buffer.baseAddress, count)
+            valid = (0...count).contains(result)
+            written = valid ? result : 0
+        }
+        if valid { return indices.count == count ? self : indices.map { self[$0] } }
         #endif
+        // Restored search text can contain NUL. Ask Foundation for a Boolean
+        // directly so legacy archives also avoid converting its UTF-16 range.
+        if query.utf8.contains(0) {
+            return filter { ($0.name as NSString).localizedCaseInsensitiveContains(query)
+                || ($0.id as NSString).localizedCaseInsensitiveContains(query) }
+        }
         return filter { $0.name.localizedCaseInsensitiveContains(query) || $0.id.localizedCaseInsensitiveContains(query) }
     }
 }
