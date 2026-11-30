@@ -128,25 +128,47 @@ enum ProviderGlyph: String, Codable, Equatable, Hashable {
         }
     }
 
-    fileprivate var trace: (index: UInt8, contours: [[CGPoint]])? {
+    fileprivate var traceIndex: UInt8? {
         switch self {
-        case .claude: return (0, GlyphOutline.claude)
-        case .openai: return (1, GlyphOutline.openai)
-        case .third:  return nil
-        case .cursor: return (2, GlyphOutline.cursor)
-        case .antigravity: return (3, GlyphOutline.antigravity)
-        case .geminiSpark: return (4, GlyphOutline.gemini)
-        case .glm:    return (5, GlyphOutline.glm)
-        case .grok:   return (6, GlyphOutline.grok)
-        case .opencode: return (7, GlyphOutline.opencode)
-        case .commandcode: return (8, GlyphOutline.commandcode)
-        case .copilot: return (9, GlyphOutline.copilot)
-        case .ollama, .ollamaLocal: return (10, GlyphOutline.ollama)
-        default: return nil
+        case .claude: 0
+        case .openai: 1
+        case .cursor: 2
+        case .antigravity: 3
+        case .geminiSpark: 4
+        case .glm: 5
+        case .grok: 6
+        case .opencode: 7
+        case .commandcode: 8
+        case .copilot: 9
+        case .ollama, .ollamaLocal: 10
+        default: nil
         }
     }
 
-    var outline: [[CGPoint]] { trace?.contours ?? [] }
+    var outline: [[CGPoint]] {
+        #if CODERIM_RUST_ACCOUNTING
+        guard let index = traceIndex else { return [] }
+        return (0..<cr_glyph_contour_count(index)).map {
+            let contour = cr_glyph_contour(index, $0)
+            return Array(UnsafeBufferPointer(start: contour.points, count: contour.count))
+        }
+        #else
+        switch self {
+        case .claude: GlyphOutline.claude
+        case .openai: GlyphOutline.openai
+        case .cursor: GlyphOutline.cursor
+        case .antigravity: GlyphOutline.antigravity
+        case .geminiSpark: GlyphOutline.gemini
+        case .glm: GlyphOutline.glm
+        case .grok: GlyphOutline.grok
+        case .opencode: GlyphOutline.opencode
+        case .commandcode: GlyphOutline.commandcode
+        case .copilot: GlyphOutline.copilot
+        case .ollama, .ollamaLocal: GlyphOutline.ollama
+        default: []
+        }
+        #endif
+    }
 }
 
 /// A traced outline scaled into the view's bounds, filled even-odd so the
@@ -154,42 +176,28 @@ enum ProviderGlyph: String, Codable, Equatable, Hashable {
 struct GlyphShape: Shape {
     let glyph: ProviderGlyph
 
+    #if CODERIM_RUST_ACCOUNTING
     private struct Drawing {
-        let contours: [[CGPoint]]
+        let index: UInt8
         let rect: CGRect
 
-        // Let SwiftUI form its own path. Its coordinate representation can vary
-        // with the size and position of the drawing, including in the same OS.
+        // SwiftUI chooses the native coordinate representation for this rectangle.
         func path() -> Path {
             var path = Path()
-            for loop in contours {
-                guard let first = loop.first else { continue }
-                #if CODERIM_RUST_ACCOUNTING
-                let projected = [CGPoint](unsafeUninitializedCapacity: loop.count) { dest, count in
-                    let success = loop.withUnsafeBufferPointer {
-                        cr_project_glyph_points($0.baseAddress, dest.baseAddress, loop.count,
-                                                rect.minX, rect.minY, rect.width, rect.height)
-                    }
-                    count = success != 0 ? loop.count : 0
+            for i in 0..<cr_glyph_contour_count(index) {
+                let contour = cr_glyph_contour(index, i)
+                let projected = [CGPoint](unsafeUninitializedCapacity: contour.count) { buffer, count in
+                    let ok = cr_project_glyph_points(contour.points, buffer.baseAddress, contour.count,
+                                                     rect.minX, rect.minY, rect.width, rect.height)
+                    count = ok != 0 ? contour.count : 0
                 }
-                if !projected.isEmpty {
-                    path.addLines(projected)
-                    path.closeSubpath()
-                    continue
-                }
-                #endif
-                func point(_ p: CGPoint) -> CGPoint {
-                    CGPoint(x: rect.minX + p.x * rect.width, y: rect.minY + p.y * rect.height)
-                }
-                path.move(to: point(first))
-                for p in loop.dropFirst() { path.addLine(to: point(p)) }
+                path.addLines(projected)
                 path.closeSubpath()
             }
             return path
         }
     }
 
-    #if CODERIM_RUST_ACCOUNTING
     private final class StoredPath {
         let value: Path
         init(_ value: Path) { self.value = value }
@@ -197,11 +205,11 @@ struct GlyphShape: Shape {
     #endif
 
     func path(in rect: CGRect) -> Path {
-        guard let trace = glyph.trace else { return Path() }
-        let drawing = Drawing(contours: trace.contours, rect: rect)
         #if CODERIM_RUST_ACCOUNTING
+        guard let index = glyph.traceIndex else { return Path() }
+        let drawing = Drawing(index: index, rect: rect)
         let retained = withUnsafePointer(to: drawing) { source in
-            cr_provider_glyph(trace.index, rect.minX, rect.minY, rect.width, rect.height, source, { context in
+            cr_provider_glyph(index, rect.minX, rect.minY, rect.width, rect.height, source, { context in
                 guard let context else { return nil }
                 let value = context.assumingMemoryBound(to: Drawing.self).pointee.path()
                 return Unmanaged.passRetained(StoredPath(value)).toOpaque()
@@ -212,8 +220,20 @@ struct GlyphShape: Shape {
             })
         }
         if let retained { return Unmanaged<StoredPath>.fromOpaque(retained).takeRetainedValue().value }
-        #endif
         return drawing.path()
+        #else
+        var path = Path()
+        for loop in glyph.outline {
+            guard let first = loop.first else { continue }
+            func point(_ p: CGPoint) -> CGPoint {
+                CGPoint(x: rect.minX + p.x * rect.width, y: rect.minY + p.y * rect.height)
+            }
+            path.move(to: point(first))
+            for p in loop.dropFirst() { path.addLine(to: point(p)) }
+            path.closeSubpath()
+        }
+        return path
+        #endif
     }
 }
 
@@ -247,7 +267,7 @@ struct ProviderGlyphView: View {
                     .renderingMode(.template)
                     .resizable()
                     .scaledToFit()
-            } else if glyph.outline.isEmpty {
+            } else if glyph.traceIndex == nil {
                 Image(systemName: "square.dashed")
                     .resizable()
                     .scaledToFit()

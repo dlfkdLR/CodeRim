@@ -25,6 +25,7 @@ def main():
     parser.add_argument("--benchmark", type=Path)
     parser.add_argument("--diagnose", type=Path)
     args = parser.parse_args()
+    subprocess.run(["python3", HERE / "pack.py"], check=True)
     with tempfile.TemporaryDirectory(prefix="coderim-glyph-") as work:
         root = Path(work)
         results = {}

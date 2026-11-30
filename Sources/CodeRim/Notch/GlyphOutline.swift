@@ -13,6 +13,9 @@ import SwiftUI
 ///
 /// `cursor` is the exception and the better way: it is flattened from Cursor's
 /// own SVG rather than traced from a screenshot, so it is exact at any size.
+// The migration build links these coordinates from Rust. Regenerate its packed copy with
+// Scripts/rust_migration/glyph-render/pack.py --write after changing a traced mark.
+#if !CODERIM_RUST_ACCOUNTING
 enum GlyphOutline {
     static let claude: [[CGPoint]] = [
         [CGPoint(x: 0.2879, y: 0.0108), CGPoint(x: 0.2667, y: 0.0223), CGPoint(x: 0.2423, y: 0.0516), 
@@ -1352,3 +1355,4 @@ enum GlyphOutline {
         ],
     ]
 }
+#endif

@@ -6,6 +6,11 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* Built-in desktop artwork is immutable for the process lifetime. An unknown
+   glyph or contour returns zero or an empty span. */
+typedef struct { const CGPoint *points; size_t count; } CRGlyphContour;
+uint16_t cr_glyph_contour_count(uint8_t glyph);
+CRGlyphContour cr_glyph_contour(uint8_t glyph, uint16_t contour);
 /* Borrow separate 64-bit CGPoint buffers with count slots. On success the
    whole destination is initialized, with release-compatible arithmetic. */
 uint8_t cr_project_glyph_points(const CGPoint *points, CGPoint *output, size_t count,
