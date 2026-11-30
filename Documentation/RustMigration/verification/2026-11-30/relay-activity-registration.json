@@ -1,0 +1,707 @@
+{
+  "reference": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "f6f31a7585f72f5c54f438cab966c36ae6ee30c3",
+  "product": "fddfec4ef11e898d28c1f0a45c280e616a253436",
+  "qa": "2a64e471f314d9d63333c205bbd28976965858ee",
+  "scope": "Rust selects inputs, refusals, ordered storage/wake effects, manual display deadlines and token replacement cooldown for the incoming Live Activity lifecycle. The host validates HTTP, compares opaque tokens, preserves the original JSON fields and executes each effect against SQLite. Completed writes survive a later write failure in their original order.",
+  "routes": [
+    "POST /v1/activities/resume",
+    "POST /v1/activities",
+    "DELETE /v1/activities",
+    "POST /v1/push-to-start",
+    "DELETE /v1/push-to-start"
+  ],
+  "environment": {
+    "node": "v24.14.1",
+    "workerd": "1.20261123.1",
+    "miniflare": "5.20261123.1-beta",
+    "externalAPNsCalls": 0,
+    "physicalIPhoneOrHostedBilling": false
+  },
+  "node": {
+    "previous": 105,
+    "candidate": 105,
+    "fixture": "Tests/Fixtures/mobile-desktop-v2141.json"
+  },
+  "numeric": {
+    "cases": 1800,
+    "sha256": "6ce21b10b3360e26646572fa8e85f290f164f75fc636a441d39cde580fbf13ce"
+  },
+  "HTTPAndSQLite": {
+    "cases": 21,
+    "operations": 66,
+    "execution": {
+      "published": {
+        "observations": "77ab2d977b95374384fd9f779a729d5630a4ab537008d81ec6cdd84c9a835c14",
+        "rowCounts": "8454d9b2d23006fd01e32c9d5510dc4f4994c9afe9790ea098d36cab7c241d99",
+        "reads": 419,
+        "writes": 183
+      },
+      "previous": {
+        "observations": "77ab2d977b95374384fd9f779a729d5630a4ab537008d81ec6cdd84c9a835c14",
+        "rowCounts": "1d875ab2d271c24550753d6ceba2524d5926a17147203e86ec11444009793f3c",
+        "reads": 416,
+        "writes": 179
+      },
+      "candidate": {
+        "observations": "77ab2d977b95374384fd9f779a729d5630a4ab537008d81ec6cdd84c9a835c14",
+        "rowCounts": "1d875ab2d271c24550753d6ceba2524d5926a17147203e86ec11444009793f3c",
+        "reads": 416,
+        "writes": 179
+      }
+    },
+    "restarts": {
+      "public": {
+        "statesSHA256": "2c7b9dd3857459e2a71ce692ba2e2dd54fe1a00acd1474d8074221cf90820c22",
+        "activityRows": [
+          4,
+          4,
+          2
+        ],
+        "starterRows": [
+          1,
+          1,
+          1
+        ],
+        "outboundMockCalls": [
+          0,
+          4,
+          5
+        ]
+      },
+      "candidate": {
+        "statesSHA256": "2c7b9dd3857459e2a71ce692ba2e2dd54fe1a00acd1474d8074221cf90820c22",
+        "activityRows": [
+          4,
+          4,
+          2
+        ],
+        "starterRows": [
+          1,
+          1,
+          1
+        ],
+        "outboundMockCalls": [
+          0,
+          4,
+          5
+        ]
+      },
+      "upgrade": {
+        "statesSHA256": "2c7b9dd3857459e2a71ce692ba2e2dd54fe1a00acd1474d8074221cf90820c22",
+        "activityRows": [
+          4,
+          4,
+          2
+        ],
+        "starterRows": [
+          1,
+          1,
+          1
+        ],
+        "outboundMockCalls": [
+          0,
+          4,
+          5
+        ]
+      },
+      "rollback": {
+        "statesSHA256": "2c7b9dd3857459e2a71ce692ba2e2dd54fe1a00acd1474d8074221cf90820c22",
+        "activityRows": [
+          4,
+          4,
+          2
+        ],
+        "starterRows": [
+          1,
+          1,
+          1
+        ],
+        "outboundMockCalls": [
+          0,
+          4,
+          5
+        ]
+      }
+    },
+    "caseOutcomes": {
+      "manual and token handoff": {
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          409,
+          200,
+          200
+        ],
+        "savedAndEffectsSHA256": "73ce7cca6365e3e439996a6cdfa8fb49a2ed7d81a9e7edfe573dac49d51abc80"
+      },
+      "no push": {
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "savedAndEffectsSHA256": "6dcb0fe456eaf7d83bed8a2ec2c7bd889a28933db6e471f2986a092e5c13a841"
+      },
+      "constraints and isolation": {
+        "statuses": [
+          400,
+          400,
+          400,
+          200,
+          200,
+          200
+        ],
+        "savedAndEffectsSHA256": "308713d095e0cc05d92f0989fb85017479e56137fa18ba19896a559b4fad56de"
+      },
+      "late suppression": {
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "savedAndEffectsSHA256": "fb6eeb14f75e69027779a1bd3beba459504512cb487c091c2ef6a70ca39f99d2"
+      },
+      "re-registration while full": {
+        "statuses": [
+          429,
+          409,
+          200
+        ],
+        "savedAndEffectsSHA256": "c2151739d1321ec9907c0733b246c0cf358f729f51d72236d1f2089005b3ffe8"
+      },
+      "missing created dates and legacy fields": {
+        "statuses": [
+          200,
+          200,
+          200,
+          200
+        ],
+        "savedAndEffectsSHA256": "f384e33857aa1a9bf7a1c081f165989ca89a970f680ad458fb0599067de79524"
+      },
+      "deadline reached": {
+        "statuses": [
+          200,
+          200,
+          200
+        ],
+        "savedAndEffectsSHA256": "3deaf123b0560d61f4bc01cd7ad83def33edd68b0ccc86975053004817b5dd31"
+      },
+      "legacy booleans": {
+        "statuses": [
+          200,
+          200,
+          200,
+          200
+        ],
+        "savedAndEffectsSHA256": "3fac75658fe606fa2500983af9c23de0f4830b0d3a95eae266c9848767742d4c"
+      },
+      "malformed unrelated saved activity": {
+        "statuses": [
+          500,
+          500,
+          500
+        ],
+        "savedAndEffectsSHA256": "25b5dbbbdf3055c3718670aed5c9673611b8bf5b4faf4cf4ca495d378d433764"
+      },
+      "malformed unrelated saved starter": {
+        "statuses": [
+          500,
+          200,
+          200
+        ],
+        "savedAndEffectsSHA256": "1674120eab8888d231a24b99648f82b4b095d380f3cb828c7c10e0ad3969ed03"
+      },
+      "null owned data": {
+        "statuses": [
+          500,
+          500,
+          500
+        ],
+        "savedAndEffectsSHA256": "2690012b31e10ddbf1f34c2d831c9920d25c0e380f2f486baeb349e6911d3868"
+      },
+      "SQL failure initial starter": {
+        "statuses": [
+          500,
+          200
+        ],
+        "savedAndEffectsSHA256": "1a6d36b1380a4dfcc84dbea6f5c35c051e741c5a78ff919f6b462e2efb013d6a"
+      },
+      "SQL failure resume second row": {
+        "statuses": [
+          500,
+          200
+        ],
+        "savedAndEffectsSHA256": "89931c97fd9a84709d7fba859ab360b84b02b2c74f94c9025034a6f69eb51d5c"
+      },
+      "SQL failure stop initial starter": {
+        "statuses": [
+          500,
+          200
+        ],
+        "savedAndEffectsSHA256": "635e7dfd79518650d705b28c8cc449b1bc3c0ab51ed5b6be2ca29ceb5cb5bbc5"
+      },
+      "SQL failure stop second ending": {
+        "statuses": [
+          500,
+          200
+        ],
+        "savedAndEffectsSHA256": "8b50ec936175b76ceb7385c81022a25cffc6a3d38a3f40541dce163144b55b96"
+      },
+      "SQL failure register second ending": {
+        "statuses": [
+          500,
+          200
+        ],
+        "savedAndEffectsSHA256": "f7db9d98eae65ec3c6f2784dd2149611401254c376a6b63ddc432ce143a51ab2"
+      },
+      "SQL failure register selected row": {
+        "statuses": [
+          500,
+          200
+        ],
+        "savedAndEffectsSHA256": "8c422bd596fb5a885db60589d8d10115db10618a0e1ac1f8f271c4871fdae8ba"
+      },
+      "SQL failure clear pending manual after registration": {
+        "statuses": [
+          500,
+          200
+        ],
+        "savedAndEffectsSHA256": "11904f639cbcc1ebfbdfcabd0b3cfa7db4fe60405b0e666454be0188e0bdbd97"
+      },
+      "SQL failure replace starter": {
+        "statuses": [
+          500,
+          200
+        ],
+        "savedAndEffectsSHA256": "e13330d18bb16299ee804d70bdd986f99ebd158981d0da11070ba09ae24afe16"
+      },
+      "concurrent same iPhone": {
+        "statuses": [
+          200
+        ],
+        "savedAndEffectsSHA256": "418ddd82b0dc4201ad6a37f0e7ca67be7d43ce1cb25b3550fd3f7aa7da3e58e2"
+      },
+      "concurrent two iPhones": {
+        "statuses": [
+          200
+        ],
+        "savedAndEffectsSHA256": "3c04be495dd5586067fa6cfc405faccf9ecb26789aa34806b1d8d00aafbfa3ec"
+      }
+    },
+    "individualHTTPCommandsPerVersion": 68,
+    "observedOperationStates": 66,
+    "concurrentPairs": 2,
+    "SQLConstraintFailureAndRetryCases": 8,
+    "recovery": "Four migration/rollback sequences of three real workerd processes with integrity-checked disk reads after each stop. Compared raw activity and starter rows, mock push payloads, failures, eventual successful sends and alarm deadlines."
+  },
+  "independent": {
+    "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+    "candidate": "fddfec4ef11e898d28c1f0a45c280e616a253436",
+    "node": "v24.14.1",
+    "wasmSHA256": "9f19cbf5da285337b691aa39eec86dadb7d67bb60bb410852e9a5444097a0b6c",
+    "publicCandidateObservationsSHA256": "7566f84cf1ba05722cd9c03863a5eef437fc67369c31cd8f7660c51e3d2eb0cb",
+    "observations": {
+      "cases": 210,
+      "commands": 521,
+      "rowsObserved": 11291,
+      "rawSnapshots": 1361,
+      "actualFreshSQLiteReconnects": 420,
+      "scheduledCallbacks": 226,
+      "positiveNextAlarms": 630,
+      "recoveredPushes": 2472,
+      "writeFailures": 19,
+      "readFailures": 24,
+      "unauthorized": 6,
+      "errors": {
+        "0": 43,
+        "400": 36,
+        "401": 4,
+        "403": 2,
+        "409": 24,
+        "429": 5
+      },
+      "perGroup": {
+        "capacity-and-ending": 24,
+        "restored-manual": 36,
+        "rotate-and-revoke": 16,
+        "resume-stop": 4,
+        "validation": 50,
+        "restored-created": 5,
+        "partial-write-and-restart": 36,
+        "read-failure-order": 36,
+        "authentication": 3
+      }
+    },
+    "wasmCalls": {
+      "registration_inputs": 515,
+      "registration_effects": 403,
+      "registration_inherit_manual": 97,
+      "registration_manual_until": 91,
+      "registration_start_retry": 26
+    },
+    "limitExamples": {
+      "0/false/x0": {
+        "ok": true
+      },
+      "0/false/new": {
+        "ok": true
+      },
+      "0/true/x0": {
+        "ok": true
+      },
+      "0/true/new": {
+        "ok": true
+      },
+      "1/false/x0": {
+        "ok": true
+      },
+      "1/false/new": {
+        "ok": true
+      },
+      "1/true/x0": [
+        409,
+        "activity_ended"
+      ],
+      "1/true/new": {
+        "ok": true
+      },
+      "14/false/x0": {
+        "ok": true
+      },
+      "14/false/new": {
+        "ok": true
+      },
+      "14/true/x0": [
+        409,
+        "activity_ended"
+      ],
+      "14/true/new": {
+        "ok": true
+      },
+      "15/false/x0": {
+        "ok": true
+      },
+      "15/false/new": {
+        "ok": true
+      },
+      "15/true/x0": [
+        409,
+        "activity_ended"
+      ],
+      "15/true/new": {
+        "ok": true
+      },
+      "16/false/x0": {
+        "ok": true
+      },
+      "16/false/new": [
+        429,
+        "activity_limit"
+      ],
+      "16/true/x0": [
+        409,
+        "activity_ended"
+      ],
+      "16/true/new": [
+        429,
+        "activity_limit"
+      ],
+      "17/false/x0": {
+        "ok": true
+      },
+      "17/false/new": [
+        429,
+        "activity_limit"
+      ],
+      "17/true/x0": [
+        409,
+        "activity_ended"
+      ],
+      "17/true/new": [
+        429,
+        "activity_limit"
+      ]
+    },
+    "exercised": "Real production Relay.dispatch and Store on two independently constructed SQLite files per case. Reopen same file using new Store, Relay and alarmScheduler. Three unthrottled production alarms with synthetic 503 push delivery compare raw activity and starter JSON, ordered attempted writes, call rejects, queued owner wake count, retry pushes/payloads and earliest durable alarm deadlines. Worker default Wasm registration, delivery, sessions and budget adapters are mounted. No external network or personal credentials.",
+    "packetDigest": "bc4d59b7615f6ebd37d3a59975559c20c070ab2d56f7233c2811f1b313524baa",
+    "packetFileSha256": "5160b3cb6dacfce0e8110ee6cf05fc1a1a9d2e340726051d89465309d417c597",
+    "bitSensitive": {
+      "checks": 30758,
+      "negativeZero": 1201,
+      "positiveZero": 2107
+    },
+    "reproducibleWasmBuild": "node MobileRelay/migration/build.mjs --check (repo-selected toolchain) passed.",
+    "receiptSHA256": "92fb794295317c40b15e9a64157ebb92758d06811e627acc1fa84ed7354c62f3"
+  },
+  "outgoingRegression": {
+    "cases": 54,
+    "observablesSHA256": "18981a1414e9634779ff0c30ed57aad26a1b250b12084c1f9418bd8135b27789",
+    "note": "Separate existing delivery suite on the initial registration product. The final signed-zero change was followed by the full registration lifecycle and mock delivery tests."
+  },
+  "requestCost": {
+    "method": "Seven alternating pairs following one warmup. Each sample sends 32 real authenticated HTTP requests and settles background work. CPU and wall are milliseconds per complete request, or total for the 750ms idle interval; SQLite reads/writes are totals per sample. Wall includes the local client. Idle includes the final lightweight metrics fetch.",
+    "samples": {
+      "starterSame": {
+        "pairs": 7,
+        "higherCandidateCpuPairs": 4,
+        "previous": {
+          "cpuMs": 0.38128,
+          "wallMs": 0.72307,
+          "reads": 65.0,
+          "writes": 2.0,
+          "footprintBytes": 51922192.0
+        },
+        "candidate": {
+          "cpuMs": 0.40212,
+          "wallMs": 0.73744,
+          "reads": 65.0,
+          "writes": 2.0,
+          "footprintBytes": 51987776.0
+        }
+      },
+      "starterRotation": {
+        "pairs": 7,
+        "higherCandidateCpuPairs": 4,
+        "previous": {
+          "cpuMs": 0.54249,
+          "wallMs": 0.7883,
+          "reads": 353.0,
+          "writes": 34.0,
+          "footprintBytes": 59458856.0
+        },
+        "candidate": {
+          "cpuMs": 0.52892,
+          "wallMs": 0.77485,
+          "reads": 353.0,
+          "writes": 34.0,
+          "footprintBytes": 60130648.0
+        }
+      },
+      "activityRotation": {
+        "pairs": 7,
+        "higherCandidateCpuPairs": 4,
+        "previous": {
+          "cpuMs": 0.42804,
+          "wallMs": 0.66479,
+          "reads": 388.0,
+          "writes": 36.0,
+          "footprintBytes": 64062760.0
+        },
+        "candidate": {
+          "cpuMs": 0.44411,
+          "wallMs": 0.65481,
+          "reads": 388.0,
+          "writes": 36.0,
+          "footprintBytes": 64652632.0
+        }
+      },
+      "resumeOne": {
+        "pairs": 7,
+        "higherCandidateCpuPairs": 4,
+        "previous": {
+          "cpuMs": 0.35417,
+          "wallMs": 0.59384,
+          "reads": 161.0,
+          "writes": 72.0,
+          "footprintBytes": 68519208.0
+        },
+        "candidate": {
+          "cpuMs": 0.30443,
+          "wallMs": 0.50472,
+          "reads": 161.0,
+          "writes": 72.0,
+          "footprintBytes": 72222040.0
+        }
+      },
+      "resumeMany": {
+        "pairs": 7,
+        "higherCandidateCpuPairs": 5,
+        "previous": {
+          "cpuMs": 0.37506,
+          "wallMs": 0.55125,
+          "reads": 878.0,
+          "writes": 450.0,
+          "footprintBytes": 72795432.0
+        },
+        "candidate": {
+          "cpuMs": 0.38835,
+          "wallMs": 0.58865,
+          "reads": 878.0,
+          "writes": 450.0,
+          "footprintBytes": 76481880.0
+        }
+      },
+      "noPush": {
+        "pairs": 7,
+        "higherCandidateCpuPairs": 4,
+        "previous": {
+          "cpuMs": 0.28113,
+          "wallMs": 0.46925,
+          "reads": 33.0,
+          "writes": 2.0,
+          "footprintBytes": 83133760.0
+        },
+        "candidate": {
+          "cpuMs": 0.24873,
+          "wallMs": 0.42805,
+          "reads": 33.0,
+          "writes": 2.0,
+          "footprintBytes": 86803800.0
+        }
+      },
+      "idle": {
+        "pairs": 7,
+        "higherCandidateCpuPairs": 3,
+        "previous": {
+          "cpuMs": 0.55237,
+          "wallMs": 753.43558,
+          "reads": 0.0,
+          "writes": 0.0,
+          "footprintBytes": 84313408.0
+        },
+        "candidate": {
+          "cpuMs": 0.51754,
+          "wallMs": 753.46183,
+          "reads": 0.0,
+          "writes": 0.0,
+          "footprintBytes": 88098136.0
+        }
+      }
+    }
+  },
+  "withinWorker": {
+    "method": "Two fresh runtime pairs created in opposite orders, with seven alternating pairs after warmup in each. Each sample runs 96 complete Worker.fetch requests inside workerd. CPU and wall are microseconds per request, reads/writes per batch. The unmodified health handler is a control.",
+    "samples": {
+      "health": {
+        "pairs": 14,
+        "higherCandidateCpuPairs": 6,
+        "previous": {
+          "cpuUs": 28.45269,
+          "wallUs": 35.80881,
+          "reads": 4.0,
+          "writes": 8.0
+        },
+        "candidate": {
+          "cpuUs": 27.85091,
+          "wallUs": 32.61805,
+          "reads": 4.0,
+          "writes": 8.0
+        }
+      },
+      "rotation": {
+        "pairs": 14,
+        "higherCandidateCpuPairs": 8,
+        "previous": {
+          "cpuUs": 131.83594,
+          "wallUs": 144.75521,
+          "reads": 1061.0,
+          "writes": 106.0
+        },
+        "candidate": {
+          "cpuUs": 139.05903,
+          "wallUs": 150.00412,
+          "reads": 1061.0,
+          "writes": 106.0
+        }
+      },
+      "same": {
+        "pairs": 14,
+        "higherCandidateCpuPairs": 8,
+        "previous": {
+          "cpuUs": 52.33116,
+          "wallUs": 57.8533,
+          "reads": 196.0,
+          "writes": 8.0
+        },
+        "candidate": {
+          "cpuUs": 52.78385,
+          "wallUs": 59.34657,
+          "reads": 196.0,
+          "writes": 8.0
+        }
+      }
+    }
+  },
+  "initialTrial": {
+    "note": "The first candidate showed higher starter rotation CPU in all seven external HTTP pairs. The two-order check inside workerd did not reproduce that direction. Final measurements above are on the corrected signed-zero module.",
+    "externalRotation": {
+      "pairs": 7,
+      "higherCandidateCpuPairs": 7,
+      "previous": {
+        "cpuMs": 0.39362,
+        "wallMs": 0.60986,
+        "reads": 353.0,
+        "writes": 34.0,
+        "footprintBytes": 58836264.0
+      },
+      "candidate": {
+        "cpuMs": 0.46739,
+        "wallMs": 0.72755,
+        "reads": 353.0,
+        "writes": 34.0,
+        "footprintBytes": 58803496.0
+      }
+    },
+    "insideWorkerRotation": {
+      "pairs": 14,
+      "higherCandidateCpuPairs": 5,
+      "previous": {
+        "cpuUs": 129.91168,
+        "wallUs": 138.10134,
+        "reads": 1061.0,
+        "writes": 106.0
+      },
+      "candidate": {
+        "cpuUs": 128.30707,
+        "wallUs": 134.50673,
+        "reads": 1061.0,
+        "writes": 106.0
+      }
+    }
+  },
+  "interpretation": "Database work and behavior matched. Whole-request CPU varied by workload and trial. Global speed and maintainability improvement are unproven. The fallback and effect adapter add source code.",
+  "bundle": {
+    "previousKiB": 101.58,
+    "candidateKiB": 105.81,
+    "previousGzipKiB": 28.33,
+    "candidateGzipKiB": 29.66,
+    "previousWasmBytes": 8503,
+    "candidateWasmBytes": 8975
+  },
+  "formalHarness": {
+    "verdict": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ],
+    "packetDigest": "bc4d59b7615f6ebd37d3a59975559c20c070ab2d56f7233c2811f1b313524baa",
+    "note": "The full root snapshot retains the shared desktop fixture. Its adapter cannot invoke the nested MobileRelay npm script. Project tests and independent review were separate. No human import attestation was entered."
+  },
+  "evidenceSHA256": {
+    "product-complete.patch": "8ae6af09a0526120a55db430b98cf6f1f3d39572a66ff4cc6d3a54537fd34961",
+    "packet-signed.json": "5160b3cb6dacfce0e8110ee6cf05fc1a1a9d2e340726051d89465309d417c597",
+    "independent-signed.json": "92fb794295317c40b15e9a64157ebb92758d06811e627acc1fa84ed7354c62f3",
+    "node-previous.log": "2b60626043cc67c61a4be482f9a7e4b839e3c20c2b22c14016a7c398389e62b4",
+    "node-frozen.log": "fdd8be17ebea28facb6b3f5ee66af999419593db9251856e8d238b58aaef9058",
+    "deadline.json": "860969758b2a028e9882846b79bd348d39bcffb40049157f588cdffad86d1e30",
+    "own-workerd-final.json": "3aaf68430f64ef13e2f7851ca26e2db44135e28c9eda53628fcd2959a2cf6061",
+    "outgoing.json": "9e23282df9a9a014941ca775c9d99d2b8c574ad95471e414f3d8cea7454fbcce",
+    "profile.json": "2329aa11450fc1a28cea9bec84f8fd07764fe3fded9da192574c01560ae98d7b",
+    "burst.json": "1035e8783594f77062ccb85272e133cd13095b5592fbb63f1022b2ab615fccf2",
+    "profile-final.json": "b404e67a986c650df79cb0675019832343546196debd9200f0c444fc9ed92417",
+    "burst-final.json": "79945764cf270d615691e486aa9942f335fb2d5b7dee3679a4c4bd914e31cf27",
+    "previous-bundle.log": "d25ed506c8246731cdb56635832a41ca4ae5362141836bb0bc4101bddb047236",
+    "candidate-bundle-final.log": "e7f0eb0dc9f8066cf6a7c547925b869b1ae29e03ee1d76ce37abb7fb7db45c06",
+    "gate.json": "d416ed37b4c06bf05256a122035c1d2da0cf98dc4d22e0d267ebee846256153b"
+  }
+}
