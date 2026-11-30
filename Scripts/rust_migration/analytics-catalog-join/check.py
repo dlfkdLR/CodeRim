@@ -87,6 +87,32 @@ def main():
                         raise RuntimeError("Concurrent catalog requests changed retained results")
                 count += len(frames) * 6
             count += len(frames)
+        # Current databases use keyed project digests. A project with an official saved
+        # name must keep it even if its chat catalog advertises another name.
+        project_id = hashlib.sha256(b"named project").hexdigest()
+        generic_id = hashlib.sha256(b"unresolved project").hexdigest()
+        with sqlite3.connect(root / "usage.sqlite") as db:
+            db.execute("UPDATE usage_events SET project_path=CASE project_path WHEN 'p0' THEN ? ELSE ? END",
+                       (project_id, generic_id))
+            db.execute("""INSERT INTO session_metadata(session_id,project_id,project_name,updated_at)
+                          SELECT DISTINCT session_id,project_path,'Saved project',? FROM usage_events
+                          WHERE project_path=?""", (END, project_id))
+        for generic_name in [True, False]:
+            if not generic_name:
+                with sqlite3.connect(root / "usage.sqlite") as db:
+                    db.execute("""INSERT OR REPLACE INTO session_metadata(session_id,project_id,project_name,updated_at)
+                                  SELECT DISTINCT session_id,project_path,'Second saved project',? FROM usage_events
+                                  WHERE project_path=?""", (END, generic_id))
+            results = [subprocess.check_output([exe, root, "read"], env=environment) for exe in candidates]
+            if results[0] != results[1]:
+                raise RuntimeError("Collector changed a stored project title or its session memberships")
+            frames = [json.loads(line) for line in results[0].splitlines()]
+            names = dict(frames[0]["projects"])
+            if names[project_id] != "Saved project" or names[generic_id] in ("", "Unknown Project"):
+                raise RuntimeError("The named and catalog-enriched projects were not exercised")
+            if not generic_name and names[generic_id] != "Second saved project":
+                raise RuntimeError("The second saved name was replaced")
+            count += len(frames)
         print(f"{args.arch}: {count} released and candidate collector outputs matched")
 
 
