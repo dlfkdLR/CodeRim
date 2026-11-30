@@ -1,14 +1,14 @@
+import { activityCommand, registerActivity, START_COOLDOWN, START_RETRY } from './activity-registration.mjs';
 import { digest, secret, sealPairingGrant, openPairingGrant } from './crypto.mjs';
 import { HTTPError, requireValue, preferences, sanitizeSnapshot, activityPayload, desktopState, navigate, selectProvider, selectDevice,
   deviceLabel, eligibleProviders, ONLINE_WINDOW, READING_AGE } from './model.mjs';
 
 export { FREE_DAILY } from './budget.mjs';
 import { FREE_DAILY, RelayBudget, relayClock } from './budget.mjs';
-import { ACTIVITY_LIFETIME, BEGIN_IDLE, CLEAR_IDLE, CLEAR_CONTENT, END, REMOVE, RETRY,
+import { BEGIN_IDLE, CLEAR_IDLE, CLEAR_CONTENT, END, REMOVE, RETRY,
   jsActivityDelivery, refusedUpdateToken } from './activity-delivery.mjs';
 export const HEARTBEAT = { normal: 300, busy: 600, critical: 1800 };
-const START_COOLDOWN = 300, START_RETRY = 60;
-const MAX_ACTIVITIES_PER_PHONE = 16;
+
 
 function sameSnapshot(previous, next) {
   if (!previous) return false;
@@ -347,79 +347,8 @@ export class Relay {
       if (plan & REPORT_TICK) this.later(() => this.tick(session.owner));
       return { ok: true, interval, notice: this.notice() };
     }
-    if (method === 'POST' && path === '/v1/activities/resume') {
-      if (this.pushConfigured) {
-        // "Show now" is an explicit, bounded usage glance. Keep it visible through idle time;
-        // automatic task activities still end shortly after work stops.
-        const until = now + ACTIVITY_LIFETIME - 360;
-        const starter = store.starter(session.hash) ?? { session: session.hash, owner: session.owner, data: {} };
-        delete starter.data.suppressed;
-        starter.data.manualUntil = until;
-        store.saveStarter(starter);
-        for (const activity of store.activities(session.owner).filter(a => a.session === session.hash && !a.data.ending)) {
-          activity.data.manualUntil = Math.min(until, activity.data.createdAt + ACTIVITY_LIFETIME - 360);
-          delete activity.data.idleSince;
-          store.saveActivity(activity);
-        }
-      }
-      return { ok: true };
-    }
-    if (method === 'POST' && path === '/v1/activities') {
-      if (!this.pushConfigured) return { ok: true };
-      requireValue(typeof body.activityID === 'string' && /^[a-zA-Z0-9-]{1,128}$/.test(body.activityID));
-      requireValue(typeof body.pushToken === 'string' && /^[a-f0-9]{64,512}$/.test(body.pushToken));
-      const id = `${session.hash}:${body.activityID}`;
-      const activities = store.activities(session.owner).filter(a => a.session === session.hash);
-      const existing = activities.find(a => a.id === id);
-      const starter = store.starter(session.hash);
-      const suppressed = Boolean(starter?.data.suppressed);
-      if (existing?.data.ending) throw new HTTPError(409, 'activity_ended');
-      // Keep every pending end delivery, but bound the retry work a phone can retain.
-      if (!existing && activities.length >= MAX_ACTIVITIES_PER_PHONE) throw new HTTPError(429, 'activity_limit');
-      // One Live Activity per iPhone. Token rotation keeps the original lifetime.
-      this.endActivities(activities.filter(a => a.id !== id && !a.data.ending));
-      store.saveActivity({ id, owner: session.owner, session: session.hash,
-        data: { ...existing?.data, token: body.pushToken, createdAt: existing?.data.createdAt ?? now, sentAt: existing?.data.sentAt ?? 0,
-          sentKey: existing?.data.sentKey ?? '', ending: suppressed, needsPush: true,
-          manualUntil: existing?.data.manualUntil ?? (starter?.data.manualUntil > now ? starter.data.manualUntil : undefined) } });
-      if (starter?.data.manualUntil) { delete starter.data.manualUntil; store.saveStarter(starter); }
-      this.later(() => this.tick(session.owner));
-      return { ok: true };
-    }
-    if (method === 'DELETE' && path === '/v1/activities') {
-      // Stop can arrive before ActivityKit has supplied its first push-to-start token.
-      const starter = store.starters(session.owner).find(s => s.session === session.hash)
-        ?? { session: session.hash, owner: session.owner, data: {} };
-      if (this.pushConfigured) {
-        delete starter.data.manualUntil;
-        starter.data.suppressed = true;
-        store.saveStarter(starter);
-      }
-      this.endActivities(store.activities(session.owner).filter(a => a.session === session.hash && !a.data.ending));
-      this.later(() => this.tick(session.owner));
-      return { ok: true };
-    }
-    // iOS 17.2+: lets the relay start the Island itself when a task begins.
-    if (method === 'POST' && path === '/v1/push-to-start') {
-      // Accepted but not stored while there is no push key, so no row writes are spent on it.
-      if (!this.pushConfigured) return { ok: true };
-      requireValue(typeof body.pushToken === 'string' && /^[a-f0-9]{64,512}$/.test(body.pushToken));
-      const existing = store.starter(session.hash);
-      if (existing?.data.token !== body.pushToken) {
-        // A new token has not been tried yet: it may start an Island within START_RETRY even if the old
-        // token's attempt began the cooldown, and a pass runs now so it is tried (or scheduled) without
-        // waiting for new content from a computer.
-        const startedAt = existing?.data.startedAt === undefined ? undefined
-          : Math.min(existing.data.startedAt, now - START_COOLDOWN + START_RETRY);
-        store.saveStarter({ session: session.hash, owner: session.owner, data: { ...existing?.data, token: body.pushToken, startedAt } });
-        this.later(() => this.tick(session.owner));
-      }
-      return { ok: true };
-    }
-    if (method === 'DELETE' && path === '/v1/push-to-start') {
-      store.run('DELETE FROM starters WHERE session=?', session.hash);
-      return { ok: true };
-    }
+    const command = activityCommand(method, path);
+    if (command) return registerActivity(this, command, session, body, now);
     throw new HTTPError(404, 'not_found');
   }
 

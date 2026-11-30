@@ -2,6 +2,7 @@
 //! provider list. Session titles, provider names and credentials never enter Wasm.
 #![no_std]
 mod activity_delivery;
+mod activity_registration;
 mod budget;
 mod catalog;
 mod device_report;
