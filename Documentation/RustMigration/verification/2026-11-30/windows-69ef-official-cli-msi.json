@@ -1,0 +1,389 @@
+{
+  "commit": "69ef5059cdaa2f2f3f50da7ce0c6f8dbe2ff2a12",
+  "run": 46398755958,
+  "actions": "https://github.com/dlfkdLR/CodeRim/actions/runs/46398755958",
+  "officialCliMsiReceiptSha256": "5ee24cb93b3a534bb6f031cccdbdb82fcac43bb5beeab77e8a657bcd76f78cd4",
+  "packageAndStandaloneReceiptSha256": [
+    "176d3445b5837e7e752d87d3980afd611cad246b6ad8d28357b2a705aef3ac15",
+    "87771293fc6cceb57dbd4963e0000e9733eeed41e624e6202f2bdeea4ee9f72f"
+  ],
+  "reference": "Public v2.1.41 MSI installed on the hosted Windows runner. Provider requests use an injected HTTP handler and synthetic credentials in the CodeRim vault.",
+  "veniceNote": "The public Jint resource limit can produce Error around the 2 MiB input boundary. The recorded public/native outcomes show each observation and the harness verified the HTTP request on both sides.",
+  "shellNote": "On ARM64 the visible native control and both production hosts could not register an icon. Windows reported CloudExperienceHost as the foreground owner in session 2 and refused activation. Keyboard/menu pixels are available separately from Explorer registration.",
+  "platforms": {
+    "x64": {
+      "packageJob": 141779420715,
+      "installationArchive": {
+        "id": 15370190087,
+        "name": "windows-x64-migration-installation",
+        "digest": "sha256:780dab2853fb6546a004b09c158a69d0b1918e546272832aa3434158d962550d",
+        "size_in_bytes": 9393723
+      },
+      "msi": {
+        "name": "CodeRim-Windows-2.1.41-x64-Setup.msi",
+        "bytes": 142811136,
+        "sha256": "9af75ac1f3cb3d306e1dd60555ca4f3ed6b4f35db53e65839b70480935fb42cd"
+      },
+      "footprint": {
+        "candidateMsiBytes": 142811136,
+        "publishedMsiBytes": 144211968,
+        "published": {
+          "files": 18,
+          "bytes": 210192960.0,
+          "publicCliBytes": 85476168
+        },
+        "candidate": {
+          "files": 22,
+          "bytes": 206817931.0,
+          "publicCliBytes": 745472
+        }
+      },
+      "candidateLifecyclePhases": 15,
+      "publishedInstallAndRollback": [
+        "published-installed-and-profile-read",
+        "failed-upgrade-restored-public-registration-binaries-and-profile",
+        "upgraded-candidate-loaded-preserved-profile",
+        "direct-downgrade-refused-with-data-intact",
+        "published-msi-reinstalled-and-profile-read",
+        "published-uninstalled-and-data-preserved"
+      ],
+      "installedCliCases": 21,
+      "samplesPerInstalledCase": 7,
+      "standaloneCliNative": 116,
+      "standaloneCliComplete": 105,
+      "standaloneWallMedianMs": {
+        "native-nested-fields": {
+          "legacy": 231.17369999999937,
+          "rust": 15.928099999996448
+        },
+        "native-sparse-records": {
+          "legacy": 203.97340000005215,
+          "rust": 16.4510999999834
+        },
+        "native-negative-zero-offset": {
+          "legacy": 198.04350000003978,
+          "rust": 16.209600000024693
+        },
+        "native-local-wall-clock": {
+          "legacy": 200.67369999998164,
+          "rust": 15.92819999996209
+        },
+        "native-punctuated-fields": {
+          "legacy": 204.3277999999873,
+          "rust": 16.67770000000246
+        },
+        "native-full-cost-history": {
+          "legacy": 322.12099999998145,
+          "rust": 53.49690000002738
+        },
+        "typed-extension": {
+          "legacy": 205.22779999998875,
+          "rust": 217.28100000001405
+        }
+      },
+      "wpfSettings": {
+        "installed": {
+          "openRouterFields": [
+            "Management API key",
+            "API URL",
+            "HTTP referer",
+            "Client title"
+          ],
+          "blankRejected": true,
+          "previousKeyPreserved": true,
+          "failedReplacementPreservesDraft": true,
+          "failedRemovalPreservesState": true,
+          "replacedKeyReopened": true,
+          "removedKeyReopened": true,
+          "abandonedDraftPreservedKey": true,
+          "savedSettingsReopened": true,
+          "removedSettingsReopened": true
+        },
+        "msix-x64": {
+          "openRouterFields": [
+            "Management API key",
+            "API URL",
+            "HTTP referer",
+            "Client title"
+          ],
+          "blankRejected": true,
+          "previousKeyPreserved": true,
+          "failedReplacementPreservesDraft": true,
+          "failedRemovalPreservesState": true,
+          "replacedKeyReopened": true,
+          "removedKeyReopened": true,
+          "abandonedDraftPreservedKey": true,
+          "savedSettingsReopened": true,
+          "removedSettingsReopened": true
+        }
+      },
+      "official": {
+        "rid": "win-x64",
+        "providers": 70,
+        "historicalLabelPreserved": true,
+        "missingSentRequests": 0,
+        "officialDevice": true,
+        "vaultRestored": true,
+        "apiKey": true,
+        "veniceBalance": "DIEM 2.63 / 8.00 epoch allocation",
+        "veniceDisconnected": true,
+        "httpRequests": 5
+      },
+      "venice": {
+        "samples": 91,
+        "boundedLarge": {
+          "67": [
+            "Error",
+            "Ready"
+          ],
+          "68": [
+            "Ready",
+            "Ready"
+          ],
+          "71": [
+            "NeedsAuth",
+            "NeedsAuth"
+          ],
+          "72": [
+            "NeedsAuth",
+            "NeedsAuth"
+          ],
+          "75": [
+            "NeedsAuth",
+            "NeedsAuth"
+          ],
+          "76": [
+            "Error",
+            "NeedsAuth"
+          ]
+        },
+        "unexplained": [],
+        "warmAndColdMedians": {
+          "public": {
+            "firstMs": 447.7079,
+            "firstBytes": 5262968,
+            "warmMs": 3.1999500000000003,
+            "warmBytes": 586992.0
+          },
+          "candidate": {
+            "firstMs": 51.0788,
+            "firstBytes": 389024,
+            "warmMs": 0.06715,
+            "warmBytes": 22704.0
+          }
+        }
+      },
+      "tray": {
+        "complete": true,
+        "error": null,
+        "shell": {
+          "public": {
+            "registrations": 5,
+            "samples": 5,
+            "independentRawAdds": 5,
+            "visibleRawAdds": 5,
+            "foregroundBeforeActivation": [
+              "dotnet"
+            ]
+          },
+          "rust": {
+            "registrations": 5,
+            "samples": 5,
+            "independentRawAdds": 5,
+            "visibleRawAdds": 5,
+            "foregroundBeforeActivation": [
+              "dotnet"
+            ]
+          }
+        }
+      }
+    },
+    "arm64": {
+      "packageJob": 141779420795,
+      "installationArchive": {
+        "id": 15368199940,
+        "name": "windows-arm64-migration-installation",
+        "digest": "sha256:3be2577e0a6cdfd6e3585d70d73669add79c983d4dd5aa2f28052e3182f2f7d6",
+        "size_in_bytes": 9373347
+      },
+      "msi": {
+        "name": "CodeRim-Windows-2.1.41-arm64-Setup.msi",
+        "bytes": 133865472,
+        "sha256": "99a11617ecc4f430d6580808cb65347b4918c08827d620c8c67fcf894174e23e"
+      },
+      "footprint": {
+        "published": {
+          "files": 18,
+          "bytes": 213780552.0,
+          "publicCliBytes": 94323542
+        },
+        "candidate": {
+          "files": 22,
+          "bytes": 210273438.0,
+          "publicCliBytes": 659968
+        },
+        "candidateMsiBytes": 133865472,
+        "publishedMsiBytes": 135503872
+      },
+      "candidateLifecyclePhases": 15,
+      "publishedInstallAndRollback": [
+        "published-installed-and-profile-read",
+        "failed-upgrade-restored-public-registration-binaries-and-profile",
+        "upgraded-candidate-loaded-preserved-profile",
+        "direct-downgrade-refused-with-data-intact",
+        "published-msi-reinstalled-and-profile-read",
+        "published-uninstalled-and-data-preserved"
+      ],
+      "installedCliCases": 21,
+      "samplesPerInstalledCase": 7,
+      "standaloneCliNative": 116,
+      "standaloneCliComplete": 105,
+      "standaloneWallMedianMs": {
+        "native-nested-fields": {
+          "legacy": 215.08029999995415,
+          "rust": 26.0972999999467
+        },
+        "native-sparse-records": {
+          "legacy": 195.3551999999945,
+          "rust": 27.069100000062463
+        },
+        "native-negative-zero-offset": {
+          "legacy": 192.06289999999626,
+          "rust": 26.34950000003755
+        },
+        "native-local-wall-clock": {
+          "legacy": 191.52940000003582,
+          "rust": 26.260799999931805
+        },
+        "native-punctuated-fields": {
+          "legacy": 194.58290000000034,
+          "rust": 26.544100000023718
+        },
+        "native-full-cost-history": {
+          "legacy": 281.785799999966,
+          "rust": 59.09810000002835
+        },
+        "typed-extension": {
+          "legacy": 192.82220000002326,
+          "rust": 226.00810000005822
+        }
+      },
+      "wpfSettings": {
+        "installed": {
+          "openRouterFields": [
+            "Management API key",
+            "API URL",
+            "HTTP referer",
+            "Client title"
+          ],
+          "blankRejected": true,
+          "previousKeyPreserved": true,
+          "failedReplacementPreservesDraft": true,
+          "failedRemovalPreservesState": true,
+          "replacedKeyReopened": true,
+          "removedKeyReopened": true,
+          "abandonedDraftPreservedKey": true,
+          "savedSettingsReopened": true,
+          "removedSettingsReopened": true
+        },
+        "msix-arm64": {
+          "openRouterFields": [
+            "Management API key",
+            "API URL",
+            "HTTP referer",
+            "Client title"
+          ],
+          "blankRejected": true,
+          "previousKeyPreserved": true,
+          "failedReplacementPreservesDraft": true,
+          "failedRemovalPreservesState": true,
+          "replacedKeyReopened": true,
+          "removedKeyReopened": true,
+          "abandonedDraftPreservedKey": true,
+          "savedSettingsReopened": true,
+          "removedSettingsReopened": true
+        }
+      },
+      "official": {
+        "rid": "win-arm64",
+        "providers": 70,
+        "historicalLabelPreserved": true,
+        "missingSentRequests": 0,
+        "officialDevice": true,
+        "vaultRestored": true,
+        "apiKey": true,
+        "veniceBalance": "DIEM 2.63 / 8.00 epoch allocation",
+        "veniceDisconnected": true,
+        "httpRequests": 5
+      },
+      "venice": {
+        "samples": 91,
+        "boundedLarge": {
+          "67": [
+            "Ready",
+            "Ready"
+          ],
+          "68": [
+            "Ready",
+            "Ready"
+          ],
+          "71": [
+            "NeedsAuth",
+            "NeedsAuth"
+          ],
+          "72": [
+            "NeedsAuth",
+            "NeedsAuth"
+          ],
+          "75": [
+            "NeedsAuth",
+            "NeedsAuth"
+          ],
+          "76": [
+            "Error",
+            "NeedsAuth"
+          ]
+        },
+        "unexplained": [],
+        "warmAndColdMedians": {
+          "public": {
+            "firstMs": 422.5944,
+            "firstBytes": 5264048,
+            "warmMs": 3.42775,
+            "warmBytes": 587248.0
+          },
+          "candidate": {
+            "firstMs": 42.4316,
+            "firstBytes": 378344,
+            "warmMs": 0.09029999999999999,
+            "warmBytes": 22704.0
+          }
+        }
+      },
+      "tray": {
+        "complete": false,
+        "error": "Explorer registration, unregistered control ID or removal failed. See shell control and session observations.",
+        "shell": {
+          "public": {
+            "registrations": 0,
+            "samples": 5,
+            "independentRawAdds": 0,
+            "visibleRawAdds": 0,
+            "foregroundBeforeActivation": [
+              "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App"
+            ]
+          },
+          "rust": {
+            "registrations": 0,
+            "samples": 5,
+            "independentRawAdds": 0,
+            "visibleRawAdds": 0,
+            "foregroundBeforeActivation": [
+              "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
