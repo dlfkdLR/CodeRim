@@ -1,0 +1,194 @@
+{
+  "product": "0b06a9eab818edec930056507766f576067da5e5",
+  "integratedCommit": "42a22bdb",
+  "integratedTests": "f1192b69",
+  "reference": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "scope": "The normal Windows importer uses the shared Rust grammar on session/task-start headers with unescaped ASCII fields. .NET retains date semantics, errors and its full parser for other records. The new grammar is used after the process has loaded its bundled bridge.",
+  "comparison": {
+    "publicAndCandidateRows": 359,
+    "orderedDigest": "8e03b8fa8c13882d07bab94eb55ce6cd2fa993dda8b2ddc0b2052fb70efc68ab",
+    "workload": "Subspans from padded arrays, typed parse results including dates, usage session identity, partial-source flags and actual emitted events. Common, mixed, fallback and unrelated inputs measured in six processes per side; no private data."
+  },
+  "benchmark": {
+    "public": {
+      "ordinary": {
+        "microsecondsPerParsedLine": 1.3837,
+        "managedBytesPerLine": 389.33
+      },
+      "mixed": {
+        "microsecondsPerParsedLine": 1.2666,
+        "managedBytesPerLine": 354.67
+      },
+      "fallback": {
+        "microsecondsPerParsedLine": 1.0858,
+        "managedBytesPerLine": 320.0
+      },
+      "unrelated": {
+        "microsecondsPerParsedLine": 0.6345,
+        "managedBytesPerLine": 176.0
+      }
+    },
+    "previous": {
+      "ordinary": {
+        "microsecondsPerParsedLine": 1.452,
+        "managedBytesPerLine": 389.33
+      },
+      "mixed": {
+        "microsecondsPerParsedLine": 1.2634,
+        "managedBytesPerLine": 354.67
+      },
+      "fallback": {
+        "microsecondsPerParsedLine": 1.1164,
+        "managedBytesPerLine": 320.0
+      },
+      "unrelated": {
+        "microsecondsPerParsedLine": 0.6533,
+        "managedBytesPerLine": 176.0
+      }
+    },
+    "candidate": {
+      "ordinary": {
+        "microsecondsPerParsedLine": 0.5925,
+        "managedBytesPerLine": 168.0
+      },
+      "mixed": {
+        "microsecondsPerParsedLine": 0.8534,
+        "managedBytesPerLine": 244.0
+      },
+      "fallback": {
+        "microsecondsPerParsedLine": 1.132,
+        "managedBytesPerLine": 320.0
+      },
+      "unrelated": {
+        "microsecondsPerParsedLine": 0.6481,
+        "managedBytesPerLine": 176.0
+      }
+    }
+  },
+  "macHostFileCosts": {
+    "public": {
+      "212 bytes, append": {
+        "microseconds": 36.25,
+        "managedBytes": 204200.0
+      },
+      "212 bytes, first": {
+        "microseconds": 1092.2,
+        "managedBytes": 269880.0
+      },
+      "212 bytes, unchanged": {
+        "microseconds": 20.5,
+        "managedBytes": 71560.0
+      },
+      "81575 bytes, append": {
+        "microseconds": 90.45,
+        "managedBytes": 204216.0
+      },
+      "81575 bytes, first": {
+        "microseconds": 114.1,
+        "managedBytes": 269904.0
+      },
+      "81575 bytes, unchanged": {
+        "microseconds": 44.75,
+        "managedBytes": 67448.0
+      }
+    },
+    "previous": {
+      "212 bytes, append": {
+        "microseconds": 23.8,
+        "managedBytes": 6712.0
+      },
+      "212 bytes, first": {
+        "microseconds": 1178.35,
+        "managedBytes": 6944.0
+      },
+      "212 bytes, unchanged": {
+        "microseconds": 14.55,
+        "managedBytes": 5720.0
+      },
+      "81575 bytes, append": {
+        "microseconds": 79.0,
+        "managedBytes": 6856.0
+      },
+      "81575 bytes, first": {
+        "microseconds": 95.45,
+        "managedBytes": 2928.0
+      },
+      "81575 bytes, unchanged": {
+        "microseconds": 40.5,
+        "managedBytes": 1736.0
+      }
+    },
+    "candidate": {
+      "212 bytes, append": {
+        "microseconds": 23.75,
+        "managedBytes": 6592.0
+      },
+      "212 bytes, first": {
+        "microseconds": 1421.75,
+        "managedBytes": 7336.0
+      },
+      "212 bytes, unchanged": {
+        "microseconds": 14.5,
+        "managedBytes": 5720.0
+      },
+      "81575 bytes, append": {
+        "microseconds": 77.9,
+        "managedBytes": 6736.0
+      },
+      "81575 bytes, first": {
+        "microseconds": 98.55,
+        "managedBytes": 2808.0
+      },
+      "81575 bytes, unchanged": {
+        "microseconds": 40.8,
+        "managedBytes": 1736.0
+      }
+    }
+  },
+  "nativeTarget": "Hosted Windows results are tracked separately.",
+  "coldReadObservation": "In the independent-process file benchmark on this Mac, the 212-byte first Codex read lagged the preceding build. The importer benchmark measures already-initialized parsing. These are different costs.",
+  "checks": {
+    "bridgeUnit": 100,
+    "usageCoreUnit": 59,
+    "Clippy": "passed"
+  },
+  "independent": {
+    "product": "0b06a9eab818edec930056507766f576067da5e5",
+    "packet": "b3e2cbb101f9c4764e6e18dde56cd1ed88abe8669f7c2d2a141b787f694ca7bc",
+    "platform": "Darwin arm64; actual .NET10 UsageCore with released source, previous and candidate Rust-backed Windows paths; no Windows desktop",
+    "managed": {
+      "inputs": 5938,
+      "sliceOffsets": [
+        0,
+        30
+      ],
+      "projectionDigest": "8d7e2e6a894d44c21de9e3070fd5cbd19142fbc5cc514e83538e28533e3f4400",
+      "directFastPathAccepts": 1383,
+      "managedAndFastMatch": true,
+      "sourceBatches": 300,
+      "strictAndPermissiveSources": 600,
+      "consumedCheckpoints": 5300,
+      "runningStateDigest": "42a03a368e0fb3f21787328e76bad2c92e9bb6918bd7293f94b422cb786e6645"
+    },
+    "abi": {
+      "accepts": 1413,
+      "missesWithOutputUnchanged": 4529,
+      "validatedBorrowedSpans": 2304,
+      "lastBorrowedEnd": 8190,
+      "truncatedRowsOutputPreserved": 155,
+      "nullAndOversize": 4,
+      "sourceAndOutputCanaries": 5942
+    }
+  },
+  "independentSha256": "88fb5bdaadeb5e68dec1ab27c1aba447d903d54ceec93efc42f01a83ed6a7410",
+  "formal": {
+    "run": "run-8095a385e1634e4087640019ac7d62ce",
+    "packet": "b3e2cbb101f9c4764e6e18dde56cd1ed88abe8669f7c2d2a141b787f694ca7bc",
+    "decision": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  }
+}

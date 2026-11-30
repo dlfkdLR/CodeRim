@@ -1,0 +1,251 @@
+{
+  "product": "11b0d28e8bbfe051dd5aa4c53f9a6cc7600cdc45",
+  "integrated": "6763fb14",
+  "tests": "7cc8a263",
+  "reference": {
+    "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+    "previous": "71503795fd889f7f4f52e7e8626cd1b66019e6ba",
+    "candidate": "11b0d28e8bbfe051dd5aa4c53f9a6cc7600cdc45"
+  },
+  "scope": "The Windows ActivityReader reads the first complete Codex session header from a fixed prefix. Its 4 KiB initial read grows to 64 KiB blocks, caps a pending line at 1 MiB and stops at the first accepted metadata even when it has no identifier.",
+  "fixture": "Generated files only. Rename and replacement use ordinary locks. No external log or account data was consulted.",
+  "differential": {
+    "compat": {
+      "processesPerSide": 1,
+      "lines": 990,
+      "fileStates": 18,
+      "fileReads": 0,
+      "digest": "e15766ef992d16af460f01625c183550cae72bede6cff84a05aa021aac791cf5"
+    },
+    "metadata": {
+      "processesPerSide": 1,
+      "lines": 0,
+      "fileStates": 42,
+      "fileReads": 0,
+      "digest": "c833239897576eccce88623a744d9626f3efb657c0cd24aaec6ee8d1cdedf579"
+    },
+    "typical": {
+      "processesPerSide": 6,
+      "lines": 1300,
+      "fileStates": 0,
+      "fileReads": 0,
+      "digest": "553c5f7015470115e24f126ee65767086bf44744f3dd2f7b43090721d3b8627c"
+    },
+    "real-files": {
+      "processesPerSide": 12,
+      "lines": 0,
+      "fileStates": 0,
+      "fileReads": 40,
+      "digest": "f2818c94b40fc63a3caa7bc0ee4e8b860008bc25900a66712e988a3cfc1f25cd"
+    }
+  },
+  "independent": {
+    "commit": "11b0d28e8bbfe051dd5aa4c53f9a6cc7600cdc45",
+    "host": "Apple Silicon macOS, .NET 10; Windows sources rebuilt independently. Completed Windows desktop and installed binaries are outside this receipt.",
+    "fixtureSha256": "5aa4f120524e15ff1497a84d45fc9fa0323a6fabec07f22ae94c576edb725cae",
+    "bridgeSha256": "ecd05e40e8b652a38da155fcdca588f1750e2f403e554ef741c6e989f0b15d29",
+    "managed": {
+      "public": {
+        "loaded": null,
+        "cases": 125,
+        "namedFileCalls": 400,
+        "sha256": "8c8ce0016ca592584c6e2b84b3f4fa68758b4dd5867fea44e7e0ba63ee781cb3",
+        "privateAllocated": {
+          "huge-followed": 2032760,
+          "huge-absent": 2032504,
+          "replaced": 66552,
+          "concurrent": 66560
+        },
+        "readAheadExamples": {
+          "prefix-91-65536": {
+            "First": 91,
+            "Calls": 1,
+            "Furthest": 91,
+            "position": 91
+          },
+          "huge-followed": {
+            "First": 65536,
+            "Calls": 128,
+            "Furthest": 1048736,
+            "position": 1048736
+          }
+        }
+      },
+      "previous": {
+        "loaded": true,
+        "cases": 125,
+        "namedFileCalls": 400,
+        "sha256": "399e273088238406cca00b67f32d803b0b1f1e5bee0b3075d9bdc2ac51a72405",
+        "privateAllocated": {
+          "huge-followed": 2092864,
+          "huge-absent": 2159144,
+          "replaced": 1128,
+          "concurrent": 1144
+        },
+        "readAheadExamples": {
+          "prefix-91-65536": {
+            "First": 91,
+            "Calls": 1,
+            "Furthest": 91,
+            "position": 91
+          },
+          "huge-followed": {
+            "First": 65536,
+            "Calls": 128,
+            "Furthest": 1048736,
+            "position": 1048736
+          }
+        }
+      },
+      "candidate": {
+        "loaded": true,
+        "cases": 125,
+        "namedFileCalls": 400,
+        "sha256": "a0040dfd599b72666aa25cd36504e0112e3830102f96eaa3a83e3b6ca6240570",
+        "privateAllocated": {
+          "huge-followed": 880,
+          "huge-absent": 584,
+          "replaced": 880,
+          "concurrent": 888
+        },
+        "readAheadExamples": {
+          "prefix-91-65536": {
+            "First": 91,
+            "Calls": 1,
+            "Furthest": 91,
+            "position": 91
+          },
+          "huge-followed": {
+            "First": 4096,
+            "Calls": 129,
+            "Furthest": 1048736,
+            "position": 1048736
+          }
+        }
+      }
+    },
+    "abi": {
+      "scans": 475,
+      "offsetCheckedReads": 12126,
+      "borrowedLineComparisons": 863,
+      "extraArgumentAndReadRejections": 5
+    },
+    "scope": "Real APFS writes, shared writer + eight readers, fixed frozen-length direct calls, deliberately short/early EOF/throwing reads and cancellation. Private final offsets may legitimately differ with the requested read-ahead; callers reset their next hash operation.",
+    "memoryPeakProcessBytes": [
+      {
+        "bytes": 4194304,
+        "peakBefore": 25935872,
+        "peakAfter": 27082752,
+        "peakIncrease": 1146880
+      },
+      {
+        "bytes": 16777216,
+        "peakBefore": 25886720,
+        "peakAfter": 27033600,
+        "peakIncrease": 1146880
+      },
+      {
+        "bytes": 100663296,
+        "peakBefore": 25870336,
+        "peakAfter": 26935296,
+        "peakIncrease": 1064960
+      }
+    ],
+    "packetDigest": "17d8bd297d5881fc33a4817c0a7aae49e950d7b4330c6d7752a50fdce123fd7b"
+  },
+  "independentSha256": "9e296e130e1965116418d442f80e50a9ecb860ac1a270ec04696c96cfaf45d67",
+  "rustTests": 100,
+  "formatAndClippy": "passed",
+  "macHostFileCosts": {
+    "public": {
+      "212 bytes, append": {
+        "microseconds": 38.8,
+        "managedBytes": 204200.0
+      },
+      "212 bytes, first": {
+        "microseconds": 1222.15,
+        "managedBytes": 269880.0
+      },
+      "212 bytes, unchanged": {
+        "microseconds": 22.4,
+        "managedBytes": 71560.0
+      },
+      "81575 bytes, append": {
+        "microseconds": 93.25,
+        "managedBytes": 204216.0
+      },
+      "81575 bytes, first": {
+        "microseconds": 113.45,
+        "managedBytes": 269904.0
+      },
+      "81575 bytes, unchanged": {
+        "microseconds": 45.65,
+        "managedBytes": 67448.0
+      }
+    },
+    "previous": {
+      "212 bytes, append": {
+        "microseconds": 23.4,
+        "managedBytes": 7344.0
+      },
+      "212 bytes, first": {
+        "microseconds": 1284.35,
+        "managedBytes": 6872.0
+      },
+      "212 bytes, unchanged": {
+        "microseconds": 14.9,
+        "managedBytes": 5720.0
+      },
+      "81575 bytes, append": {
+        "microseconds": 84.0,
+        "managedBytes": 7000.0
+      },
+      "81575 bytes, first": {
+        "microseconds": 636.85,
+        "managedBytes": 4024.0
+      },
+      "81575 bytes, unchanged": {
+        "microseconds": 42.7,
+        "managedBytes": 1736.0
+      }
+    },
+    "candidate": {
+      "212 bytes, append": {
+        "microseconds": 25.75,
+        "managedBytes": 6712.0
+      },
+      "212 bytes, first": {
+        "microseconds": 1303.65,
+        "managedBytes": 6944.0
+      },
+      "212 bytes, unchanged": {
+        "microseconds": 15.05,
+        "managedBytes": 5720.0
+      },
+      "81575 bytes, append": {
+        "microseconds": 80.7,
+        "managedBytes": 6856.0
+      },
+      "81575 bytes, first": {
+        "microseconds": 103.45,
+        "managedBytes": 2928.0
+      },
+      "81575 bytes, unchanged": {
+        "microseconds": 42.1,
+        "managedBytes": 1736.0
+      }
+    }
+  },
+  "conditions": "Apple Silicon macOS arm64, .NET Release, same fixture, 12 independent processes per side, permuted order. First refers to the first read of that specific file. Each process reads a small and a large Claude file before its small and large Codex files.",
+  "nativeTarget": "Native Windows results tracked separately from the portable host test.",
+  "formal": {
+    "run": "run-6697e261ae574556a88f33861b6d44f8",
+    "packet": "17d8bd297d5881fc33a4817c0a7aae49e950d7b4330c6d7752a50fdce123fd7b",
+    "decision": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  }
+}
