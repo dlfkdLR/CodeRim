@@ -1,6 +1,6 @@
 """Compare complete Codex file reads and persisted rows across actual product builds."""
 import argparse
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 import datetime as dt
 import hashlib
 import json
@@ -91,7 +91,7 @@ def driver(binary, folder, env, database=None):
 
 
 def stored(path):
-    with sqlite3.connect(path) as db:
+    with closing(sqlite3.connect(path)) as db:
         assert db.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
         tables = db.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").fetchall()
         rows = {}
