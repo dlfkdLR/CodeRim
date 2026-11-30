@@ -1,0 +1,104 @@
+{
+  "run": 46352057187,
+  "sha": "88d679ec3f43b8c81310a33389eaa4fa274c0d5e",
+  "platforms": {
+    "x64": {
+      "artifact": {
+        "id": 15346837967,
+        "name": "windows-x64-first-write",
+        "digest": "sha256:bd9bc2e526aa04ffe5bdf272250d4f272b2944925de212fcf385c44971541b9f",
+        "size_in_bytes": 605
+      },
+      "summary": {
+        "public": {
+          "writes": 640,
+          "failed": 0,
+          "invalidBytes": 0,
+          "retried": 0,
+          "unavailable": 0,
+          "fallback": 0,
+          "sourceSha256": "18ebe7e815994eafd8651b64dc0360f9f72bb1f2f7a64896da4295dea67a347b",
+          "observations": []
+        },
+        "candidate": {
+          "writes": 640,
+          "failed": 0,
+          "invalidBytes": 0,
+          "retried": 0,
+          "unavailable": 0,
+          "fallback": 0,
+          "sourceSha256": "4777a6a8fba933fb1a17f95a343a3210c613cfbfb16ecb4b942a9874e82d9d04",
+          "observations": []
+        }
+      }
+    },
+    "arm64": {
+      "artifact": {
+        "id": 15347062216,
+        "name": "windows-arm64-first-write",
+        "digest": "sha256:d53611284fcc7d2e19d58d5f3570ca3c11646096733bafa0319678fd1a7f0bd5",
+        "size_in_bytes": 609
+      },
+      "summary": {
+        "public": {
+          "writes": 640,
+          "failed": 0,
+          "invalidBytes": 0,
+          "retried": 0,
+          "unavailable": 0,
+          "fallback": 0,
+          "sourceSha256": "18ebe7e815994eafd8651b64dc0360f9f72bb1f2f7a64896da4295dea67a347b",
+          "observations": []
+        },
+        "candidate": {
+          "writes": 640,
+          "failed": 0,
+          "invalidBytes": 0,
+          "retried": 0,
+          "unavailable": 0,
+          "fallback": 0,
+          "sourceSha256": "4777a6a8fba933fb1a17f95a343a3210c613cfbfb16ecb4b942a9874e82d9d04",
+          "observations": []
+        }
+      }
+    }
+  },
+  "jobs": {
+    "windows (windows-2025, x86_64-pc-windows-msvc, x64)": {
+      "id": 141627617449,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    "windows-package (windows-11-arm, arm64, aarch64-pc-windows-msvc)": {
+      "id": 141627617489,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    "windows-package (windows-2025, x64, x86_64-pc-windows-msvc)": {
+      "id": 141627617521,
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    "windows (windows-11-arm, aarch64-pc-windows-msvc, arm64)": {
+      "id": 141627617531,
+      "conclusion": "failure",
+      "failedSteps": [
+        "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+      ]
+    }
+  },
+  "actualPlatformPackages": {
+    "sha256": "d372724678daba938eea79d583188ae42ee042dcf145232bc691a08029370e6b",
+    "phasesPerPackage": 15,
+    "releasedUpgradePhases": 6,
+    "installedCliCases": 8
+  },
+  "olderFailedTest": {
+    "run": 46350474762,
+    "sha": "22895f0c09f21be105d6b637ef05d428f704cec2",
+    "name": "ProviderAccountMetadataTests.MetadataRoundTripAndLegacyAbsenceAreCompatible",
+    "win32": 32,
+    "observed": "First write at a new GUID in the OS temporary root. The earlier run did not record the holder or whether a delete lease was available. The new fixture used fresh GUIDs in an isolated subdirectory of the runner temporary directory."
+  },
+  "procedure": "Per source and architecture: 160 first publications and 160 replacements at each of 1 and 8 workers, unique files. Compare every successful byte with the expected serialized payload and each failed replacement with the original bytes. On exceptions record Move status, source and target existence, delete lease result, and fallback."
+}
