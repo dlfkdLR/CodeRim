@@ -1,0 +1,296 @@
+{
+  "public": "v2.1.41",
+  "previous": "da862aeb4e6a13704c0a4dd3592880761cea95ba",
+  "product": "395a66ac1f68f806e5141b7108fb81189a919281",
+  "test": "37814ec4cb397c88b3910dd4609895f18bc77a86",
+  "scope": "Ordinary Mac Claude refresh reads the quota file created by CodeRim\u2019s status-line helper. Rust opens and bounds regular files to 131072 bytes, decodes the two optional quota windows and applies the clock/expiration rules after Swift publishes the snapshot. Unsupported URL/file types and unusual Codable forms retain the original Foundation reader. Fallback on a regular opened file uses those same bytes. The checked scope uses CodeRim-owned files, a synthetic official-account status and a no-op installer.",
+  "actorAndCombine": {
+    "architectures": [
+      "Apple Silicon",
+      "x86_64 on Rosetta"
+    ],
+    "versions": [
+      "public tag",
+      "preceding integration",
+      "candidate with Rust",
+      "candidate Swift fallback"
+    ],
+    "statesEach": 373,
+    "statusCountsEach": {
+      "waitingForLimits": 97,
+      "needsAccount": 3,
+      "ready": 135,
+      "stale": 135,
+      "disabled": 1,
+      "checking": 2
+    },
+    "outputsEqual": true,
+    "digest": "0d0b4549d740237eed47d0e5aa6a57ad1a02e3f22229a1e7f5fe2c07f418aa71",
+    "observations": "Published snapshot, refresh activity, state and message in sequence, now() and availability callbacks, account and preferences, surviving bytes after update or account switch. Boundary clocks including the exact reset second, missing/linked/permission/partial/restored files, Unicode file name, 128 KiB boundary, duplicate keys and raw IEEE values, UTF-8/16/32 and damaged input."
+  },
+  "native": {
+    "releaseCargoTests": 114,
+    "clippyWarningsDenied": true,
+    "architectures": [
+      "arm64",
+      "x86_64 via Rosetta"
+    ],
+    "CAbiComparisonsPerArchitecture": 65536,
+    "CAbiMisc": "ASan and UBSan C consumer exercised nullable pointers and result canaries, synchronous fallback during atomic replacement with the original bytes consumed after rename, symlink, special file, 131071 to 131074 byte opens and recoverable EMFILE under per-process descriptor limit."
+  },
+  "independent": {
+    "receiptSHA256": "da9a671ce2bb0c9ff0529148c09019c0b82cbb42ad37d55d705d18e90cb54b9b",
+    "actualRefreshReadsPerVersion": 243,
+    "programs": 8
+  },
+  "cost": {
+    "method": "Seven alternating fresh process pairs per case, before and after, measured with the process CPU clock. Read includes the original private loadLimits and observable changes; refresh includes the entire actor with synthetic official status and detached no-op installer. No service, network, or OS energy comparison.",
+    "metrics": [
+      {
+        "input": "none",
+        "arch": "arm64",
+        "mode": "read",
+        "n": 1400,
+        "median": {
+          "previous": 5977,
+          "candidate": 4930
+        },
+        "ratio": 0.825
+      },
+      {
+        "input": "none",
+        "arch": "arm64",
+        "mode": "refresh",
+        "n": 180,
+        "median": {
+          "previous": 60456,
+          "candidate": 58939
+        },
+        "ratio": 0.975
+      },
+      {
+        "input": "none",
+        "arch": "x86_64",
+        "mode": "read",
+        "n": 1400,
+        "median": {
+          "previous": 9754,
+          "candidate": 8203
+        },
+        "ratio": 0.841
+      },
+      {
+        "input": "none",
+        "arch": "x86_64",
+        "mode": "refresh",
+        "n": 180,
+        "median": {
+          "previous": 85939,
+          "candidate": 90283
+        },
+        "ratio": 1.051
+      },
+      {
+        "input": "one",
+        "arch": "arm64",
+        "mode": "read",
+        "n": 1400,
+        "median": {
+          "previous": 32038,
+          "candidate": 22214
+        },
+        "ratio": 0.693
+      },
+      {
+        "input": "one",
+        "arch": "arm64",
+        "mode": "refresh",
+        "n": 180,
+        "median": {
+          "previous": 76061,
+          "candidate": 68611
+        },
+        "ratio": 0.902
+      },
+      {
+        "input": "one",
+        "arch": "x86_64",
+        "mode": "read",
+        "n": 1400,
+        "median": {
+          "previous": 44271,
+          "candidate": 31052
+        },
+        "ratio": 0.701
+      },
+      {
+        "input": "one",
+        "arch": "x86_64",
+        "mode": "refresh",
+        "n": 180,
+        "median": {
+          "previous": 133489,
+          "candidate": 110056
+        },
+        "ratio": 0.824
+      },
+      {
+        "input": "both",
+        "arch": "arm64",
+        "mode": "read",
+        "n": 1400,
+        "median": {
+          "previous": 40661,
+          "candidate": 30389
+        },
+        "ratio": 0.747
+      },
+      {
+        "input": "both",
+        "arch": "arm64",
+        "mode": "refresh",
+        "n": 180,
+        "median": {
+          "previous": 105711,
+          "candidate": 76200
+        },
+        "ratio": 0.721
+      },
+      {
+        "input": "both",
+        "arch": "x86_64",
+        "mode": "read",
+        "n": 1400,
+        "median": {
+          "previous": 55364,
+          "candidate": 34613
+        },
+        "ratio": 0.625
+      },
+      {
+        "input": "both",
+        "arch": "x86_64",
+        "mode": "refresh",
+        "n": 180,
+        "median": {
+          "previous": 210967,
+          "candidate": 180433
+        },
+        "ratio": 0.855
+      },
+      {
+        "input": "valid128K",
+        "arch": "arm64",
+        "mode": "read",
+        "n": 40,
+        "median": {
+          "previous": 152925,
+          "candidate": 105850
+        },
+        "ratio": 0.692
+      },
+      {
+        "input": "valid128K",
+        "arch": "arm64",
+        "mode": "refresh",
+        "n": 40,
+        "median": {
+          "previous": 187200,
+          "candidate": 149575
+        },
+        "ratio": 0.799
+      },
+      {
+        "input": "valid128K",
+        "arch": "x86_64",
+        "mode": "read",
+        "n": 40,
+        "median": {
+          "previous": 157975,
+          "candidate": 129525
+        },
+        "ratio": 0.82
+      },
+      {
+        "input": "valid128K",
+        "arch": "x86_64",
+        "mode": "refresh",
+        "n": 40,
+        "median": {
+          "previous": 232525,
+          "candidate": 210750
+        },
+        "ratio": 0.906
+      },
+      {
+        "input": "oversize4M",
+        "arch": "arm64",
+        "mode": "read",
+        "n": 40,
+        "median": {
+          "previous": 29900,
+          "candidate": 20950
+        },
+        "ratio": 0.701
+      },
+      {
+        "input": "oversize4M",
+        "arch": "arm64",
+        "mode": "refresh",
+        "n": 40,
+        "median": {
+          "previous": 73750,
+          "candidate": 66475
+        },
+        "ratio": 0.901
+      },
+      {
+        "input": "oversize4M",
+        "arch": "x86_64",
+        "mode": "read",
+        "n": 40,
+        "median": {
+          "previous": 49950,
+          "candidate": 23700
+        },
+        "ratio": 0.474
+      },
+      {
+        "input": "oversize4M",
+        "arch": "x86_64",
+        "mode": "refresh",
+        "n": 40,
+        "median": {
+          "previous": 187500,
+          "candidate": 164750
+        },
+        "ratio": 0.879
+      }
+    ]
+  },
+  "harness": {
+    "run": "run-f16607a73ab546078e3736d07b85dbb6",
+    "decision": "INCONCLUSIVE",
+    "packetDigest": "8236b1b55ee31309bb0fd61d0aac9e9f3b4672030621a5b952beb9bef1a6dfe9",
+    "reason": "Installed harness has no native cargo-test or swift-test adapter and no formal attestation of independent review."
+  },
+  "deployment": "Local validation only. Physical Intel hardware, paid service use, Developer ID notarization, remote distribution and public releases were not exercised for this comparison.",
+  "integratedMacPackage": {
+    "integration": "c7edb083",
+    "path": "macos-claude-limits-file-evidence/integrated-c7edb083/CodeRim.app",
+    "macOSArchitectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "signature": "Local ad-hoc, codesign --verify --deep --strict passed",
+    "executableBytes": 57477008,
+    "executableSHA256": "abd1e52745d05825d1ea1f8d1b4aacdf01155673e090196caa364a41cd11ded8",
+    "definedSymbolsInBothSlices": [
+      "cr_read_claude_limit_file",
+      "cr_claude_limits_stale"
+    ],
+    "test": "ClaudeIntegrationStoreTests/testOwnedLimitFileAtSizeAndResetBoundariesRecoversAfterReplacement",
+    "testCount": 1,
+    "testFailures": 0
+  }
+}
