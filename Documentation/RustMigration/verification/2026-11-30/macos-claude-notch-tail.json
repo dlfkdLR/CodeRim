@@ -1,0 +1,273 @@
+{
+  "scope": "Normal macOS Claude notch refresh. Rust scans the bounded tail from the latest visible turn and model, then resolves queued instructions in chronological order. Swift exposes the same timestamps, model, speed and turn to the view. The source bytes stay in the same local process.",
+  "published": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "a093cc7a282eded7c61dbdc200ec60331303e94c",
+  "product": "65b6cd9aa7fea247951b859685731bde73fb4f0c",
+  "integratedProduct": "b54eb954",
+  "tests": "71034b12",
+  "compatibility": "Retains the released literal queue-marker gate, millisecond formatter behavior, sidechain semantics and Swift Character comparisons. Escaped or noncanonical JSON, legacy dates and ambiguous Unicode use the released Foundation path for that record. No storage format change.",
+  "direct": {
+    "arm64": {
+      "arch": "arm64",
+      "cases": 1278,
+      "queriesPerImplementation": 3834,
+      "sha256": "319d29f5e08a15f9c788f23940771cd9ab88a5ffb07c834632a2e330c295e5ef"
+    },
+    "x86_64": {
+      "arch": "x86_64",
+      "cases": 1278,
+      "queriesPerImplementation": 3834,
+      "sha256": "319d29f5e08a15f9c788f23940771cd9ab88a5ffb07c834632a2e330c295e5ef"
+    }
+  },
+  "fileBacked": {
+    "statesPerImplementation": 29,
+    "architectures": [
+      "arm64 (native)",
+      "x86_64 (Rosetta)"
+    ],
+    "cases": "Creation, partial append, completion, restart, truncation, replacement, disappearing files and read limits, through ClaudeTranscriptReader."
+  },
+  "peer": {
+    "sha256": "5a809a226c50e5ecc869085a51d0d64df2c7d3791913064beafba3df9d3be368",
+    "fixtures": {
+      "fixtures": 1538,
+      "directSlices": 1440,
+      "fileOperations": 98,
+      "fixtureDates": 3716,
+      "seed": "0x12bf401",
+      "uniqueActualQueueDates": 699,
+      "fileStatesContainingToolUses": 25,
+      "fileStatesContainingFollowUps": 6,
+      "inputSha": "005a6700c3946d85b201c42bedd28ac7d56328392727b6b5671f23324890e012",
+      "outputSha": {
+        "public-arm64": "ecadcf8e4458f9a3c08ab95fafe5482f77df2e52220f40b7d94d61698669c0df",
+        "previous-arm64": "ecadcf8e4458f9a3c08ab95fafe5482f77df2e52220f40b7d94d61698669c0df",
+        "candidate-arm64": "ecadcf8e4458f9a3c08ab95fafe5482f77df2e52220f40b7d94d61698669c0df",
+        "public-x86_64": "ecadcf8e4458f9a3c08ab95fafe5482f77df2e52220f40b7d94d61698669c0df",
+        "previous-x86_64": "ecadcf8e4458f9a3c08ab95fafe5482f77df2e52220f40b7d94d61698669c0df",
+        "candidate-x86_64": "ecadcf8e4458f9a3c08ab95fafe5482f77df2e52220f40b7d94d61698669c0df"
+      },
+      "differences": {},
+      "binarySha": {
+        "public-arm64": "4f301ba11856ca16e682ff08da79cc594540dcff10cc00374f68d71b9d348232",
+        "previous-arm64": "040eacbd0d3383994178920800dc556976be0855ffd87ba1c9c1619fbed706b7",
+        "candidate-arm64": "e4bd33f75ea5d96966c5e7e15f46439101d026660722cd44756fdf157241bfe5",
+        "public-x86_64": "991b5744c4221a711929b51a903d0a50899e3217527018f490e5b3bcc5ca5bfa",
+        "previous-x86_64": "4aacaa996606cd395e9e4e2b14ea62108f10c5d303afc3323b44b04fd2cfdd6b",
+        "candidate-x86_64": "8d21575ccfaa83e9451b11a12b638828f360950f39100cb3f4831b33baad7545"
+      },
+      "packet": "aa993b1287d544f0518cac1e0ab385fc16cbe1944360a000bdc56527358fdd38"
+    },
+    "ffi": {
+      "columns": [
+        "nativeAccept",
+        "nativeEnqueue",
+        "fallback",
+        "eventOnly",
+        "modelOnly",
+        "eventAndModel",
+        "queueOnly"
+      ],
+      "perArchitecture": {
+        "arm64": {
+          "ordinary": [
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "restored": [
+            0,
+            0,
+            2,
+            0,
+            0,
+            1,
+            1
+          ],
+          "sums": [
+            878,
+            341,
+            7488,
+            0,
+            1513,
+            2123,
+            3852
+          ],
+          "digest": "6a7a281d1895056361507a9e0f7a66d65f98ed742e6eea485e0ebe06d2523a22"
+        },
+        "x86_64": {
+          "ordinary": [
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "restored": [
+            0,
+            0,
+            2,
+            0,
+            0,
+            1,
+            1
+          ],
+          "sums": [
+            878,
+            341,
+            7488,
+            0,
+            1513,
+            2123,
+            3852
+          ],
+          "digest": "6a7a281d1895056361507a9e0f7a66d65f98ed742e6eea485e0ebe06d2523a22"
+        }
+      },
+      "method": "A separate C driver compiled against the actual shipped archive checks every callback span against its caller-owned interior pointer. Its fallback intentionally supplies no fields, so the aggregate count describes the C probe, not the frequency of Swift fallback in a normal session."
+    }
+  },
+  "measurements": {
+    "method": "Five rotated blocks of the actual isolated file reader from stable, previous and candidate, using the same synthetic data and result checksum. Cold creates a new reader; filesystem caches remain OS-controlled. Cached repeats a poll with a retained reader.",
+    "unit": "nanoseconds per activity read",
+    "arm64": {
+      "quiet-cold": {
+        "medianNs": {
+          "release": 9861775,
+          "previous": 889854,
+          "rust": 466991
+        },
+        "samplesNs": {
+          "release": [
+            9861775,
+            9197358,
+            9933862,
+            9680995,
+            10249575
+          ],
+          "previous": [
+            855341,
+            847766,
+            889854,
+            890000,
+            1082625
+          ],
+          "rust": [
+            461700,
+            466991,
+            468479,
+            459608,
+            552587
+          ]
+        },
+        "checksum": 88
+      },
+      "sparse-cold": {
+        "medianNs": {
+          "release": 20328305,
+          "previous": 5516909,
+          "rust": 5619736
+        },
+        "samplesNs": {
+          "release": [
+            14932597,
+            33396395,
+            20328305,
+            24666173,
+            13355513
+          ],
+          "previous": [
+            5516909,
+            5415326,
+            6414756,
+            9541555,
+            5290326
+          ],
+          "rust": [
+            5043507,
+            5619736,
+            13244895,
+            6257611,
+            4693034
+          ]
+        },
+        "checksum": 756
+      },
+      "dense-cold": {
+        "medianNs": {
+          "release": 70278347,
+          "previous": 23025347,
+          "rust": 1908139
+        },
+        "samplesNs": {
+          "release": [
+            66844333,
+            62338402,
+            70978875,
+            70278347,
+            78645847
+          ],
+          "previous": [
+            22875236,
+            22455597,
+            26006625,
+            27154889,
+            23025347
+          ],
+          "rust": [
+            1908139,
+            1825736,
+            2046458,
+            1850569,
+            2109014
+          ]
+        },
+        "checksum": 2832
+      },
+      "quiet-cached": {
+        "medianNs": {
+          "release": 50112,
+          "previous": 2469,
+          "rust": 2434
+        },
+        "samplesNs": {
+          "release": [
+            57226,
+            40413,
+            46734,
+            50112,
+            57407
+          ],
+          "previous": [
+            2181,
+            2481,
+            2542,
+            2469,
+            2378
+          ],
+          "rust": [
+            2434,
+            2650,
+            2189,
+            2660,
+            2429
+          ]
+        },
+        "checksum": 16008
+      }
+    }
+  },
+  "limits": "A sparse cold read went from 5.517 to 5.620 ms compared with the previous implementation in this run. Timings cover only this reader; renderer, whole-app energy and physical Intel performance are outside this measurement.",
+  "harness": {
+    "decision": "INCONCLUSIVE",
+    "frozenPacket": "aa993b1287d544f0518cac1e0ab385fc16cbe1944360a000bdc56527358fdd38",
+    "cause": "Controller has no command adapter for the declared cargo-test and swift-test checks, and importing independent review requires operator TTY attestation. Peer evidence and directly executed release comparisons are recorded separately."
+  }
+}
