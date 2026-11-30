@@ -5,6 +5,31 @@ import CCodeRimMobile
 @testable import CodeRimMobile
 
 final class MobileContractTests: XCTestCase {
+
+    func testPairingEnvelopeByteLimitAndOriginalScanFields() throws {
+        let identifier = String(repeating: "a_", count: 32)
+        let secret = String(repeating: "-Z", count: 32)
+        func envelope(_ address: String) -> String {
+            ["CODERIM-PAIR-1", address, identifier, secret].joined(separator: "\n")
+        }
+        let sample = envelope("https://Relay.Example:443/")
+        let link = try XCTUnwrap(MobilePairingLink(sample))
+        XCTAssertEqual(link.relay.absoluteString, "https://relay.example")
+        XCTAssertEqual(link.id, identifier)
+        XCTAssertEqual(link.secret, secret)
+        XCTAssertNil(MobilePairingLink(sample.replacingOccurrences(of: "\n", with: "\r\n")))
+        XCTAssertNil(MobilePairingLink(sample + "\n"))
+        XCTAssertNil(MobilePairingLink(envelope(" https://relay.example")))
+        XCTAssertNil(MobilePairingLink(sample.replacingOccurrences(of: secret, with: secret + "x")))
+
+        // Percent-encoded ASCII gives the envelope a long wire representation with short DNS labels.
+        let address = "https://" + String(repeating: "%61", count: 60) + "." + String(repeating: "%62", count: 55) + ".example"
+        let padding = String(repeating: "x", count: 512 - envelope(address).utf8.count)
+        let limit = envelope(address + padding)
+        XCTAssertEqual(limit.utf8.count, 512)
+        XCTAssertNotNil(MobilePairingLink(limit))
+        XCTAssertNil(MobilePairingLink(envelope(address + padding + "x")))
+    }
     #if CODERIM_RUST_ISLAND_GLYPH
     func testPhoneContainsOnlyItsTwoProviderOutlines() {
         let lengths = [[148], [57, 28, 25, 24, 23, 22, 20, 16]]
