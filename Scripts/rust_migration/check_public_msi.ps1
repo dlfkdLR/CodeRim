@@ -77,6 +77,9 @@ function Test-PublicMsiTransition {
         $dateProbe = Join-Path $repo 'Scripts/rust_migration/windows-standalone/installed_dates.py'
         $publishedSamples = Join-Path $qa 'published-cli-samples.json'
         $installedCli = Join-Path $app 'CodeRimCLI.exe'
+        $hookOracleDirectory = New-Item -ItemType Directory -Path (Join-Path $qa 'published-hook-cli')
+        $hookOracle = Join-Path $hookOracleDirectory.FullName 'CodeRimCLI.exe'
+        Copy-Item -LiteralPath $installedCli -Destination $hookOracle
         dotnet run --project (Join-Path $repo 'Scripts/rust_migration/windows-cli/OfflineContract.csproj') -c Release --no-launch-profile -- write $writerSnapshot 8 4
         if ($LASTEXITCODE) { throw 'Could not generate the owned CLI snapshot.' }
         python $dateProbe --cli $installedCli --writer-snapshot $writerSnapshot --output $publishedSamples
@@ -105,6 +108,10 @@ function Test-PublicMsiTransition {
         Assert-RustFiles $true
         Require-OneCliPath
         if ((Read-InstalledTokens) -cne $expected) { throw 'Candidate changed CLI output.' }
+        $hookProbe = Join-Path $repo 'Scripts/rust_migration/windows-hook-input/check.py'
+        $hookEvidence = Join-Path $repo "Artifacts/windows-installed-hook-input-$Architecture.json"
+        python $hookProbe --candidate $installedCli --oracle $hookOracle --output $hookEvidence
+        if ($LASTEXITCODE) { throw 'Installed Claude hook commands differed from the published input contract.' }
         $pairedSamples = Join-Path $repo "Artifacts/windows-installed-cli-$Architecture.json"
         python $dateProbe --cli $installedCli --writer-snapshot $writerSnapshot --published $publishedSamples --output $pairedSamples
         if ($LASTEXITCODE) { throw 'Installed candidate CLI disagrees with the public MSI.' }

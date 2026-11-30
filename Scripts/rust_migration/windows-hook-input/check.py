@@ -1,0 +1,355 @@
+"""Compare the independent Rust hook commands with a Windows CLI built before their migration."""
+
+import argparse
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import shutil
+import statistics
+import subprocess
+import tempfile
+import time
+
+
+def cases():
+    result = []
+
+    def add(name, data, crash=None):
+        if not isinstance(data, bytes):
+            data = json.dumps(data, ensure_ascii=True, separators=(",", ":")).encode()
+        result.append((name, data, crash or set()))
+
+    for name, data in [
+        ("empty", b""),
+        ("null", None),
+        ("false", False),
+        ("number", 2.5),
+        ("no-windows", {}),
+        ("array", ["status"]),
+        ("trailing", b"{}{}"),
+        ("comments", b'{"x":1/*x*/}'),
+        ("trailing-comma", b'{"x":1,}'),
+        ("malformed-number", b'{"x":.2}'),
+        ("escaped-other", b'{"ignored":"\\ud800"}'),
+        ("wide-integer", b'{"ignored":987654321098765432109876543210987654321}'),
+        ("huge-exponent", b'{"ignored":1e99999}'),
+        (
+            "valid-pair",
+            {
+                "session_id": "😀",
+                "rate_limits": {
+                    "five_hour": {"used_percentage": 14, "resets_at": "여름"}
+                },
+            },
+        ),
+        ("empty-window", {"rate_limits": {"five_hour": [], "seven_day": None}}),
+        (
+            "last-duplicate",
+            b'{"rate_limits":{"five_hour":{"used_percentage":80,"used_percentage":12.5}}}',
+        ),
+        (
+            "last-null",
+            b'{"rate_limits":{"five_hour":{"used_percentage":90}},"rate_limits":null}',
+        ),
+        (
+            "escaped-name",
+            b'{"rate_\\u006cimits":{"seven_\\u0064ay":{"used_perc\\u0065ntage":25}}}',
+        ),
+        ("bad-key-ignored", b'{"\\ud800":0,"session_id":"valid"}'),
+        ("strict-utf8", b'{"value":"\xff"}'),
+        ("strict-continuations", b'{"value":"\xf0\x9f\x9aX"}'),
+        ("split-error", b" " * 1022 + b"\xf0\x9f\x9aZ"),
+        ("split-valid", b'{"z":"' + b"a" * 1017 + "🕊".encode() + b'"}'),
+        ("truncated-utf8", b'["\xe2\x82'),
+        ("array-depth-64", b"[" * 64 + b"]" * 64),
+        ("array-depth-65", b"[" * 65 + b"]" * 65),
+        ("ignored-depth", b'{"a":' + b"[" * 64 + b"]" * 64 + b"}"),
+    ]:
+        add(name, data)
+    add("unpaired-session", b'{"session_id":"\\ud800"}', {"claude-session-start"})
+    add(
+        "unpaired-selected-session",
+        b'{"session_id":"\\udc00","rate_limits":{"five_hour":{"used_percentage":50}}}',
+        {"claude-session-start", "claude-status"},
+    )
+    add(
+        "unpaired-selected-date",
+        b'{"rate_limits":{"seven_day":{"used_percentage":19,"resets_at":"\\ud800"}}}',
+        {"claude-status"},
+    )
+    add(
+        "unpaired-unselected-date",
+        b'{"rate_limits":{"seven_day":{"used_percentage":101,"resets_at":"\\ud800"}}}',
+    )
+    for i, value in enumerate(
+        [
+            None,
+            "20",
+            True,
+            False,
+            {},
+            [],
+            0,
+            -0.0,
+            -1,
+            100,
+            100.0001,
+            0.05,
+            0.5,
+            2.5,
+            50.5,
+            99.5,
+            12.499999999999998,
+            math.nextafter(0.5, 0),
+            math.nextafter(1.5, 0),
+            math.nextafter(50.5, 100),
+            5e-324,
+            1e200,
+        ]
+    ):
+        add(
+            "percent-" + str(i),
+            {
+                "rate_limits": {
+                    "five_hour": {"used_percentage": value, "resets_at": "2026-11-01"},
+                    "seven_day": {"used_percentage": 75.125, "resets_at": 1.7e9},
+                },
+                "session_id": "synthetic fixture",
+            },
+        )
+    for n in [524287, 524288, 524289]:
+        add("unit-limit-" + str(n), b'"' + b"a" * (n - 2) + b'"')
+        single = ('"' + ("😀" * ((n - 2) // 2)) + ("a" if n % 2 else "") + '"').encode()
+        add("supplementary-limit-" + str(n), single)
+    ordinary = json.dumps({"rate_limits": {"five_hour": {"used_percentage": 29.5}}})
+    for name, preamble, codec in [
+        ("utf8", b"\xef\xbb\xbf", "utf8"),
+        ("utf16le", b"\xff\xfe", "utf-16le"),
+        ("utf16be", b"\xfe\xff", "utf-16be"),
+        ("utf32le", b"\xff\xfe\0\0", "utf-32le"),
+        ("utf32be", b"\0\0\xfe\xff", "utf-32be"),
+    ]:
+        add(name, preamble + ordinary.encode(codec))
+    add("bom-replacement", b'\xef\xbb\xbf{"ignored":"\xff"}')
+    return result
+
+
+def split_input(exe, parts, env):
+    # Observe consumption through a duplicate read handle, so startup time cannot
+    # combine two test fragments into one read on a busy Windows runner.
+    reader, writer = os.pipe()
+    try:
+        with subprocess.Popen(
+            [exe, "claude-session-start"],
+            stdin=reader,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            env=env,
+        ) as child:
+            if os.name == "nt":
+                import ctypes
+                import msvcrt
+
+                def available():
+                    n = ctypes.c_ulong()
+                    handle = ctypes.c_void_p(msvcrt.get_osfhandle(reader))
+                    if not ctypes.windll.kernel32.PeekNamedPipe(
+                        handle, None, 0, None, ctypes.byref(n), None
+                    ):
+                        raise ctypes.WinError()
+                    return n.value
+            else:
+                import array
+                import fcntl
+                import termios
+
+                def available():
+                    value = array.array("i", [0])
+                    fcntl.ioctl(reader, termios.FIONREAD, value, True)
+                    return value[0]
+
+            for part in parts:
+                if child.poll() is not None:
+                    break
+                os.write(writer, part)
+                deadline = time.monotonic() + 12
+                while available() and child.poll() is None:
+                    if time.monotonic() >= deadline:
+                        raise TimeoutError("The hook did not consume its input.")
+                    time.sleep(0.005)
+            os.close(writer)
+            writer = None
+            output, error = child.communicate(timeout=12)
+            return child.returncode, output, error
+    finally:
+        os.close(reader)
+        if writer is not None:
+            os.close(writer)
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--candidate", type=Path, required=True)
+    p.add_argument("--oracle", type=Path, required=True)
+    p.add_argument("--output", type=Path, required=True)
+    args = p.parse_args()
+
+    def digest(data):
+        return hashlib.sha256(data).hexdigest()
+
+    packaged = args.candidate.resolve()
+    oracle = args.oracle.resolve()
+    rows = []
+    with tempfile.TemporaryDirectory(prefix="coderim-hook-command-") as temporary:
+        base = Path(temporary)
+        profile = base / "profile"
+        profile.mkdir()
+        install = base / "application"
+        install.mkdir()
+        canary = profile / "unchanged.json"
+        canary.write_bytes(b'{"synthetic":"original"}')
+        candidate = install / packaged.name
+        shutil.copy2(packaged, candidate)
+        env = dict(
+            os.environ,
+            CLAUDE_CONFIG_DIR=str(profile),
+            LOCALAPPDATA=str(profile),
+            APPDATA=str(profile),
+            DOTNET_DbgEnableMiniDump="0",
+            DOTNET_CLI_TELEMETRY_OPTOUT="1",
+        )
+        if os.name == "nt":
+            import ctypes
+
+            ctypes.windll.kernel32.SetErrorMode(0x0001 | 0x0002)
+
+        def invoke(exe, cmd, data):
+            run = subprocess.run(
+                [exe, cmd],
+                input=data,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                env=env,
+                timeout=12,
+            )
+            return (run.returncode, run.stdout, run.stderr)
+
+        corpus = cases()
+        for name, data, crashes in corpus:
+            for cmd in ("claude-session-start", "claude-status"):
+                expected = invoke(oracle, cmd, data)
+                actual = invoke(candidate, cmd, data)
+                if cmd in crashes:
+                    assert (
+                        expected[0] != 0 and b"InvalidOperationException" in expected[2]
+                    ), (name, cmd, "known release exception", expected)
+                    assert actual == (
+                        1,
+                        b"",
+                        b"Unable to read valid CodeRim data." + os.linesep.encode(),
+                    ), (name, cmd, actual)
+                else:
+                    assert expected == actual, (name, cmd, expected, actual)
+                rows.append(
+                    (
+                        name,
+                        cmd,
+                        digest(data),
+                        expected[0],
+                        actual[0],
+                        digest(actual[1]),
+                        digest(actual[2]),
+                    )
+                )
+        fragmented = [
+            (b"\xff", b"\xfe" + "{}".encode("utf-16le")),
+            (b"\xff\xfe", b"\0\0" + "{}".encode("utf-32le")),
+            (b"\xef", b"\xbb\xbf{}"),
+            (b"\xef\xbb", b"\xbf{}"),
+            (b'{"session_id":"', b"\xf0\x9f", b'\x98\x80"}'),
+            (b" ", b"\xef\xbb\xbf{}"),
+        ]
+        for index, parts in enumerate(fragmented):
+            expected = split_input(oracle, parts, env)
+            actual = split_input(candidate, parts, env)
+            assert actual == expected, (index, expected, actual)
+        modules = None
+        if os.name == "nt":
+            with subprocess.Popen(
+                [candidate, "claude-status"],
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                env=env,
+            ) as child:
+                query = f"@((Get-Process -Id {child.pid} -ErrorAction Stop).Modules.ModuleName) | ConvertTo-Json -Compress"
+                names = subprocess.check_output(
+                    [
+                        "powershell.exe",
+                        "-NoProfile",
+                        "-NonInteractive",
+                        "-Command",
+                        query,
+                    ],
+                    env=env,
+                    timeout=20,
+                )
+                modules = sorted(name.lower() for name in json.loads(names))
+                assert candidate.name.lower() in modules and not (
+                    set(modules) & {"coreclr.dll", "clr.dll", "hostfxr.dll"}
+                ), modules
+                output, error = child.communicate(b"{}", timeout=12)
+                assert (child.returncode, output, error) == (0, b"", b"")
+        timings = {}
+        for cmd, data in [
+            ("claude-session-start", b'{"session_id":"synthetic"}'),
+            (
+                "claude-status",
+                b'{"rate_limits":{"five_hour":{"used_percentage":23.5}}}',
+            ),
+        ]:
+            samples = {"public": [], "candidate": []}
+            for i in range(12):
+                for side, exe in (("public", oracle), ("candidate", candidate))[
+                    :: 1 if i % 2 == 0 else -1
+                ]:
+                    now = time.perf_counter_ns()
+                    code, _, _ = invoke(exe, cmd, data)
+                    assert code == 0
+                    samples[side].append((time.perf_counter_ns() - now) / 1e6)
+            timings[cmd] = {
+                "milliseconds": samples,
+                "median": {k: statistics.median(v) for k, v in samples.items()},
+            }
+        for cmd in ("claude-status", "claude-session-start"):
+            wire = b'{"session_id":"fixture","rate_limits":{"five_hour":{"used_percentage":73.25}}}'
+            assert (
+                invoke(packaged, cmd, wire)
+                == invoke(candidate, cmd, wire)
+                == invoke(oracle, cmd, wire)
+            )
+        assert (
+            list(profile.iterdir()) == [canary]
+            and canary.read_bytes() == b'{"synthetic":"original"}'
+        )
+        assert list(install.iterdir()) == [candidate]
+    out = {
+        "candidateSha256": digest(packaged.read_bytes()),
+        "oracleSha256": digest(oracle.read_bytes()),
+        "cases": len(corpus),
+        "commands": len(rows),
+        "approvedMalformedCases": sum(len(x[2]) for x in corpus),
+        "resultDigest": digest(json.dumps(rows).encode()),
+        "splitPipeCases": len(fragmented),
+        "loadedWindowsModules": modules,
+        "platform": os.name,
+        "startup": timings,
+    }
+    args.output.write_text(json.dumps(out, indent=2) + "\n", encoding="utf8")
+    print(out["commands"], out["resultDigest"])
+
+
+if __name__ == "__main__":
+    main()
