@@ -1,0 +1,388 @@
+{
+  "run": 46407674442,
+  "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/46407674442",
+  "source": "8dd5f1c53f5d2e5b83b7860cf9da64a43e704421",
+  "platforms": {
+    "x64": {
+      "nativeJob": "success",
+      "msiJob": "success",
+      "installedCases": {
+        "candidateLifecycle": 15,
+        "publicUpgradeRollback": 6,
+        "cliCases": 21
+      },
+      "eventUpserts": {
+        "crossArchitectureDigest": "279f7ddd5cb9c07fa9b0a91c66eb26e61c49574bc016f5d7fb7b513f07a4e334",
+        "publicCandidateComparisons": 44,
+        "baseComparisons": 18,
+        "providers": [
+          "claude",
+          "codex"
+        ]
+      },
+      "claudeTitles": {
+        "comparisons": 274,
+        "malformedRecovery": 4,
+        "medians": {
+          "small-first": {
+            "public": {
+              "firstUs": 3939.2,
+              "firstBytes": 72752,
+              "repeatUs": 219.1,
+              "repeatBytes": 70608.0
+            },
+            "candidate": {
+              "firstUs": 4038.2,
+              "firstBytes": 7264,
+              "repeatUs": 194.15,
+              "repeatBytes": 5120.0
+            }
+          },
+          "many-titles-after-history": {
+            "public": {
+              "firstUs": 5390,
+              "firstBytes": 292432,
+              "repeatUs": 1939.55,
+              "repeatBytes": 290288.0
+            },
+            "candidate": {
+              "firstUs": 4799.7,
+              "firstBytes": 69536,
+              "repeatUs": 483.0,
+              "repeatBytes": 66768.0
+            }
+          },
+          "large-first": {
+            "public": {
+              "firstUs": 121232.4,
+              "firstBytes": 68856,
+              "repeatUs": 3130.15,
+              "repeatBytes": 66680.0
+            },
+            "candidate": {
+              "firstUs": 6013.7,
+              "firstBytes": 70128,
+              "repeatUs": 539.9,
+              "repeatBytes": 66392.0
+            }
+          },
+          "large-after-history": {
+            "public": {
+              "firstUs": 121188,
+              "firstBytes": 68856,
+              "repeatUs": 3130.75,
+              "repeatBytes": 66680.0
+            },
+            "candidate": {
+              "firstUs": 4068.2,
+              "firstBytes": 68920,
+              "repeatUs": 540.45,
+              "repeatBytes": 66392.0
+            }
+          }
+        }
+      },
+      "officialSynthetic": {
+        "cases": 94,
+        "semanticDifferences": [],
+        "medians": {
+          "public": {
+            "firstMs": 390.1282,
+            "firstBytes": 5659328,
+            "warmMs": 5.5089500000000005,
+            "warmBytes": 969216.0
+          },
+          "candidate": {
+            "firstMs": 47.7683,
+            "firstBytes": 540664,
+            "warmMs": 0.0974,
+            "warmBytes": 31880.0
+          }
+        }
+      },
+      "officialVenice": {
+        "cases": 91,
+        "unexpected": [],
+        "boundedLargeStates": {
+          "67": [
+            "Error",
+            "Ready"
+          ],
+          "68": [
+            "Ready",
+            "Ready"
+          ],
+          "71": [
+            "NeedsAuth",
+            "NeedsAuth"
+          ],
+          "72": [
+            "Error",
+            "NeedsAuth"
+          ],
+          "75": [
+            "NeedsAuth",
+            "NeedsAuth"
+          ],
+          "76": [
+            "NeedsAuth",
+            "NeedsAuth"
+          ]
+        },
+        "medians": {
+          "public": {
+            "firstMs": 373.0506,
+            "firstBytes": 5263056,
+            "warmMs": 2.8068999999999997,
+            "warmBytes": 586992.0
+          },
+          "candidate": {
+            "firstMs": 35.7481,
+            "firstBytes": 377096,
+            "warmMs": 0.048799999999999996,
+            "warmBytes": 22736.0
+          }
+        }
+      },
+      "tray": {
+        "samplesPerSide": 5,
+        "registrations": {
+          "public": 5,
+          "rust": 5
+        },
+        "directShellControlRegistrations": {
+          "public": 5,
+          "rust": 5
+        },
+        "foreground": {
+          "owner": {
+            "present": true,
+            "process": "dotnet",
+            "session": 2
+          },
+          "windowClass": "Static",
+          "application": null,
+          "applicationResult": 15703
+        }
+      },
+      "artifacts": {
+        "event-save": {
+          "archiveSha256": "57c92220fbba9447b687b2a1a93f103dcec6bcd16c588ed57319b6847a1cdf89",
+          "receiptSha256": "3719a6e65eb585b191bfe17f9ae35d5714b0545371c1c79c862ec92c137dacaf"
+        },
+        "claude-titles": {
+          "archiveSha256": "fd0aa4d0df4dc57a8c0795676301c0d289b93c5b6a6ecc825ab6f0b36031ea2a",
+          "receiptSha256": "e601018c97ffbc4d6de8274377588582b4ea0a24574a4543caa200079a8bc104"
+        },
+        "owned-accounts": {
+          "archiveSha256": "4002206b11fd156d0a0c41472ed5c12b5e53ff2d467a43c0e8df5559eff8f120",
+          "receiptSha256": "e863710c71b4d78389bfb2605cfe20c65fa713f88bc13b18aca5bc46ab9e46b7"
+        },
+        "venice-balance": {
+          "archiveSha256": "8d0583ed34e0bbbf0954e28e4f5f258e70d5f7440db5e3ac381788fd9927f767",
+          "receiptSha256": "560b37aa1db9aee680f91b61cccc8c2e0aa6aca99fa63f7bc3114556f6dbdd73"
+        },
+        "synthetic-quota": {
+          "archiveSha256": "1f0c2d10418d924f7af734f7a4ae2c70f3b13e9caa0d5084d461d8728be3b070",
+          "receiptSha256": "1b77e9dd777b7f08decff70743f90cd5d8b73e01b8a9d8db94659f9a393f0b4f"
+        },
+        "tray-menu": {
+          "archiveSha256": "5aa532b3ae62228ae59cffc3a6747f28c82f4864a296c45026deec032b8cde7a",
+          "receiptSha256": "407eee485700f47da2f7d3dd6ce72c4f3c59ea23309d0c2d7e7d9a0aa1918699"
+        }
+      }
+    },
+    "arm64": {
+      "nativeJob": "failure",
+      "msiJob": "success",
+      "installedCases": {
+        "candidateLifecycle": 15,
+        "publicUpgradeRollback": 6,
+        "cliCases": 21
+      },
+      "eventUpserts": {
+        "crossArchitectureDigest": "279f7ddd5cb9c07fa9b0a91c66eb26e61c49574bc016f5d7fb7b513f07a4e334",
+        "publicCandidateComparisons": 44,
+        "baseComparisons": 18,
+        "providers": [
+          "claude",
+          "codex"
+        ]
+      },
+      "claudeTitles": {
+        "comparisons": 274,
+        "malformedRecovery": 4,
+        "medians": {
+          "small-first": {
+            "public": {
+              "firstUs": 5250.5,
+              "firstBytes": 72752,
+              "repeatUs": 353.75,
+              "repeatBytes": 70608.0
+            },
+            "candidate": {
+              "firstUs": 5177.9,
+              "firstBytes": 7264,
+              "repeatUs": 328.9,
+              "repeatBytes": 5120.0
+            }
+          },
+          "many-titles-after-history": {
+            "public": {
+              "firstUs": 6115.1,
+              "firstBytes": 292432,
+              "repeatUs": 2012.5,
+              "repeatBytes": 290288.0
+            },
+            "candidate": {
+              "firstUs": 5930,
+              "firstBytes": 69536,
+              "repeatUs": 585.5,
+              "repeatBytes": 66768.0
+            }
+          },
+          "large-first": {
+            "public": {
+              "firstUs": 194148.4,
+              "firstBytes": 68856,
+              "repeatUs": 5358.55,
+              "repeatBytes": 66680.0
+            },
+            "candidate": {
+              "firstUs": 8153.3,
+              "firstBytes": 70128,
+              "repeatUs": 1020.05,
+              "repeatBytes": 66392.0
+            }
+          },
+          "large-after-history": {
+            "public": {
+              "firstUs": 184674.8,
+              "firstBytes": 68856,
+              "repeatUs": 5254.6,
+              "repeatBytes": 66680.0
+            },
+            "candidate": {
+              "firstUs": 5217.5,
+              "firstBytes": 68920,
+              "repeatUs": 1003.4,
+              "repeatBytes": 66392.0
+            }
+          }
+        }
+      },
+      "officialSynthetic": {
+        "cases": 94,
+        "semanticDifferences": [],
+        "medians": {
+          "public": {
+            "firstMs": 445.8798,
+            "firstBytes": 5660280,
+            "warmMs": 6.8895,
+            "warmBytes": 969472.0
+          },
+          "candidate": {
+            "firstMs": 55.89,
+            "firstBytes": 529984,
+            "warmMs": 0.14245,
+            "warmBytes": 31880.0
+          }
+        }
+      },
+      "officialVenice": {
+        "cases": 91,
+        "unexpected": [],
+        "boundedLargeStates": {
+          "67": [
+            "Ready",
+            "Ready"
+          ],
+          "68": [
+            "Ready",
+            "Ready"
+          ],
+          "71": [
+            "NeedsAuth",
+            "NeedsAuth"
+          ],
+          "72": [
+            "NeedsAuth",
+            "NeedsAuth"
+          ],
+          "75": [
+            "NeedsAuth",
+            "NeedsAuth"
+          ],
+          "76": [
+            "NeedsAuth",
+            "NeedsAuth"
+          ]
+        },
+        "medians": {
+          "public": {
+            "firstMs": 427.9322,
+            "firstBytes": 5264008,
+            "warmMs": 3.39215,
+            "warmBytes": 587248.0
+          },
+          "candidate": {
+            "firstMs": 42.6892,
+            "firstBytes": 378752,
+            "warmMs": 0.0859,
+            "warmBytes": 22736.0
+          }
+        }
+      },
+      "tray": {
+        "samplesPerSide": 5,
+        "registrations": {
+          "public": 0,
+          "rust": 0
+        },
+        "directShellControlRegistrations": {
+          "public": 0,
+          "rust": 0
+        },
+        "foreground": {
+          "owner": {
+            "present": true,
+            "process": "WWAHost",
+            "session": 2
+          },
+          "windowClass": "Windows.UI.Core.CoreWindow",
+          "application": "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App",
+          "applicationResult": 0
+        }
+      },
+      "artifacts": {
+        "event-save": {
+          "archiveSha256": "6171b2f7ee67407fab065f695c5650cfcc2cc68aa731f62fcf93ad39316a65f9",
+          "receiptSha256": "862ebe3a4e857616aa1cec14c7e13d582c197ceab4c52d51f4715e1c890cfd98"
+        },
+        "claude-titles": {
+          "archiveSha256": "57e1bbc7077ec5fb6ac0c1eccb306f2e2c0e1c6c9865f2489079a5bcb92facc2",
+          "receiptSha256": "f0ac7e771452980cd1692129ec2c9b0b7ce577be970d9ac40ebd75153057722b"
+        },
+        "owned-accounts": {
+          "archiveSha256": "a741c37f39f6c5b79f561bb2a6351e12014465bbb3428fbb07d72c7a008eb7f1",
+          "receiptSha256": "7bb49c4d0071836e943600637662edf90c77831fe75dc6ad154bb8c8280355e4"
+        },
+        "venice-balance": {
+          "archiveSha256": "7b5391126b01090231dcad8b109afd1a18197bbee1cc5ccb9c9551280db51466",
+          "receiptSha256": "3c1a7234acf110cd2c76287576e1226bc455b4471bd0a11b7876d603f15e293a"
+        },
+        "synthetic-quota": {
+          "archiveSha256": "37a923402e8c5e82a0ea2e2e64eef48bf93cd198b4825aa5aea592cbfa79d5fc",
+          "receiptSha256": "712cbe2064678c0e6f60f5444cf20a4e0aa860bde4ab33bc3e483e8c02da5ec7"
+        },
+        "tray-menu": {
+          "archiveSha256": "fee0f6162d1e3f8339bd1910f8ebed0b65ec86b64091cba502d185a42fd33a7e",
+          "receiptSha256": "f64a4769e46a60a6dbd75c5b5305689190cc40939091d05d81b742ec79f2d959"
+        }
+      }
+    }
+  },
+  "msiCompositeSha256": "cba5b9444102d67870ce27b29a16af21d2a79d3fd1d03b3b2462c57e3ca1008b",
+  "ownedAccountsCompositeSha256": "5cccc6cb1113ab25533b9e735db7d6f5b5715ee547624ed697a870a6204e8ff2",
+  "scope": "The ARM64 desktop stayed on Windows CloudExperienceHost. The original and candidate tray notification and the independent direct shell control all failed to register there. Real end-user ARM64 Explorer behavior remains unverified. Both architectures ran the package checks."
+}
