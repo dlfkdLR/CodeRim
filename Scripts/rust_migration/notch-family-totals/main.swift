@@ -29,4 +29,3 @@ while let line = readLine() {
     print(String(decoding: try encoder.encode(result), as: UTF8.self))
     fflush(stdout)
 }
-

@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 import platform
 import sqlite3
 import subprocess
@@ -132,17 +133,41 @@ def suite(directory, binaries):
     assert all(p.returncode==0 for p in readers)
     return observations
 
+def check_batch_snapshots(directory, arch, binaries):
+    library = directory / 'batch_writer.dylib'
+    subprocess.run(['clang', '-arch', arch, '-O2', '-dynamiclib', HERE/'batch_writer.c',
+                    '-lsqlite3', '-o', library], check=True)
+    roots = [{"row":str(i), "raw":"root-"+str(i % 257)} for i in range(270)]
+    order = sorted((identity("codex", raw), raw) for raw in {root["raw"] for root in roots})
+    ranks = {raw:i for i, (_,raw) in enumerate(order)}
+    expected = {root["row"]:10 if ranks[root["raw"]] < 128 else 85 for root in roots}
+    for index, binary in enumerate(binaries):
+        path = directory / f"update-{index}.sqlite"
+        with sqlite3.connect(path) as writer:
+            writer.executescript("""
+                PRAGMA journal_mode=WAL;
+                CREATE TABLE session_metadata(session_id TEXT PRIMARY KEY, parent_session_id TEXT);
+                CREATE TABLE usage_events(session_id TEXT, input_tokens INTEGER, output_tokens INTEGER);
+            """)
+            writer.executemany("INSERT INTO usage_events VALUES (?,9,1)", ((key,) for key,_ in order))
+            writer.commit()
+            env = {**os.environ, "DYLD_INSERT_LIBRARIES":str(library), "CODERIM_FAMILY_FIXTURE":str(path)}
+            results = subprocess.check_output([binary, path], env=env, text=True,
+                input=json.dumps({"provider":"codex","roots":roots})+"\n")
+            assert json.loads(results) == expected
+        writer.close()
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", type=Path, required=True)
     parser.add_argument("--arch", default=platform.machine(), choices=["arm64","x86_64"])
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as temp:
-        directory = Path(temp)
+        directory = Path(temp).resolve()
         binaries = [build(directory/"public", args.arch, None, RELEASE, native=False),
                     build(directory/"candidate", args.arch, args.archive.resolve(strict=True))]
         states = suite(directory, binaries)
+        check_batch_snapshots(directory, args.arch, binaries)
         trace = json.dumps(states,sort_keys=True).encode()
         print(f"{len(states)} family queries, {sum(map(len, states))} rows on {args.arch}: "
               f"{hashlib.sha256(trace).hexdigest()}")
-
