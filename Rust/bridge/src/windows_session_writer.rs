@@ -6,6 +6,8 @@ use std::{
     ptr, slice,
     time::{Duration, Instant},
 };
+#[path = "windows_event_writer.rs"]
+mod event;
 
 const SQLITE_OK: i32 = 0;
 const SQLITE_BUSY: i32 = 5;
@@ -51,6 +53,16 @@ impl Text {
         }
         if self.count > i32::MAX as usize {
             return Err(SQLITE_TOOBIG);
+        }
+        if self.count != 0
+            && (!self.units.is_aligned()
+                || self
+                    .units
+                    .addr()
+                    .checked_add(self.count * size_of::<u16>())
+                    .is_none())
+        {
+            return Err(SQLITE_MISUSE);
         }
         Ok(())
     }
@@ -132,20 +144,28 @@ impl Writer {
             }
             _ => return Err(SQLITE_MISUSE),
         }
+        let rc = self.first_step(stmt, timeout_ms)?;
+        self.finish(stmt, rc)
+    }
+
+    fn first_step(&self, stmt: Statement, timeout_ms: i64) -> Result<i32, i32> {
         // Microsoft.Data.Sqlite starts a new retry budget for the first step of
         // each statement, independent of the time spent preparing it.
         let start = Instant::now();
-        let mut rc = loop {
+        loop {
             let rc = unsafe { (self.api.step)(stmt) };
             if !matches!(rc, SQLITE_BUSY | SQLITE_LOCKED | SQLITE_LOCKED_SHAREDCACHE) {
-                break rc;
+                return Ok(rc);
             }
             if timeout_ms >= 0 && start.elapsed().as_millis() >= timeout_ms as u128 {
                 return Err(rc);
             }
             unsafe { (self.api.reset)(stmt) };
             std::thread::sleep(Duration::from_millis(150));
-        };
+        }
+    }
+
+    fn finish(&self, stmt: Statement, mut rc: i32) -> Result<(), i32> {
         // PRAGMA count_changes can yield a result before completion.
         while rc == SQLITE_ROW {
             rc = unsafe { (self.api.step)(stmt) };

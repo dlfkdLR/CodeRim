@@ -145,33 +145,37 @@ public sealed partial class UsageRepository
         // Bind the first matching event normally and reuse its parameters for later rows.
         // Empty or entirely filtered imports do not need an event statement's parameters.
         var parameters = command.Parameters;
-        static void SetParameter(SqliteParameterCollection parameters, int ordinal, string name, object value)
+        static void SetParameter(SqliteParameterCollection parameters, int ordinal, string name, object? value)
         {
             if (ordinal < parameters.Count) parameters[ordinal].Value = value;
             else parameters.AddWithValue(name, value);
         }
+#if CODERIM_RUST_ACCOUNTING
+        // The normal scanner publishes a List; arrays also occur on rebuilds. Keep
+        // small imports and caller-defined enumerables on their original path.
+        bool useEventWriter = events is UsageEvent[] { Length: >= 16 }
+            || events is List<UsageEvent> list && list.GetType() == typeof(List<UsageEvent>) && list.Count >= 16;
+        using var eventWriter = useEventWriter ? NativeSessionWriter.TryOpen(connection, provider, command.CommandTimeout) : null;
+#endif
         foreach (var usageEvent in events)
         {
             if (usageEvent.Provider != provider) continue;
-            SetParameter(parameters, 0, "$provider", provider);
-            SetParameter(parameters, 1, "$id", usageEvent.EventKey);
-            SetParameter(parameters, 2, "$time", usageEvent.OccurredAt.ToUnixTimeMilliseconds());
-            // An inconsistent row is stored as its closest valid value and reported, never dropped silently.
+            // Persist disjoint, valid counters even if a log contains a damaged delta.
 #if CODERIM_RUST_ACCOUNTING
             var storedUsage = RustStoredUsage.Prepare(RustAccountingLibrary.RawUsage.From(usageEvent.Usage), usageEvent.Repaired ? 1 : 0);
             var wasRepaired = storedUsage.Repaired != 0;
-            SetParameter(parameters, 3, "$input", storedUsage.Exclusive);
-            SetParameter(parameters, 4, "$cached", storedUsage.Cached);
-            SetParameter(parameters, 5, "$output", storedUsage.Output);
-            SetParameter(parameters, 6, "$written", storedUsage.HasWritten != 0 ? (object)storedUsage.Written : DBNull.Value);
+            var exclusive = storedUsage.Exclusive;
+            var cached = storedUsage.Cached;
+            var output = storedUsage.Output;
+            long? written = storedUsage.HasWritten != 0 ? storedUsage.Written : null;
 #else
             var usage = usageEvent.Usage;
             var wasRepaired = usageEvent.Repaired || !usage.IsValid;
             if (wasRepaired) usage = usage.ClampedToValid();
-            SetParameter(parameters, 3, "$input", usage.UncachedInputTokens);
-            SetParameter(parameters, 4, "$cached", usage.CachedInputTokens);
-            SetParameter(parameters, 5, "$output", usage.OutputTokens);
-            SetParameter(parameters, 6, "$written", (object?)usage.CacheWriteInputTokens ?? DBNull.Value);
+            var exclusive = usage.UncachedInputTokens;
+            var cached = usage.CachedInputTokens;
+            var output = usage.OutputTokens;
+            var written = usage.CacheWriteInputTokens;
 #endif
             if (wasRepaired)
             {
@@ -183,23 +187,40 @@ public sealed partial class UsageRepository
             {
                 importedLinks[usageEvent.SessionId] = parent; importedLinks.TryAdd(parent, null);
             }
-            SetParameter(parameters, 7, "$context", provider == "codex" && usageEvent.PricingContext is PricingContext.Standard or PricingContext.HighContext
-                ? (object)(int)usageEvent.PricingContext.Value : DBNull.Value);
-            SetParameter(parameters, 8, "$model", usageEvent.Model);
-            SetParameter(parameters, 9, "$project", usageEvent.Project);
-            SetParameter(parameters, 10, "$session", usageEvent.SessionId);
-            SetParameter(parameters, 11, "$parent", (object?)usageEvent.ImportParentSessionId ?? DBNull.Value);
-            SetParameter(parameters, 12, "$projectId", usageEvent.ProjectId);
+            int context = provider == "codex" && usageEvent.PricingContext is PricingContext.Standard or PricingContext.HighContext
+                ? (int)usageEvent.PricingContext.Value : -1;
             bool stored;
-            using (var reader = command.ExecuteReader())
+#if CODERIM_RUST_ACCOUNTING
+            if (eventWriter != null && NativeSessionWriter.HasEventParameters(usageEvent))
+                stored = eventWriter.Upsert(command, usageEvent, storedUsage, context);
+            else
+#endif
             {
+                SetParameter(parameters, 0, "$provider", provider);
+                SetParameter(parameters, 1, "$id", usageEvent.EventKey);
+                SetParameter(parameters, 2, "$time", usageEvent.OccurredAt.ToUnixTimeMilliseconds());
+                SetParameter(parameters, 3, "$input", exclusive);
+                SetParameter(parameters, 4, "$cached", cached);
+                SetParameter(parameters, 5, "$output", output);
+                SetParameter(parameters, 6, "$written", (object?)written ?? DBNull.Value);
+                SetParameter(parameters, 7, "$context", context >= 0 ? context : DBNull.Value);
+                SetParameter(parameters, 8, "$model", usageEvent.Model);
+                SetParameter(parameters, 9, "$project", usageEvent.Project);
+                SetParameter(parameters, 10, "$session", usageEvent.SessionId);
+                SetParameter(parameters, 11, "$parent", (object?)usageEvent.ImportParentSessionId ?? DBNull.Value);
+                SetParameter(parameters, 12, "$projectId", usageEvent.ProjectId);
+                using var reader = command.ExecuteReader();
                 stored = !reader.Read() || IsValidRow(reader.GetInt64(0), reader.GetInt64(1), reader.GetInt64(2), reader.IsDBNull(3) ? null : reader.GetInt64(3));
             }
             if (!stored)
             {
                 fix.Parameters.Clear();
-                foreach (var name in new[] { "$provider", "$id", "$input", "$cached", "$output", "$written" })
-                    fix.Parameters.AddWithValue(name, command.Parameters[name].Value);
+                fix.Parameters.AddWithValue("$provider", provider);
+                fix.Parameters.AddWithValue("$id", usageEvent.EventKey);
+                fix.Parameters.AddWithValue("$input", exclusive);
+                fix.Parameters.AddWithValue("$cached", cached);
+                fix.Parameters.AddWithValue("$output", output);
+                fix.Parameters.AddWithValue("$written", (object?)written ?? DBNull.Value);
                 fix.ExecuteNonQuery();
                 if (!wasRepaired)
                 {

@@ -67,6 +67,8 @@ type BindText = unsafe extern "C" fn(Statement, c_int, *const u8, c_int, isize) 
 type BindNull = unsafe extern "C" fn(Statement, c_int) -> c_int;
 type BindInteger = unsafe extern "C" fn(Statement, c_int, i64) -> c_int;
 type Unary = unsafe extern "C" fn(Statement) -> c_int;
+type ColumnType = unsafe extern "C" fn(Statement, c_int) -> c_int;
+type ColumnInteger = unsafe extern "C" fn(Statement, c_int) -> i64;
 
 pub(super) struct Api {
     _module: Module,
@@ -76,6 +78,8 @@ pub(super) struct Api {
     pub(super) step: Unary,
     pub(super) reset: Unary,
     pub(super) clear: Unary,
+    pub(super) column_type: ColumnType,
+    pub(super) column_integer: ColumnInteger,
 }
 
 impl Api {
@@ -112,6 +116,8 @@ impl Api {
             step: function!(c"sqlite3_step", Unary),
             reset: function!(c"sqlite3_reset", Unary),
             clear: function!(c"sqlite3_clear_bindings", Unary),
+            column_type: function!(c"sqlite3_column_type", ColumnType),
+            column_integer: function!(c"sqlite3_column_int64", ColumnInteger),
         })
     }
 }
