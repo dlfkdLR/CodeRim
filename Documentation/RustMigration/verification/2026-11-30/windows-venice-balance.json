@@ -1,0 +1,183 @@
+{
+  "product": "96cd0699b9c441050f811cf0c2fe70c667d89462",
+  "qa": "0f7aa5a35478c7bbf491bb54f4ec223b896c7729",
+  "reference": "v2.1.41",
+  "platform": "Apple Silicon macOS, Windows production managed provider on .NET 10 and native arm64 bridge. In-process HTTP only.",
+  "packetDigest": "05ab3a122d0bb2ce0031e37ab8b271b6969cef5bdead59992179b5f18398b99c",
+  "formalDecision": "INCONCLUSIVE",
+  "independentSha256": "7735d8adb54fdeeafd71354927ab4762a37e9be53de6e24bbec6a0877db3620e",
+  "independentScope": "325 stream, cancellation and number cases on release, previous and final. Two separately built modified-script assemblies respected their updated text. Every request and callback matched, including two reads of the synthetic API key, single fixed HTTP request and stream lifetime.",
+  "numeric": {
+    "randomDoubleCases": 700,
+    "radixCases": 369
+  },
+  "localCiFixture": {
+    "count": 91,
+    "differences": [],
+    "boundedLargeStates": {
+      "67": [
+        "Ready",
+        "Ready"
+      ],
+      "68": [
+        "Ready",
+        "Ready"
+      ],
+      "71": [
+        "NeedsAuth",
+        "NeedsAuth"
+      ],
+      "72": [
+        "NeedsAuth",
+        "NeedsAuth"
+      ],
+      "75": [
+        "NeedsAuth",
+        "NeedsAuth"
+      ],
+      "76": [
+        "NeedsAuth",
+        "NeedsAuth"
+      ]
+    },
+    "sampleDifferences": [],
+    "sha256": {
+      "public": "4316d35a30681fa046157ea9c9e743d3cb55dcf5c2471c1de54433fc74c25206",
+      "candidate": "4316d35a30681fa046157ea9c9e743d3cb55dcf5c2471c1de54433fc74c25206"
+    },
+    "cost": {
+      "public": [
+        {
+          "firstMs": 660.271,
+          "firstBytes": 12403648,
+          "warmMs": 2.70535,
+          "warmBytes": 586144.0
+        },
+        {
+          "firstMs": 618.312,
+          "firstBytes": 12401784,
+          "warmMs": 2.6596,
+          "warmBytes": 586144.0
+        },
+        {
+          "firstMs": 687.4866,
+          "firstBytes": 12403392,
+          "warmMs": 2.6534,
+          "warmBytes": 586144.0
+        },
+        {
+          "firstMs": 708.2204,
+          "firstBytes": 12415560,
+          "warmMs": 2.70275,
+          "warmBytes": 586144.0
+        },
+        {
+          "firstMs": 604.5635,
+          "firstBytes": 12397136,
+          "warmMs": 2.99595,
+          "warmBytes": 586144.0
+        },
+        {
+          "firstMs": 646.7121,
+          "firstBytes": 12402400,
+          "warmMs": 2.7535,
+          "warmBytes": 586144.0
+        },
+        {
+          "firstMs": 829.3437,
+          "firstBytes": 12417288,
+          "warmMs": 3.7528,
+          "warmBytes": 586144.0
+        }
+      ],
+      "candidate": [
+        {
+          "firstMs": 24.9512,
+          "firstBytes": 387736,
+          "warmMs": 0.08274999999999999,
+          "warmBytes": 22744.0
+        },
+        {
+          "firstMs": 23.804,
+          "firstBytes": 388440,
+          "warmMs": 0.0189,
+          "warmBytes": 22744.0
+        },
+        {
+          "firstMs": 29.5454,
+          "firstBytes": 375848,
+          "warmMs": 0.09385,
+          "warmBytes": 22744.0
+        },
+        {
+          "firstMs": 23.5459,
+          "firstBytes": 383472,
+          "warmMs": 0.02015,
+          "warmBytes": 22744.0
+        },
+        {
+          "firstMs": 28.2374,
+          "firstBytes": 388312,
+          "warmMs": 0.06520000000000001,
+          "warmBytes": 22744.0
+        },
+        {
+          "firstMs": 29.5351,
+          "firstBytes": 388376,
+          "warmMs": 0.0688,
+          "warmBytes": 22744.0
+        },
+        {
+          "firstMs": 29.5988,
+          "firstBytes": 383472,
+          "warmMs": 0.02435,
+          "warmBytes": 22744.0
+        }
+      ]
+    },
+    "medians": {
+      "public": {
+        "firstMs": 660.271,
+        "firstBytes": 12403392,
+        "warmMs": 2.70535,
+        "warmBytes": 586144.0
+      },
+      "candidate": {
+        "firstMs": 28.2374,
+        "firstBytes": 387736,
+        "warmMs": 0.06520000000000001,
+        "warmBytes": 22744.0
+      }
+    }
+  },
+  "boundedResponse": "Jint can exhaust its 64 MB VM allocation budget on the same valid 2,097,151/2,097,152 byte payload depending on earlier allocation. On well-formed ordinary payloads within the HTTP limit the native result carries the balance for HTTP 200, and reports NeedsAuth for 401/403. All versions reject declared or observed size above 2 MiB.",
+  "productionEntry": "ProviderConnections.FetchAsync -> FetchOwnedAsync -> pinned Venice projection; Windows WPF/DPAPI key add, scope, refresh, remove and returned state run through native CI.",
+  "coldAndWarmObservations": {
+    "priorFrozen": "8878270fbaf73cd8856359babf2c76a485dfb339",
+    "pairs": 11,
+    "medians": {
+      "public": {
+        "coldMs": 582.3974,
+        "coldB": 12399144,
+        "warmMs": 2.53755,
+        "warmB": 577624.0,
+        "processMsFor31": 977.959334
+      },
+      "previous": {
+        "coldMs": 582.0643,
+        "coldB": 9274976,
+        "warmMs": 2.5955500000000002,
+        "warmB": 577704.0,
+        "processMsFor31": 985.075334
+      },
+      "candidate": {
+        "coldMs": 23.9265,
+        "coldB": 379184,
+        "warmMs": 0.01695,
+        "warmB": 22456.0,
+        "processMsFor31": 335.153458
+      }
+    }
+  },
+  "wpf": "win-x64 cross-build succeeded with zero warnings and errors. Actual Windows execution is recorded separately."
+}
