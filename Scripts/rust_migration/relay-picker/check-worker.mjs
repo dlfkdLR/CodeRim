@@ -1,5 +1,6 @@
 // Load the pinned test-only runtime from a disposable install outside the project.
 import assert from 'node:assert/strict';
+import { migrationWorkerModules } from '../relay-worker-modules.mjs';
 import { createRequire } from 'node:module';
 import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,14 +16,11 @@ async function replay(entry, bindings = {}) {
   for (const name of await readdir(join(root, 'src'))) {
     if (name.endsWith('.mjs') && name !== 'node-sql.mjs') files.add('src/' + name);
   }
+  const modules = [...files].map(file => ({ path: join(root, file), type: 'ESModule' }));
   if (entry.startsWith('migration/')) {
-    files.add('migration/picker.mjs');
-    files.add('migration/snapshot-read.mjs');
-    files.add('migration/starter.mjs');
-    files.add('migration/quick_picker.wasm');
+    const entryPath = join(root, entry);
+    modules.push(...(await migrationWorkerModules(root)).filter(module => module.path !== entryPath));
   }
-  const modules = [...files].map(file => ({ path: join(root, file),
-    type: file.endsWith('.wasm') ? 'CompiledWasm' : 'ESModule' }));
   let outbound = 0;
   const mf = new Miniflare(convertV4MiniflareOptions({ modules, modulesRoot: root, compatibilityDate,
     bindings,

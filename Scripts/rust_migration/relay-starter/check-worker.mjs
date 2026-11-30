@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { migrationWorkerModules } from '../relay-worker-modules.mjs';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { readFile,readdir } from 'node:fs/promises';
@@ -54,9 +55,7 @@ async function run(mode,phones=0) {
     modules.push({path:join(root,'src',file),type:'ESModule',
       ...(shipping?{contents:old('show','v2.1.41:MobileRelay/src/'+file)}:{})});
   }
-  if(migration)for(const file of ['worker.mjs','picker.mjs','snapshot-read.mjs','starter.mjs','quick_picker.wasm']){
-    modules.push({path:join(root,'migration',file),type:file.endsWith('wasm')?'CompiledWasm':'ESModule'});
-  }
+  if (migration) modules.push(...await migrationWorkerModules(root));
   let outbound=0;
   const runtime=new Miniflare(convertV4MiniflareOptions({modules,modulesRoot:root,compatibilityDate:date,
     compatibilityFlags:['nodejs_compat'],cf:false,host:'127.0.0.1',port:0,bindings:{CODERIM_RUST_PUSH_STARTER:'1'},
