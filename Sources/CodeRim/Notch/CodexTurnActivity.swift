@@ -13,7 +13,16 @@ enum CodexTurnActivity {
     /// A fresh reader searches back to the boundary, however long the turn is.
     struct Reader {
         #if CODERIM_RUST_ACCOUNTING
-        private var cursor = CRTurnCursor()
+        // Keep fixed-size evidence out of unused Dictionary buckets. Each copied
+        // Reader keeps its own cursor as soon as either copy reads another file state.
+        private final class Storage {
+            var cursor: CRTurnCursor
+
+            init(copying source: Storage?) {
+                cursor = source?.cursor ?? CRTurnCursor()
+            }
+        }
+        private var storage: Storage?
         #else
         private struct Snapshot {
             let identity: String
@@ -40,16 +49,26 @@ enum CodexTurnActivity {
             let metadata = CRTurnMetadata(device: device.uint64Value, inode: inode.uint64Value,
                                           size: size, modified: modified.timeIntervalSinceReferenceDate)
             var event = CRTurnEvent()
-            let ok = cr_turn_cursor_read(&cursor, handle.fileDescriptor, metadata, maximumRecordBytes, nil, {
-                _, bytes, count, output in
-                guard let bytes, let output else { return false }
-                let data = Data(bytesNoCopy: UnsafeMutableRawPointer(mutating: bytes), count: count, deallocator: .none)
-                guard let decoded = CodexTurnActivity.event(in: data) else { return false }
-                output.pointee = CRTurnEvent(since: decoded.since.timeIntervalSinceReferenceDate,
-                                            kind: decoded.isRunning ? 1 : 2)
-                return true
-            }, &event)
-            guard ok, event.kind != 0 else { return nil }
+            func advance(_ cursor: inout CRTurnCursor) -> Bool {
+                cr_turn_cursor_read(&cursor, handle.fileDescriptor, metadata, maximumRecordBytes, nil, {
+                    _, bytes, count, output in
+                    guard let bytes, let output else { return false }
+                    let data = Data(bytesNoCopy: UnsafeMutableRawPointer(mutating: bytes), count: count, deallocator: .none)
+                    guard let decoded = CodexTurnActivity.event(in: data) else { return false }
+                    output.pointee = CRTurnEvent(since: decoded.since.timeIntervalSinceReferenceDate,
+                                                kind: decoded.isRunning ? 1 : 2)
+                    return true
+                }, &event)
+            }
+            if size == 0 {
+                // A successful empty read has no prefix, committed line or boundary
+                // to restore. On read failure the previous cursor must remain intact.
+                var empty = CRTurnCursor()
+                if advance(&empty) { storage = nil }
+                return nil
+            }
+            if !isKnownUniquelyReferenced(&storage) { storage = Storage(copying: storage) }
+            guard let storage, advance(&storage.cursor), event.kind != 0 else { return nil }
             return Event(isRunning: event.kind == 1, since: Date(timeIntervalSinceReferenceDate: event.since))
             #else
             let identity = "\(device):\(inode)"
