@@ -50,63 +50,92 @@ public sealed class ClaudeTranscriptTitles
                 {
                     stream.Seek(scan.ReadOffset, SeekOrigin.Begin);
                     var chunk = new byte[(int)Math.Min(ChunkBytes, end - scan.ReadOffset)];
+#if CODERIM_RUST_ACCOUNTING
+                    // Avoid loading the bridge for short first reads. The hosted application
+                    // normally has it loaded after the first usage refresh.
+                    bool useNative = end - scan.ReadOffset >= LineBytes ||
+                        AppContext.GetData(CodeRim.Core.Domain.RustAccountingLoadState.AppContextKey) is true;
+#endif
                     while (scan.ReadOffset < end)
                     {
                         var read = stream.Read(chunk, 0, (int)Math.Min(chunk.Length, end - scan.ReadOffset));
                         if (read == 0) break;
                         var data = chunk.AsSpan(0, read);
 #if CODERIM_RUST_ACCOUNTING
-                        // Small first reads and single oversized rows need no native library load.
-                        bool useNative = CodeRim.Core.Domain.RustAccountingLoadState.IsLoaded ||
-                            end - scan.ReadOffset >= LineBytes;
-#endif
-                        while (!data.IsEmpty)
+                        if (useNative && data.Length >= 512)
                         {
-                            var newline = data.IndexOf((byte)'\n');
-#if CODERIM_RUST_ACCOUNTING
-                            // At a record boundary the borrowed block can skip ordinary logs and
-                            // reduce completed title updates together. A partial or unusual record
-                            // resumes the same incremental reader at the first unconsumed byte.
-                            if (useNative && newline >= 0 && scan.CarryCount == 0 && !scan.Discarding && data.Length >= 512)
+                            // A carried line must finish before a native batch can start.
+                            // Leave a short suffix after it in the incremental reader.
+                            var searchable = scan.CarryCount == 0 && !scan.Discarding ? data : data[..^512];
+                            if (searchable.Contains((byte)'\n'))
                             {
-                                var consumed = RustClaudeTitleBlock.Consume(data, ref scan.Custom, ref scan.Generated);
-                                if (consumed > 0)
-                                {
-                                    scan.ReadOffset += consumed;
-                                    scan.Offset = scan.ReadOffset;
-                                    data = data[consumed..];
-                                    continue;
-                                }
+                                ConsumeNative(data, scan);
+                                continue;
                             }
-#endif
-                            var part = newline < 0 ? data : data[..newline];
-                            if (!scan.Discarding)
-                            {
-                                var required = scan.CarryCount + part.Length;
-                                if (required <= LineBytes)
-                                {
-                                    if (required > scan.Carry.Length)
-                                        Array.Resize(ref scan.Carry, Math.Min(LineBytes, Math.Max(required, scan.Carry.Length * 2)));
-                                    part.CopyTo(scan.Carry.AsSpan(scan.CarryCount));
-                                    scan.CarryCount = required;
-                                }
-                                else { scan.Carry = []; scan.CarryCount = 0; scan.Discarding = true; }
-                            }
-                            scan.ReadOffset += part.Length;
-                            if (newline < 0) break;
-                            scan.ReadOffset++;
-                            scan.Offset = scan.ReadOffset;
-                            if (!scan.Discarding) Fold(scan.Carry.AsSpan(0, scan.CarryCount), scan);
-                            scan.CarryCount = 0;
-                            scan.Discarding = false;
-                            data = data[(newline + 1)..];
                         }
+#endif
+                        ConsumeManaged(data, scan);
                     }
                 }
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
             finally { if (scan.CarryCount == 0) scan.Carry = []; }
             return scan.Custom ?? scan.Generated;
+        }
+    }
+
+#if CODERIM_RUST_ACCOUNTING
+    private static void ConsumeNative(ReadOnlySpan<byte> data, Scan scan)
+    {
+        while (!data.IsEmpty)
+        {
+            if (scan.CarryCount == 0 && !scan.Discarding && data.Length >= 512)
+            {
+                var consumed = RustClaudeTitleBlock.Consume(data, ref scan.Custom, ref scan.Generated);
+                if (consumed > 0)
+                {
+                    scan.ReadOffset += consumed;
+                    scan.Offset = scan.ReadOffset;
+                    data = data[consumed..];
+                    continue;
+                }
+            }
+            // Finish a partial record or pass an ambiguous complete row to the original
+            // decoder. The public cursor advances before that decoder can throw.
+            var newline = data.IndexOf((byte)'\n');
+            var count = newline < 0 ? data.Length : newline + 1;
+            ConsumeManaged(data[..count], scan);
+            data = data[count..];
+        }
+    }
+#endif
+
+    private static void ConsumeManaged(ReadOnlySpan<byte> data, Scan scan)
+    {
+        while (!data.IsEmpty)
+        {
+            var newline = data.IndexOf((byte)'\n');
+            var part = newline < 0 ? data : data[..newline];
+            if (!scan.Discarding)
+            {
+                var required = scan.CarryCount + part.Length;
+                if (required <= LineBytes)
+                {
+                    if (required > scan.Carry.Length)
+                        Array.Resize(ref scan.Carry, Math.Min(LineBytes, Math.Max(required, scan.Carry.Length * 2)));
+                    part.CopyTo(scan.Carry.AsSpan(scan.CarryCount));
+                    scan.CarryCount = required;
+                }
+                else { scan.Carry = []; scan.CarryCount = 0; scan.Discarding = true; }
+            }
+            scan.ReadOffset += part.Length;
+            if (newline < 0) break;
+            scan.ReadOffset++;
+            scan.Offset = scan.ReadOffset;
+            if (!scan.Discarding) Fold(scan.Carry.AsSpan(0, scan.CarryCount), scan);
+            scan.CarryCount = 0;
+            scan.Discarding = false;
+            data = data[(newline + 1)..];
         }
     }
 
