@@ -111,6 +111,10 @@ internal static partial class NativeSmoke
                     (title.Contains("Import", StringComparison.OrdinalIgnoreCase) || title.Contains("browser profile", StringComparison.OrdinalIgnoreCase))),
                 "An external credential action appeared in " + id + " Settings.");
         }
+        dashboard.Navigate("openrouter"); await Idle();
+        string[] scriptFields = ["Management API key", "API URL", "HTTP referer", "Client title"];
+        var labels = Descendants<TextBlock>(dashboard).Select(text => text.Text).ToHashSet(StringComparer.Ordinal);
+        Require(scriptFields.All(labels.Contains), "The owned OpenRouter settings were not displayed.");
         dashboard.Navigate("ollama"); await Idle();
         T Control<T>(string id) where T : UIElement =>
             Descendants<T>(dashboard).SingleOrDefault(control => AutomationProperties.GetAutomationId(control) == "ollama." + id)
@@ -167,7 +171,7 @@ internal static partial class NativeSmoke
         await Reopen(saved: false);
         File.WriteAllText(Path.Combine(directory, "windows-owned-connection-settings.json"), JsonSerializer.Serialize(new
         {
-            blankRejected = true, previousKeyPreserved = true, failedReplacementPreservesDraft = true,
+            openRouterFields = scriptFields, blankRejected = true, previousKeyPreserved = true, failedReplacementPreservesDraft = true,
             failedRemovalPreservesState = true, replacedKeyReopened = true, removedKeyReopened = true,
             abandonedDraftPreservedKey = true, savedSettingsReopened = true, removedSettingsReopened = true
         }));
