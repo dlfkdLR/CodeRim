@@ -168,6 +168,10 @@ public static class ActivityReader
 #endif
     public static bool TryClaude(ReadOnlyMemory<byte> line, out bool running, out DateTimeOffset time)
     {
+#if CODERIM_RUST_ACCOUNTING
+        if (CodeRim.Core.Domain.RustAccountingLoadState.IsLoaded
+            && RustActivityBoundary.TryRead(line.Span, true, out running, out time) is bool result) return result;
+#endif
         running = false; time = default;
         if (line.Length > CodexJsonlParser.MaximumLineBytes) return false;
         try
@@ -197,6 +201,10 @@ public static class ActivityReader
     }
     public static bool TryCodex(ReadOnlyMemory<byte> line, out bool running, out DateTimeOffset time)
     {
+#if CODERIM_RUST_ACCOUNTING
+        if (CodeRim.Core.Domain.RustAccountingLoadState.IsLoaded
+            && RustActivityBoundary.TryRead(line.Span, false, out running, out time) is bool result) return result;
+#endif
         running = false; time = default;
         if (line.Length > CodexJsonlParser.MaximumLineBytes) return false;
         try
