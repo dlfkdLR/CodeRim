@@ -53,6 +53,10 @@ export function contentState(snapshot, prefs, receivedAt, now, onlineWindow = ON
     ...p,
     state: (p.state === 'ready' || p.state === 'partial') && (!p.updatedAt || now - p.updatedAt > READING_AGE || p.windows.some(w => w.resetsAt && w.resetsAt <= now)) ? 'stale' : p.state,
   }));
+  return sessionContent(snapshot, prefs, now, connection, staleAt, providers, activitySessions);
+}
+
+function sessionContent(snapshot, prefs, now, connection, staleAt, providers, activitySessions) {
   const rows = snapshot?.sessions ?? [];
   const state = { connection, updatedAt: snapshot?.generatedAt ?? now, staleAt, providers,
     sessions: [], additionalSessionCount: 0, workingCount: 0, waitingCount: 0, unavailableCount: 0 };
@@ -179,15 +183,20 @@ function catalogPicker(device, list, view, current, now, quickPicker, catalogRan
   return result;
 }
 // Each display has one source. Matching provider names never imply matching accounts.
-export function desktopState(devices, prefs, view, now, quickPicker, focusedIndex, activitySessions, catalogRange) {
-  return displayState(devices, prefs, view, now, { quickPicker, focusedIndex, activitySessions, catalogRange });
+export function desktopState(devices, prefs, view, now, quickPicker, focusedIndex, activitySessions, catalogRange, readingPolicy, timing) {
+  return displayState(devices, prefs, view, now, { quickPicker, focusedIndex, activitySessions, catalogRange, readingPolicy, timing });
 }
-function displayState(devices, prefs, view, now, { quickPicker, focusedIndex, activitySessions, catalogRange, groupIDsOnly, pickerTap }) {
+function displayState(devices, prefs, view, now, { quickPicker, focusedIndex, activitySessions, catalogRange, groupIDsOnly, pickerTap, readingPolicy, timing }) {
   const device = focusedIndex !== undefined ? devices[focusedIndex]
     : devices.find(d => d.id === view?.deviceID) ?? devices.find(d => d.receivedAt + (d.onlineWindow ?? ONLINE_WINDOW) > now) ?? devices[0];
   const list = eligibleProviders(device, prefs);
   const provider = list.find(p => p.id === view?.providerID) ?? list[0];
-  const state = contentState(device?.snapshot, { providerIDs: provider ? [provider.id] : [] }, device?.receivedAt ?? 0, now, device?.onlineWindow, activitySessions);
+  const selection = { providerIDs: provider ? [provider.id] : [] };
+  const reading = readingPolicy?.(device, provider, now);
+  if (reading && timing) timing.nextChange = reading.nextChange;
+  const state = reading
+    ? sessionContent(device?.snapshot, selection, now, reading.connection, reading.staleAt, reading.providers, activitySessions)
+    : contentState(device?.snapshot, selection, device?.receivedAt ?? 0, now, device?.onlineWindow, activitySessions);
   state.focus = { deviceID: device?.id ?? '', deviceName: device?.name ?? 'No device', platform: device?.platform ?? 'macOS',
     deviceIndex: device ? devices.indexOf(device) + 1 : 0, deviceCount: devices.length,
     providerIndex: provider ? list.indexOf(provider) + 1 : 0, providerCount: list.length };

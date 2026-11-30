@@ -384,12 +384,12 @@ export class Relay {
         online: projection ? Boolean(projection.online & (1 << i)) : d.receivedAt > 0 && now < d.receivedAt + (d.onlineWindow ?? ONLINE_WINDOW),
         lastSeen: d.receivedAt })) };
   }
-  state(owner, sessionHash, now, devices = this.devices(owner, now), context) {
+  state(owner, sessionHash, now, devices = this.devices(owner, now), context, timing) {
     const user = context ? context.user : this.store.user(owner), view = context ? context.view : this.store.view(sessionHash);
     // Pushes and foreground reads use the same account-local device rows. Compute this at the start
     // of each synchronous state read, including when two queued activity updates run far apart.
     const projection = context ? context.projection : this.snapshotRead?.(devices, view, user.dataFloor ?? 0, now);
-    const state = desktopState(devices, user.preferences, view, now, this.quickPicker, projection?.focused, this.activitySessions, this.catalogRange);
+    const state = desktopState(devices, user.preferences, view, now, this.quickPicker, projection?.focused, this.activitySessions, this.catalogRange, this.readingPolicy, timing);
     // Orders answers that share a view revision: a stored sequence that grows with every content change
     // from any of the account's computers, survives restarts and never repeats for different content.
     state.dataVersion = projection ? projection.dataVersion : this.contentSequence(owner);
@@ -566,7 +566,8 @@ export class Relay {
     const age = policy.age(now, a.createdAt);
     if (age === 2) { this.store.deleteActivity(activity.id); return Infinity; }
     const session = this.store.one('SELECT expires FROM sessions WHERE hash=?', activity.session);
-    const state = this.state(activity.owner, activity.session, now);
+    const timing = {};
+    const state = this.state(activity.owner, activity.session, now, undefined, undefined, timing);
     const busy = working(state);
     const phase = policy.phase(!session || session.expires <= now || age === 1,
       a.ending, busy, now, a.manualUntil, a.idleSince);
@@ -584,7 +585,7 @@ export class Relay {
     let key = urgent ? undefined : contentKey();
     // Wake even without a new report when the computer, a reading, or the manual glance expires.
     const wake = policy.wake(a.ending, busy, now, a.manualUntil, a.idleSince, state.staleAt,
-      a.ending ? Infinity : freshUntil(state, now), a.createdAt);
+      a.ending ? Infinity : (timing.nextChange ?? freshUntil(state, now)), a.createdAt);
     const due = policy.hold(now, a.sentAt, a.lastEnqueuedAt ?? a.sentAt,
       a.retryAfter, urgent, key !== a.sentKey, wake);
     if (due !== undefined) {
