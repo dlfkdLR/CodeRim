@@ -102,6 +102,10 @@ fn text(value: &RawValue) -> Parsed<Option<String>> {
         return Ok(None);
     }
     let s: String = serde_json::from_str(value.get()).map_err(|_| ())?;
+    // The bundled Jint version trims NEL differently from ECMAScript.
+    if s.contains('\u{85}') {
+        return Err(());
+    }
     let trimmed = s.trim_matches(js_space);
     Ok((!trimmed.is_empty()).then(|| trimmed.to_owned()))
 }
@@ -304,6 +308,11 @@ enum Entry {
     Quota(Quota),
 }
 
+// JSON.stringify used by the plugin emits zero for either sign.
+fn script_number(value: f64) -> f64 {
+    if value == 0.0 { 0.0 } else { value }
+}
+
 fn parse(fields: &Fields<'_>) -> Parsed<Entry> {
     let normalize = |n: f64| if n <= 1.0 { n * 100.0 } else { n };
     let percent = first(fields, PERCENT, false)?;
@@ -331,7 +340,7 @@ fn parse(fields: &Fields<'_>) -> Parsed<Entry> {
     if !percent.is_finite() {
         return Err(());
     }
-    let used_percent = percent.clamp(0.0, 100.0);
+    let used_percent = script_number(percent.clamp(0.0, 100.0));
     let window_minutes = minutes(fields)?;
     let resets_at = reset(fields)?;
     let reset_description = if resets_at.is_none() {
@@ -348,7 +357,9 @@ fn parse(fields: &Fields<'_>) -> Parsed<Entry> {
         if !used.is_finite() {
             return Err(());
         }
-        Some(json!({"used":used,"limit":limit,"period":"Weekly","currency":"USD"}))
+        Some(
+            json!({"used":script_number(used),"limit":script_number(limit),"period":"Weekly","currency":"USD"}),
+        )
     } else {
         None
     };
