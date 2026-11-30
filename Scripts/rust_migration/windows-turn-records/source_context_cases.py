@@ -23,6 +23,15 @@ def fixtures():
     groups['cost-windows-turns']=[[event('session_meta')]+[event('turn_context',cwd='C:\\projects\\fixture',turn_id=str(i),sandbox_policy={'mode':'read'}) for i in range(24)]]
     groups['cost-ascii-turns']=[[event('session_meta',cwd='/repo')]+[event('turn_context',cwd='/repo/'+str(i)) for i in range(24)]]
     groups['cost-unrelated']=[[enc(dict(type='response_item',payload=dict(type='message',role='assistant',content='ignore')))]*24]
+    markers = ["input_image", "session_meta", "turn_context", "token_count", "task_started"]
+    groups["raw-markers"] = []
+    for count in [0, 31, 32, 33, 80]:
+        for marker in markers:
+            noise = enc(dict(type="response_item", payload=["_" * count, marker]))
+            damaged = noise[:-2]
+            groups["raw-markers"].append([event("session_meta"), noise, damaged])
+    groups["cost-prose"] = [[enc(dict(type="response_item", payload={"text": "A short synthetic paragraph. " * 150}))] * 12]
+    groups["cost-dense-underscores"] = [[enc(dict(type="response_item", payload=["a_b"] * 100))] * 12]
     return {name: [[base64.b64encode(row).decode() for row in batch] for batch in group]
             for name, group in groups.items()}
 
