@@ -43,6 +43,33 @@ final class CodexActivityTests: XCTestCase {
         return url
     }
 
+    func testClockReversalRevealsCachedCompletionAndPreviouslyOldRollout() async throws {
+        let completed = now.addingTimeInterval(-90)
+        let url = try thread("reversed-clock", body: event("task_complete", at: completed))
+        let reader = CodexActivityReader()
+        let profile = CodexProfile(slug: nil, configDirectory: root)
+        func observe(_ clock: Date) async -> [AgentSession] {
+            await reader.read(stateStore: store, desktopStore: desktop, profile: profile, now: clock)
+        }
+
+        let atCompletionLimit = await observe(now)
+        XCTAssertTrue(atCompletionLimit.isEmpty)
+        let beforeCompletionLimit = await observe(now.addingTimeInterval(-1))
+        XCTAssertEqual(beforeCompletionLimit.map(\.state), [.idle])
+        XCTAssertEqual(beforeCompletionLimit.first?.since, completed)
+        let afterCompletionLimit = await observe(now.addingTimeInterval(1))
+        XCTAssertTrue(afterCompletionLimit.isEmpty)
+
+        let started = now.addingTimeInterval(-6 * 3_600)
+        try Data(event("task_started", at: started).utf8).write(to: url)
+        try FileManager.default.setAttributes([.modificationDate: started], ofItemAtPath: url.path)
+        let atFileLimit = await observe(now)
+        XCTAssertTrue(atFileLimit.isEmpty)
+        let beforeFileLimit = await observe(now.addingTimeInterval(-1))
+        XCTAssertEqual(beforeFileLimit.map(\.state), [.busy])
+        XCTAssertEqual(beforeFileLimit.first?.since, started)
+    }
+
     func testSilentTurnRemainsWorkingWithProjectAndTaskNames() async throws {
         let began = now.addingTimeInterval(-300)
         try thread("one", body: event("task_started", at: began))
