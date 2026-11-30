@@ -84,14 +84,12 @@ actor CodexActivityReader {
         cache = cache.filter { paths.contains($0.key) }
         let fast = Self.fastTier(profile: profile)
         let local: [AgentSession] = threads.compactMap { thread in
-            guard let attributes = try? FileManager.default.attributesOfItem(atPath: thread.rollout.path),
+            let path = thread.rollout.path
+            guard let attributes = try? FileManager.default.attributesOfItem(atPath: path),
                   let modified = attributes[.modificationDate] as? Date,
                   // Bound orphaned turns after a client crash with no end event.
                   now.timeIntervalSince(modified) < 6 * 60 * 60 else { return nil }
-            var reader = cache[thread.rollout.path] ?? CodexTurnActivity.Reader()
-            let event = reader.read(thread.rollout)
-            cache[thread.rollout.path] = reader
-            guard let event else { return nil }
+            guard let event = cache[path, default: CodexTurnActivity.Reader()].read(thread.rollout) else { return nil }
             // Keep ended sessions briefly so completion detection can observe busy -> idle.
             guard event.isRunning || now.timeIntervalSince(event.since) < 90 else { return nil }
             return AgentSession(id: "\(profile.id).\(thread.id)", name: thread.projectName,

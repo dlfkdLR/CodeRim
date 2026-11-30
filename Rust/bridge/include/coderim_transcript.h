@@ -51,6 +51,26 @@ int32_t cr_transcript_match_file(int32_t fd, uint64_t end, size_t line_limit,
 typedef struct {
     uint64_t completed_offset, boundary_start, boundary_end;
 } CRTurnScan;
+typedef struct {
+    double since;
+    uint8_t kind; // 0 absent, 1 running, 2 ended
+} CRTurnEvent;
+typedef struct {
+    uint64_t device, inode, size;
+    double modified;
+} CRTurnMetadata;
+// Zero initialize on first use. Ordinary copies have independent traversal state.
+typedef struct {
+    uint64_t device, inode, size, offset, boundary_start, boundary_end;
+    double modified;
+    CRTurnEvent event;
+    uint8_t valid, prefix[256], anchor[256];
+} CRTurnCursor;
+typedef bool (*CRTurnEventDecoder)(void *context, const uint8_t *record, size_t length, CRTurnEvent *out);
+// Borrows the open descriptor. Decoding must be deterministic for the life of
+// this cursor. Failed reads leave cursor and result untouched.
+bool cr_turn_cursor_read(CRTurnCursor *cursor, int32_t fd, CRTurnMetadata metadata,
+                         size_t record_limit, void *context, CRTurnEventDecoder decode, CRTurnEvent *out);
 typedef bool (*CRTurnDecoder)(void *context, const uint8_t *record, size_t length);
 // Returns false on a short read or I/O error. UINT64_MAX marks absent offsets.
 bool cr_turn_scan(int32_t fd, uint64_t lower, uint64_t end, bool include_first,

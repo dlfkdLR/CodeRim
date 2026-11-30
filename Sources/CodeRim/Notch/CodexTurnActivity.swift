@@ -12,6 +12,9 @@ enum CodexTurnActivity {
     /// Keep the last boundary while consuming only newly completed records.
     /// A fresh reader searches back to the boundary, however long the turn is.
     struct Reader {
+        #if CODERIM_RUST_ACCOUNTING
+        private var cursor = CRTurnCursor()
+        #else
         private struct Snapshot {
             let identity: String
             let modified: Date
@@ -23,6 +26,7 @@ enum CodexTurnActivity {
             let boundary: Range<UInt64>?
         }
         private var snapshot: Snapshot?
+        #endif
 
         mutating func read(_ url: URL) -> Event? {
             guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
@@ -32,6 +36,22 @@ enum CodexTurnActivity {
                   let inode = attributes[.systemFileNumber] as? NSNumber,
                   let handle = try? FileHandle(forReadingFrom: url) else { return nil }
             defer { try? handle.close() }
+            #if CODERIM_RUST_ACCOUNTING
+            let metadata = CRTurnMetadata(device: device.uint64Value, inode: inode.uint64Value,
+                                          size: size, modified: modified.timeIntervalSinceReferenceDate)
+            var event = CRTurnEvent()
+            let ok = cr_turn_cursor_read(&cursor, handle.fileDescriptor, metadata, maximumRecordBytes, nil, {
+                _, bytes, count, output in
+                guard let bytes, let output else { return false }
+                let data = Data(bytesNoCopy: UnsafeMutableRawPointer(mutating: bytes), count: count, deallocator: .none)
+                guard let decoded = CodexTurnActivity.event(in: data) else { return false }
+                output.pointee = CRTurnEvent(since: decoded.since.timeIntervalSinceReferenceDate,
+                                            kind: decoded.isRunning ? 1 : 2)
+                return true
+            }, &event)
+            guard ok, event.kind != 0 else { return nil }
+            return Event(isRunning: event.kind == 1, since: Date(timeIntervalSinceReferenceDate: event.since))
+            #else
             let identity = "\(device):\(inode)"
             do {
                 var previous = snapshot
@@ -66,14 +86,16 @@ enum CodexTurnActivity {
                 // Leave the cursor untouched so a transient read failure is retried.
                 return nil
             }
+            #endif
         }
 
+        #if !CODERIM_RUST_ACCOUNTING
         private func boundaryMatches(_ saved: Snapshot, in handle: FileHandle) throws -> Bool {
             guard let range = saved.boundary else { return true }
             return try CodexTurnActivity.event(in: bytes(handle, at: range.lowerBound,
                 count: Int(range.count))) == saved.event
         }
-
+        #endif
     }
 
     /// Explicit limits are useful for diagnostics. Normal reads have no history

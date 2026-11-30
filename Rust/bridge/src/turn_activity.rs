@@ -1,6 +1,9 @@
 //! Locate the latest completed turn boundary. Foundation decodes only candidate records.
 use std::io;
 
+#[path = "turn_cursor.rs"]
+mod cursor;
+
 const CHUNK: usize = 65_536;
 const OVERLAP: usize = 15;
 const MARKERS: [&[u8]; 3] = [
