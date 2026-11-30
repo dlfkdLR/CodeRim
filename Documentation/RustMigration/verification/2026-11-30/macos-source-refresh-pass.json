@@ -1,0 +1,340 @@
+{
+  "surface": "The normal macOS usage collector rotates the discovered Codex or Claude files on each refresh and reserves time and bytes for the next source. An incomplete fingerprint or frozen clone may survive into a later refresh.",
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "22895f0c",
+  "product": "75ae7012cf16083201898a2efd4d78042afd6f16",
+  "qa": "462cc5e805fd631b971cb8e2dabfbff6bc7ac191",
+  "ownership": "Swift discovers sources, resolves the first matching saved path using Swift String equality, reads the deadline and publishes the next path before awaiting the database. Rust selects a circular index, accounts for bytes spent parsing and verifying fingerprints, reserves enough for another complete line when possible, and remembers the first incomplete source that received a reduced allowance. The first source can run after the deadline. Without partial source caches, the collector hashes only the files actually dispatched. When pruning cached entries it computes the digest for each discovered path once and reuses it on dispatch.",
+  "compatibility": "With overlapping roots the same URL can be discovered twice. Under an expired deadline the public collector can repeatedly resume at the first equal path. This behavior also occurred with the candidate.",
+  "direct": {
+    "architectures": [
+      "Apple Silicon arm64",
+      "x86_64 on the same Mac via Rosetta"
+    ],
+    "refreshPassComparisonsPerArchitecture": 56560,
+    "apfsDiscoveryScenariosPerArchitecture": 65,
+    "realCollectorAndSQLite": [
+      {
+        "provider": "codex",
+        "budget": 4194308,
+        "deadlineMs": 60000,
+        "roots": "overlap",
+        "actions": 53,
+        "allStateDigest": "379ac5006e054d83f794e28ed6c90b3402ab9876d769e6871a6635f7eaba2345",
+        "last": {
+          "threw": "CancellationError()"
+        }
+      },
+      {
+        "provider": "claude",
+        "budget": 2097154,
+        "deadlineMs": 60000,
+        "roots": "mono",
+        "actions": 53,
+        "allStateDigest": "0f2a06e04184d00c29d21a4ef6df092c86e04b514e59d73cbfc2b862b4be4705",
+        "last": {
+          "threw": "CancellationError()"
+        }
+      },
+      {
+        "provider": "codex",
+        "budget": 2097154,
+        "deadlineMs": 0,
+        "roots": "overlap",
+        "actions": 145,
+        "allStateDigest": "f8a425fc641c775f076517d8e8f594a659fb1bfdbaf02afd8779dbe1c48974d5",
+        "last": {
+          "threw": "CancellationError()"
+        }
+      },
+      {
+        "provider": "claude",
+        "budget": 6291461,
+        "deadlineMs": -200,
+        "roots": "mono",
+        "actions": 145,
+        "allStateDigest": "f300cffaa3e386cab813386641c5a99c2b5af405304dd4e5dd290e02aa87b6e3",
+        "last": {
+          "threw": "CancellationError()"
+        }
+      }
+    ],
+    "fixtures": "Six independently built processes used the same controlled files and private databases with the same synthetic HMAC key. The comparisons cover source renames, retirements, writes, large cloned sources, zero and negative time budgets, overlapping roots, restart, explicit cancellation, SQLite-trigger rejection and retry. Every reported field and every persisted row was compared. For the two audit timestamps that use the wall clock, the comparisons retain SQLite storage type. Other columns compare by type and bytes.",
+    "rustReleaseTests": 97,
+    "clippy": "pass"
+  },
+  "cost": {
+    "method": "Two separately compiled optimized CodexUsageCollector.refresh processes, identical fixed inputs, alternating order. Eleven pairs per CPU scenario after opening and warming each database. Process CPU in microseconds includes discovery, selection, database reads and summation. The zero-duration scenario selects the first source on each call. Max RSS is from seven separate process pairs after three normal refreshes each, with one large file requiring a retained clone in the 1600-file scenario.",
+    "cpu": [
+      {
+        "sources": 1,
+        "deadlineMs": 60000,
+        "arch": "arm64",
+        "pairs": 11,
+        "medianCpuUs": [
+          101.0,
+          94.0
+        ],
+        "pairedRatio": 0.9
+      },
+      {
+        "sources": 1,
+        "deadlineMs": 60000,
+        "arch": "x86_64",
+        "pairs": 11,
+        "medianCpuUs": [
+          127.0,
+          118.0
+        ],
+        "pairedRatio": 0.9191
+      },
+      {
+        "sources": 40,
+        "deadlineMs": 60000,
+        "arch": "arm64",
+        "pairs": 11,
+        "medianCpuUs": [
+          1311.0,
+          1126.0
+        ],
+        "pairedRatio": 0.8492
+      },
+      {
+        "sources": 40,
+        "deadlineMs": 60000,
+        "arch": "x86_64",
+        "pairs": 11,
+        "medianCpuUs": [
+          1852.0,
+          1541.0
+        ],
+        "pairedRatio": 0.8334
+      },
+      {
+        "sources": 40,
+        "deadlineMs": 0,
+        "arch": "arm64",
+        "pairs": 11,
+        "medianCpuUs": [
+          688.0,
+          519.0
+        ],
+        "pairedRatio": 0.758
+      },
+      {
+        "sources": 40,
+        "deadlineMs": 0,
+        "arch": "x86_64",
+        "pairs": 11,
+        "medianCpuUs": [
+          976.0,
+          732.0
+        ],
+        "pairedRatio": 0.7463
+      },
+      {
+        "sources": 240,
+        "deadlineMs": 60000,
+        "arch": "arm64",
+        "pairs": 11,
+        "medianCpuUs": [
+          7878.0,
+          6639.0
+        ],
+        "pairedRatio": 0.8342
+      },
+      {
+        "sources": 240,
+        "deadlineMs": 60000,
+        "arch": "x86_64",
+        "pairs": 11,
+        "medianCpuUs": [
+          10409.0,
+          8614.0
+        ],
+        "pairedRatio": 0.826
+      },
+      {
+        "sources": 240,
+        "deadlineMs": 0,
+        "arch": "arm64",
+        "pairs": 11,
+        "medianCpuUs": [
+          3757.0,
+          2659.0
+        ],
+        "pairedRatio": 0.7111
+      },
+      {
+        "sources": 240,
+        "deadlineMs": 0,
+        "arch": "x86_64",
+        "pairs": 11,
+        "medianCpuUs": [
+          5569.0,
+          3968.0
+        ],
+        "pairedRatio": 0.7051
+      }
+    ],
+    "maxRss": [
+      {
+        "arch": "arm64",
+        "count": 1,
+        "pendingSnapshot": false,
+        "deadlineMs": 60000,
+        "maxRssMedianBytes": [
+          15745024,
+          15663104
+        ],
+        "pairedRatio": 0.9938
+      },
+      {
+        "arch": "x86_64",
+        "count": 1,
+        "pendingSnapshot": false,
+        "deadlineMs": 60000,
+        "maxRssMedianBytes": [
+          7921664,
+          7962624
+        ],
+        "pairedRatio": 1.0042
+      },
+      {
+        "arch": "arm64",
+        "count": 240,
+        "pendingSnapshot": false,
+        "deadlineMs": 60000,
+        "maxRssMedianBytes": [
+          16744448,
+          16646144
+        ],
+        "pairedRatio": 0.9931
+      },
+      {
+        "arch": "x86_64",
+        "count": 240,
+        "pendingSnapshot": false,
+        "deadlineMs": 60000,
+        "maxRssMedianBytes": [
+          9125888,
+          8982528
+        ],
+        "pairedRatio": 0.9888
+      },
+      {
+        "arch": "arm64",
+        "count": 1600,
+        "pendingSnapshot": true,
+        "deadlineMs": 0,
+        "maxRssMedianBytes": [
+          18317312,
+          18300928
+        ],
+        "pairedRatio": 0.9991
+      },
+      {
+        "arch": "x86_64",
+        "count": 1600,
+        "pendingSnapshot": true,
+        "deadlineMs": 0,
+        "maxRssMedianBytes": [
+          12308480,
+          12210176
+        ],
+        "pairedRatio": 0.978
+      }
+    ],
+    "scope": "Peak RSS was similar across these shapes. These samples do not measure the entire desktop GUI or battery use."
+  },
+  "independent": {
+    "sha256": "e6990367851d5db086d41174f3d02e0d375d25f32d9747596f2e46e543238d94",
+    "product": "75ae7012cf16083201898a2efd4d78042afd6f16",
+    "packet": "0ac5f1e800023388ef60d1ed5f4c20376bdec294bca80d9389124ae8a82bf31f",
+    "cases": [
+      {
+        "provider": "codex",
+        "budget": 2097154,
+        "durationMs": 0,
+        "worlds": 6,
+        "comparedStates": 23,
+        "nested": 13,
+        "cancelAfterNested": 4,
+        "filesystemReplacements": 2,
+        "largestEventTable": 7,
+        "stateDigest": "f0383126c59597046ae20feaae97da5093243b3fb41cdd2340ecd4d5f9220537"
+      },
+      {
+        "provider": "codex",
+        "budget": 2097154,
+        "durationMs": 60000,
+        "worlds": 6,
+        "comparedStates": 23,
+        "nested": 13,
+        "cancelAfterNested": 4,
+        "filesystemReplacements": 2,
+        "largestEventTable": 7,
+        "stateDigest": "34d9e407dc7d17bb7c4707a9774f9cc0388f2da160a913710a644e82a95f43a8"
+      },
+      {
+        "provider": "claude",
+        "budget": 2097154,
+        "durationMs": 0,
+        "worlds": 6,
+        "comparedStates": 23,
+        "nested": 13,
+        "cancelAfterNested": 4,
+        "filesystemReplacements": 2,
+        "largestEventTable": 7,
+        "stateDigest": "c4c020ab1d82597ad60ae3cae1f18d337faaa2616d6bb9821e4208a5d9d62134"
+      },
+      {
+        "provider": "claude",
+        "budget": 2097154,
+        "durationMs": 60000,
+        "worlds": 6,
+        "comparedStates": 23,
+        "nested": 13,
+        "cancelAfterNested": 4,
+        "filesystemReplacements": 2,
+        "largestEventTable": 7,
+        "stateDigest": "8662682fc555499162f29d65e73d7903c173429ac588ff4119049f475e8dd976"
+      }
+    ],
+    "method": "Public, previous and candidate actor source; one test-only suspension immediately before invoking process on an already selected source. Run a nested refresh after observing that continuation, optionally change already discovered files or cancel the outer task. Compare every result and persisted SQLite row after each operation on the two Darwin architectures. A non-invoked analytics query is omitted in this host. Volatile wall-clock update timestamps compare by storage type; content, paths, checkpoint and all other columns compare by SQLite type and bytes.",
+    "scriptSha256": "ed4ffb0c535a2797e226352f6167a6f11776f7fff641fd05030062361fe49533"
+  },
+  "ordinaryUniversalPackage": {
+    "revision": "88d679ec",
+    "deepStrictSignature": "pass",
+    "architectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "symbolsOnBoth": [
+      "cr_source_refresh_next",
+      "cr_source_refresh_complete"
+    ],
+    "executableSha256": "940de2cee6ec82768b479063ee7909d3d4e48ca8e4c106e496e68eaae8937358"
+  },
+  "harness": {
+    "run": "run-5104c092610145c79c000a9108636531",
+    "packetDigest": "0ac5f1e800023388ef60d1ed5f4c20376bdec294bca80d9389124ae8a82bf31f",
+    "worker": "PASS",
+    "verdict": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "evidenceSha256": {
+    "states.json": "08f04601da3f2f86d841b6674e0b5ced723e7fbb975db227e4ac6f996a78fc12",
+    "bench.json": "b2c2c8ab0c89d6acef5e3427741bf03602619d4aaf8768674cd767a048524678",
+    "rss.json": "2bef80eda22aefca142c03289b427cc2482b68a8efc7794f2aa56f3f937dc008",
+    "checked-arm64.log": "0e92d0d7d881418c01747cf08e006ba86425831802ffa058fa1ef09c7cc7e3ca",
+    "checked-x86_64.log": "854a31d071f06215af969bbf76e31142ea39bdd00feea6c0a8b8f8d6042b3ba2",
+    "exercise.py": "cd760e622a24c462569c1a072c46f923dfdb6692cbd2863c908d55c44ff68b19",
+    "main.swift": "df67ab37c5fb9be33e20c0f828c72f05ae903ba9ff4622a796c7330502ca0318"
+  }
+}

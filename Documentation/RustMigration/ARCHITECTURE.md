@@ -30,6 +30,8 @@ The Windows candidate uses the same bounded token JSON decoder on eligible recor
 
 The macOS local usage importer reads verified Codex and Claude files through a Rust stream. The stream owns its bounded file buffer, complete record positions, authenticated byte ranges, oversized-record quarantine, and line or event commit thresholds. The collector verifies the source generation and awaits the existing ledger and SQLite transaction. [Source stream verification](verification/2026-11-30/macos-source-import-stream.json)
 
+The macOS collector uses a Rust pass to rotate files and reserve a share of each refresh for the next source. Swift keeps the resume path visible while the current source awaits SQLite and reuses the checkpoint keys it computed for partially read files. [Refresh pass verification](verification/2026-11-30/macos-source-refresh-pass.json)
+
 ## Rendering and system interfaces
 
 | Option | What it provides | CodeRim decision |
