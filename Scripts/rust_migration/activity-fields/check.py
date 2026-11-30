@@ -23,12 +23,17 @@ def main():
         "--arch", default=platform.machine(), choices=["arm64", "x86_64"]
     )
     parser.add_argument("--benchmark", type=Path)
+    parser.add_argument("--previous", help="also compare the named migration revision")
+    parser.add_argument("--previous-archive", type=Path)
     args = parser.parse_args()
+    if bool(args.previous) != bool(args.previous_archive):
+        parser.error("--previous and --previous-archive are used together")
     with tempfile.TemporaryDirectory(prefix="coderim-fields-") as name:
         work = Path(name)
         reference = None
         binaries = {}
-        for mode in ["released", "rust"]:
+        modes = ["released", "previous", "rust"] if args.previous else ["released", "rust"]
+        for mode in modes:
             tmp = work / mode
             tmp.mkdir()
             sources = []
@@ -39,9 +44,9 @@ def main():
                 src = APP / rel
                 data = (
                     subprocess.check_output(
-                        ["git", "show", f"{RELEASE}:{src}"], cwd=ROOT
+                        ["git", "show", f"{RELEASE if mode == 'released' else args.previous}:{src}"], cwd=ROOT
                     )
-                    if mode == "released"
+                    if mode in ("released", "previous")
                     else (ROOT / src).read_bytes()
                 )
                 if rel.startswith("Domain/"):
@@ -57,7 +62,7 @@ def main():
                     "CODERIM_RUST_ACCOUNTING",
                     "-I",
                     ROOT / "Rust/bridge/include",
-                    args.archive.resolve(),
+                    (args.previous_archive if mode == "previous" else args.archive).resolve(),
                     "-framework",
                     "CoreGraphics",
                     "-lsqlite3",

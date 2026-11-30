@@ -276,6 +276,54 @@ func codexSessionBranches() {
   }
 }
 
+func claudeFileBranches() {
+  func dump(_ file: FileActivity) -> String {
+    func labels(_ values: [String: Int]) -> String {
+      values.map { (Data($0.key.utf8).base64EncodedString(), $0.value) }
+        .sorted { $0.0 < $1.0 }.map { "\($0.0):\($0.1)" }.joined(separator: ",")
+    }
+    let days = file.days.keys.sorted().map { day in
+      let counts = file.days[day]!
+      return "\(day.timeIntervalSinceReferenceDate.bitPattern):\(labels(counts.messagesByModel)):\(labels(counts.tools)):\(labels(counts.skills))"
+    }
+    return (days + [labels(file.traits.models), labels(file.traits.speeds)]).joined(separator: ";")
+  }
+  let models = ["", "<synthetic>", "<\u{301}", "É", "E\u{301}", "𝘀", #"m\\z"#, "m", "\u{feff}m"]
+  let ids = ["","x","é","e\u{301}","K","K","a\\z","other"]
+  let stamps = ["2001-01-01T00:00:00Z","2024-11-03T06:30:00Z","2024-11-02T23:20:11Z",
+                "2024-03-10T08:30:00Z","no","2024-11-03T06:30\u{301}:01Z"]
+  for zone in ["America/New_York","Asia/Seoul"] {
+    var cal = Calendar(identifier: .gregorian)
+    cal.timeZone = TimeZone(identifier: zone)!
+    var parser = ClaudeActivityParser(days: ActivityDayResolver(calendar: cal))
+    for i in 0..<674 {
+      let stamp = stamps[(i + i / 8) % stamps.count]
+      let user = Data("{\"type\":\"user\",\"timestamp\":\"\(stamp)\"}".utf8)
+      let model = models[(i / 3) % models.count]
+      let id = ids[(i / 2) % ids.count]
+      let marker = i % 6 == 0 ? "" : "\"id\":\"msg_\(id)\","
+      let sidechain = i % 9 == 0 ? "\"isSidechain\":true," : ""
+      let tool = #"{"type":"tool_use","name":"Skill","input":{"skill":"audit"},"id":"same"}"#
+      var row = Data("{\(sidechain)\"type\":\"assistant\",\"timestamp\":\"\(stamp)\",\"message\":{\(marker)\"model\":\"\(model)\",\"speed\":\"priority\",\"content\":[\(tool)]}}".utf8)
+      if i % 47 == 0, let close = row.range(of: Data("msg_".utf8)) { row.insert(0xff, at: close.upperBound) }
+      parser.consume(user)
+      if i % 5 != 0 { parser.consume(row) }
+      let before = dump(parser.activity)
+      var sibling = parser
+      sibling.consume(user)
+      let forked = dump(sibling.finish())
+      let twice = dump(sibling.finish())
+      precondition(forked == twice && dump(parser.activity) == before)
+      if i % 13 == 0 { _ = parser.finish() }
+      print("claude",zone,i,before,forked,dump(parser.activity))
+    }
+    for i in 0..<6300 {
+      parser.consume(Data("{\"type\":\"user\",\"timestamp\":\"\(stamps[i % 3])\"}".utf8))
+    }
+    print("claude-pending",zone,dump(parser.finish()))
+  }
+}
+
 if CommandLine.arguments.contains("--bench") {
   for provider in ["codex", "claude"] {
     for count in [60, 1440, 10080] {
@@ -292,6 +340,7 @@ if CommandLine.arguments.contains("--bench") {
   dates()
   codexRecordEdges()
   codexSessionBranches()
+  claudeFileBranches()
   claudeToolBlocks()
   dayActivityCopies()
   for provider in ["codex", "claude"] {
