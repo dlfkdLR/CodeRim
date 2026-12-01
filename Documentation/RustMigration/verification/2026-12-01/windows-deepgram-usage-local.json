@@ -1,0 +1,415 @@
+{
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "featureCommits": [
+    "347b8691",
+    "7e2794db"
+  ],
+  "peerCandidate": "15d947e8737dd818b03487ae73bbd667797a5f8f",
+  "compiledLibrarySHA256": "c686ce1521f73072148f2cf1fd52f09cfce0fa27a3a9d0c40683c594ae64c298",
+  "releaseSource": "Pinned deepgram.js and plugin prelude are unchanged. The owned managed host still performs the complete HTTP request, authentication, allowed-host selection, byte and request budget, error and cancellation handling. Only the first 200 GET to a selected project, 1536 to 65536 bytes, can project 16 through 512 rows. The original plugin formats/decorates a compact result, or its complete original body on rejection or an older bridge. Discovered project lists always use the full script.",
+  "localAppleSilicon": {
+    "runtime": "ARM64 .NET with Jint and native Rust dylib, intercepted synthetic HTTP",
+    "completeHostCases": 180,
+    "candidateAndMixedMatchRelease": true,
+    "mixed": "New managed host with preceding bridge lacking the symbol returned the same readings, fields, status and requested paths in 180 cases.",
+    "repositoryHostMatrix": "12 distinct selected/discovered/HTTP outcomes on 5 host/library role combinations, included in existing native CI job. Its first local run used the initial 4e628b6c implementation. The final stream reader separately re-ran all 180 complete C# cases.",
+    "independentTestExecution": {
+      "managed_cases": 60,
+      "fresh_data_vs_public": [],
+      "managed_selection": "Independent JIT compilation trace with tiering off in a new process: Project method compiled for pinned current and mismatched native DLL only; legacy FetchAsync, discovery, small body, non-200, independently changed script and changed prelude never compiled Project. Each harmless one-byte resource mutation was applied to an isolated local copy of the exact managed product DLL. Displays identical. The mixed process returned false then true for the sticky flag at the first eligible request and retained true; no duplicate native operation caused by HTTP replay.",
+      "bounds": "Previous/current including bounded and mixed loaded the real private body reader; verified raw 2 MiB accepted, undeclared extra byte rejected, declared oversize rejected, 8 MiB cumulative exact accepted, extra byte rejected, zero-length accepted. Public enforces same conditions inline before the JSON engine. Resource exceptions during the full engine path are recorded separately. Under 32 GETs, original header/status check and interpreter options are unchanged.",
+      "original_midrun_observation": "Mixed DLL alone took 5 calls instead of 2 at 8MiB-1 with the same generic error in the original warm run. All four roles have the same request sequence/results in 2 fresh processes per role across 5 near-limit cases, and discovery was proven to skip the native bridge. Single-project error/cancellation/ordering/visible state never differed. Near-boundary public outcome can depend on interpreter state.",
+      "environment": {
+        "system": "Darwin 25.6.0 arm64",
+        "dotnet": "10.0.401",
+        "network": "Managed product executables used the supplied synthetic HttpMessageHandler inside sandbox-exec deny network*. No live HTTP, production credentials, remote action, release, or repository change.",
+        "surface": "Real managed ARM64 .NET product PE with Jint and macOS ARM64 accounting bridge, direct ABI and matching frozen Rust. Windows native execution/installation, WPF rendering, real provider behavior and release signing are outside this receipt."
+      },
+      "native_cases": 644,
+      "native_successes": 527,
+      "native_fallbacks": 117,
+      "native_input_output_comparison": "All returned bytes, fallbacks, guards and seven binary64 sums matched the first candidate; grouping/date/rounding policy unchanged. Short output may change prefix on return zero. On valid accepted ABI calls native peak heap 8,200 -> 0 bytes; 513 empty objects 16,384 -> 99, 21,839 empty objects 524,288 -> 99. Padded empty array 0 -> 98. All return with no residual allocations.",
+      "process_performance": {
+        "previous": {
+          "cold-96": {
+            "bytes": 10484604.0,
+            "cpuUs": 917168.5,
+            "measuredUs": 1331391.2000000002,
+            "p25_p75_wall_us": [
+              1055513.4249999998,
+              1499406.2750000001
+            ]
+          },
+          "regular-1": {
+            "bytes": 382824.0,
+            "cpuUs": 2044.0,
+            "measuredUs": 2205.0,
+            "p25_p75_wall_us": [
+              1843.975,
+              2719.925
+            ]
+          },
+          "regular-16": {
+            "bytes": 433560.0,
+            "cpuUs": 2610.5,
+            "measuredUs": 2888.25,
+            "p25_p75_wall_us": [
+              2417.0249999999996,
+              4021.425
+            ]
+          },
+          "regular-64": {
+            "bytes": 581648.0,
+            "cpuUs": 4616.0,
+            "measuredUs": 5368.55,
+            "p25_p75_wall_us": [
+              4891.625,
+              6616.525000000001
+            ]
+          },
+          "regular-192": {
+            "bytes": 1065104.0,
+            "cpuUs": 8674.5,
+            "measuredUs": 10546.75,
+            "p25_p75_wall_us": [
+              9118.525,
+              12265.925
+            ]
+          },
+          "regular-400": {
+            "bytes": 1824056.0,
+            "cpuUs": 14646.5,
+            "measuredUs": 17418.45,
+            "p25_p75_wall_us": [
+              16111.75,
+              19176.975
+            ]
+          },
+          "late-reject": {
+            "bytes": 1065848.0,
+            "cpuUs": 10035.5,
+            "measuredUs": 10542.5,
+            "p25_p75_wall_us": [
+              9575.349999999999,
+              13259.6
+            ]
+          },
+          "discover": {
+            "bytes": 640496.0,
+            "cpuUs": 4943.0,
+            "measuredUs": 5535.55,
+            "p25_p75_wall_us": [
+              4556.15,
+              6752.55
+            ]
+          }
+        },
+        "candidate": {
+          "cold-96": {
+            "bytes": 9888040.0,
+            "cpuUs": 908516.0,
+            "measuredUs": 1270240.85,
+            "p25_p75_wall_us": [
+              1132330.275,
+              1586537.9500000002
+            ]
+          },
+          "regular-1": {
+            "bytes": 382824.0,
+            "cpuUs": 2051.5,
+            "measuredUs": 2095.1499999999996,
+            "p25_p75_wall_us": [
+              1738.05,
+              2726.525
+            ]
+          },
+          "regular-16": {
+            "bytes": 400920.0,
+            "cpuUs": 2161.0,
+            "measuredUs": 2283.55,
+            "p25_p75_wall_us": [
+              1979.175,
+              3003.625
+            ]
+          },
+          "regular-64": {
+            "bytes": 454416.0,
+            "cpuUs": 2279.0,
+            "measuredUs": 2755.0,
+            "p25_p75_wall_us": [
+              2089.225,
+              3354.7249999999995
+            ]
+          },
+          "regular-192": {
+            "bytes": 677200.0,
+            "cpuUs": 2603.5,
+            "measuredUs": 3198.1,
+            "p25_p75_wall_us": [
+              2311.35,
+              5276.825
+            ]
+          },
+          "regular-400": {
+            "bytes": 1823952.0,
+            "cpuUs": 15145.0,
+            "measuredUs": 19331.55,
+            "p25_p75_wall_us": [
+              16272.375,
+              21957.550000000003
+            ]
+          },
+          "late-reject": {
+            "bytes": 1065960.0,
+            "cpuUs": 8490.0,
+            "measuredUs": 10130.650000000001,
+            "p25_p75_wall_us": [
+              8642.35,
+              12049.0
+            ]
+          },
+          "discover": {
+            "bytes": 640496.0,
+            "cpuUs": 4658.0,
+            "measuredUs": 5266.8,
+            "p25_p75_wall_us": [
+              4500.049999999999,
+              6528.5
+            ]
+          }
+        },
+        "bounded": {
+          "cold-96": {
+            "bytes": 9887444.0,
+            "cpuUs": 934325.0,
+            "measuredUs": 1505278.5,
+            "p25_p75_wall_us": [
+              1360802.475,
+              1712623.9500000002
+            ]
+          },
+          "regular-1": {
+            "bytes": 382816.0,
+            "cpuUs": 2348.5,
+            "measuredUs": 2791.05,
+            "p25_p75_wall_us": [
+              2149.55,
+              4419.75
+            ]
+          },
+          "regular-16": {
+            "bytes": 400912.0,
+            "cpuUs": 2369.0,
+            "measuredUs": 2740.1499999999996,
+            "p25_p75_wall_us": [
+              2012.15,
+              3796.35
+            ]
+          },
+          "regular-64": {
+            "bytes": 454408.0,
+            "cpuUs": 2273.5,
+            "measuredUs": 2665.0,
+            "p25_p75_wall_us": [
+              1958.2499999999998,
+              3461.8999999999996
+            ]
+          },
+          "regular-192": {
+            "bytes": 677192.0,
+            "cpuUs": 2408.0,
+            "measuredUs": 2625.0,
+            "p25_p75_wall_us": [
+              2210.0249999999996,
+              3346.2
+            ]
+          },
+          "regular-400": {
+            "bytes": 1823944.0,
+            "cpuUs": 15305.5,
+            "measuredUs": 19456.75,
+            "p25_p75_wall_us": [
+              16532.325,
+              22639.75
+            ]
+          },
+          "late-reject": {
+            "bytes": 1065952.0,
+            "cpuUs": 9867.0,
+            "measuredUs": 12254.75,
+            "p25_p75_wall_us": [
+              9913.4,
+              16201.875
+            ]
+          },
+          "discover": {
+            "bytes": 640480.0,
+            "cpuUs": 4754.0,
+            "measuredUs": 5361.4,
+            "p25_p75_wall_us": [
+              4795.4,
+              6522.724999999999
+            ]
+          }
+        }
+      },
+      "timing_method": "See cpu-raw.json and cpu-summary.json: 6 distinct fresh ARM64 processes per role using a balanced schedule, one complete cold 96-row fetch/process, 6 measured repetitions out of 9 per ordinary synthetic body, first three discarded, fixed cached-JS product, exact inputs and GET. Median in-process CPU time and elapsed wall in microseconds; full process allocations via GC.GetTotalAllocatedBytes(true); includes synthetic HTTP/UTF-8 but excludes live network and native heaps. CPU combines managed/runtime/native threads. Shared Mac under simultaneous builds; cold wall and near-zero differences are noisy. Dense body in bench-raw.json; allocator binary described by native.json."
+    },
+    "directABI": {
+      "cases": 644,
+      "accepted": 527,
+      "fallback": 117,
+      "totals": {
+        "case_count": 644,
+        "projected": 527,
+        "JSErrors": 58,
+        "source_hash_sequence": "5b2c2f209379efec7d1e4b0c3b01069faf3ab9d4d4d4b146939a918089cf88d6",
+        "arch": [
+          "probe-aarch64"
+        ],
+        "case_output_bytes": 149
+      },
+      "validations": "All accepted 7 totals matched JS binary64 bits. Unusual fields and invalid shapes are handled by the pinned script. On zero, ignore output scratch: a small output can be partially written and bytes outside the buffer and the source are preserved."
+    },
+    "nativeWorkingMemory": {
+      "acceptedMaxTemporaryBytes": [
+        8200,
+        0
+      ],
+      "513EmptyRowsBytes": [
+        16384,
+        99
+      ],
+      "21839EmptyRowsBytes": [
+        524288,
+        99
+      ],
+      "emptyResultsBytes": [
+        0,
+        98
+      ]
+    },
+    "warmTimeAndAllocations": {
+      "method": "Three orders of fresh processes per role; ten normal requests per sample, first three excluded from warm medians. Local wall times during other desktop work vary. Includes HTTP, mapping and script formatting. Managed bytes exclude native heaps.",
+      "median": {
+        "public": {
+          "regular-0": {
+            "us": 4977.9,
+            "bytes": 762688
+          },
+          "regular-16": {
+            "us": 4890.7,
+            "bytes": 808744
+          },
+          "regular-64": {
+            "us": 10420.9,
+            "bytes": 883936
+          },
+          "regular-192": {
+            "us": 10820.3,
+            "bytes": 1113072
+          },
+          "regular-384": {
+            "us": 21011.6,
+            "bytes": 1469712
+          },
+          "regular-768": {
+            "us": 37816.7,
+            "bytes": 2188736
+          }
+        },
+        "previous": {
+          "regular-0": {
+            "us": 1789.5,
+            "bytes": 354800
+          },
+          "regular-16": {
+            "us": 2969,
+            "bytes": 399952
+          },
+          "regular-64": {
+            "us": 3967.3,
+            "bytes": 475144
+          },
+          "regular-192": {
+            "us": 6987.1,
+            "bytes": 704280
+          },
+          "regular-384": {
+            "us": 14562.1,
+            "bytes": 1060920
+          },
+          "regular-768": {
+            "us": 32546.3,
+            "bytes": 1779944
+          }
+        },
+        "bounded": {
+          "regular-0": {
+            "us": 1794.9,
+            "bytes": 354792
+          },
+          "regular-16": {
+            "us": 2408.7,
+            "bytes": 380240
+          },
+          "regular-64": {
+            "us": 1750.5,
+            "bytes": 397552
+          },
+          "regular-192": {
+            "us": 1484.5,
+            "bytes": 469784
+          },
+          "regular-384": {
+            "us": 2324.3,
+            "bytes": 581392
+          },
+          "regular-768": {
+            "us": 25936.6,
+            "bytes": 1779936
+          }
+        }
+      }
+    },
+    "independentPerformance": {
+      "192rowWarm": {
+        "previous": {
+          "cpuMilliseconds": 8.67,
+          "wallMilliseconds": 10.55,
+          "managedBytes": 1065104
+        },
+        "final": {
+          "cpuMilliseconds": 2.41,
+          "wallMilliseconds": 2.62,
+          "managedBytes": 677192
+        }
+      },
+      "96rowFreshProcessCPUms": [
+        917,
+        934
+      ],
+      "400rowOver64KiBWallms": [
+        14.65,
+        15.31
+      ]
+    }
+  },
+  "resourceLimitObservation": "An existing Jint memory limit gave the same displayed error but a different accepted request count in one warm mixed-version discovery run (5 vs 2); fresh matched processes repeated 2 twice per version. Native aggregation was not entered for discovery. The independent first-chance CLR fixture captured the original Jint exception.",
+  "rustChecks": "119 bridge unit tests, cargo fmt, Clippy with warnings denied, pin-matched Release build.",
+  "receiptsSHA256": {
+    "peer/independent.json": "f390c2b4135150121cf7490e56dc9a3e45844dd078afea7ee399b58f5dcc376a",
+    "peer/bounded.json": "0131bafc6a492258b4b6b87382f82026c47a4e2671b43d45a12bf1e28bda6416",
+    "peer/stream-native.json": "217428dcec54fa200b3327a443029d356fc43ebd5af894bb80a8ca74d1b6fa12",
+    "peer/cpu-summary.json": "990f8dbb3389efb53070415571dd79ebd3a2925b95c81952d148cef7c09dc371",
+    "peer/first-chance.json": "07ccac9eb41f0dc705e10b4e165d3d9a6819adfc5cd0f217f265c7a81c0f428c",
+    "integrated-script.json": "50263f0f1b31c3ff35f7f98c2f11f09b90a780b4c9ab2c7835995dc10e023c96",
+    "bounded/timings.json": "341072aed7a188dc2c9a0d2c5586a6287199c418836c985ae077f1daa0f098f5",
+    "matrix-bounded.jsonl": "f59c4111919cc589dd15c6a708e20a911896fbe490e29404f691221c7e43bf9d"
+  },
+  "formalGates": {
+    "gate.json": "INCONCLUSIVE",
+    "bounded/gate.json": "INCONCLUSIVE"
+  },
+  "limits": "No live provider traffic, native Windows performance or system-wide CPU, memory, or battery claim. Both Windows target runners are necessary for the production path. Full app still embeds Jint for other paths."
+}

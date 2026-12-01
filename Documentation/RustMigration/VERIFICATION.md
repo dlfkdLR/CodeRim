@@ -24,6 +24,8 @@ macOS 공개 설치본과 후보 앱에서 OpenRouter 설정 창을 열어 접�
 
 Windows 공급자 비용 날짜를 Rust에서 묶어 검증한 뒤, Apple Silicon의 .NET에서 1,024행을 처리하는 중앙값은 다른 날짜가 섞인 경우 공개판 1,033µs에서 후보 776µs로, 같은 날짜만 있는 경우 1,067µs에서 778µs로 줄었다. 10,000행의 관리 힙 할당은 7.49MB에서 4.11MB였다. 같은 날짜 10,000행에서는 직전 후보가 10.82ms로 새 후보의 11.18ms보다 빨랐다. 1년부터 9999년까지 유효한 모든 날짜와 무효 입력 259,981개를 검사했다. 512행 공급자 조회의 이전 CPU 측정은 별도 결과다. [날짜 검증·CLI 호환성과 크기별 측정](verification/2026-12-01/windows-provider-cost-dates.json) · [공급자 조회 측정](verification/2026-12-01/windows-provider-cost-history.json)
 
+Windows Deepgram에서 선택한 프로젝트의 사용량을 Rust로 집계했다. Apple Silicon의 실제 .NET·Jint에서 192행 반복 조회의 CPU 중앙값은 직전 구현 8.67ms에서 2.41ms로, 관리 힙 할당은 1,065,104바이트에서 677,192바이트로 줄었다. 새 프로세스의 96행 첫 조회 CPU는 917→934ms였다. 독립 검사에서 입력 644개 중 527개는 7개 합계가 공개 JavaScript와 비트 단위로 같았고, 나머지 117개는 원본 스크립트로 처리했다. [요청·혼합 버전·메모리 한도 및 측정](verification/2026-12-01/windows-deepgram-usage-local.json)
+
 Windows Crof 조회에서 잔액·잔여 요청·미국 중부 자정 리셋을 비교했다. Apple Silicon의 .NET에서 두 사용량 창을 만드는 중앙값은 공개판 2.51ms에서 깊이 제한을 적용한 후보 0.030ms로, 관리 힙 할당은 571,768바이트에서 23,504바이트로 줄었다. 공개판이 오류로 처리하는 중첩 응답도 Crof·Synthetic·Venice에서 같은 오류를 반환했다. 세 공급자의 로컬 실행 412개와 별도의 독립 입력 1,416개를 비교했다. [HTTP·표시·타임존·중첩 경계와 측정](verification/2026-12-01/windows-crof-quota.json)
 
 Windows OpenRouter에서 같은 클라이언트가 합성 사용량 512행을 반복 조회했을 때, Apple Silicon .NET의 중앙값은 공개판 75.36ms에서 후보 60.97ms로 줄었고 관리 힙 할당은 7.13MB에서 6.36MB로 줄었다. 네 번마다 클라이언트를 바꾼 별도 측정에서는 후보 CPU 시간이 공개판보다 길었다. 단발 조회에서는 스크립트를 준비하지 않고, 반복 조회에 준비한 코드 두 개도 클라이언트를 닫으면 해제된다. 동시 계정 375개 상태의 값과 요청이 일치했다. [클라이언트 수명별 시간·할당·정확도](verification/2026-12-01/windows-script-execution.json)
