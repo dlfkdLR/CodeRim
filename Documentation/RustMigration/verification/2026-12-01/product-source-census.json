@@ -32,47 +32,6 @@
       }
     },
     "previous": {
-      "commit": "bb248c6a3c15d43483e8c6f71ce3f74f74d318d4",
-      "historicalScope": {
-        "lines": {
-          "Rust": 33053,
-          "JavaScript": 5766,
-          "Objective-C": 211,
-          "C++": 11,
-          "Swift": 50288,
-          "C#": 47750,
-          "XAML": 165
-        },
-        "total": 137244,
-        "rustPercent": 24.083
-      },
-      "additionalSharedModules": {
-        "Rust/platform_sha256.rs": 47,
-        "Rust/windows_calendar.rs": 39
-      },
-      "inclusive": {
-        "lines": {
-          "Rust": 33139,
-          "JavaScript": 5766,
-          "Objective-C": 211,
-          "C++": 11,
-          "Swift": 50288,
-          "C#": 47750,
-          "XAML": 165
-        },
-        "total": 137330,
-        "percent": {
-          "Rust": 24.131,
-          "JavaScript": 4.199,
-          "Objective-C": 0.154,
-          "C++": 0.008,
-          "Swift": 36.618,
-          "C#": 34.77,
-          "XAML": 0.12
-        }
-      }
-    },
-    "current": {
       "commit": "be51eaef17021147bc0ab055445a070f0ba0888d",
       "historicalScope": {
         "lines": {
@@ -110,6 +69,47 @@
           "Swift": 36.332,
           "C#": 34.805,
           "XAML": 0.119
+        }
+      }
+    },
+    "current": {
+      "commit": "f834a92a98b4e5052b43fe4807d40b344a4eeca1",
+      "historicalScope": {
+        "lines": {
+          "Rust": 34229,
+          "JavaScript": 5772,
+          "Objective-C": 211,
+          "C++": 11,
+          "Swift": 50554,
+          "C#": 48514,
+          "XAML": 165
+        },
+        "total": 139456,
+        "rustPercent": 24.545
+      },
+      "additionalSharedModules": {
+        "Rust/platform_sha256.rs": 47,
+        "Rust/windows_calendar.rs": 39
+      },
+      "inclusive": {
+        "lines": {
+          "Rust": 34315,
+          "JavaScript": 5772,
+          "Objective-C": 211,
+          "C++": 11,
+          "Swift": 50554,
+          "C#": 48514,
+          "XAML": 165
+        },
+        "total": 139542,
+        "percent": {
+          "Rust": 24.591,
+          "JavaScript": 4.136,
+          "Objective-C": 0.151,
+          "C++": 0.008,
+          "Swift": 36.229,
+          "C#": 34.767,
+          "XAML": 0.118
         }
       }
     }

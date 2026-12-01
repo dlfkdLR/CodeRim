@@ -50,7 +50,7 @@ Windows x64·ARM64에서 각각 ClinePass 195개, Crof 203개, Synthetic 106개�
 
 Windows MSI 검사에서 공개 단일 파일 CLI에 별도 CLR 모듈이 보일 것으로 가정한 단언이 두 아키텍처에서 실패했다. 실제 열거한 모듈은 x64 23개, ARM64 22개였다. 공개판의 목록을 그대로 기록하고 .NET 런타임 탐지는 별도 프레임워크 종속 실행 파일로 검증하도록 수정했다. [기존 CI 실패 지점과 대조 프로그램 검증](verification/2026-12-01/windows-hook-module-inspection.json) · [전체 12개 작업 결과](verification/2026-12-01/faed0c17-hosted-jobs.json)
 
-제품 소스는 `be51eaef`에서 138,684줄이며 Rust 33,869줄(24.422%), Swift 50,387줄, C# 48,269줄이다. 공개판은 같은 범위에서 88,673줄이다. 이전 집계 범위에 여러 실행 파일이 참조하는 Rust 공용 파일을 한 번씩 더했다. 주석·빈 줄·파일 내 테스트·호환 구현도 줄 수에 포함된다. [언어별 수치와 이전 범위의 대조](verification/2026-12-01/product-source-census.json)
+제품 소스는 `f834a92a`에서 139,542줄이며 Rust 34,315줄(24.591%), Swift 50,554줄, C# 48,514줄이다. 공개판은 같은 범위에서 88,673줄이다. 이전 집계 범위에 여러 실행 파일이 참조하는 Rust 공용 파일을 한 번씩 더했다. 주석·빈 줄·파일 내 테스트·호환 구현도 줄 수에 포함된다. [언어별 수치와 이전 범위의 대조](verification/2026-12-01/product-source-census.json)
 
 후속 `a63309ee`는 Windows x64·ARM64에서 MSI 설치·복구·롤백·제거와 MSIX 검사를 통과했다. 두 설치 형식 모두 12개 공급자의 31개 연결 필드를 확인했다. 공개판·후보의 WPF 화면 24쌍이 양쪽 창 캡처에서 픽셀 단위로 일치했다. x64에서는 실제 데스크톱에서도 24쌍이 일치했다. ClawRouter 반복 조회 중앙값은 x64에서 4.454→0.195ms, ARM64에서 5.358→0.235ms였다. [설치 항목·캡처 범위·시간과 할당량](verification/2026-12-01/windows-api-forms-and-clawrouter-native.json)
 
