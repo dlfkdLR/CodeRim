@@ -236,6 +236,46 @@
           "activeLongestSeconds": 954
         }
       }
+    },
+    {
+      "id": 46622776491,
+      "sha": "144da7e2fdc4d149eba3f9bd8e17a23d8792acfe",
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/46622776491",
+      "elapsedSeconds": 2473,
+      "resultCounts": {
+        "success": 17,
+        "failure": 2
+      },
+      "criticalTerminalJob": {
+        "job": "macos-bundle",
+        "startUtc": "2026-12-01T10:25:47Z",
+        "endUtc": "2026-12-01T10:44:59Z",
+        "queueSeconds": 1320,
+        "elapsedSeconds": 1152,
+        "result": "success"
+      },
+      "platformComparisonGroups": {
+        "windows-x64": {
+          "makespanSeconds": 973,
+          "queueInclusiveSeconds": 975,
+          "activeLongestSeconds": 973
+        },
+        "macos-arm64": {
+          "makespanSeconds": 656,
+          "queueInclusiveSeconds": 1504,
+          "activeLongestSeconds": 465
+        },
+        "windows-arm64": {
+          "makespanSeconds": 963,
+          "queueInclusiveSeconds": 965,
+          "activeLongestSeconds": 963
+        },
+        "macos-intel": {
+          "makespanSeconds": 1174,
+          "queueInclusiveSeconds": 1317,
+          "activeLongestSeconds": 1010
+        }
+      }
     }
   ],
   "contention": "The two parallel runs overlapped. The first run waited 2689 seconds from workflow creation before its final 609-second Apple storage job started. These timings include runner scheduling and do not isolate the effect of job splitting.",
@@ -350,7 +390,7 @@
       }
     }
   },
-  "state": "Warm run 377e3ca6 completed in 35m53s with two Windows UI failures and one macOS native comparison cancelled by hosted runner capacity. Product parity and the new ordinary CI and device job schedule still require verification.",
+  "state": "Ordinary CI passed on 144da7e2. Parity finished in 2473 seconds, with 17 successful jobs and two failed interactive Windows checks. The subsequent Windows history concurrency, dense pointer and Universal build optimizations require hosted evidence. Full release parity remains open.",
   "supersededRuns": {
     "applied": "f834a92a",
     "policy": "First attempts on a ref replace older first attempts. Explicit reruns have run-specific groups. PR merge refs and branch push refs remain separate.",
@@ -506,14 +546,57 @@
     },
     "coldAndWarmConditions": "Natural runner availability and resource contention varied. This comparison does not isolate a causal whole-workflow speedup. The warm run has one native comparison without an acquired runner."
   },
-  "pendingGeneralCI": {
+  "generalCI": {
     "commit": "0ebf817d",
     "effect": "Portable docs, web and relay checks start independently of the Apple change selector. The required build-and-test check still requires portable checks and all selected native checks.",
     "historicalRun": 45719157260,
     "localIndependentSHA256": "9331ca286cf1d6624f7f11d3d38d3ce9e3c8708f049b6fa6a2d48c4208af35b1",
-    "formalDecision": "REJECT"
+    "formalDecision": "REJECT",
+    "run": {
+      "conclusion": "success",
+      "created_at": "2026-12-01T10:03:55Z",
+      "head_sha": "144da7e2fdc4d149eba3f9bd8e17a23d8792acfe",
+      "html_url": "https://github.com/dlfkdLR/CodeRim/actions/runs/46622796783",
+      "id": 46622796783,
+      "status": "completed",
+      "updated_at": "2026-12-01T10:46:20Z"
+    },
+    "conclusions": {
+      "checks": "success",
+      "apple-changes": "success",
+      "ios-tests": "success",
+      "apple-tests": "success",
+      "release-build": "success",
+      "build-and-test": "success"
+    },
+    "nativeDispatch": {
+      "ios-tests": {
+        "eligibleSecondsAfterSelector": 0,
+        "secondsEligibleBeforePortableChecksEnded": 27,
+        "queueAfterEligibilitySeconds": 1290,
+        "result": "success"
+      },
+      "apple-tests": {
+        "eligibleSecondsAfterSelector": 0,
+        "secondsEligibleBeforePortableChecksEnded": 27,
+        "queueAfterEligibilitySeconds": 577,
+        "result": "success"
+      },
+      "release-build": {
+        "eligibleSecondsAfterSelector": 0,
+        "secondsEligibleBeforePortableChecksEnded": 27,
+        "queueAfterEligibilitySeconds": 814,
+        "result": "success"
+      }
+    },
+    "portableAndSelectorStartOffsetSeconds": 0,
+    "requiredStatusContexts": [
+      "build-and-test",
+      "test-and-package",
+      "native-arm64"
+    ]
   },
-  "pendingDeviceAndSimulator": {
+  "deviceAndSimulator": {
     "commit": "888a8ad7",
     "explicitDeviceJob": "mobile-relay-and-device",
     "simulatorJob": "mobile-contracts",
@@ -538,9 +621,59 @@
       "sourceBuiltMode": "Default device build has separate encoder/glyph symbol assertions; this explicit-archive build targets the compatibility ABI."
     },
     "localIndependentSHA256": "00584991dbe268bae2c9215427229a5eaf7f4a25d1973f69f9edafc4af1dc526",
-    "formalDecision": "REJECT"
+    "formalDecision": "REJECT",
+    "jobs": {
+      "mobile-contracts": {
+        "id": 142556570407,
+        "conclusion": "success",
+        "obtainedRunner": true,
+        "queueSeconds": 1506,
+        "activeSeconds": 882
+      },
+      "mobile-relay-and-device": {
+        "id": 142556570497,
+        "conclusion": "success",
+        "obtainedRunner": true,
+        "queueSeconds": 1528,
+        "activeSeconds": 258
+      }
+    },
+    "simulatorTestResults": {
+      "unit": 62,
+      "ui": 5,
+      "failed": 0
+    },
+    "simulatorSteps": {
+      "Start the selected iPhone simulator while compiling": {
+        "outcome": "success",
+        "seconds": 9
+      },
+      "Build the Rust iPhone simulator archives": {
+        "outcome": "success",
+        "seconds": 226
+      },
+      "Verify iPhone wire, lifecycle and dashboard compatibility": {
+        "outcome": "success",
+        "seconds": 589
+      }
+    },
+    "deviceSteps": {
+      "Verify the standard iPhone build links the registration encoder and provider artwork": {
+        "outcome": "success",
+        "seconds": 65
+      },
+      "Compare mobile activity, dashboard and registration behavior with the released iPhone app": {
+        "outcome": "success",
+        "seconds": 96
+      },
+      "Build the release iPhone app with the explicit Rust archive": {
+        "outcome": "success",
+        "seconds": 45
+      }
+    },
+    "previousSimulatorActiveSeconds": 1077
   },
-  "pendingDenseDiagnostics": {
+  "denseDiagnostics": {
     "commits": [
       "293e9c0e",
       "ac5f739b",
@@ -548,6 +681,261 @@
     ],
     "scope": "If the strict dense check differs, save verified compositor PNGs from the two owned fixtures and relative window-overlap geometry sampled after the physical read. No physical frame pixels are saved.",
     "localIndependentSHA256": "fbb2f8adcd3bdb5984f198999fda7105c1bccb7ff7e055da1723b72dca646dcd",
+    "formalDecision": "REJECT",
+    "hostedObservation": {
+      "artifactID": 15473962932,
+      "artifactSHA256": "sha256:e8bf0184d0a4b554a600756e7722f3ddad8b014bebb58e921c55a0d65bac78b9",
+      "matchingPublicCandidatePixelsInBothChannels": 25,
+      "fixtureViews": 25,
+      "results": {
+        "release": {
+          "width": 980,
+          "height": 680,
+          "bgraSha256": "501cc7aa4c8df03b191d9443cffc1c9fd55e49a95063acd54df4ee46a353f1bc",
+          "backing": {
+            "different": 14110,
+            "differentBounds": {
+              "x": 686,
+              "y": 241,
+              "width": 294,
+              "height": 48
+            },
+            "exact": false,
+            "overlap": {
+              "observedAt": "2026-12-01T10:16:13.4329272+00:00",
+              "sourceStillOwned": true,
+              "reachedTop": true,
+              "pointerInDifference": false,
+              "windows": [
+                {
+                  "ownerRole": "fixture",
+                  "x": 686,
+                  "y": 241,
+                  "width": 294,
+                  "height": 48,
+                  "topmost": true,
+                  "layered": true,
+                  "transparentStyle": true,
+                  "cloaked": false
+                }
+              ]
+            },
+            "partial": 0,
+            "transparent": 52
+          }
+        },
+        "candidate": {
+          "width": 980,
+          "height": 680,
+          "bgraSha256": "501cc7aa4c8df03b191d9443cffc1c9fd55e49a95063acd54df4ee46a353f1bc",
+          "backing": {
+            "different": 14110,
+            "differentBounds": {
+              "x": 686,
+              "y": 241,
+              "width": 294,
+              "height": 48
+            },
+            "exact": false,
+            "overlap": {
+              "observedAt": "2026-12-01T10:17:00.9744651+00:00",
+              "sourceStillOwned": true,
+              "reachedTop": true,
+              "pointerInDifference": false,
+              "windows": [
+                {
+                  "ownerRole": "fixture",
+                  "x": 686,
+                  "y": 241,
+                  "width": 294,
+                  "height": 48,
+                  "topmost": true,
+                  "layered": true,
+                  "transparentStyle": true,
+                  "cloaked": false
+                }
+              ]
+            },
+            "partial": 0,
+            "transparent": 52
+          }
+        }
+      },
+      "physicalBgrSha256": "32a63f5b32f6c390379c94e3a1807c77e5b7c38239dbc8321bca3c540c052983",
+      "interpretation": "Both post-read Z-order observations contained one visible, topmost, layered, mouse-transparent window from the synthetic fixture process, with the exact bounds of the cross-channel difference. The pointer was outside the differing rectangle. The sampled geometry does not identify the type or contents of the auxiliary window."
+    }
+  },
+  "durableHistoryCI": {
+    "commit": "e16bfdc8",
+    "host": "macOS arm64, .NET 10 and SQLite with the published, managed and native-enabled product assemblies",
+    "beforeAfterSeconds": [
+      57.034,
+      34.798
+    ],
+    "distinctDatabases": 54,
+    "equalScenarioReceipts": 18,
+    "independentSHA256": "7235ea4a3c31e846bc216bfb755d5cb981cf07e212771c239b5b1653f561b82a",
+    "formalDecision": "INCONCLUSIVE",
+    "timingIsolation": "Jobs compare the three providers on separate databases. Each starts the same .NET processes as before and joins before the alternating benchmark samples begin.",
+    "hostedBaseline": {
+      "windows-storage (windows-2025, x86_64-pc-windows-msvc, x64)": {
+        "Compare Windows durable event writes across release and migration builds": {
+          "outcome": "success",
+          "seconds": 343
+        }
+      },
+      "windows-storage (windows-11-arm, aarch64-pc-windows-msvc, arm64)": {
+        "Compare Windows durable event writes across release and migration builds": {
+          "outcome": "success",
+          "seconds": 356
+        }
+      }
+    }
+  },
+  "recoveryTimerCI": {
+    "commit": "144da7e2",
+    "architectures": [
+      "arm64 (native)",
+      "x86_64 (Rosetta)"
+    ],
+    "localBuildWarningsBeforeAfter": [
+      4,
+      0
+    ],
+    "matchingPublicCandidateAlerts": 4,
+    "independentSHA256": "85595da59bd6c3888d6620146bdf887fb41926e14710c2aa8962352734017b71",
+    "formalDecision": "INCONCLUSIVE"
+  },
+  "denseNeutralPointer": {
+    "commits": [
+      "49aa0e72",
+      "87d312a5",
+      "5bd6f84a"
+    ],
+    "scope": "The hosted synthetic dashboard parks the pointer on its owned title bar for the dense neutral view only. Both native target and current cursor position are checked before each move. Actual physical versus compositor equality remains required.",
+    "crossBuild": {
+      "host": "Apple Silicon macOS; cross-compiled WPF win-x64, no UI execution",
+      "copiedLibrarySha256": "128aee8c62a673d64739e585e3876b61133571cec83a46240a62581d5465639b",
+      "builds": {
+        "public": {
+          "NativeSmoke.Compositor.cs": "e29837b7c74638c46d2f450c5add150987637e1a0491c0751066b2f3a71fc739",
+          "NativeSmoke.ControlledViews.cs": "2bd3a17dd7e4bc89efb79c43f451b48d29e74828b586309ac3f3ce6a4f8a4237",
+          "assembly": "21d2ec08cf1b888b2fb7a1602dc21af7572c3e53f54c1c9d7e4d29a637d828bf"
+        },
+        "candidate": {
+          "NativeSmoke.Compositor.cs": "e29837b7c74638c46d2f450c5add150987637e1a0491c0751066b2f3a71fc739",
+          "NativeSmoke.ControlledViews.cs": "2bd3a17dd7e4bc89efb79c43f451b48d29e74828b586309ac3f3ce6a4f8a4237",
+          "assembly": "7b7a87b9214e8cf907612d158a87844d1a6b2751e88b300360d869ce0a8cf20c"
+        }
+      }
+    },
+    "independentSHA256": "3d6e2c5d3e3bec7cf92e9e64cc99aec517d95ca0a5f7ebd4271cf6d05d8aaecf",
+    "formalDecision": "REJECT"
+  },
+  "macosWarmCacheAt144d": {
+    "macos-tests": {
+      "activeSeconds": 543,
+      "restoredBytes": 2330266970,
+      "restoredSHA": "377e3ca6a31196f7dba468fbe8f35127c8810cb9",
+      "restoredFiles": 2976,
+      "savedFiles": 2985,
+      "swiftCompilerProgressLines": 0,
+      "swiftPMBuildTimesSeconds": [
+        30.38
+      ],
+      "stepsSeconds": {
+        "Set up job": 1,
+        "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": 5,
+        "Run ./.github/actions/swift-cache": 54,
+        "Run Swift package, generated provider suites and CLI with Rust enabled": 436,
+        "Save source timestamps for incremental builds": 2,
+        "Post Run ./.github/actions/swift-cache": 38,
+        "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": 1,
+        "Complete job": 4
+      }
+    },
+    "macos-bundle": {
+      "activeSeconds": 1152,
+      "restoredBytes": 2982864474,
+      "restoredSHA": "377e3ca6a31196f7dba468fbe8f35127c8810cb9",
+      "restoredFiles": 2976,
+      "savedFiles": 2985,
+      "swiftCompilerProgressLines": 28,
+      "swiftPMBuildTimesSeconds": [],
+      "stepsSeconds": {
+        "Set up job": 1,
+        "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": 7,
+        "Run ./.github/actions/swift-cache": 100,
+        "Build universal ad-hoc migration bundle": 711,
+        "Verify offline install from the release ZIP and DMG": 36,
+        "Observe the production update restart callback and bounded AppKit veto": 156,
+        "Exercise the legacy app rename and cancellation": 71,
+        "Reopen published usage data across upgrade, rollback and backup replay": 7,
+        "Preserve verified test installers for this commit": 3,
+        "Run actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a": 2,
+        "Save source timestamps for incremental builds": 2,
+        "Post Run ./.github/actions/swift-cache": 48,
+        "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": 1,
+        "Complete job": 3
+      }
+    }
+  },
+  "windowsProductTestsAt144d": {
+    "x64": 4702,
+    "arm64": 4702
+  },
+  "universalReferenceBuilds": {
+    "commit": "3879ad35",
+    "observedOn": "Apple Silicon macOS, real Universal 2 CodeRim, CodeRimCLI and CodeRimClaudeBridge product builds in the same Swift scratch path",
+    "wallSeconds": {
+      "prime": 330.659,
+      "old-cli": 16.281,
+      "old-bridge": 2.978,
+      "after-mixed": 77.024,
+      "new-cli": 20.815,
+      "new-bridge": 2.506,
+      "after-uniform": 1.626
+    },
+    "helpersThenFollowingAppSeconds": {
+      "mixed": 96.283,
+      "strict": 24.947
+    },
+    "compatibility": {
+      "architectures": [
+        "arm64",
+        "x86_64 via Rosetta"
+      ],
+      "identicalUniversalHelperBinaries": true,
+      "cliCasesPerArchitecture": 246,
+      "stdinDocumentsPerArchitecture": 384,
+      "outputLocationAndArgumentCasesPerArchitecture": 7,
+      "newCompilerWarnings": 0
+    },
+    "independentSHA256": "eaba0007f53f476ae13d6a183fb171fea5d21ad097f77d1219f138d6a83a3a1f",
+    "formalDecision": "INCONCLUSIVE",
+    "timingScope": "The following app build uses a populated local cache. Hosted wall time also includes cache transfer, worker capacity, integration and signing."
+  },
+  "ordinaryReleaseCache": {
+    "sameCommit": "144da7e2fdc4d149eba3f9bd8e17a23d8792acfe",
+    "ordinaryReleaseMissOn144d": true,
+    "parityWasAbleToRestoreOn144d": "377e3ca6a31196f7dba468fbe8f35127c8810cb9",
+    "separatelySavedBytes": {
+      "ordinary": 2041652315,
+      "parity": 2983108476
+    },
+    "contracts": {
+      "parityJobs": 11,
+      "normalJobs": 6,
+      "parityBundleSteps": 10,
+      "regularReleaseSteps": 6,
+      "cachePaths": [
+        ".build/coderim-build",
+        ".build/widget-extension",
+        ".build/ci-source-mtimes.json"
+      ],
+      "sourceMtimeTests": 5
+    },
+    "independentSHA256": "4b7764ffb539865a47e399541b1fa4e0fbd4ca7d20a6a72a81c374539d71f2c4",
     "formalDecision": "REJECT"
   }
 }
