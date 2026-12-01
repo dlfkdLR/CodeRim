@@ -68,7 +68,7 @@ pub unsafe extern "C" fn cr_windows_add_cost_activity(
 }
 
 #[path = "../../windows_calendar.rs"]
-mod calendar;
+pub(super) mod calendar;
 
 /// # Safety
 /// `dates` must point to `length` contiguous, initialized ten-unit UTF-16 dates

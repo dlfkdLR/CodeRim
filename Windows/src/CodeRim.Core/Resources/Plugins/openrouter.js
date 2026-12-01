@@ -144,9 +144,15 @@ defineProvider({
             openRouterManagementAuth: true,
           }),
         ]);
+        let projected;
         if (historyResponse.status !== 200 || latestCompletedResponse.status !== 200) {
           const failed = historyResponse.status !== 200 ? historyResponse : latestCompletedResponse;
           activityDegradation = activityDegradationReason(failed.status);
+        } else if (
+          typeof __codeRimOpenRouterActivity === "function" &&
+          (projected = __codeRimOpenRouterActivity(historyResponse.bodyText, latestCompletedResponse.bodyText, latestCompleted)) != null
+        ) {
+          costUsage = JSON.parse(projected);
         } else {
           const payloads = [historyResponse, latestCompletedResponse].map((response) => JSON.parse(response.bodyText));
           const rows = payloads.flatMap((payload) => {

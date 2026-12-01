@@ -175,7 +175,7 @@
   },
   {
     "provider": "openrouter",
-    "sha256": "73dd97480ed923afbbb29231b9e5b4d51e7214c1dbbdc4ea3b5cbfa2c40ff772",
+    "sha256": "1252b308295faddb8cefaffe656b0201a2a39f73a0b4eb310b790bddbb5cdcec",
     "settings": [
       {
         "key": "OPENROUTER_API_KEY",
