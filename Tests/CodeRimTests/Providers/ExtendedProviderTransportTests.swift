@@ -46,6 +46,62 @@ final class ExtendedProviderTransportTests: XCTestCase {
         XCTAssertTrue(snapshot.windows.contains { $0.summary.contains("75") })
     }
 
+    #if CODERIM_RUST_ACCOUNTING
+    func testOpenRouterRequestAttributionKeepsTheSelectedQuotaOwner() async throws {
+        let descriptor = ProviderDescriptorRegistry.descriptor(for: .openrouter)
+        var config = ExtendedProviderConfiguration(providerID: .openrouter)
+        config.provider.apiKey = "fixture-selected"
+        config.provider.enterpriseHost = "https://selected.invalid/api/v1"
+        config.provider.pluginSecrets = ["OPENROUTER_MANAGEMENT_API_KEY": "fixture-manager"]
+        config.environment = ["OPENROUTER_API_URL": "https://fallback.invalid/api/v1",
+                              "OPENROUTER_MANAGEMENT_API_KEY": "fixture-fallback"]
+        let provider = ExtendedNotchProvider(descriptor: descriptor, ownedOnly: true, configuration: { config })
+        let owner = try XCTUnwrap(provider.accountIdentity())
+        config.environment["OPENROUTER_HTTP_REFERER"] = "https://project.invalid"
+        config.environment["OPENROUTER_X_TITLE"] = "Project title"
+        XCTAssertEqual(provider.accountIdentity(), owner)
+
+        let credits = expectation(description: "Selected endpoint receives the credits request")
+        let key = expectation(description: "Selected endpoint receives the key request")
+        let activity = expectation(description: "Official endpoint receives both activity requests")
+        activity.expectedFulfillmentCount = 2
+        ProviderFixtureProtocol.install { request in
+            switch request.url?.path {
+            case "/api/v1/credits", "/api/v1/key":
+                XCTAssertEqual(request.url?.host, "selected.invalid")
+                XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer fixture-selected")
+                if request.url?.lastPathComponent == "credits" {
+                    XCTAssertEqual(request.value(forHTTPHeaderField: "X-Title"), "Project title")
+                    XCTAssertEqual(request.value(forHTTPHeaderField: "HTTP-Referer"), "https://project.invalid")
+                    credits.fulfill()
+                    return (200, #"{"data":{"total_credits":25,"total_usage":4}}"#)
+                }
+                key.fulfill()
+                return (200, #"{"data":{"limit":12,"usage":4}}"#)
+            case "/api/v1/activity":
+                XCTAssertEqual(request.url?.host, "openrouter.ai")
+                XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer fixture-manager")
+                activity.fulfill()
+                return (200, #"{"data":[]}"#)
+            default:
+                XCTFail("Unexpected OpenRouter fixture endpoint")
+                throw URLError(.unsupportedURL)
+            }
+        }
+        defer { ProviderFixtureProtocol.uninstall() }
+        let reading = try await provider.fetchSnapshot()
+        await fulfillment(of: [credits, key, activity], timeout: 1)
+        XCTAssertEqual(reading.status, .ok)
+        XCTAssertTrue(reading.hasReading)
+        XCTAssertEqual(provider.accountIdentity(), owner)
+        config.provider.pluginSecrets = nil
+        XCTAssertNotEqual(provider.accountIdentity(), owner)
+        config.provider.pluginSecrets = ["OPENROUTER_MANAGEMENT_API_KEY": "fixture-manager"]
+        config.provider.enterpriseHost = nil
+        XCTAssertNotEqual(provider.accountIdentity(), owner)
+    }
+    #endif
+
     func testElevenLabsNativeFetcherParsesSubscriptionAndReset() async throws {
         ProviderFixtureProtocol.install { request in
             XCTAssertEqual(request.url?.host, "api.elevenlabs.io")
