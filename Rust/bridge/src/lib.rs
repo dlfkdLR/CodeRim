@@ -202,6 +202,7 @@ mod windows_companion;
 mod windows_cost_activity;
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
 mod windows_crof_quota;
+mod windows_deepgram_usage;
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
 mod windows_entity_groups;
 #[cfg(any(target_os = "windows", target_os = "macos"))]

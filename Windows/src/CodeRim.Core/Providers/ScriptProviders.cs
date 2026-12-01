@@ -63,6 +63,9 @@ public sealed partial class ScriptProviders : IDisposable
     private static readonly Lazy<bool> PinnedOpenRouterActivity = new(() =>
         SourceMatches("openrouter", "1252B308295FADDB8CEFAFFE656B0201A2A39F73A0B4EB310B790BDDBB5CDCEC"));
 
+    private static readonly Lazy<bool> PinnedDeepgramUsage = new(() =>
+        SourceMatches("deepgram", "4B3E91CA11E000154D97E1F48488F7AC3113405C52974F1AA55C0A194BEC8F66"));
+
     private sealed class OwnedScriptCache
     {
         private ScriptProgram? prelude;
@@ -155,6 +158,7 @@ public sealed partial class ScriptProviders : IDisposable
     {
         using var engine = Engine(token);
 #if CODERIM_RUST_ACCOUNTING
+        var ownedDeepgram = ownedScript && id == "deepgram";
         if (ownedScript && id == "openrouter" && PinnedOpenRouterActivity.Value && PinnedQuotaPrelude.Value)
             engine.SetValue("__codeRimOpenRouterActivity", new Func<string, string, string, string?>(RustOpenRouterActivity.Project));
         // A one-shot probe cannot reuse prepared code. Start caching on this
@@ -224,7 +228,20 @@ public sealed partial class ScriptProviders : IDisposable
             if (method == "POST") request.Content = new StringContent(Text(requestOptions, "bodyJSON") ?? "{}", Encoding.UTF8, "application/json");
             using var response = client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, requestToken).GetAwaiter().GetResult();
             if (!auxiliaryAuthentication) lastRequiredRequestWasAuthenticationFailure = response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden;
-            return EncodeScriptResponse(response, ReadScriptBody(response, requestToken, ref totalBytes));
+            var body = ReadScriptBody(response, requestToken, ref totalBytes);
+#if CODERIM_RUST_ACCOUNTING
+            // The first request is a breakdown only when a project was explicitly selected.
+            // Leave discovered projects on the original per-engine statement and memory budget.
+            if (ownedDeepgram && count == 1 && response.StatusCode == HttpStatusCode.OK &&
+                body.Length is >= 1536 and <= 64 * 1024 && uri.AbsolutePath.EndsWith("/usage/breakdown", StringComparison.Ordinal) &&
+                PinnedDeepgramUsage.Value && PinnedQuotaPrelude.Value)
+            {
+                Span<byte> compact = stackalloc byte[1024];
+                int length = RustDeepgramUsage.Project(body, compact);
+                if (length > 0) return EncodeScriptResponse(response, compact[..length]);
+            }
+#endif
+            return EncodeScriptResponse(response, body);
             }
             catch (Exception error) when (!token.IsCancellationRequested && error is HttpRequestException or IOException or OperationCanceledException)
             {
