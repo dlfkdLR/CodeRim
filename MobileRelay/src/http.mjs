@@ -44,7 +44,8 @@ export async function handle(relay, request) {
     }
     const authorization = request.headers.get('authorization');
     const token = authorization?.startsWith('Bearer ') ? authorization.slice(7) : null;
-    return reply(200, await relay.dispatch(request.method, url.pathname, body, token, ip));
+    const versionedSelection = request.headers.get('CodeRim-Device-Selection') === '1';
+    return reply(200, await relay.dispatch(request.method, url.pathname, body, token, ip, versionedSelection));
   } catch (error) {
     return reply(error instanceof HTTPError ? error.status : 500, { error: error instanceof HTTPError ? error.message : 'internal_error' });
   }

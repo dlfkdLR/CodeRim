@@ -1,3 +1,5 @@
+import { EXPLICIT } from './expiry.mjs';
+import { removalVersion } from './store.mjs';
 import { activityCommand, registerActivity, START_COOLDOWN } from './activity-registration.mjs';
 import { POLL, AFTER_WAIT, CLAIM, EXPIRED, WAIT, PENDING, USED, INVALID, KEEP, WRAP, jsPairing } from './pairing.mjs';
 import { settleStarter } from './starter-settlement.mjs';
@@ -132,8 +134,8 @@ export class Relay {
     this.rateLimits.limit(key, maximum, period, this.now());
   }
 
-  devices(owner, now, removalVersions) {
-    return this.store.devices(owner, now, undefined, removalVersions).map(d => ({ ...d, receivedAt: Math.max(d.receivedAt, d.receivedAt ? this.seen.get(d.id) ?? 0 : 0) }));
+  devices(owner, now) {
+    return this.store.devices(owner, now).map(d => ({ ...d, receivedAt: Math.max(d.receivedAt, d.receivedAt ? this.seen.get(d.id) ?? 0 : 0) }));
   }
 
   /**
@@ -147,11 +149,11 @@ export class Relay {
     if (method === 'GET' && path === '/health') this.limit(`health:${ip}`, 180);
     else this.limit(`ip:${ip}`, 180);
   }
-  async route(method, path, body, bearer, ip) {
+  async route(method, path, body, bearer, ip, versionedSelection = false) {
     this.enter(method, path, ip);
-    return this.dispatch(method, path, body, bearer, ip);
+    return this.dispatch(method, path, body, bearer, ip, versionedSelection);
   }
-  async dispatch(method, path, body, bearer, ip) {
+  async dispatch(method, path, body, bearer, ip, versionedSelection = false) {
     const now = this.now(), store = this.store;
     if (method === 'GET' && path === '/health') return { status: 'ok', level: this.level(), push: this.pushConfigured };
 
@@ -270,7 +272,7 @@ export class Relay {
       this.later(() => this.tick(session.owner));
       return { ok: true };
     }
-    if (method === 'GET' && path === '/v1/snapshot') return this.response(session, now, user);
+    if (method === 'GET' && path === '/v1/snapshot') return this.response(session, now, user, versionedSelection);
     if (method === 'POST' && path === '/v1/view') {
       // View changes must not queue behind APNs: a slow push otherwise blocks the next Island tap.
       return this.serial(`view:${session.hash}`, () => {
@@ -278,7 +280,7 @@ export class Relay {
         store.auth(bearer, 'mobile', this.now());
         const previous = store.view(session.hash);
         requireValue(body.expectedRevision === undefined || Number.isSafeInteger(body.expectedRevision));
-        if (body.expectedRevision !== undefined && body.expectedRevision !== (previous.revision ?? 0)) return this.response(session, this.now());
+        if (body.expectedRevision !== undefined && body.expectedRevision !== (previous.revision ?? 0)) return this.response(session, this.now(), undefined, versionedSelection);
         const freshUser = store.user(session.owner);
         const devices = this.devices(session.owner, this.now());
         if (body.providerID !== undefined) requireValue(body.axis === 'provider' && Number.isSafeInteger(body.expectedRevision));
@@ -296,14 +298,14 @@ export class Relay {
         store.saveView(session.hash, view);
         // The relay's own bookkeeping for the new screen (its idle clock, its next wake) follows now.
         this.later(() => this.tick(session.owner));
-        return this.response(session, this.now());
+        return this.response(session, this.now(), undefined, versionedSelection);
       });
     }
     if (method === 'DELETE' && path.startsWith('/v1/devices/')) {
       const id = path.slice('/v1/devices/'.length);
-      const desktopSession = store.removalSession(session.owner, id, now, body?.removalVersion);
+      const desktopSession = store.removalSession(session.owner, id, now, body?.removalVersion, versionedSelection);
       if (desktopSession == null) throw new HTTPError(404, 'not_found');
-      store.revoke(desktopSession);
+      store.revoke(desktopSession, EXPLICIT, session.owner);
       this.settlePickers(session.owner, { context: true });
       this.later(() => this.tick(session.owner));
       return { ok: true };
@@ -409,9 +411,8 @@ export class Relay {
     }
   }
 
-  response(session, now, user = this.store.user(session.owner)) {
-    const removalVersions = new Map();
-    const devices = this.devices(session.owner, now, removalVersions);
+  response(session, now, user = this.store.user(session.owner), versionedSelection = false) {
+    const devices = this.devices(session.owner, now);
     const sortedCatalog = this.providerUnion?.(session.owner, devices);
     let providers;
     if (!sortedCatalog) {
@@ -428,7 +429,7 @@ export class Relay {
       pushConfigured: this.pushConfigured,
       availableProviders: sortedCatalog ?? [...providers.values()].sort((a,b) => a.name.localeCompare(b.name)),
       devices: devices.map((d, i) => ({ id: d.id, name: d.name, platform: d.platform,
-        ...(removalVersions.has(d.id) && { removalVersion: removalVersions.get(d.id) }),
+        ...(versionedSelection && { removalVersion: removalVersion(session.owner, d.id, d.session) }),
         online: projection ? Boolean(projection.online & (1 << i)) : d.receivedAt > 0 && now < d.receivedAt + (d.onlineWindow ?? ONLINE_WINDOW),
         lastSeen: d.receivedAt })) };
   }

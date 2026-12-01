@@ -270,6 +270,12 @@ public final class MobileRelayClient: MobileRelayServing, Sendable {
         request.timeoutInterval = pairingPoll ? 30 : 15
         request.httpMethod = method; request.httpBody = body
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        // Old relays ignore the header. A newer relay binds each listed device to
+        // its pairing and asks for a fresh selection when an old list lacks it.
+        if (method == "GET" && path == "/v1/snapshot") || (method == "POST" && path == "/v1/view")
+            || (method == "DELETE" && path.hasPrefix("/v1/devices/")) {
+            request.setValue("1", forHTTPHeaderField: "CodeRim-Device-Selection")
+        }
         if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
         #if CODERIM_RUST_MOBILE_FROM_SOURCE
         let data = try await MobileRelayResponseTask.read(request, on: session)
