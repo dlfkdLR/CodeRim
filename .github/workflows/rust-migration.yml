@@ -33,6 +33,20 @@ jobs:
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Start the selected iPhone simulator while compiling
+        shell: python3 {0}
+        run: |
+          import json
+          import os
+          import subprocess
+
+          devices = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]))["devices"]
+          iphone = next(device for runtime, group in devices.items() if "iOS" in runtime
+                        for device in group if device["name"].startswith("iPhone"))
+          if iphone["state"] == "Shutdown":
+              subprocess.run(["xcrun", "simctl", "boot", iphone["udid"]], check=True)
+          with open(os.environ["GITHUB_ENV"], "a") as environment:
+              print("IOS_TEST_DEVICE=" + iphone["udid"], file=environment)
       - name: Build the Rust iOS app and simulator archives
         shell: bash
         env:
@@ -53,21 +67,24 @@ jobs:
       - name: Verify iPhone wire, lifecycle and dashboard compatibility
         shell: bash
         run: |
-          device="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next(d["udid"] for r,ds in devices.items() if "iOS" in r for d in ds if d["name"].startswith("iPhone")))')"
-          # XCTest can see the app hierarchy while the simulator still displays the boot screen.
-          xcrun simctl bootstatus "$device" -b
-          xcodebuild test -project iOS/CodeRimMobile.xcodeproj -scheme CodeRimMobile \
-            -destination "platform=iOS Simulator,id=$device" -parallel-testing-enabled NO \
+          options=(
+            -project iOS/CodeRimMobile.xcodeproj -scheme CodeRimMobile
+            -destination "platform=iOS Simulator,id=$IOS_TEST_DEVICE" -parallel-testing-enabled NO
+            -derivedDataPath "$RUNNER_TEMP/ios-migration" -xcconfig iOS/Config/RustMobile.xcconfig
+            CODERIM_MOBILE_RUST_ARCHIVE="$RUNNER_TEMP/mobile-rust/libcoderim_mobile_simulator.a"
+            ONLY_ACTIVE_ARCH=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=
+          )
+          xcodebuild build-for-testing "${options[@]}"
+          # The simulator can expose an app hierarchy before its boot screen disappears.
+          xcrun simctl bootstatus "$IOS_TEST_DEVICE" -b
+          xcodebuild test-without-building "${options[@]}" \
             -only-testing:CodeRimMobileTests \
             -only-testing:CodeRimMobileUITests/MobileUITests/testDashboardFreshnessChangesAndRestartsAfterDeviceSelection \
             -only-testing:CodeRimMobileUITests/MobileUITests/testIdleDashboardKeepsUsageAndLetsThePersonChooseAComputer \
             -only-testing:CodeRimMobileUITests/MobileUITests/testHomeScreenOffersToPairWhenEmptyAndShowsTheRelayNotice \
             -only-testing:CodeRimMobileUITests/MobileUITests/testAComputerCanBeDisconnectedFromAVisibleMenu \
             -only-testing:CodeRimMobileUITests/MobileUITests/testRestoredDuplicateIDsKeepBothNamedMenusAndPreventAnAmbiguousDisconnect \
-            -derivedDataPath "$RUNNER_TEMP/ios-migration" -resultBundlePath "$RUNNER_TEMP/ios-migration-tests.xcresult" \
-            -xcconfig iOS/Config/RustMobile.xcconfig \
-            CODERIM_MOBILE_RUST_ARCHIVE="$RUNNER_TEMP/mobile-rust/libcoderim_mobile_simulator.a" \
-            ONLY_ACTIVE_ARCH=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=
+            -resultBundlePath "$RUNNER_TEMP/ios-migration-tests.xcresult"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
