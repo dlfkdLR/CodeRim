@@ -22,8 +22,10 @@ def activity_cases(end):
                     latest=page(latest or []) if not isinstance(latest, str) else latest)
 
     seed = [row(i) for i in range(16)]
-    for size in [0, 1, 15, 16, 17, 128, 512, 640, 641]:
+    for size in [0, 1, 15, 16, 17, 128, 512, 640, 641, 1024, 1279, 1280, 1281, 1536]:
         yield case(f"size-{size}", [row(i) for i in range(size)])
+    yield case("large-split-overlap", [row(i) for i in range(720)], [row(i) for i in range(700, 1260)])
+    yield case("date-as-identity-value", [dict(row(i), provider_name="date") for i in range(720)])
     for when in [-366, -30, -29, -1, 0, 1]:
         yield case(f"cutoff-{when}", seed, [dict(row(20), date=(end + timedelta(days=when)).isoformat())])
     for value in ["0000-02-29", "0001-01-01", "1900-02-29", "2000-02-29", end.isoformat() + " 99:99:99",
@@ -64,7 +66,7 @@ def activity_cases(end):
         yield case(f"aggregate-input-output-{cap}", seed, [dict(row(20), prompt_tokens=cap, completion_tokens=0, reasoning_tokens=0)])
     yield case("aggregate-only-requests-overflow", seed, [dict(row(20), requests=2**53 - 1)])
     yield case("partial-and-null-model", seed, [dict(row(20), model_permaslug=None, model=" \tname  ")])
-    for limit in [192*1024-1, 192*1024, 192*1024+1]:
+    for limit in [192*1024-1, 192*1024, 192*1024+1, 384*1024-1, 384*1024, 384*1024+1]:
         first = page(seed)
         second = page([])
         yield case(f"size-bytes-{limit}", first.ljust(limit-len(second)), second)

@@ -25,8 +25,9 @@ def compare_activity(build, library, day):
     paths = ["/api/v1/credits", "/api/v1/key", "/api/v1/activity", "/api/v1/activity?date=" + str(end)]
     summary = []
     require_native = {"size-16", "size-17", "size-128", "size-512", "size-640", "merged-order",
-                      "size-bytes-196607", "size-bytes-196608", "exact-duplicates-across-pages"}
-    require_fallback = {"size-0", "size-1", "size-15", "size-641", "size-bytes-196609",
+                      "size-641", "size-1024", "size-1279", "size-1280", "large-split-overlap",
+                      "size-bytes-393215", "size-bytes-393216", "exact-duplicates-across-pages"}
+    require_fallback = {"size-0", "size-1", "size-15", "size-1281", "size-1536", "size-bytes-393217",
                         "requests-duplicate-conflict", "aggregate-only-requests-overflow"}
     result = ctypes.create_string_buffer(400000)
     for item, public, candidate in zip(fixtures, sides["public"], sides["candidate"], strict=True):
