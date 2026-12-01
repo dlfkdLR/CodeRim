@@ -212,24 +212,45 @@ fn project(history: &[u8], latest: &[u8], end: &[u8]) -> Option<Vec<u8>> {
     .ok()
 }
 
+fn project_utf16(history: &[u16], latest: &[u16], end: &[u16; 10]) -> Option<Vec<u8>> {
+    // Serde borrows text from one bounded allocation. Both the input and the
+    // projection temporaries drop here before the caller receives the result.
+    let mut ascii = Vec::with_capacity(history.len() + latest.len());
+    for &unit in history.iter().chain(latest) {
+        if unit > 0x7f {
+            return None;
+        }
+        ascii.push(unit as u8);
+    }
+    let mut date = [0; 10];
+    for (dst, &unit) in date.iter_mut().zip(end) {
+        *dst = u8::try_from(unit).ok()?;
+    }
+    let (first, second) = ascii.split_at(history.len());
+    project(first, second, &date)
+}
+
 /// # Safety
-/// The first two input buffers are readable for their given lengths, the date
-/// for ten bytes, and the disjoint output for its stated capacity. Zero leaves
-/// output unchanged and requests the existing script calculation.
+/// Inputs are aligned UTF-16 buffers readable for their stated lengths; end
+/// contains ten units. The result slot is writable and disjoint from the
+/// inputs. On success the caller owns the returned byte slice and must release
+/// it exactly once with its original length. No input reference is retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn cr_windows_openrouter_activity(
-    history: *const u8,
+pub unsafe extern "C" fn cr_windows_openrouter_activity_utf16(
+    history: *const u16,
     history_len: usize,
-    latest: *const u8,
+    latest: *const u16,
     latest_len: usize,
-    end: *const u8,
-    output: *mut u8,
-    capacity: usize,
+    end: *const [u16; 10],
+    result: *mut *mut u8,
 ) -> usize {
+    if result.is_null() {
+        return 0;
+    }
+    unsafe { result.write(ptr::null_mut()) };
     if history.is_null()
         || latest.is_null()
         || end.is_null()
-        || output.is_null()
         || history_len.saturating_add(latest_len) > MAX_BYTES
     {
         return 0;
@@ -238,15 +259,24 @@ pub unsafe extern "C" fn cr_windows_openrouter_activity(
         (
             slice::from_raw_parts(history, history_len),
             slice::from_raw_parts(latest, latest_len),
-            slice::from_raw_parts(end, 10),
+            &*end,
         )
     };
-    let Some(result) = project(history, latest, end) else {
+    let Some(bytes) = project_utf16(history, latest, end) else {
         return 0;
     };
-    if result.len() > capacity {
-        return 0;
+    let bytes = bytes.into_boxed_slice();
+    let length = bytes.len();
+    unsafe { result.write(Box::into_raw(bytes).cast()) };
+    length
+}
+
+/// # Safety
+/// A non-null pointer and length must be the original pair returned by
+/// cr_windows_openrouter_activity_utf16, and must not have been released.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cr_windows_free_openrouter_activity(bytes: *mut u8, length: usize) {
+    if !bytes.is_null() {
+        unsafe { drop(Box::from_raw(ptr::slice_from_raw_parts_mut(bytes, length))) };
     }
-    unsafe { ptr::copy_nonoverlapping(result.as_ptr(), output, result.len()) };
-    result.len()
 }
