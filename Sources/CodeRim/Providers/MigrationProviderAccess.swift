@@ -139,7 +139,7 @@ enum MigrationProviderAccess {
             // Codebuff's descriptor prefers an effective named key. Its pure reader
             // cleans the projected value once more before the API request.
             let name = CodebuffSettingsReader.apiTokenKey
-            let named = config.environment.filter { $0.key == name }
+            let named = config.environment[name].map { [name: $0] } ?? [:]
             let credential = ProviderDescriptorRegistry.descriptor(for: id).credentials
             let projected = credential?.applyConfig(base: named, config: config.provider) ?? named
             saved = [CodebuffSettingsReader.apiKey(environment: projected)]
