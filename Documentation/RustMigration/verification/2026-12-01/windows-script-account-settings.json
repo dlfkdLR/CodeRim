@@ -1,0 +1,97 @@
+{
+  "release": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "base": "faed0c1740b3dacbab171cf51d5f8cd22a977e06",
+  "integrated": "05915987070bbd9b39f77b02ff044028e4d9476e",
+  "releasedFields": {
+    "xai": "XAI_MANAGEMENT_API_KEY",
+    "sub2api": "SUB2API_API_KEY",
+    "venice": "VENICE_API_KEY",
+    "openai": "OPENAI_API_KEY",
+    "crof": "CROF_API_KEY",
+    "clawrouter": "CLAWROUTER_API_KEY",
+    "deepgram": "DEEPGRAM_API_KEY",
+    "clinepass": "CLINE_API_KEY",
+    "synthetic": "SYNTHETIC_API_KEY",
+    "glm": "Z_AI_API_KEY",
+    "openrouter": "OPENROUTER_API_KEY",
+    "poe": "POE_API_KEY"
+  },
+  "initialEditor": {
+    "statesCompared": 72,
+    "differences": 33,
+    "affected": [
+      "clawrouter",
+      "crof",
+      "deepgram",
+      "glm",
+      "openai",
+      "openrouter",
+      "poe",
+      "sub2api",
+      "synthetic",
+      "venice",
+      "xai"
+    ],
+    "correctedDifferences": 0
+  },
+  "storage": "Released named entries and optional management fields retain their independent identities. The earlier key action appears only for an existing generic entry. A removal uses the version of the encrypted entry shown to the user and the existing writer lock. A changed entry and any unsaved drafts survive. Reads and removals run off the WPF UI thread.",
+  "request": "The published named setting and its explicit environment key have priority over experimental aliases. A refresh captures the effective primary and declared settings once, before sending any request. The dashboard discards a refresh that started for another owner. Only OpenRouter activity at the official origin uses the separate management key.",
+  "damage": "Without a primary key the reader reports NeedsAuth without opening auxiliary settings. Unreadable undeclared fields cannot mask a working key. An unreadable declared field still reports a connection error. None of these paths writes to the original file.",
+  "crossVersion": {
+    "readers": 200,
+    "writtenSnapshots": 14,
+    "otherOwnerControls": 100,
+    "otherOwnerAccepted": 0,
+    "actualReads": "Cross-process actual CompanionFile.Write/Read; checked frozen restart code and full SHA of input snapshot on every attempt. Crof canonical A/owner B, absent/damaged original alias vs readable original alias X/Y; ClinePass environment/named/empty for both parent and candidate. 53/200 restored exactly with matched non-null stored/current hash.",
+    "crof": "In candidate, with the same active primary, absent and damaged unused alias have the same hash; snapshots restore in both directions. A readable alias X or Y still contributes its historical value to the scope: either a different readable alias or newly damaged alias conservatively refuses that prior cached reading. Does not expose another account.",
+    "historicalClinePass": "Additional 72 reader processes over old d1c1d38b, interim f7544bae and candidate-created files. Readers included d1c1d38b, real current parent eb7586a2 and 6a2e942e. Original stable env-only/blank/whitespace/named stored readings and candidate restored in both directions; 36 other-owner cases excluded. Interim f754 used a temporary different scope for environment keys. No file changed while being read."
+  },
+  "ownership": {
+    "directPerBuild": 309,
+    "directRequestsPerBuild": 571,
+    "storePerBuild": 341,
+    "storeRequestsPerBuild": 593,
+    "compared": "For every stable and scheduled in-flight input both emitted the same wire destinations and synthetic credential selection, starting and ending scope hashes, native projection and model contents. For every store step incoming state/windows/cost and number of publication/persistence and retry callbacks matched. Earlier f754 and d017 independent records remain bound in artifacts.",
+    "startingGap": {
+      "returned": 12,
+      "remainedChanged": 12,
+      "result": "All consumed no HTTP and published no new reading. Returning mismatch scheduled/wrote nothing; a durable change invoked existing invalidation persistence once with an empty index and scheduled a fresh request. Includes actual primary key removed from CodeRim slot or environment immediately before capture, both transient and permanent."
+    },
+    "managementReturningCases": 12,
+    "accountResult": "All retained manager-A across both pages and the displayed 10.00 USD from v2.1.41, including on explicitly configured alternate primary base. Primary, endpoint and xAI team ownership remained guarded. Tests canceled before transport and at each of four requests with zero resulting publish/persistence."
+  },
+  "damageChecks": {
+    "casesPerBuild": 12,
+    "diskBytesPerDamagedFile": 1048577,
+    "method": "Actual synthetic AtomicCredentialFiles regular file at the hash of the logical field; scoped harness uses real frozen scope/FetchAsync catch filters and full DashboardStore selector. An absent synthetic file with a declared good slot uses injected non-secret fixture value; oversized synthetic files fail in production AtomicCredentialFiles.Read before decrypt. No user filesystem/profile.",
+    "noPrimary": "Both OpenRouter optional manager/URL and xAI team oversized now yield disconnected NeedsAuth rather than Error, all zero HTTP. If primary exists, these declared fields retain the error, no remote request.",
+    "selectedVersusUnused": "With canonical synthetic key the unused previous Crof/OpenAI/GLM alias no longer prevents the authorized request. Crof body {\"credits\":43.5} produced Ready and a single limit; others used minimal fixture bodies and reached the official handler exactly once. If the malformed alias itself must be consulted while looking for a primary credential, the error remains visible with zero HTTP. All original file digests retained."
+  },
+  "keyLookup": "ClinePass direct first key lookup, median of five fresh processes per version: 24.75 to 10.36 ms and 306280 to 18160 managed bytes. Full account-scope calculation still reads the declared settings when connected. Unauthenticated GLM and OpenRouter vault lookups fell from 21 to 6 and 7 to 2 in the isolated request comparison.",
+  "verificationEnvironment": "Apple Silicon .NET 10, real released/candidate readers, real AtomicCredentialFiles and companion file IO, synthetic values, injected HTTP and controlled WPF callbacks. 122 focused Core tests passed. Integrated WPF Release cross-build completed with zero warnings and errors. Hosted DPAPI and WPF results must be read for the integrated commit.",
+  "rawSHA256": {
+    "peer/independent.json": "46001e91e9507b110024278446549c20954c8fb4b38956e23ac6c4e69057f3de",
+    "peer/vault.json": "c56d608fa3398aa530e318c243786df527d2b961f541feced462f7fe834f212b",
+    "editor/peer.json": "b9edbe2969727822897f5d8ad60061a212ddabc6dae2771275a280eec82fffbd",
+    "bound/peer.json": "62c9794f12bb1cbbef95828c8827d6edf74499a5a64c92dca9da176f96371def",
+    "alignment/peer.json": "d2b38a11453bb7cb283be11f9dab8e2450103c9dda2ab32e8959ead7adb21224",
+    "selection/peer.json": "0e25189f6fc606938ef270691c04dc15f1d65bb3f35d0f8346cd87823b9ec956",
+    "request/peer.json": "845121ca1fcf07c651fcf0abac4a9e48ccd592bb6e31287b66cfea657ecd3965",
+    "fault/peer.json": "6c94edaef1528d35cf062b4a7856363522ba3162baaff240e5f7bad7935c6f0f",
+    "lookup/peer.json": "3add9686a52929c6fcde24a56df23507eac218910536e26cf90e1129e3ed2670",
+    "catalog-null/peer.json": "46dc51df36adbf761161cbb68739b3582da5778181b92cf7d9c33355d43c0d75",
+    "core-tests.log": "855ef9015f5b9b4ea2a9678516fa063ff7f238ddc11ee08a4f5af30985f67e57",
+    "integrated-wpf.log": "c250c0bacad75c6bdac5826876beb32d71a5387112d9f5b66c7a4a9f2aac30e5"
+  },
+  "formal": {
+    "editorInitial": "INCONCLUSIVE",
+    "editor": "INCONCLUSIVE",
+    "bound": "INCONCLUSIVE",
+    "alignment": "INCONCLUSIVE",
+    "selection": "INCONCLUSIVE",
+    "request": "INCONCLUSIVE",
+    "fault": "INCONCLUSIVE",
+    "lookup": "INCONCLUSIVE",
+    "catalog-null": "INCONCLUSIVE"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "commit": "faed0c1740b3dacbab171cf51d5f8cd22a977e06",
+  "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/46566787735",
+  "conclusion": "failure",
+  "passedJobs": [
+    "macos-bundle",
+    "cargo",
+    "macos-storage-menu (macos-26, arm64)",
+    "macos-storage-menu (macos-26-intel, x86_64)",
+    "windows (windows-2025, x86_64-pc-windows-msvc, x64)",
+    "macos (macos-26-intel, x86_64)",
+    "mobile-contracts",
+    "macos (macos-26, arm64)",
+    "macos-tests"
+  ],
+  "failedJobs": {
+    "windows-package (windows-11-arm, arm64, aarch64-pc-windows-msvc)": {
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/46566787735/job/142367642217",
+      "step": [
+        "Exercise MSI installation, rollback, repair and removal"
+      ]
+    },
+    "windows (windows-11-arm, aarch64-pc-windows-msvc, arm64)": {
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/46566787735/job/142367642284",
+      "step": [
+        "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+      ]
+    },
+    "windows-package (windows-2025, x64, x86_64-pc-windows-msvc)": {
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/46566787735/job/142367642355",
+      "step": [
+        "Exercise MSI installation, rollback, repair and removal"
+      ]
+    }
+  },
+  "tray": {
+    "publishedRegistered": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "candidateRegistered": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "error": "Explorer registration, unregistered control ID or removal failed. See shell control and session observations."
+  },
+  "packageEvidence": "windows-hook-module-inspection.json",
+  "quotaEvidence": "windows-official-quota-versions-native.json"
+}
