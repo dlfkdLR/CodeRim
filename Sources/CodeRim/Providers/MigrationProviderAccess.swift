@@ -102,6 +102,12 @@ enum MigrationProviderAccess {
             return .guidance("Sign in with the official Augment CLI. CodeRim reads its account status.")
         case .wayfinder:
             return .guidance("Start the Wayfinder gateway. You can set its address in CodeRim Settings.")
+        case .zai:
+            return .guided(.init(name: "Z.ai", action: .settings,
+                                 note: "Paste your GLM Coding Plan API key below (create one at z.ai › API keys)."))
+        case .codebuff:
+            return ExtendedProviderCatalog.apiKeySettingsRoute(displayName: name,
+                summary: "Codebuff reports your credit balance and weekly rate limits.")
         case .copilot:
             return .guided(.init(name: "GitHub", action: .inApp(.githubDevice),
                                  note: "Approve the code with GitHub to connect this account to CodeRim."))

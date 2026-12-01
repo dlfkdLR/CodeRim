@@ -18,6 +18,22 @@ final class MigrationProviderAccessTests: XCTestCase {
             "OpenRouter provider: API key credits, rate limits, and daily/weekly/monthly spend.")
     }
 
+    func testCodebuffAndGLMExplainTheirOwnedKeySettings() {
+        let cases: [(CodexBarCore.UsageProvider, String, String)] = [
+            (.codebuff, "Codebuff", "Paste your Codebuff API key in its settings. " +
+                "Codebuff reports your credit balance and weekly rate limits."),
+            (.zai, "Z.ai", "Paste your GLM Coding Plan API key below (create one at z.ai › API keys).")
+        ]
+        for (id, name, note) in cases {
+            let provider = ExtendedNotchProvider(descriptor: ProviderDescriptorRegistry.descriptor(for: id), ownedOnly: true)
+            guard case .guided(let guide) = provider.signInRoute else { return XCTFail("Missing key form for \(id)") }
+            XCTAssertEqual(guide.action, .settings)
+            XCTAssertEqual(guide.name, name)
+            XCTAssertEqual(guide.note, note)
+            XCTAssertFalse(guide.importsBrowserSession)
+        }
+    }
+
     func testSavedRolesEndpointsAndBillingConsent() async throws {
         func scoped(_ id: CodexBarCore.UsageProvider, _ update: (inout ExtendedProviderConfiguration) -> Void) -> [String: String]? {
             var config = ExtendedProviderConfiguration(providerID: id)
