@@ -3,6 +3,7 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using CodeRim.Core.Domain;
+using static CodeRim.Core.Services.RustCostActivityTotals;
 using Jint;
 using Jint.Runtime;
 using static CodeRim.Core.Providers.ProviderParsers;
@@ -182,7 +183,7 @@ public sealed partial class ScriptProviders : IDisposable
         var jsonText = result.AsString();
         if (jsonText.Length > 2 * 1024 * 1024) throw new InvalidDataException();
         using var output = JsonDocument.Parse(jsonText);
-        return Map(id, output.RootElement, definition);
+        return MapProjection(id, output.RootElement, definition, null, fromScriptText: true);
     }
     private static byte[] ReadScriptBody(HttpResponseMessage response, CancellationToken token, ref long totalBytes)
     {
@@ -227,12 +228,9 @@ public sealed partial class ScriptProviders : IDisposable
         if (next <= local.DateTime) next = next.AddDays(1);
         return new DateTimeOffset(next, timezone.GetUtcOffset(next));
     }
-    public static ProviderReading Map(string id, JsonElement root) => Map(id, root, null);
+    public static ProviderReading Map(string id, JsonElement root) => MapProjection(id, root, null, null);
 
-    private static ProviderReading Map(string id, JsonElement root, ScriptDefinition? definition)
-        => MapProjection(id, root, definition, null);
-
-    private static ProviderReading MapProjection(string id, JsonElement root, ScriptDefinition? definition, Func<JsonElement, DateTimeOffset?>? reset)
+    private static ProviderReading MapProjection(string id, JsonElement root, ScriptDefinition? definition, Func<JsonElement, DateTimeOffset?>? reset, bool fromScriptText = false)
     {
         var windows = new List<LimitWindow>();
         void AddWindow(string key, string name, JsonElement value)
@@ -243,35 +241,8 @@ public sealed partial class ScriptProviders : IDisposable
         foreach (var (key, name) in new[] { ("primary", "Primary"), ("secondary", "Secondary"), ("tertiary", "Tertiary") }) AddWindow(key, name, Get(root, key));
         var extra = Get(root, "extraWindows");
         if (extra.ValueKind == JsonValueKind.Array) foreach (var row in extra.EnumerateArray()) AddWindow("extra-" + windows.Count, Text(row, "title") ?? "Quota", Get(row, "window").ValueKind == JsonValueKind.Object ? Get(row, "window") : row);
-        var activity = ReadCostUsage(Get(root, "costUsage"));
-        if (activity is not null)
-        {
-            var rows = activity.Entries;
-            var label = activity.HistoryLabel + " · Provider account";
-            void Amount(string key, string name, Func<ProviderCostEntry, double?> value)
-            {
-                var known = rows.Select(value).Where(x => x is not null).Select(x => x!.Value).ToArray();
-                if (known.Length == 0) return;
-                var total = known.Sum();
-                if (!double.IsFinite(total)) throw new InvalidDataException("Invalid activity total.");
-                windows.Add(new(key, label + " · " + name + (known.Length < rows.Count ? " subtotal" : ""),
-                    Unit: activity.Currency, DisplayValue: total.ToString("N2", CultureInfo.CurrentCulture) + " " + activity.Currency));
-            }
-            void Count(string key, string name, string unit, Func<ProviderCostEntry, long?> value)
-            {
-                var known = rows.Select(value).Where(x => x is not null).Select(x => x!.Value).ToArray();
-                if (known.Length == 0) return;
-                windows.Add(new(key, label + " · " + name + (known.Length < rows.Count ? " subtotal" : ""),
-                    UsedCount: known.Sum(), Unit: unit, DisplayValue: known.Sum().ToString("N0", CultureInfo.CurrentCulture) + " " + unit));
-            }
-            Amount("activity-cost", rows.Any(x => x.EstimatedCost > 0) ? "Cost including estimates" : "Reported cost", x => x.Cost);
-            if (rows.Any(x => x.EstimatedCost > 0))
-                Amount("activity-estimated-cost", "Estimated portion (included above)", x => x.EstimatedCost);
-            Count("activity-input", "Input", "tokens", x => x.InputTokens);
-            Count("activity-output", "Output", "tokens", x => x.OutputTokens);
-            Count("activity-reasoning", "Reasoning", "tokens", x => x.ReasoningTokens);
-            Count("activity-requests", "Requests", "requests", x => x.Requests);
-        }
+        var activity = ReadCostUsage(Get(root, "costUsage"), fromScriptText);
+        if (activity is not null) AddActivityWindows(windows, activity);
         var cost = Get(root, "cost");
         if (Number(cost, "used") is { } used) windows.Add(new("cost", Text(cost, "period") ?? "Cost", Unit: Text(cost, "currency") ?? "USD", DisplayValue: used.ToString("N2", CultureInfo.CurrentCulture) + " / " + (Number(cost, "limit")?.ToString("N2", CultureInfo.CurrentCulture) ?? "—") + " " + (Text(cost, "currency") ?? "USD")));
         var details = Get(root, "details");
@@ -289,10 +260,59 @@ public sealed partial class ScriptProviders : IDisposable
                 definition.CookieDomains.Length > 0 ? "web" : "api") : null;
         return new(id, windows.Count > 0 ? Text(root, "dataConfidence") == "estimated" ? ReadingState.Partial : ReadingState.Ready : ReadingState.Unavailable, windows, DateTimeOffset.Now, Plan: ProviderAccountMetadata.DisplayText(Text(identity, "loginMethod")), CostUsage: activity, Account: account);
     }
-    private static ProviderCostUsage? ReadCostUsage(JsonElement value)
+    private static void AddActivityWindows(List<LimitWindow> windows, ProviderCostUsage activity)
+    {
+        var rows = activity.Entries;
+        Totals? native = null;
+#if CODERIM_RUST_ACCOUNTING
+        if (rows.Count >= 16) native = RustCostActivity.Summarize(rows);
+#endif
+        var label = activity.HistoryLabel + " · Provider account · ";
+        string Title(string name, long known) => label + name + (known < rows.Count ? " subtotal" : "");
+        void Amount(string key, string name, Money? metric, Func<ProviderCostEntry, double?> value)
+        {
+            if (metric is null)
+            {
+                var known = rows.Select(value).Where(x => x.HasValue).Select(x => x!.Value).ToArray();
+                metric = new(known.Sum(), known.Length);
+            }
+            var sum = metric.Value;
+            if (sum.Known == 0) return;
+            if (!double.IsFinite(sum.Total)) throw new InvalidDataException("Invalid activity total.");
+            windows.Add(new(key, Title(name, sum.Known), Unit: activity.Currency,
+                DisplayValue: sum.Total.ToString("N2", CultureInfo.CurrentCulture) + " " + activity.Currency));
+        }
+        void Quantity(string key, string name, string unit, Count? metric, Func<ProviderCostEntry, long?> value)
+        {
+            if (metric is null)
+            {
+                var known = rows.Select(value).Where(x => x.HasValue).Select(x => x!.Value).ToArray();
+                metric = new(known.Sum(), known.Length);
+            }
+            var sum = metric.Value;
+            if (sum.Known == 0) return;
+            if (sum.Total < 0) throw new OverflowException();
+            windows.Add(new(key, Title(name, sum.Known), UsedCount: sum.Total, Unit: unit,
+                DisplayValue: sum.Total.ToString("N0", CultureInfo.CurrentCulture) + " " + unit));
+        }
+
+        bool hasEstimates = native.HasValue ? native.Value.HasEstimates != 0 : rows.Any(x => x.EstimatedCost > 0);
+        Amount("activity-cost", hasEstimates ? "Cost including estimates" : "Reported cost", native?.Cost, x => x.Cost);
+        if (hasEstimates)
+            Amount("activity-estimated-cost", "Estimated portion (included above)", native?.Estimated, x => x.EstimatedCost);
+        Quantity("activity-input", "Input", "tokens", native?.Input, x => x.InputTokens);
+        Quantity("activity-output", "Output", "tokens", native?.Output, x => x.OutputTokens);
+        Quantity("activity-reasoning", "Reasoning", "tokens", native?.Reasoning, x => x.ReasoningTokens);
+        Quantity("activity-requests", "Requests", "requests", native?.Requests, x => x.Requests);
+    }
+
+    private static ProviderCostUsage? ReadCostUsage(JsonElement value, bool fromScriptText)
     {
         if (value.ValueKind != JsonValueKind.Object) return null;
-        var result = JsonSerializer.Deserialize<ProviderCostUsage>(value.GetRawText(), Options)
+        // Fetch parsed the bundled script's UTF-16 result. Its JSON document already
+        // has valid UTF-8. Keep GetRawText's validation for arbitrary caller documents.
+        var result = (fromScriptText ? value.Deserialize<ProviderCostUsage>(Options)
+            : JsonSerializer.Deserialize<ProviderCostUsage>(value.GetRawText(), Options))
             ?? throw new InvalidDataException("Invalid provider activity.");
         result.Validate();
         return result;
