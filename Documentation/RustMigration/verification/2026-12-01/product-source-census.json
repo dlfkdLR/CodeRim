@@ -1,0 +1,116 @@
+{
+  "scope": "Physical lines including comments and blanks. Roots: Sources, iOS mobile and Live Activity targets, Windows/src, MobileRelay/src, pages and migration, Rust core/bridge/Apple CLI/Windows CLI/widget src. Omits tests outside source roots, tools, packaging, marketing website, dependencies, headers and Xcode project files. Includes inline test modules inside Rust source.",
+  "meaning": "Counts physical source lines, including comments, blank lines, in-source unit tests and preserved compatibility implementations. The inclusive series adds directly linked root-level Rust modules once even when several binaries use them. Build tooling, externally installed libraries and runtime-generated code stay outside the historical measure.",
+  "revisions": {
+    "public": {
+      "commit": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+      "historicalScope": {
+        "lines": {
+          "JavaScript": 4331,
+          "Swift": 43010,
+          "C#": 41167,
+          "XAML": 165
+        },
+        "total": 88673,
+        "rustPercent": 0.0
+      },
+      "additionalSharedModules": {},
+      "inclusive": {
+        "lines": {
+          "JavaScript": 4331,
+          "Swift": 43010,
+          "C#": 41167,
+          "XAML": 165
+        },
+        "total": 88673,
+        "percent": {
+          "JavaScript": 4.884,
+          "Swift": 48.504,
+          "C#": 46.426,
+          "XAML": 0.186
+        }
+      }
+    },
+    "previous": {
+      "commit": "f0fc31203c119dde6aedf18b41d7a53c117cc7fe",
+      "historicalScope": {
+        "lines": {
+          "Rust": 32866,
+          "JavaScript": 5686,
+          "Objective-C": 211,
+          "C++": 11,
+          "Swift": 50156,
+          "C#": 47531,
+          "XAML": 165
+        },
+        "total": 136626,
+        "rustPercent": 24.055
+      },
+      "additionalSharedModules": {
+        "Rust/platform_sha256.rs": 47
+      },
+      "inclusive": {
+        "lines": {
+          "Rust": 32913,
+          "JavaScript": 5686,
+          "Objective-C": 211,
+          "C++": 11,
+          "Swift": 50156,
+          "C#": 47531,
+          "XAML": 165
+        },
+        "total": 136673,
+        "percent": {
+          "Rust": 24.082,
+          "JavaScript": 4.16,
+          "Objective-C": 0.154,
+          "C++": 0.008,
+          "Swift": 36.698,
+          "C#": 34.777,
+          "XAML": 0.121
+        }
+      }
+    },
+    "current": {
+      "commit": "bb248c6a3c15d43483e8c6f71ce3f74f74d318d4",
+      "historicalScope": {
+        "lines": {
+          "Rust": 33053,
+          "JavaScript": 5766,
+          "Objective-C": 211,
+          "C++": 11,
+          "Swift": 50288,
+          "C#": 47750,
+          "XAML": 165
+        },
+        "total": 137244,
+        "rustPercent": 24.083
+      },
+      "additionalSharedModules": {
+        "Rust/platform_sha256.rs": 47,
+        "Rust/windows_calendar.rs": 39
+      },
+      "inclusive": {
+        "lines": {
+          "Rust": 33139,
+          "JavaScript": 5766,
+          "Objective-C": 211,
+          "C++": 11,
+          "Swift": 50288,
+          "C#": 47750,
+          "XAML": 165
+        },
+        "total": 137330,
+        "percent": {
+          "Rust": 24.131,
+          "JavaScript": 4.199,
+          "Objective-C": 0.154,
+          "C++": 0.008,
+          "Swift": 36.618,
+          "C#": 34.77,
+          "XAML": 0.12
+        }
+      }
+    }
+  }
+}
