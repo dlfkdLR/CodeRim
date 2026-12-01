@@ -46,6 +46,8 @@ Windows ClawRouter의 일반 원장(공급자 12개)을 Apple Silicon의 .NET에
 
 `05915987`의 CI는 12개 작업 중 10개가 통과했다. Windows ARM64 트레이 등록은 공개판·후보·독립 테스트 창이 모두 실패했다. Intel Mac의 핵심 검사는 34분 40초에 통과했으나 다음 비교 빌드 도중 35분 제한에 도달했다. 후속 CI의 Intel 작업 제한을 50분으로 조정했다. [작업별 결과와 실패 단계](verification/2026-12-01/05915987-hosted-jobs.json)
 
+Windows 공식 스크립트 공급자 12개의 연결 화면은 공개판과 같은 순서로 환경 변수 이름·입력 컨트롤·저장 버튼을 표시한다. 합성 설정 504개씩 세 버전에서 실행했고, 공개판과 후보를 번갈아 열어 31개 필드의 저장·삭제를 186단계에서 확인했다. 최종 구현은 Gemini 화면을 열 때 스크립트 목록을 초기화하지 않았고, 측정한 네 경우 모두 폼 생성 할당량이 변경 전과 같았다. [비교 대상, 할당량과 플랫폼 범위](verification/2026-12-01/windows-script-connection-layout-local.json)
+
 ## First integrated candidate
 
 The reference is the released v2.1.41 implementation. The first migrated slice at `ff1c5ed` links Rust accounting into a Swift or .NET desktop application when enabled. Its user interfaces, updater, provider account storage and CLI still use their existing implementations. The measurements below describe this revision. Recheck changed paths before using them for a release decision.

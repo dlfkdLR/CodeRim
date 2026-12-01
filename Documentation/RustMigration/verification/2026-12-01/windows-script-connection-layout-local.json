@@ -1,0 +1,155 @@
+{
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "firstIntegrated": "50dff940",
+  "finalIntegrated": "6f8ea920",
+  "environment": "Apple Silicon .NET, compiled Windows WPF source with control/credential-store instrumentation for execution. An independent Release WPF PE/PDB was matched to the reviewed sources. Actual Windows MSI/MSIX and pixels are a separate check.",
+  "releasedControls": {
+    "perVersion": 504,
+    "totalAcrossThreeVersions": 1512,
+    "genericVariants": {
+      "absent": 72,
+      "normal": 72,
+      "opaque": 72,
+      "oversized": 72,
+      "denied": 72,
+      "stale": 72,
+      "delete-error": 72
+    },
+    "baseControls": {
+      "parent mismatch vs release": 72,
+      "candidate mismatch vs release": 6,
+      "candidate mismatch vs release excluding approved hint": 0
+    },
+    "conditionalFieldsCandidate": {
+      "()": 108,
+      "('An earlier migration saved a separate API key. It can be used when the named API key is empty.', 'Remove earlier API key', '')": 264,
+      "('Could not check the previously saved key.',)": 132
+    },
+    "settingsEditedPerVersion": {
+      "PasswordBox": 13,
+      "TextBox": 18
+    },
+    "persistedCrossVersion": {
+      "cases": 186,
+      "operations": [
+        [
+          "public",
+          "public",
+          "write"
+        ],
+        [
+          "public",
+          "candidate",
+          "remove"
+        ],
+        [
+          "public",
+          "public",
+          "verify"
+        ],
+        [
+          "candidate",
+          "candidate",
+          "write"
+        ],
+        [
+          "candidate",
+          "public",
+          "remove"
+        ],
+        [
+          "candidate",
+          "candidate",
+          "verify"
+        ]
+      ]
+    }
+  },
+  "updatedControlLoop": "Scoped pass. The final single-field renderer preserves the published script form and earlier-key semantics verified previously. It restores Gemini first-form and steady-state managed allocations to the pre-layout reference for every measured case and reduces allocations while creating the three sampled official forms.",
+  "legacyAndOther": "The owned final routing produced the same records in 286 cases as the first layout that was already compared against the pre-layout baseline; 238 of these had been unchanged outside the twelve official IDs. The ordinary managed configuration matched all 286 public release records as well. The untouched legacy native remainder is source-compared; the recorder only indicates entry into that remainder. No browser integration was executed.",
+  "unrelatedGemini": {
+    "supplement": "peer-other.json",
+    "result": "No first-use ScriptProviders class initialization; 0 network sends and no Rust bridge load on all four measured Gemini paths. The changed form segment first allocation and repeated per-form allocation match pre-layout across the measured combinations. The earlier +16 B allocation was eliminated. Total cold allocations vary in the original ProviderCatalog.Find stage; report its separate samples rather than a global memory bound.",
+    "firstFormBytesPreParentFinal": [
+      [
+        1440,
+        1456,
+        1440
+      ],
+      [
+        1472,
+        1488,
+        1472
+      ],
+      [
+        1120,
+        1136,
+        1120
+      ],
+      [
+        1152,
+        1168,
+        1152
+      ]
+    ],
+    "warmBytesPreParentFinal": [
+      [
+        1688,
+        1704,
+        1688
+      ],
+      [
+        1720,
+        1736,
+        1720
+      ],
+      [
+        1944,
+        1960,
+        1944
+      ],
+      [
+        2008,
+        2024,
+        2008
+      ]
+    ],
+    "actualProductionAssemblies": "Three frozen Windows-targeted WPF Release PEs built and checked using source/PDB fingerprints. The display class created at method entry captures 2, 4, then 2 references. The compiler/JIT and timings are those of the arm64 .NET host."
+  },
+  "benchmark": "Three sampled connected forms used 128 fewer managed bytes per repeat build versus the preceding candidate. Local in-memory controls, nine fresh processes per configuration. Not Windows end-to-end UI time.",
+  "sourcePair": "Released and candidate source fixtures now visit the connected ClawRouter and OpenRouter pages in the strict native window comparator, including the required secondary fields. No pixel score from this local build.",
+  "formal": {
+    ".": {
+      "decision": "INCONCLUSIVE",
+      "missing": [
+        "baseline not passing",
+        "candidate check unavailable",
+        "independent code review missing/stale"
+      ]
+    },
+    "gemini": {
+      "decision": "INCONCLUSIVE",
+      "missing": [
+        "baseline not passing",
+        "candidate check unavailable",
+        "independent code review missing/stale"
+      ]
+    },
+    "fields": {
+      "decision": "INCONCLUSIVE",
+      "missing": [
+        "baseline not passing",
+        "candidate check unavailable",
+        "independent code review missing/stale"
+      ]
+    }
+  },
+  "raw": {
+    "peer.json": "eeec0bd5db2375d9e47d355ccee2b93f4323b94f510459f00ffa0de850d26468",
+    "gemini/peer.json": "ff2e54f1383db683241b4c3504894ccab79ea6684397268b3dcf3287254699d7",
+    "fields/peer.json": "1eed394ce3adf334169d3f2324a752cb0956c3271384459b28c1ed2c2ec009da",
+    "fields/peer-other.json": "0b71da98bda350596c69120c200d7d982b822fe16d3a5eefe53176b59d49891c",
+    "source-pair-build.log": "445759ab4d9d54198c8ccd07c331f5a35e39bf82b5ddf3dca63f4029ccaf52c5",
+    "fields/integrated-build.log": "0d32dfc3577da3f5e1d4cd2ba494b94a88b0baa63de365b5e221463feee08b5d"
+  }
+}
