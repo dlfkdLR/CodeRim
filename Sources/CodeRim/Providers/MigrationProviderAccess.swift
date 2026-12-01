@@ -79,7 +79,7 @@ enum MigrationProviderAccess {
     // toggles, filesystem paths and browser-session settings are never forwarded.
     static let options: [String: Set<String>] = [
         "azureopenai": ["AZURE_OPENAI_ENDPOINT", "AZURE_OPENAI_DEPLOYMENT_NAME", "AZURE_OPENAI_API_VERSION"],
-        "bedrock": ["AWS_REGION", "CODEXBAR_BEDROCK_BUDGET"], "codebuff": ["CODEBUFF_API_URL"],
+        "bedrock": ["AWS_REGION", "AWS_DEFAULT_REGION", "CODEXBAR_BEDROCK_BUDGET"], "codebuff": ["CODEBUFF_API_URL"],
         "openai": ["OPENAI_PROJECT_ID"], "kimi": ["KIMI_CODE_BASE_URL"],
         "sub2api": ["SUB2API_BASE_URL"], "wayfinder": ["WAYFINDER_GATEWAY_URL"],
         "chutes": ["CHUTES_API_URL"], "clawrouter": ["CLAWROUTER_BASE_URL"],
@@ -157,6 +157,14 @@ enum MigrationProviderAccess {
             }
         case .bedrock:
             if let region = config.provider.sanitizedRegion { environment["AWS_REGION"] = region }
+            if environment["AWS_DEFAULT_REGION"] != nil {
+                let selected = BedrockSettingsReader.region(environment: environment)
+                environment.removeValue(forKey: "AWS_DEFAULT_REGION")
+                // Only an effective fallback changes the outgoing scope and its quota owner.
+                if BedrockSettingsReader.region(environment: environment) != selected {
+                    environment["AWS_REGION"] = selected
+                }
+            }
         default:
             break
         }

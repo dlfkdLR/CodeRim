@@ -88,6 +88,28 @@ final class MigrationProviderAccessTests: XCTestCase {
         XCTAssertEqual(groq.environment["GROQ_API_URL"], "https://prior-migration.invalid")
     }
 
+    func testBedrockDefaultRegionOnlyChangesTheOwnerWhenItAffectsRequests() throws {
+        let descriptor = ProviderDescriptorRegistry.descriptor(for: .bedrock)
+        var stored = ExtendedProviderConfiguration(providerID: .bedrock)
+        stored.provider.apiKey = "fixture-access"
+        stored.provider.secretKey = "fixture-secret"
+        let provider = ExtendedNotchProvider(descriptor: descriptor, ownedOnly: true, configuration: { stored })
+        let defaultOwner = try XCTUnwrap(provider.accountIdentity())
+        stored.environment["AWS_DEFAULT_REGION"] = "us-east-1"
+        XCTAssertEqual(provider.accountIdentity(), defaultOwner)
+        stored.environment["AWS_DEFAULT_REGION"] = "eu-west-1"
+        let fallbackOwner = try XCTUnwrap(provider.accountIdentity())
+        XCTAssertNotEqual(fallbackOwner, defaultOwner)
+        XCTAssertEqual(MigrationProviderAccess.environment(for: stored, descriptor: descriptor)?["AWS_REGION"], "eu-west-1")
+        stored.environment["AWS_REGION"] = "eu-west-1"
+        XCTAssertEqual(provider.accountIdentity(), fallbackOwner)
+        stored.environment["AWS_DEFAULT_REGION"] = "us-west-2"
+        XCTAssertEqual(provider.accountIdentity(), fallbackOwner)
+        stored.provider.region = "us-east-2"
+        XCTAssertEqual(MigrationProviderAccess.environment(for: stored, descriptor: descriptor)?["AWS_REGION"], "us-east-2")
+        XCTAssertNotEqual(provider.accountIdentity(), fallbackOwner)
+    }
+
     func testEveryProviderRequiresItsReviewedSourceAndNeverUsesOldDiscoverySettings() async throws {
         for descriptor in ProviderDescriptorRegistry.all {
             var config = ExtendedProviderConfiguration(providerID: descriptor.id)
