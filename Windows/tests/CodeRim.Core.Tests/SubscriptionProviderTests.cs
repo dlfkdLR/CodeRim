@@ -153,6 +153,49 @@ public sealed class SubscriptionProviderTests
         Assert.Equal(ReadingState.NeedsAuth, (await provider.FetchAsync("kilo", "fixture", _ => null, TestContext.Current.CancellationToken)).State);
     }
 
+    [Theory]
+    [InlineData("""{"character_count":9,"character_limit":4,"open_invoices":[{"amount_due_cents":200}]}""", 9L, 0L, 225.0)]
+    [InlineData("""{"character_count":2.0,"character_limit":4}""", 2L, 2L, 50.0)]
+    [InlineData("""{"character_count":1,"character_count":3,"character_limit":4}""", 3L, 1L, 75.0)]
+    [InlineData("""{"character_count":2,"character_limit":0}""", 2L, 0L, null)]
+    [InlineData("""{"character_count":2}""", 2L, null, null)]
+    public async Task ElevenLabsShowsSubscriptionCredits(string response, long used, long? remaining, double? percent)
+    {
+        using var provider = new HttpProviders(new Handler(request =>
+        {
+            Assert.Equal(HttpMethod.Get, request.Method);
+            Assert.Equal(new Uri("https://api.elevenlabs.io/v1/user/subscription"), request.RequestUri);
+            Assert.Equal("fixture-key", Assert.Single(request.Headers.GetValues("xi-api-key")));
+            return new(HttpStatusCode.OK) { Content = new StringContent(response) };
+        }));
+        var reading = await provider.FetchAsync("elevenlabs", "fixture-key", TestContext.Current.CancellationToken);
+        Assert.Equal(ReadingState.Ready, reading.State);
+        var window = Assert.Single(reading.Windows);
+        Assert.Equal("characters", window.Id);
+        Assert.Equal("Subscription credits", window.Name);
+        Assert.Equal("credits", window.Unit);
+        Assert.Equal(used, window.UsedCount);
+        Assert.Equal(remaining, window.RemainingCount);
+        Assert.Equal(percent, window.UsedPercent);
+        Assert.Null(window.ResetsAt);
+    }
+
+    [Theory]
+    [InlineData("null", null)]
+    [InlineData("10000000000", 10000000000L)]
+    [InlineData("10000001000", 10000001L)]
+    [InlineData("\"2026-01-01T00:00:00Z\"", 1767225600L)]
+    public async Task ElevenLabsPreservesTheResetInstant(string reset, long? expectedUnixSeconds)
+    {
+        using var provider = new HttpProviders(new Handler(_ => new(HttpStatusCode.OK)
+        {
+            Content = new StringContent($$"""{"character_count":1,"character_limit":2,"next_character_count_reset_unix":{{reset}}}""")
+        }));
+        var reading = await provider.FetchAsync("elevenlabs", "fixture-key", TestContext.Current.CancellationToken);
+        var window = Assert.Single(reading.Windows);
+        Assert.Equal(expectedUnixSeconds.HasValue ? DateTimeOffset.FromUnixTimeSeconds(expectedUnixSeconds.Value) : (DateTimeOffset?)null, window.ResetsAt);
+    }
+
     private sealed class Handler(Func<HttpRequestMessage,HttpResponseMessage> respond) : HttpMessageHandler
     { protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token) => Task.FromResult(respond(request)); }
 }
