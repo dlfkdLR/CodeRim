@@ -388,6 +388,7 @@ public struct MobileDevice: Codable, Hashable, Sendable, Identifiable {
     public var platform: String
     public var online: Bool
     public var lastSeen: Double
+    public var removalVersion: String? = nil
 }
 public struct MobileNavigation: Codable, Sendable {
     public var axis: String

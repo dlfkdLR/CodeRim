@@ -414,12 +414,18 @@ final class MobileAppModel: ObservableObject {
     func showAllProviders() async {
         await updateSettings("PUT", "/v1/preferences", body: MobilePreferences())
     }
+    private static let deviceReselectionMessage = "The device list changed. Select the device again to disconnect it."
+
     func removeDevice(_ device: MobileDevice) async {
-        await updateSettings("DELETE", "/v1/devices/" + device.id, body: MobileEmpty())
+        struct Selection: Encodable, Sendable { let removalVersion: String? }
+        await updateSettings("DELETE", "/v1/devices/" + device.id, body: Selection(removalVersion: device.removalVersion),
+                             refreshDeviceSelectionOnConflict: true) {
+            if errorMessage == Self.deviceReselectionMessage { errorMessage = nil }
+        }
     }
 
     private func updateSettings<Body: Encodable & Sendable>(
-        _ method: String, _ path: String, body: Body, applying update: () -> Void = {}
+        _ method: String, _ path: String, body: Body, refreshDeviceSelectionOnConflict: Bool = false, applying update: () -> Void = {}
     ) async {
         guard !busy, let credential, let client else { return }
         busy = true; defer { busy = false }
@@ -430,6 +436,11 @@ final class MobileAppModel: ObservableObject {
             guard generation == loginGeneration else { return }
             update()
             await refresh()
+        } catch MobileRelayError.rejected(409) where refreshDeviceSelectionOnConflict {
+            guard generation == loginGeneration else { return }
+            await refresh()
+            guard generation == loginGeneration, refreshError == nil else { return }
+            errorMessage = Self.deviceReselectionMessage
         } catch { settingsFailed(error, generation: generation) }
     }
 

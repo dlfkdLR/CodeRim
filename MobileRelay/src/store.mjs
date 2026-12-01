@@ -8,6 +8,10 @@ import { SIGN_IN, WRONG_ROLE, CURRENT, CHECK_DESKTOP, jsSessionAccess } from './
 // Both cases need the original row-by-row parsing and expiry checks after a restore.
 // Keep the predicate identical in the partial index and its lookup.
 const needsDeviceValidation = "CASE WHEN typeof(data)='text' AND json_valid(data) THEN json_type(data)='null' ELSE 1 END";
+function removalVersion(owner, id, session) {
+  return digest(JSON.stringify(['CodeRim device removal', owner, id, session]));
+}
+
 function conflictsWithPairing(data, row) {
   return data != null && ((Object.hasOwn(data, 'id') && data.id !== row.id)
     || (Object.hasOwn(data, 'session') && data.session !== row.session));
@@ -29,6 +33,7 @@ export class Store {
       CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, owner TEXT NOT NULL, role TEXT NOT NULL, expires REAL NOT NULL);
       CREATE TABLE IF NOT EXISTS pairs (id TEXT PRIMARY KEY, secret TEXT NOT NULL, owner TEXT, data TEXT NOT NULL, expires REAL NOT NULL);
       CREATE TABLE IF NOT EXISTS devices (id TEXT PRIMARY KEY, owner TEXT NOT NULL, session TEXT NOT NULL UNIQUE, data TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS device_removal_guards (id TEXT PRIMARY KEY REFERENCES devices(id) ON DELETE CASCADE);
       CREATE TABLE IF NOT EXISTS views (session TEXT PRIMARY KEY, data TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS activities (id TEXT PRIMARY KEY, owner TEXT NOT NULL, session TEXT NOT NULL, data TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS starters (session TEXT PRIMARY KEY, owner TEXT NOT NULL, data TEXT NOT NULL);
@@ -74,10 +79,25 @@ export class Store {
   }
   // An activity may check an existing session without extending its lifetime.
   validSession(row, role, now) { return this.sessionAccess.access(row, role, now) >= CURRENT; }
-  devices(owner, now, writingSession) {
-    return this.sql.all('SELECT d.*, s.expires FROM devices d LEFT JOIN sessions s ON d.session=s.hash WHERE d.owner=? ORDER BY d.rowid', owner)
-      .map(row => { const data = pairedData(row, writingSession); return { ...data, id: row.id, session: row.session,
-        receivedAt: row.expires > now ? data.receivedAt : 0 }; });
+  devices(owner, now, writingSession, removalVersions) {
+    // Only the device list displayed to a phone needs removal preconditions.
+    const projection = removalVersions ? ', g.id AS guarded' : '';
+    const guards = removalVersions ? ' LEFT JOIN device_removal_guards g ON g.id=d.id' : '';
+    let guardedIDs;
+    const devices = this.sql.all(`SELECT d.*, s.expires${projection} FROM devices d
+      LEFT JOIN sessions s ON d.session=s.hash${guards} WHERE d.owner=? ORDER BY d.rowid`, owner)
+      .map(row => {
+        const data = pairedData(row, writingSession);
+        if (removalVersions) {
+          if (row.guarded != null) (guardedIDs ??= new Set()).add(row.id);
+          if (typeof data?.id === 'string' && data.id !== row.id) (guardedIDs ??= new Set()).add(data.id);
+        }
+        return { ...data, id: row.id, session: row.session, receivedAt: row.expires > now ? data.receivedAt : 0 };
+      });
+    if (guardedIDs) for (const device of devices) {
+      if (guardedIDs.has(device.id)) removalVersions.set(device.id, removalVersion(owner, device.id, device.session));
+    }
+    return devices;
   }
   checkDevicePairing(session) {
     const row = this.one('SELECT id, session, data FROM devices WHERE owner=? AND session=?', session.owner, session.hash);
@@ -106,10 +126,23 @@ export class Store {
   // An explicit phone removal selects the SQL identity, even if a restored JSON
   // payload contains an old ID. A malformed sibling can still fail the original
   // ordered read before this command makes any changes.
-  removalSession(owner, id, now) {
+  removalSession(owner, id, now, confirmation) {
     const row = this.one(`SELECT (SELECT session FROM devices WHERE owner=?1 AND id=?2) AS session,
+      EXISTS(SELECT 1 FROM device_removal_guards WHERE id=?2) AS guarded,
       EXISTS(SELECT 1 FROM devices WHERE owner=?1 AND ${needsDeviceValidation}) AS validate`, owner, id);
-    if (row.validate) return this.devices(owner, now).find(device => device.id === id)?.session;
+    if (row.validate) this.devices(owner, now);
+    if (row.session == null) return undefined;
+    if (confirmation != null) {
+      if (confirmation !== removalVersion(owner, id, row.session)) throw new HTTPError(409, 'device_selection_changed');
+      return row.session;
+    }
+    if (row.guarded) throw new HTTPError(409, 'device_selection_changed');
+    // A pre-upgrade phone may have selected a different row under this same ID.
+    // JSON.parse resolves escaped or duplicate keys exactly as the old listing did.
+    const suspects = this.sql.all(`SELECT data FROM devices WHERE owner=?1 AND id<>?2 AND
+      CASE WHEN typeof(data)='text' AND json_valid(data)
+        THEN json_type(data,'$.id') IS NOT NULL OR instr(data,char(92)) ELSE 1 END`, owner, id);
+    if (suspects.some(sibling => JSON.parse(sibling.data)?.id === id)) throw new HTTPError(409, 'device_selection_changed');
     return row.session;
   }
   renameVersions(owner, session) {
@@ -200,6 +233,12 @@ export class Store {
         const user = this.user(device.owner);
         if (decide(reason, conflict, true, reported, seq, true, user.dataFloor ?? 0) === SAVE_FLOOR)
           this.saveUser(device.owner, { ...user, dataFloor: seq });
+      }
+      // A second phone may still display this row under its sibling's ID even after
+      // this row is deleted. Keep that sibling protected for the rest of its lifetime.
+      if (reason === EXPLICIT && typeof data?.id === 'string' && data.id !== device.id) {
+        this.run(`INSERT OR IGNORE INTO device_removal_guards(id)
+          SELECT id FROM devices WHERE owner=? AND id=?`, device.owner, data.id);
       }
       // Keep a restored desktop's original usage until its owner explicitly removes it.
       this.removeSessionState(hash, action === PRESERVE_DEVICE);

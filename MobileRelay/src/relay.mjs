@@ -132,8 +132,8 @@ export class Relay {
     this.rateLimits.limit(key, maximum, period, this.now());
   }
 
-  devices(owner, now) {
-    return this.store.devices(owner, now).map(d => ({ ...d, receivedAt: Math.max(d.receivedAt, d.receivedAt ? this.seen.get(d.id) ?? 0 : 0) }));
+  devices(owner, now, removalVersions) {
+    return this.store.devices(owner, now, undefined, removalVersions).map(d => ({ ...d, receivedAt: Math.max(d.receivedAt, d.receivedAt ? this.seen.get(d.id) ?? 0 : 0) }));
   }
 
   /**
@@ -301,7 +301,7 @@ export class Relay {
     }
     if (method === 'DELETE' && path.startsWith('/v1/devices/')) {
       const id = path.slice('/v1/devices/'.length);
-      const desktopSession = store.removalSession(session.owner, id, now);
+      const desktopSession = store.removalSession(session.owner, id, now, body?.removalVersion);
       if (desktopSession == null) throw new HTTPError(404, 'not_found');
       store.revoke(desktopSession);
       this.settlePickers(session.owner, { context: true });
@@ -410,7 +410,8 @@ export class Relay {
   }
 
   response(session, now, user = this.store.user(session.owner)) {
-    const devices = this.devices(session.owner, now);
+    const removalVersions = new Map();
+    const devices = this.devices(session.owner, now, removalVersions);
     const sortedCatalog = this.providerUnion?.(session.owner, devices);
     let providers;
     if (!sortedCatalog) {
@@ -427,6 +428,7 @@ export class Relay {
       pushConfigured: this.pushConfigured,
       availableProviders: sortedCatalog ?? [...providers.values()].sort((a,b) => a.name.localeCompare(b.name)),
       devices: devices.map((d, i) => ({ id: d.id, name: d.name, platform: d.platform,
+        ...(removalVersions.has(d.id) && { removalVersion: removalVersions.get(d.id) }),
         online: projection ? Boolean(projection.online & (1 << i)) : d.receivedAt > 0 && now < d.receivedAt + (d.onlineWindow ?? ONLINE_WINDOW),
         lastSeen: d.receivedAt })) };
   }
