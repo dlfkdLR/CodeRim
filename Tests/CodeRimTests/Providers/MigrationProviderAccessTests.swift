@@ -5,6 +5,19 @@ import XCTest
 
 @MainActor
 final class MigrationProviderAccessTests: XCTestCase {
+    func testDisconnectedOpenRouterShowsItsKeyFormAndReleasedGuidance() async throws {
+        let provider = ExtendedNotchProvider(descriptor: ProviderDescriptorRegistry.descriptor(for: .openrouter),
+            ownedOnly: true, configuration: { .init(providerID: .openrouter) })
+        let snapshot = try await provider.fetchSnapshot()
+        XCTAssertEqual(snapshot.status, .needsAuth)
+        XCTAssertEqual(snapshot.statusMessage, "Sign in to OpenRouter to read your usage")
+        guard case .guided(let guide) = provider.signInRoute else { return XCTFail("Missing OpenRouter key form") }
+        XCTAssertEqual(guide.action, .settings)
+        XCTAssertFalse(guide.importsBrowserSession)
+        XCTAssertEqual(guide.note, "Paste your OpenRouter API key in its settings. " +
+            "OpenRouter provider: API key credits, rate limits, and daily/weekly/monthly spend.")
+    }
+
     func testSavedRolesEndpointsAndBillingConsent() async throws {
         func scoped(_ id: CodexBarCore.UsageProvider, _ update: (inout ExtendedProviderConfiguration) -> Void) -> [String: String]? {
             var config = ExtendedProviderConfiguration(providerID: id)
