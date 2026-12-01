@@ -1,0 +1,118 @@
+{
+  "sourceRevisions": {
+    "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+    "baseline": "8da79be013baa160bc2d6da87d5b67ef55207b56",
+    "candidate": "dd61b985bbdd636423fa571b6ef120ecb4222576"
+  },
+  "integrated": [
+    "a360f819",
+    "14663671"
+  ],
+  "decision": "Keep an unbound typed key in CodeRim. The settings action names the region and official API host. Only explicit confirmation or entering a genuinely different effective key binds it. Saving or switching regions alone keeps the binding; named keys can still serve their own region.",
+  "firstCandidateCorrection": "In the original candidate, editing only quotes around the current key let ordinary Save rebind it. Effective key bytes now use the pinned official adapter and request reader for both save and confirmation visibility.",
+  "independent": {
+    "packet": "20e16848ff7c02d4f72a778362a17f04b8c1d971039dc4e69a9585477a76c2fd",
+    "reviewSha256": "79656614abd75990868b2cbaf5dbd9d394ba70e2c900d0ebd8ec8404fb7b58d4",
+    "architectures": [
+      "Apple Silicon",
+      "Intel binary on Rosetta"
+    ],
+    "perArchitecture": {
+      "settingsCases": 762,
+      "rolesPerCase": 3,
+      "releaseCompatibleCases": 580,
+      "beforeDifferences": 174,
+      "afterDifferences": 0,
+      "candidateRequestsWithMatchingOwner": 475,
+      "mountedSettingsAndReopens": 23,
+      "reopenedRequests": 16,
+      "reopenedNoRequest": 7
+    },
+    "localSelectionTime": {
+      "arm64": {
+        "typed-same-international": {
+          "beforeNs": 922,
+          "afterNs": 3614
+        },
+        "typed-wrong-region": {
+          "beforeNs": 798,
+          "afterNs": 3202
+        },
+        "two-valid-named-china": {
+          "beforeNs": 914,
+          "afterNs": 2398
+        },
+        "named-quoted-secondary": {
+          "beforeNs": 824,
+          "afterNs": 2715
+        },
+        "restored-plugin": {
+          "beforeNs": 785,
+          "afterNs": 2041
+        },
+        "empty": {
+          "beforeNs": 452,
+          "afterNs": 1125
+        },
+        "unbound-with-named": {
+          "beforeNs": 1683,
+          "afterNs": 3397
+        }
+      },
+      "x86_64": {
+        "typed-same-international": {
+          "beforeNs": 1803,
+          "afterNs": 6741
+        },
+        "typed-wrong-region": {
+          "beforeNs": 1512,
+          "afterNs": 6111
+        },
+        "two-valid-named-china": {
+          "beforeNs": 1942,
+          "afterNs": 4872
+        },
+        "named-quoted-secondary": {
+          "beforeNs": 1607,
+          "afterNs": 6353
+        },
+        "restored-plugin": {
+          "beforeNs": 1303,
+          "afterNs": 4323
+        },
+        "empty": {
+          "beforeNs": 757,
+          "afterNs": 2659
+        },
+        "unbound-with-named": {
+          "beforeNs": 1974,
+          "afterNs": 4947
+        }
+      }
+    }
+  },
+  "directChecks": {
+    "configurations": 512,
+    "selectedTransportCases": 162,
+    "releaseIssuedRequest": 87,
+    "sixRegionalBalanceResults": true,
+    "effectiveAccountDifferences": {
+      "previous": 152,
+      "corrected": 0
+    },
+    "requestDifferences": {
+      "previous": 45,
+      "corrected": 0
+    },
+    "debugXCTestFinal": {
+      "selected": 3,
+      "failure": 0
+    }
+  },
+  "formal": "INCONCLUSIVE",
+  "limits": [
+    "The mounted views are the repository production SwiftUI forms with the real source for settings, store and owner selection. The small host observes the NotchController notification, and uses private SecKeychain handles for every CodeRim item read/update/add. It does not run the entire installed application.",
+    "The isolated runtime denies outbound network. Test URLProtocol catches the official pinned upstream Moonshot requests. These receipts do not establish live network reliability, elapsed service time, physical Intel or hosted CI.",
+    "The controller test adapter independently reported INCONCLUSIVE on both sides (No repository command). No review import, commit or push by this peer."
+  ]
+}
