@@ -116,14 +116,15 @@ internal static class OwnedBackdrop
         var above = GetWindow(source, 3 /* GW_HWNDPREV */);
         while (above != 0 && visited.Count < 128 && visited.Add(above))
         {
-            if (IsWindowVisible(above) && !IsIconic(above) && NativeCapture.FrameBounds(above) is {} bounds &&
+            if (IsWindowVisible(above) && !IsIconic(above) && NativeCapture.FrameBounds(above) is { } bounds &&
                 bounds.IntersectsWith(area))
             {
                 var clipped = Rectangle.Intersect(bounds, client);
-                GetWindowThreadProcessId(above, out var owner);
+                var thread = GetWindowThreadProcessId(above, out var owner);
+                var ownerRole = thread == 0 ? "unknown" : owner == pid ? "fixture" : owner == Environment.ProcessId ? "probe" : "other";
                 int style = GetWindowLongW(above, -20 /* GWL_EXSTYLE */);
                 bool? cloaked = ReadCloaked(above, 14 /* DWMWA_CLOAKED */, out int value, sizeof(int)) >= 0 ? value != 0 : null;
-                windows.Add(new { ownerRole = owner == pid ? "fixture" : owner == Environment.ProcessId ? "probe" : "other",
+                windows.Add(new { ownerRole,
                     x = clipped.X - client.X, y = clipped.Y - client.Y, width = clipped.Width, height = clipped.Height,
                     topmost = (style & 0x8) != 0, layered = (style & 0x80000) != 0,
                     transparentStyle = (style & 0x20) != 0, cloaked });
