@@ -10,16 +10,24 @@ internal static class RustClawRouterLedger
     static RustClawRouterLedger() => RustAccountingLibrary.EnsureResolverInstalled();
 
     [DllImport(RustAccountingLibrary.BridgeName, CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-    private static extern nuint cr_windows_clawrouter_ledger([In] byte[] body, nuint length, [Out] byte[] json, nuint capacity);
+    private static unsafe extern nuint cr_windows_clawrouter_ledger(byte* body, nuint length, [Out] byte[] json, nuint capacity);
 
-    internal static JsonDocument? Project(byte[] body)
+    internal static unsafe JsonDocument? Project(byte[] body)
     {
-        if (body.Length is 0 or > 64 * 1024) return null;
+        const int projectionLimit = 64 * 1024;
+        // ReadScriptBody enforces the 2 MiB wire limit first. For a small
+        // ledger padded for transport, lend only the JSON to the native reader.
+        if (body.Length > 2 * 1024 * 1024) return null;
+        ReadOnlySpan<byte> input = body;
+        if (input.Length > projectionLimit) input = input.Trim(" \t\r\n"u8);
+        if (input.IsEmpty || input.Length > projectionLimit) return null;
         const int capacity = 8192;
         var output = ArrayPool<byte>.Shared.Rent(capacity);
         try
         {
-            var length = cr_windows_clawrouter_ledger(body, (nuint)body.Length, output, capacity);
+            nuint length;
+            fixed (byte* bytes = input)
+                length = cr_windows_clawrouter_ledger(bytes, (nuint)input.Length, output, capacity);
             if (length == 0) return null;
             // ParseValue owns its copy. The document remains valid when a
             // simultaneous provider read rents this buffer after our return.
