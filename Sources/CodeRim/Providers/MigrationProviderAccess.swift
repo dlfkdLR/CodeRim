@@ -120,7 +120,9 @@ enum MigrationProviderAccess {
 
     static func savedAPIKey(_ config: ExtendedProviderConfiguration, for id: CodexBarCore.UsageProvider) -> String? {
         let names = primaryKeyNames(id)
-        return ([config.provider.apiKey] + names.map { config.environment[$0] } + names.map { config.provider.pluginSecrets?[$0] })
+        // Typed provider keys use the same unquoting as the released config projection.
+        // Named entries stay intact until their own provider parser consumes them.
+        return ([config.provider.sanitizedAPIKey] + names.map { config.environment[$0] } + names.map { config.provider.pluginSecrets?[$0] })
             .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }.first { !$0.isEmpty }
     }
 
