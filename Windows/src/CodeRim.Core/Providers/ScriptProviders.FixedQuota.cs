@@ -17,6 +17,8 @@ public sealed partial class ScriptProviders
     }
     private static readonly Lazy<bool> PinnedQuotaPrelude = new(() =>
         SourceMatches("provider-plugin-prelude", "CF7EA68EE1BB0EB6C3423D455F15331C1FF04426B81E19C9EE74DD3A1E2E299D"));
+    private static readonly FixedQuota ClawRouterLedger = new("CLAWROUTER_API_KEY", "https://clawrouter.openclaw.ai/v1/usage",
+        new(() => SourceMatches("clawrouter", "A639D0A3744D0517234AD017FCFDA5BDD7A632B53E6B9D3A6E84973B94F62315")));
     private static readonly FixedQuota ClinePassQuota = new("CLINE_API_KEY", "https://api.cline.bot/api/v1/users/me/plan/usage-limits",
         new(() => SourceMatches("clinepass", "B70DD47F48459624E047EE518068E8051C3DEB7D3E0B309D2257F559E16ADCA8")));
     private static readonly FixedQuota CrofQuota = new("CROF_API_KEY", "https://crof.ai/usage_api/",
@@ -30,6 +32,7 @@ public sealed partial class ScriptProviders
     {
         var quota = id switch
         {
+            "clawrouter" => ClawRouterLedger,
             "clinepass" => ClinePassQuota,
             "crof" => CrofQuota,
             "synthetic" => SyntheticQuota,
@@ -61,7 +64,34 @@ public sealed partial class ScriptProviders
 
     private ProviderReading FetchFixedQuota(FixedQuota quota, ScriptDefinition definition, Func<string, string?> setting, CancellationToken token)
     {
-        if (string.IsNullOrWhiteSpace(setting(quota.Key))) throw new ScriptAuthenticationException();
+        var initialKey = setting(quota.Key);
+        if (string.IsNullOrWhiteSpace(initialKey)) throw new ScriptAuthenticationException();
+        return quota == ClawRouterLedger ? FetchClawRouterLedger(definition, setting, initialKey, token)
+            : FetchFixedEndpoint(quota, definition, setting, token);
+    }
+
+    private ProviderReading FetchClawRouterLedger(ScriptDefinition definition, Func<string, string?> setting, string initialKey, CancellationToken token)
+    {
+        const string baseSetting = "CLAWROUTER_BASE_URL";
+        var baseUrl = setting(baseSetting);
+        if (!string.IsNullOrEmpty(baseUrl))
+        {
+            // The original script owns custom URL construction and endpoint
+            // checks. Replay only the two settings already read in this call.
+            bool firstKey = true, firstBase = true;
+            string? CustomSetting(string name)
+            {
+                if (name == ClawRouterLedger.Key && firstKey) { firstKey = false; return initialKey; }
+                if (name == baseSetting && firstBase) { firstBase = false; return baseUrl; }
+                return setting(name);
+            }
+            return Fetch(definition.Id, definition, CustomSetting, null, null, token, ownedScript: true);
+        }
+        return FetchFixedEndpoint(ClawRouterLedger, definition, name => name == baseSetting ? baseUrl : setting(name), token);
+    }
+
+    private ProviderReading FetchFixedEndpoint(FixedQuota quota, ScriptDefinition definition, Func<string, string?> setting, CancellationToken token)
+    {
         token.ThrowIfCancellationRequested();
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
         deadline.CancelAfter(TimeSpan.FromSeconds(15));
@@ -85,7 +115,8 @@ public sealed partial class ScriptProviders
         }
         token.ThrowIfCancellationRequested();
         if (authFailure) throw new ScriptAuthenticationException();
-        if (response.StatusCode != HttpStatusCode.OK) throw new InvalidDataException();
+        if (quota == ClawRouterLedger ? !response.IsSuccessStatusCode : response.StatusCode != HttpStatusCode.OK)
+            throw new InvalidDataException();
         try
         {
             if (ProjectFixedQuota(quota, definition, body) is { } reading) return reading;
@@ -118,7 +149,8 @@ public sealed partial class ScriptProviders
         }
         else
         {
-            using var snapshot = quota == ClinePassQuota ? RustClinePassQuota.Project(body) : RustSyntheticQuota.Project(body);
+            using var snapshot = quota == ClawRouterLedger ? RustClawRouterLedger.Project(body)
+                : quota == ClinePassQuota ? RustClinePassQuota.Project(body) : RustSyntheticQuota.Project(body);
             if (snapshot is not null)
             {
                 try { return MapProjection(definition.Id, snapshot.RootElement, definition, SyntheticReset); }
