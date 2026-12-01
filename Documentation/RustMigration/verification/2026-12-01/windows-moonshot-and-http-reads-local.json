@@ -1,0 +1,174 @@
+{
+  "candidateComponents": {
+    "rustMoonshot": "3dd23b2d",
+    "pooledReads": "a1eda0d1",
+    "sharedHttpJsonBuffer": "a6446498"
+  },
+  "reference": "v2.1.41 (14c332b3)",
+  "environment": "Apple Silicon macOS, .NET 10, local native bridge and isolated synthetic HTTP. No live accounts or vendor traffic. Windows host results require the migration branch run.",
+  "moonshot": {
+    "ordinary": {
+      "previous": {
+        "medianNs": 4608.4,
+        "medianManagedBytesPerCall": 21633.8
+      },
+      "candidate": {
+        "medianNs": 2545.4,
+        "medianManagedBytesPerCall": 4880
+      },
+      "final": {
+        "medianNs": 2748.6,
+        "medianManagedBytesPerCall": 3832
+      }
+    },
+    "checks": {
+      "parserInputs": 1027,
+      "nativeAccepted": 854,
+      "changedAcceptedAmountBitPatterns": 0,
+      "initialTransportCasesPerMode": 661,
+      "modesInInitialPeer": 5,
+      "finalSequentialCasesPerMode": 279,
+      "finalConcurrentCasesPerMode": 64,
+      "finalPeerModes": 6,
+      "xunit": {
+        "tests": 29,
+        "passed": 29
+      }
+    },
+    "responseBoundBytes": 2097152,
+    "states": "Region and currency, both signs of zero, cancellation, checked fallback and mixed or absent libraries. A short advertised body uses a cleared shared buffer, and the actual 2 MiB bound remains authoritative.",
+    "allocationException": "At 131073 actual bytes and one declared byte, the pooled reader allocates about 644 KB versus 416 KB with its previous 1 KiB initial buffer. The published reader used about 660 KB. Figures precede removal of the full response copy.",
+    "measurementScope": "Ordinary balance figures refer to managed 14663671, initial d5b733c0 and pooled 544a2f99. Managed bytes are allocations per call and timings are nanoseconds per call.",
+    "finalPeerSHA256": "c8ef955e659dbec1653b94b42f98058447b0b420064c39c9ee835afc28d11e36",
+    "formalDecision": "REJECT",
+    "formalReason": "Frozen MoonshotAuthenticationTests.cs modified by the added regression coverage."
+  },
+  "httpJsonBuffer": {
+    "reason": "The MemoryStream is owned by one response, is no longer written after the read loop and outlives the JsonDocument. Only the received prefix is parsed. The pooled read scratch is separate.",
+    "syntheticProviderCount": 8,
+    "localComparedPerMode": 200,
+    "localModes": [
+      "release",
+      "parent",
+      "candidate"
+    ],
+    "peerCasesPerMode": 1011,
+    "peerModes": 6,
+    "retainedReadingsPerMode": 934,
+    "overlappingReadsPerMode": 30,
+    "overlappingCancellationsPerMode": 6,
+    "measurements": [
+      {
+        "provider": "elevenlabs",
+        "padTo": "original",
+        "stats": {
+          "release": {
+            "ns": 3758.9,
+            "size": 19864
+          },
+          "parent": {
+            "ns": 3317.4,
+            "size": 19864
+          },
+          "candidate": {
+            "ns": 3298.6,
+            "size": 19744
+          }
+        }
+      },
+      {
+        "provider": "elevenlabs",
+        "padTo": 2097152,
+        "stats": {
+          "release": {
+            "ns": 4721033.3,
+            "size": 6294752
+          },
+          "parent": {
+            "ns": 4250500,
+            "size": 6294752
+          },
+          "candidate": {
+            "ns": 4286900,
+            "size": 4197576
+          }
+        }
+      },
+      {
+        "provider": "openrouter",
+        "padTo": "original",
+        "stats": {
+          "release": {
+            "ns": 4910.8,
+            "size": 20136
+          },
+          "parent": {
+            "ns": 3880.6,
+            "size": 20136
+          },
+          "candidate": {
+            "ns": 3791.2,
+            "size": 20032
+          }
+        }
+      },
+      {
+        "provider": "openrouter",
+        "padTo": 2097152,
+        "stats": {
+          "release": {
+            "ns": 4966900,
+            "size": 6295040
+          },
+          "parent": {
+            "ns": 4282666.7,
+            "size": 6295040
+          },
+          "candidate": {
+            "ns": 4250066.7,
+            "size": 4197864
+          }
+        }
+      },
+      {
+        "provider": "synthetic",
+        "padTo": "original",
+        "stats": {
+          "release": {
+            "ns": 4851.9,
+            "size": 20048
+          },
+          "parent": {
+            "ns": 3855.4,
+            "size": 20048
+          },
+          "candidate": {
+            "ns": 3849.6,
+            "size": 19920
+          }
+        }
+      },
+      {
+        "provider": "synthetic",
+        "padTo": 2097152,
+        "stats": {
+          "release": {
+            "ns": 5116633.3,
+            "size": 6294928
+          },
+          "parent": {
+            "ns": 4205400,
+            "size": 6294928
+          },
+          "candidate": {
+            "ns": 4227900,
+            "size": 4197752
+          }
+        }
+      }
+    ],
+    "units": "ns per call and size in allocated managed bytes per call, median across seven samples. Large accepted JSON avoids one 2097152-byte array plus its header.",
+    "peerSHA256": "dbafc87c754e119f8274153c294e9918ac95ceee9772e111a9782f6be713c353",
+    "formalDecision": "INCONCLUSIVE"
+  }
+}
