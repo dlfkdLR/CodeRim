@@ -68,6 +68,8 @@ The Windows ClinePass connection reads the released named API key from CodeRim's
 
 The Windows official Crof API-key reader executes its credit and request-quota projection in Rust. Crof, Synthetic and Venice retain the original plugin for unsupported responses using the same downloaded bytes. Their shared JSON depth check also protects inputs with nested, unused vendor fields. [Crof requests, limits and compatibility](verification/2026-12-01/windows-crof-quota.json)
 
+Windows ClawRouter projects monthly budgets, counts, actual spend and routed-provider rows in Rust for the pinned official API. The .NET host owns the request and the input size limit, and the original script can read the same buffered response when the native library lacks the projection. Custom API URLs use the original plugin request path. [Ledger and mixed-install verification](verification/2026-12-01/windows-clawrouter-ledger-local.json)
+
 ## Rendering and system interfaces
 
 | Option | What it provides | CodeRim decision |

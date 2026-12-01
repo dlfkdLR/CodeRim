@@ -1,0 +1,134 @@
+{
+  "release": "v2.1.41 (14c332b30fd35cd266b40a4f9384b4b065b63707)",
+  "integratedProduct": "827440dd",
+  "caseDriver": "029c8554",
+  "platform": "Apple Silicon macOS, .NET 10 and the actual Windows provider assemblies, pinned JS and an in-memory HTTP handler. Regular ledger has 12 routed providers.",
+  "cases": {
+    "requestsPerRole": 246,
+    "stable": 234,
+    "stableResultOrRequestDifferences": [],
+    "sensitiveToReleasedEngineMemory": {
+      "213": [
+        "Ready",
+        "Ready"
+      ],
+      "214": [
+        "Ready",
+        "Ready"
+      ],
+      "215": [
+        "Ready",
+        "Ready"
+      ],
+      "216": [
+        "Ready",
+        "Ready"
+      ],
+      "218": [
+        "NeedsAuth",
+        "NeedsAuth"
+      ],
+      "219": [
+        "NeedsAuth",
+        "NeedsAuth"
+      ],
+      "220": [
+        "NeedsAuth",
+        "NeedsAuth"
+      ],
+      "221": [
+        "Error",
+        "NeedsAuth"
+      ],
+      "223": [
+        "NeedsAuth",
+        "NeedsAuth"
+      ],
+      "224": [
+        "NeedsAuth",
+        "NeedsAuth"
+      ],
+      "225": [
+        "NeedsAuth",
+        "NeedsAuth"
+      ],
+      "226": [
+        "NeedsAuth",
+        "NeedsAuth"
+      ]
+    },
+    "oldAndCurrentBridgeObservationDigestsEqual": true
+  },
+  "medians": {
+    "public": {
+      "firstMs": 323.9502,
+      "firstBytes": 12782800,
+      "warmMs": 2.01255,
+      "warmBytes": 856056.0
+    },
+    "candidate": {
+      "firstMs": 14.9717,
+      "firstBytes": 455784,
+      "warmMs": 0.05745,
+      "warmBytes": 39328.0
+    }
+  },
+  "native": "737 accepted projections matched in an independent physically separated loader comparison. 1,136 of 1,137 full fetches matched the released implementation in that run.",
+  "limits": "Raw body cap 2 MiB, Rust projection input cap 64 KiB, fixed output 8 KiB. The response is read only once. The ordinary pinned reader handles unfamiliar shapes, culture-sensitive order or larger documents. Custom endpoints keep the original sender and origin checks.",
+  "behaviorDifference": "On valid padded ledgers within the wire limit, the release sometimes returned Error instead of Ready or NeedsAuth under the Jint memory cap. The official route consistently used the decoded ledger or actual authentication status in these inputs. Above 2 MiB both rejected. Arbitrary large bodies or custom routes can still encounter the engine limit.",
+  "mixedInstall": "A missing optional export disables only the projection. With a previous library and 60 official requests the preceding candidate yielded 27 Ready, 27 Error and 6 NeedsAuth. After the fix these were 54 Ready and 6 NeedsAuth. Eight interleaved accounts each returned their own ledger. Verified local failure, cancellation, restarts and body fragmentation.",
+  "formal": {
+    ".": {
+      "decision": "INCONCLUSIVE",
+      "missing": [
+        "baseline not passing",
+        "candidate check unavailable",
+        "independent code review missing/stale"
+      ]
+    },
+    "fallback": {
+      "decision": "INCONCLUSIVE",
+      "missing": [
+        "baseline not passing",
+        "candidate check unavailable",
+        "independent code review missing/stale"
+      ]
+    },
+    "padding": {
+      "decision": "INCONCLUSIVE",
+      "missing": [
+        "baseline not passing",
+        "candidate check unavailable",
+        "independent code review missing/stale"
+      ]
+    },
+    "document": {
+      "decision": "INCONCLUSIVE",
+      "missing": [
+        "baseline not passing",
+        "candidate check unavailable",
+        "independent code review missing/stale"
+      ]
+    },
+    "mixed": {
+      "decision": "INCONCLUSIVE",
+      "missing": [
+        "baseline not passing",
+        "candidate check unavailable",
+        "independent code review missing/stale"
+      ]
+    }
+  },
+  "raw": {
+    "mixed/comparison.json": "8dbb8304af8c9dc06be5f3a8e66b9f4acb34bebbcc481b3bc73b8710f9438137",
+    "peer/independent.json": "f57a6fa84610ee3a8987e135c99c1d7ea414c830685256ef754e776daf029874",
+    "peer/native.json": "18303e74a5b1e137e2adf4d2b85a632c59fce9aea2f832bf4aacf74dce7fdc32",
+    "fallback/peer.json": "6282002a9a13c01ad1afe6a67ea371854b53d6bd2ef4071f33e36a2af4d3dd6d",
+    "padding/peer.json": "70ac158a91a2cdb352ec72c2bbee4d204c5b6d8be24ea0b01a69e34938fb2e49",
+    "padding/peer/performance.json": "bfbe82472fc3e65dab03176cd003e38df8fc03853908bf7077e8cef3101ed9b2",
+    "document/peer.json": "42daebd33a2ba68a5dbfcb887fbd358400abdd1da4e8c37d41696f20f43ea898",
+    "mixed/peer.json": "15d600a29c87c76f15efc879f8e81b9f4baa8ca6a910934c25955a9304757fb1",
+    "rust-tests.log": "323291414fbfc75a848ccdc1f6946ac8c7ff945a0ff45d92faacc1bf1e7893a6",
+    "clippy.log": "4a48ae27cdcc96d57b5ebe998bdf726eb83600e92f8fa782b75d4bccbd9f74c1"
+  }
+}

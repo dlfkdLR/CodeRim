@@ -42,6 +42,10 @@ Windows MSI 검사에서 공개 단일 파일 CLI에 별도 CLR 모듈이 보일
 
 제품 소스는 `bb248c6a`에서 137,330줄이며 Rust 33,139줄(24.131%), Swift 50,288줄, C# 47,750줄이다. 공개판은 같은 범위에서 88,673줄이다. 이전 집계 범위에 여러 실행 파일이 참조하는 Rust 공용 파일을 한 번씩 더했다. 주석·빈 줄·파일 내 테스트·호환 구현도 줄 수에 포함된다. [언어별 수치와 이전 범위의 대조](verification/2026-12-01/product-source-census.json)
 
+Windows ClawRouter의 일반 원장(공급자 12개)을 Apple Silicon의 .NET에서 조회한 중앙값은 첫 요청 323.95→14.97ms, 반복 요청 2.013→0.057ms였다. 반복 요청의 관리 힙 할당은 856,056→39,328바이트였다. 246가지 입력 중 공개판의 메모리 상태에 영향을 받지 않는 234개는 이전·현재 Rust 라이브러리 모두 요청과 결과가 일치했다. 나머지 12개에서는 공개판이 유효한 큰 응답에도 간헐적으로 오류를 표시했다. [측정 조건·변동 사례와 이전 라이브러리 검증](verification/2026-12-01/windows-clawrouter-ledger-local.json)
+
+`05915987`의 CI는 12개 작업 중 10개가 통과했다. Windows ARM64 트레이 등록은 공개판·후보·독립 테스트 창이 모두 실패했다. Intel Mac의 핵심 검사는 34분 40초에 통과했으나 다음 비교 빌드 도중 35분 제한에 도달했다. 후속 CI의 Intel 작업 제한을 50분으로 조정했다. [작업별 결과와 실패 단계](verification/2026-12-01/05915987-hosted-jobs.json)
+
 ## First integrated candidate
 
 The reference is the released v2.1.41 implementation. The first migrated slice at `ff1c5ed` links Rust accounting into a Swift or .NET desktop application when enabled. Its user interfaces, updater, provider account storage and CLI still use their existing implementations. The measurements below describe this revision. Recheck changed paths before using them for a release decision.

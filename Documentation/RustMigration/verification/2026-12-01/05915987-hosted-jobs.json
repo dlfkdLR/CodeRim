@@ -1,0 +1,105 @@
+{
+  "head": "05915987070bbd9b39f77b02ff044028e4d9476e",
+  "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/46572396381",
+  "conclusion": "failure",
+  "jobs": [
+    {
+      "name": "cargo",
+      "conclusion": "success",
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/46572396381/job/142386456168"
+    },
+    {
+      "name": "macos (macos-26-intel, x86_64)",
+      "conclusion": "cancelled",
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/46572396381/job/142386456497"
+    },
+    {
+      "name": "macos-bundle",
+      "conclusion": "success",
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/46572396381/job/142386456504"
+    },
+    {
+      "name": "macos (macos-26, arm64)",
+      "conclusion": "success",
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/46572396381/job/142386456506"
+    },
+    {
+      "name": "windows (windows-2025, x86_64-pc-windows-msvc, x64)",
+      "conclusion": "success",
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/46572396381/job/142386456522"
+    },
+    {
+      "name": "macos-tests",
+      "conclusion": "success",
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/46572396381/job/142386456543"
+    },
+    {
+      "name": "windows-package (windows-11-arm, arm64, aarch64-pc-windows-msvc)",
+      "conclusion": "success",
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/46572396381/job/142386456581"
+    },
+    {
+      "name": "macos-storage-menu (macos-26-intel, x86_64)",
+      "conclusion": "success",
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/46572396381/job/142386456590"
+    },
+    {
+      "name": "macos-storage-menu (macos-26, arm64)",
+      "conclusion": "success",
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/46572396381/job/142386456607"
+    },
+    {
+      "name": "windows-package (windows-2025, x64, x86_64-pc-windows-msvc)",
+      "conclusion": "success",
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/46572396381/job/142386456613"
+    },
+    {
+      "name": "windows (windows-11-arm, aarch64-pc-windows-msvc, arm64)",
+      "conclusion": "failure",
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/46572396381/job/142386456616"
+    },
+    {
+      "name": "mobile-contracts",
+      "conclusion": "success",
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/46572396381/job/142386456623"
+    }
+  ],
+  "intel": {
+    "previousIntelCheckSeconds": 1769,
+    "latestIntelCheckSeconds": 2080,
+    "jobBudgetMinutes": 35,
+    "cancelledStep": "Compare released and resumed Codex imports on the native host",
+    "lastLog": "Building the fixed pre-ledger Rust library",
+    "remaining": "Import/rollback comparison and the standalone Rust CLI tests did not complete in this job.",
+    "nextBudgetMinutes": 50
+  },
+  "armTray": {
+    "stage": "after-history-rust-4",
+    "error": "Explorer registration, unregistered control ID or removal failed. See shell control and session observations.",
+    "shell": {
+      "public": {
+        "observations": 5,
+        "registered": 0,
+        "independentControlRegistered": 0,
+        "visibleControlRegistered": 0,
+        "foregroundApps": [
+          "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App"
+        ]
+      },
+      "rust": {
+        "observations": 5,
+        "registered": 0,
+        "independentControlRegistered": 0,
+        "visibleControlRegistered": 0,
+        "foregroundApps": [
+          "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App"
+        ]
+      }
+    }
+  },
+  "localArtifactSha256": {
+    "run-final.json": "0ee2d425a705dd45109095c3a68b108b0add93a2f7ef93c51658ad1ff1df02ac",
+    "intel.log": "dd7cc23f6dea8eadf7fbd26daff64fb0f16aee23bea4706efd0debb018d6bcdd",
+    "windows-arm64-tray-menu/windows-arm64-tray-menu.json": "f94a6fc0460204ab3d5a88cfcf2478449bcc9ee4103fbb2ab7405f269a305710"
+  }
+}
