@@ -76,6 +76,12 @@ final class ExtendedProviderTransportTests: XCTestCase {
         XCTAssertNotEqual(provider.accountIdentity(), owner)
         try await read("alternate-key", credits: 53)
         XCTAssertEqual(config.provider.apiKey, "another-typed-key")
+        config.provider.apiKey = nil
+        config.environment = [:]
+        config.provider.pluginSecrets = ["CROFAI_API_KEY": "''", "CROF_API_KEY": "restored-key"]
+        try await read("restored-key", credits: 71)
+        config.provider.pluginSecrets?["CROF_API_KEY"] = "''"
+        XCTAssertNil(provider.accountIdentity())
     }
 
     func testRestoredCodebuffKeysSendTheEffectiveCredentialAndPreserveTheOtherSlot() async throws {
