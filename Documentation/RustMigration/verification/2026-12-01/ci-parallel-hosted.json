@@ -200,6 +200,42 @@
           "activeLongestSeconds": 843
         }
       }
+    },
+    {
+      "id": 46615974334,
+      "sha": "377e3ca6a31196f7dba468fbe8f35127c8810cb9",
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/46615974334",
+      "elapsedSeconds": 2153,
+      "resultCounts": {
+        "success": 16,
+        "failure": 2,
+        "cancelled": 1
+      },
+      "criticalTerminalJob": {
+        "job": "mobile-contracts",
+        "startUtc": "2026-12-01T09:41:25Z",
+        "endUtc": "2026-12-01T09:59:22Z",
+        "queueSeconds": 1075,
+        "elapsedSeconds": 1077,
+        "result": "success"
+      },
+      "platformComparisonGroups": {
+        "windows-x64": {
+          "makespanSeconds": 1040,
+          "queueInclusiveSeconds": 1043,
+          "activeLongestSeconds": 1039
+        },
+        "macos-intel": {
+          "makespanSeconds": 1405,
+          "queueInclusiveSeconds": 1412,
+          "activeLongestSeconds": 897
+        },
+        "windows-arm64": {
+          "makespanSeconds": 954,
+          "queueInclusiveSeconds": 958,
+          "activeLongestSeconds": 954
+        }
+      }
     }
   ],
   "contention": "The two parallel runs overlapped. The first run waited 2689 seconds from workflow creation before its final 609-second Apple storage job started. These timings include runner scheduling and do not isolate the effect of job splitting.",
@@ -266,9 +302,55 @@
         "savedFiles": 2985,
         "savedFor": "f834a92a98b4e5052b43fe4807d40b344a4eeca1"
       }
+    },
+    "hostedWarm": {
+      "macos-tests": {
+        "jobId": 142533042124,
+        "restoredSHA": "f834a92a98b4e5052b43fe4807d40b344a4eeca1",
+        "restoredFiles": 2975,
+        "savedFiles": 2985,
+        "buildProgressLinesBeforeAfter": [
+          387,
+          0
+        ],
+        "activeJobSecondsBeforeAfter": [
+          707,
+          507
+        ],
+        "swiftPMBuildSecondsBeforeAfter": [
+          [
+            204.78
+          ],
+          [
+            18.28
+          ]
+        ]
+      },
+      "macos-bundle": {
+        "jobId": 142533041850,
+        "restoredSHA": "f834a92a98b4e5052b43fe4807d40b344a4eeca1",
+        "restoredFiles": 2975,
+        "savedFiles": 2985,
+        "buildProgressLinesBeforeAfter": [
+          32,
+          28
+        ],
+        "activeJobSecondsBeforeAfter": [
+          937,
+          971
+        ],
+        "swiftPMBuildSecondsBeforeAfter": [
+          [],
+          []
+        ],
+        "universalBundleBuildStepSecondsBeforeAfter": [
+          544,
+          574
+        ]
+      }
     }
   },
-  "state": "The f834a92a run finished in 39m15s, with both Swift caches seeded. The final iPhone job queued 19m22s and ran 19m53s. The next workflow changes require a separate hosted run. No full migration acceptance or release.",
+  "state": "Warm run 377e3ca6 completed in 35m53s with two Windows UI failures and one macOS native comparison cancelled by hosted runner capacity. Product parity and the new ordinary CI and device job schedule still require verification.",
   "supersededRuns": {
     "applied": "f834a92a",
     "policy": "First attempts on a ref replace older first attempts. Explicit reruns have run-specific groups. PR merge refs and branch push refs remain separate.",
@@ -382,5 +464,90 @@
     "apple": "After the 37-second input and documentation check, iOS and the universal build started at 23:10:26Z. Mac tests started one second later.",
     "windowsRun": "https://github.com/dlfkdLR/CodeRim/actions/runs/45719157299",
     "windows": "Windows x64 packaging and native ARM64 core tests started one second apart. Both native installer jobs started at 23:15:16Z after their common package stage."
+  },
+  "warmObservations": {
+    "iPhoneTests": {
+      "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/46615974334/job/142533042072",
+      "unit": 62,
+      "ui": 5,
+      "failures": 0,
+      "beforeAfterQueuedSeconds": [
+        1162,
+        1075
+      ],
+      "beforeAfterActiveSeconds": [
+        1193,
+        1077
+      ],
+      "bootStatus": "The selected simulator was already booted at the explicit bootstatus check after build-for-testing."
+    },
+    "windowsProductTestsPassedPerArchitecture": 4702,
+    "windowsX64DenseCapture": {
+      "matchingReleaseAndCandidateViewsInBothChannels": 25,
+      "denseCrossChannelDifferingPixels": 14110,
+      "totalPixels": 666400,
+      "bounds": [
+        686,
+        241,
+        294,
+        48
+      ],
+      "stableAfterForegroundRequest": true
+    },
+    "windowsArm64Desktop": "The public app, Rust candidate and synthetic shell control could not register a notification icon on the hosted desktop. The strict tray check still failed.",
+    "macosArm64Usage": {
+      "runnerID": 0,
+      "result": "cancelled",
+      "checkId": 142533042296,
+      "annotations": [
+        "The job was not acquired by Runner of type hosted even after multiple attempts",
+        "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+      ]
+    },
+    "coldAndWarmConditions": "Natural runner availability and resource contention varied. This comparison does not isolate a causal whole-workflow speedup. The warm run has one native comparison without an acquired runner."
+  },
+  "pendingGeneralCI": {
+    "commit": "0ebf817d",
+    "effect": "Portable docs, web and relay checks start independently of the Apple change selector. The required build-and-test check still requires portable checks and all selected native checks.",
+    "historicalRun": 45719157260,
+    "localIndependentSHA256": "9331ca286cf1d6624f7f11d3d38d3ce9e3c8708f049b6fa6a2d48c4208af35b1",
+    "formalDecision": "REJECT"
+  },
+  "pendingDeviceAndSimulator": {
+    "commit": "888a8ad7",
+    "explicitDeviceJob": "mobile-relay-and-device",
+    "simulatorJob": "mobile-contracts",
+    "copiedStepLocalDeviceBuild": {
+      "platform": "local macOS arm64, generic iOS device build without signing",
+      "xcode": "Xcode 27.2\nBuild version 27B52",
+      "architecture": "arm64",
+      "appSHA256": "6f46969b2ea96da81e0584a281dcbb8ee485a21292451dfab1eb34d4586e052f",
+      "buildStepSHA256": "f73986fa14649f5ebdac357e4eebafd57a5b73a0cdd50e827e6e8d37ee32e6b4",
+      "success": true,
+      "minimumOS": "17.2",
+      "explicitArchiveLinkedSymbols": [
+        "_cr_mobile_follow",
+        "_cr_mobile_provider_indices",
+        "_cr_mobile_read_island",
+        "_cr_mobile_reconcile_snapshot",
+        "_cr_mobile_refresh_header",
+        "_cr_mobile_registration_step",
+        "_cr_mobile_supersedes"
+      ],
+      "warningCount": 0,
+      "sourceBuiltMode": "Default device build has separate encoder/glyph symbol assertions; this explicit-archive build targets the compatibility ABI."
+    },
+    "localIndependentSHA256": "00584991dbe268bae2c9215427229a5eaf7f4a25d1973f69f9edafc4af1dc526",
+    "formalDecision": "REJECT"
+  },
+  "pendingDenseDiagnostics": {
+    "commits": [
+      "293e9c0e",
+      "ac5f739b",
+      "bf2f6b0a"
+    ],
+    "scope": "If the strict dense check differs, save verified compositor PNGs from the two owned fixtures and relative window-overlap geometry sampled after the physical read. No physical frame pixels are saved.",
+    "localIndependentSHA256": "fbb2f8adcd3bdb5984f198999fda7105c1bccb7ff7e055da1723b72dca646dcd",
+    "formalDecision": "REJECT"
   }
 }
