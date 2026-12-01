@@ -1,0 +1,328 @@
+{
+  "reference": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "candidate": "f0fc31203c119dde6aedf18b41d7a53c117cc7fe",
+  "macOS": "26.6.2",
+  "architecture": "arm64",
+  "display": {
+    "scale": 2,
+    "height": 600.8410256410257,
+    "width": 324.1709401709401,
+    "frame": [
+      [
+        0,
+        0
+      ],
+      [
+        1800,
+        1169
+      ]
+    ]
+  },
+  "sameDisplay": true,
+  "states": {
+    "notch-readings": {
+      "size": [
+        649,
+        1202
+      ],
+      "changedPixels": 0,
+      "bounds": null
+    },
+    "notch-codex-card": {
+      "size": [
+        649,
+        1202
+      ],
+      "changedPixels": 108,
+      "bounds": [
+        331,
+        658,
+        347,
+        674
+      ]
+    },
+    "notch-codex-idle-card": {
+      "size": [
+        649,
+        1202
+      ],
+      "changedPixels": 0,
+      "bounds": null
+    },
+    "notch-claude-card": {
+      "size": [
+        649,
+        1202
+      ],
+      "changedPixels": 0,
+      "bounds": null
+    },
+    "Overview-light": {
+      "size": [
+        744,
+        1248
+      ],
+      "changedPixels": 0,
+      "bounds": null
+    },
+    "Overview-dark": {
+      "size": [
+        744,
+        1248
+      ],
+      "changedPixels": 0,
+      "bounds": null
+    },
+    "Usage-light": {
+      "size": [
+        744,
+        870
+      ],
+      "changedPixels": 0,
+      "bounds": null
+    },
+    "Usage-dark": {
+      "size": [
+        744,
+        870
+      ],
+      "changedPixels": 0,
+      "bounds": null
+    },
+    "Projects-light": {
+      "size": [
+        744,
+        1068
+      ],
+      "changedPixels": 0,
+      "bounds": null
+    },
+    "Projects-dark": {
+      "size": [
+        744,
+        1068
+      ],
+      "changedPixels": 0,
+      "bounds": null
+    },
+    "Sessions-light": {
+      "size": [
+        744,
+        1068
+      ],
+      "changedPixels": 0,
+      "bounds": null
+    },
+    "Sessions-dark": {
+      "size": [
+        744,
+        1068
+      ],
+      "changedPixels": 0,
+      "bounds": null
+    },
+    "accounts-settings-light": {
+      "size": [
+        1158,
+        1120
+      ],
+      "changedPixels": 0,
+      "bounds": null
+    },
+    "accounts-settings-dark": {
+      "size": [
+        1158,
+        1120
+      ],
+      "changedPixels": 0,
+      "bounds": null
+    }
+  },
+  "notchRepeats": {
+    "reference": {
+      "notch-readings": {
+        "size": [
+          649,
+          1202
+        ],
+        "changedPixels": 0,
+        "bounds": null
+      },
+      "notch-codex-card": {
+        "size": [
+          649,
+          1202
+        ],
+        "changedPixels": 99,
+        "bounds": [
+          332,
+          658,
+          347,
+          674
+        ]
+      },
+      "notch-codex-idle-card": {
+        "size": [
+          649,
+          1202
+        ],
+        "changedPixels": 0,
+        "bounds": null
+      },
+      "notch-claude-card": {
+        "size": [
+          649,
+          1202
+        ],
+        "changedPixels": 0,
+        "bounds": null
+      }
+    },
+    "candidate": {
+      "notch-readings": {
+        "size": [
+          649,
+          1202
+        ],
+        "changedPixels": 0,
+        "bounds": null
+      },
+      "notch-codex-card": {
+        "size": [
+          649,
+          1202
+        ],
+        "changedPixels": 104,
+        "bounds": [
+          331,
+          658,
+          347,
+          674
+        ]
+      },
+      "notch-codex-idle-card": {
+        "size": [
+          649,
+          1202
+        ],
+        "changedPixels": 0,
+        "bounds": null
+      },
+      "notch-claude-card": {
+        "size": [
+          649,
+          1202
+        ],
+        "changedPixels": 0,
+        "bounds": null
+      }
+    },
+    "paired": {
+      "notch-readings": {
+        "size": [
+          649,
+          1202
+        ],
+        "changedPixels": 0,
+        "bounds": null
+      },
+      "notch-codex-card": {
+        "size": [
+          649,
+          1202
+        ],
+        "changedPixels": 95,
+        "bounds": [
+          332,
+          658,
+          347,
+          674
+        ]
+      },
+      "notch-codex-idle-card": {
+        "size": [
+          649,
+          1202
+        ],
+        "changedPixels": 0,
+        "bounds": null
+      },
+      "notch-claude-card": {
+        "size": [
+          649,
+          1202
+        ],
+        "changedPixels": 0,
+        "bounds": null
+      }
+    }
+  },
+  "hoverChangedPixels": {
+    "reference": [
+      241007,
+      202139
+    ],
+    "candidate": [
+      241007,
+      202125
+    ]
+  },
+  "spinnerControlBounds": [
+    331,
+    658,
+    347,
+    674
+  ],
+  "allStaticMatch": true,
+  "staticFailures": [],
+  "animatedDeltaWithinControl": true,
+  "hoverChangesVisible": true,
+  "scope": "Source-built v2.1.41 and migration fixture in disposable home directories with network and personal data denied. Same display, locale and inputs. Captures render actual SwiftUI and AppKit. Each notch capture was taken twice on both builds.",
+  "decoder": "The raw RGBA comparison was reproduced with a host-targeted libpng decoder built with warnings as errors.",
+  "imageDigests": {
+    "reference": {
+      "Overview-dark.png": "903b79a69da0f848f69d0822b0beac891325672153f4c9da65adb7e949aef3b7",
+      "Overview-light.png": "1be36a95e0098254f123c4621d8ff82f004a47be23af897d5df0c48a507d8e2c",
+      "Projects-dark.png": "a9480d90b6c12f5791068aaaf360dfb539419b328878a9f13d79ae393bf46f87",
+      "Projects-light.png": "92ca2ada2340f9d3671eb8a2cef7fe7a667fed3853a61c6f25f866642ff219d3",
+      "Sessions-dark.png": "f34cf06295f2231b5599f6673f32213e3e1014f6bae0786d8adc676b36a6fce2",
+      "Sessions-light.png": "304221c5543b7dbb499852bddb64e33a432e12ed360dcaa61d47cbbf6c09d1e6",
+      "Usage-dark.png": "143d603b41ea95427cec798a6c205299db9df2f2cec120222f82a93a4d37882c",
+      "Usage-light.png": "4b557de1bdeffdabf098b9b2537fd43caaddce6bf82a17369acabb92f8a0a206",
+      "accounts-settings-dark.png": "08fb1df56d2e0bd5f0b8de69f4780a8b0d6012c833c2fbd6d00fdfa67cca7ad3",
+      "accounts-settings-light.png": "1c26d246998f8d8b924c7d7368bae419c361c5b4920c2188e5c542337c4ced09",
+      "notch-claude-card.png": "7eec18a2619fe53babe5c7fd736c475b3f2b21cef05e6a5245f8f346f695d3a9",
+      "notch-codex-card.png": "042bf9efaf7e8ee963d55eb229a01b08f70e00d01025d1ecf33a2664107f8380",
+      "notch-codex-idle-card.png": "c73eb02baedf8b505789b39dd42a874b3846e310ede76b4c825962bd0581c6ad",
+      "notch-readings.png": "9a080036427fdee59d62ab3d361cd4db176beeed2ae02fd80bd39a254ea3aef0"
+    },
+    "candidate": {
+      "Overview-dark.png": "903b79a69da0f848f69d0822b0beac891325672153f4c9da65adb7e949aef3b7",
+      "Overview-light.png": "1be36a95e0098254f123c4621d8ff82f004a47be23af897d5df0c48a507d8e2c",
+      "Projects-dark.png": "a9480d90b6c12f5791068aaaf360dfb539419b328878a9f13d79ae393bf46f87",
+      "Projects-light.png": "92ca2ada2340f9d3671eb8a2cef7fe7a667fed3853a61c6f25f866642ff219d3",
+      "Sessions-dark.png": "f34cf06295f2231b5599f6673f32213e3e1014f6bae0786d8adc676b36a6fce2",
+      "Sessions-light.png": "304221c5543b7dbb499852bddb64e33a432e12ed360dcaa61d47cbbf6c09d1e6",
+      "Usage-dark.png": "143d603b41ea95427cec798a6c205299db9df2f2cec120222f82a93a4d37882c",
+      "Usage-light.png": "4b557de1bdeffdabf098b9b2537fd43caaddce6bf82a17369acabb92f8a0a206",
+      "accounts-settings-dark.png": "08fb1df56d2e0bd5f0b8de69f4780a8b0d6012c833c2fbd6d00fdfa67cca7ad3",
+      "accounts-settings-light.png": "1c26d246998f8d8b924c7d7368bae419c361c5b4920c2188e5c542337c4ced09",
+      "notch-claude-card.png": "7eec18a2619fe53babe5c7fd736c475b3f2b21cef05e6a5245f8f346f695d3a9",
+      "notch-codex-card.png": "d55c4215847770089529a830c4d5da2892849b8e1401a48daded2a7b6706c708",
+      "notch-codex-idle-card.png": "c73eb02baedf8b505789b39dd42a874b3846e310ede76b4c825962bd0581c6ad",
+      "notch-readings.png": "9a080036427fdee59d62ab3d361cd4db176beeed2ae02fd80bd39a254ea3aef0"
+    },
+    "reference/repeat": {
+      "notch-claude-card.png": "7eec18a2619fe53babe5c7fd736c475b3f2b21cef05e6a5245f8f346f695d3a9",
+      "notch-codex-card.png": "c3e96a24aa450e03a50893386dfefb7a109cf8e430a522b2b4335731d5128ce8",
+      "notch-codex-idle-card.png": "c73eb02baedf8b505789b39dd42a874b3846e310ede76b4c825962bd0581c6ad",
+      "notch-readings.png": "9a080036427fdee59d62ab3d361cd4db176beeed2ae02fd80bd39a254ea3aef0"
+    },
+    "candidate/repeat": {
+      "notch-claude-card.png": "7eec18a2619fe53babe5c7fd736c475b3f2b21cef05e6a5245f8f346f695d3a9",
+      "notch-codex-card.png": "1c2f220b4fc765da7e7813e34b1e9cec52ef5965a0eef62d23ee983a9c5dcc25",
+      "notch-codex-idle-card.png": "c73eb02baedf8b505789b39dd42a874b3846e310ede76b4c825962bd0581c6ad",
+      "notch-readings.png": "9a080036427fdee59d62ab3d361cd4db176beeed2ae02fd80bd39a254ea3aef0"
+    }
+  }
+}
