@@ -1,12 +1,12 @@
 # Rust migration verification
 
-## 2026년 11월 30일 마이그레이션 현황
+## 2026년 12월 1일 마이그레이션 현황
 
 공개 기준은 데스크톱 v2.1.41(`14c332b3`)이다. 원격 백업 브랜치 `legacy/pre-rust-migration-v2.1.41`과 태그 `pre-rust-migration-v2.1.41-20261126`이 같은 커밋을 가리킨다. 개발·CI 대상은 `migration/full-rust`이며, 사용자가 최종 병합을 보류했다. 전체 이전과 검증은 진행 중이다. [기능별 비교 기준](BASELINE.md) · [아키텍처](ARCHITECTURE.md)
 
 | 범위 | 확인한 결과와 남은 항목 |
 |---|---|
-| macOS | 사용량 SQLite, 공급자 정렬, 노치, CLI, ZIP·DMG의 개별 검증이 있다. M5에서 공개판과 `120190ca`를 비교한 새 프로필 시작 시간은 251.22→251.47ms, 재시작은 276.87→262.08ms, 유휴 CPU는 0.675→0.238%였다. 전원 어댑터에서 측정했으며 배터리 지속 시간은 미측정이다. 로컬 Intel 실행은 Rosetta이고 네이티브 Intel 결과에는 해당 CI 리비전을 명시한다. [전체 앱 측정](verification/2026-11-30/macos-whole-app-120190ca.json) · [공급자 새로고침](verification/2026-11-30/macos-provider-refresh-order.json) |
+| macOS | 공개판과 `f0fc3120`을 같은 Mac에서 새 프로필로 다섯 쌍 실행했다. 첫 노치 표시 중앙값은 273.09→253.39ms, 같은 프로필 재실행은 283.70→274.49ms였다. 30초씩 세 쌍에서 유휴 CPU는 3.49→0.87%였다. 직전 측정에서는 방향이 반대였고 두 측정 모두 전원 어댑터를 사용했다. 공개판 소스와 후보의 노치·메뉴·설정 화면 14쌍 중 정지 화면 13쌍의 픽셀이 일치했다. 작업 중 화면의 108픽셀 차이는 회전 표시 안에 있었다. [실행·유휴 측정](verification/2026-12-01/macos-notch-hit-testing.json) · [직전 측정](verification/2026-12-01/macos-whole-app-c7edb083.json) · [화면 비교와 이미지](verification/2026-12-01/notch-and-menu-f0fc3120/comparison.json) |
 | Windows | x64·ARM64의 실제 CLI와 설치본, SQLite 이력, 대시보드와 트레이 메뉴를 비교했다. `3f9f6990`의 첫 메뉴 화면 표시는 조건별로 결과가 달랐다. 호스팅된 Windows 11 ARM64에서는 공개판·후보·독립 제어창 모두 알림 아이콘 등록에 실패했다. x64 네이티브 CI는 Windows Server 2025이고, 별도 Windows 11 x64 데스크톱은 미검증이다. [첫 화면·스캔·파일 핸들](verification/2026-11-30/windows-3f9f-tray-scan-publication.json) · [ARM64 셸](verification/2026-11-30/windows-070bc-shell-control.json) |
 | iPhone·Relay | iPhone 시뮬레이터에서 대시보드와 Live Activity를 비교했고 기기용 바이너리도 빌드했다. Relay는 로컬 workerd와 지속 SQLite로 요청·알람·복원을 확인했다. 실기기 배터리, 실제 APNs와 운영 서비스 검증은 남아 있다. [iPhone 데이터 수신](verification/2026-11-30/ios-snapshot-transport.json) · [Live Activity 그래픽](verification/2026-11-30/ios-shared-provider-artwork.json) · [Relay 알람과 저장 상태](verification/2026-11-30/relay-reading-freshness.json) |
 
@@ -14,7 +14,9 @@
 
 Windows에서는 공개판과 후보가 사용량 1,536건을 같은 화면에 표시했다. 30일 구간에서 막대를 선택한 뒤 창의 326,274픽셀을 비교해 x64와 ARM64 모두 차이가 없었다. x64는 실제 데스크톱에서도 일치했고 ARM64는 합성된 앱 창에서 확인했다. iPhone의 공급자 선택은 시뮬레이터 화면과 Relay에 저장한 요청 본문을 확인했다. [Windows 차트 화면 비교](verification/2026-11-30/windows-activity-period-buckets-native.json) · [Windows 사용량 복원·쓰기](verification/2026-11-30/windows-event-upsert-local.json) · [iPhone 공급자 선택](verification/2026-11-30/ios-preference-upload.json)
 
-제품 소스의 물리적 줄 수는 `c7edb083`에서 135,219줄이다. Rust는 32,034줄(23.690%), Swift는 49,958줄, C#은 47,211줄이다. 같은 범위에서 공개판은 총 88,673줄이었다. 이 집계에는 소스 내 테스트와 주석·빈 줄이 포함된다. 기능별 전환과 검증은 위 표의 실행 결과로 추적한다. [집계 범위와 버전별 수치](verification/2026-11-26/production-source-lines.json)
+Windows SQLite의 읽기 경로를 Apple Silicon에서 .NET과 SQLite로 비교했다. 공개판·직전판·후보 각각에서 복원 상태 816개, 반환 이벤트 63,101개, 오류 151건이 일치했다. Mac에서 iPhone으로 전송할 공급자 보고서는 세 시간대의 독립 검사에서 값과 표시 순서가 일치했고, 동률 세션의 순서는 공개판에서도 실행에 따라 달랐다. [Windows 읽기·롤백](verification/2026-12-01/windows-stored-event-read.json) · [Windows CLI의 큰 공급자 스냅샷](verification/2026-12-01/windows-cli-provider-stream.json) · [iPhone 보고서 전송·재시도](verification/2026-12-01/macos-mobile-provider-report.json)
+
+제품 소스의 물리적 줄 수는 `f0fc3120`에서 136,626줄이다. Rust는 32,866줄(24.055%), Swift는 50,156줄, C#은 47,531줄이다. 같은 범위에서 공개판은 총 88,673줄이었다. 이 집계에는 소스 내 테스트와 주석·빈 줄이 포함된다. 기능별 전환과 검증은 위 표의 실행 결과로 추적한다. [집계 범위와 버전별 수치](verification/2026-11-26/production-source-lines.json)
 
 ## First integrated candidate
 
