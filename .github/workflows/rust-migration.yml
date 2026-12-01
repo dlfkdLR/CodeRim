@@ -841,6 +841,8 @@ jobs:
           CODERIM_RUN_STRESS_TESTS: '1'
           CODERIM_ACCOUNT_CAPTURE_DIR: ${{ runner.temp }}/account-layout
         run: python3 Scripts/rust_migration/apple.py test
+      - name: Save source timestamps for incremental builds
+        run: python3 Scripts/ci_source_mtimes.py save
 
   macos-bundle:
     runs-on: macos-26
@@ -908,6 +910,9 @@ jobs:
             ${{ runner.temp }}/migration-packages/restart.json
             ${{ runner.temp }}/migration-packages/rename.json
           if-no-files-found: error
+
+      - name: Save source timestamps for incremental builds
+        run: python3 Scripts/ci_source_mtimes.py save
 
   windows-package:
     strategy:
