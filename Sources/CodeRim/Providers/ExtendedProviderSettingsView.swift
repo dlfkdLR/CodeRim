@@ -18,9 +18,23 @@ struct ExtendedProviderSettingsView: View {
 
     private var guide: ExtendedProviderGuide? { ExtendedProviderGuides.all[descriptor.id.rawValue] }
     private var localID: String { ExtendedProviderCatalog.localID(descriptor.id) }
+    #if CODERIM_RUST_ACCOUNTING
+    private var usesNamedAPISettings: Bool {
+        switch descriptor.id {
+        case .openrouter, .clawrouter, .deepgram, .sub2api: true
+        default: false
+        }
+    }
+
+    private var storedPluginKeyNames: [String] {
+        guard let primary = MigrationProviderAccess.api[descriptor.id.rawValue]?.key else { return [] }
+        return descriptor.id == .openrouter ? [primary, OpenRouterSettingsReader.managementAPIKeyEnvironmentKey] : [primary]
+    }
+    #endif
+
     private var hasCookies: Bool {
         #if CODERIM_RUST_ACCOUNTING
-        if descriptor.id == .openrouter { return false }
+        if usesNamedAPISettings { return false }
         #endif
         return descriptor.id != .stepfun && (descriptor.metadata.browserCookieOrder != nil || descriptor.fetchPlan.sourceModes.contains(.web))
     }
@@ -36,7 +50,7 @@ struct ExtendedProviderSettingsView: View {
     var body: some View {
         #if CODERIM_RUST_ACCOUNTING
         Group {
-            if descriptor.id == .openrouter {
+            if usesNamedAPISettings {
                 legacySettings
             } else if MigrationProviderAccess.api[descriptor.id.rawValue] != nil || [.copilot, .wayfinder, .alibabatokenplan].contains(descriptor.id) {
                 SettingsSection(title: "Connection settings") {
@@ -169,12 +183,12 @@ struct ExtendedProviderSettingsView: View {
                     DisclosureGroup("Additional provider settings") {
                         VStack(alignment: .leading, spacing: 10) {
                             #if CODERIM_RUST_ACCOUNTING
-                            if descriptor.id == .openrouter {
+                            if usesNamedAPISettings {
                                 // Some older profiles hold an independent key in the provider record.
                                 // Keep both slots editable when they coexist.
-                                ForEach([OpenRouterSettingsReader.envKey, OpenRouterSettingsReader.managementAPIKeyEnvironmentKey], id: \.self) { key in
+                                ForEach(storedPluginKeyNames, id: \.self) { key in
                                     if configuration.provider.pluginSecrets?[key] != nil {
-                                        let label = key == OpenRouterSettingsReader.envKey ? "Saved provider API key" : "Saved provider management API key"
+                                        let label = key == OpenRouterSettingsReader.managementAPIKeyEnvironmentKey ? "Saved provider management API key" : "Saved provider API key"
                                         SecureField(label, text: Binding(
                                             get: { configuration.provider.pluginSecrets?[key] ?? "" },
                                             set: { configuration.provider.pluginSecrets?[key] = configuration.environmentInput($0, for: key) }))

@@ -154,8 +154,16 @@ enum MigrationProviderAccess {
         if officialCLI(id) != nil { return [:] }
         let permitted = options[id.rawValue] ?? []
         var environment: [String: String] = [:]
-        for name in permitted {
-            if let value = savedOption(name, in: config), !value.isEmpty { environment[name] = value }
+        switch id {
+        case .clawrouter, .sub2api, .deepgram:
+            // The public readers project the typed endpoint or project over its named fallback.
+            let saved = config.environment.filter { permitted.contains($0.key) && !$0.value.isEmpty }
+            let projected = descriptor.credentials?.applyConfig(base: saved, config: config.provider) ?? saved
+            environment = projected.filter { permitted.contains($0.key) }
+        default:
+            for name in permitted {
+                if let value = savedOption(name, in: config), !value.isEmpty { environment[name] = value }
+            }
         }
         if id == .wayfinder { return environment }
         guard let mode = api[id.rawValue] else { return nil }
