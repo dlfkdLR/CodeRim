@@ -71,7 +71,22 @@ internal sealed partial class ProviderConnections
         if (key is null) return null;
         ScriptProviders.TryGetOwnedDefinition(id, out var script);
         var names = ScopeSettingNames(id, script);
-        return HashOwnedScope(id, key, names.Select(name => OwnedSetting(id, name)));
+        return HashOwnedScope(id, key, names.Select(name => ReadScopeSetting(id, name, script, key)));
+    }
+
+    private string? ReadScopeSetting(string id, string name, ScriptDefinition? script, string credential)
+    {
+        if (id == "clinepass" && name == "CLINE_API_KEY") return credential;
+        try { return OwnedSetting(id, name); }
+        catch (Exception error) when (script is not null && !script.Settings.Any(field => field.Key == name)
+            && error is System.IO.IOException or System.IO.InvalidDataException or UnauthorizedAccessException
+                or System.Security.Cryptography.CryptographicException)
+        {
+            // A damaged, unused historical field has no effect on this script's
+            // request. Keep its file intact. A field needed to select the key
+            // has already been read by OwnedCredential and its errors propagate.
+            return null;
+        }
     }
 
     private static IEnumerable<string> ScopeSettingNames(string id, ScriptDefinition? script) =>
@@ -81,6 +96,12 @@ internal sealed partial class ProviderConnections
 
     private static string HashOwnedScope(string id, string key, IEnumerable<string?> values) =>
         ScopeHash(JsonSerializer.Serialize(new { source = "coderim-owned-v1", id, key, settings = values.ToArray() }));
+
+    private static ProviderReading ChangedConnection(string id, RotationCapture capture)
+    {
+        capture.SourceChanged = true;
+        return new(id, ReadingState.Unavailable, [], Message: "The connection changed. Refresh the selected account.");
+    }
 
     private async Task<ProviderReading> FetchOwnedAsync(string id, AppSettings settings, RotationCapture? capture, CancellationToken token)
     {
@@ -111,6 +132,12 @@ internal sealed partial class ProviderConnections
             return new(id, ReadingState.Unsupported, [], Message: OwnedProviderAccess.Unavailable);
         var credential = OwnedCredential(id);
         if (id is "factory" or "groq" && credential is not null && !OwnedProviderAccess.IsPlainApiKey(credential)) credential = null;
+        if (credential is null && !OwnedProviderAccess.HasLocalEndpoint(id))
+        {
+            if (capture?.SourceScope is not null && ScriptProviders.TryGetOwnedDefinition(id, out _)) return ChangedConnection(id, capture);
+            return new(id, ReadingState.NeedsAuth, [], Message: id is "copilot" or "gemini"
+                ? "Sign in or supply your credential in CodeRim Settings." : "Enter an API key in CodeRim Settings.");
+        }
         string? Setting(string name) => name switch
         {
             "DEEPSEEK_USAGE_SOURCE" or "KIMI_USAGE_SOURCE" or "AMP_USAGE_SOURCE" or "ALIBABA_CODING_PLAN_SOURCE" or "MINIMAX_USAGE_SOURCE" => "api",
@@ -121,24 +148,20 @@ internal sealed partial class ProviderConnections
         {
             var keys = OwnedProviderAccess.CredentialKeys(id);
             var primary = script.PrimaryCredential(keys);
-            var names = ScopeSettingNames(id, script).ToArray();
-            var values = names.ToDictionary(name => name, name => OwnedSetting(id, name), StringComparer.Ordinal);
+            var scopeNames = capture is not null && credential is not null ? ScopeSettingNames(id, script).ToArray() : null;
+            var names = scopeNames ?? script.Settings.Select(field => field.Key)
+                .Where(name => name != primary && OwnedProviderAccess.IsConnectionSetting(name)).Distinct(StringComparer.Ordinal);
+            var values = names.ToDictionary(name => name,
+                name => scopeNames is null ? OwnedSetting(id, name) : ReadScopeSetting(id, name, script, credential!), StringComparer.Ordinal);
             // Bind the two activity pages, credits, key lookup and store owner
             // to the same values even if the user switches accounts mid-read.
-            if (capture is not null && capture.SourceScope != (credential is null ? null
-                : HashOwnedScope(id, credential, names.Select(name => values[name]))))
-            {
-                capture.SourceChanged = true;
-                return new(id, ReadingState.Unavailable, [], Message: "The connection changed. Refresh the selected account.");
-            }
-            if (credential is not null || OwnedProviderAccess.HasLocalEndpoint(id))
-                return await scripts.FetchOwnedAsync(id, name => name == primary ? credential
-                    : primary is null && keys.Contains(name, StringComparer.Ordinal) ? values.GetValueOrDefault(name) ?? credential
-                    : values.GetValueOrDefault(name), token).ConfigureAwait(false);
+            if (capture is not null && capture.SourceScope != (scopeNames is null ? null
+                : HashOwnedScope(id, credential!, scopeNames.Select(name => values[name]))))
+                return ChangedConnection(id, capture);
+            return await scripts.FetchOwnedAsync(id, name => name == primary ? credential
+                : primary is null && keys.Contains(name, StringComparer.Ordinal) ? values.GetValueOrDefault(name) ?? credential
+                : values.GetValueOrDefault(name), token).ConfigureAwait(false);
         }
-        if (credential is null && !OwnedProviderAccess.HasLocalEndpoint(id))
-            return new(id, ReadingState.NeedsAuth, [], Message: id is "copilot" or "gemini"
-                ? "Sign in or supply your credential in CodeRim Settings." : "Enter an API key in CodeRim Settings.");
         if (NativeProviders.Supported.Contains(id))
             return await native.FetchAsync(id, credential, Setting, token).ConfigureAwait(false);
         return await http.FetchAsync(id, credential, Setting, token).ConfigureAwait(false);
