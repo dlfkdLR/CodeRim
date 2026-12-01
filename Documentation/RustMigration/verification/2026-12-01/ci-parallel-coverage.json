@@ -1,0 +1,75 @@
+{
+  "baselineRun": "https://github.com/dlfkdLR/CodeRim/actions/runs/46591925355",
+  "initialParallelRun": "https://github.com/dlfkdLR/CodeRim/actions/runs/46599106704",
+  "olderGeneralCIParallelization": "e8d655f2",
+  "changes": [
+    "eb7a9b23",
+    "c471cd26",
+    "4a0bf1f4"
+  ],
+  "jobCount": {
+    "previous": 12,
+    "candidate": 19
+  },
+  "windowsX64BaselineSeconds": 2334,
+  "coverage": {
+    "before": "14663671",
+    "candidate": "bd1b5711",
+    "architecturePairs": [
+      {
+        "runner": "windows-2025",
+        "target": "x86_64-pc-windows-msvc",
+        "arch": "x64"
+      },
+      {
+        "runner": "windows-11-arm",
+        "target": "aarch64-pc-windows-msvc",
+        "arch": "arm64"
+      }
+    ],
+    "windowsStepCounts": [
+      92,
+      37,
+      27,
+      36
+    ],
+    "windowsOriginalProductAndArtifactStepsOnce": 88,
+    "duplicatedWindowsSetupPerAdditionalJob": [
+      "checkout",
+      "setup .NET",
+      "build native DLL",
+      "checkout fixed release oracle"
+    ],
+    "originalWindowsArtifacts": 36,
+    "estimatedWindowsSecondsFromPreviousX64Steps": {
+      "windows": 727,
+      "windows-storage": 793,
+      "windows-desktop": 907
+    },
+    "appleDriverOriginalArgvCount": 68,
+    "appleRunnerCommands": {
+      "usage": 40,
+      "storage": 29
+    },
+    "appleDefaultArgvMultisetExact": true,
+    "iOSOriginalSteps": 11,
+    "iOSNewCounts": [
+      4,
+      8
+    ],
+    "iOSSimulatorArchiveBuiltInSameJob": true,
+    "failureConditionsAndArtifactPolicies": "All Windows steps preserve original commands after YAML expansion. Four inter-command exits additionally propagate failures in three multi-command PowerShell comparisons. All step outcome references point to prior steps on the same runner. The strict tray check now occurs after regular desktop comparisons and remains fatal.",
+    "scope": "Local step and subprocess-argument audit, archived workflow durations only. Actual runner allocation, contention and end-to-end effect require hosted results."
+  },
+  "workflowArtifacts": 82,
+  "minimumSameJobWindowsOutputPaths": 53,
+  "peerSHA256": "aa9ba9472fa93d25d4ea09f28b500845e67b8aecf6890ebd77456be602629d06",
+  "purePowerShellFixture": {
+    "runs": 20,
+    "failedNativeCallsPerRole": 7,
+    "failureExitCode": 17
+  },
+  "ciFollowUp": "The initial parallel run allocated six independent Windows check suites across its two architectures. The split standard device job failed with E0463 on a clean runner. The candidate provisions its Rust target and checks both nm and grep exit codes. Existing macOS and Windows software release jobs and branch protection are separate.",
+  "formalDecision": "REJECT",
+  "performanceScope": "The archived 38m54s is hosted elapsed Windows x64 job time. Per-suite sums in coverage are projections. Candidate end-to-end and queue-inclusive timings require the complete hosted run."
+}
