@@ -31,8 +31,12 @@ internal sealed partial class DashboardWindow
             // The released form uses the plugin's order, titles and named keys.
             // GLM's former connection hint described an external login source.
             if (id == "glm") body.Children.Add(Ui.Text(ConnectionPlan(id).Note, 12));
-            AddScriptConnectionFields(id, script.Settings.Where(field => OwnedProviderAccess.IsConnectionSetting(field.Key)
-                && (field.Key == primary || !credentials.Contains(field.Key, StringComparer.Ordinal))));
+            foreach (var field in script.Settings)
+            {
+                if (OwnedProviderAccess.IsConnectionSetting(field.Key)
+                    && (field.Key == primary || !credentials.Contains(field.Key, StringComparer.Ordinal)))
+                    AddScriptConnectionField(id, field);
+            }
             if (id != "clinepass") AddEarlierScriptKey(id);
             return;
         }

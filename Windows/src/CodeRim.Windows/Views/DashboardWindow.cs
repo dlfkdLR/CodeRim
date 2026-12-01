@@ -601,14 +601,12 @@ internal sealed partial class DashboardWindow : Window
                 child.Margin = new Thickness(18, child.Margin.Top, 18, child.Margin.Bottom);
         UpdateProviderControlStates();
     }
-    private void AddScriptConnectionFields(string id, IEnumerable<ProviderSetting> fields)
+    private void AddScriptConnectionField(string id, ProviderSetting field)
     {
-        foreach (var field in fields)
-        {
-            var vaultKey = "setting:" + id + ":" + field.Key;
-            body.Children.Add(Ui.Text(field.Title + " · " + field.Key, 12));
-            if (field.Type == "secure") AddSecretField(vaultKey, id, "Save credential"); else AddSettingField(vaultKey, id);
-        }
+        var vaultKey = "setting:" + id + ":" + field.Key;
+        body.Children.Add(Ui.Text(field.Title + " · " + field.Key, 12));
+        if (field.Type == "secure") AddSecretField(vaultKey, id, "Save credential");
+        else AddSettingField(vaultKey, id);
     }
 
     private void AddLegacyConnection(string id)
@@ -619,7 +617,7 @@ internal sealed partial class DashboardWindow : Window
         if (id == "jetbrains") body.Children.Add(Ui.Text("Reads the latest AI Assistant quota from your JetBrains IDE settings. Enable AI Assistant and refresh its usage in the IDE."));
         else if (ScriptProviders.Catalog.TryGetValue(id, out var script))
         {
-            AddScriptConnectionFields(id, script.Settings);
+            foreach (var field in script.Settings) AddScriptConnectionField(id, field);
             if (script.CookieDomains.Length > 0)
             {
                 body.Children.Add(Ui.Text("Cookie header for " + string.Join(", ", script.CookieDomains), 12));
