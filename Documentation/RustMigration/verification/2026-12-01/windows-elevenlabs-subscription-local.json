@@ -1,0 +1,130 @@
+{
+  "integrated": "c377e7c3",
+  "source": "9ff525d0",
+  "public": "v2.1.41",
+  "entry": "ProviderConnections \u2192 HttpProviders.FetchAsync \u2192 GET /v1/user/subscription with the configured xi-api-key. Local tests supply a synthetic HTTP handler.",
+  "referenceSchema": "https://elevenlabs.io/docs/api-reference/user/subscription/get",
+  "rust": "Fixed-size credit projection for plain integer counts, positive limits and optional seconds. Extra invoice metadata is bounded to the managed JSON depth. Unsupported inputs go to the original parser with the same bytes.",
+  "localCasesPerRole": 2515,
+  "localRoles": [
+    "public",
+    "previous",
+    "candidate",
+    "mixed",
+    "absent"
+  ],
+  "mismatches": {
+    "public": [],
+    "previous": [],
+    "candidate": [],
+    "mixed": [],
+    "absent": []
+  },
+  "caseDistribution": "The 2515-case transport corpus deliberately overrepresents fallback, including malformed JSON, unusual numeric formats, timestamps above the seconds cutoff, HTTP errors and missing or mixed bridge versions.",
+  "localABI": {
+    "accepted": 189,
+    "declined": 2318
+  },
+  "independent": {
+    "transportModes": 6,
+    "casesPerMode": 649,
+    "abiCases": 755,
+    "accepted": 601,
+    "declined": 154,
+    "publicValidOnFallback": 74,
+    "sha256": "5eedde0abdcac1787be4c5cb4e26c2e6e4110d369ecab70decc97bc088e91ddb"
+  },
+  "localBenchmark": {
+    "minimal": {
+      "public": {
+        "size": 19816,
+        "ns": 2687.7
+      },
+      "previous": {
+        "size": 19744,
+        "ns": 2702.3
+      },
+      "candidate": {
+        "size": 19608,
+        "ns": 2226
+      },
+      "mixed": {
+        "size": 19744,
+        "ns": 2712.3
+      },
+      "absent": {
+        "size": 19744,
+        "ns": 2718.3
+      }
+    },
+    "subscription": {
+      "public": {
+        "size": 20168,
+        "ns": 3824
+      },
+      "previous": {
+        "size": 19816,
+        "ns": 3864
+      },
+      "candidate": {
+        "size": 19680,
+        "ns": 2580.3
+      },
+      "mixed": {
+        "size": 19816,
+        "ns": 3876.6
+      },
+      "absent": {
+        "size": 19816,
+        "ns": 3879.1
+      }
+    },
+    "large-invoice": {
+      "public": {
+        "size": 35192,
+        "ns": 5700.6
+      },
+      "previous": {
+        "size": 27328,
+        "ns": 5567.8
+      },
+      "candidate": {
+        "size": 27192,
+        "ns": 3843.9
+      },
+      "mixed": {
+        "size": 27328,
+        "ns": 5657.2
+      },
+      "absent": {
+        "size": 27328,
+        "ns": 5536.7
+      }
+    },
+    "fraction-fallback": {
+      "public": {
+        "size": 19856,
+        "ns": 2847.7
+      },
+      "previous": {
+        "size": 19744,
+        "ns": 2824.3
+      },
+      "candidate": {
+        "size": 19744,
+        "ns": 3079.1
+      },
+      "mixed": {
+        "size": 19744,
+        "ns": 2800
+      },
+      "absent": {
+        "size": 19744,
+        "ns": 2775.1
+      }
+    }
+  },
+  "benchmarkUnits": "ns and allocated managed bytes per actual FetchAsync, medians from seven rounds on Apple Silicon .NET 10. The response handler is local; no live HTTP or account.",
+  "peerObservation": "Ordinary subscription 4.53 to 3.11 microseconds. A decimal-number fallback that is valid in the public parser took 4.62 to 5.22 microseconds.",
+  "formalDecision": "INCONCLUSIVE"
+}
