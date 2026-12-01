@@ -10,14 +10,14 @@ namespace CodeRim.Windows.Views;
 internal static partial class NativeSmoke
 {
     // Hold this synthetic window steady with its dispatcher running while the probe takes a frame.
-    private static async Task OfferCompositorWindow(Window fixture, string directory)
+    private static async Task OfferCompositorWindow(Window fixture, string directory, bool raiseForCapture = false)
     {
         var prefix = Path.Combine(directory, "account-compositor");
         if (!File.Exists(prefix + ".request")) return;
         var handle = new WindowInteropHelper(fixture).Handle;
         if (handle == IntPtr.Zero || WindowProcess(handle, out var pid) == 0 || pid != Environment.ProcessId) return;
-        bool raise = !fixture.Topmost && RuntimeInformation.OSArchitecture == Architecture.Arm64 &&
-            Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true";
+        bool raise = !fixture.Topmost && Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true" &&
+            (raiseForCapture || RuntimeInformation.OSArchitecture == Architecture.Arm64);
         try
         {
             if (raise)

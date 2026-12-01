@@ -206,7 +206,7 @@ internal static partial class NativeSmoke
             Require(File.Exists(Path.Combine(target, "account-compositor.request")), "No compositor request for " + view);
             dashboard.Activate();
             await Idle();
-            await OfferCompositorWindow(dashboard, target);
+            await OfferCompositorWindow(dashboard, target, raiseForCapture: view == "session-detail-dense");
         }
     }
 }
