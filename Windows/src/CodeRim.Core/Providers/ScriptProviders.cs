@@ -314,7 +314,7 @@ public sealed partial class ScriptProviders : IDisposable
         var result = (fromScriptText ? value.Deserialize<ProviderCostUsage>(Options)
             : JsonSerializer.Deserialize<ProviderCostUsage>(value.GetRawText(), Options))
             ?? throw new InvalidDataException("Invalid provider activity.");
-        result.Validate();
+        result.ValidateDecoded();
         return result;
     }
 

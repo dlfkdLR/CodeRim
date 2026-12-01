@@ -17,20 +17,50 @@ public sealed record ProviderCostEntry(string Date, string? Model, long? InputTo
 public sealed record ProviderCostUsage(string Currency, int HistoryDays, string HistoryLabel,
     string? WindowEnd, IReadOnlyList<ProviderCostEntry> Entries, bool AllowCredits = false)
 {
-    public void Validate()
+    public void Validate() => Validate(decoded: false);
+
+    // The deserializer exclusively owns these freshly created entries. Public
+    // validation also accepts caller-defined or mutable collections.
+    internal void ValidateDecoded() => Validate(decoded: true);
+
+    private void Validate(bool decoded)
     {
         if (string.IsNullOrWhiteSpace(Currency) || Currency.Length > 16 || string.IsNullOrWhiteSpace(HistoryLabel)
             || HistoryLabel.Length > 256 || HistoryDays is < 1 or > 366 || Entries is null || Entries.Count > 10000
             || WindowEnd is { } end && !ValidDate(end))
             throw new InvalidDataException("Invalid provider activity.");
+        bool canonicalDates = false;
+#if CODERIM_RUST_ACCOUNTING
+        if (decoded && Entries is List<ProviderCostEntry> { Count: >= 16 } rows) canonicalDates = AllDatesCanonical(rows);
+#endif
         foreach (var row in Entries)
-            if (row is null || !ValidDate(row.Date) || row.Model?.Length > 1024
+            if (row is null || (!canonicalDates && !ValidDate(row.Date)) || row.Model?.Length > 1024
                 || row.InputTokens < 0 || row.OutputTokens < 0 || row.ReasoningTokens < 0 || row.Requests < 0
                 || row.Cost is { } cost && (!double.IsFinite(cost) || !AllowCredits && cost < 0)
                 || row.EstimatedCost is { } estimated && (!double.IsFinite(estimated) || !AllowCredits && estimated < 0)
                 || !AllowCredits && row.EstimatedCost > row.Cost)
                 throw new InvalidDataException("Invalid provider activity entry.");
     }
+#if CODERIM_RUST_ACCOUNTING
+    private static bool AllDatesCanonical(List<ProviderCostEntry> rows)
+    {
+        const int width = 10;
+        Span<char> batch = stackalloc char[width * Services.RustCostActivityTotals.BatchSize];
+        int filled = 0;
+        foreach (var entry in rows)
+        {
+            if (entry?.Date is not { Length: width } date) return false;
+            date.AsSpan().CopyTo(batch[filled..]);
+            filled += width;
+            if (filled == batch.Length)
+            {
+                if (!Services.RustCostActivityTotals.CanonicalDates(batch)) return false;
+                filled = 0;
+            }
+        }
+        return filled == 0 || Services.RustCostActivityTotals.CanonicalDates(batch[..filled]);
+    }
+#endif
     private static bool ValidDate(string value) => DateOnly.TryParseExact(value, "yyyy-MM-dd",
         CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
 }

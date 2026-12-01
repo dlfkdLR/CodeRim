@@ -32,6 +32,17 @@ internal static class RustCostActivityTotals
         CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
     private static extern unsafe void AddRaw(ref Totals totals, Row* rows, nuint length);
 
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [DllImport(RustAccountingLibrary.BridgeName, EntryPoint = "cr_windows_canonical_cost_dates",
+        CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+    private static extern unsafe int CanonicalDatesRaw(char* dates, nuint count);
+
+    internal static unsafe bool CanonicalDates(ReadOnlySpan<char> dates)
+    {
+        if (dates.Length > BatchSize * 10 || dates.Length % 10 != 0) throw new ArgumentOutOfRangeException(nameof(dates));
+        fixed (char* batch = dates) return CanonicalDatesRaw(batch, (nuint)(dates.Length / 10)) != 0;
+    }
+
     internal static unsafe void Add(ref Totals totals, ReadOnlySpan<Row> rows)
     {
         if (rows.Length > BatchSize) throw new ArgumentOutOfRangeException(nameof(rows));

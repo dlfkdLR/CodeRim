@@ -70,42 +70,10 @@ impl Stamp<'_> {
         })
     }
 }
-fn digits(bytes: &[u8], start: usize, count: usize) -> Option<i64> {
-    let part = bytes.get(start..start + count)?;
-    part.iter().all(u8::is_ascii_digit).then(|| {
-        part.iter()
-            .fold(0, |value, digit| value * 10 + i64::from(digit - b'0'))
-    })
-}
-
-/// Windows stores cost dates as DateOnly and timestamps as DateTimeOffset.
-/// Both use the proleptic Gregorian calendar from 0001-01-01.
-pub fn days_since_origin(bytes: &[u8]) -> Option<i64> {
-    if bytes.len() != 10 || bytes[4] != b'-' || bytes[7] != b'-' {
-        return None;
-    }
-    let year = digits(bytes, 0, 4)?;
-    let month = digits(bytes, 5, 2)?;
-    let day = digits(bytes, 8, 2)?;
-    if year == 0 || !(1..=12).contains(&month) {
-        return None;
-    }
-    let mut month_days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-    if year % 4 == 0 && (year % 100 != 0 || year % 400 == 0) {
-        month_days[1] = 29;
-    }
-    if !(1..=month_days[month as usize - 1]).contains(&day) {
-        return None;
-    }
-    let prior = year - 1;
-    Some(
-        365 * prior + prior / 4 - prior / 100
-            + prior / 400
-            + month_days[..month as usize - 1].iter().sum::<i64>()
-            + day
-            - 1,
-    )
-}
+#[path = "../../windows_calendar.rs"]
+mod calendar;
+pub(crate) use calendar::days_since_origin;
+use calendar::digits;
 
 fn offset_minutes(zone: &[u8]) -> Option<i32> {
     let sign = match zone.first()? {

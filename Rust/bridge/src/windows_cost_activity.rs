@@ -66,3 +66,26 @@ pub unsafe extern "C" fn cr_windows_add_cost_activity(
         }
     }
 }
+
+#[path = "../../windows_calendar.rs"]
+mod calendar;
+
+/// # Safety
+/// `dates` must point to `length` contiguous, initialized ten-unit UTF-16 dates
+/// and remain readable until return. The bridge retains no reference to them.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cr_windows_canonical_cost_dates(
+    dates: *const [u16; 10],
+    length: usize,
+) -> i32 {
+    if dates.is_null() || length > 64 {
+        return 0;
+    }
+    // SAFETY: the caller supplies a stack batch of length × 10 UTF-16 units.
+    let dates = unsafe { core::slice::from_raw_parts(dates, length) };
+    i32::from(
+        dates
+            .iter()
+            .all(|date| calendar::days_since_origin(date).is_some()),
+    )
+}
