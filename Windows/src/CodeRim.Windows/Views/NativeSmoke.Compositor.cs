@@ -33,8 +33,14 @@ internal static partial class NativeSmoke
         }
         finally
         {
-            if (raise) fixture.Topmost = false;
-            File.Delete(prefix + ".ready");
+            try
+            {
+                if (raise) fixture.Topmost = false;
+            }
+            finally
+            {
+                File.Delete(prefix + ".ready");
+            }
         }
     }
 }
