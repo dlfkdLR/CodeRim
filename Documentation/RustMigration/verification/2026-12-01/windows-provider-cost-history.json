@@ -1,0 +1,337 @@
+{
+  "component": "Windows provider account cost history, complete mapping and normal script fetch",
+  "public": "ea7a29c58ee7ab51228ed79880820f51192e8ebe",
+  "previous": "4d32a92bdb17e0acdceb6bddad76bc58469fdf5e",
+  "reviewed": "01554fa9a5a904f3f7a4ced4391f2eab4173a101",
+  "integrated": "c164272203b3d049d3a728255c8e89b021d64f14",
+  "regressionTests": "24e07b02c82bb8a77bf9db02a876c6e6c5745214",
+  "implementation": "The Windows mapper validates the complete provider model before adding any windows. From 16 entries the release Rust bridge computes two nullable money totals and four nullable counters in input order, in stack batches of at most 64 rows. The existing presenter applies the original culture, names and validation order. A script result already parsed from UTF-16 can be deserialized from its UTF-8 JsonElement. The public Map still validates arbitrary caller-supplied bytes as before.",
+  "host": "Apple Silicon macOS, .NET product assemblies with local Rust dynamic library. Issued synthetic OpenRouter API and management keys to the built-in provider through an in-memory HTTP handler. No real provider service used.",
+  "differential": {
+    "fourBuilds": [
+      "public source",
+      "previous migration",
+      "Rust candidate",
+      "candidate managed fallback"
+    ],
+    "directCasesPerLocale": {
+      "en-US": 174,
+      "ko-KR": 174,
+      "de-DE": 174,
+      "ar-EG": 174
+    },
+    "differences": 0,
+    "independent": {
+      "callsPerBuild": {
+        "public": 726,
+        "previous": 726,
+        "candidate": 726,
+        "managed": 726
+      },
+      "mapOutputs": 716,
+      "officialFetchInputs": 10,
+      "requestsPerOfficialFetch": 4,
+      "differences": [],
+      "returnedMapOutcomes": {
+        "success": 438,
+        "System.IO.InvalidDataException": 142,
+        "System.Text.Json.JsonException": 72,
+        "System.OverflowException": 56,
+        "System.InvalidOperationException": 8
+      },
+      "rawABIRows": 210762,
+      "validABICalls": 6474,
+      "guardCalls": 25896
+    },
+    "retainedXunitCases": 6,
+    "integratedReleaseXunitCases": 6
+  },
+  "performance": {
+    "method": "Seven warm interleaved median observations per configuration following three warm-up rounds. Complete source-typed script mapping or actual Jint provider Fetch with a local four-request response fixture. Time is microseconds per operation and allocations are managed bytes. Dashboard, native Windows CPU scheduling and network transit are outside these measurements.",
+    "medians": {
+      "mapScript-0": {
+        "public": {
+          "elapsedUs": 4.469333333333333,
+          "cpuUs": 4.406666666666666,
+          "bytes": 2336
+        },
+        "previous": {
+          "elapsedUs": 2.7253333333333334,
+          "cpuUs": 2.7333333333333334,
+          "bytes": 2336
+        },
+        "candidate": {
+          "elapsedUs": 3.829,
+          "cpuUs": 3.84,
+          "bytes": 2112
+        },
+        "managed": {
+          "elapsedUs": 3.624666666666667,
+          "cpuUs": 3.6333333333333333,
+          "bytes": 2112
+        }
+      },
+      "mapScript-1": {
+        "public": {
+          "elapsedUs": 6.824333333333334,
+          "cpuUs": 6.806666666666667,
+          "bytes": 4168
+        },
+        "previous": {
+          "elapsedUs": 4.745,
+          "cpuUs": 4.753333333333333,
+          "bytes": 4168
+        },
+        "candidate": {
+          "elapsedUs": 6.373666666666666,
+          "cpuUs": 6.366666666666666,
+          "bytes": 3664
+        },
+        "managed": {
+          "elapsedUs": 5.897666666666667,
+          "cpuUs": 5.906666666666666,
+          "bytes": 3664
+        }
+      },
+      "mapScript-15": {
+        "public": {
+          "elapsedUs": 15.565666666666665,
+          "cpuUs": 15.373333333333333,
+          "bytes": 16000
+        },
+        "previous": {
+          "elapsedUs": 39.115,
+          "cpuUs": 39.99666666666667,
+          "bytes": 16072
+        },
+        "candidate": {
+          "elapsedUs": 34.00633333333333,
+          "cpuUs": 33.48,
+          "bytes": 11376
+        },
+        "managed": {
+          "elapsedUs": 34.318,
+          "cpuUs": 35.05,
+          "bytes": 11376
+        }
+      },
+      "mapScript-16": {
+        "public": {
+          "elapsedUs": 14.427333333333333,
+          "cpuUs": 14.54,
+          "bytes": 16656
+        },
+        "previous": {
+          "elapsedUs": 17.800666666666665,
+          "cpuUs": 24.653333333333332,
+          "bytes": 16728
+        },
+        "candidate": {
+          "elapsedUs": 11.515,
+          "cpuUs": 12.243333333333334,
+          "bytes": 9696
+        },
+        "managed": {
+          "elapsedUs": 20.115666666666666,
+          "cpuUs": 21.436666666666667,
+          "bytes": 11744
+        }
+      },
+      "mapScript-64": {
+        "public": {
+          "elapsedUs": 33.35320197044335,
+          "cpuUs": 33.16748768472906,
+          "bytes": 52112
+        },
+        "previous": {
+          "elapsedUs": 36.97192118226601,
+          "cpuUs": 38.88669950738916,
+          "bytes": 52112
+        },
+        "candidate": {
+          "elapsedUs": 32.76847290640394,
+          "cpuUs": 32.66502463054187,
+          "bytes": 29000
+        },
+        "managed": {
+          "elapsedUs": 36.54187192118226,
+          "cpuUs": 36.31527093596059,
+          "bytes": 32776
+        }
+      },
+      "mapScript-256": {
+        "public": {
+          "elapsedUs": 128.374,
+          "cpuUs": 127.7,
+          "bytes": 193832
+        },
+        "previous": {
+          "elapsedUs": 127.74600000000001,
+          "cpuUs": 127.26,
+          "bytes": 193832
+        },
+        "candidate": {
+          "elapsedUs": 118.536,
+          "cpuUs": 118.42,
+          "bytes": 105928
+        },
+        "managed": {
+          "elapsedUs": 124.31,
+          "cpuUs": 125.02,
+          "bytes": 116888
+        }
+      },
+      "mapScript-1024": {
+        "public": {
+          "elapsedUs": 754.7666666666668,
+          "cpuUs": 827,
+          "bytes": 761101
+        },
+        "previous": {
+          "elapsedUs": 783.1666666666666,
+          "cpuUs": 750.8333333333334,
+          "bytes": 761061
+        },
+        "candidate": {
+          "elapsedUs": 912.65,
+          "cpuUs": 740.3333333333334,
+          "bytes": 413472
+        },
+        "managed": {
+          "elapsedUs": 639.3333333333334,
+          "cpuUs": 598.5,
+          "bytes": 453200
+        }
+      },
+      "mapScript-10000": {
+        "public": {
+          "elapsedUs": 11562.1,
+          "cpuUs": 9744.5,
+          "bytes": 7488512
+        },
+        "previous": {
+          "elapsedUs": 8960.55,
+          "cpuUs": 8426.5,
+          "bytes": 7488512
+        },
+        "candidate": {
+          "elapsedUs": 8657.35,
+          "cpuUs": 7248,
+          "bytes": 4109400
+        },
+        "managed": {
+          "elapsedUs": 6747.5,
+          "cpuUs": 6566.5,
+          "bytes": 4485320
+        }
+      },
+      "fetch-1": {
+        "public": {
+          "elapsedUs": 4441,
+          "cpuUs": 4589.5,
+          "bytes": 1238428
+        },
+        "previous": {
+          "elapsedUs": 3991.7,
+          "cpuUs": 3997,
+          "bytes": 1238468
+        },
+        "candidate": {
+          "elapsedUs": 4371.7,
+          "cpuUs": 4372,
+          "bytes": 1237988
+        },
+        "managed": {
+          "elapsedUs": 4713.4,
+          "cpuUs": 4710.5,
+          "bytes": 1237924
+        }
+      },
+      "fetch-16": {
+        "public": {
+          "elapsedUs": 4049.95,
+          "cpuUs": 4687,
+          "bytes": 1410508
+        },
+        "previous": {
+          "elapsedUs": 9014.9,
+          "cpuUs": 9062,
+          "bytes": 1410548
+        },
+        "candidate": {
+          "elapsedUs": 4420.65,
+          "cpuUs": 4756,
+          "bytes": 1403692
+        },
+        "managed": {
+          "elapsedUs": 8788.5,
+          "cpuUs": 7986,
+          "bytes": 1405852
+        }
+      },
+      "fetch-128": {
+        "public": {
+          "elapsedUs": 6688.25,
+          "cpuUs": 6956,
+          "bytes": 2753240
+        },
+        "previous": {
+          "elapsedUs": 9611.75,
+          "cpuUs": 11442,
+          "bytes": 2755120
+        },
+        "candidate": {
+          "elapsedUs": 6788.25,
+          "cpuUs": 6799.5,
+          "bytes": 2709408
+        },
+        "managed": {
+          "elapsedUs": 6397.9,
+          "cpuUs": 6432,
+          "bytes": 2716556
+        }
+      },
+      "fetch-512": {
+        "public": {
+          "elapsedUs": 8969.2,
+          "cpuUs": 9406,
+          "bytes": 7327580
+        },
+        "previous": {
+          "elapsedUs": 12567.75,
+          "cpuUs": 22223,
+          "bytes": 7351176
+        },
+        "candidate": {
+          "elapsedUs": 8886.65,
+          "cpuUs": 10838,
+          "bytes": 7155940
+        },
+        "managed": {
+          "elapsedUs": 9596.85,
+          "cpuUs": 10702.5,
+          "bytes": 7182628
+        }
+      }
+    },
+    "interpretation": "10,000-row mapping allocated 7,488,512 bytes in the public source and 4,109,400 in the candidate. Its median wall time was 11,562 to 8,657 microseconds. The managed candidate was faster on that input (6,748 microseconds) and allocated 4,485,320 bytes. At 1,024 rows the Rust wall median was slower than public and previous while its process CPU was lower. At 512 fetch rows wall time was close to public and CPU rose from 9,406 to 10,838 microseconds. No overall Windows speedup is inferred from this Mac."
+  },
+  "evidenceSha256": {
+    "differential.json": "103c539faf0f720cff716fec80c063001b71f3419feb1a15848acaf401f4ddbe",
+    "release-cost.json": "cf903bfc5ce0c1b15881732ea0feb86743feb9d69b010a0472f967ceb5a415d7",
+    "peer-cost.json": "86f818c1c5c18d68780b1dcd4e204d3b81f833ec5a07f0be455de83b57cf0566",
+    "native.patch": "848acfc26765a12f4edb10669b6e058cb8adf50f09c93b2b9dac0669fd29f663",
+    "integrated-xunit.log": "729119d5a1c03b62d7fc2072a22632b01e80d8c106b11290f128b29b4c5936e0",
+    "rust-tests.log": "0115ba30adf51219d1547bdc0f8f00c463917ff810bbf4e24006301af9caa77c",
+    "clippy.log": "f431f43f5a1ada356e6710271ca72df98d907f284059061cb06c3facb0a0a83a"
+  },
+  "formalGate": {
+    "decision": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "nativeWindows": "The migration workflow runs the retained xUnit tests on native x64 and ARM64. Verification in the above measurements was on Darwin arm64."
+}
