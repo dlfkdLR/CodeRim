@@ -117,6 +117,17 @@
     ]
   },
   {
+    "provider": "clinepass",
+    "sha256": "b70dd47f48459624e047ee518068e8051c3deb7d3e0b309d2257f559e16adca8",
+    "settings": [
+      {
+        "key": "CLINE_API_KEY",
+        "title": "API key",
+        "type": "secure"
+      }
+    ]
+  },
+  {
     "provider": "synthetic",
     "sha256": "89715f5d075f086dc35a87f11d50f9bc618339f4eca48939a25f7643a4be2021",
     "settings": [

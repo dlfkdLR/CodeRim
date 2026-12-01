@@ -17,6 +17,8 @@ public sealed partial class ScriptProviders
     }
     private static readonly Lazy<bool> PinnedQuotaPrelude = new(() =>
         SourceMatches("provider-plugin-prelude", "CF7EA68EE1BB0EB6C3423D455F15331C1FF04426B81E19C9EE74DD3A1E2E299D"));
+    private static readonly FixedQuota ClinePassQuota = new("CLINE_API_KEY", "https://api.cline.bot/api/v1/users/me/plan/usage-limits",
+        new(() => SourceMatches("clinepass", "B70DD47F48459624E047EE518068E8051C3DEB7D3E0B309D2257F559E16ADCA8")));
     private static readonly FixedQuota CrofQuota = new("CROF_API_KEY", "https://crof.ai/usage_api/",
         new(() => SourceMatches("crof", "B6F2651716D467ECD6C4C0C49D4B198E039DD4C53DBF8DCBC9100B54AA59532B")));
     private static readonly FixedQuota VeniceBalance = new("VENICE_API_KEY", "https://api.venice.ai/api/v1/billing/balance",
@@ -26,7 +28,14 @@ public sealed partial class ScriptProviders
 
     private static FixedQuota? PinnedQuota(string id)
     {
-        var quota = id switch { "venice" => VeniceBalance, "synthetic" => SyntheticQuota, "crof" => CrofQuota, _ => null };
+        var quota = id switch
+        {
+            "clinepass" => ClinePassQuota,
+            "crof" => CrofQuota,
+            "synthetic" => SyntheticQuota,
+            "venice" => VeniceBalance,
+            _ => null
+        };
         return quota is not null && !quota.UseBundledScript && quota.SourceMatches.Value && PinnedQuotaPrelude.Value ? quota : null;
     }
 
@@ -109,7 +118,7 @@ public sealed partial class ScriptProviders
         }
         else
         {
-            using var snapshot = RustSyntheticQuota.Project(body);
+            using var snapshot = quota == ClinePassQuota ? RustClinePassQuota.Project(body) : RustSyntheticQuota.Project(body);
             if (snapshot is not null)
             {
                 try { return MapProjection(definition.Id, snapshot.RootElement, definition, SyntheticReset); }

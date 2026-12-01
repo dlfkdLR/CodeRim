@@ -20,6 +20,7 @@ public static class OwnedProviderAccess
     public static IReadOnlyList<string> CredentialKeys(string id)
     {
         if (id is "ollama-local" or "wayfinder" or "codex" or "claude") return [];
+        if (id == "clinepass") return ["CLINE_API_KEY"];
         if (id == "copilot") return ["GH_TOKEN", "GITHUB_TOKEN"];
         if (id == "gemini") return ["ANTIGRAVITY_OAUTH_CREDENTIALS_JSON"];
         if (id == "grok") return [];
