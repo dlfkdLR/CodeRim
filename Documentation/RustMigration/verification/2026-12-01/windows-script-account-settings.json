@@ -93,5 +93,13 @@
     "fault": "INCONCLUSIVE",
     "lookup": "INCONCLUSIVE",
     "catalog-null": "INCONCLUSIVE"
+  },
+  "integratedWindows": {
+    "commit": "05915987070bbd9b39f77b02ff044028e4d9476e",
+    "evidence": "windows-account-and-packaging-native.json",
+    "platforms": [
+      "x64",
+      "arm64"
+    ]
   }
 }

@@ -1,0 +1,187 @@
+{
+  "commit": "05915987070bbd9b39f77b02ff044028e4d9476e",
+  "workflow": "https://github.com/dlfkdLR/CodeRim/actions/runs/46572396381",
+  "scope": "Real package installation and UI smoke on GitHub-hosted Windows x64 and ARM64, using isolated profiles and synthetic credentials, synthetic account/device HTTP, and the public v2.1.41 MSI. This receipt measures the package and account jobs.",
+  "platforms": {
+    "x64": {
+      "artifacts": {
+        "windows-x64-owned-accounts": {
+          "id": 15450963276,
+          "archiveDigest": "sha256:65fb0b79fb88cec3144c4196b9cea6a30e089041274ad1ef77d5af3f347b5eed"
+        },
+        "windows-x64-migration-installation": {
+          "id": 15451731509,
+          "archiveDigest": "sha256:c3241e72989a68160b9fc1ebb5390497d5bddf93798b4d2c06b57cad27183f51"
+        }
+      },
+      "reportSHA256": {
+        "account": "a990b2baa587350cee19347a956b1950756e260794c4852bf3017fd3cd0e331e",
+        "installedHook": "fffc21203d2c4af4b7d3d1626d597ec15d784d988503debb8aa442660b4a37ef",
+        "msi": "9660ccd32e1d7ee246526910d7bfb3e7230e11ae0d1e48ffe0b80b3b0726fe9a",
+        "fixtureLifecycle": "d5a111de215a91535f4dbdcdf5dcd80c0d2b7348f038fd72fb438dcc7a509e66",
+        "msix": "b0c2cec9c4adc8d2cc48fc5ea8c6d978d54b80b6063f248c5fadc034b7f0bfb9",
+        "installedSettings": "9dcf04def52578f64a688aec448f5893a2d49b4f981bfd3eb932e23287073331",
+        "msixSettings": "9dcf04def52578f64a688aec448f5893a2d49b4f981bfd3eb932e23287073331"
+      },
+      "accounts": {
+        "rid": "win-x64",
+        "providers": 70,
+        "historicalLabelPreserved": true,
+        "missingSentRequests": 0,
+        "officialDevice": true,
+        "vaultRestored": true,
+        "apiKey": true,
+        "veniceBalance": "DIEM 2.63 / 8.00 epoch allocation",
+        "veniceDisconnected": true,
+        "syntheticWeeklyPercent": 25,
+        "syntheticDisconnected": true,
+        "clinePassFiveHourPercent": 34.125,
+        "clinePassDisconnected": true,
+        "crofPrimaryAndAlias": true,
+        "staleStoreScopeRejected": true,
+        "scopedManagementRequests": 2,
+        "httpRequests": 13
+      },
+      "msiSteps": [
+        "published-installed-and-profile-read",
+        "failed-upgrade-restored-public-registration-binaries-and-profile",
+        "upgraded-candidate-loaded-preserved-profile",
+        "direct-downgrade-refused-with-data-intact",
+        "published-msi-reinstalled-and-profile-read",
+        "published-uninstalled-and-data-preserved"
+      ],
+      "msixChecks": [
+        "installs-per-user-without-administrator",
+        "cli-aliases-registered",
+        "both-cli-aliases-run-cli",
+        "cli-regressions-through-alias",
+        "packaged-native-ui-smoke",
+        "uninstall-removes-app-and-aliases"
+      ],
+      "bothInstalledSettings": {
+        "openRouterFields": [
+          "Management API key",
+          "API URL",
+          "HTTP referer",
+          "Client title"
+        ],
+        "clinePassReleasedKeyReplacedAndRemoved": true,
+        "independentVeniceKeys": true,
+        "blankRejected": true,
+        "previousKeyPreserved": true,
+        "failedReplacementPreservesDraft": true,
+        "failedRemovalPreservesState": true,
+        "replacedKeyReopened": true,
+        "removedKeyReopened": true,
+        "abandonedDraftPreservedKey": true,
+        "savedSettingsReopened": true,
+        "removedSettingsReopened": true
+      },
+      "cliFragmentedComparisons": 6,
+      "cliCommands": 130,
+      "loadedModuleCounts": {
+        "loadedWindowsModules": 25,
+        "oracleLoadedWindowsModules": 23,
+        "frameworkDependentControlModules": 44
+      },
+      "separateRuntimeLibraries": {
+        "loadedWindowsModules": [],
+        "oracleLoadedWindowsModules": [],
+        "frameworkDependentControlModules": [
+          "coreclr.dll",
+          "hostfxr.dll"
+        ]
+      }
+    },
+    "arm64": {
+      "artifacts": {
+        "windows-arm64-owned-accounts": {
+          "id": 15450344607,
+          "archiveDigest": "sha256:fb16fcf8ff2065e0a4cee528416655999b7019d47c334c31c836269382cb9aa8"
+        },
+        "windows-arm64-migration-installation": {
+          "id": 15452326180,
+          "archiveDigest": "sha256:b3d25c1340d6b9493fe93e92b21d8255e3dd93c8ff1cb5a789ba8e0da5524e9e"
+        }
+      },
+      "reportSHA256": {
+        "account": "5fc2615693fc01f54fcb8beab1ef9117136cd4ad61c074833c9ab48ef9a2c7dd",
+        "installedHook": "ae04971fe8b7ce93a626bce4e730f68a16b9621a2ac84c36ba2ad15ae6a13bc2",
+        "msi": "7c67f45d0a29faef71f86600724d72b75b8cb925b4ea6eb6d8f66bc5cc3e70a1",
+        "fixtureLifecycle": "55fe444ab0b5bfc25f24c3c6e825a567a3fb7c65714e57e00fa87439ddfede9d",
+        "msix": "b0c2cec9c4adc8d2cc48fc5ea8c6d978d54b80b6063f248c5fadc034b7f0bfb9",
+        "installedSettings": "9dcf04def52578f64a688aec448f5893a2d49b4f981bfd3eb932e23287073331",
+        "msixSettings": "9dcf04def52578f64a688aec448f5893a2d49b4f981bfd3eb932e23287073331"
+      },
+      "accounts": {
+        "rid": "win-arm64",
+        "providers": 70,
+        "historicalLabelPreserved": true,
+        "missingSentRequests": 0,
+        "officialDevice": true,
+        "vaultRestored": true,
+        "apiKey": true,
+        "veniceBalance": "DIEM 2.63 / 8.00 epoch allocation",
+        "veniceDisconnected": true,
+        "syntheticWeeklyPercent": 25,
+        "syntheticDisconnected": true,
+        "clinePassFiveHourPercent": 34.125,
+        "clinePassDisconnected": true,
+        "crofPrimaryAndAlias": true,
+        "staleStoreScopeRejected": true,
+        "scopedManagementRequests": 2,
+        "httpRequests": 13
+      },
+      "msiSteps": [
+        "published-installed-and-profile-read",
+        "failed-upgrade-restored-public-registration-binaries-and-profile",
+        "upgraded-candidate-loaded-preserved-profile",
+        "direct-downgrade-refused-with-data-intact",
+        "published-msi-reinstalled-and-profile-read",
+        "published-uninstalled-and-data-preserved"
+      ],
+      "msixChecks": [
+        "installs-per-user-without-administrator",
+        "cli-aliases-registered",
+        "both-cli-aliases-run-cli",
+        "cli-regressions-through-alias",
+        "packaged-native-ui-smoke",
+        "uninstall-removes-app-and-aliases"
+      ],
+      "bothInstalledSettings": {
+        "openRouterFields": [
+          "Management API key",
+          "API URL",
+          "HTTP referer",
+          "Client title"
+        ],
+        "clinePassReleasedKeyReplacedAndRemoved": true,
+        "independentVeniceKeys": true,
+        "blankRejected": true,
+        "previousKeyPreserved": true,
+        "failedReplacementPreservesDraft": true,
+        "failedRemovalPreservesState": true,
+        "replacedKeyReopened": true,
+        "removedKeyReopened": true,
+        "abandonedDraftPreservedKey": true,
+        "savedSettingsReopened": true,
+        "removedSettingsReopened": true
+      },
+      "cliFragmentedComparisons": 6,
+      "cliCommands": 130,
+      "loadedModuleCounts": {
+        "loadedWindowsModules": 24,
+        "oracleLoadedWindowsModules": 22,
+        "frameworkDependentControlModules": 42
+      },
+      "separateRuntimeLibraries": {
+        "loadedWindowsModules": [],
+        "oracleLoadedWindowsModules": [],
+        "frameworkDependentControlModules": [
+          "coreclr.dll",
+          "hostfxr.dll"
+        ]
+      }
+    }
+  }
+}

@@ -34,6 +34,8 @@ Windows ClinePass의 공식 키와 5시간·주간·월간 사용량 창을 복�
 
 Windows 계정 설정에서 이전 후보가 잘못된 위치에 쓰던 공급자 11개의 API 키를 공개판과 같은 저장 항목에 연결했다. 이전 후보의 별도 키 삭제는 확인한 값에만 적용된다. OpenRouter 관리 키가 조회 도중 A→B→A로 바뀌는 12개 경우에 두 페이지가 모두 A에 속했고, 조회 시작 전 계정이 달라진 24개 경우에는 요청과 게시가 모두 0회였다. 별도 계정의 캐시 복원 100회는 모두 거부됐다. [설정·동시 변경·롤백 검증](verification/2026-12-01/windows-script-account-settings.json)
 
+후속 커밋 `05915987`의 Windows x64·ARM64에서 각각 공개 MSI 설치부터 실패 복구·업데이트·공개판 재설치·제거까지 여섯 단계를 통과했다. 두 CPU의 MSI·MSIX 설정 화면에서 키 저장과 삭제, 잠금 실패 후 초안 보존을 확인했다. 각 CPU에서 70개 공급자와 합성 HTTP 13건을 실행했다. 계정이 바뀐 조회는 전송 전에 중단됐다. 모듈 검사에서는 별도 .NET 대조군에서만 `coreclr.dll`이 관측됐다. [설치·키 보존·CLI 모듈 실측](verification/2026-12-01/windows-account-and-packaging-native.json)
+
 Windows x64·ARM64에서 각각 ClinePass 195개, Crof 203개, Synthetic 106개의 입력을 공개판과 비교했다. 현재 라이브러리와 구형 라이브러리 모두 결과가 같았다. Venice는 아키텍처별 103개 요청을 비교했고, 구형 라이브러리에서 대용량 입력 6개의 상태를 별도로 기록했다. ClinePass 반복 조회 중앙값은 x64에서 4.62→0.118ms, ARM64에서 3.65→0.120ms였다. [아키텍처별 요청·결과·측정값](verification/2026-12-01/windows-official-quota-versions-native.json)
 
 Windows MSI 검사에서 공개 단일 파일 CLI에 별도 CLR 모듈이 보일 것으로 가정한 단언이 두 아키텍처에서 실패했다. 실제 열거한 모듈은 x64 23개, ARM64 22개였다. 공개판의 목록을 그대로 기록하고 .NET 런타임 탐지는 별도 프레임워크 종속 실행 파일로 검증하도록 수정했다. [기존 CI 실패 지점과 대조 프로그램 검증](verification/2026-12-01/windows-hook-module-inspection.json) · [전체 12개 작업 결과](verification/2026-12-01/faed0c17-hosted-jobs.json)
