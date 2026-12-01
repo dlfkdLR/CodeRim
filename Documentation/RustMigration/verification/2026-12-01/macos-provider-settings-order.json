@@ -415,5 +415,20 @@
     "Apple Silicon display and Mac x86_64 through Rosetta; no physical Intel, full installed app, account service, external changes or remote CI. Data/elapsed strings and actual account-store refresh are supplied by synthetic side-effect-free collaborators, preserving the table row-builder predicates and selection/status logic.",
     "Full Rust Release dylib independently bound only on arm64. Both ISAs separately built and tested the exact frozen Rust file and C header. The SwiftUI glyph drawing uses one identical release implementation in all three hosts.",
     "Formal project-side test checks remain INCONCLUSIVE: No repository command. These independent functional and UI observations are separate. Only controlled mounted redraw timings, no OS-account data, network, peak memory or idle-energy measurement."
-  ]
+  ],
+  "integratedReleaseBundle": {
+    "sourceHead": "cb836119",
+    "mainExecutableSHA256": "0fdf64f76df72a3a846477c3e7aaeb2df6c96720bf52db7bb59842aa7d4cb9fc",
+    "slices": [
+      "x86_64",
+      "arm64"
+    ],
+    "adHocDeepStrictVerification": true,
+    "componentChecks": [
+      "384 stdin documents and seven argument/destination cases per ISA",
+      "246 Swift/Rust process comparisons",
+      "116 offline CLI cases with 70 providers"
+    ],
+    "logSHA256": "f3d7b58d8a335be4c3ab86bc634cc088d0222f7a12f4290b30cb4e708174705e"
+  }
 }
