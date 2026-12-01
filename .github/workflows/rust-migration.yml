@@ -85,6 +85,7 @@ jobs:
       - name: Replay local SQLite relay and retained desktop snapshot
         run: node --test MobileRelay/test/*.test.mjs
       - name: Verify the standard iPhone build links the registration encoder and provider artwork
+        shell: bash
         run: |
           rustup target add aarch64-apple-ios
           xcodebuild build -project iOS/CodeRimMobile.xcodeproj -scheme CodeRimMobile \
