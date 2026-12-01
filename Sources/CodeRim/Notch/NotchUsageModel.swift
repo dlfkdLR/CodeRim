@@ -275,7 +275,9 @@ struct ProviderSnapshot: Identifiable, Equatable {
         case "copilot": return "Connect GitHub in CodeRim Settings to read Copilot usage"
         case "ollama": return "Enter an Ollama API key in Settings ▸ Notch, or export OLLAMA_API_KEY"
         case "ollama-local": return "Start Ollama to monitor your local models"
-        default: return "Open this provider in CodeRim Settings to connect"
+        case "cursor", "gemini", "glm", "grok", "opencode", "commandcode", "wayfinder":
+            return "Open this provider in CodeRim Settings to connect"
+        default: return "Sign in to \(displayName) to read your usage"
         }
         #else
         switch id {

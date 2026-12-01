@@ -107,6 +107,11 @@ enum MigrationProviderAccess {
                                  note: "Approve the code with GitHub to connect this account to CodeRim."))
         default:
             guard api[descriptor.id.rawValue] != nil || descriptor.id == .ollama else { return .guidance(unavailable) }
+            let modes = descriptor.fetchPlan.sourceModes
+            if modes.contains(.api), modes.isSubset(of: [.auto, .api]), descriptor.metadata.browserCookieOrder == nil {
+                return ExtendedProviderCatalog.apiKeySettingsRoute(displayName: name,
+                    summary: ExtendedProviderGuides.all[descriptor.id.rawValue]?.summary ?? "")
+            }
             return .guided(.init(name: name, action: .settings,
                                  note: "Enter your \(name) API key in CodeRim Settings to read usage."))
         }

@@ -51,6 +51,11 @@ enum ExtendedProviderCatalog {
 }
 
 extension ExtendedProviderCatalog {
+    static func apiKeySettingsRoute(displayName: String, summary: String) -> SignInRoute {
+        .guided(.init(name: displayName, action: .settings,
+            note: "Paste your \(displayName) API key in its settings. " + summary))
+    }
+
     /// How adding this provider gets the user signed in, from what the provider reads:
     /// a website session opens its login page, an API key opens its settings, and a
     /// tool with a login command runs it. Anything else keeps its written guidance.
@@ -80,8 +85,7 @@ extension ExtendedProviderCatalog {
                 importsBrowserSession: true))
         }
         if modes.contains(.api), !modes.contains(.web), !modes.contains(.oauth), !modes.contains(.cli) {
-            return .guided(.init(name: displayName, action: .settings,
-                note: "Paste your \(displayName) API key in its settings. " + summary))
+            return apiKeySettingsRoute(displayName: displayName, summary: summary)
         }
         if modes.contains(.api), let page {
             return .guided(.init(name: displayName, action: .browser(page),
