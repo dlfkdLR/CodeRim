@@ -1,0 +1,104 @@
+{
+  "head": "3672f9dfc1e172653394b8916f1f9e2e6132b329",
+  "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/46586673433",
+  "result": "failure",
+  "jobs": [
+    {
+      "name": "macos-tests",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "windows (windows-11-arm, aarch64-pc-windows-msvc, arm64)",
+      "result": "failure",
+      "failedSteps": [
+        "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+      ]
+    },
+    {
+      "name": "macos-storage-menu (macos-26-intel, x86_64)",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "cargo",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "windows (windows-2025, x86_64-pc-windows-msvc, x64)",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "mobile-contracts",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "windows-package (windows-11-arm, arm64, aarch64-pc-windows-msvc)",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "macos (macos-26-intel, x86_64)",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "macos-bundle",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "macos (macos-26, arm64)",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "windows-package (windows-2025, x64, x86_64-pc-windows-msvc)",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "macos-storage-menu (macos-26, arm64)",
+      "result": "success",
+      "failedSteps": []
+    }
+  ],
+  "windowsArmTray": {
+    "stage": "after-history-rust-4",
+    "error": "Explorer registration, unregistered control ID or removal failed. See shell control and session observations.",
+    "artifactSha256": "9331ee745a8319d80d052a642baf02e7fac4b7b44acfdf9e270742eedec8087e",
+    "observationsSha256": "8757a10bc1fa28002e3d507812e3fa4af148cdab08f86856dd41440696cd2151",
+    "observations": {
+      "public": {
+        "samples": 5,
+        "registered": 0,
+        "standaloneHiddenControlAdded": 0,
+        "standaloneVisibleControlAdded": 0,
+        "foregroundAfterActivation": [
+          "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App"
+        ],
+        "taskbarObservations": 5,
+        "shellResults": [
+          -2147467259
+        ]
+      },
+      "rust": {
+        "samples": 5,
+        "registered": 0,
+        "standaloneHiddenControlAdded": 0,
+        "standaloneVisibleControlAdded": 0,
+        "foregroundAfterActivation": [
+          "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App"
+        ],
+        "taskbarObservations": 5,
+        "shellResults": [
+          -2147467259
+        ]
+      }
+    }
+  },
+  "scope": "The macOS Intel and Apple Silicon jobs, the Windows x64 native job, and both Windows installer jobs completed. The hosted Windows 11 ARM64 Explorer tray registration check failed for the reference, candidate and independent visible and hidden controls."
+}
