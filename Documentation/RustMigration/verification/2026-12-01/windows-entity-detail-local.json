@@ -1,0 +1,203 @@
+{
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "candidate": "65e8dc038564e8a6a1325be5f17c0b0d7725a7de",
+  "productCommit": "1d3cf01c",
+  "scope": "Windows project and session detail view. A temporary native summary supplies token totals, range cost and model rows at the same points as the original WPF rendering method. Pricing and model errors leave earlier elements visible as before. Unsupported sizes and missing optional exports use the original paths.",
+  "sourceComparison": {
+    "fullDetailSignatures": 50,
+    "otherModelSignatures": 179,
+    "otherAccountingRows": 1481,
+    "macosHostedCrossBuild": "Both net10.0-windows WPF assemblies and both instrumented screenshot hosts compiled on Apple Silicon. The source screen comparison adds a 513-event session with an unpriced model and checks displayed row and total before capture.",
+    "visibleErrorStages": {
+      "costOff": "models/ArgumentNullException/Value cannot be null. (Parameter 'key')",
+      "costOn": "cost/ArgumentNullException/Value cannot be null. (Parameter 'key')"
+    }
+  },
+  "directPeer": {
+    "scope": "Release managed product binaries + real Darwin arm64 Rust library, local synthetic events; no remote operations, private data, Windows desktop UI or CI in this review. No code changes or merge by reviewer.",
+    "functional": {
+      "combinedStates": 850,
+      "modelRowsPerVersion": 454078,
+      "exceptionStates": 64,
+      "matches": 850,
+      "mixed": {
+        "normal": {
+          "recordCount": 56,
+          "matches": 56,
+          "callsFor512Rows16Models": {
+            "512/16/False": {
+              "previous": null,
+              "staged": null
+            },
+            "512/16/True": {
+              "previous": null,
+              "staged": null
+            }
+          }
+        },
+        "absent": {
+          "recordCount": 56,
+          "matches": 56,
+          "callsFor512Rows16Models": {
+            "512/16/False": {
+              "previous": null,
+              "staged": null
+            },
+            "512/16/True": {
+              "previous": null,
+              "staged": null
+            }
+          }
+        },
+        "m1": {
+          "recordCount": 56,
+          "matches": 56,
+          "callsFor512Rows16Models": {
+            "512/16/False": {
+              "previous": [
+                8,
+                0,
+                0
+              ],
+              "staged": [
+                8,
+                0,
+                0
+              ]
+            },
+            "512/16/True": {
+              "previous": [
+                0,
+                0,
+                0
+              ],
+              "staged": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        "m3": {
+          "recordCount": 56,
+          "matches": 56,
+          "callsFor512Rows16Models": {
+            "512/16/False": {
+              "previous": [
+                0,
+                4,
+                0
+              ],
+              "staged": [
+                0,
+                4,
+                0
+              ]
+            },
+            "512/16/True": {
+              "previous": [
+                0,
+                8,
+                0
+              ],
+              "staged": [
+                0,
+                8,
+                0
+              ]
+            }
+          }
+        },
+        "m7": {
+          "recordCount": 56,
+          "matches": 56,
+          "callsFor512Rows16Models": {
+            "512/16/False": {
+              "previous": [
+                0,
+                4,
+                0
+              ],
+              "staged": [
+                0,
+                0,
+                4
+              ]
+            },
+            "512/16/True": {
+              "previous": [
+                0,
+                8,
+                0
+              ],
+              "staged": [
+                0,
+                0,
+                4
+              ]
+            }
+          }
+        }
+      },
+      "rejectedTimeline": {
+        "scenarios": 56,
+        "previousFailures": 0,
+        "eagerFailures": 32,
+        "stagedFailures": 0,
+        "statusKind": "Local ABI forwarding shim returns 0 only for Timeline; all other requested functions forward to the real product DLL. This exercises recovery on an artificial rejection; stock ABI on valid inputs did not reject."
+      },
+      "lease": {
+        "states": 63,
+        "findings": "Two concurrently live handles, then source array wholly replaced: original totals/costs/rows remain intact, including arrays and excluded names returned before disposal. Disposing first twice leaves second live. Estimate() and ModelRows() after disposal throw ObjectDisposedException while captured Total remains available. Actual pooled table consumed through normal public API; unsupported concurrent operations on the SAME handle not tested."
+      }
+    },
+    "ui": "Peer executed both actual WPF source methods through synthetic control receivers; no Windows compositor. All 6 modes ×1152 cases have the same attached control tree, exceptions and navigation as the prior/public baseline. Prior 24 pricing-only, 144 row-only and 168 simultaneous-fault order differences per mode are repaired. A prepared object, when created, was released once through the UI scope during fault unwinding. See separately bound ui-staged.json.",
+    "costOn512Rows19Models": {
+      "priorMicroseconds": 27.3,
+      "candidateMicroseconds": 15.6,
+      "priorAllocatedBytes": 8168,
+      "candidateAllocatedBytes": 5480
+    },
+    "costOff512Rows19Models": {
+      "priorMicroseconds": 15.0,
+      "candidateMicroseconds": 12.9,
+      "priorAllocatedBytes": 4144,
+      "candidateAllocatedBytes": 4184
+    },
+    "largeCostOff": {
+      "30000": {
+        "previous": 8688000,
+        "staged": 8056750
+      },
+      "90000": {
+        "previous": 28584917,
+        "staged": 22564750
+      }
+    },
+    "measurementNotes": "Core wall nanoseconds and managed bytes per call. 3 fresh processes × 7 calls per shape; long cost-off follow-up uses 7 fresh processes × 13 timed calls. For eligible cost-off queries, the deferred object adds 40 bytes vs the initial pre-feature shape. After release of a 90k-model history and full GC, managed delta remains ~2.205MB across versions. On this host the repeated cost-off 90k shape measured 28.58ms previous vs 22.56ms staged. Results apply only to these synthetic histories. Source UI/projection is independent evidence; these timings are not WPF frame times."
+  },
+  "formal": {
+    "packet": {
+      "digest": "6b2427cf41147142483d03d6cae515ae26f5947b28604fb92401e89a7507ad7b",
+      "run_id": "run-cb2a6ed2c64944908db57aa6b9028cec",
+      "packet_id": "packet-10fbbeae5e8b4f5880da3597bac7810e"
+    },
+    "decision": "INCONCLUSIVE",
+    "missingEvidence": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "evidenceSha256": {
+    "peer/independent.json": "5a16c1d0ecd78c0c04a5e23c7bec1454f61d9c7793cec58e444ce3b939c59084",
+    "peer/staged/independent.json": "d2f13aaafedfdbab06076a09f1dd16b75fc0387099a1354f6ca6f65f917e2581",
+    "peer/ui-staged.json": "5d3069f97e387dbc31348b99a27347bc2c783fbe17a7c6dc6787d6733dd1debd",
+    "peer/staged/bench.json": "8c4297c7b09f7165140fa4754223e7a2c709f77a2dbc1d6be1812e4e5a0bd8dd",
+    "comparison.json": "69781223cf3fb2e1f531386adac4f999da362a5c551a26c540c8ada0108971c9",
+    "staged-wpf.log": "ff1916551b3b1dfd2955ce704cb10d8408059b8af73f4e85c2fc041285e92026",
+    "source-windows-builds.log": "1abf4207e06275e81252716e608bc052c521910e1314706c08b989f044651a12"
+  },
+  "verificationBoundary": "Mounted WPF and desktop capture on Windows are tracked by their subsequent CI run. The independent UI comparisons here used the actual view method with substitute controls."
+}
