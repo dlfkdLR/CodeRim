@@ -816,7 +816,7 @@ extension MobileLifecycleTests {
 }
 
 private actor RestoredDeviceRelay: MobileRelayServing {
-    enum Scenario { case upgrade, rollback, legacyOverlap }
+    enum Scenario { case upgrade, rollback, legacyOverlap, legacyUnique }
     nonisolated let endpoint = URL(string: "https://relay.example.com")!
     private(set) var requests: [String] = []
     private(set) var bodies: [[String: String]] = []
@@ -824,7 +824,8 @@ private actor RestoredDeviceRelay: MobileRelayServing {
     private var rolledBack = false
     private var removed = false
     private let scenario: Scenario
-    init(_ scenario: Scenario) { self.scenario = scenario }
+    private let pcID: String
+    init(_ scenario: Scenario, pcID: String = "pc") { self.scenario = scenario; self.pcID = pcID }
 
     func get<Response: Decodable & Sendable>(_ path: String, token: String) throws -> Response {
         reads += 1
@@ -832,7 +833,7 @@ private actor RestoredDeviceRelay: MobileRelayServing {
         let overlap = scenario == .legacyOverlap || (scenario == .upgrade && !versioned)
         let mac = MobileDevice(id: overlap ? "pc" : "mac", name: "Mac", platform: "macOS", online: false, lastSeen: 0,
                                removalVersion: versioned ? "selected-mac" : nil)
-        let pc = MobileDevice(id: "pc", name: "PC", platform: "windows", online: false, lastSeen: 0,
+        let pc = MobileDevice(id: pcID, name: "PC", platform: "windows", online: false, lastSeen: 0,
                               removalVersion: versioned ? "selected-pc" : nil)
         let state = MobileActivityState(connection: "offline", updatedAt: 0, staleAt: 0, providers: [], sessions: [],
                                         additionalSessionCount: 0, workingCount: 0, waitingCount: 0, unavailableCount: 0)
@@ -877,6 +878,20 @@ extension MobileLifecycleTests {
         XCTAssertEqual(bodies, [["deviceID": "pc", "removalVersion": "selected-pc"]])
         XCTAssertEqual(model.devices.map(\.id), ["mac"])
         XCTAssertNil(model.errorMessage)
+    }
+
+    func testLegacyDisconnectRequiresOneLiteralPathSegment() async throws {
+        for id in ["", ".", "..", "two parts", "folder/child", "é", "50%", "name?", "name#"] {
+            let relay = RestoredDeviceRelay(.legacyUnique, pcID: id)
+            let model = MobileAppModel(credentials: MemoryCredentials(credential()), makeClient: { _ in relay })
+            await model.restore()
+            let selection = try XCTUnwrap(model.devices.last)
+            await model.removeDevice(selection)
+            let writes = await relay.requests
+            XCTAssertTrue(writes.isEmpty, "Unexpected legacy request for \(id)")
+            XCTAssertEqual(model.errorMessage, "Update the relay before disconnecting this computer.")
+            XCTAssertEqual(model.devices.count, 2)
+        }
     }
 
     func testRollbackRequiresExplicitReselectionBeforeLegacyDisconnect() async throws {
