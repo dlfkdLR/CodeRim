@@ -5,6 +5,23 @@ let islandGreen = Color(red: 0, green: 1, blue: 136 / 255)
 /// A readable green for text and small marks on light backgrounds.
 let onlineGreen = Color(.systemGreen)
 
+private struct SettingsDeviceItem: Identifiable {
+    struct ID: Hashable { let deviceID: String; let occurrence: Int }
+    let id: ID
+    let device: MobileDevice
+
+    static func rows(_ devices: [MobileDevice]) -> [Self] {
+        // Older relays can return the same restored ID for two different rows.
+        // Preserve the normal device identity across reorders and distinguish overlaps.
+        var occurrences: [String: Int] = [:]
+        return devices.map { device in
+            let occurrence = occurrences[device.id, default: 0]
+            occurrences[device.id] = occurrence + 1
+            return Self(id: ID(deviceID: device.id, occurrence: occurrence), device: device)
+        }
+    }
+}
+
 /// Computers, Island display and the connection itself, one tap away from the dashboard.
 struct MobileSettingsView: View {
     @ObservedObject var model: MobileAppModel
@@ -39,7 +56,8 @@ struct MobileSettingsView: View {
                     }
                     .accessibilityIdentifier("settings-computer-picker")
                 }
-                ForEach(model.devices) { device in
+                ForEach(SettingsDeviceItem.rows(model.devices)) { item in
+                    let device = item.device
                     HStack(spacing: 8) {
                         DeviceRow(device: device).frame(maxWidth: .infinity, alignment: .leading)
                         // The same action as the swipe, where a person can see it.
@@ -140,7 +158,8 @@ struct MobileDevicePicker: View {
     var body: some View {
         List {
             Section {
-                ForEach(model.devices) { device in
+                ForEach(SettingsDeviceItem.rows(model.devices)) { item in
+                    let device = item.device
                     Button {
                         selectingID = device.id
                         Task {
