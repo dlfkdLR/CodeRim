@@ -59,6 +59,16 @@ elif args.provider == "synthetic":
 else:
     cases, large_outcomes = venice_cases()
 
+# The host's JSON parser also counts containers inside fields the projection ignores.
+ordinary = json.loads(cases[0]["Body"])
+for levels in (62, 63, 64, 65):
+    for kind in ("array", "object", "mixed"):
+        unused = 'text containing [brackets], {braces} and "quotes"'
+        for index in range(levels):
+            unused = [unused] if kind == "array" or (kind == "mixed" and index % 2) else {"nested": unused}
+        cases.append({"Body": json.dumps(ordinary | {"unused": unused})})
+
+
 def run(program, selection):
     content = "".join(json.dumps(row) + "\n" for row in selection).encode()
     data = subprocess.check_output(program, input=content, timeout=120).splitlines()
