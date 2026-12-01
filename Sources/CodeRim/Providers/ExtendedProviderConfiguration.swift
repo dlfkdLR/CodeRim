@@ -16,14 +16,35 @@ struct ExtendedProviderConfiguration: Codable, Sendable {
         settings(environment: [:])?.moonshot?.region ?? MoonshotSettingsReader.region(environment: environment)
     }
 
+    /// Apply the pinned credential adapter and request reader to a copy. Supplying the
+    /// same region on both sides lets us compare key material independent of its owner.
+    private func effectiveMoonshotKey(_ raw: String?) -> String? {
+        guard let raw else { return nil }
+        var probe = provider
+        probe.apiKey = raw
+        probe.apiKeyRegion = MoonshotRegion.international.rawValue
+        let credentials = ProviderDescriptorRegistry.descriptor(for: .moonshot).credentials
+        let scoped = credentials?.applyConfig(base: [:], config: probe) ?? [:]
+        return MoonshotSettingsReader.apiKey(for: .international, environment: scoped)
+    }
+
     var hasUnboundMoonshotKey: Bool {
-        provider.id.firstPartyProvider == .moonshot && provider.sanitizedAPIKey != nil && provider.sanitizedAPIKeyRegion == nil
+        provider.id.firstPartyProvider == .moonshot && provider.sanitizedAPIKeyRegion == nil
+            && effectiveMoonshotKey(provider.apiKey) != nil
+    }
+
+    func moonshotKeyMatches(_ previousKey: String?) -> Bool {
+        switch (effectiveMoonshotKey(provider.apiKey), effectiveMoonshotKey(previousKey)) {
+        case let (current?, previous?): current.utf8.elementsEqual(previous.utf8)
+        case (nil, nil): true
+        default: false
+        }
     }
 
     mutating func bindEditedMoonshotKey(previousKey: String?, confirmingRegion: Bool) {
         guard provider.id.firstPartyProvider == .moonshot else { return }
-        if provider.apiKey != previousKey {
-            provider.apiKeyRegion = provider.sanitizedAPIKey == nil ? nil : moonshotRegion.rawValue
+        if !moonshotKeyMatches(previousKey) {
+            provider.apiKeyRegion = effectiveMoonshotKey(provider.apiKey) == nil ? nil : moonshotRegion.rawValue
         } else if confirmingRegion && hasUnboundMoonshotKey {
             provider.apiKeyRegion = moonshotRegion.rawValue
         }

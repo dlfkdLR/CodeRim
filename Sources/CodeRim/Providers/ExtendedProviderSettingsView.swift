@@ -195,7 +195,7 @@ struct ExtendedProviderSettingsView: View {
                     TextField(descriptor.id == .stepfun ? "Username" : "Region", text: field(\.region))
                 }
                 #if CODERIM_RUST_ACCOUNTING
-                if configuration.hasUnboundMoonshotKey && configuration.provider.apiKey == loadedMoonshotKey {
+                if configuration.hasUnboundMoonshotKey && configuration.moonshotKeyMatches(loadedMoonshotKey) {
                     Button("Connect saved key to " + configuration.moonshotRegion.displayName) {
                         save(confirmMoonshotRegion: true)
                     }

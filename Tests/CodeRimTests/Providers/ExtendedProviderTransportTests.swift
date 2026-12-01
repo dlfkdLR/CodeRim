@@ -123,6 +123,23 @@ final class ExtendedProviderTransportTests: XCTestCase {
         XCTAssertNil(stored.provider.apiKeyRegion)
     }
 
+    func testEquivalentMoonshotKeyEditsKeepTheOriginalRegion() {
+        for originalRegion in [nil, "international"] as [String?] {
+            var config = ExtendedProviderConfiguration(providerID: .moonshot)
+            config.provider.region = "china"
+            config.provider.apiKeyRegion = originalRegion
+            config.provider.apiKey = "retained"
+            let original = "'retained'"
+            XCTAssertTrue(config.moonshotKeyMatches(original))
+            config.bindEditedMoonshotKey(previousKey: original, confirmingRegion: false)
+            XCTAssertEqual(config.provider.apiKeyRegion, originalRegion)
+            XCTAssertNil(MigrationProviderAccess.environment(for: config, descriptor: ProviderDescriptorRegistry.descriptor(for: .moonshot)))
+            XCTAssertEqual(config.hasUnboundMoonshotKey, originalRegion == nil)
+            config.bindEditedMoonshotKey(previousKey: original, confirmingRegion: true)
+            XCTAssertEqual(config.provider.apiKeyRegion, originalRegion ?? "china")
+        }
+    }
+
     func testRestoredCrofKeysSelectTheAccountWhoseCreditsAreDisplayed() async throws {
         let descriptor = ProviderDescriptorRegistry.descriptor(for: .crof)
         var config = ExtendedProviderConfiguration(providerID: .crof)
