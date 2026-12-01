@@ -20,6 +20,39 @@ RELEASE = "14c332b30fd35cd266b40a4f9384b4b065b63707"
 END = 1793530800.0
 ENV = {**os.environ, "SWIFT_DETERMINISTIC_HASHING": "1"}
 
+def usage_core(work, flags, sources):
+    def compile_module(directory):
+        inputs = []
+        for name, content in sources.items():
+            path = directory / name
+            path.write_text(content)
+            inputs.append(path)
+        subprocess.run([*flags, "-parse-as-library", "-emit-library", "-emit-module", "-module-name", "CodeRimUsageCore",
+                        "-emit-module-path", directory / "CodeRimUsageCore.swiftmodule", "-static", *inputs,
+                        "-o", directory / "libCodeRimUsageCore.a"], check=True)
+
+    cache = os.environ.get("CODERIM_STORAGE_MODULE_CACHE")
+    if not cache:
+        compile_module(work)
+        return work
+
+    # The parent owns a fresh private directory for this suite invocation. A driver
+    # can share the library only if its staged source, target and compiler inputs match.
+    toolchain = [shutil.which(flags[0]), *(os.environ.get(name) for name in
+                 ("DEVELOPER_DIR", "SDKROOT", "TOOLCHAINS", "MACOSX_DEPLOYMENT_TARGET"))]
+    key = hashlib.sha256(json.dumps([flags, toolchain, sources], ensure_ascii=False).encode()).hexdigest()
+    destination = Path(cache) / key
+    if not destination.is_dir():
+        with tempfile.TemporaryDirectory(dir=cache) as staging:
+            compile_module(Path(staging))
+            try:
+                os.rename(staging, destination)
+            except OSError:
+                if not destination.is_dir():
+                    raise
+    return destination
+
+
 def build(work, arch, archive=None, revision=None, driver=None, additional_sources=()):
     work.mkdir()
     def source(name):
@@ -32,10 +65,10 @@ def build(work, arch, archive=None, revision=None, driver=None, additional_sourc
         return path
     flags = ["swiftc", "-swift-version", "6", "-target", arch+"-apple-macos14.0", "-O", "-whole-module-optimization",
              "-warnings-as-errors", "-package-name", "CodeRim"]
-    core = [stage("Sources/CodeRimUsageCore/"+name+".swift") for name in ("TokenUsage","UsageSnapshot","UsageEvent",
-            "CodexTokenObservation","UsageNormalizer","UsagePeriodBounds","AggregationService")]
-    subprocess.run([*flags, "-parse-as-library", "-emit-library", "-emit-module", "-module-name", "CodeRimUsageCore",
-                    "-emit-module-path", work/"CodeRimUsageCore.swiftmodule", "-static", *core, "-o", work/"libCodeRimUsageCore.a"], check=True)
+    names = ("TokenUsage", "UsageSnapshot", "UsageEvent", "CodexTokenObservation", "UsageNormalizer",
+             "UsagePeriodBounds", "AggregationService")
+    core = usage_core(work, flags, {name + ".swift": source("Sources/CodeRimUsageCore/" + name + ".swift")
+                                    for name in names})
     # SQLiteDatabase exposes this value type from the collector. Pull the exact declaration
     # without starting a watcher or bringing any account integrations into the driver.
     collector = source("Sources/CodeRim/Sources/CodexUsageCollector.swift")
@@ -59,7 +92,7 @@ def build(work, arch, archive=None, revision=None, driver=None, additional_sourc
         if revision is None:
             extra += ["-D", "PROJECT_ANALYTICS_PROBE"]
     exe = work/"driver"
-    subprocess.run([*flags, "-I",work, "-I",ROOT/"Sources/CSQLite", "-L",work, "-lCodeRimUsageCore", stats,*host,
+    subprocess.run([*flags, "-I",core, "-I",ROOT/"Sources/CSQLite", "-L",core, "-lCodeRimUsageCore", stats,*host,
                     driver or HERE/"main.swift", *extra, "-o",exe], check=True)
     return exe
 

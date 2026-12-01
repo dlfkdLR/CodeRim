@@ -188,7 +188,10 @@ def compare_usage(work, archive):
     subprocess.run(["python3", Path(__file__).parent / "widget-history/check.py", "--archive", widget], check=True)
 
 
-def compare_storage(archive):
+def compare_storage(work, archive):
+    module_cache = work / "storage-modules"
+    module_cache.mkdir(mode=0o700)
+    environment = {**os.environ, "CODERIM_STORAGE_MODULE_CACHE": str(module_cache)}
     for suite in (
         "storage-identity-contract", "macos-session-groups", "macos-thread-catalog",
         "analytics-db-contract", "notch-family-totals", "sqlite-import-policy", "analytics-catalog-join",
@@ -198,17 +201,17 @@ def compare_storage(archive):
         "claude-tail-activity", "claude-monitor-poll", "session-completion", "usage-refresh",
     ):
         subprocess.run(["python3", Path(__file__).parent / suite / "check.py",
-                        "--archive", archive], check=True)
+                        "--archive", archive], env=environment, check=True)
 
     subprocess.run(["python3", Path(__file__).parent / "source-read-snapshot/check.py",
-                    "--archive", archive, "--arch", platform.machine()], check=True)
+                    "--archive", archive, "--arch", platform.machine()], env=environment, check=True)
     subprocess.run(["python3", Path(__file__).parent / "usage-snapshot-read/check.py",
-                    "--archive", archive, "--arch", platform.machine()], check=True)
+                    "--archive", archive, "--arch", platform.machine()], env=environment, check=True)
     subprocess.run(["python3", Path(__file__).parent / "cli-link-install/check.py",
-                    "--archive", archive, "--arch", platform.machine()], check=True)
+                    "--archive", archive, "--arch", platform.machine()], env=environment, check=True)
     subprocess.run(["python3", Path(__file__).parent / "claude-tail-activity/compare-projections.py",
-                    "--archive", archive, "--arch", platform.machine()], check=True)
-    subprocess.run(["python3", Path(__file__).parent / "companion-providers/check.py", "--archive", archive], check=True)
+                    "--archive", archive, "--arch", platform.machine()], env=environment, check=True)
+    subprocess.run(["python3", Path(__file__).parent / "companion-providers/check.py", "--archive", archive], env=environment, check=True)
 
 
 def compare_hosts(work, suite="all"):
@@ -216,7 +219,7 @@ def compare_hosts(work, suite="all"):
     if suite in ("all", "usage"):
         compare_usage(work, archive)
     if suite in ("all", "storage"):
-        compare_storage(archive)
+        compare_storage(work, archive)
 
 
 def test_product():
