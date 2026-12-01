@@ -23,7 +23,7 @@ VIEWS = (
     *CONNECTION_VIEWS,
     "min-dark-general", "min-dark-usage", "min-dark-providers", "min-dark-notch",
     "min-light-general", "min-light-usage", "min-light-providers", "min-light-notch",
-    "analytics-selected", "session-detail",
+    "analytics-selected", "session-detail", "session-detail-dense",
     "windows-analytics-project-list-end", "windows-analytics-session-list-end", "windows-analytics-session-list-wide",
     "windows-analytics-task-titles", "windows-analytics-project-titles",
     DENSE_TIMELINE,

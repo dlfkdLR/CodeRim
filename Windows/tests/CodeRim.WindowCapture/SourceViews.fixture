@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Automation;
@@ -117,6 +118,33 @@ internal static partial class NativeSmoke
                 && Descendants<Button>(dashboard).Any(x => AutomationProperties.GetAutomationId(x).StartsWith("usage.subagent.", StringComparison.Ordinal)),
                 "The session detail must show its synthetic attachment and child session.");
             await Offer("session-detail");
+
+            using (var publication = new AnalyticsPublicationFixture(store, "codex"))
+            {
+                var originals = store.Events["codex"];
+                var parent = originals.Single(row => row.SessionId == "preview-session");
+                var through = store.AnalyticsSources["codex"].Through;
+                try
+                {
+                    const int count = 512;
+                    var extraUsage = new TokenUsage(2, 0, 1, 0);
+                    long extraTokens = count * extraUsage.TotalTokens;
+                    var added = Enumerable.Range(0, count).Select(i => parent with {
+                        EventKey = "dense-detail-" + i, Model = "fixture-model", Usage = extraUsage
+                    });
+                    store.Events["codex"] = [.. originals, .. added];
+                    store.RecordLocalAnalyticsRead("codex", through);
+                    Descendants<UsagePane>(dashboard).Single().Update();
+                    await Idle();
+                    var header = Descendants<FrameworkElement>(dashboard).Single(x => AutomationProperties.GetAutomationId(x) == "usage.entity.header");
+                    var model = Descendants<FrameworkElement>(dashboard).Single(x => AutomationProperties.GetAutomationId(x) == "usage.entity.model.fixture-model");
+                    Require(Descendants<TextBlock>(header).Any(x => x.Text == (parent.Usage.TotalTokens + extraTokens).ToString("N0", CultureInfo.CurrentCulture))
+                        && Descendants<TextBlock>(model).Any(x => x.Text == extraTokens.ToString("N0", CultureInfo.CurrentCulture)),
+                        "Dense session detail did not display its own tokens and separate model subtotal.");
+                    await Offer("session-detail-dense");
+                }
+                finally { store.Events["codex"] = originals; }
+            }
 
             dashboard.Navigate("usage");
             await Idle();
