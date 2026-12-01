@@ -24,13 +24,16 @@ internal sealed partial class DashboardWindow
             AddSecretField("setting:gemini:ANTIGRAVITY_OAUTH_CLIENT_SECRET", id, "Save OAuth client secret");
             return;
         }
-        if (!OwnedProviderAccess.HasKey(id) && !OwnedProviderAccess.HasLocalEndpoint(id)) return;
-        // ClinePass Settings in v2.1.41 edits the named script field. Using
-        // that slot also makes replacements immediately visible after rollback.
-        bool usesScriptKey = id == "clinepass";
-        if (!usesScriptKey && OwnedProviderAccess.HasKey(id))
+        var credentials = OwnedProviderAccess.CredentialKeys(id);
+        if (credentials.Count == 0 && !OwnedProviderAccess.HasLocalEndpoint(id)) return;
+        ScriptProviders.TryGetOwnedDefinition(id, out var script);
+        // v2.1.41 edits a named script setting. Preserve that key across
+        // upgrades and rollback, along with separately stored auxiliary keys.
+        var scriptKey = script?.Settings.FirstOrDefault(field =>
+            field.Type == "secure" && credentials.Contains(field.Key, StringComparer.Ordinal))?.Key;
+        if (credentials.Count != 0 && id != "clinepass") AddKeyLink(id);
+        if (credentials.Count != 0 && scriptKey is null)
         {
-            AddKeyLink(id);
             var key = id switch
             {
                 "moonshot" => "provider:moonshot:" + (MoonshotAuthentication.Region(ProviderConnections.EffectiveSetting(vault, id, "MOONSHOT_REGION")) ?? "international"),
@@ -42,11 +45,11 @@ internal sealed partial class DashboardWindow
             else AddSecretField(key, id, id == "copilot" ? "Save access token" : "Save API key");
         }
         var fields = NativeProviders.Settings(id).Select(x => (x.Key, Title: x.Label, Type: x.Key.Contains("SECRET", StringComparison.Ordinal) || x.Key.EndsWith("_TOKEN", StringComparison.Ordinal) ? "secure" : "text"));
-        if (ScriptProviders.TryGetOwnedDefinition(id, out var script))
+        if (script is not null)
             fields = fields.Concat(script.Settings.Select(x => (x.Key, x.Title, x.Type)));
         foreach (var field in fields.DistinctBy(x => x.Key))
         {
-            if (!OwnedProviderAccess.IsConnectionSetting(field.Key) || (!usesScriptKey && OwnedProviderAccess.CredentialKeys(id).Contains(field.Key))) continue;
+            if (!OwnedProviderAccess.IsConnectionSetting(field.Key) || (field.Key != scriptKey && credentials.Contains(field.Key, StringComparer.Ordinal))) continue;
             string key = "setting:" + id + ":" + field.Key;
             if (field.Key is "MOONSHOT_REGION" or "MINIMAX_REGION")
             {
@@ -60,10 +63,38 @@ internal sealed partial class DashboardWindow
                         "Could not save the region.")));
                 continue;
             }
-            body.Children.Add(Ui.Text(usesScriptKey ? field.Title + " · " + field.Key : field.Title, 12));
+            body.Children.Add(Ui.Text(field.Key == scriptKey ? field.Title + " · " + field.Key : field.Title, 12));
             if (field.Type == "secure") AddSecretField(key, id, "Save credential");
             else AddSettingField(key, id);
         }
+        // ClinePass never used a generic key in a published or shared migration build.
+        if (scriptKey is not null && id != "clinepass") AddEarlierScriptKey(id);
+    }
+
+    private void AddEarlierScriptKey(string id)
+    {
+        var slot = "provider:" + id;
+        try { if (vault.Version(slot) is null) return; }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or CryptographicException)
+        {
+            body.Children.Add(Ui.Text("Could not check the previously saved key.", 11));
+            return;
+        }
+        body.Children.Add(Ui.Text("An earlier migration saved a separate API key. It can be used when the named API key is empty.", 12));
+        var feedback = Ui.Text("", 11);
+        body.Children.Add(Ui.Button("Remove earlier API key", () =>
+        {
+            try { vault.Delete(slot); }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or CryptographicException)
+            {
+                feedback.Text = "Could not remove the earlier key.";
+                return;
+            }
+            store.InvalidateAccount(id);
+            Navigate(id);
+            _ = store.RefreshProviderAsync(id);
+        }));
+        body.Children.Add(feedback);
     }
 
     private void AddOwnedOllamaKey(string key)
