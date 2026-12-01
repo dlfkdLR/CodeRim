@@ -213,6 +213,8 @@ mod windows_history;
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
 mod windows_model_cost;
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
+mod windows_moonshot_balance;
+#[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
 mod windows_openrouter_activity;
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
 mod windows_owned_script_fields;

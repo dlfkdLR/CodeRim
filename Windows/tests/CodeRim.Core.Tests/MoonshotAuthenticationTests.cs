@@ -101,4 +101,26 @@ public sealed class MoonshotAuthenticationTests
         Assert.Equal(ReadingState.Error, reading.State); Assert.Empty(reading.Windows);
     }
 
+    [Theory]
+    [InlineData("", ReadingState.Ready)]
+    [InlineData("\"new_field\":1,", ReadingState.Ready)]
+    [InlineData("\"new_field\":1,\"new_field\":2,", ReadingState.Error)]
+    public async Task PreservesRegionalBalancesAndRejectsDuplicateUnknownFields(string extra, ReadingState expected)
+    {
+        var json = "{" + extra + "\"code\":0,\"status\":true,\"scode\":\"ok\","
+            + "\"data\":{\"available_balance\":12.5,\"cash_balance\":-2.75,\"voucher_balance\":15.25}}";
+        using var provider = new HttpProviders(new Handler(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json) }));
+        var reading = await provider.FetchAsync("moonshot", "fixture", _ => "china", TestContext.Current.CancellationToken);
+        Assert.Equal(expected, reading.State);
+        if (expected == ReadingState.Error)
+        {
+            Assert.Empty(reading.Windows);
+            return;
+        }
+        Assert.Equal(2, reading.Windows.Count);
+        Assert.Equal("balance", reading.Windows[0].Id);
+        Assert.Equal("cash-deficit", reading.Windows[1].Id);
+        Assert.All(reading.Windows, window => Assert.Equal("CNY", window.Unit));
+    }
+
 }

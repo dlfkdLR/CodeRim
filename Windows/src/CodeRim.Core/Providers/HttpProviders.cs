@@ -78,6 +78,14 @@ public sealed partial class HttpProviders : IDisposable
                 memory.Write(bytes, 0, count);
             }
             deadline.Token.ThrowIfCancellationRequested();
+#if CODERIM_RUST_ACCOUNTING
+            if (id == "moonshot" && RustMoonshotBalance.TryRead(memory.GetBuffer().AsSpan(0, (int)memory.Length), out var amounts))
+            {
+                var reading = MoonshotReading(moonshotRegion!, amounts.Available, amounts.Cash);
+                deadline.Token.ThrowIfCancellationRequested();
+                return reading;
+            }
+#endif
             using var document = JsonDocument.Parse(memory.ToArray());
             if (id == "moonshot")
             {
@@ -113,6 +121,11 @@ public sealed partial class HttpProviders : IDisposable
             || Get(root, "status").ValueKind != JsonValueKind.True || Get(root, "scode").ValueKind != JsonValueKind.String
             || Amount(data, "available_balance") is not { } available || Amount(data, "cash_balance") is not { } cash
             || Amount(data, "voucher_balance") is null) return Failure();
+        return MoonshotReading(region, available, cash);
+    }
+
+    private static ProviderReading MoonshotReading(string region, double available, double cash)
+    {
         var currency = region == "china" ? "CNY" : "USD";
         string Money(double amount) => amount.ToString("N2", System.Globalization.CultureInfo.CurrentCulture) + " " + currency;
         var windows = new List<LimitWindow> { new("balance", "Available balance", Unit: currency, DisplayValue: Money(available)) };
