@@ -232,6 +232,7 @@ def main():
     p.add_argument("--candidate", type=Path, required=True)
     p.add_argument("--oracle", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--managed-control", type=Path, help="Framework-dependent CodeRim.ProcessFixture apphost")
     args = p.parse_args()
 
     def digest(data):
@@ -323,20 +324,34 @@ def main():
             checkpoint("Compared fragmented stdin", index + 1)
         modules = None
         public_modules = None
+        control_modules = None
         if os.name == "nt":
             from windows_modules import loaded_modules
 
-            def inspect(exe):
+            def inspect(exe, command="claude-status", child_env=env, expected=(0, b"", b"")):
                 names = []
                 def after_read(child):
                     names.extend(loaded_modules(child))
-                outcome = split_input(exe, [b"{", b"}"], env, command="claude-status", first_consumed=after_read)
-                assert outcome == (0, b"", b"") and exe.name.lower() in names, (exe.name, outcome, names)
+                outcome = split_input(exe, [b"{", b"}"], child_env, command=command, first_consumed=after_read)
+                assert outcome == expected and exe.name.lower() in names, (exe.name, outcome, names)
                 return names
 
             managed_modules = {"coreclr.dll", "clr.dll", "hostfxr.dll"}
             public_modules = inspect(oracle)
-            assert managed_modules.intersection(public_modules), public_modules
+            # The released self-contained single-file CLI does not have to load
+            # a separate runtime DLL. A framework-dependent apphost supplies the
+            # positive control for the exact same native module inspection.
+            project = Path(__file__).resolve().parents[3] / "Windows/tests/CodeRim.ProcessFixture"
+            control = args.managed_control or project / "bin/Release/net10.0/CodeRim.ProcessFixture.exe"
+            if args.managed_control is None and not control.is_file():
+                control_dir = base / "runtime-control"
+                subprocess.run(["dotnet", "build", str(project), "-c", "Release", "-o", str(control_dir),
+                                "--artifacts-path", str(base / "control-build")], check=True, timeout=240)
+                control = control_dir / "CodeRim.ProcessFixture.exe"
+            control_env = dict(env, SYNTHETIC_RUN_DIR=str(base / "control-profile"), SYNTHETIC_UNICODE="runtime-probe")
+            control_modules = inspect(control.resolve(), "echo", control_env,
+                                      (9, b"runtime-probe" + os.linesep.encode(), b"fixture-error"))
+            assert "coreclr.dll" in control_modules, control_modules
             modules = inspect(candidate)
             assert not managed_modules.intersection(modules), modules
         checkpoint("Measuring standalone startup", len(fragmented))
@@ -384,6 +399,7 @@ def main():
         "splitPipeCases": len(fragmented),
         "loadedWindowsModules": modules,
         "oracleLoadedWindowsModules": public_modules,
+        "frameworkDependentControlModules": control_modules,
         "platform": os.name,
         "startup": timings,
     }
