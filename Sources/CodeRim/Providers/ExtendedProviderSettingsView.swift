@@ -21,7 +21,7 @@ struct ExtendedProviderSettingsView: View {
     #if CODERIM_RUST_ACCOUNTING
     private var usesNamedAPISettings: Bool {
         switch descriptor.id {
-        case .openrouter, .clawrouter, .deepgram, .sub2api: true
+        case .openrouter, .clawrouter, .deepgram, .sub2api, .openai, .azureopenai, .litellm, .llmproxy, .xai: true
         default: false
         }
     }
@@ -65,6 +65,9 @@ struct ExtendedProviderSettingsView: View {
                             SecureField("AWS secret access key", text: field(\.secretKey))
                             SecureField("AWS session token (optional)", text: environmentBinding("AWS_SESSION_TOKEN"))
                         }
+                        if descriptor.id == .kimi {
+                            TextField("Endpoint / base URL", text: field(\.enterpriseHost))
+                        }
                         if descriptor.id == .doubao {
                             SecureField("Volcengine secret access key (for a signed key pair)", text: field(\.secretKey))
                         }
@@ -98,13 +101,12 @@ struct ExtendedProviderSettingsView: View {
     private var migrationKeyLabel: String {
         switch descriptor.id {
         case .bedrock: "AWS access key ID"
-        case .openai: "OpenAI admin key"
         default: apiKeyLabel
         }
     }
 
     private func environmentBinding(_ key: String) -> Binding<String> {
-        Binding(get: { MigrationProviderAccess.savedOption(key, in: configuration) ?? "" },
+        Binding(get: { configuration.environment[key] ?? "" },
                 set: { configuration.environment[key] = configuration.environmentInput($0, for: key) })
     }
 

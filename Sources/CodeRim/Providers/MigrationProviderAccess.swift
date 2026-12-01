@@ -80,7 +80,7 @@ enum MigrationProviderAccess {
     static let options: [String: Set<String>] = [
         "azureopenai": ["AZURE_OPENAI_ENDPOINT", "AZURE_OPENAI_DEPLOYMENT_NAME", "AZURE_OPENAI_API_VERSION"],
         "bedrock": ["AWS_REGION", "CODEXBAR_BEDROCK_BUDGET"], "codebuff": ["CODEBUFF_API_URL"],
-        "openai": ["OPENAI_PROJECT_ID"], "groq": ["GROQ_API_URL"], "kimi": ["KIMI_CODE_BASE_URL"],
+        "openai": ["OPENAI_PROJECT_ID"], "kimi": ["KIMI_CODE_BASE_URL"],
         "sub2api": ["SUB2API_BASE_URL"], "wayfinder": ["WAYFINDER_GATEWAY_URL"],
         "chutes": ["CHUTES_API_URL"], "clawrouter": ["CLAWROUTER_BASE_URL"],
         "deepgram": ["DEEPGRAM_API_URL", "DEEPGRAM_PROJECT_ID"],
@@ -133,20 +133,6 @@ enum MigrationProviderAccess {
         }
     }
 
-    /// Earlier Settings releases stored these same user inputs as typed provider fields.
-    static func savedOption(_ key: String, in config: ExtendedProviderConfiguration) -> String? {
-        if let value = config.environment[key] { return value }
-        if key == "OPENROUTER_MANAGEMENT_API_KEY" { return config.provider.pluginSecrets?[key] }
-        if key == "AWS_REGION" { return config.provider.region }
-        return switch key {
-        case "AZURE_OPENAI_ENDPOINT", "LITELLM_BASE_URL", "LLM_PROXY_BASE_URL", "SUB2API_BASE_URL":
-            config.provider.enterpriseHost
-        case "AZURE_OPENAI_DEPLOYMENT_NAME", "DEEPGRAM_PROJECT_ID", "OPENAI_PROJECT_ID", "XAI_TEAM_ID":
-            config.provider.workspaceID
-        default: nil
-        }
-    }
-
     /// Start with app-owned saved fields. Old browser-import preferences cannot grant access.
     static func environment(for config: ExtendedProviderConfiguration,
                             descriptor: ProviderDescriptor) -> [String: String]? {
@@ -154,16 +140,23 @@ enum MigrationProviderAccess {
         if officialCLI(id) != nil { return [:] }
         let permitted = options[id.rawValue] ?? []
         var environment: [String: String] = [:]
+        for name in permitted {
+            if let value = config.environment[name], !value.isEmpty { environment[name] = value }
+        }
         switch id {
-        case .clawrouter, .sub2api, .deepgram:
-            // The public readers project the typed endpoint or project over its named fallback.
-            let saved = config.environment.filter { permitted.contains($0.key) && !$0.value.isEmpty }
-            let projected = descriptor.credentials?.applyConfig(base: saved, config: config.provider) ?? saved
-            environment = projected.filter { permitted.contains($0.key) }
-        default:
-            for name in permitted {
-                if let value = savedOption(name, in: config), !value.isEmpty { environment[name] = value }
+        case .clawrouter, .sub2api, .deepgram, .openai, .azureopenai, .litellm, .llmproxy, .xai:
+            // These API readers project the typed endpoint or project over its named fallback.
+            if let projected = descriptor.credentials?.applyConfig(base: environment, config: config.provider) {
+                environment = projected.filter { permitted.contains($0.key) }
             }
+        case .kimi:
+            if let endpoint = config.provider.sanitizedEnterpriseHost {
+                environment[KimiSettingsReader.codeAPIBaseURLEnvironmentKey] = endpoint
+            }
+        case .bedrock:
+            if let region = config.provider.sanitizedRegion { environment["AWS_REGION"] = region }
+        default:
+            break
         }
         if id == .wayfinder { return environment }
         guard let mode = api[id.rawValue] else { return nil }
