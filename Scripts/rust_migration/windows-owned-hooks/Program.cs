@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 using System.Text.Json;
@@ -8,24 +9,36 @@ using CodeRim.Core.Services;
 internal static class Program
 {
     private const BindingFlags Methods = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+    private static readonly Stopwatch Elapsed = Stopwatch.StartNew();
+    private static void Phase(string name) =>
+        Console.Error.WriteLine($"Owned-account fixture {name} at {Elapsed.ElapsedMilliseconds} ms");
+
     [STAThread]
     private static int Main(string[] args)
     {
+        Phase("process entered");
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-        app.Dispatcher.BeginInvoke(() =>
+        app.Dispatcher.BeginInvoke(async () =>
         {
-            try { app.Shutdown(RunOnDispatcher(args.Single())); }
+            try
+            {
+                Phase("dispatcher ready");
+                var code = await RunOnDispatcher(args.Single());
+                Phase("shutdown requested");
+                app.Shutdown(code);
+            }
             catch (Exception error) { Console.Error.WriteLine(error.GetBaseException()); app.Shutdown(1); }
         });
         return app.Run();
     }
 
-    private static int RunOnDispatcher(string mode)
+    private static async Task<int> RunOnDispatcher(string mode)
     {
         var assembly = Assembly.Load("CodeRim");
         var vaultType = assembly.GetType("CodeRim.Windows.Services.CredentialVault", true)!;
         var savedType = assembly.GetType("CodeRim.Windows.Services.SavedAccounts", true)!;
         var vault = Activator.CreateInstance(vaultType)!;
+        Phase("vault opened");
         var saved = Activator.CreateInstance(savedType, Methods, null, [vault, null], null)!;
         object? Call(object instance, string name, params object?[] arguments) =>
             instance.GetType().GetMethod(name, Methods)!.Invoke(instance, arguments);
@@ -41,7 +54,7 @@ internal static class Program
             var read = assembly.GetType("CodeRim.Windows.Services.ProviderConnections", true)!
                 .GetMethod("ReadClaudeSnapshotAsync", BindingFlags.Static | BindingFlags.NonPublic)!;
             var request = (Task)read.Invoke(null, [(Func<string?>)(() => scope?.Id), CancellationToken.None])!;
-            request.GetAwaiter().GetResult();
+            await request;
             var result = request.GetType().GetProperty("Result")!.GetValue(request)!;
             Console.WriteLine(JsonSerializer.Serialize(result));
             return 0;
@@ -61,6 +74,7 @@ internal static class Program
             }
             Call(vault, "Save", "official-accounts:claude", JsonSerializer.Serialize(seed));
         }
+        Phase("seed checked");
         var items = (IEnumerable)Call(saved,"Read","claude")!;
         foreach (var item in items)
         {
@@ -70,6 +84,7 @@ internal static class Program
             {
                 // An earlier migration installation selected this account before hook metadata existed.
                 Call(vault, "Save", "selected-account:claude", id.Id);
+                Phase("owner saved");
                 if (Call(saved, "SelectedForCodeRim", "claude") is null) throw new InvalidDataException();
             }
             else Call(saved,"SelectForCodeRim",item);
