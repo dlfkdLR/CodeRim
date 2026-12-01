@@ -151,9 +151,9 @@ enum MigrationProviderAccess {
             let projected = credential?.applyConfig(base: named, config: config.provider) ?? named
             // The plugin cleans its selected input when it builds the request.
             // Keep the original quoting here so that even a nested quote is removed only once.
-            saved = order.compactMap { name in
-                guard let raw = projected[name], CrofSettingsReader.apiKey(environment: [name: raw]) != nil else { return nil }
-                return raw
+            let inputs = order.compactMap { projected[$0] } + names.compactMap { config.provider.pluginSecrets?[$0] }
+            return inputs.first { raw in
+                CrofSettingsReader.apiKey(environment: [order[0]: raw]) != nil
             }
         } else {
             saved = [config.provider.sanitizedAPIKey] + names.map { config.environment[$0] }
