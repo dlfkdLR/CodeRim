@@ -222,17 +222,31 @@ internal static partial class NativeSmoke
             var original = System.Windows.Forms.Cursor.Position;
             var title = dashboard.PointToScreen(new System.Windows.Point(dashboard.ActualWidth / 2, 20));
             var neutral = new System.Drawing.Point((int)Math.Round(title.X), (int)Math.Round(title.Y));
-            bool moved = original != neutral && OwnsPoint(original) && OwnsPoint(neutral) && MoveCursor(neutral.X, neutral.Y);
+            bool moved = original != neutral && OwnsPoint(original) && OwnsPoint(neutral) &&
+                System.Windows.Forms.Cursor.Position == original && MoveCursor(neutral.X, neutral.Y);
+            Exception? captureFailure = null;
             try
             {
                 if (moved) await Idle();
                 Console.WriteLine($"Dense session neutral pointer: moved={moved}, parked={System.Windows.Forms.Cursor.Position == neutral}.");
                 await OfferCompositorWindow(dashboard, target, raiseForCapture: true);
             }
+            catch (Exception error)
+            {
+                captureFailure = error;
+                throw;
+            }
             finally
             {
-                if (moved && System.Windows.Forms.Cursor.Position == neutral && OwnsPoint(neutral) && OwnsPoint(original))
-                    Require(MoveCursor(original.X, original.Y), "Could not restore the synthetic dashboard pointer.");
+                try
+                {
+                    if (moved && OwnsPoint(neutral) && OwnsPoint(original) && System.Windows.Forms.Cursor.Position == neutral)
+                        Require(MoveCursor(original.X, original.Y), "Could not restore the synthetic dashboard pointer.");
+                }
+                catch (Exception restoreFailure) when (captureFailure is not null)
+                {
+                    throw new AggregateException("Dashboard capture and pointer restoration both failed.", captureFailure, restoreFailure);
+                }
             }
         }
     }
