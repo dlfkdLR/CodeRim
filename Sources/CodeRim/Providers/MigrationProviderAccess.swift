@@ -87,7 +87,7 @@ enum MigrationProviderAccess {
         "fireworks": ["FIREWORKS_ACCOUNT_SLUG"],
         "litellm": ["LITELLM_BASE_URL"], "llmproxy": ["LLM_PROXY_BASE_URL"],
         "minimax": ["MINIMAX_HOST"], "moonshot": ["MOONSHOT_REGION"],
-        "neuralwatt": ["NEURALWATT_API_URL"], "openrouter": ["OPENROUTER_API_URL"],
+        "neuralwatt": ["NEURALWATT_API_URL"], "openrouter": ["OPENROUTER_API_URL", "OPENROUTER_HTTP_REFERER", "OPENROUTER_X_TITLE"],
         "xai": ["XAI_TEAM_ID"], "zai": ["Z_AI_API_HOST"]
     ]
 
