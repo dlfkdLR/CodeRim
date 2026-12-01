@@ -28,6 +28,27 @@ public sealed partial class ScriptProviders : IDisposable
         using var stream = typeof(ScriptProviders).Assembly.GetManifestResourceStream("CodeRim.Core.Resources.Plugins." + name + ".js") ?? throw new InvalidOperationException("Missing provider script.");
         using var reader = new StreamReader(stream); return reader.ReadToEnd();
     }
+    private static void ExecuteResource(Engine engine, string name, bool owned)
+    {
+        static string Source(string name) => name == "provider-plugin-prelude"
+            ? "var __prelude = " + Resource(name) : Resource(name);
+#if CODERIM_RUST_ACCOUNTING
+        if (owned)
+        {
+            // Only bundled catalog IDs reach here. Prepared code is immutable;
+            // each fetch still has its own engine, settings, deadline and HTTP state.
+            var prepared = PreparedOwnedScripts.GetOrAdd(name, static key =>
+                new(() => Jint.Engine.PrepareScript(Source(key))));
+            engine.Execute(prepared.Value);
+            return;
+        }
+#endif
+        engine.Execute(Source(name));
+    }
+#if CODERIM_RUST_ACCOUNTING
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Lazy<Prepared<Acornima.Ast.Script>>>
+        PreparedOwnedScripts = new(StringComparer.Ordinal);
+#endif
     private static Engine Engine(CancellationToken token) => new(options => options.LimitMemory(64_000_000).MaxStatements(1_000_000)
         .LimitRecursion(128).TimeoutInterval(TimeSpan.FromSeconds(30)).CancellationToken(token));
     private static Dictionary<string, ScriptDefinition> LoadDefinitions()
@@ -80,7 +101,7 @@ public sealed partial class ScriptProviders : IDisposable
             if (owned && PinnedQuota(id) is { } quota)
                 return await Task.Run(() => FetchFixedQuota(quota, definition, setting, deadline.Token), deadline.Token).ConfigureAwait(false);
 #endif
-            return await Task.Run(() => Fetch(id, definition, setting, cookie, cookieForUri, deadline.Token), deadline.Token).ConfigureAwait(false);
+            return await Task.Run(() => Fetch(id, definition, setting, cookie, cookieForUri, deadline.Token, ownedScript: owned), deadline.Token).ConfigureAwait(false);
         }
         catch (Exception error) when (error is not OutOfMemoryException)
         {
@@ -90,10 +111,11 @@ public sealed partial class ScriptProviders : IDisposable
             return new(id, auth ? ReadingState.NeedsAuth : ReadingState.Error, [], Message: auth ? "Connect the provider or update its credential." : "The provider could not return a reading. Check the connection and refresh.");
         }
     }
-    private ProviderReading Fetch(string id, ScriptDefinition definition, Func<string, string?> setting, string? cookie, Func<Uri, string?>? cookieForUri, CancellationToken token, string? bufferedResponse = null)
+    private ProviderReading Fetch(string id, ScriptDefinition definition, Func<string, string?> setting, string? cookie, Func<Uri, string?>? cookieForUri, CancellationToken token, string? bufferedResponse = null, bool ownedScript = false)
     {
         using var engine = Engine(token);
-        engine.Execute("var __provider; function defineProvider(p) { __provider = p; }").Execute(Resource(definition.Id));
+        engine.Execute("var __provider; function defineProvider(p) { __provider = p; }");
+        ExecuteResource(engine, definition.Id, ownedScript);
         using var meta = JsonDocument.Parse(engine.Evaluate("JSON.stringify(__provider)").AsString());
         var root = meta.RootElement; var auth = Get(root, "auth");
         var secretKey = Text(auth, "secret");
@@ -164,7 +186,7 @@ public sealed partial class ScriptProviders : IDisposable
                 return JsonSerializer.Serialize(new { hostError = error is OperationCanceledException ? "Request timed out" : "Network request failed" });
             }
         }));
-        engine.Execute("var __prelude = " + Resource("provider-plugin-prelude"));
+        ExecuteResource(engine, "provider-plugin-prelude", ownedScript);
         var localZone = TimeZoneInfo.Local.Id;
         if (TimeZoneInfo.TryConvertWindowsIdToIanaId(localZone, out var ianaZone)) localZone = ianaZone;
         engine.SetValue("__timeZone", localZone);

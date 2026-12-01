@@ -98,7 +98,7 @@ public sealed partial class ScriptProviders
                 catch (FormatException) { /* Let the bundled plugin parse the original dates. */ }
             }
         }
-        return Fetch(definition.Id, definition, setting, null, null, token, EncodeScriptResponse(response, body));
+        return Fetch(definition.Id, definition, setting, null, null, token, EncodeScriptResponse(response, body), ownedScript: true);
     }
 }
 #endif
