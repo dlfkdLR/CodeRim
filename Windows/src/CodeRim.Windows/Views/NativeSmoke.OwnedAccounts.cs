@@ -16,6 +16,9 @@ namespace CodeRim.Windows.Views;
 
 internal static partial class NativeSmoke
 {
+    private static string FixtureVaultEntryPath(string slot) => Path.Combine(CompanionFile.DataDirectory, "vault",
+        Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(slot))) + ".bin");
+
     // Invoked in a separate native QA process. All requests run through injected
     // handlers and the real Windows vault is confined to its new fixture directory.
     internal static async Task<string> OwnedAccountsAsync()
@@ -163,17 +166,35 @@ internal static partial class NativeSmoke
             Environment.SetEnvironmentVariable("CROF_API_KEY", "  fixture-primary  ");
             Environment.SetEnvironmentVariable("CROFAI_API_KEY", "  fixture-alias  ");
             string? primaryScope = connections.Scope("crof");
-            var primaryReading = await connections.FetchAsync("crof", settings, CancellationToken.None);
+            var earlierAlias = FixtureVaultEntryPath("setting:crof:CROFAI_API_KEY");
+            using (var oversized = new FileStream(earlierAlias, FileMode.CreateNew, FileAccess.Write))
+                oversized.SetLength(AtomicCredentialFiles.MaximumBytes + 1L);
+            var primaryResult = await connections.FetchForStoreAsync("crof", settings, primaryScope, CancellationToken.None);
+            if (primaryResult.SourceChanged || connections.Scope("crof") != primaryScope ||
+                new FileInfo(earlierAlias).Length != AtomicCredentialFiles.MaximumBytes + 1L)
+                throw new InvalidDataException("An unreadable unused alias changed the Crof owner or its stored file.");
+            File.Delete(earlierAlias);
             expectedCrof = "fixture-alias";
             Environment.SetEnvironmentVariable("CROF_API_KEY", null);
             string? aliasScope = connections.Scope("crof");
             var aliasReading = await connections.FetchAsync("crof", settings, CancellationToken.None);
-            if (primaryScope is null || aliasScope is null || primaryScope == aliasScope || primaryReading.State != ReadingState.Ready
+            if (primaryScope is null || aliasScope is null || primaryScope == aliasScope || primaryResult.Reading.State != ReadingState.Ready
                 || aliasReading.State != ReadingState.Ready || requests.Count != 9)
                 throw new InvalidDataException("Crof did not select the primary key and then its explicit alias after removal.");
 
-            vault.Save("setting:openrouter:OPENROUTER_API_URL", "https://fixture.example.invalid/api/v1");
+            var damagedManager = FixtureVaultEntryPath("setting:openrouter:OPENROUTER_MANAGEMENT_API_KEY");
+            using (var oversized = new FileStream(damagedManager, FileMode.CreateNew, FileAccess.Write))
+                oversized.SetLength(AtomicCredentialFiles.MaximumBytes + 1L);
+            var noKey = await connections.FetchForStoreAsync("openrouter", settings, null, CancellationToken.None);
+            if (noKey.Reading.State != ReadingState.NeedsAuth || noKey.SourceChanged || requests.Count != 9)
+                throw new InvalidDataException("Disconnected OpenRouter attempted to use its unreadable management setting.");
             Environment.SetEnvironmentVariable("OPENROUTER_API_KEY", "fixture-openrouter-primary");
+            var unreadable = await connections.FetchAsync("openrouter", settings, CancellationToken.None);
+            if (unreadable.State != ReadingState.Error || requests.Count != 9 ||
+                new FileInfo(damagedManager).Length != AtomicCredentialFiles.MaximumBytes + 1L)
+                throw new InvalidDataException("A configured unreadable management setting was silently replaced.");
+            File.Delete(damagedManager);
+            vault.Save("setting:openrouter:OPENROUTER_API_URL", "https://fixture.example.invalid/api/v1");
             Environment.SetEnvironmentVariable("OPENROUTER_MANAGEMENT_API_KEY", "  fixture-openrouter-management  ");
             var openRouter = await connections.FetchAsync("openrouter", settings, CancellationToken.None);
             if (openRouter.Windows.Count == 0 || scopedOpenRouterRequests.Count(path => path == "/api/v1/credits") != 1
@@ -316,8 +337,8 @@ internal static partial class NativeSmoke
         await Until(HasEarlierButton, "The replacement Venice key was not displayed after reopening.");
         field = Descendants<PasswordBox>(dashboard).Single(box => AutomationProperties.GetName(box) == "Save credential");
         field.Password = "fixture-unsaved-draft";
-        string filename = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(earlier))) + ".bin";
-        using (File.Open(Path.Combine(CompanionFile.DataDirectory, "vault", filename), FileMode.Open, FileAccess.Read, FileShare.Read))
+        string earlierPath = FixtureVaultEntryPath(earlier);
+        using (File.Open(earlierPath, FileMode.Open, FileAccess.Read, FileShare.Read))
         {
             Press("Remove earlier API key");
             await Until(() => Descendants<TextBlock>(dashboard).Any(text => text.Text == "Could not remove the earlier key."),
@@ -335,7 +356,7 @@ internal static partial class NativeSmoke
         vault.Delete(named);
         // An oversized earlier entry must not prevent a user from repairing the named key.
         dashboard.Navigate("general"); await Idle();
-        var damaged = Path.Combine(CompanionFile.DataDirectory, "vault", filename);
+        var damaged = earlierPath;
         try
         {
             using (var oversized = new FileStream(damaged, FileMode.CreateNew, FileAccess.Write))
