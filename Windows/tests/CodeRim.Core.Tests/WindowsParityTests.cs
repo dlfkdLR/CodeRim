@@ -29,6 +29,37 @@ public sealed class WindowsParityTests
         finally { Directory.Delete(directory, true); }
     }
     [Fact]
+    public async Task ConcurrentOwnedOpenRouterReadingsKeepTheirOwnBalancesAndRequests()
+    {
+        var balances = Enumerable.Range(1, 8).ToDictionary(n => "fixture-" + n, n => n);
+        var calls = new System.Collections.Concurrent.ConcurrentDictionary<(string, string), int>();
+        using var providers = new ScriptProviders(new StubHandler(request =>
+        {
+            var key = request.Headers.Authorization!.Parameter!;
+            var path = request.RequestUri!.AbsolutePath;
+            calls.AddOrUpdate((key, path), 1, (_, count) => count + 1);
+            var reply = path switch
+            {
+                "/api/v1/credits" => JsonSerializer.Serialize(new { data = new { total_credits = balances[key], total_usage = 0 } }),
+                "/api/v1/key" => """{"data":{"limit":10,"usage":2}}""",
+                _ => throw new InvalidOperationException("Unexpected fixture request.")
+            };
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(reply) };
+        }));
+        var reads = balances.Select(async entry =>
+        {
+            var result = await providers.FetchOwnedAsync("openrouter",
+                name => name == "OPENROUTER_API_KEY" ? entry.Key : null, CancellationToken.None);
+            Assert.Equal(ReadingState.Ready, result.State);
+            Assert.Equal("Balance: $" + entry.Value + ".00", result.Plan);
+            Assert.Equal(1, calls[(entry.Key, "/api/v1/credits")]);
+            Assert.Equal(1, calls[(entry.Key, "/api/v1/key")]);
+        });
+        await Task.WhenAll(reads);
+        Assert.Equal(2 * balances.Count, calls.Count);
+    }
+
+    [Fact]
     public async Task OpenRouterActivitySurvivesScriptMappingAndCompanionRoundTrip()
     {
         var date = DateTimeOffset.UtcNow.AddDays(-1).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
