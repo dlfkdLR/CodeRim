@@ -3,6 +3,12 @@ using System.Text.Json;
 using CodeRim.Core.Domain;
 using CodeRim.Core.Services;
 
+if (args[0] is "model-row-states" or "model-row-cost")
+{
+    if (args[0] == "model-row-cost") Console.WriteLine(JsonSerializer.Serialize(ModelRows.Cost()));
+    else Console.WriteLine(JsonSerializer.Serialize(ModelRows.States()));
+    return;
+}
 if (args[0] is "timeline-states" or "timeline-cost")
 {
     Console.WriteLine(JsonSerializer.Serialize(args[0] == "timeline-cost" ? TimelineBuckets.Cost() : TimelineBuckets.States(args[1])));
