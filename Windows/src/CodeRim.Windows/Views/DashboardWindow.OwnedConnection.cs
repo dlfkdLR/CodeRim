@@ -25,7 +25,10 @@ internal sealed partial class DashboardWindow
             return;
         }
         if (!OwnedProviderAccess.HasKey(id) && !OwnedProviderAccess.HasLocalEndpoint(id)) return;
-        if (OwnedProviderAccess.HasKey(id))
+        // ClinePass Settings in v2.1.41 edits the named script field. Using
+        // that slot also makes replacements immediately visible after rollback.
+        bool usesScriptKey = id == "clinepass";
+        if (!usesScriptKey && OwnedProviderAccess.HasKey(id))
         {
             AddKeyLink(id);
             var key = id switch
@@ -43,7 +46,7 @@ internal sealed partial class DashboardWindow
             fields = fields.Concat(script.Settings.Select(x => (x.Key, x.Title, x.Type)));
         foreach (var field in fields.DistinctBy(x => x.Key))
         {
-            if (!OwnedProviderAccess.IsConnectionSetting(field.Key) || OwnedProviderAccess.CredentialKeys(id).Contains(field.Key)) continue;
+            if (!OwnedProviderAccess.IsConnectionSetting(field.Key) || (!usesScriptKey && OwnedProviderAccess.CredentialKeys(id).Contains(field.Key))) continue;
             string key = "setting:" + id + ":" + field.Key;
             if (field.Key is "MOONSHOT_REGION" or "MINIMAX_REGION")
             {
@@ -57,7 +60,7 @@ internal sealed partial class DashboardWindow
                         "Could not save the region.")));
                 continue;
             }
-            body.Children.Add(Ui.Text(field.Title, 12));
+            body.Children.Add(Ui.Text(usesScriptKey ? field.Title + " · " + field.Key : field.Title, 12));
             if (field.Type == "secure") AddSecretField(key, id, "Save credential");
             else AddSettingField(key, id);
         }

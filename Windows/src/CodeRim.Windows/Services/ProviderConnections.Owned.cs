@@ -9,13 +9,14 @@ internal sealed partial class ProviderConnections
 {
     internal string? OwnedSetting(string id, string key) =>
         !OwnedProviderAccess.IsConnectionSetting(key) ? null
-        : OwnedProviderAccess.AllowsEnvironmentSetting(key) ? EffectiveSetting(vault, id, key)
+        : (id == "clinepass" && key == "CLINE_API_KEY") || OwnedProviderAccess.AllowsEnvironmentSetting(key) ? EffectiveSetting(vault, id, key)
         : vault.Load("setting:" + id + ":" + key)?.Trim();
 
     private string? OwnedCredential(string id)
     {
         var keys = OwnedProviderAccess.CredentialKeys(id);
         if (keys.Count == 0) return null;
+        if (id == "clinepass") return OwnedSetting(id, "CLINE_API_KEY");
         if (id == "moonshot")
             return MoonshotAuthentication.Region(OwnedSetting(id, "MOONSHOT_REGION")) is { } moonshotRegion
                 ? MoonshotAuthentication.Credential(moonshotRegion, vault.Load, Environment.GetEnvironmentVariable) : null;
