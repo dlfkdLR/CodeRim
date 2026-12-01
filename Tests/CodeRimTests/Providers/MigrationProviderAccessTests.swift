@@ -88,6 +88,26 @@ final class MigrationProviderAccessTests: XCTestCase {
         XCTAssertEqual(groq.environment["GROQ_API_URL"], "https://prior-migration.invalid")
     }
 
+    func testBedrockSigningSecretFallsBackOnlyWhenTheTypedSlotIsEmpty() throws {
+        let d = ProviderDescriptorRegistry.descriptor(for: .bedrock)
+        var saved = ExtendedProviderConfiguration(providerID: .bedrock)
+        saved.provider.apiKey = "fixture-access"
+        saved.environment["AWS_SECRET_ACCESS_KEY"] = "fixture-named-secret"
+        for typed in [nil, "", " \t", "''", " \n "] as [String?] {
+            saved.provider.secretKey = typed
+            let request = try XCTUnwrap(MigrationProviderAccess.environment(for: saved, descriptor: d))
+            XCTAssertEqual(BedrockSettingsReader.secretAccessKey(environment: request), "fixture-named-secret")
+            XCTAssertEqual(saved.provider.secretKey, typed)
+        }
+        saved.provider.secretKey = "'fixture-typed-secret'"
+        let request = try XCTUnwrap(MigrationProviderAccess.environment(for: saved, descriptor: d))
+        XCTAssertEqual(BedrockSettingsReader.secretAccessKey(environment: request), "fixture-typed-secret")
+        XCTAssertEqual(saved.environment["AWS_SECRET_ACCESS_KEY"], "fixture-named-secret")
+        saved.provider.secretKey = nil
+        saved.environment["AWS_SECRET_ACCESS_KEY"] = "''"
+        XCTAssertNil(MigrationProviderAccess.environment(for: saved, descriptor: d))
+    }
+
     func testBedrockDefaultRegionOnlyChangesTheOwnerWhenItAffectsRequests() throws {
         let descriptor = ProviderDescriptorRegistry.descriptor(for: .bedrock)
         var stored = ExtendedProviderConfiguration(providerID: .bedrock)
