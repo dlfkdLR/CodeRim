@@ -28,7 +28,7 @@ final class MigrationProviderAccessTests: XCTestCase {
             $0.provider.apiKey = "id"; $0.provider.secretKey = "secret"; $0.provider.region = "fixture-region"
             $0.environment = ["AWS_PROFILE": "ignored", "AWS_SESSION_TOKEN": "session", "AWS_REGION": "previous-region"]
         }, ["AWS_ACCESS_KEY_ID": "id", "AWS_SECRET_ACCESS_KEY": "secret", "AWS_SESSION_TOKEN": "session",
-            "AWS_REGION": "previous-region", "CODEXBAR_BEDROCK_AUTH_MODE": "keys"])
+            "AWS_REGION": "fixture-region", "CODEXBAR_BEDROCK_AUTH_MODE": "keys"])
         XCTAssertNil(scoped(.doubao) { $0.provider.apiKey = "AKLT-fixture" })
         XCTAssertEqual(scoped(.doubao) {
             $0.provider.apiKey = "AKLT-fixture"; $0.provider.secretKey = "signed"; $0.provider.region = "region"
@@ -52,6 +52,40 @@ final class MigrationProviderAccessTests: XCTestCase {
             guard case .unsupported(let message) = snapshot.status else { return XCTFail("Missing billing consent") }
             XCTAssertTrue(message.contains("Enable billed requests"))
         }
+    }
+
+    func testRestoredEndpointProjectAndRegionKeepTheirPublicPriority() {
+        for (id, option): (CodexBarCore.UsageProvider, String) in [
+            (.openai, "OPENAI_PROJECT_ID"), (.azureopenai, "AZURE_OPENAI_ENDPOINT"),
+            (.azureopenai, "AZURE_OPENAI_DEPLOYMENT_NAME"), (.litellm, "LITELLM_BASE_URL"),
+            (.llmproxy, "LLM_PROXY_BASE_URL"), (.xai, "XAI_TEAM_ID"), (.kimi, "KIMI_CODE_BASE_URL"),
+            (.bedrock, "AWS_REGION"),
+        ] {
+            let descriptor = ProviderDescriptorRegistry.descriptor(for: id)
+            var stored = ExtendedProviderConfiguration(providerID: id)
+            stored.provider.apiKey = "fixture-key"
+            stored.provider.secretKey = "fixture-secret"
+            stored.environment[option] = "named-option"
+            stored.provider.workspaceID = "selected-project"
+            stored.provider.enterpriseHost = "https://selected.invalid"
+            stored.provider.region = "us-east-1"
+            let publicFields = stored.fetchEnvironment(base: [:])
+            XCTAssertNotEqual(publicFields[option], "named-option")
+            XCTAssertEqual(MigrationProviderAccess.environment(for: stored, descriptor: descriptor)?[option],
+                           publicFields[option], option)
+            stored.provider.workspaceID = "  "
+            stored.provider.enterpriseHost = "  "
+            stored.provider.region = "  "
+            XCTAssertEqual(MigrationProviderAccess.environment(for: stored, descriptor: descriptor)?[option],
+                           "named-option", option)
+        }
+        var groq = ExtendedProviderConfiguration(providerID: .groq)
+        groq.provider.apiKey = "fixture"
+        groq.environment["GROQ_API_URL"] = "https://prior-migration.invalid"
+        let d = ProviderDescriptorRegistry.descriptor(for: .groq)
+        XCTAssertNil(groq.fetchEnvironment(base: [:])["GROQ_API_URL"])
+        XCTAssertNil(MigrationProviderAccess.environment(for: groq, descriptor: d)?["GROQ_API_URL"])
+        XCTAssertEqual(groq.environment["GROQ_API_URL"], "https://prior-migration.invalid")
     }
 
     func testEveryProviderRequiresItsReviewedSourceAndNeverUsesOldDiscoverySettings() async throws {
