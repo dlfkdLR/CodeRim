@@ -1,4 +1,9 @@
 using System.Net;
+#if OWNED
+using System.Globalization;
+using System.Reflection;
+using CodeRim.Core.Domain;
+#endif
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -17,6 +22,12 @@ internal static class ActivityCases
             "OPENROUTER_MANAGEMENT_API_KEY" => "fixture-management",
             _ => null
         };
+#if OWNED
+        var project = typeof(WindowsTimelineLayout).Assembly.GetType("CodeRim.Core.Domain.RustOpenRouterActivity", true)!
+            .GetMethod("Project", BindingFlags.Static | BindingFlags.NonPublic)!
+            .CreateDelegate<Func<string, string, string, string?>>();
+        string endDay = DateTime.UtcNow.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+#endif
         while (Console.ReadLine() is { } line)
         {
             using var item = JsonDocument.Parse(line);
@@ -24,7 +35,16 @@ internal static class ActivityCases
             replies.History = test.GetProperty("history").GetString()!;
             replies.Latest = test.GetProperty("latest").GetString()!;
             replies.Paths.Clear();
+            object? projection = null;
 #if OWNED
+            if (test.TryGetProperty("measureProjection", out var measure) && measure.GetBoolean())
+            {
+                project(replies.History, replies.Latest, endDay);
+                long before = GC.GetAllocatedBytesForCurrentThread();
+                var projected = project(replies.History, replies.Latest, endDay);
+                long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+                projection = new { accepted = projected != null, allocated };
+            }
             var reading = await provider.FetchOwnedAsync("openrouter", Setting, CancellationToken.None);
 #else
             var reading = await provider.FetchAsync("openrouter", Setting, null);
@@ -39,7 +59,7 @@ internal static class ActivityCases
             {
                 name = test.GetProperty("name").GetString(),
                 digest = Convert.ToHexString(SHA256.HashData(result)), rows = reading.CostUsage?.Entries.Count,
-                paths = replies.Paths
+                paths = replies.Paths, projection
             }));
         }
     }
