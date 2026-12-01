@@ -7,6 +7,18 @@ import XCTest
 /// never seen it and disappear from one that has.
 final class NotchProviderOrderTests: XCTestCase {
 
+    func testSettingsCatalogKeepsFirstPreferenceAndRestoresUnlistedRows() {
+        let all = NotchProviderCatalog.all.map(\.id)
+        let first = ["claude", "codex"]
+        let expected = first + all.filter { !first.contains($0) }
+        for saved in [first, ["claude", "unknown", "claude", "codex"],
+                      Array(repeating: "old-profile", count: 4095) + first,
+                      Array(repeating: "claude", count: 5000) + ["codex"]] {
+            XCTAssertEqual(NotchProviderCatalog.ordered(by: saved).map(\.id), expected)
+        }
+        XCTAssertEqual(NotchProviderCatalog.ordered(by: []).map(\.id), all)
+    }
+
     private func arrange(_ ids: [String], by order: [String]) -> [String] {
         ProviderOrder.arrange(ids, by: order, id: { $0 })
     }
