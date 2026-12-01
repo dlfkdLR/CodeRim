@@ -1,6 +1,5 @@
 {
   "component": "Paired computer renaming, restored desktop identity and explicitly confirmed phone deletion",
-  "public": "ea7a29c58ee7ab51228ed79880820f51192e8ebe",
   "previousManagement": "cd713f14ba958346b30344c8e0e5b75302f4eff3",
   "reviewedManagement": "605c6a116ff75ae50cdbff06ad9c51cb33191374",
   "reviewedFirstSelection": "276aff4d5cb1a5354ecf894b377e57c3bb41abe7",
@@ -540,5 +539,8 @@
     "relay-confirmed-removal-evidence/reconfirm/ui-worker-requests.jsonl": "7bdb180323c1066bc08533a9d47b81fa1c06678d40817e3283fc93b18b65b7eb",
     "relay-confirmed-removal-evidence/reconfirm/integrated-relay.log": "37a355edc73e86d1a6ba3b91eef61ddfde3bb28af6289cb663f72e359130f565",
     "relay-confirmed-removal-evidence/reconfirm/integrated-mobile.log": "2298a7a5417d933dbcad73deddff2e88a6ca080643571f571c8f7360fcb0ed08"
-  }
+  },
+  "publicTagObject": "ea7a29c58ee7ab51228ed79880820f51192e8ebe",
+  "publicCommit": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "scope": "Historical intermediate behavior through 9440e2c5. See relay-removal-rollback.json for the current POST, legacy preflight and mixed-release behavior."
 }

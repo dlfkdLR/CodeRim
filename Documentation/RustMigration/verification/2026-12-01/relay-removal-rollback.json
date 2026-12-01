@@ -1,0 +1,177 @@
+{
+  "component": "Explicitly disconnect one computer across relay upgrades, rollback and restored overlapping IDs",
+  "publicTag": "v2.1.41",
+  "publicCommit": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "reviewed": {
+    "confirmedRemoval": "e811594d",
+    "initialRows": "f9fc6168",
+    "picker": "6bb253c9",
+    "opaqueIDs": "950a8e4a",
+    "legacyPath": "daee012b"
+  },
+  "integratedThrough": "d3e093d2",
+  "protocol": {
+    "versioned": "POST /v1/device-removals carries the chosen device ID and opaque per-pairing version. Mobile authentication, the stored owner and exact pairing are checked on the relay before deleting. Public rollback returns 404 for the new route. A stale version returns 409. The app refreshes the list and requires a new user confirmation. A versioned attempt never retries with a legacy delete.",
+    "unversioned": "Before an older server receives DELETE, the selected ID, name and platform must match the unique legacy list item byte-for-byte both before and after a newly applied snapshot. The ID must also round-trip as one literal URL path segment. On overlap, ambiguity or a nonliteral ID, the user receives a notice. If a newer relay answers the preflight, the user makes a fresh selection.",
+    "picker": "Both visible lists distinguish records by opaque UTF-8 ID. Overlapping rows have keys built from the ID, name, platform and occurrence among indistinguishable rows. The picker disables only ambiguous rows and confirms the returned focus and ID uniqueness after applying the response. A public relay may have already changed focus while the request was pending. The client displays the returned state, keeps the picker open and sends no compensating command."
+  },
+  "simulation": {
+    "method": "Real SwiftUI buttons and URLSession on iPhone 17 Pro simulator. Isolated fixture-only login and local endpoint, genuine workerd and the same persisted SQLite file across release changes. UI and HTTP trace captured at 6bb253c9. Later byte-exact checks were exercised separately.",
+    "flows": {
+      "upgrade": [
+        {
+          "ref": "v2.1.41",
+          "method": "GET",
+          "path": "/v1/snapshot",
+          "status": 200,
+          "remaining": [
+            "owned-0",
+            "owned-1"
+          ]
+        },
+        {
+          "ref": "candidate",
+          "method": "GET",
+          "path": "/v1/snapshot",
+          "status": 200,
+          "remaining": [
+            "owned-0",
+            "owned-1"
+          ]
+        },
+        {
+          "ref": "candidate",
+          "method": "POST",
+          "path": "/v1/device-removals",
+          "status": 200,
+          "remaining": [
+            "owned-0"
+          ]
+        },
+        {
+          "ref": "candidate",
+          "method": "GET",
+          "path": "/v1/snapshot",
+          "status": 200,
+          "remaining": [
+            "owned-0"
+          ]
+        }
+      ],
+      "downgrade": [
+        {
+          "ref": "candidate",
+          "method": "GET",
+          "path": "/v1/snapshot",
+          "status": 200,
+          "remaining": [
+            "owned-0",
+            "owned-1"
+          ]
+        },
+        {
+          "ref": "v2.1.41",
+          "method": "POST",
+          "path": "/v1/device-removals",
+          "status": 404,
+          "remaining": [
+            "owned-0",
+            "owned-1"
+          ]
+        },
+        {
+          "ref": "v2.1.41",
+          "method": "GET",
+          "path": "/v1/snapshot",
+          "status": 200,
+          "remaining": [
+            "owned-0",
+            "owned-1"
+          ]
+        },
+        {
+          "ref": "v2.1.41",
+          "method": "GET",
+          "path": "/v1/snapshot",
+          "status": 200,
+          "remaining": [
+            "owned-0",
+            "owned-1"
+          ]
+        }
+      ]
+    },
+    "screens": {
+      "remaining-mac": {
+        "path": "relay-removal-rollback/remaining-mac.png",
+        "sha256": "0dc988a2d6e4a9f31503366ea1cf165f68abdce6c9df0b4a5fc78d1c7ab64cbd",
+        "simulator": "iPhone 17 Pro"
+      },
+      "blocked-old-relay": {
+        "path": "relay-removal-rollback/blocked-old-relay.png",
+        "sha256": "d5eb3774b924b4f818938a6a49a21924252c6ee6127293fc2350d77604aad41d",
+        "simulator": "iPhone 17 Pro"
+      }
+    },
+    "directPersistedWorkerCases": 4,
+    "directPersistedWorkerRequests": 40,
+    "independentWorker": {
+      "darwinHosts": 2,
+      "independentSituations": 17,
+      "freshPersistedDatabases": 34,
+      "clientRequestAttempts": 92,
+      "requestsReceivedByWorkerd": 88,
+      "networkFailureInjectedBeforeTransport": 4,
+      "replyLossAfterSuccessfulServerCommit": 2,
+      "explicitCrossChecks": 384,
+      "sqliteFilesReopenedReadOnly": 34
+    },
+    "independentModel": {
+      "models": 1494,
+      "transportEvents": 2578,
+      "legacyBeforeAfterTuples": 121,
+      "legacyEligibleTuples": 25
+    },
+    "retainedTests": {
+      "6bb253c9": "60 unit plus two simulator UI cases, including both named menus, unselectable overlaps and ordinary direct selection.",
+      "950a8e4a": "62 unit plus the same two UI cases. Includes byte-distinct Unicode IDs, newly ambiguous reply and a returned focus with different bytes.",
+      "daee012b": "43 lifecycle tests including nine legacy addresses that must send no destructive command."
+    },
+    "independentLegacyAddress": {
+      "localInterceptsPerVersion": 178,
+      "compatibleLegacyRequests": 87,
+      "nonliteralOrOtherwiseUnsafeSelectionsStoppedBeforeDelete": 64,
+      "preexistingRejections": 8,
+      "versionedRequests": 19,
+      "scope": "Captured before the network. Compared the constructed URL with public Worker path handling. No destructive requests reached a Worker in this address audit."
+    }
+  },
+  "remainingLimits": [
+    "Public v2.1.41 supplies no pairing witness. A replacement that repeats all three identifying fields can look identical. The final legacy read and command also take place in separate requests.",
+    "Phones running the public app do not gain the new client-side checks. The public Worker enforces no selection version after rollback.",
+    "An intermediate unreleased Worker can advertise versions without implementing the POST. Upgrading the Worker restores manual disconnect for that combination.",
+    "No physical iPhone, APNs or production account was used."
+  ],
+  "formalVerdicts": {
+    ".": "INCONCLUSIVE",
+    "list-identity": "INCONCLUSIVE",
+    "list-identity/picker": "INCONCLUSIVE",
+    "list-identity/picker/wire": "INCONCLUSIVE",
+    "list-identity/picker/wire/address": "INCONCLUSIVE"
+  },
+  "rawSHA256": {
+    "rollback-http.json": "ea94e011f1c4ef0f12065b7802bb3a3572b1a587619c8278c907d099fe3ac595",
+    "peer.json": "f110b485d262f8c8823984c4687675b230266fac7f0135d4a0019c553fec4665",
+    "peer-ios.json": "30ec14a728192848f9734a7bb5e77248db04b26658be3b1b83c2c5ea796c6f98",
+    "gate.json": "5be9a165f691956782834aa533af31a6a2a771f6203365d9ea2febb6ea714c83",
+    "list-identity/picker/ui-requests.jsonl": "59be09fc8c054f84ef28062268f433552fa9869ad5e9e73511e61beea8c2afbc",
+    "list-identity/picker/peer.json": "49891447edb00f665b7c1c4a75da42058faf0c815bf765a2fe943d247e49608f",
+    "list-identity/picker/gate.json": "b07407051114cde8766803cde11b6a25ecbb47584d6547bfabb359363e521d9c",
+    "list-identity/picker/wire/peer.json": "32620c3b143233cc18523aae98a13b50ce89e5732a41c530ed9ab405e346dd1c",
+    "list-identity/picker/wire/gate.json": "d2770c31f2b2f1f76c92f58edff41abc9ff7b5ed4791378595bb573f2880f084",
+    "list-identity/picker/wire/integrated.log": "9c0311cc6f5c17ece8b6088e791c3fc6477fb44725645713a7c55751bb55c22b",
+    "list-identity/picker/wire/address/integrated.log": "958deb54eeb0053f8a2941c5c2fed79719e63437b805eac9d69ba00f8468438a",
+    "list-identity/picker/wire/address/peer.json": "39df462bf5ed1e33595e2b208c3db0a57feafe29a638af4de45ceeb18165555c",
+    "list-identity/picker/wire/address/gate.json": "ca8dc9dfdd437c9de1a17e5e17b5c9cd168353eef5dedb23d91b804bfb0ed5e7"
+  }
+}
