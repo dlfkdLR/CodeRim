@@ -6,6 +6,9 @@ using CodeRim.Core.Domain;
 using static CodeRim.Core.Services.RustCostActivityTotals;
 using Jint;
 using Jint.Runtime;
+#if CODERIM_RUST_ACCOUNTING
+using ScriptProgram = Jint.Prepared<Acornima.Ast.Script>;
+#endif
 using static CodeRim.Core.Providers.ProviderParsers;
 
 namespace CodeRim.Core.Providers;
@@ -22,32 +25,60 @@ public sealed partial class ScriptProviders : IDisposable
     private static readonly Lazy<IReadOnlyDictionary<string, ScriptDefinition>> Definitions = new(LoadDefinitions);
     public static IReadOnlyDictionary<string, ScriptDefinition> Catalog => Definitions.Value;
     public ScriptProviders(HttpMessageHandler? handler = null) => client = new HttpClient(handler ?? new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false }) { Timeout = TimeSpan.FromSeconds(15) };
-    public void Dispose() => client.Dispose();
+    public void Dispose()
+    {
+#if CODERIM_RUST_ACCOUNTING
+        Interlocked.Exchange(ref ownedScripts, null);
+#endif
+        client.Dispose();
+    }
     private static string Resource(string name)
     {
         using var stream = typeof(ScriptProviders).Assembly.GetManifestResourceStream("CodeRim.Core.Resources.Plugins." + name + ".js") ?? throw new InvalidOperationException("Missing provider script.");
         using var reader = new StreamReader(stream); return reader.ReadToEnd();
     }
-    private static void ExecuteResource(Engine engine, string name, bool owned)
+    private static string ScriptSource(string name) => name == "provider-plugin-prelude"
+        ? "var __prelude = " + Resource(name) : Resource(name);
+
+    private void ExecuteResource(Engine engine, string name, bool owned)
     {
-        static string Source(string name) => name == "provider-plugin-prelude"
-            ? "var __prelude = " + Resource(name) : Resource(name);
 #if CODERIM_RUST_ACCOUNTING
-        if (owned)
+        if (owned && Volatile.Read(ref ownedScripts) is { } cache)
         {
-            // Only bundled catalog IDs reach here. Prepared code is immutable;
-            // each fetch still has its own engine, settings, deadline and HTTP state.
-            var prepared = PreparedOwnedScripts.GetOrAdd(name, static key =>
-                new(() => Jint.Engine.PrepareScript(Source(key))));
-            engine.Execute(prepared.Value);
+            engine.Execute(cache.ProgramFor(name));
             return;
         }
 #endif
-        engine.Execute(Source(name));
+        engine.Execute(ScriptSource(name));
     }
 #if CODERIM_RUST_ACCOUNTING
-    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Lazy<Prepared<Acornima.Ast.Script>>>
-        PreparedOwnedScripts = new(StringComparer.Ordinal);
+    private OwnedScriptCache? ownedScripts = new();
+
+    private sealed class OwnedScriptCache
+    {
+        private ScriptProgram? prelude;
+        private ScriptProgram provider;
+        private string? providerName;
+
+        internal ScriptProgram ProgramFor(string name)
+        {
+            // Keep only the common prelude and the most recently requested
+            // vendor program. The owning HTTP client's disposal releases both.
+            lock (this)
+            {
+                if (name == "provider-plugin-prelude") return prelude ??= Prepare(name);
+                if (providerName != name)
+                {
+                    provider = Prepare(name);
+                    providerName = name;
+                }
+                return provider;
+            }
+        }
+
+        private static ScriptProgram Prepare(string name) => Jint.Engine.PrepareScript(ScriptSource(name),
+            options: new ScriptPreparationOptions { StaticAnalysis = false });
+    }
 #endif
     private static Engine Engine(CancellationToken token) => new(options => options.LimitMemory(64_000_000).MaxStatements(1_000_000)
         .LimitRecursion(128).TimeoutInterval(TimeSpan.FromSeconds(30)).CancellationToken(token));
