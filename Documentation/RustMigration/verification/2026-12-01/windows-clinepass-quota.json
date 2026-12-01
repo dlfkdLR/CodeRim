@@ -200,5 +200,16 @@
         "independent code review missing/stale"
       ]
     }
-  ]
+  ],
+  "hostedWindows": {
+    "commit": "faed0c1740b3dacbab171cf51d5f8cd22a977e06",
+    "evidence": "windows-official-quota-versions-native.json",
+    "architectures": [
+      "x64",
+      "arm64"
+    ],
+    "comparisonsPerArchitecture": 195,
+    "previousBridgeComparisonsPerArchitecture": 195,
+    "differences": []
+  }
 }

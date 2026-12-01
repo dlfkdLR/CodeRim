@@ -4,7 +4,7 @@
   "previousX64": "https://github.com/dlfkdLR/CodeRim/actions/runs/46562793006/job/142354240520",
   "previousOutcome": "The published and candidate CLI completed 130 command comparisons and six fragmented inputs. Starting another PowerShell process to inspect the waiting child timed out at 20 seconds, before the x64 upgrade and rollback sequence could finish.",
   "armControl": "The same workflow completed the ARM64 MSI upgrade, failure rollback and public reinstall. Its old probe listed 24 candidate modules, with no managed runtime.",
-  "implementation": "Installation-test observation only. After the child consumes a nonempty stdin fragment, enumerate the native module snapshot while it waits for the remainder. Require the published CLI image with a loaded .NET runtime and the candidate CLI image without that runtime. Propagate enumeration errors and bound the child lifetime.",
+  "implementation": "After a real child consumes a nonempty stdin fragment, enumerate that child while it awaits the remainder. Keep the released image inventory as observed. A separate framework-dependent .NET executable provides the positive control for Toolhelp. Check Rust package identity using its shipped executable hash and verify absence of standalone CLR images in the waiting candidate.",
   "integratedChecks": [
     "4c218095",
     "8592370e"
@@ -18,5 +18,33 @@
   "formalDecisions": [
     "INCONCLUSIVE",
     "INCONCLUSIVE"
-  ]
+  ],
+  "sourceCorrection": {
+    "previousRun": "https://github.com/dlfkdLR/CodeRim/actions/runs/46566787735",
+    "commit": "faed0c1740b3dacbab171cf51d5f8cd22a977e06",
+    "previousFailingAssumption": "The released self-contained single-file CLI must load a separately visible coreclr.dll, clr.dll or hostfxr.dll. Both Windows runners completed 130 command comparisons and six fragmented inputs but rejected the public CLI at this assumption.",
+    "publicModuleCounts": {
+      "x64": 23,
+      "arm64": 22
+    },
+    "jobs": {
+      "x64": "https://github.com/dlfkdLR/CodeRim/actions/runs/46566787735/job/142367642355",
+      "arm64": "https://github.com/dlfkdLR/CodeRim/actions/runs/46566787735/job/142367642217"
+    },
+    "integrated": [
+      "b01548dc",
+      "5f9b84b4"
+    ],
+    "control": "ProcessFixture echoes an exact byte sequence, writes its fixed diagnostic and exits with code 9. Require coreclr.dll in its module snapshot. Save each inventory as soon as it is read so a later failure retains the observations.",
+    "local": "Six runs with the real framework-dependent dotnet apphost on macOS; cross-built x64 and ARM64 Windows PE headers checked. Frozen installation-check entry point exercised with injected module responses and failure stages.",
+    "independent": {
+      "control-mac.json": "67a5eb31088fa9fd786f2321efb5810ef2499a91bee96b95611a7a057c0cca03",
+      "peer.json": "88c2c7140b8024730b350fd925e093e957cd18331deb11ee834dce740a67a08a",
+      "checkpoint/peer.json": "0b0ff85738075949018e067e8023da2f49444f05e173dda9615d3c21bff149ca"
+    },
+    "formal": {
+      ".": "INCONCLUSIVE",
+      "checkpoint": "INCONCLUSIVE"
+    }
+  }
 }

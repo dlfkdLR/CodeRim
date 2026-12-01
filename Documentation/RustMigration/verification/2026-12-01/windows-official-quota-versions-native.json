@@ -1,0 +1,383 @@
+{
+  "commit": "faed0c1740b3dacbab171cf51d5f8cd22a977e06",
+  "workflow": "https://github.com/dlfkdLR/CodeRim/actions/runs/46566787735",
+  "environment": "Windows x64 and ARM64. Actual public and candidate readers with an injected HTTP handler. Timings apply to synthetic input in each runner. Authenticated external services were not used.",
+  "platforms": {
+    "x64": {
+      "clinepass-quota": {
+        "artifactId": 15449237039,
+        "archiveDigest": "sha256:bd32d3e8ed4513351c2681bcc3b79c2c7d31ea41aa8658ed8e4e370660211a74",
+        "reportSHA256": "435a9629ce9cf4add3364751375c56a0f0f3b02b6053902258880e5b1b72518b",
+        "inputs": 195,
+        "differences": [],
+        "firstAndWarmMedians": {
+          "public": {
+            "firstMs": 529.9409,
+            "firstBytes": 5307984,
+            "warmMs": 4.6174,
+            "warmBytes": 634832.0
+          },
+          "candidate": {
+            "firstMs": 54.0033,
+            "firstBytes": 411848,
+            "warmMs": 0.1177,
+            "warmBytes": 23880.0
+          }
+        },
+        "visibleResultDigests": {
+          "public": "68ff4e0dbf83b5323e562f20116ed9d0c09c8e06f2a45500ad0746fb04f9dd4e",
+          "candidate": "68ff4e0dbf83b5323e562f20116ed9d0c09c8e06f2a45500ad0746fb04f9dd4e"
+        },
+        "boundedLargeStates": {},
+        "previousBridge": {
+          "stableComparisons": 195,
+          "requestsCompared": 195,
+          "stableDifferences": [],
+          "publicAndMixedStatesUnderMemoryPressure": {},
+          "bridgeSha256": "1b59485dcd1db767cfdee4e26f0e4566c9ffba632a25995fa2ab42aaf3db7a75",
+          "allObservationsSha256": "68ff4e0dbf83b5323e562f20116ed9d0c09c8e06f2a45500ad0746fb04f9dd4e"
+        }
+      },
+      "crof-quota": {
+        "artifactId": 15449261965,
+        "archiveDigest": "sha256:73a49b01acab56c99d8c9911183358d6ddde5048a029092531603567e63e1215",
+        "reportSHA256": "6afa59a85109cd2162ea54ba17d1fd6731a81981331415bb3719ff16c98d85d4",
+        "inputs": 203,
+        "differences": [],
+        "firstAndWarmMedians": {
+          "public": {
+            "firstMs": 521.0114,
+            "firstBytes": 5254032,
+            "warmMs": 4.018599999999999,
+            "warmBytes": 572592.0
+          },
+          "candidate": {
+            "firstMs": 53.898,
+            "firstBytes": 396016,
+            "warmMs": 0.1154,
+            "warmBytes": 23472.0
+          }
+        },
+        "visibleResultDigests": {
+          "public": "f5be5d6ac906bfc2435fc08497183995d2f8404c6e52065a07fd4a8104bd3df9",
+          "candidate": "f5be5d6ac906bfc2435fc08497183995d2f8404c6e52065a07fd4a8104bd3df9"
+        },
+        "boundedLargeStates": {},
+        "previousBridge": {
+          "stableComparisons": 203,
+          "requestsCompared": 203,
+          "stableDifferences": [],
+          "publicAndMixedStatesUnderMemoryPressure": {},
+          "bridgeSha256": "1b59485dcd1db767cfdee4e26f0e4566c9ffba632a25995fa2ab42aaf3db7a75",
+          "allObservationsSha256": "f5be5d6ac906bfc2435fc08497183995d2f8404c6e52065a07fd4a8104bd3df9"
+        }
+      },
+      "synthetic-quota": {
+        "artifactId": 15448947448,
+        "archiveDigest": "sha256:4dd9be82967f61eb8c40d47db2a4acf382116b24b57881b100147c011d74e2a4",
+        "reportSHA256": "1fe0bbea98920e13948251fca6f684b183cf4c698773990b53d7f8489c93d9c7",
+        "inputs": 106,
+        "differences": [],
+        "firstAndWarmMedians": {
+          "public": {
+            "firstMs": 539.6692,
+            "firstBytes": 5647056,
+            "warmMs": 8.5308,
+            "warmBytes": 969216.0
+          },
+          "candidate": {
+            "firstMs": 62.1102,
+            "firstBytes": 544888,
+            "warmMs": 0.13955,
+            "warmBytes": 31888.0
+          }
+        },
+        "visibleResultDigests": {
+          "public": "0a1127effbe6308e4a6f428d905126cca29d20744991806d87c1b89c703816a5",
+          "candidate": "0a1127effbe6308e4a6f428d905126cca29d20744991806d87c1b89c703816a5"
+        },
+        "boundedLargeStates": {},
+        "previousBridge": {
+          "stableComparisons": 106,
+          "requestsCompared": 106,
+          "stableDifferences": [],
+          "publicAndMixedStatesUnderMemoryPressure": {},
+          "bridgeSha256": "1b59485dcd1db767cfdee4e26f0e4566c9ffba632a25995fa2ab42aaf3db7a75",
+          "allObservationsSha256": "0a1127effbe6308e4a6f428d905126cca29d20744991806d87c1b89c703816a5"
+        }
+      },
+      "venice-balance": {
+        "artifactId": 15449216946,
+        "archiveDigest": "sha256:8e54d8d4fb4880e0f0dcb4ef4d5ca93eaf10dacba9dbc1ada13b97cca51f0337",
+        "reportSHA256": "d9afd040de87c1878195eb022840cb7651421225ec06eaba35039b0182621a72",
+        "inputs": 103,
+        "differences": [],
+        "firstAndWarmMedians": {
+          "public": {
+            "firstMs": 556.4481,
+            "firstBytes": 5251104,
+            "warmMs": 4.3756,
+            "warmBytes": 586992.0
+          },
+          "candidate": {
+            "firstMs": 54.9961,
+            "firstBytes": 377632,
+            "warmMs": 0.10339999999999999,
+            "warmBytes": 22744.0
+          }
+        },
+        "visibleResultDigests": {
+          "public": "3c735639b7dcbcc8241a6d332cefb55b5f8f6df05f292c571fef23b29b3898da",
+          "candidate": "3c735639b7dcbcc8241a6d332cefb55b5f8f6df05f292c571fef23b29b3898da"
+        },
+        "boundedLargeStates": {
+          "67": [
+            "Ready",
+            "Ready"
+          ],
+          "68": [
+            "Ready",
+            "Ready"
+          ],
+          "71": [
+            "NeedsAuth",
+            "NeedsAuth"
+          ],
+          "72": [
+            "NeedsAuth",
+            "NeedsAuth"
+          ],
+          "75": [
+            "NeedsAuth",
+            "NeedsAuth"
+          ],
+          "76": [
+            "NeedsAuth",
+            "NeedsAuth"
+          ]
+        },
+        "previousBridge": {
+          "stableComparisons": 97,
+          "requestsCompared": 103,
+          "stableDifferences": [],
+          "publicAndMixedStatesUnderMemoryPressure": {
+            "67": [
+              "Ready",
+              "Ready"
+            ],
+            "68": [
+              "Ready",
+              "Error"
+            ],
+            "71": [
+              "NeedsAuth",
+              "NeedsAuth"
+            ],
+            "72": [
+              "NeedsAuth",
+              "NeedsAuth"
+            ],
+            "75": [
+              "NeedsAuth",
+              "NeedsAuth"
+            ],
+            "76": [
+              "NeedsAuth",
+              "NeedsAuth"
+            ]
+          },
+          "bridgeSha256": "1b59485dcd1db767cfdee4e26f0e4566c9ffba632a25995fa2ab42aaf3db7a75",
+          "allObservationsSha256": "adf9ea4fa6f7959a0c03397b510acc05b8d44f5f95126ead7aa0cb3e6bd2d7b4"
+        }
+      }
+    },
+    "arm64": {
+      "clinepass-quota": {
+        "artifactId": 15448808095,
+        "archiveDigest": "sha256:ea4adc0d3b3e4e51b78caf123f9f7ee020d048f4c0119c231885df662ef1a1be",
+        "reportSHA256": "44f7d5c789ca43e66e27b22b5c647d18573b12f2a9dcbe3591950fcdf42321f0",
+        "inputs": 195,
+        "differences": [],
+        "firstAndWarmMedians": {
+          "public": {
+            "firstMs": 414.5677,
+            "firstBytes": 5321016,
+            "warmMs": 3.64725,
+            "warmBytes": 635088.0
+          },
+          "candidate": {
+            "firstMs": 43.2552,
+            "firstBytes": 429848,
+            "warmMs": 0.12029999999999999,
+            "warmBytes": 23880.0
+          }
+        },
+        "visibleResultDigests": {
+          "public": "0d0df7e43a53e0a671e28ebdf903d11137be8824232863d3d7b77cb7fc3f0486",
+          "candidate": "0d0df7e43a53e0a671e28ebdf903d11137be8824232863d3d7b77cb7fc3f0486"
+        },
+        "boundedLargeStates": {},
+        "previousBridge": {
+          "stableComparisons": 195,
+          "requestsCompared": 195,
+          "stableDifferences": [],
+          "publicAndMixedStatesUnderMemoryPressure": {},
+          "bridgeSha256": "7952e86d05242ab4d5cda0befdfef35a428cb23921512e8b7953276613f63f61",
+          "allObservationsSha256": "0d0df7e43a53e0a671e28ebdf903d11137be8824232863d3d7b77cb7fc3f0486"
+        }
+      },
+      "crof-quota": {
+        "artifactId": 15448932324,
+        "archiveDigest": "sha256:0ca2cc82510ae843e42c8cbdc26916a9cf526d3354e3079e19f662a17fbe8a1c",
+        "reportSHA256": "74dc27afdaa9eec737fb873633089ad1f34186e60fbf489c8e214b6b8ccef906",
+        "inputs": 203,
+        "differences": [],
+        "firstAndWarmMedians": {
+          "public": {
+            "firstMs": 412.2762,
+            "firstBytes": 5255048,
+            "warmMs": 3.1962,
+            "warmBytes": 572848.0
+          },
+          "candidate": {
+            "firstMs": 44.6476,
+            "firstBytes": 397608,
+            "warmMs": 0.11685000000000001,
+            "warmBytes": 23472.0
+          }
+        },
+        "visibleResultDigests": {
+          "public": "f5be5d6ac906bfc2435fc08497183995d2f8404c6e52065a07fd4a8104bd3df9",
+          "candidate": "f5be5d6ac906bfc2435fc08497183995d2f8404c6e52065a07fd4a8104bd3df9"
+        },
+        "boundedLargeStates": {},
+        "previousBridge": {
+          "stableComparisons": 203,
+          "requestsCompared": 203,
+          "stableDifferences": [],
+          "publicAndMixedStatesUnderMemoryPressure": {},
+          "bridgeSha256": "7952e86d05242ab4d5cda0befdfef35a428cb23921512e8b7953276613f63f61",
+          "allObservationsSha256": "f5be5d6ac906bfc2435fc08497183995d2f8404c6e52065a07fd4a8104bd3df9"
+        }
+      },
+      "synthetic-quota": {
+        "artifactId": 15447924317,
+        "archiveDigest": "sha256:8c0d510b300789066a3786a255de44d858a406dbca173b05ec303c3a5fe0a874",
+        "reportSHA256": "eb5b2e9dab04de1dd876f91fb7ac265ef6aa27ad9c7a6f39286badd38ffaca5a",
+        "inputs": 106,
+        "differences": [],
+        "firstAndWarmMedians": {
+          "public": {
+            "firstMs": 433.5705,
+            "firstBytes": 5660088,
+            "warmMs": 6.6757,
+            "warmBytes": 969472.0
+          },
+          "candidate": {
+            "firstMs": 51.6081,
+            "firstBytes": 547120,
+            "warmMs": 0.12990000000000002,
+            "warmBytes": 31888.0
+          }
+        },
+        "visibleResultDigests": {
+          "public": "23331621e89b6090b17b1076c5df180c05066a602a014fad197b91fbf07b39d6",
+          "candidate": "23331621e89b6090b17b1076c5df180c05066a602a014fad197b91fbf07b39d6"
+        },
+        "boundedLargeStates": {},
+        "previousBridge": {
+          "stableComparisons": 106,
+          "requestsCompared": 106,
+          "stableDifferences": [],
+          "publicAndMixedStatesUnderMemoryPressure": {},
+          "bridgeSha256": "7952e86d05242ab4d5cda0befdfef35a428cb23921512e8b7953276613f63f61",
+          "allObservationsSha256": "23331621e89b6090b17b1076c5df180c05066a602a014fad197b91fbf07b39d6"
+        }
+      },
+      "venice-balance": {
+        "artifactId": 15448447500,
+        "archiveDigest": "sha256:0bc7a554b7aad183a9b853f24d737f4acbdd72e2ab16ab6cd7d0779a1b091dfd",
+        "reportSHA256": "25044f04d4b55d7b7315e28b8f58de5f154018391a6899f68863cfb21fd6a1ff",
+        "inputs": 103,
+        "differences": [],
+        "firstAndWarmMedians": {
+          "public": {
+            "firstMs": 418.5718,
+            "firstBytes": 5264328,
+            "warmMs": 3.3259999999999996,
+            "warmBytes": 587248.0
+          },
+          "candidate": {
+            "firstMs": 39.5386,
+            "firstBytes": 379480,
+            "warmMs": 0.08374999999999999,
+            "warmBytes": 22744.0
+          }
+        },
+        "visibleResultDigests": {
+          "public": "382c37495c6941e1d9507c25f72f7f23eafa121c948720339a555270d87ebb9f",
+          "candidate": "3c735639b7dcbcc8241a6d332cefb55b5f8f6df05f292c571fef23b29b3898da"
+        },
+        "boundedLargeStates": {
+          "67": [
+            "Ready",
+            "Ready"
+          ],
+          "68": [
+            "Ready",
+            "Ready"
+          ],
+          "71": [
+            "NeedsAuth",
+            "NeedsAuth"
+          ],
+          "72": [
+            "Error",
+            "NeedsAuth"
+          ],
+          "75": [
+            "NeedsAuth",
+            "NeedsAuth"
+          ],
+          "76": [
+            "NeedsAuth",
+            "NeedsAuth"
+          ]
+        },
+        "previousBridge": {
+          "stableComparisons": 97,
+          "requestsCompared": 103,
+          "stableDifferences": [],
+          "publicAndMixedStatesUnderMemoryPressure": {
+            "67": [
+              "Ready",
+              "Error"
+            ],
+            "68": [
+              "Ready",
+              "Ready"
+            ],
+            "71": [
+              "NeedsAuth",
+              "NeedsAuth"
+            ],
+            "72": [
+              "Error",
+              "NeedsAuth"
+            ],
+            "75": [
+              "NeedsAuth",
+              "NeedsAuth"
+            ],
+            "76": [
+              "NeedsAuth",
+              "NeedsAuth"
+            ]
+          },
+          "bridgeSha256": "7952e86d05242ab4d5cda0befdfef35a428cb23921512e8b7953276613f63f61",
+          "allObservationsSha256": "00dd89d6f1181bbe9d2c630fe8f4e1d8cc7ab1745e5686799db44c2ff0524f67"
+        }
+      }
+    }
+  }
+}
