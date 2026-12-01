@@ -29,10 +29,10 @@ internal static class RustClawRouterLedger
             fixed (byte* bytes = input)
                 length = cr_windows_clawrouter_ledger(bytes, (nuint)input.Length, output, capacity);
             if (length == 0) return null;
-            // ParseValue owns its copy. The document remains valid when a
-            // simultaneous provider read rents this buffer after our return.
-            var reader = new Utf8JsonReader(output.AsSpan(0, checked((int)length)));
-            return JsonDocument.ParseValue(ref reader);
+            // The document owns only the bytes returned. Validate the entire
+            // JSON value before the transfer buffer is cleared for reuse.
+            var writableRange = output.AsSpan(0, capacity);
+            return JsonDocument.Parse(writableRange[..checked((int)length)].ToArray());
         }
         finally { ArrayPool<byte>.Shared.Return(output, clearArray: true); }
     }
