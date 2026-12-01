@@ -207,9 +207,14 @@ enum MigrationProviderAccess {
             }
         }
         if id == .bedrock {
-            guard let secret = (config.provider.secretKey ?? config.environment["AWS_SECRET_ACCESS_KEY"])?
-                .trimmingCharacters(in: .whitespacesAndNewlines), !secret.isEmpty else { return nil }
-            environment["AWS_SECRET_ACCESS_KEY"] = secret
+            let name = BedrockSettingsReader.secretAccessKeyKey
+            if let typed = config.provider.sanitizedSecretKey {
+                environment[name] = typed
+            } else if BedrockSettingsReader.secretAccessKey(environment: config.environment) != nil {
+                environment[name] = config.environment[name]
+            } else {
+                return nil
+            }
             environment["CODEXBAR_BEDROCK_AUTH_MODE"] = "keys"
             if let token = config.environment["AWS_SESSION_TOKEN"], !token.isEmpty { environment["AWS_SESSION_TOKEN"] = token }
         }

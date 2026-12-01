@@ -55,14 +55,22 @@ struct ExtendedProviderSettingsView: View {
             } else if MigrationProviderAccess.api[descriptor.id.rawValue] != nil || [.copilot, .wayfinder, .alibabatokenplan].contains(descriptor.id) {
                 SettingsSection(title: "Connection settings") {
                     VStack(alignment: .leading, spacing: 12) {
-                        if descriptor.id != .wayfinder && descriptor.id != .alibabatokenplan {
-                            SecureField(migrationKeyLabel, text: Binding(
+                        if descriptor.id == .bedrock {
+                            SecureField("AWS access key ID", text: field(\.apiKey))
+                                .accessibilityIdentifier("provider.\(localID).apiKey")
+                        } else if descriptor.id != .wayfinder && descriptor.id != .alibabatokenplan {
+                            SecureField(apiKeyLabel, text: Binding(
                                 get: { MigrationProviderAccess.savedAPIKey(configuration, for: descriptor.id) ?? "" },
                                 set: { MigrationProviderAccess.setAPIKey($0, in: &configuration, for: descriptor.id) }))
                                 .accessibilityIdentifier("provider.\(localID).apiKey")
                         }
                         if descriptor.id == .bedrock {
                             SecureField("AWS secret access key", text: field(\.secretKey))
+                            ForEach([BedrockSettingsReader.accessKeyIDKey, BedrockSettingsReader.secretAccessKeyKey], id: \.self) { key in
+                                if configuration.environment[key] != nil {
+                                    SecureField(key, text: environmentBinding(key))
+                                }
+                            }
                             SecureField("AWS session token (optional)", text: environmentBinding("AWS_SESSION_TOKEN"))
                         }
                         if descriptor.id == .kimi {
@@ -100,13 +108,6 @@ struct ExtendedProviderSettingsView: View {
     }
 
     #if CODERIM_RUST_ACCOUNTING
-    private var migrationKeyLabel: String {
-        switch descriptor.id {
-        case .bedrock: "AWS access key ID"
-        default: apiKeyLabel
-        }
-    }
-
     private func environmentBinding(_ key: String) -> Binding<String> {
         Binding(get: { configuration.environment[key] ?? "" },
                 set: { configuration.environment[key] = configuration.environmentInput($0, for: key) })
