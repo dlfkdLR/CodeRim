@@ -4,6 +4,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using CodeRim.Core.Domain;
 using CodeRim.Windows.Services;
 using CodeRim.Windows.ViewModels;
 
@@ -32,6 +33,28 @@ internal static partial class NativeSmoke
                 Require(section.SelectedItem is ListBoxItem item && Equals(item.Tag, page == "codex" ? "providers" : page),
                     "Wrong selected settings section for " + page);
                 await Offer("normal-" + page);
+            }
+
+            foreach (var (id, label) in new[] { ("clawrouter", "Base URL · CLAWROUTER_BASE_URL"),
+                                                ("openrouter", "Management API key · OPENROUTER_MANAGEMENT_API_KEY") })
+            {
+                var hadReading = store.Readings.TryGetValue(id, out var prior);
+                try
+                {
+                    store.Readings[id] = new(id, ReadingState.Ready, [new("primary", "Fixture", 25)]);
+                    dashboard.Navigate(id);
+                    await Idle();
+                    var form = Descendants<FrameworkElement>(dashboard).Single(control => AutomationProperties.GetAutomationId(control) == "provider.connection");
+                    var field = Descendants<TextBlock>(form).Single(text => text.Text == label);
+                    field.BringIntoView();
+                    await Idle();
+                    await Offer("connection-" + id);
+                }
+                finally
+                {
+                    if (hadReading) store.Readings[id] = prior!;
+                    else store.Readings.Remove(id);
+                }
             }
 
             foreach (var theme in new[] { "dark", "light" })

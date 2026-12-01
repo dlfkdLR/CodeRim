@@ -17,8 +17,10 @@ FILES = Path("Windows/src/CodeRim.Windows/Views")
 HERE = Path(__file__).resolve().parent
 SESSION_END = "windows-analytics-session-list-end"
 DENSE_TIMELINE = "windows-analytics-dense-timeline"
+CONNECTION_VIEWS = ("connection-clawrouter", "connection-openrouter")
 VIEWS = (
     "normal-general", "normal-notch", "normal-providers", "normal-codex", "normal-diagnostics", "normal-about",
+    *CONNECTION_VIEWS,
     "min-dark-general", "min-dark-usage", "min-dark-providers", "min-dark-notch",
     "min-light-general", "min-light-usage", "min-light-providers", "min-light-notch",
     "analytics-selected", "session-detail",
@@ -391,7 +393,7 @@ def main():
     candidates, errors["viewsCandidate"] = run("candidate", root / "candidate", probe, seed_clock)
     views = {view: compare(root, Path("views") / view, releases[view], candidates[view]) for view in VIEWS}
     for version in ("release", "candidate"):
-        for name in (SESSION_END, DENSE_TIMELINE):
+        for name in (SESSION_END, DENSE_TIMELINE, *CONNECTION_VIEWS):
             sample = views[name][version]
             if sample.get("independent", {}).get("bgraSha256"):
                 save_owned_png(root / version / "views" / name, sample, args.output.parent / name / (version + ".png"))

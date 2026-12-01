@@ -974,6 +974,8 @@ jobs:
             Artifacts/windows-source-frame-pair.json
             Artifacts/windows-analytics-session-list-end/*.png
             Artifacts/windows-analytics-dense-timeline/*.png
+            Artifacts/connection-clawrouter/*.png
+            Artifacts/connection-openrouter/*.png
             Artifacts/windows-public-msi-*.json
             Artifacts/windows-installed-cli-*.json
             Artifacts/windows-installed-hook-input-*.json

@@ -240,10 +240,18 @@ internal static partial class NativeSmoke
         Click(Descendants<Button>(dashboard).Single(button => Equals(button.Content, "Remove saved value")));
         Require(new CredentialVault().Load(clineSlot) is null, "The published ClinePass key survived removal in Settings.");
         await CheckEarlierVeniceKey(dashboard, vault);
-        dashboard.Navigate("openrouter"); await Idle();
-        string[] scriptFields = ["Management API key", "API URL", "HTTP referer", "Client title"];
-        var labels = Descendants<TextBlock>(dashboard).Select(text => text.Text).ToHashSet(StringComparer.Ordinal);
-        Require(scriptFields.All(labels.Contains), "The owned OpenRouter settings were not displayed.");
+        var publishedFields = new Dictionary<string, string[]>();
+        foreach (string id in new[] { "clawrouter", "clinepass", "crof", "deepgram", "glm", "openai", "openrouter", "poe", "sub2api", "synthetic", "venice", "xai" })
+        {
+            dashboard.Navigate(id); await Idle();
+            var form = Descendants<FrameworkElement>(dashboard).Single(control => AutomationProperties.GetAutomationId(control) == "provider.connection");
+            var fields = ScriptProviders.Catalog[id].Settings;
+            string[] expected = fields.Select(field => field.Title + " · " + field.Key).ToArray();
+            var shown = Descendants<TextBlock>(form).Select(text => text.Text).Where(text => expected.Contains(text, StringComparer.Ordinal)).ToArray();
+            Require(shown.SequenceEqual(expected) && Descendants<PasswordBox>(form).Count() == fields.Count(field => field.Type == "secure"),
+                "The released settings labels, order or secure editors differed for " + id);
+            publishedFields[id] = shown;
+        }
         dashboard.Navigate("ollama"); await Idle();
         T Control<T>(string id) where T : UIElement =>
             Descendants<T>(dashboard).SingleOrDefault(control => AutomationProperties.GetAutomationId(control) == "ollama." + id)
@@ -300,7 +308,8 @@ internal static partial class NativeSmoke
         await Reopen(saved: false);
         File.WriteAllText(Path.Combine(directory, "windows-owned-connection-settings.json"), JsonSerializer.Serialize(new
         {
-            openRouterFields = scriptFields, clinePassReleasedKeyReplacedAndRemoved = true, independentVeniceKeys = true, blankRejected = true, previousKeyPreserved = true, failedReplacementPreservesDraft = true,
+            openRouterFields = publishedFields["openrouter"], publishedScriptFields = publishedFields,
+            clinePassReleasedKeyReplacedAndRemoved = true, independentVeniceKeys = true, blankRejected = true, previousKeyPreserved = true, failedReplacementPreservesDraft = true,
             failedRemovalPreservesState = true, replacedKeyReopened = true, removedKeyReopened = true,
             abandonedDraftPreservedKey = true, savedSettingsReopened = true, removedSettingsReopened = true
         }));
