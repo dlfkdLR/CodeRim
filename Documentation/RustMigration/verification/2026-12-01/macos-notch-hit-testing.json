@@ -1,0 +1,1340 @@
+{
+  "scope": "Folded notch hit testing and live card measurement. AppKit still measures the actual font, paragraph and width, including explicit graphics contexts. A process-local Rust cache holds up to sixteen short content keys; stale concurrent measurements are discarded after font, locale or display changes.",
+  "integrated": "f0fc31203c119dde6aedf18b41d7a53c117cc7fe",
+  "peerSource": {
+    "stable": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+    "previous": "d6cf2323550294418e7aa4b8d88c32af8f4e13d9",
+    "candidate": "5caf9bec728a6d04997a754bf154684bd5e2afb7",
+    "packetDigest": "69baf913d002d70e5e277e341fed6de8499743ea1eadf7fd9def7f509dd4e34c",
+    "formalRun": "run-5ccdb8f48de345d9aca38efde9020851",
+    "formalDecisionAtReview": "INCONCLUSIVE",
+    "packetFileSha256": "63fc5bdf8df13c992c7760e6ba76a9c9f70ca9402f0d5d8e81f1c0efc7ca1d4a",
+    "boundProductFiles": {
+      "Rust/bridge/include/coderim_notch_path.h": "ce0266301b0ee88bfec970a57c66890324fa5d8ec4c70a730ed028976f6c3397",
+      "Rust/bridge/src/lib.rs": "d9de43fb69f3b87341739316dc9f7fe3d2cc3993b962682ec4e9d45e64b0fef8",
+      "Rust/bridge/src/notch_text_height.rs": "9b255b2bdf585330e4978d2baafea18fae0d8f5a4f09e0633663810dfafee782",
+      "Sources/CodeRim/Notch/NotchLayout.swift": "6e3e1189677d3246915c416cbbcd938e7f3902db89ebcde728a815532be41ef7"
+    }
+  },
+  "directContract": {
+    "arm64": "12000 card geometries, 456 measured heights and 2368 cursor observations",
+    "x86_64OnRosetta": "12000 card geometries, 456 measured heights and 2368 cursor observations",
+    "measurementsPerISA": 656,
+    "normalXCTest": {
+      "prior": 15,
+      "candidate": 16,
+      "failures": 0
+    },
+    "normalCargo": {
+      "workspaceTests": 122,
+      "failures": 0,
+      "rustfmt": "pass",
+      "clippyWarningsDenied": "pass"
+    }
+  },
+  "independent": {
+    "matrix": {
+      "architectures": [
+        "Apple Silicon arm64",
+        "x86_64 on Rosetta"
+      ],
+      "versions": [
+        "published v2.1.41",
+        "preceding integration",
+        "Rust candidate with AppKit miss path",
+        "candidate native Swift fallback"
+      ],
+      "locales": [
+        "en_US",
+        "ar_EG",
+        "ko_KR"
+      ],
+      "processes": 24,
+      "textsPerProcess": 196,
+      "geometryRowsPerProcess": 392,
+      "valuesPerGeometryRow": 18,
+      "threadedAppKitHeightsPerProcess": 2156,
+      "drawingsPerProcess": 216,
+      "method": "Compiled exact committed NotchLayout, NotchDesign and NotchEdge against AppKit, binding every source by hash. Independently generated UTF-8 and control characters, grapheme and line-wrap boundaries, sizes 1..2047 bytes. Each layout was checked against the original NSString boundingRect rounding, and card, ring, body and four-edge slack bit patterns compared to published results. Each context applied a flipped flag and one of four CoreGraphics coordinate scales, drawing actual text and measured background bounds under three AppKit appearances. Compared raw bitmap SHA256 and independently varied the locale in launch arguments. No system preferences were set.",
+      "rawMatrix": {
+        "arm64-public-en_US": {
+          "hash": "aa2a0e51605cab3c34a840b2da440d06cf5fae327d3d2ef969f20fbd80bcbc74",
+          "drawings": 216,
+          "geometryRows": 392,
+          "texts": 196,
+          "exe": "9672a36a8647c3c4a92425f65dd24c9733769602afca33a73b28e7a7a36e9681"
+        },
+        "arm64-previous-en_US": {
+          "hash": "aa2a0e51605cab3c34a840b2da440d06cf5fae327d3d2ef969f20fbd80bcbc74",
+          "drawings": 216,
+          "geometryRows": 392,
+          "texts": 196,
+          "exe": "3c79957b5a17f9b818cdf342d413d4ef74181135a7bb4854f03e29cd9a1f5cc0"
+        },
+        "arm64-candidate-en_US": {
+          "hash": "aa2a0e51605cab3c34a840b2da440d06cf5fae327d3d2ef969f20fbd80bcbc74",
+          "drawings": 216,
+          "geometryRows": 392,
+          "texts": 196,
+          "exe": "47b8ac16c8107dd7162600e25cf62e78be247e8e8615244b30cb9d6ed4f0daeb"
+        },
+        "arm64-fallback-en_US": {
+          "hash": "aa2a0e51605cab3c34a840b2da440d06cf5fae327d3d2ef969f20fbd80bcbc74",
+          "drawings": 216,
+          "geometryRows": 392,
+          "texts": 196,
+          "exe": "64bcd49f66512f1cebc479908010294ba795b3981606e95a8e61ebf7f35d9c85"
+        },
+        "x86_64-public-en_US": {
+          "hash": "ec56259aa27917e0130dcaf3b1da3547280786041a175aca8072d8e4142d3526",
+          "drawings": 216,
+          "geometryRows": 392,
+          "texts": 196,
+          "exe": "09f3abd0cc62fcf3f12f8c8699427afd266cf4f3314281f43becf51ba296401d"
+        },
+        "x86_64-previous-en_US": {
+          "hash": "ec56259aa27917e0130dcaf3b1da3547280786041a175aca8072d8e4142d3526",
+          "drawings": 216,
+          "geometryRows": 392,
+          "texts": 196,
+          "exe": "9b2f74dec6060fd2f3918875e0bf85a7e96a955e293527ee77f601683268da95"
+        },
+        "x86_64-candidate-en_US": {
+          "hash": "ec56259aa27917e0130dcaf3b1da3547280786041a175aca8072d8e4142d3526",
+          "drawings": 216,
+          "geometryRows": 392,
+          "texts": 196,
+          "exe": "d80f5ff63c72c82273ff72995bf766de4bf8fe50212b61020241e7cc1882b4a5"
+        },
+        "x86_64-fallback-en_US": {
+          "hash": "ec56259aa27917e0130dcaf3b1da3547280786041a175aca8072d8e4142d3526",
+          "drawings": 216,
+          "geometryRows": 392,
+          "texts": 196,
+          "exe": "b78f422872de85c2f80df3992911cf204f8def5f46205572890918f385807a38"
+        },
+        "arm64-public-ar_EG": {
+          "hash": "aa2a0e51605cab3c34a840b2da440d06cf5fae327d3d2ef969f20fbd80bcbc74",
+          "drawings": 216,
+          "geometryRows": 392,
+          "texts": 196,
+          "exe": "9672a36a8647c3c4a92425f65dd24c9733769602afca33a73b28e7a7a36e9681"
+        },
+        "arm64-previous-ar_EG": {
+          "hash": "aa2a0e51605cab3c34a840b2da440d06cf5fae327d3d2ef969f20fbd80bcbc74",
+          "drawings": 216,
+          "geometryRows": 392,
+          "texts": 196,
+          "exe": "3c79957b5a17f9b818cdf342d413d4ef74181135a7bb4854f03e29cd9a1f5cc0"
+        },
+        "arm64-candidate-ar_EG": {
+          "hash": "aa2a0e51605cab3c34a840b2da440d06cf5fae327d3d2ef969f20fbd80bcbc74",
+          "drawings": 216,
+          "geometryRows": 392,
+          "texts": 196,
+          "exe": "47b8ac16c8107dd7162600e25cf62e78be247e8e8615244b30cb9d6ed4f0daeb"
+        },
+        "arm64-fallback-ar_EG": {
+          "hash": "aa2a0e51605cab3c34a840b2da440d06cf5fae327d3d2ef969f20fbd80bcbc74",
+          "drawings": 216,
+          "geometryRows": 392,
+          "texts": 196,
+          "exe": "64bcd49f66512f1cebc479908010294ba795b3981606e95a8e61ebf7f35d9c85"
+        },
+        "x86_64-public-ar_EG": {
+          "hash": "ec56259aa27917e0130dcaf3b1da3547280786041a175aca8072d8e4142d3526",
+          "drawings": 216,
+          "geometryRows": 392,
+          "texts": 196,
+          "exe": "09f3abd0cc62fcf3f12f8c8699427afd266cf4f3314281f43becf51ba296401d"
+        },
+        "x86_64-previous-ar_EG": {
+          "hash": "ec56259aa27917e0130dcaf3b1da3547280786041a175aca8072d8e4142d3526",
+          "drawings": 216,
+          "geometryRows": 392,
+          "texts": 196,
+          "exe": "9b2f74dec6060fd2f3918875e0bf85a7e96a955e293527ee77f601683268da95"
+        },
+        "x86_64-candidate-ar_EG": {
+          "hash": "ec56259aa27917e0130dcaf3b1da3547280786041a175aca8072d8e4142d3526",
+          "drawings": 216,
+          "geometryRows": 392,
+          "texts": 196,
+          "exe": "d80f5ff63c72c82273ff72995bf766de4bf8fe50212b61020241e7cc1882b4a5"
+        },
+        "x86_64-fallback-ar_EG": {
+          "hash": "ec56259aa27917e0130dcaf3b1da3547280786041a175aca8072d8e4142d3526",
+          "drawings": 216,
+          "geometryRows": 392,
+          "texts": 196,
+          "exe": "b78f422872de85c2f80df3992911cf204f8def5f46205572890918f385807a38"
+        },
+        "arm64-public-ko_KR": {
+          "hash": "ebdb83def2b2ed7c3bb764330f60742d4cc60fb56db098d34935637be332a4ff",
+          "drawings": 216,
+          "geometryRows": 392,
+          "texts": 196,
+          "exe": "9672a36a8647c3c4a92425f65dd24c9733769602afca33a73b28e7a7a36e9681"
+        },
+        "arm64-previous-ko_KR": {
+          "hash": "ebdb83def2b2ed7c3bb764330f60742d4cc60fb56db098d34935637be332a4ff",
+          "drawings": 216,
+          "geometryRows": 392,
+          "texts": 196,
+          "exe": "3c79957b5a17f9b818cdf342d413d4ef74181135a7bb4854f03e29cd9a1f5cc0"
+        },
+        "arm64-candidate-ko_KR": {
+          "hash": "ebdb83def2b2ed7c3bb764330f60742d4cc60fb56db098d34935637be332a4ff",
+          "drawings": 216,
+          "geometryRows": 392,
+          "texts": 196,
+          "exe": "47b8ac16c8107dd7162600e25cf62e78be247e8e8615244b30cb9d6ed4f0daeb"
+        },
+        "arm64-fallback-ko_KR": {
+          "hash": "ebdb83def2b2ed7c3bb764330f60742d4cc60fb56db098d34935637be332a4ff",
+          "drawings": 216,
+          "geometryRows": 392,
+          "texts": 196,
+          "exe": "64bcd49f66512f1cebc479908010294ba795b3981606e95a8e61ebf7f35d9c85"
+        },
+        "x86_64-public-ko_KR": {
+          "hash": "1cdfc7be25e4653962c4e3d560e7543f1c9b026d3c51e1e3be5854b87cb84352",
+          "drawings": 216,
+          "geometryRows": 392,
+          "texts": 196,
+          "exe": "09f3abd0cc62fcf3f12f8c8699427afd266cf4f3314281f43becf51ba296401d"
+        },
+        "x86_64-previous-ko_KR": {
+          "hash": "1cdfc7be25e4653962c4e3d560e7543f1c9b026d3c51e1e3be5854b87cb84352",
+          "drawings": 216,
+          "geometryRows": 392,
+          "texts": 196,
+          "exe": "9b2f74dec6060fd2f3918875e0bf85a7e96a955e293527ee77f601683268da95"
+        },
+        "x86_64-candidate-ko_KR": {
+          "hash": "1cdfc7be25e4653962c4e3d560e7543f1c9b026d3c51e1e3be5854b87cb84352",
+          "drawings": 216,
+          "geometryRows": 392,
+          "texts": 196,
+          "exe": "d80f5ff63c72c82273ff72995bf766de4bf8fe50212b61020241e7cc1882b4a5"
+        },
+        "x86_64-fallback-ko_KR": {
+          "hash": "1cdfc7be25e4653962c4e3d560e7543f1c9b026d3c51e1e3be5854b87cb84352",
+          "drawings": 216,
+          "geometryRows": 392,
+          "texts": 196,
+          "exe": "b78f422872de85c2f80df3992911cf204f8def5f46205572890918f385807a38"
+        }
+      }
+    },
+    "environment": {
+      "method": "Preloaded an impossible height to prove context-free lookup hits, while six explicitly constructed NSGraphicsContext configurations continued to return the actual AppKit measurement and did not fill the cache. Individually posted NSFont, Foundation locale, AppKit screen and registered-font NotificationCenter notifications, rejected pre-notification writes. Created a unique 2472-byte font from a subset of the system Noto Sans Osmanya face; CoreText registration and removal used process scope and each caused an observed change in cache generation. No distributed broadcast, live monitor hot plug or global font registration.",
+      "perArch": {
+        "arm64": {
+          "archive": "8f0b6f74ef9646295bc8767ef6bb19b3d9e797bdb178fa2fcd232cdfb7523db9",
+          "processFontRegistration": "ENV 4 12.0 true true CRNotchPeerFontCRNotchP",
+          "consumer": "fdd0e6b12131d598607946a0ace1a8ebeed624881699982949a8a0b3388fa603",
+          "consumerOutput": "257 rounds, 74016 concurrent operations, 16-slot FIFO, copied 1024-byte input, guards and invalidated generation passed"
+        },
+        "x86_64": {
+          "archive": "6240937b85b6fbef4e080b499860af43a0d0fea6c18d32c9a51f40f6b58ec751",
+          "processFontRegistration": "ENV 4 12.0 true true CRNotchPeerFontCRNotchP",
+          "consumer": "3dd246430424f56f889ad3cca619529eb35dcbbcad50e7897db7b6b46a410a33",
+          "consumerOutput": "257 rounds, 74016 concurrent operations, 16-slot FIFO, copied 1024-byte input, guards and invalidated generation passed"
+        }
+      },
+      "printContext": {
+        "method": "Independent public and candidate Swift hosts draw five actual NSString values on three CoreGraphics PDF pages with transform and flip variation, then decode and rasterize each archived page. Candidate preloaded an impossible height for every nonempty value. Published per-string height bits and raster hashes still matched on each ISA.",
+        "perISADigest": {
+          "arm64": "ac58b8e0edf22e38fc44b357e174446da667f9ee4e82e5cedc04e02320d2ee93",
+          "x86_64": "ac58b8e0edf22e38fc44b357e174446da667f9ee4e82e5cedc04e02320d2ee93"
+        }
+      }
+    },
+    "rawABI": {
+      "method": "Release Rust archive, independently compiled C consumers under ASan and UBSan. Parallel 96-way loads and stores, stale-generation writes after invalidation, simultaneous differing heights for a single key, copied 1024-byte source mutation, first-write retention, FIFO replacement after a hit, binary strings including NUL, nulls, zero, oversized lengths, nonfinite and nonpositive heights. Each architecture passed 257 epochs and 74016 scheduled operations."
+    },
+    "actualUI": {
+      "publicToCandidateMacNotchFrames": [
+        {
+          "file": "notch-claude-card.png",
+          "dimensions": [
+            649,
+            1202
+          ],
+          "changedPixels": 0,
+          "bounds": []
+        },
+        {
+          "file": "notch-codex-card.png",
+          "dimensions": [
+            649,
+            1202
+          ],
+          "changedPixels": 108,
+          "bounds": [
+            [
+              331,
+              658,
+              347,
+              674
+            ]
+          ]
+        },
+        {
+          "file": "notch-codex-idle-card.png",
+          "dimensions": [
+            649,
+            1202
+          ],
+          "changedPixels": 0,
+          "bounds": []
+        },
+        {
+          "file": "notch-readings.png",
+          "dimensions": [
+            649,
+            1202
+          ],
+          "changedPixels": 0,
+          "bounds": []
+        }
+      ],
+      "repeatedIntegratedCapture": {
+        "notch-claude-card.png": 0,
+        "notch-codex-card.png": 104,
+        "notch-codex-idle-card.png": 0,
+        "notch-readings.png": 0
+      },
+      "xctestLogSha256": "b8c57ac746b847fdd336863977070ff7cca0a93903f1a3ed459ca599301815cb",
+      "source": "f0fc3120",
+      "previousCapture": "7360c68d",
+      "records": "Existing captures from standard SwiftUI NotchControlsTests rendered by production views, previous vs integrated. Re-decoded independently with CGImageSource into sRGB and counted all pixels including alpha. Re-ran just testTooltipBudgetContainsItsActualContentIncludingTodayPlanAndActions from the integrated Debug test bundle in an isolated preference home to compare capture variability on exactly the same candidate.",
+      "views": {
+        "total": 26,
+        "identicalPixels": 18,
+        "motionIntermediate": 4,
+        "sessionTooltipFramesWithChangingBusyIndicator": 4,
+        "sessionChangedPixels": {
+          "tooltip-grouped-sessions1.png": 207,
+          "tooltip-grouped-sessions7.png": 796,
+          "tooltip-plain-sessions1.png": 204,
+          "tooltip-plain-sessions7.png": 852
+        },
+        "repeatSameXCTest": {
+          "tooltip-grouped-sessions0.png": 0,
+          "tooltip-grouped-sessions1.png": 210,
+          "tooltip-grouped-sessions7.png": 804,
+          "tooltip-plain-sessions0.png": 0,
+          "tooltip-plain-sessions1.png": 204,
+          "tooltip-plain-sessions7.png": 815
+        },
+        "wholePreviousVsCandidateChangedNamesMatchedSameCandidateRepeat": true
+      },
+      "interpretation": "All tooltip pixels outside 23–25 pixel regions occupied by the busy indicators matched. Only the four fixtures containing busy sessions changed inside these regions on a same-binary recapture. Their status rings use a 1.4-second live SwiftUI TimelineView rotation. The four sampled intermediate animation frames differed as counted in views.json; the settled endpoints and frames without sessions matched exactly. Dynamic frames were retained as observations."
+    },
+    "cost": {
+      "method": "Independent alternating-order batches of 3000 warmed short messages, five fresh processes per variant and condition, measured using CLOCK_PROCESS_CPUTIME_ID; the machine also ran other migration checks. Counts include an exact 17-string round robin with 16 retained entries. Timing excludes drawing and whole-app behavior.",
+      "measurements": [
+        {
+          "arch": "arm64",
+          "distinctShortStrings": 1,
+          "perCallCPU_ns": {
+            "public": 22924,
+            "previous": 28646,
+            "candidate": 13
+          },
+          "samples": {
+            "public": [
+              22020,
+              24357,
+              22924,
+              25898,
+              20697
+            ],
+            "previous": [
+              29564,
+              20249,
+              28646,
+              29318,
+              23775
+            ],
+            "candidate": [
+              14,
+              13,
+              13,
+              13,
+              13
+            ]
+          },
+          "heightEvaluationForFourEdges": {
+            "public": 4,
+            "previous": 4,
+            "candidate": 2
+          }
+        },
+        {
+          "arch": "arm64",
+          "distinctShortStrings": 16,
+          "perCallCPU_ns": {
+            "public": 21271,
+            "previous": 21154,
+            "candidate": 29
+          },
+          "samples": {
+            "public": [
+              21271,
+              20596,
+              21845,
+              19708,
+              35532
+            ],
+            "previous": [
+              17213,
+              21154,
+              21013,
+              23371,
+              28948
+            ],
+            "candidate": [
+              37,
+              19,
+              19,
+              29,
+              34
+            ]
+          },
+          "heightEvaluationForFourEdges": {
+            "public": 4,
+            "previous": 4,
+            "candidate": 2
+          }
+        },
+        {
+          "arch": "arm64",
+          "distinctShortStrings": 17,
+          "perCallCPU_ns": {
+            "public": 27528,
+            "previous": 26705,
+            "candidate": 26106
+          },
+          "samples": {
+            "public": [
+              32194,
+              27528,
+              22613,
+              30455,
+              24853
+            ],
+            "previous": [
+              26705,
+              30390,
+              27325,
+              24796,
+              23082
+            ],
+            "candidate": [
+              31087,
+              29205,
+              26106,
+              21554,
+              25774
+            ]
+          },
+          "heightEvaluationForFourEdges": {
+            "public": 4,
+            "previous": 4,
+            "candidate": 2
+          }
+        },
+        {
+          "arch": "x86_64",
+          "distinctShortStrings": 1,
+          "perCallCPU_ns": {
+            "public": 48824,
+            "previous": 49580,
+            "candidate": 51
+          },
+          "samples": {
+            "public": [
+              35346,
+              39627,
+              50631,
+              48824,
+              57012
+            ],
+            "previous": [
+              44692,
+              42627,
+              49580,
+              49647,
+              53731
+            ],
+            "candidate": [
+              29,
+              54,
+              54,
+              51,
+              51
+            ]
+          },
+          "heightEvaluationForFourEdges": {
+            "public": 4,
+            "previous": 4,
+            "candidate": 2
+          }
+        },
+        {
+          "arch": "x86_64",
+          "distinctShortStrings": 16,
+          "perCallCPU_ns": {
+            "public": 50310,
+            "previous": 49110,
+            "candidate": 60
+          },
+          "samples": {
+            "public": [
+              53374,
+              51978,
+              49522,
+              45970,
+              50310
+            ],
+            "previous": [
+              56228,
+              54315,
+              43544,
+              45079,
+              49110
+            ],
+            "candidate": [
+              83,
+              60,
+              57,
+              60,
+              95
+            ]
+          },
+          "heightEvaluationForFourEdges": {
+            "public": 4,
+            "previous": 4,
+            "candidate": 2
+          }
+        },
+        {
+          "arch": "x86_64",
+          "distinctShortStrings": 17,
+          "perCallCPU_ns": {
+            "public": 52907,
+            "previous": 46704,
+            "candidate": 51403
+          },
+          "samples": {
+            "public": [
+              53500,
+              52907,
+              53118,
+              45775,
+              47560
+            ],
+            "previous": [
+              49363,
+              46704,
+              41124,
+              53606,
+              41328
+            ],
+            "candidate": [
+              50214,
+              54175,
+              51403,
+              56283,
+              26216
+            ]
+          },
+          "heightEvaluationForFourEdges": {
+            "public": 4,
+            "previous": 4,
+            "candidate": 2
+          }
+        }
+      ]
+    },
+    "separateFromMeasurement": [
+      "Rosetta measurements use the same Apple Silicon host. Physical Intel, interactive monitor changes, desktop font preference changes and live OS power consumption were not measured."
+    ]
+  },
+  "wholeApp": {
+    "package": {
+      "source": "f0fc31203c119dde6aedf18b41d7a53c117cc7fe",
+      "method": "normal Scripts/build_release.sh with only the output location overridden; local ad hoc signing",
+      "binaryBytes": 57511040,
+      "sha256": "4d614300a2f0a40a184e23d906fcfc3afbb2d7d367f7774c0fda6325c0df091b",
+      "slices": [
+        "x86_64",
+        "arm64"
+      ],
+      "uuids": [
+        "UUID: EBFA487E-2F88-3566-939D-82F6A65139DA (x86_64)",
+        "UUID: 65889CEE-7FFF-3D41-AA1B-4A2CF5A44A94 (arm64)"
+      ],
+      "verified": [
+        "Deep strict validation passed"
+      ],
+      "signature": "Signature=adhoc",
+      "symbolsCheckedInEachSlice": {
+        "x86_64": [
+          "_cr_mac_mobile_provider",
+          "_cr_notch_clear_text_heights",
+          "_cr_notch_store_text_height",
+          "_cr_notch_text_height"
+        ],
+        "arm64": [
+          "_cr_mac_mobile_provider",
+          "_cr_notch_clear_text_heights",
+          "_cr_notch_store_text_height",
+          "_cr_notch_text_height"
+        ]
+      }
+    },
+    "method": "Main app PID. Empty profile, network and personal home blocked. No control of concurrent system load.",
+    "power": "Now drawing from 'AC Power'",
+    "timeToVisibleNotch": {
+      "os": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "power_source": "Now drawing from 'AC Power'",
+      "scope": "Process spawn to the first observed layer-25 notch. One new profile and one reopen per pair. OS file caches are uncontrolled; network and personal home are blocked.",
+      "sha256": {
+        "reference": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+        "candidate": "4d614300a2f0a40a184e23d906fcfc3afbb2d7d367f7774c0fda6325c0df091b"
+      },
+      "samples": [
+        {
+          "pair": 1,
+          "app": "reference",
+          "fresh_profile": {
+            "visible_window_ms": 2318.0884170142235,
+            "sample": {
+              "session_locked": 0,
+              "visible_notches": 1,
+              "cpu_ms": 333.501625,
+              "resident_bytes": 92241920,
+              "footprint_bytes": 20956000,
+              "peak_footprint_bytes": 20956000,
+              "interrupt_wakeups": 2,
+              "package_idle_wakeups": 0,
+              "disk_read_bytes": 91058176,
+              "disk_written_bytes": 0,
+              "logical_writes": 0,
+              "energy_nj": 1218030247
+            }
+          },
+          "reopened_profile": {
+            "visible_window_ms": 378.9042920107022,
+            "sample": {
+              "session_locked": 0,
+              "visible_notches": 1,
+              "cpu_ms": 213.46483333,
+              "resident_bytes": 150929408,
+              "footprint_bytes": 23282648,
+              "peak_footprint_bytes": 23266264,
+              "interrupt_wakeups": 6,
+              "package_idle_wakeups": 0,
+              "disk_read_bytes": 55963648,
+              "disk_written_bytes": 16384,
+              "logical_writes": 77824,
+              "energy_nj": 725077187
+            }
+          }
+        },
+        {
+          "pair": 1,
+          "app": "candidate",
+          "fresh_profile": {
+            "visible_window_ms": 1052.3782090021996,
+            "sample": {
+              "session_locked": 0,
+              "visible_notches": 1,
+              "cpu_ms": 147.06170833,
+              "resident_bytes": 93552640,
+              "footprint_bytes": 21578592,
+              "peak_footprint_bytes": 21627744,
+              "interrupt_wakeups": 2,
+              "package_idle_wakeups": 0,
+              "disk_read_bytes": 0,
+              "disk_written_bytes": 16384,
+              "logical_writes": 167948,
+              "energy_nj": 563948216
+            }
+          },
+          "reopened_profile": {
+            "visible_window_ms": 274.4880420068512,
+            "sample": {
+              "session_locked": 0,
+              "visible_notches": 1,
+              "cpu_ms": 141.8385,
+              "resident_bytes": 93487104,
+              "footprint_bytes": 21496672,
+              "peak_footprint_bytes": 21513056,
+              "interrupt_wakeups": 1,
+              "package_idle_wakeups": 0,
+              "disk_read_bytes": 16384,
+              "disk_written_bytes": 16384,
+              "logical_writes": 73728,
+              "energy_nj": 552489274
+            }
+          }
+        },
+        {
+          "pair": 2,
+          "app": "candidate",
+          "fresh_profile": {
+            "visible_window_ms": 259.8744590068236,
+            "sample": {
+              "session_locked": 0,
+              "visible_notches": 1,
+              "cpu_ms": 136.676625,
+              "resident_bytes": 93716480,
+              "footprint_bytes": 21594952,
+              "peak_footprint_bytes": 21627720,
+              "interrupt_wakeups": 2,
+              "package_idle_wakeups": 0,
+              "disk_read_bytes": 0,
+              "disk_written_bytes": 16384,
+              "logical_writes": 262156,
+              "energy_nj": 579775369
+            }
+          },
+          "reopened_profile": {
+            "visible_window_ms": 287.10541599139106,
+            "sample": {
+              "session_locked": 0,
+              "visible_notches": 1,
+              "cpu_ms": 137.990375,
+              "resident_bytes": 92651520,
+              "footprint_bytes": 20955952,
+              "peak_footprint_bytes": 20988720,
+              "interrupt_wakeups": 0,
+              "package_idle_wakeups": 0,
+              "disk_read_bytes": 0,
+              "disk_written_bytes": 0,
+              "logical_writes": 0,
+              "energy_nj": 548695265
+            }
+          }
+        },
+        {
+          "pair": 2,
+          "app": "reference",
+          "fresh_profile": {
+            "visible_window_ms": 281.59558300103527,
+            "sample": {
+              "session_locked": 0,
+              "visible_notches": 1,
+              "cpu_ms": 163.376,
+              "resident_bytes": 193232896,
+              "footprint_bytes": 21234696,
+              "peak_footprint_bytes": 21234696,
+              "interrupt_wakeups": 0,
+              "package_idle_wakeups": 0,
+              "disk_read_bytes": 40255488,
+              "disk_written_bytes": 0,
+              "logical_writes": 0,
+              "energy_nj": 601079943
+            }
+          },
+          "reopened_profile": {
+            "visible_window_ms": 283.7002919986844,
+            "sample": {
+              "session_locked": 0,
+              "visible_notches": 1,
+              "cpu_ms": 185.66725,
+              "resident_bytes": 271237120,
+              "footprint_bytes": 21496888,
+              "peak_footprint_bytes": 21496888,
+              "interrupt_wakeups": 0,
+              "package_idle_wakeups": 0,
+              "disk_read_bytes": 60870656,
+              "disk_written_bytes": 0,
+              "logical_writes": 0,
+              "energy_nj": 704887897
+            }
+          }
+        },
+        {
+          "pair": 3,
+          "app": "reference",
+          "fresh_profile": {
+            "visible_window_ms": 247.02929198974743,
+            "sample": {
+              "session_locked": 0,
+              "visible_notches": 1,
+              "cpu_ms": 186.18254167,
+              "resident_bytes": 311050240,
+              "footprint_bytes": 22545488,
+              "peak_footprint_bytes": 22545488,
+              "interrupt_wakeups": 1,
+              "package_idle_wakeups": 0,
+              "disk_read_bytes": 35692544,
+              "disk_written_bytes": 16384,
+              "logical_writes": 126988,
+              "energy_nj": 729665883
+            }
+          },
+          "reopened_profile": {
+            "visible_window_ms": 244.3501660018228,
+            "sample": {
+              "session_locked": 0,
+              "visible_notches": 1,
+              "cpu_ms": 213.64354167,
+              "resident_bytes": 353845248,
+              "footprint_bytes": 22561872,
+              "peak_footprint_bytes": 22561872,
+              "interrupt_wakeups": 1,
+              "package_idle_wakeups": 0,
+              "disk_read_bytes": 36478976,
+              "disk_written_bytes": 16384,
+              "logical_writes": 20480,
+              "energy_nj": 815637419
+            }
+          }
+        },
+        {
+          "pair": 3,
+          "app": "candidate",
+          "fresh_profile": {
+            "visible_window_ms": 253.39104198792484,
+            "sample": {
+              "session_locked": 0,
+              "visible_notches": 1,
+              "cpu_ms": 121.0395,
+              "resident_bytes": 92405760,
+              "footprint_bytes": 20710192,
+              "peak_footprint_bytes": 20759344,
+              "interrupt_wakeups": 0,
+              "package_idle_wakeups": 0,
+              "disk_read_bytes": 0,
+              "disk_written_bytes": 0,
+              "logical_writes": 0,
+              "energy_nj": 539247623
+            }
+          },
+          "reopened_profile": {
+            "visible_window_ms": 260.3712499985704,
+            "sample": {
+              "session_locked": 0,
+              "visible_notches": 1,
+              "cpu_ms": 112.863625,
+              "resident_bytes": 91291648,
+              "footprint_bytes": 20153160,
+              "peak_footprint_bytes": 20153160,
+              "interrupt_wakeups": 2,
+              "package_idle_wakeups": 0,
+              "disk_read_bytes": 0,
+              "disk_written_bytes": 0,
+              "logical_writes": 0,
+              "energy_nj": 482007563
+            }
+          }
+        },
+        {
+          "pair": 4,
+          "app": "candidate",
+          "fresh_profile": {
+            "visible_window_ms": 235.89750000974163,
+            "sample": {
+              "session_locked": 0,
+              "visible_notches": 1,
+              "cpu_ms": 130.624625,
+              "resident_bytes": 93863936,
+              "footprint_bytes": 21758768,
+              "peak_footprint_bytes": 21775152,
+              "interrupt_wakeups": 2,
+              "package_idle_wakeups": 0,
+              "disk_read_bytes": 0,
+              "disk_written_bytes": 16384,
+              "logical_writes": 262156,
+              "energy_nj": 564916294
+            }
+          },
+          "reopened_profile": {
+            "visible_window_ms": 260.7481250015553,
+            "sample": {
+              "session_locked": 0,
+              "visible_notches": 1,
+              "cpu_ms": 128.22925,
+              "resident_bytes": 92602368,
+              "footprint_bytes": 20792136,
+              "peak_footprint_bytes": 20792136,
+              "interrupt_wakeups": 0,
+              "package_idle_wakeups": 0,
+              "disk_read_bytes": 8192,
+              "disk_written_bytes": 8192,
+              "logical_writes": 73728,
+              "energy_nj": 535751959
+            }
+          }
+        },
+        {
+          "pair": 4,
+          "app": "reference",
+          "fresh_profile": {
+            "visible_window_ms": 273.0923749913927,
+            "sample": {
+              "session_locked": 0,
+              "visible_notches": 1,
+              "cpu_ms": 276.22754167,
+              "resident_bytes": 351911936,
+              "footprint_bytes": 21365864,
+              "peak_footprint_bytes": 21365864,
+              "interrupt_wakeups": 2,
+              "package_idle_wakeups": 0,
+              "disk_read_bytes": 163840,
+              "disk_written_bytes": 0,
+              "logical_writes": 0,
+              "energy_nj": 864955981
+            }
+          },
+          "reopened_profile": {
+            "visible_window_ms": 293.2837499974994,
+            "sample": {
+              "session_locked": 0,
+              "visible_notches": 1,
+              "cpu_ms": 308.38133333,
+              "resident_bytes": 352894976,
+              "footprint_bytes": 21906512,
+              "peak_footprint_bytes": 21906512,
+              "interrupt_wakeups": 0,
+              "package_idle_wakeups": 0,
+              "disk_read_bytes": 122880,
+              "disk_written_bytes": 0,
+              "logical_writes": 0,
+              "energy_nj": 744787854
+            }
+          }
+        },
+        {
+          "pair": 5,
+          "app": "reference",
+          "fresh_profile": {
+            "visible_window_ms": 248.11200000112876,
+            "sample": {
+              "session_locked": 0,
+              "visible_notches": 1,
+              "cpu_ms": 281.376125,
+              "resident_bytes": 94044160,
+              "footprint_bytes": 22397888,
+              "peak_footprint_bytes": 22397888,
+              "interrupt_wakeups": 2,
+              "package_idle_wakeups": 0,
+              "disk_read_bytes": 0,
+              "disk_written_bytes": 16384,
+              "logical_writes": 118796,
+              "energy_nj": 1053569741
+            }
+          },
+          "reopened_profile": {
+            "visible_window_ms": 262.2273339948151,
+            "sample": {
+              "session_locked": 0,
+              "visible_notches": 1,
+              "cpu_ms": 297.00279167,
+              "resident_bytes": 93372416,
+              "footprint_bytes": 21840832,
+              "peak_footprint_bytes": 21840832,
+              "interrupt_wakeups": 0,
+              "package_idle_wakeups": 0,
+              "disk_read_bytes": 16384,
+              "disk_written_bytes": 8192,
+              "logical_writes": 65536,
+              "energy_nj": 980574697
+            }
+          }
+        },
+        {
+          "pair": 5,
+          "app": "candidate",
+          "fresh_profile": {
+            "visible_window_ms": 250.94879200332798,
+            "sample": {
+              "session_locked": 0,
+              "visible_notches": 1,
+              "cpu_ms": 116.66629167,
+              "resident_bytes": 91095040,
+              "footprint_bytes": 19956528,
+              "peak_footprint_bytes": 19956528,
+              "interrupt_wakeups": 0,
+              "package_idle_wakeups": 0,
+              "disk_read_bytes": 0,
+              "disk_written_bytes": 0,
+              "logical_writes": 0,
+              "energy_nj": 464732207
+            }
+          },
+          "reopened_profile": {
+            "visible_window_ms": 314.71166700066533,
+            "sample": {
+              "session_locked": 0,
+              "visible_notches": 1,
+              "cpu_ms": 149.65620833,
+              "resident_bytes": 93847552,
+              "footprint_bytes": 21726048,
+              "peak_footprint_bytes": 21775200,
+              "interrupt_wakeups": 3,
+              "package_idle_wakeups": 0,
+              "disk_read_bytes": 16384,
+              "disk_written_bytes": 16384,
+              "logical_writes": 69632,
+              "energy_nj": 564754129
+            }
+          }
+        }
+      ],
+      "median": {
+        "reference": {
+          "fresh_profile": 273.0923749913927,
+          "reopened_profile": 283.7002919986844
+        },
+        "candidate": {
+          "fresh_profile": 253.39104198792484,
+          "reopened_profile": 274.4880420068512
+        }
+      }
+    },
+    "idle": {
+      "os": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "warmup_s": 12.0,
+      "interval_s": 30.0,
+      "power_source": "Now drawing from 'AC Power'",
+      "scope": "Main app PID. Empty profile, network and personal home blocked. No control of concurrent system load.",
+      "sha256": {
+        "reference": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+        "candidate": "4d614300a2f0a40a184e23d906fcfc3afbb2d7d367f7774c0fda6325c0df091b"
+      },
+      "samples": [
+        {
+          "pair": 1,
+          "app": "reference",
+          "start": {
+            "session_locked": 0,
+            "visible_notches": 1,
+            "cpu_ms": 1048.88129167,
+            "resident_bytes": 79839232,
+            "footprint_bytes": 24003520,
+            "peak_footprint_bytes": 24052672,
+            "interrupt_wakeups": 637,
+            "package_idle_wakeups": 70,
+            "disk_read_bytes": 528384,
+            "disk_written_bytes": 16384,
+            "logical_writes": 430092,
+            "energy_nj": 2787536863
+          },
+          "end": {
+            "session_locked": 0,
+            "visible_notches": 1,
+            "cpu_ms": 2356.317375,
+            "resident_bytes": 49184768,
+            "footprint_bytes": 23741304,
+            "peak_footprint_bytes": 24085440,
+            "interrupt_wakeups": 1445,
+            "package_idle_wakeups": 162,
+            "disk_read_bytes": 626688,
+            "disk_written_bytes": 16384,
+            "logical_writes": 430092,
+            "energy_nj": 4860970168
+          },
+          "delta": {
+            "cpu_ms": 1307.43608333,
+            "energy_nj": 2073433305,
+            "disk_read_bytes": 98304,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 808,
+            "package_idle_wakeups": 92,
+            "logical_writes": 0
+          },
+          "seconds": 30.089436708003632,
+          "cpu_percent": 4.345166365252124
+        },
+        {
+          "pair": 1,
+          "app": "candidate",
+          "start": {
+            "session_locked": 0,
+            "visible_notches": 1,
+            "cpu_ms": 439.94816667,
+            "resident_bytes": 53182464,
+            "footprint_bytes": 22020936,
+            "peak_footprint_bytes": 23053152,
+            "interrupt_wakeups": 406,
+            "package_idle_wakeups": 4,
+            "disk_read_bytes": 53575680,
+            "disk_written_bytes": 16384,
+            "logical_writes": 466956,
+            "energy_nj": 1203492553
+          },
+          "end": {
+            "session_locked": 0,
+            "visible_notches": 1,
+            "cpu_ms": 700.78075,
+            "resident_bytes": 35274752,
+            "footprint_bytes": 21775176,
+            "peak_footprint_bytes": 23053152,
+            "interrupt_wakeups": 1263,
+            "package_idle_wakeups": 13,
+            "disk_read_bytes": 57688064,
+            "disk_written_bytes": 16384,
+            "logical_writes": 466956,
+            "energy_nj": 1499867325
+          },
+          "delta": {
+            "cpu_ms": 260.83258333000003,
+            "energy_nj": 296374772,
+            "disk_read_bytes": 4112384,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 857,
+            "package_idle_wakeups": 9,
+            "logical_writes": 0
+          },
+          "seconds": 30.103474542003823,
+          "cpu_percent": 0.8664534154223841
+        },
+        {
+          "pair": 2,
+          "app": "candidate",
+          "start": {
+            "session_locked": 0,
+            "visible_notches": 1,
+            "cpu_ms": 522.68595833,
+            "resident_bytes": 36782080,
+            "footprint_bytes": 22381384,
+            "peak_footprint_bytes": 22872904,
+            "interrupt_wakeups": 382,
+            "package_idle_wakeups": 3,
+            "disk_read_bytes": 87560192,
+            "disk_written_bytes": 16384,
+            "logical_writes": 454668,
+            "energy_nj": 1459205880
+          },
+          "end": {
+            "session_locked": 0,
+            "visible_notches": 1,
+            "cpu_ms": 675.38241667,
+            "resident_bytes": 33816576,
+            "footprint_bytes": 22315848,
+            "peak_footprint_bytes": 22872904,
+            "interrupt_wakeups": 894,
+            "package_idle_wakeups": 12,
+            "disk_read_bytes": 87609344,
+            "disk_written_bytes": 16384,
+            "logical_writes": 454668,
+            "energy_nj": 1605211190
+          },
+          "delta": {
+            "cpu_ms": 152.69645834000005,
+            "energy_nj": 146005310,
+            "disk_read_bytes": 49152,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 512,
+            "package_idle_wakeups": 9,
+            "logical_writes": 0
+          },
+          "seconds": 30.079412167004193,
+          "cpu_percent": 0.5076444230100394
+        },
+        {
+          "pair": 2,
+          "app": "reference",
+          "start": {
+            "session_locked": 0,
+            "visible_notches": 1,
+            "cpu_ms": 1103.30704167,
+            "resident_bytes": 86605824,
+            "footprint_bytes": 23561104,
+            "peak_footprint_bytes": 23888760,
+            "interrupt_wakeups": 433,
+            "package_idle_wakeups": 24,
+            "disk_read_bytes": 344006656,
+            "disk_written_bytes": 16384,
+            "logical_writes": 434188,
+            "energy_nj": 2623503671
+          },
+          "end": {
+            "session_locked": 0,
+            "visible_notches": 1,
+            "cpu_ms": 2152.62958333,
+            "resident_bytes": 52002816,
+            "footprint_bytes": 23528312,
+            "peak_footprint_bytes": 23888760,
+            "interrupt_wakeups": 1094,
+            "package_idle_wakeups": 68,
+            "disk_read_bytes": 346484736,
+            "disk_written_bytes": 16384,
+            "logical_writes": 434188,
+            "energy_nj": 4542921426
+          },
+          "delta": {
+            "cpu_ms": 1049.32254166,
+            "energy_nj": 1919417755,
+            "disk_read_bytes": 2478080,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 661,
+            "package_idle_wakeups": 44,
+            "logical_writes": 0
+          },
+          "seconds": 30.085007333997055,
+          "cpu_percent": 3.487858686589818
+        },
+        {
+          "pair": 3,
+          "app": "reference",
+          "start": {
+            "session_locked": 0,
+            "visible_notches": 1,
+            "cpu_ms": 1046.830875,
+            "resident_bytes": 81477632,
+            "footprint_bytes": 23331776,
+            "peak_footprint_bytes": 23938152,
+            "interrupt_wakeups": 360,
+            "package_idle_wakeups": 67,
+            "disk_read_bytes": 350466048,
+            "disk_written_bytes": 16384,
+            "logical_writes": 450572,
+            "energy_nj": 2531623344
+          },
+          "end": {
+            "session_locked": 0,
+            "visible_notches": 1,
+            "cpu_ms": 1452.25141667,
+            "resident_bytes": 42582016,
+            "footprint_bytes": 23380928,
+            "peak_footprint_bytes": 23938152,
+            "interrupt_wakeups": 617,
+            "package_idle_wakeups": 92,
+            "disk_read_bytes": 350728192,
+            "disk_written_bytes": 16384,
+            "logical_writes": 450572,
+            "energy_nj": 2989704267
+          },
+          "delta": {
+            "cpu_ms": 405.4205416699999,
+            "energy_nj": 458080923,
+            "disk_read_bytes": 262144,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 257,
+            "package_idle_wakeups": 25,
+            "logical_writes": 0
+          },
+          "seconds": 30.062364500001422,
+          "cpu_percent": 1.3485983169087739
+        },
+        {
+          "pair": 3,
+          "app": "candidate",
+          "start": {
+            "session_locked": 0,
+            "visible_notches": 1,
+            "cpu_ms": 428.08783333,
+            "resident_bytes": 86786048,
+            "footprint_bytes": 22365024,
+            "peak_footprint_bytes": 22922080,
+            "interrupt_wakeups": 169,
+            "package_idle_wakeups": 15,
+            "disk_read_bytes": 100818944,
+            "disk_written_bytes": 16384,
+            "logical_writes": 405516,
+            "energy_nj": 1460236780
+          },
+          "end": {
+            "session_locked": 0,
+            "visible_notches": 1,
+            "cpu_ms": 757.29866667,
+            "resident_bytes": 40075264,
+            "footprint_bytes": 22758240,
+            "peak_footprint_bytes": 22922080,
+            "interrupt_wakeups": 842,
+            "package_idle_wakeups": 90,
+            "disk_read_bytes": 160497664,
+            "disk_written_bytes": 16384,
+            "logical_writes": 405516,
+            "energy_nj": 2114387494
+          },
+          "delta": {
+            "cpu_ms": 329.21083333999997,
+            "energy_nj": 654150714,
+            "disk_read_bytes": 59678720,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 673,
+            "package_idle_wakeups": 75,
+            "logical_writes": 0
+          },
+          "seconds": 30.089623249994474,
+          "cpu_percent": 1.094100881904729
+        }
+      ],
+      "median": {
+        "reference": {
+          "cpu_ms": 1049.32254166,
+          "energy_nj": 1919417755,
+          "disk_read_bytes": 262144,
+          "disk_written_bytes": 0,
+          "interrupt_wakeups": 661,
+          "package_idle_wakeups": 44,
+          "logical_writes": 0,
+          "cpu_percent": 3.487858686589818,
+          "resident_bytes": 49184768,
+          "footprint_bytes": 23528312,
+          "peak_footprint_bytes": 23938152
+        },
+        "candidate": {
+          "cpu_ms": 260.83258333000003,
+          "energy_nj": 296374772,
+          "disk_read_bytes": 4112384,
+          "disk_written_bytes": 0,
+          "interrupt_wakeups": 673,
+          "package_idle_wakeups": 9,
+          "logical_writes": 0,
+          "cpu_percent": 0.8664534154223841,
+          "resident_bytes": 35274752,
+          "footprint_bytes": 22315848,
+          "peak_footprint_bytes": 22922080
+        }
+      }
+    },
+    "interpretation": "One same-machine session on AC power, using network-denied empty fixture profiles. This session and the previous c7edb083 session produced different startup and idle results. No battery-runtime, full-day stability or all-workload claim."
+  },
+  "formalHarness": {
+    "run_id": "run-5ccdb8f48de345d9aca38efde9020851",
+    "decision": "INCONCLUSIVE",
+    "candidate_hash": "4e99098c0051c52ebdcff7abb6e56e783b102d3ba4d4722aa90d457eb87cd6ea",
+    "gate_order": [
+      "SECURITY",
+      "FACTUAL",
+      "CONTENT",
+      "FUNCTIONAL",
+      "ACCESSIBILITY",
+      "RESPONSIVE",
+      "VISUAL_UX",
+      "CODE_QUALITY",
+      "PERFORMANCE"
+    ],
+    "blockers": [],
+    "missing_evidence": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ],
+    "improved": false,
+    "regression_ready": false,
+    "dimensions": {},
+    "time": "2026-11-30T23:56:26.996929+00:00"
+  },
+  "replayFiles": {
+    "independent.json": "72894f05321e29b33f58bc0280ea7f945c59cb611068d286b7043d51234a19c3",
+    "bundle.json": "6e8f6ab29cfc88b65131448c5d238e85b2f2931298314d9ba76ae45d6f6fa445",
+    "measurements.json": "2821f898835ed0bcf708f8fd1e33deb0554e413632aac0723ce7c846528c2c46",
+    "gui-idle.json": "2ba27d43c11b2f58fa9ab8a96e1d1b065aeea56f35afc745c7a40dc8e29cf125",
+    "gui-launch.json": "c9a6c18e36ef651b05313c7f546774cfc8c490fd524d3b12792a00900d16b672",
+    "integrated-viewport.log": "b8c57ac746b847fdd336863977070ff7cca0a93903f1a3ed459ca599301815cb",
+    "controls-pixels.json": "0ff2a622301a7331f80eebfb7841abbb440ac90cd63a946b10c467a6121fc8f4",
+    "ui-f0fc3120/comparison.json": "f0f1b3077ec4c9fac29cf1e623c543da17ae2963acf86551172f5451e6dde36b"
+  }
+}
