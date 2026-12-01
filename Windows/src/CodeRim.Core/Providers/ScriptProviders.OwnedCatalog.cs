@@ -36,6 +36,7 @@ public sealed partial class ScriptProviders
     public static bool TryGetOwnedDefinition(string id, [NotNullWhen(true)] out ScriptDefinition? definition)
     {
 #if CODERIM_RUST_ACCOUNTING
+        ArgumentNullException.ThrowIfNull(id, "key");
         definition = (id == "glm" || Array.IndexOf(Scripts, id) >= 0)
             && OwnedDefinitions.Value.TryGetValue(id, out var source) ? source.Value : null;
         return definition is not null;
