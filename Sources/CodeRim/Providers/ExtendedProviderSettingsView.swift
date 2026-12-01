@@ -78,7 +78,9 @@ struct ExtendedProviderSettingsView: View {
                             Toggle("Allow potentially billed monitoring requests", isOn: $configuration.allowBillableRequests)
                             Text(notice).font(.caption).foregroundStyle(.secondary)
                         }
-                        if descriptor.id != .bedrock, descriptor.credentials?.usesRegion == true { TextField("Region", text: field(\.region)) }
+                        if descriptor.credentials?.usesRegion == true {
+                            TextField("Region", text: field(\.region))
+                        }
                         ForEach((MigrationProviderAccess.options[descriptor.id.rawValue] ?? []).sorted(), id: \.self) { key in
                             TextField(key, text: environmentBinding(key))
                         }
