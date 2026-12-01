@@ -437,11 +437,20 @@ private actor DeviceChoiceRelay: MobileRelayServing {
     var selected = "mac"
     var revision = 0
     private(set) var request: MobileNavigation?
-    init(_ mode: ResultMode) { self.mode = mode }
+    let initialIDs: [String]
+    let replyIDs: [String]?
+    let replyFocus: String?
+    init(_ mode: ResultMode, initialIDs: [String]? = nil, replyIDs: [String]? = nil, replyFocus: String? = nil) {
+        self.mode = mode
+        self.initialIDs = initialIDs ?? [mode == .overlapping ? "pc" : "mac", "pc"]
+        self.replyIDs = replyIDs
+        self.replyFocus = replyFocus
+    }
     func get<Response: Decodable & Sendable>(_ path: String, token: String) throws -> Response {
+        let ids = revision > 0 ? replyIDs ?? initialIDs : initialIDs
         let devices: [MobileDevice] = [
-            .init(id: mode == .overlapping ? "pc" : "mac", name: "Personal Mac", platform: "macOS", online: true, lastSeen: 1_790_000_000),
-            .init(id: "pc", name: "Work PC", platform: "windows", online: false, lastSeen: 1_789_999_000)]
+            .init(id: ids[0], name: "Personal Mac", platform: "macOS", online: true, lastSeen: 1_790_000_000),
+            .init(id: ids[1], name: "Work PC", platform: "windows", online: false, lastSeen: 1_789_999_000)]
         let focus = MobileFocus(deviceID: selected, deviceName: selected == "mac" ? "Personal Mac" : "Work PC",
                                 platform: selected == "mac" ? "macOS" : "windows", deviceIndex: selected == "mac" ? 1 : 2,
                                 deviceCount: 2, providerIndex: 1, providerCount: 1)
@@ -460,12 +469,43 @@ private actor DeviceChoiceRelay: MobileRelayServing {
         request = try JSONDecoder().decode(MobileNavigation.self, from: JSONEncoder().encode(body))
         if mode == .failure { throw URLError(.notConnectedToInternet) }
         revision += 1
-        if mode == .success { selected = request?.deviceID ?? selected }
+        if mode == .success { selected = replyFocus ?? request?.deviceID ?? selected }
         return try get("/v1/snapshot", token: token ?? "")
     }
 }
 
 extension MobileLifecycleTests {
+    func testRelayIDsWithDifferentUnicodeBytesCanSelectSeparateComputers() async throws {
+        let ids = ["é", "e\u{301}"]
+        let relay = DeviceChoiceRelay(.success, initialIDs: ids)
+        let model = MobileAppModel(credentials: MemoryCredentials(credential()), makeClient: { _ in relay })
+        await model.restore()
+        let rows = SettingsDeviceItem.rows(model.devices)
+        XCTAssertEqual(Set(rows.map(\.id)).count, 2)
+        XCTAssertEqual(Set(rows.map { $0.accessibilityID("show-device") }).count, 2)
+        XCTAssertFalse(rows.contains(where: \.hasSharedID))
+        for id in ids {
+            let changed = await model.showDevice(id)
+            XCTAssertTrue(changed)
+            let request = await relay.request
+            XCTAssertEqual(request?.deviceID.map { Array($0.utf8) }, Array(id.utf8))
+        }
+    }
+
+    func testChoiceStaysOpenWhenReplyBecomesAmbiguousOrFocusHasDifferentBytes() async throws {
+        for relay in [DeviceChoiceRelay(.success, initialIDs: ["é", "pc"], replyIDs: ["é", "é"]),
+                      DeviceChoiceRelay(.success, initialIDs: ["é", "e\u{301}"], replyFocus: "e\u{301}")] {
+            let model = MobileAppModel(credentials: MemoryCredentials(credential()), makeClient: { _ in relay })
+            await model.restore()
+            let changed = await model.showDevice("é")
+            XCTAssertFalse(changed)
+            XCTAssertNotNil(model.errorMessage)
+            let request = await relay.request
+            XCTAssertNotNil(request)
+            XCTAssertEqual(model.state.viewRevision, 1)
+        }
+    }
+
     func testAmbiguousChoiceNeverPostsADeviceID() async throws {
         let relay = DeviceChoiceRelay(.overlapping)
         let model = MobileAppModel(credentials: MemoryCredentials(credential()), makeClient: { _ in relay })
