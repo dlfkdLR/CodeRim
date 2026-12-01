@@ -38,13 +38,16 @@ internal static partial class NativeSmoke
             foreach (var (id, label) in new[] { ("clawrouter", "Base URL · CLAWROUTER_BASE_URL"),
                                                 ("openrouter", "Management API key · OPENROUTER_MANAGEMENT_API_KEY") })
             {
+                var enabled = settings.Current.EnabledProviders;
                 var hadReading = store.Readings.TryGetValue(id, out var prior);
                 try
                 {
+                    settings.Save(settings.Current with { EnabledProviders = enabled.Append(id).Distinct().ToArray() });
                     store.Readings[id] = new(id, ReadingState.Ready, [new("primary", "Fixture", 25)]);
                     dashboard.Navigate(id);
                     await Idle();
-                    var form = Descendants<FrameworkElement>(dashboard).Single(control => AutomationProperties.GetAutomationId(control) == "provider.connection");
+                    var form = Descendants<FrameworkElement>(dashboard).SingleOrDefault(control => AutomationProperties.GetAutomationId(control) == "provider.connection")
+                        ?? throw new InvalidDataException("The enabled " + id + " connection form did not open.");
                     var field = Descendants<TextBlock>(form).Single(text => text.Text == label);
                     field.BringIntoView();
                     await Idle();
@@ -52,6 +55,7 @@ internal static partial class NativeSmoke
                 }
                 finally
                 {
+                    settings.Save(settings.Current with { EnabledProviders = enabled });
                     if (hadReading) store.Readings[id] = prior!;
                     else store.Readings.Remove(id);
                 }

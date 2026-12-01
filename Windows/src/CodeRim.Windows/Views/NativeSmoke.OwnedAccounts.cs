@@ -212,6 +212,10 @@ internal static partial class NativeSmoke
         finally { Directory.Delete(root, recursive: true); }
     }
 
+    private static readonly string[] ReleasedScriptFormProviders = [
+        "clawrouter", "clinepass", "crof", "deepgram", "glm", "openai", "openrouter", "poe", "sub2api", "synthetic", "venice", "xai"
+    ];
+
     // The packaged smoke opens the production Settings page within its synthetic application profile.
     private static async Task OwnedConnectionViewsRegression(DashboardWindow dashboard, CredentialVault vault, string directory, string[] inspected)
     {
@@ -241,10 +245,11 @@ internal static partial class NativeSmoke
         Require(new CredentialVault().Load(clineSlot) is null, "The published ClinePass key survived removal in Settings.");
         await CheckEarlierVeniceKey(dashboard, vault);
         var publishedFields = new Dictionary<string, string[]>();
-        foreach (string id in new[] { "clawrouter", "clinepass", "crof", "deepgram", "glm", "openai", "openrouter", "poe", "sub2api", "synthetic", "venice", "xai" })
+        foreach (string id in ReleasedScriptFormProviders)
         {
             dashboard.Navigate(id); await Idle();
-            var form = Descendants<FrameworkElement>(dashboard).Single(control => AutomationProperties.GetAutomationId(control) == "provider.connection");
+            var form = Descendants<FrameworkElement>(dashboard).SingleOrDefault(control => AutomationProperties.GetAutomationId(control) == "provider.connection")
+                ?? throw new InvalidDataException("The enabled " + id + " connection form did not open.");
             var fields = ScriptProviders.Catalog[id].Settings;
             string[] expected = fields.Select(field => field.Title + " · " + field.Key).ToArray();
             var shown = Descendants<TextBlock>(form).Select(text => text.Text).Where(text => expected.Contains(text, StringComparer.Ordinal)).ToArray();

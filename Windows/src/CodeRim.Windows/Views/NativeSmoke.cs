@@ -422,7 +422,7 @@ internal static partial class NativeSmoke
             string[] inspected = ["cursor", "jetbrains", "kiro", "perplexity", "ollama", "openrouter", "clinepass", "venice"];
             try
             {
-                settings.Save(settings.Current with { EnabledProviders = enabledBefore.Union(inspected).ToArray() });
+                settings.Save(settings.Current with { EnabledProviders = enabledBefore.Union(inspected).Union(ReleasedScriptFormProviders).ToArray() });
                 await OwnedConnectionViewsRegression(dashboard, vault, directory, inspected);
             }
             finally
