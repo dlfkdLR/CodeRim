@@ -1,0 +1,285 @@
+{
+  "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/46581584771",
+  "head": "a63309ee442811347881b48b1b114b98b4849c6a",
+  "sourceFixture": [
+    "bf6abeed",
+    "b4463df8"
+  ],
+  "reference": "v2.1.41 release source",
+  "platforms": {
+    "x64": {
+      "host": "Windows Server 2025 x64",
+      "msiLifecycle": [
+        "signed-legacy-installation-rejected-before-write",
+        "initial-msi-install",
+        "injected-upgrade-failure-restores-binaries-registration-path-shortcut",
+        "installed-rust-cli-and-owned-compatibility-host",
+        "upgrade-current-version",
+        "downgrade-refused-without-changes",
+        "installed-native-ui-and-pinned-worker",
+        "uninstall-preserves-user-data-and-unrelated-path",
+        "portable-migration-failure-restores-files-path-shortcut",
+        "portable-migration-and-repair-keep-one-cli-path",
+        "portable-migration-uninstall-preserves-data-and-unrelated-path",
+        "public-2.1.11-msi-reproduces-duplicate-portable-path",
+        "public-2.1.11-failed-upgrade-restores-installation",
+        "public-2.1.11-upgrade-replaces-all-candidate-binaries",
+        "public-upgrade-uninstall-preserves-user-data-and-path"
+      ],
+      "msix": [
+        "installs-per-user-without-administrator",
+        "cli-aliases-registered",
+        "both-cli-aliases-run-cli",
+        "cli-regressions-through-alias",
+        "packaged-native-ui-smoke",
+        "uninstall-removes-app-and-aliases"
+      ],
+      "publishedFormsFromBothInstalledPackages": {
+        "clawrouter": [
+          "API key \u00b7 CLAWROUTER_API_KEY",
+          "Base URL \u00b7 CLAWROUTER_BASE_URL"
+        ],
+        "clinepass": [
+          "API key \u00b7 CLINE_API_KEY"
+        ],
+        "crof": [
+          "API key \u00b7 CROF_API_KEY"
+        ],
+        "deepgram": [
+          "API key \u00b7 DEEPGRAM_API_KEY",
+          "Project ID \u00b7 DEEPGRAM_PROJECT_ID",
+          "API URL \u00b7 DEEPGRAM_API_URL"
+        ],
+        "glm": [
+          "API key \u00b7 Z_AI_API_KEY",
+          "API region \u00b7 Z_AI_REGION",
+          "Usage scope \u00b7 Z_AI_USAGE_SCOPE",
+          "Organization \u00b7 Z_AI_ORGANIZATION",
+          "Project \u00b7 Z_AI_PROJECT",
+          "Quota endpoint \u00b7 Z_AI_QUOTA_ENDPOINT",
+          "Model usage endpoint \u00b7 Z_AI_MODEL_USAGE_ENDPOINT",
+          "Balance endpoint \u00b7 Z_AI_BALANCE_ENDPOINT"
+        ],
+        "openai": [
+          "API key \u00b7 OPENAI_API_KEY",
+          "Project ID \u00b7 OPENAI_PROJECT_ID",
+          "History days \u00b7 OPENAI_HISTORY_DAYS",
+          "Balance fallback \u00b7 OPENAI_ALLOW_BALANCE_FALLBACK"
+        ],
+        "openrouter": [
+          "API key \u00b7 OPENROUTER_API_KEY",
+          "Management API key \u00b7 OPENROUTER_MANAGEMENT_API_KEY",
+          "API URL \u00b7 OPENROUTER_API_URL",
+          "HTTP referer \u00b7 OPENROUTER_HTTP_REFERER",
+          "Client title \u00b7 OPENROUTER_X_TITLE"
+        ],
+        "poe": [
+          "API key \u00b7 POE_API_KEY"
+        ],
+        "sub2api": [
+          "API key \u00b7 SUB2API_API_KEY",
+          "Base URL \u00b7 SUB2API_BASE_URL"
+        ],
+        "synthetic": [
+          "API key \u00b7 SYNTHETIC_API_KEY"
+        ],
+        "venice": [
+          "API key \u00b7 VENICE_API_KEY"
+        ],
+        "xai": [
+          "Management API key \u00b7 XAI_MANAGEMENT_API_KEY",
+          "Team ID \u00b7 XAI_TEAM_ID"
+        ]
+      },
+      "clinePassReplaceAndRemove": true,
+      "sourceFrames": {
+        "compositorExact": 24,
+        "physicalDesktopCompared": 24,
+        "physicalDesktopExact": 24,
+        "newConnectionPages": {
+          "connection-clawrouter": {
+            "sameMappedClient": true,
+            "physicalPixelsCompared": true,
+            "compositorPixelsEqual": true,
+            "width": 980,
+            "height": 680
+          },
+          "connection-openrouter": {
+            "sameMappedClient": true,
+            "physicalPixelsCompared": true,
+            "compositorPixelsEqual": true,
+            "width": 980,
+            "height": 680
+          }
+        }
+      },
+      "clawRouter": {
+        "callsPerRole": 246,
+        "stable": 234,
+        "nativeDifferences": [],
+        "olderDllDifferences": [],
+        "timings": {
+          "public": {
+            "firstMs": 445.2695,
+            "firstBytes": 5624056,
+            "warmMs": 4.45355,
+            "warmBytes": 857088.0
+          },
+          "candidate": {
+            "firstMs": 51.6636,
+            "firstBytes": 485264,
+            "warmMs": 0.19519999999999998,
+            "warmBytes": 39288.0
+          }
+        }
+      },
+      "artifactSHA256": {
+        "windows-source-frame-pair.json": "571738eda9a2c2fc69655141405d5ef055b5792312c87755ca66eac286dfc0bc",
+        "windows-msi-lifecycle.json": "feda6d8acaf06c928ef782328b8f309a03426048b2bb3401b5e095b6bff6bd94",
+        "msix-checks.json": "b0c2cec9c4adc8d2cc48fc5ea8c6d978d54b80b6063f248c5fadc034b7f0bfb9",
+        "windows-x64-clawrouter-ledger.json": "71c93527b390780684303b735de1627e5aac8b3505dc4d6966a1869532ccc2dd"
+      },
+      "savedConnectionReceipts": {
+        "installed/windows-owned-connection-settings.json": "789df13ce4e260032780a8034a6a748b53ae7bc14a43f358014c9785ac084f19",
+        "msix-x64/windows-owned-connection-settings.json": "789df13ce4e260032780a8034a6a748b53ae7bc14a43f358014c9785ac084f19"
+      }
+    },
+    "arm64": {
+      "host": "hosted Windows 11 ARM64",
+      "msiLifecycle": [
+        "signed-legacy-installation-rejected-before-write",
+        "initial-msi-install",
+        "injected-upgrade-failure-restores-binaries-registration-path-shortcut",
+        "installed-rust-cli-and-owned-compatibility-host",
+        "upgrade-current-version",
+        "downgrade-refused-without-changes",
+        "installed-native-ui-and-pinned-worker",
+        "uninstall-preserves-user-data-and-unrelated-path",
+        "portable-migration-failure-restores-files-path-shortcut",
+        "portable-migration-and-repair-keep-one-cli-path",
+        "portable-migration-uninstall-preserves-data-and-unrelated-path",
+        "public-2.1.11-msi-reproduces-duplicate-portable-path",
+        "public-2.1.11-failed-upgrade-restores-installation",
+        "public-2.1.11-upgrade-replaces-all-candidate-binaries",
+        "public-upgrade-uninstall-preserves-user-data-and-path"
+      ],
+      "msix": [
+        "installs-per-user-without-administrator",
+        "cli-aliases-registered",
+        "both-cli-aliases-run-cli",
+        "cli-regressions-through-alias",
+        "packaged-native-ui-smoke",
+        "uninstall-removes-app-and-aliases"
+      ],
+      "publishedFormsFromBothInstalledPackages": {
+        "clawrouter": [
+          "API key \u00b7 CLAWROUTER_API_KEY",
+          "Base URL \u00b7 CLAWROUTER_BASE_URL"
+        ],
+        "clinepass": [
+          "API key \u00b7 CLINE_API_KEY"
+        ],
+        "crof": [
+          "API key \u00b7 CROF_API_KEY"
+        ],
+        "deepgram": [
+          "API key \u00b7 DEEPGRAM_API_KEY",
+          "Project ID \u00b7 DEEPGRAM_PROJECT_ID",
+          "API URL \u00b7 DEEPGRAM_API_URL"
+        ],
+        "glm": [
+          "API key \u00b7 Z_AI_API_KEY",
+          "API region \u00b7 Z_AI_REGION",
+          "Usage scope \u00b7 Z_AI_USAGE_SCOPE",
+          "Organization \u00b7 Z_AI_ORGANIZATION",
+          "Project \u00b7 Z_AI_PROJECT",
+          "Quota endpoint \u00b7 Z_AI_QUOTA_ENDPOINT",
+          "Model usage endpoint \u00b7 Z_AI_MODEL_USAGE_ENDPOINT",
+          "Balance endpoint \u00b7 Z_AI_BALANCE_ENDPOINT"
+        ],
+        "openai": [
+          "API key \u00b7 OPENAI_API_KEY",
+          "Project ID \u00b7 OPENAI_PROJECT_ID",
+          "History days \u00b7 OPENAI_HISTORY_DAYS",
+          "Balance fallback \u00b7 OPENAI_ALLOW_BALANCE_FALLBACK"
+        ],
+        "openrouter": [
+          "API key \u00b7 OPENROUTER_API_KEY",
+          "Management API key \u00b7 OPENROUTER_MANAGEMENT_API_KEY",
+          "API URL \u00b7 OPENROUTER_API_URL",
+          "HTTP referer \u00b7 OPENROUTER_HTTP_REFERER",
+          "Client title \u00b7 OPENROUTER_X_TITLE"
+        ],
+        "poe": [
+          "API key \u00b7 POE_API_KEY"
+        ],
+        "sub2api": [
+          "API key \u00b7 SUB2API_API_KEY",
+          "Base URL \u00b7 SUB2API_BASE_URL"
+        ],
+        "synthetic": [
+          "API key \u00b7 SYNTHETIC_API_KEY"
+        ],
+        "venice": [
+          "API key \u00b7 VENICE_API_KEY"
+        ],
+        "xai": [
+          "Management API key \u00b7 XAI_MANAGEMENT_API_KEY",
+          "Team ID \u00b7 XAI_TEAM_ID"
+        ]
+      },
+      "clinePassReplaceAndRemove": true,
+      "sourceFrames": {
+        "compositorExact": 24,
+        "physicalDesktopCompared": 0,
+        "physicalDesktopExact": 0,
+        "newConnectionPages": {
+          "connection-clawrouter": {
+            "sameMappedClient": true,
+            "physicalPixelsCompared": false,
+            "compositorPixelsEqual": true,
+            "width": 980,
+            "height": 680
+          },
+          "connection-openrouter": {
+            "sameMappedClient": true,
+            "physicalPixelsCompared": false,
+            "compositorPixelsEqual": true,
+            "width": 980,
+            "height": 680
+          }
+        }
+      },
+      "clawRouter": {
+        "callsPerRole": 246,
+        "stable": 234,
+        "nativeDifferences": [],
+        "olderDllDifferences": [],
+        "timings": {
+          "public": {
+            "firstMs": 478.1303,
+            "firstBytes": 5637216,
+            "warmMs": 5.357749999999999,
+            "warmBytes": 857344.0
+          },
+          "candidate": {
+            "firstMs": 56.9719,
+            "firstBytes": 487048,
+            "warmMs": 0.23495,
+            "warmBytes": 39288.0
+          }
+        }
+      },
+      "artifactSHA256": {
+        "windows-source-frame-pair.json": "bdfb34e5c25b40a381fae29103b59f4e51f5b818bfc86732475e6d72f621a829",
+        "windows-msi-lifecycle.json": "b6a69b9243f263558f00e5346884dc8696d5cf1b77fba9752745a3f160e2feee",
+        "msix-checks.json": "b0c2cec9c4adc8d2cc48fc5ea8c6d978d54b80b6063f248c5fadc034b7f0bfb9",
+        "windows-arm64-clawrouter-ledger.json": "31bb816cea0429a6fc66bc425739f77f94b5d8da64206279911fa779d64aaa0e"
+      },
+      "savedConnectionReceipts": {
+        "installed/windows-owned-connection-settings.json": "789df13ce4e260032780a8034a6a748b53ae7bc14a43f358014c9785ac084f19",
+        "msix-arm64/windows-owned-connection-settings.json": "789df13ce4e260032780a8034a6a748b53ae7bc14a43f358014c9785ac084f19"
+      }
+    }
+  }
+}
