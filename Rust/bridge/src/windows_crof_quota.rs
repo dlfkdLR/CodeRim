@@ -20,6 +20,9 @@ fn number(raw: &RawValue) -> Option<f64> {
 }
 
 fn project(body: &[u8]) -> Option<Vec<u8>> {
+    if !crate::json_compat::within_dotnet_json_depth(body) {
+        return None;
+    }
     let Object(usage): Object<Usage<'_>> = serde_json::from_slice(body).ok()?;
     let credits = number(usage.credits)?.max(0.0);
     let plan = match usage.requests_plan {

@@ -104,6 +104,9 @@ pub(super) fn fixed(number: f64) -> Option<String> {
 }
 
 fn project(data: &[u8]) -> Option<(f64, String)> {
+    if !crate::json_compat::within_dotnet_json_depth(data) {
+        return None;
+    }
     let Object(parsed): Object<Balance<'_>> = serde_json::from_slice(data).ok()?;
     let currency = parsed.consumption_currency.as_deref().unwrap_or_default();
     if !currency.is_ascii() {

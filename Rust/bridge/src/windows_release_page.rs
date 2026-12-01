@@ -90,45 +90,6 @@ impl<'de, const LIMIT: usize> Deserialize<'de> for Array<'de, LIMIT> {
     }
 }
 
-// RawValue validates syntax but can skip deeply nested, unused metadata. Match
-// System.Text.Json's maximum of 64 open containers before accepting a projection.
-fn within_depth(bytes: &[u8]) -> bool {
-    let mut i = 0;
-    let mut depth = 0_u32;
-    while i < bytes.len() {
-        match bytes[i] {
-            b'[' | b'{' => {
-                depth += 1;
-                if depth > 64 {
-                    return false;
-                }
-            }
-            b']' | b'}' => {
-                let Some(next) = depth.checked_sub(1) else {
-                    return false;
-                };
-                depth = next;
-            }
-            b'"' => loop {
-                let Some(skip) = memchr::memchr2(b'"', b'\\', &bytes[i + 1..]) else {
-                    return false;
-                };
-                i += skip + 1;
-                if bytes[i] == b'"' {
-                    break;
-                }
-                i += 1;
-                if i >= bytes.len() {
-                    return false;
-                }
-            },
-            _ => {}
-        }
-        i += 1;
-    }
-    depth == 0
-}
-
 fn version(tag: &str) -> Option<(i32, i32, i32)> {
     fn component(s: &str) -> Option<i32> {
         if s.is_empty()
@@ -267,7 +228,7 @@ pub unsafe extern "C" fn cr_windows_release_page(
     let Ok(page) = std::str::from_utf8(bytes) else {
         return -1;
     };
-    if !within_depth(bytes) {
+    if !crate::json_compat::within_dotnet_json_depth(bytes) {
         return -1;
     }
     let Ok(releases) = serde_json::from_str::<Array<PAGE_SIZE>>(page) else {

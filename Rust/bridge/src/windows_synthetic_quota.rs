@@ -420,6 +420,9 @@ fn collect(
 }
 
 fn project(data: &[u8]) -> Parsed<Vec<u8>> {
+    if !crate::json_compat::within_dotnet_json_depth(data) {
+        return Err(());
+    }
     let raw: &RawValue = serde_json::from_slice(data).map_err(|_| ())?;
     let array = raw.get().starts_with('[');
     let root = fields(Some(raw))?;

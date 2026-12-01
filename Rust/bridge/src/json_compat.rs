@@ -4,6 +4,45 @@ use serde::{
 };
 use std::{fmt, marker::PhantomData};
 
+// RawValue validates syntax but can skip deeply nested, unused metadata. Match
+// the host parsers' maximum of 64 open containers before accepting a projection.
+pub(super) fn within_dotnet_json_depth(bytes: &[u8]) -> bool {
+    let mut i = 0;
+    let mut depth = 0_u32;
+    while i < bytes.len() {
+        match bytes[i] {
+            b'[' | b'{' => {
+                depth += 1;
+                if depth > 64 {
+                    return false;
+                }
+            }
+            b']' | b'}' => {
+                let Some(next) = depth.checked_sub(1) else {
+                    return false;
+                };
+                depth = next;
+            }
+            b'"' => loop {
+                let Some(skip) = memchr::memchr2(b'"', b'\\', &bytes[i + 1..]) else {
+                    return false;
+                };
+                i += skip + 1;
+                if bytes[i] == b'"' {
+                    break;
+                }
+                i += 1;
+                if i >= bytes.len() {
+                    return false;
+                }
+            },
+            _ => {}
+        }
+        i += 1;
+    }
+    depth == 0
+}
+
 // Serde's derived structs also accept positional arrays. Require an object to match
 // the Foundation and System.Text.Json readers without reparsing the same bytes.
 pub(super) struct Object<T>(pub T);
