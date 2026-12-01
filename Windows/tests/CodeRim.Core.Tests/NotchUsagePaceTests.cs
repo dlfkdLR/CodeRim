@@ -38,6 +38,33 @@ public sealed class NotchUsagePaceTests
     public void MissingResetHasNoPace() => Assert.Null(NotchUsagePace.For(new("limit", "Limit", 10, DurationMinutes: 300), Now));
 
     [Fact]
+    public void NegativeSubnormalUsageStaysInvalidBeforeConvertingToAFraction() =>
+        Assert.Null(NotchUsagePace.For(new("limit", "Limit", -double.Epsilon, Now.AddTicks(1), 1), Now));
+
+    [Fact]
+    public void FinalTickStillHasPaceAndExactExpiryHasNone()
+    {
+        var window = new LimitWindow("limit", "Limit", 50, Now.AddTicks(1), 1);
+        Assert.NotNull(NotchUsagePace.For(window, Now));
+        Assert.Null(NotchUsagePace.For(window, Now.AddTicks(1)));
+    }
+
+    [Fact]
+    public void DecimalMidpointAndItsNeighborsKeepTheirDisplayedPrecision()
+    {
+        Assert.Equal("<0.1% deficit", new NotchUsagePace(Math.BitDecrement(0.05)).Summary);
+        Assert.Equal("0.1% deficit", new NotchUsagePace(0.05).Summary);
+        Assert.Equal("0.1% reserved", new NotchUsagePace(-Math.BitIncrement(0.05)).Summary);
+    }
+
+    [Theory]
+    [InlineData(double.NaN, "NaN% reserved")]
+    [InlineData(double.NegativeInfinity, "Infinity% reserved")]
+    [InlineData(1234.5, "1234.5% deficit")]
+    public void DirectlyConstructedPacesRetainTheirInvariantSummary(double points, string expected) =>
+        Assert.Equal(expected, new NotchUsagePace(points).Summary);
+
+    [Fact]
     public void CopyUsesReferenceDecimalPointRegardlessOfLocale()
     {
         var before = CultureInfo.CurrentCulture;
