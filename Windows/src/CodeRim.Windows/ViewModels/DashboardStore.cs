@@ -277,7 +277,7 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
             { scopes[id] = rotatedScope; requestScope = rotatedScope; }
             EnsureScope(id);
             var reading = result.Reading;
-            if (disposed || generation != Generation(id) || requestScope != scopes.GetValueOrDefault(id) || !CanReadProvider(id)
+            if (result.SourceChanged || disposed || generation != Generation(id) || requestScope != scopes.GetValueOrDefault(id) || !CanReadProvider(id)
                 || accountVersion != accountSummaries.GetValueOrDefault(id)?.Version) return;
             Readings[id] = ReadingRetention.Merge(reading, requestScope is null || !connections.CanCache(id) ? null : Readings.GetValueOrDefault(id));
             // Command Code refreshes Account after subscription succeeds, even

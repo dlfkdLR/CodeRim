@@ -40,7 +40,7 @@ internal sealed partial class ProviderConnections : IDisposable
             if (OwnedProviderAccess.Enabled)
             {
                 if (browserOverride is not null) return new(id, ReadingState.Unsupported, [], Message: OwnedProviderAccess.Unavailable);
-                return await FetchOwnedAsync(id, settings, token).ConfigureAwait(false);
+                return await FetchOwnedAsync(id, settings, capture, token).ConfigureAwait(false);
             }
             if (id == "jetbrains") return JetBrainsQuota.Read(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "JetBrains"));
             if (id == "codex")

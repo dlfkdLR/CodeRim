@@ -9,7 +9,7 @@ internal sealed partial class ProviderConnections
 {
     internal string? OwnedSetting(string id, string key) =>
         !OwnedProviderAccess.IsConnectionSetting(key) ? null
-        : (id == "openrouter" && key == "OPENROUTER_MANAGEMENT_API_KEY") || OwnedProviderAccess.AllowsEnvironmentSetting(key) ? EffectiveSetting(vault, id, key)
+        : (id == "clinepass" && key == "CLINE_API_KEY") || (id == "openrouter" && key == "OPENROUTER_MANAGEMENT_API_KEY") || OwnedProviderAccess.AllowsEnvironmentSetting(key) ? EffectiveSetting(vault, id, key)
         : vault.Load("setting:" + id + ":" + key)?.Trim();
 
     private string? OwnedCredential(string id)
@@ -68,15 +68,20 @@ internal sealed partial class ProviderConnections
         if (OwnedProviderAccess.HasLocalEndpoint(id)) return null;
         var key = OwnedCredential(id);
         if (key is null) return null;
-        var names = NativeProviders.Settings(id).Select(x => x.Key)
-            .Concat(ScriptProviders.TryGetOwnedDefinition(id, out var script) ? script.Settings.Select(x => x.Key) : [])
-            .Concat(NativeProviders.ScopeAliases(id)).Concat(ProviderCatalog.Find(id)?.EnvironmentKeys ?? [])
-            .Where(OwnedProviderAccess.IsConnectionSetting).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal);
-        return ScopeHash(JsonSerializer.Serialize(new { source = "coderim-owned-v1", id, key,
-            settings = names.Select(n => OwnedSetting(id, n)).ToArray() }));
+        ScriptProviders.TryGetOwnedDefinition(id, out var script);
+        var names = ScopeSettingNames(id, script);
+        return HashOwnedScope(id, key, names.Select(name => OwnedSetting(id, name)));
     }
 
-    private async Task<ProviderReading> FetchOwnedAsync(string id, AppSettings settings, CancellationToken token)
+    private static IEnumerable<string> ScopeSettingNames(string id, ScriptDefinition? script) =>
+        NativeProviders.Settings(id).Select(x => x.Key).Concat(script?.Settings.Select(x => x.Key) ?? [])
+            .Concat(NativeProviders.ScopeAliases(id)).Concat(ProviderCatalog.Find(id)?.EnvironmentKeys ?? [])
+            .Where(OwnedProviderAccess.IsConnectionSetting).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal);
+
+    private static string HashOwnedScope(string id, string key, IEnumerable<string?> values) =>
+        ScopeHash(JsonSerializer.Serialize(new { source = "coderim-owned-v1", id, key, settings = values.ToArray() }));
+
+    private async Task<ProviderReading> FetchOwnedAsync(string id, AppSettings settings, RotationCapture? capture, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         if (id == "claude") return await ReadClaudeSnapshotAsync(() => SelectedAccount(id)?.Identity.Id, token).ConfigureAwait(false);
@@ -105,9 +110,6 @@ internal sealed partial class ProviderConnections
             return new(id, ReadingState.Unsupported, [], Message: OwnedProviderAccess.Unavailable);
         var credential = OwnedCredential(id);
         if (id is "factory" or "groq" && credential is not null && !OwnedProviderAccess.IsPlainApiKey(credential)) credential = null;
-        if (credential is null && !OwnedProviderAccess.HasLocalEndpoint(id))
-            return new(id, ReadingState.NeedsAuth, [], Message: id is "copilot" or "gemini"
-                ? "Sign in or supply your credential in CodeRim Settings." : "Enter an API key in CodeRim Settings.");
         string? Setting(string name) => name switch
         {
             "DEEPSEEK_USAGE_SOURCE" or "KIMI_USAGE_SOURCE" or "AMP_USAGE_SOURCE" or "ALIBABA_CODING_PLAN_SOURCE" or "MINIMAX_USAGE_SOURCE" => "api",
@@ -118,10 +120,24 @@ internal sealed partial class ProviderConnections
         {
             var keys = OwnedProviderAccess.CredentialKeys(id);
             var primary = script.PrimaryCredential(keys);
-            return await scripts.FetchOwnedAsync(id, name => name == primary ? credential
-                : primary is null && keys.Contains(name, StringComparer.Ordinal) ? Setting(name) ?? credential : Setting(name),
-                token).ConfigureAwait(false);
+            var names = ScopeSettingNames(id, script).ToArray();
+            var values = names.ToDictionary(name => name, name => OwnedSetting(id, name), StringComparer.Ordinal);
+            // Bind the two activity pages, credits, key lookup and store owner
+            // to the same values even if the user switches accounts mid-read.
+            if (capture is not null && capture.SourceScope != (credential is null ? null
+                : HashOwnedScope(id, credential, names.Select(name => values[name]))))
+            {
+                capture.SourceChanged = true;
+                return new(id, ReadingState.Unavailable, [], Message: "The connection changed. Refresh the selected account.");
+            }
+            if (credential is not null || OwnedProviderAccess.HasLocalEndpoint(id))
+                return await scripts.FetchOwnedAsync(id, name => name == primary ? credential
+                    : primary is null && keys.Contains(name, StringComparer.Ordinal) ? values.GetValueOrDefault(name) ?? credential
+                    : values.GetValueOrDefault(name), token).ConfigureAwait(false);
         }
+        if (credential is null && !OwnedProviderAccess.HasLocalEndpoint(id))
+            return new(id, ReadingState.NeedsAuth, [], Message: id is "copilot" or "gemini"
+                ? "Sign in or supply your credential in CodeRim Settings." : "Enter an API key in CodeRim Settings.");
         if (NativeProviders.Supported.Contains(id))
             return await native.FetchAsync(id, credential, Setting, token).ConfigureAwait(false);
         return await http.FetchAsync(id, credential, Setting, token).ConfigureAwait(false);

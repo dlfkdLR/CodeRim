@@ -3,7 +3,7 @@ using CodeRim.Core.Domain;
 namespace CodeRim.Windows.Services;
 
 internal sealed record ProviderScopeRotation(string SourceScope, string TargetScope, string Key, string Version);
-internal sealed record ProviderFetchResult(ProviderReading Reading, ProviderScopeRotation? Rotation);
+internal sealed record ProviderFetchResult(ProviderReading Reading, ProviderScopeRotation? Rotation, bool SourceChanged = false);
 
 internal sealed partial class ProviderConnections
 {
@@ -11,13 +11,14 @@ internal sealed partial class ProviderConnections
     private sealed class RotationCapture(string? sourceScope)
     {
         internal string? SourceScope { get; } = sourceScope;
+        internal bool SourceChanged { get; set; }
         internal ProviderScopeRotation? Accepted { get; set; }
     }
     internal async Task<ProviderFetchResult> FetchForStoreAsync(string id, AppSettings settings, string? sourceScope, CancellationToken token)
     {
         var capture = new RotationCapture(sourceScope);
         var reading = await FetchAsync(id, settings, null, capture, token).ConfigureAwait(false);
-        return new(reading, capture.Accepted);
+        return new(reading, capture.Accepted, capture.SourceChanged);
     }
     internal bool TryAcceptScopeRotation(string id, string? sourceScope, ProviderScopeRotation? rotation, out string? targetScope)
     {
