@@ -40,7 +40,7 @@ Windows x64·ARM64에서 각각 ClinePass 195개, Crof 203개, Synthetic 106개�
 
 Windows MSI 검사에서 공개 단일 파일 CLI에 별도 CLR 모듈이 보일 것으로 가정한 단언이 두 아키텍처에서 실패했다. 실제 열거한 모듈은 x64 23개, ARM64 22개였다. 공개판의 목록을 그대로 기록하고 .NET 런타임 탐지는 별도 프레임워크 종속 실행 파일로 검증하도록 수정했다. [기존 CI 실패 지점과 대조 프로그램 검증](verification/2026-12-01/windows-hook-module-inspection.json) · [전체 12개 작업 결과](verification/2026-12-01/faed0c17-hosted-jobs.json)
 
-제품 소스는 `bb248c6a`에서 137,330줄이며 Rust 33,139줄(24.131%), Swift 50,288줄, C# 47,750줄이다. 공개판은 같은 범위에서 88,673줄이다. 이전 집계 범위에 여러 실행 파일이 참조하는 Rust 공용 파일을 한 번씩 더했다. 주석·빈 줄·파일 내 테스트·호환 구현도 줄 수에 포함된다. [언어별 수치와 이전 범위의 대조](verification/2026-12-01/product-source-census.json)
+제품 소스는 `be51eaef`에서 138,684줄이며 Rust 33,869줄(24.422%), Swift 50,387줄, C# 48,269줄이다. 공개판은 같은 범위에서 88,673줄이다. 이전 집계 범위에 여러 실행 파일이 참조하는 Rust 공용 파일을 한 번씩 더했다. 주석·빈 줄·파일 내 테스트·호환 구현도 줄 수에 포함된다. [언어별 수치와 이전 범위의 대조](verification/2026-12-01/product-source-census.json)
 
 통합 커밋 `efddf808`에서 CI 12개 중 8개가 통과했다. macOS Intel은 이전에 시간 초과됐던 전체 명령과 네이티브 CLI 검사를 모두 마쳤다. 두 Windows 패키지의 검사용 설정 화면과 x64의 계정 저장소 시작 시간 초과, 호스팅 ARM64의 실제 트레이 검사는 실패했다. ARM64에서 ClawRouter 12개 공급자의 반복 조회 중앙값은 5.343→0.237ms, 관리 힙 할당은 857,344→39,288바이트였다. [작업별 판정과 후속 수정](verification/2026-12-01/efddf808-hosted-jobs.json)
 
@@ -49,6 +49,8 @@ Windows ClawRouter의 일반 원장(공급자 12개)을 Apple Silicon의 .NET에
 `05915987`의 CI는 12개 작업 중 10개가 통과했다. Windows ARM64 트레이 등록은 공개판·후보·독립 테스트 창이 모두 실패했다. Intel Mac의 핵심 검사는 34분 40초에 통과했으나 다음 비교 빌드 도중 35분 제한에 도달했다. 후속 CI의 Intel 작업 제한을 50분으로 조정했다. [작업별 결과와 실패 단계](verification/2026-12-01/05915987-hosted-jobs.json)
 
 Mac 공급자 설정은 저장 순서에서 처음 등장한 등록 ID를 먼저 표시하고, 나머지는 등록 순서를 유지한다. Apple Silicon과 Rosetta에서 각각 복원 설정 175개, 12,250행을 공개판과 대조했다. 창을 연 채 계정을 바꾸고 공급자를 추가한 결과와 4개 상태의 PNG가 일치했다. 화면을 한 번 그릴 때 일반 공급자 68개의 사용량·계정 요약 조회는 각각 136회에서 68회로 줄었다. 폐기된 ID 4,097개를 복원했을 때 표시 시간 중앙값은 18.89→15.44ms였고, 일반 목록에서는 측정값이 겹쳤다. [동작·화면·표시 시간과 ABI 검증](verification/2026-12-01/macos-provider-settings-order.json)
+
+Mac의 ClawRouter·sub2api·Deepgram은 공개판 설정에 따로 저장된 주소 또는 프로젝트 ID를 우선한다. 48개 구성 중 14개에서 달랐던 요청 또는 설정값이 수정 후 모두 공개판과 일치했다. 따옴표로 감싼 기본 키는 공개판의 규칙으로 먼저 해석하며, 해당 키를 비워도 이름을 지정해 저장한 다른 키가 남는다. 각 아키텍처에서 222개 설정 중 51개 요청을 공개판 동작으로 복구했다. 공개판이 읽지 않는 CodeRim 보조 키가 있는 24개에서는 요청 차이가 남았다. [로컬 요청·설정 화면·Keychain 재개방 비교](verification/2026-12-01/macos-owned-provider-settings.json)
 
 Mac의 OpenRouter 설정에서는 요청 제목과 리퍼러를 바꿔도 같은 계정의 사용량을 유지한다. 격리된 Keychain의 33개 저장 사례와 버전별 조회 35개를 Apple Silicon과 Rosetta에서 실행했다. 공개판과 후보의 요청은 34개 사례에서 같았다. 나머지 한 사례는 CodeRim 자체 저장소의 예전 키를 사용하는 프로필로, 이전 마이그레이션 후보부터 지원한다. 연결 전후의 SwiftUI 패널을 접고 펼친 네 화면은 각각 1,404,000픽셀이 일치했다. [요청·Keychain·화면 비교](verification/2026-12-01/macos-openrouter-settings.json) · [공개판 설정](verification/2026-12-01/macos-openrouter-settings/standard-fields-public.png) · [후보 설정](verification/2026-12-01/macos-openrouter-settings/standard-fields-candidate.png)
 

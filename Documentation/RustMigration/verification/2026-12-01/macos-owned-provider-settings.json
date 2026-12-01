@@ -1,0 +1,340 @@
+{
+  "public": "v2.1.41 (14c332b3)",
+  "integrated": {
+    "sourceAndEditor": "c60a0a95",
+    "quotedTypedKey": "f379361d",
+    "quotedKeyTransportTest": "be51eaef"
+  },
+  "scope": [
+    "Actual pinned bundled API plugin / ProviderDescriptorRegistry strategies, native SwiftUI form, isolated file Keychain and recording URLProtocol with outbound network denied. No user account or service traffic.",
+    "Native Apple Silicon and x86_64 under Rosetta. The window rendering/edit lane runs natively on Apple Silicon. Captures are app-owned NSHostingView, not an installed application desktop capture.",
+    "Unmodified public core and bundled resources are shared. Frozen per-revision relevant app sources are compiled into the same driver under disjoint names. The private Keychain interposition changes the destination and will reject another account/service. Host actions use a local notification recorder.",
+    "The snapshots report strategy fields/error and every captured method, body presence, header and URL. Requests are sorted by URL in the retained recorder, so this receipt does not claim inter-request arrival order. No RPC from another application, update, installation, system login Keychain or shipping package is exercised."
+  ],
+  "endpoints": {
+    "before": "14 out of 48 saved endpoint/project configurations gave a different projected setting or request trace from the release",
+    "after": "All 48 matched the released projected setting, authorized mock request sequence and quota result or preflight failure. Three Sub2API configurations without a usable endpoint made no request.",
+    "caseDriverSHA256": "8645267ad3d839c0411779d792d3d7a2fa82cb3667f139cc8b8df5ca64b40cc4"
+  },
+  "independentRequestsBeforeQuoteFix": {
+    "clawrouter": {
+      "fixtureStates": 33,
+      "writesPerArchitecture": 28,
+      "requestsByRole": {
+        "public": 27,
+        "previous": 29,
+        "candidate": 29
+      },
+      "publicEquivalentRequestsAndResults": {
+        "previous": 10,
+        "candidate": 30
+      },
+      "differingNames": {
+        "previous": [
+          "typed-only",
+          "both",
+          "typed-trim",
+          "typed-blank-named",
+          "typed-primary",
+          "primary-collision",
+          "named-key-blank",
+          "empty-primary",
+          "unused-plain",
+          "unused-foreign-config",
+          "stable-outer-1",
+          "stable-outer-2",
+          "effective-switch",
+          "stable-outer-3",
+          "primary-switch",
+          "alternate-unicode",
+          "separator-query",
+          "status",
+          "status-401",
+          "status-403",
+          "status-429",
+          "status-503",
+          "status-offline"
+        ],
+        "candidate": [
+          "typed-primary",
+          "named-key-blank",
+          "empty-primary"
+        ]
+      }
+    },
+    "sub2api": {
+      "fixtureStates": 33,
+      "writesPerArchitecture": 28,
+      "requestsByRole": {
+        "public": 25,
+        "previous": 26,
+        "candidate": 27
+      },
+      "publicEquivalentRequestsAndResults": {
+        "previous": 15,
+        "candidate": 30
+      },
+      "differingNames": {
+        "previous": [
+          "both",
+          "typed-trim",
+          "typed-blank-named",
+          "typed-primary",
+          "primary-collision",
+          "named-key-blank",
+          "empty-primary",
+          "stable-outer-1",
+          "stable-outer-2",
+          "effective-switch",
+          "stable-outer-3",
+          "primary-switch",
+          "status",
+          "status-401",
+          "status-403",
+          "status-429",
+          "status-503",
+          "status-offline"
+        ],
+        "candidate": [
+          "typed-primary",
+          "named-key-blank",
+          "empty-primary"
+        ]
+      }
+    },
+    "deepgram": {
+      "fixtureStates": 33,
+      "writesPerArchitecture": 28,
+      "requestsByRole": {
+        "public": 31,
+        "previous": 35,
+        "candidate": 33
+      },
+      "publicEquivalentRequestsAndResults": {
+        "previous": 15,
+        "candidate": 30
+      },
+      "differingNames": {
+        "previous": [
+          "both",
+          "typed-trim",
+          "typed-blank-named",
+          "typed-primary",
+          "primary-collision",
+          "named-key-blank",
+          "empty-primary",
+          "stable-outer-1",
+          "stable-outer-2",
+          "effective-switch",
+          "stable-outer-3",
+          "primary-switch",
+          "status",
+          "status-401",
+          "status-403",
+          "status-429",
+          "status-503",
+          "status-offline"
+        ],
+        "candidate": [
+          "typed-primary",
+          "named-key-blank",
+          "empty-primary"
+        ]
+      }
+    }
+  },
+  "nativeSettings": {
+    "clawrouter": {
+      "standard": {
+        "settledAXTreeIdenticalToRelease": true,
+        "addedSecureFieldCount": 0,
+        "candidatePixelDifferencesByPhase": {
+          "initial": 0,
+          "settled-one": 0,
+          "fields": 0
+        },
+        "previousPixelDifferencesByPhase": {
+          "initial": 139884,
+          "settled-one": 251680,
+          "fields": 251680
+        },
+        "pixelsPerFrame": 1404000
+      },
+      "connected": {
+        "settledAXTreeIdenticalToRelease": true,
+        "addedSecureFieldCount": 0,
+        "candidatePixelDifferencesByPhase": {
+          "initial": 0,
+          "settled-one": 0,
+          "fields": 0
+        },
+        "previousPixelDifferencesByPhase": {
+          "initial": 154841,
+          "settled-one": 489793,
+          "fields": 489793
+        },
+        "pixelsPerFrame": 1404000
+      },
+      "restored": {
+        "settledAXTreeIdenticalToRelease": false,
+        "addedSecureFieldCount": 1,
+        "candidatePixelDifferencesByPhase": {
+          "initial": 0,
+          "settled-one": 254987,
+          "fields": 254987
+        },
+        "previousPixelDifferencesByPhase": {
+          "initial": 139884,
+          "settled-one": 251680,
+          "fields": 251680
+        },
+        "pixelsPerFrame": 1404000
+      }
+    },
+    "sub2api": {
+      "standard": {
+        "settledAXTreeIdenticalToRelease": true,
+        "addedSecureFieldCount": 0,
+        "candidatePixelDifferencesByPhase": {
+          "initial": 0,
+          "settled-one": 0,
+          "fields": 0
+        },
+        "previousPixelDifferencesByPhase": {
+          "initial": 139884,
+          "settled-one": 251284,
+          "fields": 251284
+        },
+        "pixelsPerFrame": 1404000
+      },
+      "connected": {
+        "settledAXTreeIdenticalToRelease": true,
+        "addedSecureFieldCount": 0,
+        "candidatePixelDifferencesByPhase": {
+          "initial": 0,
+          "settled-one": 0,
+          "fields": 0
+        },
+        "previousPixelDifferencesByPhase": {
+          "initial": 154841,
+          "settled-one": 489446,
+          "fields": 489446
+        },
+        "pixelsPerFrame": 1404000
+      },
+      "restored": {
+        "settledAXTreeIdenticalToRelease": false,
+        "addedSecureFieldCount": 1,
+        "candidatePixelDifferencesByPhase": {
+          "initial": 0,
+          "settled-one": 253815,
+          "fields": 253815
+        },
+        "previousPixelDifferencesByPhase": {
+          "initial": 139884,
+          "settled-one": 251284,
+          "fields": 251284
+        },
+        "pixelsPerFrame": 1404000
+      }
+    },
+    "deepgram": {
+      "standard": {
+        "settledAXTreeIdenticalToRelease": true,
+        "addedSecureFieldCount": 0,
+        "candidatePixelDifferencesByPhase": {
+          "initial": 0,
+          "settled-one": 0,
+          "fields": 0
+        },
+        "previousPixelDifferencesByPhase": {
+          "initial": 115020,
+          "settled-one": 361808,
+          "fields": 361808
+        },
+        "pixelsPerFrame": 1404000
+      },
+      "connected": {
+        "settledAXTreeIdenticalToRelease": true,
+        "addedSecureFieldCount": 0,
+        "candidatePixelDifferencesByPhase": {
+          "initial": 0,
+          "settled-one": 0,
+          "fields": 0
+        },
+        "previousPixelDifferencesByPhase": {
+          "initial": 181959,
+          "settled-one": 575418,
+          "fields": 575418
+        },
+        "pixelsPerFrame": 1404000
+      },
+      "restored": {
+        "settledAXTreeIdenticalToRelease": false,
+        "addedSecureFieldCount": 1,
+        "candidatePixelDifferencesByPhase": {
+          "initial": 0,
+          "settled-one": 320541,
+          "fields": 320541
+        },
+        "previousPixelDifferencesByPhase": {
+          "initial": 115020,
+          "settled-one": 361808,
+          "fields": 361808
+        },
+        "pixelsPerFrame": 1404000
+      }
+    }
+  },
+  "editAndReopen": {
+    "transactions": 30,
+    "method": "The mounted controls edited individual named keys and configurations. Reviewed original slot changes and fresh process loads from the isolated Keychain."
+  },
+  "requestKeyNormalizationPerArchitecture": {
+    "publicVsCandidateSameWire": 198,
+    "publicVsCandidateChangedWire": 24,
+    "publicVsCandidateExactWireAndResultOrError": 174,
+    "sameNoRequestDifferentPreflightError": 24,
+    "priorWrongWireCorrectedAgainstPublic": 51,
+    "newlyUsedSecondaryWherePublishedDoesNot": 12,
+    "totalThreeProviderProfiles": 222
+  },
+  "savedRecordRoundTrips": "A separate private file Keychain saved the raw outer and internal quotation layers, an environment key, a different backup secret and unrelated coexisting data. Public -> candidate -> previous -> candidate -> public fetches ran in five fresh processes for each provider and architecture. All 30 complete records after fetching equalled the original and each store trace contained only successful reads. Previous still issued the pre-fix header; both candidate invocations matched public.",
+  "all37ReadersProjection": {
+    "total": 888,
+    "correctedAgainstPublicProjection": 457,
+    "newDifferences": 0,
+    "stillDifferent": 72,
+    "remainingProviders": {
+      "clinepass": 5,
+      "fireworks": 14,
+      "moonshot": 14,
+      "doubao": 4,
+      "deepseek": 14,
+      "codebuff": 7,
+      "crof": 14
+    },
+    "meaning": "Compared one named output of each actual descriptor and the migrated configuration across typed and named key combinations. These are intermediate fields. This count does not measure whole-provider HTTP parity."
+  },
+  "limits": [
+    "The API-key selection helper is shared with further providers. This review executes ClawRouter, Sub2API and Deepgram only.",
+    "The public script never consumes the migration-only secondary provider.pluginSecrets key when typed/named credentials are effectively absent. This accounted for all 24 observed wire differences. On fully absent credentials the published script error and migration preflight classification also differ, with no network request in either case.",
+    "Private synthetic Keychain, actual pinned CodexBar bundled strategy and a local URLProtocol with sandboxed network denial. The normal desktop UI is covered by the previous independent receipt. Package signing, CI, Apple Intel hardware and any external service were not exercised."
+  ],
+  "formalChecks": [
+    "INCONCLUSIVE",
+    "INCONCLUSIVE"
+  ],
+  "independentReceiptSHA256": [
+    "352039be3a3bfb58fd1b26a476ba71db39a4ed04f3ee29fa19133613ec615cb2",
+    "d13481c8af74327fe6efe646dea5c97cc2a86707d5423c1bf668420b15c2c4f4"
+  ],
+  "images": {
+    "macos-owned-provider-settings/clawrouter-public.png": "975b82117b04b7ebc635f3644afb70053f8c982a5cfe8f5fa01b6515d56a9f7a",
+    "macos-owned-provider-settings/clawrouter-candidate.png": "975b82117b04b7ebc635f3644afb70053f8c982a5cfe8f5fa01b6515d56a9f7a",
+    "macos-owned-provider-settings/deepgram-public.png": "4158e1087e1249256431a261028882c78ecd7cdde4289583d50bd056dce103db",
+    "macos-owned-provider-settings/deepgram-candidate.png": "4158e1087e1249256431a261028882c78ecd7cdde4289583d50bd056dce103db",
+    "macos-owned-provider-settings/sub2api-public.png": "954531d1b1c529c7f09fb1841b878d973b5efd75b6945ae691bd65a76490470f",
+    "macos-owned-provider-settings/sub2api-candidate.png": "954531d1b1c529c7f09fb1841b878d973b5efd75b6945ae691bd65a76490470f"
+  }
+}
