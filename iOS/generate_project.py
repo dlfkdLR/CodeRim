@@ -85,11 +85,14 @@ for name, sources in target_sources.items():
                   'MARKETING_VERSION':'1.0.0','CURRENT_PROJECT_VERSION':'5','SUPPORTED_PLATFORMS':'iphoneos iphonesimulator','SUPPORTS_MACCATALYST':'NO',
                   'LD_RUNPATH_SEARCH_PATHS':['$(inherited)','@executable_path/Frameworks'], 'GENERATE_INFOPLIST_FILE':'NO'}
         if name.endswith('UITests'):
-            settings.update(GENERATE_INFOPLIST_FILE='YES', TEST_TARGET_NAME='CodeRimMobile')
+            # The UI runner drives the app externally and contains no App Intents.
+            settings.update(GENERATE_INFOPLIST_FILE='YES', TEST_TARGET_NAME='CodeRimMobile', LM_SKIP_METADATA_EXTRACTION='YES')
         elif name.endswith('Tests'):
             settings.update(GENERATE_INFOPLIST_FILE='YES',TEST_HOST='$(BUILT_PRODUCTS_DIR)/CodeRimMobile.app/CodeRimMobile',BUNDLE_LOADER='$(TEST_HOST)')
         else: settings['INFOPLIST_FILE']='Config/'+name+'-Info.plist'
         if name=='CodeRimMobile':
+            # The simulator extension is already signed when it reaches the embed phase.
+            settings['COPY_PHASE_STRIP[sdk=iphonesimulator*]']='NO'
             if config=='Release': settings['SWIFT_COMPILATION_MODE']='wholemodule'
             settings.update(ASSETCATALOG_COMPILER_APPICON_NAME='AppIcon',CODE_SIGN_ENTITLEMENTS='Config/CodeRimMobile-NoPush.entitlements' if os.environ.get('CODERIM_NO_PUSH') else 'Config/CodeRimMobile.entitlements',APS_ENVIRONMENT='development' if config=='Debug' else 'production')
         if name=='CodeRimLiveActivity':
