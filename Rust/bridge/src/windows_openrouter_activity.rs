@@ -8,8 +8,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::value::RawValue;
 use std::{collections::HashMap, ptr, slice};
 
-const MAX_BYTES: usize = 192 * 1024;
-const MAX_ROWS: usize = 640;
+const MAX_BYTES: usize = 384 * 1024;
+const MAX_ROWS: usize = 1280;
 const SAFE_INTEGER: u64 = (1 << 53) - 1;
 
 #[derive(Deserialize)]

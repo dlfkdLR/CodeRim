@@ -6,7 +6,9 @@ namespace CodeRim.Core.Domain;
 
 internal static class RustOpenRouterActivity
 {
-    private const int MaxBytes = 192 * 1024;
+    private const int MaxBytes = 384 * 1024;
+
+    private const int MaxRows = 1280;
 
     static RustOpenRouterActivity() => RustAccountingLibrary.EnsureResolverInstalled();
 
@@ -19,7 +21,12 @@ internal static class RustOpenRouterActivity
     {
         long chars = (long)history.Length + latest.Length;
         if (chars is < 2048 or > MaxBytes || endDay.Length != 10 ||
-            !System.Text.Ascii.IsValid(history) || !System.Text.Ascii.IsValid(latest) || !System.Text.Ascii.IsValid(endDay))
+            !Ascii.IsValid(history) || !Ascii.IsValid(latest) || !Ascii.IsValid(endDay))
+            return null;
+        // A regular row contains one literal date key. Escaped and unusual
+        // inputs can always use the bundled calculation on the original body.
+        if (chars >= 32 * 1024 &&
+            history.AsSpan().Count("\"date\"".AsSpan()) + latest.AsSpan().Count("\"date\"".AsSpan()) > MaxRows)
             return null;
         byte[] result = new byte[checked((int)chars * 2 + 1024)];
         nuint written = cr_windows_openrouter_activity(
