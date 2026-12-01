@@ -11,7 +11,10 @@ namespace CodeRim.Core.Providers;
 
 public sealed partial class ScriptProviders
 {
-    private sealed record FixedQuota(string Key, string Endpoint, Lazy<bool> SourceMatches);
+    private sealed record FixedQuota(string Key, string Endpoint, Lazy<bool> SourceMatches)
+    {
+        internal volatile bool UseBundledScript;
+    }
     private static readonly Lazy<bool> PinnedQuotaPrelude = new(() =>
         SourceMatches("provider-plugin-prelude", "CF7EA68EE1BB0EB6C3423D455F15331C1FF04426B81E19C9EE74DD3A1E2E299D"));
     private static readonly FixedQuota CrofQuota = new("CROF_API_KEY", "https://crof.ai/usage_api/",
@@ -24,7 +27,7 @@ public sealed partial class ScriptProviders
     private static FixedQuota? PinnedQuota(string id)
     {
         var quota = id switch { "venice" => VeniceBalance, "synthetic" => SyntheticQuota, "crof" => CrofQuota, _ => null };
-        return quota is not null && quota.SourceMatches.Value && PinnedQuotaPrelude.Value ? quota : null;
+        return quota is not null && !quota.UseBundledScript && quota.SourceMatches.Value && PinnedQuotaPrelude.Value ? quota : null;
     }
 
     private static bool SourceMatches(string script, string expected)
@@ -74,6 +77,21 @@ public sealed partial class ScriptProviders
         token.ThrowIfCancellationRequested();
         if (authFailure) throw new ScriptAuthenticationException();
         if (response.StatusCode != HttpStatusCode.OK) throw new InvalidDataException();
+        try
+        {
+            if (ProjectFixedQuota(quota, definition, body) is { } reading) return reading;
+        }
+        catch (EntryPointNotFoundException)
+        {
+            // An older installed bridge can still use this response. Later
+            // reads from this process go directly through the bundled reader.
+            quota.UseBundledScript = true;
+        }
+        return Fetch(definition.Id, definition, setting, null, null, token, EncodeScriptResponse(response, body), ownedScript: true);
+    }
+
+    private static ProviderReading? ProjectFixedQuota(FixedQuota quota, ScriptDefinition definition, byte[] body)
+    {
         if (quota == VeniceBalance)
         {
             var description = RustVeniceBalance.Project(body, out var percent);
@@ -98,7 +116,7 @@ public sealed partial class ScriptProviders
                 catch (FormatException) { /* Let the bundled plugin parse the original dates. */ }
             }
         }
-        return Fetch(definition.Id, definition, setting, null, null, token, EncodeScriptResponse(response, body), ownedScript: true);
+        return null;
     }
 }
 #endif
