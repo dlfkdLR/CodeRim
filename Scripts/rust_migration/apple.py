@@ -295,7 +295,8 @@ def build_app(work, output):
     ], cwd=ROOT, text=True).strip().splitlines()[-1])
     for product in ("CodeRimCLI", "CodeRimClaudeBridge"):
         subprocess.run(["python3", ROOT / "Scripts/prepare_swift_dependencies.py", "--scratch-path", scratch, "--run-swift",
-                        "build", "-c", "release", "--arch", "arm64", "--arch", "x86_64", "--product", product],
+                        "build", "-c", "release", "--arch", "arm64", "--arch", "x86_64", "--product", product,
+                        "-Xswiftc", "-warnings-as-errors"],
                        cwd=ROOT, check=True)
     for arch in ("arm64", "x86_64"):
         available = subprocess.run(["/usr/bin/arch", "-" + arch, "/usr/bin/true"], capture_output=True)
