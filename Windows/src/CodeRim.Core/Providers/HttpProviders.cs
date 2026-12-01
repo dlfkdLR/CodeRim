@@ -99,6 +99,13 @@ public sealed partial class HttpProviders : IDisposable
                 deadline.Token.ThrowIfCancellationRequested();
                 return reading;
             }
+            if (id == "elevenlabs" && RustElevenLabsSubscription.TryRead(memory.GetBuffer().AsSpan(0, (int)memory.Length), out var subscription))
+            {
+                DateTimeOffset? reset = subscription.ResetSeconds > 0 ? DateTimeOffset.FromUnixTimeSeconds(subscription.ResetSeconds) : null;
+                var credits = ElevenLabsCredits(subscription.Used, subscription.Remaining, subscription.Percent, reset);
+                deadline.Token.ThrowIfCancellationRequested();
+                return new(id, ReadingState.Ready, [credits], DateTimeOffset.Now);
+            }
 #endif
             using var document = JsonDocument.Parse(memory.GetBuffer().AsMemory(0, (int)memory.Length));
             if (id == "moonshot")
@@ -181,8 +188,8 @@ public sealed partial class HttpProviders : IDisposable
                 break;
             case "elevenlabs":
                 var used = Count(root, "character_count"); var ceiling = Count(root, "character_limit");
-                if (used is not null) result.Add(new("characters", "Subscription credits", ceiling > 0 ? (double)used / ceiling * 100 : null,
-                    Date(Get(root, "next_character_count_reset_unix")), UsedCount: used, RemainingCount: ceiling.HasValue ? Math.Max(0, ceiling.Value - used.Value) : null, Unit: "credits"));
+                if (used is not null) result.Add(ElevenLabsCredits(used.Value, ceiling.HasValue ? Math.Max(0, ceiling.Value - used.Value) : null,
+                    ceiling > 0 ? (double)used / ceiling * 100 : null, Date(Get(root, "next_character_count_reset_unix"))));
                 break;
             case "synthetic":
                 var weekly = Get(root, "weeklyTokenLimit");
@@ -199,4 +206,7 @@ public sealed partial class HttpProviders : IDisposable
         }
         return result;
     }
+
+    private static LimitWindow ElevenLabsCredits(long used, long? remaining, double? percent, DateTimeOffset? reset) =>
+        new("characters", "Subscription credits", percent, reset, UsedCount: used, RemainingCount: remaining, Unit: "credits");
 }
