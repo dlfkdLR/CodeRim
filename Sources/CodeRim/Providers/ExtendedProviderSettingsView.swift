@@ -66,6 +66,9 @@ struct ExtendedProviderSettingsView: View {
                         }
                         if descriptor.id == .bedrock {
                             SecureField("AWS secret access key", text: field(\.secretKey))
+                            if configuration.provider.pluginSecrets?[BedrockSettingsReader.accessKeyIDKey] != nil {
+                                SecureField("Saved provider access key ID", text: pluginSecretBinding(BedrockSettingsReader.accessKeyIDKey))
+                            }
                             ForEach([BedrockSettingsReader.accessKeyIDKey, BedrockSettingsReader.secretAccessKeyKey], id: \.self) { key in
                                 if configuration.environment[key] != nil {
                                     SecureField(key, text: environmentBinding(key))
@@ -108,6 +111,11 @@ struct ExtendedProviderSettingsView: View {
     }
 
     #if CODERIM_RUST_ACCOUNTING
+    private func pluginSecretBinding(_ key: String) -> Binding<String> {
+        Binding(get: { configuration.provider.pluginSecrets?[key] ?? "" },
+                set: { configuration.provider.pluginSecrets?[key] = configuration.environmentInput($0, for: key) })
+    }
+
     private func environmentBinding(_ key: String) -> Binding<String> {
         Binding(get: { configuration.environment[key] ?? "" },
                 set: { configuration.environment[key] = configuration.environmentInput($0, for: key) })
@@ -194,9 +202,7 @@ struct ExtendedProviderSettingsView: View {
                                 ForEach(storedPluginKeyNames, id: \.self) { key in
                                     if configuration.provider.pluginSecrets?[key] != nil {
                                         let label = key == OpenRouterSettingsReader.managementAPIKeyEnvironmentKey ? "Saved provider management API key" : "Saved provider API key"
-                                        SecureField(label, text: Binding(
-                                            get: { configuration.provider.pluginSecrets?[key] ?? "" },
-                                            set: { configuration.provider.pluginSecrets?[key] = configuration.environmentInput($0, for: key) }))
+                                        SecureField(label, text: pluginSecretBinding(key))
                                             .accessibilityLabel(label)
                                     }
                                 }
