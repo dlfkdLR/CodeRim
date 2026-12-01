@@ -23,7 +23,8 @@ internal static class Program
         _ = process.SafeHandle; // Keep the installed fixture's process identity alive for the entire rendezvous.
         string installed = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "CodeRim", "CodeRim.exe");
         bool held = args.Length == 4;
-        if (held && (args[3] != "--hold-session-list" || Path.GetFileName(directory) != "windows-analytics-session-list-end")) return 2;
+        if (held && (args[3], Path.GetFileName(directory)) is not
+            (("--hold-session-list", "windows-analytics-session-list-end") or ("--hold-session-detail", "session-detail-dense"))) return 2;
         if (args.Length >= 3)
         {
             if (args[2] is not ("release" or "candidate")) return 2;
@@ -71,6 +72,7 @@ internal static class Program
         session.StartCapture();
         await available.Task.WaitAsync(TimeSpan.FromSeconds(4));
         using var frame = pool.TryGetNextFrame();
+        var frameReceivedAt = DateTimeOffset.UtcNow;
         if (frame is null) return new { status = "compositor-no-frame" };
         using var bitmap = await SoftwareBitmap.CreateCopyFromSurfaceAsync(frame.Surface, BitmapAlphaMode.Premultiplied);
         if (process.HasExited || !NativeCapture.Owned(hwnd, process.Id) || NativeCapture.Bounds(hwnd) != geometry ||
@@ -103,7 +105,7 @@ internal static class Program
             ? new { status = "compositor-alpha-unavailable" }
             : OwnedBackdrop.Compare(hwnd, process.Id, client, pixels, bitmap.BitmapAlphaMode == BitmapAlphaMode.Straight);
         return new { status = "compositor-owned-frame", client.X, client.Y, client.Width, client.Height,
-            fullClient = client == geometry.Client, fixtureRaised = raised, independent, backing };
+            fullClient = client == geometry.Client, fixtureRaised = raised, frameReceivedAt, independent, backing };
     }
 
     private static object Compare(byte[] pixels, Size size, string ownedPath, int frameWidth, int frameHeight)

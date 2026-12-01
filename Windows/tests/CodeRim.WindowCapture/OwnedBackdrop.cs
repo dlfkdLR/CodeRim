@@ -51,10 +51,12 @@ internal static class OwnedBackdrop
             using var physical = new Bitmap(client.Width, client.Height, PixelFormat.Format32bppArgb);
             using (var g = Graphics.FromImage(physical))
                 g.CopyFromScreen(client.Location, Point.Empty, client.Size, CopyPixelOperation.SourceCopy);
+            var screenReadAt = DateTimeOffset.UtcNow;
             var after = Ownership(source, backing, client);
             if (!after.Complete || !NativeCapture.Owned(source, pid))
                 return new { status = "controlled-ownership-incomplete-after", before, after };
             int different = 0, transparent = 0, partial = 0;
+            int left = client.Width, topRow = client.Height, right = -1, bottom = -1;
             using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
             var surface = physical.LockBits(new Rectangle(Point.Empty, client.Size), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
             try
@@ -73,13 +75,21 @@ internal static class OwnedBackdrop
                         else if (alpha < 255) partial++;
                         if (Blend(frame[k], BackColor.B, alpha, straightAlpha) != row[i] ||
                             Blend(frame[k + 1], BackColor.G, alpha, straightAlpha) != row[i + 1] ||
-                            Blend(frame[k + 2], BackColor.R, alpha, straightAlpha) != row[i + 2]) different++;
+                            Blend(frame[k + 2], BackColor.R, alpha, straightAlpha) != row[i + 2])
+                        {
+                            different++;
+                            left = Math.Min(left, i / 4);
+                            right = Math.Max(right, i / 4);
+                            topRow = Math.Min(topRow, y);
+                            bottom = y;
+                        }
                     }
                     digest.AppendData(bgr);
                 }
             }
             finally { physical.UnlockBits(surface); }
-            return new { status = "controlled-frame-compared", before, after, different, transparent, partial,
+            var differentBounds = different == 0 ? null : new { x = left, y = topRow, width = right - left + 1, height = bottom - topRow + 1 };
+            return new { status = "controlled-frame-compared", before, after, screenReadAt, different, differentBounds, transparent, partial,
                 total = frame.Length / 4, backingRgb = new[] { BackColor.R, BackColor.G, BackColor.B }.Select(v => (int)v),
                 exact = different == 0, straightAlpha,
                 physicalBgrSha256 = Convert.ToHexStringLower(digest.GetHashAndReset()) };

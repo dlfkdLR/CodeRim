@@ -16,6 +16,7 @@ from pathlib import Path
 FILES = Path("Windows/src/CodeRim.Windows/Views")
 HERE = Path(__file__).resolve().parent
 SESSION_END = "windows-analytics-session-list-end"
+DENSE_SESSION = "session-detail-dense"
 DENSE_TIMELINE = "windows-analytics-dense-timeline"
 CONNECTION_VIEWS = ("connection-clawrouter", "connection-openrouter")
 VIEWS = (
@@ -23,7 +24,7 @@ VIEWS = (
     *CONNECTION_VIEWS,
     "min-dark-general", "min-dark-usage", "min-dark-providers", "min-dark-notch",
     "min-light-general", "min-light-usage", "min-light-providers", "min-light-notch",
-    "analytics-selected", "session-detail", "session-detail-dense",
+    "analytics-selected", "session-detail", DENSE_SESSION,
     "windows-analytics-project-list-end", "windows-analytics-session-list-end", "windows-analytics-session-list-wide",
     "windows-analytics-task-titles", "windows-analytics-project-titles",
     DENSE_TIMELINE,
@@ -211,7 +212,9 @@ def settled_session_frame(capture):
         status = backing.get("status")
         desktop = backing.get("physicalBgrSha256")
         bounds = tuple(receipt.get(k) for k in ("X", "Y", "Width", "Height"))
-        sample = {"frame": frame, "desktop": desktop, "status": status, "different": backing.get("different")}
+        sample = {"frame": frame, "desktop": desktop, "status": status, "different": backing.get("different"),
+                  "differentBounds": backing.get("differentBounds"), "frameReceivedAt": receipt.get("frameReceivedAt"),
+                  "screenReadAt": backing.get("screenReadAt")}
         history.append(sample)
         if (not frame or receipt.get("fullClient") is not True or None in bounds
                 or (geometry is not None and bounds != geometry)):
@@ -281,13 +284,14 @@ def run(version, work, probe, seed_clock=None):
                 subprocess.run(command, timeout=90, check=True)
                 return json.loads((directory / "account-compositor.json").read_text())
 
-            if view == SESSION_END:
-                command.append("--hold-session-list")
+            if view in (SESSION_END, DENSE_SESSION):
+                command.append("--hold-session-list" if view == SESSION_END else "--hold-session-detail")
                 try:
                     receipts[view] = settled_session_frame(capture)
                     if not (directory / "account-compositor.ready").is_file() or fixture.poll() is not None:
                         raise RuntimeError("Session fixture released its window during capture")
-                    receipts[view]["rowLayout"] = json.loads((directory / "row-layout.json").read_text())
+                    if view == SESSION_END:
+                        receipts[view]["rowLayout"] = json.loads((directory / "row-layout.json").read_text())
                 finally:
                     (directory / "account-compositor.done").touch()
             else:
@@ -353,8 +357,9 @@ def compare(root, folder, release, current):
                "physicalPixelsEqual": a["physicalBgrSha256"] == b["physicalBgrSha256"] if compared else None,
                "bothBlendChecksExact": all(v.get("exact") is True for v in (a, b)) if compared else None,
                "compositorPixelsEqual": ai["bgraSha256"] == bi["bgraSha256"] if compositor else None}
-    if folder.name == SESSION_END:
+    if folder.name in (SESSION_END, DENSE_SESSION):
         receipt["capturesSettled"] = all(r.get("captureSettled") is True for r in (release, current))
+    if folder.name == SESSION_END:
         receipt["rowLayoutEqual"] = bool(release.get("rowLayout")) and release["rowLayout"] == current.get("rowLayout")
     if compositor:
         receipt["changedCompositorPixels"] = changed_pixels(
@@ -423,8 +428,10 @@ def main():
         if any(record[k] is False for k in ("clientSizeEqual", "clientPositionEqual", "physicalPixelsEqual",
                                             "compositorPixelsEqual", "bothBlendChecksExact")):
             different.append(name)
-        if name == SESSION_END and not (record["capturesSettled"] and record["rowLayoutEqual"]):
-            different.append(name + " (unstable capture or final row layout)")
+        if name in (SESSION_END, DENSE_SESSION) and not record["capturesSettled"]:
+            different.append(name + " (unstable capture)")
+        if name == SESSION_END and not record["rowLayoutEqual"]:
+            different.append(name + " (final row layout)")
         if any(record[k].get("fullClient") is False for k in ("release", "candidate")):
             different.append(name + " (client clipped)")
         if record["compositorPixelsEqual"] is None:

@@ -5,7 +5,7 @@ import unittest
 import zlib
 from pathlib import Path
 
-from source_pair import SESSION_END, compare, save_owned_png, settled_session_frame
+from source_pair import DENSE_SESSION, SESSION_END, compare, save_owned_png, settled_session_frame
 
 
 def sample(frame="window", desktop="physical", different=0):
@@ -33,6 +33,24 @@ class SessionListCapture(unittest.TestCase):
             self.assertFalse(self.settle(sample(), {**sample(), **change})["captureSettled"])
         self.assertTrue(self.settle(sample(desktop=None), sample(desktop=None))["captureSettled"])
         self.assertTrue(self.settle(sample(desktop=None), sample(), sample())["captureSettled"])
+
+    def test_dense_detail_requires_settled_surfaces_and_keeps_failed_blend(self):
+        raw = bytes([12, 23, 34, 255])
+        digest = hashlib.sha256(raw).hexdigest()
+        with tempfile.TemporaryDirectory() as path:
+            root, folder = Path(path), Path("views") / DENSE_SESSION
+            for version in ("release", "candidate"):
+                directory = root / version / folder
+                directory.mkdir(parents=True)
+                (directory / "owned-frame.bgra").write_bytes(raw)
+            measurement = sample(digest, "same-physical-frame", different=1)
+            settled = self.settle(measurement, measurement)
+            record = compare(root, folder, settled, settled)
+            self.assertTrue(record["capturesSettled"] and record["physicalPixelsEqual"] and record["compositorPixelsEqual"])
+            self.assertFalse(record["bothBlendChecksExact"])
+            self.assertNotIn("rowLayoutEqual", record)
+            moving = {**settled, "captureSettled": False}
+            self.assertFalse(compare(root, folder, settled, moving)["capturesSettled"])
 
     def test_stable_different_physical_pixels_still_fail_exact_comparison(self):
         raw = bytes([29, 7, 251, 255])
