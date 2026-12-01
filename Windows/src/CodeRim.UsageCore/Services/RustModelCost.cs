@@ -41,7 +41,7 @@ internal static class RustModelCost
         private const int ExtraPageSize = 512;
         // Keep one reusable page per size. A single unusual history with tens of
         // thousands of distinct model names must not retain all its pages after use.
-        private static readonly ArrayPool<Summary> Pages = ArrayPool<Summary>.Create(2048, 1);
+        private static readonly ArrayPool<Summary> Pages = ArrayPool<Summary>.Create(FirstPageLimit, 1);
         private Summary[] first = Pages.Rent(8);
         private List<Summary[]>? extra;
         internal List<string> Names { get; } = [];
