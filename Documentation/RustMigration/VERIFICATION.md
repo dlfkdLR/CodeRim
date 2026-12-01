@@ -40,6 +40,8 @@ Windows 계정 설정에서 이전 후보가 잘못된 위치에 쓰던 공급�
 
 Windows x64·ARM64에서 각각 ClinePass 195개, Crof 203개, Synthetic 106개의 입력을 공개판과 비교했다. 현재 라이브러리와 구형 라이브러리 모두 결과가 같았다. Venice는 아키텍처별 103개 요청을 비교했고, 구형 라이브러리에서 대용량 입력 6개의 상태를 별도로 기록했다. ClinePass 반복 조회 중앙값은 x64에서 4.62→0.118ms, ARM64에서 3.65→0.120ms였다. [아키텍처별 요청·결과·측정값](verification/2026-12-01/windows-official-quota-versions-native.json)
 
+기능 브랜치 `a63309ee`의 CI는 12개 작업 중 11개가 성공했다. macOS Intel 작업과 Windows x64·ARM64 패키지 설치, x64 DPAPI 재열기와 트레이 조작이 통과했다. Windows 11 ARM64에서는 공개판과 후보, 독립 제어창의 아이콘 등록이 모두 실패했고 전면 창은 CloudExperienceHost였다. [12개 작업 결과와 셸 반환값](verification/2026-12-01/a63309ee-hosted-jobs.json)
+
 Windows MSI 검사에서 공개 단일 파일 CLI에 별도 CLR 모듈이 보일 것으로 가정한 단언이 두 아키텍처에서 실패했다. 실제 열거한 모듈은 x64 23개, ARM64 22개였다. 공개판의 목록을 그대로 기록하고 .NET 런타임 탐지는 별도 프레임워크 종속 실행 파일로 검증하도록 수정했다. [기존 CI 실패 지점과 대조 프로그램 검증](verification/2026-12-01/windows-hook-module-inspection.json) · [전체 12개 작업 결과](verification/2026-12-01/faed0c17-hosted-jobs.json)
 
 제품 소스는 `be51eaef`에서 138,684줄이며 Rust 33,869줄(24.422%), Swift 50,387줄, C# 48,269줄이다. 공개판은 같은 범위에서 88,673줄이다. 이전 집계 범위에 여러 실행 파일이 참조하는 Rust 공용 파일을 한 번씩 더했다. 주석·빈 줄·파일 내 테스트·호환 구현도 줄 수에 포함된다. [언어별 수치와 이전 범위의 대조](verification/2026-12-01/product-source-census.json)

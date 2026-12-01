@@ -1,0 +1,94 @@
+{
+  "head": "a63309ee442811347881b48b1b114b98b4849c6a",
+  "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/46581584771",
+  "result": "failure",
+  "jobs": [
+    {
+      "name": "mobile-contracts",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "windows-package (windows-2025, x64, x86_64-pc-windows-msvc)",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "windows (windows-2025, x86_64-pc-windows-msvc, x64)",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "windows (windows-11-arm, aarch64-pc-windows-msvc, arm64)",
+      "result": "failure",
+      "failedSteps": [
+        "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+      ]
+    },
+    {
+      "name": "macos (macos-26-intel, x86_64)",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "macos-tests",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "cargo",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "macos-storage-menu (macos-26, arm64)",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "macos-bundle",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "windows-package (windows-11-arm, arm64, aarch64-pc-windows-msvc)",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "macos-storage-menu (macos-26-intel, x86_64)",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "macos (macos-26, arm64)",
+      "result": "success",
+      "failedSteps": []
+    }
+  ],
+  "arm64Tray": {
+    "stage": "after-history-rust-4",
+    "message": "Explorer registration, unregistered control ID or removal failed. See shell control and session observations.",
+    "reportSHA256": "a7bde5b3cbf53ea3caed3d3aa1a57021b65e5964e65d7bc01aa9736bb469fd06",
+    "observationsSHA256": "8757a10bc1fa28002e3d507812e3fa4af148cdab08f86856dd41440696cd2151",
+    "shell": {
+      "public": {
+        "samples": 5,
+        "registered": 0,
+        "hiddenControlAdded": 0,
+        "visibleControlAdded": 0,
+        "foreground": "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App",
+        "shellResult": -2147467259
+      },
+      "rust": {
+        "samples": 5,
+        "registered": 0,
+        "hiddenControlAdded": 0,
+        "visibleControlAdded": 0,
+        "foreground": "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App",
+        "shellResult": -2147467259
+      }
+    }
+  },
+  "verified": "Intel macOS native job completed, x64 and ARM64 package jobs completed, the x64 Windows native job completed including the DPAPI process and tray lifecycle. Windows ARM desktop action remains unverified on this runner."
+}
