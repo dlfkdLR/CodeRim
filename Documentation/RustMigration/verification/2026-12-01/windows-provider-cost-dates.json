@@ -1,0 +1,255 @@
+{
+  "component": "Windows provider cost history date validation and CLI calendar arithmetic",
+  "public": "v2.1.41",
+  "prior": "77d49c59",
+  "reviewed": "0f7cd89c",
+  "integratedProduct": "b6b27253",
+  "integratedRegressionTests": "00bc06b8",
+  "behavior": "The same proleptic Gregorian ordinal routine accepts ASCII UTF-8 for the CLI and UTF-16 for decoded cost dates. Newly decoded lists with at least 16 entries validate up to 64 dates per call. A rejected batch resumes the original validation, preserving exception order. The public model validator still enumerates externally supplied collections as before.",
+  "direct": {
+    "calendarBridge": {
+      "counts": {
+        "valid": 3652059,
+        "invalid": 259981,
+        "batches": 57064,
+        "guards": 8
+      },
+      "bridgeSha": "f1491435d5df4bf63a0b1a1ef064ffdd4c32b7d42f1c5533378d156ccd4aef15",
+      "validUtf16SHA": "9eb1de8850d72a363c6dbe576697cba4b6b3075d1a16852dde731f04e2884dfe",
+      "seconds": 3.1497936669911724
+    },
+    "decodedDateAndErrorCases": 279,
+    "originalCostReadingComparisons": 696,
+    "locales": [
+      "en-US",
+      "ko-KR",
+      "de-DE",
+      "ar-EG"
+    ],
+    "completeCliOutputComparisons": 54,
+    "retainedTargetedDotnetTests": 8,
+    "integratedWindowsParityTestsOnAppleSilicon": 59,
+    "bridgeRustTests": 117,
+    "clippyTargets": [
+      "x86_64-pc-windows-msvc",
+      "aarch64-pc-windows-msvc"
+    ]
+  },
+  "independent": {
+    "host": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "freshModelsPerBuild": 596,
+    "callerOwnedCollectionsPerBuild": 276,
+    "calendar": {
+      "unitCases": 39975,
+      "accepted": 26544,
+      "rejected": 13431,
+      "ordinalDigest": "17a25c7c98b7bee350c42e8033c39e7e8b2d626ea070605f88e5e31785438373",
+      "batches": 136,
+      "nullAndOversize": 9
+    },
+    "fullCliComparisons": 98,
+    "result": "Zero discrepancies for all compared full public/prior/final model or CLI runs. Caller-provided collections preserved enumerator traversal, cleanup and error order; fast approval applies only to newly decoded lists. No new reproducible defect in tested inputs."
+  },
+  "wholeMap": {
+    "environment": "Apple Silicon, .NET 10 Release, synthetic JSON decoded from script text. Each of three long-lived processes runs the same observations in a deterministically shuffled order. Three warm-up rounds followed by eight measured rounds per size and distribution. Each value is a per-call median.",
+    "versions": {
+      "public": "v2.1.41",
+      "candidate": "prior Rust sum implementation",
+      "datecandidate": "Rust sum with batched dates"
+    },
+    "medians": {
+      "16-rolling-map": {
+        "public": {
+          "elapsedUs": 58.898833333333336,
+          "cpuUs": 62.45666666666666,
+          "bytes": 16728.0
+        },
+        "candidate": {
+          "elapsedUs": 55.409000000000006,
+          "cpuUs": 52.06166666666667,
+          "bytes": 9768.0
+        },
+        "datecandidate": {
+          "elapsedUs": 50.49850000000001,
+          "cpuUs": 53.60333333333333,
+          "bytes": 9768.0
+        }
+      },
+      "16-same-day-map": {
+        "public": {
+          "elapsedUs": 20.983,
+          "cpuUs": 20.95,
+          "bytes": 16656.0
+        },
+        "candidate": {
+          "elapsedUs": 62.944,
+          "cpuUs": 71.05000000000001,
+          "bytes": 9768.0
+        },
+        "datecandidate": {
+          "elapsedUs": 15.605833333333333,
+          "cpuUs": 15.021666666666667,
+          "bytes": 9656.0
+        }
+      },
+      "64-rolling-map": {
+        "public": {
+          "elapsedUs": 63.34395017793594,
+          "cpuUs": 63.604982206405694,
+          "bytes": 52112.0
+        },
+        "candidate": {
+          "elapsedUs": 92.7950177935943,
+          "cpuUs": 101.86476868327402,
+          "bytes": 29072.0
+        },
+        "datecandidate": {
+          "elapsedUs": 50.0135231316726,
+          "cpuUs": 50.19928825622776,
+          "bytes": 28960.0
+        }
+      },
+      "64-same-day-map": {
+        "public": {
+          "elapsedUs": 79.2338078291815,
+          "cpuUs": 72.9306049822064,
+          "bytes": 52112.0
+        },
+        "candidate": {
+          "elapsedUs": 68.20249110320285,
+          "cpuUs": 64.60854092526691,
+          "bytes": 29000.0
+        },
+        "datecandidate": {
+          "elapsedUs": 60.84377224199288,
+          "cpuUs": 56.0729537366548,
+          "bytes": 28960.0
+        }
+      },
+      "256-rolling-map": {
+        "public": {
+          "elapsedUs": 268.95714285714286,
+          "cpuUs": 259.2857142857143,
+          "bytes": 193832.0
+        },
+        "candidate": {
+          "elapsedUs": 242.76000000000002,
+          "cpuUs": 234.44285714285712,
+          "bytes": 105928.0
+        },
+        "datecandidate": {
+          "elapsedUs": 205.64928571428572,
+          "cpuUs": 200.87142857142857,
+          "bytes": 105888.0
+        }
+      },
+      "256-same-day-map": {
+        "public": {
+          "elapsedUs": 261.6514285714286,
+          "cpuUs": 258.9642857142857,
+          "bytes": 193832.0
+        },
+        "candidate": {
+          "elapsedUs": 232.48785714285714,
+          "cpuUs": 229.40714285714284,
+          "bytes": 105928.0
+        },
+        "datecandidate": {
+          "elapsedUs": 199.39999999999998,
+          "cpuUs": 203.9714285714286,
+          "bytes": 105888.0
+        }
+      },
+      "1024-rolling-map": {
+        "public": {
+          "elapsedUs": 1032.9088235294118,
+          "cpuUs": 1177.6176470588234,
+          "bytes": 761301.0
+        },
+        "candidate": {
+          "elapsedUs": 904.6352941176472,
+          "cpuUs": 902.8529411764706,
+          "bytes": 413472.0
+        },
+        "datecandidate": {
+          "elapsedUs": 776.335294117647,
+          "cpuUs": 769.9411764705883,
+          "bytes": 413432.0
+        }
+      },
+      "1024-same-day-map": {
+        "public": {
+          "elapsedUs": 1067.4088235294118,
+          "cpuUs": 1172.9117647058824,
+          "bytes": 761301.0
+        },
+        "candidate": {
+          "elapsedUs": 901.3823529411765,
+          "cpuUs": 897.7058823529412,
+          "bytes": 413472.0
+        },
+        "datecandidate": {
+          "elapsedUs": 777.5470588235294,
+          "cpuUs": 776.0294117647059,
+          "bytes": 413432.0
+        }
+      },
+      "10000-rolling-map": {
+        "public": {
+          "elapsedUs": 11890.475,
+          "cpuUs": 12064.75,
+          "bytes": 7488512.0
+        },
+        "candidate": {
+          "elapsedUs": 12577.1875,
+          "cpuUs": 12164.0,
+          "bytes": 4109400.0
+        },
+        "datecandidate": {
+          "elapsedUs": 11088.912499999999,
+          "cpuUs": 11278.0,
+          "bytes": 4109360.0
+        }
+      },
+      "10000-same-day-map": {
+        "public": {
+          "elapsedUs": 12956.1,
+          "cpuUs": 13847.75,
+          "bytes": 7488988.0
+        },
+        "candidate": {
+          "elapsedUs": 10822.375,
+          "cpuUs": 10802.125,
+          "bytes": 4109400.0
+        },
+        "datecandidate": {
+          "elapsedUs": 11177.912499999999,
+          "cpuUs": 11309.25,
+          "bytes": 4109360.0
+        }
+      }
+    }
+  },
+  "limits": [
+    "The timing covers JSON decode, validation and model mapping. Full networking or Windows desktop latency cannot be inferred. The 512-row management-key provider fetch previously measured remains a different workload.",
+    "No uniform timing gain over the preceding implementation: its 10,000-row same-day wall and CPU medians were lower."
+  ],
+  "evidenceSHA256": {
+    "calendar-abi.json": "e9f3b5dbfded3f84744cc2cea15db431e6bd53b849868f249e5e724f470898e6",
+    "calendar-map.json": "bf84c336aafa5ad7a69ea00a39ff9b2623c2ccfc69f9bb1a81bbfba8c4d7c6be",
+    "calendar-cli.json": "a53c9f1077770feacb0206cf3b380c81b9d379c4c949269f36c6156f52068147",
+    "differential.json": "103c539faf0f720cff716fec80c063001b71f3419feb1a15848acaf401f4ddbe",
+    "final-whole-map.json": "0fac3176969949107d5d5de9657c0412e98b43b206e7c234e1a9060fb0535316",
+    "peer.json": "30fdca77fd9579c1b49eddd1c30e09da26ca73c57eed2ffb36166544bb61911f",
+    "integrated-xunit.log": "94d5369b7b9cc66beb019b9e2669a49a274f8684a6fe4beea7354a8c7eda612c",
+    "gate.json": "caf106a310f3c59c9ca3cc5531c3a6803755fb057c09e9dc6c46eca2312f2395"
+  },
+  "formalHarness": {
+    "decision": "INCONCLUSIVE",
+    "missing_evidence": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  }
+}

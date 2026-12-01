@@ -18,7 +18,7 @@ Windows SQLite의 읽기 경로를 Apple Silicon에서 .NET과 SQLite로 비교�
 
 복원 후 두 컴퓨터가 같은 ID로 보이던 상태에서 iPhone 설정의 ‘Disconnect’를 실제로 눌렀다. 오래된 선택은 409로 중단됐고 두 기기의 사용량이 남았다. 새 목록에서 PC를 골라 한 번 더 확인하자 PC만 삭제됐다. 독립 검토에서는 같은 저장 ID의 페어링이 교체된 경우와 다른 소유자의 로그인을 가리키는 복원 행도 확인했다. 공개판 서버로 롤백한 동안에는 선택 버전을 검사할 수 없다. [Relay 복원·롤백과 iPhone 화면 3장](verification/2026-12-01/relay-confirmed-device-removal.json)
 
-Windows 공급자 비용 이력은 4개 문화권에서 공개판·직전판·Rust·관리 코드의 출력과 오류를 비교했다. Apple Silicon에서 10,000행을 처리할 때 관리 메모리 할당은 공개판 7.49MB에서 후보 4.11MB로 줄었다. 1,024행에서는 후보의 경과 시간이 늘었고, 512행의 실제 공급자 스크립트 조회에서는 CPU 시간이 늘었다. [측정 조건과 크기별 결과](verification/2026-12-01/windows-provider-cost-history.json)
+Windows 공급자 비용 날짜를 Rust에서 묶어 검증한 뒤, Apple Silicon의 .NET에서 1,024행을 처리하는 중앙값은 다른 날짜가 섞인 경우 공개판 1,033µs에서 후보 776µs로, 같은 날짜만 있는 경우 1,067µs에서 778µs로 줄었다. 10,000행의 관리 힙 할당은 7.49MB에서 4.11MB였다. 같은 날짜 10,000행에서는 직전 후보가 10.82ms로 새 후보의 11.18ms보다 빨랐다. 1년부터 9999년까지 유효한 모든 날짜와 무효 입력 259,981개를 검사했다. 512행 공급자 조회의 이전 CPU 측정은 별도 결과다. [날짜 검증·CLI 호환성과 크기별 측정](verification/2026-12-01/windows-provider-cost-dates.json) · [공급자 조회 측정](verification/2026-12-01/windows-provider-cost-history.json)
 
 제품 소스의 물리적 줄 수는 `f0fc3120`에서 136,626줄이다. Rust는 32,866줄(24.055%), Swift는 50,156줄, C#은 47,531줄이다. 같은 범위에서 공개판은 총 88,673줄이었다. 이 집계에는 소스 내 테스트와 주석·빈 줄이 포함된다. 기능별 전환과 검증은 위 표의 실행 결과로 추적한다. [집계 범위와 버전별 수치](verification/2026-11-26/production-source-lines.json)
 
