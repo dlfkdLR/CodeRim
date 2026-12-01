@@ -173,5 +173,21 @@
     "list-identity/picker/wire/address/integrated.log": "958deb54eeb0053f8a2941c5c2fed79719e63437b805eac9d69ba00f8468438a",
     "list-identity/picker/wire/address/peer.json": "39df462bf5ed1e33595e2b208c3db0a57feafe29a638af4de45ceeb18165555c",
     "list-identity/picker/wire/address/gate.json": "ca8dc9dfdd437c9de1a17e5e17b5c9cd168353eef5dedb23d91b804bfb0ed5e7"
+  },
+  "hostedTestSelection": {
+    "commit": "a222a30216a1639da42c09fea5d835bdd95a4f6f",
+    "previousJob": "https://github.com/dlfkdLR/CodeRim/actions/runs/46554412979/job/142325740463",
+    "previousOutcome": "GitHub recorded the 30-minute job deadline. The hosted runner signed the UI runner 28 minutes 19 seconds after starting the job. The test result was incomplete.",
+    "existingSelectionControl": "https://github.com/dlfkdLR/CodeRim/actions/runs/46559095096/job/142341611300",
+    "existingSelectionControlOutcome": "Succeeded at 3926525f with the original three UI tests.",
+    "jobMinutes": 50,
+    "retained": "Entire CodeRimMobileTests target and all three previously selected UI tests. Parallel testing remains disabled.",
+    "added": {
+      "testAComputerCanBeDisconnectedFromAVisibleMenu": "The visible ordinary device action opens its confirmation dialog.",
+      "testRestoredDuplicateIDsKeepBothNamedMenusAndPreventAnAmbiguousDisconnect": "The restored list exposes both named menus and blocks an ambiguous selection with a warning."
+    },
+    "independent": "Workflow-to-shell argument replay and four prior local XCTest result bundles confirm the selected methods. The five together under the new hosted limit require their own run.",
+    "peerSha256": "ee4eb0de859e064a8c84912b8dabb616dd96c4cec4851cc01f42cdf1f20a9ada",
+    "formalGate": "REJECT. The controller freezes the workflow itself as a verification input. The selector replay, previous hosted run and simulator test results are separate from that decision."
   }
 }
