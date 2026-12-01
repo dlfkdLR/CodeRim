@@ -134,7 +134,10 @@ def main():
         temp = Path(work)
         decoder = temp / "decode-rgba"
         flags = shlex.split(subprocess.check_output(["pkg-config", "--cflags", "--libs", "libpng"], text=True))
-        subprocess.run(["cc", HERE / "decode_rgba.c", "-o", decoder, *flags], check=True)
+        # This decoder runs on the test host and links its installed libpng.
+        # The packaged application has its own deployment target.
+        decoder_env = {**os.environ, "MACOSX_DEPLOYMENT_TARGET": platform.mac_ver()[0]}
+        subprocess.run(["cc", HERE / "decode_rgba.c", "-o", decoder, *flags], env=decoder_env, check=True)
         baseline = run_revision(reference, False, runner, cache, output)
         current = run_revision(candidate, True, runner, cache, output)
         displays = [json.loads((p / "display.json").read_text()) for p in
