@@ -10,10 +10,21 @@ public sealed record NotchUsagePace(double PercentagePoints)
     {
         get
         {
-#if CODERIM_RUST_ACCOUNTING
-            if (RustNotchUsagePace.Summary(PercentagePoints) is { } summary) return summary;
-#endif
             var magnitude = Math.Abs(PercentagePoints);
+            if (magnitude <= 100)
+            {
+                int tenths = (int)Math.Round(magnitude * 10, MidpointRounding.AwayFromZero);
+                if (tenths == 0 && magnitude > 0) return IsDeficit ? "<0.1% deficit" : "<0.1% reserved";
+                // The largest projected magnitude is 100, with at most one decimal place.
+                Span<char> digits = stackalloc char[5];
+                (tenths / 10).TryFormat(digits, out var length, provider: CultureInfo.InvariantCulture);
+                if (tenths % 10 != 0)
+                {
+                    digits[length++] = '.';
+                    digits[length++] = (char)('0' + tenths % 10);
+                }
+                return string.Concat(digits[..length], IsDeficit ? "% deficit" : "% reserved");
+            }
             var rounded = Math.Round(magnitude, 1, MidpointRounding.AwayFromZero);
             var value = rounded == 0 && magnitude > 0 ? "<0.1" : rounded.ToString("0.#", CultureInfo.InvariantCulture);
             return value + "% " + (IsDeficit ? "deficit" : "reserved");
