@@ -371,11 +371,30 @@ jobs:
           name: windows-${{ matrix.arch }}-owned-script-settings
           path: windows-${{ matrix.arch }}-owned-script-settings.json
           if-no-files-found: error
+      - name: Build preceding native libraries used by the account update checks
+        shell: pwsh
+        run: |
+          $revisions = @{
+            'quota-previous' = '8f226584099c289311794b3c4fad80c750e421d8'
+            'openrouter-previous' = 'ec12e1cccd2526181b9e18d7021382498631c400'
+          }
+          foreach ($name in $revisions.Keys) {
+            $source = Join-Path $env:RUNNER_TEMP $name
+            $target = Join-Path $env:RUNNER_TEMP "$name-target"
+            $revision = $revisions[$name]
+            git fetch --no-tags --depth=1 origin $revision
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            git worktree add --detach "$source" $revision
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            cargo build --locked --manifest-path "$source/Rust/Cargo.toml" --release --target ${{ matrix.target }} --target-dir "$target" -p coderim-accounting-bridge
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
       - name: Compare official Venice balances and HTTP outcomes
         shell: pwsh
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
-          python Scripts/rust_migration/windows-venice-balance/check.py --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-venice-balance.json"
+          $priorLibrary = Join-Path $env:RUNNER_TEMP 'quota-previous-target/${{ matrix.target }}/release/coderim_accounting_bridge.dll'
+          python Scripts/rust_migration/windows-venice-balance/check.py --previous-library "$priorLibrary" --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-venice-balance.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
@@ -386,7 +405,8 @@ jobs:
         shell: pwsh
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
-          python Scripts/rust_migration/windows-venice-balance/check.py --provider synthetic --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-synthetic-quota.json"
+          $priorLibrary = Join-Path $env:RUNNER_TEMP 'quota-previous-target/${{ matrix.target }}/release/coderim_accounting_bridge.dll'
+          python Scripts/rust_migration/windows-venice-balance/check.py --previous-library "$priorLibrary" --provider synthetic --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-synthetic-quota.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
@@ -397,7 +417,8 @@ jobs:
         shell: pwsh
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
-          python Scripts/rust_migration/windows-venice-balance/check.py --provider crof --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-crof-quota.json"
+          $priorLibrary = Join-Path $env:RUNNER_TEMP 'quota-previous-target/${{ matrix.target }}/release/coderim_accounting_bridge.dll'
+          python Scripts/rust_migration/windows-venice-balance/check.py --previous-library "$priorLibrary" --provider crof --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-crof-quota.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
@@ -409,15 +430,7 @@ jobs:
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
           $prior = Join-Path $env:RUNNER_TEMP 'openrouter-previous'
-          $build = Join-Path $env:RUNNER_TEMP 'openrouter-previous-target'
-          $revision = 'ec12e1cccd2526181b9e18d7021382498631c400'
-          git fetch --no-tags --depth=1 origin $revision
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          git worktree add --detach "$prior" $revision
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          cargo build --locked --manifest-path "$prior/Rust/Cargo.toml" --release --target ${{ matrix.target }} --target-dir "$build" -p coderim-accounting-bridge
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          $priorLibrary = Join-Path $build '${{ matrix.target }}/release/coderim_accounting_bridge.dll'
+          $priorLibrary = Join-Path $env:RUNNER_TEMP 'openrouter-previous-target/${{ matrix.target }}/release/coderim_accounting_bridge.dll'
           python Scripts/rust_migration/windows-script-execution/check.py --reference-source .migration-oracle --library "$library" --previous-source "$prior" --previous-library "$priorLibrary" --output "windows-${{ matrix.arch }}-script-execution.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:

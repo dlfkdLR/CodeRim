@@ -3,6 +3,7 @@ import argparse
 import base64
 import hashlib
 import json
+import shutil
 import statistics
 import subprocess
 import tempfile
@@ -12,6 +13,7 @@ here = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser()
 parser.add_argument("--reference-source", type=Path, required=True)
 parser.add_argument("--library", type=Path, required=True)
+parser.add_argument("--previous-library", type=Path)
 parser.add_argument("--provider", choices=("venice", "synthetic", "crof"), default="venice")
 parser.add_argument("--output", type=Path, required=True)
 args = parser.parse_args()
@@ -95,6 +97,27 @@ with tempfile.TemporaryDirectory(prefix="coderim-venice-") as tmp:
         programs[side] = ["dotnet", str(output / "Venice.dll"), args.provider]
         rows[side] = [observation(x) for x in run(programs[side], cases)]
 
+    fallback = None
+    if args.previous_library:
+        mixed = root / "current-host-previous-bridge"
+        shutil.copytree(root / "candidate", mixed)
+        shutil.copyfile(args.previous_library, mixed / args.library.name)
+        observed = [observation(row) for row in run(["dotnet", str(mixed / "Venice.dll"), args.provider], cases)]
+        stable = [i for i in range(len(cases)) if i not in large_outcomes]
+        mismatches = [i for i in stable if observed[i] != rows["public"][i]]
+        assert not mismatches, (args.provider, "previous bridge", mismatches)
+        for i in large_outcomes:
+            # Jint's allocation limit depends on process history. The recorded
+            # states expose any difference while every request stays comparable.
+            assert {k: v for k, v in observed[i].items() if k != "result"} == {
+                k: v for k, v in rows["public"][i].items() if k != "result"}, i
+        fallback = {"stableComparisons": len(stable), "requestsCompared": len(cases),
+                    "stableDifferences": mismatches,
+                    "publicAndMixedStatesUnderMemoryPressure": {
+                        i: [rows["public"][i]["result"]["state"], observed[i]["result"]["state"]] for i in large_outcomes},
+                    "bridgeSha256": hashlib.sha256(args.previous_library.read_bytes()).hexdigest(),
+                    "allObservationsSha256": hashlib.sha256(json.dumps(observed, sort_keys=True).encode()).hexdigest()}
+
     differences = []
     large_states = {}
     for i, (reference, candidate) in enumerate(zip(rows["public"], rows["candidate"])):
@@ -128,5 +151,7 @@ with tempfile.TemporaryDirectory(prefix="coderim-venice-") as tmp:
               "sha256": {s: hashlib.sha256(json.dumps(r, sort_keys=True).encode()).hexdigest() for s, r in rows.items()},
               "cost": metrics, "medians": {s: {k: statistics.median(row[k] for row in a) for k in a[0]}
                                           for s, a in metrics.items()}}
+    if fallback is not None:
+        result["previousBridge"] = fallback
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     assert not differences, differences
