@@ -114,9 +114,9 @@ internal static class OwnedBackdrop
         var windows = new List<object>();
         var visited = new HashSet<nint>();
         var above = GetWindow(source, 3 /* GW_HWNDPREV */);
-        while (above != 0 && visited.Count < 128 && visited.Add(above))
+        while (above != 0 && above != source && visited.Count < 128 && visited.Add(above))
         {
-            if (IsWindowVisible(above) && !IsIconic(above) && NativeCapture.FrameBounds(above) is { } bounds &&
+            if (IsWindowVisible(above) && !IsIconic(above) && NativeCapture.FrameBounds(above) is { Width: > 0, Height: > 0 } bounds &&
                 bounds.IntersectsWith(area))
             {
                 var clipped = Rectangle.Intersect(bounds, client);
