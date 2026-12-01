@@ -90,19 +90,47 @@ public static class UsageAnalytics
         HashSet<string> models, ref decimal amount, ref long excluded)
     {
         var total = summary.Total.ToUsage();
+        var coverage = AddModelCharge(name, summary, total, excludingModels, ref amount);
+        if (coverage == ModelCoverage.Excluded) Exclude(name, total, models, ref excluded);
+        return coverage == ModelCoverage.Priced;
+    }
+
+    private enum ModelCoverage { Empty, Priced, Excluded }
+
+    private static ModelCoverage AddModelCharge(string name, RustModelCost.Summary summary, TokenUsage total,
+        IReadOnlySet<string>? excludingModels, ref decimal amount)
+    {
         var validRows = !summary.Flags.HasFlag(RustModelCost.Status.InvalidUsage) && total.IsValid;
-        if (validRows && total.IsZero) return false;
+        if (validRows && total.IsZero) return ModelCoverage.Empty;
         if (!validRows || !CoveredPrice(name, total, excludingModels, out var price)
             || price.HighContextInputMultiplier is not null && summary.Flags.HasFlag(RustModelCost.Status.UnknownContext))
-        {
-            Exclude(name, total, models, ref excluded);
-            return false;
-        }
+            return ModelCoverage.Excluded;
         bool firstHigh = summary.Flags.HasFlag(RustModelCost.Status.FirstHigh);
         if (firstHigh) amount += TierCost(summary.High.ToUsage(), price, true);
         if (summary.Flags.HasFlag(RustModelCost.Status.Standard)) amount += TierCost(summary.Standard.ToUsage(), price, false);
         if (!firstHigh && summary.Flags.HasFlag(RustModelCost.Status.High)) amount += TierCost(summary.High.ToUsage(), price, true);
-        return true;
+        return ModelCoverage.Priced;
+    }
+
+    private static AnalyticsRow[] GroupModels(UsageEvent[] events)
+    {
+        using var table = RustModelCost.SummarizeModels(events);
+        var rows = new AnalyticsRow[table.Names.Count];
+        for (int index = 0; index < rows.Length; index++)
+        {
+            var name = table.Names[index];
+            var summary = table[index];
+            var total = summary.Total.ToUsage();
+            decimal amount = 0;
+            var coverage = AddModelCharge(name, summary, total, null, ref amount);
+            var partial = coverage == ModelCoverage.Excluded;
+            rows[index] = new AnalyticsRow(name, total.TotalTokens, partial ? null : amount, partial);
+        }
+        Array.Sort(rows, static (left, right) => {
+            int order = right.Tokens.CompareTo(left.Tokens);
+            return order != 0 ? order : StringComparer.Ordinal.Compare(left.Name, right.Name);
+        });
+        return rows;
     }
 #endif
 
@@ -130,8 +158,15 @@ public static class UsageAnalytics
             + usage.OutputTokens * price.OutputUSDPerMillionTokens * outputMultiplier) / 1_000_000m;
     }
 
-    public static IReadOnlyList<AnalyticsRow> Group(IEnumerable<UsageEvent> events, string dimension) => events
-        .GroupBy(x => dimension switch { "project" => x.ProjectId, "session" => x.SessionId[..Math.Min(12, x.SessionId.Length)], "day" => x.OccurredAt.LocalDateTime.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), _ => x.Model })
-        .Select(group => { var cost = Estimate(group); return new AnalyticsRow(dimension == "project" ? group.First().Project + " · " + group.Key[..Math.Min(6, group.Key.Length)] : group.Key, group.Aggregate(TokenUsage.Zero, (sum, x) => sum.Add(x.Usage)).TotalTokens, cost.Amount, cost.IsPartial); })
-        .OrderByDescending(x => x.Tokens).ThenBy(x => x.Name, StringComparer.Ordinal).ToArray();
+    public static IReadOnlyList<AnalyticsRow> Group(IEnumerable<UsageEvent> events, string dimension)
+    {
+#if CODERIM_RUST_ACCOUNTING
+        if (dimension is not ("project" or "session" or "day") && events is UsageEvent[] { Length: >= 512 and <= 1_000_000 } rows)
+            return GroupModels(rows);
+#endif
+        return events
+            .GroupBy(x => dimension switch { "project" => x.ProjectId, "session" => x.SessionId[..Math.Min(12, x.SessionId.Length)], "day" => x.OccurredAt.LocalDateTime.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), _ => x.Model })
+            .Select(group => { var cost = Estimate(group); return new AnalyticsRow(dimension == "project" ? group.First().Project + " · " + group.Key[..Math.Min(6, group.Key.Length)] : group.Key, group.Aggregate(TokenUsage.Zero, (sum, x) => sum.Add(x.Usage)).TotalTokens, cost.Amount, cost.IsPartial); })
+            .OrderByDescending(x => x.Tokens).ThenBy(x => x.Name, StringComparer.Ordinal).ToArray();
+    }
 }
