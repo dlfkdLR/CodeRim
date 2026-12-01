@@ -188,6 +188,40 @@
     },
     "independent": "Workflow-to-shell argument replay and four prior local XCTest result bundles confirm the selected methods. The five together under the new hosted limit require their own run.",
     "peerSha256": "ee4eb0de859e064a8c84912b8dabb616dd96c4cec4851cc01f42cdf1f20a9ada",
-    "formalGate": "REJECT. The controller freezes the workflow itself as a verification input. The selector replay, previous hosted run and simulator test results are separate from that decision."
+    "formalGate": "REJECT. The controller freezes the workflow itself as a verification input. The selector replay, previous hosted run and simulator test results are separate from that decision.",
+    "hostedResult": {
+      "commit": "f9600413583bc6cf66fdc4d1067ae2bc59d6b20a",
+      "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/46562793006/job/142354240206",
+      "conclusion": "success",
+      "unitTests": 62,
+      "unitFailures": 0,
+      "uiTests": [
+        {
+          "method": "testAComputerCanBeDisconnectedFromAVisibleMenu",
+          "durationSeconds": 21.485
+        },
+        {
+          "method": "testDashboardFreshnessChangesAndRestartsAfterDeviceSelection",
+          "durationSeconds": 40.87
+        },
+        {
+          "method": "testHomeScreenOffersToPairWhenEmptyAndShowsTheRelayNotice",
+          "durationSeconds": 33.195
+        },
+        {
+          "method": "testIdleDashboardKeepsUsageAndLetsThePersonChooseAComputer",
+          "durationSeconds": 14.511
+        },
+        {
+          "method": "testRestoredDuplicateIDsKeepBothNamedMenusAndPreventAnAmbiguousDisconnect",
+          "durationSeconds": 31.518
+        }
+      ],
+      "jobStartedUTC": "2026-12-01T02:40:09Z",
+      "jobCompletedUTC": "2026-12-01T02:59:18Z",
+      "artifactId": 15447193440,
+      "logSHA256": "cd31f557a150ecba0a110364cd7ce14711381b50de4a8e7bf3b8ee7d467fd390",
+      "environment": "Hosted Apple simulator. The ordinary removal test reached confirmation; the duplicate-ID UI test verified both named menus and the refusal. Actual SQLite row removal and the previous-worker rollback are covered by the separate workerd and local Simulator records."
+    }
   }
 }
