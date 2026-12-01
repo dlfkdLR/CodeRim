@@ -363,6 +363,18 @@
       "measurement": "The old bootstatus measured 3m48s and 7m14s on two hosted runs. The simulator now starts before archives and test compilation. Compatibility is tested after the boot barrier. Local Xcode 27.2 produced both actual test bundles without warnings or errors. A test build failure retains its xcresult.",
       "independentSHA256": "9645dfaa382df6e042fd4ab5e1588817698d7217e9838408f8597f4656f28e4e",
       "formalDecision": "REJECT"
+    },
+    "windowsShell": {
+      "changedJobs": 4,
+      "previousDefaultStepsNowExplicit": 44,
+      "existingExplicitPowerShellCore": 12,
+      "existingExplicitWindowsPowerShell": 1,
+      "fullActionlintShellcheckDiagnosticsBeforeAfter": [
+        160,
+        0
+      ],
+      "independentSHA256": "0bf80b0d3b0a809739cecd04532e1ee6037192d74c0cf432acf2f4dbe516876d",
+      "formalDecision": "REJECT"
     }
   },
   "generalWorkflowReference": {
