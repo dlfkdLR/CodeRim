@@ -1,0 +1,306 @@
+{
+  "component": "Windows UsageRepository.Read and Merge readback of stored events",
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "previous": "69b5ebcc0ee82f23e281ef1e974218ee44fbb37e",
+  "reviewed": "30f81095abbdc6b247159f4c8c4a137dbb0041f1",
+  "integrated": "198913dae41e726acaa38c8103d220e363e000ed",
+  "regressionCases": "b5df6c76dd745188fb7b1b8a6bfcd054dbc02d46",
+  "host": "Darwin arm64 on the Apple Silicon Mac, .NET 10.0.12 with the Windows product Core assemblies and bundled arm64 SQLitePCL library; the candidate ships a Darwin build of the Rust bridge for this comparison. All database files were temporary fixtures.",
+  "ownership": "Managed code keeps the original connection, command, positioned statement and transaction alive. Rust obtains column values from that same loaded SQLite module. Small reads keep the managed prefix. Larger reads use a single projection per remaining row with four bounded per-field label caches. Managed values are copied before advancing the cursor.",
+  "verification": {
+    "repositoryWritesAndRollback": 18,
+    "timedWriteWorkloads": 8,
+    "upsertStates": 44,
+    "retainedRestoredReadStates": 71,
+    "earlierReadAndRestoreStates": 33,
+    "independent": {
+      "restoredEncodings": [
+        "UTF-8",
+        "UTF-16le",
+        "UTF-16be"
+      ],
+      "statesPerBuild": 816,
+      "comparedActualActivityRowsPerBuild": 63101,
+      "observedExceptionStatesPerBuild": 151,
+      "outputStatesDiffering": 0,
+      "observation": "All strings were hashed as explicit UTF-16 units; compared UTC ticks, offset ticks, count split and nullable written, provider, event key, project, model, session, project ID, pricing context and repaired flags. Exceptions compare both type and message.",
+      "coverage": [
+        "0,1,15,16,17,18,32,257-row cursor and cache boundaries",
+        "BLOB and CAST-to-TEXT in event ID and all four labels: empty, embedded NUL, truncated UTF-8, unpaired and odd-length UTF-16, SQL numeric/blob storage",
+        "4095/4096/4097/8193 lengths and zero/single fields; same-length label collisions with differing middle bytes",
+        "required NULL combined with out-of-range live dates, extreme SQLite integers and coercion, first error before/on/after the managed prefix",
+        "returned list retained past subsequent writes and forced GC; data fixture hashes before and after deliberately failed merge readback",
+        "independent reader observed the prior database while a yielded Merge kept the write transaction open, then the full returned insert after commit. The original state survived an invalid required field/date injected by a local test trigger."
+      ],
+      "concurrentRuns": [
+        {
+          "encoding": "UTF-8",
+          "commits": [
+            894,
+            911,
+            935
+          ],
+          "stableReadsPerSide": 30,
+          "observedDistinctEpochs": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "encoding": "UTF-16le",
+          "commits": [
+            412,
+            419,
+            419
+          ],
+          "stableReadsPerSide": 30,
+          "observedDistinctEpochs": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "encoding": "UTF-16be",
+          "commits": [
+            519,
+            505,
+            512
+          ],
+          "stableReadsPerSide": 30,
+          "observedDistinctEpochs": [
+            2,
+            2,
+            2
+          ]
+        }
+      ],
+      "concurrentReadCount": 270,
+      "concurrentDistinctCompleteEpochs": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      "logicalDatabaseChecks": [
+        [
+          "UTF-8",
+          "before-merge",
+          "7d97948bb8073da281a0280abcbd782671fa93dece161bdf641d6260a1f1f419"
+        ],
+        [
+          "UTF-8",
+          "before-failed-readback",
+          "7d97948bb8073da281a0280abcbd782671fa93dece161bdf641d6260a1f1f419"
+        ],
+        [
+          "UTF-8",
+          "after-failed-readback",
+          "7d97948bb8073da281a0280abcbd782671fa93dece161bdf641d6260a1f1f419"
+        ],
+        [
+          "UTF-16le",
+          "before-merge",
+          "69181eccdd71f2d55dc971f9a5918232eae13a5fb83b87fd254e97f0bd141e81"
+        ],
+        [
+          "UTF-16le",
+          "before-failed-readback",
+          "69181eccdd71f2d55dc971f9a5918232eae13a5fb83b87fd254e97f0bd141e81"
+        ],
+        [
+          "UTF-16le",
+          "after-failed-readback",
+          "69181eccdd71f2d55dc971f9a5918232eae13a5fb83b87fd254e97f0bd141e81"
+        ],
+        [
+          "UTF-16be",
+          "before-merge",
+          "0aae73fa9311e5fb36d719d1543a4f546bd56c58ec4cfcb6a54109fc92175c74"
+        ],
+        [
+          "UTF-16be",
+          "before-failed-readback",
+          "0aae73fa9311e5fb36d719d1543a4f546bd56c58ec4cfcb6a54109fc92175c74"
+        ],
+        [
+          "UTF-16be",
+          "after-failed-readback",
+          "0aae73fa9311e5fb36d719d1543a4f546bd56c58ec4cfcb6a54109fc92175c74"
+        ]
+      ]
+    },
+    "abi": {
+      "sha256": "4b73afc0b6f31d7e7b0afeeb993b9a1e037e9df2d9df22b865b1d98bd83b3584",
+      "reviewer": "native_scope",
+      "perNativeAndSanitizedInstrumentedHost": {
+        "successfulPositionedRows": 1680,
+        "rejectedWithUnchangedOutput": 984,
+        "labelCacheHits": 4084,
+        "labelCacheMisses": 2468,
+        "fieldsAbove4096": 168,
+        "rejectedModuleIdentityInputs": 13
+      },
+      "lifetime": "Two readers retained the original SQLite module after the caller released its handle, and the final reader release allowed the module to unload."
+    },
+    "retainedCommand": "Scripts/rust_migration/windows-event-save/check.py with the release source tree and candidate bridge"
+  },
+  "performance": {
+    "workloadKey": "event rows / distinct values per label / repaired row stride (0 means no marks)",
+    "method": "Median of 10 warm reads after 3 warmups in the same process for each build. Interleaved repeat order. Elapsed and process CPU microseconds, and managed allocation bytes. Full decoded events compared.",
+    "medians": {
+      "0/1/0": {
+        "public": {
+          "bytes": 1760.0,
+          "elapsedUs": 651.65,
+          "cpuUs": 583.5
+        },
+        "previous": {
+          "bytes": 1824.0,
+          "elapsedUs": 580.25,
+          "cpuUs": 557.0
+        },
+        "candidate": {
+          "bytes": 1824.0,
+          "elapsedUs": 605.5,
+          "cpuUs": 576.5
+        }
+      },
+      "1/1/0": {
+        "public": {
+          "bytes": 2288.0,
+          "elapsedUs": 1058.5,
+          "cpuUs": 839.5
+        },
+        "previous": {
+          "bytes": 2352.0,
+          "elapsedUs": 1056.35,
+          "cpuUs": 866.5
+        },
+        "candidate": {
+          "bytes": 2352.0,
+          "elapsedUs": 1386.7,
+          "cpuUs": 706.5
+        }
+      },
+      "16/8/0": {
+        "public": {
+          "bytes": 9608.0,
+          "elapsedUs": 1435.0,
+          "cpuUs": 1082.5
+        },
+        "previous": {
+          "bytes": 9672.0,
+          "elapsedUs": 1228.35,
+          "cpuUs": 928.0
+        },
+        "candidate": {
+          "bytes": 9672.0,
+          "elapsedUs": 1136.3,
+          "cpuUs": 925.5
+        }
+      },
+      "128/8/0": {
+        "public": {
+          "bytes": 64336.0,
+          "elapsedUs": 1191.45,
+          "cpuUs": 1015.5
+        },
+        "previous": {
+          "bytes": 64400.0,
+          "elapsedUs": 1194.55,
+          "cpuUs": 997.5
+        },
+        "candidate": {
+          "bytes": 35600.0,
+          "elapsedUs": 1065.6,
+          "cpuUs": 1030.5
+        }
+      },
+      "2048/4/0": {
+        "public": {
+          "bytes": 1001392.0,
+          "elapsedUs": 8559.45,
+          "cpuUs": 7960.0
+        },
+        "previous": {
+          "bytes": 1001456.0,
+          "elapsedUs": 5356.1,
+          "cpuUs": 3580.0
+        },
+        "candidate": {
+          "bytes": 433936.0,
+          "elapsedUs": 3581.75,
+          "cpuUs": 2973.5
+        }
+      },
+      "8192/8192/17": {
+        "public": {
+          "bytes": 4187448.0,
+          "elapsedUs": 15209.8,
+          "cpuUs": 15809.0
+        },
+        "previous": {
+          "bytes": 4187512.0,
+          "elapsedUs": 13743.2,
+          "cpuUs": 12237.5
+        },
+        "candidate": {
+          "bytes": 4187832.0,
+          "elapsedUs": 10973.6,
+          "cpuUs": 10227.0
+        }
+      },
+      "16384/8/0": {
+        "public": {
+          "bytes": 7997440.0,
+          "elapsedUs": 30468.6,
+          "cpuUs": 25471.0
+        },
+        "previous": {
+          "bytes": 7997504.0,
+          "elapsedUs": 25777.6,
+          "cpuUs": 21194.0
+        },
+        "candidate": {
+          "bytes": 3417024.0,
+          "elapsedUs": 14482.05,
+          "cpuUs": 13244.5
+        }
+      }
+    },
+    "interpretation": "Repeated labels reduced allocation and runtime. At 8,192 distinct labels the candidate allocated 320 bytes more than the previous implementation. These are whole repository reads on the local Mac and exclude Windows startup or UI."
+  },
+  "evidenceSha256": {
+    "full-write-read": "91ab2eb6ea45be348d27fc69a804da93c62a8d60f1c3d4b884ec5cc673a72e3d",
+    "database": "7c62e252eaeec904af4ef4352f81f708f5b4baf6f45bcd6b5aebb1a746d46608",
+    "retained": "1b3199d518aa1b5fe6026c32e8709db590ce49638a3933b7a6f0bb86ce851d84",
+    "independent": "1c6361635d6dad863455bf1d38c0d048221135d2f6f43c5ab8f4c14e1fb0cfa1",
+    "independent-abi": "4b73afc0b6f31d7e7b0afeeb993b9a1e037e9df2d9df22b865b1d98bd83b3584",
+    "performance-public-prior-trial-cached": "dc61a30390de094242422ea5f6d27262ddd18a2c8c97c1aef09a584ecd6d2161"
+  },
+  "formalGate": {
+    "decision": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "limitations": [
+    "These independent runs used a local Mac. The Windows x64/ARM64 native ABI, native Windows file locking and installed MSI for this exact migration unit require separate evidence.",
+    "The review exercised synthetic invalid database contents and competing WAL writers. It did not simulate process power loss or SQLite allocation exhaustion."
+  ]
+}
