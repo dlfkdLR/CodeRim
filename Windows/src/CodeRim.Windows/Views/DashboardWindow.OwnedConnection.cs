@@ -14,6 +14,15 @@ internal sealed partial class DashboardWindow
 {
     private void AddOwnedConnection(string id)
     {
+        if (id == "gemini")
+        {
+            body.Children.Add(Ui.Text(ConnectionPlan(id).Note, 12));
+            body.Children.Add(Ui.Text("Google OAuth client ID", 12));
+            AddSettingField("setting:gemini:ANTIGRAVITY_OAUTH_CLIENT_ID", id);
+            body.Children.Add(Ui.Text("Google OAuth client secret", 12));
+            AddSecretField("setting:gemini:ANTIGRAVITY_OAUTH_CLIENT_SECRET", id, "Save OAuth client secret");
+            return;
+        }
         var credentials = OwnedProviderAccess.CredentialKeys(id);
         ScriptDefinition? script = null;
         if ((credentials.Count != 0 || OwnedProviderAccess.HasLocalEndpoint(id))
@@ -28,14 +37,6 @@ internal sealed partial class DashboardWindow
             return;
         }
         body.Children.Add(Ui.Text(ConnectionPlan(id).Note, 12));
-        if (id == "gemini")
-        {
-            body.Children.Add(Ui.Text("Google OAuth client ID", 12));
-            AddSettingField("setting:gemini:ANTIGRAVITY_OAUTH_CLIENT_ID", id);
-            body.Children.Add(Ui.Text("Google OAuth client secret", 12));
-            AddSecretField("setting:gemini:ANTIGRAVITY_OAUTH_CLIENT_SECRET", id, "Save OAuth client secret");
-            return;
-        }
         if (credentials.Count == 0 && !OwnedProviderAccess.HasLocalEndpoint(id)) return;
         if (credentials.Count != 0 && id != "clinepass") AddKeyLink(id);
         if (credentials.Count != 0)
