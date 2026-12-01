@@ -162,7 +162,13 @@ public static class UsageAnalytics
     {
 #if CODERIM_RUST_ACCOUNTING
         if (dimension is not ("project" or "session" or "day") && events is UsageEvent[] { Length: >= 512 and <= 1_000_000 } rows)
-            return GroupModels(rows);
+        {
+            try { return GroupModels(rows); }
+            catch (Exception error) when (error is DllNotFoundException or EntryPointNotFoundException or BadImageFormatException)
+            {
+                // Mixed installations may still handle these model groups through the earlier path.
+            }
+        }
 #endif
         return events
             .GroupBy(x => dimension switch { "project" => x.ProjectId, "session" => x.SessionId[..Math.Min(12, x.SessionId.Length)], "day" => x.OccurredAt.LocalDateTime.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), _ => x.Model })

@@ -39,7 +39,10 @@ internal static class RustModelCost
     {
         private const int FirstPageLimit = 8192;
         private const int ExtraPageSize = 512;
-        private Summary[] first = ArrayPool<Summary>.Shared.Rent(8);
+        // Keep one reusable page per size. A single unusual history with tens of
+        // thousands of distinct model names must not retain all its pages after use.
+        private static readonly ArrayPool<Summary> Pages = ArrayPool<Summary>.Create(2048, 1);
+        private Summary[] first = Pages.Rent(8);
         private List<Summary[]>? extra;
         internal List<string> Names { get; } = [];
         internal Summary this[int index] => index < FirstPageLimit ? first[index]
@@ -52,9 +55,9 @@ internal static class RustModelCost
             {
                 if (index == first.Length)
                 {
-                    var next = ArrayPool<Summary>.Shared.Rent(index * 2);
+                    var next = Pages.Rent(index * 2);
                     first.CopyTo(next, 0);
-                    ArrayPool<Summary>.Shared.Return(first);
+                    Pages.Return(first);
                     first = next;
                 }
                 first[index] = default;
@@ -63,7 +66,7 @@ internal static class RustModelCost
             {
                 int offset = (index - FirstPageLimit) % ExtraPageSize;
                 if (offset == 0)
-                    (extra ??= []).Add(ArrayPool<Summary>.Shared.Rent(ExtraPageSize));
+                    (extra ??= []).Add(Pages.Rent(ExtraPageSize));
                 extra![^1][offset] = default;
             }
             Names.Add(name);
@@ -110,10 +113,10 @@ internal static class RustModelCost
         public void Dispose()
         {
             if (first.Length == 0) return;
-            ArrayPool<Summary>.Shared.Return(first);
+            Pages.Return(first);
             first = [];
             if (extra is not null)
-                foreach (var page in extra) ArrayPool<Summary>.Shared.Return(page);
+                foreach (var page in extra) Pages.Return(page);
         }
     }
 
