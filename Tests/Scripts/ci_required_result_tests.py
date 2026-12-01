@@ -28,8 +28,8 @@ class RequiredResultTests(unittest.TestCase):
 
     def test_workflow_gates_reject_each_failed_or_missing_required_job(self):
         gates = [
-            ('ci.yml', 'build-and-test', 'checks',
-             {'apple-tests': 'macos', 'ios-tests': 'ios', 'release-build': 'release'}),
+            ('ci.yml', 'build-and-test', 'apple-changes',
+             {'checks': None, 'apple-tests': 'macos', 'ios-tests': 'ios', 'release-build': 'release'}),
             ('windows.yml', 'test-and-package', 'windows-changes',
              {'windows-build': 'windows', 'native-x64': 'windows'}),
             ('windows.yml', 'native-arm64', 'windows-changes',
@@ -53,7 +53,7 @@ class RequiredResultTests(unittest.TestCase):
                                       capture_output=True, timeout=5).returncode
 
             results = {name: 'success' for name in [selector, *required]}
-            selected = {name: 'true' for name in required.values()}
+            selected = {name: 'true' for name in required.values() if name is not None}
             self.assertEqual(run(results, selected), 0, job)
             for name in results:
                 for state in ['failure', 'cancelled', 'skipped', '']:
@@ -64,7 +64,7 @@ class RequiredResultTests(unittest.TestCase):
             # Only explicitly unneeded work may be skipped; shared selectors cover every job they select.
             for flags in product(['true', 'false'], repeat=len(selected)):
                 choices = dict(zip(selected, flags))
-                outcomes = {selector: 'success', **{name: 'success' if choices[flag] == 'true' else 'skipped'
+                outcomes = {selector: 'success', **{name: 'success' if flag is None or choices[flag] == 'true' else 'skipped'
                                                    for name, flag in required.items()}}
                 self.assertEqual(run(outcomes, choices), 0, (job, choices))
 

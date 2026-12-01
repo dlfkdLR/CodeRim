@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 jobs:
-  checks:
+  apple-changes:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
@@ -30,6 +30,12 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: bash Scripts/ci_apple_changes.sh "$BASE" >> "$GITHUB_OUTPUT"
+
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 24
@@ -48,8 +54,8 @@ jobs:
           python3 website/scripts/test-language.py
 
   apple-tests:
-    needs: checks
-    if: needs.checks.outputs.macos == 'true'
+    needs: apple-changes
+    if: needs.apple-changes.outputs.macos == 'true'
     runs-on: macos-26
     timeout-minutes: 60
     steps:
@@ -98,7 +104,7 @@ jobs:
         run: python3 Scripts/ci_source_mtimes.py save
 
   build-and-test:
-    needs: [checks, apple-tests, ios-tests, release-build]
+    needs: [apple-changes, checks, apple-tests, ios-tests, release-build]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -106,21 +112,23 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Report the required CI result
         env:
+          CHANGES_RESULT: ${{ needs.apple-changes.result }}
           CHECKS_RESULT: ${{ needs.checks.result }}
-          MACOS_REQUIRED: ${{ needs.checks.outputs.macos }}
+          MACOS_REQUIRED: ${{ needs.apple-changes.outputs.macos }}
           APPLE_RESULT: ${{ needs.apple-tests.result }}
-          IOS_REQUIRED: ${{ needs.checks.outputs.ios }}
+          IOS_REQUIRED: ${{ needs.apple-changes.outputs.ios }}
           IOS_RESULT: ${{ needs.ios-tests.result }}
-          RELEASE_REQUIRED: ${{ needs.checks.outputs.release }}
+          RELEASE_REQUIRED: ${{ needs.apple-changes.outputs.release }}
           RELEASE_RESULT: ${{ needs.release-build.result }}
         run: |
-          bash Scripts/ci_required_result.sh "$CHECKS_RESULT" "$MACOS_REQUIRED" "$APPLE_RESULT"
-          bash Scripts/ci_required_result.sh "$CHECKS_RESULT" "$IOS_REQUIRED" "$IOS_RESULT"
-          bash Scripts/ci_required_result.sh "$CHECKS_RESULT" "$RELEASE_REQUIRED" "$RELEASE_RESULT"
+          bash Scripts/ci_required_result.sh "$CHANGES_RESULT" true "$CHECKS_RESULT"
+          bash Scripts/ci_required_result.sh "$CHANGES_RESULT" "$MACOS_REQUIRED" "$APPLE_RESULT"
+          bash Scripts/ci_required_result.sh "$CHANGES_RESULT" "$IOS_REQUIRED" "$IOS_RESULT"
+          bash Scripts/ci_required_result.sh "$CHANGES_RESULT" "$RELEASE_REQUIRED" "$RELEASE_RESULT"
 
   ios-tests:
-    needs: checks
-    if: needs.checks.outputs.ios == 'true'
+    needs: apple-changes
+    if: needs.apple-changes.outputs.ios == 'true'
     runs-on: macos-26
     timeout-minutes: 20
     steps:
@@ -137,8 +145,8 @@ jobs:
         shell: bash
 
   release-build:
-    needs: checks
-    if: needs.checks.outputs.release == 'true'
+    needs: apple-changes
+    if: needs.apple-changes.outputs.release == 'true'
     runs-on: macos-26
     timeout-minutes: 60
     steps:
