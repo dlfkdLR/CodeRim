@@ -302,10 +302,11 @@ def main():
                         digest(actual[2]),
                     )
                 )
+        inventories = {}
         def checkpoint(phase, fragments=0):
             print(f"{phase} ({len(rows)} command results, {fragments} fragmented cases)", flush=True)
             args.output.write_text(json.dumps({
-                "completed": False, "phase": phase, "commands": len(rows), "splitPipeCases": fragments,
+                "completed": False, "phase": phase, "commands": len(rows), "splitPipeCases": fragments, **inventories,
             }, indent=2) + "\n", encoding="utf8")
 
         checkpoint("Comparing fragmented stdin")
@@ -328,16 +329,18 @@ def main():
         if os.name == "nt":
             from windows_modules import loaded_modules
 
-            def inspect(exe, command="claude-status", child_env=env, expected=(0, b"", b"")):
+            def inspect(label, exe, command="claude-status", child_env=env, expected=(0, b"", b"")):
                 names = []
                 def after_read(child):
                     names.extend(loaded_modules(child))
+                    inventories[label] = list(names)
+                    checkpoint("Read " + label, len(fragmented))
                 outcome = split_input(exe, [b"{", b"}"], child_env, command=command, first_consumed=after_read)
                 assert outcome == expected and exe.name.lower() in names, (exe.name, outcome, names)
                 return names
 
             managed_modules = {"coreclr.dll", "clr.dll", "hostfxr.dll"}
-            public_modules = inspect(oracle)
+            public_modules = inspect("oracleLoadedWindowsModules", oracle)
             # The released self-contained single-file CLI does not have to load
             # a separate runtime DLL. A framework-dependent apphost supplies the
             # positive control for the exact same native module inspection.
@@ -349,10 +352,10 @@ def main():
                                 "--artifacts-path", str(base / "control-build")], check=True, timeout=240)
                 control = control_dir / "CodeRim.ProcessFixture.exe"
             control_env = dict(env, SYNTHETIC_RUN_DIR=str(base / "control-profile"), SYNTHETIC_UNICODE="runtime-probe")
-            control_modules = inspect(control.resolve(), "echo", control_env,
+            control_modules = inspect("frameworkDependentControlModules", control.resolve(), "echo", control_env,
                                       (9, b"runtime-probe" + os.linesep.encode(), b"fixture-error"))
             assert "coreclr.dll" in control_modules, control_modules
-            modules = inspect(candidate)
+            modules = inspect("loadedWindowsModules", candidate)
             assert not managed_modules.intersection(modules), modules
         checkpoint("Measuring standalone startup", len(fragmented))
         timings = {}
