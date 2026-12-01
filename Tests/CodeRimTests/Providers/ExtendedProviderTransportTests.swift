@@ -47,6 +47,37 @@ final class ExtendedProviderTransportTests: XCTestCase {
     }
 
     #if CODERIM_RUST_ACCOUNTING
+    func testRestoredCrofKeysSelectTheAccountWhoseCreditsAreDisplayed() async throws {
+        let descriptor = ProviderDescriptorRegistry.descriptor(for: .crof)
+        var config = ExtendedProviderConfiguration(providerID: .crof)
+        config.provider.apiKey = "typed-key"
+        config.environment = ["CROF_API_KEY": "'primary-key'", "CROFAI_API_KEY": "alternate-key"]
+        let provider = ExtendedNotchProvider(descriptor: descriptor, ownedOnly: true, configuration: { config })
+        func read(_ key: String, credits: Int) async throws {
+            let received = expectation(description: "Crof usage from the selected account")
+            ProviderFixtureProtocol.install { request in
+                XCTAssertEqual(request.url?.absoluteString, "https://crof.ai/usage_api/")
+                XCTAssertEqual(request.httpMethod, "GET")
+                XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer " + key)
+                received.fulfill()
+                return (200, "{\"credits\":\(credits)}")
+            }
+            defer { ProviderFixtureProtocol.uninstall() }
+            let snapshot = try await provider.fetchSnapshot()
+            XCTAssertTrue(snapshot.windows.contains { $0.displayValue == "$\(credits).00" })
+            await fulfillment(of: [received], timeout: 1)
+        }
+        let owner = try XCTUnwrap(provider.accountIdentity())
+        try await read("primary-key", credits: 31)
+        config.environment["CROF_API_KEY"] = "primary-key"
+        config.provider.apiKey = "another-typed-key"
+        XCTAssertEqual(provider.accountIdentity(), owner)
+        config.environment.removeValue(forKey: "CROF_API_KEY")
+        XCTAssertNotEqual(provider.accountIdentity(), owner)
+        try await read("alternate-key", credits: 53)
+        XCTAssertEqual(config.provider.apiKey, "another-typed-key")
+    }
+
     func testRestoredCodebuffKeysSendTheEffectiveCredentialAndPreserveTheOtherSlot() async throws {
         let descriptor = ProviderDescriptorRegistry.descriptor(for: .codebuff)
         var config = ExtendedProviderConfiguration(providerID: .codebuff)
