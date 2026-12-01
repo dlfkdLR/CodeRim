@@ -47,6 +47,39 @@ final class ExtendedProviderTransportTests: XCTestCase {
     }
 
     #if CODERIM_RUST_ACCOUNTING
+    func testRestoredCodebuffKeysSendTheEffectiveCredentialAndPreserveTheOtherSlot() async throws {
+        let descriptor = ProviderDescriptorRegistry.descriptor(for: .codebuff)
+        var config = ExtendedProviderConfiguration(providerID: .codebuff)
+        config.environment["CODEBUFF_API_URL"] = "https://fixture.invalid"
+        config.provider.apiKey = "typed-key"
+        config.environment["CODEBUFF_API_KEY"] = "\"named-key\""
+        let provider = ExtendedNotchProvider(descriptor: descriptor, ownedOnly: true, configuration: { config })
+        let namedOwner = try XCTUnwrap(provider.accountIdentity())
+        func fetch(expectedKey: String) async throws {
+            let requestSeen = expectation(description: "Codebuff credit request")
+            ProviderFixtureProtocol.install { request in
+                XCTAssertEqual(request.url?.host, "fixture.invalid")
+                XCTAssertEqual(request.url?.path, "/api/v1/usage")
+                XCTAssertEqual(request.httpMethod, "POST")
+                XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer " + expectedKey)
+                requestSeen.fulfill()
+                return (200, #"{"usage":2,"quota":19,"remaining":17}"#)
+            }
+            defer { ProviderFixtureProtocol.uninstall() }
+            let snapshot = try await provider.fetchSnapshot()
+            await fulfillment(of: [requestSeen], timeout: 1)
+            XCTAssertEqual(snapshot.status, .ok)
+            XCTAssertEqual(snapshot.windows.filter { $0.usedFraction != nil }.count, 1)
+        }
+        try await fetch(expectedKey: "named-key")
+        config.provider.apiKey = "\"'new-typed-key'\""
+        XCTAssertEqual(provider.accountIdentity(), namedOwner)
+        config.environment.removeValue(forKey: "CODEBUFF_API_KEY")
+        XCTAssertNotEqual(provider.accountIdentity(), namedOwner)
+        try await fetch(expectedKey: "new-typed-key")
+        XCTAssertEqual(config.provider.apiKey, "\"'new-typed-key'\"")
+    }
+
     func testSavedEndpointAndProjectSelectTheRequestAndQuotaOwner() async throws {
         let cases: [(CodexBarCore.UsageProvider, String, String, String)] = [
             (.clawrouter, "CLAWROUTER_BASE_URL", "selected.invalid", "/custom/v1/usage"),

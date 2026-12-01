@@ -21,7 +21,7 @@ struct ExtendedProviderSettingsView: View {
     #if CODERIM_RUST_ACCOUNTING
     private var usesNamedAPISettings: Bool {
         switch descriptor.id {
-        case .openrouter, .clawrouter, .deepgram, .sub2api, .openai, .azureopenai, .litellm, .llmproxy, .xai: true
+        case .openrouter, .clawrouter, .codebuff, .deepgram, .sub2api, .openai, .azureopenai, .litellm, .llmproxy, .xai: true
         default: false
         }
     }

@@ -134,9 +134,19 @@ enum MigrationProviderAccess {
 
     static func savedAPIKey(_ config: ExtendedProviderConfiguration, for id: CodexBarCore.UsageProvider) -> String? {
         let names = primaryKeyNames(id)
-        // Typed provider keys use the same unquoting as the released config projection.
-        // Named entries stay intact until their own provider parser consumes them.
-        return ([config.provider.sanitizedAPIKey] + names.map { config.environment[$0] } + names.map { config.provider.pluginSecrets?[$0] })
+        let saved: [String?]
+        if id == .codebuff {
+            // Codebuff's descriptor prefers an effective named key. Its pure reader
+            // cleans the projected value once more before the API request.
+            let name = CodebuffSettingsReader.apiTokenKey
+            let named = config.environment.filter { $0.key == name }
+            let credential = ProviderDescriptorRegistry.descriptor(for: id).credentials
+            let projected = credential?.applyConfig(base: named, config: config.provider) ?? named
+            saved = [CodebuffSettingsReader.apiKey(environment: projected)]
+        } else {
+            saved = [config.provider.sanitizedAPIKey] + names.map { config.environment[$0] }
+        }
+        return (saved + names.map { config.provider.pluginSecrets?[$0] })
             .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }.first { !$0.isEmpty }
     }
 
