@@ -1,0 +1,419 @@
+{
+  "release": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "integratedProduct": "75afab0b",
+  "integratedRegressionTests": "73907416",
+  "independentReceiptSHA256": "2c6dcb64339a5ce63d0cb6416781ac0f88f1c0548f65253d0128557b1ae1c57a",
+  "isolatedRevision": "94622df86d7a280375f4137245511604733da017",
+  "registrationCount": 70,
+  "differential": {
+    "host": [
+      "Apple Silicon",
+      "x86_64 via Rosetta on same Mac"
+    ],
+    "statesPerArchitecture": 175,
+    "rowsPerVersionPerArchitecture": 12250,
+    "propertiesEach": [
+      "id",
+      "display name",
+      "glyph raw value",
+      "connected",
+      "status line",
+      "account line",
+      "sign-in hint",
+      "access refused",
+      "primary route + sign-in explanation"
+    ],
+    "baselineAndCandidateMatchIndependentFirstOccurrenceOracle": true,
+    "restoredPreferences": [
+      4095,
+      4096,
+      4097,
+      8193,
+      65539
+    ],
+    "coverage": "160 deterministic mixed/repeated snapshots + 15 edge lists, including all obsolete, many same ID plus tail match and complete front-loaded list; explicit empty/exotic IDs, abort-marker-looking integers/Unicode/null within Swift strings, absent/available/declined state, account display/plan updates, selected unknown IDs. All role and architecture output digests agree. No actual user data."
+  },
+  "ui": {
+    "mountedStatesPerRole": 7,
+    "stateReadCallsByPhase": {
+      "0": {
+        "0": [
+          136,
+          136
+        ],
+        "1": [
+          136,
+          136
+        ],
+        "2": [
+          68,
+          68
+        ]
+      },
+      "1": {
+        "0": [
+          136,
+          136
+        ],
+        "1": [
+          136,
+          136
+        ],
+        "2": [
+          68,
+          68
+        ]
+      },
+      "2": {
+        "0": [
+          136,
+          136
+        ],
+        "1": [
+          136,
+          136
+        ],
+        "2": [
+          68,
+          68
+        ]
+      },
+      "3": {
+        "0": [
+          136,
+          136
+        ],
+        "1": [
+          136,
+          136
+        ],
+        "2": [
+          68,
+          68
+        ]
+      },
+      "4": {
+        "0": [
+          136,
+          136
+        ],
+        "1": [
+          136,
+          136
+        ],
+        "2": [
+          68,
+          68
+        ]
+      },
+      "5": {
+        "0": [
+          136,
+          136
+        ],
+        "1": [
+          136,
+          136
+        ],
+        "2": [
+          68,
+          68
+        ]
+      },
+      "6": {
+        "0": [
+          136,
+          136
+        ],
+        "1": [
+          136,
+          136
+        ],
+        "2": [
+          68,
+          68
+        ]
+      }
+    },
+    "stateReadCounting": "Actual snapshot lookup and owner/route summary per projection iteration, using fixed Swift array first-match data. 68 non-special entries, 2 special entries for Claude and Codex. Fresh mounted body evaluates each once with new code, twice on the existing table. Still projects all registered providers, not only selected ones.",
+    "allA11yStateExact": true,
+    "mountedPngFilesByteIdentical": [
+      {
+        "phase": 0,
+        "sha256": "fca48ebf33405d64afa949eead02f6885ba6d6f361989ae3cfe6acc1c6233962",
+        "pixels": [
+          1300,
+          1580
+        ]
+      },
+      {
+        "phase": 1,
+        "sha256": "8950f6247a6dc209004fa4b55cbd1faa07b460834554ee2366ea02f4e64ff2ea",
+        "pixels": [
+          1300,
+          1580
+        ]
+      },
+      {
+        "phase": 2,
+        "sha256": "4c56223fb85231e290396e6208ad82c44e984b10478fb4ad72857140f11030bc",
+        "pixels": [
+          1300,
+          1580
+        ]
+      },
+      {
+        "phase": 4,
+        "sha256": "c8cf54b6e6fd5b4f50f05d85c9cd71d10cbd242546a1071a662dc3ad6f9d54db",
+        "pixels": [
+          1300,
+          1580
+        ]
+      }
+    ],
+    "liveRetainedPane": {
+      "threeIdenticalRuns": true,
+      "roleOutputSHA": "36780733cbc0bea7be1fac5ab4d61d4eb0a2024fa89fef5dec27ba52d4e15006",
+      "phases": [
+        "opened",
+        "same-pane-account-updated",
+        "added-removed",
+        "drag-model-move",
+        "picker-present",
+        "picker-search",
+        "picker-updated",
+        "returned-to-list"
+      ],
+      "verified": "Kept the same mounted content while changing two account snapshots, visible sign-in/reading states and selected IDs; executed frozen drag-move function on obsolete and duplicate preferences; real accessibility Add Provider → sheet, typed Groq → Add Groq → Done; verified selection update and restored table and all mounted accessibility results. The move exercised the same callback used by drag; did not synthesize a system drag."
+    }
+  },
+  "mountedCost": {
+    "actualMountedAssignmentsLayoutDisplay": 384,
+    "benchmark": "One retained 650×600 pt native window, five selected providers; release/candidate alternated in 8 rounds. Discarded first round for each configuration, each sample includes assigning a fresh root identity, layout, displayIfNeeded; no intentional animation or waiting inside sample. One combined process, 1st-party state methods feed known data; timings do not include live fetching, idle OS or installed application launch.",
+    "results": {
+      "empty": {
+        "publicMedianOfSevenBlockMediansMs": 14.103625,
+        "candidateMedianOfSevenBlockMediansMs": 13.751,
+        "pairedRoundsCandidateFaster": 5,
+        "pairedRounds": 7,
+        "publicBlockMedianMs": [
+          14.103625,
+          14.413791999999999,
+          15.644167,
+          14.631875,
+          13.396790999999999,
+          13.14175,
+          12.171209000000001
+        ],
+        "candidateBlockMedianMs": [
+          13.751,
+          14.594959000000001,
+          15.822708,
+          13.977875,
+          13.346083,
+          12.518040999999998,
+          11.900875
+        ]
+      },
+      "small": {
+        "publicMedianOfSevenBlockMediansMs": 14.307375,
+        "candidateMedianOfSevenBlockMediansMs": 13.383959,
+        "pairedRoundsCandidateFaster": 4,
+        "pairedRounds": 7,
+        "publicBlockMedianMs": [
+          12.97725,
+          12.827875,
+          14.307375,
+          16.538458,
+          14.847334,
+          14.412291999999999,
+          12.891833
+        ],
+        "candidateBlockMedianMs": [
+          12.726625,
+          12.340584000000002,
+          12.697125,
+          18.181291,
+          15.014375,
+          14.049834,
+          13.383959
+        ]
+      },
+      "every": {
+        "publicMedianOfSevenBlockMediansMs": 14.892958,
+        "candidateMedianOfSevenBlockMediansMs": 14.503583,
+        "pairedRoundsCandidateFaster": 4,
+        "pairedRounds": 7,
+        "publicBlockMedianMs": [
+          12.92375,
+          14.892958,
+          14.249458,
+          19.719042,
+          18.85875,
+          15.646083,
+          13.729667
+        ],
+        "candidateBlockMedianMs": [
+          13.466959000000001,
+          14.503583,
+          14.091415999999999,
+          19.539166,
+          19.346332999999998,
+          14.716709000000002,
+          14.031208000000001
+        ]
+      },
+      "long": {
+        "publicMedianOfSevenBlockMediansMs": 18.8875,
+        "candidateMedianOfSevenBlockMediansMs": 15.438458,
+        "pairedRoundsCandidateFaster": 7,
+        "pairedRounds": 7,
+        "publicBlockMedianMs": [
+          18.8875,
+          23.571916,
+          19.078625,
+          25.441542000000002,
+          17.200042,
+          17.467333999999997,
+          16.803957999999998
+        ],
+        "candidateBlockMedianMs": [
+          16.54,
+          18.037457999999997,
+          15.438458,
+          17.593917,
+          14.730209,
+          14.17925,
+          13.914792
+        ]
+      }
+    },
+    "interpretation": "The long restore case was faster in every paired timed block; ordinary and full catalog short-list timings overlap. The state-lookup count reduction is consistent for every inspected render; no universal GUI speedup or memory benefit is inferred."
+  },
+  "isolatedOrdering": {
+    "casesCompared": 370,
+    "unit": "ns per call on the same Apple Silicon Mac; excludes SwiftUI layout",
+    "results": [
+      {
+        "case": "default",
+        "preferenceCount": 0,
+        "repeatsPerSample": 300,
+        "pairs": 9,
+        "publicMedianNs": 1699.5833333333333,
+        "candidateMedianNs": 6.25
+      },
+      {
+        "case": "single",
+        "preferenceCount": 1,
+        "repeatsPerSample": 300,
+        "pairs": 9,
+        "publicMedianNs": 2855.4166666666665,
+        "candidateMedianNs": 653.0533333333333
+      },
+      {
+        "case": "four",
+        "preferenceCount": 4,
+        "repeatsPerSample": 300,
+        "pairs": 9,
+        "publicMedianNs": 3932.5,
+        "candidateMedianNs": 765.5566666666666
+      },
+      {
+        "case": "aligned",
+        "preferenceCount": 70,
+        "repeatsPerSample": 300,
+        "pairs": 9,
+        "publicMedianNs": 11952.36,
+        "candidateMedianNs": 1620.9733333333334
+      },
+      {
+        "case": "reversed",
+        "preferenceCount": 70,
+        "repeatsPerSample": 300,
+        "pairs": 9,
+        "publicMedianNs": 11629.306666666667,
+        "candidateMedianNs": 1625.28
+      },
+      {
+        "case": "duplicate",
+        "preferenceCount": 70,
+        "repeatsPerSample": 300,
+        "pairs": 9,
+        "publicMedianNs": 21374.166666666668,
+        "candidateMedianNs": 1635.6933333333334
+      },
+      {
+        "case": "double",
+        "preferenceCount": 140,
+        "repeatsPerSample": 300,
+        "pairs": 9,
+        "publicMedianNs": 12035,
+        "candidateMedianNs": 2934.4466666666667
+      },
+      {
+        "case": "mixed",
+        "preferenceCount": 73,
+        "repeatsPerSample": 300,
+        "pairs": 9,
+        "publicMedianNs": 12360.14,
+        "candidateMedianNs": 1890.6933333333334
+      },
+      {
+        "case": "at-limit",
+        "preferenceCount": 4096,
+        "repeatsPerSample": 6,
+        "pairs": 9,
+        "publicMedianNs": 1687916.6666666667,
+        "candidateMedianNs": 83889
+      },
+      {
+        "case": "above-limit",
+        "preferenceCount": 4097,
+        "repeatsPerSample": 6,
+        "pairs": 9,
+        "publicMedianNs": 1563722.3333333333,
+        "candidateMedianNs": 52590.166666666664
+      }
+    ]
+  },
+  "abi": {
+    "productionLibrary": {
+      "sha256": "e5b79fd208bcf4ef0450e22bc3a0eab6a4ff27a39c3c237610a1d58f99bac689",
+      "originReferencesFrozenRust": true,
+      "result": {
+        "threads": 4,
+        "accepted": 2300,
+        "rejected": 1800,
+        "exactPositions": 4589818
+      }
+    },
+    "additionalIsolatedLibraries": [
+      "arm64 release module from frozen Rust source",
+      "x86_64 release module from frozen Rust source"
+    ],
+    "perLibrary": {
+      "threads": 4,
+      "accepted": 2300,
+      "rejected": 1800,
+      "exactPositions": 4589818
+    },
+    "boundary": "4 concurrent independent readers of read-only rank pages; first and last possible address with inaccessible adjacent pages, first duplicate, unknown uint16 max, exact size 4096 and remnant/tie layout. Invalid 0/4097/65535/size_t max and null input/output preserve caller sentinel. Whole production dylib checked as well with arm64 ASan/UBSan C recipient. Non-overlap and valid buffer lengths remain documented ABI preconditions."
+  },
+  "artifacts": {
+    "macos-provider-settings-order/release-restored.png": "c8cf54b6e6fd5b4f50f05d85c9cd71d10cbd242546a1071a662dc3ad6f9d54db",
+    "macos-provider-settings-order/candidate-restored.png": "c8cf54b6e6fd5b4f50f05d85c9cd71d10cbd242546a1071a662dc3ad6f9d54db"
+  },
+  "repositoryChecks": {
+    "rustLibraryTests": 117,
+    "rustfmt": "pass",
+    "clippyWarningsAsErrors": "pass",
+    "macUniversalSwiftTestsExecutedOnArm64": 15,
+    "swiftTestLogSHA256": "e5d89a967183aa6e2a9a2d0a59df7423374722fed22ca1277b5826d486ef3889"
+  },
+  "formalGate": "INCONCLUSIVE",
+  "limits": [
+    "Apple Silicon display and Mac x86_64 through Rosetta; no physical Intel, full installed app, account service, external changes or remote CI. Data/elapsed strings and actual account-store refresh are supplied by synthetic side-effect-free collaborators, preserving the table row-builder predicates and selection/status logic.",
+    "Full Rust Release dylib independently bound only on arm64. Both ISAs separately built and tested the exact frozen Rust file and C header. The SwiftUI glyph drawing uses one identical release implementation in all three hosts.",
+    "Formal project-side test checks remain INCONCLUSIVE: No repository command. These independent functional and UI observations are separate. Only controlled mounted redraw timings, no OS-account data, network, peak memory or idle-energy measurement."
+  ]
+}
