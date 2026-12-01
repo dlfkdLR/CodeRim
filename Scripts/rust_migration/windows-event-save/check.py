@@ -1,5 +1,6 @@
 """Compare complete SQLite histories and measure the normal Merge/Rebuild write path."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 import hashlib
 import json
@@ -51,6 +52,41 @@ def mutate(path, sql):
             db.executescript(sql)
 
 
+def compare_provider_cases(work, bins, provider):
+    receipts = {}
+    scenarios = [
+        ("merge", ""), ("rebuild", ""), ("corrupt", "UPDATE events SET input=-901,output=-7"),
+        ("cleared", "INSERT INTO cutoffs VALUES('PROVIDER',1795494600004); INSERT INTO exclusions VALUES('PROVIDER','evt20')"),
+        ("failure", """CREATE TRIGGER injection BEFORE INSERT ON events WHEN NEW.id='evt34'
+                       BEGIN SELECT RAISE(ABORT,'synthetic write failure'); END"""),
+        ("future", "PRAGMA user_version=345"),
+    ]
+    for mode, sql in scenarios:
+        values = []
+        for label, writer in bins.items():
+            reader = bins["rust" if label == "release" else "release"]
+            path = work / f"{provider}-{mode}-{label}.sqlite"
+            seed = run(reader, path, "merge", provider, 0, 29)
+            assert seed["rows"]
+            if sql:
+                mutate(path, sql.replace("PROVIDER", provider))
+            previous = contents(path)
+            result = run(writer, path, "rebuild" if mode == "rebuild" else "merge", provider, 1, 81)
+            state = contents(path)
+            if mode in ("future", "failure"):
+                assert "Message" in result and state == previous, (provider, mode, label, list(result))
+            else:
+                assert result["rows"] and result["repairs"] > 0
+            opened = run(reader, path, "read", provider, 0, 0)
+            if mode in ("future", "failure"):
+                mutate(path, "PRAGMA user_version=2" if mode == "future" else "DROP TRIGGER injection")
+            resumed = run(reader, path, "merge", provider, 2, 83)
+            values.append([result, state, opened, resumed, contents(path), run(writer, path, "read", provider, 0, 0)])
+        assert values[0] == values[1] == values[2], (provider, mode)
+        receipts[f"{provider}/{mode}"] = hashlib.sha256(json.dumps(values[0]).encode()).hexdigest()
+    return receipts
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--reference-source", required=True, type=Path)
@@ -66,38 +102,13 @@ def main():
         repair_marks = compare_repair_marks(work, bins, contents)
         upserts = compare_upserts(work, bins, contents)
         stored_reads = compare_stored_event_reads(work, bins)
+        # Each provider owns its database files. Join all correctness checks before timing writes.
         receipts = {}
-        scenarios = [
-            ("merge", ""), ("rebuild", ""), ("corrupt", "UPDATE events SET input=-901,output=-7"),
-            ("cleared", "INSERT INTO cutoffs VALUES('PROVIDER',1795494600004); INSERT INTO exclusions VALUES('PROVIDER','evt20')"),
-            ("failure", """CREATE TRIGGER injection BEFORE INSERT ON events WHEN NEW.id='evt34'
-                           BEGIN SELECT RAISE(ABORT,'synthetic write failure'); END"""),
-            ("future", "PRAGMA user_version=345"),
-        ]
-        for provider in ("codex", "claude", "other"):
-            for mode, sql in scenarios:
-                values = []
-                for label, writer in bins.items():
-                    reader = bins["rust" if label == "release" else "release"]
-                    path = work / f"{provider}-{mode}-{label}.sqlite"
-                    seed = run(reader, path, "merge", provider, 0, 29)
-                    assert seed["rows"]
-                    if sql:
-                        mutate(path, sql.replace("PROVIDER", provider))
-                    previous = contents(path)
-                    result = run(writer, path, "rebuild" if mode == "rebuild" else "merge", provider, 1, 81)
-                    state = contents(path)
-                    if mode in ("future", "failure"):
-                        assert "Message" in result and state == previous, (provider, mode, label, list(result))
-                    else:
-                        assert result["rows"] and result["repairs"] > 0
-                    opened = run(reader, path, "read", provider, 0, 0)
-                    if mode in ("future", "failure"):
-                        mutate(path, "PRAGMA user_version=2" if mode == "future" else "DROP TRIGGER injection")
-                    resumed = run(reader, path, "merge", provider, 2, 83)
-                    values.append([result, state, opened, resumed, contents(path), run(writer, path, "read", provider, 0, 0)])
-                assert values[0] == values[1] == values[2], (provider, mode)
-                receipts[f"{provider}/{mode}"] = hashlib.sha256(json.dumps(values[0]).encode()).hexdigest()
+        with ThreadPoolExecutor(max_workers=3) as workers:
+            checks = [workers.submit(compare_provider_cases, work, bins, provider)
+                      for provider in ("codex", "claude", "other")]
+            for check in checks:
+                receipts.update(check.result())
         summary = []
         for provider in ("codex", "claude"):
             for count in (0, 1, 128, 4096):
