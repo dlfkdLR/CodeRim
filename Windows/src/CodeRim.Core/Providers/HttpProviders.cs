@@ -100,7 +100,7 @@ public sealed partial class HttpProviders : IDisposable
                 return reading;
             }
 #endif
-            using var document = JsonDocument.Parse(memory.ToArray());
+            using var document = JsonDocument.Parse(memory.GetBuffer().AsMemory(0, (int)memory.Length));
             if (id == "moonshot")
             {
                 var balance = ParseMoonshot(document.RootElement, moonshotRegion!);
