@@ -58,6 +58,48 @@ public sealed class WindowsParityTests
         }
         finally { Directory.Delete(directory, true); }
     }
+    private static readonly string[] HistoryWindowIds =
+        ["activity-cost", "activity-estimated-cost", "activity-input", "activity-output", "activity-requests"];
+
+    [Theory]
+    [InlineData(15)]
+    [InlineData(16)]
+    [InlineData(63)]
+    [InlineData(64)]
+    [InlineData(65)]
+    public void ProviderHistoryPreservesSubtotalsAndEntriesAcrossBatchBoundaries(int count)
+    {
+        var entries = Enumerable.Range(0, count).Select(i => new ProviderCostEntry(
+            "2026-01-01", null, i, i == 0 ? null : 0, null, i == count - 1 ? 7 : null,
+            i == 0 ? -1.25 : 0.5, i == count - 1 ? 0.25 : null)).ToArray();
+        var history = new ProviderCostUsage("USD", 30, "30 days", null, entries, AllowCredits: true);
+        var reading = ScriptProviders.Map("openrouter", JsonSerializer.SerializeToElement(new { costUsage = history }));
+        Assert.Equal(entries, reading.CostUsage!.Entries.ToArray());
+        Assert.Equal(HistoryWindowIds, reading.Windows.Select(window => window.Id));
+        Assert.Equal("30 days · Provider account · Cost including estimates", reading.Windows[0].Name);
+        Assert.Equal((-1.25 + (count - 1) * 0.5).ToString("N2", System.Globalization.CultureInfo.CurrentCulture) + " USD",
+            reading.Windows[0].DisplayValue);
+        Assert.EndsWith(" subtotal", reading.Windows[1].Name);
+        Assert.Equal((long)count * (count - 1) / 2, reading.Windows[2].UsedCount);
+        Assert.Equal(0, reading.Windows[3].UsedCount);
+        Assert.EndsWith(" subtotal", reading.Windows[3].Name);
+        Assert.Equal(7, reading.Windows[4].UsedCount);
+    }
+
+    [Fact]
+    public void ProviderHistoryReportsInvalidMoneyBeforeALaterCounterOverflow()
+    {
+        var row = new ProviderCostEntry("2026-01-01", null, 0, null, null, null, 0, null);
+        var entries = Enumerable.Repeat(row, 65).ToArray();
+        entries[0] = row with { Cost = double.MaxValue, InputTokens = long.MaxValue };
+        entries[64] = row with { Cost = double.MaxValue, InputTokens = 1 };
+        var history = new ProviderCostUsage("USD", 30, "30 days", null, entries);
+        ProviderReading Map() => ScriptProviders.Map("openrouter", JsonSerializer.SerializeToElement(new { costUsage = history }));
+        Assert.Equal("Invalid activity total.", Assert.Throws<InvalidDataException>(Map).Message);
+        entries[64] = entries[64] with { Cost = 0 };
+        Assert.Throws<OverflowException>(Map);
+    }
+
     [Fact]
     public void PartialQualitySurvivesStaleCompanionRead()
     {
