@@ -52,8 +52,8 @@ private final class RecoveryProbe {
         try files.copyItem(at: original, to: executable)
         precondition(service.pendingUpdateNeedsRestart && UpdateService.currentExecutableIdentity()?.inode != initial?.inode)
 
-        let timer = Timer(timeInterval: 0.05, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.dismiss() }
+        let timer = Timer(timeInterval: 0.05, repeats: true) { _ in
+            MainActor.assumeIsolated { self.dismiss() }
         }
         RunLoop.main.add(timer, forMode: .modalPanel)
         defer { timer.invalidate() }
