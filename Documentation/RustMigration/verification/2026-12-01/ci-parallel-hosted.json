@@ -1,0 +1,216 @@
+{
+  "timingMethod": "Elapsed seconds from workflow creation to completion include runner queue time. Platform comparison groups span first start to last completion of the like-for-like native comparisons. Installer and display jobs are separate.",
+  "runs": [
+    {
+      "id": 46591925355,
+      "sha": "324b72475d2ce7e3a4faee10a07472fb429020af",
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/46591925355",
+      "elapsedSeconds": 2337,
+      "resultCounts": {
+        "success": 9,
+        "failure": 3
+      },
+      "criticalTerminalJob": {
+        "job": "windows (windows-2025, x86_64-pc-windows-msvc, x64)",
+        "startUtc": "2026-12-01T06:37:49Z",
+        "endUtc": "2026-12-01T07:16:43Z",
+        "queueSeconds": 3,
+        "elapsedSeconds": 2334,
+        "result": "success"
+      },
+      "platformComparisonGroups": {
+        "windows-x64": {
+          "makespanSeconds": 2334,
+          "queueInclusiveSeconds": 2337,
+          "activeLongestSeconds": 2334
+        },
+        "macos-arm64": {
+          "makespanSeconds": 975,
+          "queueInclusiveSeconds": 979,
+          "activeLongestSeconds": 975
+        },
+        "windows-arm64": {
+          "makespanSeconds": 1957,
+          "queueInclusiveSeconds": 1960,
+          "activeLongestSeconds": 1957
+        },
+        "macos-intel": {
+          "makespanSeconds": 1296,
+          "queueInclusiveSeconds": 1337,
+          "activeLongestSeconds": 1296
+        }
+      }
+    },
+    {
+      "id": 46597504838,
+      "sha": "c87adcdf249f9a430bf7966ddbe415bfba8a3cb6",
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/46597504838",
+      "elapsedSeconds": 1930,
+      "resultCounts": {
+        "success": 10,
+        "failure": 2
+      },
+      "criticalTerminalJob": {
+        "job": "windows (windows-11-arm, aarch64-pc-windows-msvc, arm64)",
+        "startUtc": "2026-12-01T07:20:14Z",
+        "endUtc": "2026-12-01T07:52:20Z",
+        "queueSeconds": 3,
+        "elapsedSeconds": 1926,
+        "result": "failure"
+      },
+      "platformComparisonGroups": {
+        "macos-intel": {
+          "makespanSeconds": 1582,
+          "queueInclusiveSeconds": 1585,
+          "activeLongestSeconds": 1582
+        },
+        "windows-x64": {
+          "makespanSeconds": 1906,
+          "queueInclusiveSeconds": 1908,
+          "activeLongestSeconds": 1906
+        },
+        "macos-arm64": {
+          "makespanSeconds": 1003,
+          "queueInclusiveSeconds": 1186,
+          "activeLongestSeconds": 1003
+        },
+        "windows-arm64": {
+          "makespanSeconds": 1926,
+          "queueInclusiveSeconds": 1929,
+          "activeLongestSeconds": 1926
+        }
+      }
+    },
+    {
+      "id": 46599106704,
+      "sha": "2d4bd75e235cc6daba8ee835a43538bd7fce50f0",
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/46599106704",
+      "elapsedSeconds": 3299,
+      "resultCounts": {
+        "success": 17,
+        "failure": 2
+      },
+      "criticalTerminalJob": {
+        "job": "macos (macos-26, storage)",
+        "startUtc": "2026-12-01T08:16:41Z",
+        "endUtc": "2026-12-01T08:26:50Z",
+        "queueSeconds": 2689,
+        "elapsedSeconds": 609,
+        "result": "success"
+      },
+      "platformComparisonGroups": {
+        "windows-arm64": {
+          "makespanSeconds": 987,
+          "queueInclusiveSeconds": 990,
+          "activeLongestSeconds": 987
+        },
+        "macos-arm64": {
+          "makespanSeconds": 3159,
+          "queueInclusiveSeconds": 3298,
+          "activeLongestSeconds": 609
+        },
+        "windows-x64": {
+          "makespanSeconds": 961,
+          "queueInclusiveSeconds": 964,
+          "activeLongestSeconds": 961
+        },
+        "macos-intel": {
+          "makespanSeconds": 1295,
+          "queueInclusiveSeconds": 1694,
+          "activeLongestSeconds": 791
+        }
+      }
+    },
+    {
+      "id": 46600855390,
+      "sha": "8ba98f578133023ed83ed58292436c9a4adf3708",
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/46600855390",
+      "elapsedSeconds": 3200,
+      "resultCounts": {
+        "success": 16,
+        "failure": 3
+      },
+      "criticalTerminalJob": {
+        "job": "windows-package (windows-11-arm, arm64, aarch64-pc-windows-msvc)",
+        "startUtc": "2026-12-01T07:44:36Z",
+        "endUtc": "2026-12-01T08:37:52Z",
+        "queueSeconds": 3,
+        "elapsedSeconds": 3196,
+        "result": "failure"
+      },
+      "platformComparisonGroups": {
+        "windows-arm64": {
+          "makespanSeconds": 1004,
+          "queueInclusiveSeconds": 1006,
+          "activeLongestSeconds": 1004
+        },
+        "windows-x64": {
+          "makespanSeconds": 982,
+          "queueInclusiveSeconds": 984,
+          "activeLongestSeconds": 982
+        },
+        "macos-arm64": {
+          "makespanSeconds": 1077,
+          "queueInclusiveSeconds": 1509,
+          "activeLongestSeconds": 725
+        },
+        "macos-intel": {
+          "makespanSeconds": 1353,
+          "queueInclusiveSeconds": 2080,
+          "activeLongestSeconds": 1353
+        }
+      }
+    }
+  ],
+  "contention": "The two parallel runs overlapped. The first run waited 2689 seconds from workflow creation before its final 609-second Apple storage job started. These timings include runner scheduling and do not isolate the effect of job splitting.",
+  "failuresOn8ba98f57": {
+    "windowsArm64Package": "The hosted runner lost communication with the server. Anything in your workflow that terminates the runner process, starves it for CPU/Memory, or blocks its network access can cause this error.",
+    "windowsArm64Desktop": "Strict native tray registration. No pass inferred from the separate account or storage partitions.",
+    "windowsX64Package": "Installer stages passed. The dense detail WPF view had identical public/candidate pixels in each channel. On each version, the physical and WGC frames differed in 14110 pixels."
+  },
+  "denseCaptureChange": {
+    "applied": "2e8c9af7",
+    "test": "Two consecutive identical compositor samples and desktop hashes on the same owned fixture. Final cross-channel equality remains required. Hosted product result requires a new run.",
+    "localPeerSHA256": "ba1c491d2643b6942def0bc6a38c5e3e530f9bde328a4a0a22395155bc47c5b4",
+    "formalDecision": "REJECT"
+  },
+  "swiftCache": {
+    "applied": "068056e6",
+    "priorHostedCacheBytes": {
+      "macos-tests": 2309022053,
+      "macos-bundle": 2945509343
+    },
+    "priorSourceTimestampsRestored": 0,
+    "localFixedRevision": {
+      "save": {
+        "seconds": 0.16783449999638833,
+        "output": "save: 2978 tracked file mtimes"
+      },
+      "restore": {
+        "seconds": 0.22434791699924972,
+        "output": "restore: 2978 tracked file mtimes"
+      },
+      "n": 2978,
+      "manifest_bytes": 506100,
+      "total_hashed_bytes": 40178664,
+      "sha_mismatches": []
+    },
+    "localCompilers": {
+      "native": {
+        "cold": true,
+        "missing": true,
+        "matching": false,
+        "edited": true
+      },
+      "swiftbuild": {
+        "cold": true,
+        "missing": true,
+        "matching": false,
+        "edited": true
+      }
+    },
+    "localPeerSHA256": "bb6ddd505e5713d1f84bf2e413b9e8b21f5e556c632b6f836cf8ee20777966ea",
+    "formalDecision": "REJECT"
+  },
+  "state": "Measured candidate runs predate the saved timestamp manifest and superseded-run policy. iPhone and Relay standard device job succeeded in 8ba98f57. No full migration acceptance or release."
+}
