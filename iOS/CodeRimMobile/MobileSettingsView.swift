@@ -7,13 +7,13 @@ let onlineGreen = Color(.systemGreen)
 
 struct SettingsDeviceItem: Identifiable {
     struct RestoredDevice: Hashable {
-        let id: String
-        let name: String
-        let platform: String
+        let id: Data
+        let name: Data
+        let platform: Data
     }
 
     enum ID: Hashable {
-        case paired(String)
+        case paired(Data)
         case restored(RestoredDevice, occurrence: Int)
     }
 
@@ -27,23 +27,26 @@ struct SettingsDeviceItem: Identifiable {
 
     func accessibilityID(_ prefix: String) -> String {
         switch id {
-        case .paired(let id):
-            return prefix + "-" + id
+        case .paired(let bytes):
+            if device.id.utf8.allSatisfy({ $0 < 128 }) { return prefix + "-" + device.id }
+            return prefix + ".id." + bytes.base64EncodedString()
         case .restored(let row, let occurrence):
-            // Lengths separate arbitrary device names without reserving a character.
-            let fields = [row.id, row.name, row.platform].map { String($0.utf8.count) + ":" + $0 }
-            return prefix + ".restored." + fields.joined() + "." + String(occurrence)
+            let fields = [row.id, row.name, row.platform].map { $0.base64EncodedString() }
+            return prefix + ".restored." + fields.joined(separator: ".") + "." + String(occurrence)
         }
     }
 
     static func rows(_ devices: [MobileDevice]) -> [Self] {
-        var seen = Set<String>()
-        var duplicates = Set<String>()
-        for device in devices where !seen.insert(device.id).inserted { duplicates.insert(device.id) }
+        // Relay devices use opaque UTF-8 IDs. Swift String equality folds canonically
+        // equivalent spellings that can name separate SQLite rows.
+        let ids = devices.map { Data($0.id.utf8) }
+        var seen = Set<Data>()
+        var duplicates = Set<Data>()
+        for id in ids where !seen.insert(id).inserted { duplicates.insert(id) }
         var occurrences: [RestoredDevice: Int] = [:]
-        return devices.map { device in
-            guard duplicates.contains(device.id) else { return Self(id: .paired(device.id), device: device) }
-            let row = RestoredDevice(id: device.id, name: device.name, platform: device.platform)
+        return zip(devices, ids).map { device, id in
+            guard duplicates.contains(id) else { return Self(id: .paired(id), device: device) }
+            let row = RestoredDevice(id: id, name: Data(device.name.utf8), platform: Data(device.platform.utf8))
             let occurrence = occurrences[row, default: 0]
             occurrences[row] = occurrence + 1
             return Self(id: .restored(row, occurrence: occurrence), device: device)
@@ -190,7 +193,7 @@ struct MobileDevicePicker: View {
             Section {
                 ForEach(rows) { item in
                     let device = item.device
-                    let isFocused = !item.hasSharedID && model.state.focus?.deviceID == device.id
+                    let isFocused = !item.hasSharedID && model.state.focus?.deviceID.utf8.elementsEqual(device.id.utf8) == true
                     Button {
                         selectingID = device.id
                         Task {
@@ -201,7 +204,7 @@ struct MobileDevicePicker: View {
                     } label: {
                         HStack(spacing: 8) {
                             DeviceRow(device: device).frame(maxWidth: .infinity, alignment: .leading)
-                            if !item.hasSharedID && selectingID == device.id && model.busy { ProgressView() }
+                            if !item.hasSharedID && selectingID?.utf8.elementsEqual(device.id.utf8) == true && model.busy { ProgressView() }
                             else if isFocused {
                                 Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(.tint)
                             }

@@ -379,9 +379,12 @@ final class MobileAppModel: ObservableObject {
     }
 
     /// Choose a paired computer directly, without stepping through every computer in the Island.
+    private func hasUniqueDevice(_ id: String) -> Bool {
+        devices.lazy.filter { $0.id.utf8.elementsEqual(id.utf8) }.prefix(2).count == 1
+    }
+
     func showDevice(_ id: String) async -> Bool {
-        guard !busy, let credential, let client,
-              devices.lazy.filter({ $0.id == id }).prefix(2).count == 1 else { return false }
+        guard !busy, let credential, let client, hasUniqueDevice(id) else { return false }
         busy = true; errorMessage = nil
         let generation = loginGeneration
         defer { busy = false }
@@ -392,7 +395,7 @@ final class MobileAppModel: ObservableObject {
             guard generation == loginGeneration else { return false }
             let applied = try await apply(response, token: credential.token)
             guard generation == loginGeneration else { return false }
-            guard applied, state.focus?.deviceID == id else {
+            guard applied, hasUniqueDevice(id), state.focus?.deviceID.utf8.elementsEqual(id.utf8) == true else {
                 errorMessage = "The Island changed while you were choosing. Please choose again."
                 return false
             }
@@ -423,13 +426,14 @@ final class MobileAppModel: ObservableObject {
     private static let ambiguousDeviceMessage = "Two computers share a saved ID. Update the relay before disconnecting either one."
 
     private func matchesLegacySelection(_ selected: MobileDevice) -> Bool {
-        let matches = devices.filter { $0.id == selected.id }
+        let matches = devices.filter { $0.id.utf8.elementsEqual(selected.id.utf8) }
         return matches.count == 1 && matches[0].removalVersion == nil
-            && matches[0].name == selected.name && matches[0].platform == selected.platform
+            && matches[0].name.utf8.elementsEqual(selected.name.utf8)
+            && matches[0].platform.utf8.elementsEqual(selected.platform.utf8)
     }
 
     private func showReselection(for id: String) {
-        let overlap = devices.filter { $0.id == id && $0.removalVersion == nil }.count > 1
+        let overlap = devices.filter { $0.id.utf8.elementsEqual(id.utf8) && $0.removalVersion == nil }.count > 1
         errorMessage = overlap ? Self.ambiguousDeviceMessage : Self.deviceReselectionMessage
     }
 
