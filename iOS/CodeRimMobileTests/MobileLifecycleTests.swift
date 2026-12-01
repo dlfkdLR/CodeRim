@@ -432,7 +432,7 @@ extension MobileLifecycleTests {
 
 private actor DeviceChoiceRelay: MobileRelayServing {
     nonisolated let endpoint = URL(string: "https://relay.example.com")!
-    enum ResultMode: Sendable { case success, failure, conflict }
+    enum ResultMode: Sendable { case success, failure, conflict, overlapping }
     let mode: ResultMode
     var selected = "mac"
     var revision = 0
@@ -440,7 +440,7 @@ private actor DeviceChoiceRelay: MobileRelayServing {
     init(_ mode: ResultMode) { self.mode = mode }
     func get<Response: Decodable & Sendable>(_ path: String, token: String) throws -> Response {
         let devices: [MobileDevice] = [
-            .init(id: "mac", name: "Personal Mac", platform: "macOS", online: true, lastSeen: 1_790_000_000),
+            .init(id: mode == .overlapping ? "pc" : "mac", name: "Personal Mac", platform: "macOS", online: true, lastSeen: 1_790_000_000),
             .init(id: "pc", name: "Work PC", platform: "windows", online: false, lastSeen: 1_789_999_000)]
         let focus = MobileFocus(deviceID: selected, deviceName: selected == "mac" ? "Personal Mac" : "Work PC",
                                 platform: selected == "mac" ? "macOS" : "windows", deviceIndex: selected == "mac" ? 1 : 2,
@@ -466,6 +466,36 @@ private actor DeviceChoiceRelay: MobileRelayServing {
 }
 
 extension MobileLifecycleTests {
+    func testAmbiguousChoiceNeverPostsADeviceID() async throws {
+        let relay = DeviceChoiceRelay(.overlapping)
+        let model = MobileAppModel(credentials: MemoryCredentials(credential()), makeClient: { _ in relay })
+        await model.restore()
+        let chosen = await model.showDevice("pc")
+        let request = await relay.request
+        XCTAssertFalse(chosen)
+        XCTAssertNil(request)
+    }
+
+    func testRestoredRowsKeepNamedIdentityAcrossReordersAndStatusUpdates() throws {
+        let devices = [
+            MobileDevice(id: "pc", name: "Office:PC", platform: "windows", online: true, lastSeen: 10),
+            MobileDevice(id: "pc", name: "Office:PC", platform: "macOS", online: false, lastSeen: 0),
+            MobileDevice(id: "pc", name: "Home", platform: "windows", online: false, lastSeen: 5),
+            MobileDevice(id: ".restored.", name: "Other", platform: "macOS", online: true, lastSeen: 5),
+        ]
+        let rows = SettingsDeviceItem.rows(devices)
+        var refreshed = Array(devices.reversed())
+        refreshed[1].online.toggle(); refreshed[1].lastSeen += 10
+        let reordered = SettingsDeviceItem.rows(refreshed)
+        XCTAssertEqual(rows.map(\.id), reordered.reversed().map(\.id))
+        XCTAssertEqual(rows.map { $0.accessibilityID("show-device") }, reordered.reversed().map { $0.accessibilityID("show-device") })
+        XCTAssertEqual(rows.map(\.hasSharedID), [true, true, true, false])
+        let twins = SettingsDeviceItem.rows(devices + [devices[0]])
+        XCTAssertEqual(Set(twins.map(\.id)).count, twins.count)
+        XCTAssertEqual(Set(twins.map { $0.accessibilityID("device-options") }).count, twins.count)
+        XCTAssertEqual(rows.last?.accessibilityID("device-options"), "device-options-.restored.")
+    }
+
     func testDirectComputerChoiceUsesTheCurrentRevisionAndKeepsIdleUsage() async throws {
         let relay = DeviceChoiceRelay(.success)
         let model = MobileAppModel(credentials: MemoryCredentials(credential()), makeClient: { _ in relay })

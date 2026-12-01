@@ -155,14 +155,28 @@ final class MobileUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["--ui-settings", "--ui-restored-device-ids"]
         app.launch()
+        app.buttons["settings-computer-picker"].tap()
+        let warning = app.staticTexts["Two computers share a saved ID. Update the relay to choose between them."]
+        XCTAssertTrue(warning.waitForExistence(timeout: 8))
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "show-device.restored."))
+        XCTAssertEqual(rows.count, 2)
+        XCTAssertFalse(rows.element(boundBy: 0).isEnabled)
+        XCTAssertFalse(rows.element(boundBy: 1).isEnabled)
+        app.navigationBars.buttons["Settings"].tap()
         for name in ["Personal Mac", "Work PC"] {
             let options = app.buttons.matching(NSPredicate(format: "label == %@", "Options for " + name)).firstMatch
             XCTAssertTrue(options.waitForExistence(timeout: 10))
             options.tap()
             let action = app.buttons["Disconnect " + name]
             XCTAssertTrue(action.waitForExistence(timeout: 5))
-            action.tap()
-            app.buttons[name == "Personal Mac" ? "Cancel" : "Disconnect"].tap()
+            if name == "Personal Mac" {
+                // Dismiss the menu by tapping outside it. Compact popovers may
+                // omit the Cancel button from the accessibility hierarchy.
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.18, dy: 0.85)).tap()
+            } else {
+                action.tap()
+                app.buttons["Disconnect"].tap()
+            }
         }
         let notice = app.staticTexts["Two computers share a saved ID. Update the relay before disconnecting either one."]
         for _ in 0..<6 where !notice.isHittable { app.swipeUp() }
