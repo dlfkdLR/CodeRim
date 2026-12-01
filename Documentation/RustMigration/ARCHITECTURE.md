@@ -62,6 +62,8 @@ The macOS local usage importer reads verified Codex and Claude files through a R
 
 The macOS collector uses a Rust pass to rotate files and reserve a share of each refresh for the next source. Swift keeps the resume path visible while the current source awaits SQLite and reuses the checkpoint keys it computed for partially read files. [Refresh pass verification](verification/2026-11-30/macos-source-refresh-pass.json)
 
+The Windows official Crof API-key reader executes its credit and request-quota projection in Rust. Crof, Synthetic and Venice retain the original plugin for unsupported responses using the same downloaded bytes. Their shared JSON depth check also protects inputs with nested, unused vendor fields. [Crof requests, limits and compatibility](verification/2026-12-01/windows-crof-quota.json)
+
 ## Rendering and system interfaces
 
 | Option | What it provides | CodeRim decision |

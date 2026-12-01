@@ -20,6 +20,8 @@ iPhone에서 삭제를 확인하는 동안 Relay를 공개판으로 되돌리자
 
 Windows 공급자 비용 날짜를 Rust에서 묶어 검증한 뒤, Apple Silicon의 .NET에서 1,024행을 처리하는 중앙값은 다른 날짜가 섞인 경우 공개판 1,033µs에서 후보 776µs로, 같은 날짜만 있는 경우 1,067µs에서 778µs로 줄었다. 10,000행의 관리 힙 할당은 7.49MB에서 4.11MB였다. 같은 날짜 10,000행에서는 직전 후보가 10.82ms로 새 후보의 11.18ms보다 빨랐다. 1년부터 9999년까지 유효한 모든 날짜와 무효 입력 259,981개를 검사했다. 512행 공급자 조회의 이전 CPU 측정은 별도 결과다. [날짜 검증·CLI 호환성과 크기별 측정](verification/2026-12-01/windows-provider-cost-dates.json) · [공급자 조회 측정](verification/2026-12-01/windows-provider-cost-history.json)
 
+Windows Crof 조회에서 잔액·잔여 요청·미국 중부 자정 리셋을 비교했다. Apple Silicon의 .NET에서 두 사용량 창을 만드는 중앙값은 공개판 2.51ms에서 깊이 제한을 적용한 후보 0.030ms로, 관리 힙 할당은 571,768바이트에서 23,504바이트로 줄었다. 공개판이 오류로 처리하는 중첩 응답도 Crof·Synthetic·Venice에서 같은 오류를 반환했다. 세 공급자의 로컬 실행 412개와 별도의 독립 입력 1,416개를 비교했다. [HTTP·표시·타임존·중첩 경계와 측정](verification/2026-12-01/windows-crof-quota.json)
+
 제품 소스의 물리적 줄 수는 `f0fc3120`에서 136,626줄이다. Rust는 32,866줄(24.055%), Swift는 50,156줄, C#은 47,531줄이다. 같은 범위에서 공개판은 총 88,673줄이었다. 이 집계에는 소스 내 테스트와 주석·빈 줄이 포함된다. 기능별 전환과 검증은 위 표의 실행 결과로 추적한다. [집계 범위와 버전별 수치](verification/2026-11-26/production-source-lines.json)
 
 ## First integrated candidate

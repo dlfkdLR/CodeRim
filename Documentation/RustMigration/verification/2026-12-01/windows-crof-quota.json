@@ -1,0 +1,256 @@
+{
+  "component": "Windows Crof API-key usage, host JSON nesting and buffered fallback",
+  "reference": "v2.1.41 commit 14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "reviewed": {
+    "initial": "8bbd9f18",
+    "depthCorrection": "a8e9c301"
+  },
+  "integratedThrough": "a9b41990",
+  "normalProductPath": "FetchOwnedAsync, pinned Crof plugin and prelude, official HTTPS GET with the selected CodeRim API key. Rust computes the original floored credit display, whole percentage, request label and two-window order. .NET supplies the next midnight in America/Chicago and converts it to UTC using the existing clock. Fallback evaluates the bundled plugin on the already-read response.",
+  "observations": {
+    "initial": "Unused but deeply nested vendor fields could produce Ready in the first native implementation where the public script returned Error. Confirmed separately for Crof, Synthetic and Venice.",
+    "corrected": "The three readers share the existing release-page maximum of 64 open JSON containers. An ineligible projection returns to the original host parser without another HTTP request.",
+    "threeProviderLocalChecks": {
+      "crof": {
+        "inputs": 203,
+        "differences": [],
+        "outputSHA256": {
+          "public": "f5be5d6ac906bfc2435fc08497183995d2f8404c6e52065a07fd4a8104bd3df9",
+          "candidate": "f5be5d6ac906bfc2435fc08497183995d2f8404c6e52065a07fd4a8104bd3df9"
+        },
+        "timingMedians": {
+          "public": {
+            "firstMs": 587.2654,
+            "firstBytes": 12404544,
+            "warmMs": 2.51415,
+            "warmBytes": 571768.0
+          },
+          "candidate": {
+            "firstMs": 25.9107,
+            "firstBytes": 440536,
+            "warmMs": 0.03045,
+            "warmBytes": 23504.0
+          }
+        }
+      },
+      "synthetic": {
+        "inputs": 106,
+        "differences": [],
+        "outputSHA256": {
+          "public": "90eacb4632bbd5e751778ab24092c0bbe49d62625dd2820919d67f4518faf291",
+          "candidate": "90eacb4632bbd5e751778ab24092c0bbe49d62625dd2820919d67f4518faf291"
+        },
+        "timingMedians": {
+          "public": {
+            "firstMs": 603.134,
+            "firstBytes": 12816520,
+            "warmMs": 5.462949999999999,
+            "warmBytes": 967816.0
+          },
+          "candidate": {
+            "firstMs": 28.8923,
+            "firstBytes": 504248,
+            "warmMs": 0.04135,
+            "warmBytes": 31920.0
+          }
+        }
+      },
+      "venice": {
+        "inputs": 103,
+        "differences": [],
+        "outputSHA256": {
+          "public": "4047479db486130dae5fe3a75403426623ceb0f5152f181ed6a04dbad6b2a4ae",
+          "candidate": "3c735639b7dcbcc8241a6d332cefb55b5f8f6df05f292c571fef23b29b3898da"
+        },
+        "timingMedians": {
+          "public": {
+            "firstMs": 584.676,
+            "firstBytes": 12409520,
+            "warmMs": 2.7952,
+            "warmBytes": 586144.0
+          },
+          "candidate": {
+            "firstMs": 24.7481,
+            "firstBytes": 388832,
+            "warmMs": 0.01975,
+            "warmBytes": 22776.0
+          }
+        }
+      }
+    },
+    "rootDepthMatrix": {
+      "inputsPerProvider": 68,
+      "beforeDifferencesPerProvider": 18,
+      "afterDifferencesPerProvider": 0
+    },
+    "peer": {
+      "directCrofComparisons": 1052,
+      "additionalAcrossThreeProviders": 1416,
+      "rawCrofInputs": 5739,
+      "releasePageFixtures": 937,
+      "pairedReleasePageCalls": 3751,
+      "releasePageSelectedSourceRanges": 9696,
+      "clockCases": "14 clock settings, including Chicago summer/winter and DST transitions, each with three input states in public, prior and initial executables."
+    },
+    "rustBridgeTests": 117,
+    "crossClippy": [
+      "x86_64-pc-windows-msvc",
+      "aarch64-pc-windows-msvc"
+    ]
+  },
+  "performance": {
+    "localEnvironment": "Apple Silicon, .NET 10 Release, synthetic HttpMessageHandler. Network latency and Windows GUI excluded. The public reader initializes the full bundled provider catalog on first use.",
+    "threeWayBeforeDepthCorrection": {
+      "balance": {
+        "warm": {
+          "public": {
+            "ms": 2.812,
+            "bytes": 557280
+          },
+          "previous": {
+            "ms": 3.0341,
+            "bytes": 557392
+          },
+          "candidate": {
+            "ms": 0.0601,
+            "bytes": 23264
+          }
+        },
+        "firstFetch": {
+          "public": {
+            "ms": 635.5328,
+            "bytes": 12376456
+          },
+          "previous": {
+            "ms": 1038.8542,
+            "bytes": 9252400
+          },
+          "candidate": {
+            "ms": 46.1392,
+            "bytes": 387896
+          }
+        },
+        "rounds": 5,
+        "warmPerVersion": 45
+      },
+      "twoWindows": {
+        "warm": {
+          "public": {
+            "ms": 2.626,
+            "bytes": 574304
+          },
+          "previous": {
+            "ms": 2.6304,
+            "bytes": 574416
+          },
+          "candidate": {
+            "ms": 0.06,
+            "bytes": 23552
+          }
+        },
+        "firstFetch": {
+          "public": {
+            "ms": 595.4384,
+            "bytes": 12410224
+          },
+          "previous": {
+            "ms": 582.5123,
+            "bytes": 9288664
+          },
+          "candidate": {
+            "ms": 30.1574,
+            "bytes": 440856
+          }
+        },
+        "rounds": 5,
+        "warmPerVersion": 45
+      },
+      "unavailable": {
+        "warm": {
+          "public": {
+            "ms": 2.5319,
+            "bytes": 546552
+          },
+          "previous": {
+            "ms": 2.5202,
+            "bytes": 546664
+          },
+          "candidate": {
+            "ms": 2.4375,
+            "bytes": 546816
+          }
+        },
+        "firstFetch": {
+          "public": {
+            "ms": 583.3447,
+            "bytes": 12351920
+          },
+          "previous": {
+            "ms": 616.1323,
+            "bytes": 9228928
+          },
+          "candidate": {
+            "ms": 567.4628,
+            "bytes": 9300072
+          }
+        },
+        "rounds": 5,
+        "warmPerVersion": 45
+      },
+      "auth": {
+        "warm": {
+          "public": {
+            "ms": 2.426,
+            "bytes": 539768
+          },
+          "previous": {
+            "ms": 2.4615,
+            "bytes": 539880
+          },
+          "candidate": {
+            "ms": 0.0612,
+            "bytes": 24096
+          }
+        },
+        "firstFetch": {
+          "public": {
+            "ms": 578.3958,
+            "bytes": 12344840
+          },
+          "previous": {
+            "ms": 569.4591,
+            "bytes": 9221448
+          },
+          "candidate": {
+            "ms": 26.271,
+            "bytes": 387400
+          }
+        },
+        "rounds": 5,
+        "warmPerVersion": 45
+      }
+    },
+    "corrected": "The corrected timing medians are attached to each of the threeProviderLocalChecks above. They include the complete call, the synthetic HTTP reply and construction of the return model. The malformed-response fallback retains JavaScript execution and its allocation cost."
+  },
+  "verificationLimits": [
+    "Live Crof account, Windows network latency and production service billing were not exercised.",
+    "Local Windows cross-compilation is separate from execution on Windows. Native comparisons are scheduled by the migration CI workflow."
+  ],
+  "formalHarness": {
+    "initial": "INCONCLUSIVE",
+    "correction": "INCONCLUSIVE"
+  },
+  "evidenceSHA256": {
+    "peer.json": "5a48a3cfacd61c3eb8c0b49449a4d7b7f9510345f98189992137955bb187ec38",
+    "three-way-measurement.json": "1eaa7d2a36939f8f2b06fa076c90dc21ea42b964691a3eea1ab1f09e1229f07d",
+    "depth/peer.json": "f2dccd28f882ad0f624d1c8c437bf0f1b0e8cf0984076c2346908f2be657a6d3",
+    "depth/before.json": "8c03716a73441e683cacf10c8bfd3bbfeb6ec3fe1f3b08842ee404bcc93cd6a3",
+    "depth/after.json": "855a172a785f395b4b433ebd9e67e58485255c806b39528c25b2af258857c4d3",
+    "depth/crof-full.json": "984c5a4b403343d3f2dab30f154c7f99402b18293e0f66f0b95b31ea09d01906",
+    "depth/synthetic-full.json": "4dcb5f083923223f0c2f84dec13379dab45e07352a17e190d6b921a4fdade402",
+    "depth/venice-full.json": "aa040434d1bf862c5b167ee8f644fc7c3d169538bdb250012b6d24c8e36e9d96",
+    "depth/peer-release.json": "efbb1eefa7878c35eb244b6021c88a50eaf0ead5839fd255354160acd4ceb37e",
+    "depth/peer-crof-abi.json": "c285adc8a16f128eed71f45c96d2170880f71f51e800106677dbc4dd71404e1a",
+    "depth/gate.json": "0dff10bedeb97148aa4e3be9c30e68d085abd5c0d4ab3d5338e4906e8e713c76"
+  }
+}
