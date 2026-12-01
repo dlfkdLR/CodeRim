@@ -53,6 +53,7 @@ public sealed partial class ScriptProviders : IDisposable
     }
 #if CODERIM_RUST_ACCOUNTING
     private OwnedScriptCache? ownedScripts = new();
+    private int hasRunOwnedScript;
 
     private sealed class OwnedScriptCache
     {
@@ -144,6 +145,11 @@ public sealed partial class ScriptProviders : IDisposable
     }
     private ProviderReading Fetch(string id, ScriptDefinition definition, Func<string, string?> setting, string? cookie, Func<Uri, string?>? cookieForUri, CancellationToken token, string? bufferedResponse = null, bool ownedScript = false)
     {
+#if CODERIM_RUST_ACCOUNTING
+        // A one-shot probe cannot reuse prepared code. Start caching on this
+        // client's second scripted read, including when two reads overlap.
+        if (ownedScript) ownedScript = Interlocked.Exchange(ref hasRunOwnedScript, 1) != 0;
+#endif
         using var engine = Engine(token);
         engine.Execute("var __provider; function defineProvider(p) { __provider = p; }");
         ExecuteResource(engine, definition.Id, ownedScript);
