@@ -301,9 +301,9 @@ export class Relay {
     }
     if (method === 'DELETE' && path.startsWith('/v1/devices/')) {
       const id = path.slice('/v1/devices/'.length);
-      const device = store.devices(session.owner, now).find(d => d.id === id);
-      if (!device) throw new HTTPError(404, 'not_found');
-      store.revoke(device.session);
+      const desktopSession = store.removalSession(session.owner, id, now);
+      if (desktopSession == null) throw new HTTPError(404, 'not_found');
+      store.revoke(desktopSession);
       this.settlePickers(session.owner, { context: true });
       this.later(() => this.tick(session.owner));
       return { ok: true };
@@ -317,14 +317,24 @@ export class Relay {
     if (method === 'PUT' && path === '/v1/device') {
       // Only the paired computer can rename its own record; a phone cannot rename another computer.
       requireValue(typeof body?.name === 'string' && body.name.trim().length > 0);
-      const devices = store.devices(session.owner, now, session.hash);
-      const device = devices.find(d => d.session === session.hash);
+      // Unconventional restored deadlines can authorize a request while the
+      // original read considers the device offline. Keep that projection intact.
+      const all = session.expires > now ? undefined : store.devices(session.owner, now, session.hash);
+      const reporting = all ? undefined : store.reportingDevice(session.owner, session.hash, now);
+      const device = all ? all.find(d => d.session === session.hash) : reporting?.device;
       if (!device) throw new HTTPError(401, 'pairing_required');
       const label = deviceLabel({ platform: device.platform, name: body.name });
       requireValue(label.name.length > 0);
       if (device.name !== label.name) {
         device.name = label.name;
-        device.seq = this.nextDeviceSequence(session.owner, devices, user, now);
+        if (this.renameRevision && reporting && !reporting.needsValidation) {
+          const siblings = reporting.hasSiblings ? store.renameVersions(session.owner, session.hash) : [];
+          const seq = this.renameRevision(user.dataFloor ?? 0, device.seq ?? 0, siblings);
+          device.seq = seq ?? (this.contentSequence(session.owner) + 1);
+        } else {
+          const devices = all ?? store.devices(session.owner, now, session.hash);
+          device.seq = this.nextDeviceSequence(session.owner, devices, user, now);
+        }
         store.saveDevice(session.owner, device);
         this.settlePickers(session.owner, { context: device.id });
         this.later(() => this.tick(session.owner));

@@ -32,10 +32,24 @@ const sessionAccess = wasmSessionAccess(getExports);
 const budgetPolicy = wasmBudgetPolicy(getExports);
 const activityRegistration = wasmActivityRegistration(getExports);
 const activityDelivery = wasmActivityDelivery(getExports);
+let revisionBuffer;
+function renameRevision(floor, own, siblings) {
+  if (!Number.isFinite(floor) || !Number.isFinite(own) || siblings.length > 32) return undefined;
+  const api = getExports();
+  if (!revisionBuffer || revisionBuffer.buffer !== api.memory.buffer) {
+    revisionBuffer = new Float64Array(api.memory.buffer, api.device_revision_buffer(), 32);
+  }
+  for (let i = 0; i < siblings.length; i++) {
+    if (!Number.isFinite(siblings[i])) return undefined;
+    revisionBuffer[i] = siblings[i];
+  }
+  return api.device_rename_revision(floor, own, siblings.length);
+}
 export class RelayObject extends ShippingRelayObject {
   constructor(ctx, env) {
     super(ctx, env, budgetPolicy, sessionAccess, expiryPolicy, wasmAdmission(module));
     this.relay.pairing = pairing;
+    this.relay.renameRevision = renameRevision;
     this.relay.snapshotSanitizer = snapshotSanitizer;
     this.relay.snapshotEquality = snapshotEquality;
     this.relay.providerUnion = wasmProviderUnion(getExports);

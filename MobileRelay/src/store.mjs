@@ -103,6 +103,23 @@ export class Store {
     return { device: { ...data, id: row.id, session, receivedAt: data.receivedAt },
       hasSiblings: Boolean(row.hasSiblings), needsValidation };
   }
+  // An explicit phone removal selects the SQL identity, even if a restored JSON
+  // payload contains an old ID. A malformed sibling can still fail the original
+  // ordered read before this command makes any changes.
+  removalSession(owner, id, now) {
+    const row = this.one(`SELECT (SELECT session FROM devices WHERE owner=?1 AND id=?2) AS session,
+      EXISTS(SELECT 1 FROM devices WHERE owner=?1 AND ${needsDeviceValidation}) AS validate`, owner, id);
+    if (row.validate) return this.devices(owner, now).find(device => device.id === id)?.session;
+    return row.session;
+  }
+  renameVersions(owner, session) {
+    // Remove only the large nested snapshot. Duplicate keys, escaped top-level
+    // names and unusual sequence values are still interpreted by JSON.parse.
+    const rows = this.sql.all(`SELECT CASE WHEN typeof(data)='text' AND json_valid(data)
+      THEN json_remove(data, '$.snapshot') ELSE data END AS metadata
+      FROM devices WHERE owner=? AND session<>?`, owner, session);
+    return rows.map(row => JSON.parse(row.metadata)?.seq ?? 0);
+  }
   otherDeviceVersions(owner, session) {
     // Ordinary rows have a single integer sequence. For unusual or duplicate keys,
     // use JSON.parse on that row so a restored database keeps its original JS semantics.
