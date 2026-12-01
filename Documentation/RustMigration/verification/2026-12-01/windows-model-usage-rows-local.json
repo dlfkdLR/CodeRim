@@ -1,0 +1,333 @@
+{
+  "component": "Windows Activity, Projects and Sessions model rows",
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "productionCommits": [
+    "ddb71d8b",
+    "e6d8ad0c",
+    "71480e76"
+  ],
+  "testCommits": [
+    "f5faafd5",
+    "0e40fd93"
+  ],
+  "runtime": "Darwin ARM64, .NET 10 Release assemblies, packaged Rust bridge compiled as a Darwin dylib; synthetic local events and SQLite.",
+  "behavior": "The default model dimension of 512 through one million array events uses one Rust table. Model groups preserve first-seen order for decimal operations and sort final rows by token count descending and ordinal model name. Sparse histories that worked before without a compatible bridge retry the previous calculation. The private model-summary pool keeps at most one rented array of each supported size.",
+  "repoComparison": {
+    "allAccountingSignatures": 1481,
+    "accountingSha256": "350abc02772cd16388dcd3f01918dca3b9ac4ee4c9b48ef39e4183e3e6e6deef",
+    "modelGroupingCases": 179,
+    "withoutLibrary512Distinct": "AnalyticsRow[]/512/BAF52444E909FEC029585171F38AE6680CDE87199AA6B8E6C190C0D1C4A6049F",
+    "dylibSha256": "c686ce1521f73072148f2cf1fd52f09cfce0fa27a3a9d0c40683c594ae64c298",
+    "warmPerQuery": {
+      "release": [
+        {
+          "events": 511,
+          "models": 9,
+          "warmMedianUs": 55.55,
+          "warmMedianAllocatedBytes": 36008.0
+        },
+        {
+          "events": 512,
+          "models": 1,
+          "warmMedianUs": 55.4,
+          "warmMedianAllocatedBytes": 31416.0
+        },
+        {
+          "events": 512,
+          "models": 9,
+          "warmMedianUs": 63.2,
+          "warmMedianAllocatedBytes": 36008.0
+        },
+        {
+          "events": 4096,
+          "models": 9,
+          "warmMedianUs": 368.7,
+          "warmMedianAllocatedBytes": 195288.0
+        },
+        {
+          "events": 4096,
+          "models": 4096,
+          "warmMedianUs": 2117.85,
+          "warmMedianAllocatedBytes": 4048792.0
+        },
+        {
+          "events": 8193,
+          "models": 8193,
+          "warmMedianUs": 9186.55,
+          "warmMedianAllocatedBytes": 8096616.0
+        }
+      ],
+      "rust": [
+        {
+          "events": 511,
+          "models": 9,
+          "warmMedianUs": 49.8,
+          "warmMedianAllocatedBytes": 29576.0
+        },
+        {
+          "events": 512,
+          "models": 1,
+          "warmMedianUs": 9.0,
+          "warmMedianAllocatedBytes": 504.0
+        },
+        {
+          "events": 512,
+          "models": 9,
+          "warmMedianUs": 9.7,
+          "warmMedianAllocatedBytes": 2096.0
+        },
+        {
+          "events": 4096,
+          "models": 9,
+          "warmMedianUs": 74.8,
+          "warmMedianAllocatedBytes": 2096.0
+        },
+        {
+          "events": 4096,
+          "models": 4096,
+          "warmMedianUs": 361.5,
+          "warmMedianAllocatedBytes": 812264.0
+        },
+        {
+          "events": 8193,
+          "models": 8193,
+          "warmMedianUs": 648.9,
+          "warmMedianAllocatedBytes": 1303992.0
+        }
+      ]
+    },
+    "samples": "Medians of the eight calls after the first call in this process. Times are wall microseconds."
+  },
+  "peerComparison": {
+    "results": {
+      "groupEstimateAndExceptions": 2548,
+      "bucketWithPublicOracle": 280,
+      "differences": 0,
+      "forcedRentals": {
+        "8": [
+          16,
+          32
+        ],
+        "16": [
+          16,
+          16
+        ],
+        "32": [
+          64,
+          32
+        ],
+        "64": [
+          128,
+          64
+        ],
+        "128": [
+          256,
+          128
+        ],
+        "256": [
+          512,
+          256
+        ],
+        "512": [
+          1024,
+          512
+        ],
+        "1024": [
+          2048,
+          1024
+        ],
+        "2048": [
+          4096,
+          2048
+        ],
+        "4096": [
+          8192,
+          4096
+        ],
+        "8192": [
+          8192,
+          8192
+        ]
+      },
+      "parallel": "Held 22 arrays while 12 simultaneous production Group, Estimate and EstimateBucket operations ran. This pool gave 4096 for a 2048 request and 8192 for a 4096 request. Compared with previous migrated code, first candidate and bounded follow-up. Public separate oracle used for ordinary calls and bucket results.",
+      "fixedBranch": "Only ArrayPool.Create maximum differs vs 6e0d5d3c. Previous peer mixed successful/failed sparse and dense/old export/DllNotFound checks remain attached to their actual build."
+    },
+    "mixedDllsAt6e0d5d3c": {
+      "normal": {
+        "callsPerBuild": 100,
+        "unique": 84,
+        "deltasVsPrevious": 0,
+        "outcomesUnique": {
+          "normal": 84
+        }
+      },
+      "absent": {
+        "callsPerBuild": 100,
+        "unique": 84,
+        "deltasVsPrevious": 0,
+        "outcomesUnique": {
+          "normal": 15,
+          "System.DllNotFoundException": 69
+        }
+      },
+      "wrong": {
+        "callsPerBuild": 100,
+        "unique": 84,
+        "deltasVsPrevious": 0,
+        "outcomesUnique": {
+          "normal": 15,
+          "System.DllNotFoundException": 69
+        }
+      },
+      "onlyfold": {
+        "callsPerBuild": 100,
+        "unique": 84,
+        "deltasVsPrevious": 0,
+        "outcomesUnique": {
+          "normal": 50,
+          "System.EntryPointNotFoundException": 34
+        }
+      }
+    },
+    "selectedShapes": {
+      "group/512/19": {
+        "previous": {
+          "bytes": 52672,
+          "ns": 65625
+        },
+        "initial": {
+          "bytes": 4144,
+          "ns": 11542
+        },
+        "bounded": {
+          "bytes": 4144,
+          "ns": 11500
+        },
+        "tier": {
+          "bytes": 4144,
+          "ns": 11625
+        }
+      },
+      "group/180000/90000": {
+        "previous": {
+          "bytes": 95656688,
+          "ns": 131782709
+        },
+        "initial": {
+          "bytes": 17034240,
+          "ns": 29812792
+        },
+        "bounded": {
+          "bytes": 28970712,
+          "ns": 31672209
+        },
+        "tier": {
+          "bytes": 27392720,
+          "ns": 28863083
+        }
+      },
+      "estimate/180000/90000": {
+        "previous": {
+          "bytes": 18392032,
+          "ns": 30478500
+        },
+        "initial": {
+          "bytes": 18392032,
+          "ns": 32716750
+        },
+        "bounded": {
+          "bytes": 30323424,
+          "ns": 32232292
+        },
+        "tier": {
+          "bytes": 28750512,
+          "ns": 32479375
+        }
+      },
+      "bucket/180000/90000": {
+        "previous": {
+          "bytes": 18392032,
+          "ns": 31207042
+        },
+        "initial": {
+          "bytes": 18392032,
+          "ns": 30039875
+        },
+        "bounded": {
+          "bytes": 30323424,
+          "ns": 32038208
+        },
+        "tier": {
+          "bytes": 28750512,
+          "ns": 31245458
+        }
+      }
+    },
+    "units": "ns and current thread managed bytes per warmed product call. Three new processes per shape/method/version; randomized version order, 7 measured Group or 9 Estimate/Bucket calls per process. No time estimate for the Windows UI.",
+    "roles": "The formal baseline e6182e62 is the independent test commit on initial product 1f093a76. Their in-scope production source blobs are identical. previous in timing refers to pre-feature 7e2794db, initial to 1f093a76/e6182e62, bounded to 6e0d5d3c, tier to 9c1c8551. Public (v2.1.41) is the external result reference.",
+    "memoryAfterCollection": {
+      "previous": {
+        "live": 1167920,
+        "rss": 96337920
+      },
+      "initial": {
+        "live": 23068576,
+        "rss": 89489408
+      },
+      "bounded": {
+        "live": 632320,
+        "rss": 87654400
+      },
+      "tier": {
+        "live": 2205232,
+        "rss": 90505216
+      }
+    },
+    "retainedSummaryCellBytesAfter90000Models": 2095104,
+    "warmMidrange": {
+      "4096": {
+        "bounded": {
+          "processes": 7,
+          "callsPerProcess": 35,
+          "medianOfProcessMediansNs": 545250
+        },
+        "tier": {
+          "processes": 7,
+          "callsPerProcess": 35,
+          "medianOfProcessMediansNs": 557750
+        }
+      },
+      "8193": {
+        "bounded": {
+          "processes": 7,
+          "callsPerProcess": 35,
+          "medianOfProcessMediansNs": 1400042
+        },
+        "tier": {
+          "processes": 7,
+          "callsPerProcess": 35,
+          "medianOfProcessMediansNs": 1118666
+        }
+      }
+    },
+    "interpretation": "The private pool retains 2,095,104 bytes of array payload after reaching 8192 names; at 4096 it retained 1,046,528 bytes. High-cardinality transient allocations fall vs the 2048 cap, but exceed the original unbounded pool. Group at 4096 distinct names allocated less than the 2048 cap; repeated wall time did not improve on this Mac, and process distributions overlap. At 8193 distinct, repeated time and allocation improved vs the 2048 cap. No broad CPU or app-wide memory claim."
+  },
+  "localEvidenceSha256": {
+    "integrated-comparison.json": "25ed4b63ee9f4b582a8a5824348de278e83f4a55bd453437b20214b591dbee1d",
+    "peer/independent.json": "6dc4ea7e4f5997e999a82009996ed3d5acd1ef4c7745f8954496fbb7082e716e",
+    "peer/bounded/independent.json": "e40aa98229435beb11ce4dad525680575de82455e844c48e302336b875a64caa",
+    "peer/tier/independent.json": "76d86c38eb4dcafedfb3cdd49b8b6257387aa3fecbb9fd5cbfba4674139252d7",
+    "peer/tier/cost.json": "e170c744c24fbed5736196655f5393988115c2bae447da0572406fb2fedf00cb",
+    "peer/tier/retention.json": "e81555e4254093473c4f4883d5ea5a41e7b8210bc1ae65cf31290d90e001490b"
+  },
+  "formalGate": {
+    "run_id": "run-24d621adb546423ea6e59a1547c96f5f",
+    "decision": "INCONCLUSIVE",
+    "missing_evidence": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "scope": "The repository CI invokes the same model-cost regression on both Windows targets. This report covers local managed and native-library execution; WPF rendering, installation, desktop interaction and native Windows timings require their own runs."
+}

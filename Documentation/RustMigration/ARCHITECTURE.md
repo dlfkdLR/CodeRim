@@ -108,6 +108,12 @@ The mobile Relay uses Rust to reconcile unsuccessful Live Activity start replies
 
 When the iPhone opens All Providers, the Relay can reuse the verified order of the last two device catalogs. Rust proposes the numeric order of short alphanumeric names. The worker checks it against the same ICU comparator used by the public release and uses the original object sort for other names. Pinned state and activity phases come from the current response. With 100 providers, all eleven paired HTTP measurements used less CPU for both English and mixed Unicode names. The five-process cold and three-device rotation results are included separately. [All Providers order and HTTP verification](verification/2026-11-30/relay-sorted-catalog.json)
 
+For a selected Deepgram project, the Windows script host can hand the bounded usage response to the Rust bridge. Rust folds duration, channel and request counts while decoding the rows. The pinned provider script still formats the reading. Unrecognized responses return to that script with the original response body. HTTP, project discovery, deadlines and response size limits stay in the existing host. [Deepgram transport and readings](verification/2026-12-01/windows-deepgram-usage-local.json)
+
+For the Windows model breakdown, Rust accumulates ordered token totals and pricing tiers in one table for histories of 512 to one million array entries. The host applies its existing decimal prices and ordinal display order. Summary pages return to a bounded pool after use. [Windows model row comparisons](verification/2026-12-01/windows-model-usage-rows-local.json)
+
+On macOS, a saved named Codebuff API key takes precedence over the typed key when reading credits. The settings editor preserves each saved field when another field is edited. The fetcher uses the explicit CodeRim account selection for the credit request. [Codebuff account selection and rollback](verification/2026-12-01/macos-codebuff-saved-accounts.json)
+
 ## Rollback and release
 
 Work continues on `migration/full-rust`. The requested delivery ends with a review pull request once verification is complete. Merging into `main` and publishing a release are reserved for the maintainer.
