@@ -74,30 +74,50 @@ internal sealed partial class DashboardWindow
     private void AddEarlierScriptKey(string id)
     {
         var slot = "provider:" + id;
-        try { if (vault.Version(slot) is null) return; }
-        catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or CryptographicException)
-        {
-            body.Children.Add(Ui.Text("Could not check the previously saved key.", 11));
-            return;
-        }
         var controls = new StackPanel();
-        controls.Children.Add(Ui.Text("An earlier migration saved a separate API key. It can be used when the named API key is empty.", 12));
-        var feedback = Ui.Text("", 11);
-        controls.Children.Add(Ui.Button("Remove earlier API key", () =>
+        controls.Loaded += ReadEarlierKey;
+        body.Children.Add(controls);
+
+        async void ReadEarlierKey(object sender, RoutedEventArgs args)
         {
-            try { vault.Delete(slot); }
-            catch (Exception error) when (error is IOException or UnauthorizedAccessException or CryptographicException)
+            controls.Loaded -= ReadEarlierKey;
+            string? version;
+            try { version = await Task.Run(() => vault.Version(slot)); }
+            catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or CryptographicException)
             {
-                feedback.Text = "Could not remove the earlier key.";
+                controls.Children.Add(Ui.Text("Could not check the previously saved key.", 11));
                 return;
             }
-            store.InvalidateAccount(id);
-            controls.Children.Clear();
-            controls.Visibility = Visibility.Collapsed;
-            _ = store.RefreshProviderAsync(id);
-        }));
-        controls.Children.Add(feedback);
-        body.Children.Add(controls);
+            if (version is null) return;
+            controls.Children.Add(Ui.Text("An earlier migration saved a separate API key. It can be used when the named API key is empty.", 12));
+            var feedback = Ui.Text("", 11);
+            var remove = Ui.Button("Remove earlier API key", () => { });
+            remove.Click += async (_, _) =>
+            {
+                if (!remove.IsEnabled) return;
+                remove.IsEnabled = false;
+                try
+                {
+                    if (!await Task.Run(() => vault.DeleteIfUnchanged(slot, version)))
+                    {
+                        feedback.Text = "The earlier key changed. Reopen this page to review it.";
+                        return;
+                    }
+                }
+                catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or CryptographicException)
+                {
+                    feedback.Text = "Could not remove the earlier key.";
+                    remove.IsEnabled = true;
+                    return;
+                }
+                controls.Children.Clear();
+                controls.Visibility = Visibility.Collapsed;
+                store.InvalidateAccount(id);
+                _ = store.RefreshProviderAsync(id);
+            };
+            controls.Children.Add(remove);
+            controls.Children.Add(feedback);
+        }
     }
 
     private void AddOwnedOllamaKey(string key)

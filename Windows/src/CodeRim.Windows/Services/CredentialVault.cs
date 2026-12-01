@@ -58,6 +58,7 @@ internal sealed class CredentialVault
         entries.WriteDerived("official-hook-identity:claude", metadata, "selected-account:claude", selectionVersion,
             "official-accounts:claude", accountsVersion);
     }
+    internal bool DeleteIfUnchanged(string id, string version) => entries.DeleteIfUnchanged(id, version);
     public void Delete(string id) => entries.Delete(id);
     internal Task<FileStream> AcquireRefreshAsync(string id, CancellationToken token) => entries.AcquireRefreshAsync(id, token);
     public static void RestrictDirectory(string path)

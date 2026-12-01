@@ -81,6 +81,14 @@ public sealed class AtomicCredentialFiles
             ReadUnlocked(PathFor(accountsKey)) is not { } accounts || Version(accounts) != accountsVersion) return;
         WriteUnlocked(path, value);
     }
+    public bool DeleteIfUnchanged(string key, string expectedVersion)
+    {
+        using var lease = Acquire();
+        var path = PathFor(key);
+        if (ReadUnlocked(path) is not { } current || Version(current) != expectedVersion) return false;
+        File.Delete(path);
+        return true;
+    }
     public void Delete(string key)
     {
         using var lease = Acquire(); var path = PathFor(key); Check(path); File.Delete(path);
