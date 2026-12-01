@@ -154,7 +154,7 @@ enum MigrationProviderAccess {
             let inputs = order.compactMap { projected[$0] } + names.compactMap { config.provider.pluginSecrets?[$0] }
             return inputs.first { raw in
                 CrofSettingsReader.apiKey(environment: [order[0]: raw]) != nil
-            }
+            }?.trimmingCharacters(in: .whitespacesAndNewlines)
         } else {
             saved = [config.provider.sanitizedAPIKey] + names.map { config.environment[$0] }
         }

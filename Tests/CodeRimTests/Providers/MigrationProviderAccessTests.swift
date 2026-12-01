@@ -199,7 +199,8 @@ final class MigrationProviderAccessTests: XCTestCase {
             XCTAssertNil(env["HOME"])
             config.provider.apiKey = " synthetic-saved-key "
             env = try XCTUnwrap(MigrationProviderAccess.environment(for: config, descriptor: descriptor))
-            XCTAssertEqual(env[mode.key], "synthetic-saved-key")
+            let prefersNamedKey = descriptor.id == .codebuff || descriptor.id == .crof
+            XCTAssertEqual(env[mode.key], prefersNamedKey ? "synthetic-env-key" : "synthetic-saved-key", descriptor.id.rawValue)
             if [.fireworks, .xai, .poe, .codebuff].contains(descriptor.id) { continue }
             let browser = BrowserDetection()
             let context = ProviderFetchContext(runtime: .app, sourceMode: .api, includeCredits: true,
