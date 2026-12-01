@@ -55,9 +55,12 @@ internal static partial class NativeSmoke
                 }
                 finally
                 {
-                    settings.Save(settings.Current with { EnabledProviders = enabled });
-                    if (hadReading) store.Readings[id] = prior!;
-                    else store.Readings.Remove(id);
+                    try { settings.Save(settings.Current with { EnabledProviders = enabled }); }
+                    finally
+                    {
+                        if (hadReading) store.Readings[id] = prior!;
+                        else store.Readings.Remove(id);
+                    }
                 }
             }
 
