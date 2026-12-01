@@ -41,6 +41,58 @@ internal static class ModelRows
 
     internal static string SparseSignature() => Signature(Rows(512, 512), "model");
 
+    private static string EntitySignature(UsageEvent[] events, bool includeCost)
+    {
+        string stage = "total";
+        try
+        {
+#if CODERIM_PREPARED_ENTITY
+            using var prepared = UsageAnalytics.TryPrepareEntity(events);
+            var total = prepared?.Total ?? events.Aggregate(TokenUsage.Zero, (sum, item) => sum.Add(item.Usage));
+            stage = "cost";
+            var cost = includeCost ? prepared?.Estimate() ?? UsageAnalytics.Estimate(events) : null;
+            stage = "models";
+            var models = prepared?.ModelRows() ?? UsageAnalytics.Group(events, "model");
+#else
+            var total = events.Aggregate(TokenUsage.Zero, (sum, item) => sum.Add(item.Usage));
+            stage = "cost";
+            var cost = includeCost ? UsageAnalytics.Estimate(events) : null;
+            stage = "models";
+            var models = UsageAnalytics.Group(events, "model");
+#endif
+            var bytes = JsonSerializer.SerializeToUtf8Bytes(new {
+                total, amount = cost?.Amount is decimal amount ? decimal.GetBits(amount) : null,
+                excludedTokens = cost?.ExcludedTokens, excludedModels = cost?.ExcludedModels,
+                models = models.Select(m => new { m.Name, m.Tokens, m.Partial, amount = m.Cost is decimal d ? decimal.GetBits(d) : null })
+            });
+            return Convert.ToHexString(SHA256.HashData(bytes));
+        }
+        catch (Exception error) when (error is ArgumentException or NullReferenceException or OverflowException)
+        {
+            return stage + "/" + error.GetType().Name + "/" + error.Message;
+        }
+    }
+
+    internal static Dictionary<string, string> EntityStates()
+    {
+        var cases = new Dictionary<string, string>();
+        foreach (var size in new[] { 0, 1, 511, 512, 513, 4096, 8193 })
+        foreach (bool includeCost in new[] { false, true })
+        {
+            var rows = Rows(size, 9);
+            var key = size + "/" + includeCost;
+            cases[key] = EntitySignature(rows, includeCost);
+            if (size == 0) continue;
+            rows[^1] = rows[^1] with { Usage = new TokenUsage(long.MaxValue, 0, long.MaxValue) };
+            cases[key + "/saturated"] = EntitySignature(rows, includeCost);
+            rows[^1] = rows[^1] with { Model = null!, Usage = new TokenUsage(25, 0, 5) };
+            cases[key + "/null-model"] = EntitySignature(rows, includeCost);
+            rows[^1] = null!;
+            cases[key + "/null-event"] = EntitySignature(rows, includeCost);
+        }
+        return cases;
+    }
+
     internal static Dictionary<string, string> States()
     {
         var output = new Dictionary<string, string>();

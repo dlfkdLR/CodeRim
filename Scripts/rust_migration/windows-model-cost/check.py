@@ -57,6 +57,8 @@ def main():
                             for key in ("elapsedUs", "bytes")} for case in results} for name, results in timeline_cost.items()}
         group_states = {name: timeline(name, "model-row-states") for name in binaries}
         assert group_states["release"] == group_states["rust"]
+        entity_states = {name: timeline(name, "entity-states") for name in binaries}
+        assert entity_states["release"] == entity_states["rust"]
         # Only the bridge copied into this temporary host is hidden for the mixed-install check.
         host_library = binaries["rust"].parent / library.name
         hidden = host_library.with_suffix(".unavailable")
@@ -85,6 +87,7 @@ def main():
                   "medianPerBuild": timeline_medians, "samples": timeline_cost}}
         result["modelRows"] = {"cases": len(group_states["rust"]), "signatures": group_states["rust"],
                                "sparseWithoutBridge": sparse_without_bridge, "samples": group_cost}
+        result["entityDetails"] = entity_states["rust"]
         args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
 
 

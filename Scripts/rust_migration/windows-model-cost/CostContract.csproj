@@ -5,6 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <DefineConstants Condition="'$(CodeRimRustAccounting)' == 'true'">$(DefineConstants);CODERIM_PREPARED_ENTITY</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="$(CodeRimSource)/Windows/src/CodeRim.Core/CodeRim.Core.csproj" />
