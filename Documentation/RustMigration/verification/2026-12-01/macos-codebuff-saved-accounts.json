@@ -1,0 +1,622 @@
+{
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "integration": {
+    "selectAndEdit": "27e32f38",
+    "indexedLookup": "7ca74ed7"
+  },
+  "peerRevisions": {
+    "release": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+    "compiledPrevious": "67141c21d4e33ff08146a28b77fbf39301ea7df4",
+    "gitParent": "3672f9dfc1e172653394b8916f1f9e2e6132b329",
+    "candidate": "603e8e2a8d1dae831c1173b3b0a7640331a5d74f"
+  },
+  "packet": {
+    "run": "run-3f13784be89f4befbc6c60c780f8d50a",
+    "packetId": "packet-d89da991866b407faa7560b5b1a68696",
+    "fileSha256": "3b6d8f0ffa3838b849f8b7149cc3d11f9cc955ce2ccd2ac4c32a066d755f9e15",
+    "digest": "eccd803b186e3e96faf94a8899bb0d705854bd9929b0e1e0229cceaaa70085ca",
+    "productPatchSHA256": "2aeaf1865cef956488312dc96ae497f3744ae54914317cae4e32939b4ab29c05",
+    "formalChecks": {
+      "A": {
+        "test": {
+          "status": "INCONCLUSIVE",
+          "reason": "No repository command"
+        }
+      },
+      "B": {
+        "test": {
+          "status": "INCONCLUSIVE",
+          "reason": "No repository command"
+        }
+      }
+    }
+  },
+  "initialAndFinalPeerSHA256": [
+    "0ce19b698f69b47aa957bc2e603c6429e5e51c4e292837e3b82af8a840530209",
+    "bfcbc873e289a7a2433d48764fcee305c845527d7fa0a11112befe90082dd1ea"
+  ],
+  "localTransport": {
+    "perIsaPerRevision": 833,
+    "arches": [
+      "macOS arm64",
+      "Rosetta x86_64"
+    ],
+    "rowsIdenticalAcrossISAs": true,
+    "perIsaCounts": {
+      "publicIssuedRequest": 632,
+      "samePublicWire": 732,
+      "newlyCorrectWire": 360,
+      "previousWrongPublicActiveNowCorrect": 320,
+      "bothNoWire": 100
+    },
+    "pluginOnlyAdditionalRequests": {
+      "Bearer peer-backup": 26,
+      "Bearer \"peer-backup\"": 25,
+      "Bearer ''": 25,
+      "Bearer peer-typed": 25
+    },
+    "notes": "The released route uses the pinned descriptor and the candidate the exact local adapter. The compared cases include mixed service responses, absent/blank/quoted/alternately doubled forms, two valid keys, app-only third slot, A/B/A and host changes. A different synthetic key selects a different delivered balance or 401. Matching request compares URL, method, headers and streamed JSON POST body. Published and migrated success rows have identical credit fields. Their existing account source captions remain api vs CodeRim connection."
+  },
+  "owner": {
+    "cases": {
+      "owner-visible-named": {
+        "public": {
+          "owner": null,
+          "wire": {
+            "accept": "application/json",
+            "authorization": "Bearer peer-named",
+            "body": "{\"fingerprintId\":\"codexbar-usage\"}",
+            "content-length": "34",
+            "content-type": "application/json",
+            "method": "POST",
+            "url": "https://www.codebuff.com/api/v1/usage"
+          }
+        },
+        "previous": {
+          "owner": "9ba35cf084b9e2654b7afa54",
+          "wire": {
+            "accept": "application/json",
+            "authorization": "Bearer peer-typed",
+            "body": "{\"fingerprintId\":\"codexbar-usage\"}",
+            "content-length": "34",
+            "content-type": "application/json",
+            "method": "POST",
+            "url": "https://www.codebuff.com/api/v1/usage"
+          }
+        },
+        "candidate": {
+          "owner": "0058c43322099c8524ceb6cf",
+          "wire": {
+            "accept": "application/json",
+            "authorization": "Bearer peer-named",
+            "body": "{\"fingerprintId\":\"codexbar-usage\"}",
+            "content-length": "34",
+            "content-type": "application/json",
+            "method": "POST",
+            "url": "https://www.codebuff.com/api/v1/usage"
+          }
+        }
+      },
+      "owner-shadow": {
+        "public": {
+          "owner": null,
+          "wire": {
+            "accept": "application/json",
+            "authorization": "Bearer peer-named",
+            "body": "{\"fingerprintId\":\"codexbar-usage\"}",
+            "content-length": "34",
+            "content-type": "application/json",
+            "method": "POST",
+            "url": "https://www.codebuff.com/api/v1/usage"
+          }
+        },
+        "previous": {
+          "owner": "513de895684784b7b8527aba",
+          "wire": {
+            "accept": "application/json",
+            "authorization": "Bearer changed-typed",
+            "body": "{\"fingerprintId\":\"codexbar-usage\"}",
+            "content-length": "34",
+            "content-type": "application/json",
+            "method": "POST",
+            "url": "https://www.codebuff.com/api/v1/usage"
+          }
+        },
+        "candidate": {
+          "owner": "0058c43322099c8524ceb6cf",
+          "wire": {
+            "accept": "application/json",
+            "authorization": "Bearer peer-named",
+            "body": "{\"fingerprintId\":\"codexbar-usage\"}",
+            "content-length": "34",
+            "content-type": "application/json",
+            "method": "POST",
+            "url": "https://www.codebuff.com/api/v1/usage"
+          }
+        }
+      },
+      "owner-same-wire": {
+        "public": {
+          "owner": null,
+          "wire": {
+            "accept": "application/json",
+            "authorization": "Bearer peer-named",
+            "body": "{\"fingerprintId\":\"codexbar-usage\"}",
+            "content-length": "34",
+            "content-type": "application/json",
+            "method": "POST",
+            "url": "https://www.codebuff.com/api/v1/usage"
+          }
+        },
+        "previous": {
+          "owner": "513de895684784b7b8527aba",
+          "wire": {
+            "accept": "application/json",
+            "authorization": "Bearer changed-typed",
+            "body": "{\"fingerprintId\":\"codexbar-usage\"}",
+            "content-length": "34",
+            "content-type": "application/json",
+            "method": "POST",
+            "url": "https://www.codebuff.com/api/v1/usage"
+          }
+        },
+        "candidate": {
+          "owner": "0058c43322099c8524ceb6cf",
+          "wire": {
+            "accept": "application/json",
+            "authorization": "Bearer peer-named",
+            "body": "{\"fingerprintId\":\"codexbar-usage\"}",
+            "content-length": "34",
+            "content-type": "application/json",
+            "method": "POST",
+            "url": "https://www.codebuff.com/api/v1/usage"
+          }
+        }
+      },
+      "owner-visible-typed": {
+        "public": {
+          "owner": null,
+          "wire": {
+            "accept": "application/json",
+            "authorization": "Bearer peer-typed",
+            "body": "{\"fingerprintId\":\"codexbar-usage\"}",
+            "content-length": "34",
+            "content-type": "application/json",
+            "method": "POST",
+            "url": "https://www.codebuff.com/api/v1/usage"
+          }
+        },
+        "previous": {
+          "owner": "9ba35cf084b9e2654b7afa54",
+          "wire": {
+            "accept": "application/json",
+            "authorization": "Bearer peer-typed",
+            "body": "{\"fingerprintId\":\"codexbar-usage\"}",
+            "content-length": "34",
+            "content-type": "application/json",
+            "method": "POST",
+            "url": "https://www.codebuff.com/api/v1/usage"
+          }
+        },
+        "candidate": {
+          "owner": "9ba35cf084b9e2654b7afa54",
+          "wire": {
+            "accept": "application/json",
+            "authorization": "Bearer peer-typed",
+            "body": "{\"fingerprintId\":\"codexbar-usage\"}",
+            "content-length": "34",
+            "content-type": "application/json",
+            "method": "POST",
+            "url": "https://www.codebuff.com/api/v1/usage"
+          }
+        }
+      },
+      "owner-back": {
+        "public": {
+          "owner": null,
+          "wire": {
+            "accept": "application/json",
+            "authorization": "Bearer peer-named",
+            "body": "{\"fingerprintId\":\"codexbar-usage\"}",
+            "content-length": "34",
+            "content-type": "application/json",
+            "method": "POST",
+            "url": "https://www.codebuff.com/api/v1/usage"
+          }
+        },
+        "previous": {
+          "owner": "9ba35cf084b9e2654b7afa54",
+          "wire": {
+            "accept": "application/json",
+            "authorization": "Bearer peer-typed",
+            "body": "{\"fingerprintId\":\"codexbar-usage\"}",
+            "content-length": "34",
+            "content-type": "application/json",
+            "method": "POST",
+            "url": "https://www.codebuff.com/api/v1/usage"
+          }
+        },
+        "candidate": {
+          "owner": "0058c43322099c8524ceb6cf",
+          "wire": {
+            "accept": "application/json",
+            "authorization": "Bearer peer-named",
+            "body": "{\"fingerprintId\":\"codexbar-usage\"}",
+            "content-length": "34",
+            "content-type": "application/json",
+            "method": "POST",
+            "url": "https://www.codebuff.com/api/v1/usage"
+          }
+        }
+      },
+      "owner-host": {
+        "public": {
+          "owner": null,
+          "wire": {
+            "accept": "application/json",
+            "authorization": "Bearer peer-named",
+            "body": "{\"fingerprintId\":\"codexbar-usage\"}",
+            "content-length": "34",
+            "content-type": "application/json",
+            "method": "POST",
+            "url": "https://fixture.invalid/alt/api/v1/usage"
+          }
+        },
+        "previous": {
+          "owner": "7d9a78341bd17d9871cc9c2a",
+          "wire": {
+            "accept": "application/json",
+            "authorization": "Bearer peer-typed",
+            "body": "{\"fingerprintId\":\"codexbar-usage\"}",
+            "content-length": "34",
+            "content-type": "application/json",
+            "method": "POST",
+            "url": "https://fixture.invalid/alt/api/v1/usage"
+          }
+        },
+        "candidate": {
+          "owner": "27b52bf88e8e8c457dbdbbeb",
+          "wire": {
+            "accept": "application/json",
+            "authorization": "Bearer peer-named",
+            "body": "{\"fingerprintId\":\"codexbar-usage\"}",
+            "content-length": "34",
+            "content-type": "application/json",
+            "method": "POST",
+            "url": "https://fixture.invalid/alt/api/v1/usage"
+          }
+        }
+      },
+      "owner-only-backup": {
+        "public": {
+          "owner": null,
+          "wire": null
+        },
+        "previous": {
+          "owner": "ffd9fd07566c8b9bb06696c0",
+          "wire": {
+            "accept": "application/json",
+            "authorization": "Bearer peer-backup",
+            "body": "{\"fingerprintId\":\"codexbar-usage\"}",
+            "content-length": "34",
+            "content-type": "application/json",
+            "method": "POST",
+            "url": "https://www.codebuff.com/api/v1/usage"
+          }
+        },
+        "candidate": {
+          "owner": "ffd9fd07566c8b9bb06696c0",
+          "wire": {
+            "accept": "application/json",
+            "authorization": "Bearer peer-backup",
+            "body": "{\"fingerprintId\":\"codexbar-usage\"}",
+            "content-length": "34",
+            "content-type": "application/json",
+            "method": "POST",
+            "url": "https://www.codebuff.com/api/v1/usage"
+          }
+        }
+      },
+      "owner-same-owner-via-typed": {
+        "public": {
+          "owner": null,
+          "wire": {
+            "accept": "application/json",
+            "authorization": "Bearer peer-backup",
+            "body": "{\"fingerprintId\":\"codexbar-usage\"}",
+            "content-length": "34",
+            "content-type": "application/json",
+            "method": "POST",
+            "url": "https://www.codebuff.com/api/v1/usage"
+          }
+        },
+        "previous": {
+          "owner": "ffd9fd07566c8b9bb06696c0",
+          "wire": {
+            "accept": "application/json",
+            "authorization": "Bearer peer-backup",
+            "body": "{\"fingerprintId\":\"codexbar-usage\"}",
+            "content-length": "34",
+            "content-type": "application/json",
+            "method": "POST",
+            "url": "https://www.codebuff.com/api/v1/usage"
+          }
+        },
+        "candidate": {
+          "owner": "ffd9fd07566c8b9bb06696c0",
+          "wire": {
+            "accept": "application/json",
+            "authorization": "Bearer peer-backup",
+            "body": "{\"fingerprintId\":\"codexbar-usage\"}",
+            "content-length": "34",
+            "content-type": "application/json",
+            "method": "POST",
+            "url": "https://www.codebuff.com/api/v1/usage"
+          }
+        }
+      }
+    },
+    "verified": "All equal transmitted credentials over a fixed endpoint in the generated group matrix had one candidate owner each, distinct across different transmitted values. Same effective key coming from a backup or typed slot maps to the same owner; shadowed-slot edits are stable. Effective host change creates a distinct scope; reverting returns the exact previous owner. Public accountIdentity uses the optional reported account label and was nil for these saved-key readings."
+  },
+  "ui": {
+    "scenarios": {
+      "no-key": {
+        "maskedFieldCount": 3,
+        "matchesReleaseAX": true,
+        "pixelsDifferentFromRelease": {
+          "initial": 0,
+          "settled-one": 0,
+          "fields": 0
+        }
+      },
+      "standard": {
+        "maskedFieldCount": 3,
+        "matchesReleaseAX": true,
+        "pixelsDifferentFromRelease": {
+          "initial": 0,
+          "settled-one": 0,
+          "fields": 0
+        }
+      },
+      "connected": {
+        "maskedFieldCount": 3,
+        "matchesReleaseAX": true,
+        "pixelsDifferentFromRelease": {
+          "initial": 0,
+          "settled-one": 0,
+          "fields": 0
+        }
+      },
+      "restored": {
+        "maskedFieldCount": 4,
+        "matchesReleaseAX": false,
+        "pixelsDifferentFromRelease": {
+          "initial": 0,
+          "settled-one": 254740,
+          "fields": 254740
+        }
+      },
+      "blank-backup": {
+        "maskedFieldCount": 4,
+        "matchesReleaseAX": false,
+        "pixelsDifferentFromRelease": {
+          "initial": 0,
+          "settled-one": 254842,
+          "fields": 254842
+        }
+      }
+    },
+    "edits": [
+      {
+        "role": "candidate",
+        "field": "Saved provider API key",
+        "committed": false,
+        "changedKeyPaths": []
+      },
+      {
+        "role": "candidate",
+        "field": "#primary",
+        "committed": false,
+        "changedKeyPaths": []
+      },
+      {
+        "role": "candidate",
+        "field": "#env:CODEBUFF_API_KEY",
+        "committed": false,
+        "changedKeyPaths": []
+      },
+      {
+        "role": "candidate",
+        "field": "Saved provider API key",
+        "committed": true,
+        "changedKeyPaths": [
+          "provider.pluginSecrets.CODEBUFF_API_KEY"
+        ]
+      },
+      {
+        "role": "candidate",
+        "field": "#primary",
+        "committed": true,
+        "changedKeyPaths": [
+          "provider.apiKey"
+        ]
+      },
+      {
+        "role": "candidate",
+        "field": "#env:CODEBUFF_API_KEY",
+        "committed": true,
+        "changedKeyPaths": [
+          "environment.CODEBUFF_API_KEY"
+        ]
+      },
+      {
+        "role": "candidate",
+        "field": "#env:CODEBUFF_API_URL",
+        "committed": true,
+        "changedKeyPaths": [
+          "environment.CODEBUFF_API_URL"
+        ]
+      },
+      {
+        "role": "public",
+        "field": "#env:CODEBUFF_API_KEY",
+        "committed": true,
+        "changedKeyPaths": [
+          "environment.CODEBUFF_API_KEY"
+        ]
+      },
+      {
+        "role": "public",
+        "field": "#primary",
+        "committed": true,
+        "changedKeyPaths": [
+          "provider.apiKey"
+        ]
+      },
+      {
+        "role": "candidate",
+        "field": "#env:CODEBUFF_API_KEY",
+        "committed": true,
+        "changedKeyPaths": [
+          "environment.CODEBUFF_API_KEY"
+        ]
+      },
+      {
+        "role": "candidate",
+        "field": "#primary",
+        "committed": true,
+        "changedKeyPaths": [
+          "provider.apiKey"
+        ]
+      },
+      {
+        "role": "candidate",
+        "field": "Saved provider API key",
+        "committed": true,
+        "changedKeyPaths": [
+          "provider.pluginSecrets.CODEBUFF_API_KEY"
+        ]
+      },
+      {
+        "role": "candidate",
+        "field": "Saved provider API key",
+        "committed": true,
+        "changedKeyPaths": [
+          "provider.pluginSecrets.CODEBUFF_API_KEY"
+        ]
+      },
+      {
+        "role": "candidate",
+        "field": "#env:CODEBUFF_API_KEY",
+        "committed": true,
+        "changedKeyPaths": [
+          "environment.CODEBUFF_API_KEY"
+        ]
+      },
+      {
+        "role": "candidate",
+        "field": "#primary",
+        "committed": true,
+        "changedKeyPaths": [
+          "provider.apiKey"
+        ]
+      }
+    ],
+    "separateStoreReopens": 45,
+    "capturedReopenedRecordsSentThroughActualWire": 20,
+    "rollback": "Two actual edits were saved in the public view between candidate saves. Primary, named, backup and unrelated fields survived except the explicitly targeted field. Three canceled edits wrote nothing. Three extra final mounts observed the resulting data."
+  },
+  "screenshots": {
+    "macos-codebuff-saved-accounts/no-key-public.png": "a69b47eb5757ab8b91a50e8d1e0d0e29436b4afcc4a702c9ba514d278b07e598",
+    "macos-codebuff-saved-accounts/no-key-candidate.png": "a69b47eb5757ab8b91a50e8d1e0d0e29436b4afcc4a702c9ba514d278b07e598",
+    "macos-codebuff-saved-accounts/restored-public.png": "d7edb7d8ed66ad56e6ed511d06e05a664c07a5d293a8366d5d3c2c28da2a93fb",
+    "macos-codebuff-saved-accounts/restored-candidate.png": "db657bc2dbbae65b131b2a28a796776c89f3a079363846a8de3d94b6c01464c5"
+  },
+  "independentLookupNsPerCall": {
+    "0": {
+      "603e8e2a": {
+        "median": 2826.7161875,
+        "min": 2196.7865,
+        "max": 3001.34375
+      },
+      "84b56996": {
+        "median": 3171.559875,
+        "min": 2932.4400625,
+        "max": 3707.2578125
+      }
+    },
+    "12": {
+      "603e8e2a": {
+        "median": 2425.6770833333335,
+        "min": 2193.2013333333334,
+        "max": 2498.2778333333335
+      },
+      "84b56996": {
+        "median": 2358.7291666666665,
+        "min": 1835.3923333333332,
+        "max": 2850.1770833333335
+      }
+    },
+    "1024": {
+      "603e8e2a": {
+        "median": 9530.462222222222,
+        "min": 4446.758888888889,
+        "max": 11749.676666666666
+      },
+      "84b56996": {
+        "median": 2383.4255555555555,
+        "min": 1173.3333333333333,
+        "max": 2907.4544444444446
+      }
+    },
+    "16384": {
+      "603e8e2a": {
+        "median": 162633.3411764706,
+        "min": 145426.96470588236,
+        "max": 181597.54117647058
+      },
+      "84b56996": {
+        "median": 2738.235294117647,
+        "min": 1199.0117647058823,
+        "max": 10935.788235294118
+      }
+    },
+    "65536": {
+      "603e8e2a": {
+        "median": 1054161.8461538462,
+        "min": 642666.6538461539,
+        "max": 1885804.4615384615
+      },
+      "84b56996": {
+        "median": 2709.923076923077,
+        "min": 1919.8846153846155,
+        "max": 2818.923076923077
+      }
+    }
+  },
+  "lookupMeasurement": "The run with zero unrelated items measured 2.827us before vs 3.172us after; this dataset does not establish a uniform speedup on small standard configurations. At 1,024/16,384/65,536 unrelated keys the new medians stayed 2.38/2.74/2.71us. No statement about whole-app latency or idle CPU is made.",
+  "repoTest": {
+    "cases": 1,
+    "errors": 0,
+    "execution": "arm64 actual ExtendedNotchProvider, URLProtocol intercept inside XCTest; the named key generated the bearer and owner, rewriting the hidden typed key did not change the owner, removing the named value sent the cleaned typed value.",
+    "receiptSHA256": "4da268496173a2e697b062f31094e0d5dcf1af8b64d0d5f7fc8c4d55c5246129"
+  },
+  "app": {
+    "source": "7e2794db",
+    "executableSHA256": "db34a1d927c66c639d1d737103d9ca00f5e871b57f1d8f7837d2485953bbd466",
+    "slices": [
+      "arm64",
+      "x86_64"
+    ],
+    "signature": "ad hoc, verified with codesign --verify --deep --strict",
+    "checks": "384 stdin/7 argument scenarios per ISA; 246 CLI process comparisons; 116 offline provider checks.",
+    "wholeWindow": "Public signed Settings window captured on this Mac; before the matching candidate capture, the session locked, so this Codebuff whole-window pair is unverified. The mounted form comparisons, edit/reopen and public rollback above were exercised separately. The direct indexed lookup only changes how the code finds the saved key."
+  },
+  "compatibilityBoundary": "With no operative public CodeRim key, the existing migration can consume an app-owned pluginSecrets record. Both normal backup values and previously retained literal quotes in this compatibility-only slot are shown separately, including mock 401 if a quoted literal is sent. No release equivalent exists for the fallback.",
+  "limits": [
+    "App-specific SecItem operations in the extracted store are redirected to a freshly created private temporary Security Keychain with an explicit service/account allowlist. No real accounts or user keychains, network, installed app inventory, browser or CLI profile.",
+    "Public data lane uses the original pinned descriptor.fetch and URLProtocol. Candidate executes its Codebuff adapter and the original notch snapshot projection. The macOS GUI lane uses offscreen own AppKit/SwiftUI hosting, notification recorder, and test-owned files rather than the running user application.",
+    "Physical Intel, distribution signing, remote CI or shipping release not exercised. No product, git or remote state modified."
+  ],
+  "formalGate": "INCONCLUSIVE"
+}
