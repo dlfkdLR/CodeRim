@@ -147,3 +147,43 @@ test('an unreadable restored sibling fails phone removal before the requested ro
     assert.ok(c.store.one('SELECT hash FROM sessions WHERE hash=?', hash(c.mac)));
   }
 });
+
+for (const removeFirst of ['fixture-mac', 'pc']) {
+  test('a fresh phone selection removes only ' + removeFirst + ' when restored IDs overlap', async t => {
+    const c = setup(t, { pushConfigured: false });
+    const pc = c.store.issue('alice', 'desktop', epoch);
+    c.store.saveDevice('alice', { id: 'pc', session: hash(pc.token), name: 'Work PC',
+      platform: 'windows', receivedAt: epoch, snapshot: snapshot() });
+    const payload = String.raw`{"id":"old","\u0069d":"pc","name":"Mac","platform":"macOS","receivedAt":0}`;
+    c.store.run("UPDATE devices SET data=? WHERE id='fixture-mac'", payload);
+    const rows = () => c.store.sql.all('SELECT * FROM devices ORDER BY id');
+    const list = async () => (await c.route('GET', '/v1/snapshot')).devices;
+    const remove = (id, body = {}) => c.route('DELETE', '/v1/devices/' + id, body);
+    const before = rows();
+    const [mac, windows] = await list();
+    assert.equal(mac.id, 'fixture-mac');
+    assert.equal(mac.removalVersion, undefined);
+    assert.equal(windows.id, 'pc');
+    assert.equal(typeof windows.removalVersion, 'string');
+    for (const body of [{}, { removalVersion: 'stale' }]) {
+      await assert.rejects(remove('pc', body), { status: 409, message: 'device_selection_changed' });
+      assert.deepEqual(rows(), before);
+    }
+    await assert.rejects(remove('fixture-mac', { removalVersion: windows.removalVersion }), { status: 409 });
+    const body = removeFirst === 'pc' ? { removalVersion: windows.removalVersion } : {};
+    assert.equal((await remove(removeFirst, body)).ok, true);
+    assert.deepEqual(rows(), before.filter(row => row.id !== removeFirst));
+    await assert.rejects(remove(removeFirst, body), { status: 404 });
+    const [remaining] = await list();
+    if (remaining.id === 'pc') {
+      // Another phone may still have the former Mac selected under this ID.
+      await assert.rejects(remove('pc'), { status: 409 });
+      assert.equal(remaining.removalVersion, windows.removalVersion);
+      assert.equal((await remove('pc', { removalVersion: remaining.removalVersion })).ok, true);
+    } else {
+      assert.equal((await remove(remaining.id)).ok, true);
+    }
+    assert.deepEqual(c.store.sql.all('SELECT id FROM device_removal_guards'), []);
+    assert.deepEqual(rows(), []);
+  });
+}

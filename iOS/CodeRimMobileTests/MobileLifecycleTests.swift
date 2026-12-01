@@ -739,3 +739,55 @@ extension MobileLifecycleTests {
         XCTAssertNotNil(model.errorMessage)
     }
 }
+
+private actor RestoredDeviceRelay: MobileRelayServing {
+    nonisolated let endpoint = URL(string: "https://relay.example.com")!
+    private(set) var requests: [[String: String]] = []
+    private var upgraded = false
+    private var removed = false
+
+    func get<Response: Decodable & Sendable>(_ path: String, token: String) throws -> Response {
+        let mac = MobileDevice(id: upgraded ? "mac" : "pc", name: "Mac", platform: "macOS", online: false, lastSeen: 0)
+        let pc = MobileDevice(id: "pc", name: "PC", platform: "windows", online: false, lastSeen: 0,
+                              removalVersion: upgraded ? "selected-pc" : nil)
+        let state = MobileActivityState(connection: "offline", updatedAt: 0, staleAt: 0, providers: [], sessions: [],
+                                        additionalSessionCount: 0, workingCount: 0, waitingCount: 0, unavailableCount: 0)
+        let response = MobileSnapshotResponse(state: state, preferences: MobilePreferences(), availableProviders: [],
+                                              devices: removed ? [mac] : [mac, pc])
+        return try JSONDecoder().decode(Response.self, from: JSONEncoder().encode(response))
+    }
+
+    func send<Response: Decodable & Sendable, Body: Encodable & Sendable>(
+        _ method: String, _ path: String, token: String?, body: Body
+    ) throws -> Response {
+        guard method == "DELETE", path == "/v1/devices/pc" else { throw URLError(.badURL) }
+        let selection = try JSONDecoder().decode([String: String].self, from: JSONEncoder().encode(body))
+        requests.append(selection)
+        upgraded = true
+        guard selection == ["removalVersion": "selected-pc"] else { throw MobileRelayError.rejected(409) }
+        removed = true
+        return try JSONDecoder().decode(Response.self, from: Data(#"{"ok":true}"#.utf8))
+    }
+}
+
+extension MobileLifecycleTests {
+    func testStaleRemovalRefreshesTheListAndWaitsForAnotherExplicitChoice() async throws {
+        let relay = RestoredDeviceRelay()
+        let model = MobileAppModel(credentials: MemoryCredentials(credential()), makeClient: { _ in relay })
+        await model.restore()
+        let cachedMac = try XCTUnwrap(model.devices.first { $0.name == "Mac" })
+        XCTAssertEqual(cachedMac.id, "pc")
+        await model.removeDevice(cachedMac)
+        XCTAssertTrue(model.signedIn)
+        XCTAssertEqual(model.errorMessage, "The device list changed. Select the device again to disconnect it.")
+        XCTAssertEqual(model.devices.map(\.id), ["mac", "pc"])
+        let first = await relay.requests
+        XCTAssertEqual(first, [[:]])
+        let chosenPC = try XCTUnwrap(model.devices.first { $0.name == "PC" })
+        await model.removeDevice(chosenPC)
+        let final = await relay.requests
+        XCTAssertEqual(final, [[:], ["removalVersion": "selected-pc"]])
+        XCTAssertEqual(model.devices.map(\.id), ["mac"])
+        XCTAssertNil(model.errorMessage)
+    }
+}
