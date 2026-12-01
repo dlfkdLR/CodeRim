@@ -28,7 +28,8 @@ concurrency:
 jobs:
   mobile-contracts:
     runs-on: macos-26
-    timeout-minutes: 30
+    # A cold simulator boot and build can consume 28 minutes before XCTest starts.
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
@@ -111,6 +112,8 @@ jobs:
             -only-testing:CodeRimMobileUITests/MobileUITests/testDashboardFreshnessChangesAndRestartsAfterDeviceSelection \
             -only-testing:CodeRimMobileUITests/MobileUITests/testIdleDashboardKeepsUsageAndLetsThePersonChooseAComputer \
             -only-testing:CodeRimMobileUITests/MobileUITests/testHomeScreenOffersToPairWhenEmptyAndShowsTheRelayNotice \
+            -only-testing:CodeRimMobileUITests/MobileUITests/testAComputerCanBeDisconnectedFromAVisibleMenu \
+            -only-testing:CodeRimMobileUITests/MobileUITests/testRestoredDuplicateIDsKeepBothNamedMenusAndPreventAnAmbiguousDisconnect \
             -derivedDataPath "$RUNNER_TEMP/ios-migration" -resultBundlePath "$RUNNER_TEMP/ios-migration-tests.xcresult" \
             -xcconfig iOS/Config/RustMobile.xcconfig \
             CODERIM_MOBILE_RUST_ARCHIVE="$RUNNER_TEMP/mobile-rust/libcoderim_mobile_simulator.a" \
