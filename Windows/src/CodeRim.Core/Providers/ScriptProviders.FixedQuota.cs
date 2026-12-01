@@ -127,7 +127,10 @@ public sealed partial class ScriptProviders
             // reads from this process go directly through the bundled reader.
             quota.UseBundledScript = true;
         }
-        return Fetch(definition.Id, definition, setting, null, null, token, EncodeScriptResponse(response, body), ownedScript: true);
+        // The pinned ledger script uses the body only as JSON. The raw byte
+        // limit was checked before this point, including for a previous DLL.
+        var json = quota == ClawRouterLedger ? RustClawRouterLedger.JsonBody(body) : body;
+        return Fetch(definition.Id, definition, setting, null, null, token, EncodeScriptResponse(response, json), ownedScript: true);
     }
 
     private static ProviderReading? ProjectFixedQuota(FixedQuota quota, ScriptDefinition definition, byte[] body)

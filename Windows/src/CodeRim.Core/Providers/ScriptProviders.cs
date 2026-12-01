@@ -271,7 +271,7 @@ public sealed partial class ScriptProviders : IDisposable
         return memory.ToArray();
     }
 
-    private static string EncodeScriptResponse(HttpResponseMessage response, byte[] body) =>
+    private static string EncodeScriptResponse(HttpResponseMessage response, ReadOnlySpan<byte> body) =>
         JsonSerializer.Serialize(new { status = (int)response.StatusCode,
             headers = response.Headers.ToDictionary(x => x.Key.ToLowerInvariant(), x => string.Join(",", x.Value)),
             bodyText = Encoding.UTF8.GetString(body) });
