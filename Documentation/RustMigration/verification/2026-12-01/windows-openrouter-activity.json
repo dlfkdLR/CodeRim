@@ -1,0 +1,385 @@
+{
+  "feature": "Official OpenRouter activity for the Windows provider reader",
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "integrated": {
+    "parser": "7fa9c1d9",
+    "volume": "ec12e1cc",
+    "returnOwnership": "df008516",
+    "mixedCompatibility": "cbf8ffdf",
+    "nativeCIProbe": "8310565e"
+  },
+  "scope": "The ordinary CodeRim-owned account route can project two completed-day activity responses in Rust. The existing host sends the same primary and optional management requests. Other inputs retain the pinned bundled reader with its existing HTTP results.",
+  "rules": [
+    "Accept 16 through 1280 rows across both pages, 2048 through 393216 total ASCII characters at the managed entry, and the recognized data fields. Validate Gregorian days, model and identity fields, nonnegative safe integer counters, combined token total, finite spend and the 30-day UTC cutoff. Preserve first occurrence order. A conflicting duplicate or unrecognized shape returns to the bundled script.",
+    "Rust borrows pinned UTF-16 only during the call. It transcodes into bounded native storage. A successful result has separate ownership and is released in a managed finally block. Rejected inputs return a null result. The allocator and deallocator must both exist before the host takes ownership.",
+    "An older host uses its original caller-buffer ABI. A current host with an older bridge projects through the bundled script. For a narrow first-generation host and a newer bridge, compact 641–1280-row inputs can now use Rust under the original 192 KiB host limit. The displayed readings matched."
+  ],
+  "fullProvider": {
+    "platform": "Apple Silicon macOS, native Rust library and real .NET 10 provider. Memory HTTP handlers checked the official origin, selected key, request count and paths. No live accounts.",
+    "date": "2026-12-01",
+    "cases": 274,
+    "rawProjectionAccepted": 113,
+    "wholeResponse": "Both versions matched all compared reading fields, presence of a timestamp and the four request paths. The changing update timestamp is not compared numerically.",
+    "publicVsCandidatePersistentClient": [
+      {
+        "side": "public",
+        "rows": 0,
+        "requests": 40,
+        "semanticSha256": "00CAAB86AA1B34D062D080DB22159737E894CACE48CAD979E0782F67DA2ADB33",
+        "warmMedian": {
+          "elapsedUs": 2625.6,
+          "allocated": 1220384
+        }
+      },
+      {
+        "side": "public",
+        "rows": 1,
+        "requests": 40,
+        "semanticSha256": "483FCF2160F50BE1039630F4D4BBECAC60984168FFEEAAE94C4563DB4F942335",
+        "warmMedian": {
+          "elapsedUs": 2731.3,
+          "allocated": 1242128
+        }
+      },
+      {
+        "side": "public",
+        "rows": 128,
+        "requests": 40,
+        "semanticSha256": "414D9A79049A499FE379D7B94C750EFE35E45F5789BC06AD93EFC33EE9A70A40",
+        "warmMedian": {
+          "elapsedUs": 10250,
+          "allocated": 2683152
+        }
+      },
+      {
+        "side": "public",
+        "rows": 512,
+        "requests": 40,
+        "semanticSha256": "FC4B97B141185C23AE896A5EA3B36958DC9AE1BAE670085FBC634BE0C94E5C7E",
+        "warmMedian": {
+          "elapsedUs": 34063.3,
+          "allocated": 7134616
+        }
+      },
+      {
+        "side": "candidate",
+        "rows": 0,
+        "requests": 40,
+        "semanticSha256": "00CAAB86AA1B34D062D080DB22159737E894CACE48CAD979E0782F67DA2ADB33",
+        "warmMedian": {
+          "elapsedUs": 959,
+          "allocated": 625400
+        }
+      },
+      {
+        "side": "candidate",
+        "rows": 1,
+        "requests": 40,
+        "semanticSha256": "483FCF2160F50BE1039630F4D4BBECAC60984168FFEEAAE94C4563DB4F942335",
+        "warmMedian": {
+          "elapsedUs": 1103,
+          "allocated": 646744
+        }
+      },
+      {
+        "side": "candidate",
+        "rows": 128,
+        "requests": 40,
+        "semanticSha256": "414D9A79049A499FE379D7B94C750EFE35E45F5789BC06AD93EFC33EE9A70A40",
+        "warmMedian": {
+          "elapsedUs": 5845.2,
+          "allocated": 1028784
+        }
+      },
+      {
+        "side": "candidate",
+        "rows": 512,
+        "requests": 40,
+        "semanticSha256": "FC4B97B141185C23AE896A5EA3B36958DC9AE1BAE670085FBC634BE0C94E5C7E",
+        "warmMedian": {
+          "elapsedUs": 6539.8,
+          "allocated": 2331248
+        }
+      }
+    ],
+    "managedProjectionProbes": {
+      "date-as-identity-value": {
+        "visibleEntries": 720,
+        "accepted": true,
+        "allocated": 220344
+      },
+      "late-unknown-field": {
+        "visibleEntries": 1280,
+        "accepted": false,
+        "allocated": 0
+      },
+      "over-cap-with-escaped-keys": {
+        "visibleEntries": 1281,
+        "accepted": false,
+        "allocated": 0
+      }
+    },
+    "mixedCIRunner": {
+      "public": {
+        "localCases": 10,
+        "sha256": {
+          "CodeRim.Core.dll": "68d349b6061d04fce3412155d228c3a272a96f745d5bff93012446c9d42ea71c",
+          "CodeRim.UsageCore.dll": "e02ee417671825a9c6bf1726d98b16a4a85aa8217e205fec45901b100d09c3a4"
+        }
+      },
+      "previous": {
+        "localCases": 10,
+        "sha256": {
+          "CodeRim.Core.dll": "a33617b84f51c338aad9ead2e3860da8a128f74e489bee7f08ab52291cd3c913",
+          "CodeRim.UsageCore.dll": "bb75fec8cba6853582ec5fc4af021699ef7b33ff8881fa182e253f59d5ac8477",
+          "libcoderim_accounting_bridge.dylib": "5afd42b0a02186b4c7ed6747b8246de4b5933e899bbbaad5f549b91e34a98d2f"
+        }
+      },
+      "candidate": {
+        "localCases": 10,
+        "sha256": {
+          "CodeRim.Core.dll": "dbe0034f8a5b1a671f933f1ce59a806f5466d5bfff75fbdd56374826836b01ea",
+          "CodeRim.UsageCore.dll": "7a4f4dacf9e7ff93b281b68fd464c91d68c69911e7b49948571ba80b34d0d354",
+          "libcoderim_accounting_bridge.dylib": "3edd1a3a727b45b79220f7dff033fce1021c88fa06c51303f8139530f929a5ad"
+        }
+      },
+      "new-host-old-library": {
+        "localCases": 10,
+        "sha256": {
+          "CodeRim.Core.dll": "dbe0034f8a5b1a671f933f1ce59a806f5466d5bfff75fbdd56374826836b01ea",
+          "CodeRim.UsageCore.dll": "7a4f4dacf9e7ff93b281b68fd464c91d68c69911e7b49948571ba80b34d0d354",
+          "libcoderim_accounting_bridge.dylib": "5afd42b0a02186b4c7ed6747b8246de4b5933e899bbbaad5f549b91e34a98d2f"
+        }
+      },
+      "old-host-new-library": {
+        "localCases": 10,
+        "sha256": {
+          "CodeRim.Core.dll": "a33617b84f51c338aad9ead2e3860da8a128f74e489bee7f08ab52291cd3c913",
+          "CodeRim.UsageCore.dll": "bb75fec8cba6853582ec5fc4af021699ef7b33ff8881fa182e253f59d5ac8477",
+          "libcoderim_accounting_bridge.dylib": "3edd1a3a727b45b79220f7dff033fce1021c88fa06c51303f8139530f929a5ad"
+        }
+      }
+    },
+    "integratedProjectTests": {
+      "classes": [
+        "WindowsParityTests",
+        "ProviderAccountMetadataTests",
+        "FullAuditProviderTests"
+      ],
+      "passed": 112,
+      "bridgeReleaseTestsPassed": 117,
+      "rustfmt": "passed",
+      "clippyWarningsDenied": "passed"
+    }
+  },
+  "cost": {
+    "hardware": "Apple Silicon host, .NET 10 with isolated synthetic responses. Four actual readings per client, seven measured samples after three warm-ups. Each round changed execution order reproducibly. Timing in microseconds, managed allocation in bytes per reading.",
+    "fourReadsPerClient": {
+      "0": {
+        "public": {
+          "elapsedUs": 6585.75,
+          "cpuUs": 5946.5,
+          "bytes": 1216226
+        },
+        "previous": {
+          "elapsedUs": 4196.025,
+          "cpuUs": 3977.75,
+          "bytes": 923588
+        },
+        "activity": {
+          "elapsedUs": 3210.55,
+          "cpuUs": 3624,
+          "bytes": 930182
+        }
+      },
+      "128": {
+        "public": {
+          "elapsedUs": 8041.175,
+          "cpuUs": 7961,
+          "bytes": 2755094
+        },
+        "previous": {
+          "elapsedUs": 18792.2,
+          "cpuUs": 20071.25,
+          "bytes": 2418844
+        },
+        "activity": {
+          "elapsedUs": 4983.975,
+          "cpuUs": 5057.25,
+          "bytes": 1387022
+        }
+      },
+      "512": {
+        "public": {
+          "elapsedUs": 16129.225,
+          "cpuUs": 22393.5,
+          "bytes": 7328992
+        },
+        "previous": {
+          "elapsedUs": 17642.625,
+          "cpuUs": 26190.75,
+          "bytes": 6866848
+        },
+        "activity": {
+          "elapsedUs": 5304.35,
+          "cpuUs": 5085.25,
+          "bytes": 2854448
+        }
+      },
+      "1024": {
+        "public": {
+          "elapsedUs": 19724.525,
+          "cpuUs": 19942.25,
+          "bytes": 13478314
+        },
+        "previous": {
+          "elapsedUs": 20251.175,
+          "cpuUs": 19027.75,
+          "bytes": 12844972
+        },
+        "activity": {
+          "elapsedUs": 4178.2,
+          "cpuUs": 4800.5,
+          "bytes": 4820644
+        }
+      },
+      "1280": {
+        "public": {
+          "elapsedUs": 18072.925,
+          "cpuUs": 18040.75,
+          "bytes": 16521234
+        },
+        "previous": {
+          "elapsedUs": 17547.3,
+          "cpuUs": 17456,
+          "bytes": 15802172
+        },
+        "activity": {
+          "elapsedUs": 4418.175,
+          "cpuUs": 5073,
+          "bytes": 5687108
+        }
+      },
+      "1536": {
+        "public": {
+          "elapsedUs": 20847.9,
+          "cpuUs": 21423.75,
+          "bytes": 19481730
+        },
+        "previous": {
+          "elapsedUs": 20961.3,
+          "cpuUs": 20853,
+          "bytes": 18677280
+        },
+        "activity": {
+          "elapsedUs": 22336.8,
+          "cpuUs": 22391,
+          "bytes": 18683764
+        }
+      }
+    },
+    "limits": "The 1536-row fallback used more CPU and elapsed time than public in this run. Input/output shape, resource pressure and client lifetime affect these measurements. This is not a whole-app or battery benchmark."
+  },
+  "independent": {
+    "initial": {
+      "actualStatesPerVersion": 876,
+      "extraLargeStates": 6,
+      "directABI": {
+        "calls": 1835,
+        "zero-returns-original-output-unchanged": 770,
+        "accepted-output-entries": 15998,
+        "signed-zero-estimated": 5
+      }
+    },
+    "volume": {
+      "uniqueCases": 132,
+      "pairedObservations": 150,
+      "matchingEntireOutcomeAndOrder": 145,
+      "whyFiveDiffered": "All five execution differences used a 20001-row response outside both projections. In fresh fixed-order processes all three versions, including public, returned Error, Error, Ready without history, Ready without history. No deterministic success or unique new failure is claimed."
+    },
+    "returnOwnership": {
+      "frozen": "5d3dc794",
+      "matchedStates": 209,
+      "nativeRepeatedCalls": 6144,
+      "nativeLeaksReported": 0,
+      "wholeFetch1200Rows": {
+        "previous": {
+          "inputsBytes": 383000,
+          "rows": 1200,
+          "medianAllocatedBytesPerCall": 8889111,
+          "medianFinalHeap": 39696456,
+          "medianFinalRSS": 153501696,
+          "medianFinalPhysical": 142377800,
+          "medianHighWaterPhysical": 142394184,
+          "highWaterRange": [
+            138904440,
+            144786224
+          ]
+        },
+        "final": {
+          "inputsBytes": 383000,
+          "rows": 1200,
+          "medianAllocatedBytesPerCall": 7739121,
+          "medianFinalHeap": 39666272,
+          "medianFinalRSS": 142458880,
+          "medianFinalPhysical": 132039472,
+          "medianHighWaterPhysical": 132055856,
+          "highWaterRange": [
+            131056432,
+            137560904
+          ]
+        }
+      },
+      "previousFinding": "Mixed managed and native versions lost 4 of 12 account readings in each upgrade direction. This revision required changes."
+    },
+    "afterMixedFix": {
+      "frozen": "d58ce2be",
+      "source": "Actual matching and mixed products with synthetic requests. Operating system installation was not performed.",
+      "profiles": 13,
+      "readsPerProfile": 244,
+      "totalReadings": 3172,
+      "mockRequests": 12506,
+      "pairedDifferences": 0,
+      "simultaneousFirstResponsesPerProcess": 16,
+      "transitionSteps": 17,
+      "rawABI": {
+        "legacyCalls": 577,
+        "legacyUnchangedDenials": 291,
+        "ownedCalls": 104,
+        "ownedClearedDenials": 50,
+        "crossThreadFreeByMatchingExporter": 54,
+        "mixedOwnershipCases": 27,
+        "expandedOnlyAccepted": 20,
+        "utf8LegacyOnlyAccepted": 9
+      }
+    }
+  },
+  "formalHarness": {
+    "volume": "INCONCLUSIVE",
+    "buffer": "INCONCLUSIVE",
+    "mixed": "INCONCLUSIVE",
+    "initial": "INCONCLUSIVE"
+  },
+  "unverified": [
+    "Native Windows evidence for cbf8ffdf must be taken from the new Windows CI probe. The preceding 3926525f Windows provider steps were skipped after a managed compilation error.",
+    "Live management accounts, physical Windows desktops, and real in-place installer file mixing."
+  ],
+  "evidenceSHA256": {
+    "whole-account.json": "30419b1194e7c1726f18418807cdff76b92de9547c84e02f160227396c135a74",
+    "case-comparison.json": "d9755389b34a9e2524ccd1d02b931216012ec62b06bd55f83647eae5714e63d6",
+    "peer/peer.json": "e46b463252edd9e1db0f80236fb432195f7b914252f9ba6772f159344333240c",
+    "peer/abi.json": "e272aec6a370e3a990d10c3e02115deaaf536c885266df9c1d513437bff2d170",
+    "volume/durable-suite.json": "6db205d4dac07126fd89a9417ec956165ee4c112eb0f92a19121c4dbb85bec4c",
+    "volume/peer/independent.json": "37d7aa1e78f28c60b70f91bbf1b11dd5589d2c5fd6d5af7b876e4ff0ed58702b",
+    "buffer/peer/independent.json": "0323c09dab9d006f7b63d8f8726e5483f1efaf15cb640e626553b93648ef8900",
+    "buffer/peer/abi.json": "0329feab4e5ae5bddb3e97b1e8015e5897ce8a440d3e597262962bd333328227",
+    "mixed/integrated-suite.json": "8926d9ed65f4b4a3acdd2ba094751b56867c1ff0ecbfb39cf1f1abac02368321",
+    "mixed/batched.json": "20fee58804d975296667aa2dbafbd9b80118964c59390faa9b04b8b2a78aa4e7",
+    "mixed/peer/independent.json": "f680fd3615c45159007ab94e8c763ab5305d4b3d1de6ad2a2b37b0f5141e4aa8",
+    "mixed/peer/abi.json": "efb9a80c206d4608c041ae4e59930040f9187159b299b4274d41dc4d3d8d31e0",
+    "mixed/final-xunit.log": "f34724c36cdd707b29e89bf090b44cfbf20cb4ef74120f7c8131faaf1f9a3a78",
+    "mixed/rust-test.log": "b1c1f1c9bc5227b5b55755880737a2c50360183420f166a32c43dd1d658712da",
+    "mixed/clippy.log": "e8fb0715b0e64b122d024502e364eb8a88a12f91826d9d522d2d9002899b0e56",
+    "mixed/gate.json": "2c306111f79b62e3733f3acd788bf51ab810b3aee0def6c17e5661032d3baa46"
+  }
+}
