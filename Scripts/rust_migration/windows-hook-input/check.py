@@ -138,7 +138,7 @@ def cases():
     return result
 
 
-def split_input(exe, parts, env, timeout=12):
+def split_input(exe, parts, env, timeout=12, *, command="claude-session-start", first_consumed=None):
     # Advance the input generator only after the child's stdin has consumed its fragment.
     with contextlib.ExitStack() as resources:
         if os.name == "nt":
@@ -186,7 +186,7 @@ def split_input(exe, parts, env, timeout=12):
                 return False
 
         with subprocess.Popen(
-            [exe, "claude-session-start"], stdin=reader, stdout=subprocess.PIPE,
+            [exe, command], stdin=reader, stdout=subprocess.PIPE,
             stderr=subprocess.PIPE, env=env,
         ) as child:
             if os.name == "nt":
@@ -210,6 +210,8 @@ def split_input(exe, parts, env, timeout=12):
                         break
                     if not consumed():
                         break
+                    if fragment == 1 and first_consumed is not None:
+                        first_consumed(child)
                 writer.close()
                 output, error = child.communicate(timeout=timeout)
                 if expired.is_set():
@@ -319,32 +321,23 @@ def main():
             assert actual == expected, (index, expected, actual)
             checkpoint("Compared fragmented stdin", index + 1)
         modules = None
+        public_modules = None
         if os.name == "nt":
-            with subprocess.Popen(
-                [candidate, "claude-status"],
-                stdin=subprocess.PIPE,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                env=env,
-            ) as child:
-                query = f"@((Get-Process -Id {child.pid} -ErrorAction Stop).Modules.ModuleName) | ConvertTo-Json -Compress"
-                names = subprocess.check_output(
-                    [
-                        "powershell.exe",
-                        "-NoProfile",
-                        "-NonInteractive",
-                        "-Command",
-                        query,
-                    ],
-                    env=env,
-                    timeout=20,
-                )
-                modules = sorted(name.lower() for name in json.loads(names))
-                assert candidate.name.lower() in modules and not (
-                    set(modules) & {"coreclr.dll", "clr.dll", "hostfxr.dll"}
-                ), modules
-                output, error = child.communicate(b"{}", timeout=12)
-                assert (child.returncode, output, error) == (0, b"", b"")
+            from windows_modules import loaded_modules
+
+            def inspect(exe):
+                names = []
+                def after_read(child):
+                    names.extend(loaded_modules(child))
+                outcome = split_input(exe, [b"{", b"}"], env, command="claude-status", first_consumed=after_read)
+                assert outcome == (0, b"", b"") and exe.name.lower() in names, (exe.name, outcome, names)
+                return names
+
+            managed_modules = {"coreclr.dll", "clr.dll", "hostfxr.dll"}
+            public_modules = inspect(oracle)
+            assert managed_modules.intersection(public_modules), public_modules
+            modules = inspect(candidate)
+            assert not managed_modules.intersection(modules), modules
         checkpoint("Measuring standalone startup", len(fragmented))
         timings = {}
         for cmd, data in [
@@ -389,6 +382,7 @@ def main():
         "resultDigest": digest(json.dumps(rows).encode()),
         "splitPipeCases": len(fragmented),
         "loadedWindowsModules": modules,
+        "oracleLoadedWindowsModules": public_modules,
         "platform": os.name,
         "startup": timings,
     }
