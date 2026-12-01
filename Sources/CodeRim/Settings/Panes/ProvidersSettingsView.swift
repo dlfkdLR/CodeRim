@@ -106,8 +106,9 @@ private struct ProvidersSettingsContent: View {
 
     private var list: some View {
         SettingsForm {
-            let added = providerRows.filter { notch.selectedProviderIDs.contains($0.id) }
-            let available = providerRows.filter { !notch.selectedProviderIDs.contains($0.id) }
+            let rows = providerRows
+            let added = rows.filter { notch.selectedProviderIDs.contains($0.id) }
+            let available = rows.filter { !notch.selectedProviderIDs.contains($0.id) }
 
             SettingsSection(title: "Added Providers") {
                 if added.isEmpty {
@@ -161,17 +162,7 @@ private struct ProvidersSettingsContent: View {
     // MARK: Rows
 
     private var providerRows: [ProviderRowModel] {
-        let order = notch.providerOrder
-        // Sort by the user's order, then by catalogue position as a stable
-        // tie-break — `Array.sorted` is not a stable sort, so without the
-        // second key the providers nobody has dragged would reshuffle on
-        // every render.
-        let ordered = NotchProviderCatalog.all.enumerated().sorted { lhs, rhs in
-            let li = order.firstIndex(of: lhs.element.id) ?? Int.max
-            let ri = order.firstIndex(of: rhs.element.id) ?? Int.max
-            return li != ri ? li < ri : lhs.offset < rhs.offset
-        }.map(\.element)
-        return ordered.map { entry in
+        NotchProviderCatalog.ordered(by: notch.providerOrder).map { entry in
             switch entry.id {
             case "codex":  return codexRow(name: entry.name)
             case "claude": return claudeRow(name: entry.name)

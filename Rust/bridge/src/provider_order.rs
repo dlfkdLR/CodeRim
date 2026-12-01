@@ -74,6 +74,55 @@ pub unsafe extern "C" fn cr_arrange_providers(
     1
 }
 
+/// Select each registered row at its first appearance in the saved order.
+/// Remaining rows follow registration order. Unknown ranks have no effect.
+///
+/// # Safety
+/// The caller lends separate aligned arrays of `preference_count` readable
+/// ranks and `count` writable indices for the duration of this call.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cr_order_registered_providers(
+    preferences: *const u16,
+    preference_count: usize,
+    count: u16,
+    positions: *mut u16,
+) -> u8 {
+    let n = usize::from(count);
+    if !(1..=LIMIT).contains(&n)
+        || !(1..=LIMIT).contains(&preference_count)
+        || preferences.is_null()
+        || positions.is_null()
+    {
+        return 0;
+    }
+    // SAFETY: both nonempty lengths are bounded and the host owns the buffers.
+    let (saved, positions) = unsafe {
+        (
+            slice::from_raw_parts(preferences, preference_count),
+            slice::from_raw_parts_mut(positions, n),
+        )
+    };
+    let mut seen = [0u64; LIMIT.div_ceil(64)];
+    let mut emitted = 0;
+    for rank in saved.iter().copied().chain(0..count) {
+        let index = usize::from(rank);
+        if index >= n {
+            continue;
+        }
+        let mask = 1u64 << (index % 64);
+        let word = &mut seen[index / 64];
+        if *word & mask == 0 {
+            *word |= mask;
+            positions[emitted] = rank;
+            emitted += 1;
+            if emitted == n {
+                break;
+            }
+        }
+    }
+    1
+}
+
 /// # Safety
 /// For a nonempty list the caller lends count aligned, readable ranks for the call.
 #[unsafe(no_mangle)]
