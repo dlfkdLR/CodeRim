@@ -16,6 +16,8 @@ Windows에서는 공개판과 후보가 사용량 1,536건을 같은 화면에 �
 
 Windows SQLite의 읽기 경로를 Apple Silicon에서 .NET과 SQLite로 비교했다. 공개판·직전판·후보 각각에서 복원 상태 816개, 반환 이벤트 63,101개, 오류 151건이 일치했다. 이어 Windows x64와 ARM64의 네이티브 CI에서 복원 사례 71개씩을 실행해 두 아키텍처의 결과 해시가 모두 일치했다. Mac에서 iPhone으로 전송할 공급자 보고서는 세 시간대의 독립 검사에서 값과 표시 순서가 일치했고, 동률 세션의 순서는 공개판에서도 실행에 따라 달랐다. [Windows 읽기·롤백](verification/2026-12-01/windows-stored-event-read.json) · [Windows CLI의 큰 공급자 스냅샷](verification/2026-12-01/windows-cli-provider-stream.json) · [iPhone 보고서 전송·재시도](verification/2026-12-01/macos-mobile-provider-report.json)
 
+복원 후 두 컴퓨터가 같은 ID로 보이던 상태에서 iPhone 설정의 ‘Disconnect’를 실제로 눌렀다. 오래된 선택은 409로 중단됐고 두 기기의 사용량이 남았다. 새 목록에서 PC를 골라 한 번 더 확인하자 PC만 삭제됐다. 독립 검토에서는 같은 저장 ID의 페어링이 교체된 경우와 다른 소유자의 로그인을 가리키는 복원 행도 확인했다. 공개판 서버로 롤백한 동안에는 선택 버전을 검사할 수 없다. [Relay 복원·롤백과 iPhone 화면 3장](verification/2026-12-01/relay-confirmed-device-removal.json)
+
 Windows 공급자 비용 이력은 4개 문화권에서 공개판·직전판·Rust·관리 코드의 출력과 오류를 비교했다. Apple Silicon에서 10,000행을 처리할 때 관리 메모리 할당은 공개판 7.49MB에서 후보 4.11MB로 줄었다. 1,024행에서는 후보의 경과 시간이 늘었고, 512행의 실제 공급자 스크립트 조회에서는 CPU 시간이 늘었다. [측정 조건과 크기별 결과](verification/2026-12-01/windows-provider-cost-history.json)
 
 제품 소스의 물리적 줄 수는 `f0fc3120`에서 136,626줄이다. Rust는 32,866줄(24.055%), Swift는 50,156줄, C#은 47,531줄이다. 같은 범위에서 공개판은 총 88,673줄이었다. 이 집계에는 소스 내 테스트와 주석·빈 줄이 포함된다. 기능별 전환과 검증은 위 표의 실행 결과로 추적한다. [집계 범위와 버전별 수치](verification/2026-11-26/production-source-lines.json)

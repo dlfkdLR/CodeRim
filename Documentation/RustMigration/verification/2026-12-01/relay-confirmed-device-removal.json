@@ -1,0 +1,544 @@
+{
+  "component": "Paired computer renaming, restored desktop identity and explicitly confirmed phone deletion",
+  "public": "ea7a29c58ee7ab51228ed79880820f51192e8ebe",
+  "previousManagement": "cd713f14ba958346b30344c8e0e5b75302f4eff3",
+  "reviewedManagement": "605c6a116ff75ae50cdbff06ad9c51cb33191374",
+  "reviewedFirstSelection": "276aff4d5cb1a5354ecf894b377e57c3bb41abe7",
+  "reviewedFinalSelection": "33bd1943f807426eb5f523468d711faef137d1b5",
+  "integrated": "9440e2c535b0c9941ae2b49346a13224bef77af2",
+  "behavior": {
+    "desktop": "A conflicting restored desktop writer must pair again. Keep the saved usage. The ordinary rename path reads the smaller sequence projection and the default Worker runs the Rust Wasm revision calculation. Malformed siblings retain ordered errors before writes.",
+    "phone": "A capable iPhone asks for CodeRim-Device-Selection: 1 on snapshot, view change and explicit device deletion. The Worker returns an opaque per-device version covering owner, canonical SQLite device ID and pairing. The iPhone echoes the version captured when the user selected Disconnect. A 409 triggers a refreshed list and a notice. A second deletion needs another explicit confirmation in the UI.",
+    "legacy": "Public clients keep the original successful deletion for unambiguous IDs. A stale alias that could select a sibling instead gets 409. When the alias source is deleted, the guard for its surviving sibling stays until that device is deleted. Normal old-client snapshots keep their original wire shape.",
+    "storage": "A new guard table contains only canonical device IDs with a cascading reference to devices. The first guard is written in the same transaction that removes an overlapping alias. The target account data floor is preserved. If its session reference names another owner or a phone, remove only the selected device row. Leave the other login and its state intact, apart from the ordinary account-wide picker refresh after an explicit deletion.",
+    "rollback": "Public v2.1.41 can reopen a candidate SQLite file. It neither requests nor enforces selection versions while serving traffic. If rolling back a relay that contains overlapping restored IDs, defer manual phone disconnects until a version-aware relay serves them. Reinstalling the candidate resumes enforcement for the surviving pair."
+  },
+  "localVerification": {
+    "managementBeforeSelectionChange": {
+      "rootStatesPerVersion": 38,
+      "actionsPerState": 11,
+      "reviewStatesPerVersion": 51,
+      "reviewRequestsPerVersion": 317,
+      "sqliteRecovery": "Four directed public↔candidate and immediate-predecessor↔candidate histories, each with actual workerd disposal/reopen after renaming and then again after deletion. All seven observed tables and both full mobile snapshots preserved through the first boot. Deletion contents preserved across return to the original binary, repeated remove returned 404 without affecting observed tables.",
+      "faults": [
+        {
+          "case": "fault-delete",
+          "before": "4f4e3414295e41d510c68703bc54d62956066b9985c514c96caf00f3b036d718",
+          "afterFailure": "4f4e3414295e41d510c68703bc54d62956066b9985c514c96caf00f3b036d718",
+          "retry": {
+            "status": 200,
+            "body": {
+              "ok": true
+            },
+            "hash": "a41fd711403bdf671e1c7bb3d257a5749b7a17f9deff696a2821072895121be7"
+          },
+          "changedOnRetry": [
+            "devices",
+            "sessions",
+            "views",
+            "starters"
+          ]
+        },
+        {
+          "case": "fault-view",
+          "before": "4f4e3414295e41d510c68703bc54d62956066b9985c514c96caf00f3b036d718",
+          "afterFailure": "4f4e3414295e41d510c68703bc54d62956066b9985c514c96caf00f3b036d718",
+          "retry": {
+            "status": 200,
+            "body": {
+              "ok": true
+            },
+            "hash": "a41fd711403bdf671e1c7bb3d257a5749b7a17f9deff696a2821072895121be7"
+          },
+          "changedOnRetry": [
+            "devices",
+            "sessions",
+            "views",
+            "starters"
+          ]
+        },
+        {
+          "case": "fault-write",
+          "before": "4f4e3414295e41d510c68703bc54d62956066b9985c514c96caf00f3b036d718",
+          "afterFailure": "4f4e3414295e41d510c68703bc54d62956066b9985c514c96caf00f3b036d718",
+          "retry": {
+            "status": 200,
+            "body": {
+              "ok": true
+            },
+            "hash": "a41fd711403bdf671e1c7bb3d257a5749b7a17f9deff696a2821072895121be7"
+          },
+          "changedOnRetry": [
+            "devices",
+            "views",
+            "starters"
+          ]
+        }
+      ]
+    },
+    "firstFinding": "The first canonical implementation could delete a different computer from a cached public list when both names shared the same displayed ID. The first confirmation fix then failed to stamp the source of an alias whose pairing was replaced. Both precursors were reproduced on synthetic data before revising the implementation.",
+    "rootFinal": {
+      "workerUpgradeScenarios": 10,
+      "actualWorkerRequests": 87,
+      "workerSuite": 123,
+      "integratedReleaseSimulatorXCTests": 56,
+      "independent": {
+        "fixtureDatabases": 15,
+        "actualPublicEndpointRequests": 115,
+        "workerBootsIncludingRestartsAndVersionTransitions": 33,
+        "explicitStateOrShapeComparisons": 399,
+        "independentSQLiteReadsAfterDisposal": 15
+      },
+      "swiftClientRequests": 504,
+      "host": "Local Apple Silicon, workerd + Miniflare with file-backed DO SQLite, native iPhone 17 Pro simulator; no production traffic."
+    },
+    "actualSettingsUI": {
+      "project": "XCTest drove both real SwiftUI disconnect menus and confirmation dialogs. A temporary app fixture supplied an in-memory login, a loopback endpoint and Settings as the starting view. URLSession and both actual public and candidate workerd HTTP handlers used the same synthetic database. The Worker was switched on the initial DELETE.",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/v1/snapshot",
+          "http": 200,
+          "worker": "public",
+          "versionedRequest": true,
+          "containsSelectionVersion": false,
+          "remaining": [
+            "owned-0",
+            "owned-1"
+          ]
+        },
+        {
+          "method": "DELETE",
+          "path": "/v1/devices/owned-1",
+          "http": 409,
+          "worker": "candidate",
+          "versionedRequest": true,
+          "containsSelectionVersion": false,
+          "remaining": [
+            "owned-0",
+            "owned-1"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/v1/snapshot",
+          "http": 200,
+          "worker": "candidate",
+          "versionedRequest": true,
+          "containsSelectionVersion": false,
+          "remaining": [
+            "owned-0",
+            "owned-1"
+          ]
+        },
+        {
+          "method": "DELETE",
+          "path": "/v1/devices/owned-1",
+          "http": 200,
+          "worker": "candidate",
+          "versionedRequest": true,
+          "containsSelectionVersion": true,
+          "remaining": [
+            "owned-0"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/v1/snapshot",
+          "http": 200,
+          "worker": "candidate",
+          "versionedRequest": true,
+          "containsSelectionVersion": false,
+          "remaining": [
+            "owned-0"
+          ]
+        }
+      ],
+      "screens": {
+        "remaining-mac": {
+          "path": "relay-confirmed-device-removal/remaining-mac.png",
+          "sha256": "01948a7011521969d9a020d15f7cd0c3232d6a77d5b726421e9aad545a91c51b"
+        },
+        "refreshed-list": {
+          "path": "relay-confirmed-device-removal/refreshed-list.png",
+          "sha256": "289548efded09a7a564c7ca8134672df9444f25017e2a80c939a80db5e317803"
+        },
+        "cached-confirmation": {
+          "path": "relay-confirmed-device-removal/cached-confirmation.png",
+          "sha256": "e7c4d142e4416d16300aa22c2ce471e9a29ad2cc3bd02045d531974c31f02504"
+        }
+      }
+    }
+  },
+  "measurements": {
+    "management": "The following whole local workerd request batches compare v2.1.41, cd713f14 and the first selection fix at 276aff4d. Seven interleaved rounds. The grid records physical SQLite row counters from the runtime. The later version negotiation was measured separately on the final source.",
+    "managementBatches": {
+      "same/1/4/v2.1.41": {
+        "actions": 8,
+        "reads": 33,
+        "writes": 1,
+        "medianBatchWallMs": 2.193,
+        "medianBatchCPUus": 1422.958
+      },
+      "same/1/4/cd713f14": {
+        "actions": 8,
+        "reads": 34,
+        "writes": 1,
+        "medianBatchWallMs": 2.52,
+        "medianBatchCPUus": 1614.375
+      },
+      "same/1/4/candidate": {
+        "actions": 8,
+        "reads": 34,
+        "writes": 1,
+        "medianBatchWallMs": 2.202,
+        "medianBatchCPUus": 1375.875
+      },
+      "same/4/12/v2.1.41": {
+        "actions": 8,
+        "reads": 81,
+        "writes": 1,
+        "medianBatchWallMs": 2.045,
+        "medianBatchCPUus": 1411.625
+      },
+      "same/4/12/cd713f14": {
+        "actions": 8,
+        "reads": 82,
+        "writes": 1,
+        "medianBatchWallMs": 2.289,
+        "medianBatchCPUus": 1742.625
+      },
+      "same/4/12/candidate": {
+        "actions": 8,
+        "reads": 42,
+        "writes": 1,
+        "medianBatchWallMs": 2.186,
+        "medianBatchCPUus": 1456.292
+      },
+      "same/16/85/v2.1.41": {
+        "actions": 8,
+        "reads": 273,
+        "writes": 1,
+        "medianBatchWallMs": 5.937,
+        "medianBatchCPUus": 5173.917
+      },
+      "same/16/85/cd713f14": {
+        "actions": 8,
+        "reads": 274,
+        "writes": 1,
+        "medianBatchWallMs": 6.371,
+        "medianBatchCPUus": 5444.083
+      },
+      "same/16/85/candidate": {
+        "actions": 8,
+        "reads": 42,
+        "writes": 1,
+        "medianBatchWallMs": 2.307,
+        "medianBatchCPUus": 1606.25
+      },
+      "renamed/1/4/v2.1.41": {
+        "actions": 8,
+        "reads": 136,
+        "writes": 27,
+        "medianBatchWallMs": 3.419,
+        "medianBatchCPUus": 2355.125
+      },
+      "renamed/1/4/cd713f14": {
+        "actions": 8,
+        "reads": 121,
+        "writes": 27,
+        "medianBatchWallMs": 3.996,
+        "medianBatchCPUus": 3423.542
+      },
+      "renamed/1/4/candidate": {
+        "actions": 8,
+        "reads": 121,
+        "writes": 27,
+        "medianBatchWallMs": 3.659,
+        "medianBatchCPUus": 2558.083
+      },
+      "renamed/4/12/v2.1.41": {
+        "actions": 8,
+        "reads": 304,
+        "writes": 27,
+        "medianBatchWallMs": 4.057,
+        "medianBatchCPUus": 3150.75
+      },
+      "renamed/4/12/cd713f14": {
+        "actions": 8,
+        "reads": 265,
+        "writes": 27,
+        "medianBatchWallMs": 3.689,
+        "medianBatchCPUus": 2939.042
+      },
+      "renamed/4/12/candidate": {
+        "actions": 8,
+        "reads": 257,
+        "writes": 27,
+        "medianBatchWallMs": 3.982,
+        "medianBatchCPUus": 3290.25
+      },
+      "renamed/16/85/v2.1.41": {
+        "actions": 8,
+        "reads": 976,
+        "writes": 27,
+        "medianBatchWallMs": 14.282,
+        "medianBatchCPUus": 13229.75
+      },
+      "renamed/16/85/cd713f14": {
+        "actions": 8,
+        "reads": 841,
+        "writes": 27,
+        "medianBatchWallMs": 13.135,
+        "medianBatchCPUus": 11771.75
+      },
+      "renamed/16/85/candidate": {
+        "actions": 8,
+        "reads": 737,
+        "writes": 27,
+        "medianBatchWallMs": 9.89,
+        "medianBatchCPUus": 8602.75
+      },
+      "missing/1/4/v2.1.41": {
+        "actions": 8,
+        "reads": 33,
+        "writes": 1,
+        "medianBatchWallMs": 2.056,
+        "medianBatchCPUus": 1232.917
+      },
+      "missing/1/4/cd713f14": {
+        "actions": 8,
+        "reads": 33,
+        "writes": 1,
+        "medianBatchWallMs": 2.008,
+        "medianBatchCPUus": 1330.458
+      },
+      "missing/1/4/candidate": {
+        "actions": 8,
+        "reads": 17,
+        "writes": 1,
+        "medianBatchWallMs": 2.133,
+        "medianBatchCPUus": 1180.917
+      },
+      "missing/16/85/v2.1.41": {
+        "actions": 8,
+        "reads": 273,
+        "writes": 1,
+        "medianBatchWallMs": 5.505,
+        "medianBatchCPUus": 4902.833
+      },
+      "missing/16/85/cd713f14": {
+        "actions": 8,
+        "reads": 273,
+        "writes": 1,
+        "medianBatchWallMs": 5.723,
+        "medianBatchCPUus": 5015.625
+      },
+      "missing/16/85/candidate": {
+        "actions": 8,
+        "reads": 17,
+        "writes": 1,
+        "medianBatchWallMs": 1.686,
+        "medianBatchCPUus": 1153.75
+      },
+      "removed/1/4/v2.1.41": {
+        "actions": 1,
+        "reads": 12,
+        "writes": 7,
+        "medianBatchWallMs": 1.596,
+        "medianBatchCPUus": 869.75
+      },
+      "removed/1/4/cd713f14": {
+        "actions": 1,
+        "reads": 12,
+        "writes": 7,
+        "medianBatchWallMs": 1.643,
+        "medianBatchCPUus": 1025.25
+      },
+      "removed/1/4/candidate": {
+        "actions": 1,
+        "reads": 12,
+        "writes": 7,
+        "medianBatchWallMs": 1.557,
+        "medianBatchCPUus": 915.917
+      },
+      "removed/16/85/v2.1.41": {
+        "actions": 4,
+        "reads": 382,
+        "writes": 33,
+        "medianBatchWallMs": 5.832,
+        "medianBatchCPUus": 4950.5
+      },
+      "removed/16/85/cd713f14": {
+        "actions": 4,
+        "reads": 382,
+        "writes": 33,
+        "medianBatchWallMs": 5.966,
+        "medianBatchCPUus": 5116.083
+      },
+      "removed/16/85/candidate": {
+        "actions": 4,
+        "reads": 328,
+        "writes": 33,
+        "medianBatchWallMs": 5.708,
+        "medianBatchCPUus": 4674.292
+      }
+    },
+    "list": "Final 33bd1943 GETs, seven warmed median observations per configuration. Sizes include JSON before compression. Request header bytes and actual network are excluded. At 16 devices the additional selection versions added 1,344 bytes to the response, with the same read/write counts.",
+    "listPerRequest": {
+      "0/0/candidate-versioned": {
+        "bytes": 568.0,
+        "reads": 2.042,
+        "writes": 0.083,
+        "wallMs": 0.299,
+        "cpuMs": 0.234
+      },
+      "0/0/public": {
+        "bytes": 568.0,
+        "reads": 5.042,
+        "writes": 0.083,
+        "wallMs": 0.286,
+        "cpuMs": 0.247
+      },
+      "0/0/previous": {
+        "bytes": 568.0,
+        "reads": 2.042,
+        "writes": 0.083,
+        "wallMs": 0.28,
+        "cpuMs": 0.24
+      },
+      "0/0/candidate-legacy": {
+        "bytes": 568.0,
+        "reads": 2.042,
+        "writes": 0.083,
+        "wallMs": 0.273,
+        "cpuMs": 0.224
+      },
+      "1/0/candidate-versioned": {
+        "bytes": 743.0,
+        "reads": 4.042,
+        "writes": 0.083,
+        "wallMs": 0.33,
+        "cpuMs": 0.289
+      },
+      "1/0/public": {
+        "bytes": 659.0,
+        "reads": 8.042,
+        "writes": 0.083,
+        "wallMs": 0.326,
+        "cpuMs": 0.229
+      },
+      "1/0/previous": {
+        "bytes": 659.0,
+        "reads": 4.042,
+        "writes": 0.083,
+        "wallMs": 0.37,
+        "cpuMs": 0.326
+      },
+      "1/0/candidate-legacy": {
+        "bytes": 659.0,
+        "reads": 4.042,
+        "writes": 0.083,
+        "wallMs": 0.283,
+        "cpuMs": 0.219
+      },
+      "4/12/candidate-versioned": {
+        "bytes": 2363.0,
+        "reads": 10.056,
+        "writes": 0.111,
+        "wallMs": 0.451,
+        "cpuMs": 0.462
+      },
+      "4/12/public": {
+        "bytes": 2027.0,
+        "reads": 17.056,
+        "writes": 0.111,
+        "wallMs": 0.417,
+        "cpuMs": 0.344
+      },
+      "4/12/previous": {
+        "bytes": 2027.0,
+        "reads": 10.056,
+        "writes": 0.111,
+        "wallMs": 0.568,
+        "cpuMs": 0.367
+      },
+      "4/12/candidate-legacy": {
+        "bytes": 2027.0,
+        "reads": 10.056,
+        "writes": 0.111,
+        "wallMs": 0.422,
+        "cpuMs": 0.373
+      },
+      "16/85/candidate-versioned": {
+        "bytes": 9680.0,
+        "reads": 34.0,
+        "writes": 0.0,
+        "wallMs": 2.026,
+        "cpuMs": 2.123
+      },
+      "16/85/public": {
+        "bytes": 8336.0,
+        "reads": 53.0,
+        "writes": 0.0,
+        "wallMs": 3.077,
+        "cpuMs": 2.848
+      },
+      "16/85/previous": {
+        "bytes": 8336.0,
+        "reads": 34.0,
+        "writes": 0.0,
+        "wallMs": 2.023,
+        "cpuMs": 1.684
+      },
+      "16/85/candidate-legacy": {
+        "bytes": 8336.0,
+        "reads": 34.0,
+        "writes": 0.0,
+        "wallMs": 2.405,
+        "cpuMs": 1.987
+      }
+    }
+  },
+  "formalGate": {
+    "management": {
+      "decision": "INCONCLUSIVE",
+      "missing": [
+        "baseline not passing",
+        "candidate check unavailable",
+        "independent code review missing/stale"
+      ]
+    },
+    "initialSelection": {
+      "decision": "INCONCLUSIVE",
+      "missing": [
+        "baseline not passing",
+        "candidate check unavailable",
+        "independent code review missing/stale"
+      ]
+    },
+    "finalSelection": {
+      "decision": "INCONCLUSIVE",
+      "missing": [
+        "baseline not passing",
+        "candidate check unavailable",
+        "independent code review missing/stale"
+      ]
+    }
+  },
+  "evidenceSha256": {
+    "relay-managed-devices-evidence/matrix.json": "557b7b3a8875695e5bd1dc3f4ee91fc3c84d4a128d000162213f552cfd54f80a",
+    "relay-managed-devices-evidence/independent.json": "b1056b6475bea2b31ad8a1f1edfc104c3c957978f12b5fabe9305ca137ff3362",
+    "relay-managed-devices-evidence/stale-before.json": "d811d8f10ecc574805d445b69e2e48b42d5f1dac6057d930fd284ecfd8f6586c",
+    "relay-confirmed-removal-evidence/peer-selection.json": "ff3854e5f9bdc39fc2264bd2de5f1c5a16b922f9de4560c5e9679ae93feff26f",
+    "relay-confirmed-removal-evidence/cost.json": "f0dc4f73e0cb17c8806e551f7fab4e4bdfda8a17490a9573ef3250e951ea4a22",
+    "relay-confirmed-removal-evidence/reconfirm/product.patch": "ab0c8865b7ba2e3d84bf2716b6f061b0e5200df6ee406b7539578bbda10d306e",
+    "relay-confirmed-removal-evidence/reconfirm/confirmed-selection.json": "9654e0983d654f355b739e1434bcaaa65a202a8fe54a635611208c58b195e8b4",
+    "relay-confirmed-removal-evidence/reconfirm/peer.json": "17e7a7844072d12b59ec3e99cebfbff8ea1305f6122e479083ffddd431fe8042",
+    "relay-confirmed-removal-evidence/reconfirm/peer-client.json": "af1fae932e3f816f04445b321db218f06787a05ed78713f9a5d210890f6b8d4b",
+    "relay-confirmed-removal-evidence/reconfirm/list-cost.json": "10521540e5f763c500c41e5fc144ce5c948f3e3ca5f08cea56eac1c2bbc2a0d0",
+    "relay-confirmed-removal-evidence/reconfirm/ui-worker-requests.jsonl": "7bdb180323c1066bc08533a9d47b81fa1c06678d40817e3283fc93b18b65b7eb",
+    "relay-confirmed-removal-evidence/reconfirm/integrated-relay.log": "37a355edc73e86d1a6ba3b91eef61ddfde3bb28af6289cb663f72e359130f565",
+    "relay-confirmed-removal-evidence/reconfirm/integrated-mobile.log": "2298a7a5417d933dbcad73deddff2e88a6ca080643571f571c8f7360fcb0ed08"
+  }
+}
