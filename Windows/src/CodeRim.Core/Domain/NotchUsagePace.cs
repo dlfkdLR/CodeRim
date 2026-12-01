@@ -10,6 +10,9 @@ public sealed record NotchUsagePace(double PercentagePoints)
     {
         get
         {
+#if CODERIM_RUST_ACCOUNTING
+            if (RustNotchUsagePace.Summary(PercentagePoints) is { } summary) return summary;
+#endif
             var magnitude = Math.Abs(PercentagePoints);
             var rounded = Math.Round(magnitude, 1, MidpointRounding.AwayFromZero);
             var value = rounded == 0 && magnitude > 0 ? "<0.1" : rounded.ToString("0.#", CultureInfo.InvariantCulture);
@@ -24,7 +27,12 @@ public sealed record NotchUsagePace(double PercentagePoints)
             || window.DurationMinutes <= 0 || window.ResetsAt is not { } reset) return null;
         var remaining = (reset - now).TotalSeconds;
         if (remaining <= 0) return null;
-        var elapsed = 1 - Math.Min(remaining / (window.DurationMinutes * 60d), 1);
-        return new((Math.Min(used / 100, 1) - elapsed) * 100);
+        var usedFraction = used / 100;
+        var duration = window.DurationMinutes * 60d;
+#if CODERIM_RUST_ACCOUNTING
+        if (RustNotchUsagePace.TryCalculate(usedFraction, duration, remaining, out var points)) return new(points);
+#endif
+        var elapsed = 1 - Math.Min(remaining / duration, 1);
+        return new((Math.Min(usedFraction, 1) - elapsed) * 100);
     }
 }
