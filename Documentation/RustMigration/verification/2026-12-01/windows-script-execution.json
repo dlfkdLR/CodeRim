@@ -278,5 +278,38 @@
     "lifetime/first-use/retention.json": "c1bef7ec3aec6e4bcb3c95a167e8ceefad7bd0360f2b7c210d472461a04d1ba0",
     "lifetime/first-use/integrated-xunit.log": "2243cecf145c67f255a8317f8de3316ec3064ab7869ce9e2a8688ebd7881dda8",
     "lifetime/first-use/gate.json": "c99a5dfe249ef44f9f87b6b113f37922ab2718d8c12d86a23f752eda1d417ddf"
+  },
+  "managedReleaseBuild": {
+    "failedRevision": "3926525f09cf9e1201fa3eab3cd75d8f22c28565",
+    "jobs": {
+      "standaloneAndLedgerX64": "https://github.com/dlfkdLR/CodeRim/actions/runs/46559095096/job/142341611427",
+      "standaloneAndLedgerARM64": "https://github.com/dlfkdLR/CodeRim/actions/runs/46559095096/job/142341611345",
+      "msiX64": "https://github.com/dlfkdLR/CodeRim/actions/runs/46559095096/job/142341611378",
+      "msiARM64": "https://github.com/dlfkdLR/CodeRim/actions/runs/46559095096/job/142341611404"
+    },
+    "observed": "CA1822 prevented the current source from building its managed executor. The ordinary standalone and SQLite comparison failed on both Windows hosts, as did managed publication inside the MSI test. Later official-provider steps were skipped. The ARM64 notification-area control also failed independently.",
+    "fix": "8922a7cbd3eb5b43f0e0710a6fa123ec36057d7d",
+    "direct": "Reproduced in Release on macOS. The managed profile now has a static executor. The Rust-enabled client still owns its cache. Both profiles built cleanly and both native Windows architectures cross-published locally.",
+    "ledger": {
+      "candidate": "8922a7cbd3eb5b43f0e0710a6fa123ec36057d7d",
+      "statesPerBuild": 144,
+      "counts": {
+        "checks": 200,
+        "high": 92,
+        "standard": 108,
+        "corrected": 16,
+        "withWrites": 24,
+        "resourceLimitReached": 40
+      }
+    },
+    "peer": "Six configurations each matched 10 scenarios and 23 requests. Five Rust-enabled methods had identical IL. The reviewer extracted and checked the managed assemblies from the Windows publications.",
+    "formalHarness": "INCONCLUSIVE",
+    "sha256": {
+      "original.log": "b20871b600c357ab87149481b10fc170ad1bae2836adfa1297e7c0b325c4491c",
+      "managed.log": "1b490260d3c86d989a4c2998e2be0809a927849e9a7215b836ff83809199ea57",
+      "frozen-ledger.json": "e9e839a89a01283c56cfe30962ef104e73c1799728e5cf55037e24b60ba73637",
+      "peer.json": "f8c64af9dc5c7705303c0d9d943dd056b5232252536e32b45dffee471b97dc54",
+      "gate.json": "ff19c4583776b534aa124ea8823681261554c7290c32e6355cd0976324481459"
+    }
   }
 }
