@@ -1,0 +1,35 @@
+{
+  "component": "Generated iPhone Xcode project, simulator extension embed and App Intents extraction for the UI test runner",
+  "reviewed": "8e2d7afd",
+  "previous": "17700272",
+  "changes": "Set COPY_PHASE_STRIP to NO only when the app embeds the already signed extension for iphonesimulator. Set LM_SKIP_METADATA_EXTRACTION only on the external UI test runner, which has no intents. The app and its extension continue to generate the WidgetKit navigation intent.",
+  "local": {
+    "releaseSimulatorUnitTests": 56,
+    "debugSimulatorSettingsMenuUITests": 1,
+    "warningsInVerifiedCandidateLogs": 0,
+    "codesign": "Strict and deep verification succeeded for the Release simulator app and the separately built extension. Simulator signing was ad hoc.",
+    "generatedProject": {
+      "projectSha256": "072782e112dd42bbe534b8a02c1d06a420781697405cdc3b7959782e1fbd596f",
+      "matchesRegeneration": true
+    }
+  },
+  "independent": {
+    "effectiveConfigurationsCompared": 40,
+    "artifactsVerifiedPerSide": 6,
+    "embeddedExtensionFilesCompared": 5,
+    "device": "Each side built for generic iPhoneOS with signing disabled. The device embed still had its strip flag.",
+    "metadata": "The app and extension retained IslandNavigationIntent with six ordered arguments. Three runs of the same Xcode extraction tool on the same binary varied the order of resolvableInputTypes within an argument.",
+    "formalGate": "INCONCLUSIVE"
+  },
+  "evidenceSha256": {
+    "product.patch": "3c6c9107431ead0446ba6a97619d05519b8bcfb2d68594e9bce19c2e6e0fd90d",
+    "generated.json": "52bfadd5a0a3bd71a288e79985b9b9d423d53eeca8f6d260c299d1bf664b64ce",
+    "peer.json": "0258ed1cfac91dda428532e17e7335aeef941204f6c7181e5e74d5b371421ee5",
+    "corrected-release.log": "1f0ad9c19a96f598c373267ba4f983c6a7ad9f33cb7dd52999ef143dfc5cfb02",
+    "normal-settings-ui.log": "60e022e70ef59599da301a1cc7cb3bdf67ff72094ea780b49fa0c3ec60d8395e"
+  },
+  "limits": [
+    "There was no distribution signature, real iPhone install, notarization or deployment in these tests.",
+    "Flags and extraction behavior were checked against this installed Xcode."
+  ]
+}
