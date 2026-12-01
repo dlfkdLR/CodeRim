@@ -26,6 +26,10 @@ Windows OpenRouter에서 같은 클라이언트가 합성 사용량 512행을 �
 
 Windows OpenRouter의 공식 사용 내역은 두 응답을 합쳐 16~1,280행인 일반 입력에서 Rust가 중복·비용·UTC 날짜를 처리한다. Apple Silicon의 .NET에서 공개판과 전체 조회 274개가 일치했다. 1,024행 조회의 CPU 중앙값은 19.94→4.80ms, 관리 힙 할당은 13.48→4.82MB였다. 스크립트로 처리한 1,536행에서는 CPU가 21.42→22.39ms였다. 업데이트 중 호스트와 라이브러리의 버전이 다른 조합을 포함한 독립 실행 3,172회에서도 표시값이 일치했다. [처리 범위·예외·버전 교차·측정](verification/2026-12-01/windows-openrouter-activity.json)
 
+Windows x64와 ARM64에서는 각각 Crof 203개, Synthetic 106개, Venice 103개 입력이 공개판 비교 기준을 통과했다. OpenRouter는 아키텍처별로 전체 조회 274개와 라이브러리 버전 조합 5개를 비교했다. 공개판의 대용량 Venice 응답은 스크립트 메모리 상태에 따라 결과가 달라져 원래 상태와 요청 기록을 함께 남겼다. [아키텍처별 실제 측정과 CI 산출물 해시](verification/2026-12-01/windows-official-quota-native.json)
+
+구버전 라이브러리에 선택한 공급자의 함수가 없으면 이미 받은 응답을 번들 스크립트로 읽는다. Apple Silicon의 .NET에서 실제 라이브러리 5개로 비교했을 때 직전 후보가 정상 조회를 오류로 표시하던 80건이 복구됐다. 수정본의 645회 조회와 555회 합성 HTTP 전송에서 공개판과의 차이 및 중복 요청이 없었다. [버전 조합과 동시 요청 검증](verification/2026-12-01/windows-quota-bridge-compat.json)
+
 제품 소스는 `bb248c6a`에서 137,330줄이며 Rust 33,139줄(24.131%), Swift 50,288줄, C# 47,750줄이다. 공개판은 같은 범위에서 88,673줄이다. 이전 집계 범위에 여러 실행 파일이 참조하는 Rust 공용 파일을 한 번씩 더했다. 주석·빈 줄·파일 내 테스트·호환 구현도 줄 수에 포함된다. [언어별 수치와 이전 범위의 대조](verification/2026-12-01/product-source-census.json)
 
 ## First integrated candidate

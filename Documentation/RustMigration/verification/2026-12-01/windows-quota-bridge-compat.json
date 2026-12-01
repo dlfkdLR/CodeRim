@@ -1,0 +1,126 @@
+{
+  "scope": "Crof, Synthetic and Venice with a mismatched installed native library that still provides the common settings entry point. An older bridge could turn a valid single-GET result into a generic error. The same response is now replayed by the bundled script, and future reads for that provider use the script for the process lifetime. Dedicated per-provider state keeps the remaining native projections active.",
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "reviewedSource": {
+    "A": "d67fd5bd5e48dbf7e7ed859b1416ef306cd8686d",
+    "B": "f9600413583bc6cf66fdc4d1067ae2bc59d6b20a"
+  },
+  "integratedProduct": "d335effa",
+  "integratedChecks": "5ed28e4c",
+  "localPlatform": "macOS Apple Silicon, .NET 10 and independently built native libraries. All credentials and HTTP responses were synthetic.",
+  "independentReviewSHA256": "d3aeffd8d2e3d125307c8a449da904c85220822ab7bac6e22ba7593b26913a15",
+  "independent": {
+    "builds": "Fresh Release .NET 10 builds from Git for published v2.1.41 (managed), the immediate previous revision, and d67fd5bd (with Rust). All three succeeded with repository analyzer settings. Each isolated runtime verified the loaded Core.dll SHA against its independent build.",
+    "abi": "Five native library files cover zero, one, two and three quota projections. Two distinct Venice-only files include a fresh build from the immediate parent of the Synthetic implementation. A single side never changes its managed DLL across native combinations.",
+    "totals": {
+      "beforeReads": 645,
+      "beforeRequests": 555,
+      "beforeDifferentReads": 80,
+      "candidateReads": 645,
+      "candidateRequests": 555,
+      "candidateDifferentReads": 0,
+      "publicReads": 129,
+      "publicRequests": 111,
+      "publicDifferentReads": 0
+    },
+    "history": "The 80 earlier mismatches are repeated manifestations of the same missing-symbol behavior: a successful published fixture returned Error in the previous Rust-enabled build. All 645 candidate rows (555 synthetic HTTP sends) compare equal with the public outputs for the same input, including complete windows, account metadata, dynamic values, timestamps-present bit, setting lookup order and outbound headers; timestamp precision itself was not compared.",
+    "concurrency": "Twelve initially unprimed owned reads (4 per provider, 2 independent clients) reached an explicit HTTP response barrier before the first 200 was released. Every valid read made exactly one request, used the credential on the second lookup and returned the per-request body. Forward and reverse ordering in fresh processes, same-client and separate-client reads, and reflection of the actual per-provider flags verified only observed missing exports switch on. Non-200/auth/network/cancel events did not set a new flag. New processes start with the flags clear. A concurrent first wave may independently encounter the missing symbol on more than one read; there is no claim of a single exception per process.",
+    "errors": "Missing/withdrawn key, 401, 403, other 2xx, 429, 500, in-flight and pre-cancel, simulated I/O/timeout, declared oversized body (including 401), null/malformed/valid payloads and later success all match the published behavior. Regular FetchAsync before and after fallback leaves detection flags alone. The buffered replay emitted zero extra HTTP requests.",
+    "performance": {
+      "design": "Three alternating fresh processes per side for a matching bridge, 5 warm batches of 250 synthetic quota reads per provider/process, 60 excluded warm-up reads. Medians include local handler and bookkeeping, with ambient scheduling noise.",
+      "medianPerRead": {
+        "before-full": {
+          "crof": {
+            "us": 14.452399999999999,
+            "cpuUs": 35.52,
+            "bytes": 23383.744
+          },
+          "venice": {
+            "us": 6.9236,
+            "cpuUs": 20.008,
+            "bytes": 22962.56
+          },
+          "synthetic": {
+            "us": 13.4908,
+            "cpuUs": 35.784,
+            "bytes": 31530.56
+          }
+        },
+        "candidate-full": {
+          "crof": {
+            "us": 14.218399999999999,
+            "cpuUs": 35.568,
+            "bytes": 23386.56
+          },
+          "venice": {
+            "us": 7.081600000000001,
+            "cpuUs": 20.288,
+            "bytes": 22970.56
+          },
+          "synthetic": {
+            "us": 13.082,
+            "cpuUs": 36.284,
+            "bytes": 31538.56
+          }
+        }
+      }
+    }
+  },
+  "formalDecision": "INCONCLUSIVE",
+  "formalMissingEvidence": [
+    "baseline not passing",
+    "candidate check unavailable",
+    "independent code review missing/stale"
+  ],
+  "previousLibraryComparisons": {
+    "crof": {
+      "stableComparisons": 203,
+      "requestsCompared": 203,
+      "stableDifferences": [],
+      "publicAndMixedStatesUnderMemoryPressure": {},
+      "bridgeSha256": "11d507b6679c146ff746d83a65ae330917b63cabc14225ba92ac442498830c10",
+      "allObservationsSha256": "f5be5d6ac906bfc2435fc08497183995d2f8404c6e52065a07fd4a8104bd3df9"
+    },
+    "synthetic": {
+      "stableComparisons": 106,
+      "requestsCompared": 106,
+      "stableDifferences": [],
+      "publicAndMixedStatesUnderMemoryPressure": {},
+      "bridgeSha256": "11d507b6679c146ff746d83a65ae330917b63cabc14225ba92ac442498830c10",
+      "allObservationsSha256": "90eacb4632bbd5e751778ab24092c0bbe49d62625dd2820919d67f4518faf291"
+    },
+    "venice": {
+      "stableComparisons": 97,
+      "requestsCompared": 103,
+      "stableDifferences": [],
+      "publicAndMixedStatesUnderMemoryPressure": {
+        "67": [
+          "Ready",
+          "Error"
+        ],
+        "68": [
+          "Ready",
+          "Ready"
+        ],
+        "71": [
+          "NeedsAuth",
+          "NeedsAuth"
+        ],
+        "72": [
+          "NeedsAuth",
+          "NeedsAuth"
+        ],
+        "75": [
+          "NeedsAuth",
+          "NeedsAuth"
+        ],
+        "76": [
+          "NeedsAuth",
+          "NeedsAuth"
+        ]
+      },
+      "bridgeSha256": "11d507b6679c146ff746d83a65ae330917b63cabc14225ba92ac442498830c10",
+      "allObservationsSha256": "00dd89d6f1181bbe9d2c630fe8f4e1d8cc7ab1745e5686799db44c2ff0524f67"
+    }
+  }
+}

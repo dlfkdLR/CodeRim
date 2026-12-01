@@ -1,0 +1,355 @@
+{
+  "commit": "f9600413583bc6cf66fdc4d1067ae2bc59d6b20a",
+  "workflow": "https://github.com/dlfkdLR/CodeRim/actions/runs/46562793006",
+  "scope": "Synthetic HTTP fixtures in real Windows processes. Package results and whole-workflow status are independent of these assertions. At the time of these artifacts the three quota checks ran with matching libraries. Mixed host/library comparisons in script-execution cover OpenRouter only.",
+  "platforms": {
+    "x64": {
+      "crof-quota": {
+        "artifactId": 15445734864,
+        "archiveDigest": "sha256:664e24b7fa3754f9a7f2504be1d4bb809a0c0e356878e60a559c986f2de35f07",
+        "reportSHA256": "6b546590bf0eebc052359563d0c4dee6b47f84c6747abd4777066c9e32c791e6",
+        "inputs": 203,
+        "differences": [],
+        "firstAndWarmMedians": {
+          "public": {
+            "firstMs": 327.2806,
+            "firstBytes": 5241952,
+            "warmMs": 2.14015,
+            "warmBytes": 572592.0
+          },
+          "candidate": {
+            "firstMs": 41.0693,
+            "firstBytes": 395672,
+            "warmMs": 0.04305,
+            "warmBytes": 23472.0
+          }
+        },
+        "boundedLargeStates": {},
+        "visibleResultDigests": {
+          "public": "f5be5d6ac906bfc2435fc08497183995d2f8404c6e52065a07fd4a8104bd3df9",
+          "candidate": "f5be5d6ac906bfc2435fc08497183995d2f8404c6e52065a07fd4a8104bd3df9"
+        }
+      },
+      "synthetic-quota": {
+        "artifactId": 15447640590,
+        "archiveDigest": "sha256:3a2cb64d944877af01005fdec065525a4ee8ea6bd56fe648956893842f89814e",
+        "reportSHA256": "012e456b7333c7351fa53ef616480716a500a7af966d6157205c735235eec4c0",
+        "inputs": 106,
+        "differences": [],
+        "firstAndWarmMedians": {
+          "public": {
+            "firstMs": 384.0169,
+            "firstBytes": 5659456,
+            "warmMs": 4.9193,
+            "warmBytes": 969216.0
+          },
+          "candidate": {
+            "firstMs": 51.9697,
+            "firstBytes": 528712,
+            "warmMs": 0.057300000000000004,
+            "warmBytes": 31888.0
+          }
+        },
+        "boundedLargeStates": {},
+        "visibleResultDigests": {
+          "public": "0a1127effbe6308e4a6f428d905126cca29d20744991806d87c1b89c703816a5",
+          "candidate": "0a1127effbe6308e4a6f428d905126cca29d20744991806d87c1b89c703816a5"
+        }
+      },
+      "venice-balance": {
+        "artifactId": 15446796723,
+        "archiveDigest": "sha256:2b8a0a9427362f99070dc95a4f27c8ceb3143301cfbe6ff57d7c85eeb90466c3",
+        "reportSHA256": "2e1bb03d0bf5cb5df2e9427d334883940c56b87d182141d5523178b6d08f7237",
+        "inputs": 103,
+        "differences": [],
+        "firstAndWarmMedians": {
+          "public": {
+            "firstMs": 328.9017,
+            "firstBytes": 5263120,
+            "warmMs": 2.01865,
+            "warmBytes": 586992.0
+          },
+          "candidate": {
+            "firstMs": 35.3897,
+            "firstBytes": 377352,
+            "warmMs": 0.03075,
+            "warmBytes": 22744.0
+          }
+        },
+        "boundedLargeStates": {
+          "67": [
+            "Ready",
+            "Ready"
+          ],
+          "68": [
+            "Ready",
+            "Ready"
+          ],
+          "71": [
+            "NeedsAuth",
+            "NeedsAuth"
+          ],
+          "72": [
+            "NeedsAuth",
+            "NeedsAuth"
+          ],
+          "75": [
+            "NeedsAuth",
+            "NeedsAuth"
+          ],
+          "76": [
+            "NeedsAuth",
+            "NeedsAuth"
+          ]
+        },
+        "visibleResultDigests": {
+          "public": "3c735639b7dcbcc8241a6d332cefb55b5f8f6df05f292c571fef23b29b3898da",
+          "candidate": "3c735639b7dcbcc8241a6d332cefb55b5f8f6df05f292c571fef23b29b3898da"
+        }
+      },
+      "script-execution": {
+        "artifactId": 15446448042,
+        "archiveDigest": "sha256:8eeb58c711ed4db1ffca8043c5b85c9b4c6dc7bab58e4945a78e9f2d8116e933",
+        "reportSHA256": "9a94980c6681ec23fa434e097f611c3686cd9435bb3eb6312949909c91e0f1b1",
+        "activityInputs": 274,
+        "nativeAccepted": 113,
+        "versionCombinations": [
+          "public",
+          "previous",
+          "candidate",
+          "new-host-old-library",
+          "old-host-new-library"
+        ],
+        "readingsPerCombination": 10,
+        "declinedManagedAllocations": {
+          "late-unknown-field": 0,
+          "over-cap-with-escaped-keys": 0
+        },
+        "warmMedians": [
+          {
+            "rows": 0,
+            "public": {
+              "elapsedUs": 4921.5,
+              "allocated": 1221824
+            },
+            "candidate": {
+              "elapsedUs": 1660.9,
+              "allocated": 625040
+            },
+            "requestsPerSide": 40
+          },
+          {
+            "rows": 1,
+            "public": {
+              "elapsedUs": 4734.7,
+              "allocated": 1243568
+            },
+            "candidate": {
+              "elapsedUs": 1646.8,
+              "allocated": 646384
+            },
+            "requestsPerSide": 40
+          },
+          {
+            "rows": 128,
+            "public": {
+              "elapsedUs": 13115.6,
+              "allocated": 2684368
+            },
+            "candidate": {
+              "elapsedUs": 3055.1,
+              "allocated": 1028424
+            },
+            "requestsPerSide": 40
+          },
+          {
+            "rows": 512,
+            "public": {
+              "elapsedUs": 85193.7,
+              "allocated": 7222184
+            },
+            "candidate": {
+              "elapsedUs": 6854.8,
+              "allocated": 2330888
+            },
+            "requestsPerSide": 40
+          }
+        ]
+      }
+    },
+    "arm64": {
+      "crof-quota": {
+        "artifactId": 15447665675,
+        "archiveDigest": "sha256:c103d6e69c8d37b5d5de8aed8e65a1f1ef8541f8917c78978aa4e12d813fc6a0",
+        "reportSHA256": "eb94395f42a9b48909ef4adb06e07f2277b4cd2c7ce5ba494b7072988d63cdfa",
+        "inputs": 203,
+        "differences": [],
+        "firstAndWarmMedians": {
+          "public": {
+            "firstMs": 427.0218,
+            "firstBytes": 5254984,
+            "warmMs": 3.3255,
+            "warmBytes": 572848.0
+          },
+          "candidate": {
+            "firstMs": 45.9746,
+            "firstBytes": 397264,
+            "warmMs": 0.119,
+            "warmBytes": 23472.0
+          }
+        },
+        "boundedLargeStates": {},
+        "visibleResultDigests": {
+          "public": "f5be5d6ac906bfc2435fc08497183995d2f8404c6e52065a07fd4a8104bd3df9",
+          "candidate": "f5be5d6ac906bfc2435fc08497183995d2f8404c6e52065a07fd4a8104bd3df9"
+        }
+      },
+      "synthetic-quota": {
+        "artifactId": 15446702211,
+        "archiveDigest": "sha256:68d4f0c4ea4c01eb93846bef2fb77760728b7386b69768cbf8a6bd346641eaa5",
+        "reportSHA256": "abb5950b9cb22cef2cac9f477c5adc8d6ac9be802896eacbc72050a11ad0fc4d",
+        "inputs": 106,
+        "differences": [],
+        "firstAndWarmMedians": {
+          "public": {
+            "firstMs": 443.1709,
+            "firstBytes": 5660112,
+            "warmMs": 6.832050000000001,
+            "warmBytes": 969472.0
+          },
+          "candidate": {
+            "firstMs": 54.2017,
+            "firstBytes": 546840,
+            "warmMs": 0.1469,
+            "warmBytes": 31888.0
+          }
+        },
+        "boundedLargeStates": {},
+        "visibleResultDigests": {
+          "public": "23331621e89b6090b17b1076c5df180c05066a602a014fad197b91fbf07b39d6",
+          "candidate": "23331621e89b6090b17b1076c5df180c05066a602a014fad197b91fbf07b39d6"
+        }
+      },
+      "venice-balance": {
+        "artifactId": 15447580694,
+        "archiveDigest": "sha256:e52ed88fda8b3d5638b2033ca3946db8b34bcb526eb50a235703d685e495dc1c",
+        "reportSHA256": "8438d712644a734cf1ab17cc773783007cca1ed83cb28bf24d08ba2027c9b15e",
+        "inputs": 103,
+        "differences": [],
+        "firstAndWarmMedians": {
+          "public": {
+            "firstMs": 427.5404,
+            "firstBytes": 5264136,
+            "warmMs": 3.3816499999999996,
+            "warmBytes": 587248.0
+          },
+          "candidate": {
+            "firstMs": 41.8291,
+            "firstBytes": 379328,
+            "warmMs": 0.0889,
+            "warmBytes": 22744.0
+          }
+        },
+        "boundedLargeStates": {
+          "67": [
+            "Error",
+            "Ready"
+          ],
+          "68": [
+            "Ready",
+            "Ready"
+          ],
+          "71": [
+            "NeedsAuth",
+            "NeedsAuth"
+          ],
+          "72": [
+            "Error",
+            "NeedsAuth"
+          ],
+          "75": [
+            "NeedsAuth",
+            "NeedsAuth"
+          ],
+          "76": [
+            "NeedsAuth",
+            "NeedsAuth"
+          ]
+        },
+        "visibleResultDigests": {
+          "public": "e210bb72e022be4617844aab6d51c5b3bca01137fd3e61029c199d0b325ba7d5",
+          "candidate": "3c735639b7dcbcc8241a6d332cefb55b5f8f6df05f292c571fef23b29b3898da"
+        }
+      },
+      "script-execution": {
+        "artifactId": 15447092106,
+        "archiveDigest": "sha256:30006af53df43c40839eb55efbeb3c821c8e95d43f42c9a75204d352f499cf32",
+        "reportSHA256": "9188f4b32fea18a3fde147f6ac85d376b0a297502b31623822e68463c64d2493",
+        "activityInputs": 274,
+        "nativeAccepted": 113,
+        "versionCombinations": [
+          "public",
+          "previous",
+          "candidate",
+          "new-host-old-library",
+          "old-host-new-library"
+        ],
+        "readingsPerCombination": 10,
+        "declinedManagedAllocations": {
+          "late-unknown-field": 0,
+          "over-cap-with-escaped-keys": 0
+        },
+        "warmMedians": [
+          {
+            "rows": 0,
+            "public": {
+              "elapsedUs": 10004.7,
+              "allocated": 1222080
+            },
+            "candidate": {
+              "elapsedUs": 3213.7,
+              "allocated": 625296
+            },
+            "requestsPerSide": 40
+          },
+          {
+            "rows": 1,
+            "public": {
+              "elapsedUs": 8631.7,
+              "allocated": 1243824
+            },
+            "candidate": {
+              "elapsedUs": 2716,
+              "allocated": 646640
+            },
+            "requestsPerSide": 40
+          },
+          {
+            "rows": 128,
+            "public": {
+              "elapsedUs": 46250.2,
+              "allocated": 2684848
+            },
+            "candidate": {
+              "elapsedUs": 5206.6,
+              "allocated": 1028680
+            },
+            "requestsPerSide": 40
+          },
+          {
+            "rows": 512,
+            "public": {
+              "elapsedUs": 135921.1,
+              "allocated": 7222664
+            },
+            "candidate": {
+              "elapsedUs": 13035.1,
+              "allocated": 2331248
+            },
+            "requestsPerSide": 40
+          }
+        ]
+      }
+    }
+  }
+}
