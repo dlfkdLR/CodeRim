@@ -1,0 +1,204 @@
+{
+  "component": "Windows ClinePass official key, five-hour, weekly and monthly quota windows",
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "integratedCode": [
+    "af19c2b8",
+    "b5e9bf6d"
+  ],
+  "checksCommit": "da83102b",
+  "ordinaryPath": "The Windows guide declares no ClinePass environment keys. Its bundled official plugin declares CLINE_API_KEY and GET https://api.cline.bot/api/v1/users/me/plan/usage-limits. CodeRim now uses that released setting and the same secure editor. When eligible, Rust projects the windows in their public order, clamping percent and expressing unambiguous UTC reset instants in Unix milliseconds. Any unsupported shape uses the original plugin on the buffered body.",
+  "upgrade": "The first implementation exposed a generic manual key whose edits were hidden by a published saved key, and which the published app could not read on rollback. Settings and lookup now use the original named slot. An explicitly supplied CLINE_API_KEY remains effective after a saved key is removed.",
+  "isolatedEnvironment": "Apple Silicon macOS. Released and candidate .NET binaries, Rust C ABI, synthetic credentials and HTTP responses. WPF controls and DPAPI used stand-ins in the independent cross-version checks. Real WPF UI and Windows vault are separately asserted by the hosted package and accounts jobs.",
+  "actualProductComparisons": {
+    "count": 195,
+    "differences": [],
+    "sha256": {
+      "public": "f5de8204e23df1081b1788878306196dd2c5b958e25f32b89f40aedd656dd04a",
+      "candidate": "f5de8204e23df1081b1788878306196dd2c5b958e25f32b89f40aedd656dd04a"
+    },
+    "medians": {
+      "public": {
+        "firstMs": 338.4907,
+        "firstBytes": 12475584,
+        "warmMs": 1.4560499999999998,
+        "warmBytes": 633888.0
+      },
+      "candidate": {
+        "firstMs": 14.8822,
+        "firstBytes": 419792,
+        "warmMs": 0.02035,
+        "warmBytes": 23920.0
+      }
+    },
+    "previousBridge": {
+      "stableComparisons": 195,
+      "requestsCompared": 195,
+      "stableDifferences": [],
+      "publicAndMixedStatesUnderMemoryPressure": {},
+      "bridgeSha256": "11d507b6679c146ff746d83a65ae330917b63cabc14225ba92ac442498830c10",
+      "allObservationsSha256": "f5de8204e23df1081b1788878306196dd2c5b958e25f32b89f40aedd656dd04a"
+    }
+  },
+  "independentQuota": {
+    "independentSyntheticCases": 1536,
+    "sameTriples": 1536,
+    "requestsPerSide": 1531,
+    "allOrderCredentialsReadsStatesHeadersEquals": true,
+    "fields": "Every output field provided by the original real driver including tag/state, reset instant/offset, duration, usedPercent, remainingPercent, plan/account and message, timestamp presence and validity, key lookup count, HTTP credential SHA and header names. Timing/allocation excluded.",
+    "nativeEligibleBodiesIndependentOfHttpStatus": 1460,
+    "nativeRawSeparateReceipt": "8e6c9f576e9ce4c6a12704a7dbc15449fb06af1be6bd58338d63a5b69c544980",
+    "realPreviousParentExamples": 50,
+    "previousParentState": "Unsupported; zero settings reads/requests. Exact parent managed source built against a pre-feature native bridge; the eligibility check precedes native calls.",
+    "oldNativeSha256": "3edd1a3a727b45b79220f7dff033fce1021c88fa06c51303f8139530f929a5ad",
+    "candidateNativeSha256": "aa525d94a233359e02f553d94be56708a17a735dfe59060525b88b2d26ad9208",
+    "candidateCoreSha256": "e727ddc12fb4ba88e8d1cd02c64778dfa8392f47aadc345da424d945d79dabce",
+    "changedResourceCases": 68,
+    "changedResource": "A private DLL copy changes five_hour from 5*60 to 7*60 without changing its byte length. The real bundled reader emitted 420 minutes wherever applicable, all other fields and requests matched v2.1.41. The original product DLL was unmodified.",
+    "publicCasesWithRollbackAfterCandidateActions": 30
+  },
+  "nativeAbi": {
+    "calls": 12927,
+    "deniedUnmodified": 5232,
+    "projected": 2565,
+    "publicWindowMatches": 2583,
+    "independentIntegerCalendar": 1100,
+    "fallbackOriginalValid": 56,
+    "fallbackOriginalError": 44
+  },
+  "abiGuard": "guard calls 144 accepted 18 denied 126 output_bytes 121 page 16384",
+  "settings": {
+    "sharedFeatureMatrix": {
+      "sourceStates": 144,
+      "localRuns": [
+        "published v2.1.41 Core + extracted public Settings control and unique official key lookup",
+        "600b3996 original candidate",
+        "de8d63f6 current",
+        "de8d63f6 with old native module lacking ClinePass projection/catalog entry"
+      ],
+      "totalReads": 576,
+      "httpCounts": {
+        "public": 110,
+        "600b": 94,
+        "fixed": 110,
+        "fixed-old": 110
+      },
+      "initial30": {
+        "states": 30,
+        "initialFieldsDifferentFromPublic": {
+          "buttons": 30,
+          "labels": 30,
+          "secure": 30,
+          "writes": 18,
+          "vault": 22,
+          "env": 0,
+          "sending": 13,
+          "requests": 3,
+          "reading": 3,
+          "duration": 3,
+          "publishedKey": 21
+        },
+        "fixedFieldsDifferentFromPublic": {
+          "buttons": 0,
+          "labels": 0,
+          "secure": 0,
+          "writes": 0,
+          "vault": 0,
+          "env": 0,
+          "sending": 0,
+          "requests": 0,
+          "reading": 0,
+          "duration": 0,
+          "publishedKey": 0
+        }
+      },
+      "all144PublicValuesCompared": [
+        "buttons",
+        "labels",
+        "secure",
+        "writes",
+        "vault",
+        "env",
+        "sending",
+        "requests",
+        "reading",
+        "duration",
+        "publishedKey"
+      ],
+      "all144Equal": true,
+      "all144WithPriorBridgeSameIncludingLookupTraceAndScopeDigest": true,
+      "checkedScopeMappings": 9,
+      "states": [
+        "initial",
+        "save",
+        "blank-save",
+        "remove",
+        "save-second",
+        "switch-env",
+        "remove-after-env-switch",
+        "clear-env",
+        "save-spaced",
+        "save-wide-blank",
+        "reopen",
+        "remove-final"
+      ],
+      "profiles": [
+        "blank",
+        "release-upgrade",
+        "provider-only",
+        "two-forms",
+        "explicit-env",
+        "release-and-env",
+        "empty-old",
+        "old-spaces",
+        "old-trim",
+        "env-spaces",
+        "immutable-generic",
+        "space-both"
+      ]
+    },
+    "crossVersionSeparateProcesses": {
+      "public->fixed": {
+        "states": 144,
+        "freshProcess": true,
+        "writes": 0,
+        "GET": 110
+      },
+      "fixed->public": {
+        "states": 144,
+        "freshProcess": true,
+        "writes": 0,
+        "GET": 110
+      }
+    },
+    "residual": "If someone used only the interim 600b migration build to create provider:clinepass without the release field/environment, that experimental key is retained but is intentionally not used by the published or corrected version."
+  },
+  "rawSha256": {
+    "integrated/reader.json": "c6b3ff3dd4f80845098a8ac1497dbf3e377fe205f0479b0e041fc0b5ed3174f1",
+    "integrated/catalog.json": "3749738eeaac1f6b284c7a56527f2d1775567b337599579d6d74576de8918159",
+    "integrated/peer/independent.json": "9e294e59b017c5525d507b6d1561ea6741b811576513ad25c8673db49da23bab",
+    "integrated/peer/abi.json": "8e6c9f576e9ce4c6a12704a7dbc15449fb06af1be6bd58338d63a5b69c544980",
+    "key/peer/independent.json": "775b1907f4b81b488bd8044bc8186b07cb76d3641543a82097799aee1474d04b",
+    "key/integrated-wpf-build.log": "5f64a3e4a8b9c6feade2cf92e6b0690d3467b57c315edb04b66dfc5a167229f1"
+  },
+  "localBuilds": "Release WPF cross-compilation, zero warnings and errors. Cargo fmt and Clippy with warnings denied, plus 117 Rust bridge tests. The catalog suite compared twelve official providers and 31 fields, including the ClinePass API key.",
+  "formal": [
+    {
+      "run": "run-3807b537423c44dcb681bf461000554d",
+      "decision": "INCONCLUSIVE",
+      "missingEvidence": [
+        "baseline not passing",
+        "candidate check unavailable",
+        "independent code review missing/stale"
+      ]
+    },
+    {
+      "run": "run-996e53edc9424279bd63b41b9ef3b353",
+      "decision": "INCONCLUSIVE",
+      "missingEvidence": [
+        "baseline not passing",
+        "candidate check unavailable",
+        "independent code review missing/stale"
+      ]
+    }
+  ]
+}

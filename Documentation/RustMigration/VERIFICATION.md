@@ -30,6 +30,10 @@ Windows x64와 ARM64에서는 각각 Crof 203개, Synthetic 106개, Venice 103�
 
 구버전 라이브러리에 선택한 공급자의 함수가 없으면 이미 받은 응답을 번들 스크립트로 읽는다. Apple Silicon의 .NET에서 실제 라이브러리 5개로 비교했을 때 직전 후보가 정상 조회를 오류로 표시하던 80건이 복구됐다. 수정본의 645회 조회와 555회 합성 HTTP 전송에서 공개판과의 차이 및 중복 요청이 없었다. [버전 조합과 동시 요청 검증](verification/2026-12-01/windows-quota-bridge-compat.json)
 
+Windows ClinePass의 공식 키와 5시간·주간·월간 사용량 창을 복구했다. 공개판이 저장한 키를 교체하거나 삭제하면 같은 저장값이 바뀌며 롤백 직후에도 반영된다. Apple Silicon의 .NET에서 입력 195개가 공개판과 일치했다. 3개 창 반복 조회의 중앙값은 1.46→0.020ms였고 관리 힙 할당은 633,888→23,920바이트였다. [조회·설정·양방향 복원 검증](verification/2026-12-01/windows-clinepass-quota.json)
+
+Windows x64 설치 검사에서는 공개·후보 CLI의 명령 130개와 분할 입력 6개를 비교한 뒤, 모듈을 조사할 PowerShell 실행이 20초를 넘었다. 검사 코드를 바꿔 각 CLI가 입력을 실제로 읽은 뒤 같은 프로세스의 모듈을 열거하도록 했다. [실패 지점과 독립 검증](verification/2026-12-01/windows-hook-module-inspection.json)
+
 제품 소스는 `bb248c6a`에서 137,330줄이며 Rust 33,139줄(24.131%), Swift 50,288줄, C# 47,750줄이다. 공개판은 같은 범위에서 88,673줄이다. 이전 집계 범위에 여러 실행 파일이 참조하는 Rust 공용 파일을 한 번씩 더했다. 주석·빈 줄·파일 내 테스트·호환 구현도 줄 수에 포함된다. [언어별 수치와 이전 범위의 대조](verification/2026-12-01/product-source-census.json)
 
 ## First integrated candidate

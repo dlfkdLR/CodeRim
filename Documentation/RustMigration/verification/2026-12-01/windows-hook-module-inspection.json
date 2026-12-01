@@ -1,0 +1,22 @@
+{
+  "component": "Installed Windows CLI module inventory during the public stdin hook test",
+  "workflowCommit": "f9600413583bc6cf66fdc4d1067ae2bc59d6b20a",
+  "previousX64": "https://github.com/dlfkdLR/CodeRim/actions/runs/46562793006/job/142354240520",
+  "previousOutcome": "The published and candidate CLI completed 130 command comparisons and six fragmented inputs. Starting another PowerShell process to inspect the waiting child timed out at 20 seconds, before the x64 upgrade and rollback sequence could finish.",
+  "armControl": "The same workflow completed the ARM64 MSI upgrade, failure rollback and public reinstall. Its old probe listed 24 candidate modules, with no managed runtime.",
+  "implementation": "Installation-test observation only. After the child consumes a nonempty stdin fragment, enumerate the native module snapshot while it waits for the remainder. Require the published CLI image with a loaded .NET runtime and the candidate CLI image without that runtime. Propagate enumeration errors and bound the child lifetime.",
+  "integratedChecks": [
+    "4c218095",
+    "8592370e"
+  ],
+  "platformApi": "https://learn.microsoft.com/en-us/windows/win32/api/tlhelp32/nf-tlhelp32-createtoolhelp32snapshot",
+  "macControl": "The two real comparison executables consumed fragmented input and finished normally. The independent macOS image inventory found three .NET runtime libraries in the public control and none in the Rust process. Tests exercise empty fragments, callback errors, child exit and timeout independently of the Windows API.",
+  "independentRecords": {
+    "peer/independent.json": "ac56d54f59116e6c8676c6a2cf24b67e8dfd54086aed9a86184e2cf3e0fe4933",
+    "nonempty/peer.json": "63cc5698687d4bfba455ac75e05884ec0be9a61728c3227493fcca22c64002f2"
+  },
+  "formalDecisions": [
+    "INCONCLUSIVE",
+    "INCONCLUSIVE"
+  ]
+}
