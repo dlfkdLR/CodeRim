@@ -246,9 +246,121 @@
   },
   "formalGate": "INCONCLUSIVE",
   "limits": [
-    "No production request, personal keychain, unmodified installed app launch, whole desktop screenshot, native Intel physical device, or remote CI. Snapshots are the production pane inside our own NSWindow. Rows and endpoints are synthetic fixtures.",
+    "Original mounted-pane comparison: No production request, personal keychain, unmodified installed app launch, whole desktop screenshot, native Intel physical device, or remote CI. Snapshots are the production pane inside our own NSWindow. Rows and endpoints are synthetic fixtures.",
     "No speedup, whole application visual equivalence or formal ACCEPT is asserted. At 2x, explicit restored primary/management slot controls intentionally add two rows only when present. Once an existing typed slot is cleared, its empty dictionary entry remains editable, and a valid environment fallback becomes active.",
     "All roles linked the same locally built universal CodexBarCore runtime object; exact pinned OpenRouter JS matches the embedded object bundle. Public app binary identity is not claimed.",
-    "Whole installed Settings window capture was unavailable because the console was locked. Private temporary Keychain test helper uses deprecated macOS test APIs. Full Release app built under warnings-as-errors."
-  ]
+    "Original mounted-pane comparison: Whole installed Settings window capture was unavailable because the console was locked. Private temporary Keychain test helper uses deprecated macOS test APIs. Full Release app built under warnings-as-errors."
+  ],
+  "installedComparison": {
+    "source": "Signed /Applications/CodeRim.app v2.1.41 cloned unmodified to a temporary disposable profile, compared with the ad-hoc universal migration build from 505c87cb. Both executable paths and PIDs checked before interacting. Local Apple Silicon, dark appearance, English UI, 2x resolution. All screenshots are the individual app window.",
+    "executablesSHA256": {
+      "public-top": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+      "candidate-top": "8e76e0b1e97f45e7f30dca6587a739d2a06d96b99a0313b578dba3c4028a8aae",
+      "public-control": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64"
+    },
+    "actions": "Open Settings, select Providers and OpenRouter, inspect disconnected form, expand Additional provider settings. Compare after settling both frames at the top of the pane. The same release was also reopened as a separate rendering control. No credentials were typed, no external requests or browser sign-in.",
+    "before": "Actual earlier candidate settings gave a generic connection prompt and a generic API-key instruction in both disclosure states. Mounted standalone form snapshots did not include these two labels.",
+    "comparisons": [
+      {
+        "pair": "candidate-top",
+        "state": "closed",
+        "axSame": true,
+        "bounds": [
+          16,
+          17,
+          1643,
+          1119
+        ],
+        "changed": 24294,
+        "channelDeltaOver8": 0,
+        "channels": 4,
+        "height": 1120,
+        "maxChannelDelta": 3,
+        "width": 1680
+      },
+      {
+        "pair": "candidate-top",
+        "state": "open",
+        "axSame": true,
+        "bounds": [
+          445,
+          0,
+          446,
+          1119
+        ],
+        "changed": 121,
+        "channelDeltaOver8": 0,
+        "channels": 4,
+        "height": 1120,
+        "maxChannelDelta": 2,
+        "width": 1680
+      },
+      {
+        "pair": "public-control",
+        "state": "closed",
+        "axSame": true,
+        "bounds": [
+          16,
+          17,
+          1643,
+          1119
+        ],
+        "changed": 76941,
+        "channelDeltaOver8": 36425,
+        "channels": 4,
+        "height": 1120,
+        "maxChannelDelta": 68,
+        "width": 1680
+      },
+      {
+        "pair": "public-control",
+        "state": "open",
+        "axSame": true,
+        "bounds": [
+          36,
+          0,
+          1615,
+          1119
+        ],
+        "changed": 23729,
+        "channelDeltaOver8": 5268,
+        "channels": 4,
+        "height": 1120,
+        "maxChannelDelta": 61,
+        "width": 1680
+      }
+    ],
+    "images": {
+      "macos-openrouter-settings/window-closed-public.png": "f2dc22d6f5b96386de6183df0e7de63c8e0ac6a3a640278e7ec7cd6dc499d0fe",
+      "macos-openrouter-settings/window-open-public.png": "0a52bcd4e0c4ef56e58af83980ebc302b4452f89ec598d393f5a72649c5b80db",
+      "macos-openrouter-settings/window-closed-candidate.png": "aa1c3c81961227c34e269e2091e20004e58e31f63af0da498dc8c825bd0156ad",
+      "macos-openrouter-settings/window-open-candidate.png": "053343d4479b6dc4169def415201033c1408b875175ded7ce63203f6ac1bbe4d"
+    },
+    "directTests": {
+      "OpenRouter": "7a37a411e0bf48c0837be7c505acf3990594d8c6a1c4a9a6d32428a3539cad78",
+      "sevenOwnedAccessTests": "f8f6abf5802d19c97dcd6db9ee425e1a91401904b0446950c76720b18b4869b7",
+      "creditOnlyGuidance": "b8e5d818716f2097beb6449ff3dbd20391fa7bdb06e37e38c67a53832ce2968a"
+    },
+    "conversionChecks": "384 stdin and 7 path cases per bundled helper architecture, 246 public/candidate process comparisons, 116 offline CLI provider checks.",
+    "routeReview": {
+      "providerCount": 70,
+      "fixedCommits": [
+        "febdd791",
+        "c5654703",
+        "14037b90",
+        "becc2603"
+      ],
+      "initialIndependentSHA256": "d360168d499d8785e99c8b904f7200007901834fc0d08edffe3781a80925536b",
+      "scopeCorrectionsSHA256": "19753c8dd6da0cfbe017780c0c37e95ef380c3ba84604fb3729d886b3d1ab214",
+      "latestCodebuffCorrectionSHA256": "8fb4229977b2c9f7383206698b90c1f91e841c4939491b57ae8d2091b085be31",
+      "codebuff": "The pinned public descriptor only requests a subscription for a token sourced from the external CLI auth file. A CodeRim-owned key in the actual public and candidate read sends one usage POST and no subscription GET. The earlier forced fetcher subscription call was a positive control. The final copy describes the credit balance. Different coexisting named/typed keys were separately found to select different accounts in the earlier candidate.",
+      "GLM": "Restored public Z.ai label and the first-party Coding Plan key creation instructions.",
+      "fireworks": "The public and candidate reject an absent account slug before sending HTTP. The scoped guide identifies the required field."
+    },
+    "formalChecks": {
+      ".": "INCONCLUSIVE",
+      "final-review": "INCONCLUSIVE"
+    },
+    "limits": "Hosted remote results and signing are separately recorded. The two trees were identical in both disclosure states, but the full native images contain the measured residual pixel differences. Public vs public frames also varied. The whole-window images here cover OpenRouter only. The later GLM, Codebuff and Fireworks wording used separate role and connector checks."
+  }
 }
