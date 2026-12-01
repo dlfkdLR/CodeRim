@@ -18,7 +18,12 @@ struct ExtendedProviderSettingsView: View {
 
     private var guide: ExtendedProviderGuide? { ExtendedProviderGuides.all[descriptor.id.rawValue] }
     private var localID: String { ExtendedProviderCatalog.localID(descriptor.id) }
-    private var hasCookies: Bool { descriptor.id != .stepfun && (descriptor.metadata.browserCookieOrder != nil || descriptor.fetchPlan.sourceModes.contains(.web)) }
+    private var hasCookies: Bool {
+        #if CODERIM_RUST_ACCOUNTING
+        if descriptor.id == .openrouter { return false }
+        #endif
+        return descriptor.id != .stepfun && (descriptor.metadata.browserCookieOrder != nil || descriptor.fetchPlan.sourceModes.contains(.web))
+    }
 
     /// Anything the user can type or paste to connect this provider.
     private var hasCredentialInputs: Bool {
@@ -31,7 +36,9 @@ struct ExtendedProviderSettingsView: View {
     var body: some View {
         #if CODERIM_RUST_ACCOUNTING
         Group {
-            if MigrationProviderAccess.api[descriptor.id.rawValue] != nil || [.copilot, .wayfinder, .alibabatokenplan].contains(descriptor.id) {
+            if descriptor.id == .openrouter {
+                legacySettings
+            } else if MigrationProviderAccess.api[descriptor.id.rawValue] != nil || [.copilot, .wayfinder, .alibabatokenplan].contains(descriptor.id) {
                 SettingsSection(title: "Connection settings") {
                     VStack(alignment: .leading, spacing: 12) {
                         if descriptor.id != .wayfinder && descriptor.id != .alibabatokenplan {
@@ -46,9 +53,6 @@ struct ExtendedProviderSettingsView: View {
                         }
                         if descriptor.id == .doubao {
                             SecureField("Volcengine secret access key (for a signed key pair)", text: field(\.secretKey))
-                        }
-                        if descriptor.id == .openrouter {
-                            SecureField("Management API key (optional)", text: environmentBinding("OPENROUTER_MANAGEMENT_API_KEY"))
                         }
                         if descriptor.id == .openai {
                             SecureField("OpenAI API key (optional)", text: environmentBinding("OPENAI_API_KEY"))
@@ -164,6 +168,21 @@ struct ExtendedProviderSettingsView: View {
                 if let keys = guide?.environmentKeys, !keys.isEmpty {
                     DisclosureGroup("Additional provider settings") {
                         VStack(alignment: .leading, spacing: 10) {
+                            #if CODERIM_RUST_ACCOUNTING
+                            if descriptor.id == .openrouter {
+                                // Some older profiles hold an independent key in the provider record.
+                                // Keep both slots editable when they coexist.
+                                ForEach([OpenRouterSettingsReader.envKey, OpenRouterSettingsReader.managementAPIKeyEnvironmentKey], id: \.self) { key in
+                                    if configuration.provider.pluginSecrets?[key] != nil {
+                                        let label = key == OpenRouterSettingsReader.envKey ? "Saved provider API key" : "Saved provider management API key"
+                                        SecureField(label, text: Binding(
+                                            get: { configuration.provider.pluginSecrets?[key] ?? "" },
+                                            set: { configuration.provider.pluginSecrets?[key] = configuration.environmentInput($0, for: key) }))
+                                            .accessibilityLabel(label)
+                                    }
+                                }
+                            }
+                            #endif
                             ForEach(keys, id: \.self) { key in
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(key).font(.caption).textSelection(.enabled)

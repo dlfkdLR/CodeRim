@@ -49,8 +49,11 @@ final class ExtendedNotchProvider: NotchProvider {
             else { return nil }
             let keyName = MigrationProviderAccess.api[descriptor.id.rawValue]?.key
             let primary = keyName.flatMap { env[$0] }
-            let scope = env.sorted { $0.key < $1.key }.compactMap { name, value in
-                name == keyName && primary != nil ? nil : "\(name.utf8.count):\(name)\(value.utf8.count):\(value)"
+            let scope = env.sorted { $0.key < $1.key }.compactMap { name, value -> String? in
+                // Attribution headers on the credits request do not change its account.
+                if name == OpenRouterSettingsReader.clientTitleEnvironmentKey ||
+                    name == OpenRouterSettingsReader.httpRefererEnvironmentKey { return nil }
+                return name == keyName && primary != nil ? nil : "\(name.utf8.count):\(name)\(value.utf8.count):\(value)"
             }.joined()
             return AccountIdentity.fingerprint(id, primary ?? "", scope, config.provider.region ?? "")
         }

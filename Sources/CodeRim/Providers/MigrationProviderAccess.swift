@@ -182,9 +182,18 @@ enum MigrationProviderAccess {
             return DoubaoSettingsReader.apiKey(environment: scoped).map { [mode.key: $0] }
         }
         guard let key else { return nil }
-        if id == .openrouter, let management = config.environment["OPENROUTER_MANAGEMENT_API_KEY"]
-            ?? config.provider.pluginSecrets?["OPENROUTER_MANAGEMENT_API_KEY"], !management.isEmpty {
-            environment["OPENROUTER_MANAGEMENT_API_KEY"] = management
+        if id == .openrouter {
+            // The released provider gives its typed endpoint and management key
+            // precedence over the separate entries in Additional provider settings.
+            if let endpoint = config.provider.sanitizedEnterpriseHost {
+                environment[OpenRouterSettingsReader.apiURLEnvironmentKey] = endpoint
+            }
+            let name = OpenRouterSettingsReader.managementAPIKeyEnvironmentKey
+            if let management = OpenRouterSettingsReader.managementAPIKey(
+                environment: config.environment, configured: config.provider.pluginSecrets?[name])
+            {
+                environment[name] = management
+            }
         }
         if id == .bedrock {
             guard let secret = (config.provider.secretKey ?? config.environment["AWS_SECRET_ACCESS_KEY"])?
