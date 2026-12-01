@@ -196,6 +196,19 @@ public sealed class SubscriptionProviderTests
         Assert.Equal(expectedUnixSeconds.HasValue ? DateTimeOffset.FromUnixTimeSeconds(expectedUnixSeconds.Value) : (DateTimeOffset?)null, window.ResetsAt);
     }
 
+    [Fact]
+    public async Task ElevenLabsRequiresTheUsedCountBeforeShowingCredits()
+    {
+        using var provider = new HttpProviders(new Handler(_ => new(HttpStatusCode.OK)
+        {
+            Content = new StringContent("""{"character_limit":100}""")
+        }));
+        var reading = await provider.FetchAsync("elevenlabs", "fixture-key", TestContext.Current.CancellationToken);
+        Assert.Equal(ReadingState.Unavailable, reading.State);
+        Assert.Empty(reading.Windows);
+        Assert.Equal("No metered usage was returned.", reading.Message);
+    }
+
     private sealed class Handler(Func<HttpRequestMessage,HttpResponseMessage> respond) : HttpMessageHandler
     { protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token) => Task.FromResult(respond(request)); }
 }
