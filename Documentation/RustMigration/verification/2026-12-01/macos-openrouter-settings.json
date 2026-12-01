@@ -1,0 +1,254 @@
+{
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "implementation": {
+    "requestOptions": "83a73fda",
+    "precedenceAndEditor": "11b8f86b",
+    "transportTest": "9a06cce3"
+  },
+  "isolatedRoles": {
+    "product": "f4fb1de6762509a2027ec4a9084a7ee5ab80bd9b",
+    "previousProduct": "e7a84caffa6db70409c389492ef90761b366b38f",
+    "upstream": {
+      "revision": "51ed16bdd3abe35ec53af99818e1b5f0d2a631d3",
+      "pluginResource": "73dd97480ed923afbbb29231b9e5b4d51e7214c1dbbdc4ea3b5cbfa2c40ff772",
+      "localUniversalCoreObject": "0806aa84cb24832532a26e2dc11a69d1b00c87b4825599441c461a35ad5d0da3"
+    }
+  },
+  "independentReceiptSHA256": "d157c72e938d0a7f9a3f2fb0bfa2ee4152ac618e9b2ef90cebb76490847bad10",
+  "firstReviewSHA256": "fbe07a2dec9adb03f5ac9961924ba1181dcb210693dc3fad96313f543ab57864",
+  "transportAndAccount": {
+    "architectures": [
+      "macOS arm64",
+      "x86_64 macOS via Rosetta on the same Mac"
+    ],
+    "storedCasesPerISA": 33,
+    "fetchCasesPerRolePerISA": 35,
+    "roleNetworkMessagesPerISA": {
+      "public": 94,
+      "previous": 94,
+      "candidate": 98
+    },
+    "all138RoleAndWriteRecordsBitEqualAcrossISAs": true,
+    "publicVsCandidateDifferentRequestTraces": [
+      "only-secret"
+    ],
+    "primaryKeyOnlyInPluginSecrets": "Published secret-unavailable error and zero GET. Previous and candidate use that app-owned fallback and produce 4 GETs with optional management role. Pre-existing extension; no change in this follow-up. Management alone still gives no requests on all revisions.",
+    "fixes": "Restored typed enterpriseHost first; when empty, environment URL; provider.pluginSecrets management first, then valid environment. Credits alone receive configured title/referer; key GET has neither, both official activity GETs have management bearer only (including user-configured primary endpoint).",
+    "owner": "Actual scoped SHA-256 prefix restored at title-only / referer-only changes; changed effective primary account, management role or base still separated. Checked original startup equality policy by source; a full archive process was not launched in this peer."
+  },
+  "view": {
+    "screen": "Actual public, prior, candidate SwiftUI view in isolated AppKit, 540×650 points, 2x, light. Before/after screenshots kept alongside the raw AX node tree. Initial and expanded ordinary states matched RGBA for both connected and disconnected profiles. Both options were AXSecureTextField in identical order.",
+    "pixelComparisons": [
+      {
+        "bounds": [
+          60,
+          60,
+          1019,
+          551
+        ],
+        "comparedWithRelease": "previous",
+        "pixelsDiffering": 230505,
+        "state": "standard",
+        "total": 1404000,
+        "view": "initial"
+      },
+      {
+        "bounds": [],
+        "comparedWithRelease": "candidate",
+        "pixelsDiffering": 0,
+        "state": "standard",
+        "total": 1404000,
+        "view": "initial"
+      },
+      {
+        "bounds": [
+          60,
+          60,
+          1019,
+          971
+        ],
+        "comparedWithRelease": "previous",
+        "pixelsDiffering": 477199,
+        "state": "standard",
+        "total": 1404000,
+        "view": "fields"
+      },
+      {
+        "bounds": [],
+        "comparedWithRelease": "candidate",
+        "pixelsDiffering": 0,
+        "state": "standard",
+        "total": 1404000,
+        "view": "fields"
+      },
+      {
+        "bounds": [
+          60,
+          118,
+          1019,
+          551
+        ],
+        "comparedWithRelease": "previous",
+        "pixelsDiffering": 239781,
+        "state": "connected",
+        "total": 1404000,
+        "view": "initial"
+      },
+      {
+        "bounds": [],
+        "comparedWithRelease": "candidate",
+        "pixelsDiffering": 0,
+        "state": "connected",
+        "total": 1404000,
+        "view": "initial"
+      },
+      {
+        "bounds": [
+          60,
+          118,
+          1019,
+          1183
+        ],
+        "comparedWithRelease": "previous",
+        "pixelsDiffering": 566968,
+        "state": "connected",
+        "total": 1404000,
+        "view": "fields"
+      },
+      {
+        "bounds": [],
+        "comparedWithRelease": "candidate",
+        "pixelsDiffering": 0,
+        "state": "connected",
+        "total": 1404000,
+        "view": "fields"
+      },
+      {
+        "bounds": [
+          60,
+          60,
+          1019,
+          551
+        ],
+        "comparedWithRelease": "previous",
+        "pixelsDiffering": 230505,
+        "state": "legacy-keys",
+        "total": 1404000,
+        "view": "initial"
+      },
+      {
+        "bounds": [],
+        "comparedWithRelease": "candidate",
+        "pixelsDiffering": 0,
+        "state": "legacy-keys",
+        "total": 1404000,
+        "view": "initial"
+      },
+      {
+        "bounds": [
+          60,
+          60,
+          1019,
+          971
+        ],
+        "comparedWithRelease": "previous",
+        "pixelsDiffering": 477199,
+        "state": "legacy-keys",
+        "total": 1404000,
+        "view": "fields"
+      },
+      {
+        "bounds": [
+          60,
+          326,
+          1019,
+          1107
+        ],
+        "comparedWithRelease": "candidate",
+        "pixelsDiffering": 533731,
+        "state": "legacy-keys",
+        "total": 1404000,
+        "view": "fields"
+      }
+    ],
+    "early180ms": "Transient differences were captured during the native disclosure animation (see pixels.json). Around 1.03 and 1.28s after pressing the disclosure, each pair was stable; see settled/pixels.json.",
+    "editReadback": "One genuine Connect activation per separate session; validated stored advertised path only, unrelated synthetic pluginSecrets/other named keys intact, three versions reread actual vault and dispatched real fixed plugin after each.",
+    "workflowBeforeAfter": "Checked both protected values, rotate/clear typed management, rotate environment management, change restored secondary primary, edit typed custom endpoint, reset client title. Confirmed official destination of management requests after custom endpoint change."
+  },
+  "files": {
+    "macos-openrouter-settings/standard-fields-public.png": "dd085b9fbdad6d2655ac1ca0b8288e35610ac44065cd650b0a535555b0aea09c",
+    "macos-openrouter-settings/standard-fields-candidate.png": "dd085b9fbdad6d2655ac1ca0b8288e35610ac44065cd650b0a535555b0aea09c",
+    "macos-openrouter-settings/connected-initial-public.png": "1358d092cb303640909ace724ba9d254c31610f9b8f7620dd8ddae39ae9dc58a",
+    "macos-openrouter-settings/connected-initial-candidate.png": "1358d092cb303640909ace724ba9d254c31610f9b8f7620dd8ddae39ae9dc58a",
+    "macos-openrouter-settings/legacy-keys-fields-public.png": "dd085b9fbdad6d2655ac1ca0b8288e35610ac44065cd650b0a535555b0aea09c",
+    "macos-openrouter-settings/legacy-keys-fields-candidate.png": "2202fc52a134bcad545db447a24407351770bc95c4b12092b90d88d2c5942303"
+  },
+  "keychainUpdateAndRollback": [
+    {
+      "phase": "original-save",
+      "privateQueries": "18",
+      "providers": "6"
+    },
+    {
+      "phase": "candidate-reopen-old",
+      "privateQueries": "6",
+      "providers": "6"
+    },
+    {
+      "phase": "candidate-edit",
+      "privateQueries": "12",
+      "providers": "6"
+    },
+    {
+      "phase": "candidate-reopen-new",
+      "privateQueries": "6",
+      "providers": "6"
+    },
+    {
+      "phase": "original-rollback",
+      "privateQueries": "6",
+      "providers": "6"
+    }
+  ],
+  "builtApp": {
+    "slices": [
+      "arm64",
+      "x86_64"
+    ],
+    "signature": "macOS ad hoc, codesign --verify --deep --strict",
+    "binarySHA256": "22bbbe0f84e6a2bdba49eb577f03d9e5e70fc9176aaa5cb34b2d2b0945205e91",
+    "checks": [
+      "384 stdin and 7 path cases per architecture",
+      "246 Swift/Rust exact comparisons",
+      "116 offline provider CLI checks"
+    ]
+  },
+  "repositoryTests": {
+    "configuration": "Debug XCTest with warnings as errors; universal bundle built, tests executed on arm64",
+    "count": 3,
+    "failures": 0,
+    "fixedFixture": "The initial standalone test could not find the SwiftPM JavaScript bundle under xctest. The existing transport suite stages the pinned bundle. The final test checks all four requests directly and passes when run in isolation.",
+    "logSHA256": "81b27f30d02c809e21a376e5538c22c552666608695ce2aadb8cc3344cd61ba0"
+  },
+  "formalChecks": {
+    "A": {
+      "test": {
+        "status": "INCONCLUSIVE",
+        "reason": "No repository command"
+      }
+    },
+    "B": {
+      "test": {
+        "status": "INCONCLUSIVE",
+        "reason": "No repository command"
+      }
+    }
+  },
+  "formalGate": "INCONCLUSIVE",
+  "limits": [
+    "No production request, personal keychain, unmodified installed app launch, whole desktop screenshot, native Intel physical device, or remote CI. Snapshots are the production pane inside our own NSWindow. Rows and endpoints are synthetic fixtures.",
+    "No speedup, whole application visual equivalence or formal ACCEPT is asserted. At 2x, explicit restored primary/management slot controls intentionally add two rows only when present. Once an existing typed slot is cleared, its empty dictionary entry remains editable, and a valid environment fallback becomes active.",
+    "All roles linked the same locally built universal CodexBarCore runtime object; exact pinned OpenRouter JS matches the embedded object bundle. Public app binary identity is not claimed.",
+    "Whole installed Settings window capture was unavailable because the console was locked. Private temporary Keychain test helper uses deprecated macOS test APIs. Full Release app built under warnings-as-errors."
+  ]
+}

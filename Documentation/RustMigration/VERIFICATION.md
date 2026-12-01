@@ -46,6 +46,8 @@ Windows ClawRouter의 일반 원장(공급자 12개)을 Apple Silicon의 .NET에
 
 `05915987`의 CI는 12개 작업 중 10개가 통과했다. Windows ARM64 트레이 등록은 공개판·후보·독립 테스트 창이 모두 실패했다. Intel Mac의 핵심 검사는 34분 40초에 통과했으나 다음 비교 빌드 도중 35분 제한에 도달했다. 후속 CI의 Intel 작업 제한을 50분으로 조정했다. [작업별 결과와 실패 단계](verification/2026-12-01/05915987-hosted-jobs.json)
 
+Mac의 OpenRouter 설정에서는 요청 제목과 리퍼러를 바꿔도 같은 계정의 사용량을 유지한다. 격리된 Keychain의 33개 저장 사례와 버전별 조회 35개를 Apple Silicon과 Rosetta에서 실행했다. 공개판과 후보의 요청은 34개 사례에서 같았다. 나머지 한 사례는 CodeRim 자체 저장소의 예전 키를 사용하는 프로필로, 이전 마이그레이션 후보부터 지원한다. 연결 전후의 SwiftUI 패널을 접고 펼친 네 화면은 각각 1,404,000픽셀이 일치했다. [요청·Keychain·화면 비교](verification/2026-12-01/macos-openrouter-settings.json) · [공개판 설정](verification/2026-12-01/macos-openrouter-settings/standard-fields-public.png) · [후보 설정](verification/2026-12-01/macos-openrouter-settings/standard-fields-candidate.png)
+
 Windows 공식 스크립트 공급자 12개의 연결 화면은 공개판과 같은 순서로 환경 변수 이름·입력 컨트롤·저장 버튼을 표시한다. 합성 설정 504개씩 세 버전에서 실행했고, 공개판과 후보를 번갈아 열어 31개 필드의 저장·삭제를 186단계에서 확인했다. 최종 구현은 Gemini 화면을 열 때 스크립트 목록을 초기화하지 않았고, 측정한 네 경우 모두 폼 생성 할당량이 변경 전과 같았다. [비교 대상, 할당량과 플랫폼 범위](verification/2026-12-01/windows-script-connection-layout-local.json)
 
 ## First integrated candidate
