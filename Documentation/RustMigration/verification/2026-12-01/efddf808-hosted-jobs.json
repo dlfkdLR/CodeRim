@@ -1,0 +1,124 @@
+{
+  "head": "efddf808da4cedb588bd94640c35e0309c2e6912",
+  "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/46577430426",
+  "result": "failure",
+  "jobs": [
+    {
+      "name": "macos (macos-26-intel, x86_64)",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "mobile-contracts",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "macos-bundle",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "cargo",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "macos-storage-menu (macos-26, arm64)",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "macos-tests",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "macos-storage-menu (macos-26-intel, x86_64)",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "windows (windows-11-arm, aarch64-pc-windows-msvc, arm64)",
+      "result": "failure",
+      "failedSteps": [
+        "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+      ]
+    },
+    {
+      "name": "windows (windows-2025, x86_64-pc-windows-msvc, x64)",
+      "result": "failure",
+      "failedSteps": [
+        "Exercise standalone session binding with CodeRim vault selection",
+        "Run actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        "Run actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a"
+      ]
+    },
+    {
+      "name": "windows-package (windows-11-arm, arm64, aarch64-pc-windows-msvc)",
+      "result": "failure",
+      "failedSteps": [
+        "Exercise MSI installation, rollback, repair and removal",
+        "Compare stable and candidate native WPF views"
+      ]
+    },
+    {
+      "name": "macos (macos-26, arm64)",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "windows-package (windows-2025, x64, x86_64-pc-windows-msvc)",
+      "result": "failure",
+      "failedSteps": [
+        "Exercise MSI installation, rollback, repair and removal",
+        "Compare stable and candidate native WPF views"
+      ]
+    }
+  ],
+  "issues": {
+    "windowsHostedARM64Tray": {
+      "receiptSHA256": "35eb96cf9d56f3e1a5db6d7318a65601c4f422781642dfa5990efb5324df7172",
+      "status": "Native shell notification/popup gate is still failing on the hosted desktop."
+    },
+    "windowsPackages": {
+      "reason": "Settings navigation redirected to the list because the synthetic profile did not enable the provider being tested. The screenshot and MSI assertions require its connection form.",
+      "revisions": [
+        "bf6abeed",
+        "b4463df8"
+      ],
+      "independentReviewSHA256": "1e9c93ab0470e92493e6fddd3d9dd8bcfec1e8390631516da2f7c01860e0321b",
+      "independentReview": "Both QA repairs are scoped. Normal form assertions retain their previous strength. The original disabled-provider state reproduces the missing target. With the corrected private profile all twelve connection groups become reachable and the two capture targets are enabled temporarily. The follow-up preserves each prior in-memory provider reading even when restoration of settings throws.",
+      "sourcePairBuildLogSHA256": "0a60dd56651da252eab080266bf174f316f99b77627918ae33fd38e1bac05d85"
+    },
+    "windowsX64Vault": {
+      "observed": "Owned synthetic DPAPI producer reopen-A timed out after 20 seconds. Later comparison artifacts were missing. The cause of this timeout is undetermined.",
+      "testChange": "a55bfebf retains the deadline, logs main/dispatcher/vault/save milestones and awaits asynchronous dashboard reads without blocking the WPF dispatcher.",
+      "buildLogSHA256": "8de4836ab1e7d8c4d4e668e6c48d95ce426385ad8d6eea6e00cf0e1e881440a2"
+    }
+  },
+  "windowsARM64ClawRouter": {
+    "receiptSHA256": "4da0c1e6cea05b7a3deecdd2795aff003e572a393cc26ef5c0643584b26b4fa5",
+    "cases": 246,
+    "stable": 234,
+    "stableDifferences": [],
+    "previousBridgeStableDifferences": [],
+    "medians": {
+      "public": {
+        "firstMs": 475.2269,
+        "firstBytes": 5637152,
+        "warmMs": 5.34305,
+        "warmBytes": 857344.0
+      },
+      "candidate": {
+        "firstMs": 57.609,
+        "firstBytes": 486984,
+        "warmMs": 0.2373,
+        "warmBytes": 39288.0
+      }
+    },
+    "unstableCasesFromReleasedScriptMemory": 12,
+    "windowsX64Result": "no ledger measurement on this revision"
+  },
+  "rawRunSHA256": "a055c861e57d8570ce261fac1fad1cd06c9e8a5095321aa73b8e26a581cfa6e2"
+}
