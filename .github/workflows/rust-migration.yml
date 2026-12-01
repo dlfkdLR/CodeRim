@@ -437,7 +437,7 @@ jobs:
           name: windows-${{ matrix.arch }}-clinepass-quota
           path: windows-${{ matrix.arch }}-clinepass-quota.json
           if-no-files-found: ignore
-      - name: Compare official ClawRouter budget and usage and HTTP outcomes
+      - name: Compare official ClawRouter budget, usage and HTTP outcomes
         shell: pwsh
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path

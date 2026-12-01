@@ -42,4 +42,18 @@ def examples():
                         ("Declared", [2**21 - 1, 2**21 + 1]), ("Body", ["", "not json", "[]", "{}"]),
                         ("Raw", [base64.b64encode(b'\xff').decode()])):
         cases.extend({"Body": standard, key: value} for value in values)
-    return cases, {}
+    # The released engine can exhaust its per-read heap on a legal, padded
+    # response. Retain every observed state and still compare requests and
+    # the candidate's decoded data. Above the raw cap both sides must fail.
+    large_outcomes = {}
+    for status in (200, 401, 403):
+        for size in (2**21 - 1, 2**21, 2**21 + 1):
+            pad = size - len(standard)
+            for prefix in (0, pad // 2, pad) if size == 2**21 else (0,):
+                if size <= 2**21:
+                    large_outcomes[len(cases)] = "Ready" if status == 200 else "NeedsAuth"
+                cases.append({"Status": status, "Body": "\t" * prefix + standard + "\n" * (pad - prefix)})
+    for pad in (" ", "\r", "\u00a0", "\u000b", "\ufeff"):
+        cases.append({"Body": pad * 100 + standard + " " * 65536})
+    cases.append({"Body": json.dumps(dict(json.loads(standard), large=" " * 65537))})
+    return cases, large_outcomes
