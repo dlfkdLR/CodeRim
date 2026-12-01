@@ -39,6 +39,10 @@ def main():
         if before != after:
             raise RuntimeError("Card height bits or session caps differ")
         print(f"{args.arch}: {len(after.splitlines())} card results matched ({hashlib.sha256(after).hexdigest()}).")
+        measured = [subprocess.check_output([exe, "--text-measurements"]) for exe in (native, rust)]
+        if measured[0] != measured[1]:
+            raise RuntimeError("AppKit text heights differ across redraws or font environments")
+        print(f"{args.arch}: {len(measured[0].splitlines())} text heights matched, including bitmap draws and cache invalidation.")
         if args.benchmark_output:
             samples = {"native": [], "rust": []}
             checksum = None

@@ -1,4 +1,7 @@
 import AppKit
+#if CODERIM_RUST_ACCOUNTING
+import CCodeRimAccounting
+#endif
 
 // The record overload is compiled with the product. This driver exercises the
 // numeric API shared by that overload, session fitting, panel layout and hit tests.
@@ -18,7 +21,40 @@ func fitting(_ budget: CGFloat, _ windows: Int, _ groups: Int, _ flags: Int) -> 
         hasTokenUsage: flags & 1 != 0, hasTodaysTokens: flags & 2 != 0, hasAccountRow: flags & 4 != 0)
 }
 
-if CommandLine.arguments.dropFirst().first == "--benchmark" {
+if CommandLine.arguments.dropFirst().first == "--text-measurements" {
+    let samples = ["", "Usage unavailable", "표시할 데이터가 없습니다", "é", "e\u{301}",
+                   "👨‍👨‍👧‍👦", "שלום 29%", "رصيد\nمتاح", "ab\u{0}cd"]
+        + [1023, 1024, 1025].map { String(repeating: "W", count: $0) }
+        + (0..<64).map { String(repeating: "i", count: 2 * $0) + String($0) }
+    func printHeights() {
+        for text in samples {
+            print(NotchLayout.bodyTextHeight(text).native.bitPattern)
+            print(NotchLayout.bodyTextHeight(text).native.bitPattern)
+        }
+    }
+    printHeights()
+    let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 320, pixelsHigh: 480,
+        bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+        colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+    NSGraphicsContext.saveGraphicsState()
+    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: bitmap)
+    printHeights()
+    NSGraphicsContext.restoreGraphicsState()
+    NotificationCenter.default.post(name: NSLocale.currentLocaleDidChangeNotification, object: nil)
+    printHeights()
+    #if CODERIM_RUST_ACCOUNTING
+    var probe = "Usage fixture"
+    let measured = NotchLayout.bodyTextHeight(probe)
+    probe.withUTF8 { bytes in
+        var old: UInt64 = 0, current: UInt64 = 0
+        precondition(cr_notch_text_height(bytes.baseAddress, bytes.count, &old) == measured)
+        NotificationCenter.default.post(name: NSFont.fontSetChangedNotification, object: nil)
+        precondition(cr_notch_text_height(bytes.baseAddress, bytes.count, &current) == 0 && current != old)
+        cr_notch_store_text_height(bytes.baseAddress, bytes.count, old, 444)
+        precondition(cr_notch_text_height(bytes.baseAddress, bytes.count, &current) == 0)
+    }
+    #endif
+} else if CommandLine.arguments.dropFirst().first == "--benchmark" {
     let clock = DispatchTime.now().uptimeNanoseconds
     var total = 0
     for i in 0..<250_000 {
