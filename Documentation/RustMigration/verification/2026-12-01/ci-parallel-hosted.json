@@ -160,6 +160,46 @@
           "activeLongestSeconds": 1353
         }
       }
+    },
+    {
+      "id": 46609244264,
+      "sha": "f834a92a98b4e5052b43fe4807d40b344a4eeca1",
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/46609244264",
+      "elapsedSeconds": 2355,
+      "resultCounts": {
+        "success": 17,
+        "failure": 2
+      },
+      "criticalTerminalJob": {
+        "job": "mobile-contracts",
+        "startUtc": "2026-12-01T09:00:49Z",
+        "endUtc": "2026-12-01T09:20:42Z",
+        "queueSeconds": 1162,
+        "elapsedSeconds": 1193,
+        "result": "success"
+      },
+      "platformComparisonGroups": {
+        "windows-arm64": {
+          "makespanSeconds": 999,
+          "queueInclusiveSeconds": 1002,
+          "activeLongestSeconds": 999
+        },
+        "windows-x64": {
+          "makespanSeconds": 818,
+          "queueInclusiveSeconds": 821,
+          "activeLongestSeconds": 817
+        },
+        "macos-arm64": {
+          "makespanSeconds": 854,
+          "queueInclusiveSeconds": 1158,
+          "activeLongestSeconds": 554
+        },
+        "macos-intel": {
+          "makespanSeconds": 1008,
+          "queueInclusiveSeconds": 1312,
+          "activeLongestSeconds": 843
+        }
+      }
     }
   ],
   "contention": "The two parallel runs overlapped. The first run waited 2689 seconds from workflow creation before its final 609-second Apple storage job started. These timings include runner scheduling and do not isolate the effect of job splitting.",
@@ -210,7 +250,125 @@
       }
     },
     "localPeerSHA256": "bb6ddd505e5713d1f84bf2e413b9e8b21f5e556c632b6f836cf8ee20777966ea",
+    "formalDecision": "REJECT",
+    "hostedSeed": {
+      "macos-tests": {
+        "restoredFrom": "8ba98f578133023ed83ed58292436c9a4adf3708",
+        "cacheBytes": 2321084682,
+        "restoredFiles": 0,
+        "savedFiles": 2985,
+        "savedFor": "f834a92a98b4e5052b43fe4807d40b344a4eeca1"
+      },
+      "macos-bundle": {
+        "restoredFrom": "8ba98f578133023ed83ed58292436c9a4adf3708",
+        "cacheBytes": 2964199250,
+        "restoredFiles": 0,
+        "savedFiles": 2985,
+        "savedFor": "f834a92a98b4e5052b43fe4807d40b344a4eeca1"
+      }
+    }
+  },
+  "state": "The f834a92a run finished in 39m15s, with both Swift caches seeded. The final iPhone job queued 19m22s and ran 19m53s. The next workflow changes require a separate hosted run. No full migration acceptance or release.",
+  "supersededRuns": {
+    "applied": "f834a92a",
+    "policy": "First attempts on a ref replace older first attempts. Explicit reruns have run-specific groups. PR merge refs and branch push refs remain separate.",
+    "localPeerSHA256": "8f89ffd92064c3480afb2ff57122aaf13c3ab2345c3f3f4f57cc5cb61176a90d",
     "formalDecision": "REJECT"
   },
-  "state": "Measured candidate runs predate the saved timestamp manifest and superseded-run policy. iPhone and Relay standard device job succeeded in 8ba98f57. No full migration acceptance or release."
+  "seedObservations": {
+    "previousParityRunsOverlapped": false,
+    "fromPreviousCompletionToSeedCreationSeconds": 214,
+    "windowsCoreTestsPassedPerArchitecture": 4692,
+    "windowsArm64Package": "Success including installer lifecycle, rollback and reference view checks.",
+    "windowsArm64Tray": {
+      "public": {
+        "attempts": 5,
+        "successfulRegistrations": 0
+      },
+      "rust": {
+        "attempts": 5,
+        "successfulRegistrations": 0
+      }
+    },
+    "windowsX64Display": {
+      "views": 25,
+      "equalAcrossVersionsInBothChannels": 25,
+      "crossChannelExact": 24,
+      "denseSession": {
+        "release": {
+          "samples": 2,
+          "settled": true,
+          "differentPixels": 14110,
+          "bounds": {
+            "x": 686,
+            "y": 241,
+            "width": 294,
+            "height": 48
+          }
+        },
+        "candidate": {
+          "samples": 2,
+          "settled": true,
+          "differentPixels": 14110,
+          "bounds": {
+            "x": 686,
+            "y": 241,
+            "width": 294,
+            "height": 48
+          }
+        }
+      }
+    },
+    "iPhoneTests": {
+      "unit": 62,
+      "ui": 5,
+      "failures": 0
+    }
+  },
+  "nextRunChanges": {
+    "nativeStorage": {
+      "applied": [
+        "be0757f6",
+        "bede2905"
+      ],
+      "arch": "arm64",
+      "localSuiteWallSecondsBeforeAfter": [
+        203.664,
+        175.529
+      ],
+      "swiftCoreCompilesBeforeAfter": [
+        26,
+        6
+      ],
+      "sharedModuleCompiles": 2,
+      "childChecks": 28,
+      "measurement": "One serial pair on Apple Silicon using the same Rust archive. Each process still compares the published and candidate behavior. SQLite concurrent writer scheduling and generated filesystem fixture paths vary between invocations.",
+      "independentSHA256": "d36670000e53f6fedaf2bda09dc2da3d439a8fef813171c3ebef3a5f28e82b22",
+      "formalDecision": "INCONCLUSIVE"
+    },
+    "denseSyntheticWindow": {
+      "applied": [
+        "116029a8",
+        "13168931"
+      ],
+      "measurement": "Identical public/candidate fixture code cross-built for win-x64. Native physical and compositor equality remain required on x64.",
+      "independentSHA256": "e06d4ad4bf07620d8b01350224e9a8e707f7fb3ed72d69b472b432c54f14d97c",
+      "formalDecision": "REJECT"
+    },
+    "simulator": {
+      "applied": [
+        "e1299e56",
+        "f891b28a"
+      ],
+      "measurement": "The old bootstatus measured 3m48s and 7m14s on two hosted runs. The simulator now starts before archives and test compilation. Compatibility is tested after the boot barrier. Local Xcode 27.2 produced both actual test bundles without warnings or errors. A test build failure retains its xcresult.",
+      "independentSHA256": "9645dfaa382df6e042fd4ab5e1588817698d7217e9838408f8597f4656f28e4e",
+      "formalDecision": "REJECT"
+    }
+  },
+  "generalWorkflowReference": {
+    "appleRun": "https://github.com/dlfkdLR/CodeRim/actions/runs/45719157260",
+    "apple": "After the 37-second input and documentation check, iOS and the universal build started at 23:10:26Z. Mac tests started one second later.",
+    "windowsRun": "https://github.com/dlfkdLR/CodeRim/actions/runs/45719157299",
+    "windows": "Windows x64 packaging and native ARM64 core tests started one second apart. Both native installer jobs started at 23:15:16Z after their common package stage."
+  }
 }
