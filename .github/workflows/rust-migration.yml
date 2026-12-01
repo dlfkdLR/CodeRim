@@ -22,8 +22,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: rust-migration-${{ github.ref }}-${{ github.sha }}
-  cancel-in-progress: false
+  # Superseded heads share a group. An explicit rerun keeps its original commit.
+  group: rust-migration-${{ github.ref }}-${{ github.run_attempt == '1' && 'latest' || github.run_id }}
+  cancel-in-progress: ${{ github.run_attempt == '1' }}
 
 jobs:
   mobile-contracts:
