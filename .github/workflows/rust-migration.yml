@@ -74,9 +74,12 @@ jobs:
             CODERIM_MOBILE_RUST_ARCHIVE="$RUNNER_TEMP/mobile-rust/libcoderim_mobile_simulator.a"
             ONLY_ACTIVE_ARCH=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=
           )
-          xcodebuild build-for-testing "${options[@]}"
+          result="$RUNNER_TEMP/ios-migration-tests.xcresult"
+          xcodebuild build-for-testing "${options[@]}" -resultBundlePath "$result"
           # The simulator can expose an app hierarchy before its boot screen disappears.
           xcrun simctl bootstatus "$IOS_TEST_DEVICE" -b
+          # Keep a failed build in the standard artifact, then free the path for XCTest.
+          mv "$result" "$RUNNER_TEMP/ios-migration-build.xcresult"
           xcodebuild test-without-building "${options[@]}" \
             -only-testing:CodeRimMobileTests \
             -only-testing:CodeRimMobileUITests/MobileUITests/testDashboardFreshnessChangesAndRestartsAfterDeviceSelection \
@@ -84,7 +87,7 @@ jobs:
             -only-testing:CodeRimMobileUITests/MobileUITests/testHomeScreenOffersToPairWhenEmptyAndShowsTheRelayNotice \
             -only-testing:CodeRimMobileUITests/MobileUITests/testAComputerCanBeDisconnectedFromAVisibleMenu \
             -only-testing:CodeRimMobileUITests/MobileUITests/testRestoredDuplicateIDsKeepBothNamedMenusAndPreventAnAmbiguousDisconnect \
-            -resultBundlePath "$RUNNER_TEMP/ios-migration-tests.xcresult"
+            -resultBundlePath "$result"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
