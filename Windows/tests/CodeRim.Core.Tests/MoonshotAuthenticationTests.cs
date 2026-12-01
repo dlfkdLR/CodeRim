@@ -123,4 +123,21 @@ public sealed class MoonshotAuthenticationTests
         Assert.All(reading.Windows, window => Assert.Equal("CNY", window.Unit));
     }
 
+    [Theory]
+    [InlineData(16385, ReadingState.Ready)]
+    [InlineData(2 * 1024 * 1024, ReadingState.Ready)]
+    [InlineData(2 * 1024 * 1024 + 1, ReadingState.Error)]
+    public async Task EnforcesActualBodyLimitWhenReportedLengthIsSmall(int length, ReadingState expected)
+    {
+        const string json = """{"code":0,"status":true,"scode":"ok","data":{"available_balance":3,"cash_balance":1,"voucher_balance":2}}""";
+        using var provider = new HttpProviders(new Handler(_ =>
+        {
+            var content = new StringContent(json.PadRight(length));
+            content.Headers.ContentLength = 1;
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = content };
+        }));
+        var reading = await provider.FetchAsync("moonshot", "fixture", TestContext.Current.CancellationToken);
+        Assert.Equal(expected, reading.State);
+    }
+
 }

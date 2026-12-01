@@ -70,12 +70,22 @@ public sealed partial class HttpProviders : IDisposable
             if (response.Content.Headers.ContentLength > 2 * 1024 * 1024) throw new IOException("Provider response is too large.");
             using var stream = await response.Content.ReadAsStreamAsync(deadline.Token).ConfigureAwait(false);
             using var memory = new MemoryStream();
-            var bytes = new byte[16384];
+            const int readSize = 16 * 1024;
+#if CODERIM_RUST_ACCOUNTING
+            // A normal balance fits in one small read. Keep the byte limit below
+            // authoritative even when a server supplies an incorrect length.
+            var bytes = new byte[id == "moonshot" && response.Content.Headers.ContentLength is > 0 and < 1024 ? 1024 : readSize];
+#else
+            var bytes = new byte[readSize];
+#endif
             int count;
             while ((count = await stream.ReadAsync(bytes, deadline.Token).ConfigureAwait(false)) > 0)
             {
                 if (memory.Length + count > 2 * 1024 * 1024) throw new IOException("Provider response is too large.");
                 memory.Write(bytes, 0, count);
+#if CODERIM_RUST_ACCOUNTING
+                if (bytes.Length < readSize && memory.Length >= bytes.Length) bytes = new byte[readSize];
+#endif
             }
             deadline.Token.ThrowIfCancellationRequested();
 #if CODERIM_RUST_ACCOUNTING
