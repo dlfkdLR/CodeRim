@@ -47,23 +47,19 @@ jobs:
               subprocess.run(["xcrun", "simctl", "boot", iphone["udid"]], check=True)
           with open(os.environ["GITHUB_ENV"], "a") as environment:
               print("IOS_TEST_DEVICE=" + iphone["udid"], file=environment)
-      - name: Build the Rust iOS app and simulator archives
+      - name: Build the Rust iPhone simulator archives
         shell: bash
         env:
           IPHONEOS_DEPLOYMENT_TARGET: "17.2"
           CARGO_TARGET_DIR: ${{ runner.temp }}/mobile-rust
         run: |
-          rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
-          for target in aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios; do
+          rustup target add aarch64-apple-ios-sim x86_64-apple-ios
+          for target in aarch64-apple-ios-sim x86_64-apple-ios; do
             cargo build --manifest-path Rust/Cargo.toml --locked --release --package coderim-accounting-bridge --target "$target"
           done
           lipo -create "$CARGO_TARGET_DIR/aarch64-apple-ios-sim/release/libcoderim_accounting_bridge.a" \
             "$CARGO_TARGET_DIR/x86_64-apple-ios/release/libcoderim_accounting_bridge.a" \
             -output "$CARGO_TARGET_DIR/libcoderim_mobile_simulator.a"
-          xcodebuild build -project iOS/CodeRimMobile.xcodeproj -scheme CodeRimMobile \
-            -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/ios-device" \
-            -xcconfig iOS/Config/RustMobile.xcconfig CODE_SIGNING_ALLOWED=NO \
-            CODERIM_MOBILE_RUST_ARCHIVE="$CARGO_TARGET_DIR/aarch64-apple-ios/release/libcoderim_accounting_bridge.a"
       - name: Verify iPhone wire, lifecycle and dashboard compatibility
         shell: bash
         run: |
@@ -99,7 +95,8 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 50
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 24
@@ -153,6 +150,19 @@ jobs:
             ${{ runner.temp }}/relay-catalog.json
             ${{ runner.temp }}/relay-catalog-worker.json
           if-no-files-found: error
+      - name: Build the release iPhone app with the explicit Rust archive
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        shell: bash
+        env:
+          IPHONEOS_DEPLOYMENT_TARGET: "17.2"
+          CARGO_TARGET_DIR: ${{ runner.temp }}/mobile-rust
+        run: |
+          rustup target add aarch64-apple-ios
+          cargo build --manifest-path Rust/Cargo.toml --locked --release --package coderim-accounting-bridge --target aarch64-apple-ios
+          xcodebuild build -project iOS/CodeRimMobile.xcodeproj -scheme CodeRimMobile \
+            -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/ios-device" \
+            -xcconfig iOS/Config/RustMobile.xcconfig CODE_SIGNING_ALLOWED=NO \
+            CODERIM_MOBILE_RUST_ARCHIVE="$CARGO_TARGET_DIR/aarch64-apple-ios/release/libcoderim_accounting_bridge.a"
 
   cargo:
     runs-on: ubuntu-24.04
