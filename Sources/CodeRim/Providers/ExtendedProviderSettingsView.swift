@@ -21,13 +21,14 @@ struct ExtendedProviderSettingsView: View {
     #if CODERIM_RUST_ACCOUNTING
     private var usesNamedAPISettings: Bool {
         switch descriptor.id {
-        case .openrouter, .clawrouter, .codebuff, .deepgram, .sub2api, .openai, .azureopenai, .litellm, .llmproxy, .xai: true
+        case .openrouter, .clawrouter, .codebuff, .crof, .deepgram, .sub2api, .openai, .azureopenai, .litellm, .llmproxy, .xai: true
         default: false
         }
     }
 
     private var storedPluginKeyNames: [String] {
         guard let primary = MigrationProviderAccess.api[descriptor.id.rawValue]?.key else { return [] }
+        if descriptor.id == .crof { return CrofSettingsReader.apiKeyEnvironmentKeys }
         return descriptor.id == .openrouter ? [primary, OpenRouterSettingsReader.managementAPIKeyEnvironmentKey] : [primary]
     }
     #endif
@@ -201,7 +202,11 @@ struct ExtendedProviderSettingsView: View {
                                 // Keep both slots editable when they coexist.
                                 ForEach(storedPluginKeyNames, id: \.self) { key in
                                     if configuration.provider.pluginSecrets?[key] != nil {
-                                        let label = key == OpenRouterSettingsReader.managementAPIKeyEnvironmentKey ? "Saved provider management API key" : "Saved provider API key"
+                                        let label = switch descriptor.id {
+                                        case .crof: "Saved provider API key · " + key
+                                        case .openrouter where key == OpenRouterSettingsReader.managementAPIKeyEnvironmentKey: "Saved provider management API key"
+                                        default: "Saved provider API key"
+                                        }
                                         SecureField(label, text: pluginSecretBinding(key))
                                             .accessibilityLabel(label)
                                     }

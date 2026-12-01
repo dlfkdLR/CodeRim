@@ -48,7 +48,7 @@ final class ExtendedNotchProvider: NotchProvider {
             guard let config = try? configuration(), let env = MigrationProviderAccess.environment(for: config, descriptor: descriptor)
             else { return nil }
             let keyName = MigrationProviderAccess.api[descriptor.id.rawValue]?.key
-            let primary = keyName.flatMap { env[$0] }
+            let primary = descriptor.id == .crof ? CrofSettingsReader.apiKey(environment: env) : keyName.flatMap { env[$0] }
             let scope = env.sorted { $0.key < $1.key }.compactMap { name, value -> String? in
                 // Attribution headers on the credits request do not change its account.
                 if name == OpenRouterSettingsReader.clientTitleEnvironmentKey ||

@@ -143,6 +143,18 @@ enum MigrationProviderAccess {
             let credential = ProviderDescriptorRegistry.descriptor(for: id).credentials
             let projected = credential?.applyConfig(base: named, config: config.provider) ?? named
             saved = [CodebuffSettingsReader.apiKey(environment: projected)]
+        } else if id == .crof {
+            let order = CrofSettingsReader.apiKeyEnvironmentKeys
+            var named: [String: String] = [:]
+            for name in order { named[name] = config.environment[name] }
+            let credential = ProviderDescriptorRegistry.descriptor(for: id).credentials
+            let projected = credential?.applyConfig(base: named, config: config.provider) ?? named
+            // The plugin cleans its selected input when it builds the request.
+            // Keep the original quoting here so that even a nested quote is removed only once.
+            saved = order.compactMap { name in
+                guard let raw = projected[name], CrofSettingsReader.apiKey(environment: [name: raw]) != nil else { return nil }
+                return raw
+            }
         } else {
             saved = [config.provider.sanitizedAPIKey] + names.map { config.environment[$0] }
         }
