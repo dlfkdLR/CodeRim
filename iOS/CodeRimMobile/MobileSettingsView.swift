@@ -5,19 +5,48 @@ let islandGreen = Color(red: 0, green: 1, blue: 136 / 255)
 /// A readable green for text and small marks on light backgrounds.
 let onlineGreen = Color(.systemGreen)
 
-private struct SettingsDeviceItem: Identifiable {
-    struct ID: Hashable { let deviceID: String; let occurrence: Int }
+struct SettingsDeviceItem: Identifiable {
+    struct RestoredDevice: Hashable {
+        let id: String
+        let name: String
+        let platform: String
+    }
+
+    enum ID: Hashable {
+        case paired(String)
+        case restored(RestoredDevice, occurrence: Int)
+    }
+
     let id: ID
     let device: MobileDevice
 
+    var hasSharedID: Bool {
+        if case .restored = id { return true }
+        return false
+    }
+
+    func accessibilityID(_ prefix: String) -> String {
+        switch id {
+        case .paired(let id):
+            return prefix + "-" + id
+        case .restored(let row, let occurrence):
+            // Lengths separate arbitrary device names without reserving a character.
+            let fields = [row.id, row.name, row.platform].map { String($0.utf8.count) + ":" + $0 }
+            return prefix + ".restored." + fields.joined() + "." + String(occurrence)
+        }
+    }
+
     static func rows(_ devices: [MobileDevice]) -> [Self] {
-        // Older relays can return the same restored ID for two different rows.
-        // Preserve the normal device identity across reorders and distinguish overlaps.
-        var occurrences: [String: Int] = [:]
+        var seen = Set<String>()
+        var duplicates = Set<String>()
+        for device in devices where !seen.insert(device.id).inserted { duplicates.insert(device.id) }
+        var occurrences: [RestoredDevice: Int] = [:]
         return devices.map { device in
-            let occurrence = occurrences[device.id, default: 0]
-            occurrences[device.id] = occurrence + 1
-            return Self(id: ID(deviceID: device.id, occurrence: occurrence), device: device)
+            guard duplicates.contains(device.id) else { return Self(id: .paired(device.id), device: device) }
+            let row = RestoredDevice(id: device.id, name: device.name, platform: device.platform)
+            let occurrence = occurrences[row, default: 0]
+            occurrences[row] = occurrence + 1
+            return Self(id: .restored(row, occurrence: occurrence), device: device)
         }
     }
 }
@@ -69,7 +98,7 @@ struct MobileSettingsView: View {
                         }
                         .tint(.secondary)
                         .accessibilityLabel("Options for \(device.name)")
-                        .accessibilityIdentifier("device-options-\(device.id)")
+                        .accessibilityIdentifier(item.accessibilityID("device-options"))
                     }
                         .swipeActions {
                             Button("Disconnect", role: .destructive) { deviceToRemove = device }
@@ -156,10 +185,12 @@ struct MobileDevicePicker: View {
     @State private var selectingID: String?
 
     var body: some View {
+        let rows = SettingsDeviceItem.rows(model.devices)
         List {
             Section {
-                ForEach(SettingsDeviceItem.rows(model.devices)) { item in
+                ForEach(rows) { item in
                     let device = item.device
+                    let isFocused = !item.hasSharedID && model.state.focus?.deviceID == device.id
                     Button {
                         selectingID = device.id
                         Task {
@@ -170,20 +201,24 @@ struct MobileDevicePicker: View {
                     } label: {
                         HStack(spacing: 8) {
                             DeviceRow(device: device).frame(maxWidth: .infinity, alignment: .leading)
-                            if selectingID == device.id && model.busy { ProgressView() }
-                            else if model.state.focus?.deviceID == device.id {
+                            if !item.hasSharedID && selectingID == device.id && model.busy { ProgressView() }
+                            else if isFocused {
                                 Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(.tint)
                             }
                         }
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .disabled(model.busy)
-                    .accessibilityIdentifier("show-device-" + device.id)
-                    .accessibilityAddTraits(model.state.focus?.deviceID == device.id ? .isSelected : [])
+                    .disabled(model.busy || item.hasSharedID)
+                    .accessibilityIdentifier(item.accessibilityID("show-device"))
+                    .accessibilityAddTraits(isFocused ? .isSelected : [])
                 }
             } footer: {
-                Text("Offline computers show their last reported usage until they reconnect.")
+                if rows.contains(where: \.hasSharedID) {
+                    Text("Two computers share a saved ID. Update the relay to choose between them.")
+                } else {
+                    Text("Offline computers show their last reported usage until they reconnect.")
+                }
             }
             if let error = model.errorMessage {
                 Section { Label(error, systemImage: "exclamationmark.circle").font(.footnote).foregroundStyle(.red) }

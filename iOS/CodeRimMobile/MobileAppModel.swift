@@ -380,7 +380,8 @@ final class MobileAppModel: ObservableObject {
 
     /// Choose a paired computer directly, without stepping through every computer in the Island.
     func showDevice(_ id: String) async -> Bool {
-        guard !busy, let credential, let client, devices.contains(where: { $0.id == id }) else { return false }
+        guard !busy, let credential, let client,
+              devices.lazy.filter({ $0.id == id }).prefix(2).count == 1 else { return false }
         busy = true; errorMessage = nil
         let generation = loginGeneration
         defer { busy = false }
