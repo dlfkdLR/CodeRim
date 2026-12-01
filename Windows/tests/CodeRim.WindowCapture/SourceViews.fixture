@@ -224,30 +224,28 @@ internal static partial class NativeSmoke
             var neutral = new System.Drawing.Point((int)Math.Round(title.X), (int)Math.Round(title.Y));
             bool moved = original != neutral && OwnsPoint(original) && OwnsPoint(neutral) &&
                 System.Windows.Forms.Cursor.Position == original && MoveCursor(neutral.X, neutral.Y);
-            Exception? captureFailure = null;
+            void RestorePointer()
+            {
+                if (moved && OwnsPoint(neutral) && OwnsPoint(original) && System.Windows.Forms.Cursor.Position == neutral)
+                    Require(MoveCursor(original.X, original.Y), "Could not restore the synthetic dashboard pointer.");
+            }
+
             try
             {
                 if (moved) await Idle();
                 Console.WriteLine($"Dense session neutral pointer: moved={moved}, parked={System.Windows.Forms.Cursor.Position == neutral}.");
                 await OfferCompositorWindow(dashboard, target, raiseForCapture: true);
             }
-            catch (Exception error)
+            catch (Exception captureFailure)
             {
-                captureFailure = error;
-                throw;
-            }
-            finally
-            {
-                try
-                {
-                    if (moved && OwnsPoint(neutral) && OwnsPoint(original) && System.Windows.Forms.Cursor.Position == neutral)
-                        Require(MoveCursor(original.X, original.Y), "Could not restore the synthetic dashboard pointer.");
-                }
-                catch (Exception restoreFailure) when (captureFailure is not null)
+                try { RestorePointer(); }
+                catch (Exception restoreFailure)
                 {
                     throw new AggregateException("Dashboard capture and pointer restoration both failed.", captureFailure, restoreFailure);
                 }
+                throw;
             }
+            RestorePointer();
         }
     }
 }
