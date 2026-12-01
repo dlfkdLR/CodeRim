@@ -1,0 +1,168 @@
+{
+  "head": "324b72475d2ce7e3a4faee10a07472fb429020af",
+  "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/46591925355",
+  "result": "failure",
+  "jobs": [
+    {
+      "name": "cargo",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "windows (windows-2025, x86_64-pc-windows-msvc, x64)",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "macos (macos-26, arm64)",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "macos-storage-menu (macos-26, arm64)",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "windows (windows-11-arm, aarch64-pc-windows-msvc, arm64)",
+      "result": "failure",
+      "failedSteps": [
+        "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+      ]
+    },
+    {
+      "name": "macos-bundle",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "macos (macos-26-intel, x86_64)",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "mobile-contracts",
+      "result": "failure",
+      "failedSteps": [
+        "Build the Rust iOS app and simulator archives"
+      ]
+    },
+    {
+      "name": "macos-storage-menu (macos-26-intel, x86_64)",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "windows-package (windows-11-arm, arm64, aarch64-pc-windows-msvc)",
+      "result": "success",
+      "failedSteps": []
+    },
+    {
+      "name": "macos-tests",
+      "result": "failure",
+      "failedSteps": [
+        "Run Swift package, generated provider suites and CLI with Rust enabled"
+      ]
+    },
+    {
+      "name": "windows-package (windows-2025, x64, x86_64-pc-windows-msvc)",
+      "result": "success",
+      "failedSteps": []
+    }
+  ],
+  "platforms": {
+    "arm64": {
+      "nativeComparisons": {
+        "modelCost": 1481,
+        "modelRows": 179,
+        "entityDetail": 50
+      },
+      "mountedViews": 25,
+      "compositorIdentical": 25,
+      "physicalCaptureIdentical": 0,
+      "denseSessionDetail": {
+        "sameMappedClient": true,
+        "clientSizeEqual": true,
+        "clientPositionEqual": true,
+        "physicalPixelsCompared": false,
+        "physicalPixelsEqual": null,
+        "bothBlendChecksExact": null,
+        "compositorPixelsEqual": true,
+        "changedCompositorPixels": {
+          "count": 0
+        }
+      },
+      "trayRegistrations": {
+        "public": {
+          "attempts": 5,
+          "app": 0,
+          "hiddenControl": 0,
+          "visibleControl": 0
+        },
+        "rust": {
+          "attempts": 5,
+          "app": 0,
+          "hiddenControl": 0,
+          "visibleControl": 0
+        }
+      },
+      "artifactSHA256": {
+        "windows-arm64-model-cost.json": "501d022b03718eced943ea77ef84e3a09b44477e64f84d2f771576a31503e1ea",
+        "windows-arm64-tray-menu.json": "525e93bc2dc1df857f92e032cba32a32b159ac736f6f29bde089c5bf173db43f",
+        "windows-source-frame-pair.json": "a3ef2574e27826edb1fd11df392f534c86c052a49dfb9ac43bf9662a7e088e8b"
+      }
+    },
+    "x64": {
+      "nativeComparisons": {
+        "modelCost": 1481,
+        "modelRows": 179,
+        "entityDetail": 50
+      },
+      "mountedViews": 25,
+      "compositorIdentical": 25,
+      "physicalCaptureIdentical": 25,
+      "denseSessionDetail": {
+        "sameMappedClient": true,
+        "clientSizeEqual": true,
+        "clientPositionEqual": true,
+        "physicalPixelsCompared": true,
+        "physicalPixelsEqual": true,
+        "bothBlendChecksExact": true,
+        "compositorPixelsEqual": true,
+        "changedCompositorPixels": {
+          "count": 0
+        }
+      },
+      "trayRegistrations": {
+        "public": {
+          "attempts": 5,
+          "app": 5,
+          "hiddenControl": 5,
+          "visibleControl": 5
+        },
+        "rust": {
+          "attempts": 5,
+          "app": 5,
+          "hiddenControl": 5,
+          "visibleControl": 5
+        }
+      },
+      "artifactSHA256": {
+        "windows-source-frame-pair.json": "4924cad4c6e23bf0027f3fa158af143440557b3468122f409ad579e0fb5b005d",
+        "windows-x64-model-cost.json": "2d822a92f97f0ebae2951d5b58fee5c2c3770e44dc14b795859c22b6e718976a",
+        "windows-x64-tray-menu.json": "9a2c3d271edeaafa8343f9786ab86fcb83695dfe7ab5a1af27890528e7acf563"
+      }
+    }
+  },
+  "ciFailures": {
+    "mobile-contracts": "Desktop-only windows_deepgram_usage referenced json_compat outside its enabled targets, causing E0432 on iOS. Fixed by 93d3abda.",
+    "macos-tests": "The Codebuff named-key precedence assertion failed among 1437 tests with 22 skipped. The public provider takes the named key first. Updated the per-provider expectation in 8da79be0.",
+    "windows-arm64": "Strict Explorer registration failed for the installed-shell fixture with release, candidate, visible control and hidden control. Both package installation jobs passed. Hosted compositor captures on ARM64 do not establish physical desktop visibility."
+  },
+  "localFollowUp": {
+    "arm64DeviceAndTwoSimulatorRustArchives": "All three release static archives compiled without warnings. Two simulator architectures linked as a universal archive.",
+    "deviceAndSimulator": "Generic iOS device and simulator unsigned Release Xcode builds both succeeded.",
+    "rust": "Cargo fmt and desktop bridge all-targets clippy with warnings denied passed.",
+    "swift": "Two targeted Swift Debug XCTest cases passed on the integrated Crof/Codebuff correction. Three later cases passed after the Moonshot regional fix."
+  }
+}
