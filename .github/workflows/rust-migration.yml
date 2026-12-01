@@ -437,6 +437,18 @@ jobs:
           name: windows-${{ matrix.arch }}-clinepass-quota
           path: windows-${{ matrix.arch }}-clinepass-quota.json
           if-no-files-found: ignore
+      - name: Compare official ClawRouter budget and usage and HTTP outcomes
+        shell: pwsh
+        run: |
+          $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
+          $priorLibrary = Join-Path $env:RUNNER_TEMP 'quota-previous-target/${{ matrix.target }}/release/coderim_accounting_bridge.dll'
+          python Scripts/rust_migration/windows-venice-balance/check.py --previous-library "$priorLibrary" --provider clawrouter --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-clawrouter-ledger.json"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: windows-${{ matrix.arch }}-clawrouter-ledger
+          path: windows-${{ matrix.arch }}-clawrouter-ledger.json
+          if-no-files-found: ignore
       - name: Compare first and repeated official OpenRouter readings
         shell: pwsh
         run: |

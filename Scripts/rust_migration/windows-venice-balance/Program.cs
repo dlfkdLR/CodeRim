@@ -8,7 +8,7 @@ using CodeRim.Core.Providers;
 
 var json = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
 var id = args.FirstOrDefault() ?? "venice";
-var expectedKey = id switch { "clinepass" => "CLINE_API_KEY", "venice" => "VENICE_API_KEY", "synthetic" => "SYNTHETIC_API_KEY", "crof" => "CROF_API_KEY", _ => throw new ArgumentException() };
+var expectedKey = id switch { "clawrouter" => "CLAWROUTER_API_KEY", "clinepass" => "CLINE_API_KEY", "venice" => "VENICE_API_KEY", "synthetic" => "SYNTHETIC_API_KEY", "crof" => "CROF_API_KEY", _ => throw new ArgumentException() };
 string? line;
 while ((line = Console.ReadLine()) != null)
 {
@@ -18,8 +18,11 @@ while ((line = Console.ReadLine()) != null)
     var handler = new Mock(input, cancellation);
     using var provider = new ScriptProviders(handler);
     var keyIndex = 0;
+    var settingsRead = new List<string>();
     string? Setting(string name)
     {
+        if (id == "clawrouter") settingsRead.Add(name);
+        if (id == "clawrouter" && name == "CLAWROUTER_BASE_URL") return input.BaseUrl;
         if (name != expectedKey) throw new InvalidOperationException();
         var keys = input.Keys ?? ["fixture"];
         return keys[Math.Min(keyIndex++, keys.Length - 1)];
@@ -43,10 +46,13 @@ while ((line = Console.ReadLine()) != null)
         result = new { cancelled = ex is OperationCanceledException, other = ex is OperationCanceledException ? null : ex.GetType().Name };
     }
     measure.Stop();
-    Console.WriteLine(JsonSerializer.Serialize(new { result, handler.Calls, handler.Facts, reads = keyIndex,
-        ms = measure.Elapsed.TotalMilliseconds, bytes = GC.GetTotalAllocatedBytes(true) - before }));
+    var allocated = GC.GetTotalAllocatedBytes(true) - before;
+    object observation = id == "clawrouter"
+        ? new { result, handler.Calls, handler.Facts, reads = keyIndex, settingsRead, ms = measure.Elapsed.TotalMilliseconds, bytes = allocated }
+        : new { result, handler.Calls, handler.Facts, reads = keyIndex, ms = measure.Elapsed.TotalMilliseconds, bytes = allocated };
+    Console.WriteLine(JsonSerializer.Serialize(observation));
 }
-record Case(string? Body, string? Raw, int Status = 200, long? Declared = null, string? Cancel = null, string? Error = null, string?[]? Keys = null);
+record Case(string? Body, string? Raw, int Status = 200, long? Declared = null, string? Cancel = null, string? Error = null, string?[]? Keys = null, string? BaseUrl = null);
 sealed class Mock(Case input, CancellationTokenSource owner) : HttpMessageHandler
 {
     public int Calls { get; private set; }
