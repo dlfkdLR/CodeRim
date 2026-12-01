@@ -8,7 +8,7 @@ using CodeRim.Core.Providers;
 
 var json = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
 var id = args.FirstOrDefault() ?? "venice";
-var expectedKey = id switch { "venice" => "VENICE_API_KEY", "synthetic" => "SYNTHETIC_API_KEY", _ => throw new ArgumentException() };
+var expectedKey = id switch { "venice" => "VENICE_API_KEY", "synthetic" => "SYNTHETIC_API_KEY", "crof" => "CROF_API_KEY", _ => throw new ArgumentException() };
 string? line;
 while ((line = Console.ReadLine()) != null)
 {

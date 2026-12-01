@@ -390,6 +390,17 @@ jobs:
           name: windows-${{ matrix.arch }}-synthetic-quota
           path: windows-${{ matrix.arch }}-synthetic-quota.json
           if-no-files-found: ignore
+      - name: Compare official Crof quota windows and HTTP outcomes
+        shell: pwsh
+        run: |
+          $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
+          python Scripts/rust_migration/windows-venice-balance/check.py --provider crof --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-crof-quota.json"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: windows-${{ matrix.arch }}-crof-quota
+          path: windows-${{ matrix.arch }}-crof-quota.json
+          if-no-files-found: ignore
       - name: Compare Windows Claude transcript titles and read costs
         shell: pwsh
         run: |

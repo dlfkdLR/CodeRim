@@ -1,4 +1,4 @@
-"""Compare the official Venice request and projection with the bundled v2.1.41 script."""
+"""Compare official quota requests and projections with the bundled v2.1.41 scripts."""
 import argparse
 import base64
 import hashlib
@@ -12,7 +12,7 @@ here = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser()
 parser.add_argument("--reference-source", type=Path, required=True)
 parser.add_argument("--library", type=Path, required=True)
-parser.add_argument("--provider", choices=("venice", "synthetic"), default="venice")
+parser.add_argument("--provider", choices=("venice", "synthetic", "crof"), default="venice")
 parser.add_argument("--output", type=Path, required=True)
 args = parser.parse_args()
 
@@ -50,7 +50,10 @@ def venice_cases():
     return cases, large_outcomes
 
 
-if args.provider == "synthetic":
+if args.provider == "crof":
+    from crof_cases import examples
+    cases, large_outcomes = examples()
+elif args.provider == "synthetic":
     from synthetic_cases import examples
     cases, large_outcomes = examples()
 else:
