@@ -18,7 +18,8 @@ internal sealed partial class UsagePane
             readings.Children.Add(Ui.Text("No local usage observed for this period.", 11, "#A6A6AA")); return;
         }
         var allEvents = Filter(through, includeSelection: false).ToArray();
-        var total = events.Aggregate(TokenUsage.Zero, (sum, item) => sum.Add(item.Usage));
+        using var prepared = UsageAnalytics.TryPrepareEntity(events);
+        var total = prepared?.Total ?? events.Aggregate(TokenUsage.Zero, (sum, item) => sum.Add(item.Usage));
         var quality = AnalyticsQuality(allEvents);
         var content = new StackPanel();
         AutomationProperties.SetAutomationId(content, "usage.entity.detail"); readings.Children.Add(content);
@@ -41,7 +42,7 @@ internal sealed partial class UsagePane
         AutomationProperties.SetAutomationId(header, "usage.entity.header"); Add(header);
         if (settings.Current.CostEstimatesEnabled && provider == "codex")
         {
-            var cost = quality == DataQuality.Unavailable ? new CostSummary(null, 0, []) : UsageAnalytics.Estimate(events);
+            var cost = quality == DataQuality.Unavailable ? new CostSummary(null, 0, []) : prepared?.Estimate() ?? UsageAnalytics.Estimate(events);
             var summary = new StackPanel();
             var estimate = Ui.Text(cost.Amount is { } amount
                 ? cost.Label + " · ~" + AnalyticsCurrency(amount) + (quality == DataQuality.Partial ? " · partial history" : "")
@@ -99,7 +100,7 @@ internal sealed partial class UsagePane
         breakdown.Children.Add(AnalyticsValueRow("Output", total.OutputTokens, 6)); Add(breakdown);
         var models = new StackPanel();
         var modelHeading = Ui.Text("Models", 13, weight: FontWeights.SemiBold); modelHeading.Margin = new Thickness(0); models.Children.Add(modelHeading);
-        foreach (var model in UsageAnalytics.Group(events, "model"))
+        foreach (var model in prepared?.ModelRows() ?? UsageAnalytics.Group(events, "model"))
         {
             var row = EntityTextRow(model.Name, model.Tokens.ToString("N0", CultureInfo.CurrentCulture), 11); row.Margin = new Thickness(0, 7, 0, 0);
             AutomationProperties.SetAutomationId(row, "usage.entity.model." + model.Name); models.Children.Add(row);

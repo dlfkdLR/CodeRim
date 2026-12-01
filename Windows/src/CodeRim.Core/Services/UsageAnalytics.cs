@@ -10,6 +10,12 @@ public sealed record CostSummary(decimal? Amount, long ExcludedTokens, IReadOnly
 public sealed record ModelPrice(string Model, decimal InputUSDPerMillionTokens, decimal CachedInputUSDPerMillionTokens,
     decimal OutputUSDPerMillionTokens, decimal? CacheWriteInputMultiplier, decimal? HighContextInputMultiplier, decimal? HighContextOutputMultiplier);
 public sealed record AnalyticsRow(string Name, long Tokens, decimal? Cost, bool Partial);
+public interface IEntityUsageSummary : IDisposable
+{
+    TokenUsage Total { get; }
+    CostSummary Estimate();
+    IReadOnlyList<AnalyticsRow> ModelRows();
+}
 public static class UsageAnalytics
 {
     public const long HighContextInputThreshold = TokenUsage.HighContextInputThreshold;
@@ -112,9 +118,8 @@ public static class UsageAnalytics
         return ModelCoverage.Priced;
     }
 
-    private static AnalyticsRow[] GroupModels(UsageEvent[] events)
+    private static AnalyticsRow[] GroupModels(RustModelCost.ModelTable table)
     {
-        using var table = RustModelCost.SummarizeModels(events);
         var rows = new AnalyticsRow[table.Names.Count];
         for (int index = 0; index < rows.Length; index++)
         {
@@ -158,12 +163,50 @@ public static class UsageAnalytics
             + usage.OutputTokens * price.OutputUSDPerMillionTokens * outputMultiplier) / 1_000_000m;
     }
 
+#if CODERIM_RUST_ACCOUNTING
+    private sealed class EntitySummary(RustModelCost.ModelTable source, TokenUsage total) : IEntityUsageSummary
+    {
+        private RustModelCost.ModelTable? table = source;
+        private RustModelCost.ModelTable Table => table ?? throw new ObjectDisposedException(nameof(EntitySummary));
+        public TokenUsage Total { get; } = total;
+        public CostSummary Estimate() => PriceTable(Table, null);
+        public IReadOnlyList<AnalyticsRow> ModelRows() => GroupModels(Table);
+        public void Dispose()
+        {
+            table?.Dispose();
+            table = null;
+        }
+    }
+#endif
+    public static IEntityUsageSummary? TryPrepareEntity(UsageEvent[] events)
+    {
+#if CODERIM_RUST_ACCOUNTING
+        if (events.Length is >= 512 and <= 1_000_000)
+        {
+            try
+            {
+                var table = RustModelCost.SummarizeBucket(events, out var total);
+                return new EntitySummary(table, total);
+            }
+            catch (Exception error) when (error is DllNotFoundException or EntryPointNotFoundException or BadImageFormatException or InvalidDataException)
+            {
+                // A partial update can still provide the older model-table export.
+            }
+        }
+#endif
+        return null;
+    }
+
     public static IReadOnlyList<AnalyticsRow> Group(IEnumerable<UsageEvent> events, string dimension)
     {
 #if CODERIM_RUST_ACCOUNTING
         if (dimension is not ("project" or "session" or "day") && events is UsageEvent[] { Length: >= 512 and <= 1_000_000 } rows)
         {
-            try { return GroupModels(rows); }
+            try
+            {
+                using var table = RustModelCost.SummarizeModels(rows);
+                return GroupModels(table);
+            }
             catch (Exception error) when (error is DllNotFoundException or EntryPointNotFoundException or BadImageFormatException)
             {
                 // Mixed installations may still handle these model groups through the earlier path.
