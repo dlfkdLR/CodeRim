@@ -887,7 +887,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/swift-cache
         with:
-          variant: rust-migration-release
+          variant: release
       - name: Build universal ad-hoc migration bundle
         run: |
           rustup target add aarch64-apple-darwin x86_64-apple-darwin
