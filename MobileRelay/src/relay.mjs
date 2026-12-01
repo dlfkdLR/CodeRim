@@ -301,9 +301,13 @@ export class Relay {
         return this.response(session, this.now(), undefined, versionedSelection);
       });
     }
-    if (method === 'DELETE' && path.startsWith('/v1/devices/')) {
-      const id = path.slice('/v1/devices/'.length);
-      const desktopSession = store.removalSession(session.owner, id, now, body?.removalVersion, versionedSelection);
+    // The public Worker never executes this POST. A phone holding a confirmed
+    // selection can therefore safely contact a relay that rolled back since its GET.
+    const confirmedRemoval = method === 'POST' && path === '/v1/device-removals';
+    if (confirmedRemoval || (method === 'DELETE' && path.startsWith('/v1/devices/'))) {
+      const id = confirmedRemoval ? body?.deviceID : path.slice('/v1/devices/'.length);
+      if (confirmedRemoval) requireValue(typeof id === 'string' && id.length > 0 && id.length <= 256);
+      const desktopSession = store.removalSession(session.owner, id, now, body?.removalVersion, confirmedRemoval || versionedSelection);
       if (desktopSession == null) throw new HTTPError(404, 'not_found');
       store.revoke(desktopSession, EXPLICIT, session.owner);
       this.settlePickers(session.owner, { context: true });

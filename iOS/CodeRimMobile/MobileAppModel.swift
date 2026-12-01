@@ -242,23 +242,27 @@ final class MobileAppModel: ObservableObject {
 
     func openDashboard() { dashboardRequest += 1 }
 
-    func refresh() async {
-        guard let credential, let client else { return }
+    func refresh() async { _ = await refreshSnapshot() }
+
+    private func refreshSnapshot() async -> Bool {
+        guard let credential, let client else { return false }
         let generation = loginGeneration
         do {
             let response: MobileSnapshotResponse = try await client.get("/v1/snapshot", token: credential.token)
-            guard generation == loginGeneration else { return }
-            _ = try await apply(response, token: credential.token)
-            guard generation == loginGeneration else { return }
+            guard generation == loginGeneration else { return false }
+            let applied = try await apply(response, token: credential.token)
+            guard generation == loginGeneration else { return false }
             // The relay answered: clear the notice a failed refresh raised, and only that one.
             if let shown = refreshError, errorMessage == shown { errorMessage = nil }
             refreshError = nil
+            return applied
         } catch {
-            guard generation == loginGeneration else { return }
+            guard generation == loginGeneration else { return false }
             errorMessage = Self.message(for: error)
             refreshError = errorMessage
             if case MobileRelayError.rejected(401) = error { await clearLocalLogin() }
             if case MobileRelayError.expired = error { await clearLocalLogin() }
+            return false
         }
     }
 
@@ -415,17 +419,51 @@ final class MobileAppModel: ObservableObject {
         await updateSettings("PUT", "/v1/preferences", body: MobilePreferences())
     }
     private static let deviceReselectionMessage = "The device list changed. Select the device again to disconnect it."
+    private static let ambiguousDeviceMessage = "Two computers share a saved ID. Update the relay before disconnecting either one."
+
+    private func matchesLegacySelection(_ selected: MobileDevice) -> Bool {
+        let matches = devices.filter { $0.id == selected.id }
+        return matches.count == 1 && matches[0].removalVersion == nil
+            && matches[0].name == selected.name && matches[0].platform == selected.platform
+    }
+
+    private func showReselection(for id: String) {
+        let overlap = devices.filter { $0.id == id && $0.removalVersion == nil }.count > 1
+        errorMessage = overlap ? Self.ambiguousDeviceMessage : Self.deviceReselectionMessage
+    }
 
     func removeDevice(_ device: MobileDevice) async {
-        struct Selection: Encodable, Sendable { let removalVersion: String? }
-        await updateSettings("DELETE", "/v1/devices/" + device.id, body: Selection(removalVersion: device.removalVersion),
-                             refreshDeviceSelectionOnConflict: true) {
-            if errorMessage == Self.deviceReselectionMessage { errorMessage = nil }
-        }
+        struct Selection: Encodable, Sendable { let deviceID: String; let removalVersion: String }
+        guard !busy, let credential, let client else { return }
+        busy = true; defer { busy = false }
+        let generation = loginGeneration
+        do {
+            if let version = device.removalVersion {
+                let _: MobileOK = try await client.send("POST", "/v1/device-removals", token: credential.token,
+                                                        body: Selection(deviceID: device.id, removalVersion: version))
+            } else {
+                // An old relay cannot enforce a pairing version. Re-read its list
+                // before sending the legacy command, and require a unique selection.
+                let wasUnique = matchesLegacySelection(device)
+                let fresh = await refreshSnapshot()
+                guard generation == loginGeneration, refreshError == nil else { return }
+                guard fresh, wasUnique, matchesLegacySelection(device) else { showReselection(for: device.id); return }
+                let _: MobileOK = try await client.send("DELETE", "/v1/devices/" + device.id,
+                                                        token: credential.token, body: MobileEmpty())
+            }
+            guard generation == loginGeneration else { return }
+            if errorMessage == Self.deviceReselectionMessage || errorMessage == Self.ambiguousDeviceMessage { errorMessage = nil }
+            await refresh()
+        } catch MobileRelayError.rejected(let status) where status == 409 || status == 404 {
+            guard generation == loginGeneration else { return }
+            await refresh()
+            guard generation == loginGeneration, refreshError == nil else { return }
+            showReselection(for: device.id)
+        } catch { settingsFailed(error, generation: generation) }
     }
 
     private func updateSettings<Body: Encodable & Sendable>(
-        _ method: String, _ path: String, body: Body, refreshDeviceSelectionOnConflict: Bool = false, applying update: () -> Void = {}
+        _ method: String, _ path: String, body: Body, applying update: () -> Void = {}
     ) async {
         guard !busy, let credential, let client else { return }
         busy = true; defer { busy = false }
@@ -436,11 +474,6 @@ final class MobileAppModel: ObservableObject {
             guard generation == loginGeneration else { return }
             update()
             await refresh()
-        } catch MobileRelayError.rejected(409) where refreshDeviceSelectionOnConflict {
-            guard generation == loginGeneration else { return }
-            await refresh()
-            guard generation == loginGeneration, refreshError == nil else { return }
-            errorMessage = Self.deviceReselectionMessage
         } catch { settingsFailed(error, generation: generation) }
     }
 
