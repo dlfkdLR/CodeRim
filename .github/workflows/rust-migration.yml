@@ -260,6 +260,9 @@ jobs:
           if-no-files-found: error
 
   windows:
+    defaults: &windows-shell
+      run:
+        shell: pwsh
     strategy: &windows-native-strategy
       fail-fast: false
       matrix:
@@ -510,6 +513,7 @@ jobs:
           if-no-files-found: error
 
   windows-storage:
+    defaults: *windows-shell
     strategy: *windows-native-strategy
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
@@ -648,6 +652,7 @@ jobs:
           if-no-files-found: error
 
   windows-desktop:
+    defaults: *windows-shell
     strategy: *windows-native-strategy
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
@@ -936,6 +941,7 @@ jobs:
         run: python3 Scripts/ci_source_mtimes.py save
 
   windows-package:
+    defaults: *windows-shell
     strategy:
       fail-fast: false
       matrix:
