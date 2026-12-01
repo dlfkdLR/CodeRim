@@ -1,9 +1,12 @@
 //! Collapse a normal single-project usage response before the pinned Windows
 //! plugin parses it. The plugin still formats the measurements and the period.
 use crate::json_compat::{Object, within_dotnet_json_depth};
-use serde::{Deserialize, Serialize};
+use serde::{
+    Deserialize, Deserializer, Serialize,
+    de::{self, SeqAccess, Visitor},
+};
 use serde_json::value::RawValue;
-use std::slice;
+use std::{fmt, slice};
 
 const MAX_BYTES: usize = 64 * 1024;
 
@@ -13,8 +16,7 @@ struct Breakdown<'a> {
     start: Option<&'a str>,
     end: Option<&'a str>,
     resolution: Option<Object<Resolution<'a>>>,
-    #[serde(borrow)]
-    results: Vec<&'a RawValue>,
+    results: SummedRows,
 }
 
 #[derive(Deserialize)]
@@ -77,6 +79,57 @@ struct Total {
     requests: u64,
 }
 
+impl Total {
+    fn add_row(&mut self, row: Row<'_>) -> Option<()> {
+        if let Some(Object(g)) = row.grouping
+            && ![g.start, g.end, g.endpoint].into_iter().all(regular_text)
+        {
+            return None;
+        }
+        // Use the script's order and binary64 addition for hours. Every
+        // integer subtotal is exact at the bounded row count and input size.
+        self.hours += number(row.hours)?;
+        self.total_hours += number(row.total_hours)?;
+        self.agent_hours += number(row.agent_hours)?;
+        self.tokens_in += count(row.tokens_in)?;
+        self.tokens_out += count(row.tokens_out)?;
+        self.tts_characters += count(row.tts_characters)?;
+        self.requests += count(row.requests)?;
+        Some(())
+    }
+}
+
+struct SummedRows(Total);
+
+impl<'de> Deserialize<'de> for SummedRows {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct RowsVisitor;
+        impl<'de> Visitor<'de> for RowsVisitor {
+            type Value = SummedRows;
+            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                f.write_str("16 to 512 ordinary usage rows")
+            }
+            fn visit_seq<A: SeqAccess<'de>>(self, mut rows: A) -> Result<SummedRows, A::Error> {
+                let mut sum = Total::default();
+                let mut count = 0;
+                while let Some(Object(row)) = rows.next_element::<Object<Row<'de>>>()? {
+                    count += 1;
+                    if count > 512 {
+                        return Err(de::Error::custom("too many usage rows"));
+                    }
+                    sum.add_row(row)
+                        .ok_or_else(|| de::Error::custom("unsupported usage row"))?;
+                }
+                if count < 16 {
+                    return Err(de::Error::custom("too few usage rows"));
+                }
+                Ok(SummedRows(sum))
+            }
+        }
+        deserializer.deserialize_seq(RowsVisitor)
+    }
+}
+
 #[derive(Serialize)]
 struct Projected<'a> {
     start: Option<&'a str>,
@@ -89,10 +142,7 @@ fn project(body: &[u8], output: &mut [u8]) -> Option<usize> {
         return None;
     }
     let Object(page): Object<Breakdown> = serde_json::from_slice(body).ok()?;
-    if !(16..=512).contains(&page.results.len())
-        || !regular_text(page.start)
-        || !regular_text(page.end)
-    {
+    if !regular_text(page.start) || !regular_text(page.end) {
         return None;
     }
     if let Some(Object(r)) = page.resolution {
@@ -101,31 +151,13 @@ fn project(body: &[u8], output: &mut [u8]) -> Option<usize> {
         }
         count(r.amount)?;
     }
-    let mut sum = Total::default();
-    for raw in page.results {
-        let Object(row): Object<Row> = serde_json::from_str(raw.get()).ok()?;
-        if let Some(Object(g)) = row.grouping
-            && ![g.start, g.end, g.endpoint].into_iter().all(regular_text)
-        {
-            return None;
-        }
-        // Use the script's order and binary64 addition for hours. Every
-        // integer subtotal is exact at the bounded row count and input size.
-        sum.hours += number(row.hours)?;
-        sum.total_hours += number(row.total_hours)?;
-        sum.agent_hours += number(row.agent_hours)?;
-        sum.tokens_in += count(row.tokens_in)?;
-        sum.tokens_out += count(row.tokens_out)?;
-        sum.tts_characters += count(row.tts_characters)?;
-        sum.requests += count(row.requests)?;
-    }
     let mut cursor = std::io::Cursor::new(output);
     serde_json::to_writer(
         &mut cursor,
         &Projected {
             start: page.start,
             end: page.end,
-            results: [sum],
+            results: [page.results.0],
         },
     )
     .ok()?;
@@ -168,8 +200,7 @@ mod tests {
 
     #[test]
     fn sums_the_pinned_fields_and_leaves_grouping_and_nulls_out() {
-        let rows =
-            vec![
+        let rows = vec![
                 r#"{"hours":0.25,"requests":2,"tokens_out":null,"grouping":{"endpoint":"listen"}}"#
                     .into();
                 32
