@@ -11,6 +11,25 @@ struct ExtendedProviderConfiguration: Codable, Sendable {
         provider = ProviderConfig(id: providerID.instanceID, source: .auto, cookieSource: providerID == .stepfun ? .auto : .manual)
     }
 
+    #if CODERIM_RUST_ACCOUNTING
+    var moonshotRegion: MoonshotRegion {
+        settings(environment: [:])?.moonshot?.region ?? MoonshotSettingsReader.region(environment: environment)
+    }
+
+    var hasUnboundMoonshotKey: Bool {
+        provider.id.firstPartyProvider == .moonshot && provider.sanitizedAPIKey != nil && provider.sanitizedAPIKeyRegion == nil
+    }
+
+    mutating func bindEditedMoonshotKey(previousKey: String?, confirmingRegion: Bool) {
+        guard provider.id.firstPartyProvider == .moonshot else { return }
+        if provider.apiKey != previousKey {
+            provider.apiKeyRegion = provider.sanitizedAPIKey == nil ? nil : moonshotRegion.rawValue
+        } else if confirmingRegion && hasUnboundMoonshotKey {
+            provider.apiKeyRegion = moonshotRegion.rawValue
+        }
+    }
+    #endif
+
     func environmentInput(_ value: String, for key: String) -> String {
         if provider.id.firstPartyProvider == .stepfun, key == "STEPFUN_PASSWORD" { return value }
         return value.trimmingCharacters(in: .whitespacesAndNewlines)

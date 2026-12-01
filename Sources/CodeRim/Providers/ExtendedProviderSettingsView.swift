@@ -9,6 +9,9 @@ struct ExtendedProviderSettingsView: View {
     @State private var configuration: ExtendedProviderConfiguration
     @State private var message: String?
     @State private var loaded = false
+    #if CODERIM_RUST_ACCOUNTING
+    @State private var loadedMoonshotKey: String?
+    #endif
 
     init(descriptor: ProviderDescriptor, isConnected: Bool = false) {
         self.descriptor = descriptor
@@ -21,7 +24,7 @@ struct ExtendedProviderSettingsView: View {
     #if CODERIM_RUST_ACCOUNTING
     private var usesNamedAPISettings: Bool {
         switch descriptor.id {
-        case .openrouter, .clawrouter, .codebuff, .crof, .deepgram, .sub2api, .openai, .azureopenai, .litellm, .llmproxy, .xai: true
+        case .openrouter, .clawrouter, .codebuff, .crof, .moonshot, .deepgram, .sub2api, .openai, .azureopenai, .litellm, .llmproxy, .xai: true
         default: false
         }
     }
@@ -29,6 +32,7 @@ struct ExtendedProviderSettingsView: View {
     private var storedPluginKeyNames: [String] {
         guard let primary = MigrationProviderAccess.api[descriptor.id.rawValue]?.key else { return [] }
         if descriptor.id == .crof { return CrofSettingsReader.apiKeyEnvironmentKeys }
+        if descriptor.id == .moonshot { return MoonshotSettingsReader.apiKeyEnvironmentKeys }
         return descriptor.id == .openrouter ? [primary, OpenRouterSettingsReader.managementAPIKeyEnvironmentKey] : [primary]
     }
     #endif
@@ -127,6 +131,9 @@ struct ExtendedProviderSettingsView: View {
     private func loadConfiguration() {
         do {
             configuration = try ExtendedProviderConfigurationStore.load(descriptor, interactive: true)
+            #if CODERIM_RUST_ACCOUNTING
+            loadedMoonshotKey = descriptor.id == .moonshot ? configuration.provider.apiKey : nil
+            #endif
             loaded = true
         } catch { message = error.localizedDescription; loaded = false }
     }
@@ -187,6 +194,15 @@ struct ExtendedProviderSettingsView: View {
                 if descriptor.credentials?.usesRegion == true {
                     TextField(descriptor.id == .stepfun ? "Username" : "Region", text: field(\.region))
                 }
+                #if CODERIM_RUST_ACCOUNTING
+                if configuration.hasUnboundMoonshotKey && configuration.provider.apiKey == loadedMoonshotKey {
+                    Button("Connect saved key to " + configuration.moonshotRegion.displayName) {
+                        save(confirmMoonshotRegion: true)
+                    }
+                    .disabled(!loaded)
+                    .accessibilityIdentifier("provider.moonshot.confirmRegion")
+                }
+                #endif
                 if descriptor.config.workspaceIDValidationOrder != nil || descriptor.id == .azureopenai || descriptor.id == .openai {
                     TextField(descriptor.id == .azureopenai ? "Deployment name" : "Workspace / project ID", text: field(\.workspaceID))
                 }
@@ -203,7 +219,7 @@ struct ExtendedProviderSettingsView: View {
                                 ForEach(storedPluginKeyNames, id: \.self) { key in
                                     if configuration.provider.pluginSecrets?[key] != nil {
                                         let label = switch descriptor.id {
-                                        case .crof: "Saved provider API key · " + key
+                                        case .crof, .moonshot: "Saved provider API key · " + key
                                         case .openrouter where key == OpenRouterSettingsReader.managementAPIKeyEnvironmentKey: "Saved provider management API key"
                                         default: "Saved provider API key"
                                         }
@@ -255,14 +271,26 @@ struct ExtendedProviderSettingsView: View {
             configuration.provider[keyPath: path] = trimmed.isEmpty ? nil : trimmed
         })
     }
-    private func save() {
+    private func save(confirmMoonshotRegion: Bool = false) {
         do {
-            let issues = descriptor.credentials?.validateConfig(configuration.provider) ?? []
+            #if CODERIM_RUST_ACCOUNTING
+            var saved = configuration
+            saved.bindEditedMoonshotKey(previousKey: loadedMoonshotKey, confirmingRegion: confirmMoonshotRegion)
+            #else
+            let saved = configuration
+            #endif
+            let issues = descriptor.credentials?.validateConfig(saved.provider) ?? []
             guard !issues.contains(where: { $0.severity == .error }) else {
                 message = "Check the endpoint, region and required fields in the connection instructions."
                 return
             }
-            try ExtendedProviderConfigurationStore.save(configuration)
+            try ExtendedProviderConfigurationStore.save(saved)
+            #if CODERIM_RUST_ACCOUNTING
+            if descriptor.id == .moonshot {
+                configuration = saved
+                loadedMoonshotKey = saved.provider.apiKey
+            }
+            #endif
             NotchController.shared.providerConfigurationDidChange(localID)
             // A provider waiting for exactly this key connects now instead of staying "Enter your key".
             switch NotchController.shared.connectionState(for: localID) {

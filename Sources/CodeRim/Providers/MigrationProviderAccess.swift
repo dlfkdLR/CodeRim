@@ -171,6 +171,32 @@ enum MigrationProviderAccess {
         }
     }
 
+    private static func moonshotEnvironment(_ config: ExtendedProviderConfiguration, descriptor: ProviderDescriptor) -> [String: String]? {
+        let names = MoonshotSettingsReader.apiKeyEnvironmentKeys
+        let regionName = MoonshotSettingsReader.regionEnvironmentKey
+        let namedRegion = MoonshotSettingsReader.region(environment: config.environment)
+        let region = config.moonshotRegion
+        let bound = descriptor.credentials?.applyConfig(base: [:], config: config.provider) ?? [:]
+        let raw: String?
+        if MoonshotSettingsReader.apiKey(for: region, environment: bound) != nil {
+            raw = bound[MoonshotSettingsReader.configAPIKeyEnvironmentKey]
+        } else if namedRegion == region {
+            // Named keys belong to MOONSHOT_REGION (International when omitted).
+            let candidates = names.compactMap { config.environment[$0] } + names.compactMap { config.provider.pluginSecrets?[$0] }
+            raw = candidates.first {
+                MoonshotSettingsReader.apiKey(for: region, environment: [regionName: region.rawValue, names[0]: $0]) != nil
+            }
+        } else {
+            raw = nil
+        }
+        guard let raw else { return nil }
+        // The API reader will clean the selected value at request time. Carry only the
+        // effective key and region into the request and the account fingerprint.
+        var result = [names[0]: raw.trimmingCharacters(in: .whitespacesAndNewlines)]
+        if region != .international { result[regionName] = region.rawValue }
+        return result
+    }
+
     /// Start with app-owned saved fields. Old browser-import preferences cannot grant access.
     static func environment(for config: ExtendedProviderConfiguration,
                             descriptor: ProviderDescriptor) -> [String: String]? {
@@ -206,6 +232,7 @@ enum MigrationProviderAccess {
         }
         if id == .wayfinder { return environment }
         guard let mode = api[id.rawValue] else { return nil }
+        if id == .moonshot { return moonshotEnvironment(config, descriptor: descriptor) }
         let key = savedAPIKey(config, for: id)
         if id == .openai, key == nil, let standard = config.environment["OPENAI_API_KEY"]?
             .trimmingCharacters(in: .whitespacesAndNewlines), !standard.isEmpty {

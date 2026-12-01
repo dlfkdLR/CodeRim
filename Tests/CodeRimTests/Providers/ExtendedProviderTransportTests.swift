@@ -47,6 +47,82 @@ final class ExtendedProviderTransportTests: XCTestCase {
     }
 
     #if CODERIM_RUST_ACCOUNTING
+    func testMoonshotSelectsOnlyTheKeyForTheBalanceHost() async throws {
+        let descriptor = ProviderDescriptorRegistry.descriptor(for: .moonshot)
+        var config = ExtendedProviderConfiguration(providerID: .moonshot)
+        config.provider.apiKey = "international-key"
+        config.provider.apiKeyRegion = "international"
+        config.provider.region = "china"
+        config.environment = ["MOONSHOT_API_KEY": "china-key", "MOONSHOT_REGION": "china"]
+        let provider = ExtendedNotchProvider(descriptor: descriptor, ownedOnly: true, configuration: { config })
+        func balance(_ region: MoonshotRegion, key: String) async throws {
+            let received = expectation(description: "Moonshot balance for the selected region")
+            ProviderFixtureProtocol.install { request in
+                XCTAssertEqual(request.url, region.balanceURL)
+                XCTAssertEqual(request.httpMethod, "GET")
+                XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer " + key)
+                received.fulfill()
+                return (200, #"{"code":0,"scode":"ok","status":true,"data":{"available_balance":17,"cash_balance":17,"voucher_balance":0}}"#)
+            }
+            defer { ProviderFixtureProtocol.uninstall() }
+            let snapshot = try await provider.fetchSnapshot()
+            XCTAssertEqual(snapshot.status, .ok)
+            XCTAssertTrue(snapshot.accountPlan?.contains("17") == true)
+            await fulfillment(of: [received], timeout: 1)
+        }
+        let chinaOwner = try XCTUnwrap(provider.accountIdentity())
+        try await balance(.china, key: "china-key")
+        config.provider.region = nil
+        XCTAssertEqual(provider.accountIdentity(), chinaOwner)
+        config.environment["MOONSHOT_API_KEY"] = nil
+        XCTAssertNil(provider.accountIdentity())
+        ProviderFixtureProtocol.install { _ in
+            XCTFail("A key registered elsewhere must not be sent to this host")
+            return (401, "{}")
+        }
+        defer { ProviderFixtureProtocol.uninstall() }
+        let missing = try await provider.fetchSnapshot()
+        XCTAssertEqual(missing.status, .needsAuth)
+        config.provider.region = "international"
+        XCTAssertNotEqual(provider.accountIdentity(), chinaOwner)
+        try await balance(.international, key: "international-key")
+        XCTAssertEqual(config.provider.apiKeyRegion, "international")
+    }
+
+    func testRestoredMoonshotKeyRequiresExplicitRegionConfirmation() throws {
+        let descriptor = ProviderDescriptorRegistry.descriptor(for: .moonshot)
+        var stored = ExtendedProviderConfiguration(providerID: .moonshot)
+        stored.provider.apiKey = "restored"
+        stored.environment = ["MOONSHOT_REGION": "china"]
+        stored.provider.pluginSecrets = ["unrelated": "preserved"]
+        func reopen(_ value: ExtendedProviderConfiguration) throws -> ExtendedProviderConfiguration {
+            try JSONDecoder().decode(ExtendedProviderConfiguration.self, from: JSONEncoder().encode(value))
+        }
+        stored = try reopen(stored)
+        let originalKey = stored.provider.apiKey
+        XCTAssertTrue(stored.hasUnboundMoonshotKey)
+        stored.bindEditedMoonshotKey(previousKey: originalKey, confirmingRegion: false)
+        XCTAssertNil(MigrationProviderAccess.environment(for: stored, descriptor: descriptor))
+        stored.bindEditedMoonshotKey(previousKey: originalKey, confirmingRegion: true)
+        stored = try reopen(stored)
+        XCTAssertEqual(stored.provider.apiKey, originalKey)
+        XCTAssertEqual(stored.provider.apiKeyRegion, "china")
+        XCTAssertFalse(stored.hasUnboundMoonshotKey)
+        XCTAssertEqual(MigrationProviderAccess.environment(for: stored, descriptor: descriptor)?["MOONSHOT_API_KEY"], originalKey)
+        stored.provider.region = "international"
+        stored.bindEditedMoonshotKey(previousKey: originalKey, confirmingRegion: true)
+        XCTAssertEqual(stored.provider.apiKeyRegion, "china")
+        XCTAssertNil(MigrationProviderAccess.environment(for: stored, descriptor: descriptor))
+        stored.provider.apiKey = "replacement"
+        stored.bindEditedMoonshotKey(previousKey: originalKey, confirmingRegion: false)
+        XCTAssertEqual(stored.provider.apiKeyRegion, "international")
+        XCTAssertEqual(stored.provider.pluginSecrets?["unrelated"], "preserved")
+        XCTAssertEqual(stored.environment, ["MOONSHOT_REGION": "china"])
+        stored.provider.apiKey = nil
+        stored.bindEditedMoonshotKey(previousKey: "replacement", confirmingRegion: false)
+        XCTAssertNil(stored.provider.apiKeyRegion)
+    }
+
     func testRestoredCrofKeysSelectTheAccountWhoseCreditsAreDisplayed() async throws {
         let descriptor = ProviderDescriptorRegistry.descriptor(for: .crof)
         var config = ExtendedProviderConfiguration(providerID: .crof)

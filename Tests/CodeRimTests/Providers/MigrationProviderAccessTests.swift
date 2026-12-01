@@ -199,7 +199,8 @@ final class MigrationProviderAccessTests: XCTestCase {
             XCTAssertNil(env["HOME"])
             config.provider.apiKey = " synthetic-saved-key "
             env = try XCTUnwrap(MigrationProviderAccess.environment(for: config, descriptor: descriptor))
-            let prefersNamedKey = descriptor.id == .codebuff || descriptor.id == .crof
+            // An imported Moonshot key without its region cannot override a regional named key.
+            let prefersNamedKey = [.codebuff, .crof, .moonshot].contains(descriptor.id)
             XCTAssertEqual(env[mode.key], prefersNamedKey ? "synthetic-env-key" : "synthetic-saved-key", descriptor.id.rawValue)
             if [.fireworks, .xai, .poe, .codebuff].contains(descriptor.id) { continue }
             let browser = BrowserDetection()

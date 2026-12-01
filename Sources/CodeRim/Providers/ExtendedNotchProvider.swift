@@ -48,14 +48,27 @@ final class ExtendedNotchProvider: NotchProvider {
             guard let config = try? configuration(), let env = MigrationProviderAccess.environment(for: config, descriptor: descriptor)
             else { return nil }
             let keyName = MigrationProviderAccess.api[descriptor.id.rawValue]?.key
-            let primary = descriptor.id == .crof ? CrofSettingsReader.apiKey(environment: env) : keyName.flatMap { env[$0] }
+            let primary = switch descriptor.id {
+            case .crof: CrofSettingsReader.apiKey(environment: env)
+            case .moonshot: MoonshotSettingsReader.apiKey(environment: env)
+            default: keyName.flatMap { env[$0] }
+            }
             let scope = env.sorted { $0.key < $1.key }.compactMap { name, value -> String? in
                 // Attribution headers on the credits request do not change its account.
+                if descriptor.id == .moonshot && name == MoonshotSettingsReader.regionEnvironmentKey { return nil }
                 if name == OpenRouterSettingsReader.clientTitleEnvironmentKey ||
                     name == OpenRouterSettingsReader.httpRefererEnvironmentKey { return nil }
                 return name == keyName && primary != nil ? nil : "\(name.utf8.count):\(name)\(value.utf8.count):\(value)"
             }.joined()
-            return AccountIdentity.fingerprint(id, primary ?? "", scope, config.provider.region ?? "")
+            // Equivalent spellings or storage slots on the same host share a history.
+            let region: String
+            if descriptor.id == .moonshot {
+                let effective = MoonshotSettingsReader.region(environment: env)
+                region = effective == .international ? "" : effective.rawValue
+            } else {
+                region = config.provider.region ?? ""
+            }
+            return AccountIdentity.fingerprint(id, primary ?? "", scope, region)
         }
         #endif
         return currentAccount?.label.map { AccountIdentity.fingerprint(descriptor.id.rawValue, $0.lowercased()) }
