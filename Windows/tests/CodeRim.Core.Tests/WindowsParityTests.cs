@@ -100,6 +100,31 @@ public sealed class WindowsParityTests
         Assert.Throws<OverflowException>(Map);
     }
 
+    [Theory]
+    [InlineData("0001-01-01")]
+    [InlineData("1900-02-29")]
+    [InlineData("2000-02-29")]
+    [InlineData("2100-02-29")]
+    [InlineData("9999-12-31")]
+    [InlineData("2024-02-29\0")]
+    [InlineData("２０２４-０２-２９")]
+    [InlineData("2024-04-31")]
+    public void DecodedCostDatesKeepPlatformValidationAtTheBatchBoundary(string lastDate)
+    {
+        var row = new ProviderCostEntry("2024-01-01", null, null, null, null, 1, null, null);
+        var entries = Enumerable.Repeat(row, 65).ToArray();
+        entries[64] = row with { Date = lastDate };
+        var history = new ProviderCostUsage("USD", 30, "30 days", null, entries);
+        var response = JsonSerializer.SerializeToElement(new { costUsage = history });
+        var expected = Record.Exception(history.Validate);
+        if (expected == null)
+        {
+            var actual = ScriptProviders.Map("openrouter", response);
+            Assert.Equal(lastDate, actual.CostUsage!.Entries[64].Date);
+        }
+        else Assert.Equal(expected.Message, Assert.Throws<InvalidDataException>(() => ScriptProviders.Map("openrouter", response)).Message);
+    }
+
     [Fact]
     public void PartialQualitySurvivesStaleCompanionRead()
     {
