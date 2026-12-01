@@ -45,10 +45,30 @@ internal static partial class NativeSmoke
             Environment.SetEnvironmentVariable("ANTIGRAVITY_OAUTH_CREDENTIALS_JSON", "unrelated-cli-fixture");
             var requests = new List<string>();
             const string sample = "gho_synthetic_owned_fixture";
+            string expectedCrof = "fixture-primary";
+            var scopedOpenRouterRequests = new List<string>();
             Task<HttpResponseMessage> Reply(HttpRequestMessage request)
             {
                 var endpoint = request.RequestUri?.AbsoluteUri ?? "";
                 requests.Add(endpoint);
+                if (request.RequestUri is { } uri && request.Method == HttpMethod.Get &&
+                    ((uri.Host == "fixture.example.invalid" && uri.AbsolutePath is "/api/v1/credits" or "/api/v1/key"
+                        && request.Headers.Authorization?.Parameter == "fixture-openrouter-primary")
+                    || (uri.Host == "openrouter.ai" && uri.AbsolutePath == "/api/v1/activity"
+                        && request.Headers.Authorization?.Parameter == "fixture-openrouter-management")))
+                {
+                    scopedOpenRouterRequests.Add(uri.AbsolutePath);
+                    if (uri.AbsolutePath == "/api/v1/activity")
+                        Environment.SetEnvironmentVariable("OPENROUTER_MANAGEMENT_API_KEY",
+                            scopedOpenRouterRequests.Count(path => path == uri.AbsolutePath) == 1 ? "fixture-intermediate-owner" : "fixture-openrouter-management");
+                    string data = uri.AbsolutePath switch
+                    {
+                        "/api/v1/credits" => """{"data":{"total_credits":80,"total_usage":5}}""",
+                        "/api/v1/key" => """{"data":{"limit":50,"usage":5}}""",
+                        _ => """{"data":[]}"""
+                    };
+                    return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(data) });
+                }
                 string json = endpoint switch
                 {
                     "https://github.com/login/device/code" => """{"device_code":"fixture-device","user_code":"TEST-CODE","verification_uri":"https://github.com/login/device","expires_in":900,"interval":5}""",
@@ -61,6 +81,8 @@ internal static partial class NativeSmoke
                     "https://api.synthetic.new/v2/quotas" when request.Method == HttpMethod.Get &&
                         request.Headers.Authorization?.Parameter == "fixture-quota-key" =>
                         """{"plan":"Fixture","weeklyTokenLimit":{"percentUsed":0.25,"windowDays":7,"resetsAt":1780000000.125}}""",
+                    "https://crof.ai/usage_api/" when request.Method == HttpMethod.Get && request.Headers.Authorization?.Parameter == expectedCrof =>
+                        """{"credits":45}""",
                     "https://api.cline.bot/api/v1/users/me/plan/usage-limits" when request.Method == HttpMethod.Get &&
                         request.Headers.Authorization?.Parameter == "fixture-clinepass-key" =>
                         """{"success":true,"data":{"limits":[{"type":"five_hour","percentUsed":34.125,"resetsAt":"2030-06-05T18:24:36.125Z"}]}}""",
@@ -137,8 +159,34 @@ internal static partial class NativeSmoke
             if ((await connections.FetchAsync("clinepass", settings, CancellationToken.None)).State != ReadingState.NeedsAuth ||
                 connections.Scope("clinepass") is not null || requests.Count != 7)
                 throw new InvalidDataException("A removed ClinePass key still reached the fixture endpoint.");
+            vault.Save("setting:crof:CROF_API_KEY", "　 ");
+            Environment.SetEnvironmentVariable("CROF_API_KEY", "  fixture-primary  ");
+            Environment.SetEnvironmentVariable("CROFAI_API_KEY", "  fixture-alias  ");
+            string? primaryScope = connections.Scope("crof");
+            var primaryReading = await connections.FetchAsync("crof", settings, CancellationToken.None);
+            expectedCrof = "fixture-alias";
+            Environment.SetEnvironmentVariable("CROF_API_KEY", null);
+            string? aliasScope = connections.Scope("crof");
+            var aliasReading = await connections.FetchAsync("crof", settings, CancellationToken.None);
+            if (primaryScope is null || aliasScope is null || primaryScope == aliasScope || primaryReading.State != ReadingState.Ready
+                || aliasReading.State != ReadingState.Ready || requests.Count != 9)
+                throw new InvalidDataException("Crof did not select the primary key and then its explicit alias after removal.");
+
+            vault.Save("setting:openrouter:OPENROUTER_API_URL", "https://fixture.example.invalid/api/v1");
+            Environment.SetEnvironmentVariable("OPENROUTER_API_KEY", "fixture-openrouter-primary");
+            Environment.SetEnvironmentVariable("OPENROUTER_MANAGEMENT_API_KEY", "  fixture-openrouter-management  ");
+            var openRouter = await connections.FetchAsync("openrouter", settings, CancellationToken.None);
+            if (openRouter.Windows.Count == 0 || scopedOpenRouterRequests.Count(path => path == "/api/v1/credits") != 1
+                || scopedOpenRouterRequests.Count(path => path == "/api/v1/key") != 1 || scopedOpenRouterRequests.Count(path => path == "/api/v1/activity") != 2
+                || requests.Count != 13)
+                throw new InvalidDataException("OpenRouter did not preserve its primary and dedicated management request scopes.");
+            string? startingScope = connections.Scope("openrouter");
+            Environment.SetEnvironmentVariable("OPENROUTER_MANAGEMENT_API_KEY", "fixture-other-owner");
+            var stale = await connections.FetchForStoreAsync("openrouter", settings, startingScope, CancellationToken.None);
+            if (startingScope is null || !stale.SourceChanged || requests.Count != 13)
+                throw new InvalidDataException("A request with a stale store owner reached the transport.");
             return JsonSerializer.Serialize(new { providers = ProviderCatalog.All.Count,
-                historicalLabelPreserved = true, missingSentRequests = 0, officialDevice = signed.SignedIn, vaultRestored = true, apiKey = true, veniceBalance = selected.DisplayValue, veniceDisconnected = true, syntheticWeeklyPercent = weekly.UsedPercent, syntheticDisconnected = true, clinePassFiveHourPercent = limit.UsedPercent, clinePassDisconnected = true, httpRequests = requests.Count });
+                historicalLabelPreserved = true, missingSentRequests = 0, officialDevice = signed.SignedIn, vaultRestored = true, apiKey = true, veniceBalance = selected.DisplayValue, veniceDisconnected = true, syntheticWeeklyPercent = weekly.UsedPercent, syntheticDisconnected = true, clinePassFiveHourPercent = limit.UsedPercent, clinePassDisconnected = true, crofPrimaryAndAlias = true, staleStoreScopeRejected = stale.SourceChanged, scopedManagementRequests = scopedOpenRouterRequests.Count(path => path == "/api/v1/activity"), httpRequests = requests.Count });
         }
         finally { Directory.Delete(root, recursive: true); }
     }
@@ -170,6 +218,7 @@ internal static partial class NativeSmoke
         dashboard.Navigate("general"); await Idle(); dashboard.Navigate("clinepass"); await Idle();
         Click(Descendants<Button>(dashboard).Single(button => Equals(button.Content, "Remove saved value")));
         Require(new CredentialVault().Load(clineSlot) is null, "The published ClinePass key survived removal in Settings.");
+        await CheckEarlierVeniceKey(dashboard, vault);
         dashboard.Navigate("openrouter"); await Idle();
         string[] scriptFields = ["Management API key", "API URL", "HTTP referer", "Client title"];
         var labels = Descendants<TextBlock>(dashboard).Select(text => text.Text).ToHashSet(StringComparer.Ordinal);
@@ -230,9 +279,74 @@ internal static partial class NativeSmoke
         await Reopen(saved: false);
         File.WriteAllText(Path.Combine(directory, "windows-owned-connection-settings.json"), JsonSerializer.Serialize(new
         {
-            openRouterFields = scriptFields, clinePassReleasedKeyReplacedAndRemoved = true, blankRejected = true, previousKeyPreserved = true, failedReplacementPreservesDraft = true,
+            openRouterFields = scriptFields, clinePassReleasedKeyReplacedAndRemoved = true, independentVeniceKeys = true, blankRejected = true, previousKeyPreserved = true, failedReplacementPreservesDraft = true,
             failedRemovalPreservesState = true, replacedKeyReopened = true, removedKeyReopened = true,
             abandonedDraftPreservedKey = true, savedSettingsReopened = true, removedSettingsReopened = true
         }));
     }
+    private static async Task CheckEarlierVeniceKey(DashboardWindow dashboard, CredentialVault vault)
+    {
+        const string named = "setting:venice:VENICE_API_KEY", earlier = "provider:venice";
+        vault.Save(named, "fixture-released-key");
+        vault.Save(earlier, "fixture-earlier-key");
+        dashboard.Navigate("venice"); await Idle();
+        bool HasEarlierButton() => Descendants<Button>(dashboard).Any(button => Equals(button.Content, "Remove earlier API key"));
+        await Until(HasEarlierButton, "The previously saved Venice key was not displayed.");
+        Require(Find("Remove earlier API key").HorizontalAlignment == HorizontalAlignment.Left, "The earlier key action did not retain the connection button alignment.");
+        Button Find(string title) => Descendants<Button>(dashboard).Single(button => Equals(button.Content, title));
+        void Press(string title) => Find(title).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        var field = Descendants<PasswordBox>(dashboard).Single(box => AutomationProperties.GetName(box) == "Save credential");
+        field.Password = "fixture-current-key";
+        Press("Save credential");
+        Require(vault.Load(named) == "fixture-current-key" && vault.Load(earlier) == "fixture-earlier-key",
+            "The named Venice key and the earlier migration key were not saved independently.");
+        Press("Remove saved value");
+        Require(vault.Load(named) is null && vault.Load(earlier) == "fixture-earlier-key",
+            "Removing the published Venice key changed the earlier migration key.");
+        vault.Save(named, "fixture-keep-key");
+        field.Password = "fixture-unsaved-draft";
+        // The old selection cannot remove a key replaced by another writer.
+        new CredentialVault().Save(earlier, "fixture-raced-key");
+        Press("Remove earlier API key");
+        await Until(() => Descendants<TextBlock>(dashboard).Any(text => text.Text == "The earlier key changed. Reopen this page to review it."),
+            "Removal did not report the replacement of the selected Venice key.");
+        Require(vault.Load(earlier) == "fixture-raced-key" && !Find("Remove earlier API key").IsEnabled
+            && field.Password == "fixture-unsaved-draft", "A stale removal changed a key or the current draft.");
+        dashboard.Navigate("general"); await Idle(); dashboard.Navigate("venice"); await Idle();
+        await Until(HasEarlierButton, "The replacement Venice key was not displayed after reopening.");
+        field = Descendants<PasswordBox>(dashboard).Single(box => AutomationProperties.GetName(box) == "Save credential");
+        field.Password = "fixture-unsaved-draft";
+        string filename = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(earlier))) + ".bin";
+        using (File.Open(Path.Combine(CompanionFile.DataDirectory, "vault", filename), FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            Press("Remove earlier API key");
+            await Until(() => Descendants<TextBlock>(dashboard).Any(text => text.Text == "Could not remove the earlier key."),
+                "A locked earlier key did not report the deletion failure.");
+            Require(vault.Load(earlier) == "fixture-raced-key" && Find("Remove earlier API key").IsEnabled,
+                "Failed removal lost the earlier Venice key.");
+        }
+        Press("Remove earlier API key");
+        await Until(() => !HasEarlierButton(), "The removed Venice key stayed on the Settings page.");
+        Require(new CredentialVault().Load(earlier) is null && vault.Load(named) == "fixture-keep-key" &&
+            !Descendants<Button>(dashboard).Any(button => Equals(button.Content, "Remove earlier API key"))
+            && ReferenceEquals(field, Descendants<PasswordBox>(dashboard).Single(box => AutomationProperties.GetName(box) == "Save credential"))
+            && field.Password == "fixture-unsaved-draft",
+            "Removing the earlier key changed the published slot or left a stale removal control.");
+        vault.Delete(named);
+        // An oversized earlier entry must not prevent a user from repairing the named key.
+        dashboard.Navigate("general"); await Idle();
+        var damaged = Path.Combine(CompanionFile.DataDirectory, "vault", filename);
+        try
+        {
+            using (var oversized = new FileStream(damaged, FileMode.CreateNew, FileAccess.Write))
+                oversized.SetLength(AtomicCredentialFiles.MaximumBytes + 1L);
+            dashboard.Navigate("venice"); await Idle();
+            await Until(() => Descendants<TextBlock>(dashboard).Any(text => text.Text == "Could not check the previously saved key."),
+                "Settings did not report the oversized earlier key.");
+            Require(Descendants<PasswordBox>(dashboard).Any(box => AutomationProperties.GetName(box) == "Save credential")
+                && new FileInfo(damaged).Length == AtomicCredentialFiles.MaximumBytes + 1L, "An oversized earlier entry hid the released key editor.");
+        }
+        finally { File.Delete(damaged); }
+    }
+
 }
