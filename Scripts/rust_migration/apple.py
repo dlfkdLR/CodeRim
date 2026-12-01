@@ -148,8 +148,7 @@ def swift_bridge_flags(command, scratch):
     return [*flags, "-Xlinker", str(archive)]
 
 
-def compare_hosts(work):
-    archive = build_library()
+def compare_usage_fixtures(work, archive):
     files = ["TokenUsage", "UsageSnapshot", "CodexTokenObservation", "UsageNormalizer", "RustUsageNormalizer",
              "UsageEvent", "CodexJSONLParser", "RustCodexTokenParser"]
     command = ["swiftc", "-target", f"{platform.machine()}-apple-macosx14.0", "-swift-version", "6",
@@ -169,16 +168,37 @@ def compare_hosts(work):
             raise SystemExit(f"{suite}: mismatch between Swift and Rust.")
         print(f"{suite}: {len(json.loads(outputs[0]))} records matched including timestamp bits.")
 
-    for suite in ["pricing-contract", "cost-display", "claude-parser-contract", "analytics-chart-contract", "settings-session-rank", "notch-card-contract",
-                  "opencode-activity-contract", "line-breaks-contract", "storage-identity-contract", "activity-distribution", "macos-session-groups", "macos-thread-catalog", "quota-window",
-                  "transcript-contract", "threshold-contract", "analytics-db-contract", "notch-family-totals", "sqlite-import-policy", "analytics-calendar", "analytics-catalog-join", "window-placement",
-                  "notch-cursor", "turn-activity", "log-timestamp", "provider-order", "provider-refresh-order",
-                  "copilot-quota", "ollama-quota", "ollama-local", "app-server-response", "glyph-render", "activity-fields",
-                  "source-discovery", "session-watcher", "notch-viewport", "desktop-mobile-order", "companion-export",
-                  "sqlite-event-import", "sqlite-checkpoint", "sqlite-session-counter", "statistics-bounds", "snapshot-quality", "sqlite-legacy-ids", "sqlite-schema-runtime", "sqlite-history-maintenance", "source-fingerprint", "import-selection",
-                  "claude-tail-activity", "claude-monitor-poll", "session-completion", "usage-refresh"]:
-        subprocess.run(["python3", str(Path(__file__).parent / suite / "check.py"),
-                        "--archive", str(archive)], check=True)
+
+def compare_usage(work, archive):
+    compare_usage_fixtures(work, archive)
+    for suite in (
+        "pricing-contract", "cost-display", "claude-parser-contract", "analytics-chart-contract",
+        "settings-session-rank", "notch-card-contract", "opencode-activity-contract",
+        "line-breaks-contract", "activity-distribution", "quota-window", "transcript-contract",
+        "threshold-contract", "analytics-calendar", "window-placement", "notch-cursor", "turn-activity",
+        "log-timestamp", "provider-order", "provider-refresh-order", "copilot-quota", "ollama-quota",
+        "ollama-local", "app-server-response", "glyph-render", "activity-fields", "notch-viewport",
+        "desktop-mobile-order", "companion-export",
+    ):
+        subprocess.run(["python3", Path(__file__).parent / suite / "check.py",
+                        "--archive", archive], check=True)
+
+    widget = build_library(package="coderim-widget")
+    subprocess.run(["python3", Path(__file__).parent / "widget-contract/check.py", "--archive", widget], check=True)
+    subprocess.run(["python3", Path(__file__).parent / "widget-history/check.py", "--archive", widget], check=True)
+
+
+def compare_storage(archive):
+    for suite in (
+        "storage-identity-contract", "macos-session-groups", "macos-thread-catalog",
+        "analytics-db-contract", "notch-family-totals", "sqlite-import-policy", "analytics-catalog-join",
+        "source-discovery", "session-watcher", "sqlite-event-import", "sqlite-checkpoint",
+        "sqlite-session-counter", "statistics-bounds", "snapshot-quality", "sqlite-legacy-ids",
+        "sqlite-schema-runtime", "sqlite-history-maintenance", "source-fingerprint", "import-selection",
+        "claude-tail-activity", "claude-monitor-poll", "session-completion", "usage-refresh",
+    ):
+        subprocess.run(["python3", Path(__file__).parent / suite / "check.py",
+                        "--archive", archive], check=True)
 
     subprocess.run(["python3", Path(__file__).parent / "source-read-snapshot/check.py",
                     "--archive", archive, "--arch", platform.machine()], check=True)
@@ -190,9 +210,13 @@ def compare_hosts(work):
                     "--archive", archive, "--arch", platform.machine()], check=True)
     subprocess.run(["python3", Path(__file__).parent / "companion-providers/check.py", "--archive", archive], check=True)
 
-    widget = build_library(package="coderim-widget")
-    subprocess.run(["python3", Path(__file__).parent / "widget-contract/check.py", "--archive", widget], check=True)
-    subprocess.run(["python3", Path(__file__).parent / "widget-history/check.py", "--archive", widget], check=True)
+
+def compare_hosts(work, suite="all"):
+    archive = build_library()
+    if suite in ("all", "usage"):
+        compare_usage(work, archive)
+    if suite in ("all", "storage"):
+        compare_storage(archive)
 
 
 def test_product():
@@ -292,7 +316,8 @@ def build_app(work, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
-    sub.add_parser("check")
+    check = sub.add_parser("check")
+    check.add_argument("--suite", choices=("all", "usage", "storage"), default="all")
     sub.add_parser("test", help="run the Swift package and CLI tests with Rust accounting")
     artifacts = sub.add_parser("prepare-bundle", help="build missing Universal 2 Rust inputs for the package builder")
     artifacts.add_argument("directory", type=Path, help="existing staging directory for the archives and CLI")
@@ -327,7 +352,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="coderim-accounting-") as temporary:
         work = Path(temporary)
         if args.action == "check":
-            compare_hosts(work)
+            compare_hosts(work, args.suite)
         elif args.action == "test":
             test_product()
         else:
