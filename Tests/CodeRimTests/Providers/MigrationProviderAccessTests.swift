@@ -18,10 +18,12 @@ final class MigrationProviderAccessTests: XCTestCase {
             "OpenRouter provider: API key credits, rate limits, and daily/weekly/monthly spend.")
     }
 
-    func testCodebuffAndGLMExplainTheirOwnedKeySettings() {
+    func testScopedGuidanceExplainsRequiredAccountSettings() {
         let cases: [(CodexBarCore.UsageProvider, String, String)] = [
             (.codebuff, "Codebuff", "Paste your Codebuff API key in its settings. " +
                 "Codebuff reports your credit balance and weekly rate limits."),
+            (.fireworks, "Fireworks", "Paste your Fireworks API key in its settings. " +
+                "Set FIREWORKS_ACCOUNT_SLUG in Additional provider settings to read your 30-day spend."),
             (.zai, "Z.ai", "Paste your GLM Coding Plan API key below (create one at z.ai › API keys).")
         ]
         for (id, name, note) in cases {

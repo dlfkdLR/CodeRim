@@ -105,6 +105,9 @@ enum MigrationProviderAccess {
         case .zai:
             return .guided(.init(name: "Z.ai", action: .settings,
                                  note: "Paste your GLM Coding Plan API key below (create one at z.ai › API keys)."))
+        case .fireworks:
+            return ExtendedProviderCatalog.apiKeySettingsRoute(displayName: name,
+                summary: "Set FIREWORKS_ACCOUNT_SLUG in Additional provider settings to read your 30-day spend.")
         case .codebuff:
             return ExtendedProviderCatalog.apiKeySettingsRoute(displayName: name,
                 summary: "Codebuff reports your credit balance and weekly rate limits.")
