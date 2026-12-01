@@ -4,6 +4,8 @@
 
 공개 기준은 데스크톱 v2.1.41(`14c332b3`)이다. 원격 백업 브랜치 `legacy/pre-rust-migration-v2.1.41`과 태그 `pre-rust-migration-v2.1.41-20261126`이 같은 커밋을 가리킨다. 개발·CI 대상은 `migration/full-rust`이며, 사용자가 최종 병합을 보류했다. 전체 이전과 검증은 진행 중이다. [기능별 비교 기준](BASELINE.md) · [아키텍처](ARCHITECTURE.md)
 
+macOS·Windows·iOS의 기존 네이티브 화면과 운영체제 연동을 유지한다. 이관된 기능도 실제 호출 비용, 여러 플랫폼의 공유 여부, 데이터 호환성과 앱 전체 실측을 기준으로 다시 평가한다. 구현을 복원할 때에도 이전 후보의 UI 동작과 성능 개선을 함께 대조한다. [실행 주체와 재검토 순서](ARCHITECTURE.md#native-presentation-and-shared-engine)
+
 | 범위 | 확인한 결과와 남은 항목 |
 |---|---|
 | macOS | 공개판과 `f0fc3120`을 같은 Mac에서 새 프로필로 다섯 쌍 실행했다. 첫 노치 표시 중앙값은 273.09→253.39ms, 같은 프로필 재실행은 283.70→274.49ms였다. 30초씩 세 쌍에서 유휴 CPU는 3.49→0.87%였다. 직전 측정에서는 방향이 반대였고 두 측정 모두 전원 어댑터를 사용했다. 공개판 소스와 후보의 노치·메뉴·설정 화면 14쌍 중 정지 화면 13쌍의 픽셀이 일치했다. 작업 중 화면의 108픽셀 차이는 회전 표시 안에 있었다. [실행·유휴 측정](verification/2026-12-01/macos-notch-hit-testing.json) · [직전 측정](verification/2026-12-01/macos-whole-app-c7edb083.json) · [화면 비교와 이미지](verification/2026-12-01/notch-and-menu-f0fc3120/comparison.json) |
