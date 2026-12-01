@@ -40,17 +40,19 @@ public sealed partial class ScriptProviders : IDisposable
     private static string ScriptSource(string name) => name == "provider-plugin-prelude"
         ? "var __prelude = " + Resource(name) : Resource(name);
 
+#if CODERIM_RUST_ACCOUNTING
     private void ExecuteResource(Engine engine, string name, bool owned)
     {
-#if CODERIM_RUST_ACCOUNTING
         if (owned && Volatile.Read(ref ownedScripts) is { } cache)
         {
             engine.Execute(cache.ProgramFor(name));
             return;
         }
-#endif
         engine.Execute(ScriptSource(name));
     }
+#else
+    private static void ExecuteResource(Engine engine, string name, bool _) => engine.Execute(ScriptSource(name));
+#endif
 #if CODERIM_RUST_ACCOUNTING
     private OwnedScriptCache? ownedScripts = new();
     private int hasRunOwnedScript;
