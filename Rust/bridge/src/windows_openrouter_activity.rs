@@ -280,3 +280,43 @@ pub unsafe extern "C" fn cr_windows_free_openrouter_activity(bytes: *mut u8, len
         unsafe { drop(Box::from_raw(ptr::slice_from_raw_parts_mut(bytes, length))) };
     }
 }
+
+// Older migration hosts supply a byte buffer while an update or rollback replaces files.
+/// # Safety
+/// The first two input buffers are readable for their given lengths, the date
+/// for ten bytes, and the disjoint output for its stated capacity. Zero leaves
+/// output unchanged and requests the existing script calculation.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cr_windows_openrouter_activity(
+    history: *const u8,
+    history_len: usize,
+    latest: *const u8,
+    latest_len: usize,
+    end: *const u8,
+    output: *mut u8,
+    capacity: usize,
+) -> usize {
+    if history.is_null()
+        || latest.is_null()
+        || end.is_null()
+        || output.is_null()
+        || history_len.saturating_add(latest_len) > MAX_BYTES
+    {
+        return 0;
+    }
+    let (history, latest, end) = unsafe {
+        (
+            slice::from_raw_parts(history, history_len),
+            slice::from_raw_parts(latest, latest_len),
+            slice::from_raw_parts(end, 10),
+        )
+    };
+    let Some(result) = project(history, latest, end) else {
+        return 0;
+    };
+    if result.len() > capacity {
+        return 0;
+    }
+    unsafe { ptr::copy_nonoverlapping(result.as_ptr(), output, result.len()) };
+    result.len()
+}
