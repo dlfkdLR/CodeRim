@@ -103,8 +103,9 @@ private actor DebugSettingsRelay: MobileRelayServing {
         let now = Date().timeIntervalSince1970
         let options: [MobileProviderOption] = (empty || noServices) ? [] : [.init(id: "codex", name: "Codex"), .init(id: "claude", name: "Claude")]
             + (1...80).map { .init(id: "service-\($0)", name: "Service \($0)") }
+        let macID = ProcessInfo.processInfo.arguments.contains("--ui-restored-device-ids") ? "pc" : "mac"
         let devices: [MobileDevice] = empty ? [] : [
-            .init(id: "mac", name: "Personal Mac", platform: "macOS", online: true, lastSeen: now),
+            .init(id: macID, name: "Personal Mac", platform: "macOS", online: true, lastSeen: now),
             .init(id: "pc", name: "Work PC", platform: "windows", online: false, lastSeen: now - 600)]
         let selectedDevice = devices.first { $0.id == selectedDeviceID }
         let displayed = options.filter { preferences.providerIDs.isEmpty || preferences.providerIDs.contains($0.id) }

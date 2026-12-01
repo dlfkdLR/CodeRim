@@ -151,6 +151,25 @@ final class MobileUITests: XCTestCase {
     }
 
     @MainActor
+    func testRestoredDuplicateIDsKeepBothNamedMenusAndPreventAnAmbiguousDisconnect() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-settings", "--ui-restored-device-ids"]
+        app.launch()
+        for name in ["Personal Mac", "Work PC"] {
+            let options = app.buttons.matching(NSPredicate(format: "label == %@", "Options for " + name)).firstMatch
+            XCTAssertTrue(options.waitForExistence(timeout: 10))
+            options.tap()
+            let action = app.buttons["Disconnect " + name]
+            XCTAssertTrue(action.waitForExistence(timeout: 5))
+            action.tap()
+            app.buttons[name == "Personal Mac" ? "Cancel" : "Disconnect"].tap()
+        }
+        let notice = app.staticTexts["Two computers share a saved ID. Update the relay before disconnecting either one."]
+        for _ in 0..<6 where !notice.isHittable { app.swipeUp() }
+        XCTAssertTrue(notice.waitForExistence(timeout: 8))
+    }
+
+    @MainActor
     func testExpandedQuotaBoundariesOfflineAndUnknownStates() throws {
         let app = XCUIApplication()
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
