@@ -91,6 +91,7 @@ internal sealed partial class DashboardWindow
             controls.Children.Add(Ui.Text("An earlier migration saved a separate API key. It can be used when the named API key is empty.", 12));
             var feedback = Ui.Text("", 11);
             var remove = Ui.Button("Remove earlier API key", () => { });
+            remove.HorizontalAlignment = HorizontalAlignment.Left;
             remove.Click += async (_, _) =>
             {
                 if (!remove.IsEnabled) return;
