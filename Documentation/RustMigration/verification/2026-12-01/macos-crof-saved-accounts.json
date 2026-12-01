@@ -1,0 +1,74 @@
+{
+  "ref": "49fc6ea40eff0bae7a6f67da4fbec58d16226f2d",
+  "packet": "9a0006d1738148edab03ec6a07ad28eac4e700cbfc1309abb8f4bc55b34355c9",
+  "architectures": [
+    "arm64 native",
+    "x86_64 via Rosetta on same Mac"
+  ],
+  "inputsPerArchitecture": 101,
+  "roleTracesPerArchitecture": 303,
+  "publicWithExplicitEffectiveKey": 76,
+  "publicEffectiveWireOrResultDifferencesFromParent": 49,
+  "publicEffectiveWireOrResultDifferencesFromCandidate": 0,
+  "candidateRestoredKeyWhenReleaseHadNoKey": 13,
+  "candidateWrongOwnerForEffectiveRequestKey": 0,
+  "arm64WireSelectionAccountsAndResultsMatchIntel": true,
+  "edited": 10,
+  "freshReadbacks": 30,
+  "requestIsolation": "URLProtocol intercept of the pinned Crof GET, OS network denial; no live network/authentication. Private SecKeychain fenced to CodeRim own exact service/Crof account and isolated file. SwiftUI settings view in a host and controller change observer stub. No signing/installation or physical Intel implied.",
+  "publicBaselineNote": "The release did not consult CodeRim pluginSecrets for Crof. Treat reuse of these opt-in user-provided keys as retained migration functionality, distinct from public equivalence. Public uses a returned account label if present; its account is not the opt-in fingerprint. Source/CLI functionality is not a deployed account transaction.",
+  "arm64AndIntelSettingsDataMatched": true,
+  "inMemorySelectionCostMedianNanoseconds": {
+    "arm64": {
+      "public": 743.7329166666667,
+      "previous": 871.1458333333334,
+      "candidate": 1205.3475
+    },
+    "x86_64": {
+      "public": 1455.8158333333333,
+      "previous": 1449.3229166666667,
+      "candidate": 2237.62125
+    }
+  },
+  "sha256": {
+    "final/settings-arm64.json": "5d74a0de52cfb64acf27638260a1438924990f02fa585f388f36814b4a9f0594",
+    "final/settings-x86_64.json": "5d74a0de52cfb64acf27638260a1438924990f02fa585f388f36814b4a9f0594",
+    "final/wire-arm64.json": "81d70e8f63529395d6074480f8c560e0dac54279993419277bd1a1c2a0118b64",
+    "final/wire-x86_64.json": "81d70e8f63529395d6074480f8c560e0dac54279993419277bd1a1c2a0118b64"
+  },
+  "release": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "integratedChanges": [
+    "f847a374",
+    "5944df7e",
+    "8da79be0"
+  ],
+  "fixture": "Pinned official GET and account-specific synthetic credits. The public named key returned $31.00 where the previous candidate selected the typed key and displayed $17.00. Named CROF_API_KEY, then CROFAI_API_KEY, then the typed key take precedence. A restored plugin key is eligible only after those slots and must identify the displayed account.",
+  "savedSettings": "The typed key, both named keys, and any pre-existing plugin keys have independent masked inputs. Changing a shadowed slot keeps the same owner. Empty restored slots do not mask a later eligible key.",
+  "localXCTest": {
+    "targetedTests": 2,
+    "failures": 0,
+    "configuration": "macOS Debug, integrated 8da79be0, owned transport and all-provider source tests"
+  },
+  "formalRuns": [
+    {
+      "run_id": "run-ac033abb251b47bfbf0ab070f3fec223",
+      "decision": "INCONCLUSIVE",
+      "missing_evidence": [
+        "baseline not passing",
+        "candidate check unavailable",
+        "independent code review missing/stale"
+      ]
+    },
+    {
+      "run_id": "run-5dbcf0c5f1b0465691b9d61d1fa65fad",
+      "decision": "INCONCLUSIVE",
+      "missing_evidence": [
+        "baseline not passing",
+        "candidate check unavailable",
+        "independent code review missing/stale"
+      ]
+    }
+  ],
+  "independentReviewSHA256": "5549d80411101bce1e0c67a114194be6b1fdb371d8036077cb34b4b7d98d7c2b",
+  "metricScope": "In-memory selection, not whole-product speed. Native Apple Silicon and Intel executable via Rosetta on the same Mac. No live service, physical Intel Mac or production account was used."
+}
