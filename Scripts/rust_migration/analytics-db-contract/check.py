@@ -38,8 +38,11 @@ def usage_core(work, flags, sources):
 
     # The parent owns a fresh private directory for this suite invocation. A driver
     # can share the library only if its staged source, target and compiler inputs match.
-    toolchain = [shutil.which(flags[0]), *(os.environ.get(name) for name in
-                 ("DEVELOPER_DIR", "SDKROOT", "TOOLCHAINS", "MACOSX_DEPLOYMENT_TARGET"))]
+    compiler = Path(shutil.which(flags[0]) or flags[0]).resolve(strict=True)
+    stat = compiler.stat()
+    toolchain = [str(compiler), stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns,
+                 *(os.environ.get(name) for name in
+                   ("PATH", "DEVELOPER_DIR", "SDKROOT", "TOOLCHAINS", "MACOSX_DEPLOYMENT_TARGET"))]
     key = hashlib.sha256(json.dumps([flags, toolchain, sources], ensure_ascii=False).encode()).hexdigest()
     destination = Path(cache) / key
     if not destination.is_dir():
