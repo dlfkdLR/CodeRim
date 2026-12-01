@@ -252,5 +252,50 @@
     "depth/peer-release.json": "efbb1eefa7878c35eb244b6021c88a50eaf0ead5839fd255354160acd4ceb37e",
     "depth/peer-crof-abi.json": "c285adc8a16f128eed71f45c96d2170880f71f51e800106677dbc4dd71404e1a",
     "depth/gate.json": "0dff10bedeb97148aa4e3be9c30e68d085abd5c0d4ab3d5338e4906e8e713c76"
+  },
+  "firstNativeWindows": {
+    "ci": "https://github.com/dlfkdLR/CodeRim/actions/runs/46554412979",
+    "commit": "9e326d73687635c59077b6f90b0266ab3e7e22af",
+    "scope": "First Crof projection at 8bbd9f18. The later nesting-limit correction and its twelve additional native test inputs are outside this run. Both artifact files were downloaded and their comparison digests verified.",
+    "architectures": {
+      "x64": {
+        "cases": 191,
+        "observationsSha256": "98c7ac526a7190abce500627fc9f267c16f76f2ab7b50814011c68f7739552f0",
+        "artifactSha256": "0f3edf46e1176cfcb24c27c3f382ec632ba8c2f6f58726da80e59902575a6b59",
+        "medians": {
+          "public": {
+            "firstMs": 507.7644,
+            "firstBytes": 5241632,
+            "warmMs": 4.0118,
+            "warmBytes": 572592.0
+          },
+          "candidate": {
+            "firstMs": 51.9552,
+            "firstBytes": 395528,
+            "warmMs": 0.11230000000000001,
+            "warmBytes": 23464.0
+          }
+        }
+      },
+      "arm64": {
+        "cases": 191,
+        "observationsSha256": "98c7ac526a7190abce500627fc9f267c16f76f2ab7b50814011c68f7739552f0",
+        "artifactSha256": "67c9baacf866f973135c4990b14f8bd0dc1c4ae75135e536b8bf1fba2aa6c600",
+        "medians": {
+          "public": {
+            "firstMs": 422.9112,
+            "firstBytes": 5254920,
+            "warmMs": 3.27215,
+            "warmBytes": 572848.0
+          },
+          "candidate": {
+            "firstMs": 46.4888,
+            "firstBytes": 397184,
+            "warmMs": 0.1185,
+            "warmBytes": 23464.0
+          }
+        }
+      }
+    }
   }
 }
