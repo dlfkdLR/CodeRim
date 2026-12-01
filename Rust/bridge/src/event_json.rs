@@ -160,6 +160,7 @@ fn metadata(bytes: &[u8]) -> Option<ParsedEvent> {
 
 /// Only a fully recognized session header may supply the monitor's owner.
 /// Missing or empty identifiers return an empty slice to select the filename.
+#[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
 pub(super) fn session_identifier(line: &[u8]) -> Option<&[u8]> {
     if line.len() > 8192 {
         return None;
