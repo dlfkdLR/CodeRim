@@ -103,7 +103,8 @@ internal static class Program
         session.Dispose();
         object backing = bitmap.BitmapAlphaMode == BitmapAlphaMode.Ignore
             ? new { status = "compositor-alpha-unavailable" }
-            : OwnedBackdrop.Compare(hwnd, process.Id, client, pixels, bitmap.BitmapAlphaMode == BitmapAlphaMode.Straight);
+            : OwnedBackdrop.Compare(hwnd, process.Id, client, pixels, bitmap.BitmapAlphaMode == BitmapAlphaMode.Straight,
+                sourceComparison && Path.GetFileName(directory) == "session-detail-dense");
         return new { status = "compositor-owned-frame", client.X, client.Y, client.Width, client.Height,
             fullClient = client == geometry.Client, fixtureRaised = raised, frameReceivedAt, independent, backing };
     }

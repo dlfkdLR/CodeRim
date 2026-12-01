@@ -398,7 +398,7 @@ def main():
     candidates, errors["viewsCandidate"] = run("candidate", root / "candidate", probe, seed_clock)
     views = {view: compare(root, Path("views") / view, releases[view], candidates[view]) for view in VIEWS}
     for version in ("release", "candidate"):
-        for name in (SESSION_END, DENSE_TIMELINE, *CONNECTION_VIEWS):
+        for name in (SESSION_END, DENSE_SESSION, DENSE_TIMELINE, *CONNECTION_VIEWS):
             sample = views[name][version]
             if sample.get("independent", {}).get("bgraSha256"):
                 save_owned_png(root / version / "views" / name, sample, args.output.parent / name / (version + ".png"))

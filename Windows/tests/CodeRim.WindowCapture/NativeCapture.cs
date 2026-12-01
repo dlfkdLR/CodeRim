@@ -48,6 +48,13 @@ internal static class NativeCapture
     private struct Rect { internal int Left, Top, Right, Bottom; internal readonly Rectangle Bounds =>
         Rectangle.FromLTRB(Left, Top, Right, Bottom); }
 
+    internal static Rectangle? FrameBounds(nint hwnd)
+    {
+        if (DwmGetWindowAttribute(hwnd, 9 /* DWMWA_EXTENDED_FRAME_BOUNDS */, out var extended, 16) >= 0)
+            return extended.Bounds;
+        return GetWindowRect(hwnd, out var window) ? window.Bounds : null;
+    }
+
     internal static (Rectangle Window, Rectangle Extended, Rectangle Client) Bounds(nint hwnd)
     {
         if (!GetWindowRect(hwnd, out var window) || !GetClientRect(hwnd, out var client))

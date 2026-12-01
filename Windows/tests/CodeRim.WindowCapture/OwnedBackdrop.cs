@@ -15,7 +15,7 @@ internal static class OwnedBackdrop
     private static readonly Color BackColor = Color.FromArgb(31, 101, 179);
     private static readonly WindowProc Procedure = DefWindowProcW;
 
-    internal static object Compare(nint source, int pid, Rectangle client, byte[] frame, bool straightAlpha)
+    internal static object Compare(nint source, int pid, Rectangle client, byte[] frame, bool straightAlpha, bool traceDenseView)
     {
         var top = Samples(source, 0, client);
         if (top != 9) return new { status = "fixture-not-visible", initiallyOwned = top,
@@ -89,7 +89,10 @@ internal static class OwnedBackdrop
             }
             finally { physical.UnlockBits(surface); }
             var differentBounds = different == 0 ? null : new { x = left, y = topRow, width = right - left + 1, height = bottom - topRow + 1 };
-            return new { status = "controlled-frame-compared", before, after, screenReadAt, different, differentBounds, transparent, partial,
+            var overlap = traceDenseView && different != 0
+                ? DescribeOverlap(source, pid, client, Rectangle.FromLTRB(left, topRow, right + 1, bottom + 1))
+                : null;
+            return new { status = "controlled-frame-compared", before, after, screenReadAt, different, differentBounds, overlap, transparent, partial,
                 total = frame.Length / 4, backingRgb = new[] { BackColor.R, BackColor.G, BackColor.B }.Select(v => (int)v),
                 exact = different == 0, straightAlpha,
                 physicalBgrSha256 = Convert.ToHexStringLower(digest.GetHashAndReset()) };
@@ -100,6 +103,36 @@ internal static class OwnedBackdrop
             if (atom != 0) UnregisterClassW(windowClass.name, instance);
             DeleteObject(brush);
         }
+    }
+
+    // Hit testing ignores some transparent windows. Record geometry immediately after
+    // a dense mismatch. A rectangle alone does not establish which window drew a pixel.
+    private static object DescribeOverlap(nint source, int pid, Rectangle client, Rectangle difference)
+    {
+        var area = difference;
+        area.Offset(client.Location);
+        var windows = new List<object>();
+        var visited = new HashSet<nint>();
+        var above = GetWindow(source, 3 /* GW_HWNDPREV */);
+        while (above != 0 && visited.Count < 128 && visited.Add(above))
+        {
+            if (IsWindowVisible(above) && !IsIconic(above) && NativeCapture.FrameBounds(above) is {} bounds &&
+                bounds.IntersectsWith(area))
+            {
+                var clipped = Rectangle.Intersect(bounds, client);
+                GetWindowThreadProcessId(above, out var owner);
+                int style = GetWindowLongW(above, -20 /* GWL_EXSTYLE */);
+                bool? cloaked = ReadCloaked(above, 14 /* DWMWA_CLOAKED */, out int value, sizeof(int)) >= 0 ? value != 0 : null;
+                windows.Add(new { ownerRole = owner == pid ? "fixture" : owner == Environment.ProcessId ? "probe" : "other",
+                    x = clipped.X - client.X, y = clipped.Y - client.Y, width = clipped.Width, height = clipped.Height,
+                    topmost = (style & 0x8) != 0, layered = (style & 0x80000) != 0,
+                    transparentStyle = (style & 0x20) != 0, cloaked });
+            }
+            above = GetWindow(above, 3);
+        }
+        bool? pointerInDifference = GetCursorPos(out var pointer) ? area.Contains(pointer) : null;
+        return new { observedAt = DateTimeOffset.UtcNow, sourceStillOwned = NativeCapture.Owned(source, pid),
+            reachedTop = above == 0, pointerInDifference, windows };
     }
 
     private static int Blend(int foreground, int background, int alpha, bool straight) => straight
@@ -165,6 +198,11 @@ internal static class OwnedBackdrop
     [DllImport("user32.dll", SetLastError = true)] private static extern bool SetWindowPos(nint target, nint after, int x, int y, int width, int height, uint flags);
     [DllImport("user32.dll")] private static extern bool DestroyWindow(nint hwnd);
     [DllImport("user32.dll")] private static extern bool UpdateWindow(nint hwnd);
+    [DllImport("user32.dll", ExactSpelling = true)] private static extern nint GetWindow(nint hwnd, uint command);
+    [DllImport("user32.dll", ExactSpelling = true)] private static extern int GetWindowLongW(nint hwnd, int index);
+    [DllImport("user32.dll", ExactSpelling = true)] private static extern bool GetCursorPos(out Point point);
+    [DllImport("dwmapi.dll", EntryPoint = "DwmGetWindowAttribute", ExactSpelling = true)]
+    private static extern int ReadCloaked(nint hwnd, uint attribute, out int value, int size);
     [DllImport("user32.dll")] private static extern bool IsWindowVisible(nint hwnd);
     [DllImport("user32.dll")] private static extern bool IsIconic(nint hwnd);
     [DllImport("user32.dll")] private static extern nint GetForegroundWindow();

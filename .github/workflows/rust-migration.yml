@@ -1045,6 +1045,7 @@ jobs:
             Artifacts/windows-rust-package.json
             Artifacts/windows-cli-host-size.json
             Artifacts/windows-source-frame-pair.json
+            Artifacts/session-detail-dense/*.png
             Artifacts/windows-analytics-session-list-end/*.png
             Artifacts/windows-analytics-dense-timeline/*.png
             Artifacts/connection-clawrouter/*.png
