@@ -14,7 +14,11 @@ using static CodeRim.Core.Providers.ProviderParsers;
 namespace CodeRim.Core.Providers;
 
 public sealed record ProviderSetting(string Key, string Title, string Type);
-public sealed record ScriptDefinition(string Id, ProviderSetting[] Settings, string[] CookieDomains);
+public sealed record ScriptDefinition(string Id, ProviderSetting[] Settings, string[] CookieDomains)
+{
+    public string? PrimaryCredential(IReadOnlyList<string> allowed) =>
+        Settings.FirstOrDefault(field => field.Type == "secure" && allowed.Contains(field.Key, StringComparer.Ordinal))?.Key;
+}
 
 /// Executes only bundled, pinned vendor readers. No CLR, filesystem, subprocess, or user-script access.
 public sealed partial class ScriptProviders : IDisposable

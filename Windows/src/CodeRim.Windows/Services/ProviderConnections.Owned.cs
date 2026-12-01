@@ -9,14 +9,13 @@ internal sealed partial class ProviderConnections
 {
     internal string? OwnedSetting(string id, string key) =>
         !OwnedProviderAccess.IsConnectionSetting(key) ? null
-        : (id == "clinepass" && key == "CLINE_API_KEY") || OwnedProviderAccess.AllowsEnvironmentSetting(key) ? EffectiveSetting(vault, id, key)
+        : (id == "openrouter" && key == "OPENROUTER_MANAGEMENT_API_KEY") || OwnedProviderAccess.AllowsEnvironmentSetting(key) ? EffectiveSetting(vault, id, key)
         : vault.Load("setting:" + id + ":" + key)?.Trim();
 
     private string? OwnedCredential(string id)
     {
         var keys = OwnedProviderAccess.CredentialKeys(id);
         if (keys.Count == 0) return null;
-        if (id == "clinepass") return OwnedSetting(id, "CLINE_API_KEY");
         if (id == "moonshot")
             return MoonshotAuthentication.Region(OwnedSetting(id, "MOONSHOT_REGION")) is { } moonshotRegion
                 ? MoonshotAuthentication.Credential(moonshotRegion, vault.Load, Environment.GetEnvironmentVariable) : null;
@@ -32,6 +31,20 @@ internal sealed partial class ProviderConnections
                     ? Environment.GetEnvironmentVariable("MINIMAX_CODING_API_KEY") ?? Environment.GetEnvironmentVariable("MINIMAX_API_KEY") : null);
         }
         if (id is "copilot" or "gemini") return vault.Load("provider:" + id);
+        if (ScriptProviders.TryGetOwnedDefinition(id, out var script) && script.PrimaryCredential(keys) is { } primary)
+        {
+            // The released script reads its named setting, then the explicit
+            // environment key. Neither blank values nor aliases mask that account.
+            var named = EffectiveSetting(vault, id, primary);
+            if (named is not null || id == "clinepass") return named;
+            foreach (var alias in keys)
+                if (alias != primary && vault.Load("setting:" + id + ":" + alias)?.Trim() is { Length: > 0 } saved) return saved;
+            if (vault.Load("provider:" + id)?.Trim() is { Length: > 0 } earlier) return earlier;
+            foreach (var alias in keys)
+                if (alias != primary && OwnedProviderAccess.IsExplicitApiKey(alias)
+                    && Environment.GetEnvironmentVariable(alias)?.Trim() is { Length: > 0 } supplied) return supplied;
+            return null;
+        }
         foreach (var key in keys)
             if (vault.Load("setting:" + id + ":" + key) is { Length: > 0 } custom) return custom;
         if (vault.Load("provider:" + id) is { Length: > 0 } manual
@@ -101,10 +114,12 @@ internal sealed partial class ProviderConnections
             "ANTIGRAVITY_USAGE_SOURCE" => "oauth",
             _ => OwnedSetting(id, name)
         };
-        if (ScriptProviders.TryGetOwnedDefinition(id, out _))
+        if (ScriptProviders.TryGetOwnedDefinition(id, out var script))
         {
             var keys = OwnedProviderAccess.CredentialKeys(id);
-            return await scripts.FetchOwnedAsync(id, name => keys.Contains(name, StringComparer.Ordinal) ? Setting(name) ?? credential : Setting(name),
+            var primary = script.PrimaryCredential(keys);
+            return await scripts.FetchOwnedAsync(id, name => name == primary ? credential
+                : primary is null && keys.Contains(name, StringComparer.Ordinal) ? Setting(name) ?? credential : Setting(name),
                 token).ConfigureAwait(false);
         }
         if (NativeProviders.Supported.Contains(id))

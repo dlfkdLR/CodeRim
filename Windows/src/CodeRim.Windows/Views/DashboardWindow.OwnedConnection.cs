@@ -29,8 +29,7 @@ internal sealed partial class DashboardWindow
         ScriptProviders.TryGetOwnedDefinition(id, out var script);
         // v2.1.41 edits a named script setting. Preserve that key across
         // upgrades and rollback, along with separately stored auxiliary keys.
-        var scriptKey = script?.Settings.FirstOrDefault(field =>
-            field.Type == "secure" && credentials.Contains(field.Key, StringComparer.Ordinal))?.Key;
+        var scriptKey = script?.PrimaryCredential(credentials);
         if (credentials.Count != 0 && id != "clinepass") AddKeyLink(id);
         if (credentials.Count != 0 && scriptKey is null)
         {
