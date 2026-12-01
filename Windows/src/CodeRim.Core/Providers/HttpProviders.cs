@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
@@ -67,26 +68,29 @@ public sealed partial class HttpProviders : IDisposable
                 return new(id, ReadingState.Unavailable, [], Message: "Provider rate limit reached. Waiting before retrying.");
             }
             if (!response.IsSuccessStatusCode) return new(id, ReadingState.Error, [], Message: "The provider could not return a reading.");
-            if (response.Content.Headers.ContentLength > 2 * 1024 * 1024) throw new IOException("Provider response is too large.");
+            var contentLength = response.Content.Headers.ContentLength;
+            if (contentLength > 2 * 1024 * 1024) throw new IOException("Provider response is too large.");
             using var stream = await response.Content.ReadAsStreamAsync(deadline.Token).ConfigureAwait(false);
             using var memory = new MemoryStream();
             const int readSize = 16 * 1024;
+            ArrayPool<byte>? pool = null;
 #if CODERIM_RUST_ACCOUNTING
-            // A normal balance fits in one small read. Keep the byte limit below
-            // authoritative even when a server supplies an incorrect length.
-            var bytes = new byte[id == "moonshot" && response.Content.Headers.ContentLength is > 0 and < 1024 ? 1024 : readSize];
-#else
-            var bytes = new byte[readSize];
+            // Avoid a per-request allocation for small balances while keeping the
+            // same read size and stream growth if the advertised length is wrong.
+            if (id == "moonshot" && contentLength is > 0 and < 1024) pool = ArrayPool<byte>.Shared;
 #endif
-            int count;
-            while ((count = await stream.ReadAsync(bytes, deadline.Token).ConfigureAwait(false)) > 0)
+            var bytes = pool?.Rent(readSize) ?? new byte[readSize];
+            try
             {
-                if (memory.Length + count > 2 * 1024 * 1024) throw new IOException("Provider response is too large.");
-                memory.Write(bytes, 0, count);
-#if CODERIM_RUST_ACCOUNTING
-                if (bytes.Length < readSize && memory.Length >= bytes.Length) bytes = new byte[readSize];
-#endif
+                var block = bytes.AsMemory(0, readSize);
+                int count;
+                while ((count = await stream.ReadAsync(block, deadline.Token).ConfigureAwait(false)) > 0)
+                {
+                    if (memory.Length + count > 2 * 1024 * 1024) throw new IOException("Provider response is too large.");
+                    memory.Write(bytes, 0, count);
+                }
             }
+            finally { pool?.Return(bytes, clearArray: true); }
             deadline.Token.ThrowIfCancellationRequested();
 #if CODERIM_RUST_ACCOUNTING
             if (id == "moonshot" && RustMoonshotBalance.TryRead(memory.GetBuffer().AsSpan(0, (int)memory.Length), out var amounts))
