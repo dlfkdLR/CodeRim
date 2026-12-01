@@ -229,3 +229,22 @@ for (const [owner, role] of [['bob', 'desktop'], ['alice', 'mobile'], ['bob', 'm
     assert.equal(c.store.one('SELECT id FROM devices WHERE id=?', device.id), undefined);
   });
 }
+
+test('the confirmed command is owner-scoped and consumes only the selected pairing', async t => {
+  const c = setup(t);
+  const peer = c.store.issue('alice', 'desktop', epoch);
+  c.store.saveDevice('alice', { id: 'another', session: hash(peer.token), name: 'PC', receivedAt: epoch, snapshot: snapshot() });
+  const [mac, pc] = (await c.relay.route('GET', '/v1/snapshot', {}, c.mobile, 'fixture', true)).devices;
+  const command = (body, token = c.mobile) => c.route('POST', '/v1/device-removals', body, token);
+  const before = c.store.one('SELECT data FROM devices WHERE id=?', pc.id);
+  const selected = { deviceID: mac.id, removalVersion: mac.removalVersion };
+  await assert.rejects(command({}), { status: 400 });
+  await assert.rejects(command({ deviceID: mac.id }), { status: 409 });
+  await assert.rejects(command({ ...selected, deviceID: pc.id }), { status: 409 });
+  await assert.rejects(command(selected, c.mac), { status: 403 });
+  await assert.rejects(command(selected, c.store.issue('bob', 'mobile', epoch).token), { status: 404 });
+  assert.ok(c.store.one('SELECT id FROM devices WHERE id=?', mac.id));
+  assert.equal((await command(selected)).ok, true);
+  assert.deepEqual(c.store.one('SELECT data FROM devices WHERE id=?', pc.id), before);
+  await assert.rejects(command(selected), { status: 404 });
+});

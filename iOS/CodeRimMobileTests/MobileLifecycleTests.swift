@@ -647,9 +647,14 @@ extension MobileLifecycleTests {
         XCTAssertEqual(model.preferences.providerIDs, ["codex"])
         await model.showAllProviders()
         XCTAssertEqual(model.preferences.providerIDs, ["codex"], "All is confirmed by a fresh snapshot, not guessed locally")
-        await model.removeDevice(.init(id: "mac", name: "Mac", platform: "macOS", online: false, lastSeen: 0))
+        var previouslyListed = MobileDevice(id: "mac", name: "Mac", platform: "macOS", online: false, lastSeen: 0)
+        await model.removeDevice(previouslyListed)
+        let unverified = await relay.calls
+        XCTAssertEqual(unverified, ["PUT /v1/preferences", "PUT /v1/preferences"])
+        previouslyListed.removalVersion = "previous-mac-pairing"
+        await model.removeDevice(previouslyListed)
         let calls = await relay.calls, retained = try await storage.load()
-        XCTAssertEqual(calls, ["PUT /v1/preferences", "PUT /v1/preferences", "DELETE /v1/devices/mac"])
+        XCTAssertEqual(calls, ["PUT /v1/preferences", "PUT /v1/preferences", "POST /v1/device-removals"])
         XCTAssertEqual(retained?.token, saved.token)
         XCTAssertFalse(model.busy)
         XCTAssertNotNil(model.errorMessage)
@@ -741,15 +746,24 @@ extension MobileLifecycleTests {
 }
 
 private actor RestoredDeviceRelay: MobileRelayServing {
+    enum Scenario { case upgrade, rollback, legacyOverlap }
     nonisolated let endpoint = URL(string: "https://relay.example.com")!
-    private(set) var requests: [[String: String]] = []
-    private var upgraded = false
+    private(set) var requests: [String] = []
+    private(set) var bodies: [[String: String]] = []
+    private var reads = 0
+    private var rolledBack = false
     private var removed = false
+    private let scenario: Scenario
+    init(_ scenario: Scenario) { self.scenario = scenario }
 
     func get<Response: Decodable & Sendable>(_ path: String, token: String) throws -> Response {
-        let mac = MobileDevice(id: upgraded ? "mac" : "pc", name: "Mac", platform: "macOS", online: false, lastSeen: 0)
+        reads += 1
+        let versioned = scenario == .upgrade ? reads > 1 : scenario == .rollback && !rolledBack
+        let overlap = scenario == .legacyOverlap || (scenario == .upgrade && !versioned)
+        let mac = MobileDevice(id: overlap ? "pc" : "mac", name: "Mac", platform: "macOS", online: false, lastSeen: 0,
+                               removalVersion: versioned ? "selected-mac" : nil)
         let pc = MobileDevice(id: "pc", name: "PC", platform: "windows", online: false, lastSeen: 0,
-                              removalVersion: upgraded ? "selected-pc" : nil)
+                              removalVersion: versioned ? "selected-pc" : nil)
         let state = MobileActivityState(connection: "offline", updatedAt: 0, staleAt: 0, providers: [], sessions: [],
                                         additionalSessionCount: 0, workingCount: 0, waitingCount: 0, unavailableCount: 0)
         let response = MobileSnapshotResponse(state: state, preferences: MobilePreferences(), availableProviders: [],
@@ -760,19 +774,22 @@ private actor RestoredDeviceRelay: MobileRelayServing {
     func send<Response: Decodable & Sendable, Body: Encodable & Sendable>(
         _ method: String, _ path: String, token: String?, body: Body
     ) throws -> Response {
-        guard method == "DELETE", path == "/v1/devices/pc" else { throw URLError(.badURL) }
         let selection = try JSONDecoder().decode([String: String].self, from: JSONEncoder().encode(body))
-        requests.append(selection)
-        upgraded = true
-        guard selection == ["removalVersion": "selected-pc"] else { throw MobileRelayError.rejected(409) }
-        removed = true
+        requests.append("\(method) \(path)")
+        bodies.append(selection)
+        if scenario == .rollback && method == "POST" { rolledBack = true; throw MobileRelayError.rejected(404) }
+        if method == "POST", path == "/v1/device-removals", selection == ["deviceID": "pc", "removalVersion": "selected-pc"] {
+            removed = true
+        } else if scenario == .rollback, rolledBack, method == "DELETE", path == "/v1/devices/pc", selection.isEmpty {
+            removed = true
+        } else { throw MobileRelayError.rejected(409) }
         return try JSONDecoder().decode(Response.self, from: Data(#"{"ok":true}"#.utf8))
     }
 }
 
 extension MobileLifecycleTests {
     func testStaleRemovalRefreshesTheListAndWaitsForAnotherExplicitChoice() async throws {
-        let relay = RestoredDeviceRelay()
+        let relay = RestoredDeviceRelay(.upgrade)
         let model = MobileAppModel(credentials: MemoryCredentials(credential()), makeClient: { _ in relay })
         await model.restore()
         let cachedMac = try XCTUnwrap(model.devices.first { $0.name == "Mac" })
@@ -782,12 +799,42 @@ extension MobileLifecycleTests {
         XCTAssertEqual(model.errorMessage, "The device list changed. Select the device again to disconnect it.")
         XCTAssertEqual(model.devices.map(\.id), ["mac", "pc"])
         let first = await relay.requests
-        XCTAssertEqual(first, [[:]])
+        XCTAssertTrue(first.isEmpty)
         let chosenPC = try XCTUnwrap(model.devices.first { $0.name == "PC" })
         await model.removeDevice(chosenPC)
-        let final = await relay.requests
-        XCTAssertEqual(final, [[:], ["removalVersion": "selected-pc"]])
+        let final = await relay.requests, bodies = await relay.bodies
+        XCTAssertEqual(final, ["POST /v1/device-removals"])
+        XCTAssertEqual(bodies, [["deviceID": "pc", "removalVersion": "selected-pc"]])
         XCTAssertEqual(model.devices.map(\.id), ["mac"])
         XCTAssertNil(model.errorMessage)
+    }
+
+    func testRollbackRequiresExplicitReselectionBeforeLegacyDisconnect() async throws {
+        let relay = RestoredDeviceRelay(.rollback)
+        let model = MobileAppModel(credentials: MemoryCredentials(credential()), makeClient: { _ in relay })
+        await model.restore()
+        let pc = try XCTUnwrap(model.devices.first { $0.name == "PC" })
+        await model.removeDevice(pc)
+        let attempted = await relay.requests
+        XCTAssertEqual(attempted, ["POST /v1/device-removals"])
+        XCTAssertEqual(model.devices.map(\.id), ["mac", "pc"])
+        let oldServerPC = try XCTUnwrap(model.devices.first { $0.name == "PC" })
+        XCTAssertNil(oldServerPC.removalVersion)
+        await model.removeDevice(oldServerPC)
+        let final = await relay.requests
+        XCTAssertEqual(final, ["POST /v1/device-removals", "DELETE /v1/devices/pc"])
+        XCTAssertEqual(model.devices.map(\.id), ["mac"])
+        XCTAssertNil(model.errorMessage)
+    }
+
+    func testLegacyRelayWithOverlappingIDsReceivesNoDeletion() async throws {
+        let relay = RestoredDeviceRelay(.legacyOverlap)
+        let model = MobileAppModel(credentials: MemoryCredentials(credential()), makeClient: { _ in relay })
+        await model.restore()
+        for device in model.devices { await model.removeDevice(device) }
+        let requests = await relay.requests
+        XCTAssertTrue(requests.isEmpty)
+        XCTAssertEqual(model.devices.map(\.name), ["Mac", "PC"])
+        XCTAssertEqual(model.errorMessage, "Two computers share a saved ID. Update the relay before disconnecting either one.")
     }
 }
