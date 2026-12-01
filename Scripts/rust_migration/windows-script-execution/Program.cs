@@ -6,6 +6,12 @@ using System.Text;
 using System.Text.Json;
 using CodeRim.Core.Providers;
 
+if (args is ["--activity-cases"])
+{
+    await ActivityCases.Run();
+    return;
+}
+
 var sizes = new[] { 0, 1, 128, 512 };
 var results = new List<object>();
 var activityDate = args[0];
