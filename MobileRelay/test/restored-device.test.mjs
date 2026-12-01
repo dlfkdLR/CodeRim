@@ -157,12 +157,13 @@ for (const removeFirst of ['fixture-mac', 'pc']) {
     const payload = String.raw`{"id":"old","\u0069d":"pc","name":"Mac","platform":"macOS","receivedAt":0}`;
     c.store.run("UPDATE devices SET data=? WHERE id='fixture-mac'", payload);
     const rows = () => c.store.sql.all('SELECT * FROM devices ORDER BY id');
-    const list = async () => (await c.route('GET', '/v1/snapshot')).devices;
+    const list = async () => (await c.relay.route('GET', '/v1/snapshot', {}, c.mobile, 'restore-fixture', true)).devices;
     const remove = (id, body = {}) => c.route('DELETE', '/v1/devices/' + id, body);
     const before = rows();
     const [mac, windows] = await list();
     assert.equal(mac.id, 'fixture-mac');
-    assert.equal(mac.removalVersion, undefined);
+    assert.equal(typeof mac.removalVersion, 'string');
+    assert.notEqual(mac.removalVersion, windows.removalVersion);
     assert.equal(windows.id, 'pc');
     assert.equal(typeof windows.removalVersion, 'string');
     for (const body of [{}, { removalVersion: 'stale' }]) {
@@ -170,7 +171,7 @@ for (const removeFirst of ['fixture-mac', 'pc']) {
       assert.deepEqual(rows(), before);
     }
     await assert.rejects(remove('fixture-mac', { removalVersion: windows.removalVersion }), { status: 409 });
-    const body = removeFirst === 'pc' ? { removalVersion: windows.removalVersion } : {};
+    const body = { removalVersion: (removeFirst === 'pc' ? windows : mac).removalVersion };
     assert.equal((await remove(removeFirst, body)).ok, true);
     assert.deepEqual(rows(), before.filter(row => row.id !== removeFirst));
     await assert.rejects(remove(removeFirst, body), { status: 404 });
@@ -185,5 +186,46 @@ for (const removeFirst of ['fixture-mac', 'pc']) {
     }
     assert.deepEqual(c.store.sql.all('SELECT id FROM device_removal_guards'), []);
     assert.deepEqual(rows(), []);
+  });
+}
+
+test('a versioned phone reselects when the pairing changes while a confirmation is open', async t => {
+  const c = setup(t);
+  const capability = (method, path, body) => c.relay.route(method, path, body, c.mobile, 'fixture', true);
+  const list = async () => (await capability('GET', '/v1/snapshot', {})).devices;
+  const [original] = await list();
+  const [legacy] = (await c.route('GET', '/v1/snapshot')).devices;
+  assert.equal(legacy.removalVersion, undefined);
+  const replacement = c.store.issue('alice', 'desktop', epoch);
+  c.store.run('UPDATE devices SET session=? WHERE id=?', hash(replacement.token), original.id);
+  const remove = body => capability('DELETE', '/v1/devices/' + original.id, body);
+  for (const body of [{}, { removalVersion: original.removalVersion }]) {
+    await assert.rejects(remove(body), { status: 409 });
+    assert.ok(c.store.one('SELECT id FROM devices WHERE id=?', original.id));
+  }
+  const [current] = await list();
+  assert.notEqual(current.removalVersion, original.removalVersion);
+  assert.equal((await remove({ removalVersion: current.removalVersion })).ok, true);
+  assert.ok(c.store.one('SELECT hash FROM sessions WHERE hash=?', hash(c.mac)));
+});
+
+for (const [owner, role] of [['bob', 'desktop'], ['alice', 'mobile'], ['bob', 'mobile']]) {
+  test('disconnecting a restored row preserves the referenced ' + owner + ' ' + role + ' login', async t => {
+    const c = setup(t);
+    const foreign = c.store.issue(owner, role, epoch);
+    const target = hash(foreign.token);
+    c.store.run("UPDATE devices SET session=? WHERE id='fixture-mac'", target);
+    c.store.saveView(target, { revision: 22, preferredDevice: 'retained' });
+    const row = () => c.store.one('SELECT * FROM sessions WHERE hash=?', target);
+    const before = row();
+    const [device] = (await c.relay.route('GET', '/v1/snapshot', {}, c.mobile, 'fixture', true)).devices;
+    await c.relay.route('DELETE', '/v1/devices/' + device.id, { removalVersion: device.removalVersion },
+      c.mobile, 'fixture', true);
+    assert.deepEqual(row(), before);
+    const expected = { revision: 22, preferredDevice: 'retained' };
+    // A mobile view owned by this account receives the normal picker-close update.
+    if (owner === 'alice' && role === 'mobile') Object.assign(expected, { revision: 23, pickerOpen: false });
+    assert.deepEqual(c.store.view(target), expected);
+    assert.equal(c.store.one('SELECT id FROM devices WHERE id=?', device.id), undefined);
   });
 }
