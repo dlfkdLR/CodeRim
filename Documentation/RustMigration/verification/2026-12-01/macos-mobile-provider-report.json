@@ -1,0 +1,213 @@
+{
+  "scope": "MobileConnectionStore.snapshot constructs the report consumed by sendSnapshot. The production Rust bridge chooses and evaluates quota windows and bounds reported counts for the first 100 enabled providers. Swift owns Calendar and time-zone comparison, canonical String equality, 32-character labels, session selection, wire models and transport.",
+  "source": {
+    "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+    "publicTag": "v2.1.41",
+    "previous": "1a047d94199ee7b43688a3f3e9d7f022832dda4c",
+    "candidate": "c08757795cc404a32ff924b7ce47ad24d0885e24",
+    "regressionTest": "8741d35d16ab41e6e316730dbd04789961f9459a",
+    "integration": "ea69c49d",
+    "normalBuildSource": "f0fc3120"
+  },
+  "productPath": {
+    "platforms": [
+      "macOS on Apple Silicon",
+      "Darwin x86_64 under Rosetta"
+    ],
+    "variants": [
+      "released",
+      "preceding Rust integration",
+      "Rust candidate",
+      "candidate Swift fallback"
+    ],
+    "isolatedSnapshots": {
+      "UTC": {
+        "states": 160,
+        "rows": 3778,
+        "dispatched": 73,
+        "sha": "57aeaad742f6d36041b98b24d1535e63db1066095731add6bfe8a20e3925684b"
+      },
+      "Asia/Seoul": {
+        "states": 160,
+        "rows": 3778,
+        "dispatched": 73,
+        "sha": "57aeaad742f6d36041b98b24d1535e63db1066095731add6bfe8a20e3925684b"
+      },
+      "America/Los_Angeles": {
+        "states": 160,
+        "rows": 3778,
+        "dispatched": 73,
+        "sha": "57aeaad742f6d36041b98b24d1535e63db1066095731add6bfe8a20e3925684b"
+      },
+      "Pacific/Apia": {
+        "states": 160,
+        "rows": 3778,
+        "dispatched": 73,
+        "sha": "57aeaad742f6d36041b98b24d1535e63db1066095731add6bfe8a20e3925684b"
+      }
+    },
+    "versionsPerZone": 8,
+    "releaseWireRecordsPerArchitecture": 616,
+    "releaseWireDigest": "083e26571bb128341a84548adbe43f24bb9dd2d738b98a45dad0d9f70e8adaa3",
+    "localTransport": {
+      "hosts": 8,
+      "steps": 72,
+      "requestsPerHost": 39,
+      "replyDigest": "5c72ba473b965b0d380bbb9dc3281e40eb9fe5fe258575724bb83f66d959589f",
+      "driver": "Each binary unchanged MobileRelayClient/URLSession using a fixture-only URLProtocol, original sendSnapshot and projection. Examined method, path, body fields, provider order, status on retry and suppression. Original wall-time generation timestamp removed only when comparing independent processes."
+    }
+  },
+  "native": {
+    "cargoReleaseTests": 117,
+    "clippyWarningsDenied": true,
+    "asanAndUbsanCConsumersPerArchitecture": {
+      "reports": 70000,
+      "synchronousWindowReads": 303222
+    }
+  },
+  "peer": {
+    "receiptSHA256": "0e42bdde203f90043cf0e0fa61b37f6c0270a969df11fbdbe5bb22e35d19e214",
+    "packetDigest": "cd5a1fe2ac7c3cca7b2a5829cf31287f19741d963dd113f2f1fc874003c04088",
+    "directReportProjections": 5776,
+    "sendSnapshotCalls": 16048,
+    "providerProjectionDifferences": 0,
+    "timeZones": [
+      "UTC",
+      "America/New_York",
+      "Australia/Lord_Howe"
+    ],
+    "sessionTies": "For sessions with identical phase and since, the release itself yielded differing orders between independently hashed processes in 10 of 16 cases. All eight programs agreed on providers and the complete set of session records. Ordered session arrays were identical for distinct timestamps in the cap fixture."
+  },
+  "timing": {
+    "method": "Median process CPU nanoseconds for one MobileConnectionStore.snapshot projection. Each input is an actual CompanionSnapshot file written by the public publisher from synthetic provider data. Four files each contain 70 providers with two enabled. Each binary parsed its fixture before timing. Nine alternating fresh process pairs per file and ISA, 12000 projections per sample. Timings exclude file decoding, HTTP, and iPhone rendering.",
+    "pairs": [
+      {
+        "index": 0,
+        "arch": "arm64",
+        "fileBytes": 13333,
+        "median": {
+          "previous": 6828,
+          "candidate": 3671
+        },
+        "ratio": 0.538
+      },
+      {
+        "index": 0,
+        "arch": "x86_64",
+        "fileBytes": 13333,
+        "median": {
+          "previous": 16580,
+          "candidate": 9282
+        },
+        "ratio": 0.56
+      },
+      {
+        "index": 13,
+        "arch": "arm64",
+        "fileBytes": 13946,
+        "median": {
+          "previous": 8452,
+          "candidate": 4408
+        },
+        "ratio": 0.522
+      },
+      {
+        "index": 13,
+        "arch": "x86_64",
+        "fileBytes": 13946,
+        "median": {
+          "previous": 21090,
+          "candidate": 10855
+        },
+        "ratio": 0.515
+      },
+      {
+        "index": 39,
+        "arch": "arm64",
+        "fileBytes": 13333,
+        "median": {
+          "previous": 8931,
+          "candidate": 4311
+        },
+        "ratio": 0.483
+      },
+      {
+        "index": 39,
+        "arch": "x86_64",
+        "fileBytes": 13333,
+        "median": {
+          "previous": 20110,
+          "candidate": 9508
+        },
+        "ratio": 0.473
+      },
+      {
+        "index": 189,
+        "arch": "arm64",
+        "fileBytes": 16376,
+        "median": {
+          "previous": 8161,
+          "candidate": 4275
+        },
+        "ratio": 0.524
+      },
+      {
+        "index": 189,
+        "arch": "x86_64",
+        "fileBytes": 16376,
+        "median": {
+          "previous": 18504,
+          "candidate": 9338
+        },
+        "ratio": 0.505
+      }
+    ]
+  },
+  "harness": {
+    "run": "run-a7d51eefe85a4a8ab3dda0261c62627a",
+    "verdict": "INCONCLUSIVE",
+    "reasons": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ],
+    "note": "Direct Cargo, Swift, synthetic URLSession and independent review receipts were collected outside the formal controller."
+  },
+  "evidence": {
+    "folder": "macos-mobile-provider-report-evidence",
+    "sha256": {
+      "packet.json": "a4741400a33ad0e405784d01ed97ff71bfbfd11afe242667d77df3085f934e9a",
+      "independent.json": "0e42bdde203f90043cf0e0fa61b37f6c0270a969df11fbdbe5bb22e35d19e214",
+      "compare.json": "e675cc8ef04b30d60bbcbfa9c00684902cdfc2f6ac6e913caaa7ce7f6d7451a4",
+      "http.json": "8dbce775edb3daf8755419485e88f19a14a17dfceaad2cb431059652bf22e751",
+      "published-cost.json": "790d870401637d7fe4b9832042357f8cef62b79562a01475f7db5034c8af0576",
+      "bench.json": "c153b12328e1d099ddd70a68f6af7ba5bab0267eb43ffcc423d9c0a5ed6f1b8b",
+      "numeric-arm64.log": "e2dbee2092121d9e912659e527f8a85a39c3deaf41906d0a77dbfd88f33da343",
+      "numeric-x86_64.log": "e2dbee2092121d9e912659e527f8a85a39c3deaf41906d0a77dbfd88f33da343",
+      "unit.log": "abe17fac3a939f6c78b0c6492280b5c927bea5783926e8d09075a3cb4ea20c82",
+      "contract-arm.log": "98d05c026dd0bdaff8d96447a8d4f2452d0516ec039216a524a97efa9311f23d",
+      "contract-intel.log": "82b44aa7929d78189d5ad1b052032610145649e9be0ea5b650a853d23ab67469",
+      "gate.json": "0a856584c0078f5e6d0da87939f236e8eba1c961291b275697cdca6c3af71e0b"
+    }
+  },
+  "limits": [
+    "Local synthetic reports, a fixture-only URL protocol and a separately measured report projection. Physical Intel and iPhone devices, production Relay delivery, network time and whole-app resource usage were outside these measurements."
+  ],
+  "packagedMac": {
+    "executableBytes": 57511040,
+    "executableSHA256": "4d614300a2f0a40a184e23d906fcfc3afbb2d7d367f7774c0fda6325c0df091b",
+    "adHocDeepStrict": true,
+    "verifiedSymbols": {
+      "arm64": "00000001012e8f24 T _cr_mac_mobile_provider",
+      "x86_64": "00000001014bce00 T _cr_mac_mobile_provider"
+    },
+    "evidence": "macos-notch-text-measure-evidence/integrated-f0fc3120/CodeRim.app"
+  },
+  "normalSwiftPM": {
+    "source": "f0fc3120",
+    "selectedXCTest": "MobileSnapshotTests testEnabledProviderLimitAndExpiredUnshownWindowInMobileReport",
+    "passed": true,
+    "evidence": "macos-notch-text-measure-evidence/integrated-viewport.log",
+    "logSHA256": "b8c57ac746b847fdd336863977070ff7cca0a93903f1a3ed459ca599301815cb"
+  }
+}
