@@ -3,6 +3,11 @@ using System.Text.Json;
 using CodeRim.Core.Domain;
 using CodeRim.Core.Services;
 
+if (args[0] == "model-row-sparse")
+{
+    Console.WriteLine(JsonSerializer.Serialize(ModelRows.SparseSignature()));
+    return;
+}
 if (args[0] is "model-row-states" or "model-row-cost")
 {
     if (args[0] == "model-row-cost") Console.WriteLine(JsonSerializer.Serialize(ModelRows.Cost()));

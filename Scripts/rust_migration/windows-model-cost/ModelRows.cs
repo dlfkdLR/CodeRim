@@ -39,6 +39,8 @@ internal static class ModelRows
         }
     }
 
+    internal static string SparseSignature() => Signature(Rows(512, 512), "model");
+
     internal static Dictionary<string, string> States()
     {
         var output = new Dictionary<string, string>();

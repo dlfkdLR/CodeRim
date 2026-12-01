@@ -57,6 +57,15 @@ def main():
                             for key in ("elapsedUs", "bytes")} for case in results} for name, results in timeline_cost.items()}
         group_states = {name: timeline(name, "model-row-states") for name in binaries}
         assert group_states["release"] == group_states["rust"]
+        # Only the bridge copied into this temporary host is hidden for the mixed-install check.
+        host_library = binaries["rust"].parent / library.name
+        hidden = host_library.with_suffix(".unavailable")
+        host_library.rename(hidden)
+        try:
+            sparse_without_bridge = timeline("rust", "model-row-sparse")
+            assert sparse_without_bridge == group_states["release"]["512/distinct"]
+        finally:
+            hidden.rename(host_library)
         group_cost = {name: timeline(name, "model-row-cost") for name in binaries}
         samples = []
         for i in range(args.rounds):
@@ -74,7 +83,8 @@ def main():
                   "referenceSha256": hashlib.sha256(release).hexdigest(), "librarySha256": hashlib.sha256(library.read_bytes()).hexdigest(),
                   "summary": summary, "samples": samples, "timeline": {"states": timeline_states["release"],
                   "medianPerBuild": timeline_medians, "samples": timeline_cost}}
-        result["modelRows"] = {"cases": len(group_states["rust"]), "signatures": group_states["rust"], "samples": group_cost}
+        result["modelRows"] = {"cases": len(group_states["rust"]), "signatures": group_states["rust"],
+                               "sparseWithoutBridge": sparse_without_bridge, "samples": group_cost}
         args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
 
 
