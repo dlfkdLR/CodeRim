@@ -111,3 +111,39 @@ test('restored BLOBs and expired null siblings retain their release errors and w
   await assert.rejects(c.route('POST', '/v1/snapshot', { ...initial, sessions: [] }, c.mac), TypeError);
   assert.equal(own(), before);
 });
+
+test('a rename advances past the last restored sequence and leaves sibling usage bytes intact', async t => {
+  const c = setup(t, { pushConfigured: false });
+  const sibling = c.store.issue('alice', 'desktop', epoch);
+  const payload = String.raw`{"seq":9,"snapshot":{"seq":99},"s\u0065q":42.5,"name":"old"}`;
+  c.store.run('INSERT INTO devices VALUES(?,?,?,?)', 'sibling', 'alice', hash(sibling.token), payload);
+  const { instance } = await WebAssembly.instantiate(await readFile(new URL('../migration/quick_picker.wasm', import.meta.url)));
+  const api = instance.exports;
+  let calls = 0;
+  c.relay.renameRevision = (floor, own, siblings) => {
+    assert.deepEqual(siblings, [42.5]);
+    new Float64Array(api.memory.buffer, api.device_revision_buffer(), 32).set(siblings);
+    calls++;
+    return api.device_rename_revision(floor, own, siblings.length);
+  };
+  await c.route('PUT', '/v1/device', { name: 'Second name' }, c.mac);
+  await c.relay.settle();
+  const data = id => c.store.one('SELECT data FROM devices WHERE id=?', id).data;
+  assert.equal(JSON.parse(data('fixture-mac')).seq, 43.5);
+  assert.equal(data('sibling'), payload);
+  await c.route('PUT', '/v1/device', { name: 'Second name' }, c.mac);
+  assert.equal(calls, 1);
+});
+
+test('an unreadable restored sibling fails phone removal before the requested row is deleted', async t => {
+  const c = setup(t, { pushConfigured: false });
+  const sibling = c.store.issue('alice', 'desktop', epoch);
+  c.store.run('INSERT INTO devices VALUES(?,?,?,?)', 'sibling', 'alice', hash(sibling.token), '{');
+  const rows = () => c.store.sql.all('SELECT * FROM devices ORDER BY rowid');
+  const before = rows();
+  for (const id of ['fixture-mac', 'missing']) {
+    await assert.rejects(c.route('DELETE', '/v1/devices/' + id, {}), SyntaxError);
+    assert.deepEqual(rows(), before);
+    assert.ok(c.store.one('SELECT hash FROM sessions WHERE hash=?', hash(c.mac)));
+  }
+});
