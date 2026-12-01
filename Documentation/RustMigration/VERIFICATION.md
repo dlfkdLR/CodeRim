@@ -18,6 +18,8 @@ Windows SQLite의 읽기 경로를 Apple Silicon에서 .NET과 SQLite로 비교�
 
 iPhone에서 삭제를 확인하는 동안 Relay를 공개판으로 되돌리자 구서버가 새 삭제 요청에 404를 반환했고 두 컴퓨터와 사용량이 남았다. 공개판에서 새 Relay로 바뀐 경우에는 목록을 다시 받은 뒤 사용자가 고른 PC만 삭제됐다. 기존 서버에 명시적으로 삭제를 요청하려면 새로 받은 목록의 ID·이름·플랫폼과 실제 요청 경로가 선택한 기기 하나에 일치해야 한다. 구서버에서는 같은 세 값으로 재페어링한 기기를 식별할 수 없고 최종 조회와 삭제 사이에 기기가 바뀔 수 있다. [업그레이드·롤백 요청과 iPhone 화면](verification/2026-12-01/relay-removal-rollback.json) · [복원된 기기 및 사용량 보호](verification/2026-12-01/relay-confirmed-device-removal.json)
 
+복원한 macOS 설정에서 OpenAI 프로젝트, Azure 배포, AWS 리전 등 공급자 8곳의 실제 요청을 격리된 통신 계층에서 비교했다. 51개 설정 중 50개가 공개판과 같았다. 나머지 한 건은 CodeRim 자체 저장소의 이전 AWS 키를 지원하는 후보가 요청 두 건을 보낸 경우다. Bedrock에서 리전과 ID·서명 키를 각각 수정한 뒤 재시작·롤백해도 다른 슬롯의 값이 보존됐다. [프로필·요청·폼 비교와 Apple Silicon 검증](verification/2026-12-01/macos-restored-official-api-settings.json)
+
 Windows 공급자 비용 날짜를 Rust에서 묶어 검증한 뒤, Apple Silicon의 .NET에서 1,024행을 처리하는 중앙값은 다른 날짜가 섞인 경우 공개판 1,033µs에서 후보 776µs로, 같은 날짜만 있는 경우 1,067µs에서 778µs로 줄었다. 10,000행의 관리 힙 할당은 7.49MB에서 4.11MB였다. 같은 날짜 10,000행에서는 직전 후보가 10.82ms로 새 후보의 11.18ms보다 빨랐다. 1년부터 9999년까지 유효한 모든 날짜와 무효 입력 259,981개를 검사했다. 512행 공급자 조회의 이전 CPU 측정은 별도 결과다. [날짜 검증·CLI 호환성과 크기별 측정](verification/2026-12-01/windows-provider-cost-dates.json) · [공급자 조회 측정](verification/2026-12-01/windows-provider-cost-history.json)
 
 Windows Crof 조회에서 잔액·잔여 요청·미국 중부 자정 리셋을 비교했다. Apple Silicon의 .NET에서 두 사용량 창을 만드는 중앙값은 공개판 2.51ms에서 깊이 제한을 적용한 후보 0.030ms로, 관리 힙 할당은 571,768바이트에서 23,504바이트로 줄었다. 공개판이 오류로 처리하는 중첩 응답도 Crof·Synthetic·Venice에서 같은 오류를 반환했다. 세 공급자의 로컬 실행 412개와 별도의 독립 입력 1,416개를 비교했다. [HTTP·표시·타임존·중첩 경계와 측정](verification/2026-12-01/windows-crof-quota.json)

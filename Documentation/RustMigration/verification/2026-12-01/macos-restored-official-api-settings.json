@@ -1,0 +1,165 @@
+{
+  "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "featureCommits": [
+    "61466f12",
+    "65669e46",
+    "e4c730d5",
+    "2e15e5ce",
+    "297d2469",
+    "8c367a5b"
+  ],
+  "peerRevisions": {
+    "release": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+    "previous": "8d16c5976ec0999ac20be053b7f9bcaf7dfc3869",
+    "initial": "b81b654ca6304169c36297e7f816ded421c881ec",
+    "typedRegion": "9c43589760d65194efccae82195672e5c697d1cb",
+    "defaultRegion": "172412d3d57e1a3bb196fabc2381559c988ba8fa",
+    "secretFallback": "2dd0f96f378bd998669235badbeff25d7d464605",
+    "reviewedFinal": "0a78481864ef7410efbe0bcbd8ba87b612ec9d4c"
+  },
+  "independentReceiptSHA256": "3f4a3bec149b04816c4370b8f6bbcdd7f6a44fc9ea19d92c48d3018a3deb2936",
+  "originalFrozenPacket": {
+    "run_id": "run-532c1c408e7d4f398d8fba0c65141746",
+    "packet_id": "packet-dbbfb3ab395d4753a9c77f573c74636d",
+    "packet_digest": "a61656532091f3b79fb6cc15fa2cb9ef9fab0d72ce9cf9f0ee2fccbc0c541c6e",
+    "sideA": "8d16c5976ec0999ac20be053b7f9bcaf7dfc3869",
+    "sideB": "b81b654ca6304169c36297e7f816ded421c881ec",
+    "frozenChangedFiles": [
+      "Sources/CodeRim/Providers/MigrationProviderAccess.swift",
+      "Sources/CodeRim/Providers/ExtendedProviderSettingsView.swift"
+    ]
+  },
+  "referenceProjection": {
+    "providers": 19,
+    "configurations": 152,
+    "previouslyDifferentFields": 24
+  },
+  "transport": {
+    "method": "Built one local Swift binary per review revision using exact CodeRim saved-field projection, pinned upstream CodexBarCore, and a URLProtocol responding wholly in memory. Final invokes unmodified MigrationProviderAccess.fetch for owned readers, released ProviderDescriptor.fetch in explicit API mode (xAI uses the actual shared CodeRim script); out-of-scope CLI and Fireworks paths trap if reached. The billing stop condition is the verbatim app source in a narrow guard wrapper; full application startup was not used. Public and owned contexts use explicit app-owned fake credentials, cookie setting off and keys mode for AWS. No authorization value, signature, session token or real identifier is emitted in logs.",
+    "cases": 51,
+    "roleRuns": 153,
+    "publicEquivalent": 50,
+    "requestCounts": {
+      "released": 90,
+      "before": 86,
+      "adjusted": 92
+    },
+    "profiles": [
+      "azureopenai",
+      "bedrock",
+      "groq",
+      "kimi",
+      "litellm",
+      "llmproxy",
+      "openai",
+      "xai"
+    ],
+    "observations": {
+      "releasedVsBefore": "All eight restored dual-source configurations make a different request under 8d16c597. Final orders/values were compared against v2.1.41 (independently initiated reads may interleave; per-request method/host/path/query and AWS signature region were compared as multisets).",
+      "bedrockRegions": "Default-only ap-southeast-2 and fallback shadows are now correct for CloudWatch host/signature, while the global Cost Explorer request keeps us-east-1. The typed eu-central-1 overrides named eu-west-1 when both exist.",
+      "billable": "For Azure OpenAI and Bedrock with valid saved synthetic credentials and explicit consent disabled, the actual released and candidate guard bodies stopped dispatch and every counter was zero; consent-enabled fixtures used the actual official request builders.",
+      "groq": "The formerly hidden, CodeRim-owned GROQ_API_URL remains stored after editing/reopening the API key, yet is omitted from the published and final effective API routes. An explicitly seeded process-local dummy config value changed the prior candidate host, and public/final made the same four requests to api.groq.com.",
+      "bedrockSecret": "A public record with whitespace in the typed secret but an intact named key used to return needsAuth without dispatch. Final emits the same two sandbox-captured signed requests as the release for empty, whitespace, tabs and newlines, plus named-only and both-nonempty fixtures; typed wins when both are present.",
+      "pluginOnly": "A migration-era plugin-only access ID plus separate valid secret was already supported by the earlier migration. The released tag makes no request on that synthetic profile; both migration versions successfully make 2. This deliberate difference explains the final/public total request counts. Other two missing-credential cases generated zero requests on all three sides; the owned and public internal error representations differ."
+    },
+    "exception": "On a restored legacy primary AWS access ID present only in CodeRim pluginSecrets, the published build sends zero requests. The previous and final candidates both support that saved fallback and issue two fixture requests."
+  },
+  "editAndReopen": {
+    "initialProfiles": {
+      "providers": 8,
+      "roles": 3,
+      "mountedFormVisits": 96,
+      "diskReadSessionsAfterEditCancelAndReopen": 72,
+      "httpCalls": 0
+    },
+    "initialObservation": "Published/previous/initial signed source views mounted in an offscreen NSHostingView, edited with their native text editors, saved then re-opened in new processes. Initial Bedrock hid typed Region although its prior saved value took precedence.",
+    "typedAndDefaultRegion": "9c435897 restores typed editing; 172412d3 restores AWS_DEFAULT_REGION. Actual independent edits + clearing exposed typed > named AWS_REGION > named AWS_DEFAULT_REGION > built-in default, with public rollback/reopen preserving the underlying slots.",
+    "finalKeyReceipt": "peer-bedrock-key.json",
+    "finalKeyChecks": "0a784818 exposes typed AWS access/secret editors on a new profile. Its named editors and historical access editor appear exactly when the corresponding saved dictionary key exists, even for an empty or whitespace value. Editing or clearing each field changed only its intended slot and all sibling data survived save/relaunch. Clearing named or historical input leaves a saved empty string in that dictionary; its empty control remains editable. After rollback through the public form, named key changes persisted back in the candidate alongside the untouched historical fallback. The historical-only access ID remained effective with a typed secret and was editable independently in the final candidate."
+  },
+  "bedrockFinalFormCounts": {
+    "public": {
+      "mounted": 35,
+      "freshReadObservations": 15,
+      "totalCommands": 70
+    },
+    "previous": {
+      "mounted": 35,
+      "freshReadObservations": 15,
+      "totalCommands": 70
+    },
+    "intermediate": {
+      "mounted": 35,
+      "freshReadObservations": 15,
+      "totalCommands": 70
+    },
+    "candidate": {
+      "mounted": 35,
+      "freshReadObservations": 15,
+      "totalCommands": 70
+    }
+  },
+  "sourceBoundReports": {
+    "peer-ui.json": "a19840f6da0deb9ec6f4525a43acd43f4150882e5aae4b785aa2e744508469ec",
+    "peer-region.json": "3a5f8f24aabaae0d9a438dd55182e8d3f65c76f1a8ed0d2aac8c717c5aac554e",
+    "peer-bedrock-key.json": "498ebbe605c62f66d14bb02b87ee9d56d2585f71f663b2325f603361f5abab48"
+  },
+  "repositoryTests": {
+    "swift-transport-owned.log": "c95ce8ad0888a3e4fbf8c9361c399504064f8763ac382ed0008dd7af77c4ef84",
+    "swift-restored-options.log": "88b7bdc44df480f0bc6fdebd8715c940d25ef14b7531c3953dcfd7b544445e5f",
+    "swift-restored-bedrock.log": "8b4c523c4fb3f1a07060ec64f39d7ea7a98188068342a8c4d7c51c8a5da49dbd",
+    "swift-bedrock-secret-regression.log": "172aedf4d408e10d1eb92a492f9fdb76c4f6876f7cda258e7a536083c505a1e0"
+  },
+  "keychainRollback": [
+    {
+      "phase": "original-save",
+      "privateQueries": "18",
+      "providers": "6"
+    },
+    {
+      "phase": "candidate-reopen-old",
+      "privateQueries": "6",
+      "providers": "6"
+    },
+    {
+      "phase": "candidate-edit",
+      "privateQueries": "12",
+      "providers": "6"
+    },
+    {
+      "phase": "candidate-reopen-new",
+      "privateQueries": "6",
+      "providers": "6"
+    },
+    {
+      "phase": "original-rollback",
+      "privateQueries": "6",
+      "providers": "6"
+    }
+  ],
+  "product": {
+    "source": "8c367a5b",
+    "mainExecutableSHA256": "233b0d4f2ae5307dae61fa14672c25b1a39da557537c1c1c24629006d09b5dac",
+    "signature": "ad hoc; codesign --verify --deep --strict",
+    "slices": [
+      "x86_64",
+      "arm64"
+    ],
+    "LC_BUILD_VERSION": {
+      "minos": "14.0",
+      "sdk": "26.0"
+    }
+  },
+  "screenshots": {
+    "macos-restored-official-api-settings/azureopenai-public.png": "c2a45b68c5bb51483dcf81d61fdc2f20eb376488d3eb5cca9971580a5c8ad9a1",
+    "macos-restored-official-api-settings/azureopenai-candidate.png": "c2a45b68c5bb51483dcf81d61fdc2f20eb376488d3eb5cca9971580a5c8ad9a1",
+    "macos-restored-official-api-settings/groq-public.png": "6ebb8a917ccd5baafd2e12c8161e1fbcef8a0dfcb6084cc04455ae0af9f97428",
+    "macos-restored-official-api-settings/groq-candidate.png": "42868a49b58a473fc50189b8ce3c81d270187225fec9398d701fea8dcea04f17"
+  },
+  "formalGate": "INCONCLUSIVE",
+  "limits": [
+    "No live provider account, billed request, real AWS profile, desktop input, personal Keychain, signing or deployment. URLProtocol and sandbox-exec denied all network. The native UI profile used its own disposable Keychain, separately from the URLProtocol process. The Swift comparison used arm64 on this Apple Silicon Mac.",
+    "The original b81b654c formal adapter reported INCONCLUSIVE because it had no repository command. The packet binding above is for that original revision only; later immutable commits and direct observations are independently identified.",
+    "Each captured screenshot is a mounted pane. The two pairs show the initially reviewed fields. The restored Bedrock signing fields were separately edited in the final mounted form. XCTest ran on Apple Silicon. Its toolchain warned about x86_64 targeting macOS 27.2, though both Release slices declare minimum macOS 14.0. The test-only private Keychain helper uses deprecated Apple APIs."
+  ]
+}
