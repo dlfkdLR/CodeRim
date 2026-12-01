@@ -47,6 +47,43 @@ final class ExtendedProviderTransportTests: XCTestCase {
     }
 
     #if CODERIM_RUST_ACCOUNTING
+    func testSavedEndpointAndProjectSelectTheRequestAndQuotaOwner() async throws {
+        let cases: [(CodexBarCore.UsageProvider, String, String, String)] = [
+            (.clawrouter, "CLAWROUTER_BASE_URL", "selected.invalid", "/custom/v1/usage"),
+            (.sub2api, "SUB2API_BASE_URL", "selected.invalid", "/custom/v1/usage"),
+            (.deepgram, "DEEPGRAM_PROJECT_ID", "api.deepgram.com", "/v1/projects/selected-project/usage/breakdown"),
+        ]
+        for (id, option, host, path) in cases {
+            let project = id == .deepgram
+            let descriptor = ProviderDescriptorRegistry.descriptor(for: id)
+            var stored = ExtendedProviderConfiguration(providerID: id)
+            stored.provider.apiKey = "fixture-only"
+            stored.environment[option] = project ? "first-fallback" : "https://first.invalid"
+            if project { stored.provider.workspaceID = "selected-project" }
+            else { stored.provider.enterpriseHost = "https://selected.invalid/custom" }
+            let provider = ExtendedNotchProvider(descriptor: descriptor, ownedOnly: true, configuration: { stored })
+            let owner = try XCTUnwrap(provider.accountIdentity())
+            stored.environment[option] = project ? "second-fallback" : "https://second.invalid"
+            XCTAssertEqual(provider.accountIdentity(), owner)
+
+            let routed = expectation(description: "Request for " + id.rawValue)
+            ProviderFixtureProtocol.install { request in
+                XCTAssertEqual(request.url?.host, host)
+                XCTAssertEqual(request.url?.path, path)
+                XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), project ? "Token fixture-only" : "Bearer fixture-only")
+                routed.fulfill()
+                return (401, "{}")
+            }
+            defer { ProviderFixtureProtocol.uninstall() }
+            let snapshot = try await provider.fetchSnapshot()
+            XCTAssertFalse(snapshot.hasReading)
+            await fulfillment(of: [routed], timeout: 1)
+            if project { stored.provider.workspaceID = nil }
+            else { stored.provider.enterpriseHost = nil }
+            XCTAssertNotEqual(provider.accountIdentity(), owner)
+        }
+    }
+
     func testOpenRouterRequestAttributionKeepsTheSelectedQuotaOwner() async throws {
         let descriptor = ProviderDescriptorRegistry.descriptor(for: .openrouter)
         var config = ExtendedProviderConfiguration(providerID: .openrouter)
