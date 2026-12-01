@@ -117,12 +117,25 @@ with tempfile.TemporaryDirectory(prefix="coderim-venice-") as tmp:
             # states expose any difference while every request stays comparable.
             assert {k: v for k, v in observed[i].items() if k != "result"} == {
                 k: v for k, v in rows["public"][i].items() if k != "result"}, i
+        if args.provider == "clawrouter":
+            # A previous library may first be detected on a padded response.
+            # Every following request must still use the same account and
+            # bounded transport, even on a process that began with this input.
+            good = rows["public"][0]["result"]
+            unauthorized = next(row["result"] for row in rows["public"] if row["result"].get("state") == "NeedsAuth")
+            for i, state in large_outcomes.items():
+                assert observed[i]["result"] == (good if state == "Ready" else unauthorized), i
+            padded = next(i for i, state in large_outcomes.items() if state == "Ready" and len(cases[i]["Body"]) == 2**21)
+            repeated = run(["dotnet", str(mixed / "Venice.dll"), args.provider], [cases[padded]] * 5)
+            assert all(observation(row) == observed[padded] for row in repeated), padded
         fallback = {"stableComparisons": len(stable), "requestsCompared": len(cases),
                     "stableDifferences": mismatches,
                     "publicAndMixedStatesUnderMemoryPressure": {
                         i: [rows["public"][i]["result"]["state"], observed[i]["result"]["state"]] for i in large_outcomes},
                     "bridgeSha256": hashlib.sha256(args.previous_library.read_bytes()).hexdigest(),
                     "allObservationsSha256": hashlib.sha256(json.dumps(observed, sort_keys=True).encode()).hexdigest()}
+        if args.provider == "clawrouter":
+            fallback["firstPaddedThenRepeatedComparisons"] = len(repeated)
 
     differences = []
     large_states = {}
