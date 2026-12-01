@@ -57,7 +57,9 @@ final class ExtendedProviderTransportTests: XCTestCase {
             let project = id == .deepgram
             let descriptor = ProviderDescriptorRegistry.descriptor(for: id)
             var stored = ExtendedProviderConfiguration(providerID: id)
-            stored.provider.apiKey = "fixture-only"
+            let keyName = try XCTUnwrap(MigrationProviderAccess.api[id.rawValue]?.key)
+            stored.provider.apiKey = "\"'fixture-only'\""
+            stored.environment[keyName] = "named-fallback"
             stored.environment[option] = project ? "first-fallback" : "https://first.invalid"
             if project { stored.provider.workspaceID = "selected-project" }
             else { stored.provider.enterpriseHost = "https://selected.invalid/custom" }
@@ -81,6 +83,10 @@ final class ExtendedProviderTransportTests: XCTestCase {
             if project { stored.provider.workspaceID = nil }
             else { stored.provider.enterpriseHost = nil }
             XCTAssertNotEqual(provider.accountIdentity(), owner)
+
+            stored.provider.apiKey = "''"
+            XCTAssertEqual(MigrationProviderAccess.environment(for: stored, descriptor: descriptor)?[keyName], "named-fallback")
+            XCTAssertEqual(stored.provider.apiKey, "''")
         }
     }
 
