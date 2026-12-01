@@ -22,6 +22,8 @@ Windows 공급자 비용 날짜를 Rust에서 묶어 검증한 뒤, Apple Silico
 
 Windows Crof 조회에서 잔액·잔여 요청·미국 중부 자정 리셋을 비교했다. Apple Silicon의 .NET에서 두 사용량 창을 만드는 중앙값은 공개판 2.51ms에서 깊이 제한을 적용한 후보 0.030ms로, 관리 힙 할당은 571,768바이트에서 23,504바이트로 줄었다. 공개판이 오류로 처리하는 중첩 응답도 Crof·Synthetic·Venice에서 같은 오류를 반환했다. 세 공급자의 로컬 실행 412개와 별도의 독립 입력 1,416개를 비교했다. [HTTP·표시·타임존·중첩 경계와 측정](verification/2026-12-01/windows-crof-quota.json)
 
+Windows OpenRouter에서 같은 클라이언트가 합성 사용량 512행을 반복 조회했을 때, Apple Silicon .NET의 중앙값은 공개판 75.36ms에서 후보 60.97ms로 줄었고 관리 힙 할당은 7.13MB에서 6.36MB로 줄었다. 네 번마다 클라이언트를 바꾼 별도 측정에서는 후보 CPU 시간이 공개판보다 길었다. 단발 조회에서는 스크립트를 준비하지 않고, 반복 조회에 준비한 코드 두 개도 클라이언트를 닫으면 해제된다. 동시 계정 375개 상태의 값과 요청이 일치했다. [클라이언트 수명별 시간·할당·정확도](verification/2026-12-01/windows-script-execution.json)
+
 제품 소스는 `bb248c6a`에서 137,330줄이며 Rust 33,139줄(24.131%), Swift 50,288줄, C# 47,750줄이다. 공개판은 같은 범위에서 88,673줄이다. 이전 집계 범위에 여러 실행 파일이 참조하는 Rust 공용 파일을 한 번씩 더했다. 주석·빈 줄·파일 내 테스트·호환 구현도 줄 수에 포함된다. [언어별 수치와 이전 범위의 대조](verification/2026-12-01/product-source-census.json)
 
 ## First integrated candidate

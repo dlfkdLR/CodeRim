@@ -1,0 +1,282 @@
+{
+  "component": "Reuse of parsed bundled programs in the Windows official API-key reader",
+  "public": "v2.1.41",
+  "initial": "47ec4d78",
+  "boundedLifetime": "7f8a1cfa",
+  "final": "6789f1c3",
+  "integratedProduct": "cf83ba9e",
+  "integratedNativeProbe": "bb248c6a",
+  "behavior": "Each call still creates a new restricted Jint engine and per-call HTTP, authentication, cancellation, quotas and variables. Starting with the second scripted read on one CodeRim API-key client, the client can reuse its common prelude and its latest vendor program. That client releases both on disposal. Preparing a changed provider publishes only after success. The compiled representation is the reusable form supported by Jint 4.16.2 with static analysis disabled.",
+  "iterations": [
+    "The process-wide cache retained all twelve reachable programs after clients were disposed. Removing it in the independent probe released a median 4,070,504 managed bytes.",
+    "A client-owned two-program cache recovered the unused programs but paid preparation cost even when only one scripted read occurred. The final behavior leaves such a one-shot read on its previous execution path."
+  ],
+  "localVerification": {
+    "hashesAndMediansPersistentClient": {
+      "public": [
+        {
+          "rows": 0,
+          "Visits": 40,
+          "digest": "00CAAB86AA1B34D062D080DB22159737E894CACE48CAD979E0782F67DA2ADB33",
+          "warmMedian": {
+            "elapsedUs": 5966.9,
+            "allocated": 1220384
+          }
+        },
+        {
+          "rows": 1,
+          "Visits": 40,
+          "digest": "483FCF2160F50BE1039630F4D4BBECAC60984168FFEEAAE94C4563DB4F942335",
+          "warmMedian": {
+            "elapsedUs": 5968.5,
+            "allocated": 1242128
+          }
+        },
+        {
+          "rows": 128,
+          "Visits": 40,
+          "digest": "414D9A79049A499FE379D7B94C750EFE35E45F5789BC06AD93EFC33EE9A70A40",
+          "warmMedian": {
+            "elapsedUs": 27846.7,
+            "allocated": 2683152
+          }
+        },
+        {
+          "rows": 512,
+          "Visits": 40,
+          "digest": "FC4B97B141185C23AE896A5EA3B36958DC9AE1BAE670085FBC634BE0C94E5C7E",
+          "warmMedian": {
+            "elapsedUs": 75360.9,
+            "allocated": 7134616
+          }
+        }
+      ],
+      "candidate": [
+        {
+          "rows": 0,
+          "Visits": 40,
+          "digest": "00CAAB86AA1B34D062D080DB22159737E894CACE48CAD979E0782F67DA2ADB33",
+          "warmMedian": {
+            "elapsedUs": 2857.5,
+            "allocated": 621024
+          }
+        },
+        {
+          "rows": 1,
+          "Visits": 40,
+          "digest": "483FCF2160F50BE1039630F4D4BBECAC60984168FFEEAAE94C4563DB4F942335",
+          "warmMedian": {
+            "elapsedUs": 2154.1,
+            "allocated": 642368
+          }
+        },
+        {
+          "rows": 128,
+          "Visits": 40,
+          "digest": "414D9A79049A499FE379D7B94C750EFE35E45F5789BC06AD93EFC33EE9A70A40",
+          "warmMedian": {
+            "elapsedUs": 19602,
+            "allocated": 2039624
+          }
+        },
+        {
+          "rows": 512,
+          "Visits": 40,
+          "digest": "FC4B97B141185C23AE896A5EA3B36958DC9AE1BAE670085FBC634BE0C94E5C7E",
+          "warmMedian": {
+            "elapsedUs": 60965.7,
+            "allocated": 6359080
+          }
+        }
+      ]
+    },
+    "persistentMethod": "Single synthetic HttpMessageHandler and live ScriptProviders per input size. Ten complete fetches per size, four HTTP requests per fetch. Medians use observations four through ten. Captured readings include quota windows, typed costs, plan, account and errors.",
+    "fourReadsPerClient": {
+      "0": {
+        "public": {
+          "elapsedUs": 10535.9,
+          "cpuUs": 10721.25,
+          "bytes": 1216188
+        },
+        "previous": {
+          "elapsedUs": 9537.275,
+          "cpuUs": 9830.25,
+          "bytes": 1216226
+        },
+        "reuse": {
+          "elapsedUs": 5505.025,
+          "cpuUs": 6659,
+          "bytes": 923694
+        }
+      },
+      "1": {
+        "public": {
+          "elapsedUs": 8964.925,
+          "cpuUs": 11153.75,
+          "bytes": 1238972
+        },
+        "previous": {
+          "elapsedUs": 8586.875,
+          "cpuUs": 9929.5,
+          "bytes": 1238588
+        },
+        "reuse": {
+          "elapsedUs": 7023.05,
+          "cpuUs": 6857.5,
+          "bytes": 946194
+        }
+      },
+      "16": {
+        "public": {
+          "elapsedUs": 4989.575,
+          "cpuUs": 5504.25,
+          "bytes": 1413628
+        },
+        "previous": {
+          "elapsedUs": 4450.625,
+          "cpuUs": 4807.25,
+          "bytes": 1406812
+        },
+        "reuse": {
+          "elapsedUs": 10385.175,
+          "cpuUs": 18540.75,
+          "bytes": 1114280
+        }
+      },
+      "128": {
+        "public": {
+          "elapsedUs": 11422.175,
+          "cpuUs": 19649.25,
+          "bytes": 2731198
+        },
+        "previous": {
+          "elapsedUs": 12414.825,
+          "cpuUs": 19049.25,
+          "bytes": 2687340
+        },
+        "reuse": {
+          "elapsedUs": 13643.5,
+          "cpuUs": 21122.75,
+          "bytes": 2417570
+        }
+      },
+      "512": {
+        "public": {
+          "elapsedUs": 27021.925,
+          "cpuUs": 25761.5,
+          "bytes": 7328334
+        },
+        "previous": {
+          "elapsedUs": 40063.075,
+          "cpuUs": 26409.5,
+          "bytes": 7156496
+        },
+        "reuse": {
+          "elapsedUs": 27451.7,
+          "cpuUs": 27839.75,
+          "bytes": 6864480
+        }
+      },
+      "1024": {
+        "public": {
+          "elapsedUs": 47843.25,
+          "cpuUs": 42082,
+          "bytes": 13477470
+        },
+        "previous": {
+          "elapsedUs": 41135.9,
+          "cpuUs": 38151.75,
+          "bytes": 13136674
+        },
+        "reuse": {
+          "elapsedUs": 45120.5,
+          "cpuUs": 39562.75,
+          "bytes": 12845082
+        }
+      }
+    },
+    "disposableProbe": {
+      "one": {
+        "previous": {
+          "eligible": 1,
+          "responses": 8,
+          "live": 9985536,
+          "allocated": 1224552,
+          "ms": 7.0632
+        },
+        "client": {
+          "eligible": 1,
+          "responses": 8,
+          "live": 10012480,
+          "allocated": 1250416,
+          "ms": 7.5181
+        },
+        "reuse": {
+          "eligible": 1,
+          "responses": 8,
+          "live": 9985392,
+          "allocated": 1224656,
+          "ms": 7.8191
+        }
+      },
+      "many": {
+        "previous": {
+          "eligible": 7,
+          "responses": 9,
+          "live": 8793640,
+          "allocated": 5253056,
+          "ms": 25.5836
+        },
+        "client": {
+          "eligible": 7,
+          "responses": 9,
+          "live": 8789840,
+          "allocated": 5385232,
+          "ms": 35.8951
+        },
+        "reuse": {
+          "eligible": 7,
+          "responses": 9,
+          "live": 8799856,
+          "allocated": 5254032,
+          "ms": 30.3531
+        }
+      }
+    },
+    "independentFinal": {
+      "directedSchedules": 14,
+      "callsPerBuild": 151,
+      "builds": 5,
+      "nonemptyCostAccounts": 33,
+      "concurrentStates": 375,
+      "specialCases": "Cancelled calls, mixed cultures, per-account request bodies, overlapping first and second reads, disposal during a request, retries and syntax tree ownership. One blocking-clock probe timed out; the same inputs matched with a yielding scheduler and a separate three-version replay."
+    },
+    "integratedReleaseWindowsParityTestsOnMac": 60,
+    "initialFullSuiteOnMac": {
+      "passed": 4636,
+      "skipped": 50,
+      "note": "A VSTest filter was ignored by Microsoft.Testing.Platform, so the initial run selected the full suite. The final class check used the supported --filter-class option and selected 60 tests."
+    }
+  },
+  "limits": [
+    "Measurements were taken on an Apple Silicon Mac using .NET 10 and synthetic HTTP. The native Windows CI probe has its own result files.",
+    "At 512 rows the independent local timings depend on client lifetime and machine load. The four-reads-per-client run recorded less allocation but higher CPU than public; persistent-client wall time decreased. A new client on every call receives no reuse benefit."
+  ],
+  "formalHarness": {
+    ".": "INCONCLUSIVE",
+    "lifetime": "INCONCLUSIVE",
+    "lifetime/first-use": "INCONCLUSIVE"
+  },
+  "rawSHA256": {
+    "peer.json": "d436fa5a4cab10c1da6b8fdc663542f50cd30bb268fa5081e10a5a7f8e09c204",
+    "peer-jint.json": "68dea9ba8bf2330bb7f415e8077bac5bea731e87d02a5a89004a14327f14af9b",
+    "lifetime/peer.json": "083b8b534a3c600a1fa8792e33053bd35bbc4ded89cf9d023c99a2707dd7f169",
+    "lifetime/peer-jint.json": "6c3e08b95c1dd10d551bd3c0a9654723e56b5ea0172a9fe0f1b639272aacc9cf",
+    "lifetime/first-use/peer.json": "3eab03e9149916cd35640ad3ece247a46c9b73c178efbb4db7b69ca66069d067",
+    "lifetime/first-use/persistent.json": "8d21e7669aa404f7c65aa093913846b77466c35768ad0c1893a3b28911da9853",
+    "lifetime/first-use/batched.json": "dd056fc34dabc3b3802a4f10187c7e92d574a934b514f1a416a40c5390938320",
+    "lifetime/first-use/retention.json": "c1bef7ec3aec6e4bcb3c95a167e8ceefad7bd0360f2b7c210d472461a04d1ba0",
+    "lifetime/first-use/integrated-xunit.log": "2243cecf145c67f255a8317f8de3316ec3064ab7869ce9e2a8688ebd7881dda8",
+    "lifetime/first-use/gate.json": "c99a5dfe249ef44f9f87b6b113f37922ab2718d8c12d86a23f752eda1d417ddf"
+  }
+}
