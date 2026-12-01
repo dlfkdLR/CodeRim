@@ -2,7 +2,7 @@
   "integrated": "c377e7c3",
   "source": "9ff525d0",
   "public": "v2.1.41",
-  "entry": "ProviderConnections \u2192 HttpProviders.FetchAsync \u2192 GET /v1/user/subscription with the configured xi-api-key. Local tests supply a synthetic HTTP handler.",
+  "entry": "ProviderConnections → HttpProviders.FetchAsync → GET /v1/user/subscription with the configured xi-api-key. Local tests supply a synthetic HTTP handler.",
   "referenceSchema": "https://elevenlabs.io/docs/api-reference/user/subscription/get",
   "rust": "Fixed-size credit projection for plain integer counts, positive limits and optional seconds. Extra invoice metadata is bounded to the managed JSON depth. Unsupported inputs go to the original parser with the same bytes.",
   "localCasesPerRole": 2515,
@@ -126,5 +126,33 @@
   },
   "benchmarkUnits": "ns and allocated managed bytes per actual FetchAsync, medians from seven rounds on Apple Silicon .NET 10. The response handler is local; no live HTTP or account.",
   "peerObservation": "Ordinary subscription 4.53 to 3.11 microseconds. A decimal-number fallback that is valid in the public parser took 4.62 to 5.22 microseconds.",
-  "formalDecision": "INCONCLUSIVE"
+  "formalDecision": "INCONCLUSIVE",
+  "regressionTests": {
+    "commits": [
+      "4d267de4",
+      "7740b287"
+    ],
+    "project": "Windows/tests/CodeRim.Core.Tests",
+    "entryPoint": "HttpProviders.FetchAsync",
+    "casesPerConfiguration": 10,
+    "configurations": [
+      "v2.1.41 source",
+      "previous migration",
+      "candidate managed",
+      "candidate Rust",
+      "previous native library",
+      "missing native library"
+    ],
+    "fullProjectFilteredTests": {
+      "native": 10,
+      "managed": 10
+    },
+    "nativeAcceptedCases": 3,
+    "managedFallbackCases": 7,
+    "missingUsage": "Unavailable; no usage windows",
+    "execution": "Synthetic HTTP on .NET 10 on Apple Silicon macOS. Current Windows CI is measured independently.",
+    "independentReviewSHA256": "d5ebc09a4a9587f376eb4c567c28bc33a5f93d5771a7e7357e9a81781dac1b5b",
+    "formalDecision": "REJECT",
+    "formalReason": "Regression coverage modifies a frozen test file."
+  }
 }
