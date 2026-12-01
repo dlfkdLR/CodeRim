@@ -14,6 +14,7 @@ internal sealed partial class ProviderConnections
 
     private string? OwnedCredential(string id)
     {
+        if (id == "clinepass") return EffectiveSetting(vault, id, "CLINE_API_KEY");
         var keys = OwnedProviderAccess.CredentialKeys(id);
         if (keys.Count == 0) return null;
         if (id == "moonshot")
@@ -36,7 +37,7 @@ internal sealed partial class ProviderConnections
             // The released script reads its named setting, then the explicit
             // environment key. Neither blank values nor aliases mask that account.
             var named = EffectiveSetting(vault, id, primary);
-            if (named is not null || id == "clinepass") return named;
+            if (named is not null) return named;
             foreach (var alias in keys)
                 if (alias != primary && vault.Load("setting:" + id + ":" + alias)?.Trim() is { Length: > 0 } saved) return saved;
             if (vault.Load("provider:" + id)?.Trim() is { Length: > 0 } earlier) return earlier;
