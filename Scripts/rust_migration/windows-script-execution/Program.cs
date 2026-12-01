@@ -6,6 +6,12 @@ using System.Text;
 using System.Text.Json;
 using CodeRim.Core.Providers;
 
+if (args is ["--deepgram-cases"])
+{
+    await DeepgramCases.Run();
+    return;
+}
+
 if (args is ["--activity-cases"])
 {
     await ActivityCases.Run();

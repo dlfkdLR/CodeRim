@@ -60,6 +60,23 @@ with tempfile.TemporaryDirectory(prefix="coderim-script-execution-") as scratch:
         day = today()
         runs, cases, mixed = run_pair(day)
 
+    deepgram = {}
+    for role in ["public", "candidate", *(["previous", "new-host-old-library", "old-host-new-library"] if args.previous_library else [])]:
+        raw = subprocess.check_output(["dotnet", str(root / role / "Execution.dll"), "--deepgram-cases"],
+                                      text=True, timeout=120)
+        rows = [json.loads(line) for line in raw.splitlines()]
+        assert len(rows) == 12 and len({row["name"] for row in rows}) == len(rows)
+        readings = {row["name"]: row["digest"] for row in rows}
+        for row in rows:
+            path = "/v1/projects/project-one/usage/breakdown"
+            assert row["calls"] == (["/v1/projects", path, "/v1/projects/project-two/usage/breakdown"]
+                                    if row["name"] == "discovery" else [path]), (role, row["name"], row["calls"])
+        if role != "public":
+            assert readings == deepgram["public"]["readings"], (role, readings)
+        deepgram[role] = {"readings": readings, "warmMedians": {
+            row["name"]: {key: statistics.median(s[key] for s in row["samples"][3:])
+                          for key in ("elapsedUs", "allocated")} for row in rows if len(row["samples"]) > 3}}
+
 for release, candidate in zip(runs["public"], runs["candidate"], strict=True):
     for key in ["rows", "digest", "Visits"]:
         assert release[key] == candidate[key], (key, release["rows"], candidate["rows"])
@@ -67,4 +84,4 @@ for rows in runs.values():
     for row in rows:
         row["warmMedian"] = {key: statistics.median(x[key] for x in row["samples"][3:])
                              for key in ["elapsedUs", "allocated"]}
-args.output.write_text(json.dumps({"utcDay": day.isoformat(), "runs": runs, "activityCases": cases, "mixedVersions": mixed}, indent=2) + "\n", encoding="utf-8")
+args.output.write_text(json.dumps({"utcDay": day.isoformat(), "runs": runs, "activityCases": cases, "mixedVersions": mixed, "deepgram": deepgram}, indent=2) + "\n", encoding="utf-8")
