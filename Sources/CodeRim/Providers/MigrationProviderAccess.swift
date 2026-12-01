@@ -110,7 +110,7 @@ enum MigrationProviderAccess {
                 summary: "Set FIREWORKS_ACCOUNT_SLUG in Additional provider settings to read your 30-day spend.")
         case .codebuff:
             return ExtendedProviderCatalog.apiKeySettingsRoute(displayName: name,
-                summary: "Codebuff reports your credit balance and weekly rate limits.")
+                summary: "Codebuff reports your credit balance.")
         case .copilot:
             return .guided(.init(name: "GitHub", action: .inApp(.githubDevice),
                                  note: "Approve the code with GitHub to connect this account to CodeRim."))
