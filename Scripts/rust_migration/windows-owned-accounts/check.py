@@ -31,7 +31,8 @@ with tempfile.TemporaryDirectory(prefix='coderim-owned-account-qa-') as tmp:
     args.output.write_text(json.dumps(dict(rid=args.rid, **report), indent=2) + '\n', encoding='utf8')
     assert report['providers'] > 40 and report['missingSentRequests'] == 0
     assert report['historicalLabelPreserved']
-    assert report['officialDevice'] and report['vaultRestored'] and report['apiKey'] and report['httpRequests'] == 6
+    assert report['officialDevice'] and report['vaultRestored'] and report['apiKey'] and report['httpRequests'] == 7
+    assert report['clinePassFiveHourPercent'] == 34.125 and report['clinePassDisconnected']
     assert report['syntheticWeeklyPercent'] == 25 and report['syntheticDisconnected']
     assert report['veniceBalance'] == 'DIEM 2.63 / 8.00 epoch allocation' and report['veniceDisconnected']
     print(f"{args.rid}: {report['providers']} provider routes, device approval, DPAPI restore and explicit API key passed")

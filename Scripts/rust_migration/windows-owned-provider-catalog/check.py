@@ -42,8 +42,8 @@ with tempfile.TemporaryDirectory(prefix="coderim-owned-script-") as temp:
                     expected = result
                 assert result == expected, (label, side, pair)
         if label == "official":
-            assert len(expected["fields"]) == 11
-            assert sum(len(item["definition"]["Settings"]) for item in expected["fields"]) == 30
+            assert len(expected["fields"]) == 12
+            assert sum(len(item["definition"]["Settings"]) for item in expected["fields"]) == 31
         receipts[label] = {"samplesMs": times, "allocatedBytes": sizes,
                            "medianMs": {s: statistics.median(a) for s, a in times.items()},
                            "medianAllocatedBytes": {s: statistics.median(a) for s, a in sizes.items()},

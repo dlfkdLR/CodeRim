@@ -61,6 +61,9 @@ internal static partial class NativeSmoke
                     "https://api.synthetic.new/v2/quotas" when request.Method == HttpMethod.Get &&
                         request.Headers.Authorization?.Parameter == "fixture-quota-key" =>
                         """{"plan":"Fixture","weeklyTokenLimit":{"percentUsed":0.25,"windowDays":7,"resetsAt":1780000000.125}}""",
+                    "https://api.cline.bot/api/v1/users/me/plan/usage-limits" when request.Method == HttpMethod.Get &&
+                        request.Headers.Authorization?.Parameter == "fixture-clinepass-key" =>
+                        """{"success":true,"data":{"limits":[{"type":"five_hour","percentUsed":34.125,"resetsAt":"2030-06-05T18:24:36.125Z"}]}}""",
                     _ => throw new InvalidOperationException("Unexpected fixture transport.")
                 };
                 return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json) });
@@ -122,8 +125,20 @@ internal static partial class NativeSmoke
             if ((await connections.FetchAsync("synthetic", settings, CancellationToken.None)).State != ReadingState.NeedsAuth ||
                 connections.Scope("synthetic") is not null || requests.Count != 6)
                 throw new InvalidDataException("A removed Synthetic key still reached the fixture endpoint.");
+            const string clineSlot = "setting:clinepass:CLINE_API_KEY";
+            vault.Save(clineSlot, "fixture-clinepass-key");
+            var cline = await connections.FetchAsync("clinepass", settings, CancellationToken.None);
+            var limit = cline.Windows.SingleOrDefault();
+            if (connections.Scope("clinepass") is null || cline.State != ReadingState.Ready || cline.Plan != "API key"
+                || cline.Account?.Source != "api" || limit?.Id != "primary" || limit.UsedPercent != 34.125 || limit.DurationMinutes != 300
+                || limit.ResetsAt != new DateTimeOffset(2030, 6, 5, 18, 24, 36, 125, TimeSpan.Zero) || requests.Count != 7)
+                throw new InvalidDataException("The saved ClinePass key did not produce its five-hour limit.");
+            vault.Delete(clineSlot);
+            if ((await connections.FetchAsync("clinepass", settings, CancellationToken.None)).State != ReadingState.NeedsAuth ||
+                connections.Scope("clinepass") is not null || requests.Count != 7)
+                throw new InvalidDataException("A removed ClinePass key still reached the fixture endpoint.");
             return JsonSerializer.Serialize(new { providers = ProviderCatalog.All.Count,
-                historicalLabelPreserved = true, missingSentRequests = 0, officialDevice = signed.SignedIn, vaultRestored = true, apiKey = true, veniceBalance = selected.DisplayValue, veniceDisconnected = true, syntheticWeeklyPercent = weekly.UsedPercent, syntheticDisconnected = true, httpRequests = requests.Count });
+                historicalLabelPreserved = true, missingSentRequests = 0, officialDevice = signed.SignedIn, vaultRestored = true, apiKey = true, veniceBalance = selected.DisplayValue, veniceDisconnected = true, syntheticWeeklyPercent = weekly.UsedPercent, syntheticDisconnected = true, clinePassFiveHourPercent = limit.UsedPercent, clinePassDisconnected = true, httpRequests = requests.Count });
         }
         finally { Directory.Delete(root, recursive: true); }
     }
@@ -141,6 +156,20 @@ internal static partial class NativeSmoke
                     (title.Contains("Import", StringComparison.OrdinalIgnoreCase) || title.Contains("browser profile", StringComparison.OrdinalIgnoreCase))),
                 "An external credential action appeared in " + id + " Settings.");
         }
+        const string clineSlot = "setting:clinepass:CLINE_API_KEY";
+        vault.Save(clineSlot, "fixture-published-cline-key");
+        dashboard.Navigate("clinepass"); await Idle();
+        var clineKey = Descendants<PasswordBox>(dashboard).Single(field => AutomationProperties.GetName(field) == "Save credential");
+        var clineSave = Descendants<Button>(dashboard).Single(button => Equals(button.Content, "Save credential"));
+        Require(Descendants<TextBlock>(dashboard).Any(text => text.Text == "API key · CLINE_API_KEY"),
+            "ClinePass Settings did not display the published credential label.");
+        clineKey.Password = "fixture-replacement-cline-key";
+        Click(clineSave);
+        Require(new CredentialVault().Load(clineSlot) == "fixture-replacement-cline-key" && vault.Load("provider:clinepass") is null,
+            "The ClinePass Settings replacement was not visible in the published slot.");
+        dashboard.Navigate("general"); await Idle(); dashboard.Navigate("clinepass"); await Idle();
+        Click(Descendants<Button>(dashboard).Single(button => Equals(button.Content, "Remove saved value")));
+        Require(new CredentialVault().Load(clineSlot) is null, "The published ClinePass key survived removal in Settings.");
         dashboard.Navigate("openrouter"); await Idle();
         string[] scriptFields = ["Management API key", "API URL", "HTTP referer", "Client title"];
         var labels = Descendants<TextBlock>(dashboard).Select(text => text.Text).ToHashSet(StringComparer.Ordinal);
@@ -201,7 +230,7 @@ internal static partial class NativeSmoke
         await Reopen(saved: false);
         File.WriteAllText(Path.Combine(directory, "windows-owned-connection-settings.json"), JsonSerializer.Serialize(new
         {
-            openRouterFields = scriptFields, blankRejected = true, previousKeyPreserved = true, failedReplacementPreservesDraft = true,
+            openRouterFields = scriptFields, clinePassReleasedKeyReplacedAndRemoved = true, blankRejected = true, previousKeyPreserved = true, failedReplacementPreservesDraft = true,
             failedRemovalPreservesState = true, replacedKeyReopened = true, removedKeyReopened = true,
             abandonedDraftPreservedKey = true, savedSettingsReopened = true, removedSettingsReopened = true
         }));

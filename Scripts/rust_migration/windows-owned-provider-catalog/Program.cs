@@ -5,7 +5,7 @@ using System.Text.Json;
 using CodeRim.Core.Domain;
 using CodeRim.Core.Providers;
 
-string[] approved = ["xai", "sub2api", "venice", "openai", "crof", "clawrouter", "deepgram", "synthetic", "glm", "openrouter", "poe"];
+string[] approved = ["xai", "sub2api", "venice", "openai", "crof", "clawrouter", "clinepass", "deepgram", "synthetic", "glm", "openrouter", "poe"];
 static void VerifyCatalogIsLazy()
 {
 #if RUST_CATALOG
