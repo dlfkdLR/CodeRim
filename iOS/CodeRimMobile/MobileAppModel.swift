@@ -425,6 +425,18 @@ final class MobileAppModel: ObservableObject {
     private static let deviceReselectionMessage = "The device list changed. Select the device again to disconnect it."
     private static let ambiguousDeviceMessage = "Two computers share a saved ID. Update the relay before disconnecting either one."
 
+    private static let legacyAddressMessage = "Update the relay before disconnecting this computer."
+
+    private func legacyDevicePath(_ id: String, endpoint: URL) -> String? {
+        // The public Worker looks up the literal URL pathname. Only issue its
+        // old command when the HTTP path names exactly this one stored ID.
+        guard !id.isEmpty, id != ".", id != "..",
+              !id.contains("/"), !id.contains("\\"), !id.contains("%") else { return nil }
+        let path = "/v1/devices/" + id
+        let url = endpoint.appendingPathComponent(String(path.dropFirst()))
+        return url.path(percentEncoded: true).utf8.elementsEqual(path.utf8) ? path : nil
+    }
+
     private func matchesLegacySelection(_ selected: MobileDevice) -> Bool {
         let matches = devices.filter { $0.id.utf8.elementsEqual(selected.id.utf8) }
         return matches.count == 1 && matches[0].removalVersion == nil
@@ -453,11 +465,17 @@ final class MobileAppModel: ObservableObject {
                 let fresh = await refreshSnapshot()
                 guard generation == loginGeneration, refreshError == nil else { return }
                 guard fresh, wasUnique, matchesLegacySelection(device) else { showReselection(for: device.id); return }
-                let _: MobileOK = try await client.send("DELETE", "/v1/devices/" + device.id,
+                guard let path = legacyDevicePath(device.id, endpoint: client.endpoint) else {
+                    errorMessage = Self.legacyAddressMessage
+                    return
+                }
+                let _: MobileOK = try await client.send("DELETE", path,
                                                         token: credential.token, body: MobileEmpty())
             }
             guard generation == loginGeneration else { return }
-            if errorMessage == Self.deviceReselectionMessage || errorMessage == Self.ambiguousDeviceMessage { errorMessage = nil }
+            if [Self.deviceReselectionMessage, Self.ambiguousDeviceMessage, Self.legacyAddressMessage].contains(errorMessage ?? "") {
+                errorMessage = nil
+            }
             await refresh()
         } catch MobileRelayError.rejected(let status) where status == 409 || status == 404 {
             guard generation == loginGeneration else { return }
