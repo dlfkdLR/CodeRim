@@ -75,14 +75,15 @@ internal sealed partial class DashboardWindow
     {
         var slot = "provider:" + id;
         try { if (vault.Version(slot) is null) return; }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or CryptographicException)
+        catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or CryptographicException)
         {
             body.Children.Add(Ui.Text("Could not check the previously saved key.", 11));
             return;
         }
-        body.Children.Add(Ui.Text("An earlier migration saved a separate API key. It can be used when the named API key is empty.", 12));
+        var controls = new StackPanel();
+        controls.Children.Add(Ui.Text("An earlier migration saved a separate API key. It can be used when the named API key is empty.", 12));
         var feedback = Ui.Text("", 11);
-        body.Children.Add(Ui.Button("Remove earlier API key", () =>
+        controls.Children.Add(Ui.Button("Remove earlier API key", () =>
         {
             try { vault.Delete(slot); }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException or CryptographicException)
@@ -91,10 +92,12 @@ internal sealed partial class DashboardWindow
                 return;
             }
             store.InvalidateAccount(id);
-            Navigate(id);
+            controls.Children.Clear();
+            controls.Visibility = Visibility.Collapsed;
             _ = store.RefreshProviderAsync(id);
         }));
-        body.Children.Add(feedback);
+        controls.Children.Add(feedback);
+        body.Children.Add(controls);
     }
 
     private void AddOwnedOllamaKey(string key)
