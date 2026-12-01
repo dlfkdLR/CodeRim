@@ -14,8 +14,20 @@ internal sealed partial class DashboardWindow
 {
     private void AddOwnedConnection(string id)
     {
-        var plan = ConnectionPlan(id);
-        body.Children.Add(Ui.Text(plan.Note, 12));
+        var credentials = OwnedProviderAccess.CredentialKeys(id);
+        ScriptDefinition? script = null;
+        if ((credentials.Count != 0 || OwnedProviderAccess.HasLocalEndpoint(id))
+            && ScriptProviders.TryGetOwnedDefinition(id, out script) && script.PrimaryCredential(credentials) is { } primary)
+        {
+            // The released form uses the plugin's order, titles and named keys.
+            // GLM's former connection hint described an external login source.
+            if (id == "glm") body.Children.Add(Ui.Text(ConnectionPlan(id).Note, 12));
+            AddScriptConnectionFields(id, script.Settings.Where(field => OwnedProviderAccess.IsConnectionSetting(field.Key)
+                && (field.Key == primary || !credentials.Contains(field.Key, StringComparer.Ordinal))));
+            if (id != "clinepass") AddEarlierScriptKey(id);
+            return;
+        }
+        body.Children.Add(Ui.Text(ConnectionPlan(id).Note, 12));
         if (id == "gemini")
         {
             body.Children.Add(Ui.Text("Google OAuth client ID", 12));
@@ -24,14 +36,9 @@ internal sealed partial class DashboardWindow
             AddSecretField("setting:gemini:ANTIGRAVITY_OAUTH_CLIENT_SECRET", id, "Save OAuth client secret");
             return;
         }
-        var credentials = OwnedProviderAccess.CredentialKeys(id);
         if (credentials.Count == 0 && !OwnedProviderAccess.HasLocalEndpoint(id)) return;
-        ScriptProviders.TryGetOwnedDefinition(id, out var script);
-        // v2.1.41 edits a named script setting. Preserve that key across
-        // upgrades and rollback, along with separately stored auxiliary keys.
-        var scriptKey = script?.PrimaryCredential(credentials);
         if (credentials.Count != 0 && id != "clinepass") AddKeyLink(id);
-        if (credentials.Count != 0 && scriptKey is null)
+        if (credentials.Count != 0)
         {
             var key = id switch
             {
@@ -48,7 +55,7 @@ internal sealed partial class DashboardWindow
             fields = fields.Concat(script.Settings.Select(x => (x.Key, x.Title, x.Type)));
         foreach (var field in fields.DistinctBy(x => x.Key))
         {
-            if (!OwnedProviderAccess.IsConnectionSetting(field.Key) || (field.Key != scriptKey && credentials.Contains(field.Key, StringComparer.Ordinal))) continue;
+            if (!OwnedProviderAccess.IsConnectionSetting(field.Key) || credentials.Contains(field.Key, StringComparer.Ordinal)) continue;
             string key = "setting:" + id + ":" + field.Key;
             if (field.Key is "MOONSHOT_REGION" or "MINIMAX_REGION")
             {
@@ -62,12 +69,10 @@ internal sealed partial class DashboardWindow
                         "Could not save the region.")));
                 continue;
             }
-            body.Children.Add(Ui.Text(field.Key == scriptKey ? field.Title + " · " + field.Key : field.Title, 12));
+            body.Children.Add(Ui.Text(field.Title, 12));
             if (field.Type == "secure") AddSecretField(key, id, "Save credential");
             else AddSettingField(key, id);
         }
-        // ClinePass never used a generic key in a published or shared migration build.
-        if (scriptKey is not null && id != "clinepass") AddEarlierScriptKey(id);
     }
 
     private void AddEarlierScriptKey(string id)

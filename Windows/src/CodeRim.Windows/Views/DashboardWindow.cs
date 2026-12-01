@@ -601,6 +601,16 @@ internal sealed partial class DashboardWindow : Window
                 child.Margin = new Thickness(18, child.Margin.Top, 18, child.Margin.Bottom);
         UpdateProviderControlStates();
     }
+    private void AddScriptConnectionFields(string id, IEnumerable<ProviderSetting> fields)
+    {
+        foreach (var field in fields)
+        {
+            var vaultKey = "setting:" + id + ":" + field.Key;
+            body.Children.Add(Ui.Text(field.Title + " · " + field.Key, 12));
+            if (field.Type == "secure") AddSecretField(vaultKey, id, "Save credential"); else AddSettingField(vaultKey, id);
+        }
+    }
+
     private void AddLegacyConnection(string id)
     {
         if (id == "copilot") body.Children.Add(Ui.Text("Uses your GitHub CLI sign-in when there is one. Otherwise choose Sign in to GitHub — CodeRim shows a code to approve on github.com — or paste an access token below.", 12));
@@ -609,12 +619,7 @@ internal sealed partial class DashboardWindow : Window
         if (id == "jetbrains") body.Children.Add(Ui.Text("Reads the latest AI Assistant quota from your JetBrains IDE settings. Enable AI Assistant and refresh its usage in the IDE."));
         else if (ScriptProviders.Catalog.TryGetValue(id, out var script))
         {
-            foreach (var field in script.Settings)
-            {
-                var vaultKey = "setting:" + id + ":" + field.Key;
-                body.Children.Add(Ui.Text(field.Title + " · " + field.Key, 12));
-                if (field.Type == "secure") AddSecretField(vaultKey, id, "Save credential"); else AddSettingField(vaultKey, id);
-            }
+            AddScriptConnectionFields(id, script.Settings);
             if (script.CookieDomains.Length > 0)
             {
                 body.Children.Add(Ui.Text("Cookie header for " + string.Join(", ", script.CookieDomains), 12));
