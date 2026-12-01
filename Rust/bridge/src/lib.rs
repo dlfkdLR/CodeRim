@@ -197,6 +197,8 @@ mod windows_companion;
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
 mod windows_cost_activity;
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
+mod windows_crof_quota;
+#[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
 mod windows_entity_groups;
 #[cfg(any(target_os = "windows", target_os = "macos"))]
 mod windows_event_reader;

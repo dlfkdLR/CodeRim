@@ -82,7 +82,7 @@ pub(super) fn ascii_number(text: &str) -> Result<Option<f64>, ()> {
 
 // ECMAScript toFixed rounds the magnitude of the precise binary64 value,
 // breaking ties upward. Ordinary Rust formatting uses ties-to-even.
-fn fixed(number: f64) -> Option<String> {
+pub(super) fn fixed(number: f64) -> Option<String> {
     let magnitude = number.abs();
     if magnitude >= 1e21 {
         return None;

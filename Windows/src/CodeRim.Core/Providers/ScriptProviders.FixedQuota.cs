@@ -14,6 +14,8 @@ public sealed partial class ScriptProviders
     private sealed record FixedQuota(string Key, string Endpoint, Lazy<bool> SourceMatches);
     private static readonly Lazy<bool> PinnedQuotaPrelude = new(() =>
         SourceMatches("provider-plugin-prelude", "CF7EA68EE1BB0EB6C3423D455F15331C1FF04426B81E19C9EE74DD3A1E2E299D"));
+    private static readonly FixedQuota CrofQuota = new("CROF_API_KEY", "https://crof.ai/usage_api/",
+        new(() => SourceMatches("crof", "B6F2651716D467ECD6C4C0C49D4B198E039DD4C53DBF8DCBC9100B54AA59532B")));
     private static readonly FixedQuota VeniceBalance = new("VENICE_API_KEY", "https://api.venice.ai/api/v1/billing/balance",
         new(() => SourceMatches("venice", "3B1550023CC5785A8056C0CC142540B0E66D0E619C24B2D88228FB3B2DD05A54")));
     private static readonly FixedQuota SyntheticQuota = new("SYNTHETIC_API_KEY", "https://api.synthetic.new/v2/quotas",
@@ -21,7 +23,7 @@ public sealed partial class ScriptProviders
 
     private static FixedQuota? PinnedQuota(string id)
     {
-        var quota = id switch { "venice" => VeniceBalance, "synthetic" => SyntheticQuota, _ => null };
+        var quota = id switch { "venice" => VeniceBalance, "synthetic" => SyntheticQuota, "crof" => CrofQuota, _ => null };
         return quota is not null && quota.SourceMatches.Value && PinnedQuotaPrelude.Value ? quota : null;
     }
 
@@ -79,6 +81,13 @@ public sealed partial class ScriptProviders
                 return new(definition.Id, ReadingState.Ready,
                     [new("primary", "Primary", percent, DurationMinutes: 0, DisplayValue: description)],
                     DateTimeOffset.Now, Account: new(null, "api"));
+        }
+        else if (quota == CrofQuota)
+        {
+            using var snapshot = RustCrofQuota.Project(body);
+            if (snapshot is not null)
+                return MapProjection(definition.Id, snapshot.RootElement, definition,
+                    marker => marker.ValueKind == JsonValueKind.True ? NextReset("America/Chicago", 0).ToUniversalTime() : null);
         }
         else
         {
