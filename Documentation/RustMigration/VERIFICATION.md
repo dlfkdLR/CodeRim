@@ -14,7 +14,7 @@
 
 Windows에서는 공개판과 후보가 사용량 1,536건을 같은 화면에 표시했다. 30일 구간에서 막대를 선택한 뒤 창의 326,274픽셀을 비교해 x64와 ARM64 모두 차이가 없었다. x64는 실제 데스크톱에서도 일치했고 ARM64는 합성된 앱 창에서 확인했다. iPhone의 공급자 선택은 시뮬레이터 화면과 Relay에 저장한 요청 본문을 확인했다. [Windows 차트 화면 비교](verification/2026-11-30/windows-activity-period-buckets-native.json) · [Windows 사용량 복원·쓰기](verification/2026-11-30/windows-event-upsert-local.json) · [iPhone 공급자 선택](verification/2026-11-30/ios-preference-upload.json)
 
-Windows SQLite의 읽기 경로를 Apple Silicon에서 .NET과 SQLite로 비교했다. 공개판·직전판·후보 각각에서 복원 상태 816개, 반환 이벤트 63,101개, 오류 151건이 일치했다. Mac에서 iPhone으로 전송할 공급자 보고서는 세 시간대의 독립 검사에서 값과 표시 순서가 일치했고, 동률 세션의 순서는 공개판에서도 실행에 따라 달랐다. [Windows 읽기·롤백](verification/2026-12-01/windows-stored-event-read.json) · [Windows CLI의 큰 공급자 스냅샷](verification/2026-12-01/windows-cli-provider-stream.json) · [iPhone 보고서 전송·재시도](verification/2026-12-01/macos-mobile-provider-report.json)
+Windows SQLite의 읽기 경로를 Apple Silicon에서 .NET과 SQLite로 비교했다. 공개판·직전판·후보 각각에서 복원 상태 816개, 반환 이벤트 63,101개, 오류 151건이 일치했다. 이어 Windows x64와 ARM64의 네이티브 CI에서 복원 사례 71개씩을 실행해 두 아키텍처의 결과 해시가 모두 일치했다. Mac에서 iPhone으로 전송할 공급자 보고서는 세 시간대의 독립 검사에서 값과 표시 순서가 일치했고, 동률 세션의 순서는 공개판에서도 실행에 따라 달랐다. [Windows 읽기·롤백](verification/2026-12-01/windows-stored-event-read.json) · [Windows CLI의 큰 공급자 스냅샷](verification/2026-12-01/windows-cli-provider-stream.json) · [iPhone 보고서 전송·재시도](verification/2026-12-01/macos-mobile-provider-report.json)
 
 제품 소스의 물리적 줄 수는 `f0fc3120`에서 136,626줄이다. Rust는 32,866줄(24.055%), Swift는 50,156줄, C#은 47,531줄이다. 같은 범위에서 공개판은 총 88,673줄이었다. 이 집계에는 소스 내 테스트와 주석·빈 줄이 포함된다. 기능별 전환과 검증은 위 표의 실행 결과로 추적한다. [집계 범위와 버전별 수치](verification/2026-11-26/production-source-lines.json)
 

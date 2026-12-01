@@ -300,7 +300,28 @@
     ]
   },
   "limitations": [
-    "These independent runs used a local Mac. The Windows x64/ARM64 native ABI, native Windows file locking and installed MSI for this exact migration unit require separate evidence.",
+    "The 816-state corpus and concurrent reader/rollback probes used the local Mac. Native Windows CI ran the retained database cases. The installer jobs do not repeat the full synthetic corruption corpus inside an installed desktop.",
     "The review exercised synthetic invalid database contents and competing WAL writers. It did not simulate process power loss or SQLite allocation exhaustion."
-  ]
+  ],
+  "windowsNativeCI": {
+    "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/46541882604",
+    "revision": "ea0035d07ded7b27b1d6f20578c485afbfebae9f",
+    "artifacts": {
+      "ARM64": {
+        "os": "Windows",
+        "sha256": "b383f98ee104147b129152d282c275296545baf960f39c7b4421022bfcd2f2e1",
+        "bridgeSha256": "c995fecf54c1cb4bed110221c9d8e01d54d4b3ea8b9cafb862860087a34602bc",
+        "restoredReadStates": 71,
+        "storedResultSha256": "08707bc4ce366ed27098fdb118c543dc9591ca71bec63f2c5fa89d3abd2f4708"
+      },
+      "AMD64": {
+        "os": "Windows",
+        "sha256": "b9412de69b7bc242ea7b20ce9627810b113e19cc637ce420d3956d8b57361c31",
+        "bridgeSha256": "3017c25336379d3f2b6a4166701cea68511bb4c6de3692316289c54a9743444b",
+        "restoredReadStates": 71,
+        "storedResultSha256": "08707bc4ce366ed27098fdb118c543dc9591ca71bec63f2c5fa89d3abd2f4708"
+      }
+    },
+    "jobs": "Both native Windows event-save steps passed and both MSI installation jobs passed. The Windows Server 2025 x64 general job passed. The Windows 11 ARM64 general job failed its separate native tray keyboard/icon and popup step. Both Intel and ARM64 macOS general jobs passed."
+  }
 }
