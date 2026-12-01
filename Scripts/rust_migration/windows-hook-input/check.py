@@ -210,8 +210,9 @@ def split_input(exe, parts, env, timeout=12, *, command="claude-session-start", 
                         break
                     if not consumed():
                         break
-                    if fragment == 1 and first_consumed is not None:
+                    if part and first_consumed is not None:
                         first_consumed(child)
+                        first_consumed = None
                 writer.close()
                 output, error = child.communicate(timeout=timeout)
                 if expired.is_set():
