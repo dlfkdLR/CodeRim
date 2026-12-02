@@ -64,8 +64,31 @@ final class ProviderSearchMeasurement: XCTestCase {
     XCTAssertTrue(codex.isEnabled)
     XCTAssertTrue(codex.isSelected)
     XCTAssertFalse(claude.isSelected)
+    let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+      claude.exists && claude.isEnabled && claude.isHittable
+    }, object: nil)
+    func attachState(_ name: String) {
+      let tree = XCTAttachment(string: app.debugDescription)
+      tree.name = name + "-tree"
+      tree.lifetime = .keepAlways
+      add(tree)
+      let screen = XCTAttachment(screenshot: app.screenshot())
+      screen.name = name + "-screen"
+      screen.lifetime = .keepAlways
+      add(screen)
+    }
+    guard XCTWaiter.wait(for: [ready], timeout: 5) == .completed else {
+      attachState("provider-target-unavailable")
+      XCTFail("Claude did not become an enabled, hittable provider")
+      return
+    }
+    attachState("before-provider-selection")
     claude.tap()
-    XCTAssertTrue(showing.waitForExistence(timeout: 5))
+    guard showing.waitForExistence(timeout: 5) else {
+      attachState("provider-selection-did-not-dismiss")
+      XCTFail("The picker did not return to Settings after one tap on Claude")
+      return
+    }
     showing.tap()
     XCTAssertTrue(claude.waitForExistence(timeout: 5))
     XCTAssertTrue(claude.isSelected)

@@ -90,21 +90,20 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Compare actual provider selection and search on the same iPhone Simulator
-        env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           rustup target add aarch64-apple-ios-sim
           phone=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for runtime,group in json.load(sys.stdin)["devices"].items() if "iOS" in runtime for d in group if d["name"].startswith("iPhone")))')
-          args=()
-          if [[ -n "$BASE" ]] && git cat-file -e "${BASE}:iOS/CodeRimMobile/MobileProviderSelection.swift" 2>/dev/null; then
-            args+=(--previous "$BASE")
-          fi
-          python3 Scripts/rust_migration/mobile-provider-search/check-simulator.py --device "$phone" --out "$RUNNER_TEMP/provider-search" --optimized "${args[@]}"
+          xcrun simctl bootstatus "$phone" -b
+          trap 'xcrun simctl status_bar "$phone" clear' EXIT
+          xcrun simctl status_bar "$phone" override --time '9:41'
+          python3 Scripts/rust_migration/mobile-provider-search/check-simulator.py --device "$phone" \
+            --out "$RUNNER_TEMP/provider-search" --optimized
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: ${{ !cancelled() }}
         with:
           name: iphone-provider-search-comparison
           path: |
+            ${{ runner.temp }}/provider-search/source-revisions.json
             ${{ runner.temp }}/provider-search/*-metrics.json
             ${{ runner.temp }}/provider-search/*-tests.json
             ${{ runner.temp }}/provider-search/*.log

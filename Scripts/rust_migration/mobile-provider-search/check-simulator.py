@@ -5,10 +5,12 @@ import json
 import math
 from pathlib import Path
 import subprocess
+import sys
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 PREVIOUS = "e2b2d4ac"
+BRIDGE_CONTROL = "68adbbaede03385ca2e2953b671199ee60fbd1cd"
 
 
 def stage(revision, destination):
@@ -40,6 +42,7 @@ def record_results(result, directory, run, device):
         return json.loads(payload)
 
     nodes = list(export("tests")["testNodes"])
+    performance = export("metrics")
     cases = {}
     while nodes:
         node = nodes.pop()
@@ -53,7 +56,7 @@ def record_results(result, directory, run, device):
 
     metrics = {
         metric["identifier"]: metric["measurements"]
-        for case in export("metrics") if case["testIdentifier"] == search
+        for case in performance if case["testIdentifier"] == search
         for sample in case["testRuns"] if sample["device"]["deviceId"] == device
         for metric in sample["metrics"]
     }
@@ -68,22 +71,29 @@ def main():
     parser.add_argument("--device", required=True, help="Available iPhone Simulator UDID")
     parser.add_argument("--out", type=Path, required=True, help="New directory for source and results")
     parser.add_argument("--candidate", default="HEAD")
-    parser.add_argument("--previous", default=PREVIOUS, help="Previous implementation to compare on the same device")
+    parser.add_argument("--previous", help="Override the previous implementation (optimized runs use the pinned Rust search bridge)")
     parser.add_argument("--optimized", action="store_true",
                         help="Measure Release code with the synthetic debug fixture, in reversed pairs")
     args = parser.parse_args()
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
-    builds = {"previous": args.previous, "candidate": args.candidate, "published": "v2.1.41"}
+    previous = args.previous or (BRIDGE_CONTROL if args.optimized else PREVIOUS)
+    builds = {"previous": previous, "candidate": args.candidate, "published": "v2.1.41"}
     order = ["candidate", "previous", "previous", "candidate"] if args.optimized else list(builds)
+    revisions = {label: subprocess.check_output(
+        ["git", "rev-parse", "--verify", builds[label] + "^{commit}"], cwd=ROOT, text=True
+    ).strip() for label in dict.fromkeys(order)}
+    (out / "source-revisions.json").write_text(json.dumps(revisions, indent=2) + "\n")
+    completed_builds = set()
     for index, label in enumerate(order, 1):
         destination = out / label
         if not destination.exists():
-            stage(builds[label], destination)
+            stage(revisions[label], destination)
         run = f"{index}-{label}"
         result = out / (run + ".xcresult")
+        action = "test-without-building" if label in completed_builds else "test"
         command = [
-            "xcodebuild", "test", "-project", "iOS/CodeRimMobile.xcodeproj", "-scheme", "CodeRimMobile",
+            "xcodebuild", action, "-project", "iOS/CodeRimMobile.xcodeproj", "-scheme", "CodeRimMobile",
             "-destination", "platform=iOS Simulator,id=" + args.device, "-parallel-testing-enabled", "NO",
             "-derivedDataPath", out / (label + "-build"), "-resultBundlePath", result,
             "-only-testing:CodeRimMobileUITests/ProviderSearchMeasurement",
@@ -94,8 +104,14 @@ def main():
             command.extend(["-configuration", "Release", "SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) DEBUG",
                             "ENABLE_TESTABILITY=YES", "ARCHS=arm64", "ONLY_ACTIVE_ARCH=YES"])
         with (out / (run + ".log")).open("w") as log:
-            subprocess.run(command, cwd=destination, stdout=log, stderr=subprocess.STDOUT, check=True)
+            process = subprocess.run(command, cwd=destination, stdout=log, stderr=subprocess.STDOUT)
+        if process.returncode:
+            print(f"{run}: xcodebuild exited with {process.returncode}, see {run}.log", file=sys.stderr)
+            if not (result / "Info.plist").is_file():
+                process.check_returncode()
         record_results(result, out, run, args.device)
+        process.check_returncode()
+        completed_builds.add(label)
 
 
 if __name__ == "__main__":
