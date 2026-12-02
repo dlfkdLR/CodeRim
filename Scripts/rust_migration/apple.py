@@ -2,6 +2,7 @@
 """Check the macOS host boundary or build an isolated universal migration candidate."""
 import argparse
 import ctypes
+from concurrent.futures import ThreadPoolExecutor
 import errno
 import hashlib
 import json
@@ -169,9 +170,9 @@ def compare_usage_fixtures(work, archive):
         print(f"{suite}: {len(json.loads(outputs[0]))} records matched including timestamp bits.")
 
 
-def compare_usage(work, archive):
+def compare_usage(work, archive, parallel=False):
     compare_usage_fixtures(work, archive)
-    for suite in (
+    suites = (
         "pricing-contract", "cost-display", "claude-parser-contract", "analytics-chart-contract",
         "settings-session-rank", "notch-card-contract", "opencode-activity-contract",
         "line-breaks-contract", "activity-distribution", "quota-window", "transcript-contract",
@@ -179,9 +180,27 @@ def compare_usage(work, archive):
         "log-timestamp", "provider-order", "provider-refresh-order", "copilot-quota", "ollama-quota",
         "ollama-local", "app-server-response", "glyph-render", "activity-fields", "notch-viewport",
         "desktop-mobile-order", "companion-export",
-    ):
+    )
+
+    def compare(suite):
         subprocess.run(["python3", Path(__file__).parent / suite / "check.py",
                         "--archive", archive], check=True)
+
+    if parallel:
+        # These fixture drivers use private temporary directories and do not share
+        # a window, preferences, or a timed performance comparison. All new
+        # drivers remain serial until their process and filesystem use is checked.
+        independent = {
+            "pricing-contract", "cost-display", "claude-parser-contract", "line-breaks-contract",
+            "quota-window", "threshold-contract", "analytics-calendar", "log-timestamp",
+            "copilot-quota", "ollama-quota", "activity-fields",
+        }
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            for _ in pool.map(compare, (suite for suite in suites if suite in independent)):
+                pass
+        suites = [suite for suite in suites if suite not in independent]
+    for suite in suites:
+        compare(suite)
 
     widget = build_library(package="coderim-widget")
     subprocess.run(["python3", Path(__file__).parent / "widget-contract/check.py", "--archive", widget], check=True)
@@ -214,10 +233,10 @@ def compare_storage(work, archive):
     subprocess.run(["python3", Path(__file__).parent / "companion-providers/check.py", "--archive", archive], env=environment, check=True)
 
 
-def compare_hosts(work, suite="all"):
+def compare_hosts(work, suite="all", parallel_usage=False):
     archive = build_library()
     if suite in ("all", "usage"):
-        compare_usage(work, archive)
+        compare_usage(work, archive, parallel_usage)
     if suite in ("all", "storage"):
         compare_storage(work, archive)
 
@@ -322,6 +341,8 @@ def main():
     sub = parser.add_subparsers(dest="action", required=True)
     check = sub.add_parser("check")
     check.add_argument("--suite", choices=("all", "usage", "storage"), default="all")
+    check.add_argument("--parallel-usage", action="store_true",
+                       help="Run at most two isolated usage fixture drivers concurrently")
     sub.add_parser("test", help="run the Swift package and CLI tests with Rust accounting")
     artifacts = sub.add_parser("prepare-bundle", help="build missing Universal 2 Rust inputs for the package builder")
     artifacts.add_argument("directory", type=Path, help="existing staging directory for the archives and CLI")
@@ -356,7 +377,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="coderim-accounting-") as temporary:
         work = Path(temporary)
         if args.action == "check":
-            compare_hosts(work, args.suite)
+            compare_hosts(work, args.suite, args.parallel_usage)
         elif args.action == "test":
             test_product()
         else:

@@ -286,7 +286,7 @@ jobs:
           git fetch --depth=1 --no-tags origin 50d0ec2627098bc7142775bfbc325a4026bf55f3
           test "$(git rev-parse FETCH_HEAD)" = 50d0ec2627098bc7142775bfbc325a4026bf55f3
           test "$(git rev-parse 'refs/tags/v2.1.41^{commit}')" = 14c332b30fd35cd266b40a4f9384b4b065b63707
-      - run: python3 Scripts/rust_migration/apple.py check --suite ${{ matrix.suite }}
+      - run: python3 Scripts/rust_migration/apple.py check --suite ${{ matrix.suite }} --parallel-usage
       - name: Compare released and resumed Codex imports on the native host
         if: matrix.suite == 'storage'
         run: |
