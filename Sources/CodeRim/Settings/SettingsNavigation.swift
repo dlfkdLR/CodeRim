@@ -1,12 +1,5 @@
+import Combine
 import SwiftUI
-#if CODERIM_RUST_ACCOUNTING
-import CCodeRimAccounting
-
-private final class SettingsSessionHandle {
-    let raw = cr_settings_navigation_create()!
-    deinit { cr_settings_navigation_free(raw) }
-}
-#endif
 
 /// Selection lives with the window controller so requests made before SwiftUI
 /// subscribes or while the window is closed are retained.
@@ -17,18 +10,13 @@ final class SettingsNavigation: ObservableObject {
         let providerDetailID: String?
     }
 
-    @Published private(set) var selection = Selection(category: .usage, providerDetailID: nil)
-    var category: SettingsCategory? { selection.category }
-    var providerDetailID: String? { selection.providerDetailID }
+    private lazy var routeWillChange = objectWillChange
+    private let route = CurrentValueSubject<Selection, Never>(Selection(category: .usage, providerDetailID: nil))
+    private var pendingSelection: Selection?
+    var selections: AnyPublisher<Selection, Never> { route.eraseToAnyPublisher() }
+    var category: SettingsCategory? { route.value.category }
+    var providerDetailID: String? { route.value.providerDetailID }
     @Published var columnVisibility: NavigationSplitViewVisibility = .all
-
-    enum WindowAction { case create, reattach, raise }
-
-    #if CODERIM_RUST_ACCOUNTING
-    private let session = SettingsSessionHandle()
-    // Matches the stable C category identifiers. Swift owns the localized presentation.
-    private static let categories: [SettingsCategory] = [.general, .usage, .providers, .notch, .advanced, .about]
-    #endif
 
     func select(_ pane: SettingsPane) {
         switch pane {
@@ -43,48 +31,29 @@ final class SettingsNavigation: ObservableObject {
     }
 
     private func update(category: SettingsCategory?, provider: String?) {
-        #if CODERIM_RUST_ACCOUNTING
-        let action = category == nil ? CR_SETTINGS_SET_DETAIL
-            : provider == nil ? CR_SETTINGS_SELECT_CATEGORY : CR_SETTINGS_SELECT_PROVIDER
-        let code = category.flatMap { Self.categories.firstIndex(of: $0) } ?? 0
-        var text = provider ?? ""
-        let selection = text.withUTF8 {
-            cr_settings_navigation_select(session.raw, UInt32(action), UInt32(code), $0.baseAddress,
-                                          $0.count, provider != nil)
+        let old = pendingSelection ?? route.value
+        let nextCategory = category ?? old.category
+        if nextCategory == old.category {
+            // Provider IDs are persisted identifiers. Preserve different UTF-8 spellings
+            // of canonically equivalent Swift strings, including a change from nil to "".
+            switch (old.providerDetailID, provider) {
+            case (nil, nil): return
+            case let (old?, new?) where old.utf8.elementsEqual(new.utf8): return
+            default: break
+            }
         }
-        guard selection.category_changed || selection.provider_changed else { return }
-        // Publish a complete route. Observers never see a new detail under the old section.
-        let detail: String?
-        if selection.provider_changed {
-            let bytes = UnsafeBufferPointer(start: selection.provider, count: selection.length)
-            detail = selection.has_provider ? String(decoding: bytes, as: UTF8.self) : nil
-        } else {
-            detail = providerDetailID
+        let next = Selection(category: nextCategory, providerDetailID: provider)
+        // A synchronous observer can request a new pane while SwiftUI is being invalidated.
+        // Deliver the last requested selection once, after all will-change observers return.
+        if pendingSelection != nil {
+            pendingSelection = next
+            return
         }
-        self.selection = Selection(category: Self.categories[Int(selection.category)], providerDetailID: detail)
-        #else
-        selection = Selection(category: category ?? self.category, providerDetailID: provider)
-        #endif
-    }
-
-    func prepareWindow(exists: Bool, hasContent: Bool) -> WindowAction {
-        if columnVisibility != .all { columnVisibility = .all }
-        #if CODERIM_RUST_ACCOUNTING
-        switch cr_settings_navigation_present(session.raw, hasContent) {
-        case UInt32(CR_SETTINGS_CREATE_WINDOW): return .create
-        case UInt32(CR_SETTINGS_REATTACH_CONTENT): return .reattach
-        default: return .raise
-        }
-        #else
-        if !exists { return .create }
-        return hasContent ? .raise : .reattach
-        #endif
-    }
-
-    func closedWindow() {
-        #if CODERIM_RUST_ACCOUNTING
-        cr_settings_navigation_close(session.raw)
-        #endif
+        pendingSelection = next
+        routeWillChange.send()
+        let selected = pendingSelection ?? next
+        pendingSelection = nil
+        route.send(selected)
     }
 }
 

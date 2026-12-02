@@ -28,22 +28,19 @@ final class SettingsWindowController: NSObject, NSWindowDelegate, NSToolbarDeleg
     }
 
     func present() {
-        let action = navigation.prepareWindow(exists: settingsWindow != nil,
-                                              hasContent: settingsWindow?.contentViewController != nil)
+        if navigation.columnVisibility != .all { navigation.columnVisibility = .all }
         let window: NSWindow
-        switch action {
-        case .create:
-            window = makeWindow(environment: environment ?? SettingsEnvironment())
-        case .reattach, .raise:
-            guard let existing = settingsWindow else { return }
+        if let existing = settingsWindow {
             window = existing
-            if action == .reattach, existing.contentViewController == nil, let settingsContentController {
-                let frame = window.frame
-                window.contentViewController = settingsContentController
+            if existing.contentViewController == nil, let settingsContentController {
+                let frame = existing.frame
+                existing.contentViewController = settingsContentController
                 NSLayoutConstraint.activate(viewportConstraints)
                 // AppKit can resize a window when assigning its content controller.
-                window.setFrame(frame, display: false)
+                existing.setFrame(frame, display: false)
             }
+        } else {
+            window = makeWindow(environment: environment ?? SettingsEnvironment())
         }
         // An accessory app is restricted from activating and compositing its
         // own windows, which is how "Settings…" can look like it did nothing.
@@ -62,7 +59,6 @@ final class SettingsWindowController: NSObject, NSWindowDelegate, NSToolbarDeleg
 
     func windowWillClose(_ notification: Notification) {
         if let window = notification.object as? NSWindow, window === settingsWindow {
-            navigation.closedWindow()
             // Retain the same SwiftUI hierarchy and its navigation state, but
             // disconnect the closed window's live layout/rendering surface.
             NSLayoutConstraint.deactivate(viewportConstraints)
@@ -92,7 +88,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate, NSToolbarDeleg
         toolbar.delegate = self
         toolbar.displayMode = .iconOnly
         window.toolbar = toolbar
-        navigation.$selection.map(\.category).removeDuplicates().sink { [weak window] category in
+        navigation.selections.map(\.category).removeDuplicates().sink { [weak window] category in
             window?.title = category?.title ?? "Settings"
         }.store(in: &navigationObservers)
         navigation.$columnVisibility.sink { [weak toolbar] visibility in

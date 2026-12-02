@@ -1,10 +1,49 @@
 import AppKit
+import Combine
 import SwiftUI
 import XCTest
 @testable import CodeRim
 
 @MainActor
 final class SettingsWindowControllerTests: XCTestCase {
+    func testSynchronousObserverCanRepeatAndRedirectPendingSelection() {
+        let navigation = SettingsNavigation()
+        var notifications = 0
+        var selections: [String?] = []
+        let changes = navigation.objectWillChange.sink {
+            notifications += 1
+            if notifications == 1 {
+                navigation.select(.provider(.codex))
+                navigation.setProviderDetail("redirected")
+            }
+        }
+        let routes = navigation.selections.dropFirst().sink {
+            selections.append($0.providerDetailID)
+        }
+        navigation.select(.provider(.codex))
+        XCTAssertEqual(notifications, 1)
+        XCTAssertEqual(selections, ["redirected"])
+        XCTAssertEqual(navigation.category, .providers)
+        XCTAssertEqual(navigation.providerDetailID, "redirected")
+        withExtendedLifetime((changes, routes)) {}
+    }
+
+    func testSelectedProviderPublishesOnlyChangesAndPreservesIdentifierBytes() {
+        let navigation = SettingsNavigation()
+        var observed: [Data?] = []
+        let observation = navigation.selections.dropFirst().sink {
+            observed.append($0.providerDetailID.map { Data($0.utf8) })
+        }
+        navigation.select(.category(.usage))
+        navigation.setProviderDetail("")
+        navigation.setProviderDetail("")
+        navigation.setProviderDetail("é")
+        navigation.setProviderDetail("e\u{301}")
+        navigation.select(.category(.usage))
+        XCTAssertEqual(observed, [Data(), Data("é".utf8), Data("e\u{301}".utf8), nil])
+        withExtendedLifetime(observation) {}
+    }
+
     func testSettingsUseTheFullSizeGlassWindowWithSidebarVisibleAndHidden() async throws {
         _ = NSApplication.shared
         let fixture = try SettingsWindowFixture()
