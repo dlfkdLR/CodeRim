@@ -133,6 +133,21 @@ def main():
         or observed != expected
     ):
         raise ValueError(f"Incomplete capture, missing {sorted(expected - observed)}")
+    if result.get("requiresFocusedWindow"):
+        for appearance in ("Light", "Dark"):
+            focus = {
+                role: json.loads((base / role / appearance / "focus.json").read_text())
+                for role in ("reference", "candidate")
+            }
+            panes = {pane for mode, pane in expected if mode == appearance}
+            for role, receipt in focus.items():
+                if receipt["afterOpen"] != "focused" or set(receipt["panes"]) != panes:
+                    raise ValueError(f"Incomplete foreground Settings opening for {role} {appearance}")
+            for pane in panes:
+                before = focus["reference"]["panes"][pane]["focus"]
+                after = focus["candidate"]["panes"][pane]["focus"]
+                if before not in ("retained", "restored") or before != after:
+                    raise ValueError(f"Different foreground state before capture for {appearance} {pane}")
     for entry in entries:
         light = entry["appearanceRequested"] == "Light"
         if any((red >= 140) != light for red in entry["medianOpaqueRed"].values()):
@@ -149,6 +164,7 @@ def main():
         f"{r['appearanceRequested']} {r['pane']}"
         for r in entries
         if not r["axEqual"] or r["between"]["changedPixels"]
+        or r["referenceRepeat"]["changedPixels"] or r["candidateRepeat"]["changedPixels"]
     ]
     if differences:
         raise SystemExit("Settings parity differs in " + ", ".join(differences))

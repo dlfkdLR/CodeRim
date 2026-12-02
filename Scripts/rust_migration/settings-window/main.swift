@@ -93,7 +93,30 @@ if command == "open" {
   fail("Command-comma did not expose a Settings window")
 }
 guard let window = settingsWindow() else { fail("Owned settings window not found") }
-if command == "tree" || command == "connection-tree" {
+func settingsHasFocus() -> Bool {
+  guard running?.isActive == true, let focused = attr(app, kAXFocusedWindowAttribute) else {
+    return false
+  }
+  return CFEqual(window, focused)
+}
+if command == "focus-state" {
+  print(settingsHasFocus() ? "focused" : "unfocused")
+} else if command == "focus" {
+  if settingsHasFocus() {
+    print("retained")
+    exit(0)
+  }
+  running?.activate(options: [])
+  AXUIElementPerformAction(window, kAXRaiseAction as CFString)
+  for _ in 0..<30 {
+    if settingsHasFocus() {
+      print("restored")
+      exit(0)
+    }
+    RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+  }
+  fail("Owned Settings window could not acquire focus for capture")
+} else if command == "tree" || command == "connection-tree" {
   walk(window, maxDepth: 15) { node, depth in
     let role = text(node, kAXRoleAttribute)
     let title = text(node, kAXTitleAttribute)

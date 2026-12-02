@@ -74,6 +74,7 @@ def capture(observer, app, work, output, appearance, anchor=None):
             raise RuntimeError("Fixture did not reach its known database state")
         observe("open")
         output.mkdir(parents=True)
+        focus = {"afterOpen": observe("focus-state"), "panes": {}}
         for shape, width, height in [
             ("normal", "960", "672"),
             ("compact", "860", "620"),
@@ -81,6 +82,7 @@ def capture(observer, app, work, output, appearance, anchor=None):
             observe("resize", width, height)
             for title in ("Usage",) if anchor is not None else CATEGORIES:
                 wid = observe("select", title)
+                selected_focus = observe("focus")
                 time.sleep(1.10)
                 stem = output / (shape + "-" + title.lower())
                 labels = observe("tree").replace(str(home), "<fixture-home>")
@@ -99,7 +101,7 @@ def capture(observer, app, work, output, appearance, anchor=None):
                         )
                 stem.with_suffix(".ax.txt").write_text(labels + "\n")
                 # Snapshot this owned CGWindowID, including its title bar; never take a desktop crop.
-                for suffix in [".png", ".repeat.png"]:
+                def snapshot(suffix):
                     subprocess.run(
                         [
                             "/usr/sbin/screencapture",
@@ -111,6 +113,24 @@ def capture(observer, app, work, output, appearance, anchor=None):
                         ],
                         check=True,
                     )
+                first = stem.with_suffix(".png")
+                repeat = stem.with_suffix(".repeat.png")
+                if observe("focus-state") != "focused":
+                    raise RuntimeError(f"Owned window lost focus before {stem.name}")
+                snapshot(".png")
+                for attempt in range(1, 7):
+                    time.sleep(0.2)
+                    snapshot(".repeat.png")
+                    if observe("focus-state") != "focused":
+                        raise RuntimeError(f"Owned window lost focus during {stem.name}")
+                    if digest(first) == digest(repeat):
+                        break
+                    if attempt < 6:
+                        shutil.copyfile(repeat, first)
+                else:
+                    raise RuntimeError(f"Owned window did not produce two stable frames for {stem.name}")
+                focus["panes"][stem.name] = {"focus": selected_focus, "samples": attempt + 1}
+        (output / "focus.json").write_text(json.dumps(focus, indent=2) + "\n")
         if anchor is not None:
             (output / "fixture.json").write_text(json.dumps(expected, indent=2) + "\n")
 
@@ -215,6 +235,7 @@ def main():
                 "sizesInPoints": [[960, 672], [860, 620]],
                 "sourceTokens": 1200 if anchor is not None else 100,
                 "mode": "CGWindowID selected by exact executable PID, title and layer",
+                "requiresFocusedWindow": True,
             },
             indent=2,
         )
