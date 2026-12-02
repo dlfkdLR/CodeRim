@@ -190,13 +190,15 @@ def compare_usage(work, archive, parallel=False):
         # These fixture drivers use private temporary directories and do not share
         # a window, preferences, or a timed performance comparison. All new
         # drivers remain serial until their process and filesystem use is checked.
-        independent = {
-            "pricing-contract", "cost-display", "claude-parser-contract", "line-breaks-contract",
+        # The three viewport models spend several minutes on numeric paging.
+        # Start them first so their private work overlaps the shorter fixtures.
+        independent = (
+            "notch-viewport", "pricing-contract", "cost-display", "claude-parser-contract", "line-breaks-contract",
             "quota-window", "threshold-contract", "analytics-calendar", "log-timestamp",
             "copilot-quota", "ollama-quota", "activity-fields",
-        }
+        )
         with ThreadPoolExecutor(max_workers=2) as pool:
-            for _ in pool.map(compare, (suite for suite in suites if suite in independent)):
+            for _ in pool.map(compare, independent):
                 pass
         suites = [suite for suite in suites if suite not in independent]
     for suite in suites:
