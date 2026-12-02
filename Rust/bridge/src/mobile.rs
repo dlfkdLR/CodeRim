@@ -11,9 +11,6 @@ mod follow;
 mod pairing;
 #[path = "mobile_preferences_wire.rs"]
 mod preferences_wire;
-#[cfg(target_vendor = "apple")]
-#[path = "mobile_provider_search.rs"]
-mod provider_search;
 #[path = "mobile_reading.rs"]
 mod reading;
 #[path = "mobile_registration.rs"]
