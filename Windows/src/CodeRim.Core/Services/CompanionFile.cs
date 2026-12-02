@@ -31,6 +31,7 @@ public sealed record LocalUsage(string Scope, string State, DateTimeOffset? Upda
 public static class CompanionFile
 {
     private const int MaximumBytes = 8 * 1024 * 1024;
+    internal const string PublicationState = "CodeRim.Snapshot.PublicationState";
     public static JsonSerializerOptions JsonOptions { get; } = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         WriteIndented = true, Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) } };
 
@@ -159,9 +160,24 @@ public static class CompanionFile
         try
         {
             using var lease = Stage(temporary, payload);
-            Publish(temporary, path);
+            try { Publish(temporary, path); }
+            catch (Exception error) when (OperatingSystem.IsWindows() && IsBlockedRename(error))
+            {
+                // Observe only our two paths before cleanup; no user data or file names.
+                error.Data[PublicationState] = $"deleteLease={lease is { IsInvalid: false }}, stagedFileVisible={File.Exists(temporary)}, destinationFileVisible={File.Exists(path)}";
+                throw;
+            }
         }
-        finally { File.Delete(temporary); }
+        catch (Exception error)
+        {
+            // A sharing violation can also prevent cleanup. Preserve the original error.
+            try { File.Delete(temporary); }
+            catch (Exception cleanup) when (cleanup is IOException or UnauthorizedAccessException)
+            {
+                error.Data["CodeRim.Snapshot.CleanupHResult"] = cleanup.HResult;
+            }
+            throw;
+        }
     }
 
     internal static SafeFileHandle? Stage(string temporary, byte[] payload)
@@ -212,15 +228,16 @@ public static class CompanionFile
         for (var attempt = 0; ; attempt++)
         {
             try { File.Move(temporary, path, true); return; }
-            catch (Exception error) when (OperatingSystem.IsWindows() && attempt < 7
-                && (error is IOException && (error.HResult & 0xffff) is 32 or 33
-                    || error is UnauthorizedAccessException && (error.HResult & 0xffff) == 5))
+            catch (Exception error) when (OperatingSystem.IsWindows() && attempt < 7 && IsBlockedRename(error))
             {
                 publicationBlocked?.Invoke(error);
                 Thread.Sleep(50); // at most seven waits (350 ms); never an unbounded retry
             }
         }
     }
+    private static bool IsBlockedRename(Exception error) =>
+        error is IOException && (error.HResult & 0xffff) is 32 or 33
+        || error is UnauthorizedAccessException && (error.HResult & 0xffff) == 5;
     private static void Validate(CompanionSnapshot snapshot)
     {
         if (snapshot.SchemaVersion != 1 || snapshot.GeneratedAt == default || snapshot.Providers is null || snapshot.Providers.Count > 70)
