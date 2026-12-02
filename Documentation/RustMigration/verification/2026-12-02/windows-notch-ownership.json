@@ -1,0 +1,95 @@
+{
+  "sourceCommit": "aa22d76b95f510f792f0802a6719003fedd1d1a8",
+  "publicTag": "v2.1.41",
+  "comparison": "Exact final binaries. Release, two P/Invokes, same algorithm in C#, shared Rust math with C# display. Local macOS arm64 .NET process. Windows UI and battery require separate runs.",
+  "independentReviewSha256": "69a2179f5155d4695b3403ff038f8c4ba78dd3354b043b8c5dd49a8279df0a2b",
+  "nativeLibraryConfigurations": 10,
+  "validated": "No public numeric bit or label differences in the tested configurations. Each eligible window performed one arithmetic call and zero display calls on the counting bridge. Targeted suite passed 24 tests.",
+  "formalGate": "INCONCLUSIVE",
+  "patch_sha256": "bdec25304840bb9d7ae533248e66c6e0cdfcc9c44b71d444d24616a11074e5a2",
+  "cultures": [
+    "en-US",
+    "fr-FR",
+    "ar-EG",
+    "ko-KR",
+    "custom"
+  ],
+  "direct_values_per_culture": 41567,
+  "independent_window_rows_per_role": 42414,
+  "valid_window_rows_per_role": 19536,
+  "independent_four_way": {
+    "inputs": {
+      "public": {
+        "Pace.dll": "89e6daf27895a57f5e9d189640119fa6626262004d7af8ab6d5574124015676c",
+        "CodeRim.Core.dll": "d0b48b4954371e5ef55c0b61523c917c6759f2df88fff2e39ef65cf7ac686fc9",
+        "CodeRim.UsageCore.dll": "b226b1fa6ff25bd285f7216134cc29ab037fda12c58d1479791916e8e40bb751"
+      },
+      "before": {
+        "Pace.dll": "89e6daf27895a57f5e9d189640119fa6626262004d7af8ab6d5574124015676c",
+        "CodeRim.Core.dll": "a7a11450b822ecbac3b0cd4fb00f2f1eb53e501b9d677f947e160d39bee249a8",
+        "CodeRim.UsageCore.dll": "aaf789c263c19b6712693c5d1d4c14760e0aa3b01fb9f8eefbff76c3a664c133",
+        "libcoderim_accounting_bridge.dylib": "83611316e710f8ec54fd76a353b2e3b94df2c7ccabbb727eac2d9e1b94bc49d1"
+      },
+      "strong-native": {
+        "Pace.dll": "89e6daf27895a57f5e9d189640119fa6626262004d7af8ab6d5574124015676c",
+        "CodeRim.Core.dll": "e616ccf784bcbc1e7a6bcff7e15758f303e0f9405c4ee84cabc277ebb9052c0e",
+        "CodeRim.UsageCore.dll": "5ce8e83141ae8a19a6bb800ad7cd3c87001e1da5cdb9b7b913851a4dcaa25f92",
+        "libcoderim_accounting_bridge.dylib": "83611316e710f8ec54fd76a353b2e3b94df2c7ccabbb727eac2d9e1b94bc49d1"
+      },
+      "hybrid": {
+        "Pace.dll": "89e6daf27895a57f5e9d189640119fa6626262004d7af8ab6d5574124015676c",
+        "CodeRim.Core.dll": "8f1abba8464ec2d3953fc5e181c5f3c7118250214f2af3c7cb044b20332e33b5",
+        "CodeRim.UsageCore.dll": "a87e9e5094d9d691df8f8e56f0b7b98cd379a791c64d997d155c225ff9433256",
+        "libcoderim_accounting_bridge.dylib": "83611316e710f8ec54fd76a353b2e3b94df2c7ccabbb727eac2d9e1b94bc49d1"
+      }
+    },
+    "processes": 32,
+    "fresh_processes_per_role": 8,
+    "samples_per_process": 7,
+    "warmup_windows": 64000,
+    "labels_per_sample": 327680,
+    "fixture": "128 synthetic LimitWindow objects through real For/IsDeficit/Summary; same binding and 91884 pre-timing output probes each process",
+    "design": "balanced Williams four-role order then reverse the sequence of rounds; each role is first/second/third/fourth exactly twice",
+    "results": {
+      "public": {
+        "median_ns": 97.58102416992188,
+        "range_of_process_median_ns": [
+          92.34100341796875,
+          134.0362548828125
+        ],
+        "bytes_per_label": 105.8751220703125,
+        "rounds_hybrid_faster": 8,
+        "paired_median_hybrid_minus_role_ns": -48.313140869140625
+      },
+      "before": {
+        "median_ns": 56.42425537109375,
+        "range_of_process_median_ns": [
+          53.438720703125,
+          61.05316162109375
+        ],
+        "bytes_per_label": 73.7501220703125,
+        "rounds_hybrid_faster": 6,
+        "paired_median_hybrid_minus_role_ns": -8.158111572265625
+      },
+      "strong-native": {
+        "median_ns": 46.771697998046875,
+        "range_of_process_median_ns": [
+          45.1483154296875,
+          51.22589111328125
+        ],
+        "bytes_per_label": 73.7501220703125,
+        "rounds_hybrid_faster": 3,
+        "paired_median_hybrid_minus_role_ns": 0.779266357421875
+      },
+      "hybrid": {
+        "median_ns": 46.71173095703125,
+        "range_of_process_median_ns": [
+          44.6917724609375,
+          67.9266357421875
+        ],
+        "bytes_per_label": 73.7501220703125
+      }
+    },
+    "interpretation": "Removing the display crossing is supported versus the earlier two-call bridge and simplifies the boundary. Hybrid vs equivalent optimized fully managed arithmetic is effectively tied on this machine; figures do not establish a Windows hardware, UI-frame, battery or end-to-end speed advantage. Allocation per label matches the two optimized alternatives."
+  }
+}

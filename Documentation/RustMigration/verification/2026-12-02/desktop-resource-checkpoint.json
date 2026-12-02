@@ -1,0 +1,740 @@
+{
+  "sourceCommit": "ca0ff37ed59c579544375989ac68269d35a4fbfd",
+  "comparison": "Published v2.1.41 against the offline default Universal build. This checkpoint precedes the Swift settings restoration.",
+  "host": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "power": "Now drawing from 'AC Power'",
+  "executables": {
+    "reference": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+    "candidate": "f7c910f1860e7bddf3cda131606bca6510448d2e4e7be35ef25c8d1a1386ad44"
+  },
+  "launch": {
+    "scope": "Process spawn to the first observed layer-25 notch. One new profile and one reopen per pair. OS file caches are uncontrolled; network and personal home are blocked.",
+    "unit": "milliseconds",
+    "median": {
+      "reference": {
+        "fresh_profile": 405.67687500151806,
+        "reopened_profile": 365.0686669861898
+      },
+      "candidate": {
+        "fresh_profile": 403.8163330114912,
+        "reopened_profile": 309.48445899412036
+      }
+    },
+    "samples": [
+      {
+        "pair": 1,
+        "app": "reference",
+        "fresh_profile": {
+          "visible_window_ms": 2422.761333989911,
+          "sample": {
+            "session_locked": 0,
+            "visible_notches": 1,
+            "cpu_ms": 408.36533333,
+            "resident_bytes": 92635136,
+            "footprint_bytes": 21775200,
+            "peak_footprint_bytes": 21775200,
+            "interrupt_wakeups": 12,
+            "package_idle_wakeups": 0,
+            "disk_read_bytes": 87621632,
+            "disk_written_bytes": 16384,
+            "logical_writes": 126988,
+            "energy_nj": 1475689222
+          }
+        },
+        "reopened_profile": {
+          "visible_window_ms": 340.706584014697,
+          "sample": {
+            "session_locked": 0,
+            "visible_notches": 1,
+            "cpu_ms": 149.03595833,
+            "resident_bytes": 91684864,
+            "footprint_bytes": 20530040,
+            "peak_footprint_bytes": 20530040,
+            "interrupt_wakeups": 0,
+            "package_idle_wakeups": 0,
+            "disk_read_bytes": 344064,
+            "disk_written_bytes": 0,
+            "logical_writes": 0,
+            "energy_nj": 518153247
+          }
+        }
+      },
+      {
+        "pair": 1,
+        "app": "candidate",
+        "fresh_profile": {
+          "visible_window_ms": 1176.5093749854714,
+          "sample": {
+            "session_locked": 0,
+            "visible_notches": 1,
+            "cpu_ms": 81.55529167,
+            "resident_bytes": 48398336,
+            "footprint_bytes": 12763760,
+            "peak_footprint_bytes": 12763760,
+            "interrupt_wakeups": 0,
+            "package_idle_wakeups": 0,
+            "disk_read_bytes": 65536,
+            "disk_written_bytes": 0,
+            "logical_writes": 0,
+            "energy_nj": 269403642
+          }
+        },
+        "reopened_profile": {
+          "visible_window_ms": 292.889499978628,
+          "sample": {
+            "session_locked": 0,
+            "visible_notches": 1,
+            "cpu_ms": 155.87308333,
+            "resident_bytes": 94011392,
+            "footprint_bytes": 21627744,
+            "peak_footprint_bytes": 21676896,
+            "interrupt_wakeups": 2,
+            "package_idle_wakeups": 0,
+            "disk_read_bytes": 32768,
+            "disk_written_bytes": 16384,
+            "logical_writes": 69632,
+            "energy_nj": 611440262
+          }
+        }
+      },
+      {
+        "pair": 2,
+        "app": "candidate",
+        "fresh_profile": {
+          "visible_window_ms": 266.46945800166577,
+          "sample": {
+            "session_locked": 0,
+            "visible_notches": 1,
+            "cpu_ms": 140.432375,
+            "resident_bytes": 93798400,
+            "footprint_bytes": 21431112,
+            "peak_footprint_bytes": 21594952,
+            "interrupt_wakeups": 2,
+            "package_idle_wakeups": 0,
+            "disk_read_bytes": 4096,
+            "disk_written_bytes": 16384,
+            "logical_writes": 454668,
+            "energy_nj": 633390658
+          }
+        },
+        "reopened_profile": {
+          "visible_window_ms": 405.75729199917987,
+          "sample": {
+            "session_locked": 0,
+            "visible_notches": 1,
+            "cpu_ms": 193.77083333,
+            "resident_bytes": 94863360,
+            "footprint_bytes": 22250312,
+            "peak_footprint_bytes": 22266696,
+            "interrupt_wakeups": 5,
+            "package_idle_wakeups": 0,
+            "disk_read_bytes": 12288,
+            "disk_written_bytes": 12288,
+            "logical_writes": 65536,
+            "energy_nj": 649777260
+          }
+        }
+      },
+      {
+        "pair": 2,
+        "app": "reference",
+        "fresh_profile": {
+          "visible_window_ms": 405.67687500151806,
+          "sample": {
+            "session_locked": 0,
+            "visible_notches": 1,
+            "cpu_ms": 219.034375,
+            "resident_bytes": 97140736,
+            "footprint_bytes": 22676344,
+            "peak_footprint_bytes": 22692728,
+            "interrupt_wakeups": 2,
+            "package_idle_wakeups": 0,
+            "disk_read_bytes": 4591616,
+            "disk_written_bytes": 16384,
+            "logical_writes": 430092,
+            "energy_nj": 703833958
+          }
+        },
+        "reopened_profile": {
+          "visible_window_ms": 420.3993330011144,
+          "sample": {
+            "session_locked": 0,
+            "visible_notches": 1,
+            "cpu_ms": 208.493,
+            "resident_bytes": 113410048,
+            "footprint_bytes": 22692776,
+            "peak_footprint_bytes": 22725544,
+            "interrupt_wakeups": 2,
+            "package_idle_wakeups": 0,
+            "disk_read_bytes": 13979648,
+            "disk_written_bytes": 16384,
+            "logical_writes": 65536,
+            "energy_nj": 658256062
+          }
+        }
+      },
+      {
+        "pair": 3,
+        "app": "reference",
+        "fresh_profile": {
+          "visible_window_ms": 360.78420898411423,
+          "sample": {
+            "session_locked": 0,
+            "visible_notches": 1,
+            "cpu_ms": 199.12525,
+            "resident_bytes": 137789440,
+            "footprint_bytes": 23348160,
+            "peak_footprint_bytes": 23380928,
+            "interrupt_wakeups": 5,
+            "package_idle_wakeups": 0,
+            "disk_read_bytes": 20586496,
+            "disk_written_bytes": 16384,
+            "logical_writes": 454668,
+            "energy_nj": 744886254
+          }
+        },
+        "reopened_profile": {
+          "visible_window_ms": 365.0686669861898,
+          "sample": {
+            "session_locked": 0,
+            "visible_notches": 1,
+            "cpu_ms": 194.875875,
+            "resident_bytes": 162054144,
+            "footprint_bytes": 22545344,
+            "peak_footprint_bytes": 22545344,
+            "interrupt_wakeups": 2,
+            "package_idle_wakeups": 0,
+            "disk_read_bytes": 23027712,
+            "disk_written_bytes": 16384,
+            "logical_writes": 65536,
+            "energy_nj": 707776027
+          }
+        }
+      },
+      {
+        "pair": 3,
+        "app": "candidate",
+        "fresh_profile": {
+          "visible_window_ms": 553.0284579726867,
+          "sample": {
+            "session_locked": 0,
+            "visible_notches": 1,
+            "cpu_ms": 208.637375,
+            "resident_bytes": 93634560,
+            "footprint_bytes": 22299464,
+            "peak_footprint_bytes": 22315848,
+            "interrupt_wakeups": 6,
+            "package_idle_wakeups": 0,
+            "disk_read_bytes": 81920,
+            "disk_written_bytes": 16384,
+            "logical_writes": 442380,
+            "energy_nj": 600927620
+          }
+        },
+        "reopened_profile": {
+          "visible_window_ms": 309.48445899412036,
+          "sample": {
+            "session_locked": 0,
+            "visible_notches": 1,
+            "cpu_ms": 144.887875,
+            "resident_bytes": 92438528,
+            "footprint_bytes": 20628296,
+            "peak_footprint_bytes": 20644680,
+            "interrupt_wakeups": 0,
+            "package_idle_wakeups": 0,
+            "disk_read_bytes": 163840,
+            "disk_written_bytes": 0,
+            "logical_writes": 0,
+            "energy_nj": 573540714
+          }
+        }
+      },
+      {
+        "pair": 4,
+        "app": "candidate",
+        "fresh_profile": {
+          "visible_window_ms": 284.84120799112134,
+          "sample": {
+            "session_locked": 0,
+            "visible_notches": 1,
+            "cpu_ms": 138.540875,
+            "resident_bytes": 92864512,
+            "footprint_bytes": 20939568,
+            "peak_footprint_bytes": 20939568,
+            "interrupt_wakeups": 0,
+            "package_idle_wakeups": 0,
+            "disk_read_bytes": 114688,
+            "disk_written_bytes": 0,
+            "logical_writes": 0,
+            "energy_nj": 532052199
+          }
+        },
+        "reopened_profile": {
+          "visible_window_ms": 262.23475000006147,
+          "sample": {
+            "session_locked": 0,
+            "visible_notches": 1,
+            "cpu_ms": 128.638125,
+            "resident_bytes": 92340224,
+            "footprint_bytes": 20546376,
+            "peak_footprint_bytes": 20546376,
+            "interrupt_wakeups": 0,
+            "package_idle_wakeups": 0,
+            "disk_read_bytes": 0,
+            "disk_written_bytes": 0,
+            "logical_writes": 0,
+            "energy_nj": 521802624
+          }
+        }
+      },
+      {
+        "pair": 4,
+        "app": "reference",
+        "fresh_profile": {
+          "visible_window_ms": 350.6749999942258,
+          "sample": {
+            "session_locked": 0,
+            "visible_notches": 1,
+            "cpu_ms": 178.25783333,
+            "resident_bytes": 199262208,
+            "footprint_bytes": 22479808,
+            "peak_footprint_bytes": 22479808,
+            "interrupt_wakeups": 1,
+            "package_idle_wakeups": 0,
+            "disk_read_bytes": 43393024,
+            "disk_written_bytes": 4096,
+            "logical_writes": 20480,
+            "energy_nj": 744227890
+          }
+        },
+        "reopened_profile": {
+          "visible_window_ms": 371.105375001207,
+          "sample": {
+            "session_locked": 0,
+            "visible_notches": 1,
+            "cpu_ms": 206.808375,
+            "resident_bytes": 206356480,
+            "footprint_bytes": 21480432,
+            "peak_footprint_bytes": 21496816,
+            "interrupt_wakeups": 0,
+            "package_idle_wakeups": 0,
+            "disk_read_bytes": 5873664,
+            "disk_written_bytes": 0,
+            "logical_writes": 0,
+            "energy_nj": 639356135
+          }
+        }
+      },
+      {
+        "pair": 5,
+        "app": "reference",
+        "fresh_profile": {
+          "visible_window_ms": 454.4550839927979,
+          "sample": {
+            "session_locked": 0,
+            "visible_notches": 1,
+            "cpu_ms": 255.97179167,
+            "resident_bytes": 229228544,
+            "footprint_bytes": 23020576,
+            "peak_footprint_bytes": 23118880,
+            "interrupt_wakeups": 3,
+            "package_idle_wakeups": 0,
+            "disk_read_bytes": 20328448,
+            "disk_written_bytes": 16384,
+            "logical_writes": 413708,
+            "energy_nj": 791511981
+          }
+        },
+        "reopened_profile": {
+          "visible_window_ms": 324.0507079754025,
+          "sample": {
+            "session_locked": 0,
+            "visible_notches": 1,
+            "cpu_ms": 196.2915,
+            "resident_bytes": 240959488,
+            "footprint_bytes": 23381024,
+            "peak_footprint_bytes": 23430176,
+            "interrupt_wakeups": 9,
+            "package_idle_wakeups": 0,
+            "disk_read_bytes": 7852032,
+            "disk_written_bytes": 16384,
+            "logical_writes": 81920,
+            "energy_nj": 796027981
+          }
+        }
+      },
+      {
+        "pair": 5,
+        "app": "candidate",
+        "fresh_profile": {
+          "visible_window_ms": 403.8163330114912,
+          "sample": {
+            "session_locked": 0,
+            "visible_notches": 1,
+            "cpu_ms": 156.630375,
+            "resident_bytes": 92028928,
+            "footprint_bytes": 20497224,
+            "peak_footprint_bytes": 20497224,
+            "interrupt_wakeups": 2,
+            "package_idle_wakeups": 0,
+            "disk_read_bytes": 0,
+            "disk_written_bytes": 0,
+            "logical_writes": 0,
+            "energy_nj": 569795520
+          }
+        },
+        "reopened_profile": {
+          "visible_window_ms": 498.1158750015311,
+          "sample": {
+            "session_locked": 0,
+            "visible_notches": 1,
+            "cpu_ms": 209.36320833,
+            "resident_bytes": 95420416,
+            "footprint_bytes": 22741832,
+            "peak_footprint_bytes": 22790984,
+            "interrupt_wakeups": 13,
+            "package_idle_wakeups": 0,
+            "disk_read_bytes": 49152,
+            "disk_written_bytes": 16384,
+            "logical_writes": 69632,
+            "energy_nj": 663219728
+          }
+        }
+      }
+    ]
+  },
+  "idle": {
+    "scope": "Main app PID. Empty profile, network and personal home blocked. No control of concurrent system load.",
+    "warmupSeconds": 45.0,
+    "intervalSeconds": 90.0,
+    "median": {
+      "reference": {
+        "cpu_ms": 1499.3141666699998,
+        "energy_nj": 3003426512,
+        "disk_read_bytes": 6832128,
+        "disk_written_bytes": 0,
+        "interrupt_wakeups": 1047,
+        "package_idle_wakeups": 22,
+        "logical_writes": 0,
+        "cpu_percent": 1.6637635769491772,
+        "resident_bytes": 34717696,
+        "footprint_bytes": 23741352,
+        "peak_footprint_bytes": 24314888
+      },
+      "candidate": {
+        "cpu_ms": 655.63495834,
+        "energy_nj": 802544360,
+        "disk_read_bytes": 11304960,
+        "disk_written_bytes": 0,
+        "interrupt_wakeups": 1733,
+        "package_idle_wakeups": 62,
+        "logical_writes": 0,
+        "cpu_percent": 0.728028934297996,
+        "resident_bytes": 36405248,
+        "footprint_bytes": 23855968,
+        "peak_footprint_bytes": 24216416
+      }
+    },
+    "samples": [
+      {
+        "pair": 1,
+        "app": "reference",
+        "start": {
+          "session_locked": 0,
+          "visible_notches": 1,
+          "cpu_ms": 1693.478875,
+          "resident_bytes": 55312384,
+          "footprint_bytes": 23577512,
+          "peak_footprint_bytes": 24151144,
+          "interrupt_wakeups": 906,
+          "package_idle_wakeups": 42,
+          "disk_read_bytes": 192204800,
+          "disk_written_bytes": 16384,
+          "logical_writes": 442380,
+          "energy_nj": 3277664324
+        },
+        "end": {
+          "session_locked": 0,
+          "visible_notches": 1,
+          "cpu_ms": 3165.40329167,
+          "resident_bytes": 39616512,
+          "footprint_bytes": 23741352,
+          "peak_footprint_bytes": 24151144,
+          "interrupt_wakeups": 1953,
+          "package_idle_wakeups": 211,
+          "disk_read_bytes": 197136384,
+          "disk_written_bytes": 16384,
+          "logical_writes": 442380,
+          "energy_nj": 4753574879
+        },
+        "delta": {
+          "cpu_ms": 1471.9244166699998,
+          "energy_nj": 1475910555,
+          "disk_read_bytes": 4931584,
+          "disk_written_bytes": 0,
+          "interrupt_wakeups": 1047,
+          "package_idle_wakeups": 169,
+          "logical_writes": 0
+        },
+        "seconds": 90.0609838750097,
+        "cpu_percent": 1.6343641312122423
+      },
+      {
+        "pair": 1,
+        "app": "candidate",
+        "start": {
+          "session_locked": 0,
+          "visible_notches": 1,
+          "cpu_ms": 604.61870833,
+          "resident_bytes": 46612480,
+          "footprint_bytes": 22594352,
+          "peak_footprint_bytes": 22922032,
+          "interrupt_wakeups": 910,
+          "package_idle_wakeups": 115,
+          "disk_read_bytes": 72826880,
+          "disk_written_bytes": 16384,
+          "logical_writes": 438284,
+          "energy_nj": 1437707581
+        },
+        "end": {
+          "session_locked": 0,
+          "visible_notches": 1,
+          "cpu_ms": 1022.52141667,
+          "resident_bytes": 51363840,
+          "footprint_bytes": 24281904,
+          "peak_footprint_bytes": 24380208,
+          "interrupt_wakeups": 1700,
+          "package_idle_wakeups": 177,
+          "disk_read_bytes": 84131840,
+          "disk_written_bytes": 16384,
+          "logical_writes": 438284,
+          "energy_nj": 1842400671
+        },
+        "delta": {
+          "cpu_ms": 417.90270834,
+          "energy_nj": 404693090,
+          "disk_read_bytes": 11304960,
+          "disk_written_bytes": 0,
+          "interrupt_wakeups": 790,
+          "package_idle_wakeups": 62,
+          "logical_writes": 0
+        },
+        "seconds": 90.2001380409929,
+        "cpu_percent": 0.4633060629575505
+      },
+      {
+        "pair": 2,
+        "app": "candidate",
+        "start": {
+          "session_locked": 0,
+          "visible_notches": 1,
+          "cpu_ms": 697.75683333,
+          "resident_bytes": 56246272,
+          "footprint_bytes": 22807368,
+          "peak_footprint_bytes": 23380808,
+          "interrupt_wakeups": 820,
+          "package_idle_wakeups": 41,
+          "disk_read_bytes": 62791680,
+          "disk_written_bytes": 16384,
+          "logical_writes": 446476,
+          "energy_nj": 1280506466
+        },
+        "end": {
+          "session_locked": 0,
+          "visible_notches": 1,
+          "cpu_ms": 1353.39179167,
+          "resident_bytes": 36405248,
+          "footprint_bytes": 22954824,
+          "peak_footprint_bytes": 23380808,
+          "interrupt_wakeups": 3069,
+          "package_idle_wakeups": 154,
+          "disk_read_bytes": 67923968,
+          "disk_written_bytes": 16384,
+          "logical_writes": 446476,
+          "energy_nj": 2083050826
+        },
+        "delta": {
+          "cpu_ms": 655.63495834,
+          "energy_nj": 802544360,
+          "disk_read_bytes": 5132288,
+          "disk_written_bytes": 0,
+          "interrupt_wakeups": 2249,
+          "package_idle_wakeups": 113,
+          "logical_writes": 0
+        },
+        "seconds": 90.05616775000817,
+        "cpu_percent": 0.728028934297996
+      },
+      {
+        "pair": 2,
+        "app": "reference",
+        "start": {
+          "session_locked": 0,
+          "visible_notches": 1,
+          "cpu_ms": 1365.5585,
+          "resident_bytes": 52412416,
+          "footprint_bytes": 23528288,
+          "peak_footprint_bytes": 24314888,
+          "interrupt_wakeups": 836,
+          "package_idle_wakeups": 11,
+          "disk_read_bytes": 336044032,
+          "disk_written_bytes": 16384,
+          "logical_writes": 385036,
+          "energy_nj": 3363233471
+        },
+        "end": {
+          "session_locked": 0,
+          "visible_notches": 1,
+          "cpu_ms": 2864.87266667,
+          "resident_bytes": 24264704,
+          "footprint_bytes": 23692128,
+          "peak_footprint_bytes": 24314888,
+          "interrupt_wakeups": 1760,
+          "package_idle_wakeups": 15,
+          "disk_read_bytes": 350228480,
+          "disk_written_bytes": 16384,
+          "logical_writes": 385036,
+          "energy_nj": 6366659983
+        },
+        "delta": {
+          "cpu_ms": 1499.3141666699998,
+          "energy_nj": 3003426512,
+          "disk_read_bytes": 14184448,
+          "disk_written_bytes": 0,
+          "interrupt_wakeups": 924,
+          "package_idle_wakeups": 4,
+          "logical_writes": 0
+        },
+        "seconds": 90.11581858398858,
+        "cpu_percent": 1.6637635769491772
+      },
+      {
+        "pair": 3,
+        "app": "reference",
+        "start": {
+          "session_locked": 0,
+          "visible_notches": 1,
+          "cpu_ms": 2442.66670833,
+          "resident_bytes": 38633472,
+          "footprint_bytes": 25101152,
+          "peak_footprint_bytes": 25264992,
+          "interrupt_wakeups": 1323,
+          "package_idle_wakeups": 53,
+          "disk_read_bytes": 423526400,
+          "disk_written_bytes": 16384,
+          "logical_writes": 458764,
+          "energy_nj": 6623583083
+        },
+        "end": {
+          "session_locked": 0,
+          "visible_notches": 1,
+          "cpu_ms": 4608.80804167,
+          "resident_bytes": 34717696,
+          "footprint_bytes": 25264992,
+          "peak_footprint_bytes": 25396064,
+          "interrupt_wakeups": 2698,
+          "package_idle_wakeups": 75,
+          "disk_read_bytes": 430358528,
+          "disk_written_bytes": 16384,
+          "logical_writes": 458764,
+          "energy_nj": 10920558778
+        },
+        "delta": {
+          "cpu_ms": 2166.1413333400005,
+          "energy_nj": 4296975695,
+          "disk_read_bytes": 6832128,
+          "disk_written_bytes": 0,
+          "interrupt_wakeups": 1375,
+          "package_idle_wakeups": 22,
+          "logical_writes": 0
+        },
+        "seconds": 90.09003925000434,
+        "cpu_percent": 2.4044182368806064
+      },
+      {
+        "pair": 3,
+        "app": "candidate",
+        "start": {
+          "session_locked": 0,
+          "visible_notches": 1,
+          "cpu_ms": 704.204125,
+          "resident_bytes": 36929536,
+          "footprint_bytes": 22594400,
+          "peak_footprint_bytes": 23036768,
+          "interrupt_wakeups": 1287,
+          "package_idle_wakeups": 22,
+          "disk_read_bytes": 84271104,
+          "disk_written_bytes": 16384,
+          "logical_writes": 434188,
+          "energy_nj": 1891961687
+        },
+        "end": {
+          "session_locked": 0,
+          "visible_notches": 1,
+          "cpu_ms": 1597.16691667,
+          "resident_bytes": 36192256,
+          "footprint_bytes": 23855968,
+          "peak_footprint_bytes": 24216416,
+          "interrupt_wakeups": 3020,
+          "package_idle_wakeups": 47,
+          "disk_read_bytes": 111489024,
+          "disk_written_bytes": 16384,
+          "logical_writes": 434188,
+          "energy_nj": 3362278272
+        },
+        "delta": {
+          "cpu_ms": 892.9627916700001,
+          "energy_nj": 1470316585,
+          "disk_read_bytes": 27217920,
+          "disk_written_bytes": 0,
+          "interrupt_wakeups": 1733,
+          "package_idle_wakeups": 25,
+          "logical_writes": 0
+        },
+        "seconds": 90.06546591699589,
+        "cpu_percent": 0.991459692767206
+      }
+    ]
+  },
+  "packages": {
+    "CodeRim-2.1.41.zip": {
+      "publishedBytes": 33022789,
+      "publishedSha256": "4ac0af13250c2517683f3dd423df612db04a496913625cfea4021b19a0d4cf78",
+      "candidateBytes": 27548232,
+      "candidateSha256": "0618f2252814b14db0183af3aaca25ddfc5c62ff58cb1cca3bc3ccd8a5bd2785"
+    },
+    "CodeRim-2.1.41.dmg": {
+      "publishedBytes": 38492982,
+      "publishedSha256": "07f6e31a79fbaaeeea228d15211f662715d0aabe22f8c2a7d542618b17b69d89",
+      "candidateBytes": 31083143,
+      "candidateSha256": "e901002e131d56adda607268ccbe433fc2eb822e9d06a134de51db3944edb545"
+    }
+  },
+  "installed": {
+    "bundleID": "dev.codexmeter.CodexMeter",
+    "version": "2.1.41",
+    "installations": {
+      "zip": {
+        "executableSha256": "f7c910f1860e7bddf3cda131606bca6510448d2e4e7be35ef25c8d1a1386ad44",
+        "widgetSha256": "0aebc252ca5670a3313b020c3af99ef9a77a7d348168b74553974a13a747186b",
+        "restartHelperSha256": "26f93e34c40d5dafd7a3f1fea9e15d2ecdf104cee279b08837f2555c1d9206c2",
+        "renameHelperSha256": "26f93e34c40d5dafd7a3f1fea9e15d2ecdf104cee279b08837f2555c1d9206c2",
+        "verifiedRustWidget": true,
+        "version": "CodeRim CLI 2.1.41 (schema 1)",
+        "bytes": 27548232,
+        "packageSha256": "0618f2252814b14db0183af3aaca25ddfc5c62ff58cb1cca3bc3ccd8a5bd2785"
+      },
+      "dmg": {
+        "executableSha256": "f7c910f1860e7bddf3cda131606bca6510448d2e4e7be35ef25c8d1a1386ad44",
+        "widgetSha256": "0aebc252ca5670a3313b020c3af99ef9a77a7d348168b74553974a13a747186b",
+        "restartHelperSha256": "26f93e34c40d5dafd7a3f1fea9e15d2ecdf104cee279b08837f2555c1d9206c2",
+        "renameHelperSha256": "26f93e34c40d5dafd7a3f1fea9e15d2ecdf104cee279b08837f2555c1d9206c2",
+        "verifiedRustWidget": true,
+        "version": "CodeRim CLI 2.1.41 (schema 1)",
+        "bytes": 31083143,
+        "packageSha256": "e901002e131d56adda607268ccbe433fc2eb822e9d06a134de51db3944edb545"
+      }
+    }
+  },
+  "limits": "AC power and one host. RSS, disk reads and interrupt wakeups increased in these samples; attribute and recheck under matched idle conditions. Main-process energy does not measure battery runtime."
+}
