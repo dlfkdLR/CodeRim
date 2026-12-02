@@ -1,0 +1,474 @@
+{
+  "product": "41684635",
+  "previous": "af336822",
+  "reference": "v2.1.41",
+  "ownership": "Rust still decodes canonical bounded timestamps. On the first fallback, the calling native thread caches one fractional and one whole-second Foundation formatter. The cache holds no input strings or dates.",
+  "results": {
+    "releaseTestCasesComparingBothParserEntryPointsPerArchitecture": 21935,
+    "architectures": [
+      "Apple Silicon arm64",
+      "x86_64 via Rosetta on the same Mac"
+    ],
+    "publicCopilotFixtureCasesPerArchitecture": 718,
+    "openCodeWindowsPerArchitecture": 588,
+    "concurrentCases": 15552,
+    "concurrentEquivalence": "648 independent inputs across four threads, three time zones, and both CPU architectures. Previous branch and released values match including floating-point bits and missing dates.",
+    "formatterConstructionsPerThread": {
+      "canonicalOnly": 0,
+      "previousFor541Fallbacks": 541,
+      "candidateFor541Fallbacks": 2,
+      "previousForOneFallback": 1,
+      "candidateForOneFallback": 2
+    },
+    "lifetime": "The two formatters remain on a participating live thread. The independent four-thread exit check released all eight weak references."
+  },
+  "parserBenchmark": {
+    "method": "Seven fresh process measurements per case with rotated order, one or four workers, low process priority. Common has four canonical inputs. Mixed repeats those four twelve times and appends eight fallback inputs. Fallback has eight inputs. CPU uses process CPU time divided by completed parses. Peak RSS is for the whole fixture process.",
+    "alternatives": {
+      "original": "Existing Rust path plus freshly configured Foundation fallback",
+      "perthread": "Same Rust path and native thread-local reader pair",
+      "locked": "Same Rust path and one locked process-wide reader pair"
+    },
+    "arm64": [
+      {
+        "mode": "common",
+        "threads": 1,
+        "label": "original",
+        "wallUsPerDate": 0.193,
+        "cpuUsPerDate": 0.133,
+        "peakMiB": 5.688
+      },
+      {
+        "mode": "common",
+        "threads": 1,
+        "label": "locked",
+        "wallUsPerDate": 0.133,
+        "cpuUsPerDate": 0.13,
+        "peakMiB": 5.734
+      },
+      {
+        "mode": "common",
+        "threads": 1,
+        "label": "perthread",
+        "wallUsPerDate": 0.14,
+        "cpuUsPerDate": 0.133,
+        "peakMiB": 5.703
+      },
+      {
+        "mode": "common",
+        "threads": 4,
+        "label": "original",
+        "wallUsPerDate": 0.04,
+        "cpuUsPerDate": 0.14,
+        "peakMiB": 5.828
+      },
+      {
+        "mode": "common",
+        "threads": 4,
+        "label": "locked",
+        "wallUsPerDate": 0.042,
+        "cpuUsPerDate": 0.143,
+        "peakMiB": 5.875
+      },
+      {
+        "mode": "common",
+        "threads": 4,
+        "label": "perthread",
+        "wallUsPerDate": 0.049,
+        "cpuUsPerDate": 0.141,
+        "peakMiB": 5.844
+      },
+      {
+        "mode": "mixed",
+        "threads": 1,
+        "label": "original",
+        "wallUsPerDate": 52.419,
+        "cpuUsPerDate": 45.396,
+        "peakMiB": 8.922
+      },
+      {
+        "mode": "mixed",
+        "threads": 1,
+        "label": "locked",
+        "wallUsPerDate": 14.424,
+        "cpuUsPerDate": 12.747,
+        "peakMiB": 8.797
+      },
+      {
+        "mode": "mixed",
+        "threads": 1,
+        "label": "perthread",
+        "wallUsPerDate": 13.985,
+        "cpuUsPerDate": 13.358,
+        "peakMiB": 8.734
+      },
+      {
+        "mode": "mixed",
+        "threads": 4,
+        "label": "original",
+        "wallUsPerDate": 21.679,
+        "cpuUsPerDate": 58.723,
+        "peakMiB": 9.219
+      },
+      {
+        "mode": "mixed",
+        "threads": 4,
+        "label": "locked",
+        "wallUsPerDate": 12.372,
+        "cpuUsPerDate": 11.778,
+        "peakMiB": 8.844
+      },
+      {
+        "mode": "mixed",
+        "threads": 4,
+        "label": "perthread",
+        "wallUsPerDate": 6.876,
+        "cpuUsPerDate": 15.761,
+        "peakMiB": 9.141
+      },
+      {
+        "mode": "fallback",
+        "threads": 1,
+        "label": "original",
+        "wallUsPerDate": 361.416,
+        "cpuUsPerDate": 315.431,
+        "peakMiB": 8.812
+      },
+      {
+        "mode": "fallback",
+        "threads": 1,
+        "label": "locked",
+        "wallUsPerDate": 116.654,
+        "cpuUsPerDate": 72.783,
+        "peakMiB": 8.75
+      },
+      {
+        "mode": "fallback",
+        "threads": 1,
+        "label": "perthread",
+        "wallUsPerDate": 95.755,
+        "cpuUsPerDate": 76.075,
+        "peakMiB": 8.672
+      },
+      {
+        "mode": "fallback",
+        "threads": 4,
+        "label": "original",
+        "wallUsPerDate": 146.089,
+        "cpuUsPerDate": 418.025,
+        "peakMiB": 9.125
+      },
+      {
+        "mode": "fallback",
+        "threads": 4,
+        "label": "locked",
+        "wallUsPerDate": 108.554,
+        "cpuUsPerDate": 77.787,
+        "peakMiB": 8.797
+      },
+      {
+        "mode": "fallback",
+        "threads": 4,
+        "label": "perthread",
+        "wallUsPerDate": 43.212,
+        "cpuUsPerDate": 106.141,
+        "peakMiB": 9.062
+      }
+    ],
+    "translatedX86": [
+      {
+        "mode": "common",
+        "threads": 1,
+        "label": "original",
+        "wallUsPerDate": 0.829,
+        "cpuUsPerDate": 0.512,
+        "peakMiB": 3.75
+      },
+      {
+        "mode": "common",
+        "threads": 1,
+        "label": "locked",
+        "wallUsPerDate": 0.757,
+        "cpuUsPerDate": 0.535,
+        "peakMiB": 3.758
+      },
+      {
+        "mode": "common",
+        "threads": 1,
+        "label": "perthread",
+        "wallUsPerDate": 0.786,
+        "cpuUsPerDate": 0.358,
+        "peakMiB": 3.754
+      },
+      {
+        "mode": "common",
+        "threads": 4,
+        "label": "original",
+        "wallUsPerDate": 0.285,
+        "cpuUsPerDate": 0.518,
+        "peakMiB": 3.773
+      },
+      {
+        "mode": "common",
+        "threads": 4,
+        "label": "locked",
+        "wallUsPerDate": 0.228,
+        "cpuUsPerDate": 0.32,
+        "peakMiB": 3.789
+      },
+      {
+        "mode": "common",
+        "threads": 4,
+        "label": "perthread",
+        "wallUsPerDate": 0.274,
+        "cpuUsPerDate": 0.585,
+        "peakMiB": 3.789
+      },
+      {
+        "mode": "mixed",
+        "threads": 1,
+        "label": "original",
+        "wallUsPerDate": 296.192,
+        "cpuUsPerDate": 190.785,
+        "peakMiB": 5.34
+      },
+      {
+        "mode": "mixed",
+        "threads": 1,
+        "label": "locked",
+        "wallUsPerDate": 58.713,
+        "cpuUsPerDate": 57.105,
+        "peakMiB": 5.258
+      },
+      {
+        "mode": "mixed",
+        "threads": 1,
+        "label": "perthread",
+        "wallUsPerDate": 66.202,
+        "cpuUsPerDate": 41.473,
+        "peakMiB": 5.301
+      },
+      {
+        "mode": "mixed",
+        "threads": 4,
+        "label": "original",
+        "wallUsPerDate": 133.267,
+        "cpuUsPerDate": 179.632,
+        "peakMiB": 5.867
+      },
+      {
+        "mode": "mixed",
+        "threads": 4,
+        "label": "locked",
+        "wallUsPerDate": 51.35,
+        "cpuUsPerDate": 43.736,
+        "peakMiB": 5.324
+      },
+      {
+        "mode": "mixed",
+        "threads": 4,
+        "label": "perthread",
+        "wallUsPerDate": 62.147,
+        "cpuUsPerDate": 52.655,
+        "peakMiB": 5.859
+      },
+      {
+        "mode": "fallback",
+        "threads": 1,
+        "label": "original",
+        "wallUsPerDate": 1863.791,
+        "cpuUsPerDate": 1329.018,
+        "peakMiB": 5.344
+      },
+      {
+        "mode": "fallback",
+        "threads": 1,
+        "label": "locked",
+        "wallUsPerDate": 281.247,
+        "cpuUsPerDate": 202.604,
+        "peakMiB": 5.246
+      },
+      {
+        "mode": "fallback",
+        "threads": 1,
+        "label": "perthread",
+        "wallUsPerDate": 300.935,
+        "cpuUsPerDate": 210.387,
+        "peakMiB": 5.281
+      },
+      {
+        "mode": "fallback",
+        "threads": 4,
+        "label": "original",
+        "wallUsPerDate": 933.113,
+        "cpuUsPerDate": 1492.785,
+        "peakMiB": 5.953
+      },
+      {
+        "mode": "fallback",
+        "threads": 4,
+        "label": "locked",
+        "wallUsPerDate": 404.637,
+        "cpuUsPerDate": 310.265,
+        "peakMiB": 5.289
+      },
+      {
+        "mode": "fallback",
+        "threads": 4,
+        "label": "perthread",
+        "wallUsPerDate": 210.252,
+        "cpuUsPerDate": 354.975,
+        "peakMiB": 5.914
+      }
+    ]
+  },
+  "sessionReader": {
+    "method": "Native arm64 CodexTurnActivity.Reader.read on 64 synthetic files. Each contains one start record and 128 progress records. The 0, 1, 8 and 64 counts select equivalent UTC offsets requiring Foundation instead of the shared parser. Eight scans per file per process, seven process pairs, reversed order on alternate pairs. Cold creates a reader for every call. Warm reuses a populated reader. Filesystem cache and other system load were uncontrolled.",
+    "results": [
+      {
+        "of64": 0,
+        "mode": "cold",
+        "label": "original",
+        "scanCpuUs": 65.727,
+        "scanWallUs": 84.159,
+        "processPeakMiB": 6.5
+      },
+      {
+        "of64": 0,
+        "mode": "cold",
+        "label": "perthread",
+        "scanCpuUs": 47.783,
+        "scanWallUs": 51.728,
+        "processPeakMiB": 6.484
+      },
+      {
+        "of64": 0,
+        "mode": "warm",
+        "label": "original",
+        "scanCpuUs": 22.096,
+        "scanWallUs": 22.313,
+        "processPeakMiB": 6.453
+      },
+      {
+        "of64": 0,
+        "mode": "warm",
+        "label": "perthread",
+        "scanCpuUs": 24.957,
+        "scanWallUs": 25.32,
+        "processPeakMiB": 6.422
+      },
+      {
+        "of64": 1,
+        "mode": "cold",
+        "label": "original",
+        "scanCpuUs": 57.158,
+        "scanWallUs": 141.383,
+        "processPeakMiB": 9.344
+      },
+      {
+        "of64": 1,
+        "mode": "cold",
+        "label": "perthread",
+        "scanCpuUs": 70.887,
+        "scanWallUs": 140.131,
+        "processPeakMiB": 9.297
+      },
+      {
+        "of64": 1,
+        "mode": "warm",
+        "label": "original",
+        "scanCpuUs": 22.598,
+        "scanWallUs": 22.631,
+        "processPeakMiB": 9.172
+      },
+      {
+        "of64": 1,
+        "mode": "warm",
+        "label": "perthread",
+        "scanCpuUs": 29.729,
+        "scanWallUs": 30.045,
+        "processPeakMiB": 9.188
+      },
+      {
+        "of64": 8,
+        "mode": "cold",
+        "label": "original",
+        "scanCpuUs": 88.166,
+        "scanWallUs": 116.399,
+        "processPeakMiB": 9.391
+      },
+      {
+        "of64": 8,
+        "mode": "cold",
+        "label": "perthread",
+        "scanCpuUs": 80.836,
+        "scanWallUs": 170.003,
+        "processPeakMiB": 9.312
+      },
+      {
+        "of64": 8,
+        "mode": "warm",
+        "label": "original",
+        "scanCpuUs": 38.248,
+        "scanWallUs": 40.066,
+        "processPeakMiB": 9.297
+      },
+      {
+        "of64": 8,
+        "mode": "warm",
+        "label": "perthread",
+        "scanCpuUs": 22.762,
+        "scanWallUs": 22.953,
+        "processPeakMiB": 9.234
+      },
+      {
+        "of64": 64,
+        "mode": "cold",
+        "label": "original",
+        "scanCpuUs": 305.881,
+        "scanWallUs": 392.198,
+        "processPeakMiB": 9.406
+      },
+      {
+        "of64": 64,
+        "mode": "cold",
+        "label": "perthread",
+        "scanCpuUs": 142.537,
+        "scanWallUs": 315.029,
+        "processPeakMiB": 9.312
+      },
+      {
+        "of64": 64,
+        "mode": "warm",
+        "label": "original",
+        "scanCpuUs": 23.947,
+        "scanWallUs": 24.806,
+        "processPeakMiB": 9.344
+      },
+      {
+        "of64": 64,
+        "mode": "warm",
+        "label": "perthread",
+        "scanCpuUs": 23.553,
+        "scanWallUs": 25.175,
+        "processPeakMiB": 9.266
+      }
+    ],
+    "interpretation": "At 64 fallback files the cold-reader CPU median decreased. Sparse fallback and unchanged-file samples have mixed wall and CPU differences. These observations do not establish a general scan acceleration or user-visible app latency."
+  },
+  "limits": "No whole-app, battery, hosted runner or physical Intel performance claim from these measurements.",
+  "harness": {
+    "gate": "INCONCLUSIVE",
+    "independentReviewSha256": "dbd001c6860ce63d343980dbdb6fd8d50a954f920364a267f5468014b59ccb88"
+  },
+  "evidenceSha256": {
+    "samples-arm64.json": "ac9e1c1784d361bdff68618695f1b8c495f701bb75b98a046c86b4624a473796",
+    "samples-x86_64.json": "30ea3f93f48712b8d60d3d13dc3314a7a2226a2c7e0f25677f54126b053ef36c",
+    "activity/samples.json": "e3110604ad29e3f15149e74bc47aafed2e34a1228dad704ea3f4222fab74e48c",
+    "parity-arm64.log": "4b152a368a485a3a39721197ef9b465edda7cb013af6f13cef059b1fa1977686",
+    "parity-x86_64.log": "c529e6d73655956a174c011b13846ecf3bcf96800ca8cad62f46d3cfe6384f01",
+    "copilot-arm64.log": "4edadfa11c880a9d674f36e32bd5547646e6d75a88b5b9e1e498a21185e04198",
+    "copilot-x86_64.log": "31d228d6475afea4d931ce47835e70f6c7753c2e77069dcfb2c58013c2acfece",
+    "reviewed.patch": "6f6b7e1f581f032e11120e07bd2e9de3009b49f30b71db151591b2c7c9fadbd5"
+  }
+}
