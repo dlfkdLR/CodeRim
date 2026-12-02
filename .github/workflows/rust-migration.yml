@@ -27,6 +27,91 @@ concurrency:
   cancel-in-progress: ${{ github.run_attempt == '1' }}
 
 jobs:
+  apple-ui-changes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      settings: ${{ steps.changes.outputs.settings }}
+      search: ${{ steps.changes.outputs.search }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: changes
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: bash Scripts/rust_migration/apple_ui_changes.sh "$BASE" >> "$GITHUB_OUTPUT"
+
+  macos-settings-window:
+    needs: [apple-ui-changes, macos-bundle]
+    if: needs.apple-ui-changes.outputs.settings == 'true'
+    runs-on: macos-26
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compare the published and packaged Settings windows on the runner desktop
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/settings/qa" "$RUNNER_TEMP/settings/reference" "$RUNNER_TEMP/settings/candidate"
+          cd "$RUNNER_TEMP/settings/qa"
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "macos-migration-qa-$GITHUB_SHA" --dir .
+          unset GH_TOKEN
+          shasum -a 256 -c SHA256SUMS.txt
+          ditto -x -k CodeRim-*.zip ../candidate
+          cd ../reference
+          curl --fail --location --silent --show-error --retry 2 -o reference.zip https://github.com/dlfkdLR/CodeRim/releases/download/v2.1.41/CodeRim-2.1.41.zip
+          echo '4ac0af13250c2517683f3dd423df612db04a496913625cfea4021b19a0d4cf78  reference.zip' | shasum -a 256 -c -
+          ditto -x -k reference.zip .
+          cd "$GITHUB_WORKSPACE"
+          python3 Scripts/rust_migration/settings-window/check.py "$RUNNER_TEMP/settings/reference/CodeRim.app" "$RUNNER_TEMP/settings/candidate/CodeRim.app" "$RUNNER_TEMP/settings/captures"
+          python3 Scripts/rust_migration/settings-window/compare.py "$RUNNER_TEMP/settings/captures"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() }}
+        with:
+          name: macos-settings-window-comparison
+          path: ${{ runner.temp }}/settings/captures
+          if-no-files-found: warn
+          retention-days: 3
+
+  iphone-provider-search:
+    needs: apple-ui-changes
+    if: needs.apple-ui-changes.outputs.search == 'true'
+    runs-on: macos-26
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Compare actual provider selection and search on the same iPhone Simulator
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          rustup target add aarch64-apple-ios-sim
+          phone=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for runtime,group in json.load(sys.stdin)["devices"].items() if "iOS" in runtime for d in group if d["name"].startswith("iPhone")))')
+          args=()
+          if [[ -n "$BASE" ]] && git cat-file -e "${BASE}:iOS/CodeRimMobile/MobileProviderSelection.swift" 2>/dev/null; then
+            args+=(--previous "$BASE")
+          fi
+          python3 Scripts/rust_migration/mobile-provider-search/check-simulator.py --device "$phone" --out "$RUNNER_TEMP/provider-search" --optimized "${args[@]}"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() }}
+        with:
+          name: iphone-provider-search-comparison
+          path: |
+            ${{ runner.temp }}/provider-search/*-metrics.json
+            ${{ runner.temp }}/provider-search/*-tests.json
+            ${{ runner.temp }}/provider-search/*.log
+            ${{ runner.temp }}/provider-search/*.xcresult
+          if-no-files-found: warn
+          retention-days: 3
+
   mobile-contracts:
     runs-on: macos-26
     # A cold simulator boot and build can consume 28 minutes before XCTest starts.

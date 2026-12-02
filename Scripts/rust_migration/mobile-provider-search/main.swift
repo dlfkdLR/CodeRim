@@ -94,14 +94,14 @@ if CommandLine.arguments.contains("--restored") {
     let queries = ["s", "serv", "8", "Service 7", "service-", "no match", "클로", "CLAUDE", ""]
     var checksums = [String: Int]()
     for round in 0..<9 {
-      let names = ["single", "settings", "show", "rust"]
+      let names = ["single", "settings", "show", "candidate"]
       for mode in names[(round % 4)...] + names[..<(round % 4)] {
         var checksum = 0
         let start = DispatchTime.now().uptimeNanoseconds
         let cpu = clock()
         for _ in 0..<9 {
           for q in queries {
-            let rows = mode == "rust" ? migrated(providers, q) : released(providers, q)
+            let rows = mode == "candidate" ? migrated(providers, q) : released(providers, q)
             let empty: Bool
             let header: Int
             if mode == "settings" || mode == "show" {

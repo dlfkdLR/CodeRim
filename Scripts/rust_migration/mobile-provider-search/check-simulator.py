@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Measure the app process while searching the actual iPhone provider screen in three builds."""
 import argparse
+import json
+import math
 from pathlib import Path
 import subprocess
 
@@ -29,17 +31,50 @@ def stage(revision, destination):
         target.write("\n" + (HERE / "SimulatorMeasurement.swift").read_text())
 
 
+def record_results(result, directory, run, device):
+    def export(kind):
+        payload = subprocess.check_output(
+            ["xcrun", "xcresulttool", "get", "test-results", kind, "--path", result]
+        )
+        (directory / (run + "-" + kind + ".json")).write_bytes(payload)
+        return json.loads(payload)
+
+    nodes = list(export("tests")["testNodes"])
+    cases = {}
+    while nodes:
+        node = nodes.pop()
+        nodes.extend(node.get("children", []))
+        if node["nodeType"] == "Test Case":
+            cases.setdefault(node["nodeIdentifier"], []).append(node.get("result"))
+    search = "ProviderSearchMeasurement/testSearch()"
+    traits = "ProviderSearchMeasurement/testSelectionTraits()"
+    if any(cases.get(case) != ["Passed"] for case in (search, traits)):
+        raise ValueError(f"Provider UI journeys did not both pass: {cases}")
+
+    metrics = {
+        metric["identifier"]: metric["measurements"]
+        for case in export("metrics") if case["testIdentifier"] == search
+        for sample in case["testRuns"] if sample["device"]["deviceId"] == device
+        for metric in sample["metrics"]
+    }
+    for name in ["com.apple.dt.XCTMetric_CPU-dev.coderim.mobile.time", "com.apple.dt.XCTMetric_Clock.time.monotonic"]:
+        values = metrics.get(name, [])
+        if len(values) != 7 or not all(math.isfinite(value) and value > 0 for value in values):
+            raise ValueError(f"Missing seven measured provider searches for {name} on {device}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--device", required=True, help="Available iPhone Simulator UDID")
     parser.add_argument("--out", type=Path, required=True, help="New directory for source and results")
     parser.add_argument("--candidate", default="HEAD")
+    parser.add_argument("--previous", default=PREVIOUS, help="Previous implementation to compare on the same device")
     parser.add_argument("--optimized", action="store_true",
                         help="Measure Release code with the synthetic debug fixture, in reversed pairs")
     args = parser.parse_args()
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
-    builds = {"previous": PREVIOUS, "candidate": args.candidate, "published": "v2.1.41"}
+    builds = {"previous": args.previous, "candidate": args.candidate, "published": "v2.1.41"}
     order = ["candidate", "previous", "previous", "candidate"] if args.optimized else list(builds)
     for index, label in enumerate(order, 1):
         destination = out / label
@@ -60,9 +95,7 @@ def main():
                             "ENABLE_TESTABILITY=YES", "ARCHS=arm64", "ONLY_ACTIVE_ARCH=YES"])
         with (out / (run + ".log")).open("w") as log:
             subprocess.run(command, cwd=destination, stdout=log, stderr=subprocess.STDOUT, check=True)
-        with (out / (run + "-metrics.json")).open("w") as metrics:
-            subprocess.run(["xcrun", "xcresulttool", "get", "test-results", "metrics", "--path", result],
-                           stdout=metrics, check=True)
+        record_results(result, out, run, args.device)
 
 
 if __name__ == "__main__":
