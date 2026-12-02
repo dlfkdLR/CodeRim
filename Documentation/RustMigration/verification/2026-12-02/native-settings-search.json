@@ -1,0 +1,493 @@
+{
+  "macSettings": {
+    "applied": "715657a6",
+    "released": "v2.1.41",
+    "appExecutablesSha256": {
+      "reference": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+      "candidate": "25abdbe1fa56a7442e220286c39b9abe1b7d41e91256fca0eee357ce3d87db8d"
+    },
+    "packagedArchitectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "codesign": "Local ad-hoc, codesign --verify --deep --strict succeeded",
+    "windowControllerTestCasesPassed": 8,
+    "peerReviewSha256": "94903a952aa04fca2de877aa3499e644eeb7c28c04df0969492f8eccb21cf5b6",
+    "formalGate": "INCONCLUSIVE",
+    "realSettingsCapture": {
+      "shapesInPoints": [
+        [
+          960,
+          672
+        ],
+        [
+          860,
+          620
+        ]
+      ],
+      "appearances": [
+        "Dark",
+        "Light"
+      ],
+      "categories": [
+        "General",
+        "Usage",
+        "Providers",
+        "Notch",
+        "Diagnostics",
+        "Information"
+      ],
+      "pairs": 24,
+      "pairsWithEqualAccessibilityTrees": 24,
+      "pairsWithEqualFirstImages": 19,
+      "pixelsCompared": 56559360,
+      "mismatchesOrUnstableRepeats": [
+        {
+          "appearance": "Dark",
+          "pane": "compact-diagnostics",
+          "between": 606380,
+          "publicRepeat": 0,
+          "candidateRepeat": 0
+        },
+        {
+          "appearance": "Dark",
+          "pane": "compact-information",
+          "between": 607927,
+          "publicRepeat": 0,
+          "candidateRepeat": 0
+        },
+        {
+          "appearance": "Dark",
+          "pane": "compact-notch",
+          "between": 610538,
+          "publicRepeat": 0,
+          "candidateRepeat": 0
+        },
+        {
+          "appearance": "Dark",
+          "pane": "compact-usage",
+          "between": 0,
+          "publicRepeat": 0,
+          "candidateRepeat": 480
+        },
+        {
+          "appearance": "Dark",
+          "pane": "normal-general",
+          "between": 17231,
+          "publicRepeat": 17,
+          "candidateRepeat": 0
+        },
+        {
+          "appearance": "Light",
+          "pane": "normal-general",
+          "between": 10,
+          "publicRepeat": 0,
+          "candidateRepeat": 10
+        }
+      ],
+      "rawComparisonSha256": "7eec1abadb59caf80934060f58234f12644564f0c32129218ad1112082140a6f",
+      "result": "Open. Three dark compact captures show a gray inactive candidate titlebar and sidebar against an active reference. One dark first-image match also had an unstable candidate repeat. Activation and material differences require equivalent window state and stable repeats on an isolated runner.",
+      "testedBundles": {
+        "reference": {
+          "Dark": {
+            "sha256": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+            "lightInfoOverride": false,
+            "uuid": [
+              "UUID: 4F4022F9-B034-34D4-B16F-50A2D38352B9 (x86_64) <executable>",
+              "UUID: 68950D14-8FE5-317F-A986-1A9BCDA24596 (arm64) <executable>"
+            ]
+          },
+          "Light": {
+            "sha256": "5a3f171b43f5cedc0ddec88f1b136b78233fa7196655874bdbfa90d466a308c0",
+            "lightInfoOverride": true,
+            "uuid": [
+              "UUID: 4F4022F9-B034-34D4-B16F-50A2D38352B9 (x86_64) <executable>",
+              "UUID: 68950D14-8FE5-317F-A986-1A9BCDA24596 (arm64) <executable>"
+            ]
+          }
+        },
+        "candidate": {
+          "Dark": {
+            "sha256": "25abdbe1fa56a7442e220286c39b9abe1b7d41e91256fca0eee357ce3d87db8d",
+            "lightInfoOverride": false,
+            "uuid": [
+              "UUID: 735D40D1-B8E3-3FA4-BC40-EE5CE064E201 (x86_64) <executable>",
+              "UUID: 60CBBED8-944B-3C44-B2BB-23DF0C679EDA (arm64) <executable>"
+            ]
+          },
+          "Light": {
+            "sha256": "dce22958e6981bdd22f0e513ef17b6800d5aea34c20f630c10528d2674f2f070",
+            "lightInfoOverride": true,
+            "uuid": [
+              "UUID: 735D40D1-B8E3-3FA4-BC40-EE5CE064E201 (x86_64) <executable>",
+              "UUID: 60CBBED8-944B-3C44-B2BB-23DF0C679EDA (arm64) <executable>"
+            ]
+          }
+        }
+      },
+      "testedAppearanceCopies": "Both Light captures used disposable copies with the light appearance override in Info.plist and a new local signature. For each version both Mach-O architecture UUIDs matched its Dark executable."
+    },
+    "localUserDesktop": "Local graphical tests were stopped. Split pure model and compile evidence from subsequent hosted UI results."
+  },
+  "iphoneProviderSearch": {
+    "applied": "dde712cb",
+    "prior": "3a983618",
+    "released": "v2.1.41",
+    "sourceCallers": [
+      "MobileProviderSelection",
+      "MobileIslandProviderPicker"
+    ],
+    "scope": "The two SwiftUI lists reuse a single Swift filter. It calls the native locale-aware CF predicate with the same options and does not allocate a name/ID pair array or a separate result index buffer.",
+    "peerReviewSha256": "510bcc48d5bb4886b7f83374a89079ad0ea9f9a768f8864d26da5f4755d2b9ee",
+    "formalGate": "INCONCLUSIVE",
+    "hostInputs": {
+      "architectures": [
+        "arm64",
+        "x86_64 via Rosetta"
+      ],
+      "locales": [
+        "en_US",
+        "tr_TR",
+        "az_AZ",
+        "lt_LT",
+        "ko_KR",
+        "ja_JP",
+        "de_DE",
+        "fr_FR",
+        "ar_SA",
+        "el_GR",
+        "sv_SE"
+      ],
+      "totalRows": 33704,
+      "releaseSafeRows": 28952,
+      "restoredNulRows": 4752,
+      "historicalAndNativeOutputsIdentical": true
+    },
+    "appSearchCpuUsPerQuery": null,
+    "modelCpuUsPerQuery": {
+      "arm64": [
+        {
+          "size": 4,
+          "scenario": "all-name",
+          "medianUsPerQuery": {
+            "bridge": 5.116666666666667,
+            "native": 2.8666666666666667,
+            "ns": 2.15,
+            "release": 6.916666666666666
+          },
+          "fasterThanBridge": 7
+        },
+        {
+          "size": 4,
+          "scenario": "all-id",
+          "medianUsPerQuery": {
+            "bridge": 4.449999999999999,
+            "native": 4.583333333333333,
+            "ns": 3.8333333333333335,
+            "release": 12.916666666666668
+          },
+          "fasterThanBridge": 4
+        },
+        {
+          "size": 4,
+          "scenario": "miss",
+          "medianUsPerQuery": {
+            "bridge": 4.433333333333334,
+            "native": 3.7,
+            "ns": 3.216666666666667,
+            "release": 12.583333333333334
+          },
+          "fasterThanBridge": 7
+        },
+        {
+          "size": 4,
+          "scenario": "mixed",
+          "medianUsPerQuery": {
+            "bridge": 8.151851851851852,
+            "native": 6.844444444444445,
+            "ns": 6.270370370370371,
+            "release": 16.02962962962963
+          },
+          "fasterThanBridge": 7
+        },
+        {
+          "size": 82,
+          "scenario": "all-name",
+          "medianUsPerQuery": {
+            "bridge": 38.6,
+            "native": 31.183333333333334,
+            "ns": 35.4,
+            "release": 145.16666666666669
+          },
+          "fasterThanBridge": 8
+        },
+        {
+          "size": 82,
+          "scenario": "all-id",
+          "medianUsPerQuery": {
+            "bridge": 63.61666666666667,
+            "native": 67.11666666666666,
+            "ns": 73.58333333333333,
+            "release": 275.75
+          },
+          "fasterThanBridge": 4
+        },
+        {
+          "size": 82,
+          "scenario": "miss",
+          "medianUsPerQuery": {
+            "bridge": 72.13333333333333,
+            "native": 63.36666666666667,
+            "ns": 76.23333333333332,
+            "release": 279.76666666666665
+          },
+          "fasterThanBridge": 8
+        },
+        {
+          "size": 82,
+          "scenario": "mixed",
+          "medianUsPerQuery": {
+            "bridge": 119.92222222222222,
+            "native": 119.4962962962963,
+            "ns": 120.94814814814815,
+            "release": 291.47037037037035
+          },
+          "fasterThanBridge": 5
+        },
+        {
+          "size": 100,
+          "scenario": "all-name",
+          "medianUsPerQuery": {
+            "bridge": 44.849999999999994,
+            "native": 36.13333333333333,
+            "ns": 42.766666666666666,
+            "release": 156.76666666666665
+          },
+          "fasterThanBridge": 8
+        },
+        {
+          "size": 100,
+          "scenario": "all-id",
+          "medianUsPerQuery": {
+            "bridge": 79.5,
+            "native": 69.51666666666667,
+            "ns": 87.1,
+            "release": 314.9
+          },
+          "fasterThanBridge": 6
+        },
+        {
+          "size": 100,
+          "scenario": "miss",
+          "medianUsPerQuery": {
+            "bridge": 81.48333333333333,
+            "native": 77.56666666666666,
+            "ns": 95.71666666666667,
+            "release": 342.66666666666663
+          },
+          "fasterThanBridge": 7
+        },
+        {
+          "size": 100,
+          "scenario": "mixed",
+          "medianUsPerQuery": {
+            "bridge": 137.16296296296298,
+            "native": 125.16111111111111,
+            "ns": 144.23148148148147,
+            "release": 374.1111111111111
+          },
+          "fasterThanBridge": 6
+        }
+      ],
+      "x86_64": [
+        {
+          "size": 4,
+          "scenario": "all-name",
+          "medianUsPerQuery": {
+            "bridge": 5.2,
+            "native": 4.666666666666666,
+            "ns": 2.95,
+            "release": 10.75
+          },
+          "fasterThanBridge": 6
+        },
+        {
+          "size": 4,
+          "scenario": "all-id",
+          "medianUsPerQuery": {
+            "bridge": 7.016666666666667,
+            "native": 6.516666666666667,
+            "ns": 5.266666666666667,
+            "release": 20.233333333333334
+          },
+          "fasterThanBridge": 7
+        },
+        {
+          "size": 4,
+          "scenario": "miss",
+          "medianUsPerQuery": {
+            "bridge": 6.983333333333333,
+            "native": 5.85,
+            "ns": 4.45,
+            "release": 19.416666666666664
+          },
+          "fasterThanBridge": 8
+        },
+        {
+          "size": 4,
+          "scenario": "mixed",
+          "medianUsPerQuery": {
+            "bridge": 10.25925925925926,
+            "native": 9.587037037037037,
+            "ns": 8.516666666666666,
+            "release": 21.272222222222222
+          },
+          "fasterThanBridge": 8
+        },
+        {
+          "size": 82,
+          "scenario": "all-name",
+          "medianUsPerQuery": {
+            "bridge": 53.233333333333334,
+            "native": 38.266666666666666,
+            "ns": 45.35,
+            "release": 206.05
+          },
+          "fasterThanBridge": 8
+        },
+        {
+          "size": 82,
+          "scenario": "all-id",
+          "medianUsPerQuery": {
+            "bridge": 91.88333333333333,
+            "native": 78.75,
+            "ns": 93.3,
+            "release": 403.1166666666667
+          },
+          "fasterThanBridge": 8
+        },
+        {
+          "size": 82,
+          "scenario": "miss",
+          "medianUsPerQuery": {
+            "bridge": 89.5,
+            "native": 79.51666666666667,
+            "ns": 92.41666666666666,
+            "release": 402.8333333333333
+          },
+          "fasterThanBridge": 8
+        },
+        {
+          "size": 82,
+          "scenario": "mixed",
+          "medianUsPerQuery": {
+            "bridge": 147.78518518518518,
+            "native": 138.68333333333334,
+            "ns": 159.9,
+            "release": 425.8648148148148
+          },
+          "fasterThanBridge": 8
+        },
+        {
+          "size": 100,
+          "scenario": "all-name",
+          "medianUsPerQuery": {
+            "bridge": 65.4,
+            "native": 45.36666666666667,
+            "ns": 53.349999999999994,
+            "release": 248.71666666666667
+          },
+          "fasterThanBridge": 8
+        },
+        {
+          "size": 100,
+          "scenario": "all-id",
+          "medianUsPerQuery": {
+            "bridge": 104.71666666666667,
+            "native": 95.56666666666666,
+            "ns": 112.41666666666666,
+            "release": 488.75
+          },
+          "fasterThanBridge": 7
+        },
+        {
+          "size": 100,
+          "scenario": "miss",
+          "medianUsPerQuery": {
+            "bridge": 108.85,
+            "native": 97.2,
+            "ns": 113.73333333333333,
+            "release": 498.15
+          },
+          "fasterThanBridge": 8
+        },
+        {
+          "size": 100,
+          "scenario": "mixed",
+          "medianUsPerQuery": {
+            "bridge": 184.65185185185186,
+            "native": 169.72222222222223,
+            "ns": 198.78333333333333,
+            "release": 529.0666666666666
+          },
+          "fasterThanBridge": 7
+        }
+      ]
+    },
+    "simulatorEvidence": {
+      "device": "iPhone 17 Pro, iOS 26.5",
+      "before": {
+        "passedUIJourneys": 2,
+        "result": "Two actual journeys passed in the first previous-bridge run."
+      },
+      "candidate": "Search test logged a pass. The follow-on run was stopped before the result bundle was finalized. No four-run comparison or end-to-end speed claim.",
+      "builtBinaries": {
+        "bridge.CodeRimMobile": {
+          "sha256": "bdb82c912f19c8f0971a1f8edad0dca2ea32dadc11b6c4c7129465dae67e4197",
+          "bytes": 3675728,
+          "arch": "arm64",
+          "exportsSearch": true,
+          "otherMobileExportExamples": [
+            "_cr_mobile_catalog_free",
+            "_cr_mobile_catalog_plan",
+            "_cr_mobile_dashboard_display_seconds"
+          ]
+        },
+        "bridge.libcoderim_mobile.a": {
+          "sha256": "de37f7932d0f6ba1bd7cde1c1ad6c4622f640a3f22a28a39f693c4952a3630a7",
+          "bytes": 3809616,
+          "arch": "arm64",
+          "exportsSearch": true,
+          "otherMobileExportExamples": [
+            "_cr_mobile_catalog_free",
+            "_cr_mobile_catalog_plan",
+            "_cr_mobile_dashboard_display_seconds"
+          ]
+        },
+        "native.CodeRimMobile": {
+          "sha256": "d912d4d58d3d67ecfe7e49e99bcab0ad55ae6e168d3baab8855d5c8c16397b1c",
+          "bytes": 3674944,
+          "arch": "arm64",
+          "exportsSearch": false,
+          "otherMobileExportExamples": [
+            "_cr_mobile_catalog_free",
+            "_cr_mobile_catalog_plan",
+            "_cr_mobile_dashboard_display_seconds"
+          ]
+        },
+        "native.libcoderim_mobile.a": {
+          "sha256": "1b767f0dc0e06f0ee4f5e2317b99aa31f9c16fa5288766c48e47911221e0c521",
+          "bytes": 3807328,
+          "arch": "arm64",
+          "exportsSearch": false,
+          "otherMobileExportExamples": [
+            "_cr_mobile_catalog_free",
+            "_cr_mobile_catalog_plan",
+            "_cr_mobile_dashboard_display_seconds"
+          ]
+        }
+      }
+    },
+    "physicalDeviceAndBattery": "Unverified."
+  }
+}
