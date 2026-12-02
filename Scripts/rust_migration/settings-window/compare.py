@@ -104,7 +104,7 @@ def main():
                 size=size,
                 sha256=images,
                 medianOpaqueRed={
-                    k: median_channel(decoded[k]) for k in ["reference", "candidate"]
+                    k: median_channel(image) for k, image in decoded.items()
                 },
             )
             entry["between"] = comparison(
@@ -148,18 +148,18 @@ def main():
                 after = focus["candidate"]["panes"][pane]["focus"]
                 if before not in ("retained", "restored") or before != after:
                     raise ValueError(f"Different foreground state before capture for {appearance} {pane}")
-    for entry in entries:
-        light = entry["appearanceRequested"] == "Light"
-        if any((red >= 140) != light for red in entry["medianOpaqueRed"].values()):
-            raise ValueError(
-                "Observed background does not match requested appearance: "
-                + entry["pane"]
-                + " "
-                + entry["appearanceRequested"]
-            )
+    wrong_appearance = [
+        f"{entry['appearanceRequested']} {entry['pane']}"
+        for entry in entries
+        if any((red >= 140) != (entry["appearanceRequested"] == "Light")
+               for red in entry["medianOpaqueRed"].values())
+    ]
+    result["wrongAppearance"] = wrong_appearance
     result["pairs"] = entries
     result["totalComparedPixels"] = sum(e["size"][0] * e["size"][1] for e in entries)
     (base / "comparison.json").write_text(json.dumps(result, indent=2) + "\n")
+    if wrong_appearance:
+        raise SystemExit("Observed background does not match requested appearance in " + ", ".join(wrong_appearance))
     differences = [
         f"{r['appearanceRequested']} {r['pane']}"
         for r in entries
