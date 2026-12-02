@@ -13,6 +13,8 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 TAG = "v2.1.41"
+# This fetched baseline has the exact date parser used before the quota port (22de13f4^).
+DATE_CONTROL = "e6af546998b2314b778e2617628bfd8c02723bae"
 
 
 def fixture():
@@ -150,10 +152,10 @@ def fixture():
     }
 
 
-def read(path, release):
+def read(path, revision):
     return (
-        subprocess.check_output(["git", "-C", ROOT, "show", f"{TAG}:{path}"], text=True)
-        if release
+        subprocess.check_output(["git", "-C", ROOT, "show", f"{revision}:{path}"], text=True)
+        if revision
         else (ROOT / path).read_text()
     )
 
@@ -165,11 +167,9 @@ def declaration(source, prefix):
 def build(side, args, root):
     # Include the real parsing method and its data/error/date dependencies without
     # compiling any request, credential or process integration into this fixture.
-    release = side == "release"
-    provider = read("Sources/CodeRim/Notch/CopilotNotchProvider.swift", release)
-    if side in ["previous-rust", "shared-date-control"]:
-        # Before this change the opt-in product already used Rust's timestamp fast path.
-        provider = read("Sources/CodeRim/Notch/CopilotNotchProvider.swift", True)
+    revision = TAG if side == "release" else None
+    historical_control = side in ("previous-rust", "shared-date-control")
+    provider = read("Sources/CodeRim/Notch/CopilotNotchProvider.swift", TAG if historical_control else revision)
     if side == "shared-date-control":
         provider = provider.replace(
             "        let keys = order +",
@@ -186,9 +186,9 @@ def build(side, args, root):
             '?? date(root["quota_reset_date_utc"])\n            ?? date(root["quota_reset_date"])',
             "?? rootReset()",
         )
-    domain = read("Sources/CodeRim/Notch/NotchUsageModel.swift", release)
-    error = read("Sources/CodeRim/Notch/NotchProvider.swift", release)
-    dates = read("Sources/CodeRim/Utilities/TranscriptLines.swift", release)
+    domain = read("Sources/CodeRim/Notch/NotchUsageModel.swift", revision)
+    error = read("Sources/CodeRim/Notch/NotchProvider.swift", revision)
+    dates = read("Sources/CodeRim/Utilities/TranscriptLines.swift", DATE_CONTROL if historical_control else revision)
     text = "import Foundation\n#if CODERIM_RUST_ACCOUNTING\nimport CCodeRimAccounting\n#endif\n"
     text += (
         declaration(domain, "struct LimitWindow:").split("    /// Compact counts", 1)[0]

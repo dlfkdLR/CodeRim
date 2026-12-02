@@ -67,11 +67,29 @@ enum TranscriptLines {
             if seconds.isFinite { return Date(timeIntervalSinceReferenceDate: seconds) }
         }
         #endif
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        if let date = formatter.date(from: stamp) { return date }
-        formatter.formatOptions = [.withInternetDateTime]
-        return formatter.date(from: stamp)
+        // Foundation formatters are mutable. Reuse a pair only on its owning thread.
+        let dictionary = Thread.current.threadDictionary
+        let key = "dev.coderim.TranscriptLines.dateReaders"
+        if let readers = dictionary[key] as? DateReaders { return readers.date(from: stamp) }
+        let readers = DateReaders()
+        dictionary[key] = readers
+        return readers.date(from: stamp)
+    }
+
+    private struct DateReaders {
+        let fractional: ISO8601DateFormatter
+        let whole: ISO8601DateFormatter
+
+        init() {
+            fractional = ISO8601DateFormatter()
+            fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+            whole = ISO8601DateFormatter()
+            whole.formatOptions = [.withInternetDateTime]
+        }
+
+        func date(from stamp: String) -> Date? {
+            fractional.date(from: stamp) ?? whole.date(from: stamp)
+        }
     }
 }
 
