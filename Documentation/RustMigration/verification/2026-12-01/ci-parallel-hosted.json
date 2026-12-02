@@ -276,6 +276,47 @@
           "activeLongestSeconds": 1010
         }
       }
+    },
+    {
+      "id": 46630992736,
+      "sha": "68adbbaede03385ca2e2953b671199ee60fbd1cd",
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/46630992736",
+      "elapsedSeconds": 1719,
+      "resultCounts": {
+        "success": 16,
+        "failure": 2,
+        "cancelled": 1
+      },
+      "criticalTerminalJob": {
+        "job": "macos-tests",
+        "startUtc": "2026-12-01T11:08:31Z",
+        "endUtc": "2026-12-01T11:21:38Z",
+        "queueSeconds": 931,
+        "elapsedSeconds": 787,
+        "result": "success"
+      },
+      "platformComparisonGroups": {
+        "windows-x64": {
+          "makespanSeconds": 767,
+          "queueInclusiveSeconds": 770,
+          "activeLongestSeconds": 766
+        },
+        "macos-intel": {
+          "makespanSeconds": 1517,
+          "queueInclusiveSeconds": 1521,
+          "activeLongestSeconds": 1000
+        },
+        "macos-arm64": {
+          "makespanSeconds": 1325,
+          "queueInclusiveSeconds": 1629,
+          "activeLongestSeconds": 526
+        },
+        "windows-arm64": {
+          "makespanSeconds": 946,
+          "queueInclusiveSeconds": 949,
+          "activeLongestSeconds": 946
+        }
+      }
     }
   ],
   "contention": "The two parallel runs overlapped. The first run waited 2689 seconds from workflow creation before its final 609-second Apple storage job started. These timings include runner scheduling and do not isolate the effect of job splitting.",
@@ -390,7 +431,7 @@
       }
     }
   },
-  "state": "Ordinary CI passed on 144da7e2. Parity finished in 2473 seconds, with 17 successful jobs and two failed interactive Windows checks. The subsequent Windows history concurrency, dense pointer and Universal build optimizations require hosted evidence. Full release parity remains open.",
+  "state": "Parity at 68adbbae ended in 1719 seconds with 16 successes, two Windows ARM64 failures and one unassigned simulator job. The separately observed bundle and durable-history step durations are comparable observations. The elapsed time for this incomplete run cannot establish an improvement for a complete suite.",
   "supersededRuns": {
     "applied": "f834a92a",
     "policy": "First attempts on a ref replace older first attempts. Explicit reruns have run-specific groups. PR merge refs and branch push refs remain separate.",
@@ -937,5 +978,101 @@
     },
     "independentSHA256": "4b7764ffb539865a47e399541b1fa4e0fbd4ca7d20a6a72a81c374539d71f2c4",
     "formalDecision": "REJECT"
+  },
+  "observedAt68ad": {
+    "fromRun": 46622776491,
+    "toRun": 46630992736,
+    "universalBuildStepSeconds": [
+      711,
+      374
+    ],
+    "universalJobActiveSeconds": [
+      1152,
+      741
+    ],
+    "swiftTestJobActiveSeconds": [
+      543,
+      787
+    ],
+    "universalCache": {
+      "key": "macOS-ARM64-swift-release-v1-36f9f914244d029fb089ce9e20c03a161fcc4290daaa2c3820a8ae9cd240f0d2-72b8ed67d3f56fad6ca52aeae31fe31c788b5455c473a723a92b41596a6f31f4-144da7e2fdc4d149eba3f9bd8e17a23d8792acfe",
+      "restoredFrom": "ordinary CI, same dependency and compiler fingerprint",
+      "bytes": 2041652315,
+      "trackedMtimes": 2980
+    },
+    "swiftTestCache": {
+      "restored": false,
+      "trackedMtimes": 0
+    },
+    "durableHistoryStepSeconds": {
+      "x64": [
+        343,
+        280
+      ],
+      "arm64": [
+        356,
+        318
+      ]
+    },
+    "x64Desktop": {
+      "run": 46630992736,
+      "artifactID": 15481181085,
+      "artifactSHA256": "sha256:82fa65bb93f28c60651bd31507221e21a84f51521f02721bf5a7db2f31cc545b",
+      "views": 25,
+      "dense": {
+        "release": {
+          "width": 980,
+          "height": 680,
+          "bgraSha256": "686a8ebad2c095a27a008dca948ded27c6b8223ed97868504ce0f8325978e606",
+          "backing": {
+            "different": 0,
+            "differentBounds": null,
+            "exact": true,
+            "overlap": null,
+            "partial": 0,
+            "transparent": 52
+          }
+        },
+        "candidate": {
+          "width": 980,
+          "height": 680,
+          "bgraSha256": "686a8ebad2c095a27a008dca948ded27c6b8223ed97868504ce0f8325978e606",
+          "backing": {
+            "different": 0,
+            "differentBounds": null,
+            "exact": true,
+            "overlap": null,
+            "partial": 0,
+            "transparent": 52
+          }
+        }
+      },
+      "crossVersionBothChannelsMatch": 25
+    },
+    "windowsCore": {
+      "x64Passed": 4702,
+      "arm64Passed": 4701,
+      "arm64Failed": 1,
+      "arm64Failure": "Initial valid Write in OversizedCacheCannotReplaceAnExistingReadableSnapshot failed at File.Move with a sharing violation before the oversized write. No lock holder identified.",
+      "nativeHandleMatrix": {
+        "combinationsPerArchitecture": 100,
+        "failures": 0
+      },
+      "followingDiagnosticCommit": "3a983618",
+      "localDiagnosticReviewSha256": "19fc553307ebfcc04736ba50ae13efe50aa595ff0c4e5f76aa34f6339039934c",
+      "localDiagnosticGate": "REJECT",
+      "candidateRoundTripRepeatsPassedPerArchitecture": 12,
+      "candidateRepeatedMethod": "SnapshotRoundTripSeparatesPublicFreshQuotasFromRawRestartCache"
+    },
+    "windowsArm64Desktop": "The native control, release and candidate could not register a tray icon with the hosted Windows shell.",
+    "simulator": {
+      "conclusion": "cancelled",
+      "runnerID": 0,
+      "capacityAnnotations": [
+        "The job was not acquired by Runner of type hosted even after multiple attempts",
+        "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+      ],
+      "lastObservedSuccessfulRun": 46622776491
+    }
   }
 }
