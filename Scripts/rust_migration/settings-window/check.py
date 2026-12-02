@@ -115,13 +115,13 @@ def capture(observer, app, work, output, appearance, anchor=None):
                     )
                 first = stem.with_suffix(".png")
                 repeat = stem.with_suffix(".repeat.png")
-                if observe("focus-state") != "focused":
+                if observe("capture-state", width, height) != "focused":
                     raise RuntimeError(f"Owned window lost focus before {stem.name}")
                 snapshot(".png")
                 for attempt in range(1, 7):
                     time.sleep(0.2)
                     snapshot(".repeat.png")
-                    if observe("focus-state") != "focused":
+                    if observe("capture-state", width, height) != "focused":
                         raise RuntimeError(f"Owned window lost focus during {stem.name}")
                     if digest(first) == digest(repeat):
                         break

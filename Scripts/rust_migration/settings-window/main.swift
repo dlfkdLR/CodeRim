@@ -2,6 +2,14 @@ import AppKit
 import ApplicationServices
 import Foundation
 
+// AX uses a top-left origin. AppKit's primary screen has a bottom-left origin.
+func captureOrigin(size: CGSize, screen: CGRect, visible: CGRect) -> CGPoint? {
+  guard size.width.isFinite, size.height.isFinite, size.width > 0, size.height > 0,
+    visible.width >= size.width, visible.height >= size.height
+  else { return nil }
+  return CGPoint(x: visible.minX, y: screen.maxY - visible.maxY)
+}
+
 func fail(_ message: String) -> Never {
   FileHandle.standardError.write(Data((message + "\n").utf8))
   exit(1)
@@ -99,7 +107,31 @@ func settingsHasFocus() -> Bool {
   }
   return CFEqual(window, focused)
 }
-if command == "focus-state" {
+func requestedFrame() -> CGRect {
+  guard CommandLine.arguments.count == 6, let width = Double(CommandLine.arguments[4]),
+    let height = Double(CommandLine.arguments[5]), let screen = NSScreen.screens.first
+  else { fail("Missing requested size or primary display") }
+  let size = CGSize(width: width, height: height)
+  guard let origin = captureOrigin(size: size, screen: screen.frame, visible: screen.visibleFrame)
+  else { fail("Requested size \(size) does not fit the primary visible screen \(screen.visibleFrame).") }
+  return CGRect(origin: origin, size: size)
+}
+func ownedFrame() -> CGRect {
+  var size = CGSize.zero
+  var origin = CGPoint.zero
+  guard let bounds = attr(window, kAXSizeAttribute), CFGetTypeID(bounds) == AXValueGetTypeID(),
+    AXValueGetValue(bounds as! AXValue, .cgSize, &size),
+    let point = attr(window, kAXPositionAttribute), CFGetTypeID(point) == AXValueGetTypeID(),
+    AXValueGetValue(point as! AXValue, .cgPoint, &origin)
+  else { fail("Cannot recover the owned window frame") }
+  return CGRect(origin: origin, size: size)
+}
+if command == "focus-state" || command == "capture-state" {
+  if command == "capture-state" {
+    let requested = requestedFrame()
+    let actual = ownedFrame()
+    guard actual == requested else { fail("Requested frame \(requested), observed \(actual) at capture.") }
+  }
   print(settingsHasFocus() ? "focused" : "unfocused")
 } else if command == "focus" {
   if settingsHasFocus() {
@@ -148,20 +180,30 @@ if command == "focus-state" {
         AXUIElementPerformAction(buttons[0], kAXPressAction as CFString) == .success
   else { fail("Expected one actionable connection row named " + name) }
 } else if command == "resize" {
-  guard CommandLine.arguments.count == 6, let width = Double(CommandLine.arguments[4]),
-    let height = Double(CommandLine.arguments[5])
-  else { fail("Missing requested size") }
-  var size = CGSize(width: width, height: height)
-  guard let requested = AXValueCreate(.cgSize, &size),
+  let target = requestedFrame()
+  var origin = target.origin
+  var size = target.size
+  // A centered window can be clipped by the right or bottom edge on a small desktop.
+  guard let position = AXValueCreate(.cgPoint, &origin),
+    AXUIElementSetAttributeValue(window, kAXPositionAttribute as CFString, position) == .success,
+    let requested = AXValueCreate(.cgSize, &size),
     AXUIElementSetAttributeValue(window, kAXSizeAttribute as CFString, requested) == .success
-  else { fail("Cannot size the owned window") }
-  Thread.sleep(forTimeInterval: 0.15)
-  guard let raw = attr(window, kAXSizeAttribute), CFGetTypeID(raw) == AXValueGetTypeID() else {
-    fail("Cannot recover the owned window size")
-  }
-  var actual = CGSize.zero
-  guard AXValueGetValue(raw as! AXValue, .cgSize, &actual), actual == size else {
-    fail("Window size differs from request: " + String(describing: actual))
+  else { fail("Cannot position and size the owned window") }
+
+  let deadline = ProcessInfo.processInfo.systemUptime + 3
+  var matchedSince: TimeInterval?
+  while true {
+    let actual = ownedFrame()
+    let now = ProcessInfo.processInfo.systemUptime
+    if actual == target {
+      let start = matchedSince ?? now
+      if now - start >= 0.2 { break }
+      matchedSince = start
+    } else {
+      matchedSince = nil
+    }
+    guard now < deadline else { fail("Requested frame \(target), observed \(actual) while resizing.") }
+    RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05))
   }
 } else if command == "select" {
   guard CommandLine.arguments.count == 5 else { fail("Missing sidebar selection") }
