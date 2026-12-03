@@ -5,13 +5,17 @@ set -euo pipefail
 base=${1:-}
 settings=true
 search=true
+resources=true
+paths=$(mktemp)
+trap 'rm -f "$paths"' EXIT
 if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
-    changes=$(git diff --name-only --no-renames "$base" HEAD -- .); then
+    git diff --name-only --no-renames -z "$base" HEAD -- . > "$paths"; then
     settings=false
     search=false
-    while IFS= read -r path; do
+    resources=false
+    while IFS= read -r -d '' path; do
         case "$path" in
-            Sources/CodeRim/Settings/*|Sources/CodeRim/Providers/*SettingsView.swift|Sources/CodeRim/MenuBar/*|Rust/bridge/*/*settings_navigation*|Scripts/rust_migration/settings-window/*|Scripts/rust_migration/ui_comparison/*|Scripts/rust_migration/benchmark_gui_idle.py|Scripts/rust_migration/check_macos_data_rollback.py)
+            Sources/CodeRim/Settings/*|Sources/CodeRim/Providers/*SettingsView.swift|Sources/CodeRim/MenuBar/*|Rust/bridge/*/*settings_navigation*|Scripts/rust_migration/prepare_macos_comparison.sh|Scripts/rust_migration/settings-window/*|Scripts/rust_migration/ui_comparison/*|Scripts/rust_migration/benchmark_gui_idle.py|Scripts/rust_migration/check_macos_data_rollback.py)
                 settings=true ;;
             Sources/CodeRimShared/MobileModels.swift|iOS/CodeRimMobile/*|iOS/CodeRimMobileTests/MobileContractTests.swift|iOS/CodeRimMobileUITests/*|iOS/CodeRimMobile.xcodeproj/*|iOS/Config/*|Rust/bridge/*/*mobile_provider_search*|Scripts/rust_migration/mobile-provider-search/*)
                 search=true ;;
@@ -19,6 +23,15 @@ if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
                 settings=true
                 search=true ;;
         esac
-    done <<< "$changes"
+        case "$path" in
+            Rust/windows-cli/*|Rust/tests/*|Rust/cli/tests/*|Rust/bridge/tests/*|Rust/widget/tests/*) ;;
+            Sources/*|Assets/*|Config/*|Package.swift|Package.resolved|Rust/*|WidgetExtension/*|LICENSE|NOTICE|\
+            Scripts/build*|Scripts/package*|Scripts/prepare_swift_dependencies.py|Scripts/ci_source_mtimes.py|Scripts/verify*|Scripts/sign_app.sh|\
+            Scripts/rust_migration/apple.py|Scripts/rust_migration/benchmark_gui_idle.py|Scripts/rust_migration/mac_process_usage.c|\
+            Scripts/rust_migration/check_macos_data_rollback.py|Scripts/rust_migration/prepare_macos_comparison.sh|\
+            .github/actions/swift-cache/*|.github/workflows/rust-migration.yml|Scripts/rust_migration/apple_ui_changes.sh)
+                resources=true ;;
+        esac
+    done < "$paths"
 fi
-printf 'settings=%s\nsearch=%s\n' "$settings" "$search"
+printf 'settings=%s\nsearch=%s\nresources=%s\n' "$settings" "$search" "$resources"

@@ -14,6 +14,10 @@ on:
       - 'MobileRelay/**'
       - 'WidgetExtension/**'
       - 'Config/**'
+      - 'Assets/**'
+      - 'LICENSE'
+      - 'NOTICE'
+      - '.github/actions/swift-cache/**'
       - 'Package.swift'
       - 'Package.resolved'
       - '.github/workflows/rust-migration.yml'
@@ -33,6 +37,7 @@ jobs:
     outputs:
       settings: ${{ steps.changes.outputs.settings }}
       search: ${{ steps.changes.outputs.search }}
+      resources: ${{ steps.changes.outputs.resources }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -43,7 +48,7 @@ jobs:
         run: bash Scripts/rust_migration/apple_ui_changes.sh "$BASE" >> "$GITHUB_OUTPUT"
 
   macos-settings-window:
-    needs: [apple-ui-changes, macos-bundle]
+    needs: [apple-ui-changes, macos-package-build]
     if: needs.apple-ui-changes.outputs.settings == 'true'
     runs-on: macos-26
     timeout-minutes: 15
@@ -54,21 +59,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Compare the published and packaged Settings windows on the runner desktop
+      - name: Fetch and verify both Mac comparison packages
         env:
           GH_TOKEN: ${{ github.token }}
+        run: bash Scripts/rust_migration/prepare_macos_comparison.sh "$RUNNER_TEMP/settings"
+      - name: Compare the published and packaged Settings windows on the runner desktop
         run: |
-          mkdir -p "$RUNNER_TEMP/settings/qa" "$RUNNER_TEMP/settings/reference" "$RUNNER_TEMP/settings/candidate"
-          cd "$RUNNER_TEMP/settings/qa"
-          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "macos-migration-qa-$GITHUB_SHA" --dir .
-          unset GH_TOKEN
-          shasum -a 256 -c SHA256SUMS.txt
-          ditto -x -k CodeRim-*.zip ../candidate
-          cd ../reference
-          curl --fail --location --silent --show-error --retry 2 -o reference.zip https://github.com/dlfkdLR/CodeRim/releases/download/v2.1.41/CodeRim-2.1.41.zip
-          echo '4ac0af13250c2517683f3dd423df612db04a496913625cfea4021b19a0d4cf78  reference.zip' | shasum -a 256 -c -
-          ditto -x -k reference.zip .
-          cd "$GITHUB_WORKSPACE"
           # AppKit uses the desktop appearance for the unmodified Dark bundles.
           # The Light bundles have an explicit per-bundle Aqua preference.
           appearance='tell application "System Events" to tell appearance preferences'
@@ -98,6 +94,40 @@ jobs:
         with:
           name: macos-settings-window-comparison
           path: ${{ runner.temp }}/settings/captures
+          if-no-files-found: warn
+          retention-days: 3
+
+  macos-app-resources:
+    needs: [apple-ui-changes, macos-package-build]
+    if: needs.apple-ui-changes.outputs.resources == 'true'
+    runs-on: macos-26
+    timeout-minutes: 25
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch and verify both Mac comparison packages
+        id: bundles
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash Scripts/rust_migration/prepare_macos_comparison.sh "$RUNNER_TEMP/resources"
+      - name: Measure fresh and reopened launches to the first visible notch
+        working-directory: ${{ runner.temp }}/resources
+        run: python3 "$GITHUB_WORKSPACE/Scripts/rust_migration/benchmark_gui_idle.py" reference/CodeRim.app candidate/CodeRim.app launch.json --launch --pairs 5
+      - name: Measure CPU, memory, energy, disk activity and wakeups with the notch visible
+        if: ${{ !cancelled() && steps.bundles.outcome == 'success' }}
+        working-directory: ${{ runner.temp }}/resources
+        run: python3 "$GITHUB_WORKSPACE/Scripts/rust_migration/benchmark_gui_idle.py" reference/CodeRim.app candidate/CodeRim.app idle.json --pairs 3 --warmup 45 --seconds 90
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() }}
+        with:
+          name: macos-app-resource-comparison
+          path: |
+            ${{ runner.temp }}/resources/launch.json
+            ${{ runner.temp }}/resources/idle.json
           if-no-files-found: warn
           retention-days: 3
 
@@ -1000,7 +1030,7 @@ jobs:
       - name: Save source timestamps for incremental builds
         run: python3 Scripts/ci_source_mtimes.py save
 
-  macos-bundle:
+  macos-package-build:
     runs-on: macos-26
     timeout-minutes: 60
     steps:
@@ -1022,28 +1052,6 @@ jobs:
       - name: Verify offline install from the release ZIP and DMG
         id: package
         run: python3 Scripts/rust_migration/check_macos_package.py --require-rust-widget --require-restart-helper --require-rename-helper "$RUNNER_TEMP/rust-app/CodeRim.app" "$RUNNER_TEMP/migration-packages"
-      - name: Observe the production update restart callback and bounded AppKit veto
-        run: |
-          git fetch --no-tags --depth=1 origin 14c332b30fd35cd266b40a4f9384b4b065b63707
-          app="$RUNNER_TEMP/rust-app/CodeRim.app"
-          python3 Scripts/rust_migration/restart-contract/check.py --frameworks "$app/Contents/Frameworks" \
-            --helper "$app/Contents/Helpers/CodeRimRestart" --veto-timeout --output "$RUNNER_TEMP/migration-packages/restart.json"
-      - name: Exercise the legacy app rename and cancellation
-        run: |
-          python3 Scripts/rust_migration/rename-contract/check.py --check-timeout --arch "$(uname -m)" \
-            --helper "$RUNNER_TEMP/rust-app/CodeRim.app/Contents/Helpers/CodeRimCLI" \
-            --output "$RUNNER_TEMP/migration-packages/rename.json"
-      - name: Reopen published usage data across upgrade, rollback and backup replay
-        run: |
-          reference="$RUNNER_TEMP/published-v2.1.41"
-          mkdir "$reference"
-          cd "$reference"
-          curl --fail --location --silent --show-error --retry 2 --output reference.zip \
-            https://github.com/dlfkdLR/CodeRim/releases/download/v2.1.41/CodeRim-2.1.41.zip
-          echo '4ac0af13250c2517683f3dd423df612db04a496913625cfea4021b19a0d4cf78  reference.zip' | shasum -a 256 -c -
-          ditto -x -k reference.zip .
-          python3 "$GITHUB_WORKSPACE/Scripts/rust_migration/check_macos_data_rollback.py" \
-            "$reference/CodeRim.app" "$RUNNER_TEMP/rust-app/CodeRim.app" "$RUNNER_TEMP/migration-packages/rollback.json"
       - name: Preserve verified test installers for this commit
         if: ${{ !cancelled() && steps.package.outcome == 'success' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -1053,22 +1061,62 @@ jobs:
             ${{ runner.temp }}/migration-packages/*.zip
             ${{ runner.temp }}/migration-packages/*.dmg
             ${{ runner.temp }}/migration-packages/SHA256SUMS.txt
+            ${{ runner.temp }}/migration-packages/verified.json
           retention-days: 3
           compression-level: 0
           if-no-files-found: error
+      - name: Save source timestamps for incremental builds
+        run: python3 Scripts/ci_source_mtimes.py save
+
+  macos-bundle:
+    needs: macos-package-build
+    if: ${{ !cancelled() }}
+    runs-on: macos-26
+    timeout-minutes: 60
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Require a successful universal build and offline installation
+        env:
+          PACKAGE_RESULT: ${{ needs.macos-package-build.result }}
+        run: test "$PACKAGE_RESULT" = success
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Open the verified candidate from this run
+        id: candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash Scripts/rust_migration/prepare_macos_comparison.sh "$RUNNER_TEMP/bundle-checks" candidate
+      - name: Observe the production update restart callback and bounded AppKit veto
+        if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
+        run: |
+          git fetch --no-tags --depth=1 origin 14c332b30fd35cd266b40a4f9384b4b065b63707
+          app="$RUNNER_TEMP/bundle-checks/candidate/CodeRim.app"
+          python3 Scripts/rust_migration/restart-contract/check.py --frameworks "$app/Contents/Frameworks" \
+            --helper "$app/Contents/Helpers/CodeRimRestart" --veto-timeout --output "$RUNNER_TEMP/bundle-checks/qa/restart.json"
+      - name: Exercise the legacy app rename and cancellation
+        if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
+        run: |
+          python3 Scripts/rust_migration/rename-contract/check.py --check-timeout --arch "$(uname -m)" \
+            --helper "$RUNNER_TEMP/bundle-checks/candidate/CodeRim.app/Contents/Helpers/CodeRimCLI" \
+            --output "$RUNNER_TEMP/bundle-checks/qa/rename.json"
+      - name: Reopen published usage data across upgrade, rollback and backup replay
+        if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
+        run: |
+          directory="$RUNNER_TEMP/bundle-checks"
+          bash Scripts/rust_migration/prepare_macos_comparison.sh "$directory" reference
+          python3 Scripts/rust_migration/check_macos_data_rollback.py \
+            "$directory/reference/CodeRim.app" "$directory/candidate/CodeRim.app" "$directory/qa/rollback.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
         with:
           name: macos-migration-installation
           path: |
-            ${{ runner.temp }}/migration-packages/verified.json
-            ${{ runner.temp }}/migration-packages/rollback.json
-            ${{ runner.temp }}/migration-packages/restart.json
-            ${{ runner.temp }}/migration-packages/rename.json
+            ${{ runner.temp }}/bundle-checks/qa/verified.json
+            ${{ runner.temp }}/bundle-checks/qa/rollback.json
+            ${{ runner.temp }}/bundle-checks/qa/restart.json
+            ${{ runner.temp }}/bundle-checks/qa/rename.json
           if-no-files-found: error
-
-      - name: Save source timestamps for incremental builds
-        run: python3 Scripts/ci_source_mtimes.py save
 
   windows-package:
     defaults: *windows-shell
