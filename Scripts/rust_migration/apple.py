@@ -299,6 +299,22 @@ def replace_bundle(staged, destination):
         raise OSError(number, os.strerror(number), destination)
 
 
+def compare_status_line_helpers(reference, candidate):
+    def compare(arch):
+        available = subprocess.run(["/usr/bin/arch", "-" + arch, "/usr/bin/true"], capture_output=True)
+        if available.returncode:
+            print(f"Claude status-line {arch} was built but cannot execute on this QA host.", flush=True)
+            return
+        subprocess.run(["python3", ROOT / "Scripts/rust_migration/claude-stdin-bridge/check.py", "--arch", arch,
+                        reference, candidate], check=True)
+
+    # Each comparator creates its own temporary helper copies and synthetic profiles.
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        checks = [pool.submit(compare, arch) for arch in ("arm64", "x86_64")]
+        for check in checks:
+            check.result()
+
+
 def build_app(work, output):
     # Reserve a new QA destination independently of the normal packaged app path.
     output.mkdir(parents=True, exist_ok=False)
@@ -319,13 +335,7 @@ def build_app(work, output):
                         "build", "-c", "release", "--arch", "arm64", "--arch", "x86_64", "--product", product,
                         "-Xswiftc", "-warnings-as-errors"],
                        cwd=ROOT, check=True)
-    for arch in ("arm64", "x86_64"):
-        available = subprocess.run(["/usr/bin/arch", "-" + arch, "/usr/bin/true"], capture_output=True)
-        if available.returncode:
-            print(f"Claude status-line {arch} was built but cannot execute on this QA host.", flush=True)
-            continue
-        subprocess.run(["python3", ROOT / "Scripts/rust_migration/claude-stdin-bridge/check.py", "--arch", arch,
-                        oracle_dir / "CodeRimClaudeBridge", bundle / "Contents/Helpers/CodeRimClaudeBridge"], check=True)
+    compare_status_line_helpers(oracle_dir / "CodeRimClaudeBridge", bundle / "Contents/Helpers/CodeRimClaudeBridge")
     reference = work / "reference/CodeRim.app/Contents"
     (reference / "Helpers").mkdir(parents=True)
     shutil.copy2(bundle / "Contents/Info.plist", reference / "Info.plist")
