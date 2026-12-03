@@ -118,8 +118,11 @@ jobs:
           xcrun simctl bootstatus "$phone" -b
           trap 'xcrun simctl status_bar "$phone" clear' EXIT
           xcrun simctl status_bar "$phone" override --time '9:41'
+          # Vary the first build across workflow numbers without adding simulator runs.
+          first=candidate
+          if (( GITHUB_RUN_NUMBER % 2 == 0 )); then first=previous; fi
           python3 Scripts/rust_migration/mobile-provider-search/check-simulator.py --device "$phone" \
-            --out "$RUNNER_TEMP/provider-search" --optimized
+            --out "$RUNNER_TEMP/provider-search" --optimized --first "$first"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: ${{ !cancelled() }}
         with:

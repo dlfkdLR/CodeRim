@@ -74,12 +74,21 @@ def main():
     parser.add_argument("--previous", help="Override the previous implementation (optimized runs use the pinned Rust search bridge)")
     parser.add_argument("--optimized", action="store_true",
                         help="Measure Release code with the synthetic debug fixture, in reversed pairs")
+    parser.add_argument("--first", choices=("previous", "candidate"),
+                        help="Build that occupies the first and last optimized measurements (default: candidate)")
     args = parser.parse_args()
+    if args.first and not args.optimized:
+        parser.error("--first requires --optimized")
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
     previous = args.previous or (BRIDGE_CONTROL if args.optimized else PREVIOUS)
     builds = {"previous": previous, "candidate": args.candidate, "published": "v2.1.41"}
-    order = ["candidate", "previous", "previous", "candidate"] if args.optimized else list(builds)
+    order = list(builds)
+    if args.optimized:
+        first = args.first or "candidate"
+        second = "candidate" if first == "previous" else "previous"
+        order = [first, second, second, first]
+    print("Provider comparison order:", " / ".join(order), flush=True)
     revisions = {label: subprocess.check_output(
         ["git", "rev-parse", "--verify", builds[label] + "^{commit}"], cwd=ROOT, text=True
     ).strip() for label in dict.fromkeys(order)}
