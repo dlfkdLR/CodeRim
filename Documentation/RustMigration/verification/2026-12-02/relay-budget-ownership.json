@@ -1,0 +1,447 @@
+{
+  "subject": "Ownership and lifetime of the branch Relay daily budget policy",
+  "candidateTree": "0aa15a2176431804cead1f3d0316030a0296879b",
+  "policyComparisonTree": "af336822d14fa0f66b8573bfa283c8867e0fefdd",
+  "comparison": "The two trees have identical MobileRelay sources. The control removes only the budgetPolicy argument in the packaged Worker entry. The candidate supplies the normal Wasm policy. Both execute the same router, SQLite store, admission module and reservation behavior.",
+  "environment": "Local Apple Silicon, Miniflare 5.20261123.1-beta, two workerd children, loopback in-memory fixtures and a rejecting outbound service. CPU is worker process CPU. Route elapsed times also include the local dispatch harness. These observations cover synthetic workloads.",
+  "parity": {
+    "frames": 492,
+    "cases": "c6950880df5197b82c2766249e0f659a5bae1d48bddb08f77fe95711fd07925f",
+    "count": 96,
+    "events": "792bd9410b3a2d0630a28f26f1d68a841f766089be84e8aac1ec3f97dcafe822"
+  },
+  "parityMeaning": "492 restored accounting frames and 96 ordered HTTP, schedule and alarm events had identical digests in both creation orders. Response digests and counted SQL reads/writes matched in every paired route sample.",
+  "samples": "Each active route has nine measured alternating pairs of 24 operations in each creation order following a discarded warm-up pair. Three idle samples per creation order measured 250 ms intervals. Values are per operation. Each pair below is JavaScript then Wasm. The two pairs reflect the two process creation orders.",
+  "matchedWorkerMedianMicroseconds": {
+    "normal/health": {
+      "cpuUs": [
+        [
+          1008.5,
+          921.48
+        ],
+        [
+          1225.92,
+          1261.01
+        ]
+      ],
+      "wallUs": [
+        [
+          2145.8,
+          1795.1
+        ],
+        [
+          2358.18,
+          2370.16
+        ]
+      ]
+    },
+    "normal/snapshot": {
+      "cpuUs": [
+        [
+          1709.08,
+          1803.42
+        ],
+        [
+          1571.93,
+          1788.17
+        ]
+      ],
+      "wallUs": [
+        [
+          2498.38,
+          3069.43
+        ],
+        [
+          2315.98,
+          3077.3
+        ]
+      ]
+    },
+    "normal/alarm": {
+      "cpuUs": [
+        [
+          1047.88,
+          1019.45
+        ],
+        [
+          1181.06,
+          1158.18
+        ]
+      ],
+      "wallUs": [
+        [
+          1988.2,
+          1627.22
+        ],
+        [
+          1947.91,
+          1957.11
+        ]
+      ]
+    },
+    "normal/settle": {
+      "cpuUs": [
+        [
+          792.9,
+          771.05
+        ],
+        [
+          977.59,
+          1035.4
+        ]
+      ],
+      "wallUs": [
+        [
+          1386.61,
+          1431.91
+        ],
+        [
+          1801.05,
+          1772.58
+        ]
+      ]
+    },
+    "normal/idle": {
+      "cpuUs": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "wallUs": [
+        [
+          251344.63,
+          250456.79
+        ],
+        [
+          250611.92,
+          251289.5
+        ]
+      ]
+    },
+    "busy/health": {
+      "cpuUs": [
+        [
+          993.29,
+          953.13
+        ],
+        [
+          1193.93,
+          1220.39
+        ]
+      ],
+      "wallUs": [
+        [
+          1741.37,
+          1678.74
+        ],
+        [
+          2024.31,
+          2092.21
+        ]
+      ]
+    },
+    "busy/snapshot": {
+      "cpuUs": [
+        [
+          1604.55,
+          1568.02
+        ],
+        [
+          1587.81,
+          1611.71
+        ]
+      ],
+      "wallUs": [
+        [
+          2660.24,
+          2534.11
+        ],
+        [
+          2397.43,
+          2392.42
+        ]
+      ]
+    },
+    "busy/alarm": {
+      "cpuUs": [
+        [
+          1258.85,
+          1309.49
+        ],
+        [
+          1132.16,
+          1339.63
+        ]
+      ],
+      "wallUs": [
+        [
+          2188.32,
+          2298.91
+        ],
+        [
+          1720.06,
+          2192.67
+        ]
+      ]
+    },
+    "busy/settle": {
+      "cpuUs": [
+        [
+          837.57,
+          889.46
+        ],
+        [
+          955.6,
+          1119.3
+        ]
+      ],
+      "wallUs": [
+        [
+          1514.98,
+          1612.83
+        ],
+        [
+          1637.15,
+          1835.62
+        ]
+      ]
+    },
+    "busy/idle": {
+      "cpuUs": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "wallUs": [
+        [
+          251442.92,
+          250671.54
+        ],
+        [
+          251335.58,
+          251214.21
+        ]
+      ]
+    },
+    "critical/health": {
+      "cpuUs": [
+        [
+          1075.32,
+          946.84
+        ],
+        [
+          828.65,
+          799.55
+        ]
+      ],
+      "wallUs": [
+        [
+          1956.39,
+          1738.59
+        ],
+        [
+          1316.15,
+          1300.52
+        ]
+      ]
+    },
+    "critical/snapshot": {
+      "cpuUs": [
+        [
+          1398.99,
+          1709.11
+        ],
+        [
+          985.67,
+          1123.53
+        ]
+      ],
+      "wallUs": [
+        [
+          2396.03,
+          2879.9
+        ],
+        [
+          1494.26,
+          1684.48
+        ]
+      ]
+    },
+    "critical/alarm": {
+      "cpuUs": [
+        [
+          856.71,
+          921.35
+        ],
+        [
+          797.86,
+          760.83
+        ]
+      ],
+      "wallUs": [
+        [
+          1514.3,
+          1536.57
+        ],
+        [
+          1219.43,
+          1106.7
+        ]
+      ]
+    },
+    "critical/settle": {
+      "cpuUs": [
+        [
+          698.83,
+          704.87
+        ],
+        [
+          825.38,
+          758.17
+        ]
+      ],
+      "wallUs": [
+        [
+          1117.81,
+          1214.95
+        ],
+        [
+          1430.79,
+          1500.62
+        ]
+      ]
+    },
+    "critical/idle": {
+      "cpuUs": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "wallUs": [
+        [
+          251192.54,
+          251191.75
+        ],
+        [
+          250831.54,
+          251376.0
+        ]
+      ]
+    }
+  },
+  "activeCpuDirectionForWasm": {
+    "differentSigns": 6,
+    "higherBoth": 4,
+    "lowerBoth": 2
+  },
+  "activeWallDirectionForWasm": {
+    "differentSigns": 5,
+    "higherBoth": 5,
+    "lowerBoth": 2
+  },
+  "decision": "Retain the current Rust quota thresholds and reservation arithmetic and the JavaScript coercion path for older stored values. The same-source experiment shows workload-dependent costs. General snapshot and service speedups cannot be credited to the Wasm policy. Keep SQL and persistence improvements independently.",
+  "memoryOwnership": {
+    "wasm": {
+      "wasmSHA256": "e33f6a97eeeb484fbcf40e3cc6eb3762c52bc570cdd38dc06eee762be51f19f7",
+      "functionCount": 74,
+      "growOpcodesByFunction": {
+        "21": "admit",
+        "22": "assign_window"
+      },
+      "directCallSitesToGrowFunctions": [],
+      "initialFunctionTableEntries": [
+        71
+      ],
+      "tableMutationSites": []
+    },
+    "privateAdmissionExperiment": {
+      "source": "frozen baseline with shipping budget adapter",
+      "sharedBytes": 131072,
+      "instances": 3,
+      "adapters": [
+        {
+          "distinctClients": 9001,
+          "privateInstanceGrew": true,
+          "privateBytes": 262144,
+          "sharedMemoryUnchanged": true
+        },
+        {
+          "distinctClients": 9001,
+          "privateInstanceGrew": true,
+          "privateBytes": 262144,
+          "sharedMemoryUnchanged": true
+        }
+      ],
+      "budgetRequests": 3
+    },
+    "replay": "The two per-object instances expanded from 131072 to 262144 bytes while the shared budget instance kept its original 131072-byte buffer and its SQLite claim. The existing 13000-key isolation check also passed.",
+    "injectedChange": "Explicitly expanding the shared buffer from the test harness invalidated its view. The 27 candidate Worker modules were compared against the captured head. Only the test variant of budget.mjs differed. Each original and experimental Worker used the actual Wasm budget engine.",
+    "decision": "Discard the proposed per-call buffer refresh. Both grow-capable exports run on private admission instances. The normal candidate Worker has no path that expands the shared budget instance. The test explicitly growing that separate instance describes a possible future contract change.",
+    "hotPathExperimentActiveWorkloadDirections": {
+      "cpuUs": {
+        "mixedOrTied": 7,
+        "lowerBoth": 3,
+        "higherBoth": 2
+      },
+      "wallUs": {
+        "mixedOrTied": 7,
+        "lowerBoth": 2,
+        "higherBoth": 3
+      },
+      "resident": {
+        "lowerBoth": 7,
+        "mixedOrTied": 5
+      },
+      "footprint": {
+        "lowerBoth": 7,
+        "mixedOrTied": 5
+      },
+      "energyNj": {
+        "mixedOrTied": 7,
+        "lowerBoth": 2,
+        "higherBoth": 3
+      },
+      "wakeups": {
+        "mixedOrTied": 12
+      }
+    },
+    "review": "The addendum corrects the initial interpretation of the injected test. The generic harness verdict for the experiment was INCONCLUSIVE. No deploy or product change was made for this experiment."
+  },
+  "rawSha256": {
+    "matched-worker.mjs": "820df1747ca1a8782f28f60418f8b0864043f60b7f8ce834ac5f94eaae78f16d",
+    "reverse-runtime.mjs": "05f2f26f8ce84f70e3e63f69619a2ddea79a98b008daa3717fd6bf9168005a9a",
+    "workerd-results.json": "b8e921455ef7f23ca54b388c256b98d9740729d4ff64cd8cba8473a7a344585b",
+    "reversed-results.json": "d385e53d53ad84ef3a0ce93cf75644510edbbb5acedfde4785b42202cb74db46",
+    "process-profile.json": "56b8e918c86844ca5e042fc7732aef6145cdcd04194c13d7beb10abead4d2550",
+    "reversed-profile.json": "6f73b6efcdd7f2bc671440d7226464d93dfc099475280f37aa17bda822d54d4f",
+    "before-after-view.mjs": "8e8cfaf6b0c8cf876209ee74788bd8c097cec1676fdea0d0427fe8626b762b4b",
+    "before-after-reverse-view.mjs": "a7519f90f9f0710e8a9ad6800323c1025e342b67f0c748363e3df30a204ae20e",
+    "resource-profile.mjs": "494ecd0902a1231104a3c488ad92b6988068ebd3589a7180d07e3b8447d255c0",
+    "resource-only.c": "5b4e53875c5020cacd9af37ee235c471ab14004c6959373a5cdbf32d95e30049",
+    "view-equivalence.json": "180ebfd71169575e2e75504817dd737f7b253d773e1781a216f0a35db020d6d2",
+    "view-profile.json": "2d3af3bb0766a03dd387c77e5958d3798d7652fa69d3ec3e15b493a5fad5a1f0",
+    "view-profile-reverse.json": "c2b95030b5f2ecd1c2d9680378b0309ee0a2041bdb68193629261cfddd3b0dce",
+    "peer/isolated-admission.json": "c76768fce4124917a93b0b6ae5c1ab9cbe70e0d82834a971fa7a3fad70321dea",
+    "peer/wasm-ownership.json": "846bc0700f44f6be2b9eb1bc6f672cbc6dd0e8432941eeec76d73c9edf223535",
+    "peer/shared-buffer-check.json": "249611d94f6d43bb832858098fdd4a68eb03254c8f5db988cf6ad6568d16a6c6",
+    "peer/metrics-recomputed.json": "fe5d2588b7e419af5836b249062011791dde353ff502ac9fb138066c33d915f7",
+    "peer/view-fix-metrics.json": "e122939eeb663f94cb3ede1617392ad01e65bf625e9224c5b54186b65dfc828e",
+    "peer/independent.json": "fda6a7977280e50da9a48f5bdb1d93da41945b7beb79d4ddd85702da44f3c874",
+    "peer/shipping-reachability-addendum.json": "04f7b34861224037355bebeb7ffacbf03785dd5768dfe168c65c26eb92f05244"
+  }
+}

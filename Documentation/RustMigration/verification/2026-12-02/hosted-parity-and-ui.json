@@ -1,0 +1,496 @@
+{
+  "subject": "Regular CI parallel jobs, Rust migration parity timings, hosted macOS and iPhone UI outcomes",
+  "normalCI": {
+    "id": 46622796783,
+    "head": "144da7e2fdc4d149eba3f9bd8e17a23d8792acfe",
+    "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/46622796783",
+    "jobsUTC": [
+      {
+        "name": "checks",
+        "started_at": "2026-12-01T10:03:59Z",
+        "completed_at": "2026-12-01T10:04:40Z",
+        "conclusion": "success"
+      },
+      {
+        "name": "apple-changes",
+        "started_at": "2026-12-01T10:03:59Z",
+        "completed_at": "2026-12-01T10:04:13Z",
+        "conclusion": "success"
+      },
+      {
+        "name": "ios-tests",
+        "started_at": "2026-12-01T10:25:43Z",
+        "completed_at": "2026-12-01T10:32:23Z",
+        "conclusion": "success"
+      },
+      {
+        "name": "apple-tests",
+        "started_at": "2026-12-01T10:13:50Z",
+        "completed_at": "2026-12-01T10:29:13Z",
+        "conclusion": "success"
+      },
+      {
+        "name": "release-build",
+        "started_at": "2026-12-01T10:17:47Z",
+        "completed_at": "2026-12-01T10:46:08Z",
+        "conclusion": "success"
+      },
+      {
+        "name": "build-and-test",
+        "started_at": "2026-12-01T10:46:10Z",
+        "completed_at": "2026-12-01T10:46:19Z",
+        "conclusion": "success"
+      }
+    ],
+    "observation": "The Linux checks and change detection started together. The Apple tests, simulator tests and release build all overlapped from 10:25:43 to 10:29:13 UTC. The final required check waited for its dependencies. This run covered its own head."
+  },
+  "runs": [
+    {
+      "conclusion": "failure",
+      "created_at": "2026-12-02T05:42:12Z",
+      "head_sha": "af336822d14fa0f66b8573bfa283c8867e0fefdd",
+      "html_url": "https://github.com/dlfkdLR/CodeRim/actions/runs/46819039329",
+      "id": 46819039329,
+      "status": "completed",
+      "updated_at": "2026-12-02T06:22:27Z",
+      "elapsedSeconds": 2415,
+      "jobsByConclusion": {
+        "success": 19,
+        "failure": 3
+      },
+      "exceptions": [
+        {
+          "job": "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)",
+          "id": 143247844654,
+          "conclusion": "failure"
+        },
+        {
+          "job": "iphone-provider-search",
+          "id": 143247926016,
+          "conclusion": "failure"
+        },
+        {
+          "job": "macos-settings-window",
+          "id": 143255414934,
+          "conclusion": "failure"
+        }
+      ],
+      "activeSeconds": {
+        "macos (macos-26-intel, usage)": 929,
+        "macos-storage-menu (macos-26-intel, x86_64)": 324,
+        "Build universal ad-hoc migration bundle": 661,
+        "macos-bundle": 1094,
+        "macos-storage-menu (macos-26, arm64)": 123,
+        "macos (macos-26, usage)": 438,
+        "iphone-provider-search": 1704,
+        "macos-settings-window": 52
+      }
+    },
+    {
+      "conclusion": "failure",
+      "created_at": "2026-12-02T06:47:31Z",
+      "head_sha": "0aa15a2176431804cead1f3d0316030a0296879b",
+      "html_url": "https://github.com/dlfkdLR/CodeRim/actions/runs/46827413528",
+      "id": 46827413528,
+      "status": "completed",
+      "updated_at": "2026-12-02T07:30:47Z",
+      "elapsedSeconds": 2596,
+      "jobsByConclusion": {
+        "failure": 2,
+        "success": 19,
+        "cancelled": 1
+      },
+      "exceptions": [
+        {
+          "job": "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)",
+          "id": 143275799766,
+          "conclusion": "failure"
+        },
+        {
+          "job": "macos-storage-menu (macos-26-intel, x86_64)",
+          "id": 143275800303,
+          "conclusion": "cancelled"
+        },
+        {
+          "job": "macos-settings-window",
+          "id": 143288291763,
+          "conclusion": "failure"
+        }
+      ],
+      "activeSeconds": {
+        "macos-storage-menu (macos-26, arm64)": 119,
+        "macos (macos-26, usage)": 492,
+        "macos (macos-26-intel, usage)": 930,
+        "Build universal ad-hoc migration bundle": 710,
+        "macos-bundle": 1137,
+        "macos-storage-menu (macos-26-intel, x86_64)": 1800,
+        "iphone-provider-search": 1382,
+        "macos-settings-window": 213
+      }
+    }
+  ],
+  "timingMethod": "Workflow duration includes queue time. Usage timings measure the full apple.py usage step. The universal bundle build step and whole bundle job are separate. Each hosted head was observed once with different source, caches, scheduling and runner load.",
+  "macOSUsage": {
+    "originalSixFixturesLocalABBASecondsByWorkerCount": {
+      "1": [
+        331.98,
+        191.85
+      ],
+      "2": [
+        167.41,
+        111.6
+      ]
+    },
+    "viewportOverlapLocalABBASecondsByMode": {
+      "before": [
+        208.41,
+        204.49
+      ],
+      "after": [
+        201.32,
+        202.45
+      ]
+    },
+    "viewport": "The three viewport builds execute in their original order with unchanged comparisons. In both scheduling modes the local pricing, threshold and viewport fixtures produced the same outputs. The released, native and Rust viewport models compared 3962 rows. Scheduling the viewport earlier was introduced after the hosted runs above. A hosted speedup remains unverified."
+  },
+  "macSettings": {
+    "firstRun": "After one resize of the released Settings window, the first run observed 932 by 647 points for a requested 960 by 672 points. The second run reached and verified all 24 frames and focus checks.",
+    "secondRun": {
+      "matchedAccessibilityTrees": 24,
+      "matchedFirstImages": 22,
+      "stableIndividualRepeats": 48,
+      "comparedPixels": 14139840,
+      "wrongAppearance": [
+        "Dark compact-diagnostics",
+        "Dark compact-general",
+        "Dark compact-information",
+        "Dark compact-notch",
+        "Dark compact-providers",
+        "Dark compact-usage",
+        "Dark normal-diagnostics",
+        "Dark normal-general",
+        "Dark normal-information",
+        "Dark normal-notch",
+        "Dark normal-providers",
+        "Dark normal-usage"
+      ],
+      "firstImageDifferences": [
+        {
+          "mode": "Dark",
+          "pane": "normal-usage",
+          "changedPixels": 141,
+          "bounds": [
+            307,
+            432,
+            332,
+            440
+          ]
+        },
+        {
+          "mode": "Light",
+          "pane": "compact-usage",
+          "changedPixels": 141,
+          "bounds": [
+            307,
+            432,
+            332,
+            440
+          ]
+        }
+      ],
+      "medianOpaqueRed": {
+        "Light": [
+          244,
+          246,
+          249,
+          250,
+          254,
+          255
+        ],
+        "Dark": [
+          244,
+          246,
+          249,
+          250,
+          254,
+          255
+        ]
+      }
+    },
+    "hosting": "Neither build displayed the requested dark panes. The workflow had not set or verified the desktop appearance. The appearance test failed. Stable repeated captures alone did not establish parity."
+  },
+  "iPhone": {
+    "testOrder": [
+      "candidate",
+      "previous",
+      "previous",
+      "candidate"
+    ],
+    "samplesPerSearchTest": 7,
+    "firstRun": {
+      "devices": 1,
+      "seconds": {
+        "1-candidate": {
+          "cpu": 0.722566,
+          "elapsed": 2.287238
+        },
+        "2-previous": {
+          "cpu": 0.734037,
+          "elapsed": 2.137564
+        },
+        "3-previous": {
+          "cpu": 0.724669,
+          "elapsed": 2.399688
+        },
+        "4-candidate": {
+          "cpu": 0.633025,
+          "elapsed": 2.178744
+        }
+      },
+      "unmaskedPixels": {
+        "1-candidate / 2-previous": {
+          "settled-provider-list": {
+            "changedPixels": 1263,
+            "bounds": [
+              168,
+              79,
+              276,
+              116
+            ]
+          },
+          "settled-provider-match": {
+            "changedPixels": 3224,
+            "bounds": [
+              168,
+              79,
+              926,
+              1534
+            ]
+          },
+          "settled-no-provider": {
+            "changedPixels": 2393,
+            "bounds": [
+              168,
+              79,
+              276,
+              116
+            ]
+          }
+        },
+        "4-candidate / 3-previous": {
+          "settled-provider-list": {
+            "changedPixels": 54302,
+            "bounds": [
+              0,
+              79,
+              273,
+              553
+            ]
+          },
+          "settled-provider-match": {
+            "changedPixels": 682,
+            "bounds": [
+              243,
+              79,
+              272,
+              116
+            ]
+          },
+          "settled-no-provider": {
+            "changedPixels": 882,
+            "bounds": [
+              245,
+              79,
+              577,
+              1541
+            ]
+          }
+        },
+        "1-candidate / 4-candidate": {
+          "settled-provider-list": {
+            "changedPixels": 2189,
+            "bounds": [
+              169,
+              79,
+              276,
+              116
+            ]
+          },
+          "settled-provider-match": {
+            "changedPixels": 4150,
+            "bounds": [
+              169,
+              79,
+              926,
+              1534
+            ]
+          },
+          "settled-no-provider": {
+            "changedPixels": 2448,
+            "bounds": [
+              168,
+              79,
+              276,
+              116
+            ]
+          }
+        },
+        "2-previous / 3-previous": {
+          "settled-provider-list": {
+            "changedPixels": 55648,
+            "bounds": [
+              0,
+              79,
+              275,
+              553
+            ]
+          },
+          "settled-provider-match": {
+            "changedPixels": 2382,
+            "bounds": [
+              168,
+              79,
+              275,
+              116
+            ]
+          },
+          "settled-no-provider": {
+            "changedPixels": 866,
+            "bounds": [
+              245,
+              79,
+              577,
+              1541
+            ]
+          }
+        }
+      }
+    },
+    "secondRun": {
+      "devices": 1,
+      "seconds": {
+        "1-candidate": {
+          "cpu": 0.63915,
+          "elapsed": 2.88466
+        },
+        "2-previous": {
+          "cpu": 0.602792,
+          "elapsed": 1.879108
+        },
+        "3-previous": {
+          "cpu": 0.497332,
+          "elapsed": 1.912308
+        },
+        "4-candidate": {
+          "cpu": 0.663543,
+          "elapsed": 2.138828
+        }
+      },
+      "unmaskedPixels": {
+        "1-candidate / 2-previous": {
+          "settled-provider-list": {
+            "changedPixels": 0,
+            "bounds": null
+          },
+          "settled-provider-match": {
+            "changedPixels": 0,
+            "bounds": null
+          },
+          "settled-no-provider": {
+            "changedPixels": 0,
+            "bounds": null
+          }
+        },
+        "4-candidate / 3-previous": {
+          "settled-provider-list": {
+            "changedPixels": 180,
+            "bounds": [
+              1,
+              278,
+              273,
+              553
+            ]
+          },
+          "settled-provider-match": {
+            "changedPixels": 0,
+            "bounds": null
+          },
+          "settled-no-provider": {
+            "changedPixels": 394,
+            "bounds": [
+              572,
+              1476,
+              577,
+              1541
+            ]
+          }
+        },
+        "1-candidate / 4-candidate": {
+          "settled-provider-list": {
+            "changedPixels": 53316,
+            "bounds": [
+              0,
+              274,
+              273,
+              553
+            ]
+          },
+          "settled-provider-match": {
+            "changedPixels": 0,
+            "bounds": null
+          },
+          "settled-no-provider": {
+            "changedPixels": 0,
+            "bounds": null
+          }
+        },
+        "2-previous / 3-previous": {
+          "settled-provider-list": {
+            "changedPixels": 53350,
+            "bounds": [
+              0,
+              274,
+              273,
+              553
+            ]
+          },
+          "settled-provider-match": {
+            "changedPixels": 0,
+            "bounds": null
+          },
+          "settled-no-provider": {
+            "changedPixels": 394,
+            "bounds": [
+              572,
+              1476,
+              577,
+              1541
+            ]
+          }
+        }
+      }
+    },
+    "secondRunRevisions": {
+      "candidate": "0aa15a2176431804cead1f3d0316030a0296879b",
+      "previous": "68adbbaede03385ca2e2953b671199ee60fbd1cd"
+    },
+    "outcomes": "In the first run search passed 4/4 and selection passed 3/4. In the second run search and selection passed 4/4 each on the same hosted simulator. Both candidate search CPU and wall medians exceeded their corresponding previous medians in the second run. Search match images were identical in both cross-build pairs. The list and no-match states showed between-run variation within the same version. Whole-device responsiveness and identical images in every compared state remain open."
+  },
+  "otherChecks": {
+    "intelStorageMenu": "The prior run completed both architectures. The second Intel job ended as cancelled. GitHub reported a 25 minute execution timeout and returned no log for the job. Its final subcommand is unknown.",
+    "windowsARM64": "The released and candidate tray and plain visible WinForms control failed shell registration on the hosted Windows 11 ARM64 desktop. Both visible controls observed foreground WWAHost in session 2. The shell returned E_FAIL. The job remains failed. The OS-level root cause has not been established.",
+    "remoteScope": "Actions tested hosted systems. No production deploy, live account, physical iPhone, shipping signature or battery endurance was validated."
+  },
+  "localEvidenceSha256": {
+    "general-ci-jobs.json": "e3f026cc7cf75195620c0d99b107d32eb5f5574dcb05c1bf98aa6e07af2d5efc",
+    "hosted-af336822-jobs.json": "583419658068a3d05494d0c45ea48ce09be8e5e2c2e7ce95693852a834a5687c",
+    "hosted-0aa15a21-jobs.json": "4facbc4b6ee84077d4bdcdf50b8f2a0a17bd0f04796c70d53edb0da72ec28bce",
+    "hosted-intel-menu-annotations.json": "38d8950dbe424499b1be662967c1d2aec3c9ab000ab5bcc7a9007fab22858c2f",
+    "windows-arm64-tray-menu.json": "6920429cdc5afa661a0d2cddeac5abf5b7aa50add5317bb058a128c919569b38",
+    "measures.json": "55b55a47cdc30b1dc0aee34947c07747b3cf85a1eb02e89381e788e8bcb332c6",
+    "local-schedule.json": "cf0867268fd679c3391437b23f6fe233a9770fa612313fa73d4ce6e1d60d4128",
+    "settingsComparison": "c7e55108e155f6146f55e8bff248655723fc83230a59710144103cbc803a3734",
+    "firstSearchComparison": "080547d1a46c2df3a08321578ec4831d56aba0ac1af2253b4795d29bc646a603",
+    "secondSearchComparison": "941daf553645289862fb1431fa29de98f1784688543df618e17cec2fae02d5cf"
+  }
+}
