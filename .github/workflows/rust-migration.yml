@@ -345,26 +345,36 @@ jobs:
             arch: x86_64
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 25
+    env:
+      STORAGE_CONTROL: 0f4ddd890999b10bcaf66a90ee3503853d835dd1
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Compare native import transactions and menu actions with the released Mac app sources
+      - name: Verify the native host and fetch the fixed comparison sources
+        run: |
+          test "$(uname -m)" = "${{ matrix.arch }}"
+          git fetch --no-tags --depth=1 origin refs/tags/v2.1.41:refs/tags/v2.1.41 "$STORAGE_CONTROL"
+          test "$(git rev-parse 'refs/tags/v2.1.41^{commit}')" = 14c332b30fd35cd266b40a4f9384b4b065b63707
+          git worktree add --detach "$RUNNER_TEMP/pre-storage" "$STORAGE_CONTROL"
+      - name: Build the previous and candidate accounting archives
         env:
           CARGO_TARGET_DIR: ${{ runner.temp }}/storage-menu-target
         run: |
-          test "$(uname -m)" = "${{ matrix.arch }}"
-          previous=0f4ddd890999b10bcaf66a90ee3503853d835dd1
-          git fetch --no-tags --depth=1 origin refs/tags/v2.1.41:refs/tags/v2.1.41 "$previous"
-          test "$(git rev-parse 'refs/tags/v2.1.41^{commit}')" = 14c332b30fd35cd266b40a4f9384b4b065b63707
-          git worktree add --detach "$RUNNER_TEMP/pre-storage" "$previous"
           cargo build --locked --release --package coderim-accounting-bridge --manifest-path "$RUNNER_TEMP/pre-storage/Rust/Cargo.toml"
           cp "$CARGO_TARGET_DIR/release/libcoderim_accounting_bridge.a" "$RUNNER_TEMP/pre-storage.a"
           cargo build --locked --release --package coderim-accounting-bridge --manifest-path Rust/Cargo.toml
-          archive="$CARGO_TARGET_DIR/release/libcoderim_accounting_bridge.a"
-          python3 Scripts/rust_migration/source-import-stream/check.py "$archive" "$RUNNER_TEMP/pre-storage.a" \
-            --arch "$(uname -m)" --previous "$previous" > "$RUNNER_TEMP/source-stream.json"
-          python3 Scripts/rust_migration/sqlite-source-commit/check.py --arch "$(uname -m)" --archive "$archive" \
-            --previous "$previous" --previous-archive "$RUNNER_TEMP/pre-storage.a" --output "$RUNNER_TEMP/import-transactions.json"
-          python3 Scripts/rust_migration/macos-status-menu/check.py --arch "$(uname -m)" --archive "$archive" \
+          echo "CARGO_TARGET_DIR=$CARGO_TARGET_DIR" >> "$GITHUB_ENV"
+          echo "STORAGE_ARCHIVE=$CARGO_TARGET_DIR/release/libcoderim_accounting_bridge.a" >> "$GITHUB_ENV"
+      - name: Compare released and candidate source stream imports
+        run: |
+          python3 Scripts/rust_migration/source-import-stream/check.py "$STORAGE_ARCHIVE" "$RUNNER_TEMP/pre-storage.a" \
+            --arch "$(uname -m)" --previous "$STORAGE_CONTROL" > "$RUNNER_TEMP/source-stream.json"
+      - name: Replay native SQLite import transactions
+        run: |
+          python3 Scripts/rust_migration/sqlite-source-commit/check.py --arch "$(uname -m)" --archive "$STORAGE_ARCHIVE" \
+            --previous "$STORAGE_CONTROL" --previous-archive "$RUNNER_TEMP/pre-storage.a" --output "$RUNNER_TEMP/import-transactions.json"
+      - name: Compare native status menu actions and rendering
+        run: |
+          python3 Scripts/rust_migration/macos-status-menu/check.py --arch "$(uname -m)" --archive "$STORAGE_ARCHIVE" \
             --output "$RUNNER_TEMP/status-menu"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
