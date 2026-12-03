@@ -37,6 +37,7 @@ jobs:
     outputs:
       settings: ${{ steps.changes.outputs.settings }}
       search: ${{ steps.changes.outputs.search }}
+      dashboard: ${{ steps.changes.outputs.dashboard }}
       resources: ${{ steps.changes.outputs.resources }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -133,7 +134,7 @@ jobs:
 
   iphone-provider-search:
     needs: apple-ui-changes
-    if: needs.apple-ui-changes.outputs.search == 'true'
+    if: needs.apple-ui-changes.outputs.search == 'true' || needs.apple-ui-changes.outputs.dashboard == 'true'
     runs-on: macos-26
     timeout-minutes: 50
     steps:
@@ -141,11 +142,19 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Compare actual provider selection and search on the same iPhone Simulator
+      - name: Prepare the iPhone Simulator for native UI checks
+        id: simulator
         run: |
           rustup target add aarch64-apple-ios-sim
           phone=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for runtime,group in json.load(sys.stdin)["devices"].items() if "iOS" in runtime for d in group if d["name"].startswith("iPhone")))')
+          echo "device=$phone" >> "$GITHUB_OUTPUT"
           xcrun simctl bootstatus "$phone" -b
+      - name: Compare actual provider selection and search on the same iPhone Simulator
+        id: search
+        if: needs.apple-ui-changes.outputs.search == 'true'
+        env:
+          phone: ${{ steps.simulator.outputs.device }}
+        run: |
           trap 'xcrun simctl status_bar "$phone" clear' EXIT
           xcrun simctl status_bar "$phone" override --time '9:41'
           # Vary the first build across workflow numbers without adding simulator runs.
@@ -153,8 +162,33 @@ jobs:
           if (( GITHUB_RUN_NUMBER % 2 == 0 )); then first=previous; fi
           python3 Scripts/rust_migration/mobile-provider-search/check-simulator.py --device "$phone" \
             --out "$RUNNER_TEMP/provider-search" --optimized --first "$first"
+      - name: Observe dashboard freshness with the source Rust candidate
+        if: ${{ !cancelled() && steps.simulator.outcome == 'success' && needs.apple-ui-changes.outputs.dashboard == 'true' }}
+        shell: bash
+        env:
+          IOS_TEST_DEVICE: ${{ steps.simulator.outputs.device }}
+          SEARCH_RESULT: ${{ steps.search.outcome }}
+        run: |
+          directory="$RUNNER_TEMP/provider-search"
+          result="$directory/dashboard-source/freshness.xcresult"
+          mkdir -p "$(dirname "$result")"
+          action=test
+          build="$RUNNER_TEMP/dashboard-source-build"
+          if [[ "$SEARCH_RESULT" == success ]]; then
+            build="$directory/candidate-build"
+            cd "$directory/candidate"
+            action=test-without-building
+          fi
+          case_id=MobileUITests/testDashboardFreshnessChangesAndRestartsAfterDeviceSelection
+          xcodebuild "$action" -project iOS/CodeRimMobile.xcodeproj -scheme CodeRimMobile -configuration Release \
+            -derivedDataPath "$build" -destination "platform=iOS Simulator,id=$IOS_TEST_DEVICE" \
+            -parallel-testing-enabled NO "-only-testing:CodeRimMobileUITests/$case_id" -resultBundlePath "$result" \
+            'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) DEBUG' ENABLE_TESTABILITY=YES ARCHS=arm64 ONLY_ACTIVE_ARCH=YES
+          details="$directory/dashboard-source/test-details.json"
+          xcrun xcresulttool get test-results test-details --path "$result" --test-id "$case_id()" > "$details"
+          jq -se --arg id "$case_id()" 'length == 1 and (.[0] | .testIdentifier == $id and .testResult == "Passed")' "$details"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && needs.apple-ui-changes.outputs.search == 'true' }}
         with:
           name: iphone-provider-search-comparison
           path: |
@@ -163,6 +197,13 @@ jobs:
             ${{ runner.temp }}/provider-search/*-tests.json
             ${{ runner.temp }}/provider-search/*.log
             ${{ runner.temp }}/provider-search/*.xcresult
+          if-no-files-found: warn
+          retention-days: 3
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() && needs.apple-ui-changes.outputs.dashboard == 'true' }}
+        with:
+          name: iphone-dashboard-source-freshness
+          path: ${{ runner.temp }}/provider-search/dashboard-source
           if-no-files-found: warn
           retention-days: 3
 

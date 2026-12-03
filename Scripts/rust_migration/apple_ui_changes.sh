@@ -5,6 +5,7 @@ set -euo pipefail
 base=${1:-}
 settings=true
 search=true
+dashboard=true
 resources=true
 paths=$(mktemp)
 trap 'rm -f "$paths"' EXIT
@@ -12,6 +13,7 @@ if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
     git diff --name-only --no-renames -z "$base" HEAD -- . > "$paths"; then
     settings=false
     search=false
+    dashboard=false
     resources=false
     while IFS= read -r -d '' path; do
         case "$path" in
@@ -24,6 +26,14 @@ if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
                 search=true ;;
         esac
         case "$path" in
+            Rust/bridge/src/mobile*.rs|Rust/bridge/src/digest_text.rs|Rust/bridge/src/glyph_points.rs|Rust/bridge/src/glyph_artwork_common.bin|\
+            Rust/bridge/include/module.modulemap|Rust/bridge/include/coderim_mobile.h|Rust/bridge/include/coderim_glyph_points.h|\
+            Sources/CodeRimShared/MobileCredentialStore.swift|Sources/CodeRimShared/MobileModels.swift|Sources/CodeRimShared/MobileRelayClient.swift|\
+            iOS/CodeRimMobile/*|iOS/CodeRimMobileUITests/*|iOS/CodeRimMobile.xcodeproj/*|iOS/Config/*|\
+            .github/workflows/rust-migration.yml|Scripts/rust_migration/apple_ui_changes.sh)
+                dashboard=true ;;
+        esac
+        case "$path" in
             Rust/windows-cli/*|Rust/tests/*|Rust/cli/tests/*|Rust/bridge/tests/*|Rust/widget/tests/*) ;;
             Sources/*|Assets/*|Config/*|Package.swift|Package.resolved|Rust/*|WidgetExtension/*|LICENSE|NOTICE|\
             Scripts/build*|Scripts/package*|Scripts/prepare_swift_dependencies.py|Scripts/ci_source_mtimes.py|Scripts/verify*|Scripts/sign_app.sh|\
@@ -34,4 +44,4 @@ if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
         esac
     done < "$paths"
 fi
-printf 'settings=%s\nsearch=%s\nresources=%s\n' "$settings" "$search" "$resources"
+printf 'settings=%s\nsearch=%s\ndashboard=%s\nresources=%s\n' "$settings" "$search" "$dashboard" "$resources"
