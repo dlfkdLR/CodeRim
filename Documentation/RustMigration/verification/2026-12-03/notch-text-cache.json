@@ -1,0 +1,142 @@
+{
+  "source": "e6ba19bd0f74681e19d773692c1f615d7af792eb",
+  "decision": "Retain the current cache. AppKit measures wrapped text in both implementations. The Swift cache improves some hits while integrated card calculations have mixed CPU costs on this host. The cache capacity and ownership remain unchanged.",
+  "comparator": "The prototype uses a native unfair lock and 16 FIFO entries with exact UTF-8 keys limited to 1,024 bytes. Both paths perform the measurement outside the lock and skip the cache for an explicit graphics context. All other card geometry uses the same Rust functions.",
+  "correctness": {
+    "source": "v2.1.41 full native layout, previous branch and the alternative cache.",
+    "readingsPerArchitecture": {
+      "textHeights": 456,
+      "cardHeights": 1200
+    },
+    "bitPatternSha256": "7d191dd9b950a785a9e7814e2b934a524d6cb2638258bcd497af3a1f8b3df556",
+    "additionalControls": "Independent tests covered byte-distinct canonically equivalent keys, FIFO, length limits, context bypass and obsolete generations. After an entire UInt64 generation wrap the prototype could store a value at zero where the existing Swift caller skips that store."
+  },
+  "benchmark": {
+    "distinctShortMessages": [
+      1,
+      5,
+      16,
+      17,
+      70
+    ],
+    "method": "Eight fresh alternating process pairs per condition. Fixed short multilingual strings cycle through the same cache. 12,000 calls per sample for 1–16 messages and 1,100 for 17 or 70. Text measures the production body-height operation. Card measures the complete numeric card-height API with two message fields and varying section counts. CPU values are median process CPU nanoseconds per call. For each architecture the RSS range covers the ten conditions. Each ratio divides the Swift prototype’s median process peak RSS by the existing Rust cache’s median process peak RSS.",
+    "measurements": {
+      "arm64": {
+        "medianCpuNanoseconds": {
+          "text": {
+            "rustCache": [
+              38.04,
+              40.88,
+              45.62,
+              58095.45,
+              57721.82
+            ],
+            "swiftCache": [
+              31.38,
+              33.71,
+              38.5,
+              58446.36,
+              60838.18
+            ],
+            "swiftLowerOfEightPairs": [
+              7,
+              5,
+              6,
+              4,
+              2
+            ]
+          },
+          "card": {
+            "rustCache": [
+              110.08,
+              87.25,
+              86.83,
+              3532.73,
+              34763.18
+            ],
+            "swiftCache": [
+              112.0,
+              100.46,
+              93.62,
+              3554.09,
+              34637.73
+            ],
+            "swiftLowerOfEightPairs": [
+              4,
+              4,
+              3,
+              4,
+              5
+            ]
+          }
+        },
+        "residentMedianRatioRange": [
+          0.9949,
+          0.9989
+        ]
+      },
+      "x86_64": {
+        "medianCpuNanoseconds": {
+          "text": {
+            "rustCache": [
+              131.12,
+              88.08,
+              101.17,
+              107038.64,
+              121397.73
+            ],
+            "swiftCache": [
+              128.83,
+              89.83,
+              89.21,
+              103320.0,
+              114607.27
+            ],
+            "swiftLowerOfEightPairs": [
+              4,
+              4,
+              5,
+              5,
+              4
+            ]
+          },
+          "card": {
+            "rustCache": [
+              241.83,
+              201.0,
+              153.08,
+              8781.36,
+              67406.36
+            ],
+            "swiftCache": [
+              201.21,
+              168.5,
+              136.38,
+              7665.45,
+              64997.27
+            ],
+            "swiftLowerOfEightPairs": [
+              5,
+              3,
+              6,
+              5,
+              5
+            ]
+          }
+        },
+        "residentMedianRatioRange": [
+          0.9971,
+          1.0033
+        ]
+      }
+    },
+    "limits": "Apple Silicon host; x86_64 ran through Rosetta. The high miss rate for 17 or 70 rotating keys is synthetic. The real frequency distribution, visible frame times, physical Intel and battery energy were not observed."
+  },
+  "evidenceSha256": {
+    "run.py": "dce5d0e065f0b9d85d38e365ae935df369f12a1e8bc88e42e487e22b95877005",
+    "results.json": "8b05fb1345596ab1792f50e3073ea7b5c3e0868b1a431afa324c53d3cafb305f",
+    "values/check.py": "d7c71b783f07f82f0c4110ba7216463e3d671922b9bf041177404cabda8b46a6",
+    "values/results.json": "984bb18116a331f8c71d58064c5da32dd582d5f0da1cc9c811bdb5fcc16364f9",
+    "independent.json": "071b55ca65023eb3e5e7e826d8200e7fcf598aad3a96a054c7c667b0a79f2acb"
+  }
+}

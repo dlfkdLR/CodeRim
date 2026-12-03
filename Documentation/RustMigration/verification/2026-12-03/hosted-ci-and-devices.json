@@ -1,0 +1,149 @@
+{
+  "workflow": {
+    "id": 47038684892,
+    "head": "f98b7890f1772b16b1577787de8ccb38daeb867f",
+    "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/47038684892",
+    "durationWithQueueSeconds": 2234,
+    "totalJobs": 22,
+    "successfulJobs": 21,
+    "failedJobs": [
+      "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)"
+    ]
+  },
+  "macStorageAndMenu": {
+    "intelJobSeconds": 309,
+    "intelStepSeconds": {
+      "Verify the native host and fetch the fixed comparison sources": 3,
+      "Build the previous and candidate accounting archives": 142,
+      "Compare released and candidate source stream imports": 52,
+      "Replay native SQLite import transactions": 76,
+      "Compare native status menu actions and rendering": 19
+    },
+    "arm64Job": "success"
+  },
+  "macSettings": {
+    "checkedCombinations": 24,
+    "identicalFirstPairs": 24,
+    "matchingAccessibilityTrees": 24,
+    "stableRepeatPairs": 48,
+    "wrongAppearanceCount": 0,
+    "scope": "Six panes across two sizes and both requested appearances. This run preceded the four-second age control."
+  },
+  "iphone": {
+    "results": "All four search journeys and four selection journeys passed on the same iPhone 17 Pro simulator. Seven timed searches per invocation.",
+    "sequence": [
+      "1-candidate",
+      "2-previous",
+      "3-previous",
+      "4-candidate"
+    ],
+    "medianAppCpuSeconds": [
+      0.828405,
+      0.566607,
+      0.613604,
+      0.659729
+    ],
+    "medianWallSeconds": [
+      3.222141,
+      1.98544,
+      2.038716,
+      2.228621
+    ],
+    "activityWallAnalysis": {
+      "1-candidate minus 2-previous": {
+        "differenceBeforeKeySynthesisSeconds": 1.005428,
+        "meanActivityWallSpanDifferenceSeconds": 1.116714
+      },
+      "4-candidate minus 3-previous": {
+        "differenceBeforeKeySynthesisSeconds": 0.203571,
+        "meanActivityWallSpanDifferenceSeconds": 0.217143
+      }
+    },
+    "unmaskedPixels": {
+      "1-candidate vs 2-previous": {
+        "settled-no-provider": 394,
+        "settled-provider-match": 0,
+        "settled-provider-list": 53316
+      },
+      "1-candidate vs 3-previous": {
+        "settled-no-provider": 394,
+        "settled-provider-match": 0,
+        "settled-provider-list": 53316
+      },
+      "1-candidate vs 4-candidate": {
+        "settled-no-provider": 394,
+        "settled-provider-match": 0,
+        "settled-provider-list": 53325
+      },
+      "2-previous vs 3-previous": {
+        "settled-no-provider": 0,
+        "settled-provider-match": 0,
+        "settled-provider-list": 0
+      },
+      "2-previous vs 4-candidate": {
+        "settled-no-provider": 0,
+        "settled-provider-match": 0,
+        "settled-provider-list": 17
+      },
+      "3-previous vs 4-candidate": {
+        "settled-no-provider": 0,
+        "settled-provider-match": 0,
+        "settled-provider-list": 17
+      }
+    },
+    "regions": "The first candidate list and the immediately following control differed in 53,316 pixels in x=0–273, y=274–553 (1206×2622), with a maximum channel difference of 10. Two captures of the same candidate differed in 53,325 pixels. The no-match differences occupied x=572–577, y=1476–1541 at the text caret. The Service 80 result matched in all four executions. The origin of the list differences and the increased whole-operation CPU remains open.",
+    "orderChange": "b289d3910272e815075dff86c424f15b8f780f02",
+    "orderControl": "Two hosted comparisons had the candidate on the outside. The updated driver supports either build first and last with the same pairs, fixtures and checks. Workflow-number parity chooses the orientation. Path filtering and retries can repeat an orientation."
+  },
+  "windowsArm64": {
+    "stage": "after-history-rust-4",
+    "completed": false,
+    "explorerResultFirstPublic": -2147467259,
+    "explorerResultFirstCandidate": -2147467259,
+    "plainControlAdded": false,
+    "scope": "Registration failed in the hosted Explorer session for both product builds and the visible control. The tray requirement remains open on Windows 11 ARM64."
+  },
+  "bundleHelper": {
+    "change": "e6ba19bd0f74681e19d773692c1f615d7af792eb",
+    "scope": "Two prebuilt macOS status-line helpers with private profiles per architecture. Each comparison covers 384 input documents and seven invocation/location scenarios per architecture. Actual binaries and process order were fixed for the local ABBA measurement. Whole workflow latency also includes queues, SDK compilation, caching and other jobs.",
+    "executionOrder": [
+      "serial",
+      "parallel",
+      "parallel",
+      "serial"
+    ],
+    "seconds": [
+      100.513,
+      61.46,
+      55.608,
+      99.26
+    ],
+    "independentControlCases": 9
+  },
+  "wholeAppCI": {
+    "change": "74b602a0a04acf95b9b42a80786f7a7db616a074",
+    "measurement": "The verified package supplies separate lifecycle, Settings and resource jobs. The resource job runs five alternating launch pairs and three idle pairs with 45 seconds to settle and a 90-second window, on a dedicated hosted desktop. These are main-process samples; hardware battery life is a separate requirement.",
+    "evidenceScope": "Direct signature, package, workflow and failure tests on the controller host. Real hosted results for the new jobs belong to their own run."
+  },
+  "evidenceSha256": {
+    "hosted": {
+      "hosted-f98b7890-jobs.json": "1bd4de974a3094d871390d6c1646c931ed17aa3718ff5608e10be195aff8f549",
+      "f98-settings/comparison.json": "08bb44ab6032176238e9dc153f301857ba2d0b484d23711cd580ec310ae18fc8",
+      "f98-ios-analysis/comparison.json": "ab7fc6c72d3dfe438b47087c229053dadfec2b49c66e7ad2ba20d14c953c6f5c",
+      "f98-ios-analysis/pixel-regions.json": "7cc9d497f6bb608441b62df7659e8ec05f9550710b096004d1a2758dad91c6f3",
+      "f98-ios-analysis/activity-intervals.json": "f99e013cf89ab2d52569f5768bffdc1485f271cb20266388fb966b7321f0c762",
+      "hosted-f98-winarm-tray/windows-arm64-tray-menu.json": "9e37cd4bdab78b444cea8a87192a5628e237871601113258f46dd40e5db69ade"
+    },
+    "helper": {
+      "timings.json": "bb14da5ab0a883c9440f335a8fee1ddf6fd7ce202657c121e8132ce3d6c3efaf",
+      "independent.json": "278083a32f3695035b9e3c297909bdd99dc2b421ccce26d765999621dc6035ef"
+    },
+    "iosOrder": {
+      "independent.json": "7b2e52b119aea88a244011e279745c869d28d673a30e24f2a27cbdbd83cc954c"
+    },
+    "resourceJobs": {
+      "split-graph.json": "9c002a023a5265e6a3e3fa31299deaf7c2d6658383adba347150d53c41097c46",
+      "independent.json": "d4daafdd6f2357da8f7ec07a9d628a437d84636ebbe44d5a300dea07ee4eda98"
+    }
+  }
+}
