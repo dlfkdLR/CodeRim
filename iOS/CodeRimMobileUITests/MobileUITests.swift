@@ -124,8 +124,12 @@ final class MobileUITests: XCTestCase {
     @MainActor
     func testDashboardFreshnessChangesAndRestartsAfterDeviceSelection() throws {
         let app = XCUIApplication()
-        app.launchArguments = ["--ui-settings", "--ui-dashboard", "--ui-idle-usage"]
+        app.launchArguments = ["--ui-settings", "--ui-dashboard", "--ui-idle-usage", "--ui-start-dashboard-on-tap"]
         app.launch()
+        // The first freshness label lasts five seconds. Start the real fixture restore once XCTest can observe it.
+        let start = app.buttons["start-sample-dashboard"]
+        XCTAssertTrue(start.waitForExistence(timeout: 8))
+        start.tap()
         let recent = app.staticTexts["Relay checked just now"]
         let elapsed = app.staticTexts.containing(NSPredicate(format: "label MATCHES %@", "Relay checked [0-9]+s ago")).firstMatch
         XCTAssertTrue(recent.waitForExistence(timeout: 8))

@@ -58,6 +58,8 @@ struct CodeRimMobileApp: App {
 /// In-memory, opt-in native settings fixtures. Never uses Keychain or a network client.
 private struct DebugSettingsPreview: View {
     @StateObject private var model: MobileAppModel
+    @State private var waitingForDashboardTest = ProcessInfo.processInfo.arguments.contains("--ui-start-dashboard-on-tap")
+
     init() {
         let empty = ProcessInfo.processInfo.arguments.contains("--ui-empty-settings")
         let relay = DebugSettingsRelay(empty: empty, noServices: ProcessInfo.processInfo.arguments.contains("--ui-no-services"),
@@ -68,6 +70,15 @@ private struct DebugSettingsPreview: View {
             makeClient: { _ in relay }))
     }
     var body: some View {
+        if waitingForDashboardTest {
+            Button("Load sample dashboard") { waitingForDashboardTest = false }
+                .accessibilityIdentifier("start-sample-dashboard")
+        } else {
+            preview
+        }
+    }
+
+    private var preview: some View {
         VStack(spacing: 0) {
             Text("Sample preview · Account and Live Activity actions are disabled.").font(.caption2).foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity).padding(8).background(.regularMaterial)
