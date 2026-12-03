@@ -28,6 +28,20 @@ from check_macos_data_rollback import (
 CATEGORIES = ("General", "Usage", "Providers", "Notch", "Diagnostics", "Information")
 
 
+# Both isolated apps run in English. The footer uses SwiftUI's live relative clock.
+USAGE_CAPTURE_AGE = "4 sec"
+
+
+def shows_capture_age(tree):
+    rows = [line.split("|", 4) for line in tree.splitlines()]
+    labels = [i for i, row in enumerate(rows) if row[1:] == ["AXStaticText", "", "", "Updated"]]
+    if len(labels) != 1:
+        return False
+    index = labels[0]
+    expected = [rows[index][0], "AXStaticText", "", "", USAGE_CAPTURE_AGE]
+    return index + 1 < len(rows) and rows[index + 1] == expected
+
+
 def capture(observer, app, work, output, appearance, anchor=None):
     work.mkdir()
     policy = work / "fixture.sb"
@@ -49,11 +63,11 @@ def capture(observer, app, work, output, appearance, anchor=None):
         ["-AppleInterfaceStyle", appearance, "-AppleLanguages", "(en)"],
     ) as (proc, _, _):
 
-        def observe(*args):
+        def observe(*args, timeout=None):
             if proc.poll() is not None:
                 raise RuntimeError(f"Disposable app exited with {proc.returncode}")
             return subprocess.check_output(
-                [observer, str(proc.pid), app, *args], text=True
+                [observer, str(proc.pid), app, *args], text=True, timeout=timeout
             ).strip()
 
         database = home / "Library/Application Support/CodexMeter/CodexMeter.sqlite"
@@ -86,6 +100,21 @@ def capture(observer, app, work, output, appearance, anchor=None):
                 time.sleep(1.10)
                 stem = output / (shape + "-" + title.lower())
                 labels = observe("tree").replace(str(home), "<fixture-home>")
+                sync_usage_age = title == "Usage" and anchor is None
+                if sync_usage_age:
+                    deadline = time.monotonic() + 12
+                    while not shows_capture_age(labels):
+                        time.sleep(0.03)
+                        remaining = deadline - time.monotonic()
+                        if remaining <= 0:
+                            break
+                        try:
+                            labels = observe("tree", timeout=remaining).replace(str(home), "<fixture-home>")
+                        except subprocess.TimeoutExpired:
+                            break
+                    if time.monotonic() > deadline or not shows_capture_age(labels):
+                        stem.with_suffix(".ax.txt").write_text(labels + "\n")
+                        raise RuntimeError(f"Missing Updated {USAGE_CAPTURE_AGE} before {stem.name}")
                 if anchor is not None:
                     deadline = time.monotonic() + 12
                     while (
@@ -130,6 +159,12 @@ def capture(observer, app, work, output, appearance, anchor=None):
                 else:
                     raise RuntimeError(f"Owned window did not produce two stable frames for {stem.name}")
                 focus["panes"][stem.name] = {"focus": selected_focus, "samples": attempt + 1}
+                if sync_usage_age:
+                    after = observe("tree")
+                    if not shows_capture_age(after):
+                        stem.with_suffix(".after.ax.txt").write_text(after.replace(str(home), "<fixture-home>") + "\n")
+                        raise RuntimeError(f"Updated age changed during capture of {stem.name}")
+                    focus["panes"][stem.name]["updatedAge"] = USAGE_CAPTURE_AGE
         (output / "focus.json").write_text(json.dumps(focus, indent=2) + "\n")
         if anchor is not None:
             (output / "fixture.json").write_text(json.dumps(expected, indent=2) + "\n")
