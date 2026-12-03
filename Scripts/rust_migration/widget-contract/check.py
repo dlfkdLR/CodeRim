@@ -39,7 +39,7 @@ def main():
         if len(set(outputs.values())) != 1:
             raise RuntimeError("Widget provider timeline differed")
         expected = outputs["original"]
-        print(f"{args.arch}: 17,280 date/provider readings and 576 full wire records matched "
+        print(f"{args.arch}: 17,280 date/provider readings and 576 full wire records plus four clock-change readings matched "
               f"({hashlib.sha256(expected).hexdigest()}).")
         if args.benchmark_output:
             workloads = []

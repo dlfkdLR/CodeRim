@@ -84,4 +84,24 @@ if CommandLine.arguments.count > 1, let count = Int(CommandLine.arguments[1]) {
             }
         }
     }
+
+    // Compare whole wire records across a repeated civil date and the last
+    // representable instant before a civil-day boundary on Apple Foundation.
+    let clockChanges: [(String, Date, [Date])] = [
+        ("America/Goose_Bay", Date(timeIntervalSince1970: 594_180_061),
+         [Date(timeIntervalSince1970: 594_180_059), Date(timeIntervalSince1970: 594_180_060)]),
+        ("America/Havana", Date(timeIntervalSinceReferenceDate: 731_739_600.0.nextDown),
+         [Date(timeIntervalSinceReferenceDate: 731_739_599), Date(timeIntervalSinceReferenceDate: 731_739_600)]),
+    ]
+    for (zone, sourceDate, queryDates) in clockChanges {
+        calendar.timeZone = TimeZone(identifier: zone)!
+        var provider = fixture(5, providerCount: 1, calendar: calendar).providers[0]
+        provider.localUsage?.updatedAt = queryDates[0]
+        provider.localUsage?.periodsAsOf = sourceDate
+        provider.history?.state = .partial
+        provider.history?.updatedAt = sourceDate
+        let snapshot = CompanionSnapshot(generatedAt: sourceDate, providers: [provider])
+        let result = readings(snapshot, provider.id, queryDates, calendar)
+        print(try! String(decoding: encoder.encode(result), as: UTF8.self))
+    }
 }
