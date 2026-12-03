@@ -1,0 +1,301 @@
+{
+  "reference": "v2.1.41",
+  "previous": "61656609db4a52d8bcf057525734359a74b01fb3",
+  "product": "01439f324f54e9432f0616b2429e9bef93d61d86",
+  "regression": "6756dc4b14c92001632aa92a84f302e496c83aae",
+  "decision": "Use the shared Rust age and deadline rules for readings that can change. Keep native Calendar.isDate for the visible civil day. An already stale or inactive provider produces repeated copies without entering the freshness ABI.",
+  "directComparisons": {
+    "perArchitecture": {
+      "ordinaryReadings": 17280,
+      "fullWireRecords": 576,
+      "readyCalendarBoundaryReadings": 413952,
+      "newClockChangeGroups": {
+        "arm64": {
+          "release": [
+            [
+              [
+                "stale",
+                "stale"
+              ],
+              [
+                "stale",
+                "stale"
+              ]
+            ],
+            [
+              [
+                "stale",
+                "stale"
+              ],
+              [
+                "ready",
+                "partial"
+              ]
+            ]
+          ],
+          "candidate": [
+            [
+              [
+                "stale",
+                "stale"
+              ],
+              [
+                "stale",
+                "stale"
+              ]
+            ],
+            [
+              [
+                "stale",
+                "stale"
+              ],
+              [
+                "ready",
+                "partial"
+              ]
+            ]
+          ],
+          "discardedInterval": [
+            [
+              [
+                "ready",
+                "partial"
+              ],
+              [
+                "ready",
+                "partial"
+              ]
+            ],
+            [
+              [
+                "ready",
+                "partial"
+              ],
+              [
+                "ready",
+                "partial"
+              ]
+            ]
+          ]
+        },
+        "x86_64": {
+          "release": [
+            [
+              [
+                "stale",
+                "stale"
+              ],
+              [
+                "stale",
+                "stale"
+              ]
+            ],
+            [
+              [
+                "stale",
+                "stale"
+              ],
+              [
+                "ready",
+                "partial"
+              ]
+            ]
+          ],
+          "candidate": [
+            [
+              [
+                "stale",
+                "stale"
+              ],
+              [
+                "stale",
+                "stale"
+              ]
+            ],
+            [
+              [
+                "stale",
+                "stale"
+              ],
+              [
+                "ready",
+                "partial"
+              ]
+            ]
+          ],
+          "discardedInterval": [
+            [
+              [
+                "ready",
+                "partial"
+              ],
+              [
+                "ready",
+                "partial"
+              ]
+            ],
+            [
+              [
+                "ready",
+                "partial"
+              ],
+              [
+                "ready",
+                "partial"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "independentArm64FullRows": 19018,
+    "abiProbe": "Three requested dates produced zero calls for all-stale, inactive, or nil readings and one combined call per date whenever any of local usage, history or limits was eligible. Missing providers and empty requests produced zero calls."
+  },
+  "discardedCalendarInterval": "Public and selected Swift results differed from interval membership during the 1988 Goose Bay rollback and March 2024 Havana subsecond boundary. The retained regression compares all four complete provider values to full snapshot evaluation.",
+  "fileToWidget": {
+    "method": "Headless synthetic snapshot file through the production reader, entry and timeline code. Only file location and clock were substituted. Three files contain 24 providers. Each of snapshot/timeline and 1/96 calls ran in eight fresh, alternating pairs on arm64 and Rosetta x86_64. Previous and candidate payload digests, checksums, counts and date offsets matched in every pair. Ratios divide the candidate median by the previous median. Pairs of absolute times list previous then candidate.",
+    "shippingFlags": [
+      "CODERIM_RUST_WIDGET",
+      "CODERIM_RUST_WIDGET_HISTORY",
+      "CODERIM_RUST_WIDGET_ROWS"
+    ],
+    "shipping": {
+      "arm64": {
+        "cpuUsRatioRange": [
+          0.8487,
+          1.1408
+        ],
+        "wallNsRatioRange": [
+          0.868,
+          1.1121
+        ],
+        "maxResidentBytesRatioRange": [
+          0.9961,
+          1.0011
+        ],
+        "medianCpuUsPerRepeatedTimeline": {
+          "5": [
+            176.55,
+            149.84
+          ],
+          "8": [
+            156.67,
+            144.78
+          ],
+          "49": [
+            139.38,
+            135.81
+          ]
+        }
+      },
+      "x86_64": {
+        "cpuUsRatioRange": [
+          0.9247,
+          1.2
+        ],
+        "wallNsRatioRange": [
+          0.8838,
+          1.1196
+        ],
+        "maxResidentBytesRatioRange": [
+          0.9904,
+          1.0083
+        ],
+        "medianCpuUsPerRepeatedTimeline": {
+          "5": [
+            248.39,
+            235.71
+          ],
+          "8": [
+            223.29,
+            227.68
+          ],
+          "49": [
+            231.72,
+            233.11
+          ]
+        }
+      }
+    },
+    "olderArchiveFlags": [
+      "CODERIM_RUST_WIDGET"
+    ],
+    "olderArchive": {
+      "arm64": {
+        "cpuUsRatioRange": [
+          0.9506,
+          1.1287
+        ],
+        "wallNsRatioRange": [
+          0.9137,
+          1.1277
+        ],
+        "maxResidentBytesRatioRange": [
+          1.0012,
+          1.0063
+        ],
+        "medianCpuUsPerRepeatedTimeline": {
+          "5": [
+            1315.05,
+            1289.02
+          ],
+          "8": [
+            1888.5,
+            1842.61
+          ],
+          "49": [
+            1975.99,
+            1936.6
+          ]
+        }
+      },
+      "x86_64": {
+        "cpuUsRatioRange": [
+          0.9842,
+          1.0571
+        ],
+        "wallNsRatioRange": [
+          0.8433,
+          1.166
+        ],
+        "maxResidentBytesRatioRange": [
+          0.9973,
+          1.003
+        ],
+        "medianCpuUsPerRepeatedTimeline": {
+          "5": [
+            3096.27,
+            3157.64
+          ],
+          "8": [
+            2539.65,
+            2545.84
+          ],
+          "49": [
+            2885.7,
+            2863.08
+          ]
+        }
+      }
+    },
+    "cacheProbe": "With 96 calls on the same file, the shipping arm64 reader opened the file 96 times, decoded once, validated 24 histories, and reused equal bytes 95 times. The mutable-row reuse path was outside these static-file cases.",
+    "limits": "Results vary by workload. Scheduling, painting, on-battery energy, a physical Intel machine and the end-to-end widget host remain unmeasured. Whole-process peak RSS includes framework startup."
+  },
+  "formal": {
+    "product": "INCONCLUSIVE",
+    "regression": "INCONCLUSIVE",
+    "reason": "The generic controller has no repository test adapter. Independent direct reviews and checks are recorded separately."
+  },
+  "evidenceSha256": {
+    "safe-product.patch": "82831c1abecd22923448fb4d42aedb79ec433d8a60a694de035f94d7469add40",
+    "safe/results.json": "0f830ba43719db667bd9bbd3fdb075ba1677d83bc7ba3424bb86977f9d0d03d1",
+    "default-reader/run.py": "08c8cb7d4f872c7149870a296b6028f38ea20b22aaf190c2c9c9fcae6b932379",
+    "default-reader/results.json": "f8d3b93b7ac3f6447ba9a4616f7be0304ecef9ad76ab04bf8cb5cda15ccb383b",
+    "default-reader/peer-review.json": "3e21041c2be60f1055d824433a3807663cfc98b2ca38090ddd4613ee88c53fba",
+    "peer/interval-review.json": "e3278242ed4e868757e2dc2c7019f76a6a3d4bcf4f11806cfd9cdeb4a9ae1b57",
+    "peer/independent.json": "bc5e137effc19f886f04f87e81323fc91a7749acce54956d92b760a5157a5108",
+    "peer/safe-binding.json": "de396508b22a6db08cf63f2de5f32386fcee1660def2d9baccbe20cd81ee9aa1",
+    "date-regression/peer-review.json": "5cbda521eafb9ab7cdf775e5b8e473f6e72c0e43820f2d5049370bbbea9f689d",
+    "date-regression/results.json": "01f80c34702f9f16ef96dc47247e3c7be9fce7b60cde19e002490d60ee5ded22"
+  }
+}

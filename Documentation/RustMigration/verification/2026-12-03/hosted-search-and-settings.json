@@ -1,0 +1,102 @@
+{
+  "hostedRun": "https://github.com/dlfkdLR/CodeRim/actions/runs/46827413528",
+  "iosSources": {
+    "candidate": "0aa15a2176431804cead1f3d0316030a0296879b",
+    "previous": "68adbbaede03385ca2e2953b671199ee60fbd1cd"
+  },
+  "iosSimulator": {
+    "order": [
+      "1-candidate",
+      "2-previous",
+      "3-previous",
+      "4-candidate"
+    ],
+    "actualJourneys": {
+      "search": 4,
+      "selection": 4
+    },
+    "typedQuery": "Service 80",
+    "method": "Seven measured queries per binary invocation, after one warmup. XCTest groups from input preparation to the result assertion were aligned against the archived clock samples. Phase times are wall clock. XCTest reports CPU only for the complete operation.",
+    "contrasts": {
+      "1-candidate minus 2-previous": {
+        "meanActivityWallSpanDifferenceSeconds": 1.1958570820944652,
+        "beforeSynthesisDifferenceSeconds": 1.0874285697937012,
+        "fractionBeforeSynthesis": 0.9093298740089756,
+        "wholeOperationCpuMedianDifferenceSeconds": 0.036358103000000086
+      },
+      "4-candidate minus 3-previous": {
+        "meanActivityWallSpanDifferenceSeconds": 0.19914279665265777,
+        "beforeSynthesisDifferenceSeconds": 0.1945713588169643,
+        "fractionBeforeSynthesis": 0.9770444228335966,
+        "wholeOperationCpuMedianDifferenceSeconds": 0.16621108899999998
+      }
+    }
+  },
+  "iosMacHost": {
+    "inputs": "Same 82 ordered providers; all ten successive prefix results matched, including IDs and order, for the native filter and previous production bridge. Eight fresh processes per architecture rotated the order of all four implementations within each process, with 96 sequences per implementation.",
+    "orderedMatchCounts": [
+      80,
+      80,
+      80,
+      80,
+      80,
+      80,
+      80,
+      80,
+      2,
+      1
+    ],
+    "medianCpuUsPerTenPrefixes": {
+      "arm64": {
+        "previousBridge": 418.19,
+        "native": 341.68
+      },
+      "x86_64": {
+        "previousBridge": 740.07,
+        "native": 521.19
+      }
+    },
+    "decision": "Keep native locale-aware filtering. A prebridged cache was isolated only; retained memory, invalidation, and simulator benefit remain unmeasured. The host timings do not explain whole-operation simulator CPU."
+  },
+  "macUsage": {
+    "testChange": "61656609db4a52d8bcf057525734359a74b01fb3",
+    "publicVsCandidateCropAges": {
+      "candidate-Dark.png": "1 sec",
+      "candidate-Light.png": "2 sec",
+      "reference-Dark.png": "2 sec",
+      "reference-Light.png": "1 sec"
+    },
+    "earlierFirstImagePairChangedPixels": {
+      "Dark/normal-usage": 141,
+      "Light/compact-usage": 141
+    },
+    "gate": "Capture the ordinary Usage pane only when the single Updated footer shows 4 sec. Require the same age after both images along with the existing focus, exact frame and repeated-image checks.",
+    "scope": "Different elapsed-second digits were visible in archived whole-window comparisons. Captured AX output alone could not identify the exact frame age. Later hosted checks belong to their own commit."
+  },
+  "evidenceSha256": {
+    "ios": {
+      "peer/independent.json": "a094e7a014511f4b4cd4e47c952562697f916ffb92fb430596a6f196b06444e7",
+      "peer/receipt.json": "c797509303c4a0866bfa0688c18d830cdec81d3906a55afcda5295fae6ec42e7",
+      "host-results.json": "55c549a9a670704418206942cf89e94e3470f84b4f982d1499dd33f3ce0f05f9",
+      "activity-intervals.json": "3a67931e0a5b5f8e5d18d673760a3c17adb9f915dd515ed6d776464218f4b20a"
+    },
+    "mac": {
+      "peer/archived-clocks.json": "64afaba88c5c583da304d59285e882fb1e46121926ba1316ff810d99b0570b0c",
+      "peer/capture-mocks.json": "ad59cfc599a35635a4f9824b9f690fac8bd0b479baab2e9d28c9dc6ee466aa2b",
+      "peer/independent.json": "0c518a14f79e57fbef79c67086499eda77fd4421ad0dc912bff3dbe9f9cb271a",
+      "gate.json": "3d1c90013f26a9711b14e6ce0c89d6fe8ec095b1179ffe8b16173b6f84d0edff"
+    }
+  },
+  "subsequentHostedSettings": {
+    "head": "f98b7890f1772b16b1577787de8ccb38daeb867f",
+    "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47038684892/job/144032518203",
+    "beforeFixedAgeCapture": true,
+    "combinations": 24,
+    "equalAX": 24,
+    "pixelIdentical": 24,
+    "stableSameBinaryRepeats": 48,
+    "wrongAppearance": [],
+    "totalComparedPixels": 14139840,
+    "comparisonSha256": "08bb44ab6032176238e9dc153f301857ba2d0b484d23711cd580ec310ae18fc8"
+  }
+}
