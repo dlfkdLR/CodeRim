@@ -32,14 +32,91 @@ CATEGORIES = ("General", "Usage", "Providers", "Notch", "Diagnostics", "Informat
 USAGE_CAPTURE_AGE = "4 sec"
 
 
-def shows_capture_age(tree):
+def shows_capture_age(tree, age=USAGE_CAPTURE_AGE):
     rows = [line.split("|", 4) for line in tree.splitlines()]
     labels = [i for i, row in enumerate(rows) if row[1:] == ["AXStaticText", "", "", "Updated"]]
     if len(labels) != 1:
         return False
     index = labels[0]
-    expected = [rows[index][0], "AXStaticText", "", "", USAGE_CAPTURE_AGE]
+    expected = [rows[index][0], "AXStaticText", "", "", age]
     return index + 1 < len(rows) and rows[index + 1] == expected
+
+
+def stable_frames(observe, wid, width, height, stem):
+    # Snapshot only the owned window, including its title bar.
+    def snapshot(path):
+        subprocess.run(
+            ["/usr/sbin/screencapture", "-x", "-o", "-l", wid, path], check=True
+        )
+
+    first = stem.with_suffix(".png")
+    repeat = stem.with_suffix(".repeat.png")
+    if observe("capture-state", width, height) != "focused":
+        raise RuntimeError(f"Owned window lost focus before {stem.name}")
+    snapshot(first)
+    for attempt in range(1, 7):
+        time.sleep(0.2)
+        snapshot(repeat)
+        if observe("capture-state", width, height) != "focused":
+            raise RuntimeError(f"Owned window lost focus during {stem.name}")
+        if digest(first) == digest(repeat):
+            return attempt + 1
+        if attempt < 6:
+            shutil.copyfile(repeat, first)
+    raise RuntimeError(f"Owned window did not produce two stable frames for {stem.name}")
+
+
+def capture_usage(observe, wid, width, height, stem, read_tree):
+    # Reentering this pane refreshes the offline store in both tested apps.
+    # Only retry the observed clock rollover. A changed control or missing age fails.
+    original_labels = None
+    for attempt in range(3):
+        if attempt:
+            observe("select", "General")
+            wid = observe("select", "Usage")
+        deadline = time.monotonic() + 12
+        labels = ""
+        while (remaining := deadline - time.monotonic()) > 0:
+            try:
+                labels = read_tree(timeout=remaining)
+            except subprocess.TimeoutExpired:
+                break
+            if shows_capture_age(labels):
+                break
+            time.sleep(0.03)
+        stem.with_suffix(".ax.txt").write_text(labels + "\n")
+        if time.monotonic() > deadline or not shows_capture_age(labels):
+            raise RuntimeError(f"Missing Updated {USAGE_CAPTURE_AGE} before {stem.name}")
+        if original_labels is None:
+            original_labels = labels
+        elif labels != original_labels:
+            raise RuntimeError(f"Reopening Usage changed its controls before {stem.name}")
+        samples = stable_frames(observe, wid, width, height, stem)
+        after = read_tree()
+        if after == labels:
+            return {"samples": samples, "updatedAge": USAGE_CAPTURE_AGE, "clockRetries": attempt}
+
+        # Keep the original trees and images outside the completed-pane file pattern.
+        rejected = stem.parent / "clock-observations" / stem.name / str(attempt + 1)
+        rejected.mkdir(parents=True)
+        (rejected / "after.ax.txt").write_text(after + "\n")
+        for suffix in (".ax.txt", ".png", ".repeat.png"):
+            frame = stem.with_suffix(suffix)
+            frame.replace(rejected / frame.name)
+        if not clock_advanced(labels, after):
+            raise RuntimeError(f"Usage controls changed during capture of {stem.name}")
+    raise RuntimeError(f"Updated age changed during all three captures of {stem.name}")
+
+
+def clock_advanced(before, after):
+    old = before.splitlines()
+    new = after.splitlines()
+    return (
+        len(old) == len(new)
+        and shows_capture_age(before)
+        and shows_capture_age(after, age="5 sec")
+        and sum(a != b for a, b in zip(old, new)) == 1
+    )
 
 
 def capture(observer, app, work, output, appearance, anchor=None):
@@ -99,22 +176,15 @@ def capture(observer, app, work, output, appearance, anchor=None):
                 selected_focus = observe("focus")
                 time.sleep(1.10)
                 stem = output / (shape + "-" + title.lower())
-                labels = observe("tree").replace(str(home), "<fixture-home>")
-                sync_usage_age = title == "Usage" and anchor is None
-                if sync_usage_age:
-                    deadline = time.monotonic() + 12
-                    while not shows_capture_age(labels):
-                        time.sleep(0.03)
-                        remaining = deadline - time.monotonic()
-                        if remaining <= 0:
-                            break
-                        try:
-                            labels = observe("tree", timeout=remaining).replace(str(home), "<fixture-home>")
-                        except subprocess.TimeoutExpired:
-                            break
-                    if time.monotonic() > deadline or not shows_capture_age(labels):
-                        stem.with_suffix(".ax.txt").write_text(labels + "\n")
-                        raise RuntimeError(f"Missing Updated {USAGE_CAPTURE_AGE} before {stem.name}")
+                def read_tree(timeout=None):
+                    return observe("tree", timeout=timeout).replace(str(home), "<fixture-home>")
+
+                receipt = {"focus": selected_focus}
+                if title == "Usage" and anchor is None:
+                    receipt.update(capture_usage(observe, wid, width, height, stem, read_tree))
+                    focus["panes"][stem.name] = receipt
+                    continue
+                labels = read_tree()
                 if anchor is not None:
                     deadline = time.monotonic() + 12
                     while (
@@ -129,42 +199,8 @@ def capture(observer, app, work, output, appearance, anchor=None):
                             "Missing populated daily chart in " + str(stem)
                         )
                 stem.with_suffix(".ax.txt").write_text(labels + "\n")
-                # Snapshot this owned CGWindowID, including its title bar; never take a desktop crop.
-                def snapshot(suffix):
-                    subprocess.run(
-                        [
-                            "/usr/sbin/screencapture",
-                            "-x",
-                            "-o",
-                            "-l",
-                            wid,
-                            str(stem) + suffix,
-                        ],
-                        check=True,
-                    )
-                first = stem.with_suffix(".png")
-                repeat = stem.with_suffix(".repeat.png")
-                if observe("capture-state", width, height) != "focused":
-                    raise RuntimeError(f"Owned window lost focus before {stem.name}")
-                snapshot(".png")
-                for attempt in range(1, 7):
-                    time.sleep(0.2)
-                    snapshot(".repeat.png")
-                    if observe("capture-state", width, height) != "focused":
-                        raise RuntimeError(f"Owned window lost focus during {stem.name}")
-                    if digest(first) == digest(repeat):
-                        break
-                    if attempt < 6:
-                        shutil.copyfile(repeat, first)
-                else:
-                    raise RuntimeError(f"Owned window did not produce two stable frames for {stem.name}")
-                focus["panes"][stem.name] = {"focus": selected_focus, "samples": attempt + 1}
-                if sync_usage_age:
-                    after = observe("tree")
-                    if not shows_capture_age(after):
-                        stem.with_suffix(".after.ax.txt").write_text(after.replace(str(home), "<fixture-home>") + "\n")
-                        raise RuntimeError(f"Updated age changed during capture of {stem.name}")
-                    focus["panes"][stem.name]["updatedAge"] = USAGE_CAPTURE_AGE
+                receipt["samples"] = stable_frames(observe, wid, width, height, stem)
+                focus["panes"][stem.name] = receipt
         (output / "focus.json").write_text(json.dumps(focus, indent=2) + "\n")
         if anchor is not None:
             (output / "fixture.json").write_text(json.dumps(expected, indent=2) + "\n")
