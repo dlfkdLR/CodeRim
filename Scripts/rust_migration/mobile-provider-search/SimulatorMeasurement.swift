@@ -41,9 +41,13 @@ final class ProviderSearchMeasurement: XCTestCase {
       clear.tap()
       XCTAssertTrue(app.buttons["show-provider-codex"].waitForExistence(timeout: 3))
     }
-    field.typeText("no-such-provider")
-    XCTAssertTrue(
-      app.staticTexts["No Results"].exists || !app.buttons["show-provider-codex"].exists)
+    let missingQuery = "no-such-provider"
+    field.typeText(missingQuery)
+    let emptyHeading = app.staticTexts["No Results for “\(missingQuery)”"]
+    XCTAssertTrue(emptyHeading.waitForExistence(timeout: 3))
+    XCTAssertEqual(app.searchFields["Find a service"].value as? String, missingQuery)
+    let providerRows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "show-provider-"))
+    XCTAssertFalse(providerRows.firstMatch.exists)
     capture("settled-no-provider")
   }
 
