@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import platform
 import plistlib
+import re
 import shutil
 import signal
 import subprocess
@@ -162,7 +163,40 @@ def exercise(directory, label, driver, helper, arch, hold):
                 parent.wait(timeout=5)
 
 
-def check_recovery(work, source, frameworks, arch, rust):
+def main_thread_sample(proc, path):
+    if proc.poll() is not None:
+        return ["Probe exited before sampling"]
+    subprocess.run(["/usr/bin/sample", str(proc.pid), "1", "10", "-file", path],
+                   check=True, timeout=8, stdout=subprocess.DEVNULL)
+    stacks = {}
+    main_queue_threads = set()
+    with path.open(encoding="utf-8", errors="replace") as sample:
+        for line in sample:
+            if line.strip() == "Call graph:":
+                break
+        frames = None
+        for line in sample:
+            if not line.strip():
+                break
+            header = re.match(r"^\s*\d+ Thread_(\d+)(.*)$", line)
+            if header:
+                thread, label = header[1], header[2].strip()
+                main_queue = re.fullmatch(r"DispatchQueue_1: com\.apple\.main-thread(?:\s+\(serial\))?", label)
+                if main_queue:
+                    main_queue_threads.add(thread)
+                frames = stacks.setdefault(thread, []) if main_queue or label == ": Main Thread" else None
+            if frames is not None:
+                if len(frames) < 96:
+                    frames.append(line.rstrip()[:512])
+                elif len(frames) == 96:
+                    frames.append("[remaining frames omitted]")
+    matches = main_queue_threads or stacks.keys()
+    if len(matches) == 1:
+        return stacks[next(iter(matches))]
+    return ["Multiple main thread IDs in the sample" if matches else "No main thread was identified in the sample"]
+
+
+def check_recovery(work, source, frameworks, arch, rust, samples):
     """Start the real updater, replace the disposable app executable and dismiss the actual alert."""
     root = work / ("recovery-candidate" if rust else "recovery-public")
     driver = build_driver(root, source, frameworks, arch, rust, recovery=True)
@@ -180,7 +214,21 @@ def check_recovery(work, source, frameworks, arch, rust):
     (app / "Contents/Info.plist").write_bytes(plistlib.dumps(info))
     subprocess.run(["codesign", "--force", "--sign", "-", app], check=True)
     env = {**os.environ, "CFFIXED_USER_HOME": str(root)}
-    output = subprocess.check_output([executable], env=env, timeout=45)
+    with subprocess.Popen([executable], env=env, stdout=subprocess.PIPE) as probe:
+        try:
+            output, _ = probe.communicate(timeout=45)
+            if probe.returncode:
+                raise subprocess.CalledProcessError(probe.returncode, probe.args, output)
+        except subprocess.TimeoutExpired:
+            label = "candidate" if rust else "published"
+            try:
+                samples[label] = main_thread_sample(probe, root / "recovery.sample.txt")
+            except (OSError, subprocess.SubprocessError) as error:
+                samples[label] = [f"Could not sample the recovery probe: {error}"]
+            raise
+        finally:
+            if probe.poll() is None:
+                probe.kill()
     controls = json.loads(output)
     expected = {"Restart CodeRim to finish updating", "Restart Now", "Later"}
     if (not isinstance(controls, list) or len(controls) != 1 or not isinstance(controls[0], list)
@@ -204,9 +252,10 @@ def main():
         candidate = (ROOT / SERVICE).read_text()
         alerts = {}
         alert_errors = {}
+        samples = {}
         for label, source, rust_enabled in [("published", released, False), ("candidate", candidate, True)]:
             try:
-                alerts[label] = check_recovery(work, source, frameworks, args.arch, rust_enabled)
+                alerts[label] = check_recovery(work, source, frameworks, args.arch, rust_enabled, samples)
             except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
                 alert_errors[label] = str(error) or type(error).__name__
                 print(f"{label} recovery alert failed: {alert_errors[label]}", flush=True)
@@ -237,6 +286,8 @@ def main():
             results.append(row)
             print(json.dumps(row), flush=True)
     report = {"arch": args.arch, "results": results, "recoveryAlerts": alerts, "recoveryErrors": alert_errors}
+    if samples:
+        report["recoveryTimeoutSamples"] = samples
     if "candidate" in alerts:
         report["recoveryAlert"] = alerts["candidate"]
     args.output.write_text(json.dumps(report, indent=2) + "\n")
