@@ -1,0 +1,155 @@
+{
+  "builderRevision": "abfc33d2edbf3d562f44a23cc985a2d3e358449b",
+  "previousBuildScript": "57cb8dd1fadfc5de97c74b2961e688e261561714",
+  "machine": "Apple M5, three Cargo jobs, background priority; alternating previous, combined, combined, previous. Each clean pair of products started from an empty target directory. The two products kept their release and status-line profiles. The warm builds reused the same target directory.",
+  "coldBuilds": {
+    "CodeRimCLI": {
+      "sequential": {
+        "wallSeconds": [
+          45.718,
+          38.444
+        ],
+        "cpuSeconds": [
+          94.58,
+          93.94
+        ],
+        "maxRSSBytes": [
+          295485440,
+          294993920
+        ]
+      },
+      "combined": {
+        "wallSeconds": [
+          36.849,
+          36.239
+        ],
+        "cpuSeconds": [
+          96.97,
+          96.84
+        ],
+        "maxRSSBytes": [
+          295010304,
+          296288256
+        ]
+      }
+    },
+    "CodeRimClaudeBridge": {
+      "sequential": {
+        "wallSeconds": [
+          35.542,
+          28.628
+        ],
+        "cpuSeconds": [
+          53.08,
+          49.16
+        ],
+        "maxRSSBytes": [
+          277708800,
+          281427968
+        ]
+      },
+      "combined": {
+        "wallSeconds": [
+          20.281,
+          21.316
+        ],
+        "cpuSeconds": [
+          55.86,
+          57.17
+        ],
+        "maxRSSBytes": [
+          281509888,
+          281526272
+        ]
+      }
+    }
+  },
+  "warmBuilds": {
+    "CodeRimCLI": {
+      "sequential": {
+        "wallSeconds": [
+          0.561,
+          0.402
+        ],
+        "cpuSeconds": [
+          0.44,
+          0.33
+        ],
+        "maxRSSBytes": [
+          36388864,
+          36372480
+        ]
+      },
+      "combined": {
+        "wallSeconds": [
+          0.415,
+          0.416
+        ],
+        "cpuSeconds": [
+          0.33,
+          0.34
+        ],
+        "maxRSSBytes": [
+          36618240,
+          36651008
+        ]
+      }
+    },
+    "CodeRimClaudeBridge": {
+      "sequential": {
+        "wallSeconds": [
+          0.561,
+          0.405
+        ],
+        "cpuSeconds": [
+          0.46,
+          0.36
+        ],
+        "maxRSSBytes": [
+          36323328,
+          36421632
+        ]
+      },
+      "combined": {
+        "wallSeconds": [
+          0.399,
+          0.433
+        ],
+        "cpuSeconds": [
+          0.34,
+          0.36
+        ],
+        "maxRSSBytes": [
+          36732928,
+          36732928
+        ]
+      }
+    }
+  },
+  "sha256": {
+    "CodeRimCLI": {
+      "universalSha256": "af15296fbf6fa99f7fce3f0f42419c97384d7d6b7249752249ad5319d62bc933",
+      "arm64Sha256": "633d49d0e0da4d064811e8ee26e47b3d42becf2b3a349aebc9b2a90c775eb883",
+      "x86_64Sha256": "873b1121d69b90eb0cbaa08113b8b3f1ee9e5ab4f58d508d1fa2d3d64dbb592b"
+    },
+    "CodeRimClaudeBridge": {
+      "universalSha256": "a66d5a567ff8841689706bb195dd9d022b55817d7ca7e15a66a912fdd5c95642",
+      "arm64Sha256": "3fd6dddb38d1400c2a111910bc8c0cb5cf6f1d817a04588f6b34813b0fca7059",
+      "x86_64Sha256": "a6ec6d448d16f4eb34f033a5fc5610b221c67bfb0f59d950265a488d0af04f08"
+    }
+  },
+  "independentReview": {
+    "sha256": "582ae6cd2725e6394b8ebe08f8f2c5e45768dd73f0ba0e29b8717a7fa10acc2a",
+    "packet": "ec3e7a2db4c97bfff39db0bd9c36f52f45a79040d76a51eae907f157cbe08913"
+  },
+  "checks": {
+    "ownerShellCases": 26,
+    "independentShellCases": 38,
+    "independentBadArguments": 6,
+    "cliComparisonsPerPair": 246,
+    "statusHelperInputDocumentsPerArchitecture": 384,
+    "statusHelperOutputLocationAndArgumentCasesPerArchitecture": 7
+  },
+  "limits": "Clean wall time improved for both products in both pairs. CPU time and maximum resident set size during compilation increased. Warm timings were mixed. Hosted workflow elapsed time and app runtime are separate measurements.",
+  "controllerDecision": "INCONCLUSIVE"
+}
