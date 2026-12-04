@@ -107,7 +107,7 @@
       "managed": 41,
       "rust": 59
     },
-    "windowsTargetedCrossBuild": "The WPF application and WinForms test executable compiled with a host macOS bridge. Actual Windows execution of this change remains open."
+    "windowsTargetedCrossBuild": "The WPF application and WinForms test executable compiled on macOS with a host bridge. Native Windows results for the source tray probe are recorded under hostedWindows."
   },
   "earlierHostedWindows": {
     "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47405839796",
@@ -116,7 +116,7 @@
     "arm64Artifact": 15878929707
   },
   "pending": [
-    "Time to the first rendered tray popup and CPU or power in the whole application on native Windows x64 and ARM64.",
+    "CPU and power for the installed application on native Windows x64 and ARM64.",
     "Windows 11 ARM64 Explorer registration in an interactive desktop.",
     "Final release gates."
   ],
@@ -131,5 +131,152 @@
     "evidence/peer.json": "3d33ed7d94f397ff6567957bb4e9d978d782526d334fc0b12557ac359f790cda",
     "evidence/gate.json": "a2788f130f25a011ad76761b5ea54a6af4f6b9686ea6c4502e52ea19e4b54bfd"
   },
-  "formalDecision": "INCONCLUSIVE"
+  "formalDecision": "INCONCLUSIVE",
+  "reconciledRustSources": {
+    "previousReview": "95bf2fddbeb09c6ca96f6903cabec86cb086487f",
+    "testedHead": "37e3847e82cf0feee8f95b57948ad7d48e54c0fd",
+    "productionSources": 204,
+    "sameBlobs": 203,
+    "changed": {
+      "source": "Rust/bridge/src/windows_tray.rs",
+      "previousBlob": "05d980642129a135418b156dac01f821bada4bdf",
+      "currentBlob": "26e19077de437067467cf34d4c48900ea8599459",
+      "reason": "Only the module documentation changed in this Rust source. WinForms owns the descriptors and icon state. The three compatibility exports keep their implementation."
+    }
+  },
+  "hostedWindows": {
+    "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47425493754",
+    "testedHead": "37e3847e82cf0feee8f95b57948ad7d48e54c0fd",
+    "method": "Each of the six orders uses fresh processes for published, previous and candidate WinForms source builds. After the optional history read, timing starts just before the tray constructor and ends when the popup has opened and painted and is observed visible. A separate shell probe checks registration and the result after disposal.",
+    "architectures": {
+      "x64": {
+        "popupArtifact": 15892032001,
+        "popupArtifactDigest": "sha256:e6a93d37e73a6d1737a047852804e0768cf928cc2502ac46eb98e47e0880db5d",
+        "shellArtifact": 15891288237,
+        "totalSamples": 60,
+        "cold": {
+          "medianFirstPaintUs": {
+            "public": 133482.5,
+            "prior": 125357.8,
+            "candidate": 127474.85
+          },
+          "candidateFasterThanPriorPairs": 3,
+          "medianCommandBytes": {
+            "prior": 1392.0,
+            "candidate": 248.0
+          },
+          "medianStateBytes": {
+            "prior": 344.0,
+            "candidate": 0.0
+          }
+        },
+        "afterHistory": {
+          "medianFirstPaintUs": {
+            "public": 136791.6,
+            "prior": 133916.45,
+            "candidate": 126167.3
+          },
+          "candidateFasterThanPriorPairs": 4,
+          "medianCommandBytes": {
+            "prior": 880.0,
+            "candidate": 248.0
+          },
+          "medianStateBytes": {
+            "prior": 344.0,
+            "candidate": 0.0
+          }
+        },
+        "shellCompleted": true,
+        "shell": {
+          "public": {
+            "attempts": 5,
+            "registered": 5,
+            "independentAdded": 5,
+            "visibleIndependentAdded": 5,
+            "absentAfterDisposal": 5,
+            "registeredThenAbsentAfterDisposal": 5,
+            "independentRemoved": 5,
+            "visibleIndependentRemoved": 5
+          },
+          "rust": {
+            "attempts": 5,
+            "registered": 5,
+            "independentAdded": 5,
+            "visibleIndependentAdded": 5,
+            "absentAfterDisposal": 5,
+            "registeredThenAbsentAfterDisposal": 5,
+            "independentRemoved": 5,
+            "visibleIndependentRemoved": 5
+          }
+        },
+        "trialsPerSidePerHistory": 6,
+        "firstPaintSamples": 36,
+        "policySamples": 24
+      },
+      "arm64": {
+        "popupArtifact": 15890508925,
+        "popupArtifactDigest": "sha256:c7ec334942843c2711c232c3486e65fe292603c48dc8ab88fff8437dfa201f26",
+        "shellArtifact": 15892695354,
+        "totalSamples": 60,
+        "cold": {
+          "medianFirstPaintUs": {
+            "public": 123477.6,
+            "prior": 119242.85,
+            "candidate": 116279.7
+          },
+          "candidateFasterThanPriorPairs": 4,
+          "medianCommandBytes": {
+            "prior": 1392.0,
+            "candidate": 248.0
+          },
+          "medianStateBytes": {
+            "prior": 344.0,
+            "candidate": 0.0
+          }
+        },
+        "afterHistory": {
+          "medianFirstPaintUs": {
+            "public": 120251.3,
+            "prior": 122055.05,
+            "candidate": 117520.65
+          },
+          "candidateFasterThanPriorPairs": 3,
+          "medianCommandBytes": {
+            "prior": 880.0,
+            "candidate": 248.0
+          },
+          "medianStateBytes": {
+            "prior": 344.0,
+            "candidate": 0.0
+          }
+        },
+        "shellCompleted": false,
+        "shell": {
+          "public": {
+            "attempts": 5,
+            "registered": 0,
+            "independentAdded": 0,
+            "visibleIndependentAdded": 0,
+            "absentAfterDisposal": 5,
+            "registeredThenAbsentAfterDisposal": 0,
+            "independentRemoved": 0,
+            "visibleIndependentRemoved": 0
+          },
+          "rust": {
+            "attempts": 5,
+            "registered": 0,
+            "independentAdded": 0,
+            "visibleIndependentAdded": 0,
+            "absentAfterDisposal": 5,
+            "registeredThenAbsentAfterDisposal": 0,
+            "independentRemoved": 0,
+            "visibleIndependentRemoved": 0
+          }
+        },
+        "trialsPerSidePerHistory": 6,
+        "firstPaintSamples": 36,
+        "policySamples": 24
+      }
+    }
+  }
 }
