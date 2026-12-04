@@ -1,0 +1,731 @@
+{
+  "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47374332784",
+  "head": "acaeb1412c0fff45c9defcc4cec309800c1da171",
+  "conclusion": "failure",
+  "elapsedSeconds": 3208,
+  "jobs": {
+    "success": 22,
+    "failure": 6,
+    "cancelled": 3
+  },
+  "failedSteps": {
+    "macos (macos-26-intel, storage)": [
+      "Compare released and resumed Codex imports on the native host"
+    ],
+    "macos-storage-menu (macos-26, arm64)": [
+      "Compare native status menu actions and rendering"
+    ],
+    "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+      "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+    ],
+    "macos-settings-window-x86_64": [
+      "Compare the published and packaged Settings windows on the runner desktop"
+    ],
+    "macos-bundle-x86_64": [
+      "Observe the production update restart callback and bounded AppKit veto"
+    ],
+    "macos-15-intel-desktop": [
+      "Compare the published and packaged Settings windows"
+    ]
+  },
+  "withoutRunner": {
+    "macos (macos-26, storage)": [
+      "The job was not acquired by Runner of type hosted even after multiple attempts",
+      "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+    ],
+    "macos-bundle": [
+      "The job was not acquired by Runner of type hosted even after multiple attempts",
+      "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+    ]
+  },
+  "scheduling": {
+    "linuxRelaySeconds": 43,
+    "nativeIPhoneConclusion": "success",
+    "universalBuild": {
+      "seconds": 758,
+      "conclusion": "success"
+    },
+    "offlineInstall": {
+      "seconds": 35,
+      "conclusion": "success"
+    },
+    "overlapWithNativeIPhoneJobSeconds": 41,
+    "scope": "The two jobs overlapped during setup and the iPhone build. The iPhone behavior comparison started after the Linux Relay job ended."
+  },
+  "packageBytes": {
+    "zip": 28599393,
+    "dmg": 32191808
+  },
+  "windows": {
+    "arm64": {
+      "eventSaveComparisons": 18,
+      "nativeStorage": "success",
+      "msiLifecyclePhases": 15,
+      "publishedPhases": [
+        "published-installed-and-profile-read",
+        "failed-upgrade-restored-public-registration-binaries-and-profile",
+        "upgraded-candidate-loaded-preserved-profile",
+        "direct-downgrade-refused-with-data-intact",
+        "published-msi-reinstalled-and-profile-read",
+        "published-uninstalled-and-data-preserved"
+      ],
+      "hookCommands": 130,
+      "hookCases": 65,
+      "fragmentedCases": 7,
+      "hookOutputSha256": "8cdeec4a23f6f063cf8c6fa233530d8d2570f54deceafc7aef2cfe610bec3220",
+      "trayRegistrations": {
+        "public": {
+          "success": 0,
+          "attempts": 5
+        },
+        "rust": {
+          "success": 0,
+          "attempts": 5
+        }
+      },
+      "trayCompleted": false,
+      "shellControl": {
+        "visibleControlRegistered": 0,
+        "rawControlRegistered": 0,
+        "sampleCount": 10,
+        "foregroundApplications": [
+          "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App"
+        ],
+        "nativeTaskbarSeen": 10
+      }
+    },
+    "x64": {
+      "eventSaveComparisons": 18,
+      "nativeStorage": "success",
+      "msiLifecyclePhases": 15,
+      "publishedPhases": [
+        "published-installed-and-profile-read",
+        "failed-upgrade-restored-public-registration-binaries-and-profile",
+        "upgraded-candidate-loaded-preserved-profile",
+        "direct-downgrade-refused-with-data-intact",
+        "published-msi-reinstalled-and-profile-read",
+        "published-uninstalled-and-data-preserved"
+      ],
+      "hookCommands": 130,
+      "hookCases": 65,
+      "fragmentedCases": 7,
+      "hookOutputSha256": "8cdeec4a23f6f063cf8c6fa233530d8d2570f54deceafc7aef2cfe610bec3220",
+      "trayRegistrations": {
+        "public": {
+          "success": 5,
+          "attempts": 5
+        },
+        "rust": {
+          "success": 5,
+          "attempts": 5
+        }
+      },
+      "trayCompleted": true
+    }
+  },
+  "iPhone": {
+    "compatibility": {
+      "totalTestCount": 67,
+      "passedTests": 67,
+      "failedTests": 0,
+      "skippedTests": 0
+    },
+    "runtimeWarningCount": 2,
+    "simulator": "iPhone 17 Pro",
+    "iOS": "26.4.1",
+    "searchSources": {
+      "candidate": "acaeb1412c0fff45c9defcc4cec309800c1da171",
+      "previous": "68adbbaede03385ca2e2953b671199ee60fbd1cd"
+    },
+    "searchScope": "Four ordered runs on one simulator, seven search measurements per run. CPU seconds refer to the application process.",
+    "searchMediansSeconds": {
+      "1-candidate": {
+        "clock": 2.580543485,
+        "processCpu": 0.787022265
+      },
+      "2-previous": {
+        "clock": 2.037816153,
+        "processCpu": 0.5699840500000001
+      },
+      "3-previous": {
+        "clock": 2.186792236,
+        "processCpu": 0.635443502
+      },
+      "4-candidate": {
+        "clock": 1.904298792,
+        "processCpu": 0.507345726
+      }
+    },
+    "searchFullFrameDifferences": {
+      "1-candidate vs 2-previous": {
+        "settled-no-provider": 394,
+        "settled-provider-match": 394,
+        "settled-provider-list": 450634
+      },
+      "1-candidate vs 3-previous": {
+        "settled-no-provider": 0,
+        "settled-provider-match": 394,
+        "settled-provider-list": 53325
+      },
+      "1-candidate vs 4-candidate": {
+        "settled-no-provider": 0,
+        "settled-provider-match": 394,
+        "settled-provider-list": 53324
+      },
+      "2-previous vs 3-previous": {
+        "settled-no-provider": 394,
+        "settled-provider-match": 394,
+        "settled-provider-list": 445970
+      },
+      "2-previous vs 4-candidate": {
+        "settled-no-provider": 394,
+        "settled-provider-match": 394,
+        "settled-provider-list": 445980
+      },
+      "3-previous vs 4-candidate": {
+        "settled-no-provider": 0,
+        "settled-provider-match": 394,
+        "settled-provider-list": 46
+      }
+    },
+    "selection": {
+      "treeObservations": {
+        "1-candidate": {
+          "registeredProviderRowCount": 10,
+          "codex": true,
+          "claude": true
+        },
+        "2-previous": {
+          "registeredProviderRowCount": 10,
+          "codex": true,
+          "claude": true
+        },
+        "3-previous": {
+          "registeredProviderRowCount": 10,
+          "codex": true,
+          "claude": true
+        },
+        "4-candidate": {
+          "registeredProviderRowCount": 10,
+          "codex": true,
+          "claude": true
+        }
+      },
+      "fullFrameSize": [
+        1206,
+        2622
+      ],
+      "differentPixels": {
+        "1-candidate settled / 1-candidate pre-tap": 0,
+        "1-candidate settled / 2-previous settled": 450634,
+        "1-candidate settled / 2-previous pre-tap": 0,
+        "1-candidate settled / 3-previous settled": 53325,
+        "1-candidate settled / 3-previous pre-tap": 0,
+        "1-candidate settled / 4-candidate settled": 53324,
+        "1-candidate settled / 4-candidate pre-tap": 0,
+        "1-candidate pre-tap / 2-previous settled": 450634,
+        "1-candidate pre-tap / 2-previous pre-tap": 0,
+        "1-candidate pre-tap / 3-previous settled": 53325,
+        "1-candidate pre-tap / 3-previous pre-tap": 0,
+        "1-candidate pre-tap / 4-candidate settled": 53324,
+        "1-candidate pre-tap / 4-candidate pre-tap": 0,
+        "2-previous settled / 2-previous pre-tap": 450634,
+        "2-previous settled / 3-previous settled": 445970,
+        "2-previous settled / 3-previous pre-tap": 450634,
+        "2-previous settled / 4-candidate settled": 445980,
+        "2-previous settled / 4-candidate pre-tap": 450634,
+        "2-previous pre-tap / 3-previous settled": 53325,
+        "2-previous pre-tap / 3-previous pre-tap": 0,
+        "2-previous pre-tap / 4-candidate settled": 53324,
+        "2-previous pre-tap / 4-candidate pre-tap": 0,
+        "3-previous settled / 3-previous pre-tap": 53325,
+        "3-previous settled / 4-candidate settled": 46,
+        "3-previous settled / 4-candidate pre-tap": 53325,
+        "3-previous pre-tap / 4-candidate settled": 53324,
+        "3-previous pre-tap / 4-candidate pre-tap": 0,
+        "4-candidate settled / 4-candidate pre-tap": 53324
+      }
+    },
+    "dashboardFreshness": "Passed"
+  },
+  "relay": {
+    "pickerComparisons": 396,
+    "readScalars": 1692,
+    "recoverySteps": 7,
+    "workerRoutes": 25
+  },
+  "macMenu": {
+    "arm": {
+      "size": [
+        231,
+        152
+      ],
+      "differentPixels": 4
+    },
+    "intel": {
+      "size": [
+        231,
+        152
+      ],
+      "differentPixels": 0
+    },
+    "armReverseOrderAndRepeats": {
+      "release-popup release-repeat-popup": 0,
+      "release-popup rust-popup": 4,
+      "release-popup rust-repeat-popup": 0,
+      "release-repeat-popup rust-popup": 4,
+      "release-repeat-popup rust-repeat-popup": 0,
+      "rust-popup rust-repeat-popup": 4
+    }
+  },
+  "intelImportLedger": "The storage fixtures finished. Fetching the separate pinned ledger control then failed to resolve github.com before the ledger comparison started.",
+  "settings": {
+    "arm-settings": {
+      "capturedPairs": 24,
+      "exactAccessibilityTrees": 24,
+      "pixelExact": 24,
+      "differentPairs": [],
+      "unequalAccessibility": [],
+      "missing": []
+    },
+    "intel-settings": {
+      "capturedPairs": 10,
+      "exactAccessibilityTrees": 10,
+      "pixelExact": 10,
+      "differentPairs": [],
+      "unequalAccessibility": [],
+      "missing": [
+        [
+          "Light",
+          "normal-information"
+        ],
+        [
+          "Light",
+          "compact-general"
+        ],
+        [
+          "Light",
+          "compact-usage"
+        ],
+        [
+          "Light",
+          "compact-providers"
+        ],
+        [
+          "Light",
+          "compact-notch"
+        ],
+        [
+          "Light",
+          "compact-diagnostics"
+        ],
+        [
+          "Light",
+          "compact-information"
+        ],
+        [
+          "Dark",
+          "normal-information"
+        ],
+        [
+          "Dark",
+          "compact-general"
+        ],
+        [
+          "Dark",
+          "compact-usage"
+        ],
+        [
+          "Dark",
+          "compact-providers"
+        ],
+        [
+          "Dark",
+          "compact-notch"
+        ],
+        [
+          "Dark",
+          "compact-diagnostics"
+        ],
+        [
+          "Dark",
+          "compact-information"
+        ]
+      ]
+    },
+    "intel15-desktop": {
+      "capturedPairs": 24,
+      "exactAccessibilityTrees": 23,
+      "pixelExact": 18,
+      "differentPairs": [
+        {
+          "appearance": "Light",
+          "pane": "normal-general",
+          "count": 1,
+          "bounds": [
+            35,
+            69,
+            35,
+            69
+          ]
+        },
+        {
+          "appearance": "Light",
+          "pane": "normal-providers",
+          "count": 1,
+          "bounds": [
+            16,
+            136,
+            16,
+            136
+          ]
+        },
+        {
+          "appearance": "Light",
+          "pane": "compact-general",
+          "count": 1,
+          "bounds": [
+            35,
+            69,
+            35,
+            69
+          ]
+        },
+        {
+          "appearance": "Dark",
+          "pane": "normal-general",
+          "count": 1,
+          "bounds": [
+            16,
+            69,
+            16,
+            69
+          ]
+        },
+        {
+          "appearance": "Dark",
+          "pane": "normal-providers",
+          "count": 2,
+          "bounds": [
+            16,
+            136,
+            35,
+            136
+          ]
+        },
+        {
+          "appearance": "Dark",
+          "pane": "compact-general",
+          "count": 1,
+          "bounds": [
+            16,
+            69,
+            16,
+            69
+          ]
+        }
+      ],
+      "unequalAccessibility": [
+        [
+          "Light",
+          "normal-general"
+        ]
+      ],
+      "missing": []
+    },
+    "intel26Information": "Each of four timeout samples on the normal Information pane stopped in AppKit icon lookup and synchronous XPC. The following compact resizes failed. Ten of 24 pairs were captured."
+  },
+  "wholeApp": {
+    "arm": {
+      "freshMs": {
+        "reference": 391.235,
+        "candidate": 423.063
+      },
+      "reopenedMs": {
+        "reference": 493.924,
+        "candidate": 419.515
+      },
+      "idleCpuPercent": {
+        "reference": 1.337,
+        "candidate": 0.364
+      },
+      "residentBytes": {
+        "reference": 89325568,
+        "candidate": 88817664
+      },
+      "peakFootprintBytes": {
+        "reference": 20760768,
+        "candidate": 19630144
+      },
+      "idleEnergyNanojoules": {
+        "reference": 0,
+        "candidate": 0
+      }
+    }
+  },
+  "macInstallation": {
+    "intel": {
+      "restartCases": 6,
+      "recoveryAlerts": [],
+      "recoveryErrors": [
+        "published",
+        "candidate"
+      ],
+      "rollbackIntegrity": {
+        "stable": "ok",
+        "upgrade": "ok",
+        "rollback": "ok",
+        "restoredAndReplayed": "ok"
+      }
+    }
+  },
+  "resourceJobs": {
+    "macos-app-resources": {
+      "conclusion": "success",
+      "steps": {
+        "Measure fresh and reopened launches to the first visible notch": "success",
+        "Measure CPU, memory, energy, disk activity and wakeups with the notch visible": "success"
+      }
+    },
+    "macos-app-resources-x86_64": {
+      "conclusion": "cancelled",
+      "steps": {
+        "Measure fresh and reopened launches to the first visible notch": "success",
+        "Measure CPU, memory, energy, disk activity and wakeups with the notch visible": null
+      },
+      "runnerAnnotations": [
+        "The job has exceeded the maximum execution time of 25m0s"
+      ]
+    }
+  },
+  "resourceScope": "Five paired fresh and reopened launches and three paired 90-second idle intervals per completed hosted architecture. A zero energy counter does not establish a saving.",
+  "localCacheTrials": {
+    "archivePaths": {
+      "decision": "Retain the current archive paths. Two ordered local replays produced slightly larger compressed archives with the exclusion. The pinned wildcard enumerator could also omit dangling links at the enumerated roots.",
+      "method": "One isolated populated SwiftPM tree. The pinned cache action selected the entries. BSD tar output was streamed through zstd with one thread and a 1 GiB window.",
+      "previousFirst": {
+        "prior": {
+          "compressedBytes": 875836897,
+          "localSeconds": 79.29
+        },
+        "candidate": {
+          "compressedBytes": 876284466,
+          "localSeconds": 45.3
+        }
+      },
+      "candidateFirst": {
+        "candidate": {
+          "compressedBytes": 876284458,
+          "localSeconds": 48.55
+        },
+        "prior": {
+          "compressedBytes": 875825232,
+          "localSeconds": 45.95
+        }
+      },
+      "peerSha256": "9018c03c2b5725e7141bf0eae5e733abd89357e0b76db8a07eae800750f852ec"
+    },
+    "swiftpmDependencyCache": {
+      "decision": "Retain the existing SwiftPM defaults. Disabling the shared dependency cache saved a second Git mirror on fresh resolution, but it also disabled reuse of the pinned binary artifact.",
+      "checkedOutPins": 9,
+      "binaryBytes": 11577555,
+      "binarySha256": "8d5fb41d960b43f4a68aa14126bf62b098544ec8d191cdcc73eb14e63a8e7606",
+      "withNetworkDenied": {
+        "original": {
+          "exit": 0,
+          "unpackedFrameworks": 1
+        },
+        "enabled": {
+          "exit": 0,
+          "unpackedFrameworks": 1
+        },
+        "revised-fresh": {
+          "exit": 1,
+          "unpackedFrameworks": 0
+        }
+      },
+      "targetedCodeRimSharedBuildExit": 0,
+      "peerSha256": "7c79c8f96c317b24ab64541fa50d3757e5596af130c1c34f7be1a03cd4d15347"
+    }
+  },
+  "localPanelTests": {
+    "controllerSha256": "ae8fa1dec04255419b168779c14644dbc857d3e48058a24af60d7bad8185606b",
+    "result": "Both selected XCTest cases passed on arm64 without an application window. The normal SwiftPM test command stopped at the local disk-space guard. Its linked test bundle was copied, signed ad hoc for local XCTest and loaded with the prepared Sparkle framework.",
+    "tests": [
+      "CodeRimTests.NotchControlsTests/testBothControlEndsStayOnScreenAcrossSizesOffsetsAndDisplayOrigins",
+      "CodeRimTests.FullAuditViewportTests/testAllProvidersRemainReachableOnEveryEdgeAndScale"
+    ],
+    "receiptSha256": "d3a683108449e7784004590860452f2e681666b03b69c564f223efedfffe3a2d",
+    "matchingCommittedRevision": "b7ef3933bafbfcac3c3aa0da390c45d2e1b2e7c5",
+    "buildBaseRevision": "acaeb1412c0fff45c9defcc4cec309800c1da171",
+    "sourceScope": "The build used the changed controller in the detached checkout of the hosted base. Its controller source matches the subsequent product commit."
+  },
+  "laterLocalChanges": {
+    "initialControlFetch": {
+      "revision": "4aa8377fb2a00cb4a6bdacb2a95ac4e8ceb6ac3f",
+      "normalFetchInvocations": {
+        "usage": {
+          "before": 3,
+          "after": 1
+        },
+        "storage": {
+          "before": 4,
+          "after": 1
+        }
+      },
+      "checks": [
+        {
+          "fixture": "usage",
+          "fetchInvocations": 1,
+          "exit": 0
+        },
+        {
+          "fixture": "storage",
+          "fetchInvocations": 1,
+          "exit": 0,
+          "offlineLedgerCheckout": "e6d71836939c90159e6bb87b615f3a23283fca1e"
+        },
+        {
+          "fixture": "retry",
+          "fetchInvocations": 2,
+          "exit": 0,
+          "offlineLedgerCheckout": "e6d71836939c90159e6bb87b615f3a23283fca1e"
+        },
+        {
+          "fixture": "offline",
+          "fetchInvocations": 2,
+          "exit": 128
+        },
+        {
+          "fixture": "wrongRelease",
+          "fetchInvocations": 1,
+          "exit": 1
+        }
+      ],
+      "formalGate": "REJECT",
+      "peerSha256": "369ccbe32096757e3d19450098333053dae5fd11a01e0bddb7926fc0e14a717b",
+      "formalBlocker": "The development harness treats changes to the workflow as changes to frozen verification inputs. Its formal gate rejected the patch."
+    },
+    "settingsCapture": {
+      "revision": "38d2444a29ab042e1777ade1d4a41625231ed201",
+      "scope": "Headless observer simulation. Healthy captures preserved all 12 size/pane pairs and both Diagnostics-to-Information transitions. A sustained icon lookup stall preserved 10 of 12 pairs instead of five and still failed. Populated Usage preserved both sizes.",
+      "formalGate": "INCONCLUSIVE",
+      "peerSha256": "93945784787369ec091072d954c6ef6403a190da2f00e533e31c7d7d05c0a946"
+    },
+    "resourceObservation": {
+      "revision": "f2e03969e16c86dc3d1d93648777cab1c3664e5c",
+      "scope": "A completed launch comparison is uploaded before idle sampling. Both observer reads have a 30-second timeout. The five launch pairs, three idle pairs and original aggregate artifact remain. A 25-minute job timeout ended the Intel measurement in run 153. Its blocking call is unknown.",
+      "checks": [
+        {
+          "scenario": "valid",
+          "sampled": true,
+          "visible": 1,
+          "seconds": 0.789,
+          "observerCalls": 2,
+          "released": true,
+          "childReaped": true
+        },
+        {
+          "scenario": "exit",
+          "error": "CalledProcessError",
+          "code": 2,
+          "seconds": 0.458,
+          "observerCalls": 1,
+          "released": true,
+          "childReaped": true
+        },
+        {
+          "scenario": "stall",
+          "error": "TimeoutExpired",
+          "timeout": 30,
+          "seconds": 30.005,
+          "observerCalls": 1,
+          "released": true,
+          "childReaped": true
+        }
+      ],
+      "formalGate": "REJECT",
+      "peerSha256": "510a98cafed56ca970ee71f11e274a891bfb73712bbee5de101647a5587bccf5",
+      "formalBlocker": "The development harness treats changes to the workflow as changes to frozen verification inputs. Its formal gate rejected the patch."
+    }
+  },
+  "macProviderMatrix": {
+    "nativeJob": "success",
+    "ProviderFetchMatrixTests": 1357,
+    "ProviderAddFlowMatrixTests": 476
+  },
+  "sourceArtifacts": {
+    "macos-app-resource-comparison": {
+      "id": 15866115556,
+      "digest": "sha256:861a762bc34712c4ac9bfdf139c4b88b31b7359f6c6988625ddef690bef102b6"
+    },
+    "macos-migration-installation-x86_64": {
+      "id": 15865050853,
+      "digest": "sha256:be29a05ab3766678201001260286af9db3f6d5331cdde4bc3f68de8ebc957644"
+    },
+    "macos-settings-window-comparison": {
+      "id": 15864691864,
+      "digest": "sha256:74e0741f429bef137184acd034b1e35f7fd547caa42e4221b2364e6294187ec6"
+    },
+    "iphone-provider-search-comparison": {
+      "id": 15864596089,
+      "digest": "sha256:fb88b395a0e7fa6bf18c53d6b4911a1e0e140fe73e199ff8f05c71e0eecc2d0d"
+    },
+    "iphone-dashboard-source-freshness": {
+      "id": 15864391276,
+      "digest": "sha256:d75265c0de9002d87d0fb4c090ee3229469210d05ee1829e785f08fcdeb63180"
+    },
+    "windows-arm64-tray-menu": {
+      "id": 15863095541,
+      "digest": "sha256:6f4b28d0bc191b124440551650f4ed16a1fa7499340dee0b4a2b2cf132d8a19e"
+    },
+    "windows-x64-tray-menu": {
+      "id": 15863015837,
+      "digest": "sha256:2d664ceca443fb504374b577ae6ad21ace74078e7c57a98c3a37126a2a3cf7e9"
+    },
+    "macos-migration-qa-acaeb1412c0fff45c9defcc4cec309800c1da171": {
+      "id": 15863010335,
+      "digest": "sha256:347af08b3d00eb6caf4e43ee853880953014dc438fe0957a0c0b20d8cb944b8a"
+    },
+    "macos-settings-window-comparison-x86_64": {
+      "id": 15862932229,
+      "digest": "sha256:ca7613ea1074f5cec124b480848d782ce3ff3c626e4aa9e5eb51e3b36e9b1794"
+    },
+    "macos-15-intel-desktop-comparison": {
+      "id": 15862472050,
+      "digest": "sha256:f054db5426fa7ccfdacf196438a72ce637f0c73370ed0a281b01478468d0836c"
+    },
+    "windows-arm64-migration-installation": {
+      "id": 15862188684,
+      "digest": "sha256:b2da1c757f3586f9ab0d95587df967cec2c6444838af6f020e11fb6a547ccdc1"
+    },
+    "macos-arm64-storage-and-menu": {
+      "id": 15861866772,
+      "digest": "sha256:1d597a0b68d2cf61214b1f0a870e44f04fadef9d719c578ec55d69fa6b0ebb8e"
+    },
+    "windows-arm64-event-save": {
+      "id": 15861738097,
+      "digest": "sha256:537a139c05123adf83b35ab0ec53b7aa1a207a29c0f642a3e1b8a0838185006e"
+    },
+    "ios-migration-tests": {
+      "id": 15861712213,
+      "digest": "sha256:d898d23c4ec7f745bee3690f414fd8b6f32044f26938a41c930b27d569eca2be"
+    },
+    "macos-x86_64-storage-and-menu": {
+      "id": 15861193582,
+      "digest": "sha256:f65f541e99f3a2d10598be64725c2bc3c05093b88d099debe975903209376e4d"
+    },
+    "windows-x64-migration-installation": {
+      "id": 15860704931,
+      "digest": "sha256:ebc83a5b57067e9ec17385575c9a708dbe0bbed6bd066b51e545ed9f1f4c30be"
+    },
+    "windows-x64-event-save": {
+      "id": 15859799374,
+      "digest": "sha256:220b68dc2bb559379afb496e27c0575849ac6a67442bcf0323837587c6892eab"
+    },
+    "relay-picker-replay": {
+      "id": 15859343587,
+      "digest": "sha256:194f57e241cb7706686ebb5e6b848100a59f4d59c56dc5ac8d4d3a9c69c944ea"
+    }
+  }
+}
