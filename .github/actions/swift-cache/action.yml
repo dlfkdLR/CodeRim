@@ -12,6 +12,7 @@ runs:
       shell: bash
       env:
         VARIANT: ${{ inputs.variant }}
+        WORKFLOW_REF: ${{ github.workflow_ref }}
         INPUT_HASH: ${{ hashFiles('Package.swift', 'Package.resolved', 'Config/DependencyPatches/**', 'Scripts/prepare_swift_dependencies.py', 'Scripts/ci_source_mtimes.py', '.github/actions/swift-cache/action.yml') }}
       run: |
         toolchain=$({ swift --version; xcodebuild -version; xcrun --show-sdk-build-version; xcode-select -p; pwd -P; } | shasum -a 256)
@@ -19,6 +20,24 @@ runs:
         echo "prefix=$prefix" >> "$GITHUB_OUTPUT"
         image=$(printf '%s' "${ImageVersion:-unspecified}" | shasum -a 256)
         echo "image=${image%% *}" >> "$GITHUB_OUTPUT"
+        # Identical package inputs share one immutable cache; builds still run after restoration.
+        sources=(.gitattributes .gitmodules .cargo rust-toolchain rust-toolchain.toml
+                 Package.swift Package.resolved Sources Rust Config Assets WidgetExtension
+                 Scripts/build_release.sh Scripts/build_widget.sh Scripts/rust_migration/apple.py)
+        case "$VARIANT" in
+          release) ;;
+          tests|rust-migration-tests) sources+=(Tests) ;;
+          *) sources=(.) ;;
+        esac
+        inputs=$(git ls-tree -rz HEAD -- "${sources[@]}" | shasum -a 256)
+        # Include the caller's build options without invalidating on changes to unrelated jobs.
+        recipe=$(ruby -ryaml -rjson -rdigest -e '
+          path = ARGV.fetch(0)[%r{\A[^/]+/[^/]+/(\.github/workflows/[^/]+)@}, 1] or abort "Invalid workflow reference"
+          workflow = YAML.safe_load(File.read(path), aliases: true)
+          job = workflow.fetch("jobs").fetch(ENV.fetch("GITHUB_JOB"))
+          print Digest::SHA256.hexdigest(JSON.generate([workflow["env"], workflow["defaults"], job]))
+        ' "$WORKFLOW_REF")
+        echo "inputs=${inputs%% *}-$recipe" >> "$GITHUB_OUTPUT"
     - name: Restore Swift build outputs
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
@@ -27,7 +46,7 @@ runs:
           .build/widget-extension
           .build/ci-source-mtimes.json
         # Hosted image rollouts can change SDK build inputs with the same Xcode version.
-        key: ${{ steps.toolchain.outputs.prefix }}-${{ steps.toolchain.outputs.image }}-${{ github.sha }}
+        key: ${{ steps.toolchain.outputs.prefix }}-${{ steps.toolchain.outputs.image }}-${{ steps.toolchain.outputs.inputs }}
         restore-keys: |
           ${{ steps.toolchain.outputs.prefix }}-${{ steps.toolchain.outputs.image }}-
           ${{ steps.toolchain.outputs.prefix }}-
