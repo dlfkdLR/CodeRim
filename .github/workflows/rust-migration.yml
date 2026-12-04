@@ -49,9 +49,22 @@ jobs:
         run: bash Scripts/rust_migration/apple_ui_changes.sh "$BASE" >> "$GITHUB_OUTPUT"
 
   macos-settings-window:
+    name: macos-settings-window${{ matrix.suffix }}
     needs: [apple-ui-changes, macos-package-build]
     if: needs.apple-ui-changes.outputs.settings == 'true'
-    runs-on: macos-26
+    strategy: &packaged-mac-desktops
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-26
+            arch: arm64
+            suffix: ''
+          - runner: macos-26-intel
+            arch: x86_64
+            suffix: '-x86_64'
+    runs-on: ${{ matrix.runner }}
+    env:
+      EXPECTED_MACOS_ARCH: ${{ matrix.arch }}
     timeout-minutes: 15
     permissions:
       actions: read
@@ -93,15 +106,19 @@ jobs:
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: ${{ !cancelled() }}
         with:
-          name: macos-settings-window-comparison
+          name: macos-settings-window-comparison${{ matrix.suffix }}
           path: ${{ runner.temp }}/settings/captures
           if-no-files-found: warn
           retention-days: 3
 
   macos-app-resources:
+    name: macos-app-resources${{ matrix.suffix }}
     needs: [apple-ui-changes, macos-package-build]
     if: needs.apple-ui-changes.outputs.resources == 'true'
-    runs-on: macos-26
+    strategy: *packaged-mac-desktops
+    runs-on: ${{ matrix.runner }}
+    env:
+      EXPECTED_MACOS_ARCH: ${{ matrix.arch }}
     timeout-minutes: 25
     permissions:
       actions: read
@@ -125,7 +142,7 @@ jobs:
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: ${{ !cancelled() }}
         with:
-          name: macos-app-resource-comparison
+          name: macos-app-resource-comparison${{ matrix.suffix }}
           path: |
             ${{ runner.temp }}/resources/launch.json
             ${{ runner.temp }}/resources/idle.json
@@ -1114,9 +1131,13 @@ jobs:
         run: python3 Scripts/ci_source_mtimes.py save
 
   macos-bundle:
+    name: macos-bundle${{ matrix.suffix }}
     needs: macos-package-build
     if: ${{ !cancelled() }}
-    runs-on: macos-26
+    strategy: *packaged-mac-desktops
+    runs-on: ${{ matrix.runner }}
+    env:
+      EXPECTED_MACOS_ARCH: ${{ matrix.arch }}
     timeout-minutes: 60
     permissions:
       actions: read
@@ -1132,6 +1153,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash Scripts/rust_migration/prepare_macos_comparison.sh "$RUNNER_TEMP/bundle-checks" candidate
+      - name: Install both verified packages on the Intel desktop
+        if: matrix.arch == 'x86_64'
+        run: |
+          directory="$RUNNER_TEMP/bundle-checks"
+          python3 Scripts/rust_migration/check_macos_package.py \
+            --existing-packages "$directory/qa" --require-rust-widget --require-restart-helper --require-rename-helper \
+            "$directory/candidate/CodeRim.app" "$directory/native-install"
       - name: Observe the production update restart callback and bounded AppKit veto
         if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
         run: |
@@ -1155,9 +1183,9 @@ jobs:
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
         with:
-          name: macos-migration-installation
+          name: macos-migration-installation${{ matrix.suffix }}
           path: |
-            ${{ runner.temp }}/bundle-checks/qa/verified.json
+            ${{ runner.temp }}/bundle-checks/${{ matrix.arch == 'x86_64' && 'native-install' || 'qa' }}/verified.json
             ${{ runner.temp }}/bundle-checks/qa/rollback.json
             ${{ runner.temp }}/bundle-checks/qa/restart.json
             ${{ runner.temp }}/bundle-checks/qa/rename.json

@@ -4,9 +4,11 @@ import argparse
 import hashlib
 import json
 import os
+import platform
 from pathlib import Path
 import plistlib
 import subprocess
+import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -15,6 +17,23 @@ ROOT = Path(__file__).resolve().parents[2]
 def sha256(path):
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def verify_existing_packages(packages, version, bundle_id):
+    # Bind both downloaded containers to the manifest and installation report from the producer.
+    if not version or Path(version).name != version:
+        raise ValueError("Invalid package version")
+    hashes = {suffix: sha256(packages / f"CodeRim-{version}.{suffix}") for suffix in ("zip", "dmg")}
+    lines = [f"{digest}  CodeRim-{version}.{suffix}" for suffix, digest in hashes.items()]
+    if sorted((packages / "SHA256SUMS.txt").read_text().splitlines()) != sorted(lines):
+        raise ValueError("Package checksums differ from the ZIP and DMG")
+    producer = json.loads((packages / "verified.json").read_bytes())
+    if producer["bundleID"] != bundle_id or producer["version"] != version:
+        raise ValueError("Unexpected producer bundle identity or version")
+    for suffix, digest in hashes.items():
+        if producer["installations"][suffix]["packageSha256"] != digest:
+            raise ValueError(f"The {suffix} differs from the producer's verified package")
+    return hashes, producer["installations"]["zip"]["version"]
 
 
 def verify_install(installed, original_hash, cli_version, widget_hash, require_rust_widget, restart_hash, rename_hash):
@@ -67,11 +86,12 @@ def main():
     parser.add_argument("--require-rust-widget", action="store_true", help="verify the Rust timeline symbol in both slices")
     parser.add_argument("--require-restart-helper", action="store_true")
     parser.add_argument("--require-rename-helper", action="store_true")
+    parser.add_argument("--existing-packages", type=Path,
+                        help="Install the previously built ZIP and DMG without repackaging the candidate")
     args = parser.parse_args()
     app = args.app.resolve(strict=True)
     info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
     version = info["CFBundleShortVersionString"]
-    cli_version = subprocess.check_output([app / "Contents/Helpers/CodeRimCLI", "--version"], text=True).strip()
     restart = app / "Contents/Helpers/CodeRimRestart"
     restart_hash = sha256(restart) if args.require_restart_helper or restart.exists() else None
     rename = app / "Contents/Helpers/CodeRimRename"
@@ -79,16 +99,23 @@ def main():
     original_hash = sha256(app / "Contents/MacOS/CodeRim")
     output = args.output.resolve()
     output.mkdir(exist_ok=False)
-    subprocess.run([ROOT / "Scripts/package_release.sh"], cwd=ROOT, check=True, env={
-        **os.environ, "CODERIM_APP_PATH": str(app), "CODERIM_ARTIFACT_DIR": str(output),
-        "CODERIM_VERSION": version,
-    })
-    subprocess.run(["shasum", "-a", "256", "-c", "SHA256SUMS.txt"], cwd=output, check=True)
-    report = {"bundleID": info["CFBundleIdentifier"], "version": version, "installations": {}}
+    packages = args.existing_packages.resolve(strict=True) if args.existing_packages else output
+    if args.existing_packages is None:
+        cli_version = subprocess.check_output([app / "Contents/Helpers/CodeRimCLI", "--version"], text=True).strip()
+        subprocess.run([ROOT / "Scripts/package_release.sh"], cwd=ROOT, check=True, env={
+            **os.environ, "CODERIM_APP_PATH": str(app), "CODERIM_ARTIFACT_DIR": str(output),
+            "CODERIM_VERSION": version,
+        })
+        subprocess.run(["shasum", "-a", "256", "-c", "SHA256SUMS.txt"], cwd=packages, check=True)
+        producer_hashes = None
+    else:
+        producer_hashes, cli_version = verify_existing_packages(packages, version, info["CFBundleIdentifier"])
+    report = {"bundleID": info["CFBundleIdentifier"], "version": version,
+              "hostArch": platform.machine(), "installations": {}}
     with tempfile.TemporaryDirectory(prefix="coderim-migration-install-") as work:
         work = Path(work)
         for suffix in ["zip", "dmg"]:
-            package = output / f"CodeRim-{version}.{suffix}"
+            package = packages / f"CodeRim-{version}.{suffix}"
             install_dir = work / suffix
             install_dir.mkdir()
             destination = install_dir / "CodeRim.app"
@@ -108,10 +135,21 @@ def main():
             widget = app / "Contents/PlugIns/CodeRimWidget.appex/Contents/MacOS/CodeRimWidget"
             result = verify_install(destination, original_hash, cli_version, sha256(widget),
                                     args.require_rust_widget, restart_hash, rename_hash)
-            result.update({"bytes": package.stat().st_size, "packageSha256": sha256(package)})
+            digest = sha256(package)
+            if producer_hashes is not None and digest != producer_hashes[suffix]:
+                raise ValueError(f"The {suffix} changed during installation")
+            result.update({"bytes": package.stat().st_size, "packageSha256": digest})
             report["installations"][suffix] = result
     (output / "verified.json").write_text(json.dumps(report, indent=2) + "\n")
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:2] == ["--verify-archives"]:
+        parser = argparse.ArgumentParser(description="Verify both producer archives before extracting either of them.")
+        parser.add_argument("--verify-archives", type=Path, required=True)
+        parser.add_argument("--version", required=True)
+        parser.add_argument("--bundle-id", required=True)
+        options = parser.parse_args()
+        verify_existing_packages(options.verify_archives, options.version, options.bundle_id)
+    else:
+        main()

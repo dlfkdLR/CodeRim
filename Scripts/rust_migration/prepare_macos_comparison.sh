@@ -2,13 +2,23 @@
 set -euo pipefail
 
 destination=${1:?comparison directory required}
+if [[ -n ${EXPECTED_MACOS_ARCH:-} ]]; then
+    arch=$(uname -m)
+    translated=$(/usr/sbin/sysctl -in sysctl.proc_translated)
+    if [[ "$arch" != "$EXPECTED_MACOS_ARCH" || "$translated" == 1 ]]; then
+        echo "Expected a native $EXPECTED_MACOS_ARCH desktop, got $arch (translated=$translated)" >&2
+        exit 1
+    fi
+fi
+script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 unpack_candidate() (
+    source "$script_dir/../../Config/Release.env"
     mkdir -p "$destination"/{qa,candidate}
     cd "$destination/qa"
     gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "macos-migration-qa-$GITHUB_SHA" --dir .
     unset GH_TOKEN
-    shasum -a 256 -c SHA256SUMS.txt
-    ditto -x -k CodeRim-*.zip ../candidate
+    python3 -I "$script_dir/check_macos_package.py" --verify-archives . --version "$MARKETING_VERSION" --bundle-id "$BUNDLE_IDENTIFIER"
+    ditto -x -k "CodeRim-$MARKETING_VERSION.zip" ../candidate
 )
 unpack_reference() (
     unset GH_TOKEN
