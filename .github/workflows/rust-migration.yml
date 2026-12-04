@@ -192,10 +192,25 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Identify the pinned iPhone reference build environment
+        if: needs.apple-ui-changes.outputs.search == 'true'
+        id: reference
+        shell: bash
+        run: exec bash Scripts/rust_migration/iphone_build_fingerprint.sh
       - name: Prepare the iPhone Simulator and Rust target in parallel
         id: simulator
         shell: bash
         run: exec bash Scripts/rust_migration/prepare_iphone_simulator.sh aarch64-apple-ios-sim
+      - name: Restore the pinned provider-search reference build
+        if: needs.apple-ui-changes.outputs.search == 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: iphone-search-reference-v1-${{ steps.reference.outputs.fingerprint }}-${{ hashFiles('Scripts/rust_migration/mobile-provider-search/check-simulator.py', 'Scripts/rust_migration/mobile-provider-search/SimulatorMeasurement.swift', 'Scripts/rust_migration/iphone_build_fingerprint.sh', '.github/workflows/rust-migration.yml') }}
+          path: |
+            ${{ runner.temp }}/provider-search-reference-build/Build
+            ${{ runner.temp }}/provider-search-reference-build/ModuleCache.noindex
+            ${{ runner.temp }}/provider-search-reference-build/SDKExplicitPrecompiledModules
+            ${{ runner.temp }}/provider-search-reference-build/SDKStatCaches.noindex
       - name: Compare actual provider selection and search on the same iPhone Simulator
         id: search
         if: needs.apple-ui-changes.outputs.search == 'true'
@@ -206,7 +221,7 @@ jobs:
           first=candidate
           if (( GITHUB_RUN_NUMBER % 2 == 0 )); then first=previous; fi
           python3 Scripts/rust_migration/mobile-provider-search/check-simulator.py --device "$phone" \
-            --out "$RUNNER_TEMP/provider-search" --optimized --first "$first" --wait-for-boot
+            --out "$RUNNER_TEMP/provider-search" --optimized --reuse-reference-build --first "$first" --wait-for-boot
       - name: Observe dashboard freshness with the source Rust candidate
         if: ${{ !cancelled() && steps.simulator.outcome == 'success' && needs.apple-ui-changes.outputs.dashboard == 'true' }}
         shell: bash
@@ -261,28 +276,18 @@ jobs:
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Identify the iPhone simulator Rust build environment
+        id: simulator-rust
+        shell: bash
+        run: exec bash Scripts/rust_migration/iphone_build_fingerprint.sh
       - name: Prepare the iPhone Simulator and both Rust targets in parallel
         id: simulator
         shell: bash
         run: exec bash Scripts/rust_migration/prepare_iphone_simulator.sh aarch64-apple-ios-sim x86_64-apple-ios
-      - name: Identify the iPhone simulator Rust build environment
-        id: simulator-rust
-        shell: bash
-        run: |
-          environment=$({
-            rustc -vV &&
-            cargo -V &&
-            xcodebuild -version &&
-            xcrun --sdk iphonesimulator --show-sdk-build-version &&
-            xcrun --sdk iphonesimulator --show-sdk-path &&
-            pwd -P &&
-            printf '%s\n' "$RUNNER_TEMP" "${CARGO_HOME:-$HOME/.cargo}" "${ImageVersion:-}"
-          } | shasum -a 256)
-          echo "fingerprint=${environment%% *}" >> "$GITHUB_OUTPUT"
       - name: Restore compiled iPhone simulator dependencies
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          key: iphone-simulator-rust-v1-${{ steps.simulator-rust.outputs.fingerprint }}-${{ hashFiles('Rust/Cargo.lock', 'Rust/Cargo.toml', 'Rust/**/Cargo.toml', '**/.cargo/config*', '**/rust-toolchain*', '.github/workflows/rust-migration.yml') }}
+          key: iphone-simulator-rust-v1-${{ steps.simulator-rust.outputs.fingerprint }}-${{ hashFiles('Rust/Cargo.lock', 'Rust/Cargo.toml', 'Rust/**/Cargo.toml', '**/.cargo/config*', '**/rust-toolchain*', 'Scripts/rust_migration/iphone_build_fingerprint.sh', '.github/workflows/rust-migration.yml') }}
           path: |
             ${{ runner.temp }}/mobile-rust/release
             ${{ runner.temp }}/mobile-rust/aarch64-apple-ios-sim/release

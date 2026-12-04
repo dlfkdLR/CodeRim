@@ -37,7 +37,7 @@ if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
                 dashboard=true ;;
             iOS/CodeRimMobileTests/MobileContractTests.swift|Rust/bridge/*/*mobile_provider_search*|Scripts/rust_migration/mobile-provider-search/*)
                 search=true ;;
-            Scripts/rust_migration/prepare_iphone_simulator.sh)
+            Scripts/rust_migration/prepare_iphone_simulator.sh|Scripts/rust_migration/iphone_build_fingerprint.sh)
                 search=true
                 dashboard=true ;;
             .github/workflows/rust-migration.yml|Scripts/rust_migration/apple_ui_changes.sh)

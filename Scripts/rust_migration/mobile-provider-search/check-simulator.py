@@ -94,6 +94,8 @@ def main():
                         help="Measure Release code with the synthetic debug fixture, in reversed pairs")
     parser.add_argument("--first", choices=("previous", "candidate"),
                         help="Build that occupies the first and last optimized measurements (default: candidate)")
+    parser.add_argument("--reuse-reference-build", action="store_true",
+                        help="Keep the pinned Release reference's derived data beside the new results directory")
     parser.add_argument("--wait-for-boot", action="store_true",
                         help="Build while the hosted simulator starts, then wait for boot and fix its status-bar clock")
     args = parser.parse_args()
@@ -101,6 +103,8 @@ def main():
         parser.error("--first requires --optimized")
     if args.wait_for_boot and not args.optimized:
         parser.error("--wait-for-boot requires --optimized")
+    if args.reuse_reference_build and (not args.optimized or args.previous):
+        parser.error("--reuse-reference-build requires the pinned optimized reference")
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
     previous = args.previous or (BRIDGE_CONTROL if args.optimized else PREVIOUS)
@@ -128,10 +132,13 @@ def measure_builds(args, out, order, revisions, cleanup):
         run = f"{index}-{label}"
         result = out / (run + ".xcresult")
         action = "test-without-building" if label in completed_builds else "test"
+        build = out / (label + "-build")
+        if label == "previous" and args.reuse_reference_build:
+            build = out.with_name(out.name + "-reference-build")
         options = [
             "-project", "iOS/CodeRimMobile.xcodeproj", "-scheme", "CodeRimMobile",
             "-destination", "platform=iOS Simulator,id=" + args.device, "-parallel-testing-enabled", "NO",
-            "-derivedDataPath", out / (label + "-build"),
+            "-derivedDataPath", build,
             "-only-testing:CodeRimMobileUITests/ProviderSearchMeasurement",
         ]
         if args.optimized:
