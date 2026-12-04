@@ -274,7 +274,9 @@ final class SourceIntegrityReader {
             to: checkpoint.committedOffset,
             maximumBytes: checkpoint.committedOffset - accumulator.authenticatedOffset
         )
-        guard advance.reachedTarget, accumulator.fingerprint == expectedFingerprint,
+        guard advance.reachedTarget else { throw SourceReadError.sourceChangedDuringRead }
+        let fingerprint = accumulator.fingerprint
+        guard fingerprint == expectedFingerprint,
               readSourceStat(fileDescriptor, &currentStat) == 0,
               Int64(currentStat.st_size) > checkpoint.observedSize
                 || (Int64(currentStat.st_size) == checkpoint.observedSize
@@ -283,7 +285,7 @@ final class SourceIntegrityReader {
         else {
             throw SourceReadError.sourceChangedDuringRead
         }
-        checkpoint.contentFingerprint = accumulator.fingerprint
+        checkpoint.contentFingerprint = fingerprint
         accumulator.discardLegacyFingerprint()
         return advance.bytesRead
     }
