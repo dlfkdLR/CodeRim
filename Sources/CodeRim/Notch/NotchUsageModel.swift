@@ -168,13 +168,9 @@ struct UsageBlock: Equatable {
     /// The line the tooltip leads with.
     func summary(now: Date = Date(), calendar: Calendar = .current) -> String {
         guard let resetsAt, resetsAt > now else { return reason }
-        let formatter = ResetCopy.formatter(for: calendar)
-        // The same clock the vendor's own banner uses — "4:13 PM" — rather
-        // than a countdown, because that is what you are waiting for.
-        formatter.dateFormat = ResetCopy.daysApart(from: now, to: resetsAt,
-                                                   calendar: calendar) >= 1
-            ? "E h:mm a" : "h:mm a"
-        return "\(reason) until \(formatter.string(from: resetsAt))"
+        let style: ResetCopy.DateTextStyle = ResetCopy.daysApart(from: now, to: resetsAt, calendar: calendar) >= 1
+            ? .weekdayTime : .time
+        return "\(reason) until \(ResetCopy.dateText(resetsAt, calendar: calendar, style: style))"
     }
 }
 

@@ -1,4 +1,5 @@
 import Foundation
+import os
 #if CODERIM_RUST_ACCOUNTING
 import CCodeRimAccounting
 #endif
@@ -71,40 +72,56 @@ enum ResetCopy {
 
         #endif
 
-        let formatter = formatter(for: calendar)
-
-        // A weekday only identifies a day inside the coming week. Codex's
-        // monthly window resets 26 days out, and "Resets Mon 3:55 PM" read as
-        // *this* Monday — six days away rather than nearly four weeks, which is
-        // what made the app disagree with Codex's own "Resets Sep 28".
-        if daysApart(from: now, to: resetsAt, calendar: calendar) >= 7 {
-            // Day and month only, matching how the vendors write it. A time
-            // that far out is noise: nobody plans around 3:55 PM in four weeks.
-            formatter.setLocalizedDateFormatFromTemplate("MMM d")
-            return "Resets \(formatter.string(from: resetsAt))"
-        }
-
-        // A literal pattern rather than a localised template: the weekday and
-        // AM/PM still come from the locale, but the separator stays a colon.
-        // The template form yields "4.50 PM" in some regions, and both the
-        // design frame and Claude's own usage panel write "4:50 PM".
-        formatter.dateFormat = "E h:mm a"
-        return "Resets \(formatter.string(from: resetsAt))"
+        // A weekday identifies the reset only inside the coming week.
+        let style: DateTextStyle = daysApart(from: now, to: resetsAt, calendar: calendar) >= 7
+            ? .monthDay : .weekdayTime
+        return "Resets \(dateText(resetsAt, calendar: calendar, style: style))"
     }
 
-    /// A formatter that renders in the given calendar's own zone.
-    ///
-    /// Setting `calendar` does not carry its time zone across, and the formatter
-    /// otherwise falls back to the device's — so a date rendered against an
-    /// explicit calendar came out shifted by the difference. Shared because
-    /// `UsageBlock.summary` formats the same kind of vendor reset time from the
-    /// same kind of injected calendar, and had the same defect.
-    static func formatter(for calendar: Calendar) -> DateFormatter {
-        let formatter = DateFormatter()
-        formatter.calendar = calendar
-        formatter.timeZone = calendar.timeZone
-        formatter.locale = calendar.locale ?? .current
-        return formatter
+    enum DateTextStyle: Hashable { case time, weekdayTime, monthDay }
+
+    private struct DateFormats {
+        var calendar: Calendar?
+        var locale: Locale?
+        var timeZone: TimeZone?
+        var byStyle: [DateTextStyle: DateFormatter] = [:]
+    }
+
+    // A single calendar and locale serve the three displayed patterns. A locale change
+    // can update the user's clock preferences without changing its identifier.
+    private static let formatters = {
+        let cache = OSAllocatedUnfairLock(initialState: DateFormats())
+        for name in [NSLocale.currentLocaleDidChangeNotification, .NSSystemTimeZoneDidChange] {
+            _ = NotificationCenter.default.addObserver(forName: name, object: nil, queue: nil) { _ in
+                cache.withLock { $0 = DateFormats() }
+            }
+        }
+        return cache
+    }()
+
+    static func dateText(_ date: Date, calendar: Calendar, style: DateTextStyle) -> String {
+        let locale = calendar.locale ?? .current
+        // An autoupdating calendar can resolve a new zone while comparing equal to itself.
+        let timeZone = calendar.timeZone
+        let formatter = formatters.withLock { current in
+            if current.calendar != calendar || current.locale != locale || current.timeZone != timeZone {
+                current = DateFormats(calendar: calendar, locale: locale, timeZone: timeZone)
+            }
+            if let formatter = current.byStyle[style] { return formatter }
+            let formatter = DateFormatter()
+            formatter.calendar = calendar
+            formatter.timeZone = timeZone
+            formatter.locale = locale
+            switch style {
+            case .monthDay: formatter.setLocalizedDateFormatFromTemplate("MMM d")
+            // Preserve the literal colon while localizing the weekday and day period.
+            case .weekdayTime: formatter.dateFormat = "E h:mm a"
+            case .time: formatter.dateFormat = "h:mm a"
+            }
+            current.byStyle[style] = formatter
+            return formatter
+        }
+        return formatter.string(from: date)
     }
 
     /// Whole days between two instants, counted by calendar day rather than by
