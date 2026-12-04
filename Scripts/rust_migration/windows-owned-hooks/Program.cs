@@ -18,6 +18,7 @@ internal static class Program
     {
         Phase("process entered");
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        Phase("WPF application created");
         app.Dispatcher.BeginInvoke(async () =>
         {
             try
@@ -29,6 +30,7 @@ internal static class Program
             }
             catch (Exception error) { Console.Error.WriteLine(error.GetBaseException()); app.Shutdown(1); }
         });
+        Phase("dispatcher callback queued");
         return app.Run();
     }
 

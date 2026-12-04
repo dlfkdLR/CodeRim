@@ -17,6 +17,7 @@ var samples = new List<object>();
 byte[]? output = null;
 string? error = null;
 var labels = 0;
+double previousUs = 0;
 for (var i = 0; i < query.Runs; i++)
 {
     var token = new CancellationToken(query.Cancel);
@@ -28,7 +29,15 @@ for (var i = 0; i < query.Runs; i++)
         var elapsedUs = Stopwatch.GetElapsedTime(start).TotalMicroseconds;
         var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
         var bytes = JsonSerializer.SerializeToUtf8Bytes(found.Select(pair => new[] { pair.Key, pair.Value.SessionTitle, pair.Value.ProjectName }));
-        if (output is not null && !bytes.AsSpan().SequenceEqual(output)) throw new Exception("Lookup order or values changed between identical calls.");
+        if (output is not null && !bytes.AsSpan().SequenceEqual(output))
+        {
+            throw new InvalidDataException(
+                $"Lookup {i + 1}/{query.Runs} changed ordered labels across identical calls " +
+                $"for {query.Keys.Length} requested keys (preloaded: {query.ScanRoot is not null}). " +
+                $"Previous: {labels} rows in {previousUs:F0} us, SHA256 {Convert.ToHexString(SHA256.HashData(output))}. " +
+                $"Current: {found.Count} rows in {elapsedUs:F0} us, SHA256 {Convert.ToHexString(SHA256.HashData(bytes))}.");
+        }
+        previousUs = elapsedUs;
         output = bytes;
         labels = found.Count;
         samples.Add(new { elapsedUs, allocated });
