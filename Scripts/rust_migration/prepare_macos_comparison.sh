@@ -30,7 +30,30 @@ unpack_reference() (
 )
 
 case "${2:-both}" in
-    both) unpack_candidate; unpack_reference ;;
+    both)
+        # Both packages have their own destination and their own integrity checks.
+        set -m
+        cancel_packages() {
+            trap '' INT TERM
+            local group groups
+            groups=$(jobs -pr)
+            if [[ -n "$groups" ]]; then
+                for group in $groups; do kill -TERM -- "-$group" 2>/dev/null || true; done
+                sleep 0.25
+                for group in $groups; do kill -KILL -- "-$group" 2>/dev/null || true; done
+            fi
+            wait || true
+            exit "$1"
+        }
+        trap 'cancel_packages 130' INT
+        trap 'cancel_packages 143' TERM
+        unpack_candidate &
+        candidate_pid=$!
+        unpack_reference &
+        reference_pid=$!
+        wait "$candidate_pid" || cancel_packages "$?"
+        wait "$reference_pid"
+        ;;
     candidate) unpack_candidate ;;
     reference) unpack_reference ;;
     *) echo "Expected both, candidate or reference" >&2; exit 2 ;;
