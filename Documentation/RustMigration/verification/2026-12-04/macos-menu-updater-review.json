@@ -1,0 +1,152 @@
+{
+  "statusMenu": {
+    "decision": "Retain the current AppKit menu owner and Rust row refresh. Three native refresh implementations were evaluated in a detached checkout. None was applied.",
+    "reference": "v2.1.41",
+    "method": "Five interleaved samples per variant, architecture and workload. Each standalone release process exercised 1,000 refreshes of actual NSMenu and NSMenuItem objects. The status bar, window actions, and updater recipient were isolated. The local x86_64 slice ran under Rosetta.",
+    "cpuNanosecondsPerRefresh": {
+      "arm64": {
+        "reuseTrial": {
+          "public": {
+            "steady": 66181,
+            "vary": 66892,
+            "foreign": 66102
+          },
+          "mixed": {
+            "steady": 57666,
+            "vary": 51578,
+            "foreign": 56637
+          },
+          "reuse": {
+            "steady": 3721,
+            "vary": 4195,
+            "foreign": 68018
+          }
+        },
+        "otherNativeTrials": {
+          "mixed": {
+            "steady": 22554,
+            "vary": 22298,
+            "foreign": 24365
+          },
+          "convenience": {
+            "steady": 24850,
+            "vary": 24836,
+            "foreign": 26145
+          },
+          "prototype": {
+            "steady": 53454,
+            "vary": 53195,
+            "foreign": 55884
+          }
+        }
+      },
+      "x86_64": {
+        "reuseTrial": {
+          "public": {
+            "steady": 103617,
+            "vary": 109220,
+            "foreign": 116362
+          },
+          "mixed": {
+            "steady": 99028,
+            "vary": 101499,
+            "foreign": 99013
+          },
+          "reuse": {
+            "steady": 8352,
+            "vary": 12219,
+            "foreign": 116847
+          }
+        },
+        "otherNativeTrials": {
+          "mixed": {
+            "steady": 99520,
+            "vary": 102054,
+            "foreign": 104216
+          },
+          "convenience": {
+            "steady": 90555,
+            "vary": 110974,
+            "foreign": 116700
+          },
+          "prototype": {
+            "steady": 246236,
+            "vary": 244440,
+            "foreign": 259979
+          }
+        }
+      }
+    },
+    "observations": [
+      "Reusing installed row objects preserved a title change, a hidden item, a cleared action and a changed tag after a refresh. The published and mixed implementations restored those properties. Removed rows and their represented objects were also retained for longer.",
+      "The AppKit convenience insertion alternative temporarily exposed a nil action target to synchronous add-item observers for Usage and Settings. The completed rows alone did not reveal this change.",
+      "Copying seven native prototypes matched the observed menu properties and events. It required more CPU on both tested architectures."
+    ],
+    "reviewPacket": "07098b6a54875cc0ab4c38f8352b20236adb24498357fc18797e0d313af5fb2c",
+    "timingSummary": "Each cell is the median of the five samples within its trial. The reuse and native-alternatives trials ran separately with their own controls."
+  },
+  "updater": {
+    "decision": "The Sparkle delegate owns two main-actor flags for a pending user check and a visible recovery prompt. The existing Rust queries for executable identity and signed-feed configuration remain in use.",
+    "removedStateExports": [
+      "cr_updater_request",
+      "cr_updater_end_check",
+      "cr_updater_begin_prompt",
+      "cr_updater_end_prompt"
+    ],
+    "tested": "1,404 executions covering 1,392 distinct combinations of event sequence, nested request, and prompt response per build and architecture. The synthetic alert and updater recipients produced identical traces across the release, previous Rust state and native state. Each architecture also linked both complete production services to Sparkle.",
+    "traceSHA256": "5b6df6ef920298c65820e7971cd5ceec1688ac24ff761e002e22644ab812d1e5",
+    "cpuNanosecondsPerFourCallbacks": {
+      "arm64": {
+        "public": 329.94,
+        "mixed": 428.73,
+        "candidate": 324.3
+      },
+      "x86_64": {
+        "public": 620.93,
+        "mixed": 761.25,
+        "candidate": 561.13
+      }
+    },
+    "limits": [
+      "The benchmark alternates two user checks, a finish, and an unrelated abort. Framework delivery, file identity reads, network, presentation, and whole-app CPU are outside its timings.",
+      "The reported removal counts only the state-related foreign calls. The class instance size remained 56 bytes on both tested architectures.",
+      "No live update session or physical Intel desktop was used in this local review."
+    ],
+    "timingSummary": "Each cell is the median of six standalone process samples on the indicated architecture. Each process ran 300,000 cycles of the four callbacks.",
+    "commit": "6f241bf211ac7fa7a87e15715a5d6645418a71e0",
+    "productionUnitTests": {
+      "suite": "Existing UpdateServiceTests.swift with the production service, Config/Info.plist, matching Rust archive and Sparkle framework in an isolated Swift package.",
+      "results": {
+        "arm64": {
+          "summary": "Executed 10 tests, with 0 failures (0 unexpected) in 0.017 (0.020) seconds",
+          "log": "package-arm64.log",
+          "runner": "SwiftPM"
+        },
+        "x86_64": {
+          "summary": "Executed 10 tests, with 0 failures (0 unexpected) in 0.062 (0.070) seconds",
+          "log": "xctest-x86_64.log",
+          "runner": "Rosetta x86_64 xctest with the SwiftPM-built test bundle"
+        }
+      },
+      "scope": "SwiftPM ran the arm64 suite. The x86_64 SwiftPM discovery helper selected the host architecture, so the built test bundle ran directly under the translated x86_64 xctest runner."
+    },
+    "reviewPacket": "8d8896b6184acc66170ea03a2900eac9ce96145332b4ffa3c7fbb88eea63f1af"
+  },
+  "evidenceSHA256": {
+    "menuIdentity": "01e1603ca217bcbbfebf121346d9e6bd999d92f8fbbd868983ff30141c141bca",
+    "menuTimings": "cd80f7818d6940363017868a52ec8a1246679668e0390861c94975a4b19594ad",
+    "menuNativeAlternatives": "0fa67c70c764683252bcf0ec3aa443742976b8d377bd212093dec86bf9798704",
+    "menuReview": "ca29393f96b3d98d3f85a2fcf7bfcaa7f0f054341cd66d837537a12ecbf8eebe",
+    "updaterEventsAndTimings": "f14e49c0d6cd54bad6ba8d674a3a15b5db2fbaeda2a0cd21bc04b0d1b20036bc",
+    "updaterRecoveryBinaries": "292acbcdb8808b59306f4df57f7369fd17daa375430e6fcfb82020e522622b9d",
+    "updaterReview": "8a52839bf42260dc42e81e82efc22acf681d96f29e6b8b0b2db638fec40ef41e",
+    "updaterUnitResults": "0e3037d9cc3fdcaaf292dc7dca09b41cbdb366c97237950d6baf45ebe478eeb9",
+    "updaterArmUnitLog": "c987fe44fb0524861d6f64442720a6368ea5cfb9a3fb2a538d6d004fcca2c356",
+    "updaterX86UnitLog": "bc734035e3bdd8ac6815e16ccd2a1db9ff3b8cc259134b02dc5ad12abb2be86e"
+  },
+  "formalDecisions": {
+    "menuExperiment": "REJECT",
+    "updaterOwnership": "INCONCLUSIVE",
+    "scope": "The menu experiment changed a frozen verification input. The updater run has no supported native-test adapter. The independent reviews and direct measurements are recorded separately."
+  }
+}
