@@ -73,6 +73,39 @@ final class CompanionTests: XCTestCase {
         XCTAssertThrowsError(try CompanionSnapshotFile.read(from: url))
     }
 
+    func testPrefetchedSnapshotURLAfterRemovalAndReplacement() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("snapshot.json")
+        let snapshot = fixture()
+        try CompanionSnapshotFile.write(snapshot, to: url)
+
+        func prefetchedURL() throws -> URL {
+            let keys: Set<URLResourceKey> = [.fileSizeKey, .isRegularFileKey, .isSymbolicLinkKey]
+            let files = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: Array(keys))
+            let file = try XCTUnwrap(files.first { $0.lastPathComponent == url.lastPathComponent })
+            _ = try file.resourceValues(forKeys: keys)
+            return file
+        }
+
+        let removed = try prefetchedURL()
+        try FileManager.default.removeItem(at: url)
+        XCTAssertThrowsError(try CompanionSnapshotFile.read(from: removed)) { error in
+            XCTAssertEqual((error as NSError).domain, NSCocoaErrorDomain)
+            XCTAssertEqual((error as NSError).code, CocoaError.fileReadNoSuchFile.rawValue)
+        }
+
+        try Data(repeating: 0, count: 1_048_577).write(to: url)
+        let oversized = try prefetchedURL()
+        try CompanionSnapshotFile.write(snapshot, to: url)
+        XCTAssertThrowsError(try CompanionSnapshotFile.read(from: oversized)) { error in
+            guard case CompanionSnapshotFile.SnapshotError.invalidFile = error else {
+                return XCTFail("Expected invalidFile for the prefetched oversized snapshot, got \(error)")
+            }
+        }
+        XCTAssertEqual(try CompanionSnapshotFile.read(from: URL(fileURLWithPath: url.path)), snapshot)
+    }
+
     func testRejectsSymlinkAndInvalidTokenInput() throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
