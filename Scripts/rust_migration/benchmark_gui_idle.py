@@ -76,38 +76,43 @@ def measure(executable, directory, policy, observer, warmup, interval):
 
 
 @contextmanager
-def launch_sampler(observer, pid):
-    # Each request measures exactly once, so the caller can bracket the actual
-    # WindowServer observation on its own monotonic clock.
+def observer_session(command, record_limit=4096):
+    """Exchange one newline-delimited JSON response per request under its absolute deadline."""
     client, server = socket.socketpair()
-    with client, server, subprocess.Popen([observer, "--stream", str(pid)], stdin=server, stdout=server) as process:
+    with client, server, subprocess.Popen(command, stdin=server, stdout=server) as process:
         server.close()
 
-        def sample(deadline):
+        def request(message, deadline):
             def remaining():
                 seconds = deadline - time.monotonic()
                 if seconds <= 0:
-                    raise TimeoutError("Timed out waiting for the launch observer")
+                    raise TimeoutError("Timed out waiting for the observer")
                 return seconds
 
             client.settimeout(remaining())
-            client.sendall(b"\n")
+            client.sendall(message)
             record = bytearray()
             while not record.endswith(b"\n"):
                 client.settimeout(remaining())
                 chunk = client.recv(4096)
                 if not chunk:
-                    raise RuntimeError("Launch observer exited before returning a sample")
+                    raise RuntimeError("Observer exited before returning a record")
                 record.extend(chunk)
-                if len(record) > 4096:
-                    raise ValueError("Oversized launch observer record")
+                if len(record) > record_limit:
+                    raise ValueError("Oversized observer record")
             return json.loads(record)
 
         try:
-            yield sample
+            yield request
         finally:
             if process.poll() is None:
                 process.kill()
+
+
+@contextmanager
+def launch_sampler(observer, pid):
+    with observer_session([observer, "--stream", str(pid)]) as request:
+        yield lambda deadline: request(b"\n", deadline)
 
 
 def launch(executable, directory, policy, observer):

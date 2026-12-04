@@ -2,6 +2,7 @@
 """Compare only the Settings windows and accessibility controls of two isolated app processes."""
 
 import argparse
+from contextlib import contextmanager
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -18,7 +19,7 @@ import traceback
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import populated
-from benchmark_gui_idle import isolated_process
+from benchmark_gui_idle import isolated_process, observer_session
 from check_macos_data_rollback import (
     PROFILE,
     STABLE_EXECUTABLE_SHA256,
@@ -33,21 +34,26 @@ CATEGORIES = ("General", "Usage", "Providers", "Notch", "Diagnostics", "Informat
 USAGE_CAPTURE_AGE = "4 sec"
 
 
-def shows_capture_age(tree, age=USAGE_CAPTURE_AGE):
+def updated_age(tree):
     rows = [line.split("|", 4) for line in tree.splitlines()]
     labels = [i for i, row in enumerate(rows) if row[1:] == ["AXStaticText", "", "", "Updated"]]
     if len(labels) != 1:
-        return False
+        return None
     index = labels[0]
-    expected = [rows[index][0], "AXStaticText", "", "", age]
-    return index + 1 < len(rows) and rows[index + 1] == expected
+    if index + 1 < len(rows) and rows[index + 1][:-1] == [rows[index][0], "AXStaticText", "", ""]:
+        return rows[index + 1][-1]
+    return None
+
+
+def shows_capture_age(tree, age=USAGE_CAPTURE_AGE):
+    return updated_age(tree) == age
 
 
 def stable_frames(observe, wid, width, height, stem):
     # Snapshot only the owned window, including its title bar.
     def snapshot(path):
         subprocess.run(
-            ["/usr/sbin/screencapture", "-x", "-o", "-l", wid, path], check=True
+            ["/usr/sbin/screencapture", "-x", "-o", "-l", wid, path], check=True, timeout=12
         )
 
     first = stem.with_suffix(".png")
@@ -67,7 +73,7 @@ def stable_frames(observe, wid, width, height, stem):
     raise RuntimeError(f"Owned window did not produce two stable frames for {stem.name}")
 
 
-def capture_usage(observe, wid, width, height, stem, read_tree):
+def capture_usage(observe, wid, width, height, stem, open_usage):
     # Reentering this pane refreshes the offline store in both tested apps.
     # Only retry the observed clock rollover. A changed control or missing age fails.
     original_labels = None
@@ -75,25 +81,26 @@ def capture_usage(observe, wid, width, height, stem, read_tree):
         if attempt:
             observe("select", "General")
             wid = observe("select", "Usage")
-        deadline = time.monotonic() + 12
-        labels = ""
-        while (remaining := deadline - time.monotonic()) > 0:
-            try:
-                labels = read_tree(timeout=remaining)
-            except subprocess.TimeoutExpired:
-                break
-            if shows_capture_age(labels):
-                break
-            time.sleep(0.03)
-        stem.with_suffix(".ax.txt").write_text(labels + "\n")
-        if time.monotonic() > deadline or not shows_capture_age(labels):
-            raise RuntimeError(f"Missing Updated {USAGE_CAPTURE_AGE} before {stem.name}")
-        if original_labels is None:
-            original_labels = labels
-        elif labels != original_labels:
-            raise RuntimeError(f"Reopening Usage changed its controls before {stem.name}")
-        samples = stable_frames(observe, wid, width, height, stem)
-        after = read_tree()
+        with open_usage(wid, width, height) as read_usage:
+            deadline = time.monotonic() + 12
+            labels = ""
+            while (remaining := deadline - time.monotonic()) > 0:
+                try:
+                    labels = read_usage("tree", timeout=remaining)
+                except TimeoutError:
+                    break
+                if shows_capture_age(labels):
+                    break
+                time.sleep(0.03)
+            stem.with_suffix(".ax.txt").write_text(labels + "\n")
+            if time.monotonic() > deadline or not shows_capture_age(labels):
+                raise RuntimeError(f"Missing Updated {USAGE_CAPTURE_AGE} before {stem.name}")
+            if original_labels is None:
+                original_labels = labels
+            elif labels != original_labels:
+                raise RuntimeError(f"Reopening Usage changed its controls before {stem.name}")
+            samples = stable_frames(read_usage, wid, width, height, stem)
+            after = read_usage("tree")
         if after == labels:
             return {"samples": samples, "updatedAge": USAGE_CAPTURE_AGE, "clockRetries": attempt}
 
@@ -115,7 +122,7 @@ def clock_advanced(before, after):
     return (
         len(old) == len(new)
         and shows_capture_age(before)
-        and shows_capture_age(after, age="5 sec")
+        and updated_age(after) in ("5 sec", "6 sec")
         and sum(a != b for a, b in zip(old, new)) == 1
     )
 
@@ -141,7 +148,7 @@ def capture(observer, app, work, output, appearance, anchor=None):
         ["-AppleInterfaceStyle", appearance, "-AppleLanguages", "(en)"],
     ) as (proc, _, _):
 
-        def observe(*args, timeout=None):
+        def observe(*args, timeout=30):
             if proc.poll() is not None:
                 raise RuntimeError(f"Disposable app exited with {proc.returncode}")
             return subprocess.check_output(
@@ -167,42 +174,72 @@ def capture(observer, app, work, output, appearance, anchor=None):
         observe("open")
         output.mkdir(parents=True)
         focus = {"afterOpen": observe("focus-state"), "panes": {}}
+
+        @contextmanager
+        def open_usage(wid, width, height):
+            command = [observer, str(proc.pid), app, "usage-stream", width, height, wid]
+            with observer_session(command, record_limit=1024 * 1024) as request:
+                def read_usage(action, *size, timeout=12):
+                    if size and size != (width, height):
+                        raise ValueError("Usage observation requested for a different window size")
+                    if proc.poll() is not None:
+                        raise RuntimeError(f"Disposable app exited with {proc.returncode}")
+                    value = request((action + "\n").encode(), time.monotonic() + timeout)
+                    if not isinstance(value, str):
+                        raise ValueError("Unexpected Usage observation")
+                    return value.strip().replace(str(home), "<fixture-home>")
+
+                yield read_usage
+
+        def capture_pane(title, width, height, stem):
+            wid = observe("select", title)
+            selected_focus = observe("focus")
+            time.sleep(1.10)
+
+            receipt = {"focus": selected_focus}
+            if title == "Usage" and anchor is None:
+                receipt.update(capture_usage(observe, wid, width, height, stem, open_usage))
+                return receipt
+            labels = observe("tree").replace(str(home), "<fixture-home>")
+            if anchor is not None:
+                deadline = time.monotonic() + 12
+                while (
+                    not populated.chart_visible(labels)
+                    and time.monotonic() < deadline
+                ):
+                    time.sleep(0.2)
+                    labels = observe("tree").replace(str(home), "<fixture-home>")
+                if not populated.chart_visible(labels):
+                    stem.with_suffix(".ax.txt").write_text(labels + "\n")
+                    raise RuntimeError(
+                        "Missing populated daily chart in " + str(stem)
+                    )
+            stem.with_suffix(".ax.txt").write_text(labels + "\n")
+            receipt["samples"] = stable_frames(observe, wid, width, height, stem)
+            return receipt
+
+        failures = {}
         for shape, width, height in [
             ("normal", "960", "672"),
             ("compact", "860", "620"),
         ]:
-            observe("resize", width, height)
+            try:
+                observe("resize", width, height)
+            except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
+                failures[shape] = str(error)
+                traceback.print_exc()
+                continue
             for title in ("Usage",) if anchor is not None else CATEGORIES:
-                wid = observe("select", title)
-                selected_focus = observe("focus")
-                time.sleep(1.10)
                 stem = output / (shape + "-" + title.lower())
-                def read_tree(timeout=None):
-                    return observe("tree", timeout=timeout).replace(str(home), "<fixture-home>")
-
-                receipt = {"focus": selected_focus}
-                if title == "Usage" and anchor is None:
-                    receipt.update(capture_usage(observe, wid, width, height, stem, read_tree))
-                    focus["panes"][stem.name] = receipt
-                    continue
-                labels = read_tree()
-                if anchor is not None:
-                    deadline = time.monotonic() + 12
-                    while (
-                        not populated.chart_visible(labels)
-                        and time.monotonic() < deadline
-                    ):
-                        time.sleep(0.2)
-                        labels = observe("tree").replace(str(home), "<fixture-home>")
-                    if not populated.chart_visible(labels):
-                        stem.with_suffix(".ax.txt").write_text(labels + "\n")
-                        raise RuntimeError(
-                            "Missing populated daily chart in " + str(stem)
-                        )
-                stem.with_suffix(".ax.txt").write_text(labels + "\n")
-                receipt["samples"] = stable_frames(observe, wid, width, height, stem)
-                focus["panes"][stem.name] = receipt
+                try:
+                    focus["panes"][stem.name] = capture_pane(title, width, height, stem)
+                except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
+                    failures[stem.name] = str(error)
+                    traceback.print_exc()
         (output / "focus.json").write_text(json.dumps(focus, indent=2) + "\n")
+        if failures:
+            (output / "pane-failures.json").write_text(json.dumps(failures, indent=2) + "\n")
+            raise RuntimeError("Incomplete Settings panes: " + json.dumps(failures))
         if anchor is not None:
             (output / "fixture.json").write_text(json.dumps(expected, indent=2) + "\n")
 

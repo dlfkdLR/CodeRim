@@ -112,7 +112,8 @@ func settingsHasFocus() -> Bool {
   return CFEqual(window, focused)
 }
 func requestedFrame() -> CGRect {
-  guard CommandLine.arguments.count == 6, let width = Double(CommandLine.arguments[4]),
+  guard CommandLine.arguments.count == (command == "usage-stream" ? 7 : 6),
+    let width = Double(CommandLine.arguments[4]),
     let height = Double(CommandLine.arguments[5]), let screen = NSScreen.screens.first
   else { fail("Missing requested size or primary display") }
   let size = CGSize(width: width, height: height)
@@ -130,12 +131,92 @@ func ownedFrame() -> CGRect {
   else { fail("Cannot recover the owned window frame") }
   return CGRect(origin: origin, size: size)
 }
-if command == "focus-state" || command == "capture-state" {
-  if command == "capture-state" {
-    let requested = requestedFrame()
-    let actual = ownedFrame()
-    guard actual == requested else { fail("Requested frame \(requested), observed \(actual) at capture.") }
+func requireFrame(_ requested: CGRect) {
+  let actual = ownedFrame()
+  guard actual == requested else { fail("Requested frame \(requested), observed \(actual) at capture.") }
+}
+
+// Missing optional attributes are common on native controls. An IPC error must
+// never turn an unreadable subtree into an apparently identical empty one.
+func treeAttribute(_ node: AXUIElement, _ key: String) -> CFTypeRef? {
+  var result: CFTypeRef?
+  let error = AXUIElementCopyAttributeValue(node, key as CFString, &result)
+  switch error {
+  case .success: return result
+  case .attributeUnsupported, .noValue: return nil
+  default: fail("Unable to read \(key) while observing Usage (\(error.rawValue))")
   }
+}
+
+func checkedTreeValue(_ value: AnyObject, key: String, node: AXUIElement) -> CFTypeRef? {
+  if CFGetTypeID(value) == CFNullGetTypeID() { return nil }
+  if CFGetTypeID(value) == AXValueGetTypeID() {
+    let ax = value as! AXValue
+    if AXValueGetType(ax) == .axError {
+      var error = AXError.failure
+      if AXValueGetValue(ax, .axError, &error), error == .attributeUnsupported || error == .noValue {
+        return nil
+      }
+      return treeAttribute(node, key)
+    }
+  }
+  return value
+}
+
+// Read the same tree fields in preorder, in a single Accessibility request per node.
+func usageTree() -> String {
+  let keys = [kAXRoleAttribute, kAXTitleAttribute, kAXDescriptionAttribute, kAXValueAttribute, kAXChildrenAttribute]
+  let attributes = keys as CFArray
+  var rows: [String] = []
+  func step(_ node: AXUIElement, _ depth: Int) {
+    var result: CFArray?
+    let values: [CFTypeRef?]
+    if AXUIElementCopyMultipleAttributeValues(node, attributes, [], &result) == .success,
+       let batch = result as? [AnyObject], batch.count == keys.count {
+      values = zip(keys, batch).map { checkedTreeValue($1, key: $0, node: node) }
+    } else {
+      values = keys.map { treeAttribute(node, $0) }
+    }
+    let fields = values.prefix(4).map { $0 as? String ?? "" }
+    guard !fields[0].isEmpty else { fail("Missing Usage control role") }
+    rows.append(([String(depth)] + fields).joined(separator: "|"))
+    if depth < 15, let children = values[4] {
+      guard let descendants = children as? [AXUIElement] else { fail("Invalid Usage children") }
+      for child in descendants { step(child, depth + 1) }
+    }
+  }
+  step(window, 0)
+  return rows.joined(separator: "\n")
+}
+
+if command == "usage-stream" {
+  guard CommandLine.arguments.count == 7 else { fail("Missing Usage observation arguments") }
+  guard let id = Int(CommandLine.arguments[6]), id > 0 else { fail("Missing Usage window ID") }
+  let encoder = JSONEncoder()
+  while let action = readLine() {
+    let matches = windows().filter { text($0, kAXTitleAttribute) == "Usage" }
+    guard let session = CGSessionCopyCurrentDictionary() as? [String: Any],
+          session["CGSSessionScreenIsLocked"] as? Bool != true,
+          running?.isTerminated == false, matches.count == 1, let current = matches.first,
+          CFEqual(current, window), ownedWindowID("Usage") == id
+    else { fail("Owned Usage window or console session changed") }
+    requireFrame(requestedFrame())
+    let focused = (attr(app, kAXFrontmostAttribute) as? Bool) == true
+      && attr(app, kAXFocusedWindowAttribute).map { CFEqual(window, $0) } == true
+    let response: String
+    switch action {
+    case "tree":
+      guard focused else { fail("Owned Usage window lost focus during observation") }
+      response = usageTree()
+    case "capture-state": response = focused ? "focused" : "unfocused"
+    default: fail("Unknown Usage observation")
+    }
+    var record = try encoder.encode(response)
+    record.append(10)
+    FileHandle.standardOutput.write(record)
+  }
+} else if command == "focus-state" || command == "capture-state" {
+  if command == "capture-state" { requireFrame(requestedFrame()) }
   print(settingsHasFocus() ? "focused" : "unfocused")
 } else if command == "focus" {
   if settingsHasFocus() {
