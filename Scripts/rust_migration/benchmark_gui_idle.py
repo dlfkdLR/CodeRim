@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import platform
 import plistlib
+import socket
 import statistics
 import subprocess
 import tempfile
@@ -74,6 +75,41 @@ def measure(executable, directory, policy, observer, warmup, interval):
                 "cpu_percent": difference["cpu_ms"] / (seconds * 10)}
 
 
+@contextmanager
+def launch_sampler(observer, pid):
+    # Each request measures exactly once, so the caller can bracket the actual
+    # WindowServer observation on its own monotonic clock.
+    client, server = socket.socketpair()
+    with client, server, subprocess.Popen([observer, "--stream", str(pid)], stdin=server, stdout=server) as process:
+        server.close()
+
+        def sample(deadline):
+            def remaining():
+                seconds = deadline - time.monotonic()
+                if seconds <= 0:
+                    raise TimeoutError("Timed out waiting for the launch observer")
+                return seconds
+
+            client.settimeout(remaining())
+            client.sendall(b"\n")
+            record = bytearray()
+            while not record.endswith(b"\n"):
+                client.settimeout(remaining())
+                chunk = client.recv(4096)
+                if not chunk:
+                    raise RuntimeError("Launch observer exited before returning a sample")
+                record.extend(chunk)
+                if len(record) > 4096:
+                    raise ValueError("Oversized launch observer record")
+            return json.loads(record)
+
+        try:
+            yield sample
+        finally:
+            if process.poll() is None:
+                process.kill()
+
+
 def launch(executable, directory, policy, observer):
     records = {}
     for phase in ("fresh_profile", "reopened_profile"):
@@ -81,26 +117,27 @@ def launch(executable, directory, policy, observer):
             db = home / "Library/Application Support/CodexMeter/CodexMeter.sqlite"
             if phase == "reopened_profile" and not db.is_file():
                 raise RuntimeError("The profile from the first launch was lost")
-            last_absent = None
-            polls = 0
-            while time.monotonic() < started + 30:
-                if app.poll() is not None:
-                    raise RuntimeError("The isolated app exited before its window appeared")
-                poll_start = (time.monotonic() - started) * 1000
-                sample = json.loads(subprocess.check_output([observer, str(app.pid)]))
-                poll_end = (time.monotonic() - started) * 1000
-                polls += 1
-                if sample["visible_notches"] > 0:
-                    # WindowServer observes the notch somewhere inside each probe call.
-                    records[phase] = {"visible_window_ms": poll_end, "sample": sample,
-                                      "notch_probe": {"count": polls, "last_absent_ms": last_absent,
-                                                      "first_visible_start_ms": poll_start}}
-                    break
-                if sample["visible_notches"] == 0:
-                    last_absent = {"start": poll_start, "end": poll_end}
-                time.sleep(0.01)
-            else:
-                raise RuntimeError("The isolated app did not show a notch")
+            with launch_sampler(observer, app.pid) as read_sample:
+                last_absent = None
+                polls = 0
+                while time.monotonic() < started + 30:
+                    if app.poll() is not None:
+                        raise RuntimeError("The isolated app exited before its window appeared")
+                    poll_start = (time.monotonic() - started) * 1000
+                    sample = read_sample(started + 30)
+                    poll_end = (time.monotonic() - started) * 1000
+                    polls += 1
+                    if sample["visible_notches"] > 0:
+                        # WindowServer observes the notch somewhere inside each probe call.
+                        records[phase] = {"visible_window_ms": poll_end, "sample": sample,
+                                          "notch_probe": {"count": polls, "last_absent_ms": last_absent,
+                                                          "first_visible_start_ms": poll_start}}
+                        break
+                    if sample["visible_notches"] == 0:
+                        last_absent = {"start": poll_start, "end": poll_end}
+                    time.sleep(0.01)
+                else:
+                    raise RuntimeError("The isolated app did not show a notch")
             while not db.is_file():
                 if app.poll() is not None or time.monotonic() >= started + 30:
                     raise RuntimeError("The isolated app did not initialize its database")
