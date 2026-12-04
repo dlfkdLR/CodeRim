@@ -2,6 +2,19 @@ import AppKit
 import SwiftUI
 import Combine
 
+/// Remember the usable area read by panelFrame so that the next Dock check compares against it.
+private final class PlacementScreen: ScreenDescribing {
+    private let source: any ScreenDescribing
+
+    init(_ source: any ScreenDescribing) {
+        self.source = source
+    }
+
+    var frameValue: CGRect { source.frameValue }
+    lazy var visibleFrameValue = source.visibleFrameValue
+    var hardwareNotch: HardwareNotch? { source.hardwareNotch }
+}
+
 @MainActor
 final class NotchWindowController: NSObject, NSPopoverDelegate {
     let model = NotchViewModel()
@@ -211,11 +224,12 @@ final class NotchWindowController: NSObject, NSPopoverDelegate {
     }
 
     func relocate(cellCount: Int? = nil) {
-        guard let screen = currentScreen() else { return }
-        model.adopt(screen: screen)
+        guard let current = currentScreen() else { return }
+        model.adopt(screen: current)
         let visible = model.visibleCount
         let count = min(cellCount ?? visible, visible)
         let size = model.panelSize(cellCount: count)
+        let screen = PlacementScreen(current)
         let frame = NotchGeometry.panelFrame(
             for: screen, panelSize: size, edge: model.edge,
             alongOffset: model.alongOffset, slack: model.slack(cellCount: count),
@@ -223,7 +237,7 @@ final class NotchWindowController: NSObject, NSPopoverDelegate {
             leadingExtent: model.leadingExtent(cellCount: count) * model.sizeScale,
             keepsPanelOnScreen: true
         )
-        lastVisibleFrame = screen.visibleFrame
+        lastVisibleFrame = screen.visibleFrameValue
 
         if let panel {
             panel.setFrame(frame, display: true)
@@ -255,7 +269,7 @@ final class NotchWindowController: NSObject, NSPopoverDelegate {
         // The frame AppKit actually gave us, which is what the flush right-hand
         // edge depends on.
         if let panel {
-            NotchLog.usage.debug("panel \(NSStringFromRect(panel.frame), privacy: .public) on screen \(NSStringFromRect(screen.frame), privacy: .public)")
+            NotchLog.usage.debug("panel \(NSStringFromRect(panel.frame), privacy: .public) on screen \(NSStringFromRect(current.frame), privacy: .public)")
         }
         updateInteractiveRects()
     }
