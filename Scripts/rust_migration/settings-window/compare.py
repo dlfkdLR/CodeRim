@@ -46,13 +46,83 @@ def median_channel(pixels):
     raise ValueError("No opaque sample")
 
 
+def compare_pane(base, appearance, name, decoder, work):
+    pane = base / "reference" / appearance / (name + ".ax.txt")
+    other = base / "candidate" / appearance / pane.name
+    old = pane.read_text().splitlines()
+    new = other.read_text().splitlines()
+    entry = {
+        "appearanceRequested": appearance,
+        "pane": name,
+        "axEqual": old == new,
+        "axLines": [len(old), len(new)],
+        "axRemoved": list((Counter(old) - Counter(new)).elements()),
+        "axAdded": list((Counter(new) - Counter(old)).elements()),
+    }
+    # Retain at most the four frames of this pane. Only byte-identical PNGs share a decode.
+    frames = {}
+    medians = {}
+    decoded = {}
+    images = {}
+    size = None
+    for kind in ["reference", "candidate"]:
+        for suffix in ["", ".repeat"]:
+            image = base / kind / appearance / (name + suffix + ".png")
+            png = image.read_bytes()
+            if png not in frames:
+                shape, pixels = decode(decoder, image, work / "image.rgba")
+                frames[png] = (shape, pixels, hashlib.sha256(png).hexdigest(), median_channel(pixels))
+            shape, pixels, checksum, median = frames[png]
+            if size and size != shape:
+                raise ValueError(f"Dimensions changed for {name}")
+            size = shape
+            decoded[kind + suffix] = pixels
+            images[kind + suffix] = checksum
+            medians[kind + suffix] = median
+    entry.update(
+        size=size,
+        sha256=images,
+        medianOpaqueRed=medians,
+    )
+    entry["between"] = comparison(
+        size, decoded["reference"], decoded["candidate"]
+    )
+    for kind in ["reference", "candidate"]:
+        entry[kind + "Repeat"] = comparison(
+            size, decoded[kind], decoded[kind + ".repeat"]
+        )
+    return entry
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     args = parser.parse_args()
     base = args.directory
     result = json.loads((base / "capture.json").read_text())
+    required_categories = (
+        ["Usage"]
+        if result.get("chartAnchorUTC")
+        else ["General", "Usage", "Providers", "Notch", "Diagnostics", "Information"]
+    )
+    if result["categories"] != required_categories:
+        raise ValueError(f"Unexpected Settings categories: {result['categories']}")
+    expected = {
+        (mode, shape + "-" + category.lower())
+        for mode in ("Light", "Dark")
+        for shape in ("normal", "compact")
+        for category in required_categories
+    }
+    for role in ("reference", "candidate"):
+        observed = {
+            (path.parent.name, path.name.removesuffix(".ax.txt"))
+            for path in (base / role).glob("*/*.ax.txt")
+        }
+        if observed - expected:
+            raise ValueError(f"Unexpected Settings panes for {role}: {sorted(observed - expected)}")
     entries = []
+    missing = []
+    invalid = {}
     with tempfile.TemporaryDirectory(prefix="coderim-settings-rgba-") as path:
         work = Path(path)
         decoder = work / "decode"
@@ -72,67 +142,36 @@ def main():
             ],
             check=True,
         )
-        for pane in sorted((base / "reference").glob("*/*.ax.txt")):
-            name = pane.name.removesuffix(".ax.txt")
-            appearance = pane.parent.name
-            other = base / "candidate" / appearance / pane.name
-            old = pane.read_text().splitlines()
-            new = other.read_text().splitlines()
-            entry = {
-                "appearanceRequested": appearance,
-                "pane": name,
-                "axEqual": old == new,
-                "axLines": [len(old), len(new)],
-                "axRemoved": list((Counter(old) - Counter(new)).elements()),
-                "axAdded": list((Counter(new) - Counter(old)).elements()),
-            }
-            decoded = {}
-            images = {}
-            size = None
-            for kind in ["reference", "candidate"]:
-                for suffix in ["", ".repeat"]:
-                    image = base / kind / appearance / (name + suffix + ".png")
-                    shape, pixels = decode(decoder, image, work / "image.rgba")
-                    if size and size != shape:
-                        raise ValueError(f"Dimensions changed for {name}")
-                    size = shape
-                    decoded[kind + suffix] = pixels
-                    images[kind + suffix] = hashlib.sha256(
-                        image.read_bytes()
-                    ).hexdigest()
-            entry.update(
-                size=size,
-                sha256=images,
-                medianOpaqueRed={
-                    k: median_channel(image) for k, image in decoded.items()
-                },
-            )
-            entry["between"] = comparison(
-                size, decoded["reference"], decoded["candidate"]
-            )
-            for kind in ["reference", "candidate"]:
-                entry[kind + "Repeat"] = comparison(
-                    size, decoded[kind], decoded[kind + ".repeat"]
-                )
+        for appearance, name in sorted(expected):
+            paths = [
+                base / role / appearance / (name + suffix)
+                for role in ("reference", "candidate")
+                for suffix in (".ax.txt", ".png", ".repeat.png")
+            ]
+            absent = [str(path.relative_to(base)) for path in paths if not path.is_file()]
+            if absent:
+                missing.extend(absent)
+                continue
+            try:
+                entry = compare_pane(base, appearance, name, decoder, work)
+            except (OSError, ValueError, subprocess.CalledProcessError) as error:
+                invalid[f"{appearance}/{name}"] = str(error)
+                continue
             entries.append(entry)
-    expected = {
-        (mode, shape + "-" + category.lower())
-        for mode in ("Light", "Dark")
-        for shape in ("normal", "compact")
-        for category in result["categories"]
-    }
-    observed = {(e["appearanceRequested"], e["pane"]) for e in entries}
-    required_categories = (
-        ["Usage"]
-        if result.get("chartAnchorUTC")
-        else ["General", "Usage", "Providers", "Notch", "Diagnostics", "Information"]
-    )
-    if (
-        result["categories"] != required_categories
-        or len(entries) != len(expected)
-        or observed != expected
-    ):
-        raise ValueError(f"Incomplete capture, missing {sorted(expected - observed)}")
+    wrong_appearance = [
+        f"{entry['appearanceRequested']} {entry['pane']}"
+        for entry in entries
+        if any((red >= 140) != (entry["appearanceRequested"] == "Light")
+               for red in entry["medianOpaqueRed"].values())
+    ]
+    result["wrongAppearance"] = wrong_appearance
+    result["pairs"] = entries
+    result["totalComparedPixels"] = sum(e["size"][0] * e["size"][1] for e in entries)
+    if missing or invalid or result.get("captureFailures"):
+        result["missingCaptureFiles"] = missing
+        result["invalidPanes"] = invalid
+        (base / "comparison-incomplete.json").write_text(json.dumps(result, indent=2) + "\n")
+        raise SystemExit(f"Incomplete Settings capture: compared {len(entries)} of {len(expected)} panes")
     if result.get("requiresFocusedWindow"):
         for appearance in ("Light", "Dark"):
             focus = {
@@ -148,15 +187,6 @@ def main():
                 after = focus["candidate"]["panes"][pane]["focus"]
                 if before not in ("retained", "restored") or before != after:
                     raise ValueError(f"Different foreground state before capture for {appearance} {pane}")
-    wrong_appearance = [
-        f"{entry['appearanceRequested']} {entry['pane']}"
-        for entry in entries
-        if any((red >= 140) != (entry["appearanceRequested"] == "Light")
-               for red in entry["medianOpaqueRed"].values())
-    ]
-    result["wrongAppearance"] = wrong_appearance
-    result["pairs"] = entries
-    result["totalComparedPixels"] = sum(e["size"][0] * e["size"][1] for e in entries)
     (base / "comparison.json").write_text(json.dumps(result, indent=2) + "\n")
     if wrong_appearance:
         raise SystemExit("Observed background does not match requested appearance in " + ", ".join(wrong_appearance))
