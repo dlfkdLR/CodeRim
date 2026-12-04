@@ -16,10 +16,9 @@ mkdir -p "$(dirname "$output")"
 crate_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 target_dir=${CARGO_TARGET_DIR:-"$crate_dir/../target"}
 export MACOSX_DEPLOYMENT_TARGET=${MACOSX_DEPLOYMENT_TARGET:-14.0}
-for target in aarch64-apple-darwin x86_64-apple-darwin; do
-    cargo build --locked --profile "$profile" --manifest-path "$crate_dir/Cargo.toml" \
-        --features macos-companion --bin "$product" --target-dir "$target_dir" --target "$target"
-done
+cargo build --locked --profile "$profile" --manifest-path "$crate_dir/Cargo.toml" \
+    --features macos-companion --bin "$product" --target-dir "$target_dir" \
+    --target aarch64-apple-darwin --target x86_64-apple-darwin
 temporary=$(mktemp "$output.XXXXXX")
 trap 'rm -f "$temporary"' EXIT
 lipo -create "$target_dir/aarch64-apple-darwin/$profile/$product" \
