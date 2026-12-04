@@ -1,0 +1,674 @@
+{
+  "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47425493754",
+  "head": "37e3847e82cf0feee8f95b57948ad7d48e54c0fd",
+  "conclusion": "failure",
+  "seconds": 3303.0,
+  "peakConcurrentJobs": 17,
+  "outcomes": {
+    "success": 25,
+    "failure": 7
+  },
+  "failedSteps": {
+    "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+      "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+    ],
+    "macos-storage-menu (macos-26, arm64)": [
+      "Compare native status menu actions and rendering"
+    ],
+    "windows-storage (windows-2025, x86_64-pc-windows-msvc, x64)": [
+      "Compare stored Windows activity titles and ancestry"
+    ],
+    "macos-15-intel-desktop": [
+      "Compare the published and packaged Settings windows"
+    ],
+    "macos-settings-window-x86_64": [
+      "Compare the published and packaged Settings windows on the runner desktop"
+    ],
+    "macos-bundle-x86_64": [
+      "Observe the production update restart callback and bounded AppKit veto"
+    ],
+    "iphone-provider-frames": [
+      "Require exact provider frames across builds and their repeats"
+    ]
+  },
+  "iPhoneCompatibility": {
+    "failedTests": 0,
+    "passedTests": 68,
+    "result": "Passed",
+    "skippedTests": 0,
+    "totalTestCount": 68
+  },
+  "iPhoneFrames": {
+    "exact": false,
+    "revisions": {
+      "previous": "68adbbaede03385ca2e2953b671199ee60fbd1cd",
+      "candidate": "37e3847e82cf0feee8f95b57948ad7d48e54c0fd"
+    }
+  },
+  "settings": {
+    "arm64": {
+      "pairs": 24,
+      "AXMatches": 24,
+      "pixelDifferences": [],
+      "withinBuildDifferences": 0,
+      "order": [
+        "reference/Dark",
+        "candidate/Dark",
+        "candidate/Light",
+        "reference/Light"
+      ]
+    },
+    "Intel26": {
+      "pairs": 20,
+      "AXMatches": 20,
+      "pixelDifferences": [],
+      "withinBuildDifferences": 0,
+      "order": [
+        "reference/Dark",
+        "candidate/Dark",
+        "candidate/Light",
+        "reference/Light"
+      ]
+    },
+    "Intel15": {
+      "pairs": 24,
+      "AXMatches": 24,
+      "pixelDifferences": [
+        {
+          "mode": "Dark",
+          "pane": "compact-general",
+          "changedPixels": 1,
+          "bounds": [
+            16,
+            69,
+            16,
+            69
+          ]
+        },
+        {
+          "mode": "Light",
+          "pane": "normal-information",
+          "changedPixels": 1,
+          "bounds": [
+            35,
+            239,
+            35,
+            239
+          ]
+        }
+      ],
+      "withinBuildDifferences": 0,
+      "order": [
+        "reference/Dark",
+        "candidate/Dark",
+        "candidate/Light",
+        "reference/Light"
+      ]
+    }
+  },
+  "Intel15CrossRunWith157": {
+    "157reference_157candidate": 1,
+    "158reference_158candidate": 2,
+    "157reference_158reference": 7,
+    "157candidate_158candidate": 6
+  },
+  "armStatusPopup": {
+    "popupCaptureOrder": [
+      "release",
+      "rust"
+    ],
+    "visual": {
+      "size": [
+        231,
+        152
+      ],
+      "differentPixels": 4
+    },
+    "failures": [
+      "The captured popup pixels differ; inspect the two PNGs"
+    ]
+  },
+  "idle": {
+    "arm64": {
+      "energy_nj": {
+        "reference": 0,
+        "candidate": 0,
+        "candidateLowerPairs": 0
+      },
+      "cpu_percent": {
+        "reference": 1.281007874233705,
+        "candidate": 0.3321265609199016,
+        "candidateLowerPairs": 3
+      },
+      "resident_bytes": {
+        "reference": 89079808,
+        "candidate": 88358912,
+        "candidateLowerPairs": 2
+      },
+      "footprint_bytes": {
+        "reference": 20695232,
+        "candidate": 19384384,
+        "candidateLowerPairs": 3
+      }
+    },
+    "Intel26": {
+      "energy_nj": {
+        "reference": 0,
+        "candidate": 0,
+        "candidateLowerPairs": 0
+      },
+      "cpu_percent": {
+        "reference": 1.3069819598612749,
+        "candidate": 0.22485167163696052,
+        "candidateLowerPairs": 3
+      },
+      "resident_bytes": {
+        "reference": 50302976,
+        "candidate": 49258496,
+        "candidateLowerPairs": 2
+      },
+      "footprint_bytes": {
+        "reference": 13799424,
+        "candidate": 12877824,
+        "candidateLowerPairs": 3
+      }
+    }
+  },
+  "rollback": {
+    "arm64": {
+      "schema": 18,
+      "integrity": "ok",
+      "events": [
+        [
+          "ad4a0f1af6497a865b091531441b8c207fe11f2cf96b887afe045899be241bd9",
+          100
+        ],
+        [
+          "466f3bd78902d10a71830ec300d95498992fd3561322d2e9e1a2a57764db41ff",
+          25
+        ],
+        [
+          "3e651333010feedcfe766e8875c2d17528514d369da13320255432733c194ea0",
+          8
+        ]
+      ],
+      "watermarks": [
+        133
+      ],
+      "offsets": [
+        917
+      ]
+    },
+    "Intel26": {
+      "schema": 18,
+      "integrity": "ok",
+      "events": [
+        [
+          "ad4a0f1af6497a865b091531441b8c207fe11f2cf96b887afe045899be241bd9",
+          100
+        ],
+        [
+          "466f3bd78902d10a71830ec300d95498992fd3561322d2e9e1a2a57764db41ff",
+          25
+        ],
+        [
+          "3e651333010feedcfe766e8875c2d17528514d369da13320255432733c194ea0",
+          8
+        ]
+      ],
+      "watermarks": [
+        133
+      ],
+      "offsets": [
+        917
+      ]
+    }
+  },
+  "windowsCatalog": {
+    "x64": "Public cold broad third measurement omitted all 128 matches and parents, elapsed 2426075.5 microseconds. The following four independent steps were skipped in this run.",
+    "arm64": "success"
+  },
+  "windowsFirstPaint": {
+    "x64": 15892032001,
+    "arm64": 15890508925
+  },
+  "runNumber": 158,
+  "iPhoneSearchCPU": {
+    "runs": {
+      "157": {
+        "head": "0a0418c45ddbc91001f3aa6dd416bd7d8c914354",
+        "slots": {
+          "1": {
+            "side": "candidate",
+            "cpuSeconds": 0.720514689,
+            "clockSeconds": 2.34724098
+          },
+          "2": {
+            "side": "previous",
+            "cpuSeconds": 0.473203837,
+            "clockSeconds": 1.8128285300000002
+          },
+          "3": {
+            "side": "previous",
+            "cpuSeconds": 0.407365627,
+            "clockSeconds": 1.7779649590000002
+          },
+          "4": {
+            "side": "candidate",
+            "cpuSeconds": 0.5282427700000001,
+            "clockSeconds": 1.9295458540000001
+          }
+        },
+        "meanOfCPUMedians": {
+          "candidate": 0.6243787295000001,
+          "previous": 0.440284732
+        },
+        "candidateMinusPreviousSeconds": 0.18409399750000005
+      },
+      "158": {
+        "head": "37e3847e82cf0feee8f95b57948ad7d48e54c0fd",
+        "slots": {
+          "1": {
+            "side": "previous",
+            "cpuSeconds": 0.796541276,
+            "clockSeconds": 3.175446023
+          },
+          "2": {
+            "side": "candidate",
+            "cpuSeconds": 0.687862125,
+            "clockSeconds": 2.383676368
+          },
+          "3": {
+            "side": "candidate",
+            "cpuSeconds": 0.582758748,
+            "clockSeconds": 2.1502866970000003
+          },
+          "4": {
+            "side": "previous",
+            "cpuSeconds": 0.660646653,
+            "clockSeconds": 1.995158277
+          }
+        },
+        "meanOfCPUMedians": {
+          "candidate": 0.6353104365,
+          "previous": 0.7285939645
+        },
+        "candidateMinusPreviousSeconds": -0.09328352800000006
+      }
+    },
+    "productionInputChange": "Among the iPhone build and search-test inputs, only documentation comments in the Rust Windows tray module changed. The Windows desktop host changed separately.",
+    "interpretation": "The candidate-minus-reference difference switched sign across runner sessions with the outer slots reversed. Those two observations confound runner session and slot order."
+  },
+  "launch": {
+    "arm64": {
+      "fresh_profile": {
+        "reference": 242.0192080000021,
+        "candidate": 311.6169590000055,
+        "pairedDifferences": [
+          -1108.4707090000024,
+          121.57137500000204,
+          93.32945900001732,
+          -48.39766700000325,
+          5.240040999993312
+        ],
+        "candidateLowerPairs": 2,
+        "visibleIntervalPairs": [
+          {
+            "pair": 1,
+            "released": [
+              1577.9182079999998,
+              1687.429375000008
+            ],
+            "candidate": [
+              543.8934160000031,
+              578.9586660000055
+            ],
+            "relative": "candidateEarlier"
+          },
+          {
+            "pair": 2,
+            "released": [
+              223.32975000000488,
+              253.6073750000014
+            ],
+            "candidate": [
+              340.8482090000007,
+              375.17875000000345
+            ],
+            "relative": "candidateLater"
+          },
+          {
+            "pair": 3,
+            "released": [
+              187.48137499999018,
+              218.2874999999882
+            ],
+            "candidate": [
+              274.395417000008,
+              311.6169590000055
+            ],
+            "relative": "candidateLater"
+          },
+          {
+            "pair": 4,
+            "released": [
+              190.08779199999992,
+              242.0192080000021
+            ],
+            "candidate": [
+              172.01145800000006,
+              193.62154099999884
+            ],
+            "relative": "indeterminate"
+          },
+          {
+            "pair": 5,
+            "released": [
+              158.9738340000082,
+              212.6484590000075
+            ],
+            "candidate": [
+              170.5671669999873,
+              217.88850000000082
+            ],
+            "relative": "indeterminate"
+          }
+        ]
+      },
+      "reopened_profile": {
+        "reference": 228.6579999999958,
+        "candidate": 229.8916250000076,
+        "pairedDifferences": [
+          -241.31825000000617,
+          170.28570800000864,
+          -317.1399579999985,
+          1.2336250000117843,
+          4.711833000015986
+        ],
+        "candidateLowerPairs": 2,
+        "visibleIntervalPairs": [
+          {
+            "pair": 1,
+            "released": [
+              531.7768330000092,
+              601.3531250000028
+            ],
+            "candidate": [
+              307.5984580000011,
+              360.03487499999665
+            ],
+            "relative": "candidateEarlier"
+          },
+          {
+            "pair": 2,
+            "released": [
+              176.94008400000882,
+              228.4957090000006
+            ],
+            "candidate": [
+              346.1812500000008,
+              398.78141700000924
+            ],
+            "relative": "candidateLater"
+          },
+          {
+            "pair": 3,
+            "released": [
+              505.61679099999424,
+              532.6161249999899
+            ],
+            "candidate": [
+              152.25637499999323,
+              215.4761669999914
+            ],
+            "relative": "candidateEarlier"
+          },
+          {
+            "pair": 4,
+            "released": [
+              176.34995799998876,
+              228.6579999999958
+            ],
+            "candidate": [
+              179.87966700000868,
+              229.8916250000076
+            ],
+            "relative": "indeterminate"
+          },
+          {
+            "pair": 5,
+            "released": [
+              186.9439999999969,
+              210.6045829999914
+            ],
+            "candidate": [
+              163.57762500000206,
+              215.3164160000074
+            ],
+            "relative": "indeterminate"
+          }
+        ]
+      }
+    },
+    "Intel26": {
+      "fresh_profile": {
+        "reference": 556.2270399999534,
+        "candidate": 502.08906700004263,
+        "pairedDifferences": [
+          -514.8647510000046,
+          -123.03263599994807,
+          -6.157379999876866,
+          25.309002999961194,
+          -79.6853539999347
+        ],
+        "candidateLowerPairs": 4,
+        "visibleIntervalPairs": [
+          {
+            "pair": 1,
+            "released": [
+              1368.3470219999663,
+              1408.7027709999802
+            ],
+            "candidate": [
+              805.7237909999913,
+              893.8380199999756
+            ],
+            "relative": "candidateEarlier"
+          },
+          {
+            "pair": 2,
+            "released": [
+              531.2466770000128,
+              611.3840629999459
+            ],
+            "candidate": [
+              469.8231500000247,
+              488.3514269999978
+            ],
+            "relative": "candidateEarlier"
+          },
+          {
+            "pair": 3,
+            "released": [
+              448.32168899995395,
+              508.2464469999195
+            ],
+            "candidate": [
+              463.4252409999817,
+              502.08906700004263
+            ],
+            "relative": "indeterminate"
+          },
+          {
+            "pair": 4,
+            "released": [
+              511.6825160000644,
+              537.4743660000831
+            ],
+            "candidate": [
+              477.1333539999887,
+              562.7833690000443
+            ],
+            "relative": "indeterminate"
+          },
+          {
+            "pair": 5,
+            "released": [
+              510.2453519999699,
+              556.2270399999534
+            ],
+            "candidate": [
+              400.1171660000864,
+              476.5416860000187
+            ],
+            "relative": "candidateEarlier"
+          }
+        ]
+      },
+      "reopened_profile": {
+        "reference": 558.1622000000834,
+        "candidate": 560.1050379999606,
+        "pairedDifferences": [
+          -263.37402399997245,
+          -219.73828700004105,
+          -77.39491000006637,
+          1.942837999877156,
+          38.20611000003282
+        ],
+        "candidateLowerPairs": 3,
+        "visibleIntervalPairs": [
+          {
+            "pair": 1,
+            "released": [
+              766.1167270000533,
+              837.8485499999897
+            ],
+            "candidate": [
+              498.9001719999351,
+              574.4745260000172
+            ],
+            "relative": "candidateEarlier"
+          },
+          {
+            "pair": 2,
+            "released": [
+              694.8663370000077,
+              740.46437100003
+            ],
+            "candidate": [
+              447.6153499999782,
+              520.726083999989
+            ],
+            "relative": "candidateEarlier"
+          },
+          {
+            "pair": 3,
+            "released": [
+              471.2573289999682,
+              552.3353730000053
+            ],
+            "candidate": [
+              449.07887599993046,
+              474.940462999939
+            ],
+            "relative": "indeterminate"
+          },
+          {
+            "pair": 4,
+            "released": [
+              466.0412120000501,
+              558.1622000000834
+            ],
+            "candidate": [
+              490.13699900001484,
+              560.1050379999606
+            ],
+            "relative": "indeterminate"
+          },
+          {
+            "pair": 5,
+            "released": [
+              501.811373999999,
+              534.3742989999782
+            ],
+            "candidate": [
+              492.98624999994445,
+              572.5804090000111
+            ],
+            "relative": "indeterminate"
+          }
+        ]
+      }
+    }
+  },
+  "resourceInputs": {
+    "arm64": {
+      "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O",
+      "power": "Now drawing from 'AC Power'",
+      "executables": {
+        "reference": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+        "candidate": "4e37656c9ffb54ea5454732edcf327a274c01922af082854f3a2dcd0e744187e"
+      },
+      "archivedInputs": {
+        "launch.json": "682983ec1e4b17f8df3c16cf1e841fd462a6f27b7577b29b3d5df036029128cc",
+        "idle.json": "adca5ee3b4ed8d03eb36f9c06bd5db9bb581edc38d3cc5287be68f83993a43ad"
+      }
+    },
+    "Intel26": {
+      "os": "macOS-26.6.1-x86_64-i386-64bit-Mach-O",
+      "power": "Now drawing from 'AC Power'",
+      "executables": {
+        "reference": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+        "candidate": "4e37656c9ffb54ea5454732edcf327a274c01922af082854f3a2dcd0e744187e"
+      },
+      "archivedInputs": {
+        "launch.json": "2fcab87bacd6927464d8eb44be0185410d65bc624853216cf938e5a6425414a6",
+        "idle.json": "ecf5a40377eb4aaeb4648c4d176f5c0390057c14116953464a7672bd36cb6a72"
+      }
+    }
+  },
+  "limits": [
+    "Both desktop power samples used AC. The zero hardware energy counters cannot establish an energy or battery change.",
+    "Intel macOS 26 captured 20 of 24 Settings pairs. The Information selections timed out. Two macOS 15 Intel Settings comparisons each differed by one pixel.",
+    "The cross-build ARM64 status popup failed the original four-pixel comparison. The iPhone provider-screen exact-frame gate also failed.",
+    "The two non-overlapping later Apple Silicon first-visible-notch observations on a fresh profile require follow-up. The five pairs do not establish equivalent startup."
+  ],
+  "artifacts": {
+    "macos-app-resource-comparison": {
+      "id": 15895510271,
+      "digest": "sha256:1db57a0c0104dfc9cfadfa00f328a618fa471a91a88e89e7457a32053e8b8ae0"
+    },
+    "iphone-provider-search-comparison": {
+      "id": 15894430770,
+      "digest": "sha256:68a6e092332393cb95f1c0b5c3bf606a5fec3f2bcc2782e2630824efd496c52a"
+    },
+    "macos-app-resource-comparison-x86_64": {
+      "id": 15893547485,
+      "digest": "sha256:b08c9ae364942da71ba8df2d101aeb9b46ab06a8e9556d4f50bddf1019cc56e3"
+    },
+    "macos-15-intel-desktop-comparison": {
+      "id": 15893310429,
+      "digest": "sha256:508d36c75b8187aeb415bfd1aef6dcc7140420d2455ed5c5d15878c1818c652a"
+    },
+    "macos-migration-installation-x86_64": {
+      "id": 15893097508,
+      "digest": "sha256:5b19351740237832d3d9f60ff432f712d952bcc9ece2bbd4b42a0861651e5766"
+    },
+    "macos-settings-window-comparison": {
+      "id": 15893068317,
+      "digest": "sha256:58cb85b4e0c6623dc0b85a8efcc19e2e498d39f9719cc100994b97b0b404afcb"
+    },
+    "macos-settings-window-comparison-x86_64": {
+      "id": 15893046868,
+      "digest": "sha256:edd81bc7ee3d8b33c8e3d50d4ecf933867b9a7c10d572b5faacd061283d976c6"
+    },
+    "macos-arm64-storage-and-menu": {
+      "id": 15892677747,
+      "digest": "sha256:d18627a164fe1dd1f258e832274ec230885553cd4d6ba7fa330039b6d0af2fd9"
+    },
+    "macos-migration-installation": {
+      "id": 15892517801,
+      "digest": "sha256:735ab737b26504c7b773a293c83efd405580d684ee1cd58453470d22aaf11d90"
+    }
+  }
+}
