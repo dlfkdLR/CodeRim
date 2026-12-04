@@ -491,14 +491,16 @@ jobs:
       - name: Compare native status menu actions and rendering
         run: |
           python3 Scripts/rust_migration/macos-status-menu/check.py --arch "$(uname -m)" --archive "$STORAGE_ARCHIVE" \
-            --output "$RUNNER_TEMP/status-menu"
+            --output "$RUNNER_TEMP/status-menu" --capture --samples 4
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() }}
         with:
           name: macos-${{ matrix.arch }}-storage-and-menu
           path: |
             ${{ runner.temp }}/source-stream.json
             ${{ runner.temp }}/import-transactions.json
             ${{ runner.temp }}/status-menu/observations.json
+            ${{ runner.temp }}/status-menu/*-popup.png
           if-no-files-found: error
 
   windows:

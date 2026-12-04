@@ -4,6 +4,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
+import os
 from pathlib import Path
 import plistlib
 import select
@@ -44,38 +45,109 @@ def build(side, arch, archive, output):
     return binary
 
 
+def menu_rows(rows):
+    fields = {
+        "title": str, "target": bool, "action": str, "key": str, "modifiers": int,
+        "state": int, "enabled": bool, "separator": bool, "hidden": bool, "tag": int,
+        "indent": int, "axRole": str, "axTitle": str,
+    }
+    return isinstance(rows, list) and len(rows) == 7 and all(
+        isinstance(row, dict) and all(type(row.get(k)) is t for k, t in fields.items())
+        for row in rows
+    )
+
+
+def popup_window(windows):
+    if not isinstance(windows, list):
+        raise ValueError("Missing probe window list")
+    candidates = [w for w in windows if w["layer"] > 0 and w["bounds"]["Height"] >= 100]
+    if len(candidates) != 1 or type(candidates[0].get("id")) is not int or candidates[0]["id"] <= 0:
+        raise ValueError("Expected one owned menu window with a valid window ID")
+    return candidates[0]
+
+
+def observation(data, mode):
+    value = json.loads(data)
+    if not isinstance(value, dict):
+        raise ValueError(f"Expected a JSON object from the {mode} probe")
+    if mode == "timing":
+        fields = ("installationReadyNs", "firstRefreshNs", "medianRefreshNs")
+        valid = all(type(value.get(k)) is int and value[k] > 0 for k in fields)
+    elif mode == "open":
+        valid = (type(value.get("pid")) is int and value["pid"] > 0
+                 and menu_rows(value.get("rows"))
+                 and isinstance(value.get("role"), str) and type(value.get("visibleChildren")) is int)
+    else:
+        combinations = value.get("combinations")
+        valid = (isinstance(combinations, list) and len(combinations) == 4 and all(map(menu_rows, combinations))
+                 and value.get("events") == ["usage", "notch-true", "settings", "updates"]
+                 and all(value.get(k) is True for k in ("delegate", "image", "quitUsesResponder"))
+                 and all(isinstance(value.get(k), str) and value[k] for k in ("buttonLabel", "tooltip")))
+    if not valid:
+        raise ValueError(f"Incomplete {mode} observation")
+    if mode == "open":
+        popup_window(value.get("windows"))
+    return value
+
+
 def observe(binary, *args):
-    return json.loads(subprocess.check_output([binary, *args], timeout=12))
+    mode = "timing" if "--bench" in args else "open" if "--open" in args else "actions"
+    return observation(subprocess.check_output([binary, *args], timeout=12), mode)
+
+
+def read_open_menu(stream, timeout=8):
+    deadline = time.monotonic() + timeout
+    data = bytearray()
+    while True:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0 or not select.select([stream], [], [], remaining)[0]:
+            raise RuntimeError("Timed out waiting for the probe's menu observation")
+        chunk = os.read(stream.fileno(), 8192)
+        if not chunk:
+            raise ValueError("The menu probe closed before completing its observation")
+        line, newline, _ = chunk.partition(b"\n")
+        data.extend(line)
+        if len(data) > 1024 * 1024:
+            raise ValueError("Oversized menu probe observation")
+        if newline:
+            return observation(data, "open")
 
 
 def capture(binary, path):
     with subprocess.Popen([binary, "--open"], stdout=subprocess.PIPE) as process:
         try:
-            if not select.select([process.stdout], [], [], 8)[0]:
-                raise RuntimeError("Timed out waiting for the probe's menu")
-            observation = json.loads(process.stdout.readline())
-            windows = [w for w in observation["windows"] if w["layer"] > 0 and w["bounds"]["Height"] >= 100]
-            if len(windows) != 1:
-                raise RuntimeError(f"Expected one owned menu window, got {windows}")
-            window = windows[0]
+            opened = read_open_menu(process.stdout)
+            if opened["pid"] != process.pid:
+                raise ValueError("Menu observation did not belong to the probe process")
+            window = popup_window(opened["windows"])
             subprocess.run(["/usr/sbin/screencapture", "-x", "-o", f"-l{window['id']}", path],
                            check=True, timeout=4)
-            return {"window": window, "role": observation["role"], "visibleChildren": observation["visibleChildren"],
+            if process.wait(timeout=6) != 0:
+                raise RuntimeError("The captured menu probe exited unsuccessfully")
+            return {"window": window, "role": opened["role"], "visibleChildren": opened["visibleChildren"],
                     "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
         finally:
-            try:
-                process.wait(timeout=6)
-            except subprocess.TimeoutExpired:
+            if process.poll() is None:
                 process.kill()
 
 
 def compare_rasters(decoder, paths):
-    rasters = [subprocess.check_output([decoder, path]).split(b"\n", 1) for path in paths]
+    rasters = []
+    for path in paths:
+        header, pixels = subprocess.check_output([decoder, path]).split(b"\n", 1)
+        width, height = map(int, header.split())
+        if width <= 0 or height <= 0 or len(pixels) != width * height * 4:
+            raise ValueError(f"Invalid decoded menu dimensions for {path.name}")
+        visible = (pixels[i:i + 3] for i in range(0, len(pixels), 4) if pixels[i + 3])
+        first = next(visible, None)
+        if first is None or not any(color != first for color in visible):
+            raise ValueError(f"Empty or uniform menu capture in {path.name}")
+        rasters.append(((width, height), pixels))
     (size_a, a), (size_b, b) = rasters
-    if size_a != size_b or len(a) != len(b):
+    if size_a != size_b:
         raise RuntimeError("The two popup sizes differ")
     return {
-        "size": list(map(int, size_a.split())),
+        "size": list(size_a),
         "differentPixels": sum(a[i:i + 4] != b[i:i + 4] for i in range(0, len(a), 4)),
     }
 
@@ -93,28 +165,61 @@ def main():
     args.output.mkdir(parents=True, exist_ok=False)
     with ThreadPoolExecutor(2) as pool:
         binaries = dict(zip(SIDES, pool.map(lambda side: build(side, args.arch, args.archive.resolve(strict=True), args.output), SIDES)))
-    observations = {side: {"actions": observe(binary), "timings": []} for side, binary in binaries.items()}
-    if observations["release"]["actions"] != observations["rust"]["actions"]:
-        raise RuntimeError("Candidate menu properties or action dispatch differed from v2.1.41")
-    if args.capture:
-        decoder = args.output / "rgba"
-        subprocess.run(["xcrun", "swiftc", HERE / "rgba.swift", "-o", decoder], check=True)
-        paths = []
+    observations = {side: {"timings": []} for side in SIDES}
+    failures = []
+
+    def attempt(label, operation, *arguments, **options):
+        try:
+            return operation(*arguments, **options)
+        except (KeyError, TypeError, OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
+            failures.append(f"{label}: {error}")
+            return None
+
+    try:
         for side, binary in binaries.items():
-            path = args.output / f"{side}-popup.png"
-            observations[side]["popup"] = capture(binary, path)
-            observations[side]["statusButton"] = observe(binary, "--open", "--button")
-            paths.append(path)
-        observations["visual"] = compare_rasters(decoder, paths)
-    for index in range(args.samples):
-        for side in (SIDES if index % 2 else reversed(SIDES)):
-            start = time.perf_counter_ns()
-            sample = observe(binaries[side], "--bench")
-            sample["processNs"] = time.perf_counter_ns() - start
-            observations[side]["timings"].append(sample)
-    (args.output / "observations.json").write_text(json.dumps(observations, indent=2) + "\n")
-    if args.capture and observations["visual"]["differentPixels"]:
-        raise RuntimeError("The captured popup pixels differ; inspect the two PNGs")
+            actions = attempt(f"{side} actions", observe, binary)
+            if actions is not None:
+                observations[side]["actions"] = actions
+        if observations["release"].get("actions") != observations["rust"].get("actions"):
+            failures.append("Candidate menu properties or action dispatch differed from v2.1.41")
+        if args.capture:
+            paths = []
+            for side, binary in binaries.items():
+                path = args.output / f"{side}-popup.png"
+                popup = attempt(f"{side} popup", capture, binary, path)
+                button = attempt(f"{side} statusButton", observe, binary, "--open", "--button")
+                for field, item in (("popup", popup), ("statusButton", button)):
+                    if item is None:
+                        continue
+                    observations[side][field] = item
+                    if (item["role"], item["visibleChildren"]) != ("AXMenu", 7):
+                        failures.append(f"{side} {field}: expected an AXMenu with seven children")
+                if popup is not None:
+                    paths.append(path)
+            if len(paths) == len(SIDES):
+                decoder = args.output / "rgba"
+                built = attempt("build RGBA decoder", subprocess.run,
+                                ["xcrun", "swiftc", HERE / "rgba.swift", "-o", decoder], check=True)
+                if built is not None:
+                    visual = attempt("compare popup images", compare_rasters, decoder, paths)
+                    if visual is not None:
+                        observations["visual"] = visual
+                        if visual["differentPixels"]:
+                            failures.append("The captured popup pixels differ; inspect the two PNGs")
+        for index in range(args.samples):
+            for side in (SIDES if index % 2 else reversed(SIDES)):
+                start = time.perf_counter_ns()
+                sample = attempt(f"{side} timing pair {index + 1}", observe, binaries[side], "--bench")
+                if sample is not None:
+                    sample["pair"] = index + 1
+                    sample["processNs"] = time.perf_counter_ns() - start
+                    observations[side]["timings"].append(sample)
+    finally:
+        if failures:
+            observations["failures"] = failures
+        (args.output / "observations.json").write_text(json.dumps(observations, indent=2) + "\n")
+    if failures:
+        raise RuntimeError("\n".join(failures))
 
 
 if __name__ == "__main__":
