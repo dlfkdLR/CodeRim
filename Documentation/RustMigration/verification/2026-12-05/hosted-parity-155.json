@@ -339,5 +339,350 @@
     "windows-arm64-notch-outline": 15873465547,
     "macos-x86_64-storage-and-menu": 15871139602
   },
-  "artifactCount": 79
+  "artifactCount": 79,
+  "packageRetry": {
+    "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47394955084/attempts/2",
+    "head": "f843f4fa906f1f4211e9fda0565a662ef78f5f58",
+    "conclusion": "failure",
+    "durationSeconds": 3293,
+    "jobsObservedDuringRetry": {
+      "macos-package-build": {
+        "id": 145286036015,
+        "conclusion": "success",
+        "elapsedSeconds": 609,
+        "assigned": true,
+        "failedSteps": []
+      },
+      "macos-bundle": {
+        "id": 145292311522,
+        "conclusion": "cancelled",
+        "elapsedSeconds": 2678,
+        "assigned": false,
+        "failedSteps": []
+      },
+      "macos-settings-window": {
+        "id": 145292311528,
+        "conclusion": "success",
+        "elapsedSeconds": 233,
+        "assigned": true,
+        "failedSteps": []
+      },
+      "macos-settings-window-x86_64": {
+        "id": 145292311538,
+        "conclusion": "failure",
+        "elapsedSeconds": 473,
+        "assigned": true,
+        "failedSteps": [
+          "Compare the published and packaged Settings windows on the runner desktop"
+        ]
+      },
+      "macos-15-intel-desktop": {
+        "id": 145292311547,
+        "conclusion": "failure",
+        "elapsedSeconds": 511,
+        "assigned": true,
+        "failedSteps": [
+          "Compare the published and packaged Settings windows"
+        ]
+      },
+      "macos-app-resources": {
+        "id": 145292311613,
+        "conclusion": "success",
+        "elapsedSeconds": 852,
+        "assigned": true,
+        "failedSteps": []
+      },
+      "macos-bundle-x86_64": {
+        "id": 145292311657,
+        "conclusion": "failure",
+        "elapsedSeconds": 388,
+        "assigned": true,
+        "failedSteps": [
+          "Observe the production update restart callback and bounded AppKit veto"
+        ]
+      },
+      "macos-app-resources-x86_64": {
+        "id": 145292311801,
+        "conclusion": "success",
+        "elapsedSeconds": 876,
+        "assigned": true,
+        "failedSteps": []
+      }
+    },
+    "unassignedAppleSiliconBundleAnnotations": [
+      "The job was not acquired by Runner of type hosted even after multiple attempts",
+      "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+    ],
+    "testArtifact": {
+      "id": 15879676042,
+      "digest": "sha256:1c05e1ad9bc478572f745d09ae0d14fc0a428cac356ef3bf710b75b56524c534",
+      "producer": "https://github.com/dlfkdLR/CodeRim/actions/runs/47394955084/job/145286036015",
+      "formats": {
+        "zip": {
+          "executableSha256": "f2e319a4c35375b8f85add001782784dd06689bb7a0a3f09636883e1c77b46e6",
+          "widgetSha256": "135d210a5001a76e025b743eaebf25725f45655b1ab5242bb799820248a19946",
+          "restartHelperSha256": "06f7e49d233e34a1a2de7d4dfc93c8f6b1edf5c94362e89291d116cb3de1e974",
+          "renameHelperSha256": "06f7e49d233e34a1a2de7d4dfc93c8f6b1edf5c94362e89291d116cb3de1e974",
+          "verifiedRustWidget": true,
+          "version": "CodeRim CLI 2.1.41 (schema 1)",
+          "bytes": 28599934,
+          "packageSha256": "cd22785dc7f71f0eae1c5d69b51d676552396cbbc9589ce9ef6f154798582357"
+        },
+        "dmg": {
+          "executableSha256": "f2e319a4c35375b8f85add001782784dd06689bb7a0a3f09636883e1c77b46e6",
+          "widgetSha256": "135d210a5001a76e025b743eaebf25725f45655b1ab5242bb799820248a19946",
+          "restartHelperSha256": "06f7e49d233e34a1a2de7d4dfc93c8f6b1edf5c94362e89291d116cb3de1e974",
+          "renameHelperSha256": "06f7e49d233e34a1a2de7d4dfc93c8f6b1edf5c94362e89291d116cb3de1e974",
+          "verifiedRustWidget": true,
+          "version": "CodeRim CLI 2.1.41 (schema 1)",
+          "bytes": 32190106,
+          "packageSha256": "1ce9ef85799663734d93d0c91f088ffd46850cbdba3b3f60718118f2e837fb6f"
+        }
+      }
+    },
+    "offlineInstalls": {
+      "localMac": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "hostedIntel": "x86_64",
+      "version": "2.1.41",
+      "bundleID": "dev.codexmeter.CodexMeter",
+      "scope": "The two downloaded QA packages were installed into temporary directories on the local Apple Silicon Mac. The native Intel CI job installed the identical ZIP and DMG. Production installations and distribution channels were outside these checks."
+    },
+    "settings": {
+      "arm-settings": {
+        "completePairs": 24,
+        "firstFrameExact": 24,
+        "accessibilityExact": 24,
+        "stableReferenceRepeats": 24,
+        "stableCandidateRepeats": 24,
+        "wrongAppearance": [],
+        "totalComparedPixels": 14139840,
+        "frameDifferences": []
+      },
+      "intel15-desktop": {
+        "completePairs": 24,
+        "firstFrameExact": 20,
+        "accessibilityExact": 24,
+        "stableReferenceRepeats": 24,
+        "stableCandidateRepeats": 24,
+        "wrongAppearance": [],
+        "totalComparedPixels": 14139840,
+        "frameDifferences": [
+          {
+            "appearance": "Dark",
+            "pane": "normal-general",
+            "changedPixels": 1,
+            "bounds": [
+              16,
+              69,
+              16,
+              69
+            ]
+          },
+          {
+            "appearance": "Dark",
+            "pane": "normal-providers",
+            "changedPixels": 2,
+            "bounds": [
+              16,
+              136,
+              35,
+              136
+            ]
+          },
+          {
+            "appearance": "Light",
+            "pane": "normal-general",
+            "changedPixels": 1,
+            "bounds": [
+              35,
+              69,
+              35,
+              69
+            ]
+          },
+          {
+            "appearance": "Light",
+            "pane": "normal-providers",
+            "changedPixels": 1,
+            "bounds": [
+              16,
+              136,
+              16,
+              136
+            ]
+          }
+        ]
+      },
+      "intel26Partial": {
+        "completePairs": 20,
+        "firstFrameExact": 20,
+        "accessibilityExact": 19,
+        "totalComparedPixels": 11783200,
+        "missing": [
+          [
+            "Light",
+            "normal-information"
+          ],
+          [
+            "Light",
+            "compact-information"
+          ],
+          [
+            "Dark",
+            "normal-information"
+          ],
+          [
+            "Dark",
+            "compact-information"
+          ]
+        ],
+        "accessibilityDifference": "Dark normal General showed Startup status Checking… on the public build and Unavailable on the candidate. The selected window pixels matched. Information was unavailable at both sizes in both appearances."
+      }
+    },
+    "updater": {
+      "intel26": {
+        "observedCases": [
+          "published",
+          "rust",
+          "rapid-exit",
+          "rolled-back-bundle",
+          "published-veto-through-timeout",
+          "veto-through-timeout"
+        ],
+        "recoveryAlerts": [
+          "candidate"
+        ],
+        "recoveryFailures": [
+          "published"
+        ],
+        "failedObservation": "Published recovery probe timed out at 45 seconds. The candidate displayed its recovery alert.",
+        "postRollbackWatermarks": [
+          133
+        ],
+        "postRollbackIntegrity": "ok"
+      },
+      "intel15": {
+        "observedCases": [
+          "published",
+          "rust",
+          "rapid-exit",
+          "rolled-back-bundle",
+          "published-veto-through-timeout",
+          "veto-through-timeout"
+        ],
+        "recoveryAlerts": [
+          "candidate",
+          "published"
+        ],
+        "recoveryFailures": []
+      }
+    },
+    "resources": {
+      "arm": {
+        "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O",
+        "powerSource": "Now drawing from 'AC Power'",
+        "launchMs": {
+          "fresh_profile": {
+            "reference": 402.969,
+            "candidate": 345.176,
+            "candidateLowerPairs": 4
+          },
+          "reopened_profile": {
+            "reference": 352.116,
+            "candidate": 361.072,
+            "candidateLowerPairs": 1
+          }
+        },
+        "idle": {
+          "energy_nj": {
+            "reference": 0,
+            "candidate": 0,
+            "candidateLowerPairs": 0
+          },
+          "disk_read_bytes": {
+            "reference": 0,
+            "candidate": 20480,
+            "candidateLowerPairs": 0
+          },
+          "interrupt_wakeups": {
+            "reference": 426,
+            "candidate": 387,
+            "candidateLowerPairs": 3
+          },
+          "cpu_percent": {
+            "reference": 1.50719,
+            "candidate": 0.47112,
+            "candidateLowerPairs": 3
+          },
+          "resident_bytes": {
+            "reference": 89407488,
+            "candidate": 88801280,
+            "candidateLowerPairs": 3
+          },
+          "footprint_bytes": {
+            "reference": 20678784,
+            "candidate": 19335232,
+            "candidateLowerPairs": 3
+          }
+        },
+        "sourceSHA256": {
+          "launch.json": "06b316ca5ab2df02d45ac8f860948696974ae4562acfc99eba6bcb163f2219ae",
+          "idle.json": "8c9dde520320e8e9e16e6974a60f103fc9c877a6b116e0403cb7938dd27ac1ef"
+        }
+      },
+      "intel": {
+        "os": "macOS-26.6.1-x86_64-i386-64bit-Mach-O",
+        "powerSource": "Now drawing from 'AC Power'",
+        "launchMs": {
+          "fresh_profile": {
+            "reference": 553.472,
+            "candidate": 726.137,
+            "candidateLowerPairs": 1
+          },
+          "reopened_profile": {
+            "reference": 627.861,
+            "candidate": 698.461,
+            "candidateLowerPairs": 2
+          }
+        },
+        "idle": {
+          "energy_nj": {
+            "reference": 0,
+            "candidate": 0,
+            "candidateLowerPairs": 0
+          },
+          "disk_read_bytes": {
+            "reference": 0,
+            "candidate": 0,
+            "candidateLowerPairs": 0
+          },
+          "interrupt_wakeups": {
+            "reference": 420,
+            "candidate": 387,
+            "candidateLowerPairs": 3
+          },
+          "cpu_percent": {
+            "reference": 0.98164,
+            "candidate": 0.18177,
+            "candidateLowerPairs": 3
+          },
+          "resident_bytes": {
+            "reference": 50323456,
+            "candidate": 49233920,
+            "candidateLowerPairs": 2
+          },
+          "footprint_bytes": {
+            "reference": 13832192,
+            "candidate": 12898304,
+            "candidateLowerPairs": 3
+          }
+        },
+        "sourceSHA256": {
+          "launch.json": "c81d9695541b3fdb5bbd7b48df869fbcee57482252e183984df87d6695e1bd40",
+          "idle.json": "e4c2b4eb34725bfff158b4362c420673d72bcf13509b804e6a990623cce5ce7d"
+        }
+      }
+    },
+    "measurementScope": "Launch medians use five paired observations per profile and architecture. Idle medians use three 90-second measurements per build after 45 seconds of warm-up. The energy counter reported zero for both builds and cannot establish battery efficiency."
+  }
 }
