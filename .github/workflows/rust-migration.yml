@@ -934,32 +934,39 @@ jobs:
       - *windows-bridge
       - *windows-oracle
       - name: Compare Windows Claude transcript titles and read costs
+        id: claude_titles
+        if: ${{ !cancelled() && steps.windows_bridge.outcome == 'success' && steps.windows_oracle.outcome == 'success' }}
         shell: pwsh
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
           python Scripts/rust_migration/windows-claude-titles/check.py --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-claude-titles.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: always()
+        if: ${{ !cancelled() && (steps.claude_titles.outcome == 'success' || steps.claude_titles.outcome == 'failure') }}
         with:
           name: windows-${{ matrix.arch }}-claude-titles
           path: windows-${{ matrix.arch }}-claude-titles.json
           if-no-files-found: ignore
       - name: Compare stored Windows activity titles and ancestry
+        id: catalog
+        if: ${{ !cancelled() && steps.windows_bridge.outcome == 'success' && steps.windows_oracle.outcome == 'success' }}
         shell: pwsh
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
           python Scripts/rust_migration/windows-live-catalog/check.py --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-live-catalog.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: always()
+        if: ${{ !cancelled() && (steps.catalog.outcome == 'success' || steps.catalog.outcome == 'failure') }}
         with:
           name: windows-${{ matrix.arch }}-live-catalog
           path: windows-${{ matrix.arch }}-live-catalog.json
           if-no-files-found: ignore
       - name: Verify application data across release, candidate and rollback
+        id: rollback
+        if: ${{ !cancelled() && steps.windows_bridge.outcome == 'success' && steps.windows_oracle.outcome == 'success' }}
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
           python Scripts/rust_migration/check_windows_data_rollback.py --stable-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-data-rollback.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() && steps.rollback.outcome == 'success' }}
         with:
           name: windows-${{ matrix.arch }}-data-rollback
           path: windows-${{ matrix.arch }}-data-rollback.json
@@ -977,13 +984,14 @@ jobs:
           path: windows-${{ matrix.arch }}-first-write.json
           if-no-files-found: error
       - name: Check out the preceding Windows turn decoder
+        id: previous_turn_reader
         if: ${{ !cancelled() && steps.windows_bridge.outcome == 'success' && steps.windows_oracle.outcome == 'success' }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: 538c7fd827c15b5d9390f6bf5a71d8eb8c2a04c9
           path: .migration-previous-turn-reader
       - name: Compare Windows turn boundaries and retained transcript reads
-        if: ${{ !cancelled() && steps.windows_bridge.outcome == 'success' && steps.windows_oracle.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.previous_turn_reader.outcome == 'success' }}
         id: turn_records
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
@@ -1007,15 +1015,20 @@ jobs:
           path: windows-${{ matrix.arch }}-codex-ledger.json
           if-no-files-found: error
       - name: Compare complete release and Rust mobile snapshots on native Windows
+        id: mobile_sessions
+        if: ${{ !cancelled() && steps.windows_bridge.outcome == 'success' && steps.windows_oracle.outcome == 'success' }}
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
           python Windows/tests/CodeRim.MobileSnapshotProbe/check.py --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-mobile-sessions.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() && steps.mobile_sessions.outcome == 'success' }}
         with:
           name: windows-${{ matrix.arch }}-mobile-sessions
           path: windows-${{ matrix.arch }}-mobile-sessions.json
           if-no-files-found: error
       - name: Compare Claude sessions and Codex attachments with the release
+        id: scanner_sessions
+        if: ${{ !cancelled() && steps.windows_bridge.outcome == 'success' && steps.windows_oracle.outcome == 'success' }}
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
           python Scripts/rust_migration/windows-claude-events/check.py --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-claude-events.json"
@@ -1024,6 +1037,7 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python Scripts/rust_migration/windows-codex-attachments/check.py --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-codex-attachments.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() && steps.scanner_sessions.outcome == 'success' }}
         with:
           name: windows-${{ matrix.arch }}-scanner-sessions
           path: |
@@ -1044,10 +1058,13 @@ jobs:
           path: windows-${{ matrix.arch }}-usage-merge.json
           if-no-files-found: error
       - name: Compare bounded Windows stream reads with the release
+        id: bounded_lines
+        if: ${{ !cancelled() && steps.windows_bridge.outcome == 'success' && steps.windows_oracle.outcome == 'success' }}
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
           python Scripts/rust_migration/windows-bounded-lines/check.py --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-bounded-lines.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() && steps.bounded_lines.outcome == 'success' }}
         with:
           name: windows-${{ matrix.arch }}-bounded-lines
           path: windows-${{ matrix.arch }}-bounded-lines.json
