@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Measure the app process while searching the actual iPhone provider screen in three builds."""
 import argparse
+from contextlib import ExitStack, contextmanager
 import json
 import math
 from pathlib import Path
@@ -66,6 +67,23 @@ def record_results(result, directory, run, device):
             raise ValueError(f"Missing seven measured provider searches for {name} on {device}")
 
 
+@contextmanager
+def fixed_clock(device):
+    command = ["xcrun", "simctl", "status_bar", device]
+    try:
+        subprocess.run([*command, "override", "--time", "9:41"], check=True)
+        yield
+    except BaseException:
+        # Report cleanup trouble without replacing the build, test or interrupt that caused it.
+        try:
+            subprocess.run([*command, "clear"], check=True)
+        except (OSError, subprocess.CalledProcessError) as error:
+            print(f"Could not clear simulator status bar: {error}", file=sys.stderr)
+        raise
+    else:
+        subprocess.run([*command, "clear"], check=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--device", required=True, help="Available iPhone Simulator UDID")
@@ -76,9 +94,13 @@ def main():
                         help="Measure Release code with the synthetic debug fixture, in reversed pairs")
     parser.add_argument("--first", choices=("previous", "candidate"),
                         help="Build that occupies the first and last optimized measurements (default: candidate)")
+    parser.add_argument("--wait-for-boot", action="store_true",
+                        help="Build while the hosted simulator starts, then wait for boot and fix its status-bar clock")
     args = parser.parse_args()
     if args.first and not args.optimized:
         parser.error("--first requires --optimized")
+    if args.wait_for_boot and not args.optimized:
+        parser.error("--wait-for-boot requires --optimized")
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
     previous = args.previous or (BRIDGE_CONTROL if args.optimized else PREVIOUS)
@@ -93,6 +115,11 @@ def main():
         ["git", "rev-parse", "--verify", builds[label] + "^{commit}"], cwd=ROOT, text=True
     ).strip() for label in dict.fromkeys(order)}
     (out / "source-revisions.json").write_text(json.dumps(revisions, indent=2) + "\n")
+    with ExitStack() as cleanup:
+        measure_builds(args, out, order, revisions, cleanup)
+
+
+def measure_builds(args, out, order, revisions, cleanup):
     completed_builds = set()
     for index, label in enumerate(order, 1):
         destination = out / label
@@ -101,17 +128,28 @@ def main():
         run = f"{index}-{label}"
         result = out / (run + ".xcresult")
         action = "test-without-building" if label in completed_builds else "test"
-        command = [
-            "xcodebuild", action, "-project", "iOS/CodeRimMobile.xcodeproj", "-scheme", "CodeRimMobile",
+        options = [
+            "-project", "iOS/CodeRimMobile.xcodeproj", "-scheme", "CodeRimMobile",
             "-destination", "platform=iOS Simulator,id=" + args.device, "-parallel-testing-enabled", "NO",
-            "-derivedDataPath", out / (label + "-build"), "-resultBundlePath", result,
+            "-derivedDataPath", out / (label + "-build"),
             "-only-testing:CodeRimMobileUITests/ProviderSearchMeasurement",
         ]
         if args.optimized:
             # DEBUG supplies the existing synthetic relay; the optimized target and
             # the application code under measurement otherwise use Release settings.
-            command.extend(["-configuration", "Release", "SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) DEBUG",
+            options.extend(["-configuration", "Release", "SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) DEBUG",
                             "ENABLE_TESTABILITY=YES", "ARCHS=arm64", "ONLY_ACTIVE_ARCH=YES"])
+        if index == 1 and args.wait_for_boot:
+            compile_dir = out / "compile"
+            compile_dir.mkdir()
+            with (out / "first-build.log").open("w") as log:
+                subprocess.run(["xcodebuild", "build-for-testing", *options, "-resultBundlePath",
+                                compile_dir / "first.xcresult"], cwd=destination, stdout=log,
+                               stderr=subprocess.STDOUT, check=True)
+            subprocess.run(["xcrun", "simctl", "bootstatus", args.device, "-b"], check=True)
+            cleanup.enter_context(fixed_clock(args.device))
+            action = "test-without-building"
+        command = ["xcodebuild", action, *options, "-resultBundlePath", result]
         with (out / (run + ".log")).open("w") as log:
             process = subprocess.run(command, cwd=destination, stdout=log, stderr=subprocess.STDOUT)
         if process.returncode:

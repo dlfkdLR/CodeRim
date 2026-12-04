@@ -142,26 +142,27 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Prepare the iPhone Simulator for native UI checks
+      - name: Start the iPhone Simulator while the first provider build compiles
         id: simulator
         run: |
-          rustup target add aarch64-apple-ios-sim
-          phone=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for runtime,group in json.load(sys.stdin)["devices"].items() if "iOS" in runtime for d in group if d["name"].startswith("iPhone")))')
+          device=$(xcrun simctl list devices available -j | jq -ec 'first(.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone")))')
+          phone=$(jq -er '.udid' <<< "$device")
+          if [[ $(jq -er '.state' <<< "$device") == Shutdown ]]; then
+            xcrun simctl boot "$phone"
+          fi
           echo "device=$phone" >> "$GITHUB_OUTPUT"
-          xcrun simctl bootstatus "$phone" -b
+          rustup target add aarch64-apple-ios-sim
       - name: Compare actual provider selection and search on the same iPhone Simulator
         id: search
         if: needs.apple-ui-changes.outputs.search == 'true'
         env:
           phone: ${{ steps.simulator.outputs.device }}
         run: |
-          trap 'xcrun simctl status_bar "$phone" clear' EXIT
-          xcrun simctl status_bar "$phone" override --time '9:41'
           # Vary the first build across workflow numbers without adding simulator runs.
           first=candidate
           if (( GITHUB_RUN_NUMBER % 2 == 0 )); then first=previous; fi
           python3 Scripts/rust_migration/mobile-provider-search/check-simulator.py --device "$phone" \
-            --out "$RUNNER_TEMP/provider-search" --optimized --first "$first"
+            --out "$RUNNER_TEMP/provider-search" --optimized --first "$first" --wait-for-boot
       - name: Observe dashboard freshness with the source Rust candidate
         if: ${{ !cancelled() && steps.simulator.outcome == 'success' && needs.apple-ui-changes.outputs.dashboard == 'true' }}
         shell: bash
@@ -178,6 +179,8 @@ jobs:
             build="$directory/candidate-build"
             cd "$directory/candidate"
             action=test-without-building
+          else
+            xcrun simctl bootstatus "$IOS_TEST_DEVICE" -b
           fi
           case_id=MobileUITests/testDashboardFreshnessChangesAndRestartsAfterDeviceSelection
           xcodebuild "$action" -project iOS/CodeRimMobile.xcodeproj -scheme CodeRimMobile -configuration Release \
@@ -197,6 +200,7 @@ jobs:
             ${{ runner.temp }}/provider-search/*-tests.json
             ${{ runner.temp }}/provider-search/*.log
             ${{ runner.temp }}/provider-search/*.xcresult
+            ${{ runner.temp }}/provider-search/compile/first.xcresult
           if-no-files-found: warn
           retention-days: 3
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
