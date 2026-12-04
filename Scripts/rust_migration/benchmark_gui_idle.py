@@ -60,7 +60,7 @@ def measure(executable, directory, policy, observer, warmup, interval):
         def sample():
             if app.poll() is not None:
                 raise RuntimeError("App exited before resource counters were sampled")
-            return json.loads(subprocess.check_output([observer, str(app.pid)]))
+            return json.loads(subprocess.check_output([observer, str(app.pid)], timeout=30))
         begin = sample()
         start = time.monotonic()
         time.sleep(interval)

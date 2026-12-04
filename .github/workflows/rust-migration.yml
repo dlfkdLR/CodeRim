@@ -161,6 +161,13 @@ jobs:
       - name: Measure fresh and reopened launches to the first visible notch
         working-directory: ${{ runner.temp }}/resources
         run: python3 "$GITHUB_WORKSPACE/Scripts/rust_migration/benchmark_gui_idle.py" reference/CodeRim.app candidate/CodeRim.app launch.json --launch --pairs 5
+      - name: Preserve completed launch measurements before idle sampling
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: macos-launch-comparison${{ matrix.suffix }}
+          path: ${{ runner.temp }}/resources/launch.json
+          if-no-files-found: error
+          retention-days: 3
       - name: Measure CPU, memory, energy, disk activity and wakeups with the notch visible
         if: ${{ !cancelled() && steps.bundles.outcome == 'success' }}
         working-directory: ${{ runner.temp }}/resources
