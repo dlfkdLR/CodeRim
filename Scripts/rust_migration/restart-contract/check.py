@@ -3,6 +3,7 @@
 import argparse
 import base64
 import ctypes
+from functools import cache
 import json
 import os
 from pathlib import Path
@@ -25,6 +26,12 @@ SERVICE = Path("Sources/CodeRim/Services/UpdateService.swift")
 STABLE = "14c332b30fd35cd266b40a4f9384b4b065b63707"
 
 
+@cache
+def accounting_library(arch):
+    triple = "aarch64-apple-darwin" if arch == "arm64" else "x86_64-apple-darwin"
+    return build_library(triple)
+
+
 def build_driver(directory, source, frameworks, arch, rust, recovery=False):
     # Only lift visibility of the existing button callback for the QA executable.
     method = "private static func relaunch()"
@@ -37,8 +44,7 @@ def build_driver(directory, source, frameworks, arch, rust, recovery=False):
     binary = directory / "Probe"
     flags = []
     if rust:
-        triple = "aarch64-apple-darwin" if arch == "arm64" else "x86_64-apple-darwin"
-        flags = ["-D", "CODERIM_RUST_ACCOUNTING", "-I", ROOT / "Rust/bridge/include", build_library(triple)]
+        flags = ["-D", "CODERIM_RUST_ACCOUNTING", "-I", ROOT / "Rust/bridge/include", accounting_library(arch)]
     subprocess.run(["swiftc", "-O", "-target", arch + "-apple-macosx14.0", *flags, "-F", frameworks,
                     "-Xlinker", "-rpath", "-Xlinker", frameworks, service, main,
                     "-o", binary], check=True)
@@ -253,17 +259,27 @@ def main():
         alerts = {}
         alert_errors = {}
         samples = {}
-        for label, source, rust_enabled in [("published", released, False), ("candidate", candidate, True)]:
+        variants = [("published", released, False), ("candidate", candidate, True)]
+        recovery_order = variants.copy()
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            run = os.environ.get("GITHUB_RUN_NUMBER", "")
+            attempt = os.environ.get("GITHUB_RUN_ATTEMPT", "")
+            if not all(v.isascii() and v.isdecimal() and v.strip("0") for v in (run, attempt)):
+                alert_errors["order"] = "Expected positive GitHub Actions run and attempt numbers"
+            # Only the last digit affects launch order, including on same-commit retries.
+            elif (int(run[-1]) + int(attempt[-1])) % 2 == 0:
+                recovery_order.reverse()
+        for label, source, rust_enabled in recovery_order:
             try:
                 alerts[label] = check_recovery(work, source, frameworks, args.arch, rust_enabled, samples)
             except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
                 alert_errors[label] = str(error) or type(error).__name__
                 print(f"{label} recovery alert failed: {alert_errors[label]}", flush=True)
-        if not alert_errors and alerts["published"] != alerts["candidate"]:
+        if len(alerts) == 2 and alerts["published"] != alerts["candidate"]:
             alert_errors["comparison"] = "Update restart alert changed between released and candidate apps"
         drivers = {}
         driver_errors = {}
-        for label, source, rust_enabled in [("published", released, False), ("candidate", candidate, True)]:
+        for label, source, rust_enabled in variants:
             try:
                 drivers[label] = build_driver(work / ("rust-driver" if rust_enabled else "original"),
                                               source, frameworks, args.arch, rust_enabled)
@@ -285,7 +301,8 @@ def main():
                     row = {"case": label, "error": str(error) or type(error).__name__}
             results.append(row)
             print(json.dumps(row), flush=True)
-    report = {"arch": args.arch, "results": results, "recoveryAlerts": alerts, "recoveryErrors": alert_errors}
+    report = {"arch": args.arch, "results": results, "recoveryOrder": [item[0] for item in recovery_order],
+              "recoveryAlerts": alerts, "recoveryErrors": alert_errors}
     if samples:
         report["recoveryTimeoutSamples"] = samples
     if "candidate" in alerts:
