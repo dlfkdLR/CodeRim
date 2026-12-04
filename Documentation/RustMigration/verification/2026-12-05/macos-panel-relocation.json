@@ -1,0 +1,94 @@
+{
+  "release": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "frameTrialBase": "21c72f87a70207c13477f4d9a1d79189ad4e3ea2",
+  "relocationProbeBase": "acaeb1412c0fff45c9defcc4cec309800c1da171",
+  "controllerRevision": "b7ef3933bafbfcac3c3aa0da390c45d2e1b2e7c5",
+  "environment": "One Apple Silicon Mac, native arm64 and Rosetta x86_64, with one attached NSScreen. Processes ran in the background.",
+  "frameOwnership": {
+    "decision": "Retain the current Rust panel-coordinate calculation and batched control handles. The trial restored the released Swift coordinate file. Removing one ABI call gave inconsistent results across workloads and architectures.",
+    "measurement": "Process CPU per frame, 12 paired blocks in alternating order. Synthetic top and mixed profiles used 500,000 calls per block. The live NSScreen profile used 2,400 calls. Positive paired deltas mean the all-Swift trial took more CPU.",
+    "perArchitecture": {
+      "arm64": {
+        "matchingRowsPerImplementation": 3840,
+        "outputsSha256": "d8e1df707afba1c21fbb33f79f6a37a9411be5593e760fcedab29723fd3fa2ca",
+        "independentBoundaryCases": 44800,
+        "medianPairedDeltaNs": {
+          "mixed": -6.159,
+          "top": 0.709,
+          "displays": 5587.083
+        }
+      },
+      "x86_64": {
+        "matchingRowsPerImplementation": 3840,
+        "outputsSha256": "3fcfa3f3961c9cfe5ccc9716b123d0f14040c7bdc31af0233c1013648a30847b",
+        "independentBoundaryCases": 44800,
+        "medianPairedDeltaNs": {
+          "mixed": 88.435,
+          "top": 70.288,
+          "displays": 4310.417
+        }
+      }
+    }
+  },
+  "relocation": {
+    "decision": "Let the AppKit controller remember the visibleFrame actually used to place the panel, for this synchronous relocation only. The model adopts the live screen. Full-frame and hardware getters continue to forward to the source when needed.",
+    "regression": "If the usable area changes immediately after the placement read, the previous controller could store the new area alongside an old panel frame. Its next Dock poll then missed the change. The new controller remembers the area used and the next poll corrects the placement.",
+    "reentry": "Seven nested scenarios for the previous and revised controller and two directions of edge change during a getter matched the previous controller’s geometry. Broader caching across model adoption could preserve stale geometry. Reading the usable area eagerly could also change the evaluation order.",
+    "measurement": "Real NSScreen inputs, extracted product adoption and synchronous relocation statements, fixed layout-size getters, actual coordinate implementations and a headless model. Each of 18 interleaved blocks per mode used 240 calls. Negative paired differences mean less process CPU than the previous Rust-enabled placement.",
+    "perArchitecture": {
+      "arm64": {
+        "traceRowsAcrossThreePaths": 192,
+        "traceSha256": "d3ea9b86686aeedcdab03cfd49e1a6cec45aea265347b2405526759e320aa5d2",
+        "profiles": {
+          "top": {
+            "medianPairedDeltaNs": -22525.0,
+            "fasterBlocks": 18,
+            "blocks": 18
+          },
+          "mixed": {
+            "medianPairedDeltaNs": -22747.92,
+            "fasterBlocks": 18,
+            "blocks": 18
+          },
+          "right": {
+            "medianPairedDeltaNs": -22866.67,
+            "fasterBlocks": 18,
+            "blocks": 18
+          }
+        }
+      },
+      "x86_64": {
+        "traceRowsAcrossThreePaths": 192,
+        "traceSha256": "d3ea9b86686aeedcdab03cfd49e1a6cec45aea265347b2405526759e320aa5d2",
+        "profiles": {
+          "mixed": {
+            "medianPairedDeltaNs": -28216.67,
+            "fasterBlocks": 18,
+            "blocks": 18
+          },
+          "right": {
+            "medianPairedDeltaNs": -25406.25,
+            "fasterBlocks": 18,
+            "blocks": 18
+          },
+          "top": {
+            "medianPairedDeltaNs": -27879.17,
+            "fasterBlocks": 15,
+            "blocks": 18
+          }
+        }
+      }
+    }
+  },
+  "limits": [
+    "The measurements exclude NSPanel presentation and animation, native Intel hardware, app-wide CPU and memory, power, and package size.",
+    "Formal development-harness decisions for both ownership trials were inconclusive. Independent source and fixture checks are recorded separately."
+  ],
+  "evidenceSha256": {
+    "frameGeometry": "8cf9a30a916e969e4fd21c644450e62c0a840904dd707175f663f6d45afb1de5",
+    "frameIndependentReview": "7a4b9ebb6e416ff00f16d581fa73da2b194b993a7a0459a95093f35a70870b7d",
+    "relocationCosts": "90974a2361e2afaafe045c82a6465cd21a96b63c76967bd4428b3262dd0b9759",
+    "relocationIndependentReview": "86777e6364cc0fe29841fb1f8582281c59f71256e354b5938f15641dae9e8da7",
+    "syntheticDockPoll": "3d08fe8a19b31d4fecd419da1c674719eb5b16b3243d0cb5cddbccbcd981a80e"
+  }
+}
