@@ -1,21 +1,11 @@
-//! Construct the real AppKit status menu. Swift owns the status item and action
-//! target; AppKit owns native key handling, accessibility and tracking.
-use objc2::rc::Retained;
+//! Populate the native menu supplied by the Swift status-item controller.
+//! AppKit owns key handling, accessibility and tracking.
+use objc2::MainThreadOnly;
 use objc2::runtime::{AnyObject, Sel};
-use objc2::{MainThreadMarker, MainThreadOnly};
 use objc2_app_kit::{NSMenu, NSMenuItem};
 use objc2_foundation::{NSString, ns_string};
 
 type ReadState = unsafe extern "C" fn(&AnyObject) -> bool;
-
-/// # Safety
-/// The main-actor caller accepts a +1 NSMenu and transfers it to ARC.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn cr_status_menu_create() -> *mut NSMenu {
-    // SAFETY: the Swift call site is main-actor isolated.
-    let main = unsafe { MainThreadMarker::new_unchecked() };
-    Retained::into_raw(NSMenu::new(main))
-}
 
 /// # Safety
 /// menu and target are live AppKit objects on the main thread. Each selector

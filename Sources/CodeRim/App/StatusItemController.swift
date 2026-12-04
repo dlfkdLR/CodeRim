@@ -41,11 +41,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         button.imagePosition = .imageOnly
         button.toolTip = "CodeRim"
 
-        #if CODERIM_RUST_ACCOUNTING
-        let menu = cr_status_menu_create()
-        #else
         let menu = NSMenu()
-        #endif
         // Manage `isEnabled` directly (the updates item) rather than through
         // menu validation — there is no responder chain to validate against.
         menu.autoenablesItems = false
