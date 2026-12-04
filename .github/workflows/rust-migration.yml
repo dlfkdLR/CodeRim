@@ -1179,12 +1179,12 @@ jobs:
             windows-${{ matrix.arch }}-aggregate.json
             windows-${{ matrix.arch }}-parse-*.json
           if-no-files-found: error
-      - name: Check out the prior native Windows tray
+      - name: Check out the migration tray before WinForms owned its state
         id: tray_startup_previous
         if: ${{ !cancelled() && steps.windows_bridge.outcome == 'success' && steps.windows_oracle.outcome == 'success' }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: 070bc7cdd698149cf97e67b9ac97bb48f43eeaa4
+          ref: 0a0418c45ddbc91001f3aa6dd416bd7d8c914354
           path: .migration-tray-startup-previous
           persist-credentials: false
       - name: Compare fresh tray creation and first painted popup
