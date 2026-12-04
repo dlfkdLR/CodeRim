@@ -1,0 +1,300 @@
+{
+  "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47434517699",
+  "source": "2523373b7b95277e0891b02a2ca87bc39aac343a",
+  "originalAttempt": {
+    "conclusion": "failure",
+    "jobCounts": {
+      "success": 25,
+      "failure": 6,
+      "cancelled": 1
+    },
+    "secondsBetweenFirstJobStartAndLastJobEnd": 3431.0,
+    "peakConcurrentAssignedJobs": 18,
+    "unsuccessfulJobs": {
+      "macos-storage-menu (macos-26, arm64)": "failure",
+      "macos (macos-26-intel, usage)": "cancelled",
+      "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": "failure",
+      "macos-settings-window-x86_64": "failure",
+      "macos-15-intel-desktop": "failure",
+      "macos-bundle-x86_64": "failure",
+      "iphone-provider-frames": "failure"
+    }
+  },
+  "arm64Menu": {
+    "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47434517699",
+    "attempt": 2,
+    "originalGate": "failure",
+    "matched": {
+      "referenceAttempt": "1",
+      "retryAttempt": "2",
+      "positions": [
+        {
+          "position": 1,
+          "reference": "rust-popup.png",
+          "retry": "release-popup.png",
+          "differentFields": [],
+          "size": [
+            231,
+            152
+          ],
+          "changedPixels": 0,
+          "bounds": null
+        },
+        {
+          "position": 2,
+          "reference": "release-popup.png",
+          "retry": "rust-popup.png",
+          "differentFields": [],
+          "size": [
+            231,
+            152
+          ],
+          "changedPixels": 0,
+          "bounds": null
+        },
+        {
+          "position": 3,
+          "reference": "release-repeat-popup.png",
+          "retry": "rust-repeat-popup.png",
+          "differentFields": [],
+          "size": [
+            231,
+            152
+          ],
+          "changedPixels": 0,
+          "bounds": null
+        },
+        {
+          "position": 4,
+          "reference": "rust-repeat-popup.png",
+          "retry": "release-repeat-popup.png",
+          "differentFields": [],
+          "size": [
+            231,
+            152
+          ],
+          "changedPixels": 0,
+          "bounds": null
+        }
+      ],
+      "referenceFailures": [
+        "The captured popup pixels differ; inspect the two PNGs",
+        "Repeated popup frames were incomplete or their pixels differed"
+      ],
+      "retryFailures": [
+        "The captured popup pixels differ; inspect the two PNGs",
+        "Repeated popup frames were incomplete or their pixels differed"
+      ]
+    }
+  },
+  "iPhone": {
+    "artifactDigest": "sha256:61c29ac6c145ed69df1cca40164ce38ad783e5051123eed88dd5aeba9336b224",
+    "revisions": {
+      "candidate": "2523373b7b95277e0891b02a2ca87bc39aac343a",
+      "previous": "68adbbaede03385ca2e2953b671199ee60fbd1cd"
+    },
+    "compatibility": {
+      "failedTests": 0,
+      "passedTests": 68,
+      "skippedTests": 0
+    },
+    "matchingSelectionReadyFramePairs": 6,
+    "originalPixelsExact": false,
+    "slotMedianCpuSecondsAveraged": {
+      "previous": 0.4123214405,
+      "candidate": 0.42284847750000004
+    },
+    "perSlotUnfilteredListVsSelectionReadyList": {
+      "1": {
+        "changedPixels": 0,
+        "bounds": null
+      },
+      "2": {
+        "changedPixels": 53316,
+        "bounds": [
+          0,
+          274,
+          273,
+          553
+        ]
+      },
+      "3": {
+        "changedPixels": 53325,
+        "bounds": [
+          0,
+          274,
+          273,
+          553
+        ]
+      },
+      "4": {
+        "changedPixels": 53328,
+        "bounds": [
+          0,
+          274,
+          273,
+          553
+        ]
+      }
+    },
+    "firstAndFourthCandidateList": {
+      "changedPixels": 53328,
+      "bounds": [
+        0,
+        274,
+        273,
+        553
+      ],
+      "maxAbsoluteChannelDifference": 10
+    },
+    "observation": "All changed pixels between the first and fourth candidate list captures were in the upper-left native navigation back-button and its shadow area. Repeated captures of the same candidate varied. The pre-tap frames matched across all four slots. Search-result and no-result captures also varied in a 6-by-66-pixel text-entry region."
+  },
+  "MacSettings": {
+    "AppleSilicon": {
+      "artifactDigest": "sha256:6ed06e204366e115ac236c7ed68bd0c8edbc0b5c2900ca3d46f956b985610bda",
+      "captured": 24,
+      "exactPixelsAndAX": 24,
+      "AXEqual": 24,
+      "panesWithCaptureFailures": []
+    },
+    "Intel26": {
+      "artifactDigest": "sha256:fba004baf34c3726c5b23f509a640d4ba5fa7ed9efa288ac719a2da55bb6387f",
+      "captured": 20,
+      "exactPixelsAndAX": 20,
+      "AXEqual": 20,
+      "panesWithCaptureFailures": [
+        "candidate/Dark",
+        "reference/Dark",
+        "reference/Light",
+        "candidate/Light"
+      ]
+    },
+    "Intel15": {
+      "artifactDigest": "sha256:0debebf72fa4cb63eb3f8812d4c482110ec7a590f99bf8e0bb6fe2714a8071fe",
+      "captured": 24,
+      "exactPixelsAndAX": 19,
+      "AXEqual": 24,
+      "panesWithCaptureFailures": []
+    }
+  },
+  "macProcess": {
+    "arm64": {
+      "artifactDigest": "sha256:ca248ca7ad351320e78e70ff80eeac7ee680f9fb4cf3239aa94b2c1fd170ea6c",
+      "idleMedians": {
+        "reference": {
+          "cpu_percent": 1.5397873174655816,
+          "footprint_bytes": 20564160,
+          "energy_nj": 0
+        },
+        "candidate": {
+          "cpu_percent": 0.4113879347765622,
+          "footprint_bytes": 19449920,
+          "energy_nj": 0
+        }
+      },
+      "firstNotch": {
+        "fresh_profile": {
+          "notchUpperBoundMedianMilliseconds": {
+            "reference": 357.05004200001156,
+            "candidate": 294.333666
+          },
+          "orderFromDisjointObservationIntervals": {
+            "candidateEarlier": 3,
+            "candidateLater": 1,
+            "overlap": 1
+          }
+        },
+        "reopened_profile": {
+          "notchUpperBoundMedianMilliseconds": {
+            "reference": 311.01808299999334,
+            "candidate": 291.9950829999891
+          },
+          "orderFromDisjointObservationIntervals": {
+            "candidateEarlier": 2,
+            "candidateLater": 0,
+            "overlap": 3
+          }
+        }
+      }
+    },
+    "Intel26": {
+      "artifactDigest": "sha256:16da8e28f3612762ae6abe48d10518612bfebd730b6ea667316fc80989c763d4",
+      "idleMedians": {
+        "reference": {
+          "cpu_percent": 1.4248890201035778,
+          "footprint_bytes": 13836288,
+          "energy_nj": 0
+        },
+        "candidate": {
+          "cpu_percent": 0.3457966958528375,
+          "footprint_bytes": 12877824,
+          "energy_nj": 0
+        }
+      },
+      "firstNotch": {
+        "fresh_profile": {
+          "notchUpperBoundMedianMilliseconds": {
+            "reference": 436.7136100000266,
+            "candidate": 500.0134189999699
+          },
+          "orderFromDisjointObservationIntervals": {
+            "candidateEarlier": 1,
+            "candidateLater": 1,
+            "overlap": 3
+          }
+        },
+        "reopened_profile": {
+          "notchUpperBoundMedianMilliseconds": {
+            "reference": 494.89117899997837,
+            "candidate": 423.83937900001456
+          },
+          "orderFromDisjointObservationIntervals": {
+            "candidateEarlier": 2,
+            "candidateLater": 0,
+            "overlap": 3
+          }
+        }
+      }
+    }
+  },
+  "WindowsTray": {
+    "arm64": {
+      "artifactDigest": "sha256:de99d5de36023003c0f9bd2d1ec6cacc4ad7c6d2f2376a648f4b67b758996016",
+      "registeredAndAttempts": {
+        "public": [
+          0,
+          5
+        ],
+        "rust": [
+          0,
+          5
+        ]
+      }
+    },
+    "x64": {
+      "artifactDigest": "sha256:300d129d86f5d26febea965ab5806b099ce8089316e58ef7219a0d872872d266",
+      "registeredAndAttempts": {
+        "public": [
+          5,
+          5
+        ],
+        "rust": [
+          5,
+          5
+        ]
+      }
+    }
+  },
+  "IntelUsageTimeout": {
+    "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47434517699/job/145396137085",
+    "message": "The job has exceeded the maximum execution time of 50m0s",
+    "lastRecordedStep": "Run python3 Scripts/rust_migration/apple.py check --suite usage --parallel-usage --parallel-storage",
+    "attemptLogArchiveSHA256": "6655dd379f487dbe4e0189ab6eaff536edb9aabe8592453426246e6cc7af1d6c",
+    "perFixtureTraceAvailable": false
+  },
+  "limits": [
+    "The original menu gates failed on both attempts. The separately signed, opposite-order replay measures matched visual positions across attempts.",
+    "A zero hosted energy counter and simulated iPhone usage do not establish device energy or physical iPhone parity.",
+    "Intel CI did not preserve the usage job log in the attempt archive. The particular fixture involved remains unknown."
+  ]
+}
