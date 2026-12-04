@@ -7,8 +7,6 @@
 extern "C" {
 #endif
 
-typedef struct { uint64_t device, inode; int64_t modified, size; } CRUpdaterFile;
-bool cr_updater_file(const char *path, CRUpdaterFile *output);
 /* The bundle / dictionary and its contents are borrowed for this synchronous
    call. The visitor receives an NSString and applies Foundation URL semantics. */
 bool cr_updater_allows_bundle(const void *bundle, bool (*validate_feed)(const void *));

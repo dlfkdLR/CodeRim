@@ -1,45 +1,7 @@
-//! Local Sparkle configuration and executable identity.
+//! Local Sparkle configuration.
 use objc2::{msg_send, runtime::AnyObject};
 use objc2_foundation::{NSString, ns_string};
-use std::{
-    ffi::{c_char, c_void},
-    mem::MaybeUninit,
-};
-
-#[repr(C)]
-pub struct FileIdentity {
-    device: u64,
-    inode: u64,
-    modified: i64,
-    size: i64,
-}
-
-/// # Safety
-/// The caller lends a NUL-terminated path and a writable output through this
-/// call. Only a successful read of a regular file writes the output.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn cr_updater_file(path: *const c_char, output: *mut FileIdentity) -> bool {
-    if path.is_null() || output.is_null() {
-        return false;
-    }
-    let mut stat = MaybeUninit::<libc::stat>::uninit();
-    if unsafe { libc::stat(path, stat.as_mut_ptr()) } != 0 {
-        return false;
-    }
-    let stat = unsafe { stat.assume_init() };
-    if stat.st_mode & libc::S_IFMT != libc::S_IFREG {
-        return false;
-    }
-    unsafe {
-        output.write(FileIdentity {
-            device: u64::from(stat.st_dev as u32),
-            inode: stat.st_ino,
-            modified: stat.st_mtime,
-            size: stat.st_size,
-        });
-    }
-    true
-}
+use std::ffi::c_void;
 
 type Object = *const c_void;
 type FeedCheck = extern "C" fn(Object) -> bool;

@@ -187,11 +187,6 @@ final class UpdateService: NSObject, SPUUpdaterDelegate {
 
     nonisolated static func currentExecutableIdentity() -> ExecutableIdentity? {
         guard let path = Bundle.main.executableURL?.path else { return nil }
-        #if CODERIM_RUST_ACCOUNTING
-        var file = CRUpdaterFile()
-        guard path.withCString({ cr_updater_file($0, &file) }) else { return nil }
-        return ExecutableIdentity(device: file.device, inode: file.inode, modified: file.modified, size: file.size)
-        #else
         var info = stat()
         guard stat(path, &info) == 0, info.st_mode & S_IFMT == S_IFREG else { return nil }
         return ExecutableIdentity(
@@ -200,7 +195,6 @@ final class UpdateService: NSObject, SPUUpdaterDelegate {
             modified: Int64(info.st_mtimespec.tv_sec),
             size: Int64(info.st_size)
         )
-        #endif
     }
 
     /// Only reports a replacement when both readings are present and differ. A
