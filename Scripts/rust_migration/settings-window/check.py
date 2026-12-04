@@ -259,19 +259,30 @@ def capture(observer, app, work, output, appearance, anchor=None):
             return receipt
 
         failures = {}
-        for shape, width, height in [
-            ("normal", "960", "672"),
-            ("compact", "860", "620"),
-        ]:
+        normal = ("normal", "960", "672")
+        compact = ("compact", "860", "620")
+        if anchor is not None:
+            batches = [(normal, ("Usage",)), (compact, ("Usage",))]
+        else:
+            # Information can block AppKit in IconServices. Visit the other panes
+            # at both sizes before making that request on this same app process.
+            other_panes = tuple(title for title in CATEGORIES if title != "Information")
+            batches = [(normal, other_panes), (compact, other_panes),
+                       (normal, ("Information",)), (compact, ("Information",))]
+        for (shape, width, height), titles in batches:
             try:
                 observe("resize", width, height)
             except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
-                failures[shape] = str(error)
+                for title in titles:
+                    failures[shape + "-" + title.lower()] = str(error)
                 traceback.print_exc()
                 continue
-            for title in ("Usage",) if anchor is not None else CATEGORIES:
+            for title in titles:
                 stem = output / (shape + "-" + title.lower())
                 try:
+                    if shape == "compact" and title == "Information":
+                        # Exercise the original Diagnostics-to-Information transition at each size.
+                        observe("select", "Diagnostics")
                     focus["panes"][stem.name] = capture_pane(title, width, height, stem)
                 except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
                     failures[stem.name] = str(error)
