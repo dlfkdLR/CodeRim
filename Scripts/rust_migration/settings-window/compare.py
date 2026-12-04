@@ -13,24 +13,7 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "ui_comparison"))
-from pixels import decode
-
-
-def comparison(size, left, right):
-    if left == right:
-        return {"changedPixels": 0, "bounds": None}
-    width, height = size
-    xmin, xmax, ymin, ymax = width, -1, height, -1
-    changed = 0
-    for pos, (a, b) in enumerate(
-        zip(memoryview(left).cast("I"), memoryview(right).cast("I"))
-    ):
-        if a != b:
-            y, x = divmod(pos, width)
-            xmin, xmax = min(xmin, x), max(xmax, x)
-            ymin, ymax = min(ymin, y), max(ymax, y)
-            changed += 1
-    return {"changedPixels": changed, "bounds": [xmin, ymin, xmax, ymax]}
+from pixels import compare_rgba, decode
 
 
 def median_channel(pixels):
@@ -84,11 +67,11 @@ def compare_pane(base, appearance, name, decoder, work):
         sha256=images,
         medianOpaqueRed=medians,
     )
-    entry["between"] = comparison(
+    entry["between"] = compare_rgba(
         size, decoded["reference"], decoded["candidate"]
     )
     for kind in ["reference", "candidate"]:
-        entry[kind + "Repeat"] = comparison(
+        entry[kind + "Repeat"] = compare_rgba(
             size, decoded[kind], decoded[kind + ".repeat"]
         )
     return entry

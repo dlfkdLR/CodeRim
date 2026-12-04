@@ -12,24 +12,42 @@ def decode(decoder, image, raw_file):
     return size, pixels
 
 
+def compare_rgba(size, left, right):
+    width, height = size
+    if width <= 0 or height <= 0:
+        raise ValueError("RGBA image dimensions must be positive")
+    stride = width * 4
+    if len(left) != stride * height or len(right) != stride * height:
+        raise ValueError("RGBA buffer length does not match the image dimensions")
+    if left == right:
+        return {"changedPixels": 0, "bounds": None}
+
+    changed = 0
+    xmin, ymin, xmax, ymax = width, height, -1, -1
+    for y in range(height):
+        start = y * stride
+        a, b = left[start:start + stride], right[start:start + stride]
+        if a == b:
+            continue
+        # Each unsigned word contains all four bytes of one pixel, including alpha.
+        first, last = width, -1
+        for x, (p, q) in enumerate(zip(memoryview(a).cast("I"), memoryview(b).cast("I"))):
+            if p != q:
+                if last == -1:
+                    first = x
+                last = x
+                changed += 1
+        xmin, xmax = min(xmin, first), max(xmax, last)
+        ymin, ymax = min(ymin, y), y
+    return {"changedPixels": changed, "bounds": [xmin, ymin, xmax, ymax]}
+
+
 def difference(decoder, first, second, raw_file):
     size, original = decode(decoder, first, raw_file)
     other_size, candidate = decode(decoder, second, raw_file)
     if size != other_size:
         raise ValueError(f"{first.name} dimensions differ: {size} and {other_size}")
-    count = 0
-    xmin, ymin = size
-    xmax = ymax = -1
-    if original != candidate:
-        for offset in range(0, len(original), 4):
-            if original[offset:offset + 4] == candidate[offset:offset + 4]:
-                continue
-            y, x = divmod(offset // 4, size[0])
-            xmin, ymin = min(xmin, x), min(ymin, y)
-            xmax, ymax = max(xmax, x), max(ymax, y)
-            count += 1
-    return {"size": size, "changedPixels": count,
-            "bounds": [xmin, ymin, xmax, ymax] if count else None}
+    return {"size": size, **compare_rgba(size, original, candidate)}
 
 
 def inside(bounds, limit):

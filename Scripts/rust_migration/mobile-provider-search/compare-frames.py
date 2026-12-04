@@ -13,7 +13,7 @@ import tempfile
 
 PIXEL_TOOLS = Path(__file__).resolve().parent.parent / "ui_comparison"
 sys.path.insert(0, str(PIXEL_TOOLS))
-from pixels import decode
+from pixels import compare_rgba, decode
 
 CAPTURES = {
     "ProviderSearchMeasurement/testSearch()": ("settled-provider-list", "settled-provider-match", "settled-no-provider"),
@@ -73,26 +73,32 @@ def compare(results, scratch):
                     captures.setdefault(state, {})[bundle.stem] = {"size": size, "sha256": digest}
 
     differences = {}
-    counts = {}
+    bounds = {}
+    compared = {}
     exact = True
     for state, frames in captures.items():
-        pairs = {}
+        differences[state], bounds[state] = {}, {}
         for a, b in combinations(names, 2):
             first, second = frames[a], frames[b]
-            key = tuple(sorted([first["sha256"], second["sha256"]]))
+            region = None
             if first["size"] != second["size"]:
                 count = None
-            elif key[0] == key[1]:
+            elif first["sha256"] == second["sha256"]:
                 count = 0
             else:
-                if key not in counts:
-                    left, right = (memoryview((scratch / digest).read_bytes()).cast("I") for digest in key)
-                    counts[key] = sum(x != y for x, y in zip(left, right))
-                count = counts[key]
+                digests = tuple(sorted((first["sha256"], second["sha256"])))
+                key = (first["size"], digests)
+                if key not in compared:
+                    left, right = ((scratch / digest).read_bytes() for digest in digests)
+                    compared[key] = compare_rgba(first["size"], left, right)
+                count = compared[key]["changedPixels"]
+                region = compared[key]["bounds"]
             exact = exact and count == 0
-            pairs[f"{a} vs {b}"] = count
-        differences[state] = pairs
-    return {"sources": sources, "captures": captures, "differentPixels": differences, "exact": exact}
+            pair = f"{a} vs {b}"
+            differences[state][pair] = count
+            bounds[state][pair] = region
+    return {"sources": sources, "captures": captures, "differentPixels": differences,
+            "differentPixelBounds": bounds, "exact": exact}
 
 
 if __name__ == "__main__":
