@@ -6,6 +6,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 import hashlib
 import json
+import os
 import plistlib
 import shutil
 import sqlite3
@@ -343,6 +344,14 @@ def prepare_appearance(source, directory, appearance):
     return bundle, receipt
 
 
+def capture_order(run_number):
+    if run_number is None:
+        return [(side, mode) for side in ("reference", "candidate") for mode in ("Dark", "Light")]
+    # Each side runs first in one appearance. Across successive runs, each opens in every position.
+    first, second = ("candidate", "reference") if int(run_number) % 2 else ("reference", "candidate")
+    return [(first, "Dark"), (second, "Dark"), (second, "Light"), (first, "Light")]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reference", type=Path)
@@ -366,8 +375,10 @@ def main():
         or hashes["candidate"] == hashes["reference"]
     ):
         raise ValueError("Expected the published executable and a distinct candidate")
-    prepared = {}
-    tested = {}
+    run_number = os.environ.get("GITHUB_RUN_NUMBER") if os.environ.get("GITHUB_ACTIONS") == "true" else None
+    order = capture_order(run_number)
+    prepared = {"reference": {}, "candidate": {}}
+    tested = {"reference": {}, "candidate": {}}
     failures = {}
     with tempfile.TemporaryDirectory(
         dir="/private/tmp", prefix="coderim-settings-window-"
@@ -377,29 +388,27 @@ def main():
         subprocess.run(
             ["swiftc", "-O", HERE / "main.swift", "-o", observer], check=True
         )
-        for kind in ["reference", "candidate"]:
-            prepared[kind] = {}
-            tested[kind] = {}
-            for appearance in ["Dark", "Light"]:
-                label = f"{kind}/{appearance}"
-                try:
-                    with tempfile.TemporaryDirectory(dir=root, prefix=f"{kind}-{appearance}-") as directory:
-                        work = Path(directory)
-                        bundle, receipt = prepare_appearance(getattr(args, kind), work, appearance)
-                        prepared[kind][appearance] = receipt
-                        capture(observer, bundle, work / "profile", out / kind / appearance, appearance, anchor)
-                        tested[kind][appearance] = receipt
-                except Exception as error:
-                    failures[label] = str(error) or type(error).__name__
-                    print(f"{label} capture failed", file=sys.stderr, flush=True)
-                    traceback.print_exc()
-                else:
-                    print(kind, appearance, flush=True)
+        for kind, appearance in order:
+            label = f"{kind}/{appearance}"
+            try:
+                with tempfile.TemporaryDirectory(dir=root, prefix=f"{kind}-{appearance}-") as directory:
+                    work = Path(directory)
+                    bundle, receipt = prepare_appearance(getattr(args, kind), work, appearance)
+                    prepared[kind][appearance] = receipt
+                    capture(observer, bundle, work / "profile", out / kind / appearance, appearance, anchor)
+                    tested[kind][appearance] = receipt
+            except Exception as error:
+                failures[label] = str(error) or type(error).__name__
+                print(f"{label} capture failed", file=sys.stderr, flush=True)
+                traceback.print_exc()
+            else:
+                print(kind, appearance, flush=True)
     (out / "capture.json").write_text(
         json.dumps(
             {
                 "sha256": hashes,
                 "captureFailures": failures,
+                "sessionOrder": [f"{kind}/{appearance}" for kind, appearance in order],
                 "preparedBundles": prepared,
                 "testedBundles": tested,
                 "categories": ["Usage"] if anchor is not None else list(CATEGORIES),
