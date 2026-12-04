@@ -1,8 +1,6 @@
 //! Fixed-layout normalization entry points take and return values by copy.
 //! Presence flags distinguish an absent measurement from any signed counter.
 #[cfg(any(target_os = "macos", test))]
-mod account_history;
-#[cfg(any(target_os = "macos", test))]
 mod activity_distribution;
 #[cfg(target_os = "macos")]
 mod activity_fields;
