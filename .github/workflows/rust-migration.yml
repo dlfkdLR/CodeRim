@@ -162,34 +162,7 @@ jobs:
       - name: Prepare the iPhone Simulator and Rust target in parallel
         id: simulator
         shell: bash
-        run: |
-          # The runner signals this shell first. Terminate only this step's two process groups.
-          set -m
-          cancel_setup() {
-            for group in $(jobs -pr); do
-              kill -TERM -- "-$group" 2>/dev/null || true
-            done
-            wait || true
-            exit "$1"
-          }
-          trap 'cancel_setup 130' INT
-          trap 'cancel_setup 143' TERM
-          (
-            device=$(xcrun simctl list devices available -j | jq -ec 'first(.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone")))')
-            phone=$(jq -er '.udid | strings | select(length == 36 and test("^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"; "i"))' <<< "$device")
-            state=$(jq -er '.state | strings | select(length > 0)' <<< "$device")
-            if [[ "$state" == Shutdown ]]; then
-              xcrun simctl boot "$phone"
-            fi
-            echo "device=$phone" >> "$GITHUB_OUTPUT"
-          ) &
-          simulator_setup=$!
-          rustup target add aarch64-apple-ios-sim &
-          toolchain_setup=$!
-          toolchain_status=0
-          wait "$toolchain_setup" || toolchain_status=$?
-          wait "$simulator_setup"
-          exit "$toolchain_status"
+        run: exec bash Scripts/rust_migration/prepare_iphone_simulator.sh aarch64-apple-ios-sim
       - name: Compare actual provider selection and search on the same iPhone Simulator
         id: search
         if: needs.apple-ui-changes.outputs.search == 'true'
@@ -255,27 +228,16 @@ jobs:
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Start the selected iPhone simulator while compiling
-        shell: python3 {0}
-        run: |
-          import json
-          import os
-          import subprocess
-
-          devices = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]))["devices"]
-          iphone = next(device for runtime, group in devices.items() if "iOS" in runtime
-                        for device in group if device["name"].startswith("iPhone"))
-          if iphone["state"] == "Shutdown":
-              subprocess.run(["xcrun", "simctl", "boot", iphone["udid"]], check=True)
-          with open(os.environ["GITHUB_ENV"], "a") as environment:
-              print("IOS_TEST_DEVICE=" + iphone["udid"], file=environment)
+      - name: Prepare the iPhone Simulator and both Rust targets in parallel
+        id: simulator
+        shell: bash
+        run: exec bash Scripts/rust_migration/prepare_iphone_simulator.sh aarch64-apple-ios-sim x86_64-apple-ios
       - name: Build the Rust iPhone simulator archives
         shell: bash
         env:
           IPHONEOS_DEPLOYMENT_TARGET: "17.2"
           CARGO_TARGET_DIR: ${{ runner.temp }}/mobile-rust
         run: |
-          rustup target add aarch64-apple-ios-sim x86_64-apple-ios
           cargo build --manifest-path Rust/Cargo.toml --locked --release --package coderim-accounting-bridge \
             --target aarch64-apple-ios-sim --target x86_64-apple-ios
           lipo -create "$CARGO_TARGET_DIR/aarch64-apple-ios-sim/release/libcoderim_accounting_bridge.a" \
@@ -283,6 +245,8 @@ jobs:
             -output "$CARGO_TARGET_DIR/libcoderim_mobile_simulator.a"
       - name: Verify iPhone wire, lifecycle and dashboard compatibility
         shell: bash
+        env:
+          IOS_TEST_DEVICE: ${{ steps.simulator.outputs.device }}
         run: |
           options=(
             -project iOS/CodeRimMobile.xcodeproj -scheme CodeRimMobile
