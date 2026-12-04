@@ -1249,7 +1249,8 @@ jobs:
     needs: macos-package-build
     if: ${{ !cancelled() }}
     strategy: *packaged-mac-desktops
-    runs-on: ${{ matrix.runner }}
+    # The missing-package check can fail on Linux before checkout.
+    runs-on: ${{ needs.macos-package-build.result == 'success' && matrix.runner || 'ubuntu-24.04' }}
     env:
       EXPECTED_MACOS_ARCH: ${{ matrix.arch }}
     timeout-minutes: 60
