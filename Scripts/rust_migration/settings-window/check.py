@@ -99,8 +99,11 @@ def capture_usage(observe, wid, width, height, stem, open_usage):
                 original_labels = labels
             elif labels != original_labels:
                 raise RuntimeError(f"Reopening Usage changed its controls before {stem.name}")
+            capture_start = time.monotonic()
             samples = stable_frames(read_usage, wid, width, height, stem)
+            frames_ready = time.monotonic()
             after = read_usage("tree")
+            tree_ready = time.monotonic()
         if after == labels:
             return {"samples": samples, "updatedAge": USAGE_CAPTURE_AGE, "clockRetries": attempt}
 
@@ -111,6 +114,14 @@ def capture_usage(observe, wid, width, height, stem, open_usage):
         for suffix in (".ax.txt", ".png", ".repeat.png"):
             frame = stem.with_suffix(suffix)
             frame.replace(rejected / frame.name)
+        try:
+            (rejected / "timing.json").write_text(json.dumps({
+                "samples": samples,
+                "stableFramesSeconds": frames_ready - capture_start,
+                "finalTreeSeconds": tree_ready - frames_ready,
+            }) + "\n")
+        except OSError as error:
+            print(f"Could not save clock timing for {stem.name}: {error}", file=sys.stderr)
         if not clock_advanced(labels, after):
             raise RuntimeError(f"Usage controls changed during capture of {stem.name}")
     raise RuntimeError(f"Updated age changed during all three captures of {stem.name}")
@@ -278,7 +289,7 @@ def digest(executable):
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
-def capture_appearance(observer, source, directory, output, appearance, anchor):
+def prepare_appearance(source, directory, appearance):
     bundle = directory / "CodeRim.app"
     subprocess.run(
         ["/bin/cp", "-cpR", source, bundle], check=True
@@ -318,8 +329,7 @@ def capture_appearance(observer, source, directory, output, appearance, anchor):
         .replace(str(executable), "<executable>")
         .splitlines(),
     }
-    capture(observer, bundle, directory / "profile", output, appearance, anchor)
-    return receipt
+    return bundle, receipt
 
 
 def main():
@@ -345,6 +355,7 @@ def main():
         or hashes["candidate"] == hashes["reference"]
     ):
         raise ValueError("Expected the published executable and a distinct candidate")
+    prepared = {}
     tested = {}
     failures = {}
     with tempfile.TemporaryDirectory(
@@ -356,14 +367,17 @@ def main():
             ["swiftc", "-O", HERE / "main.swift", "-o", observer], check=True
         )
         for kind in ["reference", "candidate"]:
+            prepared[kind] = {}
             tested[kind] = {}
             for appearance in ["Dark", "Light"]:
                 label = f"{kind}/{appearance}"
                 try:
                     with tempfile.TemporaryDirectory(dir=root, prefix=f"{kind}-{appearance}-") as directory:
-                        tested[kind][appearance] = capture_appearance(
-                            observer, getattr(args, kind), Path(directory), out / kind / appearance, appearance, anchor
-                        )
+                        work = Path(directory)
+                        bundle, receipt = prepare_appearance(getattr(args, kind), work, appearance)
+                        prepared[kind][appearance] = receipt
+                        capture(observer, bundle, work / "profile", out / kind / appearance, appearance, anchor)
+                        tested[kind][appearance] = receipt
                 except Exception as error:
                     failures[label] = str(error) or type(error).__name__
                     print(f"{label} capture failed", file=sys.stderr, flush=True)
@@ -375,6 +389,7 @@ def main():
             {
                 "sha256": hashes,
                 "captureFailures": failures,
+                "preparedBundles": prepared,
                 "testedBundles": tested,
                 "categories": ["Usage"] if anchor is not None else list(CATEGORIES),
                 "chartAnchorUTC": anchor.isoformat() if anchor is not None else None,
