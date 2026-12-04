@@ -530,6 +530,9 @@ jobs:
             arch: x86_64
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
     env:
       STORAGE_CONTROL: 0f4ddd890999b10bcaf66a90ee3503853d835dd1
     steps:
@@ -557,19 +560,54 @@ jobs:
         run: |
           python3 Scripts/rust_migration/sqlite-source-commit/check.py --arch "$(uname -m)" --archive "$STORAGE_ARCHIVE" \
             --previous "$STORAGE_CONTROL" --previous-archive "$RUNNER_TEMP/pre-storage.a" --output "$RUNNER_TEMP/import-transactions.json"
-      - name: Compare native status menu actions and rendering
+      - name: Find an earlier complete ARM64 menu capture from this run
+        id: reference
+        if: matrix.arch == 'arm64' && github.run_attempt != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          name="arm64-menu-reference-$GITHUB_RUN_ID"
+          ids=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" --jq ".artifacts[] | select(.name == \"$name\") | .id")
+          echo "id=$ids" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        if: steps.reference.outputs.id != ''
+        with:
+          artifact-ids: ${{ steps.reference.outputs.id }}
+          github-token: ${{ github.token }}
+          run-id: ${{ github.run_id }}
+          path: ${{ runner.temp }}/prior-menu
+          digest-mismatch: error
+      - name: Compare native status menu actions and rendering
+        env:
+          REFERENCE_ID: ${{ steps.reference.outputs.id }}
+        run: |
+          pair=()
+          if [[ "$(uname -m)" == arm64 ]]; then
+            if [[ -n "$REFERENCE_ID" ]]; then
+              pair=(--reference-attempt "$RUNNER_TEMP/prior-menu")
+            else
+              pair=(--save-reference "$RUNNER_TEMP/menu-reference")
+            fi
+          fi
           python3 Scripts/rust_migration/macos-status-menu/check.py --arch "$(uname -m)" --archive "$STORAGE_ARCHIVE" \
-            --output "$RUNNER_TEMP/status-menu" --capture --samples 4
+            --output "$RUNNER_TEMP/status-menu" --capture --samples 4 "${pair[@]}"
+      - name: Retain the signed probes and complete first capture
+        if: ${{ !cancelled() && matrix.arch == 'arm64' && steps.reference.outputs.id == '' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: arm64-menu-reference-${{ github.run_id }}
+          path: ${{ runner.temp }}/menu-reference/
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: ${{ !cancelled() }}
         with:
-          name: macos-${{ matrix.arch }}-storage-and-menu
+          name: macos-${{ matrix.arch }}-storage-and-menu${{ github.run_attempt != '1' && format('-attempt-{0}', github.run_attempt) || '' }}
           path: |
             ${{ runner.temp }}/source-stream.json
             ${{ runner.temp }}/import-transactions.json
             ${{ runner.temp }}/status-menu/observations.json
             ${{ runner.temp }}/status-menu/*-popup.png
+            ${{ runner.temp }}/status-menu/matched-positions.json
           if-no-files-found: error
 
   windows:

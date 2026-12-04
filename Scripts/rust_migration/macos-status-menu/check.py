@@ -209,12 +209,25 @@ def main():
     parser.add_argument("--first-popup", choices=SIDES,
                         help="choose which popup to capture first (alternates across Actions runs and retries, defaults to release locally)")
     parser.add_argument("--samples", default=0, type=int, help="number of interleaved startup and 400-update samples per executable")
+    pair = parser.add_mutually_exclusive_group()
+    pair.add_argument("--save-reference", type=Path, help="save a complete ARM64 capture for a hosted retry")
+    pair.add_argument("--reference-attempt", type=Path, help="replay the signed probes from a previous attempt")
     args = parser.parse_args()
+    if args.save_reference or args.reference_attempt:
+        if args.arch != "arm64" or not args.capture or os.environ.get("GITHUB_ACTIONS") != "true":
+            parser.error("paired attempts require a hosted ARM64 capture")
+        import paired_attempts
     if args.samples < 0:
         parser.error("--samples must be nonnegative")
     args.output.mkdir(parents=True, exist_ok=False)
-    with ThreadPoolExecutor(2) as pool:
-        binaries = dict(zip(SIDES, pool.map(lambda side: build(side, args.arch, args.archive.resolve(strict=True), args.output), SIDES)))
+    if args.reference_attempt:
+        binaries, first = paired_attempts.restore(args.reference_attempt, args.output, ROOT)
+        if args.first_popup and args.first_popup != first:
+            parser.error("--first-popup conflicts with the reference attempt")
+        args.first_popup = first
+    else:
+        with ThreadPoolExecutor(2) as pool:
+            binaries = dict(zip(SIDES, pool.map(lambda side: build(side, args.arch, args.archive.resolve(strict=True), args.output), SIDES)))
     observations = {side: {"timings": []} for side in SIDES}
     failures = []
 
@@ -247,7 +260,7 @@ def main():
                 "runId": os.environ.get("GITHUB_RUN_ID"), "attempt": attempt_number if hosted else None,
                 "machine": os.uname().machine,
                 "osBuild": subprocess.check_output(["sw_vers", "-buildVersion"], text=True).strip(),
-                "runnerImage": os.environ.get("ImageVersion"),
+                "runnerImage": os.environ.get("ImageVersion"), "requestedSamples": args.samples,
                 "executables": {side: {"path": str(binary.resolve()),
                                        "sha256": hashlib.sha256(binary.read_bytes()).hexdigest()}
                                 for side, binary in binaries.items()},
@@ -304,6 +317,13 @@ def main():
         if failures:
             observations["failures"] = failures
         (args.output / "observations.json").write_text(json.dumps(observations, indent=2) + "\n")
+    if args.reference_attempt or args.save_reference:
+        operation = paired_attempts.compare if args.reference_attempt else paired_attempts.save
+        paths = (args.reference_attempt, args.output) if args.reference_attempt else (args.output, args.save_reference)
+        attempt("paired popup captures", operation, *paths)
+        if failures:
+            observations["failures"] = failures
+            (args.output / "observations.json").write_text(json.dumps(observations, indent=2) + "\n")
     if failures:
         raise RuntimeError("\n".join(failures))
 
