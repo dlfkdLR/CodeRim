@@ -132,20 +132,11 @@ enum NotchGeometry {
         preference: DisplayPreference,
         activeScreen: Screen?
     ) -> Screen? {
-        #if CODERIM_RUST_ACCOUNTING
-        let pinned: Int?
-        if case .display(let id) = preference { pinned = screens.firstIndex { $0.displayIdentifier == id } }
-        else { pinned = nil }
-        let choice = cr_window_preferred(pinned ?? -1, activeScreen != nil, screens.count)
-        if choice == CR_WINDOW_ACTIVE { return activeScreen }
-        return choice == CR_WINDOW_NONE ? nil : screens[choice]
-        #else
         if case .display(let id) = preference,
            let selected = screens.first(where: { $0.displayIdentifier == id }) {
             return selected
         }
         return activeScreen ?? screens.first
-        #endif
     }
 
     /// Keeps a dragged offset from pushing the visible pill off the screen it

@@ -36,19 +36,6 @@ const RIGHT: u32 = 0;
 const LEFT: u32 = 1;
 const TOP: u32 = 2;
 
-#[unsafe(no_mangle)]
-pub extern "C" fn cr_window_preferred(pin: isize, has_active: bool, count: isize) -> isize {
-    if (0..count).contains(&pin) {
-        pin
-    } else if has_active {
-        -2
-    } else if count > 0 {
-        0
-    } else {
-        -1
-    }
-}
-
 fn clamp(value: f64, low: f64, high: f64) -> f64 {
     // Match Swift.min/max operand ordering for signed zero and non-finite inputs.
     if low <= high {
