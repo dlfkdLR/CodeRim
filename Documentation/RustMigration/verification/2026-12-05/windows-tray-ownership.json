@@ -1,0 +1,135 @@
+{
+  "comparedWith": "0a0418c45ddbc91001f3aa6dd416bd7d8c914354",
+  "operation": "Construct and update the seven Windows notification-area menu descriptors and the three integer fields controlling icon replacement and disposal. WinForms owns the menu, rendering, keyboard routing and shell registration. The Rust usage engine remains the first consumer of the bridge on the retained-history launch probe.",
+  "reason": "Each descriptor and transition belongs to the Windows UI. A previous full Rust library and its resolver supplied the same table and state. The existing no-change icon-handle optimization is preserved. The three historical C entry points remain available.",
+  "localRuntime": "macOS Apple Silicon with native .NET 10, background task priority, .NET SDK 10.0.401",
+  "method": "Twelve fresh processes per mode and build, with all six build orders repeated twice. Cold and after-history values measure elapsed microseconds and thread allocations for first access. Steady results come from 3,000,000 mixed requests per process. They exclude the time to draw a popup and register a shell icon.",
+  "results": {
+    "cold": {
+      "before": {
+        "commandUs": 14545.849999999999,
+        "commandBytes": 2224.0,
+        "stateUs": 524.8499999999999,
+        "stateBytes": 432.0
+      },
+      "after": {
+        "commandUs": 603.65,
+        "commandBytes": 248.0,
+        "stateUs": 144.7,
+        "stateBytes": 0.0
+      },
+      "pairedAfterLower": {
+        "commandUs": 12,
+        "commandBytes": 12,
+        "stateUs": 12,
+        "stateBytes": 12
+      }
+    },
+    "history": {
+      "before": {
+        "commandUs": 5377.450000000001,
+        "commandBytes": 1064.0,
+        "stateUs": 374.9,
+        "stateBytes": 432.0
+      },
+      "after": {
+        "commandUs": 424.75,
+        "commandBytes": 248.0,
+        "stateUs": 124.9,
+        "stateBytes": 0.0
+      },
+      "pairedAfterLower": {
+        "commandUs": 12,
+        "commandBytes": 12,
+        "stateUs": 12,
+        "stateBytes": 12
+      }
+    },
+    "steady": {
+      "before": {
+        "checksum": 2816766.0,
+        "ns": 10.840433333333333,
+        "cpuNs": 10.753333333333334,
+        "allocated": 0.0
+      },
+      "after": {
+        "checksum": 2816766.0,
+        "ns": 8.06755,
+        "cpuNs": 8.015833333333333,
+        "allocated": 0.0
+      },
+      "pairedAfterLower": {
+        "checksum": 0,
+        "ns": 12,
+        "cpuNs": 11,
+        "allocated": 0
+      }
+    }
+  },
+  "unhintedNativeTrial": {
+    "before": {
+      "ns": 11.379666666666665,
+      "cpuNs": 11.312999999999999,
+      "allocated": 0.0
+    },
+    "after": {
+      "ns": 12.83345,
+      "cpuNs": 12.777999999999999,
+      "allocated": 0.0
+    },
+    "inline": {
+      "ns": 8.206466666666667,
+      "cpuNs": 8.1445,
+      "allocated": 0.0
+    }
+  },
+  "managedBytes": {
+    "before": 236544,
+    "after": 235008
+  },
+  "correctness": {
+    "headlessStateTransitionsPerInvocation": 127616,
+    "commandDescriptors": 7,
+    "trayWorksWithoutBridgeFile": true,
+    "stateTransitionsPerLegacyAbiBuild": 56000,
+    "abiVariants": [
+      "prior tray source",
+      "candidate tray source",
+      "integrated macOS dylib"
+    ],
+    "legacyExports": [
+      "cr_windows_tray_commands",
+      "cr_windows_tray_command",
+      "cr_windows_tray_advance"
+    ],
+    "moduleUnitTests": 2,
+    "usageCoreTests": {
+      "managed": 41,
+      "rust": 59
+    },
+    "windowsTargetedCrossBuild": "The WPF application and WinForms test executable compiled with a host macOS bridge. Actual Windows execution of this change remains open."
+  },
+  "earlierHostedWindows": {
+    "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47405839796",
+    "scope": "These Windows results are from the preceding implementation. The new native owner was measured locally.",
+    "x64Artifact": 15880775871,
+    "arm64Artifact": 15878929707
+  },
+  "pending": [
+    "Time to the first rendered tray popup and CPU or power in the whole application on native Windows x64 and ARM64.",
+    "Windows 11 ARM64 Explorer registration in an interactive desktop.",
+    "Final release gates."
+  ],
+  "evidence": {
+    "evidence/final.patch": "0c0b1b80608dfc3afe7aad6401bad730ce829045bdc0590f73c5cf55aa3f3cd2",
+    "evidence/packet.json": "39b7889f6772a34faaa811caa1d5483faa0f9eb90caa8c120707b6fc73cb1f4e",
+    "final-measurements.json": "0661f7e5e47e3cadd0f99c591b3bf8688f4f65a8e1532cf237038b6799f97858",
+    "inline-comparison.json": "1202302e0649606ba9a2e15d7782abf011f32889cc34a2ff30f0d2c6d17e3009",
+    "legacy-abi.json": "cc13d5afdf8178639cc588f463555d22d9822308d45a15c42a3d239afe3c08ff",
+    "missing-bridge-tray.json": "b9bd8d87e558ba34955e74427aaefc071324bb1413d5da897bb24c76eb2a98af",
+    "project-checks.json": "f8005364661df2112504e84961d8e9cbba1ec6f788af8cf4c860b2e302567e6d",
+    "evidence/peer.json": "3d33ed7d94f397ff6567957bb4e9d978d782526d334fc0b12557ac359f790cda",
+    "evidence/gate.json": "a2788f130f25a011ad76761b5ea54a6af4f6b9686ea6c4502e52ea19e4b54bfd"
+  },
+  "formalDecision": "INCONCLUSIVE"
+}

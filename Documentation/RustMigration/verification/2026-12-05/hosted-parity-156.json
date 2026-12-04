@@ -1,0 +1,467 @@
+{
+  "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47405839796/attempts/1",
+  "head": "7e3af6a39dcdf9cabb7dc62ec2e9ae3888bc58d5",
+  "conclusion": "failure",
+  "secondsFromStartThroughLastJob": 3734,
+  "jobs": {
+    "success": 22,
+    "cancelled": 3,
+    "failure": 6
+  },
+  "failedSteps": {
+    "macos-storage-menu (macos-26, arm64)": [
+      "Compare native status menu actions and rendering"
+    ],
+    "windows (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+      "Exercise standalone session binding with CodeRim vault selection"
+    ],
+    "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+      "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+    ],
+    "macos-settings-window-x86_64": [
+      "Compare the published and packaged Settings windows on the runner desktop"
+    ],
+    "macos-15-intel-desktop": [
+      "Compare the published and packaged Settings windows"
+    ],
+    "macos-bundle-x86_64": [
+      "Observe the production update restart callback and bounded AppKit veto"
+    ]
+  },
+  "peakObservedSimultaneouslyRunning": 13,
+  "unassigned": {
+    "mobile-relay-and-device": {
+      "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47405839796/job/145296030681",
+      "secondsFromJobStartToCancellation": 2403,
+      "steps": 0,
+      "annotations": [
+        "The job was not acquired by Runner of type hosted even after multiple attempts",
+        "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.",
+        "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+      ]
+    },
+    "iphone-provider-search": {
+      "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47405839796/job/145296115876",
+      "secondsFromJobStartToCancellation": 2564,
+      "steps": 0,
+      "annotations": [
+        "The job was not acquired by Runner of type hosted even after multiple attempts",
+        "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+      ]
+    },
+    "macos-app-resources": {
+      "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47405839796/job/145321440247",
+      "secondsFromJobStartToCancellation": 1231,
+      "steps": 0,
+      "annotations": [
+        "The job was not acquired by Runner of type hosted even after multiple attempts",
+        "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+      ]
+    }
+  },
+  "universalPackage": {
+    "currentJob": "https://github.com/dlfkdLR/CodeRim/actions/runs/47405839796/job/145296030844",
+    "jobSeconds": 1791,
+    "buildSeconds": 1709,
+    "currentCacheMiss": true,
+    "previousRetryJob": "https://github.com/dlfkdLR/CodeRim/actions/runs/47394955084/job/145286036015",
+    "previousJobSeconds": 609,
+    "previousBuildSeconds": 490,
+    "previousCacheRestored": true,
+    "scope": "The earlier attempt used a prior revision and runner. These hosted timings include differences beyond the cache."
+  },
+  "packages": {
+    "zip": {
+      "bytes": 28599943,
+      "packageSha256": "26ac0150cb49d89daced27fc77a0383ad84252c98456181bfe67cefeffedb3c5"
+    },
+    "dmg": {
+      "bytes": 32194440,
+      "packageSha256": "606ab2743fffd03d833bb704001622856b1d52e105152b783ebc800880ee0a76"
+    }
+  },
+  "macInstallAndRollback": {
+    "arm64": {
+      "packageFormats": [
+        "zip",
+        "dmg"
+      ],
+      "restoredIntegrity": "ok",
+      "restoredWatermarks": [
+        133
+      ],
+      "restartCases": 6,
+      "observedRecoveryAlerts": [
+        "published",
+        "candidate"
+      ],
+      "recoveryErrorSides": [],
+      "restoreReader": "Published v2.1.41",
+      "watermarksByStage": {
+        "stable": [
+          100
+        ],
+        "upgrade": [
+          125
+        ],
+        "rollback": [
+          133
+        ],
+        "restoredAndReplayed": [
+          133
+        ]
+      }
+    },
+    "x86_64": {
+      "packageFormats": [
+        "zip",
+        "dmg"
+      ],
+      "restoredIntegrity": "ok",
+      "restoredWatermarks": [
+        133
+      ],
+      "restartCases": 6,
+      "observedRecoveryAlerts": [],
+      "recoveryErrorSides": [
+        "published",
+        "candidate"
+      ],
+      "restoreReader": "Published v2.1.41",
+      "watermarksByStage": {
+        "stable": [
+          100
+        ],
+        "upgrade": [
+          125
+        ],
+        "rollback": [
+          133
+        ],
+        "restoredAndReplayed": [
+          133
+        ]
+      }
+    }
+  },
+  "windows": {
+    "x64": {
+      "installerLifecycle": 15,
+      "publishedInstallerPhases": 6,
+      "accountHookComparisonCompleted": true,
+      "accountHookCasesRecorded": 41
+    },
+    "arm64": {
+      "installerLifecycle": 15,
+      "publishedInstallerPhases": 6,
+      "accountHookComparisonCompleted": false,
+      "accountHookCasesRecorded": 1
+    }
+  },
+  "accountHookTimeouts": [
+    {
+      "run": 151,
+      "architecture": "arm64",
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/47353576612/job/145112075798",
+      "finalPhase": [
+        "2026-12-04T14:29:26.7070322Z",
+        "process entered",
+        "0"
+      ],
+      "secondsBetweenFinalPhaseLogAndTimeout": 7.623
+    },
+    {
+      "run": 154,
+      "architecture": "x64",
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/47386205866/job/145227095503",
+      "finalPhase": [
+        "2026-12-04T17:24:52.8039542Z",
+        "vault opened",
+        "10182"
+      ],
+      "secondsBetweenFinalPhaseLogAndTimeout": 0.381
+    },
+    {
+      "run": 156,
+      "architecture": "arm64",
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/47405839796/job/145296030996",
+      "finalPhase": [
+        "2026-12-04T19:14:53.9458436Z",
+        "process entered",
+        "0"
+      ],
+      "secondsBetweenFinalPhaseLogAndTimeout": 6.928
+    }
+  ],
+  "accountHookScope": "Each failure occurred during the first reopen-A operation with its 20-second subprocess limit. The two ARM64 failures recorded entry into the probe and did not record WPF application construction. The x64 failure recorded an opened vault. The last log entry does not establish the cause of a stall.",
+  "macSettings": {
+    "arm-settings": {
+      "pairs": 24,
+      "pixelsCompared": 14139840,
+      "exactBetween": 24,
+      "totalDifferentPixels": 0,
+      "sameAccessibility": 24,
+      "exactWithinBuildRepeats": 48
+    },
+    "intel15-desktop": {
+      "pairs": 24,
+      "pixelsCompared": 14139840,
+      "exactBetween": 18,
+      "totalDifferentPixels": 6,
+      "sameAccessibility": 24,
+      "exactWithinBuildRepeats": 48
+    },
+    "intel26": {
+      "total": 20,
+      "matchedAX": 20,
+      "pixelExact": 20,
+      "allPixels": 11783200,
+      "missing": [
+        [
+          "Light",
+          "normal-information"
+        ],
+        [
+          "Light",
+          "compact-information"
+        ],
+        [
+          "Dark",
+          "normal-information"
+        ],
+        [
+          "Dark",
+          "compact-information"
+        ]
+      ]
+    },
+    "intel15CrossRun": {
+      "runs": [
+        [
+          152,
+          1
+        ],
+        [
+          153,
+          1
+        ],
+        [
+          155,
+          2
+        ],
+        [
+          156,
+          1
+        ]
+      ],
+      "panePairs": 32,
+      "changesAcrossPairs": 20,
+      "coordinates": [
+        [
+          16,
+          69
+        ],
+        [
+          35,
+          69
+        ],
+        [
+          16,
+          136
+        ],
+        [
+          35,
+          136
+        ]
+      ],
+      "lightNormalGeneral": "In all four comparisons at (35,69), release RGBA was (150,150,156,255) and candidate RGBA was (151,151,156,255). All within-process repeats of the 32 compared pane pairs matched. No tolerance was applied."
+    }
+  },
+  "menuDifferentPixels": {
+    "arm": {
+      "release-popup vs release-repeat-popup": 4,
+      "release-popup vs rust-popup": 4,
+      "release-popup vs rust-repeat-popup": 4,
+      "release-repeat-popup vs rust-popup": 0,
+      "release-repeat-popup vs rust-repeat-popup": 0,
+      "rust-popup vs rust-repeat-popup": 0
+    },
+    "intel": {
+      "release-popup vs rust-popup": 0
+    }
+  },
+  "intelAppResources": {
+    "power": "Now drawing from 'AC Power'",
+    "launchScope": "Median milliseconds to the first observation of the visible notch, five pairs. On reopen the candidate was first observed later in all five pairs. Three observation intervals were disjoint and two overlapped.",
+    "launch": {
+      "fresh_profile": {
+        "reference": 555.3162680000128,
+        "candidate": 503.75021800005015,
+        "candidateLowerPairs": 2
+      },
+      "reopened_profile": {
+        "reference": 404.814153000018,
+        "candidate": 506.1937250000028,
+        "candidateLowerPairs": 0
+      }
+    },
+    "idleScope": "Three paired 90-second samples of the main process. A zero energy increment does not measure battery runtime.",
+    "idle": {
+      "cpu_ms": {
+        "reference": 996.3914310000001,
+        "candidate": 161.5648440000001,
+        "pairedDifferences": [
+          -819.1490249999998,
+          -841.6084640000001,
+          -1851.632266
+        ],
+        "candidateLowerPairs": 3
+      },
+      "energy_nj": {
+        "reference": 0,
+        "candidate": 0,
+        "pairedDifferences": [
+          0,
+          0,
+          0
+        ],
+        "candidateLowerPairs": 0
+      },
+      "disk_read_bytes": {
+        "reference": 0,
+        "candidate": 0,
+        "pairedDifferences": [
+          0,
+          0,
+          0
+        ],
+        "candidateLowerPairs": 0
+      },
+      "disk_written_bytes": {
+        "reference": 0,
+        "candidate": 0,
+        "pairedDifferences": [
+          0,
+          0,
+          0
+        ],
+        "candidateLowerPairs": 0
+      },
+      "interrupt_wakeups": {
+        "reference": 407,
+        "candidate": 387,
+        "pairedDifferences": [
+          -27,
+          -20,
+          -20
+        ],
+        "candidateLowerPairs": 3
+      },
+      "package_idle_wakeups": {
+        "reference": 327,
+        "candidate": 299,
+        "pairedDifferences": [
+          -28,
+          -24,
+          -7
+        ],
+        "candidateLowerPairs": 3
+      },
+      "logical_writes": {
+        "reference": 0,
+        "candidate": 0,
+        "pairedDifferences": [
+          0,
+          0,
+          0
+        ],
+        "candidateLowerPairs": 0
+      },
+      "cpu_percent": {
+        "reference": 1.1055689179556265,
+        "candidate": 0.17924166182041842,
+        "pairedDifferences": [
+          -0.9085122143071347,
+          -0.9336782015008203,
+          -2.0463137153366624
+        ],
+        "candidateLowerPairs": 3
+      },
+      "resident_bytes": {
+        "reference": 50266112,
+        "candidate": 49258496,
+        "pairedDifferences": [
+          864256,
+          -1191936,
+          -1007616
+        ],
+        "candidateLowerPairs": 2
+      },
+      "footprint_bytes": {
+        "reference": 13778944,
+        "candidate": 12881920,
+        "pairedDifferences": [
+          -671744,
+          -1028096,
+          -897024
+        ],
+        "candidateLowerPairs": 3
+      },
+      "peak_footprint_bytes": {
+        "reference": 13922304,
+        "candidate": 12906496,
+        "pairedDifferences": [
+          -925696,
+          -1089536,
+          -892928
+        ],
+        "candidateLowerPairs": 3
+      }
+    },
+    "visibilityIntervals": {
+      "fresh_profile": [
+        "candidateEarlier",
+        "indeterminate",
+        "indeterminate",
+        "candidateLater",
+        "indeterminate"
+      ],
+      "reopened_profile": [
+        "indeterminate",
+        "candidateLater",
+        "candidateLater",
+        "candidateLater",
+        "indeterminate"
+      ]
+    }
+  },
+  "iphoneSimulator": {
+    "device": "iPhone 17 Pro",
+    "passed": 67,
+    "failed": 0,
+    "warnings": [
+      "Adding '_UIReparentingView' as a subview of UIHostingController.view is not supported and may result in a broken view hierarchy. Add your view above UIHostingController.view in a common superview or insert it into your SwiftUI content in a UIViewRepresentable instead.",
+      "Adding '_UIReparentingView' as a subview of UIHostingController.view is not supported and may result in a broken view hierarchy. Add your view above UIHostingController.view in a common superview or insert it into your SwiftUI content in a UIViewRepresentable instead."
+    ],
+    "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47405839796/job/145296030767",
+    "fingerprintSeconds": 3.0,
+    "compiledDependencyCacheMiss": true,
+    "compiledDependencyCacheSaved": true,
+    "unverified": "No provider-search or headless mobile-device job ran on this revision."
+  },
+  "inputs": {
+    "run.json": "10a0841103f7d1b4fffb90b6b4c8a20b79bb225aa99aecba7d3e32302b9a4097",
+    "jobs.json": "eef1da1885a487ef037c066aff636dacecdf4a1e69f4502429b3d172878a5b3b",
+    "artifacts.json": "6cf1e508434a829db795dba2cb29b229e218f42dcc03d4c3c7c12bb89b4fc66a",
+    "package-build-timings.json": "95e8ee190db9a3fe810d8ca3c16ad861545f9aa194f7b5531e97e497a54d1db9",
+    "arm-settings/comparison.json": "5dbf7c16fbd5c36910dec6af92b7fc165fb2dcd834a2bc2e890d99f658758587",
+    "intel15-desktop/comparison.json": "60f3b6e0de121d69a830e1c52ae6a9c6d3734f8c7f97f778e3a684be8a194f66",
+    "intel15-sidebar-cross-run.json": "f68ae16f75e676a15707dde24188de2d5476251e3714f916c7d8ffb9ec1aef7a",
+    "intel-settings-partial-pixels.json": "2b467245c9fe750a8437d18429112b81f106a85fefd8c182c8a359d39d8a7716",
+    "windows-hook-and-runner-history.json": "441b5ab3f4317109074023d3b2daa14049a682c992aa9bcc37cdbddbdae7b32a",
+    "actual-menu-pixels.json": "b4f7cc0b17cb2ff23d35103d72578944215cd8e4e5913afed5ca5d0c118ac749",
+    "intel-resources/idle.json": "3cc2b1a67bf7b7df88e441a9fded201236eac1c5a16259d436cd8018875b8551",
+    "intel-resources/launch.json": "e0fbf402986c94d05e2b9f088427e17bf2cebf946e5c836b3ef8479d89828f6d",
+    "mobile-summary.json": "a710ddb7f77c76249648c9a79a299b1160209bd4d61424a2dbbf5f8eb0d0e8e6"
+  }
+}
