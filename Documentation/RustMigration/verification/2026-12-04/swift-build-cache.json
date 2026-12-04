@@ -1,0 +1,59 @@
+{
+  "implementation": "814991e9",
+  "headReplayed": "56abee68a814b1abb215abd66e781960a4ac85c5",
+  "previous": "66327be76591959ae718ac80dbef3d0ef9553570",
+  "cacheIdentity": "Immutable committed package and build-recipe contents, effective job definition and workflow env/defaults. The original architecture, variant, build path, toolchain and hosted image remain part of the primary key. All four workflows jobs restore after checkout, then build and run all their existing checks.",
+  "scope": "This action itself is a cache input. The first use of the changed action needs a new cache. Historical replay on one adjacent pair describes eligibility, not a measured saving of elapsed CI time.",
+  "observedJobs145To146": [
+    {
+      "job": "macos-tests",
+      "jobUrl": "https://github.com/dlfkdLR/CodeRim/actions/runs/47309416798/job/144960642235",
+      "existingRestoreOfRun": 145,
+      "existingSaveOnRun": 146,
+      "sameCompiledInputsAndCaller": true,
+      "sameToolchainAndCachePrefix": true,
+      "sameRunnerImage": true,
+      "bytesActuallyUploaded": 1838327039,
+      "postCacheStepSeconds": 36,
+      "wouldShareExactKeyAfterNewActionIsWarm": true
+    },
+    {
+      "job": "macos-package-build",
+      "jobUrl": "https://github.com/dlfkdLR/CodeRim/actions/runs/47309416798/job/144960642335",
+      "existingRestoreOfRun": 145,
+      "existingSaveOnRun": 146,
+      "sameCompiledInputsAndCaller": true,
+      "sameToolchainAndCachePrefix": true,
+      "sameRunnerImage": false,
+      "bytesActuallyUploaded": 2097696921,
+      "postCacheStepSeconds": 28,
+      "wouldShareExactKeyAfterNewActionIsWarm": false
+    }
+  ],
+  "earlierReleases": "No adjacent release jobs from runs 134 through 145 qualified after checking each historical variant, job recipe, image and toolchain. Run 146 also changed the release image.",
+  "headlessVerification": {
+    "fourActualCallers": [
+      "rust-migration.yml/macos-tests",
+      "rust-migration.yml/macos-package-build",
+      "ci.yml/apple-tests",
+      "ci.yml/release-build"
+    ],
+    "gitPathCases": 25,
+    "nativeSwiftRebuilds": [
+      {
+        "onlyQaSourceChanged": "first",
+        "restore": "restore: 3 tracked file mtimes"
+      },
+      {
+        "changedApplicationSource": "second",
+        "restore": "restore: 2 tracked file mtimes"
+      },
+      {
+        "renamedApplicationSource": "relocated"
+      }
+    ],
+    "reviewSha256": "1fdace9295972ca064239fd19e1cc686952c919665275db308a2f8e19e6d806f",
+    "harness": "REJECT",
+    "harnessReason": "The external harness freezes CI action definitions. An independent direct review replayed the action on committed fixtures. Hosted exact-hit behaviour still needs a later same-input run."
+  }
+}
