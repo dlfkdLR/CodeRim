@@ -1,0 +1,143 @@
+{
+  "decision": "Retain the existing pooled numeric buffer. Pin it once per scan and let Rust fold each block of up to 256 events.",
+  "scope": "Aggregation over preloaded usage events using the public .NET UsageAggregation.Aggregate entry point. The host supplies calendar boundaries. The compiler-scoped fixed and array-marshalled alternatives were private experiments.",
+  "hosted": {
+    "x64": {
+      "system": "Windows-2025Server-10.0.26100-SP0",
+      "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47309416798",
+      "head": "56abee68a814b1abb215abd66e781960a4ac85c5",
+      "medianMillisecondsPer64FoldsOf8192Events": {
+        "rust": 12.5151,
+        "managed": 14.6718
+      },
+      "medianThreadAllocatedBytesPer64Folds": {
+        "rust": 15360,
+        "managed": 24576
+      },
+      "rustFasterPairs": 7,
+      "rounds": 7,
+      "artifactSha256": "faaa8ee0f7c6db4b3602d63cf36625f73583cabd1fda5806a385bd18d3eba60c"
+    },
+    "arm64": {
+      "system": "Windows-11-10.0.26200-SP0",
+      "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47309416798",
+      "head": "56abee68a814b1abb215abd66e781960a4ac85c5",
+      "medianMillisecondsPer64FoldsOf8192Events": {
+        "rust": 8.1464,
+        "managed": 11.0847
+      },
+      "medianThreadAllocatedBytesPer64Folds": {
+        "rust": 15360,
+        "managed": 24576
+      },
+      "rustFasterPairs": 7,
+      "rounds": 7,
+      "artifactSha256": "0eb005568fbb07f4c9c06bb9ffccb7ce7ba88d644b2837f4a60fae0551176666"
+    }
+  },
+  "localAlternatives": {
+    "array": {
+      "traceRows": 44,
+      "traceSha256": "8ca848381be10d53d18e96e14266c7c4356b1ac9d203343d2f598580f1845820",
+      "eightPairsPerSize": {
+        "1": {
+          "previousWallNanoseconds": 280.3,
+          "candidateWallNanoseconds": 381.2,
+          "candidateLowerWallPairs": 0,
+          "previousAllocatedBytesPerFold": 240.0,
+          "candidateAllocatedBytesPerFold": 240.0
+        },
+        "255": {
+          "previousWallNanoseconds": 4958.5,
+          "candidateWallNanoseconds": 5967.3,
+          "candidateLowerWallPairs": 0,
+          "previousAllocatedBytesPerFold": 240.0,
+          "candidateAllocatedBytesPerFold": 240.0
+        },
+        "256": {
+          "previousWallNanoseconds": 4959.4,
+          "candidateWallNanoseconds": 5972.4,
+          "candidateLowerWallPairs": 0,
+          "previousAllocatedBytesPerFold": 240.0,
+          "candidateAllocatedBytesPerFold": 240.0
+        },
+        "257": {
+          "previousWallNanoseconds": 5013.3,
+          "candidateWallNanoseconds": 6548.5,
+          "candidateLowerWallPairs": 0,
+          "previousAllocatedBytesPerFold": 240.0,
+          "candidateAllocatedBytesPerFold": 240.0
+        },
+        "8192": {
+          "previousWallNanoseconds": 151092.6,
+          "candidateWallNanoseconds": 185862.5,
+          "candidateLowerWallPairs": 0,
+          "previousAllocatedBytesPerFold": 240.0,
+          "candidateAllocatedBytesPerFold": 240.0
+        },
+        "32768": {
+          "previousWallNanoseconds": 651977.7,
+          "candidateWallNanoseconds": 768358.6,
+          "candidateLowerWallPairs": 0,
+          "previousAllocatedBytesPerFold": 240.0,
+          "candidateAllocatedBytesPerFold": 240.0
+        }
+      },
+      "fullMeasurementSha256": "283428702e741ae91d473c84d44102ffa787ef05e0d8b80a84e4d0c7abe85879",
+      "controllerDecision": "INCONCLUSIVE"
+    },
+    "fixed": {
+      "traceRows": 44,
+      "traceSha256": "8ca848381be10d53d18e96e14266c7c4356b1ac9d203343d2f598580f1845820",
+      "eightPairsPerSize": {
+        "1": {
+          "previousWallNanoseconds": 666.2,
+          "candidateWallNanoseconds": 624.4,
+          "candidateLowerWallPairs": 5,
+          "previousAllocatedBytesPerFold": 240.0,
+          "candidateAllocatedBytesPerFold": 240.0
+        },
+        "255": {
+          "previousWallNanoseconds": 12501.9,
+          "candidateWallNanoseconds": 9454.0,
+          "candidateLowerWallPairs": 5,
+          "previousAllocatedBytesPerFold": 240.0,
+          "candidateAllocatedBytesPerFold": 240.0
+        },
+        "256": {
+          "previousWallNanoseconds": 12320.9,
+          "candidateWallNanoseconds": 9844.3,
+          "candidateLowerWallPairs": 6,
+          "previousAllocatedBytesPerFold": 240.0,
+          "candidateAllocatedBytesPerFold": 240.0
+        },
+        "257": {
+          "previousWallNanoseconds": 13061.7,
+          "candidateWallNanoseconds": 12158.1,
+          "candidateLowerWallPairs": 5,
+          "previousAllocatedBytesPerFold": 240.0,
+          "candidateAllocatedBytesPerFold": 240.0
+        },
+        "8192": {
+          "previousWallNanoseconds": 386241.4,
+          "candidateWallNanoseconds": 400142.6,
+          "candidateLowerWallPairs": 3,
+          "previousAllocatedBytesPerFold": 240.0,
+          "candidateAllocatedBytesPerFold": 240.0
+        },
+        "32768": {
+          "previousWallNanoseconds": 1565034.8,
+          "candidateWallNanoseconds": 1477265.2,
+          "candidateLowerWallPairs": 5,
+          "previousAllocatedBytesPerFold": 240.0,
+          "candidateAllocatedBytesPerFold": 240.0
+        }
+      },
+      "fullMeasurementSha256": "e0733984f6fbaaca5c2905ed5e677eb10fca73b873e7f40e255731a353878480",
+      "controllerDecision": "INCONCLUSIVE"
+    }
+  },
+  "independentReviewSha256": "a82ae22352640366f79167b846605b1ce798f7b8ccfbef3d9faecffc7a757744",
+  "localMethod": "Apple Silicon .NET 10, synthetic rows, eight alternating fresh process pairs at 11 lengths. Each alternative used its own matched baseline. The published-behavior managed and both Rust callers agreed on all 44 serialized snapshots. Independent checks covered field offsets, throwing readers, pooled-buffer return, compacting GC, saturating arithmetic and original timestamp offsets.",
+  "interpretation": "Direct array marshalling took longer in all eight pairs at 255, 256, 257, 513, 1024, 8192 and 32768 rows. A single scoped fixed pin had mixed results at larger sizes. Native Windows measurements compare the existing Rust bridge with the managed implementation. The experimental callers were measured only on macOS .NET."
+}
