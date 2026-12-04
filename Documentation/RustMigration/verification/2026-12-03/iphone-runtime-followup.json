@@ -1,0 +1,300 @@
+{
+  "run": {
+    "number": 145,
+    "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/47054698064",
+    "head": "66327be76591959ae718ac80dbef3d0ef9553570",
+    "passedJobs": 23,
+    "failedJob": "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)"
+  },
+  "iphoneDashboard": {
+    "test": "MobileUITests/testDashboardFreshnessChangesAndRestartsAfterDeviceSelection()",
+    "builds": {
+      "prebuiltCompatibility": {
+        "passed": 67,
+        "skipped": 0,
+        "failed": 0,
+        "dashboardTestSeconds": 23.509499073028564,
+        "testDetailsSha256": "ea1d0d701ef23dd4e20f3bd1cfef70c9025256b27168d2b4e23afa972ae05108"
+      },
+      "defaultSource": {
+        "passed": 1,
+        "skipped": 0,
+        "failed": 0,
+        "dashboardTestSeconds": 53.301254987716675,
+        "testDetailsSha256": "be688eddcf2582edf6af0f248775b633b5b8c5dc6916e985115f9035ceff5bcd"
+      }
+    },
+    "scope": "Hosted iPhone simulator. Both builds exercised initial aging and the restart of the displayed age after a device switch. The default build reused its own Release-optimized app with the synthetic DEBUG fixture."
+  },
+  "iphoneProviderPicker": {
+    "builds": {
+      "candidate": "66327be76591959ae718ac80dbef3d0ef9553570",
+      "previous": "68adbbaede03385ca2e2953b671199ee60fbd1cd"
+    },
+    "comparators": "A preceding migration build with the Rust search bridge and the current native filter; the previous build is not the public v2.1.41 app.",
+    "device": [
+      "6F076DFB-80FD-49B9-9B76-5B3E028B2E1E"
+    ],
+    "series": [
+      {
+        "build": "1-candidate",
+        "cpuSeconds": [
+          1.282582008,
+          1.1637319050000001,
+          0.710180598,
+          0.609456513,
+          0.586907456,
+          0.5998727220000001,
+          0.579074078
+        ],
+        "elapsedSeconds": [
+          4.4401867170000004,
+          3.9691578890000003,
+          7.327539311000001,
+          9.566487688,
+          2.668689549,
+          2.1402558010000003,
+          1.826757624
+        ],
+        "cpuMedian": 0.609456513,
+        "elapsedMedian": 3.9691578890000003,
+        "testCasesPassed": 2,
+        "beforeKeyboardEventMedianSeconds": 1.5480000972747803,
+        "metricsSha256": "a68188057140962cc7533fb962c4c14481631248b9e838b919dd5ce48dd78b3f"
+      },
+      {
+        "build": "2-previous",
+        "cpuSeconds": [
+          0.6270772880000001,
+          0.5615963110000001,
+          0.5818804870000001,
+          0.638437158,
+          0.510107568,
+          0.631170605,
+          0.5582301700000001
+        ],
+        "elapsedSeconds": [
+          2.0405155930000003,
+          1.8766206760000002,
+          1.7758573130000002,
+          2.3256825240000003,
+          1.9255302730000001,
+          1.947556416,
+          1.86788948
+        ],
+        "cpuMedian": 0.5818804870000001,
+        "elapsedMedian": 1.9255302730000001,
+        "testCasesPassed": 2,
+        "beforeKeyboardEventMedianSeconds": 0.45799994468688965,
+        "metricsSha256": "2d89cf4fda1aa2d4106bc47453e659876356bf68b6d4de4f27022e29a7d911a8"
+      },
+      {
+        "build": "3-previous",
+        "cpuSeconds": [
+          0.59559511,
+          0.510283704,
+          0.54484449,
+          0.5212062270000001,
+          0.814988365,
+          0.644153296,
+          0.6697590670000001
+        ],
+        "elapsedSeconds": [
+          1.812224395,
+          1.81940042,
+          1.9102049650000001,
+          1.8688417460000002,
+          2.314407934,
+          1.9299327300000002,
+          2.009032677
+        ],
+        "cpuMedian": 0.59559511,
+        "elapsedMedian": 1.9102049650000001,
+        "testCasesPassed": 2,
+        "beforeKeyboardEventMedianSeconds": 0.44099998474121094,
+        "metricsSha256": "210caa7b63b62714d432e60b66711538a806ca98726c473c9c8679b59aeb5b73"
+      },
+      {
+        "build": "4-candidate",
+        "cpuSeconds": [
+          0.43036990700000005,
+          0.45246316700000005,
+          0.528349083,
+          0.5664109,
+          0.617152541,
+          0.686876895,
+          0.7034880450000001
+        ],
+        "elapsedSeconds": [
+          1.7837726500000002,
+          1.7977684100000002,
+          1.809460257,
+          1.923635417,
+          2.011499975,
+          1.951125425,
+          2.049905331
+        ],
+        "cpuMedian": 0.5664109,
+        "elapsedMedian": 1.923635417,
+        "testCasesPassed": 2,
+        "beforeKeyboardEventMedianSeconds": 0.437000036239624,
+        "metricsSha256": "82bb27c30bf86c35a2708012ef0cf587fc3209dda007222e9e4452c7f0163c4f"
+      }
+    ],
+    "pairing": "First candidate vs second previous, fourth candidate vs third previous.",
+    "cpuCandidateMinusPreviousSeconds": [
+      0.027576025999999976,
+      -0.029184209999999933
+    ],
+    "differentPixels": {
+      "1-candidate vs 2-previous": {
+        "settled-no-provider": 0,
+        "settled-provider-match": 394,
+        "settled-provider-list": 2025
+      },
+      "1-candidate vs 3-previous": {
+        "settled-no-provider": 0,
+        "settled-provider-match": 0,
+        "settled-provider-list": 46
+      },
+      "1-candidate vs 4-candidate": {
+        "settled-no-provider": 0,
+        "settled-provider-match": 0,
+        "settled-provider-list": 53316
+      },
+      "2-previous vs 3-previous": {
+        "settled-no-provider": 0,
+        "settled-provider-match": 394,
+        "settled-provider-list": 2071
+      },
+      "2-previous vs 4-candidate": {
+        "settled-no-provider": 0,
+        "settled-provider-match": 394,
+        "settled-provider-list": 55341
+      },
+      "3-previous vs 4-candidate": {
+        "settled-no-provider": 0,
+        "settled-provider-match": 0,
+        "settled-provider-list": 53332
+      }
+    },
+    "scope": "The first candidate run had a longer wait before keyboard synthesis. The opposite pair had a lower candidate CPU median. These timings do not attribute CPU or elapsed time to the filter alone. The stronger empty-picker assertion was added after this run."
+  },
+  "macPackage": {
+    "executables": {
+      "reference": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+      "candidate": "2db1109780c14a4e798654241e07b34d837f12394341440c739d93a3888afecf"
+    },
+    "launchMs": {
+      "fresh_profile": {
+        "reference": 315.382249999999,
+        "candidate": 296.99016700000413,
+        "pairedDifferences": [
+          -802.3669589999826,
+          37.72162499998899,
+          -14.762665999995761,
+          -89.75391599999227,
+          -46.12462500000447
+        ],
+        "candidateLowerPairs": 4
+      },
+      "reopened_profile": {
+        "reference": 256.73216699999557,
+        "candidate": 339.3196250000017,
+        "pairedDifferences": [
+          51.42445799999962,
+          88.74262499999475,
+          88.71229100000733,
+          33.23475000000542,
+          87.28729100000976
+        ],
+        "candidateLowerPairs": 0
+      }
+    },
+    "idle": {
+      "cpu_percent": {
+        "reference": 1.5307657162226802,
+        "candidate": 0.2594264796453308,
+        "pairedDifferences": [
+          -0.5608951390424886,
+          -1.2713392365773495,
+          -1.3929226205261431
+        ],
+        "candidateLowerPairs": 3
+      },
+      "resident_bytes": {
+        "reference": 88801280,
+        "candidate": 85606400,
+        "pairedDifferences": [
+          2883584,
+          -3194880,
+          -540672
+        ],
+        "candidateLowerPairs": 2
+      },
+      "footprint_bytes": {
+        "reference": 20613248,
+        "candidate": 19515392,
+        "pairedDifferences": [
+          -688256,
+          -1179776,
+          -1228928
+        ],
+        "candidateLowerPairs": 3
+      },
+      "interrupt_wakeups": {
+        "reference": 432,
+        "candidate": 387,
+        "pairedDifferences": [
+          -52,
+          -45,
+          -33
+        ],
+        "candidateLowerPairs": 3
+      },
+      "energy_nj": {
+        "reference": 0,
+        "candidate": 0,
+        "pairedDifferences": [
+          0,
+          0,
+          0
+        ],
+        "candidateLowerPairs": 0
+      }
+    },
+    "settingsMatchingPairs": 24,
+    "settingsPixels": 14139840,
+    "energyScope": "All six energy deltas were zero. The runner used AC."
+  },
+  "localRequestDigestTrial": {
+    "testedInputModelSha256": "92156a1e57878fa2a18391e1aefb6cb15cac367a7e1d6496e0489648f46b61c2",
+    "host": "Apple Silicon Mac, production Swift apply and CryptoKit/Rust digest; ActivityKit and relay effects substituted.",
+    "pairedProcesses": 8,
+    "cases": 4352,
+    "equalTraceSha256": "66e803fc9e408be3fc81d21d05da7631c79c19ac6c7bc8cbd0efefe4dc2a1b4b",
+    "activityCounts": [
+      0,
+      1,
+      3,
+      7
+    ],
+    "elapsedNsPerApplyMedians": {
+      "previous": [
+        960.5651041666666,
+        1240.2948835784314,
+        1574.9186580882351,
+        1989.2277879901962
+      ],
+      "candidate": [
+        530.8264399509803,
+        1265.3553921568628,
+        1592.716299019608,
+        2076.8727022058824
+      ]
+    },
+    "measurementSha256": "82231bb5d8e3e68aaa4542d24ddc30e080483dc0388764fe1c4cea25815b9eb0",
+    "independentReviewSha256": "858ca767b00c8a3afae1e274928581209e93d0e1caf25723f1f95297c9b29751",
+    "decision": "Retain the existing request-token digest evaluation. The lazy prototype reduced the zero-activity median but was slower in seven of eight seven-activity pairs. The observed distribution does not establish a device-wide CPU, memory or energy benefit."
+  }
+}
