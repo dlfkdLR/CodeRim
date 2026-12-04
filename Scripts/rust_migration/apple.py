@@ -160,7 +160,9 @@ def swift_bridge_flags(command, scratch):
 def compare_usage_fixtures(work, archive):
     files = ["TokenUsage", "UsageSnapshot", "CodexTokenObservation", "UsageNormalizer", "RustUsageNormalizer",
              "UsageEvent", "CodexJSONLParser", "RustCodexTokenParser"]
+    # Each fixture links a fresh module. Compile its sources together once.
     command = ["swiftc", "-target", f"{platform.machine()}-apple-macosx14.0", "-swift-version", "6",
+               "-whole-module-optimization",
                "-O", "-warnings-as-errors", "-Xlinker", "-fatal_warnings", "-package-name", "CodeRim",
                *[str(CORE / (name + ".swift")) for name in files]]
     fixtures = ROOT / "Tests/Fixtures"
