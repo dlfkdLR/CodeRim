@@ -25,11 +25,17 @@ internal static class RepairMarkContract
         {
             int count = int.Parse(args[4]);
             var rows = Enumerable.Range(0, count).Select(i => Event($"event-{i}", i * 70L, i % 11 == 0)).ToArray();
+            Console.Error.WriteLine($"repair-cost {mode} ({count} rows) seed");
             history.Merge(provider, rows);
             var samples = new List<object>();
             for (int i = 0; i < 5; i++)
             {
-                if (mode == "damaged") Sql("UPDATE events SET input=1000000, cached=-3");
+                if (mode == "damaged")
+                {
+                    Console.Error.WriteLine($"repair-cost damaged prepare {i + 1}/5");
+                    Sql("UPDATE events SET input=1000000, cached=-3");
+                }
+                Console.Error.WriteLine($"repair-cost {mode} merge {i + 1}/5");
                 var clock = Stopwatch.GetTimestamp();
                 long allocated = GC.GetAllocatedBytesForCurrentThread();
                 var result = history.Merge(provider, rows);
