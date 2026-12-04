@@ -10,6 +10,10 @@ enum AccountLimitPresentation {
     ) -> [AccountLimitWindow] {
 #if CODERIM_RUST_ACCOUNTING
         guard !windows.isEmpty else { return [] }
+        if windows.count == 1 && includesAdditional {
+            // A previously larger input can still own its full backing allocation.
+            return windows.capacity == 1 ? windows : [windows[0]]
+        }
         return windows.withUnsafeBufferPointer { original in
             withUnsafeTemporaryAllocation(of: cr_quota_menu_row.self, capacity: original.count) { rows in
                 for (index, window) in original.enumerated() {
