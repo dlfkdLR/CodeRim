@@ -1,0 +1,343 @@
+{
+  "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47394955084/attempts/1",
+  "head": "f843f4fa906f1f4211e9fda0565a662ef78f5f58",
+  "conclusion": "failure",
+  "secondsFromStartThroughLastJob": 2574,
+  "jobs": {
+    "success": 19,
+    "cancelled": 3,
+    "failure": 4,
+    "skipped": 3
+  },
+  "failedSteps": {
+    "macos-storage-menu (macos-26, arm64)": [
+      "Compare native status menu actions and rendering"
+    ],
+    "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+      "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+    ],
+    "macos-bundle-x86_64": [
+      "Require a successful universal build and offline installation"
+    ],
+    "macos-bundle": [
+      "Require a successful universal build and offline installation"
+    ]
+  },
+  "runnerNotAssigned": {
+    "macos-tests": {
+      "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47394955084/job/145257907798",
+      "seconds": 1667,
+      "steps": 0,
+      "annotations": [
+        "The job was not acquired by Runner of type hosted even after multiple attempts",
+        "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+      ]
+    },
+    "macos-package-build": {
+      "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47394955084/job/145257908279",
+      "seconds": 1668,
+      "steps": 0,
+      "annotations": [
+        "The job was not acquired by Runner of type hosted even after multiple attempts",
+        "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+      ]
+    },
+    "macos (macos-26, storage)": {
+      "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47394955084/job/145257908407",
+      "seconds": 1706,
+      "steps": 0,
+      "annotations": [
+        "The job was not acquired by Runner of type hosted even after multiple attempts",
+        "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+      ]
+    }
+  },
+  "installationPrerequisite": {
+    "macos-bundle": {
+      "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47394955084/job/145275278644",
+      "runner": [
+        "ubuntu-24.04"
+      ],
+      "queuedSeconds": 2,
+      "executionSeconds": 3,
+      "installed": false
+    },
+    "macos-bundle-x86_64": {
+      "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47394955084/job/145275278567",
+      "runner": [
+        "ubuntu-24.04"
+      ],
+      "queuedSeconds": 2,
+      "executionSeconds": 2,
+      "installed": false
+    }
+  },
+  "skippedJobs": [
+    "macos-15-intel-desktop",
+    "macos-app-resources${{ matrix.suffix }}",
+    "macos-settings-window${{ matrix.suffix }}"
+  ],
+  "macMenu": {
+    "arm64": {
+      "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47394955084/job/145257908078",
+      "strictFirstComparison": {
+        "size": [
+          231,
+          152
+        ],
+        "differentPixels": 4
+      },
+      "sevenRowsMatched": true,
+      "wholeStepSeconds154and155": [
+        42.0,
+        38.0
+      ]
+    },
+    "x86_64": {
+      "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47394955084/job/145257908605",
+      "strictFirstComparison": {
+        "size": [
+          231,
+          152
+        ],
+        "differentPixels": 0
+      },
+      "sevenRowsMatched": true,
+      "wholeStepSeconds154and155": [
+        42.0,
+        37.0
+      ]
+    }
+  },
+  "macIntelImportLedger": {
+    "publishedPreviousAndCandidate": {
+      "references": [
+        "published",
+        "previous",
+        "candidate"
+      ],
+      "scenarios": 122,
+      "rows": 2878,
+      "events": 108,
+      "evidence": 281,
+      "failedReads": 2,
+      "sha256": "b979572106cdbb94ea12dc60fcb6c9ae5838ce315ce84453d4dcfbf49a8998a3"
+    },
+    "damagedPreviousAndCandidate": {
+      "references": [
+        "previous",
+        "candidate"
+      ],
+      "scenarios": 32,
+      "rows": 192,
+      "events": 48,
+      "evidence": 24,
+      "failedReads": 0,
+      "sha256": "ce96e6f1ab5bd39a9ab0338a51c2cdc12cf8cefe351a08b5b121dbab8e26e293"
+    }
+  },
+  "windows": {
+    "x64": {
+      "installerLifecycleChecks": 15,
+      "publishedInstallerPhases": 6,
+      "sessionBindingCases": 41,
+      "actualWpfDpapi": true,
+      "renderedRingCases": 576,
+      "trayCompleted": true,
+      "shell": {
+        "public": {
+          "registered": 5,
+          "attempts": 5,
+          "rawControlAdds": 5
+        },
+        "rust": {
+          "registered": 5,
+          "attempts": 5,
+          "rawControlAdds": 5
+        }
+      }
+    },
+    "arm64": {
+      "installerLifecycleChecks": 15,
+      "publishedInstallerPhases": 6,
+      "sessionBindingCases": 41,
+      "actualWpfDpapi": true,
+      "renderedRingCases": 576,
+      "trayCompleted": false,
+      "shell": {
+        "public": {
+          "registered": 0,
+          "attempts": 5,
+          "rawControlAdds": 0
+        },
+        "rust": {
+          "registered": 0,
+          "attempts": 5,
+          "rawControlAdds": 0
+        }
+      }
+    }
+  },
+  "iPhone": {
+    "compatibility": {
+      "result": "Passed",
+      "passedTests": 67,
+      "failedTests": 0,
+      "skippedTests": 0
+    },
+    "sourceDashboard": {
+      "testIdentifier": "MobileUITests/testDashboardFreshnessChangesAndRestartsAfterDeviceSelection()",
+      "testResult": "Passed"
+    },
+    "sources": {
+      "candidate": "f843f4fa906f1f4211e9fda0565a662ef78f5f58",
+      "previous": "68adbbaede03385ca2e2953b671199ee60fbd1cd"
+    },
+    "sourceSearchJob": "success",
+    "searchPairs": {
+      "1-candidate vs 2-previous": {
+        "settled-no-provider": 394,
+        "settled-provider-match": 0,
+        "settled-provider-list": 0
+      },
+      "1-candidate vs 3-previous": {
+        "settled-no-provider": 394,
+        "settled-provider-match": 0,
+        "settled-provider-list": 53351
+      },
+      "1-candidate vs 4-candidate": {
+        "settled-no-provider": 394,
+        "settled-provider-match": 0,
+        "settled-provider-list": 53332
+      },
+      "2-previous vs 3-previous": {
+        "settled-no-provider": 0,
+        "settled-provider-match": 0,
+        "settled-provider-list": 53351
+      },
+      "2-previous vs 4-candidate": {
+        "settled-no-provider": 0,
+        "settled-provider-match": 0,
+        "settled-provider-list": 53332
+      },
+      "3-previous vs 4-candidate": {
+        "settled-no-provider": 0,
+        "settled-provider-match": 0,
+        "settled-provider-list": 208
+      }
+    },
+    "preTapDifferences": {
+      "1-candidate pre-tap / 2-previous pre-tap": 0,
+      "1-candidate pre-tap / 3-previous pre-tap": 0,
+      "1-candidate pre-tap / 4-candidate pre-tap": 0,
+      "2-previous pre-tap / 3-previous pre-tap": 0,
+      "2-previous pre-tap / 4-candidate pre-tap": 0,
+      "3-previous pre-tap / 4-candidate pre-tap": 0
+    },
+    "fullFrameSize": [
+      1206,
+      2622
+    ],
+    "searchMediansSeconds": {
+      "1-candidate": {
+        "appCPU": 0.7501567050000001,
+        "wall": 2.165143785
+      },
+      "2-previous": {
+        "appCPU": 0.6178689340000001,
+        "wall": 1.933199077
+      },
+      "3-previous": {
+        "appCPU": 0.605876352,
+        "wall": 1.9579458570000001
+      },
+      "4-candidate": {
+        "appCPU": 0.682385714,
+        "wall": 2.332322187
+      }
+    },
+    "sameBuildUnfilteredList": {
+      "1-candidate vs 4-candidate": {
+        "differentPixels": 53332,
+        "bounds": [
+          0,
+          274,
+          273,
+          553
+        ],
+        "maxChannelDelta": 10,
+        "alphaChanged": 0
+      },
+      "2-previous vs 3-previous": {
+        "differentPixels": 53351,
+        "bounds": [
+          0,
+          274,
+          273,
+          553
+        ],
+        "maxChannelDelta": 10,
+        "alphaChanged": 0
+      }
+    },
+    "runtimeWarnings": [
+      {
+        "issueType": "Runtime Warning",
+        "message": "Adding '_UIReparentingView' as a subview of UIHostingController.view is not supported and may result in a broken view hierarchy. Add your view above UIHostingController.view in a common superview or insert it into your SwiftUI content in a UIViewRepresentable instead."
+      },
+      {
+        "issueType": "Runtime Warning",
+        "message": "Adding '_UIReparentingView' as a subview of UIHostingController.view is not supported and may result in a broken view hierarchy. Add your view above UIHostingController.view in a common superview or insert it into your SwiftUI content in a UIViewRepresentable instead."
+      }
+    ]
+  },
+  "simulatorCargoCache": {
+    "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47394955084/job/145257907976",
+    "coldMiss": true,
+    "saved": true,
+    "stepSeconds": {
+      "Identify the iPhone simulator Rust build environment": 156,
+      "Restore compiled iPhone simulator dependencies": 11,
+      "Build the Rust iPhone simulator archives": 186,
+      "Post Restore compiled iPhone simulator dependencies": 4
+    },
+    "scope": "This attempt populated the dependency cache. Cross-run restore timing is unverified."
+  },
+  "localMacAboutIcon": {
+    "host": "Apple Silicon with native arm64 and Rosetta x86_64 processes",
+    "appearance": [
+      "light",
+      "dark"
+    ],
+    "rasterSizes": [
+      64,
+      128,
+      256
+    ],
+    "coldProcesses": 8,
+    "exactPixelComparisons": 48,
+    "sameProcessPhasesPerArchitecture": {
+      "arm64": 7,
+      "x86_64": 7
+    },
+    "independentEvidenceSha256": "df96fabf3537b937db98707d3da09610eb52e3dfed5468dfd198d63d0bf7f2b1",
+    "result": "The background OS image matched the first native getter in all 48 comparisons, including Finder custom icons in disposable bundles. The native getter retained its initial image after custom icons were applied, replaced and removed. A new file query followed those changes. Bundled artwork can differ even on first launch. This was a windowless probe. The pending first-frame behavior, physical Intel UI, and packaged responsiveness remain open."
+  },
+  "selectedArtifactIDs": {
+    "ios-migration-tests": 15877129107,
+    "windows-x64-tray-menu": 15876915757,
+    "iphone-dashboard-source-freshness": 15876489852,
+    "iphone-provider-search-comparison": 15876209861,
+    "windows-arm64-migration-installation": 15875990950,
+    "macos-arm64-storage-and-menu": 15875752134,
+    "windows-arm64-tray-menu": 15874456744,
+    "windows-x64-notch-outline": 15874070246,
+    "windows-x64-owned-hooks": 15873695153,
+    "macos-x86_64-import-ledger": 15873693080,
+    "windows-arm64-owned-hooks": 15873685428,
+    "windows-x64-migration-installation": 15873562301,
+    "windows-arm64-notch-outline": 15873465547,
+    "macos-x86_64-storage-and-menu": 15871139602
+  },
+  "artifactCount": 79
+}
