@@ -1,0 +1,256 @@
+{
+  "reviewedProduct": "2de44312c790b019a3a33060082dacbcf35abcfc",
+  "originalRegisterRevision": "ca0ff37ed59c579544375989ac68269d35a4fbfd",
+  "priorReconciliationRevision": "9c30008d0e61da3c9f052e50462d811cf1a32793",
+  "sourceCoverage": {
+    "originalProductionEntries": 206,
+    "currentProductionEntries": 203,
+    "originalReviewGroups": 157,
+    "testAndExperimentFilesOutsideRegister": [
+      "Experiments/Normalization/src/lib.rs",
+      "Rust/tests/normalization.rs",
+      "Rust/windows-cli/src/windows_wall_clock_tests.rs",
+      "Scripts/rust_migration/relay-request-admission/native.rs",
+      "Scripts/rust_migration/windows-owned-hooks/official.rs"
+    ],
+    "unchangedSincePriorReconciliation": 202,
+    "unchangedSinceOriginalRegister": 198,
+    "removedSinceOriginalRegister": [
+      "Rust/bridge/src/account_history.rs",
+      "Rust/bridge/src/mobile_provider_search.rs",
+      "Rust/bridge/src/settings_navigation.rs"
+    ],
+    "newProductionSources": [],
+    "changedSincePriorReconciliation": [
+      {
+        "path": "Rust/bridge/src/window_placement.rs",
+        "groups": [
+          "apple.panel_placement",
+          "apple.viewport"
+        ],
+        "beforeBlob": "9ba22d74360ce82aee3f91d4f047ba067ce736c4",
+        "afterBlob": "7b65e335341099c82a2af593bbdf8a6ba09d3681"
+      }
+    ]
+  },
+  "changedProductPaths": [
+    "Rust/bridge/include/coderim_window_placement.h",
+    "Rust/bridge/src/window_placement.rs",
+    "Sources/CodeRim/Notch/NotchRootView.swift",
+    "Sources/CodeRim/Notch/NotchViewModel.swift",
+    "Sources/CodeRim/Notch/NotchWindowController.swift",
+    "Windows/src/CodeRim.Windows/Views/ProviderRing.cs"
+  ],
+  "ownership": {
+    "macOS": "Swift owns hover state, visible-page borrowing, NSScreen reads and post-placement observation. Rust retains the batched geometry and frame projection. The development-only cursor-hover export and its C declaration were removed.",
+    "windows": "WPF owns drawing and allocates segment output only for gradient brushes. The Rust call still projects solid and gradient progress and activity geometry. Palette fallback, stroke order and the managed renderer remain available."
+  },
+  "localWindowsRing": {
+    "runtime": "macOS arm64 .NET 10 Release with tiered compilation disabled. The benchmark processes called the production managed projection and the native Rust ring export. Timing includes reading the returned frame and segment fields.",
+    "strokeBytes": 40,
+    "maximumSegments": 120,
+    "stackInitializationBytesAvoidedForSolid": 4800,
+    "allProcessPairs": 12,
+    "cost": {
+      "fixed": {
+        "cpuNs": {
+          "previous": 186.53083333333333,
+          "candidate": 53.56583333333333
+        },
+        "elapsedNs": {
+          "previous": 195.70625,
+          "candidate": 57.856625
+        },
+        "allocated": {
+          "previous": 0.0,
+          "candidate": 0.0
+        },
+        "candidateFasterOnCpu": 12,
+        "n": 1200000
+      },
+      "mixed": {
+        "cpuNs": {
+          "previous": 471.45625,
+          "candidate": 374.2
+        },
+        "elapsedNs": {
+          "previous": 492.260625,
+          "candidate": 394.56375
+        },
+        "allocated": {
+          "previous": 0.0,
+          "candidate": 0.0
+        },
+        "candidateFasterOnCpu": 10,
+        "n": 80000
+      },
+      "gradient": {
+        "cpuNs": {
+          "previous": 1160.175,
+          "candidate": 1160.3125
+        },
+        "elapsedNs": {
+          "previous": 1200.5349999999999,
+          "candidate": 1241.4343749999998
+        },
+        "allocated": {
+          "previous": 0.0,
+          "candidate": 0.0
+        },
+        "candidateFasterOnCpu": 4,
+        "n": 80000
+      }
+    },
+    "directPairs": 4224,
+    "independentPairs": 8568,
+    "independentSegments": 96936,
+    "independentAbiCases": 2975,
+    "stockFallbackPairs": 8568,
+    "wpfCrossBuild": "Release WPF application and probe compiled on macOS using Windows target references.",
+    "harnessGate": "INCONCLUSIVE",
+    "peerSha256": "ee2d5e18cb37809890c692052291f0dddb746193b4c080b3f88acd6c887a8431"
+  },
+  "nativeWindowsRing": {
+    "arm64": {
+      "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47386205866",
+      "artifact": 15866603153,
+      "reportSha256": "fd54381573a9631b741584d42f7b345162d635efc53e24e55f0784da22acdcdf",
+      "renderCases": 576,
+      "distinct": 411,
+      "frameLabelSha256": "c7466e8772ff5ec585ba563cc223524ed674692963548ba2077cea9075e98f7a",
+      "medians": {
+        "Fixed/5": {
+          "public": {
+            "ns": 157694,
+            "bytes": 12045
+          },
+          "rust": {
+            "ns": 159998,
+            "bytes": 12045
+          }
+        },
+        "Fixed/55": {
+          "public": {
+            "ns": 158100,
+            "bytes": 12060
+          },
+          "rust": {
+            "ns": 154331,
+            "bytes": 12056
+          }
+        },
+        "Fixed/100": {
+          "public": {
+            "ns": 160065,
+            "bytes": 11600
+          },
+          "rust": {
+            "ns": 151395,
+            "bytes": 11604
+          }
+        },
+        "Gradient/5": {
+          "public": {
+            "ns": 186586,
+            "bytes": 18276
+          },
+          "rust": {
+            "ns": 155008,
+            "bytes": 11796
+          }
+        },
+        "Gradient/55": {
+          "public": {
+            "ns": 441888,
+            "bytes": 88852
+          },
+          "rust": {
+            "ns": 187163,
+            "bytes": 17572
+          }
+        },
+        "Gradient/100": {
+          "public": {
+            "ns": 667396,
+            "bytes": 154308
+          },
+          "rust": {
+            "ns": 202244,
+            "bytes": 24708
+          }
+        }
+      }
+    },
+    "x64": {
+      "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47386205866",
+      "artifact": 15869122186,
+      "reportSha256": "11212549473a8fde81d4bb2f2b0f86d1a2a66d8fa61431f5c70d5006fae3c012",
+      "renderCases": 576,
+      "distinct": 411,
+      "frameLabelSha256": "c7466e8772ff5ec585ba563cc223524ed674692963548ba2077cea9075e98f7a",
+      "medians": {
+        "Fixed/5": {
+          "public": {
+            "ns": 160778,
+            "bytes": 12045
+          },
+          "rust": {
+            "ns": 155501,
+            "bytes": 12045
+          }
+        },
+        "Fixed/55": {
+          "public": {
+            "ns": 171416,
+            "bytes": 12056
+          },
+          "rust": {
+            "ns": 157094,
+            "bytes": 12056
+          }
+        },
+        "Fixed/100": {
+          "public": {
+            "ns": 162802,
+            "bytes": 11600
+          },
+          "rust": {
+            "ns": 167953,
+            "bytes": 11600
+          }
+        },
+        "Gradient/5": {
+          "public": {
+            "ns": 212509,
+            "bytes": 18272
+          },
+          "rust": {
+            "ns": 175850,
+            "bytes": 11792
+          }
+        },
+        "Gradient/55": {
+          "public": {
+            "ns": 635090,
+            "bytes": 88852
+          },
+          "rust": {
+            "ns": 215065,
+            "bytes": 17568
+          }
+        },
+        "Gradient/100": {
+          "public": {
+            "ns": 972388,
+            "bytes": 154308
+          },
+          "rust": {
+            "ns": 224229,
+            "bytes": 24704
+          }
+        }
+      }
+    }
+  },
+  "nativeScope": "Five fresh paired WPF processes per architecture compared a control built from v2.1.41 source with the migration control. Each process rendered 576 cases. The probe compared hashes of all bitmap pixel buffers and AccessibleReading strings and saved three example PNGs per build and architecture. After ten warmups, the timing loop recorded 100 RenderOpen, OnRender and dispose calls per case. Rasterization, compositor work and a complete UI refresh are outside that timing. The previous and current migrations were timed on different hosted runners."
+}
