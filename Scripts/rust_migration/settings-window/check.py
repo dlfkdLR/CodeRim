@@ -6,13 +6,14 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import plistlib
-import sqlite3
 import shutil
+import sqlite3
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import time
+import traceback
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
@@ -211,6 +212,50 @@ def digest(executable):
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
+def capture_appearance(observer, source, directory, output, appearance, anchor):
+    bundle = directory / "CodeRim.app"
+    subprocess.run(
+        ["/bin/cp", "-cpR", source, bundle], check=True
+    )
+    executable = bundle / "Contents/MacOS/CodeRim"
+    subprocess.run(
+        ["codesign", "--verify", "--deep", "--strict", bundle], check=True
+    )
+    if appearance == "Light":
+        # System-wide user preferences are never changed. On a dark host AppKit
+        # reads the per-bundle light override from a separately signed QA copy.
+        info = bundle / "Contents/Info.plist"
+        metadata = plistlib.loads(info.read_bytes())
+        metadata["NSRequiresAquaSystemAppearance"] = True
+        info.write_bytes(plistlib.dumps(metadata))
+        subprocess.run(
+            [
+                "codesign",
+                "--force",
+                "--sign",
+                "-",
+                "--preserve-metadata=identifier,entitlements",
+                bundle,
+            ],
+            check=True,
+        )
+        subprocess.run(
+            ["codesign", "--verify", "--deep", "--strict", bundle],
+            check=True,
+        )
+    receipt = {
+        "sha256": digest(executable),
+        "lightInfoOverride": appearance == "Light",
+        "uuid": subprocess.check_output(
+            ["xcrun", "dwarfdump", "--uuid", executable], text=True
+        )
+        .replace(str(executable), "<executable>")
+        .splitlines(),
+    }
+    capture(observer, bundle, directory / "profile", output, appearance, anchor)
+    return receipt
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reference", type=Path)
@@ -235,6 +280,7 @@ def main():
     ):
         raise ValueError("Expected the published executable and a distinct candidate")
     tested = {}
+    failures = {}
     with tempfile.TemporaryDirectory(
         dir="/private/tmp", prefix="coderim-settings-window-"
     ) as name:
@@ -246,60 +292,23 @@ def main():
         for kind in ["reference", "candidate"]:
             tested[kind] = {}
             for appearance in ["Dark", "Light"]:
-                bundle = root / kind / appearance / "CodeRim.app"
-                bundle.parent.mkdir(parents=True)
-                subprocess.run(
-                    ["/bin/cp", "-cpR", getattr(args, kind), bundle], check=True
-                )
-                executable = bundle / "Contents/MacOS/CodeRim"
-                subprocess.run(
-                    ["codesign", "--verify", "--deep", "--strict", bundle], check=True
-                )
-                if appearance == "Light":
-                    # System-wide user preferences are never changed. On a dark host AppKit
-                    # reads the per-bundle light override from a separately signed QA copy.
-                    info = bundle / "Contents/Info.plist"
-                    metadata = plistlib.loads(info.read_bytes())
-                    metadata["NSRequiresAquaSystemAppearance"] = True
-                    info.write_bytes(plistlib.dumps(metadata))
-                    subprocess.run(
-                        [
-                            "codesign",
-                            "--force",
-                            "--sign",
-                            "-",
-                            "--preserve-metadata=identifier,entitlements",
-                            bundle,
-                        ],
-                        check=True,
-                    )
-                    subprocess.run(
-                        ["codesign", "--verify", "--deep", "--strict", bundle],
-                        check=True,
-                    )
-                tested[kind][appearance] = {
-                    "sha256": digest(executable),
-                    "lightInfoOverride": appearance == "Light",
-                    "uuid": subprocess.check_output(
-                        ["xcrun", "dwarfdump", "--uuid", executable], text=True
-                    )
-                    .replace(str(executable), "<executable>")
-                    .splitlines(),
-                }
-                capture(
-                    observer,
-                    bundle,
-                    bundle.parent / "profile",
-                    out / kind / appearance,
-                    appearance,
-                    anchor,
-                )
-                shutil.rmtree(bundle)
-                print(kind, appearance, flush=True)
+                label = f"{kind}/{appearance}"
+                try:
+                    with tempfile.TemporaryDirectory(dir=root, prefix=f"{kind}-{appearance}-") as directory:
+                        tested[kind][appearance] = capture_appearance(
+                            observer, getattr(args, kind), Path(directory), out / kind / appearance, appearance, anchor
+                        )
+                except Exception as error:
+                    failures[label] = str(error) or type(error).__name__
+                    print(f"{label} capture failed", file=sys.stderr, flush=True)
+                    traceback.print_exc()
+                else:
+                    print(kind, appearance, flush=True)
     (out / "capture.json").write_text(
         json.dumps(
             {
                 "sha256": hashes,
+                "captureFailures": failures,
                 "testedBundles": tested,
                 "categories": ["Usage"] if anchor is not None else list(CATEGORIES),
                 "chartAnchorUTC": anchor.isoformat() if anchor is not None else None,
@@ -312,6 +321,9 @@ def main():
         )
         + "\n"
     )
+
+    if failures:
+        raise SystemExit("Incomplete Settings captures: " + ", ".join(failures))
 
 
 if __name__ == "__main__":

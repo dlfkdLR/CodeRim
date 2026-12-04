@@ -71,13 +71,17 @@ func settingsWindow() -> AXUIElement? {
     ].contains(text($0, kAXTitleAttribute))
   }
 }
-func ownedWindowID(_ title: String) -> Int? {
+func ownedLayerZeroWindows() -> [[String: Any]] {
   let options: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]
   let rows = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] ?? []
-  return rows.first {
+  return rows.filter {
     $0[kCGWindowOwnerPID as String] as? Int32 == pid && $0[kCGWindowLayer as String] as? Int == 0
-      && $0[kCGWindowName as String] as? String == title
-  }?[kCGWindowNumber as String] as? Int
+  }
+}
+func ownedWindowID(_ title: String) -> Int? {
+  let matches = ownedLayerZeroWindows().filter { $0[kCGWindowName as String] as? String == title }
+  guard matches.count == 1 else { return nil }
+  return matches[0][kCGWindowNumber as String] as? Int
 }
 guard AXIsProcessTrusted(), CGPreflightScreenCaptureAccess() else {
   fail("Per-window recording and accessibility permission required")
@@ -208,24 +212,34 @@ if command == "focus-state" || command == "capture-state" {
 } else if command == "select" {
   guard CommandLine.arguments.count == 5 else { fail("Missing sidebar selection") }
   let target = CommandLine.arguments[4]
-  var row: AXUIElement?
+  var sidebars: [AXUIElement] = []
   walk(window, maxDepth: 12) { node, _ in
-    if text(node, kAXRoleAttribute) == kAXRowRole {
-      walk(node, maxDepth: 4) { child, _ in
-        if [
-          text(child, kAXValueAttribute), text(child, kAXTitleAttribute),
-          text(child, kAXDescriptionAttribute),
-        ].contains(target) {
-          row = node
-        }
-      }
+    if text(node, kAXRoleAttribute) == kAXOutlineRole && text(node, kAXDescriptionAttribute) == "Settings sections" {
+      sidebars.append(node)
     }
   }
-  guard let row else { fail("Settings sidebar row unavailable: " + target) }
+  guard sidebars.count == 1, let sidebar = sidebars.first else {
+    fail("Expected one Settings sections outline, found " + String(sidebars.count))
+  }
+  let rows = attr(sidebar, kAXRowsAttribute) as? [AXUIElement] ?? []
+  let matches = (rows.isEmpty ? children(sidebar) : rows).filter { row in
+    guard text(row, kAXRoleAttribute) == kAXRowRole else { return false }
+    var found = false
+    walk(row, maxDepth: 4) { child, _ in
+      if [text(child, kAXValueAttribute), text(child, kAXTitleAttribute), text(child, kAXDescriptionAttribute)].contains(target) {
+        found = true
+      }
+    }
+    return found
+  }
+  guard matches.count == 1, let row = matches.first else {
+    fail("Expected one sidebar row for " + target + ", found " + String(matches.count))
+  }
   let error = AXUIElementSetAttributeValue(row, kAXSelectedAttribute as CFString, kCFBooleanTrue)
   if error != .success { fail("Cannot select " + target + " (" + String(error.rawValue) + ")") }
   for _ in 0..<60 {
-    if let window = settingsWindow(), text(window, kAXTitleAttribute) == target,
+    if let current = settingsWindow(), text(current, kAXTitleAttribute) == target,
+      windows().filter({ text($0, kAXTitleAttribute) == target }).count == 1,
       let id = ownedWindowID(target)
     {
       print(id)
@@ -233,7 +247,10 @@ if command == "focus-state" || command == "capture-state" {
     }
     Thread.sleep(forTimeInterval: 0.075)
   }
-  fail("Window did not change to " + target)
+  let selected = (attr(row, kAXSelectedAttribute) as? NSNumber)?.stringValue ?? "unavailable"
+  let ax = windows().map { text($0, kAXTitleAttribute) }
+  let visible = ownedLayerZeroWindows().map { $0[kCGWindowName as String] as? String ?? "<untitled>" }
+  fail("Window did not change to \(target); selected=\(selected), focused=\(settingsHasFocus()), AX=\(ax), WindowServer=\(visible)")
 } else {
   fail("Unknown action")
 }
