@@ -1,0 +1,142 @@
+{
+  "productCommit": "a05fd76724c9b44eab940733620da8690af72ca6",
+  "regressionTestCommit": "94c1fe9ab78ee8c45c402b80d34faa31eea258a8",
+  "releaseOracle": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "scope": "Darwin snapshot file read in the native CLI and widget. Local tests on Apple Silicon, native arm64 and Rosetta x86_64.",
+  "ownership": "Foundation supplies cached URL eligibility and the user-visible file error domain. Darwin checks the actual opened file type and bounds reads. The native byte buffer passes directly into the existing widget cache; shared Rust row matching and history rules continue to run on their existing paths.",
+  "wireLimitBytes": 1048576,
+  "maximumReadBytesIncludingSentinel": 1048577,
+  "matchingReadResultsPerArchitecture": {
+    "arm64": 498,
+    "x86_64": 498
+  },
+  "resizeAndErrorComparison": {
+    "variantComparison": "v2 is the discarded bounded reader before compacting the final buffer. v3 is the applied reader. Both use the same Rust-backed widget cache.",
+    "retainedCapacityMethod": "malloc_size of the backing allocation while the bytes stored by the cache were borrowed with withUnsafeBytes, checked at insertion and on a subsequent cache hit.",
+    "storedAllocationsBytes": {
+      "arm64": {
+        "shrink1": {
+          "v2": 1327104,
+          "logicalPayloadBytes": 310,
+          "v3": 320
+        },
+        "shrink-during-read": {
+          "v2": 1327104,
+          "logicalPayloadBytes": 246,
+          "v3": 256
+        },
+        "shrink-to-cached-limit": {
+          "v2": 1327104,
+          "logicalPayloadBytes": 131072,
+          "v3": 131072
+        },
+        "grow-in-small-window": {
+          "v2": 98304,
+          "logicalPayloadBytes": 310,
+          "v3": 320
+        },
+        "grow-after-chunk": {
+          "v2": 98304,
+          "logicalPayloadBytes": 66590,
+          "v3": 81920
+        }
+      },
+      "x86_64": {
+        "shrink1": {
+          "v2": 1343488,
+          "logicalPayloadBytes": 310,
+          "v3": 320
+        },
+        "shrink-during-read": {
+          "v2": 1343488,
+          "logicalPayloadBytes": 246,
+          "v3": 256
+        },
+        "shrink-to-cached-limit": {
+          "v2": 1343488,
+          "logicalPayloadBytes": 131072,
+          "v3": 131072
+        },
+        "grow-in-small-window": {
+          "v2": 98304,
+          "logicalPayloadBytes": 310,
+          "v3": 320
+        },
+        "grow-after-chunk": {
+          "v2": 98304,
+          "logicalPayloadBytes": 66590,
+          "v3": 98304
+        }
+      }
+    },
+    "publicReadCallsBothArchitecturesAndVersions": 168,
+    "errorCases": "Two simulated interrupted reads recovered. Simulated EIO after partial progress returned Cocoa 256 with POSIX 5 and the next read recovered. Shrink and growth used real regular files."
+  },
+  "steadyStateReadCPU": {
+    "measurement": "Median process CPU nanoseconds per read over 24 timed batches, across four fresh processes per variant per scenario. Production reader from before this change versus the applied reader. Each read includes native file IO and the persistent widget cache.",
+    "byArchitecture": {
+      "arm64": {
+        "2-0": {
+          "snapshotBytes": 1846,
+          "readsPerBatch": 450,
+          "beforeNs": 48273.0,
+          "afterNs": 49070.0,
+          "afterSlowerPairs": 15,
+          "pairs": 24
+        },
+        "70-365": {
+          "snapshotBytes": 110931,
+          "readsPerBatch": 250,
+          "beforeNs": 71652.0,
+          "afterNs": 70560.0,
+          "afterSlowerPairs": 13,
+          "pairs": 24
+        }
+      },
+      "x86_64": {
+        "2-0": {
+          "snapshotBytes": 1846,
+          "readsPerBatch": 450,
+          "beforeNs": 66775.5,
+          "afterNs": 62308.0,
+          "afterSlowerPairs": 3,
+          "pairs": 24
+        },
+        "70-365": {
+          "snapshotBytes": 110931,
+          "readsPerBatch": 250,
+          "beforeNs": 99152.0,
+          "afterNs": 116426.0,
+          "afterSlowerPairs": 22,
+          "pairs": 24
+        }
+      }
+    },
+    "fixtures": {
+      "2-0": "Two providers with no history.",
+      "70-365": "Seventy providers. Two have 365 history entries each. The other 68 have none."
+    }
+  },
+  "regressionTest": {
+    "name": "CompanionTests.testPrefetchedSnapshotURLAfterRemovalAndReplacement",
+    "type": "Selected real XCTest in an isolated debug SwiftPM package.",
+    "passedOnReleasedAndAppliedReaders": true,
+    "discardedFirstReaderFailedAssertions": 2,
+    "compared": "Cocoa file-not-found after deletion and stale oversize metadata after replacement. A fresh URL reads the complete new snapshot."
+  },
+  "limitations": [
+    "The measured cache allocation is one retained Data buffer. Application RSS, transient peak allocations and energy are separate measurements.",
+    "The interleaved CPU timings vary by workload and architecture. No general speedup was demonstrated. Native Intel GUI and real WidgetKit rendering were outside this local test."
+  ],
+  "directEvidenceSHA256": {
+    "matchingInputs": "4be40ba308179fd1ec15a0b455edfdbb12754b802f98109809d2898fddcb156c",
+    "cpu": "42160a9b50c94fbe0b179dc729f5901b3d06c99cb10bcb5d38cf3c7d9ea6bf8b",
+    "readerPeer": "e9f0451c0b220a9bc2a6343147f38c60841cd7afabd02ae702950b27a5fdee32",
+    "xctestPeer": "53f4a12963b213d6a010d714a291b823e11f0cb6f7b0fbb383ed3ab7d6822d83",
+    "xctest": "45e769f28129012d88641b039b4a417f3d3cdfb4af9eeefd4cc43e95aebef24b"
+  },
+  "developmentHarness": {
+    "reader": "INCONCLUSIVE",
+    "regressionTest": "INCONCLUSIVE"
+  }
+}
