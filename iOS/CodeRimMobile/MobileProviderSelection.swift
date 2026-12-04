@@ -90,6 +90,7 @@ struct MobileIslandProviderPicker: View {
                     }
                 }
                 ForEach(filtered) { provider in
+                    let selected = model.state.providers.first?.id == provider.id
                     Button {
                         Task { if await model.showProvider(provider.id) { dismiss() } }
                     } label: {
@@ -100,14 +101,14 @@ struct MobileIslandProviderPicker: View {
                                 .accessibilityHidden(true)
                             Text(provider.name).foregroundStyle(.primary)
                             Spacer()
-                            if model.state.providers.first?.id == provider.id {
+                            if selected {
                                 Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(.tint).accessibilityHidden(true)
                             }
                         }.frame(minHeight: 44).contentShape(Rectangle())
                     }.buttonStyle(.plain).disabled(model.busy)
                         .accessibilityLabel(provider.name)
                         .accessibilityIdentifier("show-provider-" + provider.id)
-                        .accessibilityAddTraits(model.state.providers.first?.id == provider.id ? .isSelected : [])
+                        .accessibilityAddTraits(selected ? .isSelected : [])
                 }
             } header: {
                 Text(model.state.focus?.deviceName ?? "Current computer")
