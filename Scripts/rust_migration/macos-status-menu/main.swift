@@ -64,10 +64,19 @@ if CommandLine.arguments.contains("--bench") {
       let listed = own.map { w in
         [
           "id": w[kCGWindowNumber as String] ?? 0, "bounds": w[kCGWindowBounds as String] ?? [:],
-          "layer": w[kCGWindowLayer as String] ?? 0,
+          "layer": w[kCGWindowLayer as String] ?? 0, "ownerPID": w[kCGWindowOwnerPID as String] ?? 0,
+        ] as [String: Any]
+      }
+      let screens = NSScreen.screens.map { screen in
+        [
+          "frame": NSStringFromRect(screen.frame), "scale": screen.backingScaleFactor,
+          "colorSpace": screen.colorSpace?.localizedName ?? "",
         ] as [String: Any]
       }
       emit([
+        "executable": Bundle.main.executableURL?.resolvingSymlinksInPath().path ?? "",
+        "appearance": app.effectiveAppearance.name.rawValue, "screens": screens,
+        "locale": Locale.current.identifier, "languages": Locale.preferredLanguages,
         "pid": id, "windows": listed, "role": menu.accessibilityRole()?.rawValue ?? "",
         "visibleChildren": menu.accessibilityChildren()?.count ?? -1, "rows": describe(menu),
       ])

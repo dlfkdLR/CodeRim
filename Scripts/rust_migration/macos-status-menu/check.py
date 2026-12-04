@@ -86,6 +86,16 @@ def observation(data, mode):
     if not valid:
         raise ValueError(f"Incomplete {mode} observation")
     if mode == "open":
+        screens = value.get("screens")
+        languages = value.get("languages")
+        if not (all(isinstance(value.get(key), str) and value[key] for key in ("appearance", "locale"))
+                and isinstance(languages, list) and languages and all(isinstance(v, str) and v for v in languages)
+                and isinstance(screens, list) and screens and all(
+                    isinstance(screen, dict) and all(isinstance(screen.get(key), str) and screen[key]
+                                                     for key in ("frame", "colorSpace"))
+                    and type(screen.get("scale")) in (int, float) and screen["scale"] > 0
+                    for screen in screens)):
+            raise ValueError("Incomplete menu display or locale observation")
         popup_window(value.get("windows"))
     return value
 
@@ -117,14 +127,23 @@ def capture(binary, path):
     with subprocess.Popen([binary, "--open"], stdout=subprocess.PIPE) as process:
         try:
             opened = read_open_menu(process.stdout)
+            executable = binary.resolve(strict=True)
+            reported = Path(opened["executable"])
+            if not reported.is_absolute() or not reported.samefile(executable):
+                raise ValueError("Menu observation did not belong to the requested executable")
             if opened["pid"] != process.pid:
                 raise ValueError("Menu observation did not belong to the probe process")
             window = popup_window(opened["windows"])
+            if window.get("ownerPID") != process.pid:
+                raise ValueError("Captured menu window did not belong to the launched process")
             subprocess.run(["/usr/sbin/screencapture", "-x", "-o", f"-l{window['id']}", path],
                            check=True, timeout=4)
             if process.wait(timeout=6) != 0:
                 raise RuntimeError("The captured menu probe exited unsuccessfully")
-            return {"window": window, "role": opened["role"], "visibleChildren": opened["visibleChildren"],
+            return {"pid": process.pid, "executable": str(executable),
+                    "appearance": opened["appearance"], "screens": opened["screens"],
+                    "locale": opened["locale"], "languages": opened["languages"],
+                    "window": window, "role": opened["role"], "visibleChildren": opened["visibleChildren"],
                     "rows": opened["rows"],
                     "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
         finally:
@@ -153,7 +172,7 @@ def compare_rasters(decoder, paths):
     }
 
 
-def repeat_mismatched_popups(binaries, observations, directory, decoder, attempt, first_order):
+def repeat_popups(binaries, observations, directory, decoder, attempt, first_order):
     # Compare each program with its own first capture, then compare the reversed pair.
     report = {}
     paths = []
@@ -188,7 +207,7 @@ def main():
     parser.add_argument("--output", required=True, type=Path, help="new directory for probes and observations")
     parser.add_argument("--capture", action="store_true", help="compare the live, owned popup windows (screen capture access required)")
     parser.add_argument("--first-popup", choices=SIDES,
-                        help="choose which popup to capture first (alternates on Actions, defaults to release locally)")
+                        help="choose which popup to capture first (alternates across Actions runs and retries, defaults to release locally)")
     parser.add_argument("--samples", default=0, type=int, help="number of interleaved startup and 400-update samples per executable")
     args = parser.parse_args()
     if args.samples < 0:
@@ -215,8 +234,24 @@ def main():
             failures.append("Candidate menu properties or action dispatch differed from v2.1.41")
         if args.capture:
             run_number = os.environ.get("GITHUB_RUN_NUMBER", "")
-            hosted = os.environ.get("GITHUB_ACTIONS") == "true" and run_number.isascii() and run_number.isdecimal()
-            first = args.first_popup or ("rust" if hosted and int(run_number[-1]) % 2 else "release")
+            attempt_number = os.environ.get("GITHUB_RUN_ATTEMPT", "")
+            hosted = os.environ.get("GITHUB_ACTIONS") == "true"
+            if hosted and not all(value.isascii() and value.isdecimal() and value.strip("0")
+                                  for value in (run_number, attempt_number)):
+                raise ValueError("Invalid Actions run or attempt number for popup ordering")
+            # Retrying this job gives the same commit the opposite first capture on a fresh runner.
+            rust_first = hosted and (int(run_number[-1]) + int(attempt_number[-1]) - 1) % 2
+            first = args.first_popup or ("rust" if rust_first else "release")
+            observations["captureContext"] = {
+                "head": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+                "runId": os.environ.get("GITHUB_RUN_ID"), "attempt": attempt_number if hosted else None,
+                "machine": os.uname().machine,
+                "osBuild": subprocess.check_output(["sw_vers", "-buildVersion"], text=True).strip(),
+                "runnerImage": os.environ.get("ImageVersion"),
+                "executables": {side: {"path": str(binary.resolve()),
+                                       "sha256": hashlib.sha256(binary.read_bytes()).hexdigest()}
+                                for side, binary in binaries.items()},
+            }
             order = SIDES if first == "release" else SIDES[::-1]
             observations["popupCaptureOrder"] = list(order)
             paths = []
@@ -247,10 +282,16 @@ def main():
                         observations["visual"] = visual
                         if visual["differentPixels"]:
                             failures.append("The captured popup pixels differ; inspect the two PNGs")
-                            observations["reverseCapture"] = attempt(
-                                "repeat mismatched popups", repeat_mismatched_popups,
-                                binaries, observations, args.output, decoder, attempt, order,
-                            )
+                        if visual["differentPixels"] or (hosted and args.arch == "arm64"):
+                            repeat = attempt("repeat popups in reverse order", repeat_popups,
+                                             binaries, observations, args.output, decoder, attempt, order)
+                            observations["reverseCapture"] = repeat
+                            if repeat is not None:
+                                comparisons = [repeat.get("between")] + [
+                                    repeat.get(side, {}).get("againstFirst") for side in SIDES
+                                ]
+                                if any(row is None or row["differentPixels"] != 0 for row in comparisons):
+                                    failures.append("Repeated popup frames were incomplete or their pixels differed")
         for index in range(args.samples):
             for side in (SIDES if index % 2 else reversed(SIDES)):
                 start = time.perf_counter_ns()
