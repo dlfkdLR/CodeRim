@@ -1,0 +1,507 @@
+{
+  "hosted": {
+    "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/47336541200",
+    "head": "f74b95b40914752fcb8d48be2ea61e3bc0749cd7",
+    "status": "failure",
+    "counts": {
+      "success": 23,
+      "failure": 4
+    },
+    "elapsedSeconds": 2539,
+    "failedSteps": {
+      "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+        "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+      ],
+      "macos-storage-menu (macos-26, arm64)": [
+        "Compare native status menu actions and rendering"
+      ],
+      "macos-settings-window-x86_64": [
+        "Compare the published and packaged Settings windows on the runner desktop"
+      ],
+      "macos-bundle-x86_64": [
+        "Observe the production update restart callback and bounded AppKit veto"
+      ]
+    }
+  },
+  "iPhoneCompatibility": {
+    "jobSeconds": 645,
+    "stepSeconds": {
+      "Prepare the iPhone Simulator and both Rust targets in parallel": 8,
+      "Build the Rust iPhone simulator archives": 246,
+      "Verify iPhone wire, lifecycle and dashboard compatibility": 362
+    },
+    "priorRun": {
+      "jobSeconds": 1025,
+      "prepareAndArchiveSeconds": 302
+    },
+    "simulatorTests": {
+      "totalTestCount": 67,
+      "passedTests": 67,
+      "failedTests": 0,
+      "skippedTests": 0
+    },
+    "scope": "Hosted steps include machine and job load. The observed whole-job change also includes the time spent running tests."
+  },
+  "macOS": {
+    "arm64": {
+      "host": "macOS-26.7.2-arm64-arm-64bit-Mach-O",
+      "power": "Now drawing from 'AC Power'",
+      "firstVisibleNotchMedianMs": {
+        "fresh_profile": {
+          "reference": 392.937,
+          "candidate": 419.926
+        },
+        "reopened_profile": {
+          "reference": 440.354,
+          "candidate": 397.03
+        }
+      },
+      "idleMedian": {
+        "cpu_percent": {
+          "reference": 1.93,
+          "candidate": 0.469
+        },
+        "resident_bytes": {
+          "reference": 89260032,
+          "candidate": 87326720
+        },
+        "peak_footprint_bytes": {
+          "reference": 20727936,
+          "candidate": 19662848
+        },
+        "energy_nj": {
+          "reference": 0,
+          "candidate": 0
+        },
+        "disk_read_bytes": {
+          "reference": 0,
+          "candidate": 4096
+        },
+        "disk_written_bytes": {
+          "reference": 0,
+          "candidate": 0
+        },
+        "package_idle_wakeups": {
+          "reference": 308,
+          "candidate": 283
+        }
+      },
+      "restartScenarios": {
+        "published": "passed",
+        "rust": "passed",
+        "rapid-exit": "passed",
+        "rolled-back-bundle": "passed",
+        "published-veto-through-timeout": "passed",
+        "veto-through-timeout": "passed"
+      },
+      "observedRecoveryAlerts": [
+        "candidate",
+        "published"
+      ],
+      "timedOutRecoveryAlerts": [],
+      "dataIntegrity": {
+        "stable": "ok",
+        "upgrade": "ok",
+        "rollback": "ok",
+        "restoredAndReplayed": "ok"
+      },
+      "menuPixels": {
+        "size": [
+          231,
+          152
+        ],
+        "differentPixels": 4
+      },
+      "settings": {
+        "completePairs": 24,
+        "totalPixels": 14139840,
+        "axEqualPairs": 24,
+        "wrongAppearance": [],
+        "between": 0,
+        "referenceRepeat": 0,
+        "candidateRepeat": 0
+      }
+    },
+    "x86_64": {
+      "host": "macOS-26.6.1-x86_64-i386-64bit-Mach-O",
+      "power": "Now drawing from 'AC Power'",
+      "firstVisibleNotchMedianMs": {
+        "fresh_profile": {
+          "reference": 701.564,
+          "candidate": 568.107
+        },
+        "reopened_profile": {
+          "reference": 788.09,
+          "candidate": 630.834
+        }
+      },
+      "idleMedian": {
+        "cpu_percent": {
+          "reference": 1.564,
+          "candidate": 0.244
+        },
+        "resident_bytes": {
+          "reference": 50233344,
+          "candidate": 49197056
+        },
+        "peak_footprint_bytes": {
+          "reference": 13897728,
+          "candidate": 12853248
+        },
+        "energy_nj": {
+          "reference": 0,
+          "candidate": 0
+        },
+        "disk_read_bytes": {
+          "reference": 0,
+          "candidate": 0
+        },
+        "disk_written_bytes": {
+          "reference": 0,
+          "candidate": 0
+        },
+        "package_idle_wakeups": {
+          "reference": 297,
+          "candidate": 287
+        }
+      },
+      "restartScenarios": {
+        "published": "passed",
+        "rust": "passed",
+        "rapid-exit": "passed",
+        "rolled-back-bundle": "passed",
+        "published-veto-through-timeout": "passed",
+        "veto-through-timeout": "passed"
+      },
+      "observedRecoveryAlerts": [],
+      "timedOutRecoveryAlerts": [
+        "candidate",
+        "published"
+      ],
+      "dataIntegrity": {
+        "stable": "ok",
+        "upgrade": "ok",
+        "rollback": "ok",
+        "restoredAndReplayed": "ok"
+      },
+      "menuPixels": {
+        "size": [
+          231,
+          152
+        ],
+        "differentPixels": 0
+      },
+      "settings": {
+        "completePairs": 9,
+        "expectedPairs": 24,
+        "axEqualPairs": 7,
+        "differingPixelsAcrossCompletePairs": {
+          "initialPixels": 0,
+          "publicRepeat": 0,
+          "candidateRepeat": 0
+        },
+        "failures": {
+          "candidate/Dark": [
+            "normal-usage",
+            "normal-information",
+            "compact"
+          ],
+          "candidate/Light": [
+            "normal-information",
+            "compact"
+          ],
+          "reference/Dark": [
+            "normal-information",
+            "compact"
+          ],
+          "reference/Light": [
+            "normal-information",
+            "compact"
+          ]
+        },
+        "rejectedCandidateDarkUsage": [
+          {
+            "attempt": "1",
+            "changedAX": [
+              [
+                "5|AXStaticText|||4 sec",
+                "5|AXStaticText|||5 sec"
+              ]
+            ],
+            "differentFromReference": 0,
+            "repeatIdentical": true
+          },
+          {
+            "attempt": "2",
+            "changedAX": [
+              [
+                "5|AXStaticText|||4 sec",
+                "5|AXStaticText|||5 sec"
+              ]
+            ],
+            "differentFromReference": 0,
+            "repeatIdentical": true
+          },
+          {
+            "attempt": "3",
+            "changedAX": [
+              [
+                "5|AXStaticText|||4 sec",
+                "5|AXStaticText|||5 sec"
+              ]
+            ],
+            "differentFromReference": 0,
+            "repeatIdentical": true
+          }
+        ]
+      }
+    }
+  },
+  "windowsTray": {
+    "arm64": {
+      "completed": false,
+      "successfulRegistrations": {
+        "public": 0,
+        "rust": 0
+      },
+      "attempts": {
+        "public": 5,
+        "rust": 5
+      }
+    },
+    "x64": {
+      "completed": true,
+      "successfulRegistrations": {
+        "public": 5,
+        "rust": 5
+      },
+      "attempts": {
+        "public": 5,
+        "rust": 5
+      }
+    },
+    "scope": "The x64 host ran Windows Server and the ARM64 host ran Windows 11. Each build attempted five shell registrations on each host. The physical Windows 11 desktop remains unverified."
+  },
+  "packages": {
+    "zip": 28599337,
+    "dmg": 32187461
+  },
+  "macOSMeasurementScope": "Five interleaved launches per profile and three paired 90-second idle samples per build and architecture. The machines used AC power. Zero process energy increments do not establish battery efficiency. QA packages were ad-hoc signed.",
+  "iPhoneSearch": {
+    "sourceRevisions": {
+      "candidate": "f74b95b40914752fcb8d48be2ea61e3bc0749cd7",
+      "previous": "68adbbaede03385ca2e2953b671199ee60fbd1cd"
+    },
+    "preTapPairCounts": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "settledPixelCounts": {
+      "1-candidate vs 2-previous": {
+        "settled-no-provider": 0,
+        "settled-provider-match": 394,
+        "settled-provider-list": 58
+      },
+      "1-candidate vs 3-previous": {
+        "settled-no-provider": 0,
+        "settled-provider-match": 394,
+        "settled-provider-list": 198
+      },
+      "1-candidate vs 4-candidate": {
+        "settled-no-provider": 394,
+        "settled-provider-match": 394,
+        "settled-provider-list": 0
+      },
+      "2-previous vs 3-previous": {
+        "settled-no-provider": 0,
+        "settled-provider-match": 0,
+        "settled-provider-list": 210
+      },
+      "2-previous vs 4-candidate": {
+        "settled-no-provider": 394,
+        "settled-provider-match": 0,
+        "settled-provider-list": 58
+      },
+      "3-previous vs 4-candidate": {
+        "settled-no-provider": 394,
+        "settled-provider-match": 0,
+        "settled-provider-list": 198
+      }
+    },
+    "scope": "Four runs on the same Simulator. The previous control is an earlier migration commit. All six pre-tap image pairs matched. Differences in the settled images include repeats of the same build. Physical iPhone behavior and complete visual parity remain open."
+  },
+  "localUniversalLibraryBuild": {
+    "commit": "23ae8fc135c37f366b7e6efd40efa181136294c5",
+    "method": "Two pairs of cold and immediately warm builds, serial then batched and batched then serial, on one Apple Silicon Mac with three Cargo workers. Each build produced accounting and widget archives. The two products retain separate build graphs. Each run also linked and executed a client per product and architecture. Intel clients ran under Rosetta.",
+    "measurements": [
+      {
+        "iteration": 0,
+        "side": "serial",
+        "phase": "cold",
+        "seconds": 104.224,
+        "cpuSeconds": 210.907
+      },
+      {
+        "iteration": 0,
+        "side": "serial",
+        "phase": "warm",
+        "seconds": 3.72,
+        "cpuSeconds": 0.387
+      },
+      {
+        "iteration": 1,
+        "side": "batched",
+        "phase": "cold",
+        "seconds": 96.402,
+        "cpuSeconds": 190.292
+      },
+      {
+        "iteration": 1,
+        "side": "batched",
+        "phase": "warm",
+        "seconds": 0.906,
+        "cpuSeconds": 0.567
+      },
+      {
+        "iteration": 2,
+        "side": "batched",
+        "phase": "cold",
+        "seconds": 86.282,
+        "cpuSeconds": 208.627
+      },
+      {
+        "iteration": 2,
+        "side": "batched",
+        "phase": "warm",
+        "seconds": 0.737,
+        "cpuSeconds": 0.497
+      },
+      {
+        "iteration": 3,
+        "side": "serial",
+        "phase": "cold",
+        "seconds": 98.149,
+        "cpuSeconds": 172.601
+      },
+      {
+        "iteration": 3,
+        "side": "serial",
+        "phase": "warm",
+        "seconds": 0.983,
+        "cpuSeconds": 0.729
+      }
+    ],
+    "archiveSha256": {
+      "bridge": {
+        "universal": "a3d80e03a3580fd61560c21fd76716ad098e0f4c12f5e34e48fe65ff40894c3d",
+        "arm64": "23cb9aa30b0516aceef128e5d6d88a6b87b684f0b53a68c781fa3f2bccbd189d",
+        "x86_64": "541a8f960902cc4098fa5503865a5938d938406e75d2728b76d53790ce47d702"
+      },
+      "widget": {
+        "universal": "eff09085664627fde2cdb000b470dcab3191a0e0413db900e48879946d26fa66",
+        "arm64": "1ed097e6e2c51f3eae5b0763522958343d14049b4fcf8c51815b639fe61e6576",
+        "x86_64": "ed4ab1c77dbe463c27da0937f84d374efe4776be431381e025bafff2bb9fa629"
+      }
+    },
+    "clientSha256": {
+      "bridge-arm64": "a204aa02793cbbd30f9843be8955d0ecac26e08328ef2ea6d1f3667f4070a702",
+      "bridge-x86_64": "8554f1d18c7cf7adbef191a14034f7e4f264c5749a270d3915b15f4bf086d695",
+      "widget-arm64": "7b675af46d4919b76d79ec5abe7bc2d3be2fa0b08141e3ae8832ae93e2c13190",
+      "widget-x86_64": "c737db3bc0f1b01a4e8ad19d9402c4db759573c799cf16103cdd8d5faa4bf8fd"
+    },
+    "checks": {
+      "passed": 21,
+      "overrides": 16,
+      "singleTargetModes": 3,
+      "failedCargo": 1,
+      "swiftUniversal": 1
+    },
+    "limits": "The four static slices and two universal archives were byte-identical within this experiment. The benchmark excluded Swift compilation, signing, compression and CI queues. The local build optimization follows the recorded hosted commit.",
+    "rawTimingSHA256": "95d79eedac7878f87e5a0a5b87c5823300495a7de52362b7c2077030d91f512e",
+    "reviewSHA256": "c11b799ee00cc08418e8c5994e3abd3bd2cdb295554ac214cbe4fefaad9926c5"
+  },
+  "popupRepeatAcrossRuns": {
+    "arm": {
+      "148-release vs 149-release": {
+        "count": 0,
+        "points": [],
+        "largestChannelDelta": 0
+      },
+      "148-rust vs 149-rust": {
+        "count": 0,
+        "points": [],
+        "largestChannelDelta": 0
+      },
+      "149-release vs 149-rust": {
+        "count": 4,
+        "points": [
+          [
+            230,
+            135
+          ],
+          [
+            230,
+            140
+          ],
+          [
+            226,
+            148
+          ],
+          [
+            214,
+            151
+          ]
+        ],
+        "largestChannelDelta": 2
+      },
+      "148-release vs 149-rust": {
+        "count": 4,
+        "points": [
+          [
+            230,
+            135
+          ],
+          [
+            230,
+            140
+          ],
+          [
+            226,
+            148
+          ],
+          [
+            214,
+            151
+          ]
+        ],
+        "largestChannelDelta": 2
+      }
+    },
+    "intel": {
+      "148-release vs 149-release": {
+        "count": 0,
+        "points": [],
+        "largestChannelDelta": 0
+      },
+      "148-rust vs 149-rust": {
+        "count": 0,
+        "points": [],
+        "largestChannelDelta": 0
+      },
+      "149-release vs 149-rust": {
+        "count": 0,
+        "points": [],
+        "largestChannelDelta": 0
+      },
+      "148-release vs 149-rust": {
+        "count": 0,
+        "points": [],
+        "largestChannelDelta": 0
+      }
+    }
+  }
+}
