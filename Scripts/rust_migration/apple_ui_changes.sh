@@ -4,6 +4,7 @@ set -euo pipefail
 # Use the whole push or PR range. A new branch or unavailable base exercises all comparisons.
 base=${1:-}
 settings=true
+recovery=true
 search=true
 dashboard=true
 resources=true
@@ -12,6 +13,7 @@ trap 'rm -f "$paths"' EXIT
 if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
     git diff --name-only --no-renames -z "$base" HEAD -- . > "$paths"; then
     settings=false
+    recovery=false
     search=false
     dashboard=false
     resources=false
@@ -44,6 +46,15 @@ if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
                 dashboard=true ;;
         esac
         case "$path" in
+            Sources/CodeRim/Services/UpdateService.swift|Rust/bridge/src/macos_updater.rs|Rust/bridge/src/lib.rs|\
+            Rust/bridge/include/coderim_updater.h|Rust/bridge/include/module.modulemap|Rust/bridge/Cargo.toml|\
+            Rust/cli/src/main.rs|Rust/cli/src/restart.rs|Rust/cli/build.rs|Rust/cli/build-macos.sh|Rust/cli/Cargo.toml|Rust/Cargo.toml|Rust/Cargo.lock|\
+            Config/Info.plist|Config/Release.env|Package.swift|Package.resolved|Scripts/build_release.sh|Scripts/rust_migration/apple.py|\
+            Scripts/rust_migration/restart-contract/*|Scripts/rust_migration/prepare_macos_comparison.sh|\
+            .github/workflows/rust-migration.yml|Scripts/rust_migration/apple_ui_changes.sh)
+                recovery=true ;;
+        esac
+        case "$path" in
             Rust/bridge/src/mobile*.rs)
                 dashboard=true ;;
         esac
@@ -59,3 +70,4 @@ if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
     done < "$paths"
 fi
 printf 'settings=%s\nsearch=%s\ndashboard=%s\nresources=%s\n' "$settings" "$search" "$dashboard" "$resources"
+printf 'recovery=%s\n' "$recovery"

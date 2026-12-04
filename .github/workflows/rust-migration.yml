@@ -36,6 +36,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       settings: ${{ steps.changes.outputs.settings }}
+      recovery: ${{ steps.changes.outputs.recovery }}
       search: ${{ steps.changes.outputs.search }}
       dashboard: ${{ steps.changes.outputs.dashboard }}
       resources: ${{ steps.changes.outputs.resources }}
@@ -78,37 +79,62 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: bash Scripts/rust_migration/prepare_macos_comparison.sh "$RUNNER_TEMP/settings"
       - name: Compare the published and packaged Settings windows on the runner desktop
-        run: |
-          # AppKit uses the desktop appearance for the unmodified Dark bundles.
-          # The Light bundles have an explicit per-bundle Aqua preference.
-          appearance='tell application "System Events" to tell appearance preferences'
-          dark_mode() { osascript -e "$appearance to get dark mode"; }
-          restore_appearance() {
-            local status=$?
-            if ! osascript -e "$appearance to set dark mode to false" || [[ "$(dark_mode)" != false ]]; then
-              echo "Failed to restore the runner desktop appearance" >&2
-              if (( status == 0 )); then status=1; fi
-            fi
-            exit "$status"
-          }
-          original_dark=$(dark_mode)
-          case "$original_dark" in
-            false)
-              trap restore_appearance EXIT
-              osascript -e "$appearance to set dark mode to true"
-              ;;
-            true) ;;
-            *) echo "Unable to determine the runner desktop appearance" >&2; exit 1 ;;
-          esac
-          test "$(dark_mode)" = true
-          python3 Scripts/rust_migration/settings-window/check.py "$RUNNER_TEMP/settings/reference/CodeRim.app" "$RUNNER_TEMP/settings/candidate/CodeRim.app" "$RUNNER_TEMP/settings/captures"
-          python3 Scripts/rust_migration/settings-window/compare.py "$RUNNER_TEMP/settings/captures"
+        run: bash Scripts/rust_migration/settings-window/hosted.sh "$RUNNER_TEMP/settings"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: ${{ !cancelled() }}
         with:
           name: macos-settings-window-comparison${{ matrix.suffix }}
           path: ${{ runner.temp }}/settings/captures
           if-no-files-found: warn
+          retention-days: 3
+
+  macos-15-intel-desktop:
+    # The macOS 26 Intel runner has blocked in IconServices during both of these comparisons.
+    needs: [apple-ui-changes, macos-package-build]
+    if: needs.apple-ui-changes.outputs.settings == 'true' || needs.apple-ui-changes.outputs.recovery == 'true'
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: read
+    env:
+      EXPECTED_MACOS_ARCH: x86_64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify the Intel desktop and fetch the required comparison packages
+        id: packages
+        timeout-minutes: 4
+        env:
+          SETTINGS: ${{ needs.apple-ui-changes.outputs.settings }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(sw_vers -productVersion | cut -d. -f1)" = 15
+          packages=candidate
+          if [[ "$SETTINGS" == true ]]; then packages=both; fi
+          bash Scripts/rust_migration/prepare_macos_comparison.sh "$RUNNER_TEMP/settings" "$packages"
+      - name: Compare the published and packaged Settings windows
+        if: needs.apple-ui-changes.outputs.settings == 'true'
+        timeout-minutes: 13
+        run: bash Scripts/rust_migration/settings-window/hosted.sh "$RUNNER_TEMP/settings"
+      - name: Compare recovery alerts and bounded restart callbacks
+        if: ${{ !cancelled() && steps.packages.outcome == 'success' && needs.apple-ui-changes.outputs.recovery == 'true' }}
+        timeout-minutes: 10
+        run: |
+          git fetch --no-tags --depth=1 origin 14c332b30fd35cd266b40a4f9384b4b065b63707
+          directory="$RUNNER_TEMP/settings"
+          app="$directory/candidate/CodeRim.app"
+          mkdir -p "$directory/captures"
+          python3 Scripts/rust_migration/restart-contract/check.py --frameworks "$app/Contents/Frameworks" \
+            --helper "$app/Contents/Helpers/CodeRimRestart" --arch x86_64 --veto-timeout \
+            --output "$directory/captures/intel15-restart.json"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() && steps.packages.outcome == 'success' }}
+        with:
+          name: macos-15-intel-desktop-comparison
+          path: ${{ runner.temp }}/settings/captures
+          if-no-files-found: error
           retention-days: 3
 
   macos-app-resources:
