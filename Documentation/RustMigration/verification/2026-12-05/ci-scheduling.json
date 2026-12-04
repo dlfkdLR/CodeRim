@@ -1,0 +1,130 @@
+{
+  "windowsStepDependencies": {
+    "commit": "d33c507d",
+    "trigger": "Run 151 stopped independent Windows ARM64 checks after the synthetic owned account producer exceeded its original 20-second timeout.",
+    "behavior": "Each check requires its actual native bridge, published source checkout or historical library. The 13 comparison-artifact publishers observe the outcome of their producing step. The existing failure-only collector retains product test logs. Failures retain their job verdict and cancellation stops later work.",
+    "validation": "The expanded workflow preserved 16 other jobs and the existing command bodies of 36 Windows steps. The reviewer modeled every cancellation boundary and injected executable step failures across the new 38-step Windows job.",
+    "cost": "The additional evidence after this particular early failure would have occupied about 8.0 to 8.5 minutes using durations from three earlier ARM64 runs. Successful-job duration was not measured with this routing change.",
+    "evidence": {
+      "final-packet.json": "3a354ed4bf90578403e6d676947bf2823f711ae709a92bc2c80247bcba4fa9ee",
+      "peer.json": "0c10c915aef81616a3a440e3615b494071702abd9cb3fad45828f9a71d747c00",
+      "gate.json": "6bc30fdfced2bb3cf67ef2beb06b4b2c521455d8849ce26ee8a32af7ec1f8141"
+    }
+  },
+  "macStorageSchedule": {
+    "commit": "d88ec48a",
+    "drivers": [
+      "storage-identity-contract",
+      "macos-session-groups",
+      "import-selection",
+      "session-completion",
+      "source-fingerprint"
+    ],
+    "maxWorkers": 2,
+    "scope": "Storage identity compares the current Swift and Rust paths. The other four drivers compare with fixed public sources. All five use synthetic inputs. No timed product comparison, SQLite contention or watcher runs concurrently with these five drivers.",
+    "commandCoverage": {
+      "usage": 30,
+      "storage": 28
+    },
+    "failureInjection": "The worker limit was observed at two. Five parallel and three serial failure injections propagated their nonzero exit and joined started children.",
+    "measurement": "Four Apple Silicon runs in serial, parallel, parallel, serial order under background priority. Each run executed all five actual drivers. CPU is aggregate user and system CPU consumed by their child processes. Each driver produced identical summaries on all four runs.",
+    "samples": [
+      {
+        "mode": "serial",
+        "wall": 88.515,
+        "cpu": 61.624
+      },
+      {
+        "mode": "parallel",
+        "wall": 52.644,
+        "cpu": 95.449
+      },
+      {
+        "mode": "parallel",
+        "wall": 61.74,
+        "cpu": 95.032
+      },
+      {
+        "mode": "serial",
+        "wall": 102.38,
+        "cpu": 86.205
+      }
+    ],
+    "meanWallSeconds": {
+      "serial": 95.448,
+      "parallel": 57.192
+    },
+    "meanCpuSeconds": {
+      "serial": 73.915,
+      "parallel": 95.241
+    },
+    "nativeIntelHostedTime": "Unmeasured for the scheduling change in run 151.",
+    "evidence": {
+      "real-schedule.json": "7a67e3bd44b41598b3b44f71db828369903edb306030c4efcc35c084f322a70b",
+      "graph-results.json": "36a02eb816531f43ca2d7185edfe2f771bca0f24af6201bd2c64078b1e4603d1",
+      "peer.json": "93a3bc0fe8608e9258d4f837cfa0d5b0ccebd86def80c9bf0716764748761168",
+      "gate.json": "80a84a00e2d283be2d6cd07eb4b46bad89b28b2b1fe8de5356b1d085a2890da2"
+    },
+    "hostedIntelStorageBeforeChangeSeconds": {
+      "148": 725,
+      "149": 681,
+      "150": 1951,
+      "151": 833
+    },
+    "completeLocalRun": {
+      "command": "python3 Scripts/rust_migration/apple.py check --suite storage --parallel-storage",
+      "system": "Apple Silicon macOS, background priority",
+      "exitCode": 0,
+      "driverCommands": 28,
+      "logSha256": "5e122447b341e1406363d22c2ffbe6c0088ac6364e83b63299ec7dde44b140a6",
+      "buildNote": "An initial local archive used the Homebrew macOS 26 standard library and failed the macOS 14 linker check. The full run used the compatible Rust toolchain. It reported a missing libLLVM.dylib while stripping debug info and completed the fixture comparisons. This run supplies no package-size measurement."
+    }
+  },
+  "windowsQuotaBuildExperiment": {
+    "decision": "Keep the fresh public and candidate builds for each provider. The intermediate-directory reuse trial increased the end-to-end sum on this host.",
+    "scope": "One macOS .NET run per provider and mode, with opposite mode order on alternating providers. Each mode compared 853 synthetic cases per build, exercised the previous library, and retained seven timing pairs per provider.",
+    "cases": {
+      "venice": 103,
+      "synthetic": 106,
+      "crof": 203,
+      "clinepass": 195,
+      "clawrouter": 246
+    },
+    "wallSeconds": {
+      "fresh": 322.103,
+      "reuse": 325.096
+    },
+    "buildSeconds": {
+      "fresh": 104.862,
+      "reuse": 98.81
+    },
+    "laterFourWallSeconds": {
+      "fresh": 245.701,
+      "reuse": 267.207
+    },
+    "result": "All candidate output digests matched across both modes. Under the existing memory-pressure rules, some released and mixed observations differed. Native Windows CI speed was not tested for this discarded experiment.",
+    "evidence": {
+      "timings.json": "3f15cd4e4b7f99257b01273a0acce81ec0a404c6582319ac93efc5719fafb262",
+      "peer.json": "dc7db8586687b2d2abfa18829e23c7580113501b42b8abdc4dd5ab2e1d20d318",
+      "gate.json": "d81b74d5d56cd99dc309794b6bcb7700d899a027b88d29b11eb6e7b2ae7f991b"
+    }
+  },
+  "windowsFailureDiagnostics": {
+    "commit": "ac538bb9",
+    "observations": "The C# producer now reports completion of WPF Application construction and dispatch registration. Identical-input label failures report counts, ordered payload hashes and measured lookup durations.",
+    "verification": "The producer cross-built, both real released and candidate analytics projects linked, and synthetic same, cancellation, empty, changed-order and changed-value cases exercised diagnostic output. Native WPF execution for these markers requires a subsequent hosted run.",
+    "evidence": {
+      "verified.json": "2f40a1372aeb5533acd872e379eec72971072526b8d24d66919593f6f53d7ec1",
+      "peer.json": "4e26f3507b58a3a2a48e259538c4786fde0f52d3a487fe10db7abbecd7dd9ab1",
+      "gate.json": "ce0e57665d1d13abab50ef489324e171ca593d55f6905e2c1e0c7e52a3ea60d3"
+    }
+  },
+  "controller": "The generic development harness rejected workflow edits as frozen verification inputs. C# diagnostic edits were inconclusive because its repository test adapter is unavailable. Independent tests and native hosted results are recorded separately.",
+  "settingsCaptureReceipts": {
+    "commit": "1441a26c",
+    "behavior": "Preparation records the executable hash and UUIDs after signature verification, including a light-appearance copy when used. The completed-bundle record still requires all its panes to finish. Rejected Usage captures retain both trees, both images and, when writable, frame and final-tree durations.",
+    "verification": "Signed synthetic bundles and archived UI data verified receipt handling after preparation and capture failures. A simulated timing-file write error preserved the comparison and retry outcome.",
+    "controller": "INCONCLUSIVE",
+    "peerSha256": "46d736a2be368d64ca9970848c1704fe58764fe2f0501d4c5348bc5a68fedda5"
+  }
+}

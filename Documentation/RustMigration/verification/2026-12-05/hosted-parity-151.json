@@ -1,0 +1,435 @@
+{
+  "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47353576612",
+  "head": "aaa7434d571cb2125ca313f45aa745b9553e48a8",
+  "conclusion": "failure",
+  "elapsedSeconds": 3080,
+  "jobs": {
+    "success": 18,
+    "failure": 7,
+    "cancelled": 3
+  },
+  "failed": {
+    "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+      "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+    ],
+    "windows (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+      "Exercise standalone session binding with CodeRim vault selection",
+      "Run actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+      "Run actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a"
+    ],
+    "windows-desktop (windows-2025, x86_64-pc-windows-msvc, x64)": [
+      "Compare dashboard session and project name lookups on native Windows"
+    ],
+    "macos-storage-menu (macos-26, arm64)": [
+      "Compare native status menu actions and rendering"
+    ],
+    "macos-15-intel-desktop": [
+      "Compare the published and packaged Settings windows"
+    ],
+    "macos-bundle-x86_64": [
+      "Observe the production update restart callback and bounded AppKit veto"
+    ],
+    "macos-settings-window-x86_64": [
+      "Compare the published and packaged Settings windows on the runner desktop"
+    ]
+  },
+  "unassigned": {
+    "macos (macos-26, storage)": [
+      "The job was not acquired by Runner of type hosted even after multiple attempts",
+      "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+    ],
+    "iphone-provider-search": [
+      "The job was not acquired by Runner of type hosted even after multiple attempts",
+      "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+    ],
+    "macos-settings-window": [
+      "The job was not acquired by Runner of type hosted even after multiple attempts",
+      "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+    ]
+  },
+  "macPackage": {
+    "buildSeconds": 594,
+    "offlineInstallSeconds": 36,
+    "packageBytes": {
+      "zip": 28598162,
+      "dmg": 32186115
+    }
+  },
+  "macPackages": {
+    "arm": {
+      "restarts": 6,
+      "recoveryAlerts": [
+        "published",
+        "candidate"
+      ],
+      "recoveryErrors": [],
+      "rollback": {
+        "stable": "ok",
+        "upgrade": "ok",
+        "rollback": "ok",
+        "restoredAndReplayed": "ok"
+      }
+    },
+    "intel": {
+      "restarts": 6,
+      "recoveryAlerts": [
+        "candidate"
+      ],
+      "recoveryErrors": [
+        "published"
+      ],
+      "rollback": {
+        "stable": "ok",
+        "upgrade": "ok",
+        "rollback": "ok",
+        "restoredAndReplayed": "ok"
+      }
+    }
+  },
+  "wholeApp": {
+    "arm": {
+      "freshProfileMs": [
+        508.841,
+        542.213
+      ],
+      "reopenMs": [
+        468.249,
+        549.284
+      ],
+      "cpuPercent": [
+        1.647,
+        0.39
+      ],
+      "residentBytes": [
+        88506368,
+        88178688
+      ],
+      "peakFootprintBytes": [
+        20858944,
+        19580864
+      ],
+      "energyNanojoules": [
+        0,
+        0
+      ]
+    },
+    "intel": {
+      "freshProfileMs": [
+        528.546,
+        454.857
+      ],
+      "reopenMs": [
+        537.195,
+        403.334
+      ],
+      "cpuPercent": [
+        1.217,
+        0.176
+      ],
+      "residentBytes": [
+        50311168,
+        49172480
+      ],
+      "peakFootprintBytes": [
+        13910016,
+        12992512
+      ],
+      "energyNanojoules": [
+        0,
+        0
+      ]
+    }
+  },
+  "wholeAppScope": "Released/candidate medians from five paired fresh/reopen launches and three paired 90-second notch-visible idle windows per architecture on AC-powered hosted machines with ad-hoc candidate packages.",
+  "windowsInstall": {
+    "arm64": {
+      "lifecyclePhases": 15,
+      "publishedLifecycle": [
+        "published-installed-and-profile-read",
+        "failed-upgrade-restored-public-registration-binaries-and-profile",
+        "upgraded-candidate-loaded-preserved-profile",
+        "direct-downgrade-refused-with-data-intact",
+        "published-msi-reinstalled-and-profile-read",
+        "published-uninstalled-and-data-preserved"
+      ],
+      "hookCommands": 130,
+      "hookInputs": 65,
+      "fragmentedInputs": 7,
+      "resultDigest": "8cdeec4a23f6f063cf8c6fa233530d8d2570f54deceafc7aef2cfe610bec3220"
+    },
+    "x64": {
+      "lifecyclePhases": 15,
+      "publishedLifecycle": [
+        "published-installed-and-profile-read",
+        "failed-upgrade-restored-public-registration-binaries-and-profile",
+        "upgraded-candidate-loaded-preserved-profile",
+        "direct-downgrade-refused-with-data-intact",
+        "published-msi-reinstalled-and-profile-read",
+        "published-uninstalled-and-data-preserved"
+      ],
+      "hookCommands": 130,
+      "hookInputs": 65,
+      "fragmentedInputs": 7,
+      "resultDigest": "8cdeec4a23f6f063cf8c6fa233530d8d2570f54deceafc7aef2cfe610bec3220"
+    }
+  },
+  "trayRegistration": {
+    "arm64": {
+      "public": [
+        0,
+        5
+      ],
+      "rust": [
+        0,
+        5
+      ]
+    },
+    "x64": {
+      "public": [
+        5,
+        5
+      ],
+      "rust": [
+        5,
+        5
+      ]
+    }
+  },
+  "windowsOtherFailures": {
+    "arm64": "The synthetic reopen-A producer entered managed Main before its 20-second watchdog expired. No dispatcher-ready or vault-opened marker appeared. The job skipped independent checks after this failure.",
+    "x64": "The test host built with the released label-reader source returned different ordered label bytes between two calls using identical synthetic data. Its report did not distinguish returned row counts, ordering or the read deadline."
+  },
+  "iPhoneSimulator": {
+    "totalTestCount": 67,
+    "passedTests": 67,
+    "failedTests": 0,
+    "skippedTests": 0
+  },
+  "macMenu": {
+    "arm": {
+      "order": [
+        "rust",
+        "release"
+      ],
+      "firstPair": {
+        "size": [
+          231,
+          152
+        ],
+        "differentPixels": 4
+      },
+      "reversePair": {
+        "size": [
+          231,
+          152
+        ],
+        "differentPixels": 0
+      },
+      "changedAgainstOwnFirst": {
+        "rust": 4,
+        "release": 0
+      },
+      "failures": [
+        "The captured popup pixels differ; inspect the two PNGs"
+      ]
+    },
+    "intel": {
+      "order": [
+        "rust",
+        "release"
+      ],
+      "firstPair": {
+        "size": [
+          231,
+          152
+        ],
+        "differentPixels": 0
+      },
+      "reversePair": null,
+      "changedAgainstOwnFirst": {},
+      "failures": []
+    },
+    "crossRun150to151": [
+      {
+        "before": "release",
+        "after": "rust",
+        "dimensions": [
+          231,
+          152
+        ],
+        "changed": 0,
+        "examples": []
+      },
+      {
+        "before": "release-repeat",
+        "after": "rust-repeat",
+        "dimensions": [
+          231,
+          152
+        ],
+        "changed": 0,
+        "examples": []
+      },
+      {
+        "before": "rust",
+        "after": "release",
+        "dimensions": [
+          231,
+          152
+        ],
+        "changed": 0,
+        "examples": []
+      }
+    ],
+    "scope": "The Apple Silicon first capture differed by four edge pixels within both runs. Cross-run comparisons in the same capture position and within-run reversed pairs matched exactly. The within-run first-pair gate failed."
+  },
+  "settings": {
+    "intel15-desktop": {
+      "completePairs": 23,
+      "matchedAX": 22,
+      "pixelExact": 20,
+      "pixelsAcrossCompletePairs": 13494720,
+      "betweenDifferences": [
+        {
+          "appearance": "Light",
+          "pane": "normal-general",
+          "count": 1,
+          "bounds": [
+            35,
+            69,
+            35,
+            69
+          ]
+        },
+        {
+          "appearance": "Dark",
+          "pane": "normal-general",
+          "count": 1,
+          "bounds": [
+            16,
+            69,
+            16,
+            69
+          ]
+        },
+        {
+          "appearance": "Dark",
+          "pane": "compact-general",
+          "count": 1,
+          "bounds": [
+            16,
+            69,
+            16,
+            69
+          ]
+        }
+      ],
+      "repeatDifferences": 0,
+      "unequalAX": [
+        [
+          "Dark",
+          "normal-general"
+        ]
+      ],
+      "missing": [
+        [
+          "Dark",
+          "normal-usage"
+        ]
+      ]
+    },
+    "intel-settings": {
+      "completePairs": 9,
+      "matchedAX": 7,
+      "pixelExact": 9,
+      "pixelsAcrossCompletePairs": 5806080,
+      "betweenDifferences": [],
+      "repeatDifferences": 0,
+      "unequalAX": [
+        [
+          "Light",
+          "normal-general"
+        ],
+        [
+          "Dark",
+          "normal-general"
+        ]
+      ],
+      "missing": [
+        [
+          "Light",
+          "normal-usage"
+        ],
+        [
+          "Light",
+          "normal-information"
+        ],
+        [
+          "Light",
+          "compact-general"
+        ],
+        [
+          "Light",
+          "compact-usage"
+        ],
+        [
+          "Light",
+          "compact-providers"
+        ],
+        [
+          "Light",
+          "compact-notch"
+        ],
+        [
+          "Light",
+          "compact-diagnostics"
+        ],
+        [
+          "Light",
+          "compact-information"
+        ],
+        [
+          "Dark",
+          "normal-information"
+        ],
+        [
+          "Dark",
+          "compact-general"
+        ],
+        [
+          "Dark",
+          "compact-usage"
+        ],
+        [
+          "Dark",
+          "compact-providers"
+        ],
+        [
+          "Dark",
+          "compact-notch"
+        ],
+        [
+          "Dark",
+          "compact-diagnostics"
+        ],
+        [
+          "Dark",
+          "compact-information"
+        ]
+      ]
+    },
+    "arm-settings": {
+      "status": "Not started. The hosted runner reported insufficient macOS arm64 capacity."
+    }
+  },
+  "mac15Recovery": {
+    "restartCases": 6,
+    "alerts": [
+      "published",
+      "candidate"
+    ],
+    "errors": {}
+  },
+  "mac15Usage": "Three released normal Dark Usage attempts had identical 4-second pre-capture trees and PNG pairs to the accepted candidate frame. All three post-capture trees showed 5 seconds. The pair remains incomplete. The recorded release executable identity for the failed Dark capture was absent from testedBundles.",
+  "mac15General": "Dark normal General exposed Checking… for Launch at Login in the released accessibility tree and Unavailable in the candidate. Three General image pairs differed by one pixel each. The native LaunchAtLoginService and GeneralSettingsView source files match v2.1.41."
+}
