@@ -125,6 +125,7 @@ def capture(binary, path):
             if process.wait(timeout=6) != 0:
                 raise RuntimeError("The captured menu probe exited unsuccessfully")
             return {"window": window, "role": opened["role"], "visibleChildren": opened["visibleChildren"],
+                    "rows": opened["rows"],
                     "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
         finally:
             if process.poll() is None:
@@ -150,6 +151,34 @@ def compare_rasters(decoder, paths):
         "size": list(size_a),
         "differentPixels": sum(a[i:i + 4] != b[i:i + 4] for i in range(0, len(a), 4)),
     }
+
+
+def repeat_mismatched_popups(binaries, observations, directory, decoder, attempt):
+    # Compare each program with its own first capture, then compare the reversed pair.
+    report = {}
+    paths = []
+    for side in reversed(SIDES):
+        path = directory / f"{side}-repeat-popup.png"
+        popup = attempt(f"{side} repeat popup", capture, binaries[side], path)
+        if popup is None:
+            continue
+        report[side] = {"popup": popup}
+        if (popup["role"], popup["visibleChildren"]) != ("AXMenu", 7):
+            report[side]["error"] = "Expected an AXMenu with seven children"
+            continue
+        if popup["rows"] != observations[side]["popup"]["rows"]:
+            report[side]["error"] = "Menu rows changed before the repeat capture"
+            continue
+        paths.append(path)
+        report[side]["againstFirst"] = attempt(
+            f"{side} repeat pixels", compare_rasters, decoder, [directory / f"{side}-popup.png", path]
+        )
+    if len(paths) == len(SIDES):
+        if report["release"]["popup"]["rows"] == report["rust"]["popup"]["rows"]:
+            report["between"] = attempt("reversed popup pixels", compare_rasters, decoder, paths)
+        else:
+            report["error"] = "The reversed popups exposed different menu rows"
+    return report
 
 
 def main():
@@ -197,6 +226,8 @@ def main():
                 if popup is not None:
                     paths.append(path)
             if len(paths) == len(SIDES):
+                if observations["release"]["popup"]["rows"] != observations["rust"]["popup"]["rows"]:
+                    failures.append("The two captured popups exposed different menu rows")
                 decoder = args.output / "rgba"
                 built = attempt("build RGBA decoder", subprocess.run,
                                 ["xcrun", "swiftc", HERE / "rgba.swift", "-o", decoder], check=True)
@@ -206,6 +237,10 @@ def main():
                         observations["visual"] = visual
                         if visual["differentPixels"]:
                             failures.append("The captured popup pixels differ; inspect the two PNGs")
+                            observations["reverseCapture"] = attempt(
+                                "repeat mismatched popups", repeat_mismatched_popups,
+                                binaries, observations, args.output, decoder, attempt,
+                            )
         for index in range(args.samples):
             for side in (SIDES if index % 2 else reversed(SIDES)):
                 start = time.perf_counter_ns()
