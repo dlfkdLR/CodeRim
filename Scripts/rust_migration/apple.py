@@ -178,6 +178,16 @@ def compare_usage_fixtures(work, archive):
         print(f"{suite}: {len(json.loads(outputs[0]))} records matched including timestamp bits.")
 
 
+def run_fixtures(suites, compare, parallel_suites):
+    if parallel_suites:
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            for _ in pool.map(compare, parallel_suites):
+                pass
+    for suite in suites:
+        if suite not in parallel_suites:
+            compare(suite)
+
+
 def compare_usage(work, archive, parallel=False):
     compare_usage_fixtures(work, archive)
     suites = (
@@ -194,6 +204,7 @@ def compare_usage(work, archive, parallel=False):
         subprocess.run(["python3", Path(__file__).parent / suite / "check.py",
                         "--archive", archive], check=True)
 
+    independent = ()
     if parallel:
         # These fixture drivers use private temporary directories and do not share
         # a window, preferences, or a timed performance comparison. All new
@@ -205,32 +216,38 @@ def compare_usage(work, archive, parallel=False):
             "quota-window", "threshold-contract", "analytics-calendar", "log-timestamp",
             "copilot-quota", "ollama-quota", "activity-fields",
         )
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            for _ in pool.map(compare, independent):
-                pass
-        suites = [suite for suite in suites if suite not in independent]
-    for suite in suites:
-        compare(suite)
+    run_fixtures(suites, compare, independent)
 
     widget = build_library(package="coderim-widget")
     subprocess.run(["python3", Path(__file__).parent / "widget-contract/check.py", "--archive", widget], check=True)
     subprocess.run(["python3", Path(__file__).parent / "widget-history/check.py", "--archive", widget], check=True)
 
 
-def compare_storage(work, archive):
+def compare_storage(work, archive, parallel=False):
     module_cache = work / "storage-modules"
     module_cache.mkdir(mode=0o700)
     environment = {**os.environ, "CODERIM_STORAGE_MODULE_CACHE": str(module_cache)}
-    for suite in (
+    suites = (
         "storage-identity-contract", "macos-session-groups", "macos-thread-catalog",
         "analytics-db-contract", "notch-family-totals", "sqlite-import-policy", "analytics-catalog-join",
         "source-discovery", "session-watcher", "sqlite-event-import", "sqlite-checkpoint",
         "sqlite-session-counter", "statistics-bounds", "snapshot-quality", "sqlite-legacy-ids",
         "sqlite-schema-runtime", "sqlite-history-maintenance", "source-fingerprint", "import-selection",
         "claude-tail-activity", "claude-monitor-poll", "session-completion", "usage-refresh",
-    ):
+    )
+
+    def compare(suite):
         subprocess.run(["python3", Path(__file__).parent / suite / "check.py",
                         "--archive", archive], env=environment, check=True)
+
+    # These drivers compare deterministic output in private directories. Their
+    # optional timing modes are disabled here. Lock, watcher and deadline checks
+    # run after the workers finish.
+    independent = (
+        "storage-identity-contract", "macos-session-groups", "import-selection",
+        "session-completion", "source-fingerprint",
+    ) if parallel else ()
+    run_fixtures(suites, compare, independent)
 
     subprocess.run(["python3", Path(__file__).parent / "source-read-snapshot/check.py",
                     "--archive", archive, "--arch", platform.machine()], env=environment, check=True)
@@ -243,12 +260,12 @@ def compare_storage(work, archive):
     subprocess.run(["python3", Path(__file__).parent / "companion-providers/check.py", "--archive", archive], env=environment, check=True)
 
 
-def compare_hosts(work, suite="all", parallel_usage=False):
+def compare_hosts(work, suite="all", parallel_usage=False, parallel_storage=False):
     archive = build_library()
     if suite in ("all", "usage"):
         compare_usage(work, archive, parallel_usage)
     if suite in ("all", "storage"):
-        compare_storage(work, archive)
+        compare_storage(work, archive, parallel_storage)
 
 
 def test_product():
@@ -362,6 +379,8 @@ def main():
     check.add_argument("--suite", choices=("all", "usage", "storage"), default="all")
     check.add_argument("--parallel-usage", action="store_true",
                        help="Run at most two isolated usage fixture drivers concurrently")
+    check.add_argument("--parallel-storage", action="store_true",
+                       help="Run at most two isolated storage fixture drivers concurrently")
     sub.add_parser("test", help="run the Swift package and CLI tests with Rust accounting")
     artifacts = sub.add_parser("prepare-bundle", help="build missing Universal 2 Rust inputs for the package builder")
     artifacts.add_argument("directory", type=Path, help="existing staging directory for the archives and CLI")
@@ -394,7 +413,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="coderim-accounting-") as temporary:
         work = Path(temporary)
         if args.action == "check":
-            compare_hosts(work, args.suite, args.parallel_usage)
+            compare_hosts(work, args.suite, args.parallel_usage, args.parallel_storage)
         elif args.action == "test":
             test_product()
         else:
