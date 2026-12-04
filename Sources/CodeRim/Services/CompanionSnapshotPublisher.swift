@@ -14,7 +14,7 @@ final class CompanionSnapshotPublisher {
     private static let log = Logger(subsystem: "dev.coderim.CodeRim", category: "companion")
     private var subscriptions: Set<AnyCancellable> = []
     private var lastWidgetReload: Date?
-    private var lastWidgetPublished: CompanionSnapshot?
+    private var lastWidgetStates: [CompanionState]?
     private lazy var cliWriter = CompanionSnapshotWriter(label: "dev.coderim.companion.cli", destination: {
         CompanionSnapshotFile.cliURL
     }, completion: { [weak self] snapshot, success in
@@ -166,13 +166,13 @@ final class CompanionSnapshotPublisher {
     private func didPublishWidget(_ snapshot: CompanionSnapshot, success: Bool) {
         guard success else { Self.log.error("Could not publish widget usage snapshot."); return }
         let now = Date()
-        let statesChanged = lastWidgetPublished?.providers.map { $0.limits.state }
-            != snapshot.providers.map { $0.limits.state }
+        let states = snapshot.providers.map { $0.limits.state }
+        let statesChanged = lastWidgetStates != states
         if statesChanged || lastWidgetReload == nil || now.timeIntervalSince(lastWidgetReload!) >= 60 {
             WidgetCenter.shared.reloadAllTimelines()
             lastWidgetReload = now
         }
-        lastWidgetPublished = snapshot
+        lastWidgetStates = states
     }
 
 

@@ -1,0 +1,185 @@
+{
+  "date": "2026-12-05",
+  "base": "d9e98c1f9d73099a6d823f5cd2844ceb17385ca4",
+  "path": "Sources/CodeRim/Services/CompanionSnapshotPublisher.swift",
+  "decision": "Keep WidgetKit scheduling native. Map the ordered provider states once after each successful file write and retain that projection for the next comparison.",
+  "candidateSourceSHA256": "7034ca077ee6ee979757239026d354926cd3db3ceb0cdd618bc19d62eb2713b1",
+  "componentMedianNs": {
+    "arm64": [
+      {
+        "providers": 0,
+        "scenario": "stable",
+        "baseline": 263.33000000000004,
+        "lazy_v1": 194.23,
+        "eager_v2": 181.89
+      },
+      {
+        "providers": 2,
+        "scenario": "stable",
+        "baseline": 1145.3899999999999,
+        "lazy_v1": 982.5699999999999,
+        "eager_v2": 598.96
+      },
+      {
+        "providers": 82,
+        "scenario": "stable",
+        "baseline": 18043.285,
+        "lazy_v1": 26992.620000000003,
+        "eager_v2": 9159.695
+      },
+      {
+        "providers": 82,
+        "scenario": "changes",
+        "baseline": 17868.715,
+        "lazy_v1": 9458.365,
+        "eager_v2": 8901.705
+      }
+    ],
+    "x86_64": [
+      {
+        "providers": 0,
+        "scenario": "stable",
+        "baseline": 735.0699999999999,
+        "lazy_v1": 555.5799999999999,
+        "eager_v2": 463.765
+      },
+      {
+        "providers": 2,
+        "scenario": "stable",
+        "baseline": 2175.58,
+        "lazy_v1": 2028.19,
+        "eager_v2": 1172.5349999999999
+      },
+      {
+        "providers": 82,
+        "scenario": "stable",
+        "baseline": 20005.15,
+        "lazy_v1": 48822.384999999995,
+        "eager_v2": 11977.835
+      },
+      {
+        "providers": 82,
+        "scenario": "changes",
+        "baseline": 12825.375,
+        "lazy_v1": 6781.004999999999,
+        "eager_v2": 6541.67
+      }
+    ]
+  },
+  "observations": {
+    "arm64": {
+      "originalAndCandidateSHA256": "b55a0c5a0b28c07b6e7d34d9bb8bb5010375b933b37c4932e9c8f490bd72cca8",
+      "independent": {
+        "states": 625,
+        "reloads": 281,
+        "succeeded": 522,
+        "allObservedStateArraysMatch": true,
+        "storageObservation": {
+          "freshOnSuccessfulNonempty": 400,
+          "preservedOnFailedNonempty": 87
+        }
+      }
+    },
+    "x86_64": {
+      "originalAndCandidateSHA256": "b55a0c5a0b28c07b6e7d34d9bb8bb5010375b933b37c4932e9c8f490bd72cca8",
+      "independent": {
+        "states": 625,
+        "reloads": 281,
+        "succeeded": 522,
+        "allObservedStateArraysMatch": true,
+        "storageObservation": {
+          "freshOnSuccessfulNonempty": 400,
+          "preservedOnFailedNonempty": 87
+        }
+      }
+    }
+  },
+  "realFileWriter": {
+    "arm64": {
+      "local": {
+        "reloadsFailuresAndContentDigest": [
+          10,
+          0,
+          "e1a9208fc6aadc1309575abc74f9b84a55f71f838833ed824126639e7f1a41fa"
+        ],
+        "medianCpuAndWallUs": {
+          "source": [
+            2471.7166666666667,
+            2914.064933333333
+          ],
+          "eager": [
+            2497.9416666666666,
+            2922.4808916666666
+          ]
+        }
+      },
+      "split": {
+        "reloadsFailuresAndContentDigest": [
+          10,
+          0,
+          "e1a9208fc6aadc1309575abc74f9b84a55f71f838833ed824126639e7f1a41fa"
+        ],
+        "medianCpuAndWallUs": {
+          "source": [
+            2433.4333333333334,
+            2982.2138916666668
+          ],
+          "eager": [
+            2438.0166666666664,
+            2834.8201416666666
+          ]
+        }
+      }
+    },
+    "x86_64": {
+      "local": {
+        "reloadsFailuresAndContentDigest": [
+          10,
+          0,
+          "e1a9208fc6aadc1309575abc74f9b84a55f71f838833ed824126639e7f1a41fa"
+        ],
+        "medianCpuAndWallUs": {
+          "source": [
+            2262.916666666667,
+            2959.0420083333333
+          ],
+          "eager": [
+            2306.2749999999996,
+            2791.7402833333335
+          ]
+        }
+      },
+      "split": {
+        "reloadsFailuresAndContentDigest": [
+          10,
+          0,
+          "e1a9208fc6aadc1309575abc74f9b84a55f71f838833ed824126639e7f1a41fa"
+        ],
+        "medianCpuAndWallUs": {
+          "source": [
+            2584.5,
+            2614.3020833333335
+          ],
+          "eager": [
+            2568.075,
+            2283.612841666667
+          ]
+        }
+      }
+    }
+  },
+  "scope": [
+    "Optimized Swift on Apple Silicon, including x86_64 via Rosetta. Both versions link against WidgetKit. A controlled observer records reload requests without opening a UI.",
+    "The file writer and mobile store can also retain the snapshot. End-to-end publication CPU and wall measurements were mixed. App memory, energy, timeline appearance and physical Intel are unverified for this change."
+  ],
+  "independentReceiptSHA256": "94efe5d4037fcf7249405732c036d8c8c6aeb3437ab7293daa42fa31eadd47ce",
+  "formalHarness": {
+    "run": "run-a35f0fc8f9c642378921f46dc8390c63",
+    "decision": "INCONCLUSIVE",
+    "missingEvidence": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  }
+}
