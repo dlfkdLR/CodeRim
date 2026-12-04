@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import platform
 import statistics
@@ -26,6 +27,23 @@ def method(text, declaration):
     raise ValueError(declaration)
 
 
+def historical_bridge(revision, arch, work):
+    # Source and C declarations must match the revision under measurement.
+    source = work / "previous-source"
+    source.mkdir()
+    snapshot = source / "previous.tar"
+    subprocess.run(["git", "archive", "--format=tar", "-o", snapshot, revision, "Rust"], cwd=ROOT, check=True)
+    subprocess.run(["tar", "-xf", snapshot, "-C", source], check=True)
+    rust = source / "Rust"
+    triple = ("aarch64" if arch == "arm64" else arch) + "-apple-darwin"
+    target = work / "previous-target"
+    subprocess.run([
+        "cargo", "build", "--manifest-path", rust / "Cargo.toml", "-p", "coderim-accounting-bridge",
+        "--locked", "--release", "--target", triple, "--target-dir", target,
+    ], env={**os.environ, "MACOSX_DEPLOYMENT_TARGET": "14.0"}, check=True)
+    return rust / "bridge/include", target / triple / "release/libcoderim_accounting_bridge.a"
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--archive", required=True, type=Path)
@@ -38,13 +56,18 @@ def main():
         bins = {}
         outputs = {}
         modes = ["release", "swift-control", "rust"]
+        current_bridge = (ROOT / "Rust/bridge/include", args.archive.resolve())
         if args.previous_revision:
+            previous = subprocess.check_output(
+                ["git", "rev-parse", "--verify", "--end-of-options", args.previous_revision + "^{commit}"],
+                cwd=ROOT, text=True).strip()
+            previous_bridge = historical_bridge(previous, args.arch, work)
             modes.insert(1, "previous-rust")
         for mode in modes:
             def source(file):
                 path = NOTCH / file
                 if mode in ["release", "previous-rust"] or (mode == "swift-control" and file == "NotchViewModel.swift"):
-                    ref = args.previous_revision if mode == "previous-rust" else RELEASE
+                    ref = previous if mode == "previous-rust" else RELEASE
                     return subprocess.check_output(["git", "show", f"{ref}:{path}"], cwd=ROOT, text=True)
                 return (ROOT / path).read_text()
             controller = source("NotchWindowController.swift")
@@ -63,17 +86,14 @@ def main():
                 interaction_source.write_text(source("NotchInteraction.swift"))
                 interaction = [interaction_source, "-D", "CURSOR_INTERACTION"]
             hover = method(model, "func updateControlHover(")
-            # The control uses the optimized host event path with the original Swift control-state calculation.
-            if mode == "swift-control":
-                old_model = subprocess.check_output(["git","show",f"{RELEASE}:{NOTCH}/NotchViewModel.swift"], cwd=ROOT,text=True)
-                hover = method(old_model, "func updateControlHover(")
             body = body.replace("/* Controller methods */", "\n".join(pieces)).replace("/* Hover method */", hover)
             main = work / "main.swift"
             main.write_text(body)
             placement = work / "placement.swift"
             placement.write_text(source("NotchPlacement.swift"))
             exe = work / mode
-            flags = [] if mode == "release" else ["-D","CODERIM_RUST_ACCOUNTING","-I",ROOT/"Rust/bridge/include",args.archive.resolve()]
+            include, archive = previous_bridge if mode == "previous-rust" else current_bridge
+            flags = [] if mode == "release" else ["-D", "CODERIM_RUST_ACCOUNTING", "-I", include, archive]
             subprocess.run(["xcrun","swiftc","-swift-version","6","-O","-warnings-as-errors","-whole-module-optimization",
                             "-target",args.arch+"-apple-macos14.0", placement,main,*interaction,*flags,"-o",exe],check=True)
             bins[mode] = exe
