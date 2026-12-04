@@ -19,7 +19,7 @@ struct NotchRootView: View {
                 // Outside the notch and outside its clip: the orb hangs past
                 // the end of the shape, tucked into the corner the far flare
                 // makes.
-                if !model.visibleSnapshots.isEmpty {
+                if model.visibleCount > 0 {
                     ZStack(alignment: .topLeading) {
                         controls(place)
                             .id(model.controlsAtStart)
@@ -155,7 +155,7 @@ struct NotchRootView: View {
     /// than into it.
     private var orbMotion: Animation {
         model.isExpanded
-            ? NotchMotion.stagger(index: model.visibleSnapshots.count)
+            ? NotchMotion.stagger(index: model.visibleCount)
             : NotchMotion.merge
     }
 

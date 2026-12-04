@@ -213,7 +213,8 @@ final class NotchWindowController: NSObject, NSPopoverDelegate {
     func relocate(cellCount: Int? = nil) {
         guard let screen = currentScreen() else { return }
         model.adopt(screen: screen)
-        let count = min(cellCount ?? model.visibleSnapshots.count, model.visibleSnapshots.count)
+        let visible = model.visibleCount
+        let count = min(cellCount ?? visible, visible)
         let size = model.panelSize(cellCount: count)
         let frame = NotchGeometry.panelFrame(
             for: screen, panelSize: size, edge: model.edge,
@@ -354,8 +355,7 @@ final class NotchWindowController: NSObject, NSPopoverDelegate {
     /// The card, its tail, and the gap between the tail and the notch — so
     /// sliding the pointer off the notch and onto the card never leaves it.
     private func tooltipRect(index: Int) -> CGRect? {
-        guard model.visibleSnapshots.indices.contains(index) else { return nil }
-        let snapshot = model.visibleSnapshots[index]
+        guard let snapshot = model.snapshot(atVisibleIndex: index) else { return nil }
         let cardHeight = model.cardHeight(for: snapshot)
         // Across the stack the region is the card, its tail, and the gap the
         // pointer has to cross. Along it, the card's own extent.
@@ -622,10 +622,12 @@ final class NotchWindowController: NSObject, NSPopoverDelegate {
             return
         }
         if notchRect.contains(local),
-           let index = cellIndex(along: placement.along(of: local)),
-           model.visibleSnapshots.indices.contains(index) {
-            onRefreshProvider?(model.visibleSnapshots[index].id)
-            return
+           let index = cellIndex(along: placement.along(of: local)) {
+            guard let onRefreshProvider else { return }
+            if let providerID = model.providerID(atVisibleIndex: index) {
+                onRefreshProvider(providerID)
+                return
+            }
         }
         // The cursor monitor can unfold the notch before mouseDown arrives.
         // Treating this fallback as a pin made a quick click on the pill,
@@ -795,7 +797,7 @@ final class NotchWindowController: NSObject, NSPopoverDelegate {
     /// pitch included, or a large notch would match the wrong ring at the ends.
     private func cellIndex(along: CGFloat) -> Int? {
         let pitch = NotchLayout.cellPitch(for: model.edge) * model.sizeScale
-        for index in model.visibleSnapshots.indices {
+        for index in 0..<model.visibleCount {
             let centre = model.slack + model.ringCenter(index: index) * model.sizeScale
             if abs(along - centre) <= pitch / 2 { return index }
         }

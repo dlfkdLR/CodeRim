@@ -63,12 +63,12 @@ final class NotchViewModel: ObservableObject {
         return 1
     }
 
-    private var visibleCount: Int {
+    var visibleCount: Int {
         min(max(0, snapshots.count - pageStart), visibleCapacity)
     }
 
-    var visibleSnapshots: [ProviderSnapshot] {
-        Array(snapshots.dropFirst(pageStart).prefix(visibleCapacity))
+    var visibleSnapshots: ArraySlice<ProviderSnapshot> {
+        snapshots.dropFirst(pageStart).prefix(visibleCapacity)
     }
     var canShowPreviousPage: Bool { pageStart > 0 }
     var canShowNextPage: Bool { pageStart + visibleCapacity < snapshots.count }
@@ -82,6 +82,11 @@ final class NotchViewModel: ObservableObject {
         hoveredIndex = nil
         pageStart = forward ? pageStart + visibleCapacity : max(0, pageStart - visibleCapacity)
         onPageChange?()
+    }
+
+    func snapshot(atVisibleIndex index: Int) -> ProviderSnapshot? {
+        guard (0..<visibleCount).contains(index) else { return nil }
+        return snapshots[pageStart + index]
     }
 
     func providerID(atVisibleIndex index: Int) -> String? {
@@ -376,8 +381,8 @@ final class NotchViewModel: ObservableObject {
     }
 
     var hoveredSnapshot: ProviderSnapshot? {
-        guard let hoveredIndex, (0..<visibleCount).contains(hoveredIndex) else { return nil }
-        return snapshots[pageStart + hoveredIndex]
+        guard let hoveredIndex else { return nil }
+        return snapshot(atVisibleIndex: hoveredIndex)
     }
 
     var shapeLength: CGFloat { shapeLength(cellCount: visibleCount) }
