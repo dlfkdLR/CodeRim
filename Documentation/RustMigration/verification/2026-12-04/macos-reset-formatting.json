@@ -1,0 +1,198 @@
+{
+  "head": "0a285d908f469647f4295c10ea99196efb251841",
+  "reference": "v2.1.41",
+  "performanceBaseline": "76fb5252cb1fa214e8c0b2e3afb156716dc29569",
+  "decision": "Foundation owns localized calendar rendering. The macOS process keeps up to three private date formatters for its current calendar, resolved locale and time zone. Rust continues to classify the scalar duration. The paired measurements did not establish a consistent benefit for moving that calculation across the language boundary again.",
+  "equivalencePerArchitecture": {
+    "arm64": {
+      "extremes": 11,
+      "concurrent": 6912,
+      "locales": 96210
+    },
+    "x86_64": {
+      "extremes": 11,
+      "concurrent": 6912,
+      "locales": 96210
+    }
+  },
+  "rejectedDateFormatStyle": {
+    "arm64": {
+      "comparisons": 57348,
+      "mismatches": {
+        "month": 1654
+      }
+    },
+    "x86_64": {
+      "comparisons": 57348,
+      "mismatches": {
+        "month": 1654
+      }
+    }
+  },
+  "timeZoneRegression": "The first cache reused an old time zone after an injected autoupdating calendar changed its resolved zone within the process. Both tested architectures reproduced the error. Capturing the current zone for the cache key and formatter fixed the NY–Seoul–NY replay.",
+  "localMethod": "Six alternating pairs of optimized standalone Swift processes exercised the actual ResetCopy.text and UsageBlock.summary implementations. The x86_64 measurements ran under Rosetta. CPU and wall values are median microseconds per label. The four-process memory comparison measures physical footprint growth from each process’s own starting point, in bytes.",
+  "medianMicrosecondsPerLabel": {
+    "arm64": {
+      "near": {
+        "previous": {
+          "cpu": 333.187,
+          "wall": 338.975
+        },
+        "candidate": {
+          "cpu": 32.265,
+          "wall": 32.57
+        }
+      },
+      "far": {
+        "previous": {
+          "cpu": 377.168,
+          "wall": 387.515
+        },
+        "candidate": {
+          "cpu": 55.928,
+          "wall": 55.936
+        }
+      },
+      "block": {
+        "previous": {
+          "cpu": 317.558,
+          "wall": 318.786
+        },
+        "candidate": {
+          "cpu": 29.103,
+          "wall": 29.5
+        }
+      },
+      "remaining": {
+        "previous": {
+          "cpu": 0.437,
+          "wall": 0.439
+        },
+        "candidate": {
+          "cpu": 0.453,
+          "wall": 0.455
+        }
+      },
+      "minutes": {
+        "previous": {
+          "cpu": 0.32,
+          "wall": 0.322
+        },
+        "candidate": {
+          "cpu": 0.312,
+          "wall": 0.314
+        }
+      }
+    },
+    "x86_64": {
+      "near": {
+        "previous": {
+          "cpu": 667.587,
+          "wall": 674.328
+        },
+        "candidate": {
+          "cpu": 60.175,
+          "wall": 60.662
+        }
+      },
+      "far": {
+        "previous": {
+          "cpu": 679.893,
+          "wall": 717.51
+        },
+        "candidate": {
+          "cpu": 106.78,
+          "wall": 106.811
+        }
+      },
+      "block": {
+        "previous": {
+          "cpu": 661.03,
+          "wall": 666.64
+        },
+        "candidate": {
+          "cpu": 59.875,
+          "wall": 59.907
+        }
+      },
+      "remaining": {
+        "previous": {
+          "cpu": 1.047,
+          "wall": 1.065
+        },
+        "candidate": {
+          "cpu": 1.065,
+          "wall": 1.088
+        }
+      },
+      "minutes": {
+        "previous": {
+          "cpu": 0.77,
+          "wall": 0.774
+        },
+        "candidate": {
+          "cpu": 0.724,
+          "wall": 0.758
+        }
+      }
+    }
+  },
+  "footprintGrowthBytes": {
+    "arm64": {
+      "initial": {
+        "rust": 950344.0,
+        "candidate": 942128.0
+      },
+      "warm": {
+        "rust": 1065032.0,
+        "candidate": 942128.0
+      },
+      "rotate": {
+        "rust": 1671240.0,
+        "candidate": 1564720.0
+      },
+      "restored": {
+        "rust": 1671240.0,
+        "candidate": 1564720.0
+      }
+    },
+    "x86_64": {
+      "initial": {
+        "rust": 462956.0,
+        "candidate": 489568.0
+      },
+      "warm": {
+        "rust": 688296.0,
+        "candidate": 508000.0
+      },
+      "rotate": {
+        "rust": 1282216.0,
+        "candidate": 1460356.0
+      },
+      "restored": {
+        "rust": 1282216.0,
+        "candidate": 1460356.0
+      }
+    }
+  },
+  "offscreenSettingsInfoRow": {
+    "set": "18 cases per architecture and renderer. Each case renders the published and candidate row twice. Rendered text and the original SettingsInfoRow layout match.",
+    "arm64": "All initial published/candidate pairs matched. The strict four-frame check failed on one case per renderer. The sRGB redraw changed two pixels on a candidate repeat. With direct bitmap bytes, both implementations changed the same 25 pixels on repeat and each corresponding pair matched. The largest channel difference was one.",
+    "x86_64": "All 18 cases matched across the four frames in both renderers under Rosetta."
+  },
+  "limits": [
+    "Standalone formatting and footprint measurements do not measure whole-app CPU, energy, or response time. The separate hosted desktop tests refer to their recorded Git commit.",
+    "The hosted desktop screenshot comparison for this product change and physical Intel performance remain open. Rotating eight locales increased the translated x86_64 footprint over baseline.",
+    "Formal development-harness verdict INCONCLUSIVE. The required generic package test was unavailable. Independent review and direct native comparisons were recorded separately."
+  ],
+  "reviewPacket": "34ed4d449b6ef7b2dc6375766a5582ea0da7f80997d15599878676d8543e530e",
+  "rawEvidenceSHA256": {
+    "measure-rust-candidate.json": "bfea74b4b759ebccc493b3fbcce9d10b20f81773b9a4067f3a9bb02d7000548c",
+    "memory.json": "ef3950b30e9d4185daea6d909f620f960167e12c7b3386368f3a5ec756ec29f4",
+    "equivalence.json": "05f3e6007d120c40a4a578d31968263258b26f5bc206900e9f8ca17994de4d47",
+    "peer.json": "50a274aa2305e820fe39c25a1f21cf7ab40b51980cda2fed314e287db4b1d856",
+    "offscreen-rows.json": "1288916f6e9559d06b7f111e478c916af7b185e6406b5a39c40620b0f1865134",
+    "direct-offscreen-rows.json": "ad9cf91e59c5a8a2cfa45bcaed32c48df53e181df905770abd178e181c5be36a"
+  },
+  "equivalenceMethod": "The locale and calendar suite compared three output strings per input across 1,069 locale variants, three calendar and time-zone combinations per locale, and ten reset intervals."
+}
