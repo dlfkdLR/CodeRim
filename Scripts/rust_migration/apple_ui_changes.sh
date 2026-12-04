@@ -57,6 +57,8 @@ if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
         case "$path" in
             Rust/bridge/src/mobile*.rs)
                 dashboard=true ;;
+            Scripts/rust_migration/ui_comparison/decode_rgba.c|Scripts/rust_migration/ui_comparison/pixels.py)
+                search=true ;;
         esac
         case "$path" in
             Rust/windows-cli/*|Rust/tests/*|Rust/cli/tests/*|Rust/bridge/tests/*|Rust/widget/tests/*) ;;

@@ -187,6 +187,8 @@ jobs:
     if: needs.apple-ui-changes.outputs.search == 'true' || needs.apple-ui-changes.outputs.dashboard == 'true'
     runs-on: macos-26
     timeout-minutes: 50
+    outputs:
+      exact-frames: ${{ steps.frames.outputs.exact }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -249,12 +251,20 @@ jobs:
           details="$directory/dashboard-source/test-details.json"
           xcrun xcresulttool get test-results test-details --path "$result" --test-id "$case_id()" > "$details"
           jq -se --arg id "$case_id()" 'length == 1 and (.[0] | .testIdentifier == $id and .testResult == "Passed")' "$details"
+      - name: Compare full iPhone search and selection screenshots
+        id: frames
+        if: ${{ !cancelled() && steps.search.outcome == 'success' }}
+        run: |
+          directory="$RUNNER_TEMP/provider-search"
+          python3 Scripts/rust_migration/mobile-provider-search/compare-frames.py "$directory"
+          jq -r '"exact=\(.exact)"' "$directory/frame-comparison.json" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: ${{ !cancelled() && needs.apple-ui-changes.outputs.search == 'true' }}
         with:
           name: iphone-provider-search-comparison
           path: |
             ${{ runner.temp }}/provider-search/source-revisions.json
+            ${{ runner.temp }}/provider-search/frame-comparison.json
             ${{ runner.temp }}/provider-search/*-metrics.json
             ${{ runner.temp }}/provider-search/*-tests.json
             ${{ runner.temp }}/provider-search/*.log
@@ -269,6 +279,21 @@ jobs:
           path: ${{ runner.temp }}/provider-search/dashboard-source
           if-no-files-found: warn
           retention-days: 3
+
+  iphone-provider-frames:
+    needs: [apple-ui-changes, iphone-provider-search]
+    if: ${{ !cancelled() && needs.apple-ui-changes.outputs.search == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require exact provider frames across builds and their repeats
+        env:
+          EXACT_FRAMES: ${{ needs.iphone-provider-search.outputs.exact-frames }}
+        run: |
+          if [[ "$EXACT_FRAMES" != true ]]; then
+            echo "::error::iPhone provider frames differed or the comparison was incomplete. Inspect the provider-search artifact."
+            exit 1
+          fi
 
   mobile-contracts:
     runs-on: macos-26
