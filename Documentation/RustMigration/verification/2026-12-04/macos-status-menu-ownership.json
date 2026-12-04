@@ -1,0 +1,358 @@
+{
+  "baseline": "6d32aa9ddc9671f2cacc503b518df6ec7b024ff0",
+  "candidate": "80227b2a581906ff240436233757af76c00430fb",
+  "release": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "scope": "Create the macOS status menu and refresh its seven AppKit items. Swift owns NSStatusItem installation and NSMenu lifetime. Rust populates and updates the menu on demand. One private constructor and its retained return crossing were removed.",
+  "method": "On an Apple M5, arm64 ran natively and x86_64 ran under Rosetta. Separate Swift 6 -O whole-module processes ran in alternating order, with a prohibited activation policy, isolated preferences and no displayed windows. CPU is process clock time per invocation. Peak RSS includes the full probe. Creation and repeated refresh modes use 5,000 operations; first refresh uses one. The full Swift control matches v2.1.41 controller code. The prior and revised mixed configurations link their respective release Rust archives.",
+  "methodLimits": "These tests use real AppKit menus and items with isolated action recipients. They do not measure a visible menu or full package launch, Intel hardware, battery life or package size. The original fully Swift control also avoids linking the macOS Rust menu bridge into the isolated probe.",
+  "architectures": {
+    "arm64": {
+      "fourStateTraceSha256": "b2051216efc6065655d87dedee336e5bc19668d0b14f35477232b65de1f0c757",
+      "retainedRustVsFullyNativeTenPairs": {
+        "first": {
+          "cpuAndPeakRssMedians": {
+            "rust": {
+              "cpuNs": 10210000.0,
+              "rssBytes": 31956992.0
+            },
+            "native": {
+              "cpuNs": 10940500.0,
+              "rssBytes": 31784960.0
+            }
+          },
+          "nativeLowerCpuPairs": 5
+        },
+        "create": {
+          "cpuAndPeakRssMedians": {
+            "rust": {
+              "cpuNs": 969.5,
+              "rssBytes": 27107328.0
+            },
+            "native": {
+              "cpuNs": 962.0,
+              "rssBytes": 26935296.0
+            }
+          },
+          "nativeLowerCpuPairs": 6
+        },
+        "update": {
+          "cpuAndPeakRssMedians": {
+            "rust": {
+              "cpuNs": 64196.8,
+              "rssBytes": 31948800.0
+            },
+            "native": {
+              "cpuNs": 71189.7,
+              "rssBytes": 31784960.0
+            }
+          },
+          "nativeLowerCpuPairs": 0
+        },
+        "create-update": {
+          "cpuAndPeakRssMedians": {
+            "rust": {
+              "cpuNs": 65086.3,
+              "rssBytes": 31956992.0
+            },
+            "native": {
+              "cpuNs": 71051.9,
+              "rssBytes": 31784960.0
+            }
+          },
+          "nativeLowerCpuPairs": 1
+        }
+      },
+      "oldVsRevisedBoundaryEightPairs": {
+        "create": {
+          "cpuAndPeakRssMedians": {
+            "prior": {
+              "cpuNs": 1105.8,
+              "peakRss": 27099136.0
+            },
+            "new": {
+              "cpuNs": 982.9,
+              "peakRss": 27148288.0
+            }
+          },
+          "revisedLowerCpuPairs": 7
+        },
+        "create-update": {
+          "cpuAndPeakRssMedians": {
+            "prior": {
+              "cpuNs": 63965.4,
+              "peakRss": 32030720.0
+            },
+            "new": {
+              "cpuNs": 60301.1,
+              "peakRss": 32014336.0
+            }
+          },
+          "revisedLowerCpuPairs": 6
+        },
+        "first": {
+          "cpuAndPeakRssMedians": {
+            "prior": {
+              "cpuNs": 10427500.0,
+              "peakRss": 32014336.0
+            },
+            "new": {
+              "cpuNs": 10457500.0,
+              "peakRss": 32014336.0
+            }
+          },
+          "revisedLowerCpuPairs": 5
+        }
+      },
+      "abi": {
+        "prior": {
+          "archiveSha256": "27d3bd1ad26d63712403aed848ca926c8aaaa1bd0a9499d646e3aa71f4edd022",
+          "dylibSha256": "6b6abbec07d8149cf2ec6f83ad2f4557cdb3ebb7f15a5e4fb9125de471345951",
+          "archiveBytes": 36127056,
+          "count": 285
+        },
+        "new": {
+          "archiveSha256": "5aa42c1fa53fac0442a801576ed514304ffcf4bbbb5b1fc9e4381ce8cb2016cd",
+          "dylibSha256": "74af9efd34f23502d96ff3ce748628eda913938ff217a7582a13c324b9ce7e6f",
+          "archiveBytes": 36126216,
+          "count": 284
+        }
+      },
+      "linkedProbe": {
+        "prior": {
+          "fileBytes": 4092440,
+          "textSegmentBytes": 2310144,
+          "machineCodeBytes": 1741948
+        },
+        "new": {
+          "fileBytes": 4092520,
+          "textSegmentBytes": 2310144,
+          "machineCodeBytes": 1741884
+        }
+      }
+    },
+    "x86_64": {
+      "fourStateTraceSha256": "b2051216efc6065655d87dedee336e5bc19668d0b14f35477232b65de1f0c757",
+      "retainedRustVsFullyNativeTenPairs": {
+        "first": {
+          "cpuAndPeakRssMedians": {
+            "rust": {
+              "cpuNs": 14297000.0,
+              "rssBytes": 13735936.0
+            },
+            "native": {
+              "cpuNs": 16487000.0,
+              "rssBytes": 13568000.0
+            }
+          },
+          "nativeLowerCpuPairs": 3
+        },
+        "create": {
+          "cpuAndPeakRssMedians": {
+            "rust": {
+              "cpuNs": 1225.6,
+              "rssBytes": 9482240.0
+            },
+            "native": {
+              "cpuNs": 1062.1,
+              "rssBytes": 9326592.0
+            }
+          },
+          "nativeLowerCpuPairs": 6
+        },
+        "update": {
+          "cpuAndPeakRssMedians": {
+            "rust": {
+              "cpuNs": 107468.2,
+              "rssBytes": 13799424.0
+            },
+            "native": {
+              "cpuNs": 114099.1,
+              "rssBytes": 13570048.0
+            }
+          },
+          "nativeLowerCpuPairs": 1
+        },
+        "create-update": {
+          "cpuAndPeakRssMedians": {
+            "rust": {
+              "cpuNs": 104325.8,
+              "rssBytes": 13787136.0
+            },
+            "native": {
+              "cpuNs": 113661.7,
+              "rssBytes": 13553664.0
+            }
+          },
+          "nativeLowerCpuPairs": 2
+        }
+      },
+      "oldVsRevisedBoundaryEightPairs": {
+        "create": {
+          "cpuAndPeakRssMedians": {
+            "prior": {
+              "cpuNs": 1491.2,
+              "peakRss": 8986624.0
+            },
+            "new": {
+              "cpuNs": 1125.3,
+              "peakRss": 8970240.0
+            }
+          },
+          "revisedLowerCpuPairs": 4
+        },
+        "create-update": {
+          "cpuAndPeakRssMedians": {
+            "prior": {
+              "cpuNs": 104305.5,
+              "peakRss": 13238272.0
+            },
+            "new": {
+              "cpuNs": 104674.9,
+              "peakRss": 13281280.0
+            }
+          },
+          "revisedLowerCpuPairs": 5
+        },
+        "first": {
+          "cpuAndPeakRssMedians": {
+            "prior": {
+              "cpuNs": 15048000.0,
+              "peakRss": 13266944.0
+            },
+            "new": {
+              "cpuNs": 14949500.0,
+              "peakRss": 13240320.0
+            }
+          },
+          "revisedLowerCpuPairs": 4
+        }
+      },
+      "abi": {
+        "prior": {
+          "archiveSha256": "3acb9a7e5f2da92c868f8355337dd2fb7433e3161b59128e62b5d7f2cb2218fe",
+          "dylibSha256": "06fa62099befb7f4212043a8a9a7e37ec7d93da5ce367e07e9065d1ea5eebd3a",
+          "archiveBytes": 36569472,
+          "count": 285
+        },
+        "new": {
+          "archiveSha256": "0fa185bb2fc6e6e08087fe2c8f7b1b70612110a435199da5154f096b84ab750f",
+          "dylibSha256": "c2bfb060ba390cb084307cf3d09e47c1960c1bc637d18d4a53c975219854fd0e",
+          "archiveBytes": 36568880,
+          "count": 284
+        }
+      },
+      "linkedProbe": {
+        "prior": {
+          "fileBytes": 4090352,
+          "textSegmentBytes": 2318336,
+          "machineCodeBytes": 1962688
+        },
+        "new": {
+          "fileBytes": 4090448,
+          "textSegmentBytes": 2318336,
+          "machineCodeBytes": 1962656
+        }
+      }
+    }
+  },
+  "build": {
+    "method": "Four clean locked multi-target Rust bridge builds with three Cargo jobs and line-table debug information. Same checkout path and toolchain, new target directories per build, shared source checkout and uncontrolled OS caches. The two wall-time pairs favor different implementations.",
+    "samples": [
+      {
+        "side": "prior",
+        "elapsedS": 89.4,
+        "userS": 212.11,
+        "systemS": 8.94,
+        "peakRssBytes": 532692992,
+        "libraries": {
+          "aarch64-apple-darwin": {
+            "archiveBytes": 36126856,
+            "dylibBytes": 2256192
+          },
+          "x86_64-apple-darwin": {
+            "archiveBytes": 36569816,
+            "dylibBytes": 2290320
+          }
+        }
+      },
+      {
+        "side": "new",
+        "elapsedS": 63.64,
+        "userS": 170.37,
+        "systemS": 6.91,
+        "peakRssBytes": 541278208,
+        "libraries": {
+          "aarch64-apple-darwin": {
+            "archiveBytes": 36126424,
+            "dylibBytes": 2255440
+          },
+          "x86_64-apple-darwin": {
+            "archiveBytes": 36569392,
+            "dylibBytes": 2289552
+          }
+        }
+      },
+      {
+        "side": "new",
+        "elapsedS": 85.68,
+        "userS": 185.67,
+        "systemS": 7.36,
+        "peakRssBytes": 534183936,
+        "libraries": {
+          "aarch64-apple-darwin": {
+            "archiveBytes": 36126424,
+            "dylibBytes": 2255440
+          },
+          "x86_64-apple-darwin": {
+            "archiveBytes": 36569392,
+            "dylibBytes": 2289552
+          }
+        }
+      },
+      {
+        "side": "prior",
+        "elapsedS": 66.94,
+        "userS": 162.29,
+        "systemS": 8.06,
+        "peakRssBytes": 532578304,
+        "libraries": {
+          "aarch64-apple-darwin": {
+            "archiveBytes": 36126856,
+            "dylibBytes": 2256192
+          },
+          "x86_64-apple-darwin": {
+            "archiveBytes": 36569816,
+            "dylibBytes": 2290320
+          }
+        }
+      }
+    ]
+  },
+  "verified": {
+    "weakMenusReleasedPerConfigurationAndArchitecture": 128,
+    "independentBehaviorTraces": {
+      "public-arm64": "5d97511e0f20c87818464bf29d91bd2976710eb22c63a90053ed7023bff1a89d",
+      "public-x86_64": "5d97511e0f20c87818464bf29d91bd2976710eb22c63a90053ed7023bff1a89d",
+      "previous-arm64": "5d97511e0f20c87818464bf29d91bd2976710eb22c63a90053ed7023bff1a89d",
+      "previous-x86_64": "5d97511e0f20c87818464bf29d91bd2976710eb22c63a90053ed7023bff1a89d",
+      "candidate-arm64": "5d97511e0f20c87818464bf29d91bd2976710eb22c63a90053ed7023bff1a89d",
+      "candidate-x86_64": "5d97511e0f20c87818464bf29d91bd2976710eb22c63a90053ed7023bff1a89d"
+    },
+    "independentBehavior": "Published, previous and revised builds reproduced the same install, failed install and retry, repeated install, on-demand state reads, item replacement, four selectors and menu release trace on both slices. The peer used a synthetic status bar and real NSMenu.",
+    "rustUnitTests": 119,
+    "clippy": "passed with warnings denied",
+    "format": "passed",
+    "developmentHarness": "INCONCLUSIVE",
+    "hostedReference": "Runs 146 and 147 exercised actions on both native Macs for the build before the constructor removal. Run 146 contained no popup captures or menu timing samples. Hosted coverage of this revised package is pending at the time of this receipt."
+  },
+  "hashes": {
+    "results.json": "01cf45c59b1fde80f1049706453abb97f35b3a6f92ed399d7ee6dee55ca53ce3",
+    "mixed-results.json": "f30d1864e4e649ccf7403f9eb3f3084d72fcfdd325f38d79ff3a7b2aed1cf8c8",
+    "peer.json": "a2f53a341d068ff3f202fef52b3645ccf90c32c76db6cefbb3304b5521cf042a",
+    "change.patch": "bda8846e91df2f5391e51644b47081355149e2cfd6281f7204eabd85f848dc67",
+    "main.swift": "d2ed89189e4b2afb3f491c80b9ea2cfb46a51b92af30c8eb38d149e8d591a950",
+    "mixed.py": "0c91056e732edc5288507a6716ea1549a26931a2eeb667cf28d4a6a5dade0a00",
+    "clean-builds.json": "ca84ee68277384e3802150ccdc32b5357b899f8467b54d0ce22252eaa3a8166f",
+    "gate.json": "5a7d1d914abdd49bb0cd347ca698f1c29b8f4c194ec0b20ad45e0a58a66fabf3"
+  }
+}
