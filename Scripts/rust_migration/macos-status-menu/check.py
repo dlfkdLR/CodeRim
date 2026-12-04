@@ -16,6 +16,11 @@ ROOT = HERE.parents[2]
 SIDES = ("release", "rust")
 
 
+def hosted_job():
+    return {"attempt": os.environ.get("GITHUB_RUN_ATTEMPT"), "job": os.environ.get("GITHUB_JOB"),
+            "checkRunId": os.environ.get("MENU_CHECK_RUN_ID"), "environment": os.environ.get("RUNNER_ENVIRONMENT")}
+
+
 def build(side, arch, archive, output):
     directory = output / side
     app = directory / "MenuProbe.app"
@@ -202,7 +207,7 @@ def repeat_popups(binaries, observations, directory, decoder, attempt, first_ord
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--archive", required=True, type=Path, help="matching macOS Rust bridge static library")
+    parser.add_argument("--archive", type=Path, help="matching macOS Rust bridge static library")
     parser.add_argument("--arch", choices=["arm64", "x86_64"], required=True)
     parser.add_argument("--output", required=True, type=Path, help="new directory for probes and observations")
     parser.add_argument("--capture", action="store_true", help="compare the live, owned popup windows (screen capture access required)")
@@ -211,8 +216,11 @@ def main():
     parser.add_argument("--samples", default=0, type=int, help="number of interleaved startup and 400-update samples per executable")
     pair = parser.add_mutually_exclusive_group()
     pair.add_argument("--save-reference", type=Path, help="save a complete ARM64 capture for a hosted retry")
-    pair.add_argument("--reference-attempt", type=Path, help="replay the signed probes from a previous attempt")
+    pair.add_argument("--reference-attempt", "--reference-capture", type=Path,
+                      help="replay signed probes on a separate hosted Mac")
     args = parser.parse_args()
+    if args.archive is None and not args.reference_attempt:
+        parser.error("--archive is required when building the menu probes")
     if args.save_reference or args.reference_attempt:
         if args.arch != "arm64" or not args.capture or os.environ.get("GITHUB_ACTIONS") != "true":
             parser.error("paired attempts require a hosted ARM64 capture")
@@ -257,7 +265,7 @@ def main():
             first = args.first_popup or ("rust" if rust_first else "release")
             observations["captureContext"] = {
                 "head": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
-                "runId": os.environ.get("GITHUB_RUN_ID"), "attempt": attempt_number if hosted else None,
+                "runId": os.environ.get("GITHUB_RUN_ID"), **hosted_job(),
                 "machine": os.uname().machine,
                 "osBuild": subprocess.check_output(["sw_vers", "-buildVersion"], text=True).strip(),
                 "runnerImage": os.environ.get("ImageVersion"), "requestedSamples": args.samples,

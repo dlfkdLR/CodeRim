@@ -520,6 +520,8 @@ jobs:
           python3 Tests/Scripts/companion_cli_tests.py Rust/target/release/CodeRimCLI
 
   macos-storage-menu:
+    outputs:
+      replay-artifact: ${{ steps.popup.outcome == 'failure' && steps.saved.outputs.artifact-id || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -578,7 +580,9 @@ jobs:
           path: ${{ runner.temp }}/prior-menu
           digest-mismatch: error
       - name: Compare native status menu actions and rendering
+        id: popup
         env:
+          MENU_CHECK_RUN_ID: ${{ job.check_run_id }}
           REFERENCE_ID: ${{ steps.reference.outputs.id }}
         run: |
           pair=()
@@ -592,6 +596,7 @@ jobs:
           python3 Scripts/rust_migration/macos-status-menu/check.py --arch "$(uname -m)" --archive "$STORAGE_ARCHIVE" \
             --output "$RUNNER_TEMP/status-menu" --capture --samples 4 "${pair[@]}"
       - name: Retain the signed probes and complete first capture
+        id: saved
         if: ${{ !cancelled() && matrix.arch == 'arm64' && steps.reference.outputs.id == '' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
@@ -605,6 +610,41 @@ jobs:
           path: |
             ${{ runner.temp }}/source-stream.json
             ${{ runner.temp }}/import-transactions.json
+            ${{ runner.temp }}/status-menu/observations.json
+            ${{ runner.temp }}/status-menu/*-popup.png
+            ${{ runner.temp }}/status-menu/matched-positions.json
+          if-no-files-found: error
+
+  macos-menu-replay:
+    needs: macos-storage-menu
+    if: ${{ !cancelled() && github.run_attempt == '1' && needs.macos-storage-menu.outputs.replay-artifact != '' }}
+    runs-on: macos-26
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          artifact-ids: ${{ needs.macos-storage-menu.outputs.replay-artifact }}
+          github-token: ${{ github.token }}
+          run-id: ${{ github.run_id }}
+          path: ${{ runner.temp }}/prior-menu
+          digest-mismatch: error
+      - name: Replay the signed menu probes in opposite order on a fresh Mac
+        env:
+          MENU_CHECK_RUN_ID: ${{ job.check_run_id }}
+        run: |
+          python3 Scripts/rust_migration/macos-status-menu/check.py --arch arm64 --capture --samples 4 \
+            --reference-capture "$RUNNER_TEMP/prior-menu" --output "$RUNNER_TEMP/status-menu"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() }}
+        with:
+          name: arm64-menu-opposite-order-${{ github.run_attempt }}
+          path: |
             ${{ runner.temp }}/status-menu/observations.json
             ${{ runner.temp }}/status-menu/*-popup.png
             ${{ runner.temp }}/status-menu/matched-positions.json

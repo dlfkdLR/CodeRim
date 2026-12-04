@@ -142,14 +142,32 @@ def save(source, destination):
         staged.rename(destination)
 
 
+def is_later_capture(reference, current):
+    attempt = current.get("attempt")
+    if not isinstance(attempt, str) or not re.fullmatch(r"[1-9][0-9]*", attempt):
+        return False
+    if current.get("job") == "macos-menu-replay":
+        ids = [context.get("checkRunId") for context in (reference, current)]
+        return (reference["attempt"] == attempt and reference.get("job") == "macos-storage-menu"
+                and reference.get("environment") == current.get("environment") == "github-hosted"
+                and all(isinstance(value, str) and re.fullmatch(r"[1-9][0-9]*", value) for value in ids)
+                and ids[0] != ids[1])
+    return int(reference["attempt"]) < int(attempt)
+
+
 def restore(source, destination, root):
+    from check import hosted_job
+
     data = receipt(source)
     ctx = data["captureContext"]
-    current_attempt = os.environ["GITHUB_RUN_ATTEMPT"]
+    current = hosted_job()
     require(os.environ.get("GITHUB_ACTIONS") == "true" and ctx["runId"] == os.environ.get("GITHUB_RUN_ID")
-            and re.fullmatch(r"[1-9][0-9]*", current_attempt) and int(ctx["attempt"]) < int(current_attempt)
+            and is_later_capture(ctx, current)
             and ctx["head"] == subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
             and ctx["machine"] == os.uname().machine, "Reference came from another run, revision or architecture")
+    if current["job"] == "macos-menu-replay":
+        require(ctx["osBuild"] == subprocess.check_output(["sw_vers", "-buildVersion"], text=True).strip()
+                and ctx["runnerImage"] == os.environ.get("ImageVersion"), "Different replay runner image")
     frames(source, data)
     return copy_bundles(source, destination, data), data["popupCaptureOrder"][1]
 
@@ -157,10 +175,11 @@ def restore(source, destination, root):
 def compare(reference, current):
     first, second = (receipt(d) for d in (reference, current))
     a, b = (data["captureContext"] for data in (first, second))
-    for field in ("runId", "head", "machine", "osBuild", "runnerImage"):
+    for field in ("runId", "head", "machine", "osBuild", "runnerImage", "requestedSamples"):
         require(a[field] == b[field], f"Different runner context: {field}")
-    require(int(a["attempt"]) < int(b["attempt"]) and first["popupCaptureOrder"] == second["popupCaptureOrder"][::-1],
-            "Expected a later attempt with reversed capture order")
+    require(is_later_capture(a, b)
+            and first["popupCaptureOrder"] == second["popupCaptureOrder"][::-1],
+            "Expected an independent capture with reversed popup order")
     for side in SIDES:
         require(a["executables"][side]["sha256"] == b["executables"][side]["sha256"],
                 f"{side}: different executables across attempts")
@@ -174,7 +193,8 @@ def compare(reference, current):
             rows.append({"position": len(rows) + 1, "reference": left.name, "retry": right.name,
                          "differentFields": [k for k in state if state[k] != retry_state[k]],
                          **difference(decoder, left, right, tmp / "pixels")})
-    report = {"referenceAttempt": a["attempt"], "retryAttempt": b["attempt"], "positions": rows,
+    report = {"referenceAttempt": a["attempt"], "retryAttempt": b["attempt"],
+              "referenceCheckRunId": a.get("checkRunId"), "replayCheckRunId": b.get("checkRunId"), "positions": rows,
               "referenceFailures": first.get("failures", []), "retryFailures": second.get("failures", [])}
     (current / "matched-positions.json").write_text(json.dumps(report, indent=2) + "\n")
     require(all(not row["differentFields"] and row["changedPixels"] == 0 for row in rows),
