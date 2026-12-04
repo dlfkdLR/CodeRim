@@ -67,6 +67,18 @@ func replay() {
     for x: Double in [-.infinity, -1500, -100, -0.0499, -0.0, .nan, 100, 135, .infinity] {
         print("summary|\(UsagePace(percentagePoints: x).summary)")
     }
+
+    // Exercise a calendar whose resolved time zone changes inside this disposable process.
+    let savedZone = NSTimeZone.default
+    defer { NSTimeZone.default = savedZone }
+    let liveCalendar = Calendar.autoupdatingCurrent
+    let reset = instant.addingTimeInterval(4 * 3600)
+    let block = UsageBlock(reason: "Quota", resetsAt: reset)
+    for identifier in ["America/New_York", "Asia/Seoul", "America/New_York"] {
+        NSTimeZone.default = TimeZone(identifier: identifier)!
+        print(ResetCopy.text(for: reset, now: instant, calendar: liveCalendar))
+        print(block.summary(now: instant, calendar: liveCalendar))
+    }
 }
 
 @inline(never)
