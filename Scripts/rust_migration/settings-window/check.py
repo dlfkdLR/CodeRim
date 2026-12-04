@@ -127,6 +127,20 @@ def clock_advanced(before, after):
     )
 
 
+def record_selection_timeout(proc, output, title, error):
+    trace = (error.stderr or b"").decode(errors="replace")
+    log = output / "selection-timeouts.log"
+    first_timeout = not log.exists()
+    with log.open("a", encoding="utf-8") as stream:
+        print(title, trace, sep="\n", file=stream)
+    if first_timeout and proc.poll() is None:
+        # The parent still owns this unreaped child. Capture only the disposable app.
+        subprocess.run(
+            ["/usr/bin/sample", str(proc.pid), "1", "10", "-file", output / "selection-timeout.sample.txt"],
+            check=True, timeout=8, stdout=subprocess.DEVNULL,
+        )
+
+
 def capture(observer, app, work, output, appearance, anchor=None):
     work.mkdir()
     policy = work / "fixture.sb"
@@ -151,9 +165,24 @@ def capture(observer, app, work, output, appearance, anchor=None):
         def observe(*args, timeout=30):
             if proc.poll() is not None:
                 raise RuntimeError(f"Disposable app exited with {proc.returncode}")
-            return subprocess.check_output(
-                [observer, str(proc.pid), app, *args], text=True, timeout=timeout
-            ).strip()
+            selecting = args[0] == "select"
+            try:
+                value = subprocess.check_output(
+                    [observer, str(proc.pid), app, *args], text=not selecting, timeout=timeout,
+                    stderr=subprocess.PIPE if selecting else None,
+                )
+                return (value.decode() if selecting else value).strip()
+            except subprocess.TimeoutExpired as error:
+                if selecting:
+                    try:
+                        record_selection_timeout(proc, output, args[1], error)
+                    except (OSError, subprocess.SubprocessError) as diagnostic_error:
+                        print(f"Selection diagnostics failed: {diagnostic_error}", file=sys.stderr)
+                raise
+            except subprocess.CalledProcessError as error:
+                if error.stderr:
+                    print(error.stderr.decode(errors="replace").rstrip(), file=sys.stderr)
+                raise
 
         database = home / "Library/Application Support/CodexMeter/CodexMeter.sqlite"
         deadline = time.monotonic() + 45

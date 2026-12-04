@@ -87,6 +87,9 @@ guard AXIsProcessTrusted(), CGPreflightScreenCaptureAccess() else {
   fail("Per-window recording and accessibility permission required")
 }
 let command = CommandLine.arguments[3]
+func selectionPhase(_ name: String) {
+  FileHandle.standardError.write(Data(("Settings selection: " + name + "\n").utf8))
+}
 if let session = CGSessionCopyCurrentDictionary() as? [String: Any],
   (session["CGSSessionScreenIsLocked"] as? Bool) == true
 {
@@ -104,6 +107,7 @@ if command == "open" {
   }
   fail("Command-comma did not expose a Settings window")
 }
+if command == "select" { selectionPhase("locating owned Settings window") }
 guard let window = settingsWindow() else { fail("Owned settings window not found") }
 func settingsHasFocus() -> Bool {
   guard running?.isActive == true, let focused = attr(app, kAXFocusedWindowAttribute) else {
@@ -294,6 +298,7 @@ if command == "usage-stream" {
   guard CommandLine.arguments.count == 5 else { fail("Missing sidebar selection") }
   let target = CommandLine.arguments[4]
   var sidebars: [AXUIElement] = []
+  selectionPhase("locating sidebar")
   walk(window, maxDepth: 12) { node, _ in
     if text(node, kAXRoleAttribute) == kAXOutlineRole && text(node, kAXDescriptionAttribute) == "Settings sections" {
       sidebars.append(node)
@@ -302,6 +307,7 @@ if command == "usage-stream" {
   guard sidebars.count == 1, let sidebar = sidebars.first else {
     fail("Expected one Settings sections outline, found " + String(sidebars.count))
   }
+  selectionPhase("locating target row")
   let rows = attr(sidebar, kAXRowsAttribute) as? [AXUIElement] ?? []
   let matches = (rows.isEmpty ? children(sidebar) : rows).filter { row in
     guard text(row, kAXRoleAttribute) == kAXRowRole else { return false }
@@ -316,8 +322,10 @@ if command == "usage-stream" {
   guard matches.count == 1, let row = matches.first else {
     fail("Expected one sidebar row for " + target + ", found " + String(matches.count))
   }
+  selectionPhase("selecting target row")
   let error = AXUIElementSetAttributeValue(row, kAXSelectedAttribute as CFString, kCFBooleanTrue)
   if error != .success { fail("Cannot select " + target + " (" + String(error.rawValue) + ")") }
+  selectionPhase("matching selected AX and WindowServer windows")
   for _ in 0..<60 {
     if let current = settingsWindow(), text(current, kAXTitleAttribute) == target,
       windows().filter({ text($0, kAXTitleAttribute) == target }).count == 1,
@@ -328,6 +336,7 @@ if command == "usage-stream" {
     }
     Thread.sleep(forTimeInterval: 0.075)
   }
+  selectionPhase("reading final selection state")
   let selected = (attr(row, kAXSelectedAttribute) as? NSNumber)?.stringValue ?? "unavailable"
   let ax = windows().map { text($0, kAXTitleAttribute) }
   let visible = ownedLayerZeroWindows().map { $0[kCGWindowName as String] as? String ?? "<untitled>" }
