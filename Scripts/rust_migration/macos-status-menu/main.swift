@@ -53,6 +53,7 @@ if CommandLine.arguments.contains("--bench") {
   controller.menuNeedsUpdate(menu)
   let id = ProcessInfo.processInfo.processIdentifier
   let mode = RunLoop.Mode.eventTracking
+  let fromButton = CommandLine.arguments.contains("--button")
   let timer = Timer(timeInterval: 0.35, repeats: false) { _ in
     MainActor.assumeIsolated {
       guard let menu = statusItem()?.menu else { return }
@@ -70,6 +71,7 @@ if CommandLine.arguments.contains("--bench") {
         "pid": id, "windows": listed, "role": menu.accessibilityRole()?.rawValue ?? "",
         "visibleChildren": menu.accessibilityChildren()?.count ?? -1, "rows": describe(menu),
       ])
+      if fromButton { menu.cancelTracking() }
     }
   }
   let close = Timer(timeInterval: 4, repeats: false) { _ in
@@ -77,7 +79,7 @@ if CommandLine.arguments.contains("--bench") {
   }
   RunLoop.main.add(timer, forMode: mode)
   RunLoop.main.add(close, forMode: mode)
-  if CommandLine.arguments.contains("--button") {
+  if fromButton {
     button.performClick(nil)
   } else {
     menu.popUp(positioning: nil, at: NSPoint(x: 200, y: 400), in: nil)
