@@ -160,12 +160,19 @@ def split_input(exe, parts, env, timeout=12, *, command="claude-session-start", 
             flush = ctypes.WinDLL("kernel32", use_last_error=True).FlushFileBuffers
             flush.argtypes, flush.restype = [ctypes.c_void_p], ctypes.c_int
 
-            def consumed():
-                if not flush(pipe):
-                    code = ctypes.get_last_error()
-                    if code in (109, 232, 233):  # The child finished and closed stdin.
+            def write_and_wait(part):
+                try:
+                    # The CRT can report EINVAL when a reader exits between writes.
+                    # Use the named pipe's Win32 result for both write and flush.
+                    written, _ = _winapi.WriteFile(pipe, part)
+                    if written != len(part):
+                        raise RuntimeError(f"Short pipe write: {written} of {len(part)} bytes")
+                    if not flush(pipe):
+                        raise ctypes.WinError(ctypes.get_last_error())
+                except OSError as error:
+                    if error.winerror in (109, 232, 233):  # Broken, closing or disconnected.
                         return False
-                    raise ctypes.WinError(code)
+                    raise
                 return True
         else:
             import array
@@ -176,7 +183,11 @@ def split_input(exe, parts, env, timeout=12, *, command="claude-session-start", 
             reader = resources.enter_context(os.fdopen(read_fd, "rb", 0))
             writer = resources.enter_context(os.fdopen(write_fd, "wb", 0))
 
-            def consumed():
+            def write_and_wait(part):
+                try:
+                    writer.write(part)
+                except BrokenPipeError:
+                    return False
                 available = array.array("i", [0])
                 while child.poll() is None:
                     fcntl.ioctl(reader, termios.FIONREAD, available, True)
@@ -205,11 +216,12 @@ def split_input(exe, parts, env, timeout=12, *, command="claude-session-start", 
                     if child.poll() is not None:
                         break
                     try:
-                        writer.write(part)
-                    except BrokenPipeError:
-                        break
-                    if not consumed():
-                        break
+                        if not write_and_wait(part):
+                            break
+                    except OSError as error:
+                        raise RuntimeError(
+                            f"{exe.name} {command}: failed to send fragment {fragment} ({len(part)} bytes)"
+                        ) from error
                     if part and first_consumed is not None:
                         first_consumed(child)
                         first_consumed = None
@@ -323,6 +335,15 @@ def main():
             actual = split_input(candidate, parts, env)
             assert actual == expected, (index, expected, actual)
             checkpoint("Compared fragmented stdin", index + 1)
+        # A reader that exits early can produce the same empty result on both sides.
+        # This status depends on the numeric value and closing braces in the final fragment.
+        status_parts = [b'{"rate_limits":{"five_hour":{"used_percentage":', b'23', b'.5}}}']
+        status_output = (0, b"5 hours 24%" + os.linesep.encode(), b"")
+        for exe in (oracle, candidate):
+            observed = split_input(exe, status_parts, env, command="claude-status")
+            assert observed == status_output, (exe, "fragmented quota status", observed)
+        split_count = len(fragmented) + 1
+        checkpoint("Verified fragmented quota status", split_count)
         modules = None
         public_modules = None
         control_modules = None
@@ -334,7 +355,7 @@ def main():
                 def after_read(child):
                     names.extend(loaded_modules(child))
                     inventories[label] = list(names)
-                    checkpoint("Read " + label, len(fragmented))
+                    checkpoint("Read " + label, split_count)
                 outcome = split_input(exe, [b"{", b"}"], child_env, command=command, first_consumed=after_read)
                 assert outcome == expected and exe.name.lower() in names, (exe.name, outcome, names)
                 return names
@@ -357,7 +378,7 @@ def main():
             assert "coreclr.dll" in control_modules, control_modules
             modules = inspect("loadedWindowsModules", candidate)
             assert not managed_modules.intersection(modules), modules
-        checkpoint("Measuring standalone startup", len(fragmented))
+        checkpoint("Measuring standalone startup", split_count)
         timings = {}
         for cmd, data in [
             ("claude-session-start", b'{"session_id":"synthetic"}'),
@@ -399,7 +420,7 @@ def main():
         "commands": len(rows),
         "approvedMalformedCases": sum(len(x[2]) for x in corpus),
         "resultDigest": digest(json.dumps(rows).encode()),
-        "splitPipeCases": len(fragmented),
+        "splitPipeCases": split_count,
         "loadedWindowsModules": modules,
         "oracleLoadedWindowsModules": public_modules,
         "frameworkDependentControlModules": control_modules,
