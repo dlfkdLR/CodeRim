@@ -56,11 +56,7 @@ public enum CompanionSnapshotFile {
     }
 
     public static func read(from url: URL) throws -> CompanionSnapshot {
-        let info = try url.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey, .isSymbolicLinkKey])
-        guard info.isRegularFile == true, info.isSymbolicLink != true,
-              let size = info.fileSize, size <= 1_048_576 else { throw SnapshotError.invalidFile }
-        let data = try Data(contentsOf: url)
-        guard data.count <= 1_048_576 else { throw SnapshotError.invalidFile }
+        let data = try readRegularFile(from: url)
         #if CODERIM_RUST_WIDGET_ROWS
         // Large files can contain individual strings approaching the 1 MiB wire
         // limit. Avoid retaining those strings and a second copy of the source.
@@ -71,6 +67,66 @@ public enum CompanionSnapshotFile {
         }
         #endif
         return try decode(data)
+    }
+
+    private static func readRegularFile(from url: URL) throws -> Data {
+        let limit = 1_048_576
+        // URL metadata can already be cached by a caller. Keep the published file eligibility
+        // checks and validate the opened descriptor before allocating space for its contents.
+        let metadata = try url.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey])
+        guard url.isFileURL, metadata.isRegularFile == true, metadata.isSymbolicLink != true,
+              let size = metadata.fileSize, size <= limit else { throw SnapshotError.invalidFile }
+        func readError(_ status: Int32) -> NSError {
+            let code: CocoaError.Code = switch status {
+            case ENOENT: .fileReadNoSuchFile
+            case EACCES, EPERM: .fileReadNoPermission
+            case ENAMETOOLONG: .fileReadInvalidFileName
+            default: .fileReadUnknown
+            }
+            return NSError(domain: NSCocoaErrorDomain, code: code.rawValue,
+                           userInfo: [NSFilePathErrorKey: url.path, NSURLErrorKey: url,
+                                      NSUnderlyingErrorKey: NSError(domain: NSPOSIXErrorDomain, code: Int(status))])
+        }
+        let descriptor = try url.withUnsafeFileSystemRepresentation { path in
+            guard let path else { throw CocoaError(.fileReadInvalidFileName, userInfo: [NSURLErrorKey: url]) }
+            let fd = Darwin.open(path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK)
+            guard fd >= 0 else {
+                let status = errno
+                if status == ELOOP { throw SnapshotError.invalidFile }
+                throw readError(status)
+            }
+            return fd
+        }
+        defer { Darwin.close(descriptor) }
+        var info = stat()
+        guard fstat(descriptor, &info) == 0 else { throw readError(errno) }
+        guard info.st_mode & S_IFMT == S_IFREG, (0...Int64(limit)).contains(info.st_size) else {
+            throw SnapshotError.invalidFile
+        }
+
+        // Reserve one extra byte so a growing file cannot exceed the limit while being read.
+        var data = Data(count: Int(info.st_size) + 1)
+        var used = 0
+        while true {
+            let n = try data.withUnsafeMutableBytes { buffer in
+                let destination = buffer.baseAddress!.advanced(by: used)
+                var count: Int
+                repeat {
+                    count = Darwin.read(descriptor, destination, buffer.count - used)
+                } while count < 0 && errno == EINTR
+                if count < 0 { throw readError(errno) }
+                return count
+            }
+            if n == 0 {
+                // An in-place writer may have changed the size. Cache just the bytes actually read.
+                if data.count - used > 1 { return data.withUnsafeBytes { Data($0.prefix(used)) } }
+                data.count = used
+                return data
+            }
+            used += n
+            guard used <= limit else { throw SnapshotError.invalidFile }
+            if used == data.count { data.count = min(limit + 1, used + 65_536) }
+        }
     }
 
     #if CODERIM_RUST_WIDGET_ROWS
@@ -113,7 +169,7 @@ public enum CompanionSnapshotFile {
             // After wholesale replacements, release both the rows and their bytes.
             // Probe again after three full reads. Every call still reads the file.
             let next: CachedRead = retryAfter > 0 ? .retryAfter(retryAfter)
-                : .snapshot(data.withUnsafeBytes { Data($0) }, snapshot)
+                : .snapshot(data, snapshot)
             lock.withLock { last = next }
             return snapshot
         }
