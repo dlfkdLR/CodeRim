@@ -21,18 +21,27 @@ TARGET = Path(os.environ.get("CARGO_TARGET_DIR", RUST / "target")).resolve()
 ARCHIVE = "libcoderim_accounting_bridge.a"
 
 
-def build_library(triple=None, package="coderim-accounting-bridge"):
+def build_library_slices(package, triples):
     command = ["cargo", "build", "--manifest-path", str(RUST / "Cargo.toml"),
                "--locked", "--release", "--target-dir", str(TARGET), "-p", package]
-    output = TARGET
     env = {**os.environ, "MACOSX_DEPLOYMENT_TARGET": "14.0"}
-    if triple:
+    if triples:
         # The bundle ships stripped. Retain source locations in the companion dSYM.
         env["CARGO_PROFILE_RELEASE_DEBUG"] = "line-tables-only"
+    for triple in triples:
         command.extend(["--target", triple])
-        output /= triple
     subprocess.run(command, check=True, env=env)
-    return output / "release" / ("lib" + package.replace("-", "_") + ".a")
+    name = "lib" + package.replace("-", "_") + ".a"
+    return [TARGET / triple / "release" / name for triple in triples or ("",)]
+
+
+def build_library(triple=None, package="coderim-accounting-bridge"):
+    return build_library_slices(package, (triple,) if triple else ())[0]
+
+
+def build_universal_library(output, package):
+    slices = build_library_slices(package, ("aarch64-apple-darwin", "x86_64-apple-darwin"))
+    subprocess.run(["lipo", "-create", *slices, "-output", output], check=True)
 
 
 def swift_options(command):
@@ -137,14 +146,13 @@ def swift_bridge_flags(command, scratch):
     if defined and has_archive:
         return flags
     arches = swift_architectures(options)
-    libs = [build_library(("aarch64" if arch == "arm64" else arch) + "-apple-darwin")
-            for arch in arches]
-    if len(libs) == 1:
-        archive = pin_link_archive(libs[0], scratch / "rust-bridge")
+    if len(arches) == 1:
+        triple = ("aarch64" if arches[0] == "arm64" else arches[0]) + "-apple-darwin"
+        archive = pin_link_archive(build_library(triple), scratch / "rust-bridge")
     else:
         with tempfile.TemporaryDirectory(dir=scratch) as staging:
             source = Path(staging) / "universal.a"
-            subprocess.run(["lipo", "-create", *libs, "-output", source], check=True)
+            build_universal_library(source, "coderim-accounting-bridge")
             archive = pin_link_archive(source, scratch / "rust-bridge")
     return [*flags, "-Xlinker", str(archive)]
 
@@ -271,8 +279,7 @@ def prepare_bundle_inputs(directory):
         ("CODERIM_RUST_WIDGET_ARCHIVE", "coderim-widget", "libcoderim_widget.a"),
     ]:
         if not os.environ.get(variable):
-            slices = [build_library(arch + "-apple-darwin", package) for arch in ("aarch64", "x86_64")]
-            subprocess.run(["lipo", "-create", *slices, "-output", directory / name], check=True)
+            build_universal_library(directory / name, package)
     for variable, product in (("CODERIM_MIGRATION_CLI", "CodeRimCLI"),
                               ("CODERIM_CLAUDE_STATUS_BRIDGE", "CodeRimClaudeBridge")):
         if not os.environ.get(variable):
@@ -371,10 +378,8 @@ def main():
         with tempfile.TemporaryDirectory() as directory:
             source = args.source
             if source is None:
-                libs = [build_library(arch + "-apple-darwin", "coderim-widget")
-                        for arch in ("aarch64", "x86_64")]
                 source = Path(directory) / "widget.a"
-                subprocess.run(["lipo", "-create", *libs, "-output", source], check=True)
+                build_universal_library(source, "coderim-widget")
             archive = pin_link_archive(source, args.cache.absolute())
             for arch in ("arm64", "x86_64"):
                 subprocess.run(["lipo", archive, "-verify_arch", arch], check=True)
