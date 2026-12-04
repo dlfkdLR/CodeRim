@@ -1,0 +1,98 @@
+{
+  "dateUTC": "2026-12-04",
+  "reviewedHead": "24fbe5f10e92de24835d4dc53194ba80f7cbb973",
+  "scope": "Published advisories for the resolved dependencies of the local checkout at the stated date. Vendored sources, native platform components and application code require separate review.",
+  "rust": {
+    "tool": "cargo-audit 0.22.2",
+    "database": "https://github.com/RustSec/advisory-db",
+    "databaseCommit": "5cbfe494a310f0527586e8caed26224659dc12c5",
+    "advisories": 1597,
+    "inventories": {
+      "Rust/Cargo.lock": {
+        "sha256": "520d3d809d9b6c45c35086c0e4da0c9d76c8434a0406492b5f69030984f18276",
+        "resolvedPackages": 28,
+        "matchedAdvisories": 0,
+        "warnings": {}
+      },
+      "Experiments/Normalization/Cargo.lock": {
+        "sha256": "f79371c3e2dacdba7f96ef51e68f2ac103c36bb078db626ccd041f4c3d1d5e2a",
+        "resolvedPackages": 1,
+        "matchedAdvisories": 0,
+        "warnings": {}
+      }
+    }
+  },
+  "nuget": {
+    "tool": ".NET SDK 10.0.401",
+    "source": [
+      "https://api.nuget.org/v3/index.json"
+    ],
+    "auditMode": "all",
+    "includeTransitive": true,
+    "projects": 8,
+    "uniquePackageVersions": 27,
+    "matchedAdvisories": 0,
+    "inventory": {
+      "Acornima": "1.7.0",
+      "BouncyCastle.Cryptography": "2.7.0",
+      "Jint": "4.16.2",
+      "Microsoft.ApplicationInsights": "2.23.0",
+      "Microsoft.Bcl.AsyncInterfaces": "6.0.0",
+      "Microsoft.Data.Sqlite": "10.0.12",
+      "Microsoft.Data.Sqlite.Core": "10.0.12",
+      "Microsoft.Testing.Extensions.Telemetry": "1.9.1",
+      "Microsoft.Testing.Extensions.TrxReport.Abstractions": "1.9.1",
+      "Microsoft.Testing.Platform": "1.9.1",
+      "Microsoft.Testing.Platform.MSBuild": "1.9.1",
+      "Microsoft.Win32.Registry": "5.0.0",
+      "QRCoder": "1.6.0",
+      "SQLite": "3.53.4",
+      "SQLitePCLRaw.bundle_e_sqlite3": "3.0.5",
+      "SQLitePCLRaw.config.e_sqlite3": "3.0.5",
+      "SQLitePCLRaw.core": "3.0.5",
+      "SQLitePCLRaw.provider.e_sqlite3": "3.0.5",
+      "xunit.analyzers": "1.27.0",
+      "xunit.v3": "3.2.2",
+      "xunit.v3.assert": "3.2.2",
+      "xunit.v3.common": "3.2.2",
+      "xunit.v3.core.mtp-v1": "3.2.2",
+      "xunit.v3.extensibility.core": "3.2.2",
+      "xunit.v3.mtp-v1": "3.2.2",
+      "xunit.v3.runner.common": "3.2.2",
+      "xunit.v3.runner.inproc.console": "3.2.2"
+    }
+  },
+  "swift": {
+    "lockSha256": "9482b5b4ed0e20dae76d17f901ddba7423636612f93f727d63e9b0d93defa6fa",
+    "service": "https://api.osv.dev/v1/querybatch",
+    "packageEcosystem": "SwiftURL",
+    "pinnedCommitQueries": 9,
+    "taggedVersionQueries": 6,
+    "matchedAdvisories": 0,
+    "positiveControl": {
+      "package": "github.com/sparkle-project/Sparkle",
+      "version": "2.9.1",
+      "returned": [
+        "GHSA-g3hp-f6mg-559v",
+        "GHSA-hg88-v3cw-3qrh"
+      ]
+    },
+    "requestSHA256": "db18038f97a755f03203a3bc1b6af96d1eb80c423f7c1bb1e601d605c569545e",
+    "responseSHA256": "fc6521390eaf0a3333c4638307dad310418f9ef34e50f8355fb55dd836132a3a",
+    "catalog": {
+      "unwithdrawnSwiftRecords": 64,
+      "publishedNamesForPins": {
+        "sparkle": [
+          "github.com/sparkle-project/Sparkle"
+        ],
+        "swift-asn1": [
+          "github.com/apple/swift-asn1"
+        ]
+      }
+    }
+  },
+  "mobileRelay": {
+    "manifestSha256": "46a4cf030f3598a924c64dfc8ec99019a0af69a1d171c875ea7f6954b1d13e0a",
+    "declaredNpmDependencies": 0
+  }
+}

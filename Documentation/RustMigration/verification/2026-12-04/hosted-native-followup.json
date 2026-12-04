@@ -1,0 +1,462 @@
+{
+  "run": {
+    "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/47319651887",
+    "head": "6d32aa9ddc9671f2cacc503b518df6ec7b024ff0",
+    "status": "failure",
+    "success": 23,
+    "totalJobs": 27,
+    "failedJobs": [
+      "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)",
+      "macos-bundle-x86_64",
+      "macos-settings-window",
+      "macos-settings-window-x86_64"
+    ],
+    "peakJobsFromFirstStepToCompletion": 13,
+    "wallSeconds": 3414,
+    "secondsFromCreationToFirstStep": {
+      "macos-package-build": 640,
+      "iphone-provider-search": 761
+    },
+    "selectedStepSeconds": {
+      "macos-package-build": {
+        "Build universal ad-hoc migration bundle": 1579,
+        "Verify offline install from the release ZIP and DMG": 34
+      },
+      "iphone-provider-search": {
+        "Prepare the iPhone Simulator and Rust target in parallel": 102,
+        "Compare actual provider selection and search on the same iPhone Simulator": 1547,
+        "Observe dashboard freshness with the source Rust candidate": 90
+      }
+    }
+  },
+  "packages": {
+    "publishedRelease": "v2.1.41",
+    "candidateSigning": "ad hoc QA",
+    "sizes": {
+      "zip": {
+        "publishedBytes": 33022789,
+        "publishedSHA256": "4ac0af13250c2517683f3dd423df612db04a496913625cfea4021b19a0d4cf78",
+        "candidateBytes": 28595507,
+        "candidateSHA256": "01dd0715f21c8164695e998e3c3f62d1593e6a72be7c17421663129e41317ccd"
+      },
+      "dmg": {
+        "publishedBytes": 38492982,
+        "publishedSHA256": "07f6e31a79fbaaeeea228d15211f662715d0aabe22f8c2a7d542618b17b69d89",
+        "candidateBytes": 32180769,
+        "candidateSHA256": "6c46694c8cd471d389562f71c68ade931d463c9e65070e8e6792bf89f4086cfa"
+      }
+    },
+    "zipContents": {
+      "published": {
+        "entryUncompressedBytes": 117676887,
+        "appExecutableBytes": 109470416,
+        "widgetExecutableBytes": 1788640,
+        "cliBytes": 2359760
+      },
+      "candidate": {
+        "entryUncompressedBytes": 70700014,
+        "appExecutableBytes": 59729104,
+        "widgetExecutableBytes": 4853008,
+        "cliBytes": 2103488
+      }
+    }
+  },
+  "macOS": {
+    "arm64": {
+      "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O",
+      "power": "Now drawing from 'AC Power'",
+      "orderedValues": [
+        "published",
+        "candidate"
+      ],
+      "startup": {
+        "fresh_profile": {
+          "medianMs": [
+            429.841,
+            352.062
+          ],
+          "candidateLowerPairs": 5,
+          "intervalPairs": {
+            "candidateEarlier": 3,
+            "indeterminate": 2
+          }
+        },
+        "reopened_profile": {
+          "medianMs": [
+            406.847,
+            358.013
+          ],
+          "candidateLowerPairs": 4,
+          "intervalPairs": {
+            "candidateEarlier": 2,
+            "indeterminate": 3
+          }
+        }
+      },
+      "idle": {
+        "cpu_ms": [
+          1136.922333,
+          289.20275
+        ],
+        "energy_nj": [
+          0,
+          0
+        ],
+        "disk_read_bytes": [
+          4096,
+          4096
+        ],
+        "disk_written_bytes": [
+          0,
+          0
+        ],
+        "interrupt_wakeups": [
+          442,
+          387
+        ],
+        "package_idle_wakeups": [
+          294,
+          280
+        ],
+        "logical_writes": [
+          0,
+          0
+        ],
+        "cpu_percent": [
+          1.261966,
+          0.320852
+        ],
+        "resident_bytes": [
+          88915968,
+          88342528
+        ],
+        "footprint_bytes": [
+          20711616,
+          19531840
+        ],
+        "peak_footprint_bytes": [
+          20842752,
+          19679296
+        ]
+      },
+      "resourceInputSHA256": {
+        "launch.json": "e1e0b1d5b598c653932539192fdeee7e35cc0937e7cd295c6c4c7780d0b6c48b",
+        "idle.json": "ed0dfe0437bcea06c2bcf52af12fd40e59c7de3766796d30c9f757f8d2d6895f"
+      },
+      "settings": {
+        "expectedPairedPanes": 24,
+        "availablePairedPanes": 13,
+        "equalRgbaPairs": 13,
+        "equalAxPairs": 13,
+        "failureByBuildAndAppearance": {
+          "reference/Light": "Updated age changed during all three captures of normal-usage"
+        },
+        "rejectedClockAttempts": 4,
+        "fullGatePassed": false
+      },
+      "statusMenu": {
+        "actionsEqual": true,
+        "combinations": 4,
+        "timingSamples": 0,
+        "recordedImages": 0
+      },
+      "installationsVerified": [
+        "zip",
+        "dmg"
+      ],
+      "rollbackReceiptSHA256": "398d226fc6eeda0c9444ff90ca57c37a36ede99aa07e9ac5fb454fef99afa53f",
+      "renameReceiptSHA256": "c02420b35fe2860b7aaf7dd884ddb161ddc844bcefd21be52f8b55e19557b577",
+      "restart": {
+        "successfulCallbacks": [
+          "published",
+          "rust",
+          "rapid-exit",
+          "rolled-back-bundle",
+          "published-veto-through-timeout",
+          "veto-through-timeout"
+        ],
+        "alertControls": {
+          "published": [
+            [
+              "A newer version was downloaded but can't replace CodeRim while it is running. Restarting applies it. You can keep using this version until then.",
+              "Later",
+              "Restart CodeRim to finish updating",
+              "Restart Now"
+            ]
+          ],
+          "candidate": [
+            [
+              "A newer version was downloaded but can't replace CodeRim while it is running. Restarting applies it. You can keep using this version until then.",
+              "Later",
+              "Restart CodeRim to finish updating",
+              "Restart Now"
+            ]
+          ]
+        },
+        "timedOut45Seconds": []
+      }
+    },
+    "x86_64": {
+      "os": "macOS-26.6.1-x86_64-i386-64bit-Mach-O",
+      "power": "Now drawing from 'AC Power'",
+      "orderedValues": [
+        "published",
+        "candidate"
+      ],
+      "startup": {
+        "fresh_profile": {
+          "medianMs": [
+            507.508,
+            608.895
+          ],
+          "candidateLowerPairs": 1,
+          "intervalPairs": {
+            "candidateEarlier": 1,
+            "candidateLater": 1,
+            "indeterminate": 3
+          }
+        },
+        "reopened_profile": {
+          "medianMs": [
+            483.834,
+            540.722
+          ],
+          "candidateLowerPairs": 1,
+          "intervalPairs": {
+            "candidateEarlier": 1,
+            "indeterminate": 3,
+            "candidateLater": 1
+          }
+        }
+      },
+      "idle": {
+        "cpu_ms": [
+          914.945329,
+          160.987188
+        ],
+        "energy_nj": [
+          0,
+          0
+        ],
+        "disk_read_bytes": [
+          0,
+          0
+        ],
+        "disk_written_bytes": [
+          0,
+          0
+        ],
+        "interrupt_wakeups": [
+          413,
+          390
+        ],
+        "package_idle_wakeups": [
+          323,
+          302
+        ],
+        "logical_writes": [
+          0,
+          0
+        ],
+        "cpu_percent": [
+          1.015085,
+          0.178699
+        ],
+        "resident_bytes": [
+          50257920,
+          49270784
+        ],
+        "footprint_bytes": [
+          13774848,
+          12922880
+        ],
+        "peak_footprint_bytes": [
+          13860864,
+          12972032
+        ]
+      },
+      "resourceInputSHA256": {
+        "launch.json": "7f788386dffbffb1a0c22a0fef72d7a530edf9b94c14871797a3786ce8055202",
+        "idle.json": "2e29631810333bc4ff2a07d7ad670f70dd4062a586f0a87cb43e4d6e729e956b"
+      },
+      "settings": {
+        "expectedPairedPanes": 24,
+        "availablePairedPanes": 2,
+        "equalRgbaPairs": 2,
+        "equalAxPairs": 0,
+        "failureByBuildAndAppearance": {
+          "reference/Dark": "Updated age changed during all three captures of normal-usage",
+          "reference/Light": "Updated age changed during all three captures of normal-usage",
+          "candidate/Dark": "Usage controls changed during capture of normal-usage",
+          "candidate/Light": "Usage controls changed during capture of normal-usage"
+        },
+        "rejectedClockAttempts": 9,
+        "fullGatePassed": false,
+        "survivingAxDifferences": {
+          "Dark/normal-general": [
+            [
+              "5|AXStaticText|||Status, Checking…",
+              "5|AXStaticText|||Status, Unavailable"
+            ]
+          ],
+          "Light/normal-general": [
+            [
+              "5|AXStaticText|||Status, Checking…",
+              "5|AXStaticText|||Status, Unavailable"
+            ]
+          ]
+        }
+      },
+      "statusMenu": {
+        "actionsEqual": true,
+        "combinations": 4,
+        "timingSamples": 0,
+        "recordedImages": 0
+      },
+      "installationsVerified": [
+        "zip",
+        "dmg"
+      ],
+      "rollbackReceiptSHA256": "398d226fc6eeda0c9444ff90ca57c37a36ede99aa07e9ac5fb454fef99afa53f",
+      "renameReceiptSHA256": "0862c3dfd34ba025b58ed64f5020f774cc41f93271fa14dd244cde3f5bf85f6a",
+      "restart": {
+        "successfulCallbacks": [
+          "published",
+          "rust",
+          "rapid-exit",
+          "rolled-back-bundle",
+          "published-veto-through-timeout",
+          "veto-through-timeout"
+        ],
+        "alertControls": {},
+        "timedOut45Seconds": [
+          "published",
+          "candidate"
+        ]
+      }
+    }
+  },
+  "windowsTray": {
+    "x64": {
+      "complete": true,
+      "registrations": {
+        "public": [
+          5,
+          5
+        ],
+        "rust": [
+          5,
+          5
+        ]
+      },
+      "inputSHA256": "9ab513cf7cef370112628167b7f0a490c32ebf49de2fd7dd64b6686a14e644e1"
+    },
+    "arm64": {
+      "complete": false,
+      "registrations": {
+        "public": [
+          0,
+          5
+        ],
+        "rust": [
+          0,
+          5
+        ]
+      },
+      "inputSHA256": "8757a10bc1fa28002e3d507812e3fa4af148cdab08f86856dd41440696cd2151",
+      "standaloneControlRegistrations": {
+        "public": 0,
+        "rust": 0
+      },
+      "foregroundApps": [
+        "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App"
+      ],
+      "shellHresults": [
+        -2147467259
+      ]
+    }
+  },
+  "iPhone": {
+    "device": "iPhone 17 Pro",
+    "osVersion": "26.4.1",
+    "testCount": 67,
+    "passed": 67,
+    "sourceDashboard": "Passed",
+    "pickerRevisions": {
+      "candidate": "6d32aa9ddc9671f2cacc503b518df6ec7b024ff0",
+      "previous": "68adbbaede03385ca2e2953b671199ee60fbd1cd"
+    },
+    "order": [
+      "1-candidate",
+      "2-previous",
+      "3-previous",
+      "4-candidate"
+    ],
+    "pickerCpuSeconds": [
+      0.632,
+      0.655,
+      0.73,
+      0.61
+    ],
+    "pickerWallSeconds": [
+      2.495,
+      2.239,
+      2.247,
+      2.184
+    ],
+    "preTapChangedPixels": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "fixedDelayChangedPixels": {
+      "1-candidate vs 2-previous": {
+        "settled-no-provider": 394,
+        "settled-provider-match": 394,
+        "settled-provider-list": 5
+      },
+      "1-candidate vs 3-previous": {
+        "settled-no-provider": 394,
+        "settled-provider-match": 394,
+        "settled-provider-list": 8
+      },
+      "1-candidate vs 4-candidate": {
+        "settled-no-provider": 394,
+        "settled-provider-match": 394,
+        "settled-provider-list": 53713
+      },
+      "2-previous vs 3-previous": {
+        "settled-no-provider": 0,
+        "settled-provider-match": 394,
+        "settled-provider-list": 9
+      },
+      "2-previous vs 4-candidate": {
+        "settled-no-provider": 0,
+        "settled-provider-match": 0,
+        "settled-provider-list": 53712
+      },
+      "3-previous vs 4-candidate": {
+        "settled-no-provider": 0,
+        "settled-provider-match": 394,
+        "settled-provider-list": 53713
+      }
+    },
+    "matchAndNoMatchDifferenceBounds": {
+      "settled-no-provider": [
+        "[[572, 577], [1476, 1541]]"
+      ],
+      "settled-provider-match": [
+        "[[416, 421], [1476, 1541]]"
+      ]
+    }
+  },
+  "limits": [
+    "Hosted machines reported zero process energy increments. This run cannot establish battery energy use.",
+    "The packaged startup measurements use the one-process-per-poll observer. The narrower observation interval and current branch changes need a subsequent hosted run.",
+    "Recovery alerts timed out after replacement detection on both Intel builds. Shell registration failed on both ARM64 Windows builds and the standalone control.",
+    "The four picker samples compare a previous migration revision and the candidate. Neither the fixed-delay frames nor CPU establish full animation or physical-device parity."
+  ]
+}
