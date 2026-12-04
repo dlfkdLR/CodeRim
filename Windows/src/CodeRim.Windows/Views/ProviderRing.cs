@@ -115,8 +115,10 @@ internal sealed class ProviderRing : FrameworkElement
         var seconds = Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
         var activityPhase = animated && (Waiting || Active)
             ? NotchMotion.Phase(seconds, Waiting ? NotchMotion.WaitingPeriod : NotchMotion.ActivityPeriod) : 0;
-        Span<RingStroke> segments = stackalloc RingStroke[WindowsProviderRing.GradientSteps];
         var gradient = settings.RingColor == RingColorMode.Gradient ? settings.Gradient ?? "" : null;
+        Span<RingStroke> segments = gradient is null
+            ? Span<RingStroke>.Empty
+            : stackalloc RingStroke[WindowsProviderRing.GradientSteps];
         var projected = WindowsProviderRing.TryProject(radius, activityRadius, rotation, fraction, gradientPhase,
             activityPhase, gradient, Active, Waiting, animated, segments, out var frame);
         if (projected)
