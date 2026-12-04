@@ -1,0 +1,342 @@
+{
+  "release": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "comparisonRevision": "1f4f4ede5185e2767de3114c990edbd89dc9ae7a",
+  "hoverRevision": "3ea4285cdceb5792e3944cddc8c9073f53a2eb80",
+  "pageRevision": "1a9e9e97a3143994f9a26ea5a5524d6e0c0bfd84",
+  "environment": {
+    "host": "Apple Silicon Mac. Local tests ran in background, arm64 natively and x86_64 under Rosetta.",
+    "scope": "Private headless Swift models built from product declarations, synthetic provider rows and real Combine notifications. The cursor comparison also linked AppKit fixtures for both architectures."
+  },
+  "hover": {
+    "ownership": "The macOS Combine model owns both hover values and their synchronous notification order. Its method matches v2.1.41. The previous Rust calculation had a single Swift consumer, six Boolean arguments and a two-Boolean return.",
+    "remainingRust": "Panel frame, body, batched handle geometry and the viewport capacity calculation still have native callers.",
+    "stateTraces": {
+      "arm64-public": {
+        "rows": 2048,
+        "sha256": "6934db5e912bf8e01f590a78ab28b51b23328cacdb878fc116642e63be517a7a"
+      },
+      "arm64-bridge": {
+        "rows": 2048,
+        "sha256": "6934db5e912bf8e01f590a78ab28b51b23328cacdb878fc116642e63be517a7a"
+      },
+      "arm64-native": {
+        "rows": 2048,
+        "sha256": "6934db5e912bf8e01f590a78ab28b51b23328cacdb878fc116642e63be517a7a"
+      },
+      "x86_64-public": {
+        "rows": 2048,
+        "sha256": "6934db5e912bf8e01f590a78ab28b51b23328cacdb878fc116642e63be517a7a"
+      },
+      "x86_64-bridge": {
+        "rows": 2048,
+        "sha256": "6934db5e912bf8e01f590a78ab28b51b23328cacdb878fc116642e63be517a7a"
+      },
+      "x86_64-native": {
+        "rows": 2048,
+        "sha256": "6934db5e912bf8e01f590a78ab28b51b23328cacdb878fc116642e63be517a7a"
+      }
+    },
+    "casesPerBinary": "16 starting states, 64 ordered pairs of pointer inputs, with and without a nested synchronous subscriber.",
+    "shortCircuit": "The Rust-enabled controller bypasses this method for ordinary folded movement away from the controls. A collapsed-model cost applies only to calls that reach the method.",
+    "timingMethod": "Process CPU per model update in one executable. After one warm-up block, 12 blocks per profile interleaved the old and new methods in alternating ABBA/BAAB order. Each sample invoked 12,288 updates on one observable model. Negative paired differences favor the restoration.",
+    "pairedCosts": {
+      "arm64-collapsed": {
+        "previousNs": 5510.11,
+        "nativeNs": 4390.36,
+        "medianPairedDeltaNs": -1281.82,
+        "nativeFasterBlocks": 12
+      },
+      "arm64-expanded": {
+        "previousNs": 5924.58,
+        "nativeNs": 5388.26,
+        "medianPairedDeltaNs": -333.76,
+        "nativeFasterBlocks": 10
+      },
+      "arm64-crossing": {
+        "previousNs": 5870.2,
+        "nativeNs": 6626.53,
+        "medianPairedDeltaNs": 231.77,
+        "nativeFasterBlocks": 6
+      },
+      "arm64-menu": {
+        "previousNs": 6536.52,
+        "nativeNs": 5541.04,
+        "medianPairedDeltaNs": -988.63,
+        "nativeFasterBlocks": 12
+      },
+      "x86_64-collapsed": {
+        "previousNs": 9632.22,
+        "nativeNs": 6409.65,
+        "medianPairedDeltaNs": -2778.54,
+        "nativeFasterBlocks": 12
+      },
+      "x86_64-expanded": {
+        "previousNs": 9275.78,
+        "nativeNs": 7867.35,
+        "medianPairedDeltaNs": -1075.05,
+        "nativeFasterBlocks": 8
+      },
+      "x86_64-crossing": {
+        "previousNs": 10490.09,
+        "nativeNs": 9680.87,
+        "medianPairedDeltaNs": -865.54,
+        "nativeFasterBlocks": 10
+      },
+      "x86_64-menu": {
+        "previousNs": 9600.06,
+        "nativeNs": 7667.64,
+        "medianPairedDeltaNs": -1677.06,
+        "nativeFasterBlocks": 10
+      }
+    },
+    "historicalComparison": "The optional previous-revision mode builds the specified Rust revision with its own headers. Both architectures linked all four modes. The link test did not execute the AppKit windows.",
+    "evidenceSha256": {
+      "paired-cost.json": "fb68201e5ea86dcf8121bcaf22f3385f8dbf5187d40a6553eeee1d00c4e4a308",
+      "historical-compile.json": "606f246664ff46eeb84044cc7521901db75a71d626a94d3be1f43585a53d8a4a",
+      "peer.json": "eea075f208d8c3aec8020b521462ec39a5873048c831f1ee0d91b70f1ef397a8"
+    },
+    "inputs": "The initial method comparison extracted the previous Swift model at 1441a26c. Its blob matches 1f4f4ede. The earlier local archive used for hover timing was built from a worktree based at 9c9c01d5. Its window-placement source matches the previous implementation. The eight AppKit links built fresh matching archives for the previous revision and candidate."
+  },
+  "page": {
+    "ownership": "Swift borrows the visible subrange of its existing provider snapshots. The controller uses zero-based visible offsets for hit testing, refresh callbacks and hover. The view still materializes enumerated tuples for ForEach and identifies each cell by provider ID.",
+    "observations": {
+      "arm64": {
+        "publicAndCandidateViewport": {
+          "public": {
+            "rows": 3962,
+            "hash": "2a6d8625b4b682f9231dee377ffde242f079ae648dc569baa4fb0b8dfbf6a7a9"
+          },
+          "candidate": {
+            "rows": 3962,
+            "hash": "2a6d8625b4b682f9231dee377ffde242f079ae648dc569baa4fb0b8dfbf6a7a9"
+          }
+        },
+        "extraPageWalks": {
+          "public": {
+            "rows": 424,
+            "hash": "2b2b24159c0847d21e5166bca1b4876415c3949f9b7c127c05f5511ec3f485d3"
+          },
+          "previous": {
+            "rows": 424,
+            "hash": "2b2b24159c0847d21e5166bca1b4876415c3949f9b7c127c05f5511ec3f485d3"
+          },
+          "candidate": {
+            "rows": 424,
+            "hash": "2b2b24159c0847d21e5166bca1b4876415c3949f9b7c127c05f5511ec3f485d3"
+          }
+        }
+      },
+      "x86_64": {
+        "publicAndCandidateViewport": {
+          "public": {
+            "rows": 3962,
+            "hash": "2a6d8625b4b682f9231dee377ffde242f079ae648dc569baa4fb0b8dfbf6a7a9"
+          },
+          "candidate": {
+            "rows": 3962,
+            "hash": "2a6d8625b4b682f9231dee377ffde242f079ae648dc569baa4fb0b8dfbf6a7a9"
+          }
+        },
+        "extraPageWalks": {
+          "public": {
+            "rows": 424,
+            "hash": "2b2b24159c0847d21e5166bca1b4876415c3949f9b7c127c05f5511ec3f485d3"
+          },
+          "previous": {
+            "rows": 424,
+            "hash": "2b2b24159c0847d21e5166bca1b4876415c3949f9b7c127c05f5511ec3f485d3"
+          },
+          "candidate": {
+            "rows": 424,
+            "hash": "2b2b24159c0847d21e5166bca1b4876415c3949f9b7c127c05f5511ec3f485d3"
+          }
+        }
+      }
+    },
+    "buffer": "For a 70-provider synthetic array, the second page contained six 88-byte fixture values starting at offset six. Its buffer address matched that offset in the source on both candidate slices. The previous page arrays had different buffer addresses. A long-retained slice keeps off-page rows alive. Both product consumers immediately enumerate or map their slice.",
+    "timingMethod": "Seven pairs of fresh processes per profile and catalog size. A run executed 8,192 iterations after warm-up with the same checksum on both implementations. Units are process CPU nanoseconds per synthetic iteration. The render case materializes and folds the enumerated array.",
+    "pairedCosts": {
+      "arm64": {
+        "5-layout": {
+          "previousNs": 14507.45,
+          "nativeNs": 11696.78,
+          "medianPairedDeltaNs": -2800.42,
+          "nativeFasterPairs": 6
+        },
+        "5-pick": {
+          "previousNs": 10352.78,
+          "nativeNs": 6954.1,
+          "medianPairedDeltaNs": -3718.75,
+          "nativeFasterPairs": 7
+        },
+        "5-id": {
+          "previousNs": 7448.73,
+          "nativeNs": 7081.18,
+          "medianPairedDeltaNs": -367.55,
+          "nativeFasterPairs": 6
+        },
+        "5-render": {
+          "previousNs": 7768.8,
+          "nativeNs": 8662.84,
+          "medianPairedDeltaNs": 1155.27,
+          "nativeFasterPairs": 1
+        },
+        "70-layout": {
+          "previousNs": 16361.08,
+          "nativeNs": 12134.64,
+          "medianPairedDeltaNs": -4469.48,
+          "nativeFasterPairs": 7
+        },
+        "70-pick": {
+          "previousNs": 12145.14,
+          "nativeNs": 6882.32,
+          "medianPairedDeltaNs": -5020.75,
+          "nativeFasterPairs": 7
+        },
+        "70-id": {
+          "previousNs": 7188.6,
+          "nativeNs": 6802.0,
+          "medianPairedDeltaNs": -117.43,
+          "nativeFasterPairs": 4
+        },
+        "70-render": {
+          "previousNs": 9453.74,
+          "nativeNs": 8067.87,
+          "medianPairedDeltaNs": -1662.84,
+          "nativeFasterPairs": 5
+        },
+        "350-layout": {
+          "previousNs": 15776.12,
+          "nativeNs": 12086.18,
+          "medianPairedDeltaNs": -4352.78,
+          "nativeFasterPairs": 7
+        },
+        "350-pick": {
+          "previousNs": 11628.3,
+          "nativeNs": 7090.82,
+          "medianPairedDeltaNs": -4817.26,
+          "nativeFasterPairs": 7
+        },
+        "350-id": {
+          "previousNs": 6136.47,
+          "nativeNs": 7073.36,
+          "medianPairedDeltaNs": 833.37,
+          "nativeFasterPairs": 3
+        },
+        "350-render": {
+          "previousNs": 9101.2,
+          "nativeNs": 8578.74,
+          "medianPairedDeltaNs": -36.13,
+          "nativeFasterPairs": 4
+        }
+      },
+      "x86_64": {
+        "5-layout": {
+          "previousNs": 20928.1,
+          "nativeNs": 17394.78,
+          "medianPairedDeltaNs": -4236.69,
+          "nativeFasterPairs": 6
+        },
+        "5-pick": {
+          "previousNs": 17009.16,
+          "nativeNs": 11015.99,
+          "medianPairedDeltaNs": -6894.9,
+          "nativeFasterPairs": 7
+        },
+        "5-id": {
+          "previousNs": 8375.24,
+          "nativeNs": 11128.66,
+          "medianPairedDeltaNs": 2647.95,
+          "nativeFasterPairs": 1
+        },
+        "5-render": {
+          "previousNs": 15045.9,
+          "nativeNs": 12387.82,
+          "medianPairedDeltaNs": -1135.01,
+          "nativeFasterPairs": 4
+        },
+        "70-layout": {
+          "previousNs": 21155.4,
+          "nativeNs": 18489.01,
+          "medianPairedDeltaNs": -5738.4,
+          "nativeFasterPairs": 7
+        },
+        "70-pick": {
+          "previousNs": 8645.26,
+          "nativeNs": 5126.46,
+          "medianPairedDeltaNs": -3333.37,
+          "nativeFasterPairs": 7
+        },
+        "70-id": {
+          "previousNs": 5080.81,
+          "nativeNs": 5196.41,
+          "medianPairedDeltaNs": -79.71,
+          "nativeFasterPairs": 4
+        },
+        "70-render": {
+          "previousNs": 7122.19,
+          "nativeNs": 6459.72,
+          "medianPairedDeltaNs": -548.83,
+          "nativeFasterPairs": 5
+        },
+        "350-layout": {
+          "previousNs": 12428.34,
+          "nativeNs": 8517.21,
+          "medianPairedDeltaNs": -3911.13,
+          "nativeFasterPairs": 7
+        },
+        "350-pick": {
+          "previousNs": 8695.92,
+          "nativeNs": 5098.14,
+          "medianPairedDeltaNs": -3406.49,
+          "nativeFasterPairs": 7
+        },
+        "350-id": {
+          "previousNs": 5118.16,
+          "nativeNs": 5084.84,
+          "medianPairedDeltaNs": -97.41,
+          "nativeFasterPairs": 4
+        },
+        "350-render": {
+          "previousNs": 7293.21,
+          "nativeNs": 7005.0,
+          "medianPairedDeltaNs": -1078.12,
+          "nativeFasterPairs": 7
+        }
+      }
+    },
+    "mixedResults": "The direct ID getter retains the previous implementation. ID-only and enumeration costs varied. On arm64 the five-provider enumeration took 1.16 microseconds longer per synthetic iteration at the median paired difference.",
+    "evidenceSha256": {
+      "final-page-results.json": "d4e0c2c167202490f157e6d82aef5be213a11067280199a4e9b52428fa66d941",
+      "peer.json": "40fc5c1eeeb6e26e8394a783aa884870963bd375b8c272dc32d4e38bbf7329de"
+    },
+    "dispatch": "The synthetic pick operation looks up one complete snapshot as a tooltip would. The click callback uses the existing ID-only getter, which reads just the provider ID.",
+    "observationsScope": "The fixed v2.1.41 source and the candidate each emitted 3,962 identical viewport rows per architecture. The additional 424 page-walk rows per architecture also matched the previous Rust-enabled model."
+  },
+  "limitations": [
+    "These probes do not measure packaged mouse latency, animation frame time, process RSS, energy or package size.",
+    "Rosetta results do not establish native Intel runtime cost.",
+    "The general development harness reported INCONCLUSIVE for both product patches. Scoped native checks and independent reviews are recorded separately."
+  ],
+  "registeredSourceReconciliation": {
+    "revision": "c040a1cc1fd7c8368eccc7bb0c182e1edfc2b8d9",
+    "previousRevision": "9c30008d0e61da3c9f052e50462d811cf1a32793",
+    "unchangedBlobs": 202,
+    "currentSources": 203,
+    "additions": [],
+    "removals": [],
+    "changed": [
+      "Rust/bridge/src/window_placement.rs"
+    ]
+  },
+  "productXCTest": {
+    "host": "Apple Silicon macOS, command-line XCTest with code-built Rust static library.",
+    "cases": [
+      "NotchControlsTests.testAccountControlRevealsAfterSettingsAndSurvivesTheGapAndMenu",
+      "FullAuditViewportTests.testAllProvidersRemainReachableOnEveryEdgeAndScale",
+      "FullAuditViewportTests.testChangingPageProviderOrderScaleOrDisplayCannotKeepAnOldHover"
+    ],
+    "passed": 3,
+    "logSha256": "47269c32b9511f7dab78b05ea3694a5886176f927bf4cfe14559f25cc7a17d04"
+  }
+}
