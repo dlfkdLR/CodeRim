@@ -1,0 +1,594 @@
+{
+  "comparedMigrationHead": "833877f2a5590989c6ef9d83262eefab1446d40b",
+  "publicBehavior": "v2.1.41",
+  "scope": "The Manage providers screen receives Swift-owned options and original provider IDs. The separate Showing picker sends a focus command. Relay encoding, ActivityKit revision ordering and the view hierarchy retain their existing owners.",
+  "hostMeasurement": {
+    "architecture": [
+      "Apple Silicon arm64",
+      "x86_64 under Rosetta on the same Mac"
+    ],
+    "clock": "CLOCK_PROCESS_CPUTIME_ID, Swift 6 optimized whole-module compilation, eight interleaved rotations, using the actual methods. Native host measurements do not establish end-to-end iPhone responsiveness or battery use.",
+    "cpuNsPerCallColumns": [
+      "previous Swift caller and Rust provider-index function",
+      "released Swift selection operations",
+      "candidate native Swift selection operations"
+    ],
+    "options": {
+      "arm64/4/0/early": {
+        "cpuNsPerCall": [
+          14.3,
+          13.5,
+          13.9
+        ],
+        "candidateLowerPairs": 2,
+        "callsPerRound": 30000,
+        "rounds": 8
+      },
+      "arm64/4/1/early": {
+        "cpuNsPerCall": [
+          1839.3,
+          26.8,
+          23.7
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 25000,
+        "rounds": 8
+      },
+      "arm64/8/2/early": {
+        "cpuNsPerCall": [
+          3619.6,
+          62.0,
+          59.9
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 13636,
+        "rounds": 8
+      },
+      "arm64/8/4/mixed": {
+        "cpuNsPerCall": [
+          4075.3,
+          998.6,
+          984.5
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 11538,
+        "rounds": 8
+      },
+      "arm64/82/1/early": {
+        "cpuNsPerCall": [
+          19257.7,
+          25.8,
+          23.8
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 1785,
+        "rounds": 8
+      },
+      "arm64/82/1/missing": {
+        "cpuNsPerCall": [
+          12913.4,
+          1343.1,
+          1356.6
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 1785,
+        "rounds": 8
+      },
+      "arm64/82/5/early": {
+        "cpuNsPerCall": [
+          11057.8,
+          103.0,
+          95.7
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 1704,
+        "rounds": 8
+      },
+      "arm64/82/20/mixed": {
+        "cpuNsPerCall": [
+          15288.8,
+          6193.7,
+          7881.5
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 1456,
+        "rounds": 8
+      },
+      "arm64/82/80/early": {
+        "cpuNsPerCall": [
+          25672.8,
+          19358.2,
+          23214.7
+        ],
+        "candidateLowerPairs": 7,
+        "callsPerRound": 920,
+        "rounds": 8
+      },
+      "arm64/512/3/early": {
+        "cpuNsPerCall": [
+          157298.3,
+          165.5,
+          131.0
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 290,
+        "rounds": 8
+      },
+      "arm64/512/50/mixed": {
+        "cpuNsPerCall": [
+          177994.4,
+          117193.6,
+          62996.2
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 266,
+        "rounds": 8
+      },
+      "arm64/512/100/missing": {
+        "cpuNsPerCall": [
+          115364.8,
+          242180.3,
+          51631.1
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 244,
+        "rounds": 8
+      },
+      "x86_64/4/0/early": {
+        "cpuNsPerCall": [
+          17.6,
+          18.0,
+          17.7
+        ],
+        "candidateLowerPairs": 4,
+        "callsPerRound": 30000,
+        "rounds": 8
+      },
+      "x86_64/4/1/early": {
+        "cpuNsPerCall": [
+          1764.2,
+          29.7,
+          25.5
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 25000,
+        "rounds": 8
+      },
+      "x86_64/8/2/early": {
+        "cpuNsPerCall": [
+          2857.2,
+          56.2,
+          47.9
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 13636,
+        "rounds": 8
+      },
+      "x86_64/8/4/mixed": {
+        "cpuNsPerCall": [
+          4637.8,
+          1178.2,
+          1173.1
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 11538,
+        "rounds": 8
+      },
+      "x86_64/82/1/early": {
+        "cpuNsPerCall": [
+          16669.7,
+          38.4,
+          34.2
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 1785,
+        "rounds": 8
+      },
+      "x86_64/82/1/missing": {
+        "cpuNsPerCall": [
+          19364.7,
+          2244.8,
+          2279.0
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 1785,
+        "rounds": 8
+      },
+      "x86_64/82/5/early": {
+        "cpuNsPerCall": [
+          17115.0,
+          150.5,
+          128.2
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 1704,
+        "rounds": 8
+      },
+      "x86_64/82/20/mixed": {
+        "cpuNsPerCall": [
+          24825.2,
+          10110.2,
+          12531.9
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 1456,
+        "rounds": 8
+      },
+      "x86_64/82/80/early": {
+        "cpuNsPerCall": [
+          21275.5,
+          12575.5,
+          14206.5
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 920,
+        "rounds": 8
+      },
+      "x86_64/512/3/early": {
+        "cpuNsPerCall": [
+          108813.8,
+          84.5,
+          72.4
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 290,
+        "rounds": 8
+      },
+      "x86_64/512/50/mixed": {
+        "cpuNsPerCall": [
+          136906.0,
+          91906.0,
+          53938.0
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 266,
+        "rounds": 8
+      },
+      "x86_64/512/100/missing": {
+        "cpuNsPerCall": [
+          167827.9,
+          251922.1,
+          76674.2
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 244,
+        "rounds": 8
+      }
+    },
+    "toggle": {
+      "arm64/0/0": {
+        "cpuNsPerCall": [
+          296.6,
+          80.2,
+          81.8
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 150000,
+        "rounds": 8
+      },
+      "arm64/4/0": {
+        "cpuNsPerCall": [
+          570.6,
+          190.2,
+          191.2
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 30000,
+        "rounds": 8
+      },
+      "arm64/8/2": {
+        "cpuNsPerCall": [
+          549.0,
+          149.6,
+          150.1
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 13636,
+        "rounds": 8
+      },
+      "arm64/82/0": {
+        "cpuNsPerCall": [
+          1379.4,
+          707.8,
+          713.6
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 1807,
+        "rounds": 8
+      },
+      "arm64/82/2": {
+        "cpuNsPerCall": [
+          596.9,
+          168.9,
+          169.5
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 1764,
+        "rounds": 8
+      },
+      "arm64/82/20": {
+        "cpuNsPerCall": [
+          791.2,
+          252.7,
+          257.9
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 1456,
+        "rounds": 8
+      },
+      "arm64/82/80": {
+        "cpuNsPerCall": [
+          1388.0,
+          525.0,
+          532.6
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 920,
+        "rounds": 8
+      },
+      "arm64/512/0": {
+        "cpuNsPerCall": [
+          2128.4,
+          4000.0,
+          344.2
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 292,
+        "rounds": 8
+      },
+      "arm64/512/80": {
+        "cpuNsPerCall": [
+          1337.3,
+          527.8,
+          525.8
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 252,
+        "rounds": 8
+      },
+      "arm64/512/100": {
+        "cpuNsPerCall": [
+          1575.8,
+          670.1,
+          670.1
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 244,
+        "rounds": 8
+      },
+      "arm64/512/101": {
+        "cpuNsPerCall": [
+          1182.4,
+          633.2,
+          629.1
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 244,
+        "rounds": 8
+      },
+      "x86_64/0/0": {
+        "cpuNsPerCall": [
+          485.1,
+          127.0,
+          129.2
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 150000,
+        "rounds": 8
+      },
+      "x86_64/4/0": {
+        "cpuNsPerCall": [
+          1997.4,
+          735.0,
+          679.5
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 30000,
+        "rounds": 8
+      },
+      "x86_64/8/2": {
+        "cpuNsPerCall": [
+          2213.5,
+          547.2,
+          539.2
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 13636,
+        "rounds": 8
+      },
+      "x86_64/82/0": {
+        "cpuNsPerCall": [
+          5259.3,
+          2684.6,
+          3013.6
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 1807,
+        "rounds": 8
+      },
+      "x86_64/82/2": {
+        "cpuNsPerCall": [
+          2221.1,
+          516.7,
+          469.1
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 1764,
+        "rounds": 8
+      },
+      "x86_64/82/20": {
+        "cpuNsPerCall": [
+          2941.3,
+          703.3,
+          778.2
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 1456,
+        "rounds": 8
+      },
+      "x86_64/82/80": {
+        "cpuNsPerCall": [
+          5228.8,
+          2167.9,
+          1928.8
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 920,
+        "rounds": 8
+      },
+      "x86_64/512/0": {
+        "cpuNsPerCall": [
+          8106.2,
+          17715.8,
+          1376.7
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 292,
+        "rounds": 8
+      },
+      "x86_64/512/80": {
+        "cpuNsPerCall": [
+          2648.8,
+          1039.7,
+          1035.7
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 252,
+        "rounds": 8
+      },
+      "x86_64/512/100": {
+        "cpuNsPerCall": [
+          5399.6,
+          2223.4,
+          2532.8
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 244,
+        "rounds": 8
+      },
+      "x86_64/512/101": {
+        "cpuNsPerCall": [
+          4340.2,
+          2733.6,
+          2465.2
+        ],
+        "candidateLowerPairs": 8,
+        "callsPerRound": 244,
+        "rounds": 8
+      }
+    }
+  },
+  "shortListComparison": {
+    "savedCounts": [
+      2,
+      4,
+      8,
+      12,
+      16,
+      24
+    ],
+    "availableCounts": [
+      8,
+      82,
+      512
+    ],
+    "patterns": [
+      "present near start",
+      "all absent",
+      "mix of absent and present"
+    ],
+    "samplesPerPattern": 8,
+    "ratiosBelowOneThrough16": {
+      "arm64": {
+        "releaseScanFaster": 45,
+        "workloads": 45
+      },
+      "x86_64": {
+        "releaseScanFaster": 43,
+        "workloads": 45
+      }
+    },
+    "decision": "Scan in order for up to 16 saved entries. Larger inputs deduplicate the saved IDs first and stop reading available options once every saved ID is present. Building a Set of the entire catalog would use memory proportional to the number of available options even for short saved lists."
+  },
+  "compatibility": {
+    "rootDifferential": {
+      "optionsPerArchitecture": 1974,
+      "togglesPerArchitecture": 7392,
+      "architectures": [
+        "arm64",
+        "Rosetta x86_64"
+      ],
+      "reference": "v2.1.41 preserves connected metadata, duplicate rows, the original UTF-8 form of canonically equivalent IDs, disconnected labels, and the one-to-100 limit after removing all matching entries."
+    },
+    "fullCargoBridgeTests": 119,
+    "previousArchiveWithCurrentApp": {
+      "revision": "3f80e2794269438a1d97302b8ce169f57c13f2e8",
+      "exports": [
+        "_cr_mobile_follow",
+        "_cr_mobile_provider_indices",
+        "_cr_mobile_read_island",
+        "_cr_mobile_reconcile_snapshot",
+        "_cr_mobile_refresh_header",
+        "_cr_mobile_registration_step",
+        "_cr_mobile_supersedes"
+      ],
+      "archiveBytes": 3715760,
+      "archiveSha256": "f7d0daca20dc98efbfcfe6faadf95daf26c3bc9f0b3484712bfe0bcb0a560f3c",
+      "arm64ReleaseSimulatorBuildForTesting": "succeeded"
+    },
+    "currentFullCargoArchive": {
+      "sdk": "aarch64-apple-ios-sim",
+      "sha256": "82e3a524921b5cbbbf4d4f4bf853a4995d9255c09e775d575a63c061e4c2eba4",
+      "bytes": 19121552,
+      "independentArchiveSymbols": [
+        "_cr_mobile_provider_indices",
+        "_cr_mobile_supersedes"
+      ]
+    },
+    "initialTwoSymbolExperimentalArchive": {
+      "revision": "792fc3fe",
+      "wholeAppWithDefaultArchiveSettings": "Link failed for the island reading, snapshot reconciliation and refresh-header APIs. Focused provider methods can link with this archive. It predates the seven-export archive used when optional source-only features were introduced."
+    }
+  },
+  "builds": {
+    "unsignedARM64DeviceRelease": {
+      "previous": {
+        "regularBundleFileBytes": 4396260,
+        "CodeRimMobile": {
+          "bytes": 3015024,
+          "sha256": "b81ce97a5cef971745ae2b33c555562fe31981a23c02fd9e7441502a23c2c8ea",
+          "providerIndices": true,
+          "activityRevision": true
+        },
+        "PlugIns/CodeRimLiveActivity.appex/CodeRimLiveActivity": {
+          "bytes": 1311408,
+          "sha256": "1ffcd8a2478a1b9f1dfcf702624e6e3476ec0172e232133c91c42af85ddf1edd",
+          "providerIndices": false,
+          "activityRevision": true
+        }
+      },
+      "candidate": {
+        "CodeRimMobile": {
+          "bytes": 3011024,
+          "sha256": "ad1657f27d83f25d156730e0cd2ef4668a9aecb98eb413603ce56aba9cf1b505"
+        },
+        "PlugIns/CodeRimLiveActivity.appex/CodeRimLiveActivity": {
+          "bytes": 1311408,
+          "sha256": "4193a610b10cc81ffda91205f2d68a92ddd7426d54e47719de79a3cf151063e1"
+        },
+        "regularBundleFileBytes": 4392260
+      },
+      "regularBundleByteChange": -4000
+    },
+    "arm64SimulatorReleaseBuildForTesting": {
+      "previousAppBytes": 3679952,
+      "candidateAppBytes": 3659536,
+      "appByteChange": -20416
+    },
+    "scope": "Actual Xcode builds without local simulator launch or physical deployment. The unsigned device bundle measurement sums regular files."
+  },
+  "pending": [
+    "End-to-end screen interaction and CPU on the integrated hosted candidate",
+    "Physical-device energy, runtime footprint and battery life"
+  ]
+}

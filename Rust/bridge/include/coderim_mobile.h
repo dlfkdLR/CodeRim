@@ -72,7 +72,8 @@ bool cr_mobile_digest_hex(const uint8_t *digest, size_t length, uint8_t *output,
 /* Writes two lowercase ASCII digits per byte to disjoint caller storage.
    Empty input succeeds. Invalid length, missing storage or insufficient capacity writes nothing. */
 bool cr_mobile_push_token_hex(const uint8_t *input, size_t length, uint8_t *output, size_t capacity);
-/* The input holds ephemeral equality keys for available IDs followed by saved IDs.
+/* Full Cargo archive compatibility for previous iPhone clients. Xcode source builds
+   handle provider choices natively. The input holds equality keys for available IDs followed by saved IDs.
    Missing returns indices into the combined list. Enable/disable return indices
    into the same list, with key_count denoting the requested new ID. Zero indices
    for a toggle means the request would select fewer than 1 or more than 100.

@@ -16,6 +16,8 @@ mod analytics_search;
 mod app_server_response;
 #[cfg(target_os = "macos")]
 mod apple_sqlite;
+#[cfg(any(target_os = "ios", target_os = "macos", test))]
+mod archive_mobile_provider_indices;
 #[cfg(any(target_os = "macos", test))]
 mod auggie_quota;
 #[cfg(any(target_os = "macos", test))]

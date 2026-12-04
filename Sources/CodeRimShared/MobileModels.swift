@@ -160,83 +160,49 @@ public struct MobilePreferences: Codable, Sendable {
 extension MobilePreferences {
     func selectionOptions(available: [MobileProviderOption]) -> [MobileProviderOption] {
         guard !providerIDs.isEmpty else { return available }
-        var result = available
-        func appendMissing(_ id: String) {
+        func disconnected(_ id: String) -> MobileProviderOption {
             let name = id == "codex" ? "Codex" : id == "claude" ? "Claude" : id
-            result.append(MobileProviderOption(id: id, name: "\(name) · not connected"))
+            return MobileProviderOption(id: id, name: "\(name) · not connected")
         }
-#if CODERIM_RUST_MOBILE_SELECTION
-        if let indices = providerIndices(available, operation: CR_MOBILE_MISSING),
-           indices.allSatisfy({ $0 >= available.count && $0 - available.count < providerIDs.count }) {
-            for index in indices { appendMissing(providerIDs[index - available.count]) }
+        var result = available
+        // Short saved lists cost less to scan than to hash on each picker update.
+        if providerIDs.count <= 16 {
+            for id in providerIDs where !result.contains(where: { $0.id == id }) {
+                result.append(disconnected(id))
+            }
             return result
         }
-#endif
-        for id in providerIDs where !result.contains(where: { $0.id == id }) { appendMissing(id) }
+
+        var missing = Set(providerIDs)
+        for option in available {
+            missing.remove(option.id)
+            if missing.isEmpty { return available }
+        }
+        for id in providerIDs where missing.remove(id) != nil {
+            result.append(disconnected(id))
+        }
         return result
     }
 
     func updating(_ id: String, enabled: Bool, available: [MobileProviderOption]) -> Self? {
-#if CODERIM_RUST_MOBILE_SELECTION
-        let operation = enabled ? CR_MOBILE_ENABLE : CR_MOBILE_DISABLE
-        let connected = providerIDs.isEmpty ? available : []
-        if let indices = providerIndices(connected, operation: operation, target: id) {
-            guard !indices.isEmpty else { return nil }
-            let count = connected.count + providerIDs.count
-            if indices.allSatisfy({ $0 < count || (enabled && $0 == count) }) {
-                return Self(providerIDs: indices.map { index in
-                    if index == count { return id }
-                    if index < connected.count { return connected[index].id }
-                    return providerIDs[index - connected.count]
-                })
+        let limit = 100
+        if providerIDs.isEmpty && available.count > limit {
+            // Removing a duplicated ID can bring an oversized automatic selection under the limit.
+            guard !enabled else { return nil }
+            var kept: [String] = []
+            kept.reserveCapacity(limit)
+            for option in available where option.id != id {
+                guard kept.count < limit else { return nil }
+                kept.append(option.id)
             }
+            return kept.isEmpty ? nil : Self(providerIDs: kept)
         }
-#endif
         var ids = providerIDs.isEmpty ? available.map(\.id) : providerIDs
         if enabled && !ids.contains(id) { ids.append(id) }
         if !enabled { ids.removeAll { $0 == id } }
-        guard (1...100).contains(ids.count) else { return nil }
+        guard (1...limit).contains(ids.count) else { return nil }
         return Self(providerIDs: ids)
     }
-
-#if CODERIM_RUST_MOBILE_SELECTION
-    /// Swift assigns equal Unicode strings the same temporary key. Rust receives
-    /// only these integers and returns positions in the original two lists.
-    private func providerIndices(_ available: [MobileProviderOption], operation: Int, target: String? = nil) -> [Int]? {
-        let (count, overflow) = available.count.addingReportingOverflow(providerIDs.count)
-        guard !overflow, UInt32(exactly: count) != nil else { return nil }
-        var keys: [UInt32] = []
-        keys.reserveCapacity(count)
-        let targetKey: UInt32
-        if let target {
-            // A toggle tests each ID only against this target.
-            targetKey = 1
-            for option in available { keys.append(option.id == target ? 1 : 0) }
-            for id in providerIDs { keys.append(id == target ? 1 : 0) }
-        } else {
-            targetKey = 0
-            var keyByID: [String: UInt32] = [:]
-            func key(_ id: String) -> UInt32 {
-                if let existing = keyByID[id] { return existing }
-                let next = UInt32(keyByID.count)
-                keyByID[id] = next
-                return next
-            }
-            for option in available { keys.append(key(option.id)) }
-            for id in providerIDs { keys.append(key(id)) }
-        }
-        let capacity = operation == CR_MOBILE_MISSING ? providerIDs.count : min(100, count + 1)
-        var output = [UInt32](repeating: 0, count: capacity)
-        let written = keys.withUnsafeBufferPointer { inputs in
-            output.withUnsafeMutableBufferPointer { indices in
-                cr_mobile_provider_indices(UInt8(operation), inputs.baseAddress, inputs.count, available.count,
-                                           targetKey, indices.baseAddress, indices.count)
-            }
-        }
-        guard written >= 0 && written <= capacity else { return nil }
-        return output.prefix(written).map(Int.init)
-    }
-#endif
 }
 
 public struct MobileProviderOption: Codable, Hashable, Sendable, Identifiable {

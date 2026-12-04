@@ -108,6 +108,16 @@ final class MobileContractTests: XCTestCase {
         XCTAssertNil(MobilePreferences().updating("absent", enabled: false, available: []))
     }
 
+    func testOversizedAutomaticSelectionCanRemoveEveryEquivalentID() {
+        let retained = (0..<100).map { "p" + String($0) }
+        let ids = ["é", "e\u{301}"] + retained
+        let available = ids.map { MobileProviderOption(id: $0, name: $0) }
+        let automatic = MobilePreferences()
+        XCTAssertEqual(automatic.updating("é", enabled: false, available: available)?.providerIDs, retained)
+        XCTAssertNil(automatic.updating("absent", enabled: false, available: available))
+        XCTAssertNil(automatic.updating("é", enabled: true, available: available))
+    }
+
     func testRetainedDesktopSnapshotThroughRelayDecodesOnThePhone() throws {
         struct Fixture: Decodable { let response: MobileSnapshotResponse }
         let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "mobile-desktop-v2141", withExtension: "json"))
