@@ -29,6 +29,21 @@ final class AccountLimitPresentationTests: XCTestCase {
         XCTAssertTrue(AccountLimitPresentation.visibleWindows([weekly, short], includesAdditional: false).isEmpty)
     }
 
+    func testEmptyAndSingleRowResultsReleaseUnusedInputCapacity() {
+        var input: [AccountLimitWindow] = []
+        input.reserveCapacity(4_096)
+        let empty = AccountLimitPresentation.visibleWindows(input, includesAdditional: true)
+        XCTAssertTrue(empty.isEmpty)
+        XCTAssertLessThan(empty.capacity, input.capacity)
+
+        let additional = window("spark-short", provider: "spark", minutes: 300)
+        input.append(additional)
+        let visible = AccountLimitPresentation.visibleWindows(input, includesAdditional: true)
+        XCTAssertEqual(visible, [additional])
+        XCTAssertLessThan(visible.capacity, input.capacity)
+        XCTAssertTrue(AccountLimitPresentation.visibleWindows(input, includesAdditional: false).isEmpty)
+    }
+
     private func window(_ id: String, provider: String, minutes: Int) -> AccountLimitWindow {
         AccountLimitWindow(id: id, limitID: provider, displayName: provider,
                            windowDurationMinutes: minutes, usedPercent: 12, resetsAt: nil)
