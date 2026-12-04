@@ -48,7 +48,9 @@ try:
                         if history:
                             cmd.append("--after-history")
                         data = json.loads(subprocess.check_output(cmd, env=env, timeout=90))
-                        assert data["bridgeBefore"] == (history and side != "public") and data["bridgeAfter"] == (side != "public")
+                        uses_rust_history = history and side != "public"
+                        assert data["bridgeBefore"] == uses_rust_history
+                        assert data["bridgeAfter"] == (uses_rust_history or side == "prior")
                         if phase == "first-popup":
                             assert data["opened"] and data["painted"]
                         report["samples"].append(dict(trial=trial, phase=phase, history=history, side=side, data=data))

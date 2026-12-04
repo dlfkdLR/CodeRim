@@ -1,5 +1,5 @@
-//! Notification-area menu and lifecycle policy. WinForms owns the native
-//! controls, shell registration, keyboard routing and accessible objects.
+//! C ABI for older Windows migration hosts that read tray commands and submit UI events.
+//! Current WinForms hosts own their menu descriptors and lifecycle state.
 use std::ffi::{CStr, c_char};
 use std::ptr;
 

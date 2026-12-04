@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace CodeRim.Core.Domain;
@@ -17,11 +18,9 @@ public struct WindowsTrayState
 
     public readonly bool IsDisposed => disposed != 0;
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public TrayEffect Advance(TrayRequest request, int size = 0, int color = 0)
     {
-#if CODERIM_RUST_ACCOUNTING
-        return Native.Advance(ref this, request, size, color);
-#else
         if (IsDisposed) return TrayEffect.None;
         switch (request)
         {
@@ -38,29 +37,13 @@ public struct WindowsTrayState
                 return TrayEffect.Dispose;
             default: return TrayEffect.None;
         }
-#endif
     }
 
     public static ReadOnlySpan<WindowsTrayCommand> Commands => Menu.Items;
 
+    // WinForms owns these labels, Windows shortcuts and bindings for the lifetime of the menu.
     private static class Menu
     {
-#if CODERIM_RUST_ACCOUNTING
-        internal static readonly WindowsTrayCommand[] Items = Load();
-
-        private static unsafe WindowsTrayCommand[] Load()
-        {
-            var source = Native.Commands(out var count);
-            var entries = new WindowsTrayCommand[checked((int)count)];
-            for (int i = 0; i < entries.Length; i++)
-            {
-                ref readonly var command = ref source[i];
-                entries[i] = new(command.Id, Marshal.PtrToStringUTF8(command.Title)!, command.Shortcut,
-                    Marshal.PtrToStringUTF8(command.Display), command.Binding);
-            }
-            return entries;
-        }
-#else
         internal static readonly WindowsTrayCommand[] Items =
         [
             new(TrayCommandId.Usage, "Token Usage…", 0x20055, null, TrayStateBinding.Fixed),
@@ -71,26 +54,5 @@ public struct WindowsTrayState
             new(TrayCommandId.Separator, "", 0, null, TrayStateBinding.Fixed),
             new(TrayCommandId.Quit, "Quit CodeRim", 0x20051, null, TrayStateBinding.Fixed)
         ];
-#endif
     }
-
-#if CODERIM_RUST_ACCOUNTING
-    [StructLayout(LayoutKind.Sequential)]
-    private readonly record struct NativeCommand(nint Title, nint Display, TrayCommandId Id, uint Shortcut, TrayStateBinding Binding);
-
-    private static class Native
-    {
-        static Native() => RustAccountingLibrary.EnsureResolverInstalled();
-
-        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-        [DllImport(RustAccountingLibrary.BridgeName, EntryPoint = "cr_windows_tray_commands", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        [SuppressGCTransition]
-        internal static extern unsafe NativeCommand* Commands(out nuint count);
-
-        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-        [DllImport(RustAccountingLibrary.BridgeName, EntryPoint = "cr_windows_tray_advance", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        [SuppressGCTransition]
-        internal static extern TrayEffect Advance(ref WindowsTrayState state, TrayRequest request, int size, int color);
-    }
-#endif
 }

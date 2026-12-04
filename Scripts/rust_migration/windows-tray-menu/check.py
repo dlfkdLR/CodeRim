@@ -70,7 +70,7 @@ def main():
                         raise ValueError("Tray menu, accessibility, shell icon pixels, keyboard callbacks or disposal differed")
                     if len(observed["frames"]) != 4 or len({f["pixels"] for f in observed["frames"]}) != 4:
                         raise ValueError("Missing distinct native checked/enabled states")
-                    if data["bridgeBefore"] or data["bridgeAfter"] != (side == "rust"):
+                    if data["bridgeBefore"] or data["bridgeAfter"]:
                         raise ValueError("Unexpected bridge state on cold tray creation")
                     if data["changeCount"] != (0 if side == "rust" else 128):
                         raise ValueError("Unexpected count of changed icon handles")
