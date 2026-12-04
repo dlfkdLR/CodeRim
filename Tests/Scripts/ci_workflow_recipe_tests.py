@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""Verify which GitHub workflow changes invalidate an Apple build cache."""
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+SCRIPT = Path(__file__).resolve().parents[2] / "Scripts/ci_workflow_recipe.rb"
+PATH = ".github/workflows/test.yml"
+WORKFLOW = """name: Test
+jobs:
+  apple:
+    runs-on: macos-26
+    env:
+      ON: on
+      YES: keep
+  other:
+    runs-on: ubuntu-24.04
+"""
+
+
+class WorkflowRecipeTests(unittest.TestCase):
+    def digest(self, source, reference=PATH, filename=PATH):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / filename
+            path.parent.mkdir(parents=True)
+            path.write_text(source)
+            return subprocess.check_output(["ruby", SCRIPT, reference, "apple"], cwd=directory, text=True)
+
+    def test_job_environment_values_and_keys(self):
+        original = self.digest(WORKFLOW)
+        for changed in ["      ON: yes", "      ON: 2026-12-05", "      OFF: on"]:
+            with self.subTest(changed=changed):
+                self.assertNotEqual(original, self.digest(WORKFLOW.replace("      ON: on", changed)))
+        other_job = WORKFLOW.replace("ubuntu-24.04", "2026-12-05")
+        self.assertEqual(original, self.digest(other_job))
+
+    def test_caller_reference_and_global_options(self):
+        original = self.digest(WORKFLOW)
+        self.assertEqual(original, self.digest(WORKFLOW, "owner/repo/" + PATH + "@refs/heads/main"))
+        self.assertEqual(original, self.digest(WORKFLOW, "owner/repo/" + PATH + "@release.yml"))
+        filename = ".github/workflows/check@nightly.yml"
+        self.assertEqual(original, self.digest(WORKFLOW, "owner/repo/" + filename + "@refs/heads/main", filename))
+        self.assertNotEqual(original, self.digest("defaults:\n  run:\n    shell: zsh\n" + WORKFLOW))
+
+    def test_referenced_alias_and_aliased_key(self):
+        linked = WORKFLOW.replace(
+            "  apple:", "  source:\n    runs-on: macos-26\n    env: &cfg {FLAG: on}\n  apple:"
+        ).replace("    env:\n      ON: on\n      YES: keep", "    env: *cfg")
+        key_alias = WORKFLOW.replace("name: Test", "name: &selected apple").replace("  apple:", "  *selected :")
+        self.assertNotEqual(self.digest(linked), self.digest(linked.replace("FLAG: on", "FLAG: yes")))
+        # A key alias can refer to a declaration outside the selected job.
+        self.assertNotEqual(self.digest(key_alias), self.digest(key_alias.replace("ubuntu-24.04", "macos-26")))
+
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -13,7 +13,7 @@ runs:
       env:
         VARIANT: ${{ inputs.variant }}
         WORKFLOW_REF: ${{ github.workflow_ref }}
-        INPUT_HASH: ${{ hashFiles('Package.swift', 'Package.resolved', 'Config/DependencyPatches/**', 'Scripts/prepare_swift_dependencies.py', 'Scripts/ci_source_mtimes.py', '.github/actions/swift-cache/action.yml') }}
+        INPUT_HASH: ${{ hashFiles('Package.swift', 'Package.resolved', 'Config/DependencyPatches/**', 'Scripts/prepare_swift_dependencies.py', 'Scripts/ci_source_mtimes.py', 'Scripts/ci_workflow_recipe.rb', '.github/actions/swift-cache/action.yml') }}
       run: |
         toolchain=$({ swift --version; xcodebuild -version; xcrun --show-sdk-build-version; xcode-select -p; pwd -P; } | shasum -a 256)
         prefix="${RUNNER_OS}-${RUNNER_ARCH}-swift-${VARIANT}-v1-${toolchain%% *}-${INPUT_HASH}"
@@ -31,12 +31,7 @@ runs:
         esac
         inputs=$(git ls-tree -rz HEAD -- "${sources[@]}" | shasum -a 256)
         # Include the caller's build options without invalidating on changes to unrelated jobs.
-        recipe=$(ruby -ryaml -rjson -rdigest -e '
-          path = ARGV.fetch(0)[%r{\A[^/]+/[^/]+/(\.github/workflows/[^/]+)@}, 1] or abort "Invalid workflow reference"
-          workflow = YAML.safe_load(File.read(path), aliases: true)
-          job = workflow.fetch("jobs").fetch(ENV.fetch("GITHUB_JOB"))
-          print Digest::SHA256.hexdigest(JSON.generate([workflow["env"], workflow["defaults"], job]))
-        ' "$WORKFLOW_REF")
+        recipe=$(ruby Scripts/ci_workflow_recipe.rb "$WORKFLOW_REF" "$GITHUB_JOB")
         echo "inputs=${inputs%% *}-$recipe" >> "$GITHUB_OUTPUT"
     - name: Restore Swift build outputs
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

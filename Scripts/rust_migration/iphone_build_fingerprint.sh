@@ -16,27 +16,7 @@ fi
 rust=$(rustc -vV)
 cargo_version=$(cargo -V)
 workspace=$(pwd -P)
-# Hash the workflow with unrelated jobs removed. Keep YAML scalars as written,
-# including strings such as "on" and "yes" that older YAML loaders coerce.
-recipe=$(ruby -rpsych -rdigest -e '
-    source = File.read(".github/workflows/rust-migration.yml")
-    tree = Psych.parse_stream(source)
-    fields = tree.children.fetch(0).root.children.each_slice(2).to_a
-    recipe = source
-    if fields.all? { |key, _| key.scalar? }
-      jobs = fields.find { |key, _| key.value == "jobs" }&.last
-      if jobs&.mapping?
-        pairs = jobs.children.each_slice(2).to_a
-        if pairs.all? { |key, _| key.scalar? && key.value != "<<" }
-          selected = pairs.find { |key, _| key.value == ENV.fetch("GITHUB_JOB") } or abort "Missing workflow job"
-          jobs.children.replace(selected)
-          # An alias may refer to a definition in an omitted job.
-          recipe = tree.yaml unless tree.any?(&:alias?)
-        end
-      end
-    end
-    print Digest::SHA256.hexdigest(recipe)
-')
+recipe=$(ruby Scripts/ci_workflow_recipe.rb .github/workflows/rust-migration.yml "$GITHUB_JOB")
 environment=$(printf '%s\n' "$developer" "$sdk" "$versions" "$rust" "$cargo_version" \
     "$recipe" "$workspace" "$RUNNER_TEMP" "${CARGO_HOME:-$HOME/.cargo}" "${ImageVersion:-}" \
     "${RUNNER_ARCH:-}" "${TOOLCHAINS:-}" | shasum -a 256)

@@ -43,6 +43,7 @@ jobs:
         run: |
           python3 Scripts/validate_docs.py
           python3 Tests/Scripts/docs_validation_tests.py
+          python3 Tests/Scripts/ci_workflow_recipe_tests.py
           python3 Tests/Scripts/ci_source_mtimes_tests.py
           python3 Tests/Scripts/ci_apple_changes_tests.py
           python3 Tests/Scripts/ci_required_result_tests.py
