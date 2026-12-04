@@ -1,0 +1,311 @@
+{
+  "run": {
+    "head": "56abee68a814b1abb215abd66e781960a4ac85c5",
+    "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/47309416798",
+    "passedJobs": 24,
+    "failedJobs": [
+      "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)",
+      "macos-bundle-x86_64",
+      "macos-settings-window-x86_64"
+    ],
+    "peakConcurrentJobs": 15,
+    "secondsToFirstStep": {
+      "macos-package-build": 1192,
+      "iphone-provider-search": 1104
+    }
+  },
+  "macos": {
+    "packages": {
+      "zip": {
+        "executableSha256": "07924bf37df709013bd18bef052ed3acd601e973d44e15744d860c2265e4d6dc",
+        "widgetSha256": "8d5213409f7c8e3e06cc3229852f30431cea12d6860826df4264575a9b3453ab",
+        "restartHelperSha256": "6f5d1d510be25b98f4a9f43d11fbaf902738f9f0b68a0380ddf332c8f892c7d3",
+        "renameHelperSha256": "6f5d1d510be25b98f4a9f43d11fbaf902738f9f0b68a0380ddf332c8f892c7d3",
+        "verifiedRustWidget": true,
+        "version": "CodeRim CLI 2.1.41 (schema 1)",
+        "bytes": 28595315,
+        "packageSha256": "7690622016b80fac2a222a31d9aafe4b1ced99842c017fd36095efd69701ef99"
+      },
+      "dmg": {
+        "executableSha256": "07924bf37df709013bd18bef052ed3acd601e973d44e15744d860c2265e4d6dc",
+        "widgetSha256": "8d5213409f7c8e3e06cc3229852f30431cea12d6860826df4264575a9b3453ab",
+        "restartHelperSha256": "6f5d1d510be25b98f4a9f43d11fbaf902738f9f0b68a0380ddf332c8f892c7d3",
+        "renameHelperSha256": "6f5d1d510be25b98f4a9f43d11fbaf902738f9f0b68a0380ddf332c8f892c7d3",
+        "verifiedRustWidget": true,
+        "version": "CodeRim CLI 2.1.41 (schema 1)",
+        "bytes": 32181871,
+        "packageSha256": "18e5e0c1da6a40de5a13bc42bbffbbc17b93a36879ecabfb0125f0eef872ed11"
+      }
+    },
+    "evidenceByNativeArchitecture": {
+      "arm64": {
+        "system": "macOS-26.7.2-arm64-arm-64bit-Mach-O",
+        "power": "Now drawing from 'AC Power'",
+        "startup": {
+          "fresh_profile": {
+            "releaseMedianMs": 434.055,
+            "candidateMedianMs": 378.526,
+            "candidateLowerPairs": 5,
+            "observerIntervalComparison": {
+              "candidateEarlier": 1,
+              "indeterminate": 4
+            }
+          },
+          "reopened_profile": {
+            "releaseMedianMs": 407.898,
+            "candidateMedianMs": 385.494,
+            "candidateLowerPairs": 4,
+            "observerIntervalComparison": {
+              "indeterminate": 4,
+              "candidateEarlier": 1
+            }
+          }
+        },
+        "idleMedians": {
+          "cpu_ms": [
+            1216.1744,
+            356.2369
+          ],
+          "energy_nj": [
+            0,
+            0
+          ],
+          "disk_read_bytes": [
+            12288,
+            4096
+          ],
+          "disk_written_bytes": [
+            0,
+            0
+          ],
+          "interrupt_wakeups": [
+            416,
+            392
+          ],
+          "package_idle_wakeups": [
+            303,
+            294
+          ],
+          "logical_writes": [
+            0,
+            0
+          ],
+          "cpu_percent": [
+            1.349,
+            0.3949
+          ],
+          "resident_bytes": [
+            88621056,
+            88178688
+          ],
+          "footprint_bytes": [
+            20613184,
+            19498944
+          ],
+          "peak_footprint_bytes": [
+            20744256,
+            19580864
+          ]
+        },
+        "launchReportSha256": "2027491ec8cddb5b1cc4d765a2249dec7503a91ab6c21517e33bfac00e4f1cbb",
+        "idleReportSha256": "ab517d06210b34d963ee596a0c4197222b919d198063e6d3e9511c2f1500806a",
+        "renameCases": 15,
+        "rollbackSha256": "3c1dd2301bbed4e7c3d838873fbabf5dc21b52fd4b0582043e4ad10737a3aac8"
+      },
+      "x86_64": {
+        "system": "macOS-26.6.1-x86_64-i386-64bit-Mach-O",
+        "power": "Now drawing from 'AC Power'",
+        "startup": {
+          "fresh_profile": {
+            "releaseMedianMs": 631.294,
+            "candidateMedianMs": 807.618,
+            "candidateLowerPairs": 2,
+            "observerIntervalComparison": {
+              "candidateEarlier": 1,
+              "indeterminate": 1,
+              "candidateLater": 3
+            }
+          },
+          "reopened_profile": {
+            "releaseMedianMs": 590.151,
+            "candidateMedianMs": 810.569,
+            "candidateLowerPairs": 2,
+            "observerIntervalComparison": {
+              "candidateEarlier": 2,
+              "candidateLater": 2,
+              "indeterminate": 1
+            }
+          }
+        },
+        "idleMedians": {
+          "cpu_ms": [
+            1006.0401,
+            161.9941
+          ],
+          "energy_nj": [
+            0,
+            0
+          ],
+          "disk_read_bytes": [
+            0,
+            0
+          ],
+          "disk_written_bytes": [
+            0,
+            0
+          ],
+          "interrupt_wakeups": [
+            411,
+            386
+          ],
+          "package_idle_wakeups": [
+            325,
+            305
+          ],
+          "logical_writes": [
+            0,
+            0
+          ],
+          "cpu_percent": [
+            1.1161,
+            0.1797
+          ],
+          "resident_bytes": [
+            50262016,
+            49217536
+          ],
+          "footprint_bytes": [
+            13758464,
+            12881920
+          ],
+          "peak_footprint_bytes": [
+            13869056,
+            12926976
+          ]
+        },
+        "launchReportSha256": "646b42de7a6fd11f06b4f7bde2b94afaa4bf6674d5f80717ccf9bf974e14f4ec",
+        "idleReportSha256": "e62f647037df324cf866bceb0cce5a24e402f53a247c14dd601093fbfdbf2705",
+        "renameCases": 15,
+        "rollbackSha256": "3c1dd2301bbed4e7c3d838873fbabf5dc21b52fd4b0582043e4ad10737a3aac8"
+      }
+    },
+    "scope": "One universal ad-hoc archive per format. SHA-256, installed executable, widget and helpers agreed across ARM and Intel. Five paired launches per condition and three 90-second idle pairs per host. Each idle metric lists published then candidate. Zero hosted energy increments preclude an energy or battery verdict.",
+    "settings": {
+      "appleSilicon": {
+        "pairs": 24,
+        "comparedPixels": 14139840,
+        "unequalPixels": 0,
+        "matchingAccessibilityTrees": 24,
+        "unchangedRepeats": 48,
+        "reportSha256": "562a83f43c7049e7cace5607ebe6c901cc7cabd4dd6b5fd2fe4743505f6d9dfb"
+      },
+      "intel": "Published dark profile completed five normal-size panes before the Information window title and identifier could not be confirmed. Candidate observations were unavailable. Same-architecture full parity is open."
+    },
+    "recovery": {
+      "appleSiliconPassedCases": 6,
+      "intel": "The published updater recovery probe exceeded its existing 45-second limit before checking the candidate or the independent callbacks. The ZIP, DMG, rename and data rollback checks succeeded."
+    }
+  },
+  "iphone": {
+    "compatibilityTests": 67,
+    "compatibilitySkipped": 0,
+    "sourceDashboardPassed": 1,
+    "sourceDashboardSeconds": 62.28550100326538,
+    "picker": {
+      "controlAndCandidate": {
+        "previous": "68adbbaede03385ca2e2953b671199ee60fbd1cd",
+        "candidate": "56abee68a814b1abb215abd66e781960a4ac85c5"
+      },
+      "device": "iPhone 17 Pro Simulator, iOS 26.4.1",
+      "order": [
+        "1-previous",
+        "2-candidate",
+        "3-candidate",
+        "4-previous"
+      ],
+      "medianAppCpuSeconds": [
+        1.026342,
+        0.71593,
+        0.605194,
+        0.518028
+      ],
+      "medianClockSeconds": [
+        2.324093,
+        2.401567,
+        1.946007,
+        1.863294
+      ],
+      "sevenSearchesPerRun": true,
+      "selectionFramePairs": 6,
+      "selectionPairsDifferentPixels": 0,
+      "searchMatchAndNoResultPairsDifferentPixels": 0,
+      "settledListFrameDifferences": [
+        53316,
+        0,
+        17,
+        53316,
+        53325,
+        17
+      ],
+      "listPairsInOrder": [
+        "1-previous vs 2-candidate",
+        "1-previous vs 3-candidate",
+        "1-previous vs 4-previous",
+        "2-candidate vs 3-candidate",
+        "2-candidate vs 4-previous",
+        "3-candidate vs 4-previous"
+      ],
+      "note": "All four full frames taken before tapping the accessible selected-provider row matched. The fixed-delay initial-list attachments varied within each binary. The largest affected region was the upper-left of the list. These observations leave the initial visual difference and the whole-operation CPU result open."
+    }
+  },
+  "windows": {
+    "x64Host": "Windows Server 2025",
+    "arm64Host": "Windows 11 ARM64",
+    "dataRollbackPhasesEach": 8,
+    "arm64Tray": {
+      "run": 146,
+      "jobId": 144960642310,
+      "arch": "ARM64",
+      "error": "Explorer registration, unregistered control ID or removal failed. See shell control and session observations.",
+      "evidenceSha256": "30244a0a37f81d3ca03f5b905ee99550a0fff63bbef2d2804f503651607b8082",
+      "builds": {
+        "public": {
+          "samples": 5,
+          "taskbarLocated": 5,
+          "registered": 0,
+          "unknownIconAccepted": 0,
+          "baselineControlAdded": 0,
+          "foregroundControlAdded": 0,
+          "foreground": [
+            "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App"
+          ],
+          "shellResults": [
+            -2147467259
+          ]
+        },
+        "rust": {
+          "samples": 5,
+          "taskbarLocated": 5,
+          "registered": 0,
+          "unknownIconAccepted": 0,
+          "baselineControlAdded": 0,
+          "foregroundControlAdded": 0,
+          "foreground": [
+            "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App"
+          ],
+          "shellResults": [
+            -2147467259
+          ]
+        }
+      }
+    },
+    "x64AndArm64InstallerJobResults": "success",
+    "scope": "Both architecture-specific storage, accounting and installer jobs passed. An interactive Windows 11 x64 desktop remains unverified."
+  },
+  "followup": {
+    "settingsCheck": "2ad1da93",
+    "restartCheck": "264ec093",
+    "releasedVersion": "v2.1.41",
+    "open": "Intel launch regression, Intel Settings and recovery checks, Windows 11 ARM64 tray and actual battery use remain open."
+  }
+}
