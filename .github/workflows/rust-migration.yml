@@ -525,6 +525,8 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           cargo build --locked --manifest-path Rust/Cargo.toml --target ${{ matrix.target }} --release -p coderim-accounting-bridge
       - name: Exercise standalone session binding with CodeRim vault selection
+        id: owned_hooks
+        if: ${{ !cancelled() && steps.windows_bridge.outcome == 'success' }}
         shell: pwsh
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
@@ -536,36 +538,43 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python Scripts/rust_migration/windows-owned-hooks/check.py --cli $cli --producer (Join-Path $out 'Producer.exe') --output 'windows-${{ matrix.arch }}-owned-hooks.json'
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        if: always()
+        if: ${{ !cancelled() && (steps.owned_hooks.outcome == 'success' || steps.owned_hooks.outcome == 'failure') }}
         with:
           name: windows-${{ matrix.arch }}-owned-hooks
           path: windows-${{ matrix.arch }}-owned-hooks.json
       - name: Verify owned Windows accounts using synthetic device authorization and DPAPI
+        id: owned_accounts
+        if: ${{ !cancelled() && steps.windows_bridge.outcome == 'success' }}
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
           python Scripts/rust_migration/windows-owned-accounts/check.py --library "$library" --rid "win-${{ matrix.arch }}" --output "windows-${{ matrix.arch }}-owned-accounts.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: always()
+        if: ${{ !cancelled() && (steps.owned_accounts.outcome == 'success' || steps.owned_accounts.outcome == 'failure') }}
         with:
           name: windows-${{ matrix.arch }}-owned-accounts
           path: windows-${{ matrix.arch }}-owned-accounts.json
           if-no-files-found: error
       - name: Compare Rust local-date offsets against Windows regional rules
+        id: wall_clock
+        if: ${{ !cancelled() && steps.windows_bridge.outcome == 'success' }}
         shell: pwsh
         run: ./Scripts/rust_migration/windows-standalone/wall_clock.ps1 -Target "${{ matrix.target }}" -Output "windows-${{ matrix.arch }}-wall-clock.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: always()
+        if: ${{ !cancelled() && (steps.wall_clock.outcome == 'success' || steps.wall_clock.outcome == 'failure') }}
         with:
           name: windows-${{ matrix.arch }}-wall-clock
           path: windows-${{ matrix.arch }}-wall-clock.json
           if-no-files-found: error
       - name: Build and compare the opt-in standalone Windows companion
+        id: standalone
+        if: ${{ !cancelled() && steps.windows_bridge.outcome == 'success' }}
         run: |
           cargo build --locked --manifest-path Rust/Cargo.toml --release --target ${{ matrix.target }} -p coderim-windows-companion --features comparison-hosts
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $exe = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/CodeRimRustCLI.exe').Path
           python Scripts/rust_migration/windows-standalone/check.py --binary "$exe" --rid "win-${{ matrix.arch }}" --synthetic-hook-install --output "windows-${{ matrix.arch }}-standalone.json" --artifacts "windows-${{ matrix.arch }}-standalone"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() && (steps.standalone.outcome == 'success' || steps.standalone.outcome == 'failure') }}
         with:
           name: windows-${{ matrix.arch }}-standalone-qa
           path: |
@@ -573,21 +582,26 @@ jobs:
             windows-${{ matrix.arch }}-standalone/
           if-no-files-found: error
       - name: Reject wrong-architecture bridge at build and publish time
+        if: ${{ !cancelled() && steps.windows_bridge.outcome == 'success' }}
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
           python Scripts/rust_migration/windows_bridge_arch_test.py --architecture ${{ matrix.arch }} --library "$library"
       - name: Run native baseline
+        if: ${{ !cancelled() && steps.windows_bridge.outcome == 'success' }}
         run: dotnet test Windows/tests/CodeRim.UsageCore.Tests --configuration Release
       - name: Run Rust host and differential tests
+        if: ${{ !cancelled() && steps.windows_bridge.outcome == 'success' }}
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
           dotnet test Windows/tests/CodeRim.UsageCore.Tests --configuration Release -p:CodeRimRustAccounting=true "-p:CodeRimRustAccountingLibrary=$library"
 
       - name: Verify RPC pipe cleanup and exact process ownership
+        if: ${{ !cancelled() && steps.windows_bridge.outcome == 'success' }}
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
           dotnet test Windows/tests/CodeRim.Core.Tests --configuration Release '-p:CodeRimRustAccounting=true' "-p:CodeRimRustAccountingLibrary=$library" -- --filter-class '*AppServerIORegressionTests'
       - name: Run product's .NET regression suite with the Rust host
+        if: ${{ !cancelled() && steps.windows_bridge.outcome == 'success' }}
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
           dotnet test Windows/tests/CodeRim.Core.Tests --configuration Release -p:CodeRimRustAccounting=true "-p:CodeRimRustAccountingLibrary=$library"
@@ -637,94 +651,115 @@ jobs:
           path: .migration-oracle
           persist-credentials: false
       - name: Compare owned script settings and official quota callbacks
+        id: script_settings
+        if: ${{ !cancelled() && steps.windows_oracle.outcome == 'success' }}
         shell: pwsh
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
           python Scripts/rust_migration/windows-owned-provider-catalog/check.py --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-owned-script-settings.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() && (steps.script_settings.outcome == 'success' || steps.script_settings.outcome == 'failure') }}
         with:
           name: windows-${{ matrix.arch }}-owned-script-settings
           path: windows-${{ matrix.arch }}-owned-script-settings.json
           if-no-files-found: error
-      - name: Build preceding native libraries used by the account update checks
+      - name: Build the preceding native quota library
+        id: quota_previous
+        if: ${{ !cancelled() && steps.windows_oracle.outcome == 'success' }}
         shell: pwsh
-        run: |
-          $revisions = @{
-            'quota-previous' = '8f226584099c289311794b3c4fad80c750e421d8'
-            'openrouter-previous' = 'ec12e1cccd2526181b9e18d7021382498631c400'
-          }
-          foreach ($name in $revisions.Keys) {
-            $source = Join-Path $env:RUNNER_TEMP $name
-            $target = Join-Path $env:RUNNER_TEMP "$name-target"
-            $revision = $revisions[$name]
-            git fetch --no-tags --depth=1 origin $revision
-            if ($LASTEXITCODE) { exit $LASTEXITCODE }
-            git worktree add --detach "$source" $revision
-            if ($LASTEXITCODE) { exit $LASTEXITCODE }
-            cargo build --locked --manifest-path "$source/Rust/Cargo.toml" --release --target ${{ matrix.target }} --target-dir "$target" -p coderim-accounting-bridge
-            if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          }
+        env:
+          PREVIOUS_NAME: quota-previous
+          PREVIOUS_REVISION: 8f226584099c289311794b3c4fad80c750e421d8
+        run: &build-previous-windows-library |
+          $source = Join-Path $env:RUNNER_TEMP $env:PREVIOUS_NAME
+          $target = Join-Path $env:RUNNER_TEMP "$($env:PREVIOUS_NAME)-target"
+          git fetch --no-tags --depth=1 origin $env:PREVIOUS_REVISION
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git worktree add --detach "$source" $env:PREVIOUS_REVISION
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo build --locked --manifest-path "$source/Rust/Cargo.toml" --release --target ${{ matrix.target }} --target-dir "$target" -p coderim-accounting-bridge
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Build the preceding native OpenRouter library
+        id: openrouter_previous
+        if: ${{ !cancelled() && steps.windows_oracle.outcome == 'success' }}
+        shell: pwsh
+        env:
+          PREVIOUS_NAME: openrouter-previous
+          PREVIOUS_REVISION: ec12e1cccd2526181b9e18d7021382498631c400
+        run: *build-previous-windows-library
       - name: Compare official Venice balances and HTTP outcomes
+        id: venice
+        if: ${{ !cancelled() && steps.quota_previous.outcome == 'success' }}
         shell: pwsh
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
           $priorLibrary = Join-Path $env:RUNNER_TEMP 'quota-previous-target/${{ matrix.target }}/release/coderim_accounting_bridge.dll'
           python Scripts/rust_migration/windows-venice-balance/check.py --previous-library "$priorLibrary" --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-venice-balance.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: always()
+        if: ${{ !cancelled() && (steps.venice.outcome == 'success' || steps.venice.outcome == 'failure') }}
         with:
           name: windows-${{ matrix.arch }}-venice-balance
           path: windows-${{ matrix.arch }}-venice-balance.json
           if-no-files-found: ignore
       - name: Compare official Synthetic quota windows and HTTP outcomes
+        id: synthetic
+        if: ${{ !cancelled() && steps.quota_previous.outcome == 'success' }}
         shell: pwsh
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
           $priorLibrary = Join-Path $env:RUNNER_TEMP 'quota-previous-target/${{ matrix.target }}/release/coderim_accounting_bridge.dll'
           python Scripts/rust_migration/windows-venice-balance/check.py --previous-library "$priorLibrary" --provider synthetic --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-synthetic-quota.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: always()
+        if: ${{ !cancelled() && (steps.synthetic.outcome == 'success' || steps.synthetic.outcome == 'failure') }}
         with:
           name: windows-${{ matrix.arch }}-synthetic-quota
           path: windows-${{ matrix.arch }}-synthetic-quota.json
           if-no-files-found: ignore
       - name: Compare official Crof quota windows and HTTP outcomes
+        id: crof
+        if: ${{ !cancelled() && steps.quota_previous.outcome == 'success' }}
         shell: pwsh
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
           $priorLibrary = Join-Path $env:RUNNER_TEMP 'quota-previous-target/${{ matrix.target }}/release/coderim_accounting_bridge.dll'
           python Scripts/rust_migration/windows-venice-balance/check.py --previous-library "$priorLibrary" --provider crof --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-crof-quota.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: always()
+        if: ${{ !cancelled() && (steps.crof.outcome == 'success' || steps.crof.outcome == 'failure') }}
         with:
           name: windows-${{ matrix.arch }}-crof-quota
           path: windows-${{ matrix.arch }}-crof-quota.json
           if-no-files-found: ignore
       - name: Compare official ClinePass quota windows and HTTP outcomes
+        id: clinepass
+        if: ${{ !cancelled() && steps.quota_previous.outcome == 'success' }}
         shell: pwsh
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
           $priorLibrary = Join-Path $env:RUNNER_TEMP 'quota-previous-target/${{ matrix.target }}/release/coderim_accounting_bridge.dll'
           python Scripts/rust_migration/windows-venice-balance/check.py --previous-library "$priorLibrary" --provider clinepass --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-clinepass-quota.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: always()
+        if: ${{ !cancelled() && (steps.clinepass.outcome == 'success' || steps.clinepass.outcome == 'failure') }}
         with:
           name: windows-${{ matrix.arch }}-clinepass-quota
           path: windows-${{ matrix.arch }}-clinepass-quota.json
           if-no-files-found: ignore
       - name: Compare official ClawRouter budget, usage and HTTP outcomes
+        id: clawrouter
+        if: ${{ !cancelled() && steps.quota_previous.outcome == 'success' }}
         shell: pwsh
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
           $priorLibrary = Join-Path $env:RUNNER_TEMP 'quota-previous-target/${{ matrix.target }}/release/coderim_accounting_bridge.dll'
           python Scripts/rust_migration/windows-venice-balance/check.py --previous-library "$priorLibrary" --provider clawrouter --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-clawrouter-ledger.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: always()
+        if: ${{ !cancelled() && (steps.clawrouter.outcome == 'success' || steps.clawrouter.outcome == 'failure') }}
         with:
           name: windows-${{ matrix.arch }}-clawrouter-ledger
           path: windows-${{ matrix.arch }}-clawrouter-ledger.json
           if-no-files-found: ignore
       - name: Compare first and repeated official OpenRouter readings
+        id: openrouter
+        if: ${{ !cancelled() && steps.openrouter_previous.outcome == 'success' }}
         shell: pwsh
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
@@ -732,15 +767,19 @@ jobs:
           $priorLibrary = Join-Path $env:RUNNER_TEMP 'openrouter-previous-target/${{ matrix.target }}/release/coderim_accounting_bridge.dll'
           python Scripts/rust_migration/windows-script-execution/check.py --reference-source .migration-oracle --library "$library" --previous-source "$prior" --previous-library "$priorLibrary" --output "windows-${{ matrix.arch }}-script-execution.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() && (steps.openrouter.outcome == 'success' || steps.openrouter.outcome == 'failure') }}
         with:
           name: windows-${{ matrix.arch }}-script-execution
           path: windows-${{ matrix.arch }}-script-execution.json
           if-no-files-found: error
       - name: Compare anonymous release selection and startup with the shipped Windows checker
+        id: release_selection
+        if: ${{ !cancelled() && steps.windows_oracle.outcome == 'success' }}
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
           python Scripts/rust_migration/windows-release-selection/check.py --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-release-selection.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() && (steps.release_selection.outcome == 'success' || steps.release_selection.outcome == 'failure') }}
         with:
           name: windows-${{ matrix.arch }}-release-selection
           path: windows-${{ matrix.arch }}-release-selection.json
