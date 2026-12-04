@@ -153,11 +153,11 @@ def compare_rasters(decoder, paths):
     }
 
 
-def repeat_mismatched_popups(binaries, observations, directory, decoder, attempt):
+def repeat_mismatched_popups(binaries, observations, directory, decoder, attempt, first_order):
     # Compare each program with its own first capture, then compare the reversed pair.
     report = {}
     paths = []
-    for side in reversed(SIDES):
+    for side in reversed(first_order):
         path = directory / f"{side}-repeat-popup.png"
         popup = attempt(f"{side} repeat popup", capture, binaries[side], path)
         if popup is None:
@@ -187,6 +187,8 @@ def main():
     parser.add_argument("--arch", choices=["arm64", "x86_64"], required=True)
     parser.add_argument("--output", required=True, type=Path, help="new directory for probes and observations")
     parser.add_argument("--capture", action="store_true", help="compare the live, owned popup windows (screen capture access required)")
+    parser.add_argument("--first-popup", choices=SIDES,
+                        help="choose which popup to capture first (alternates on Actions, defaults to release locally)")
     parser.add_argument("--samples", default=0, type=int, help="number of interleaved startup and 400-update samples per executable")
     args = parser.parse_args()
     if args.samples < 0:
@@ -212,8 +214,14 @@ def main():
         if observations["release"].get("actions") != observations["rust"].get("actions"):
             failures.append("Candidate menu properties or action dispatch differed from v2.1.41")
         if args.capture:
+            run_number = os.environ.get("GITHUB_RUN_NUMBER", "")
+            hosted = os.environ.get("GITHUB_ACTIONS") == "true" and run_number.isascii() and run_number.isdecimal()
+            first = args.first_popup or ("rust" if hosted and int(run_number[-1]) % 2 else "release")
+            order = SIDES if first == "release" else SIDES[::-1]
+            observations["popupCaptureOrder"] = list(order)
             paths = []
-            for side, binary in binaries.items():
+            for side in order:
+                binary = binaries[side]
                 path = args.output / f"{side}-popup.png"
                 popup = attempt(f"{side} popup", capture, binary, path)
                 button = attempt(f"{side} statusButton", observe, binary, "--open", "--button")
@@ -223,8 +231,10 @@ def main():
                     observations[side][field] = item
                     if (item["role"], item["visibleChildren"]) != ("AXMenu", 7):
                         failures.append(f"{side} {field}: expected an AXMenu with seven children")
-                if popup is not None:
-                    paths.append(path)
+                    elif field == "popup":
+                        paths.append(path)
+                if popup is not None and button is not None and button["rows"] != popup["rows"]:
+                    failures.append(f"{side} status button exposed different menu rows from its popup")
             if len(paths) == len(SIDES):
                 if observations["release"]["popup"]["rows"] != observations["rust"]["popup"]["rows"]:
                     failures.append("The two captured popups exposed different menu rows")
@@ -239,7 +249,7 @@ def main():
                             failures.append("The captured popup pixels differ; inspect the two PNGs")
                             observations["reverseCapture"] = attempt(
                                 "repeat mismatched popups", repeat_mismatched_popups,
-                                binaries, observations, args.output, decoder, attempt,
+                                binaries, observations, args.output, decoder, attempt, order,
                             )
         for index in range(args.samples):
             for side in (SIDES if index % 2 else reversed(SIDES)):
