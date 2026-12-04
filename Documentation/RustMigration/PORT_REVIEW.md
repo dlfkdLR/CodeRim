@@ -6,6 +6,8 @@ The [current source reconciliation](verification/2026-12-04/ownership-register-u
 
 The [December 5 reconciliation](verification/2026-12-05/ownership-and-windows-ring.json) accounts for all 203 current production entries at `2de44312`. Only the macOS window-placement Rust source changed since the preceding review. Removing the hover export leaves that state with the native observable model.
 
+The [provider-selection reconciliation](verification/2026-12-05/ownership-after-provider-selection.json) covers all 204 production entries at `95bf2fdd`. Since `2de44312`, 201 kept the same Git blob. The two changed Rust sources and the new full-archive compatibility module have individual ownership records. The iPhone preferences screen edits native provider strings. The app and its extension retain Rust activity ordering.
+
 ## Decisions by user operation
 
 | Operation | Implementation and evidence | Decision |

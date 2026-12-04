@@ -1,0 +1,92 @@
+{
+  "originalRegister": "ca0ff37ed59c579544375989ac68269d35a4fbfd",
+  "previousReconciliation": "2de44312c790b019a3a33060082dacbcf35abcfc",
+  "reviewedProduct": "95bf2fddbeb09c6ca96f6903cabec86cb086487f",
+  "scope": "Every tracked .rs or .bin under the original production-register rule, with the same five named test and experiment exclusions. Git blob continuity measures source coverage. Whole-app behavior and hardware performance have separate evidence.",
+  "exclusions": [
+    "Experiments/Normalization/src/lib.rs",
+    "Rust/tests/normalization.rs",
+    "Rust/windows-cli/src/windows_wall_clock_tests.rs",
+    "Scripts/rust_migration/relay-request-admission/native.rs",
+    "Scripts/rust_migration/windows-owned-hooks/official.rs"
+  ],
+  "inventory": {
+    "ca0ff37ed59c579544375989ac68269d35a4fbfd": {
+      "count": 206,
+      "pathAndBlobManifestSHA256": "ef595654c0b4f37b5c4a6c72f6832ad0a14225ad15e077343980f2f6f1b6c9a7"
+    },
+    "2de44312c790b019a3a33060082dacbcf35abcfc": {
+      "count": 203,
+      "pathAndBlobManifestSHA256": "eb33e502ef020a158c6e92de34e3e9ea978c23f2d969ef39cac405e82755d4de"
+    },
+    "95bf2fddbeb09c6ca96f6903cabec86cb086487f": {
+      "count": 204,
+      "pathAndBlobManifestSHA256": "345accc407be599240593125ea52a2afe1f71029c1c8a3e64d66bf0851f347a6"
+    }
+  },
+  "unchangedSincePrevious": 201,
+  "unchangedSinceOriginal": 197,
+  "removedSinceOriginal": [
+    "Rust/bridge/src/account_history.rs",
+    "Rust/bridge/src/mobile_provider_search.rs",
+    "Rust/bridge/src/settings_navigation.rs"
+  ],
+  "removedSincePrevious": [],
+  "changedOrAddedSincePrevious": [
+    {
+      "source": "Rust/bridge/src/archive_mobile_provider_indices.rs",
+      "previousBlob": null,
+      "currentBlob": "55ae93a691c30b2250dee788335929ebfc9e8523",
+      "originalReviewGroups": [
+        "apple.companion_report",
+        "mobile.Rust/bridge/src/mobile_selection.rs"
+      ],
+      "currentReason": "Full Cargo archive compatibility for older Swift clients. The default Xcode mobile library excludes this module. The ordered reduction and C buffer behavior match the previous implementation in 35,520 ABI cases."
+    },
+    {
+      "source": "Rust/bridge/src/lib.rs",
+      "previousBlob": "1df32c568247a6a49ad1976374fc5a0b1fe547b0",
+      "currentBlob": "097063bc3d6b967865cb9504f6e7f57bcc8952b0",
+      "originalReviewGroups": [
+        "apple.streaming_data",
+        "windows.Rust/bridge/src/lib.rs"
+      ],
+      "currentReason": "Cargo registers the compatibility module on iOS and macOS and in tests. Its Darwin C export remains available for existing clients."
+    },
+    {
+      "source": "Rust/bridge/src/mobile_selection.rs",
+      "previousBlob": "f86e7196142c4b84ffc7e20da418ccecd9e43f8e",
+      "currentBlob": "11f8ded3a80cb69f096f7051d3a2c3d8d17d4bdc",
+      "originalReviewGroups": [
+        "apple.companion_report",
+        "mobile.Rust/bridge/src/mobile_selection.rs"
+      ],
+      "currentReason": "The app and Live Activity compare snapshot versions in Rust. The app also reconciles incoming snapshots. Swift owns saved provider strings and no longer creates temporary identity or result-index arrays."
+    }
+  ],
+  "nativeChangesSincePrevious": {
+    "Sources/CodeRim/MenuBar/AccountLimitPresentation.swift": "The Mac menu returns a single included quota row in its compact Swift backing store, copying a small row out of a large retained buffer when necessary. Multi-row ordering still uses the existing Rust policy.",
+    "Sources/CodeRimShared/MobileModels.swift": "Swift owns the native strings in provider preferences, Unicode equality, placeholder labels and bounded preference toggle. Rust continues to compare activity versions.",
+    "iOS/CodeRimMobileTests/MobileContractTests.swift": "The added XCTest covers removing canonically equal duplicate IDs from an oversized automatic selection."
+  },
+  "abiCases": 35520,
+  "providerMeasurements": "Documentation/RustMigration/verification/2026-12-05/iphone-saved-provider-ownership.json",
+  "oldestExperimentalArchive": {
+    "previousMigrationHead": "833877f2",
+    "archiveRevision": "792fc3fe",
+    "missingWithDefaultSettingsBeforeAndAfter": [
+      "_cr_mobile_read_island",
+      "_cr_mobile_reconcile_snapshot",
+      "_cr_mobile_refresh_header"
+    ],
+    "candidateNativeFallback": {
+      "archiveSource": "792fc3fe",
+      "testBuild": "succeeded",
+      "linkedMobileExports": {
+        "CodeRimMobile.app/CodeRimMobile": [],
+        "CodeRimMobile.app/PlugIns/CodeRimLiveActivity.appex/CodeRimLiveActivity": []
+      }
+    }
+  },
+  "archiveScope": "The earliest two-symbol archive predates the later default ABI. Both previous and current default builds require the same three missing symbols at the extension link. For diagnosis, the current app and extension built against that first archive with Swift fallback code and no linked mobile Rust exports. The older seven-export archive linked under its ordinary settings. No phone or simulator was launched locally."
+}
