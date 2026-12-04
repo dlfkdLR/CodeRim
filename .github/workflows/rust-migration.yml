@@ -265,6 +265,28 @@ jobs:
         id: simulator
         shell: bash
         run: exec bash Scripts/rust_migration/prepare_iphone_simulator.sh aarch64-apple-ios-sim x86_64-apple-ios
+      - name: Identify the iPhone simulator Rust build environment
+        id: simulator-rust
+        shell: bash
+        run: |
+          environment=$({
+            rustc -vV &&
+            cargo -V &&
+            xcodebuild -version &&
+            xcrun --sdk iphonesimulator --show-sdk-build-version &&
+            xcrun --sdk iphonesimulator --show-sdk-path &&
+            pwd -P &&
+            printf '%s\n' "$RUNNER_TEMP" "${CARGO_HOME:-$HOME/.cargo}" "${ImageVersion:-}"
+          } | shasum -a 256)
+          echo "fingerprint=${environment%% *}" >> "$GITHUB_OUTPUT"
+      - name: Restore compiled iPhone simulator dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: iphone-simulator-rust-v1-${{ steps.simulator-rust.outputs.fingerprint }}-${{ hashFiles('Rust/Cargo.lock', 'Rust/Cargo.toml', 'Rust/**/Cargo.toml', '**/.cargo/config*', '**/rust-toolchain*', '.github/workflows/rust-migration.yml') }}
+          path: |
+            ${{ runner.temp }}/mobile-rust/release
+            ${{ runner.temp }}/mobile-rust/aarch64-apple-ios-sim/release
+            ${{ runner.temp }}/mobile-rust/x86_64-apple-ios/release
       - name: Build the Rust iPhone simulator archives
         shell: bash
         env:
@@ -276,6 +298,14 @@ jobs:
           lipo -create "$CARGO_TARGET_DIR/aarch64-apple-ios-sim/release/libcoderim_accounting_bridge.a" \
             "$CARGO_TARGET_DIR/x86_64-apple-ios/release/libcoderim_accounting_bridge.a" \
             -output "$CARGO_TARGET_DIR/libcoderim_mobile_simulator.a"
+          # The merged archive used by XCTest is outside the cached directories.
+          # Remove workspace outputs so both CodeRim crates compile even on a cache hit.
+          local_names=$(cargo metadata --no-deps --locked --format-version 1 --manifest-path Rust/Cargo.toml |
+            jq -er '.packages[].name')
+          local_packages=()
+          while IFS= read -r name; do local_packages+=(--package "$name"); done <<< "$local_names"
+          cargo clean --manifest-path Rust/Cargo.toml --release --target aarch64-apple-ios-sim \
+            --target x86_64-apple-ios "${local_packages[@]}"
       - name: Verify iPhone wire, lifecycle and dashboard compatibility
         shell: bash
         env:
