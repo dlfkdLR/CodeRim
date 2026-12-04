@@ -2,7 +2,7 @@
 
 This review follows the code shipped by each target and the behavior of the published v2.1.41 application. The [source and feature register](verification/2026-12-02/port-ownership.json) covers all 206 production Rust source, build-script and embedded artwork files at `ca0ff37e`. The files map to 152 reviews. Five additional reviews cover three native host operations, the widget manifest and a Windows verification source. Together the 157 reviews cite 230 repository evidence files. Its list of test and experiment sources is separate. A file may serve several products or participate indirectly through another Rust module. Its presence in a build alone does not establish a runtime or performance benefit.
 
-The [current source reconciliation](verification/2026-12-04/ownership-register-update.json) follows every registered source through `24fbe5f1`. Across the 206 original entries, 199 retained the same Git blob, four changed, and three development-only modules were removed after native compatibility checks. The 203 current entries all map to the earlier feature reviews. The reconciliation also lists changed native call sites. Performance and parity verdicts remain specific to each user operation.
+The [current source reconciliation](verification/2026-12-04/ownership-register-update.json) follows every registered source through `23ae8fc1`. Across the 206 original entries, 198 retained the same Git blob, five changed, and three development-only modules were removed after native compatibility checks. The 203 current entries all map to the earlier feature reviews. The reconciliation summarizes native ownership changes by platform. Performance and parity verdicts remain specific to each user operation.
 
 ## Decisions by user operation
 
