@@ -1,0 +1,434 @@
+{
+  "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47386205866",
+  "head": "2de44312c790b019a3a33060082dacbcf35abcfc",
+  "conclusion": "failure",
+  "elapsedSeconds": 2542,
+  "jobs": {
+    "success": 20,
+    "cancelled": 2,
+    "failure": 4,
+    "skipped": 3
+  },
+  "failedSteps": {
+    "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+      "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+    ],
+    "windows (windows-2025, x86_64-pc-windows-msvc, x64)": [
+      "Exercise standalone session binding with CodeRim vault selection"
+    ],
+    "macos-storage-menu (macos-26, arm64)": [
+      "Compare native status menu actions and rendering"
+    ],
+    "macos-bundle-x86_64": [
+      "Require a successful universal build and offline installation"
+    ]
+  },
+  "skippedJobs": [
+    "macos-15-intel-desktop",
+    "macos-app-resources${{ matrix.suffix }}",
+    "macos-settings-window${{ matrix.suffix }}"
+  ],
+  "packageAndInstallation": {
+    "macos-package-build": {
+      "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47386205866/job/145227095379",
+      "outcome": "cancelled",
+      "created": "2026-12-04T17:21:58Z",
+      "ended": "2026-12-04T17:44:43Z",
+      "elapsedAfterCreationSeconds": 1365,
+      "recordedSteps": 0,
+      "runnerAnnotations": [
+        "The job was not acquired by Runner of type hosted even after multiple attempts",
+        "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+      ]
+    },
+    "macos-bundle": {
+      "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47386205866/job/145241491621",
+      "outcome": "cancelled",
+      "created": "2026-12-04T17:44:44Z",
+      "ended": "2026-12-04T17:59:45Z",
+      "elapsedAfterCreationSeconds": 901,
+      "recordedSteps": 0,
+      "runnerAnnotations": [
+        "The job was not acquired by Runner of type hosted even after multiple attempts",
+        "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+      ]
+    },
+    "macos-bundle-x86_64": {
+      "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47386205866/job/145241491522",
+      "outcome": "failure",
+      "created": "2026-12-04T17:44:44Z",
+      "ended": "2026-12-04T17:46:55Z",
+      "elapsedAfterCreationSeconds": 131,
+      "recordedSteps": 10,
+      "queuedSeconds": 126,
+      "executionSeconds": 5
+    }
+  },
+  "macAvailability": "The universal package job received no runner. The dependent Intel installation job failed its prerequisite before checkout. The Apple Silicon installation job also received no runner. Settings captures, installation, rollback, resource sampling and the delayed restart were unverified in this run.",
+  "macStatusMenu": {
+    "nativeFullFrameDifferentPixels": {
+      "arm64": {
+        "size": [
+          231,
+          152
+        ],
+        "differentPixels": 4,
+        "order": [
+          "release",
+          "rust"
+        ]
+      },
+      "x86_64": {
+        "size": [
+          231,
+          152
+        ],
+        "differentPixels": 0,
+        "order": [
+          "release",
+          "rust"
+        ]
+      }
+    },
+    "firstCaptureAssociation": [
+      {
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47353576612",
+        "first": "rust-popup",
+        "firstPixelsSha256": "5db60357b10dc1fbfa6a0b221770c949fd2388ecd385eed1eca0b25f75878335",
+        "nextThreePixelsSha256": "35c9dcbb511a601ed90370a061ca2a937f2370281f144c7c572d9660c622bbdd"
+      },
+      {
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47374332784",
+        "first": "rust-popup",
+        "firstPixelsSha256": "5db60357b10dc1fbfa6a0b221770c949fd2388ecd385eed1eca0b25f75878335",
+        "nextThreePixelsSha256": "35c9dcbb511a601ed90370a061ca2a937f2370281f144c7c572d9660c622bbdd"
+      },
+      {
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47386205866",
+        "first": "release-popup",
+        "firstPixelsSha256": "5db60357b10dc1fbfa6a0b221770c949fd2388ecd385eed1eca0b25f75878335",
+        "nextThreePixelsSha256": "35c9dcbb511a601ed90370a061ca2a937f2370281f144c7c572d9660c622bbdd"
+      }
+    ],
+    "acceptance": "Exact image equality remains required for the first release/candidate pair.",
+    "firstCaptureArchitecture": "arm64"
+  },
+  "macImportLedger": {
+    "arm64": {
+      "compatible": {
+        "references": [
+          "published",
+          "previous",
+          "candidate"
+        ],
+        "scenarios": 122,
+        "rows": 2878,
+        "events": 108,
+        "evidence": 281,
+        "failedReads": 2,
+        "sha256": "b979572106cdbb94ea12dc60fcb6c9ae5838ce315ce84453d4dcfbf49a8998a3"
+      },
+      "damaged": {
+        "references": [
+          "previous",
+          "candidate"
+        ],
+        "scenarios": 32,
+        "rows": 192,
+        "events": 48,
+        "evidence": 24,
+        "failedReads": 0,
+        "sha256": "ce96e6f1ab5bd39a9ab0338a51c2cdc12cf8cefe351a08b5b121dbab8e26e293"
+      }
+    },
+    "x86_64": {
+      "compatible": {
+        "references": [
+          "published",
+          "previous",
+          "candidate"
+        ],
+        "scenarios": 122,
+        "rows": 2878,
+        "events": 108,
+        "evidence": 281,
+        "failedReads": 2,
+        "sha256": "b979572106cdbb94ea12dc60fcb6c9ae5838ce315ce84453d4dcfbf49a8998a3"
+      },
+      "damaged": {
+        "references": [
+          "previous",
+          "candidate"
+        ],
+        "scenarios": 32,
+        "rows": 192,
+        "events": 48,
+        "evidence": 24,
+        "failedReads": 0,
+        "sha256": "ce96e6f1ab5bd39a9ab0338a51c2cdc12cf8cefe351a08b5b121dbab8e26e293"
+      }
+    }
+  },
+  "windows": {
+    "x64": {
+      "msiCompleted": true,
+      "lifecycleChecks": 15,
+      "publicMsiPhases": 6,
+      "installedFootprint": {
+        "published": {
+          "files": 18,
+          "bytes": 210192960.0,
+          "publicCliBytes": 85476168
+        },
+        "candidate": {
+          "files": 22,
+          "bytes": 207265860.0,
+          "publicCliBytes": 755200
+        },
+        "publishedMsiBytes": 144211968,
+        "candidateMsiBytes": 143003648
+      },
+      "durableEventComparisons": 18,
+      "ringRenderCases": 576,
+      "ringImagesAndLabelsDigest": "c7466e8772ff5ec585ba563cc223524ed674692963548ba2077cea9075e98f7a",
+      "trayCompleted": true,
+      "shellRegistrations": {
+        "public": {
+          "registered": 5,
+          "attempts": 5,
+          "rawControlAdds": 5
+        },
+        "rust": {
+          "registered": 5,
+          "attempts": 5,
+          "rawControlAdds": 5
+        }
+      },
+      "ownedHookCasesCompleted": 1,
+      "ownedHooksCompleted": false,
+      "producerPhaseMilliseconds": {
+        "process entered": 0,
+        "WPF application created": 8525,
+        "dispatcher callback queued": 8525,
+        "dispatcher ready": 9376,
+        "vault opened": 10182
+      },
+      "producerTimeout": "The released WPF fixture reached its opened-vault marker. The 20-second process deadline expired during reopen-A. The final blocking operation was not observed."
+    },
+    "arm64": {
+      "msiCompleted": true,
+      "lifecycleChecks": 15,
+      "publicMsiPhases": 6,
+      "installedFootprint": {
+        "published": {
+          "files": 18,
+          "bytes": 213780552.0,
+          "publicCliBytes": 94323542
+        },
+        "publishedMsiBytes": 135503872,
+        "candidateMsiBytes": 134033408,
+        "candidate": {
+          "files": 22,
+          "bytes": 210661968.0,
+          "publicCliBytes": 671744
+        }
+      },
+      "durableEventComparisons": 18,
+      "ringRenderCases": 576,
+      "ringImagesAndLabelsDigest": "c7466e8772ff5ec585ba563cc223524ed674692963548ba2077cea9075e98f7a",
+      "trayCompleted": false,
+      "shellRegistrations": {
+        "public": {
+          "registered": 0,
+          "attempts": 5,
+          "rawControlAdds": 0
+        },
+        "rust": {
+          "registered": 0,
+          "attempts": 5,
+          "rawControlAdds": 0
+        }
+      },
+      "ownedHookCasesCompleted": 41,
+      "ownedHooksCompleted": true,
+      "foregroundAfterActivation": [
+        "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App"
+      ]
+    }
+  },
+  "iPhone": {
+    "compatibility": {
+      "passed": 67,
+      "failed": 0,
+      "skipped": 0,
+      "runtimeWarnings": 2,
+      "simulator": "iPhone 17 Pro",
+      "iOS": "26.4.1"
+    },
+    "searchSources": {
+      "previous": "68adbbaede03385ca2e2953b671199ee60fbd1cd",
+      "candidate": "2de44312c790b019a3a33060082dacbcf35abcfc"
+    },
+    "searchMediansSeconds": {
+      "1-previous": {
+        "wall": 2.7343417420000002,
+        "appCPU": 0.71351849
+      },
+      "2-candidate": {
+        "wall": 2.029150024,
+        "appCPU": 0.7284684840000001
+      },
+      "3-candidate": {
+        "wall": 1.975941659,
+        "appCPU": 0.6128794390000001
+      },
+      "4-previous": {
+        "wall": 1.9756895090000002,
+        "appCPU": 0.499543836
+      }
+    },
+    "settledFrameDifferences": {
+      "1-previous vs 2-candidate": {
+        "settled-no-provider": 0,
+        "settled-provider-match": 0,
+        "settled-provider-list": 53316
+      },
+      "1-previous vs 3-candidate": {
+        "settled-no-provider": 0,
+        "settled-provider-match": 0,
+        "settled-provider-list": 17
+      },
+      "1-previous vs 4-previous": {
+        "settled-no-provider": 0,
+        "settled-provider-match": 0,
+        "settled-provider-list": 153
+      },
+      "2-candidate vs 3-candidate": {
+        "settled-no-provider": 0,
+        "settled-provider-match": 0,
+        "settled-provider-list": 53325
+      },
+      "2-candidate vs 4-previous": {
+        "settled-no-provider": 0,
+        "settled-provider-match": 0,
+        "settled-provider-list": 53341
+      },
+      "3-candidate vs 4-previous": {
+        "settled-no-provider": 0,
+        "settled-provider-match": 0,
+        "settled-provider-list": 170
+      }
+    },
+    "accessibilityRowsBeforeSelection": {
+      "1-previous": 10,
+      "2-candidate": 10,
+      "3-candidate": 10,
+      "4-previous": 10
+    },
+    "providerSearchJob": "success",
+    "providerSearchSteps": {
+      "Compare actual provider selection and search on the same iPhone Simulator": "success",
+      "Observe dashboard freshness with the source Rust candidate": "success"
+    },
+    "dashboardFreshness": {
+      "result": "Passed",
+      "passed": 1,
+      "failed": 0
+    },
+    "preTapFrameComparison": {
+      "dimensionsPixels": [
+        1206,
+        2622
+      ],
+      "exactPairs": 6,
+      "totalPairs": 6
+    },
+    "searchVisualScope": "All four pre-tap frames matched. Settled match and empty-result frames also matched. The two candidate runs differed by 53,325 pixels on the unfiltered list; exact parity for that capture remains open."
+  },
+  "relay": {
+    "jobSeconds": 43,
+    "pickerComparisons": 396
+  },
+  "subsequentLocalQuotaPresentation": {
+    "revision": "012d14b3",
+    "scope": "The default setting includes additional limits. A single displayed row needs no filtering or ordering. The Swift path reuses a compact input, copies one row from an over-reserved input, and continues to use Rust for filtering and multirow ordering. These measurements cover the presentation function on Apple Silicon and Rosetta.",
+    "arm64": {
+      "releaseParityFixtures": 648,
+      "fixtureOutputSha256": "2fcfae170b3a6fe0774a0969d0208b530d620a00d526db9f84ab5edcdabf39e7",
+      "processPairCount": 9,
+      "medianCpuNsBeforeAfter": [
+        322.20666666666665,
+        52.473333333333336
+      ],
+      "sameProcessSingleton": {
+        "medianCpuNs": [
+          367.985,
+          54.4
+        ],
+        "fasterPairs": 16,
+        "medianCpuChangeNs": -311.6325
+      },
+      "sameProcessEmpty": {
+        "medianCpuNs": [
+          9.914,
+          10.635
+        ],
+        "fasterPairs": 6,
+        "medianCpuChangeNs": 0.2649999999999997
+      }
+    },
+    "x86_64": {
+      "releaseParityFixtures": 648,
+      "fixtureOutputSha256": "2fcfae170b3a6fe0774a0969d0208b530d620a00d526db9f84ab5edcdabf39e7",
+      "processPairCount": 9,
+      "medianCpuNsBeforeAfter": [
+        750.22,
+        120.0
+      ],
+      "sameProcessSingleton": {
+        "medianCpuNs": [
+          464.2275,
+          74.5975
+        ],
+        "fasterPairs": 16,
+        "medianCpuChangeNs": -352.5425
+      },
+      "sameProcessEmpty": {
+        "medianCpuNs": [
+          12.748000000000001,
+          12.891
+        ],
+        "fasterPairs": 8,
+        "medianCpuChangeNs": -0.04150000000000009
+      }
+    },
+    "memoryAndParity": "Independent tests compared 684 sets of stored fields per implementation on each architecture and exercised both directions of copy-on-write. A singleton retained capacity 1 after a caller reserved 8,192 rows. Whole-screen latency and physical Intel CPU were unmeasured."
+  },
+  "schedulingChangesUnderTestNext": [
+    "Prepare the verified release and candidate Mac packages concurrently.",
+    "Restore cached Rust simulator dependencies while rebuilding migration workspace crates.",
+    "Dismiss the status-button probe when its accessibility observation finishes.",
+    "Route unsuccessful macOS package prerequisites to Ubuntu for the two named installation checks. Each successful dependency retains its native Mac destination."
+  ],
+  "artifactIDs": {
+    "ios-migration-tests": 15871360313,
+    "iphone-dashboard-source-freshness": 15871761913,
+    "iphone-provider-search-comparison": 15871541995,
+    "macos-arm64-import-ledger": 15868908031,
+    "macos-arm64-storage-and-menu": 15868863315,
+    "macos-x86_64-import-ledger": 15868037743,
+    "macos-x86_64-storage-and-menu": 15866888675,
+    "relay-picker-replay": 15868216636,
+    "windows-arm64-event-save": 15869113084,
+    "windows-arm64-migration-installation": 15869239486,
+    "windows-arm64-notch-outline": 15866603153,
+    "windows-arm64-owned-hooks": 15869036684,
+    "windows-arm64-tray-menu": 15868233396,
+    "windows-x64-event-save": 15868002127,
+    "windows-x64-migration-installation": 15868023147,
+    "windows-x64-notch-outline": 15869122186,
+    "windows-x64-owned-hooks": 15867382286,
+    "windows-x64-tray-menu": 15867559185
+  },
+  "elapsedScope": "Workflow run start through the final job completion, using UTC timestamps."
+}
