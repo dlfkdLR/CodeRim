@@ -18,12 +18,8 @@ final class UpdateService: NSObject, SPUUpdaterDelegate {
     private var launchExecutableIdentity: ExecutableIdentity?
     /// Set while a user-initiated check is in flight, so a background check that
     /// fails never pops an unsolicited modal on this menu-bar app.
-    #if CODERIM_RUST_ACCOUNTING
-    private var runtime = CRUpdaterRuntime()
-    #else
     private var checkIsUserInitiated = false
     private var isPromptingRestart = false
-    #endif
 
     private override init() { super.init() }
 
@@ -53,20 +49,14 @@ final class UpdateService: NSObject, SPUUpdaterDelegate {
 
     func checkForUpdates() {
         start()
-        let replaced = pendingUpdateNeedsRestart
-        #if CODERIM_RUST_ACCOUNTING
-        let needsPrompt = cr_updater_request(&runtime, replaced)
-        #else
-        let needsPrompt = replaced
-        if !replaced { checkIsUserInitiated = true }
-        #endif
-        if needsPrompt {
+        if pendingUpdateNeedsRestart {
             // A newer build is already on disk from an earlier update. Sparkle
             // cannot install over it from this stale process; a restart is the
             // only thing that helps, so say so instead of failing later.
             promptRestartToFinishUpdate()
             return
         }
+        checkIsUserInitiated = true
         updaterController?.checkForUpdates(nil)
     }
 
@@ -79,12 +69,8 @@ final class UpdateService: NSObject, SPUUpdaterDelegate {
     // MARK: - SPUUpdaterDelegate
 
     func updater(_ updater: SPUUpdater, didAbortWithError error: any Error) {
-        #if CODERIM_RUST_ACCOUNTING
-        let userInitiated = cr_updater_end_check(&runtime)
-        #else
         let userInitiated = checkIsUserInitiated
         checkIsUserInitiated = false
-        #endif
 
         // Only take over the failure when we have positive evidence a restart
         // fixes it: a newer build is already on disk and Sparkle aborted an
@@ -105,11 +91,7 @@ final class UpdateService: NSObject, SPUUpdaterDelegate {
     func updater(_ updater: SPUUpdater,
                  didFinishUpdateCycleFor updateCheck: SPUUpdateCheck,
                  error: (any Error)?) {
-        #if CODERIM_RUST_ACCOUNTING
-        _ = cr_updater_end_check(&runtime)
-        #else
         checkIsUserInitiated = false
-        #endif
     }
 
     /// `SUSparkleErrorDomain` codes raised while applying an update. On their own
@@ -124,14 +106,9 @@ final class UpdateService: NSObject, SPUUpdaterDelegate {
     // MARK: - Restart recovery
 
     private func promptRestartToFinishUpdate() {
-        #if CODERIM_RUST_ACCOUNTING
-        guard cr_updater_begin_prompt(&runtime) else { return }
-        defer { cr_updater_end_prompt(&runtime) }
-        #else
         guard !isPromptingRestart else { return }
         isPromptingRestart = true
         defer { isPromptingRestart = false }
-        #endif
 
         let alert = NSAlert()
         alert.alertStyle = .informational

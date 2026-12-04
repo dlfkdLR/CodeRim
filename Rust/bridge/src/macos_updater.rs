@@ -1,40 +1,10 @@
-//! Local Sparkle configuration, executable identity and user-initiated recovery state.
+//! Local Sparkle configuration and executable identity.
 use objc2::{msg_send, runtime::AnyObject};
 use objc2_foundation::{NSString, ns_string};
 use std::{
     ffi::{c_char, c_void},
     mem::MaybeUninit,
 };
-
-#[repr(C)]
-#[derive(Default)]
-pub struct Runtime {
-    user_check: bool,
-    prompting: bool,
-}
-
-#[unsafe(no_mangle)]
-pub extern "C" fn cr_updater_request(state: &mut Runtime, replaced: bool) -> bool {
-    if !replaced {
-        state.user_check = true;
-    }
-    replaced
-}
-
-#[unsafe(no_mangle)]
-pub extern "C" fn cr_updater_end_check(state: &mut Runtime) -> bool {
-    std::mem::take(&mut state.user_check)
-}
-
-#[unsafe(no_mangle)]
-pub extern "C" fn cr_updater_begin_prompt(state: &mut Runtime) -> bool {
-    !std::mem::replace(&mut state.prompting, true)
-}
-
-#[unsafe(no_mangle)]
-pub extern "C" fn cr_updater_end_prompt(state: &mut Runtime) {
-    state.prompting = false;
-}
 
 #[repr(C)]
 pub struct FileIdentity {
