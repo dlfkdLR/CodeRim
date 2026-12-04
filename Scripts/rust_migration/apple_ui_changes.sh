@@ -17,7 +17,12 @@ if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
     resources=false
     while IFS= read -r -d '' path; do
         case "$path" in
-            Sources/CodeRim/Settings/*|Sources/CodeRim/Providers/*SettingsView.swift|Sources/CodeRim/MenuBar/*|Rust/bridge/*/*settings_navigation*|Scripts/rust_migration/prepare_macos_comparison.sh|Scripts/rust_migration/settings-window/*|Scripts/rust_migration/ui_comparison/*|Scripts/rust_migration/benchmark_gui_idle.py|Scripts/rust_migration/check_macos_data_rollback.py)
+            Sources/CodeRim/Settings/*|Sources/CodeRim/Providers/*SettingsView.swift|Sources/CodeRim/MenuBar/*|\
+            Sources/CodeRim/App/AppPreferences.swift|Sources/CodeRim/App/UsageStore.swift|Sources/CodeRim/Domain/UsageProvider.swift|\
+            Sources/CodeRim/App/UsageDisplayPolicy.swift|Sources/CodeRim/Utilities/TokenFormatter.swift|\
+            Sources/CodeRim/Profile/AccountHistoryFooter.swift|Sources/CodeRim/Profile/ProfileUsageModels.swift|Sources/CodeRim/Profile/ProfileUsageStore.swift|\
+            Sources/CodeRimUsageCore/UsageSnapshot.swift|Sources/CodeRimUsageCore/TokenUsage.swift|\
+            Rust/bridge/*/*settings_navigation*|Scripts/rust_migration/prepare_macos_comparison.sh|Scripts/rust_migration/settings-window/*|Scripts/rust_migration/ui_comparison/*|Scripts/rust_migration/benchmark_gui_idle.py|Scripts/rust_migration/check_macos_data_rollback.py)
                 settings=true ;;
             # Both journeys restore a fixture account, apply snapshots and render shared Live Activity views.
             Sources/CodeRimShared/MobileModels.swift|Sources/CodeRimShared/MobileCredentialStore.swift|Sources/CodeRimShared/MobileRelayClient.swift|\
