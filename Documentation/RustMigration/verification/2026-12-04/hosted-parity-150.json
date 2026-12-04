@@ -1,0 +1,239 @@
+{
+  "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47344774007",
+  "head": "abc86273c384012280dd25e75dc768289e580d29",
+  "conclusion": "failure",
+  "counts": {
+    "success": 21,
+    "failure": 5,
+    "skipped": 1
+  },
+  "elapsedSeconds": 2762,
+  "failedSteps": {
+    "macos-storage-menu (macos-26, arm64)": [
+      "Compare native status menu actions and rendering"
+    ],
+    "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+      "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+    ],
+    "windows-package (windows-11-arm, arm64, aarch64-pc-windows-msvc)": [
+      "Exercise MSI installation, rollback, repair and removal"
+    ],
+    "macos-bundle-x86_64": [
+      "Observe the production update restart callback and bounded AppKit veto"
+    ],
+    "macos-settings-window-x86_64": [
+      "Compare the published and packaged Settings windows on the runner desktop"
+    ]
+  },
+  "macPackageBuildSeconds": {
+    "run149": 649,
+    "run150": 603
+  },
+  "macOfflineInstallationSeconds": {
+    "run149": 38,
+    "run150": 35
+  },
+  "packagesBytes": {
+    "zip": 28596870,
+    "dmg": 32188711
+  },
+  "macAppMedians": {
+    "arm": {
+      "cpuPercent": [
+        2.099,
+        0.419
+      ],
+      "residentBytes": [
+        89358336,
+        88768512
+      ],
+      "peakFootprintBytes": [
+        20727936,
+        19580928
+      ],
+      "energyNanojoules": [
+        0,
+        0
+      ],
+      "freshLaunchMs": [
+        351.951,
+        249.02
+      ],
+      "reopenMs": [
+        262.573,
+        233.572
+      ]
+    },
+    "intel": {
+      "cpuPercent": [
+        1.405,
+        0.266
+      ],
+      "residentBytes": [
+        50253824,
+        49225728
+      ],
+      "peakFootprintBytes": [
+        13889536,
+        12931072
+      ],
+      "energyNanojoules": [
+        0,
+        0
+      ],
+      "freshLaunchMs": [
+        644.0,
+        785.06
+      ],
+      "reopenMs": [
+        656.463,
+        678.32
+      ]
+    }
+  },
+  "measurementScope": "Values are released/candidate pairs on AC-powered hosted machines. Each architecture ran five released/candidate pairs. Each process sequence measured a fresh-profile launch and a reopen. Each build also ran three paired 90-second idle samples per architecture. The package was ad-hoc signed.",
+  "macInstallAndRollback": {
+    "arm": {
+      "restartCases": 6,
+      "caseErrors": [],
+      "alertsObserved": [
+        "published",
+        "candidate"
+      ],
+      "alertFailures": [],
+      "replayIntegrity": {
+        "stable": "ok",
+        "upgrade": "ok",
+        "rollback": "ok",
+        "restoredAndReplayed": "ok"
+      }
+    },
+    "intel": {
+      "restartCases": 6,
+      "caseErrors": [],
+      "alertsObserved": [],
+      "alertFailures": [
+        "published",
+        "candidate"
+      ],
+      "replayIntegrity": {
+        "stable": "ok",
+        "upgrade": "ok",
+        "rollback": "ok",
+        "restoredAndReplayed": "ok"
+      }
+    }
+  },
+  "windowsTrayRegistrations": {
+    "x64": {
+      "public": [
+        5,
+        5
+      ],
+      "rust": [
+        5,
+        5
+      ]
+    },
+    "arm64": {
+      "public": [
+        0,
+        5
+      ],
+      "rust": [
+        0,
+        5
+      ]
+    }
+  },
+  "winArmInstaller": "After the first 130 normal command comparisons, the released CLI input driver raised EINVAL in its CRT-backed Python pipe write. The fragment number and native error were unavailable. The MSI lifecycle recorded 15 passed phases and completed=false. These included injected upgrade rollback, downgrade refusal, portable repair and data-preserving uninstall. Later public-version lifecycle steps were incomplete.",
+  "iphoneProviderSearch": "skipped",
+  "statusMenu": {
+    "arm": {
+      "firstPairDifferentPixels": 4,
+      "failures": [
+        "The captured popup pixels differ; inspect the two PNGs"
+      ],
+      "reversePairDifferentPixels": 0,
+      "repeatDifferentPixels": {
+        "release": 4,
+        "rust": 0
+      }
+    },
+    "intel": {
+      "firstPairDifferentPixels": 0,
+      "failures": []
+    }
+  },
+  "nextWindowsPipeCheck": {
+    "commit": "0eef32ef59329fe43db520913c09abd5007ad64e",
+    "decision": "Write directly to the named pipe and distinguish a closed reader from other Windows errors. A seventh fragmented input must print the exact quota in both CLIs.",
+    "localScope": "Both release-source and Rust CLI processes ran on macOS with an isolated profile. Independent fault injection verified short writes, disconnects and timeouts. Native Windows installation and rollback require a later hosted run.",
+    "localOutput": "5 hours 24%\n",
+    "negativeControlsRejected": 32,
+    "reviewPacket": "5e9ebbe20421008d694a305c42d9246eb2218a9e6eb65a60aad037bd0cfd66d4"
+  },
+  "windowsArmForeground": {
+    "process": "WWAHost",
+    "application": "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App",
+    "activated": false,
+    "controlAdded": false
+  },
+  "iPhoneSimulator": {
+    "totalTestCount": 67,
+    "passedTests": 67,
+    "failedTests": 0,
+    "skippedTests": 0,
+    "device": "iPhone 17 Pro"
+  },
+  "nextIntelComparison": {
+    "commit": "929be1a0fae21d3b40853328b0bde1511829bae1",
+    "runner": "macos-15-intel",
+    "scope": "The same verified universal package feeds the unmodified Settings comparison. The separate recovery fixture compiles each production update service and uses the candidate package\u2019s Sparkle and helper. Relevant changes schedule the additional host alongside the two macOS 26 checks.",
+    "localVerification": "The independent comparison checked 23 path selections and ran the previous and extracted appearance scripts with command doubles. Native macOS 15 execution follows this run.",
+    "formalDecision": "REJECT",
+    "formalReason": "The workflow is a frozen verification input in the generic controller. The separate routing, shell and native checks retain their own results."
+  },
+  "appleSiliconSettings": {
+    "expectedPairs": 24,
+    "completePairs": 24,
+    "pixelsCompared": 14139840,
+    "axEqual": 24,
+    "changedPixels": {
+      "between": 0,
+      "referenceRepeat": 0,
+      "candidateRepeat": 0
+    }
+  },
+  "intelSettings": {
+    "expectedPairs": 24,
+    "completeNormalSizePairs": 10,
+    "equalAccessibilityPairs": 10,
+    "differentPixels": {
+      "initialPixels": 0,
+      "publicRepeat": 0,
+      "candidateRepeat": 0
+    },
+    "timedOutPane": "Information",
+    "appearancesAndBinaries": {
+      "candidate/Dark": "95da359d46f10d8ff65bb66a2a0039d95dc0d4626fa266c7438aa3f559bf0e63",
+      "candidate/Light": "1a14f3dc58dd8777d9ef5cc4dc2366e0f304a2d9f0b7271b4bd05146e18644a5",
+      "reference/Dark": "223a9606d2ecf8669521542857ed7de0af5049fd4d6335c4d93855dce896de9a",
+      "reference/Light": "8c09a425844b825d4fb406fba5cfbe81043bdca25de65d27589e43a5989c1b6f"
+    },
+    "lastSelectionPhase": "Settings selection: matching selected AX and WindowServer windows",
+    "otherMissing": "The subsequent compact resize found no responsive owned Settings window."
+  },
+  "intelRecoveryAndSettingsWait": {
+    "mainThreadFrames": [
+      "-[NSWorkspace iconForFile:]",
+      "-[ISIconManager _init]",
+      "__NSXPCCONNECTION_IS_WAITING_FOR_A_SYNCHRONOUS_REPLY__"
+    ],
+    "recovery": "The published and candidate probes both timed out after 45 seconds in NSAlert initialization. Both main threads were waiting for a synchronous IconServices response. The modal event loop had not begun.",
+    "settings": "The released and candidate Settings windows in Light and Dark waited on the same icon request after selecting Information. The four stacks came from the tested apps.",
+    "runnerIssue": "https://github.com/actions/runner-images/issues/14773",
+    "inference": "An independently reported Metal crash on the hosted macOS 26 Intel image has the same client stack. This workflow captured client threads. It did not capture a crash report from the service itself.",
+    "verification": "Existing macOS 26 Intel recovery and complete Settings equivalence remain unverified."
+  }
+}

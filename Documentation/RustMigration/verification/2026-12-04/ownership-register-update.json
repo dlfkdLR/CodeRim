@@ -1,6 +1,6 @@
 {
   "originalReview": "ca0ff37ed59c579544375989ac68269d35a4fbfd",
-  "currentProduct": "23ae8fc135c37f366b7e6efd40efa181136294c5",
+  "currentProduct": "9c30008d0e61da3c9f052e50462d811cf1a32793",
   "scope": "Every tracked Rust source, build script and embedded .bin at this revision, using the original register scope and explicit five test/experiment exclusions. An unchanged Rust blob alone does not prove unchanged host behavior or resolved performance.",
   "originalCount": 206,
   "currentCount": 203,
@@ -84,8 +84,8 @@
         "apple.update_lifecycle"
       ],
       "beforeBlob": "bd145811b74cb7f44953cce56e38e85ca857ed5b",
-      "currentBlob": "a47f548bb5423a75ea7d87f708d6798cbe59b086",
-      "change": "The Swift Sparkle delegate now owns the pending user check and modal presentation flags. Three Rust exports still check the executable identity and the signed update configuration."
+      "currentBlob": "fc82f3358480452ff9803f93bc9a62ad2a5dd8c9",
+      "change": "The native Sparkle delegate owns its two presentation flags and reads the executable identity with Darwin stat. Two Rust exports check the signed update configuration in bundles and dictionaries."
     }
   ],
   "excludedTestAndExperimentSources": [
@@ -97,7 +97,7 @@
   ],
   "originalReviewGroups": 157,
   "hostChanges": {
-    "macOS": "Settings window and selected category, history display and profile preference, AppKit menu lifetime, display identity and thread-local Foundation timestamp formatters. Foundation reuses quota date formatters for resolved calendar, locale and time zone settings. Sparkle callback state is local to its native delegate.",
+    "macOS": "Settings window and selected category, history display and profile preference, AppKit menu lifetime, display identity and thread-local Foundation timestamp formatters. Foundation reuses quota date formatters for resolved calendar, locale and time zone settings. The Sparkle delegate owns its callback state and reads executable metadata using the released Foundation path representation.",
     "sharedApple": "The companion snapshot avoids freshness calls for terminal widget readings.",
     "iOS": "Direct CoreFoundation provider matching; startup changes to the application fixture are behind the UI test configuration.",
     "Windows": "Native notch label formatting retains shared arithmetic. When a final Windows rename is blocked by a sharing, locking or access-denied error, the publication code records the lease, staged file and destination state. If cleanup also throws an I/O or access-denied exception, it preserves the publication exception and records the cleanup HRESULT. Tests cover initial writes and failures."

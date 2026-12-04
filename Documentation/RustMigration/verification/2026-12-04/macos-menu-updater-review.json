@@ -86,7 +86,7 @@
     "timingSummary": "Each cell is the median of the five samples within its trial. The reuse and native-alternatives trials ran separately with their own controls."
   },
   "updater": {
-    "decision": "The Sparkle delegate owns two main-actor flags for a pending user check and a visible recovery prompt. The existing Rust queries for executable identity and signed-feed configuration remain in use.",
+    "decision": "At commit 6f241bf2 the Sparkle delegate took ownership of two main-actor flags for a pending user check and a visible recovery prompt. That revision retained Rust queries for executable identity and signed-feed configuration.",
     "removedStateExports": [
       "cr_updater_request",
       "cr_updater_end_check",
@@ -142,11 +142,58 @@
     "updaterReview": "8a52839bf42260dc42e81e82efc22acf681d96f29e6b8b0b2db638fec40ef41e",
     "updaterUnitResults": "0e3037d9cc3fdcaaf292dc7dca09b41cbdb366c97237950d6baf45ebe478eeb9",
     "updaterArmUnitLog": "c987fe44fb0524861d6f64442720a6368ea5cfb9a3fb2a538d6d004fcca2c356",
-    "updaterX86UnitLog": "bc734035e3bdd8ac6815e16ccd2a1db9ff3b8cc259134b02dc5ad12abb2be86e"
+    "updaterX86UnitLog": "bc734035e3bdd8ac6815e16ccd2a1db9ff3b8cc259134b02dc5ad12abb2be86e",
+    "directIdentityMeasurements": "e3b72f5f292e3e4f2ff990ce40147474d8ea14a35e7f0bdb100e47d761b2f180",
+    "identityIndependentReview": "377ff5a14f7e17b5e493ce5965b1063593877ae49e38d3283702fa13c8b54802",
+    "identityUnicodeExperiment": "3301907cd0e47ae34eab79c1a82c8f50c5fa55d3657e061796fb85fc2a6a03d4"
   },
   "formalDecisions": {
     "menuExperiment": "REJECT",
     "updaterOwnership": "INCONCLUSIVE",
-    "scope": "The menu experiment changed a frozen verification input. The updater run has no supported native-test adapter. The independent reviews and direct measurements are recorded separately."
+    "scope": "The menu experiment changed a frozen verification input. The updater run has no supported native-test adapter. The independent reviews and direct measurements are recorded separately.",
+    "directExecutableIdentity": "INCONCLUSIVE"
+  },
+  "executableIdentity": {
+    "commit": "9c30008d0e61da3c9f052e50462d811cf1a32793",
+    "decision": "The released Swift method performs one Darwin stat on the original Bundle.main.executableURL.path. Removing its private Rust wrapper removes one foreign call, one C struct and one export. The two signed-feed queries continue to run in Rust.",
+    "fileStatesPerBuildAndArchitecture": 12,
+    "productionServiceTests": {
+      "arm64": "Executed 10 tests, with 0 failures (0 unexpected) in 0.010 (0.012) seconds",
+      "x86_64": "Executed 10 tests, with 0 failures (0 unexpected) in 0.041 (0.046) seconds"
+    },
+    "cpuMicrosecondsPerIdentityRead": {
+      "fiveWayComparison": {
+        "arm64": {
+          "previousMedianUs": 30.243,
+          "directMedianUs": 29.822,
+          "directFasterPairs": 6,
+          "pairs": 10
+        },
+        "x86_64": {
+          "previousMedianUs": 41.795,
+          "directMedianUs": 41.683,
+          "directFasterPairs": 5,
+          "pairs": 10
+        }
+      },
+      "finalPairedComparison": {
+        "arm64": {
+          "previousMedianUs": 26.675,
+          "directMedianUs": 24.574,
+          "directFasterPairs": 5,
+          "pairs": 6
+        },
+        "x86_64": {
+          "previousMedianUs": 39.243,
+          "directMedianUs": 39.06,
+          "directFasterPairs": 3,
+          "pairs": 6
+        }
+      }
+    },
+    "method": "Each timing sample ran 25,000 complete reads in a console bundle on Apple Silicon or under x86_64 Rosetta. The native path and stat field conversions match the published v2.1.41 service. The independent reviewer also compared device, inode, mtime and size to an open descriptor.",
+    "discardedAlternative": "A quicker URL filesystem representation changed a caller-supplied percent-escaped Unicode path from 935 to 1,355 bytes. stat on the original path found the file. The alternate representation failed with ENAMETOOLONG on both CPU slices. The reviewer observed this boundary with a constructed file URL.",
+    "limits": "The x86_64 comparisons showed no consistent CPU advantage. These readings cover the executable lookup during startup or an update check. Whole-app launch, power, physical Intel behavior and a real update session require separate evidence.",
+    "reviewPacket": "f77de68bef4cd7f4792e841a9501a5fdb69ddda234dc84fa010939a2d3fa7c42"
   }
 }
