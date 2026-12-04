@@ -9,10 +9,9 @@ import platform
 ROOT = Path(__file__).resolve().parents[3]
 
 
-def build(source, driver, directory, arch, archive=None):
-    directory.mkdir(parents=True, exist_ok=True)
+def compare(source, driver, directory, arch, archive):
     compiler = ["swiftc", "-target", f"{arch}-apple-macos14", "-O", "-swift-version", "6",
-                "-package-name", "CodeRim", "-warnings-as-errors", "-Xlinker", "-fatal_warnings"]
+                "-whole-module-optimization", "-package-name", "CodeRim", "-warnings-as-errors", "-Xlinker", "-fatal_warnings"]
     core = source / "Sources/CodeRimUsageCore"
     subprocess.run([*compiler, "-parse-as-library", "-emit-library", "-emit-module",
                     "-module-name", "CodeRimUsageCore", "-emit-module-path", directory / "CodeRimUsageCore.swiftmodule",
@@ -28,12 +27,19 @@ def build(source, driver, directory, arch, archive=None):
     pricing = source / "Sources/CodeRim/Pricing"
     files = [pricing / name for name in ("CostEstimator.swift", "PricingCatalog.swift",
                                          "RustCostEstimator.swift", "CostDisplaySummary.swift")]
-    flags = ["-D", "CODERIM_RUST_ACCOUNTING", "-I", source / "Rust/bridge/include", archive] if archive else []
-    binary = directory / "cost-display"
-    subprocess.run([*compiler, "-I", directory, "-L", directory, "-lCodeRimUsageCore",
-                    source / "Sources/CodeRim/Domain/AnalyticsModels.swift", *[f for f in files if f.is_file()],
-                    view_estimator, driver, *flags, "-o", binary], check=True)
-    return binary
+    # Both backends import the same core module. Only their chart executable
+    # is compiled with the backend-specific options.
+    rust_flags = ["-D", "CODERIM_RUST_ACCOUNTING", "-I", source / "Rust/bridge/include", archive]
+    outputs = []
+    for name, flags in (("swift", []), ("rust", rust_flags)):
+        binary = directory / name
+        subprocess.run([*compiler, "-I", directory, "-L", directory, "-lCodeRimUsageCore",
+                        source / "Sources/CodeRim/Domain/AnalyticsModels.swift", *[f for f in files if f.is_file()],
+                        view_estimator, driver, *flags, "-o", binary], check=True)
+        outputs.append(subprocess.check_output([binary]))
+    if outputs[0] != outputs[1]:
+        raise SystemExit("Display costs or excluded models differ")
+    print(f"{len(outputs[0].splitlines())} chart and subtotal outputs matched on {arch}.")
 
 
 if __name__ == "__main__":
@@ -42,11 +48,4 @@ if __name__ == "__main__":
     parser.add_argument("--arch", choices=["arm64", "x86_64"], default=platform.machine())
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="coderim-cost-display-") as temp:
-        work = Path(temp)
-        outputs = []
-        for name, archive in (("swift", None), ("rust", args.archive.resolve(strict=True))):
-            exe = build(ROOT, Path(__file__).with_name("main.swift"), work / name, args.arch, archive)
-            outputs.append(subprocess.check_output([exe]))
-        if outputs[0] != outputs[1]:
-            raise SystemExit("Display costs or excluded models differ")
-        print(f"{len(outputs[0].splitlines())} chart and subtotal outputs matched on {args.arch}.")
+        compare(ROOT, Path(__file__).with_name("main.swift"), Path(temp), args.arch, args.archive.resolve(strict=True))
