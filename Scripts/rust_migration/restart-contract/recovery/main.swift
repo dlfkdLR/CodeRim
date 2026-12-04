@@ -2,7 +2,24 @@ import AppKit
 import Foundation
 
 @MainActor
-private final class RecoveryProbe {
+private final class RecoveryProbe: NSObject, NSApplicationDelegate {
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        // Drive the actual updater from the running app, after AppKit has finished launching.
+        DispatchQueue.main.async {
+            do {
+                try self.run()
+                NSApp.terminate(nil)
+            } catch {
+                FileHandle.standardError.write(Data("Recovery fixture failed: \(error)\n".utf8))
+                exit(1)
+            }
+        }
+    }
+
+    func record(_ stage: String) {
+        FileHandle.standardError.write(Data("Recovery fixture: \(stage)\n".utf8))
+    }
+
     let service = UpdateService.shared
     var observed: [[String]] = []
     var nestedCheck = false
@@ -19,6 +36,7 @@ private final class RecoveryProbe {
         let text = controls.compactMap { ($0 as? NSTextField)?.stringValue }
         observed.append((text + buttons.map(\.title)).filter { !$0.isEmpty }.sorted())
         if !nestedCheck {
+            record("observed Later, checking reentrancy")
             nestedCheck = true
             service.checkForUpdates()
         }
@@ -32,8 +50,7 @@ private final class RecoveryProbe {
               executable.lastPathComponent == "Probe" else {
             throw CocoaError(.executableLoad)
         }
-        _ = NSApplication.shared
-        NSApp.setActivationPolicy(.accessory)
+        record("starting updater after launch")
         service.start()
         precondition(service.isAvailable && !service.automaticallyChecksForUpdates)
         let initial = UpdateService.currentExecutableIdentity()
@@ -52,9 +69,11 @@ private final class RecoveryProbe {
         try files.copyItem(at: original, to: executable)
         precondition(service.pendingUpdateNeedsRestart && UpdateService.currentExecutableIdentity()?.inode != initial?.inode)
 
+        record("replacement detected, opening recovery alert")
         let timer = Timer(timeInterval: 0.05, repeats: true) { _ in
             MainActor.assumeIsolated { self.dismiss() }
         }
+        RunLoop.main.add(timer, forMode: .common)
         RunLoop.main.add(timer, forMode: .modalPanel)
         defer { timer.invalidate() }
         service.checkForUpdates()
@@ -65,4 +84,10 @@ private final class RecoveryProbe {
     }
 }
 
-try MainActor.assumeIsolated { try RecoveryProbe().run() }
+MainActor.assumeIsolated {
+    let app = NSApplication.shared
+    let delegate = RecoveryProbe()
+    app.delegate = delegate
+    app.setActivationPolicy(.accessory)
+    withExtendedLifetime(delegate) { app.run() }
+}

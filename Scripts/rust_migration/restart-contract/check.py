@@ -143,8 +143,11 @@ def exercise(directory, label, driver, helper, arch, hold):
             wait_file(opened, 20)
             elapsed = time.monotonic() - clear
         result = json.loads(opened.read_text())
-        assert result["bundle"] == identifier and app.samefile(result["path"]), result
-        assert result["event"] == ("reopen-running" if hold > 60 else "launched"), result
+        if not isinstance(result, dict) or not all(isinstance(result.get(field), str) for field in ("bundle", "path", "event")):
+            raise ValueError("Incomplete LaunchServices reopen observation")
+        expected_event = "reopen-running" if hold > 60 else "launched"
+        if result["bundle"] != identifier or not app.samefile(result["path"]) or result["event"] != expected_event:
+            raise ValueError("Unexpected LaunchServices reopen observation: " + repr(result))
         return {"case": label, "callback": expected, "launchServicesEvent": result["event"], "observedWaitChildren": len(descendants),
                 "waitChildNames": sorted({name for _, name in descendants}), "secondsToReopen": round(elapsed, 4)}
     finally:
@@ -178,7 +181,12 @@ def check_recovery(work, source, frameworks, arch, rust):
     subprocess.run(["codesign", "--force", "--sign", "-", app], check=True)
     env = {**os.environ, "CFFIXED_USER_HOME": str(root)}
     output = subprocess.check_output([executable], env=env, timeout=45)
-    return json.loads(output)
+    controls = json.loads(output)
+    expected = {"Restart CodeRim to finish updating", "Restart Now", "Later"}
+    if (not isinstance(controls, list) or len(controls) != 1 or not isinstance(controls[0], list)
+            or not all(isinstance(text, str) for text in controls[0]) or not expected.issubset(controls[0])):
+        raise ValueError("Incomplete update recovery alert controls")
+    return controls
 
 
 def main():
@@ -194,26 +202,45 @@ def main():
     with tempfile.TemporaryDirectory(prefix="coderim-restart-") as temp:
         work = Path(temp).resolve()
         candidate = (ROOT / SERVICE).read_text()
-        public_alert = check_recovery(work, released, frameworks, args.arch, False)
-        candidate_alert = check_recovery(work, candidate, frameworks, args.arch, True)
-        if public_alert != candidate_alert:
-            raise RuntimeError("Update restart alert changed between released and candidate apps")
-        legacy = build_driver(work / "original", released, frameworks, args.arch, False)
-        rust = build_driver(work / "rust-driver", candidate, frameworks, args.arch, True)
-        cases = [("published", legacy, None, .7), ("rust", rust, args.helper, .7),
-                 ("rapid-exit", rust, args.helper, 0), ("rolled-back-bundle", rust, None, .7)]
-        if args.veto_timeout:
-            cases += [("published-veto-through-timeout", legacy, None, 80), ("veto-through-timeout", rust, args.helper, 72)]
-        results = []
-        for label, binary, helper, hold in cases:
+        alerts = {}
+        alert_errors = {}
+        for label, source, rust_enabled in [("published", released, False), ("candidate", candidate, True)]:
             try:
-                row = exercise(work / label, label, binary, helper, args.arch, hold)
-            except (RuntimeError, AssertionError, subprocess.SubprocessError) as error:
-                row = {"case": label, "error": str(error) or type(error).__name__}
+                alerts[label] = check_recovery(work, source, frameworks, args.arch, rust_enabled)
+            except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
+                alert_errors[label] = str(error) or type(error).__name__
+                print(f"{label} recovery alert failed: {alert_errors[label]}", flush=True)
+        if not alert_errors and alerts["published"] != alerts["candidate"]:
+            alert_errors["comparison"] = "Update restart alert changed between released and candidate apps"
+        drivers = {}
+        driver_errors = {}
+        for label, source, rust_enabled in [("published", released, False), ("candidate", candidate, True)]:
+            try:
+                drivers[label] = build_driver(work / ("rust-driver" if rust_enabled else "original"),
+                                              source, frameworks, args.arch, rust_enabled)
+            except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
+                driver_errors[label] = str(error) or type(error).__name__
+        cases = [("published", "published", None, .7), ("rust", "candidate", args.helper, .7),
+                 ("rapid-exit", "candidate", args.helper, 0), ("rolled-back-bundle", "candidate", None, .7)]
+        if args.veto_timeout:
+            cases += [("published-veto-through-timeout", "published", None, 80),
+                      ("veto-through-timeout", "candidate", args.helper, 72)]
+        results = []
+        for label, owner, helper, hold in cases:
+            if owner in driver_errors:
+                row = {"case": label, "error": f"{owner} callback driver build failed: {driver_errors[owner]}"}
+            else:
+                try:
+                    row = exercise(work / label, label, drivers[owner], helper, args.arch, hold)
+                except (OSError, RuntimeError, AssertionError, ValueError, subprocess.SubprocessError) as error:
+                    row = {"case": label, "error": str(error) or type(error).__name__}
             results.append(row)
             print(json.dumps(row), flush=True)
-    args.output.write_text(json.dumps({"arch": args.arch, "results": results, "recoveryAlert": candidate_alert}, indent=2) + "\n")
-    if any("error" in row for row in results):
+    report = {"arch": args.arch, "results": results, "recoveryAlerts": alerts, "recoveryErrors": alert_errors}
+    if "candidate" in alerts:
+        report["recoveryAlert"] = alerts["candidate"]
+    args.output.write_text(json.dumps(report, indent=2) + "\n")
+    if alert_errors or any("error" in row for row in results):
         raise SystemExit("One or more production restart callbacks failed")
 
 
