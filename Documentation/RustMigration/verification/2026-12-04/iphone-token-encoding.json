@@ -1,0 +1,198 @@
+{
+  "decision": "Retain the existing source-built ActivityKit push-token encoder. Rust writes into the storage of the final Swift string. The same Rust digit encoding also serves mobile connection digests and desktop identities. The one-pass StaticString Swift trial remains outside the product.",
+  "control": "Current product source with the Rust registration state machine and Rust encoder. The trial changes only pushTokenText. Public v2.1.41 is the wire and registration trace oracle.",
+  "host": "Apple Silicon macOS, native arm64 and Rosetta x86_64. Release optimized Swift, synthetic registration calls and virtual retry delays. Eight fresh-process pairs per workload in alternating order. Numerical workloads encode bytes and sample result length and edge bytes. Process peak includes the test runtime.",
+  "results": {
+    "arm64": {
+      "registrationTraceRows": 738,
+      "traceSha256": "658d66258e3f7fd9aaf726213d67c0d42ac1da64ce1e42f1f7cc3e717a39113d",
+      "archiveSha256": "bc62d1223557f09fb66078a9fb2f55fd28f5e2dcbe81b6cb3fd673f05c251fce",
+      "measurements": [
+        {
+          "workload": "register",
+          "medianProcessCpuNs": {
+            "previous": 26196.875,
+            "native": 26214.583
+          },
+          "medianProcessPeakBytes": {
+            "previous": 7061504.0,
+            "native": 6971392.0
+          },
+          "nativeLowerCpuPairsOfEight": 4
+        },
+        {
+          "workload": "0",
+          "medianProcessCpuNs": {
+            "previous": 7.196,
+            "native": 7.104
+          },
+          "medianProcessPeakBytes": {
+            "previous": 6144000.0,
+            "native": 6127616.0
+          },
+          "nativeLowerCpuPairsOfEight": 7
+        },
+        {
+          "workload": "5",
+          "medianProcessCpuNs": {
+            "previous": 112.586,
+            "native": 131.668
+          },
+          "medianProcessPeakBytes": {
+            "previous": 6176768.0,
+            "native": 6160384.0
+          },
+          "nativeLowerCpuPairsOfEight": 0
+        },
+        {
+          "workload": "32",
+          "medianProcessCpuNs": {
+            "previous": 211.835,
+            "native": 232.229
+          },
+          "medianProcessPeakBytes": {
+            "previous": 6193152.0,
+            "native": 6144000.0
+          },
+          "nativeLowerCpuPairsOfEight": 0
+        },
+        {
+          "workload": "64",
+          "medianProcessCpuNs": {
+            "previous": 254.784,
+            "native": 277.077
+          },
+          "medianProcessPeakBytes": {
+            "previous": 6193152.0,
+            "native": 6144000.0
+          },
+          "nativeLowerCpuPairsOfEight": 0
+        },
+        {
+          "workload": "256",
+          "medianProcessCpuNs": {
+            "previous": 431.9,
+            "native": 462.238
+          },
+          "medianProcessPeakBytes": {
+            "previous": 6275072.0,
+            "native": 6242304.0
+          },
+          "nativeLowerCpuPairsOfEight": 0
+        },
+        {
+          "workload": "4096",
+          "medianProcessCpuNs": {
+            "previous": 3968.579,
+            "native": 3974.044
+          },
+          "medianProcessPeakBytes": {
+            "previous": 6324224.0,
+            "native": 6291456.0
+          },
+          "nativeLowerCpuPairsOfEight": 4
+        }
+      ]
+    },
+    "x86_64": {
+      "registrationTraceRows": 738,
+      "traceSha256": "658d66258e3f7fd9aaf726213d67c0d42ac1da64ce1e42f1f7cc3e717a39113d",
+      "archiveSha256": "15fa3aa233cd56c23eff82d76ca615a369d39ea446e8b2c1aee973ed1727b667",
+      "measurements": [
+        {
+          "workload": "register",
+          "medianProcessCpuNs": {
+            "previous": 130657.986,
+            "native": 129514.236
+          },
+          "medianProcessPeakBytes": {
+            "previous": 4564992.0,
+            "native": 4567040.0
+          },
+          "nativeLowerCpuPairsOfEight": 3
+        },
+        {
+          "workload": "0",
+          "medianProcessCpuNs": {
+            "previous": 46.45,
+            "native": 46.48
+          },
+          "medianProcessPeakBytes": {
+            "previous": 4038656.0,
+            "native": 4024320.0
+          },
+          "nativeLowerCpuPairsOfEight": 5
+        },
+        {
+          "workload": "5",
+          "medianProcessCpuNs": {
+            "previous": 376.7,
+            "native": 445.69
+          },
+          "medianProcessPeakBytes": {
+            "previous": 4055040.0,
+            "native": 4040704.0
+          },
+          "nativeLowerCpuPairsOfEight": 1
+        },
+        {
+          "workload": "32",
+          "medianProcessCpuNs": {
+            "previous": 764.608,
+            "native": 878.0
+          },
+          "medianProcessPeakBytes": {
+            "previous": 4063232.0,
+            "native": 4065280.0
+          },
+          "nativeLowerCpuPairsOfEight": 1
+        },
+        {
+          "workload": "64",
+          "medianProcessCpuNs": {
+            "previous": 950.955,
+            "native": 1078.08
+          },
+          "medianProcessPeakBytes": {
+            "previous": 4063232.0,
+            "native": 4057088.0
+          },
+          "nativeLowerCpuPairsOfEight": 0
+        },
+        {
+          "workload": "256",
+          "medianProcessCpuNs": {
+            "previous": 1789.725,
+            "native": 2067.46
+          },
+          "medianProcessPeakBytes": {
+            "previous": 4063232.0,
+            "native": 4044800.0
+          },
+          "nativeLowerCpuPairsOfEight": 2
+        },
+        {
+          "workload": "4096",
+          "medianProcessCpuNs": {
+            "previous": 13283.47,
+            "native": 16209.016
+          },
+          "medianProcessPeakBytes": {
+            "previous": 4120576.0,
+            "native": 4128768.0
+          },
+          "nativeLowerCpuPairsOfEight": 0
+        }
+      ]
+    }
+  },
+  "independent": {
+    "perArchitectureWireCases": 176,
+    "replayRowsPerArchitecture": 738,
+    "capacityAndCanaryCasesPerArchitecture": 26,
+    "reviewSha256": "25abfffc26001e10719119090977b14ff6d2729b727d81d99b7d738fabb7c31f",
+    "measurementSha256": "4ebe59aa701f7f4719d9dcdb018150049a4360f2d6acd89fa572cff03028e51a",
+    "harness": "INCONCLUSIVE"
+  },
+  "open": "Physical iPhone registration, network latency, energy and peak app memory remain unmeasured. A build with an externally supplied archive may use the existing Swift formatting fallback."
+}
