@@ -1,0 +1,221 @@
+{
+  "baseline": "56abee68a814b1abb215abd66e781960a4ac85c5",
+  "publishedVersion": {
+    "tag": "v2.1.41",
+    "commit": "14c332b30fd35cd266b40a4f9384b4b065b63707"
+  },
+  "candidate": "97998102e6a49837e1d7b84a43d9cce345857cf1",
+  "scope": "macOS totals in the Settings, menu overview and period detail, and three preference effects evaluated by ProfileUsageStore.",
+  "change": "Swift selects the field from the existing local or account snapshot and applies the local preference decision. The host already owns the inputs, UserDefaults, invalidation and refresh. The removed private C exports had one shipping caller file. Accounting and persistence continue to use their existing engines.",
+  "comparison": {
+    "host": "Apple M5",
+    "os": "26.6.2",
+    "compile": "swiftc -O -whole-module-optimization for the policy and formatter; real Swift models and previously shipped display policy, using a locked release Rust archive from the baseline for the previous bridge. Each variant ran in a fresh process, alternating order for eight pairs per workload and architecture.",
+    "pairedOrder": "Alternating previous/native and native/previous. macOS background scheduling was enabled. Other machine activity was uncontrolled.",
+    "timedUnit": "One displayed total or formatted period value in a four-period loop, or one preference decision. The defaults workload conditionally reads a real private UserDefaults suite. CPU time is process clock time and includes the loop and checksum.",
+    "limits": "The x86_64 executable ran under Rosetta on the same Mac. These measurements cover the selector, formatting and synthetic preference reads. Full-app launch, interactions, memory, energy and distributed package size require packaged-app measurements.",
+    "architectures": {
+      "arm64": {
+        "execution": "Apple Silicon",
+        "traces": {
+          "trace": {
+            "lines": 320,
+            "sha256": "96b82e72c0beb562589b6b43547deb1dc6d8bf15907bce1b6ea8fef69c590b7f"
+          },
+          "flags": {
+            "lines": 80,
+            "sha256": "ca13cf013b0e3011b3b7d7a1a75b78bd8bbf64359fc9694188577f90786aa161"
+          }
+        },
+        "results": {
+          "total": {
+            "cpuNsPerOperation": {
+              "bridge": 247.58,
+              "native": 56.88
+            },
+            "nativeLowerCpuPairs": 8,
+            "wallNsPerOperation": {
+              "bridge": 248.63,
+              "native": 57.11
+            }
+          },
+          "format": {
+            "cpuNsPerOperation": {
+              "bridge": 3373.99,
+              "native": 2992.02
+            },
+            "nativeLowerCpuPairs": 8,
+            "wallNsPerOperation": {
+              "bridge": 3419.1,
+              "native": 3030.99
+            }
+          },
+          "policy": {
+            "cpuNsPerOperation": {
+              "bridge": 189.4,
+              "native": 179.38
+            },
+            "nativeLowerCpuPairs": 7,
+            "wallNsPerOperation": {
+              "bridge": 190.44,
+              "native": 179.86
+            }
+          },
+          "defaults": {
+            "cpuNsPerOperation": {
+              "bridge": 1359.25,
+              "native": 1199.54
+            },
+            "nativeLowerCpuPairs": 5,
+            "wallNsPerOperation": {
+              "bridge": 1363.63,
+              "native": 1204.34
+            }
+          }
+        }
+      },
+      "x86_64": {
+        "execution": "Rosetta 2",
+        "traces": {
+          "trace": {
+            "lines": 320,
+            "sha256": "96b82e72c0beb562589b6b43547deb1dc6d8bf15907bce1b6ea8fef69c590b7f"
+          },
+          "flags": {
+            "lines": 80,
+            "sha256": "ca13cf013b0e3011b3b7d7a1a75b78bd8bbf64359fc9694188577f90786aa161"
+          }
+        },
+        "results": {
+          "total": {
+            "cpuNsPerOperation": {
+              "bridge": 699.91,
+              "native": 156.23
+            },
+            "nativeLowerCpuPairs": 8,
+            "wallNsPerOperation": {
+              "bridge": 706.2,
+              "native": 157.58
+            }
+          },
+          "format": {
+            "cpuNsPerOperation": {
+              "bridge": 6788.7,
+              "native": 5472.45
+            },
+            "nativeLowerCpuPairs": 7,
+            "wallNsPerOperation": {
+              "bridge": 6854.4,
+              "native": 5589.92
+            }
+          },
+          "policy": {
+            "cpuNsPerOperation": {
+              "bridge": 494.58,
+              "native": 493.45
+            },
+            "nativeLowerCpuPairs": 4,
+            "wallNsPerOperation": {
+              "bridge": 497.85,
+              "native": 499.79
+            }
+          },
+          "defaults": {
+            "cpuNsPerOperation": {
+              "bridge": 793.89,
+              "native": 784.75
+            },
+            "nativeLowerCpuPairs": 5,
+            "wallNsPerOperation": {
+              "bridge": 796.27,
+              "native": 789.02
+            }
+          }
+        }
+      }
+    },
+    "preferenceInterpretation": "Native was lower for five of eight private-defaults pairs on each architecture. The earlier run with a previously built archive had a higher native defaults median on arm64. The defaults workload has no consistent directional result."
+  },
+  "nativeLibraryExports": {
+    "aarch64-apple-darwin": {
+      "reference": {
+        "exportCount": 287,
+        "sha256": "37f3c3a9656b65237b6629f96518b4440c9b89b433acc4c9db85ab3b62bb88c6",
+        "staticArchiveBytes": 36152568,
+        "matchingLinkedDylib": "375d744ddb758883f1cfc2c82ddfd938d770905e4fa6781d7944849676a16af4"
+      },
+      "candidate": {
+        "exportCount": 285,
+        "sha256": "27d3bd1ad26d63712403aed848ca926c8aaaa1bd0a9499d646e3aa71f4edd022",
+        "staticArchiveBytes": 36127056,
+        "matchingLinkedDylib": "6b6abbec07d8149cf2ec6f83ad2f4557cdb3ebb7f15a5e4fb9125de471345951"
+      },
+      "removed": [
+        "_cr_history_total_source",
+        "_cr_profile_sync_policy"
+      ]
+    },
+    "x86_64-apple-darwin": {
+      "reference": {
+        "exportCount": 287,
+        "sha256": "ac82eea8de4039618783081f7c39065ebb8d14dcb38d93cb01adb2f147c9ed0e",
+        "staticArchiveBytes": 36573336,
+        "matchingLinkedDylib": "ebf88b0b925cd60c538f226e140165b8071caf2f84d2c620fdec46c0891cbaec"
+      },
+      "candidate": {
+        "exportCount": 285,
+        "sha256": "3acb9a7e5f2da92c868f8355337dd2fb7433e3161b59128e62b5d7f2cb2218fe",
+        "staticArchiveBytes": 36569472,
+        "matchingLinkedDylib": "06fa62099befb7f4212043a8a9a7e37ec7d93da5ce367e07e9065d1ea5eebd3a"
+      },
+      "removed": [
+        "_cr_history_total_source",
+        "_cr_profile_sync_policy"
+      ]
+    }
+  },
+  "validation": {
+    "focusedSwiftPackageTests": 15,
+    "swiftSuites": [
+      "UsageDisplayPolicyTests",
+      "AccountUsageIsolationTests",
+      "AccountProfileIsolationTests"
+    ],
+    "rustBridgeTests": 119,
+    "privateExportsRemoved": [
+      "cr_history_total_source",
+      "cr_profile_sync_policy"
+    ],
+    "verifiedIndependentStoreTraceRows": 368,
+    "measurementFileSha256": "c7b16e3888abe3783925e3a58f773d5feda61462f6b1a8e409415e392088ae91"
+  },
+  "independentReview": {
+    "packetDigest": "c21b4fc1793fd49a9b550849eecd7723eebe2762bfdd59359066e45d88fde1a2",
+    "fileSha256": "e58a1367260308582175c3c9d16072d69ecb50de7483f8e826621fec5853ab5c",
+    "calendar": {
+      "publicAndCandidateBodiesIdentical": true,
+      "boundaryDelaysAndFloor": [
+        "America/New_York 3 8 82800.25",
+        "America/New_York 11 1 90000.25",
+        "UTC 3 8 86400.25"
+      ],
+      "sourceFunctionSha256": "ebc87db1c39c14021cad50b81fa9c0e22975e18d338b3fdd378054874a0e4c1a"
+    }
+  },
+  "formalGate": {
+    "decision": "INCONCLUSIVE",
+    "limits": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "ciSelection": {
+    "commit": "d03280f7",
+    "macSettingsInputsAdded": 10,
+    "pathTransitionsTested": 56,
+    "trackedPathsReviewed": 2999,
+    "otherPlatformFlagsChanged": 0,
+    "independentReviewSha256": "c93c45e5912a39a07dc0f66e7156db88922c24a462511412bca6bded2abc45d6"
+  }
+}
