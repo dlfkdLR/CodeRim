@@ -4,14 +4,17 @@ import Foundation
 @MainActor
 private final class RecoveryProbe: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // Drive the actual updater from the running app, after AppKit has finished launching.
-        DispatchQueue.main.async {
-            do {
-                try self.run()
-                NSApp.terminate(nil)
-            } catch {
-                FileHandle.standardError.write(Data("Recovery fixture failed: \(error)\n".utf8))
-                exit(1)
+        // AppKit presents the alert synchronously. Leave the main dispatch queue
+        // available to UI work serviced by the modal event loop.
+        RunLoop.main.perform {
+            MainActor.assumeIsolated {
+                do {
+                    try self.run()
+                    NSApp.terminate(nil)
+                } catch {
+                    FileHandle.standardError.write(Data("Recovery fixture failed: \(error)\n".utf8))
+                    exit(1)
+                }
             }
         }
     }
@@ -26,6 +29,14 @@ private final class RecoveryProbe: NSObject, NSApplicationDelegate {
 
     func readControls(_ view: NSView) -> [NSView] {
         [view] + view.subviews.flatMap(readControls)
+    }
+
+    func recordPendingModal() {
+        let window = NSApp.modalWindow
+        let controls = window?.contentView.map(readControls) ?? []
+        let buttons = controls.compactMap { $0 as? NSButton }
+        let hasLater = buttons.contains { $0.title == "Later" }
+        record("pending modal: active=\(NSApp.isActive), modal=\(window != nil), visible=\(window?.isVisible == true), views=\(controls.count), buttons=\(buttons.count), later=\(hasLater)")
     }
 
     func dismiss() {
@@ -73,9 +84,17 @@ private final class RecoveryProbe: NSObject, NSApplicationDelegate {
         let timer = Timer(timeInterval: 0.05, repeats: true) { _ in
             MainActor.assumeIsolated { self.dismiss() }
         }
-        RunLoop.main.add(timer, forMode: .common)
-        RunLoop.main.add(timer, forMode: .modalPanel)
-        defer { timer.invalidate() }
+        let pending = Timer(timeInterval: 2, repeats: false) { _ in
+            MainActor.assumeIsolated { self.recordPendingModal() }
+        }
+        for probe in [timer, pending] {
+            RunLoop.main.add(probe, forMode: .common)
+            RunLoop.main.add(probe, forMode: .modalPanel)
+        }
+        defer {
+            timer.invalidate()
+            pending.invalidate()
+        }
         service.checkForUpdates()
         precondition(nestedCheck && observed.count == 1)
         let expected = Set(["Restart CodeRim to finish updating", "Restart Now", "Later"])
