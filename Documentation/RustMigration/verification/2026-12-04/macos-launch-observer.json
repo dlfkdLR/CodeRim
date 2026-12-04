@@ -1,0 +1,108 @@
+{
+  "change": "7075e06c",
+  "scope": "The macOS benchmark keeps one native sampler during each launch’s first-visible-notch polling loop. All requests share the 30-second deadline measured from app launch. Each request observes the target PID once. The sampler exits before the separate database readiness check. Idle, soak and battery callers keep the existing one-shot command. The observer is test tooling.",
+  "historicalContext": "Run 146 made 20 spawn-to-visible observations per native Mac. The median duration of the final probe was 38.06 ms on Intel and 36.70 ms on Apple Silicon. Median full uncertainty intervals were 107.00 and 107.50 ms, respectively.",
+  "method": "On an Apple M5, only a non-graphical child sleep process was observed. CPU is for the observer child and the controller. Eight alternating pairs used 12 requests per trial. Six further pairs kept the original 10 ms requested sleep and a fixed nominal 0.7-second observation window. Background scheduling and other machine activity affected actual sleep and wall times.",
+  "sourceComparison": {
+    "arm64": {
+      "twelveRequestMedians": {
+        "elapsedMs": {
+          "spawn": 613.0016250003791,
+          "stream": 67.04485450063657
+        },
+        "parentCpuMs": {
+          "spawn": 27.671500000000016,
+          "stream": 3.4784999999999955
+        },
+        "childCpuMs": {
+          "spawn": 261.90750000000025,
+          "stream": 26.974000000000053
+        },
+        "warmMedianMs": {
+          "spawn": 51.50506249992759,
+          "stream": 1.4713334999214567
+        }
+      },
+      "eightPairWins": {
+        "elapsedMs": 8,
+        "parentCpuMs": 8,
+        "childCpuMs": 8,
+        "warmMedianMs": 8
+      },
+      "fixedWindowMedians": {
+        "spawn": {
+          "wallMs": 772.876186999838,
+          "childCpuPct": 12.544581271310971,
+          "controllerCpuPct": 1.8925087198079102,
+          "count": 4.5,
+          "medianPollMs": 76.89200000004348,
+          "medianBoundWidthMs": 254.9635519999356
+        },
+        "stream": {
+          "wallMs": 725.24629200052,
+          "childCpuPct": 3.5619946911492857,
+          "controllerCpuPct": 0.6229858887141932,
+          "count": 7.5,
+          "medianPollMs": 2.1877502499592083,
+          "medianBoundWidthMs": 97.71266650000143
+        }
+      }
+    },
+    "x86_64": {
+      "twelveRequestMedians": {
+        "elapsedMs": {
+          "spawn": 991.1966459999348,
+          "stream": 71.31447949996073
+        },
+        "parentCpuMs": {
+          "spawn": 23.989499999999943,
+          "stream": 2.3544999999999816
+        },
+        "childCpuMs": {
+          "spawn": 404.08899999999994,
+          "stream": 34.47599999999973
+        },
+        "warmMedianMs": {
+          "spawn": 72.25672899994606,
+          "stream": 0.9696250003798923
+        }
+      },
+      "eightPairWins": {
+        "elapsedMs": 8,
+        "parentCpuMs": 8,
+        "childCpuMs": 8,
+        "warmMedianMs": 8
+      },
+      "fixedWindowMedians": {
+        "spawn": {
+          "wallMs": 747.9676455000117,
+          "childCpuPct": 25.242649351129266,
+          "controllerCpuPct": 1.8425845799174676,
+          "count": 4.0,
+          "medianPollMs": 102.35931250008434,
+          "medianBoundWidthMs": 274.11296900004345
+        },
+        "stream": {
+          "wallMs": 735.2181249998466,
+          "childCpuPct": 7.131106746990296,
+          "controllerCpuPct": 0.5716851331963564,
+          "count": 6.0,
+          "medianPollMs": 2.582593750275919,
+          "medianBoundWidthMs": 108.72626025002319
+        }
+      }
+    }
+  },
+  "thirdPartyMeasurement": "Four additional paired six-request batches were independently compiled and measured. Median wall times in ms were 299.37/55.89 arm64 and 474.10/90.19 Rosetta x86_64. The independent time to first observation included helper creation on both sides and was mixed.",
+  "checks": "Nine owner protocol/lifecycle scenarios covered split and truncated output, process death, malformed data, excessive output, timeout, cleanup, and fresh/retained profiles. The independent reviewer additionally tested five failure paths and a hidden process in each local slice. Both one-shot commands kept the 12 expected counters.",
+  "directReviewSha256": "0c185c94697db336e1f02ab910bc6cc378ff730d7989010d9996bb28cee08a75",
+  "formalVerdict": "INCONCLUSIVE",
+  "measurementLimits": "WindowServer CPU, battery draw, real Intel hardware and end-user app startup were not measured in this local trial. A lower observer CPU or a shorter interval does not establish a faster app. Hosted package comparisons require both binaries to run with the same new observer.",
+  "rawEvidenceSha256": {
+    "comparison": "a677630d215a8b75a1ce09b4787e826cc2953200cc3defba7dc039d3de044b15",
+    "interval": "d8d9434f924c486b7cff093aa2f79974d34adb4c915f7000f4d13b88a881e961",
+    "entry": "d7af01560e1ef1981af5ac6390c8944276ac8d06f8c04da9f1465853fb6c1675",
+    "peer-synthetic": "a15aee5535a18219bbc71900a05ba34f9e46b40810a498a52e5bf162fe0fe080",
+    "peer": "0c185c94697db336e1f02ab910bc6cc378ff730d7989010d9996bb28cee08a75"
+  }
+}

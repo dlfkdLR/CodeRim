@@ -1,0 +1,289 @@
+{
+  "baseline": "cbcc6f381b28f0a85a7e121b45b873b669fe9b3a",
+  "candidate": "24fbe5f10e92de24835d4dc53194ba80f7cbb973",
+  "release": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "scope": "Swift already has the display objects, preference and active screen. The selection method now returns the first matching object or the published fallback directly. It remains byte-identical to the public generic method. The other macOS window placement functions keep their previous implementations.",
+  "method": "Apple M5, arm64 native and Rosetta x86_64. Linked production selection code, Swift 6 -O whole-module builds and release Rust archives. Real attached NSScreen objects were used without displaying windows or recording identifiers. CPU is process clock time. The isolated selector and the actual currentScreen method were separately timed.",
+  "architectures": {
+    "arm64": {
+      "abi": {
+        "prior": {
+          "count": 284,
+          "archiveSha256": "5aa42c1fa53fac0442a801576ed514304ffcf4bbbb5b1fc9e4381ce8cb2016cd",
+          "dylibSha256": "74af9efd34f23502d96ff3ce748628eda913938ff217a7582a13c324b9ce7e6f"
+        },
+        "native": {
+          "count": 283,
+          "archiveSha256": "02f156ce1a73d8d3a9a8efb849ac8a5644e5979047babcd8fc98b8ca5144639c",
+          "dylibSha256": "f3266a504e00fb48bf8f1c44bbecef66b0be6a111478fce3112e7c5a3b3e0d38"
+        }
+      },
+      "traceRows": 143,
+      "traceSha256": "8009101bd12083f125c28015098facc3bc3650ff0eb83e12f41d8f2ea3b08fd8",
+      "eightPairSelector": {
+        "follow": {
+          "medianNs": {
+            "prior": 42.185,
+            "native": 37.11
+          },
+          "nativeLowerCpuPairs": 5,
+          "operationsChecksumDisplayCount": [
+            100000,
+            340000,
+            1
+          ]
+        },
+        "mixed": {
+          "medianNs": {
+            "prior": 695.4,
+            "native": 732.27
+          },
+          "nativeLowerCpuPairs": 1,
+          "operationsChecksumDisplayCount": [
+            100000,
+            320000,
+            1
+          ]
+        },
+        "attached": {
+          "medianNs": {
+            "prior": 29270.833333333332,
+            "native": 28687.5
+          },
+          "nativeLowerCpuPairs": 4,
+          "operationsChecksumDisplayCount": [
+            192,
+            192,
+            1
+          ]
+        }
+      },
+      "sixOrderSelector": {
+        "follow": {
+          "medianNs": {
+            "prior": 42.465,
+            "native": 34.43,
+            "index": 40.995000000000005
+          },
+          "nativeLowerCpuPairs": {
+            "native": 5,
+            "index": 5
+          }
+        },
+        "mixed": {
+          "medianNs": {
+            "prior": 710.495,
+            "native": 688.035,
+            "index": 691.1
+          },
+          "nativeLowerCpuPairs": {
+            "native": 4,
+            "index": 4
+          }
+        },
+        "attached": {
+          "medianNs": {
+            "prior": 29622.395833333336,
+            "native": 27875.0,
+            "index": 28403.645833333336
+          },
+          "nativeLowerCpuPairs": {
+            "native": 4,
+            "index": 3
+          }
+        }
+      },
+      "separateProcessCaller": {
+        "unassigned": {
+          "medians": {
+            "prior": 26348.333333333336,
+            "native": 26785.0,
+            "index": 27278.333333333332
+          },
+          "lowerThanPrior": {
+            "native": 2,
+            "index": 1
+          }
+        },
+        "assigned": {
+          "medians": {
+            "prior": 1100.0,
+            "native": 1195.0,
+            "index": 1253.3333333333335
+          },
+          "lowerThanPrior": {
+            "native": 2,
+            "index": 3
+          }
+        }
+      },
+      "sameProcessCaller": {
+        "assigned": {
+          "medianNs": {
+            "prior": 1535.0,
+            "native": 1570.0,
+            "index": 1531.0
+          },
+          "nativeLowerPairs": 2,
+          "indexLowerPairs": 3
+        },
+        "unassigned": {
+          "medianNs": {
+            "prior": 29108.0,
+            "native": 28887.0,
+            "index": 29904.0
+          },
+          "nativeLowerPairs": 3,
+          "indexLowerPairs": 3
+        }
+      }
+    },
+    "x86_64": {
+      "abi": {
+        "prior": {
+          "count": 284,
+          "archiveSha256": "0fa185bb2fc6e6e08087fe2c8f7b1b70612110a435199da5154f096b84ab750f",
+          "dylibSha256": "c2bfb060ba390cb084307cf3d09e47c1960c1bc637d18d4a53c975219854fd0e"
+        },
+        "native": {
+          "count": 283,
+          "archiveSha256": "5404b189d4a0557cd53625c11e6597e1d901980a9f67fd8ae339edf3d392cf49",
+          "dylibSha256": "377500304b9a3f28c45db50fad0acefb774dba4da42e30046d82ae7f531ac08a"
+        }
+      },
+      "traceRows": 143,
+      "traceSha256": "8009101bd12083f125c28015098facc3bc3650ff0eb83e12f41d8f2ea3b08fd8",
+      "eightPairSelector": {
+        "follow": {
+          "medianNs": {
+            "prior": 73.28999999999999,
+            "native": 62.495
+          },
+          "nativeLowerCpuPairs": 5,
+          "operationsChecksumDisplayCount": [
+            100000,
+            340000,
+            1
+          ]
+        },
+        "mixed": {
+          "medianNs": {
+            "prior": 1207.1,
+            "native": 1248.315
+          },
+          "nativeLowerCpuPairs": 6,
+          "operationsChecksumDisplayCount": [
+            100000,
+            320000,
+            1
+          ]
+        },
+        "attached": {
+          "medianNs": {
+            "prior": 37942.70833333333,
+            "native": 30169.270833333332
+          },
+          "nativeLowerCpuPairs": 4,
+          "operationsChecksumDisplayCount": [
+            192,
+            192,
+            1
+          ]
+        }
+      },
+      "sixOrderSelector": {
+        "follow": {
+          "medianNs": {
+            "prior": 56.175,
+            "native": 66.10499999999999,
+            "index": 31.699999999999996
+          },
+          "nativeLowerCpuPairs": {
+            "native": 4,
+            "index": 4
+          }
+        },
+        "mixed": {
+          "medianNs": {
+            "prior": 1326.495,
+            "native": 1290.225,
+            "index": 1211.065
+          },
+          "nativeLowerCpuPairs": {
+            "native": 4,
+            "index": 4
+          }
+        },
+        "attached": {
+          "medianNs": {
+            "prior": 32770.833333333336,
+            "native": 33666.666666666664,
+            "index": 35908.85416666667
+          },
+          "nativeLowerCpuPairs": {
+            "native": 2,
+            "index": 2
+          }
+        }
+      },
+      "separateProcessCaller": {
+        "unassigned": {
+          "medians": {
+            "prior": 30628.333333333336,
+            "native": 31960.0,
+            "index": 31770.0
+          },
+          "lowerThanPrior": {
+            "native": 2,
+            "index": 2
+          }
+        },
+        "assigned": {
+          "medians": {
+            "prior": 3728.333333333333,
+            "native": 5218.333333333334,
+            "index": 2316.666666666667
+          },
+          "lowerThanPrior": {
+            "native": 3,
+            "index": 5
+          }
+        }
+      },
+      "sameProcessCaller": {
+        "assigned": {
+          "medianNs": {
+            "prior": 2391.0,
+            "native": 2414.0,
+            "index": 2411.0
+          },
+          "nativeLowerPairs": 2,
+          "indexLowerPairs": 1
+        },
+        "unassigned": {
+          "medianNs": {
+            "prior": 28987.0,
+            "native": 24885.0,
+            "index": 21382.0
+          },
+          "nativeLowerPairs": 4,
+          "indexLowerPairs": 5
+        }
+      }
+    }
+  },
+  "behavior": "Seventeen independent cases ran in each of three configurations and two slices. Results and lookup order matched, including canonically equivalent IDs, duplicates, disconnect/reconnect, preferred fallback and empty lists. The existing AppKit geometry replay returned 2,020 equal rows for both slices. All 119 bridge unit tests, format and Clippy passed.",
+  "decision": "Retain the simpler native object selection and remove its one-consumer private ABI. Hardware identifiers, array search and the selected object already belonged to the native layer. A further native index variant did not consistently improve the caller.",
+  "limits": "The ARM synthetic mixed-selector trial favored the previous bridge in seven of eight pairs; a second three-way trial changed direction. Separate-process unassigned currentScreen medians favored the previous code and same-process medians favored the native selector. The assigned branch bypasses selection; timing differences in that branch are a control. Multi-monitor physical hot-plug, real Intel hardware, package launch and energy are open.",
+  "formal": "INCONCLUSIVE",
+  "evidenceSha256": {
+    "results.json": "a2be994e24154d4c87cbed01d43f187df804502854c32d126d2765a2c81f0e0c",
+    "index-results.json": "37a06708bfeb0bd71f07bdb648ab17cf19b5b2a2a9300bbee286a96adb02aeb9",
+    "caller-results.json": "a881397002a2e80dcfbbacd5377b0d0dea76a68aa9d0ab23db3d9cc1a53a7a0d",
+    "same-process-results.json": "851249c30fbce2692872cb8542f563d148ef053117520ceb8e575f22c59a96d7",
+    "geometry-arm64.txt": "147df5dad4f6cc5b180d12a5b85bdc78a2a0b365cefb4d9dbe097fbff5ed1d46",
+    "geometry-x86_64.txt": "147df5dad4f6cc5b180d12a5b85bdc78a2a0b365cefb4d9dbe097fbff5ed1d46",
+    "peer.json": "1059143bcbcd2cbebd021730abad380ca2871f0aefdbe85aae83b2b65470acba",
+    "change.patch": "f36e2d6c1c9dd8e2ca05ae99dd0f188e876b1b4bc3436ecd86f5222e50a22609"
+  }
+}

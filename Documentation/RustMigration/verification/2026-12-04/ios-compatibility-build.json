@@ -1,0 +1,75 @@
+{
+  "candidate": "864ee2c1e026979027edd04cb954dadd835cc0ad",
+  "baseline": "cbcc6f381b28f0a85a7e121b45b873b669fe9b3a",
+  "job": "Rust migration parity / mobile-contracts",
+  "change": "One Cargo scheduler builds both simulator slices before lipo. The selected simulator, boot, archive verification and Xcode compatibility suite retain their existing conditions.",
+  "method": "Apple M5, rustup toolchain 1.99.1, three Cargo jobs, both simulator targets already installed, warm dependency downloads and uncontrolled machine/OS caches. Cold means a new target directory. Each warm run immediately reused its preceding target directory. The timed step includes rustup target add, compilation and lipo.",
+  "releaseMinimum": "iOS 17.2 Simulator",
+  "archives": {
+    "fat": "36be045ca94cfd55bfb9804d3ab14dd86d9f0864296423816ccd3b36e53ef2be",
+    "arm64": "3babf55d3decdb8c49121d9e9dc36a892002fa59ac914fdcfb397a5fd518ff99",
+    "x86_64": "01dee7d655dbce7d2f99f9e225ca065c99c5b18a8512c12ecc22e84dcec2f3c0"
+  },
+  "sourceOrderPairedWallSeconds": [
+    {
+      "sequential": {
+        "clean": 41.228,
+        "warm": 0.424
+      }
+    },
+    {
+      "multiTarget": {
+        "clean": 20.427,
+        "warm": 0.494
+      }
+    },
+    {
+      "multiTarget": {
+        "clean": 32.706,
+        "warm": 0.464
+      }
+    },
+    {
+      "sequential": {
+        "clean": 29.68,
+        "warm": 0.507
+      }
+    }
+  ],
+  "additionalInstrumentedPair": [
+    {
+      "multiTarget": {
+        "clean": {
+          "elapsedS": 26.507972499999596,
+          "cargoUserAndSystemS": 65.44
+        },
+        "warm": {
+          "elapsedS": 0.5360637080002562,
+          "cargoUserAndSystemS": 0.13
+        }
+      }
+    },
+    {
+      "sequential": {
+        "clean": {
+          "elapsedS": 32.19935845799955,
+          "cargoUserAndSystemS": 61.15
+        },
+        "warm": {
+          "elapsedS": 0.6632893330006482,
+          "cargoUserAndSystemS": 0.22999999999999998
+        }
+      }
+    }
+  ],
+  "checked": "Both archives and the fat archive were byte-identical across all builds. Independently linking both native C and production Swift selection consumers at the same staged Xcode input paths produced identical executables per architecture. Ten failure/control shell scenarios preserved sequencing and exit status.",
+  "limits": "The first cold pair sped up and the reversed pair slowed down. The separately instrumented cold pair improved wall time with higher Cargo CPU. Original shell child CPU counters undercount compiler work and were excluded. No physical phone or hosted end-to-end speed gain is inferred.",
+  "formal": "REJECT",
+  "rawEvidenceSha256": {
+    "results.json": "e8ca848be6dd00be86a829ff999fd0c90e236d388b4edbcc5d6652052f9f8be1",
+    "cpu-trial/results.json": "41a504f07f82c2f0f20367bebdffb81e9e1c63b527903bd8e2d7b4d8017550bf",
+    "peer/consumers.json": "c76aab2899ad3f3178f091c67d6127dad2a98fcca43043b1dc144c64861c0719",
+    "peer.json": "5fd2f747d12629f8fd2710819fc7d943aee9cfc68f6db3a054ddc970f6849497",
+    "change.patch": "109a6461bdb19304876c294080ae6fb58c45ff926d3c512cdc2b4d65bbe3ba52"
+  }
+}

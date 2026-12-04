@@ -1,0 +1,97 @@
+{
+  "originalReview": "ca0ff37ed59c579544375989ac68269d35a4fbfd",
+  "currentProduct": "24fbe5f10e92de24835d4dc53194ba80f7cbb973",
+  "scope": "Every tracked Rust source, build script and embedded .bin at this revision, using the original register scope and explicit five test/experiment exclusions. An unchanged Rust blob alone does not prove unchanged host behavior or resolved performance.",
+  "originalCount": 206,
+  "currentCount": 203,
+  "unchangedBlobCount": 199,
+  "addedSources": [],
+  "removedSources": [
+    "Rust/bridge/src/account_history.rs",
+    "Rust/bridge/src/mobile_provider_search.rs",
+    "Rust/bridge/src/settings_navigation.rs"
+  ],
+  "retainedChangedCount": 4,
+  "changes": [
+    {
+      "path": "Rust/bridge/src/account_history.rs",
+      "reviews": [
+        "apple.display_policy"
+      ],
+      "beforeBlob": "ceb2a0a1ac8a20c8180b452c750a3435756cecce",
+      "currentBlob": null,
+      "change": "Removed the private Mac history-display selection and preference policy. The native snapshot and profile store now own both operations."
+    },
+    {
+      "path": "Rust/bridge/src/lib.rs",
+      "reviews": [
+        "apple.streaming_data",
+        "windows.Rust/bridge/src/lib.rs"
+      ],
+      "beforeBlob": "00d2b81ee4d8c48579887714e6a991077b28ea0f",
+      "currentBlob": "1df32c568247a6a49ad1976374fc5a0b1fe547b0",
+      "change": "Removed the settings_navigation and account_history module declarations after native restoration. Other modules retain their registration."
+    },
+    {
+      "path": "Rust/bridge/src/settings_navigation.rs",
+      "reviews": [
+        "apple.settings_navigation"
+      ],
+      "beforeBlob": "39be5c2423d0968be366a1556a732e19ffc5be7e",
+      "currentBlob": null,
+      "change": "Removed the development-only navigation session. SwiftUI selection and the AppKit window lifecycle use one native observable state."
+    },
+    {
+      "path": "Rust/bridge/src/mobile.rs",
+      "reviews": [
+        "mobile.Rust/bridge/src/mobile.rs"
+      ],
+      "beforeBlob": "8fb118a131d571055dbedb6a7350d0d684d1f934",
+      "currentBlob": "82acbb18263e620e00c72e2dd55c071b83cb7e03",
+      "change": "Removed the provider-search submodule declaration; other iOS data and wire functions remain."
+    },
+    {
+      "path": "Rust/bridge/src/mobile_provider_search.rs",
+      "reviews": [
+        "mobile.Rust/bridge/src/mobile_provider_search.rs"
+      ],
+      "beforeBlob": "b8004ca1216fe0b7830bfdcdffc306b3a108d013",
+      "currentBlob": null,
+      "change": "Removed the bridging provider-name matcher. The Swift picker uses native CoreFoundation search semantics."
+    },
+    {
+      "path": "Rust/bridge/src/status_menu.rs",
+      "reviews": [
+        "apple.status_menu"
+      ],
+      "beforeBlob": "82bfee7b8d6e591ce07d0769a184f6ae1f4f4f7d",
+      "currentBlob": "40f41432703dbf713fd45a4e7db1548a3d272253",
+      "change": "Dropped the retained menu constructor. The measured Rust item updater remains in the macOS product."
+    },
+    {
+      "path": "Rust/bridge/src/window_placement.rs",
+      "reviews": [
+        "apple.panel_placement",
+        "apple.viewport"
+      ],
+      "beforeBlob": "11055947b1242c3314b245cda2b60c4abc4cb4e6",
+      "currentBlob": "9ba22d74360ce82aee3f91d4f047ba067ce736c4",
+      "change": "Removed only the selection sentinel function. Swift selects the actual display object. Frame, body and handle geometry remain."
+    }
+  ],
+  "excludedTestAndExperimentSources": [
+    "Experiments/Normalization/src/lib.rs",
+    "Rust/tests/normalization.rs",
+    "Rust/windows-cli/src/windows_wall_clock_tests.rs",
+    "Scripts/rust_migration/relay-request-admission/native.rs",
+    "Scripts/rust_migration/windows-owned-hooks/official.rs"
+  ],
+  "originalReviewGroups": 157,
+  "hostChanges": {
+    "macOS": "Settings window and selected category, history display and profile preference, AppKit menu lifetime, display identity and thread-local Foundation timestamp formatters.",
+    "sharedApple": "The companion snapshot avoids freshness calls for terminal widget readings.",
+    "iOS": "Direct CoreFoundation provider matching; startup changes to the application fixture are behind the UI test configuration.",
+    "Windows": "Native notch label formatting retains shared arithmetic. When a final Windows rename is blocked by a sharing, locking or access-denied error, the publication code records the lease, staged file and destination state. If cleanup also throws an I/O or access-denied exception, it preserves the publication exception and records the cleanup HRESULT. Tests cover initial writes and failures."
+  },
+  "limits": "The original operation-by-operation evidence and outstanding comparisons remain linked from PORT_REVIEW.md. This delta records current ownership and source coverage; whole-app behavior, energy and platform release gates require their respective tests."
+}
