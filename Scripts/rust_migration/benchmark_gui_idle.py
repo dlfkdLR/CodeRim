@@ -81,14 +81,23 @@ def launch(executable, directory, policy, observer):
             db = home / "Library/Application Support/CodexMeter/CodexMeter.sqlite"
             if phase == "reopened_profile" and not db.is_file():
                 raise RuntimeError("The profile from the first launch was lost")
+            last_absent = None
+            polls = 0
             while time.monotonic() < started + 30:
                 if app.poll() is not None:
                     raise RuntimeError("The isolated app exited before its window appeared")
+                poll_start = (time.monotonic() - started) * 1000
                 sample = json.loads(subprocess.check_output([observer, str(app.pid)]))
+                poll_end = (time.monotonic() - started) * 1000
+                polls += 1
                 if sample["visible_notches"] > 0:
-                    records[phase] = {"visible_window_ms": (time.monotonic() - started) * 1000,
-                                      "sample": sample}
+                    # WindowServer observes the notch somewhere inside each probe call.
+                    records[phase] = {"visible_window_ms": poll_end, "sample": sample,
+                                      "notch_probe": {"count": polls, "last_absent_ms": last_absent,
+                                                      "first_visible_start_ms": poll_start}}
                     break
+                if sample["visible_notches"] == 0:
+                    last_absent = {"start": poll_start, "end": poll_end}
                 time.sleep(0.01)
             else:
                 raise RuntimeError("The isolated app did not show a notch")
