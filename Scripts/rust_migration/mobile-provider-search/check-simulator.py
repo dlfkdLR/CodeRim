@@ -96,6 +96,8 @@ def main():
                         help="Build that occupies the first and last optimized measurements (default: candidate)")
     parser.add_argument("--reuse-reference-build", action="store_true",
                         help="Keep the pinned Release reference's derived data beside the new results directory")
+    parser.add_argument("--restored-reference-products", action="store_true",
+                        help="Run the pinned reference from an exact CI cache hit containing its Xcode test products")
     parser.add_argument("--include-published", action="store_true",
                         help="Run the published provider screen after the four optimized measurements on the same device")
     parser.add_argument("--wait-for-boot", action="store_true",
@@ -109,6 +111,8 @@ def main():
         parser.error("--wait-for-boot requires --optimized")
     if args.reuse_reference_build and (not args.optimized or args.previous):
         parser.error("--reuse-reference-build requires the pinned optimized reference")
+    if args.restored_reference_products and not args.reuse_reference_build:
+        parser.error("--restored-reference-products requires --reuse-reference-build")
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
     previous = args.previous or (BRIDGE_CONTROL if args.optimized else PREVIOUS)
@@ -139,29 +143,44 @@ def measure_builds(args, out, order, revisions, cleanup):
         result = out / (run + ".xcresult")
         action = "test-without-building" if label in completed_builds else "test"
         build = out / (label + "-build")
-        if label == "previous" and args.reuse_reference_build:
+        pinned_reference = label == "previous" and args.reuse_reference_build
+        if pinned_reference:
             build = out.with_name(out.name + "-reference-build")
-        options = [
-            "-project", "iOS/CodeRimMobile.xcodeproj", "-scheme", "CodeRimMobile",
+        test_options = [
             "-destination", "platform=iOS Simulator,id=" + args.device, "-parallel-testing-enabled", "NO",
-            "-derivedDataPath", build,
             "-only-testing:CodeRimMobileUITests/ProviderSearchMeasurement",
         ]
+        options = ["-project", "iOS/CodeRimMobile.xcodeproj", "-scheme", "CodeRimMobile",
+                   "-derivedDataPath", build, *test_options]
         if args.optimized:
             # DEBUG supplies the existing synthetic relay; the optimized target and
             # the application code under measurement otherwise use Release settings.
             options.extend(["-configuration", "Release", "SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) DEBUG",
                             "ENABLE_TESTABILITY=YES", "ARCHS=arm64", "ONLY_ACTIVE_ARCH=YES"])
-        if index == 1 and args.wait_for_boot:
+        booting = index == 1 and args.wait_for_boot
+        if pinned_reference:
+            build_first = not args.restored_reference_products and label not in completed_builds
+        else:
+            build_first = booting
+        if build_first:
+            # build-for-testing writes the .xctestrun used on cold and restored reference visits.
             compile_dir = out / "compile"
-            compile_dir.mkdir()
-            with (out / "first-build.log").open("w") as log:
+            compile_dir.mkdir(exist_ok=True)
+            name = "first" if index == 1 else "reference"
+            with (out / (name + "-build.log")).open("w") as log:
                 subprocess.run(["xcodebuild", "build-for-testing", *options, "-resultBundlePath",
-                                compile_dir / "first.xcresult"], cwd=destination, stdout=log,
+                                compile_dir / (name + ".xcresult")], cwd=destination, stdout=log,
                                stderr=subprocess.STDOUT, check=True)
+            action = "test-without-building"
+        if booting:
             subprocess.run(["xcrun", "simctl", "bootstatus", args.device, "-b"], check=True)
             cleanup.enter_context(fixed_clock(args.device))
+        if pinned_reference:
+            manifests = list((build / "Build/Products").glob("*.xctestrun"))
+            if len(manifests) != 1 or not manifests[0].is_file():
+                raise ValueError("Expected one Xcode test run manifest for the pinned reference")
             action = "test-without-building"
+            options = ["-xctestrun", manifests[0], *test_options]
         command = ["xcodebuild", action, *options, "-resultBundlePath", result]
         with (out / (run + ".log")).open("w") as log:
             process = subprocess.run(command, cwd=destination, stdout=log, stderr=subprocess.STDOUT)
