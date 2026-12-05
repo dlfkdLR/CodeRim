@@ -793,7 +793,7 @@ jobs:
           $class = 'CodeRim.Core.Tests.CompanionLimitPresentationTests'
           $results = @()
           foreach ($sample in 0..11) {
-            & dotnet "$tests" --filter-method "$class.SnapshotRoundTripSeparatesPublicFreshQuotasFromRawRestartCache" --filter-method "$class.OversizedCacheCannotReplaceAnExistingReadableSnapshot" --no-progress
+            & dotnet "$tests" --filter-method "$class.SnapshotRoundTripSeparatesPublicFreshQuotasFromRawRestartCache" --filter-method "$class.OversizedCacheCannotReplaceAnExistingReadableSnapshot" --filter-method "CodeRim.Core.Tests.ProviderAccountMetadataTests.MetadataRoundTripAndLegacyAbsenceAreCompatible" --no-progress
             $results += [int]$LASTEXITCODE
           }
           ConvertTo-Json -InputObject $results | Set-Content "windows-${{ matrix.arch }}-snapshot-test-repeats.json"

@@ -6,16 +6,6 @@ namespace CodeRim.Core.Tests;
 
 public sealed class CompanionLimitPresentationTests
 {
-    private static void WriteInitialSnapshot(CompanionSnapshot snapshot, string path)
-    {
-        try { CompanionFile.Write(snapshot, path); }
-        catch (Exception error) when (error.Data[CompanionFile.PublicationState] is string state)
-        {
-            TestContext.Current.TestOutputHelper?.WriteLine($"Snapshot publication HRESULT {error.HResult:X8}, {state}, cleanup HRESULT {error.Data["CodeRim.Snapshot.CleanupHResult"] ?? "none"}");
-            throw;
-        }
-    }
-
     private static ProviderReading Reading(DateTimeOffset now) => new("codex", ReadingState.Ready,
         [new("codex.primary", "5 hours", 95, now.AddMinutes(-1), 300),
          new("codex.secondary", "Weekly", 40, now.AddDays(3), 10080),
@@ -90,7 +80,7 @@ public sealed class CompanionLimitPresentationTests
         var now = DateTimeOffset.Now; var raw = Reading(now); var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
         try
         {
-            WriteInitialSnapshot(new(1, now, [new("codex", "Codex", true, null,
+            SnapshotTestPublication.Write(new(1, now, [new("codex", "Codex", true, null,
                 CompanionLimitPresentation.ForDisplay(raw, "pro"), "owner-a", raw)]), path);
             var restored = Assert.Single(CompanionFile.Read(path).Providers);
             Assert.Equal(ReadingState.Ready, restored.Limits.State);
@@ -136,7 +126,7 @@ public sealed class CompanionLimitPresentationTests
         {
             var snapshot = new CompanionSnapshot(1, now, [new("codex", "Codex", true, null,
                 CompanionLimitPresentation.ForDisplay(raw, "pro"), "owner-a", raw)]);
-            WriteInitialSnapshot(snapshot, path); var before = File.ReadAllBytes(path);
+            SnapshotTestPublication.Write(snapshot, path); var before = File.ReadAllBytes(path);
             var oversized = raw with { Message = new string('x', 5 * 1024 * 1024) };
             Assert.Throws<InvalidDataException>(() => CompanionFile.Write(snapshot with { Providers =
                 [snapshot.Providers[0] with { Limits = oversized, CachedLimits = oversized }] }, path));

@@ -99,7 +99,7 @@ public sealed class ProviderAccountMetadataTests
             Account: new("테스트@example.invalid", "api"));
         try
         {
-            CompanionFile.Write(new(1, now, [new("poe", "Poe", true, null, reading, "fixture-scope")]), path);
+            SnapshotTestPublication.Write(new(1, now, [new("poe", "Poe", true, null, reading, "fixture-scope")]), path);
             Assert.Equal(reading.Account, Assert.Single(CompanionFile.Read(path).Providers).Limits.Account);
             var legacy = reading with { Account = null };
             var json = JsonSerializer.Serialize(legacy, CompanionFile.JsonOptions);
