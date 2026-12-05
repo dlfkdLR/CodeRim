@@ -3,6 +3,8 @@ import XCTest
 /// App-process CPU for typing into the real provider picker on the iOS Simulator.
 final class ProviderSearchMeasurement: XCTestCase {
   @MainActor func testSearch() {
+    // Every timing sample starts with the search field cleared by the previous sample.
+    continueAfterFailure = false
     let app = XCUIApplication()
     app.launchArguments = ["--ui-settings", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     app.launch()
@@ -39,7 +41,8 @@ final class ProviderSearchMeasurement: XCTestCase {
       let clear = field.buttons.firstMatch
       XCTAssertTrue(clear.exists)
       clear.tap()
-      XCTAssertTrue(app.buttons["show-provider-codex"].waitForExistence(timeout: 3))
+      XCTAssertTrue(app.buttons["show-provider-codex"].waitForExistence(timeout: 3),
+                    "Tapping Clear did not restore the unfiltered Codex row. See the XCTest accessibility hierarchy.")
     }
     let missingQuery = "no-such-provider"
     field.typeText(missingQuery)
