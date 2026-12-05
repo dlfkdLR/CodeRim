@@ -3,7 +3,7 @@
 //! before a later value replaces it.
 use serde::de::{self, DeserializeSeed, MapAccess, SeqAccess, Visitor};
 use serde::{Deserialize, Deserializer};
-use std::{fmt, fmt::Write as _};
+use std::{borrow::Cow, fmt, fmt::Write as _};
 
 #[derive(Clone, Debug)]
 pub enum J {
@@ -15,7 +15,8 @@ pub enum J {
     Str(String),
     Date(String),
     Array(Vec<J>),
-    Obj(Vec<(String, J)>),
+    // Parsed names own their text. Fixed output names remain borrowed through serialization.
+    Obj(Vec<(Cow<'static, str>, J)>),
 }
 // Only the persisted cost record permits a 10,000-element array. Carry its
 // exact structural location so extension arrays retain the normal bound.
@@ -105,7 +106,7 @@ impl<'de> DeserializeSeed<'de> for Location {
                         return Err(de::Error::custom("compatibility object"));
                     }
                     let value = a.next_value_seed(self.0.field(&k))?;
-                    v.push((k, value));
+                    v.push((Cow::Owned(k), value));
                 }
                 Ok(J::Obj(v))
             }
@@ -114,7 +115,7 @@ impl<'de> DeserializeSeed<'de> for Location {
     }
 }
 impl J {
-    pub fn obj(&self) -> Option<&[(String, J)]> {
+    pub fn obj(&self) -> Option<&[(Cow<'static, str>, J)]> {
         if let J::Obj(v) = self { Some(v) } else { None }
     }
     pub fn array(&self) -> Option<&[J]> {
@@ -158,12 +159,12 @@ impl J {
             .find(|(name, _)| name == k)
             .map(|(_, v)| v)
     }
-    pub fn put(&mut self, k: &str, x: J) -> Option<()> {
+    pub fn put(&mut self, k: &'static str, x: J) -> Option<()> {
         if let J::Obj(o) = self {
             if let Some((_, v)) = o.iter_mut().find(|(name, _)| name == k) {
                 *v = x;
             } else {
-                o.push((k.to_owned(), x));
+                o.push((Cow::Borrowed(k), x));
             }
             Some(())
         } else {
@@ -174,7 +175,7 @@ impl J {
         J::Str(s.to_owned())
     }
     pub fn object(fields: impl IntoIterator<Item = (&'static str, J)>) -> Self {
-        J::Obj(fields.into_iter().map(|(k, v)| (k.to_owned(), v)).collect())
+        J::Obj(fields.into_iter().map(|(k, v)| (k.into(), v)).collect())
     }
     /// Ordinary extension fields are ignored by the typed snapshot reader.
     /// Delegate case aliases, metadata names and duplicate-object handling.
@@ -182,7 +183,7 @@ impl J {
         self.obj()?
             .iter()
             .all(|(key, _)| {
-                let name = key.as_str();
+                let name = key.as_ref();
                 primary.contains(&name)
                     || other.contains(&name)
                     || (!name.is_empty()

@@ -79,7 +79,7 @@ fn local(v: &J, period: &str, now: i64) -> Option<J> {
     }
     let mut selected = Vec::new();
     for (key, value) in raw {
-        if !matches!(key.as_str(), "today" | "week" | "month" | "all-time") {
+        if !matches!(key.as_ref(), "today" | "week" | "month" | "all-time") {
             return None;
         }
         let u = tokens(value)?;
