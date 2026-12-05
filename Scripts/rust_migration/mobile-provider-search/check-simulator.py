@@ -146,12 +146,10 @@ def measure_builds(args, out, order, revisions, cleanup):
         pinned_reference = label == "previous" and args.reuse_reference_build
         if pinned_reference:
             build = out.with_name(out.name + "-reference-build")
-        test_options = [
-            "-destination", "platform=iOS Simulator,id=" + args.device, "-parallel-testing-enabled", "NO",
-            "-only-testing:CodeRimMobileUITests/ProviderSearchMeasurement",
-        ]
+        test_destination = "platform=iOS Simulator,id=" + args.device
+        suite = ["-parallel-testing-enabled", "NO", "-only-testing:CodeRimMobileUITests/ProviderSearchMeasurement"]
         options = ["-project", "iOS/CodeRimMobile.xcodeproj", "-scheme", "CodeRimMobile",
-                   "-derivedDataPath", build, *test_options]
+                   "-derivedDataPath", build]
         if args.optimized:
             # DEBUG supplies the existing synthetic relay; the optimized target and
             # the application code under measurement otherwise use Release settings.
@@ -168,7 +166,9 @@ def measure_builds(args, out, order, revisions, cleanup):
             compile_dir.mkdir(exist_ok=True)
             name = "first" if index == 1 else "reference"
             with (out / (name + "-build.log")).open("w") as log:
-                subprocess.run(["xcodebuild", "build-for-testing", *options, "-resultBundlePath",
+                # The optimized build already specifies arm64 and can compile while the device boots.
+                subprocess.run(["xcodebuild", "build-for-testing", *options,
+                                "-destination", "generic/platform=iOS Simulator", *suite, "-resultBundlePath",
                                 compile_dir / (name + ".xcresult")], cwd=destination, stdout=log,
                                stderr=subprocess.STDOUT, check=True)
             action = "test-without-building"
@@ -180,8 +180,8 @@ def measure_builds(args, out, order, revisions, cleanup):
             if len(manifests) != 1 or not manifests[0].is_file():
                 raise ValueError("Expected one Xcode test run manifest for the pinned reference")
             action = "test-without-building"
-            options = ["-xctestrun", manifests[0], *test_options]
-        command = ["xcodebuild", action, *options, "-resultBundlePath", result]
+            options = ["-xctestrun", manifests[0]]
+        command = ["xcodebuild", action, *options, "-destination", test_destination, *suite, "-resultBundlePath", result]
         with (out / (run + ".log")).open("w") as log:
             process = subprocess.run(command, cwd=destination, stdout=log, stderr=subprocess.STDOUT)
         if process.returncode:
