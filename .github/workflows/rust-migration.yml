@@ -198,16 +198,20 @@ jobs:
         if: needs.apple-ui-changes.outputs.search == 'true'
         id: reference
         shell: bash
-        run: exec bash Scripts/rust_migration/iphone_build_fingerprint.sh
+        run: |
+          export IPHONE_CACHE_INPUT_HASH="${{ hashFiles('Scripts/rust_migration/mobile-provider-search/check-simulator.py', 'Scripts/rust_migration/mobile-provider-search/SimulatorMeasurement.swift', 'Scripts/ci_workflow_recipe.rb', 'Scripts/rust_migration/iphone_build_fingerprint.sh', 'Scripts/rust_migration/prepare_iphone_simulator.sh') }}"
+          exec bash Scripts/rust_migration/iphone_build_fingerprint.sh
       - name: Prepare the iPhone Simulator and Rust target in parallel
         id: simulator
+        # A failed search cache must still allow the separate dashboard test to run.
+        if: ${{ !cancelled() && (success() || (steps.reference.outcome == 'failure' && needs.apple-ui-changes.outputs.dashboard == 'true')) }}
         shell: bash
         run: exec bash Scripts/rust_migration/prepare_iphone_simulator.sh aarch64-apple-ios-sim
       - name: Restore the pinned provider-search reference build
         if: needs.apple-ui-changes.outputs.search == 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          key: iphone-search-reference-v1-${{ steps.reference.outputs.fingerprint }}-${{ hashFiles('Scripts/rust_migration/mobile-provider-search/check-simulator.py', 'Scripts/rust_migration/mobile-provider-search/SimulatorMeasurement.swift', 'Scripts/ci_workflow_recipe.rb', 'Scripts/rust_migration/iphone_build_fingerprint.sh', 'Scripts/rust_migration/prepare_iphone_simulator.sh') }}
+          key: iphone-search-reference-v1-${{ steps.reference.outputs.fingerprint }}-${{ steps.reference.outputs.inputs }}
           path: |
             ${{ runner.temp }}/provider-search-reference-build/Build
             ${{ runner.temp }}/provider-search-reference-build/ModuleCache.noindex
@@ -308,7 +312,9 @@ jobs:
       - name: Identify the iPhone simulator Rust build environment
         id: simulator-rust
         shell: bash
-        run: exec bash Scripts/rust_migration/iphone_build_fingerprint.sh
+        run: |
+          export IPHONE_CACHE_INPUT_HASH="${{ hashFiles('Rust/Cargo.lock', 'Rust/Cargo.toml', 'Rust/**/Cargo.toml', '**/.cargo/config*', '**/rust-toolchain*', 'Scripts/ci_workflow_recipe.rb', 'Scripts/rust_migration/iphone_build_fingerprint.sh', 'Scripts/rust_migration/prepare_iphone_simulator.sh') }}"
+          exec bash Scripts/rust_migration/iphone_build_fingerprint.sh
       - name: Prepare the iPhone Simulator and both Rust targets in parallel
         id: simulator
         shell: bash
@@ -316,7 +322,7 @@ jobs:
       - name: Restore compiled iPhone simulator dependencies
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          key: iphone-simulator-rust-v1-${{ steps.simulator-rust.outputs.fingerprint }}-${{ hashFiles('Rust/Cargo.lock', 'Rust/Cargo.toml', 'Rust/**/Cargo.toml', '**/.cargo/config*', '**/rust-toolchain*', 'Scripts/ci_workflow_recipe.rb', 'Scripts/rust_migration/iphone_build_fingerprint.sh', 'Scripts/rust_migration/prepare_iphone_simulator.sh') }}
+          key: iphone-simulator-rust-v1-${{ steps.simulator-rust.outputs.fingerprint }}-${{ steps.simulator-rust.outputs.inputs }}
           path: |
             ${{ runner.temp }}/mobile-rust/release
             ${{ runner.temp }}/mobile-rust/aarch64-apple-ios-sim/release

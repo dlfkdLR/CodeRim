@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Capture the workflow input digest before the Simulator and rustup start.
+if [[ ${IPHONE_CACHE_INPUT_HASH+x} ]]; then
+    [[ "$IPHONE_CACHE_INPUT_HASH" =~ ^[0-9a-f]{64}$ ]] || { echo "Invalid iPhone cache input hash" >&2; exit 1; }
+    echo "inputs=$IPHONE_CACHE_INPUT_HASH" >> "$GITHUB_OUTPUT"
+fi
+
 developer=$(xcode-select -p)
 sdk=$(xcrun --sdk iphonesimulator --show-sdk-path)
 xcode_version="$developer/../version.plist"
