@@ -1,0 +1,479 @@
+{
+  "hostedRun": {
+    "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47467587365",
+    "head": "352990586151396ea1beaa6776fd6b685e3fc3ff",
+    "id": 15912006502,
+    "digest": "sha256:b36e6e855d5023a12d118cda38492fa5c795572c19a8a8e5225c66b0231dc5a8",
+    "architecture": "x86_64"
+  },
+  "hostedIntelReopen": {
+    "referenceMedianMs": 533.5587710000027,
+    "candidateMedianMs": 662.3948750000181,
+    "medianPairedDiffMs": 143.5692759999938,
+    "boundedPairComparisons": {
+      "candidateEarlier": 1,
+      "candidateLater": 4,
+      "intervalsOverlap": 0
+    }
+  },
+  "localCLIRepair": {
+    "arm64": {
+      "sources": {
+        "released": "1cc3baf9ec7230d49fcec45d4b6e39ebcdcda727fa315307a0dc6a4333bcf072",
+        "candidate": "a2146b3c1b9a6489bde07aff91b4881767a579b49d24be538d4218da1cf34e76"
+      },
+      "directoryStates": {
+        "missing-bin": {
+          "medianNs": {
+            "released": {
+              "firstWallNs": 371083,
+              "firstCpuNs": 361000,
+              "warmWallNsPerCall": 178385.625,
+              "warmCpuNsPerCall": 126610.0
+            },
+            "candidate": {
+              "firstWallNs": 228250,
+              "firstCpuNs": 218000,
+              "warmWallNsPerCall": 123123.125,
+              "warmCpuNsPerCall": 120515.0
+            }
+          },
+          "firstCallElapsedNs": {
+            "released": [
+              1138375,
+              803583,
+              371083,
+              328916,
+              333875,
+              333334,
+              356625,
+              938084,
+              570250
+            ],
+            "candidate": [
+              528666,
+              338875,
+              1386292,
+              228250,
+              316084,
+              198709,
+              203416,
+              200459,
+              194291
+            ]
+          },
+          "firstCallCpuNs": {
+            "released": [
+              429000,
+              810000,
+              352000,
+              332000,
+              329000,
+              336000,
+              361000,
+              896000,
+              462000
+            ],
+            "candidate": [
+              483000,
+              344000,
+              290000,
+              232000,
+              218000,
+              203000,
+              208000,
+              203000,
+              197000
+            ]
+          }
+        },
+        "empty-bin": {
+          "medianNs": {
+            "released": {
+              "firstWallNs": 806000,
+              "firstCpuNs": 813000,
+              "warmWallNsPerCall": 307946.665,
+              "warmCpuNsPerCall": 300970.0
+            },
+            "candidate": {
+              "firstWallNs": 467584,
+              "firstCpuNs": 474000,
+              "warmWallNsPerCall": 165795.0,
+              "warmCpuNsPerCall": 165050.0
+            }
+          },
+          "firstCallElapsedNs": {
+            "released": [
+              818958,
+              1049500,
+              505458,
+              790750,
+              841958,
+              291208,
+              816250,
+              789625,
+              806000
+            ],
+            "candidate": [
+              394208,
+              467584,
+              557834,
+              467750,
+              469667,
+              460958,
+              180542,
+              465084,
+              693083
+            ]
+          },
+          "firstCallCpuNs": {
+            "released": [
+              826000,
+              967000,
+              511000,
+              797000,
+              836000,
+              294000,
+              823000,
+              797000,
+              813000
+            ],
+            "candidate": [
+              400000,
+              474000,
+              545000,
+              475000,
+              476000,
+              468000,
+              183000,
+              472000,
+              500000
+            ]
+          }
+        },
+        "current-links": {
+          "medianNs": {
+            "released": {
+              "firstWallNs": 733167,
+              "firstCpuNs": 742000,
+              "warmWallNsPerCall": 297631.875,
+              "warmCpuNsPerCall": 289575.0
+            },
+            "candidate": {
+              "firstWallNs": 520125,
+              "firstCpuNs": 531000,
+              "warmWallNsPerCall": 157777.915,
+              "warmCpuNsPerCall": 155315.0
+            }
+          },
+          "firstCallElapsedNs": {
+            "released": [
+              707875,
+              754042,
+              773584,
+              317500,
+              691250,
+              863875,
+              754834,
+              703750,
+              733167
+            ],
+            "candidate": [
+              408583,
+              420417,
+              582167,
+              547041,
+              520125,
+              519708,
+              521875,
+              513083,
+              563834
+            ]
+          },
+          "firstCallCpuNs": {
+            "released": [
+              713000,
+              762000,
+              786000,
+              322000,
+              697000,
+              765000,
+              764000,
+              712000,
+              742000
+            ],
+            "candidate": [
+              415000,
+              427000,
+              592000,
+              555000,
+              531000,
+              528000,
+              531000,
+              521000,
+              574000
+            ]
+          }
+        }
+      }
+    },
+    "x86_64": {
+      "sources": {
+        "released": "1cc3baf9ec7230d49fcec45d4b6e39ebcdcda727fa315307a0dc6a4333bcf072",
+        "candidate": "a2146b3c1b9a6489bde07aff91b4881767a579b49d24be538d4218da1cf34e76"
+      },
+      "directoryStates": {
+        "missing-bin": {
+          "medianNs": {
+            "released": {
+              "firstWallNs": 1406292,
+              "firstCpuNs": 1431000,
+              "warmWallNsPerCall": 491421.67,
+              "warmCpuNsPerCall": 455765.0
+            },
+            "candidate": {
+              "firstWallNs": 890458,
+              "firstCpuNs": 913000,
+              "warmWallNsPerCall": 269937.92,
+              "warmCpuNsPerCall": 256140.0
+            }
+          },
+          "firstCallElapsedNs": {
+            "released": [
+              20664125,
+              712916,
+              895667,
+              1548792,
+              1377708,
+              2484459,
+              1071083,
+              1559042,
+              1406292
+            ],
+            "candidate": [
+              1124500,
+              490916,
+              599542,
+              1000125,
+              890458,
+              887500,
+              913541,
+              593958,
+              980500
+            ]
+          },
+          "firstCallCpuNs": {
+            "released": [
+              16394000,
+              728000,
+              906000,
+              1565000,
+              1400000,
+              1629000,
+              1016000,
+              1585000,
+              1431000
+            ],
+            "candidate": [
+              1147000,
+              504000,
+              615000,
+              1014000,
+              913000,
+              792000,
+              938000,
+              609000,
+              1003000
+            ]
+          }
+        },
+        "empty-bin": {
+          "medianNs": {
+            "released": {
+              "firstWallNs": 1372375,
+              "firstCpuNs": 1396000,
+              "warmWallNsPerCall": 463477.5,
+              "warmCpuNsPerCall": 452625.0
+            },
+            "candidate": {
+              "firstWallNs": 804334,
+              "firstCpuNs": 826000,
+              "warmWallNsPerCall": 249612.085,
+              "warmCpuNsPerCall": 247075.0
+            }
+          },
+          "firstCallElapsedNs": {
+            "released": [
+              1414084,
+              992500,
+              1402375,
+              1001375,
+              1327000,
+              1372375,
+              517792,
+              1555583,
+              1502875
+            ],
+            "candidate": [
+              613667,
+              834541,
+              852125,
+              1523583,
+              1037167,
+              466208,
+              419959,
+              800208,
+              804334
+            ]
+          },
+          "firstCallCpuNs": {
+            "released": [
+              1438000,
+              1004000,
+              1425000,
+              1012000,
+              1356000,
+              1396000,
+              526000,
+              1452000,
+              1530000
+            ],
+            "candidate": [
+              613000,
+              859000,
+              873000,
+              1062000,
+              1075000,
+              477000,
+              432000,
+              820000,
+              826000
+            ]
+          }
+        },
+        "current-links": {
+          "medianNs": {
+            "released": {
+              "firstWallNs": 1099209,
+              "firstCpuNs": 1121000,
+              "warmWallNsPerCall": 429341.46,
+              "warmCpuNsPerCall": 413565.0
+            },
+            "candidate": {
+              "firstWallNs": 805500,
+              "firstCpuNs": 825000,
+              "warmWallNsPerCall": 244442.08,
+              "warmCpuNsPerCall": 244465.0
+            }
+          },
+          "firstCallElapsedNs": {
+            "released": [
+              628000,
+              928334,
+              1217625,
+              1058709,
+              698833,
+              1824125,
+              1099209,
+              1119750,
+              1135083
+            ],
+            "candidate": [
+              875708,
+              842292,
+              529792,
+              792291,
+              805500,
+              830125,
+              766250,
+              544500,
+              875625
+            ]
+          },
+          "firstCallCpuNs": {
+            "released": [
+              640000,
+              751000,
+              1248000,
+              1067000,
+              695000,
+              1502000,
+              1121000,
+              1144000,
+              1159000
+            ],
+            "candidate": [
+              903000,
+              865000,
+              544000,
+              813000,
+              825000,
+              852000,
+              785000,
+              559000,
+              902000
+            ]
+          }
+        }
+      }
+    }
+  },
+  "scope": "The public and candidate CLIInstaller.repairExistingInstallation methods ran against explicit disposable absolute app and bin URLs. Each of nine pairs started separate host fixture processes in alternating executable order. Input JSON decoding and construction of the supplied app and bin file URLs precede the timer. The timed loop includes the product method, its internal path operations and result bookkeeping. Each call returned zero repairs for these directory states. Each process first timed one repair, then 200 repeated repairs. These measurements exclude macOS GUI startup, other launch work, and the default home or bundle argument lookup. x86_64 ran under Rosetta on Apple Silicon.",
+  "interpretation": "The candidate had a lower median first-call elapsed time for all three measured directory states on both host architectures. Keep the current Rust link repair and native Foundation operations. These local measurements do not establish the cause of the native Intel reopen delay.",
+  "launchObserver": {
+    "revision": "359015a32294f6ecccd9c388aecbb9efff550f46",
+    "formalDecision": "INCONCLUSIVE",
+    "recordedInFutureRuns": "The first observer reply retains the request start, end, visibility count and main-process cumulative CPU. The last reply with exactly zero visible notches retains its CPU count. The C observer reads process usage before querying the window list. A missing last-absent value indicates that no reply confirmed zero visible notches.",
+    "scriptedReplay": {
+      "twoPhaseMatchingTraces": 900,
+      "failureTraces": 9,
+      "failures": {
+        "exited": [
+          "RuntimeError",
+          "The isolated app exited before its window appeared"
+        ],
+        "read": [
+          "TimeoutError",
+          "Synthetic observation deadline"
+        ],
+        "late": [
+          "RuntimeError",
+          "The isolated app did not show a notch"
+        ]
+      },
+      "matchedLegacyFieldsAndAllClockObserverAndPollingCalls": true,
+      "scope": "Virtual deadlines and synthetic visibility with the structure of an actual #164 Intel observer record. No application or window was opened."
+    },
+    "independentPeerReceiptSha256": "d313a139a920234139f30d5e573e45f0f35432b3cd06384dd526ccdb25e99a61",
+    "nativeControl": "The compiled native observer returned three CPU and visibility replies about a background CLI with no window. The new GUI fields have yet to be exercised on a hosted release/candidate pair at this revision.",
+    "pythonReplayCost": {
+      "1": {
+        "pollsPerPhase": 1,
+        "pairedMedianCandidateMinusPreviousNsPerPoll": 375.0,
+        "twoPhasesJSONBytes": {
+          "previous": 844,
+          "candidate": 1070
+        },
+        "scope": "Headless scripted probes. Timed the Python launch and replay driver, real process CPU only. No sampling of visible windows; includes Python fixture overhead."
+      },
+      "25": {
+        "pollsPerPhase": 25,
+        "pairedMedianCandidateMinusPreviousNsPerPoll": 73.50000000000045,
+        "twoPhasesJSONBytes": {
+          "previous": 972,
+          "candidate": 1218
+        },
+        "scope": "Headless scripted probes. Timed the Python launch and replay driver, real process CPU only. No sampling of visible windows; includes Python fixture overhead."
+      },
+      "75": {
+        "pollsPerPhase": 75,
+        "pairedMedianCandidateMinusPreviousNsPerPoll": 160.38888888888846,
+        "twoPhasesJSONBytes": {
+          "previous": 968,
+          "candidate": 1214
+        },
+        "scope": "Headless scripted probes. Timed the Python launch and replay driver, real process CPU only. No sampling of visible windows; includes Python fixture overhead."
+      }
+    }
+  }
+}
