@@ -23,13 +23,17 @@ runs:
         # Identical package inputs share one immutable cache; builds still run after restoration.
         sources=(.gitattributes .gitmodules .cargo rust-toolchain rust-toolchain.toml
                  Package.swift Package.resolved Sources Rust Config Assets WidgetExtension
-                 Scripts/build_release.sh Scripts/build_widget.sh Scripts/rust_migration/apple.py)
+                 Scripts/build_release.sh Scripts/build_widget.sh Scripts/rust_migration/apple.py
+                 ':(exclude)Rust/windows-cli/src')
         case "$VARIANT" in
           release) ;;
           tests|rust-migration-tests) sources+=(Tests) ;;
           *) sources=(.) ;;
         esac
-        inputs=$(git ls-tree -rz HEAD -- "${sources[@]}" | shasum -a 256)
+        # Hash committed modes, paths and blobs. diff-tree supports the path exclusion above.
+        empty_tree=$(git hash-object -t tree /dev/null)
+        inputs=$(git diff-tree -r --raw -z --no-abbrev --no-renames --ignore-submodules=none \
+          "$empty_tree" HEAD -- "${sources[@]}" | shasum -a 256)
         # Include the caller's build options without invalidating on changes to unrelated jobs.
         recipe=$(ruby Scripts/ci_workflow_recipe.rb "$WORKFLOW_REF" "$GITHUB_JOB")
         echo "inputs=${inputs%% *}-$recipe" >> "$GITHUB_OUTPUT"
