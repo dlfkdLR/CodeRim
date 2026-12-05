@@ -438,7 +438,7 @@ internal static class Program
         }
         var visibleControl = TopLevelShellControl();
         Console.WriteLine(JsonSerializer.Serialize(new {commands, frames, iconPixels, records, closedByKeyboard=true,
-            disposed=menu.IsDisposed, iconClicks=3, hasTaskbar, shellRegistered=registered, shellRemoved=removed != 0 && !modifiedAfterDispose,
+            disposed=menu.IsDisposed, iconClicks=3, hasTaskbar, shellRegistered=registered, shellRemoved=registered && removed != 0 && !modifiedAfterDispose,
             shellResult, removed, modified, modifiedAfterDispose, unknownIdAccepted, control, visibleControl, environment, bridgeBefore, bridgeAfter, changeCount, createUs, createBytes, refreshUs, refreshBytes, priorGdi, afterGdi}));
     }
 }

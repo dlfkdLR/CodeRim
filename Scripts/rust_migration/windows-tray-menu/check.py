@@ -14,6 +14,25 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 
 
+def verify_shell_lifecycle(observation, attempt):
+    if observation["hasTaskbar"] is not True:
+        raise ValueError(f"{attempt}: the Windows taskbar was unavailable")
+    if observation["unknownIdAccepted"] is not False:
+        raise ValueError(f"{attempt}: Explorer accepted a change to an unregistered icon ID")
+    for name, control in (("hidden", observation["control"]), ("visible", observation["visibleControl"]["registration"])):
+        for operation in ("absentBefore", "added", "modified", "removed", "absentAfter"):
+            if control[operation] is not True:
+                raise ValueError(f"{attempt}: the {name} Win32 control failed at {operation}")
+    bounds, modified = observation["shellResult"], observation["modified"]
+    removed, modified_after = observation["removed"], observation["modifiedAfterDispose"]
+    if type(bounds) is not int or type(removed) is not int or type(modified) is not bool or type(modified_after) is not bool:
+        raise ValueError(f"{attempt}: incomplete Explorer registration measurements")
+    if observation["shellRegistered"] is not True or (bounds != 0 and not modified):
+        raise ValueError(f"{attempt}: Explorer did not confirm the app icon registration")
+    if observation["shellRemoved"] is not True or removed == 0 or modified_after:
+        raise ValueError(f"{attempt}: Explorer did not confirm the registered app icon was removed")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--reference-source", type=Path, required=True)
@@ -85,14 +104,9 @@ def main():
                         raise ValueError("Retained-history startup did not establish the expected bridge state")
             report["observationsSha256"] = hashlib.sha256(json.dumps(expected, sort_keys=True).encode()).hexdigest()
             report["medians"] = {s: {k: statistics.median(r[k] for r in rows) for k in rows[0]} for s, rows in samples.items()}
-            for rows in shell.values():
-                for observation in rows:
-                    for control in (observation["control"], observation["visibleControl"]["registration"]):
-                        if not control["absentBefore"] or not control["absentAfter"] or (control["added"] and not (control["modified"] and control["removed"])):
-                            raise ValueError("The independent Win32 notification icon did not complete its own lifecycle")
-            if any(r["unknownIdAccepted"] or (r["hasTaskbar"] and (not r["shellRegistered"] or not r["shellRemoved"]))
-                   for rows in shell.values() for r in rows):
-                raise ValueError("Explorer registration, unregistered control ID or removal failed. See shell control and session observations.")
+            for side, rows in shell.items():
+                for attempt, observation in enumerate(rows, 1):
+                    verify_shell_lifecycle(observation, f"{side} attempt {attempt}")
             report.update(completed=True, stage="complete")
     except Exception as error:
         report["error"] = str(error)
