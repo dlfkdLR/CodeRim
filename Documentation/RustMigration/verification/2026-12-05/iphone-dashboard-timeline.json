@@ -1,0 +1,279 @@
+{
+  "testedBaseline": "6b766950479afb36547eee7f6049d319efe2cedf",
+  "nativeChange": "8777a6df1b009b8fec447c36c14e89bdb652a493",
+  "publishedSource": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "decision": "Keep the existing one-minute freshness coalescing and give SwiftUI ownership of the per-tick label age calculation. Both app link configurations now use the native timeline. Keep the existing C ABI for prior callers and exercise it at the original test dates.",
+  "releaseLabelChecks": [
+    {
+      "arch": "arm64",
+      "result": {
+        "baselineHour": 3600,
+        "candidateHour": 60,
+        "candidateTicks": 87364,
+        "distinctLabels": 88,
+        "originalTicks": 1094688,
+        "schedules": 3024
+      },
+      "sha256": "084b87672f557e6aca03822ccd38daea6eabab937b86caebcbc7876528169ee5"
+    },
+    {
+      "arch": "x86_64",
+      "result": {
+        "baselineHour": 3600,
+        "candidateHour": 60,
+        "candidateTicks": 87364,
+        "distinctLabels": 88,
+        "originalTicks": 1094688,
+        "schedules": 3024
+      },
+      "sha256": "084b87672f557e6aca03822ccd38daea6eabab937b86caebcbc7876528169ee5"
+    }
+  ],
+  "exceptionalValues": {
+    "checkedPerArchitecture": 514432,
+    "scope": "Raw bucket comparison includes NaN, infinities and UInt64 saturation. The published text expression is exercised over its original valid Date fixtures."
+  },
+  "hourReplay": {
+    "method": "Release-optimized SwiftUI system timeline and native-equivalent string formatting on Apple Silicon and Rosetta. Each timed process traversed 32 one-hour schedules, with six measured processes after warmup per configuration and case. CPU covers iteration and formatting. Peak RSS includes the host process. No UI was drawn.",
+    "readings": {
+      "arm64": {
+        "old": {
+          "prior-source": {
+            "entries": 1952,
+            "distinctLabelTransitionsAcrossSchedules": 1952,
+            "medianProcessCPUMilliseconds": 3.544,
+            "medianPeakRSSBytes": 8880128
+          },
+          "prior-external": {
+            "entries": 115200,
+            "distinctLabelTransitionsAcrossSchedules": 1952,
+            "medianProcessCPUMilliseconds": 30.922,
+            "medianPeakRSSBytes": 9043968
+          },
+          "native": {
+            "entries": 1952,
+            "distinctLabelTransitionsAcrossSchedules": 1952,
+            "medianProcessCPUMilliseconds": 3.804,
+            "medianPeakRSSBytes": 8880128
+          }
+        },
+        "new": {
+          "prior-source": {
+            "entries": 3680,
+            "distinctLabelTransitionsAcrossSchedules": 3680,
+            "medianProcessCPUMilliseconds": 3.873,
+            "medianPeakRSSBytes": 8896512
+          },
+          "prior-external": {
+            "entries": 115200,
+            "distinctLabelTransitionsAcrossSchedules": 3680,
+            "medianProcessCPUMilliseconds": 30.606,
+            "medianPeakRSSBytes": 9043968
+          },
+          "native": {
+            "entries": 3680,
+            "distinctLabelTransitionsAcrossSchedules": 3680,
+            "medianProcessCPUMilliseconds": 3.562,
+            "medianPeakRSSBytes": 8896512
+          }
+        },
+        "future": {
+          "prior-source": {
+            "entries": 3680,
+            "distinctLabelTransitionsAcrossSchedules": 3584,
+            "medianProcessCPUMilliseconds": 4.089,
+            "medianPeakRSSBytes": 8896512
+          },
+          "prior-external": {
+            "entries": 115200,
+            "distinctLabelTransitionsAcrossSchedules": 3584,
+            "medianProcessCPUMilliseconds": 29.74,
+            "medianPeakRSSBytes": 9043968
+          },
+          "native": {
+            "entries": 3680,
+            "distinctLabelTransitionsAcrossSchedules": 3584,
+            "medianProcessCPUMilliseconds": 3.677,
+            "medianPeakRSSBytes": 8896512
+          }
+        },
+        "none": {
+          "prior-source": {
+            "entries": 32,
+            "distinctLabelTransitionsAcrossSchedules": 32,
+            "medianProcessCPUMilliseconds": 0.023,
+            "medianPeakRSSBytes": 8814592
+          },
+          "prior-external": {
+            "entries": 115200,
+            "distinctLabelTransitionsAcrossSchedules": 32,
+            "medianProcessCPUMilliseconds": 3.417,
+            "medianPeakRSSBytes": 9043968
+          },
+          "native": {
+            "entries": 32,
+            "distinctLabelTransitionsAcrossSchedules": 32,
+            "medianProcessCPUMilliseconds": 0.04,
+            "medianPeakRSSBytes": 8781824
+          }
+        }
+      },
+      "x86_64": {
+        "old": {
+          "prior-source": {
+            "entries": 1952,
+            "distinctLabelTransitionsAcrossSchedules": 1952,
+            "medianProcessCPUMilliseconds": 12.954,
+            "medianPeakRSSBytes": 4358144
+          },
+          "prior-external": {
+            "entries": 115200,
+            "distinctLabelTransitionsAcrossSchedules": 1952,
+            "medianProcessCPUMilliseconds": 75.224,
+            "medianPeakRSSBytes": 4919296
+          },
+          "native": {
+            "entries": 1952,
+            "distinctLabelTransitionsAcrossSchedules": 1952,
+            "medianProcessCPUMilliseconds": 13.511,
+            "medianPeakRSSBytes": 4339712
+          }
+        },
+        "new": {
+          "prior-source": {
+            "entries": 3680,
+            "distinctLabelTransitionsAcrossSchedules": 3680,
+            "medianProcessCPUMilliseconds": 12.909,
+            "medianPeakRSSBytes": 4362240
+          },
+          "prior-external": {
+            "entries": 115200,
+            "distinctLabelTransitionsAcrossSchedules": 3680,
+            "medianProcessCPUMilliseconds": 73.499,
+            "medianPeakRSSBytes": 4917248
+          },
+          "native": {
+            "entries": 3680,
+            "distinctLabelTransitionsAcrossSchedules": 3680,
+            "medianProcessCPUMilliseconds": 13.383,
+            "medianPeakRSSBytes": 4354048
+          }
+        },
+        "future": {
+          "prior-source": {
+            "entries": 3680,
+            "distinctLabelTransitionsAcrossSchedules": 3584,
+            "medianProcessCPUMilliseconds": 13.774,
+            "medianPeakRSSBytes": 4366336
+          },
+          "prior-external": {
+            "entries": 115200,
+            "distinctLabelTransitionsAcrossSchedules": 3584,
+            "medianProcessCPUMilliseconds": 63.46,
+            "medianPeakRSSBytes": 4917248
+          },
+          "native": {
+            "entries": 3680,
+            "distinctLabelTransitionsAcrossSchedules": 3584,
+            "medianProcessCPUMilliseconds": 12.241,
+            "medianPeakRSSBytes": 4352000
+          }
+        },
+        "none": {
+          "prior-source": {
+            "entries": 32,
+            "distinctLabelTransitionsAcrossSchedules": 32,
+            "medianProcessCPUMilliseconds": 0.153,
+            "medianPeakRSSBytes": 4345856
+          },
+          "prior-external": {
+            "entries": 115200,
+            "distinctLabelTransitionsAcrossSchedules": 32,
+            "medianProcessCPUMilliseconds": 11.779,
+            "medianPeakRSSBytes": 4843520
+          },
+          "native": {
+            "entries": 32,
+            "distinctLabelTransitionsAcrossSchedules": 32,
+            "medianProcessCPUMilliseconds": 0.134,
+            "medianPeakRSSBytes": 4327424
+          }
+        }
+      }
+    },
+    "interpretation": "The older external archive configuration now emits the same dates as a source build, reducing unchanged label work. CPU differences against the previous source build varied by configuration and scenario. The local experiment does not measure phone energy or whole-app foreground CPU."
+  },
+  "releaseBuilds": {
+    "deviceSource": {
+      "appExecutableBytes": [
+        3016832,
+        3016672
+      ],
+      "bundleRegularFileBytes": [
+        4399580,
+        4399420
+      ],
+      "activityExecutableBytes": [
+        1312920,
+        1312920
+      ],
+      "sameActivityExecutableHash": true,
+      "clockSymbolLinked": [
+        true,
+        false
+      ]
+    },
+    "deviceLegacyArchive": {
+      "appExecutableBytes": [
+        2924048,
+        2934392
+      ],
+      "bundleRegularFileBytes": [
+        4265140,
+        4275484
+      ],
+      "activityExecutableBytes": [
+        1271264,
+        1271264
+      ],
+      "sameActivityExecutableHash": true,
+      "clockSymbolLinked": [
+        false,
+        false
+      ]
+    },
+    "simulatorSource": {
+      "appExecutableBytes": [
+        3666208,
+        3666448
+      ],
+      "bundleRegularFileBytes": [
+        9348108,
+        9348352
+      ],
+      "activityExecutableBytes": [
+        1673904,
+        1673904
+      ],
+      "sameActivityExecutableHash": false,
+      "clockSymbolLinked": [
+        true,
+        true
+      ],
+      "builtTestBundles": [
+        "CodeRimMobileTests.xctest",
+        "CodeRimMobileUITests.xctest"
+      ],
+      "candidateDirectClockCalls": 0,
+      "comparisonScope": "The testable simulator binaries retain more exports. Source and candidate were rebuilt in separate temporary build directories. The two device variants were compared within a shared build directory per link configuration."
+    }
+  },
+  "buildScope": "Unsigned arm64 iOS Release builds and generic arm64 Simulator build-for-testing. Products were built on the current Mac. Xcode ad-hoc signed the simulator test products. No physical iPhone, distribution signing or release distribution was exercised.",
+  "candidateSourceSHA256": "6c32d32119736fc4b88f5fd8118a287993edd18265964c0f0b73ce73fd75a483",
+  "evidenceSHA256": {
+    "localHourReplay": "01d58d314661a87764d8aff5469adcaaa9d362c1f64ebba109526e7315a8ee5b",
+    "packageComparison": "af26e5cddf5732c8e14285e78ac6ca6b7a2aefeef2711bd7d827614bf753c7c7",
+    "nativeComparison": "b0d93df7dd97c52aa5726d4e56a44d8b176c36af6d2425b142db7a5da30c83f2",
+    "independentABIReview": "64650e89e979ec7fbb5a10de84a89209553ec85db4d16f7e24c089c12f434fac"
+  }
+}
