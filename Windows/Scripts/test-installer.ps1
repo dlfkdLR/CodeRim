@@ -18,6 +18,8 @@ $lifecycleComplete=$false
 function Invoke-Msi([string[]]$Arguments,[bool]$Success=$true) {
     $script:logIndex++
     $log=Join-Path $repo "Artifacts/windows-msi-$Architecture-$script:logIndex.log"
+    # A refusal must be supported by the log written by this invocation.
+    if (Test-Path -LiteralPath $log) { Remove-Item -LiteralPath $log -ErrorAction Stop }
     $process=Start-Process $msi -ArgumentList ($Arguments+@('/qn','/norestart','REBOOT=ReallySuppress',('/l*v "'+$log+'"'))) -PassThru
     if (-not $process.WaitForExit(180000)) { throw 'MSI is still running; no rollback or app restart is assumed.' }
     if ($Success -and $process.ExitCode -ne 0) { throw "MSI failed with $($process.ExitCode). See $log" }
@@ -58,6 +60,26 @@ function Require-OriginalUnrelatedPath {
     $remaining=@([string]([Environment]::GetEnvironmentVariable('Path','User')) -split ';' | Where-Object { $_.TrimEnd('\') -ine (Join-Path $app 'bin') }) -join ';'
     if($remaining.TrimEnd(';') -cne $originalPath.TrimEnd(';')){throw 'MSI changed unrelated PATH entries.'}
 }
+function Assert-MsiLaunchRejection([int]$ExitCode, [string]$Property, [string]$Message) {
+    $lines = Get-Content -LiteralPath (Join-Path $repo "Artifacts/windows-msi-$Architecture-$script:logIndex.log")
+    $propertyRecord = '^Property\(S\): ' + [regex]::Escape($Property) + ' = \S'
+    if ($ExitCode -ne 1603 -or -not ($lines -cmatch $propertyRecord)) {
+        throw "MSI did not confirm the expected $Property rejection (exit $ExitCode)."
+    }
+    $inLaunchConditions = $false
+    foreach ($line in $lines) {
+        if ($line.StartsWith('Action start ')) {
+            $inLaunchConditions = $line.EndsWith(': LaunchConditions.')
+            $reported = $null
+        } elseif ($inLaunchConditions -and $line.StartsWith('Action ended ')) {
+            if ($line.EndsWith(': LaunchConditions. Return value 3.') -and $reported -ceq $Message) { return }
+            $inLaunchConditions = $false
+        } elseif ($inLaunchConditions -and $line -cmatch '^MSI \(s\) \([^)]+\) \[[^\]]+\]: Product: CodeRim -- (.+)$') {
+            $reported = $Matches[1]
+        }
+    }
+    throw "MSI did not report the expected reason while evaluating $Property."
+}
 function Require-InjectedRollback {
     $rollbackLog=Get-Content (Join-Path $repo "Artifacts/windows-msi-$Architecture-$script:logIndex.log") -Raw
     foreach($required in @('Intentional QA rollback fixture','Action start [^\r\n]*: QaFail\.','Action ended [^\r\n]*: InstallExecute\. Return value 1\.','Action start [^\r\n]*: InstallFiles\.','Action start [^\r\n]*: RemoveExistingProducts\.','ScriptType=2','Executing op: FileCopy\(SourceName=[^\r\n]*\.rbf')) {
@@ -77,9 +99,14 @@ function Build-Fixture([string]$Version,[string]$Publish,[string]$Template,[stri
 try {
     if (Test-Path (Join-Path $app 'CodeRim.exe')) { throw 'CI must start without an existing application.' }
     New-Item -ItemType Directory -Force $app | Out-Null
-    $legacyMarker=Join-Path $app '.coderim-install.json';[IO.File]::WriteAllText($legacyMarker,'legacy signed installation sentinel')
-    [void](Invoke-Msi @('/i',('"'+$Installer+'"'),'LAUNCHAPP=0') $false)
-    if(Test-Path (Join-Path $app 'CodeRim.exe')){throw 'Legacy signed installation was overwritten'}
+    $legacyMarker=Join-Path $app '.coderim-install.json'
+    [IO.File]::WriteAllText($legacyMarker, 'legacy signed installation sentinel')
+    $legacyHash=(Get-FileHash -LiteralPath $legacyMarker -Algorithm SHA256).Hash
+    $refused = Invoke-Msi @('/i',('"'+$Installer+'"'),'LAUNCHAPP=0') $false
+    Assert-MsiLaunchRejection $refused 'LEGACY_SIGNED_INSTALL' 'This folder contains a legacy signed CodeRim installation. Use its signed update channel or remove only that application before installing this MSI. Your account data is separate.'
+    if ((Test-Path (Join-Path $app 'CodeRim.exe')) -or (Get-FileHash -LiteralPath $legacyMarker -Algorithm SHA256).Hash -cne $legacyHash) {
+        throw 'Legacy signed installation was overwritten'
+    }
     [IO.File]::Delete($legacyMarker);$results.Add('signed-legacy-installation-rejected-before-write')
     $oldZip=Join-Path $qa 'previous.zip'
     Invoke-WebRequest "https://github.com/dlfkdLR/CodeRim/releases/download/v2.1.8/CodeRim-Windows-2.1.8-$Architecture.zip" -OutFile $oldZip
@@ -120,7 +147,8 @@ try {
         $results.Add('installed-rust-cli-and-owned-compatibility-host')
     }
     $results.Add('upgrade-current-version')
-    [void](Invoke-Msi @('/i',('"'+$oldMsi+'"'),'LAUNCHAPP=0') $false)
+    $refused = Invoke-Msi @('/i',('"'+$oldMsi+'"'),'LAUNCHAPP=0') $false
+    Assert-MsiLaunchRejection $refused 'WIX_DOWNGRADE_DETECTED' 'A newer CodeRim version is already installed.'
     Compare-State $after (Product-State);$results.Add('downgrade-refused-without-changes')
     $capture=Join-Path $repo 'Artifacts/installed/windows-installed-dashboard.png'
     if ($WindowCaptureProbe) {

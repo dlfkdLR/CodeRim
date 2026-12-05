@@ -120,9 +120,7 @@ function Test-PublicMsiTransition {
         $phases.Add('upgraded-candidate-loaded-preserved-profile')
 
         $refused = Invoke-Msi @('/i', ('"'+$stableMsi+'"'), 'LAUNCHAPP=0') $false
-        $downgradeLog = Get-Content (Join-Path $repo "Artifacts/windows-msi-$Architecture-$script:logIndex.log") -Raw
-        if ($refused -ne 1603 -or $downgradeLog -notmatch 'A newer CodeRim version is already installed\.' -or
-            $downgradeLog -notmatch 'WIX_DOWNGRADE_DETECTED') { throw 'Published MSI failed without confirming the downgrade guard.' }
+        Assert-MsiLaunchRejection $refused 'WIX_DOWNGRADE_DETECTED' 'A newer CodeRim version is already installed.'
         Compare-State $candidate (Product-State)
         if ((Read-InstalledTokens) -cne $expected) { throw 'Refused downgrade changed CLI output.' }
         $phases.Add('direct-downgrade-refused-with-data-intact')
