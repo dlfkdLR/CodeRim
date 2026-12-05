@@ -1,0 +1,335 @@
+{
+  "sourceReconciliation": {
+    "previousRecord": "windows-cli-snapshot-input.json",
+    "previousRevision": "14d1b2911d1f368573b167597cf1ac57d5545eba",
+    "reviewedRevision": "c80a40eaadba497a7c5f5a1f32cc84cc7871e805",
+    "previousManifestSHA256": "5345ea1605eba569de5c3130261e9e058e0250242ac996f52affe1607df4616b",
+    "currentManifestSHA256": "6b8bf5eb8fb1272993261bfa465c5adb9f68daebaaaef6c91c155f5814cfc51b",
+    "productionSources": 204,
+    "unchangedGitBlobs": 203,
+    "changed": {
+      "Rust/windows-cli/src/projection.rs": {
+        "before": "eb3be85701e1080efd663b01d2014ee53205cba9",
+        "after": "05816799703a22eb424b0b99c93aee3d2cea8f1d"
+      }
+    }
+  },
+  "operation": "Validate each supplied local usage period (up to four) for every provider that has local usage. For visible usage or token output, construct only the requested period. Keep the Windows typed compatibility path for unsupported snapshots.",
+  "localHosts": {
+    "workloads": {
+      "one": {
+        "bytes": 960,
+        "providers": 1,
+        "enabled": 1
+      },
+      "five": {
+        "bytes": 4532,
+        "providers": 5,
+        "enabled": 5
+      },
+      "sparse": {
+        "bytes": 63349,
+        "providers": 70,
+        "enabled": 2
+      },
+      "all": {
+        "bytes": 63281,
+        "providers": 70,
+        "enabled": 70
+      }
+    },
+    "method": "Private synthetic snapshots through complete Rust CLI processes on Apple Silicon and Rosetta. Twenty-four pairs per workload and architecture with alternating executable order. Allocation counters came from separate instrumented executables on Apple Silicon.",
+    "medianFields": [
+      "wallMilliseconds",
+      "cpuMilliseconds",
+      "maxRSSBytes"
+    ],
+    "medians": {
+      "arm64": {
+        "one-usage": {
+          "source": [
+            6.661,
+            4.497,
+            1966080.0
+          ],
+          "proposal": [
+            6.831,
+            4.536,
+            1949696.0
+          ]
+        },
+        "five-provider-tokens": {
+          "source": [
+            6.905,
+            4.639,
+            1998848.0
+          ],
+          "proposal": [
+            7.186,
+            4.986,
+            1982464.0
+          ]
+        },
+        "five-provider-limits": {
+          "source": [
+            6.853,
+            4.593,
+            1998848.0
+          ],
+          "proposal": [
+            6.567,
+            4.28,
+            1982464.0
+          ]
+        },
+        "sparse-usage": {
+          "source": [
+            7.642,
+            5.293,
+            2441216.0
+          ],
+          "proposal": [
+            7.017,
+            4.813,
+            2392064.0
+          ]
+        },
+        "all-tokens-filtered": {
+          "source": [
+            7.217,
+            5.005,
+            2392064.0
+          ],
+          "proposal": [
+            6.89,
+            4.797,
+            2351104.0
+          ]
+        },
+        "all-limits": {
+          "source": [
+            8.012,
+            5.672,
+            2834432.0
+          ],
+          "proposal": [
+            7.563,
+            5.399,
+            2801664.0
+          ]
+        }
+      },
+      "x86_64": {
+        "five-provider-tokens": {
+          "source": [
+            30.658,
+            23.232,
+            3659776.0
+          ],
+          "proposal": [
+            28.422,
+            22.347,
+            3674112.0
+          ]
+        },
+        "all-limits": {
+          "source": [
+            33.609,
+            25.715,
+            4339712.0
+          ],
+          "proposal": [
+            31.605,
+            24.946,
+            4349952.0
+          ]
+        },
+        "sparse-usage": {
+          "source": [
+            31.418,
+            24.222,
+            4042752.0
+          ],
+          "proposal": [
+            30.931,
+            23.636,
+            4046848.0
+          ]
+        },
+        "all-tokens-filtered": {
+          "source": [
+            32.223,
+            24.763,
+            3997696.0
+          ],
+          "proposal": [
+            30.652,
+            24.638,
+            4001792.0
+          ]
+        },
+        "five-provider-limits": {
+          "source": [
+            31.821,
+            23.581,
+            3719168.0
+          ],
+          "proposal": [
+            31.053,
+            23.039,
+            3706880.0
+          ]
+        },
+        "one-usage": {
+          "source": [
+            30.981,
+            23.256,
+            3694592.0
+          ],
+          "proposal": [
+            29.997,
+            23.235,
+            3688448.0
+          ]
+        }
+      }
+    },
+    "heap": {
+      "one-usage": {
+        "source": {
+          "alloc": 75,
+          "realloc": 12,
+          "peakLiveBytes": 13490,
+          "allocatedBytes": 19000
+        },
+        "proposal": {
+          "alloc": 72,
+          "realloc": 12,
+          "peakLiveBytes": 13490,
+          "allocatedBytes": 17658
+        }
+      },
+      "five-provider-tokens": {
+        "source": {
+          "alloc": 189,
+          "realloc": 41,
+          "peakLiveBytes": 38686,
+          "allocatedBytes": 57233
+        },
+        "proposal": {
+          "alloc": 174,
+          "realloc": 41,
+          "peakLiveBytes": 38686,
+          "allocatedBytes": 50515
+        }
+      },
+      "five-provider-limits": {
+        "source": {
+          "alloc": 191,
+          "realloc": 41,
+          "peakLiveBytes": 30489,
+          "allocatedBytes": 54690
+        },
+        "proposal": {
+          "alloc": 141,
+          "realloc": 31,
+          "peakLiveBytes": 30489,
+          "allocatedBytes": 39212
+        }
+      },
+      "sparse-usage": {
+        "source": {
+          "alloc": 2026,
+          "realloc": 502,
+          "peakLiveBytes": 339576,
+          "allocatedBytes": 645613
+        },
+        "proposal": {
+          "alloc": 1340,
+          "realloc": 366,
+          "peakLiveBytes": 339576,
+          "allocatedBytes": 432399
+        }
+      },
+      "all-tokens-filtered": {
+        "source": {
+          "alloc": 2004,
+          "realloc": 498,
+          "peakLiveBytes": 330681,
+          "allocatedBytes": 634012
+        },
+        "proposal": {
+          "alloc": 1311,
+          "realloc": 360,
+          "peakLiveBytes": 330522,
+          "allocatedBytes": 419046
+        }
+      },
+      "all-limits": {
+        "source": {
+          "alloc": 2978,
+          "realloc": 575,
+          "peakLiveBytes": 628177,
+          "allocatedBytes": 1096632
+        },
+        "proposal": {
+          "alloc": 2278,
+          "realloc": 435,
+          "peakLiveBytes": 628177,
+          "allocatedBytes": 879914
+        }
+      }
+    }
+  },
+  "checks": {
+    "priorVersusCandidate": {
+      "hosts": [
+        "Apple Silicon",
+        "Rosetta x86_64"
+      ],
+      "processPairs": 456,
+      "cliProcessExecutions": 912,
+      "casesPerHost": 228
+    },
+    "sourceBuiltManagedReference": {
+      "host": "Apple Silicon",
+      "standaloneCases": 152,
+      "completeCLIComparisonsWithHostAvailable": 136
+    },
+    "windowsMSVCCompileTargets": [
+      "x86_64-pc-windows-msvc",
+      "aarch64-pc-windows-msvc"
+    ]
+  },
+  "hostedPreviousRevision": {
+    "source": "18e857de118736a00df363404fe625d71240dadf",
+    "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47490051480",
+    "installers": {
+      "arm64": {
+        "artifactId": 15920423013,
+        "artifactDigest": "sha256:be02370509e1a6e4492f9e9f04c428a69875c210b07897c3661fbff02fbeda97",
+        "matchingInputs": 21,
+        "freshProcessesPerInputAndBuild": 7,
+        "writerMedianMilliseconds": {
+          "published": 193.3938,
+          "candidate": 13.3424
+        }
+      },
+      "x64": {
+        "artifactId": 15920537778,
+        "artifactDigest": "sha256:80fe293343c92cc52a356a2f1e60acd502dc79e4ca364835a27d6447633044b2",
+        "matchingInputs": 21,
+        "freshProcessesPerInputAndBuild": 7,
+        "writerMedianMilliseconds": {
+          "published": 200.7386,
+          "candidate": 11.5967
+        }
+      }
+    }
+  },
+  "limits": [
+    "Native Windows install and timing for the new local-period implementation remain unverified.",
+    "Apple Silicon median CPU increased in one-provider usage and five-provider tokens. Peak live heap was equal in five workloads and changed by 159 bytes in one.",
+    "The local samples do not measure device energy."
+  ]
+}

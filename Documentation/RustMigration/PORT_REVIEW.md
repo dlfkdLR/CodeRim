@@ -14,6 +14,8 @@ The Windows CLI and ActivityKit review reconciles all 204 registered production 
 
 At `14d1b291`, five Windows CLI files changed since `2277f573`. The other 199 registered files retained their Git blobs. The preceding build completed the installed CLI checks on Windows x64 and ARM64. [Reviewed sources and installed results](verification/2026-12-05/windows-cli-snapshot-input.json)
 
+At `c80a40ea`, the Windows CLI validates all local token totals and builds the output object for the requested period on visible providers. The other 203 registered production files retain their prior Git blobs. In an Apple Silicon process reading 70 enabled providers and displaying one, cumulative heap allocation fell from 634,012 to 419,046 bytes. Two short workloads used more median CPU on this host. Windows x64 and ARM64 installer results cover the preceding Windows CLI implementation. [Local period measurements and source inventory](verification/2026-12-05/windows-cli-local-periods.json)
+
 ## Decisions by user operation
 
 | Operation | Implementation and evidence | Decision |
