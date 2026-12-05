@@ -222,7 +222,7 @@ def compare_usage(work, archive, parallel=False):
         independent = (
             "notch-viewport", "pricing-contract", "cost-display", "claude-parser-contract", "line-breaks-contract",
             "quota-window", "threshold-contract", "analytics-calendar", "log-timestamp",
-            "copilot-quota", "ollama-quota", "activity-fields",
+            "copilot-quota", "ollama-quota", "activity-fields", "provider-order", "provider-refresh-order",
         )
     run_fixtures(suites, compare, independent)
 
