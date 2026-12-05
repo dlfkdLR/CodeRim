@@ -13,7 +13,7 @@ xcodebuild -project iOS/CodeRimMobile.xcodeproj -scheme CodeRimMobile \
   -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
 ```
 
-The app uses Rust to reconcile incoming snapshots with displayed Live Activities, decide when to follow tasks and retry push registration, and encode the ActivityKit token. Swift keeps the native UI, ActivityKit calls, Keychain access and HTTP requests. Signing the app for a physical iPhone requires the existing provisioning setup.
+The app uses Rust to reconcile incoming snapshots with displayed Live Activities, decide when to follow tasks, and encode the ActivityKit token. The app retries ActivityKit registrations in Swift alongside its HTTP requests and Task cancellation. Swift keeps the native UI, ActivityKit calls, Keychain access and HTTP requests. Signing the app for a physical iPhone requires the existing provisioning setup.
 
 To supply a prebuilt archive, build the shared Rust bridge from the repository root for iOS 17.2. The two simulator archives below cover Apple Silicon and Intel simulator builds.
 

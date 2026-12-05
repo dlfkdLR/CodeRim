@@ -88,6 +88,7 @@ cr_mobile_refresh_plan cr_mobile_refresh_header(cr_mobile_version incoming, cr_m
                                                 bool previous_push, bool next_push);
 uint8_t cr_mobile_reconcile_snapshot(cr_mobile_version incoming, const cr_mobile_version *versions,
                                      size_t count, bool may_retry);
+/* Full Cargo archive compatibility. The Xcode app retries its ActivityKit registrations in Swift. */
 enum { CR_REG_BEGIN, CR_REG_WAKE, CR_REG_SUCCESS, CR_REG_ERROR };
 enum { CR_REG_FINISH, CR_REG_SLEEP, CR_REG_SEND, CR_REG_ADVANCE };
 enum { CR_REG_QUIET, CR_REG_LIVE, CR_REG_FOREGROUND, CR_REG_RETRYING, CR_REG_EXHAUSTED };

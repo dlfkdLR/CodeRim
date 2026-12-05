@@ -1,5 +1,4 @@
-//! Numeric control of the two ActivityKit registration channels. Swift retains
-//! native cancellation, token ownership, HTTP requests and user-facing strings.
+//! Retry-step ABI retained for existing full Cargo archive callers.
 const STARTER: [u8; 4] = [0, 5, 30, 120];
 const ACTIVITY: [u8; 6] = [0, 2, 5, 15, 30, 60];
 const FINISH: u8 = 0;

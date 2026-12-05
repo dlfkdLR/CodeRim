@@ -78,6 +78,8 @@ mod log_timestamp;
 mod macos_updater;
 #[cfg(any(target_os = "ios", target_os = "macos", test))]
 mod mobile;
+#[cfg(any(target_os = "ios", target_os = "macos", test))]
+mod mobile_registration;
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
 mod mobile_report;
 mod mobile_session_order;

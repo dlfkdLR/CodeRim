@@ -35,9 +35,9 @@ def main():
             methods = methods.replace("Activity<CodeRimActivityAttributes>", "FixtureActivity")
             methods = methods.replace("Task.sleep(for: .seconds(delay))", "FixtureClock.sleep(delay)")
             policy = ""
-            if name == "rust":
+            if name != "release":
                 start = source.index("@MainActor\nenum MobilePushRegistration")
-                end = source.index("\n#endif",start)
+                end = source.index("\n}", start) + 2
                 policy = source[start:end].replace("Task.sleep(for: .seconds($0))", "FixtureClock.sleep($0)")
             swift = root/(name+".swift")
             swift.write_text((HERE/"fixture.swift").read_text().replace("/* product methods */",methods).replace("/* policy */",policy))
