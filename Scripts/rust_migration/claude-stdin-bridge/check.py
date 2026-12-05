@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Compare the installed status-line helpers on synthetic stdin and private files."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 import math
 from pathlib import Path
@@ -102,7 +103,7 @@ def main():
     ap.add_argument("--arch", choices=["arm64", "x86_64"])
     a = ap.parse_args()
     # Foundation spells its temporary application support path using /tmp.
-    with tempfile.TemporaryDirectory(dir="/tmp", prefix="coderim-claude-status-") as folder:
+    with tempfile.TemporaryDirectory(dir="/tmp", prefix="coderim-claude-status-") as folder, ThreadPoolExecutor(max_workers=2) as pool:
         root = Path(folder)
         modes = []
         for i, source in enumerate((a.reference, a.candidate)):
@@ -115,9 +116,15 @@ def main():
             good = execution(binary, home, PATH, quota(window("32")).encode(), a.arch)
             assert good == (0, b"5h 68% left\n", b"", True,
                             b'{"fetchedAt":CLOCK,"fiveHour":{"usedPercentage":32}}'), good
+        def compare(location, data, arguments=None):
+            # The two helpers have separate homes. Finish both before advancing the fixture state.
+            checks = [pool.submit(execution, binary, home, location, data, a.arch, arguments)
+                      for binary, home in modes]
+            return [check.result() for check in checks]
+
         fixtures = documents()
         for index, data in enumerate(fixtures):
-            observed = [execution(binary, home, PATH, data, a.arch) for binary, home in modes]
+            observed = compare(PATH, data)
             assert observed[0] == observed[1], (index, data[:160], observed)
         valid = quota(window("22")).encode()
         for label, location, args in [
@@ -127,7 +134,7 @@ def main():
                 ("argument count", PATH, []), ("bad argument", PATH, ["--wrong", "/"]),
                 ("relative", PATH, ["--output", PATH]),
                 ("normalized", PATH, ["--output", str(PATH.parent) + "/../Claude/ClaudeLimits.json"])]:
-            observed = [execution(binary, home, location, valid, a.arch, args) for binary, home in modes]
+            observed = compare(location, valid, args)
             assert observed[0] == observed[1], (label, observed)
     print(f"{len(fixtures)} stdin documents and 7 output location/argument scenarios matched.")
 
