@@ -104,28 +104,36 @@ public enum CompanionSnapshotFile {
             throw SnapshotError.invalidFile
         }
 
-        // Reserve one extra byte so a growing file cannot exceed the limit while being read.
-        var data = Data(count: Int(info.st_size) + 1)
+        func readBytes(into destination: UnsafeMutableRawPointer, count: Int) throws -> Int {
+            var bytes: Int
+            repeat {
+                bytes = Darwin.read(descriptor, destination, count)
+            } while bytes < 0 && errno == EINTR
+            guard bytes >= 0 else { throw readError(errno) }
+            return bytes
+        }
+
+        var data = Data(count: Int(info.st_size))
         var used = 0
         while true {
-            let n = try data.withUnsafeMutableBytes { buffer in
-                let destination = buffer.baseAddress!.advanced(by: used)
-                var count: Int
-                repeat {
-                    count = Darwin.read(descriptor, destination, buffer.count - used)
-                } while count < 0 && errno == EINTR
-                if count < 0 { throw readError(errno) }
-                return count
+            if used == data.count {
+                // An unchanged file ends here. Keep its exact-sized Data in the widget cache.
+                var extra: UInt8 = 0
+                if try readBytes(into: &extra, count: 1) == 0 { return data }
+                guard used < limit else { throw SnapshotError.invalidFile }
+                data.count = min(limit, used + 65_536)
+                data[used] = extra
+                used += 1
+            } else {
+                let count = try data.withUnsafeMutableBytes { buffer in
+                    try readBytes(into: buffer.baseAddress!.advanced(by: used), count: buffer.count - used)
+                }
+                if count == 0 {
+                    // A changing file can leave unused capacity. Cache only the received bytes.
+                    return data.withUnsafeBytes { Data($0.prefix(used)) }
+                }
+                used += count
             }
-            if n == 0 {
-                // An in-place writer may have changed the size. Cache just the bytes actually read.
-                if data.count - used > 1 { return data.withUnsafeBytes { Data($0.prefix(used)) } }
-                data.count = used
-                return data
-            }
-            used += n
-            guard used <= limit else { throw SnapshotError.invalidFile }
-            if used == data.count { data.count = min(limit + 1, used + 65_536) }
         }
     }
 
