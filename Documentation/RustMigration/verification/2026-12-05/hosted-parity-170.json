@@ -1,0 +1,175 @@
+{
+  "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47493305851",
+  "head": "843606e6bc3c6683f7df5324fe1c81f4eb3cfda7",
+  "attempt": 1,
+  "conclusion": "failure",
+  "outcomes": {
+    "success": 23,
+    "failure": 10
+  },
+  "failed": {
+    "mobile-contracts": [
+      "Verify iPhone wire, lifecycle and dashboard compatibility"
+    ],
+    "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+      "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+    ],
+    "macos-storage-menu (macos-26, arm64)": [
+      "Compare native status menu actions and rendering"
+    ],
+    "windows-package (windows-11-arm, arm64, aarch64-pc-windows-msvc)": [],
+    "iphone-provider-search": [
+      "Compare actual provider selection and search on the same iPhone Simulator",
+      "Preserve the four-run comparison when the complete iPhone check fails"
+    ],
+    "macos-menu-replay": [
+      "Replay the signed menu probes in opposite order on a fresh Mac"
+    ],
+    "macos-settings-window-x86_64": [
+      "Compare the published and packaged Settings windows on the runner desktop"
+    ],
+    "macos-15-intel-desktop": [
+      "Compare the published and packaged Settings windows"
+    ],
+    "macos-bundle-x86_64": [
+      "Observe the production update restart callback and bounded AppKit veto"
+    ],
+    "iphone-provider-frames": [
+      "Require exact provider frames across builds and their repeats"
+    ]
+  },
+  "durationSeconds": 3239.0,
+  "ordinaryCI": {
+    "head": "843606e6bc3c6683f7df5324fe1c81f4eb3cfda7",
+    "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/47493367468",
+    "conclusion": "success",
+    "jobs": {
+      "success": 6
+    }
+  },
+  "macApp": {
+    "method": "First observed visible notch, five launches per role and profile. Idle CPU and footprint are medians from three 90-second paired runs. Energy counter deltas were zero on both hosted machines.",
+    "architectures": {
+      "arm64": {
+        "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47493305851/job/145597812124",
+        "artifact": 15923252055,
+        "digest": "sha256:4c94208038279bdc5987db62e5cbbf8733750fbef745b8ce9a95d20ffac1420d",
+        "idle": {
+          "reference": {
+            "cpu_percent": 1.3296802693759386,
+            "footprint_bytes": 20645952,
+            "energy_nj": 0
+          },
+          "candidate": {
+            "cpu_percent": 0.3017436311248641,
+            "footprint_bytes": 19433472,
+            "energy_nj": 0
+          }
+        },
+        "launch": {
+          "fresh_profile": {
+            "reference": {
+              "visibleMs": 351.391,
+              "visibleCpuMs": 321.096
+            },
+            "candidate": {
+              "visibleMs": 366.364,
+              "visibleCpuMs": 311.284
+            }
+          },
+          "reopened_profile": {
+            "reference": {
+              "visibleMs": 407.098,
+              "visibleCpuMs": 328.397
+            },
+            "candidate": {
+              "visibleMs": 412.188,
+              "visibleCpuMs": 354.367
+            }
+          }
+        }
+      },
+      "x86_64": {
+        "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47493305851/job/145597812014",
+        "artifact": 15923067310,
+        "digest": "sha256:2459f8d9fc84cbbcf53f9c3bc7151bbf49a16c87aa60e88f212e3d6824b7977f",
+        "idle": {
+          "reference": {
+            "cpu_percent": 1.617210928901915,
+            "footprint_bytes": 13787136,
+            "energy_nj": 0
+          },
+          "candidate": {
+            "cpu_percent": 0.3600025032386345,
+            "footprint_bytes": 12996608,
+            "energy_nj": 0
+          }
+        },
+        "launch": {
+          "fresh_profile": {
+            "reference": {
+              "visibleMs": 917.616,
+              "visibleCpuMs": 596.016
+            },
+            "candidate": {
+              "visibleMs": 736.428,
+              "visibleCpuMs": 531.478
+            }
+          },
+          "reopened_profile": {
+            "reference": {
+              "visibleMs": 746.092,
+              "visibleCpuMs": 595.804
+            },
+            "candidate": {
+              "visibleMs": 651.79,
+              "visibleCpuMs": 519.033
+            }
+          }
+        }
+      }
+    }
+  },
+  "macUI": {
+    "settings": {
+      "arm64Pairs": 24,
+      "intelAvailablePairs": 20,
+      "arm64Artifact": 15923001429,
+      "intelArtifact": 15923027349,
+      "normalDarkGeneral": "On Intel the reference changed from Checking… to Unavailable between accessibility reads; the candidate stayed stable. The final trees matched and the screenshot pair differed in zero pixels. Incomplete Information pane captures and the original failures remain recorded."
+    },
+    "menu": "At matching positions across the original and reverse ARM capture orders, all four full frames and recorded fields matched. The original and reverse jobs still failed their within-attempt exact checks."
+  },
+  "windows": {
+    "coreByArchitecture": {
+      "arm64": {
+        "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47493305851/job/145590700177",
+        "coreTests": 4708,
+        "passedPerRepeat": 3,
+        "repeatProcesses": 12,
+        "nativeHandleRows": 100
+      },
+      "x64": {
+        "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47493305851/job/145590700168",
+        "coreTests": 4708,
+        "passedPerRepeat": 3,
+        "repeatProcesses": 12,
+        "nativeHandleRows": 100
+      }
+    },
+    "installedX64": {
+      "artifact": 15922025461,
+      "digest": "sha256:ee9f0d29dd640977699fb64bbe3746b60856908c0b025b09d539380a2d4ffc12",
+      "matchedCases": 21,
+      "samplesPerBuildPerCase": 7,
+      "exactBoundaries": "The comparator permits four numeric round-trip corrections. Both raw stdout hashes and all ten recorded boundary values matched in this run."
+    },
+    "installedArm64": "Hosted runner lost communication during MSI verification. No installation artifact was available."
+  },
+  "iPhone": {
+    "searchArtifact": 15922891480,
+    "searchDigest": "sha256:0a62d7ff68d8199daad0dc00b837db4824704c96bd097cb6efd0108bbc62dbe1",
+    "search": "After Clear, the candidate still showed Service 80. The next typing action appended the query and the search correctly showed no matches for the doubled text. Only two of the four primary runs were captured. The cause of the first failed clear remains open.",
+    "contracts": "The specialized build-for-testing could not resolve its selected UDID (exit 70). Ordinary CI separately passed 67 iPhone unit tests. Neither result verifies the later generic-destination change."
+  }
+}
