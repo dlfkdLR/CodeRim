@@ -46,6 +46,21 @@ private actor FlakyRelay: MobileRelayServing {
 
 @MainActor
 final class MobileLifecycleTests: XCTestCase {
+    func testActivityFollowsAPositiveTotalAcrossIntegerBounds() {
+        let cases: [(Int, Int, Bool)] = [
+            (0, 0, false), (1, 0, true), (0, 1, true),
+            (-2, 1, false), (-1, 2, true), (1, -1, false),
+            (.max, .min, false), (.max, 1, true), (1, .max, true),
+            (.min, -1, false), (-1, .min, false), (.max, .max, true), (.min, .min, false),
+        ]
+        for (working, waiting, expectedStart) in cases {
+            var following = MobileActivityFollowing()
+            let action = following.observe(working: working, waiting: waiting, serverPush: false,
+                                           active: false, busy: false, authorized: { true })
+            XCTAssertEqual(action, expectedStart ? .start : .none, "working=\(working), waiting=\(waiting)")
+        }
+    }
+
     #if CODERIM_RUST_MOBILE_SELECTION
     func testActivityRegistrationReportsEveryRetryAndStopsAfterSixAttempts() async {
         var delays: [Int] = [], reports: [String] = [], attempts = 0
@@ -98,7 +113,7 @@ final class MobileLifecycleTests: XCTestCase {
         var permissions = 0, clockReads = 0
         var time = 10.0
         func refresh(_ work: Bool, _ active: Bool, push: Bool = false, authorized: Bool = true) -> MobileActivityFollowing.Action {
-            following.observe(hasTasks: work, serverPush: push, active: active, busy: false, authorized: {
+            following.observe(working: work ? 1 : 0, waiting: 0, serverPush: push, active: active, busy: false, authorized: {
                 permissions += 1
                 return authorized
             }, now: {

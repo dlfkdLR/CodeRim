@@ -308,7 +308,7 @@ final class MobileAppModel: ObservableObject {
     /// starting locally too could create a duplicate Island.
     private func followTasks() async {
         guard foreground, signedIn else { return }
-        let action = following.observe(hasTasks: state.workingCount + state.waitingCount > 0,
+        let action = following.observe(working: state.workingCount, waiting: state.waitingCount,
                                        serverPush: serverPushAvailable, active: activityActive, busy: busy,
                                        authorized: { ActivityAuthorizationInfo().areActivitiesEnabled })
         switch action {
@@ -678,8 +678,11 @@ struct MobileActivityFollowing {
         userStopped = false
     }
 
-    mutating func observe(hasTasks: Bool, serverPush: Bool, active: Bool, busy: Bool,
+    mutating func observe(working: Int, waiting: Int, serverPush: Bool, active: Bool, busy: Bool,
                           authorized: () -> Bool, now: () -> Date = Date.init) -> Action {
+        let (total, overflow) = working.addingReportingOverflow(waiting)
+        // Overflow is possible only when both counts have the same sign.
+        let hasTasks = overflow ? working > 0 : total > 0
         #if CODERIM_RUST_MOBILE_SELECTION
         let reading = cr_follow_observation(tasks: hasTasks, push: serverPush, active: active, busy: busy)
         return transition(event: CR_FOLLOW_REFRESH, observation: reading, authorized: authorized, now: now)
