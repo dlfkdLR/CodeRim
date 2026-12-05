@@ -35,6 +35,13 @@ reading["costUsage"] = {
     "currency": "USD", "historyDays": 30, "historyLabel": "fixture-credit", "allowCredits": True,
     "entries": [{"date": "2024-02-29", "cost": -1.25}, {"date": "2000-01-01", "estimatedCost": midpoint}],
 }
+# Exercise a complete row and escaping in the existing installed-MSI comparison.
+escaped_row = {
+    "date": "2024-02-29", "model": "한글/🧪\\model\t\"<&>\u007f\ne\u0301",
+    "inputTokens": 11, "outputTokens": 22, "reasoningTokens": 33, "requests": 44,
+    "cost": 1.25, "estimatedCost": 0.75,
+}
+reading["costUsage"]["entries"].append(escaped_row)
 quota_source = json.dumps(quota, ensure_ascii=False)
 
 # Some .NET 10 builds print these powers like the adjacent value toward zero.
@@ -122,7 +129,9 @@ with tempfile.TemporaryDirectory(prefix="coderim-installed-dates-") as directory
                     items = providers[0]["limits"]["costUsage"]["entries"]
                     assert len(items) == 10000 and items[-1]["inputTokens"] == 9999
                 if name == "creditHistory":
-                    assert providers[0]["limits"]["costUsage"]["historyLabel"] == "fixture-credit"
+                    history = providers[0]["limits"]["costUsage"]
+                    assert history["historyLabel"] == "fixture-credit"
+                    assert history["entries"][-1] == escaped_row
             elif name == "quotaText":
                 assert all(f"Quota fixture {index}:".encode() in process.stdout for index in range(len(percentages)))
             elif not process.stdout.startswith(b"CodeRim "):
