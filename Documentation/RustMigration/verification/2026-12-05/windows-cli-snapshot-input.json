@@ -1,0 +1,427 @@
+{
+  "sourceReconciliation": {
+    "previousRecord": "windows-cli-cost-output.json",
+    "previousRevision": "2277f57369cd3becc4912a78646bd3dbef8f975d",
+    "reviewedRevision": "14d1b2911d1f368573b167597cf1ac57d5545eba",
+    "previousManifestSHA256": "5dcca9ece756679c629b368dd64095a8e12ada6c75ffc40d26dc0575ee73880d",
+    "currentManifestSHA256": "5345ea1605eba569de5c3130261e9e058e0250242ac996f52affe1607df4616b",
+    "productionSources": 204,
+    "unchangedGitBlobs": 199,
+    "changed": {
+      "Rust/windows-cli/src/cost.rs": {
+        "before": "9e961061ba63f99d4bab58a525e791402d20bbf6",
+        "after": "bcc08a3ee89d30564b35de64d291cb60367e3977"
+      },
+      "Rust/windows-cli/src/date.rs": {
+        "before": "b9b68d85614687b03230bff97b280217e5cb78b8",
+        "after": "2c0cae4f5f898dbc7dbc9757981416f0342ef05a"
+      },
+      "Rust/windows-cli/src/projection.rs": {
+        "before": "469697b03b65d1cf8931404381c3ed61610ecb51",
+        "after": "eb3be85701e1080efd663b01d2014ee53205cba9"
+      },
+      "Rust/windows-cli/src/snapshot.rs": {
+        "before": "d59288a31366561fd50b42fa8740b551b525a845",
+        "after": "ad2d5a29137018cc442a04cb2abe90e1c6e7f068"
+      },
+      "Rust/windows-cli/src/wire.rs": {
+        "before": "46f14cedac51eb56e8fd0f31e2504058302714ec",
+        "after": "bfb1c34b0b25fd3722424ef0cb882814ed2b7928"
+      }
+    }
+  },
+  "operation": "Read and export a Windows companion snapshot. Unescaped property names and strings borrow their input while the Rust projection runs. Escaped strings own their decoded bytes. The Windows typed host still handles compatibility inputs.",
+  "wholeProcess": {
+    "baselineRevision": "7e6f9c33a05ed31ef5af8074f8b214d0c2e953d5",
+    "candidateRevision": "14d1b2911d1f368573b167597cf1ac57d5545eba",
+    "host": "Apple Silicon, native arm64 or Rosetta x86_64. Low background priority, UTF-8 English locale and UTC.",
+    "method": "Twenty-four fresh process samples per executable and input. The baseline executable from the 2277f573 product sources, a borrowing prototype and the final implementation rotated through all six launch orders. Each sample reads the file and renders the requested JSON. Peak RSS is for one complete process.",
+    "medianFields": [
+      "wallMilliseconds",
+      "cpuMilliseconds",
+      "peakRSSBytes"
+    ],
+    "architectures": {
+      "arm64": {
+        "ten-thousand": {
+          "previous": [
+            30.841,
+            26.434,
+            17006592.0
+          ],
+          "candidate": [
+            25.208,
+            20.903,
+            15728640.0
+          ]
+        },
+        "large-model": {
+          "previous": [
+            31.333,
+            27.207,
+            20496384.0
+          ],
+          "candidate": [
+            25.0,
+            21.451,
+            14123008.0
+          ]
+        },
+        "cjk": {
+          "previous": [
+            35.333,
+            29.818,
+            22822912.0
+          ],
+          "candidate": [
+            31.58,
+            27.363,
+            14958592.0
+          ]
+        },
+        "mixed": {
+          "previous": [
+            29.328,
+            24.681,
+            15482880.0
+          ],
+          "candidate": [
+            29.365,
+            25.429,
+            15302656.0
+          ]
+        },
+        "writer": {
+          "previous": [
+            8.299,
+            6.028,
+            2359296.0
+          ],
+          "candidate": [
+            7.989,
+            5.505,
+            2260992.0
+          ]
+        },
+        "empty": {
+          "previous": [
+            7.564,
+            4.905,
+            1900544.0
+          ],
+          "candidate": [
+            7.757,
+            5.141,
+            1916928.0
+          ]
+        },
+        "hidden": {
+          "previous": [
+            18.862,
+            15.319,
+            6324224.0
+          ],
+          "candidate": [
+            14.6,
+            11.403,
+            5357568.0
+          ]
+        },
+        "executableBytes": {
+          "previous": 1015104,
+          "candidate": 1015760
+        }
+      },
+      "x86_64": {
+        "mixed": {
+          "previous": [
+            67.047,
+            56.883,
+            14974976.0
+          ],
+          "candidate": [
+            63.776,
+            53.216,
+            14788608.0
+          ]
+        },
+        "cjk": {
+          "previous": [
+            70.861,
+            60.317,
+            21882880.0
+          ],
+          "candidate": [
+            66.55,
+            56.496,
+            14557184.0
+          ]
+        },
+        "hidden": {
+          "previous": [
+            56.663,
+            48.155,
+            8101888.0
+          ],
+          "candidate": [
+            47.185,
+            38.022,
+            7151616.0
+          ]
+        },
+        "large-model": {
+          "previous": [
+            64.837,
+            55.146,
+            18843648.0
+          ],
+          "candidate": [
+            55.189,
+            45.111,
+            13649920.0
+          ]
+        },
+        "empty": {
+          "previous": [
+            27.901,
+            20.559,
+            3497984.0
+          ],
+          "candidate": [
+            28.604,
+            21.483,
+            3508224.0
+          ]
+        },
+        "ten-thousand": {
+          "previous": [
+            80.245,
+            64.271,
+            16406528.0
+          ],
+          "candidate": [
+            62.392,
+            53.774,
+            15130624.0
+          ]
+        },
+        "writer": {
+          "previous": [
+            30.652,
+            21.755,
+            3862528.0
+          ],
+          "candidate": [
+            31.39,
+            22.898,
+            3833856.0
+          ]
+        },
+        "executableBytes": {
+          "previous": 1013056,
+          "candidate": 1013752
+        }
+      }
+    },
+    "warmedProjection": {
+      "method": "Twelve alternating process pairs. The timed loop reuses one input buffer and excludes process launch and file access. Values are medians in microseconds per render.",
+      "architectures": {
+        "arm64": {
+          "empty": [
+            1.482,
+            1.36
+          ],
+          "writer": [
+            269.905,
+            202.101
+          ],
+          "mixed": [
+            21194.097,
+            20096.792
+          ],
+          "ten-thousand": [
+            18955.521,
+            15076.651
+          ]
+        },
+        "x86_64": {
+          "empty": [
+            3.185,
+            2.525
+          ],
+          "writer": [
+            706.934,
+            371.898
+          ],
+          "mixed": [
+            31411.354,
+            30390.764
+          ],
+          "ten-thousand": [
+            43448.964,
+            28976.391
+          ]
+        }
+      },
+      "values": [
+        "previous",
+        "candidate"
+      ]
+    },
+    "baselineSourceRevision": "2277f57369cd3becc4912a78646bd3dbef8f975d",
+    "candidateParentRevision": "8a5c9dc897a4b145caf7ecce4c7a60a1080e459f",
+    "baselineSourceNote": "The Windows CLI build inputs at 2277f573, the later hosted revision 7e6f9c33 and the immediate parent 8a5c9dc8 are identical."
+  },
+  "allocations": {
+    "method": "Separate instrumented arm64 binaries using the same allocator counter.",
+    "cases": {
+      "ten-thousand": {
+        "previous": {
+          "alloc": 110063,
+          "realloc": 39,
+          "peakLiveBytes": 9865981,
+          "allocatedBytes": 18998748
+        },
+        "candidate": {
+          "alloc": 29957,
+          "realloc": 39,
+          "peakLiveBytes": 9727091,
+          "allocatedBytes": 18480214
+        }
+      },
+      "writer": {
+        "previous": {
+          "alloc": 1809,
+          "realloc": 202,
+          "peakLiveBytes": 193896,
+          "allocatedBytes": 310322
+        },
+        "candidate": {
+          "alloc": 489,
+          "realloc": 202,
+          "peakLiveBytes": 180222,
+          "allocatedBytes": 296672
+        }
+      },
+      "empty": {
+        "previous": {
+          "alloc": 31,
+          "realloc": 1,
+          "peakLiveBytes": 3100,
+          "allocatedBytes": 3454
+        },
+        "candidate": {
+          "alloc": 27,
+          "realloc": 1,
+          "peakLiveBytes": 3047,
+          "allocatedBytes": 3430
+        }
+      },
+      "large-model": {
+        "previous": {
+          "alloc": 49649,
+          "realloc": 38,
+          "peakLiveBytes": 11429205,
+          "allocatedBytes": 20243692
+        },
+        "candidate": {
+          "alloc": 13543,
+          "realloc": 38,
+          "peakLiveBytes": 9027315,
+          "allocatedBytes": 15331158
+        }
+      },
+      "cjk": {
+        "previous": {
+          "alloc": 15598,
+          "realloc": 37,
+          "peakLiveBytes": 15236762,
+          "allocatedBytes": 27333609
+        },
+        "candidate": {
+          "alloc": 4292,
+          "realloc": 37,
+          "peakLiveBytes": 12194272,
+          "allocatedBytes": 21214275
+        }
+      },
+      "mixed": {
+        "previous": {
+          "alloc": 19992,
+          "realloc": 44,
+          "peakLiveBytes": 12476980,
+          "allocatedBytes": 23019360
+        },
+        "candidate": {
+          "alloc": 9086,
+          "realloc": 44,
+          "peakLiveBytes": 12458980,
+          "allocatedBytes": 22939406
+        }
+      },
+      "hidden": {
+        "previous": {
+          "alloc": 70216,
+          "realloc": 29,
+          "peakLiveBytes": 3872875,
+          "allocatedBytes": 4419161
+        },
+        "candidate": {
+          "alloc": 10110,
+          "realloc": 29,
+          "peakLiveBytes": 3493680,
+          "allocatedBytes": 4039517
+        }
+      }
+    }
+  },
+  "compatibility": {
+    "arm64": {
+      "candidateSha256": "37236d834881b9216be20cdb6528b17227baca5e1f3bdba17c4003e90d65beb1",
+      "successfulPublicByteComparisons": 102,
+      "missingCompatibilityHostErrorComparisons": 6,
+      "compilerTarget": "Apple Darwin"
+    },
+    "x86_64": {
+      "candidateSha256": "c60d28c746fcdc7dc715438a22d2bb02b27841456bd0b492aa18c3f2e4d0ddec",
+      "successfulPublicByteComparisons": 102,
+      "missingCompatibilityHostErrorComparisons": 6,
+      "compilerTarget": "Apple Darwin"
+    },
+    "boundaries": "An independent streaming driver exercised the canonical header and multiple enabled providers across 65,535, 65,536 and 65,537 bytes. Escaped names and dates remained valid after a provider was dropped. Input with a root extension also exercised the full-tree fallback. The direct date comparison included invalid types, leap days and years 0001 through 9999.",
+    "independentReviewSha256": "20372f454e0636d52f359a945c8152de78ffb9b5e57baf179de2bd9b540fa284",
+    "formalGate": "INCONCLUSIVE"
+  },
+  "installedPreviousRevision": {
+    "revision": "7e6f9c33a05ed31ef5af8074f8b214d0c2e953d5",
+    "workflow": "https://github.com/dlfkdLR/CodeRim/actions/runs/47484983648",
+    "method": "Previous migration build and published v2.1.41 in separate installer phases. Each case launches seven new processes. Both Windows installer jobs succeeded.",
+    "architectures": {
+      "x64": {
+        "artifactDigest": "sha256:65bfcea52c95527117e18e74e574e3ce66cb0b409c070114b4a2e296ac4c0d38",
+        "cases": 21,
+        "writerMedianMs": {
+          "published": 213.2917,
+          "candidate": 10.8141
+        },
+        "tenThousandRowsMedianMs": {
+          "published": 324.6198,
+          "candidate": 38.7277
+        }
+      },
+      "arm64": {
+        "artifactDigest": "sha256:92dc8bad3b771ffa13dce8b7d0755096aec148ea3a7c6782d2f1f3392c651795",
+        "cases": 21,
+        "writerMedianMs": {
+          "published": 180.8225,
+          "candidate": 13.0371
+        },
+        "tenThousandRowsMedianMs": {
+          "published": 254.5801,
+          "candidate": 33.8372
+        }
+      }
+    }
+  },
+  "limitations": "Fresh process results varied for empty, ordinary and escape-heavy inputs. The warmed projection and allocation samples isolate different parts of the operation. New installed Windows measurements and desktop application results require their own runs."
+}
