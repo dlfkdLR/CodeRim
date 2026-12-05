@@ -257,6 +257,10 @@ def capture(observer, app, work, output, appearance, anchor=None):
                     )
             stem.with_suffix(".ax.txt").write_text(labels + "\n")
             receipt["samples"] = stable_frames(observe, wid, width, height, stem)
+            if title == "General":
+                # ServiceManagement can finish answering while these frames are taken.
+                after = observe("tree").replace(str(home), "<fixture-home>")
+                stem.with_suffix(".after.txt").write_text(after + "\n")
             return receipt
 
         failures = {}
@@ -417,6 +421,7 @@ def main():
                 "sourceTokens": 1200 if anchor is not None else 100,
                 "mode": "CGWindowID selected by exact executable PID, title and layer",
                 "requiresFocusedWindow": True,
+                "requiresGeneralAXBracket": anchor is None,
             },
             indent=2,
         )

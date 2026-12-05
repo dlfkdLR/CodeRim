@@ -29,6 +29,22 @@ def median_channel(pixels):
     raise ValueError("No opaque sample")
 
 
+def general_ax_bracket(base, appearance, name):
+    before = {}
+    after = {}
+    for role in ("reference", "candidate"):
+        directory = base / role / appearance
+        before[role] = (directory / (name + ".ax.txt")).read_text().splitlines()
+        after[role] = (directory / (name + ".after.txt")).read_text().splitlines()
+        if not all(any(line.strip() for line in tree) for tree in (before[role], after[role])):
+            raise ValueError(f"Empty General accessibility hierarchy for {role}")
+    return {
+        "referenceUnchanged": before["reference"] == after["reference"],
+        "candidateUnchanged": before["candidate"] == after["candidate"],
+        "afterEqual": after["reference"] == after["candidate"],
+    }
+
+
 def compare_pane(base, appearance, name, decoder, work):
     pane = base / "reference" / appearance / (name + ".ax.txt")
     other = base / "candidate" / appearance / pane.name
@@ -141,6 +157,17 @@ def main():
                 invalid[f"{appearance}/{name}"] = str(error)
                 continue
             entries.append(entry)
+            if result.get("requiresGeneralAXBracket") and name.endswith("-general"):
+                final_trees = [base / role / appearance / (name + ".after.txt")
+                               for role in ("reference", "candidate")]
+                absent = [str(path.relative_to(base)) for path in final_trees if not path.is_file()]
+                if absent:
+                    missing.extend(absent)
+                    continue
+                try:
+                    entry["axBracket"] = general_ax_bracket(base, appearance, name)
+                except (OSError, ValueError) as error:
+                    invalid[f"{appearance}/{name}"] = str(error)
     wrong_appearance = [
         f"{entry['appearanceRequested']} {entry['pane']}"
         for entry in entries
@@ -176,7 +203,8 @@ def main():
     differences = [
         f"{r['appearanceRequested']} {r['pane']}"
         for r in entries
-        if not r["axEqual"] or r["between"]["changedPixels"]
+        if not r["axEqual"] or not all(r.get("axBracket", {}).values())
+        or r["between"]["changedPixels"]
         or r["referenceRepeat"]["changedPixels"] or r["candidateRepeat"]["changedPixels"]
     ]
     if differences:
