@@ -223,7 +223,7 @@ jobs:
           first=candidate
           if (( GITHUB_RUN_NUMBER % 2 == 0 )); then first=previous; fi
           python3 Scripts/rust_migration/mobile-provider-search/check-simulator.py --device "$phone" \
-            --out "$RUNNER_TEMP/provider-search" --optimized --reuse-reference-build --first "$first" --wait-for-boot
+            --out "$RUNNER_TEMP/provider-search" --optimized --reuse-reference-build --first "$first" --wait-for-boot --include-published
       - name: Observe dashboard freshness with the source Rust candidate
         if: ${{ !cancelled() && steps.simulator.outcome == 'success' && needs.apple-ui-changes.outputs.dashboard == 'true' }}
         shell: bash
@@ -256,8 +256,11 @@ jobs:
         if: ${{ !cancelled() && steps.search.outcome == 'success' }}
         run: |
           directory="$RUNNER_TEMP/provider-search"
-          python3 Scripts/rust_migration/mobile-provider-search/compare-frames.py "$directory"
+          python3 Scripts/rust_migration/mobile-provider-search/compare-frames.py "$directory" --require-published
           jq -r '"exact=\(.exact)"' "$directory/frame-comparison.json" >> "$GITHUB_OUTPUT"
+      - name: Preserve the four-run comparison when the complete iPhone check fails
+        if: ${{ !cancelled() && (steps.search.outcome == 'failure' || steps.frames.outcome == 'failure') }}
+        run: python3 Scripts/rust_migration/mobile-provider-search/compare-frames.py "$RUNNER_TEMP/provider-search" --original-four
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: ${{ !cancelled() && needs.apple-ui-changes.outputs.search == 'true' }}
         with:
@@ -265,6 +268,7 @@ jobs:
           path: |
             ${{ runner.temp }}/provider-search/source-revisions.json
             ${{ runner.temp }}/provider-search/frame-comparison.json
+            ${{ runner.temp }}/provider-search/original-four-frame-comparison.json
             ${{ runner.temp }}/provider-search/*-metrics.json
             ${{ runner.temp }}/provider-search/*-tests.json
             ${{ runner.temp }}/provider-search/*.log

@@ -96,9 +96,13 @@ def main():
                         help="Build that occupies the first and last optimized measurements (default: candidate)")
     parser.add_argument("--reuse-reference-build", action="store_true",
                         help="Keep the pinned Release reference's derived data beside the new results directory")
+    parser.add_argument("--include-published", action="store_true",
+                        help="Run the published provider screen after the four optimized measurements on the same device")
     parser.add_argument("--wait-for-boot", action="store_true",
                         help="Build while the hosted simulator starts, then wait for boot and fix its status-bar clock")
     args = parser.parse_args()
+    if args.include_published and not args.optimized:
+        parser.error("--include-published requires --optimized")
     if args.first and not args.optimized:
         parser.error("--first requires --optimized")
     if args.wait_for_boot and not args.optimized:
@@ -114,6 +118,8 @@ def main():
         first = args.first or "candidate"
         second = "candidate" if first == "previous" else "previous"
         order = [first, second, second, first]
+        if args.include_published:
+            order.append("published")
     print("Provider comparison order:", " / ".join(order), flush=True)
     revisions = {label: subprocess.check_output(
         ["git", "rev-parse", "--verify", builds[label] + "^{commit}"], cwd=ROOT, text=True

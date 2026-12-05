@@ -44,15 +44,22 @@ def read_capture_paths(bundle, test, names, output):
         yield name, output / files[0]
 
 
-def compare(results, scratch):
+def compare(results, scratch, require_published=False, original_four=False):
     sources = json.loads((results / "source-revisions.json").read_bytes())
-    if (set(sources) != {"previous", "candidate"}
+    if original_four:
+        sources = {key: sources[key] for key in ("previous", "candidate") if key in sources}
+    has_published = "published" in sources
+    expected = {"previous", "candidate", "published"} if has_published else {"previous", "candidate"}
+    if (set(sources) != expected
             or not all(isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{40}", sha) for sha in sources.values())):
-        raise ValueError("Expected the two source revisions from the optimized comparison")
-    bundles = sorted(results.glob("*.xcresult"))
+        raise ValueError("Invalid provider comparison source revisions")
+    if (require_published or has_published) and sources.get("published") != "14c332b30fd35cd266b40a4f9384b4b065b63707":
+        raise ValueError("Expected the published v2.1.41 source revision")
+    bundles = sorted(results.glob("[1-4]-*.xcresult" if original_four else "*.xcresult"))
     names = [p.stem for p in bundles]
-    if names not in (["1-candidate", "2-previous", "3-previous", "4-candidate"],
-                     ["1-previous", "2-candidate", "3-candidate", "4-previous"]):
+    suffix = ["5-published"] if has_published else []
+    if names not in (["1-candidate", "2-previous", "3-previous", "4-candidate"] + suffix,
+                     ["1-previous", "2-candidate", "3-candidate", "4-previous"] + suffix):
         raise ValueError(f"Missing or unexpected provider comparison runs: {names}")
 
     decoder = scratch / "decode-rgba"
@@ -103,8 +110,12 @@ def compare(results, scratch):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("results", type=Path, help="Directory containing the four completed simulator comparisons")
+    parser.add_argument("results", type=Path, help="Directory containing the completed simulator comparisons")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--original-four", action="store_true", help="Save the completed four-run comparison after a later failure")
+    mode.add_argument("--require-published", action="store_true", help="Require a fifth comparison against v2.1.41")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="coderim-provider-frames-") as directory:
-        report = compare(args.results, Path(directory))
-    (args.results / "frame-comparison.json").write_text(json.dumps(report, indent=2) + "\n")
+        report = compare(args.results, Path(directory), args.require_published, args.original_four)
+    filename = "original-four-frame-comparison.json" if args.original_four else "frame-comparison.json"
+    (args.results / filename).write_text(json.dumps(report, indent=2) + "\n")
