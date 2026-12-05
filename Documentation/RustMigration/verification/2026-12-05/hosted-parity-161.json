@@ -1,0 +1,155 @@
+{
+  "hosted": {
+    "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/47451030499",
+    "head": "fa4da757e663625c579be6d19075e57a786fca1f",
+    "outcomes": {
+      "success": 25,
+      "failure": 8
+    },
+    "failedJobs": {
+      "windows-package (windows-2025, x64, x86_64-pc-windows-msvc)": [],
+      "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+        "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+      ],
+      "macos-storage-menu (macos-26, arm64)": [
+        "Compare native status menu actions and rendering"
+      ],
+      "macos-menu-replay": [
+        "Replay the signed menu probes in opposite order on a fresh Mac"
+      ],
+      "macos-settings-window-x86_64": [
+        "Compare the published and packaged Settings windows on the runner desktop"
+      ],
+      "macos-15-intel-desktop": [
+        "Compare the published and packaged Settings windows"
+      ],
+      "macos-bundle-x86_64": [
+        "Observe the production update restart callback and bounded AppKit veto"
+      ],
+      "iphone-provider-frames": [
+        "Require exact provider frames across builds and their repeats"
+      ]
+    },
+    "maximumSimultaneousJobs": 18,
+    "windowsX64": {
+      "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47451030499/job/145452556481",
+      "firstUnfinishedStep": "Exercise MSI installation, rollback, repair and removal",
+      "annotation": "The hosted runner lost communication with the server. Anything in your workflow that terminates the runner process, starves it for CPU/Memory, or blocks its network access can cause this error."
+    },
+    "windowsArm64": {
+      "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47451030499/job/145452556565",
+      "packageChecks": "success"
+    },
+    "iphoneFrames": {
+      "sources": {
+        "candidate": "fa4da757e663625c579be6d19075e57a786fca1f",
+        "previous": "68adbbaede03385ca2e2953b671199ee60fbd1cd"
+      },
+      "exact": false,
+      "stateMaxDifferentPixels": {
+        "settled-provider-list": 53341,
+        "settled-provider-match": 0,
+        "settled-no-provider": 394,
+        "before-provider-selection-screen": 0
+      },
+      "measurement": "Four captures per state on the hosted simulator. This run compared a development reference and the candidate."
+    }
+  },
+  "localMacWidget": {
+    "xcode": "Xcode 27.2\nBuild version 27B52",
+    "rust": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "pairs": {
+      "c9008afa7f8243774a1f2ed9ba440ed4bfc3d6ae": {
+        "sha256": "42f31abe5de3c0dff4f2f7a1dcd502f18c7f5e82fa7956132a76092a6f6619b2",
+        "slices": {
+          "x86_64": {
+            "bytes": 2297808,
+            "sha256": "d33c721ba52da084e3abd48634339575eec1139c7dfc0127d99e0b46345dec44",
+            "exports": [
+              "_cr_widget_changed_rows",
+              "_cr_widget_valid_history",
+              "_cr_widget_stale_states"
+            ]
+          },
+          "arm64": {
+            "bytes": 2346736,
+            "sha256": "1f75782bba353fa9825d87363b632ca3ef6acfdc8fc12fa3a89842c8d217c1ff",
+            "exports": [
+              "_cr_widget_changed_rows",
+              "_cr_widget_valid_history",
+              "_cr_widget_stale_states"
+            ]
+          }
+        },
+        "universalBytes": 4656880,
+        "extensionZipBytes": 1530849,
+        "releaseShell": "Scripts/build_widget.sh",
+        "xcodeSigningAllowed": false
+      },
+      "8f74e10829afb7e77d1190bf27b99b9507fa1a49": {
+        "sha256": "0e209fa68f5ef8658884134175c068ead6e5e1efd203f9319eb2da5151a5f42d",
+        "slices": {
+          "x86_64": {
+            "bytes": 889152,
+            "sha256": "d005eef6d3b8995f1022c1839ab2acbfc60390dee1dfc2af769875f4cdd01d2a",
+            "exports": [
+              "_cr_widget_changed_rows",
+              "_cr_widget_valid_history",
+              "_cr_widget_stale_states"
+            ]
+          },
+          "arm64": {
+            "bytes": 907840,
+            "sha256": "fc9db98c68c89f4e8731fac6f185bfe7e15339f3e745f480b208fbeaedeccd00",
+            "exports": [
+              "_cr_widget_changed_rows",
+              "_cr_widget_valid_history",
+              "_cr_widget_stale_states"
+            ]
+          }
+        },
+        "universalBytes": 1808960,
+        "extensionZipBytes": 496818,
+        "releaseShell": "Scripts/build_widget.sh",
+        "xcodeSigningAllowed": false
+      }
+    },
+    "method": "Back-to-back builds at the same path with the production build_widget.sh Xcode Release target, with archives built separately from the corresponding Rust sources. Sizes are bytes. Each universal executable contains Intel and Apple Silicon slices. The ZIP contains only the widget extension built with CODE_SIGNING_ALLOWED=NO. No distribution signature or linker-level signature inspection was performed."
+  },
+  "localIPhoneRefreshRetry": {
+    "fixCommit": "2fc182b8e35681f572c3ed514f239c81acd5126d",
+    "reference": "v2.1.41",
+    "ordinaryTracesPerArchitecture": 4352,
+    "sha256": "66e803fc9e408be3fc81d21d05da7631c79c19ac6c7bc8cbd0efefe4dc2a1b4b",
+    "localArchitectures": [
+      "arm64",
+      "x86_64 under Rosetta"
+    ],
+    "behavior": "After reactivation with the same saved login, the public app can accept a response from a retry started in the earlier session. The new generation check preserves the replacement dashboard and Live Activity. An uninterrupted login still accepts a valid retry.",
+    "independentComparison": {
+      "syntheticExecutions": 144,
+      "casesPerExecutable": {
+        "directApply": 19,
+        "refreshSnapshot": 17
+      },
+      "sameOutcomesPerPolicy": 32,
+      "observedStateChange": "The prior implementation entered recursive apply, overwrote model marker 707/revision 1 with 909/revision 55, and updated the replacement Activity. The outer refresh already returned false. The candidate preserved the replacement login fields, notice, activity contents and all post-resume effects, and direct apply returned false."
+    },
+    "build": {
+      "source": "429f7eb8a7ac0b60665419c50d524c6eb382c330bbf284c9a088a9a9d5bf4d0e",
+      "xcode": "Xcode 27.2\nBuild version 27B52",
+      "app": "CodeRimMobile",
+      "linkedSymbols": [
+        "_cr_mobile_refresh_header",
+        "_cr_mobile_reconcile_snapshot"
+      ],
+      "testBundles": [
+        "CodeRimMobileTests.xctest",
+        "CodeRimMobileUITests.xctest"
+      ],
+      "mode": "Release build-for-testing, generic arm64 iOS Simulator; no UI launched",
+      "configuration": "Release build-for-testing with DEBUG fixtures and testability enabled"
+    },
+    "scope": "The regression runs use in-memory relay and activity fixtures. The Release build covers the simulator application and XCTest bundles. Physical phone behavior and energy use are pending."
+  }
+}
