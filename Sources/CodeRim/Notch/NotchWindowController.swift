@@ -524,6 +524,8 @@ final class NotchWindowController: NSObject, NSPopoverDelegate {
     /// Opens on contact, folds shut after a pause — unless it has been pinned
     /// open, in which case the pointer is not what decides.
     private func setExpanded(_ wanted: Bool) {
+        // Re-entering while a fold is pending still needs to cancel that timer.
+        if wanted, interaction.expanded, interaction.fold_timer == 0 { return }
         // The wall clock is only needed while a completion peek holds the notch open.
         let now = !wanted && interaction.peek_timer != 0 ? Date.timeIntervalSinceReferenceDate : 0
         handleInteraction(wanted ? .enter : .leave, time: now)
