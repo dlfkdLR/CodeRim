@@ -268,18 +268,17 @@ final class MobileAppModel: ObservableObject {
 
     private func apply(_ response: MobileSnapshotResponse, token: String, retryStale: Bool = true) async throws -> Bool {
         guard credential?.token == token else { return false }
-        #if CODERIM_RUST_MOBILE_SELECTION
         let nextPush = response.pushConfigured ?? false
         let plan = response.state.refreshHeader(over: state, previousPush: serverPushAvailable, nextPush: nextPush)
         serverPushAvailable = nextPush
+        guard plan.registerPush || plan.checkActivities else { return false }
+        let connection = MobileActivityConnection.id(for: token)
         if plan.registerPush {
-            let connection = MobileActivityConnection.id(for: token)
             for activity in Activity<CodeRimActivityAttributes>.activities where activity.attributes.connectionID == connection {
                 if let pushToken = activity.pushToken { register(pushToken, activity: activity) }
             }
         }
         guard plan.checkActivities else { return false }
-        let connection = MobileActivityConnection.id(for: token)
         let decision = response.state.resolveSnapshot(against: Activity<CodeRimActivityAttributes>.activities, mayRetry: retryStale) {
             $0.attributes.connectionID == connection ? $0.content.state : nil
         }
@@ -288,33 +287,12 @@ final class MobileAppModel: ObservableObject {
         case .retry:
             // Keep the screen and its lists together until one fresh relay response catches up.
             guard let client else { return false }
+            let generation = loginGeneration
             let latest: MobileSnapshotResponse = try await client.get("/v1/snapshot", token: token)
+            guard generation == loginGeneration else { return false }
             return try await apply(latest, token: token, retryStale: false)
         case .accept: break
         }
-        #else
-        let hadServerPush = serverPushAvailable
-        serverPushAvailable = response.pushConfigured ?? false
-        if !hadServerPush && serverPushAvailable {
-            let connection = MobileActivityConnection.id(for: token)
-            for activity in Activity<CodeRimActivityAttributes>.activities where activity.attributes.connectionID == connection {
-                if let pushToken = activity.pushToken { register(pushToken, activity: activity) }
-            }
-        }
-        guard response.state.supersedes(state) else { return false }
-        let connection = MobileActivityConnection.id(for: token)
-        let current = Activity<CodeRimActivityAttributes>.activities.filter { $0.attributes.connectionID == connection }
-            .map(\.content.state).max { !$0.supersedes($1) }
-        if let current, !response.state.supersedes(current) {
-            // Keep the coherent state/list pair until the relay catches up with the Island.
-            // One fresh request handles an in-flight old response without a retry loop.
-            if retryStale, let client {
-                let latest: MobileSnapshotResponse = try await client.get("/v1/snapshot", token: token)
-                return try await apply(latest, token: token, retryStale: false)
-            }
-            return false
-        }
-        #endif
         preferences = response.preferences; providers = response.availableProviders; devices = response.devices ?? []
         serverNotice = response.notice
         displayProviders = response.displayProviders ?? []

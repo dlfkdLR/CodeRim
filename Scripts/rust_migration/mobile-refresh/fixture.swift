@@ -37,10 +37,20 @@ struct ActivityContent { var state: MobileActivityState; var staleDate: Date? }
         model.fetches += 1
         if model.mode == 2 { throw URLError(.notConnectedToInternet) }
         if model.mode == 3 { model.credential = .init(token: "other-fixture") }
+        if model.mode == 4 {
+            // Reactivation installs a new login generation even when the saved token is identical.
+            await Task { @MainActor in
+                model.loginGeneration = UUID()
+                model.credential = FixtureCredential(token: token)
+                model.preferences = MobilePreferences(providerIDs: ["new-login"])
+                model.state = .disconnected
+            }.value
+        }
         return model.second
     }
 }
 @MainActor final class FixtureModel {
+    var loginGeneration = UUID()
     var credential: FixtureCredential? = .init(token: "fixture")
     var serverPushAvailable=false, preferences=MobilePreferences(), providers:[MobileProviderOption]=[]
     var devices:[MobileDevice]=[], serverNotice:String?, displayProviders:[MobileProviderOption]=[]
@@ -81,6 +91,22 @@ func response(_ i:Int) -> MobileSnapshotResponse {
 }
 @main struct Runner {
     @MainActor static func main() async {
+        if CommandLine.arguments.dropFirst().first == "retry-login" {
+            for mode in [0, 3, 4] {
+                var initial = response(1), activity = reading(2), latest = response(3)
+                initial.state.viewRevision = 1
+                activity.viewRevision = 2
+                latest.state.viewRevision = 3
+                let model = FixtureModel(latest)
+                model.mode = mode
+                FixtureActivity.pool = [FixtureActivity(0, owner: "fixture", state: activity)]
+                let accepted = try! await model.apply(initial, token: "fixture")
+                let selected = model.preferences.providerIDs.first ?? "none"
+                print(mode, accepted, selected, model.fetches, model.observed, model.followed,
+                      model.lastRefresh != nil, FixtureActivity.pool[0].updates)
+            }
+            return
+        }
         let bench=CommandLine.arguments.count>1,begin=DispatchTime.now().uptimeNanoseconds
         var checksum=0,scenarios=0
         var applyTicks = [UInt64](repeating: 0, count: 4)

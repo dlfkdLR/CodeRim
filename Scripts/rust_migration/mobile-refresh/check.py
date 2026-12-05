@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import platform
 import statistics
 import subprocess
 import tempfile
@@ -34,11 +35,24 @@ def main():
             flags=['-D','CODERIM_RUST_MOBILE_SELECTION','-I',ROOT/'Rust/bridge/include',args.archive.resolve(),'-framework','CoreGraphics','-lsqlite3'] if name=='rust' else []
             exe=out/'replay'
             subprocess.run(['swiftc','-swift-version','6','-O','-parse-as-library','-target',args.arch+'-apple-macosx14.0',*units,*flags,'-o',exe],check=True)
+            if args.arch == "x86_64" and platform.machine() == "arm64":
+                # Sign each temporary executable before Rosetta translates it on Apple Silicon.
+                subprocess.run(["codesign", "--force", "--sign", "-", exe], check=True)
             binaries[name]=exe
         def run(key,*argv):
             return subprocess.check_output(['sandbox-exec','-p','(version 1)(allow default)(deny network*)',binaries[key],*argv])
         traces={k:run(k) for k in binaries};assert traces['release']==traces['native']==traces['rust']
         print(args.arch,len(traces['release'].splitlines()),hashlib.sha256(traces['release']).hexdigest())
+        # The pinned release applies the pending response if the new login reused the old token.
+        # The current app must keep the replacement login's snapshot and ActivityKit state.
+        common = [b"0 true 3 1 1 1 true 1", b"3 false none 1 0 0 false 0"]
+        for name in binaries:
+            reconnect = (b"4 true 3 1 1 1 true 1" if name == "release"
+                         else b"4 false new-login 1 0 0 false 0")
+            lines = run(name, "retry-login").splitlines()
+            if lines != [*common, reconnect]:
+                raise AssertionError((name, "retry-login", lines))
+        print("Verified a retry across unchanged, replaced and reactivated logins.")
         if args.benchmark:
             timings={k:[] for k in binaries};apply={k:[[],[],[],[]] for k in binaries};digests=set()
             for pair in range(9):
