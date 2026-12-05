@@ -217,6 +217,52 @@
     "action": "Build universal ad-hoc migration bundle",
     "elapsedSeconds": 1530,
     "swiftCacheHit": false,
-    "scope": "This run predates both scheduling changes. Their effects on complete hosted jobs, CPU and energy are unmeasured."
+    "scope": "Run 170 predates both scheduling changes and used a cold Swift cache."
+  },
+  "hostedSchedulingObservation": {
+    "commit": "6b766950479afb36547eee7f6049d319efe2cedf",
+    "ordinaryCI": {
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/47497910560",
+      "successfulJobs": 6,
+      "releaseFixtures": [
+        {
+          "run": 633,
+          "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47493367468/job/145590922101",
+          "seconds": 13.0,
+          "logSHA256": "44b7fda59be8a31e6297581f43fe6b26535cac26679f6e5637763424cf8c58fd"
+        },
+        {
+          "run": 634,
+          "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47497910560/job/145605137578",
+          "seconds": 11.0,
+          "logSHA256": "16059309b271649e6c11183badd2efa0e250e7107ce461ad2e605a179297d1aa"
+        }
+      ],
+      "scope": "Each step passed. The two single hosted observations do not isolate scheduling from runner differences."
+    },
+    "universalMacPackage": {
+      "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47497893880/job/145605050141",
+      "buildSeconds": 266.0,
+      "offlineInstallVerificationSeconds": 37.0,
+      "swiftCacheRestored": true,
+      "logSHA256": "004cdfc2bb1362cd4dfeead219e58bb3b46ffc3d5c944f10ff42027cb501bd5b",
+      "comparisonsInLogOrder": [
+        "2026-12-05T08:17:27.8236160Z 384 stdin documents and 7 output location/argument scenarios matched.",
+        "2026-12-05T08:17:35.3601900Z PASS: 246 Swift/Rust pairs matched exit code, stdout and stderr bytes.",
+        "2026-12-05T08:17:38.2770090Z PASS: 116 CLI process checks, 70 providers, fixture-only; no provider requests.",
+        "2026-12-05T08:17:50.5727530Z 384 stdin documents and 7 output location/argument scenarios matched."
+      ],
+      "scope": "Both CLI comparisons finished before the second architecture finished its status-line comparison. Run 170 took 1530 seconds on a cold cache, and run 171 took 266 seconds with a restored cache. The difference includes cache effects."
+    },
+    "iPhoneMobileContracts": {
+      "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47497893880/job/145605050205",
+      "result": "success",
+      "build": "Generic arm64 simulator build-for-testing passed. The tests then ran on the selected simulator.",
+      "unitTests": 67,
+      "uiTests": 6,
+      "failures": 0,
+      "rawIDSpellingTestPassed": true,
+      "logSHA256": "d4afe112666c18bd44b1d1ed0f7cf5cd934b4b4a4b513ba816d158ba8f4f00db"
+    }
   }
 }
