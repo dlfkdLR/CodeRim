@@ -2,7 +2,7 @@ import Foundation
 
 struct FixtureCredential { let token: String }
 enum MobileActivityConnection {
-    static func id(for token: String) -> String { token }
+    static func id(for token: String) -> String { Data(token.utf8).base64EncodedString() }
 }
 struct FixtureAttributes { var connectionID: String }
 enum FixtureActivityState { case active, stale, ended }
@@ -20,7 +20,7 @@ struct ActivityContent { var state: MobileActivityState; var staleDate: Date? }
     var pushToken: Int? { id.isMultiple(of: 2) ? id : nil }
     var updates = 0
     init(_ i: Int, owner: String, state: MobileActivityState) {
-        id=i; attributes = .init(connectionID: owner)
+        id=i; attributes = .init(connectionID: MobileActivityConnection.id(for: owner))
         activityState = [.active,.stale,.ended][i % 3]
         content = .init(state: state, staleDate: nil)
     }
@@ -53,13 +53,16 @@ struct ActivityContent { var state: MobileActivityState; var staleDate: Date? }
 }
 @MainActor final class FixtureModel {
     var loginGeneration = UUID()
-    var credential: FixtureCredential? = .init(token: "fixture")
+    /* product credential storage */
     var serverPushAvailable=false, preferences=MobilePreferences(), providers:[MobileProviderOption]=[]
     var devices:[MobileDevice]=[], serverNotice:String?, displayProviders:[MobileProviderOption]=[]
     var state=MobileActivityState.disconnected, lastRefresh:Date?
     var registered=0,observed=0,followed=0,fetches=0,mode=0
     var second:MobileSnapshotResponse
-    init(_ response:MobileSnapshotResponse) {second=response}
+    init(_ response: MobileSnapshotResponse) {
+        second = response
+        credential = .init(token: "fixture")
+    }
     var client:FixtureClient? { mode==1 ? nil : FixtureClient(self) }
     func register(_ token:Int,activity:FixtureActivity) { registered = registered &* 7 &+ activity.id &+ 1 }
     func observeActivities() { observed += 1 }
@@ -93,6 +96,28 @@ func response(_ i:Int) -> MobileSnapshotResponse {
 }
 @main struct Runner {
     @MainActor static func main() async {
+        if CommandLine.arguments.dropFirst().first == "encoding" {
+            let values = ["e\u{301}", "\u{e9}", "", "example", "example2"]
+            var incoming = response(3)
+            incoming.state.viewRevision = 2
+            var earlier = reading(1)
+            earlier.viewRevision = 1
+            let model = FixtureModel(incoming)
+            for saved in values {
+                model.credential = .init(token: saved)
+                for request in values {
+                    model.state = earlier
+                    FixtureActivity.pool = values.enumerated().map { i, owner in
+                        let room = FixtureActivity(i, owner: owner, state: earlier)
+                        room.activityState = .active
+                        return room
+                    }
+                    let accepted = try! await model.apply(incoming, token: request)
+                    print(accepted, FixtureActivity.pool.map { String($0.updates) }.joined())
+                }
+            }
+            return
+        }
         if CommandLine.arguments.dropFirst().first == "activity-login" {
             for replaceLogin in [false, true] {
                 for count in [1, 2] {

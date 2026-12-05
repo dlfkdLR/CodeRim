@@ -31,7 +31,13 @@ def main():
             app=source('iOS/CodeRimMobile/MobileAppModel.swift')
             a=app.index('    private func apply(_ response:');b=app.index('\n    }',a)+len('\n    }')
             method=app[a:b].replace('private func apply','func apply').replace('Activity<CodeRimActivityAttributes>', 'FixtureActivity')
-            p=out/'fixture.swift';p.write_text((HERE/'fixture.swift').read_text().replace('/* product apply */',method));units.append(p)
+            start = app.index("    private var credential:")
+            end = app.index("    private var client:", start)
+            storage = app[start:end].replace("private var credential: MobileCredential?", "var credential: FixtureCredential?")
+            fixture = (HERE / "fixture.swift").read_text().replace("/* product apply */", method)
+            p = out / "fixture.swift"
+            p.write_text(fixture.replace("/* product credential storage */", storage))
+            units.append(p)
             flags=['-D','CODERIM_RUST_MOBILE_SELECTION','-I',ROOT/'Rust/bridge/include',args.archive.resolve(),'-framework','CoreGraphics','-lsqlite3'] if name=='rust' else []
             exe=out/'replay'
             subprocess.run(['swiftc','-swift-version','6','-O','-parse-as-library','-target',args.arch+'-apple-macosx14.0',*units,*flags,'-o',exe],check=True)
@@ -62,6 +68,21 @@ def main():
             if lines != same_login + replaced_login:
                 raise AssertionError((name, "activity-login", lines))
         print("Verified the remaining activity updates and follow action after a login change.")
+        # Canonically equal tokens can have different raw bytes and different activity owners.
+        owners = [(0, 1), (0, 1), (2,), (3,), (4,)]
+        for name in binaries:
+            expected = []
+            for eligible in owners:
+                for index in range(5):
+                    updates = ["0"] * 5
+                    if index in eligible:
+                        updates[index] = "1"
+                    accepted = "true" if index in eligible else "false"
+                    expected.append(f"{accepted} {''.join(updates)}".encode())
+            lines = run(name, "encoding").splitlines()
+            if lines != expected:
+                raise AssertionError((name, "encoding", lines))
+        print("Verified activity ownership across 25 stored and request token pairs.")
         if args.benchmark:
             timings={k:[] for k in binaries};apply={k:[[],[],[],[]] for k in binaries};digests=set()
             for pair in range(9):

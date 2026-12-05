@@ -273,7 +273,13 @@ final class MobileAppModel: ObservableObject {
         let plan = response.state.refreshHeader(over: state, previousPush: serverPushAvailable, nextPush: nextPush)
         serverPushAvailable = nextPush
         guard plan.registerPush || plan.checkActivities else { return false }
-        let connection = MobileActivityConnection.id(for: token)
+        // Activity ownership hashes the original bytes, including the Unicode spelling.
+        lazy var connection: String = {
+            if let credential, credential.token.utf8.elementsEqual(token.utf8), let activityConnectionID {
+                return activityConnectionID
+            }
+            return MobileActivityConnection.id(for: token)
+        }()
         if plan.registerPush {
             for activity in Activity<CodeRimActivityAttributes>.activities where activity.attributes.connectionID == connection {
                 if let pushToken = activity.pushToken { register(pushToken, activity: activity) }
