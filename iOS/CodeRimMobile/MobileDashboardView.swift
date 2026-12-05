@@ -1,6 +1,4 @@
 import SwiftUI
-#if CODERIM_RUST_MOBILE_FROM_SOURCE
-import CCodeRimMobile
 
 /// Follow the original system timeline and skip ticks that repeat the same label.
 struct RelayRefreshSchedule: TimelineSchedule {
@@ -18,23 +16,29 @@ struct RelayRefreshSchedule: TimelineSchedule {
         var upcoming: Date?
         let lastRefresh: Date?
 
+        // The displayed age changes at 5 seconds, then each second, then each minute.
+        private func displaySeconds(_ elapsed: TimeInterval) -> UInt64 {
+            guard elapsed >= 5 else { return 0 }
+            let seconds = elapsed < Double(UInt64.max) ? UInt64(elapsed) : UInt64.max
+            return seconds < 60 ? seconds : seconds - seconds % 60
+        }
+
         mutating func next() -> Date? {
             guard let current = upcoming else { return nil }
             upcoming = nil
             guard let lastRefresh else { return current }
-            let displayed = cr_mobile_dashboard_display_seconds(current.timeIntervalSince(lastRefresh))
+            let displayed = displaySeconds(current.timeIntervalSince(lastRefresh))
             // Use dates from the system iterator even across floating-point precision boundaries.
             // Limit lookahead to one minute if the wall clock moved behind the last refresh.
             for _ in 0..<60 {
                 guard let tick = seconds.next() else { break }
                 upcoming = tick
-                if cr_mobile_dashboard_display_seconds(tick.timeIntervalSince(lastRefresh)) != displayed { break }
+                if displaySeconds(tick.timeIntervalSince(lastRefresh)) != displayed { break }
             }
             return current
         }
     }
 }
-#endif
 
 /// Welcome until paired, then the dashboard with Settings one tap away.
 struct MobileRootView: View {
@@ -350,11 +354,7 @@ struct MobileDashboardView: View {
     }
 
     private var refreshSchedule: some TimelineSchedule {
-        #if CODERIM_RUST_MOBILE_FROM_SOURCE
         RelayRefreshSchedule(anchor: .now, lastRefresh: model.lastRefresh)
-        #else
-        PeriodicTimelineSchedule(from: .now, by: 1)
-        #endif
     }
 
     private var updated: some View {

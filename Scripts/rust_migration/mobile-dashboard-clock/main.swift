@@ -11,6 +11,10 @@ func legacySchedule(_ anchor: Date) -> some TimelineSchedule { RELEASED_SCHEDULE
 func displayed(_ last: Date?, _ tick: Date) -> String {
     guard let last else { return "Checking…" }
     RELEASED_CLOCK
+    // Previously linked clients still call the C function for these same native timeline dates.
+    let bucket = seconds < 5 ? 0 : seconds < 60 ? seconds : seconds - seconds % 60
+    require(cr_mobile_dashboard_display_seconds(tick.timeIntervalSince(last)) == UInt64(bucket),
+            "Legacy dashboard clock differs at elapsed time \(tick.timeIntervalSince(last))")
     return RELEASED_LABEL
 }
 var ticks = 0, schedules = 0, drawn = 0

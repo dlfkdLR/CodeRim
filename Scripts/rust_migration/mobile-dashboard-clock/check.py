@@ -26,7 +26,8 @@ def main():
     clock = next(s.strip() for s in released.splitlines() if 'let seconds = max(0, Int(context.date' in s)
     if label not in current or clock not in current:
         raise ValueError("The public display text or the elapsed-time expression changed")
-    timeline = current[current.index("struct RelayRefreshSchedule:"):current.index("\n#endif", current.index("struct RelayRefreshSchedule:"))]
+    start = current.index("struct RelayRefreshSchedule:")
+    timeline = current[start:current.index("\n}", start) + 2]
     with tempfile.TemporaryDirectory() as scratch:
         tmp = Path(scratch)
         program = (HERE / "main.swift").read_text().replace("RELEASED_SCHEDULE", schedule.replace(".now", "anchor"))
