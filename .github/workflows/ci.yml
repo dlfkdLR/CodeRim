@@ -97,10 +97,16 @@ jobs:
           python3 Tests/Scripts/rebrand_cli_tests.py
       - name: Validate release scripts
         run: |
-          zsh -n Scripts/*.sh Tests/Scripts/*.zsh
-          for test_script in Tests/Scripts/*_tests.zsh; do
-            "$test_script"
+          for script in Scripts/*.sh Tests/Scripts/*.zsh; do
+            IFS= read -r shebang < "$script"
+            case "$shebang" in
+              *bash) bash -n "$script" ;;
+              *zsh)  zsh -n "$script" ;;
+              *)     sh -n "$script" ;;
+            esac
           done
+          # Each release suite creates its own fixtures.
+          printf '%s\0' Tests/Scripts/*_tests.zsh | xargs -0 -n 1 -P 3 sh -c 'exec "$0"'
       - name: Save source timestamps for incremental builds
         run: python3 Scripts/ci_source_mtimes.py save
 
