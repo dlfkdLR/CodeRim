@@ -1,0 +1,478 @@
+{
+  "run": {
+    "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47476307885",
+    "head": "22f266cea18c01c75481665d3a2627b6228965c8",
+    "attempt": 1,
+    "conclusion": "failure",
+    "outcomes": {
+      "success": 25,
+      "failure": 8
+    },
+    "failed": {
+      "macos-storage-menu (macos-26, arm64)": [
+        "Compare native status menu actions and rendering"
+      ],
+      "windows (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+        "Run actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68"
+      ],
+      "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+        "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+      ],
+      "macos-menu-replay": [
+        "Replay the signed menu probes in opposite order on a fresh Mac"
+      ],
+      "macos-bundle-x86_64": [
+        "Observe the production update restart callback and bounded AppKit veto"
+      ],
+      "macos-15-intel-desktop": [
+        "Compare the published and packaged Settings windows"
+      ],
+      "macos-settings-window-x86_64": [
+        "Compare the published and packaged Settings windows on the runner desktop"
+      ],
+      "iphone-provider-frames": [
+        "Require exact provider frames across builds and their repeats"
+      ]
+    }
+  },
+  "elapsedSeconds": 2601,
+  "peakRunningJobs": 18,
+  "ordinaryCI": {
+    "head": "22f266cea18c01c75481665d3a2627b6228965c8",
+    "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/47476375033",
+    "conclusion": "success",
+    "jobs": {
+      "success": 6
+    }
+  },
+  "macOS": {
+    "measurements": {
+      "arm64": {
+        "artifact": 15915204635,
+        "digest": "sha256:2bd7265a289abed06efd831b6e716efb9e367f3e0203e5751b8e817ea826661c",
+        "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47476307885/job/145540911835",
+        "idle": {
+          "reference": {
+            "cpu_percent": 2.0701868746597034,
+            "footprint_bytes": 20465792,
+            "energy_nj": 0
+          },
+          "candidate": {
+            "cpu_percent": 0.396381941403171,
+            "footprint_bytes": 19449856,
+            "energy_nj": 0
+          }
+        },
+        "launch": {
+          "fresh_profile": {
+            "reference": {
+              "visibleMs": 295.164,
+              "visibleCpuMs": 223.705,
+              "firstProcessCpuMs": 6.657,
+              "firstPollEndMs": 21.176
+            },
+            "candidate": {
+              "visibleMs": 288.94,
+              "visibleCpuMs": 243.323,
+              "firstProcessCpuMs": 7.062,
+              "firstPollEndMs": 22.898
+            },
+            "medianPairedDifferenceMs": -44.739
+          },
+          "reopened_profile": {
+            "reference": {
+              "visibleMs": 280.607,
+              "visibleCpuMs": 241.622,
+              "firstProcessCpuMs": 6.528,
+              "firstPollEndMs": 21.409
+            },
+            "candidate": {
+              "visibleMs": 244.385,
+              "visibleCpuMs": 219.439,
+              "firstProcessCpuMs": 5.789,
+              "firstPollEndMs": 21.771
+            },
+            "medianPairedDifferenceMs": -38.622
+          }
+        }
+      },
+      "x86_64": {
+        "artifact": 15915940087,
+        "digest": "sha256:0c34ef19c97412fb0272c9e6965ccff1d1ccc5937ac22fb8263cdcf73edb8302",
+        "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47476307885/job/145540911797",
+        "idle": {
+          "reference": {
+            "cpu_percent": 0.9918608981355029,
+            "footprint_bytes": 13803520,
+            "energy_nj": 0
+          },
+          "candidate": {
+            "cpu_percent": 0.17182274002892692,
+            "footprint_bytes": 12918784,
+            "energy_nj": 0
+          }
+        },
+        "launch": {
+          "fresh_profile": {
+            "reference": {
+              "visibleMs": 409.578,
+              "visibleCpuMs": 373.622,
+              "firstProcessCpuMs": 10.357,
+              "firstPollEndMs": 34.188
+            },
+            "candidate": {
+              "visibleMs": 407.621,
+              "visibleCpuMs": 354.891,
+              "firstProcessCpuMs": 11.626,
+              "firstPollEndMs": 33.572
+            },
+            "medianPairedDifferenceMs": -80.29
+          },
+          "reopened_profile": {
+            "reference": {
+              "visibleMs": 419.835,
+              "visibleCpuMs": 381.684,
+              "firstProcessCpuMs": 11.056,
+              "firstPollEndMs": 36.097
+            },
+            "candidate": {
+              "visibleMs": 415.612,
+              "visibleCpuMs": 337.913,
+              "firstProcessCpuMs": 10.963,
+              "firstPollEndMs": 35.48
+            },
+            "medianPairedDifferenceMs": -38.006
+          }
+        }
+      }
+    },
+    "scope": "Idle values are medians over three paired 90-second measurements. Each startup role has five trials in alternating pair order. visibleMs is elapsed to the first observed notch. visibleCpuMs and firstProcessCpuMs are the app process CPU recorded in the corresponding probes. firstPollEndMs is elapsed to the first probe reply. Both power counters reported zero on AC. Battery energy and an overall startup improvement remain unverified."
+  },
+  "windows": {
+    "installation": {
+      "x64": {
+        "artifact": {
+          "id": 15913874662,
+          "name": "windows-x64-migration-installation",
+          "digest": "sha256:1100117c63443961be6165f49c307c154936afe1573f19b215b7afb1ea5de56f",
+          "size_in_bytes": 9658423
+        },
+        "completedLifecycleChecks": 15,
+        "publicUpgradeAndRollbackPhases": [
+          "published-installed-and-profile-read",
+          "failed-upgrade-restored-public-registration-binaries-and-profile",
+          "upgraded-candidate-loaded-preserved-profile",
+          "direct-downgrade-refused-with-data-intact",
+          "published-msi-reinstalled-and-profile-read",
+          "published-uninstalled-and-data-preserved"
+        ],
+        "footprint": {
+          "candidateMsiBytes": 142999552,
+          "candidate": {
+            "files": 22,
+            "bytes": 207263124.0,
+            "publicCliBytes": 755200
+          },
+          "published": {
+            "files": 18,
+            "bytes": 210192960.0,
+            "publicCliBytes": 85476168
+          },
+          "publishedMsiBytes": 144211968
+        },
+        "installedCLI": {
+          "writer": {
+            "publishedMedianMs": 240.0775,
+            "candidateMedianMs": 11.8664
+          },
+          "utcEpoch": {
+            "publishedMedianMs": 246.9446,
+            "candidateMedianMs": 10.8968
+          },
+          "utcFraction": {
+            "publishedMedianMs": 246.011,
+            "candidateMedianMs": 11.1526
+          },
+          "localWallClock": {
+            "publishedMedianMs": 238.5747,
+            "candidateMedianMs": 11.324
+          },
+          "localDateOnly": {
+            "publishedMedianMs": 274.6037,
+            "candidateMedianMs": 11.386
+          },
+          "localMinute": {
+            "publishedMedianMs": 272.6438,
+            "candidateMedianMs": 11.3998
+          },
+          "localFraction": {
+            "publishedMedianMs": 231.6301,
+            "candidateMedianMs": 11.6132
+          },
+          "negativeZeroOffset": {
+            "publishedMedianMs": 234.2762,
+            "candidateMedianMs": 10.8896
+          },
+          "shortOffset": {
+            "publishedMedianMs": 237.3089,
+            "candidateMedianMs": 10.8926
+          },
+          "offsetFraction": {
+            "publishedMedianMs": 248.5531,
+            "candidateMedianMs": 11.1049
+          },
+          "calendarFloorText": {
+            "publishedMedianMs": 230.4754,
+            "candidateMedianMs": 214.2285
+          },
+          "calendarCeilingText": {
+            "publishedMedianMs": 207.9434,
+            "candidateMedianMs": 12.3374
+          },
+          "punctuatedExtension": {
+            "publishedMedianMs": 216.8901,
+            "candidateMedianMs": 10.8706
+          },
+          "typedExtension": {
+            "publishedMedianMs": 213.0443,
+            "candidateMedianMs": 233.461
+          },
+          "nestedFields": {
+            "publishedMedianMs": 236.4546,
+            "candidateMedianMs": 10.9481
+          },
+          "sparseRecords": {
+            "publishedMedianMs": 213.7745,
+            "candidateMedianMs": 10.8793
+          },
+          "rootExtension": {
+            "publishedMedianMs": 214.6691,
+            "candidateMedianMs": 10.8177
+          },
+          "creditHistory": {
+            "publishedMedianMs": 236.6128,
+            "candidateMedianMs": 10.8796
+          },
+          "fullCreditHistory": {
+            "publishedMedianMs": 328.3763,
+            "candidateMedianMs": 47.6447
+          },
+          "quotaText": {
+            "publishedMedianMs": 217.6203,
+            "candidateMedianMs": 11.3765
+          },
+          "exactBoundaries": {
+            "publishedMedianMs": 235.1449,
+            "candidateMedianMs": 10.2454
+          }
+        }
+      },
+      "arm64": {
+        "artifact": {
+          "id": 15915245187,
+          "name": "windows-arm64-migration-installation",
+          "digest": "sha256:761e2912b72d89261536cbf63ca1b75d4fb709dd0b31bcc38f84f04ad8a86164",
+          "size_in_bytes": 9686338
+        },
+        "completedLifecycleChecks": 15,
+        "publicUpgradeAndRollbackPhases": [
+          "published-installed-and-profile-read",
+          "failed-upgrade-restored-public-registration-binaries-and-profile",
+          "upgraded-candidate-loaded-preserved-profile",
+          "direct-downgrade-refused-with-data-intact",
+          "published-msi-reinstalled-and-profile-read",
+          "published-uninstalled-and-data-preserved"
+        ],
+        "footprint": {
+          "candidate": {
+            "files": 22,
+            "bytes": 210659242.0,
+            "publicCliBytes": 671744
+          },
+          "candidateMsiBytes": 134029312,
+          "publishedMsiBytes": 135503872,
+          "published": {
+            "files": 18,
+            "bytes": 213780552.0,
+            "publicCliBytes": 94323542
+          }
+        },
+        "installedCLI": {
+          "writer": {
+            "publishedMedianMs": 198.9521,
+            "candidateMedianMs": 15.409
+          },
+          "utcEpoch": {
+            "publishedMedianMs": 197.309,
+            "candidateMedianMs": 15.0333
+          },
+          "utcFraction": {
+            "publishedMedianMs": 195.9071,
+            "candidateMedianMs": 15.0063
+          },
+          "localWallClock": {
+            "publishedMedianMs": 197.9914,
+            "candidateMedianMs": 15.9603
+          },
+          "localDateOnly": {
+            "publishedMedianMs": 197.6956,
+            "candidateMedianMs": 15.958
+          },
+          "localMinute": {
+            "publishedMedianMs": 196.7305,
+            "candidateMedianMs": 15.842
+          },
+          "localFraction": {
+            "publishedMedianMs": 217.1826,
+            "candidateMedianMs": 16.0548
+          },
+          "negativeZeroOffset": {
+            "publishedMedianMs": 198.551,
+            "candidateMedianMs": 15.1689
+          },
+          "shortOffset": {
+            "publishedMedianMs": 198.8769,
+            "candidateMedianMs": 15.7745
+          },
+          "offsetFraction": {
+            "publishedMedianMs": 195.4715,
+            "candidateMedianMs": 15.2865
+          },
+          "calendarFloorText": {
+            "publishedMedianMs": 191.471,
+            "candidateMedianMs": 204.2401
+          },
+          "calendarCeilingText": {
+            "publishedMedianMs": 191.7788,
+            "candidateMedianMs": 15.3133
+          },
+          "punctuatedExtension": {
+            "publishedMedianMs": 194.9645,
+            "candidateMedianMs": 14.5571
+          },
+          "typedExtension": {
+            "publishedMedianMs": 195.7087,
+            "candidateMedianMs": 230.1195
+          },
+          "nestedFields": {
+            "publishedMedianMs": 217.7011,
+            "candidateMedianMs": 15.5091
+          },
+          "sparseRecords": {
+            "publishedMedianMs": 194.5722,
+            "candidateMedianMs": 15.3343
+          },
+          "rootExtension": {
+            "publishedMedianMs": 194.8903,
+            "candidateMedianMs": 15.1722
+          },
+          "creditHistory": {
+            "publishedMedianMs": 213.7385,
+            "candidateMedianMs": 15.0363
+          },
+          "fullCreditHistory": {
+            "publishedMedianMs": 277.4845,
+            "candidateMedianMs": 42.3987
+          },
+          "quotaText": {
+            "publishedMedianMs": 199.6795,
+            "candidateMedianMs": 15.8403
+          },
+          "exactBoundaries": {
+            "publishedMedianMs": 213.1834,
+            "candidateMedianMs": 14.6182
+          }
+        }
+      }
+    },
+    "scope": "The published v2.1.41 MSI and migration payload ran in separate installation phases on hosted x64 and ARM64. Each CLI timing used seven newly started processes. A later revision adds stronger checks on the source of legacy MSI rejection.",
+    "arm64DotnetSetup": {
+      "sha256": "104dcb3ccff2437bb9928b69771470cc16d12280ebcce9b42c32ad493907ff72",
+      "records": [
+        "2026-12-05T04:00:55.3474117Z dotnet-install: .NET Core Runtime with version '10.0.15' is already installed.",
+        "2026-12-05T04:00:55.7118837Z Internal CLR error. (0x80131506)",
+        "2026-12-05T04:00:55.8966826Z ##[error]Failed to install dotnet, exit code: 3221225477. Fatal error.",
+        "Internal CLR error. (0x80131506)"
+      ]
+    }
+  },
+  "iphone": {
+    "artifact": 15915608512,
+    "digest": "sha256:e02501636c09e48d093e882e7e1b02e1e3e5bf0ecee420e44f92bf81f5b6d8a4",
+    "run166": {
+      "sources": {
+        "previous": "68adbbaede03385ca2e2953b671199ee60fbd1cd",
+        "candidate": "22f266cea18c01c75481665d3a2627b6228965c8",
+        "published": "14c332b30fd35cd266b40a4f9384b4b065b63707"
+      },
+      "selectionFramesMatchingHistorical": 5,
+      "listMatchesHistoricalSelectionFrame": [],
+      "fullScreen": {
+        "settled-provider-list": {
+          "matchingPairs": 1,
+          "pairs": 10,
+          "largestDifferencePixels": 64
+        },
+        "settled-provider-match": {
+          "matchingPairs": 6,
+          "pairs": 10,
+          "largestDifferencePixels": 394
+        },
+        "settled-no-provider": {
+          "matchingPairs": 4,
+          "pairs": 10,
+          "largestDifferencePixels": 394
+        },
+        "before-provider-selection-screen": {
+          "matchingPairs": 10,
+          "pairs": 10,
+          "largestDifferencePixels": 0
+        }
+      }
+    },
+    "runs163Through166": {
+      "canonical": "260f5d3ce9301858248f8989fc56595246693759e66df3374316fb9eaa7e3964",
+      "samplesPerJourney": 20,
+      "canonicalSelectionFrames": 20,
+      "canonicalListFrames": 3
+    },
+    "scope": "The two screenshot journeys launch the app separately. Matching the selection screenshot across runs does not clear the other three full-screen comparisons."
+  },
+  "intelMacOS15Settings": {
+    "job": 145540911752,
+    "pairs": 24,
+    "pixelComparisons": 14139840,
+    "axMatching": 24,
+    "withinBuildRepeatsMatching": 48,
+    "betweenBuildChangedPixels": 5,
+    "scope": "The five candidate pixel colors all appeared at the same coordinates in earlier captures of the same verified public executable. The current frames still differ."
+  },
+  "mobileContracts": {
+    "mobile-contracts": {
+      "head": "22f266cea18c01c75481665d3a2627b6228965c8",
+      "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47476307885/job/145536479506",
+      "result": "success",
+      "logSha256": "f69c7921b7cdccdb8b2fbfddb1d8837d5908c5a45ae7cc34d87575e986bac563",
+      "evidence": [
+        "2026-12-05T04:07:58.0417070Z \t Executed 20 tests, with 0 failures (0 unexpected) in 0.874 (0.946) seconds",
+        "2026-12-05T04:07:58.1374600Z Test Case '-[CodeRimMobileTests.MobileLifecycleTests testActivityFollowsAPositiveTotalAcrossIntegerBounds]' passed (0.001 seconds).",
+        "2026-12-05T04:08:00.2040810Z \t Executed 46 tests, with 0 failures (0 unexpected) in 1.233 (1.634) seconds",
+        "2026-12-05T04:08:00.2541760Z \t Executed 66 tests, with 0 failures (0 unexpected) in 2.107 (2.582) seconds",
+        "2026-12-05T04:08:00.2913180Z \t Executed 66 tests, with 0 failures (0 unexpected) in 2.107 (2.590) seconds",
+        "2026-12-05T04:10:56.9116910Z \t Executed 5 tests, with 0 failures (0 unexpected) in 167.524 (167.533) seconds",
+        "2026-12-05T04:10:56.9271190Z \t Executed 5 tests, with 0 failures (0 unexpected) in 167.524 (167.534) seconds",
+        "2026-12-05T04:10:56.9469990Z \t Executed 5 tests, with 0 failures (0 unexpected) in 167.524 (167.536) seconds"
+      ]
+    },
+    "mobile-relay-and-device": {
+      "head": "22f266cea18c01c75481665d3a2627b6228965c8",
+      "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47476307885/job/145536479572",
+      "result": "success",
+      "logSha256": "96c9edbfa55f75294d07d78e3c4312a95385b2b1e2584d223b105877a5786c9b",
+      "evidence": [
+        "2026-12-05T04:03:22.6152550Z [mobile-registration] arm64 738 658d66258e3f7fd9aaf726213d67c0d42ac1da64ce1e42f1f7cc3e717a39113d",
+        "2026-12-05T04:03:25.4839290Z [mobile-follow] arm64 13056 1f5c5cf92e9eaee9677355a2f1c8b2493e9709175389977ece2985b564a63fbb"
+      ]
+    }
+  }
+}
