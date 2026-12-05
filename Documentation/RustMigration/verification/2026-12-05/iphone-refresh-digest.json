@@ -1,0 +1,139 @@
+{
+  "reviewedCommit": "972d3569f5edf830d38c425bf6da555667d2926e",
+  "decision": "Keep CryptoKit hashing and the existing Rust hex encoder. The Swift ActivityKit model defers the digest until it encounters an activity and reuses its existing cached ID only for the same UTF-8 token bytes. Assigning a credential clears the cache. Canonically equivalent text can still identify two different activities.",
+  "independentEffects": {
+    "source": {
+      "arm64": {
+        "eventRows": 1344,
+        "outputSHA": "ac6183513cbc7c8ae467e89e741e724627a914993e313bc1686d770d23926fd5",
+        "totalDigests": 336
+      },
+      "x86_64": {
+        "eventRows": 1344,
+        "outputSHA": "ac6183513cbc7c8ae467e89e741e724627a914993e313bc1686d770d23926fd5",
+        "totalDigests": 336
+      }
+    },
+    "proposal": {
+      "arm64": {
+        "eventRows": 1344,
+        "outputSHA": "ac6183513cbc7c8ae467e89e741e724627a914993e313bc1686d770d23926fd5",
+        "totalDigests": 168
+      },
+      "x86_64": {
+        "eventRows": 1344,
+        "outputSHA": "ac6183513cbc7c8ae467e89e741e724627a914993e313bc1686d770d23926fd5",
+        "totalDigests": 168
+      }
+    }
+  },
+  "ordinaryDifferential": {
+    "hostArchitectures": [
+      "arm64",
+      "x86_64 via Rosetta"
+    ],
+    "perArchitecture": 4352,
+    "release": "v2.1.41",
+    "traceSHA256": "66e803fc9e408be3fc81d21d05da7631c79c19ac6c7bc8cbd0efefe4dc2a1b4b",
+    "additionalCases": "Session changes during retry and update, plus 25 pairs of stored/request tokens per implementation."
+  },
+  "acceptedRefreshTiming": {
+    "scope": "Apple Silicon release-optimized real Swift apply, production CryptoKit and Rust connector, synthetic login and simulated ActivityKit with accepted snapshots. Timer covers apply, excluding state reset. First clears credential cache on each iteration; repeat keeps login. 6000 calls per case, 12 rotated rounds, with the real product observeActivities called within every accepted apply.",
+    "unit": "nanoseconds per accepted refresh. First resets the credential cache before every timed call and repeat retains the login. These groups describe the synthetic setup, not application launch.",
+    "author12RoundMedian": {
+      "previous": {
+        "0-repeat": 3186.911666666667,
+        "0-first": 3013.8407500000003,
+        "1-repeat": 5298.17775,
+        "1-first": 7123.881833333333,
+        "7-repeat": 11703.338083333334,
+        "7-first": 12539.313
+      },
+      "lazyReuse": {
+        "0-repeat": 1316.24225,
+        "0-first": 1399.039,
+        "1-repeat": 3797.4578333333334,
+        "1-first": 6047.5795,
+        "7-repeat": 10483.801749999999,
+        "7-first": 11762.187
+      }
+    },
+    "independent4PairMedian": {
+      "previous": {
+        "0-repeat": 3010.677333333333,
+        "0-first": 2612.034,
+        "1-repeat": 4624.222083333334,
+        "1-first": 6393.21975,
+        "7-repeat": 10280.002333333334,
+        "7-first": 11124.899833333333
+      },
+      "lazyReuse": {
+        "0-repeat": 1095.6425,
+        "0-first": 1024.3306666666667,
+        "1-repeat": 3543.699666666667,
+        "1-first": 5234.312333333333,
+        "7-repeat": 9270.32625,
+        "7-first": 11499.413416666666
+      }
+    },
+    "independentPairsCandidateWasFaster": {
+      "0-repeat": 4,
+      "0-first": 4,
+      "1-repeat": 4,
+      "1-first": 4,
+      "7-repeat": 4,
+      "7-first": 2
+    },
+    "unresolved": "With seven activities on first use the independent run favored the candidate in two of four pairs. The original run favored it in six of twelve pairs. This case has no established speedup."
+  },
+  "unadoptedTrials": {
+    "tokenKeyedCache": {
+      "method": "Real native observeActivities and credential getter, synthetic in-memory ActivityKit with real SHA256 identity, Apple Silicon. 14 alternate pairs; 20k warm calls per cell.",
+      "observeActivitiesMedianNs": {
+        "previous": {
+          "0": 50.704175,
+          "1": 310.16042500000003,
+          "7": 1318.4948,
+          "16": 2248.559375
+        },
+        "keyed": {
+          "0": 62.6156,
+          "1": 971.594775,
+          "7": 5126.549999999999,
+          "16": 11440.1875
+        }
+      },
+      "reason": "The proposed getter repeated a raw-token comparison while collecting each activity. With seven activities its median observation cost rose."
+    },
+    "perObservationLocalID": {
+      "method": "Apple Silicon release-optimized real Swift apply, production CryptoKit and Rust connector, synthetic login and simulated ActivityKit with accepted snapshots. Timer covers apply, excluding state reset. First clears credential cache on each iteration; repeat keeps login. 6000 calls per case, 12 rotated rounds, with the real product observeActivities called within every accepted apply.",
+      "sevenFirstNs": {
+        "previous": 12199.659333333333,
+        "lazyReuse": 13190.953666666666,
+        "hoist": 12329.8325
+      },
+      "reason": "An additional lazy value in the observer did not establish a seven-activity first-use advantage over the original model."
+    }
+  },
+  "build": {
+    "source": "475db666df8a61a5359f351e2c697b2184e2097c3301373e14cc2d80daf23252",
+    "xcode": "Xcode 27.2\nBuild version 27B52",
+    "app": "CodeRimMobile",
+    "linkedSymbols": [
+      "_cr_mobile_refresh_header",
+      "_cr_mobile_reconcile_snapshot",
+      "_cr_mobile_digest_hex"
+    ],
+    "testBundles": [
+      "CodeRimMobileTests.xctest",
+      "CodeRimMobileUITests.xctest"
+    ],
+    "mode": "Release build-for-testing, generic arm64 iOS Simulator; no UI launched"
+  },
+  "limits": [
+    "Tests use synthetic logins and simulated ActivityKit. Windowless Release build-for-testing covered the app and XCTest bundles.",
+    "Device-level latency, power and production Live Activity behavior remain open."
+  ],
+  "previousMigrationRevision": "581ad2f642f2496cdd0020ce2bcc340fb6dda409",
+  "independentComparison": "Swift input and effect traces compare the model at previousMigrationRevision to reviewedCommit on arm64 and translated x86_64. The ordinary differential separately checks v2.1.41."
+}
