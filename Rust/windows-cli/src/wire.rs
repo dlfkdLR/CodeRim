@@ -207,7 +207,8 @@ impl J {
         }
     }
     pub fn pretty(&self) -> Option<String> {
-        let mut s = String::new();
+        // The CLI envelope includes the command, period, timestamp and provider array.
+        let mut s = String::with_capacity(256);
         self.write(&mut s, 0)?;
         Some(s)
     }
@@ -324,7 +325,13 @@ fn write_double(out: &mut String, value: f64) -> Option<()> {
 
 fn quoted(out: &mut String, s: &str) {
     out.push('"');
-    for c in s.chars() {
+    let mut start = 0;
+    for (index, c) in s.char_indices() {
+        if matches!(c, ' '..='~') && !matches!(c, '\\' | '"' | '\'' | '&' | '+' | '<' | '>' | '`') {
+            continue;
+        }
+        out.push_str(&s[start..index]);
+        start = index + c.len_utf8();
         match c {
             '\\' => out.push_str("\\\\"),
             '\t' => out.push_str("\\t"),
@@ -332,14 +339,18 @@ fn quoted(out: &mut String, s: &str) {
             '\r' => out.push_str("\\r"),
             '\u{8}' => out.push_str("\\b"),
             '\u{c}' => out.push_str("\\f"),
-            ' '..='~' if !matches!(c, '"' | '\'' | '&' | '+' | '<' | '>' | '`') => out.push(c),
             _ => {
                 let mut pair = [0; 2];
                 for unit in c.encode_utf16(&mut pair) {
-                    write!(out, "\\u{unit:04X}").unwrap();
+                    out.push_str("\\u");
+                    for shift in [12, 8, 4, 0] {
+                        let nibble = usize::from((*unit >> shift) & 15);
+                        out.push(char::from(b"0123456789ABCDEF"[nibble]));
+                    }
                 }
             }
         }
     }
+    out.push_str(&s[start..]);
     out.push('"');
 }

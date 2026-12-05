@@ -46,13 +46,17 @@ fn entry(row: &J, credits: bool, render: bool) -> Option<J> {
     if !render {
         return Some(J::Null);
     }
-    let mut out = J::object([("date", J::text(day)), ("model", model.clone())]);
-    for (key, value) in COUNTS.into_iter().zip(counts) {
-        out.put(key, value.clone())?;
-    }
-    out.put("cost", cost.map_or(J::Null, J::Float))?;
-    out.put("estimatedCost", estimate.map_or(J::Null, J::Float))?;
-    Some(out)
+    let [input, output, reasoning, requests] = counts;
+    Some(J::object([
+        ("date", J::text(day)),
+        ("model", model.clone()),
+        ("inputTokens", input.clone()),
+        ("outputTokens", output.clone()),
+        ("reasoningTokens", reasoning.clone()),
+        ("requests", requests.clone()),
+        ("cost", cost.map_or(J::Null, J::Float)),
+        ("estimatedCost", estimate.map_or(J::Null, J::Float)),
+    ]))
 }
 
 pub fn history(raw: &J, render: bool) -> Option<J> {
