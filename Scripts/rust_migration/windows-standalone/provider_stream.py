@@ -32,6 +32,11 @@ def valid_streams(ids):
             length = boundary + delta
             if length <= 8 * 1024**2:
                 yield f"{length}-bytes", padded(wire, length)
+    # Keep both providers in the result after the decoder has reused its scratch space.
+    mixed_names = wire.replace(b'"name":"codex"', br'"na\u006de":"co\u0064ex \ud83e\uddea"')
+    mixed_names = mixed_names.replace(b'"name":"claude"', br'"name":"clau\u0064e\nprovider"')
+    for length in (65535, 65536):
+        yield f"escaped-provider-names-{length}", padded(mixed_names, length)
     yield "zero-providers", padded(compact(snapshot([])), 65536)
     yield "seventy-providers", compact(snapshot(ids, 16))
     yield "512-windows", compact(snapshot(["codex"], 512))
@@ -69,6 +74,8 @@ def fallback_streams(ids):
     for label, payload, expected in (
             ("unknown-root-extension", wire[:-1] + b',"future":true}', 0),
             ("duplicate-header", wire.replace(b'"schemaVersion":1', b'"schemaVersion":2,"schemaVersion":1'), 0),
+            ("escaped-duplicate-after-invalid",
+             wire.replace(b'"durationMinutes":0', br'"durationMinutes":false,"durat\u0069onMinutes":0'), 1),
             ("nested-alias", wire.replace(b'"durationMinutes":0', b'"durationMinutes":0,"DurationMinutes":25'), 0),
             ("trailing-token", wire + b" false", 1),
             ("unsupported-schema", wire.replace(b'"schemaVersion":1', b'"schemaVersion":3'), 1)):

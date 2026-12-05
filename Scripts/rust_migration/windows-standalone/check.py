@@ -67,6 +67,7 @@ with private_fixture() as tmp:
         if a!=b:
             raise AssertionError((label,a[0],b[0],a[1][:700],b[1][:700],a[2][:300],b[2][:300]))
         registry.append(dict(label=label,status=a[0],stdout=hashlib.sha256(a[1]).hexdigest(),stderr=hashlib.sha256(a[2]).hexdigest()))
+        return b[1]
     def check_round_trip(snapshot, path, label, values, registry):
         path.write_text(json.dumps(snapshot), encoding='utf8')
         argv = ['usage', '--snapshot', path, '--format', 'json']
@@ -248,10 +249,14 @@ with private_fixture() as tmp:
                 commands = [(cmd, fmt) for cmd in ('usage', 'tokens', 'limits') for fmt in ('text', 'json')]
             for cmd, fmt in commands:
                 argv = [cmd, '--snapshot', stream_path, '--format', fmt]
-                if label != 'zero-providers':
+                both_names = label.startswith('escaped-provider-names-')
+                if label != 'zero-providers' and not both_names:
                     argv += ['--provider', 'codex']
-                compare(f'stream {label} {cmd} {fmt}', argv, native_env, native_cases)
+                stdout = compare(f'stream {label} {cmd} {fmt}', argv, native_env, native_cases)
                 assert native_cases[-1]['status'] == 0
+                if both_names:
+                    names = [row['name'] for row in json.loads(stdout)['providers']]
+                    assert names == ['codex 🧪', 'claude\nprovider'], names
     finally: hidden.rename(host)
     for label, wire, expected in fallback_streams(provider_ids):
         stream_path.write_bytes(wire)
