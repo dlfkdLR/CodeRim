@@ -1,0 +1,151 @@
+{
+  "reviewedRevision": "4da4083dfc2d4974320ec12bbba32baf0c88242f",
+  "previousSourceInventory": {
+    "revision": "55d0a9318e8244c95caa0f24c7fe986017b4c844",
+    "registeredRustSourcesAndAssets": 204,
+    "changedFilesUnderRust": 0,
+    "identicalPathAndBlobPairs": 204,
+    "bothInventoriesSha256": "4ba431ef03293148ad972d914db5ea8023ee52b4fe528a82b3399159470f4a85",
+    "format": "Sorted tracked production .rs and .bin paths, tab, Git blob ID, newline. The same five test and experiment paths are excluded as in the provider-selection reconciliation."
+  },
+  "decision": "Keep the current event reducer and its timer generations. The Mac host suppresses a pointer-enter call when the notch is expanded and no fold is scheduled. Re-entry still dispatches when a pending fold needs cancellation.",
+  "comparisons": {
+    "arm64": {
+      "fullNativeAlternative": {
+        "identicalStateTraceRows": 36864,
+        "processCpuNsPerTransition": {
+          "mixed": {
+            "medianByImplementation": {
+              "swift": 51.426923076923075,
+              "ffi": 50.74846153846154
+            },
+            "nativeFasterPairs": 3,
+            "pairs": 12
+          },
+          "pointer": {
+            "medianByImplementation": {
+              "swift": 47.11692307692307,
+              "ffi": 48.97769230769231
+            },
+            "nativeFasterPairs": 6,
+            "pairs": 12
+          }
+        },
+        "medianWallNsPerCursorStep": {
+          "folded": {
+            "rust": 687.3056,
+            "native-interaction": 592.6638666666666
+          },
+          "crossings": {
+            "rust": 6815.841666666666,
+            "native-interaction": 6917.0278
+          },
+          "expanded": {
+            "rust": 1538.8388666666667,
+            "native-interaction": 1603.6083333333333
+          }
+        },
+        "freshProcessPairsPerCursorProfile": 7
+      },
+      "selectedHostCondition": {
+        "cursorObservations": 2368,
+        "stepsPerCursorProfile": 15000,
+        "calls": {
+          "folded": {
+            "previous": 0,
+            "candidate": 0,
+            "checksum": 480000,
+            "windowRoutingWrites": 0
+          },
+          "crossings": {
+            "previous": 6875,
+            "candidate": 1875,
+            "checksum": 423125,
+            "windowRoutingWrites": 3750
+          },
+          "expanded": {
+            "previous": 15000,
+            "candidate": 0,
+            "checksum": 345000,
+            "windowRoutingWrites": 0
+          }
+        },
+        "stateTraceRowsPerEngine": 23040,
+        "stateTraceSha256": "1c985dc401b893799c0038f24b725bcd76571bb90da792a60da6b883202bfe93",
+        "swiftAndRustPairOutputsEqual": true
+      }
+    },
+    "x86_64": {
+      "fullNativeAlternative": {
+        "identicalStateTraceRows": 36864,
+        "processCpuNsPerTransition": {
+          "mixed": {
+            "medianByImplementation": {
+              "swift": 87.19192307692308,
+              "ffi": 86.69538461538461
+            },
+            "nativeFasterPairs": 5,
+            "pairs": 12
+          },
+          "pointer": {
+            "medianByImplementation": {
+              "swift": 76.49076923076923,
+              "ffi": 79.45115384615384
+            },
+            "nativeFasterPairs": 8,
+            "pairs": 12
+          }
+        },
+        "medianWallNsPerCursorStep": {
+          "folded": {
+            "rust": 1291.7916666666667,
+            "native-interaction": 1135.6805333333334
+          },
+          "crossings": {
+            "rust": 11261.461133333334,
+            "native-interaction": 9701.394466666667
+          },
+          "expanded": {
+            "rust": 2390.4528,
+            "native-interaction": 2342.8360666666667
+          }
+        },
+        "freshProcessPairsPerCursorProfile": 7
+      },
+      "selectedHostCondition": {
+        "cursorObservations": 2368,
+        "stepsPerCursorProfile": 15000,
+        "calls": {
+          "folded": {
+            "previous": 0,
+            "candidate": 0,
+            "checksum": 480000,
+            "windowRoutingWrites": 0
+          },
+          "crossings": {
+            "previous": 6875,
+            "candidate": 1875,
+            "checksum": 423125,
+            "windowRoutingWrites": 3750
+          },
+          "expanded": {
+            "previous": 15000,
+            "candidate": 0,
+            "checksum": 345000,
+            "windowRoutingWrites": 0
+          }
+        },
+        "stateTraceRowsPerEngine": 23040,
+        "stateTraceSha256": "1c985dc401b893799c0038f24b725bcd76571bb90da792a60da6b883202bfe93",
+        "swiftAndRustPairOutputsEqual": true
+      }
+    }
+  },
+  "scope": "The full Swift alternative and the Rust implementation were timed in optimized local executables. The final host condition was tested using the actual controller methods with a private AppKit panel that was never shown. x86_64 ran under Rosetta on Apple Silicon. These measurements do not establish an improvement in frame rate, user-visible latency or energy.",
+  "independentChecks": {
+    "packet": "2fea236668ff8271aebe3126ac3cedc37004691b81a56598e33cfee41dcd5104",
+    "resultRowsPerExecutable": 5455,
+    "executables": 8,
+    "receiptSha256": "60c0718889b521cdf25d67a7c80e408d291d65f744981c6eebf0d742ae4c0352"
+  }
+}
