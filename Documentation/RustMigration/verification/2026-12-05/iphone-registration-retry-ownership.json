@@ -1,0 +1,422 @@
+{
+  "currentOwnership": {
+    "previousReview": "581ad2f642f2496cdd0020ce2bcc340fb6dda409",
+    "reviewedRevision": "55d0a9318e8244c95caa0f24c7fe986017b4c844",
+    "registeredRustSourcesAndAssets": 204,
+    "sameGitBlob": 201,
+    "changed": {
+      "Rust/bridge/src/lib.rs": {
+        "previous": "097063bc3d6b967865cb9504f6e7f57bcc8952b0",
+        "current": "82cf8c935e916c39e841b3857af29d9b984f21aa"
+      },
+      "Rust/bridge/src/mobile.rs": {
+        "previous": "82acbb18263e620e00c72e2dd55c071b83cb7e03",
+        "current": "a36043153835e95879bc67235f2ef31db577ca86"
+      },
+      "Rust/bridge/src/mobile_registration.rs": {
+        "previous": "33336c487c3960ff13b0b3a64ae98206ef1ea86e",
+        "current": "239e7a376d172b6a832f219d60f49a30f9e4d375"
+      }
+    },
+    "previousManifestSHA256": "6b6a712a84653b4ef3df2225155f63cfec99c353564fecb1e39c9176e028541b",
+    "currentManifestSHA256": "4ba431ef03293148ad972d914db5ea8023ee52b4fe528a82b3399159470f4a85",
+    "owner": "Swift retries ActivityKit starter and activity registrations on the app main actor. Rust encodes the token bytes. The previous exported step function remains available to older clients of the full Cargo archive. The Xcode product omits this entry point."
+  },
+  "localRegistrationReplay": {
+    "scope": "Local Apple Silicon and Rosetta. Production registration methods ran with a scripted relay, virtual sleeps and synthetic ActivityKit tokens in a network-denied sandbox. Host process timings include task scheduling. Real iPhone execution and network service latency were not measured.",
+    "rows": 738,
+    "tokenWireCases": 18,
+    "registrationScenarios": 720,
+    "traceSha256": "658d66258e3f7fd9aaf726213d67c0d42ac1da64ce1e42f1f7cc3e717a39113d",
+    "benchmark": {
+      "arm64": {
+        "previousAndProposedUseSameRustEncoder": true,
+        "unit": "ns per scripted registration scenario",
+        "samples": {
+          "previous": [
+            36521.45972222222,
+            46952.20416666667,
+            54100.29652777778,
+            50376.00833333333,
+            53779.02777777778,
+            51205.15138888889,
+            53661.51666666667,
+            47240.59861111111,
+            51100.42916666667,
+            55656.8625,
+            53666.65069444444,
+            50598.1375
+          ],
+          "candidate": [
+            49026.697222222225,
+            52727.754166666666,
+            50140.97152777778,
+            51729.28888888889,
+            52479.98819444444,
+            53193.57777777778,
+            50505.36388888889,
+            49554.62222222222,
+            52934.65555555555,
+            49600.29722222222,
+            53040.05763888889,
+            48893.77777777778
+          ]
+        },
+        "medians": {
+          "previous": 51152.79027777778,
+          "candidate": 51117.32638888889
+        },
+        "candidateFasterPairedSamples": 6,
+        "pairedMedianDifferenceNs": 363.34375000000364
+      },
+      "x86_64": {
+        "previousAndProposedUseSameRustEncoder": true,
+        "unit": "ns per scripted registration scenario",
+        "samples": {
+          "previous": [
+            92954.10138888888,
+            84592.76736111111,
+            71042.72986111112,
+            92340.46319444444,
+            93067.54027777778,
+            94902.42152777778,
+            85465.91875,
+            92583.28125,
+            92322.40347222223,
+            95228.06875,
+            95206.53680555556,
+            89039.97986111112
+          ],
+          "candidate": [
+            70849.44583333333,
+            77160.87013888889,
+            75036.3111111111,
+            83470.89305555556,
+            95725.73402777778,
+            92930.20763888888,
+            93986.52777777778,
+            90120.72291666667,
+            90233.04861111111,
+            71832.6263888889,
+            94799.45138888889,
+            95396.78611111111
+          ]
+        },
+        "medians": {
+          "previous": 92461.87222222221,
+          "candidate": 90176.88576388889
+        },
+        "candidateFasterPairedSamples": 8,
+        "pairedMedianDifferenceNs": -2030.7843750000102
+      }
+    },
+    "instrumentedCalls": {
+      "rust": {
+        "total": 4710,
+        "minimum": 0,
+        "maximum": 18,
+        "rows": 738,
+        "traceSha256": "658d66258e3f7fd9aaf726213d67c0d42ac1da64ce1e42f1f7cc3e717a39113d"
+      },
+      "proposed": {
+        "total": 0,
+        "minimum": 0,
+        "maximum": 0,
+        "rows": 738,
+        "traceSha256": "658d66258e3f7fd9aaf726213d67c0d42ac1da64ce1e42f1f7cc3e717a39113d"
+      }
+    }
+  },
+  "hostCargoABI": {
+    "cases": 28672,
+    "sha256": "33a260acf94093b38d6c71bf35d4253799de340971cd373ce185e5487c527acf",
+    "fullCargo": {
+      "bytes": 2114064,
+      "sha256": "000bb80f866ccee8551132bbd4ced6c0d1cca69f50d750900da1f268a0aeb088",
+      "registration": true,
+      "encoder": true
+    }
+  },
+  "oldSwiftClientLink": {
+    "aarch64-apple-ios-sim": {
+      "cargoArchiveSha256": "356a969c53bf397c708fefe07a6d373d91e3a487d9798ddd28ce7d33714c562d",
+      "archiveBytes": 19121672,
+      "requiredClientReferences": [
+        "_cr_mobile_push_token_hex",
+        "_cr_mobile_registration_step"
+      ],
+      "linkedClientSymbols": [
+        "_cr_mobile_push_token_hex",
+        "_cr_mobile_registration_step"
+      ],
+      "swiftOldConsumerSHA256": "bf7f77c5ec72bfd6e7442d5377bb6a0618c5d0cf41b8979adf93b472d2b1ba46",
+      "oldHeaderSHA256": "ea2123052a2a8bc23aaf3dcb84d29150c433c5612f5ac3d349138e9c16e8c838",
+      "linkedBinarySHA256": "d41b3b2a0471d8a3bbe6af920e21ed2e0d46747d02f91c1370f924b1a20f03b2",
+      "lcBuildVersion": "Load command 11\n      cmd LC_BUILD_VERSION\n  cmdsize 32\n platform IOSSIMULATOR\n    minos 17.0\n      sdk 27.2\n   ntools 1\n     tool LD\n  version 27106.1",
+      "executed": false
+    },
+    "aarch64-apple-ios": {
+      "cargoArchiveSha256": "923d538d9a0a85a646d60139fbf0a8111af95fa22b944c678fd955a0074712e2",
+      "archiveBytes": 19127256,
+      "requiredClientReferences": [
+        "_cr_mobile_push_token_hex",
+        "_cr_mobile_registration_step"
+      ],
+      "linkedClientSymbols": [
+        "_cr_mobile_push_token_hex",
+        "_cr_mobile_registration_step"
+      ],
+      "swiftOldConsumerSHA256": "bf7f77c5ec72bfd6e7442d5377bb6a0618c5d0cf41b8979adf93b472d2b1ba46",
+      "oldHeaderSHA256": "ea2123052a2a8bc23aaf3dcb84d29150c433c5612f5ac3d349138e9c16e8c838",
+      "linkedBinarySHA256": "3bbaff5b900b90ff85d99c686a1e53c9e17869432851800c3739bd7caab4ccf2",
+      "lcBuildVersion": "Load command 11\n      cmd LC_BUILD_VERSION\n  cmdsize 32\n platform IOS\n    minos 17.0\n      sdk 27.2\n   ntools 1\n     tool LD\n  version 27106.1",
+      "executed": false
+    }
+  },
+  "xcodeSimulatorProducts": {
+    "baseline": {
+      "CodeRimMobile.app/CodeRimMobile": {
+        "bytes": 3681200,
+        "sha256": "56f1ab73e68795b46103e1c72c9345b049f20384b13d385c73c76b624e107d65",
+        "registration": true,
+        "encoder": true
+      },
+      "CodeRimLiveActivity.appex/CodeRimLiveActivity": {
+        "bytes": 1673360,
+        "sha256": "99fb170f7c2320656a4bd5727adb120a36f876bc953a30913c51e5f209f61eff",
+        "registration": true,
+        "encoder": true
+      },
+      "CodeRimMobile.app/PlugIns/CodeRimLiveActivity.appex/CodeRimLiveActivity": {
+        "bytes": 1673360,
+        "sha256": "99fb170f7c2320656a4bd5727adb120a36f876bc953a30913c51e5f209f61eff",
+        "registration": true,
+        "encoder": true
+      },
+      "CodeRimMobile.app/PlugIns/CodeRimMobileTests.xctest/CodeRimMobileTests": {
+        "bytes": 1031536,
+        "sha256": "a5de29cbb6527ba5e6c0c25e8c24ea39868951e956745652fa800c566d4c0bd1",
+        "registration": false,
+        "encoder": false
+      },
+      "CodeRimMobileUITests-Runner.app/PlugIns/CodeRimMobileUITests.xctest/CodeRimMobileUITests": {
+        "bytes": 174144,
+        "sha256": "b29a88ea068b5e1337001fd6c6e2923039fa6582c8962ddca5a4611cd81a3d1d",
+        "registration": false,
+        "encoder": false
+      },
+      "standaloneArchive": [
+        {
+          "bytes": 3651832,
+          "sha256": "b924465a16c54e1ce9b023bba0a325ca0b9d1dc60fe040ca02dcd5daad8af921",
+          "registration": true,
+          "encoder": true
+        }
+      ]
+    },
+    "candidate": {
+      "CodeRimMobile.app/CodeRimMobile": {
+        "bytes": 3665568,
+        "sha256": "580126da9b1aa99b5f8ebd655bd6bae0c94bf5a00f43482f6470cfef77dfc9fa",
+        "registration": false,
+        "encoder": true
+      },
+      "CodeRimLiveActivity.appex/CodeRimLiveActivity": {
+        "bytes": 1673216,
+        "sha256": "56fbb769fa9b87d44907e5655ea361452f80a4cc37551e6b4c637a528a3c720f",
+        "registration": false,
+        "encoder": true
+      },
+      "CodeRimMobile.app/PlugIns/CodeRimLiveActivity.appex/CodeRimLiveActivity": {
+        "bytes": 1673216,
+        "sha256": "56fbb769fa9b87d44907e5655ea361452f80a4cc37551e6b4c637a528a3c720f",
+        "registration": false,
+        "encoder": true
+      },
+      "CodeRimMobile.app/PlugIns/CodeRimMobileTests.xctest/CodeRimMobileTests": {
+        "bytes": 1031536,
+        "sha256": "a5de29cbb6527ba5e6c0c25e8c24ea39868951e956745652fa800c566d4c0bd1",
+        "registration": false,
+        "encoder": false
+      },
+      "CodeRimMobileUITests-Runner.app/PlugIns/CodeRimMobileUITests.xctest/CodeRimMobileUITests": {
+        "bytes": 174144,
+        "sha256": "b29a88ea068b5e1337001fd6c6e2923039fa6582c8962ddca5a4611cd81a3d1d",
+        "registration": false,
+        "encoder": false
+      },
+      "standaloneArchive": [
+        {
+          "bytes": 3650760,
+          "sha256": "2fa317ded8573c3f07f196ebc20ed4a01b18d38fa64a256675d4229b9136f1a7",
+          "registration": false,
+          "encoder": true
+        }
+      ]
+    }
+  },
+  "unsignedReleaseDeviceProducts": {
+    "baseline": {
+      "application": {
+        "bytes": 3032544,
+        "sha256": "fe7cd92fc422f1c315e90ddfa268311e87db876b6a44cbd04f5678f1ae33dcb0",
+        "registration": true,
+        "encoder": true
+      },
+      "activityExtension": {
+        "bytes": 1312920,
+        "sha256": "1daa59033fda33897b953065a17d11b4490bc36ca19872639051c184178d8215",
+        "registration": false,
+        "encoder": false
+      },
+      "bundleRegularFileBytes": 4415292
+    },
+    "candidate": {
+      "application": {
+        "bytes": 3016616,
+        "sha256": "e035f666a7ad39882eec2f4cd10342fceb7a22868978033f50312eca277ec8d6",
+        "registration": false,
+        "encoder": true
+      },
+      "activityExtension": {
+        "bytes": 1312920,
+        "sha256": "1daa59033fda33897b953065a17d11b4490bc36ca19872639051c184178d8215",
+        "registration": false,
+        "encoder": false
+      },
+      "bundleRegularFileBytes": 4399364
+    }
+  },
+  "implementationReview": {
+    "candidate": "55d0a9318e8244c95caa0f24c7fe986017b4c844",
+    "formalDecision": "INCONCLUSIVE",
+    "formalMissingEvidence": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ],
+    "independentPeerReceiptSha256": "b8b11b89b76f256f722d74fa5582f3f5c2673f329d8dbcfaaa20352da0e7bd5a",
+    "independentlyReviewedPacket": "78310830c500a125473593a0bad0df655cdd78c926402b5dfaa0d4276bd3c989"
+  },
+  "buildScope": "Generic arm64 iPhone Release with signing disabled. Local simulator uses optimized build-for-testing and synthetic DEBUG fixtures. No simulator was booted locally. Sizes cover these build products; an installed App Store download and device energy consumption were not measured.",
+  "earlierHostedChanges": {
+    "scope": "Run 164 tested the earlier 35299058 source. The new registration ownership change was validated separately. Usage-step durations include the complete usage suite on separate runners and source revisions.",
+    "relayHandoffRegression": {
+      "run": {
+        "id": 47467587365,
+        "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/47467587365",
+        "head": "352990586151396ea1beaa6776fd6b685e3fc3ff"
+      },
+      "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47467587365/job/145508121775",
+      "conclusion": "success",
+      "result": {
+        "digest": "sha256:ed4ce333d269979cd3221893deaf844351651a9ef17149540eadfb4520e68a9c",
+        "testIdentifier": "MobileLifecycleTests/testPreviousRelayExpiryPreservesSavedReplacementAfterRelaunch()",
+        "testResult": "Passed",
+        "expectedTestMatched": true
+      }
+    },
+    "usageStepResults": {
+      "47461769854-macos (macos-26, usage)": {
+        "revision": "d244e5543068c25c6a0d9d5f749a1854e5b82235",
+        "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47461769854/job/145488801122",
+        "jobConclusion": "success",
+        "usageStep": "success",
+        "elapsedSeconds": 438.0,
+        "fixtures": {
+          "ordering": {
+            "time": "2026-12-05T01:36:41.3673700Z",
+            "output": "arm64 2425 162aeca307615fa47ce4475834f7e870e5f3ff60b440cf36fbe388ec224d7e65"
+          },
+          "refreshOrdering": {
+            "time": "2026-12-05T01:36:49.1120750Z",
+            "output": "arm64 4823 199441 950b4f1deef303accfb77e2797c0b9e4a7fc12aab5377f5fad716835b399b9cb"
+          },
+          "normalization": {
+            "time": "2026-12-05T01:37:56.1848990Z",
+            "output": "swift-contract: 102 records matched including timestamp bits."
+          },
+          "parser": {
+            "time": "2026-12-05T01:37:56.1854700Z",
+            "output": "parser-contract: 96 records matched including timestamp bits."
+          }
+        }
+      },
+      "47461769854-macos (macos-26-intel, usage)": {
+        "revision": "d244e5543068c25c6a0d9d5f749a1854e5b82235",
+        "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47461769854/job/145488801245",
+        "jobConclusion": "success",
+        "usageStep": "success",
+        "elapsedSeconds": 528.0,
+        "fixtures": {
+          "ordering": {
+            "time": "2026-12-05T01:46:08.3766630Z",
+            "output": "x86_64 2425 162aeca307615fa47ce4475834f7e870e5f3ff60b440cf36fbe388ec224d7e65"
+          },
+          "refreshOrdering": {
+            "time": "2026-12-05T01:46:15.9111980Z",
+            "output": "x86_64 4823 199441 950b4f1deef303accfb77e2797c0b9e4a7fc12aab5377f5fad716835b399b9cb"
+          },
+          "normalization": {
+            "time": "2026-12-05T01:47:29.5888480Z",
+            "output": "swift-contract: 102 records matched including timestamp bits."
+          },
+          "parser": {
+            "time": "2026-12-05T01:47:29.5889470Z",
+            "output": "parser-contract: 96 records matched including timestamp bits."
+          }
+        }
+      },
+      "47467587365-macos (macos-26, usage)": {
+        "revision": "352990586151396ea1beaa6776fd6b685e3fc3ff",
+        "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47467587365/job/145508122006",
+        "jobConclusion": "success",
+        "usageStep": "success",
+        "elapsedSeconds": 387.0,
+        "fixtures": {
+          "ordering": {
+            "time": "2026-12-05T02:30:06.7631340Z",
+            "output": "arm64 2425 162aeca307615fa47ce4475834f7e870e5f3ff60b440cf36fbe388ec224d7e65"
+          },
+          "refreshOrdering": {
+            "time": "2026-12-05T02:30:12.0329600Z",
+            "output": "arm64 4823 199441 950b4f1deef303accfb77e2797c0b9e4a7fc12aab5377f5fad716835b399b9cb"
+          },
+          "normalization": {
+            "time": "2026-12-05T02:33:33.9918510Z",
+            "output": "swift-contract: 102 records matched including timestamp bits."
+          },
+          "parser": {
+            "time": "2026-12-05T02:33:33.9919960Z",
+            "output": "parser-contract: 96 records matched including timestamp bits."
+          }
+        }
+      },
+      "47467587365-macos (macos-26-intel, usage)": {
+        "revision": "352990586151396ea1beaa6776fd6b685e3fc3ff",
+        "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47467587365/job/145508122056",
+        "jobConclusion": "success",
+        "usageStep": "success",
+        "elapsedSeconds": 475.0,
+        "fixtures": {
+          "ordering": {
+            "time": "2026-12-05T02:36:07.4503270Z",
+            "output": "x86_64 2425 162aeca307615fa47ce4475834f7e870e5f3ff60b440cf36fbe388ec224d7e65"
+          },
+          "refreshOrdering": {
+            "time": "2026-12-05T02:36:15.6460370Z",
+            "output": "x86_64 4823 199441 950b4f1deef303accfb77e2797c0b9e4a7fc12aab5377f5fad716835b399b9cb"
+          },
+          "normalization": {
+            "time": "2026-12-05T02:39:43.4745840Z",
+            "output": "swift-contract: 102 records matched including timestamp bits."
+          },
+          "parser": {
+            "time": "2026-12-05T02:39:43.4746700Z",
+            "output": "parser-contract: 96 records matched including timestamp bits."
+          }
+        }
+      }
+    }
+  }
+}
