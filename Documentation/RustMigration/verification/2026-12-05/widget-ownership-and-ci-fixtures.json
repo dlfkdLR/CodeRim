@@ -1,0 +1,92 @@
+{
+  "ownership": {
+    "previousReview": "37e3847e82cf0feee8f95b57948ad7d48e54c0fd",
+    "reviewedRevision": "581ad2f642f2496cdd0020ce2bcc340fb6dda409",
+    "previousManifestSHA256": "f853ff5bf7ebaa6cdf79029ccabdee2f4a0e271d7ab377b4970e8d9346683d50",
+    "currentManifestSHA256": "6b6a712a84653b4ef3df2225155f63cfec99c353564fecb1e39c9176e028541b",
+    "sourceCount": 204,
+    "unchangedGitBlobs": 203,
+    "added": [],
+    "removed": [],
+    "scope": "The original register includes production Rust sources, build scripts and embedded binary resources; it excludes five separately listed test or experimental files. This comparison tracks implementation ownership by source blob. Native GUI and whole-product parity have their own checks.",
+    "originalRegister": "../2026-12-02/port-ownership.json",
+    "previousReviewRecord": "windows-tray-ownership.json",
+    "changed": [
+      {
+        "path": "Rust/widget/src/snapshot_rows.rs",
+        "previousBlob": "0923850add5e70072abf734341c476a36865ee51",
+        "currentBlob": "47aeb403cc09a044097e3c94d71dd461267d4497",
+        "originalGroups": [
+          "apple.widget",
+          "mobile.Rust/widget/src/snapshot_rows.rs"
+        ],
+        "nativeBoundary": "Foundation and Darwin open and read a bounded widget snapshot. Swift owns decoded providers, cache lifetime, validation and full-decoder fallback.",
+        "rustBoundary": "The C entry point borrows both file buffers for the call. When comparing individual rows it emits an offset, length and reuse flag for each current row into caller-owned scratch space. For identical provider bodies it returns one range. A rejected fast path lets Swift perform a full decode.",
+        "evidence": "widget-row-matching-and-helper-checks.json",
+        "packagedMeasurements": "hosted-parity-162.json"
+      }
+    ]
+  },
+  "swiftUsageFixtureCI": {
+    "scope": "Low-priority windowless Apple Silicon Mac commands. The tested candidate script was supplied from its review workspace. For each contract, swiftc compiles a native Swift oracle and a Swift host linked to the prebuilt Rust static archive. Both are executed. Timing covers four runs of each schedule. Only the opted-in parallel schedule uses up to two workers.",
+    "outputs": [
+      "sha parser-contract rust 1d596afc7ed3c2c7b0a40627752173d3bc9fc94d9b970bf3f4b1a2172dba8a29",
+      "sha parser-contract swift 1d596afc7ed3c2c7b0a40627752173d3bc9fc94d9b970bf3f4b1a2172dba8a29",
+      "sha swift-contract rust ea50f0f02fb917068e8551e7c11f2cd83a6fefae5aa1866647ae1925cc0be508",
+      "sha swift-contract swift ea50f0f02fb917068e8551e7c11f2cd83a6fefae5aa1866647ae1925cc0be508"
+    ],
+    "samples": {
+      "serial": {
+        "elapsedSeconds": [
+          22.905279375001555,
+          22.694457249999687,
+          21.70704483299778,
+          21.9128390840051
+        ],
+        "childCPUSeconds": [
+          22.376885000000005,
+          21.741478999999984,
+          20.89742499999999,
+          21.57006099999998
+        ],
+        "medianElapsedSeconds": 22.303648167002393,
+        "medianChildCPUSeconds": 21.655769999999983,
+        "peakSummedRSSKiBInSeparateRun": 247984,
+        "memoryPollingIntervalMs": {
+          "min": 305.2,
+          "median": 388.1,
+          "max": 413.9,
+          "observations": 59
+        }
+      },
+      "parallel": {
+        "elapsedSeconds": [
+          13.433914499997627,
+          11.694926542004396,
+          12.211292207997758,
+          11.802330375001475
+        ],
+        "childCPUSeconds": [
+          22.503873999999996,
+          21.184027000000004,
+          21.695504999999983,
+          21.340396000000027
+        ],
+        "medianElapsedSeconds": 12.006811291499616,
+        "medianChildCPUSeconds": 21.517950500000005,
+        "peakSummedRSSKiBInSeparateRun": 463136,
+        "memoryPollingIntervalMs": {
+          "min": 314.9,
+          "median": 388.1,
+          "max": 408.9,
+          "observations": 32
+        }
+      }
+    },
+    "memoryMethod": "One extra run per schedule sampled the summed RSS of the isolated Python driver\u2019s descendants through ps. The sampler slept 250 ms after each process-table collection. Effective intervals are reported below. Shared pages can be counted in more than one process and short peaks may be missed. This is a sampled process-tree total.",
+    "cleanup": "The temporary executable is unlinked after its output is read. Both schedules leave zero executables on successful return. The surrounding temporary directory also handles partial failures.",
+    "limits": "The two compiler processes use more memory concurrently. These are timings for a pair of usage checks, not whole-workflow time. Hosted latency, runner memory and energy depend on the runner and workload.",
+    "integratedCommit": "581ad2f642f2496cdd0020ce2bcc340fb6dda409",
+    "benchmarkCheckout": "7bc86112a89c4337038abcf3d801f862ebd2d8d3"
+  }
+}
