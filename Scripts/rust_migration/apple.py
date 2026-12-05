@@ -220,9 +220,25 @@ def compare_usage(work, archive, parallel=False):
         )
     run_fixtures(suites, compare, independent)
 
-    widget = build_library(package="coderim-widget")
-    subprocess.run(["python3", Path(__file__).parent / "widget-contract/check.py", "--archive", widget], check=True)
-    subprocess.run(["python3", Path(__file__).parent / "widget-history/check.py", "--archive", widget], check=True)
+    compare_widgets(work, parallel)
+
+
+def compare_widgets(work, parallel):
+    archive = build_library(package="coderim-widget")
+    release = "14c332b30fd35cd266b40a4f9384b4b065b63707"
+    source = work / "published-widget"
+    shared = Path("Sources/CodeRimShared")
+    (source / shared).mkdir(parents=True)
+    for name in ("CompanionSnapshot.swift", "CompanionSnapshotFile.swift"):
+        path = shared / name
+        (source / path).write_bytes(subprocess.check_output(["git", "show", f"{release}:{path}"], cwd=ROOT))
+
+    def compare(suite):
+        subprocess.run(["python3", Path(__file__).parent / suite / "check.py", "--archive", archive,
+                        "--reference-source", source], check=True)
+
+    suites = ("widget-contract", "widget-history")
+    run_fixtures(suites, compare, suites if parallel else ())
 
 
 def compare_storage(work, archive, parallel=False):

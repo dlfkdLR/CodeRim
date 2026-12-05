@@ -29,11 +29,21 @@ def document(count):
 def fixtures(work):
     files = []
     nominal = {}
-    def add(doc):
+    def add(doc, *, compact=False):
         p = work / f"input-{len(files)}.json"
-        p.write_text(json.dumps(doc))
+        wire = json.dumps(doc, sort_keys=True, separators=(",", ":")) if compact else json.dumps(doc)
+        p.write_text(wire)
         files.append(p)
         return p
+    # The row matcher accepts the compact, sorted wire format emitted by the app.
+    pair = document(2)
+    second = deepcopy(pair["providers"][0])
+    second.update(id="claude", name="Claude")
+    pair["providers"].append(second)
+    repeated = add(pair, compact=True)
+    files.append(repeated)
+    second["name"] = "Claude updated"
+    add(pair, compact=True)
     for count in (0, 1, 2, 7, 64, 128, 365, 366, 367):
         base = document(count)
         nominal[count] = add(base)
@@ -88,9 +98,10 @@ def main():
         work = Path(tmp)
         files, nominal = fixtures(work)
         outputs, binaries = {}, {}
+        rust = ["-D", "CODERIM_RUST_WIDGET", "-D", "CODERIM_RUST_WIDGET_HISTORY",
+                "-I", ROOT / "Rust/bridge/include", args.archive.resolve(strict=True)]
         for name, source, flags in [("reference", args.reference_source, []), ("swift", ROOT, []),
-                                    ("rust", ROOT, ["-D", "CODERIM_RUST_WIDGET", "-D", "CODERIM_RUST_WIDGET_HISTORY",
-                                                    "-I", ROOT / "Rust/bridge/include", args.archive.resolve(strict=True)])]:
+                                    ("rust", ROOT, rust), ("shippingRows", ROOT, [*rust, "-D", "CODERIM_RUST_WIDGET_ROWS"])]:
             exe = work / name
             subprocess.run(["swiftc", "-O", "-whole-module-optimization", "-module-name", "WidgetFileCheck",
                             "-swift-version", "6", "-warnings-as-errors", "-target", args.arch + "-apple-macos14.0",
@@ -120,7 +131,8 @@ def main():
                 cpu = {k: [] for k in binaries}
                 for i in range(9):
                     names = list(binaries)
-                    for name in names[i % 3:] + names[:i % 3]:
+                    offset = i % len(names)
+                    for name in names[offset:] + names[:offset]:
                         checksum, ns, cpu_ns = map(int, subprocess.check_output([
                             binaries[name], "--time", nominal[count], "160"]).split())
                         assert checksum == count * 160
