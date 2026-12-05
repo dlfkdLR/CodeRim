@@ -1,0 +1,357 @@
+{
+  "hosted": {
+    "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47471236029",
+    "head": "e9489f41f03996211ad6f64e711c4c0db3a40398",
+    "attempt": 1,
+    "conclusion": "failure",
+    "outcomes": {
+      "success": 25,
+      "failure": 6,
+      "skipped": 1
+    },
+    "failed": {
+      "macos-storage-menu (macos-26, arm64)": [
+        "Compare native status menu actions and rendering"
+      ],
+      "windows-package (windows-2025, x64, x86_64-pc-windows-msvc)": [],
+      "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+        "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+      ],
+      "macos-menu-replay": [
+        "Replay the signed menu probes in opposite order on a fresh Mac"
+      ],
+      "macos-bundle-x86_64": [
+        "Observe the production update restart callback and bounded AppKit veto"
+      ],
+      "iphone-provider-frames": [
+        "Require exact provider frames across builds and their repeats"
+      ]
+    },
+    "elapsedSeconds": 3258,
+    "peakConcurrentAssignedJobs": 18
+  },
+  "macResources": {
+    "165-x86_64": {
+      "origin": {
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47471236029",
+        "head": "e9489f41f03996211ad6f64e711c4c0db3a40398",
+        "id": 15912559737,
+        "digest": "sha256:c4234b97b5bc6f657a96687f1a10cf5059ca9e8325518c6f2ae4f1d448e76786",
+        "architecture": "x86_64"
+      },
+      "scope": "Main app PID. Empty profile, network and personal home blocked. No control of concurrent system load.",
+      "power": "Now drawing from 'AC Power'",
+      "idle": {
+        "reference": {
+          "cpu_ms": 1267.25432,
+          "energy_nj": 0,
+          "disk_read_bytes": 0,
+          "disk_written_bytes": 0,
+          "interrupt_wakeups": 417,
+          "package_idle_wakeups": 311,
+          "logical_writes": 0,
+          "cpu_percent": 1.4070645856257873,
+          "resident_bytes": 50311168,
+          "footprint_bytes": 13836288,
+          "peak_footprint_bytes": 13967360
+        },
+        "candidate": {
+          "cpu_ms": 185.56788199999994,
+          "energy_nj": 0,
+          "disk_read_bytes": 0,
+          "disk_written_bytes": 0,
+          "interrupt_wakeups": 393,
+          "package_idle_wakeups": 310,
+          "logical_writes": 0,
+          "cpu_percent": 0.2061197436000417,
+          "resident_bytes": 49274880,
+          "footprint_bytes": 12898304,
+          "peak_footprint_bytes": 12955648
+        }
+      },
+      "launch": {
+        "fresh_profile": {
+          "referenceMedianMs": 760.5093199999828,
+          "candidateMedianMs": 733.538598999985,
+          "medianPairedDiffMs": -42.33310699999038,
+          "boundedPairComparisons": {
+            "candidateEarlier": 2,
+            "candidateLater": 1,
+            "intervalsOverlap": 2
+          }
+        },
+        "reopened_profile": {
+          "referenceMedianMs": 779.8433130000149,
+          "candidateMedianMs": 753.4756019999804,
+          "medianPairedDiffMs": -34.89097000010588,
+          "boundedPairComparisons": {
+            "candidateEarlier": 2,
+            "candidateLater": 1,
+            "intervalsOverlap": 2
+          }
+        }
+      }
+    },
+    "165-arm64": {
+      "origin": {
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47471236029",
+        "head": "e9489f41f03996211ad6f64e711c4c0db3a40398",
+        "id": 15913480658,
+        "digest": "sha256:14a9ec399869e4bc865896da4dcd91c8615ebf963b4da52e58e1e79c6b0301a6",
+        "architecture": "arm64"
+      },
+      "scope": "Main app PID. Empty profile, network and personal home blocked. No control of concurrent system load.",
+      "power": "Now drawing from 'AC Power'",
+      "idle": {
+        "reference": {
+          "cpu_ms": 1032.46608334,
+          "energy_nj": 0,
+          "disk_read_bytes": 0,
+          "disk_written_bytes": 0,
+          "interrupt_wakeups": 443,
+          "package_idle_wakeups": 314,
+          "logical_writes": 0,
+          "cpu_percent": 1.145516156402431,
+          "resident_bytes": 89260032,
+          "footprint_bytes": 20514944,
+          "peak_footprint_bytes": 20613248
+        },
+        "candidate": {
+          "cpu_ms": 209.56074999999998,
+          "energy_nj": 0,
+          "disk_read_bytes": 4096,
+          "disk_written_bytes": 0,
+          "interrupt_wakeups": 383,
+          "package_idle_wakeups": 318,
+          "logical_writes": 0,
+          "cpu_percent": 0.23235789257573175,
+          "resident_bytes": 88981504,
+          "footprint_bytes": 19482624,
+          "peak_footprint_bytes": 19531776
+        }
+      },
+      "launch": {
+        "fresh_profile": {
+          "referenceMedianMs": 343.7100000000015,
+          "candidateMedianMs": 377.7115840000107,
+          "medianPairedDiffMs": 31.236583999998402,
+          "boundedPairComparisons": {
+            "candidateEarlier": 1,
+            "candidateLater": 1,
+            "intervalsOverlap": 3
+          }
+        },
+        "reopened_profile": {
+          "referenceMedianMs": 316.2489999999991,
+          "candidateMedianMs": 355.6087500000018,
+          "medianPairedDiffMs": 46.16991700000028,
+          "boundedPairComparisons": {
+            "candidateEarlier": 0,
+            "candidateLater": 4,
+            "intervalsOverlap": 1
+          }
+        }
+      }
+    }
+  },
+  "resourceScope": "Per-process observations on hosted Macs. Both used AC power and returned zero for energy. The launch comparisons record the first observed visible window; five paired samples per host. Battery use and the cause of the Apple Silicon reopen delay remain unverified.",
+  "macInstallAndRollback": {
+    "arm64": {
+      "artifact": {
+        "name": "macos-migration-installation",
+        "id": 15912454110,
+        "size_in_bytes": 2285,
+        "digest": "sha256:86f50f95839d6865b923dfdaebf756c4f4950c610bba20436629ce64b35416ae"
+      },
+      "watermarks": {
+        "stable": [
+          100
+        ],
+        "upgrade": [
+          125
+        ],
+        "rollback": [
+          133
+        ],
+        "restoredAndReplayed": [
+          133
+        ]
+      },
+      "restartCallbackCases": [
+        "published",
+        "rust",
+        "rapid-exit",
+        "rolled-back-bundle",
+        "published-veto-through-timeout",
+        "veto-through-timeout"
+      ],
+      "alertErrors": {}
+    },
+    "x86_64": {
+      "artifact": {
+        "name": "macos-migration-installation-x86_64",
+        "id": 15912583490,
+        "size_in_bytes": 4890,
+        "digest": "sha256:14d9df12a197fc67f60f1f0ad9e48250b11745b4f843215d8457f537d1527d71"
+      },
+      "watermarks": {
+        "stable": [
+          100
+        ],
+        "upgrade": [
+          125
+        ],
+        "rollback": [
+          133
+        ],
+        "restoredAndReplayed": [
+          133
+        ]
+      },
+      "restartCallbackCases": [
+        "published",
+        "rust",
+        "rapid-exit",
+        "rolled-back-bundle",
+        "published-veto-through-timeout",
+        "veto-through-timeout"
+      ],
+      "alertErrors": {
+        "candidate": "Command '[PosixPath('/private/var/folders/fq/bhsbs5bd52791c8x2z6s3dh40000gn/T/coderim-restart-j5dsdt8n/recovery-candidate/Recovery QA.app/Contents/MacOS/Probe')]' timed out after 45 seconds",
+        "published": "Command '[PosixPath('/private/var/folders/fq/bhsbs5bd52791c8x2z6s3dh40000gn/T/coderim-restart-j5dsdt8n/recovery-public/Recovery QA.app/Contents/MacOS/Probe')]' timed out after 45 seconds"
+      },
+      "timeoutSampleSymbols": {
+        "candidate": [
+          "NSAlert",
+          "ISIconFactory",
+          "xpc_connection_send_message_with_reply_sync"
+        ],
+        "published": [
+          "NSAlert",
+          "ISIconFactory",
+          "xpc_connection_send_message_with_reply_sync"
+        ]
+      }
+    }
+  },
+  "windowsInstaller": {
+    "arm64": {
+      "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47471236029/job/145520034186",
+      "stepSeconds": 330.0,
+      "result": "success"
+    },
+    "x64": {
+      "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47471236029/job/145520034179",
+      "jobResult": "failure",
+      "lastReportedStep": "Exercise MSI installation, rollback, repair and removal",
+      "stepResult": null,
+      "runnerAnnotation": "The hosted runner lost communication with the server. Anything in your workflow that terminates the runner process, starves it for CPU/Memory, or blocks its network access can cause this error.",
+      "logsAvailable": false,
+      "scope": "The job log API returned HTTP 404 after completion. The interrupted operation and its cause are unknown."
+    }
+  },
+  "iphone": {
+    "states": {
+      "settled-provider-list": {
+        "pairs": 10,
+        "exact": 1,
+        "maxChangedPixels": 53351
+      },
+      "settled-provider-match": {
+        "pairs": 10,
+        "exact": 6,
+        "maxChangedPixels": 394
+      },
+      "settled-no-provider": {
+        "pairs": 10,
+        "exact": 10,
+        "maxChangedPixels": 0
+      },
+      "before-provider-selection-screen": {
+        "pairs": 10,
+        "exact": 10,
+        "maxChangedPixels": 0
+      }
+    },
+    "artifacts": {
+      "163": {
+        "id": 15909645172,
+        "digest": "sha256:02c3fbbfacc777b734198bc9062b41aafdb63ff6376d4d23d52da374609550ff",
+        "workflow_run": {
+          "id": 47461769854,
+          "repository_id": 1348005318,
+          "head_repository_id": 1348005318,
+          "head_branch": "migration/full-rust",
+          "head_sha": "d244e5543068c25c6a0d9d5f749a1854e5b82235"
+        }
+      },
+      "164": {
+        "id": 15911287700,
+        "digest": "sha256:1c8cbaa64eebb59febc7f9328945b0278332534b18c579995a71e6e0a0f6cc99",
+        "workflow_run": {
+          "id": 47467587365,
+          "repository_id": 1348005318,
+          "head_repository_id": 1348005318,
+          "head_branch": "migration/full-rust",
+          "head_sha": "352990586151396ea1beaa6776fd6b685e3fc3ff"
+        }
+      },
+      "165": {
+        "id": 15913396858,
+        "digest": "sha256:a9243ce85c5a1de953d61f1e3d968ee58598a61cfa82a5db3523d1c448414f95",
+        "workflow_run": {
+          "id": 47471236029,
+          "repository_id": 1348005318,
+          "head_repository_id": 1348005318,
+          "head_branch": "migration/full-rust",
+          "head_sha": "e9489f41f03996211ad6f64e711c4c0db3a40398"
+        }
+      }
+    },
+    "selectionListSha256": "260f5d3ce9301858248f8989fc56595246693759e66df3374316fb9eaa7e3964",
+    "selectionMatches": 15,
+    "searchMatchesSelection": 3,
+    "capturesPerJourney": 15,
+    "eventStartToAttachmentSeconds": {
+      "eventStartToAttachmentSec-testSearch-all": {
+        "count": 15,
+        "min": 1.857,
+        "median": 2.384,
+        "max": 19.442
+      },
+      "eventStartToAttachmentSec-testSelectionTraits-all": {
+        "count": 15,
+        "min": 3.718,
+        "median": 4.49,
+        "max": 11.356
+      }
+    },
+    "scope": "The per-state pixel comparisons are the ten pairs within run 165. The timing and hash counts pool runs 163, 164 and 165, with five slots per run. Each slot launched the two journeys separately. All 15 selection captures shared one RGBA hash. Three search captures matched it, one per run. The 19.442-second differing search capture was the published-source build in slot 5 of run 164. XCTest timestamps measure event start to attachment creation. The original exact-frame tests remain in force."
+  },
+  "mobileContracts": {
+    "mobile-contracts": {
+      "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47471236029/job/145520034066",
+      "conclusion": "success",
+      "logSha256": "a558865f5fbc09b3440b7d369c397b04c2ac8d5d044066d683f05b92332382c1",
+      "selectedLogRecords": [
+        "2026-12-05T03:09:59.7878510Z \t Executed 20 tests, with 0 failures (0 unexpected) in 0.542 (0.549) seconds",
+        "2026-12-05T03:10:00.4569270Z Test Case '-[CodeRimMobileTests.MobileLifecycleTests testPreviousRelayExpiryPreservesSavedReplacementAfterRelaunch]' passed (0.005 seconds).",
+        "2026-12-05T03:10:00.7010440Z \t Executed 45 tests, with 0 failures (0 unexpected) in 0.853 (1.001) seconds",
+        "2026-12-05T03:10:00.7013520Z \t Executed 65 tests, with 0 failures (0 unexpected) in 1.396 (1.550) seconds",
+        "2026-12-05T03:10:00.7014720Z \t Executed 65 tests, with 0 failures (0 unexpected) in 1.396 (1.551) seconds",
+        "2026-12-05T03:13:26.8724870Z \t Executed 5 tests, with 0 failures (0 unexpected) in 193.430 (193.437) seconds",
+        "2026-12-05T03:13:26.9933570Z \t Executed 5 tests, with 0 failures (0 unexpected) in 193.430 (193.437) seconds",
+        "2026-12-05T03:13:26.9936460Z \t Executed 5 tests, with 0 failures (0 unexpected) in 193.430 (193.438) seconds"
+      ]
+    },
+    "mobile-relay-and-device": {
+      "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47471236029/job/145520034164",
+      "conclusion": "success",
+      "logSha256": "7b199922be157d5e94ea18d6b3e337a281d8f88a387d3bd183901c6b6236763a",
+      "selectedLogRecords": [
+        "2026-12-05T03:17:00.6268010Z [mobile-registration] arm64 738 658d66258e3f7fd9aaf726213d67c0d42ac1da64ce1e42f1f7cc3e717a39113d",
+        "2026-12-05T03:17:06.2572020Z [mobile-follow] arm64 13056 1f5c5cf92e9eaee9677355a2f1c8b2493e9709175389977ece2985b564a63fbb"
+      ]
+    }
+  }
+}
