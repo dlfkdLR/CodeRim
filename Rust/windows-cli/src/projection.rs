@@ -20,7 +20,7 @@ fn opt_int(v: &J) -> Option<Option<i64>> {
         Some(Some(v.int()?))
     }
 }
-fn tokens<'input>(t: &J<'input>) -> Option<J<'input>> {
+fn tokens<'input>(t: &J<'input>, render: bool) -> Option<J<'input>> {
     let keys = [
         "inputTokens",
         "cachedInputTokens",
@@ -38,6 +38,9 @@ fn tokens<'input>(t: &J<'input>) -> Option<J<'input>> {
     if i < 0 || c < 0 || o < 0 || c > i || w.is_some_and(|x| x < 0 || x > i - c) {
         return None;
     }
+    if !render {
+        return Some(J::Null);
+    }
     Some(J::object([
         ("inputTokens", J::Int(i)),
         ("cachedInputTokens", J::Int(c)),
@@ -52,7 +55,7 @@ fn tokens<'input>(t: &J<'input>) -> Option<J<'input>> {
         ("uncachedInputTokens", J::Int(i - c - w.unwrap_or(0))),
     ]))
 }
-fn local<'input>(v: &J<'input>, period: &str, now: i64) -> Option<J<'input>> {
+fn local<'input>(v: &J<'input>, period: Option<&str>, now: i64) -> Option<J<'input>> {
     if matches!(v, J::Null) {
         return Some(J::Null);
     }
@@ -82,9 +85,10 @@ fn local<'input>(v: &J<'input>, period: &str, now: i64) -> Option<J<'input>> {
         if !matches!(key.as_ref(), "today" | "week" | "month" | "all-time") {
             return None;
         }
-        let u = tokens(value)?;
-        if key == period {
-            selected.push((key.clone(), u));
+        let requested = period == Some(key.as_ref());
+        let usage = tokens(value, requested)?;
+        if requested {
+            selected.push((key.clone(), usage));
         }
     }
     let mut stale = match v.get("stale") {
@@ -99,6 +103,9 @@ fn local<'input>(v: &J<'input>, period: &str, now: i64) -> Option<J<'input>> {
         if stale && state != "partial" {
             state = "stale";
         }
+    }
+    if period.is_none() {
+        return Some(J::Null);
     }
     let mut out = J::object([
         ("scope", J::text("this-pc")),
@@ -411,12 +418,13 @@ fn provider<'input>(
             return None;
         }
     }
-    let local = local(p.nullable("localUsage"), &options.period, now)?;
     let selected = enabled
         && options
             .provider
             .as_ref()
             .is_none_or(|requested| requested == id);
+    let period = (selected && options.command != "limits").then_some(options.period.as_str());
+    let local = local(p.nullable("localUsage"), period, now)?;
     let view = if !selected || options.command == "tokens" {
         ReadingView::Hidden
     } else if options.json {
@@ -435,14 +443,7 @@ fn provider<'input>(
             ("id", J::text(id)),
             ("name", J::text(name)),
             ("enabled", J::Bool(true)),
-            (
-                "localUsage",
-                if options.command == "limits" {
-                    J::Null
-                } else {
-                    local
-                },
-            ),
+            ("localUsage", local),
             (
                 "limits",
                 if options.command == "tokens" {
