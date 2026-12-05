@@ -670,20 +670,12 @@ struct MobileActivityFollowing {
     private(set) var idleSince: Date?
 
     mutating func stopByUser() {
-        #if CODERIM_RUST_MOBILE_SELECTION
-        _ = transition(event: CR_FOLLOW_USER_STOP)
-        #else
         userStopped = true
         autoStarted = false
-        #endif
     }
 
     mutating func didResume() {
-        #if CODERIM_RUST_MOBILE_SELECTION
-        _ = transition(event: CR_FOLLOW_RESUMED)
-        #else
         userStopped = false
-        #endif
     }
 
     mutating func observe(hasTasks: Bool, serverPush: Bool, active: Bool, busy: Bool,
