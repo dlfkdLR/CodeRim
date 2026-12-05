@@ -6,17 +6,17 @@ use serde::{Deserialize, Deserializer};
 use std::{borrow::Cow, fmt, fmt::Write as _};
 
 #[derive(Clone, Debug)]
-pub enum J {
+pub enum J<'input> {
     Null,
     Bool(bool),
     Int(i64),
     Unsigned(u64),
     Float(f64),
-    Str(String),
+    Str(Cow<'input, str>),
     Date(String),
-    Array(Vec<J>),
-    // Parsed names own their text. Fixed output names remain borrowed through serialization.
-    Obj(Vec<(Cow<'static, str>, J)>),
+    Array(Vec<J<'input>>),
+    // Unescaped input names and fixed output names need no allocation.
+    Obj(Vec<(Cow<'input, str>, J<'input>)>),
 }
 // Only the persisted cost record permits a 10,000-element array. Carry its
 // exact structural location so extension arrays retain the normal bound.
@@ -43,43 +43,74 @@ impl Location {
     }
 }
 
-impl<'de> Deserialize<'de> for J {
+// serde_json can lend plain keys directly from its input. Escaped keys are
+// decoded into the deserializer's scratch space and must be copied.
+struct PropertyName;
+
+impl<'de> DeserializeSeed<'de> for PropertyName {
+    type Value = Cow<'de, str>;
+
+    fn deserialize<D: Deserializer<'de>>(self, d: D) -> Result<Self::Value, D::Error> {
+        d.deserialize_str(self)
+    }
+}
+
+impl<'de> Visitor<'de> for PropertyName {
+    type Value = Cow<'de, str>;
+
+    fn expecting(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        f.write_str("a JSON property name")
+    }
+
+    fn visit_borrowed_str<E: de::Error>(self, value: &'de str) -> Result<Self::Value, E> {
+        Ok(Cow::Borrowed(value))
+    }
+
+    fn visit_str<E: de::Error>(self, value: &str) -> Result<Self::Value, E> {
+        Ok(Cow::Owned(value.to_owned()))
+    }
+}
+
+impl<'de> Deserialize<'de> for J<'de> {
     fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
         Location::Root.deserialize(d)
     }
 }
 
 impl<'de> DeserializeSeed<'de> for Location {
-    type Value = J;
-    fn deserialize<D: Deserializer<'de>>(self, d: D) -> Result<J, D::Error> {
+    type Value = J<'de>;
+    fn deserialize<D: Deserializer<'de>>(self, d: D) -> Result<J<'de>, D::Error> {
         struct Any(Location);
         impl<'de> Visitor<'de> for Any {
-            type Value = J;
+            type Value = J<'de>;
             fn expecting(&self, f: &mut fmt::Formatter) -> fmt::Result {
                 f.write_str("JSON")
             }
-            fn visit_unit<E: de::Error>(self) -> Result<J, E> {
+            fn visit_unit<E: de::Error>(self) -> Result<J<'de>, E> {
                 Ok(J::Null)
             }
-            fn visit_bool<E: de::Error>(self, v: bool) -> Result<J, E> {
+            fn visit_bool<E: de::Error>(self, v: bool) -> Result<J<'de>, E> {
                 Ok(J::Bool(v))
             }
-            fn visit_i64<E: de::Error>(self, v: i64) -> Result<J, E> {
+            fn visit_i64<E: de::Error>(self, v: i64) -> Result<J<'de>, E> {
                 Ok(J::Int(v))
             }
-            fn visit_u64<E: de::Error>(self, v: u64) -> Result<J, E> {
+            fn visit_u64<E: de::Error>(self, v: u64) -> Result<J<'de>, E> {
                 Ok(J::Unsigned(v))
             }
-            fn visit_f64<E: de::Error>(self, v: f64) -> Result<J, E> {
+            fn visit_f64<E: de::Error>(self, v: f64) -> Result<J<'de>, E> {
                 Ok(J::Float(v))
             }
-            fn visit_str<E: de::Error>(self, v: &str) -> Result<J, E> {
-                Ok(J::Str(v.to_owned()))
+            fn visit_str<E: de::Error>(self, v: &str) -> Result<J<'de>, E> {
+                Ok(J::Str(Cow::Owned(v.to_owned())))
             }
-            fn visit_string<E: de::Error>(self, v: String) -> Result<J, E> {
-                Ok(J::Str(v))
+            fn visit_borrowed_str<E: de::Error>(self, v: &'de str) -> Result<J<'de>, E> {
+                Ok(J::Str(Cow::Borrowed(v)))
             }
-            fn visit_seq<A: SeqAccess<'de>>(self, mut a: A) -> Result<J, A::Error> {
+            fn visit_string<E: de::Error>(self, v: String) -> Result<J<'de>, E> {
+                Ok(J::Str(Cow::Owned(v)))
+            }
+            fn visit_seq<A: SeqAccess<'de>>(self, mut a: A) -> Result<J<'de>, A::Error> {
                 let mut v = Vec::new();
                 let element = if matches!(self.0, Location::Providers) {
                     Location::Provider
@@ -99,14 +130,14 @@ impl<'de> DeserializeSeed<'de> for Location {
                 }
                 Ok(J::Array(v))
             }
-            fn visit_map<A: MapAccess<'de>>(self, mut a: A) -> Result<J, A::Error> {
+            fn visit_map<A: MapAccess<'de>>(self, mut a: A) -> Result<J<'de>, A::Error> {
                 let mut v = Vec::new();
-                while let Some(k) = a.next_key::<String>()? {
+                while let Some(k) = a.next_key_seed(PropertyName)? {
                     if v.len() >= 32 || v.iter().any(|(key, _)| key == &k) {
                         return Err(de::Error::custom("compatibility object"));
                     }
                     let value = a.next_value_seed(self.0.field(&k))?;
-                    v.push((Cow::Owned(k), value));
+                    v.push((k, value));
                 }
                 Ok(J::Obj(v))
             }
@@ -114,11 +145,11 @@ impl<'de> DeserializeSeed<'de> for Location {
         d.deserialize_any(Any(self))
     }
 }
-impl J {
-    pub fn obj(&self) -> Option<&[(Cow<'static, str>, J)]> {
+impl<'input> J<'input> {
+    pub fn obj(&self) -> Option<&[(Cow<'input, str>, Self)]> {
         if let J::Obj(v) = self { Some(v) } else { None }
     }
-    pub fn array(&self) -> Option<&[J]> {
+    pub fn array(&self) -> Option<&[Self]> {
         if let J::Array(v) = self {
             Some(v)
         } else {
@@ -126,10 +157,10 @@ impl J {
         }
     }
     pub fn s(&self) -> Option<&str> {
-        if let J::Str(s) | J::Date(s) = self {
-            Some(s)
-        } else {
-            None
+        match self {
+            J::Str(s) => Some(s),
+            J::Date(s) => Some(s),
+            _ => None,
         }
     }
     pub fn int(&self) -> Option<i64> {
@@ -153,13 +184,13 @@ impl J {
             None
         }
     }
-    pub fn get(&self, k: &str) -> Option<&J> {
+    pub fn get(&self, k: &str) -> Option<&Self> {
         self.obj()?
             .iter()
             .find(|(name, _)| name == k)
             .map(|(_, v)| v)
     }
-    pub fn put(&mut self, k: &'static str, x: J) -> Option<()> {
+    pub fn put(&mut self, k: &'static str, x: Self) -> Option<()> {
         if let J::Obj(o) = self {
             if let Some((_, v)) = o.iter_mut().find(|(name, _)| name == k) {
                 *v = x;
@@ -172,9 +203,9 @@ impl J {
         }
     }
     pub fn text(s: &str) -> Self {
-        J::Str(s.to_owned())
+        J::Str(Cow::Owned(s.to_owned()))
     }
-    pub fn object(fields: impl IntoIterator<Item = (&'static str, J)>) -> Self {
+    pub fn object(fields: impl IntoIterator<Item = (&'static str, Self)>) -> Self {
         J::Obj(fields.into_iter().map(|(k, v)| (k.into(), v)).collect())
     }
     /// Ordinary extension fields are ignored by the typed snapshot reader.
@@ -196,7 +227,7 @@ impl J {
             })
             .then_some(())
     }
-    pub fn nullable(&self, key: &str) -> &J {
+    pub fn nullable(&self, key: &str) -> &Self {
         self.get(key).unwrap_or(&J::Null)
     }
     pub fn depth(&self) -> usize {

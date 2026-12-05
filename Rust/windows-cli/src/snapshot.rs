@@ -43,10 +43,10 @@ pub(super) fn header(bytes: &[u8]) -> Option<Snapshot<'_>> {
     Some(header)
 }
 
-impl Snapshot<'_> {
-    pub fn for_each_provider(&self, visit: impl FnMut(&J) -> Option<()>) -> Option<()> {
+impl<'input> Snapshot<'input> {
+    pub fn for_each_provider(&self, visit: impl FnMut(&J<'input>) -> Option<()>) -> Option<()> {
         struct Providers<F>(F);
-        impl<'de, F: FnMut(&J) -> Option<()>> Visitor<'de> for Providers<F> {
+        impl<'de, F: FnMut(&J<'de>) -> Option<()>> Visitor<'de> for Providers<F> {
             type Value = ();
             fn expecting(&self, out: &mut fmt::Formatter) -> fmt::Result {
                 out.write_str("the companion provider array")

@@ -1,7 +1,7 @@
 //! Typed projection of the Windows companion's ProviderCostUsage record.
 use crate::{date, wire::J};
 
-fn entry(row: &J, credits: bool, render: bool) -> Option<J> {
+fn entry<'input>(row: &J<'input>, credits: bool, render: bool) -> Option<J<'input>> {
     const COUNTS: [&str; 4] = ["inputTokens", "outputTokens", "reasoningTokens", "requests"];
     row.fields(
         &["date"],
@@ -15,8 +15,8 @@ fn entry(row: &J, credits: bool, render: bool) -> Option<J> {
             "estimatedCost",
         ],
     )?;
-    let day = row.get("date")?.s()?;
-    date::days_since_origin(day.as_bytes())?;
+    let day = row.get("date")?;
+    date::days_since_origin(day.s()?.as_bytes())?;
     let model = row.get("model").unwrap_or(&J::Null);
     if !matches!(model, J::Null) && model.s()?.encode_utf16().count() > 1024 {
         return None;
@@ -48,7 +48,7 @@ fn entry(row: &J, credits: bool, render: bool) -> Option<J> {
     }
     let [input, output, reasoning, requests] = counts;
     Some(J::object([
-        ("date", J::text(day)),
+        ("date", day.clone()),
         ("model", model.clone()),
         ("inputTokens", input.clone()),
         ("outputTokens", output.clone()),
@@ -59,7 +59,7 @@ fn entry(row: &J, credits: bool, render: bool) -> Option<J> {
     ]))
 }
 
-pub fn history(raw: &J, render: bool) -> Option<J> {
+pub fn history<'input>(raw: &J<'input>, render: bool) -> Option<J<'input>> {
     if matches!(raw, J::Null) {
         return Some(J::Null);
     }

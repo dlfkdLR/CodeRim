@@ -9,7 +9,7 @@ const MINUTE: i64 = 600_000_000;
 fn opt_text(v: &J) -> Option<()> {
     (matches!(v, J::Null) || v.s().is_some()).then_some(())
 }
-fn nonblank(v: &J) -> Option<&str> {
+fn nonblank<'a>(v: &'a J<'_>) -> Option<&'a str> {
     let s = v.s()?;
     (!s.trim().is_empty()).then_some(s)
 }
@@ -20,7 +20,7 @@ fn opt_int(v: &J) -> Option<Option<i64>> {
         Some(Some(v.int()?))
     }
 }
-fn tokens(t: &J) -> Option<J> {
+fn tokens<'input>(t: &J<'input>) -> Option<J<'input>> {
     let keys = [
         "inputTokens",
         "cachedInputTokens",
@@ -52,7 +52,7 @@ fn tokens(t: &J) -> Option<J> {
         ("uncachedInputTokens", J::Int(i - c - w.unwrap_or(0))),
     ]))
 }
-fn local(v: &J, period: &str, now: i64) -> Option<J> {
+fn local<'input>(v: &J<'input>, period: &str, now: i64) -> Option<J<'input>> {
     if matches!(v, J::Null) {
         return Some(J::Null);
     }
@@ -113,7 +113,7 @@ fn local(v: &J, period: &str, now: i64) -> Option<J> {
     }
     Some(out)
 }
-fn window(v: &J, show: bool) -> Option<J> {
+fn window<'input>(v: &J<'input>, show: bool) -> Option<J<'input>> {
     let keys = [
         "id",
         "name",
@@ -205,7 +205,7 @@ fn account_metadata(account: &J) -> Option<()> {
     }
     match account.get("region") {
         None | Some(J::Null) => Some(()),
-        Some(J::Str(region)) if matches!(region.as_str(), "global" | "bigmodel-cn") => Some(()),
+        Some(J::Str(region)) if matches!(region.as_ref(), "global" | "bigmodel-cn") => Some(()),
         _ => None,
     }
 }
@@ -216,7 +216,7 @@ enum ReadingView {
     Text,
     Json,
 }
-fn reading(v: &J, id: &str, now: i64, view: ReadingView) -> Option<J> {
+fn reading<'input>(v: &J<'input>, id: &str, now: i64, view: ReadingView) -> Option<J<'input>> {
     let keys = [
         "id",
         "state",
@@ -384,12 +384,12 @@ pub fn render(options: &Options, bytes: &[u8]) -> Option<Result<String, String>>
     finish(options, generated, output)
 }
 
-fn provider(
-    p: &J,
+fn provider<'input>(
+    p: &J<'input>,
     options: &Options,
     now: i64,
     found: &mut HashSet<&'static str>,
-    output: &mut Vec<J>,
+    output: &mut Vec<J<'input>>,
 ) -> Option<()> {
     p.fields(
         &["id", "name", "enabled", "localUsage", "limits"],

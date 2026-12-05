@@ -61,7 +61,7 @@ pub struct Stamp<'a> {
     zulu: bool,
 }
 impl Stamp<'_> {
-    pub fn json(self) -> J {
+    pub fn json(self) -> J<'static> {
         // System.Text.Json serializes DateTimeOffset UTC as +00:00.
         J::Date(if self.zulu {
             format!("{}+00:00", self.text)
@@ -203,7 +203,7 @@ pub fn parse(s: &str) -> Option<Stamp<'_>> {
     })
 }
 
-pub fn canonical(value: &J) -> Option<J> {
+pub fn canonical(value: &J<'_>) -> Option<J<'static>> {
     if matches!(value, J::Null) {
         Some(J::Null)
     } else {
