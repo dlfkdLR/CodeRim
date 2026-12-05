@@ -200,6 +200,29 @@ final class MobileContractTests: XCTestCase {
     }
 
     @MainActor
+    func testDashboardPreservesProviderNamePrecedenceAndRawIDSpelling() {
+        let devices = [MobileDevice(id: "mac", name: "Mac", platform: "macOS", online: true, lastSeen: 0)]
+        let catalogue = [MobileProviderOption(id: "é", name: ""), MobileProviderOption(id: "e\u{301}", name: "Later"),
+                         MobileProviderOption(id: "quota", name: "Catalogue")]
+        func provider(_ id: String, _ name: String) -> MobileProvider {
+            MobileProvider(id: id, name: name, state: "ready", windows: [], todayTokens: nil, localState: "", updatedAt: nil)
+        }
+        var state = MobileActivityState.disconnected
+        state.providers = [provider("é", "Fallback"), provider("quota", "Other name"),
+                           provider("focus", "First focus"), provider("focus", "Second focus")]
+        let ids = ["e\u{301}", "é", "quota", "focus", "focus", "A\u{30a}", "Å"]
+        state.sessions = ids.map { MobileSession(providerID: $0, phase: .working, since: nil) }
+        let dashboard = MobileDashboardPresentation(devices: devices, catalogue: catalogue, state: state)
+        let expected = ["", "", "Catalogue", "First focus", "First focus", "A\u{30a}", "Å"]
+        XCTAssertEqual(dashboard.providerNames.map { Array($0.utf8) }, expected.map { Array($0.utf8) })
+        XCTAssertTrue(MobileDashboardPresentation(devices: [], catalogue: catalogue, state: state).providerNames.isEmpty)
+
+        state.providers = []
+        let raw = MobileDashboardPresentation(devices: devices, catalogue: [], state: state)
+        XCTAssertEqual(raw.providerNames.map { Array($0.utf8) }, ids.map { Array($0.utf8) })
+    }
+
+    @MainActor
     func testIslandReadingKeepsTheTaskTitleAndSuppressesQuotaWhileOffline() throws {
         var state = MobileActivityState.disconnected
         state.connection = "connected"; state.staleAt = Date.distantFuture.timeIntervalSince1970
