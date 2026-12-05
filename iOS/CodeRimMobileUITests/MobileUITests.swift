@@ -276,6 +276,8 @@ final class MobileUITests: XCTestCase {
         XCTAssertTrue(app.switches["Codex"].waitForExistence(timeout: 5))
         attach("providers", app.screenshot())
         let codex = app.switches["provider-toggle-codex"].firstMatch
+        let selected = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "1"), object: codex)
+        XCTAssertEqual(XCTWaiter.wait(for: [selected], timeout: 5), .completed)
         codex.switches.firstMatch.tap()
         let deselected = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "0"), object: codex)
         XCTAssertEqual(XCTWaiter.wait(for: [deselected], timeout: 5), .completed)
