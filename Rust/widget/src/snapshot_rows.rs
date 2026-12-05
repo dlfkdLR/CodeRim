@@ -25,44 +25,90 @@ fn body(bytes: &[u8]) -> Option<(usize, &[u8])> {
     Some((base, body))
 }
 
-fn ranges(base: usize, body: &[u8]) -> Option<Vec<std::ops::Range<usize>>> {
-    let mut rows = Vec::new();
-    let mut i = 0;
-    while i < body.len() {
-        if rows.len() == MAX_ROWS || body[i] != b'{' {
+// Consume the separator along with the row so a trailing comma cannot appear as an empty array.
+fn take_row<'a>(remaining: &mut &'a [u8], length: usize) -> Option<&'a [u8]> {
+    let (row, tail) = remaining.split_at_checked(length)?;
+    *remaining = if tail.is_empty() {
+        tail
+    } else {
+        let rest = tail.strip_prefix(b",")?;
+        if rest.is_empty() {
             return None;
         }
-        let start = i;
-        i += 1;
-        let mut objects = 1;
-        while objects > 0 {
-            match *body.get(i)? {
-                b'{' => objects += 1,
-                b'}' => objects -= 1,
-                b'"' => {
-                    i += 1;
-                    loop {
-                        match *body.get(i)? {
-                            b'"' => break,
-                            b'\\' => i += 1,
-                            _ => {}
-                        }
-                        i += 1;
-                    }
-                }
-                _ => {}
-            }
-            i += 1;
-        }
-        rows.push(base + start..base + i);
-        if i != body.len() {
-            if body[i] != b',' || i + 1 == body.len() {
-                return None;
-            }
-            i += 1;
-        }
+        rest
+    };
+    Some(row)
+}
+
+fn scan_row<'a>(remaining: &mut &'a [u8]) -> Option<&'a [u8]> {
+    let bytes = *remaining;
+    if bytes.first() != Some(&b'{') {
+        return None;
     }
-    Some(rows)
+    let mut i = 1;
+    let mut depth = 1;
+    while depth > 0 {
+        match *bytes.get(i)? {
+            b'{' => depth += 1,
+            b'}' => depth -= 1,
+            b'"' => {
+                i += 1;
+                loop {
+                    match *bytes.get(i)? {
+                        b'"' => break,
+                        b'\\' => i += 1,
+                        _ => {}
+                    }
+                    i += 1;
+                }
+            }
+            _ => {}
+        }
+        i += 1;
+    }
+    take_row(remaining, i)
+}
+
+fn compare_objects(
+    mut previous: &[u8],
+    old_count: usize,
+    mut next: &[u8],
+    mut offset: usize,
+    capacity: usize,
+    mut emit: impl FnMut(usize, Row),
+) -> Option<usize> {
+    let mut count = 0;
+    let mut reused = false;
+    while !next.is_empty() {
+        if count == capacity.min(MAX_ROWS) {
+            return None;
+        }
+        let before = if count < old_count {
+            Some(scan_row(&mut previous)?)
+        } else {
+            None
+        };
+        let (row, unchanged) = match before {
+            // The previous row was already scanned. Matching bytes must have the same closing brace.
+            Some(old) if next.starts_with(old) => (take_row(&mut next, old.len())?, true),
+            _ => (scan_row(&mut next)?, false),
+        };
+        emit(
+            count,
+            Row {
+                offset,
+                length: row.len(),
+                unchanged,
+            },
+        );
+        reused |= unchanged;
+        count += 1;
+        offset += row.len() + 1;
+    }
+    for _ in count..old_count {
+        scan_row(&mut previous)?;
+    }
+    (previous.is_empty() && reused).then_some(count)
 }
 
 /// # Safety
@@ -91,7 +137,7 @@ pub unsafe extern "C" fn cr_widget_changed_rows(
     }
     let old = unsafe { std::slice::from_raw_parts(old, old_len) };
     let new = unsafe { std::slice::from_raw_parts(new, new_len) };
-    let Some((old_start, old_body)) = body(old) else {
+    let Some((_, old_body)) = body(old) else {
         return -1;
     };
     let Some((start, next_body)) = body(new) else {
@@ -110,31 +156,9 @@ pub unsafe extern "C" fn cr_widget_changed_rows(
     if !compare_rows || old_count <= 1 {
         return -1;
     }
-    let Some(previous) = ranges(old_start, old_body) else {
-        return -1;
-    };
-    if previous.len() != old_count {
-        return -1;
-    }
-    let Some(next) = ranges(start, next_body) else {
-        return -1;
-    };
-    if next.is_empty() || next.len() > capacity {
-        return -1;
-    }
-    let mut reused = false;
-    for (index, range) in next.iter().enumerate() {
-        let unchanged = previous
-            .get(index)
-            .is_some_and(|before| old[before.clone()] == new[range.clone()]);
-        reused |= unchanged;
-        unsafe {
-            output.add(index).write(Row {
-                offset: range.start,
-                length: range.len(),
-                unchanged,
-            })
-        };
-    }
-    if reused { next.len() as isize } else { -1 }
+    // On fallback, the caller discards all scratch rows, including any already filled here.
+    compare_objects(old_body, old_count, next_body, start, capacity, |i, row| {
+        unsafe { output.add(i).write(row) };
+    })
+    .map_or(-1, |count| count as isize)
 }
