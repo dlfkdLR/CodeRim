@@ -4,10 +4,13 @@ import XCTest
 private actor MemoryCredentials: MobileCredentialStoring {
     var value: MobileCredential?
     private let delay: Duration
-    init(_ value: MobileCredential?, delay: Duration = .zero) { self.value = value; self.delay = delay }
+    private let beforeDelete: (@Sendable () async -> Void)?
+    init(_ value: MobileCredential?, delay: Duration = .zero, beforeDelete: (@Sendable () async -> Void)? = nil) {
+        self.value = value; self.delay = delay; self.beforeDelete = beforeDelete
+    }
     func load() async throws -> MobileCredential? { try await Task.sleep(for: delay); return value }
     func save(_ credential: MobileCredential) { value = credential }
-    func delete() { value = nil }
+    func delete() async { await beforeDelete?(); value = nil }
 }
 private actor OfflineLogoutRelay: MobileRelayServing {
     nonisolated let endpoint = URL(string: "https://relay.example.com")!
@@ -680,6 +683,8 @@ private actor ActivityControlRelay: MobileRelayServing {
     private(set) var resumeBody: Data?
     var rejectResume = false
     private var snapshotStatus = 200
+    private var rejectedWrite: String?
+    func rejectWrite(_ path: String) { rejectedWrite = path }
     private var holdSettings = false
     private var pendingSettings: CheckedContinuation<Void, Never>?
     func failResume() { rejectResume = true }
@@ -696,6 +701,7 @@ private actor ActivityControlRelay: MobileRelayServing {
         _ method: String, _ path: String, token: String?, body: Body
     ) async throws -> Response {
         if path != "/v1/push-to-start" { calls.append("\(method) \(path)") }
+        if path == rejectedWrite { throw MobileRelayError.rejected(401) }
         if path == "/v1/preferences", holdSettings {
             await withCheckedContinuation { pendingSettings = $0 }
         }
@@ -728,6 +734,41 @@ extension MobileLifecycleTests {
         XCTAssertEqual(retained?.token, saved.token)
         XCTAssertFalse(model.busy)
         XCTAssertNotNil(model.errorMessage)
+    }
+
+    func testUnauthorizedSettingsWritesWaitForLocalSignOut() async throws {
+        for path in ["/v1/preferences", "/v1/device-removals"] {
+            let deletionStarted = expectation(description: "Deleting the saved login for " + path)
+            let (release, resume) = AsyncStream<Void>.makeStream()
+            let storage = MemoryCredentials(credential(), beforeDelete: {
+                deletionStarted.fulfill()
+                for await _ in release { break }
+            })
+            let relay = ActivityControlRelay()
+            let model = MobileAppModel(credentials: storage, makeClient: { _ in relay })
+            await model.restore()
+            await relay.rejectWrite(path)
+            var returned = false
+            let write = Task {
+                if path == "/v1/preferences" {
+                    await model.showAllProviders()
+                } else {
+                    var device = MobileDevice(id: "mac", name: "Mac", platform: "macOS", online: false, lastSeen: 0)
+                    device.removalVersion = "test-pairing"
+                    await model.removeDevice(device)
+                }
+                returned = true
+            }
+            await fulfillment(of: [deletionStarted], timeout: 5)
+            XCTAssertFalse(returned, path)
+            XCTAssertTrue(model.busy, path)
+            XCTAssertFalse(model.signedIn, path)
+            resume.finish()
+            await write.value
+            let saved = try await storage.load()
+            XCTAssertNil(saved, path)
+            XCTAssertFalse(model.busy, path)
+        }
     }
 
     func testLateSettingsSuccessCannotRepopulateARevokedLogin() async throws {

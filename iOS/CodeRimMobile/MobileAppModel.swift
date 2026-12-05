@@ -460,7 +460,7 @@ final class MobileAppModel: ObservableObject {
             await refresh()
             guard generation == loginGeneration, refreshError == nil else { return }
             showReselection(for: device.id)
-        } catch { settingsFailed(error, generation: generation) }
+        } catch { await settingsFailed(error, generation: generation) }
     }
 
     private func updateSettings<Body: Encodable & Sendable>(
@@ -475,14 +475,14 @@ final class MobileAppModel: ObservableObject {
             guard generation == loginGeneration else { return }
             update()
             await refresh()
-        } catch { settingsFailed(error, generation: generation) }
+        } catch { await settingsFailed(error, generation: generation) }
     }
 
     /// A late failure from an earlier login says nothing about the current one.
-    private func settingsFailed(_ error: Error, generation: UUID) {
+    private func settingsFailed(_ error: Error, generation: UUID) async {
         guard generation == loginGeneration else { return }
         errorMessage = Self.message(for: error)
-        if case MobileRelayError.rejected(401) = error { Task { await clearLocalLogin() } }
+        if case MobileRelayError.rejected(401) = error { await clearLocalLogin() }
     }
 
     /// Automatic starts and token rotation must never clear a previous Stop on the relay.
