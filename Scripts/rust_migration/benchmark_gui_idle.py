@@ -123,7 +123,9 @@ def launch(executable, directory, policy, observer):
             if phase == "reopened_profile" and not db.is_file():
                 raise RuntimeError("The profile from the first launch was lost")
             with launch_sampler(observer, app.pid) as read_sample:
+                first_probe = None
                 last_absent = None
+                last_absent_cpu_ms = None
                 polls = 0
                 while time.monotonic() < started + 30:
                     if app.poll() is not None:
@@ -132,14 +134,19 @@ def launch(executable, directory, policy, observer):
                     sample = read_sample(started + 30)
                     poll_end = (time.monotonic() - started) * 1000
                     polls += 1
+                    if first_probe is None:
+                        first_probe = {"start_ms": poll_start, "end_ms": poll_end,
+                                       "visible_notches": sample["visible_notches"], "cpu_ms": sample["cpu_ms"]}
                     if sample["visible_notches"] > 0:
                         # WindowServer observes the notch somewhere inside each probe call.
                         records[phase] = {"visible_window_ms": poll_end, "sample": sample,
-                                          "notch_probe": {"count": polls, "last_absent_ms": last_absent,
+                                          "notch_probe": {"count": polls, "first": first_probe, "last_absent_ms": last_absent,
+                                                          "last_absent_cpu_ms": last_absent_cpu_ms,
                                                           "first_visible_start_ms": poll_start}}
                         break
                     if sample["visible_notches"] == 0:
                         last_absent = {"start": poll_start, "end": poll_end}
+                        last_absent_cpu_ms = sample["cpu_ms"]
                     time.sleep(0.01)
                 else:
                     raise RuntimeError("The isolated app did not show a notch")
