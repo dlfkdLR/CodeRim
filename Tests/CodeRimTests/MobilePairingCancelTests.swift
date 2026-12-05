@@ -150,6 +150,7 @@ private actor GatedCredentials: MobileCredentialStoring {
         value = credential
     }
     func delete() { value = nil }
+    func delete(matching expected: MobileCredential) { if value == expected { value = nil } }
     func waitForSave() async { while !saving { await Task.yield() } }
     func releaseSaves() { gate?.resume(); gate = nil }
 }

@@ -9,7 +9,8 @@ import CCodeRimMobile
 final class MobileAppModel: ObservableObject {
     @Published private(set) var serverAddress = ""
     @Published private(set) var signedIn = false
-    @Published private(set) var busy = false
+    @Published private var busyOperationCount = 0
+    var busy: Bool { busyOperationCount > 0 }
     /// The relay's own notice while it is rationing its free daily allowance.
     @Published private(set) var serverNotice: String?
     @Published private(set) var preferences = MobilePreferences()
@@ -63,13 +64,12 @@ final class MobileAppModel: ObservableObject {
 
     func restore() async {
         // Busy from the moment restoring begins, not from when its task first runs.
-        if restoring == nil { busy = true; restoring = Task { await self.restoreSaved() } }
+        if restoring == nil { busyOperationCount += 1; restoring = Task { await self.restoreSaved() } }
         await restoring?.value
     }
     private func restoreSaved() async {
-        busy = true
         let generation = loginGeneration
-        defer { busy = false }
+        defer { busyOperationCount -= 1 }
         do {
             if let saved = try await credentials.load() {
                 guard generation == loginGeneration else { return }
@@ -119,8 +119,8 @@ final class MobileAppModel: ObservableObject {
         // A QR code that opened the app arrives while the saved connection is still being restored.
         await restore()
         guard !busy else { return }
-        busy = true; errorMessage = nil; statusMessage = nil
-        defer { busy = false }
+        busyOperationCount += 1; errorMessage = nil; statusMessage = nil
+        defer { busyOperationCount -= 1 }
         let request = MobilePairingRequest(id: link.id, secret: link.secret)
         do {
             if let current = credential, let client, MobileRelayClient.sameOrigin(current.endpoint, link.relay) {
@@ -339,9 +339,9 @@ final class MobileAppModel: ObservableObject {
     func showProvider(_ id: String) async -> Bool {
         guard !busy, let credential, let client, let deviceID = state.focus?.deviceID,
               displayProviders.contains(where: { $0.id == id }) else { return false }
-        busy = true; errorMessage = nil
+        busyOperationCount += 1; errorMessage = nil
         let generation = loginGeneration
-        defer { busy = false }
+        defer { busyOperationCount -= 1 }
         do {
             let request = MobileNavigation(axis: "provider", direction: 1, expectedRevision: state.viewRevision ?? 0,
                                            providerID: id, deviceID: deviceID)
@@ -370,9 +370,9 @@ final class MobileAppModel: ObservableObject {
 
     func showDevice(_ id: String) async -> Bool {
         guard !busy, let credential, let client, hasUniqueDevice(id) else { return false }
-        busy = true; errorMessage = nil
+        busyOperationCount += 1; errorMessage = nil
         let generation = loginGeneration
-        defer { busy = false }
+        defer { busyOperationCount -= 1 }
         do {
             let request = MobileNavigation(axis: "device-select", direction: 1,
                                            expectedRevision: state.viewRevision ?? 0, deviceID: id)
@@ -437,7 +437,7 @@ final class MobileAppModel: ObservableObject {
     func removeDevice(_ device: MobileDevice) async {
         struct Selection: Encodable, Sendable { let deviceID: String; let removalVersion: String }
         guard !busy, let credential, let client else { return }
-        busy = true; defer { busy = false }
+        busyOperationCount += 1; defer { busyOperationCount -= 1 }
         let generation = loginGeneration
         do {
             if let version = device.removalVersion {
@@ -474,7 +474,7 @@ final class MobileAppModel: ObservableObject {
         _ method: String, _ path: String, body: Body, applying update: () -> Void = {}
     ) async {
         guard !busy, let credential, let client else { return }
-        busy = true; defer { busy = false }
+        busyOperationCount += 1; defer { busyOperationCount -= 1 }
         let generation = loginGeneration
         do {
             let _: MobileOK = try await client.send(method, path, token: credential.token, body: body)
@@ -503,7 +503,7 @@ final class MobileAppModel: ObservableObject {
 
     func startActivity(userInitiated: Bool = true) async {
         guard signedIn, !busy else { return }
-        busy = true; defer { busy = false }
+        busyOperationCount += 1; defer { busyOperationCount -= 1 }
         guard ActivityAuthorizationInfo().areActivitiesEnabled else {
             errorMessage = "Allow Live Activities for CodeRim in iPhone Settings."; return
         }
@@ -601,21 +601,29 @@ final class MobileAppModel: ObservableObject {
     }
 
     func stopActivity() async {
-        let wasBusy = busy; busy = true; defer { busy = wasBusy }
+        let generation = loginGeneration
+        busyOperationCount += 1
+        defer { busyOperationCount -= 1 }
         for task in observers.values { task.cancel() }; observers = [:]
         for task in registrations.values { task.cancel() }; registrations = [:]
         for task in activityObservers.values { task.cancel() }; activityObservers = [:]
-        for activity in Activity<CodeRimActivityAttributes>.activities { await activity.end(nil, dismissalPolicy: .immediate) }
+        for activity in Activity<CodeRimActivityAttributes>.activities {
+            await activity.end(nil, dismissalPolicy: .immediate)
+            guard generation == loginGeneration else { return }
+        }
         activityActive = false; activityStatus = "Off"
         if let credential, let client {
             do { let _: MobileOK = try await client.send("DELETE", "/v1/activities", token: credential.token, body: MobileEmpty()) }
-            catch { errorMessage = "The Live Activity has ended on your iPhone. Connect again to retry cleanup on the server." }
+            catch {
+                guard generation == loginGeneration else { return }
+                errorMessage = "The Live Activity has ended on your iPhone. Connect again to retry cleanup on the server."
+            }
         }
     }
 
     func signOut(deleteAccount: Bool = false) async {
         guard !busy, let credential, let client else { return }
-        busy = true; errorMessage = nil; defer { busy = false }
+        busyOperationCount += 1; errorMessage = nil; defer { busyOperationCount -= 1 }
         if !deleteAccount { await clearLocalLogin() }
         do {
             let _: MobileOK = try await client.send("DELETE", deleteAccount ? "/v1/account" : "/v1/session", token: credential.token, body: MobileEmpty())
@@ -627,13 +635,25 @@ final class MobileAppModel: ObservableObject {
     }
     /// `forgetSaved: false` when the saved connection was already replaced by the one taking over.
     private func clearLocalLogin(forgetSaved: Bool = true) async {
-        loginGeneration = UUID()
+        let previous = credential
+        let generation = UUID()
+        loginGeneration = generation
         remoteActivities.forEach { $0.cancel() }; remoteActivities = []
         self.credential = nil; signedIn = false
         await stopActivity()
+        guard generation == loginGeneration else { return }
         if forgetSaved {
-            do { try await credentials.delete() }
-            catch { errorMessage = Self.message(for: error) }
+            do {
+                if let previous {
+                    try await credentials.delete(matching: previous)
+                } else {
+                    try await credentials.delete()
+                }
+            } catch {
+                guard generation == loginGeneration else { return }
+                errorMessage = Self.message(for: error)
+            }
+            guard generation == loginGeneration else { return }
         }
         serverNotice = nil; preferences = MobilePreferences(); providers = []; displayProviders = []; devices = []; state = .disconnected
         serverPushAvailable = false

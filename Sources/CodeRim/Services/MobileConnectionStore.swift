@@ -146,7 +146,7 @@ final class MobileConnectionStore: ObservableObject {
                 }
                 // Cancelled while Keychain saved it: nothing is shared, and the saved token goes too.
                 guard isCurrent(id) else {
-                    if (try? await credentials.load())?.token == token { try? await credentials.delete() }
+                    try? await credentials.delete(matching: saved)
                     return await Self.revoke(token, client: client)
                 }
                 defaults.set(true, forKey: "mobileRelayPaired")

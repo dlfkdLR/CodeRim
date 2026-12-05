@@ -95,6 +95,7 @@ private actor DebugSettingsCredentials: MobileCredentialStoring {
     }
     func save(_ credential: MobileCredential) {}
     func delete() {}
+    func delete(matching expected: MobileCredential) {}
 }
 private actor DebugSettingsRelay: MobileRelayServing {
     nonisolated let endpoint = URL(string: "https://relay.example.com")!

@@ -21,7 +21,10 @@ struct State { let staleAt = 123.0; static var disconnected: Self { Self() } }
 struct MobilePreferences {}
 struct ActivityContent { let state: State; let staleDate: Date }
 struct ActivityAuthorizationInfo { var areActivitiesEnabled: Bool { true } }
-struct Store { func delete() async throws {} }
+struct Store {
+    func delete() async throws {}
+    func delete(matching expected: MobileCredential) async throws {}
+}
 @MainActor final class FixtureActivity {
     static var activities = [FixtureActivity]()
     static var requests = [String]()
@@ -42,7 +45,12 @@ struct Store { func delete() async throws {} }
 @MainActor final class Model {
     /* credential */
     var client: URL?, serverAddress = "", signedIn = false, loginGeneration = UUID()
-    var busy = false, pushAvailable = true, errorMessage: String?, serverNotice: String?
+    var busyOperationCount = 0
+    var busy: Bool {
+        get { busyOperationCount > 0 }
+        set { busyOperationCount = newValue ? 1 : 0 }
+    }
+    var pushAvailable = true, errorMessage: String?, serverNotice: String?
     var activityActive = false, activityStatus = "", state = State(), serverPushAvailable = false
     var remoteActivities = [Task<Void,Never>](), credentials = Store(), preferences = MobilePreferences()
     var providers = [String](), displayProviders = [String](), devices = [String]()

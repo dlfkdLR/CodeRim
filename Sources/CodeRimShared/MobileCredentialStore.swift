@@ -1,13 +1,17 @@
 import Foundation
 import Security
 
-public struct MobileCredential: Codable, Sendable {
+public struct MobileCredential: Codable, Sendable, Equatable {
     public var endpoint: URL
     public var token: String
     public var expiresAt: Double
     public var appleUserID: String?
     public init(endpoint: URL, session: MobileSessionToken, appleUserID: String? = nil) {
         self.endpoint = endpoint; token = session.token; expiresAt = session.expiresAt; self.appleUserID = appleUserID
+    }
+    public static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.endpoint == rhs.endpoint && lhs.token.utf8.elementsEqual(rhs.token.utf8)
+            && lhs.expiresAt == rhs.expiresAt && lhs.appleUserID == rhs.appleUserID
     }
 }
 
@@ -16,6 +20,7 @@ public protocol MobileCredentialStoring: Sendable {
     func load() async throws -> MobileCredential?
     func save(_ credential: MobileCredential) async throws
     func delete() async throws
+    func delete(matching expected: MobileCredential) async throws
 }
 
 public actor MobileCredentialStore: MobileCredentialStoring {
@@ -43,6 +48,11 @@ public actor MobileCredentialStore: MobileCredentialStoring {
         if status == errSecItemNotFound {
             guard SecItemAdd(query.merging(values) { _, new in new } as CFDictionary, nil) == errSecSuccess else { throw MobileRelayError.keychain }
         } else if status != errSecSuccess { throw MobileRelayError.keychain }
+    }
+    /// A save on this actor cannot interleave between reading the stored record and removing it.
+    public func delete(matching expected: MobileCredential) throws {
+        guard try load() == expected else { return }
+        try delete()
     }
     public func delete() throws {
         let status = SecItemDelete(query as CFDictionary)

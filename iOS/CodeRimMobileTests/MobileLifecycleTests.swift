@@ -11,6 +11,10 @@ private actor MemoryCredentials: MobileCredentialStoring {
     func load() async throws -> MobileCredential? { try await Task.sleep(for: delay); return value }
     func save(_ credential: MobileCredential) { value = credential }
     func delete() async { await beforeDelete?(); value = nil }
+    func delete(matching expected: MobileCredential) async {
+        await beforeDelete?()
+        if value == expected { value = nil }
+    }
 }
 private actor OfflineLogoutRelay: MobileRelayServing {
     nonisolated let endpoint = URL(string: "https://relay.example.com")!
@@ -568,6 +572,42 @@ extension MobileLifecycleTests {
     }
 }
 
+private actor HandoffRelay: MobileRelayServing {
+    nonisolated let endpoint: URL
+    private let fallback = PairingRelay()
+    private var waiting: [String: CheckedContinuation<Void, Never>] = [:]
+    private var released: Set<String> = []
+    private var rejectSnapshot = false
+
+    init(_ endpoint: URL) { self.endpoint = endpoint }
+
+    func waitForRequest(_ path: String) async -> Bool {
+        let deadline = ContinuousClock.now + .seconds(5)
+        while waiting[path] == nil, ContinuousClock.now < deadline { await Task.yield() }
+        return waiting[path] != nil
+    }
+    func expireSnapshot() { rejectSnapshot = true }
+    func release(_ path: String) {
+        released.insert(path)
+        waiting.removeValue(forKey: path)?.resume()
+    }
+
+    func get<Response: Decodable & Sendable>(_ path: String, token: String) async throws -> Response {
+        if rejectSnapshot { throw MobileRelayError.rejected(401) }
+        return try await fallback.get(path, token: token)
+    }
+
+    func send<Response: Decodable & Sendable, Body: Encodable & Sendable>(
+        _ method: String, _ path: String, token: String?, body: Body
+    ) async throws -> Response {
+        if method == "DELETE", ["/v1/session", "/v1/activities"].contains(path) {
+            if !released.contains(path) { await withCheckedContinuation { waiting[path] = $0 } }
+            if path == "/v1/activities" { throw MobileRelayError.rejected(503) }
+        }
+        return try await fallback.send(method, path, token: token, body: body)
+    }
+}
+
 private actor PairingRelay: MobileRelayServing {
     nonisolated let endpoint = URL(string: "https://relay.example.com")!
     private(set) var calls: [String] = []
@@ -835,9 +875,57 @@ private actor UnwritableCredentials: MobileCredentialStoring {
     func load() -> MobileCredential? { value }
     func save(_ credential: MobileCredential) throws { throw MobileRelayError.keychain }
     func delete() {}
+    func delete(matching expected: MobileCredential) {}
 }
 
 extension MobileLifecycleTests {
+    func testPreviousRelayExpiryPreservesSavedReplacementAfterRelaunch() async throws {
+        let previous = credential()
+        let other = try XCTUnwrap(URL(string: "https://other.example.com"))
+        let oldRelay = HandoffRelay(previous.endpoint), newRelay = PairingRelay()
+        let storage = MemoryCredentials(previous)
+        let client: @Sendable (URL) throws -> any MobileRelayServing = { endpoint in
+            if endpoint == previous.endpoint { return oldRelay }
+            return newRelay
+        }
+        let model = MobileAppModel(credentials: storage, makeClient: client)
+        await model.restore()
+        let request = MobilePairingLink(relay: other, id: link.id, secret: link.secret)
+        let pairing = Task { await model.connect(request) }
+        guard await oldRelay.waitForRequest("/v1/session") else {
+            await oldRelay.release("/v1/session")
+            await pairing.value
+            XCTFail("Previous relay never received logout")
+            return
+        }
+        let saved = try await storage.load()
+        XCTAssertEqual(saved?.endpoint, other)
+        let stop = Task { await model.stopActivity() }
+        guard await oldRelay.waitForRequest("/v1/activities") else {
+            await oldRelay.release("/v1/activities")
+            await oldRelay.release("/v1/session")
+            await stop.value
+            await pairing.value
+            XCTFail("Previous relay never received activity cleanup")
+            return
+        }
+        await oldRelay.expireSnapshot()
+        await model.refresh()
+        await oldRelay.release("/v1/session")
+        await pairing.value
+        XCTAssertTrue(model.busy)
+        let message = model.errorMessage
+        await oldRelay.release("/v1/activities")
+        await stop.value
+        XCTAssertEqual(model.errorMessage, message)
+        XCTAssertFalse(model.busy)
+        XCTAssertTrue(model.signedIn)
+        let reopened = MobileAppModel(credentials: storage, makeClient: client)
+        await reopened.restore()
+        XCTAssertTrue(reopened.signedIn)
+        XCTAssertEqual(reopened.serverAddress, other.absoluteString)
+    }
+
     func testFailedCredentialSaveRollsBackNewEnrollmentAndKeepsPreviousLogin() async throws {
         let home = PairingRelay(), other = PairingRelay()
         let saved = credential()
