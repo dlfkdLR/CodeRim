@@ -86,26 +86,6 @@ struct MobileDashboardPresentation {
         let hasTokens = provider?.todayTokens != nil
         let readableTokens = provider?.localState == "ready" || provider?.localState == "partial"
         drawsQuota = provider.map { !$0.windows.isEmpty && (IslandReading.drawsQuota($0.state) || $0.state == "stale") } ?? false
-        #if CODERIM_RUST_MOBILE_FROM_SOURCE
-        var labels = DashboardLabels(sessions: state.sessions, catalogue: catalogue, focused: state.providers)
-        if !devices.isEmpty { labels.names.reserveCapacity(state.sessions.count) }
-        let plan = withUnsafeMutablePointer(to: &labels) { pointer in
-            cr_mobile_dashboard_projection(devices.count, onlineCount, Int64(state.workingCount), Int64(state.waitingCount),
-                                           hasWindows, hasTokens, readableTokens, state.sessions.count, pointer) { context, row, source in
-                context!.assumingMemoryBound(to: DashboardLabels.self).pointee.resolve(row, source)
-            }
-        }
-        providerNames = labels.names
-        showsUsage = plan.usage
-        showsTokens = plan.tokens
-        switch Int(plan.headline) {
-        case CR_DASH_EMPTY: headline = "Add a computer"
-        case CR_DASH_ASLEEP: headline = "Computers are asleep"
-        case CR_DASH_WAITING: headline = state.waitingCount == 1 ? "A task needs you" : "\(state.waitingCount) tasks need you"
-        case CR_DASH_WORKING: headline = state.workingCount == 1 ? "1 task running" : "\(state.workingCount) tasks running"
-        default: headline = "All quiet"
-        }
-        #else
         if devices.isEmpty { headline = "Add a computer" }
         else if onlineCount == 0 { headline = "Computers are asleep" }
         else if state.waitingCount > 0 { headline = state.waitingCount == 1 ? "A task needs you" : "\(state.waitingCount) tasks need you" }
@@ -113,45 +93,24 @@ struct MobileDashboardPresentation {
         else { headline = "All quiet" }
         showsUsage = hasWindows || hasTokens
         showsTokens = hasTokens && readableTokens
-        providerNames = devices.isEmpty ? [] : state.sessions.map { session in
-            catalogue.first { $0.id == session.providerID }?.name
-                ?? state.providers.first { $0.id == session.providerID }?.name ?? session.providerID
+        let sessions = state.sessions
+        if devices.isEmpty || sessions.isEmpty {
+            providerNames = []
+        } else if catalogue.isEmpty && state.providers.isEmpty {
+            providerNames = sessions.map(\.providerID)
+        } else {
+            var previousName: String?
+            providerNames = sessions.indices.map { row in
+                let id = sessions[row].providerID
+                if row == 0 || sessions[row - 1].providerID != id {
+                    previousName = catalogue.first { $0.id == id }?.name ?? state.providers.first { $0.id == id }?.name
+                }
+                // Use this row's original spelling when neither source supplies a name.
+                return previousName ?? id
+            }
         }
-        #endif
     }
 }
-
-#if CODERIM_RUST_MOBILE_FROM_SOURCE
-private struct DashboardLabels {
-    let sessions: [MobileSession]
-    let catalogue: [MobileProviderOption]
-    let focused: [MobileProvider]
-    var names: [String] = []
-    var usedRawID = false
-
-    mutating func resolve(_ row: Int, _ source: UInt8) -> Bool {
-        let id = sessions[row].providerID
-        switch Int(source) {
-        case CR_DASH_REPEAT:
-            guard id == sessions[row - 1].providerID else { return false }
-            // Keep each session's original Unicode spelling when its raw ID is displayed.
-            names.append(usedRawID ? id : names[row - 1])
-        case CR_DASH_CATALOG:
-            guard let item = catalogue.first(where: { $0.id == id }) else { return false }
-            names.append(item.name)
-            usedRawID = false
-        case CR_DASH_FOCUS:
-            guard let item = focused.first(where: { $0.id == id }) else { return false }
-            names.append(item.name)
-            usedRawID = false
-        default:
-            names.append(id)
-            usedRawID = true
-        }
-        return true
-    }
-}
-#endif
 
 /// What the connected computers are doing right now: the Island, its tasks and usage.
 struct MobileDashboardView: View {
