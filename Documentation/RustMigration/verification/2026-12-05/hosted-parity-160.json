@@ -1,0 +1,371 @@
+{
+  "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47443663600",
+  "head": "d9e98c1f9d73099a6d823f5cd2844ceb17385ca4",
+  "attempt": 1,
+  "conclusion": "failure",
+  "jobCounts": {
+    "success": 25,
+    "failure": 7
+  },
+  "secondsBetweenFirstJobStartAndLastJobEnd": 3242,
+  "peakConcurrentAssignedJobs": 18,
+  "unsuccessfulJobs": {
+    "windows-package (windows-11-arm, arm64, aarch64-pc-windows-msvc)": {
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/47443663600/job/145427527927",
+      "failedSteps": []
+    },
+    "macos-storage-menu (macos-26, arm64)": {
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/47443663600/job/145427528232",
+      "failedSteps": [
+        "Compare native status menu actions and rendering"
+      ]
+    },
+    "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": {
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/47443663600/job/145427528523",
+      "failedSteps": [
+        "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+      ]
+    },
+    "macos-15-intel-desktop": {
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/47443663600/job/145435137576",
+      "failedSteps": [
+        "Compare the published and packaged Settings windows"
+      ]
+    },
+    "macos-bundle-x86_64": {
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/47443663600/job/145435137620",
+      "failedSteps": [
+        "Observe the production update restart callback and bounded AppKit veto"
+      ]
+    },
+    "macos-settings-window-x86_64": {
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/47443663600/job/145435137664",
+      "failedSteps": [
+        "Compare the published and packaged Settings windows on the runner desktop"
+      ]
+    },
+    "iphone-provider-frames": {
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/47443663600/job/145443634764",
+      "failedSteps": [
+        "Require exact provider frames across builds and their repeats"
+      ]
+    }
+  },
+  "intelUsage": {
+    "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47443663600/job/145427528172",
+    "step": "Run python3 Scripts/rust_migration/apple.py check --suite usage --parallel-usage --parallel-storage",
+    "conclusion": "success",
+    "seconds": 694.0
+  },
+  "macOS": {
+    "arm64": {
+      "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O",
+      "artifacts": {
+        "idle": {
+          "id": 15900851457,
+          "sha256": "sha256:b0fdcb66e8cf4dd382eceea81e42f74fccb012966cc6a42e5f7cd195e98f0fb9"
+        },
+        "launch": {
+          "id": 15899189575,
+          "sha256": "sha256:d125cc0dc6153f297f766ab85f745a14c516b14ad23af06bc7a1395ebde12b1f"
+        }
+      },
+      "packageArtifact": {
+        "id": 15899479888,
+        "sha256": "sha256:21ef95e7525bd0efb4d9ef05c053ae323b351eb4e84c5d967382404bc86d1bf8"
+      },
+      "applicationExecutables": {
+        "reference": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+        "candidate": "eee7963a5a96e246f73dec02cec45aff9e49c1a1d7f7fec4c382b0b8a40b0db9"
+      },
+      "mainProcessIdle": {
+        "warmupSeconds": 45.0,
+        "sampleSeconds": 90.0,
+        "samples": 6,
+        "median": {
+          "reference": {
+            "cpu_percent": 1.5705867689625845,
+            "resident_bytes": 89456640,
+            "footprint_bytes": 20629696,
+            "energy_nj": 0
+          },
+          "candidate": {
+            "cpu_percent": 0.3552833209177436,
+            "resident_bytes": 89079808,
+            "footprint_bytes": 19564672,
+            "energy_nj": 0
+          }
+        }
+      },
+      "launchMedianMs": {
+        "reference": {
+          "fresh_profile": 239.49491599999817,
+          "reopened_profile": 200.1179160000035
+        },
+        "candidate": {
+          "fresh_profile": 238.22950000000276,
+          "reopened_profile": 257.22666700000474
+        }
+      },
+      "launchSamples": 10,
+      "restart": {
+        "callbacks": {
+          "published": "launched",
+          "rust": "launched",
+          "rapid-exit": "launched",
+          "rolled-back-bundle": "launched",
+          "published-veto-through-timeout": "reopen-running",
+          "veto-through-timeout": "reopen-running"
+        },
+        "recoveryAlertObserved": [
+          "candidate",
+          "published"
+        ],
+        "publishedTimedOut": false,
+        "publishedWaitSampleContainsIconServices": false
+      },
+      "usageAfterRollback": {
+        "integrity": "ok",
+        "watermarks": [
+          133
+        ],
+        "offsets": [
+          917
+        ],
+        "fingerprintPreserved": true
+      }
+    },
+    "x86_64": {
+      "os": "macOS-26.6.1-x86_64-i386-64bit-Mach-O",
+      "artifacts": {
+        "idle": {
+          "id": 15900019566,
+          "sha256": "sha256:a26a762dccd678e01a4950b868dca1c680acccd737effc0325ddd61927c48b31"
+        },
+        "launch": {
+          "id": 15900715531,
+          "sha256": "sha256:87bd2212d0d8d43b85140e8640fee9b8c87fc8a93703bbd03ebd154b86349356"
+        }
+      },
+      "packageArtifact": {
+        "id": 15899639924,
+        "sha256": "sha256:f8207514b4f90739f7fb5058a73cf2f3afffb15c6cd1d09f642b4b9017fed3ad"
+      },
+      "applicationExecutables": {
+        "reference": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+        "candidate": "eee7963a5a96e246f73dec02cec45aff9e49c1a1d7f7fec4c382b0b8a40b0db9"
+      },
+      "mainProcessIdle": {
+        "warmupSeconds": 45.0,
+        "sampleSeconds": 90.0,
+        "samples": 6,
+        "median": {
+          "reference": {
+            "cpu_percent": 0.9721867740102298,
+            "resident_bytes": 50245632,
+            "footprint_bytes": 13766656,
+            "energy_nj": 0
+          },
+          "candidate": {
+            "cpu_percent": 0.16558417167226117,
+            "resident_bytes": 49262592,
+            "footprint_bytes": 12906496,
+            "energy_nj": 0
+          }
+        }
+      },
+      "launchMedianMs": {
+        "reference": {
+          "fresh_profile": 442.24912899994706,
+          "reopened_profile": 415.68504200006373
+        },
+        "candidate": {
+          "fresh_profile": 374.7171120000985,
+          "reopened_profile": 358.3157770000298
+        }
+      },
+      "launchSamples": 10,
+      "restart": {
+        "callbacks": {
+          "published": "launched",
+          "rust": "launched",
+          "rapid-exit": "launched",
+          "rolled-back-bundle": "launched",
+          "published-veto-through-timeout": "reopen-running",
+          "veto-through-timeout": "reopen-running"
+        },
+        "recoveryAlertObserved": [
+          "candidate"
+        ],
+        "publishedTimedOut": true,
+        "publishedWaitSampleContainsIconServices": true
+      },
+      "usageAfterRollback": {
+        "integrity": "ok",
+        "watermarks": [
+          133
+        ],
+        "offsets": [
+          917
+        ],
+        "fingerprintPreserved": true
+      }
+    }
+  },
+  "windows": {
+    "x64": {
+      "artifact": 15900106537,
+      "sha256": "sha256:27ec9d0bb431dc03c4f06f7c4cf36e4b5db93038371f38b8a839f7f3ba53e026",
+      "publishedVersion": "2.1.41",
+      "completed": true,
+      "phases": [
+        "published-installed-and-profile-read",
+        "failed-upgrade-restored-public-registration-binaries-and-profile",
+        "upgraded-candidate-loaded-preserved-profile",
+        "direct-downgrade-refused-with-data-intact",
+        "published-msi-reinstalled-and-profile-read",
+        "published-uninstalled-and-data-preserved"
+      ],
+      "measuredBytes": {
+        "candidateMsiBytes": 142991360,
+        "candidate": {
+          "files": 22,
+          "bytes": 207263137.0,
+          "publicCliBytes": 755200
+        },
+        "published": {
+          "files": 18,
+          "bytes": 210192960.0,
+          "publicCliBytes": 85476168
+        },
+        "publishedMsiBytes": 144211968
+      }
+    },
+    "arm64": {
+      "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47443663600/job/145427527927",
+      "lastReportedStep": "Exercise MSI installation, rollback, repair and removal",
+      "stepConclusion": null,
+      "runnerDiagnostic": "The hosted runner lost communication with the server."
+    }
+  },
+  "iphoneSimulator": {
+    "artifact": 15900219202,
+    "sha256": "sha256:940d388b4dcac5ffad353652df2def1cc7d314be0f6a33757d41f55ebb302d10",
+    "source": {
+      "previous": "68adbbaede03385ca2e2953b671199ee60fbd1cd",
+      "candidate": "d9e98c1f9d73099a6d823f5cd2844ceb17385ca4"
+    },
+    "allFramesEqual": false,
+    "changedPixels": {
+      "settled-provider-list": {
+        "1-previous vs 2-candidate": 0,
+        "1-previous vs 3-candidate": 53327,
+        "1-previous vs 4-previous": 53351,
+        "2-candidate vs 3-candidate": 53327,
+        "2-candidate vs 4-previous": 53351,
+        "3-candidate vs 4-previous": 162
+      },
+      "settled-provider-match": {
+        "1-previous vs 2-candidate": 0,
+        "1-previous vs 3-candidate": 0,
+        "1-previous vs 4-previous": 0,
+        "2-candidate vs 3-candidate": 0,
+        "2-candidate vs 4-previous": 0,
+        "3-candidate vs 4-previous": 0
+      },
+      "settled-no-provider": {
+        "1-previous vs 2-candidate": 0,
+        "1-previous vs 3-candidate": 0,
+        "1-previous vs 4-previous": 0,
+        "2-candidate vs 3-candidate": 0,
+        "2-candidate vs 4-previous": 0,
+        "3-candidate vs 4-previous": 0
+      },
+      "before-provider-selection-screen": {
+        "1-previous vs 2-candidate": 0,
+        "1-previous vs 3-candidate": 0,
+        "1-previous vs 4-previous": 0,
+        "2-candidate vs 3-candidate": 0,
+        "2-candidate vs 4-previous": 0,
+        "3-candidate vs 4-previous": 0
+      }
+    },
+    "listBounds": {
+      "1-previous vs 2-candidate": null,
+      "1-previous vs 3-candidate": [
+        0,
+        274,
+        273,
+        553
+      ],
+      "1-previous vs 4-previous": [
+        0,
+        274,
+        273,
+        553
+      ],
+      "2-candidate vs 3-candidate": [
+        0,
+        274,
+        273,
+        553
+      ],
+      "2-candidate vs 4-previous": [
+        0,
+        274,
+        273,
+        553
+      ],
+      "3-candidate vs 4-previous": [
+        1,
+        278,
+        273,
+        553
+      ]
+    }
+  },
+  "localWidgetFollowup": {
+    "source": "0290f67026e98ded30b2b5925e58c743ce8b7e34",
+    "prior": "a05fd76724c9b44eab940733620da8690af72ca6",
+    "decision": "Keep Foundation Data, allocate the observed file size and check for more data with one stack byte.",
+    "architectureAliases": {
+      "arm64": "native Apple Silicon",
+      "x86_64": "Rosetta on the same machine"
+    },
+    "retainedBufferForStable128KiB": {
+      "arm64": {
+        "originalBoundedReader": 180224,
+        "exactSizeReader": 163840
+      },
+      "x86_64": {
+        "originalBoundedReader": 196608,
+        "exactSizeReader": 163840
+      }
+    },
+    "exactSizeReaderComparedReads": 384,
+    "matchingCorpusCasesPerArchitecture": {
+      "arm64": 498,
+      "x86_64": 498
+    },
+    "steadyState110931ByteMedianCpuNsPerRead": {
+      "arm64": {
+        "preboundFoundation": 80394.0,
+        "originalBoundedReader": 78042.0,
+        "exactSizeReader": 75340.0
+      },
+      "x86_64": {
+        "preboundFoundation": 97636.0,
+        "originalBoundedReader": 101920.0,
+        "exactSizeReader": 102540.0
+      }
+    },
+    "manualAllocationTrial": "Direct malloc and realloc reduced the median for the large repeated file, but increased the median for the two-provider repeated file on both architectures. The branch keeps Foundation ownership.",
+    "formalGate": "INCONCLUSIVE"
+  },
+  "limits": [
+    "Run 160 precedes the bounded widget reader and both buffer trials. Its process measurements cover an empty isolated profile on AC power. The energy counter returned zero.",
+    "The x64 MSI uses disposable upgrade fixtures. The ARM64 package job lost runner communication before producing an installation receipt.",
+    "The iPhone comparison used an iPhone 17 Pro simulator and a fixed development reference. Five list comparisons differed, including two comparisons of a build against its own repeat.",
+    "The native widget read tests measured one retained buffer and a headless file read workload. They do not establish whole-app memory, power, or a general CPU improvement."
+  ]
+}
