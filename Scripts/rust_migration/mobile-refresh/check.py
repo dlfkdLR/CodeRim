@@ -53,6 +53,15 @@ def main():
             if lines != [*common, reconnect]:
                 raise AssertionError((name, "retry-login", lines))
         print("Verified a retry across unchanged, replaced and reactivated logins.")
+        # The released model continues after an ActivityKit update even if a new login took over.
+        for name in binaries:
+            same_login = [b"false 1 true 3 1 1", b"false 2 true 3 1,1 1"]
+            replaced_login = ([b"true 1 true new-login 1 1", b"true 2 true new-login 1,1 1"] if name == "release"
+                              else [b"true 1 false new-login 1 0", b"true 2 false new-login 1,0 0"])
+            lines = run(name, "activity-login").splitlines()
+            if lines != same_login + replaced_login:
+                raise AssertionError((name, "activity-login", lines))
+        print("Verified the remaining activity updates and follow action after a login change.")
         if args.benchmark:
             timings={k:[] for k in binaries};apply={k:[[],[],[],[]] for k in binaries};digests=set()
             for pair in range(9):

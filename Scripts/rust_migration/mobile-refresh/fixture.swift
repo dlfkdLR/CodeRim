@@ -10,6 +10,7 @@ struct ActivityContent { var state: MobileActivityState; var staleDate: Date? }
 @MainActor final class FixtureActivity {
     static var pool: [FixtureActivity] = []
     static var reads = 0
+    var finishUpdate: (() async -> Void)?
     static var mutateNext = false
     static var activities: [FixtureActivity] { reads += 1; return pool }
     let id: Int
@@ -25,6 +26,7 @@ struct ActivityContent { var state: MobileActivityState; var staleDate: Date? }
     }
     func update(_ next: ActivityContent) async {
         content=next;updates += 1
+        if let finishUpdate { await finishUpdate() }
         if Self.mutateNext, let following=Self.pool.first(where: { $0.id > id }) {
             following.content.state.viewRevision = 999
         }
@@ -91,6 +93,32 @@ func response(_ i:Int) -> MobileSnapshotResponse {
 }
 @main struct Runner {
     @MainActor static func main() async {
+        if CommandLine.arguments.dropFirst().first == "activity-login" {
+            for replaceLogin in [false, true] {
+                for count in [1, 2] {
+                    var incoming = response(3)
+                    incoming.state.viewRevision = 3
+                    var previous = reading(1)
+                    previous.viewRevision = 1
+                    let model = FixtureModel(incoming)
+                    let activities = (0..<count).map { FixtureActivity($0, owner: "fixture", state: previous) }
+                    FixtureActivity.pool = activities
+                    activities[0].finishUpdate = {
+                        await Task { @MainActor in
+                            if replaceLogin {
+                                model.loginGeneration = UUID()
+                                model.credential = .init(token: "fixture")
+                                model.preferences = .init(providerIDs: ["new-login"])
+                            }
+                        }.value
+                    }
+                    let accepted = try! await model.apply(incoming, token: "fixture")
+                    print(replaceLogin, count, accepted, model.preferences.providerIDs.first ?? "none",
+                          activities.map { String($0.updates) }.joined(separator: ","), model.followed)
+                }
+            }
+            return
+        }
         if CommandLine.arguments.dropFirst().first == "retry-login" {
             for mode in [0, 3, 4] {
                 var initial = response(1), activity = reading(2), latest = response(3)

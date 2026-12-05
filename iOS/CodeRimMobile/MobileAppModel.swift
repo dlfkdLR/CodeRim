@@ -268,6 +268,7 @@ final class MobileAppModel: ObservableObject {
 
     private func apply(_ response: MobileSnapshotResponse, token: String, retryStale: Bool = true) async throws -> Bool {
         guard credential?.token == token else { return false }
+        let generation = loginGeneration
         let nextPush = response.pushConfigured ?? false
         let plan = response.state.refreshHeader(over: state, previousPush: serverPushAvailable, nextPush: nextPush)
         serverPushAvailable = nextPush
@@ -287,7 +288,6 @@ final class MobileAppModel: ObservableObject {
         case .retry:
             // Keep the screen and its lists together until one fresh relay response catches up.
             guard let client else { return false }
-            let generation = loginGeneration
             let latest: MobileSnapshotResponse = try await client.get("/v1/snapshot", token: token)
             guard generation == loginGeneration else { return false }
             return try await apply(latest, token: token, retryStale: false)
@@ -302,6 +302,7 @@ final class MobileAppModel: ObservableObject {
         for activity in Activity<CodeRimActivityAttributes>.activities where activity.attributes.connectionID == connection && (activity.activityState == .active || activity.activityState == .stale) {
             guard response.state.supersedes(activity.content.state) else { continue }
             await activity.update(ActivityContent(state: response.state, staleDate: Date(timeIntervalSince1970: response.state.staleAt)))
+            guard generation == loginGeneration else { return false }
         }
         await followTasks()
         return true
