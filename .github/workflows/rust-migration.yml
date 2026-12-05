@@ -351,18 +351,18 @@ jobs:
         run: |
           options=(
             -project iOS/CodeRimMobile.xcodeproj -scheme CodeRimMobile
-            -destination "platform=iOS Simulator,id=$IOS_TEST_DEVICE" -parallel-testing-enabled NO
+            -parallel-testing-enabled NO
             -derivedDataPath "$RUNNER_TEMP/ios-migration" -xcconfig iOS/Config/RustMobile.xcconfig
             CODERIM_MOBILE_RUST_ARCHIVE="$RUNNER_TEMP/mobile-rust/libcoderim_mobile_simulator.a"
             ONLY_ACTIVE_ARCH=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=
           )
           result="$RUNNER_TEMP/ios-migration-tests.xcresult"
-          xcodebuild build-for-testing "${options[@]}" -resultBundlePath "$result"
+          xcodebuild build-for-testing "${options[@]}" -destination "generic/platform=iOS Simulator" "ARCHS=$(uname -m)" -resultBundlePath "$result"
           # The simulator can expose an app hierarchy before its boot screen disappears.
           xcrun simctl bootstatus "$IOS_TEST_DEVICE" -b
           # Keep a failed build in the standard artifact, then free the path for XCTest.
           mv "$result" "$RUNNER_TEMP/ios-migration-build.xcresult"
-          xcodebuild test-without-building "${options[@]}" \
+          xcodebuild test-without-building "${options[@]}" -destination "platform=iOS Simulator,id=$IOS_TEST_DEVICE" \
             -only-testing:CodeRimMobileTests \
             -only-testing:CodeRimMobileUITests/MobileUITests/testDashboardFreshnessChangesAndRestartsAfterDeviceSelection \
             -only-testing:CodeRimMobileUITests/MobileUITests/testIdleDashboardKeepsUsageAndLetsThePersonChooseAComputer \
