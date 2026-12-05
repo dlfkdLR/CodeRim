@@ -126,5 +126,97 @@
     "verification": "Signed synthetic bundles and archived UI data verified receipt handling after preparation and capture failures. A simulated timing-file write error preserved the comparison and retry outcome.",
     "controller": "INCONCLUSIVE",
     "peerSha256": "46d736a2be368d64ca9970848c1704fe58764fe2f0501d4c5348bc5a68fedda5"
+  },
+  "releaseShellSuites": {
+    "revision": "f151d370d972bcf0ba9772791cea18a5993409a6",
+    "inputs": [
+      "Scripts/*.sh",
+      "Tests/Scripts/*.zsh"
+    ],
+    "shells": {
+      "zsh": 23,
+      "bash": 3
+    },
+    "fixtureSuites": 6,
+    "maximumParallelSuites": 3,
+    "runs": [
+      {
+        "mode": "source",
+        "elapsedSeconds": 46.73
+      },
+      {
+        "mode": "proposal",
+        "elapsedSeconds": 31.919
+      },
+      {
+        "mode": "proposal",
+        "elapsedSeconds": 40.059
+      },
+      {
+        "mode": "source",
+        "elapsedSeconds": 41.15
+      },
+      {
+        "mode": "source",
+        "elapsedSeconds": 34.474
+      },
+      {
+        "mode": "proposal",
+        "elapsedSeconds": 32.249
+      }
+    ],
+    "medianSeconds": {
+      "source": 41.15,
+      "proposal": 32.249
+    },
+    "verification": "Malformed input at each of 26 positions stopped execution before the fixtures. Every fixture exit failure and missing execute permission propagated.",
+    "peerSHA256": "c4c8702772c3bdaa8f20316a9952b72aec161b4c3ca93d173564294206b68d7c",
+    "formalGate": "REJECT",
+    "formalReason": "Verification input changed: .github/workflows/ci.yml"
+  },
+  "macPackagedHelpers": {
+    "revision": "e9c69312ffc627560ae874f18d49ecfb7d2082a6",
+    "topLevelWorkers": 2,
+    "coverage": {
+      "statusLinePerArchitecture": {
+        "documents": 384,
+        "outputAndArgumentScenarios": 7
+      },
+      "cliDifferentialPairs": 246,
+      "companionProcessChecks": 116
+    },
+    "prebuiltScheduleSeconds": [
+      {
+        "mode": "before",
+        "elapsed": 54.489
+      },
+      {
+        "mode": "pool",
+        "elapsed": 46.202
+      },
+      {
+        "mode": "pool",
+        "elapsed": 36.63
+      },
+      {
+        "mode": "before",
+        "elapsed": 45.317
+      }
+    ],
+    "entryReplaySeconds": {
+      "source": 49.295,
+      "proposal": 41.541
+    },
+    "execution": "Both build_app entry points used prebuilt Swift and Rust executables. All four real check processes ran, their outputs matched, and each observed at most two top-level checks. The status-line drivers retain their existing internal comparison workers.",
+    "peerSHA256": "60f3250bb93378fab76a977a93219c6d540dd65f57d91f1beb00bec163f1591e",
+    "formalGate": "INCONCLUSIVE"
+  },
+  "hostedPackageBaseline": {
+    "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47493305851/job/145590700045",
+    "revision": "843606e6bc3c6683f7df5324fe1c81f4eb3cfda7",
+    "action": "Build universal ad-hoc migration bundle",
+    "elapsedSeconds": 1530,
+    "swiftCacheHit": false,
+    "scope": "This run predates both scheduling changes. Their effects on complete hosted jobs, CPU and energy are unmeasured."
   }
 }
