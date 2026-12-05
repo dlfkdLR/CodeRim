@@ -1,0 +1,417 @@
+{
+  "sourceReconciliation": {
+    "previousRevision": "581ad2f642f2496cdd0020ce2bcc340fb6dda409",
+    "reviewedRevision": "2277f57369cd3becc4912a78646bd3dbef8f975d",
+    "previousManifestSHA256": "6b6a712a84653b4ef3df2225155f63cfec99c353564fecb1e39c9176e028541b",
+    "currentManifestSHA256": "5dcca9ece756679c629b368dd64095a8e12ada6c75ffc40d26dc0575ee73880d",
+    "productionSources": 204,
+    "unchangedGitBlobs": 198,
+    "added": [],
+    "removed": [],
+    "changed": [
+      {
+        "source": "Rust/bridge/src/lib.rs",
+        "oldBlob": "097063bc3d6b967865cb9504f6e7f57bcc8952b0",
+        "newBlob": "82cf8c935e916c39e841b3857af29d9b984f21aa",
+        "ownership": "Full Cargo archive includes the retry ABI for callers that already link it."
+      },
+      {
+        "source": "Rust/bridge/src/mobile.rs",
+        "oldBlob": "82acbb18263e620e00c72e2dd55c071b83cb7e03",
+        "newBlob": "a36043153835e95879bc67235f2ef31db577ca86",
+        "ownership": "The iPhone product bridge excludes the standalone retry-step ABI."
+      },
+      {
+        "source": "Rust/bridge/src/mobile_registration.rs",
+        "oldBlob": "33336c487c3960ff13b0b3a64ae98206ef1ea86e",
+        "newBlob": "239e7a376d172b6a832f219d60f49a30f9e4d375",
+        "ownership": "Swift handles ActivityKit retry scheduling and cancellation. The full linked archive retains the previous numeric ABI."
+      },
+      {
+        "source": "Rust/windows-cli/src/cost.rs",
+        "oldBlob": "5cff3c0b34ce8ae60b59f9354b023d6e6d6421df",
+        "newBlob": "9e961061ba63f99d4bab58a525e791402d20bbf6",
+        "ownership": "Rust validates stored cost rows and constructs their eight output fields together."
+      },
+      {
+        "source": "Rust/windows-cli/src/projection.rs",
+        "oldBlob": "9169395f8a798c868ffc97b7049b8b8b48ae4d07",
+        "newBlob": "469697b03b65d1cf8931404381c3ed61610ecb51",
+        "ownership": "The command processor reads period names through a borrowed view of each key and preserves the private managed compatibility path."
+      },
+      {
+        "source": "Rust/windows-cli/src/wire.rs",
+        "oldBlob": "7aaccfe9de68c27bb6dab5a03ededcec9ae0a76b",
+        "newBlob": "46f14cedac51eb56e8fd0f31e2504058302714ec",
+        "ownership": "The Rust command processor owns safe snapshot decoding and JSON encoding. Decoded property names own their storage. Fixed exported names borrow immutable literals."
+      }
+    ],
+    "previousRecord": "widget-ownership-and-ci-fixtures.json",
+    "activityKitRecord": "iphone-registration-retry-ownership.json"
+  },
+  "windowsCLI": {
+    "originalDevelopmentRevision": "17ff0d4f0588b72ab68dbd456ab04518b5cf294f",
+    "borrowedPropertyRevision": "44ab775f5e85b3dceffd2cfa5dcb71fdd345f030",
+    "costRowAndEscapingRevision": "2277f57369cd3becc4912a78646bd3dbef8f975d",
+    "comparison": "Optimized builds of the Windows CLI running on Apple Silicon and as x86_64 processes under Rosetta on the same Mac. The 24 paired whole-process samples per workload alternate the first executable and shuffle the workloads. Each process reads the snapshot and writes its complete output to the null device. Process CPU and maximum RSS come from wait4. The source and final columns span both code changes.",
+    "measurements": {
+      "arm64": {
+        "large-model": {
+          "source": {
+            "wallMs": 43.578,
+            "cpuMs": 37.397,
+            "peakRSSBytes": 21151744.0
+          },
+          "final": {
+            "wallMs": 36.643,
+            "cpuMs": 30.535,
+            "peakRSSBytes": 20496384.0
+          },
+          "lowerFinalCPUInPairs": 22
+        },
+        "control": {
+          "source": {
+            "wallMs": 39.544,
+            "cpuMs": 34.264,
+            "peakRSSBytes": 13221888.0
+          },
+          "final": {
+            "wallMs": 30.917,
+            "cpuMs": 25.405,
+            "peakRSSBytes": 12976128.0
+          },
+          "lowerFinalCPUInPairs": 23
+        },
+        "writer": {
+          "source": {
+            "wallMs": 11.093,
+            "cpuMs": 6.717,
+            "peakRSSBytes": 2441216.0
+          },
+          "final": {
+            "wallMs": 11.51,
+            "cpuMs": 6.87,
+            "peakRSSBytes": 2375680.0
+          },
+          "lowerFinalCPUInPairs": 15
+        },
+        "empty": {
+          "source": {
+            "wallMs": 10.717,
+            "cpuMs": 5.909,
+            "peakRSSBytes": 1949696.0
+          },
+          "final": {
+            "wallMs": 10.804,
+            "cpuMs": 6.012,
+            "peakRSSBytes": 1900544.0
+          },
+          "lowerFinalCPUInPairs": 11
+        },
+        "mixed": {
+          "source": {
+            "wallMs": 56.671,
+            "cpuMs": 50.392,
+            "peakRSSBytes": 15761408.0
+          },
+          "final": {
+            "wallMs": 35.839,
+            "cpuMs": 29.295,
+            "peakRSSBytes": 15482880.0
+          },
+          "lowerFinalCPUInPairs": 24
+        },
+        "cjk": {
+          "source": {
+            "wallMs": 69.37,
+            "cpuMs": 62.26,
+            "peakRSSBytes": 23052288.0
+          },
+          "final": {
+            "wallMs": 40.801,
+            "cpuMs": 34.722,
+            "peakRSSBytes": 22822912.0
+          },
+          "lowerFinalCPUInPairs": 24
+        },
+        "ten-thousand": {
+          "source": {
+            "wallMs": 46.407,
+            "cpuMs": 36.71,
+            "peakRSSBytes": 18350080.0
+          },
+          "final": {
+            "wallMs": 35.633,
+            "cpuMs": 29.645,
+            "peakRSSBytes": 17022976.0
+          },
+          "lowerFinalCPUInPairs": 22
+        }
+      },
+      "x86_64": {
+        "large-model": {
+          "source": {
+            "wallMs": 98.525,
+            "cpuMs": 83.654,
+            "peakRSSBytes": 19441664.0
+          },
+          "final": {
+            "wallMs": 76.482,
+            "cpuMs": 64.977,
+            "peakRSSBytes": 17854464.0
+          },
+          "lowerFinalCPUInPairs": 24
+        },
+        "control": {
+          "source": {
+            "wallMs": 87.055,
+            "cpuMs": 74.41,
+            "peakRSSBytes": 11673600.0
+          },
+          "final": {
+            "wallMs": 68.198,
+            "cpuMs": 56.769,
+            "peakRSSBytes": 11493376.0
+          },
+          "lowerFinalCPUInPairs": 22
+        },
+        "writer": {
+          "source": {
+            "wallMs": 38.952,
+            "cpuMs": 29.066,
+            "peakRSSBytes": 3883008.0
+          },
+          "final": {
+            "wallMs": 38.221,
+            "cpuMs": 29.127,
+            "peakRSSBytes": 3864576.0
+          },
+          "lowerFinalCPUInPairs": 11
+        },
+        "empty": {
+          "source": {
+            "wallMs": 38.088,
+            "cpuMs": 26.886,
+            "peakRSSBytes": 3516416.0
+          },
+          "final": {
+            "wallMs": 36.277,
+            "cpuMs": 26.613,
+            "peakRSSBytes": 3504128.0
+          },
+          "lowerFinalCPUInPairs": 14
+        },
+        "mixed": {
+          "source": {
+            "wallMs": 124.743,
+            "cpuMs": 112.564,
+            "peakRSSBytes": 15200256.0
+          },
+          "final": {
+            "wallMs": 79.319,
+            "cpuMs": 68.74,
+            "peakRSSBytes": 14977024.0
+          },
+          "lowerFinalCPUInPairs": 24
+        },
+        "cjk": {
+          "source": {
+            "wallMs": 126.537,
+            "cpuMs": 112.682,
+            "peakRSSBytes": 22067200.0
+          },
+          "final": {
+            "wallMs": 83.897,
+            "cpuMs": 70.475,
+            "peakRSSBytes": 21889024.0
+          },
+          "lowerFinalCPUInPairs": 24
+        },
+        "ten-thousand": {
+          "source": {
+            "wallMs": 114.988,
+            "cpuMs": 101.622,
+            "peakRSSBytes": 17723392.0
+          },
+          "final": {
+            "wallMs": 89.826,
+            "cpuMs": 77.691,
+            "peakRSSBytes": 16431104.0
+          },
+          "lowerFinalCPUInPairs": 24
+        }
+      }
+    },
+    "binaries": {
+      "arm64": {
+        "source": {
+          "bytes": 1015424,
+          "sha256": "725a92b2cd17d0151571f9008f5abda24cb6704aeed125678e4a57532696ee01"
+        },
+        "final": {
+          "bytes": 1015104,
+          "sha256": "cbd2b020efd8ac2e539b6eb12afa430fdd63fbe5ce821a402111fd76aef1e7cc"
+        }
+      },
+      "x86_64": {
+        "source": {
+          "bytes": 1017784,
+          "sha256": "7764f97734a85c775652140add79f8762a023898faa5597a743bedc4e67ce414"
+        },
+        "final": {
+          "bytes": 1013056,
+          "sha256": "9c47cfa5f7a7b9b17ea97cd3aae748282d1db1f428bca8cdd45ef182ec8d6096"
+        }
+      }
+    },
+    "allocationMethod": "Separate arm64 executables with the same test-only System allocator wrapper. Allocation requests count successful fresh allocations, reallocations are counted separately, allocatedBytes sums requested sizes including the full size of each successful reallocation. Peak live bytes track the allocations outstanding at once.",
+    "allocationCounts": {
+      "writer": {
+        "beforeBorrowedKeys": {
+          "alloc": 2567,
+          "realloc": 207,
+          "peakLiveBytes": 198968,
+          "allocatedBytes": 318314
+        },
+        "final": {
+          "alloc": 1809,
+          "realloc": 202,
+          "peakLiveBytes": 193896,
+          "allocatedBytes": 310322
+        },
+        "afterBorrowedKeys": {
+          "alloc": 1809,
+          "realloc": 207,
+          "peakLiveBytes": 193896,
+          "allocatedBytes": 310585
+        }
+      },
+      "ten-thousand": {
+        "beforeBorrowedKeys": {
+          "alloc": 190173,
+          "realloc": 20044,
+          "peakLiveBytes": 10586896,
+          "allocatedBytes": 23079924
+        },
+        "final": {
+          "alloc": 110063,
+          "realloc": 39,
+          "peakLiveBytes": 9865981,
+          "allocatedBytes": 18998748
+        },
+        "afterBorrowedKeys": {
+          "alloc": 110063,
+          "realloc": 20044,
+          "peakLiveBytes": 9865981,
+          "allocatedBytes": 22359011
+        }
+      },
+      "large-model": {
+        "beforeBorrowedKeys": {
+          "alloc": 85759,
+          "realloc": 9043,
+          "peakLiveBytes": 11754120,
+          "allocatedBytes": 22080868
+        },
+        "final": {
+          "alloc": 49649,
+          "realloc": 38,
+          "peakLiveBytes": 11429205,
+          "allocatedBytes": 20243692
+        },
+        "afterBorrowedKeys": {
+          "alloc": 49649,
+          "realloc": 9043,
+          "peakLiveBytes": 11429205,
+          "allocatedBytes": 21755955
+        }
+      },
+      "cjk": {
+        "beforeBorrowedKeys": {
+          "alloc": 26908,
+          "realloc": 2842,
+          "peakLiveBytes": 15338477,
+          "allocatedBytes": 27905985
+        },
+        "final": {
+          "alloc": 15598,
+          "realloc": 37,
+          "peakLiveBytes": 15236762,
+          "allocatedBytes": 27333609
+        }
+      },
+      "mixed": {
+        "beforeBorrowedKeys": {
+          "alloc": 34502,
+          "realloc": 3649,
+          "peakLiveBytes": 12607495,
+          "allocatedBytes": 23754936
+        },
+        "final": {
+          "alloc": 19992,
+          "realloc": 44,
+          "peakLiveBytes": 12476980,
+          "allocatedBytes": 23019360
+        }
+      },
+      "control": {
+        "beforeBorrowedKeys": {
+          "alloc": 26909,
+          "realloc": 2848,
+          "peakLiveBytes": 7873205,
+          "allocatedBytes": 14115959
+        },
+        "final": {
+          "alloc": 15599,
+          "realloc": 43,
+          "peakLiveBytes": 7771490,
+          "allocatedBytes": 13543583
+        }
+      },
+      "empty": {
+        "beforeBorrowedKeys": {
+          "alloc": 36,
+          "realloc": 6,
+          "peakLiveBytes": 3146,
+          "allocatedBytes": 3761
+        },
+        "final": {
+          "alloc": 31,
+          "realloc": 1,
+          "peakLiveBytes": 3100,
+          "allocatedBytes": 3454
+        },
+        "afterBorrowedKeys": {
+          "alloc": 31,
+          "realloc": 6,
+          "peakLiveBytes": 3100,
+          "allocatedBytes": 3717
+        }
+      }
+    },
+    "publicByteChecks": {
+      "arm64": {
+        "sha256": "cbd2b020efd8ac2e539b6eb12afa430fdd63fbe5ce821a402111fd76aef1e7cc",
+        "referenceReceiptSha256": "0ec61ee1d77283291a964a4b625bf84c8e31fa24bb29894a0ef22fedd8e8464c",
+        "matchedCases": 108,
+        "scalarValues": 1112064
+      },
+      "x86_64": {
+        "sha256": "9c47cfa5f7a7b9b17ea97cd3aae748282d1db1f428bca8cdd45ef182ec8d6096",
+        "referenceReceiptSha256": "d9c1d73a8474c4dc4b5bc6901b438130f8d0d57a44a335e5c950f504c1191104",
+        "matchedCases": 108,
+        "scalarValues": 1112064
+      }
+    },
+    "scope": "Each architecture matched 102 accepted outputs against the same v2.1.41 source-built .NET CLI on the Apple Silicon Mac, using en_US.UTF-8 and UTC. Six unsupported inputs preserved the Rust error with the sibling absent. The Unicode fixture exercised escaping for 1,112,064 scalar values. An independent Mac probe recorded the original bytes and arguments received by a synthetic sibling and forwarded them to the public CLI. The separate 21-case installed-CLI script also ran locally with a source-built private .NET host and synthetic files. Both Windows targets passed Cargo check.",
+    "independentEvidence": {
+      "fixedPropertyNames": "407b87a580c0fd5b3ed2e6f2eb3ba78f8409e088bbd09dee6f20cc8f30e7e456",
+      "costRowsAndEscapes": "be02f0386a28fccb92c5795d0ae6483a56532be206e95b8f0f1da26fc41f1263",
+      "harnessDecisions": [
+        "INCONCLUSIVE",
+        "INCONCLUSIVE"
+      ]
+    },
+    "limits": "Busy host and scheduling affect short process times. The ordinary writer sample on Apple Silicon took slightly longer. CPU, allocation counts and RSS describe the CLI process or instrumented allocator on this Mac. Interactive desktop latency, Windows installer size, energy and native Windows timings for these revisions require their own checks."
+  }
+}
