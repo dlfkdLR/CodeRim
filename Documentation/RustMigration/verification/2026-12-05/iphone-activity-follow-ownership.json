@@ -1,0 +1,488 @@
+{
+  "candidate": "098b6f7d035d998947b745eaa7877855feebb440",
+  "previousProductModel": "55d0a9318e8244c95caa0f24c7fe986017b4c844",
+  "releasedSource": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "decision": "Swift updates the existing manual Stop and successful Resume flags. Rust continues to decide whether to automatically start or end the foreground Live Activity. It requests permission or the clock lazily. The external C header and the Rust event operations are unchanged.",
+  "localModel": {
+    "arm64": {
+      "effectRowsPerBuild": 13056,
+      "effectSha256": "1f5c5cf92e9eaee9677355a2f1c8b2493e9709175389977ece2985b564a63fbb",
+      "previousBridgeCalls": {
+        "refresh": 9758,
+        "userStop": 768,
+        "didResume": 384
+      },
+      "candidateBridgeCalls": {
+        "refresh": 9758,
+        "userStop": 0,
+        "didResume": 0
+      },
+      "comparedSourceSHA256": {
+        "previous": "63dd46d7903a5d9930a35a336042cb55d69d38a8bc7fcd550d5ff3d1b773fa73",
+        "inlined": "b4f29dd8b86b33473bd29b04b8a4860171f1bad183d837f7713e4763b1247528",
+        "directFlags": "b2ea0bc68536cec22e1add360860b9b637a0776bdff95623430a856ef02a1907",
+        "v2": "b2ea0bc68536cec22e1add360860b9b637a0776bdff95623430a856ef02a1907"
+      },
+      "nativeProcessTimingsNsPerEvent": {
+        "previous": {
+          "elapsedNs": [
+            422.9289598651961,
+            863.7647441789215,
+            792.5071901807598,
+            698.0726390165441,
+            881.1821097579657,
+            586.2007889093137,
+            695.6759248621323,
+            908.3618929993872,
+            564.0585841758578,
+            855.1819278492648,
+            713.2823606004902,
+            560.1643114276961,
+            877.2463331035539,
+            883.23974609375,
+            612.2775639552696,
+            803.399777879902,
+            891.7890529258578,
+            618.1596775428922
+          ],
+          "cpuNs": [
+            420.5633425245098,
+            861.9983149509804,
+            785.1371017156863,
+            681.9182751225491,
+            872.1852022058823,
+            529.6128216911765,
+            682.8278186274509,
+            888.5474111519608,
+            562.1457567401961,
+            843.7691482843137,
+            679.3428308823529,
+            522.9300704656863,
+            867.8002450980392,
+            857.9963235294117,
+            588.4076286764706,
+            772.9013480392157,
+            888.9590992647059,
+            580.7578890931372
+          ],
+          "medians": {
+            "elapsedNs": 752.894775390625,
+            "cpuNs": 727.8645833333333
+          },
+          "pairedMedianCpuNs": 0.0,
+          "fasterCpuPairs": 0
+        },
+        "inlined": {
+          "elapsedNs": [
+            599.7621687346814,
+            835.9941501991422,
+            675.6950827205883,
+            642.1592562806372,
+            850.2217275582108,
+            816.1329848345588,
+            536.5991593903186,
+            570.2710056678922,
+            737.4343405330883,
+            814.1587201286765,
+            621.4918811274509,
+            695.3906920189951,
+            896.3854453890931,
+            836.4648724724265,
+            489.0001053155637,
+            847.8720703125,
+            573.8597196691177,
+            732.9029756433823
+          ],
+          "cpuNs": [
+            590.0352328431372,
+            824.4676776960785,
+            654.2202818627451,
+            609.5473345588235,
+            846.8137254901961,
+            814.0127144607843,
+            529.9000459558823,
+            558.8235294117648,
+            733.9058670343137,
+            808.3065257352941,
+            608.2356770833334,
+            690.3147977941177,
+            880.7827818627451,
+            818.7902113970588,
+            469.937193627451,
+            836.9332107843137,
+            511.0006893382353,
+            725.2412683823529
+          ],
+          "medians": {
+            "elapsedNs": 714.1468338311887,
+            "cpuNs": 707.7780330882354
+          },
+          "pairedMedianCpuNs": -36.49662990196077,
+          "fasterCpuPairs": 11
+        },
+        "directFlags": {
+          "elapsedNs": [
+            661.9737381280637,
+            852.1106196384804,
+            602.3388097426471,
+            460.77912454044116,
+            671.6855085784314,
+            513.6575137867648,
+            573.6323337928922,
+            466.8279909620098,
+            487.2907284007353,
+            797.9114008884804,
+            781.8794998468137,
+            526.1226447610294,
+            852.0978573069852,
+            861.4071116727941,
+            376.15607766544116,
+            799.77197265625,
+            602.9080690870098,
+            605.0275448069852
+          ],
+          "cpuNs": [
+            658.8733149509804,
+            849.7434129901961,
+            598.1636795343137,
+            453.06755514705884,
+            669.1942401960785,
+            489.64077818627453,
+            562.3085171568628,
+            464.92991727941177,
+            485.11220894607845,
+            792.4900428921569,
+            774.7108609068628,
+            523.9545036764706,
+            830.5089613970588,
+            751.531862745098,
+            373.62132352941177,
+            795.2761182598039,
+            596.4307598039215,
+            593.7691482843137
+          ],
+          "medians": {
+            "elapsedNs": 603.9678069469976,
+            "cpuNs": 597.2972196691176
+          },
+          "pairedMedianCpuNs": -64.15632659313724,
+          "fasterCpuPairs": 13
+        }
+      },
+      "benchmarkKeys": {
+        "previous": "Previous development model",
+        "inlined": "Unapplied trial with automatic follow processing inlined",
+        "directFlags": "Applied candidate; only direct manual flags changed"
+      },
+      "earlier24PairElapsedTrialForInlinedVariant": {
+        "medians": {
+          "public": 889.7497654335172,
+          "rust": 785.055726294424,
+          "native": 795.8737027037378,
+          "manual": 889.9502240349265
+        },
+        "inlinedFasterPairs": 6,
+        "pairedMedianInlinedMinusPreviousNs": 82.15432081035539
+      },
+      "earlier18PairFullNativeControl": {
+        "medianNsPerEvent": {
+          "public": 325.5405800015319,
+          "rust": 313.4618087469363,
+          "native": 301.44825176164215
+        },
+        "nativeFasterPairs": 15
+      }
+    },
+    "x86_64": {
+      "effectRowsPerBuild": 13056,
+      "effectSha256": "1f5c5cf92e9eaee9677355a2f1c8b2493e9709175389977ece2985b564a63fbb",
+      "previousBridgeCalls": {
+        "refresh": 9758,
+        "userStop": 768,
+        "didResume": 384
+      },
+      "candidateBridgeCalls": {
+        "refresh": 9758,
+        "userStop": 0,
+        "didResume": 0
+      },
+      "comparedSourceSHA256": {
+        "previous": "63dd46d7903a5d9930a35a336042cb55d69d38a8bc7fcd550d5ff3d1b773fa73",
+        "inlined": "b4f29dd8b86b33473bd29b04b8a4860171f1bad183d837f7713e4763b1247528",
+        "directFlags": "b2ea0bc68536cec22e1add360860b9b637a0776bdff95623430a856ef02a1907",
+        "v2": "b2ea0bc68536cec22e1add360860b9b637a0776bdff95623430a856ef02a1907"
+      },
+      "nativeProcessTimingsNsPerEvent": {
+        "previous": {
+          "elapsedNs": [
+            1499.476610370711,
+            1536.1874617034314,
+            1124.473824295343,
+            1430.7897231158088,
+            1461.8019588694854,
+            1154.4129614736519,
+            1011.8073108149509,
+            1419.2030196844362,
+            1348.4110083486519,
+            1604.0414081648285,
+            1202.929926853554,
+            1423.011527267157,
+            1486.337699142157,
+            1484.8955939797795,
+            999.9501378676471,
+            1344.1756567861519,
+            1074.2319144454657,
+            1483.4187825520833
+          ],
+          "cpuNs": [
+            1489.3152573529412,
+            1516.4866727941176,
+            1097.9817708333333,
+            1398.8491881127452,
+            1423.5121783088234,
+            1120.5001531862745,
+            1003.5137101715686,
+            1400.4672181372548,
+            1329.7621783088234,
+            1576.3537837009803,
+            1154.5553768382354,
+            1411.266850490196,
+            1465.3128829656862,
+            1461.2055759803923,
+            956.4950980392157,
+            1328.1441482843138,
+            1011.4985447303922,
+            1480.2293964460785
+          ],
+          "medians": {
+            "elapsedNs": 1421.1072734757965,
+            "cpuNs": 1399.658203125
+          },
+          "pairedMedianCpuNs": 0.0,
+          "fasterCpuPairs": 0
+        },
+        "inlined": {
+          "elapsedNs": [
+            1063.38720703125,
+            1289.8854741115197,
+            1201.6374176623774,
+            884.9906173406863,
+            1374.9050532322303,
+            1401.2694546568628,
+            1123.50244140625,
+            1225.907465916054,
+            1421.1070772058824,
+            968.5613128063726,
+            893.1422047334559,
+            1214.871275658701,
+            1196.6600605085785,
+            1400.736088771446,
+            1107.4362362132354,
+            1095.334520526961,
+            1284.9667585784314,
+            1311.0439357383577
+          ],
+          "cpuNs": [
+            1039.3114276960785,
+            1249.7414981617646,
+            1186.4947150735295,
+            875.3542432598039,
+            1339.566099877451,
+            1379.3275122549019,
+            1010.9719669117648,
+            1213.3023131127452,
+            1380.4381127450981,
+            947.198606004902,
+            875.4021139705883,
+            1198.0794270833333,
+            1173.464307598039,
+            1378.9636948529412,
+            1087.5076593137255,
+            1090.7245710784314,
+            1256.0412837009803,
+            1301.7578125
+          ],
+          "medians": {
+            "elapsedNs": 1208.2543466605393,
+            "cpuNs": 1192.2870710784314
+          },
+          "pairedMedianCpuNs": -182.81824448529403,
+          "fasterCpuPairs": 12
+        },
+        "directFlags": {
+          "elapsedNs": [
+            1051.0609011182598,
+            1118.9854473039215,
+            1477.8067363664215,
+            1496.8576899509803,
+            1386.4574525122548,
+            1018.2898092830883,
+            1391.8265548406862,
+            1010.5096124387255,
+            1476.6690123314952,
+            1462.741029028799,
+            1361.5810451133577,
+            1373.1693474264705,
+            1331.6187576593138,
+            1112.3377948835785,
+            1480.597598805147,
+            1360.9890471813726,
+            738.9554227941177,
+            1384.1137886795343
+          ],
+          "cpuNs": [
+            976.1220894607843,
+            1044.7208180147059,
+            1444.4986979166667,
+            1482.0389093137255,
+            1355.95703125,
+            1002.7286305147059,
+            1361.6153492647059,
+            952.7324601715686,
+            1462.5651041666667,
+            1451.7367493872548,
+            1239.5833333333333,
+            1346.4499080882354,
+            1290.4698988970588,
+            1071.633731617647,
+            1467.8404564950981,
+            1354.013480392157,
+            734.7675398284314,
+            1369.5618872549019
+          ],
+          "medians": {
+            "elapsedNs": 1367.375196269914,
+            "cpuNs": 1350.2316942401962
+          },
+          "pairedMedianCpuNs": -89.111328125,
+          "fasterCpuPairs": 11
+        }
+      },
+      "benchmarkKeys": {
+        "previous": "Previous development model",
+        "inlined": "Unapplied trial with automatic follow processing inlined",
+        "directFlags": "Applied candidate; only direct manual flags changed"
+      },
+      "earlier24PairElapsedTrialForInlinedVariant": {
+        "medians": {
+          "public": 1395.5060221354165,
+          "rust": 1284.9129088158702,
+          "native": 1212.5680960860907,
+          "manual": 1246.572256050858
+        },
+        "inlinedFasterPairs": 12,
+        "pairedMedianInlinedMinusPreviousNs": -19.207720588235247
+      },
+      "earlier18PairFullNativeControl": {
+        "medianNsPerEvent": {
+          "public": 527.9696595435049,
+          "rust": 515.1514820772059,
+          "native": 490.6506491268383
+        },
+        "nativeFasterPairs": 18
+      }
+    }
+  },
+  "builds": {
+    "device": {
+      "previous": {
+        "application": {
+          "bytes": 3016384,
+          "sha256": "14be2170f7743ec335f4ed04ce726cf8b32e65654be31979b9cd264d520394b6",
+          "follow": true
+        },
+        "activityExtension": {
+          "bytes": 1312920,
+          "sha256": "dbd1fc0ae0595730fd52c649a095a4f2406dfe1154ab9a09f9941979eccc16fa",
+          "follow": false
+        },
+        "bundleRegularFileBytes": 4399132
+      },
+      "proposal": {
+        "application": {
+          "bytes": 3016112,
+          "sha256": "e9498f2328eafd0d0f556480c260ac291934ac998224d27b0a03a497aa6d9a4d",
+          "follow": true
+        },
+        "activityExtension": {
+          "bytes": 1312920,
+          "sha256": "dbd1fc0ae0595730fd52c649a095a4f2406dfe1154ab9a09f9941979eccc16fa",
+          "follow": false
+        },
+        "bundleRegularFileBytes": 4398860
+      }
+    },
+    "simulator": {
+      "previous": {
+        "application": {
+          "bytes": 3665360,
+          "sha256": "97bad5461df5534abbb920470a680f7c7abb890cd268f46927d68d69a8921830",
+          "follow": true
+        },
+        "activityExtension": {
+          "bytes": 1673104,
+          "sha256": "92be2ba7feeff62344d83d5d6bd50b17d7a62ea84868037c46993aa2a4d59498",
+          "follow": true
+        },
+        "CodeRimMobileTests": {
+          "bytes": 1031504,
+          "sha256": "88821e64cbffd7f9110428ea7842268a0a35d2342032f36c7113d913016312d4",
+          "follow": false
+        },
+        "CodeRimMobileUITests": {
+          "bytes": 174128,
+          "sha256": "3f08bf874a6d86740fec6c89e06bfecdf8e8a5c083120bb37dac63fbb1b42042",
+          "follow": false
+        },
+        "bundleRegularFileBytes": 9316640
+      },
+      "proposal": {
+        "application": {
+          "bytes": 3665216,
+          "sha256": "eab4b087fa19a46b227d4ef195f9ca2a86e9ecbc863d4ef316ce7f6cb93b8cc9",
+          "follow": true
+        },
+        "activityExtension": {
+          "bytes": 1673104,
+          "sha256": "92be2ba7feeff62344d83d5d6bd50b17d7a62ea84868037c46993aa2a4d59498",
+          "follow": true
+        },
+        "CodeRimMobileTests": {
+          "bytes": 1031232,
+          "sha256": "96a63e7641bb09379917041bad18bcd51c9f8f5651684b1efbdc85d97238941d",
+          "follow": false
+        },
+        "CodeRimMobileUITests": {
+          "bytes": 174128,
+          "sha256": "3f08bf874a6d86740fec6c89e06bfecdf8e8a5c083120bb37dac63fbb1b42042",
+          "follow": false
+        },
+        "bundleRegularFileBytes": 9316504
+      }
+    }
+  },
+  "independentReview": {
+    "packet": "bacf4fac52c7950fb33743308863454472b2091ba74ec05cecee3279543a8fc1",
+    "receiptSha256": "7c2f1125748f63bfea3c97d0fc53ec5e874ad464a2b0d35bc6f7e1cf70b231ce",
+    "interleavedCasesPerBinary": 34,
+    "previousAndCandidateCasesEqual": 34,
+    "publishedAndCandidateCasesEqual": 33,
+    "preexistingDifference": "When login changes while Activity.end is suspended, the published model sends a stale DELETE. The previous and current development models both suppress the request. This case is from the separate 34 interleavings.",
+    "manualCABICases": 3584
+  },
+  "formalGate": {
+    "decision": "INCONCLUSIVE",
+    "missing": [
+      "baseline not passing",
+      "candidate check unavailable",
+      "independent code review missing/stale"
+    ]
+  },
+  "earlierReportedArm64NsPerEvent": {
+    "release": 191.5398858762255,
+    "native": 175.32727290134804,
+    "rust": 164.81805300245097
+  },
+  "measurementScope": "Optimized Swift model host fixture with synthetic permission, ActivityKit state, relay and clock. Each timing sample measured 104448 events with virtual time for business logic. Measurements include task scheduling. The three-way comparison recorded elapsed wall and process CPU time. The earlier comparisons used elapsed wall time. Host timing does not establish iPhone CPU, UI latency, energy or APNs behavior.",
+  "buildScope": "Generic arm64 iPhone Release build with signing disabled and generic arm64 iPhone Simulator optimized build-for-testing with synthetic DEBUG fixtures. Simulator builds include both test bundles. Both binaries retain the Rust automatic-policy symbol. No Simulator was booted on the local Mac."
+}
