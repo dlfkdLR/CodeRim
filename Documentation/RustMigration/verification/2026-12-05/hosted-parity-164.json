@@ -1,0 +1,599 @@
+{
+  "hosted": {
+    "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47467587365",
+    "head": "352990586151396ea1beaa6776fd6b685e3fc3ff",
+    "attempt": 1,
+    "conclusion": "failure",
+    "outcomes": {
+      "success": 26,
+      "failure": 5,
+      "skipped": 1
+    },
+    "failed": {
+      "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+        "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+      ],
+      "macos-storage-menu (macos-26, arm64)": [
+        "Compare native status menu actions and rendering"
+      ],
+      "macos-menu-replay": [
+        "Replay the signed menu probes in opposite order on a fresh Mac"
+      ],
+      "macos-bundle-x86_64": [
+        "Observe the production update restart callback and bounded AppKit veto"
+      ],
+      "iphone-provider-frames": [
+        "Require exact provider frames across builds and their repeats"
+      ]
+    },
+    "createdAt": "2026-12-05T02:26:58Z",
+    "updatedAt": "2026-12-05T03:04:14Z",
+    "elapsedSeconds": 2236.0,
+    "peakSimultaneousRunningJobs": 18,
+    "skippedJobs": [
+      "macos-settings-window${{ matrix.suffix }}"
+    ]
+  },
+  "macResources": {
+    "164-arm64": {
+      "origin": {
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47467587365",
+        "head": "352990586151396ea1beaa6776fd6b685e3fc3ff",
+        "id": 15911412085,
+        "digest": "sha256:6097b02ab8818b668f4ef098afa707bc16b4d8c4579f5965c9f21c0e1b2961ab",
+        "architecture": "arm64"
+      },
+      "scope": "Main app PID. Empty profile, network and personal home blocked. No control of concurrent system load.",
+      "power": "Now drawing from 'AC Power'",
+      "idle": {
+        "reference": {
+          "cpu_ms": 1429.39179166,
+          "energy_nj": 0,
+          "disk_read_bytes": 0,
+          "disk_written_bytes": 0,
+          "interrupt_wakeups": 425,
+          "package_idle_wakeups": 326,
+          "logical_writes": 0,
+          "cpu_percent": 1.5859897424742129,
+          "resident_bytes": 89571328,
+          "footprint_bytes": 20728000,
+          "peak_footprint_bytes": 20809920
+        },
+        "candidate": {
+          "cpu_ms": 287.7814583400001,
+          "energy_nj": 0,
+          "disk_read_bytes": 0,
+          "disk_written_bytes": 0,
+          "interrupt_wakeups": 390,
+          "package_idle_wakeups": 295,
+          "logical_writes": 0,
+          "cpu_percent": 0.31924378242003826,
+          "resident_bytes": 89047040,
+          "footprint_bytes": 19449920,
+          "peak_footprint_bytes": 19548224
+        }
+      },
+      "launch": {
+        "fresh_profile": {
+          "referenceMedianMs": 371.25341699999126,
+          "candidateMedianMs": 419.79279200000974,
+          "medianPairedDiffMs": 48.53937500001848,
+          "boundedPairComparisons": {
+            "candidateEarlier": 2,
+            "candidateLater": 1,
+            "intervalsOverlap": 2
+          }
+        },
+        "reopened_profile": {
+          "referenceMedianMs": 333.06791699999394,
+          "candidateMedianMs": 437.4872909999681,
+          "medianPairedDiffMs": 48.808125000050495,
+          "boundedPairComparisons": {
+            "candidateEarlier": 1,
+            "candidateLater": 2,
+            "intervalsOverlap": 2
+          }
+        }
+      },
+      "firstVisibleSamplePairedDifferences": {
+        "fresh_profile": [
+          {
+            "pair": 1,
+            "candidateMinusPublishedWallMs": -1215.4255830000125,
+            "candidateMinusPublishedProcessCpuMs": -438.81083334
+          },
+          {
+            "pair": 2,
+            "candidateMinusPublishedWallMs": 146.99787500001094,
+            "candidateMinusPublishedProcessCpuMs": 1.79033333000001
+          },
+          {
+            "pair": 3,
+            "candidateMinusPublishedWallMs": 66.05270799997243,
+            "candidateMinusPublishedProcessCpuMs": 21.00508334
+          },
+          {
+            "pair": 4,
+            "candidateMinusPublishedWallMs": -94.85466700004963,
+            "candidateMinusPublishedProcessCpuMs": -98.18845833
+          },
+          {
+            "pair": 5,
+            "candidateMinusPublishedWallMs": 48.53937500001848,
+            "candidateMinusPublishedProcessCpuMs": -22.118291669999962
+          }
+        ],
+        "reopened_profile": [
+          {
+            "pair": 1,
+            "candidateMinusPublishedWallMs": 48.73995900004502,
+            "candidateMinusPublishedProcessCpuMs": -31.03104165999997
+          },
+          {
+            "pair": 2,
+            "candidateMinusPublishedWallMs": 104.51133299994808,
+            "candidateMinusPublishedProcessCpuMs": 44.073999999999984
+          },
+          {
+            "pair": 3,
+            "candidateMinusPublishedWallMs": 48.808125000050495,
+            "candidateMinusPublishedProcessCpuMs": -14.190499999999986
+          },
+          {
+            "pair": 4,
+            "candidateMinusPublishedWallMs": -60.985041999970235,
+            "candidateMinusPublishedProcessCpuMs": -118.89708332999999
+          },
+          {
+            "pair": 5,
+            "candidateMinusPublishedWallMs": 61.74824999999373,
+            "candidateMinusPublishedProcessCpuMs": -21.148041669999998
+          }
+        ]
+      }
+    },
+    "164-x86_64": {
+      "origin": {
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47467587365",
+        "head": "352990586151396ea1beaa6776fd6b685e3fc3ff",
+        "id": 15912006502,
+        "digest": "sha256:b36e6e855d5023a12d118cda38492fa5c795572c19a8a8e5225c66b0231dc5a8",
+        "architecture": "x86_64"
+      },
+      "scope": "Main app PID. Empty profile, network and personal home blocked. No control of concurrent system load.",
+      "power": "Now drawing from 'AC Power'",
+      "idle": {
+        "reference": {
+          "cpu_ms": 1023.6845139999998,
+          "energy_nj": 0,
+          "disk_read_bytes": 0,
+          "disk_written_bytes": 0,
+          "interrupt_wakeups": 414,
+          "package_idle_wakeups": 312,
+          "logical_writes": 0,
+          "cpu_percent": 1.1358313619366085,
+          "resident_bytes": 50327552,
+          "footprint_bytes": 13824000,
+          "peak_footprint_bytes": 13856768
+        },
+        "candidate": {
+          "cpu_ms": 205.99793699999998,
+          "energy_nj": 0,
+          "disk_read_bytes": 0,
+          "disk_written_bytes": 0,
+          "interrupt_wakeups": 390,
+          "package_idle_wakeups": 272,
+          "logical_writes": 0,
+          "cpu_percent": 0.22871447197203226,
+          "resident_bytes": 49242112,
+          "footprint_bytes": 12869632,
+          "peak_footprint_bytes": 12980224
+        }
+      },
+      "launch": {
+        "fresh_profile": {
+          "referenceMedianMs": 624.993131999986,
+          "candidateMedianMs": 696.8088349999562,
+          "medianPairedDiffMs": 43.165670000007594,
+          "boundedPairComparisons": {
+            "candidateEarlier": 1,
+            "candidateLater": 2,
+            "intervalsOverlap": 2
+          }
+        },
+        "reopened_profile": {
+          "referenceMedianMs": 533.5587710000027,
+          "candidateMedianMs": 662.3948750000181,
+          "medianPairedDiffMs": 143.5692759999938,
+          "boundedPairComparisons": {
+            "candidateEarlier": 1,
+            "candidateLater": 4,
+            "intervalsOverlap": 0
+          }
+        }
+      },
+      "firstVisibleSamplePairedDifferences": {
+        "fresh_profile": [
+          {
+            "pair": 1,
+            "candidateMinusPublishedWallMs": -616.3018539999712,
+            "candidateMinusPublishedProcessCpuMs": -95.53609799999998
+          },
+          {
+            "pair": 2,
+            "candidateMinusPublishedWallMs": 43.165670000007594,
+            "candidateMinusPublishedProcessCpuMs": -82.32108300000004
+          },
+          {
+            "pair": 3,
+            "candidateMinusPublishedWallMs": 119.97138700007781,
+            "candidateMinusPublishedProcessCpuMs": 49.962626
+          },
+          {
+            "pair": 4,
+            "candidateMinusPublishedWallMs": 35.43226199997207,
+            "candidateMinusPublishedProcessCpuMs": -91.07543800000002
+          },
+          {
+            "pair": 5,
+            "candidateMinusPublishedWallMs": 129.3695580000076,
+            "candidateMinusPublishedProcessCpuMs": -0.6000399999999217
+          }
+        ],
+        "reopened_profile": [
+          {
+            "pair": 1,
+            "candidateMinusPublishedWallMs": -171.75735399996483,
+            "candidateMinusPublishedProcessCpuMs": -138.62379500000003
+          },
+          {
+            "pair": 2,
+            "candidateMinusPublishedWallMs": 161.1971029999495,
+            "candidateMinusPublishedProcessCpuMs": -2.351109000000008
+          },
+          {
+            "pair": 3,
+            "candidateMinusPublishedWallMs": 143.5692759999938,
+            "candidateMinusPublishedProcessCpuMs": 34.855031999999994
+          },
+          {
+            "pair": 4,
+            "candidateMinusPublishedWallMs": 155.66857199996775,
+            "candidateMinusPublishedProcessCpuMs": -11.515948999999978
+          },
+          {
+            "pair": 5,
+            "candidateMinusPublishedWallMs": 143.342829000062,
+            "candidateMinusPublishedProcessCpuMs": 9.427630000000022
+          }
+        ]
+      }
+    }
+  },
+  "resourceScope": "Three alternating pairs per native Mac host. Each sample has 45 seconds of warmup and 90 seconds of observation. Both hosts were on AC and reported zero energy counters. Five separate new-profile and reopen pairs measured time from process spawn to the first observed visible notch window. CoreGraphics polling brackets the appearance time. Per-process CPU at that observation includes all process threads. The paired samples cannot pinpoint the source of a stall.",
+  "macInstallAndRollback": {
+    "macos-migration-installation": {
+      "stable": [
+        100
+      ],
+      "upgrade": [
+        125
+      ],
+      "rollback": [
+        133
+      ],
+      "restoredAndReplayed": [
+        133
+      ],
+      "artifact": {
+        "id": 15910254757,
+        "name": "macos-migration-installation",
+        "digest": "sha256:87b5b6389b8d7a2e737102d76fea8be77d7b2126e57f008bbba3802bc7ae8814"
+      }
+    },
+    "macos-migration-installation-x86_64": {
+      "stable": [
+        100
+      ],
+      "upgrade": [
+        125
+      ],
+      "rollback": [
+        133
+      ],
+      "restoredAndReplayed": [
+        133
+      ],
+      "artifact": {
+        "id": 15910319834,
+        "name": "macos-migration-installation-x86_64",
+        "digest": "sha256:17d32ca674dbb379c820ebe423007ca3e1427783644c3e01a3d8c40a33699339"
+      }
+    }
+  },
+  "intelRestart": {
+    "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47467587365/job/145514475692",
+    "completedCallbackCases": [
+      "published",
+      "rust",
+      "rapid-exit",
+      "rolled-back-bundle",
+      "published-veto-through-timeout",
+      "veto-through-timeout"
+    ],
+    "alertTimeoutSeconds": 45,
+    "stackSymbols": {
+      "published": [
+        "NSAlert",
+        "NSImage",
+        "ISIconFactory",
+        "mach_msg2_trap"
+      ],
+      "candidate": [
+        "NSAlert",
+        "NSImage",
+        "ISIconFactory",
+        "mach_msg2_trap"
+      ]
+    },
+    "scope": "Both the published and the candidate alert probes timed out on the Intel package runner. All six restart callback cases completed. Each package was installed and the rollback check ran independently."
+  },
+  "iphone": {
+    "runs": {
+      "163": {
+        "candidate": "d244e5543068c25c6a0d9d5f749a1854e5b82235",
+        "previous": "68adbbaede03385ca2e2953b671199ee60fbd1cd",
+        "published": "14c332b30fd35cd266b40a4f9384b4b065b63707"
+      },
+      "164": {
+        "previous": "68adbbaede03385ca2e2953b671199ee60fbd1cd",
+        "candidate": "352990586151396ea1beaa6776fd6b685e3fc3ff",
+        "published": "14c332b30fd35cd266b40a4f9384b4b065b63707"
+      }
+    },
+    "run164Artifact": {
+      "id": 15911287700,
+      "name": "iphone-provider-search-comparison",
+      "digest": "sha256:1c8cbaa64eebb59febc7f9328945b0278332534b18c579995a71e6e0a0f6cc99"
+    },
+    "previousFrameArtifact": 15909645172,
+    "verifiedCaptureCounts": [
+      20,
+      20
+    ],
+    "states": {
+      "settled-provider-list": {
+        "withinRun164": {
+          "pairs": 10,
+          "exact": 0,
+          "maxChangedPixels": 53332
+        },
+        "betweenRuns163And164": {
+          "pairs": 25,
+          "exact": 2,
+          "maxChangedPixels": 53358,
+          "maxPairs": {
+            "4-candidate vs 4-previous": [
+              0,
+              274,
+              273,
+              553
+            ]
+          },
+          "publishedVsPublished": {
+            "changedPixels": 180,
+            "bounds": [
+              1,
+              278,
+              273,
+              553
+            ]
+          }
+        }
+      },
+      "settled-provider-match": {
+        "withinRun164": {
+          "pairs": 10,
+          "exact": 6,
+          "maxChangedPixels": 1961
+        },
+        "betweenRuns163And164": {
+          "pairs": 25,
+          "exact": 12,
+          "maxChangedPixels": 2355,
+          "maxPairs": {
+            "1-candidate vs 1-previous": [
+              416,
+              1476,
+              926,
+              1541
+            ],
+            "4-candidate vs 1-previous": [
+              416,
+              1476,
+              926,
+              1541
+            ]
+          },
+          "publishedVsPublished": {
+            "changedPixels": 0,
+            "bounds": null
+          }
+        }
+      },
+      "settled-no-provider": {
+        "withinRun164": {
+          "pairs": 10,
+          "exact": 10,
+          "maxChangedPixels": 0
+        },
+        "betweenRuns163And164": {
+          "pairs": 25,
+          "exact": 20,
+          "maxChangedPixels": 394,
+          "maxPairs": {
+            "1-candidate vs 1-previous": [
+              572,
+              1476,
+              577,
+              1541
+            ],
+            "1-candidate vs 2-candidate": [
+              572,
+              1476,
+              577,
+              1541
+            ],
+            "1-candidate vs 3-candidate": [
+              572,
+              1476,
+              577,
+              1541
+            ],
+            "1-candidate vs 4-previous": [
+              572,
+              1476,
+              577,
+              1541
+            ],
+            "1-candidate vs 5-published": [
+              572,
+              1476,
+              577,
+              1541
+            ]
+          },
+          "publishedVsPublished": {
+            "changedPixels": 0,
+            "bounds": null
+          }
+        }
+      },
+      "before-provider-selection-screen": {
+        "withinRun164": {
+          "pairs": 10,
+          "exact": 10,
+          "maxChangedPixels": 0
+        },
+        "betweenRuns163And164": {
+          "pairs": 25,
+          "exact": 25,
+          "maxChangedPixels": 0,
+          "maxPairs": {},
+          "publishedVsPublished": {
+            "changedPixels": 0,
+            "bounds": null
+          }
+        }
+      }
+    },
+    "scope": "All 40 decoded RGBA images matched their reported SHA-256. Run 163 placed the candidate in slots 1 and 4 and the prior build in slots 2 and 3. Run 164 exchanged those roles. Both sessions ran the published build last, in slot 5. The public and prior source revisions match across sessions. The two candidates have different revisions. The public controls are builds of v2.1.41 source. Original exact-frame failures remain."
+  },
+  "earlierMobileRegression": {
+    "run": {
+      "id": 47467587365,
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/47467587365",
+      "head": "352990586151396ea1beaa6776fd6b685e3fc3ff"
+    },
+    "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47467587365/job/145508121775",
+    "conclusion": "success",
+    "result": {
+      "digest": "sha256:ed4ce333d269979cd3221893deaf844351651a9ef17149540eadfb4520e68a9c",
+      "testIdentifier": "MobileLifecycleTests/testPreviousRelayExpiryPreservesSavedReplacementAfterRelaunch()",
+      "testResult": "Passed",
+      "expectedTestMatched": true
+    }
+  },
+  "localCargoExperiment": {
+    "source": "55d0a9318e8244c95caa0f24c7fe986017b4c844",
+    "rust": "Rust 1.99.1",
+    "jobs": 3,
+    "slices": {
+      "aarch64-apple-darwin/libcoderim_accounting_bridge.a": "3c764c61580bbb9e54a78840bff6941501b2e094905c661af8359b940e1913ff",
+      "x86_64-apple-darwin/libcoderim_accounting_bridge.a": "f9d2c8adab820a26bc1d5c94f2df49df5da88215205416259af05078d25d5974",
+      "aarch64-apple-darwin/libcoderim_widget.a": "fd3d71b1d886946809e62de41470de87678bc8e2ccf914331704b8680409fac7",
+      "x86_64-apple-darwin/libcoderim_widget.a": "e1b970cf6246cf14a3f5cf9e4a5e615308e92fd2b34c897e33b2397fb502f6f4"
+    },
+    "results": [
+      {
+        "schedule": "separate",
+        "cleanSeconds": 62.689608708999,
+        "cleanChildCpuSeconds": 166.343674,
+        "warmSeconds": 0.18155587499495596,
+        "warmChildCpuSeconds": 0.14479600000001902
+      },
+      {
+        "schedule": "together",
+        "cleanSeconds": 58.44874441599677,
+        "cleanChildCpuSeconds": 156.83553399999994,
+        "warmSeconds": 0.19049562500003958,
+        "warmChildCpuSeconds": 0.13544900000007942
+      },
+      {
+        "schedule": "together",
+        "cleanSeconds": 63.00427566700091,
+        "cleanChildCpuSeconds": 165.61789199999996,
+        "warmSeconds": 0.18893266600207426,
+        "warmChildCpuSeconds": 0.12957200000005997
+      },
+      {
+        "schedule": "separate",
+        "cleanSeconds": 86.8768826250016,
+        "cleanChildCpuSeconds": 157.15088,
+        "warmSeconds": 0.11359525000443682,
+        "warmChildCpuSeconds": 0.08653000000008149
+      },
+      {
+        "schedule": "separate",
+        "cleanSeconds": 67.40460354200331,
+        "cleanChildCpuSeconds": 128.41784899999993,
+        "warmSeconds": 0.1824105409978074,
+        "warmChildCpuSeconds": 0.15000200000005748
+      },
+      {
+        "schedule": "together",
+        "cleanSeconds": 79.01510845800658,
+        "cleanChildCpuSeconds": 173.38254500000008,
+        "warmSeconds": 0.23008616600418463,
+        "warmChildCpuSeconds": 0.1314889999999309
+      },
+      {
+        "schedule": "together",
+        "cleanSeconds": 118.85093770899402,
+        "cleanChildCpuSeconds": 167.98720100000014,
+        "warmSeconds": 23.60321941600705,
+        "warmChildCpuSeconds": 0.22975199999977747
+      },
+      {
+        "schedule": "separate",
+        "cleanSeconds": 365.1440366250026,
+        "cleanChildCpuSeconds": 186.3292519999999,
+        "warmSeconds": 0.21830950000003213,
+        "warmChildCpuSeconds": 0.17309200000019587
+      }
+    ],
+    "medians": {
+      "cleanTarget": {
+        "wallSeconds": {
+          "separate": 77.14074308350246,
+          "together": 71.00969206250375
+        },
+        "childCPU": {
+          "separate": 161.747277,
+          "together": 166.80254650000006
+        }
+      },
+      "warmTarget": {
+        "wallSeconds": {
+          "separate": 0.18198320799638168,
+          "together": 0.2102908955021121
+        },
+        "childCPU": {
+          "separate": 0.14739900000003825,
+          "together": 0.13346900000000517
+        }
+      }
+    },
+    "decision": "Keep the existing one Cargo build per crate, already multi-target. The two-crate command produced identical native slices but had mixed warm timings and increased median clean-build CPU. Concurrent low-priority host work and a long final separate build limit wall-time attribution."
+  }
+}
