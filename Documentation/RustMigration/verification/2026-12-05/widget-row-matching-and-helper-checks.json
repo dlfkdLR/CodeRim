@@ -1,0 +1,495 @@
+{
+  "testedOn": "Apple Silicon Mac. x86_64 local execution used Rosetta. All runs used low-priority background processes.",
+  "rowMatcher": {
+    "integratedCommit": "8f74e10829afb7e77d1190bf27b99b9507fa1a49",
+    "ownership": "Swift checks Foundation URL metadata, opens the file with Darwin, bounds the bytes read, decodes changed providers, validates the snapshot and owns the widget cache. The Rust ABI borrows both byte buffers until return and writes row positions directly into caller-owned scratch storage. The full Swift decoder handles fallback.",
+    "comparison": "The pre-change range-table matcher and streaming matcher were linked to the same optimized Swift file reader compiled with both production widget flags. Each was compared to Swift sources from v2.1.41. Tests read ordinary synthetic files and compared serialized values or errors.",
+    "architectures": {
+      "arm64": {
+        "readerCasesMatched": 498,
+        "outputDigest": "1e6b8a8a41508802f08a2a62315077e2d940217ef879a89fca5399adb980cdea",
+        "independentAbiPairs": 4637,
+        "completeFileReaderProfiles": [
+          {
+            "providers": 2,
+            "historyDaysOnFirstTwoProviders": 0,
+            "mode": "one",
+            "samplesPerImplementation": 10,
+            "loopsPerSample": 220,
+            "median": {
+              "source": {
+                "cpuNs": 164284.0,
+                "rss": 8388608.0,
+                "footprint": 2982392.0
+              },
+              "proposal": {
+                "cpuNs": 136668.5,
+                "rss": 8241152.0,
+                "footprint": 2982392.0
+              }
+            }
+          },
+          {
+            "providers": 8,
+            "historyDaysOnFirstTwoProviders": 0,
+            "mode": "one",
+            "samplesPerImplementation": 10,
+            "loopsPerSample": 220,
+            "median": {
+              "source": {
+                "cpuNs": 131681.5,
+                "rss": 8437760.0,
+                "footprint": 3031544.0
+              },
+              "proposal": {
+                "cpuNs": 146404.5,
+                "rss": 8290304.0,
+                "footprint": 3031544.0
+              }
+            }
+          },
+          {
+            "providers": 70,
+            "historyDaysOnFirstTwoProviders": 0,
+            "mode": "one",
+            "samplesPerImplementation": 10,
+            "loopsPerSample": 110,
+            "median": {
+              "source": {
+                "cpuNs": 295268.5,
+                "rss": 8896512.0,
+                "footprint": 3457552.0
+              },
+              "proposal": {
+                "cpuNs": 277373.0,
+                "rss": 8716288.0,
+                "footprint": 3441168.0
+              }
+            }
+          },
+          {
+            "providers": 8,
+            "historyDaysOnFirstTwoProviders": 180,
+            "mode": "one",
+            "samplesPerImplementation": 10,
+            "loopsPerSample": 85,
+            "median": {
+              "source": {
+                "cpuNs": 273082.5,
+                "rss": 8781824.0,
+                "footprint": 3359248.0
+              },
+              "proposal": {
+                "cpuNs": 223841.0,
+                "rss": 8617984.0,
+                "footprint": 3342864.0
+              }
+            }
+          },
+          {
+            "providers": 70,
+            "historyDaysOnFirstTwoProviders": 365,
+            "mode": "one",
+            "samplesPerImplementation": 10,
+            "loopsPerSample": 60,
+            "median": {
+              "source": {
+                "cpuNs": 635433.5,
+                "rss": 9535488.0,
+                "footprint": 4145680.0
+              },
+              "proposal": {
+                "cpuNs": 497783.5,
+                "rss": 9306112.0,
+                "footprint": 4063760.0
+              }
+            }
+          },
+          {
+            "providers": 70,
+            "historyDaysOnFirstTwoProviders": 365,
+            "mode": "all",
+            "samplesPerImplementation": 10,
+            "loopsPerSample": 12,
+            "median": {
+              "source": {
+                "cpuNs": 8158500.0,
+                "rss": 9404416.0,
+                "footprint": 4014608.0
+              },
+              "proposal": {
+                "cpuNs": 7615875.0,
+                "rss": 9224192.0,
+                "footprint": 3981840.0
+              }
+            }
+          },
+          {
+            "providers": 8,
+            "historyDaysOnFirstTwoProviders": 0,
+            "mode": "date",
+            "samplesPerImplementation": 10,
+            "loopsPerSample": 220,
+            "median": {
+              "source": {
+                "cpuNs": 76607.0,
+                "rss": 8192000.0,
+                "footprint": 2818552.0
+              },
+              "proposal": {
+                "cpuNs": 70927.5,
+                "rss": 8126464.0,
+                "footprint": 2867704.0
+              }
+            }
+          },
+          {
+            "providers": 8,
+            "historyDaysOnFirstTwoProviders": 0,
+            "mode": "repeat",
+            "samplesPerImplementation": 10,
+            "loopsPerSample": 220,
+            "median": {
+              "source": {
+                "cpuNs": 44300.0,
+                "rss": 8044544.0,
+                "footprint": 2687480.0
+              },
+              "proposal": {
+                "cpuNs": 56813.5,
+                "rss": 7987200.0,
+                "footprint": 2753016.0
+              }
+            }
+          }
+        ]
+      },
+      "x86_64": {
+        "readerCasesMatched": 498,
+        "outputDigest": "1e6b8a8a41508802f08a2a62315077e2d940217ef879a89fca5399adb980cdea",
+        "independentAbiPairs": 4637,
+        "completeFileReaderProfiles": [
+          {
+            "providers": 2,
+            "historyDaysOnFirstTwoProviders": 0,
+            "mode": "one",
+            "samplesPerImplementation": 10,
+            "loopsPerSample": 220,
+            "median": {
+              "source": {
+                "cpuNs": 294975.0,
+                "rss": 4917248.0,
+                "footprint": 3627968.0
+              },
+              "proposal": {
+                "cpuNs": 293279.5,
+                "rss": 4808704.0,
+                "footprint": 3578804.0
+              }
+            }
+          },
+          {
+            "providers": 8,
+            "historyDaysOnFirstTwoProviders": 0,
+            "mode": "one",
+            "samplesPerImplementation": 10,
+            "loopsPerSample": 220,
+            "median": {
+              "source": {
+                "cpuNs": 254504.5,
+                "rss": 5009408.0,
+                "footprint": 3705768.0
+              },
+              "proposal": {
+                "cpuNs": 239602.0,
+                "rss": 4868096.0,
+                "footprint": 3646400.0
+              }
+            }
+          },
+          {
+            "providers": 70,
+            "historyDaysOnFirstTwoProviders": 0,
+            "mode": "one",
+            "samplesPerImplementation": 10,
+            "loopsPerSample": 110,
+            "median": {
+              "source": {
+                "cpuNs": 571459.0,
+                "rss": 5627904.0,
+                "footprint": 4420664.0
+              },
+              "proposal": {
+                "cpuNs": 497036.5,
+                "rss": 5498880.0,
+                "footprint": 4365368.0
+              }
+            }
+          },
+          {
+            "providers": 8,
+            "historyDaysOnFirstTwoProviders": 180,
+            "mode": "one",
+            "samplesPerImplementation": 10,
+            "loopsPerSample": 85,
+            "median": {
+              "source": {
+                "cpuNs": 474417.5,
+                "rss": 5206016.0,
+                "footprint": 3902424.0
+              },
+              "proposal": {
+                "cpuNs": 412988.0,
+                "rss": 5146624.0,
+                "footprint": 3941372.0
+              }
+            }
+          },
+          {
+            "providers": 70,
+            "historyDaysOnFirstTwoProviders": 365,
+            "mode": "one",
+            "samplesPerImplementation": 10,
+            "loopsPerSample": 60,
+            "median": {
+              "source": {
+                "cpuNs": 1054341.5,
+                "rss": 6389760.0,
+                "footprint": 5166148.0
+              },
+              "proposal": {
+                "cpuNs": 924917.0,
+                "rss": 6162432.0,
+                "footprint": 4963324.0
+              }
+            }
+          },
+          {
+            "providers": 70,
+            "historyDaysOnFirstTwoProviders": 365,
+            "mode": "all",
+            "samplesPerImplementation": 10,
+            "loopsPerSample": 12,
+            "median": {
+              "source": {
+                "cpuNs": 21431375.0,
+                "rss": 9265152.0,
+                "footprint": 8078440.0
+              },
+              "proposal": {
+                "cpuNs": 20485666.5,
+                "rss": 8843264.0,
+                "footprint": 7705668.0
+              }
+            }
+          },
+          {
+            "providers": 8,
+            "historyDaysOnFirstTwoProviders": 0,
+            "mode": "date",
+            "samplesPerImplementation": 10,
+            "loopsPerSample": 220,
+            "median": {
+              "source": {
+                "cpuNs": 126059.0,
+                "rss": 4894720.0,
+                "footprint": 3595164.0
+              },
+              "proposal": {
+                "cpuNs": 121768.0,
+                "rss": 4796416.0,
+                "footprint": 3558312.0
+              }
+            }
+          },
+          {
+            "providers": 8,
+            "historyDaysOnFirstTwoProviders": 0,
+            "mode": "repeat",
+            "samplesPerImplementation": 10,
+            "loopsPerSample": 220,
+            "median": {
+              "source": {
+                "cpuNs": 95363.5,
+                "rss": 4841472.0,
+                "footprint": 3558276.0
+              },
+              "proposal": {
+                "cpuNs": 94386.5,
+                "rss": 4747264.0,
+                "footprint": 3529628.0
+              }
+            }
+          }
+        ]
+      }
+    },
+    "perCallHeap": {
+      "method": "Rust global allocator counts allocation and reallocation calls during one exported matcher invocation. Requested bytes sum all request sizes and do not measure peak memory. Both local architectures produced identical counts.",
+      "oneChangedProvider": {
+        "2": {
+          "previous": {
+            "result": 2,
+            "allocationCallsIncludingRealloc": 2,
+            "sumOfRequestedBytes": 128
+          },
+          "streaming": {
+            "result": 2,
+            "allocationCallsIncludingRealloc": 0,
+            "sumOfRequestedBytes": 0
+          }
+        },
+        "8": {
+          "previous": {
+            "result": 8,
+            "allocationCallsIncludingRealloc": 4,
+            "sumOfRequestedBytes": 384
+          },
+          "streaming": {
+            "result": 8,
+            "allocationCallsIncludingRealloc": 0,
+            "sumOfRequestedBytes": 0
+          }
+        },
+        "70": {
+          "previous": {
+            "result": 70,
+            "allocationCallsIncludingRealloc": 12,
+            "sumOfRequestedBytes": 8064
+          },
+          "streaming": {
+            "result": 70,
+            "allocationCallsIncludingRealloc": 0,
+            "sumOfRequestedBytes": 0
+          }
+        }
+      }
+    },
+    "steadySmallArm64": {
+      "method": "After warmup, the two processes took 16 paired samples of 1,200 complete reads on eight providers. The run order was balanced and shuffled. Values are median within-pair CPU time changes in percent. An unchanged Data hit returns in Swift before the matcher runs.",
+      "medianPairedChangePercent": {
+        "same-file": -1.45,
+        "one-change": -5.89
+      }
+    },
+    "limits": "Full-reader medians include native filesystem calls, cache handling and decoding. They vary by input and host. Diagnostic reader binaries are separate from packaged app and widget binaries. Release package size, WidgetKit power and total app resource changes attributable to this matcher remain unverified.",
+    "readerProfileUnits": {
+      "cpuNs": "Process CPU nanoseconds per complete file read.",
+      "rss": "Process maximum resident set size in bytes across the complete batch, reported by /usr/bin/time -lp.",
+      "footprint": "Process peak memory footprint in bytes across the complete batch, reported by /usr/bin/time -lp.",
+      "median": "The median of ten process measurements for the same implementation and input. one changes one provider, all changes every provider, date changes the timestamp, and repeat reads identical bytes."
+    }
+  },
+  "helperComparisons": {
+    "method": "Two serial-schedule and two concurrent-schedule runs, in A/B/B/A order. The ARM64 and translated Intel comparison suites ran concurrently in both schedules. Each implementation had its own sandboxed home. A fixture finished on both implementations before either advanced to the next input.",
+    "coveragePerArchitecture": {
+      "stdinDocuments": 384,
+      "argumentAndOutputCases": 7
+    },
+    "runs": [
+      {
+        "side": "source",
+        "seconds": 59.411,
+        "arches": {
+          "arm64": {
+            "seconds": 37.839,
+            "output": "384 stdin documents and 7 output location/argument scenarios matched."
+          },
+          "x86_64": {
+            "seconds": 59.41,
+            "output": "384 stdin documents and 7 output location/argument scenarios matched."
+          }
+        }
+      },
+      {
+        "side": "proposal",
+        "seconds": 32.226,
+        "arches": {
+          "arm64": {
+            "seconds": 22.825,
+            "output": "384 stdin documents and 7 output location/argument scenarios matched."
+          },
+          "x86_64": {
+            "seconds": 32.225,
+            "output": "384 stdin documents and 7 output location/argument scenarios matched."
+          }
+        }
+      },
+      {
+        "side": "proposal",
+        "seconds": 30.522,
+        "arches": {
+          "arm64": {
+            "seconds": 21.435,
+            "output": "384 stdin documents and 7 output location/argument scenarios matched."
+          },
+          "x86_64": {
+            "seconds": 30.521,
+            "output": "384 stdin documents and 7 output location/argument scenarios matched."
+          }
+        }
+      },
+      {
+        "side": "source",
+        "seconds": 47.304,
+        "arches": {
+          "arm64": {
+            "seconds": 33.893,
+            "output": "384 stdin documents and 7 output location/argument scenarios matched."
+          },
+          "x86_64": {
+            "seconds": 47.304,
+            "output": "384 stdin documents and 7 output location/argument scenarios matched."
+          }
+        }
+      }
+    ],
+    "meanElapsedSeconds": {
+      "source": 53.358,
+      "proposal": 31.374
+    },
+    "limits": "These elapsed times cover the helper comparison locally, with two samples per schedule. Hosted total workflow duration and physical Intel timing for the change are pending."
+  },
+  "preChangeHostedPackage": {
+    "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47451030499",
+    "runNumber": 161,
+    "commit": "fa4da757e663625c579be6d19075e57a786fca1f",
+    "artifactId": 15903926103,
+    "artifactSha256": "sha256:6fcb26f6a6e112a94a27ef5e9e6ee59dea8cc93a2b1389bc20ae2d3e932fa1c5",
+    "packages": {
+      "zip": {
+        "bytes": 28611440,
+        "sha256": "39822f5cb9be83a5dc006b2a48012fe3442085904504b7fd4cda923b1eb505c6"
+      },
+      "dmg": {
+        "bytes": 32204294,
+        "sha256": "96157fa18033d550922779fb6d3d85834d0235ccad04cfc46ea400dc6e790ea6"
+      }
+    },
+    "binaries": {
+      "widget": {
+        "sha256": "5d2b50bad542d67a312610ea8430134557b7a303ddf64ee104d6766adef68639",
+        "bytes": 4876096,
+        "slices": {
+          "x86_64": 2410160,
+          "arm64": 2434880
+        }
+      },
+      "application": {
+        "sha256": "33e083171ba949808605cedc7864ffa7e40d9367a3cd80339795c976d08619fc",
+        "bytes": 59778576,
+        "slices": {
+          "x86_64": 30853600,
+          "arm64": 28894736
+        }
+      }
+    }
+  },
+  "evidenceDigests": {
+    "reader-measures.json": "a7138dd4dd5b4de65589e1532df4336ed3fd5b9f50fc745e20e17388d415c030",
+    "allocator.json": "1778e6e6f3a79e81225413213ea1309757403e66cca51168af2ab1959237152c",
+    "small-steady.json": "25553e9692f5f8d611c72f622d82df424fbcd95a7e90e8d0bcfd481874dab006",
+    "peer-v1.json": "d19ecbf58550b665c05e092e5b8eee0d12e2deee5453d5bb84ba3664ffc1a97a",
+    "real-helpers.json": "26da24c39d6eb5e74a658b1c6845d80ce2339255b8558b61ab523ab2bda80974"
+  }
+}
