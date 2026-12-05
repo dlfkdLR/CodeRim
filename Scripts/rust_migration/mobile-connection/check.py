@@ -45,6 +45,10 @@ def main():
     parser.add_argument("--arch", choices=["arm64", "x86_64"], required=True)
     parser.add_argument("--archive", type=Path, required=True)
     args = parser.parse_args()
+    # The Python interpreter itself can also be running under Rosetta.
+    sign_for_rosetta = args.arch == "x86_64" and subprocess.check_output(
+        ["/usr/sbin/sysctl", "-in", "hw.optional.arm64"], text=True
+    ).strip() == "1"
     histories = {}
     with tempfile.TemporaryDirectory(prefix="coderim-activity-connection-") as temporary:
         work = Path(temporary)
@@ -58,6 +62,9 @@ def main():
                          args.archive.resolve(strict=True), "-lsqlite3", "-framework", "CoreGraphics"]
             subprocess.run(["swiftc", "-swift-version", "6", "-O", "-parse-as-library",
                             "-target", f"{args.arch}-apple-macosx14.0", swift, *flags, "-o", binary], check=True)
+            if sign_for_rosetta:
+                # Rosetta must translate these temporary Swift executables inside the sandbox.
+                subprocess.run(["codesign", "--force", "--sign", "-", binary], check=True)
             command = ["sandbox-exec", "-p", "(version 1)(allow default)(deny network*)", binary]
             histories[mode] = subprocess.check_output(command)
             error = "Could not start the Live Activity. Check permissions and your connection."
