@@ -157,7 +157,7 @@ def swift_bridge_flags(command, scratch):
     return [*flags, "-Xlinker", str(archive)]
 
 
-def compare_usage_fixtures(work, archive):
+def compare_usage_fixtures(work, archive, parallel=False):
     files = ["TokenUsage", "UsageSnapshot", "CodexTokenObservation", "UsageNormalizer", "RustUsageNormalizer",
              "UsageEvent", "CodexJSONLParser", "RustCodexTokenParser"]
     # Each fixture links a fresh module. Compile its sources together once.
@@ -166,18 +166,24 @@ def compare_usage_fixtures(work, archive):
                "-O", "-warnings-as-errors", "-Xlinker", "-fatal_warnings", "-package-name", "CodeRim",
                *[str(CORE / (name + ".swift")) for name in files]]
     fixtures = ROOT / "Tests/Fixtures"
-    for suite, filename in [("swift-contract", "usage-normalization-v1.json"),
-                            ("parser-contract", "codex-token-parser-v1.json")]:
+    suites = (("swift-contract", "usage-normalization-v1.json"),
+              ("parser-contract", "codex-token-parser-v1.json"))
+
+    def compare(case):
+        suite, filename = case
         driver = Path(__file__).parent / suite / "main.swift"
         outputs = []
         for name, extra in [("swift", []), ("rust", ["-D", "CODERIM_RUST_ACCOUNTING",
                                                     "-I", str(RUST / "bridge/include"), str(archive)])]:
-            binary = work / name
+            binary = work / f"{suite}-{name}"
             subprocess.run([*command, str(driver), *extra, "-o", str(binary)], check=True)
             outputs.append(subprocess.check_output([str(binary), str(fixtures / filename)]))
+            binary.unlink()
         if outputs[0] != outputs[1]:
             raise SystemExit(f"{suite}: mismatch between Swift and Rust.")
         print(f"{suite}: {len(json.loads(outputs[0]))} records matched including timestamp bits.")
+
+    run_fixtures(suites, compare, suites if parallel else ())
 
 
 def run_fixtures(suites, compare, parallel_suites):
@@ -191,7 +197,7 @@ def run_fixtures(suites, compare, parallel_suites):
 
 
 def compare_usage(work, archive, parallel=False):
-    compare_usage_fixtures(work, archive)
+    compare_usage_fixtures(work, archive, parallel)
     suites = (
         "pricing-contract", "cost-display", "claude-parser-contract", "analytics-chart-contract",
         "settings-session-rank", "notch-card-contract", "opencode-activity-contract",
