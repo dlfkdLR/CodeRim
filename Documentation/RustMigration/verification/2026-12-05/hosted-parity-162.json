@@ -1,0 +1,453 @@
+{
+  "hosted": {
+    "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47457623892",
+    "head": "2fc182b8e35681f572c3ed514f239c81acd5126d",
+    "attempt": 1,
+    "conclusion": "failure",
+    "outcomes": {
+      "success": 26,
+      "failure": 5,
+      "skipped": 1
+    },
+    "failed": {
+      "macos-storage-menu (macos-26, arm64)": [
+        "Compare native status menu actions and rendering"
+      ],
+      "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+        "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+      ],
+      "macos-menu-replay": [
+        "Replay the signed menu probes in opposite order on a fresh Mac"
+      ],
+      "macos-bundle-x86_64": [
+        "Observe the production update restart callback and bounded AppKit veto"
+      ],
+      "iphone-provider-frames": [
+        "Require exact provider frames across builds and their repeats"
+      ]
+    },
+    "elapsedSeconds": 2161,
+    "maximumSimultaneousJobs": 18
+  },
+  "macOSPackage": {
+    "scope": "Two successive ad-hoc CI migration packages; other branch changes are present. The archive inventory covers the principal executable and the embedded widget.",
+    "runs": [
+      {
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47451030499",
+        "runNumber": 161,
+        "commit": "fa4da757e663625c579be6d19075e57a786fca1f",
+        "artifactId": 15903926103,
+        "artifactSha256": "sha256:6fcb26f6a6e112a94a27ef5e9e6ee59dea8cc93a2b1389bc20ae2d3e932fa1c5",
+        "packages": {
+          "zip": {
+            "bytes": 28611440,
+            "sha256": "39822f5cb9be83a5dc006b2a48012fe3442085904504b7fd4cda923b1eb505c6"
+          },
+          "dmg": {
+            "bytes": 32204294,
+            "sha256": "96157fa18033d550922779fb6d3d85834d0235ccad04cfc46ea400dc6e790ea6"
+          }
+        },
+        "binaries": {
+          "widget": {
+            "sha256": "5d2b50bad542d67a312610ea8430134557b7a303ddf64ee104d6766adef68639",
+            "bytes": 4876096,
+            "slices": {
+              "x86_64": 2410160,
+              "arm64": 2434880
+            }
+          },
+          "application": {
+            "sha256": "33e083171ba949808605cedc7864ffa7e40d9367a3cd80339795c976d08619fc",
+            "bytes": 59778576,
+            "slices": {
+              "x86_64": 30853600,
+              "arm64": 28894736
+            }
+          }
+        }
+      },
+      {
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47457623892",
+        "runNumber": 162,
+        "commit": "2fc182b8e35681f572c3ed514f239c81acd5126d",
+        "artifactId": 15905816395,
+        "artifactSha256": "sha256:27cee57d313486a2ce7e5c74686ccac33f3f14a08a666e953cd15dc848e859d8",
+        "packages": {
+          "zip": {
+            "bytes": 27569656,
+            "sha256": "aee027d6b62d13bb97424dcc5217ca5968f370121b1efd0bb151f75e529b2c82"
+          },
+          "dmg": {
+            "bytes": 31094582,
+            "sha256": "b4f9b2c138980104b962919d077f9720d7460096729ee6d745886fef0b62aa80"
+          }
+        },
+        "binaries": {
+          "widget": {
+            "sha256": "20419e603966e058d759be47e83a6a6f19ddc6f76d61f9ead4db7ba26e5f5144",
+            "bytes": 2021728,
+            "slices": {
+              "x86_64": 991840,
+              "arm64": 1005920
+            }
+          },
+          "application": {
+            "sha256": "b3969e561d36f59c8f59e9e3c9f3452cba47ab74fc6b5963b54d92d487c0653e",
+            "bytes": 59778704,
+            "slices": {
+              "x86_64": 30853744,
+              "arm64": 28894864
+            }
+          }
+        }
+      }
+    ]
+  },
+  "macOSResourceMeasurements": {
+    "method": "Released v2.1.41 and packaged migration candidate on the same hosted machine within each architecture. Idle entries are medians of three 90-second main-process samples after warmup. Five interleaved launch pairs per profile measure process spawn to first observation of the notch window. Polling intervals and other runner activity affect timing. Zero energy readings on AC cannot establish energy use.",
+    "byArchitecture": {
+      "arm64": {
+        "origin": {
+          "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47457623892",
+          "head": "2fc182b8e35681f572c3ed514f239c81acd5126d",
+          "id": 15907081831,
+          "digest": "sha256:e64c18fb0a5c57ed824b5ebe88f3298757bc23dcce1fa384e39e1577f330d929",
+          "architecture": "arm64"
+        },
+        "scope": "Main app PID. Empty profile, network and personal home blocked. No control of concurrent system load.",
+        "power": "Now drawing from 'AC Power'",
+        "idle": {
+          "reference": {
+            "cpu_ms": 1270.7900000000002,
+            "energy_nj": 0,
+            "disk_read_bytes": 0,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 428,
+            "package_idle_wakeups": 318,
+            "logical_writes": 0,
+            "cpu_percent": 1.4097801947477873,
+            "resident_bytes": 89374720,
+            "footprint_bytes": 20629632,
+            "peak_footprint_bytes": 20744320
+          },
+          "candidate": {
+            "cpu_ms": 357.5682499999999,
+            "energy_nj": 0,
+            "disk_read_bytes": 16384,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 386,
+            "package_idle_wakeups": 286,
+            "logical_writes": 0,
+            "cpu_percent": 0.3962556246026867,
+            "resident_bytes": 88883200,
+            "footprint_bytes": 19466240,
+            "peak_footprint_bytes": 19564544
+          }
+        },
+        "launch": {
+          "fresh_profile": {
+            "referenceMedianMs": 401.1385839999946,
+            "candidateMedianMs": 371.5715419999981,
+            "medianPairedDiffMs": -29.56704199999649,
+            "boundedPairComparisons": {
+              "candidateEarlier": 2,
+              "candidateLater": 0,
+              "intervalsOverlap": 3
+            }
+          },
+          "reopened_profile": {
+            "referenceMedianMs": 405.50866699999233,
+            "candidateMedianMs": 360.8657499999879,
+            "medianPairedDiffMs": -65.32395899998278,
+            "boundedPairComparisons": {
+              "candidateEarlier": 3,
+              "candidateLater": 1,
+              "intervalsOverlap": 1
+            }
+          }
+        }
+      },
+      "x86_64": {
+        "origin": {
+          "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/47457623892",
+          "head": "2fc182b8e35681f572c3ed514f239c81acd5126d",
+          "id": 15907286753,
+          "digest": "sha256:c8281e502ae340879253815cb11728e1c0269142d53843fc17646665b52bb5f0",
+          "architecture": "x86_64"
+        },
+        "scope": "Main app PID. Empty profile, network and personal home blocked. No control of concurrent system load.",
+        "power": "Now drawing from 'AC Power'",
+        "idle": {
+          "reference": {
+            "cpu_ms": 895.73145,
+            "energy_nj": 0,
+            "disk_read_bytes": 0,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 421,
+            "package_idle_wakeups": 329,
+            "logical_writes": 0,
+            "cpu_percent": 0.9948541124553458,
+            "resident_bytes": 50262016,
+            "footprint_bytes": 13799424,
+            "peak_footprint_bytes": 13860864
+          },
+          "candidate": {
+            "cpu_ms": 151.07979899999998,
+            "energy_nj": 0,
+            "disk_read_bytes": 0,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 381,
+            "package_idle_wakeups": 282,
+            "logical_writes": 0,
+            "cpu_percent": 0.16763378545672825,
+            "resident_bytes": 49160192,
+            "footprint_bytes": 12902400,
+            "peak_footprint_bytes": 12902400
+          }
+        },
+        "launch": {
+          "fresh_profile": {
+            "referenceMedianMs": 421.9771260000016,
+            "candidateMedianMs": 351.4862459996948,
+            "medianPairedDiffMs": -54.92078700035563,
+            "boundedPairComparisons": {
+              "candidateEarlier": 2,
+              "candidateLater": 0,
+              "intervalsOverlap": 3
+            }
+          },
+          "reopened_profile": {
+            "referenceMedianMs": 376.9142000001011,
+            "candidateMedianMs": 375.2829219997693,
+            "medianPairedDiffMs": -11.85353099981512,
+            "boundedPairComparisons": {
+              "candidateEarlier": 2,
+              "candidateLater": 1,
+              "intervalsOverlap": 2
+            }
+          }
+        }
+      }
+    }
+  },
+  "macOSRestartAndRollback": {
+    "macos-migration-installation": {
+      "artifact": {
+        "name": "macos-migration-installation",
+        "id": 15906509353,
+        "size_in_bytes": 2276,
+        "digest": "sha256:8df8729ffd19c9a5f7c3fa467c4e1644380eea5bf53ae19befb0787ef2e1e783"
+      },
+      "callbacks": {
+        "published": {
+          "launchServicesEvent": "launched",
+          "secondsToReopen": 0.0571
+        },
+        "rust": {
+          "launchServicesEvent": "launched",
+          "secondsToReopen": 0.0666
+        },
+        "rapid-exit": {
+          "launchServicesEvent": "launched",
+          "secondsToReopen": 0.1219
+        },
+        "rolled-back-bundle": {
+          "launchServicesEvent": "launched",
+          "secondsToReopen": 0.2535
+        },
+        "published-veto-through-timeout": {
+          "launchServicesEvent": "reopen-running",
+          "secondsToReopen": 63.8447
+        },
+        "veto-through-timeout": {
+          "launchServicesEvent": "reopen-running",
+          "secondsToReopen": 60.0296
+        }
+      },
+      "alertsCompared": true,
+      "rollback": {
+        "integrity": "ok",
+        "watermarks": [
+          133
+        ],
+        "offsets": [
+          917
+        ],
+        "fingerprintPreserved": true
+      },
+      "restoredAndReplayed": {
+        "integrity": "ok",
+        "watermarks": [
+          133
+        ],
+        "offsets": [
+          917
+        ]
+      }
+    },
+    "macos-migration-installation-x86_64": {
+      "artifact": {
+        "name": "macos-migration-installation-x86_64",
+        "id": 15906283754,
+        "size_in_bytes": 4727,
+        "digest": "sha256:018cc494c13d391ccfafbc7ffdf3ea7c4ef3a42787d01f0a2f04518110636956"
+      },
+      "callbacks": {
+        "published": {
+          "launchServicesEvent": "launched",
+          "secondsToReopen": 0.1759
+        },
+        "rust": {
+          "launchServicesEvent": "launched",
+          "secondsToReopen": 0.0754
+        },
+        "rapid-exit": {
+          "launchServicesEvent": "launched",
+          "secondsToReopen": 0.1324
+        },
+        "rolled-back-bundle": {
+          "launchServicesEvent": "launched",
+          "secondsToReopen": 0.2145
+        },
+        "published-veto-through-timeout": {
+          "launchServicesEvent": "reopen-running",
+          "secondsToReopen": 63.6319
+        },
+        "veto-through-timeout": {
+          "launchServicesEvent": "reopen-running",
+          "secondsToReopen": 60.0195
+        }
+      },
+      "alertsCompared": false,
+      "alerts": "Both recovery alerts timed out after 45 seconds. Their samples included IconServices waiting for a synchronous system reply.",
+      "rollback": {
+        "integrity": "ok",
+        "watermarks": [
+          133
+        ],
+        "offsets": [
+          917
+        ],
+        "fingerprintPreserved": true
+      },
+      "restoredAndReplayed": {
+        "integrity": "ok",
+        "watermarks": [
+          133
+        ],
+        "offsets": [
+          917
+        ]
+      }
+    },
+    "macos-15-intel-desktop-comparison": {
+      "artifact": {
+        "name": "macos-15-intel-desktop-comparison",
+        "id": 15906513421,
+        "size_in_bytes": 671,
+        "digest": "sha256:3ba7cbaac6deb8f2ae8b109e5eced89f23ce4a920f4012ba11461df1ff75e428"
+      },
+      "callbacks": {
+        "published": {
+          "launchServicesEvent": "launched",
+          "secondsToReopen": 0.338
+        },
+        "rust": {
+          "launchServicesEvent": "launched",
+          "secondsToReopen": 0.1124
+        },
+        "rapid-exit": {
+          "launchServicesEvent": "launched",
+          "secondsToReopen": 0.1493
+        },
+        "rolled-back-bundle": {
+          "launchServicesEvent": "launched",
+          "secondsToReopen": 0.288
+        },
+        "published-veto-through-timeout": {
+          "launchServicesEvent": "reopen-running",
+          "secondsToReopen": 65.1116
+        },
+        "veto-through-timeout": {
+          "launchServicesEvent": "reopen-running",
+          "secondsToReopen": 60.1039
+        }
+      },
+      "alertsCompared": true
+    }
+  },
+  "statusLineComparison": {
+    "scope": "Time from the preceding dependency preparation receipt to the second successful helper comparison, on distinct runners. Both architectures completed 384 stdin documents and seven output-location or argument cases each.",
+    "runs": {
+      "161": {
+        "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47451030499/job/145452556771",
+        "seconds": 61.072
+      },
+      "162": {
+        "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47457623892/job/145474975033",
+        "seconds": 43.194
+      }
+    }
+  },
+  "iPhoneSimulatorFrames": {
+    "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/47457623892/job/145475078078",
+    "artifact": "sha256:e6ef86cd0211eb716d1f9c7c61f3978c11eb876495edf85f520dae6ca73e9605",
+    "sources": {
+      "previous": "68adbbaede03385ca2e2953b671199ee60fbd1cd",
+      "candidate": "2fc182b8e35681f572c3ed514f239c81acd5126d"
+    },
+    "exact": false,
+    "pairCount": {
+      "settled-provider-list": 6,
+      "settled-provider-match": 6,
+      "settled-no-provider": 6,
+      "before-provider-selection-screen": 6
+    },
+    "maxChanged": {
+      "settled-provider-list": 53326,
+      "settled-provider-match": 394,
+      "settled-no-provider": 394,
+      "before-provider-selection-screen": 0
+    }
+  },
+  "followupChangesOutside162": {
+    "windowsTray": {
+      "commit": "59673aeb0114d0b8bc46e6a7d58041850239d20f",
+      "scope": "Replay of archived observations using the stricter checker. Ten historical removal flags on ARM64 had been true even though registration failed. The live #162 ARM64 job failed.",
+      "replay": {
+        "x64": {
+          "historicalCompleted": true,
+          "attempts": 10,
+          "candidateVerifierAccepted": 10,
+          "oldPositiveRemoval": 10,
+          "newPositiveRemoval": 10
+        },
+        "arm64": {
+          "historicalCompleted": false,
+          "attempts": 10,
+          "candidateVerifierAccepted": 0,
+          "oldPositiveRemoval": 10,
+          "newPositiveRemoval": 0
+        }
+      }
+    },
+    "iPhoneActivityUpdate": {
+      "commit": "d244e5543068c25c6a0d9d5f749a1854e5b82235",
+      "scope": "Independent Swift execution with a simulated ActivityKit and in-memory relay. After a login change the candidate finishes the already-started update and suppresses remaining updates and follow.",
+      "results": {
+        "runs": 800,
+        "processes": 5,
+        "perProcess": 160,
+        "scope": "Two product entries, directly accepted response or one stale-relay retry, one/four matching activities with interleaved foreign active/stale and matching ended entries, suspension at first/middle/last. Ten interleavings: same, newly activated same token, different token, logout, A\u2192B\u2192A, later activity becoming newer/ended, replacement activity array alone, task cancellation, updated model state within the same login.",
+        "priorVsPublished": "Published and prior agree on every recorded effect in all 160 cases. All 80 direct apply returns also match. The released outer refresh returned Void whereas the later refreshSnapshot returns Bool. Prior and candidate separately have byte-identical decoded rows for Swift and Rust.",
+        "normal": 96,
+        "afterLoginChange": 64,
+        "previouslyStartedExtraActivities": 32,
+        "lastUpdateFollowOnly": 32,
+        "result": "All 96 no-generation-change traces matched exactly. On 64 replacements the old flow entered followTasks; the candidate skipped it. On 32 with eligible activities still pending it also prevented all later updates, retaining the in-flight completion. All candidates retained latest-login state marker 700/revision 2 and its notices. Direct apply now returns false; prior and new outer refreshSnapshot both return false across the switch. An accepted model snapshot, already done push registrations and observation calls predate suspension, and the already-begun OS update may complete.",
+        "retainedOfficial": "Apple Silicon and Rosetta comparison logs each report 4,352 ordinary release/Swift/Rust traces with digest 66e803fc9e408be3fc81d21d05da7631c79c19ac6c7bc8cbd0efefe4dc2a1b4b and both special reconnect/activity checks. Xcode Release generic arm64 simulator build-for-testing succeeded with linked Rust symbols and two XCTest bundles."
+      }
+    }
+  }
+}
