@@ -241,7 +241,8 @@ def capture(observer, app, work, output, appearance, anchor=None):
             if title == "Usage" and anchor is None:
                 receipt.update(capture_usage(observe, wid, width, height, stem, open_usage))
                 return receipt
-            labels = observe("tree").replace(str(home), "<fixture-home>")
+            tree_command = "general-tree" if title == "General" else "tree"
+            labels = observe(tree_command).replace(str(home), "<fixture-home>")
             if anchor is not None:
                 deadline = time.monotonic() + 12
                 while (
@@ -259,7 +260,7 @@ def capture(observer, app, work, output, appearance, anchor=None):
             receipt["samples"] = stable_frames(observe, wid, width, height, stem)
             if title == "General":
                 # ServiceManagement can finish answering while these frames are taken.
-                after = observe("tree").replace(str(home), "<fixture-home>")
+                after = observe(tree_command).replace(str(home), "<fixture-home>")
                 stem.with_suffix(".after.txt").write_text(after + "\n")
             return receipt
 

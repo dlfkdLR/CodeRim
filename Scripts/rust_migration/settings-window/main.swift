@@ -237,7 +237,8 @@ if command == "usage-stream" {
     RunLoop.current.run(until: Date().addingTimeInterval(0.05))
   }
   fail("Owned Settings window could not acquire focus for capture")
-} else if command == "tree" || command == "connection-tree" {
+} else if command == "tree" || command == "general-tree" || command == "connection-tree" {
+  var loginSwitches = 0
   walk(window, maxDepth: 15) { node, depth in
     let role = text(node, kAXRoleAttribute)
     let title = text(node, kAXTitleAttribute)
@@ -245,11 +246,29 @@ if command == "usage-stream" {
     if command == "connection-tree", role == "AXTextField" {
       print([String(depth), role, title, detail, text(node, kAXIdentifierAttribute),
              text(node, kAXPlaceholderValueAttribute)].joined(separator: "|"))
+    } else if command == "general-tree", role == "AXCheckBox",
+              title == "Launch at Login" || detail == "Launch at Login" {
+      // The status label can still show the previous result during a ServiceManagement refresh.
+      let keys = [kAXValueAttribute, kAXEnabledAttribute] as CFArray
+      var raw: CFArray?
+      guard AXUIElementCopyMultipleAttributeValues(node, keys, [], &raw) == .success,
+            let values = raw as? [AnyObject], values.count == 2,
+            CFGetTypeID(values[1]) == CFBooleanGetTypeID(),
+            let enabled = values[1] as? Bool else { fail("Could not read the Launch at Login switch state") }
+      // SwiftUI binds this switch to a Bool. Reject mixed, missing or otherwise unexpected states.
+      let state = values[0]
+      if let number = state as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(),
+         CFNumberIsFloatType(number) { fail("Unexpected floating-point Launch at Login switch value") }
+      guard let value = (state as? NSNumber)?.stringValue ?? (state as? String),
+            value == "0" || value == "1" else { fail("Unexpected Launch at Login switch value") }
+      loginSwitches += 1
+      print([String(depth), role, title, detail, value, "enabled=\(enabled)"].joined(separator: "|"))
     } else {
       let value = text(node, kAXValueAttribute)
       print([String(depth), role, title, detail, value].joined(separator: "|"))
     }
   }
+  if command == "general-tree" && loginSwitches != 1 { fail("Expected one Launch at Login switch") }
 } else if command == "connection" {
   guard CommandLine.arguments.count == 5 else { fail("Missing connection row") }
   let name = CommandLine.arguments[4]
