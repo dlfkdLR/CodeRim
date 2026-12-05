@@ -9,6 +9,7 @@ import struct
 import subprocess
 import time
 import zlib
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -379,11 +380,14 @@ def main():
         raise SystemExit("This display check runs only on a disposable GitHub runner")
     root = Path(os.environ["RUNNER_TEMP"]) / "coderim-controlled-source"
     root.mkdir()  # A stale fixture is an error.
-    for version, source, library in (("release", args.reference_source.resolve(), None),
-                                     ("candidate", HERE.parents[2], args.library.resolve())):
-        work = root / version
-        work.mkdir()
-        prepare(source, work, library)
+    # Both builds have private sources and outputs. Use the desktop only after they finish.
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        builds = [
+            pool.submit(prepare, args.reference_source.resolve(), root / "release", None),
+            pool.submit(prepare, HERE.parents[2], root / "candidate", args.library.resolve()),
+        ]
+        for build in builds:
+            build.result()
     probe = args.probe.resolve()
     releases, release_error = run("release", root / "release", probe)
     candidates, candidate_error = run("candidate", root / "candidate", probe)
