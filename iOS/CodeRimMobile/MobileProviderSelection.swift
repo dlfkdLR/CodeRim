@@ -53,7 +53,8 @@ struct MobileProviderSelection: View {
                 }
                 ForEach(options) { provider in
                     Toggle(isOn: Binding(get: {
-                        model.preferences.providerIDs.isEmpty || model.preferences.providerIDs.contains(provider.id)
+                        let selectedIDs = model.preferences.providerIDs
+                        return selectedIDs.isEmpty || selectedIDs.contains(provider.id)
                     }, set: { enabled in Task { await model.selectProvider(provider.id, enabled: enabled) } })) {
                         HStack(spacing: 12) {
                             IslandProviderMark(id: provider.id, name: provider.name)
