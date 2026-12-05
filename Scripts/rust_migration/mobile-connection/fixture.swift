@@ -54,14 +54,14 @@ struct Store {
     var activityActive = false, activityStatus = "", state = State(), serverPushAvailable = false
     var remoteActivities = [Task<Void,Never>](), credentials = Store(), preferences = MobilePreferences()
     var providers = [String](), displayProviders = [String](), devices = [String]()
-    var selection = 0, duringResume: (() -> Void)?
+    var selection = 0, duringResume: (() throws -> Void)?
     func makeClient(_ endpoint: URL) throws -> URL {
         guard endpoint.host == "fixture.invalid" else { throw URLError(.unsupportedURL) }
         return endpoint
     }
     func observeRemoteStarts() {}
     func observe(_ activity: FixtureActivity) { selection = selection &* 11 &+ activity.index &+ 1 }
-    func resumeActivityUpdates(userInitiated: Bool) async throws { duringResume?() }
+    func resumeActivityUpdates(userInitiated: Bool) async throws { try duringResume?() }
     func stopActivity() async {}
     static func message(for error: Error) -> String { "error" }
 
@@ -70,6 +70,22 @@ struct Store {
 
 @main struct Replay {
     @MainActor static func main() async throws {
+        if CommandLine.arguments.contains("--resume-errors") {
+            for replacement in [false, true] {
+                let model = Model()
+                try model.activate(MobileCredential("qa-first"))
+                model.duringResume = {
+                    if replacement {
+                        try model.activate(MobileCredential("qa-second"))
+                        model.errorMessage = "Current login notice"
+                    }
+                    throw URLError(.timedOut)
+                }
+                await model.startActivity()
+                print(model.errorMessage ?? "none")
+            }
+            return
+        }
         let tokens = ["qa-first", "e\u{301}", "é", "", String(repeating: "qa-", count: 128)]
         let ids = tokens.map { MobileActivityConnection.id(for: $0) }
         precondition(ids.count == Set(ids).count)

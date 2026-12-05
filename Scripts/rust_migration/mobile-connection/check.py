@@ -58,7 +58,12 @@ def main():
                          args.archive.resolve(strict=True), "-lsqlite3", "-framework", "CoreGraphics"]
             subprocess.run(["swiftc", "-swift-version", "6", "-O", "-parse-as-library",
                             "-target", f"{args.arch}-apple-macosx14.0", swift, *flags, "-o", binary], check=True)
-            histories[mode] = subprocess.check_output(["sandbox-exec", "-p", "(version 1)(allow default)(deny network*)", binary])
+            command = ["sandbox-exec", "-p", "(version 1)(allow default)(deny network*)", binary]
+            histories[mode] = subprocess.check_output(command)
+            error = "Could not start the Live Activity. Check permissions and your connection."
+            messages = subprocess.check_output([*command, "--resume-errors"], text=True).splitlines()
+            if messages != [error, error if mode == "release" else "Current login notice"]:
+                raise RuntimeError(f"{mode}: a late Live Activity failure changed the wrong login message")
     reference = histories["release"]
     if len(reference.splitlines()) != 625 or any(trace != reference for trace in histories.values()):
         raise RuntimeError("Activity adoption or registration changed across synthetic login transitions")

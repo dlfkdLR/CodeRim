@@ -503,6 +503,7 @@ final class MobileAppModel: ObservableObject {
 
     func startActivity(userInitiated: Bool = true) async {
         guard signedIn, !busy else { return }
+        let generation = loginGeneration
         busyOperationCount += 1; defer { busyOperationCount -= 1 }
         guard ActivityAuthorizationInfo().areActivitiesEnabled else {
             errorMessage = "Allow Live Activities for CodeRim in iPhone Settings."; return
@@ -526,7 +527,10 @@ final class MobileAppModel: ObservableObject {
             }
             observe(activity)
             errorMessage = nil
-        } catch { errorMessage = "Could not start the Live Activity. Check permissions and your connection." }
+        } catch {
+            guard generation == loginGeneration else { return }
+            errorMessage = "Could not start the Live Activity. Check permissions and your connection."
+        }
     }
 
     private func observeActivities() {
