@@ -1,6 +1,5 @@
 #if CODERIM_RUST_ACCOUNTING
 import Foundation
-import CryptoKit
 
 /// Only an opaque ID is persisted here. Authentication material remains in the
 /// existing CodeRim vault created by explicit account sign-in.
@@ -8,7 +7,7 @@ enum CodeRimAccountSelection {
     static let key = "codeRim.selectedSavedCodexAccount"
 
     static func marker(for id: String) -> String {
-        SHA256.hash(data: Data(id.utf8)).map { String(format: "%02x", $0) }.joined()
+        UsageStorageIdentity.digest(id)
     }
 
     static func profileCredential(defaults: UserDefaults = .standard,
