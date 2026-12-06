@@ -22,6 +22,7 @@ final class CodexAccountSwitchingTests: XCTestCase {
         XCTAssertEqual(owned.currentID, h.target.id)
         let marker = try XCTUnwrap(owned.selectedOwnedMarker)
         XCTAssertEqual(marker.count, 64)
+        XCTAssertEqual(marker, "3930650259d8b477abe28b512bef37c14a9c2f5a993c83e0284ab0bf820e6b9a")
         XCTAssertNotEqual(marker, h.target.id)
         XCTAssertEqual(try CodeRimAccountSelection.profileCredential(defaults: defaults, vault: h.vault).accountID,
                        h.target.workspaceID)

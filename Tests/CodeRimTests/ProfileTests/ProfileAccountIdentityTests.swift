@@ -8,6 +8,7 @@ final class ProfileAccountIdentityTests: XCTestCase {
         let b = try credential(subject: "user-b")
         XCTAssertNotNil(a.accountKey)
         XCTAssertEqual(a.accountKey?.count, 64)
+        XCTAssertEqual(a.accountKey, "d8f743a7fa61326a69997b185f7f216ea57c9b3c4f66ec2aa08bb6d6cb4c664b")
         XCTAssertNotEqual(a.accountKey, b.accountKey)
         XCTAssertFalse(try XCTUnwrap(a.accountKey).contains("workspace"))
         XCTAssertNil(ProfileCredential(accessToken: "opaque-token", accountID: "workspace").accountKey)

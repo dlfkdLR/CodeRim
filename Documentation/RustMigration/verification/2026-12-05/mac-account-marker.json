@@ -1,0 +1,195 @@
+{
+  "testedBaseline": "8636ef3fc5ec35db9dbf9468c90c5b277f0a594a",
+  "decision": "Reuse UsageStorageIdentity.digest in the saved account selector and profile ownership key. The existing macOS path hashes the original UTF-8 with CryptoKit and passes the 32 digest bytes to the shared encoder in Rust builds. Other builds retain their Swift encoder.",
+  "contract": "Twenty marker vectors checked against Python hashlib per build, including decomposed and composed Unicode, NUL, empty, long and whitespace inputs. Twelve selected accounts joined to the original profile ownership keys through an injected fixture vault. Missing markers and a malformed profile returned the previous failure outcomes.",
+  "method": "Two release-optimized targets on an Apple Silicon Mac. x86_64 used Rosetta. Five interleaved processes per workload and version, using the actual selectedSavedID method body. The detached fixture supplied account storage and metadata updates. The native-hex experiment used a single Swift UTF-8 output buffer. Foreground apps and the real login store were outside this measurement.",
+  "units": {
+    "us": "Median elapsed microseconds per lookup",
+    "cpu_us": "Median process CPU microseconds per lookup",
+    "peak_rss": "Median process high-water RSS in bytes, including the fixture and runtime"
+  },
+  "results": [
+    {
+      "architecture": "arm64",
+      "accounts": 1,
+      "selection": "first",
+      "results": {
+        "source": {
+          "us": 106.76,
+          "cpu_us": 91.46,
+          "peak_rss": 6979584
+        },
+        "proposal": {
+          "us": 1.37,
+          "cpu_us": 1.37,
+          "peak_rss": 7045120
+        },
+        "native-hex": {
+          "us": 1.36,
+          "cpu_us": 1.26,
+          "peak_rss": 6881280
+        }
+      }
+    },
+    {
+      "architecture": "arm64",
+      "accounts": 6,
+      "selection": "last",
+      "results": {
+        "source": {
+          "us": 548.1,
+          "cpu_us": 445.77,
+          "peak_rss": 6979584
+        },
+        "proposal": {
+          "us": 9.01,
+          "cpu_us": 8.48,
+          "peak_rss": 7045120
+        },
+        "native-hex": {
+          "us": 10.33,
+          "cpu_us": 7.86,
+          "peak_rss": 6881280
+        }
+      }
+    },
+    {
+      "architecture": "arm64",
+      "accounts": 12,
+      "selection": "last",
+      "results": {
+        "source": {
+          "us": 1326.31,
+          "cpu_us": 1137.42,
+          "peak_rss": 6979584
+        },
+        "proposal": {
+          "us": 15.72,
+          "cpu_us": 12.84,
+          "peak_rss": 7045120
+        },
+        "native-hex": {
+          "us": 17.02,
+          "cpu_us": 14.72,
+          "peak_rss": 6881280
+        }
+      }
+    },
+    {
+      "architecture": "arm64",
+      "accounts": 12,
+      "selection": "miss",
+      "results": {
+        "source": {
+          "us": 2265.54,
+          "cpu_us": 1860.42,
+          "peak_rss": 6979584
+        },
+        "proposal": {
+          "us": 33.35,
+          "cpu_us": 32.13,
+          "peak_rss": 7045120
+        },
+        "native-hex": {
+          "us": 51.57,
+          "cpu_us": 37.12,
+          "peak_rss": 6881280
+        }
+      }
+    },
+    {
+      "architecture": "x86_64",
+      "accounts": 1,
+      "selection": "first",
+      "results": {
+        "source": {
+          "us": 285.07,
+          "cpu_us": 228.35,
+          "peak_rss": 4321280
+        },
+        "proposal": {
+          "us": 5.03,
+          "cpu_us": 3.64,
+          "peak_rss": 4345856
+        },
+        "native-hex": {
+          "us": 5.48,
+          "cpu_us": 3.88,
+          "peak_rss": 4210688
+        }
+      }
+    },
+    {
+      "architecture": "x86_64",
+      "accounts": 6,
+      "selection": "last",
+      "results": {
+        "source": {
+          "us": 1703.93,
+          "cpu_us": 1453.42,
+          "peak_rss": 4313088
+        },
+        "proposal": {
+          "us": 28.15,
+          "cpu_us": 19.92,
+          "peak_rss": 4370432
+        },
+        "native-hex": {
+          "us": 33.05,
+          "cpu_us": 26.87,
+          "peak_rss": 4206592
+        }
+      }
+    },
+    {
+      "architecture": "x86_64",
+      "accounts": 12,
+      "selection": "last",
+      "results": {
+        "source": {
+          "us": 3243.27,
+          "cpu_us": 2652.88,
+          "peak_rss": 4317184
+        },
+        "proposal": {
+          "us": 48.82,
+          "cpu_us": 40.65,
+          "peak_rss": 4362240
+        },
+        "native-hex": {
+          "us": 53.49,
+          "cpu_us": 42.19,
+          "peak_rss": 4198400
+        }
+      }
+    },
+    {
+      "architecture": "x86_64",
+      "accounts": 12,
+      "selection": "miss",
+      "results": {
+        "source": {
+          "us": 6559.03,
+          "cpu_us": 5332.24,
+          "peak_rss": 4313088
+        },
+        "proposal": {
+          "us": 72.8,
+          "cpu_us": 66.24,
+          "peak_rss": 4366336
+        },
+        "native-hex": {
+          "us": 87.75,
+          "cpu_us": 83.23,
+          "peak_rss": 4214784
+        }
+      }
+    }
+  ],
+  "scope": "The standalone fixture newly links Rust archive members when the bridge becomes reachable. Its executable size and RSS do not establish an installed app size change. Whole-app launch, power, native Intel runtime, and interactive account switching remain separate gates.",
+  "sourceSHA256": {
+    "Sources/CodeRim/Profile/ProfileAccountIdentity.swift": "9fdec00548c670971c403c77f8278d4ec8c480ebd90d913fbe2c3ba2d4796afb",
+    "Sources/CodeRim/Accounts/CodeRimAccountSelection.swift": "386e8d0ca1a3a28bbfec6679ede4baa553420b8e230eb41f25998957169ff314"
+  },
+  "timingsSHA256": "bc00680518c66f582ae30cfd3f33b08e16f5bae1477b7967894e1809730f1a76"
+}
