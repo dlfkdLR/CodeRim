@@ -1,0 +1,448 @@
+{
+  "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/48050133713",
+  "head": "02ebf6979ff75a138e187e6b2bb0cf45177dfb3f",
+  "attempt": 1,
+  "conclusion": "failure",
+  "outcomes": {
+    "failure": 8,
+    "success": 25
+  },
+  "failed": {
+    "macos-storage-menu (macos-26, arm64)": [
+      "Compare native status menu actions and rendering"
+    ],
+    "mobile-contracts": [
+      "Verify iPhone wire, lifecycle and dashboard compatibility"
+    ],
+    "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+      "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+    ],
+    "macos-menu-replay": [
+      "Replay the signed menu probes in opposite order on a fresh Mac"
+    ],
+    "macos-15-intel-desktop": [
+      "Compare the published and packaged Settings windows"
+    ],
+    "macos-settings-window-x86_64": [
+      "Compare the published and packaged Settings windows on the runner desktop"
+    ],
+    "macos-bundle-x86_64": [
+      "Observe the production update restart callback and bounded AppKit veto"
+    ],
+    "iphone-provider-frames": [
+      "Require exact provider frames across builds and their repeats"
+    ]
+  },
+  "ordinaryCI": {
+    "head": "02ebf6979ff75a138e187e6b2bb0cf45177dfb3f",
+    "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/48050387219",
+    "conclusion": "success",
+    "jobs": {
+      "success": 6
+    },
+    "number": 637
+  },
+  "rustOwnership": {
+    "prior": "c80a40eaadba497a7c5f5a1f32cc84cc7871e805",
+    "sameRustTree": "5e5896008053a06114717783b670d4e3c94ee8d6",
+    "productionEntries": 204,
+    "scope": "The entire Rust tree matches the last register. Native call sites and host costs can change independently."
+  },
+  "schedulingSeconds": {
+    "elapsed": 2850.0,
+    "packageStart": 4.0,
+    "packageEnd": 658.0,
+    "peak": 18,
+    "afterPackageUntilStart": {
+      "macos-app-resources": 1114.0,
+      "macos-app-resources-x86_64": 1312.0,
+      "macos-15-intel-desktop": 887.0,
+      "macos-settings-window-x86_64": 721.0,
+      "macos-bundle": 1597.0,
+      "macos-bundle-x86_64": 1370.0,
+      "macos-settings-window": 1367.0
+    }
+  },
+  "scope": "Run 174 exercised all 33 jobs. Run 173 skipped two iPhone jobs. The package started after 4 seconds versus 723 seconds in run 173. Ordinary CI ran concurrently with 174. Elapsed time from run creation to the final run update was 47m30s versus 39m31s. Neither the job mix nor the available machines were controlled.",
+  "evidence": {
+    "macos-app-resource-comparison-x86_64": {
+      "id": 16166447405,
+      "digest": "sha256:a67f0282dfea4cea30de86f092ad87c8890c24fba8a41369d1d5e5f1d4a5a402"
+    },
+    "macos-migration-installation-x86_64": {
+      "id": 16166210315,
+      "digest": "sha256:eb2911c18a612a1a1c4aeb7425a39cf9f121099498e70b66fb57ab92ed4ecc99"
+    },
+    "macos-settings-window-comparison": {
+      "id": 16166165834,
+      "digest": "sha256:8fbd905b7cb246380be31075af11444a50501718115b762a58f7fd54ea0b043e"
+    },
+    "macos-app-resource-comparison": {
+      "id": 16165168222,
+      "digest": "sha256:6b9939aa7f07c613a2f7fe138933f89fe0096082d786653b614be3e5484107d0"
+    },
+    "arm64-menu-opposite-order-1": {
+      "id": 16164952699,
+      "digest": "sha256:48262b09f6b6604185b0288b9378d4135d6f97dfc27b2997130f365dba1c2231"
+    },
+    "macos-15-intel-desktop-comparison": {
+      "id": 16164787380,
+      "digest": "sha256:15ba557ff3e3a8557c749e0310ce55f88d068edcf2d6625e770fbca4b1f8bc39"
+    },
+    "macos-settings-window-comparison-x86_64": {
+      "id": 16164727280,
+      "digest": "sha256:11c556831c5da130e4139bdb1fec2039212cec5cf37dc0e63421e8d733402aea"
+    },
+    "windows-arm64-tray-menu": {
+      "id": 16164636348,
+      "digest": "sha256:09512666fefdbb1d288eb93558efc216b3b54a9e8483e65bdeecb2af733af718"
+    },
+    "iphone-provider-search-comparison": {
+      "id": 16164388590,
+      "digest": "sha256:683497bedaa52b94fcfcd4dcdceb39888dcc269970efd0f13bcf03f37ae0f249"
+    },
+    "windows-x64-tray-menu": {
+      "id": 16164325699,
+      "digest": "sha256:d7e5fa2c4f746b4d5b58d7106e719b8c09e0c57fda69b5713d43b119fb52bcbc"
+    },
+    "ios-migration-tests": {
+      "id": 16163208230,
+      "digest": "sha256:430b383a366a0533b54f9b0fdb94d6652403bb76a78bace54b1acaff0702d281"
+    }
+  },
+  "settings": {
+    "macos-settings-window-comparison": {
+      "capturedPairs": 24,
+      "strictMatches": 24,
+      "informationCaptures": {
+        "candidate": 4,
+        "reference": 4
+      },
+      "changedPairs": []
+    },
+    "macos-settings-window-comparison-x86_64": {
+      "capturedPairs": 20,
+      "strictMatches": 20,
+      "informationCaptures": {
+        "candidate": 4,
+        "reference": 0
+      },
+      "changedPairs": []
+    },
+    "macos-15-intel-desktop-comparison": {
+      "capturedPairs": 24,
+      "strictMatches": 18,
+      "informationCaptures": {
+        "candidate": 4,
+        "reference": 4
+      },
+      "changedPairs": [
+        {
+          "appearanceRequested": "Dark",
+          "pane": "compact-providers",
+          "between": {
+            "changedPixels": 2,
+            "bounds": [
+              16,
+              136,
+              35,
+              136
+            ]
+          },
+          "axEqual": true
+        },
+        {
+          "appearanceRequested": "Light",
+          "pane": "compact-general",
+          "between": {
+            "changedPixels": 1,
+            "bounds": [
+              35,
+              69,
+              35,
+              69
+            ]
+          },
+          "axEqual": true
+        },
+        {
+          "appearanceRequested": "Light",
+          "pane": "compact-providers",
+          "between": {
+            "changedPixels": 1,
+            "bounds": [
+              16,
+              136,
+              16,
+              136
+            ]
+          },
+          "axEqual": true
+        },
+        {
+          "appearanceRequested": "Light",
+          "pane": "normal-general",
+          "between": {
+            "changedPixels": 1,
+            "bounds": [
+              35,
+              69,
+              35,
+              69
+            ]
+          },
+          "axEqual": true
+        },
+        {
+          "appearanceRequested": "Light",
+          "pane": "normal-information",
+          "between": {
+            "changedPixels": 1,
+            "bounds": [
+              35,
+              239,
+              35,
+              239
+            ]
+          },
+          "axEqual": true
+        },
+        {
+          "appearanceRequested": "Light",
+          "pane": "normal-providers",
+          "between": {
+            "changedPixels": 1,
+            "bounds": [
+              16,
+              136,
+              16,
+              136
+            ]
+          },
+          "axEqual": true
+        }
+      ]
+    }
+  },
+  "icon": {
+    "implementation": "The first Settings presentation primes the named application icon off the main thread. Information uses the native mark while waiting and the NSApplication image after loading. The native UI owns this operation. A failed lookup can retry on a later visit.",
+    "hosted": "On Intel macOS 26 all four candidate Information frames and repeats were captured. The candidate showed the fallback in the standard Light capture. In both Light and Dark, selecting Information on the release at the normal size timed out after 30 seconds. The subsequent resize to 860 × 620 failed before compact selection in both sessions. All four reference captures are missing, so parity is unverified.",
+    "local": "The five offscreen XCTest cases passed on both revisions. Rendering panes directly matched 154 of 156 images. The two cold Information captures showed the product mark in place of the unbundled test host folder icon. After rendering Settings offscreen and allowing the main run loop one second, 154 of 154 paired window and pane captures matched. The isolated bundled header still failed 2 of 16 strict checks at 1x. Both variants also appeared in stock controls.",
+    "injectedDelay": "One worker handled 160 requests during the delayed icon service. The synthetic view rendered before the service returned. Separate failures in the named lookup and final application getter recovered on the next visit."
+  },
+  "resources": {
+    "macos-app-resource-comparison": {
+      "artifact": 16165168222,
+      "host": "macOS-26.7.2-arm64-arm-64bit-Mach-O",
+      "reference": {
+        "cpuPercent": 1.8832609743564415,
+        "footprintMiB": 19.61151123046875,
+        "energy": 0,
+        "fresh_profile": {
+          "ms": 432.0119170000112,
+          "cpu_ms": 384.30995833,
+          "runnable_ms": 519.966,
+          "pageins": 67,
+          "system_cpu_ms": 80.08991667,
+          "user_cpu_ms": 304.22004167
+        },
+        "reopened_profile": {
+          "ms": 399.92904199999657,
+          "cpu_ms": 344.489625,
+          "runnable_ms": 524.15608333,
+          "pageins": 69,
+          "system_cpu_ms": 79.87329167,
+          "user_cpu_ms": 270.15166667
+        }
+      },
+      "candidate": {
+        "cpuPercent": 0.39357627309998755,
+        "footprintMiB": 18.64276123046875,
+        "energy": 0,
+        "fresh_profile": {
+          "ms": 430.9540410000068,
+          "cpu_ms": 354.56666667,
+          "runnable_ms": 493.92554167,
+          "pageins": 78,
+          "system_cpu_ms": 81.60354167,
+          "user_cpu_ms": 277.50858333
+        },
+        "reopened_profile": {
+          "ms": 407.2409580000027,
+          "cpu_ms": 353.655625,
+          "runnable_ms": 526.11454167,
+          "pageins": 72,
+          "system_cpu_ms": 73.155375,
+          "user_cpu_ms": 287.159125
+        }
+      }
+    },
+    "macos-app-resource-comparison-x86_64": {
+      "artifact": 16166447405,
+      "host": "macOS-26.6.1-x86_64-i386-64bit-Mach-O",
+      "reference": {
+        "cpuPercent": 1.2738812717102839,
+        "footprintMiB": 13.15625,
+        "energy": 0,
+        "fresh_profile": {
+          "ms": 1232.1519480000234,
+          "cpu_ms": 644.180653,
+          "runnable_ms": 1267.784845,
+          "pageins": 182,
+          "system_cpu_ms": 209.190644,
+          "user_cpu_ms": 463.631765
+        },
+        "reopened_profile": {
+          "ms": 755.4594810000026,
+          "cpu_ms": 602.510305,
+          "runnable_ms": 792.972727,
+          "pageins": 182,
+          "system_cpu_ms": 165.402642,
+          "user_cpu_ms": 441.220858
+        }
+      },
+      "candidate": {
+        "cpuPercent": 0.3134145163456852,
+        "footprintMiB": 12.3671875,
+        "energy": 0,
+        "fresh_profile": {
+          "ms": 586.3840839999739,
+          "cpu_ms": 496.365277,
+          "runnable_ms": 647.19124,
+          "pageins": 196,
+          "system_cpu_ms": 133.603026,
+          "user_cpu_ms": 364.585365
+        },
+        "reopened_profile": {
+          "ms": 636.4654479999672,
+          "cpu_ms": 501.64539,
+          "runnable_ms": 711.679225,
+          "pageins": 196,
+          "system_cpu_ms": 137.331245,
+          "user_cpu_ms": 364.314145
+        }
+      }
+    }
+  },
+  "resourceScope": "Main process on hosted AC power. Three pairs with 45 seconds of warmup and 90 seconds of idle observation, five fresh and reopened pairs. CPU and footprint are medians. Startup fields are separate medians at first observed visibility. Runnable time includes execution across threads. No control of host load or filesystem caches. Energy counters read zero and provide no device battery comparison.",
+  "localObserver": {
+    "test": "One native helper blocked on input. A translated observer used its own clock scale for native kernel ticks. The corrected observer reads the host timer frequency once under Rosetta. Existing hosted Intel jobs require a native runner.",
+    "cpuMs": {
+      "source-arm64": 201.44904167,
+      "source-x86_64": 4.834777,
+      "proposal-arm64": 201.44904167,
+      "proposal-x86_64": 201.44904167
+    },
+    "independent": "Twelve barriers across native and translated child processes matched between the two corrected observer architectures for total CPU, user CPU, system CPU, cumulative runnable time and page-ins."
+  },
+  "windowsTray": {
+    "x64": {
+      "artifact": 16164325699,
+      "public": {
+        "total": 5,
+        "registered": 5,
+        "hidden": 5,
+        "visible": 5,
+        "foreground": {
+          "dotnet": 5
+        }
+      },
+      "rust": {
+        "total": 5,
+        "registered": 5,
+        "hidden": 5,
+        "visible": 5,
+        "foreground": {
+          "dotnet": 5
+        }
+      }
+    },
+    "arm64": {
+      "artifact": 16164636348,
+      "public": {
+        "total": 5,
+        "registered": 0,
+        "hidden": 0,
+        "visible": 0,
+        "foreground": {
+          "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App": 5
+        }
+      },
+      "rust": {
+        "total": 5,
+        "registered": 0,
+        "hidden": 0,
+        "visible": 0,
+        "foreground": {
+          "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App": 5
+        }
+      }
+    }
+  },
+  "recovery": "Intel macOS 26 observed the candidate recovery buttons. The release blocked inside NSAlert while looking up the icon. Both regular and veto callback cases recorded results. The reference alert failure remains blocking.",
+  "menu": "The ARM status popup differed by four pixels on replay. All four positions matched across opposite-order runs. Individual and repeated frame checks failed.",
+  "iPhone": {
+    "passed": 72,
+    "failed": 1,
+    "failedCase": "MobileUITests/testRestoredDuplicateIDsKeepBothNamedMenusAndPreventAnAmbiguousDisconnect()",
+    "error": "Failed to not hittable: Button, {{326.0, 336.7}, {44.0, 44.0}}, label: 'Options for Work PC'",
+    "observation": "The recording and accessibility tree still show Disconnect Personal Mac after the outside tap. The Work PC button exists behind the menu. The result also contains UIKit reparenting warnings. Causation is unverified.",
+    "providerFramesExact": false,
+    "differentPixels": {
+      "settled-provider-list": {
+        "1-previous vs 2-candidate": 53332,
+        "1-previous vs 3-candidate": 53327,
+        "1-previous vs 4-previous": 53316,
+        "1-previous vs 5-published": 55375,
+        "2-candidate vs 3-candidate": 55,
+        "2-candidate vs 4-previous": 46,
+        "2-candidate vs 5-published": 2234,
+        "3-candidate vs 4-previous": 33,
+        "3-candidate vs 5-published": 2184,
+        "4-previous vs 5-published": 2205
+      },
+      "settled-provider-match": {
+        "1-previous vs 2-candidate": 394,
+        "1-previous vs 3-candidate": 394,
+        "1-previous vs 4-previous": 394,
+        "1-previous vs 5-published": 394,
+        "2-candidate vs 3-candidate": 0,
+        "2-candidate vs 4-previous": 0,
+        "2-candidate vs 5-published": 0,
+        "3-candidate vs 4-previous": 0,
+        "3-candidate vs 5-published": 0,
+        "4-previous vs 5-published": 0
+      },
+      "settled-no-provider": {
+        "1-previous vs 2-candidate": 394,
+        "1-previous vs 3-candidate": 394,
+        "1-previous vs 4-previous": 394,
+        "1-previous vs 5-published": 394,
+        "2-candidate vs 3-candidate": 0,
+        "2-candidate vs 4-previous": 394,
+        "2-candidate vs 5-published": 0,
+        "3-candidate vs 4-previous": 394,
+        "3-candidate vs 5-published": 0,
+        "4-previous vs 5-published": 394
+      },
+      "before-provider-selection-screen": {
+        "1-previous vs 2-candidate": 0,
+        "1-previous vs 3-candidate": 0,
+        "1-previous vs 4-previous": 0,
+        "1-previous vs 5-published": 0,
+        "2-candidate vs 3-candidate": 0,
+        "2-candidate vs 4-previous": 0,
+        "2-candidate vs 5-published": 0,
+        "3-candidate vs 4-previous": 0,
+        "3-candidate vs 5-published": 0,
+        "4-previous vs 5-published": 0
+      }
+    }
+  },
+  "controller": {
+    "icon": "INCONCLUSIVE",
+    "observer": "INCONCLUSIVE",
+    "scheduling": "REJECT",
+    "scope": "The generic controller flagged the changed workflow as a frozen verification input. Independent workflow review compared all 33 expanded jobs. No manual attestation was imported."
+  }
+}
