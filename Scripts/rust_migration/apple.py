@@ -217,13 +217,12 @@ def compare_usage(work, archive, parallel=False):
         # These fixture drivers use private temporary directories and do not share
         # a window, preferences, or a timed performance comparison. All new
         # drivers remain serial until their process and filesystem use is checked.
-        # The three viewport models spend several minutes on numeric paging.
-        # Start them first so their private work overlaps the shorter fixtures.
         independent = (
             "notch-viewport", "pricing-contract", "cost-display", "claude-parser-contract", "line-breaks-contract",
             "quota-window", "threshold-contract", "analytics-calendar", "log-timestamp",
             "copilot-quota", "ollama-quota", "activity-fields", "provider-order", "provider-refresh-order",
             "analytics-chart-contract", "settings-session-rank", "activity-distribution", "app-server-response",
+            "opencode-activity-contract", "transcript-contract", "turn-activity", "ollama-local", "desktop-mobile-order",
         )
     run_fixtures(suites, compare, independent)
 
