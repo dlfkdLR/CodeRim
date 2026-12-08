@@ -169,14 +169,22 @@ final class MobileUITests: XCTestCase {
         app.navigationBars.buttons["Settings"].tap()
         for name in ["Personal Mac", "Work PC"] {
             let options = app.buttons.matching(NSPredicate(format: "label == %@", "Options for " + name)).firstMatch
-            XCTAssertTrue(options.waitForExistence(timeout: 10))
+            guard options.waitForExistence(timeout: 10), options.isHittable else {
+                return XCTFail("Cannot open options for \(name)")
+            }
             options.tap()
             let action = app.buttons["Disconnect " + name]
-            XCTAssertTrue(action.waitForExistence(timeout: 5))
+            guard action.waitForExistence(timeout: 5), action.isHittable else {
+                return XCTFail("Missing or blocked disconnect action for \(name)")
+            }
             if name == "Personal Mac" {
-                // Dismiss the menu by tapping outside it. Compact popovers may
-                // omit the Cancel button from the accessibility hierarchy.
-                app.coordinate(withNormalizedOffset: CGVector(dx: 0.18, dy: 0.85)).tap()
+                // Anchor the outside tap to the open menu. The list beneath it can
+                // expose both buttons to accessibility while still blocking touches.
+                let top = action.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0))
+                top.withOffset(CGVector(dx: 0, dy: -44)).tap()
+                guard action.waitForNonExistence(timeout: 5) else {
+                    return XCTFail("Personal Mac menu stayed open")
+                }
             } else {
                 action.tap()
                 app.buttons["Disconnect"].tap()
