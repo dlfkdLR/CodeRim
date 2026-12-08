@@ -14,6 +14,36 @@ final class FullAuditViewportTests: XCTestCase {
         var hardwareNotch: HardwareNotch?
     }
 
+    func testVisibleCapacityTracksEachGeometryInputOnTheSameModel() {
+        let model = NotchViewModel()
+        model.edge = .top
+        model.screenSize = CGSize(width: 1280, height: 1280)
+        model.snapshots = (0..<70).map { fixture(id: "provider-\($0)") }
+
+        // v2.1.41 capacities. The square screen keeps the available length fixed when switching edges.
+        XCTAssertEqual(model.visibleCapacity, 12)
+        model.screenSize.width = 720
+        XCTAssertEqual(model.visibleCapacity, 4)
+        model.screenSize.width = 1280
+        XCTAssertEqual(model.visibleCapacity, 12)
+        model.edge = .left
+        XCTAssertEqual(model.visibleCapacity, 9)
+        model.edge = .top
+        XCTAssertEqual(model.visibleCapacity, 12)
+        model.sizeScale = 1.25
+        XCTAssertEqual(model.visibleCapacity, 9)
+        model.sizeScale = 1
+        XCTAssertEqual(model.visibleCapacity, 12)
+        model.hardwareNotch = HardwareNotch(width: 220, height: 32)
+        XCTAssertEqual(model.visibleCapacity, 13)
+        model.hardwareNotch = HardwareNotch(width: 1100, height: 32)
+        XCTAssertEqual(model.visibleCapacity, 1)
+        model.hardwareNotch = nil
+        XCTAssertEqual(model.visibleCapacity, 12)
+        model.snapshots.removeLast(68)
+        XCTAssertEqual(model.visibleCapacity, 2)
+    }
+
     func testAllProvidersRemainReachableOnEveryEdgeAndScale() {
         for size in [CGSize(width: 1280, height: 720), CGSize(width: 1440, height: 900)] {
             for edge in NotchEdge.allCases {

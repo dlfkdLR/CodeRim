@@ -15,7 +15,6 @@ final class NotchViewModel: ObservableObject {
     @Published private(set) var pageStart = 0
     var onPageChange: (() -> Void)?
 
-    #if CODERIM_RUST_ACCOUNTING
     private struct CapacityKey: Equatable {
         let count: Int
         let edge: NotchEdge
@@ -24,41 +23,43 @@ final class NotchViewModel: ObservableObject {
         let hardware: HardwareNotch?
     }
     private var cachedCapacity: (key: CapacityKey, count: Int)?
-    #endif
 
     /// Keep the full provider list; only its screen-sized viewport is paged.
     var visibleCapacity: Int {
+        let edge = self.edge
         let along = edge.isVertical ? screenSize.height : screenSize.width
         guard along > 0 else { return max(1, snapshots.count) }
-        #if CODERIM_RUST_ACCOUNTING
         let key = CapacityKey(count: snapshots.count, edge: edge, along: along, scale: sizeScale, hardware: hardwareNotch)
         if let cachedCapacity, cachedCapacity.key == key { return cachedCapacity.count }
-        #endif
+        let capacity = computeCapacity(for: key)
+        cachedCapacity = (key, capacity)
+        return capacity
+    }
+
+    private func computeCapacity(for key: CapacityKey) -> Int {
+        let edge = key.edge
         let reserve = edge.isVertical ? CGFloat(200) + 2 * NotchLayout.cardCorner
             : NotchLayout.cardWidth + 2 * NotchLayout.cardCorner
         #if CODERIM_RUST_ACCOUNTING
-        if let available = UInt32(exactly: snapshots.count) {
+        if let available = UInt32(exactly: key.count) {
             let corner = drawnCornerRadius
             let viewport = cr_notch_viewport(
-                along: along, scale: sizeScale, pad_start: NotchLayout.padStart(for: edge),
+                along: key.along, scale: key.scale, pad_start: NotchLayout.padStart(for: edge),
                 pad_end: NotchLayout.padEnd(for: edge), cell: NotchLayout.cellAlong(for: edge),
                 spacing: NotchLayout.cellSpacing, flare: flare, reserve: max(reserve,
-                    2 * NotchLayout.slack(for: edge, maxCardHeight: 0, notchScale: sizeScale)),
-                wanted: hardwareNotch.map { $0.width + 2 * NotchLayout.cornerRadius } ?? 0,
+                    2 * NotchLayout.slack(for: edge, maxCardHeight: 0, notchScale: key.scale)),
+                wanted: key.hardware.map { $0.width + 2 * NotchLayout.cornerRadius } ?? 0,
                 corner: corner, corner_offset: NotchLayout.orbCornerOffset(corner: corner),
                 control_spacing: controlSpacing, control_radius: NotchLayout.controlDiameter / 2,
-                joined: hardwareNotch == nil ? 0 : 1)
+                joined: key.hardware == nil ? 0 : 1)
             let capacity = Int(cr_notch_visible_capacity(viewport, available))
-            if capacity > 0 {
-                cachedCapacity = (key, capacity)
-                return capacity
-            }
+            if capacity > 0 { return capacity }
         }
         #endif
-        for count in stride(from: max(1, snapshots.count), through: 1, by: -1) {
-            let slack = max(reserve, 2 * NotchLayout.slack(for: edge, maxCardHeight: 0, notchScale: sizeScale),
-                            2 * controlExtent(cellCount: count) * sizeScale)
-            if shapeLength(cellCount: count) * sizeScale + slack <= along { return count }
+        for count in stride(from: max(1, key.count), through: 1, by: -1) {
+            let slack = max(reserve, 2 * NotchLayout.slack(for: edge, maxCardHeight: 0, notchScale: key.scale),
+                            2 * controlExtent(cellCount: count) * key.scale)
+            if shapeLength(cellCount: count) * key.scale + slack <= key.along { return count }
         }
         return 1
     }
