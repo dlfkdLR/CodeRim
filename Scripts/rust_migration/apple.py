@@ -268,8 +268,11 @@ def compare_storage(work, archive, parallel=False):
     # optional timing modes are disabled here. Lock, watcher and deadline checks
     # run after the workers finish.
     independent = (
-        "storage-identity-contract", "macos-session-groups", "import-selection",
-        "session-completion", "source-fingerprint",
+        # Start the three-version snapshot comparison alongside the legacy schema
+        # driver. Only the former builds the shared usage module on a cold run.
+        "snapshot-quality", "sqlite-legacy-ids", "storage-identity-contract", "macos-session-groups",
+        "import-selection", "session-completion", "source-fingerprint", "analytics-catalog-join",
+        "sqlite-checkpoint", "statistics-bounds",
     ) if parallel else ()
     run_fixtures(suites, compare, independent)
 
