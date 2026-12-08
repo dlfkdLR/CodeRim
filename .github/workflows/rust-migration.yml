@@ -418,6 +418,10 @@ jobs:
           if-no-files-found: error
 
   mobile-relay-and-device:
+    # Leave five Macs eligible at dispatch, including the universal build that
+    # unblocks the desktop jobs. A failed path check must not skip device tests.
+    needs: apple-ui-changes
+    if: ${{ !cancelled() }}
     runs-on: macos-26
     timeout-minutes: 50
     steps:
@@ -471,6 +475,10 @@ jobs:
       - run: cargo test --locked --workspace --release
 
   macos:
+    # Queue all four fixture jobs together after the short Linux path check.
+    # They never wait on the package, nor depend on which paths changed.
+    needs: apple-ui-changes
+    if: ${{ !cancelled() }}
     strategy:
       fail-fast: false
       matrix:
