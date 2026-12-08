@@ -1,0 +1,168 @@
+{
+  "release": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "prior": "a1bbc7bb5c88f5e65f2d36c358433fe234459bfc",
+  "candidate": "eaf7135e68b655530386edafb543d31c6f011df9",
+  "decision": "Swift keeps one count for the last geometry. Only the Rust build calls the bridge on a miss. Both builds reuse the count when page, content or provider order change without changing the geometry. The Rust calculation remains useful on resize, especially on large lists.",
+  "method": {
+    "host": "Apple Silicon. x86_64 ran under Rosetta. The controller launched the measurement with nice -n 12.",
+    "fixture": "Scripts/rust_migration/notch-viewport/main.swift",
+    "compiler": "swiftc -swift-version 6 -O -whole-module-optimization -warnings-as-errors with a macOS 14.0 deployment target",
+    "variants": "The release uses v2.1.41 Swift sources. All variants use the same fixture. The prior and new linked variants use the same Rust archive per slice. The two Swift controls link no Rust archive.",
+    "timing": "Each of eight rounds rotated four variants, reversing the order for the last four rounds. Each process summed the capacity, range text length and provider ID length for 400 iterations. Resize changes the available width each time. Timings are median elapsed nanoseconds per iteration. The initial lookup in each process is cold.",
+    "resources": "One separate comparison process per variant and slice. The Python driver measured elapsed time with a monotonic clock and summed child user and system CPU seconds. Both include /usr/bin/time -l overhead. Peak RSS and executable bytes describe only the test process and its binary. Timing includes background contention. No installed package, whole-app frame rate, power or physical Intel conclusions."
+  },
+  "observationsPerVariant": 3962,
+  "rowsSHA256": "2a6d8625b4b682f9231dee377ffde242f079ae648dc569baa4fb0b8dfbf6a7a9",
+  "focusedAppTests": {
+    "prior": 3,
+    "candidate": 4,
+    "failures": 0,
+    "added": "FullAuditViewportTests.testVisibleCapacityTracksEachGeometryInputOnTheSameModel"
+  },
+  "slices": {
+    "arm64": {
+      "medianNanoseconds": {
+        "5-stationary": {
+          "prior-swift": 31615.05,
+          "new-swift": 8636.51,
+          "prior-rust": 9754.53,
+          "new-rust": 8810.63
+        },
+        "5-resize": {
+          "prior-swift": 32148.7,
+          "new-swift": 15631.93,
+          "prior-rust": 15318.07,
+          "new-rust": 10956.09
+        },
+        "70-stationary": {
+          "prior-swift": 1153454.01,
+          "new-swift": 10571.56,
+          "prior-rust": 10290.99,
+          "new-rust": 8699.38
+        },
+        "70-resize": {
+          "prior-swift": 1177557.66,
+          "new-swift": 328111.77,
+          "prior-rust": 15583.12,
+          "new-rust": 10911.09
+        },
+        "350-stationary": {
+          "prior-swift": 6541551.77,
+          "new-swift": 14451.51,
+          "prior-rust": 9542.71,
+          "new-rust": 8732.29
+        },
+        "350-resize": {
+          "prior-swift": 6411941.15,
+          "new-swift": 1775280.99,
+          "prior-rust": 14881.61,
+          "new-rust": 10182.71
+        }
+      },
+      "modelCheck": {
+        "prior-swift": {
+          "cpuSeconds": 48.5677,
+          "wallSeconds": 49.0928,
+          "peakRSSBytes": 14139392,
+          "executableBytes": 112632
+        },
+        "new-swift": {
+          "cpuSeconds": 0.4125,
+          "wallSeconds": 0.816,
+          "peakRSSBytes": 14155776,
+          "executableBytes": 114248
+        },
+        "prior-rust": {
+          "cpuSeconds": 0.1892,
+          "wallSeconds": 0.6578,
+          "peakRSSBytes": 14139392,
+          "executableBytes": 3864824
+        },
+        "new-rust": {
+          "cpuSeconds": 0.1623,
+          "wallSeconds": 0.6326,
+          "peakRSSBytes": 14221312,
+          "executableBytes": 3864824
+        },
+        "release": {
+          "cpuSeconds": 49.2435,
+          "wallSeconds": 49.8476,
+          "peakRSSBytes": 13811712,
+          "executableBytes": 112728
+        }
+      }
+    },
+    "x86_64": {
+      "medianNanoseconds": {
+        "5-stationary": {
+          "prior-swift": 41262.34,
+          "new-swift": 11457.66,
+          "prior-rust": 12838.96,
+          "new-rust": 11695.47
+        },
+        "5-resize": {
+          "prior-swift": 41153.33,
+          "new-swift": 21562.92,
+          "prior-rust": 19991.98,
+          "new-rust": 14338.96
+        },
+        "70-stationary": {
+          "prior-swift": 1708355.36,
+          "new-swift": 12951.82,
+          "prior-rust": 13395.36,
+          "new-rust": 12182.92
+        },
+        "70-resize": {
+          "prior-swift": 1740051.51,
+          "new-swift": 496637.03,
+          "prior-rust": 20820.21,
+          "new-rust": 14832.5
+        },
+        "350-stationary": {
+          "prior-swift": 10011576.56,
+          "new-swift": 18816.72,
+          "prior-rust": 13125.1,
+          "new-rust": 11920.89
+        },
+        "350-resize": {
+          "prior-swift": 9953682.76,
+          "new-swift": 2790363.75,
+          "prior-rust": 20572.29,
+          "new-rust": 14496.04
+        }
+      },
+      "modelCheck": {
+        "prior-swift": {
+          "cpuSeconds": 73.582,
+          "wallSeconds": 74.8151,
+          "peakRSSBytes": 5533696,
+          "executableBytes": 78888
+        },
+        "new-swift": {
+          "cpuSeconds": 0.6511,
+          "wallSeconds": 1.274,
+          "peakRSSBytes": 5500928,
+          "executableBytes": 80504
+        },
+        "prior-rust": {
+          "cpuSeconds": 0.2964,
+          "wallSeconds": 1.1727,
+          "peakRSSBytes": 5611520,
+          "executableBytes": 3842096
+        },
+        "new-rust": {
+          "cpuSeconds": 0.2472,
+          "wallSeconds": 1.107,
+          "peakRSSBytes": 5599232,
+          "executableBytes": 3838000
+        },
+        "release": {
+          "cpuSeconds": 74.0895,
+          "wallSeconds": 74.7588,
+          "peakRSSBytes": 5619712,
+          "executableBytes": 78984
+        }
+      }
+    }
+  }
+}
