@@ -20,7 +20,18 @@ final class ProviderSearchMeasurement: XCTestCase {
       attachment.lifetime = .keepAlways
       add(attachment)
     }
+    // Require the same usable, unfiltered list in both journeys before taking a frame.
+    let problem = initialSelectionProblem(codex: app.buttons["show-provider-codex"],
+                                          claude: app.buttons["show-provider-claude"])
     capture("settled-provider-list")
+    if let problem {
+      let tree = XCTAttachment(string: app.debugDescription)
+      tree.name = "provider-search-unavailable-tree"
+      tree.lifetime = .keepAlways
+      add(tree)
+      XCTFail(problem)
+      return
+    }
     let field = app.searchFields.firstMatch
     field.tap()
     let opts = XCTMeasureOptions()
@@ -66,14 +77,6 @@ final class ProviderSearchMeasurement: XCTestCase {
     showing.tap()
     let codex = app.buttons["show-provider-codex"]
     let claude = app.buttons["show-provider-claude"]
-    XCTAssertTrue(codex.waitForExistence(timeout: 5))
-    XCTAssertEqual(codex.label, "Codex")
-    XCTAssertTrue(codex.isEnabled)
-    XCTAssertTrue(codex.isSelected)
-    XCTAssertFalse(claude.isSelected)
-    let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-      claude.exists && claude.isEnabled && claude.isHittable
-    }, object: nil)
     func attachState(_ name: String) {
       let tree = XCTAttachment(string: app.debugDescription)
       tree.name = name + "-tree"
@@ -84,9 +87,9 @@ final class ProviderSearchMeasurement: XCTestCase {
       screen.lifetime = .keepAlways
       add(screen)
     }
-    guard XCTWaiter.wait(for: [ready], timeout: 5) == .completed else {
+    if let problem = initialSelectionProblem(codex: codex, claude: claude) {
       attachState("provider-target-unavailable")
-      XCTFail("Claude did not become an enabled, hittable provider")
+      XCTFail(problem)
       return
     }
     attachState("before-provider-selection")
@@ -104,5 +107,22 @@ final class ProviderSearchMeasurement: XCTestCase {
     attachment.name = "accessible-provider-selection"
     attachment.lifetime = .keepAlways
     add(attachment)
+  }
+
+  @MainActor private func initialSelectionProblem(codex: XCUIElement, claude: XCUIElement) -> String? {
+    guard codex.waitForExistence(timeout: 5) else { return "Missing Codex row" }
+    let label = codex.label
+    guard label == "Codex" else { return "Expected Codex, found \(label)" }
+    guard codex.isEnabled else { return "Codex is disabled" }
+    guard codex.isSelected else { return "Codex is not selected initially" }
+    guard claude.exists else { return "Missing Claude row" }
+    guard !claude.isSelected else { return "Claude is already selected" }
+    let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+      claude.exists && claude.isEnabled && claude.isHittable
+    }, object: nil)
+    guard XCTWaiter.wait(for: [ready], timeout: 5) == .completed else {
+      return "Claude did not become an enabled, hittable provider"
+    }
+    return nil
   }
 }
