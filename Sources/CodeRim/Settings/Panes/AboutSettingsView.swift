@@ -1,6 +1,36 @@
 import SwiftUI
 
+@MainActor
+private final class AboutApplicationIcon: ObservableObject {
+    static let shared = AboutApplicationIcon()
+    @Published private(set) var image: NSImage?
+
+    private var isLoading = false
+
+    func loadIfNeeded() {
+        guard image == nil, !isLoading else { return }
+        isLoading = true
+        // The first named lookup can wait for IconServices. Prime AppKit's cache
+        // off the main thread, then let NSApplication supply its display image.
+        DispatchQueue.global(qos: .userInitiated).async {
+            let available = NSImage(named: NSImage.applicationIconName) != nil
+            DispatchQueue.main.async {
+                if available, let icon = NSApp.applicationIconImage {
+                    self.image = icon
+                }
+                self.isLoading = false
+            }
+        }
+    }
+}
+
 struct AboutSettingsView: View {
+    @ObservedObject private var applicationIcon = AboutApplicationIcon.shared
+
+    static func prepareApplicationIcon() {
+        AboutApplicationIcon.shared.loadIfNeeded()
+    }
+
     private var version: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "Development"
     }
@@ -12,6 +42,7 @@ struct AboutSettingsView: View {
     var body: some View {
         SettingsForm {
             appHeader
+                .onAppear { applicationIcon.loadIfNeeded() }
 
             SettingsSection(title: "Application") {
                 SettingsValueRow(title: "Version", value: version)
@@ -51,7 +82,7 @@ struct AboutSettingsView: View {
     private var appHeader: some View {
         VStack(spacing: 8) {
             Group {
-                if let icon = NSApp.applicationIconImage {
+                if let icon = applicationIcon.image {
                     Image(nsImage: icon).resizable()
                 } else {
                     Image(nsImage: CodeRimMark.image(size: 64)).resizable()

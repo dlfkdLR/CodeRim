@@ -8,6 +8,7 @@ struct SettingsView: View {
 
     init(navigation: SettingsNavigation = SettingsNavigation()) {
         _navigation = StateObject(wrappedValue: navigation)
+        AboutSettingsView.prepareApplicationIcon()
     }
 
     var body: some View {
