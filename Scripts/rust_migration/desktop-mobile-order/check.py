@@ -13,6 +13,10 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 STABLE = "14c332b30fd35cd266b40a4f9384b4b065b63707"
+# Eleven session counts, 28 seeds and both title settings in main.swift.
+# Pin the complete v2.1.41 output as well as comparing each live publisher.
+EXPECTED_SNAPSHOTS = 11 * 28 * 2
+RELEASE_SHA256 = "083e26571bb128341a84548adbe43f24bb9dd2d738b98a45dad0d9f70e8adaa3"
 ENV = {**os.environ, "SWIFT_DETERMINISTIC_HASHING": "1"}
 
 
@@ -59,6 +63,10 @@ def main():
                     rows.append(hashlib.sha256(line).digest())
                 if proc.wait() != 0:
                     raise RuntimeError(f"{mode} publisher failed")
+            if len(rows) != EXPECTED_SNAPSHOTS:
+                raise RuntimeError(f"{mode} emitted {len(rows)} snapshots, expected {EXPECTED_SNAPSHOTS}")
+            if mode == "release" and digest.hexdigest() != RELEASE_SHA256:
+                raise RuntimeError(f"Unexpected v2.1.41 mobile snapshot output: {digest.hexdigest()}")
             fingerprints[mode] = rows
         for mode, rows in fingerprints.items():
             if rows != fingerprints["release"]:
