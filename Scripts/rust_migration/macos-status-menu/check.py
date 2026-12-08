@@ -129,7 +129,8 @@ def read_open_menu(stream, timeout=8):
 
 
 def capture(binary, path):
-    with subprocess.Popen([binary, "--open"], stdout=subprocess.PIPE) as process:
+    with subprocess.Popen([binary, "--open", "--close-after-capture"],
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE) as process:
         try:
             opened = read_open_menu(process.stdout)
             executable = binary.resolve(strict=True)
@@ -143,6 +144,8 @@ def capture(binary, path):
                 raise ValueError("Captured menu window did not belong to the launched process")
             subprocess.run(["/usr/sbin/screencapture", "-x", "-o", f"-l{window['id']}", path],
                            check=True, timeout=4)
+            # Only the recorder owns the write end. EOF lets the probe dismiss its menu.
+            process.stdin.close()
             if process.wait(timeout=6) != 0:
                 raise RuntimeError("The captured menu probe exited unsuccessfully")
             return {"pid": process.pid, "executable": str(executable),

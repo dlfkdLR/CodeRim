@@ -83,6 +83,15 @@ if CommandLine.arguments.contains("--bench") {
       if fromButton { menu.cancelTracking() }
     }
   }
+  if !fromButton && CommandLine.arguments.contains("--close-after-capture") {
+    // The capture pipe closes when the recorder finishes or exits. The timer still bounds the wait.
+    DispatchQueue.global().async {
+      guard FileHandle.standardInput.readData(ofLength: 1).isEmpty else { return }
+      RunLoop.main.perform(inModes: [.eventTracking]) {
+        MainActor.assumeIsolated { statusItem()?.menu?.cancelTracking() }
+      }
+    }
+  }
   let close = Timer(timeInterval: 4, repeats: false) { _ in
     MainActor.assumeIsolated { statusItem()?.menu?.cancelTracking() }
   }
