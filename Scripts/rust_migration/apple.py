@@ -223,6 +223,7 @@ def compare_usage(work, archive, parallel=False):
             "notch-viewport", "pricing-contract", "cost-display", "claude-parser-contract", "line-breaks-contract",
             "quota-window", "threshold-contract", "analytics-calendar", "log-timestamp",
             "copilot-quota", "ollama-quota", "activity-fields", "provider-order", "provider-refresh-order",
+            "analytics-chart-contract", "settings-session-rank", "activity-distribution", "app-server-response",
         )
     run_fixtures(suites, compare, independent)
 
