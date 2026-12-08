@@ -1,0 +1,195 @@
+{
+  "revision": "c88a90d88bf75afd2f5d36da7458f63e8d2d3c89",
+  "reference": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "decision": "Retain the current per-thread Rust cache of Swift-owned paths. None of the alternatives consistently improves path creation and offscreen rendering on both local slices. This decision applies to macOS. The iPhone uses the shared contours without this path cache.",
+  "methods": {
+    "prior": "Current macOS implementation. A Rust thread-local array owns up to 11 retained Swift path objects through synchronous ARC callbacks.",
+    "pthread": "A Swift array of 11 optional entries in Darwin thread-specific storage, with a retained cache owner released on thread exit.",
+    "foundation": "The same Swift array using Thread.current.threadDictionary.",
+    "coregraphics": "The pthread variant with Path(drawing.path().cgPath) on each miss.",
+    "common": "All four link the same two optimized Rust glyph modules. They project the shared contours identically. Every cache uses the bit patterns of minX, minY, width and height and keeps one entry per mark per thread.",
+    "build": "Apple Silicon, Xcode 27.2, macOS 14 deployment target, swiftc -O -whole-module-optimization and rustc -C opt-level=3. The translated slice runs under Rosetta. Headless processes run at reduced scheduling priority.",
+    "timing": "Eight orders per slice, rotating the four variants and reversing each rotation. Medians are nanoseconds per operation. CPU uses process user plus system time. Wall uses DispatchTime. Other work was running, so small timing differences are inconclusive.",
+    "path": "The shape returns a SwiftUI Path consumed by a non-inlined emptiness check. Each process measures 600000 fixed OpenAI marks, 600000 cycling through 12 drawable cases at one size, 120000 with size changes every 180 draws, then 16000 changing size each draw.",
+    "render": "After one warm-up image, each process renders 480 fixed-size and 480 changing-size light images cycling through the drawable cases. Includes construction of ProviderGlyphView and ImageRenderer, sRGB rasterization at 2x and SHA-256. External asset lookups use an empty catalog fixture.",
+    "bounds": "One additional process per variant and slice measured with /usr/bin/time -l. Peak RSS and footprint cover the test process. Both Rust modules remain linked in each executable. This does not measure installed package size, live animation, energy use or native Intel hardware.",
+    "comparison": "Compare each variant with the release on the same slice. Hash the UTF-8 rows joined with LF, excluding the final LF. Between slices, two image hashes differ in the release and every variant. Both show the third mark\u2019s system symbol at 46 points and 3x, in light and dark. All path rows agree across slices."
+  },
+  "comparisonsPerVariantPerSlice": {
+    "paths": 156,
+    "images": 312,
+    "pixels": 1562184
+  },
+  "slices": {
+    "arm64": {
+      "allVariantsMatchReleasedRowsSHA256": "3c9a5016915b8d8e1aa909c93f91f03e7777d2c64bb902ccc5008d1703908042",
+      "observations": {
+        "prior": {
+          "peakRSSBytes": 26673152,
+          "peakFootprintBytes": 7488136,
+          "cpuNs": {
+            "onlyFixed": 56.27,
+            "onlyCatalog": 56.12,
+            "onlyMixed": 276.93,
+            "onlyResize": 4286.56,
+            "liveFixed": 309583.33,
+            "liveResize": 334146.88
+          },
+          "wallNs": {
+            "onlyFixed": 57.19,
+            "onlyCatalog": 58.03,
+            "onlyMixed": 286.14,
+            "onlyResize": 4371.58,
+            "liveFixed": 317386.55,
+            "liveResize": 350100.69
+          }
+        },
+        "pthread": {
+          "peakRSSBytes": 26722304,
+          "peakFootprintBytes": 7553648,
+          "cpuNs": {
+            "onlyFixed": 75.27,
+            "onlyCatalog": 73.06,
+            "onlyMixed": 305.62,
+            "onlyResize": 4318.06,
+            "liveFixed": 331530.21,
+            "liveResize": 328754.17
+          },
+          "wallNs": {
+            "onlyFixed": 78.36,
+            "onlyCatalog": 74.59,
+            "onlyMixed": 314.29,
+            "onlyResize": 4406.51,
+            "liveFixed": 340537.41,
+            "liveResize": 338404.12
+          }
+        },
+        "foundation": {
+          "peakRSSBytes": 26738688,
+          "peakFootprintBytes": 7586440,
+          "cpuNs": {
+            "onlyFixed": 263.25,
+            "onlyCatalog": 262.23,
+            "onlyMixed": 520.68,
+            "onlyResize": 4667.56,
+            "liveFixed": 334098.96,
+            "liveResize": 312808.33
+          },
+          "wallNs": {
+            "onlyFixed": 279.31,
+            "onlyCatalog": 276.13,
+            "onlyMixed": 540.04,
+            "onlyResize": 4832.49,
+            "liveFixed": 344376.69,
+            "liveResize": 318925.22
+          }
+        },
+        "coregraphics": {
+          "peakRSSBytes": 26902528,
+          "peakFootprintBytes": 7766688,
+          "cpuNs": {
+            "onlyFixed": 54.43,
+            "onlyCatalog": 56.13,
+            "onlyMixed": 501.55,
+            "onlyResize": 8382.62,
+            "liveFixed": 326086.46,
+            "liveResize": 314708.33
+          },
+          "wallNs": {
+            "onlyFixed": 55.78,
+            "onlyCatalog": 57.49,
+            "onlyMixed": 511.2,
+            "onlyResize": 8726.99,
+            "liveFixed": 335139.11,
+            "liveResize": 323633.9
+          }
+        }
+      }
+    },
+    "x86_64": {
+      "allVariantsMatchReleasedRowsSHA256": "8dbedb92bbd2c7a057532c42f82170e4662d6905b347cf728eea97d11b0924dc",
+      "observations": {
+        "prior": {
+          "peakRSSBytes": 12546048,
+          "peakFootprintBytes": 8537456,
+          "cpuNs": {
+            "onlyFixed": 134.08,
+            "onlyCatalog": 141.47,
+            "onlyMixed": 499.25,
+            "onlyResize": 6272.84,
+            "liveFixed": 576628.12,
+            "liveResize": 583229.17
+          },
+          "wallNs": {
+            "onlyFixed": 136.1,
+            "onlyCatalog": 147.69,
+            "onlyMixed": 517.85,
+            "onlyResize": 6400.16,
+            "liveFixed": 585035.11,
+            "liveResize": 592451.61
+          }
+        },
+        "pthread": {
+          "peakRSSBytes": 12926976,
+          "peakFootprintBytes": 9078320,
+          "cpuNs": {
+            "onlyFixed": 146.31,
+            "onlyCatalog": 149.43,
+            "onlyMixed": 449.54,
+            "onlyResize": 5553.78,
+            "liveFixed": 584380.21,
+            "liveResize": 585761.46
+          },
+          "wallNs": {
+            "onlyFixed": 148.59,
+            "onlyCatalog": 152.66,
+            "onlyMixed": 456.33,
+            "onlyResize": 5659.46,
+            "liveFixed": 593764.93,
+            "liveResize": 594740.23
+          }
+        },
+        "foundation": {
+          "peakRSSBytes": 11939840,
+          "peakFootprintBytes": 9643616,
+          "cpuNs": {
+            "onlyFixed": 566.41,
+            "onlyCatalog": 563.01,
+            "onlyMixed": 891.86,
+            "onlyResize": 6847.56,
+            "liveFixed": 612630.21,
+            "liveResize": 631525.0
+          },
+          "wallNs": {
+            "onlyFixed": 578.7,
+            "onlyCatalog": 590.61,
+            "onlyMixed": 908.08,
+            "onlyResize": 7022.49,
+            "liveFixed": 643801.3,
+            "liveResize": 643581.21
+          }
+        },
+        "coregraphics": {
+          "peakRSSBytes": 12353536,
+          "peakFootprintBytes": 9639496,
+          "cpuNs": {
+            "onlyFixed": 135.36,
+            "onlyCatalog": 136.44,
+            "onlyMixed": 902.55,
+            "onlyResize": 13849.59,
+            "liveFixed": 625726.04,
+            "liveResize": 630259.38
+          },
+          "wallNs": {
+            "onlyFixed": 137.45,
+            "onlyCatalog": 138.93,
+            "onlyMixed": 918.19,
+            "onlyResize": 14088.95,
+            "liveFixed": 642595.23,
+            "liveResize": 640530.86
+          }
+        }
+      }
+    }
+  }
+}
