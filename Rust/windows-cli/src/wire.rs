@@ -310,11 +310,12 @@ fn write_double(out: &mut String, value: f64) -> Option<()> {
     if magnitude < 1e15 && value.fract() == 0.0 {
         return write!(out, "{value:.0}").ok();
     }
-    let shortest = serde_json::to_string(&value).ok()?;
     if (0.0001..1e15).contains(&magnitude) {
-        out.push_str(&shortest);
-        return Some(());
+        // Ordinary fractional amounts already use JSON's shortest representation.
+        // Write into the caller's buffer without allocating a String for each entry.
+        return write!(out, "{}", serde_json::Number::from_f64(value)?).ok();
     }
+    let shortest = serde_json::to_string(&value).ok()?;
 
     let unsigned = shortest.strip_prefix('-').unwrap_or(&shortest);
     let (mantissa, power) = match unsigned.split_once('e') {
@@ -384,4 +385,35 @@ fn quoted(out: &mut String, s: &str) {
     }
     out.push_str(&s[start..]);
     out.push('"');
+}
+
+#[cfg(test)]
+mod tests {
+    use super::write_double;
+
+    #[test]
+    fn amounts_keep_their_digits_and_round_trip_at_format_boundaries() {
+        for (value, digits) in [
+            (0.0, "0"),
+            (0.1, "0.1"),
+            (1e-4_f64.next_down(), "9.999999999999999E-05"),
+            (1e-4, "0.0001"),
+            (1e-4_f64.next_up(), "0.00010000000000000002"),
+            (1e15_f64.next_down(), "999999999999999.9"),
+            (1e15, "1000000000000000"),
+            (1e15_f64.next_up(), "1000000000000000.1"),
+            (1e17_f64.next_down(), "99999999999999980"),
+            (1e17, "1E+17"),
+            (2_f64.powi(-25), "2.9802322387695312E-08"),
+            (2_f64.powi(-958), "4.1045368012983762E-289"),
+        ] {
+            for signed in [value, -value] {
+                let mut out = String::from("amount=");
+                write_double(&mut out, signed).unwrap();
+                let sign = if signed.is_sign_negative() { "-" } else { "" };
+                assert_eq!(out, format!("amount={sign}{digits}"));
+                assert_eq!(out[7..].parse::<f64>().unwrap().to_bits(), signed.to_bits());
+            }
+        }
+    }
 }
