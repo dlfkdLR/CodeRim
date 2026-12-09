@@ -122,24 +122,3 @@ pub unsafe extern "C" fn cr_order_registered_providers(
     }
     1
 }
-
-/// # Safety
-/// For a nonempty list the caller lends count aligned, readable ranks for the call.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn cr_provider_update_slot(items: *const u16, count: u16, rank: u16) -> i32 {
-    if rank == u16::MAX || count > 4096 {
-        return -1;
-    }
-    if count == 0 {
-        return 0;
-    }
-    if items.is_null() {
-        return -1;
-    }
-    // SAFETY: item_count is nonzero, bounded and borrowed for this call.
-    let ranks = unsafe { std::slice::from_raw_parts(items, usize::from(count)) };
-    if ranks.last() == Some(&u16::MAX) || ranks.windows(2).any(|pair| pair[0] >= pair[1]) {
-        return -1;
-    }
-    ranks.partition_point(|&other| other < rank) as i32
-}

@@ -1,9 +1,6 @@
 import AppKit
 import Combine
 import os
-#if CODERIM_RUST_ACCOUNTING
-import CCodeRimAccounting
-#endif
 
 /// Fetches every provider on a timer and keeps the last good answer around, so
 /// a dropped network shows yesterday's number dimmed rather than a blank ring.
@@ -42,16 +39,16 @@ final class NotchUsageStore: ObservableObject {
     /// Share one provider order between notch snapshots and Settings summaries.
     @Published var order: [String] = [] {
         didSet {
-            guard order != oldValue else { return }
+            let preference = order
+            guard preference != oldValue else { return }
             // Reordered in place, not refetched. The user has just dragged a
             // row and the rings have to follow now; re-reading every credential
             // to answer a question about layout would spend Claude's
             // rate-limit budget on nothing.
-            snapshots = ProviderOrder.arrange(snapshots, by: orderedProviders.map(\.id), id: \.id)
+            snapshots = ProviderOrder.arrange(snapshots, by: registration(for: preference).keys, id: \.id)
         }
     }
 
-    #if CODERIM_RUST_ACCOUNTING
     private struct Registration {
         let source: [String]
         let preference: [String]
@@ -82,11 +79,18 @@ final class NotchUsageStore: ObservableObject {
         func updating(_ items: [ProviderSnapshot], with fresh: ProviderSnapshot?, for key: String) -> [ProviderSnapshot]? {
             guard let rank = ranks[key], items.count <= 4096 else { return nil }
             if let fresh, fresh.id != key { return nil }
-            let current = items.map { ranks[$0.id] ?? UInt16.max }
-            let slot = Int(cr_provider_update_slot(current, UInt16(current.count), rank))
-            guard slot >= 0 else { return nil }
+            // Validate the published order while finding the row. A later duplicate
+            // or unknown ID still requires a full reconciliation.
+            var previous: UInt16?
+            var slot = 0
+            for index in items.indices {
+                guard let current = ranks[items[index].id] else { return nil }
+                if let previous, current <= previous { return nil }
+                previous = current
+                if current < rank { slot += 1 }
+            }
             var updated = items
-            if slot < current.count, current[slot] == rank {
+            if slot < items.count, items[slot].id == key {
                 if let fresh { updated[slot] = fresh } else { updated.remove(at: slot) }
             } else if let fresh {
                 updated.insert(fresh, at: slot)
@@ -97,25 +101,22 @@ final class NotchUsageStore: ObservableObject {
 
     private var registrationCache: Registration?
 
-    private func registration() -> Registration {
-        if let cached = registrationCache, cached.preference == order,
+    private func registration(for preference: [String]) -> Registration {
+        if let cached = registrationCache, cached.preference == preference,
            providers.indices.allSatisfy({ providers[$0].id == cached.source[$0] }) {
             return cached
         }
-        let resolved = Registration(source: providers.map(\.id), preference: order)
+        let resolved = Registration(source: providers.map(\.id), preference: preference)
         registrationCache = resolved
         return resolved
     }
-    #endif
 
     /// `providers` in the user's order. Every read of `providers` that ends up
     /// on screen goes through this.
     private var orderedProviders: [any NotchProvider] {
-        #if CODERIM_RUST_ACCOUNTING
-        return registration().positions.map { providers[$0] }
-        #else
-        return ProviderOrder.arrange(providers, by: order, id: \.id)
-        #endif
+        let preference = order
+        guard !preference.isEmpty else { return providers }
+        return registration(for: preference).positions.map { providers[$0] }
     }
 
     /// Whether any provider is actively being used right now. Your usage cannot
@@ -391,22 +392,19 @@ final class NotchUsageStore: ObservableObject {
             fresh?.localTokenUsage = reading
             fresh?.todaysTokens = reading.total
         }
-        #if CODERIM_RUST_ACCOUNTING
+        let current = snapshots
         // Removing the only visible row leaves at most one result to publish.
-        if snapshots.isEmpty || (snapshots.count == 1 && snapshots[0].id == providerID) {
+        if current.isEmpty || (current.count == 1 && current[0].id == providerID) {
             snapshots = fresh.map { [$0] } ?? []
             return
         }
-        let registered = registration()
-        if let updated = registered.updating(snapshots, with: fresh, for: providerID) {
+        let registered = registration(for: order)
+        if let updated = registered.updating(current, with: fresh, for: providerID) {
             snapshots = updated
             return
         }
         let keys = registered.keys
-        #else
-        let keys = orderedProviders.map(\.id)
-        #endif
-        var updated = snapshots.filter { $0.id != providerID }
+        var updated = current.filter { $0.id != providerID }
         if let fresh { updated.append(fresh) }
         // Include registration order for providers missing from the saved order.
         // Publish once so a refresh never briefly removes or moves a visible ring.
