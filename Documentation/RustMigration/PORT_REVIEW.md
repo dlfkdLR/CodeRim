@@ -22,6 +22,8 @@ At `0e5e18cd`, the Windows CLI writes common fractional values directly into its
 
 At `a99e5187`, the Windows CLI stores validated cost entries together and supplies their field names during JSON export. Of the 204 registered Rust files, 202 retained the same Git blob. In a local Apple Silicon test with 10,000 entries, peak live heap fell from 9,726,963 to 6,366,963 bytes. Median process CPU fell from 6.55 to 5.87 ms. The small arm64 writer process used 64 KiB more peak resident memory. Both Mac test executables grew. Native Windows package size and execution remain open. [Cost history comparison and source inventory](verification/2026-12-09/windows-cli-history.json)
 
+At `d5b31aa1`, the Windows CLI streams providers under the same header and file limits. Only three of the 204 registered Rust files changed. In a 7.94 MB extended history, peak live heap fell from 38.4 to 10.7 MB and Apple Silicon median elapsed time fell from 58.74 to 50.23 ms. The canonical file used 0.29 ms more CPU. The Mac test binaries grew by 560 bytes on arm64 and 528 bytes on x86_64. Native Windows performance is open. [CLI measurements, source inventory and earlier hosted results](verification/2026-12-09/windows-cli-stream.json)
+
 ## Decisions by user operation
 
 | Operation | Implementation and evidence | Decision |

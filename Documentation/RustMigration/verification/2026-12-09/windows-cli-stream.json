@@ -1,0 +1,869 @@
+{
+  "sourceReconciliation": {
+    "previousRecord": "windows-cli-history.json",
+    "previousRevision": "a99e5187ff4ecef7664aa7336c3b64cabcc15ac8",
+    "reviewedRevision": "d5b31aa19952a19b026ea938c744ce56be640356",
+    "previousManifestSHA256": "92118998d55b0814eda2da2b20d14c8c7b7c2939a505b51a4b731e08aad449e0",
+    "currentManifestSHA256": "a45e5f5e379443c667eabee23b55bc6ab745859317601b2d83c16f606f8cb451",
+    "productionSources": 204,
+    "unchangedGitBlobs": 201,
+    "changed": {
+      "Rust/windows-cli/src/projection.rs": {
+        "before": "05816799703a22eb424b0b99c93aee3d2cea8f1d",
+        "after": "f718251b790efe05d4512bcce418d4eb1bbeb2c8"
+      },
+      "Rust/windows-cli/src/snapshot.rs": {
+        "before": "ad2d5a29137018cc442a04cb2abe90e1c6e7f068",
+        "after": "b58b3860de0509a12afdb51f2a9d987c3fb513b0"
+      },
+      "Rust/windows-cli/src/wire.rs": {
+        "before": "74938cee2f8c712d43c9c4b7c9a045e3f4dc4fe1",
+        "after": "cb7ad2cf511cd9a6d0d2b749dbcf1a1b21980536"
+      }
+    },
+    "comparisonRevision": "ad9ed79b7ad877eeed232a6d32fbd8ae164d8ac6"
+  },
+  "decision": "Stream a borrowed snapshot header and one provider at a time. Retain the typed host for documents requiring its decoding or validation. The negative history filter only avoids work when no entries key can be present. A match always requires an array at the decoded cost history path. The payload stays available for byte-for-byte handoff.",
+  "alternatives": "Full root materialization retained all providers during projection. An early costUsage string check missed the optimization on null readings and escaped Korean names. The final filter uses entries and the Unicode escape prefixes for its ASCII letters. Unrelated matches can still take the slower path.",
+  "scope": "Synthetic CLI processes on Apple Silicon. x86_64 used Rosetta. Timings contain median elapsed ms, child CPU ms and peak RSS bytes from wait4, in that order. The separate allocator experiment and the withHost group ran only on arm64. Local handoff RSS comes from wait4 on the CLI process. It does not report the simultaneous sum of both processes. Source and proposal were alternated in balanced randomized orders. Ordinary JSON and large text each used 24 pairs per case on each architecture, without a .NET host. Alias cases there measure the handoff boundary only. The withHost text group used 16 pairs per case with the same .NET host installed. The wide-ext case completes in Rust. The limit inputs have extra root fields and no histories. Their alias suffix labels a handoff test, without requiring a case variant of a field. Duplicate window IDs were rejected in both builds and the timed distinct case used 11,088 unique-per-reading IDs.",
+  "tradeoffs": "Large extended inputs use less memory in Rust. Canonical large CPU increased slightly in both environments. Small timings were mixed. Both Mach-O executables grew. Peak RSS including the host was slightly higher for several handoffs. These samples do not measure native Windows packages or battery life.",
+  "binariesOnMacBytes": {
+    "arm64": {
+      "source": 1032592,
+      "proposal": 1033152
+    },
+    "x86_64": {
+      "source": 1022264,
+      "proposal": 1022792
+    }
+  },
+  "processMedians": {
+    "ordinary": {
+      "arm64": {
+        "small": {
+          "source": [
+            4.03808,
+            2.594,
+            2023424.0
+          ],
+          "proposal": [
+            4.14494,
+            2.5745,
+            2048000.0
+          ]
+        },
+        "medium": {
+          "source": [
+            4.36083,
+            2.8735,
+            2342912.0
+          ],
+          "proposal": [
+            4.32508,
+            2.903,
+            2310144.0
+          ]
+        },
+        "large": {
+          "source": [
+            5.52123,
+            3.895,
+            2965504.0
+          ],
+          "proposal": [
+            5.28235,
+            3.761,
+            2949120.0
+          ]
+        },
+        "decimal": {
+          "source": [
+            16.35094,
+            14.4145,
+            16203776.0
+          ],
+          "proposal": [
+            16.34296,
+            14.306,
+            16220160.0
+          ]
+        },
+        "large-ext": {
+          "source": [
+            5.41221,
+            3.8985,
+            3358720.0
+          ],
+          "proposal": [
+            5.3329,
+            3.847,
+            2949120.0
+          ]
+        },
+        "decimal-ext": {
+          "source": [
+            17.11838,
+            14.999,
+            16007168.0
+          ],
+          "proposal": [
+            16.18254,
+            14.201,
+            16203776.0
+          ]
+        },
+        "large-alias": {
+          "source": [
+            5.00948,
+            3.4975,
+            2736128.0
+          ],
+          "proposal": [
+            4.40133,
+            2.939,
+            2195456.0
+          ]
+        },
+        "decimal-alias": {
+          "source": [
+            11.18646,
+            9.4745,
+            8093696.0
+          ],
+          "proposal": [
+            6.41765,
+            4.702,
+            3080192.0
+          ]
+        },
+        "small-alias": {
+          "source": [
+            3.99548,
+            2.5685,
+            2007040.0
+          ],
+          "proposal": [
+            4.28308,
+            2.702,
+            1966080.0
+          ]
+        },
+        "medium-alias": {
+          "source": [
+            4.24017,
+            2.7655,
+            2113536.0
+          ],
+          "proposal": [
+            4.18027,
+            2.611,
+            1998848.0
+          ]
+        }
+      },
+      "x86_64": {
+        "small": {
+          "source": [
+            15.90742,
+            11.512,
+            3592192.0
+          ],
+          "proposal": [
+            16.08454,
+            11.8095,
+            3616768.0
+          ]
+        },
+        "small-alias": {
+          "source": [
+            16.04173,
+            11.764,
+            3510272.0
+          ],
+          "proposal": [
+            15.70792,
+            11.5075,
+            3522560.0
+          ]
+        },
+        "large": {
+          "source": [
+            18.19313,
+            13.737,
+            4292608.0
+          ],
+          "proposal": [
+            18.31525,
+            13.862,
+            4288512.0
+          ]
+        },
+        "medium-alias": {
+          "source": [
+            16.23383,
+            12.3225,
+            3598336.0
+          ],
+          "proposal": [
+            16.31281,
+            12.064,
+            3543040.0
+          ]
+        },
+        "medium": {
+          "source": [
+            16.87994,
+            12.6455,
+            3780608.0
+          ],
+          "proposal": [
+            16.36035,
+            12.204,
+            3731456.0
+          ]
+        },
+        "decimal-alias": {
+          "source": [
+            26.35885,
+            21.908,
+            9480192.0
+          ],
+          "proposal": [
+            18.11827,
+            13.912,
+            4620288.0
+          ]
+        },
+        "decimal": {
+          "source": [
+            33.35362,
+            28.615,
+            12294144.0
+          ],
+          "proposal": [
+            33.45425,
+            28.7185,
+            12267520.0
+          ]
+        },
+        "large-alias": {
+          "source": [
+            17.6001,
+            13.2095,
+            4231168.0
+          ],
+          "proposal": [
+            16.59333,
+            12.1195,
+            3743744.0
+          ]
+        },
+        "large-ext": {
+          "source": [
+            18.90169,
+            14.391,
+            4784128.0
+          ],
+          "proposal": [
+            18.01152,
+            13.6485,
+            4296704.0
+          ]
+        },
+        "decimal-ext": {
+          "source": [
+            34.72702,
+            30.4395,
+            14389248.0
+          ],
+          "proposal": [
+            33.55044,
+            28.999,
+            12271616.0
+          ]
+        }
+      }
+    },
+    "largeText": {
+      "arm64": {
+        "wide": {
+          "source": [
+            49.53356,
+            46.9825,
+            12959744.0
+          ],
+          "proposal": [
+            49.57831,
+            47.27,
+            13008896.0
+          ]
+        },
+        "wide-ext": {
+          "source": [
+            58.74,
+            55.8035,
+            38846464.0
+          ],
+          "proposal": [
+            50.2251,
+            47.5885,
+            13008896.0
+          ]
+        },
+        "wide-alias": {
+          "source": [
+            55.23656,
+            52.9885,
+            38600704.0
+          ],
+          "proposal": [
+            21.68865,
+            19.603,
+            9945088.0
+          ]
+        }
+      },
+      "x86_64": {
+        "wide": {
+          "source": [
+            78.15912,
+            73.0605,
+            18987008.0
+          ],
+          "proposal": [
+            78.65885,
+            73.4365,
+            18937856.0
+          ]
+        },
+        "wide-alias": {
+          "source": [
+            88.57752,
+            83.722,
+            40210432.0
+          ],
+          "proposal": [
+            29.0209,
+            24.7085,
+            11476992.0
+          ]
+        },
+        "wide-ext": {
+          "source": [
+            92.88825,
+            87.726,
+            40478720.0
+          ],
+          "proposal": [
+            79.33515,
+            74.0515,
+            17508352.0
+          ]
+        }
+      }
+    },
+    "withHost": {
+      "arm64": {
+        "small-alias": {
+          "source": [
+            110.26435,
+            105.366,
+            63545344.0
+          ],
+          "proposal": [
+            110.92108,
+            106.59,
+            63488000.0
+          ]
+        },
+        "large-alias": {
+          "source": [
+            115.17713,
+            109.6715,
+            65224704.0
+          ],
+          "proposal": [
+            114.42515,
+            109.0815,
+            65314816.0
+          ]
+        },
+        "decimal-alias": {
+          "source": [
+            148.59294,
+            145.6905,
+            77209600.0
+          ],
+          "proposal": [
+            145.52479,
+            141.9415,
+            77119488.0
+          ]
+        },
+        "wide-alias": {
+          "source": [
+            381.59785,
+            377.0105,
+            141123584.0
+          ],
+          "proposal": [
+            344.87004,
+            338.756,
+            141156352.0
+          ]
+        },
+        "wide-ext": {
+          "source": [
+            56.87481,
+            54.3995,
+            38830080.0
+          ],
+          "proposal": [
+            49.10731,
+            46.905,
+            13008896.0
+          ]
+        },
+        "limit-all-alias": {
+          "source": [
+            253.16692,
+            249.223,
+            105496576.0
+          ],
+          "proposal": [
+            243.81367,
+            241.819,
+            105578496.0
+          ]
+        },
+        "limit-korean-alias": {
+          "source": [
+            264.80506,
+            260.162,
+            106692608.0
+          ],
+          "proposal": [
+            252.83892,
+            248.708,
+            106799104.0
+          ]
+        },
+        "limit-nativeNull-alias": {
+          "source": [
+            254.72152,
+            248.83,
+            105406464.0
+          ],
+          "proposal": [
+            245.18685,
+            239.2385,
+            105463808.0
+          ]
+        },
+        "limit-distinct-alias": {
+          "source": [
+            180.60098,
+            176.5705,
+            85139456.0
+          ],
+          "proposal": [
+            169.50812,
+            166.028,
+            85237760.0
+          ]
+        }
+      }
+    }
+  },
+  "allocator": {
+    "small": {
+      "source": {
+        "alloc": 85,
+        "realloc": 22,
+        "peakLiveBytes": 20623,
+        "allocatedBytes": 28324
+      },
+      "proposal": {
+        "alloc": 84,
+        "realloc": 22,
+        "peakLiveBytes": 18012,
+        "allocatedBytes": 28078
+      }
+    },
+    "medium": {
+      "source": {
+        "alloc": 509,
+        "realloc": 203,
+        "peakLiveBytes": 195768,
+        "allocatedBytes": 294518
+      },
+      "proposal": {
+        "alloc": 508,
+        "realloc": 203,
+        "peakLiveBytes": 120676,
+        "allocatedBytes": 294048
+      }
+    },
+    "large": {
+      "source": {
+        "alloc": 2673,
+        "realloc": 1241,
+        "peakLiveBytes": 628771,
+        "allocatedBytes": 1633975
+      },
+      "proposal": {
+        "alloc": 2669,
+        "realloc": 1241,
+        "peakLiveBytes": 628738,
+        "allocatedBytes": 1633911
+      }
+    },
+    "decimal": {
+      "source": {
+        "alloc": 10114,
+        "realloc": 10040,
+        "peakLiveBytes": 7542182,
+        "allocatedBytes": 18708642
+      },
+      "proposal": {
+        "alloc": 10110,
+        "realloc": 10040,
+        "peakLiveBytes": 7542162,
+        "allocatedBytes": 18708591
+      }
+    },
+    "large-ext": {
+      "source": {
+        "alloc": 2682,
+        "realloc": 1242,
+        "peakLiveBytes": 1084686,
+        "allocatedBytes": 1637924
+      },
+      "proposal": {
+        "alloc": 2672,
+        "realloc": 1241,
+        "peakLiveBytes": 628793,
+        "allocatedBytes": 1634542
+      }
+    },
+    "decimal-ext": {
+      "source": {
+        "alloc": 10123,
+        "realloc": 10040,
+        "peakLiveBytes": 11746451,
+        "allocatedBytes": 18709519
+      },
+      "proposal": {
+        "alloc": 10113,
+        "realloc": 10040,
+        "peakLiveBytes": 7542217,
+        "allocatedBytes": 18709222
+      }
+    },
+    "wide": {
+      "source": {
+        "alloc": 110423,
+        "realloc": 241,
+        "peakLiveBytes": 10732903,
+        "allocatedBytes": 44187296
+      },
+      "proposal": {
+        "alloc": 110419,
+        "realloc": 241,
+        "peakLiveBytes": 10732883,
+        "allocatedBytes": 44187245
+      }
+    },
+    "wide-ext": {
+      "source": {
+        "alloc": 110432,
+        "realloc": 241,
+        "peakLiveBytes": 38403080,
+        "allocatedBytes": 44188429
+      },
+      "proposal": {
+        "alloc": 110422,
+        "realloc": 241,
+        "peakLiveBytes": 10732938,
+        "allocatedBytes": 44187876
+      }
+    },
+    "wide-alias": {
+      "source": {
+        "alloc": 110137,
+        "realloc": 168,
+        "peakLiveBytes": 38371853,
+        "allocatedBytes": 44146667
+      },
+      "proposal": {
+        "alloc": 31,
+        "realloc": 1,
+        "peakLiveBytes": 7939548,
+        "allocatedBytes": 7940351
+      }
+    },
+    "decimal-alias": {
+      "source": {
+        "alloc": 10061,
+        "realloc": 10023,
+        "peakLiveBytes": 6103670,
+        "allocatedBytes": 8871348
+      },
+      "proposal": {
+        "alloc": 31,
+        "realloc": 1,
+        "peakLiveBytes": 1093029,
+        "allocatedBytes": 1093832
+      }
+    },
+    "limit-all-alias": {
+      "source": {
+        "alloc": 25798,
+        "realloc": 26084,
+        "peakLiveBytes": 15347334,
+        "allocatedBytes": 22131455
+      },
+      "proposal": {
+        "alloc": 28,
+        "realloc": 1,
+        "peakLiveBytes": 2800629,
+        "allocatedBytes": 2801334
+      }
+    }
+  },
+  "verification": {
+    "standalone": 152,
+    "host": 136,
+    "differentialPairsPerArchitecture": 233,
+    "independentPairs": 400,
+    "independentWirePairs": 6,
+    "releaseUnitTests": 5,
+    "targets": "Two Windows MSVC cargo checks only. Mac rustfmt and Clippy passed. Formal development harness inconclusive. Native Windows execution pending."
+  },
+  "previousHosted": {
+    "ordinary": {
+      "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/48192807254",
+      "head": "322baa4b6a350bd6c1dfaabfd4203f0460764553",
+      "attempt": 2,
+      "conclusion": "success",
+      "outcomes": {
+        "success": 6
+      },
+      "failed": []
+    },
+    "parity": {
+      "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/48192795643",
+      "head": "322baa4b6a350bd6c1dfaabfd4203f0460764553",
+      "attempt": 3,
+      "conclusion": "failure",
+      "device": "success",
+      "deviceSteps": 7,
+      "runner": 1000005920,
+      "outcomes": {
+        "success": 25,
+        "skipped": 3,
+        "failure": 4
+      }
+    },
+    "failedJobs": [
+      "macos-menu-replay",
+      "macos-bundle-x86_64",
+      "macos-storage-menu (macos-26, arm64)",
+      "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)"
+    ],
+    "scope": "Earlier branch builds, before the CLI and Windows workflow changes. The final outcomes combine retained jobs and targeted retries. The exact popup checks remain failed despite the matched positions. Both Intel recovery probes timed out after 45 seconds on macOS 26. The independent macOS 15 Intel job passed.",
+    "menuDifferentPixels": {
+      "first": 4,
+      "replay": 4,
+      "matchedPositions": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "tray": {
+      "x64": {
+        "public": {
+          "total": 5,
+          "registered": 5,
+          "hidden": 5,
+          "visible": 5
+        },
+        "rust": {
+          "total": 5,
+          "registered": 5,
+          "hidden": 5,
+          "visible": 5
+        }
+      },
+      "arm64": {
+        "public": {
+          "total": 5,
+          "registered": 0,
+          "hidden": 0,
+          "visible": 0
+        },
+        "rust": {
+          "total": 5,
+          "registered": 0,
+          "hidden": 0,
+          "visible": 0
+        }
+      }
+    },
+    "macAppScope": "Median arrays list the published app first and the candidate second. Execution alternated the order of each pair. Hosted main process on AC in isolated empty profiles. Three 90 s idle pairs after 45 s warmup, five fresh and reopened launch pairs to first observed visible notch. No usable energy counter. Run 177 Intel reopen was slower in four pairs. In run 176 it was faster in three pairs. Only Rust Windows CLI code, migration scripts and documents changed between these runs. The labels faster and slower require nonoverlapping observation intervals, from the start of the last absent probe through the end of the first visible probe. Separate binaries and uncontrolled host load leave the cause unresolved.",
+    "appMedians": {
+      "arm64": {
+        "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O",
+        "hashes": {
+          "reference": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+          "candidate": "d6fc3a6e0ba5a026797f5e3e0223c65c11e7db77fbebdbe6632f8e422ac72b28"
+        },
+        "idle": {
+          "cpu_percent": [
+            1.2599,
+            0.3013
+          ],
+          "footprint_MiB": [
+            19.5802,
+            18.6115
+          ],
+          "peak_footprint_MiB": [
+            19.674,
+            18.752
+          ],
+          "energy_nj": [
+            0.0,
+            0.0
+          ],
+          "interrupt_wakeups": [
+            451.0,
+            383.0
+          ],
+          "package_idle_wakeups": [
+            313.0,
+            306.0
+          ],
+          "disk_read_bytes": [
+            0.0,
+            20480.0
+          ],
+          "disk_written_bytes": [
+            0.0,
+            0.0
+          ]
+        },
+        "launch": {
+          "fresh_profile_visible_window_ms": [
+            456.4011,
+            355.7359
+          ],
+          "fresh_profile_cpu_ms": [
+            329.2542,
+            248.4746
+          ],
+          "reopened_profile_visible_window_ms": [
+            276.5507,
+            325.3263
+          ],
+          "reopened_profile_cpu_ms": [
+            246.045,
+            231.7286
+          ]
+        },
+        "reopenBoundsByRun": {
+          "176": [
+            "slower",
+            "overlap",
+            "overlap",
+            "overlap",
+            "overlap"
+          ],
+          "177": [
+            "overlap",
+            "overlap",
+            "slower",
+            "faster",
+            "overlap"
+          ]
+        }
+      },
+      "x86_64": {
+        "os": "macOS-26.6.1-x86_64-i386-64bit-Mach-O",
+        "hashes": {
+          "reference": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+          "candidate": "d6fc3a6e0ba5a026797f5e3e0223c65c11e7db77fbebdbe6632f8e422ac72b28"
+        },
+        "idle": {
+          "cpu_percent": [
+            1.2938,
+            0.2901
+          ],
+          "footprint_MiB": [
+            13.1484,
+            12.2852
+          ],
+          "peak_footprint_MiB": [
+            13.3359,
+            12.3281
+          ],
+          "energy_nj": [
+            0.0,
+            0.0
+          ],
+          "interrupt_wakeups": [
+            404.0,
+            386.0
+          ],
+          "package_idle_wakeups": [
+            317.0,
+            270.0
+          ],
+          "disk_read_bytes": [
+            0.0,
+            0.0
+          ],
+          "disk_written_bytes": [
+            0.0,
+            0.0
+          ]
+        },
+        "launch": {
+          "fresh_profile_visible_window_ms": [
+            934.8304,
+            1068.4463
+          ],
+          "fresh_profile_cpu_ms": [
+            711.2993,
+            708.5068
+          ],
+          "reopened_profile_visible_window_ms": [
+            863.6863,
+            1347.8252
+          ],
+          "reopened_profile_cpu_ms": [
+            787.5029,
+            846.3587
+          ]
+        },
+        "reopenBoundsByRun": {
+          "176": [
+            "faster",
+            "slower",
+            "faster",
+            "faster",
+            "slower"
+          ],
+          "177": [
+            "slower",
+            "slower",
+            "faster",
+            "slower",
+            "slower"
+          ]
+        }
+      }
+    }
+  }
+}
