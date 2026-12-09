@@ -217,5 +217,218 @@
         }
       }
     }
+  },
+  "nativeWindows": {
+    "previous": "3cae4203536addf49199debf9ca130a29c2eb53f",
+    "tested": "86f79559ee15129e56c8b7ed8c43f931b2850474",
+    "scope": "The native standalone comparison ran the Rust executable beside a self-contained .NET CLI built from the checked-out source. Each pair checked process status, stdout and stderr. The ZIP payload inventory comes from the separate package job.",
+    "timingScope": "Each architecture used a different hosted runner in each run, four runners in total. Each runner measured seven alternating-order pairs reading a synthetic UTF-16BE snapshot. wallMs runs from before opening temporary stdout through hashing its output and closing the file. cpuMs covers user and kernel time of the measured PID. peakRss is its peak working set in bytes. Cross-run elapsed times include host variability.",
+    "architectures": {
+      "x64": {
+        "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/48282345043/job/148227939640",
+        "artifactId": 16273600697,
+        "artifactSHA256": "9fa4258369d63a57d0ffbbb57df0a8186c84ade2bdc4138ea747b5eb6ed1be09",
+        "qaBinarySHA256": "1d5fe5fdcefc15b5282b553faa899e5062ebe5fb39fa0ae795adbbfdf8886c82",
+        "nativeOnlyPairs": 146,
+        "withCompatibilityHostPairs": 126,
+        "nativeEncodingPairs": [
+          "native BOM utf-8",
+          "native BOM utf-16-be",
+          "native BOM utf-16-le",
+          "native BOM utf-32-be",
+          "native BOM utf-32-le",
+          "stream utf-8 tokens json",
+          "stream utf-16-le tokens json",
+          "stream utf-16-be tokens json",
+          "stream utf-32-le tokens json",
+          "stream utf-32-be tokens json"
+        ],
+        "validAndMalformedEncodingPairsWithHost": 16,
+        "malformedUsageJSON": {
+          "odd-beusage": {
+            "exit": 1,
+            "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSHA256": "935f7e952202e30c61ad6621ccc1597e9375c42063f60782582450abe8c15bf2"
+          },
+          "unpaired-beusage": {
+            "exit": 0,
+            "stdoutSHA256": "59db10ce746e85b7a86c1ec592af43fd7bfbdc7c7125f4824e7f3d7dbb427576",
+            "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "utf32-rangeusage": {
+            "exit": 1,
+            "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSHA256": "935f7e952202e30c61ad6621ccc1597e9375c42063f60782582450abe8c15bf2"
+          }
+        },
+        "utf16beProcessMedians": {
+          "previous": {
+            "legacy": {
+              "wallMs": 132.14330000005248,
+              "cpuMs": 125.0,
+              "peakRss": 35676160
+            },
+            "rust": {
+              "wallMs": 12.0040000000472,
+              "cpuMs": 15.625,
+              "peakRss": 7802880
+            }
+          },
+          "shared": {
+            "legacy": {
+              "wallMs": 220.11760000009417,
+              "cpuMs": 218.75,
+              "peakRss": 35696640
+            },
+            "rust": {
+              "wallMs": 16.08740000006037,
+              "cpuMs": 15.625,
+              "peakRss": 7892992
+            }
+          }
+        },
+        "qaPE": {
+          "previous": {
+            "fileBytes": 758784,
+            "alignment": 512,
+            "textVirtualBytes": 551784,
+            "textFileBytes": 551936
+          },
+          "shared": {
+            "fileBytes": 758784,
+            "alignment": 512,
+            "textVirtualBytes": 551928,
+            "textFileBytes": 551936
+          }
+        },
+        "packageInventory": {
+          "previous": {
+            "artifactId": 16265715922,
+            "artifactSHA256": "7fdc4f29c8d69e1bda39f5216e4c72a1a07495abb30c5e74f85a67d672656295",
+            "publicCLIBytes": 758784,
+            "publicCLISHA256": "cb8ab9b3033726cccdbef592d21ca667f4982f44905a0a22dc5bcef0c8ca3137",
+            "packageBytes": {
+              "CodeRim-Windows-2.1.41-x64.zip": 150761358,
+              "CodeRim-Windows-2.1.41-x64-Setup.msi": 142999552,
+              "CodeRim-Windows-2.1.41-x64.msix": 112555286
+            }
+          },
+          "shared": {
+            "artifactId": 16271358886,
+            "artifactSHA256": "52056d6e5178aba854630ccf1b0db1fe582cf4f2208a3c6709d124634d247a37",
+            "publicCLIBytes": 759296,
+            "publicCLISHA256": "6de6fbee4982e00ae6b2eb4fd48691f3a22cabd753fb3bac1e815d69d120b671",
+            "packageBytes": {
+              "CodeRim-Windows-2.1.41-x64.zip": 150762230,
+              "CodeRim-Windows-2.1.41-x64-Setup.msi": 142995456,
+              "CodeRim-Windows-2.1.41-x64.msix": 112556058
+            }
+          }
+        }
+      },
+      "arm64": {
+        "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/48282345043/job/148227939694",
+        "artifactId": 16273171145,
+        "artifactSHA256": "4e9e283bbec17714dd16c9878655d08291c877d23cecd6bcd6a21947c39413c8",
+        "qaBinarySHA256": "c1dc930041e418a49020a599d9a41daa9bbed3c184e487d064c45197f7852642",
+        "nativeOnlyPairs": 146,
+        "withCompatibilityHostPairs": 126,
+        "nativeEncodingPairs": [
+          "native BOM utf-8",
+          "native BOM utf-16-be",
+          "native BOM utf-16-le",
+          "native BOM utf-32-be",
+          "native BOM utf-32-le",
+          "stream utf-8 tokens json",
+          "stream utf-16-le tokens json",
+          "stream utf-16-be tokens json",
+          "stream utf-32-le tokens json",
+          "stream utf-32-be tokens json"
+        ],
+        "validAndMalformedEncodingPairsWithHost": 16,
+        "malformedUsageJSON": {
+          "odd-beusage": {
+            "exit": 1,
+            "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSHA256": "935f7e952202e30c61ad6621ccc1597e9375c42063f60782582450abe8c15bf2"
+          },
+          "unpaired-beusage": {
+            "exit": 0,
+            "stdoutSHA256": "59db10ce746e85b7a86c1ec592af43fd7bfbdc7c7125f4824e7f3d7dbb427576",
+            "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "utf32-rangeusage": {
+            "exit": 1,
+            "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSHA256": "935f7e952202e30c61ad6621ccc1597e9375c42063f60782582450abe8c15bf2"
+          }
+        },
+        "utf16beProcessMedians": {
+          "previous": {
+            "legacy": {
+              "wallMs": 191.37160000002496,
+              "cpuMs": 171.875,
+              "peakRss": 39993344
+            },
+            "rust": {
+              "wallMs": 25.15100000005077,
+              "cpuMs": 15.625,
+              "peakRss": 9658368
+            }
+          },
+          "shared": {
+            "legacy": {
+              "wallMs": 397.2426999999925,
+              "cpuMs": 187.5,
+              "peakRss": 40161280
+            },
+            "rust": {
+              "wallMs": 31.603899999936402,
+              "cpuMs": 15.625,
+              "peakRss": 9666560
+            }
+          }
+        },
+        "qaPE": {
+          "previous": {
+            "fileBytes": 676352,
+            "alignment": 512,
+            "textVirtualBytes": 490432,
+            "textFileBytes": 490496
+          },
+          "shared": {
+            "fileBytes": 677376,
+            "alignment": 512,
+            "textVirtualBytes": 490592,
+            "textFileBytes": 491008
+          }
+        },
+        "packageInventory": {
+          "previous": {
+            "artifactId": 16264956569,
+            "artifactSHA256": "22bab72aa60f16e18561fbfe5533bf06cec45f49c3392a817b6472c9a5ef298e",
+            "publicCLIBytes": 676864,
+            "publicCLISHA256": "da821ceb5d63282c40ac309f8275d6929a61b77c64247d5fda4ad7014c6ca3b3",
+            "packageBytes": {
+              "CodeRim-Windows-2.1.41-arm64.zip": 142438018,
+              "CodeRim-Windows-2.1.41-arm64-Setup.msi": 134041600,
+              "CodeRim-Windows-2.1.41-arm64.msix": 106113044
+            }
+          },
+          "shared": {
+            "artifactId": 16272132661,
+            "artifactSHA256": "a45c2fe9e1a11a5c851e707278b5b32324a22fdb0e76d0b2fb05a751dccfef76",
+            "publicCLIBytes": 677376,
+            "publicCLISHA256": "62314a93d0a1440b60bdacfa92ed3422068d49d61266788ce9291ea4bbf0d74b",
+            "packageBytes": {
+              "CodeRim-Windows-2.1.41-arm64.zip": 142438543,
+              "CodeRim-Windows-2.1.41-arm64-Setup.msi": 134033408,
+              "CodeRim-Windows-2.1.41-arm64.msix": 106114413
+            }
+          }
+        }
+      }
+    },
+    "sizeObservation": "The public packaged CLI grew by 512 bytes on each architecture. In the separate QA executable, x64 had the same file length and ARM64 grew by 1,024 bytes. Section and file lengths apply only to the artifact measured."
   }
 }
