@@ -1,0 +1,473 @@
+{
+  "testedRevision": "3b790bf7ce4e2a2104ec820c4b411ebf2acbcfdf",
+  "parity": {
+    "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/48206888580",
+    "head": "3b790bf7ce4e2a2104ec820c4b411ebf2acbcfdf",
+    "attempt": 1,
+    "conclusion": "failure",
+    "jobs": {
+      "success": 26,
+      "failure": 7
+    },
+    "failedSteps": {
+      "macos-storage-menu (macos-26, arm64)": [
+        "Compare native status menu actions and rendering"
+      ],
+      "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+        "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+      ],
+      "macos-menu-replay": [
+        "Replay the signed menu probes in opposite order on a fresh Mac"
+      ],
+      "macos-bundle-x86_64": [
+        "Observe the production update restart callback and bounded AppKit veto"
+      ],
+      "macos-15-intel-desktop": [
+        "Compare the published and packaged Settings windows"
+      ],
+      "macos-settings-window-x86_64": [
+        "Compare the published and packaged Settings windows on the runner desktop"
+      ],
+      "iphone-provider-frames": [
+        "Require exact provider frames across builds and their repeats"
+      ]
+    },
+    "elapsedSeconds": 2735.0
+  },
+  "ordinary": {
+    "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/48206894607",
+    "head": "3b790bf7ce4e2a2104ec820c4b411ebf2acbcfdf",
+    "attempt": 1,
+    "conclusion": "success",
+    "jobs": {
+      "success": 6
+    },
+    "failedSteps": {},
+    "elapsedSeconds": 1604.0
+  },
+  "packages": {
+    "dmg": {
+      "bytes": 31094062,
+      "sha256": "8d6493c107dc046dd4953d0bd74672a9c0da8d0802c7a8ab144a701aaa5fba9a"
+    },
+    "zip": {
+      "bytes": 27571069,
+      "sha256": "42525bbad8cfc1921e5d77ee0502081ad93ab164a6dda865d28451f9a1c82ec5"
+    },
+    "mainBytes": 59779232,
+    "hash": "75c9f47058d0ca985267c3aee5effc6b44ae2ff7536d7b6302f6a4ec4a4df6ec",
+    "archs": {
+      "x86_64": {
+        "bytes": 30854256,
+        "symbols": 285,
+        "update": true,
+        "arrange": true
+      },
+      "arm64": {
+        "bytes": 28895392,
+        "symbols": 285,
+        "update": true,
+        "arrange": true
+      }
+    },
+    "bundleID": "dev.codexmeter.CodexMeter",
+    "version": "2.1.41"
+  },
+  "appMeasurement": {
+    "scope": "Hosted signed QA copies on macOS, fresh isolated offline profiles, array order published then candidate. Wall time until the first poll that observed the layer-25 notch and sampled process CPU milliseconds, from five pairs for fresh and reopened launches. Polling bounds the observation and does not pinpoint when the window first became visible. Main process idle samples from three pairs after 45 s warm-up over 90 s. Memory in MiB. No Intel translation. The energy counter was zero for both. Different runner loads and launches in previous runs preclude a consistent wall-time claim.",
+    "architectures": {
+      "arm64": {
+        "artifactId": 16240898603,
+        "sha256": "4785aa76492d0e6436fc189cb01eff715e7482917fcf7e451bd3e465d1b9dc07",
+        "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O",
+        "binarySHA256": {
+          "reference": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+          "candidate": "75c9f47058d0ca985267c3aee5effc6b44ae2ff7536d7b6302f6a4ec4a4df6ec"
+        },
+        "launch": {
+          "fresh_profile_visible_window_ms": [
+            380.1245,
+            331.2332
+          ],
+          "fresh_profile_cpu_ms": [
+            345.1568,
+            298.3788
+          ],
+          "reopened_profile_visible_window_ms": [
+            399.5453,
+            335.0321
+          ],
+          "reopened_profile_cpu_ms": [
+            353.2463,
+            291.2424
+          ]
+        },
+        "idle": {
+          "cpu_percent": [
+            1.9382,
+            0.3951
+          ],
+          "footprint_MiB": [
+            19.5802,
+            18.5333
+          ],
+          "peak_footprint_MiB": [
+            19.7052,
+            18.5958
+          ],
+          "energy_nj": [
+            0.0,
+            0.0
+          ],
+          "interrupt_wakeups": [
+            427.0,
+            387.0
+          ],
+          "package_idle_wakeups": [
+            311.0,
+            290.0
+          ],
+          "disk_read_bytes": [
+            0.0,
+            4096.0
+          ],
+          "disk_written_bytes": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "x86_64": {
+        "artifactId": 16240318805,
+        "sha256": "536f17b7cabe27bb68704942a488310dca476c162c9e11f75843f1ce2d9a722c",
+        "os": "macOS-26.6.1-x86_64-i386-64bit-Mach-O",
+        "binarySHA256": {
+          "reference": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+          "candidate": "75c9f47058d0ca985267c3aee5effc6b44ae2ff7536d7b6302f6a4ec4a4df6ec"
+        },
+        "launch": {
+          "fresh_profile_visible_window_ms": [
+            851.8599,
+            656.7269
+          ],
+          "fresh_profile_cpu_ms": [
+            517.3116,
+            475.0117
+          ],
+          "reopened_profile_visible_window_ms": [
+            661.8286,
+            607.4395
+          ],
+          "reopened_profile_cpu_ms": [
+            529.3352,
+            482.1013
+          ]
+        },
+        "idle": {
+          "cpu_percent": [
+            1.3936,
+            0.241
+          ],
+          "footprint_MiB": [
+            13.1836,
+            12.2539
+          ],
+          "peak_footprint_MiB": [
+            13.2422,
+            12.293
+          ],
+          "energy_nj": [
+            0.0,
+            0.0
+          ],
+          "interrupt_wakeups": [
+            404.0,
+            389.0
+          ],
+          "package_idle_wakeups": [
+            299.0,
+            271.0
+          ],
+          "disk_read_bytes": [
+            0.0,
+            0.0
+          ],
+          "disk_written_bytes": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    }
+  },
+  "statusMenus": {
+    "artifacts": {
+      "macos-arm64-storage-and-menu": {
+        "artifactId": 16237923229,
+        "sha256": "877d8e99997537b7dd11faeee8d572ee73bb74559e582512eaa27c61cdfd4140",
+        "crossImplementationPixels": 4,
+        "order": [
+          "release",
+          "rust"
+        ]
+      },
+      "arm64-menu-opposite-order-1": {
+        "artifactId": 16240322481,
+        "sha256": "ff82dfbff7192ac267274cf52c22247ca91fa78518afda537995d78637ccf32c",
+        "crossImplementationPixels": 4,
+        "order": [
+          "rust",
+          "release"
+        ]
+      }
+    },
+    "sameCapturePositionPixelsAcrossReversedJobs": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "verifiedDecoders": [
+      "CoreGraphics",
+      "libpng"
+    ]
+  },
+  "settings": {
+    "arm64": {
+      "artifactId": 16240377274,
+      "sha256": "1ba4a1fec1572b4adf6818b81d7f176cf84781b3531ef4275b4409c04631d2f0",
+      "pairs": 24,
+      "axAndFullFrameEqual": 24
+    },
+    "macOS26Intel": {
+      "artifactId": 16242220294,
+      "sha256": "6c0582f602c8a104a7fee0470410ad46817d0b8493daa2d229eef4338eeb7469",
+      "missingPublished": {
+        "Dark": {
+          "normal-information": "Selecting Information timed out after 30 seconds.",
+          "compact-information": "The subsequent window resize exited with status 1."
+        },
+        "Light": {
+          "normal-information": "Selecting Information timed out after 30 seconds.",
+          "compact-information": "The subsequent window resize exited with status 1."
+        }
+      },
+      "finalComparison": "incomplete"
+    },
+    "macOS15Intel": {
+      "artifactId": 16240430010,
+      "sha256": "eb89bf6aea0039eea7a5add602dcdb912edc189c1edf1883578e1391062ea02c",
+      "pairs": 24,
+      "different": [
+        {
+          "changedPixels": 1,
+          "bounds": [
+            35,
+            69,
+            35,
+            69
+          ],
+          "appearance": "Light",
+          "pane": "compact-general"
+        },
+        {
+          "changedPixels": 1,
+          "bounds": [
+            16,
+            136,
+            16,
+            136
+          ],
+          "appearance": "Light",
+          "pane": "normal-providers"
+        }
+      ]
+    }
+  },
+  "windowsTray": {
+    "x64": {
+      "artifactId": 16239097909,
+      "sha256": "361379a696a65b474098279b7ebd52f242c99d9051fb5b5cbee5f71d6917671a",
+      "public": {
+        "total": 5,
+        "registered": 5,
+        "hidden": 5,
+        "visible": 5
+      },
+      "rust": {
+        "total": 5,
+        "registered": 5,
+        "hidden": 5,
+        "visible": 5
+      }
+    },
+    "arm64": {
+      "artifactId": 16240800155,
+      "sha256": "50287d31f0eddfca94c6a2a86b21e13f5862335dabe7dbe5c8875d9a1a298f86",
+      "public": {
+        "total": 5,
+        "registered": 0,
+        "hidden": 0,
+        "visible": 0
+      },
+      "rust": {
+        "total": 5,
+        "registered": 0,
+        "hidden": 0,
+        "visible": 0
+      }
+    }
+  },
+  "recoveryDialogs": {
+    "arm64": {
+      "artifactId": 16240307059,
+      "sha256": "1c6643557a4af8275bc2a624362a8ea57a4c945fd9018efc3c6fb8a35f42abc1",
+      "order": [
+        "published",
+        "candidate"
+      ],
+      "observationErrors": [],
+      "observedAlertCounts": {
+        "published": 1,
+        "candidate": 1
+      }
+    },
+    "x86_64": {
+      "artifactId": 16241265708,
+      "sha256": "e05835641e846220774af2476707834efd7ac1fe1ddb3d2c1dc09ff2a6f080f3",
+      "order": [
+        "published",
+        "candidate"
+      ],
+      "observationErrors": [
+        "candidate",
+        "published"
+      ],
+      "observedAlertCounts": {}
+    }
+  },
+  "windowsLabelLookups": [
+    {
+      "storageJob": "windows-storage (windows-2025, x86_64-pc-windows-msvc, x64)",
+      "comparisonSeconds": 136.0,
+      "concurrentDesktopJob": "windows-desktop (windows-2025, x86_64-pc-windows-msvc, x64)"
+    },
+    {
+      "storageJob": "windows-storage (windows-11-arm, aarch64-pc-windows-msvc, arm64)",
+      "comparisonSeconds": 80.0,
+      "concurrentDesktopJob": "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)"
+    }
+  ],
+  "iPhone": {
+    "contracts": {
+      "artifactId": 16239801511,
+      "sha256": "a4f81f71eb7e3bc1f7329704d178b70eb2a53ca051dd0cdb04e85e0c71156e36",
+      "passed": 73,
+      "total": 73
+    },
+    "frames": {
+      "artifactId": 16242250678,
+      "sha256": "1baadda2ac6a39fe8e4a1e0264d66283ca4b99ef4ab1e060178a2609c725cd67",
+      "exact": false,
+      "screens": {
+        "settled-provider-list": {
+          "pairs": 10,
+          "different": {}
+        },
+        "settled-provider-match": {
+          "pairs": 10,
+          "different": {
+            "1-previous vs 5-published": {
+              "pixels": 394,
+              "bounds": [
+                416,
+                1476,
+                421,
+                1541
+              ]
+            },
+            "2-candidate vs 5-published": {
+              "pixels": 394,
+              "bounds": [
+                416,
+                1476,
+                421,
+                1541
+              ]
+            },
+            "3-candidate vs 5-published": {
+              "pixels": 394,
+              "bounds": [
+                416,
+                1476,
+                421,
+                1541
+              ]
+            },
+            "4-previous vs 5-published": {
+              "pixels": 394,
+              "bounds": [
+                416,
+                1476,
+                421,
+                1541
+              ]
+            }
+          }
+        },
+        "settled-no-provider": {
+          "pairs": 10,
+          "different": {
+            "1-previous vs 2-candidate": {
+              "pixels": 394,
+              "bounds": [
+                572,
+                1476,
+                577,
+                1541
+              ]
+            },
+            "2-candidate vs 3-candidate": {
+              "pixels": 394,
+              "bounds": [
+                572,
+                1476,
+                577,
+                1541
+              ]
+            },
+            "2-candidate vs 4-previous": {
+              "pixels": 394,
+              "bounds": [
+                572,
+                1476,
+                577,
+                1541
+              ]
+            },
+            "2-candidate vs 5-published": {
+              "pixels": 394,
+              "bounds": [
+                572,
+                1476,
+                577,
+                1541
+              ]
+            }
+          }
+        },
+        "before-provider-selection-screen": {
+          "pairs": 10,
+          "different": {}
+        }
+      },
+      "sourceRevisions": {
+        "previous": "68adbbaede03385ca2e2953b671199ee60fbd1cd",
+        "candidate": "3b790bf7ce4e2a2104ec820c4b411ebf2acbcfdf",
+        "published": "14c332b30fd35cd266b40a4f9384b4b065b63707"
+      }
+    },
+    "scope": "All five search and selection runs used the same hosted iPhone Simulator. Mismatching bounds were in the search caret area. All 40 comparisons retain their full screen and original threshold."
+  },
+  "decision": "The seven failed job verdicts stand. This revision precedes the macOS provider publication and restart deadline scheduling changes. No merge or release approval."
+}
