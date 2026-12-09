@@ -67,7 +67,8 @@ with tempfile.TemporaryDirectory(prefix="coderim-offline-cli-") as temp:
     template=json.dumps(data,ensure_ascii=False)
     prefix=2+len(template[:template.index(marker)].encode("utf-16-be"))
     padding="a"*(((1022-prefix)%1024)//2)
-    assert (prefix+2*len(padding))%1024==1022
+    if (prefix+2*len(padding))%1024!=1022:
+        raise AssertionError("Surrogate pair did not span the reader block boundary")
     for label,name in [("be-lone-high",padding+"\ud800Z"),("be-lone-low","x\udc00z"),
                        ("be-pair-boundary",padding+"😀"),("be-interior-mark","A\ufeffB")]:
         (snapshots/label).write_bytes(b"\xfe\xff"+template.replace(marker,name).encode("utf-16-be","surrogatepass"))
@@ -84,8 +85,10 @@ with tempfile.TemporaryDirectory(prefix="coderim-offline-cli-") as temp:
     names=["small.json","medium.json","large.json","empty.json","extra","utf16be","duplicate","bad-token-array"]
     probe=subprocess.check_output(command("rust","OfflineContract",["probe",library,*[snapshots/name for name in names]]),env=env)
     hits=dict(zip(names,map(int,probe.splitlines()),strict=True))
-    assert [hits[n] for n in ("small.json","medium.json","large.json","empty.json")]==[1,8,35,0],hits
-    assert all(hits[n]==-1 for n in ("extra","utf16be","duplicate","bad-token-array")),hits
+    if [hits[n] for n in ("small.json","medium.json","large.json","empty.json")] != [1,8,35,0]:
+        raise AssertionError(("Rust decoder coverage", hits))
+    if any(hits[n]!=-1 for n in ("extra","utf16be","duplicate","bad-token-array")):
+        raise AssertionError(("Typed fallback coverage", hits))
 
     # These inputs must work in the ordinary opted-in executable even if its native
     # sidecar is temporarily unavailable. Only move the test-owned output copy.
@@ -97,7 +100,9 @@ with tempfile.TemporaryDirectory(prefix="coderim-offline-cli-") as temp:
         for name in independent_encodings:
             argv=["tokens","--snapshot",snapshots/name]
             legacy=subprocess.check_output(command("managed","CodeRimCLI",argv),env=env)
-            assert legacy==subprocess.check_output(command("rust","CodeRimCLI",argv),env=env)
+            candidate=subprocess.check_output(command("rust","CodeRimCLI",argv),env=env)
+            if legacy!=candidate:
+                raise AssertionError(f"Missing sidecar changed the {name} snapshot output")
     finally:
         inactive.rename(sidecar)
 
@@ -143,7 +148,8 @@ with tempfile.TemporaryDirectory(prefix="coderim-offline-cli-") as temp:
         replacement=snapshots/"replacement.json"
         replacement.write_bytes(b"\xfe\xff"+json.dumps(updated).encode("utf-16-be"))
         second=subprocess.check_output(command(mode,"CodeRimCLI",["tokens","--snapshot",replacement]),env=env)
-        assert first!=second
+        if first==second:
+            raise AssertionError(f"{mode} watch fixture did not change")
         output=work/(mode+"-watch.stdout")
         with output.open("wb") as stream:
             proc=subprocess.Popen(command(mode,"CodeRimCLI",argv+["--watch","1"]),stdout=stream,stderr=subprocess.PIPE,env=env)
@@ -153,13 +159,16 @@ with tempfile.TemporaryDirectory(prefix="coderim-offline-cli-") as temp:
                 await_prefix(proc,output,first+second)
                 if os.name=="posix":
                     proc.send_signal(signal.SIGINT)
-                    assert proc.wait(timeout=5)==0
+                    if proc.wait(timeout=5)!=0:
+                        raise AssertionError(f"{mode} watcher did not exit cleanly on interrupt")
             finally:
                 if proc.poll() is None: proc.terminate()
                 proc.wait(timeout=5)
-        assert output.read_bytes()==first+second
+        if output.read_bytes()!=first+second:
+            raise AssertionError(f"{mode} watcher did not emit exactly the two expected frames")
         watched_states.append(hashlib.sha256(first+second).hexdigest())
-    assert len(set(watched_states))==1
+    if len(set(watched_states))!=1:
+        raise AssertionError("Watch output differed between implementations")
 
     def windows_child_metrics(child):
         from ctypes import wintypes
@@ -189,7 +198,8 @@ with tempfile.TemporaryDirectory(prefix="coderim-offline-cli-") as temp:
                 cpu=usage.ru_utime+usage.ru_stime
             else:
                 child.wait(timeout=30);rss,cpu=windows_child_metrics(child)
-            assert child.returncode==0,child.stderr.read()
+            if child.returncode!=0:
+                raise AssertionError((mode, assembly, child.returncode, child.stderr.read()))
             f.seek(0);output=f.read()
         wall=time.perf_counter()-start
         if raw:return dict(wallMs=wall*1000,cpuMs=cpu*1000 if cpu is not None else None,peakRss=rss,checksum=hashlib.sha256(output).hexdigest())
@@ -205,7 +215,8 @@ with tempfile.TemporaryDirectory(prefix="coderim-offline-cli-") as temp:
                 for m in modes if n%2==0 else modes[::-1]:
                     runs[m].append(measure(m,"OfflineContract",["read",path,repeat]) if case=="read"
                                    else measure(m,"CodeRimCLI",["tokens","--format","text","--snapshot",path],True))
-            assert len({s['checksum'] for batch in runs.values() for s in batch})==1
+            if len({s['checksum'] for batch in runs.values() for s in batch})!=1:
+                raise AssertionError(f'{label} {case} benchmark checksums differed')
             benches[label+"-"+case]=runs
     args.output.write_text(json.dumps(dict(cases=pairs,native=hits,withoutNativeLibrary=independent_encodings,watch=dict(atomicReplacement=watched_states[0],interruptExitVerified=os.name=="posix"),benchmarks=benches),indent=2)+"\n")
     print(f"Matched {len(pairs)} real CLI cases, {len(benches)} paired measurements and {len(hits)} native decoder controls.")
