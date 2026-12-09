@@ -1,41 +1,104 @@
 //! Typed projection of the Windows companion's ProviderCostUsage record.
 use crate::{date, wire::J};
+use std::borrow::Cow;
 
-fn entry<'input>(row: &J<'input>, credits: bool, render: bool) -> Option<J<'input>> {
-    const COUNTS: [&str; 4] = ["inputTokens", "outputTokens", "reasoningTokens", "requests"];
-    row.fields(
-        &["date"],
-        &[
-            "model",
-            "inputTokens",
-            "outputTokens",
-            "reasoningTokens",
-            "requests",
-            "cost",
-            "estimatedCost",
-        ],
-    )?;
-    let day = row.get("date")?;
-    date::days_since_origin(day.s()?.as_bytes())?;
-    let model = row.get("model").unwrap_or(&J::Null);
-    if !matches!(model, J::Null) && model.s()?.encode_utf16().count() > 1024 {
-        return None;
+// Keep validated rows together. The eight output keys need no per-row storage.
+#[derive(Clone, Debug)]
+pub struct Entry<'a> {
+    date: Cow<'a, str>,
+    model: Option<Cow<'a, str>>,
+    counts: [Option<i64>; 4],
+    cost: Option<f64>,
+    estimate: Option<f64>,
+}
+
+impl Entry<'_> {
+    pub fn fields(&self) -> [(&'static str, J<'_>); 8] {
+        let [input, output, reasoning, requests] = self.counts;
+        [
+            ("date", J::Str(Cow::Borrowed(&self.date))),
+            (
+                "model",
+                self.model
+                    .as_deref()
+                    .map_or(J::Null, |s| J::Str(Cow::Borrowed(s))),
+            ),
+            ("inputTokens", input.map_or(J::Null, J::Int)),
+            ("outputTokens", output.map_or(J::Null, J::Int)),
+            ("reasoningTokens", reasoning.map_or(J::Null, J::Int)),
+            ("requests", requests.map_or(J::Null, J::Int)),
+            ("cost", self.cost.map_or(J::Null, J::Float)),
+            ("estimatedCost", self.estimate.map_or(J::Null, J::Float)),
+        ]
     }
-    let counts = COUNTS.map(|key| row.nullable(key));
-    for value in counts {
-        if !matches!(value, J::Null) && value.int()? < 0 {
-            return None;
+}
+
+fn entry<'input>(
+    row: &J<'input>,
+    credits: bool,
+    output: Option<&mut Vec<Entry<'input>>>,
+) -> Option<()> {
+    fn count(value: &J) -> Option<Option<i64>> {
+        match value {
+            J::Null => Some(None),
+            _ => {
+                let n = value.int()?;
+                (n >= 0).then_some(Some(n))
+            }
         }
     }
-    let amount = |key| match row.get(key) {
-        None | Some(J::Null) => Some(None),
-        Some(value) => {
-            let amount = value.float()?;
-            (amount.is_finite() && (credits || amount >= 0.0)).then_some(Some(amount))
+    let amount = |value: &J| match value {
+        J::Null => Some(None),
+        _ => {
+            let n = value.float()?;
+            (n.is_finite() && (credits || n >= 0.0)).then_some(Some(n))
         }
     };
-    let cost = amount("cost")?;
-    let estimate = amount("estimatedCost")?;
+    let (mut date, mut model, mut cost, mut estimate) = (None, None, None, None);
+    let mut counts = [None; 4];
+    let mut extensions = false;
+    // The decoder already rejects duplicate members. Check aliases and metadata
+    // through the common object rules when any extension is present.
+    for (key, value) in row.obj()? {
+        match key.as_ref() {
+            "date" => {
+                let J::Str(s) = value else {
+                    return None;
+                };
+                date::days_since_origin(s.as_bytes())?;
+                date = Some(s);
+            }
+            "model" => {
+                model = match value {
+                    J::Null => None,
+                    J::Str(s) if s.encode_utf16().count() <= 1024 => Some(s),
+                    _ => return None,
+                }
+            }
+            "inputTokens" => counts[0] = count(value)?,
+            "outputTokens" => counts[1] = count(value)?,
+            "reasoningTokens" => counts[2] = count(value)?,
+            "requests" => counts[3] = count(value)?,
+            "cost" => cost = amount(value)?,
+            "estimatedCost" => estimate = amount(value)?,
+            _ => extensions = true,
+        }
+    }
+    if extensions {
+        row.fields(
+            &["date"],
+            &[
+                "model",
+                "inputTokens",
+                "outputTokens",
+                "reasoningTokens",
+                "requests",
+                "cost",
+                "estimatedCost",
+            ],
+        )?;
+    }
+    let day = date?;
     if !credits
         && cost
             .zip(estimate)
@@ -43,20 +106,16 @@ fn entry<'input>(row: &J<'input>, credits: bool, render: bool) -> Option<J<'inpu
     {
         return None;
     }
-    if !render {
-        return Some(J::Null);
+    if let Some(entries) = output {
+        entries.push(Entry {
+            date: day.clone(),
+            model: model.cloned(),
+            counts,
+            cost,
+            estimate,
+        });
     }
-    let [input, output, reasoning, requests] = counts;
-    Some(J::object([
-        ("date", day.clone()),
-        ("model", model.clone()),
-        ("inputTokens", input.clone()),
-        ("outputTokens", output.clone()),
-        ("reasoningTokens", reasoning.clone()),
-        ("requests", requests.clone()),
-        ("cost", cost.map_or(J::Null, J::Float)),
-        ("estimatedCost", estimate.map_or(J::Null, J::Float)),
-    ]))
+    Some(())
 }
 
 pub fn history<'input>(raw: &J<'input>, render: bool) -> Option<J<'input>> {
@@ -87,26 +146,100 @@ pub fn history<'input>(raw: &J<'input>, render: bool) -> Option<J<'input>> {
         None => false,
     };
     let rows = raw.get("entries")?.array()?;
-    let mut entries = if render {
-        Vec::with_capacity(rows.len())
-    } else {
-        Vec::new()
-    };
+    let mut entries = render.then(|| Vec::with_capacity(rows.len()));
     for row in rows {
-        let checked = entry(row, credits, render)?;
-        if render {
-            entries.push(checked);
-        }
+        entry(row, credits, entries.as_mut())?;
     }
-    if !render {
+    let Some(entries) = entries else {
         return Some(J::Null);
-    }
+    };
     Some(J::object([
         ("currency", J::text(currency)),
         ("historyDays", J::Int(days)),
         ("historyLabel", J::text(label)),
         ("windowEnd", end.clone()),
-        ("entries", J::Array(entries)),
+        ("entries", J::CostEntries(entries)),
         ("allowCredits", J::Bool(credits)),
     ]))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{J, history};
+
+    fn project(rows: &str, credits: bool, render: bool) -> Option<String> {
+        let raw = format!(
+            r#"{{"currency":"USD","historyDays":30,"historyLabel":"History","allowCredits":{credits},"entries":[{rows}]}}"#
+        );
+        let value: J = serde_json::from_str(&raw).ok()?;
+        let projected = history(&value, render)?;
+        if !render {
+            assert!(matches!(projected, J::Null));
+        }
+        projected.pretty()
+    }
+
+    #[test]
+    fn entries_keep_field_order_nulls_escaped_names_and_numbers() {
+        let rows = r#"{"requests":7,"estimatedCost":-0.5,"model":"A\u002bB","date":"2024-02-29","x":1,"reasoningTokens":3,"cost":-0.0,"outputTokens":2,"inputTokens":9223372036854775807},{"date":"2024-03-01"}"#;
+        let json = project(rows, true, true).unwrap();
+        let expected = r#"{
+  "currency": "USD",
+  "historyDays": 30,
+  "historyLabel": "History",
+  "windowEnd": null,
+  "entries": [
+    {
+      "date": "2024-02-29",
+      "model": "A\u002BB",
+      "inputTokens": 9223372036854775807,
+      "outputTokens": 2,
+      "reasoningTokens": 3,
+      "requests": 7,
+      "cost": -0,
+      "estimatedCost": -0.5
+    },
+    {
+      "date": "2024-03-01",
+      "model": null,
+      "inputTokens": null,
+      "outputTokens": null,
+      "reasoningTokens": null,
+      "requests": null,
+      "cost": null,
+      "estimatedCost": null
+    }
+  ],
+  "allowCredits": true
+}"#;
+        let newline = if cfg!(windows) { "\r\n" } else { "\n" };
+        assert_eq!(json, expected.replace('\n', newline));
+        assert!(
+            project("", false, true)
+                .unwrap()
+                .contains("\"entries\": []")
+        );
+        assert_eq!(project(rows, true, false).as_deref(), Some("null"));
+    }
+
+    #[test]
+    fn invalid_rows_still_require_the_typed_reader_when_hidden() {
+        for invalid in [
+            r#"{}"#,
+            r#"{"date":"1900-02-29"}"#,
+            r#"{"date":"2000-02-29","cost":-1}"#,
+            r#"{"date":"2000-02-29","cost":1,"estimatedCost":2}"#,
+            r#"{"date":"2000-02-29","model":false}"#,
+            r#"{"date":"2000-02-29","requests":-1}"#,
+            r#"{"date":"2000-02-29","inputTokens":9223372036854775808}"#,
+            r#"{"date":"2000-02-29","Cost":1}"#,
+            r#"{"date":"2000-02-29","$id":2}"#,
+            r#"{"date":"2000-02-29","requests":1,"requests":2}"#,
+        ] {
+            for render in [false, true] {
+                let rows = format!(r#"{{"date":"2000-01-01"}},{invalid}"#);
+                assert!(project(&rows, false, render).is_none(), "{rows}");
+            }
+        }
+    }
 }

@@ -15,6 +15,8 @@ pub enum J<'input> {
     Str(Cow<'input, str>),
     Date(String),
     Array(Vec<J<'input>>),
+    // Output only. Input entries still pass through the bounded object decoder.
+    CostEntries(Vec<crate::cost::Entry<'input>>),
     // Unescaped input names and fixed output names need no allocation.
     Obj(Vec<(Cow<'input, str>, J<'input>)>),
 }
@@ -244,15 +246,6 @@ impl<'input> J<'input> {
         Some(s)
     }
     fn write(&self, out: &mut String, depth: usize) -> Option<()> {
-        let indent = |out: &mut String, n: usize| {
-            if cfg!(windows) {
-                out.push('\r');
-            }
-            out.push('\n');
-            for _ in 0..n {
-                out.push_str("  ");
-            }
-        };
         match self {
             J::Null => out.push_str("null"),
             J::Bool(v) => out.push_str(if *v { "true" } else { "false" }),
@@ -265,40 +258,65 @@ impl<'input> J<'input> {
                 out.push_str(s);
                 out.push('"');
             }
-            J::Array(v) => {
-                out.push('[');
-                for (i, x) in v.iter().enumerate() {
-                    if i > 0 {
-                        out.push(',');
-                    }
-                    indent(out, depth + 1);
-                    x.write(out, depth + 1)?;
-                }
-                if !v.is_empty() {
-                    indent(out, depth);
-                }
-                out.push(']');
-            }
-            J::Obj(v) => {
-                out.push('{');
-                for (i, (k, x)) in v.iter().enumerate() {
-                    if i > 0 {
-                        out.push(',');
-                    }
-                    indent(out, depth + 1);
-                    quoted(out, k);
-                    out.push_str(": ");
-                    x.write(out, depth + 1)?;
-                }
-                if !v.is_empty() {
-                    indent(out, depth);
-                }
-                out.push('}');
-            }
+            J::Array(v) => write_array(out, depth, v, J::write)?,
+            J::Obj(v) => write_object(out, depth, v)?,
+            J::CostEntries(rows) => write_array(out, depth, rows, |row, out, depth| {
+                write_object(out, depth, &row.fields())
+            })?,
         }
         Some(())
     }
 }
+
+fn indent(out: &mut String, n: usize) {
+    if cfg!(windows) {
+        out.push('\r');
+    }
+    out.push('\n');
+    for _ in 0..n {
+        out.push_str("  ");
+    }
+}
+
+fn write_array<T>(
+    out: &mut String,
+    depth: usize,
+    rows: &[T],
+    write: impl Fn(&T, &mut String, usize) -> Option<()>,
+) -> Option<()> {
+    out.push('[');
+    for (i, row) in rows.iter().enumerate() {
+        if i > 0 {
+            out.push(',');
+        }
+        indent(out, depth + 1);
+        write(row, out, depth + 1)?;
+    }
+    if !rows.is_empty() {
+        indent(out, depth);
+    }
+    out.push(']');
+    Some(())
+}
+
+fn write_object(out: &mut String, depth: usize, fields: &[(impl AsRef<str>, J<'_>)]) -> Option<()> {
+    out.push('{');
+    for (i, (key, value)) in fields.iter().enumerate() {
+        if i > 0 {
+            out.push(',');
+        }
+        indent(out, depth + 1);
+        quoted(out, key.as_ref());
+        out.push_str(": ");
+        value.write(out, depth + 1)?;
+    }
+    if !fields.is_empty() {
+        indent(out, depth);
+    }
+    out.push('}');
+    Some(())
+}
+
 // System.Text.Json uses the shortest round-trip digits and switches to
 // scientific notation below 1e-4 or from 1e17. The exponent includes a sign
 // and at least two digits. Numeric fields remain JSON numbers in every case.
