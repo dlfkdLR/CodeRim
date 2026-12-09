@@ -2,6 +2,7 @@
 """Observe update restart and a real AppKit termination veto in disposable signed bundles."""
 import argparse
 import base64
+from concurrent.futures import ThreadPoolExecutor
 import ctypes
 from functools import cache
 import json
@@ -125,7 +126,8 @@ def exercise(directory, label, driver, helper, arch, hold):
                 if name == expected or (helper and name == "CodeRimCLI"):
                     observed.add(child_pid)
                     descendants.update(tree.get(child_pid, []))
-            assert not opened.exists(), "App reopened while a regular parent was still alive"
+            if opened.exists():
+                raise RuntimeError("App reopened while a regular parent was still alive")
             time.sleep(.025)
         if hold > 60:
             try:
@@ -134,14 +136,17 @@ def exercise(directory, label, driver, helper, arch, hold):
                 descendants = process_tree().get(pid, [])
                 names = [name for _, name in descendants]
                 raise RuntimeError(f"{label}: {error}; fixture children at deadline: {names}") from error
-            assert parent.poll() is None, "Parent exited before the bounded veto check"
+            if parent.poll() is not None:
+                raise RuntimeError("Parent exited before the bounded veto check")
             elapsed = time.monotonic() - begin
-            assert 58 <= elapsed <= hold + 2, elapsed
+            if not 58 <= elapsed <= hold + 2:
+                raise RuntimeError(f"Reopen outside the bounded veto interval at {elapsed:.4f}s")
         else:
             if hold:
-                assert len(observed) == 1, (expected, observed)
-                if helper:
-                    assert not descendants, descendants
+                if len(observed) != 1:
+                    raise RuntimeError(f"Expected one {expected} child, observed {observed}")
+                if helper and descendants:
+                    raise RuntimeError(f"Unexpected restart helper children {descendants}")
             clear = time.monotonic()
             if fixture_pid(directory, binary) != pid:
                 raise RuntimeError("The vetoed fixture exited before release")
@@ -287,20 +292,30 @@ def main():
                 driver_errors[label] = str(error) or type(error).__name__
         cases = [("published", "published", None, .7), ("rust", "candidate", args.helper, .7),
                  ("rapid-exit", "candidate", args.helper, 0), ("rolled-back-bundle", "candidate", None, .7)]
-        if args.veto_timeout:
-            cases += [("published-veto-through-timeout", "published", None, 80),
-                      ("veto-through-timeout", "candidate", args.helper, 72)]
-        results = []
-        for label, owner, helper, hold in cases:
+
+        def run_case(case):
+            label, owner, helper, hold = case
             if owner in driver_errors:
-                row = {"case": label, "error": f"{owner} callback driver build failed: {driver_errors[owner]}"}
-            else:
-                try:
-                    row = exercise(work / label, label, drivers[owner], helper, args.arch, hold)
-                except (OSError, RuntimeError, AssertionError, ValueError, subprocess.SubprocessError) as error:
-                    row = {"case": label, "error": str(error) or type(error).__name__}
+                return {"case": label, "error": f"{owner} callback driver build failed: {driver_errors[owner]}"}
+            try:
+                return exercise(work / label, label, drivers[owner], helper, args.arch, hold)
+            except (OSError, RuntimeError, AssertionError, ValueError, subprocess.SubprocessError) as error:
+                return {"case": label, "error": str(error) or type(error).__name__}
+
+        results = []
+        for case in cases:
+            row = run_case(case)
             results.append(row)
             print(json.dumps(row), flush=True)
+        if args.veto_timeout:
+            # Keep dialogs and short timing probes serial. Each long veto owns a
+            # different bundle ID, working directory, parent and reopen record.
+            deadlines = [("published-veto-through-timeout", "published", None, 80),
+                         ("veto-through-timeout", "candidate", args.helper, 72)]
+            with ThreadPoolExecutor(max_workers=2) as workers:
+                for row in workers.map(run_case, deadlines):
+                    results.append(row)
+                    print(json.dumps(row), flush=True)
     report = {"arch": args.arch, "results": results, "recoveryOrder": [item[0] for item in recovery_order],
               "recoveryAlerts": alerts, "recoveryErrors": alert_errors}
     if samples:

@@ -18,11 +18,17 @@ SOURCE = Path("Sources/CodeRim/Services/AppIdentityMigration.swift")
 REFERENCE = "14c332b30fd35cd266b40a4f9384b4b065b63707"
 
 
+def require(condition, message):
+    if not condition:
+        raise RuntimeError(message)
+
+
 def compile_driver(folder, candidate, arch):
     text = (ROOT / SOURCE).read_text() if candidate else subprocess.check_output(
         ["git", "show", f"{REFERENCE}:{SOURCE}"], cwd=ROOT, text=True)
     # Keep the host's real Applications folders and Launch Services identity out of the fixture.
-    assert text.count('"/Applications"') == 1 and text.count('"dev.codexmeter.CodexMeter"') == 2
+    require(text.count('"/Applications"') == 1 and text.count('"dev.codexmeter.CodexMeter"') == 2,
+            "Cannot isolate the Applications directory and bundle identity in the rename fixture")
     text = text.replace('"/Applications"', 'ProcessInfo.processInfo.environment["CODERIM_TEST_APPLICATIONS"]!')
     text = text.replace('"dev.codexmeter.CodexMeter"', 'ProcessInfo.processInfo.environment["CODERIM_TEST_BUNDLE_ID"]')
     service = folder / "AppIdentityMigration.swift"
@@ -65,38 +71,43 @@ def exercise(folder, driver, helper, mode, action):
     with subprocess.Popen([executable, action], env=env) as parent:
         if action == "delay":
             record = wait_record(folder / "helper")
-            assert record["name"] == ("CodeRimRename" if mode == "rust" else "sh"), record
+            require(record["name"] == ("CodeRimRename" if mode == "rust" else "sh"),
+                    f"Unexpected waiting helper {record}")
             # Sample after the pipe handshake, while the original parent is still alive.
             time.sleep(.26)
             listing = subprocess.check_output(["/bin/ps", "-axo", "ppid=,comm="], text=True)
             descendants = [Path(name).name for pp, name in
                            (row.strip().split(maxsplit=1) for row in listing.splitlines()) if pp == record["pid"]]
-            assert parent.poll() is None and not (folder / "opened").exists()
+            require(parent.poll() is None and not (folder / "opened").exists(),
+                    "Rename did not wait for the original app")
             if mode == "rust":
-                assert descendants == [], descendants
+                require(not descendants, f"Unexpected rename helper children {descendants}")
             result["waitingChildren"] = descendants
             released = time.monotonic()
             (folder / "release").touch()
         try:
-            assert parent.wait(timeout=80 if action == "deadline" else 15) == 0
+            status = parent.wait(timeout=80 if action == "deadline" else 15)
+            require(status == 0, f"{mode} {action} parent exited with status {status}")
         except subprocess.TimeoutExpired:
             parent.kill()
             raise
-    assert not legacy.exists() and target.stat().st_ino == inode
-    assert not (folder / "returned").exists(), "the normal migration should exit the original process"
+    require(not legacy.exists() and target.stat().st_ino == inode, "Bundle identity changed during rename")
+    require(not (folder / "returned").exists(), "The normal migration should exit the original process")
     if action in ("normal", "delay"):
         opened = wait_record(folder / "opened")
-        assert opened["id"] == bundle_id and Path(opened["path"]).samefile(target)
+        require(opened["id"] == bundle_id and Path(opened["path"]).samefile(target),
+                "Reopened a different bundle after rename")
         if action == "delay":
             result["releaseToObservedLaunchMs"] = (time.monotonic() - released) * 1000
     elif action == "deadline":
         # The original process observed the helper status before exiting at 62 seconds.
         result["deadline"] = wait_record(folder / "deadline")
-        assert result["deadline"] == {"waitingAt58": "true", "status": "1"}, result
-        assert not (folder / "opened").exists()
+        require(result["deadline"] == {"waitingAt58": "true", "status": "1"},
+                f"Unexpected deadline observation {result}")
+        require(not (folder / "opened").exists(), f"Unexpected relaunch after {action}")
     else:
-        assert wait_record(folder / "cancelled") == {"status": "0"}
-        assert not (folder / "opened").exists()
+        require(wait_record(folder / "cancelled") == {"status": "0"}, "Cancellation did not exit cleanly")
+        require(not (folder / "opened").exists(), f"Unexpected relaunch after {action}")
     return result
 
 
