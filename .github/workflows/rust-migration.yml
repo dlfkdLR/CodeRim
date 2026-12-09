@@ -1131,6 +1131,18 @@ jobs:
           name: windows-${{ matrix.arch }}-bounded-lines
           path: windows-${{ matrix.arch }}-bounded-lines.json
           if-no-files-found: error
+      - name: Compare dashboard session and project name lookups on native Windows
+        if: ${{ !cancelled() && steps.windows_bridge.outcome == 'success' && steps.windows_oracle.outcome == 'success' }}
+        id: analytics_labels
+        run: |
+          $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
+          python Scripts/rust_migration/windows-analytics-labels/check.py --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-analytics-labels.json"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() && (steps.analytics_labels.outcome == 'success' || steps.analytics_labels.outcome == 'failure') }}
+        with:
+          name: windows-${{ matrix.arch }}-analytics-labels
+          path: windows-${{ matrix.arch }}-analytics-labels.json
+          if-no-files-found: error
 
   windows-desktop:
     defaults: *windows-shell
@@ -1158,18 +1170,6 @@ jobs:
             windows-${{ matrix.arch }}-notch-outline.json
             windows-${{ matrix.arch }}-provider-ring.json
             windows-${{ matrix.arch }}-provider-ring-frames
-          if-no-files-found: error
-      - name: Compare dashboard session and project name lookups on native Windows
-        if: ${{ !cancelled() && steps.windows_bridge.outcome == 'success' && steps.windows_oracle.outcome == 'success' }}
-        id: analytics_labels
-        run: |
-          $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
-          python Scripts/rust_migration/windows-analytics-labels/check.py --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-analytics-labels.json"
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: ${{ !cancelled() && (steps.analytics_labels.outcome == 'success' || steps.analytics_labels.outcome == 'failure') }}
-        with:
-          name: windows-${{ matrix.arch }}-analytics-labels
-          path: windows-${{ matrix.arch }}-analytics-labels.json
           if-no-files-found: error
       - name: Compare SQLite-backed analytics costs and session lists with the release
         run: |
