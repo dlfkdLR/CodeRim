@@ -1,0 +1,230 @@
+{
+  "command": "usage --snapshot <private synthetic snapshot> --format json",
+  "entries": 10000,
+  "samplesPerImplementationPerHost": 7,
+  "order": "Seven pairs of new processes per run. The first executable alternated between pairs.",
+  "reference": "Self-contained C# CLI built from that checkout.",
+  "candidate": "Rust comparison executable built for the named Windows target with the comparison-hosts feature.",
+  "units": {
+    "wallMs": "Observer elapsed milliseconds from before opening the temporary stdout file through process exit, output hashing and file close.",
+    "cpuMs": "user plus kernel process time in milliseconds",
+    "peakRss": "peak working set of the CLI process in bytes"
+  },
+  "limits": "The hosted machines and binary builds can vary across runs. The comparisons cover this exported history. They do not establish GUI startup, installed package cost, energy use or a speedup attributable to one commit.",
+  "runs": [
+    {
+      "run": 177,
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/48192795643",
+      "revision": "322baa4b6a350bd6c1dfaabfd4203f0460764553",
+      "comparisonHarnessTree": "f3d8f86a62b0cc6013195341189284d80ab4579c",
+      "hosts": {
+        "arm64": {
+          "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/48192795643/job/147963133869",
+          "artifact": 16232236603,
+          "artifactSha256": "b0ffb83e19430b9d572eb45fa9b48d119212a1fedc5e9de54f63a2d7fdc00954",
+          "rustExecutableSha256": "3c3c3fcedadbc07667a9c3323d4621ce084238dd2d4d5ab3ee134cc0b89edd65",
+          "medians": {
+            "legacy": {
+              "wallMs": 274.1630999998961,
+              "cpuMs": 265.625,
+              "peakRss": 61628416
+            },
+            "rust": {
+              "wallMs": 49.25470000000587,
+              "cpuMs": 31.25,
+              "peakRss": 24662016
+            }
+          }
+        },
+        "x64": {
+          "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/48192795643/job/147963121814",
+          "artifact": 16232407969,
+          "artifactSha256": "3ffebef6d485fcc68ebeccefe1af3feb2c6150ea0766925775f2937eb9c2a5f6",
+          "rustExecutableSha256": "f924e33660efb696fda005f68e2ddef0ca4192ba27e226e431c901292ea425af",
+          "medians": {
+            "legacy": {
+              "wallMs": 195.84099999997306,
+              "cpuMs": 187.5,
+              "peakRss": 56279040
+            },
+            "rust": {
+              "wallMs": 29.13159999997106,
+              "cpuMs": 31.25,
+              "peakRss": 18333696
+            }
+          }
+        }
+      }
+    },
+    {
+      "run": 178,
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/48206888580",
+      "revision": "3b790bf7ce4e2a2104ec820c4b411ebf2acbcfdf",
+      "comparisonHarnessTree": "f3d8f86a62b0cc6013195341189284d80ab4579c",
+      "hosts": {
+        "arm64": {
+          "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/48206888580/job/147972919902",
+          "artifact": 16239131988,
+          "artifactSha256": "783ec4e908795686d6229e51fcc07075338239239aadee415dfe8b99907f1868",
+          "rustExecutableSha256": "15ddcb46e4cd8090644976fcad7065febf8aac4b3edeef16a7a21ded663e301d",
+          "medians": {
+            "legacy": {
+              "wallMs": 179.58370000002333,
+              "cpuMs": 156.25,
+              "peakRss": 61591552
+            },
+            "rust": {
+              "wallMs": 35.58399999997164,
+              "cpuMs": 15.625,
+              "peakRss": 19783680
+            }
+          }
+        },
+        "x64": {
+          "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/48206888580/job/147972919852",
+          "artifact": 16238252613,
+          "artifactSha256": "98ab1deb5cfd4afc76669373698e2585d0f32f780dd62bd44321e7f8d8e2d68a",
+          "rustExecutableSha256": "6c04b4e6ed056d5cfe98a2e7d02e4da2cd075e74f078bb394e371d34bc720f71",
+          "medians": {
+            "legacy": {
+              "wallMs": 320.57309999999006,
+              "cpuMs": 312.5,
+              "peakRss": 56270848
+            },
+            "rust": {
+              "wallMs": 35.727699999995366,
+              "cpuMs": 31.25,
+              "peakRss": 13742080
+            }
+          }
+        }
+      }
+    },
+    {
+      "run": 183,
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/48243850199",
+      "revision": "e7dd263980c51e6b431a7e1750e4f393f6cd5dd5",
+      "comparisonHarnessTree": "f3d8f86a62b0cc6013195341189284d80ab4579c",
+      "hosts": {
+        "arm64": {
+          "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/48243850199/job/148097314664",
+          "artifact": 16254859267,
+          "artifactSha256": "48f2b1abf2e4ab125a69d7fd0480d5c5206be0eac83717ba0e18dd966f135961",
+          "rustExecutableSha256": "46a979015a2ee097006748b1c12b4c000fc414f3889380f8d0016f2506a86415",
+          "medians": {
+            "legacy": {
+              "wallMs": 280.62790000001314,
+              "cpuMs": 265.625,
+              "peakRss": 61648896
+            },
+            "rust": {
+              "wallMs": 47.59079999996629,
+              "cpuMs": 15.625,
+              "peakRss": 19918848
+            }
+          }
+        },
+        "x64": {
+          "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/48243850199/job/148097314620",
+          "artifact": 16256058744,
+          "artifactSha256": "dac0f38c1df07e9b96ad916a2f0945e7de3d5f5b30c0e2c9bac8b20113708213",
+          "rustExecutableSha256": "5960368cbb89e113b5c6eee8bf7972626741fdfc561dababde8d5e724295a0ef",
+          "medians": {
+            "legacy": {
+              "wallMs": 252.11010000003853,
+              "cpuMs": 250.0,
+              "peakRss": 56283136
+            },
+            "rust": {
+              "wallMs": 27.521900000010646,
+              "cpuMs": 15.625,
+              "peakRss": 14352384
+            }
+          }
+        }
+      }
+    }
+  ],
+  "stdoutSha256": "d20f2bb229528c217780c99ea5e04582147b75f08427767de42a3cfa98e9c5f7",
+  "installed": {
+    "run": 183,
+    "revision": "e7dd263980c51e6b431a7e1750e4f393f6cd5dd5",
+    "reference": "Published v2.1.41 MSI",
+    "samplesPerPhase": 7,
+    "scope": "Elapsed time for the installed CLI process and captured output. The published and upgraded candidate installations ran in separate phases. Validation and output hashing followed each timing interval. This fixture has its own input and output hashes.",
+    "hosts": {
+      "x64": {
+        "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/48243850199/job/148097314837",
+        "artifact": 16256865385,
+        "artifactDigest": "sha256:8a051a1630ae3e657935a7d8cd4ed518ee9ed802546f3d27f960510462e7c38e",
+        "publishedMsiSha256": "1816cf6866cce5be8f626b5d85af1757ec890a8d9b8677f80a3385d602bf298d",
+        "installedExecutableSha256": {
+          "published": "319b1cb7004a1cd558df214799206f25282c1b753f6b268f3e81024e460204a4",
+          "candidate": "7aee46dea566e32dd48e4bd9c1afbbe334d17997b75a2ec3aae06e879c2cfd05"
+        },
+        "inputSha256": "26143d41ab07ebec22bf2c6c4b74695f542d92c0194530d9a9c8488856f72b82",
+        "outputSha256": "d11cb5c583b88be510b43452ef011930f24103182c98ab108593cfe3a95763e6",
+        "elapsedMs": {
+          "published": [
+            255.8915,
+            256.1541,
+            255.397,
+            266.8732,
+            259.6335,
+            255.261,
+            255.4178
+          ],
+          "candidate": [
+            29.2189,
+            27.1967,
+            26.599,
+            25.8584,
+            25.7564,
+            25.4985,
+            25.6134
+          ]
+        },
+        "medianMs": {
+          "published": 255.8915,
+          "candidate": 25.8584
+        }
+      },
+      "arm64": {
+        "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/48243850199/job/148097314677",
+        "artifact": 16255194515,
+        "artifactDigest": "sha256:7e68150b43c345726b1b26c313a8482cb92200cbb54e24dbadc34a4943d714ee",
+        "publishedMsiSha256": "393302b1f679fdf1bf82147906c39eb4a045b2a70ed6b7cbb126cb0b0a401073",
+        "installedExecutableSha256": {
+          "published": "e4c865c960ece0ca2dda6ea2b2f04c56c9ad27d7103110cdea828f10fcb6dad4",
+          "candidate": "35d82743edc584952835af07efac9a3cb44e5fe15b63a1619b154db3171c74d8"
+        },
+        "inputSha256": "26143d41ab07ebec22bf2c6c4b74695f542d92c0194530d9a9c8488856f72b82",
+        "outputSha256": "d11cb5c583b88be510b43452ef011930f24103182c98ab108593cfe3a95763e6",
+        "elapsedMs": {
+          "published": [
+            251.9313,
+            244.5501,
+            247.9662,
+            246.1049,
+            248.4036,
+            245.549,
+            243.2385
+          ],
+          "candidate": [
+            26.6634,
+            25.7332,
+            25.506,
+            25.2797,
+            25.9336,
+            26.3879,
+            26.0749
+          ]
+        },
+        "medianMs": {
+          "published": 246.1049,
+          "candidate": 25.9336
+        }
+      }
+    }
+  }
+}
