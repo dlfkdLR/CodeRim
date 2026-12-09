@@ -61,6 +61,75 @@ final class NotchUsageStoreOrderTests: XCTestCase {
         XCTAssertEqual(store.snapshots.map(\.id), store.providerSummaries.map(\.id))
     }
 
+    func testPublishedOrderAssignmentIsObservedOnTheNextRefresh() async throws {
+        let store = makeStore([StubProvider("a"), StubProvider("b"), StubProvider("c")], order: ["c", "b", "a"])
+        XCTAssertEqual(store.providerSummaries.map(\.id), ["c", "b", "a"])
+
+        // Assigning to the projected publisher bypasses the wrapped property's didSet.
+        let orders = PassthroughSubject<[String], Never>()
+        orders.assign(to: &store.$order)
+        orders.send(["a", "b", "c"])
+        XCTAssertEqual(store.providerSummaries.map(\.id), ["a", "b", "c"])
+        store.refresh(providerID: "b")
+        try await waitForRefresh(store, providerID: "b")
+        XCTAssertEqual(store.snapshots.map(\.id), ["a", "b", "c"])
+    }
+
+    func testRefreshSelectsProvidersBeforePublishingProgress() async {
+        let first = StubProvider("a")
+        let excluded = StubProvider("offline")
+        let store = NotchUsageStore(providers: [first, excluded], archive: UsageArchive(defaults: defaults),
+                                    disconnected: ["offline"], order: ["a", "offline"])
+        let subscription = store.$refreshing.sink { ids in
+            if ids.contains("a") { excluded.resolveID = { "renamed" } }
+        }
+        defer { subscription.cancel() }
+
+        await store.refresh()
+
+        XCTAssertEqual(first.fetchCount, 1)
+        XCTAssertEqual(excluded.id, "renamed")
+        XCTAssertEqual(excluded.fetchCount, 0)
+        XCTAssertEqual(store.snapshots.map(\.id), ["a"])
+    }
+
+    func testRefreshChecksEachConnectionAsItResolvesProviderIDs() async {
+        let first = StubProvider("a")
+        let second = StubProvider("b")
+        let store = NotchUsageStore(providers: [first, second], archive: UsageArchive(defaults: defaults),
+                                    disconnected: ["b"])
+        let connections = PassthroughSubject<Set<String>, Never>()
+        connections.assign(to: &store.$disconnected)
+        first.resolveID = {
+            connections.send([])
+            return "a"
+        }
+
+        await store.refresh()
+
+        XCTAssertTrue(store.disconnected.isEmpty)
+        XCTAssertEqual([first.fetchCount, second.fetchCount], [1, 1])
+        XCTAssertEqual(store.snapshots.map(\.id), ["a", "b"])
+    }
+
+    func testLaunchSelectsProvidersBeforeLookingUpAccounts() {
+        let first = StubProvider("a", visibleWhenAbsent: false)
+        let excluded = StubProvider("offline", visibleWhenAbsent: false)
+        first.accountLookup = {
+            excluded.resolveID = { "renamed" }
+            return ProviderAccount(label: nil, plan: nil, source: "test", manageURL: nil)
+        }
+        excluded.accountLookup = {
+            XCTFail("A provider excluded at launch must not read credentials")
+            return nil
+        }
+
+        let store = NotchUsageStore(providers: [first, excluded], archive: UsageArchive(defaults: defaults),
+                                    disconnected: ["offline"], order: ["a", "offline"])
+        XCTAssertEqual(excluded.id, "renamed")
+        XCTAssertEqual(store.snapshots.map(\.id), ["a"])
+    }
+
     func testReturningHiddenProviderRegainsItsConfiguredPosition() async throws {
         let local = StubProvider("local", visibleWhenAbsent: false)
         let store = makeStore([StubProvider("claude"), local, StubProvider("codex")])
@@ -111,15 +180,18 @@ final class NotchUsageStoreOrderTests: XCTestCase {
     }
 
     private final class StubProvider: NotchProvider {
-        let id: String
+        private let originalID: String
+        var resolveID: (() -> String)?
+        var id: String { resolveID?() ?? originalID }
         var displayName: String { id }
         var glyph: ProviderGlyph { .openai }
         let isVisibleWhenAbsent: Bool
+        var accountLookup: (() -> ProviderAccount?)?
         var fetchCount = 0
         var failure: NotchProviderError?
 
         init(_ id: String, visibleWhenAbsent: Bool = true) {
-            self.id = id
+            originalID = id
             isVisibleWhenAbsent = visibleWhenAbsent
         }
 
@@ -132,7 +204,7 @@ final class NotchUsageStoreOrderTests: XCTestCase {
                                                           usedFraction: Double(fetchCount) / 100)])
         }
 
-        func account() -> ProviderAccount? { nil }
+        func account() -> ProviderAccount? { accountLookup?() }
         var signInRoute: SignInRoute { .guidance("") }
         func signOut() async {}
         func presentSignIn() {}
