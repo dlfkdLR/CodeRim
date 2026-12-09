@@ -1,0 +1,867 @@
+{
+  "localCLI": {
+    "sourceReconciliation": {
+      "previousRecord": "../2026-12-05/windows-cli-local-periods.json",
+      "previousRevision": "c80a40eaadba497a7c5f5a1f32cc84cc7871e805",
+      "reviewedRevision": "0e5e18cdc5bf56a68938f9e71b2b5a526c345b97",
+      "previousManifestSHA256": "6b8bf5eb8fb1272993261bfa465c5adb9f68daebaaaef6c91c155f5814cfc51b",
+      "currentManifestSHA256": "de1d0293705e3717817a09af2f411a8b392e4b4edc127a383dfe35c90bbc6bf6",
+      "productionSources": 204,
+      "unchangedGitBlobs": 203,
+      "changed": {
+        "Rust/windows-cli/src/wire.rs": {
+          "before": "bfb1c34b0b25fd3722424ef0cb882814ed2b7928",
+          "after": "176f7853affcfd15b7a08dde70cd441bb922226c"
+        }
+      }
+    },
+    "operation": "Format common fractional costs and quotas directly into the JSON output string using serde_json::Number. Integer, signed zero, extreme exponent and rejection paths retain their existing rules.",
+    "methods": {
+      "source": "Prior CLI at the revision tested in Parity 176.",
+      "proposal": "Integrated formatter. Uses existing serde_json without any manifest change.",
+      "direct": "Local alternative with a direct dependency on the same transitive zmij package. It also avoids one allocation for exceptional exponents. It used less CPU in some workloads, including the synthetic extreme case on arm64. It did not consistently beat the proposal in both slices."
+    },
+    "checks": "108 byte comparisons per implementation and host architecture against prior reference receipts. Three additional 10,000-row snapshots per architecture matched exactly. A separate local suite passed 152 native and 136 compatibility cases. Independent review compared 184,553 bit patterns per architecture. Results matched prior Rust. The four approved signed powers of two differ from the local .NET 10.0.12 formatter.",
+    "measurements": "Median of 18 fresh CLI processes in each workload and variant on an Apple Silicon Mac. Six launch orders repeated three times. Values are wall milliseconds, process CPU milliseconds and peak RSS bytes. x86_64 used Rosetta. Heap requests are separate instrumented arm64 runs. The names of the instrumented executables differed in length by up to two bytes, which may affect launch allocations. Mixed CPU and wall results do not establish Windows speedups or lower battery use.",
+    "medians": {
+      "arm64": {
+        "writer": {
+          "source": [
+            2.4441,
+            1.434,
+            2277376.0
+          ],
+          "proposal": [
+            2.213,
+            1.348,
+            2228224.0
+          ],
+          "direct": [
+            2.3311,
+            1.3805,
+            2277376.0
+          ]
+        },
+        "thousand": {
+          "source": [
+            2.7584,
+            1.7935,
+            3227648.0
+          ],
+          "proposal": [
+            2.8178,
+            1.775,
+            3211264.0
+          ],
+          "direct": [
+            2.7329,
+            1.794,
+            3211264.0
+          ]
+        },
+        "ten-thousand": {
+          "source": [
+            7.6495,
+            6.468,
+            15728640.0
+          ],
+          "proposal": [
+            7.6573,
+            6.4165,
+            15712256.0
+          ],
+          "direct": [
+            7.5715,
+            6.306,
+            15712256.0
+          ]
+        },
+        "decimal": {
+          "source": [
+            9.33,
+            8.187,
+            18595840.0
+          ],
+          "proposal": [
+            9.396,
+            8.043,
+            18579456.0
+          ],
+          "direct": [
+            8.9937,
+            7.688,
+            18579456.0
+          ]
+        },
+        "extreme": {
+          "source": [
+            11.6205,
+            10.256,
+            20054016.0
+          ],
+          "proposal": [
+            11.4821,
+            10.253,
+            20054016.0
+          ],
+          "direct": [
+            11.0043,
+            9.707,
+            20037632.0
+          ]
+        },
+        "integral": {
+          "source": [
+            9.8646,
+            8.613,
+            18186240.0
+          ],
+          "proposal": [
+            9.7984,
+            8.5525,
+            18186240.0
+          ],
+          "direct": [
+            9.8484,
+            8.4085,
+            18186240.0
+          ]
+        },
+        "hidden": {
+          "source": [
+            4.7005,
+            3.678,
+            5373952.0
+          ],
+          "proposal": [
+            4.7326,
+            3.7685,
+            5373952.0
+          ],
+          "direct": [
+            4.7922,
+            3.773,
+            5357568.0
+          ]
+        }
+      },
+      "x86_64": {
+        "thousand": {
+          "source": [
+            8.9448,
+            6.673,
+            4902912.0
+          ],
+          "proposal": [
+            9.2288,
+            6.834,
+            4907008.0
+          ],
+          "direct": [
+            8.6264,
+            6.403,
+            4902912.0
+          ]
+        },
+        "extreme": {
+          "source": [
+            22.6681,
+            20.402,
+            16117760.0
+          ],
+          "proposal": [
+            22.8088,
+            20.4135,
+            16134144.0
+          ],
+          "direct": [
+            22.3597,
+            20.2275,
+            16132096.0
+          ]
+        },
+        "integral": {
+          "source": [
+            20.269,
+            17.7325,
+            15364096.0
+          ],
+          "proposal": [
+            20.5335,
+            17.9715,
+            15368192.0
+          ],
+          "direct": [
+            20.282,
+            17.7595,
+            15364096.0
+          ]
+        },
+        "ten-thousand": {
+          "source": [
+            16.768,
+            14.255,
+            15069184.0
+          ],
+          "proposal": [
+            16.5682,
+            14.1285,
+            15077376.0
+          ],
+          "direct": [
+            16.6735,
+            14.26,
+            15077376.0
+          ]
+        },
+        "hidden": {
+          "source": [
+            12.0449,
+            9.777,
+            7045120.0
+          ],
+          "proposal": [
+            12.0285,
+            10.1605,
+            7049216.0
+          ],
+          "direct": [
+            12.0151,
+            9.7685,
+            7045120.0
+          ]
+        },
+        "decimal": {
+          "source": [
+            19.8068,
+            17.1985,
+            15773696.0
+          ],
+          "proposal": [
+            19.0289,
+            16.5045,
+            15763456.0
+          ],
+          "direct": [
+            19.0374,
+            16.5085,
+            14792704.0
+          ]
+        },
+        "writer": {
+          "source": [
+            8.0084,
+            5.914,
+            3801088.0
+          ],
+          "proposal": [
+            8.0908,
+            6.0245,
+            3809280.0
+          ],
+          "direct": [
+            8.1772,
+            5.9355,
+            3813376.0
+          ]
+        }
+      }
+    },
+    "heap": {
+      "writer": {
+        "source": {
+          "alloc": 458,
+          "realloc": 201,
+          "peakLiveBytes": 180222,
+          "allocatedBytes": 284159
+        },
+        "proposal": {
+          "alloc": 416,
+          "realloc": 201,
+          "peakLiveBytes": 180094,
+          "allocatedBytes": 278785
+        },
+        "direct": {
+          "alloc": 416,
+          "realloc": 201,
+          "peakLiveBytes": 180094,
+          "allocatedBytes": 278783
+        }
+      },
+      "thousand": {
+        "source": {
+          "alloc": 3098,
+          "realloc": 32,
+          "peakLiveBytes": 1085181,
+          "allocatedBytes": 2035274
+        },
+        "proposal": {
+          "alloc": 2114,
+          "realloc": 32,
+          "peakLiveBytes": 1085053,
+          "allocatedBytes": 1909324
+        },
+        "direct": {
+          "alloc": 2114,
+          "realloc": 32,
+          "peakLiveBytes": 1085053,
+          "allocatedBytes": 1909322
+        }
+      },
+      "ten-thousand": {
+        "source": {
+          "alloc": 29957,
+          "realloc": 39,
+          "peakLiveBytes": 9727091,
+          "allocatedBytes": 18480192
+        },
+        "proposal": {
+          "alloc": 20114,
+          "realloc": 39,
+          "peakLiveBytes": 9726963,
+          "allocatedBytes": 17220290
+        },
+        "direct": {
+          "alloc": 20114,
+          "realloc": 39,
+          "peakLiveBytes": 9726963,
+          "allocatedBytes": 17220288
+        }
+      },
+      "decimal": {
+        "source": {
+          "alloc": 40114,
+          "realloc": 10040,
+          "peakLiveBytes": 10902176,
+          "allocatedBytes": 24628631
+        },
+        "proposal": {
+          "alloc": 20114,
+          "realloc": 10040,
+          "peakLiveBytes": 10902176,
+          "allocatedBytes": 22068633
+        },
+        "direct": {
+          "alloc": 20114,
+          "realloc": 10040,
+          "peakLiveBytes": 10902176,
+          "allocatedBytes": 22068631
+        }
+      },
+      "extreme": {
+        "source": {
+          "alloc": 59388,
+          "realloc": 29410,
+          "peakLiveBytes": 11067969,
+          "allocatedBytes": 25262414
+        },
+        "proposal": {
+          "alloc": 59008,
+          "realloc": 29410,
+          "peakLiveBytes": 11067969,
+          "allocatedBytes": 25213776
+        },
+        "direct": {
+          "alloc": 39638,
+          "realloc": 29410,
+          "peakLiveBytes": 11067969,
+          "allocatedBytes": 22734414
+        }
+      },
+      "integral": {
+        "source": {
+          "alloc": 20114,
+          "realloc": 10040,
+          "peakLiveBytes": 10738779,
+          "allocatedBytes": 21905234
+        },
+        "proposal": {
+          "alloc": 20114,
+          "realloc": 10040,
+          "peakLiveBytes": 10738779,
+          "allocatedBytes": 21905236
+        },
+        "direct": {
+          "alloc": 20114,
+          "realloc": 10040,
+          "peakLiveBytes": 10738779,
+          "allocatedBytes": 21905234
+        }
+      },
+      "hidden": {
+        "source": {
+          "alloc": 10110,
+          "realloc": 29,
+          "peakLiveBytes": 3493680,
+          "allocatedBytes": 4039495
+        },
+        "proposal": {
+          "alloc": 10110,
+          "realloc": 29,
+          "peakLiveBytes": 3493680,
+          "allocatedBytes": 4039497
+        },
+        "direct": {
+          "alloc": 10110,
+          "realloc": 29,
+          "peakLiveBytes": 3493680,
+          "allocatedBytes": 4039495
+        }
+      }
+    },
+    "scope": "Native Windows validation is pending for this change. All hosted results below predate the formatter and the extra parallel drivers."
+  },
+  "localUsageComparison": {
+    "scheduling": "87592b66d78fa6ddc8b385b31793dcf0a2b0f8c8",
+    "check": "d8254ead87830a7bc7fad226525a75771a7e1264",
+    "drivers": [
+      "desktop-mobile-order",
+      "ollama-local",
+      "opencode-activity-contract",
+      "transcript-contract",
+      "turn-activity"
+    ],
+    "orderedTrials": [
+      {
+        "mode": "source",
+        "wall": 30.40723629099375,
+        "cpu": 21.887149,
+        "peak": 1,
+        "all": false
+      },
+      {
+        "mode": "proposal",
+        "wall": 13.971688041012385,
+        "cpu": 20.399106000000003,
+        "peak": 2,
+        "all": false
+      },
+      {
+        "mode": "proposal",
+        "wall": 14.811353750003036,
+        "cpu": 20.976584999999993,
+        "peak": 2,
+        "all": false
+      },
+      {
+        "mode": "source",
+        "wall": 23.045308916000067,
+        "cpu": 20.434210000000007,
+        "peak": 1,
+        "all": false
+      },
+      {
+        "mode": "proposal",
+        "wall": 80.57018529200286,
+        "cpu": 123.00426700000001,
+        "peak": 2,
+        "all": true
+      },
+      {
+        "mode": "source",
+        "wall": 89.28667787500308,
+        "cpu": 121.451683,
+        "peak": 2,
+        "all": true
+      }
+    ],
+    "scope": "Local Apple Silicon. Times in seconds. The first four trials isolate five drivers, with two runs per mode used to calculate the median. The last two include those five and the eighteen already scheduled together. Other checks excluded. All 23 driver logs matched. CPU covers child processes. The larger group used slightly more CPU in its one candidate trial. The scheduling measurements precede the separate output check.",
+    "regression": "The three mobile exporters could all exit successfully with no rows. Each must now emit 616 rows. The v2.1.41 stream must match the digest observed in both Mac jobs of runs 174 through 176. All line comparisons remain mandatory. Both Mac slices passed. The new check rejected all 80 mutation trials, including 18 the previous check accepted.",
+    "releaseSHA256": "083e26571bb128341a84548adbe43f24bb9dd2d738b98a45dad0d9f70e8adaa3"
+  },
+  "hostedBeforeChanges": {
+    "ordinaryCI638": {
+      "head": "c54b12955993dbc2e5b5d8c4b2fff8dff66d608a",
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/48080078096",
+      "conclusion": "success",
+      "jobs": {
+        "success": 6
+      }
+    },
+    "firstAttempts": {
+      "175": {
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/48070174583",
+        "head": "c88a90d88bf75afd2f5d36da7458f63e8d2d3c89",
+        "attempt": 1,
+        "conclusion": "failure",
+        "outcomes": {
+          "success": 22,
+          "failure": 5,
+          "cancelled": 1,
+          "skipped": 3
+        },
+        "failed": {
+          "macos-storage-menu (macos-26, arm64)": [
+            "Compare native status menu actions and rendering"
+          ],
+          "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+            "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+          ],
+          "macos-menu-replay": [
+            "Replay the signed menu probes in opposite order on a fresh Mac"
+          ],
+          "macos-bundle-x86_64": [
+            "Observe the production update restart callback and bounded AppKit veto"
+          ],
+          "iphone-provider-frames": [
+            "Require exact provider frames across builds and their repeats"
+          ]
+        }
+      },
+      "176": {
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/48079759904",
+        "head": "c54b12955993dbc2e5b5d8c4b2fff8dff66d608a",
+        "attempt": 1,
+        "conclusion": "failure",
+        "outcomes": {
+          "success": 24,
+          "failure": 5,
+          "cancelled": 2,
+          "skipped": 1
+        },
+        "failed": {
+          "macos-storage-menu (macos-26, arm64)": [
+            "Compare native status menu actions and rendering"
+          ],
+          "windows-package (windows-11-arm, arm64, aarch64-pc-windows-msvc)": [],
+          "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+            "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+          ],
+          "iphone-provider-frames": [
+            "Require exact provider frames across builds and their repeats"
+          ],
+          "macos-bundle-x86_64": [
+            "Observe the production update restart callback and bounded AppKit veto"
+          ]
+        }
+      }
+    },
+    "stepTiming": {
+      "174": {
+        "stepSeconds": {
+          "macos-storage-menu (macos-26, arm64)": 38,
+          "macos-storage-menu (macos-26-intel, x86_64)": 40,
+          "macos (macos-26, storage)": 425,
+          "macos (macos-26, usage)": 359,
+          "macos (macos-26-intel, usage)": 728,
+          "macos (macos-26-intel, storage)": 536
+        },
+        "packageDispatchToStart": 4,
+        "packageSeconds": 654,
+        "firstAttemptSeconds": 2850
+      },
+      "175": {
+        "stepSeconds": {
+          "macos-storage-menu (macos-26, arm64)": 33,
+          "macos-storage-menu (macos-26-intel, x86_64)": 41,
+          "macos (macos-26-intel, storage)": 604,
+          "macos (macos-26-intel, usage)": 467,
+          "macos (macos-26, usage)": 422
+        },
+        "packageDispatchToStart": 3,
+        "packageSeconds": 236,
+        "firstAttemptSeconds": 3053
+      },
+      "176": {
+        "stepSeconds": {
+          "macos-storage-menu (macos-26-intel, x86_64)": 26,
+          "macos-storage-menu (macos-26, arm64)": 17,
+          "macos (macos-26-intel, storage)": 1191,
+          "macos (macos-26, storage)": 408,
+          "macos (macos-26-intel, usage)": 498,
+          "macos (macos-26, usage)": 303
+        },
+        "packageDispatchToStart": 1953,
+        "packageSeconds": 380,
+        "firstAttemptSeconds": 3572
+      }
+    },
+    "timingScope": "Dispatch-to-start includes runner queue time. The ARM64 storage job did not acquire a machine in 175. Workload, runner availability and host load varied. The longer Intel storage job in 176 also took longer to compile its initial release archive. No end-to-end CI improvement is inferred.",
+    "iPhone": {
+      "175": {
+        "xcresultId": 16171978750,
+        "xcresultSHA256": "sha256:c21c708b05055eb1b30ef815df6eca5cbad22eeb23f75dedc3929f8ec092b6e4",
+        "passed": 73,
+        "skipped": 0,
+        "duplicateDeviceUITestSeconds": 37.782,
+        "providerArtifact": 16174099377,
+        "providerDigest": "sha256:5640d1d70fe7829a5a2947fbd5ed08eadd67d1404a8b0864e95a9e78a5daa191",
+        "providerCases": 10,
+        "device": [
+          "iPhone 17 Pro",
+          "26.4.1"
+        ],
+        "matchingPairsOutOfTen": {
+          "settled-provider-list": 2,
+          "settled-provider-match": 3,
+          "settled-no-provider": 2,
+          "before-provider-selection-screen": 10
+        },
+        "maximumChangedPixels": 53350,
+        "allPairBounds": [
+          [
+            0,
+            274,
+            273,
+            553
+          ],
+          [
+            1,
+            278,
+            273,
+            553
+          ],
+          [
+            416,
+            1476,
+            421,
+            1541
+          ],
+          [
+            572,
+            1476,
+            577,
+            1541
+          ]
+        ]
+      },
+      "176": {
+        "xcresultId": 16177058696,
+        "xcresultSHA256": "sha256:89559985771f6bb0008d316e451cd02cefc9599b875a3ba47c68ef0f63e2dfb2",
+        "passed": 73,
+        "skipped": 0,
+        "duplicateDeviceUITestSeconds": 37.649,
+        "providerArtifact": 16175854912,
+        "providerDigest": "sha256:f45f69dad28e6c9be5c811a5543e5c4a9b150be962d431015ea4135b6bc6c30a",
+        "providerCases": 10,
+        "device": [
+          "iPhone 17 Pro",
+          "26.4.1"
+        ],
+        "matchingPairsOutOfTen": {
+          "settled-provider-list": 10,
+          "settled-provider-match": 1,
+          "settled-no-provider": 10,
+          "before-provider-selection-screen": 10
+        },
+        "maximumChangedPixels": 394,
+        "allPairBounds": [
+          [
+            416,
+            1476,
+            421,
+            1541
+          ]
+        ]
+      },
+      "scope": "Each run includes a simulator suite and five provider runs on the same simulator within that comparison. The provider comparison includes the published source. All forty exact RGBA pairs remain required. Only the filtered query differed in 176, at the insertion caret. Repetitions of each development build also differed."
+    },
+    "targetedRetries": {
+      "2": {
+        "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/48079759904/job/147573772908",
+        "outcome": "failure",
+        "job": "windows-package (windows-11-arm, arm64, aarch64-pc-windows-msvc)"
+      },
+      "3": {
+        "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/48079759904/job/147812908400",
+        "outcome": "success",
+        "job": "macos-bundle"
+      },
+      "4": {
+        "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/48079759904/job/147886746912",
+        "outcome": "failure",
+        "job": "macos-storage-menu (macos-26, arm64)"
+      }
+    },
+    "menu": "In attempts 1 and 4 on ARM64, the first cross-build menu pair differed by four pixels. The reverse pair matched exactly in each attempt. Attempt 1 never acquired the separate replay runner. Attempt 4 reused the signed reference on a fresh runner in reverse order. All four matched positions agreed across runs. Both within-run comparisons failed.",
+    "rollbackWatermarks": {
+      "arm64": [
+        100,
+        125,
+        133,
+        133
+      ],
+      "x86_64": [
+        100,
+        125,
+        133,
+        133
+      ]
+    },
+    "macRecovery": "Both recovery dialogs appeared on ARM64 in attempt 3. On Intel macOS 26 the published dialog appeared. The candidate timed out after 45 seconds. The sample includes NSAlert initialization and a synchronous IconServices wait. Installation and data rollback results do not establish recovery parity.",
+    "wholeApp": {
+      "arm64": {
+        "host": "macOS-26.7.2-arm64-arm-64bit-Mach-O",
+        "scope": "Main app PID. Empty profile, network and personal home blocked. No control of concurrent system load.",
+        "power": "Now drawing from 'AC Power'",
+        "hash": {
+          "reference": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+          "candidate": "fe060db0a31397a4bebd84e59a8bed3cbc2ba9799352350faa6237c7b14e3526"
+        },
+        "reference": {
+          "cpuPercent": 1.2978996840609616,
+          "footprintMiB": 19.47076416015625,
+          "peakMiB": 19.6114501953125,
+          "energyCounter": 0,
+          "fresh_profile": {
+            "ms": 245.1345420000024,
+            "cpuMs": 205.0345
+          },
+          "reopened_profile": {
+            "ms": 255.78558400000873,
+            "cpuMs": 218.75675
+          }
+        },
+        "candidate": {
+          "cpuPercent": 0.3074435725023715,
+          "footprintMiB": 18.58013916015625,
+          "peakMiB": 18.65826416015625,
+          "energyCounter": 0,
+          "fresh_profile": {
+            "ms": 272.30224999999564,
+            "cpuMs": 211.51104167
+          },
+          "reopened_profile": {
+            "ms": 250.76558400000692,
+            "cpuMs": 208.3275
+          }
+        }
+      },
+      "x86_64": {
+        "host": "macOS-26.6.1-x86_64-i386-64bit-Mach-O",
+        "scope": "Main app PID. Empty profile, network and personal home blocked. No control of concurrent system load.",
+        "power": "Now drawing from 'AC Power'",
+        "hash": {
+          "reference": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+          "candidate": "fe060db0a31397a4bebd84e59a8bed3cbc2ba9799352350faa6237c7b14e3526"
+        },
+        "reference": {
+          "cpuPercent": 1.753508543139508,
+          "footprintMiB": 13.1875,
+          "peakMiB": 13.25,
+          "energyCounter": 0,
+          "fresh_profile": {
+            "ms": 802.5541470000235,
+            "cpuMs": 652.549801
+          },
+          "reopened_profile": {
+            "ms": 658.4873629999493,
+            "cpuMs": 610.266031
+          }
+        },
+        "candidate": {
+          "cpuPercent": 0.40088976213153166,
+          "footprintMiB": 12.26953125,
+          "peakMiB": 12.30859375,
+          "energyCounter": 0,
+          "fresh_profile": {
+            "ms": 664.5629470000358,
+            "cpuMs": 615.91092
+          },
+          "reopened_profile": {
+            "ms": 593.4368120000499,
+            "cpuMs": 534.871145
+          }
+        }
+      }
+    },
+    "limits": "Hosted main process, AC power, empty isolated profiles and uncontrolled caches. Each of three idle pairs used a 45-second warmup and a 90-second measurement per application. Five launch pairs per profile type measured process spawn to the first observation of a layer-25 notch window. The actual display change can precede this observation. Timing and CPU are separate medians. Fresh ARM64 visibility and launch CPU regressed in 176. Energy counters stayed at zero, so battery impact remains unverified.",
+    "windows": {
+      "tray": {
+        "x64": {
+          "public": {
+            "total": 5,
+            "registered": 5,
+            "hidden": 5,
+            "visible": 5
+          },
+          "rust": {
+            "total": 5,
+            "registered": 5,
+            "hidden": 5,
+            "visible": 5
+          }
+        },
+        "arm64": {
+          "public": {
+            "total": 5,
+            "registered": 0,
+            "hidden": 0,
+            "visible": 0
+          },
+          "rust": {
+            "total": 5,
+            "registered": 0,
+            "hidden": 0,
+            "visible": 0
+          }
+        }
+      },
+      "arm64": "The hosted runner disconnected during MSI verification in attempts 1 and 2. Neither attempt produced the installation artifact. The ARM64 tray controls also failed to register.",
+      "x64": {
+        "msiChecks": 15,
+        "publishedUpgradePhases": 6,
+        "msixChecks": 6,
+        "accountAndSourceViewPairs": 26,
+        "footprint": {
+          "published": {
+            "files": 18,
+            "bytes": 210192960.0,
+            "publicCliBytes": 85476168
+          },
+          "candidate": {
+            "files": 22,
+            "bytes": 207259028.0,
+            "publicCliBytes": 751104
+          },
+          "candidateMsiBytes": 142974976,
+          "publishedMsiBytes": 144211968
+        },
+        "installedInputs": 21,
+        "fullCreditHistoryMedianMs": {
+          "published": 254.4032,
+          "candidate": 29.7523
+        }
+      }
+    },
+    "artifacts": {
+      "macos-migration-installation": {
+        "id": 16216978205,
+        "digest": "sha256:a1a7d42a79cdaed1a13ed074dc333e40a4de5293e209dbc21eb8f3cc150c4e23"
+      },
+      "macos-migration-installation-x86_64": {
+        "id": 16180384567,
+        "digest": "sha256:54154216df819b84ae4e9f10e6d23b656b1434d2781fd58c78b268cd99cea548"
+      },
+      "windows-x64-migration-installation": {
+        "id": 16178245352,
+        "digest": "sha256:f0de0ce51d37babfae7e6e9982d45dd5842300847c432d16faa7a5b352c2e900"
+      },
+      "macos-arm64-storage-and-menu-attempt-4": {
+        "id": 16227382527,
+        "digest": "sha256:7ca27b58e185770babc54773c5a5d78ad87d85c72940a09726f84bc7fa273458"
+      },
+      "macos-arm64-storage-and-menu": {
+        "id": 16178112706,
+        "digest": "sha256:044b19c723182bb9d90dcc40da037505dbb170a54a66387090728e72233691b8"
+      },
+      "windows-x64-tray-menu": {
+        "id": 16177402748,
+        "digest": "sha256:d21c201eade91f83e5b7ab04d1ed2867911a12fe670f94a5a35a3f06d24e9557"
+      },
+      "windows-arm64-tray-menu": {
+        "id": 16176727365,
+        "digest": "sha256:4ae2a00d2af95b6459a48f9925febf01a6764b9563fe3578079ec849266d62b3"
+      },
+      "macos-app-resource-comparison": {
+        "id": 16182910508,
+        "digest": "sha256:6d09b095d3015ebcf6893fa6001361e58347c08d65445f180356e24b9d2e8541"
+      },
+      "macos-app-resource-comparison-x86_64": {
+        "id": 16182585254,
+        "digest": "sha256:62714509f5579f5c4eeb19666233b9346389419b2b51cc4fa405e2243c72c0b6"
+      }
+    }
+  },
+  "localVerification": "The integrated Rust workspace passed formatting, Clippy with warnings denied and 125 release tests on macOS arm64. Independent checks were separate from the formal development harness. Its scoped snapshots had no recognized test command and no imported review attestation. The formal verdict remains inconclusive."
+}
