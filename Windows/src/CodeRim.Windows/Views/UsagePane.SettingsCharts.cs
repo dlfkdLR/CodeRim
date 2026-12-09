@@ -47,8 +47,16 @@ internal sealed partial class UsagePane
         var project = SettingsUsageAnalytics.CreateSeriesProjection(snapshot, grouping, settings.Current.ShowCachedInput);
         var series = project(null);
         var days = snapshot.Days.Select(day => (Day: day, Series: project(day))).ToArray();
-        var layout = new WindowsSettingsChart(days.SelectMany(row => row.Series.Select(value => value.Tokens)).ToArray(),
-            days.Length, series.Count, line);
+        var cellCount = checked(days.Length * series.Count);
+        // The chart owns a snapshot for subsequent WPF resizes. Bound the temporary input to 2 KiB of stack.
+        Span<long> tokens = cellCount <= 256 ? stackalloc long[cellCount] : new long[cellCount];
+        var cell = 0;
+        foreach (var row in days)
+        {
+            for (var column = 0; column < row.Series.Count; column++)
+                tokens[cell++] = row.Series[column].Tokens;
+        }
+        var layout = new WindowsSettingsChart(tokens[..cell], days.Length, series.Count, line);
         var chart = new Grid { Height = line ? 160 : 190, Margin = new Thickness(0, 18, 0, 0) };
         chart.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(48) }); chart.ColumnDefinitions.Add(new ColumnDefinition());
         chart.RowDefinitions.Add(new RowDefinition()); chart.RowDefinitions.Add(new RowDefinition { Height = new GridLength(18) });
