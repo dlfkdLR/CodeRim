@@ -242,17 +242,23 @@ def save_owned_png(directory, receipt, destination):
     width, height = receipt["Width"], receipt["Height"]
     if len(raw) != width * height * 4 or hashlib.sha256(raw).hexdigest() != receipt["independent"]["bgraSha256"]:
         raise RuntimeError("Inconsistent synthetic window pixels for PNG")
-    rgba = bytearray(raw)
-    rgba[0::4], rgba[2::4] = raw[2::4], raw[0::4]
     stride = width * 4
-    rows = b"".join(b"\0" + rgba[i:i + stride] for i in range(0, len(rgba), stride))
+    scanline = bytearray(stride + 1)  # PNG filter byte followed by RGBA.
+    compressor = zlib.compressobj()
+    compressed = bytearray()
+    for offset in range(0, len(raw), stride):
+        row = raw[offset:offset + stride]
+        scanline[1:] = row
+        scanline[1::4], scanline[3::4] = row[2::4], row[0::4]
+        compressed.extend(compressor.compress(scanline))
+    compressed.extend(compressor.flush())
 
     def chunk(kind, data):
         return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
 
     destination.parent.mkdir(exist_ok=True)
     destination.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">2I5B", width, height, 8, 6, 0, 0, 0))
-                            + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
+                            + chunk(b"IDAT", compressed) + chunk(b"IEND", b""))
 
 
 def run(version, work, probe, seed_clock=None):
