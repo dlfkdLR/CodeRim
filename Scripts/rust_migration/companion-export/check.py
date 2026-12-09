@@ -45,21 +45,32 @@ def main():
             import difflib
             raise RuntimeError("".join(difflib.unified_diff(outputs['release'].decode().splitlines(True),
                                                            outputs['candidate'].decode().splitlines(True))))
+        # Ten file and error cases followed by all 96 round trips in main.swift.
+        digest = hashlib.sha256(outputs["release"]).hexdigest()
+        if digest != "9f161f89b09d9199b4ec8c7c09ff6096a7b9907ea3dd7916b4266dc88e43b368":
+            raise RuntimeError(f"Unexpected v2.1.41 snapshot file results: {digest}")
         # Each writer upgrades/replaces the other and each retained reader can reopen its bytes.
         dest = work / "transition"
         for i, mode in enumerate(["release", "candidate", "release", "candidate"]):
             expected = subprocess.check_output([programs[mode], "one", dest, str(i)])
-            for reader in programs.values():
-                assert expected == subprocess.check_output([reader, "read", dest, str(i)])
+            snapshot = dest / "공유" / "Usage Export" / "snapshot.json"
+            if expected != hashlib.sha256(snapshot.read_bytes()).hexdigest().encode("ascii") + b"\n":
+                raise RuntimeError(f"{mode} writer did not report the saved bytes for revision {i}")
+            for name, reader in programs.items():
+                if subprocess.check_output([reader, "read", dest, str(i)]) != expected:
+                    raise RuntimeError(f"{name} could not reopen {mode} revision {i}")
         # Independent processes check real atomic replacement, including readers from both generations.
-        with subprocess.Popen([programs["release"], "writer", dest]) as old_writer, \
-             subprocess.Popen([programs["candidate"], "writer", dest]) as new_writer:
-            for exe in programs.values():
-                subprocess.run([exe, "reader", dest], check=True, stdout=subprocess.DEVNULL)
-            if old_writer.wait() or new_writer.wait():
-                raise RuntimeError("Concurrent publisher failed")
+        with (subprocess.Popen([programs["release"], "writer", dest], stdout=subprocess.PIPE) as old_writer,
+              subprocess.Popen([programs["candidate"], "writer", dest], stdout=subprocess.PIPE) as new_writer):
+            for name, exe in programs.items():
+                if subprocess.check_output([exe, "reader", dest]) != b"2000 complete snapshots\n":
+                    raise RuntimeError(f"Incomplete concurrent reads from {name}")
+            for writer in (old_writer, new_writer):
+                output, _ = writer.communicate()
+                if writer.returncode != 0 or output != b"400 publications\n":
+                    raise RuntimeError("Concurrent publisher failed or stopped early")
         print(args.arch, len(outputs["release"].splitlines()), "matching file cases, 8 cross-version opens, "
-              "800 publications and 4000 complete reads", hashlib.sha256(outputs["release"]).hexdigest(), flush=True)
+              "800 publications and 4000 complete reads", digest, flush=True)
         if not args.benchmark:
             return
         data = []

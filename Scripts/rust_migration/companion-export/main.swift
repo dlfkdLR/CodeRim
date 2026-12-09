@@ -55,11 +55,14 @@ case "one":
 case "read":
     print(try verify(fixture(Int(args[3])!), file))
 case "writer":
-    for i in 0..<400 { try CompanionSnapshotFile.write(fixture(i%7), to: file) }
+    let revisions = 0..<400
+    for i in revisions { try CompanionSnapshotFile.write(fixture(i%7), to: file) }
+    print(revisions.count, "publications")
 case "reader":
     let valid = try Set((0..<7).map { try CompanionSnapshotFile.encode(fixture($0)) })
-    for _ in 0..<2000 { check(try valid.contains(Data(contentsOf: file)), "partial or unknown bytes") }
-    print("2000 complete snapshots")
+    let reads = 0..<2000
+    for _ in reads { check(try valid.contains(Data(contentsOf: file)), "partial or unknown bytes") }
+    print(reads.count, "complete snapshots")
 case "bench":
     let count = Int(args[3])!, loops = Int(args[4])!
     let values = [fixture(1, count), fixture(2, count)]
