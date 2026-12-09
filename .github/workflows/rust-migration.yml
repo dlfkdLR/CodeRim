@@ -1509,11 +1509,23 @@ jobs:
             ConvertTo-Json -Depth 5 | Set-Content 'Artifacts/windows-rust-package.json'
           python Windows/tests/cli_regression_tests.py --owned-accounts (Join-Path $dest 'CodeRimCLI.exe')
       - name: Compare cold compatibility commands and verify the updater signing dependency
+        id: package_measurements
         run: |
           $publish = Join-Path $PWD 'Windows/artifacts/publish/win-${{ matrix.arch }}'
           $library = (Resolve-Path 'Rust/target/${{ matrix.triple }}/release/coderim_accounting_bridge.dll').Path
           python Scripts/rust_migration/windows-cli-host-size/check.py --public (Join-Path $publish 'CodeRimCLI.exe') --companion-host (Join-Path $publish 'CodeRimCLIHost.exe') --rid win-${{ matrix.arch }} --library $library --output 'Artifacts/windows-cli-host-size.json'
+      - name: Preserve package hashes and CLI measurements before installation
+        timeout-minutes: 2
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: windows-${{ matrix.arch }}-preinstall-${{ github.run_attempt }}
+          path: |
+            Artifacts/windows-rust-package.json
+            Artifacts/windows-cli-host-size.json
+          if-no-files-found: error
       - name: Exercise MSI installation, rollback, repair and removal
+        id: msi_lifecycle
+        if: ${{ !cancelled() && steps.package_measurements.outcome == 'success' }}
         run: |
           dotnet build Windows/tests/CodeRim.ProcessFixture --configuration Release
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
@@ -1523,6 +1535,7 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./Windows/Scripts/test-installer.ps1 -Architecture ${{ matrix.arch }} -Installer $setup.FullName -VerifyRustAccounting -VerifyLatestPublicUpgrade -WindowCaptureProbe (Join-Path $captureProbe 'CodeRim.WindowCapture.dll')
       - name: Install, activate and remove the Store candidate
+        if: ${{ !cancelled() && steps.msi_lifecycle.outcome == 'success' }}
         shell: powershell
         run: |
           $package = Get-Item 'Artifacts/CodeRim-Windows-*-${{ matrix.arch }}.msix'
