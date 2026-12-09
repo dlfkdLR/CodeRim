@@ -26,6 +26,8 @@ At `d5b31aa1`, the Windows CLI streams providers under the same header and file 
 
 At `dd721630`, the macOS store reads the published rows once and validates each rank while finding the row to update. Only one of 204 registered Rust sources changed. With four of 70 providers enabled and no saved order, restoring a synthetic archive and completing three refreshes took 812 µs of CPU on the published source, 565 µs on the preceding branch and 534 µs on the candidate. The linked test process used more peak memory than the published source. [Store measurements, link costs and rejected variants](verification/2026-12-09/mac-provider-publication.json)
 
+The Mac updater keeps its Rust property checks and its Foundation callback for URL validation. A Swift trial read the same bundle dictionary directly. Both paths matched the published results for 107,520 calls to the Swift dictionary overload and 360 on-disk bundles. In the Apple Silicon bundle benchmark, median CPU per check was 2.65 µs through the bridge and 3.27 µs in Swift for a valid feed. With 60 unrelated plist entries the medians were 3.77 and 4.55 µs. With the signed-feed flag missing they were 1.39 and 2.98 µs. Each median covers 36 batch timings. Whole-app startup, power and Intel performance were outside this comparison. [Fixture results and CPU samples](verification/2026-12-09/macos-sparkle-eligibility.json)
+
 ## Decisions by user operation
 
 | Operation | Implementation and evidence | Decision |
