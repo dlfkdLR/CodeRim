@@ -1,5 +1,8 @@
 use std::borrow::Cow;
 
+#[path = "../../wide_json.rs"]
+mod wide_json;
+
 // JSONDecoder accepts UTF-8, UTF-16 and UTF-32. A JSON document begins with
 // ASCII punctuation or whitespace, allowing endian detection without a BOM.
 pub fn utf8(data: &[u8]) -> Option<Cow<'_, [u8]>> {
@@ -14,29 +17,5 @@ pub fn utf8(data: &[u8]) -> Option<Cow<'_, [u8]>> {
         [_, 0, ..] => (data, 2, true),
         _ => return Some(Cow::Borrowed(data)),
     };
-    if data.len() % width != 0 {
-        return None;
-    }
-    let mut out = String::new();
-    if width == 2 {
-        let units = data.as_chunks::<2>().0.iter().map(|&v| {
-            if little {
-                u16::from_le_bytes(v)
-            } else {
-                u16::from_be_bytes(v)
-            }
-        });
-        for c in char::decode_utf16(units) {
-            out.push(c.ok()?);
-        }
-    } else {
-        for &v in data.as_chunks::<4>().0 {
-            out.push(char::from_u32(if little {
-                u32::from_le_bytes(v)
-            } else {
-                u32::from_be_bytes(v)
-            })?);
-        }
-    }
-    Some(Cow::Owned(out.into_bytes()))
+    wide_json::decode(data, width, little, |_| String::new()).map(Cow::Owned)
 }
