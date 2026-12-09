@@ -4,8 +4,10 @@ import ctypes
 from contextlib import closing, contextmanager
 import hashlib
 import json
+import math
 import os
 import platform
+import re
 import sqlite3
 import statistics
 import subprocess
@@ -71,14 +73,18 @@ def check_native_keys():
                                 & (1 << ((int.from_bytes(value[:2],'big') >> 4) % 64)))
             buf = (u8 * 98)(*([guard] * 98))
             out = ctypes.cast(ctypes.byref(buf,1),ctypes.POINTER(u8))
-            assert keys(utf16,len(text),prefixes,out) == len(expected)//32
-            assert bytes(buf) == bytes([guard])+expected+bytes([guard])*(97-len(expected))
+            if keys(utf16, len(text), prefixes, out) != len(expected) // 32:
+                raise AssertionError(f"Incorrect digest count for input {i}, mask {mask}")
+            if bytes(buf) != bytes([guard]) + expected + bytes([guard]) * (97 - len(expected)):
+                raise AssertionError(f"Unexpected digest order or buffer overwrite for input {i}, mask {mask}")
             cases += 1
     invalid = (u16 * 1)(0x2002)
+    overlong = (u16 * 38)(*utf16, ord("a"), ord("b"))
     for args in [(None,1,prefixes,out),(invalid,1,None,out),(invalid,1,prefixes,None),
-                 (utf16,0,prefixes,out),(utf16,38,prefixes,out),(invalid,1,prefixes,out)]:
+                 (utf16,0,prefixes,out),(overlong,38,prefixes,out),(invalid,1,prefixes,out)]:
         before = bytes(buf)
-        assert keys(*args) == -1 and before == bytes(buf)
+        if keys(*args) != -1 or before != bytes(buf):
+            raise AssertionError("Invalid key request was accepted or modified the output buffer")
     return {'orderedDigestAndGuardCases': cases, 'rejections': 6}
 
 report['nativeKeys'] = check_native_keys()
@@ -106,14 +112,41 @@ with tempfile.TemporaryDirectory(prefix='coderim-analytics-labels-',dir=Path(tem
         job.write_text(json.dumps({'Keys':keys,'State':str(state),'Desktop':str(desktop) if desktop else None,
                                    'Cancel':cancel,'Runs':runs,'IncludeRows':rows,'ScanRoot':str(scan_root) if preload else None}),encoding='utf-8')
         result=json.loads(subprocess.check_output(['dotnet',binaries[side],job],env=env))
-        assert result['bridgeBefore']==(side=='candidate' and preload)
+        initial = side == 'candidate' and preload
+        if result['bridgeBefore'] is not initial or type(result['bridgeAfter']) is not bool:
+            raise AssertionError(f"Unexpected bridge state for {side} (preload={preload})")
+        if rows and result['bridgeAfter'] is not initial:
+            raise AssertionError(f"Functional lookup changed the bridge state on {side}")
+        count, samples, fingerprint = result['count'], result['samples'], result['digest']
+        if type(count) is not int or count < 0 or not isinstance(samples, list):
+            raise AssertionError(f"Invalid result shape on {side}")
+        if cancel:
+            if (result['error'] != 'cancelled' or samples or count != 0
+                    or result['rows'] is not None or fingerprint is not None):
+                raise AssertionError(f"Pre-cancelled lookup returned data on {side}")
+            return result
+        if (result['error'] is not None or len(samples) != runs
+                or not isinstance(fingerprint, str) or not re.fullmatch(r'[0-9A-F]{64}', fingerprint)):
+            raise AssertionError(f"Incomplete label lookup on {side}, expected {runs} samples")
+        if rows:
+            if not isinstance(result['rows'], list) or len(result['rows']) != count:
+                raise AssertionError(f"Incorrect label row count on {side}")
+        elif result['rows'] is not None:
+            raise AssertionError(f"Unexpected benchmark rows on {side}")
+        for sample in samples:
+            elapsed, allocated = sample['elapsedUs'], sample['allocated']
+            if (type(elapsed) not in (float, int) or not math.isfinite(elapsed) or elapsed < 0
+                    or type(allocated) is not int or allocated < 0):
+                raise AssertionError(f"Invalid measurement on {side}")
         return result
     def compare(label,state,keys,expected=None,**options):
         sides={s:run(s,state,keys,**options) for s in binaries}
         values={s:{k:v for k,v in r.items() if k not in ('samples','bridgeBefore','bridgeAfter')} for s,r in sides.items()}
-        assert values['public']==values['candidate'],(label,values)
+        if values['public'] != values['candidate']:
+            raise AssertionError(f"Public and candidate labels differ for {label}")
         if expected is not None:
-            assert values['public']['rows']==expected,(label,values['public'],expected)
+            if values['public']['rows'] != expected:
+                raise AssertionError(f"Unexpected public label rows for {label}")
         report['cases'][label]=values['candidate']
     state=work/'labels.sqlite';desktop=work/'desktop.sqlite'
     with database(state) as conn, database(desktop) as local:
@@ -138,7 +171,8 @@ with tempfile.TemporaryDirectory(prefix='coderim-analytics-labels-',dir=Path(tem
         compare('no match',state,['0'*64],[],desktop=desktop)
         compare('missing file',work/'missing.sqlite',mixed,[])
         compare('pre-cancel',state,mixed,cancel=True)
-        assert before==(db_bytes(state),db_bytes(desktop))
+        if before != (db_bytes(state), db_bytes(desktop)):
+            raise AssertionError("The label lookup modified the state or desktop database")
         conn.execute("INSERT INTO threads (id,title) VALUES(?,?)",(first.lower(),'Ambiguous'));conn.commit()
         compare('ambiguous matched ID',state,[digest(first.lower())],[])
         compare('unmatched ambiguous sibling',state,[digest(second)],[[digest(second),'Desktop title','Local project']],desktop=desktop)
@@ -171,11 +205,15 @@ with tempfile.TemporaryDirectory(prefix='coderim-analytics-labels-',dir=Path(tem
                     comparable={}
                     for side in order:
                         r=run(side,source,keys,runs=6,rows=False,preload=preload)
-                        assert r['count']==expected and r['error'] is None,(size,density,side,r)
-                        assert r['bridgeAfter']==(side=='candidate' and (preload or size>128))
+                        if r['count'] != expected:
+                            raise AssertionError(f"Unexpected lookup count for {size}-{density}-{phase} on {side}")
+                        if r['bridgeAfter'] != (side == 'candidate' and (preload or size > 128)):
+                            raise AssertionError(f"Unexpected final bridge state for {size}-{density}-{phase} on {side}")
                         comparable[side]=r['digest'];samples[side].append(r['samples'])
-                    assert comparable['public']==comparable['candidate']
-                assert before==db_bytes(source)
+                    if comparable['public'] != comparable['candidate']:
+                        raise AssertionError(f"Label digests differ for {size}-{density}-{phase}")
+                if before != db_bytes(source):
+                    raise AssertionError(f"Label lookup modified the {size}-{density}-{phase} database")
                 medians={s:{name:{metric:statistics.median(q[metric] for proc in samples[s] for i,q in enumerate(proc)
                                                             if (i==0 if name=='first' else i>=2))
                                   for metric in ['elapsedUs','allocated']}
