@@ -6,8 +6,14 @@ windows=true
 if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
   git diff --quiet --no-renames "$base" HEAD -- \
     Windows ':(exclude)Windows/README.md' ':(exclude)Windows/README.ko.md' \
+    .cargo/config .cargo/config.toml rust-toolchain rust-toolchain.toml \
+    Rust/Cargo.toml Rust/Cargo.lock ':(glob)Rust/*/Cargo.toml' ':(glob)Rust/*.rs' Rust/src \
+    Rust/bridge/src Rust/bridge/build.rs Rust/windows-cli ':(exclude)Rust/windows-cli/README.md' \
+    Rust/THIRD-PARTY-NOTICES.txt LICENSE NOTICE Documentation/WINDOWS.md Config/Release.env \
     Sources/CodeRim/Resources/ProviderScripts Tests/Fixtures .gitattributes \
-    .github/workflows/windows.yml Scripts/ci_windows_changes.sh Scripts/ci_required_result.sh 2>/dev/null; then
+    .github/workflows/windows.yml Scripts/ci_windows_changes.sh Scripts/ci_required_result.sh 2>/dev/null &&
+  # Cargo discovers the widget library while loading the workspace even for Windows-only builds.
+  git diff --quiet --no-renames --diff-filter=ADT "$base" HEAD -- Rust/widget/src/lib.rs 2>/dev/null; then
   windows=false
 fi
 printf 'windows=%s\n' "$windows"

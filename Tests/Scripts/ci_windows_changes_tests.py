@@ -45,7 +45,8 @@ class WindowsChangesTests(unittest.TestCase):
 
     def test_docs_apple_and_relay_changes_need_no_windows_runner(self):
         for path in ['Documentation/plan.md', 'README.md', 'Sources/CodeRim/App.swift',
-                     'MobileRelay/src/http.mjs', '.github/workflows/ci.yml']:
+                     'MobileRelay/src/http.mjs', '.github/workflows/ci.yml',
+                     'Rust/cli/src/main.rs', 'Rust/widget/src/rules.rs', 'Rust/windows-cli/README.md']:
             self.write(path)
         self.commit()
         self.expect(False)
@@ -53,7 +54,14 @@ class WindowsChangesTests(unittest.TestCase):
     def test_each_windows_or_shared_input_requires_windows(self):
         for path in ['Windows/new.cs', 'Sources/CodeRim/Resources/ProviderScripts/provider.mjs',
                      'Tests/Fixtures/contract.json', '.gitattributes', '.github/workflows/windows.yml',
-                     'Scripts/ci_windows_changes.sh', 'Scripts/ci_required_result.sh']:
+                     'Scripts/ci_windows_changes.sh', 'Scripts/ci_required_result.sh',
+                     '.cargo/config', '.cargo/config.toml', 'rust-toolchain', 'rust-toolchain.toml',
+                     'Rust/Cargo.toml', 'Rust/Cargo.lock', 'Rust/src/lib.rs', 'Rust/bridge/Cargo.toml',
+                     'Rust/bridge/src/windows_history.rs', 'Rust/bridge/build.rs', 'Rust/windows-cli/src/main.rs',
+                     'Rust/windows-cli/build.rs', 'Rust/windows-cli/version.rc.in', 'Rust/windows-cli/Cargo.toml',
+                     'Rust/windows_calendar.rs', 'Rust/platform_sha256.rs', 'Rust/cli/Cargo.toml', 'Rust/widget/Cargo.toml',
+                     'Rust/THIRD-PARTY-NOTICES.txt', 'Rust/windows-cli/THIRD-PARTY-NOTICES.txt',
+                     'LICENSE', 'NOTICE', 'Documentation/WINDOWS.md', 'Config/Release.env']:
             with self.subTest(path=path):
                 self.base = self.git('rev-parse', 'HEAD').strip()
                 self.write(path)
@@ -82,6 +90,20 @@ class WindowsChangesTests(unittest.TestCase):
     def test_moving_windows_code_to_an_excluded_tree_still_requires_windows(self):
         (self.root / 'Documentation').mkdir()
         self.git('mv', 'Windows/original.cs', 'Documentation/original.md')
+        self.commit()
+        self.expect(True)
+
+    def test_widget_content_is_apple_only_but_cargo_requires_the_library_path(self):
+        path = 'Rust/widget/src/lib.rs'
+        self.write(path)
+        self.commit()
+        self.expect(True)
+        self.base = self.git('rev-parse', 'HEAD').strip()
+        (self.root / path).write_text('changed widget implementation\n')
+        self.commit()
+        self.expect(False)
+        self.base = self.git('rev-parse', 'HEAD').strip()
+        self.git('mv', path, 'Rust/widget/src/renamed.rs')
         self.commit()
         self.expect(True)
 
