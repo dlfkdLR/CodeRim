@@ -1,0 +1,229 @@
+{
+  "revisions": {
+    "before": "e5685bdf11f8ae515f944e319d402fee7e976dcd",
+    "after": "5432533666b7693552cddd698ac143eac4d14e1c",
+    "published": "14c332b30fd35cd266b40a4f9384b4b065b63707"
+  },
+  "ownership": "Keep WPF presentation and the existing chart-owned input snapshot. Replace per-day LINQ enumerators and the temporary heap array on ordinary charts with a bounded local span. Keep the existing Rust geometry calculation and one synchronous call per resize.",
+  "sourceReconciliation": {
+    "previous": "dd72163050b6336703c4e857c66aac9fccac0e07",
+    "priorCount": 204,
+    "priorManifestSHA256": "8db7cf9fab536a3f6d4da352fec846cea958132c1b98c9ddb4b376fab835b627",
+    "changedTrackedPathsAcrossRustTreeAllRsAndRelayMigration": []
+  },
+  "local": {
+    "platform": "macOS Apple Silicon, .NET 10 arm64, Release",
+    "scope": "Generated rows passed to actual old and new input-construction code and the actual UsageCore chart. Input projection, WPF layout, render, and installed app startup are outside the timed interval.",
+    "samplesPerModeAndShape": 7,
+    "numericComparison": {
+      "n": 4608,
+      "values": 1491336,
+      "sha256": "234ED9EAB190B24C1DAFDA7FC9451C83B70E666A4069735A4B871BC2AE7BFF07"
+    },
+    "managedAndRustNumericHashes": {
+      "managed": "234ED9EAB190B24C1DAFDA7FC9451C83B70E666A4069735A4B871BC2AE7BFF07",
+      "rust": "234ED9EAB190B24C1DAFDA7FC9451C83B70E666A4069735A4B871BC2AE7BFF07"
+    },
+    "preparationAndFirstResizeMedians": {
+      "7x3": {
+        "before": {
+          "bytesPer": 1368,
+          "ns": 1978.2166666666667,
+          "cpuNs": 1940.9166666666667
+        },
+        "after": {
+          "bytesPer": 744,
+          "ns": 473.8833333333333,
+          "cpuNs": 471.5
+        }
+      },
+      "7x6": {
+        "before": {
+          "bytesPer": 1872,
+          "ns": 2419.608333333333,
+          "cpuNs": 2400.6666666666665
+        },
+        "after": {
+          "bytesPer": 1080,
+          "ns": 654.1250000000001,
+          "cpuNs": 631.1666666666666
+        }
+      },
+      "30x3": {
+        "before": {
+          "bytesPer": 4496,
+          "ns": 6473.35,
+          "cpuNs": 6447
+        },
+        "after": {
+          "bytesPer": 2216,
+          "ns": 1070.725,
+          "cpuNs": 1069.25
+        }
+      },
+      "30x6": {
+        "before": {
+          "bytesPer": 6656,
+          "ns": 7888.041666666667,
+          "cpuNs": 7879.25
+        },
+        "after": {
+          "bytesPer": 3656,
+          "ns": 1737.975,
+          "cpuNs": 1735.4166666666667
+        }
+      },
+      "121x6": {
+        "before": {
+          "bytesPer": 25584,
+          "ns": 34405.86,
+          "cpuNs": 32856.2
+        },
+        "after": {
+          "bytesPer": 19680,
+          "ns": 6409.4,
+          "cpuNs": 6337.4
+        }
+      }
+    },
+    "calculationMediansWithSameInputs": {
+      "7x3/create-resize": {
+        "managed": {
+          "ns": 950.375,
+          "cpuNs": 951.7,
+          "bytesPer": 744
+        },
+        "rust": {
+          "ns": 391.56,
+          "cpuNs": 391.25,
+          "bytesPer": 744
+        }
+      },
+      "7x3/resize": {
+        "managed": {
+          "ns": 575.946875,
+          "cpuNs": 574.8625,
+          "bytesPer": 0
+        },
+        "rust": {
+          "ns": 67.93875,
+          "cpuNs": 67.91875,
+          "bytesPer": 0
+        }
+      },
+      "30x6/create-resize": {
+        "managed": {
+          "ns": 5192.545,
+          "cpuNs": 5178.65,
+          "bytesPer": 3656
+        },
+        "rust": {
+          "ns": 1668.2800000000002,
+          "cpuNs": 1665.3000000000002,
+          "bytesPer": 3656
+        }
+      },
+      "30x6/resize": {
+        "managed": {
+          "ns": 1443.82375,
+          "cpuNs": 1448.46875,
+          "bytesPer": 0
+        },
+        "rust": {
+          "ns": 203.79125,
+          "cpuNs": 203.08125,
+          "bytesPer": 0
+        }
+      },
+      "121x6/create-resize": {
+        "managed": {
+          "ns": 11513.18,
+          "cpuNs": 11692.85,
+          "bytesPer": 19680
+        },
+        "rust": {
+          "ns": 6233.98,
+          "cpuNs": 6223.4,
+          "bytesPer": 19680
+        }
+      },
+      "121x6/resize": {
+        "managed": {
+          "ns": 2485.461875,
+          "cpuNs": 2496.225,
+          "bytesPer": 0
+        },
+        "rust": {
+          "ns": 585.59375,
+          "cpuNs": 584.9375,
+          "bytesPer": 0
+        }
+      }
+    },
+    "units": {
+      "bytesPer": "managed bytes allocated per operation",
+      "ns": "elapsed nanoseconds per operation",
+      "cpuNs": "process CPU nanoseconds per operation"
+    },
+    "resizeLoop": "Each repeat uses the existing chart. The process CPU interval includes the C# caller, the selected layout implementation, one cell read and checksum accumulation."
+  },
+  "hosted": {
+    "arm64": {
+      "before": {
+        "head": "61bd6aad8a1a71881248c9feac2514df6302017c",
+        "run": 48232053784,
+        "artifact": 16250573793,
+        "digest": "sha256:f9995e6f125f82a1271dffa2729403a3c6b4185166d42dc3d72b497bbd68f102"
+      },
+      "after": {
+        "head": "5432533666b7693552cddd698ac143eac4d14e1c",
+        "run": 48238934963,
+        "artifact": 16252768557,
+        "digest": "sha256:2b8b74c8b52b6c812141f683a7166077ec14c471cc3c9dee1b42f5c044b75685"
+      },
+      "framesPerSample": 60,
+      "samplesPerProduct": 5,
+      "focusCases": 18,
+      "selectedDates": 18,
+      "tabAndSpace": 6,
+      "observationSHA256": "b24512bf21f75f916bb5f151abfcfa5ee2c3f9da3c29c5ec0b4a6fb8a7148e4c",
+      "decodedFullFrameSHA256": {
+        "stack-token": "2932d379d3fb8af2152057572ef5034568d7463c35dc2762480e05f93a8681c7",
+        "stack-model": "0f6b10413ea82f79bba9653e4e99967effd9dd041868e9f7e7ce14c6b4f64dd5",
+        "line-model": "dbc9cf07b2e69bcfb9c311f8c286c645518a161ca5cbc9b1b473fc99dbe46294"
+      }
+    },
+    "x64": {
+      "before": {
+        "head": "61bd6aad8a1a71881248c9feac2514df6302017c",
+        "run": 48232053784,
+        "artifact": 16251535110,
+        "digest": "sha256:411335a6a8223fccc068d8bba20dc01e7feaefdcd334a4abec5e228568f1c0e6"
+      },
+      "after": {
+        "head": "5432533666b7693552cddd698ac143eac4d14e1c",
+        "run": 48238934963,
+        "artifact": 16254436292,
+        "digest": "sha256:79b14b7811e01c88b9f696e404c041d6b7036910e33a70df016d373a72bef402"
+      },
+      "framesPerSample": 60,
+      "samplesPerProduct": 5,
+      "focusCases": 18,
+      "selectedDates": 18,
+      "tabAndSpace": 6,
+      "observationSHA256": "22f9ef3bfcf71eff7b02d199daddabad5334e6d279951fbbb8792cf3c94249a5",
+      "decodedFullFrameSHA256": {
+        "stack-token": "2932d379d3fb8af2152057572ef5034568d7463c35dc2762480e05f93a8681c7",
+        "stack-model": "0f6b10413ea82f79bba9653e4e99967effd9dd041868e9f7e7ce14c6b4f64dd5",
+        "line-model": "dbc9cf07b2e69bcfb9c311f8c286c645518a161ca5cbc9b1b473fc99dbe46294"
+      }
+    }
+  },
+  "independentReview": "d2b1b419318c00b27ae6e07fcfb4dfe36b652a65c2101bcd9ba64a87374c2dd6",
+  "formal": "INCONCLUSIVE",
+  "limits": [
+    "The hosted timing loop resizes a chart whose WPF objects already exist. It does not time chart construction.",
+    "No Windows whole-app startup, energy or package-size change can be attributed to this edit from these measurements."
+  ],
+  "hostedCapture": "The hosted WPF host uses RenderTargetBitmap on the chart. Each execution records 60 renders across three presentations, two date ranges, five width visits including a repeated width and two DPIs. It also saves three example PNGs per product. The reference host builds the tagged v2.1.41 sources."
+}
