@@ -68,6 +68,10 @@ def check_cached_products(manifest, revision, fresh):
         raise ValueError(f"Cached iPhone test products differ from their build record for {revision}")
 
 
+class ProviderJourneyFailed(ValueError):
+    """The requested simulator finished a known XCTest case with a failure."""
+
+
 def record_results(result, directory, run, device):
     def export(kind):
         payload = subprocess.check_output(
@@ -91,8 +95,19 @@ def record_results(result, directory, run, device):
             cases.setdefault(node["nodeIdentifier"], []).append((node.get("nodeIdentifierURL"), node.get("result")))
     search = "ProviderSearchMeasurement/testSearch()"
     traits = "ProviderSearchMeasurement/testSelectionTraits()"
-    if any(cases.get(case) != [(suite_url + case.removesuffix("()"), "Passed")] for case in (search, traits)):
-        raise ValueError(f"Provider UI journeys did not both pass: {cases}")
+    if set(cases) != {search, traits}:
+        raise ValueError(f"Missing or unexpected provider UI cases: {sorted(cases)}")
+    if not isinstance(performance, list):
+        raise ValueError("Expected an array of provider performance results")
+    failed = []
+    for case in (search, traits):
+        expected_url = suite_url + case.removesuffix("()")
+        if cases.get(case) == [(expected_url, "Failed")]:
+            failed.append(case)
+        elif cases.get(case) != [(expected_url, "Passed")]:
+            raise ValueError(f"Missing or unexpected provider UI journey: {case}: {cases.get(case)}")
+    if search in failed and not performance:
+        raise ProviderJourneyFailed(", ".join(failed))
 
     device_runs = [
         sample for case in performance
@@ -108,6 +123,8 @@ def record_results(result, directory, run, device):
         values = series[0]["measurements"]
         if len(values) != 7 or not all(type(v) in (int, float) and math.isfinite(v) and v > 0 for v in values):
             raise ValueError(f"Missing seven measured provider searches for {name} on {device}")
+    if failed:
+        raise ProviderJourneyFailed(", ".join(failed))
 
 
 @contextmanager
@@ -182,6 +199,7 @@ def main():
 
 def measure_builds(args, out, order, revisions, cleanup):
     completed_builds = set()
+    failed_visits = []
     for index, label in enumerate(order, 1):
         if label == "published" and args.reuse_published_build and revisions[label] != PUBLISHED:
             raise ValueError("Expected the published v2.1.41 source revision")
@@ -242,9 +260,20 @@ def measure_builds(args, out, order, revisions, cleanup):
             print(f"{run}: xcodebuild exited with {process.returncode}, see {run}.log", file=sys.stderr)
             if not (result / "Info.plist").is_file():
                 process.check_returncode()
-        record_results(result, out, run, args.device)
-        process.check_returncode()
+        try:
+            record_results(result, out, run, args.device)
+        except ProviderJourneyFailed as error:
+            if process.returncode not in (0, 65):
+                process.check_returncode()
+            failure = f"{run}: {error}"
+            print(failure, file=sys.stderr, flush=True)
+            failed_visits.append(failure)
+        else:
+            process.check_returncode()
         completed_builds.add(label)
+
+    if failed_visits:
+        raise ProviderJourneyFailed("Failed provider UI journeys: " + "; ".join(failed_visits))
 
 
 if __name__ == "__main__":
