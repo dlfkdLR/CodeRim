@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using CodeRim.Core.Services;
 using CodeRim.Windows.Services;
 
 var root = Path.Combine(AppContext.BaseDirectory, "coderim-saved-probe-" + Guid.NewGuid().ToString("N"));
@@ -40,7 +41,12 @@ static async Task SuspendedProbe(bool fails, string mutation)
     // Closing a pane leaves its read alive; reopening creates an independent
     // SavedAccounts object, so its local busy state does not block this mutation.
     var reopenedPaneAccounts = new SavedAccounts(vault);
-    if (mutation == "remove") reopenedPaneAccounts.Remove("codex", original.Identity.Id);
+    if (mutation == "remove")
+    {
+        if (OwnedProviderAccess.Enabled) reopenedPaneAccounts.SelectForCodeRim(original);
+        reopenedPaneAccounts.Remove("codex", original.Identity.Id);
+        Check(vault.Load("selected-account:codex") is null, "removal kept the selected account");
+    }
     if (mutation == "sign-in") Save(vault, newer);
     resume.SetResult();
     string? rotated;
@@ -78,7 +84,8 @@ static SavedLogin Login(string revision)
     });
     return SavedAccounts.ParseCredential("codex", credential);
 }
-static void Save(CredentialVault vault, SavedLogin login) => vault.Save("accounts:codex", JsonSerializer.Serialize(new[] { login }));
+static void Save(CredentialVault vault, SavedLogin login) =>
+    vault.Save(OwnedProviderAccess.Enabled ? "official-accounts:codex" : "accounts:codex", JsonSerializer.Serialize(new[] { login }));
 static void Check(bool condition, string message)
 {
     if (!condition) throw new InvalidOperationException(message);
