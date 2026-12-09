@@ -20,6 +20,8 @@ At `c80a40ea`, the Windows CLI validates all local token totals and builds the o
 
 At `0e5e18cd`, the Windows CLI writes common fractional values directly into its JSON output buffer. The other 203 registered Rust sources retained their Git blobs. In a local Apple Silicon export of 10,000 cost records, allocation calls fell from 29,957 to 20,114. Peak live heap fell by 128 bytes. Process timings varied. [Source inventory and measurements](verification/2026-12-09/hosted-and-cli.json)
 
+At `a99e5187`, the Windows CLI stores validated cost entries together and supplies their field names during JSON export. Of the 204 registered Rust files, 202 retained the same Git blob. In a local Apple Silicon test with 10,000 entries, peak live heap fell from 9,726,963 to 6,366,963 bytes. Median process CPU fell from 6.55 to 5.87 ms. The small arm64 writer process used 64 KiB more peak resident memory. Both Mac test executables grew. Native Windows package size and execution remain open. [Cost history comparison and source inventory](verification/2026-12-09/windows-cli-history.json)
+
 ## Decisions by user operation
 
 | Operation | Implementation and evidence | Decision |

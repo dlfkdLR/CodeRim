@@ -1,0 +1,606 @@
+{
+  "sourceReconciliation": {
+    "previousRecord": "hosted-and-cli.json",
+    "previousRevision": "0e5e18cdc5bf56a68938f9e71b2b5a526c345b97",
+    "reviewedRevision": "a99e5187ff4ecef7664aa7336c3b64cabcc15ac8",
+    "previousManifestSHA256": "de1d0293705e3717817a09af2f411a8b392e4b4edc127a383dfe35c90bbc6bf6",
+    "currentManifestSHA256": "92118998d55b0814eda2da2b20d14c8c7b7c2939a505b51a4b731e08aad449e0",
+    "productionSources": 204,
+    "unchangedGitBlobs": 202,
+    "changed": {
+      "Rust/windows-cli/src/cost.rs": {
+        "before": "bcc08a3ee89d30564b35de64d291cb60367e3977",
+        "after": "4267888e06fafabadd5a6a649de918e6e3eab962"
+      },
+      "Rust/windows-cli/src/wire.rs": {
+        "before": "176f7853affcfd15b7a08dde70cd441bb922226c",
+        "after": "74938cee2f8c712d43c9c4b7c9a045e3f4dc4fe1"
+      }
+    },
+    "comparisonRevision": "d8254ead87830a7bc7fad226525a75771a7e1264",
+    "parentRevision": "322baa4b6a350bd6c1dfaabfd4203f0460764553",
+    "comparisonInputs": "The baseline build used a Git archive at d8254ead. Rust, Windows and the two CLI comparison directories were unchanged in the development parent at 322baa4b."
+  },
+  "operation": "Export validated Windows companion cost history. The selected version scans each entry once on the regular path, retains dates, optional models, four counts and two amounts in one vector, and supplies the eight keys only when writing JSON. Cached, hidden and text-mode entries still go through validation. The original bytes stay available for the typed reader.",
+  "variants": {
+    "before": "Release CLI compiled locally from d8254ead with one object vector per projected row. Its sources match 322baa4b.",
+    "varone": "Fixed arrays of eight named values.",
+    "vartwo": "Fixed arrays with one shared list of names.",
+    "linear": "Flat value buffer with one shared list of names.",
+    "record": "Typed rows with the previous repeated field lookups.",
+    "single": "Selected typed rows with a single pass over ordinary fields. Unrecognized keys use the existing extension rules.",
+    "shared": "Typed rows with the same key type for output fields and input objects. This did not eliminate binary growth."
+  },
+  "validation": "On each Mac architecture, 108 comparisons checked status, stdout and stderr against prior receipts. Three additional 10,000-row inputs checked numeric round trips. The selected version passed 152 standalone and 136 compatibility comparisons on Apple Silicon, plus formatting, Clippy with warnings denied, three local release unit tests and cargo check for Windows x64 and ARM64 including tests. Independent review used 117 inputs and four binaries. On 72 further calls a test host checked forwarded bytes, arguments and exit status.",
+  "measurements": "Fresh release processes on an Apple Silicon Mac. x86_64 ran through Rosetta. The elements of each process measurement array are wall milliseconds, process CPU milliseconds and maximum resident bytes. Each three-way batch repeated all six launch orders three times and shuffled the workloads. Compare variants within each batch. The seven-workload table uses the testsingle batch with before and single columns. A separate instrumented arm64 build counted allocation requests, reallocations, peak live bytes and total requested bytes including full reallocation sizes.",
+  "largeHistoryByBatch": {
+    "three": {
+      "arm64": {
+        "before": [
+          7.6325,
+          6.666,
+          15712256.0
+        ],
+        "varone": [
+          7.1176,
+          6.094,
+          14172160.0
+        ],
+        "vartwo": [
+          6.7937,
+          5.9505,
+          12894208.0
+        ]
+      },
+      "rosetta": {
+        "before": [
+          17.0177,
+          14.626,
+          15079424.0
+        ],
+        "varone": [
+          16.2712,
+          13.84,
+          14123008.0
+        ],
+        "vartwo": [
+          15.7695,
+          13.3735,
+          12800000.0
+        ]
+      },
+      "peakHeapArm64": {
+        "before": 9726963,
+        "varone": 8766963,
+        "vartwo": 7486963
+      }
+    },
+    "more": {
+      "arm64": {
+        "before": [
+          7.4177,
+          6.496,
+          15712256.0
+        ],
+        "linear": [
+          7.2599,
+          6.167,
+          12910592.0
+        ],
+        "record": [
+          7.3231,
+          6.2345,
+          13336576.0
+        ]
+      },
+      "rosetta": {
+        "before": [
+          17.8807,
+          15.133,
+          15081472.0
+        ],
+        "linear": [
+          16.7192,
+          13.784,
+          12785664.0
+        ],
+        "record": [
+          16.1988,
+          13.757,
+          11665408.0
+        ]
+      },
+      "peakHeapArm64": {
+        "before": 9726963,
+        "linear": 7486963,
+        "record": 6366963
+      }
+    },
+    "testsingle": {
+      "arm64": {
+        "before": [
+          7.4687,
+          6.5515,
+          15712256.0
+        ],
+        "record": [
+          6.9013,
+          6.0535,
+          13336576.0
+        ],
+        "single": [
+          6.8025,
+          5.8655,
+          13336576.0
+        ]
+      },
+      "rosetta": {
+        "before": [
+          17.1818,
+          14.627,
+          15075328.0
+        ],
+        "record": [
+          15.3068,
+          13.027,
+          11624448.0
+        ],
+        "single": [
+          14.8187,
+          12.494,
+          11515904.0
+        ]
+      },
+      "peakHeapArm64": {
+        "before": 9726963,
+        "record": 6366963,
+        "single": 6366963
+      }
+    },
+    "sharedcost": {
+      "arm64": {
+        "before": [
+          8.3042,
+          7.03,
+          15712256.0
+        ],
+        "single": [
+          7.4789,
+          6.244,
+          13336576.0
+        ],
+        "shared": [
+          7.7093,
+          6.4205,
+          13320192.0
+        ]
+      },
+      "rosetta": {
+        "before": [
+          17.0791,
+          14.781,
+          15077376.0
+        ],
+        "single": [
+          14.8664,
+          12.5395,
+          11509760.0
+        ],
+        "shared": [
+          14.9017,
+          12.7045,
+          11513856.0
+        ]
+      },
+      "peakHeapArm64": {
+        "before": 9726963,
+        "single": 6366963,
+        "shared": 6366963
+      }
+    }
+  },
+  "processMedians": {
+    "arm64": {
+      "writer": {
+        "before": [
+          2.1712,
+          1.404,
+          2244608.0
+        ],
+        "single": [
+          2.2092,
+          1.4,
+          2310144.0
+        ]
+      },
+      "thousand": {
+        "before": [
+          2.6012,
+          1.872,
+          3211264.0
+        ],
+        "single": [
+          2.5086,
+          1.724,
+          2883584.0
+        ]
+      },
+      "ten-thousand": {
+        "before": [
+          7.4687,
+          6.5515,
+          15712256.0
+        ],
+        "single": [
+          6.8025,
+          5.8655,
+          13336576.0
+        ]
+      },
+      "decimal": {
+        "before": [
+          8.9244,
+          8.0405,
+          18579456.0
+        ],
+        "single": [
+          8.4863,
+          7.4175,
+          16203776.0
+        ]
+      },
+      "extreme": {
+        "before": [
+          11.5048,
+          10.3915,
+          20054016.0
+        ],
+        "single": [
+          10.4638,
+          9.4115,
+          15548416.0
+        ]
+      },
+      "integral": {
+        "before": [
+          9.9454,
+          8.8215,
+          18186240.0
+        ],
+        "single": [
+          8.8479,
+          7.867,
+          15810560.0
+        ]
+      },
+      "hidden": {
+        "before": [
+          4.6063,
+          3.825,
+          5373952.0
+        ],
+        "single": [
+          4.2477,
+          3.4725,
+          5373952.0
+        ]
+      }
+    },
+    "x86_64": {
+      "thousand": {
+        "before": [
+          9.2797,
+          7.255,
+          4907008.0
+        ],
+        "single": [
+          8.9528,
+          6.753,
+          4468736.0
+        ]
+      },
+      "extreme": {
+        "before": [
+          23.7604,
+          21.1385,
+          16179200.0
+        ],
+        "single": [
+          20.8477,
+          18.4585,
+          11632640.0
+        ]
+      },
+      "integral": {
+        "before": [
+          20.9263,
+          18.3015,
+          15407104.0
+        ],
+        "single": [
+          18.5858,
+          16.1295,
+          11849728.0
+        ]
+      },
+      "ten-thousand": {
+        "before": [
+          17.1818,
+          14.627,
+          15075328.0
+        ],
+        "single": [
+          14.8187,
+          12.494,
+          11515904.0
+        ]
+      },
+      "hidden": {
+        "before": [
+          12.2223,
+          10.3985,
+          7049216.0
+        ],
+        "single": [
+          11.1999,
+          9.0535,
+          6950912.0
+        ]
+      },
+      "decimal": {
+        "before": [
+          19.2511,
+          16.7745,
+          15751168.0
+        ],
+        "single": [
+          17.0508,
+          14.7095,
+          12214272.0
+        ]
+      },
+      "writer": {
+        "before": [
+          8.5742,
+          6.745,
+          3809280.0
+        ],
+        "single": [
+          8.4656,
+          6.185,
+          3731456.0
+        ]
+      }
+    }
+  },
+  "allocationRequests": {
+    "writer": {
+      "before": {
+        "alloc": 416,
+        "realloc": 201,
+        "peakLiveBytes": 180094,
+        "allocatedBytes": 278792
+      },
+      "single": {
+        "alloc": 416,
+        "realloc": 201,
+        "peakLiveBytes": 180094,
+        "allocatedBytes": 278792
+      }
+    },
+    "thousand": {
+      "before": {
+        "alloc": 2114,
+        "realloc": 32,
+        "peakLiveBytes": 1085053,
+        "allocatedBytes": 1909331
+      },
+      "single": {
+        "alloc": 1114,
+        "realloc": 32,
+        "peakLiveBytes": 749053,
+        "allocatedBytes": 1573331
+      }
+    },
+    "ten-thousand": {
+      "before": {
+        "alloc": 20114,
+        "realloc": 39,
+        "peakLiveBytes": 9726963,
+        "allocatedBytes": 17220297
+      },
+      "single": {
+        "alloc": 10114,
+        "realloc": 39,
+        "peakLiveBytes": 6366963,
+        "allocatedBytes": 13860297
+      }
+    },
+    "decimal": {
+      "before": {
+        "alloc": 20114,
+        "realloc": 10040,
+        "peakLiveBytes": 10902179,
+        "allocatedBytes": 22068643
+      },
+      "single": {
+        "alloc": 10114,
+        "realloc": 10040,
+        "peakLiveBytes": 7542179,
+        "allocatedBytes": 18708643
+      }
+    },
+    "extreme": {
+      "before": {
+        "alloc": 59008,
+        "realloc": 29410,
+        "peakLiveBytes": 11067972,
+        "allocatedBytes": 25213786
+      },
+      "single": {
+        "alloc": 49008,
+        "realloc": 29410,
+        "peakLiveBytes": 7707972,
+        "allocatedBytes": 21853786
+      }
+    },
+    "integral": {
+      "before": {
+        "alloc": 20114,
+        "realloc": 10040,
+        "peakLiveBytes": 10738782,
+        "allocatedBytes": 21905246
+      },
+      "single": {
+        "alloc": 10114,
+        "realloc": 10040,
+        "peakLiveBytes": 7378782,
+        "allocatedBytes": 18545246
+      }
+    },
+    "hidden": {
+      "before": {
+        "alloc": 10110,
+        "realloc": 29,
+        "peakLiveBytes": 3493680,
+        "allocatedBytes": 4039504
+      },
+      "single": {
+        "alloc": 10110,
+        "realloc": 29,
+        "peakLiveBytes": 3493680,
+        "allocatedBytes": 4039504
+      }
+    }
+  },
+  "additionalTrials": "A second writer-only comparison used 160 pairs per architecture with balanced order. Paired differences are candidate minus baseline. The wide case used 10 alternating pairs per architecture with 11 synthetic providers and 10,000 entries each. All four binaries emitted the same 33,681,829 bytes for this input.",
+  "writerOnly": {
+    "arm64": {
+      "medians": {
+        "before": [
+          2.229958,
+          1.428,
+          2244608.0
+        ],
+        "single": [
+          2.184479,
+          1.381,
+          2310144.0
+        ]
+      },
+      "pairedDelta": [
+        -0.04137550000000001,
+        -0.034499999999999975,
+        65536.0
+      ],
+      "fasterOrSmaller": [
+        98,
+        117,
+        0
+      ]
+    },
+    "x86_64": {
+      "medians": {
+        "before": [
+          6.9769375,
+          5.2255,
+          3805184.0
+        ],
+        "single": [
+          6.768520499999999,
+          5.016,
+          3727360.0
+        ]
+      },
+      "pairedDelta": [
+        -0.21622850000000016,
+        -0.19099999999999984,
+        -77824.0
+      ],
+      "fasterOrSmaller": [
+        120,
+        123,
+        160
+      ]
+    }
+  },
+  "wideHistory": {
+    "size": 7936767,
+    "providers": 11,
+    "rows": 110000,
+    "inputSHA256": "71df06f3aa7d0bf301a2e09459a5580b25cc3351028ae39b543cf183d88829e1",
+    "alloc": {
+      "before": {
+        "alloc": 220376,
+        "realloc": 197,
+        "peakLiveBytes": 127879481,
+        "allocatedBytes": 231201907
+      },
+      "single": {
+        "alloc": 110376,
+        "realloc": 197,
+        "peakLiveBytes": 90919481,
+        "allocatedBytes": 194241907
+      }
+    },
+    "median": {
+      "arm64": {
+        "before": [
+          63.40725,
+          61.126,
+          102776832.0
+        ],
+        "single": [
+          50.4251455,
+          48.0185,
+          65830912.0
+        ]
+      },
+      "x86_64": {
+        "before": [
+          105.984708,
+          101.18199999999999,
+          108376064.0
+        ],
+        "single": [
+          78.07502099999999,
+          74.32900000000001,
+          67899392.0
+        ]
+      }
+    },
+    "outputSHA256": "00d2f132a92016169eb92fb9abb15e781793d7dc8a414f296beb65a02d00f436",
+    "outputBytes": 33681829
+  },
+  "binariesOnMac": {
+    "before-arm64": {
+      "size": 1015856,
+      "sha256": "114487d733c20c17094c6b4e9bddcf676f50aa003c184c9ec4d4af0f244e66ca"
+    },
+    "single-arm64": {
+      "size": 1032592,
+      "sha256": "abf90db928de018ffe5cec74b307b4a8a899bb527e6b2ee16acd6a89182863b6"
+    },
+    "before-x86_64": {
+      "size": 1013848,
+      "sha256": "d4d8ca5e0f635b4bf829dae6cd42a95392756b928cebcb4696288b9879624a3e"
+    },
+    "single-x86_64": {
+      "size": 1022264,
+      "sha256": "52775e4841562cbee7b487644db1b04d313d2840905b770c1bdadb9e5670d82e"
+    }
+  },
+  "windowsUnlinkedTextBytes": {
+    "aarch64-pc-windows-msvc": {
+      "source": 211744,
+      "proposal": 214872
+    },
+    "x86_64-pc-windows-msvc": {
+      "source": 247467,
+      "proposal": 251228
+    }
+  },
+  "limits": "The initial small writer case on arm64 took 2.1712 ms before and 2.2092 ms after. The separate 160-pair run reversed that timing difference, while median maximum RSS increased by 65,536 bytes in both arm64 writer comparisons. The corresponding Rosetta writer medians fell by 77,824 bytes in both comparisons. Instrumented heap use was unchanged for this case. The local arm64 and x86_64 executables grew by 16,736 and 8,416 bytes. The Windows measurements sum .text and .text$unlikely in unlinked COFF objects from rustc at optimization level 3 with one codegen unit. Installed performance, linked executable size, MSI and MSIX size, interactive UI, power and battery remain unverified for this change. Hosted runs 177 and CI 639 cover the preceding revision.",
+  "designReview": "The old object representation was simpler. The new output variant trades extra code and a fixed field list for one fewer allocation and 336 fewer requested bytes per projected row on this Mac. Field dispatch, extension handling and serialization must agree. Tests pin order, nulls, credits and rejection of invalid visible and hidden rows. No native UI or bridge ABI changed.",
+  "scope": "All input files were synthetic. Prior output receipts use status, stdout and stderr digests. Independent CLI tests checked route and output equality against the prior Rust implementation. The forwarding check used a test host. There was no production account access or live API request. The formal development harness had no test command in its scoped snapshots or imported review attestation and remained inconclusive."
+}
