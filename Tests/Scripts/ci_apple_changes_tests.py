@@ -43,6 +43,41 @@ class AppleChangesTests(unittest.TestCase):
         self.assertEqual(result.stdout, ''.join(f'{key}={str(selected).lower()}\n'
             for key, selected in zip(['macos', 'ios', 'release'], values)))
 
+    def test_windows_cli_implementation_and_selector_tests_skip_apple_jobs(self):
+        for path in ['Rust/windows-cli/src/main.rs', 'Rust/windows-cli/src/help.txt',
+                     'Rust/windows-cli/version.rc.in', 'Rust/windows-cli/THIRD-PARTY-NOTICES.txt',
+                     'Tests/Scripts/ci_windows_changes_tests.py']:
+            self.write(path)
+        self.commit()
+        self.expect(False)
+
+    def test_windows_selector_keeps_macos_shell_validation(self):
+        self.write('Scripts/ci_windows_changes.sh')
+        self.commit()
+        self.expect((True, False, False))
+
+    def test_windows_cli_discovered_targets_keep_workspace_validation(self):
+        for path in ['Rust/windows-cli/src/bin/build.rs', 'Rust/windows-cli/src/bin/tool/main.rs',
+                     'Rust/windows-cli/src/lib.rs']:
+            with self.subTest(path=path):
+                before = self.git('rev-parse', 'HEAD').strip()
+                self.write(path)
+                self.commit()
+                self.expect(True, [before])
+
+    def test_windows_cli_bin_directory_symlink_keeps_workspace_validation(self):
+        path = self.root / 'Rust/windows-cli/src/bin'
+        path.parent.mkdir(parents=True)
+        path.symlink_to('..')
+        self.commit()
+        self.expect(True)
+
+    def test_windows_cli_and_workspace_manifest_require_apple_checks(self):
+        self.write('Rust/windows-cli/src/main.rs')
+        self.write('Rust/windows-cli/Cargo.toml')
+        self.commit()
+        self.expect(True)
+
     def test_unchanged_checkout_skips_apple_jobs(self):
         self.expect(False)
 

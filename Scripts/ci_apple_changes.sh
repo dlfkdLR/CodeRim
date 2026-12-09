@@ -14,6 +14,11 @@ if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
   while IFS= read -r path; do
     case "$path" in
       ''|Windows/*|docs/*|Documentation/*|website/*|MobileRelay/*|*.md|.github/workflows/windows*.yml) ;;
+      # Cargo discovers additional targets even when only the Apple packages are selected.
+      Rust/windows-cli/src/bin|Rust/windows-cli/src/bin/*|Rust/windows-cli/src/lib.rs) macos=true; ios=true; release=true ;;
+      Rust/windows-cli/src/*|Rust/windows-cli/version.rc.in|Rust/windows-cli/THIRD-PARTY-NOTICES.txt|Tests/Scripts/ci_windows_changes_tests.py) ;;
+      # The macOS script checks parse every top-level Scripts/*.sh file.
+      Scripts/ci_windows_changes.sh) macos=true ;;
       iOS/*) ios=true ;;
       Tests/CodeRimTests/*|Tests/CodeRimUsageCoreTests/*|Tests/CodeRimCompanionTests/*) macos=true ;;
       Sources/CodeRim/*|Sources/CodeRimUsageCore/*|Sources/CodeRimCLI/*|Sources/CodeRimClaudeBridge/*|Sources/ClaudeBridgeCore/*|Sources/CSQLite/*|Sources/CodeRimWidget/*|WidgetExtension/*|Assets/*)
