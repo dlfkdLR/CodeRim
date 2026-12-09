@@ -30,6 +30,8 @@ At `dd721630`, the macOS store reads the published rows once and validates each 
 
 The Mac updater keeps its Rust property checks and its Foundation callback for URL validation. A Swift trial read the same bundle dictionary directly. Both paths matched the published results for 107,520 calls to the Swift dictionary overload and 360 on-disk bundles. In the Apple Silicon bundle benchmark, median CPU per check was 2.65 µs through the bridge and 3.27 µs in Swift for a valid feed. With 60 unrelated plist entries the medians were 3.77 and 4.55 µs. With the signed-feed flag missing they were 1.39 and 2.98 µs. Each median covers 36 batch timings. Whole-app startup, power and Intel performance were outside this comparison. [Fixture results and CPU samples](verification/2026-12-09/macos-sparkle-eligibility.json)
 
+At `5d0f649f`, the two desktop CLIs share wide Unicode decoding and retain their own encoding detection and allocation behavior. The inventory contains 205 production files. Two readers changed and both use the new Rust module. All 246 paired Mac CLI runs matched the published output and exit status. A separate twelve-row SwiftUI trial retained the eager collection because visiting every row cost more with the lazy version on both tested architectures. [CLI ownership and native row measurements](verification/2026-12-09/companion-encoding-and-app-resources.json)
+
 ## Decisions by user operation
 
 | Operation | Implementation and evidence | Decision |

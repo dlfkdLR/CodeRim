@@ -1,0 +1,221 @@
+{
+  "productionInventory": {
+    "from": "dd72163050b6336703c4e857c66aac9fccac0e07",
+    "to": "5d0f649fb84251d0cc3e42bdcc1404f86569c5e9",
+    "fromInventory": {
+      "files": 204,
+      "rustSources": 202,
+      "manifestSHA256": "8db7cf9fab536a3f6d4da352fec846cea958132c1b98c9ddb4b376fab835b627"
+    },
+    "toInventory": {
+      "files": 205,
+      "rustSources": 203,
+      "manifestSHA256": "10bf2fba286361ceff489574ab7dcef2b5c1fbb05df465fa517ecee9b9135e0c"
+    },
+    "changed": {
+      "Rust/cli/src/encoding.rs": {
+        "before": "8efa92f4514ba121f089f84f552d8b8f5629a68a",
+        "after": "fc3a68c9cc631c2afcc387545d429a2913c84ba7"
+      },
+      "Rust/wide_json.rs": {
+        "before": null,
+        "after": "420bdadd78b4bfba64fab5446697b83d38028ee9"
+      },
+      "Rust/windows-cli/src/encoding.rs": {
+        "before": "0046b129db55cc640a94a7d6fad53479ae821589",
+        "after": "02e0db2dbc037c052a2ada43e8347537dd3bded9"
+      }
+    },
+    "unchanged": 202
+  },
+  "cli": {
+    "decision": "Keep the shared Rust UTF-16 and UTF-32 decoder. Each executable selects its input encoding and buffer growth strategy. UTF-8 input remains borrowed.",
+    "inputs": "The macOS CLI preserves Foundation encoding detection, including the published behavior for a UTF-32LE preamble. The Windows CLI uses the explicit StreamReader preambles.",
+    "independentReviewSHA256": "682d8000128811c62b4f9227973b57f65f6ac85e5b27edcad9832ba4f2698f6b",
+    "formalGate": "INCONCLUSIVE",
+    "functionalComparisons": 7356,
+    "publishedMacRelease": "v2.1.41",
+    "independentMacCommandCases": 24,
+    "repositoryMacProcessChecks": 116,
+    "publicMacCommandPairs": 246,
+    "allocationComparisons": 36,
+    "allocationResult": "Allocation count, cumulative bytes and largest allocation matched the previous decoder on every measured shape.",
+    "processTimes": {
+      "aarch64/normal": {
+        "before": {
+          "cpuMs": 7.263,
+          "wallMs": 10.7723
+        },
+        "candidate": {
+          "cpuMs": 7.141,
+          "wallMs": 10.6854
+        }
+      },
+      "aarch64/wide": {
+        "before": {
+          "cpuMs": 8.893,
+          "wallMs": 13.1086
+        },
+        "candidate": {
+          "cpuMs": 9.023,
+          "wallMs": 13.001
+        }
+      },
+      "aarch64/sparse": {
+        "before": {
+          "cpuMs": 9.393,
+          "wallMs": 13.4455
+        },
+        "candidate": {
+          "cpuMs": 9.087,
+          "wallMs": 13.3172
+        }
+      },
+      "aarch64/bad": {
+        "before": {
+          "cpuMs": 6.083,
+          "wallMs": 8.5835
+        },
+        "candidate": {
+          "cpuMs": 5.765,
+          "wallMs": 8.5459
+        }
+      },
+      "x86_64/normal": {
+        "before": {
+          "cpuMs": 21.486,
+          "wallMs": 28.1568
+        },
+        "candidate": {
+          "cpuMs": 21.985,
+          "wallMs": 28.7998
+        }
+      },
+      "x86_64/wide": {
+        "before": {
+          "cpuMs": 23.469,
+          "wallMs": 29.0134
+        },
+        "candidate": {
+          "cpuMs": 22.829,
+          "wallMs": 28.5513
+        }
+      },
+      "x86_64/sparse": {
+        "before": {
+          "cpuMs": 22.831,
+          "wallMs": 29.6972
+        },
+        "candidate": {
+          "cpuMs": 23.218,
+          "wallMs": 29.0328
+        }
+      },
+      "x86_64/bad": {
+        "before": {
+          "cpuMs": 18.265,
+          "wallMs": 24.1297
+        },
+        "candidate": {
+          "cpuMs": 18.273,
+          "wallMs": 23.5139
+        }
+      }
+    },
+    "timingUnits": "Median elapsed and process CPU milliseconds in the real Mac CLI using synthetic snapshots. x86_64 ran under translation on Apple Silicon.",
+    "comparisonSizesBytes": {
+      "before-aarch64-mac": 1063448,
+      "before-aarch64-win": 1095008,
+      "before-x86_64-mac": 1060328,
+      "before-x86_64-win": 1082216,
+      "candidate-aarch64-mac": 1063448,
+      "candidate-aarch64-win": 1095008,
+      "candidate-x86_64-mac": 1060328,
+      "candidate-x86_64-win": 1082216
+    },
+    "binaryScope": "comparison-host executables on arm64 and translated x86_64 macOS; native Windows verification remains separate"
+  },
+  "notch": {
+    "decision": "Keep the native SwiftUI row collection.",
+    "scope": "Headless comparison of ForEach with representative snapshot rows. Timing covers building the collection and visiting every row with its content closure. Window rendering and app layout are outside this measurement.",
+    "units": "Median process CPU nanoseconds per operation across seven samples, 12 rows. Both binaries ran on one Apple Silicon Mac, natively and with x86_64 translation.",
+    "eagerAndLazyNanoseconds": {
+      "arm64": {
+        "currentEager": 1018.0,
+        "lazyTrial": 1656.33
+      },
+      "x86_64": {
+        "currentEager": 1536.17,
+        "lazyTrial": 2196.0
+      }
+    }
+  },
+  "packagedMacRun": {
+    "head": "3cae4203536addf49199debf9ca130a29c2eb53f",
+    "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/48264728248",
+    "reference": "Public v2.1.41",
+    "scope": "Installed app main PID with an empty profile. These measurements predate the shared decoder. The main process energy counter returned zero on both hosts. Whole-device power was unmeasured.",
+    "architectures": {
+      "arm64": {
+        "artifactId": 16269015558,
+        "sha256": "b8e563ab0485e707b0b7b73fc636e59c4b4769d3b0d08cd516728725db2df790",
+        "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O",
+        "idleIntervalSeconds": 90.0,
+        "idleMedian": {
+          "reference": {
+            "cpu_percent": 1.464799004388723,
+            "resident_bytes": 89391104,
+            "footprint_bytes": 20580480,
+            "energy_nj": 0
+          },
+          "candidate": {
+            "cpu_percent": 0.3858127881858443,
+            "resident_bytes": 88948736,
+            "footprint_bytes": 19417088,
+            "energy_nj": 0
+          }
+        },
+        "firstNotchMedianMs": {
+          "reference": {
+            "fresh_profile": 453.26679199999376,
+            "reopened_profile": 475.10670799999843
+          },
+          "candidate": {
+            "fresh_profile": 436.5609169999942,
+            "reopened_profile": 443.0085000000048
+          }
+        }
+      },
+      "x86_64": {
+        "artifactId": 16266373942,
+        "sha256": "8ac6df849b09c8a2cdaf9595ce0e7d4a710fd9bf3f058cd1136c885ae84269a8",
+        "os": "macOS-26.6.1-x86_64-i386-64bit-Mach-O",
+        "idleIntervalSeconds": 90.0,
+        "idleMedian": {
+          "reference": {
+            "cpu_percent": 1.21805009718728,
+            "resident_bytes": 50294784,
+            "footprint_bytes": 13803520,
+            "energy_nj": 0
+          },
+          "candidate": {
+            "cpu_percent": 0.23337660627193935,
+            "resident_bytes": 49205248,
+            "footprint_bytes": 12926976,
+            "energy_nj": 0
+          }
+        },
+        "firstNotchMedianMs": {
+          "reference": {
+            "fresh_profile": 529.2350659999556,
+            "reopened_profile": 539.1556110000693
+          },
+          "candidate": {
+            "fresh_profile": 532.4611489999143,
+            "reopened_profile": 552.5345500000185
+          }
+        }
+      }
+    }
+  }
+}
