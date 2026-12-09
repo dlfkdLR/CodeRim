@@ -127,6 +127,17 @@ class AppleChangesTests(unittest.TestCase):
         self.commit()
         self.expect((True, False, True))
 
+    def test_windows_cli_parity_drivers_skip_ordinary_apple_jobs(self):
+        for directory in ['windows-cli', 'windows-standalone', 'windows-cli-host-size']:
+            with self.subTest(directory=directory):
+                before = self.git('rev-parse', 'HEAD').strip()
+                self.write(f'Scripts/rust_migration/{directory}/check.py')
+                self.commit()
+                self.expect(False, [before])
+        self.write('iOS/CodeRimMobile/MobileAppModel.swift')
+        self.commit()
+        self.expect((False, True, False))
+
     def test_mixed_apple_and_docs_changes_run_apple_jobs(self):
         self.write('docs/guide.md')
         self.write('Sources/new.swift')
