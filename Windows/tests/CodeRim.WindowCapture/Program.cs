@@ -105,8 +105,20 @@ internal static class Program
             ? new { status = "compositor-alpha-unavailable" }
             : OwnedBackdrop.Compare(hwnd, process.Id, client, pixels, bitmap.BitmapAlphaMode == BitmapAlphaMode.Straight,
                 sourceComparison && Path.GetFileName(directory) == "session-detail-dense");
+        // Sample the verified app PID while it still holds the captured window.
+        object fixtureProcess;
+        try
+        {
+            process.Refresh();
+            fixtureProcess = new { pid = process.Id, cpuTicks100ns = process.TotalProcessorTime.Ticks,
+                workingSetBytes = process.WorkingSet64, peakWorkingSetBytes = process.PeakWorkingSet64 };
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or NotSupportedException)
+        {
+            fixtureProcess = new { pid = process.Id, error = ex.GetType().Name };
+        }
         return new { status = "compositor-owned-frame", client.X, client.Y, client.Width, client.Height,
-            fullClient = client == geometry.Client, fixtureRaised = raised, frameReceivedAt, independent, backing };
+            fullClient = client == geometry.Client, fixtureRaised = raised, frameReceivedAt, independent, backing, fixtureProcess };
     }
 
     private static object Compare(byte[] pixels, Size size, string ownedPath, int frameWidth, int frameHeight)

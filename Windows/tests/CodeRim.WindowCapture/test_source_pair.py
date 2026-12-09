@@ -5,7 +5,7 @@ import unittest
 import zlib
 from pathlib import Path
 
-from source_pair import DENSE_SESSION, SESSION_END, compare, save_owned_png, settled_session_frame
+from source_pair import DENSE_SESSION, SESSION_END, compare, save_owned_png, settled_session_frame, valid_process_samples
 
 
 def sample(frame="window", desktop="physical", different=0):
@@ -20,6 +20,22 @@ def sample(frame="window", desktop="physical", different=0):
 class SessionListCapture(unittest.TestCase):
     def settle(self, *samples):
         return settled_session_frame(iter(samples).__next__)
+
+    def test_process_samples_belong_to_one_app_and_follow_capture_order(self):
+        def frame(pid=3, cpu=10, current=120, peak=150):
+            return {"status": "compositor-owned-frame", "fixtureProcess": {"pid": pid, "cpuTicks100ns": cpu,
+                                      "workingSetBytes": current, "peakWorkingSetBytes": peak}}
+        first = {**frame(), "launchToFirstWindowOfferMs": 42.5}
+        self.assertTrue(valid_process_samples({"first": first, "second": frame(cpu=11, current=100)}, 3))
+        for bad in ({}, frame(pid=2), frame(cpu=9), frame(peak=140), frame(current=151),
+                    frame(current=0), frame(cpu=True), frame(cpu=1 << 63), frame(peak=1 << 63),
+                    {**frame(), "status": "fixture-not-reached"}, {"fixtureProcess": {"pid": 3, "error": "Win32Exception"}}):
+            with self.subTest(bad=bad):
+                self.assertFalse(valid_process_samples({"first": first, "second": bad}, 3))
+        for stamp in (0, None, float("inf"), float("nan"), True):
+            with self.subTest(stamp=stamp):
+                self.assertFalse(valid_process_samples({"first": {**frame(), "launchToFirstWindowOfferMs": stamp}}, 3))
+        self.assertFalse(valid_process_samples({}, 3))
 
     def test_each_surface_must_repeat_independently(self):
         result = self.settle(sample("a", "d"), sample("b", "d"), sample("b", "e"), sample("b", "e"))

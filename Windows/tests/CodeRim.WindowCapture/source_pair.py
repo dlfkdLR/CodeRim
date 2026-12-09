@@ -261,6 +261,26 @@ def save_owned_png(directory, receipt, destination):
                             + chunk(b"IDAT", compressed) + chunk(b"IEND", b""))
 
 
+def valid_process_samples(receipts, pid):
+    first_offer = next(iter(receipts.values()), {}).get("launchToFirstWindowOfferMs")
+    if type(first_offer) not in (float, int) or not 0 < first_offer < float("inf"):
+        return False
+    previous_cpu = previous_peak = 0
+    max_counter = (1 << 63) - 1
+    for frame in receipts.values():
+        sample = frame.get("fixtureProcess")
+        if (frame.get("status") != "compositor-owned-frame" or not isinstance(sample, dict)
+                or type(sample.get("pid")) is not int or sample["pid"] != pid):
+            return False
+        cpu, current, peak = (sample.get(key) for key in ("cpuTicks100ns", "workingSetBytes", "peakWorkingSetBytes"))
+        if not all(type(value) is int and 0 <= value <= max_counter for value in (cpu, current, peak)):
+            return False
+        if cpu < previous_cpu or current <= 0 or peak < max(current, previous_peak):
+            return False
+        previous_cpu, previous_peak = cpu, peak
+    return True
+
+
 def run(version, work, probe, seed_clock=None):
     batch = seed_clock is not None
     output = work / ("views" if batch else "observed")
@@ -274,10 +294,12 @@ def run(version, work, probe, seed_clock=None):
     env.pop("CODERIM_FIXTURE_SEED_CLOCK", None)
     if seed_clock:
         env["CODERIM_FIXTURE_SEED_CLOCK"] = seed_clock
+    launched = time.monotonic_ns()
     fixture = subprocess.Popen([str(work / "app/CodeRim.exe"), "--smoke-test", "--capture", str(output / entry)],
                                env=env)
     receipts = {name: {"status": "fixture-not-reached"} for name in directories}
     error = None
+    first_view = next(iter(directories))
     try:
         for view, directory in directories.items():
             deadline = time.monotonic() + 155
@@ -285,6 +307,8 @@ def run(version, work, probe, seed_clock=None):
                 if fixture.poll() is not None or time.monotonic() >= deadline:
                     raise RuntimeError(f"Window {view} was not offered")
                 time.sleep(0.05)
+            if view == first_view:
+                receipts[view]["launchToFirstWindowOfferMs"] = (time.monotonic_ns() - launched) / 1_000_000
             command = ["dotnet", str(probe), str(fixture.pid), str(directory), version]
 
             def capture():
@@ -294,7 +318,7 @@ def run(version, work, probe, seed_clock=None):
             if view in (SESSION_END, DENSE_SESSION):
                 command.append("--hold-session-list" if view == SESSION_END else "--hold-session-detail")
                 try:
-                    receipts[view] = settled_session_frame(capture)
+                    receipts[view].update(settled_session_frame(capture))
                     if not (directory / "account-compositor.ready").is_file() or fixture.poll() is not None:
                         raise RuntimeError("Session fixture released its window during capture")
                     if view == SESSION_END:
@@ -302,11 +326,13 @@ def run(version, work, probe, seed_clock=None):
                 finally:
                     (directory / "account-compositor.done").touch()
             else:
-                receipts[view] = capture()
+                receipts[view].update(capture())
             if view == "account":
                 receipts[view]["metrics"] = json.loads((directory / "account-metrics.json").read_text())
         if fixture.wait(timeout=60) != 0:
             raise RuntimeError("Fixture cleanup failed")
+        if not valid_process_samples(receipts, fixture.pid):
+            raise RuntimeError("Incomplete CPU or working-set samples for the WPF fixture process")
     except (RuntimeError, subprocess.SubprocessError, OSError) as exc:
         error = str(exc)
         file = (output / entry).with_suffix(".error.txt")
@@ -399,6 +425,11 @@ def main():
     candidates, candidate_error = run("candidate", root / "candidate", probe)
     errors = {"accountRelease": release_error, "accountCandidate": candidate_error}
     account = compare(root, Path("observed"), releases["account"], candidates["account"])
+    account["processMeasurementScope"] = (
+        "Separate source-built app processes for the synthetic account and view journeys. "
+        "For each view, the final capture reports total CPU since process start (100 ns ticks) and current and peak working set (bytes). "
+        "Launch to first offer measures until the parent observes the first fixture handshake (50 ms poll), before capture and ownership verification."
+    )
     account["scope"] = "stable source and candidate source; original synthetic account navigation"
     account["accountMetricsEqual"] = ("metrics" in releases["account"]
                                       and releases["account"]["metrics"] == candidates["account"].get("metrics"))
