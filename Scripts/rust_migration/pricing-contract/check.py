@@ -18,6 +18,9 @@ with tempfile.TemporaryDirectory(prefix="coderim-pricing-") as tmp:
     run=Path(tmp)
     compiler=["swiftc","-target",args.arch+"-apple-macos14.0","-swift-version","6","-O","-warnings-as-errors","-Xlinker","-fatal_warnings",
               "-package-name","CodeRim"]
+    # Compile the comparison in one pass per module. Retain the historical benchmark build.
+    if not args.benchmark:
+        compiler.append("-whole-module-optimization")
     subprocess.run([*compiler,"-parse-as-library","-emit-library","-emit-module","-module-name","CodeRimUsageCore",
                    "-emit-module-path",str(run/"CodeRimUsageCore.swiftmodule"),"-static",
                    str(root/"Sources/CodeRimUsageCore/TokenUsage.swift"),str(root/"Sources/CodeRimUsageCore/UsageSnapshot.swift"),
