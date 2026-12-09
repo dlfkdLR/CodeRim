@@ -513,6 +513,55 @@ jobs:
             test "$(git rev-parse --verify "${revision}^{commit}")" = "$revision"
           done
           test "$(git rev-parse 'refs/tags/v2.1.41^{commit}')" = 14c332b30fd35cd266b40a4f9384b4b065b63707
+      - name: Identify the Intel usage dependency cache
+        id: intel_deps
+        if: matrix.arch == 'x86_64' && matrix.suite == 'usage'
+        continue-on-error: true
+        shell: bash
+        env:
+          INPUTS: ${{ hashFiles('Rust/Cargo.lock', 'Rust/Cargo.toml', 'Rust/**/Cargo.toml', '**/.cargo/config*', '**/rust-toolchain*', 'Scripts/rust_migration/apple.py', 'Scripts/ci_workflow_recipe.rb') }}
+        run: |
+          [[ "$INPUTS" =~ ^[0-9a-f]{64}$ ]] || { echo "Invalid Intel dependency input digest" >&2; exit 1; }
+          rust=$(rustc -vV)
+          cargo_version=$(cargo -V)
+          developer=$(xcode-select -p)
+          sdk=$(xcrun --sdk macosx --show-sdk-path)
+          sdk_build=$(xcrun --sdk macosx --show-sdk-build-version)
+          xcode=$(xcodebuild -version)
+          recipe=$(ruby Scripts/ci_workflow_recipe.rb .github/workflows/rust-migration.yml "$GITHUB_JOB")
+          fingerprint=$(printf '%s\n' "$rust" "$cargo_version" "$developer" "$sdk" "$sdk_build" "$xcode" "$recipe" \
+            "$(pwd -P)" "${CARGO_HOME:-$HOME/.cargo}" "${ImageVersion:-}" "${TOOLCHAINS:-}" "${RUSTFLAGS:-}" \
+            "${CARGO_ENCODED_RUSTFLAGS:-}" "$INPUTS" | shasum -a 256)
+          echo "key=intel-usage-cargo-v1-${fingerprint%% *}" >> "$GITHUB_OUTPUT"
+      - name: Restore compiled Intel Cargo dependencies
+        id: intel_restore
+        if: steps.intel_deps.outputs.key != ''
+        continue-on-error: true
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.intel_deps.outputs.key }}
+          path: ${{ runner.temp }}/intel-usage-cargo
+      - name: Use the exact dependency cache on the fresh Intel checkout
+        if: steps.intel_restore.outcome == 'success' && steps.intel_restore.outputs.cache-hit == 'true'
+        continue-on-error: true
+        shell: bash
+        run: |
+          saved="$RUNNER_TEMP/intel-usage-cargo"
+          [[ ! -e Rust/target && ! -L Rust/target ]] || exit 0
+          if [[ ! -f "$saved/dependencies.tar" || ! -f "$saved/dependencies.sha256" ]]; then
+            echo "::warning::Incomplete dependency cache. Building from source."
+            exit 0
+          fi
+          digest=$(shasum -a 256 "$saved/dependencies.tar")
+          if [[ "${digest%% *}" != "$(cat "$saved/dependencies.sha256")" ]]; then
+            echo "::warning::Dependency cache checksum mismatch. Building from source."
+            exit 0
+          fi
+          staging=$(mktemp -d "$PWD/Rust/.intel-cargo-XXXXXX")
+          trap 'rm -rf "$staging"' EXIT
+          tar -xf "$saved/dependencies.tar" -C "$staging" CACHEDIR.TAG release
+          [[ -f "$staging/CACHEDIR.TAG" && ! -L "$staging/CACHEDIR.TAG" && -d "$staging/release" && ! -L "$staging/release" ]] || exit 1
+          python3 -c 'import os, sys; os.rename(sys.argv[1], "Rust/target")' "$staging"
       - run: python3 Scripts/rust_migration/apple.py check --suite ${{ matrix.suite }} --parallel-usage --parallel-storage
       - name: Compare released and resumed Codex imports on the native host
         if: matrix.suite == 'storage'
@@ -537,6 +586,31 @@ jobs:
           cargo clippy --locked --manifest-path Rust/cli/Cargo.toml --features macos-companion --all-targets -- -D warnings
           cargo build --locked --release --manifest-path Rust/cli/Cargo.toml --features macos-companion
           python3 Tests/Scripts/companion_cli_tests.py Rust/target/release/CodeRimCLI
+      - name: Prepare Intel dependencies for the next run
+        id: intel_save
+        if: steps.intel_restore.outcome == 'success' && steps.intel_restore.outputs.cache-hit != 'true'
+        continue-on-error: true
+        shell: bash
+        run: |
+          # Save only dependencies after all native checks use the original build.
+          # Remove every local crate, including path dependencies outside the workspace.
+          local_ids=$(cargo metadata --all-features --locked --format-version 1 --manifest-path Rust/Cargo.toml \
+            --filter-platform x86_64-apple-darwin | jq -er '.packages[] | select(.source == null) | .id')
+          packages=()
+          while IFS= read -r id; do packages+=(--package "$id"); done <<< "$local_ids"
+          cargo clean --manifest-path Rust/Cargo.toml --release --target-dir Rust/target "${packages[@]}"
+          saved="$RUNNER_TEMP/intel-usage-cargo"
+          mkdir "$saved"
+          tar -cf "$saved/dependencies.tar" -C Rust/target CACHEDIR.TAG release
+          digest=$(shasum -a 256 "$saved/dependencies.tar")
+          printf '%s\n' "${digest%% *}" > "$saved/dependencies.sha256"
+      - name: Save compiled Intel Cargo dependencies
+        if: steps.intel_save.outcome == 'success'
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.intel_deps.outputs.key }}
+          path: ${{ runner.temp }}/intel-usage-cargo
 
   # Only the ARM64 job produces the signed captures consumed by the replay.
   macos-storage-menu:
