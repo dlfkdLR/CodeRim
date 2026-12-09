@@ -1,0 +1,699 @@
+{
+  "scope": "Completed packaged Mac comparisons within Parity 178 and 179. These data cover the named Mac jobs. They do not give an overall Parity verdict or establish desktop UI, release signing, or power equivalence.",
+  "hostedMeasurements": "In each architecture and run, the order of every two-value measurement is published v2.1.41 then candidate. Launch is the first poll observing the layer-25 notch. Five fresh and reopened pairs. CPU in milliseconds for launch and percent for idle. Three idle pairs with 45 s warm-up and 90 s observation, memory in MiB. All runs used isolated profiles on AC. Array entries are separate medians. Paired deltas are medians of individual candidate-minus-reference differences. The energy counters were zero on both roles. Hosts and caches differ across runs.",
+  "hosted": {
+    "178": {
+      "artifact": 16239208599,
+      "artifactDigest": "sha256:65809039769b82794b510b3faf2fd70472724eac1d2a160e6f3684861cac5955",
+      "head": "3b790bf7ce4e2a2104ec820c4b411ebf2acbcfdf",
+      "packages": {
+        "dmg": {
+          "bytes": 31094062,
+          "sha256": "8d6493c107dc046dd4953d0bd74672a9c0da8d0802c7a8ab144a701aaa5fba9a"
+        },
+        "zip": {
+          "bytes": 27571069,
+          "sha256": "42525bbad8cfc1921e5d77ee0502081ad93ab164a6dda865d28451f9a1c82ec5"
+        }
+      },
+      "bytes": 59779232,
+      "sha256": "75c9f47058d0ca985267c3aee5effc6b44ae2ff7536d7b6302f6a4ec4a4df6ec",
+      "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/48206888580",
+      "architectures": {
+        "arm64": {
+          "bridgeExports": 285,
+          "hasProviderUpdateSlot": true,
+          "hasBulkOrdering": true,
+          "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O",
+          "binaryLoadCommand": {
+            "minos": "14.0",
+            "sdk": "26.0",
+            "version": "1267.0"
+          },
+          "measurementArtifact": 16240898603,
+          "measurementDigest": "sha256:4785aa76492d0e6436fc189cb01eff715e7482917fcf7e451bd3e465d1b9dc07",
+          "sampledExecutables": {
+            "reference": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+            "candidate": "75c9f47058d0ca985267c3aee5effc6b44ae2ff7536d7b6302f6a4ec4a4df6ec"
+          },
+          "launch": {
+            "fresh_profile_visible_window_ms": {
+              "ms": [
+                380.1245,
+                331.2332
+              ],
+              "pairedDelta": -66.2599
+            },
+            "fresh_profile_cpu_ms": {
+              "ms": [
+                345.1568,
+                298.3788
+              ],
+              "pairedDelta": -69.5047
+            },
+            "reopened_profile_visible_window_ms": {
+              "ms": [
+                399.5453,
+                335.0321
+              ],
+              "pairedDelta": -52.6136
+            },
+            "reopened_profile_cpu_ms": {
+              "ms": [
+                353.2463,
+                291.2424
+              ],
+              "pairedDelta": -61.8748
+            }
+          },
+          "idle": {
+            "cpu_percent": {
+              "medians": [
+                1.9382,
+                0.3951
+              ],
+              "pairedDelta": -1.5192
+            },
+            "footprint_MiB": {
+              "medians": [
+                19.5802,
+                18.5333
+              ],
+              "pairedDelta": -1.0469
+            },
+            "peak_footprint_MiB": {
+              "medians": [
+                19.7052,
+                18.5958
+              ],
+              "pairedDelta": -1.1407
+            },
+            "energy_nj": {
+              "medians": [
+                0.0,
+                0.0
+              ],
+              "pairedDelta": 0.0
+            },
+            "interrupt_wakeups": {
+              "medians": [
+                427.0,
+                387.0
+              ],
+              "pairedDelta": -40.0
+            },
+            "package_idle_wakeups": {
+              "medians": [
+                311.0,
+                290.0
+              ],
+              "pairedDelta": -21.0
+            },
+            "disk_read_bytes": {
+              "medians": [
+                0.0,
+                4096.0
+              ],
+              "pairedDelta": 4096.0
+            },
+            "disk_written_bytes": {
+              "medians": [
+                0.0,
+                0.0
+              ],
+              "pairedDelta": 0.0
+            }
+          }
+        },
+        "x86_64": {
+          "bridgeExports": 285,
+          "hasProviderUpdateSlot": true,
+          "hasBulkOrdering": true,
+          "os": "macOS-26.6.1-x86_64-i386-64bit-Mach-O",
+          "binaryLoadCommand": {
+            "minos": "14.0",
+            "sdk": "26.0",
+            "version": "1267.0"
+          },
+          "measurementArtifact": 16240318805,
+          "measurementDigest": "sha256:536f17b7cabe27bb68704942a488310dca476c162c9e11f75843f1ce2d9a722c",
+          "sampledExecutables": {
+            "reference": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+            "candidate": "75c9f47058d0ca985267c3aee5effc6b44ae2ff7536d7b6302f6a4ec4a4df6ec"
+          },
+          "launch": {
+            "fresh_profile_visible_window_ms": {
+              "ms": [
+                851.8599,
+                656.7269
+              ],
+              "pairedDelta": -135.1412
+            },
+            "fresh_profile_cpu_ms": {
+              "ms": [
+                517.3116,
+                475.0117
+              ],
+              "pairedDelta": -82.2913
+            },
+            "reopened_profile_visible_window_ms": {
+              "ms": [
+                661.8286,
+                607.4395
+              ],
+              "pairedDelta": -35.3918
+            },
+            "reopened_profile_cpu_ms": {
+              "ms": [
+                529.3352,
+                482.1013
+              ],
+              "pairedDelta": -0.3599
+            }
+          },
+          "idle": {
+            "cpu_percent": {
+              "medians": [
+                1.3936,
+                0.241
+              ],
+              "pairedDelta": -1.1527
+            },
+            "footprint_MiB": {
+              "medians": [
+                13.1836,
+                12.2539
+              ],
+              "pairedDelta": -0.9531
+            },
+            "peak_footprint_MiB": {
+              "medians": [
+                13.2422,
+                12.293
+              ],
+              "pairedDelta": -0.9648
+            },
+            "energy_nj": {
+              "medians": [
+                0.0,
+                0.0
+              ],
+              "pairedDelta": 0.0
+            },
+            "interrupt_wakeups": {
+              "medians": [
+                404.0,
+                389.0
+              ],
+              "pairedDelta": -15.0
+            },
+            "package_idle_wakeups": {
+              "medians": [
+                299.0,
+                271.0
+              ],
+              "pairedDelta": -13.0
+            },
+            "disk_read_bytes": {
+              "medians": [
+                0.0,
+                0.0
+              ],
+              "pairedDelta": 0.0
+            },
+            "disk_written_bytes": {
+              "medians": [
+                0.0,
+                0.0
+              ],
+              "pairedDelta": 0.0
+            }
+          }
+        }
+      }
+    },
+    "179": {
+      "artifact": 16241223525,
+      "artifactDigest": "sha256:e99a9506b2595e8158569f29faa6e2ec831eaee8af6a9373380084eac6d67339",
+      "head": "b1fadb75c17a26574c4f70c3751e4bc6f82124f6",
+      "packages": {
+        "dmg": {
+          "bytes": 31092075,
+          "sha256": "ba00d506aceee69717c302ea311ef6cbc48f53a6c67c3b8c8591069cf844cd2d"
+        },
+        "zip": {
+          "bytes": 27570273,
+          "sha256": "98d2ef8db680f70fd1fc66f72167db173d672dc470129ccf0a6b88461ef9d594"
+        }
+      },
+      "bytes": 59762800,
+      "sha256": "40494024efaf8591d39c14e219f87bcceafecd52a671892706b2d811fe523993",
+      "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/48213230226",
+      "architectures": {
+        "arm64": {
+          "bridgeExports": 284,
+          "hasProviderUpdateSlot": false,
+          "hasBulkOrdering": true,
+          "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O",
+          "binaryLoadCommand": {
+            "minos": "14.0",
+            "sdk": "26.0",
+            "version": "1267.0"
+          },
+          "measurementArtifact": 16244141941,
+          "measurementDigest": "sha256:cc1041be055edc1c793f412ad039d5baa17da4ddc76f9be089de0a3b4e20925f",
+          "sampledExecutables": {
+            "reference": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+            "candidate": "40494024efaf8591d39c14e219f87bcceafecd52a671892706b2d811fe523993"
+          },
+          "launch": {
+            "fresh_profile_visible_window_ms": {
+              "ms": [
+                411.0307,
+                351.5668
+              ],
+              "pairedDelta": -59.4639
+            },
+            "fresh_profile_cpu_ms": {
+              "ms": [
+                345.5816,
+                295.3227
+              ],
+              "pairedDelta": -59.1353
+            },
+            "reopened_profile_visible_window_ms": {
+              "ms": [
+                399.2866,
+                338.7349
+              ],
+              "pairedDelta": 2.4345
+            },
+            "reopened_profile_cpu_ms": {
+              "ms": [
+                325.8883,
+                298.1125
+              ],
+              "pairedDelta": 23.1387
+            }
+          },
+          "idle": {
+            "cpu_percent": {
+              "medians": [
+                1.5579,
+                0.3851
+              ],
+              "pairedDelta": -1.1815
+            },
+            "footprint_MiB": {
+              "medians": [
+                19.6427,
+                18.5645
+              ],
+              "pairedDelta": -1.0782
+            },
+            "peak_footprint_MiB": {
+              "medians": [
+                19.7677,
+                18.6426
+              ],
+              "pairedDelta": -1.2032
+            },
+            "energy_nj": {
+              "medians": [
+                0.0,
+                0.0
+              ],
+              "pairedDelta": 0.0
+            },
+            "interrupt_wakeups": {
+              "medians": [
+                426.0,
+                389.0
+              ],
+              "pairedDelta": -37.0
+            },
+            "package_idle_wakeups": {
+              "medians": [
+                324.0,
+                302.0
+              ],
+              "pairedDelta": -1.0
+            },
+            "disk_read_bytes": {
+              "medians": [
+                0.0,
+                4096.0
+              ],
+              "pairedDelta": 4096.0
+            },
+            "disk_written_bytes": {
+              "medians": [
+                0.0,
+                0.0
+              ],
+              "pairedDelta": 0.0
+            }
+          }
+        },
+        "x86_64": {
+          "bridgeExports": 284,
+          "hasProviderUpdateSlot": false,
+          "hasBulkOrdering": true,
+          "os": "macOS-26.6.1-x86_64-i386-64bit-Mach-O",
+          "binaryLoadCommand": {
+            "minos": "14.0",
+            "sdk": "26.0",
+            "version": "1267.0"
+          },
+          "measurementArtifact": 16242903446,
+          "measurementDigest": "sha256:25dd16df5373cfdd752f6127d33070bc11bd64f84d7778fc3f402987a4e0fddb",
+          "sampledExecutables": {
+            "reference": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+            "candidate": "40494024efaf8591d39c14e219f87bcceafecd52a671892706b2d811fe523993"
+          },
+          "launch": {
+            "fresh_profile_visible_window_ms": {
+              "ms": [
+                414.6496,
+                401.4668
+              ],
+              "pairedDelta": -62.6695
+            },
+            "fresh_profile_cpu_ms": {
+              "ms": [
+                400.6367,
+                374.2981
+              ],
+              "pairedDelta": -74.3911
+            },
+            "reopened_profile_visible_window_ms": {
+              "ms": [
+                409.8297,
+                405.2806
+              ],
+              "pairedDelta": -4.5491
+            },
+            "reopened_profile_cpu_ms": {
+              "ms": [
+                381.4433,
+                354.5269
+              ],
+              "pairedDelta": -30.0797
+            }
+          },
+          "idle": {
+            "cpu_percent": {
+              "medians": [
+                1.0127,
+                0.1893
+              ],
+              "pairedDelta": -0.8234
+            },
+            "footprint_MiB": {
+              "medians": [
+                13.1797,
+                12.3203
+              ],
+              "pairedDelta": -0.8594
+            },
+            "peak_footprint_MiB": {
+              "medians": [
+                13.2383,
+                12.3203
+              ],
+              "pairedDelta": -0.918
+            },
+            "energy_nj": {
+              "medians": [
+                0.0,
+                0.0
+              ],
+              "pairedDelta": 0.0
+            },
+            "interrupt_wakeups": {
+              "medians": [
+                406.0,
+                388.0
+              ],
+              "pairedDelta": -18.0
+            },
+            "package_idle_wakeups": {
+              "medians": [
+                315.0,
+                287.0
+              ],
+              "pairedDelta": -37.0
+            },
+            "disk_read_bytes": {
+              "medians": [
+                0.0,
+                0.0
+              ],
+              "pairedDelta": 0.0
+            },
+            "disk_written_bytes": {
+              "medians": [
+                0.0,
+                0.0
+              ],
+              "pairedDelta": 0.0
+            }
+          }
+        }
+      }
+    }
+  },
+  "localRelease": {
+    "head": "4619c09c1c8d8a025efde8032bbc45198a2af006",
+    "scope": "The Mac app source and Rust tree match the hosted 179 revision. A local low-priority SwiftPM Release build used the repository dependency wrapper and compiled both architectures. The comparison re-linked each executable from the same objects, removed the signature if present and stripped local symbols, matching the production staging steps. No GUI was started and no modified app was installed or distributed. The local linker and exported symbol counts differ from the hosted build.",
+    "existingFlag": "-dead_strip",
+    "architectures": {
+      "x86_64": {
+        "binaryLoadCommand": {
+          "minos": "14.0",
+          "sdk": "26.0",
+          "version": "27106.1"
+        },
+        "sectionsCompared": 26,
+        "textSectionBytesAndSHA256": [
+          22443615,
+          "b809962463ae4c22843f2c2d9b68aa166882bcf79e152667b59d25965d1924b4"
+        ],
+        "variants": {
+          "baseline": {
+            "strippedBytes": 29587728,
+            "externalSymbols": 21425,
+            "bridgeExports": 181,
+            "importCount": 3324,
+            "additionalFlags": []
+          },
+          "hiddenRust": {
+            "strippedBytes": 29575552,
+            "externalSymbols": 21244,
+            "bridgeExports": 0,
+            "importCount": 3324,
+            "additionalFlags": [
+              "-Xlinker",
+              "-unexported_symbol",
+              "-Xlinker",
+              "_cr_*"
+            ]
+          }
+        },
+        "relinkControl": {
+          "originalSwiftPMSlice": {
+            "bytes": 57452000,
+            "sha256": "a2d10494306bee32905463833a117f15c2c1705eb77beca4547be76da7a49264"
+          },
+          "baselineRelinkSlice": {
+            "bytes": 57452000,
+            "sha256": "7187f85b2cb6290c0f4af78a4aeec39aa79fcc1b00a69c2501d26626024193c8"
+          },
+          "equalFileBackedSections": 41,
+          "scope": "All file-backed sections matched before packaging. The complete slices had different hashes."
+        }
+      },
+      "arm64": {
+        "binaryLoadCommand": {
+          "minos": "14.0",
+          "sdk": "26.0",
+          "version": "27106.1"
+        },
+        "sectionsCompared": 28,
+        "textSectionBytesAndSHA256": [
+          20282888,
+          "9e1b3aa5623902e287fab3e68797aaa67a502a9a8223dac37ff8fd206652980b"
+        ],
+        "variants": {
+          "baseline": {
+            "strippedBytes": 27751832,
+            "externalSymbols": 21406,
+            "bridgeExports": 181,
+            "importCount": 3322,
+            "additionalFlags": []
+          },
+          "hiddenRust": {
+            "strippedBytes": 27739656,
+            "externalSymbols": 21225,
+            "bridgeExports": 0,
+            "importCount": 3322,
+            "additionalFlags": [
+              "-Xlinker",
+              "-unexported_symbol",
+              "-Xlinker",
+              "_cr_*"
+            ]
+          }
+        },
+        "relinkControl": {
+          "originalSwiftPMSlice": {
+            "bytes": 56077416,
+            "sha256": "a6d405ba7764cf464f86d010faf273f44e94da2365064d9b20013c73c38d71ae"
+          },
+          "baselineRelinkSlice": {
+            "bytes": 56077424,
+            "sha256": "94f7073fd1220ce59d575f0f03e89e1f0a9f63a909dcf01c555091af9ef8e3c6"
+          },
+          "equalFileBackedSections": 43,
+          "scope": "All file-backed sections matched before packaging. The complete slices had different hashes."
+        }
+      }
+    },
+    "universal": {
+      "baseline": {
+        "universalBytes": 57357720,
+        "deflate6BinaryOnlyBytes": 23556179,
+        "scope": "Unsigned executable only. Not a full signed Mac package."
+      },
+      "hiddenRust": {
+        "universalBytes": 57329160,
+        "deflate6BinaryOnlyBytes": 23544255,
+        "scope": "Unsigned executable only. Not a full signed Mac package."
+      }
+    },
+    "sourceMentions": {
+      "counts": {
+        "MacSourcesMention": 191,
+        "otherProductMentionNoMacSources": 68,
+        "noNativeOrRelayLiteral": 25
+      },
+      "files": 1609,
+      "scope": "Classifies the 284 bridge names exported by the hosted Parity 179 Mac executable against literal references in 1,609 tracked source files at b1fadb75c17a26574c4f70c3751e4bc6f82124f6. This is a different set from the 181 locally exported names. Counts include declarations, comments and conditional builds. Absence does not establish unreachability."
+    }
+  },
+  "restart": [
+    {
+      "run": 178,
+      "arch": "arm64",
+      "head": "3b790bf7ce4e2a2104ec820c4b411ebf2acbcfdf",
+      "artifact": 16240307059,
+      "digest": "sha256:1c6643557a4af8275bc2a624362a8ea57a4c945fd9018efc3c6fb8a35f42abc1",
+      "seconds": 190.0,
+      "conclusion": "success",
+      "recoveryObservationFailures": [],
+      "observedVetoEvents": [
+        {
+          "case": "published-veto-through-timeout",
+          "secondsToReopen": 64.1856,
+          "launchServicesEvent": "reopen-running"
+        },
+        {
+          "case": "veto-through-timeout",
+          "secondsToReopen": 60.0525,
+          "launchServicesEvent": "reopen-running"
+        }
+      ],
+      "caseCount": 6
+    },
+    {
+      "run": 178,
+      "arch": "x86_64",
+      "head": "3b790bf7ce4e2a2104ec820c4b411ebf2acbcfdf",
+      "artifact": 16241265708,
+      "digest": "sha256:e05835641e846220774af2476707834efd7ac1fe1ddb3d2c1dc09ff2a6f080f3",
+      "seconds": 295.0,
+      "conclusion": "failure",
+      "recoveryObservationFailures": [
+        "candidate",
+        "published"
+      ],
+      "observedVetoEvents": [
+        {
+          "case": "published-veto-through-timeout",
+          "secondsToReopen": 63.9002,
+          "launchServicesEvent": "reopen-running"
+        },
+        {
+          "case": "veto-through-timeout",
+          "secondsToReopen": 59.9959,
+          "launchServicesEvent": "reopen-running"
+        }
+      ],
+      "caseCount": 6
+    },
+    {
+      "run": 179,
+      "arch": "arm64",
+      "head": "b1fadb75c17a26574c4f70c3751e4bc6f82124f6",
+      "artifact": 16243467320,
+      "digest": "sha256:a45466abcd66fc3abbbce408b8fc6ca9e68cc6b61e5f8cf95679c673d62bd3a3",
+      "seconds": 125.0,
+      "conclusion": "success",
+      "recoveryObservationFailures": [],
+      "observedVetoEvents": [
+        {
+          "case": "published-veto-through-timeout",
+          "secondsToReopen": 64.5104,
+          "launchServicesEvent": "reopen-running"
+        },
+        {
+          "case": "veto-through-timeout",
+          "secondsToReopen": 60.1485,
+          "launchServicesEvent": "reopen-running"
+        }
+      ],
+      "caseCount": 6
+    },
+    {
+      "run": 179,
+      "arch": "x86_64",
+      "head": "b1fadb75c17a26574c4f70c3751e4bc6f82124f6",
+      "artifact": 16242912519,
+      "digest": "sha256:6f41fe6c4aca02fa0a533ce4e8fe6dc32447cffbfd8d024dabc9428521bc3f35",
+      "seconds": 354.0,
+      "conclusion": "failure",
+      "recoveryObservationFailures": [
+        "candidate",
+        "published"
+      ],
+      "observedVetoEvents": [
+        {
+          "case": "published-veto-through-timeout",
+          "secondsToReopen": 65.8468,
+          "launchServicesEvent": "reopen-running"
+        },
+        {
+          "case": "veto-through-timeout",
+          "secondsToReopen": 60.1505,
+          "launchServicesEvent": "reopen-running"
+        }
+      ],
+      "caseCount": 6
+    }
+  ],
+  "intelRecoveryStacks": {
+    "x86_64": {
+      "published": [
+        "-[NSAlert init]",
+        "+[NSImage _systemImageNamed:]",
+        "+[ISIconManager sharedInstance]"
+      ],
+      "candidate": [
+        "-[NSAlert init]",
+        "+[NSImage _systemImageNamed:]",
+        "+[ISIconManager sharedInstance]"
+      ]
+    }
+  },
+  "decision": "Keep the production linker flags. Hiding the Mac executable\u2019s Rust names removed all 181 local exports per architecture, changed none of the bytes in its __TEXT sections, and reduced each stripped slice by 12,176 bytes. This alters dynamic lookup for little measured size benefit. No CPU, energy or responsiveness improvement was demonstrated by hiding the names. The hosted package includes 284 bridge exports after removing the one incremental provider slot. Its 16,432-byte main executable difference, 796-byte ZIP difference and 1,987-byte DMG difference are build-to-build observations."
+}
