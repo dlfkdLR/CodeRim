@@ -1,8 +1,8 @@
 //! An object-only decoder for the Windows writer's canonical shape. A repeated
 //! member must go to System.Text.Json because an earlier invalid value can fail
 //! before a later value replaces it.
+use serde::Deserializer;
 use serde::de::{self, DeserializeSeed, MapAccess, SeqAccess, Visitor};
-use serde::{Deserialize, Deserializer};
 use std::{borrow::Cow, fmt, fmt::Write as _};
 
 #[derive(Clone, Debug)]
@@ -24,8 +24,6 @@ pub enum J<'input> {
 // exact structural location so extension arrays retain the normal bound.
 #[derive(Clone, Copy)]
 pub(super) enum Location {
-    Root,
-    Providers,
     Provider,
     Reading,
     CostUsage,
@@ -36,7 +34,6 @@ pub(super) enum Location {
 impl Location {
     fn field(self, name: &str) -> Self {
         match (self, name) {
-            (Self::Root, "providers") => Self::Providers,
             (Self::Provider, "limits" | "cachedLimits") => Self::Reading,
             (Self::Reading, "costUsage") => Self::CostUsage,
             (Self::CostUsage, "entries") => Self::Entries,
@@ -45,11 +42,11 @@ impl Location {
     }
 }
 
-// serde_json can lend plain keys directly from its input. Escaped keys are
+// serde_json can lend plain strings directly from its input. Escaped strings are
 // decoded into the deserializer's scratch space and must be copied.
-struct PropertyName;
+pub(super) struct InputText;
 
-impl<'de> DeserializeSeed<'de> for PropertyName {
+impl<'de> DeserializeSeed<'de> for InputText {
     type Value = Cow<'de, str>;
 
     fn deserialize<D: Deserializer<'de>>(self, d: D) -> Result<Self::Value, D::Error> {
@@ -57,11 +54,11 @@ impl<'de> DeserializeSeed<'de> for PropertyName {
     }
 }
 
-impl<'de> Visitor<'de> for PropertyName {
+impl<'de> Visitor<'de> for InputText {
     type Value = Cow<'de, str>;
 
     fn expecting(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        f.write_str("a JSON property name")
+        f.write_str("a JSON string")
     }
 
     fn visit_borrowed_str<E: de::Error>(self, value: &'de str) -> Result<Self::Value, E> {
@@ -73,9 +70,10 @@ impl<'de> Visitor<'de> for PropertyName {
     }
 }
 
-impl<'de> Deserialize<'de> for J<'de> {
+#[cfg(test)]
+impl<'de> serde::Deserialize<'de> for J<'de> {
     fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
-        Location::Root.deserialize(d)
+        Location::Other.deserialize(d)
     }
 }
 
@@ -114,17 +112,12 @@ impl<'de> DeserializeSeed<'de> for Location {
             }
             fn visit_seq<A: SeqAccess<'de>>(self, mut a: A) -> Result<J<'de>, A::Error> {
                 let mut v = Vec::new();
-                let element = if matches!(self.0, Location::Providers) {
-                    Location::Provider
-                } else {
-                    Location::Other
-                };
                 let limit = if matches!(self.0, Location::Entries) {
                     10_000
                 } else {
                     512
                 };
-                while let Some(x) = a.next_element_seed(element)? {
+                while let Some(x) = a.next_element_seed(Location::Other)? {
                     if v.len() >= limit {
                         return Err(de::Error::custom("compatibility array"));
                     }
@@ -134,7 +127,7 @@ impl<'de> DeserializeSeed<'de> for Location {
             }
             fn visit_map<A: MapAccess<'de>>(self, mut a: A) -> Result<J<'de>, A::Error> {
                 let mut v = Vec::new();
-                while let Some(k) = a.next_key_seed(PropertyName)? {
+                while let Some(k) = a.next_key_seed(InputText)? {
                     if v.len() >= 32 || v.iter().any(|(key, _)| key == &k) {
                         return Err(de::Error::custom("compatibility object"));
                     }

@@ -337,56 +337,36 @@ pub fn render(options: &Options, bytes: &[u8]) -> Option<Result<String, String>>
     if json.first() != Some(&b'{') {
         return None;
     }
-    if json.len() >= 64 * 1024
-        && let Some(snapshot) = crate::snapshot::header(&json)
-    {
-        let generated = date::parse(&snapshot.generated)?;
-        if generated.utc == 0 {
-            return None;
-        }
-        let now = date::now();
-        let mut found = HashSet::new();
-        let mut output = Vec::new();
-        snapshot.for_each_provider(|p| provider(p, options, now, &mut found, &mut output))?;
-        return finish(options, generated, output);
-    }
-    let root: J = serde_json::from_slice(&json).ok()?;
-    if root.depth() > 63 {
-        return None;
-    }
-    root.fields(&["schemaVersion", "generatedAt", "providers"], &[])?;
-    if root.get("schemaVersion")?.int()? != 1 {
-        return None;
-    }
-    let generated = date::parse(root.get("generatedAt")?.s()?)?;
+    let snapshot = crate::snapshot::header(&json)?;
+    let generated = date::parse(&snapshot.generated)?;
     if generated.utc == 0 {
         return None;
     }
-    let input = root.get("providers")?.array()?;
-    if input.len() > 70 {
+    let now = date::now();
+    let mut found = HashSet::new();
+    let mut output = Vec::new();
+    // Canonical streamed snapshots already accept the full file budget.
+    // Extended documents over 2 MiB still need a persisted history array.
+    let mut needs_history = bytes.len() > 2 * 1024 * 1024 && snapshot.extended;
+    if needs_history && !snapshot.may_have_entries() {
         return None;
     }
-    // Keep the wider file budget for actual persisted histories, including
-    // JSON with escaped key names or UTF-16/32 on disk.
-    if bytes.len() > 2 * 1024 * 1024
-        && !input.iter().any(|provider| {
-            ["limits", "cachedLimits"].iter().any(|name| {
-                provider
-                    .get(name)
+    snapshot.for_each_provider(|p| {
+        if needs_history
+            && ["limits", "cachedLimits"].iter().any(|name| {
+                p.get(name)
                     .and_then(|reading| reading.get("costUsage"))
                     .and_then(|cost| cost.get("entries"))
                     .and_then(J::array)
                     .is_some()
             })
-        })
-    {
+        {
+            needs_history = false;
+        }
+        provider(p, options, now, &mut found, &mut output)
+    })?;
+    if needs_history {
         return None;
-    }
-    let now = date::now();
-    let mut found = HashSet::new();
-    let mut output = Vec::with_capacity(input.len());
-    for p in input {
-        provider(p, options, now, &mut found, &mut output)?;
     }
     finish(options, generated, output)
 }
