@@ -76,28 +76,37 @@ def record_results(result, directory, run, device):
         (directory / (run + "-" + kind + ".json")).write_bytes(payload)
         return json.loads(payload)
 
-    nodes = list(export("tests")["testNodes"])
+    tests = export("tests")
+    nodes = list(tests["testNodes"])
     performance = export("metrics")
+    if [target.get("deviceId") for target in tests.get("devices", [])] != [device]:
+        raise ValueError(f"Expected provider UI journeys on the single requested simulator {device}")
+
+    suite_url = "test://com.apple.xcode/CodeRimMobile/CodeRimMobileUITests/"
     cases = {}
     while nodes:
         node = nodes.pop()
         nodes.extend(node.get("children", []))
         if node["nodeType"] == "Test Case":
-            cases.setdefault(node["nodeIdentifier"], []).append(node.get("result"))
+            cases.setdefault(node["nodeIdentifier"], []).append((node.get("nodeIdentifierURL"), node.get("result")))
     search = "ProviderSearchMeasurement/testSearch()"
     traits = "ProviderSearchMeasurement/testSelectionTraits()"
-    if any(cases.get(case) != ["Passed"] for case in (search, traits)):
+    if any(cases.get(case) != [(suite_url + case.removesuffix("()"), "Passed")] for case in (search, traits)):
         raise ValueError(f"Provider UI journeys did not both pass: {cases}")
 
-    metrics = {
-        metric["identifier"]: metric["measurements"]
-        for case in performance if case["testIdentifier"] == search
+    device_runs = [
+        sample for case in performance
+        if case["testIdentifier"] == search and case.get("testIdentifierURL") == suite_url + search.removesuffix("()")
         for sample in case["testRuns"] if sample["device"]["deviceId"] == device
-        for metric in sample["metrics"]
-    }
+    ]
+    if len(device_runs) != 1:
+        raise ValueError(f"Expected one provider search measurement run on {device}, found {len(device_runs)}")
     for name in ["com.apple.dt.XCTMetric_CPU-dev.coderim.mobile.time", "com.apple.dt.XCTMetric_Clock.time.monotonic"]:
-        values = metrics.get(name, [])
-        if len(values) != 7 or not all(math.isfinite(value) and value > 0 for value in values):
+        series = [metric for metric in device_runs[0]["metrics"] if metric["identifier"] == name]
+        if len(series) != 1 or series[0].get("unitOfMeasurement") != "s":
+            raise ValueError(f"Expected one {name} series in seconds on {device}")
+        values = series[0]["measurements"]
+        if len(values) != 7 or not all(type(v) in (int, float) and math.isfinite(v) and v > 0 for v in values):
             raise ValueError(f"Missing seven measured provider searches for {name} on {device}")
 
 
