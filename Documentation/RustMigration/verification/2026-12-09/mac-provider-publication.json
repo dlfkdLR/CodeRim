@@ -1,0 +1,702 @@
+{
+  "sourceReconciliation": {
+    "previousRecord": "windows-cli-stream.json",
+    "previousRevision": "d5b31aa19952a19b026ea938c744ce56be640356",
+    "reviewedRevision": "dd72163050b6336703c4e857c66aac9fccac0e07",
+    "previousManifestSHA256": "a45e5f5e379443c667eabee23b55bc6ab745859317601b2d83c16f606f8cb451",
+    "currentManifestSHA256": "8db7cf9fab536a3f6d4da352fec846cea958132c1b98c9ddb4b376fab835b627",
+    "productionSources": 204,
+    "unchangedGitBlobs": 203,
+    "changed": {
+      "Rust/bridge/src/provider_order.rs": {
+        "before": "4eeb20190f36129ae877c76d5365010eced0de19",
+        "after": "58d7990fea838a7ddc9736267b3a19f3137d265d"
+      }
+    },
+    "comparisonRevision": "3b790bf7ce4e2a2104ec820c4b411ebf2acbcfdf"
+  },
+  "testsRevision": "702d3675d8809634c2fd9f654cac53001aa20ba5",
+  "referenceRevision": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "decision": "Keep the SwiftUI store and its Combine publication native. Check the current preference and provider IDs when consulting the cache. Reuse its ordered keys and validate the row during the existing rank lookup. Both Swift builds share this path. Keep Rust bulk ordering, archive handling and quota policy where those already run.",
+  "abi": "Removed cr_provider_update_slot from the internal header and archive. The repository had one caller, the macOS store. An external consumer of this development symbol would have to rebuild against a changed interface.",
+  "alternatives": {
+    "getterControl": "Twelve balanced groups at each size per architecture, each running one separate process per variant. CPU microseconds per publication. Columns are original, one snapshot read with the original FFI, inline scan with repeated reads, and both edits together. This control predates the final preference and initialization edits.",
+    "cpuUs": {
+      "arm64": {
+        "1": [
+          1.5121,
+          0.8507,
+          1.5846,
+          0.8636
+        ],
+        "4": [
+          2.1429,
+          1.5646,
+          2.1993,
+          1.5482
+        ],
+        "70": [
+          4.8257,
+          4.2396,
+          4.7332,
+          4.0093
+        ],
+        "192": [
+          10.0232,
+          9.7239,
+          9.6329,
+          9.0989
+        ]
+      },
+      "x86_64": {
+        "1": [
+          2.2504,
+          1.3696,
+          2.2993,
+          1.4125
+        ],
+        "4": [
+          3.5846,
+          2.6275,
+          3.5275,
+          2.5329
+        ],
+        "70": [
+          7.5579,
+          6.5414,
+          7.4886,
+          6.4457
+        ],
+        "192": [
+          15.84,
+          14.7389,
+          15.66,
+          14.3507
+        ]
+      }
+    },
+    "interpretation": "One visible provider already bypassed the Rust slot function. Reading snapshots once contributed much of the saving. Removing the vector alone had mixed results. The inline scan also removes the temporary allocation and a raw pointer boundary."
+  },
+  "verification": {
+    "host": "Apple Silicon. x86_64 is Rosetta, with no Intel hardware claim. Timed Swift probes used whole-module optimization and warnings as errors, with release Rust archives for the linked variants. Full-store timing drivers requested Swift 6 language mode. The reduced row driver used the compiler default. Synthetic providers, no real credentials, GUI or network fetches.",
+    "publishedRows": {
+      "events": 4823,
+      "rows": 199441,
+      "sha256": "950b4f1deef303accfb77e2797c0b9e4a7fc12aab5377f5fad716835b399b9cb",
+      "scope": "Reduced row model using the production order and apply methods. Includes fallback after duplicate, missing, mutated or canonically equivalent IDs."
+    },
+    "fullStore": {
+      "actions": 16,
+      "combineEvents": 148,
+      "registrationBoundary": [
+        4095,
+        4096,
+        4097
+      ],
+      "scope": "Full production store and archive with stand-in application services. Both linked and plain Swift candidates matched the published source controls for both instruction sets."
+    },
+    "independentArm64TraceSHA256": "f8c40882f9a5cea31c9e3428b1f03960abe165f1b4f8d0005f82994552288f77",
+    "rejectedAlternatives": [
+      "Invalidating only on didSet missed projected publisher assignment. Deferring eligibility checks to the fetch loop or account lookup changed which providers ran after callbacks.",
+      "Capturing the excluded set at the start of filtering missed a connection change during a synthetic ID read. No corresponding production writer was identified."
+    ],
+    "isolatedOrderTests": "Eleven XCTest cases each on the published source, previous branch and final candidate passed. The two discarded implementations failed four and one of the new tests respectively. All seven pre-existing cases passed on all five builds.",
+    "newTests": [
+      "testLaunchSelectsProvidersBeforeLookingUpAccounts",
+      "testPublishedOrderAssignmentIsObservedOnTheNextRefresh",
+      "testRefreshChecksEachConnectionAsItResolvesProviderIDs",
+      "testRefreshSelectsProvidersBeforePublishingProgress"
+    ],
+    "integratedMacTests": {
+      "providerOrder": 12,
+      "usageArchive": 5,
+      "storeOrder": 11,
+      "failed": 0
+    },
+    "bridgeReleaseTests": 119,
+    "bridgeFormattingAndClippy": "passed",
+    "formalGate": "INCONCLUSIVE for code and tests. Independent reviews were recorded separately from direct execution."
+  },
+  "beforeAndAfter": {
+    "scope": "Arrays show the preceding migration and this change. Medians of 20 balanced groups per case. Each group uses four separate processes for publication or two for initialization and refresh, one per variant. The paired change is the median of candidate minus baseline within a pair.",
+    "publish": "CPU per update from 1,400 emissions through the reduced row model. The Swift-only pair also changes the previous full reorder path.",
+    "launch": "Warm store initialization with 70 registered providers. One, four or all enabled with no preference. Stored uses four, partial order and an archive. SavedOrder uses seven, a reversed order and no archive.",
+    "refresh": "Complete asynchronous store refresh with all listed providers enabled, partial order, immediate local responses and memory-backed persistence. Loops per process for 1, 4, 16, 32 and 70 were 300, 200, 55, 20 and 6.",
+    "measurements": {
+      "arm64": {
+        "publish": {
+          "1": {
+            "cpuUs": [
+              1.8057,
+              0.9064
+            ],
+            "medianPairedCpuChangeUs": -0.8104,
+            "swiftOnlyCpuUs": [
+              2.0907,
+              0.9368
+            ]
+          },
+          "2": {
+            "cpuUs": [
+              2.6311,
+              1.8061
+            ],
+            "medianPairedCpuChangeUs": -0.7811,
+            "swiftOnlyCpuUs": [
+              2.3946,
+              1.7818
+            ]
+          },
+          "4": {
+            "cpuUs": [
+              2.6229,
+              1.7079
+            ],
+            "medianPairedCpuChangeUs": -0.7521,
+            "swiftOnlyCpuUs": [
+              2.6768,
+              1.6082
+            ]
+          },
+          "12": {
+            "cpuUs": [
+              2.905,
+              2.0014
+            ],
+            "medianPairedCpuChangeUs": -0.7646,
+            "swiftOnlyCpuUs": [
+              3.8939,
+              2.1357
+            ]
+          },
+          "32": {
+            "cpuUs": [
+              3.785,
+              2.9279
+            ],
+            "medianPairedCpuChangeUs": -0.7986,
+            "swiftOnlyCpuUs": [
+              7.2596,
+              2.9
+            ]
+          },
+          "70": {
+            "cpuUs": [
+              5.6604,
+              4.6071
+            ],
+            "medianPairedCpuChangeUs": -0.7868,
+            "swiftOnlyCpuUs": [
+              18.3121,
+              4.5364
+            ]
+          },
+          "192": {
+            "cpuUs": [
+              11.3179,
+              10.575
+            ],
+            "medianPairedCpuChangeUs": -1.0639,
+            "swiftOnlyCpuUs": [
+              92.66,
+              10.5329
+            ]
+          }
+        },
+        "launch": {
+          "one": {
+            "cpuUs": [
+              24.7927,
+              14.168
+            ],
+            "medianPairedCpuChangeUs": -10.5007,
+            "wallUs": [
+              25.1739,
+              14.3274
+            ]
+          },
+          "connected": {
+            "cpuUs": [
+              25.4723,
+              15.1246
+            ],
+            "medianPairedCpuChangeUs": -10.4362,
+            "wallUs": [
+              25.4878,
+              15.1674
+            ]
+          },
+          "stored": {
+            "cpuUs": [
+              35.09,
+              35.8338
+            ],
+            "medianPairedCpuChangeUs": -0.0913,
+            "wallUs": [
+              35.0826,
+              35.9499
+            ]
+          },
+          "savedOrder": {
+            "cpuUs": [
+              35.7429,
+              35.2643
+            ],
+            "medianPairedCpuChangeUs": 0.0238,
+            "wallUs": [
+              35.9561,
+              35.475
+            ]
+          },
+          "all": {
+            "cpuUs": [
+              41.3652,
+              29.9015
+            ],
+            "medianPairedCpuChangeUs": -10.8152,
+            "wallUs": [
+              42.0314,
+              29.9091
+            ]
+          }
+        },
+        "refresh": {
+          "1": {
+            "cpuUs": [
+              44.0483,
+              41.8833
+            ],
+            "medianPairedCpuChangeUs": -0.755,
+            "wallUs": [
+              42.9665,
+              41.7113
+            ]
+          },
+          "4": {
+            "cpuUs": [
+              114.0875,
+              109.365
+            ],
+            "medianPairedCpuChangeUs": -4.55,
+            "wallUs": [
+              108.486,
+              104.0522
+            ]
+          },
+          "16": {
+            "cpuUs": [
+              454.8818,
+              433.4273
+            ],
+            "medianPairedCpuChangeUs": -10.6727,
+            "wallUs": [
+              449.9811,
+              428.4758
+            ]
+          },
+          "32": {
+            "cpuUs": [
+              1005.7,
+              996.1
+            ],
+            "medianPairedCpuChangeUs": -24.7,
+            "wallUs": [
+              1001.5677,
+              989.8781
+            ]
+          },
+          "70": {
+            "cpuUs": [
+              2806.8333,
+              2787.25
+            ],
+            "medianPairedCpuChangeUs": -41.0833,
+            "wallUs": [
+              2809.9132,
+              2785.5763
+            ]
+          }
+        }
+      },
+      "x86_64": {
+        "publish": {
+          "1": {
+            "cpuUs": [
+              2.3461,
+              1.3375
+            ],
+            "medianPairedCpuChangeUs": -0.9289,
+            "swiftOnlyCpuUs": [
+              2.9846,
+              1.3361
+            ]
+          },
+          "2": {
+            "cpuUs": [
+              3.4689,
+              2.2868
+            ],
+            "medianPairedCpuChangeUs": -1.2011,
+            "swiftOnlyCpuUs": [
+              3.4754,
+              2.3314
+            ]
+          },
+          "4": {
+            "cpuUs": [
+              3.5814,
+              2.5307
+            ],
+            "medianPairedCpuChangeUs": -0.9871,
+            "swiftOnlyCpuUs": [
+              4.0843,
+              2.4954
+            ]
+          },
+          "12": {
+            "cpuUs": [
+              4.1875,
+              2.9996
+            ],
+            "medianPairedCpuChangeUs": -1.1196,
+            "swiftOnlyCpuUs": [
+              6.1518,
+              2.975
+            ]
+          },
+          "32": {
+            "cpuUs": [
+              5.2296,
+              4.0075
+            ],
+            "medianPairedCpuChangeUs": -1.1379,
+            "swiftOnlyCpuUs": [
+              10.5993,
+              3.9932
+            ]
+          },
+          "70": {
+            "cpuUs": [
+              7.5725,
+              6.2464
+            ],
+            "medianPairedCpuChangeUs": -1.2754,
+            "swiftOnlyCpuUs": [
+              23.7425,
+              6.2404
+            ]
+          },
+          "192": {
+            "cpuUs": [
+              15.5371,
+              14.3071
+            ],
+            "medianPairedCpuChangeUs": -1.3382,
+            "swiftOnlyCpuUs": [
+              111.27,
+              14.1893
+            ]
+          }
+        },
+        "launch": {
+          "one": {
+            "cpuUs": [
+              36.5267,
+              20.798
+            ],
+            "medianPairedCpuChangeUs": -15.9273,
+            "wallUs": [
+              36.5481,
+              20.7904
+            ]
+          },
+          "connected": {
+            "cpuUs": [
+              38.9346,
+              23.2008
+            ],
+            "medianPairedCpuChangeUs": -15.7838,
+            "wallUs": [
+              38.9229,
+              23.1914
+            ]
+          },
+          "stored": {
+            "cpuUs": [
+              58.8675,
+              58.335
+            ],
+            "medianPairedCpuChangeUs": -0.4312,
+            "wallUs": [
+              58.8942,
+              58.3402
+            ]
+          },
+          "savedOrder": {
+            "cpuUs": [
+              56.1595,
+              54.3226
+            ],
+            "medianPairedCpuChangeUs": -0.0738,
+            "wallUs": [
+              56.1441,
+              54.3662
+            ]
+          },
+          "all": {
+            "cpuUs": [
+              69.7697,
+              53.6667
+            ],
+            "medianPairedCpuChangeUs": -15.9909,
+            "wallUs": [
+              69.749,
+              53.7225
+            ]
+          }
+        },
+        "refresh": {
+          "1": {
+            "cpuUs": [
+              63.4033,
+              62.3617
+            ],
+            "medianPairedCpuChangeUs": -1.545,
+            "wallUs": [
+              63.4124,
+              62.3577
+            ]
+          },
+          "4": {
+            "cpuUs": [
+              194.75,
+              188.3575
+            ],
+            "medianPairedCpuChangeUs": -6.03,
+            "wallUs": [
+              186.4999,
+              179.4279
+            ]
+          },
+          "16": {
+            "cpuUs": [
+              788.0273,
+              762.2909
+            ],
+            "medianPairedCpuChangeUs": -24.2455,
+            "wallUs": [
+              778.8379,
+              752.9655
+            ]
+          },
+          "32": {
+            "cpuUs": [
+              1707.25,
+              1658.975
+            ],
+            "medianPairedCpuChangeUs": -54.6,
+            "wallUs": [
+              1698.375,
+              1649.3157
+            ]
+          },
+          "70": {
+            "cpuUs": [
+              4739.8333,
+              4661.75
+            ],
+            "medianPairedCpuChangeUs": -125.25,
+            "wallUs": [
+              4723.4236,
+              4648.9514
+            ]
+          }
+        }
+      }
+    },
+    "limits": "Other workloads varied during the background runs. In the stored Apple Silicon case init CPU medians rose from 35.09 to 35.83 microseconds. Within-pair changes had both signs. This is a mixed result."
+  },
+  "registeredCatalog": {
+    "scope": "Apple Silicon. Each array lists v2.1.41 source, preceding migration, then current candidate. Fifteen balanced groups with one process per variant. Each iteration restores an in-memory archive and performs three complete refreshes of 1, 4 or 16 enabled providers out of 70. Full order is reversed. The first two CPU columns are cumulative through initialization or the first response batch. Each disabled provider was checked for zero calls. RSS covers the entire process.",
+    "medians": {
+      "4-none": {
+        "initCpuUs": [
+          64.86,
+          42.3,
+          31.96
+        ],
+        "throughFirstRefreshCpuUs": [
+          316.78,
+          236.36,
+          220.86
+        ],
+        "throughThreeRefreshesCpuUs": [
+          812.28,
+          564.66,
+          534.14
+        ],
+        "throughThreeRefreshesWallUs": [
+          805.351,
+          553.329,
+          522.981
+        ],
+        "processPeakRssBytes": [
+          7946240,
+          8536064,
+          8486912
+        ]
+      },
+      "4-full": {
+        "initCpuUs": [
+          146.1,
+          125.46,
+          121.92
+        ],
+        "throughFirstRefreshCpuUs": [
+          837.52,
+          326.34,
+          319.14
+        ],
+        "throughThreeRefreshesCpuUs": [
+          2221.76,
+          657.72,
+          636.64
+        ],
+        "throughThreeRefreshesWallUs": [
+          2213.638,
+          642.822,
+          636.536
+        ],
+        "processPeakRssBytes": [
+          7995392,
+          8536064,
+          8486912
+        ]
+      },
+      "4-partial": {
+        "initCpuUs": [
+          68.3,
+          46.66,
+          45.88
+        ],
+        "throughFirstRefreshCpuUs": [
+          342.1,
+          240.2,
+          234.92
+        ],
+        "throughThreeRefreshesCpuUs": [
+          880.56,
+          563.12,
+          555.16
+        ],
+        "throughThreeRefreshesWallUs": [
+          872.165,
+          550.291,
+          547.823
+        ],
+        "processPeakRssBytes": [
+          7946240,
+          8536064,
+          8470528
+        ]
+      },
+      "1-none": {
+        "initCpuUs": [
+          35.378,
+          35.4,
+          24.578
+        ],
+        "throughFirstRefreshCpuUs": [
+          113.978,
+          119.478,
+          102.489
+        ],
+        "throughThreeRefreshesCpuUs": [
+          277.467,
+          292.111,
+          261.689
+        ],
+        "throughThreeRefreshesWallUs": [
+          274.375,
+          289.638,
+          257.915
+        ],
+        "processPeakRssBytes": [
+          7798784,
+          8372224,
+          8306688
+        ]
+      },
+      "16-partial": {
+        "initCpuUs": [
+          176.875,
+          78.938,
+          77.688
+        ],
+        "throughFirstRefreshCpuUs": [
+          2469.688,
+          751.812,
+          702.312
+        ],
+        "throughThreeRefreshesCpuUs": [
+          7073.562,
+          1791.75,
+          1686.875
+        ],
+        "throughThreeRefreshesWallUs": [
+          7196.739,
+          1823.753,
+          1694.781
+        ],
+        "processPeakRssBytes": [
+          8257536,
+          8765440,
+          8749056
+        ]
+      }
+    }
+  },
+  "linkControl": {
+    "scope": "Separate Apple Silicon control with four enabled providers, partial order, 18 balanced groups with one process per variant and 60 cycles per process. Release is the published source. v4 is this candidate with the accounting archive, v4plain omits the bridge. The strip suffix applies the linker dead_strip option to the isolated measurement executable. Peak RSS includes the test host. These files are not distribution packages.",
+    "medians": {
+      "release": {
+        "bytes": 268360,
+        "bridgeSymbols": 0,
+        "processPeakRssBytes": 7954432,
+        "throughThreeRefreshesCpuUs": 898.208
+      },
+      "release-strip": {
+        "bytes": 266736,
+        "bridgeSymbols": 0,
+        "processPeakRssBytes": 8036352,
+        "throughThreeRefreshesCpuUs": 932.342
+      },
+      "v4": {
+        "bytes": 4057208,
+        "bridgeSymbols": 276,
+        "processPeakRssBytes": 8503296,
+        "throughThreeRefreshesCpuUs": 632.425
+      },
+      "v4-strip": {
+        "bytes": 872744,
+        "bridgeSymbols": 6,
+        "processPeakRssBytes": 8101888,
+        "throughThreeRefreshesCpuUs": 631.183
+      },
+      "v4plain": {
+        "bytes": 286664,
+        "bridgeSymbols": 0,
+        "processPeakRssBytes": 8052736,
+        "throughThreeRefreshesCpuUs": 907.442
+      },
+      "v4plain-strip": {
+        "bytes": 284240,
+        "bridgeSymbols": 0,
+        "processPeakRssBytes": 8011776,
+        "throughThreeRefreshesCpuUs": 936.175
+      }
+    },
+    "limits": "The linked executable carries additional code. Dead stripping reduces the footprint gap on this host. The measured benefit of linked code includes the archive path and cannot be attributed solely to provider order."
+  },
+  "outstanding": "Neither signed app launch, installed size, UI equality, hardware Intel performance nor energy has been established for this revision. Hosted results for preceding revisions cannot close these gates."
+}
