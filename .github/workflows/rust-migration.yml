@@ -201,12 +201,6 @@ jobs:
         run: |
           export IPHONE_CACHE_INPUT_HASH="${{ hashFiles('Scripts/rust_migration/mobile-provider-search/check-simulator.py', 'Scripts/rust_migration/mobile-provider-search/SimulatorMeasurement.swift', 'Scripts/ci_workflow_recipe.rb', 'Scripts/rust_migration/iphone_build_fingerprint.sh', 'Scripts/rust_migration/prepare_iphone_simulator.sh') }}"
           exec bash Scripts/rust_migration/iphone_build_fingerprint.sh
-      - name: Prepare the iPhone Simulator and Rust target in parallel
-        id: simulator
-        # A failed search cache must still allow the separate dashboard test to run.
-        if: ${{ !cancelled() && (success() || (steps.reference.outcome == 'failure' && needs.apple-ui-changes.outputs.dashboard == 'true')) }}
-        shell: bash
-        run: exec bash Scripts/rust_migration/prepare_iphone_simulator.sh aarch64-apple-ios-sim
       - name: Restore the pinned provider-search reference build
         id: reference_cache
         if: needs.apple-ui-changes.outputs.search == 'true'
@@ -214,6 +208,12 @@ jobs:
         with:
           key: iphone-search-products-v1-${{ steps.reference.outputs.fingerprint }}-${{ steps.reference.outputs.inputs }}
           path: ${{ runner.temp }}/provider-search-reference-build/Build/Products
+      - name: Prepare the iPhone Simulator and Rust target in parallel
+        id: simulator
+        # A failed search cache must still allow the separate dashboard test to run.
+        if: ${{ !cancelled() && (success() || (needs.apple-ui-changes.outputs.dashboard == 'true' && (steps.reference.outcome == 'failure' || steps.reference_cache.outcome == 'failure'))) }}
+        shell: bash
+        run: exec bash Scripts/rust_migration/prepare_iphone_simulator.sh aarch64-apple-ios-sim
       - name: Compare actual provider selection and search on the same iPhone Simulator
         id: search
         if: needs.apple-ui-changes.outputs.search == 'true'
@@ -236,7 +236,7 @@ jobs:
           directory="$RUNNER_TEMP/provider-search"
           result="$directory/dashboard-source/freshness.xcresult"
           mkdir -p "$(dirname "$result")"
-          action=test
+          action="test"
           build="$RUNNER_TEMP/dashboard-source-build"
           if [[ "$SEARCH_RESULT" == success ]]; then
             build="$directory/candidate-build"
@@ -249,7 +249,7 @@ jobs:
           xcodebuild "$action" -project iOS/CodeRimMobile.xcodeproj -scheme CodeRimMobile -configuration Release \
             -derivedDataPath "$build" -destination "platform=iOS Simulator,id=$IOS_TEST_DEVICE" \
             -parallel-testing-enabled NO "-only-testing:CodeRimMobileUITests/$case_id" -resultBundlePath "$result" \
-            'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) DEBUG' ENABLE_TESTABILITY=YES ARCHS=arm64 ONLY_ACTIVE_ARCH=YES
+            "SWIFT_ACTIVE_COMPILATION_CONDITIONS=\$(inherited) DEBUG" ENABLE_TESTABILITY=YES ARCHS=arm64 ONLY_ACTIVE_ARCH=YES
           details="$directory/dashboard-source/test-details.json"
           xcrun xcresulttool get test-results test-details --path "$result" --test-id "$case_id()" > "$details"
           jq -se --arg id "$case_id()" 'length == 1 and (.[0] | .testIdentifier == $id and .testResult == "Passed")' "$details"
@@ -313,10 +313,6 @@ jobs:
         run: |
           export IPHONE_CACHE_INPUT_HASH="${{ hashFiles('Rust/Cargo.lock', 'Rust/Cargo.toml', 'Rust/**/Cargo.toml', '**/.cargo/config*', '**/rust-toolchain*', 'Scripts/ci_workflow_recipe.rb', 'Scripts/rust_migration/iphone_build_fingerprint.sh', 'Scripts/rust_migration/prepare_iphone_simulator.sh') }}"
           exec bash Scripts/rust_migration/iphone_build_fingerprint.sh
-      - name: Prepare the iPhone Simulator and both Rust targets in parallel
-        id: simulator
-        shell: bash
-        run: exec bash Scripts/rust_migration/prepare_iphone_simulator.sh aarch64-apple-ios-sim x86_64-apple-ios
       - name: Restore compiled iPhone simulator dependencies
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -325,6 +321,10 @@ jobs:
             ${{ runner.temp }}/mobile-rust/release
             ${{ runner.temp }}/mobile-rust/aarch64-apple-ios-sim/release
             ${{ runner.temp }}/mobile-rust/x86_64-apple-ios/release
+      - name: Prepare the iPhone Simulator and both Rust targets in parallel
+        id: simulator
+        shell: bash
+        run: exec bash Scripts/rust_migration/prepare_iphone_simulator.sh aarch64-apple-ios-sim x86_64-apple-ios
       - name: Build the Rust iPhone simulator archives
         shell: bash
         env:
