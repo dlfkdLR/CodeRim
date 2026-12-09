@@ -6,7 +6,8 @@ macos=true
 ios=true
 release=true
 if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
-  changes=$(git diff --name-only --no-renames "$base" HEAD -- . 2>/dev/null); then
+  changes=$(git diff --name-only --no-renames --ignore-submodules=none "$base" HEAD -- . 2>/dev/null) &&
+  { [[ -z "$changes" ]] || bash "$(dirname "${BASH_SOURCE[0]}")/ci_cargo_workspace_is_local.sh" "$base"; }; then
   macos=false
   ios=false
   release=false

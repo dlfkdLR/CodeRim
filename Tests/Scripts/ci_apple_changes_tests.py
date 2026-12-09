@@ -78,6 +78,29 @@ class AppleChangesTests(unittest.TestCase):
         self.commit()
         self.expect(True)
 
+    def test_windows_only_diff_can_change_a_linked_apple_build_input(self):
+        link = self.root / 'Rust/cli/src/bin'
+        link.parent.mkdir(parents=True)
+        link.symlink_to('../../../Windows/fixtures')
+        self.write('Windows/fixtures/valid.rs')
+        self.commit()
+        self.base = self.git('rev-parse', 'HEAD').strip()
+        self.expect(False)
+        self.write('Windows/fixtures/build.rs')
+        self.commit()
+        self.expect(True)
+
+    def test_gitlink_edit_is_visible_with_submodule_ignore_all(self):
+        path = 'Rust/cli/src/bin'
+        (self.root / '.gitmodules').write_text(f'[submodule "bins"]\n\tpath = {path}\n\tignore = all\n')
+        self.git('add', '.gitmodules')
+        self.git('update-index', '--add', '--cacheinfo', f'160000,{self.base},{path}')
+        self.git('commit', '--quiet', '-m', 'register target directory')
+        self.base = self.git('rev-parse', 'HEAD').strip()
+        self.git('update-index', '--cacheinfo', f'160000,{self.base},{path}')
+        self.git('commit', '--quiet', '-m', 'advance target directory')
+        self.expect(True)
+
     def test_unchanged_checkout_skips_apple_jobs(self):
         self.expect(False)
 
