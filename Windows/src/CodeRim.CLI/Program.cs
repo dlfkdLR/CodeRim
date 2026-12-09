@@ -13,15 +13,20 @@ if (snapshotStdin) args = args[1..];
 #else
 var snapshotStdin = false;
 #endif
-if (snapshotStdin && (args.Length == 0 || args[0] is not ("usage" or "tokens" or "limits") ||
-    args.Skip(1).Where((_, index) => index % 2 == 0).Any(option => option is not ("--provider" or "--period" or "--format")))) return 1;
+if (snapshotStdin)
+{
+    if (args.Length == 0 || args[0] is not ("usage" or "tokens" or "limits")) return 1;
+    for (var i = 1; i < args.Length; i += 2)
+        if (args[i] is not ("--provider" or "--period" or "--format")) return 1;
+}
 
 // Piped CLI data has the same UTF-8 contract on both platforms. Replace only
 // redirected readers/writers so a user's attached console code page is unchanged.
 var utf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 if (Console.IsOutputRedirected) Console.SetOut(new StreamWriter(Console.OpenStandardOutput(), utf8) { AutoFlush = true });
 if (Console.IsErrorRedirected) Console.SetError(new StreamWriter(Console.OpenStandardError(), utf8) { AutoFlush = true });
-if (Console.IsInputRedirected) Console.SetIn(new StreamReader(Console.OpenStandardInput(), utf8));
+// Snapshot input is read as bounded bytes so its original BOM reaches the decoder.
+if (!snapshotStdin && Console.IsInputRedirected) Console.SetIn(new StreamReader(Console.OpenStandardInput(), utf8));
 return await RunAsync(args, snapshotStdin).ConfigureAwait(false);
 
 static async Task<int> RunAsync(string[] arguments, bool snapshotStdin)
