@@ -1,7 +1,7 @@
 name: Windows
 on:
   push:
-    branches: [main]
+    branches: [main, migration/full-rust]
   pull_request:
   workflow_dispatch:
     inputs:
