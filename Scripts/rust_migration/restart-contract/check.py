@@ -5,6 +5,7 @@ import base64
 from concurrent.futures import ThreadPoolExecutor
 import ctypes
 from functools import cache
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -207,7 +208,15 @@ def main_thread_sample(proc, path):
     return ["Multiple main thread IDs in the sample" if matches else "No main thread was identified in the sample"]
 
 
-def check_recovery(work, source, frameworks, arch, rust, samples):
+def recovery_icon(candidate):
+    path = Path("Assets/AppIcon.icns")
+    data = (ROOT / path).read_bytes() if candidate else subprocess.check_output(["git", "-C", ROOT, "show", f"{STABLE}:{path}"])
+    if len(data) <= 8 or data[:4] != b"icns" or int.from_bytes(data[4:8], "big") != len(data):
+        raise ValueError("Invalid recovery app icon")
+    return data
+
+
+def check_recovery(work, source, frameworks, arch, rust, samples, icon):
     """Start the real updater, replace the disposable app executable and dismiss the actual alert."""
     root = work / ("recovery-candidate" if rust else "recovery-public")
     driver = build_driver(root, source, frameworks, arch, rust, recovery=True)
@@ -215,10 +224,13 @@ def check_recovery(work, source, frameworks, arch, rust, samples):
     executable = app / "Contents/MacOS/Probe"
     executable.parent.mkdir(parents=True)
     shutil.copy2(driver, executable)
+    resources = app / "Contents/Resources"
+    resources.mkdir()
+    (resources / "CodeRimOpenRim.icns").write_bytes(icon)
     identifier = "dev.coderim.qa.recovery." + uuid.uuid4().hex
     info = dict(CFBundleIdentifier=identifier, CFBundleName="CodeRim Recovery QA", CFBundleExecutable="Probe",
                 CFBundlePackageType="APPL", CFBundleVersion="1", CFBundleShortVersionString="1.0",
-                LSUIElement=True, SUFeedURL="https://127.0.0.1:9/fixture.xml",
+                CFBundleIconFile="CodeRimOpenRim", LSUIElement=True, SUFeedURL="https://127.0.0.1:9/fixture.xml",
                 SUPublicEDKey=base64.b64encode(bytes(range(32))).decode("ascii"),
                 SURequireSignedFeed=True, SUVerifyUpdateBeforeExtraction=True,
                 SUSignedFeedFailureExpirationInterval=0, SUEnableAutomaticChecks=False)
@@ -263,6 +275,7 @@ def main():
         candidate = (ROOT / SERVICE).read_text()
         alerts = {}
         alert_errors = {}
+        icon_hashes = {}
         samples = {}
         variants = [("published", released, False), ("candidate", candidate, True)]
         recovery_order = variants.copy()
@@ -276,7 +289,9 @@ def main():
                 recovery_order.reverse()
         for label, source, rust_enabled in recovery_order:
             try:
-                alerts[label] = check_recovery(work, source, frameworks, args.arch, rust_enabled, samples)
+                icon = recovery_icon(rust_enabled)
+                icon_hashes[label] = hashlib.sha256(icon).hexdigest()
+                alerts[label] = check_recovery(work, source, frameworks, args.arch, rust_enabled, samples, icon)
             except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
                 alert_errors[label] = str(error) or type(error).__name__
                 print(f"{label} recovery alert failed: {alert_errors[label]}", flush=True)
@@ -317,7 +332,7 @@ def main():
                     results.append(row)
                     print(json.dumps(row), flush=True)
     report = {"arch": args.arch, "results": results, "recoveryOrder": [item[0] for item in recovery_order],
-              "recoveryAlerts": alerts, "recoveryErrors": alert_errors}
+              "recoveryAlerts": alerts, "recoveryErrors": alert_errors, "recoveryIconInputSHA256": icon_hashes}
     if samples:
         report["recoveryTimeoutSamples"] = samples
     if "candidate" in alerts:

@@ -49,7 +49,7 @@ if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
             Sources/CodeRim/Services/UpdateService.swift|Rust/bridge/src/macos_updater.rs|Rust/bridge/src/lib.rs|\
             Rust/bridge/include/coderim_updater.h|Rust/bridge/include/module.modulemap|Rust/bridge/Cargo.toml|\
             Rust/cli/src/main.rs|Rust/cli/src/restart.rs|Rust/cli/build.rs|Rust/cli/build-macos.sh|Rust/cli/Cargo.toml|Rust/Cargo.toml|Rust/Cargo.lock|\
-            Config/Info.plist|Config/Release.env|Package.swift|Package.resolved|Scripts/build_release.sh|Scripts/rust_migration/apple.py|\
+            Assets/AppIcon.icns|Config/Info.plist|Config/Release.env|Package.swift|Package.resolved|Scripts/build_release.sh|Scripts/rust_migration/apple.py|\
             Scripts/rust_migration/restart-contract/*|Scripts/rust_migration/prepare_macos_comparison.sh|\
             .github/workflows/rust-migration.yml|Scripts/rust_migration/apple_ui_changes.sh)
                 recovery=true ;;
