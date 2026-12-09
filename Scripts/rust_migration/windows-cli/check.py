@@ -2,6 +2,7 @@
 """Compare the shipping Windows CLI entry point with/without Rust on exclusively synthetic snapshots."""
 import argparse
 import copy
+from concurrent.futures import ThreadPoolExecutor
 import ctypes
 import hashlib
 import json
@@ -106,8 +107,8 @@ with tempfile.TemporaryDirectory(prefix="coderim-offline-cli-") as temp:
     finally:
         inactive.rename(sidecar)
 
-    pairs=[]
-    def compare(label,argv,culture="en-US"):
+    def compare(case):
+        label, argv, culture = case
         observations=[]
         for mode in modes:
             runenv=dict(env, DOTNET_STARTUP_HOOKS=str(work/mode/"OfflineContract.dll"),CODERIM_QA_CLI_CULTURE=culture)
@@ -116,19 +117,26 @@ with tempfile.TemporaryDirectory(prefix="coderim-offline-cli-") as temp:
         if observations[0]!=observations[1]:
             raise AssertionError((label, observations[0][0],observations[1][0], observations[0][1][:300],observations[1][1][:300], observations[0][2][:400],observations[1][2][:400]))
         status,out,err=observations[0]
-        pairs.append(dict(label=label,culture=culture,status=status,stdout=hashlib.sha256(out).hexdigest(),stderr=hashlib.sha256(err).hexdigest()))
+        return dict(label=label, culture=culture, status=status,
+                    stdout=hashlib.sha256(out).hexdigest(), stderr=hashlib.sha256(err).hexdigest())
+
+    cases = []
     for culture in ("en-US","de-DE","ko-KR","ar-SA"):
         for cmd in ("usage","tokens","limits"):
             for fmt in ("text","json"):
-                compare(culture+" "+cmd+" "+fmt,[cmd,"--provider","codex","--period","week","--format",fmt,"--snapshot",snapshots/"medium.json"],culture)
+                cases.append((f"{culture} {cmd} {fmt}", [cmd, "--provider", "codex", "--period", "week",
+                              "--format", fmt, "--snapshot", snapshots/"medium.json"], culture))
     for path in sorted(snapshots.iterdir()):
-        compare(path.name,["usage","--snapshot",path,"--format","json"])
+        cases.append((path.name, ["usage", "--snapshot", path, "--format", "json"], "en-US"))
     for label,argv in [("default",[]),("version",["--version"]),("help",["help"]),("path",["path"]),
             ("bad-provider",["usage","--provider","unknown"]),("period",["--period","bad"]),("format",["--format","xml"]),
             ("missing-option",["--provider"]),("watch-range",["--watch","3601"]),("unknown-option",["usage","--bad"]),
             ("disabled",["tokens","--provider",wire["providers"][4]["id"],"--snapshot",snapshots/"medium.json"]),
             ("no-file",["limits","--snapshot",snapshots/"absent"]),("unknown-command",["snapshot"])]:
-        compare(label,argv)
+        cases.append((label, argv, "en-US"))
+    # Each case only reads its snapshot. Join both workers before replacing files or taking timings.
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        pairs = list(pool.map(compare, cases))
     # Observe two real iterations through the same watch process and atomically replace
     # its synthetic file. Never select a real user's default data directory.
     watched = snapshots/"watched.json"
