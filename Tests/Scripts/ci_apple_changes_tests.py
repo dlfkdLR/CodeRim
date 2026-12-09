@@ -118,6 +118,15 @@ class AppleChangesTests(unittest.TestCase):
         self.commit()
         self.expect(False)
 
+    def test_pricing_parity_workflow_and_driver_skip_ordinary_apple_jobs(self):
+        self.write('.github/workflows/rust-migration.yml')
+        self.write('Scripts/rust_migration/pricing-contract/check.py')
+        self.commit()
+        self.expect(False)
+        self.write('Sources/CodeRim/Pricing/CostEstimator.swift')
+        self.commit()
+        self.expect((True, False, True))
+
     def test_mixed_apple_and_docs_changes_run_apple_jobs(self):
         self.write('docs/guide.md')
         self.write('Sources/new.swift')

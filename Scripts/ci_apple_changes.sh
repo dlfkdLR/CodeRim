@@ -15,6 +15,8 @@ if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
   while IFS= read -r path; do
     case "$path" in
       ''|Windows/*|docs/*|Documentation/*|website/*|MobileRelay/*|*.md|.github/workflows/windows*.yml) ;;
+      # The separate migration workflow runs this fixture on both Mac architectures.
+      .github/workflows/rust-migration.yml|Scripts/rust_migration/pricing-contract/check.py) ;;
       # Cargo discovers additional targets even when only the Apple packages are selected.
       Rust/windows-cli/src/bin|Rust/windows-cli/src/bin/*|Rust/windows-cli/src/lib.rs) macos=true; ios=true; release=true ;;
       Rust/windows-cli/src/*|Rust/windows-cli/version.rc.in|Rust/windows-cli/THIRD-PARTY-NOTICES.txt|Tests/Scripts/ci_windows_changes_tests.py) ;;
