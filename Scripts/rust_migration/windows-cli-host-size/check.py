@@ -46,10 +46,14 @@ def bundle_entries(path):
     read("<qqqqQ")  # deps.json and runtimeconfig.json offsets, sizes and flags
     files = {}
     for _ in range(count):
-        offset, size, compressed, _ = read("<qqqB")
+        offset, size, compressed, kind = read("<qqqB")
         name = string()
         if name in files or min(offset, size, compressed) < 0 or offset + (compressed or size) > position:
             raise ValueError("Invalid .NET bundle entry")
+        # The updater dependency must be a nonempty managed assembly, even in
+        # a bundle that stores an entry in compressed form.
+        if name == UPDATER_LIBRARY and (kind != 1 or size == 0):
+            raise ValueError("Invalid updater assembly entry")
         files[name] = compressed or size
     return files
 
@@ -72,11 +76,16 @@ def compare(public, full, companion, temp, pairs):
                                     "providers": [], "SchemaVersion": 33}), encoding="utf-8")
     cases = {"snapshot": (["usage", "--snapshot", str(snapshot), "--format", "json"], b""),
              "hook": (["claude-status"], b'{"rate_limits":{"five_hour":{"used_percentage":53}}}')}
+    # Compare against the public command contract too. Both host variants share
+    # the same public executable, so a common output regression can match itself.
+    snapshot_json = json.dumps({"schemaVersion": 1, "generatedAt": "2026-01-02T03:04:05+00:00",
+                                "command": "usage", "period": "today", "providers": []}, indent=2)
+    outputs = {"snapshot": snapshot_json, "hook": "5 hours 53%"}
     result = {}
     for name, (args, stdin) in cases.items():
+        expected = (outputs[name].replace("\n", os.linesep) + os.linesep).encode("utf-8")
         for cache in ("fresh", "reused"):
             samples = {"full": [], "companion": []}
-            expected = None
             for index in range(pairs):
                 for label in (("full", "companion") if index % 2 == 0 else ("companion", "full")):
                     cache_dir = temp / "extract" / label / (f"{name}-{index}" if cache == "fresh" else "warm")
@@ -85,18 +94,27 @@ def compare(public, full, companion, temp, pairs):
                     start = time.perf_counter_ns()
                     run = subprocess.run([bins[label], *args], input=stdin, capture_output=True, env=env, timeout=30)
                     elapsed = (time.perf_counter_ns() - start) / 1_000_000
-                    if run.returncode or run.stderr or (expected is not None and expected != run.stdout):
-                        raise RuntimeError(f"{name} output changed: {run.returncode}, {run.stderr[:200]!r}")
-                    if name == "snapshot":
-                        assert json.loads(run.stdout)["providers"] == []
-                    else:
-                        assert b"53%" in run.stdout
-                    expected = run.stdout
+                    if run.returncode or run.stderr or run.stdout != expected:
+                        raise RuntimeError(f"{label} {name} output changed (exit {run.returncode})")
                     samples[label].append(elapsed)
                     if cache == "fresh" and cache_dir.exists():
                         shutil.rmtree(cache_dir)
             result[f"{name}-{cache}"] = {"samplesMs": samples, "outputSha256": hashlib.sha256(expected).hexdigest(),
                                          "medianMs": {label: statistics.median(v) for label, v in samples.items()}}
+    # Test the installed host directly after timing so these calls cannot warm a sample.
+    # The private stdin route must reject other commands and non-snapshot options
+    # before the general CLI parser can act on them.
+    host = bins["companion"].with_name("CodeRimCLIHost" + suffix)
+    env = dict(os.environ, CODERIM_DATA_DIR=str(temp / "owned"),
+               DOTNET_BUNDLE_EXTRACT_BASE_DIR=str(temp / "extract" / "companion" / "warm"))
+    payload = snapshot.read_bytes()
+    blocked = {"command": ["path"], "first option": ["usage", "--help"],
+               "later option": ["limits", "--format", "json", "--snapshot", str(snapshot)]}
+    for case, args in blocked.items():
+        check = subprocess.run([host, "--coderim-snapshot-stdin", *args], input=payload,
+                               env=env, capture_output=True, timeout=30)
+        if check.returncode != 1 or check.stdout or check.stderr:
+            raise RuntimeError(f"Private snapshot host did not silently reject the blocked {case}")
     return result
 
 
@@ -110,6 +128,8 @@ def main():
     p.add_argument("--output", required=True, type=Path)
     p.add_argument("--pairs", type=int, default=15)
     args = p.parse_args()
+    if args.pairs < 1:
+        p.error("--pairs must be positive")
     with tempfile.TemporaryDirectory(prefix="coderim-host-size-") as directory:
         temp = Path(directory)
         full = args.full_host
@@ -125,8 +145,10 @@ def main():
                            check=True, timeout=240)
             full = output / "CodeRimCLIHost.exe"
         before, after = bundle_entries(full), bundle_entries(args.companion_host)
-        assert set(before) - set(after) == {UPDATER_LIBRARY} and not (set(after) - set(before))
-        assert full.stat().st_size - args.companion_host.stat().st_size >= before[UPDATER_LIBRARY]
+        if before.keys() - after.keys() != {UPDATER_LIBRARY} or after.keys() - before.keys():
+            raise RuntimeError("The companion must remove only the updater assembly")
+        if full.stat().st_size - args.companion_host.stat().st_size < before[UPDATER_LIBRARY]:
+            raise RuntimeError("The host size reduction did not cover the updater assembly")
         consumers = {}
         if args.rid:
             for name in ("CodeRim.exe", "CodeRim.UpdateWorker.exe"):
