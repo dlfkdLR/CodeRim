@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Measure the app process while searching the actual iPhone provider screen in three builds."""
 import argparse
+import hashlib
 from contextlib import ExitStack, contextmanager
 import json
 import math
@@ -12,6 +13,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 PREVIOUS = "e2b2d4ac"
 BRIDGE_CONTROL = "68adbbaede03385ca2e2953b671199ee60fbd1cd"
+PUBLISHED = "14c332b30fd35cd266b40a4f9384b4b065b63707"
 
 
 def stage(revision, destination):
@@ -32,6 +34,38 @@ def stage(revision, destination):
     source = destination / "iOS/CodeRimMobileUITests/MobileUITests.swift"
     with source.open("a") as target:
         target.write("\n" + (HERE / "SimulatorMeasurement.swift").read_text())
+
+
+def check_cached_products(manifest, revision, fresh):
+    # Bind the cached manifest and installed bundles to the same source and XCTest.
+    products = manifest.parent
+    built = products / "Release-iphonesimulator"
+    roots = [manifest, built / "CodeRimMobile.app", built / "CodeRimMobileUITests-Runner.app",
+             built / "CodeRimLiveActivity.appex"]
+    entries = {}
+    for root in roots:
+        if root.is_symlink() or not (root.is_file() if root == manifest else root.is_dir()):
+            raise ValueError(f"Missing or linked iPhone test product: {root.name}")
+        for path in sorted(root.rglob("*")) if root.is_dir() else [root]:
+            if path.is_symlink():
+                if not path.resolve(strict=True).is_relative_to(root.resolve()):
+                    raise ValueError(f"Link outside cached iPhone bundle: {path.name}")
+                value = {"link": str(path.readlink())}
+            elif path.is_file():
+                value = {"sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                         "execute": path.stat().st_mode & 0o111}
+            else:
+                continue
+            entries[str(path.relative_to(products))] = value
+    origin = {"revision": revision, "measurement": hashlib.sha256((HERE / "SimulatorMeasurement.swift").read_bytes()).hexdigest(),
+              "files": entries}
+    receipt = products / "coderim-test-origin.json"
+    if receipt.is_symlink():
+        raise ValueError("Linked iPhone cache origin")
+    if fresh:
+        receipt.write_text(json.dumps(origin, sort_keys=True))
+    elif json.loads(receipt.read_bytes()) != origin:
+        raise ValueError(f"Cached iPhone test products differ from their build record for {revision}")
 
 
 def record_results(result, directory, run, device):
@@ -96,8 +130,10 @@ def main():
                         help="Build that occupies the first and last optimized measurements (default: candidate)")
     parser.add_argument("--reuse-reference-build", action="store_true",
                         help="Keep the pinned Release reference's derived data beside the new results directory")
+    parser.add_argument("--reuse-published-build", action="store_true",
+                        help="Include the v2.1.41 build in the pinned reference cache")
     parser.add_argument("--restored-reference-products", action="store_true",
-                        help="Run the pinned reference from an exact CI cache hit containing its Xcode test products")
+                        help="Run pinned references from an exact CI cache hit containing their Xcode test products")
     parser.add_argument("--include-published", action="store_true",
                         help="Run the published provider screen after the four optimized measurements on the same device")
     parser.add_argument("--wait-for-boot", action="store_true",
@@ -113,6 +149,8 @@ def main():
         parser.error("--reuse-reference-build requires the pinned optimized reference")
     if args.restored_reference_products and not args.reuse_reference_build:
         parser.error("--restored-reference-products requires --reuse-reference-build")
+    if args.reuse_published_build and not (args.include_published and args.reuse_reference_build):
+        parser.error("--reuse-published-build requires --include-published and --reuse-reference-build")
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
     previous = args.previous or (BRIDGE_CONTROL if args.optimized else PREVIOUS)
@@ -136,6 +174,8 @@ def main():
 def measure_builds(args, out, order, revisions, cleanup):
     completed_builds = set()
     for index, label in enumerate(order, 1):
+        if label == "published" and args.reuse_published_build and revisions[label] != PUBLISHED:
+            raise ValueError("Expected the published v2.1.41 source revision")
         destination = out / label
         if not destination.exists():
             stage(revisions[label], destination)
@@ -143,9 +183,12 @@ def measure_builds(args, out, order, revisions, cleanup):
         result = out / (run + ".xcresult")
         action = "test-without-building" if label in completed_builds else "test"
         build = out / (label + "-build")
-        pinned_reference = label == "previous" and args.reuse_reference_build
+        pinned_reference = ((label == "previous" and args.reuse_reference_build)
+                            or (label == "published" and args.reuse_published_build))
         if pinned_reference:
-            build = out.with_name(out.name + "-reference-build")
+            # Keep the two manifests separate. Build v2.1.41 only after the original four runs.
+            suffix = "published" if label == "published" else "reference"
+            build = out.with_name(f"{out.name}-{suffix}-build")
         test_destination = "platform=iOS Simulator,id=" + args.device
         suite = ["-parallel-testing-enabled", "NO", "-only-testing:CodeRimMobileUITests/ProviderSearchMeasurement"]
         options = ["-project", "iOS/CodeRimMobile.xcodeproj", "-scheme", "CodeRimMobile",
@@ -164,7 +207,7 @@ def measure_builds(args, out, order, revisions, cleanup):
             # build-for-testing writes the .xctestrun used on cold and restored reference visits.
             compile_dir = out / "compile"
             compile_dir.mkdir(exist_ok=True)
-            name = "first" if index == 1 else "reference"
+            name = "first" if index == 1 else suffix
             with (out / (name + "-build.log")).open("w") as log:
                 # The optimized build already specifies arm64 and can compile while the device boots.
                 subprocess.run(["xcodebuild", "build-for-testing", *options,
@@ -178,7 +221,9 @@ def measure_builds(args, out, order, revisions, cleanup):
         if pinned_reference:
             manifests = list((build / "Build/Products").glob("*.xctestrun"))
             if len(manifests) != 1 or not manifests[0].is_file():
-                raise ValueError("Expected one Xcode test run manifest for the pinned reference")
+                raise ValueError(f"Expected one Xcode test run manifest for {label}")
+            if args.reuse_published_build:
+                check_cached_products(manifests[0], revisions[label], build_first)
             action = "test-without-building"
             options = ["-xctestrun", manifests[0]]
         command = ["xcodebuild", action, *options, "-destination", test_destination, *suite, "-resultBundlePath", result]
