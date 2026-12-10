@@ -153,6 +153,14 @@ def main():
             assert field in raw
             path.write_text(raw.replace(field, field + ", " + json.dumps(key) + ": " + duplicate, 1))
             checked("first occurrence of a key", ["--json"])
+        # Key equality follows decoded names even when only one spelling is escaped.
+        for first, second in [(r'"schemaVersion"', r'"schema\u0056ersion"'),
+                              (r'"schema\u0056ersion"', r'"schemaVersion"')]:
+            for version, later in [(1, 2), (2, 1)]:
+                pair = f"{first}: {version}, {second}: {later}"
+                path.write_text(json.dumps(data).replace('"schemaVersion": 1', pair, 1))
+                status, _, _ = checked("mixed escaped and literal key spellings", ["--json"])
+                assert status == (0 if version == 1 else 69)
         for location in [[], ["providers", 0], ["providers", 0, "limits"],
                          ["providers", 0, "limits", "windows", 0], ["providers", 0, "localUsage"],
                          ["providers", 0, "localUsage", "totals", "today"],

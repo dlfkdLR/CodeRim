@@ -9,6 +9,7 @@ use serde::{
     },
 };
 use std::{
+    borrow::Cow,
     collections::{BTreeMap, HashSet},
     fmt,
     marker::PhantomData,
@@ -34,21 +35,26 @@ impl<'de, T: Deserialize<'de>> Visitor<'de> for ObjectVisitor<T> {
         .map(Record)
     }
 }
-struct FirstKeys<A> {
+#[derive(Deserialize)]
+#[serde(transparent)]
+struct Key<'a>(#[serde(borrow)] Cow<'a, str>);
+
+struct FirstKeys<'de, A> {
     map: A,
-    seen: HashSet<String>,
+    seen: HashSet<Cow<'de, str>>,
 }
-impl<'de, A: MapAccess<'de>> MapAccess<'de> for FirstKeys<A> {
+impl<'de, A: MapAccess<'de>> MapAccess<'de> for FirstKeys<'de, A> {
     type Error = A::Error;
     fn next_key_seed<K: DeserializeSeed<'de>>(
         &mut self,
         seed: K,
     ) -> Result<Option<K::Value>, A::Error> {
-        while let Some(key) = self.map.next_key::<String>()? {
-            if self
-                .seen
-                .insert(platform::normalized_key(&key).into_owned())
-            {
+        while let Some(Key(key)) = self.map.next_key()? {
+            let normalized = match &key {
+                Cow::Borrowed(text) => platform::normalized_key(text),
+                Cow::Owned(text) => Cow::Owned(platform::normalized_key(text).into_owned()),
+            };
+            if self.seen.insert(normalized) {
                 return seed.deserialize(key.into_deserializer()).map(Some);
             }
             self.map.next_value::<IgnoredAny>()?;
