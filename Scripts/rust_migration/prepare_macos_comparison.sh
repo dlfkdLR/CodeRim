@@ -24,7 +24,13 @@ unpack_reference() (
     unset GH_TOKEN
     mkdir -p "$destination/reference"
     cd "$destination/reference"
-    curl --fail --location --silent --show-error --retry 2 -o reference.zip https://github.com/dlfkdLR/CodeRim/releases/download/v2.1.41/CodeRim-2.1.41.zip
+    download=(curl --fail --location --silent --show-error --retry 2 -o reference.zip)
+    "${download[@]}" https://github.com/dlfkdLR/CodeRim/releases/download/v2.1.41/CodeRim-2.1.41.zip || {
+        status=$?
+        [[ "$status" == 6 ]] || return "$status"
+        # The release asset API serves the same pinned ZIP from a separate hostname.
+        "${download[@]}" -H 'Accept: application/octet-stream' https://api.github.com/repos/dlfkdLR/CodeRim/releases/assets/793516703
+    }
     echo '4ac0af13250c2517683f3dd423df612db04a496913625cfea4021b19a0d4cf78  reference.zip' | shasum -a 256 -c -
     ditto -x -k reference.zip .
 )
