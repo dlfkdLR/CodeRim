@@ -13,8 +13,9 @@ final class ProviderSearchMeasurement: XCTestCase {
       forDuration: 0.05,
       thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)))
     app.buttons["island-showing"].tap()
-    func capture(_ name: String) {
+    func capture(_ name: String, afterSettling observe: () -> Void = {}) {
       Thread.sleep(forTimeInterval: 0.75)
+      observe()
       let attachment = XCTAttachment(screenshot: app.screenshot())
       attachment.name = name
       attachment.lifetime = .keepAlways
@@ -45,11 +46,18 @@ final class ProviderSearchMeasurement: XCTestCase {
       XCTAssertTrue(result.waitForExistence(timeout: 3))
       stopMeasuring()
       XCTAssertEqual(result.label, "Service 80")
+      let clear = field.buttons.firstMatch
       if !capturedResult {
-        capture("settled-provider-match")
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+          clear.exists && clear.label == "Clear text" && clear.isEnabled && clear.isHittable
+        }, object: nil)
+        var clearReady = false
+        capture("settled-provider-match") {
+          clearReady = XCTWaiter.wait(for: [ready], timeout: 3) == .completed
+        }
+        XCTAssertTrue(clearReady, "The filtered search field did not present an enabled, hittable Clear button")
         capturedResult = true
       }
-      let clear = field.buttons.firstMatch
       XCTAssertTrue(clear.exists)
       clear.tap()
       XCTAssertTrue(app.buttons["show-provider-codex"].waitForExistence(timeout: 3),
