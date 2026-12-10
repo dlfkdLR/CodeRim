@@ -123,6 +123,7 @@ def compare_storage(work, archive, parallel=False):
         "snapshot-quality", "sqlite-legacy-ids", "storage-identity-contract", "macos-session-groups",
         "import-selection", "session-completion", "source-fingerprint", "analytics-catalog-join",
         "sqlite-checkpoint", "statistics-bounds",
+        "macos-thread-catalog", "analytics-db-contract",
     ) if parallel else ()
     run_fixtures(suites, compare, independent)
 
