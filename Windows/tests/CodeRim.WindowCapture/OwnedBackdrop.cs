@@ -15,7 +15,7 @@ internal static class OwnedBackdrop
     private static readonly Color BackColor = Color.FromArgb(31, 101, 179);
     private static readonly WindowProc Procedure = DefWindowProcW;
 
-    internal static object Compare(nint source, int pid, Rectangle client, byte[] frame, bool straightAlpha, bool traceDenseView)
+    internal static object Compare(nint source, int pid, Rectangle client, byte[] frame, bool straightAlpha, bool traceOverlap)
     {
         var top = Samples(source, 0, client);
         if (top != 9) return new { status = "fixture-not-visible", initiallyOwned = top,
@@ -89,7 +89,7 @@ internal static class OwnedBackdrop
             }
             finally { physical.UnlockBits(surface); }
             var differentBounds = different == 0 ? null : new { x = left, y = topRow, width = right - left + 1, height = bottom - topRow + 1 };
-            var overlap = traceDenseView && different != 0
+            var overlap = traceOverlap && different != 0
                 ? DescribeOverlap(source, pid, client, Rectangle.FromLTRB(left, topRow, right + 1, bottom + 1))
                 : null;
             return new { status = "controlled-frame-compared", before, after, screenReadAt, different, differentBounds, overlap, transparent, partial,

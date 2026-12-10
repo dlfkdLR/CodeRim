@@ -104,7 +104,7 @@ internal static class Program
         object backing = bitmap.BitmapAlphaMode == BitmapAlphaMode.Ignore
             ? new { status = "compositor-alpha-unavailable" }
             : OwnedBackdrop.Compare(hwnd, process.Id, client, pixels, bitmap.BitmapAlphaMode == BitmapAlphaMode.Straight,
-                sourceComparison && Path.GetFileName(directory) == "session-detail-dense");
+                sourceComparison && Path.GetFileName(directory) is ("session-detail-dense" or "windows-analytics-session-list-end"));
         // Sample the verified app PID while it still holds the captured window.
         object fixtureProcess;
         try
