@@ -13,6 +13,9 @@ fn panic(_: &core::panic::PanicInfo<'_>) -> ! {
 }
 
 #[cfg(all(target_os = "macos", not(test)))]
+mod foundation_number;
+
+#[cfg(all(target_os = "macos", not(test)))]
 mod bridge {
     use core::ffi::{CStr, c_char, c_void};
     use core::fmt::{self, Write};
@@ -42,7 +45,6 @@ mod bridge {
         fn cr_status_interrupted() -> bool;
         fn CFAbsoluteTimeGetCurrent() -> f64;
         fn calloc(count: usize, bytes: usize) -> *mut c_void;
-        fn cr_status_number(out: *mut u8, capacity: usize, value: f64, scientific: bool) -> usize;
         fn free(memory: *mut c_void);
         fn read(fd: i32, buffer: *mut c_void, bytes: usize) -> isize;
         fn write(fd: i32, buffer: *const c_void, bytes: usize) -> isize;
@@ -86,15 +88,9 @@ mod bridge {
     }
 
     fn number(out: &mut Buffer<256>, value: f64) -> fmt::Result {
-        let scientific = value != 0.0 && !(0.0001..=9_007_199_254_740_992.0).contains(&value.abs());
-        let remaining = &mut out.bytes[out.len..];
-        // to_chars writes at most the supplied capacity and does not add a terminator.
-        let count =
-            unsafe { cr_status_number(remaining.as_mut_ptr(), remaining.len(), value, scientific) };
-        if count == 0 || count > remaining.len() {
-            return Err(fmt::Error);
-        }
-        out.len += count;
+        let encoded =
+            crate::foundation_number::encode(value, &mut out.bytes[out.len..]).ok_or(fmt::Error)?;
+        out.len += encoded.len();
         Ok(())
     }
 

@@ -94,6 +94,19 @@ def main():
             checked("period",["tokens","--period",period])
         for selector in ["both","all","antigravity",*[p["id"] for p in catalog]]:
             checked("provider filter",["--json","--provider",selector])
+        mixed = copy.deepcopy(data)
+        totals = mixed["providers"][0]["localUsage"]["totals"]
+        for key in ["z", 'a//b"\\', "\0\b\t\n\f\r", "α/한😀", "\u2028\u2029"]:
+            totals[key] = tokens()
+        mixed["providers"][0]["plan"] = "/".join(chr(code) for code in range(32)) + '/"\\//'
+        empty = copy.deepcopy(mixed)
+        empty["providers"][0]["localUsage"]["totals"] = {}
+        for obj in [mixed, empty]:
+            save(obj)
+            for flags in [["--json"], ["--json", "--pretty"]]:
+                status, _, _ = checked("sorted keys, escaped strings and empty collections",
+                                       ["--provider", "all", *flags])
+                assert status == 0
         for stamp_variant in ["2024-05-01T00:52:09Z","2024-05-01T01:02:23.123Z",
                               "2024-05-01T09:09:09+0900","2024-05-01t09:09:09z","invalid",
                               "2024-01-02T08:00:00+09","2024-1-2T8:00:00Z",
@@ -107,7 +120,8 @@ def main():
                               "999999-01-01T00:00:00Z","2001-01-01T00:00:00+01:"]:
             save(dict(data,generatedAt=stamp_variant))
             checked("dates",["--json"])
-        for number in [0.0,-0.0,0.0001,1e-5,1e-7,1.2300000000000003e-5,1e16,1e308]:
+        for number in [0.0,-0.0,0.0001,1e-5,1e-7,1.2300000000000003e-5,1e16,1e308,
+                       2.0**-25,2.0**-958,2.0**53,9007199254740994.0,9999999999999998.0]:
             value=copy.deepcopy(data)
             value["providers"][0]["limits"]["windows"][0]["usedPercent"]=number
             save(value)

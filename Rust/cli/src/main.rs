@@ -7,6 +7,8 @@ mod date;
 #[cfg(target_os = "macos")]
 mod encoding;
 #[cfg(target_os = "macos")]
+mod foundation_number;
+#[cfg(target_os = "macos")]
 mod integer;
 #[cfg(target_os = "macos")]
 mod json;
@@ -42,11 +44,16 @@ fn run() -> Result<(), (i32, String)> {
         Command::Version => Some(format!("CodeRim CLI {} (schema 1)", platform::version())),
         Command::Path => Some(opts.path.clone()),
         Command::Providers => Some(if opts.json {
+            #[derive(serde::Serialize)]
+            struct Entry {
+                id: &'static str,
+                name: &'static str,
+            }
             let entries: Vec<_> = catalog::PROVIDERS
                 .iter()
-                .map(|(id, name)| serde_json::json!({"id":id,"name":name}))
+                .map(|&(id, name)| Entry { id, name })
                 .collect();
-            json::document(&entries.into(), opts.pretty)
+            json::document(&entries, opts.pretty).expect("static provider names serialize to JSON")
         } else {
             catalog::PROVIDERS
                 .iter()
@@ -70,9 +77,8 @@ fn run() -> Result<(), (i32, String)> {
         let snapshot =
             snapshot::read(&opts.path, &opts.provider, now()).map_err(|s| (69, s.into()))?;
         let value = if opts.json {
-            let doc = serde_json::to_value(&snapshot)
-                .map_err(|_| (69, snapshot::UNAVAILABLE.to_owned()))?;
-            json::document(&doc, opts.pretty && opts.watch.is_none())
+            json::document(&snapshot, opts.pretty && opts.watch.is_none())
+                .map_err(|_| (69, snapshot::UNAVAILABLE.to_owned()))?
         } else {
             terminal::render(&snapshot, &opts, now())
         };

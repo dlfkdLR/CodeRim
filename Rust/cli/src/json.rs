@@ -1,73 +1,101 @@
-use serde_json::Value;
+use serde::Serialize;
+use serde_json::{Serializer, ser::Formatter};
+use std::io::{self, Write};
 
-// Keep the stable sorted-key JSONEncoder / JSONSerialization presentation used by
-// the macOS CLI, including escaped slashes and pretty-printed empty containers.
-pub fn document(value: &Value, pretty: bool) -> String {
-    let mut out = String::new();
-    append(&mut out, value, pretty, 0);
-    out
+// Snapshot structs serialize their fields in wire-key order. User-defined map
+// keys come from BTreeMap. Write from these records without building a Value tree.
+pub fn document(value: &impl Serialize, pretty: bool) -> serde_json::Result<String> {
+    let mut bytes = Vec::new();
+    value.serialize(&mut Serializer::with_formatter(
+        &mut bytes,
+        FoundationFormat { pretty, depth: 0 },
+    ))?;
+    Ok(String::from_utf8(bytes).expect("JSON serializer emits UTF-8"))
 }
-fn string(out: &mut String, s: &str) {
-    out.push_str(&serde_json::to_string(s).unwrap().replace('/', r"\/"));
+
+struct FoundationFormat {
+    pretty: bool,
+    depth: usize,
 }
-fn newline(out: &mut String, pretty: bool, depth: usize) {
-    if pretty {
-        out.push('\n');
-        for _ in 0..depth {
-            out.push_str("  ")
+
+impl FoundationFormat {
+    fn open<W: Write + ?Sized>(&mut self, out: &mut W, delimiter: u8) -> io::Result<()> {
+        out.write_all(&[delimiter])?;
+        self.depth += 1;
+        if self.pretty {
+            out.write_all(b"\n")?;
         }
+        Ok(())
+    }
+
+    fn indent<W: Write + ?Sized>(&self, out: &mut W) -> io::Result<()> {
+        for _ in 0..self.depth {
+            out.write_all(b"  ")?;
+        }
+        Ok(())
+    }
+
+    fn member<W: Write + ?Sized>(&self, out: &mut W, first: bool) -> io::Result<()> {
+        if !first {
+            out.write_all(if self.pretty { b",\n" } else { b"," })?;
+        }
+        if self.pretty {
+            self.indent(out)?;
+        }
+        Ok(())
+    }
+
+    fn close<W: Write + ?Sized>(&mut self, out: &mut W, delimiter: u8) -> io::Result<()> {
+        self.depth -= 1;
+        if self.pretty {
+            out.write_all(b"\n")?;
+            self.indent(out)?;
+        }
+        out.write_all(&[delimiter])
     }
 }
-fn append(out: &mut String, v: &Value, pretty: bool, depth: usize) {
-    match v {
-        Value::Array(a) => {
-            out.push('[');
-            if a.is_empty() && pretty {
-                out.push('\n')
-            }
-            for (i, item) in a.iter().enumerate() {
-                if i > 0 {
-                    out.push(',')
-                }
-                newline(out, pretty, depth + 1);
-                append(out, item, pretty, depth + 1);
-            }
-            newline(out, pretty, depth);
-            out.push(']');
+
+impl Formatter for FoundationFormat {
+    fn begin_array<W: Write + ?Sized>(&mut self, out: &mut W) -> io::Result<()> {
+        self.open(out, b'[')
+    }
+    fn end_array<W: Write + ?Sized>(&mut self, out: &mut W) -> io::Result<()> {
+        self.close(out, b']')
+    }
+    fn begin_array_value<W: Write + ?Sized>(&mut self, out: &mut W, first: bool) -> io::Result<()> {
+        self.member(out, first)
+    }
+    fn begin_object<W: Write + ?Sized>(&mut self, out: &mut W) -> io::Result<()> {
+        self.open(out, b'{')
+    }
+    fn end_object<W: Write + ?Sized>(&mut self, out: &mut W) -> io::Result<()> {
+        self.close(out, b'}')
+    }
+    fn begin_object_key<W: Write + ?Sized>(&mut self, out: &mut W, first: bool) -> io::Result<()> {
+        self.member(out, first)
+    }
+    fn begin_object_value<W: Write + ?Sized>(&mut self, out: &mut W) -> io::Result<()> {
+        out.write_all(if self.pretty { b" : " } else { b":" })
+    }
+
+    fn write_string_fragment<W: Write + ?Sized>(
+        &mut self,
+        out: &mut W,
+        text: &str,
+    ) -> io::Result<()> {
+        let mut rest = text;
+        while let Some((prefix, suffix)) = rest.split_once('/') {
+            out.write_all(prefix.as_bytes())?;
+            out.write_all(br"\/")?;
+            rest = suffix;
         }
-        Value::Object(m) => {
-            out.push('{');
-            if m.is_empty() && pretty {
-                out.push('\n')
-            }
-            for (i, (key, item)) in m.iter().enumerate() {
-                if i > 0 {
-                    out.push(',')
-                }
-                newline(out, pretty, depth + 1);
-                string(out, key);
-                out.push_str(if pretty { " : " } else { ":" });
-                append(out, item, pretty, depth + 1);
-            }
-            newline(out, pretty, depth);
-            out.push('}');
-        }
-        Value::String(s) => string(out, s),
-        Value::Number(n) => {
-            if let Some(v) = n.as_f64().filter(|_| n.is_f64())
-                && v != 0.0
-                && (v.abs() < 0.0001 || v.abs() >= 1e16)
-            {
-                let scientific = format!("{v:e}");
-                let (mantissa, e) = scientific.split_once('e').expect("scientific format");
-                let exponent: i32 = e.parse().expect("numeric exponent");
-                out.push_str(&format!("{mantissa}e{exponent:+03}"));
-            } else {
-                let s = n.to_string();
-                out.push_str(s.strip_suffix(".0").unwrap_or(&s));
-            }
-        }
-        Value::Null => out.push_str("null"),
-        Value::Bool(b) => out.push_str(if *b { "true" } else { "false" }),
+        out.write_all(rest.as_bytes())
+    }
+
+    fn write_f64<W: Write + ?Sized>(&mut self, out: &mut W, value: f64) -> io::Result<()> {
+        let mut buffer = [0; 32];
+        let digits = crate::foundation_number::encode(value, &mut buffer)
+            .ok_or_else(|| io::Error::other("could not format JSON number"))?;
+        out.write_all(digits)
     }
 }

@@ -84,124 +84,125 @@ impl Tokens {
 impl Serialize for Tokens {
     fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
         let mut out = s.serialize_struct("Tokens", 4)?;
-        out.serialize_field("inputTokens", &self.input_tokens)?;
         out.serialize_field("cachedInputTokens", &self.cached_input_tokens)?;
+        out.serialize_field("inputTokens", &self.input_tokens)?;
         out.serialize_field("outputTokens", &self.output_tokens)?;
         out.serialize_field("totalTokens", &self.total())?;
         out.end()
     }
 }
 
+// The released CLI sorts JSON object keys. Keep serialized fields in wire-name order.
 #[derive(Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Snapshot {
-    #[serde(deserialize_with = "crate::integer::required")]
-    pub schema_version: i64,
     pub generated_at: Date,
     #[serde(deserialize_with = "crate::record::list")]
     pub providers: Vec<Provider>,
+    #[serde(deserialize_with = "crate::integer::required")]
+    pub schema_version: i64,
 }
 
 #[derive(Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Provider {
-    pub id: String,
-    pub name: String,
     pub enabled: bool,
     pub fidelity: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(default, deserialize_with = "crate::record::optional")]
-    pub local_usage: Option<LocalUsage>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[serde(default, deserialize_with = "crate::record::optional")]
     pub history: Option<History>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub plan: Option<String>,
+    pub id: String,
     #[serde(deserialize_with = "crate::record::required")]
     pub limits: Limits,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, deserialize_with = "crate::record::optional")]
+    pub local_usage: Option<LocalUsage>,
+    pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub plan: Option<String>,
 }
 
 #[derive(Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct LocalUsage {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub history_complete: Option<bool>,
+    pub periods_as_of: Date,
     pub scope: String,
     pub state: State,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub updated_at: Option<Date>,
-    pub periods_as_of: Date,
     pub time_zone_identifier: String,
     #[serde(deserialize_with = "crate::record::dictionary")]
     pub totals: BTreeMap<String, Tokens>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub history_complete: Option<bool>,
+    pub updated_at: Option<Date>,
 }
 
 #[derive(Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Limits {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "headlineID")]
+    pub headline_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub message: Option<String>,
+    pub stale_after_seconds: f64,
     pub state: State,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub updated_at: Option<Date>,
     #[serde(deserialize_with = "crate::record::list")]
     pub windows: Vec<Window>,
-    pub stale_after_seconds: f64,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub message: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[serde(rename = "headlineID")]
-    pub headline_id: Option<String>,
 }
 
 #[derive(Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Window {
-    pub id: String,
-    pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub display_value: Option<String>,
     #[serde(deserialize_with = "crate::integer::required")]
     pub duration_minutes: i64,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub used_percent: Option<f64>,
+    pub id: String,
+    pub name: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(default, deserialize_with = "crate::integer::optional")]
     pub remaining_count: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    #[serde(default, deserialize_with = "crate::integer::optional")]
-    pub used_count: Option<i64>,
+    pub resets_at: Option<Date>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub unit: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub display_value: Option<String>,
+    #[serde(default, deserialize_with = "crate::integer::optional")]
+    pub used_count: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub resets_at: Option<Date>,
+    pub used_percent: Option<f64>,
 }
 
 #[derive(Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct History {
-    pub scope: String,
-    pub state: State,
-    pub updated_at: Date,
-    pub time_zone_identifier: String,
+    pub cost_is_partial: bool,
     #[serde(deserialize_with = "crate::record::list")]
     pub days: Vec<Day>,
-    #[serde(deserialize_with = "crate::integer::required")]
-    pub total_tokens: i64,
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(rename = "estimatedCostUSD")]
     pub estimated_cost_usd: Option<f64>,
-    pub cost_is_partial: bool,
+    pub scope: String,
+    pub state: State,
+    pub time_zone_identifier: String,
+    #[serde(deserialize_with = "crate::integer::required")]
+    pub total_tokens: i64,
+    pub updated_at: Date,
 }
 
 #[derive(Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Day {
+    pub cost_is_partial: bool,
     pub date: Date,
-    #[serde(deserialize_with = "crate::integer::required")]
-    pub tokens: i64,
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(rename = "estimatedCostUSD")]
     pub estimated_cost_usd: Option<f64>,
-    pub cost_is_partial: bool,
+    #[serde(deserialize_with = "crate::integer::required")]
+    pub tokens: i64,
 }
 fn stale(date: Option<Date>, now: f64, max_age: f64) -> bool {
     coderim_usage_core::freshness::stale_timestamp(date.map(|d| d.timestamp()), now, max_age)
