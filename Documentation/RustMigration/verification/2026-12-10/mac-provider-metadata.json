@@ -1,0 +1,102 @@
+{
+  "baselineCommit": "b6fd1737d989f3712bcfcbe791b252191e831185",
+  "publishedCommit": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "providerRevision": "51ed16bdd3abe35ec53af99818e1b5f0d2a631d3",
+  "workload": "Release driver compiled the native snapshot lookup, icon resource name, guide and picker matching methods using the same prebuilt Release objects from the patched CodexBar checkout. Each CPU and executable variant ran nine separate processes for cold lookups and nine for the repeated batches. CPU times below are process CPU medians in microseconds. Heap values use malloc zone size_in_use. x86_64 ran under Rosetta on the same Apple Silicon Mac.",
+  "coverage": {
+    "registryDescriptors": 69,
+    "orderedPickerRows": 70,
+    "lookupInputs": 80,
+    "searchQueries": 8,
+    "outputSHA256": "7248f1b13ade732a7d75a74deb8ccb420f97b7e449907a16116be2e24f1de72c",
+    "checks": "Public, branch and every trial produced identical ordered results. Independent probes also exercised registration before and after snapshot creation, concurrent first access, and synthetic empty and duplicate input."
+  },
+  "batches": {
+    "startup": "Six product startup provider IDs, queried repeatedly",
+    "icons": "Seventy row IDs passed through native glyph resource-name resolution, yielding 58 names and 12 nil results. No images were loaded or rendered.",
+    "search": "Eight queries using the native search predicate",
+    "mixed": "Eighty guide lookups including aliases and missing IDs"
+  },
+  "architectures": {
+    "arm64": {
+      "existingScan": {
+        "coldSixCPUus": 697.0,
+        "firstLookupAfterCatalogCPUus": 2.0,
+        "firstLookupAfterCatalogHeapBytes": 0,
+        "batchCPUus": {
+          "startup": 1.8,
+          "icons": 26.7,
+          "search": 981.33,
+          "mixed": 40.3
+        }
+      },
+      "dictionary": {
+        "coldSixCPUus": 704.0,
+        "firstLookupAfterCatalogCPUus": 5.0,
+        "firstLookupAfterCatalogHeapBytes": 3584,
+        "batchCPUus": {
+          "startup": 1.35,
+          "icons": 20.62,
+          "search": 930.67,
+          "mixed": 19.21
+        }
+      },
+      "cachedNames": {
+        "coldSixCPUus": 691.0,
+        "firstLookupAfterCatalogCPUus": 3.0,
+        "firstLookupAfterCatalogHeapBytes": 1280,
+        "batchCPUus": {
+          "startup": 1.49,
+          "icons": 22.57,
+          "search": 952.78,
+          "mixed": 29.7
+        }
+      }
+    },
+    "x86_64": {
+      "existingScan": {
+        "coldSixCPUus": 1162.0,
+        "firstLookupAfterCatalogCPUus": 4.0,
+        "firstLookupAfterCatalogHeapBytes": 0,
+        "batchCPUus": {
+          "startup": 3.28,
+          "icons": 49.19,
+          "search": 1754.11,
+          "mixed": 67.91
+        }
+      },
+      "dictionary": {
+        "coldSixCPUus": 1279.0,
+        "firstLookupAfterCatalogCPUus": 49.0,
+        "firstLookupAfterCatalogHeapBytes": 3584,
+        "batchCPUus": {
+          "startup": 2.17,
+          "icons": 33.84,
+          "search": 1652.44,
+          "mixed": 32.94
+        }
+      },
+      "cachedNames": {
+        "coldSixCPUus": 1135.0,
+        "firstLookupAfterCatalogCPUus": 31.0,
+        "firstLookupAfterCatalogHeapBytes": 1536,
+        "batchCPUus": {
+          "startup": 2.24,
+          "icons": 35.88,
+          "search": 1659.5,
+          "mixed": 51.31
+        }
+      }
+    }
+  },
+  "independentProbe": "On native arm64, repeatedly querying the first entry (codex) took 573 ns of process CPU per query with the original scan and 647 ns with the dictionary. A missing entry took 1028 and 115 ns respectively. Each workload used six pairs of processes, with 120,000 queries per process and consumption of the optional display name UTF-8 length.",
+  "decision": "Keep the Swift snapshot scan. The dictionary saved about 51 microseconds over eight Apple Silicon searches and retained 3584 extra bytes after first lookup. Loaded images already have an NSImage cache, and empty searches return immediately. The driver did not measure a complete app launch, rendered frames, process footprint or device energy. The evidence does not establish a user-visible benefit for adding another permanent index or a Rust bridge.",
+  "allocationFreeAlternatives": "Three index-based scan variants showed no consistent improvement across the four batches and the two executable architectures.",
+  "linkInputs": {
+    "providerCheckout": "51ed16bdd3abe35ec53af99818e1b5f0d2a631d3",
+    "codeRimDependencyPatchSHA256": "f089081459dd2df760d37f2a29373dadfc7d5a554902cddc829401ce19b5ce15",
+    "CodexBarCoreObjectSHA256": "e443050bc640778ed974981983809d96f382b0cb74d696f5de7b10817775ff8d",
+    "CQuickJSObjectSHA256": "1c35ac7748c068cfba5ab838700b04bd61dcfbafb67511ca52f62e734555c0f1",
+    "scope": "The published methods were extracted from v2.1.41 and compiled against the same local objects as the branch and alternatives. The benchmark did not launch the published application."
+  }
+}
