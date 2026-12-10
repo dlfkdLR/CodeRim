@@ -1,0 +1,703 @@
+{
+  "productRevision": "45f97f3c6f5f9f42a29b37077099427e6627f6a9",
+  "ownership": "The 205 production Rust entries in the 5d0f649f register retain the same Git blobs at the tested revision. The macOS and Windows companion readers share wide string decoding while each retains its own file and encoding policy.",
+  "companionCLI": {
+    "publicRelease": {
+      "tag": "v2.1.41",
+      "zipSHA256": "4ac0af13250c2517683f3dd423df612db04a496913625cfea4021b19a0d4cf78"
+    },
+    "candidatePackage": {
+      "id": 16371913528,
+      "name": "macos-migration-qa-45f97f3c6f5f9f42a29b37077099427e6627f6a9",
+      "digest": "sha256:342b627d896f06bf346ad6db0a071f5fc200d455d7eccb373f34121b5313a50e",
+      "revision": "45f97f3c6f5f9f42a29b37077099427e6627f6a9",
+      "zipSHA256": "8ce6d6a8abf3105106095ece44e6aa4335ab20ec3d1b45e17532cc2728405740"
+    },
+    "executables": {
+      "reference": {
+        "sha256": "63e21843437284359290d3acf6b363638b9053bdfa5338cbf8d555b5ffad7016",
+        "bytes": 2359760,
+        "architectures": [
+          "x86_64",
+          "arm64"
+        ],
+        "version": "2.1.41"
+      },
+      "candidate": {
+        "sha256": "f81189333653d66631fc637a48bf843e6695a8fd4a336928f3d496195263ffe5",
+        "bytes": 2103584,
+        "architectures": [
+          "x86_64",
+          "arm64"
+        ],
+        "version": "2.1.41"
+      }
+    },
+    "macOS": [
+      "ProductName:\t\tmacOS",
+      "ProductVersion:\t\t26.6.2",
+      "BuildVersion:\t\t25G83"
+    ],
+    "command": "/usr/bin/arch -<architecture> <packaged helper> usage --provider all --json --snapshot <private file>, or --help",
+    "method": "12 pairs per architecture and input, alternating first executable. Children have a private home, fixed UTC time zone and no terminal. os.wait4 measures cumulative child user and system CPU and the OS peak RSS in bytes. Elapsed time includes architecture selection and process launch. arm64 is native and x86_64 runs under Rosetta on the same Apple Silicon Mac. The two universal helpers were extracted with their original bundle Info.plist. The published helper uses Developer ID Application signing and hardened runtime on both slices. The CI helper is ad hoc signed on both slices. Both passed codesign --verify --strict. Process and file-size measurements include these signing differences.",
+    "fixture": {
+      "document": {
+        "schemaVersion": 1,
+        "generatedAt": "2024-05-15T12:34:56Z",
+        "providers": [
+          {
+            "id": "codex",
+            "name": "Synthetic 한 provider",
+            "fidelity": "official",
+            "enabled": true,
+            "limits": {
+              "state": "unavailable",
+              "windows": [],
+              "staleAfterSeconds": 900
+            }
+          }
+        ]
+      },
+      "encoding": "Compact Unicode JSON in the displayed field order, without a trailing newline. UTF-16BE has a BOM and 390000 trailing spaces. UTF-32 has 190000 trailing spaces. The invalid 1048576-byte case begins FE FF DC 00 and ends with 524286 repetitions of 00 20.",
+      "compatibility": "Both packaged programs returned 69 for UTF-32LE with a BOM and for the malformed UTF-16 input. Both read the BOM-free UTF-32LE and BOM-prefixed UTF-32BE versions of the same document."
+    },
+    "processes": 336,
+    "mediansBySliceAndInput": {
+      "arm64/help": {
+        "inputBytes": 0,
+        "exit": 0,
+        "stdoutSHA256": "93710a3cff8d49df26225787499a17a4238ad0f8c096b3543c653472af492346",
+        "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reference": {
+          "wallMs": 5.509,
+          "cpuMs": 3.732,
+          "peakRSSBytes": 6488064.0
+        },
+        "candidate": {
+          "wallMs": 5.2162,
+          "cpuMs": 3.6395,
+          "peakRSSBytes": 6422528.0
+        }
+      },
+      "arm64/tiny-utf8": {
+        "inputBytes": 224,
+        "exit": 0,
+        "stdoutSHA256": "4a1db43d555bd4884f0a838d4663342b809f64e07ec75c1219e585aad699fbc1",
+        "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reference": {
+          "wallMs": 7.5547,
+          "cpuMs": 5.2055,
+          "peakRSSBytes": 9289728.0
+        },
+        "candidate": {
+          "wallMs": 7.1285,
+          "cpuMs": 4.7595,
+          "peakRSSBytes": 8732672.0
+        }
+      },
+      "arm64/wide-utf16be": {
+        "inputBytes": 780446,
+        "exit": 0,
+        "stdoutSHA256": "4a1db43d555bd4884f0a838d4663342b809f64e07ec75c1219e585aad699fbc1",
+        "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reference": {
+          "wallMs": 8.7215,
+          "cpuMs": 6.4605,
+          "peakRSSBytes": 10895360.0
+        },
+        "candidate": {
+          "wallMs": 7.5452,
+          "cpuMs": 5.1675,
+          "peakRSSBytes": 9961472.0
+        }
+      },
+      "arm64/wide-utf32le-bom": {
+        "inputBytes": 760892,
+        "exit": 69,
+        "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrSHA256": "cc16ba4b9c9a06deef6dbf9f3052d397ba56abb67e43e97ecfb4a94bd358d9ac",
+        "reference": {
+          "wallMs": 7.1983,
+          "cpuMs": 5.17,
+          "peakRSSBytes": 9109504.0
+        },
+        "candidate": {
+          "wallMs": 5.2234,
+          "cpuMs": 4.209,
+          "peakRSSBytes": 7684096.0
+        }
+      },
+      "arm64/invalid-wide": {
+        "inputBytes": 1048576,
+        "exit": 69,
+        "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrSHA256": "cc16ba4b9c9a06deef6dbf9f3052d397ba56abb67e43e97ecfb4a94bd358d9ac",
+        "reference": {
+          "wallMs": 5.7248,
+          "cpuMs": 4.0435,
+          "peakRSSBytes": 8585216.0
+        },
+        "candidate": {
+          "wallMs": 4.49,
+          "cpuMs": 3.3195,
+          "peakRSSBytes": 7438336.0
+        }
+      },
+      "arm64/wide-utf32le-no-bom": {
+        "inputBytes": 760888,
+        "exit": 0,
+        "stdoutSHA256": "4a1db43d555bd4884f0a838d4663342b809f64e07ec75c1219e585aad699fbc1",
+        "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reference": {
+          "wallMs": 6.9451,
+          "cpuMs": 4.908,
+          "peakRSSBytes": 10485760.0
+        },
+        "candidate": {
+          "wallMs": 6.1813,
+          "cpuMs": 4.25,
+          "peakRSSBytes": 9748480.0
+        }
+      },
+      "arm64/wide-utf32be-bom": {
+        "inputBytes": 760892,
+        "exit": 0,
+        "stdoutSHA256": "4a1db43d555bd4884f0a838d4663342b809f64e07ec75c1219e585aad699fbc1",
+        "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reference": {
+          "wallMs": 6.9308,
+          "cpuMs": 4.8335,
+          "peakRSSBytes": 10485760.0
+        },
+        "candidate": {
+          "wallMs": 6.1554,
+          "cpuMs": 4.1955,
+          "peakRSSBytes": 9748480.0
+        }
+      },
+      "x86_64/help": {
+        "inputBytes": 0,
+        "exit": 0,
+        "stdoutSHA256": "93710a3cff8d49df26225787499a17a4238ad0f8c096b3543c653472af492346",
+        "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reference": {
+          "wallMs": 12.2757,
+          "cpuMs": 9.8215,
+          "peakRSSBytes": 4509696.0
+        },
+        "candidate": {
+          "wallMs": 11.9338,
+          "cpuMs": 9.5135,
+          "peakRSSBytes": 4448256.0
+        }
+      },
+      "x86_64/tiny-utf8": {
+        "inputBytes": 224,
+        "exit": 0,
+        "stdoutSHA256": "4a1db43d555bd4884f0a838d4663342b809f64e07ec75c1219e585aad699fbc1",
+        "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reference": {
+          "wallMs": 14.2325,
+          "cpuMs": 11.127,
+          "peakRSSBytes": 5607424.0
+        },
+        "candidate": {
+          "wallMs": 13.5284,
+          "cpuMs": 10.39,
+          "peakRSSBytes": 5328896.0
+        }
+      },
+      "x86_64/wide-utf16be": {
+        "inputBytes": 780446,
+        "exit": 0,
+        "stdoutSHA256": "4a1db43d555bd4884f0a838d4663342b809f64e07ec75c1219e585aad699fbc1",
+        "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reference": {
+          "wallMs": 15.9793,
+          "cpuMs": 12.5215,
+          "peakRSSBytes": 7215104.0
+        },
+        "candidate": {
+          "wallMs": 14.2281,
+          "cpuMs": 11.1745,
+          "peakRSSBytes": 6533120.0
+        }
+      },
+      "x86_64/wide-utf32le-bom": {
+        "inputBytes": 760892,
+        "exit": 69,
+        "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrSHA256": "cc16ba4b9c9a06deef6dbf9f3052d397ba56abb67e43e97ecfb4a94bd358d9ac",
+        "reference": {
+          "wallMs": 13.5485,
+          "cpuMs": 10.6975,
+          "peakRSSBytes": 6494208.0
+        },
+        "candidate": {
+          "wallMs": 10.3098,
+          "cpuMs": 8.4385,
+          "peakRSSBytes": 5419008.0
+        }
+      },
+      "x86_64/invalid-wide": {
+        "inputBytes": 1048576,
+        "exit": 69,
+        "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrSHA256": "cc16ba4b9c9a06deef6dbf9f3052d397ba56abb67e43e97ecfb4a94bd358d9ac",
+        "reference": {
+          "wallMs": 12.6007,
+          "cpuMs": 9.7365,
+          "peakRSSBytes": 6023168.0
+        },
+        "candidate": {
+          "wallMs": 9.9238,
+          "cpuMs": 8.0905,
+          "peakRSSBytes": 5251072.0
+        }
+      },
+      "x86_64/wide-utf32le-no-bom": {
+        "inputBytes": 760888,
+        "exit": 0,
+        "stdoutSHA256": "4a1db43d555bd4884f0a838d4663342b809f64e07ec75c1219e585aad699fbc1",
+        "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reference": {
+          "wallMs": 14.9265,
+          "cpuMs": 11.7525,
+          "peakRSSBytes": 6780928.0
+        },
+        "candidate": {
+          "wallMs": 13.812,
+          "cpuMs": 10.734,
+          "peakRSSBytes": 6313984.0
+        }
+      },
+      "x86_64/wide-utf32be-bom": {
+        "inputBytes": 760892,
+        "exit": 0,
+        "stdoutSHA256": "4a1db43d555bd4884f0a838d4663342b809f64e07ec75c1219e585aad699fbc1",
+        "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reference": {
+          "wallMs": 14.9912,
+          "cpuMs": 11.823,
+          "peakRSSBytes": 6760448.0
+        },
+        "candidate": {
+          "wallMs": 13.6203,
+          "cpuMs": 10.561,
+          "peakRSSBytes": 6297600.0
+        }
+      }
+    },
+    "rawRunSHA256": "c56814f861cff82b13e6829496389c11096ee8dadc88b8f6216349258e41c0e0",
+    "signingBySlice": {
+      "reference": {
+        "arm64": {
+          "adHoc": false,
+          "developerID": true,
+          "hardenedRuntime": true,
+          "teamAssigned": true
+        },
+        "x86_64": {
+          "adHoc": false,
+          "developerID": true,
+          "hardenedRuntime": true,
+          "teamAssigned": true
+        }
+      },
+      "candidate": {
+        "arm64": {
+          "adHoc": true,
+          "developerID": false,
+          "hardenedRuntime": false,
+          "teamAssigned": false
+        },
+        "x86_64": {
+          "adHoc": true,
+          "developerID": false,
+          "hardenedRuntime": false,
+          "teamAssigned": false
+        }
+      }
+    },
+    "machOBytes": {
+      "reference": {
+        "total": 2359760,
+        "outsideSlicesBytes": 29808,
+        "slices": {
+          "x86_64": {
+            "sliceBytes": 1166224,
+            "codeSignaturePayloadBytes": 27328,
+            "executableTextSectionBytes": 294944
+          },
+          "arm64": {
+            "sliceBytes": 1163728,
+            "codeSignaturePayloadBytes": 20640,
+            "executableTextSectionBytes": 274116
+          }
+        }
+      },
+      "candidate": {
+        "total": 2103584,
+        "outsideSlicesBytes": 24080,
+        "slices": {
+          "x86_64": {
+            "sliceBytes": 1040880,
+            "codeSignaturePayloadBytes": 26208,
+            "executableTextSectionBytes": 594416
+          },
+          "arm64": {
+            "sliceBytes": 1038624,
+            "codeSignaturePayloadBytes": 20288,
+            "executableTextSectionBytes": 510248
+          }
+        }
+      }
+    },
+    "sizeInterpretation": "The universal helper is 256176 bytes smaller. Its two LC_CODE_SIGNATURE payloads together are 1472 bytes smaller. The executable __TEXT,__text section increased on each slice. File size includes all sections, load commands, signatures and alignment.",
+    "preliminaryRun": {
+      "scope": "An earlier series stopped after both executables rejected UTF-32LE with a BOM. The measurement driver had expected success. The final series measures that observed rejection and covers the accepted variants separately.",
+      "arm64HelpMedians": {
+        "reference": {
+          "wallMs": 4.8347285,
+          "cpuMs": 3.4105,
+          "peakRSSBytes": 6488064.0
+        },
+        "candidate": {
+          "wallMs": 5.008833,
+          "cpuMs": 3.5729999999999995,
+          "peakRSSBytes": 6422528.0
+        }
+      },
+      "logSHA256": "9377a351f5400aee00acfbb931000b184a7a9bc24f9d93fd8d822e88421d671c",
+      "interpretation": "The candidate used more wall time and CPU for --help in this earlier series. Short startup comparisons vary between runs."
+    }
+  },
+  "notchLaunch": {
+    "method": "Five pairs on native hosted Macs, alternating which app launches first, with a first launch and a reopen of each isolated profile. Elapsed time runs from process spawn to the end of the first WindowServer poll that observes the visible layer-25 notch. CPU is the application PID reading from that poll. Within-pair differences subtract the release from the candidate before taking the median. Values are rounded once for reporting. Visibility intervals start at the beginning of the last poll without the notch, or at process spawn if the first poll sees it. They end at the return of the first positive poll. The observer, machine load and OS file caches can vary.",
+    "productTreeIDs": {
+      "Sources": "2e6ce258a7ae5dc1c10a038491ae26049ccac9e1",
+      "Rust": "3dbcd5506fdfe98345c7968e54f0f7bc02714dd4",
+      "Config": "65f83a6705bd81c9fcbce3457343d8bee469fe65",
+      "Assets": "30473e849f7e24d61f63eaa884f8929dd48532a2",
+      "WidgetExtension": "83b12950666542d83567a71af08121e0804e24fa",
+      "Package.swift": "7843d4a823590e6aeb65637f01fa124ec6a743dd",
+      "Package.resolved": "d1bedd403b7566ebbb674e1267dfc79f4fb2bd31"
+    },
+    "runs": {
+      "187": {
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/48282345043",
+        "source": "86f79559ee15129e56c8b7ed8c43f931b2850474",
+        "architectures": {
+          "arm64": {
+            "host": "macOS-26.7.2-arm64-arm-64bit-Mach-O",
+            "executables": {
+              "reference": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+              "candidate": "86bac5a245dbd40761cba661e32d05bd7e55e5dd489308e0b79a51e06fe2086c"
+            },
+            "artifact": {
+              "id": 16274371017,
+              "digest": "sha256:273c6e887fb51c3a38dd5acb76df96d50e6c6d29dabee9b9b82b55f08581a6f9",
+              "name": "macos-launch-comparison"
+            },
+            "phases": {
+              "fresh_profile": {
+                "releaseMs": 403.196,
+                "candidateMs": 316.69,
+                "medianPairedWallDeltaMs": -86.506,
+                "medianPairedCpuDeltaMs": -99.481,
+                "observationIntervals": {
+                  "candidateEarlier": 4,
+                  "candidateLater": 0,
+                  "overlap": 1
+                }
+              },
+              "reopened_profile": {
+                "releaseMs": 370.945,
+                "candidateMs": 310.608,
+                "medianPairedWallDeltaMs": -61.156,
+                "medianPairedCpuDeltaMs": -46.912,
+                "observationIntervals": {
+                  "candidateEarlier": 4,
+                  "candidateLater": 0,
+                  "overlap": 1
+                }
+              }
+            }
+          },
+          "x86_64": {
+            "host": "macOS-26.6.1-x86_64-i386-64bit-Mach-O",
+            "executables": {
+              "reference": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+              "candidate": "86bac5a245dbd40761cba661e32d05bd7e55e5dd489308e0b79a51e06fe2086c"
+            },
+            "artifact": {
+              "id": 16274416934,
+              "digest": "sha256:9f23be5b9327b0accf5a71049cc4697104ebd014823ac0ff8de145d295f1001d",
+              "name": "macos-launch-comparison-x86_64"
+            },
+            "phases": {
+              "fresh_profile": {
+                "releaseMs": 479.18,
+                "candidateMs": 630.276,
+                "medianPairedWallDeltaMs": 4.303,
+                "medianPairedCpuDeltaMs": -21.845,
+                "observationIntervals": {
+                  "candidateEarlier": 1,
+                  "candidateLater": 2,
+                  "overlap": 2
+                }
+              },
+              "reopened_profile": {
+                "releaseMs": 528.48,
+                "candidateMs": 540.121,
+                "medianPairedWallDeltaMs": 11.256,
+                "medianPairedCpuDeltaMs": -15.349,
+                "observationIntervals": {
+                  "candidateEarlier": 2,
+                  "candidateLater": 0,
+                  "overlap": 3
+                }
+              }
+            }
+          }
+        }
+      },
+      "189": {
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/48474914754",
+        "source": "b6fd1737d989f3712bcfcbe791b252191e831185",
+        "architectures": {
+          "arm64": {
+            "host": "macOS-26.7.2-arm64-arm-64bit-Mach-O",
+            "executables": {
+              "reference": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+              "candidate": "4dda23b8beac1f329d52ae55914edc246af076aebac6f539ee98c89a8c0ca579"
+            },
+            "artifact": {
+              "id": 16369481190,
+              "digest": "sha256:ab094465b3046e046362a3ab109e3fce9246cc8e0f702e2ee4b122bd921e3a0e",
+              "name": "macos-launch-comparison"
+            },
+            "phases": {
+              "fresh_profile": {
+                "releaseMs": 439.076,
+                "candidateMs": 376.467,
+                "medianPairedWallDeltaMs": -66.663,
+                "medianPairedCpuDeltaMs": -61.78,
+                "observationIntervals": {
+                  "candidateEarlier": 4,
+                  "candidateLater": 0,
+                  "overlap": 1
+                }
+              },
+              "reopened_profile": {
+                "releaseMs": 456.587,
+                "candidateMs": 374.267,
+                "medianPairedWallDeltaMs": -61.072,
+                "medianPairedCpuDeltaMs": -35.204,
+                "observationIntervals": {
+                  "candidateEarlier": 4,
+                  "candidateLater": 0,
+                  "overlap": 1
+                }
+              }
+            }
+          },
+          "x86_64": {
+            "host": "macOS-26.6.1-x86_64-i386-64bit-Mach-O",
+            "executables": {
+              "reference": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+              "candidate": "4dda23b8beac1f329d52ae55914edc246af076aebac6f539ee98c89a8c0ca579"
+            },
+            "artifact": {
+              "id": 16367768012,
+              "digest": "sha256:46e3cb7f1d1c37f47285e1e007ce8201d5712e6249712408fc94cdda989b6615",
+              "name": "macos-launch-comparison-x86_64"
+            },
+            "phases": {
+              "fresh_profile": {
+                "releaseMs": 1195.133,
+                "candidateMs": 864.683,
+                "medianPairedWallDeltaMs": -192.392,
+                "medianPairedCpuDeltaMs": -180.919,
+                "observationIntervals": {
+                  "candidateEarlier": 3,
+                  "candidateLater": 2,
+                  "overlap": 0
+                }
+              },
+              "reopened_profile": {
+                "releaseMs": 971.084,
+                "candidateMs": 711.215,
+                "medianPairedWallDeltaMs": -224.282,
+                "medianPairedCpuDeltaMs": -31.512,
+                "observationIntervals": {
+                  "candidateEarlier": 4,
+                  "candidateLater": 1,
+                  "overlap": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "190": {
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/48480135360",
+        "source": "4ade73dd3e4156afe77212b29064cf190e69e352",
+        "architectures": {
+          "arm64": {
+            "host": "macOS-26.7.2-arm64-arm-64bit-Mach-O",
+            "executables": {
+              "reference": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+              "candidate": "1bc528d9d592184064567b81167e16a30248efc3cab335a1ce530b1fe5e333b1"
+            },
+            "artifact": {
+              "id": 16371605834,
+              "digest": "sha256:6f2742e562813a6a1af2b8bf6fa35e40ff94cfdf106636407200f59635a55d79",
+              "name": "macos-launch-comparison"
+            },
+            "phases": {
+              "fresh_profile": {
+                "releaseMs": 450.51,
+                "candidateMs": 406.104,
+                "medianPairedWallDeltaMs": -88.939,
+                "medianPairedCpuDeltaMs": 1.37,
+                "observationIntervals": {
+                  "candidateEarlier": 3,
+                  "candidateLater": 1,
+                  "overlap": 1
+                }
+              },
+              "reopened_profile": {
+                "releaseMs": 403.768,
+                "candidateMs": 431.051,
+                "medianPairedWallDeltaMs": -9.804,
+                "medianPairedCpuDeltaMs": 9.317,
+                "observationIntervals": {
+                  "candidateEarlier": 1,
+                  "candidateLater": 1,
+                  "overlap": 3
+                }
+              }
+            }
+          },
+          "x86_64": {
+            "host": "macOS-26.6.1-x86_64-i386-64bit-Mach-O",
+            "executables": {
+              "reference": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+              "candidate": "1bc528d9d592184064567b81167e16a30248efc3cab335a1ce530b1fe5e333b1"
+            },
+            "artifact": {
+              "id": 16371426419,
+              "digest": "sha256:57313908309d24351e92e4a042c693d8f2ebf57195e2228a1f4a1c04b1d642ce",
+              "name": "macos-launch-comparison-x86_64"
+            },
+            "phases": {
+              "fresh_profile": {
+                "releaseMs": 499.584,
+                "candidateMs": 564.479,
+                "medianPairedWallDeltaMs": 19.129,
+                "medianPairedCpuDeltaMs": 18.939,
+                "observationIntervals": {
+                  "candidateEarlier": 2,
+                  "candidateLater": 2,
+                  "overlap": 1
+                }
+              },
+              "reopened_profile": {
+                "releaseMs": 497.268,
+                "candidateMs": 547.292,
+                "medianPairedWallDeltaMs": 28.424,
+                "medianPairedCpuDeltaMs": 1.379,
+                "observationIntervals": {
+                  "candidateEarlier": 1,
+                  "candidateLater": 1,
+                  "overlap": 3
+                }
+              }
+            }
+          }
+        }
+      },
+      "191": {
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/48485706660",
+        "source": "45f97f3c6f5f9f42a29b37077099427e6627f6a9",
+        "architectures": {
+          "arm64": {
+            "host": "macOS-26.7.2-arm64-arm-64bit-Mach-O",
+            "executables": {
+              "reference": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+              "candidate": "bcae7495e9152fc9d30ecf5686518262749639747bb8537704210b39d74d58db"
+            },
+            "artifact": {
+              "id": 16374895167,
+              "name": "macos-launch-comparison",
+              "digest": "sha256:9f7bcd6c9319a29da248a08a67300bb133b21674776b74773004a2a78dc8150c"
+            },
+            "phases": {
+              "fresh_profile": {
+                "releaseMs": 311.575,
+                "candidateMs": 340.696,
+                "medianPairedWallDeltaMs": 29.121,
+                "medianPairedCpuDeltaMs": -5.157,
+                "observationIntervals": {
+                  "candidateEarlier": 2,
+                  "candidateLater": 1,
+                  "overlap": 2
+                }
+              },
+              "reopened_profile": {
+                "releaseMs": 341.379,
+                "candidateMs": 289.195,
+                "medianPairedWallDeltaMs": -11.063,
+                "medianPairedCpuDeltaMs": -23.039,
+                "observationIntervals": {
+                  "candidateEarlier": 2,
+                  "candidateLater": 0,
+                  "overlap": 3
+                }
+              }
+            }
+          },
+          "x86_64": {
+            "host": "macOS-26.7.3-x86_64-i386-64bit-Mach-O",
+            "executables": {
+              "reference": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+              "candidate": "bcae7495e9152fc9d30ecf5686518262749639747bb8537704210b39d74d58db"
+            },
+            "artifact": {
+              "id": 16373690194,
+              "name": "macos-launch-comparison-x86_64",
+              "digest": "sha256:8441d7bbc73eb00230912b514cbc57f2f511a94c7d48a404bcb8f3d7498ebf7a"
+            },
+            "phases": {
+              "fresh_profile": {
+                "releaseMs": 514.693,
+                "candidateMs": 716.807,
+                "medianPairedWallDeltaMs": 5.283,
+                "medianPairedCpuDeltaMs": 1.624,
+                "observationIntervals": {
+                  "candidateEarlier": 2,
+                  "candidateLater": 2,
+                  "overlap": 1
+                }
+              },
+              "reopened_profile": {
+                "releaseMs": 518.973,
+                "candidateMs": 574.478,
+                "medianPairedWallDeltaMs": -27.693,
+                "medianPairedCpuDeltaMs": -24.786,
+                "observationIntervals": {
+                  "candidateEarlier": 3,
+                  "candidateLater": 2,
+                  "overlap": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "packageComparison": "Between 190 and 191, __TEXT,__text in the main app was byte-identical on both slices. All 43 file-backed Intel sections matched. On arm64, 40 of 42 matched and the two differing sections contained linker stubs. The complete signed executables have distinct hashes.",
+    "scope": "Results cover observed time to the first notch. The timing variation and alternating implementation order across runs leave desktop launch performance open."
+  }
+}

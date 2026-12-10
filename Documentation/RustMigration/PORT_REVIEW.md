@@ -32,6 +32,8 @@ The Mac updater keeps its Rust property checks and its Foundation callback for U
 
 At `5d0f649f`, the two desktop CLIs share wide Unicode decoding and retain their own encoding detection and allocation behavior. The inventory contains 205 production files. Two readers changed and both use the new Rust module. All 246 paired Mac CLI runs matched the published output and exit status. A separate twelve-row SwiftUI trial retained the eager collection because visiting every row cost more with the lazy version on both tested architectures. [CLI ownership and native row measurements](verification/2026-12-09/companion-encoding-and-app-resources.json)
 
+The ad hoc signed universal macOS CLI in Parity 191 was 256,176 bytes smaller than the Developer ID signed v2.1.41 helper. Its executable code section grew on both slices. The two packaged programs produced identical output and exit status across 168 paired invocations. In this series the candidate used less median process CPU, elapsed time and peak RSS for all seven inputs on both local slices. In an earlier arm64 series its help command took 0.17 ms longer. On the native Intel CI desktop, the median time from process spawn to the first observed notch on a fresh profile was 515 ms for the release and 717 ms for the candidate. The median difference within the five pairs was 5 ms, with the candidate earlier in two and later in two nonoverlapping observations. Desktop launch performance remains open. [Packaged CLI and notch launch measurements](verification/2026-12-10/packaged-cli-and-notch-launch.json)
+
 ## Decisions by user operation
 
 | Operation | Implementation and evidence | Decision |
