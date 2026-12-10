@@ -35,6 +35,8 @@ Some earlier ARM64 screen crops contained the Windows privacy setup window while
 
 On CI run 45739798758, every one of the 40 attempted desktop crops differed from the corresponding HWND client image. The x64 and ARM64 jobs each exercised ten MSI and ten MSIX windows. The artifact retained a reason for every omitted crop, and no unverified screen PNG was present. Packaged WPF rendering ran on both platforms. Physical desktop appearance remains unverified in this run. [Capture counts](verification/2026-11-26/404018c-windows-capture-ownership.json) · [CI run](https://github.com/dlfkdLR/CodeRim/actions/runs/45739798758)
 
+On each Windows package runner, the published and candidate WPF source fixtures run before MSI installation. The `windows-<arch>-source-frames-<attempt>` artifact retains the comparison JSON and available PNGs. Check the comparison step for a complete pass. Its DLL receipt records the tested SHA-256 and the hash observed while verifying the ZIP. An empty ZIP hash identifies a source-only comparison. The final `windows-<arch>-migration-installation` artifact includes the source results alongside any completed installation checks.
+
 ## iPhone과 Dynamic Island
 
 iOS 26.5의 같은 iPhone 17 Pro 시뮬레이터에서 공개판 v2.1.41과 기본 Rust 후보를 새로 설치하고, 시스템 시계·배터리·신호 표시를 고정했다. 기존 UI 테스트의 촬영 지점 38개를 1,206×2,622 RGBA로 비교했다. **29개는 전체 화면이 픽셀 단위로 같았다.** 여기에는 공급자 검색, 빈 목록, 기기 연결, 100개 공급자 탐색 및 펼친 Dynamic Island가 포함된다. [상태별 원본 해시와 변경 픽셀 수](verification/2026-11-26/ios-phone-and-island-pixels.json)

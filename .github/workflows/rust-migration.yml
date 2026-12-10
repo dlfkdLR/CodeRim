@@ -1585,6 +1585,7 @@ jobs:
           ./Windows/Scripts/package-installer.ps1 -RuntimeIdentifier win-${{ matrix.arch }}
           ./Windows/Scripts/package-msix.ps1 -RuntimeIdentifier win-${{ matrix.arch }}
       - name: Compare archived Rust files to build inputs and exercise the ZIP CLI
+        id: package_contents
         run: |
           $archive = Get-Item 'Artifacts/CodeRim-Windows-*-${{ matrix.arch }}.zip'
           $expected = ((Get-Content ($archive.FullName + '.sha256') -Raw).Trim() -split '\s+')[0]
@@ -1610,6 +1611,8 @@ jobs:
           }
           [ordered]@{commit=$env:GITHUB_SHA; architecture='${{ matrix.arch }}'; packages=@($inventory); zipPayload=@($inputs)} |
             ConvertTo-Json -Depth 5 | Set-Content 'Artifacts/windows-rust-package.json'
+          $bridge = $inputs | Where-Object { $_.name -ceq 'coderim_accounting_bridge.dll' }
+          "bridge_sha256=$($bridge.sha256)" >> $env:GITHUB_OUTPUT
           python Windows/tests/cli_regression_tests.py --owned-accounts (Join-Path $dest 'CodeRimCLI.exe')
       - name: Compare cold compatibility commands and verify the updater signing dependency
         id: package_measurements
@@ -1626,35 +1629,26 @@ jobs:
             Artifacts/windows-rust-package.json
             Artifacts/windows-cli-host-size.json
           if-no-files-found: error
-      - name: Exercise MSI installation, rollback, repair and removal
-        id: msi_lifecycle
-        if: ${{ !cancelled() && steps.package_measurements.outcome == 'success' }}
-        run: |
-          dotnet build Windows/tests/CodeRim.ProcessFixture --configuration Release
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          $setup = Get-Item 'Artifacts/CodeRim-Windows-*-${{ matrix.arch }}-Setup.msi'
-          $captureProbe = Join-Path $env:RUNNER_TEMP 'coderim-window-capture-probe'
-          dotnet build Windows/tests/CodeRim.WindowCapture -c Release -o $captureProbe
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          ./Windows/Scripts/test-installer.ps1 -Architecture ${{ matrix.arch }} -Installer $setup.FullName -VerifyRustAccounting -VerifyLatestPublicUpgrade -WindowCaptureProbe (Join-Path $captureProbe 'CodeRim.WindowCapture.dll')
-      - name: Install, activate and remove the Store candidate
-        if: ${{ !cancelled() && steps.msi_lifecycle.outcome == 'success' }}
-        shell: powershell
-        run: |
-          $package = Get-Item 'Artifacts/CodeRim-Windows-*-${{ matrix.arch }}.msix'
-          ./Windows/Scripts/test-msix.ps1 -Package $package.FullName -Architecture ${{ matrix.arch }} -OwnedAccounts
-          $outcome = Get-Content Artifacts/msix-${{ matrix.arch }}/msix-checks.json -Raw | ConvertFrom-Json
-          if ($outcome -notcontains 'packaged-native-ui-smoke') { throw 'The runner did not exercise packaged GUI activation.' }
       - name: Check out the stable WPF account history fixture
+        id: source_oracle
+        timeout-minutes: 3
         if: ${{ !cancelled() && steps.packages.outcome == 'success' }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: 14c332b30fd35cd266b40a4f9384b4b065b63707 # v2.1.41
           path: .migration-display-oracle
       - name: Compare stable and candidate native WPF views
-        if: ${{ !cancelled() && steps.packages.outcome == 'success' }}
+        id: source_frames
+        timeout-minutes: 12
+        if: ${{ !cancelled() && steps.source_oracle.outcome == 'success' }}
+        env:
+          ZIP_BRIDGE_SHA256: ${{ steps.package_contents.outputs.bridge_sha256 }}
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.triple }}/release/coderim_accounting_bridge.dll').Path
+          $digest = (Get-FileHash -LiteralPath $library).Hash.ToLowerInvariant()
+          [ordered]@{commit=$env:GITHUB_SHA; architecture='${{ matrix.arch }}'; librarySha256=$digest; zipBridgeSha256=$env:ZIP_BRIDGE_SHA256} |
+            ConvertTo-Json | Set-Content 'Artifacts/windows-source-library.json'
+          if ($env:ZIP_BRIDGE_SHA256 -and $digest -cne $env:ZIP_BRIDGE_SHA256) { throw 'Source fixture DLL differs from the verified ZIP.' }
           $probeDirectory = Join-Path $env:RUNNER_TEMP 'coderim-window-capture-probe'
           $probe = Join-Path $probeDirectory 'CodeRim.WindowCapture.dll'
           if (!(Test-Path -LiteralPath $probe)) {
@@ -1664,6 +1658,44 @@ jobs:
           python -B Windows/tests/CodeRim.WindowCapture/test_source_pair.py
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python Windows/tests/CodeRim.WindowCapture/source_pair.py --arch ${{ matrix.arch }} --reference-source .migration-display-oracle --library "$library" --probe "$probe" --output "Artifacts/windows-source-frame-pair.json"
+      - name: Preserve source frame results before installation
+        timeout-minutes: 2
+        if: ${{ always() && (steps.source_frames.outcome == 'success' || steps.source_frames.outcome == 'failure' || steps.source_frames.outcome == 'cancelled') }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: windows-${{ matrix.arch }}-source-frames-${{ github.run_attempt }}
+          path: |
+            Artifacts/windows-source-frame-pair.json
+            Artifacts/windows-source-library.json
+            Artifacts/session-detail-dense/*.png
+            Artifacts/windows-analytics-session-list-end/*.png
+            Artifacts/windows-analytics-dense-timeline/*.png
+            Artifacts/connection-clawrouter/*.png
+            Artifacts/connection-openrouter/*.png
+          if-no-files-found: error
+          retention-days: 3
+      - name: Exercise MSI installation, rollback, repair and removal
+        id: msi_lifecycle
+        if: ${{ !cancelled() && steps.package_measurements.outcome == 'success' }}
+        run: |
+          dotnet build Windows/tests/CodeRim.ProcessFixture --configuration Release
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $setup = Get-Item 'Artifacts/CodeRim-Windows-*-${{ matrix.arch }}-Setup.msi'
+          $captureProbe = Join-Path $env:RUNNER_TEMP 'coderim-window-capture-probe'
+          $probe = Join-Path $captureProbe 'CodeRim.WindowCapture.dll'
+          if ('${{ steps.source_frames.outcome }}' -ne 'success' -or !(Test-Path -LiteralPath $probe)) {
+            dotnet build Windows/tests/CodeRim.WindowCapture -c Release -o $captureProbe
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          ./Windows/Scripts/test-installer.ps1 -Architecture ${{ matrix.arch }} -Installer $setup.FullName -VerifyRustAccounting -VerifyLatestPublicUpgrade -WindowCaptureProbe $probe
+      - name: Install, activate and remove the Store candidate
+        if: ${{ !cancelled() && steps.msi_lifecycle.outcome == 'success' }}
+        shell: powershell
+        run: |
+          $package = Get-Item 'Artifacts/CodeRim-Windows-*-${{ matrix.arch }}.msix'
+          ./Windows/Scripts/test-msix.ps1 -Package $package.FullName -Architecture ${{ matrix.arch }} -OwnedAccounts
+          $outcome = Get-Content Artifacts/msix-${{ matrix.arch }}/msix-checks.json -Raw | ConvertFrom-Json
+          if ($outcome -notcontains 'packaged-native-ui-smoke') { throw 'The runner did not exercise packaged GUI activation.' }
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
@@ -1674,6 +1706,7 @@ jobs:
             Artifacts/windows-rust-package.json
             Artifacts/windows-cli-host-size.json
             Artifacts/windows-source-frame-pair.json
+            Artifacts/windows-source-library.json
             Artifacts/session-detail-dense/*.png
             Artifacts/windows-analytics-session-list-end/*.png
             Artifacts/windows-analytics-dense-timeline/*.png
