@@ -14,7 +14,7 @@ ROOT = HERE.parents[2]
 RELEASE = "14c332b30fd35cd266b40a4f9384b4b065b63707"
 PREVIOUS = "8eb26fe4b98a04fd03ef14399f304320a3f18b74"
 
-def build(path, label, arch, archive, *, driver=None, previous=PREVIOUS):
+def build(path, label, arch, archive, *, driver=None, previous=PREVIOUS, projections=False):
     path.mkdir()
     def source(name):
         relative = "Sources/CodeRim/" + name + ".swift"
@@ -37,6 +37,9 @@ def build(path, label, arch, archive, *, driver=None, previous=PREVIOUS):
         extra = ["-D", "CODERIM_RUST_ACCOUNTING", "-I", ROOT / "Rust/bridge/include", archive]
     if label == "rust":
         extra += ["-D", "CODERIM_TEST_TOOL_HISTORY"]
+    if projections:
+        host.append(HERE / "projections.swift")
+        extra.extend(["-D", "CODERIM_TEST_TAIL_PROJECTIONS"])
     exe = path / "reader"
     subprocess.run(["swiftc", "-swift-version", "6", "-O", "-whole-module-optimization", "-target", arch+"-apple-macos14.0",
                     "-warnings-as-errors", *host, driver or HERE / "main.swift", *extra, "-o", exe], check=True)
@@ -119,6 +122,39 @@ def fixtures(root):
     (root/"sparse").write_bytes((noise*450+tools+b"\n")*50+terminal+b"\n")
     (root/"dense").write_bytes((tools+b"\n"+queue(-85)+b"\n")*350+terminal+b"\n")
 
+def compare_activity(root, bins, arch, benchmark_output=None):
+    inputs=root/"fixtures"
+    inputs.mkdir()
+    fixtures(inputs)
+    def execute(label,*commands):
+        with tempfile.TemporaryDirectory(dir=root) as profile:
+            return subprocess.check_output([bins[label],profile,inputs,*commands])
+    states={label:json.loads(execute(label,"compare")) for label in bins}
+    expected=states["release"]
+    for label,out in states.items():
+        assert len(out)==len(expected)
+        for i,(actual,want) in enumerate(zip(out,expected)):
+            if actual!=want:
+                raise ValueError(f"{label}, step {i}: {actual} != {want}")
+    assert expected[3]["tools"] and expected[4]["followUps"]==2 and expected[6]["turn"]=="finished"
+    print(f"{arch}: {len(expected)} file-backed Claude activity states matched for {', '.join(bins)}")
+    if benchmark_output:
+        observations={}
+        for key,kind,rounds in [("quiet","cold",10),("sparse","cold",6),("dense","cold",3),("quiet","cached",2000)]:
+            samples={k:[] for k in ("release","previous","rust")}
+            checksum=None
+            for i in range(5):
+                order=list(samples)
+                order=order[i%3:]+order[:i%3]
+                for k in order:
+                    value,ns=map(int,execute(k,"measure",key,str(rounds),kind).split())
+                    assert checksum is None or checksum==value
+                    checksum=value
+                    samples[k].append(ns)
+            observations[f"{key}-{kind}"]=dict(medianNs={k:statistics.median(v) for k,v in samples.items()},samplesNs=samples,checksum=checksum)
+        benchmark_output.write_text(json.dumps(observations,indent=2)+"\n")
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive",type=Path,required=True)
@@ -128,38 +164,9 @@ def main():
     args=parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="coderim-claude-activity-") as tmp:
         root=Path(tmp)
-        inputs=root/"fixtures"
-        inputs.mkdir()
-        fixtures(inputs)
         labels=["release","swift","rust"]+(["previous"] if args.benchmark_output else [])
         bins={label:build(root/label,label,args.arch,args.archive.resolve(strict=True),previous=args.previous) for label in labels}
-        def execute(label,*commands):
-            with tempfile.TemporaryDirectory(dir=root) as profile:
-                return subprocess.check_output([bins[label],profile,inputs,*commands])
-        states={label:json.loads(execute(label,"compare")) for label in labels}
-        expected=states["release"]
-        for label,out in states.items():
-            assert len(out)==len(expected)
-            for i,(actual,want) in enumerate(zip(out,expected)):
-                if actual!=want:
-                    raise ValueError(f"{label}, step {i}: {actual} != {want}")
-        assert expected[3]["tools"] and expected[4]["followUps"]==2 and expected[6]["turn"]=="finished"
-        print(f"{args.arch}: {len(expected)} file-backed Claude activity states matched for {', '.join(labels)}")
-        if args.benchmark_output:
-            observations={}
-            for key,kind,rounds in [("quiet","cold",10),("sparse","cold",6),("dense","cold",3),("quiet","cached",2000)]:
-                samples={k:[] for k in ("release","previous","rust")}
-                checksum=None
-                for i in range(5):
-                    order=list(samples)
-                    order=order[i%3:]+order[:i%3]
-                    for k in order:
-                        value,ns=map(int,execute(k,"measure",key,str(rounds),kind).split())
-                        assert checksum is None or checksum==value
-                        checksum=value
-                        samples[k].append(ns)
-                observations[f"{key}-{kind}"]=dict(medianNs={k:statistics.median(v) for k,v in samples.items()},samplesNs=samples,checksum=checksum)
-            args.benchmark_output.write_text(json.dumps(observations,indent=2)+"\n")
+        compare_activity(root, bins, args.arch, args.benchmark_output)
 
 if __name__=="__main__":
     main()

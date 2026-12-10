@@ -8,20 +8,22 @@ struct Output: Encodable {
     let fast: Bool?
     let queue: [UInt64]
 }
-let inputs = try JSONDecoder().decode([Input].self, from: FileHandle.standardInput.readDataToEndOfFile())
-var rows = [Output]()
-for input in inputs {
-    let bytes = Data(base64Encoded: input.base64)!
-    let padded = Data(repeating: 91, count: input.offset) + bytes + Data([0, 10, 34])
-    let tail = padded[input.offset..<(input.offset + bytes.count)]
-    let event = ClaudeTranscript.event(inTail: tail)
-    let details = ClaudeTranscript.details(inTail: tail)
-    let queued = ClaudeTranscript.queuedInstructions(inTail: tail)
-    rows.append(Output(turn: event.map { $0.turn == .finished ? "finished" : "in-flight" },
-                       stamp: event?.timestamp?.timeIntervalSinceReferenceDate.bitPattern,
-                       model: details?.model, fast: details?.fast,
-                       queue: queued.map { $0.timeIntervalSinceReferenceDate.bitPattern }))
+func writeProjections() throws {
+    let inputs = try JSONDecoder().decode([Input].self, from: FileHandle.standardInput.readDataToEndOfFile())
+    var rows = [Output]()
+    for input in inputs {
+        let bytes = Data(base64Encoded: input.base64)!
+        let padded = Data(repeating: 91, count: input.offset) + bytes + Data([0, 10, 34])
+        let tail = padded[input.offset..<(input.offset + bytes.count)]
+        let event = ClaudeTranscript.event(inTail: tail)
+        let details = ClaudeTranscript.details(inTail: tail)
+        let queued = ClaudeTranscript.queuedInstructions(inTail: tail)
+        rows.append(Output(turn: event.map { $0.turn == .finished ? "finished" : "in-flight" },
+                           stamp: event?.timestamp?.timeIntervalSinceReferenceDate.bitPattern,
+                           model: details?.model, fast: details?.fast,
+                           queue: queued.map { $0.timeIntervalSinceReferenceDate.bitPattern }))
+    }
+    let encoder = JSONEncoder()
+    encoder.outputFormatting = [.sortedKeys]
+    FileHandle.standardOutput.write(try encoder.encode(rows))
 }
-let encoder = JSONEncoder()
-encoder.outputFormatting = [.sortedKeys]
-FileHandle.standardOutput.write(try encoder.encode(rows))

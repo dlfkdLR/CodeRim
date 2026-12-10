@@ -34,6 +34,13 @@ func state(_ value: ObservedActivity?) -> [String: Any] {
     ]
 }
 
+#if CODERIM_TEST_TAIL_PROJECTIONS
+if CommandLine.arguments.dropFirst().elementsEqual(["--projections"]) {
+    try writeProjections()
+    exit(0)
+}
+#endif
+
 let args = CommandLine.arguments
 let scratch = URL(fileURLWithPath: args[1])
 let fixtures = URL(fileURLWithPath: args[2])

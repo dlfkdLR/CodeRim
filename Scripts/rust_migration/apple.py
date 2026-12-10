@@ -257,7 +257,7 @@ def compare_storage(work, archive, parallel=False):
         "source-discovery", "session-watcher", "sqlite-event-import", "sqlite-checkpoint",
         "sqlite-session-counter", "statistics-bounds", "snapshot-quality", "sqlite-legacy-ids",
         "sqlite-schema-runtime", "sqlite-history-maintenance", "source-fingerprint", "import-selection",
-        "claude-tail-activity", "claude-monitor-poll", "session-completion", "usage-refresh",
+        "claude-monitor-poll", "session-completion", "usage-refresh",
     )
 
     def compare(suite):
@@ -283,7 +283,7 @@ def compare_storage(work, archive, parallel=False):
     subprocess.run(["python3", Path(__file__).parent / "cli-link-install/check.py",
                     "--archive", archive, "--arch", platform.machine()], env=environment, check=True)
     subprocess.run(["python3", Path(__file__).parent / "claude-tail-activity/compare-projections.py",
-                    "--archive", archive, "--arch", platform.machine()], env=environment, check=True)
+                    "--archive", archive, "--arch", platform.machine(), "--include-activity"], env=environment, check=True)
     subprocess.run(["python3", Path(__file__).parent / "companion-providers/check.py", "--archive", archive], env=environment, check=True)
 
 

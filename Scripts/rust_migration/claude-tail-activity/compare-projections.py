@@ -8,7 +8,7 @@ from pathlib import Path
 import random
 import subprocess
 import tempfile
-from check import build, HERE
+from check import build, compare_activity, HERE
 
 
 def inputs():
@@ -50,17 +50,26 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive",required=True,type=Path)
     parser.add_argument("--arch",required=True,choices=["arm64","x86_64"])
+    parser.add_argument("--include-activity", action="store_true", help="Also compare the file-backed readers using the same builds")
     args=parser.parse_args()
-    cases=inputs()
-    wire=json.dumps(cases).encode()
     with tempfile.TemporaryDirectory() as name:
-        temp=Path(name)
-        driver=temp/"main.swift"
-        driver.write_bytes((HERE/"projections.swift").read_bytes())
-        previous=None
-        for side in ["release","swift","rust"]:
-            exe=build(temp/side,side,args.arch,args.archive.resolve(strict=True),driver=driver)
-            rows=subprocess.check_output([exe], input=wire)
+        temp = Path(name)
+        driver = None
+        if not args.include_activity:
+            driver = temp / "main.swift"
+            # Keep the standalone comparison in a single Swift driver source.
+            driver.write_bytes((HERE / "projections.swift").read_bytes() + b"\ntry writeProjections()\n")
+        archive = args.archive.resolve(strict=True)
+        bins = {side: build(temp / side, side, args.arch, archive, driver=driver, projections=args.include_activity)
+                for side in ("release", "swift", "rust")}
+        if args.include_activity:
+            with tempfile.TemporaryDirectory(dir=temp) as scratch:
+                compare_activity(Path(scratch), bins, args.arch)
+        cases = inputs()
+        wire = json.dumps(cases).encode()
+        previous = None
+        for side, exe in bins.items():
+            rows = subprocess.check_output([exe, "--projections"], input=wire)
             if previous is not None and previous!=rows:
                 diff=next((i,a,b) for i,(a,b) in enumerate(zip(json.loads(previous),json.loads(rows),strict=True)) if a!=b)
                 raise ValueError(f"{side} differs in case {diff[0]}: {diff[1:]} fixture={cases[diff[0]]}")
