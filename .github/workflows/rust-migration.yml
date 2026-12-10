@@ -525,9 +525,10 @@ jobs:
             test "$(git rev-parse --verify "${revision}^{commit}")" = "$revision"
           done
           test "$(git rev-parse 'refs/tags/v2.1.41^{commit}')" = 14c332b30fd35cd266b40a4f9384b4b065b63707
-      - name: Identify the Intel usage dependency cache
+      # Both Intel suites build the same bridge. Only the usage job populates this cache.
+      - name: Identify the Intel dependency cache
         id: intel_deps
-        if: matrix.arch == 'x86_64' && matrix.suite == 'usage'
+        if: matrix.arch == 'x86_64'
         continue-on-error: true
         shell: bash
         env:
@@ -600,7 +601,7 @@ jobs:
           python3 Tests/Scripts/companion_cli_tests.py Rust/target/release/CodeRimCLI
       - name: Prepare Intel dependencies for the next run
         id: intel_save
-        if: steps.intel_restore.outcome == 'success' && steps.intel_restore.outputs.cache-hit != 'true'
+        if: matrix.suite == 'usage' && steps.intel_restore.outcome == 'success' && steps.intel_restore.outputs.cache-hit != 'true'
         continue-on-error: true
         shell: bash
         run: |
