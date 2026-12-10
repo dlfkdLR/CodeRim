@@ -46,6 +46,43 @@ private actor FlakyRelay: MobileRelayServing {
 
 @MainActor
 final class MobileLifecycleTests: XCTestCase {
+    #if DEBUG
+    func testSettingsFixtureRejectsAnOlderSnapshotAfterSavingProviders() async throws {
+        let relay = DebugSettingsRelay(empty: false, noServices: false)
+        func snapshot() async throws -> MobileSnapshotResponse {
+            try await relay.get("/v1/snapshot", token: "fixture")
+        }
+        func save(_ ids: [String]) async throws {
+            let response: MobileOK = try await relay.send("PUT", "/v1/preferences", token: "fixture",
+                                                          body: MobilePreferences(providerIDs: ids))
+            XCTAssertTrue(response.ok)
+        }
+
+        let original = try await snapshot()
+        try await save(["claude"])
+        let saved = try await snapshot()
+        XCTAssertEqual(saved.preferences.providerIDs, ["claude"])
+        XCTAssertGreaterThan(try XCTUnwrap(saved.state.viewRevision), try XCTUnwrap(original.state.viewRevision))
+        XCTAssertFalse(original.state.supersedes(saved.state))
+
+        let staleChoice = MobileNavigation(axis: "device-select", direction: 1,
+                                           expectedRevision: original.state.viewRevision, deviceID: "pc")
+        let unchanged: MobileSnapshotResponse = try await relay.send("POST", "/v1/view", token: "fixture", body: staleChoice)
+        XCTAssertEqual(unchanged.state.focus?.deviceID, original.state.focus?.deviceID)
+        try await save(["claude"])
+        let repeated = try await snapshot()
+        XCTAssertGreaterThan(try XCTUnwrap(repeated.state.viewRevision), try XCTUnwrap(saved.state.viewRevision))
+        do {
+            try await save(["claude", "claude"])
+            XCTFail("The relay should reject duplicate provider IDs")
+        } catch MobileRelayError.rejected(400) {}
+        let afterFailure = try await snapshot()
+        XCTAssertEqual(afterFailure.preferences.providerIDs, ["claude"])
+        XCTAssertEqual(afterFailure.state.viewRevision, repeated.state.viewRevision)
+    }
+    #endif
+
+
     func testActivityFollowsAPositiveTotalAcrossIntegerBounds() {
         let cases: [(Int, Int, Bool)] = [
             (0, 0, false), (1, 0, true), (0, 1, true),

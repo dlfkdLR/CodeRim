@@ -97,7 +97,7 @@ private actor DebugSettingsCredentials: MobileCredentialStoring {
     func delete() {}
     func delete(matching expected: MobileCredential) {}
 }
-private actor DebugSettingsRelay: MobileRelayServing {
+actor DebugSettingsRelay: MobileRelayServing {
     nonisolated let endpoint = URL(string: "https://relay.example.com")!
     let empty: Bool
     let noServices: Bool
@@ -162,7 +162,15 @@ private actor DebugSettingsRelay: MobileRelayServing {
             return try get("/v1/snapshot", token: token ?? "")
         }
         if path == "/v1/preferences" {
-            preferences = try JSONDecoder().decode(MobilePreferences.self, from: JSONEncoder().encode(body))
+            guard method == "PUT" else { throw MobileRelayError.rejected(404) }
+            let data = try JSONEncoder().encode(body)
+            guard let next = try? JSONDecoder().decode(MobilePreferences.self, from: data),
+                  next.providerIDs.count <= 100,
+                  next.providerIDs.allSatisfy({ $0.wholeMatch(of: #/[a-z0-9-]{1,48}/#) != nil }),
+                  Set(next.providerIDs).count == next.providerIDs.count else { throw MobileRelayError.rejected(400) }
+            preferences = next
+            // Saving the filter invalidates earlier snapshots and navigation requests.
+            revision += 1
             return try JSONDecoder().decode(Response.self, from: Data(#"{"ok":true}"#.utf8))
         }
         throw MobileRelayError.rejected(503)
