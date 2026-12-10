@@ -52,7 +52,11 @@ def check_cached_products(manifest, revision, fresh):
                     raise ValueError(f"Link outside cached iPhone bundle: {path.name}")
                 value = {"link": str(path.readlink())}
             elif path.is_file():
-                value = {"sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                digest = hashlib.sha256()
+                with path.open("rb") as product:
+                    while chunk := product.read(256 * 1024):
+                        digest.update(chunk)
+                value = {"sha256": digest.hexdigest(),
                          "execute": path.stat().st_mode & 0o111}
             else:
                 continue
