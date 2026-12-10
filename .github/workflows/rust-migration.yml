@@ -316,7 +316,8 @@ jobs:
           export IPHONE_CACHE_INPUT_HASH="${{ hashFiles('Rust/Cargo.lock', 'Rust/Cargo.toml', 'Rust/**/Cargo.toml', '**/.cargo/config*', '**/rust-toolchain*', 'Scripts/ci_workflow_recipe.rb', 'Scripts/rust_migration/iphone_build_fingerprint.sh', 'Scripts/rust_migration/prepare_iphone_simulator.sh') }}"
           exec bash Scripts/rust_migration/iphone_build_fingerprint.sh
       - name: Restore compiled iPhone simulator dependencies
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: simulator_deps
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           key: iphone-simulator-rust-v1-${{ steps.simulator-rust.outputs.fingerprint }}-${{ steps.simulator-rust.outputs.inputs }}
           path: |
@@ -346,6 +347,17 @@ jobs:
           while IFS= read -r name; do local_packages+=(--package "$name"); done <<< "$local_names"
           cargo clean --manifest-path Rust/Cargo.toml --release --target aarch64-apple-ios-sim \
             --target x86_64-apple-ios "${local_packages[@]}"
+      # Keep external crates from a successful build even if a later simulator test fails.
+      - name: Save compiled iPhone simulator dependencies
+        if: steps.simulator_deps.outputs.cache-hit != 'true' && steps.simulator_deps.outputs.cache-primary-key != ''
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.simulator_deps.outputs.cache-primary-key }}
+          path: |
+            ${{ runner.temp }}/mobile-rust/release
+            ${{ runner.temp }}/mobile-rust/aarch64-apple-ios-sim/release
+            ${{ runner.temp }}/mobile-rust/x86_64-apple-ios/release
       - name: Verify iPhone wire, lifecycle and dashboard compatibility
         shell: bash
         env:
