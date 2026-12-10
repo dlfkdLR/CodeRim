@@ -1,0 +1,191 @@
+{
+  "revision": "c90140dab43aa157a4067b235f19e7d4f1d3c028",
+  "published": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "decision": "Keep the shared immutable Rust contour data and its projection into a native SwiftUI Path. Keep the existing Mac path cache and the older iOS archive fallback.",
+  "implementations": {
+    "production": "Rust fills one Swift CGPoint array per contour. SwiftUI adds the contour and closes it.",
+    "pointByPointSwift": "Swift borrows each immutable contour from Rust and adds its projected points individually to a SwiftUI Path.",
+    "cgTransformed": "Core Graphics reads each immutable contour with an affine transform and creates a CGMutablePath.",
+    "cgProjected": "Rust fills temporary CGPoint storage. Core Graphics appends those projected coordinates to a CGMutablePath.",
+    "cgForcedFloat32": "Diagnostic C loop narrows each projected coordinate to Float32 before adding it to the native CGMutablePath."
+  },
+  "method": {
+    "desktop": "13 glyphs at six rectangles with two traversals (156 geometry observations), plus 312 native SwiftUI offscreen pixel observations. Tests use the published v2.1.41 glyph sources and independently compiled production and trial paths.",
+    "islandShape": "Two production Live Activity glyphs at 43 rectangles and three display scales (258 geometry and raster pairings per architecture, 86 distinct paths). The iPhone source also typechecked against the arm64 iOS Simulator SDK. Rendering here used the Mac Core Graphics runtime.",
+    "cpu": "Four fresh-process pairs per architecture with counterbalanced order. Durations are median process CPU nanoseconds per operation, including the renderer and image conversion/hash in the live workloads. Fixed and changing sizes exercise the actual desktop path cache. The phoneResize workload constructs the actual IslandGlyph path and queries its bounds.",
+    "hosts": "Apple Silicon Mac on arm64 and the same Mac under x86_64 Rosetta. No physical iPhone, Intel Mac benchmark, package, energy or installed-app memory measurement in this glyph experiment."
+  },
+  "precision": "The ordinary unit-rectangle SwiftUI path returned a binary32-rounded first Claude point where both direct Core Graphics paths preserved the original double. At 3x one OpenAI raster pixel changed by one channel unit in green, blue and alpha. Forcing binary32 restored that comparison. At the large-origin Mac rectangle (1000000, -100000, -2.3, -9), it still changed 24 geometry observations. SwiftUI retains ownership of the coordinate representation.",
+  "hosts": {
+    "arm64": {
+      "comparisons": {
+        "desktop": {
+          "observations": 468,
+          "productionAndPointByPointMatchPublished": 468,
+          "cgTransformed": {
+            "shapeDifferent": 96,
+            "pixelDifferent": 18
+          },
+          "cgProjected": {
+            "shapeDifferent": 96,
+            "pixelDifferent": 18
+          },
+          "cgForcedFloat32": {
+            "pixel": 0,
+            "shape": 24
+          },
+          "publishedStreamSha256": "ce3393ef90dfaa5d67a7916240c8e1341d4d1acc91b5838a51fa69bb8030bbad"
+        },
+        "islandShape": {
+          "observations": 258,
+          "productionAndPointByPointMatchPublished": 258,
+          "cgTransformed": {
+            "geometryDifferent": 258,
+            "pixelsDifferent": 11
+          },
+          "cgProjected": {
+            "geometryDifferent": 258,
+            "pixelsDifferent": 11
+          },
+          "cgForcedFloat32": {
+            "geometry": 0,
+            "pixels": 0
+          },
+          "publishedStreamSha256": "f7676b75a2ce344a1c0ea7123c53636f33a371bef0c3385c9249dd7336310ce4"
+        }
+      },
+      "cpuNsPerOperation": {
+        "phoneResize": {
+          "production": 10666.47,
+          "pointByPointSwift": 13466.16,
+          "pairsWithHigherPointByPointCPU": 4,
+          "operationsPerProcess": 16000
+        },
+        "onlyFixed": {
+          "production": 68.45,
+          "pointByPointSwift": 68.26,
+          "pairsWithHigherPointByPointCPU": 1,
+          "operationsPerProcess": 600000
+        },
+        "onlyCatalog": {
+          "production": 75.7,
+          "pointByPointSwift": 70.37,
+          "pairsWithHigherPointByPointCPU": 2,
+          "operationsPerProcess": 600000
+        },
+        "onlyMixed": {
+          "production": 360.52,
+          "pointByPointSwift": 534.83,
+          "pairsWithHigherPointByPointCPU": 4,
+          "operationsPerProcess": 120000
+        },
+        "onlyResize": {
+          "production": 5117.16,
+          "pointByPointSwift": 8483.75,
+          "pairsWithHigherPointByPointCPU": 4,
+          "operationsPerProcess": 16000
+        },
+        "liveFixed": {
+          "production": 591946.88,
+          "pointByPointSwift": 756642.71,
+          "pairsWithHigherPointByPointCPU": 2,
+          "operationsPerProcess": 480
+        },
+        "liveResize": {
+          "production": 723008.33,
+          "pointByPointSwift": 833407.29,
+          "pairsWithHigherPointByPointCPU": 4,
+          "operationsPerProcess": 480
+        }
+      }
+    },
+    "x86_64": {
+      "comparisons": {
+        "desktop": {
+          "observations": 468,
+          "productionAndPointByPointMatchPublished": 468,
+          "cgTransformed": {
+            "shapeDifferent": 96,
+            "pixelDifferent": 18
+          },
+          "cgProjected": {
+            "shapeDifferent": 96,
+            "pixelDifferent": 18
+          },
+          "cgForcedFloat32": {
+            "pixel": 0,
+            "shape": 24
+          },
+          "publishedStreamSha256": "55ed0b4559f78ac7586cf53ce9a7a30c8a99e714f2f487e00b1d4db67106e8ca"
+        },
+        "islandShape": {
+          "observations": 258,
+          "productionAndPointByPointMatchPublished": 258,
+          "cgTransformed": {
+            "geometryDifferent": 258,
+            "pixelsDifferent": 11
+          },
+          "cgProjected": {
+            "geometryDifferent": 258,
+            "pixelsDifferent": 11
+          },
+          "cgForcedFloat32": {
+            "geometry": 0,
+            "pixels": 0
+          },
+          "publishedStreamSha256": "3d748ac1098eb0c62da274ac2c0f5963ee85ff0cc9609adf06d663d3cad9af5d"
+        }
+      },
+      "cpuNsPerOperation": {
+        "phoneResize": {
+          "production": 18429.69,
+          "pointByPointSwift": 30194.5,
+          "pairsWithHigherPointByPointCPU": 4,
+          "operationsPerProcess": 16000
+        },
+        "onlyFixed": {
+          "production": 163.15,
+          "pointByPointSwift": 155.85,
+          "pairsWithHigherPointByPointCPU": 2,
+          "operationsPerProcess": 600000
+        },
+        "onlyCatalog": {
+          "production": 187.38,
+          "pointByPointSwift": 174.73,
+          "pairsWithHigherPointByPointCPU": 1,
+          "operationsPerProcess": 600000
+        },
+        "onlyMixed": {
+          "production": 623.63,
+          "pointByPointSwift": 1086.05,
+          "pairsWithHigherPointByPointCPU": 4,
+          "operationsPerProcess": 120000
+        },
+        "onlyResize": {
+          "production": 8310.12,
+          "pointByPointSwift": 16213.56,
+          "pairsWithHigherPointByPointCPU": 4,
+          "operationsPerProcess": 16000
+        },
+        "liveFixed": {
+          "production": 1515756.25,
+          "pointByPointSwift": 1425405.21,
+          "pairsWithHigherPointByPointCPU": 2,
+          "operationsPerProcess": 480
+        },
+        "liveResize": {
+          "production": 1619388.54,
+          "pointByPointSwift": 1761822.92,
+          "pairsWithHigherPointByPointCPU": 3,
+          "operationsPerProcess": 480
+        }
+      }
+    }
+  },
+  "formalGate": "INCONCLUSIVE",
+  "independentReviewSha256": {
+    "direct": "55783e46d3ffa1fd82aff9dbf1208ca40337885bc3de180875bebb1106286c73",
+    "native": "e64ab2062ac0ea4cda4c3c2d38342de19a807a86c98145a31e9621d949dcdab2",
+    "rounded": "9ddb6f89012cd60c3be53dd50705a2251ed330a3e19b99029bf2b1770f848f88"
+  }
+}
