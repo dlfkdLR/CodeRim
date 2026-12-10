@@ -5,7 +5,7 @@ import ctypes
 from concurrent.futures import ThreadPoolExecutor
 import errno
 import hashlib
-import json
+import importlib.util
 import os
 import platform
 import shutil
@@ -16,7 +16,6 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 RUST = ROOT / "Rust"
-CORE = ROOT / "Sources/CodeRimUsageCore"
 TARGET = Path(os.environ.get("CARGO_TARGET_DIR", RUST / "target")).resolve()
 ARCHIVE = "libcoderim_accounting_bridge.a"
 
@@ -157,142 +156,20 @@ def swift_bridge_flags(command, scratch):
     return [*flags, "-Xlinker", str(archive)]
 
 
-def compare_usage_fixtures(work, archive, parallel=False):
-    files = ["TokenUsage", "UsageSnapshot", "CodexTokenObservation", "UsageNormalizer", "RustUsageNormalizer",
-             "UsageEvent", "CodexJSONLParser", "RustCodexTokenParser"]
-    # Each fixture links a fresh module. Compile its sources together once.
-    command = ["swiftc", "-target", f"{platform.machine()}-apple-macosx14.0", "-swift-version", "6",
-               "-whole-module-optimization",
-               "-O", "-warnings-as-errors", "-Xlinker", "-fatal_warnings", "-package-name", "CodeRim",
-               *[str(CORE / (name + ".swift")) for name in files]]
-    fixtures = ROOT / "Tests/Fixtures"
-    suites = (("swift-contract", "usage-normalization-v1.json"),
-              ("parser-contract", "codex-token-parser-v1.json"))
-
-    def compare(case):
-        suite, filename = case
-        driver = Path(__file__).parent / suite / "main.swift"
-        outputs = []
-        for name, extra in [("swift", []), ("rust", ["-D", "CODERIM_RUST_ACCOUNTING",
-                                                    "-I", str(RUST / "bridge/include"), str(archive)])]:
-            binary = work / f"{suite}-{name}"
-            subprocess.run([*command, str(driver), *extra, "-o", str(binary)], check=True)
-            outputs.append(subprocess.check_output([str(binary), str(fixtures / filename)]))
-            binary.unlink()
-        if outputs[0] != outputs[1]:
-            raise SystemExit(f"{suite}: mismatch between Swift and Rust.")
-        print(f"{suite}: {len(json.loads(outputs[0]))} records matched including timestamp bits.")
-
-    run_fixtures(suites, compare, suites if parallel else ())
-
-
-def run_fixtures(suites, compare, parallel_suites):
-    if parallel_suites:
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            for _ in pool.map(compare, parallel_suites):
-                pass
-    for suite in suites:
-        if suite not in parallel_suites:
-            compare(suite)
-
-
-def compare_usage(work, archive, parallel=False):
-    compare_usage_fixtures(work, archive, parallel)
-    suites = (
-        "pricing-contract", "cost-display", "claude-parser-contract", "analytics-chart-contract",
-        "settings-session-rank", "notch-card-contract", "opencode-activity-contract",
-        "line-breaks-contract", "activity-distribution", "quota-window", "transcript-contract",
-        "threshold-contract", "analytics-calendar", "window-placement", "notch-cursor", "turn-activity",
-        "log-timestamp", "provider-order", "provider-refresh-order", "copilot-quota", "ollama-quota",
-        "ollama-local", "app-server-response", "glyph-render", "activity-fields", "notch-viewport",
-        "desktop-mobile-order", "companion-export",
-    )
-
-    def compare(suite):
-        subprocess.run(["python3", Path(__file__).parent / suite / "check.py",
-                        "--archive", archive], check=True)
-
-    independent = ()
-    if parallel:
-        # These fixture drivers use private temporary directories and do not share
-        # a window, preferences, or a timed performance comparison. All new
-        # drivers remain serial until their process and filesystem use is checked.
-        independent = (
-            "notch-viewport", "pricing-contract", "cost-display", "claude-parser-contract", "line-breaks-contract",
-            "quota-window", "threshold-contract", "analytics-calendar", "log-timestamp",
-            "copilot-quota", "ollama-quota", "activity-fields", "provider-order", "provider-refresh-order",
-            "analytics-chart-contract", "settings-session-rank", "activity-distribution", "app-server-response",
-            "opencode-activity-contract", "transcript-contract", "turn-activity", "ollama-local", "desktop-mobile-order",
-        )
-    run_fixtures(suites, compare, independent)
-
-    compare_widgets(work, parallel)
-
-
-def compare_widgets(work, parallel):
-    archive = build_library(package="coderim-widget")
-    release = "14c332b30fd35cd266b40a4f9384b4b065b63707"
-    source = work / "published-widget"
-    shared = Path("Sources/CodeRimShared")
-    (source / shared).mkdir(parents=True)
-    for name in ("CompanionSnapshot.swift", "CompanionSnapshotFile.swift"):
-        path = shared / name
-        (source / path).write_bytes(subprocess.check_output(["git", "show", f"{release}:{path}"], cwd=ROOT))
-
-    def compare(suite):
-        subprocess.run(["python3", Path(__file__).parent / suite / "check.py", "--archive", archive,
-                        "--reference-source", source], check=True)
-
-    suites = ("widget-contract", "widget-history")
-    run_fixtures(suites, compare, suites if parallel else ())
-
-
-def compare_storage(work, archive, parallel=False):
-    module_cache = work / "storage-modules"
-    module_cache.mkdir(mode=0o700)
-    environment = {**os.environ, "CODERIM_STORAGE_MODULE_CACHE": str(module_cache)}
-    suites = (
-        "storage-identity-contract", "macos-session-groups", "macos-thread-catalog",
-        "analytics-db-contract", "notch-family-totals", "sqlite-import-policy", "analytics-catalog-join",
-        "source-discovery", "session-watcher", "sqlite-event-import", "sqlite-checkpoint",
-        "sqlite-session-counter", "statistics-bounds", "snapshot-quality", "sqlite-legacy-ids",
-        "sqlite-schema-runtime", "sqlite-history-maintenance", "source-fingerprint", "import-selection",
-        "claude-monitor-poll", "session-completion", "usage-refresh",
-    )
-
-    def compare(suite):
-        subprocess.run(["python3", Path(__file__).parent / suite / "check.py",
-                        "--archive", archive], env=environment, check=True)
-
-    # These drivers compare deterministic output in private directories. Their
-    # optional timing modes are disabled here. Lock, watcher and deadline checks
-    # run after the workers finish.
-    independent = (
-        # Start the three-version snapshot comparison alongside the legacy schema
-        # driver. Only the former builds the shared usage module on a cold run.
-        "snapshot-quality", "sqlite-legacy-ids", "storage-identity-contract", "macos-session-groups",
-        "import-selection", "session-completion", "source-fingerprint", "analytics-catalog-join",
-        "sqlite-checkpoint", "statistics-bounds",
-    ) if parallel else ()
-    run_fixtures(suites, compare, independent)
-
-    subprocess.run(["python3", Path(__file__).parent / "source-read-snapshot/check.py",
-                    "--archive", archive, "--arch", platform.machine()], env=environment, check=True)
-    subprocess.run(["python3", Path(__file__).parent / "usage-snapshot-read/check.py",
-                    "--archive", archive, "--arch", platform.machine()], env=environment, check=True)
-    subprocess.run(["python3", Path(__file__).parent / "cli-link-install/check.py",
-                    "--archive", archive, "--arch", platform.machine()], env=environment, check=True)
-    subprocess.run(["python3", Path(__file__).parent / "claude-tail-activity/compare-projections.py",
-                    "--archive", archive, "--arch", platform.machine(), "--include-activity"], env=environment, check=True)
-    subprocess.run(["python3", Path(__file__).parent / "companion-providers/check.py", "--archive", archive], env=environment, check=True)
-
-
 def compare_hosts(work, suite="all", parallel_usage=False, parallel_storage=False):
+    # Isolated Python omits the script directory from sys.path. Load the sibling
+    # by its path so file and package invocations use the same checkout.
+    path = Path(__file__).resolve().with_name("apple_fixtures.py")
+    spec = importlib.util.spec_from_file_location("apple_fixtures", path)
+    apple_fixtures = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(apple_fixtures)
+
     archive = build_library()
     if suite in ("all", "usage"):
-        compare_usage(work, archive, parallel_usage)
+        apple_fixtures.compare_usage(work, archive, parallel_usage)
+        apple_fixtures.compare_widgets(work, build_library(package="coderim-widget"), parallel_usage)
     if suite in ("all", "storage"):
-        compare_storage(work, archive, parallel_storage)
+        apple_fixtures.compare_storage(work, archive, parallel_storage)
 
 
 def test_product():

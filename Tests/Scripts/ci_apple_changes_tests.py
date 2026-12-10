@@ -127,6 +127,22 @@ class AppleChangesTests(unittest.TestCase):
         self.commit()
         self.expect((True, False, True))
 
+    def test_mac_parity_orchestration_skips_ordinary_builds_and_preserves_product_inputs(self):
+        for path in ['apple_fixtures.py', 'claude-tail-activity/check.py',
+                     'claude-tail-activity/compare-projections.py', 'claude-tail-activity/main.swift',
+                     'claude-tail-activity/projections.swift']:
+            with self.subTest(path=path):
+                before = self.git('rev-parse', 'HEAD').strip()
+                self.write('Scripts/rust_migration/' + path)
+                self.commit()
+                self.expect(False, [before])
+        self.write('iOS/CodeRimMobile/MobileAppModel.swift')
+        self.commit()
+        self.expect((False, True, False))
+        self.write('Scripts/rust_migration/apple.py')
+        self.commit()
+        self.expect(True)
+
     def test_windows_cli_parity_drivers_skip_ordinary_apple_jobs(self):
         for directory in ['windows-cli', 'windows-standalone', 'windows-cli-host-size']:
             with self.subTest(directory=directory):

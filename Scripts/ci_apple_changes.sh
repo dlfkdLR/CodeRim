@@ -17,6 +17,10 @@ if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
       ''|Windows/*|docs/*|Documentation/*|website/*|MobileRelay/*|*.md|.github/workflows/windows*.yml) ;;
       # The separate migration workflow runs this fixture on both Mac architectures.
       .github/workflows/rust-migration.yml|Scripts/rust_migration/pricing-contract/check.py) ;;
+      # The native parity matrix always runs these Mac comparison drivers on both architectures.
+      Scripts/rust_migration/apple_fixtures.py|Scripts/rust_migration/claude-tail-activity/check.py|\
+      Scripts/rust_migration/claude-tail-activity/compare-projections.py|Scripts/rust_migration/claude-tail-activity/main.swift|\
+      Scripts/rust_migration/claude-tail-activity/projections.swift) ;;
       # These drivers run against Windows CLI binaries in the migration workflow.
       Scripts/rust_migration/windows-cli/check.py|Scripts/rust_migration/windows-standalone/check.py|Scripts/rust_migration/windows-cli-host-size/check.py) ;;
       # Cargo discovers additional targets even when only the Apple packages are selected.
