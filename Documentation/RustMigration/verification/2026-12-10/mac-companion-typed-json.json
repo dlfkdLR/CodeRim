@@ -1,0 +1,241 @@
+{
+  "baselineRevision": "3a42e3a8698b839d539df67dbf8c7e0995da58ed",
+  "publicRelease": {
+    "version": "2.1.41",
+    "revision": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+    "macZipSha256": "4ac0af13250c2517683f3dd423df612db04a496913625cfea4021b19a0d4cf78"
+  },
+  "ownership": {
+    "report": "Serialize the validated Rust records into one UTF-8 output buffer. Structs declare wire-key order and dynamic maps retain sorted keys. Removing the intermediate JSON tree avoids cloning the report and its strings.",
+    "numbers": "Use the bounded Darwin to_chars primitive already shipped for the status helper. Both Rust executables use the same notation threshold and digit conversion. The C ABI accepts a caller-owned buffer.",
+    "keys": "Swift compares canonically equivalent strings. Foundation normalizes the non-ASCII key suffix; Rust preserves all initial U+FEFF characters as key data. Unmarked ASCII keys and marked keys with ASCII suffixes borrow their existing storage."
+  },
+  "localBuilds": {
+    "type": "Ad-hoc signed universal release CLI. Each variant was rebuilt from its own empty Cargo target and matched the binary used in the comparisons. Sizes apply to the companion executable.",
+    "baseline": "cff8a2a92e3fd9420ebef8e329957d1a9ad5e31993bc445e558fa7ebd16b6eef",
+    "typed": "a3dd6d6cda50614eceed187badc649cbf62d0ea204f6742ba4e00f93814067f2",
+    "typedAndKeys": "d93bb7691a50613a6b2fa87a63a827edf7a8bb9eec2571f2a59415e5c369d857",
+    "bytes": [
+      2069744,
+      1942656,
+      1942640
+    ]
+  },
+  "compatibility": {
+    "cli": "267 published/candidate pairs per architecture checked exit code and stdout/stderr bytes on the combined binary.",
+    "floats": "4,126 finite doubles per architecture and format matched the public CLI in compact and pretty JSON, including four formerly different output spellings. An independent set exercised 6,521 rows with 6,517 distinct bit patterns.",
+    "previousFloatDifferences": [
+      {
+        "i": 7,
+        "bits": "4341c37937e07fff",
+        "source": "9999999999999998",
+        "proposal": "9.999999999999998e+15",
+        "public": "9.999999999999998e+15"
+      },
+      {
+        "i": 18,
+        "bits": "4340000000000001",
+        "source": "9007199254740994",
+        "proposal": "9.007199254740994e+15",
+        "public": "9.007199254740994e+15"
+      },
+      {
+        "i": 23,
+        "bits": "3e60000000000000",
+        "source": "2.9802322387695313e-08",
+        "proposal": "2.9802322387695312e-08",
+        "public": "2.9802322387695312e-08"
+      },
+      {
+        "i": 1872,
+        "bits": "43405fdcec785b8b",
+        "source": "9218004184250134",
+        "proposal": "9.218004184250134e+15",
+        "public": "9.218004184250134e+15"
+      }
+    ],
+    "watch": "Before the independent key fix, the typed CLI and previous CLI emitted four matching compact frames in pretty watch mode on each architecture.",
+    "dynamicKeys": "28 fixtures per architecture. Public and candidate agreed on all 56 comparisons. The preceding candidate differed on 24, including collisions between marked and unmarked keys, provider IDs and input validity.",
+    "status": {
+      "products": {
+        "source": "a66d5a567ff8841689706bb195dd9d022b55817d7ca7e15a66a912fdd5c95642",
+        "proposal": "9d5316a5c3fbb6bca3d95a4a3e425951a6813ba75e970503c30e65a6b288b7db"
+      },
+      "arm64": "384 stdin documents and seven argument or output-location scenarios matched the published helper.",
+      "rosetta": "The full 384 plus seven suite matched on a subsequent instrumented run with the original timeout.",
+      "earlierAttempts": "Two Rosetta attempts exceeded the existing timeout on the published reference. Initial runs reusing a build directory are excluded. Independent isolated-build coverage compared 26 architecture/fixture combinations across reference, baseline and candidate."
+    }
+  },
+  "processBenchmark": {
+    "method": "Eight counterbalanced pairs of fresh CLI processes per workload per architecture. wait4 measures user plus system CPU and peak process RSS. Elapsed time includes spawning arch. Each measured exit and stdout/stderr digest matched the public CLI for its fixture. Both revisions are local release builds.",
+    "hosts": {
+      "arm64": "Apple Silicon Mac",
+      "x86_64": "Rosetta on the same Mac"
+    },
+    "fixtures": "The yearly fixture contains 12 providers with 366 days each. Short and escaped reports show mixed deltas.",
+    "medianByWorkload": {
+      "arm64/tiny-compact": {
+        "source": {
+          "cpuMs": 13.822,
+          "elapsedMs": 19.372,
+          "rssBytes": 8650752.0
+        },
+        "proposal": {
+          "cpuMs": 13.856,
+          "elapsedMs": 19.155,
+          "rssBytes": 8683520.0
+        }
+      },
+      "arm64/catalog-compact": {
+        "source": {
+          "cpuMs": 12.183,
+          "elapsedMs": 17.803,
+          "rssBytes": 9011200.0
+        },
+        "proposal": {
+          "cpuMs": 12.103,
+          "elapsedMs": 16.382,
+          "rssBytes": 8871936.0
+        }
+      },
+      "arm64/history-compact": {
+        "source": {
+          "cpuMs": 16.041,
+          "elapsedMs": 21.107,
+          "rssBytes": 9216000.0
+        },
+        "proposal": {
+          "cpuMs": 15.238,
+          "elapsedMs": 19.998,
+          "rssBytes": 8929280.0
+        }
+      },
+      "arm64/year-compact": {
+        "source": {
+          "cpuMs": 40.146,
+          "elapsedMs": 47.112,
+          "rssBytes": 13221888.0
+        },
+        "proposal": {
+          "cpuMs": 33.847,
+          "elapsedMs": 42.837,
+          "rssBytes": 9658368.0
+        }
+      },
+      "arm64/year-pretty": {
+        "source": {
+          "cpuMs": 40.38,
+          "elapsedMs": 50.873,
+          "rssBytes": 13582336.0
+        },
+        "proposal": {
+          "cpuMs": 35.578,
+          "elapsedMs": 45.211,
+          "rssBytes": 10027008.0
+        }
+      },
+      "arm64/escaped-compact": {
+        "source": {
+          "cpuMs": 14.644,
+          "elapsedMs": 20.139,
+          "rssBytes": 8708096.0
+        },
+        "proposal": {
+          "cpuMs": 14.652,
+          "elapsedMs": 20.274,
+          "rssBytes": 8716288.0
+        }
+      },
+      "x86_64/tiny-compact": {
+        "source": {
+          "cpuMs": 44.299,
+          "elapsedMs": 56.023,
+          "rssBytes": 5441536.0
+        },
+        "proposal": {
+          "cpuMs": 42.436,
+          "elapsedMs": 54.396,
+          "rssBytes": 5396480.0
+        }
+      },
+      "x86_64/catalog-compact": {
+        "source": {
+          "cpuMs": 43.832,
+          "elapsedMs": 56.547,
+          "rssBytes": 5607424.0
+        },
+        "proposal": {
+          "cpuMs": 44.438,
+          "elapsedMs": 55.667,
+          "rssBytes": 5466112.0
+        }
+      },
+      "x86_64/history-compact": {
+        "source": {
+          "cpuMs": 48.225,
+          "elapsedMs": 58.011,
+          "rssBytes": 5793792.0
+        },
+        "proposal": {
+          "cpuMs": 46.291,
+          "elapsedMs": 56.903,
+          "rssBytes": 5527552.0
+        }
+      },
+      "x86_64/year-compact": {
+        "source": {
+          "cpuMs": 99.294,
+          "elapsedMs": 117.789,
+          "rssBytes": 10033152.0
+        },
+        "proposal": {
+          "cpuMs": 86.98,
+          "elapsedMs": 101.628,
+          "rssBytes": 6531072.0
+        }
+      },
+      "x86_64/year-pretty": {
+        "source": {
+          "cpuMs": 97.409,
+          "elapsedMs": 113.508,
+          "rssBytes": 10369024.0
+        },
+        "proposal": {
+          "cpuMs": 84.598,
+          "elapsedMs": 97.662,
+          "rssBytes": 6907904.0
+        }
+      },
+      "x86_64/escaped-compact": {
+        "source": {
+          "cpuMs": 45.634,
+          "elapsedMs": 58.951,
+          "rssBytes": 5482496.0
+        },
+        "proposal": {
+          "cpuMs": 46.428,
+          "elapsedMs": 60.415,
+          "rssBytes": 5435392.0
+        }
+      }
+    }
+  },
+  "allocatorExperiment": {
+    "method": "Apple Silicon arm64 only. Instrumented Rust global allocator around serialization of the already loaded yearly report in compact mode. Compares baseline and typed export before the independent key fix. Requested bytes include reallocations.",
+    "yearCompact": {
+      "source": {
+        "allocationsAndReallocations": 94583,
+        "bytesRequestedIncludingReallocations": 7897907,
+        "peakRustHeapAboveStart": 3808170,
+        "stdoutSha256": "7f6159b3103ca469dec97b32cf7d69a4cd9196efbb61eea1da6522ee0c527df2"
+      },
+      "proposal": {
+        "allocationsAndReallocations": 13232,
+        "bytesRequestedIncludingReallocations": 1426316,
+        "peakRustHeapAboveStart": 589856,
+        "stdoutSha256": "7f6159b3103ca469dec97b32cf7d69a4cd9196efbb61eea1da6522ee0c527df2"
+      }
+    }
+  },
+  "limits": "Local command-line measurements cover neither installed desktop UI nor physical Intel, mobile devices, energy counters or complete installer size. The combined process comparison does not isolate the key fix. Hosted checks and the broader migration have separate verification."
+}
