@@ -257,14 +257,17 @@ jobs:
           jq -se --arg id "$case_id()" 'length == 1 and (.[0] | .testIdentifier == $id and .testResult == "Passed")' "$details"
       - name: Compare full iPhone search and selection screenshots
         id: frames
-        if: ${{ !cancelled() && steps.search.outcome == 'success' }}
+        if: ${{ !cancelled() && (steps.search.outcome == 'success' || steps.search.outcome == 'failure') }}
+        env:
+          IOS_TEST_DEVICE: ${{ steps.simulator.outputs.device }}
+          SEARCH_RESULT: ${{ steps.search.outcome }}
         run: |
           directory="$RUNNER_TEMP/provider-search"
-          python3 Scripts/rust_migration/mobile-provider-search/compare-frames.py "$directory" --require-published
-          jq -r '"exact=\(.exact)"' "$directory/frame-comparison.json" >> "$GITHUB_OUTPUT"
-      - name: Preserve the four-run comparison when the complete iPhone check fails
-        if: ${{ !cancelled() && (steps.search.outcome == 'failure' || steps.frames.outcome == 'failure') }}
-        run: python3 Scripts/rust_migration/mobile-provider-search/compare-frames.py "$RUNNER_TEMP/provider-search" --original-four
+          python3 Scripts/rust_migration/mobile-provider-search/compare-frames.py "$directory" \
+            --require-published --preserve-original-four --device "$IOS_TEST_DEVICE"
+          if [[ "$SEARCH_RESULT" == success ]]; then
+            jq -r '"exact=\(.exact)"' "$directory/frame-comparison.json" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: ${{ !cancelled() && needs.apple-ui-changes.outputs.search == 'true' }}
         with:

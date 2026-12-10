@@ -128,5 +128,60 @@ class ProviderSearchResultsTests(unittest.TestCase):
             self.record(sample(metric(CPU, [True] + [1.0] * 6), metric(CLOCK)))
 
 
+class ProviderFrameResultsTests(unittest.TestCase):
+    def test_only_unique_exports_from_the_requested_test_and_device_are_eligible(self):
+        parse = runpy.run_path(str(DRIVER.with_name("compare-frames.py")))["attachment_paths"]
+        states = ("settled-provider-list", "settled-provider-match", "settled-no-provider")
+        items = [{"deviceId": "phone", "exportedFileName": f"{i}.png",
+                  "suggestedHumanReadableName": f"{state}_0_aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee.png"}
+                 for i, state in enumerate(states)]
+        files = {f"{i}.png": (1, i) for i in range(3)}
+        case = {"testIdentifier": SEARCH, "testIdentifierURL": SUITE_URL + SEARCH.removesuffix("()"),
+                "attachments": items}
+        self.assertEqual(parse([case], SEARCH, "phone", files), dict(zip(states, [["0.png"], ["1.png"], ["2.png"]])))
+        with self.assertRaises(ValueError):
+            parse([{**case, "testIdentifierURL": "test://wrong-target/"}], SEARCH, "phone", files)
+        for field, value in (("deviceId", "other"), ("exportedFileName", None), ("exportedFileName", "../1.png"),
+                             ("exportedFileName", "1.PNG")):
+            with self.subTest(field=field, value=value):
+                changed = [items[0], {**items[1], field: value}, items[2]]
+                self.assertEqual(parse([{**case, "attachments": changed}], SEARCH, "phone", files),
+                                 dict(zip(states, [["0.png"], [None], ["2.png"]])))
+        items[1]["exportedFileName"] = "0.png"
+        self.assertEqual(parse([case], SEARCH, "phone", files), dict(zip(states, [[None], [None], ["2.png"]])))
+
+    def test_missing_frame_does_not_hide_other_states_or_pass(self):
+        report_frames = runpy.run_path(str(DRIVER.with_name("compare-frames.py")))["frame_report"]
+        names = ["1-candidate", "2-previous", "3-previous", "4-candidate", "5-published"]
+        pixel = {"size": (10, 10), "sha256": "same"}
+        captures = {s: dict.fromkeys(names, pixel) for s in ("list", "match")}
+        del captures["match"]["2-previous"]
+        errors = {"2-previous": {"match": "Missing PNG"}}
+        result = report_frames({}, names, captures, errors, None, {})
+        self.assertFalse(result["exact"])
+        self.assertEqual(result["captureErrors"], errors)
+        self.assertEqual(list(result["differentPixels"]["list"].values()), [0] * 10)
+        self.assertEqual(list(result["differentPixels"]["match"].values()).count(None), 4)
+        self.assertEqual(list(result["differentPixels"]["match"].values()).count(0), 6)
+
+    def test_missing_visit_must_have_an_unambiguous_order(self):
+        inputs = runpy.run_path(str(DRIVER.with_name("compare-frames.py")))["comparison_inputs"]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "source-revisions.json").write_text(json.dumps({
+                "candidate": "a" * 40, "previous": "b" * 40,
+                "published": "14c332b30fd35cd266b40a4f9384b4b065b63707"}))
+            (root / "5-published.xcresult").mkdir()
+            with self.assertRaises(ValueError):
+                inputs(root, True, False)
+            (root / "2-candidate.xcresult").mkdir()
+            _, bundles = inputs(root, True, False)
+            self.assertEqual([b.stem for b in bundles], [
+                "1-previous", "2-candidate", "3-candidate", "4-previous", "5-published"])
+            (root / "1-candidate.xcresult").mkdir()
+            with self.assertRaises(ValueError):
+                inputs(root, True, False)
+
+
 if __name__ == "__main__":
     unittest.main()
