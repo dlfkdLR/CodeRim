@@ -1,0 +1,113 @@
+{
+  "revision": "4ade73dd3e4156afe77212b29064cf190e69e352",
+  "decision": "Keep the array of visible (offset, provider snapshot) rows in the native macOS notch. Leave its provider IDs, page-relative stagger and SwiftUI view hierarchy intact.",
+  "variants": {
+    "materialized": "Existing Array(page.enumerated())",
+    "borrowed": "Map the indices of the ArraySlice lazily and capture that slice",
+    "compact": "Copy Array(page) and map its zero-based indices lazily"
+  },
+  "swiftUIState": "The independent offscreen SwiftUI fixture tracked @State UUIDs through replacement, reordering, insertion and paging. Each collection kept the ID of each continuing row. With 70 rows and four visible, the reference-count probe observed 4, 70 and 4 previous payloads respectively between model publication and the next render. After rendering, all three counts were zero.",
+  "retentionStress": {
+    "workload": "Six distinct generations of 70 synthetic 128 KiB row payloads, four rows visible per generation. The fixture explicitly retains the six ForEach values. These are process footprint medians of five arm64 runs.",
+    "heldFootprintBytes": {
+      "materialized": 26870240,
+      "borrowed": 64209376,
+      "compact": 26886624
+    },
+    "initialSample": "Taken after constructing the 70-row model and its first ForEach.",
+    "initialFootprintBytes": {
+      "materialized": 12288432,
+      "borrowed": 12337584,
+      "compact": 12321200
+    }
+  },
+  "fullView": {
+    "workload": "Compiled the complete production NotchRootView and the two same-source variants in one optimized arm64 macOS 14-targeted executable. Six independent processes per variant rendered 56 frames each from 52 distinct synthetic view configurations with ImageRenderer on macOS 26.6.2. Counts, active page IDs, dimensions and order agreed. CPU includes rendering, conversion to tightly packed premultiplied sRGB and hashing. The first run of each variant also saved PNGs.",
+    "medianCpuMsFor56Frames": {
+      "materialized": 162.54,
+      "borrowed": 170.486,
+      "compact": 172.2415
+    },
+    "medianCpuMsExcludingPngWritingRun": {
+      "materialized": 161.914,
+      "borrowed": 170.174,
+      "compact": 168.108
+    },
+    "differentFramesAgainstFirstMaterialized": {
+      "materialized": [
+        0,
+        7,
+        4,
+        6,
+        6,
+        7
+      ],
+      "borrowed": [
+        7,
+        6,
+        5,
+        9,
+        3,
+        7
+      ],
+      "compact": [
+        1,
+        4,
+        6,
+        7,
+        6,
+        3
+      ]
+    },
+    "firstVisitPngDifferences": {
+      "borrowed": [
+        {
+          "frame": 5,
+          "differentPixels": 2
+        },
+        {
+          "frame": 6,
+          "differentPixels": 1
+        },
+        {
+          "frame": 7,
+          "differentPixels": 2
+        },
+        {
+          "frame": 13,
+          "differentPixels": 37
+        },
+        {
+          "frame": 15,
+          "differentPixels": 43
+        },
+        {
+          "frame": 21,
+          "differentPixels": 3
+        },
+        {
+          "frame": 23,
+          "differentPixels": 1
+        }
+      ],
+      "compact": [
+        {
+          "frame": 7,
+          "differentPixels": 2
+        }
+      ]
+    },
+    "limits": "The unchanged view varied across repeat captures. Exact frame parity was not established. The measurement excludes installed-app CPU, battery use, physical Intel and actual macOS 14."
+  },
+  "checks": {
+    "nativeAndRosetta": "Synthetic page and render controls ran on native arm64 and Rosetta x86_64 with the macOS 14 deployment target. Full NotchRootView rendering ran on arm64 only.",
+    "formalHarness": "INCONCLUSIVE",
+    "evidenceSHA256": {
+      "row-costs.json": "6e1a3def1b9688dae60a5a4d80949cbaf37710a9f305afb1399e3bcbc1774be2",
+      "peer/integration-v1.json": "ff80666c87d63022a7d39a33a34349ee1768a55079d4efa80c9357110ec36132",
+      "full-render-summary.json": "75d524458ea2bdb8a4f5641b9b1b43b119238a5635acb8661c509808b8872753",
+      "pixel-rows/product-results.json": "683bb41b25839afb79a8fd118f43b3b8b1064718fbfcfab8aa5a451e77db0637",
+      "integration-v1.patch": "ffc6666039d01afcd4df5ea0c361fdbd4bd762eec3e949344ae47b2725b27f4f"
+    }
+  }
+}
