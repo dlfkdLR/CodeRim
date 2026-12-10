@@ -117,6 +117,24 @@ class ProviderSearchResultsTests(unittest.TestCase):
                                  [f"{i}-{label}" for i, label in enumerate(order, 1)])
                 self.assertEqual([call.args[0][1] for call in builds.call_args_list],
                                  ["test", "test", "test-without-building", "test-without-building", "test"])
+                self.assertEqual((root / "dashboard-candidate-build").read_text(), "revision phone\n")
+
+    def test_failed_candidate_never_marks_the_dashboard_build_ready(self):
+        args = SimpleNamespace(optimized=True, reuse_published_build=False, reuse_reference_build=False,
+                               wait_for_boot=False, device="phone")
+        with tempfile.TemporaryDirectory() as directory, ExitStack() as cleanup:
+            root = Path(directory)
+            (root / "candidate").mkdir()
+            (root / "dashboard-candidate-build").write_text("earlier passed visit")
+            result = root / "1-candidate.xcresult"
+            result.mkdir()
+            (result / "Info.plist").touch()
+            with patch("subprocess.run", return_value=subprocess.CompletedProcess([], 65)), patch.dict(
+                MEASURE_BUILDS.__globals__, {"record_results": Mock(side_effect=JOURNEY_FAILED(SEARCH))}
+            ):
+                with self.assertRaises(JOURNEY_FAILED):
+                    MEASURE_BUILDS(args, root, ["candidate"], {"candidate": "revision"}, cleanup)
+            self.assertFalse((root / "dashboard-candidate-build").exists())
 
     def test_timing_series_must_be_reported_in_seconds(self):
         milliseconds = {**metric(CLOCK), "unitOfMeasurement": "ms"}

@@ -240,11 +240,15 @@ jobs:
           mkdir -p "$(dirname "$result")"
           action="test"
           build="$RUNNER_TEMP/dashboard-source-build"
-          if [[ "$SEARCH_RESULT" == success ]]; then
+          ready="$directory/dashboard-candidate-build"
+          if [[ -f "$ready" && "$(<"$ready")" == "$GITHUB_SHA $IOS_TEST_DEVICE" &&
+                -f "$directory/candidate/iOS/CodeRimMobile.xcodeproj/project.pbxproj" ]]; then
             build="$directory/candidate-build"
             cd "$directory/candidate"
-            action=test-without-building
-          else
+            # After a failed comparison, let Xcode validate or rebuild the existing products.
+            if [[ "$SEARCH_RESULT" == success ]]; then action=test-without-building; fi
+          fi
+          if [[ "$action" == test ]]; then
             xcrun simctl bootstatus "$IOS_TEST_DEVICE" -b
           fi
           case_id=MobileUITests/testDashboardFreshnessChangesAndRestartsAfterDeviceSelection

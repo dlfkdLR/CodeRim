@@ -200,7 +200,10 @@ def main():
 def measure_builds(args, out, order, revisions, cleanup):
     completed_builds = set()
     failed_visits = []
+    dashboard_build = out / "dashboard-candidate-build"
     for index, label in enumerate(order, 1):
+        if label == "candidate" and args.optimized:
+            dashboard_build.unlink(missing_ok=True)
         if label == "published" and args.reuse_published_build and revisions[label] != PUBLISHED:
             raise ValueError("Expected the published v2.1.41 source revision")
         destination = out / label
@@ -270,6 +273,9 @@ def measure_builds(args, out, order, revisions, cleanup):
             failed_visits.append(failure)
         else:
             process.check_returncode()
+            if args.optimized and label == "candidate":
+                # A later control can fail after the dashboard XCTest product is already usable.
+                dashboard_build.write_text(f"{revisions[label]} {args.device}\n")
         completed_builds.add(label)
 
     if failed_visits:
