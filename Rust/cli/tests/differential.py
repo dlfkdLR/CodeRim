@@ -107,6 +107,27 @@ def main():
                 status, _, _ = checked("sorted keys, escaped strings and empty collections",
                                        ["--provider", "all", *flags])
                 assert status == 0
+        # These marks are JSON string contents, including at the beginning of a key.
+        for prefix in ["\ufeff", "\ufeff\ufeff"]:
+            for keys in [
+                ["", prefix, "abc", prefix + "abc"],
+                [prefix + "한\0", "한\0", prefix + "Café", prefix + "Cafe\u0301"],
+            ]:
+                marked = copy.deepcopy(data)
+                totals = marked["providers"][0]["localUsage"]["totals"] = {}
+                for index, key in enumerate(keys):
+                    totals[key] = dict(tokens(), outputTokens=index + 1)
+                save(marked)
+                status, output, _ = checked("embedded Unicode marks in period keys", ["--json", "--provider", "all"])
+                assert status == 0
+                periods = json.loads(output)["providers"][0]["localUsage"]["totals"]
+                assert keys[0] in periods and keys[1] in periods
+            save({prefix + "schemaVersion": None, **data})
+            assert checked("marked unknown key before the actual schema", ["--json"])[0] == 0
+            marked = copy.deepcopy(data)
+            marked["providers"][1]["id"] = prefix + marked["providers"][0]["id"]
+            save(marked)
+            assert checked("distinct provider IDs with leading mark", ["--json", "--provider", "all"])[0] == 0
         for stamp_variant in ["2024-05-01T00:52:09Z","2024-05-01T01:02:23.123Z",
                               "2024-05-01T09:09:09+0900","2024-05-01t09:09:09z","invalid",
                               "2024-01-02T08:00:00+09","2024-1-2T8:00:00Z",

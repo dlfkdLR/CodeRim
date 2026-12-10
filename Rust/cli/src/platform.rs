@@ -92,12 +92,20 @@ pub fn normalized_key(key: &str) -> std::borrow::Cow<'_, str> {
     if key.is_ascii() {
         return key.into();
     }
+    // Foundation's UTF-8 initializer consumes a leading BOM. Inside a JSON key
+    // U+FEFF is data and cannot combine with its neighbor under NFC.
+    let suffix = key.trim_start_matches('\u{feff}');
+    let prefix_len = key.len() - suffix.len();
+    if prefix_len != 0 && suffix.is_ascii() {
+        return key.into();
+    }
     let mut size = 0;
-    // The native helper returns malloc-owned UTF-8 with an explicit length.
-    // JSON keys may contain NUL, so the C-string copy helper cannot be used.
-    let bytes = unsafe { cr_cli_normalized_key(key.as_ptr(), key.len(), &mut size) };
+    // Lengths are explicit because keys may also contain NUL.
+    let bytes = unsafe { cr_cli_normalized_key(suffix.as_ptr(), suffix.len(), &mut size) };
     assert!(!bytes.is_null(), "failed to normalize UTF-8");
-    let normalized = unsafe { std::slice::from_raw_parts(bytes, size) }.to_owned();
+    let mut normalized = Vec::with_capacity(prefix_len + size);
+    normalized.extend_from_slice(&key.as_bytes()[..prefix_len]);
+    normalized.extend_from_slice(unsafe { std::slice::from_raw_parts(bytes, size) });
     unsafe { libc::free(bytes.cast()) };
     String::from_utf8(normalized)
         .expect("Foundation UTF-8 data")
