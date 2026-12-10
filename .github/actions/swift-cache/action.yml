@@ -27,7 +27,19 @@ runs:
                  ':(exclude)Rust/windows-cli/src')
         case "$VARIANT" in
           release) ;;
-          tests|rust-migration-tests) sources+=(Tests) ;;
+          tests|rust-migration-tests)
+            # CI runs these Python checks directly from the checkout, outside the Swift test bundle.
+            sources+=(Tests)
+            checks=(Tests/Scripts/ci_apple_changes_tests.py
+                    Tests/Scripts/ci_required_result_tests.py
+                    Tests/Scripts/ci_source_mtimes_tests.py
+                    Tests/Scripts/ci_windows_changes_tests.py
+                    Tests/Scripts/ci_workflow_recipe_tests.py
+                    Tests/Scripts/provider_search_results_tests.py)
+            # Only regular files qualify. Replacements such as directories remain inputs.
+            while IFS=$'\t' read -r entry path; do
+              if [[ "$entry" == 100???' blob '* ]]; then sources+=(":(exclude)$path"); fi
+            done < <(git ls-tree HEAD -- "${checks[@]}") ;;
           *) sources=(.) ;;
         esac
         # Hash committed modes, paths and blobs. diff-tree supports the path exclusion above.
