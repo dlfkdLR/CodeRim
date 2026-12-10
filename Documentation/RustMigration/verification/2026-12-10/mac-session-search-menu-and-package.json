@@ -1,0 +1,568 @@
+{
+  "reviewedRevision": "0045d045daab87e99c5a588b6091f579200e2244",
+  "sourceInventory": {
+    "previousRevision": "5d0f649fb84251d0cc3e42bdcc1404f86569c5e9",
+    "previousCount": 205,
+    "currentCount": 206,
+    "previousIndexSHA256": "10bf2fba286361ceff489574ab7dcef2b5c1fbb05df465fa517ecee9b9135e0c",
+    "currentIndexSHA256": "f6ecd1d12a82cdeb10e2a6365aa932e2651abc5dbb43e4e6dfdb2f680cd616e2",
+    "scope": "All tracked .rs and .bin files except the nonproduction files listed in the original ownership register. Each index hashes sorted path, tab, Git blob ID and newline.",
+    "changed": {
+      "Rust/cli/src/claude_status.rs": {
+        "old": "222a224e08064e78d2a05a1cc1dd4c486d4581ab",
+        "new": "0d5410e2762c2f6505ef38a73612431f4d9cdd85"
+      },
+      "Rust/cli/src/foundation_number.rs": {
+        "old": null,
+        "new": "1b32fbb95a03e8b357ad96ee57a7e7b7a830e5d0"
+      },
+      "Rust/cli/src/json.rs": {
+        "old": "aeaa6fb31b0f5b60a54984d84582f29da9e43095",
+        "new": "81a7888f1d7002afa82b7098e12cd9a4cc131b47"
+      },
+      "Rust/cli/src/main.rs": {
+        "old": "d30b4e95c44b38571c6e1c4df8f9d0070e0c6272",
+        "new": "b9597861c08e397c46ae1b39880a28fa95df094e"
+      },
+      "Rust/cli/src/platform.rs": {
+        "old": "b7fc9bb216ef6c6d94a22c172d84a8751325a240",
+        "new": "cbc6177488bfc27d09a236caaf3ac623a4a59889"
+      },
+      "Rust/cli/src/record.rs": {
+        "old": "9db41c1075b963f95cb84d031dd24919d5552d51",
+        "new": "e2c362f210e58874607f623789a5b54689e04d88"
+      },
+      "Rust/cli/src/snapshot.rs": {
+        "old": "c2977eea33902b912ae009df284ab2b270db4e26",
+        "new": "7c753826ca98a46e227a3db1ea2497d0e4181b9c"
+      }
+    },
+    "priorReview": "../2026-12-09/companion-encoding-and-app-resources.json",
+    "cliReview": "mac-companion-typed-json.json"
+  },
+  "sessionSearch": {
+    "decision": "Keep the current row matcher and localized date cache.",
+    "trial": "Swift tested each title and identifier with localizedStandardContains and collected a bounded result prefix. Rows that still needed a date comparison could call Rust. Both versions used the same Rust archive, search-handle lifecycle and session-ranking implementation. The fixture called the presentation entry points for source sessions, indexed chats and ranked sessions.",
+    "fixture": "Scripts/rust_migration/analytics-session-search/main.swift and check.py at the reviewed revision. Each comparison used 291 rows and 56 queries. Limits were -3, 0, 1, 12 and 292. en_US/Los Angeles, ko_KR/Seoul, tr_TR/Istanbul, ja_JP/Tokyo and ar_SA/Riyadh ran on local arm64 and translated x86_64. All 50 output collections matched.",
+    "benchmark": "Six interleaved pairs per workload and architecture. CPU milliseconds per query include the ranked, unranked and indexed presentation calls. Rows numbered 1,500, or 16 in the sparse workload. The nil-date input supplies nil for the indexed-chat date and the fixture substitutes the reference epoch for the source session.",
+    "cpu": {
+      "arm64-matched-title": {
+        "cpuMsPerQuery": {
+          "current": [
+            4.2175,
+            4.3655,
+            3.6815,
+            3.23375,
+            3.43025,
+            3.29425
+          ],
+          "native-names": [
+            9.2125,
+            11.565,
+            8.636,
+            8.52175,
+            8.8325,
+            8.95625
+          ]
+        },
+        "medianMs": {
+          "current": 3.5558750000000003,
+          "native-names": 8.894375
+        },
+        "directionsFavoringNative": 0,
+        "countChecksum": 6800
+      },
+      "arm64-unavailable-date": {
+        "cpuMsPerQuery": {
+          "current": [
+            5.15475,
+            4.9045,
+            4.9415,
+            4.80825,
+            4.9825,
+            4.78625
+          ],
+          "native-names": [
+            15.904,
+            16.17125,
+            15.70925,
+            15.81325,
+            15.89975,
+            16.114
+          ]
+        },
+        "medianMs": {
+          "current": 4.923,
+          "native-names": 15.901875
+        },
+        "directionsFavoringNative": 0,
+        "countChecksum": 0
+      },
+      "arm64-localized-dates": {
+        "cpuMsPerQuery": {
+          "current": [
+            23.75775,
+            23.27125,
+            23.395875,
+            24.15825,
+            23.515125,
+            23.737875
+          ],
+          "native-names": [
+            35.24925,
+            35.092375,
+            35.430625,
+            35.09075,
+            35.426625,
+            34.765625
+          ]
+        },
+        "medianMs": {
+          "current": 23.6265,
+          "native-names": 35.1708125
+        },
+        "directionsFavoringNative": 0,
+        "countChecksum": 3400
+      },
+      "arm64-sparse": {
+        "cpuMsPerQuery": {
+          "current": [
+            0.36521875,
+            0.35509375,
+            0.338125,
+            0.3553125,
+            0.341,
+            0.34478125
+          ],
+          "native-names": [
+            0.44159375,
+            0.46296875,
+            0.43803125,
+            0.4349375,
+            0.45196875,
+            0.44775
+          ]
+        },
+        "medianMs": {
+          "current": 0.3499375,
+          "native-names": 0.444671875
+        },
+        "directionsFavoringNative": 0,
+        "countChecksum": 408
+      },
+      "x86_64-matched-title": {
+        "cpuMsPerQuery": {
+          "current": [
+            6.84825,
+            6.77675,
+            6.42575,
+            6.75175,
+            6.33,
+            6.784
+          ],
+          "native-names": [
+            17.548,
+            18.3715,
+            17.25825,
+            17.37725,
+            17.12375,
+            17.16525
+          ]
+        },
+        "medianMs": {
+          "current": 6.7642500000000005,
+          "native-names": 17.31775
+        },
+        "directionsFavoringNative": 0,
+        "countChecksum": 6800
+      },
+      "x86_64-unavailable-date": {
+        "cpuMsPerQuery": {
+          "current": [
+            8.64,
+            8.13925,
+            8.526,
+            9.1385,
+            9.23575,
+            8.81775
+          ],
+          "native-names": [
+            30.09875,
+            31.04,
+            30.72275,
+            30.3925,
+            30.69875,
+            31.61025
+          ]
+        },
+        "medianMs": {
+          "current": 8.728875,
+          "native-names": 30.71075
+        },
+        "directionsFavoringNative": 0,
+        "countChecksum": 0
+      },
+      "x86_64-localized-dates": {
+        "cpuMsPerQuery": {
+          "current": [
+            48.752875,
+            48.747125,
+            48.537375,
+            70.656375,
+            62.84225,
+            80.597625
+          ],
+          "native-names": [
+            76.271375,
+            74.240875,
+            108.415125,
+            109.370875,
+            109.93325,
+            107.948375
+          ]
+        },
+        "medianMs": {
+          "current": 55.7975625,
+          "native-names": 108.18175
+        },
+        "directionsFavoringNative": 0,
+        "countChecksum": 3400
+      },
+      "x86_64-sparse": {
+        "cpuMsPerQuery": {
+          "current": [
+            1.27225,
+            1.35971875,
+            0.9166875,
+            0.72221875,
+            0.73159375,
+            1.02890625
+          ],
+          "native-names": [
+            1.6879375,
+            1.21534375,
+            1.5186875,
+            1.2516875,
+            1.36759375,
+            1.3286875
+          ]
+        },
+        "medianMs": {
+          "current": 0.972796875,
+          "native-names": 1.348140625
+        },
+        "directionsFavoringNative": 1,
+        "countChecksum": 408
+      }
+    },
+    "heap": "One 12,000-row allocator replay per build, architecture and timestamp cardinality. Three signed values show the change in process heap bytes in use relative to formatter warmup. The fourth follows an empty query with empty inputs to the three searchers. The fixture keeps the original session and chat arrays alive throughout.",
+    "retainedHeapBytes": {
+      "arm64-1": {
+        "current": [
+          1056,
+          1104,
+          1104,
+          64
+        ],
+        "native-names": [
+          1056,
+          1104,
+          1104,
+          64
+        ]
+      },
+      "arm64-64": {
+        "current": [
+          28032,
+          28080,
+          28080,
+          64
+        ],
+        "native-names": [
+          28032,
+          28080,
+          28080,
+          64
+        ]
+      },
+      "arm64-12000": {
+        "current": [
+          442752,
+          442800,
+          442800,
+          64
+        ],
+        "native-names": [
+          442752,
+          442800,
+          442800,
+          64
+        ]
+      },
+      "x86_64-1": {
+        "current": [
+          880,
+          928,
+          928,
+          -16
+        ],
+        "native-names": [
+          656,
+          704,
+          704,
+          -272
+        ]
+      },
+      "x86_64-64": {
+        "current": [
+          28640,
+          28688,
+          28688,
+          6336
+        ],
+        "native-names": [
+          -1360,
+          -1312,
+          -1312,
+          -21536
+        ]
+      },
+      "x86_64-12000": {
+        "current": [
+          102144,
+          102000,
+          102096,
+          -520864
+        ],
+        "native-names": [
+          122768,
+          122592,
+          122608,
+          -1254016
+        ]
+      }
+    },
+    "scope": "Headless release-mode presentation calls. This trial did not measure on-screen keystroke latency.",
+    "implementationSources": [
+      "Sources/CodeRim/Settings/Panes/UsageAnalyticsPresentation.swift",
+      "Rust/bridge/src/analytics_search.rs"
+    ],
+    "inputs": {
+      "matched-title": {
+        "rows": 1500,
+        "queries": [
+          "resume",
+          "group"
+        ]
+      },
+      "unavailable-date": {
+        "rows": 1500,
+        "queries": [
+          "not-present",
+          "nothing-there"
+        ]
+      },
+      "localized-dates": {
+        "rows": 1500,
+        "queries": [
+          "2024",
+          "12월",
+          "01:01",
+          "absent"
+        ]
+      },
+      "sparse": {
+        "rows": 16,
+        "queries": [
+          "25",
+          "Résumé",
+          "absent",
+          "Dec"
+        ]
+      }
+    }
+  },
+  "statusMenu": {
+    "decision": "Keep the current Rust row refresh and native AppKit controller.",
+    "trial": "A clean build omitted the private status-menu export and the objc2-app-kit dependency. The remaining exported bridge names matched on both slices. Other Mac bridge features still use objc2-foundation.",
+    "method": "Four interleaved offline release bridge builds targeting both arm64 and x86_64, with separate fresh output directories, debug line tables, three Cargo jobs and deployment target 14.0. The output sizes are for separate single-architecture libraries. This trial measured neither a universal file nor the shipped application package.",
+    "observations": [
+      {
+        "side": "current",
+        "position": 1,
+        "elapsedSeconds": 59.66,
+        "cpuSeconds": 140.34,
+        "peakRSSBytes": 380403712,
+        "outputs": {
+          "aarch64-apple-darwin": {
+            "archiveBytes": 36164200,
+            "dylibBytes": 2255392,
+            "bridgeExports": 276,
+            "othersSHA256": "531ecc4b8c3f3fcce5badf0895280962e9528bee0ca1d24446bf7680740ade0e"
+          },
+          "x86_64-apple-darwin": {
+            "archiveBytes": 36381864,
+            "dylibBytes": 2287160,
+            "bridgeExports": 276,
+            "othersSHA256": "531ecc4b8c3f3fcce5badf0895280962e9528bee0ca1d24446bf7680740ade0e"
+          }
+        }
+      },
+      {
+        "side": "native-menu",
+        "position": 2,
+        "elapsedSeconds": 60.29,
+        "cpuSeconds": 135.22,
+        "peakRSSBytes": 410042368,
+        "outputs": {
+          "aarch64-apple-darwin": {
+            "archiveBytes": 34989128,
+            "dylibBytes": 2248992,
+            "bridgeExports": 275,
+            "othersSHA256": "531ecc4b8c3f3fcce5badf0895280962e9528bee0ca1d24446bf7680740ade0e"
+          },
+          "x86_64-apple-darwin": {
+            "archiveBytes": 35148856,
+            "dylibBytes": 2275936,
+            "bridgeExports": 275,
+            "othersSHA256": "531ecc4b8c3f3fcce5badf0895280962e9528bee0ca1d24446bf7680740ade0e"
+          }
+        }
+      },
+      {
+        "side": "native-menu",
+        "position": 3,
+        "elapsedSeconds": 57.01,
+        "cpuSeconds": 133.76,
+        "peakRSSBytes": 381026304,
+        "outputs": {
+          "aarch64-apple-darwin": {
+            "archiveBytes": 34989128,
+            "dylibBytes": 2248992,
+            "bridgeExports": 275,
+            "othersSHA256": "531ecc4b8c3f3fcce5badf0895280962e9528bee0ca1d24446bf7680740ade0e"
+          },
+          "x86_64-apple-darwin": {
+            "archiveBytes": 35148856,
+            "dylibBytes": 2275936,
+            "bridgeExports": 275,
+            "othersSHA256": "531ecc4b8c3f3fcce5badf0895280962e9528bee0ca1d24446bf7680740ade0e"
+          }
+        }
+      },
+      {
+        "side": "current",
+        "position": 4,
+        "elapsedSeconds": 52.38,
+        "cpuSeconds": 111.67,
+        "peakRSSBytes": 368590848,
+        "outputs": {
+          "aarch64-apple-darwin": {
+            "archiveBytes": 36164200,
+            "dylibBytes": 2255392,
+            "bridgeExports": 276,
+            "othersSHA256": "531ecc4b8c3f3fcce5badf0895280962e9528bee0ca1d24446bf7680740ade0e"
+          },
+          "x86_64-apple-darwin": {
+            "archiveBytes": 36381864,
+            "dylibBytes": 2287160,
+            "bridgeExports": 276,
+            "othersSHA256": "531ecc4b8c3f3fcce5badf0895280962e9528bee0ca1d24446bf7680740ade0e"
+          }
+        }
+      }
+    ],
+    "menuBehaviorReview": "../2026-12-04/macos-menu-updater-review.json",
+    "buildRevision": "4e2c5cd022e34e657ef825d3c150837aaeffa6d2"
+  },
+  "packagedApp": {
+    "head": "c90140dab43aa157a4067b235f19e7d4f1d3c028",
+    "workflow": "https://github.com/dlfkdLR/CodeRim/actions/runs/48515705244",
+    "reference": "Published v2.1.41",
+    "scope": "Hosted, empty isolated profile with network and personal home blocked. The launch observer measures process spawn until the first detected layer-25 notch window, with five visits per build for each profile condition. Idle counters cover the main process after 45 seconds of warmup, in three 90-second measurements per build. Other host load and OS file caches varied. Both energy counters read zero, so these runs cannot quantify energy savings.",
+    "architectures": {
+      "arm64": {
+        "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O",
+        "artifact": 16398945432,
+        "archiveDigest": "sha256:d71af1df63e7e667c86e9cd701ef0b053c61cd2875f7ac747308af1d890dc594",
+        "executableSHA256": {
+          "reference": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+          "candidate": "f4dbfc245928a7c4ee15ebd2e9cd7d8eb030668455a52ae66ff7995424956f97"
+        },
+        "visibleWindowMilliseconds": {
+          "reference": {
+            "fresh_profile": 379.17354200000375,
+            "reopened_profile": 388.1443329999996
+          },
+          "candidate": {
+            "fresh_profile": 441.0017080000017,
+            "reopened_profile": 393.205082999998
+          }
+        },
+        "idleMedian": {
+          "reference": {
+            "cpu_percent": 1.495697244922389,
+            "resident_bytes": 89210880,
+            "footprint_bytes": 20531328,
+            "energy_nj": 0,
+            "disk_read_bytes": 0,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 418,
+            "package_idle_wakeups": 293
+          },
+          "candidate": {
+            "cpu_percent": 0.3627563138544001,
+            "resident_bytes": 88801280,
+            "footprint_bytes": 19482688,
+            "energy_nj": 0,
+            "disk_read_bytes": 4096,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 391,
+            "package_idle_wakeups": 275
+          }
+        }
+      },
+      "x86_64": {
+        "os": "macOS-26.6.1-x86_64-i386-64bit-Mach-O",
+        "artifact": 16398433961,
+        "archiveDigest": "sha256:1bcc6acc9ae3d54cdfe90ef1d5967995587e6cfd45b72cef96ee85b75ab13b29",
+        "executableSHA256": {
+          "reference": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+          "candidate": "f4dbfc245928a7c4ee15ebd2e9cd7d8eb030668455a52ae66ff7995424956f97"
+        },
+        "visibleWindowMilliseconds": {
+          "reference": {
+            "fresh_profile": 739.1283199999634,
+            "reopened_profile": 740.2850629999875
+          },
+          "candidate": {
+            "fresh_profile": 869.3062300000065,
+            "reopened_profile": 864.2599419999897
+          }
+        },
+        "idleMedian": {
+          "reference": {
+            "cpu_percent": 1.426753999296963,
+            "resident_bytes": 50388992,
+            "footprint_bytes": 13852672,
+            "energy_nj": 0,
+            "disk_read_bytes": 0,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 399,
+            "package_idle_wakeups": 302
+          },
+          "candidate": {
+            "cpu_percent": 0.3209812534206175,
+            "resident_bytes": 49307648,
+            "footprint_bytes": 12877824,
+            "energy_nj": 0,
+            "disk_read_bytes": 0,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 386,
+            "package_idle_wakeups": 272
+          }
+        }
+      }
+    }
+  }
+}
