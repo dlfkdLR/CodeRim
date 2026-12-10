@@ -12,32 +12,55 @@ CORE = ROOT / "Sources/CodeRimUsageCore"
 
 
 def compare_usage_fixtures(work, archive, parallel=False):
-    files = ["TokenUsage", "UsageSnapshot", "CodexTokenObservation", "UsageNormalizer", "RustUsageNormalizer",
-             "UsageEvent", "CodexJSONLParser", "RustCodexTokenParser"]
+    shared = ["TokenUsage", "UsageSnapshot", "CodexTokenObservation", "UsageNormalizer", "RustUsageNormalizer"]
+    parser = ["UsageEvent", "CodexJSONLParser", "RustCodexTokenParser"]
     # Each fixture links a fresh module. Compile its sources together once.
     command = ["swiftc", "-target", f"{platform.machine()}-apple-macosx14.0", "-swift-version", "6",
                "-whole-module-optimization",
                "-O", "-warnings-as-errors", "-Xlinker", "-fatal_warnings", "-package-name", "CodeRim",
-               *[str(CORE / (name + ".swift")) for name in files]]
+               *[str(CORE / (name + ".swift")) for name in shared]]
     fixtures = ROOT / "Tests/Fixtures"
-    suites = (("swift-contract", "usage-normalization-v1.json"),
-              ("parser-contract", "codex-token-parser-v1.json"))
+    suites = (("swift-contract", "usage-normalization-v1.json", []),
+              ("parser-contract", "codex-token-parser-v1.json", parser))
 
-    def compare(case):
-        suite, filename = case
+    backends = (("swift", []), ("rust", ["-D", "CODERIM_RUST_ACCOUNTING",
+                                         "-I", str(RUST / "bridge/include"), str(archive)]))
+
+    def build(case, backend):
+        suite, filename, additional_sources = case
+        name, flags = backend
         driver = Path(__file__).parent / suite / "main.swift"
-        outputs = []
-        for name, extra in [("swift", []), ("rust", ["-D", "CODERIM_RUST_ACCOUNTING",
-                                                    "-I", str(RUST / "bridge/include"), str(archive)])]:
-            binary = work / f"{suite}-{name}"
-            subprocess.run([*command, str(driver), *extra, "-o", str(binary)], check=True)
-            outputs.append(subprocess.check_output([str(binary), str(fixtures / filename)]))
+        sources = [CORE / (stem + ".swift") for stem in additional_sources]
+        binary = work / f"{suite}-{name}"
+        subprocess.run([*command, *sources, str(driver), *flags, "-o", str(binary)], check=True)
+        try:
+            return subprocess.check_output([str(binary), str(fixtures / filename)])
+        finally:
             binary.unlink()
-        if outputs[0] != outputs[1]:
-            raise SystemExit(f"{suite}: mismatch between Swift and Rust.")
-        print(f"{suite}: {len(json.loads(outputs[0]))} records matched including timestamp bits.")
 
-    run_fixtures(suites, compare, suites if parallel else ())
+    def verify(suite, swift, rust):
+        if swift != rust:
+            raise SystemExit(f"{suite}: mismatch between Swift and Rust.")
+        print(f"{suite}: {len(json.loads(swift))} records matched including timestamp bits.")
+
+    if not parallel:
+        for case in suites:
+            verify(case[0], *(build(case, backend) for backend in backends))
+        return
+
+    # Start both parser builds first. They take longest and have independent output paths.
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        pairs = {case[0]: [pool.submit(build, case, backend) for backend in backends]
+                 for case in reversed(suites)}
+        failures = []
+        for suite, _, _ in suites:
+            try:
+                verify(suite, *(future.result() for future in pairs[suite]))
+            except (Exception, SystemExit) as error:
+                # Preserve the other fixture's result even if its peer failed.
+                failures.append(error)
+        if failures:
+            raise failures[0]
 
 
 def run_fixtures(suites, compare, parallel_suites):
