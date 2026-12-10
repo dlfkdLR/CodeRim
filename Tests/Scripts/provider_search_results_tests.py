@@ -136,6 +136,53 @@ class ProviderSearchResultsTests(unittest.TestCase):
                     MEASURE_BUILDS(args, root, ["candidate"], {"candidate": "revision"}, cleanup)
             self.assertFalse((root / "dashboard-candidate-build").exists())
 
+    def test_only_completed_and_verified_pinned_builds_are_offered_to_the_cache(self):
+        order = ["previous", "candidate", "candidate", "previous", "published"]
+        revisions = {"previous": DRIVER_FUNCTIONS["BRIDGE_CONTROL"], "candidate": "candidate",
+                     "published": DRIVER_FUNCTIONS["PUBLISHED"]}
+        for failed, restored, extra_manifest, ready in [
+            (set(), False, False, True), ({1}, False, False, True), ({2, 3}, False, False, True),
+            ({1, 4}, False, False, False), ({5}, False, False, False), (set(), True, False, False),
+            (set(), False, True, False),
+        ]:
+            with self.subTest(failed=failed, restored=restored, extra_manifest=extra_manifest), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory) / "search"
+                root.mkdir()
+                output = root / "output"
+                for label in set(order):
+                    (root / label).mkdir()
+                for suffix in ("reference", "published"):
+                    products = root.with_name(f"search-{suffix}-build") / "Build/Products"
+                    products.mkdir(parents=True)
+                    (products / "phone.xctestrun").touch()
+                args = SimpleNamespace(optimized=True, reuse_reference_build=True, reuse_published_build=True,
+                                       wait_for_boot=False, restored_reference_products=restored, device="phone")
+                outcomes = [JOURNEY_FAILED(SEARCH) if i in failed else None for i in range(1, 6)]
+                def record(result, *args):
+                    if extra_manifest and result.name == "5-published.xcresult":
+                        (root.with_name("search-reference-build") / "Build/Products/second.xctestrun").touch()
+                    outcome = outcomes.pop(0)
+                    if outcome:
+                        raise outcome
+
+                checks = Mock()
+                with ExitStack() as cleanup:
+                    cleanup.enter_context(patch("subprocess.run", return_value=subprocess.CompletedProcess([], 0)))
+                    cleanup.enter_context(patch.dict(MEASURE_BUILDS.__globals__, {
+                        "record_results": record, "check_cached_products": checks,
+                    }))
+                    if extra_manifest:
+                        with self.assertRaisesRegex(ValueError, "Expected one Xcode test run manifest for previous"):
+                            MEASURE_BUILDS(args, root, order, revisions, cleanup, output)
+                    elif failed:
+                        with self.assertRaises(JOURNEY_FAILED):
+                            MEASURE_BUILDS(args, root, order, revisions, cleanup, output)
+                    else:
+                        MEASURE_BUILDS(args, root, order, revisions, cleanup, output)
+                verified = {call.args[1] for call in checks.call_args_list if call.kwargs == {"fresh": False}}
+                self.assertEqual(verified, {revisions["previous"], revisions["published"]} if ready else set())
+                self.assertEqual(output.read_text() if output.exists() else "", "reference-products-ready=true\n" if ready else "")
+
     def test_timing_series_must_be_reported_in_seconds(self):
         milliseconds = {**metric(CLOCK), "unitOfMeasurement": "ms"}
         with self.assertRaises(ValueError):

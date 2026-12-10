@@ -204,7 +204,7 @@ jobs:
       - name: Restore the pinned provider-search reference builds
         id: reference_cache
         if: needs.apple-ui-changes.outputs.search == 'true'
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           key: iphone-search-products-v2-${{ steps.reference.outputs.fingerprint }}-${{ steps.reference.outputs.inputs }}
           path: |
@@ -226,7 +226,7 @@ jobs:
           first=candidate
           if (( GITHUB_RUN_NUMBER % 2 == 0 )); then first=previous; fi
           python3 Scripts/rust_migration/mobile-provider-search/check-simulator.py --device "$phone" \
-            --out "$RUNNER_TEMP/provider-search" --optimized --reuse-reference-build --first "$first" --wait-for-boot --include-published --reuse-published-build \
+            --out "$RUNNER_TEMP/provider-search" --optimized --reuse-reference-build --first "$first" --wait-for-boot --include-published --reuse-published-build --cache-ready-output "$GITHUB_OUTPUT" \
             ${{ steps.reference_cache.outputs.cache-hit == 'true' && '--restored-reference-products' || '' }}
       - name: Observe dashboard freshness with the source Rust candidate
         if: ${{ !cancelled() && steps.simulator.outcome == 'success' && needs.apple-ui-changes.outputs.dashboard == 'true' }}
@@ -294,6 +294,15 @@ jobs:
           path: ${{ runner.temp }}/provider-search/dashboard-source
           if-no-files-found: warn
           retention-days: 3
+      - name: Save verified pinned provider-search builds
+        if: ${{ !cancelled() && steps.reference_cache.outputs.cache-hit != 'true' && steps.reference_cache.outputs.cache-primary-key != '' && steps.search.outputs.reference-products-ready == 'true' }}
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.reference_cache.outputs.cache-primary-key }}
+          path: |
+            ${{ runner.temp }}/provider-search-reference-build/Build/Products
+            ${{ runner.temp }}/provider-search-published-build/Build/Products
 
   iphone-provider-frames:
     needs: [apple-ui-changes, iphone-provider-search]

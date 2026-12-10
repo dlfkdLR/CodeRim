@@ -36,6 +36,13 @@ def stage(revision, destination):
         target.write("\n" + (HERE / "SimulatorMeasurement.swift").read_text())
 
 
+def pinned_manifest(build, label):
+    manifests = list((build / "Build/Products").glob("*.xctestrun"))
+    if len(manifests) != 1 or not manifests[0].is_file():
+        raise ValueError(f"Expected one Xcode test run manifest for {label}")
+    return manifests[0]
+
+
 def check_cached_products(manifest, revision, fresh):
     # Bind the cached manifest and installed bundles to the same source and XCTest.
     products = manifest.parent
@@ -168,7 +175,11 @@ def main():
                         help="Run the published provider screen after the four optimized measurements on the same device")
     parser.add_argument("--wait-for-boot", action="store_true",
                         help="Build while the hosted simulator starts, then wait for boot and fix its status-bar clock")
+    parser.add_argument("--cache-ready-output", type=Path,
+                        help="Append a CI output after both freshly built pinned references pass and retain their integrity")
     args = parser.parse_args()
+    if args.cache_ready_output and not args.reuse_published_build:
+        parser.error("--cache-ready-output requires --reuse-published-build")
     if args.include_published and not args.optimized:
         parser.error("--include-published requires --optimized")
     if args.first and not args.optimized:
@@ -198,12 +209,13 @@ def main():
     ).strip() for label in dict.fromkeys(order)}
     (out / "source-revisions.json").write_text(json.dumps(revisions, indent=2) + "\n")
     with ExitStack() as cleanup:
-        measure_builds(args, out, order, revisions, cleanup)
+        measure_builds(args, out, order, revisions, cleanup, args.cache_ready_output)
 
 
-def measure_builds(args, out, order, revisions, cleanup):
+def measure_builds(args, out, order, revisions, cleanup, cache_ready_output=None):
     completed_builds = set()
     failed_visits = []
+    passed_references = {}
     dashboard_build = out / "dashboard-candidate-build"
     for index, label in enumerate(order, 1):
         if label == "candidate" and args.optimized:
@@ -253,13 +265,11 @@ def measure_builds(args, out, order, revisions, cleanup):
             subprocess.run(["xcrun", "simctl", "bootstatus", args.device, "-b"], check=True)
             cleanup.enter_context(fixed_clock(args.device))
         if pinned_reference:
-            manifests = list((build / "Build/Products").glob("*.xctestrun"))
-            if len(manifests) != 1 or not manifests[0].is_file():
-                raise ValueError(f"Expected one Xcode test run manifest for {label}")
+            manifest = pinned_manifest(build, label)
             if args.reuse_published_build:
-                check_cached_products(manifests[0], revisions[label], build_first)
+                check_cached_products(manifest, revisions[label], build_first)
             action = "test-without-building"
-            options = ["-xctestrun", manifests[0]]
+            options = ["-xctestrun", manifest]
         command = ["xcodebuild", action, *options, "-destination", test_destination, *suite, "-resultBundlePath", result]
         with (out / (run + ".log")).open("w") as log:
             process = subprocess.run(command, cwd=destination, stdout=log, stderr=subprocess.STDOUT)
@@ -277,10 +287,21 @@ def measure_builds(args, out, order, revisions, cleanup):
             failed_visits.append(failure)
         else:
             process.check_returncode()
+            if pinned_reference:
+                passed_references[label] = build
             if args.optimized and label == "candidate":
                 # A later control can fail after the dashboard XCTest product is already usable.
                 dashboard_build.write_text(f"{revisions[label]} {args.device}\n")
         completed_builds.add(label)
+
+    # A recorded UI failure stays red even if the same pinned binary also passed.
+    # Publish only a complete cold pair whose bytes still match each build receipt.
+    if (cache_ready_output and not args.restored_reference_products
+            and passed_references.keys() == {"previous", "published"}):
+        for label, build in passed_references.items():
+            check_cached_products(pinned_manifest(build, label), revisions[label], fresh=False)
+        with cache_ready_output.open("a") as output:
+            output.write("reference-products-ready=true\n")
 
     if failed_visits:
         raise ProviderJourneyFailed("Failed provider UI journeys: " + "; ".join(failed_visits))
