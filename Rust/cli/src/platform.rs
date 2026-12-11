@@ -69,6 +69,9 @@ pub fn columns(c: char) -> usize {
     unsafe { cr_cli_columns(u32::from(c)).max(0) as usize }
 }
 pub fn control(c: char) -> bool {
+    if c.is_ascii() {
+        return c.is_ascii_control();
+    }
     unsafe { cr_cli_control(u32::from(c)) != 0 }
 }
 pub fn terminal_width() -> usize {
