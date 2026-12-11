@@ -1,6 +1,7 @@
 """Compare official quota requests and projections with the bundled v2.1.41 scripts."""
 import argparse
 import base64
+import filecmp
 import hashlib
 import json
 import shutil
@@ -9,9 +10,11 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-here = Path(__file__).resolve().parent
+from build_hosts import build_hosts
 parser = argparse.ArgumentParser()
-parser.add_argument("--reference-source", type=Path, required=True)
+source = parser.add_mutually_exclusive_group(required=True)
+source.add_argument("--reference-source", type=Path)
+source.add_argument("--prepared-hosts", type=Path, help="Use the pair built for this job by build_hosts.py")
 parser.add_argument("--library", type=Path, required=True)
 parser.add_argument("--previous-library", type=Path)
 parser.add_argument("--provider", choices=("venice", "synthetic", "crof", "clinepass", "clawrouter"), default="venice")
@@ -92,22 +95,23 @@ with tempfile.TemporaryDirectory(prefix="coderim-venice-") as tmp:
     root = Path(tmp)
     programs = {}
     rows = {}
-    for side, source in (("public", args.reference_source.resolve()), ("candidate", here.parents[2])):
-        output = root / side
-        build = ["dotnet", "build", str(here / "Venice.csproj"), "-c", "Release", "-m:1",
-                 "--artifacts-path", str(root / (side + "-build")), "-o", str(output),
-                 "-p:CoreProject=" + str(source / "Windows/src/CodeRim.Core/CodeRim.Core.csproj")]
-        if side == "candidate":
-            build += ["-p:CodeRimRustAccounting=true", "-p:CodeRimRustAccountingLibrary=" + str(args.library.resolve())]
-        subprocess.run(build, check=True, timeout=240)
+    library = args.library.resolve(strict=True)
+    hosts = args.prepared_hosts
+    if hosts is None:
+        hosts = root / "hosts"
+        build_hosts(args.reference_source, library, hosts)
+    if not filecmp.cmp(hosts / "candidate" / library.name, library, shallow=False):
+        raise ValueError("Prepared quota host contains a different candidate bridge")
+    for side in ("public", "candidate"):
+        output = hosts / side
         programs[side] = ["dotnet", str(output / "Venice.dll"), args.provider]
         rows[side] = [observation(x) for x in run(programs[side], cases)]
 
     fallback = None
     if args.previous_library:
         mixed = root / "current-host-previous-bridge"
-        shutil.copytree(root / "candidate", mixed)
-        shutil.copyfile(args.previous_library, mixed / args.library.name)
+        shutil.copytree(hosts / "candidate", mixed)
+        shutil.copyfile(args.previous_library, mixed / library.name)
         observed = [observation(row) for row in run(["dotnet", str(mixed / "Venice.dll"), args.provider], cases)]
         stable = [i for i in range(len(cases)) if i not in large_outcomes]
         mismatches = [i for i in stable if observed[i] != rows["public"][i]]

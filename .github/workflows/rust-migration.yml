@@ -972,14 +972,20 @@ jobs:
           PREVIOUS_NAME: openrouter-previous
           PREVIOUS_REVISION: ec12e1cccd2526181b9e18d7021382498631c400
         run: *build-previous-windows-library
+      - name: Build the public and candidate quota comparison programs
+        id: quota_hosts
+        if: ${{ !cancelled() && steps.quota_previous.outcome == 'success' }}
+        run: |
+          $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
+          python Scripts/rust_migration/windows-venice-balance/build_hosts.py --reference-source .migration-oracle --library "$library" "$env:RUNNER_TEMP/quota-hosts"
       - name: Compare official Venice balances and HTTP outcomes
         id: venice
-        if: ${{ !cancelled() && steps.quota_previous.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.quota_hosts.outcome == 'success' }}
         shell: pwsh
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
           $priorLibrary = Join-Path $env:RUNNER_TEMP 'quota-previous-target/${{ matrix.target }}/release/coderim_accounting_bridge.dll'
-          python Scripts/rust_migration/windows-venice-balance/check.py --previous-library "$priorLibrary" --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-venice-balance.json"
+          python Scripts/rust_migration/windows-venice-balance/check.py --previous-library "$priorLibrary" --prepared-hosts "$env:RUNNER_TEMP/quota-hosts" --library "$library" --output "windows-${{ matrix.arch }}-venice-balance.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: ${{ !cancelled() && (steps.venice.outcome == 'success' || steps.venice.outcome == 'failure') }}
         with:
@@ -988,12 +994,12 @@ jobs:
           if-no-files-found: ignore
       - name: Compare official Synthetic quota windows and HTTP outcomes
         id: synthetic
-        if: ${{ !cancelled() && steps.quota_previous.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.quota_hosts.outcome == 'success' }}
         shell: pwsh
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
           $priorLibrary = Join-Path $env:RUNNER_TEMP 'quota-previous-target/${{ matrix.target }}/release/coderim_accounting_bridge.dll'
-          python Scripts/rust_migration/windows-venice-balance/check.py --previous-library "$priorLibrary" --provider synthetic --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-synthetic-quota.json"
+          python Scripts/rust_migration/windows-venice-balance/check.py --previous-library "$priorLibrary" --provider synthetic --prepared-hosts "$env:RUNNER_TEMP/quota-hosts" --library "$library" --output "windows-${{ matrix.arch }}-synthetic-quota.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: ${{ !cancelled() && (steps.synthetic.outcome == 'success' || steps.synthetic.outcome == 'failure') }}
         with:
@@ -1002,12 +1008,12 @@ jobs:
           if-no-files-found: ignore
       - name: Compare official Crof quota windows and HTTP outcomes
         id: crof
-        if: ${{ !cancelled() && steps.quota_previous.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.quota_hosts.outcome == 'success' }}
         shell: pwsh
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
           $priorLibrary = Join-Path $env:RUNNER_TEMP 'quota-previous-target/${{ matrix.target }}/release/coderim_accounting_bridge.dll'
-          python Scripts/rust_migration/windows-venice-balance/check.py --previous-library "$priorLibrary" --provider crof --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-crof-quota.json"
+          python Scripts/rust_migration/windows-venice-balance/check.py --previous-library "$priorLibrary" --provider crof --prepared-hosts "$env:RUNNER_TEMP/quota-hosts" --library "$library" --output "windows-${{ matrix.arch }}-crof-quota.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: ${{ !cancelled() && (steps.crof.outcome == 'success' || steps.crof.outcome == 'failure') }}
         with:
@@ -1016,12 +1022,12 @@ jobs:
           if-no-files-found: ignore
       - name: Compare official ClinePass quota windows and HTTP outcomes
         id: clinepass
-        if: ${{ !cancelled() && steps.quota_previous.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.quota_hosts.outcome == 'success' }}
         shell: pwsh
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
           $priorLibrary = Join-Path $env:RUNNER_TEMP 'quota-previous-target/${{ matrix.target }}/release/coderim_accounting_bridge.dll'
-          python Scripts/rust_migration/windows-venice-balance/check.py --previous-library "$priorLibrary" --provider clinepass --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-clinepass-quota.json"
+          python Scripts/rust_migration/windows-venice-balance/check.py --previous-library "$priorLibrary" --provider clinepass --prepared-hosts "$env:RUNNER_TEMP/quota-hosts" --library "$library" --output "windows-${{ matrix.arch }}-clinepass-quota.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: ${{ !cancelled() && (steps.clinepass.outcome == 'success' || steps.clinepass.outcome == 'failure') }}
         with:
@@ -1030,12 +1036,12 @@ jobs:
           if-no-files-found: ignore
       - name: Compare official ClawRouter budget, usage and HTTP outcomes
         id: clawrouter
-        if: ${{ !cancelled() && steps.quota_previous.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.quota_hosts.outcome == 'success' }}
         shell: pwsh
         run: |
           $library = (Resolve-Path 'Rust/target/${{ matrix.target }}/release/coderim_accounting_bridge.dll').Path
           $priorLibrary = Join-Path $env:RUNNER_TEMP 'quota-previous-target/${{ matrix.target }}/release/coderim_accounting_bridge.dll'
-          python Scripts/rust_migration/windows-venice-balance/check.py --previous-library "$priorLibrary" --provider clawrouter --reference-source .migration-oracle --library "$library" --output "windows-${{ matrix.arch }}-clawrouter-ledger.json"
+          python Scripts/rust_migration/windows-venice-balance/check.py --previous-library "$priorLibrary" --provider clawrouter --prepared-hosts "$env:RUNNER_TEMP/quota-hosts" --library "$library" --output "windows-${{ matrix.arch }}-clawrouter-ledger.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: ${{ !cancelled() && (steps.clawrouter.outcome == 'success' || steps.clawrouter.outcome == 'failure') }}
         with:
