@@ -1,0 +1,1394 @@
+{
+  "cli": {
+    "previous": "ea5e3b7b9e086e80052ae81e4fe854583b2d6329",
+    "selected": "c5e069c31ae81d7982d0c033350d20e4318a8bba",
+    "public": "v2.1.41",
+    "publicHelperSha256": "63e21843437284359290d3acf6b363638b9053bdfa5338cbf8d555b5ffad7016",
+    "decision": "Classify ASCII controls directly. Foundation handles all other scalars. Darwin wcwidth continues to determine the width of every scalar.",
+    "unicodeControlCheck": {
+      "localesPerSlice": 288,
+      "asciiScalarsPerLocale": 128,
+      "mismatchesPerSlice": 0,
+      "asciiWidthExceptionsToNaiveRule": [
+        "zh_CN.GB18030 U+0007",
+        "ja_JP.SJIS U+005C",
+        "ja_JP.SJIS U+007E"
+      ]
+    },
+    "fixtures": {
+      "ascii": {
+        "bytes": 54955,
+        "sha256": "8ad0a5ab1dcb86d0796ae41be0af6bf2b99cf38c3b4a93601fdae07ee507f096"
+      },
+      "catalog": {
+        "bytes": 45581,
+        "sha256": "aebf1a78ad07406cdf5b79fcbf1362c646d5e074a7a757640f150b0adf1433bf"
+      },
+      "controls": {
+        "bytes": 2752,
+        "sha256": "21a06fbd8ca2782d0dd6342811e91ef03142cc17b88711699559b7f8b5809118"
+      },
+      "graphemes": {
+        "bytes": 4400,
+        "sha256": "028892cf8997149beb578d1e0f3f62ef4851b2e145e116b36eecae4ed1194a4b"
+      },
+      "late": {
+        "bytes": 47803,
+        "sha256": "960548ad6031f9f56fd75d70edb9e727b3eb74d2f73cbb9bcf0c8ceaf9611830"
+      },
+      "local": {
+        "bytes": 50923,
+        "sha256": "0d73c40287b7ff15b4d2840b2d6e80f629754ca88ff4eb5f84af61043a87860b"
+      },
+      "long-ascii": {
+        "bytes": 582955,
+        "sha256": "4b6d3b3c5ed89bc2a88c16f8360de23160c1dd907677fb869bcf040605d80b7a"
+      },
+      "long-late": {
+        "bytes": 497131,
+        "sha256": "362637df6eb926e5047514e6646ba92c6869a8e469397a07e08c0f350351ff00"
+      },
+      "long-local": {
+        "bytes": 507115,
+        "sha256": "459519c92d4f3de31f2a96884a501936ef9c165346dce1e3fb46c9cd28f467a6"
+      },
+      "tiny": {
+        "bytes": 372,
+        "sha256": "8e808e08dcad98f0a71513310f4c6df8cfca680186ed1171dfe67fda7b901fc7"
+      }
+    },
+    "verificationPerSlice": {
+      "publishedCliPairs": 267,
+      "smokeProcesses": 116,
+      "additionalPublishedCliPairs": 80,
+      "shortTimeouts": "Two initial Rosetta runs timed out in the public executable at the existing five-second bound. The full comparison and smoke suite subsequently passed in a detached process."
+    },
+    "buildBytes": {
+      "previous": 1942640,
+      "selected": 1942640
+    },
+    "measurement": "Apple Silicon host, native arm64 and Rosetta x86_64, two slices of ad-hoc signed release products. Medians are [process CPU ms, elapsed ms, peak RSS bytes]. Paired CPU observations are [previous, selected]. Each command uses a synthetic snapshot and the public process output as its byte oracle. Timing under local background load can vary.",
+    "wholeProcess": {
+      "arm64/tiny": {
+        "previous": [
+          26.373,
+          168.661,
+          8650752.0
+        ],
+        "selected": [
+          29.416,
+          145.034,
+          8683520.0
+        ],
+        "pairedCpuMs": [
+          [
+            25.235,
+            24.991
+          ],
+          [
+            22.892,
+            16.186
+          ],
+          [
+            27.512,
+            32.981
+          ],
+          [
+            17.304,
+            16.909
+          ],
+          [
+            25.014,
+            29.546
+          ],
+          [
+            32.126,
+            27.996
+          ],
+          [
+            28.941,
+            32.708
+          ],
+          [
+            29.741,
+            31.189
+          ],
+          [
+            30.92,
+            33.246
+          ],
+          [
+            24.602,
+            29.287
+          ]
+        ]
+      },
+      "arm64/catalog": {
+        "previous": [
+          34.425,
+          52.566,
+          9314304.0
+        ],
+        "selected": [
+          33.026,
+          48.678,
+          9314304.0
+        ],
+        "pairedCpuMs": [
+          [
+            27.449,
+            26.14
+          ],
+          [
+            41.437,
+            27.419
+          ],
+          [
+            17.403,
+            28.179
+          ],
+          [
+            37.469,
+            37.605
+          ],
+          [
+            36.633,
+            33.803
+          ],
+          [
+            33.691,
+            32.249
+          ],
+          [
+            35.16,
+            34.704
+          ],
+          [
+            36.749,
+            33.87
+          ],
+          [
+            28.602,
+            22.323
+          ],
+          [
+            31.854,
+            34.564
+          ]
+        ]
+      },
+      "arm64/ascii": {
+        "previous": [
+          34.969,
+          66.396,
+          9199616.0
+        ],
+        "selected": [
+          32.017,
+          64.057,
+          9289728.0
+        ],
+        "pairedCpuMs": [
+          [
+            29.112,
+            27.06
+          ],
+          [
+            39.69,
+            32.204
+          ],
+          [
+            35.329,
+            37.548
+          ],
+          [
+            30.508,
+            28.789
+          ],
+          [
+            37.95,
+            37.143
+          ],
+          [
+            34.609,
+            35.532
+          ],
+          [
+            29.901,
+            26.101
+          ],
+          [
+            43.3,
+            33.711
+          ],
+          [
+            35.852,
+            28.355
+          ],
+          [
+            34.113,
+            31.831
+          ]
+        ]
+      },
+      "arm64/local": {
+        "previous": [
+          32.497,
+          51.574,
+          9142272.0
+        ],
+        "selected": [
+          32.491,
+          63.48,
+          9191424.0
+        ],
+        "pairedCpuMs": [
+          [
+            31.721,
+            39.2
+          ],
+          [
+            30.6,
+            27.578
+          ],
+          [
+            32.213,
+            33.268
+          ],
+          [
+            20.731,
+            18.515
+          ],
+          [
+            33.585,
+            24.319
+          ],
+          [
+            36.838,
+            38.416
+          ],
+          [
+            30.744,
+            32.063
+          ],
+          [
+            39.512,
+            36.944
+          ],
+          [
+            32.781,
+            32.919
+          ],
+          [
+            33.875,
+            30.899
+          ]
+        ]
+      },
+      "arm64/late": {
+        "previous": [
+          34.499,
+          54.972,
+          9183232.0
+        ],
+        "selected": [
+          33.678,
+          65.588,
+          9265152.0
+        ],
+        "pairedCpuMs": [
+          [
+            36.305,
+            38.727
+          ],
+          [
+            39.206,
+            33.657
+          ],
+          [
+            30.473,
+            28.745
+          ],
+          [
+            32.269,
+            31.562
+          ],
+          [
+            38.404,
+            37.928
+          ],
+          [
+            32.973,
+            33.151
+          ],
+          [
+            33.033,
+            33.699
+          ],
+          [
+            35.965,
+            35.134
+          ],
+          [
+            37.607,
+            30.215
+          ],
+          [
+            33.023,
+            33.788
+          ]
+        ]
+      },
+      "x86_64/tiny": {
+        "previous": [
+          51.84,
+          323.387,
+          5457920.0
+        ],
+        "selected": [
+          47.708,
+          260.547,
+          5453824.0
+        ],
+        "pairedCpuMs": [
+          [
+            64.256,
+            47.496
+          ],
+          [
+            39.817,
+            46.857
+          ],
+          [
+            38.253,
+            38.104
+          ],
+          [
+            55.607,
+            47.92
+          ],
+          [
+            45.695,
+            39.805
+          ],
+          [
+            38.556,
+            57.721
+          ],
+          [
+            53.207,
+            52.455
+          ],
+          [
+            53.566,
+            43.43
+          ],
+          [
+            50.474,
+            48.499
+          ],
+          [
+            59.798,
+            48.511
+          ]
+        ]
+      },
+      "x86_64/catalog": {
+        "previous": [
+          53.762,
+          133.642,
+          5789696.0
+        ],
+        "selected": [
+          51.906,
+          135.09,
+          5789696.0
+        ],
+        "pairedCpuMs": [
+          [
+            56.089,
+            64.312
+          ],
+          [
+            49.557,
+            50.81
+          ],
+          [
+            47.909,
+            48.956
+          ],
+          [
+            50.792,
+            43.577
+          ],
+          [
+            53.293,
+            36.649
+          ],
+          [
+            54.232,
+            58.598
+          ],
+          [
+            55.19,
+            53.003
+          ],
+          [
+            52.702,
+            50.548
+          ],
+          [
+            59.769,
+            56.064
+          ],
+          [
+            62.689,
+            57.634
+          ]
+        ]
+      },
+      "x86_64/ascii": {
+        "previous": [
+          76.731,
+          383.453,
+          5801984.0
+        ],
+        "selected": [
+          64.441,
+          751.458,
+          5801984.0
+        ],
+        "pairedCpuMs": [
+          [
+            57.092,
+            67.4
+          ],
+          [
+            86.508,
+            100.337
+          ],
+          [
+            78.589,
+            66.141
+          ],
+          [
+            81.422,
+            62.741
+          ],
+          [
+            84.555,
+            85.484
+          ],
+          [
+            94.511,
+            85.656
+          ],
+          [
+            74.874,
+            58.715
+          ],
+          [
+            60.89,
+            57.833
+          ],
+          [
+            59.698,
+            60.1
+          ],
+          [
+            52.71,
+            39.551
+          ]
+        ]
+      },
+      "x86_64/local": {
+        "previous": [
+          51.742,
+          125.556,
+          5771264.0
+        ],
+        "selected": [
+          49.352,
+          78.764,
+          5781504.0
+        ],
+        "pairedCpuMs": [
+          [
+            51.149,
+            53.809
+          ],
+          [
+            52.806,
+            49.109
+          ],
+          [
+            56.137,
+            61.034
+          ],
+          [
+            54.092,
+            41.208
+          ],
+          [
+            38.228,
+            54.521
+          ],
+          [
+            51.021,
+            49.595
+          ],
+          [
+            34.005,
+            33.536
+          ],
+          [
+            33.209,
+            40.823
+          ],
+          [
+            52.335,
+            35.649
+          ],
+          [
+            55.59,
+            52.08
+          ]
+        ]
+      },
+      "x86_64/late": {
+        "previous": [
+          54.041,
+          480.889,
+          5750784.0
+        ],
+        "selected": [
+          50.514,
+          1079.914,
+          5763072.0
+        ],
+        "pairedCpuMs": [
+          [
+            52.282,
+            48.456
+          ],
+          [
+            87.369,
+            80.003
+          ],
+          [
+            69.004,
+            69.067
+          ],
+          [
+            62.402,
+            55.391
+          ],
+          [
+            62.399,
+            69.409
+          ],
+          [
+            55.8,
+            52.573
+          ],
+          [
+            46.612,
+            43.684
+          ],
+          [
+            36.144,
+            39.175
+          ],
+          [
+            46.931,
+            36.895
+          ],
+          [
+            34.581,
+            35.005
+          ]
+        ]
+      },
+      "arm64/long-ascii": {
+        "previous": [
+          55.828,
+          78.384,
+          11321344.0
+        ],
+        "selected": [
+          41.643,
+          83.973,
+          11370496.0
+        ],
+        "pairedCpuMs": [
+          [
+            62.272,
+            44.803
+          ],
+          [
+            55.11,
+            43.125
+          ],
+          [
+            56.808,
+            40.466
+          ],
+          [
+            55.659,
+            48.839
+          ],
+          [
+            56.793,
+            38.118
+          ],
+          [
+            55.146,
+            39.254
+          ],
+          [
+            55.996,
+            42.82
+          ],
+          [
+            57.448,
+            44.264
+          ],
+          [
+            54.971,
+            39.282
+          ],
+          [
+            54.243,
+            38.293
+          ]
+        ]
+      },
+      "arm64/long-local": {
+        "previous": [
+          55.415,
+          128.397,
+          11198464.0
+        ],
+        "selected": [
+          57.939,
+          210.952,
+          11272192.0
+        ],
+        "pairedCpuMs": [
+          [
+            41.51,
+            34.621
+          ],
+          [
+            38.466,
+            34.389
+          ],
+          [
+            46.853,
+            35.804
+          ],
+          [
+            43.425,
+            37.824
+          ],
+          [
+            50.527,
+            60.313
+          ],
+          [
+            70.867,
+            68.919
+          ],
+          [
+            60.304,
+            55.565
+          ],
+          [
+            70.776,
+            73.836
+          ],
+          [
+            78.737,
+            72.755
+          ],
+          [
+            74.578,
+            68.374
+          ]
+        ]
+      },
+      "arm64/long-late": {
+        "previous": [
+          73.846,
+          410.594,
+          11141120.0
+        ],
+        "selected": [
+          60.22,
+          188.752,
+          11223040.0
+        ],
+        "pairedCpuMs": [
+          [
+            99.504,
+            75.198
+          ],
+          [
+            93.437,
+            64.01
+          ],
+          [
+            78.327,
+            74.212
+          ],
+          [
+            81.292,
+            62.813
+          ],
+          [
+            72.61,
+            57.413
+          ],
+          [
+            68.655,
+            61.761
+          ],
+          [
+            67.981,
+            39.999
+          ],
+          [
+            51.294,
+            34.804
+          ],
+          [
+            50.884,
+            44.757
+          ],
+          [
+            75.083,
+            58.679
+          ]
+        ]
+      },
+      "x86_64/long-ascii": {
+        "previous": [
+          171.435,
+          198.461,
+          8761344.0
+        ],
+        "selected": [
+          110.712,
+          138.982,
+          8765440.0
+        ],
+        "pairedCpuMs": [
+          [
+            190.747,
+            79.828
+          ],
+          [
+            162.438,
+            111.775
+          ],
+          [
+            172.932,
+            104.472
+          ],
+          [
+            186.655,
+            123.606
+          ],
+          [
+            176.405,
+            101.84
+          ],
+          [
+            169.938,
+            118.626
+          ],
+          [
+            160.797,
+            95.353
+          ],
+          [
+            189.085,
+            109.648
+          ],
+          [
+            153.902,
+            114.576
+          ],
+          [
+            159.873,
+            135.365
+          ]
+        ]
+      },
+      "x86_64/long-local": {
+        "previous": [
+          108.044,
+          139.798,
+          8251392.0
+        ],
+        "selected": [
+          98.317,
+          121.547,
+          8275968.0
+        ],
+        "pairedCpuMs": [
+          [
+            140.105,
+            120.536
+          ],
+          [
+            103.799,
+            117.486
+          ],
+          [
+            132.905,
+            119.013
+          ],
+          [
+            84.762,
+            78.088
+          ],
+          [
+            104.825,
+            83.997
+          ],
+          [
+            106.252,
+            104.073
+          ],
+          [
+            109.837,
+            107.925
+          ],
+          [
+            114.026,
+            92.562
+          ],
+          [
+            112.242,
+            90.274
+          ],
+          [
+            103.819,
+            81.312
+          ]
+        ]
+      },
+      "x86_64/long-late": {
+        "previous": [
+          147.053,
+          176.608,
+          8337408.0
+        ],
+        "selected": [
+          101.917,
+          132.356,
+          8386560.0
+        ],
+        "pairedCpuMs": [
+          [
+            121.05,
+            98.472
+          ],
+          [
+            141.608,
+            94.44
+          ],
+          [
+            155.544,
+            113.894
+          ],
+          [
+            132.266,
+            103.21
+          ],
+          [
+            141.055,
+            117.591
+          ],
+          [
+            146.979,
+            109.403
+          ],
+          [
+            171.807,
+            82.873
+          ],
+          [
+            172.362,
+            94.916
+          ],
+          [
+            147.127,
+            122.361
+          ],
+          [
+            155.623,
+            100.625
+          ]
+        ]
+      }
+    },
+    "repeatedRendering": {
+      "scope": "One snapshot parse and 24 calls to the production renderer per instrumented process. Only the final rendering is printed. Includes process startup.",
+      "series": {
+        "arm64/long-local": {
+          "previous": [
+            581.634,
+            1609.82,
+            11370496.0
+          ],
+          "selected": [
+            513.019,
+            1520.2,
+            11329536.0
+          ],
+          "pairedCpuMs": [
+            [
+              581.468,
+              511.34
+            ],
+            [
+              587.984,
+              515.238
+            ],
+            [
+              632.126,
+              553.076
+            ],
+            [
+              564.511,
+              511.879
+            ],
+            [
+              600.738,
+              514.16
+            ],
+            [
+              570.948,
+              501.767
+            ],
+            [
+              581.8,
+              516.473
+            ],
+            [
+              571.652,
+              505.366
+            ]
+          ]
+        },
+        "arm64/long-ascii": {
+          "previous": [
+            1359.006,
+            2542.935,
+            11436032.0
+          ],
+          "selected": [
+            765.934,
+            1452.042,
+            11509760.0
+          ],
+          "pairedCpuMs": [
+            [
+              1485.063,
+              929.85
+            ],
+            [
+              1432.818,
+              925.78
+            ],
+            [
+              1279.154,
+              1012.405
+            ],
+            [
+              1328.867,
+              774.722
+            ],
+            [
+              1005.026,
+              693.117
+            ],
+            [
+              1497.022,
+              641.296
+            ],
+            [
+              1389.145,
+              746.871
+            ],
+            [
+              1179.052,
+              757.146
+            ]
+          ]
+        },
+        "arm64/long-late": {
+          "previous": [
+            1251.409,
+            2059.74,
+            11321344.0
+          ],
+          "selected": [
+            766.431,
+            1023.253,
+            11329536.0
+          ],
+          "pairedCpuMs": [
+            [
+              1040.577,
+              604.732
+            ],
+            [
+              987.47,
+              513.425
+            ],
+            [
+              1106.521,
+              645.142
+            ],
+            [
+              1252.388,
+              791.488
+            ],
+            [
+              1356.275,
+              810.971
+            ],
+            [
+              1276.638,
+              768.148
+            ],
+            [
+              1275.302,
+              764.715
+            ],
+            [
+              1250.43,
+              827.559
+            ]
+          ]
+        },
+        "x86_64/long-local": {
+          "previous": [
+            1245.822,
+            3900.126,
+            13432832.0
+          ],
+          "selected": [
+            1119.583,
+            2638.952,
+            13312000.0
+          ],
+          "pairedCpuMs": [
+            [
+              1114.366,
+              1110.391
+            ],
+            [
+              1291.05,
+              1139.394
+            ],
+            [
+              1154.598,
+              1029.222
+            ],
+            [
+              1311.688,
+              1088.976
+            ],
+            [
+              1349.148,
+              1212.768
+            ],
+            [
+              1247.869,
+              1128.775
+            ],
+            [
+              1243.775,
+              1962.792
+            ],
+            [
+              1220.436,
+              1081.254
+            ]
+          ]
+        },
+        "x86_64/long-ascii": {
+          "previous": [
+            2188.191,
+            11773.662,
+            14602240.0
+          ],
+          "selected": [
+            1218.304,
+            6991.621,
+            14524416.0
+          ],
+          "pairedCpuMs": [
+            [
+              2226.59,
+              1509.43
+            ],
+            [
+              2079.551,
+              1145.149
+            ],
+            [
+              2275.224,
+              1270.581
+            ],
+            [
+              2070.116,
+              1320.168
+            ],
+            [
+              2149.793,
+              1106.244
+            ],
+            [
+              1967.785,
+              1155.029
+            ],
+            [
+              2930.401,
+              1166.027
+            ],
+            [
+              2482.506,
+              1286.713
+            ]
+          ]
+        },
+        "x86_64/long-late": {
+          "previous": [
+            1762.998,
+            11196.051,
+            13029376.0
+          ],
+          "selected": [
+            884.709,
+            3549.322,
+            13723648.0
+          ],
+          "pairedCpuMs": [
+            [
+              1930.511,
+              1020.389
+            ],
+            [
+              1816.078,
+              1025.462
+            ],
+            [
+              1637.548,
+              1003.79
+            ],
+            [
+              1935.486,
+              867.57
+            ],
+            [
+              1742.068,
+              842.532
+            ],
+            [
+              1753.882,
+              829.222
+            ],
+            [
+              1772.115,
+              860.351
+            ],
+            [
+              1547.228,
+              901.849
+            ]
+          ]
+        }
+      }
+    },
+    "limits": "These timings measure the CLI. Native Intel CPU cost, Mac GUI cost, and battery energy were not measured by this series."
+  },
+  "windowsBuilds": {
+    "commit": "6b350260f5ed14f75879d98f1a688225b3a0151d",
+    "change": "Overlap the two dotnet build commands for the notch and SQLite comparisons. Each pair uses separate MSBuild output directories. The comparisons and timed samples still run in their original order.",
+    "scope": "One local pair per scheduling mode and project using .NET on an Apple Silicon Mac, a cached package restore and a Windows ARM64 bridge. This measures cross-build preparation only.",
+    "fixtures": {
+      "windows-notch-outline": {
+        "source": {
+          "bothReadySeconds": 14.381,
+          "overlapSeconds": 0
+        },
+        "proposal": {
+          "bothReadySeconds": 9.685,
+          "overlapSeconds": 9.115
+        }
+      },
+      "windows-model-cost": {
+        "source": {
+          "bothReadySeconds": 8.829,
+          "overlapSeconds": 0
+        },
+        "proposal": {
+          "bothReadySeconds": 4.607,
+          "overlapSeconds": 3.897
+        }
+      }
+    },
+    "failureBehavior": "A failed build prevents the comparisons. The executor joins the other build before returning.",
+    "referenceSources": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+    "candidateSources": "ea5e3b7b9e086e80052ae81e4fe854583b2d6329",
+    "commitMeaning": "Commit containing the scheduling change. Both scheduling modes built the same two source revisions."
+  },
+  "parity196": {
+    "run": {
+      "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/48530496751",
+      "head": "4e2c5cd022e34e657ef825d3c150837aaeffa6d2",
+      "attempt": 1,
+      "conclusion": "failure",
+      "outcomes": {
+        "failure": 9,
+        "success": 24
+      },
+      "failed": {
+        "macos-storage-menu (macos-26, arm64)": [
+          "Compare native status menu actions and rendering"
+        ],
+        "windows-package (windows-2025, x64, x86_64-pc-windows-msvc)": [
+          "Compare stable and candidate native WPF views"
+        ],
+        "windows-package (windows-11-arm, arm64, aarch64-pc-windows-msvc)": [],
+        "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+          "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+        ],
+        "macos-menu-replay": [
+          "Replay the signed menu probes in opposite order on a fresh Mac"
+        ],
+        "macos-15-intel-desktop": [
+          "Compare the published and packaged Settings windows"
+        ],
+        "macos-bundle-x86_64": [
+          "Observe the production update restart callback and bounded AppKit veto"
+        ],
+        "macos-settings-window-x86_64": [
+          "Compare the published and packaged Settings windows on the runner desktop"
+        ],
+        "iphone-provider-frames": [
+          "Require exact provider frames across builds and their repeats"
+        ]
+      }
+    },
+    "iphone": {
+      "frame-comparison": {
+        "available": 40,
+        "equal": 32,
+        "required": 40,
+        "exact": false,
+        "errors": {}
+      },
+      "original-four-frame-comparison": {
+        "available": 24,
+        "equal": 20,
+        "required": 24,
+        "exact": false,
+        "errors": {}
+      }
+    },
+    "iphoneFilteredDifference": "The eight unequal full-frame pairs differed at 394 pixels inside x=416..421, y=1476..1541."
+  },
+  "windows662": {
+    "windowsRun": {
+      "id": 48698851814,
+      "run": 662,
+      "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/48698851814",
+      "head": "ea5e3b7b9e086e80052ae81e4fe854583b2d6329",
+      "event": "push"
+    },
+    "failedJob": 149693055109,
+    "artifact": {
+      "id": 16480910246,
+      "sha256": "cbba38a37c42ec00cd2c1fa0c9220ddf4f19c6391b5f95a1b910b28c52f0cf8e"
+    },
+    "test": "CompanionLimitPresentationTests.OversizedCacheCannotReplaceAnExistingReadableSnapshot",
+    "operation": "Initial publication of a valid snapshot before oversize rejection is exercised. File.Move(overwrite=true), sharing violation 32, valid delete lease, staged file visible, destination not visible. No cleanup error recorded.",
+    "owner": "Unknown",
+    "open": "Earlier controlled Parity probes ran on separate runners. They do not identify the owner or prove a handle-based retry would resolve the observed case.",
+    "sameCommitControlRun": "https://github.com/dlfkdLR/CodeRim/actions/runs/48698851604",
+    "sameCommitControls": {
+      "arm64": {
+        "firstAndReplacementWrites": {
+          "public": {
+            "count": 640,
+            "failed": 0,
+            "invalidBytes": 0,
+            "retried": 0
+          },
+          "candidate": {
+            "count": 640,
+            "failed": 0,
+            "invalidBytes": 0,
+            "retried": 0
+          }
+        },
+        "selectedTestProcessExits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "x64": {
+        "firstAndReplacementWrites": {
+          "public": {
+            "count": 640,
+            "failed": 0,
+            "invalidBytes": 0,
+            "retried": 0
+          },
+          "candidate": {
+            "count": 640,
+            "failed": 0,
+            "invalidBytes": 0,
+            "retried": 0
+          }
+        },
+        "selectedTestProcessExits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "failedJobName": "windows-arm64-core",
+    "dependentStatusJob": "native-arm64 reported the required job failure."
+  },
+  "formal": {
+    "cli": "INCONCLUSIVE",
+    "windowsBuildScheduling": "INCONCLUSIVE"
+  }
+}
