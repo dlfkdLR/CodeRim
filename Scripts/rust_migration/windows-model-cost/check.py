@@ -1,5 +1,6 @@
 """Compare complete Windows Analytics prices and coverage against the released app and its SQLite history."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
@@ -24,15 +25,20 @@ def main():
     env = dict(os.environ, DOTNET_TieredCompilation="0", DOTNET_CLI_TELEMETRY_OPTOUT="1")
     with tempfile.TemporaryDirectory(prefix="coderim-model-cost-") as tmp:
         work = Path(tmp)
-        binaries = {}
-        for name, source in (("release", args.reference_source.resolve()), ("rust", ROOT)):
+        sources = [("release", args.reference_source.resolve()), ("rust", ROOT)]
+
+        def build(item):
+            name, source = item
             out = work / name
             cmd = ["dotnet", "build", HERE / "CostContract.csproj", "-c", "Release", "-m:1",
                    "-p:CodeRimSource=" + str(source), "-p:NuGetAudit=false", "--artifacts-path", out]
             if name == "rust":
                 cmd += ["-p:CodeRimRustAccounting=true", "-p:CodeRimRustAccountingLibrary=" + str(library)]
             subprocess.run(cmd, check=True, env=env)
-            binaries[name] = out / "bin/CostContract/release/CostContract.dll"
+            return name, out / "bin/CostContract/release/CostContract.dll"
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            binaries = dict(pool.map(build, sources))
 
         def run(name, operation):
             return subprocess.check_output(["dotnet", binaries[name], operation, work / "fixture.db"], env=env)

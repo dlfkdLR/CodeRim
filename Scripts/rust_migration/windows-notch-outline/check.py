@@ -1,5 +1,6 @@
 """Compare WPF geometry descriptions and rendered notch masks on the same Windows runner."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
@@ -20,15 +21,21 @@ def main():
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix='coderim-wpf-outline-') as temporary:
         work = Path(temporary)
-        bins = {}
-        for name, source in [('release', args.reference_source.resolve(strict=True)), ('candidate', ROOT)]:
+        sources = [('release', args.reference_source.resolve(strict=True)), ('candidate', ROOT)]
+
+        def build(item):
+            name, source = item
             out = work / name
             cmd = ['dotnet', 'build', HERE / 'NotchOutlineProbe.csproj', '-m:1', '-c', 'Release',
                    '-p:CodeRimSource=' + str(source), '--artifacts-path', out]
             if name == 'candidate':
                 cmd += ['-p:CodeRimRustAccounting=true', '-p:CodeRimRustAccountingLibrary=' + str(args.library.resolve(strict=True))]
             subprocess.run(cmd, check=True)
-            bins[name] = out / 'bin/NotchOutlineProbe/release/NotchOutlineProbe.dll'
+            return name, out / 'bin/NotchOutlineProbe/release/NotchOutlineProbe.dll'
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            bins = dict(pool.map(build, sources))
+
         def run(name, *args):
             return json.loads(subprocess.check_output(['dotnet',bins[name],*args],
                               env={**os.environ, 'DOTNET_TieredCompilation':'0'}))
