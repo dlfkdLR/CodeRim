@@ -29,32 +29,75 @@ CompanionFile.Diagnostic = (phase, code, stageExists, targetExists) =>
 };
 foreach (var degree in new[] { 1, 8 })
 foreach (var replace in new[] { false, true })
+    PublishBatch("account", "private", root, full, expected, degree, replace);
+
+// The failing ARM64 test first publishes the full restart cache directly in
+// the OS temp directory. Keep an identical private-directory control.
+var cached = new ProviderReading("codex", ReadingState.Ready,
+    [new("codex.primary", "5 hours", 95, now.AddMinutes(-1), 300),
+     new("codex.secondary", "Weekly", 40, now.AddDays(3), 10080),
+     new("rate-limit-reset-credits", "Reset credits", ResetsAt: now.AddMinutes(-1), RemainingCount: 2)], now);
+var cachedSnapshot = new CompanionSnapshot(1, now, [new("codex", "Codex", true, null,
+    CompanionLimitPresentation.ForDisplay(cached, "pro"), "owner-a", cached)]);
+// The fixture's finite whole-number percentages have the same published
+// JSON representation on both runtimes. Obtain its expected bytes without a file move.
+byte[] cachedBytes = JsonSerializer.SerializeToUtf8Bytes(cachedSnapshot, CompanionFile.JsonOptions);
+foreach (int degree in new[] { 1, 8 })
+{
+    PublishBatch("restart-cache", "private", root, cachedSnapshot, cachedBytes, degree, false);
+    PublishBatch("restart-cache", "system-temp", Path.GetTempPath(), cachedSnapshot, cachedBytes, degree, false);
+}
+Console.WriteLine(JsonSerializer.Serialize(receipts));
+
+void PublishBatch(string fixture, string location, string directory, CompanionSnapshot snapshot,
+    byte[] expectedBytes, int degree, bool replace)
 {
     const int count = 160;
     var observations = new ConcurrentQueue<object>();
     int failed = 0, invalid = 0, retried = 0, unavailable = 0, fallback = 0;
     Parallel.For(0,count,new ParallelOptions { MaxDegreeOfParallelism = degree },i =>
     {
-        string path = Path.Combine(root, Guid.NewGuid()+".json");
-        if (replace) File.WriteAllBytes(path,old);
-        var trace = new Trace(); ambient.Value = trace;
-        int code = 0;
-        try { CompanionFile.Write(full,path); }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { code = error.HResult & 0xffff; }
-        finally { ambient.Value = null; }
-        if (code != 0) Interlocked.Increment(ref failed);
+        string path = Path.Combine(directory, Guid.NewGuid()+".json");
+        var trace = new Trace();
+        int code = 0, probeError = 0, cleanupError = 0;
+        bool exists = false, intact = false;
+        try
+        {
+            if (replace) File.WriteAllBytes(path,old);
+            ambient.Value = trace;
+            try { CompanionFile.Write(snapshot,path); }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                code = error.HResult;
+            }
+            finally { ambient.Value = null; }
+            exists = File.Exists(path);
+            intact = code == 0 ? exists && File.ReadAllBytes(path).SequenceEqual(expectedBytes)
+                : replace ? exists && File.ReadAllBytes(path).SequenceEqual(old) : !exists;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            // Setup or verification failed. Preserve the original publication result too.
+            probeError = error.HResult;
+        }
+        finally
+        {
+            try { File.Delete(path); }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                cleanupError = error.HResult;
+            }
+        }
+        if (code != 0 || probeError != 0 || cleanupError != 0) Interlocked.Increment(ref failed);
         if (trace.Fallback) Interlocked.Increment(ref fallback);
         if (trace.Lease > 0) Interlocked.Increment(ref unavailable);
         if (trace.Errors.Count > 0) Interlocked.Increment(ref retried);
-        bool exists = File.Exists(path);
-        bool intact = code == 0 ? exists && File.ReadAllBytes(path).SequenceEqual(expected)
-            : replace ? exists && File.ReadAllBytes(path).SequenceEqual(old) : !exists;
-        if (!intact) Interlocked.Increment(ref invalid);
-        if (code != 0 || !intact || trace.Errors.Count > 0 || trace.Lease > 0 || trace.Fallback)
-            observations.Enqueue(new { index=i, code, trace.Lease, trace.Fallback, trace.Errors, intact, exists });
-        if (exists) File.Delete(path);
+        if (probeError == 0 && !intact) Interlocked.Increment(ref invalid);
+        if (code != 0 || probeError != 0 || cleanupError != 0 || !intact
+            || trace.Errors.Count > 0 || trace.Lease > 0 || trace.Fallback)
+            observations.Enqueue(new { index=i, code = code & 0xffff, probeError, cleanupError,
+                trace.Lease, trace.Fallback, trace.Errors, intact, exists });
     });
-    receipts.Add(new { degree, replace, count, failed, invalidBytes=invalid, retried, unavailable, fallback, observations });
+    receipts.Add(new { fixture, location, degree, replace, count, failed, invalidBytes=invalid, retried, unavailable, fallback, observations });
 }
-Console.WriteLine(JsonSerializer.Serialize(receipts));
 internal sealed class Trace { internal int? Lease; internal bool Fallback; internal List<object> Errors { get; } = []; }
