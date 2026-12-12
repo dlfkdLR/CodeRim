@@ -1,0 +1,833 @@
+{
+  "reviewedRevision": "7edef860caf8e16fdb4f991444a1970923358054",
+  "publicRelease": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "sourceInventory": {
+    "previousRevision": "16ef424e3157831a8cfd93484d529d29a3bbb055",
+    "priorReview": "verification/2026-12-12/mac-cli-and-hosted-parity.json",
+    "scope": "All tracked .rs and .bin files except the nonproduction files listed in the original ownership register. Each index hashes sorted path, tab, Git blob ID and newline.",
+    "previousCount": 206,
+    "previousIndexSHA256": "5bc1990b6c747ba4da7593e4630e1f01a940490570bc599da85d3f33e7801912",
+    "currentCount": 206,
+    "currentIndexSHA256": "adcf7f79d2115444c7133b09f69eab1a2d78e389d0e232199521d781159fec08",
+    "changed": {
+      "Rust/cli/src/main.rs": {
+        "old": "b9597861c08e397c46ae1b39880a28fa95df094e",
+        "new": "b5b2e5e724d78ef4730b87288cfb4c666debe77f"
+      }
+    },
+    "decision": "Rust owns the macOS CLI watch loop. Release the report and snapshot after flushing, before sleeping. The other 205 blobs retain the previous decisions. This index tracks source ownership. It does not revalidate every platform or call."
+  },
+  "hosted": {
+    "revision": "9c4349a1bafdd4e9acdf30463213c651b2023487",
+    "workflows": {
+      "windows": {
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/48921625186",
+        "attempt": 1,
+        "conclusion": "success",
+        "outcomes": {
+          "success": 7,
+          "skipped": 1
+        },
+        "failed": {}
+      },
+      "ordinary": {
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/48921625172",
+        "attempt": 1,
+        "conclusion": "success",
+        "outcomes": {
+          "success": 6
+        },
+        "failed": {}
+      },
+      "parity": {
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/48921625167",
+        "attempt": 1,
+        "conclusion": "failure",
+        "outcomes": {
+          "success": 25,
+          "failure": 5,
+          "skipped": 2
+        },
+        "failed": {
+          "macos-storage-menu (macos-26, arm64)": [
+            "Compare native status menu actions and rendering"
+          ],
+          "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+            "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+          ],
+          "macos-menu-replay": [
+            "Replay the signed menu probes in opposite order on a fresh Mac",
+            "Run actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a"
+          ],
+          "macos-bundle-x86_64": [
+            "Observe the production update restart callback and bounded AppKit veto"
+          ],
+          "iphone-provider-frames": [
+            "Require exact provider frames across builds and their repeats"
+          ]
+        }
+      }
+    },
+    "desktop": {
+      "windows-arm64": {
+        "archive": {
+          "id": 16594431523,
+          "digest": "sha256:a6566cbba7efe70fb9191c1ea0638214631739c4c6fa61dfb46612a15e78e302"
+        },
+        "compositorExact": 25,
+        "physicalCompared": 0,
+        "physicalExact": 0,
+        "sessionList": {
+          "sameLayout": true,
+          "physical": null,
+          "compositor": true
+        },
+        "storedPngPairsVerifiedWithBothDecoders": 5
+      },
+      "tray-arm64": {
+        "archive": {
+          "id": 16593408175,
+          "digest": "sha256:ce8db24ee867dec6aa10ce99046b94d807c83b303523051db7028f1e2cbacbf6"
+        },
+        "complete": false,
+        "failure": "public attempt 1: the hidden Win32 control failed at added",
+        "public": {
+          "attempts": 5,
+          "registered": 0,
+          "hiddenAdded": 0,
+          "foregroundApps": [
+            "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App"
+          ]
+        },
+        "rust": {
+          "attempts": 5,
+          "registered": 0,
+          "hiddenAdded": 0,
+          "foregroundApps": [
+            "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App"
+          ]
+        }
+      },
+      "windows-x64": {
+        "archive": {
+          "id": 16593786775,
+          "digest": "sha256:c372ce553b2d3dc4f1ee458d6c2240b1847618ffd60519a2c7bbf5880d9dfd52"
+        },
+        "compositorExact": 25,
+        "physicalCompared": 25,
+        "physicalExact": 25,
+        "sessionList": {
+          "sameLayout": true,
+          "physical": true,
+          "compositor": true
+        },
+        "storedPngPairsVerifiedWithBothDecoders": 5
+      },
+      "tray-x64": {
+        "archive": {
+          "id": 16594427496,
+          "digest": "sha256:5c39fb2ca8f2ad40725d6dc01e0d78cf35a7ae309c64398f6df6c0e7daad1dba"
+        },
+        "complete": true,
+        "failure": null,
+        "public": {
+          "attempts": 5,
+          "registered": 5,
+          "hiddenAdded": 5,
+          "foregroundApps": []
+        },
+        "rust": {
+          "attempts": 5,
+          "registered": 5,
+          "hiddenAdded": 5,
+          "foregroundApps": []
+        }
+      },
+      "menu-arm64": {
+        "archive": {
+          "id": 16593947093,
+          "digest": "sha256:de46d35eb86f66b7790a898c63fafc2581d5d62d38e05415e70f462faeb25f0c"
+        },
+        "initial": {
+          "size": [
+            231,
+            152
+          ],
+          "differentPixels": 4
+        },
+        "order": [
+          "release",
+          "rust"
+        ],
+        "runnerImage": "20261130.0538.1",
+        "osBuild": "25G332",
+        "failures": [
+          "The captured popup pixels differ; inspect the two PNGs",
+          "Repeated popup frames were incomplete or their pixels differed"
+        ],
+        "reverse": {
+          "size": [
+            231,
+            152
+          ],
+          "differentPixels": 0
+        },
+        "differentFromFirst": {
+          "release": 4,
+          "rust": 0
+        },
+        "crossRun": "Same position across 199 and 200 matched at all four positions in native RGBA and libpng. The runner image, OS build, observed state and reported executable hashes matched. Commits and runs differ. The first pair in each run still fails.",
+        "replay": {
+          "job": 150462826624,
+          "image": "20261207.0551.1",
+          "os": "25G342",
+          "result": "Replay refused a different runner image before capture."
+        }
+      },
+      "menu-x86_64": {
+        "archive": {
+          "id": 16594341344,
+          "digest": "sha256:d74d7f24951219b13acf962dd5e561fa831612f760837a5ba638ef998e6adffe"
+        },
+        "initial": {
+          "size": [
+            231,
+            152
+          ],
+          "differentPixels": 0
+        },
+        "order": [
+          "release",
+          "rust"
+        ],
+        "runnerImage": "20261208.0923.1",
+        "osBuild": "25G342",
+        "failures": []
+      }
+    },
+    "iphone": {
+      "archive": {
+        "id": 16593594860,
+        "digest": "sha256:461b954a3e8602e056f4731546780e6a1b8795d8b63c47c5799528481ed4736d"
+      },
+      "sourceRevisions": {
+        "previous": "68adbbaede03385ca2e2953b671199ee60fbd1cd",
+        "candidate": "9c4349a1bafdd4e9acdf30463213c651b2023487",
+        "published": "14c332b30fd35cd266b40a4f9384b4b065b63707"
+      },
+      "testCases": {
+        "1-previous": {
+          "testSearch()": "Passed",
+          "testSelectionTraits()": "Passed"
+        },
+        "2-candidate": {
+          "testSearch()": "Passed",
+          "testSelectionTraits()": "Passed"
+        },
+        "3-candidate": {
+          "testSearch()": "Passed",
+          "testSelectionTraits()": "Passed"
+        },
+        "4-previous": {
+          "testSearch()": "Passed",
+          "testSelectionTraits()": "Passed"
+        },
+        "5-published": {
+          "testSearch()": "Passed",
+          "testSelectionTraits()": "Passed"
+        }
+      },
+      "failedMessages": {},
+      "exact": false,
+      "missing": {},
+      "frames": {
+        "settled-provider-list": {
+          "planned": 10,
+          "available": 10,
+          "equal": 10,
+          "unequal": {}
+        },
+        "settled-provider-match": {
+          "planned": 10,
+          "available": 10,
+          "equal": 6,
+          "unequal": {
+            "1-previous vs 2-candidate": 394,
+            "2-candidate vs 3-candidate": 394,
+            "2-candidate vs 4-previous": 394,
+            "2-candidate vs 5-published": 394
+          }
+        },
+        "settled-no-provider": {
+          "planned": 10,
+          "available": 10,
+          "equal": 6,
+          "unequal": {
+            "1-previous vs 3-candidate": 394,
+            "2-candidate vs 3-candidate": 394,
+            "3-candidate vs 4-previous": 394,
+            "3-candidate vs 5-published": 394
+          }
+        },
+        "before-provider-selection-screen": {
+          "planned": 10,
+          "available": 10,
+          "equal": 10,
+          "unequal": {}
+        }
+      },
+      "scope": "Hosted iOS Simulator. Four search and selection states on five visits. Pixel comparisons include each full recorded frame.",
+      "measuredMedianSeconds": {
+        "1-previous": {
+          "cpu": 0.557327,
+          "clock": 1.925267
+        },
+        "2-candidate": {
+          "cpu": 0.639662,
+          "clock": 1.924467
+        },
+        "3-candidate": {
+          "cpu": 0.528824,
+          "clock": 1.775144
+        },
+        "4-previous": {
+          "cpu": 0.514181,
+          "clock": 1.842421
+        },
+        "5-published": {
+          "cpu": 0.430521,
+          "clock": 1.752524
+        }
+      },
+      "measurement": "Seven search samples per completed visit. CPU belongs to the simulator app. Clock time also covers XCTest typing and waiting for the result.",
+      "crossCheck": "Both decoders agreed on all 40 pairs of the 20 xcresult images. Each of the eight unequal pairs differed at 394 pixels within the insertion caret. In the match view visit 2 lacked the blue caret at x416\u2013421, y1476\u20131541. In the empty view visit 3 lacked it at x572\u2013577, y1476\u20131541. Coordinates are inclusive. Full frames remain required. Search CPU varied and exceeded the single published visit."
+    },
+    "packages": {
+      "arm64": {
+        "archive": {
+          "id": 16593924381,
+          "digest": "sha256:f2bff79337b4744f29c2ab5ce8ed7439d91f25377ebcf33ba51870963a07ed94"
+        },
+        "restartCases": [
+          "published",
+          "rust",
+          "rapid-exit",
+          "rolled-back-bundle",
+          "published-veto-through-timeout",
+          "veto-through-timeout"
+        ],
+        "renameSamples": 15,
+        "recoveryTimeouts": [],
+        "events": [
+          1,
+          2,
+          3,
+          3
+        ]
+      },
+      "x86_64": {
+        "archive": {
+          "id": 16595941600,
+          "digest": "sha256:9c24f69b2fafeaa690065f8b7562ca4eb2d804bc97470fbb571481fd1defb75f"
+        },
+        "restartCases": [
+          "published",
+          "rust",
+          "rapid-exit",
+          "rolled-back-bundle",
+          "published-veto-through-timeout",
+          "veto-through-timeout"
+        ],
+        "renameSamples": 15,
+        "recoveryTimeouts": [
+          "candidate",
+          "published"
+        ],
+        "events": [
+          1,
+          2,
+          3,
+          3
+        ]
+      },
+      "packages": {
+        "zip": {
+          "bytes": 27510121,
+          "packageSha256": "bfdbe9dd4625cf18d1d450085d0f703db3027d5114fa50bc0a72f94111b98b9d"
+        },
+        "dmg": {
+          "bytes": 31028643,
+          "packageSha256": "b95cb71e0ee88e52f0c05ed18aad34c4ca262f25bdc9bb7ca2c184502d094f49"
+        }
+      },
+      "scope": "Offline CI ZIP and DMG. Both architectures preserved fingerprints in the stable, upgraded and rolled-back stores. Integrity was ok for all four stages including a separate replay. The schema stayed at 18 and replay reproduced all three events. Both Intel alert timeouts sampled ISIconManager. No production install or updater service."
+    },
+    "mac": {
+      "arm64": {
+        "archive": {
+          "id": 16595157892,
+          "digest": "sha256:6b3eda7186b3315272d0a78d5c96ce4223e69efd143f941b96bb48092751d601"
+        },
+        "idle": {
+          "os": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+          "power_source": "Now drawing from 'AC Power'",
+          "scope": "Main app PID. Empty profile, network and personal home blocked. No control of concurrent system load.",
+          "median": {
+            "reference": {
+              "cpu_ms": 1217.20641666,
+              "energy_nj": 0,
+              "disk_read_bytes": 0,
+              "disk_written_bytes": 0,
+              "interrupt_wakeups": 431,
+              "package_idle_wakeups": 334,
+              "logical_writes": 0,
+              "cpu_percent": 1.3499179985899132,
+              "resident_bytes": 88965120,
+              "footprint_bytes": 20646080,
+              "peak_footprint_bytes": 20809920
+            },
+            "candidate": {
+              "cpu_ms": 272.61025000000006,
+              "energy_nj": 0,
+              "disk_read_bytes": 0,
+              "disk_written_bytes": 0,
+              "interrupt_wakeups": 386,
+              "package_idle_wakeups": 307,
+              "logical_writes": 0,
+              "cpu_percent": 0.3024267617552076,
+              "resident_bytes": 88489984,
+              "footprint_bytes": 19466304,
+              "peak_footprint_bytes": 19515456
+            }
+          },
+          "sampleRows": 6
+        },
+        "launch": {
+          "os": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+          "power_source": "Now drawing from 'AC Power'",
+          "scope": "Process spawn to the first observed layer-25 notch. One new profile and one reopen per pair. OS file caches are uncontrolled; network and personal home are blocked.",
+          "median": {
+            "reference": {
+              "fresh_profile": 411.63383299999623,
+              "reopened_profile": 416.0662079999895
+            },
+            "candidate": {
+              "fresh_profile": 334.0122500000007,
+              "reopened_profile": 305.69929099999626
+            }
+          },
+          "sampleRows": 10,
+          "launches": 20,
+          "samplesPerAppAndPhase": 5
+        }
+      },
+      "x86_64": {
+        "archive": {
+          "id": 16596050304,
+          "digest": "sha256:69354e4f33ad88b9dfec00bd39d4b86f2262ce7c385e8b553582e4de24a5f70b"
+        },
+        "idle": {
+          "os": "macOS-26.7.3-x86_64-i386-64bit-Mach-O",
+          "power_source": "Now drawing from 'AC Power'",
+          "scope": "Main app PID. Empty profile, network and personal home blocked. No control of concurrent system load.",
+          "median": {
+            "reference": {
+              "cpu_ms": 1316.920194,
+              "energy_nj": 0,
+              "disk_read_bytes": 0,
+              "disk_written_bytes": 0,
+              "interrupt_wakeups": 402,
+              "package_idle_wakeups": 292,
+              "logical_writes": 0,
+              "cpu_percent": 1.4609714835944025,
+              "resident_bytes": 50384896,
+              "footprint_bytes": 13869056,
+              "peak_footprint_bytes": 13922304
+            },
+            "candidate": {
+              "cpu_ms": 213.18526000000008,
+              "energy_nj": 0,
+              "disk_read_bytes": 0,
+              "disk_written_bytes": 0,
+              "interrupt_wakeups": 388,
+              "package_idle_wakeups": 262,
+              "logical_writes": 0,
+              "cpu_percent": 0.23637547666684558,
+              "resident_bytes": 49397760,
+              "footprint_bytes": 12992512,
+              "peak_footprint_bytes": 12992512
+            }
+          },
+          "sampleRows": 6
+        },
+        "launch": {
+          "os": "macOS-26.7.3-x86_64-i386-64bit-Mach-O",
+          "power_source": "Now drawing from 'AC Power'",
+          "scope": "Process spawn to the first observed layer-25 notch. One new profile and one reopen per pair. OS file caches are uncontrolled; network and personal home are blocked.",
+          "median": {
+            "reference": {
+              "fresh_profile": 720.7612169995627,
+              "reopened_profile": 653.0544910001481
+            },
+            "candidate": {
+              "fresh_profile": 664.7608120001678,
+              "reopened_profile": 599.8015459999806
+            }
+          },
+          "sampleRows": 10,
+          "launches": 20,
+          "samplesPerAppAndPhase": 5
+        }
+      }
+    },
+    "steps": [
+      {
+        "head": "535c8ea3c9fe16814ed5904233004400ee4fa30c",
+        "run": 199,
+        "packageJob": 150444021368,
+        "installSeconds": 38,
+        "secondsToSearchRunner": 848,
+        "searchComparisonSeconds": 1552,
+        "searchConclusion": "failure"
+      },
+      {
+        "head": "9c4349a1bafdd4e9acdf30463213c651b2023487",
+        "run": 200,
+        "packageJob": 150461980225,
+        "installSeconds": 29,
+        "secondsToSearchRunner": 160,
+        "searchComparisonSeconds": 1504,
+        "searchConclusion": "success"
+      }
+    ],
+    "limits": "Independent hosted runs, different job mixes and caches. Timings include scheduling variability. AC energy counters were zero. Missing settings and dashboard comparisons remain open."
+  },
+  "local": {
+    "cliWatch": {
+      "revision": "7205f1bdfe6fa7d49cae9a0762b66a95a1d933a3",
+      "scope": "macOS synthetic snapshots only. Drop the rendered value and parsed snapshot after a successful write and before the next watch delay.",
+      "instrumented": {
+        "platform": "Apple Silicon",
+        "cases": 44,
+        "fewerLiveRequestedBytesBeforeSleep": [
+          2736,
+          1505238
+        ],
+        "longAscii96Columns": {
+          "source": 1377896,
+          "proposal": 2282
+        },
+        "equalPeakAndAllocationCount": true
+      },
+      "process": {
+        "universalHelperBytes": {
+          "source": 1941152,
+          "proposal": 1941152
+        },
+        "cliChecksPerSlice": 116,
+        "publicComparisonCasesPerSlice": 271,
+        "watch": "Three reports followed by invalid JSON. Public, previous Rust and candidate matched stdout, stderr and exit 69 in six launch orders on arm64 and Rosetta in both text and JSON modes.",
+        "limits": "The initial Rosetta test with a shared barrier observed one extra identical third report from the previous Rust binary. Input replacement times were unavailable. The independent replacement check matched. Process CPU and peak RSS varied.",
+        "rss": "Four pairs per case, measured through six seconds of a configured one-hour sleep. Medians of paired changes in resident KiB.",
+        "residentKiBDelta": {
+          "arm64-terminal": 32.0,
+          "arm64-json": -16.0,
+          "x86_64-terminal": 36.0,
+          "x86_64-json": -38.0
+        }
+      },
+      "gate": "INCONCLUSIVE"
+    },
+    "cliWrapping": {
+      "decision": "Keep current wrapping. Three experiments joined rows, aggregated a report as a vector or appended to a growing string. None were integrated.",
+      "conditions": 55,
+      "growingStringLowerPeakCount": 51,
+      "growingStringMoreBytesAtReturnCount": 55,
+      "limits": "For all three long inputs on both slices, only the growing string consistently lowered median peak RSS. The earlier trials increased it for some long inputs. In each trial the tiny arm64 input increased median peak RSS by 64 KiB.",
+      "gate": "INCONCLUSIVE",
+      "medianPeakRSSDeltaKiBInTrialOrder": [
+        {
+          "arm64/long-ascii": -144.0,
+          "arm64/tiny": 64.0,
+          "arm64/long-local": 88.0,
+          "arm64/long-late": -144.0,
+          "x86_64/long-ascii": -46.0,
+          "x86_64/long-local": 58.0,
+          "x86_64/long-late": -18.0
+        },
+        {
+          "arm64/long-ascii": -160.0,
+          "arm64/tiny": 64.0,
+          "arm64/long-local": 16.0,
+          "arm64/long-late": -240.0,
+          "x86_64/long-ascii": -130.0,
+          "x86_64/long-local": -82.0,
+          "x86_64/long-late": -134.0
+        },
+        {
+          "arm64/long-ascii": -888.0,
+          "arm64/tiny": 64.0,
+          "arm64/long-local": -688.0,
+          "arm64/long-late": -896.0,
+          "x86_64/long-ascii": -886.0,
+          "x86_64/long-local": -648.0,
+          "x86_64/long-late": -744.0
+        }
+      ]
+    },
+    "storage": {
+      "scope": "Three untimed fixture drivers in private directories. Four local paired runs per architecture. Seconds are medians including Swift compilation. x86_64 used Rosetta. The remaining 24 commands were checked for routing, not executed in the local timing loop.",
+      "costs": {
+        "arm64": {
+          "source": {
+            "elapsed": 28.212,
+            "childCPU": 26.92
+          },
+          "proposal": {
+            "elapsed": 17.788,
+            "childCPU": 27.569
+          }
+        },
+        "x86_64": {
+          "source": {
+            "elapsed": 38.361,
+            "childCPU": 34.33
+          },
+          "proposal": {
+            "elapsed": 23.559,
+            "childCPU": 33.513
+          }
+        }
+      },
+      "checks": "27 commands in each routing check. Preserved serial order and at most two concurrent drivers. 24 injected failures propagated. Per measured run, 308 CLI link scenarios, 37 file activity states, 1278 projection inputs and 392 provider and snapshot projections matched. Hosted costs remain open.",
+      "gate": "INCONCLUSIVE",
+      "revision": "54a7d4b39fef06703122b8aa746706ab94988bae"
+    },
+    "cliRecordKeys": {
+      "decision": "Keep existing record key tracking",
+      "cost": "The same 2100 day matrix with no costs issued 172300 more bytes of allocation requests despite fewer calls. Peak process RSS medians increased for five of eight arm64 scenarios.",
+      "gate": "INCONCLUSIVE",
+      "trial": "Preallocate six keys when reading record objects. Allocation requests are cumulative bytes. No production change."
+    },
+    "iconPaths": {
+      "revision": "7edef860caf8e16fdb4f991444a1970923358054",
+      "decision": "Keep shared Rust contour projection. SwiftUI lazily retains one path per mark for 22 by 22 points at the origin. Other bounds still use the existing projection. No general cache.",
+      "gate": "INCONCLUSIVE",
+      "checks": {
+        "arm64": {
+          "states": 12000,
+          "geometryAndRaster": 282,
+          "original258SHA256": "f7676b75a2ce344a1c0ea7123c53636f33a371bef0c3385c9249dd7336310ce4",
+          "all282SHA256": "38f8df148b0f337ba39fdfa8d092a8b564e4a6ec911c7507c017154dd0999130"
+        },
+        "x86_64": {
+          "states": 12000,
+          "geometryAndRaster": 282,
+          "original258SHA256": "3d748ac1098eb0c62da274ac2c0f5963ee85ff0cc9609adf06d663d3cad9af5d",
+          "all282SHA256": "fab1699925bc0ded9839ddc7075215282e7c5cc77c33378788f514237215f77b"
+        }
+      },
+      "measurements": {
+        "arm64": {
+          "fixedFirst": {
+            "fixedFill": {
+              "source": [
+                32207.67,
+                10895360.0
+              ],
+              "proposal": [
+                30469.83,
+                10911744.0
+              ],
+              "wins": 8
+            },
+            "changingFill": {
+              "source": [
+                54527.0,
+                11370496.0
+              ],
+              "proposal": [
+                56000.33,
+                11280384.0
+              ],
+              "wins": 4
+            }
+          },
+          "offsetVariableFirst": {
+            "mixedFill": {
+              "source": [
+                40533.17,
+                11223040.0
+              ],
+              "proposal": [
+                39198.83,
+                11223040.0
+              ],
+              "wins": 7
+            },
+            "fixedFill": {
+              "source": [
+                31873.0,
+                11223040.0
+              ],
+              "proposal": [
+                28096.67,
+                11223040.0
+              ],
+              "wins": 8
+            },
+            "changingFill": {
+              "source": [
+                53089.17,
+                10862592.0
+              ],
+              "proposal": [
+                54209.17,
+                10862592.0
+              ],
+              "wins": 3
+            }
+          },
+          "originVariableFirst": {
+            "mixedFill": {
+              "source": [
+                33325.33,
+                11206656.0
+              ],
+              "proposal": [
+                29727.67,
+                11231232.0
+              ],
+              "wins": 8
+            },
+            "fixedFill": {
+              "source": [
+                32486.0,
+                11223040.0
+              ],
+              "proposal": [
+                27915.83,
+                11231232.0
+              ],
+              "wins": 8
+            },
+            "changingFill": {
+              "source": [
+                31607.5,
+                10813440.0
+              ],
+              "proposal": [
+                31119.67,
+                10854400.0
+              ],
+              "wins": 5
+            }
+          }
+        },
+        "x86_64": {
+          "fixedFirst": {
+            "fixedFill": {
+              "source": [
+                48037.33,
+                5406720.0
+              ],
+              "proposal": [
+                42611.0,
+                5347328.0
+              ],
+              "wins": 8
+            },
+            "changingFill": {
+              "source": [
+                70100.0,
+                5466112.0
+              ],
+              "proposal": [
+                71238.0,
+                5552128.0
+              ],
+              "wins": 4
+            }
+          },
+          "offsetVariableFirst": {
+            "mixedFill": {
+              "source": [
+                58410.0,
+                5552128.0
+              ],
+              "proposal": [
+                56136.5,
+                5568512.0
+              ],
+              "wins": 6
+            },
+            "fixedFill": {
+              "source": [
+                46773.5,
+                5554176.0
+              ],
+              "proposal": [
+                43050.5,
+                5576704.0
+              ],
+              "wins": 8
+            },
+            "changingFill": {
+              "source": [
+                70500.5,
+                5208064.0
+              ],
+              "proposal": [
+                69634.5,
+                5089280.0
+              ],
+              "wins": 4
+            }
+          },
+          "originVariableFirst": {
+            "mixedFill": {
+              "source": [
+                48196.33,
+                5249024.0
+              ],
+              "proposal": [
+                47411.17,
+                5480448.0
+              ],
+              "wins": 6
+            },
+            "fixedFill": {
+              "source": [
+                47588.67,
+                5337088.0
+              ],
+              "proposal": [
+                43162.0,
+                5529600.0
+              ],
+              "wins": 8
+            },
+            "changingFill": {
+              "source": [
+                46610.83,
+                5013504.0
+              ],
+              "proposal": [
+                48673.67,
+                5300224.0
+              ],
+              "wins": 2
+            }
+          }
+        }
+      },
+      "unsignedBundleBytes": {
+        "source": 4397012,
+        "proposal": 4399036
+      },
+      "scope": "Release iOS build for a generic device without signing. Desktop SwiftUI path, CGPath and offscreen Core Graphics even-odd fill on Apple Silicon and Rosetta. Eight alternating pairs per experiment. Each row lists median CPU ns per iteration and median running process peak RSS bytes. Wins count pairs with less CPU. No physical iPhone, widget process budget, energy or animation result.",
+      "limits": "Fixed fills improved across all three experiments. At origin with non-list sizes only, the Rosetta fill median increased 4.43%. Mixed sizes used two fixed calls per variable call. Process RSS varied. The unsigned app including extension grew 2024 bytes."
+    }
+  },
+  "review": "Separate reviewer records matched the implementation packets. Formal approval is outstanding. Earlier frozen input rejections remain unresolved. All later local changes require hosted checks. No merge or release."
+}
