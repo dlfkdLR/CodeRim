@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replay original and opt-in key operations against an explicitly scoped private macOS keychain."""
+"""Replay published and candidate key operations against an explicitly scoped private macOS keychain."""
 import argparse
 import hashlib
 import json
@@ -59,7 +59,22 @@ def main():
             enum = content[content.index("enum OllamaCredentials {"):].replace("enum OllamaCredentials {", f"enum {name} {{", 1)
             (tmp / (name + ".swift")).write_text("import Foundation\n" + enum)
             units.append(name + ".swift")
-        (tmp / "Policy.swift").write_text(source(candidate, POLICY))
+        policy = source(candidate, POLICY)
+        (tmp / "Policy.swift").write_text(policy)
+        rust_policy = "mod ollama_key;" in source(candidate, "Rust/bridge/src/lib.rs")
+        if rust_policy != ("cr_ollama_key_decide" in policy):
+            raise RuntimeError("The key editor and the bridge disagree on policy ownership")
+        if rust_policy:
+            # Historical candidates still need the original header and a linked decision symbol.
+            header = "coderim_ollama_key.h"
+            (tmp / header).write_text(source(candidate, "Rust/bridge/include/" + header))
+            (tmp / "module.modulemap").write_text(f'module CCodeRimAccounting {{ header "{header}" }}\n')
+        else:
+            # Inspect native exports only. The bundled Rust standard library can contain
+            # LLVM bitcode from a newer compiler than the host nm.
+            exports = subprocess.check_output(["nm", "--no-llvm-bc", "-gU", "-arch", platform.machine(), archive])
+            if b"_cr_ollama_key_decide" in exports or b"_cr_ollama_quotas" not in exports:
+                raise RuntimeError("Expected native editor ownership and the Rust quota parser")
         pane = source(candidate, SETTINGS)
         field = section(pane, '                    SecureField("ollama_…"', '\n                }')
         actions = section(pane, "    private func saveOllamaKey()", "\n}\n\nprivate extension")
@@ -74,11 +89,11 @@ struct DraftEditor: View {
         units.extend(["Policy.swift", "DraftEditor.swift"])
         binary = tmp / "fixture"
         subprocess.run(["swiftc", "-parse-as-library", "-O", "-swift-version", "6", "-D", "CODERIM_RUST_ACCOUNTING",
-                        "-I", ROOT / "Rust/bridge/include", *[tmp / p for p in units], HERE / "PrivateKeychain.swift",
+                        "-I", tmp, *[tmp / p for p in units], HERE / "PrivateKeychain.swift",
                         HERE / "Driver.swift", archive, "-lsqlite3", "-o", binary], check=True)
         symbols = subprocess.check_output(["nm", "-gU", binary])
-        if b"_cr_ollama_key_decide" not in symbols:
-            raise RuntimeError("Rust key policy is missing")
+        if (b"_cr_ollama_key_decide" in symbols) != rust_policy:
+            raise RuntimeError("Unexpected linked key policy")
         target = tmp / "fixture.keychain"
         sandbox = '(version 1)(allow default)(deny network*)(deny file-read* file-write* (subpath (param "REAL_KEYCHAINS")))'
         runner = ["sandbox-exec", "-D", "REAL_KEYCHAINS=" + str(Path.home() / "Library/Keychains"), "-p", sandbox, binary]
@@ -97,7 +112,7 @@ struct DraftEditor: View {
         report = {"reference": base, "candidate": candidate, "macOS": platform.mac_ver()[0],
                   "arch": platform.machine(), "phases": records, "securityStoreSourceSha256":
                   hashlib.sha256(original_store.encode()).hexdigest(), "vaultFileObserved": True,
-                  "separateProcesses": len(records), "rustPolicyLinked": True}
+                  "separateProcesses": len(records), "rustPolicyLinked": rust_policy}
     report["temporaryDirectoryRemoved"] = not tmp.exists()
     args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     print(f"{len(records)} isolated Keychain processes passed")

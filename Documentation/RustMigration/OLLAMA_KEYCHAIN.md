@@ -1,6 +1,6 @@
 # Ollama key persistence on macOS
 
-Eight separate arm64 macOS processes exercised the v2.1.41 Ollama credential methods and the opt-in Rust key policy against one temporary file-backed keychain. The real Security framework created, reopened, updated, locked and deleted items. Each phase also verified a second synthetic item survived.
+Before the editor moved back to Swift, eight separate arm64 macOS processes exercised the v2.1.41 Ollama credential methods and the opt-in Rust key policy against one temporary file-backed keychain. The real Security framework created, reopened, updated, locked and deleted items. Each phase also verified a second synthetic item survived.
 
 | Action | Observed result on macOS 26.6.2 |
 | --- | --- |
@@ -17,7 +17,7 @@ The private keychain lives inside a new owner-only temporary directory. The repl
 
 ## Reproduce
 
-Build the candidate's native accounting archive on macOS and pass it to the fixture. The CLI writes only phase names, OS status codes, revision identifiers and store-source hashes to the requested JSON file.
+Build the candidate's accounting archive on macOS and pass it to the fixture. For the current editor the check requires a native Swift policy, the Rust quota parser in the archive and no key decision export. For earlier Rust-backed candidates it uses their header and requires the original decision symbol in the compiled fixture. Use the archive for the revision being tested. The report records the policy owner, phase results, platform, store source hash and revision identifiers. It contains no keys.
 
 ```sh
 cargo build --manifest-path Rust/Cargo.toml --locked --release -p coderim-accounting-bridge

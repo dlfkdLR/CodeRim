@@ -5,7 +5,6 @@ module CCodeRimAccounting {
     header "coderim_opencode_activity.h"
     header "coderim_cli_links.h"
     header "coderim_companion_export.h"
-    header "coderim_ollama_key.h"
     header "coderim_provider_order.h"
     header "coderim_glyph_path.h"
     header "coderim_analytics_chart.h"

@@ -1,6 +1,8 @@
 # macOS explicit Ollama key
 
-Settings ▸ Notch ▸ Ollama Cloud and its provider use a presence-based policy for selection, submission and removal. A nonempty process-supplied Ollama API key takes precedence over a saved key. Swift reads or mutates CodeRim's existing Keychain item and trims submitted keys with Foundation. The opt-in Rust bridge receives only an operation and two presence flags. It returns a vault operation and the display transition for successful and failed persistence. The default build uses the corresponding Swift policy.
+Settings ▸ Notch ▸ Ollama Cloud and the provider now use one Swift policy in both build modes. A nonempty process-supplied key takes precedence without a Keychain read. The field trims its draft with Foundation. The direct setter and the field never delete a value on blank input. Only Remove can delete an item. Feedback follows the actual Keychain result.
+
+Only this macOS editor used the operation and display codes. Removing the duplicate decision and its C header leaves the Rust Ollama quota and local model parsers in place. The tests below describe the original correction and its earlier bridge. They do not establish UI parity for later builds.
 
 A focused AppKit harness compiled the original v2.1.41 SwiftUI section, production button row and key-source methods against an injected synthetic vault. It compared eight UI cases to the default candidate and both Rust-backed architectures (Apple Silicon and Rosetta x86_64). Three native XCTest cases and 160 synthetic profile cases covered source precedence, Unicode whitespace, failed writes and preservation of a second profile.
 
