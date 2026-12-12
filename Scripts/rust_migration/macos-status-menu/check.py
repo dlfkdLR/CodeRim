@@ -278,12 +278,18 @@ def main():
             }
             order = SIDES if first == "release" else SIDES[::-1]
             observations["popupCaptureOrder"] = list(order)
+            # Exercise both real status buttons before comparing the fixed-position
+            # popups. Otherwise only the second capture follows a status-button click.
+            observations["statusButtonOrderBeforePopups"] = list(order)
+            buttons = {
+                side: attempt(f"{side} statusButton", observe, binaries[side], "--open", "--button")
+                for side in order
+            }
             paths = []
             for side in order:
-                binary = binaries[side]
                 path = args.output / f"{side}-popup.png"
-                popup = attempt(f"{side} popup", capture, binary, path)
-                button = attempt(f"{side} statusButton", observe, binary, "--open", "--button")
+                popup = attempt(f"{side} popup", capture, binaries[side], path)
+                button = buttons[side]
                 for field, item in (("popup", popup), ("statusButton", button)):
                     if item is None:
                         continue
