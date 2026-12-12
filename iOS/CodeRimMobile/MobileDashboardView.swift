@@ -459,8 +459,8 @@ private struct TaskRow: View {
 private struct UsageBar: View {
     let window: MobileUsageWindow
     let drawsQuota: Bool
-    private var remaining: Double? { drawsQuota ? window.remainingPercent : nil }
     var body: some View {
+        let remaining = drawsQuota ? window.displayRemainingPercent : nil
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
                 Text(window.name).font(.subheadline)

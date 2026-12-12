@@ -222,6 +222,51 @@ final class MobileContractTests: XCTestCase {
         XCTAssertEqual(raw.providerNames.map { Array($0.utf8) }, ids.map { Array($0.utf8) })
     }
 
+    func testQuotaPresentationBoundsTheDrawingWithoutChangingWireValues() throws {
+        let samples: [(Double?, Double?)] = [
+            (nil, nil), (.nan, nil), (.infinity, nil), (-.infinity, nil),
+            (-.greatestFiniteMagnitude, 0), (-0.0, -0.0), (47.5, 47.5), (100, 100),
+            (.greatestFiniteMagnitude, 100)
+        ]
+        for (value, expected) in samples {
+            let window = MobileUsageWindow(name: "Weekly", remainingPercent: value, resetsAt: nil)
+            XCTAssertEqual(window.displayRemainingPercent?.bitPattern, expected?.bitPattern)
+            XCTAssertEqual(window.remainingPercent?.bitPattern, value?.bitPattern)
+        }
+    }
+
+    func testLegacyPickerRangeRequiresRepresentableServiceNumbers() {
+        let option = MobileProviderOption(id: "codex", name: "Codex")
+        var picker = MobileProviderPicker(isOpen: true, page: 1, pageCount: 2, options: [option])
+        XCTAssertEqual(picker.visibleProviderRange, 4...4)
+        picker.page = 2
+        XCTAssertNil(picker.visibleProviderRange)
+        picker.pageCount = .max
+        for page in [Int.min, -1, Int.max / 3 + 1, Int.max] {
+            picker.page = page
+            XCTAssertNil(picker.visibleProviderRange)
+        }
+        picker.page = Int.max / 3
+        XCTAssertEqual(picker.visibleProviderRange, Int.max...Int.max)
+        picker.options.append(.init(id: "claude", name: "Claude"))
+        XCTAssertNil(picker.visibleProviderRange)
+        picker.page = 0
+        XCTAssertEqual(picker.visibleProviderRange, 1...2)
+        picker.options = []
+        XCTAssertNil(picker.visibleProviderRange)
+    }
+
+    @MainActor
+    func testIslandCountsOnlyReceivedTasksWhenTheAdditionalCountIsInvalid() {
+        var state = MobileActivityState.disconnected
+        state.sessions = Array(repeating: .init(providerID: "codex", phase: .working, since: nil), count: 3)
+        for (additional, expected) in [(Int.min, 2), (-1, 2), (0, 2), (4, 6), (Int.max - 2, Int.max), (Int.max, 2)] {
+            state.additionalSessionCount = additional
+            XCTAssertEqual(IslandReading(state: state, stale: false).otherSessionCount, expected)
+            XCTAssertEqual(state.additionalSessionCount, additional)
+        }
+    }
+
     @MainActor
     func testIslandReadingKeepsTheTaskTitleAndSuppressesQuotaWhileOffline() throws {
         var state = MobileActivityState.disconnected

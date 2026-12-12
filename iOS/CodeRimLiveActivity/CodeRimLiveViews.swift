@@ -152,7 +152,8 @@ struct IslandProviderPicker: View {
     let state: MobileActivityState
     let picker: MobileProviderPicker
     private var pageLabel: String {
-        let first = picker.page * 3 + 1, last = picker.page * 3 + picker.options.count
+        guard let range = picker.visibleProviderRange else { return "Choose a service" }
+        let first = range.lowerBound, last = range.upperBound
         let total = state.focus?.providerCount ?? 0
         return first == last ? "\(first) of \(total)" : "\(first)–\(last) of \(total)"
     }
@@ -183,7 +184,7 @@ struct IslandProviderPicker: View {
         }.invalidatableContent()
     }
     @ViewBuilder private func pageButton(direction: Int) -> some View {
-        let canMove = direction < 0 ? picker.page > 0 : picker.page + 1 < picker.pageCount
+        let canMove = direction < 0 ? picker.page > 0 : picker.pageCount > 1 && picker.page < picker.pageCount - 1
         if canMove {
             Button(intent: IslandNavigationIntent(axis: "provider-page", direction: direction, revision: state.viewRevision ?? 0)) {
                 Image(systemName: direction < 0 ? "chevron.left" : "chevron.right")
@@ -437,6 +438,24 @@ private enum IslandPalette {
     static let critical = Color(red: 1, green: 63 / 255, blue: 0)
 }
 
+extension MobileProviderPicker {
+    // Older relays send a zero-based page of three services. A restored page
+    // can be inconsistent with its options even when every field decodes.
+    var visibleProviderRange: ClosedRange<Int>? {
+        guard page >= 0, page < pageCount, !options.isEmpty,
+              page <= (Int.max - options.count) / 3 else { return nil }
+        let offset = page * 3
+        return (offset + 1)...(offset + options.count)
+    }
+}
+
+extension MobileUsageWindow {
+    var displayRemainingPercent: Double? {
+        guard let value = remainingPercent, value.isFinite else { return nil }
+        return max(0, min(100, value))
+    }
+}
+
 /// Presentation only: account quota and this device's local tokens stay separate.
 struct IslandReading {
     let state: MobileActivityState
@@ -509,9 +528,8 @@ struct IslandReading {
         #if CODERIM_RUST_MOBILE_SELECTION
         return projection.primary.isNaN || disconnected ? nil : projection.primary
         #else
-        guard !disconnected, let provider = state.providers.first, Self.drawsQuota(provider.state),
-              let value = provider.windows.first?.remainingPercent, value.isFinite else { return nil }
-        return max(0, min(100, value))
+        guard !disconnected, let provider = state.providers.first, Self.drawsQuota(provider.state) else { return nil }
+        return provider.windows.first?.displayRemainingPercent
         #endif
     }
     var secondaryWindow: MobileUsageWindow? {
@@ -527,11 +545,16 @@ struct IslandReading {
         #if CODERIM_RUST_MOBILE_SELECTION
         return projection.secondary.isNaN || disconnected ? nil : projection.secondary
         #else
-        guard let value = secondaryWindow?.remainingPercent, value.isFinite else { return nil }
-        return max(0, min(100, value))
+        return secondaryWindow?.displayRemainingPercent
         #endif
     }
-    var otherSessionCount: Int { max(0, state.sessions.count - 1) + state.additionalSessionCount }
+    var otherSessionCount: Int {
+        let visible = max(0, state.sessions.count - 1)
+        let additional = state.additionalSessionCount
+        // When the summary is invalid, count only the other sessions we actually received.
+        guard additional >= 0, additional <= Int.max - visible else { return visible }
+        return visible + additional
+    }
     /// Partial snapshots still carry real quota windows; only their coverage is incomplete.
     static func drawsQuota(_ state: String) -> Bool { state == "ready" || state == "partial" }
     static func color(for value: Double) -> Color {
