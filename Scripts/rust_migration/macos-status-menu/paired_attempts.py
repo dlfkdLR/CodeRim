@@ -41,6 +41,7 @@ def receipt(directory):
             "Incomplete ARM64 runner identity")
     order = data["popupCaptureOrder"]
     require(order in (list(SIDES), list(reversed(SIDES))), "Invalid popup capture order")
+    require(data["statusButtonOrderBeforePopups"] == order, "Unexpected status button order")
     failures = data.get("failures", [])
     require(isinstance(failures, list) and all(isinstance(reason, str) and reason for reason in failures),
             "Invalid native comparison failures")
@@ -55,7 +56,7 @@ def receipt(directory):
             require(sample["pair"] == index and type(sample["processNs"]) is int and sample["processNs"] > 0,
                     f"{side}: incomplete timing pair")
     reverse = data["reverseCapture"]
-    for measurement in (data["visual"], reverse["between"], *(reverse[side]["againstFirst"] for side in SIDES)):
+    for measurement in (data["statusButtonVisual"], data["visual"], reverse["between"], *(reverse[side]["againstFirst"] for side in SIDES)):
         require(isinstance(measurement, dict), "Missing native pixel comparison")
         width, height = measurement["size"]
         count = measurement["differentPixels"]
@@ -74,20 +75,23 @@ def decoder_at(directory):
 def frames(directory, data):
     # The live capture already checked the executable inode, PID and window owner.
     # Validate the bindings again after the recorder and artifact transport.
-    from check import observation
+    from check import observation, popup_window
 
     result = []
     pids = set()
     order = data["popupCaptureOrder"]
-    for side, repeat in [(s, False) for s in order] + [(s, True) for s in reversed(order)]:
-        popup = (data["reverseCapture"] if repeat else data)[side]["popup"]
-        name = side + ("-repeat" if repeat else "") + "-popup.png"
+    captures = [(side, "button") for side in order] + [(side, "fixed") for side in order]
+    captures.extend((side, "repeat") for side in reversed(order))
+    for side, kind in captures:
+        entry = (data["reverseCapture"] if kind == "repeat" else data)[side]
+        popup = entry["statusButton" if kind == "button" else "popup"]
+        name = side + ("" if kind == "fixed" else "-" + kind) + "-popup.png"
         image = directory / name
         exe = data["captureContext"]["executables"][side]
         require(Path(exe["path"]).is_absolute() and exe["path"].endswith("/" + str(Path(side) / EXECUTABLE))
                 and exe["path"] == popup["executable"] and sha(directory / side / EXECUTABLE) == exe["sha256"]
                 and sha(image) == popup["sha256"], f"{name}: capture or executable identity mismatch")
-        window = popup["window"]
+        window = popup_window(popup["windows"]) if kind == "button" else popup["window"]
         pid = popup["pid"]
         observation(json.dumps({**popup, "windows": [window]}), "open")
         require(pid == window["ownerPID"] and pid not in pids and popup["role"] == "AXMenu"
@@ -128,13 +132,14 @@ def copy_bundles(source, destination, data):
 def save(source, destination):
     data = receipt(source)
     captures = frames(source, data)
-    # Publish only after both signed bundles and all four images were validated.
+    # Publish only after both signed bundles and all six images were validated.
     with tempfile.TemporaryDirectory(dir=destination.parent) as tmp:
         tmp = Path(tmp)
         decoder = decoder_at(tmp)
         for _, path, _ in captures:
             size, _ = decode(decoder, path, tmp / "pixels")
-            require(list(size) == data["visual"]["size"], f"{path.name}: different native and decoded dimensions")
+            visual = "statusButtonVisual" if path.name.endswith("-button-popup.png") else "visual"
+            require(list(size) == data[visual]["size"], f"{path.name}: different native and decoded dimensions")
         staged = tmp / "reference"
         copy_bundles(source, staged, data)
         for image in [source / "observations.json", *(path for _, path, _ in captures)]:

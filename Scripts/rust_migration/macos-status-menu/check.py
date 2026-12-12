@@ -128,8 +128,11 @@ def read_open_menu(stream, timeout=8):
             return observation(data, "open")
 
 
-def capture(binary, path):
-    with subprocess.Popen([binary, "--open", "--close-after-capture"],
+def capture(binary, path, *, button=False):
+    command = [binary, "--open", "--close-after-capture"]
+    if button:
+        command.append("--button")
+    with subprocess.Popen(command,
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE) as process:
         try:
             opened = read_open_menu(process.stdout)
@@ -148,6 +151,11 @@ def capture(binary, path):
             process.stdin.close()
             if process.wait(timeout=6) != 0:
                 raise RuntimeError("The captured menu probe exited unsuccessfully")
+            if button:
+                if any(type(window["bounds"].get(k)) not in (int, float) or window["bounds"][k] <= 0
+                       for k in ("Width", "Height")):
+                    raise ValueError("Invalid status button menu dimensions")
+                return {**opened, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
             return {"pid": process.pid, "executable": str(executable),
                     "appearance": opened["appearance"], "screens": opened["screens"],
                     "locale": opened["locale"], "languages": opened["languages"],
@@ -278,11 +286,12 @@ def main():
             }
             order = SIDES if first == "release" else SIDES[::-1]
             observations["popupCaptureOrder"] = list(order)
-            # Exercise both real status buttons before comparing the fixed-position
-            # popups. Otherwise only the second capture follows a status-button click.
+            # Retain the menu opened by each real button as well as the fixed
+            # popups. The two placements have separate full-frame comparisons.
             observations["statusButtonOrderBeforePopups"] = list(order)
+            button_paths = {side: args.output / f"{side}-button-popup.png" for side in order}
             buttons = {
-                side: attempt(f"{side} statusButton", observe, binaries[side], "--open", "--button")
+                side: attempt(f"{side} statusButton", capture, binaries[side], button_paths[side], button=True)
                 for side in order
             }
             paths = []
@@ -300,28 +309,43 @@ def main():
                         paths.append(path)
                 if popup is not None and button is not None and button["rows"] != popup["rows"]:
                     failures.append(f"{side} status button exposed different menu rows from its popup")
-            if len(paths) == len(SIDES):
-                if observations["release"]["popup"]["rows"] != observations["rust"]["popup"]["rows"]:
-                    failures.append("The two captured popups exposed different menu rows")
-                decoder = args.output / "rgba"
+            fixed_ready = len(paths) == len(SIDES)
+            buttons_ready = all(buttons.values())
+            if fixed_ready and observations["release"]["popup"]["rows"] != observations["rust"]["popup"]["rows"]:
+                failures.append("The two captured popups exposed different menu rows")
+            decoder = args.output / "rgba"
+            built = None
+            if buttons_ready or fixed_ready:
                 built = attempt("build RGBA decoder", subprocess.run,
                                 ["xcrun", "swiftc", HERE / "rgba.swift", "-o", decoder], check=True)
-                if built is not None:
-                    visual = attempt("compare popup images", compare_rasters, decoder, paths)
-                    if visual is not None:
-                        observations["visual"] = visual
-                        if visual["differentPixels"]:
-                            failures.append("The captured popup pixels differ; inspect the two PNGs")
-                        if visual["differentPixels"] or (hosted and args.arch == "arm64"):
-                            repeat = attempt("repeat popups in reverse order", repeat_popups,
-                                             binaries, observations, args.output, decoder, attempt, order)
-                            observations["reverseCapture"] = repeat
-                            if repeat is not None:
-                                comparisons = [repeat.get("between")] + [
-                                    repeat.get(side, {}).get("againstFirst") for side in SIDES
-                                ]
-                                if any(row is None or row["differentPixels"] != 0 for row in comparisons):
-                                    failures.append("Repeated popup frames were incomplete or their pixels differed")
+            if built is not None and buttons_ready:
+                clicks = attempt("compare status button images", compare_rasters, decoder,
+                                 list(button_paths.values()))
+                if clicks is not None:
+                    observations["statusButtonVisual"] = clicks
+                    if clicks["differentPixels"]:
+                        failures.append("The status button menu pixels differ")
+                    for side, button in buttons.items():
+                        bounds = popup_window(button["windows"])["bounds"]
+                        if not any([round(bounds[k] * screen["scale"]) for k in ("Width", "Height")] == clicks["size"]
+                                   for screen in button["screens"]):
+                            failures.append(f"{side} status button capture does not cover the menu window")
+            if built is not None and fixed_ready:
+                visual = attempt("compare popup images", compare_rasters, decoder, paths)
+                if visual is not None:
+                    observations["visual"] = visual
+                    if visual["differentPixels"]:
+                        failures.append("The captured popup pixels differ; inspect the two PNGs")
+                    if visual["differentPixels"] or (hosted and args.arch == "arm64"):
+                        repeat = attempt("repeat popups in reverse order", repeat_popups,
+                                         binaries, observations, args.output, decoder, attempt, order)
+                        observations["reverseCapture"] = repeat
+                        if repeat is not None:
+                            comparisons = [repeat.get("between")] + [
+                                repeat.get(side, {}).get("againstFirst") for side in SIDES
+                            ]
+                            if any(row is None or row["differentPixels"] != 0 for row in comparisons):
+                                failures.append("Repeated popup frames were incomplete or their pixels differed")
         for index in range(args.samples):
             for side in (SIDES if index % 2 else reversed(SIDES)):
                 start = time.perf_counter_ns()

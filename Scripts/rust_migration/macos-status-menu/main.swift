@@ -54,6 +54,7 @@ if CommandLine.arguments.contains("--bench") {
   let id = ProcessInfo.processInfo.processIdentifier
   let mode = RunLoop.Mode.eventTracking
   let fromButton = CommandLine.arguments.contains("--button")
+  let recording = CommandLine.arguments.contains("--close-after-capture")
   let timer = Timer(timeInterval: 0.35, repeats: false) { _ in
     MainActor.assumeIsolated {
       guard let menu = statusItem()?.menu else { return }
@@ -80,10 +81,10 @@ if CommandLine.arguments.contains("--bench") {
         "pid": id, "windows": listed, "role": menu.accessibilityRole()?.rawValue ?? "",
         "visibleChildren": menu.accessibilityChildren()?.count ?? -1, "rows": describe(menu),
       ])
-      if fromButton { menu.cancelTracking() }
+      if fromButton && !recording { menu.cancelTracking() }
     }
   }
-  if !fromButton && CommandLine.arguments.contains("--close-after-capture") {
+  if recording {
     // The capture pipe closes when the recorder finishes or exits. The timer still bounds the wait.
     DispatchQueue.global().async {
       guard FileHandle.standardInput.readData(ofLength: 1).isEmpty else { return }
