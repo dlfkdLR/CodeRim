@@ -1,0 +1,953 @@
+{
+  "reviewedRevision": "32214b71e59da7cf4892e634babf201ea72e2d8c",
+  "publicRelease": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "sourceInventory": {
+    "previousRevision": "7edef860caf8e16fdb4f991444a1970923358054",
+    "priorReview": "verification/2026-12-12/watch-storage-and-parity-200.json",
+    "scope": "All tracked .rs and .bin files except the nonproduction files listed in the original ownership register. Each index hashes sorted path, tab, Git blob ID and newline.",
+    "previousCount": 206,
+    "previousIndexSHA256": "adcf7f79d2115444c7133b09f69eab1a2d78e389d0e232199521d781159fec08",
+    "currentCount": 206,
+    "currentIndexSHA256": "adcf7f79d2115444c7133b09f69eab1a2d78e389d0e232199521d781159fec08",
+    "changed": {},
+    "decision": "All 206 registered Rust files retain their prior blobs and ownership decisions. This reconciliation covers source identity. It does not prove every runtime path."
+  },
+  "hosted": {
+    "revision": "a266c0b3b8b0c46f2cf15038ce7f8790c1872089",
+    "workflows": {
+      "windows": {
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/48937647620",
+        "attempt": 1,
+        "conclusion": "success",
+        "outcomes": {
+          "success": 3,
+          "skipped": 5
+        },
+        "failed": {}
+      },
+      "ordinary": {
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/48937647657",
+        "attempt": 1,
+        "conclusion": "success",
+        "outcomes": {
+          "success": 6
+        },
+        "failed": {}
+      },
+      "parity": {
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/48937647673",
+        "attempt": 1,
+        "conclusion": "failure",
+        "outcomes": {
+          "success": 26,
+          "failure": 5,
+          "skipped": 1
+        },
+        "failed": {
+          "macos-storage-menu (macos-26, arm64)": [
+            "Compare native status menu actions and rendering"
+          ],
+          "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+            "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+          ],
+          "macos-menu-replay": [
+            "Replay the signed menu probes in opposite order on a fresh Mac",
+            "Run actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a"
+          ],
+          "macos-bundle-x86_64": [],
+          "iphone-provider-frames": [
+            "Require exact provider frames across builds and their repeats"
+          ]
+        }
+      }
+    },
+    "desktop": {
+      "windows-arm64": {
+        "archive": {
+          "id": 16600668221,
+          "digest": "sha256:6f277caffb48f7851aa198f6860cfb409ffd5c9e8b167300b80ce5ff2d7380d0"
+        },
+        "compositorExact": 25,
+        "physicalCompared": 0,
+        "physicalExact": 0,
+        "sessionList": {
+          "sameLayout": true,
+          "physical": null,
+          "compositor": true
+        },
+        "storedPngPairsVerifiedWithBothDecoders": 5
+      },
+      "tray-arm64": {
+        "archive": {
+          "id": 16601486738,
+          "digest": "sha256:ed2a51400ccfd25c9bf037913102f50356fd8bc415c394d854135a8f37c39c39"
+        },
+        "complete": false,
+        "failure": "public attempt 1: the hidden Win32 control failed at added",
+        "public": {
+          "attempts": 5,
+          "registered": 0,
+          "hiddenAdded": 0,
+          "foregroundApps": [
+            "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App"
+          ]
+        },
+        "rust": {
+          "attempts": 5,
+          "registered": 0,
+          "hiddenAdded": 0,
+          "foregroundApps": [
+            "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App"
+          ]
+        }
+      },
+      "windows-x64": {
+        "archive": {
+          "id": 16601456241,
+          "digest": "sha256:62ac849a5107435c35abf801aed7d86e958d8be5cedfc3b9f0ba51ff6e8903dd"
+        },
+        "compositorExact": 25,
+        "physicalCompared": 25,
+        "physicalExact": 25,
+        "sessionList": {
+          "sameLayout": true,
+          "physical": true,
+          "compositor": true
+        },
+        "storedPngPairsVerifiedWithBothDecoders": 5
+      },
+      "tray-x64": {
+        "archive": {
+          "id": 16601327422,
+          "digest": "sha256:2076d4c230edd3435e957123f77377a7d2744ae1606427dfc61cfe48eb3e0e5e"
+        },
+        "complete": true,
+        "failure": null,
+        "public": {
+          "attempts": 5,
+          "registered": 5,
+          "hiddenAdded": 5,
+          "foregroundApps": []
+        },
+        "rust": {
+          "attempts": 5,
+          "registered": 5,
+          "hiddenAdded": 5,
+          "foregroundApps": []
+        }
+      },
+      "menu-arm64": {
+        "archive": {
+          "id": 16600372958,
+          "digest": "sha256:66e07264908f1dbb3bb44fbeb779a4a7c0ca8fc45d2684297bb35a11b44ea7e5"
+        },
+        "initial": {
+          "size": [
+            231,
+            152
+          ],
+          "differentPixels": 4
+        },
+        "order": [
+          "rust",
+          "release"
+        ],
+        "runnerImage": "20261207.0551.1",
+        "osBuild": "25G342",
+        "failures": [
+          "The captured popup pixels differ; inspect the two PNGs",
+          "Repeated popup frames were incomplete or their pixels differed"
+        ],
+        "reverse": {
+          "size": [
+            231,
+            152
+          ],
+          "differentPixels": 0
+        },
+        "differentFromFirst": {
+          "rust": 4,
+          "release": 0
+        },
+        "positions": [
+          [
+            230,
+            135
+          ],
+          [
+            230,
+            140
+          ],
+          [
+            226,
+            148
+          ],
+          [
+            214,
+            151
+          ]
+        ],
+        "decoderPairsChecked": 6,
+        "replay": {
+          "job": 150515309416,
+          "image": "20261130.0538.1",
+          "os": "25G332",
+          "result": "Replay refused a different runner image before capture."
+        }
+      },
+      "menu-x86_64": {
+        "archive": {
+          "id": 16601192875,
+          "digest": "sha256:bded0d4b508486a1e12cff5942a250d64cfded121587fdec6e7a5f645da3bcfe"
+        },
+        "initial": {
+          "size": [
+            231,
+            152
+          ],
+          "differentPixels": 0
+        },
+        "order": [
+          "rust",
+          "release"
+        ],
+        "runnerImage": "20261208.0923.1",
+        "osBuild": "25G342",
+        "failures": []
+      }
+    },
+    "iphone": {
+      "archive": {
+        "id": 16602647437,
+        "digest": "sha256:ef89803c1fac731a1a80f83d28a8b28fc8a16f9926447ca2637eb3909b7729fa"
+      },
+      "sourceRevisions": {
+        "candidate": "a266c0b3b8b0c46f2cf15038ce7f8790c1872089",
+        "previous": "68adbbaede03385ca2e2953b671199ee60fbd1cd",
+        "published": "14c332b30fd35cd266b40a4f9384b4b065b63707"
+      },
+      "testCases": {
+        "1-candidate": {
+          "testSearch()": "Passed",
+          "testSelectionTraits()": "Passed"
+        },
+        "2-previous": {
+          "testSearch()": "Passed",
+          "testSelectionTraits()": "Passed"
+        },
+        "3-previous": {
+          "testSearch()": "Passed",
+          "testSelectionTraits()": "Passed"
+        },
+        "4-candidate": {
+          "testSearch()": "Passed",
+          "testSelectionTraits()": "Passed"
+        },
+        "5-published": {
+          "testSearch()": "Passed",
+          "testSelectionTraits()": "Passed"
+        }
+      },
+      "failedMessages": {},
+      "exact": false,
+      "missing": {},
+      "frames": {
+        "settled-provider-list": {
+          "planned": 10,
+          "available": 10,
+          "equal": 10,
+          "unequal": {}
+        },
+        "settled-provider-match": {
+          "planned": 10,
+          "available": 10,
+          "equal": 6,
+          "unequal": {
+            "1-candidate vs 2-previous": 394,
+            "2-previous vs 3-previous": 394,
+            "2-previous vs 4-candidate": 394,
+            "2-previous vs 5-published": 394
+          }
+        },
+        "settled-no-provider": {
+          "planned": 10,
+          "available": 10,
+          "equal": 6,
+          "unequal": {
+            "1-candidate vs 2-previous": 394,
+            "1-candidate vs 3-previous": 394,
+            "1-candidate vs 4-candidate": 394,
+            "1-candidate vs 5-published": 394
+          }
+        },
+        "before-provider-selection-screen": {
+          "planned": 10,
+          "available": 10,
+          "equal": 10,
+          "unequal": {}
+        }
+      },
+      "scope": "Hosted iOS Simulator. Four search and selection states on five visits. Pixel comparisons include each full recorded frame.",
+      "measuredMedianSeconds": {
+        "1-candidate": {
+          "cpu": 0.712711,
+          "clock": 1.997672
+        },
+        "2-previous": {
+          "cpu": 0.712504,
+          "clock": 2.093843
+        },
+        "3-previous": {
+          "cpu": 0.571267,
+          "clock": 1.853031
+        },
+        "4-candidate": {
+          "cpu": 0.53529,
+          "clock": 1.934528
+        },
+        "5-published": {
+          "cpu": 0.553165,
+          "clock": 1.942043
+        }
+      },
+      "measurement": "Seven search samples per completed visit. CPU belongs to the simulator app. Clock time also covers XCTest typing and waiting for the result.",
+      "crossCheck": "Two decoders agreed on all 40 full-frame comparisons of 20 XCTest captures. The blinking insertion caret differed in eight pairs at 394 pixels each. In the match view visit 2 had a lighter caret at x416 to 421. In the empty view visit 1 had a lighter caret at x572 to 577. Both y ranges were 1476 to 1541 inclusive. No pixels excluded. Search CPU varied across visits."
+    },
+    "packages": {
+      "arm64": {
+        "archive": {
+          "id": 16601424200,
+          "digest": "sha256:6825304951b24790c63d5ed9d05647ca9f06e678b15f5d08d00ac10154aa9c70"
+        },
+        "restartCases": [
+          "published",
+          "rust",
+          "rapid-exit",
+          "rolled-back-bundle",
+          "published-veto-through-timeout",
+          "veto-through-timeout"
+        ],
+        "renameSamples": 15,
+        "recoveryTimeouts": [],
+        "events": [
+          1,
+          2,
+          3,
+          3
+        ]
+      },
+      "packages": {
+        "zip": {
+          "bytes": 27510234,
+          "packageSha256": "a51253db8a83442b49c3f35532de5fb3e95bff3c89959b88e8f50f47da2f9704"
+        },
+        "dmg": {
+          "bytes": 31029134,
+          "packageSha256": "891a28bcae94344592be6b0558ec0d6683f9998e56a96b4e486f15bffa623961"
+        }
+      },
+      "intel15": {
+        "archive": {
+          "id": 16600679634,
+          "digest": "sha256:1e8cf27be6fa13a0147abebb6b78d7be21966b6e08e63d1f2766899dab708797"
+        },
+        "restartCases": [
+          "published",
+          "rust",
+          "rapid-exit",
+          "rolled-back-bundle",
+          "published-veto-through-timeout",
+          "veto-through-timeout"
+        ],
+        "recoveryOrder": [
+          "candidate",
+          "published"
+        ],
+        "recoveryControlsEqual": true
+      },
+      "intel26": {
+        "job": 150516576357,
+        "installStep": "success",
+        "failure": "GitHub reported lost runner communication. There is no restart verdict or installation artifact. No rename or rollback step started. The macOS 15 comparison is separate.",
+        "jobSeconds": 2760
+      },
+      "scope": "Offline CI ZIP and DMG. Apple Silicon preserved fingerprints in the stable, upgraded and rolled-back stores. Integrity was ok for all four stages including a separate replay. The schema stayed at 18 and replay reproduced all three events. No production install or updater service."
+    },
+    "mac": {
+      "arm64": {
+        "archive": {
+          "id": 16601624976,
+          "digest": "sha256:78184be172c9bee99e4380612efe4b406d5ade17abbd2332a39885604b4ee827"
+        },
+        "idle": {
+          "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O",
+          "power_source": "Now drawing from 'AC Power'",
+          "scope": "Main app PID. Empty profile, network and personal home blocked. No control of concurrent system load.",
+          "median": {
+            "reference": {
+              "cpu_ms": 1266.3432083399998,
+              "energy_nj": 0,
+              "disk_read_bytes": 4096,
+              "disk_written_bytes": 0,
+              "interrupt_wakeups": 414,
+              "package_idle_wakeups": 267,
+              "logical_writes": 0,
+              "cpu_percent": 1.404190831317355,
+              "resident_bytes": 87687168,
+              "footprint_bytes": 20547776,
+              "peak_footprint_bytes": 20678848
+            },
+            "candidate": {
+              "cpu_ms": 376.88470832999997,
+              "energy_nj": 0,
+              "disk_read_bytes": 20480,
+              "disk_written_bytes": 0,
+              "interrupt_wakeups": 384,
+              "package_idle_wakeups": 287,
+              "logical_writes": 0,
+              "cpu_percent": 0.4179951762285448,
+              "resident_bytes": 88571904,
+              "footprint_bytes": 19482688,
+              "peak_footprint_bytes": 19695680
+            }
+          },
+          "sampleRows": 6
+        },
+        "launch": {
+          "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O",
+          "power_source": "Now drawing from 'AC Power'",
+          "scope": "Process spawn to the first observed layer-25 notch. One new profile and one reopen per pair. OS file caches are uncontrolled; network and personal home are blocked.",
+          "median": {
+            "reference": {
+              "fresh_profile": 335.76091700000177,
+              "reopened_profile": 290.10404199999584
+            },
+            "candidate": {
+              "fresh_profile": 363.5655000000071,
+              "reopened_profile": 363.7971670000013
+            }
+          },
+          "sampleRows": 10,
+          "launches": 20,
+          "samplesPerAppAndPhase": 5
+        }
+      },
+      "x86_64": {
+        "archive": {
+          "id": 16602750334,
+          "digest": "sha256:859d758b2eb23b4d7dbce760b2e907f5396f3f78dd025399ca80e419c4130e10"
+        },
+        "idle": {
+          "os": "macOS-26.7.3-x86_64-i386-64bit-Mach-O",
+          "power_source": "Now drawing from 'AC Power'",
+          "scope": "Main app PID. Empty profile, network and personal home blocked. No control of concurrent system load.",
+          "median": {
+            "reference": {
+              "cpu_ms": 1584.099579,
+              "energy_nj": 0,
+              "disk_read_bytes": 0,
+              "disk_written_bytes": 0,
+              "interrupt_wakeups": 403,
+              "package_idle_wakeups": 220,
+              "logical_writes": 0,
+              "cpu_percent": 1.7580305797787437,
+              "resident_bytes": 50376704,
+              "footprint_bytes": 13926400,
+              "peak_footprint_bytes": 13963264
+            },
+            "candidate": {
+              "cpu_ms": 249.78430500000002,
+              "energy_nj": 0,
+              "disk_read_bytes": 0,
+              "disk_written_bytes": 0,
+              "interrupt_wakeups": 388,
+              "package_idle_wakeups": 215,
+              "logical_writes": 0,
+              "cpu_percent": 0.2772827197272048,
+              "resident_bytes": 49348608,
+              "footprint_bytes": 12914688,
+              "peak_footprint_bytes": 12951552
+            }
+          },
+          "sampleRows": 6
+        },
+        "launch": {
+          "os": "macOS-26.7.3-x86_64-i386-64bit-Mach-O",
+          "power_source": "Now drawing from 'AC Power'",
+          "scope": "Process spawn to the first observed layer-25 notch. One new profile and one reopen per pair. OS file caches are uncontrolled; network and personal home are blocked.",
+          "median": {
+            "reference": {
+              "fresh_profile": 972.5406840000232,
+              "reopened_profile": 931.0015109999767
+            },
+            "candidate": {
+              "fresh_profile": 856.9524150000234,
+              "reopened_profile": 850.3620150002007
+            }
+          },
+          "sampleRows": 10,
+          "launches": 20,
+          "samplesPerAppAndPhase": 5
+        }
+      }
+    },
+    "steps": [
+      {
+        "head": "9c4349a1bafdd4e9acdf30463213c651b2023487",
+        "run": 200,
+        "packageJob": 150461980225,
+        "installSeconds": 29,
+        "secondsToSearchRunner": 160,
+        "searchComparisonSeconds": 1504,
+        "searchConclusion": "success",
+        "storageSeconds": {
+          "arm64": 536,
+          "intel": 452
+        }
+      },
+      {
+        "head": "a266c0b3b8b0c46f2cf15038ce7f8790c1872089",
+        "run": 201,
+        "packageJob": 150514738495,
+        "installSeconds": 30,
+        "secondsToSearchRunner": 958,
+        "searchComparisonSeconds": 1305,
+        "searchConclusion": "success",
+        "storageSeconds": {
+          "arm64": 341,
+          "intel": 553
+        }
+      }
+    ],
+    "limits": "Independent hosted runs. Scheduling, cache and available CPU vary. Zero AC energy counters are inconclusive. Settings comparison skipped. The iPhone source dashboard freshness test passed separately.",
+    "pairedLaunches": {
+      "scope": "Median paired changes are candidate minus published. Intervals overlap unless one last-absent probe started later than the other first-visible result. The OS, cache and load may vary across runs. The Apple Silicon launch regression in run 201 remains open.",
+      "199-arm64": {
+        "revision": "535c8ea3c9fe16814ed5904233004400ee4fa30c",
+        "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O",
+        "fresh_profile": {
+          "medianDeltas": {
+            "visibleMs": -0.225,
+            "cpuMs": 1.384,
+            "userMs": -2.093,
+            "systemMs": 3.396,
+            "runnableMs": -11.13,
+            "pageins": 5,
+            "reads": 0
+          },
+          "slower": 2,
+          "samples": 5,
+          "intervals": [
+            "earlier",
+            "overlap",
+            "earlier",
+            "overlap",
+            "overlap"
+          ]
+        },
+        "reopened_profile": {
+          "medianDeltas": {
+            "visibleMs": -2.035,
+            "cpuMs": -1.008,
+            "userMs": 9.456,
+            "systemMs": -7.3,
+            "runnableMs": 10.674,
+            "pageins": 5,
+            "reads": 0
+          },
+          "slower": 2,
+          "samples": 5,
+          "intervals": [
+            "earlier",
+            "overlap",
+            "earlier",
+            "overlap",
+            "overlap"
+          ]
+        }
+      },
+      "199-x86_64": {
+        "revision": "535c8ea3c9fe16814ed5904233004400ee4fa30c",
+        "os": "macOS-26.7.3-x86_64-i386-64bit-Mach-O",
+        "fresh_profile": {
+          "medianDeltas": {
+            "visibleMs": -191.382,
+            "cpuMs": -69.135,
+            "userMs": -42.73,
+            "systemMs": -20.684,
+            "runnableMs": -197.762,
+            "pageins": 13,
+            "reads": 0
+          },
+          "slower": 1,
+          "samples": 5,
+          "intervals": [
+            "earlier",
+            "earlier",
+            "earlier",
+            "overlap",
+            "earlier"
+          ]
+        },
+        "reopened_profile": {
+          "medianDeltas": {
+            "visibleMs": -60.872,
+            "cpuMs": -75.465,
+            "userMs": -53.901,
+            "systemMs": -21.563,
+            "runnableMs": -49.102,
+            "pageins": 14,
+            "reads": 0
+          },
+          "slower": 1,
+          "samples": 5,
+          "intervals": [
+            "earlier",
+            "overlap",
+            "earlier",
+            "overlap",
+            "overlap"
+          ]
+        }
+      },
+      "200-arm64": {
+        "revision": "9c4349a1bafdd4e9acdf30463213c651b2023487",
+        "os": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+        "fresh_profile": {
+          "medianDeltas": {
+            "visibleMs": -96.428,
+            "cpuMs": -55.282,
+            "userMs": -36.017,
+            "systemMs": -6.97,
+            "runnableMs": -141.424,
+            "pageins": 5,
+            "reads": 0
+          },
+          "slower": 2,
+          "samples": 5,
+          "intervals": [
+            "earlier",
+            "earlier",
+            "earlier",
+            "later",
+            "later"
+          ]
+        },
+        "reopened_profile": {
+          "medianDeltas": {
+            "visibleMs": -122.324,
+            "cpuMs": -101.3,
+            "userMs": -73.364,
+            "systemMs": -27.936,
+            "runnableMs": -167.129,
+            "pageins": 5,
+            "reads": 16384
+          },
+          "slower": 1,
+          "samples": 5,
+          "intervals": [
+            "earlier",
+            "overlap",
+            "earlier",
+            "overlap",
+            "earlier"
+          ]
+        }
+      },
+      "200-x86_64": {
+        "revision": "9c4349a1bafdd4e9acdf30463213c651b2023487",
+        "os": "macOS-26.7.3-x86_64-i386-64bit-Mach-O",
+        "fresh_profile": {
+          "medianDeltas": {
+            "visibleMs": -43.218,
+            "cpuMs": -20.272,
+            "userMs": -11.131,
+            "systemMs": -8.676,
+            "runnableMs": -36.984,
+            "pageins": 14,
+            "reads": 0
+          },
+          "slower": 1,
+          "samples": 5,
+          "intervals": [
+            "earlier",
+            "later",
+            "earlier",
+            "overlap",
+            "earlier"
+          ]
+        },
+        "reopened_profile": {
+          "medianDeltas": {
+            "visibleMs": -37.598,
+            "cpuMs": -72.344,
+            "userMs": -50.706,
+            "systemMs": -21.221,
+            "runnableMs": -39.972,
+            "pageins": 14,
+            "reads": 0
+          },
+          "slower": 2,
+          "samples": 5,
+          "intervals": [
+            "later",
+            "earlier",
+            "earlier",
+            "overlap",
+            "earlier"
+          ]
+        }
+      },
+      "201-arm64": {
+        "revision": "a266c0b3b8b0c46f2cf15038ce7f8790c1872089",
+        "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O",
+        "fresh_profile": {
+          "medianDeltas": {
+            "visibleMs": 47.493,
+            "cpuMs": 39.895,
+            "userMs": 29.148,
+            "systemMs": 7.647,
+            "runnableMs": 54.744,
+            "pageins": -5,
+            "reads": 0
+          },
+          "slower": 4,
+          "samples": 5,
+          "intervals": [
+            "earlier",
+            "later",
+            "later",
+            "overlap",
+            "overlap"
+          ]
+        },
+        "reopened_profile": {
+          "medianDeltas": {
+            "visibleMs": 48.339,
+            "cpuMs": 40.989,
+            "userMs": 26.713,
+            "systemMs": 14.276,
+            "runnableMs": 80.377,
+            "pageins": 3,
+            "reads": 12288
+          },
+          "slower": 4,
+          "samples": 5,
+          "intervals": [
+            "earlier",
+            "later",
+            "later",
+            "overlap",
+            "later"
+          ]
+        }
+      },
+      "201-x86_64": {
+        "revision": "a266c0b3b8b0c46f2cf15038ce7f8790c1872089",
+        "os": "macOS-26.7.3-x86_64-i386-64bit-Mach-O",
+        "fresh_profile": {
+          "medianDeltas": {
+            "visibleMs": -167.112,
+            "cpuMs": -49.118,
+            "userMs": -27.814,
+            "systemMs": -30.512,
+            "runnableMs": -255.596,
+            "pageins": 13,
+            "reads": 0
+          },
+          "slower": 1,
+          "samples": 5,
+          "intervals": [
+            "earlier",
+            "earlier",
+            "overlap",
+            "earlier",
+            "later"
+          ]
+        },
+        "reopened_profile": {
+          "medianDeltas": {
+            "visibleMs": -90.446,
+            "cpuMs": -77.573,
+            "userMs": -54.129,
+            "systemMs": -33.276,
+            "runnableMs": -86.744,
+            "pageins": 14,
+            "reads": 0
+          },
+          "slower": 2,
+          "samples": 5,
+          "intervals": [
+            "earlier",
+            "earlier",
+            "overlap",
+            "earlier",
+            "later"
+          ]
+        }
+      }
+    }
+  },
+  "local": {
+    "clear": {
+      "revision": "e52d805054eb05bdc94adb569ee463012b0cf390",
+      "formal": "INCONCLUSIVE",
+      "typeChecked": 6,
+      "controlledTransitionsPerHost": 66564,
+      "observation": {
+        "parityRun": 48921625167,
+        "gaps": 40,
+        "cumulativeSeconds": 41.58
+      },
+      "decision": "Query the actual restored Codex button immediately after the Clear tap. The three-second limit includes this first lookup. Observed gaps in run 200 include time for real UI work. No time savings inferred."
+    },
+    "statusButton": {
+      "revision": "62675946200a8c66b7c4cbf9cc3a9b64991dec04",
+      "formal": "INCONCLUSIVE",
+      "controlledSequences": 20,
+      "rejected": 15,
+      "subprocessCases": 23,
+      "decision": "Add both full popup captures opened by the real status buttons. Keep the existing fixed-position pairs, repeat order and pixel criteria. Compiled and signed locally. Real clicks require a desktop."
+    },
+    "mobileLink": {
+      "revision": "3fe3892009bf04689f1fa2005f17e36a6d8576dc",
+      "formal": "REJECT",
+      "builds": {
+        "device-source": {
+          "usesPerLink": 2,
+          "links": 2,
+          "allWarnings": 0
+        },
+        "device-proposal": {
+          "usesPerLink": 1,
+          "links": 2,
+          "allWarnings": 0
+        },
+        "sim-proposal": {
+          "usesPerLink": 1,
+          "links": 4,
+          "allWarnings": 0
+        },
+        "sim-source": {
+          "usesPerLink": 2,
+          "links": 4,
+          "allWarnings": 0
+        },
+        "device-source-warn": {
+          "usesPerLink": 2,
+          "links": 2,
+          "allWarnings": 2
+        },
+        "device-proposal-warn": {
+          "usesPerLink": 1,
+          "links": 2,
+          "allWarnings": 0
+        },
+        "sim-proposal-warn": {
+          "usesPerLink": 1,
+          "links": 4,
+          "allWarnings": 1
+        },
+        "sim-source-warn": {
+          "usesPerLink": 2,
+          "links": 4,
+          "allWarnings": 5
+        }
+      },
+      "decision": "Use the project setting for the external Rust archive. Remove the second injection through the workflow. The opt-in duplicate-library diagnostics disappeared. One simulator metadata warning remained for the separate incremental build review."
+    },
+    "intent": {
+      "revision": "dbd35b38430cdf476a61cc1b5f9791f00717939a",
+      "formal": "INCONCLUSIVE",
+      "simulatorBuilds": 12,
+      "deviceReleaseBuildsUnsigned": 2,
+      "strictChecks": 48,
+      "extensionMetadataLostBefore": 4,
+      "extensionMetadataLostAfter": 0,
+      "decision": "Keep the native Live Activity intent in standalone and embedded extension metadata after Debug simulator relinks. Avoid stripping already signed XCTest copies. Both normal and externally linked targets were built."
+    },
+    "displayBounds": {
+      "revision": "062b7accd7ef766110885458183df68e37542098",
+      "formal": "INCONCLUSIVE",
+      "hostArchitectureChecks": {
+        "arm64": {
+          "checks": 68113,
+          "wire": 17455
+        },
+        "x86_64": {
+          "checks": 68113,
+          "wire": 17455
+        }
+      },
+      "islandStatesPerHost": 12000,
+      "artworkPerHost": 282,
+      "unsignedDeviceBytes": {
+        "before": {
+          "bundle": 4399196,
+          "appExecutable": 3015600,
+          "extensionExecutable": 1313768
+        },
+        "after": {
+          "bundle": 4399364,
+          "appExecutable": 3015768,
+          "extensionExecutable": 1313768
+        }
+      },
+      "decision": "Use shared Swift presentation bounds for malformed percentages, fallback picker ranges and count overflow. No extra FFI or wire changes. Rust retains snapshot, projection and selection policies. These arithmetic checks do not establish semantic consistency across fields. The new XCTest cases were compiled only."
+    },
+    "packageBridge": {
+      "revision": "d619ecf94414195d76f9341ad73742866e942244",
+      "formal": "REJECT",
+      "packageProbeBuilds": 8,
+      "standaloneBuilds": 4,
+      "negativeCases": 16,
+      "controlled": 32,
+      "localSeconds": {
+        "arm64": {
+          "offlineCratesCleanBuild": 25.9148,
+          "separateArchiveUnpackAndTwoChecksMedian": 0.8341
+        },
+        "x86_64": {
+          "offlineCratesCleanBuild": 23.2787,
+          "separateArchiveUnpackAndTwoChecksMedian": 0.334
+        }
+      },
+      "combinedArchive": {
+        "0": {
+          "seconds": 0.0791473749850411,
+          "cpu": 0.053395,
+          "size": 58549982,
+          "unpack": 0.07818745798431337
+        },
+        "1": {
+          "seconds": 2.1996065420098603,
+          "cpu": 2.177841,
+          "size": 80066471,
+          "unpack": 0.22433799999998882
+        }
+      },
+      "extraBytesPerTransfer": 21516489,
+      "decision": "Reuse the verified universal bridge in the restart probes. Test archive only. The same installer ZIP and DMG bytes were recovered. A separate local comparison includes one clean build per target with dependencies available, then three archive trials. The combined archive model uses a different transfer and compression recipe. The Intel target was cross-compiled. Hosted queue, network and retry costs remain unknown."
+    },
+    "simulator": {
+      "revision": "32214b71e59da7cf4892e634babf201ea72e2d8c",
+      "formal": "REJECT",
+      "simulatorBuilds": 9,
+      "strictChecks": 45,
+      "comparedExecutablePairs": 15,
+      "identicalArm64Sections": 518,
+      "driverScenarios": 5,
+      "tests": 14,
+      "workflow": {
+        "jobs": 22,
+        "steps": 222,
+        "commands": {
+          "iphone-provider-search": "platform=iOS Simulator,id=$IOS_TEST_DEVICE,arch=arm64",
+          "mobile-contracts": "platform=iOS Simulator,id=$IOS_TEST_DEVICE,arch=$(uname -m)"
+        }
+      },
+      "decision": "Select the built architecture on the same iOS simulator. Only the optimized comparison disables copy-phase stripping across all three revisions. Clean build signatures and whole-file hashes differed across output paths. File sizes, code and stored section contents matched on Xcode 27.2. One published test runner metadata warning remains. The device stayed shut down. Hosted destination selection, cache reuse and framework-copy behavior remain open."
+    }
+  },
+  "review": "Separate reviewer records matched the implementation packets. Formal workflow input rejections remain. The other changes have inconclusive formal verdicts. No operator attestation, merge or release."
+}
