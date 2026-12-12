@@ -34,7 +34,18 @@ def accounting_library(arch):
     return build_library(triple)
 
 
-def build_driver(directory, source, frameworks, arch, rust, recovery=False):
+def verified_bridge(arch, path, expected):
+    archive = Path(path)
+    if archive.is_symlink() or not archive.is_file():
+        raise ValueError("Missing packaged Rust bridge or unexpected link")
+    with archive.open("rb") as stream:
+        if hashlib.file_digest(stream, "sha256").hexdigest() != expected:
+            raise ValueError("Packaged Rust bridge does not match the build job")
+    subprocess.run(["lipo", archive, "-verify_arch", arch], check=True)
+    return archive
+
+
+def build_driver(directory, source, frameworks, arch, rust, package_bridge, recovery=False):
     # Only lift visibility of the existing button callback for the QA executable.
     method = "private static func relaunch()"
     if not recovery and source.count(method) != 1:
@@ -46,7 +57,8 @@ def build_driver(directory, source, frameworks, arch, rust, recovery=False):
     binary = directory / "Probe"
     flags = []
     if rust:
-        flags = ["-D", "CODERIM_RUST_ACCOUNTING", "-I", ROOT / "Rust/bridge/include", accounting_library(arch)]
+        archive = verified_bridge(arch, *package_bridge) if package_bridge is not None else accounting_library(arch)
+        flags = ["-D", "CODERIM_RUST_ACCOUNTING", "-I", ROOT / "Rust/bridge/include", archive]
     subprocess.run(["swiftc", "-O", "-target", arch + "-apple-macosx14.0", *flags, "-F", frameworks,
                     "-Xlinker", "-rpath", "-Xlinker", frameworks, service, main,
                     "-o", binary], check=True)
@@ -216,10 +228,10 @@ def recovery_icon(candidate):
     return data
 
 
-def check_recovery(work, source, frameworks, arch, rust, samples, icon):
+def check_recovery(work, source, frameworks, arch, rust, samples, icon, package_bridge):
     """Start the real updater, replace the disposable app executable and dismiss the actual alert."""
     root = work / ("recovery-candidate" if rust else "recovery-public")
-    driver = build_driver(root, source, frameworks, arch, rust, recovery=True)
+    driver = build_driver(root, source, frameworks, arch, rust, package_bridge, recovery=True)
     app = root / "Recovery QA.app"
     executable = app / "Contents/MacOS/Probe"
     executable.parent.mkdir(parents=True)
@@ -267,6 +279,8 @@ def main():
     parser.add_argument("--arch", choices=["x86_64", "arm64"], default=platform.machine())
     parser.add_argument("--veto-timeout", action="store_true", help="also keep the original parent alive through the 60s cap")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--package-bridge", nargs=2, metavar=("ARCHIVE", "SHA256"),
+                        help="Link the verified library from this run's package build instead of rebuilding it")
     args = parser.parse_args()
     frameworks = args.frameworks.resolve(strict=True)
     released = subprocess.check_output(["git", "-C", ROOT, "show", f"{STABLE}:{SERVICE}"], text=True)
@@ -291,7 +305,7 @@ def main():
             try:
                 icon = recovery_icon(rust_enabled)
                 icon_hashes[label] = hashlib.sha256(icon).hexdigest()
-                alerts[label] = check_recovery(work, source, frameworks, args.arch, rust_enabled, samples, icon)
+                alerts[label] = check_recovery(work, source, frameworks, args.arch, rust_enabled, samples, icon, args.package_bridge)
             except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
                 alert_errors[label] = str(error) or type(error).__name__
                 print(f"{label} recovery alert failed: {alert_errors[label]}", flush=True)
@@ -302,7 +316,7 @@ def main():
         for label, source, rust_enabled in variants:
             try:
                 drivers[label] = build_driver(work / ("rust-driver" if rust_enabled else "original"),
-                                              source, frameworks, args.arch, rust_enabled)
+                                              source, frameworks, args.arch, rust_enabled, args.package_bridge)
             except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
                 driver_errors[label] = str(error) or type(error).__name__
         cases = [("published", "published", None, .7), ("rust", "candidate", args.helper, .7),

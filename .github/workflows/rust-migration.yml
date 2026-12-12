@@ -121,12 +121,15 @@ jobs:
       - name: Compare recovery alerts and bounded restart callbacks
         if: ${{ !cancelled() && steps.packages.outcome == 'success' && needs.apple-ui-changes.outputs.recovery == 'true' }}
         timeout-minutes: 10
+        env:
+          BRIDGE_SHA256: ${{ needs.macos-package-build.outputs.bridge-sha256 }}
         run: |
           git fetch --no-tags --depth=1 origin 14c332b30fd35cd266b40a4f9384b4b065b63707
           directory="$RUNNER_TEMP/settings"
           app="$directory/candidate/CodeRim.app"
           mkdir -p "$directory/captures"
           python3 Scripts/rust_migration/restart-contract/check.py --frameworks "$app/Contents/Frameworks" \
+            --package-bridge "$directory/qa/libcoderim_accounting_bridge.a" "$BRIDGE_SHA256" \
             --helper "$app/Contents/Helpers/CodeRimRestart" --arch x86_64 --veto-timeout \
             --output "$directory/captures/intel15-restart.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -1464,6 +1467,8 @@ jobs:
 
   macos-package-build:
     runs-on: macos-26
+    outputs:
+      bridge-sha256: ${{ steps.bundle.outputs.bridge-sha256 }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -1471,9 +1476,21 @@ jobs:
         with:
           variant: release
       - name: Build universal ad-hoc migration bundle
+        id: bundle
         run: |
           rustup target add aarch64-apple-darwin x86_64-apple-darwin
+          # Keep the same four package inputs available after the builder exits.
+          inputs=$(mktemp -d "$RUNNER_TEMP/package-inputs.XXXXXXXX")
+          python3 Scripts/rust_migration/apple.py prepare-bundle "$inputs"
+          export CODERIM_RUST_ACCOUNTING_ARCHIVE="$inputs/libcoderim_accounting_bridge.a"
+          export CODERIM_RUST_WIDGET_ARCHIVE="$inputs/libcoderim_widget.a"
+          export CODERIM_MIGRATION_CLI="$inputs/CodeRimCLI"
+          export CODERIM_CLAUDE_STATUS_BRIDGE="$inputs/CodeRimClaudeBridge"
+          digest=$(shasum -a 256 "$CODERIM_RUST_ACCOUNTING_ARCHIVE")
           python3 Scripts/rust_migration/apple.py app "$RUNNER_TEMP/rust-app"
+          test "$digest" = "$(shasum -a 256 "$CODERIM_RUST_ACCOUNTING_ARCHIVE")"
+          echo "bridge-sha256=${digest%% *}" >> "$GITHUB_OUTPUT"
+          echo "bridge=$CODERIM_RUST_ACCOUNTING_ARCHIVE" >> "$GITHUB_OUTPUT"
           app="$RUNNER_TEMP/rust-app/CodeRim.app"
           lipo "$app/Contents/MacOS/CodeRim" -verify_arch arm64
           lipo "$app/Contents/MacOS/CodeRim" -verify_arch x86_64
@@ -1483,7 +1500,12 @@ jobs:
 
       - name: Verify offline install from the release ZIP and DMG
         id: package
-        run: python3 Scripts/rust_migration/check_macos_package.py --require-rust-widget --require-restart-helper --require-rename-helper "$RUNNER_TEMP/rust-app/CodeRim.app" "$RUNNER_TEMP/migration-packages"
+        env:
+          BRIDGE: ${{ steps.bundle.outputs.bridge }}
+        run: |
+          python3 Scripts/rust_migration/check_macos_package.py --require-rust-widget --require-restart-helper --require-rename-helper "$RUNNER_TEMP/rust-app/CodeRim.app" "$RUNNER_TEMP/migration-packages"
+          # Bind the restart check input to the same artifact and attempt as both installers.
+          mv "$BRIDGE" "$RUNNER_TEMP/migration-packages/libcoderim_accounting_bridge.a"
       - name: Preserve verified test installers for this commit
         if: ${{ !cancelled() && steps.package.outcome == 'success' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -1494,8 +1516,9 @@ jobs:
             ${{ runner.temp }}/migration-packages/*.dmg
             ${{ runner.temp }}/migration-packages/SHA256SUMS.txt
             ${{ runner.temp }}/migration-packages/verified.json
+            ${{ runner.temp }}/migration-packages/libcoderim_accounting_bridge.a
           retention-days: 3
-          compression-level: 0
+          compression-level: 1
           if-no-files-found: error
       - name: Save source timestamps for incremental builds
         run: python3 Scripts/ci_source_mtimes.py save
@@ -1533,10 +1556,13 @@ jobs:
             "$directory/candidate/CodeRim.app" "$directory/native-install"
       - name: Observe the production update restart callback and bounded AppKit veto
         if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
+        env:
+          BRIDGE_SHA256: ${{ needs.macos-package-build.outputs.bridge-sha256 }}
         run: |
           git fetch --no-tags --depth=1 origin 14c332b30fd35cd266b40a4f9384b4b065b63707
           app="$RUNNER_TEMP/bundle-checks/candidate/CodeRim.app"
           python3 Scripts/rust_migration/restart-contract/check.py --frameworks "$app/Contents/Frameworks" \
+            --package-bridge "$RUNNER_TEMP/bundle-checks/qa/libcoderim_accounting_bridge.a" "$BRIDGE_SHA256" \
             --helper "$app/Contents/Helpers/CodeRimRestart" --veto-timeout --output "$RUNNER_TEMP/bundle-checks/qa/restart.json"
       - name: Exercise the legacy app rename and cancellation
         if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
