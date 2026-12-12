@@ -1,0 +1,624 @@
+{
+  "publicRelease": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "hosted": {
+    "197": {
+      "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/48698851604",
+      "head": "ea5e3b7b9e086e80052ae81e4fe854583b2d6329",
+      "attempt": 1,
+      "conclusion": "failure",
+      "outcomes": {
+        "success": 21,
+        "failure": 7,
+        "skipped": 3
+      },
+      "failed": {
+        "windows-package (windows-2025, x64, x86_64-pc-windows-msvc)": [
+          "Compare stable and candidate native WPF views"
+        ],
+        "macos-storage-menu (macos-26, arm64)": [
+          "Compare native status menu actions and rendering"
+        ],
+        "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+          "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+        ],
+        "iphone-provider-search": [
+          "Compare actual provider selection and search on the same iPhone Simulator",
+          "Compare full iPhone search and selection screenshots"
+        ],
+        "macos-menu-replay": [
+          "Replay the signed menu probes in opposite order on a fresh Mac",
+          "Run actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a"
+        ],
+        "macos-bundle-x86_64": [
+          "Observe the production update restart callback and bounded AppKit veto"
+        ],
+        "iphone-provider-frames": [
+          "Require exact provider frames across builds and their repeats"
+        ]
+      },
+      "ordinary": {
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/48698851667",
+        "head": "ea5e3b7b9e086e80052ae81e4fe854583b2d6329",
+        "outcomes": {
+          "success": 6
+        },
+        "conclusion": "success"
+      },
+      "windows": {
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/48698851814",
+        "head": "ea5e3b7b9e086e80052ae81e4fe854583b2d6329",
+        "outcomes": {
+          "success": 4,
+          "skipped": 2,
+          "failure": 2
+        },
+        "conclusion": "failure"
+      },
+      "universalBuild": {
+        "started_at": "2026-12-11T02:33:19Z",
+        "completed_at": "2026-12-11T02:56:50Z",
+        "conclusion": "success"
+      }
+    },
+    "198": {
+      "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/48704253863",
+      "head": "3e5ed243f855f5195288cadd673d6d0f3096abd4",
+      "attempt": 1,
+      "conclusion": "failure",
+      "outcomes": {
+        "success": 23,
+        "failure": 5,
+        "skipped": 4
+      },
+      "failed": {
+        "macos-storage-menu (macos-26, arm64)": [
+          "Compare native status menu actions and rendering"
+        ],
+        "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+          "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+        ],
+        "windows-package (windows-2025, x64, x86_64-pc-windows-msvc)": [
+          "Compare stable and candidate native WPF views"
+        ],
+        "macos-menu-replay": [
+          "Replay the signed menu probes in opposite order on a fresh Mac"
+        ],
+        "macos-bundle-x86_64": [
+          "Observe the production update restart callback and bounded AppKit veto"
+        ]
+      },
+      "ordinary": {
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/48704254211",
+        "head": "3e5ed243f855f5195288cadd673d6d0f3096abd4",
+        "outcomes": {
+          "success": 6
+        },
+        "conclusion": "success"
+      },
+      "windows": {
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/48704253716",
+        "head": "3e5ed243f855f5195288cadd673d6d0f3096abd4",
+        "outcomes": {
+          "success": 3,
+          "skipped": 5
+        },
+        "conclusion": "success"
+      },
+      "universalBuild": {
+        "started_at": "2026-12-11T03:15:13Z",
+        "completed_at": "2026-12-11T03:19:04Z",
+        "conclusion": "success"
+      }
+    }
+  },
+  "quotaFixture": {
+    "commit": "f1bb7834701d1eab2a19c15252acd187d28088ea",
+    "host": "arm64",
+    "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+    "prior": "8f226584099c289311794b3c4fad80c750e421d8",
+    "sourceHead": "3e5ed243f855f5195288cadd673d6d0f3096abd4",
+    "providerCases": {
+      "venice": {
+        "cases": 103,
+        "stableMixed": 97,
+        "sha256": "3c735639b7dcbcc8241a6d332cefb55b5f8f6df05f292c571fef23b29b3898da"
+      },
+      "synthetic": {
+        "cases": 106,
+        "stableMixed": 106,
+        "sha256": "90eacb4632bbd5e751778ab24092c0bbe49d62625dd2820919d67f4518faf291"
+      },
+      "crof": {
+        "cases": 203,
+        "stableMixed": 203,
+        "sha256": "4215a32103af046651d1daabdc9de4d313bd14ca86fb83ed7d2bca467f7cd536"
+      },
+      "clinepass": {
+        "cases": 195,
+        "stableMixed": 195,
+        "sha256": "f5de8204e23df1081b1788878306196dd2c5b958e25f32b89f40aedd656dd04a"
+      },
+      "clawrouter": {
+        "cases": 246,
+        "stableMixed": 234,
+        "sha256": "43a2047fadb89834a4790fce564c0669a73e35bea804e9ed05a96cd7cb2a2439"
+      }
+    },
+    "firstRotation": {
+      "original": {
+        "elapsed": 156.90290883299895,
+        "builds": 10,
+        "processes": 86,
+        "buildChildSeconds": 43.65323937602807,
+        "childCaseInvocations": {
+          "venice": 17,
+          "synthetic": 17,
+          "crof": 17,
+          "clinepass": 17,
+          "clawrouter": 18
+        }
+      },
+      "change": {
+        "elapsed": 157.02083799795946,
+        "builds": 2,
+        "processes": 86,
+        "buildChildSeconds": 28.330928916984703,
+        "childCaseInvocations": {
+          "venice": 17,
+          "synthetic": 17,
+          "crof": 17,
+          "clinepass": 17,
+          "clawrouter": 18
+        }
+      }
+    },
+    "completeBatchPairs": {
+      "1-change": {
+        "elapsed": 92.9273716659809,
+        "builds": 2,
+        "runtimeProcesses": 86,
+        "buildChildSeconds": 7.616115000040736
+      },
+      "1-original": {
+        "elapsed": 119.30889962500078,
+        "builds": 10,
+        "runtimeProcesses": 86,
+        "buildChildSeconds": 28.005850042041857
+      },
+      "2-original": {
+        "elapsed": 163.3899957909889,
+        "builds": 10,
+        "runtimeProcesses": 86,
+        "buildChildSeconds": 42.32967233497766
+      },
+      "2-change": {
+        "elapsed": 98.18599737499608,
+        "builds": 2,
+        "runtimeProcesses": 86,
+        "buildChildSeconds": 9.585632042988436
+      }
+    },
+    "mixedBridgeAlias": {
+      "bridgeFilesBeforeEachDotnetInvocation": {
+        "candidate": "d4e3349fd203da6f00e6965d67ace39ca01b3499fe2d50e7baff2813b96acf3b",
+        "current-host-previous-bridge": "f919178e533c604ce753064c70cf2935b17f2c22b2e24e9732e074c507e94b77"
+      },
+      "observations": 9,
+      "previousRuntimeStarted": 1,
+      "cases": 103,
+      "differences": []
+    },
+    "formalGate": "REJECT",
+    "scope": "Local Apple Silicon .NET 10 run of the Windows Core sources, both Rust libraries built natively. No Windows runner timing for the shared-host revision is included. The first rotation alternated implementations by provider. Each later batch ran five providers consecutively and included its own builds. The process timing is elapsed time on the local host. Local timings used the first shared-host revision with the real library filename. The committed revision also resolves aliases before copying the previous bridge. That change was checked separately.",
+    "formalGateReason": "The development harness freezes the workflow file included in this change. Direct builds, provider comparisons and independent review are recorded separately.",
+    "publicLargeInputVariability": {
+      "stablePreviousBridgeCases": 835,
+      "boundedLargeCases": 18,
+      "freshAndSharedPublicDigestEqual": {
+        "venice": false,
+        "synthetic": true,
+        "crof": true,
+        "clinepass": true,
+        "clawrouter": false
+      },
+      "scope": "The memory-limited public JavaScript reader showed variations on large Venice and ClawRouter inputs. The 853 matching candidate observations compare the two build modes. The previous bridge matched the public reader on 835 stable cases. The 18 large cases compared requests and recorded response states. The 12 ClawRouter cases also asserted response values. For the six Venice cases, the previous bridge response states were observations only."
+    }
+  },
+  "iPhoneSearch": {
+    "run": 197,
+    "artifact": {
+      "id": 16481738745,
+      "digest": "sha256:22b8420c29d1ac783d4ce8ff78760785b1962a21178a382a2a44e53997e79c95",
+      "size_in_bytes": 189837446
+    },
+    "comparisons": {
+      "frame-comparison": {
+        "equal": 23,
+        "available": 31,
+        "required": 40,
+        "exact": false,
+        "captureErrors": {
+          "1-candidate": {
+            "settled-no-provider": "Expected one PNG for settled-no-provider"
+          },
+          "3-previous": {
+            "settled-no-provider": "Expected one PNG for settled-no-provider"
+          },
+          "4-candidate": {
+            "settled-no-provider": "Expected one PNG for settled-no-provider"
+          }
+        }
+      },
+      "original-four-frame-comparison": {
+        "equal": 13,
+        "available": 18,
+        "required": 24,
+        "exact": false,
+        "captureErrors": {
+          "1-candidate": {
+            "settled-no-provider": "Expected one PNG for settled-no-provider"
+          },
+          "3-previous": {
+            "settled-no-provider": "Expected one PNG for settled-no-provider"
+          },
+          "4-candidate": {
+            "settled-no-provider": "Expected one PNG for settled-no-provider"
+          }
+        }
+      }
+    },
+    "before": {
+      "1-candidate": {
+        "failed": [
+          "The filtered search field did not present an enabled, hittable Clear button"
+        ],
+        "retryCountBeforeCapture": 2,
+        "selectionPassed": true
+      },
+      "2-previous": {
+        "failed": [],
+        "retryCountBeforeCapture": 0,
+        "selectionPassed": true
+      },
+      "3-previous": {
+        "failed": [
+          "The filtered search field did not present an enabled, hittable Clear button"
+        ],
+        "retryCountBeforeCapture": 2,
+        "selectionPassed": true
+      },
+      "4-candidate": {
+        "failed": [
+          "The filtered search field did not present an enabled, hittable Clear button"
+        ],
+        "retryCountBeforeCapture": 2,
+        "selectionPassed": true
+      },
+      "5-published": {
+        "failed": [],
+        "retryCountBeforeCapture": 0,
+        "selectionPassed": true
+      }
+    },
+    "sourceChange": "f500772d99a6784d4084444b0b2dae58532ec0ff",
+    "typechecked": [
+      [
+        "candidate",
+        "3e5ed243f855f5195288cadd673d6d0f3096abd4",
+        "arm64"
+      ],
+      [
+        "candidate",
+        "3e5ed243f855f5195288cadd673d6d0f3096abd4",
+        "x86_64"
+      ],
+      [
+        "previous",
+        "68adbbaede03385ca2e2953b671199ee60fbd1cd",
+        "arm64"
+      ],
+      [
+        "previous",
+        "68adbbaede03385ca2e2953b671199ee60fbd1cd",
+        "x86_64"
+      ],
+      [
+        "published",
+        "14c332b30fd35cd266b40a4f9384b4b065b63707",
+        "arm64"
+      ],
+      [
+        "published",
+        "14c332b30fd35cd266b40a4f9384b4b065b63707",
+        "x86_64"
+      ]
+    ],
+    "formalGate": "INCONCLUSIVE",
+    "limitation": "The three failed visits reached the filtered provider. Two of those frames matched the successful public frame exactly. Whether the Clear button or the accessibility query caused the failure is unresolved. The change consolidates label and enabled reads while retaining the original waiter, live hit test and tap."
+  },
+  "windowsFinalRow": {
+    "run": 197,
+    "artifact": 16481485329,
+    "comparedViews": 25,
+    "compositorPixelsEqual": true,
+    "physicalPixelsEqual": true,
+    "bothBlendChecksExact": false,
+    "perVersion": {
+      "release": {
+        "different": 6303,
+        "differentBounds": {
+          "x": 197,
+          "y": 290,
+          "width": 197,
+          "height": 32
+        },
+        "overlap": {
+          "observedAt": "2026-12-11T02:39:03.4130343+00:00",
+          "sourceStillOwned": true,
+          "reachedTop": true,
+          "pointerInDifference": false,
+          "windows": [
+            {
+              "ownerRole": "fixture",
+              "x": 197,
+              "y": 290,
+              "width": 197,
+              "height": 32,
+              "topmost": true,
+              "layered": true,
+              "transparentStyle": true,
+              "cloaked": false
+            }
+          ]
+        }
+      },
+      "candidate": {
+        "different": 6303,
+        "differentBounds": {
+          "x": 197,
+          "y": 290,
+          "width": 197,
+          "height": 32
+        },
+        "overlap": {
+          "observedAt": "2026-12-11T02:40:01.7861683+00:00",
+          "sourceStillOwned": true,
+          "reachedTop": true,
+          "pointerInDifference": false,
+          "windows": [
+            {
+              "ownerRole": "fixture",
+              "x": 197,
+              "y": 290,
+              "width": 197,
+              "height": 32,
+              "topmost": true,
+              "layered": true,
+              "transparentStyle": true,
+              "cloaked": false
+            }
+          ]
+        }
+      }
+    },
+    "arm64Backing": {
+      "release": "fixture-not-visible",
+      "candidate": "fixture-not-visible"
+    }
+  },
+  "macApp": {
+    "arm64": {
+      "artifact": 16484457231,
+      "idle": {
+        "os": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+        "power_source": "Now drawing from 'AC Power'",
+        "scope": "Main app PID. Empty profile, network and personal home blocked. No control of concurrent system load.",
+        "median": {
+          "reference": {
+            "cpu_ms": 1615.1750833400001,
+            "energy_nj": 0,
+            "disk_read_bytes": 0,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 456,
+            "package_idle_wakeups": 350,
+            "logical_writes": 0,
+            "cpu_percent": 1.7925185316503105,
+            "resident_bytes": 88932352,
+            "footprint_bytes": 20580544,
+            "peak_footprint_bytes": 20728000
+          },
+          "candidate": {
+            "cpu_ms": 380.35566666,
+            "energy_nj": 0,
+            "disk_read_bytes": 0,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 387,
+            "package_idle_wakeups": 297,
+            "logical_writes": 0,
+            "cpu_percent": 0.4223982650258735,
+            "resident_bytes": 88621056,
+            "footprint_bytes": 19597376,
+            "peak_footprint_bytes": 19662912
+          }
+        },
+        "sampleCount": 6
+      },
+      "launch": {
+        "os": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+        "power_source": "Now drawing from 'AC Power'",
+        "scope": "Process spawn to the first observed layer-25 notch. One new profile and one reopen per pair. OS file caches are uncontrolled; network and personal home are blocked.",
+        "median": {
+          "reference": {
+            "fresh_profile": 349.58170900000596,
+            "reopened_profile": 351.1228750000015
+          },
+          "candidate": {
+            "fresh_profile": 364.2297920000033,
+            "reopened_profile": 326.06454199999746
+          }
+        },
+        "sampleCount": 10
+      }
+    },
+    "x86_64": {
+      "artifact": 16484766311,
+      "idle": {
+        "os": "macOS-26.6.1-x86_64-i386-64bit-Mach-O",
+        "power_source": "Now drawing from 'AC Power'",
+        "scope": "Main app PID. Empty profile, network and personal home blocked. No control of concurrent system load.",
+        "median": {
+          "reference": {
+            "cpu_ms": 1065.7201340000001,
+            "energy_nj": 0,
+            "disk_read_bytes": 0,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 406,
+            "package_idle_wakeups": 304,
+            "logical_writes": 0,
+            "cpu_percent": 1.1825846287961796,
+            "resident_bytes": 50208768,
+            "footprint_bytes": 13746176,
+            "peak_footprint_bytes": 13852672
+          },
+          "candidate": {
+            "cpu_ms": 177.61825299999998,
+            "energy_nj": 0,
+            "disk_read_bytes": 0,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 387,
+            "package_idle_wakeups": 306,
+            "logical_writes": 0,
+            "cpu_percent": 0.19726986003807254,
+            "resident_bytes": 49168384,
+            "footprint_bytes": 12820480,
+            "peak_footprint_bytes": 12857344
+          }
+        },
+        "sampleCount": 6
+      },
+      "launch": {
+        "os": "macOS-26.6.1-x86_64-i386-64bit-Mach-O",
+        "power_source": "Now drawing from 'AC Power'",
+        "scope": "Process spawn to the first observed layer-25 notch. One new profile and one reopen per pair. OS file caches are uncontrolled; network and personal home are blocked.",
+        "median": {
+          "reference": {
+            "fresh_profile": 543.6746469999889,
+            "reopened_profile": 496.28549499993824
+          },
+          "candidate": {
+            "fresh_profile": 466.72614699991755,
+            "reopened_profile": 519.678759000044
+          }
+        },
+        "sampleCount": 10
+      }
+    }
+  },
+  "windowsFirstWrite": {
+    "run": 48704253863,
+    "head": "3e5ed243f855f5195288cadd673d6d0f3096abd4",
+    "completeAndPassed": true,
+    "reports": {
+      "x64": {
+        "arch": "x64",
+        "head": "3e5ed243f855f5195288cadd673d6d0f3096abd4",
+        "run": 48704253863,
+        "artifact": 16482672222,
+        "digest": "sha256:b453126ec9ac36b2e09d1dc5fa25ee97417a86dc5651ade38bf6620a7816a11d",
+        "sides": {
+          "public": {
+            "complete": true,
+            "trials": 1280,
+            "failed": 0,
+            "invalidBytes": 0,
+            "observations": 0
+          },
+          "candidate": {
+            "complete": true,
+            "trials": 1280,
+            "failed": 0,
+            "invalidBytes": 0,
+            "observations": 0
+          }
+        }
+      },
+      "arm64": {
+        "arch": "arm64",
+        "head": "3e5ed243f855f5195288cadd673d6d0f3096abd4",
+        "run": 48704253863,
+        "artifact": 16483511043,
+        "digest": "sha256:1352f770e0acf2e5f9f82397d3fa15c63e86e0b27dbbfc1941294f61e71ef552",
+        "sides": {
+          "public": {
+            "complete": true,
+            "trials": 1280,
+            "failed": 0,
+            "invalidBytes": 0,
+            "observations": 0
+          },
+          "candidate": {
+            "complete": true,
+            "trials": 1280,
+            "failed": 0,
+            "invalidBytes": 0,
+            "observations": 0
+          }
+        }
+      }
+    }
+  },
+  "packagedCLI": {
+    "revision": "3e5ed243f855f5195288cadd673d6d0f3096abd4",
+    "artifact": 16482832529,
+    "artifactDigest": "sha256:5ac00461288f1b718f323d5807041dd0fbc32141f907ded3dea70eba30f8268a",
+    "candidateZIP": "64f64b902c9c0574df63efa133a2848226d2b37e15753f1dea8dfd037840465d",
+    "products": {
+      "public": {
+        "CodeRimCLI": {
+          "sha256": "63e21843437284359290d3acf6b363638b9053bdfa5338cbf8d555b5ffad7016",
+          "bytes": 2359760
+        },
+        "CodeRimClaudeBridge": {
+          "sha256": "87cbcd4fc7fea4968a169c4dd03fd165974da2a7f24bd3724225ce954bd8f785",
+          "bytes": 341600
+        }
+      },
+      "candidate": {
+        "CodeRimCLI": {
+          "sha256": "58069e2e25501238e8ad7f823b37eef8b335f11be99b76936a18750e788f2f0f",
+          "bytes": 1943376
+        },
+        "CodeRimClaudeBridge": {
+          "sha256": "7449c4140e85aad4850881d507eb967f29301f94e564624c640db2a472941c77",
+          "bytes": 137168
+        }
+      }
+    },
+    "tests": {
+      "arm64/cli": {
+        "returnCode": 0,
+        "output": "PASS: 267 Swift/Rust pairs matched exit code, stdout and stderr bytes.\n"
+      },
+      "arm64/status": {
+        "returnCode": 0,
+        "output": "384 stdin documents and 7 output location/argument scenarios matched.\n"
+      },
+      "x86_64/cli": {
+        "returnCode": 1,
+        "output": ""
+      },
+      "x86_64/status": {
+        "returnCode": 0,
+        "output": "384 stdin documents and 7 output location/argument scenarios matched.\n"
+      }
+    },
+    "initialIntelCLI": "The public x86_64 help process timed out at the original 5-second limit under Rosetta, before a candidate comparison.",
+    "intelRecheck": {
+      "revision": "3e5ed243f855f5195288cadd673d6d0f3096abd4",
+      "arch": "x86_64 on Rosetta",
+      "returnCode": 0,
+      "seconds": 24.679563834011788,
+      "output": "PASS: 267 Swift/Rust pairs matched exit code, stdout and stderr bytes.\n"
+    }
+  }
+}
