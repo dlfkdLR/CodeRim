@@ -49,7 +49,8 @@ final class ProviderSearchMeasurement: XCTestCase {
       let clear = field.buttons.firstMatch
       if !capturedResult {
         let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-          clear.exists && clear.label == "Clear text" && clear.isEnabled && clear.isHittable
+          guard let button = try? clear.snapshot() else { return false }
+          return button.label == "Clear text" && button.isEnabled && clear.isHittable
         }, object: nil)
         var clearReady = false
         capture("settled-provider-match") {
