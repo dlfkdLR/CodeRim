@@ -97,14 +97,13 @@ public struct CompanionWidgetView: View {
     }
 
     private func usageContent(_ limits: CompanionLimits) -> some View {
-        let ordered = orderedWindows(limits)
-        let maximum = isLarge ? 4 : 2
+        let rows = usageRows(limits)
         return VStack(alignment: .leading, spacing: isLarge ? 10 : 8) {
-            ForEach(Array(ordered.prefix(maximum))) { window in
+            ForEach(rows.visible) { window in
                 usageRow(window)
             }
-            if ordered.count > maximum {
-                Text("+\(ordered.count - maximum) more in CodeRim")
+            if rows.hidden > 0 {
+                Text("+\(rows.hidden) more in CodeRim")
                     .font(.system(size: 9)).foregroundStyle(.secondary)
             }
             if isLarge, let history {
@@ -129,12 +128,28 @@ public struct CompanionWidgetView: View {
         }
     }
 
-    private func orderedWindows(_ limits: CompanionLimits) -> [CompanionLimitWindow] {
-        // Session/weekly order remains familiar; only move an explicitly selected
-        // headline when the original list would otherwise hide it.
-        guard let headline = limits.headline, limits.windows.first != headline,
-              limits.windows.count > (isLarge ? 4 : 2) else { return limits.windows }
-        return [headline] + limits.windows.filter { $0.id != headline.id }
+    func usageRows(_ limits: CompanionLimits) -> (visible: [CompanionLimitWindow], hidden: Int) {
+        let maximum = isLarge ? 4 : 2
+        let windows = limits.windows
+        guard windows.count > maximum else { return (windows, 0) }
+        guard let headline = limits.headline, windows.first != headline else {
+            return (Array(windows.prefix(maximum)), windows.count - maximum)
+        }
+
+        // Overflow promotes the headline even if it was already visible.
+        // Only this path collapses repeated headline IDs in the displayed total.
+        var visible: [CompanionLimitWindow] = []
+        visible.reserveCapacity(maximum)
+        visible.append(headline)
+        var hidden = 0
+        for window in windows where window.id != headline.id {
+            if visible.count < maximum {
+                visible.append(window)
+            } else {
+                hidden += 1
+            }
+        }
+        return (visible, hidden)
     }
 
     private func usageRow(_ window: CompanionLimitWindow) -> some View {

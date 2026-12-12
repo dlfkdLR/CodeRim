@@ -186,6 +186,49 @@ final class CompanionTests: XCTestCase {
     }
 
     @MainActor
+    func testWidgetUsageRowsPromoteOnlyOnOverflowAndCountAfterPromotion() {
+        let windows = ["day", "week", "month", "credits", "requests", "week"].enumerated().map { index, id in
+            CompanionLimitWindow(id: id, name: "Row \(index)", remainingCount: index)
+        }
+        func check(_ size: CompanionWidgetSize, _ count: Int, _ headline: String?,
+                   _ indices: [Int], hidden: Int, file: StaticString = #filePath, line: UInt = #line) {
+            let view = CompanionWidgetView(provider: nil, providerName: "Codex", mode: .usage, size: size)
+            let limits = CompanionLimits(state: .ready, updatedAt: nil,
+                windows: Array(windows.prefix(count)), headlineID: headline)
+            let rows = view.usageRows(limits)
+            XCTAssertEqual(rows.visible, indices.map { windows[$0] }, file: file, line: line)
+            XCTAssertEqual(rows.hidden, hidden, file: file, line: line)
+        }
+
+        check(.small, 0, nil, [], hidden: 0)
+        check(.small, 2, "week", [0, 1], hidden: 0)
+        check(.medium, 3, "week", [1, 0], hidden: 1)
+        check(.medium, 6, "requests", [4, 0], hidden: 4)
+        check(.large, 4, "credits", [0, 1, 2, 3], hidden: 0)
+        check(.large, 6, "week", [1, 0, 2, 3], hidden: 1)
+        check(.large, 6, "day", [0, 1, 2, 3], hidden: 2)
+        check(.large, 6, "missing", [0, 1, 2, 3], hidden: 2)
+        check(.large, 6, nil, [0, 1, 2, 3], hidden: 2)
+    }
+
+    @MainActor
+    func testWidgetUsageRowsCollapseDuplicateHeadlineIDsOnlyWhenMoved() {
+        let view = CompanionWidgetView(provider: nil, providerName: "Codex", mode: .usage, size: .small)
+        let day = CompanionLimitWindow(id: "day", name: "Day")
+        let first = CompanionLimitWindow(id: "week", name: "First week")
+        let second = CompanionLimitWindow(id: "week", name: "Second week")
+        var limits = CompanionLimits(state: .ready, updatedAt: nil, windows: [day, first, second], headlineID: "week")
+        let promoted = view.usageRows(limits)
+        XCTAssertEqual(promoted.visible, [first, day])
+        XCTAssertEqual(promoted.hidden, 0)
+
+        limits.windows = [first, day, second]
+        let unchanged = view.usageRows(limits)
+        XCTAssertEqual(unchanged.visible, [first, day])
+        XCTAssertEqual(unchanged.hidden, 1)
+    }
+
+    @MainActor
     func testWidgetContentRendersAllSizesStatesAndAppearances() throws {
         _ = NSApplication.shared
         let outputDirectory = ProcessInfo.processInfo.environment["CODERIM_WIDGET_SCREENSHOTS_DIR"]
