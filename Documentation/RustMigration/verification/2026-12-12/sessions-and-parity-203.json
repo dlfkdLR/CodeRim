@@ -1,0 +1,2402 @@
+{
+  "reviewedRevision": "13b64402016047db46e3e3e7f0ce3730791fc337",
+  "publicRelease": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "sourceInventory": {
+    "previousRevision": "ef9b40d710c46898b5f17d6175767eb1e85e046d",
+    "priorReview": "verification/2026-12-12/widget-and-parity-202.json",
+    "scope": "All tracked .rs and .bin files except the nonproduction files listed in the original ownership register. Each index hashes sorted path, tab, Git blob ID and newline.",
+    "previousCount": 206,
+    "previousIndexSHA256": "adcf7f79d2115444c7133b09f69eab1a2d78e389d0e232199521d781159fec08",
+    "currentCount": 204,
+    "currentIndexSHA256": "ea28f84c6b9babcd63bc7bbe3d5d77b1c2489d7468fee8ec3fa7d4a4d1770a34",
+    "changed": {
+      "Rust/bridge/src/lib.rs": {
+        "previous": "82cf8c935e916c39e841b3857af29d9b984f21aa",
+        "current": "2690a348c06f804592d2aca2a278a817ee5f1b46"
+      },
+      "Rust/bridge/src/notch_text_height.rs": {
+        "previous": "d1af00df2a65cb7641a051ac7d409131cda4a900",
+        "current": null
+      },
+      "Rust/bridge/src/ollama_key.rs": {
+        "previous": "3c19d039ea7c857b0e4b6d43c4e3f84e41e43fe9",
+        "current": null
+      }
+    },
+    "decision": "Removed the macOS Ollama editor and notch line height cache exports and their module declarations. Swift owns the native editor decision and AppKit measurement cache. Rust retains quota, card sizing and fitting. 203 files keep the previous review and Git blobs. This index records ownership. It does not verify runtime paths."
+  },
+  "hosted": {
+    "revision": "0bd52fdbe687e7c1138012a8eed600f0984d1cae",
+    "workflows": {
+      "windows": {
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/48949014887",
+        "attempt": 1,
+        "conclusion": "success",
+        "outcomes": {
+          "success": 3,
+          "skipped": 5
+        },
+        "failed": {}
+      },
+      "ordinary": {
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/48949014886",
+        "attempt": 1,
+        "conclusion": "success",
+        "outcomes": {
+          "success": 6
+        },
+        "failed": {}
+      },
+      "parity": {
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/48949014896",
+        "attempt": 1,
+        "conclusion": "failure",
+        "outcomes": {
+          "success": 24,
+          "failure": 7,
+          "skipped": 2
+        },
+        "failed": {
+          "macos-storage-menu (macos-26, arm64)": [
+            "Compare native status menu actions and rendering"
+          ],
+          "windows-package (windows-11-arm, arm64, aarch64-pc-windows-msvc)": [
+            "Install, activate and remove the Store candidate"
+          ],
+          "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+            "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+          ],
+          "macos-menu-replay": [
+            "Replay the signed menu probes in opposite order on a fresh Mac",
+            "Run actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a"
+          ],
+          "macos-15-intel-desktop": [
+            "Compare the published and packaged Settings windows"
+          ],
+          "macos-bundle-x86_64": [
+            "Observe the production update restart callback and bounded AppKit veto"
+          ],
+          "macos-settings-window-x86_64": [
+            "Compare the published and packaged Settings windows on the runner desktop"
+          ]
+        }
+      }
+    },
+    "desktop": {
+      "windows-arm64": {
+        "archive": {
+          "id": 16605654202,
+          "digest": "sha256:ab066a34e46b51dfd1c82a886e51cf81a9d521a8f6d914a5eff70bdf7bee38fb"
+        },
+        "compositorExact": 25,
+        "physicalCompared": 0,
+        "physicalExact": 0,
+        "sessionList": {
+          "sameLayout": true,
+          "physical": null,
+          "compositor": true
+        },
+        "storedPngPairsVerifiedWithBothDecoders": 5
+      },
+      "tray-arm64": {
+        "archive": {
+          "id": 16606715982,
+          "digest": "sha256:ad2da953ef1333924946a216456e3cf7cd18ae5e90d427c814b16de6d641a268"
+        },
+        "complete": false,
+        "failure": "public attempt 1: the hidden Win32 control failed at added",
+        "public": {
+          "attempts": 5,
+          "registered": 0,
+          "hiddenAdded": 0,
+          "foregroundApps": [
+            "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App"
+          ]
+        },
+        "rust": {
+          "attempts": 5,
+          "registered": 0,
+          "hiddenAdded": 0,
+          "foregroundApps": [
+            "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App"
+          ]
+        }
+      },
+      "windows-x64": {
+        "archive": {
+          "id": 16606187492,
+          "digest": "sha256:e689f8ae8865f8a92d515f4acbd805635842304b74c8e5bb1bed872d6c2129fd"
+        },
+        "compositorExact": 25,
+        "physicalCompared": 25,
+        "physicalExact": 25,
+        "sessionList": {
+          "sameLayout": true,
+          "physical": true,
+          "compositor": true
+        },
+        "storedPngPairsVerifiedWithBothDecoders": 5
+      },
+      "tray-x64": {
+        "archive": {
+          "id": 16606292805,
+          "digest": "sha256:426062e4d59c9e315de0bff5c000ae685b941b59a44b7669c0099a9cacd7d0c3"
+        },
+        "complete": true,
+        "failure": null,
+        "public": {
+          "attempts": 5,
+          "registered": 5,
+          "hiddenAdded": 5,
+          "foregroundApps": []
+        },
+        "rust": {
+          "attempts": 5,
+          "registered": 5,
+          "hiddenAdded": 5,
+          "foregroundApps": []
+        }
+      },
+      "menu-arm64": {
+        "archive": {
+          "id": 16606600095,
+          "digest": "sha256:27eed4a41c19894ff2eafdcb9351ac28d9d174a59ea86fe5513b32c1d54c399b"
+        },
+        "initial": {
+          "size": [
+            231,
+            152
+          ],
+          "differentPixels": 0
+        },
+        "order": [
+          "rust",
+          "release"
+        ],
+        "runnerImage": "20261207.0551.1",
+        "osBuild": "25G342",
+        "failures": [
+          "The status button menu pixels differ"
+        ],
+        "buttons": {
+          "size": [
+            231,
+            152
+          ],
+          "differentPixels": 4
+        },
+        "buttonsOrder": [
+          "rust",
+          "release"
+        ],
+        "reverse": {
+          "size": [
+            231,
+            152
+          ],
+          "differentPixels": 0
+        },
+        "positions": [
+          [
+            230,
+            135
+          ],
+          [
+            230,
+            140
+          ],
+          [
+            226,
+            148
+          ],
+          [
+            214,
+            151
+          ]
+        ],
+        "decoderPairsChecked": 123,
+        "firstFrameAlsoSeenIn": [
+          "199-1-rust-popup.png",
+          "200-1-release-popup.png",
+          "201-1-rust-popup.png",
+          "202-1-release-button-popup.png"
+        ],
+        "withinRunPairs": {
+          "203-1-rust-button-popup.png 203-2-release-button-popup.png": 4,
+          "203-1-rust-button-popup.png 203-3-rust-popup.png": 4,
+          "203-1-rust-button-popup.png 203-4-release-popup.png": 4,
+          "203-1-rust-button-popup.png 203-5-release-repeat-popup.png": 4,
+          "203-1-rust-button-popup.png 203-6-rust-repeat-popup.png": 4,
+          "203-2-release-button-popup.png 203-3-rust-popup.png": 0,
+          "203-2-release-button-popup.png 203-4-release-popup.png": 0,
+          "203-2-release-button-popup.png 203-5-release-repeat-popup.png": 0,
+          "203-2-release-button-popup.png 203-6-rust-repeat-popup.png": 0,
+          "203-3-rust-popup.png 203-4-release-popup.png": 0,
+          "203-3-rust-popup.png 203-5-release-repeat-popup.png": 0,
+          "203-3-rust-popup.png 203-6-rust-repeat-popup.png": 0,
+          "203-4-release-popup.png 203-5-release-repeat-popup.png": 0,
+          "203-4-release-popup.png 203-6-rust-repeat-popup.png": 0,
+          "203-5-release-repeat-popup.png 203-6-rust-repeat-popup.png": 0
+        },
+        "replay": {
+          "job": 150552192152,
+          "image": "20261130.0538.1",
+          "os": "25G332",
+          "result": "Replay refused a different runner image before capture. No replay observations were available to upload."
+        }
+      },
+      "menu-x86_64": {
+        "archive": {
+          "id": 16606157159,
+          "digest": "sha256:a046d4d2464de89019778fa2ef40e2f77611b25675ec4f82f9b76749f842bdc0"
+        },
+        "initial": {
+          "size": [
+            231,
+            152
+          ],
+          "differentPixels": 0
+        },
+        "order": [
+          "rust",
+          "release"
+        ],
+        "runnerImage": "20261208.0923.1",
+        "osBuild": "25G342",
+        "failures": [],
+        "buttons": {
+          "size": [
+            231,
+            152
+          ],
+          "differentPixels": 0
+        },
+        "buttonsOrder": [
+          "rust",
+          "release"
+        ]
+      }
+    },
+    "diagnostic": {
+      "202": {
+        "artifact": 16603348090,
+        "digest": "sha256:bf5426dc9a1ec40a81baa3e93cadbbb685a331eb446233017b2f4792101af8df",
+        "executableHashes": {
+          "release": "e1d5a0223a16a0f70e7b3cf18d5729bc580c11982d65211c995ba184426c0a8c",
+          "rust": "917c2e39706195686440f570042b44fda2ef2ec5a3178357080863c35d652590"
+        },
+        "context": {
+          "osBuild": "25G342",
+          "runnerImage": "20261207.0551.1",
+          "machine": "arm64",
+          "requestedSamples": 4
+        },
+        "order": [
+          "release",
+          "rust"
+        ],
+        "failures": [
+          "The status button menu pixels differ"
+        ]
+      },
+      "203": {
+        "artifact": 16606091637,
+        "digest": "sha256:6e923da9601ac2f1c7667803536d0341664c9ae86f06cc38b9429b5d87462cd0",
+        "executableHashes": {
+          "release": "e1d5a0223a16a0f70e7b3cf18d5729bc580c11982d65211c995ba184426c0a8c",
+          "rust": "917c2e39706195686440f570042b44fda2ef2ec5a3178357080863c35d652590"
+        },
+        "context": {
+          "osBuild": "25G342",
+          "runnerImage": "20261207.0551.1",
+          "machine": "arm64",
+          "requestedSamples": 4
+        },
+        "order": [
+          "rust",
+          "release"
+        ],
+        "failures": [
+          "The status button menu pixels differ"
+        ]
+      },
+      "positions": [
+        {
+          "pair": "202-1-release-button-popup.png 203-1-rust-button-popup.png",
+          "fields": [],
+          "native": 0,
+          "png": 0
+        },
+        {
+          "pair": "202-2-rust-button-popup.png 203-2-release-button-popup.png",
+          "fields": [],
+          "native": 0,
+          "png": 0
+        },
+        {
+          "pair": "202-3-release-popup.png 203-3-rust-popup.png",
+          "fields": [],
+          "native": 0,
+          "png": 0
+        },
+        {
+          "pair": "202-4-rust-popup.png 203-4-release-popup.png",
+          "fields": [],
+          "native": 0,
+          "png": 0
+        },
+        {
+          "pair": "202-5-rust-repeat-popup.png 203-5-release-repeat-popup.png",
+          "fields": [],
+          "native": 0,
+          "png": 0
+        },
+        {
+          "pair": "202-6-release-repeat-popup.png 203-6-rust-repeat-popup.png",
+          "fields": [],
+          "native": 0,
+          "png": 0
+        }
+      ],
+      "scope": "Diagnostic across two different revisions and run IDs. The existing same-run replay remains failed. These results do not substitute for the failed within-run pixel checks."
+    },
+    "packages": {
+      "arm64": {
+        "archive": {
+          "id": 16607591772,
+          "digest": "sha256:6c992e7638dc97ab3f508bdae432aade2da1abb89ef25febaa75b989b9de6ccc"
+        },
+        "restartCases": [
+          "published",
+          "rust",
+          "rapid-exit",
+          "rolled-back-bundle",
+          "published-veto-through-timeout",
+          "veto-through-timeout"
+        ],
+        "renameSamples": 15,
+        "recoveryTimeouts": [],
+        "events": [
+          1,
+          2,
+          3,
+          3
+        ]
+      },
+      "x86_64": {
+        "archive": {
+          "id": 16607811084,
+          "digest": "sha256:0fd78c367da06c0b26b93b30cead40bcb9cd2f3163b18b4c98396190042d8661"
+        },
+        "restartCases": [
+          "published",
+          "rust",
+          "rapid-exit",
+          "rolled-back-bundle",
+          "published-veto-through-timeout",
+          "veto-through-timeout"
+        ],
+        "renameSamples": 15,
+        "recoveryTimeouts": [
+          "candidate",
+          "published"
+        ],
+        "events": [
+          1,
+          2,
+          3,
+          3
+        ]
+      },
+      "packages": {
+        "zip": {
+          "bytes": 27509351,
+          "packageSha256": "3747bcb41de78783913904956424a8fc62d5b35485cbb791072c72acefe58383"
+        },
+        "dmg": {
+          "bytes": 31029119,
+          "packageSha256": "3f9a6200b806423d946069104ad2ebe6e119f49197521b77ea6c8de4d03c7b61"
+        }
+      },
+      "intel15": {
+        "archive": {
+          "id": 16606594831,
+          "digest": "sha256:c3da56e8c0b4946fbdaea912e58f94ed50e80a44bcb8443a168bdad4f2dc60ae"
+        },
+        "recoveryResult": "skipped by changed paths"
+      },
+      "scope": "Offline CI ZIP and DMG. Both architectures preserved fingerprints in the stable, upgraded and rolled-back stores. Integrity was ok for all four stages including a separate replay. The schema stayed at 18 and replay reproduced all three events. Both Intel macOS 26 timeout samples included ISIconManager. No production install or updater service."
+    },
+    "mac": {
+      "arm64": {
+        "archive": {
+          "id": 16607314890,
+          "digest": "sha256:b5b3b0b13c259b75a5a7a589d5dc2b73bfd8fac9edd053e9cfa5ff7034ac3b2a"
+        },
+        "idle": {
+          "os": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+          "power_source": "Now drawing from 'AC Power'",
+          "scope": "Main app PID. Empty profile, network and personal home blocked. No control of concurrent system load.",
+          "median": {
+            "reference": {
+              "cpu_ms": 1337.15483334,
+              "energy_nj": 0,
+              "disk_read_bytes": 0,
+              "disk_written_bytes": 0,
+              "interrupt_wakeups": 428,
+              "package_idle_wakeups": 331,
+              "logical_writes": 0,
+              "cpu_percent": 1.4820328134444365,
+              "resident_bytes": 88375296,
+              "footprint_bytes": 20727872,
+              "peak_footprint_bytes": 20826176
+            },
+            "candidate": {
+              "cpu_ms": 383.64750000000004,
+              "energy_nj": 0,
+              "disk_read_bytes": 0,
+              "disk_written_bytes": 0,
+              "interrupt_wakeups": 395,
+              "package_idle_wakeups": 278,
+              "logical_writes": 0,
+              "cpu_percent": 0.4253897908244601,
+              "resident_bytes": 87982080,
+              "footprint_bytes": 19597248,
+              "peak_footprint_bytes": 19646400
+            }
+          },
+          "sampleRows": 6
+        },
+        "launch": {
+          "os": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+          "power_source": "Now drawing from 'AC Power'",
+          "scope": "Process spawn to the first observed layer-25 notch. One new profile and one reopen per pair. OS file caches are uncontrolled; network and personal home are blocked.",
+          "median": {
+            "reference": {
+              "fresh_profile": 392.00091600000064,
+              "reopened_profile": 417.97420800000396
+            },
+            "candidate": {
+              "fresh_profile": 439.6493750000019,
+              "reopened_profile": 541.0776670000104
+            }
+          },
+          "sampleRows": 10,
+          "launches": 20,
+          "samplesPerAppAndPhase": 5
+        }
+      },
+      "x86_64": {
+        "archive": {
+          "id": 16607848493,
+          "digest": "sha256:b75ec6b4f0208e95bfcdfc920be18644e224c383100cdea662ad0b590b0e38b9"
+        },
+        "idle": {
+          "os": "macOS-26.7.3-x86_64-i386-64bit-Mach-O",
+          "power_source": "Now drawing from 'AC Power'",
+          "scope": "Main app PID. Empty profile, network and personal home blocked. No control of concurrent system load.",
+          "median": {
+            "reference": {
+              "cpu_ms": 1496.4837420000001,
+              "energy_nj": 0,
+              "disk_read_bytes": 0,
+              "disk_written_bytes": 0,
+              "interrupt_wakeups": 414,
+              "package_idle_wakeups": 272,
+              "logical_writes": 0,
+              "cpu_percent": 1.6600120564343788,
+              "resident_bytes": 50335744,
+              "footprint_bytes": 13836288,
+              "peak_footprint_bytes": 13926400
+            },
+            "candidate": {
+              "cpu_ms": 212.38892700000008,
+              "energy_nj": 0,
+              "disk_read_bytes": 0,
+              "disk_written_bytes": 0,
+              "interrupt_wakeups": 389,
+              "package_idle_wakeups": 266,
+              "logical_writes": 0,
+              "cpu_percent": 0.23566429443234876,
+              "resident_bytes": 49356800,
+              "footprint_bytes": 13004800,
+              "peak_footprint_bytes": 13062144
+            }
+          },
+          "sampleRows": 6
+        },
+        "launch": {
+          "os": "macOS-26.7.3-x86_64-i386-64bit-Mach-O",
+          "power_source": "Now drawing from 'AC Power'",
+          "scope": "Process spawn to the first observed layer-25 notch. One new profile and one reopen per pair. OS file caches are uncontrolled; network and personal home are blocked.",
+          "median": {
+            "reference": {
+              "fresh_profile": 786.0468760000003,
+              "reopened_profile": 835.921073999998
+            },
+            "candidate": {
+              "fresh_profile": 1114.4017679998797,
+              "reopened_profile": 787.1461350000573
+            }
+          },
+          "sampleRows": 10,
+          "launches": 20,
+          "samplesPerAppAndPhase": 5
+        }
+      }
+    },
+    "settings": {
+      "arm64": {
+        "archive": {
+          "id": 16607840114,
+          "digest": "sha256:f112e53bf5334e7609db1f10753ad2bc6365dd8c08898da32f79a570f742a7af"
+        },
+        "requested": 24,
+        "available": 24,
+        "normalAndCompact": [
+          "Dark",
+          "Light"
+        ],
+        "report": "comparison.json",
+        "pixels": 14139840,
+        "errors": [],
+        "missingFiles": 0,
+        "wrongAppearance": [],
+        "invalidPanes": null,
+        "comparedAXEqual": 24,
+        "pixelDifferences": {},
+        "iconWaitSamples": [],
+        "candidateInformationFrames": 4
+      },
+      "intel26": {
+        "archive": {
+          "id": 16607751175,
+          "digest": "sha256:4122d2517146a053071c77259d02a693e1017191dd3719a5d52d76d112d7f6d5"
+        },
+        "requested": 24,
+        "available": 20,
+        "normalAndCompact": [
+          "Dark",
+          "Light"
+        ],
+        "report": "comparison-incomplete.json",
+        "pixels": 11783200,
+        "errors": [
+          "reference/Dark",
+          "reference/Light"
+        ],
+        "missingFiles": 12,
+        "wrongAppearance": [],
+        "invalidPanes": {},
+        "comparedAXEqual": 20,
+        "pixelDifferences": {},
+        "iconWaitSamples": [
+          "reference/Dark/selection-timeout.sample.txt",
+          "reference/Light/selection-timeout.sample.txt"
+        ],
+        "candidateInformationFrames": 4,
+        "captureLimits": "Information timed out in the published application in both appearances. Both samples included ISIconManager. Four candidate Information frames were available. Missing comparisons remain failures."
+      },
+      "intel15": {
+        "archive": {
+          "id": 16606594831,
+          "digest": "sha256:c3da56e8c0b4946fbdaea912e58f94ed50e80a44bcb8443a168bdad4f2dc60ae"
+        },
+        "requested": 24,
+        "available": 24,
+        "normalAndCompact": [
+          "Dark",
+          "Light"
+        ],
+        "report": "comparison.json",
+        "pixels": 14139840,
+        "errors": [],
+        "missingFiles": 0,
+        "wrongAppearance": [],
+        "invalidPanes": null,
+        "comparedAXEqual": 24,
+        "pixelDifferences": {
+          "Dark/compact-general": {
+            "between": [
+              1,
+              1
+            ]
+          },
+          "Dark/normal-general": {
+            "between": [
+              1,
+              1
+            ]
+          },
+          "Dark/normal-providers": {
+            "between": [
+              2,
+              2
+            ]
+          },
+          "Light/compact-general": {
+            "between": [
+              1,
+              1
+            ]
+          }
+        },
+        "iconWaitSamples": [],
+        "candidateInformationFrames": 4,
+        "bounds": {
+          "Dark/compact-general": [
+            16,
+            69,
+            16,
+            69
+          ],
+          "Dark/normal-general": [
+            16,
+            69,
+            16,
+            69
+          ],
+          "Dark/normal-providers": [
+            16,
+            136,
+            35,
+            136
+          ],
+          "Light/compact-general": [
+            35,
+            69,
+            35,
+            69
+          ]
+        }
+      },
+      "scope": "Comparison against published v2.1.41. Each available pane has both repeat and cross-version pixel counts checked by two decoders, with input hashes and accessibility lines verified separately."
+    },
+    "timings": {
+      "totalSeconds": 3373,
+      "macos-app-resources": {
+        "job": 150561151192,
+        "started": 2036,
+        "seconds": 863
+      },
+      "macos-app-resources-x86_64": {
+        "job": 150561151206,
+        "started": 2449,
+        "seconds": 924
+      },
+      "macos-package-build": {
+        "job": 150551537769,
+        "started": 5,
+        "seconds": 2027
+      },
+      "offlineInstallStepSeconds": 33
+    },
+    "swiftCaches": {
+      "tests": {
+        "matchingKey": true,
+        "parity": {
+          "job": 150551537806,
+          "image": "20261207.0551.1",
+          "miss": true,
+          "compiledBothSlices": false,
+          "uploadedBytes": 1944837261,
+          "keySHA256": "44dd146b31826a6acb74973e7efa651cefeb24fe12108a69a737999f329be153",
+          "jobSeconds": 689
+        },
+        "ordinary": {
+          "job": 150551575986,
+          "image": "20261207.0551.1",
+          "miss": true,
+          "compiledBothSlices": false,
+          "uploadedBytes": 0,
+          "keySHA256": "44dd146b31826a6acb74973e7efa651cefeb24fe12108a69a737999f329be153",
+          "jobSeconds": 934
+        },
+        "archiveCommandToReservationConflictSeconds": 23.781
+      },
+      "release": {
+        "matchingKey": false,
+        "parity": {
+          "job": 150551537769,
+          "image": "20261207.0551.1",
+          "miss": true,
+          "compiledBothSlices": true,
+          "uploadedBytes": 2166419760,
+          "keySHA256": "b3a3190a92a792d23013e798f2f328bb6c9497176f1493414a76a7214b7ade6c",
+          "jobSeconds": 2027
+        },
+        "ordinary": {
+          "job": 150551576062,
+          "image": "20261130.0538.1",
+          "miss": true,
+          "compiledBothSlices": true,
+          "uploadedBytes": 2142818768,
+          "keySHA256": "b7a07040f5ed68e476c371b9330b59dada1d30e72ab197e8a77fc4886f07bbf7",
+          "jobSeconds": 2026
+        },
+        "difference": "Different image versions. All remaining key fields matched. Both Universal jobs compiled the main Swift module twice and saved separately."
+      }
+    },
+    "iphone": "72 ordinary test results. The Parity search and frame jobs were skipped by path. No new provider search pixel evidence.",
+    "limits": "AC runner samples. A zero energy counter cannot establish energy savings. Unsigned for distribution. No live clients or service credentials.",
+    "pairedLaunches": {
+      "scope": "Candidate minus published, grouped by paired launches. Positive visible times indicate a later first visible notch. Disjoint intervals require the last absent probe to start after the other visible result. Wall and CPU can differ in direction.",
+      "203-arm64": {
+        "revision": "0bd52fdbe687e7c1138012a8eed600f0984d1cae",
+        "os": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+        "fresh_profile": {
+          "medianDeltas": {
+            "visibleMs": 12.801,
+            "cpuMs": -65.32,
+            "userMs": -40.651,
+            "systemMs": -24.741,
+            "runnableMs": 101.543,
+            "pageins": -10,
+            "reads": -20480
+          },
+          "slower": 3,
+          "samples": 5,
+          "intervals": [
+            "earlier",
+            "overlap",
+            "overlap",
+            "overlap",
+            "overlap"
+          ]
+        },
+        "reopened_profile": {
+          "medianDeltas": {
+            "visibleMs": 95.474,
+            "cpuMs": -24.611,
+            "userMs": -9.502,
+            "systemMs": -9.301,
+            "runnableMs": 303.465,
+            "pageins": 5,
+            "reads": 0
+          },
+          "slower": 4,
+          "samples": 5,
+          "intervals": [
+            "earlier",
+            "later",
+            "later",
+            "later",
+            "later"
+          ]
+        }
+      },
+      "203-x86_64": {
+        "revision": "0bd52fdbe687e7c1138012a8eed600f0984d1cae",
+        "os": "macOS-26.7.3-x86_64-i386-64bit-Mach-O",
+        "fresh_profile": {
+          "medianDeltas": {
+            "visibleMs": 43.577,
+            "cpuMs": -47.683,
+            "userMs": -19.292,
+            "systemMs": -28.392,
+            "runnableMs": -2.454,
+            "pageins": 13,
+            "reads": 0
+          },
+          "slower": 3,
+          "samples": 5,
+          "intervals": [
+            "earlier",
+            "later",
+            "overlap",
+            "overlap",
+            "later"
+          ]
+        },
+        "reopened_profile": {
+          "medianDeltas": {
+            "visibleMs": -101.071,
+            "cpuMs": -60.936,
+            "userMs": -39.53,
+            "systemMs": -17.623,
+            "runnableMs": -89.102,
+            "pageins": 13,
+            "reads": 0
+          },
+          "slower": 2,
+          "samples": 5,
+          "intervals": [
+            "later",
+            "overlap",
+            "earlier",
+            "earlier",
+            "earlier"
+          ]
+        }
+      }
+    },
+    "executableIdentity": {
+      "200": {
+        "id": 16594446249,
+        "archive": "sha256:c93c709cc7353c76cba35886e07a40637008db10ef5d1fd24dcfd10b8afe2e46",
+        "package": "bfdbe9dd4625cf18d1d450085d0f703db3027d5114fa50bc0a72f94111b98b9d",
+        "binary": "db8361392eeb3bd38316102e85236de526cf67a8230be9c2e6b95c2413b89f1f",
+        "sizes": 59762800,
+        "x86_64": {
+          "size": 30850064,
+          "uuid": "0cf0ef579a96326badef5aac4ca21087",
+          "beforeSignature": "742c4e2078c8e8e5f403ffd8079a242057fae46c33f85c30aa0d6ef05873e489",
+          "signature": "4f950fb8af155c425ff728c00e3f760cec174334532e635bddaaea5301eee3da",
+          "changedSectionsSince200": []
+        },
+        "arm64": {
+          "size": 28895344,
+          "uuid": "7e311eab837a3fed91184f9b0a1da0ac",
+          "beforeSignature": "8ffb330f9525c1083b55f513a1f0dac812203a58774d177d55ecbac7d95950e2",
+          "signature": "e5e379f3ef8d46191ac26a4f1e066afbabf3b7e6d8a5378ee46de5762f3ede16",
+          "changedSectionsSince200": []
+        }
+      },
+      "201": {
+        "id": 16600228734,
+        "archive": "sha256:298692510c7d9f9ad6ad5c1dbdd4cad6896d4ad8fb0448e085c54c39c6c7afd8",
+        "package": "a51253db8a83442b49c3f35532de5fb3e95bff3c89959b88e8f50f47da2f9704",
+        "binary": "9a32b91bb2639c05087d1c83aaf86f549a125403bb2c5ebd7fb72891adcb7000",
+        "sizes": 59762800,
+        "x86_64": {
+          "size": 30850064,
+          "uuid": "5d65374a01063d428b60e673113d338d",
+          "beforeSignature": "666f4e3b9aa4c8767cf99fd15db52ed3f2b21ba69ffd19cdca63a5f66ebce839",
+          "signature": "628ee3baabfdae0c21e6b85895f469cb7f47db663a0c9fbfeb9f96d4d6020bb2",
+          "changedSectionsSince200": [
+            "__TEXT.__stubs",
+            "__TEXT.__text"
+          ]
+        },
+        "arm64": {
+          "size": 28895344,
+          "uuid": "1014ed691c8a330da8ff8dfe32081210",
+          "beforeSignature": "bde48e6820eee1b920eba50e15631ff739aec3d1d92df430388844b7800e9bcf",
+          "signature": "f5787dbb8f597eb6055f7e8fca573dcedc5751c287036b51b6fda2296b29774c",
+          "changedSectionsSince200": [
+            "__TEXT.__stubs",
+            "__TEXT.__text"
+          ]
+        }
+      },
+      "202": {
+        "id": 16604574357,
+        "archive": "sha256:c97d4042a22e2ce1475ec1f3cabd5ad9a7301444340ed182b4cd76a506e46d6f",
+        "package": "74d5c837dd6d1db8e136ea40e91ce05a850a3befaac11172e5828fd63128fa25",
+        "binary": "899a49505c7055422be588172bde41eebf117fd5d91277864dae46264824dbff",
+        "sizes": 59762800,
+        "x86_64": {
+          "size": 30850064,
+          "uuid": "0cf0ef579a96326badef5aac4ca21087",
+          "beforeSignature": "742c4e2078c8e8e5f403ffd8079a242057fae46c33f85c30aa0d6ef05873e489",
+          "signature": "cb2a27961441d2483a30db7e63c2f9d6f33ab6964858fa537d2dfc46d6004f6f",
+          "changedSectionsSince200": []
+        },
+        "arm64": {
+          "size": 28895344,
+          "uuid": "7e311eab837a3fed91184f9b0a1da0ac",
+          "beforeSignature": "8ffb330f9525c1083b55f513a1f0dac812203a58774d177d55ecbac7d95950e2",
+          "signature": "9a44d6ec067340922813ca5e048a0c08db2cad3bac56ab48fe34146da6296e8c",
+          "changedSectionsSince200": []
+        }
+      },
+      "203": {
+        "id": 16607680246,
+        "archive": "sha256:cba324df9e343e7280537b98487487cc6d38526e845b4626822399fbb8f317b3",
+        "package": "3747bcb41de78783913904956424a8fc62d5b35485cbb791072c72acefe58383",
+        "binary": "60210ee6b6224013fcf95ca8510773280044e158a8095000b354657378afa4f4",
+        "sizes": 59762800,
+        "x86_64": {
+          "size": 30850064,
+          "uuid": "4d6f27519f423288b4fb8bf85918929e",
+          "beforeSignature": "7dd28d121b19ffe5f1339877d34e35aa92ed615224459b16fb1a6a971cdb817b",
+          "signature": "bf28def4d96efcc508616f2014c3e696e1c533ce83c73d42e892d22d386507aa",
+          "changedSectionsSince200": [
+            "__DATA.__data",
+            "__DATA.__objc_const",
+            "__DATA.__objc_data",
+            "__DATA.__objc_selrefs",
+            "__DATA.__s_async_hook",
+            "__DATA.__swift51_hooks",
+            "__DATA.__swift_hooks",
+            "__DATA_CONST.__const",
+            "__DATA_CONST.__got",
+            "__DATA_CONST.__objc_classlist",
+            "__TEXT.__const",
+            "__TEXT.__constg_swiftt",
+            "__TEXT.__cstring",
+            "__TEXT.__eh_frame",
+            "__TEXT.__init_offsets",
+            "__TEXT.__stubs",
+            "__TEXT.__swift5_assocty",
+            "__TEXT.__swift5_builtin",
+            "__TEXT.__swift5_capture",
+            "__TEXT.__swift5_entry",
+            "__TEXT.__swift5_fieldmd",
+            "__TEXT.__swift5_mpenum",
+            "__TEXT.__swift5_proto",
+            "__TEXT.__swift5_typeref",
+            "__TEXT.__swift_as_entry",
+            "__TEXT.__swift_as_ret",
+            "__TEXT.__text",
+            "__TEXT.__unwind_info"
+          ]
+        },
+        "arm64": {
+          "size": 28895344,
+          "uuid": "2ba6ea702c2c38e8ae70740a47041cdf",
+          "beforeSignature": "3d855c52d21b2653b285b201952aaf084b3d1c3f78a710cf21386212e787059a",
+          "signature": "a4045fc9b4c6b53bf80d3571115338c39314afaac912dbc8522cdd20fa01b189",
+          "changedSectionsSince200": [
+            "__DATA.__data",
+            "__DATA.__objc_const",
+            "__DATA.__objc_data",
+            "__DATA.__objc_selrefs",
+            "__DATA.__s_async_hook",
+            "__DATA_CONST.__const",
+            "__DATA_CONST.__got",
+            "__DATA_CONST.__objc_classlist",
+            "__TEXT.__const",
+            "__TEXT.__constg_swiftt",
+            "__TEXT.__cstring",
+            "__TEXT.__eh_frame",
+            "__TEXT.__objc_methlist",
+            "__TEXT.__objc_stubs",
+            "__TEXT.__stubs",
+            "__TEXT.__swift5_assocty",
+            "__TEXT.__swift5_builtin",
+            "__TEXT.__swift5_capture",
+            "__TEXT.__swift5_entry",
+            "__TEXT.__swift5_fieldmd",
+            "__TEXT.__swift5_mpenum",
+            "__TEXT.__swift5_proto",
+            "__TEXT.__swift5_typeref",
+            "__TEXT.__swift_as_entry",
+            "__TEXT.__swift_as_ret",
+            "__TEXT.__text",
+            "__TEXT.__unwind_info"
+          ]
+        }
+      }
+    },
+    "iphoneLog": {
+      "id": 150551576015,
+      "head": "0bd52fdbe687e7c1138012a8eed600f0984d1cae",
+      "lines": [
+        "2026-12-12T08:05:58.3985560Z \t Executed 72 tests, with 0 failures (0 unexpected) in 7.033 (10.896) seconds",
+        "2026-12-12T08:05:58.3987970Z \t Executed 72 tests, with 0 failures (0 unexpected) in 7.033 (10.899) seconds"
+      ]
+    }
+  },
+  "local": {
+    "review": {
+      "beb96a9aff778693c72a33f1de6e625588ee4616": {
+        "packet": "c6869674831991ae07413c0aa86d10cffdf41957a75e248201aafd49cb5311d8",
+        "gate": "INCONCLUSIVE"
+      },
+      "5478e54d9bfb6f2d808e2b7c9cfdfb3e1edc470a": {
+        "packet": "4d5c00553af3cc3ff428992546c49a335efc5671757d7244660e4f10bcea05f3",
+        "gate": "INCONCLUSIVE"
+      },
+      "684257d61b4e557bbce955b4d58006e746f7675a": {
+        "packet": "e4dffe554b7e3255350561c0517765635a1292c1ada67592dc4dafcbe68dfb86",
+        "gate": "INCONCLUSIVE"
+      },
+      "52477c85ee0d48c7f3e78bf4bead900129db45b0": {
+        "packet": "5e9957829b2291a801197948a00c74403374022d5c1f65b13887f7a0a3c53d14",
+        "gate": "REJECT"
+      },
+      "13b64402016047db46e3e3e7f0ce3730791fc337": {
+        "packet": "7d2c6e5a7596ef36aa801150217a38b71564be5cf24360a69aa903b4b1826618",
+        "gate": "INCONCLUSIVE"
+      }
+    },
+    "sessions": {
+      "scope": "Extracted Copilot and Ollama provider setup and session resolution in 48 process triplets per slice on one Apple Silicon host. x86_64 used Rosetta. Source is the preceding migration version. Values are medians. Deltas are paired proposal minus source. Faster counts lower values including bytes.",
+      "setup": {
+        "arm64": {
+          "construction": {
+            "wallNs": {
+              "medians": {
+                "public": 3818791.5,
+                "source": 3822270.5,
+                "proposal": 32125.0
+              },
+              "delta": -3791124.0,
+              "faster": 48,
+              "equal": 0
+            },
+            "cpuUs": {
+              "medians": {
+                "public": 2509.0,
+                "source": 2551.5,
+                "proposal": 32.0
+              },
+              "delta": -2520.0,
+              "faster": 48,
+              "equal": 0
+            },
+            "peakBytes": {
+              "medians": {
+                "public": 3932160.0,
+                "source": 3883008.0,
+                "proposal": 0.0
+              },
+              "delta": -3883008.0,
+              "faster": 48,
+              "equal": 0
+            },
+            "footprintBytes": {
+              "medians": {
+                "public": 1048648.0,
+                "source": 1015880.0,
+                "proposal": 0.0
+              },
+              "delta": -1015880.0,
+              "faster": 48,
+              "equal": 0
+            },
+            "rssBytes": {
+              "medians": {
+                "public": 3948544.0,
+                "source": 3899392.0,
+                "proposal": 16384.0
+              },
+              "delta": -3883008.0,
+              "faster": 48,
+              "equal": 0
+            }
+          },
+          "firstResolution": {
+            "wallNs": {
+              "medians": {
+                "public": 1458.0,
+                "source": 1500.0,
+                "proposal": 3810583.5
+              },
+              "delta": 3809146.0,
+              "faster": 0,
+              "equal": 0
+            },
+            "cpuUs": {
+              "medians": {
+                "public": 4.0,
+                "source": 4.0,
+                "proposal": 2545.5
+              },
+              "delta": 2542.0,
+              "faster": 0,
+              "equal": 0
+            },
+            "peakBytes": {
+              "medians": {
+                "public": 0.0,
+                "source": 0.0,
+                "proposal": 3981312.0
+              },
+              "delta": 3981312.0,
+              "faster": 0,
+              "equal": 0
+            },
+            "footprintBytes": {
+              "medians": {
+                "public": 0.0,
+                "source": 0.0,
+                "proposal": 1081416.0
+              },
+              "delta": 1081416.0,
+              "faster": 0,
+              "equal": 0
+            },
+            "rssBytes": {
+              "medians": {
+                "public": 0.0,
+                "source": 0.0,
+                "proposal": 3981312.0
+              },
+              "delta": 3981312.0,
+              "faster": 0,
+              "equal": 0
+            }
+          },
+          "combined": {
+            "wallNs": {
+              "medians": {
+                "public": 3820479.0,
+                "source": 3823853.5,
+                "proposal": 3842541.5
+              },
+              "delta": 15542.0,
+              "faster": 23,
+              "equal": 0
+            },
+            "cpuUs": {
+              "medians": {
+                "public": 2512.5,
+                "source": 2556.0,
+                "proposal": 2575.0
+              },
+              "delta": 24.0,
+              "faster": 19,
+              "equal": 0
+            },
+            "peakBytes": {
+              "medians": {
+                "public": 3932160.0,
+                "source": 3883008.0,
+                "proposal": 3981312.0
+              },
+              "delta": 81920.0,
+              "faster": 2,
+              "equal": 0
+            },
+            "footprintBytes": {
+              "medians": {
+                "public": 1048648.0,
+                "source": 1015880.0,
+                "proposal": 1081416.0
+              },
+              "delta": 65536.0,
+              "faster": 5,
+              "equal": 0
+            },
+            "rssBytes": {
+              "medians": {
+                "public": 3948544.0,
+                "source": 3899392.0,
+                "proposal": 3997696.0
+              },
+              "delta": 81920.0,
+              "faster": 2,
+              "equal": 0
+            }
+          }
+        },
+        "x86_64": {
+          "construction": {
+            "wallNs": {
+              "medians": {
+                "public": 6746416.5,
+                "source": 6736479.0,
+                "proposal": 91000.0
+              },
+              "delta": -6648270.5,
+              "faster": 48,
+              "equal": 0
+            },
+            "cpuUs": {
+              "medians": {
+                "public": 5339.5,
+                "source": 5228.0,
+                "proposal": 90.0
+              },
+              "delta": -5138.0,
+              "faster": 48,
+              "equal": 0
+            },
+            "peakBytes": {
+              "medians": {
+                "public": 1062912.0,
+                "source": 1060864.0,
+                "proposal": 0.0
+              },
+              "delta": -1060864.0,
+              "faster": 48,
+              "equal": 0
+            },
+            "footprintBytes": {
+              "medians": {
+                "public": 833764.0,
+                "source": 837836.0,
+                "proposal": 4096.0
+              },
+              "delta": -831704.0,
+              "faster": 48,
+              "equal": 0
+            },
+            "rssBytes": {
+              "medians": {
+                "public": 1071104.0,
+                "source": 1069056.0,
+                "proposal": 4096.0
+              },
+              "delta": -1062912.0,
+              "faster": 48,
+              "equal": 0
+            }
+          },
+          "firstResolution": {
+            "wallNs": {
+              "medians": {
+                "public": 2250.0,
+                "source": 2250.0,
+                "proposal": 6681188.0
+              },
+              "delta": 6679042.0,
+              "faster": 0,
+              "equal": 0
+            },
+            "cpuUs": {
+              "medians": {
+                "public": 7.0,
+                "source": 7.0,
+                "proposal": 5085.0
+              },
+              "delta": 5078.5,
+              "faster": 0,
+              "equal": 0
+            },
+            "peakBytes": {
+              "medians": {
+                "public": 0.0,
+                "source": 0.0,
+                "proposal": 1056768.0
+              },
+              "delta": 1056768.0,
+              "faster": 0,
+              "equal": 0
+            },
+            "footprintBytes": {
+              "medians": {
+                "public": 0.0,
+                "source": 0.0,
+                "proposal": 833752.0
+              },
+              "delta": 833752.0,
+              "faster": 0,
+              "equal": 0
+            },
+            "rssBytes": {
+              "medians": {
+                "public": 0.0,
+                "source": 0.0,
+                "proposal": 1056768.0
+              },
+              "delta": 1056768.0,
+              "faster": 0,
+              "equal": 0
+            }
+          },
+          "combined": {
+            "wallNs": {
+              "medians": {
+                "public": 6748687.5,
+                "source": 6738687.5,
+                "proposal": 6784625.0
+              },
+              "delta": 73750.0,
+              "faster": 19,
+              "equal": 0
+            },
+            "cpuUs": {
+              "medians": {
+                "public": 5346.5,
+                "source": 5235.5,
+                "proposal": 5188.5
+              },
+              "delta": -5.0,
+              "faster": 25,
+              "equal": 1
+            },
+            "peakBytes": {
+              "medians": {
+                "public": 1062912.0,
+                "source": 1060864.0,
+                "proposal": 1056768.0
+              },
+              "delta": 4096.0,
+              "faster": 23,
+              "equal": 0
+            },
+            "footprintBytes": {
+              "medians": {
+                "public": 833764.0,
+                "source": 837836.0,
+                "proposal": 837848.0
+              },
+              "delta": 0.0,
+              "faster": 24,
+              "equal": 0
+            },
+            "rssBytes": {
+              "medians": {
+                "public": 1071104.0,
+                "source": 1069056.0,
+                "proposal": 1060864.0
+              },
+              "delta": 0.0,
+              "faster": 23,
+              "equal": 4
+            }
+          }
+        }
+      },
+      "requests": {
+        "local": {
+          "construction": {
+            "wallNs": [
+              3770604.0,
+              40667.0,
+              -3729791.5,
+              40
+            ],
+            "cpuUs": [
+              2566.0,
+              40.5,
+              -2527.5,
+              40
+            ],
+            "peakBytes": [
+              3915776.0,
+              65536.0,
+              -3850240.0,
+              40
+            ],
+            "footprintBytes": [
+              1024096.0,
+              0.0,
+              -1024096.0,
+              40
+            ],
+            "rssBytes": [
+              3915776.0,
+              65536.0,
+              -3850240.0,
+              40
+            ]
+          },
+          "first": {
+            "wallNs": [
+              1789541.5,
+              5351667.0,
+              3509167.0,
+              0
+            ],
+            "cpuUs": [
+              1450.5,
+              3874.5,
+              2379.5,
+              0
+            ],
+            "peakBytes": [
+              1409024.0,
+              5144576.0,
+              3751936.0,
+              0
+            ],
+            "footprintBytes": [
+              294936.0,
+              1212512.0,
+              942164.0,
+              0
+            ],
+            "rssBytes": [
+              1409024.0,
+              5144576.0,
+              3751936.0,
+              0
+            ]
+          },
+          "constructionToFirst": {
+            "wallNs": [
+              5540625.0,
+              5397312.5,
+              -110958.5,
+              27
+            ],
+            "cpuUs": [
+              4021.5,
+              3915.0,
+              -115.0,
+              29
+            ],
+            "peakBytes": [
+              5308416.0,
+              5210112.0,
+              -98304.0,
+              40
+            ],
+            "footprintBytes": [
+              1310804.0,
+              1212512.0,
+              -98304.0,
+              39
+            ],
+            "rssBytes": [
+              5308416.0,
+              5210112.0,
+              -98304.0,
+              40
+            ]
+          },
+          "second": {
+            "wallNs": [
+              312812.5,
+              326146.0,
+              22771.0,
+              10
+            ],
+            "cpuUs": [
+              378.0,
+              401.5,
+              16.5,
+              13
+            ],
+            "peakBytes": [
+              32768.0,
+              81920.0,
+              32768.0,
+              3
+            ],
+            "footprintBytes": [
+              40960.0,
+              81920.0,
+              32768.0,
+              3
+            ],
+            "rssBytes": [
+              32768.0,
+              81920.0,
+              32768.0,
+              3
+            ]
+          },
+          "constructionToSecond": {
+            "wallNs": [
+              5841291.5,
+              5727063.0,
+              -96604.0,
+              25
+            ],
+            "cpuUs": [
+              4386.5,
+              4318.0,
+              -57.5,
+              28
+            ],
+            "peakBytes": [
+              5357568.0,
+              5292032.0,
+              -65536.0,
+              35
+            ],
+            "footprintBytes": [
+              1351776.0,
+              1294432.0,
+              -49152.0,
+              32
+            ],
+            "rssBytes": [
+              5357568.0,
+              5292032.0,
+              -65536.0,
+              35
+            ]
+          }
+        },
+        "remote": {
+          "construction": {
+            "wallNs": [
+              3618958.0,
+              41729.0,
+              -3579603.5,
+              40
+            ],
+            "cpuUs": [
+              2522.0,
+              41.0,
+              -2479.5,
+              40
+            ],
+            "peakBytes": [
+              3899392.0,
+              65536.0,
+              -3833856.0,
+              40
+            ],
+            "footprintBytes": [
+              1007712.0,
+              0.0,
+              -1007712.0,
+              40
+            ],
+            "rssBytes": [
+              3899392.0,
+              65536.0,
+              -3833856.0,
+              40
+            ]
+          },
+          "first": {
+            "wallNs": [
+              2337479.0,
+              5759979.0,
+              3399478.5,
+              0
+            ],
+            "cpuUs": [
+              2090.5,
+              4453.5,
+              2376.5,
+              0
+            ],
+            "peakBytes": [
+              1982464.0,
+              5816320.0,
+              3817472.0,
+              0
+            ],
+            "footprintBytes": [
+              393240.0,
+              1392760.0,
+              999496.0,
+              0
+            ],
+            "rssBytes": [
+              1982464.0,
+              5816320.0,
+              3817472.0,
+              0
+            ]
+          },
+          "constructionToFirst": {
+            "wallNs": [
+              6014999.5,
+              5802187.5,
+              -148541.0,
+              29
+            ],
+            "cpuUs": [
+              4622.0,
+              4493.0,
+              -84.5,
+              24
+            ],
+            "peakBytes": [
+              5898240.0,
+              5881856.0,
+              -16384.0,
+              23
+            ],
+            "footprintBytes": [
+              1392760.0,
+              1392760.0,
+              -24588.0,
+              25
+            ],
+            "rssBytes": [
+              5898240.0,
+              5881856.0,
+              -16384.0,
+              23
+            ]
+          },
+          "second": {
+            "wallNs": [
+              521083.5,
+              506771.0,
+              -5166.5,
+              23
+            ],
+            "cpuUs": [
+              667.5,
+              636.0,
+              -23.0,
+              24
+            ],
+            "peakBytes": [
+              98304.0,
+              65536.0,
+              -16384.0,
+              30
+            ],
+            "footprintBytes": [
+              81920.0,
+              65536.0,
+              -24576.0,
+              29
+            ],
+            "rssBytes": [
+              98304.0,
+              65536.0,
+              -16384.0,
+              30
+            ]
+          },
+          "constructionToSecond": {
+            "wallNs": [
+              6533104.0,
+              6298604.5,
+              -140625.0,
+              29
+            ],
+            "cpuUs": [
+              5299.0,
+              5111.0,
+              -122.0,
+              26
+            ],
+            "peakBytes": [
+              5996544.0,
+              5963776.0,
+              -32768.0,
+              30
+            ],
+            "footprintBytes": [
+              1507448.0,
+              1458296.0,
+              -49152.0,
+              35
+            ],
+            "rssBytes": [
+              5996544.0,
+              5963776.0,
+              -32768.0,
+              30
+            ]
+          }
+        },
+        "all": {
+          "construction": {
+            "wallNs": [
+              3649562.5,
+              41000.5,
+              -3610291.5,
+              40
+            ],
+            "cpuUs": [
+              2507.0,
+              40.5,
+              -2464.5,
+              40
+            ],
+            "peakBytes": [
+              3899392.0,
+              65536.0,
+              -3833856.0,
+              40
+            ],
+            "footprintBytes": [
+              999508.0,
+              0.0,
+              -999508.0,
+              40
+            ],
+            "rssBytes": [
+              3899392.0,
+              65536.0,
+              -3833856.0,
+              40
+            ]
+          },
+          "first": {
+            "wallNs": [
+              2567541.5,
+              6104062.0,
+              3476125.0,
+              0
+            ],
+            "cpuUs": [
+              2409.5,
+              4840.0,
+              2419.0,
+              0
+            ],
+            "peakBytes": [
+              2048000.0,
+              5914624.0,
+              3866624.0,
+              0
+            ],
+            "footprintBytes": [
+              417840.0,
+              1458296.0,
+              1040468.0,
+              0
+            ],
+            "rssBytes": [
+              2048000.0,
+              5914624.0,
+              3866624.0,
+              0
+            ]
+          },
+          "constructionToFirst": {
+            "wallNs": [
+              6204770.5,
+              6144500.0,
+              -201854.5,
+              26
+            ],
+            "cpuUs": [
+              4945.0,
+              4881.5,
+              -26.0,
+              23
+            ],
+            "peakBytes": [
+              5939200.0,
+              5980160.0,
+              32768.0,
+              11
+            ],
+            "footprintBytes": [
+              1409144.0,
+              1458296.0,
+              24564.0,
+              11
+            ],
+            "rssBytes": [
+              5939200.0,
+              5980160.0,
+              32768.0,
+              11
+            ]
+          },
+          "second": {
+            "wallNs": [
+              722417.0,
+              715625.0,
+              -13271.0,
+              25
+            ],
+            "cpuUs": [
+              924.5,
+              885.5,
+              -23.0,
+              28
+            ],
+            "peakBytes": [
+              106496.0,
+              131072.0,
+              32768.0,
+              5
+            ],
+            "footprintBytes": [
+              98304.0,
+              131072.0,
+              32768.0,
+              4
+            ],
+            "rssBytes": [
+              106496.0,
+              131072.0,
+              32768.0,
+              5
+            ]
+          },
+          "constructionToSecond": {
+            "wallNs": [
+              6945750.0,
+              6843458.5,
+              -246417.5,
+              27
+            ],
+            "cpuUs": [
+              5878.5,
+              5787.5,
+              -56.0,
+              25
+            ],
+            "peakBytes": [
+              6062080.0,
+              6111232.0,
+              65536.0,
+              4
+            ],
+            "footprintBytes": [
+              1523832.0,
+              1589368.0,
+              65536.0,
+              4
+            ],
+            "rssBytes": [
+              6062080.0,
+              6111232.0,
+              65536.0,
+              4
+            ]
+          }
+        }
+      },
+      "requestScope": "40 alternating pairs per arm64 scenario with a synthetic URLProtocol and the bounded HTTP path. Values are source median, proposal median, median paired delta and count lower. First excludes setup. Construction to second includes setup and two polls. No live accounts. Each implementation passed 17 tests with the bridge and 17 without.",
+      "decision": "Initialize the remote shared URLSession and the local actor-isolated session on demand. Construction alone improved. First calls after construction pay for the delay. Both active modes together added 65536 bytes to median paired footprint and RSS through poll two. Packaged launch times, memory and power for this change remain unmeasured."
+    },
+    "editor": {
+      "decision": "Keep the form and keychain write decision together in Swift. Removed the editor operation, header and Rust export. Rust retains quota calculations. A blank replacement preserves the saved key and the display follows the real write.",
+      "traces": {
+        "arm64-source": "36c4d136bda270604d0b4ac31cecb8eaee12476ada8aa35a592222bdcb55c89b",
+        "arm64-managed": "36c4d136bda270604d0b4ac31cecb8eaee12476ada8aa35a592222bdcb55c89b",
+        "arm64-proposal": "36c4d136bda270604d0b4ac31cecb8eaee12476ada8aa35a592222bdcb55c89b",
+        "x86_64-source": "36c4d136bda270604d0b4ac31cecb8eaee12476ada8aa35a592222bdcb55c89b",
+        "x86_64-managed": "36c4d136bda270604d0b4ac31cecb8eaee12476ada8aa35a592222bdcb55c89b",
+        "x86_64-proposal": "36c4d136bda270604d0b4ac31cecb8eaee12476ada8aa35a592222bdcb55c89b"
+      },
+      "recordsPerTrace": 656,
+      "perOperationNs": {
+        "arm64": {
+          "environment": {
+            "rust": 18.205555555555556,
+            "priorSwift": 15.461111111111112,
+            "proposal": 15.094444444444445,
+            "deltaNs": -2.583333333333334,
+            "lower": 11
+          },
+          "submit": {
+            "rust": 181.7,
+            "priorSwift": 161.17777777777778,
+            "proposal": 171.39999999999998,
+            "deltaNs": -9.644444444444446,
+            "lower": 8
+          },
+          "assign": {
+            "rust": 161.76666666666665,
+            "priorSwift": 160.5888888888889,
+            "proposal": 164.2,
+            "deltaNs": -4.166666666666671,
+            "lower": 8
+          },
+          "remove": {
+            "rust": 162.95,
+            "priorSwift": 153.8,
+            "proposal": 12.13888888888889,
+            "deltaNs": -150.32222222222222,
+            "lower": 12
+          },
+          "mixed": {
+            "rust": 125.14444444444445,
+            "priorSwift": 123.50555555555556,
+            "proposal": 84.32222222222222,
+            "deltaNs": -43.92777777777778,
+            "lower": 12
+          }
+        },
+        "x86_64": {
+          "environment": {
+            "rust": 37.09444444444445,
+            "priorSwift": 25.944444444444443,
+            "proposal": 28.355555555555554,
+            "deltaNs": -6.8611111111111125,
+            "lower": 12
+          },
+          "submit": {
+            "rust": 336.7055555555556,
+            "priorSwift": 319.9888888888889,
+            "proposal": 329.22777777777776,
+            "deltaNs": -8.26111111111112,
+            "lower": 7
+          },
+          "assign": {
+            "rust": 334.15,
+            "priorSwift": 295.2,
+            "proposal": 307.26666666666665,
+            "deltaNs": -12.955555555555549,
+            "lower": 8
+          },
+          "remove": {
+            "rust": 339.1333333333333,
+            "priorSwift": 296.4666666666667,
+            "proposal": 23.705555555555556,
+            "deltaNs": -314.8,
+            "lower": 12
+          },
+          "mixed": {
+            "rust": 260.6166666666667,
+            "priorSwift": 249.53333333333333,
+            "proposal": 166.1888888888889,
+            "deltaNs": -93.63888888888887,
+            "lower": 12
+          }
+        }
+      },
+      "scope": "12 timing groups. Isolated decisions only. Rosetta for x86_64. Mixed inputs improved consistently. Individual assignment and submission timings varied.",
+      "vault": [
+        "original-save",
+        "reopen-original",
+        "replace",
+        "blank",
+        "locked-replace",
+        "remove",
+        "reopen-removed"
+      ],
+      "limitations": "Seven isolated process phases had the same operations. No personal credentials or live accounts. SecureField discard remains pending on both native Macs. Eight local workflow controls used stubs, including missing reports, empty files and checker failure.",
+      "workflowControls": [
+        "macos-storage-menu ok 0",
+        "macos-storage-menu missing 1",
+        "macos-storage-menu empty 1",
+        "macos-storage-menu error 42",
+        "macos-storage-menu-intel ok 0",
+        "macos-storage-menu-intel missing 1",
+        "macos-storage-menu-intel empty 1",
+        "macos-storage-menu-intel error 42"
+      ],
+      "tests": "5 editor XCTest cases and 119 Rust bridge tests passed. rustfmt and Clippy passed. Apple nm rejected LLVM bitcode in the archive. Mach-O only static inspection and dynamic library inspection found quotas and no editor export. The temporary vault fixture uses deprecated test APIs."
+    },
+    "windows": {
+      "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/48949014896/job/150551537864",
+      "error": "2026-12-12T08:00:09.8565516Z System.InvalidOperationException: Missing cache-write data invented a Today cost.",
+      "installedPreviewUpdated": "2026-12-11T23:55:20.4559905-08:00",
+      "interpretation": "The MSI preview timestamp provides the local offset. The MSIX failure was about nine seconds past midnight with that offset. The exact cutoff was not logged. A row one minute earlier moves to yesterday, leaving zero instead of an unknown cost. Only the smoke fixture changed.",
+      "fixture": "Local 00:00:09, with a previous-day control worth $0.10 and a future control worth $0.20. Eligible row expects $1.547424 for 20,000 writes, $1.527424 for zero and no cost for unknown.",
+      "zones": [
+        "America/Los_Angeles",
+        "UTC",
+        "Asia/Seoul",
+        "Asia/Kathmandu",
+        "Pacific/Kiritimati",
+        "America/St_Johns",
+        "Pacific/Pago_Pago",
+        "Australia/Lord_Howe"
+      ],
+      "casesPerConfiguration": 4880,
+      "priorFailuresPerConfiguration": 2400,
+      "limitations": "The sweep covered zero and missing writes. Positive writes were tested at the fixed instant. Both replay configurations targeted .NET 10 and used the managed small-input path. Cross-builds used an earlier library for reference only. WPF and installed package confirmation remain pending."
+    },
+    "swiftCache": {
+      "review": {
+        "8e7ef640c2d9bd0ee038a1423dc1dc4783f89273": {
+          "packet": "49e02b45640c40e2f01f9922d2c7249eeb8ff0f188624f2b08a51dc8900dce39",
+          "gate": "REJECT"
+        }
+      },
+      "previousReview": "REJECT",
+      "pinnedFiles": {
+        "action.yml": {
+          "sha": "2606455d4cedc2a06e05c1bf7feb8cc41aaf28f9",
+          "url": "https://github.com/actions/cache/blob/55cc8345863c7cc4c66a329aec7e433d2d1c52a9/action.yml"
+        },
+        "restore/action.yml": {
+          "sha": "93352f50541fca3b088080dba6b102051220dda2",
+          "url": "https://github.com/actions/cache/blob/55cc8345863c7cc4c66a329aec7e433d2d1c52a9/restore/action.yml"
+        },
+        "src/restoreImpl.ts": {
+          "sha": "54bef49aa92d8689062800cdae296710ffc55341",
+          "url": "https://github.com/actions/cache/blob/55cc8345863c7cc4c66a329aec7e433d2d1c52a9/src/restoreImpl.ts"
+        },
+        "src/saveImpl.ts": {
+          "sha": "70c65e4a11ba3d065ec45a1c38011c5fd2ead173",
+          "url": "https://github.com/actions/cache/blob/55cc8345863c7cc4c66a329aec7e433d2d1c52a9/src/saveImpl.ts"
+        },
+        "src/constants.ts": {
+          "sha": "0158ae09016b3819a5762f16fcf9421a200f9038",
+          "url": "https://github.com/actions/cache/blob/55cc8345863c7cc4c66a329aec7e433d2d1c52a9/src/constants.ts"
+        },
+        "src/stateProvider.ts": {
+          "sha": "beb41e5ae51851fa93c3b0bfd5db4ce1440fff93",
+          "url": "https://github.com/actions/cache/blob/55cc8345863c7cc4c66a329aec7e433d2d1c52a9/src/stateProvider.ts"
+        },
+        "save/action.yml": {
+          "sha": "1b95184507516b6b36a065e21d77e35b3acc4986",
+          "url": "https://github.com/actions/cache/blob/55cc8345863c7cc4c66a329aec7e433d2d1c52a9/save/action.yml"
+        },
+        "src/saveOnly.ts": {
+          "sha": "db2683111ab89f50caf7b32e0c8e67ea521902a9",
+          "url": "https://github.com/actions/cache/blob/55cc8345863c7cc4c66a329aec7e433d2d1c52a9/src/saveOnly.ts"
+        }
+      },
+      "controls": "10 Python tests and 28 key combinations. On migration pushes with matched inputs, Debug jobs pair and Universal release jobs pair. Architecture, runner image and inputs change the keys. Outside the special case, the four callers each use their own recipe. The same caller can yield the same key string across PR, main and manual events.",
+      "replay": "72 modeled combinations using the pinned TypeScript control flow with a stub cache and runner conditions. Six reach a second lookup. The first replay counted a download before injecting an exception. Correcting the counter left the expectations unchanged. The first implementation did not handle thrown rechecks and was discarded. The revision warns on this optional lookup alone, then attempts the original save. Build, restore, tests, source timestamp handling and cancellation remain effective.",
+      "limits": "Not an atomic reservation. Simultaneous late misses may still compress twice. Real runner behavior and net savings remain unverified. Editing four frozen workflow inputs caused a formal rejection for both versions."
+    },
+    "lineHeights": {
+      "scope": "Swift OSAllocatedUnfairLock and exact byte comparisons versus the preceding Rust cache. 16 slots up to 1024 UTF-8 bytes. Status text in a drawing context bypasses caching. AppKit measures outside the lock. No change to the Rust budget and session calculations. Apple Silicon and translated x86_64, not native Intel.",
+      "columns": [
+        "prior median",
+        "native median",
+        "paired delta",
+        "pairs lower"
+      ],
+      "cards": "20 alternating pairs per slice using the numeric and status inputs of the existing card contract. After warmup, 40 batches of 12 passes per process. Times per 12,000 results including 5,600 card heights and 6,400 fitting checks. Two distinct nonempty strings exercise the warm path. The Rosetta wall median increased slightly despite a negative median paired delta. The 95th percentile is of batch averages. RSS is process high water, not application memory. Checksums matched.",
+      "messageTrials": "16 pairs per slice. Median and 95th percentile of batch averages, per call. Repeated sets of 1, 8 and 16 short messages, 17 messages with 2,971 expected misses across 3,200 calls after warming (FIFO model, batches restart at zero) and 8 messages with invalidation every 16 requests. The 17-message case regressed in paired median CPU. The misses still pay for AppKit. Rosetta also showed higher median CPU with repeated invalidation.",
+      "tests": "Per slice, 12,000 card results and 456 text heights matched the public source and prior cache. Includes offscreen bitmap, process-local font and locale notifications, exact UTF-8 and stale publications. Separate concurrent driver ran 100,000 accesses including 100 stale publications per slice. Live font installs and OS locale changes are untested.",
+      "build": "Homebrew standard objects warned at the macOS 14 link. Isolated Rust 1.99.1 toolchain archives for both slices linked with fatal warnings enabled. The first shared target directory reused a wrong archive, which failed to link. Distinct build directories and per-slice symbol checks separated the two implementations. Final fixture binaries include tests and differ in size. They are not app packages.",
+      "alternatives": "The preliminary Swift elementsEqual experiment lost all 12 CPU comparisons in each warm set. Its archive and compiler warning differences limit attribution. The matched implementation uses memcmp within borrowed buffer lifetimes.",
+      "arm64": {
+        "drivers": {
+          "source": {
+            "sha": "4f56e0c0565227ee2474c6c6a4b3a55c09a9fd813ea4a33be22e90029c6c805e",
+            "size": 3862328,
+            "results": [
+              [
+                12000,
+                "d52ed76154c6703c32e39a12286f3c951db7e54fa14e62fb2b353c1a4c3784be"
+              ],
+              [
+                456,
+                "ff333b65ce92258b7690ba4e115b7d3a1f89a7b2287c47c47865a28d46ac3602"
+              ]
+            ]
+          },
+          "proposal": {
+            "sha": "e4f1f04c6c5c32c57f621c066f816e2ac19a8fff8f00efad39eadae2e227ee9a",
+            "size": 3871512,
+            "results": [
+              [
+                12000,
+                "d52ed76154c6703c32e39a12286f3c951db7e54fa14e62fb2b353c1a4c3784be"
+              ],
+              [
+                456,
+                "ff333b65ce92258b7690ba4e115b7d3a1f89a7b2287c47c47865a28d46ac3602"
+              ]
+            ]
+          }
+        },
+        "cards": {
+          "cpuNs": [
+            304750.0,
+            293875.0,
+            -10437.50000000003,
+            20
+          ],
+          "wallNs": [
+            304789.0833333334,
+            294011.2708333334,
+            -10513.0,
+            20
+          ],
+          "batchP95Ns": [
+            309684.0416666666,
+            298312.5,
+            -11539.958333333343,
+            19
+          ],
+          "rssBytes": [
+            21626880.0,
+            21544960.0,
+            -81920.0,
+            20
+          ]
+        },
+        "text": {
+          "1-repeat": {
+            "cpuNs": [
+              21.728515625,
+              17.9443359375,
+              -4.0283203125,
+              16
+            ],
+            "elapsedNs": [
+              21.896240234375,
+              18.091796875,
+              -4.0535888671875,
+              16
+            ],
+            "batchP95Ns": [
+              23.13232421875,
+              19.063232421875,
+              -4.0435791015625,
+              15
+            ],
+            "rssBytes": [
+              21037056.0,
+              20938752.0,
+              -98304.0,
+              15
+            ]
+          },
+          "8-repeat": {
+            "cpuNs": [
+              27.83203125,
+              23.5595703125,
+              -4.39453125,
+              16
+            ],
+            "elapsedNs": [
+              27.9896240234375,
+              23.7274169921875,
+              -4.440185546875,
+              16
+            ],
+            "batchP95Ns": [
+              29.6783447265625,
+              24.8311767578125,
+              -4.5877685546875,
+              16
+            ],
+            "rssBytes": [
+              21151744.0,
+              21053440.0,
+              -114688.0,
+              15
+            ]
+          },
+          "16-repeat": {
+            "cpuNs": [
+              31.005859375,
+              27.587890625,
+              -3.0517578125,
+              16
+            ],
+            "elapsedNs": [
+              31.158447265625,
+              27.7557373046875,
+              -3.0416259765625,
+              16
+            ],
+            "batchP95Ns": [
+              32.9385986328125,
+              28.9560546875,
+              -4.353759765625,
+              16
+            ],
+            "rssBytes": [
+              21200896.0,
+              21086208.0,
+              -114688.0,
+              16
+            ]
+          },
+          "17-repeat": {
+            "cpuNs": [
+              26687.5,
+              26652.34375,
+              140.625,
+              6
+            ],
+            "elapsedNs": [
+              26699.3828125,
+              26656.4140625,
+              151.69140625,
+              6
+            ],
+            "batchP95Ns": [
+              27115.0703125,
+              26963.54296875,
+              19.203125,
+              8
+            ],
+            "rssBytes": [
+              21512192.0,
+              21381120.0,
+              -131072.0,
+              16
+            ]
+          },
+          "8-clear": {
+            "cpuNs": [
+              13890.625,
+              13843.75,
+              -3.90625,
+              8
+            ],
+            "elapsedNs": [
+              13900.55078125,
+              13860.34765625,
+              11.88671875,
+              8
+            ],
+            "batchP95Ns": [
+              14247.3984375,
+              14225.42578125,
+              20.0234375,
+              8
+            ],
+            "rssBytes": [
+              21381120.0,
+              21233664.0,
+              -147456.0,
+              16
+            ]
+          }
+        }
+      },
+      "x86_64": {
+        "drivers": {
+          "source": {
+            "sha": "b841916a1883222736678cf3655e6cda66f9476ad0c94d28f9635f9ab8a436b9",
+            "size": 3828376,
+            "results": [
+              [
+                12000,
+                "d52ed76154c6703c32e39a12286f3c951db7e54fa14e62fb2b353c1a4c3784be"
+              ],
+              [
+                456,
+                "ff333b65ce92258b7690ba4e115b7d3a1f89a7b2287c47c47865a28d46ac3602"
+              ]
+            ]
+          },
+          "proposal": {
+            "sha": "6b7acde24b227839b0131662091868bd8a8c347c2c0283152a7079725daf9be9",
+            "size": 3837864,
+            "results": [
+              [
+                12000,
+                "d52ed76154c6703c32e39a12286f3c951db7e54fa14e62fb2b353c1a4c3784be"
+              ],
+              [
+                456,
+                "ff333b65ce92258b7690ba4e115b7d3a1f89a7b2287c47c47865a28d46ac3602"
+              ]
+            ]
+          }
+        },
+        "cards": {
+          "cpuNs": [
+            589750.0,
+            588687.5,
+            -8750.0,
+            12
+          ],
+          "wallNs": [
+            595382.8125,
+            597439.2291666667,
+            -12530.354166666628,
+            12
+          ],
+          "batchP95Ns": [
+            663135.4166666667,
+            634927.0833333333,
+            -37145.791666666686,
+            15
+          ],
+          "rssBytes": [
+            8179712.0,
+            8097792.0,
+            -94208.0,
+            15
+          ]
+        },
+        "text": {
+          "1-repeat": {
+            "cpuNs": [
+              47.4853515625,
+              45.8984375,
+              -1.5869140625,
+              13
+            ],
+            "elapsedNs": [
+              47.6888427734375,
+              46.198486328125,
+              -1.5360107421875,
+              13
+            ],
+            "batchP95Ns": [
+              48.726318359375,
+              46.9920654296875,
+              -1.139404296875,
+              13
+            ],
+            "rssBytes": [
+              7837696.0,
+              7790592.0,
+              -24576.0,
+              11
+            ]
+          },
+          "8-repeat": {
+            "cpuNs": [
+              78.857421875,
+              76.904296875,
+              -2.5634765625,
+              14
+            ],
+            "elapsedNs": [
+              79.177978515625,
+              77.117919921875,
+              -2.3956298828125,
+              14
+            ],
+            "batchP95Ns": [
+              84.25390625,
+              80.4647216796875,
+              -1.5054931640625,
+              12
+            ],
+            "rssBytes": [
+              7944192.0,
+              7917568.0,
+              -24576.0,
+              10
+            ]
+          },
+          "16-repeat": {
+            "cpuNs": [
+              82.3974609375,
+              81.4208984375,
+              -1.220703125,
+              11
+            ],
+            "elapsedNs": [
+              82.5704345703125,
+              81.6446533203125,
+              -1.2156982421875,
+              12
+            ],
+            "batchP95Ns": [
+              84.5286865234375,
+              83.33837890625,
+              -1.8665771484375,
+              11
+            ],
+            "rssBytes": [
+              7952384.0,
+              7903232.0,
+              -36864.0,
+              14
+            ]
+          },
+          "17-repeat": {
+            "cpuNs": [
+              43640.625,
+              44011.71875,
+              265.625,
+              5
+            ],
+            "elapsedNs": [
+              43649.41796875,
+              44030.10546875,
+              263.99609375,
+              5
+            ],
+            "batchP95Ns": [
+              44202.30859375,
+              44973.796875,
+              818.5234375,
+              3
+            ],
+            "rssBytes": [
+              8280064.0,
+              8286208.0,
+              -8192.0,
+              9
+            ]
+          },
+          "8-clear": {
+            "cpuNs": [
+              22757.8125,
+              22867.1875,
+              128.90625,
+              6
+            ],
+            "elapsedNs": [
+              22776.20703125,
+              22884.9296875,
+              130.20703125,
+              6
+            ],
+            "batchP95Ns": [
+              23412.4375,
+              23453.7734375,
+              -99.28125,
+              9
+            ],
+            "rssBytes": [
+              8097792.0,
+              8075264.0,
+              -28672.0,
+              12
+            ]
+          }
+        }
+      },
+      "commonCardDriverByteDeltas": {
+        "arm64": 8960,
+        "x86_64": 5160
+      },
+      "decision": "Retire the three cache operations. Exact-key lookup stays with the single AppKit consumer. Keep the 16-entry FIFO policy. The warmed card path benefits, with a small regression in mostly uncached traffic and larger isolated drivers. Full native desktop performance remains open."
+    }
+  },
+  "review": "Separate independent review records. Formal decisions including frozen verification input rejections remain open. No production account access, live key writes, PR, merge or release."
+}
