@@ -11,27 +11,31 @@ fn columns(s: &str) -> usize {
     s.chars().map(platform::columns).sum()
 }
 fn fit(input: &str, width: usize, pad: bool) -> String {
-    let safe = clean(input);
-    let mut pieces = Vec::new();
+    let mut out = clean(input);
     let mut used = 0;
-    for piece in safe.graphemes(true) {
-        let n = columns(piece);
-        if used + n > width {
-            while used >= width && !pieces.is_empty() {
-                used -= columns(pieces.pop().unwrap());
-            }
+    let mut ellipsis_prefix = (0, 0);
+    for (start, piece) in out.grapheme_indices(true) {
+        if used < width {
+            // Preserve the last whole-grapheme prefix with room for the ellipsis.
+            ellipsis_prefix = (start, used);
+        }
+        let next = used + columns(piece);
+        if next > width {
+            let (end, prefix_columns) = ellipsis_prefix;
+            out.truncate(end);
+            used = prefix_columns;
             if width > 0 {
-                pieces.push("…");
-                used += columns("…")
+                out.push('…');
+                used += columns("…");
             }
+            // Narrow layouts retain the fitted label in the list of lines.
+            out.shrink_to(width);
             break;
         }
-        pieces.push(piece);
-        used += n;
+        used = next;
     }
-    let mut out = pieces.concat();
     if pad {
-        out.push_str(&" ".repeat(width.saturating_sub(used)))
+        out.extend(std::iter::repeat_n(' ', width.saturating_sub(used)));
     }
     out
 }
