@@ -71,7 +71,7 @@ final class ProviderSearchMeasurement: XCTestCase {
       }
       XCTAssertTrue(clear.exists)
       clear.tap()
-      XCTAssertTrue(app.buttons["show-provider-codex"].waitForExistence(timeout: 3),
+      XCTAssertTrue(restoredAfterClear(app.buttons["show-provider-codex"]),
                     "Tapping Clear did not restore the unfiltered Codex row. See the XCTest accessibility hierarchy.")
     }
     let missingQuery = "no-such-provider"
@@ -82,6 +82,18 @@ final class ProviderSearchMeasurement: XCTestCase {
     let providerRows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "show-provider-"))
     XCTAssertFalse(providerRows.firstMatch.exists)
     capture("settled-no-provider")
+  }
+
+  @MainActor private func restoredAfterClear(_ row: XCUIElement) -> Bool {
+    // The Clear tap already waits for the app to idle. Check the row now,
+    // charging the live query and any subsequent wait to the same deadline.
+    let clock = ProcessInfo.processInfo
+    let deadline = clock.systemUptime + 3
+    if !row.exists {
+      let remaining = deadline - clock.systemUptime
+      guard remaining > 0, row.waitForExistence(timeout: remaining) else { return false }
+    }
+    return clock.systemUptime <= deadline
   }
 
   @MainActor func testSelectionTraits() {
