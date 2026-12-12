@@ -19,14 +19,16 @@ final class OllamaLocalProvider: NotchProvider {
     var isVisibleWhenAbsent: Bool { false }
 
     private let endpoint: URL
-    private let session: URLSession
-
-    init(endpoint: URL = URL(string: "http://127.0.0.1:11434")!) {
-        self.endpoint = endpoint
+    // MainActor serializes first access. Keep loopback traffic on its own session.
+    private lazy var session: URLSession = {
         let config = URLSessionConfiguration.ephemeral
         config.httpShouldSetCookies = false
         config.urlCredentialStorage = nil
-        self.session = URLSession(configuration: config)
+        return URLSession(configuration: config)
+    }()
+
+    init(endpoint: URL = URL(string: "http://127.0.0.1:11434")!) {
+        self.endpoint = endpoint
     }
 
     var signInRoute: SignInRoute {

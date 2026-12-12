@@ -113,6 +113,27 @@ final class NotchOllamaProviderTests: XCTestCase {
         }
     }
 
+    func testCloudPollsUseTheInjectedSession() async throws {
+        ProviderFixtureProtocol.install { request in
+            XCTAssertEqual(request.url?.absoluteString, "https://ollama.com/api/usage")
+            XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer fixture")
+            XCTAssertEqual(request.value(forHTTPHeaderField: "X-CodeRim-Test"), "injected")
+            return (200, #"{"limits":{"monthly":{"usage":0.25}}}"#)
+        }
+        defer { ProviderFixtureProtocol.uninstall() }
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [ProviderFixtureProtocol.self]
+        configuration.httpAdditionalHeaders = ["X-CodeRim-Test": "injected"]
+        let session = URLSession(configuration: configuration)
+        defer { session.invalidateAndCancel() }
+        let provider = OllamaNotchProvider(session: session, key: { "fixture" })
+        for _ in 0..<2 {
+            let snapshot = try await provider.fetchSnapshot()
+            XCTAssertEqual(snapshot.headlineID, "monthly")
+            XCTAssertEqual(snapshot.windows.first?.usedFraction, 0.25)
+        }
+    }
+
     func testAccountAppearsOnceAKeyIsPresent() {
         let provider = OllamaNotchProvider(key: { "sk-ollama" })
         XCTAssertEqual(provider.account()?.source, "Ollama")

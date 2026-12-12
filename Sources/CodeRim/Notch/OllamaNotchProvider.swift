@@ -16,12 +16,12 @@ final class OllamaNotchProvider: NotchProvider {
     var isVisibleWhenAbsent: Bool { false }
 
     private let endpoint = URL(string: "https://ollama.com/api/usage")!
-    private let session: URLSession
+    private let injectedSession: URLSession?
     private let key: @Sendable () -> String?
 
-    init(session: URLSession = ProviderSession.shared,
+    init(session: URLSession? = nil,
          key: (@Sendable () -> String?)? = nil) {
-        self.session = session
+        self.injectedSession = session
         self.key = key ?? { OllamaCredentials.load() }
     }
 
@@ -48,7 +48,7 @@ final class OllamaNotchProvider: NotchProvider {
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.timeoutInterval = 15
 
-        let (data, response) = try await BoundedHTTP.data(for: request, on: session)
+        let (data, response) = try await BoundedHTTP.data(for: request, on: injectedSession ?? ProviderSession.shared)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         if status == 401 || status == 403 { throw NotchProviderError.needsAuth }
         guard (200..<300).contains(status) else {

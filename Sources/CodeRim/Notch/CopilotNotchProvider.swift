@@ -22,12 +22,12 @@ final class CopilotNotchProvider: NotchProvider {
     var isVisibleWhenAbsent: Bool { false }
 
     private let endpoint = URL(string: "https://api.github.com/copilot_internal/user")!
-    private let session: URLSession
+    private let injectedSession: URLSession?
     private let loadCredentials: @Sendable () throws -> GitHubCopilotCredentials
 
-    init(session: URLSession = ProviderSession.shared,
+    init(session: URLSession? = nil,
          loadCredentials: (@Sendable () throws -> GitHubCopilotCredentials)? = nil) {
-        self.session = session
+        self.injectedSession = session
         #if CODERIM_RUST_ACCOUNTING
         self.loadCredentials = loadCredentials ?? { try MigrationProviderAccess.copilotCredentials() }
         #else
@@ -86,7 +86,7 @@ final class CopilotNotchProvider: NotchProvider {
         request.setValue("CodeRim", forHTTPHeaderField: "User-Agent")
         request.timeoutInterval = 15
 
-        let (data, response) = try await BoundedHTTP.data(for: request, on: session)
+        let (data, response) = try await BoundedHTTP.data(for: request, on: injectedSession ?? ProviderSession.shared)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         if status == 401 || status == 403 { throw NotchProviderError.needsAuth }
         if status == 429 {
