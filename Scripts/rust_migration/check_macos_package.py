@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Package one local candidate, then install and verify it in disposable directories."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
@@ -114,7 +115,8 @@ def main():
               "hostArch": platform.machine(), "installations": {}}
     with tempfile.TemporaryDirectory(prefix="coderim-migration-install-") as work:
         work = Path(work)
-        for suffix in ["zip", "dmg"]:
+
+        def install(suffix):
             package = packages / f"CodeRim-{version}.{suffix}"
             install_dir = work / suffix
             install_dir.mkdir()
@@ -139,7 +141,23 @@ def main():
             if producer_hashes is not None and digest != producer_hashes[suffix]:
                 raise ValueError(f"The {suffix} changed during installation")
             result.update({"bytes": package.stat().st_size, "packageSha256": digest})
-            report["installations"][suffix] = result
+            return result
+
+        # The two installers use separate directories. Wait for both, including
+        # DMG detach, before cleanup or publishing a successful receipt.
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            checks = {suffix: pool.submit(install, suffix) for suffix in ("zip", "dmg")}
+        failures = []
+        for suffix, check in checks.items():
+            try:
+                report["installations"][suffix] = check.result()
+            except Exception as error:
+                error.add_note(f"While checking the {suffix} installation")
+                failures.append(error)
+        if len(failures) == 1:
+            raise failures[0]
+        if failures:
+            raise ExceptionGroup("Both package installations failed", failures)
     (output / "verified.json").write_text(json.dumps(report, indent=2) + "\n")
 
 
