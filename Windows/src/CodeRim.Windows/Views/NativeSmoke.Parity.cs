@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Text.Json;
 using System.Windows;
@@ -50,15 +51,29 @@ internal static partial class NativeSmoke
                 visibleText = Descendants<TextBlock>(pane).Select(x => x.Text).ToArray() }));
             var originalEvents = store.Events["codex"];
             using var publicationState = new AnalyticsPublicationFixture(store, "codex");
-            var pricedThrough = DateTimeOffset.Now;
-            UsageEvent[] pricedEvents = [new("reference-priced", pricedThrough.AddMinutes(-1), new(123456, 24000, 56000, 0),
-                "gpt-5.6-sol", "Reference project", "reference-session", "codex", "reference-project")];
+            // Exercise the first minute of a local day. Only the row at the inclusive
+            // publication cutoff belongs to Today, even when the test runs near midnight.
+            var pricedThrough = new DateTimeOffset(new DateTime(2026, 12, 12, 0, 0, 9, DateTimeKind.Local));
+            var priced = new UsageEvent("reference-priced", pricedThrough, new(123456, 24000, 56000, 0),
+                "gpt-5.6-sol", "Reference project", "reference-session", "codex", "reference-project");
+            UsageEvent[] pricedEvents = [
+                priced with { EventKey = "previous-day", OccurredAt = new DateTimeOffset(pricedThrough.LocalDateTime.Date).AddTicks(-1), Usage = new(25000, 0, 0, 0) },
+                priced,
+                priced with { EventKey = "after-cutoff", OccurredAt = pricedThrough.AddTicks(1), Usage = new(50000, 0, 0, 0) }];
             try
             {
-                store.Events["codex"] = pricedEvents;
-                store.RecordLocalAnalyticsRead("codex", pricedThrough);
-                pane.Update(); await Idle();
-                Require(Descendants<TextBlock>(pane).Any(x => AutomationProperties.GetAutomationId(x) == "usage.today.cost"), "Today is missing the fixed local cost estimate.");
+                // First distinguish this publication from the preview, then check zero
+                // writes and missing writes separately without moving the cutoff.
+                foreach (var (writes, expected) in new[] { (20000L, 1.547424m), (0L, 1.527424m) })
+                {
+                    var current = priced with { Usage = priced.Usage with { CacheWriteInputTokens = writes } };
+                    store.Events["codex"] = [pricedEvents[0], current, pricedEvents[2]];
+                    store.RecordLocalAnalyticsRead("codex", pricedThrough);
+                    pane.Update(); await Idle();
+                    var todayCost = Descendants<TextBlock>(pane).Single(x => AutomationProperties.GetAutomationId(x) == "usage.today.cost");
+                    Require(todayCost.Text == "Estimated API cost · ~$" + expected.ToString("N2", CultureInfo.CurrentCulture),
+                        "Today did not show the exact estimate for the single in-range event.");
+                }
                 store.Events["codex"] = pricedEvents.Select(x => x with { Usage = x.Usage with { CacheWriteInputTokens = null } }).ToArray();
                 // A completed synthetic read publishes metadata at the same cutoff;
                 // rendering must not replace the trusted source with raw Events.
