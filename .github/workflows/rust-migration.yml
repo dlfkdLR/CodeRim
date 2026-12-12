@@ -382,7 +382,7 @@ jobs:
           options=(
             -project iOS/CodeRimMobile.xcodeproj -scheme CodeRimMobile
             -parallel-testing-enabled NO
-            -derivedDataPath "$RUNNER_TEMP/ios-migration" -xcconfig iOS/Config/RustMobile.xcconfig
+            -derivedDataPath "$RUNNER_TEMP/ios-migration"
             CODERIM_MOBILE_RUST_ARCHIVE="$RUNNER_TEMP/mobile-rust/libcoderim_mobile_simulator.a"
             ONLY_ACTIVE_ARCH=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=
           )
@@ -489,7 +489,7 @@ jobs:
           cargo build --manifest-path Rust/Cargo.toml --locked --release --package coderim-accounting-bridge --target aarch64-apple-ios
           xcodebuild build -project iOS/CodeRimMobile.xcodeproj -scheme CodeRimMobile \
             -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/ios-device" \
-            -xcconfig iOS/Config/RustMobile.xcconfig CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_ALLOWED=NO \
             CODERIM_MOBILE_RUST_ARCHIVE="$CARGO_TARGET_DIR/aarch64-apple-ios/release/libcoderim_accounting_bridge.a"
 
   cargo:
