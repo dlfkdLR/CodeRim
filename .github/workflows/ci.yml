@@ -149,7 +149,7 @@ jobs:
           device: ${{ steps.simulator.outputs.device }}
         run: |
           xcodebuild test -project iOS/CodeRimMobile.xcodeproj -scheme CodeRimMobileUnitTests \
-            -destination "platform=iOS Simulator,id=${device}" -only-testing:CodeRimMobileTests \
+            -destination "platform=iOS Simulator,id=${device},arch=$(uname -m)" -only-testing:CodeRimMobileTests \
             -derivedDataPath .build/ios ONLY_ACTIVE_ARCH=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= | tail -40
           test "${PIPESTATUS[0]}" -eq 0
         shell: bash
