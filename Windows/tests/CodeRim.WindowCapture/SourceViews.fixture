@@ -206,46 +206,54 @@ internal static partial class NativeSmoke
             Require(File.Exists(Path.Combine(target, "account-compositor.request")), "No compositor request for " + view);
             dashboard.Activate();
             await Idle();
-            bool dense = view == "session-detail-dense";
-            if (!dense || Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true")
-            {
-                await OfferCompositorWindow(dashboard, target, raiseForCapture: dense);
-                return;
-            }
-
-            // The static dashboard view has no hover target. A tooltip is a separate HWND
-            // and can cover the desktop capture while the compositor returns the dashboard alone.
-            var handle = new System.Windows.Interop.WindowInteropHelper(dashboard).Handle;
-            bool OwnsPoint(System.Drawing.Point point) => handle != IntPtr.Zero &&
-                WindowProcess(handle, out var owner) != 0 && owner == Environment.ProcessId &&
-                WindowAtPoint(new PointerPoint { X = point.X, Y = point.Y }) == handle;
-            var original = System.Windows.Forms.Cursor.Position;
-            var title = dashboard.PointToScreen(new System.Windows.Point(dashboard.ActualWidth / 2, 20));
-            var neutral = new System.Drawing.Point((int)Math.Round(title.X), (int)Math.Round(title.Y));
-            bool moved = original != neutral && OwnsPoint(original) && OwnsPoint(neutral) &&
-                System.Windows.Forms.Cursor.Position == original && MoveCursor(neutral.X, neutral.Y);
-            void RestorePointer()
-            {
-                if (moved && OwnsPoint(neutral) && OwnsPoint(original) && System.Windows.Forms.Cursor.Position == neutral)
-                    Require(MoveCursor(original.X, original.Y), "Could not restore the synthetic dashboard pointer.");
-            }
-
-            try
-            {
-                if (moved) await Idle();
-                Console.WriteLine($"Dense session neutral pointer: moved={moved}, parked={System.Windows.Forms.Cursor.Position == neutral}.");
-                await OfferCompositorWindow(dashboard, target, raiseForCapture: true);
-            }
-            catch (Exception captureFailure)
-            {
-                try { RestorePointer(); }
-                catch (Exception restoreFailure)
-                {
-                    throw new AggregateException("Dashboard capture and pointer restoration both failed.", captureFailure, restoreFailure);
-                }
-                throw;
-            }
-            RestorePointer();
+            if (view == "session-detail-dense")
+                await OfferStaticSessionWindow(dashboard, target, titleY: 20, raiseForCapture: true);
+            else
+                await OfferCompositorWindow(dashboard, target);
         }
+    }
+
+    // A tooltip is a separate HWND. Keep the pointer on the title bar while
+    // comparing a static session window against its own compositor surface.
+    private static async Task OfferStaticSessionWindow(Window window, string target, double titleY, bool raiseForCapture = false)
+    {
+        if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true" ||
+            Environment.GetEnvironmentVariable("RUNNER_ENVIRONMENT") != "github-hosted")
+        {
+            await OfferCompositorWindow(window, target, raiseForCapture);
+            return;
+        }
+
+        var handle = new System.Windows.Interop.WindowInteropHelper(window).Handle;
+        bool OwnsPoint(System.Drawing.Point point) => handle != IntPtr.Zero &&
+            WindowProcess(handle, out var owner) != 0 && owner == Environment.ProcessId &&
+            WindowAtPoint(new PointerPoint { X = point.X, Y = point.Y }) == handle;
+        var original = System.Windows.Forms.Cursor.Position;
+        var title = window.PointToScreen(new System.Windows.Point(window.ActualWidth / 2, titleY));
+        var neutral = new System.Drawing.Point((int)Math.Round(title.X), (int)Math.Round(title.Y));
+        bool moved = original != neutral && OwnsPoint(original) && OwnsPoint(neutral) &&
+            System.Windows.Forms.Cursor.Position == original && MoveCursor(neutral.X, neutral.Y);
+        void RestorePointer()
+        {
+            if (moved && OwnsPoint(neutral) && OwnsPoint(original) && System.Windows.Forms.Cursor.Position == neutral)
+                Require(MoveCursor(original.X, original.Y), "Could not restore the synthetic window pointer.");
+        }
+
+        try
+        {
+            if (moved) await Idle();
+            Console.WriteLine($"{Path.GetFileName(target)} neutral pointer: moved={moved}, parked={System.Windows.Forms.Cursor.Position == neutral}.");
+            await OfferCompositorWindow(window, target, raiseForCapture);
+        }
+        catch (Exception captureFailure)
+        {
+            try { RestorePointer(); }
+            catch (Exception restoreFailure)
+            {
+                throw new AggregateException("Window capture and pointer restoration both failed.", captureFailure, restoreFailure);
+            }
+            throw;
+        }
+        RestorePointer();
     }
 }

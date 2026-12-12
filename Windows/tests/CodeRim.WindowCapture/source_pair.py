@@ -103,14 +103,19 @@ def prepare(source, work, rust_library):
                     Require(Math.Abs(viewport.VerticalOffset - viewport.ScrollableHeight) <= .1
                         && visible.Top >= -.1 && visible.Bottom <= viewport.ActualHeight + .1
                         && peer.GetAutomationId() == id && row.Focusable, "Session list did not reach its keyboard-accessible final row");
+                    var tooltips = Descendants<TextBlock>(row).Select(text => text.ToolTip).OfType<string>().ToArray();
+                    Require(tooltips.Length > 0, "Session row tooltip content is missing.");
                     File.WriteAllText(Path.Combine(target, "row-layout.json"), JsonSerializer.Serialize(new
                     {
-                        id = peer.GetAutomationId(), name = peer.GetName(), row.Focusable,
+                        id = peer.GetAutomationId(), name = peer.GetName(), row.Focusable, tooltips,
                         visible.X, visible.Y, visible.Width, visible.Height, viewport.VerticalOffset,
                         viewport.ScrollableHeight, viewport.ViewportHeight
                     }));
+                    // The native title bar is above the client origin of this framed window.
+                    await OfferStaticSessionWindow(window, target, -SystemParameters.CaptionHeight / 2);
                 }
-                await OfferCompositorWindow(window, target);""")
+                else
+                    await OfferCompositorWindow(window, target);""")
     replace_once(lists, '            await Click("usage.destination.projects");', '''            var timings = new Dictionary<string, List<object>>();
             void Measure(string key, Action work)
             {
