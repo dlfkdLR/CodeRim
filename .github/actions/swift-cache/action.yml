@@ -7,12 +7,44 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Identify toolchain and build location
-      id: toolchain
+    - name: Identify the Swift build recipe
+      id: recipe
       shell: bash
       env:
         VARIANT: ${{ inputs.variant }}
         WORKFLOW_REF: ${{ github.workflow_ref }}
+      run: |
+        # Migration pushes build the same Debug tests and Universal app in both
+        # workflows. Changes to either caller must invalidate their shared key.
+        ci_job=
+        if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/migration/full-rust ]]; then
+          ci="$GITHUB_REPOSITORY/.github/workflows/ci.yml@$GITHUB_REF"
+          parity="$GITHUB_REPOSITORY/.github/workflows/rust-migration.yml@$GITHUB_REF"
+          case "$WORKFLOW_REF:$GITHUB_JOB:$VARIANT" in
+            "$ci:apple-tests:tests"|"$parity:macos-tests:rust-migration-tests")
+              VARIANT=tests
+              ci_job=apple-tests
+              parity_job=macos-tests ;;
+            "$ci:release-build:release"|"$parity:macos-package-build:release")
+              ci_job=release-build
+              parity_job=macos-package-build ;;
+          esac
+        fi
+        if [[ -n "$ci_job" ]]; then
+          ordinary=$(ruby Scripts/ci_workflow_recipe.rb "$ci" "$ci_job")
+          migration=$(ruby Scripts/ci_workflow_recipe.rb "$parity" "$parity_job")
+          recipe="$ordinary-$migration"
+        else
+          recipe=$(ruby Scripts/ci_workflow_recipe.rb "$WORKFLOW_REF" "$GITHUB_JOB")
+        fi
+        echo "variant=$VARIANT" >> "$GITHUB_OUTPUT"
+        echo "digest=$recipe" >> "$GITHUB_OUTPUT"
+    - name: Identify toolchain and build location
+      id: toolchain
+      shell: bash
+      env:
+        VARIANT: ${{ steps.recipe.outputs.variant }}
+        RECIPE: ${{ steps.recipe.outputs.digest }}
         INPUT_HASH: ${{ hashFiles('Package.swift', 'Package.resolved', 'Config/DependencyPatches/**', 'Scripts/prepare_swift_dependencies.py', 'Scripts/ci_source_mtimes.py', 'Scripts/ci_workflow_recipe.rb', '.github/actions/swift-cache/action.yml') }}
       run: |
         toolchain=$({ swift --version; xcodebuild -version; xcrun --show-sdk-build-version; xcode-select -p; pwd -P; } | shasum -a 256)
@@ -46,9 +78,7 @@ runs:
         empty_tree=$(git hash-object -t tree /dev/null)
         inputs=$(git diff-tree -r --raw -z --no-abbrev --no-renames --ignore-submodules=none \
           "$empty_tree" HEAD -- "${sources[@]}" | shasum -a 256)
-        # Include the caller's build options without invalidating on changes to unrelated jobs.
-        recipe=$(ruby Scripts/ci_workflow_recipe.rb "$WORKFLOW_REF" "$GITHUB_JOB")
-        echo "inputs=${inputs%% *}-$recipe" >> "$GITHUB_OUTPUT"
+        echo "inputs=${inputs%% *}-$RECIPE" >> "$GITHUB_OUTPUT"
     - name: Restore Swift build outputs
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:

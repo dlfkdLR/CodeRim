@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Verify which GitHub workflow changes invalidate an Apple build cache."""
 from pathlib import Path
+import os
 import subprocess
 import tempfile
 import unittest
@@ -52,6 +53,53 @@ class WorkflowRecipeTests(unittest.TestCase):
         # A key alias can refer to a declaration outside the selected job.
         self.assertNotEqual(self.digest(key_alias), self.digest(key_alias.replace("ubuntu-24.04", "macos-26")))
 
+
+class MigrationRecipeTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        (self.root / "Scripts").mkdir()
+        (self.root / "Scripts" / SCRIPT.name).write_bytes(SCRIPT.read_bytes())
+        self.workflows = self.root / ".github/workflows"
+        self.workflows.mkdir(parents=True)
+        self.ci = self.workflows / "ci.yml"
+        self.parity = self.workflows / "rust-migration.yml"
+        self.ci.write_text("jobs:\n  apple-tests: {timeout-minutes: 60}\n  release-build: {timeout-minutes: 60}\n")
+        self.parity.write_text("jobs:\n  macos-tests: {timeout-minutes: 60}\n  macos-package-build: {timeout-minutes: 60}\n")
+        action = SCRIPT.parents[1] / ".github/actions/swift-cache/action.yml"
+        self.command = subprocess.check_output([
+            "ruby", "-rpsych", "-e", 'puts Psych.parse_file(ARGV[0]).to_ruby["runs"]["steps"].find '
+            '{ |step| step["id"] == "recipe" }.fetch("run")', action], text=True)
+
+    def recipe(self, job, event="push", ref="refs/heads/migration/full-rust"):
+        path = self.parity if job.startswith("macos-") else self.ci
+        variant = {"apple-tests": "tests", "macos-tests": "rust-migration-tests"}.get(job, "release")
+        output = self.root / "output"
+        output.write_text("")
+        env = dict(os.environ, VARIANT=variant, GITHUB_REPOSITORY="owner/repo", GITHUB_JOB=job,
+                   WORKFLOW_REF=f"owner/repo/.github/workflows/{path.name}@{ref}",
+                   GITHUB_EVENT_NAME=event, GITHUB_REF=ref, GITHUB_OUTPUT=str(output))
+        subprocess.run(["bash", "-eo", "pipefail", "-c", self.command], cwd=self.root, env=env, check=True)
+        return dict(line.split("=", 1) for line in output.read_text().splitlines())
+
+    def test_only_corresponding_migration_pushes_share_a_recipe(self):
+        tests = self.recipe("apple-tests")
+        release = self.recipe("release-build")
+        self.assertEqual(tests["variant"], "tests")
+        self.assertEqual(release["variant"], "release")
+        self.assertNotEqual(tests["digest"], release["digest"])
+        self.assertEqual(tests, self.recipe("macos-tests"))
+        self.assertEqual(release, self.recipe("macos-package-build"))
+        self.assertNotEqual(tests, self.recipe("macos-tests", event="pull_request"))
+        self.assertNotEqual(release, self.recipe("release-build", ref="refs/heads/main"))
+
+        self.parity.write_text(self.parity.read_text().replace("60", "45", 1))
+        self.assertNotEqual(tests, self.recipe("apple-tests"))
+        self.assertEqual(release, self.recipe("release-build"))
+        self.ci.write_text(self.ci.read_text().replace("release-build: {timeout-minutes: 60}",
+                                                        "release-build: {timeout-minutes: 50}"))
+        self.assertNotEqual(release, self.recipe("macos-package-build"))
 
 
 if __name__ == "__main__":
