@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Verify which GitHub workflow changes invalidate an Apple build cache."""
 from pathlib import Path
+import json
 import os
 import subprocess
 import tempfile
@@ -82,6 +83,47 @@ class MigrationRecipeTests(unittest.TestCase):
                    GITHUB_EVENT_NAME=event, GITHUB_REF=ref, GITHUB_OUTPUT=str(output))
         subprocess.run(["bash", "-eo", "pipefail", "-c", self.command], cwd=self.root, env=env, check=True)
         return dict(line.split("=", 1) for line in output.read_text().splitlines())
+
+    def test_late_lookup_reuses_restore_paths_and_never_downloads(self):
+        actions = SCRIPT.parents[1] / ".github/actions/swift-cache"
+
+        def read(path):
+            return json.loads(subprocess.check_output([
+                "ruby", "-rjson", "-rpsych", "-e", "puts JSON.generate(Psych.parse_file(ARGV[0]).to_ruby)", path
+            ], text=True))
+
+        restore = read(actions / "action.yml")
+        initial = next(s for s in restore["runs"]["steps"] if s.get("id") == "restore")
+        late, warning, save = read(actions / "save/action.yml")["runs"]["steps"]
+        self.assertEqual(restore["outputs"]["save-key"]["value"],
+                         "${{ steps.restore.outputs.cache-hit != 'true' && steps.restore.outputs.cache-primary-key || '' }}")
+        self.assertTrue(initial["uses"].startswith("actions/cache/restore@"))
+        self.assertEqual(late["uses"], initial["uses"])
+        self.assertEqual(late["id"], "recheck")
+        self.assertIs(late["continue-on-error"], True)
+        self.assertNotIn("continue-on-error", initial)
+        self.assertNotIn("continue-on-error", save)
+        self.assertEqual(warning["if"], "steps.recheck.outcome == 'failure'")
+        self.assertIn("::warning::", warning["run"])
+        self.assertEqual(save["if"], "steps.recheck.outcome == 'failure' || steps.recheck.outputs.cache-hit != 'true'")
+        self.assertEqual(save["uses"], initial["uses"].replace("/restore@", "/save@"))
+        self.assertEqual(save["with"], {"path": initial["with"]["path"], "key": "${{ inputs.key }}"})
+        self.assertEqual(initial["with"]["path"], late["with"]["path"])
+        self.assertIn("restore-keys", initial["with"])
+        self.assertNotIn("restore-keys", late["with"])
+        self.assertIs(late["with"]["lookup-only"], True)
+        self.assertEqual(late["with"]["key"], "${{ inputs.key }}")
+
+        for workflow, job in [("ci", "apple-tests"), ("ci", "release-build"),
+                              ("rust-migration", "macos-tests"), ("rust-migration", "macos-package-build")]:
+            steps = read(actions.parents[1] / f"workflows/{workflow}.yml")["jobs"][job]["steps"]
+            restore_index, = [i for i, s in enumerate(steps) if s.get("id") == "swift-cache"]
+            self.assertLess(restore_index, len(steps) - 2)
+            self.assertEqual(steps[restore_index]["uses"], "./.github/actions/swift-cache")
+            self.assertEqual(steps[-2]["run"], "python3 Scripts/ci_source_mtimes.py save")
+            self.assertEqual(steps[-1]["uses"], "./.github/actions/swift-cache/save")
+            self.assertEqual(steps[-1]["with"]["key"], "${{ steps.swift-cache.outputs.save-key }}")
+            self.assertEqual(steps[-1]["if"], "steps.swift-cache.outputs.save-key != ''")
 
     def test_only_corresponding_migration_pushes_share_a_recipe(self):
         tests = self.recipe("apple-tests")

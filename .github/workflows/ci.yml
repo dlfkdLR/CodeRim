@@ -63,6 +63,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/swift-cache
+        id: swift-cache
         with:
           variant: tests
       - name: Swift version
@@ -110,6 +111,10 @@ jobs:
           printf '%s\0' Tests/Scripts/*_tests.zsh | xargs -0 -n 1 -P 3 sh -c 'exec "$0"'
       - name: Save source timestamps for incremental builds
         run: python3 Scripts/ci_source_mtimes.py save
+      - uses: ./.github/actions/swift-cache/save
+        if: steps.swift-cache.outputs.save-key != ''
+        with:
+          key: ${{ steps.swift-cache.outputs.save-key }}
 
   build-and-test:
     needs: [apple-changes, checks, apple-tests, ios-tests, release-build]
@@ -162,6 +167,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/swift-cache
+        id: swift-cache
         with:
           variant: release
       - name: Install Rust standard libraries for Universal 2
@@ -179,3 +185,7 @@ jobs:
           grep -q x86_64 <<< "$architectures"
       - name: Save source timestamps for incremental builds
         run: python3 Scripts/ci_source_mtimes.py save
+      - uses: ./.github/actions/swift-cache/save
+        if: steps.swift-cache.outputs.save-key != ''
+        with:
+          key: ${{ steps.swift-cache.outputs.save-key }}

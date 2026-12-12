@@ -1,0 +1,32 @@
+name: Save Swift build cache
+description: Recheck the immutable build key before compressing the Swift outputs.
+inputs:
+  key:
+    description: Primary key from the restore step.
+    required: true
+runs:
+  using: composite
+  steps:
+    # A sibling build can finish after our restore. Check without downloading
+    # over the completed build. A lookup error still attempts the original save.
+    - id: recheck
+      continue-on-error: true
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        key: ${{ inputs.key }}
+        lookup-only: true
+        path: |
+          .build/coderim-build
+          .build/widget-extension
+          .build/ci-source-mtimes.json
+    - if: steps.recheck.outcome == 'failure'
+      shell: bash
+      run: echo "::warning::Swift cache recheck failed. Attempting the original save."
+    - if: steps.recheck.outcome == 'failure' || steps.recheck.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        key: ${{ inputs.key }}
+        path: |
+          .build/coderim-build
+          .build/widget-extension
+          .build/ci-source-mtimes.json

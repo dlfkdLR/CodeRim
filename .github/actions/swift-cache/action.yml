@@ -4,6 +4,10 @@ inputs:
   variant:
     description: Isolate test and Universal release builds.
     required: true
+outputs:
+  save-key:
+    description: Key to check after a successful build, empty on exact hits.
+    value: ${{ steps.restore.outputs.cache-hit != 'true' && steps.restore.outputs.cache-primary-key || '' }}
 runs:
   using: composite
   steps:
@@ -45,7 +49,7 @@ runs:
       env:
         VARIANT: ${{ steps.recipe.outputs.variant }}
         RECIPE: ${{ steps.recipe.outputs.digest }}
-        INPUT_HASH: ${{ hashFiles('Package.swift', 'Package.resolved', 'Config/DependencyPatches/**', 'Scripts/prepare_swift_dependencies.py', 'Scripts/ci_source_mtimes.py', 'Scripts/ci_workflow_recipe.rb', '.github/actions/swift-cache/action.yml') }}
+        INPUT_HASH: ${{ hashFiles('Package.swift', 'Package.resolved', 'Config/DependencyPatches/**', 'Scripts/prepare_swift_dependencies.py', 'Scripts/ci_source_mtimes.py', 'Scripts/ci_workflow_recipe.rb', '.github/actions/swift-cache/action.yml', '.github/actions/swift-cache/save/action.yml') }}
       run: |
         toolchain=$({ swift --version; xcodebuild -version; xcrun --show-sdk-build-version; xcode-select -p; pwd -P; } | shasum -a 256)
         prefix="${RUNNER_OS}-${RUNNER_ARCH}-swift-${VARIANT}-v1-${toolchain%% *}-${INPUT_HASH}"
@@ -80,7 +84,8 @@ runs:
           "$empty_tree" HEAD -- "${sources[@]}" | shasum -a 256)
         echo "inputs=${inputs%% *}-$RECIPE" >> "$GITHUB_OUTPUT"
     - name: Restore Swift build outputs
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      id: restore
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: |
           .build/coderim-build
