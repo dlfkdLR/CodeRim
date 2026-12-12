@@ -42,10 +42,14 @@ private func raster(_ path: CGPath, scale: Int) -> String {
 
 func compareProviderArtwork() {
     let dimensions: [CGFloat] = [0, -5.03125, 0.001, 12, 18, 31.5, 43.67]
-    for index in 0..<43 {
-        let rect = CGRect(x: CGFloat(index * 17 % 23) - 4.25, y: CGFloat(index * 3 % 17) + 0.75,
-                          width: dimensions[index % dimensions.count] + CGFloat(index % 4) / 37,
-                          height: dimensions[(index * 3 + 2) % dimensions.count] + CGFloat(index % 5) / 91)
+    var rectangles = (0..<43).map { index in
+        CGRect(x: CGFloat(index * 17 % 23) - 4.25, y: CGFloat(index * 3 % 17) + 0.75,
+               width: dimensions[index % dimensions.count] + CGFloat(index % 4) / 37,
+               height: dimensions[(index * 3 + 2) % dimensions.count] + CGFloat(index % 5) / 91)
+    }
+    let list = CGRect(x: 0, y: 0, width: 22, height: 22)
+    rectangles += [list, list.offsetBy(dx: 0.25, dy: 0), CGRect(x: 0, y: 0, width: 22, height: 21), list]
+    for (index, rect) in rectangles.enumerated() {
         for openAI in [true, false] {
             let path = islandProviderPath(openAI: openAI, in: rect)
             let elements = geometry(path)

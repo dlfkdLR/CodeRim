@@ -65,9 +65,9 @@ def main():
         if args.output:
             args.output.write_bytes(results["original"])
         drawings = [run(binary, "glyphs") for binary in binaries.values()]
-        if len(set(drawings)) != 1 or len(drawings[0].splitlines()) != 258:
+        if len(set(drawings)) != 1 or len(drawings[0].splitlines()) != 282:
             raise ValueError("Provider artwork geometry or raster pixels differ")
-        print(args.arch, "258 provider artwork comparisons matched", hashlib.sha256(drawings[0]).hexdigest())
+        print(args.arch, "282 provider artwork comparisons matched", hashlib.sha256(drawings[0]).hexdigest())
         if args.benchmark:
             samples = {side: [] for side in binaries}
             digests = set()

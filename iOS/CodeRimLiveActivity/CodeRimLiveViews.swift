@@ -386,7 +386,20 @@ private struct IslandGlyph: Shape {
     enum Mark: UInt8 { case claude, openai }
     let mark: Mark
 
+    // The provider lists and the expanded Island both draw 22-point marks.
+    // Each path is built on first use. Other sizes and origins retain their own projection.
+    private static let listBounds = CGRect(x: 0, y: 0, width: 22, height: 22)
+    private static let listClaude = IslandGlyph(mark: .claude).projected(in: listBounds)
+    private static let listOpenAI = IslandGlyph(mark: .openai).projected(in: listBounds)
+
     func path(in rect: CGRect) -> Path {
+        if rect.origin == .zero, rect.size == Self.listBounds.size {
+            return mark == .claude ? Self.listClaude : Self.listOpenAI
+        }
+        return projected(in: rect)
+    }
+
+    private func projected(in rect: CGRect) -> Path {
         var path = Path()
         #if CODERIM_RUST_ISLAND_GLYPH
         for index in 0..<cr_glyph_contour_count(mark.rawValue) {
