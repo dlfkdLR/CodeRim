@@ -48,13 +48,23 @@ final class ProviderSearchMeasurement: XCTestCase {
       XCTAssertEqual(result.label, "Service 80")
       let clear = field.buttons.firstMatch
       if !capturedResult {
-        let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+        let ready = NSPredicate { _, _ in
           guard let button = try? clear.snapshot() else { return false }
           return button.label == "Clear text" && button.isEnabled && clear.isHittable
-        }, object: nil)
+        }
         var clearReady = false
         capture("settled-provider-match") {
-          clearReady = XCTWaiter.wait(for: [ready], timeout: 3) == .completed
+          // Try the live query immediately. Charge that query and any later
+          // XCTest polling to the same three-second readiness deadline.
+          let clock = ProcessInfo.processInfo
+          let deadline = clock.systemUptime + 3
+          if !ready.evaluate(with: nil) {
+            let condition = XCTNSPredicateExpectation(predicate: ready, object: nil)
+            let remaining = deadline - clock.systemUptime
+            guard remaining > 0,
+                  XCTWaiter.wait(for: [condition], timeout: remaining) == .completed else { return }
+          }
+          clearReady = clock.systemUptime <= deadline
         }
         XCTAssertTrue(clearReady, "The filtered search field did not present an enabled, hittable Clear button")
         capturedResult = true
