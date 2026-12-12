@@ -177,7 +177,8 @@ private struct ProvidersSettingsContent: View {
         return ProviderRowModel(
             id: "codex", name: name, glyph: .openai,
             connected: codexAccounts.currentAccountDisplayName != nil || limits.snapshot != nil,
-            statusLine: headline(from: limits.snapshot) ?? (accountLine.isEmpty ? "Not connected" : "Signed in"),
+            statusLine: AccountLimitPresentation.settingsHeadline(from: limits.snapshot)
+                ?? (accountLine.isEmpty ? "Not connected" : "Signed in"),
             accountLine: accountLine.isEmpty ? nil : accountLine,
             wasRefused: false, primary: .details
         )
@@ -187,7 +188,7 @@ private struct ProvidersSettingsContent: View {
         if claude.isAvailable {
             return ProviderRowModel(
                 id: "claude", name: name, glyph: .claude, connected: true,
-                statusLine: headline(from: claude.snapshot) ?? claude.statusMessage,
+                statusLine: AccountLimitPresentation.settingsHeadline(from: claude.snapshot) ?? claude.statusMessage,
                 accountLine: claude.account.map { acc in
                     [acc.displayName, acc.planName].compactMap { $0 }.joined(separator: " · ")
                 },
@@ -243,11 +244,6 @@ private struct ProvidersSettingsContent: View {
         case .unsupported(let w):  return w
         case .error(let m):        return m
         }
-    }
-
-    private func headline(from snapshot: AccountLimitsSnapshot?) -> String? {
-        guard let window = snapshot?.windows.min(by: { $0.remainingPercent < $1.remainingPercent }) else { return nil }
-        return "\(Int(window.usedPercent.rounded()))% of \(window.windowLabel)"
     }
 
     // MARK: Actions

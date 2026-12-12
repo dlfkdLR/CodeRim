@@ -4,6 +4,13 @@ import CCodeRimAccounting
 #endif
 
 enum AccountLimitPresentation {
+    static func settingsHeadline(from snapshot: AccountLimitsSnapshot?) -> String? {
+        guard let window = snapshot?.windows.min(by: { $0.remainingPercent < $1.remainingPercent }) else { return nil }
+        // Restored snapshots can contain overages. Keep the recorded value when it fits.
+        guard let percent = Int(exactly: window.usedPercent.rounded()) else { return "Usage unavailable" }
+        return "\(percent)% of \(window.windowLabel)"
+    }
+
     static func visibleWindows(
         _ windows: [AccountLimitWindow],
         includesAdditional: Bool

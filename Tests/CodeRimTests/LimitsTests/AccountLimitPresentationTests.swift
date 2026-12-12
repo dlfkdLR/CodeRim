@@ -44,6 +44,34 @@ final class AccountLimitPresentationTests: XCTestCase {
         XCTAssertTrue(AccountLimitPresentation.visibleWindows(input, includesAdditional: false).isEmpty)
     }
 
+    func testSettingsHeadlineKeepsRoundingAndTheFirstWindowAtEqualRemainingUsage() {
+        XCTAssertNil(AccountLimitPresentation.settingsHeadline(from: nil))
+        XCTAssertNil(headline([]))
+        XCTAssertEqual(headline([42.5]), "43% of Weekly")
+        XCTAssertEqual(headline([42, 76.49]), "76% of 5 hours")
+        XCTAssertEqual(headline([111.5, 120]), "112% of Weekly")
+        XCTAssertEqual(headline([-0.0]), "0% of Weekly")
+        XCTAssertEqual(headline([-2.5]), "-3% of Weekly")
+    }
+
+    func testSettingsHeadlineDoesNotConvertUnrepresentableRestoredUsageToAnInteger() {
+        for value in [Double(Int.max), -Double.greatestFiniteMagnitude, 1e100, .infinity, -.infinity, .nan] {
+            XCTAssertEqual(headline([value]), "Usage unavailable")
+        }
+        XCTAssertEqual(headline([Double(Int.min)]), "\(Int.min)% of Weekly")
+        XCTAssertEqual(headline([Double(Int.max).nextDown]), "\(Int(Double(Int.max).nextDown))% of Weekly")
+    }
+
+    private func headline(_ values: [Double]) -> String? {
+        let windows = values.enumerated().map { index, value in
+            AccountLimitWindow(id: String(index), limitID: "claude", displayName: "Claude",
+                               windowDurationMinutes: index == 0 ? 10_080 : 300,
+                               usedPercent: value, resetsAt: nil)
+        }
+        let snapshot = AccountLimitsSnapshot(windows: windows, resetCredits: nil, fetchedAt: .distantPast)
+        return AccountLimitPresentation.settingsHeadline(from: snapshot)
+    }
+
     private func window(_ id: String, provider: String, minutes: Int) -> AccountLimitWindow {
         AccountLimitWindow(id: id, limitID: provider, displayName: provider,
                            windowDurationMinutes: minutes, usedPercent: 12, resetsAt: nil)
