@@ -240,10 +240,13 @@ def measure_builds(args, out, order, revisions, cleanup, cache_ready_output=None
         options = ["-project", "iOS/CodeRimMobile.xcodeproj", "-scheme", "CodeRimMobile",
                    "-derivedDataPath", build]
         if args.optimized:
+            test_destination += ",arch=arm64"
             # DEBUG supplies the existing synthetic relay; the optimized target and
             # the application code under measurement otherwise use Release settings.
             options.extend(["-configuration", "Release", "SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) DEBUG",
-                            "ENABLE_TESTABILITY=YES", "ARCHS=arm64", "ONLY_ACTIVE_ARCH=YES"])
+                            "ENABLE_TESTABILITY=YES", "ARCHS=arm64", "ONLY_ACTIVE_ARCH=YES",
+                            # Earlier projects copy signed XCTest support and the signed extension.
+                            "COPY_PHASE_STRIP=NO"])
         booting = index == 1 and args.wait_for_boot
         if pinned_reference:
             build_first = not args.restored_reference_products and label not in completed_builds
