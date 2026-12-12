@@ -150,12 +150,17 @@ def compare_storage(work, archive, parallel=False):
     ) if parallel else ()
     run_fixtures(suites, compare, independent)
 
-    subprocess.run(["python3", Path(__file__).parent / "source-read-snapshot/check.py",
-                    "--archive", archive, "--arch", platform.machine()], env=environment, check=True)
-    subprocess.run(["python3", Path(__file__).parent / "usage-snapshot-read/check.py",
-                    "--archive", archive, "--arch", platform.machine()], env=environment, check=True)
-    subprocess.run(["python3", Path(__file__).parent / "cli-link-install/check.py",
-                    "--archive", archive, "--arch", platform.machine()], env=environment, check=True)
-    subprocess.run(["python3", Path(__file__).parent / "claude-tail-activity/compare-projections.py",
-                    "--archive", archive, "--arch", platform.machine(), "--include-activity"], env=environment, check=True)
-    subprocess.run(["python3", Path(__file__).parent / "companion-providers/check.py", "--archive", archive], env=environment, check=True)
+    def run_driver(driver):
+        path, *flags = driver
+        subprocess.run(["python3", Path(__file__).parent / path, "--archive", archive, *flags],
+                       env=environment, check=True)
+
+    arch = platform.machine()
+    run_driver(("source-read-snapshot/check.py", "--arch", arch))
+    run_driver(("usage-snapshot-read/check.py", "--arch", arch))
+
+    # Only the private, untimed drivers can overlap. Keep both pressure tests above serial.
+    links = ("cli-link-install/check.py", "--arch", arch)
+    activity = ("claude-tail-activity/compare-projections.py", "--arch", arch, "--include-activity")
+    providers = ("companion-providers/check.py",)
+    run_fixtures((links, activity, providers), run_driver, (activity, providers, links) if parallel else ())
