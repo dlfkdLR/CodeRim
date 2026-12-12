@@ -90,12 +90,16 @@ for name, sources in target_sources.items():
         elif name.endswith('Tests'):
             settings.update(GENERATE_INFOPLIST_FILE='YES',TEST_HOST='$(BUILT_PRODUCTS_DIR)/CodeRimMobile.app/CodeRimMobile',BUNDLE_LOADER='$(TEST_HOST)')
         else: settings['INFOPLIST_FILE']='Config/'+name+'-Info.plist'
-        if name=='CodeRimMobile':
-            # The simulator extension is already signed when it reaches the embed phase.
+        if name in ('CodeRimMobile', 'CodeRimMobileUITests'):
+            # Both the embedded extension and the XCTest runner libraries are already signed.
             settings['COPY_PHASE_STRIP[sdk=iphonesimulator*]']='NO'
+        if name=='CodeRimMobile':
             if config=='Release': settings['SWIFT_COMPILATION_MODE']='wholemodule'
             settings.update(ASSETCATALOG_COMPILER_APPICON_NAME='AppIcon',CODE_SIGN_ENTITLEMENTS='Config/CodeRimMobile-NoPush.entitlements' if os.environ.get('CODERIM_NO_PUSH') else 'Config/CodeRimMobile.entitlements',APS_ENVIRONMENT='development' if config=='Debug' else 'production')
         if name=='CodeRimLiveActivity':
+            # Incremental simulator relinks can skip App Intents extraction
+            # even though this extension declares IslandNavigationIntent.
+            if config=='Debug': settings['LM_FORCE_LINK_GENERATION[sdk=iphonesimulator*]']='YES'
             settings.update(APPLICATION_EXTENSION_API_ONLY='YES',SKIP_INSTALL='YES',LD_RUNPATH_SEARCH_PATHS=['$(inherited)','@executable_path/Frameworks','@executable_path/../../Frameworks'])
         configs.append(add(name+':config:'+config,'XCBuildConfiguration',name=config,buildSettings=settings))
     configs=add(name+':configs','XCConfigurationList',buildConfigurations=configs,defaultConfigurationIsVisible='0',defaultConfigurationName='Release')

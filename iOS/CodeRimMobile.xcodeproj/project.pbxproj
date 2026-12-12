@@ -499,6 +499,7 @@
 				"LD_RUNPATH_SEARCH_PATHS" = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks");
 				"GENERATE_INFOPLIST_FILE" = "NO";
 				"INFOPLIST_FILE" = "Config/CodeRimLiveActivity-Info.plist";
+				"LM_FORCE_LINK_GENERATION[sdk=iphonesimulator*]" = "YES";
 				"APPLICATION_EXTENSION_API_ONLY" = "YES";
 				"SKIP_INSTALL" = "YES";
 			};
@@ -664,6 +665,7 @@
 				"GENERATE_INFOPLIST_FILE" = "YES";
 				"TEST_TARGET_NAME" = "CodeRimMobile";
 				"LM_SKIP_METADATA_EXTRACTION" = "YES";
+				"COPY_PHASE_STRIP[sdk=iphonesimulator*]" = "NO";
 			};
 		};
 		"6ADC5D12CE221D6D51B531AE" = {
@@ -680,6 +682,7 @@
 				"GENERATE_INFOPLIST_FILE" = "YES";
 				"TEST_TARGET_NAME" = "CodeRimMobile";
 				"LM_SKIP_METADATA_EXTRACTION" = "YES";
+				"COPY_PHASE_STRIP[sdk=iphonesimulator*]" = "NO";
 			};
 		};
 		"F9814A3E07886F3F08A8B133" = {
