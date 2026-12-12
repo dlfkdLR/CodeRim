@@ -1,0 +1,1035 @@
+{
+  "reviewedRevision": "16ef424e3157831a8cfd93484d529d29a3bbb055",
+  "publicRelease": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "sourceInventory": {
+    "previousRevision": "0045d045daab87e99c5a588b6091f579200e2244",
+    "priorReview": "verification/2026-12-10/mac-session-search-menu-and-package.json",
+    "scope": "All tracked .rs and .bin files except the nonproduction files listed in the original ownership register. Each index hashes sorted path, tab, Git blob ID and newline.",
+    "previousCount": 206,
+    "previousIndexSHA256": "f6ecd1d12a82cdeb10e2a6365aa932e2651abc5dbb43e4e6dfdb2f680cd616e2",
+    "currentCount": 206,
+    "currentIndexSHA256": "5bc1990b6c747ba4da7593e4630e1f01a940490570bc599da85d3f33e7801912",
+    "changed": {
+      "Rust/cli/src/platform.rs": {
+        "old": "cbc6177488bfc27d09a236caaf3ac623a4a59889",
+        "new": "98ac5e8435abbdf35c800b114879dc0082510012"
+      },
+      "Rust/cli/src/terminal.rs": {
+        "old": "2ed4405d530d35cf9c1ad54bf9c497b262b86254",
+        "new": "39fd4472ad34d7a278ee7d75200e7ab361640519"
+      }
+    },
+    "decision": "Rust owns CLI report construction, control filtering for ASCII and whole-grapheme wrapping. Darwin owns column width, locale and non-ASCII control classification. There is no per-process locale cache. The 204 unchanged blobs retain their prior ownership decisions. This is a source reconciliation, not evidence that every function or native boundary was retested."
+  },
+  "hosted": {
+    "ordinary": {
+      "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/48916293123",
+      "head": "535c8ea3c9fe16814ed5904233004400ee4fa30c",
+      "attempt": 1,
+      "conclusion": "success",
+      "outcomes": {
+        "success": 6
+      },
+      "failed": {}
+    },
+    "windows": {
+      "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/48916293485",
+      "head": "535c8ea3c9fe16814ed5904233004400ee4fa30c",
+      "attempt": 1,
+      "conclusion": "success",
+      "outcomes": {
+        "success": 3,
+        "skipped": 5
+      },
+      "failed": {}
+    },
+    "parity": {
+      "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/48916293128",
+      "head": "535c8ea3c9fe16814ed5904233004400ee4fa30c",
+      "attempt": 1,
+      "conclusion": "failure",
+      "outcomes": {
+        "success": 24,
+        "failure": 9
+      },
+      "failed": {
+        "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+          "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+        ],
+        "windows-package (windows-2025, x64, x86_64-pc-windows-msvc)": [
+          "Compare stable and candidate native WPF views"
+        ],
+        "macos-storage-menu (macos-26, arm64)": [
+          "Compare native status menu actions and rendering"
+        ],
+        "iphone-provider-search": [
+          "Compare actual provider selection and search on the same iPhone Simulator",
+          "Compare full iPhone search and selection screenshots"
+        ],
+        "macos-menu-replay": [
+          "Replay the signed menu probes in opposite order on a fresh Mac",
+          "Run actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a"
+        ],
+        "macos-bundle-x86_64": [
+          "Observe the production update restart callback and bounded AppKit veto"
+        ],
+        "macos-settings-window-x86_64": [
+          "Compare the published and packaged Settings windows on the runner desktop"
+        ],
+        "macos-15-intel-desktop": [
+          "Compare the published and packaged Settings windows"
+        ],
+        "iphone-provider-frames": [
+          "Require exact provider frames across builds and their repeats"
+        ]
+      }
+    },
+    "iphone": {
+      "head": "535c8ea3c9fe16814ed5904233004400ee4fa30c",
+      "run": 48916293128,
+      "artifact": 16592169458,
+      "artifactDigest": "sha256:648513144bf31f627da67f8468f403689742ee6ce71484ed4da96b3f77b05e36",
+      "conclusion": "failure",
+      "available": 33,
+      "equal": 31,
+      "total": 40,
+      "exact": false,
+      "errors": {
+        "1-candidate": {
+          "settled-no-provider": "Expected one PNG for settled-no-provider"
+        },
+        "5-published": {
+          "settled-no-provider": "Expected one PNG for settled-no-provider"
+        }
+      },
+      "visits": {
+        "1-candidate": {
+          "ProviderSearchMeasurement/testSelectionTraits()": "Passed",
+          "ProviderSearchMeasurement/testSearch()": "Failed"
+        },
+        "2-previous": {
+          "ProviderSearchMeasurement/testSelectionTraits()": "Passed",
+          "ProviderSearchMeasurement/testSearch()": "Passed"
+        },
+        "3-previous": {
+          "ProviderSearchMeasurement/testSelectionTraits()": "Passed",
+          "ProviderSearchMeasurement/testSearch()": "Passed"
+        },
+        "4-candidate": {
+          "ProviderSearchMeasurement/testSelectionTraits()": "Passed",
+          "ProviderSearchMeasurement/testSearch()": "Passed"
+        },
+        "5-published": {
+          "ProviderSearchMeasurement/testSelectionTraits()": "Passed",
+          "ProviderSearchMeasurement/testSearch()": "Failed"
+        }
+      },
+      "sources": {
+        "candidate": "535c8ea3c9fe16814ed5904233004400ee4fa30c",
+        "previous": "68adbbaede03385ca2e2953b671199ee60fbd1cd",
+        "published": "14c332b30fd35cd266b40a4f9384b4b065b63707"
+      },
+      "observations": "The candidate on visit 1 and the published source on visit 5 failed the three-second Clear readiness check. All five selection tests passed. The separate dashboard test passed. All ten matches for each of the initial list, matching results and pre-selection screens were exact. Of three available empty-result pairs, two differed by 394 pixels at [572,1476,577,1541], both involving the second visit to the previous build.",
+      "counts": {
+        "settled-provider-list": {
+          "exact": 10,
+          "missing": 0,
+          "different": []
+        },
+        "settled-provider-match": {
+          "exact": 10,
+          "missing": 0,
+          "different": []
+        },
+        "settled-no-provider": {
+          "exact": 1,
+          "missing": 7,
+          "different": [
+            394,
+            394
+          ]
+        },
+        "before-provider-selection-screen": {
+          "exact": 10,
+          "missing": 0,
+          "different": []
+        }
+      }
+    }
+  },
+  "quota": {
+    "scope": "Native jobs in Parity 198 and 199. Seconds are summed step durations from GitHub. The second measure includes intervening uploads. Each architecture retained five separate provider checks, 835 mixed and 18 additional cases. Two host builds replaced ten. These timings cover this group only.",
+    "perArchitecture": {
+      "x64": {
+        "198": {
+          "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/48704253863/job/149711279034",
+          "head": "3e5ed243f855f5195288cadd673d6d0f3096abd4",
+          "seconds": {
+            "Compare official Venice balances and HTTP outcomes": 20,
+            "Compare official Synthetic quota windows and HTTP outcomes": 20,
+            "Compare official Crof quota windows and HTTP outcomes": 21,
+            "Compare official ClinePass quota windows and HTTP outcomes": 20,
+            "Compare official ClawRouter budget, usage and HTTP outcomes": 28
+          },
+          "total": 109,
+          "includingUploadsBetween": 113.0
+        },
+        "199": {
+          "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/48916293128/job/150444021415",
+          "head": "535c8ea3c9fe16814ed5904233004400ee4fa30c",
+          "seconds": {
+            "Build the public and candidate quota comparison programs": 9,
+            "Compare official Venice balances and HTTP outcomes": 13,
+            "Compare official Synthetic quota windows and HTTP outcomes": 12,
+            "Compare official Crof quota windows and HTTP outcomes": 13,
+            "Compare official ClinePass quota windows and HTTP outcomes": 10,
+            "Compare official ClawRouter budget, usage and HTTP outcomes": 16
+          },
+          "total": 73,
+          "includingUploadsBetween": 80.0
+        },
+        "providers": {
+          "venice-balance": {
+            "cases": 103,
+            "stable": 97,
+            "sha256": "e45205741c3e4752256bb58833931e90ce15cba3b5e5feed274ce2ae3a51b95b",
+            "samples": {
+              "public": 7,
+              "candidate": 7
+            }
+          },
+          "synthetic-quota": {
+            "cases": 106,
+            "stable": 106,
+            "sha256": "49275c37b3b34bf3b5343652e2013fb242497965969aee2a0cc89f932d91eefb",
+            "samples": {
+              "public": 7,
+              "candidate": 7
+            }
+          },
+          "crof-quota": {
+            "cases": 203,
+            "stable": 203,
+            "sha256": "7c65e4b3585848819ed75364d2fd89cb53990d05ffec8873ae5fee4a96c9cc7e",
+            "samples": {
+              "public": 7,
+              "candidate": 7
+            }
+          },
+          "clinepass-quota": {
+            "cases": 195,
+            "stable": 195,
+            "sha256": "991fdc1e8748bd34df3b98858b8dbc2c4b82c1bb6e03190f0612375c1f920659",
+            "samples": {
+              "public": 7,
+              "candidate": 7
+            }
+          },
+          "clawrouter-ledger": {
+            "cases": 246,
+            "stable": 234,
+            "sha256": "7dfc4052290b7bca427cfbcb4aa633ac8321e77985b582ba007f530bb4788e13",
+            "samples": {
+              "public": 7,
+              "candidate": 7
+            }
+          }
+        }
+      },
+      "arm64": {
+        "198": {
+          "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/48704253863/job/149711279052",
+          "head": "3e5ed243f855f5195288cadd673d6d0f3096abd4",
+          "seconds": {
+            "Compare official Venice balances and HTTP outcomes": 17,
+            "Compare official Synthetic quota windows and HTTP outcomes": 18,
+            "Compare official Crof quota windows and HTTP outcomes": 16,
+            "Compare official ClinePass quota windows and HTTP outcomes": 17,
+            "Compare official ClawRouter budget, usage and HTTP outcomes": 23
+          },
+          "total": 91,
+          "includingUploadsBetween": 95.0
+        },
+        "199": {
+          "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/48916293128/job/150444021597",
+          "head": "535c8ea3c9fe16814ed5904233004400ee4fa30c",
+          "seconds": {
+            "Build the public and candidate quota comparison programs": 9,
+            "Compare official Venice balances and HTTP outcomes": 10,
+            "Compare official Synthetic quota windows and HTTP outcomes": 11,
+            "Compare official Crof quota windows and HTTP outcomes": 10,
+            "Compare official ClinePass quota windows and HTTP outcomes": 11,
+            "Compare official ClawRouter budget, usage and HTTP outcomes": 17
+          },
+          "total": 68,
+          "includingUploadsBetween": 74.0
+        },
+        "providers": {
+          "venice-balance": {
+            "cases": 103,
+            "stable": 97,
+            "sha256": "d5947475854e76ea825fe9fdc126221084b4edd0720312bda925b59b78a9c1b2",
+            "samples": {
+              "public": 7,
+              "candidate": 7
+            }
+          },
+          "synthetic-quota": {
+            "cases": 106,
+            "stable": 106,
+            "sha256": "cecadeaf9ab28d44068cc7b2c99aa062be985be1fc17dd9a508fdc2557358a78",
+            "samples": {
+              "public": 7,
+              "candidate": 7
+            }
+          },
+          "crof-quota": {
+            "cases": 203,
+            "stable": 203,
+            "sha256": "90b65e0d61d64f94dcc050889a44ac663d9e439f184e3d22e532c451a020262d",
+            "samples": {
+              "public": 7,
+              "candidate": 7
+            }
+          },
+          "clinepass-quota": {
+            "cases": 195,
+            "stable": 195,
+            "sha256": "fe09251f4c2cb4076a06bb6d11412667efe07324d8d9292e337f2126cc96efeb",
+            "samples": {
+              "public": 7,
+              "candidate": 7
+            }
+          },
+          "clawrouter-ledger": {
+            "cases": 246,
+            "stable": 234,
+            "sha256": "ceeb9d82fb8e8cdbd3771e88aae8551dea40ea2ae67611c4b8b20b7ae1e22fcf",
+            "samples": {
+              "public": 7,
+              "candidate": 7
+            }
+          }
+        }
+      }
+    }
+  },
+  "macApp": {
+    "arm64": {
+      "archive": {
+        "id": 16591549308,
+        "digest": "sha256:aca1422f2d2fc1589126a48b1fb89aa32fa59c8bce613d58aeaa96dc060eeb9c"
+      },
+      "idle": {
+        "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O",
+        "power_source": "Now drawing from 'AC Power'",
+        "scope": "Main app PID. Empty profile, network and personal home blocked. No control of concurrent system load.",
+        "median": {
+          "reference": {
+            "cpu_ms": 1199.40225,
+            "energy_nj": 0,
+            "disk_read_bytes": 4096,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 423,
+            "package_idle_wakeups": 315,
+            "logical_writes": 0,
+            "cpu_percent": 1.330118033531305,
+            "resident_bytes": 89341952,
+            "footprint_bytes": 20547776,
+            "peak_footprint_bytes": 20629760
+          },
+          "candidate": {
+            "cpu_ms": 337.05325000000016,
+            "energy_nj": 0,
+            "disk_read_bytes": 4096,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 389,
+            "package_idle_wakeups": 299,
+            "logical_writes": 0,
+            "cpu_percent": 0.37430627943993977,
+            "resident_bytes": 88817664,
+            "footprint_bytes": 19384384,
+            "peak_footprint_bytes": 19499072
+          }
+        },
+        "processSamples": 6
+      },
+      "launch": {
+        "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O",
+        "power_source": "Now drawing from 'AC Power'",
+        "scope": "Process spawn to the first observed layer-25 notch. One new profile and one reopen per pair. OS file caches are uncontrolled; network and personal home are blocked.",
+        "median": {
+          "reference": {
+            "fresh_profile": 338.98191699999813,
+            "reopened_profile": 335.60074999999756
+          },
+          "candidate": {
+            "fresh_profile": 270.6307079999988,
+            "reopened_profile": 288.0818330000068
+          }
+        },
+        "processSamples": 10
+      }
+    },
+    "x86_64": {
+      "archive": {
+        "id": 16592822795,
+        "digest": "sha256:cba9db9b3fc5bc24f236c29a2e98ea52eb262db522321cf1b734cad3ff88ca75"
+      },
+      "idle": {
+        "os": "macOS-26.7.3-x86_64-i386-64bit-Mach-O",
+        "power_source": "Now drawing from 'AC Power'",
+        "scope": "Main app PID. Empty profile, network and personal home blocked. No control of concurrent system load.",
+        "median": {
+          "reference": {
+            "cpu_ms": 1369.6122660000003,
+            "energy_nj": 0,
+            "disk_read_bytes": 0,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 411,
+            "package_idle_wakeups": 283,
+            "logical_writes": 0,
+            "cpu_percent": 1.521138863649296,
+            "resident_bytes": 50421760,
+            "footprint_bytes": 13778944,
+            "peak_footprint_bytes": 13811712
+          },
+          "candidate": {
+            "cpu_ms": 242.12998099999993,
+            "energy_nj": 0,
+            "disk_read_bytes": 0,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 387,
+            "package_idle_wakeups": 245,
+            "logical_writes": 0,
+            "cpu_percent": 0.26860212386589394,
+            "resident_bytes": 49410048,
+            "footprint_bytes": 12779520,
+            "peak_footprint_bytes": 12816384
+          }
+        },
+        "processSamples": 6
+      },
+      "launch": {
+        "os": "macOS-26.7.3-x86_64-i386-64bit-Mach-O",
+        "power_source": "Now drawing from 'AC Power'",
+        "scope": "Process spawn to the first observed layer-25 notch. One new profile and one reopen per pair. OS file caches are uncontrolled; network and personal home are blocked.",
+        "median": {
+          "reference": {
+            "fresh_profile": 623.1069789999992,
+            "reopened_profile": 560.0110650000261
+          },
+          "candidate": {
+            "fresh_profile": 525.6115979999549,
+            "reopened_profile": 491.0069539999995
+          }
+        },
+        "processSamples": 10
+      }
+    },
+    "scope": "Parity 199, before this CLI and installation work. Published v2.1.41 versus the ad hoc app. Launch times are milliseconds. Idle used 45 seconds of warmup and 90 seconds of sampling. Both hosts reported zero energy on AC power, which cannot establish a battery benefit."
+  },
+  "nativeObservations": {
+    "appleSilicon": {
+      "archive": {
+        "id": 16593080722,
+        "digest": "sha256:92a63813d37d225ca109aa4f337bfa3a408343c23a57c859a3bd79e7f38c1088"
+      },
+      "pairs": 24,
+      "accessibleMatches": 24,
+      "pixels": 14139840,
+      "different": [],
+      "repeatDifferences": 0
+    },
+    "intel26": {
+      "archive": {
+        "id": 16592448812,
+        "digest": "sha256:ab52d45b8bb2cd9b1d3f388631c1a3fca816e45d23dbd7d2f5227f3dfdc452a3"
+      },
+      "incomplete": {
+        "reference/Dark": [
+          "compact-information",
+          "normal-information"
+        ],
+        "reference/Light": [
+          "compact-information",
+          "normal-information"
+        ]
+      },
+      "result": "Public Information pane selection timed out. No complete comparison."
+    },
+    "intel15": {
+      "archive": {
+        "id": 16591737267,
+        "digest": "sha256:1e50d6b7af4a24cea1146419bbc7db10aa0801d8974ca105c4661ca2a66f9051"
+      },
+      "pairs": 24,
+      "accessibleMatches": 24,
+      "pixels": 14139840,
+      "different": [
+        {
+          "pane": "compact-providers",
+          "appearance": "Dark",
+          "between": {
+            "changedPixels": 2,
+            "bounds": [
+              16,
+              136,
+              35,
+              136
+            ]
+          }
+        },
+        {
+          "pane": "normal-information",
+          "appearance": "Light",
+          "between": {
+            "changedPixels": 1,
+            "bounds": [
+              35,
+              239,
+              35,
+              239
+            ]
+          }
+        }
+      ],
+      "repeatDifferences": 0,
+      "decodedPixels": [
+        {
+          "theme": "Dark",
+          "pane": "compact-providers",
+          "method": "png",
+          "count": 2,
+          "delta": [
+            [
+              16,
+              136,
+              "6663e0ff",
+              "6663dfff"
+            ],
+            [
+              35,
+              136,
+              "6664e0ff",
+              "6664dfff"
+            ]
+          ]
+        },
+        {
+          "theme": "Dark",
+          "pane": "compact-providers",
+          "method": "native",
+          "count": 2,
+          "delta": [
+            [
+              16,
+              136,
+              "6663e0ff",
+              "6663dfff"
+            ],
+            [
+              35,
+              136,
+              "6664e0ff",
+              "6664dfff"
+            ]
+          ]
+        },
+        {
+          "theme": "Light",
+          "pane": "normal-information",
+          "method": "png",
+          "count": 1,
+          "delta": [
+            [
+              35,
+              239,
+              "97989cff",
+              "96979cff"
+            ]
+          ]
+        },
+        {
+          "theme": "Light",
+          "pane": "normal-information",
+          "method": "native",
+          "count": 1,
+          "delta": [
+            [
+              35,
+              239,
+              "97989cff",
+              "96979cff"
+            ]
+          ]
+        }
+      ]
+    },
+    "intelRestart": {
+      "archive": {
+        "id": 16591687404,
+        "digest": "sha256:9495d3d6a1d8a0fb7fcf35e900a68bb8fe113a1632a04bf05a6ddfc89b1c7c39"
+      },
+      "results": [
+        "published",
+        "rust",
+        "rapid-exit",
+        "rolled-back-bundle",
+        "published-veto-through-timeout",
+        "veto-through-timeout"
+      ],
+      "failure": "The public recovery alert timed out after 45 seconds. Its main-thread sample shows NSAlert and an IconServices synchronous reply wait. The corresponding macOS 15 Intel recovery run recorded both alerts."
+    },
+    "appleMenu": {
+      "archive": {
+        "id": 16589649791,
+        "digest": "sha256:a5efc6afad37c801f46771270bbdc25a12d34f184155cec709f0ef838394086b"
+      },
+      "initial": {
+        "size": [
+          231,
+          152
+        ],
+        "differentPixels": 4
+      },
+      "reverse": {
+        "size": [
+          231,
+          152
+        ],
+        "differentPixels": 0
+      },
+      "runnerImage": "20261130.0538.1",
+      "replayImage": "20261207.0551.1",
+      "replayJob": 150444921055,
+      "result": "Initial popup differed. Replay refused the different image before capture. The later change exercises both status buttons before fixed popups. 14 archived control and failure cases preserved the verdicts. Live result still required."
+    },
+    "windowsSessionList": {
+      "archive": {
+        "id": 16591796284,
+        "digest": "sha256:539da90e43d4a3a21f03473602f02ade1edc9a012f35710fabd9cac05f230bd9"
+      },
+      "rowLayoutEqual": true,
+      "physicalPixelsEqual": false,
+      "compositorPixelsEqual": true,
+      "differentPixelsAgainstOwnFrame": {
+        "release": [
+          0,
+          6303,
+          6303
+        ],
+        "candidate": [
+          0,
+          0
+        ]
+      },
+      "region": {
+        "x": 197,
+        "y": 290,
+        "width": 197,
+        "height": 32
+      },
+      "laterChange": "The hosted-only test parks the pointer in the owned title bar. Both sources compiled for win-x64. Five tests and 24 stub pointer scenarios passed. Actual pointer restoration and pixels require a fresh Windows desktop run."
+    },
+    "windowsTray": {
+      "archive": {
+        "id": 16591945571,
+        "digest": "sha256:2dd6f14d87a9f863687cd8f6066a6ad2be3ef99de5698d833def8c7baef729f1"
+      },
+      "error": "public attempt 1: the hidden Win32 control failed at added",
+      "publicHidden": {
+        "absentBefore": true,
+        "added": false,
+        "modified": false,
+        "bounds": -2147467259,
+        "removed": false,
+        "absentAfter": true
+      },
+      "publicVisible": {
+        "absentBefore": true,
+        "added": false,
+        "modified": false,
+        "bounds": -2147467259,
+        "removed": false,
+        "absentAfter": true
+      },
+      "result": "Both independent controls failed to add their icons with Explorer present. Tray registration remains unverified.",
+      "publicForeground": "Microsoft.Windows.CloudExperienceHost_cw5n1h2txyewy!App"
+    }
+  },
+  "cli": {
+    "scope": "macOS CLI processes on Apple Silicon, arm64 and Rosetta. No Intel hardware timings here. Public v2.1.41, source after label fitting and before report wrapping, then the new implementation. The 24 rounds cycled all six orders. Every run checked the exit status and both output streams. Median arrays give CPU milliseconds, elapsed milliseconds and maximum resident bytes. Host load and file caches were uncontrolled.",
+    "source": "5a3d89e1f6e77dbadb6aa33efc78f544e400d2e1",
+    "proposal": "cd9c87c22966c5c00382f6f9612a45580de8703a",
+    "publicSha256": "63e21843437284359290d3acf6b363638b9053bdfa5338cbf8d555b5ffad7016",
+    "universalHelperBytes": {
+      "beforeFit": 1942640,
+      "afterFit": 1941760,
+      "afterWrap": 1941152
+    },
+    "processComparisonsPerArchitecture": {
+      "publishedDifferential": 271,
+      "fixtureChecks": 116
+    },
+    "targetedPublicComparisonsAcrossBoth": 300,
+    "labelEquivalenceCases": 497662,
+    "labelCost": "Fitting a five-byte label to 24 columns used two allocation requests for 32 bytes versus six for 248. Some retained capacities grew, including 13 to 16 bytes. Whole-process results varied by workload.",
+    "wrappingCost": [
+      "locales 288, comparisons 69120, non_unit [\"ja_JP.SJIS\"]",
+      "120x240 en_US.UTF-8: source_width_calls=28800 proposal_width_calls=95",
+      "120x240 ja_JP.SJIS: source_width_calls=28800 proposal_width_calls=28861",
+      "11760 source width_calls=11760 alloc=512 total_requested_bytes=72594 lines=164",
+      "11760 proposal width_calls=95 alloc=349 total_requested_bytes=64650 lines=164"
+    ],
+    "alternatives": "A range check per value repeated Darwin queries. Remembering each encountered ASCII character required a table per value and took more CPU than the range check on long ASCII. Reuse one lazy range check for the report. Non-unit locales and non-ASCII still use the original grapheme walk. Japanese Shift JIS added 61 probes per report in this fixture.",
+    "medians": {
+      "arm64/long-ascii": {
+        "inputBytes": 582955,
+        "public": [
+          130.9,
+          143.9,
+          15040512.0
+        ],
+        "source": [
+          13.732,
+          19.507,
+          11378688.0
+        ],
+        "proposal": [
+          7.444,
+          13.29,
+          11395072.0
+        ],
+        "proposalLowerThanSourceCounts": [
+          24,
+          20,
+          10
+        ]
+      },
+      "arm64/tiny": {
+        "inputBytes": 372,
+        "public": [
+          6.94,
+          12.139,
+          9289728.0
+        ],
+        "source": [
+          6.509,
+          11.872,
+          8650752.0
+        ],
+        "proposal": [
+          6.415,
+          12.28,
+          8650752.0
+        ],
+        "proposalLowerThanSourceCounts": [
+          9,
+          11,
+          7
+        ]
+      },
+      "arm64/catalog": {
+        "inputBytes": 45581,
+        "public": [
+          12.942,
+          18.389,
+          10043392.0
+        ],
+        "source": [
+          6.975,
+          11.05,
+          9248768.0
+        ],
+        "proposal": [
+          7.206,
+          12.98,
+          9256960.0
+        ],
+        "proposalLowerThanSourceCounts": [
+          8,
+          12,
+          8
+        ]
+      },
+      "arm64/long-local": {
+        "inputBytes": 507115,
+        "public": [
+          100.129,
+          118.312,
+          14188544.0
+        ],
+        "source": [
+          15.479,
+          25.248,
+          11280384.0
+        ],
+        "proposal": [
+          15.133,
+          21.4,
+          11272192.0
+        ],
+        "proposalLowerThanSourceCounts": [
+          12,
+          15,
+          12
+        ]
+      },
+      "arm64/long-late": {
+        "inputBytes": 497131,
+        "public": [
+          111.087,
+          124.884,
+          14794752.0
+        ],
+        "source": [
+          12.386,
+          16.998,
+          11223040.0
+        ],
+        "proposal": [
+          7.442,
+          14.626,
+          11239424.0
+        ],
+        "proposalLowerThanSourceCounts": [
+          24,
+          14,
+          12
+        ]
+      },
+      "arm64/regular": {
+        "inputBytes": 6730,
+        "public": [
+          8.659,
+          13.481,
+          10207232.0
+        ],
+        "source": [
+          6.835,
+          14.63,
+          9682944.0
+        ],
+        "proposal": [
+          7.255,
+          12.667,
+          9641984.0
+        ],
+        "proposalLowerThanSourceCounts": [
+          11,
+          11,
+          17
+        ]
+      },
+      "x86_64/long-ascii": {
+        "inputBytes": 582955,
+        "public": [
+          225.428,
+          246.5,
+          11175936.0
+        ],
+        "source": [
+          23.804,
+          29.522,
+          8495104.0
+        ],
+        "proposal": [
+          15.441,
+          22.228,
+          8343552.0
+        ],
+        "proposalLowerThanSourceCounts": [
+          24,
+          17,
+          18
+        ]
+      },
+      "x86_64/tiny": {
+        "inputBytes": 372,
+        "public": [
+          14.506,
+          19.228,
+          5685248.0
+        ],
+        "source": [
+          13.191,
+          17.171,
+          5326848.0
+        ],
+        "proposal": [
+          13.069,
+          19.11,
+          5300224.0
+        ],
+        "proposalLowerThanSourceCounts": [
+          12,
+          10,
+          14
+        ]
+      },
+      "x86_64/catalog": {
+        "inputBytes": 45581,
+        "public": [
+          24.155,
+          29.611,
+          6246400.0
+        ],
+        "source": [
+          13.984,
+          20.179,
+          5634048.0
+        ],
+        "proposal": [
+          14.88,
+          22.319,
+          5623808.0
+        ],
+        "proposalLowerThanSourceCounts": [
+          8,
+          11,
+          11
+        ]
+      },
+      "x86_64/long-local": {
+        "inputBytes": 507115,
+        "public": [
+          191.626,
+          211.588,
+          10459136.0
+        ],
+        "source": [
+          26.88,
+          32.062,
+          8056832.0
+        ],
+        "proposal": [
+          27.742,
+          34.554,
+          8042496.0
+        ],
+        "proposalLowerThanSourceCounts": [
+          14,
+          12,
+          15
+        ]
+      },
+      "x86_64/long-late": {
+        "inputBytes": 497131,
+        "public": [
+          189.029,
+          206.084,
+          10725376.0
+        ],
+        "source": [
+          23.232,
+          28.211,
+          8077312.0
+        ],
+        "proposal": [
+          16.172,
+          22.176,
+          7944192.0
+        ],
+        "proposalLowerThanSourceCounts": [
+          24,
+          16,
+          16
+        ]
+      },
+      "x86_64/regular": {
+        "inputBytes": 6730,
+        "public": [
+          17.992,
+          23.055,
+          5990400.0
+        ],
+        "source": [
+          15.455,
+          19.497,
+          5625856.0
+        ],
+        "proposal": [
+          15.099,
+          21.712,
+          5623808.0
+        ],
+        "proposalLowerThanSourceCounts": [
+          12,
+          11,
+          12
+        ]
+      }
+    },
+    "limits": "Long ASCII CPU was lower in all 24 rounds on both slices. Short reports and resident memory varied. The arm64 tiny elapsed median was 12.280 ms versus 12.139 ms public. On the catalog, CPU was lower than source in only eight rounds on each slice. The long ASCII arm64 median resident size increased by 16 KiB over source. These measurements do not establish a general speed or memory improvement."
+  },
+  "packageChecks": {
+    "sourceRun": 198,
+    "sourceArtifact": 16482832529,
+    "testedRevision": "16ef424e3157831a8cfd93484d529d29a3bbb055",
+    "scope": "Apple Silicon, existing QA containers only. Four alternating pairs, each checked the ZIP and a private read-only DMG. All eight reports matched the original bytes, including both hashes. Each invocation ran 116 process cases per package. The controlled fault suite covered 12 scenarios including the clean control. Packaging from scratch, Intel and permanent detach failures are outside this local comparison.",
+    "medianSeconds": {
+      "source": {
+        "wall": 6.58315,
+        "cpu": 2.06715
+      },
+      "proposal": {
+        "wall": 3.4064,
+        "cpu": 2.07465
+      }
+    },
+    "samplesSeconds": [
+      {
+        "source": {
+          "wall": 11.1562,
+          "cpu": 2.1251
+        },
+        "proposal": {
+          "wall": 3.3265,
+          "cpu": 2.0134
+        }
+      },
+      {
+        "proposal": {
+          "wall": 3.4815,
+          "cpu": 2.1359
+        },
+        "source": {
+          "wall": 6.0451,
+          "cpu": 2.0092
+        }
+      },
+      {
+        "proposal": {
+          "wall": 3.3313,
+          "cpu": 1.9472
+        },
+        "source": {
+          "wall": 7.1212,
+          "cpu": 2.2328
+        }
+      },
+      {
+        "source": {
+          "wall": 5.7496,
+          "cpu": 1.9395
+        },
+        "proposal": {
+          "wall": 3.6269,
+          "cpu": 2.2169
+        }
+      }
+    ]
+  },
+  "review": {
+    "scope": "Separate technical review for each change, without formal operator attestation. Frozen-input rejections remain open. No merge or release approval.",
+    "changes": {
+      "labels": "INCONCLUSIVE",
+      "windowsCapture": "REJECT",
+      "macCapture": "INCONCLUSIVE",
+      "wrapping": "INCONCLUSIVE",
+      "additionalDifferentialCases": "REJECT",
+      "packageCheck": "INCONCLUSIVE"
+    }
+  }
+}
