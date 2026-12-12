@@ -666,6 +666,7 @@ jobs:
           test "$(git rev-parse 'refs/tags/v2.1.41^{commit}')" = 14c332b30fd35cd266b40a4f9384b4b065b63707
           git worktree add --detach "$RUNNER_TEMP/pre-storage" "$STORAGE_CONTROL"
       - name: Build the previous and candidate accounting archives
+        id: archives
         env:
           CARGO_TARGET_DIR: ${{ runner.temp }}/storage-menu-target
         run: |
@@ -723,6 +724,13 @@ jobs:
           name: arm64-menu-reference-${{ github.run_id }}
           path: ${{ runner.temp }}/menu-reference/
           if-no-files-found: ignore
+      # Opening the secure field must not precede the first status menu capture.
+      - name: Verify isolated Ollama key persistence and abandoned edits
+        if: ${{ !cancelled() && steps.archives.outcome == 'success' }}
+        run: |
+          python3 Scripts/rust_migration/ollama-keychain/check.py --archive "$STORAGE_ARCHIVE" \
+            --output "$RUNNER_TEMP/ollama-keychain.json"
+          test -s "$RUNNER_TEMP/ollama-keychain.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: ${{ !cancelled() }}
         with:
@@ -730,6 +738,7 @@ jobs:
           path: |
             ${{ runner.temp }}/source-stream.json
             ${{ runner.temp }}/import-transactions.json
+            ${{ runner.temp }}/ollama-keychain.json
             ${{ runner.temp }}/status-menu/observations.json
             ${{ runner.temp }}/status-menu/*-popup.png
             ${{ runner.temp }}/status-menu/matched-positions.json
