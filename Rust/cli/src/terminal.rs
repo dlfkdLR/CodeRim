@@ -3,6 +3,7 @@ use crate::{
     platform,
     snapshot::{Provider, Snapshot, State},
 };
+use std::cell::OnceCell;
 use unicode_segmentation::UnicodeSegmentation;
 fn clean(s: &str) -> String {
     s.chars().filter(|c| !platform::control(*c)).collect()
@@ -66,23 +67,43 @@ fn bar(percent: f64, count: usize, colors: bool) -> String {
     };
     paint(&"█".repeat(n), tone, colors) + &paint(&"░".repeat(count - n), "2", colors)
 }
-fn wrapped(label: &str, value: &str, width: usize) -> Vec<String> {
+fn wrapped(label: &str, value: &str, width: usize, unit_ascii: &OnceCell<bool>) -> Vec<String> {
     let label_width = if width < 76 { 12 } else { 22 };
     let prefix = fit(label, label_width, true) + "  ";
     let indent = " ".repeat(label_width + 2);
     let remaining = (width - label_width - 2).max(12);
     let mut result = Vec::new();
     let mut line = prefix;
-    let mut used = 0;
-    for piece in clean(value).graphemes(true) {
-        let n = columns(piece);
-        if used + n > remaining {
+    let text = clean(value);
+    // After control filtering, printable ASCII has one grapheme per byte.
+    // Some Darwin locales give it other widths. Check at most once per report.
+    let mut printable = b' '..=b'~';
+    if text.len() > printable.len()
+        && text.is_ascii()
+        && *unit_ascii
+            .get_or_init(|| printable.all(|byte| platform::columns(char::from(byte)) == 1))
+    {
+        let mut rest = text.as_str();
+        while rest.len() > remaining {
+            let (chunk, tail) = rest.split_at(remaining);
+            line.push_str(chunk);
             result.push(line);
             line = indent.clone();
-            used = 0;
+            rest = tail;
         }
-        line.push_str(piece);
-        used += n;
+        line.push_str(rest);
+    } else {
+        let mut used = 0;
+        for piece in text.graphemes(true) {
+            let n = columns(piece);
+            if used + n > remaining {
+                result.push(line);
+                line = indent.clone();
+                used = 0;
+            }
+            line.push_str(piece);
+            used += n;
+        }
     }
     result.push(line);
     result
@@ -102,13 +123,14 @@ fn sparkline(p: &crate::snapshot::History) -> String {
         .collect()
 }
 pub fn render(s: &Snapshot, o: &Options, now: f64) -> String {
+    let unit_ascii = OnceCell::new();
     s.providers
         .iter()
-        .map(|p| section(p, o, now))
+        .map(|p| section(p, o, now, &unit_ascii))
         .collect::<Vec<_>>()
         .join("\n\n")
 }
-fn section(p: &Provider, o: &Options, now: f64) -> String {
+fn section(p: &Provider, o: &Options, now: f64, unit_ascii: &OnceCell<bool>) -> String {
     let width = o.width;
     let state = p.limits.state.name();
     let mut title = p.name.clone();
@@ -126,7 +148,7 @@ fn section(p: &Provider, o: &Options, now: f64) -> String {
             ),
         color(&"─".repeat(width), "2"),
     ];
-    let wrap = |label: &str, value: &str| wrapped(label, value, width);
+    let wrap = |label: &str, value: &str| wrapped(label, value, width, unit_ascii);
     if o.command != Command::Tokens {
         for w in &p.limits.windows {
             let percent = w.used_percent.map(|v| (100.0 - v).clamp(0.0, 100.0));

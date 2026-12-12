@@ -94,6 +94,26 @@ def main():
             checked("period",["tokens","--period",period])
         for selector in ["both","all","antigravity",*[p["id"] for p in catalog]]:
             checked("provider filter",["--json","--provider",selector])
+        # Exercise the printable width boundary, full lines and partial tails
+        # after stripping controls. Keep the last composed character intact.
+        wrapping = copy.deepcopy(data)
+        limits = wrapping["providers"][0]["limits"]
+        limits["headlineID"] = "0"
+        del limits["message"]
+        samples = [
+            (95, ""), (96, ""), (104, ""), (176, ""), (177, "\r\n\x7f"),
+            (351, "\\~"), (352, "한글"), (1024, "e\u0301"),
+        ]
+        limits["windows"] = [
+            {**window(displayValue="Q" * length + tail, resetsAt=old), "id": str(index),
+             "name": "a" * (11 if index < 4 else 21) + "e\u0301" + ("b" if index % 2 else "")}
+            for index, (length, tail) in enumerate(samples)
+        ]
+        save(wrapping)
+        for width in (40, 75, 76, 200):
+            status, output, _ = checked("wrapped terminal text", ["limits", "--width", str(width), "--no-color"])
+            assert status == 0 and output.count(b"Q") == sum(n for n, _ in samples), width
+            assert output.count(b"reset pending") == len(samples), width
         mixed = copy.deepcopy(data)
         totals = mixed["providers"][0]["localUsage"]["totals"]
         for key in ["z", 'a//b"\\', "\0\b\t\n\f\r", "α/한😀", "\u2028\u2029"]:
