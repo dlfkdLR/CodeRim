@@ -40,11 +40,6 @@ typedef struct {
     double status_height, block_height;
 } cr_card_content;
 double cr_notch_card_height(cr_card_metrics metrics, cr_card_content content);
-/* Borrow exact UTF-8 for this call. Zero height requests AppKit measurement.
-   An invalidation between a miss and publication discards the stale height. */
-double cr_notch_text_height(const uint8_t *text, size_t length, uint64_t *generation);
-void cr_notch_store_text_height(const uint8_t *text, size_t length, uint64_t generation, double height);
-void cr_notch_clear_text_heights(void);
 int32_t cr_notch_sessions_fitting(cr_card_metrics metrics, cr_card_content content, double budget, int32_t ceiling);
 
 /* Zero commands requests the native fallback. No caller-owned buffer is retained. */

@@ -47,12 +47,34 @@ if CommandLine.arguments.dropFirst().first == "--text-measurements" {
     let measured = NotchLayout.bodyTextHeight(probe)
     probe.withUTF8 { bytes in
         var old: UInt64 = 0, current: UInt64 = 0
-        precondition(cr_notch_text_height(bytes.baseAddress, bytes.count, &old) == measured)
+        precondition(NotchLayout.cachedTextHeight(bytes, generation: &old) == measured)
         NotificationCenter.default.post(name: NSFont.fontSetChangedNotification, object: nil)
-        precondition(cr_notch_text_height(bytes.baseAddress, bytes.count, &current) == 0 && current != old)
-        cr_notch_store_text_height(bytes.baseAddress, bytes.count, old, 444)
-        precondition(cr_notch_text_height(bytes.baseAddress, bytes.count, &current) == 0)
+        precondition(NotchLayout.cachedTextHeight(bytes, generation: &current) == 0 && current != old)
+        NotchLayout.storeTextHeight(444, bytes, generation: old)
+        precondition(NotchLayout.cachedTextHeight(bytes, generation: &current) == 0)
     }
+    // Byte keys must distinguish canonically equivalent strings. Both can
+    // appear in a note, so a cache hit cannot use normalized String equality.
+    for (key, value) in [("é", 41.0), ("e\u{301}", 43.0)] {
+        var key = key
+        key.withUTF8 { bytes in
+            var generation: UInt64 = 0
+            precondition(NotchLayout.cachedTextHeight(bytes, generation: &generation) == 0)
+            NotchLayout.storeTextHeight(value, bytes, generation: generation)
+            precondition(NotchLayout.cachedTextHeight(bytes, generation: &generation) == value)
+        }
+    }
+    for count in [0, 1024, 1025] {
+        var text = String(repeating: "a", count: count)
+        text.withUTF8 { bytes in
+            var generation: UInt64 = 0
+            precondition(NotchLayout.cachedTextHeight(bytes, generation: &generation) == 0)
+            NotchLayout.storeTextHeight(71, bytes, generation: generation)
+            let expected: CGFloat = count == 1024 ? 71 : 0
+            precondition(NotchLayout.cachedTextHeight(bytes, generation: &generation) == expected)
+        }
+    }
+    NotificationCenter.default.post(name: NSFont.fontSetChangedNotification, object: nil)
     #endif
 } else if CommandLine.arguments.dropFirst().first == "--benchmark" {
     let clock = DispatchTime.now().uptimeNanoseconds

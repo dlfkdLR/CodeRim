@@ -2,6 +2,7 @@ import AppKit
 #if CODERIM_RUST_ACCOUNTING
 import CCodeRimAccounting
 import CoreText
+import os
 #endif
 
 /// Reference-pixel measurements use the conversion in NotchDesign.
@@ -142,11 +143,11 @@ enum NotchLayout {
            let height = text.utf8.withContiguousStorageIfAvailable({ bytes -> CGFloat in
                _ = observeTextEnvironment
                var generation: UInt64 = 0
-               let cached = cr_notch_text_height(bytes.baseAddress, bytes.count, &generation)
+               let cached = cachedTextHeight(bytes, generation: &generation)
                if cached > 0 { return cached }
                let measured = measureBodyText(text)
                if generation != 0 {
-                   cr_notch_store_text_height(bytes.baseAddress, bytes.count, generation, measured)
+                   storeTextHeight(measured, bytes, generation: generation)
                }
                return measured
            }) {
@@ -157,17 +158,76 @@ enum NotchLayout {
     }
 
     #if CODERIM_RUST_ACCOUNTING
+    // Match UTF-8 exactly. Swift String equality also accepts canonical equivalents.
+    // Never hold the lock while measuring with AppKit, which can reenter layout.
+    private struct HeightCache {
+        var generation: UInt64 = 1
+        var next = 0
+        var entries: [([UInt8], CGFloat)] = []
+
+        func height(for bytes: UnsafeBufferPointer<UInt8>) -> CGFloat {
+            guard let text = bytes.baseAddress else { return 0 }
+            for (key, height) in entries where key.count == bytes.count {
+                let matches = key.withUnsafeBufferPointer { stored in
+                    guard let start = stored.baseAddress else { return false }
+                    return memcmp(start, text, bytes.count) == 0
+                }
+                if matches { return height }
+            }
+            return 0
+        }
+
+        mutating func insert(_ value: CGFloat, for bytes: UnsafeBufferPointer<UInt8>, at epoch: UInt64) {
+            guard epoch == generation, value.isFinite, value > 0, height(for: bytes) == 0 else { return }
+            if entries.count < 16 {
+                entries.append((Array(bytes), value))
+            } else {
+                entries[next].0.removeAll(keepingCapacity: true)
+                entries[next].0.append(contentsOf: bytes)
+                entries[next].1 = value
+                next = (next + 1) % 16
+            }
+        }
+    }
+
+    private static let heights = OSAllocatedUnfairLock(initialState: HeightCache())
+
+    // A missed lookup returns the epoch for publication after measurement.
+    static func cachedTextHeight(_ bytes: UnsafeBufferPointer<UInt8>, generation: inout UInt64) -> CGFloat {
+        guard (1...1024).contains(bytes.count) else {
+            generation = 0
+            return 0
+        }
+        return heights.withLockUnchecked {
+            generation = $0.generation
+            return $0.height(for: bytes)
+        }
+    }
+
+    static func storeTextHeight(_ value: CGFloat, _ bytes: UnsafeBufferPointer<UInt8>, generation: UInt64) {
+        guard (1...1024).contains(bytes.count) else { return }
+        heights.withLockUnchecked { $0.insert(value, for: bytes, at: generation) }
+    }
+
+    private static func invalidateTextHeights() {
+        heights.withLock {
+            $0.entries.removeAll(keepingCapacity: true)
+            $0.next = 0
+            $0.generation &+= 1
+        }
+    }
+
     private static let observeTextEnvironment: Void = {
         // The observers live for the lifetime of this process-wide, fixed-font cache.
         let registered = Notification.Name(kCTFontManagerRegisteredFontsChangedNotification as String)
         for name in [NSFont.fontSetChangedNotification, registered, NSLocale.currentLocaleDidChangeNotification,
                      NSApplication.didChangeScreenParametersNotification] {
             _ = NotificationCenter.default.addObserver(forName: name, object: nil, queue: nil) { _ in
-                cr_notch_clear_text_heights()
+                invalidateTextHeights()
             }
         }
         _ = DistributedNotificationCenter.default().addObserver(forName: registered, object: nil, queue: nil) { _ in
-            cr_notch_clear_text_heights()
+            invalidateTextHeights()
         }
     }()
     #endif
