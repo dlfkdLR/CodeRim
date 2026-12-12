@@ -93,6 +93,9 @@ fn run() -> Result<(), (i32, String)> {
         {
             break;
         }
+        // A watch interval can last an hour. Release this reading before waiting.
+        drop(value);
+        drop(snapshot);
         let Some(interval) = opts.watch else { break };
         std::thread::sleep(Duration::from_secs_f64(interval));
     }
