@@ -1,0 +1,2847 @@
+{
+  "reviewedRevision": "3880c4a02d780dca9b09da0eead23f41d9da88b4",
+  "publicRelease": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "sourceInventory": {
+    "previousRevision": "9e98a01b85611543551e6bdcc9df7784a2638f47",
+    "priorReview": "verification/2026-12-13/apple-calendar-and-parity-208.json",
+    "previousCount": 203,
+    "currentCount": 203,
+    "previousIndexSHA256": "483d581f923949a47fecbdcfbaa7a234c459d70e34d50359995e3f02226d8a8b",
+    "currentIndexSHA256": "93eea3bb33ee38f9f89a20979cd56231dc89636b936d7cc7108881c2d33fee27",
+    "changed": {
+      "Rust/bridge/src/sqlite_analytics.rs": {
+        "previous": "ea4c2d5df8a6700a7a1d769408ada10200e3f950",
+        "current": "6d61e33d30887f9f1663e77d1f6559569802e30d"
+      },
+      "Rust/bridge/src/sqlite_analytics_projects.rs": {
+        "previous": "fb9674c54bdbf52f583a586d3410e1cffd248ac7",
+        "current": "d92d118746abdd2df966036cffcb1e8461841abf"
+      },
+      "Rust/bridge/src/sqlite_analytics_sessions.rs": {
+        "previous": "57bf2a2e0c5a6837858ba3fbe7def0e35e76afbc",
+        "current": "063860d211e2ad7b9c4f705dcff758e0ac780f0a"
+      }
+    },
+    "scope": "All 203 production Rust and embedded asset entries were reconciled by Git object ID. The 200 unchanged entries retain their recorded ownership rationale. Only the Apple SQLite event, project and session readers changed. Rust owns accumulation, limits, overflow checks and metadata lookup. Swift owns the connection, calendar, released query fallbacks and text passed to native models. No exported structure layout or storage format changed."
+  },
+  "changes": {
+    "heldMenu": {
+      "commit": "bce76d71ef9d07d7fc1d23924bddbf7781d41423",
+      "formal": "INCONCLUSIVE",
+      "independentDimensions": 6,
+      "verification": [
+        "archived-pixels",
+        "first-frame-still-required",
+        "synthetic-recorder-and-failures",
+        "preserve-opposite-order-bindings"
+      ]
+    },
+    "imports": {
+      "commit": "f0c9022563e0848f29617ca76e3e622cb8f81cb0",
+      "formal": "REJECT",
+      "independentDimensions": 6,
+      "verification": [
+        "compare-native-reports",
+        "both-independent-failures",
+        "workflow-equivalence",
+        "time-import-pair"
+      ]
+    },
+    "eventFields": {
+      "commit": "c220bc88b19dc9544fb16aeab36d47c805de4ea5",
+      "formal": "INCONCLUSIVE",
+      "independentDimensions": 6,
+      "verification": [
+        "rust-fmt-clippy-tests",
+        "sqlite-statement-lifetime",
+        "exact-snapshots-and-independent-fallbacks",
+        "measure-host-cpu-time-rss"
+      ]
+    },
+    "combinedProbe": {
+      "commit": "f0754c745d36fb1e909a9449402c10549a80aa01",
+      "formal": "INCONCLUSIVE",
+      "independentDimensions": 6,
+      "verification": [
+        "compare-released-snapshots",
+        "retain-independent-probes",
+        "negative-old-archive",
+        "negative-mutants"
+      ]
+    },
+    "swiftKeys": {
+      "commit": "dffec4efad272876feba7cdd0bdc3f02901e8dfe",
+      "formal": "INCONCLUSIVE",
+      "independentDimensions": 6,
+      "verification": [
+        "verify-synchronous-borrow-lifetime",
+        "compare-released-snapshots",
+        "measure-cpu-rss-and-query-latency",
+        "project-session-and-limit-cases"
+      ]
+    },
+    "modelAllocation": {
+      "commit": "c04fc355c1901eb51d2059bdfea66807693d4c05",
+      "formal": "INCONCLUSIVE",
+      "independentDimensions": 6,
+      "verification": [
+        "compare-native-host-sparse-and-dense",
+        "verify-both-architectures-and-sql-limits",
+        "verify-transition-and-integer-overflow",
+        "measure-peak-resident-memory"
+      ]
+    },
+    "privateWAL": {
+      "commit": "3880c4a02d780dca9b09da0eead23f41d9da88b4",
+      "formal": "INCONCLUSIVE",
+      "independentDimensions": 6,
+      "verification": [
+        "same-command-list-and-cleanup",
+        "failure-and-cancellation",
+        "arm64-and-rosetta-measurements",
+        "private-database-boundaries"
+      ]
+    },
+    "quickJS": {
+      "commit": "4c9de7008568272bb6a1002556e8624f44059e16",
+      "formal": "INCONCLUSIVE",
+      "independentDimensions": 6,
+      "verification": [
+        "pinned-checkout-original-and-patch",
+        "assertions-and-command-trace",
+        "assembly-and-runtime",
+        "failure-propagation",
+        "measured-overlap"
+      ]
+    }
+  },
+  "hosted": {
+    "windows": {
+      "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/49099824983",
+      "attempt": 1,
+      "conclusion": "success",
+      "outcomes": {
+        "success": 7,
+        "skipped": 1
+      },
+      "failed": {}
+    },
+    "ordinary": {
+      "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/49099824939",
+      "attempt": 1,
+      "conclusion": "success",
+      "outcomes": {
+        "success": 6
+      },
+      "failed": {}
+    },
+    "parity": {
+      "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/49099824950",
+      "attempt": 1,
+      "conclusion": "failure",
+      "outcomes": {
+        "success": 25,
+        "failure": 8
+      },
+      "failed": {
+        "macos-storage-menu (macos-26, arm64)": [
+          "Compare native status menu actions and rendering"
+        ],
+        "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+          "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+        ],
+        "iphone-provider-search": [
+          "Observe dashboard freshness with the source Rust candidate"
+        ],
+        "macos-menu-replay": [
+          "Replay the signed menu probes in opposite order on a fresh Mac"
+        ],
+        "macos-15-intel-desktop": [
+          "Compare the published and packaged Settings windows"
+        ],
+        "macos-bundle-x86_64": [
+          "Observe the production update restart callback and bounded AppKit veto"
+        ],
+        "macos-settings-window-x86_64": [
+          "Compare the published and packaged Settings windows on the runner desktop"
+        ],
+        "iphone-provider-frames": [
+          "Require exact provider frames across builds and their repeats"
+        ]
+      }
+    },
+    "revision": "4c9de7008568272bb6a1002556e8624f44059e16",
+    "paritySeconds": 2741,
+    "jobs": {
+      "macos-package-build": {
+        "id": 151035155684,
+        "startedAfterSeconds": 4,
+        "durationSeconds": 766
+      },
+      "iphone-provider-search": {
+        "id": 151035222761,
+        "startedAfterSeconds": 1187,
+        "durationSeconds": 1548,
+        "searchSeconds": 1346
+      },
+      "macos-app-resources": {
+        "id": 151038801177,
+        "startedAfterSeconds": 1486,
+        "durationSeconds": 865
+      },
+      "macos-app-resources-x86_64": {
+        "id": 151038801140,
+        "startedAfterSeconds": 1429,
+        "durationSeconds": 891
+      },
+      "mobile-contracts": {
+        "id": 151035155668,
+        "startedAfterSeconds": 3,
+        "durationSeconds": 892
+      }
+    },
+    "macPeakAcrossCIAndParity": 5,
+    "steps": {
+      "iphone-provider-search": {
+        "Compare actual provider selection and search on the same iPhone Simulator": "success",
+        "Observe dashboard freshness with the source Rust candidate": "failure",
+        "Compare full iPhone search and selection screenshots": "success"
+      },
+      "mobile-contracts": {
+        "Verify iPhone wire, lifecycle and dashboard compatibility": "success"
+      },
+      "macos-bundle": {
+        "Install both verified packages on the Intel desktop": "skipped",
+        "Observe the production update restart callback and bounded AppKit veto": "success",
+        "Exercise the legacy app rename and cancellation": "success",
+        "Reopen published usage data across upgrade, rollback and backup replay": "success"
+      },
+      "macos-bundle-x86_64": {
+        "Install both verified packages on the Intel desktop": "success",
+        "Observe the production update restart callback and bounded AppKit veto": "failure",
+        "Exercise the legacy app rename and cancellation": "success",
+        "Reopen published usage data across upgrade, rollback and backup replay": "success"
+      },
+      "macos-15-intel-desktop": {
+        "Compare the published and packaged Settings windows": "failure",
+        "Compare recovery alerts and bounded restart callbacks": "success"
+      }
+    },
+    "desktop": {
+      "windows-arm64": {
+        "exactStored": {
+          "session-detail-dense": [
+            980,
+            680
+          ],
+          "windows-analytics-session-list-end": [
+            394,
+            521
+          ],
+          "windows-analytics-dense-timeline": [
+            534,
+            611
+          ],
+          "connection-clawrouter": [
+            980,
+            680
+          ],
+          "connection-openrouter": [
+            980,
+            680
+          ]
+        },
+        "compositor": 25,
+        "desktop": 0,
+        "desktopAvailable": 0,
+        "archive": {
+          "id": 16671095166,
+          "digest": "sha256:ba6dcf3c78292155e41bef4e395038a43905dc647d0f930e15a969ae05f12284"
+        },
+        "msi": 15,
+        "publicPhases": 6,
+        "msix": [
+          "installs-per-user-without-administrator",
+          "cli-aliases-registered",
+          "both-cli-aliases-run-cli",
+          "cli-regressions-through-alias",
+          "packaged-native-ui-smoke",
+          "uninstall-removes-app-and-aliases"
+        ],
+        "trayComplete": false,
+        "trayError": "public attempt 1: the hidden Win32 control failed at added",
+        "registered": {
+          "public": 0,
+          "rust": 0
+        }
+      },
+      "windows-x64": {
+        "exactStored": {
+          "session-detail-dense": [
+            980,
+            680
+          ],
+          "windows-analytics-session-list-end": [
+            394,
+            521
+          ],
+          "windows-analytics-dense-timeline": [
+            534,
+            611
+          ],
+          "connection-clawrouter": [
+            980,
+            680
+          ],
+          "connection-openrouter": [
+            980,
+            680
+          ]
+        },
+        "compositor": 25,
+        "desktop": 25,
+        "desktopAvailable": 25,
+        "archive": {
+          "id": 16670457666,
+          "digest": "sha256:938379e6341c315d69984b494a32c895f705d6f7a9b35bbea9055247aa3b323b"
+        },
+        "msi": 15,
+        "publicPhases": 6,
+        "msix": [
+          "installs-per-user-without-administrator",
+          "cli-aliases-registered",
+          "both-cli-aliases-run-cli",
+          "cli-regressions-through-alias",
+          "packaged-native-ui-smoke",
+          "uninstall-removes-app-and-aliases"
+        ],
+        "trayComplete": true,
+        "trayError": null,
+        "registered": {
+          "public": 5,
+          "rust": 5
+        }
+      },
+      "mac-arm64": {
+        "order": [
+          "rust",
+          "release"
+        ],
+        "keychainPhases": 8,
+        "between": [
+          {
+            "changedPixels": 4,
+            "bounds": [
+              214,
+              135,
+              230,
+              151
+            ]
+          },
+          {
+            "changedPixels": 4,
+            "bounds": [
+              214,
+              135,
+              230,
+              151
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "changedPixels": 0,
+            "bounds": null
+          }
+        ],
+        "failures": [
+          "The status button menu pixels differ"
+        ],
+        "replayOrder": [
+          "release",
+          "rust"
+        ],
+        "matched": 5,
+        "positions": [
+          {
+            "position": 1,
+            "reference": "rust-button-popup.png",
+            "retry": "release-button-popup.png",
+            "differentFields": [],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "position": 2,
+            "reference": "release-button-popup.png",
+            "retry": "rust-button-popup.png",
+            "differentFields": [
+              "windowBounds"
+            ],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "position": 3,
+            "reference": "rust-popup.png",
+            "retry": "release-popup.png",
+            "differentFields": [],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "position": 4,
+            "reference": "release-popup.png",
+            "retry": "rust-popup.png",
+            "differentFields": [],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "position": 5,
+            "reference": "release-repeat-popup.png",
+            "retry": "rust-repeat-popup.png",
+            "differentFields": [],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "position": 6,
+            "reference": "rust-repeat-popup.png",
+            "retry": "release-repeat-popup.png",
+            "differentFields": [],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 0,
+            "bounds": null
+          }
+        ],
+        "replayFirstPair": [
+          {
+            "changedPixels": 4,
+            "bounds": [
+              214,
+              135,
+              230,
+              151
+            ]
+          },
+          {
+            "changedPixels": 4,
+            "bounds": [
+              214,
+              135,
+              230,
+              151
+            ]
+          }
+        ],
+        "replayFailures": [
+          "The status button menu pixels differ",
+          "paired popup captures: Matched popup positions differ across attempts"
+        ],
+        "first": {
+          "buttonVsFixed": [
+            4,
+            0
+          ],
+          "reverse": 0,
+          "ownFirst": 0,
+          "ownSecond": 0
+        },
+        "second": {
+          "buttonVsFixed": [
+            4,
+            0
+          ],
+          "reverse": 0,
+          "ownFirst": 0,
+          "ownSecond": 0
+        }
+      },
+      "mac-x86_64": {
+        "order": [
+          "rust",
+          "release"
+        ],
+        "keychainPhases": 8,
+        "between": [
+          {
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "changedPixels": 0,
+            "bounds": null
+          }
+        ],
+        "fixed": [
+          {
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "changedPixels": 0,
+            "bounds": null
+          }
+        ],
+        "failures": []
+      }
+    },
+    "settings": {
+      "intel26": {
+        "archive": {
+          "id": 16671402692,
+          "digest": "sha256:bce5fac3cb7beb8832ad64998a03fb6b25095b8a51aa5ccb33319134aa720d90"
+        },
+        "requested": 24,
+        "available": 20,
+        "normalAndCompact": [
+          "Dark",
+          "Light"
+        ],
+        "report": "comparison-incomplete.json",
+        "pixels": 11783200,
+        "errors": [
+          "reference/Dark",
+          "reference/Light"
+        ],
+        "missingFiles": 12,
+        "wrongAppearance": [],
+        "invalidPanes": {},
+        "comparedAXEqual": 20,
+        "pixelDifferences": {},
+        "iconWaitSamples": [
+          "reference/Dark/selection-timeout.sample.txt",
+          "reference/Light/selection-timeout.sample.txt"
+        ],
+        "candidateInformationFrames": 4,
+        "loginStates": "All eight starting observations were ready. Controls stayed identical through both final trees. The waiting path was not exercised."
+      },
+      "arm64": {
+        "archive": {
+          "id": 16670804185,
+          "digest": "sha256:b9ffd20361cac15bb819cfdff738e2029c9665eb240345a2a06ea814d6a3314e"
+        },
+        "requested": 24,
+        "available": 24,
+        "normalAndCompact": [
+          "Dark",
+          "Light"
+        ],
+        "report": "comparison.json",
+        "pixels": 14139840,
+        "errors": [],
+        "missingFiles": 0,
+        "wrongAppearance": [],
+        "invalidPanes": null,
+        "comparedAXEqual": 24,
+        "pixelDifferences": {},
+        "iconWaitSamples": [],
+        "candidateInformationFrames": 4,
+        "loginStates": "All eight starting observations were ready. Controls stayed identical through both final trees. The waiting path was not exercised."
+      },
+      "intel15": {
+        "archive": {
+          "id": 16670941497,
+          "digest": "sha256:266b5689a7ef9617cd05cf5a054abf3cee65f003edfcb91d9cbbea0edb436d2f"
+        },
+        "requested": 24,
+        "available": 24,
+        "normalAndCompact": [
+          "Dark",
+          "Light"
+        ],
+        "report": "comparison.json",
+        "pixels": 14139840,
+        "errors": [],
+        "missingFiles": 0,
+        "wrongAppearance": [],
+        "invalidPanes": null,
+        "comparedAXEqual": 24,
+        "pixelDifferences": {
+          "Dark/compact-general": {
+            "between": [
+              1,
+              1
+            ]
+          },
+          "Light/compact-general": {
+            "between": [
+              1,
+              1
+            ]
+          },
+          "Light/compact-providers": {
+            "between": [
+              1,
+              1
+            ]
+          },
+          "Light/normal-information": {
+            "between": [
+              1,
+              1
+            ]
+          }
+        },
+        "iconWaitSamples": [],
+        "candidateInformationFrames": 4,
+        "loginStates": "All eight starting observations were ready. Controls stayed identical through both final trees. The waiting path was not exercised."
+      }
+    },
+    "restart": {
+      "arm64": {
+        "archive": {
+          "id": 16670639284,
+          "digest": "sha256:ac476bfa0aff1b2c4a032967e04bccb83327007aa54320514db5603ef3b765ad"
+        },
+        "completed": [
+          "published",
+          "rust",
+          "rapid-exit",
+          "rolled-back-bundle",
+          "published-veto-through-timeout",
+          "veto-through-timeout"
+        ],
+        "recoveryErrors": []
+      },
+      "x86_64": {
+        "archive": {
+          "id": 16671835176,
+          "digest": "sha256:459ef29c43687804128352abbe3f753268d4df8543d4e7b1d9f109d2b2063783"
+        },
+        "completed": [
+          "published",
+          "rust",
+          "rapid-exit",
+          "rolled-back-bundle",
+          "published-veto-through-timeout",
+          "veto-through-timeout"
+        ],
+        "recoveryErrors": [
+          "candidate",
+          "published"
+        ]
+      }
+    },
+    "app": {
+      "arm64": {
+        "archive": {
+          "id": 16671008524,
+          "digest": "sha256:b81cd6e9bc4b58a369eddffc3d62768a4e17393e43d466580abdec755931feed"
+        },
+        "os": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+        "power": "Now drawing from 'AC Power'",
+        "idle": {
+          "reference": {
+            "cpu_ms": 1276.5021666700002,
+            "energy_nj": 0,
+            "disk_read_bytes": 0,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 436,
+            "package_idle_wakeups": 330,
+            "logical_writes": 0,
+            "cpu_percent": 1.4167962145577992,
+            "resident_bytes": 88227840,
+            "footprint_bytes": 20711552,
+            "peak_footprint_bytes": 20793536
+          },
+          "candidate": {
+            "cpu_ms": 366.79929167,
+            "energy_nj": 0,
+            "disk_read_bytes": 20480,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 388,
+            "package_idle_wakeups": 264,
+            "logical_writes": 0,
+            "cpu_percent": 0.40688591909091326,
+            "resident_bytes": 86900736,
+            "footprint_bytes": 19335232,
+            "peak_footprint_bytes": 19400768
+          }
+        },
+        "visibilityMs": {
+          "reference": {
+            "fresh_profile": 448.17841700000827,
+            "reopened_profile": 416.04829199999926
+          },
+          "candidate": {
+            "fresh_profile": 412.73891699998444,
+            "reopened_profile": 410.3240000000028
+          }
+        },
+        "pairedDelta": {
+          "fresh_profile": {
+            "visibleMs": -25.935,
+            "cpuMs": -27.152,
+            "userMs": -25.719,
+            "systemMs": -9.43,
+            "runnableMs": -118.473,
+            "pageins": 5,
+            "reads": 0
+          },
+          "reopened_profile": {
+            "visibleMs": 7.039,
+            "cpuMs": 2.305,
+            "userMs": 5.14,
+            "systemMs": -15.133,
+            "runnableMs": 18.553,
+            "pageins": 5,
+            "reads": 0
+          }
+        },
+        "visibilityIntervals": {
+          "fresh_profile": [
+            "earlier",
+            "overlap",
+            "earlier",
+            "overlap",
+            "overlap"
+          ],
+          "reopened_profile": [
+            "overlap",
+            "earlier",
+            "overlap",
+            "overlap",
+            "earlier"
+          ]
+        }
+      },
+      "x86_64": {
+        "archive": {
+          "id": 16670833997,
+          "digest": "sha256:ab597befce9b118273bf473923d647da759ede812ce70000250b36e6f98ee14c"
+        },
+        "os": "macOS-26.7.3-x86_64-i386-64bit-Mach-O",
+        "power": "Now drawing from 'AC Power'",
+        "idle": {
+          "reference": {
+            "cpu_ms": 2066.9921779999995,
+            "energy_nj": 0,
+            "disk_read_bytes": 0,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 403,
+            "package_idle_wakeups": 224,
+            "logical_writes": 0,
+            "cpu_percent": 2.29475082436167,
+            "resident_bytes": 50421760,
+            "footprint_bytes": 13688832,
+            "peak_footprint_bytes": 13717504
+          },
+          "candidate": {
+            "cpu_ms": 481.5972590000001,
+            "energy_nj": 0,
+            "disk_read_bytes": 0,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 384,
+            "package_idle_wakeups": 85,
+            "logical_writes": 0,
+            "cpu_percent": 0.534046251815905,
+            "resident_bytes": 49033216,
+            "footprint_bytes": 12681216,
+            "peak_footprint_bytes": 12894208
+          }
+        },
+        "visibilityMs": {
+          "reference": {
+            "fresh_profile": 735.1279549999958,
+            "reopened_profile": 729.4181809999714
+          },
+          "candidate": {
+            "fresh_profile": 734.8554390000004,
+            "reopened_profile": 723.8830520000192
+          }
+        },
+        "pairedDelta": {
+          "fresh_profile": {
+            "visibleMs": -19.448,
+            "cpuMs": -55.918,
+            "userMs": -42.35,
+            "systemMs": -9.502,
+            "runnableMs": -10.471,
+            "pageins": 12,
+            "reads": 0
+          },
+          "reopened_profile": {
+            "visibleMs": 22.296,
+            "cpuMs": -5.572,
+            "userMs": 0.484,
+            "systemMs": -6.056,
+            "runnableMs": -26.364,
+            "pageins": 12,
+            "reads": 0
+          }
+        },
+        "visibilityIntervals": {
+          "fresh_profile": [
+            "earlier",
+            "earlier",
+            "overlap",
+            "later",
+            "overlap"
+          ],
+          "reopened_profile": [
+            "earlier",
+            "earlier",
+            "later",
+            "later",
+            "overlap"
+          ]
+        }
+      }
+    },
+    "macPackage": {
+      "head": "4c9de7008568272bb6a1002556e8624f44059e16",
+      "qa": {
+        "id": 16671135073,
+        "digest": "sha256:dc2dbf1eacc1d4e366d60e771b94df6907f5756b786546e71ba638c469bc618b"
+      },
+      "dmg": {
+        "bytes": 30829629,
+        "sha256": "2b2e0107d5930bfcec2cf305238db9fb368bd21f66b0cefcef788bdde0563c3d"
+      },
+      "candidate": {
+        "bytes": 27371768,
+        "sha256": "6277d287dd3385e3fabe795da41bb1a5b7ec56f18b4605e009baef643c595881",
+        "executables": {
+          "MacOS/CodeRim": {
+            "bytes": 59762480,
+            "sha256": "151876865d2fa31c4e444597f0cc0410107b39aafd88b5a33ad5ea48e3b71187",
+            "slices": {
+              "x86_64": {
+                "bytes": 30849728,
+                "__PAGEZERO": 0,
+                "__TEXT": 26144768,
+                "machineCode": 22921769,
+                "__DATA_CONST": 540672,
+                "__DATA": 569344,
+                "__LINKEDIT": 3594944,
+                "signature": 257280
+              },
+              "arm64": {
+                "bytes": 28895024,
+                "__PAGEZERO": 0,
+                "__TEXT": 24313856,
+                "machineCode": 20695720,
+                "__DATA_CONST": 606208,
+                "__DATA": 573440,
+                "__LINKEDIT": 3401520,
+                "signature": 74592
+              }
+            }
+          },
+          "PlugIns/CodeRimWidget.appex/Contents/MacOS/CodeRimWidget": {
+            "bytes": 1046592,
+            "sha256": "0246ea31dc7c5183220d12219796b81d15bee20a6d948e9173b91d2ebb0d7f30",
+            "slices": {
+              "x86_64": {
+                "bytes": 505632,
+                "__PAGEZERO": 0,
+                "__TEXT": 335872,
+                "machineCode": 276887,
+                "__DATA_CONST": 12288,
+                "__DATA": 8192,
+                "__LINKEDIT": 149280,
+                "signature": 22832
+              },
+              "arm64": {
+                "bytes": 522304,
+                "__PAGEZERO": 0,
+                "__TEXT": 344064,
+                "machineCode": 274392,
+                "__DATA_CONST": 16384,
+                "__DATA": 16384,
+                "__LINKEDIT": 145472,
+                "signature": 20048
+              }
+            }
+          },
+          "Helpers/CodeRimClaudeBridge": {
+            "bytes": 137168,
+            "sha256": "7449c4140e85aad4850881d507eb967f29301f94e564624c640db2a472941c77",
+            "slices": {
+              "x86_64": {
+                "bytes": 47152,
+                "__PAGEZERO": 0,
+                "__TEXT": 16384,
+                "machineCode": 9040,
+                "__DATA_CONST": 4096,
+                "__DATA": 4096,
+                "__LINKEDIT": 22576,
+                "signature": 18496
+              },
+              "arm64": {
+                "bytes": 71632,
+                "__PAGEZERO": 0,
+                "__TEXT": 16384,
+                "machineCode": 8076,
+                "__DATA_CONST": 16384,
+                "__DATA": 16384,
+                "__LINKEDIT": 22480,
+                "signature": 18400
+              }
+            }
+          },
+          "Helpers/CodeRimCLI": {
+            "bytes": 1942784,
+            "sha256": "2d5538ec6fd30b176c0e04df3f063e0a5e18058157ba81c04d2637828f12c619",
+            "slices": {
+              "x86_64": {
+                "bytes": 955536,
+                "__PAGEZERO": 0,
+                "__TEXT": 671744,
+                "machineCode": 533696,
+                "__DATA_CONST": 20480,
+                "__DATA": 4096,
+                "__LINKEDIT": 259216,
+                "signature": 25568
+              },
+              "arm64": {
+                "bytes": 959744,
+                "__PAGEZERO": 0,
+                "__TEXT": 655360,
+                "machineCode": 463016,
+                "__DATA_CONST": 32768,
+                "__DATA": 16384,
+                "__LINKEDIT": 255232,
+                "signature": 20128
+              }
+            }
+          }
+        },
+        "identity": {
+          "CFBundleIdentifier": "dev.codexmeter.CodexMeter",
+          "CFBundleShortVersionString": "2.1.41",
+          "CFBundleVersion": "20141"
+        },
+        "contentsBytes": 66766270
+      },
+      "published": {
+        "bytes": 33022789,
+        "sha256": "4ac0af13250c2517683f3dd423df612db04a496913625cfea4021b19a0d4cf78",
+        "executables": {
+          "MacOS/CodeRim": {
+            "bytes": 109470416,
+            "sha256": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+            "slices": {
+              "x86_64": {
+                "bytes": 55765728,
+                "__PAGEZERO": 0,
+                "__TEXT": 24227840,
+                "machineCode": 21319087,
+                "__DATA_CONST": 479232,
+                "__DATA": 565248,
+                "__LINKEDIT": 30493408,
+                "signature": 451296
+              },
+              "arm64": {
+                "bytes": 53682896,
+                "__PAGEZERO": 0,
+                "__TEXT": 22396928,
+                "machineCode": 19278432,
+                "__DATA_CONST": 557056,
+                "__DATA": 557056,
+                "__LINKEDIT": 30171856,
+                "signature": 123744
+              }
+            }
+          },
+          "PlugIns/CodeRimWidget.appex/Contents/MacOS/CodeRimWidget": {
+            "bytes": 1788640,
+            "sha256": "b11b936763e2ff0902d536b5792f8506334f1d269db52573483edeb52ce8bfd1",
+            "slices": {
+              "x86_64": {
+                "bytes": 876960,
+                "__PAGEZERO": 0,
+                "__TEXT": 290816,
+                "machineCode": 237264,
+                "__DATA_CONST": 12288,
+                "__DATA": 8192,
+                "__LINKEDIT": 565664,
+                "signature": 25776
+              },
+              "arm64": {
+                "bytes": 887520,
+                "__PAGEZERO": 0,
+                "__TEXT": 294912,
+                "machineCode": 234764,
+                "__DATA_CONST": 16384,
+                "__DATA": 16384,
+                "__LINKEDIT": 559840,
+                "signature": 20816
+              }
+            }
+          },
+          "Helpers/CodeRimClaudeBridge": {
+            "bytes": 341600,
+            "sha256": "87cbcd4fc7fea4968a169c4dd03fd165974da2a7f24bd3724225ce954bd8f785",
+            "slices": {
+              "x86_64": {
+                "bytes": 145712,
+                "__PAGEZERO": 0,
+                "__TEXT": 40960,
+                "machineCode": 31018,
+                "__DATA_CONST": 4096,
+                "__DATA": 4096,
+                "__LINKEDIT": 96560,
+                "signature": 19408
+              },
+              "arm64": {
+                "bytes": 177760,
+                "__PAGEZERO": 0,
+                "__TEXT": 49152,
+                "machineCode": 30060,
+                "__DATA_CONST": 16384,
+                "__DATA": 16384,
+                "__LINKEDIT": 95840,
+                "signature": 18736
+              }
+            }
+          },
+          "Helpers/CodeRimCLI": {
+            "bytes": 2359760,
+            "sha256": "63e21843437284359290d3acf6b363638b9053bdfa5338cbf8d555b5ffad7016",
+            "slices": {
+              "x86_64": {
+                "bytes": 1166224,
+                "__PAGEZERO": 0,
+                "__TEXT": 356352,
+                "machineCode": 294944,
+                "__DATA_CONST": 16384,
+                "__DATA": 16384,
+                "__LINKEDIT": 777104,
+                "signature": 27328
+              },
+              "arm64": {
+                "bytes": 1163728,
+                "__PAGEZERO": 0,
+                "__TEXT": 360448,
+                "machineCode": 274116,
+                "__DATA_CONST": 16384,
+                "__DATA": 16384,
+                "__LINKEDIT": 770512,
+                "signature": 20640
+              }
+            }
+          }
+        },
+        "identity": {
+          "CFBundleIdentifier": "dev.codexmeter.CodexMeter",
+          "CFBundleShortVersionString": "2.1.41",
+          "CFBundleVersion": "20141"
+        },
+        "contentsBytes": 117676887
+      }
+    },
+    "iPhone": {
+      "archive": {
+        "id": 16672350463,
+        "digest": "sha256:3466f0b303f32ea18c2c6e799902eb6c5b44d3303fe1f817d4357ee1cc9bc5d5"
+      },
+      "sourceRevisions": {
+        "candidate": "4c9de7008568272bb6a1002556e8624f44059e16",
+        "previous": "68adbbaede03385ca2e2953b671199ee60fbd1cd",
+        "published": "14c332b30fd35cd266b40a4f9384b4b065b63707"
+      },
+      "testCases": {
+        "1-candidate": {
+          "testSearch()": "Passed",
+          "testSelectionTraits()": "Passed"
+        },
+        "2-previous": {
+          "testSearch()": "Passed",
+          "testSelectionTraits()": "Passed"
+        },
+        "3-previous": {
+          "testSearch()": "Passed",
+          "testSelectionTraits()": "Passed"
+        },
+        "4-candidate": {
+          "testSearch()": "Passed",
+          "testSelectionTraits()": "Passed"
+        },
+        "5-published": {
+          "testSearch()": "Passed",
+          "testSelectionTraits()": "Passed"
+        }
+      },
+      "failedMessages": {},
+      "exact": false,
+      "missing": {},
+      "frames": {
+        "settled-provider-list": {
+          "planned": 10,
+          "available": 10,
+          "equal": 10,
+          "unequal": {}
+        },
+        "settled-provider-match": {
+          "planned": 10,
+          "available": 10,
+          "equal": 10,
+          "unequal": {}
+        },
+        "settled-no-provider": {
+          "planned": 10,
+          "available": 10,
+          "equal": 3,
+          "unequal": {
+            "1-candidate vs 2-previous": 394,
+            "1-candidate vs 3-previous": 394,
+            "2-previous vs 3-previous": 394,
+            "2-previous vs 4-candidate": 394,
+            "2-previous vs 5-published": 394,
+            "3-previous vs 4-candidate": 394,
+            "3-previous vs 5-published": 394
+          }
+        },
+        "before-provider-selection-screen": {
+          "planned": 10,
+          "available": 10,
+          "equal": 10,
+          "unequal": {}
+        }
+      },
+      "scope": "Hosted iOS Simulator. Four search and selection states on five visits. Pixel comparisons include each full recorded frame.",
+      "seconds": {
+        "1-candidate": {
+          "Clock Monotonic Time": [
+            4.664128,
+            3.185132,
+            3.244322,
+            1.985592,
+            2.119945,
+            3.941509,
+            3.489709
+          ],
+          "CPU Time (mobile)": [
+            1.046252,
+            0.980277,
+            0.915424,
+            0.597675,
+            0.665803,
+            0.727546,
+            0.666268
+          ]
+        },
+        "2-previous": {
+          "Clock Monotonic Time": [
+            2.232186,
+            1.792925,
+            1.805661,
+            1.759618,
+            2.007588,
+            2.764292,
+            2.493928
+          ],
+          "CPU Time (mobile)": [
+            0.594542,
+            0.466819,
+            0.471684,
+            0.42943,
+            0.479874,
+            0.525757,
+            0.505808
+          ]
+        },
+        "3-previous": {
+          "Clock Monotonic Time": [
+            3.402879,
+            2.239697,
+            2.07865,
+            1.919783,
+            2.241821,
+            2.316212,
+            2.514292
+          ],
+          "CPU Time (mobile)": [
+            0.566038,
+            0.654084,
+            0.603153,
+            0.604315,
+            0.733595,
+            0.792405,
+            0.758103
+          ]
+        },
+        "4-candidate": {
+          "Clock Monotonic Time": [
+            2.031592,
+            1.735768,
+            1.761224,
+            1.884261,
+            1.890289,
+            1.9422,
+            2.147763
+          ],
+          "CPU Time (mobile)": [
+            0.648412,
+            0.419354,
+            0.484274,
+            0.538052,
+            0.585121,
+            0.55346,
+            0.585987
+          ]
+        },
+        "5-published": {
+          "Clock Monotonic Time": [
+            1.872092,
+            2.188514,
+            1.83559,
+            2.202229,
+            1.922375,
+            1.851836,
+            1.957758
+          ],
+          "CPU Time (mobile)": [
+            0.536485,
+            0.694324,
+            0.49537,
+            0.51578,
+            0.489503,
+            0.491694,
+            0.513927
+          ]
+        }
+      },
+      "differentBounds": {
+        "1-candidate vs 2-previous": [
+          572,
+          1476,
+          577,
+          1541
+        ],
+        "1-candidate vs 3-previous": [
+          572,
+          1476,
+          577,
+          1541
+        ],
+        "1-candidate vs 4-candidate": null,
+        "1-candidate vs 5-published": null,
+        "2-previous vs 3-previous": [
+          572,
+          1476,
+          577,
+          1541
+        ],
+        "2-previous vs 4-candidate": [
+          572,
+          1476,
+          577,
+          1541
+        ],
+        "2-previous vs 5-published": [
+          572,
+          1476,
+          577,
+          1541
+        ],
+        "3-previous vs 4-candidate": [
+          572,
+          1476,
+          577,
+          1541
+        ],
+        "3-previous vs 5-published": [
+          572,
+          1476,
+          577,
+          1541
+        ],
+        "4-candidate vs 5-published": null
+      },
+      "dashboardFailure": {
+        "source": {
+          "id": 16672111588,
+          "digest": "sha256:4787901a7867d06a6f473cb6e17f6f776d49a595d0d67c6c8eded6669d7969ce"
+        },
+        "activitySHA256": "a0b3eec3dff560c322eb3aabc9e90a6e3ddc12fba39ae22b0a7cef43cd9b08da",
+        "failureTreeSHA256": "dde5f3b5926d2f0f3ccf03d46b3e986661a520f727c6a417bae37f6ff9170580",
+        "test": "MobileUITests/testDashboardFreshnessChangesAndRestartsAfterDeviceSelection()",
+        "timing": [
+          {
+            "step": "Set Up",
+            "seconds": 0.081
+          },
+          {
+            "step": "Open dev.coderim.mobile",
+            "seconds": 0.089
+          },
+          {
+            "step": "Waiting 8.0s for \"start-sample-dashboard\" Button to exist",
+            "seconds": 11.599
+          },
+          {
+            "step": "Tap \"start-sample-dashboard\" Button",
+            "seconds": 31.804
+          },
+          {
+            "step": "Waiting 8.0s for \"Relay checked just now\" StaticText to exist",
+            "seconds": 32.282
+          },
+          {
+            "step": "Collecting debug information to assist test failure triage",
+            "seconds": 42.44
+          },
+          {
+            "step": "XCTAssertTrue failed",
+            "seconds": 42.948
+          },
+          {
+            "step": "Waiting 12.0s for StaticText (First Match) to exist",
+            "seconds": 43.26
+          },
+          {
+            "step": "Tap \"dashboard-computer-picker\" Button",
+            "seconds": 48.479
+          },
+          {
+            "step": "Tap \"show-device-pc\" Button",
+            "seconds": 49.343
+          },
+          {
+            "step": "Waiting 8.0s for \"Relay checked just now\" StaticText to exist",
+            "seconds": 51.828
+          },
+          {
+            "step": "Waiting 12.0s for StaticText (First Match) to exist",
+            "seconds": 52.965
+          },
+          {
+            "step": "Tear Down",
+            "seconds": 56.163
+          }
+        ],
+        "recordingSHA256": "238982e45a60b4f6c877492c26177a2d840124ecaa0e71aebb4dfc98e98d7227",
+        "observations": "XCTest tapped the start button, then failed its first eight-second wait for “Relay checked just now”. The hierarchy collected on failure contained that label. In the separate recording, the footer area was blank at 39.75s and showed part of the welcome screen at 41.25s. Samples at 42.25s and 46.25s showed “Relay checked just now”, followed by “5s ago” at 47.25s. Recording offsets and XCTest activity times have no verified common origin. Neither the cause of the delay nor device performance is established. No deadline or label was changed."
+      }
+    },
+    "menuPlacement": {
+      "rust-at-0": {
+        "popup": {
+          "Height": 152,
+          "Width": 231,
+          "X": 741,
+          "Y": 31
+        },
+        "placement": {
+          "atClick": {
+            "barHeight": 22,
+            "bounds": "{{755, 742}, {34, 22}}",
+            "inMenuBar": true,
+            "screen": "{{0, 0}, {1024, 768}}"
+          },
+          "initial": {
+            "barHeight": 22,
+            "bounds": "{{0, -11}, {34, 22}}",
+            "inMenuBar": false,
+            "screen": "{{0, 0}, {1024, 768}}"
+          }
+        }
+      },
+      "release-at-1": {
+        "popup": {
+          "Height": 152,
+          "Width": 231,
+          "X": 787,
+          "Y": 31
+        },
+        "placement": {
+          "atClick": {
+            "barHeight": 22,
+            "bounds": "{{990, 742}, {34, 22}}",
+            "inMenuBar": true,
+            "screen": "{{0, 0}, {1024, 768}}"
+          },
+          "initial": {
+            "barHeight": 22,
+            "bounds": "{{0, -11}, {34, 22}}",
+            "inMenuBar": false,
+            "screen": "{{0, 0}, {1024, 768}}"
+          }
+        }
+      },
+      "release-at-0": {
+        "popup": {
+          "Height": 152,
+          "Width": 231,
+          "X": 741,
+          "Y": 31
+        },
+        "placement": {
+          "atClick": {
+            "barHeight": 22,
+            "bounds": "{{755, 742}, {34, 22}}",
+            "inMenuBar": true,
+            "screen": "{{0, 0}, {1024, 768}}"
+          },
+          "initial": {
+            "barHeight": 22,
+            "bounds": "{{0, -11}, {34, 22}}",
+            "inMenuBar": false,
+            "screen": "{{0, 0}, {1024, 768}}"
+          }
+        }
+      },
+      "rust-at-1": {
+        "popup": {
+          "Height": 152,
+          "Width": 231,
+          "X": 741,
+          "Y": 31
+        },
+        "placement": {
+          "atClick": {
+            "barHeight": 22,
+            "bounds": "{{755, 742}, {34, 22}}",
+            "inMenuBar": true,
+            "screen": "{{0, 0}, {1024, 768}}"
+          },
+          "initial": {
+            "barHeight": 22,
+            "bounds": "{{0, -11}, {34, 22}}",
+            "inMenuBar": false,
+            "screen": "{{0, 0}, {1024, 768}}"
+          }
+        }
+      }
+    },
+    "desktopScope": "Two full-frame decoders. Four ARM status-menu pixels differed in both capture orders. Same-position replay matched six pixel buffers but only five complete observations. The second popup moved between 787 and 741 along with a status-item position change. Both Intel 26 reference Information selections and both Intel 26 recovery alerts timed out with IconServices in the stacks. Intel 15 had a one-pixel sidebar difference in each of four Settings pairs. The ARM64 Windows runner supplied compositor captures only and failed at the public tray control.",
+    "phoneScope": "All ten provider test cases passed on Simulator. Seven of forty full frame comparisons differed. All seven were in empty search, within the same six by 66 pixel region. Both candidate visits and the published visit matched each other. The earlier control differed even between its own visits. The separate dashboard check failed although the mobile contract job passed.",
+    "scope": "First attempt on hosted machines. Idle uses three pairs, each with 45 seconds of warmup and 90 seconds of observation. Launch values are first visible window polling times and sample costs with five fresh and five reopened pairs on each Mac. Median paired deltas are candidate minus published. Zero energy counters cannot establish power or battery impact. The package here is ad hoc."
+  },
+  "sqlite": {
+    "arch": {
+      "arm64": {
+        "final": {
+          "v2.1.41": {
+            "empty": {
+              "cpuNs": {
+                "before": 175688.5,
+                "after": 46366.0,
+                "paired": -129066.5,
+                "reductions": 12
+              },
+              "elapsedNs": {
+                "before": 176020.5,
+                "after": 46332.5,
+                "paired": -129376.5,
+                "reductions": 12
+              },
+              "peakResidentBytes": {
+                "before": 8634368.0,
+                "after": 8175616.0,
+                "paired": -475136.0,
+                "reductions": 12
+              }
+            },
+            "85-7-3-8": {
+              "cpuNs": {
+                "before": 603007.0,
+                "after": 160128.0,
+                "paired": -445836.0,
+                "reductions": 12
+              },
+              "elapsedNs": {
+                "before": 605471.0,
+                "after": 160440.0,
+                "paired": -448329.5,
+                "reductions": 12
+              },
+              "peakResidentBytes": {
+                "before": 8912896.0,
+                "after": 8675328.0,
+                "paired": -237568.0,
+                "reductions": 12
+              }
+            },
+            "5000-997-13-28": {
+              "cpuNs": {
+                "before": 30912500.0,
+                "after": 8852833.0,
+                "paired": -22100500.0,
+                "reductions": 12
+              },
+              "elapsedNs": {
+                "before": 30964875.0,
+                "after": 8888617.5,
+                "paired": -22120909.5,
+                "reductions": 12
+              },
+              "peakResidentBytes": {
+                "before": 12705792.0,
+                "after": 11829248.0,
+                "paired": -876544.0,
+                "reductions": 12
+              }
+            },
+            "5000-997-13-256": {
+              "cpuNs": {
+                "before": 36831166.0,
+                "after": 10625666.0,
+                "paired": -26487666.5,
+                "reductions": 12
+              },
+              "elapsedNs": {
+                "before": 36829333.0,
+                "after": 10628548.5,
+                "paired": -26486923.5,
+                "reductions": 12
+              },
+              "peakResidentBytes": {
+                "before": 18358272.0,
+                "after": 13213696.0,
+                "paired": -5152768.0,
+                "reductions": 12
+              }
+            },
+            "5000-5000-4-28": {
+              "cpuNs": {
+                "before": 37138666.5,
+                "after": 20287166.5,
+                "paired": -17049833.5,
+                "reductions": 12
+              },
+              "elapsedNs": {
+                "before": 37178944.0,
+                "after": 20313555.0,
+                "paired": -17049659.5,
+                "reductions": 12
+              },
+              "peakResidentBytes": {
+                "before": 15220736.0,
+                "after": 15507456.0,
+                "paired": 294912.0,
+                "reductions": 2
+              }
+            },
+            "5000-5000-4-8": {
+              "cpuNs": {
+                "before": 41908500.0,
+                "after": 26651166.5,
+                "paired": -15814500.5,
+                "reductions": 12
+              },
+              "elapsedNs": {
+                "before": 41914430.5,
+                "after": 26786020.5,
+                "paired": -15819611.0,
+                "reductions": 12
+              },
+              "peakResidentBytes": {
+                "before": 15056896.0,
+                "after": 15917056.0,
+                "paired": 868352.0,
+                "reductions": 0
+              }
+            },
+            "10000-5000-2-28": {
+              "cpuNs": {
+                "before": 77042500.0,
+                "after": 36454000.0,
+                "paired": -40689000.0,
+                "reductions": 12
+              },
+              "elapsedNs": {
+                "before": 77052604.0,
+                "after": 36451729.0,
+                "paired": -41064437.0,
+                "reductions": 12
+              },
+              "peakResidentBytes": {
+                "before": 19644416.0,
+                "after": 17530880.0,
+                "paired": -2105344.0,
+                "reductions": 12
+              }
+            },
+            "20000-20000-7-28": {
+              "cpuNs": {
+                "before": 165534500.0,
+                "after": 99650500.0,
+                "paired": -68778500.0,
+                "reductions": 12
+              },
+              "elapsedNs": {
+                "before": 165934375.0,
+                "after": 100982896.0,
+                "paired": -68931479.0,
+                "reductions": 12
+              },
+              "peakResidentBytes": {
+                "before": 37724160.0,
+                "after": 35553280.0,
+                "paired": -2154496.0,
+                "reductions": 12
+              }
+            },
+            "65000-23-13-8": {
+              "cpuNs": {
+                "before": 335258500.0,
+                "after": 63069500.0,
+                "paired": -273809500.0,
+                "reductions": 12
+              },
+              "elapsedNs": {
+                "before": 337752875.0,
+                "after": 63948812.5,
+                "paired": -273761166.5,
+                "reductions": 12
+              },
+              "peakResidentBytes": {
+                "before": 23396352.0,
+                "after": 14802944.0,
+                "paired": -8601600.0,
+                "reductions": 12
+              }
+            },
+            "65000-23-13-0": {
+              "cpuNs": {
+                "before": 355176000.0,
+                "after": 63323500.0,
+                "paired": -292438500.0,
+                "reductions": 12
+              },
+              "elapsedNs": {
+                "before": 358219375.0,
+                "after": 63366187.0,
+                "paired": -295525270.5,
+                "reductions": 12
+              },
+              "peakResidentBytes": {
+                "before": 28262400.0,
+                "after": 15392768.0,
+                "paired": -12869632.0,
+                "reductions": 12
+              }
+            }
+          },
+          "parity209": {
+            "empty": {
+              "cpuNs": {
+                "before": 47211.0,
+                "after": 46366.0,
+                "paired": -872.5,
+                "reductions": 9
+              },
+              "elapsedNs": {
+                "before": 47175.0,
+                "after": 46332.5,
+                "paired": -862.5,
+                "reductions": 9
+              },
+              "peakResidentBytes": {
+                "before": 8208384.0,
+                "after": 8175616.0,
+                "paired": -32768.0,
+                "reductions": 9
+              }
+            },
+            "85-7-3-8": {
+              "cpuNs": {
+                "before": 163714.0,
+                "after": 160128.0,
+                "paired": -3006.5,
+                "reductions": 9
+              },
+              "elapsedNs": {
+                "before": 163721.0,
+                "after": 160440.0,
+                "paired": -2870.5,
+                "reductions": 9
+              },
+              "peakResidentBytes": {
+                "before": 8683520.0,
+                "after": 8675328.0,
+                "paired": 0.0,
+                "reductions": 5
+              }
+            },
+            "5000-997-13-28": {
+              "cpuNs": {
+                "before": 9697333.0,
+                "after": 8852833.0,
+                "paired": -809000.0,
+                "reductions": 12
+              },
+              "elapsedNs": {
+                "before": 9837701.0,
+                "after": 8888617.5,
+                "paired": -885257.5,
+                "reductions": 12
+              },
+              "peakResidentBytes": {
+                "before": 13254656.0,
+                "after": 11829248.0,
+                "paired": -1409024.0,
+                "reductions": 12
+              }
+            },
+            "5000-997-13-256": {
+              "cpuNs": {
+                "before": 11664499.5,
+                "after": 10625666.0,
+                "paired": -1170166.5,
+                "reductions": 12
+              },
+              "elapsedNs": {
+                "before": 11802701.0,
+                "after": 10628548.5,
+                "paired": -1172354.0,
+                "reductions": 11
+              },
+              "peakResidentBytes": {
+                "before": 16007168.0,
+                "after": 13213696.0,
+                "paired": -2777088.0,
+                "reductions": 12
+              }
+            },
+            "5000-5000-4-28": {
+              "cpuNs": {
+                "before": 22640999.5,
+                "after": 20287166.5,
+                "paired": -2557833.0,
+                "reductions": 12
+              },
+              "elapsedNs": {
+                "before": 22854423.5,
+                "after": 20313555.0,
+                "paired": -2766285.0,
+                "reductions": 12
+              },
+              "peakResidentBytes": {
+                "before": 18096128.0,
+                "after": 15507456.0,
+                "paired": -2596864.0,
+                "reductions": 12
+              }
+            },
+            "5000-5000-4-8": {
+              "cpuNs": {
+                "before": 33628166.5,
+                "after": 26651166.5,
+                "paired": -7208666.5,
+                "reductions": 12
+              },
+              "elapsedNs": {
+                "before": 33907784.5,
+                "after": 26786020.5,
+                "paired": -7266986.0,
+                "reductions": 12
+              },
+              "peakResidentBytes": {
+                "before": 18235392.0,
+                "after": 15917056.0,
+                "paired": -2310144.0,
+                "reductions": 12
+              }
+            },
+            "10000-5000-2-28": {
+              "cpuNs": {
+                "before": 47584000.0,
+                "after": 36454000.0,
+                "paired": -10657000.0,
+                "reductions": 12
+              },
+              "elapsedNs": {
+                "before": 47754645.5,
+                "after": 36451729.0,
+                "paired": -10576438.0,
+                "reductions": 12
+              },
+              "peakResidentBytes": {
+                "before": 19808256.0,
+                "after": 17530880.0,
+                "paired": -2277376.0,
+                "reductions": 12
+              }
+            },
+            "20000-20000-7-28": {
+              "cpuNs": {
+                "before": 116205500.0,
+                "after": 99650500.0,
+                "paired": -17289500.0,
+                "reductions": 12
+              },
+              "elapsedNs": {
+                "before": 117207625.5,
+                "after": 100982896.0,
+                "paired": -17676437.0,
+                "reductions": 12
+              },
+              "peakResidentBytes": {
+                "before": 45834240.0,
+                "after": 35553280.0,
+                "paired": -10264576.0,
+                "reductions": 12
+              }
+            },
+            "65000-23-13-8": {
+              "cpuNs": {
+                "before": 65310000.0,
+                "after": 63069500.0,
+                "paired": -2498000.0,
+                "reductions": 9
+              },
+              "elapsedNs": {
+                "before": 65483729.0,
+                "after": 63948812.5,
+                "paired": -2705708.5,
+                "reductions": 8
+              },
+              "peakResidentBytes": {
+                "before": 15024128.0,
+                "after": 14802944.0,
+                "paired": -221184.0,
+                "reductions": 12
+              }
+            },
+            "65000-23-13-0": {
+              "cpuNs": {
+                "before": 69181000.0,
+                "after": 63323500.0,
+                "paired": -2826000.0,
+                "reductions": 11
+              },
+              "elapsedNs": {
+                "before": 70289583.5,
+                "after": 63366187.0,
+                "paired": -3254291.5,
+                "reductions": 11
+              },
+              "peakResidentBytes": {
+                "before": 15605760.0,
+                "after": 15392768.0,
+                "paired": -212992.0,
+                "reductions": 12
+              }
+            }
+          }
+        },
+        "allocationVariants": {
+          "firstModelSeparate": {
+            "improvedShapes": {
+              "cpuNs": 10,
+              "elapsedNs": 11,
+              "peakResidentBytes": 10
+            },
+            "pairedChanges": {
+              "empty": [
+                -277.5,
+                -256.0,
+                -98304.0
+              ],
+              "85-7-3-8": [
+                -2735.5,
+                -2768.5,
+                -65536.0
+              ],
+              "5000-997-13-28": [
+                -45333.0,
+                -74270.5,
+                16384.0
+              ],
+              "5000-997-13-256": [
+                186166.5,
+                136840.0,
+                32768.0
+              ],
+              "5000-5000-4-28": [
+                -509333.5,
+                -509507.0,
+                -2572288.0
+              ],
+              "5000-5000-4-8": [
+                -1315833.5,
+                -1180924.0,
+                -2572288.0
+              ],
+              "10000-5000-2-28": [
+                -614000.0,
+                -831354.0,
+                729088.0
+              ],
+              "10000-5000-3-28": [
+                410500.0,
+                -261062.5,
+                696320.0
+              ],
+              "20000-20000-7-28": [
+                -9665500.0,
+                -9078063.0,
+                -10240000.0
+              ],
+              "512-512-512-28": [
+                -37833.0,
+                -26777.5,
+                -294912.0
+              ],
+              "8192-512-512-28": [
+                -280333.0,
+                -288069.5,
+                -319488.0
+              ],
+              "65000-23-13-8": [
+                90000.0,
+                658541.0,
+                -196608.0
+              ],
+              "65000-23-13-0": [
+                -1487500.0,
+                -1450333.5,
+                -204800.0
+              ],
+              "5000-7-13-28": [
+                39166.5,
+                52493.0,
+                -163840.0
+              ]
+            }
+          },
+          "boxed": {
+            "improvedShapes": {
+              "cpuNs": 9,
+              "elapsedNs": 10,
+              "peakResidentBytes": 14
+            },
+            "pairedChanges": {
+              "empty": [
+                417.0,
+                421.5,
+                -32768.0
+              ],
+              "85-7-3-8": [
+                1278.0,
+                335.0,
+                -65536.0
+              ],
+              "5000-997-13-28": [
+                -118000.0,
+                -118215.0,
+                -1081344.0
+              ],
+              "5000-997-13-256": [
+                -326833.5,
+                -363826.5,
+                -1130496.0
+              ],
+              "5000-5000-4-28": [
+                -271667.0,
+                -26791.5,
+                -2301952.0
+              ],
+              "5000-5000-4-8": [
+                -56333.5,
+                -40451.0,
+                -2260992.0
+              ],
+              "10000-5000-2-28": [
+                -916000.0,
+                -920666.5,
+                -1622016.0
+              ],
+              "10000-5000-3-28": [
+                -763500.0,
+                -779334.0,
+                -1671168.0
+              ],
+              "20000-20000-7-28": [
+                -8567500.0,
+                -7667104.5,
+                -9003008.0
+              ],
+              "512-512-512-28": [
+                4666.5,
+                -1125.5,
+                -466944.0
+              ],
+              "8192-512-512-28": [
+                -167.0,
+                -5076.5,
+                -434176.0
+              ],
+              "65000-23-13-8": [
+                1090500.0,
+                1089416.5,
+                -221184.0
+              ],
+              "65000-23-13-0": [
+                -1044000.0,
+                -2040875.0,
+                -229376.0
+              ],
+              "5000-7-13-28": [
+                68333.5,
+                76549.0,
+                -180224.0
+              ]
+            }
+          }
+        },
+        "intermediate": {
+          "paired": {
+            "before->shared": [
+              -5.697,
+              -5.728,
+              0.596
+            ],
+            "shared->both": [
+              -0.923,
+              -1.065,
+              -0.653
+            ],
+            "before->both": [
+              -6.699,
+              -6.27,
+              -0.054
+            ]
+          },
+          "joined-times": {
+            "before->shared": [
+              -6.386,
+              -7.203,
+              0.524
+            ],
+            "shared->both": [
+              -0.189,
+              -0.012,
+              -0.728
+            ],
+            "before->both": [
+              -6.898,
+              -6.729,
+              -0.157
+            ]
+          }
+        },
+        "orderedSamplesSHA256": "c9afbf7d4c29dee4beeb7dbbe9d289a921ad2d9cd2232566a9340eca9ccedb04"
+      },
+      "x86_64": {
+        "final": {
+          "v2.1.41": {
+            "empty": {
+              "cpuNs": {
+                "before": 295333.0,
+                "after": 87499.5,
+                "paired": -207789.0,
+                "reductions": 12
+              },
+              "elapsedNs": {
+                "before": 297121.5,
+                "after": 87416.0,
+                "paired": -209814.5,
+                "reductions": 12
+              },
+              "peakResidentBytes": {
+                "before": 5040128.0,
+                "after": 5072896.0,
+                "paired": 30720.0,
+                "reductions": 5
+              }
+            },
+            "85-7-3-8": {
+              "cpuNs": {
+                "before": 984421.0,
+                "after": 273257.0,
+                "paired": -706207.0,
+                "reductions": 12
+              },
+              "elapsedNs": {
+                "before": 985291.0,
+                "after": 273138.5,
+                "paired": -709639.0,
+                "reductions": 12
+              },
+              "peakResidentBytes": {
+                "before": 5183488.0,
+                "after": 5298176.0,
+                "paired": 153600.0,
+                "reductions": 0
+              }
+            },
+            "5000-997-13-28": {
+              "cpuNs": {
+                "before": 52533666.5,
+                "after": 16832000.0,
+                "paired": -35485833.5,
+                "reductions": 12
+              },
+              "elapsedNs": {
+                "before": 53333326.0,
+                "after": 16870999.5,
+                "paired": -35591555.5,
+                "reductions": 12
+              },
+              "peakResidentBytes": {
+                "before": 12752896.0,
+                "after": 10567680.0,
+                "paired": -1648640.0,
+                "reductions": 12
+              }
+            },
+            "5000-997-13-256": {
+              "cpuNs": {
+                "before": 60108333.0,
+                "after": 19947833.0,
+                "paired": -39897833.5,
+                "reductions": 12
+              },
+              "elapsedNs": {
+                "before": 60514097.0,
+                "after": 20081548.5,
+                "paired": -40418813.0,
+                "reductions": 12
+              },
+              "peakResidentBytes": {
+                "before": 22362112.0,
+                "after": 12181504.0,
+                "paired": -9156608.0,
+                "reductions": 12
+              }
+            },
+            "5000-5000-4-28": {
+              "cpuNs": {
+                "before": 70304499.5,
+                "after": 41734999.5,
+                "paired": -28750000.0,
+                "reductions": 12
+              },
+              "elapsedNs": {
+                "before": 70651763.5,
+                "after": 42128201.0,
+                "paired": -28775076.5,
+                "reductions": 12
+              },
+              "peakResidentBytes": {
+                "before": 18436096.0,
+                "after": 16668672.0,
+                "paired": -356352.0,
+                "reductions": 6
+              }
+            },
+            "5000-5000-4-8": {
+              "cpuNs": {
+                "before": 77515333.0,
+                "after": 53198000.0,
+                "paired": -24234166.5,
+                "reductions": 12
+              },
+              "elapsedNs": {
+                "before": 78859805.0,
+                "after": 53347944.0,
+                "paired": -24582194.0,
+                "reductions": 12
+              },
+              "peakResidentBytes": {
+                "before": 18077696.0,
+                "after": 18022400.0,
+                "paired": 385024.0,
+                "reductions": 5
+              }
+            },
+            "10000-5000-2-28": {
+              "cpuNs": {
+                "before": 134454000.0,
+                "after": 72309500.0,
+                "paired": -62487000.0,
+                "reductions": 12
+              },
+              "elapsedNs": {
+                "before": 135290437.5,
+                "after": 72601708.5,
+                "paired": -63100875.0,
+                "reductions": 12
+              },
+              "peakResidentBytes": {
+                "before": 17264640.0,
+                "after": 15753216.0,
+                "paired": -1755136.0,
+                "reductions": 10
+              }
+            },
+            "20000-20000-7-28": {
+              "cpuNs": {
+                "before": 306582000.0,
+                "after": 194804000.0,
+                "paired": -109859500.0,
+                "reductions": 12
+              },
+              "elapsedNs": {
+                "before": 308731604.5,
+                "after": 195890937.5,
+                "paired": -109929812.5,
+                "reductions": 12
+              },
+              "peakResidentBytes": {
+                "before": 36481024.0,
+                "after": 33458176.0,
+                "paired": -2768896.0,
+                "reductions": 9
+              }
+            },
+            "65000-23-13-8": {
+              "cpuNs": {
+                "before": 483888000.0,
+                "after": 88619000.0,
+                "paired": -393048500.0,
+                "reductions": 12
+              },
+              "elapsedNs": {
+                "before": 486039854.0,
+                "after": 90274541.5,
+                "paired": -394548937.5,
+                "reductions": 12
+              },
+              "peakResidentBytes": {
+                "before": 27928576.0,
+                "after": 11681792.0,
+                "paired": -16246784.0,
+                "reductions": 12
+              }
+            },
+            "65000-23-13-0": {
+              "cpuNs": {
+                "before": 506913000.0,
+                "after": 94349500.0,
+                "paired": -415676000.0,
+                "reductions": 12
+              },
+              "elapsedNs": {
+                "before": 522620292.0,
+                "after": 95278312.5,
+                "paired": -422308249.5,
+                "reductions": 12
+              },
+              "peakResidentBytes": {
+                "before": 30558208.0,
+                "after": 12267520.0,
+                "paired": -18333696.0,
+                "reductions": 12
+              }
+            }
+          },
+          "parity209": {
+            "empty": {
+              "cpuNs": {
+                "before": 85877.5,
+                "after": 87499.5,
+                "paired": 1572.5,
+                "reductions": 2
+              },
+              "elapsedNs": {
+                "before": 85760.0,
+                "after": 87416.0,
+                "paired": 1295.5,
+                "reductions": 2
+              },
+              "peakResidentBytes": {
+                "before": 5113856.0,
+                "after": 5072896.0,
+                "paired": -34816.0,
+                "reductions": 12
+              }
+            },
+            "85-7-3-8": {
+              "cpuNs": {
+                "before": 279185.0,
+                "after": 273257.0,
+                "paired": -8214.0,
+                "reductions": 10
+              },
+              "elapsedNs": {
+                "before": 279050.5,
+                "after": 273138.5,
+                "paired": -7151.5,
+                "reductions": 10
+              },
+              "peakResidentBytes": {
+                "before": 5361664.0,
+                "after": 5298176.0,
+                "paired": -69632.0,
+                "reductions": 10
+              }
+            },
+            "5000-997-13-28": {
+              "cpuNs": {
+                "before": 17863666.5,
+                "after": 16832000.0,
+                "paired": -676166.5,
+                "reductions": 9
+              },
+              "elapsedNs": {
+                "before": 17922353.5,
+                "after": 16870999.5,
+                "paired": -778451.0,
+                "reductions": 8
+              },
+              "peakResidentBytes": {
+                "before": 10825728.0,
+                "after": 10567680.0,
+                "paired": -1267712.0,
+                "reductions": 9
+              }
+            },
+            "5000-997-13-256": {
+              "cpuNs": {
+                "before": 21446333.0,
+                "after": 19947833.0,
+                "paired": -1605666.5,
+                "reductions": 10
+              },
+              "elapsedNs": {
+                "before": 21577728.5,
+                "after": 20081548.5,
+                "paired": -1723632.0,
+                "reductions": 10
+              },
+              "peakResidentBytes": {
+                "before": 14862336.0,
+                "after": 12181504.0,
+                "paired": -2783232.0,
+                "reductions": 11
+              }
+            },
+            "5000-5000-4-28": {
+              "cpuNs": {
+                "before": 45695499.5,
+                "after": 41734999.5,
+                "paired": -4574500.0,
+                "reductions": 11
+              },
+              "elapsedNs": {
+                "before": 45957958.0,
+                "after": 42128201.0,
+                "paired": -4304118.0,
+                "reductions": 11
+              },
+              "peakResidentBytes": {
+                "before": 21149696.0,
+                "after": 16668672.0,
+                "paired": -2772992.0,
+                "reductions": 10
+              }
+            },
+            "5000-5000-4-8": {
+              "cpuNs": {
+                "before": 66746333.0,
+                "after": 53198000.0,
+                "paired": -13371833.0,
+                "reductions": 12
+              },
+              "elapsedNs": {
+                "before": 67201902.5,
+                "after": 53347944.0,
+                "paired": -13656527.5,
+                "reductions": 12
+              },
+              "peakResidentBytes": {
+                "before": 21291008.0,
+                "after": 18022400.0,
+                "paired": -2088960.0,
+                "reductions": 10
+              }
+            },
+            "10000-5000-2-28": {
+              "cpuNs": {
+                "before": 87460000.0,
+                "after": 72309500.0,
+                "paired": -15220500.0,
+                "reductions": 12
+              },
+              "elapsedNs": {
+                "before": 87837188.0,
+                "after": 72601708.5,
+                "paired": -15255708.5,
+                "reductions": 12
+              },
+              "peakResidentBytes": {
+                "before": 16986112.0,
+                "after": 15753216.0,
+                "paired": -1654784.0,
+                "reductions": 10
+              }
+            },
+            "20000-20000-7-28": {
+              "cpuNs": {
+                "before": 209420500.0,
+                "after": 194804000.0,
+                "paired": -13975000.0,
+                "reductions": 12
+              },
+              "elapsedNs": {
+                "before": 211790792.0,
+                "after": 195890937.5,
+                "paired": -14037937.5,
+                "reductions": 12
+              },
+              "peakResidentBytes": {
+                "before": 41039872.0,
+                "after": 33458176.0,
+                "paired": -7698432.0,
+                "reductions": 11
+              }
+            },
+            "65000-23-13-8": {
+              "cpuNs": {
+                "before": 89787500.0,
+                "after": 88619000.0,
+                "paired": -2727500.0,
+                "reductions": 9
+              },
+              "elapsedNs": {
+                "before": 89777250.5,
+                "after": 90274541.5,
+                "paired": -1741146.0,
+                "reductions": 6
+              },
+              "peakResidentBytes": {
+                "before": 11692032.0,
+                "after": 11681792.0,
+                "paired": -2048.0,
+                "reductions": 6
+              }
+            },
+            "65000-23-13-0": {
+              "cpuNs": {
+                "before": 94501500.0,
+                "after": 94349500.0,
+                "paired": -1684500.0,
+                "reductions": 8
+              },
+              "elapsedNs": {
+                "before": 94511688.0,
+                "after": 95278312.5,
+                "paired": -2102771.5,
+                "reductions": 8
+              },
+              "peakResidentBytes": {
+                "before": 12380160.0,
+                "after": 12267520.0,
+                "paired": -112640.0,
+                "reductions": 11
+              }
+            }
+          }
+        },
+        "allocationVariants": {
+          "firstModelSeparate": {
+            "improvedShapes": {
+              "cpuNs": 9,
+              "elapsedNs": 9,
+              "peakResidentBytes": 11
+            },
+            "pairedChanges": {
+              "empty": [
+                344.0,
+                341.0,
+                -6144.0
+              ],
+              "85-7-3-8": [
+                -450.0,
+                -49.0,
+                -55296.0
+              ],
+              "5000-997-13-28": [
+                -500.0,
+                -37798.0,
+                -34816.0
+              ],
+              "5000-997-13-256": [
+                -421167.0,
+                285764.0,
+                -600064.0
+              ],
+              "5000-5000-4-28": [
+                -1647000.0,
+                -1759833.5,
+                -2842624.0
+              ],
+              "5000-5000-4-8": [
+                -3638500.0,
+                -3640368.5,
+                -3270656.0
+              ],
+              "10000-5000-2-28": [
+                1657500.0,
+                1894354.0,
+                739328.0
+              ],
+              "10000-5000-3-28": [
+                30000.0,
+                -38895.5,
+                655360.0
+              ],
+              "20000-20000-7-28": [
+                -12153000.0,
+                -11249625.5,
+                -7919616.0
+              ],
+              "512-512-512-28": [
+                -135834.0,
+                -135916.5,
+                -229376.0
+              ],
+              "8192-512-512-28": [
+                -754666.5,
+                -530361.0,
+                -716800.0
+              ],
+              "65000-23-13-8": [
+                131000.0,
+                -201708.5,
+                -65536.0
+              ],
+              "65000-23-13-0": [
+                3334000.0,
+                2256958.0,
+                -49152.0
+              ],
+              "5000-7-13-28": [
+                -29833.0,
+                48034.0,
+                0.0
+              ]
+            }
+          },
+          "boxed": {
+            "improvedShapes": {
+              "cpuNs": 7,
+              "elapsedNs": 9,
+              "peakResidentBytes": 13
+            },
+            "pairedChanges": {
+              "empty": [
+                -661.0,
+                -826.5,
+                -16384.0
+              ],
+              "85-7-3-8": [
+                5950.0,
+                5725.0,
+                -53248.0
+              ],
+              "5000-997-13-28": [
+                644667.0,
+                609041.5,
+                -966656.0
+              ],
+              "5000-997-13-256": [
+                -377000.5,
+                -124993.0,
+                -1789952.0
+              ],
+              "5000-5000-4-28": [
+                573333.0,
+                1080167.0,
+                -1472512.0
+              ],
+              "5000-5000-4-8": [
+                413833.5,
+                -159423.0,
+                -2543616.0
+              ],
+              "10000-5000-2-28": [
+                -2284500.0,
+                -3565750.5,
+                -1271808.0
+              ],
+              "10000-5000-3-28": [
+                -111500.0,
+                -868938.0,
+                -1034240.0
+              ],
+              "20000-20000-7-28": [
+                -4300500.0,
+                -2540583.0,
+                -8665088.0
+              ],
+              "512-512-512-28": [
+                135000.0,
+                101979.0,
+                -229376.0
+              ],
+              "8192-512-512-28": [
+                -156833.5,
+                -82923.0,
+                -215040.0
+              ],
+              "65000-23-13-8": [
+                -216000.0,
+                -1244353.5,
+                -75776.0
+              ],
+              "65000-23-13-0": [
+                204000.0,
+                -1237958.0,
+                -79872.0
+              ],
+              "5000-7-13-28": [
+                58666.5,
+                28680.5,
+                28672.0
+              ]
+            }
+          }
+        },
+        "intermediate": {
+          "paired": {
+            "before->shared": [
+              -4.169,
+              -3.791,
+              -0.205
+            ],
+            "shared->both": [
+              -1.601,
+              -2.94,
+              -0.509
+            ],
+            "before->both": [
+              -5.931,
+              -5.176,
+              -0.685
+            ]
+          },
+          "joined-times": {
+            "before->shared": [
+              -6.722,
+              -7.529,
+              -0.061
+            ],
+            "shared->both": [
+              -0.961,
+              -2.447,
+              -0.214
+            ],
+            "before->both": [
+              -9.448,
+              -8.872,
+              -0.39
+            ]
+          }
+        },
+        "orderedSamplesSHA256": "6848e7fbe82fac2433dc0ae59ec6d6b4b73792e8b04fc5428d71f670883995fb"
+      }
+    },
+    "method": "Release-mode SQLiteDatabase.analyticsSnapshot on one Apple Silicon Mac. x86_64 is Rosetta. Synthetic SQLite files, America/Los_Angeles, thirtyDays. Each label gives events, requested session modulus, model modulus and model byte width. Zero width selects a mixture of provider names. Some fixtures include NULL, empty or rewritten model names. The 5,000 session 8-byte case and the 10,000 event case include metadata. Timings exclude application launch and rendering.",
+    "final": "Twelve trials per condition with all six orders twice. Each comparison shows baseline and final medians, median of per-trial differences (final minus baseline), and number of lower paired values. Before is v2.1.41 or the Parity 209 query. After includes shared reads, Swift name reuse and boxed pricing groups. RSS is whole driver process high water. The v2.1.41 comparison still has higher paired RSS in two arm64 and three Rosetta shapes. Some Rosetta medians are slower than Parity 209.",
+    "allocation": "Fourteen alternating pairs per shape against the shared query with long Swift names. Deltas list CPU ns, elapsed ns and peak RSS bytes. Separating the first model required extra space for a second model. The selected map stores a pointer instead of three pricing groups per slot. It trades one allocation per new model group for smaller tables. CPU and elapsed effects in isolation are mixed. The source differs from the measured build only in a two-line comment.",
+    "intermediate": "18 orders per condition. The triples are the median across nonempty conditions of paired percentage changes in CPU, elapsed and peak RSS. Before uses the hosted query, shared changes the Rust projection, both adds Swift reuse. The first set has 15 conditions with missing metadata, the second has nine with metadata. Rosetta stopped after 16 complete orders on a disk-full error. The same 36 logical snapshot digests and counts were required before resuming the two remaining orders. This does not establish byte-identical SQLite files.",
+    "boundary": "Each nonempty model has a distinct stable starting address across the synchronous visitors. Swift keys long names by address only for that query and keeps owned text. The median arm64 live heap increase with 997 sessions and 28-byte names fell from 1,205,888 to 873,792 bytes. A separate 40-pair arm64 recheck of caching alone added 1.57% CPU and 1.79% elapsed for the 65,000 event short-name case. The wider ABI experiment was excluded.",
+    "checks": "Per architecture the selected implementation passed 120 Rust tests with Clippy and formatting checks, 105 C driver cases and 69 boundary, interruption and calendar checks. Transition probes cap generated rows at 15,000. The 512-session transition probe therefore reaches at most 30 models per session. The 512-model limit is exercised separately. The one- and seven-session shapes reach 512. Each architecture matched 300 published persisted snapshots or errors plus 56 snapshots in the timing driver. The new probe rejected the previous duplicate lookup count and 42 individually mutated output fields. Both hit and miss went from fourteen to seven metadata executions in the seven-session controls."
+  },
+  "scheduling": {
+    "intelCacheLogExtract": [
+      {
+        "job": 151016643554,
+        "hit": "intel-usage-cargo-v1-45a651b2fd350fd5862230dd5b510a696c09de6bcb88c1e1de6826035b85fbfe",
+        "restored": "intel-usage-cargo-v1-45a651b2fd350fd5862230dd5b510a696c09de6bcb88c1e1de6826035b85fbfe"
+      },
+      {
+        "job": 151035222705,
+        "hit": "intel-usage-cargo-v1-45a651b2fd350fd5862230dd5b510a696c09de6bcb88c1e1de6826035b85fbfe",
+        "restored": "intel-usage-cargo-v1-45a651b2fd350fd5862230dd5b510a696c09de6bcb88c1e1de6826035b85fbfe"
+      }
+    ],
+    "quickJS": {
+      "ordered": {
+        "inputOrder": [
+          "source",
+          "proposal"
+        ],
+        "commandsSHA256": "edddc634b472467edd919b6f9954d3a2e9f74d44e5f22797368d265a290b9709",
+        "sides": {
+          "source": {
+            "sourceHash": "6039871ae16f9c83c911274622a32175d81dc2083c25ede80b60b1a1cd5fa3f6",
+            "arch": "arm64",
+            "interpreter": "3.15.2 (main, Oct 25 2026, 16:57:51) [Clang 21.0.0 (clang-2100.3.34.2)]",
+            "passed": 13,
+            "peak": 1,
+            "elapsed": 135.60311083399938,
+            "cpuChildren": 102.2069,
+            "peakChildRSS": 577142784,
+            "compilerWindow": 115.84074254200095
+          },
+          "proposal": {
+            "sourceHash": "4c95010c201f0bbefc685f4d1cc497746398b9ab1f3ee3990581c057c74ba956",
+            "arch": "arm64",
+            "interpreter": "3.15.2 (main, Oct 25 2026, 16:57:51) [Clang 21.0.0 (clang-2100.3.34.2)]",
+            "passed": 13,
+            "peak": 2,
+            "elapsed": 51.09389416599879,
+            "cpuChildren": 78.26796699999998,
+            "peakChildRSS": 626835456,
+            "compilerWindow": 32.22959324999829
+          }
+        }
+      },
+      "reverse": {
+        "inputOrder": [
+          "proposal",
+          "source"
+        ],
+        "commandsSHA256": "edddc634b472467edd919b6f9954d3a2e9f74d44e5f22797368d265a290b9709",
+        "sides": {
+          "proposal": {
+            "sourceHash": "4c95010c201f0bbefc685f4d1cc497746398b9ab1f3ee3990581c057c74ba956",
+            "arch": "arm64",
+            "interpreter": "3.15.2 (main, Oct 25 2026, 16:57:51) [Clang 21.0.0 (clang-2100.3.34.2)]",
+            "passed": 13,
+            "peak": 2,
+            "elapsed": 51.0118730840004,
+            "cpuChildren": 78.419932,
+            "peakChildRSS": 627638272,
+            "compilerWindow": 32.5601204170016
+          },
+          "source": {
+            "sourceHash": "6039871ae16f9c83c911274622a32175d81dc2083c25ede80b60b1a1cd5fa3f6",
+            "arch": "arm64",
+            "interpreter": "3.15.2 (main, Oct 25 2026, 16:57:51) [Clang 21.0.0 (clang-2100.3.34.2)]",
+            "passed": 13,
+            "peak": 1,
+            "elapsed": 83.33132050000131,
+            "cpuChildren": 78.602286,
+            "peakChildRSS": 627638272,
+            "compilerWindow": 64.01582079199943
+          }
+        }
+      }
+    },
+    "imports": {
+      "arm64": {
+        "source": {
+          "cpu": [
+            35.652136999999996,
+            25.566137999999995
+          ],
+          "wall": [
+            66.8224341669993,
+            35.71738495799946
+          ]
+        },
+        "proposal": {
+          "cpu": [
+            33.346050000000005,
+            30.16588
+          ],
+          "wall": [
+            36.92500345799999,
+            31.170457416999852
+          ]
+        },
+        "checked": {
+          "cpu": [
+            24.362350999999997
+          ],
+          "wall": [
+            23.618641874996683
+          ]
+        }
+      },
+      "x86_64": {
+        "source": {
+          "cpu": [
+            30.589183000000016,
+            29.380461999999984
+          ],
+          "wall": [
+            43.43913941700157,
+            40.27332154100077
+          ]
+        },
+        "proposal": {
+          "cpu": [
+            29.87786799999999,
+            28.662585000000007
+          ],
+          "wall": [
+            27.50921224999911,
+            26.43063945800168
+          ]
+        },
+        "checked": {
+          "cpu": [
+            29.866637000000008
+          ],
+          "wall": [
+            26.964264540998556
+          ]
+        }
+      },
+      "sha256": {
+        "proposal": "3e6d2812f2ff6dd2cdcfbd21ef5ebe1c1e50e1217a9f7c3a983071be451f49a0",
+        "source": "242fbc8eb2af2e1ee5897ed76bf39ff43165789252c3bc3dcbc1ecf376006360",
+        "checked/proposal": "3e6d2812f2ff6dd2cdcfbd21ef5ebe1c1e50e1217a9f7c3a983071be451f49a0"
+      },
+      "limits": "Uses real Swift arch builds of v2.1.41, 0f4ddd89, 4c9de700 with pinned Rust archive and synthetic fixtures. Each pair uses mutable temp files in a separate directory. For Rosetta uname -m is replaced by x86_64. ABBA uses v1 with the same commands and job groups, updated EXIT handling tested separately. Shared Mac background load varies. First pre-ABBA attempt returned 1 and no log during low free disk. Cause not recovered.",
+      "finalWorkflowSHA256": "ac84821da0dcb96273881d561c3b7fd83fac867839364c6d7f2054f380d7cad2",
+      "timedRevision": "The proposal hashes in sha256 identify the successful runs before stage-specific diagnostics. The final workflow has the separate finalWorkflowSHA256 digest and was checked with injected failures and signals."
+    },
+    "privateWAL": {
+      "arm64": {
+        "before": 34.8885,
+        "after": 24.8734,
+        "paired": -10.0151,
+        "reductions": 2,
+        "outputs": {
+          "notch-family-totals": "54 family queries, 5101 rows on arm64: 4ce97c2a0e54330bdc513c38dc4f280356e312adadecfabaa60150a81294eac3\n",
+          "sqlite-history-maintenance": "arm64: 67 complete maintenance/error/rollback/reopen comparisons across ['release', 'rust']\n"
+        }
+      },
+      "x86_64": {
+        "before": 47.0378,
+        "after": 35.9171,
+        "paired": -11.1207,
+        "reductions": 2,
+        "outputs": {
+          "notch-family-totals": "54 family queries, 5101 rows on x86_64: 4ce97c2a0e54330bdc513c38dc4f280356e312adadecfabaa60150a81294eac3\n",
+          "sqlite-history-maintenance": "x86_64: 67 complete maintenance/error/rollback/reopen comparisons across ['release', 'rust']\n"
+        }
+      }
+    },
+    "hostedStepSeconds": {
+      "208": {
+        "apple-tests": 142,
+        "macos (macos-26-intel, storage)": 426,
+        "macos (macos-26, storage)": 414
+      },
+      "209": {
+        "apple-tests": 91,
+        "macos (macos-26-intel, storage)": 703,
+        "macos (macos-26, storage)": 375
+      }
+    },
+    "scope": "The QuickJS comparison covers two orders, 28 identical commands and four 13-test runs on Apple Silicon. x86 assembly was checked without native execution. Child high water does not measure simultaneous memory. The ordinary step fell from 142 to 91 seconds. Parity 209 Mac storage took longer on Intel despite the same dependency cache key. Shared runners, changing inputs and twelve additional snapshots prevent attributing that difference to scheduling alone.",
+    "pending": "Parity 209 predates the following changes. Two simultaneous import checks retained all 296 stream passes and 44 transaction checks. The final stage-specific diagnostics were exercised with 36 paired outcomes plus SIGINT and SIGTERM. The WAL comparisons use two existing worker slots and identical private fixture outputs. Timing covers the two added drivers only. The scheduler retained all 27 commands with five serial first-group controls and both serial pressure tests. Three Python versions covered 28 failure combinations each and synthetic interruption and child exit were checked separately. When multiple drivers fail, the first propagated exception can change with submission order. All others still print. Actual hosted cancellation and cleanup remain untested. An extra held menu capture keeps the original first frame and both orders mandatory. Three Python versions covered 72 synthetic sequences each."
+  },
+  "decision": "Development branch only. Native probes and independent reviews are supplemental. The formal gate rejected the workflow edit because its inputs are frozen. The remaining harness checks are inconclusive. Verification, native desktop failures, energy and installed system behavior remain open. No merge or release approval."
+}
