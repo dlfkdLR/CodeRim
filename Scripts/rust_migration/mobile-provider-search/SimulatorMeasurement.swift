@@ -71,27 +71,27 @@ final class ProviderSearchMeasurement: XCTestCase {
       }
       XCTAssertTrue(clear.exists)
       clear.tap()
-      XCTAssertTrue(restoredAfterClear(app.buttons["show-provider-codex"]),
+      XCTAssertTrue(appears(app.buttons["show-provider-codex"], within: 3),
                     "Tapping Clear did not restore the unfiltered Codex row. See the XCTest accessibility hierarchy.")
     }
     let missingQuery = "no-such-provider"
     field.typeText(missingQuery)
     let emptyHeading = app.staticTexts["No Results for “\(missingQuery)”"]
-    XCTAssertTrue(emptyHeading.waitForExistence(timeout: 3))
+    XCTAssertTrue(appears(emptyHeading, within: 3))
     XCTAssertEqual(app.searchFields["Find a service"].value as? String, missingQuery)
     let providerRows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "show-provider-"))
     XCTAssertFalse(providerRows.firstMatch.exists)
     capture("settled-no-provider")
   }
 
-  @MainActor private func restoredAfterClear(_ row: XCUIElement) -> Bool {
-    // The Clear tap already waits for the app to idle. Check the row now,
-    // charging the live query and any subsequent wait to the same deadline.
+  // Outside the timed search, query immediately and charge both the query
+  // and any remaining XCTest wait to the same deadline.
+  @MainActor private func appears(_ element: XCUIElement, within timeout: TimeInterval) -> Bool {
     let clock = ProcessInfo.processInfo
-    let deadline = clock.systemUptime + 3
-    if !row.exists {
+    let deadline = clock.systemUptime + timeout
+    if !element.exists {
       let remaining = deadline - clock.systemUptime
-      guard remaining > 0, row.waitForExistence(timeout: remaining) else { return false }
+      guard remaining > 0, element.waitForExistence(timeout: remaining) else { return false }
     }
     return clock.systemUptime <= deadline
   }
@@ -125,13 +125,13 @@ final class ProviderSearchMeasurement: XCTestCase {
     }
     attachState("before-provider-selection")
     claude.tap()
-    guard showing.waitForExistence(timeout: 5) else {
+    guard appears(showing, within: 5) else {
       attachState("provider-selection-did-not-dismiss")
       XCTFail("The picker did not return to Settings after one tap on Claude")
       return
     }
     showing.tap()
-    XCTAssertTrue(claude.waitForExistence(timeout: 5))
+    XCTAssertTrue(appears(claude, within: 5))
     XCTAssertTrue(claude.isSelected)
     XCTAssertFalse(codex.isSelected)
     let attachment = XCTAttachment(string: claude.debugDescription + "\n" + codex.debugDescription)
@@ -141,7 +141,7 @@ final class ProviderSearchMeasurement: XCTestCase {
   }
 
   @MainActor private func initialSelectionProblem(codex: XCUIElement, claude: XCUIElement) -> String? {
-    guard codex.waitForExistence(timeout: 5) else { return "Missing Codex row" }
+    guard appears(codex, within: 5) else { return "Missing Codex row" }
     let label = codex.label
     guard label == "Codex" else { return "Expected Codex, found \(label)" }
     guard codex.isEnabled else { return "Codex is disabled" }
