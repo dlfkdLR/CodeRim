@@ -1,9 +1,55 @@
+import CSQLite
 import CodeRimUsageCore
 import Foundation
 import XCTest
 @testable import CodeRim
 
 final class AnalyticsConsistencyTests: XCTestCase {
+    func testProjectMembershipFiltersStillReportLateReadErrors() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("usage.sqlite")
+        let database = try SQLiteDatabase(url: url)
+        let instant = Date(timeIntervalSince1970: 1_800_000_000)
+        let first = String(repeating: "a", count: 64)
+        let other = String(repeating: "b", count: 64)
+        var writer: OpaquePointer?
+        defer { sqlite3_close(writer) }
+        XCTAssertEqual(sqlite3_open(url.path, &writer), SQLITE_OK)
+        let connection = try XCTUnwrap(writer)
+        // Use a view in this private store so the last row can fail at step time.
+        let fixture = """
+            ALTER TABLE usage_events RENAME TO saved_events;
+            CREATE TABLE inputs(project_path TEXT, session TEXT, fail INTEGER);
+            INSERT INTO inputs VALUES ('\(first)', 'one', 0), ('\(first)', 'one', 0),
+                                      ('\(other)', 'two', 0);
+            CREATE VIEW usage_events AS
+                SELECT project_path, 1800000000 AS occurred_at,
+                       CASE WHEN fail THEN json_extract('broken', '$') ELSE session END AS session_id
+                FROM inputs;
+            """
+        XCTAssertEqual(sqlite3_exec(connection, fixture, nil, nil, nil), SQLITE_OK)
+        let all = try await database.projectSessionIDs(from: instant, through: instant)
+        let selected = try await database.projectSessionIDs(from: instant, through: instant, matching: [first])
+        let empty = try await database.projectSessionIDs(from: instant, through: instant, matching: [])
+        XCTAssertEqual(all, [first: ["one"], other: ["two"]])
+        XCTAssertEqual(selected, [first: ["one"]])
+        XCTAssertTrue(empty.isEmpty)
+
+        XCTAssertEqual(sqlite3_exec(connection, "UPDATE inputs SET fail = 1 WHERE session = 'two'", nil, nil, nil), SQLITE_OK)
+        for filter: Set<String>? in [nil, [first], []] {
+            do {
+                _ = try await database.projectSessionIDs(from: instant, through: instant, matching: filter)
+                XCTFail("A project filter hid a SQLite read error")
+            } catch SQLiteDatabaseError.step {
+                // Even a filter that returns no projects must finish the read.
+            }
+        }
+        XCTAssertEqual(sqlite3_exec(connection, "UPDATE inputs SET fail = 0", nil, nil, nil), SQLITE_OK)
+        let recovered = try await database.projectSessionIDs(from: instant, through: instant)
+        XCTAssertEqual(recovered, all)
+    }
+
     func testAstraAndSolCostsAgreeAcrossTotalsAndChartBuckets() async throws {
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent(UUID().uuidString, isDirectory: true)
