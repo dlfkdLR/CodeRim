@@ -115,13 +115,45 @@ pub unsafe extern "C" fn cr_rank_settings_sessions(
             names.cmp(&0).then_with(|| a.cmp(b))
         })
     };
-    let mut rows: Vec<u32> = (0..count).collect();
-    if keep < rows.len() {
-        rows.select_nth_unstable_by(keep, order);
-    }
-    rows[..keep].sort_unstable_by(order);
+    // The compact table needs at most five indices. Scan short blocks from
+    // back to front, but each block forwards. This limits repeated shifts
+    // and calls into Swift on ordered or rotated runs of equal totals.
+    const BLOCK: usize = 32;
+    let mut compact = [0_u32, 1, 2, 3, 4];
+    let mut all;
+    let ranked = if keep <= compact.len() {
+        let best = &mut compact;
+        best[..keep].sort_unstable_by(order);
+        for (block, scores) in totals[keep..].chunks(BLOCK).enumerate().rev() {
+            for (offset, &total) in scores.iter().enumerate() {
+                let i = (keep + block * BLOCK + offset) as u32;
+                let last = best[keep - 1];
+                if total < totals[last as usize] || !order(&i, &last).is_lt() {
+                    continue;
+                }
+                let slot = best[..keep - 1]
+                    .iter()
+                    .position(|other| order(&i, other).is_lt())
+                    .unwrap_or(keep - 1);
+                // Shift the fixed scratch array, even for a shorter prefix.
+                // Only the first keep entries participate in comparisons.
+                for j in (slot..best.len() - 1).rev() {
+                    best[j + 1] = best[j];
+                }
+                best[slot] = i;
+            }
+        }
+        &mut best[..keep]
+    } else {
+        all = (0..count).collect::<Vec<_>>();
+        if keep < all.len() {
+            all.select_nth_unstable_by(keep, order);
+        }
+        all[..keep].sort_unstable_by(order);
+        &mut all[..keep]
+    };
     // SAFETY: the host owns room for exactly this prefix.
-    unsafe { std::ptr::copy_nonoverlapping(rows.as_ptr(), indices, keep) };
+    unsafe { std::ptr::copy_nonoverlapping(ranked.as_ptr(), indices, keep) };
 }
 
 #[cfg(test)]
@@ -156,6 +188,48 @@ mod tests {
         assert_eq!(project(&[row(3, 8)], 1).values, [0, 8, 3, 0, 0, 0]);
         assert_eq!(project(&[row(i64::MIN, 1)], 1).valid, 0);
         assert_eq!(project(&[row(i64::MIN, 1)], 0).values[0], i64::MIN);
+    }
+
+    #[test]
+    fn compact_and_expanded_rankings_match_a_full_stable_sort() {
+        unsafe extern "C" fn compare(ctx: *const std::ffi::c_void, left: u32, right: u32) -> i32 {
+            // SAFETY: each test call borrows the names array for its entire duration.
+            let names = unsafe { &*ctx.cast::<[u8; 128]>() };
+            i32::from(names[left as usize]) - i32::from(names[right as usize])
+        }
+        let names: [u8; 128] = std::array::from_fn(|i| ((i * 13) % 7) as u8);
+        let mixed = [i64::MIN, -1, 0, 0, i64::MAX, 2, 2, 2];
+        for totals in [
+            [0; 128],
+            std::array::from_fn(|i| i as i64),
+            std::array::from_fn(|i| -(i as i64)),
+            std::array::from_fn(|i| mixed[i % mixed.len()]),
+        ] {
+            for count in [
+                0, 1, 2, 3, 4, 5, 6, 7, 17, 31, 32, 33, 36, 37, 38, 69, 70, 100, 128,
+            ] {
+                let mut expected: Vec<u32> = (0..count).collect();
+                expected
+                    .sort_by_key(|&i| (std::cmp::Reverse(totals[i as usize]), names[i as usize]));
+                for limit in [0, 1, 2, 3, 4, 5, 6, 100, u32::MAX] {
+                    let mut output = [u32::MAX; 129];
+                    // SAFETY: count is bounded by both inputs and output has an extra sentinel.
+                    unsafe {
+                        cr_rank_settings_sessions(
+                            totals.as_ptr(),
+                            count,
+                            output.as_mut_ptr(),
+                            limit,
+                            (&raw const names).cast(),
+                            Some(compare),
+                        );
+                    }
+                    let n = count.min(limit) as usize;
+                    assert_eq!(output[..n], expected[..n]);
+                    assert!(output[n..].iter().all(|&i| i == u32::MAX));
+                }
+            }
+        }
     }
 
     #[test]
