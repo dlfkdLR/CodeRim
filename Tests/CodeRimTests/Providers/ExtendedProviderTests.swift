@@ -35,6 +35,25 @@ final class ExtendedProviderTests: XCTestCase {
         XCTAssertEqual(ExtendedProviderCatalog.makeProviders().count, 59)
     }
 
+    func testCatalogLookupAndAdditionsPreserveRegistryOrderAndArchiveKeys() {
+        let catalog = ExtendedProviderCatalog.self
+        let descriptors = ProviderDescriptorRegistry.all
+        let expected = descriptors.filter { !catalog.nativeIDs.contains(catalog.localID($0.id)) }
+        XCTAssertEqual(catalog.additions.map(\.id), expected.map(\.id))
+        XCTAssertEqual(catalog.makeProviders().map(\.id), expected.map { catalog.localID($0.id) })
+        for item in descriptors {
+            let id = catalog.localID(item.id)
+            XCTAssertEqual(catalog.descriptor(for: id)?.id, item.id, id)
+            XCTAssertEqual(catalog.isExtended(id), !catalog.nativeIDs.contains(id), id)
+            XCTAssertEqual(catalog.guide(for: id)?.document, ExtendedProviderGuides.all[item.id.rawValue]?.document, id)
+        }
+        for id in ["", "ollama-local", "zai", "antigravity", "opencodego", "Gemini", "gemini\0"] {
+            XCTAssertNil(catalog.descriptor(for: id), id)
+            XCTAssertNil(catalog.guide(for: id), id)
+            XCTAssertFalse(catalog.isExtended(id), id)
+        }
+    }
+
     func testEveryAddedProviderHasDocumentationSourceSettingsAndRuntimeAdapter() throws {
         for descriptor in ExtendedProviderCatalog.additions {
             let id = ExtendedProviderCatalog.localID(descriptor.id)

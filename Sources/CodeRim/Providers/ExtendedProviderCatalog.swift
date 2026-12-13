@@ -26,19 +26,30 @@ enum ExtendedProviderCatalog {
         if CodexBarCoreResourceSmoke.isRequested() { exit(CodexBarCoreResourceSmoke.run()) }
         return ProviderDescriptorRegistry.all
     }()
-    static let additions = all.filter { !nativeIDs.contains(localID($0.id)) }
+
+    // Share the snapshot with the provider and settings lists.
+    private static let additionalIndices = all.indices.filter { !nativeIDs.contains(localID(all[$0].id)) }
+    static var additions: some RandomAccessCollection<ProviderDescriptor> {
+        additionalIndices.lazy.map { all[$0] }
+    }
+
+    // Index the pinned snapshot by CodeRim's archive keys, preserving the first match.
+    private static let indexByLocalID = Dictionary(
+        all.indices.lazy.map { (localID(all[$0].id), $0) },
+        uniquingKeysWith: { first, _ in first }
+    )
 
     static func descriptor(for localID: String) -> ProviderDescriptor? {
-        all.first { self.localID($0.id) == localID }
+        indexByLocalID[localID].map { all[$0] }
     }
 
     static func isExtended(_ localID: String) -> Bool {
-        !nativeIDs.contains(localID) && descriptor(for: localID) != nil
+        !nativeIDs.contains(localID) && indexByLocalID[localID] != nil
     }
 
     static func guide(for localID: String) -> ExtendedProviderGuide? {
-        guard let descriptor = descriptor(for: localID) else { return nil }
-        return ExtendedProviderGuides.all[descriptor.id.rawValue]
+        guard let index = indexByLocalID[localID] else { return nil }
+        return ExtendedProviderGuides.all[all[index].id.rawValue]
     }
 
     @MainActor static func makeProviders() -> [any NotchProvider] {
