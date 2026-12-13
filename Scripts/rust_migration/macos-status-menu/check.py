@@ -67,7 +67,10 @@ def popup_window(windows):
         raise ValueError("Missing probe window list")
     candidates = [w for w in windows if w["layer"] > 0 and w["bounds"]["Height"] >= 100]
     if len(candidates) != 1 or type(candidates[0].get("id")) is not int or candidates[0]["id"] <= 0:
-        raise ValueError("Expected one owned menu window with a valid window ID")
+        raise ValueError(
+            "Expected one owned menu window with a valid window ID "
+            f"(listed={len(windows)}, eligible={len(candidates)})"
+        )
     return candidates[0]
 
 
@@ -342,7 +345,8 @@ def main():
                 failures.append("The two captured popups exposed different menu rows")
             decoder = args.output / "rgba"
             built = None
-            if buttons_ready or fixed_ready:
+            held_ready = any(button is not None and "heldError" not in button for button in buttons.values())
+            if buttons_ready or fixed_ready or held_ready:
                 built = attempt("build RGBA decoder", subprocess.run,
                                 ["xcrun", "swiftc", HERE / "rgba.swift", "-o", decoder], check=True)
             if built is not None and buttons_ready:
@@ -352,21 +356,28 @@ def main():
                     observations["statusButtonVisual"] = clicks
                     if clicks["differentPixels"]:
                         failures.append("The status button menu pixels differ")
-                    for side, button in buttons.items():
+            # Each held frame belongs to a single click. Keep this check even
+            # if the other application could not open or record its menu.
+            if built is not None:
+                for side, button in buttons.items():
+                    if button is None:
+                        continue
+                    visual = observations.get("statusButtonVisual")
+                    if "heldError" not in button:
+                        path = button_paths[side]
+                        held = attempt(f"{side} held status button pixels", compare_rasters,
+                                       decoder, [path, held_path(path)])
+                        if held is not None:
+                            button["heldAgainstFirst"] = held
+                            if held["differentPixels"]:
+                                failures.append(f"{side} status button menu changed while open")
+                            if visual is None:
+                                visual = held
+                    if visual is not None:
                         bounds = popup_window(button["windows"])["bounds"]
-                        if not any([round(bounds[k] * screen["scale"]) for k in ("Width", "Height")] == clicks["size"]
+                        if not any([round(bounds[k] * screen["scale"]) for k in ("Width", "Height")] == visual["size"]
                                    for screen in button["screens"]):
                             failures.append(f"{side} status button capture does not cover the menu window")
-                for side, button in buttons.items():
-                    if "heldError" in button:
-                        continue
-                    path = button_paths[side]
-                    held = attempt(f"{side} held status button pixels", compare_rasters,
-                                   decoder, [path, held_path(path)])
-                    if held is not None:
-                        button["heldAgainstFirst"] = held
-                        if held["differentPixels"]:
-                            failures.append(f"{side} status button menu changed while open")
             if built is not None and fixed_ready:
                 visual = attempt("compare popup images", compare_rasters, decoder, paths)
                 if visual is not None:
