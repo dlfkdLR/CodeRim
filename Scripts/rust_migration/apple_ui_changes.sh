@@ -24,6 +24,9 @@ if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
             Sources/CodeRim/App/UsageDisplayPolicy.swift|Sources/CodeRim/Utilities/TokenFormatter.swift|\
             Sources/CodeRim/Profile/AccountHistoryFooter.swift|Sources/CodeRim/Profile/ProfileUsageModels.swift|Sources/CodeRim/Profile/ProfileUsageStore.swift|\
             Sources/CodeRimUsageCore/UsageSnapshot.swift|Sources/CodeRimUsageCore/TokenUsage.swift|\
+            Sources/CodeRim/Domain/AnalyticsModels.swift|Rust/bridge/src/analytics_calendar.rs|\
+            Rust/bridge/src/analytics_chart.rs|Rust/bridge/src/analytics_search.rs|\
+            Rust/bridge/include/coderim_analytics_calendar.h|Rust/bridge/include/coderim_analytics_chart.h|\
             Rust/bridge/*/*settings_navigation*|Scripts/rust_migration/prepare_macos_comparison.sh|Scripts/rust_migration/settings-window/*|Scripts/rust_migration/ui_comparison/*|Scripts/rust_migration/benchmark_gui_idle.py|Scripts/rust_migration/check_macos_data_rollback.py)
                 settings=true ;;
             # Both journeys restore a fixture account, apply snapshots and render shared Live Activity views.

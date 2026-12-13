@@ -43,7 +43,7 @@ class AppleChangesTests(unittest.TestCase):
         self.assertEqual(result.stdout, ''.join(f'{key}={str(selected).lower()}\n'
             for key, selected in zip(['macos', 'ios', 'release'], values)))
 
-    def expect_provider_ui(self, shared=False):
+    def expect_settings_ui(self, shared=False):
         selector = SCRIPT.with_name('rust_migration') / 'apple_ui_changes.sh'
         output = subprocess.check_output(['bash', str(selector), self.base], cwd=self.root,
                                          env=self.env, text=True, timeout=10)
@@ -66,8 +66,19 @@ class AppleChangesTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.write(path)
                 self.commit()
-                self.expect_provider_ui()
+                self.expect_settings_ui()
                 self.base = self.git('rev-parse', 'HEAD').strip()
+
+    def test_analytics_inputs_select_packaged_settings_independently(self):
+        for path in ('Sources/CodeRim/Domain/AnalyticsModels.swift',
+                     'Rust/bridge/src/analytics_calendar.rs', 'Rust/bridge/src/analytics_chart.rs',
+                     'Rust/bridge/src/analytics_search.rs', 'Rust/bridge/include/coderim_analytics_calendar.h',
+                     'Rust/bridge/include/coderim_analytics_chart.h'):
+            with self.subTest(path=path):
+                self.base = self.git('rev-parse', 'HEAD').strip()
+                self.write(path)
+                self.commit()
+                self.expect_settings_ui()
 
     def test_shared_glyphs_keep_both_iphone_journeys_and_select_settings(self):
         for path in ('Rust/bridge/src/glyph_points.rs', 'Rust/bridge/src/glyph_artwork_common.bin',
@@ -75,7 +86,7 @@ class AppleChangesTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.write(path)
                 self.commit()
-                self.expect_provider_ui(shared=True)
+                self.expect_settings_ui(shared=True)
                 self.base = self.git('rev-parse', 'HEAD').strip()
 
     def test_windows_cli_implementation_and_selector_tests_skip_apple_jobs(self):
