@@ -161,7 +161,7 @@ def compare_storage(work, archive, parallel=False):
                         "--archive", archive], env=environment, check=True)
 
     # These drivers compare deterministic output in private directories. Their
-    # optional timing modes are disabled here. Lock, watcher and deadline checks
+    # optional timing modes are disabled here. Migration races, watcher and deadline checks
     # run after the workers finish.
     independent = (
         # Start the three-version snapshot comparison alongside the legacy schema
@@ -174,6 +174,10 @@ def compare_storage(work, archive, parallel=False):
         # drivers share only immutable compiled modules. Discovery reads
         # private APFS fixtures before the separate FSEvents comparison.
         "sqlite-session-counter", "sqlite-event-import", "source-discovery",
+        # The maintenance reader and the family snapshot writer operate
+        # on separate private WAL files. Neither uses a timing threshold
+        # to coordinate database changes.
+        "sqlite-history-maintenance", "notch-family-totals",
     ) if parallel else ()
     run_fixtures(suites, compare, independent)
 
