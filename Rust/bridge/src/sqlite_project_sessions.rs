@@ -32,18 +32,21 @@ pub unsafe extern "C" fn cr_read_matching_project_sessions(
     {
         return -1;
     }
-    let wanted: HashSet<&[u8]> = packed
-        .as_chunks::<KEY_SIZE>()
-        .0
-        .iter()
-        .map(|key| key.as_slice())
-        .collect();
+    // With one requested project the packed bytes already are the lookup key.
+    let wanted = (count > 1).then(|| {
+        packed
+            .as_chunks::<KEY_SIZE>()
+            .0
+            .iter()
+            .map(|key| key.as_slice())
+            .collect::<HashSet<_>>()
+    });
     loop {
         let rc = unsafe { sqlite3_step(stmt) };
         if rc != SQLITE_ROW {
             return rc;
         }
-        if wanted.is_empty() {
+        if count == 0 {
             continue;
         }
         let project = unsafe { sqlite3_column_text(stmt, 0) };
@@ -54,7 +57,10 @@ pub unsafe extern "C" fn cr_read_matching_project_sessions(
         let id = unsafe { slice::from_raw_parts(project, length) };
         // Restored values may contain a different Unicode spelling. Swift owns
         // canonical equivalence and repairs malformed UTF-8 for those rows.
-        let check_spelling = !wanted.contains(id);
+        let check_spelling = match &wanted {
+            Some(keys) => !keys.contains(id),
+            None => id != packed,
+        };
         if check_spelling && id.is_ascii() {
             continue;
         }

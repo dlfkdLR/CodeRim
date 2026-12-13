@@ -1066,17 +1066,24 @@ actor SQLiteDatabase {
 
         struct Matches {
             let requested: Set<String>
+            let onlyProject: String?
             var sessions: [String: Set<String>] = [:]
         }
-        var matches = Matches(requested: requested)
+        var matches = Matches(requested: requested, onlyProject: requested.count == 1 ? requested.first : nil)
         let status = withUnsafeMutablePointer(to: &matches) { output in
             keys.withUnsafeBufferPointer { packed in
                 cr_read_matching_project_sessions(UnsafeMutableRawPointer(statement), packed.baseAddress,
                                                   requested.count, output) { context, projectBytes, projectLength, sessionBytes, sessionLength, checkSpelling in
                     guard let context, let projectBytes, let sessionBytes else { return }
                     let output = context.assumingMemoryBound(to: Matches.self)
-                    let project = String(decoding: UnsafeBufferPointer(start: projectBytes, count: projectLength), as: UTF8.self)
-                    if checkSpelling && !output.pointee.requested.contains(project) { return }
+                    let project: String
+                    if !checkSpelling, let exact = output.pointee.onlyProject {
+                        // Rust confirmed this exact digest. Reuse its storage for every session.
+                        project = exact
+                    } else {
+                        project = String(decoding: UnsafeBufferPointer(start: projectBytes, count: projectLength), as: UTF8.self)
+                        if checkSpelling && !output.pointee.requested.contains(project) { return }
+                    }
                     let session = String(decoding: UnsafeBufferPointer(start: sessionBytes, count: sessionLength), as: UTF8.self)
                     output.pointee.sessions[project, default: []].insert(session)
                 }
