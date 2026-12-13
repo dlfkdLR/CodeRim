@@ -8,8 +8,8 @@ fi
 output=$1
 product=${2:-CodeRimCLI}
 case "$product" in
-    CodeRimCLI) profile=release ;;
-    CodeRimClaudeBridge) profile=status-line ;;
+    CodeRimCLI) profile=release; feature=macos-companion ;;
+    CodeRimClaudeBridge) profile=status-line; feature=macos-status-line ;;
     *) exit 64 ;;
 esac
 mkdir -p "$(dirname "$output")"
@@ -17,7 +17,7 @@ crate_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 target_dir=${CARGO_TARGET_DIR:-"$crate_dir/../target"}
 export MACOSX_DEPLOYMENT_TARGET=${MACOSX_DEPLOYMENT_TARGET:-14.0}
 cargo build --locked --profile "$profile" --manifest-path "$crate_dir/Cargo.toml" \
-    --features macos-companion --bin "$product" --target-dir "$target_dir" \
+    --features "$feature" --bin "$product" --target-dir "$target_dir" \
     --target aarch64-apple-darwin --target x86_64-apple-darwin
 temporary=$(mktemp "$output.XXXXXX")
 trap 'rm -f "$temporary"' EXIT
