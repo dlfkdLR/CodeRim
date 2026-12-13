@@ -210,10 +210,15 @@ def record_selection_timeout(proc, output, title, error):
     first_timeout = not log.exists()
     with log.open("a", encoding="utf-8") as stream:
         print(title, trace, sep="\n", file=stream)
-    if first_timeout and proc.poll() is None:
-        # The parent still owns this unreaped child. Capture only the disposable app.
+    if first_timeout:
+        sample_app(proc, output / "selection-timeout.sample.txt")
+
+
+def sample_app(proc, path):
+    # The parent still owns this unreaped child. Capture only the disposable app.
+    if proc.poll() is None:
         subprocess.run(
-            ["/usr/bin/sample", str(proc.pid), "1", "10", "-file", output / "selection-timeout.sample.txt"],
+            ["/usr/bin/sample", str(proc.pid), "1", "10", "-file", path],
             check=True, timeout=8, stdout=subprocess.DEVNULL,
         )
 
@@ -239,7 +244,10 @@ def capture(observer, app, work, output, appearance, anchor=None):
         ["-AppleInterfaceStyle", appearance, "-AppleLanguages", "(en)"],
     ) as (proc, _, _):
 
+        sampled_error = False
+
         def observe(*args, timeout=30):
+            nonlocal sampled_error
             if proc.poll() is not None:
                 raise RuntimeError(f"Disposable app exited with {proc.returncode}")
             selecting = args[0] == "select"
@@ -259,6 +267,14 @@ def capture(observer, app, work, output, appearance, anchor=None):
             except subprocess.CalledProcessError as error:
                 if error.stderr:
                     print(error.stderr.decode(errors="replace").rstrip(), file=sys.stderr)
+                # A missing AX window can fail immediately and cascade into later
+                # resize failures. Preserve the first stack separately from timeouts.
+                if not sampled_error and args[0] != "open":
+                    sampled_error = True
+                    try:
+                        sample_app(proc, output / "observer-error.sample.txt")
+                    except (OSError, subprocess.SubprocessError) as diagnostic_error:
+                        print(f"Observer diagnostics failed: {diagnostic_error}", file=sys.stderr)
                 raise
 
         database = home / "Library/Application Support/CodexMeter/CodexMeter.sqlite"
