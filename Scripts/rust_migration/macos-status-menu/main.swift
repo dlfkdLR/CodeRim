@@ -73,6 +73,29 @@ func reportMissingPlacement(_ first: ButtonPlacement, _ current: ButtonPlacement
   return (first, current)
 }
 
+// The probe starts its timer before clicking. Record when AppKit actually
+// begins tracking without moving either capture or waiting for notification.
+@MainActor
+final class MenuTrackingClock: NSObject {
+  private var request: UInt64 = 0
+  private var tracking: UInt64?
+
+  // Use the same clock as the Python parent, including across processes.
+  func willOpen() {
+    request = clock_gettime_nsec_np(CLOCK_MONOTONIC)
+  }
+
+  @objc func began(_ notification: Notification) {
+    if request != 0 && tracking == nil { tracking = clock_gettime_nsec_np(CLOCK_MONOTONIC) }
+  }
+
+  func observation() -> [String: UInt64] {
+    var result = ["requestNs": request, "observationNs": clock_gettime_nsec_np(CLOCK_MONOTONIC)]
+    if let tracking { result["trackingNs"] = tracking }
+    return result
+  }
+}
+
 let start = DispatchTime.now().uptimeNanoseconds
 let app = NSApplication.shared
 app.setActivationPolicy(.accessory)
@@ -104,9 +127,14 @@ if CommandLine.arguments.contains("--bench") {
   let fromButton = CommandLine.arguments.contains("--button")
   let recording = CommandLine.arguments.contains("--close-after-capture")
   let placement = fromButton ? observePlacement(button) : nil
+  let clock = MenuTrackingClock()
+  NotificationCenter.default.addObserver(clock, selector: #selector(MenuTrackingClock.began(_:)),
+                                         name: NSMenu.didBeginTrackingNotification, object: menu)
+  defer { NotificationCenter.default.removeObserver(clock) }
   let timer = Timer(timeInterval: 0.35, repeats: false) { _ in
     MainActor.assumeIsolated {
       guard let menu = statusItem()?.menu else { return }
+      let timing = clock.observation()
       let windows =
         CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
         as? [[String: Any]] ?? []
@@ -127,6 +155,7 @@ if CommandLine.arguments.contains("--bench") {
         "executable": Bundle.main.executableURL?.resolvingSymlinksInPath().path ?? "",
         "appearance": app.effectiveAppearance.name.rawValue, "screens": screens,
         "locale": Locale.current.identifier, "languages": Locale.preferredLanguages,
+        "menuTiming": timing,
         "pid": id, "windows": listed, "role": menu.accessibilityRole()?.rawValue ?? "",
         "visibleChildren": menu.accessibilityChildren()?.count ?? -1, "rows": describe(menu),
       ]
@@ -151,6 +180,7 @@ if CommandLine.arguments.contains("--bench") {
   }
   RunLoop.main.add(timer, forMode: mode)
   RunLoop.main.add(close, forMode: mode)
+  clock.willOpen()
   if fromButton {
     button.performClick(nil)
   } else {

@@ -153,7 +153,12 @@ def capture(binary, path, *, button=False):
             if window.get("ownerPID") != process.pid:
                 raise ValueError("Captured menu window did not belong to the launched process")
             recorder = ["/usr/sbin/screencapture", "-x", "-o", f"-l{window['id']}"]
+            # Keep recorder time separate from AppKit tracking. Neither timing
+            # changes the capture deadline or which frames must match.
+            timing = opened["menuTiming"]
+            timing["firstStartNs"] = time.clock_gettime_ns(time.CLOCK_MONOTONIC)
             subprocess.run([*recorder, path], check=True, timeout=4)
+            timing["firstEndNs"] = time.clock_gettime_ns(time.CLOCK_MONOTONIC)
             if button:
                 # Keep the first frame even if the held window changes or closes.
                 # Do not click again or choose between frames.
@@ -161,7 +166,9 @@ def capture(binary, path, *, button=False):
                 try:
                     if process.poll() is not None:
                         raise RuntimeError("Menu probe exited before the second recording")
+                    timing["heldStartNs"] = time.clock_gettime_ns(time.CLOCK_MONOTONIC)
                     subprocess.run([*recorder, extra], check=True, timeout=4)
+                    timing["heldEndNs"] = time.clock_gettime_ns(time.CLOCK_MONOTONIC)
                     if process.poll() is not None:
                         raise RuntimeError("Menu probe exited during the second recording")
                     opened["heldSha256"] = hashlib.sha256(extra.read_bytes()).hexdigest()
@@ -186,7 +193,7 @@ def capture(binary, path, *, button=False):
                     "appearance": opened["appearance"], "screens": opened["screens"],
                     "locale": opened["locale"], "languages": opened["languages"],
                     "window": window, "role": opened["role"], "visibleChildren": opened["visibleChildren"],
-                    "rows": opened["rows"],
+                    "rows": opened["rows"], "menuTiming": timing,
                     "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
         finally:
             if process.poll() is None:
