@@ -25,6 +25,54 @@ import Foundation
     ]
   }
 }
+// Give AppKit a chance to place the status item before the click.
+// Always click once and record the observed geometry, even on timeout.
+struct ButtonPlacement {
+  let bounds: NSRect
+  let screen: NSRect
+  let barHeight: CGFloat
+
+  var inMenuBar: Bool {
+    guard !bounds.isEmpty, !screen.isEmpty, barHeight > 0 else { return false }
+    let strip = screen.divided(atDistance: barHeight, from: .maxYEdge).slice
+    return strip.contains(NSPoint(x: bounds.midX, y: bounds.midY))
+  }
+
+  var report: [String: Any] {
+    ["bounds": NSStringFromRect(bounds), "screen": NSStringFromRect(screen),
+     "barHeight": barHeight, "inMenuBar": inMenuBar]
+  }
+}
+
+func reportMissingPlacement(_ first: ButtonPlacement, _ current: ButtonPlacement) {
+  // A click without a popup never reaches the tracking timer.
+  guard !current.inMenuBar else { return }
+  let message = ["initial": first.report, "atClick": current.report]
+  if var data = try? JSONSerialization.data(withJSONObject: message, options: [.sortedKeys]) {
+    data.append(0x0A)
+    try? FileHandle.standardError.write(contentsOf: data)
+  }
+}
+
+@MainActor func observePlacement(_ button: NSStatusBarButton) -> (ButtonPlacement, ButtonPlacement) {
+  func read() -> ButtonPlacement {
+    let window = button.window
+    let rect = button.convert(button.bounds, to: nil)
+    return ButtonPlacement(bounds: window?.convertToScreen(rect) ?? .zero,
+                           screen: window?.screen?.frame ?? .zero,
+                           barHeight: NSStatusBar.system.thickness)
+  }
+  let first = read()
+  var current = first
+  let deadline = ContinuousClock.now + .seconds(1)
+  while !current.inMenuBar && ContinuousClock.now < deadline {
+    RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.02))
+    current = read()
+  }
+  reportMissingPlacement(first, current)
+  return (first, current)
+}
+
 let start = DispatchTime.now().uptimeNanoseconds
 let app = NSApplication.shared
 app.setActivationPolicy(.accessory)
@@ -55,6 +103,7 @@ if CommandLine.arguments.contains("--bench") {
   let mode = RunLoop.Mode.eventTracking
   let fromButton = CommandLine.arguments.contains("--button")
   let recording = CommandLine.arguments.contains("--close-after-capture")
+  let placement = fromButton ? observePlacement(button) : nil
   let timer = Timer(timeInterval: 0.35, repeats: false) { _ in
     MainActor.assumeIsolated {
       guard let menu = statusItem()?.menu else { return }
@@ -74,13 +123,17 @@ if CommandLine.arguments.contains("--bench") {
           "colorSpace": screen.colorSpace?.localizedName ?? "",
         ] as [String: Any]
       }
-      emit([
+      var event: [String: Any] = [
         "executable": Bundle.main.executableURL?.resolvingSymlinksInPath().path ?? "",
         "appearance": app.effectiveAppearance.name.rawValue, "screens": screens,
         "locale": Locale.current.identifier, "languages": Locale.preferredLanguages,
         "pid": id, "windows": listed, "role": menu.accessibilityRole()?.rawValue ?? "",
         "visibleChildren": menu.accessibilityChildren()?.count ?? -1, "rows": describe(menu),
-      ])
+      ]
+      if let (initial, atClick) = placement {
+        event["buttonPlacement"] = ["initial": initial.report, "atClick": atClick.report]
+      }
+      emit(event)
       if fromButton && !recording { menu.cancelTracking() }
     }
   }
