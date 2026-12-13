@@ -19,6 +19,9 @@ def main():
     parser.add_argument('--benchmark',type=Path)
     args=parser.parse_args()
     with tempfile.TemporaryDirectory(prefix='coderim-reconcile-') as tmp:
+        # Compile the three Swift files together in CI. Keep the original code generation
+        # for optional performance comparisons against earlier reports.
+        optimization = [] if args.benchmark else ["-whole-module-optimization"]
         binaries={}
         for name in ['release','native','rust']:
             out=Path(tmp)/name;out.mkdir()
@@ -40,7 +43,7 @@ def main():
             units.append(p)
             flags=['-D','CODERIM_RUST_MOBILE_SELECTION','-I',ROOT/'Rust/bridge/include',args.archive.resolve(),'-framework','CoreGraphics','-lsqlite3'] if name=='rust' else []
             exe=out/'replay'
-            subprocess.run(['swiftc','-swift-version','6','-O','-parse-as-library','-target',args.arch+'-apple-macosx14.0',*units,*flags,'-o',exe],check=True)
+            subprocess.run(['swiftc','-swift-version','6','-O',*optimization,'-parse-as-library','-target',args.arch+'-apple-macosx14.0',*units,*flags,'-o',exe],check=True)
             if args.arch == "x86_64" and platform.machine() == "arm64":
                 # Sign each temporary executable before Rosetta translates it on Apple Silicon.
                 subprocess.run(["codesign", "--force", "--sign", "-", exe], check=True)
