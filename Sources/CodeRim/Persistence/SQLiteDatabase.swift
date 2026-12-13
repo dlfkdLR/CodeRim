@@ -1030,11 +1030,15 @@ actor SQLiteDatabase {
     /// that used more than one working directory in the selected range.
     func projectSessionIDs(from start: Date, through end: Date,
                            matching projectIDs: Set<String>? = nil) throws -> [String: Set<String>] {
-        let statement = try prepare("""
-            SELECT DISTINCT project_path, session_id FROM usage_events
+        // With no generic titles there are no associations to return. Keep
+        // reading both columns to surface SQLite errors, without deduplicating them.
+        let rows = """
+            project_path, session_id FROM usage_events
             WHERE occurred_at >= ?1 AND occurred_at <= ?2
             AND project_path IS NOT NULL AND session_id IS NOT NULL
-            """)
+            """
+        let sql = projectIDs?.isEmpty == true ? "SELECT " + rows : "SELECT DISTINCT " + rows
+        let statement = try prepare(sql)
         defer { sqlite3_finalize(statement) }
         sqlite3_bind_double(statement, 1, start.timeIntervalSince1970)
         sqlite3_bind_double(statement, 2, end.timeIntervalSince1970)
