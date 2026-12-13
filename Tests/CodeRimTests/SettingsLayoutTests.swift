@@ -58,9 +58,8 @@ final class SettingsLayoutTests: XCTestCase {
     }
 
     func testFullSettingsWindowSidebarRenders() async throws {
-        try await checkSidebar("settings-window", size: NSSize(width: 980, height: 640), fullWindow: true) { size, dark in
+        try await checkSidebar("settings-window", size: NSSize(width: 980, height: 640), fullWindow: true) { _, dark in
             SettingsView()
-                .frame(width: size.width, height: size.height)
                 .environmentObject(makeEnvironment(claudeConnected: true))
                 .environmentObject(makeConnectedClaude())
                 .environment(\.colorScheme, dark ? .dark : .light)
@@ -95,11 +94,12 @@ final class SettingsLayoutTests: XCTestCase {
                 ? [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView] : [.titled]
             let window = NSWindow(contentRect: frame, styleMask: style, backing: .buffered, defer: false)
             let appearance = try XCTUnwrap(NSAppearance(named: dark ? .darkAqua : .aqua))
+            defer { if fullWindow { window.orderOut(nil) } }
             window.appearance = appearance
             let host: NSView
             if fullWindow {
-                // As in SettingsWindowController, keep the capture viewport separate
-                // from the SwiftUI split view that can extend behind the title bar.
+                // The viewport includes the toolbar. A fixed SwiftUI content height
+                // would add the title bar safe area again when the split view mounts.
                 window.titlebarAppearsTransparent = true
                 window.toolbarStyle = .unified
                 window.toolbar = NSToolbar(identifier: "CodeRim.Settings.LayoutTest")
@@ -107,6 +107,7 @@ final class SettingsLayoutTests: XCTestCase {
                 container.view = NSView(frame: frame)
                 window.contentViewController = container
                 let controller = NSHostingController(rootView: content(size, dark))
+                controller.sizingOptions = []
                 container.addChild(controller)
                 host = container.view
                 let split = controller.view
@@ -118,7 +119,11 @@ final class SettingsLayoutTests: XCTestCase {
                     split.topAnchor.constraint(equalTo: host.topAnchor),
                     split.bottomAnchor.constraint(equalTo: host.bottomAnchor),
                 ])
-                window.setContentSize(size)
+                window.setFrame(frame, display: false)
+                window.center()
+                // Let AppKit draw the sidebar material without activating the app
+                // or making this window key. The chip-only test stays offscreen.
+                window.orderBack(nil)
                 for _ in 0..<4 {
                     try await Task.sleep(for: .milliseconds(25))
                     window.layoutIfNeeded()
@@ -126,6 +131,11 @@ final class SettingsLayoutTests: XCTestCase {
                 }
                 let sidebar = try XCTUnwrap(descendants(of: NSOutlineView.self, in: host).first, name)
                 XCTAssertEqual(sidebar.numberOfRows, SettingsCategory.allCases.count, name)
+                for row in 0..<sidebar.numberOfRows {
+                    let rect = sidebar.convert(sidebar.rect(ofRow: row), to: nil)
+                    XCTAssertTrue(window.contentLayoutRect.contains(rect), "\(name) clipped row \(row) at \(rect)")
+                }
+                window.displayIfNeeded()
             } else {
                 let list = NSHostingView(rootView: content(size, dark))
                 list.sizingOptions = []
