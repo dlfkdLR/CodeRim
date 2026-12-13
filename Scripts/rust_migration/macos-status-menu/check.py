@@ -128,6 +128,10 @@ def read_open_menu(stream, timeout=8):
             return observation(data, "open")
 
 
+def held_path(path):
+    return path.with_name("held-" + path.name)
+
+
 def capture(binary, path, *, button=False):
     command = [binary, "--open", "--close-after-capture"]
     if button:
@@ -145,12 +149,31 @@ def capture(binary, path, *, button=False):
             window = popup_window(opened["windows"])
             if window.get("ownerPID") != process.pid:
                 raise ValueError("Captured menu window did not belong to the launched process")
-            subprocess.run(["/usr/sbin/screencapture", "-x", "-o", f"-l{window['id']}", path],
-                           check=True, timeout=4)
+            recorder = ["/usr/sbin/screencapture", "-x", "-o", f"-l{window['id']}"]
+            subprocess.run([*recorder, path], check=True, timeout=4)
+            if button:
+                # Keep the first frame even if the held window changes or closes.
+                # Do not click again or choose between frames.
+                extra = held_path(path)
+                try:
+                    if process.poll() is not None:
+                        raise RuntimeError("Menu probe exited before the second recording")
+                    subprocess.run([*recorder, extra], check=True, timeout=4)
+                    if process.poll() is not None:
+                        raise RuntimeError("Menu probe exited during the second recording")
+                    opened["heldSha256"] = hashlib.sha256(extra.read_bytes()).hexdigest()
+                except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+                    opened["heldError"] = str(error)
             # Only the recorder owns the write end. EOF lets the probe dismiss its menu.
             process.stdin.close()
-            if process.wait(timeout=6) != 0:
-                raise RuntimeError("The captured menu probe exited unsuccessfully")
+            try:
+                status = process.wait(timeout=6)
+                if status != 0:
+                    raise RuntimeError(f"The captured menu probe exited with status {status}")
+            except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+                if not button:
+                    raise
+                opened["exitError"] = str(error)
             if button:
                 if any(type(window["bounds"].get(k)) not in (int, float) or window["bounds"][k] <= 0
                        for k in ("Width", "Height")):
@@ -307,6 +330,10 @@ def main():
                         failures.append(f"{side} {field}: expected an AXMenu with seven children")
                     elif field == "popup":
                         paths.append(path)
+                if button is not None:
+                    for issue in ("heldError", "exitError"):
+                        if issue in button:
+                            failures.append(f"{side} status button {issue}: {button[issue]}")
                 if popup is not None and button is not None and button["rows"] != popup["rows"]:
                     failures.append(f"{side} status button exposed different menu rows from its popup")
             fixed_ready = len(paths) == len(SIDES)
@@ -330,6 +357,16 @@ def main():
                         if not any([round(bounds[k] * screen["scale"]) for k in ("Width", "Height")] == clicks["size"]
                                    for screen in button["screens"]):
                             failures.append(f"{side} status button capture does not cover the menu window")
+                for side, button in buttons.items():
+                    if "heldError" in button:
+                        continue
+                    path = button_paths[side]
+                    held = attempt(f"{side} held status button pixels", compare_rasters,
+                                   decoder, [path, held_path(path)])
+                    if held is not None:
+                        button["heldAgainstFirst"] = held
+                        if held["differentPixels"]:
+                            failures.append(f"{side} status button menu changed while open")
             if built is not None and fixed_ready:
                 visual = attempt("compare popup images", compare_rasters, decoder, paths)
                 if visual is not None:
