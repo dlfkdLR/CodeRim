@@ -127,16 +127,15 @@ struct UsageAnalyticsPresentation {
         AnalyticsSessionSearch().indexedChats(chats, query: query, limit: .max).rows
     }
 
-    private var leadingModels: [ModelUsageSummary] {
-        Array(snapshot.models.sorted(by: ModelUsageSummary.byUsageThenName).prefix(5))
-    }
-
     private func series(usage: TokenUsage, models: [ModelUsageSummary]) -> [SettingsUsageSeries] {
         if grouping == .tokenType {
             if showsCachedInput {
                 // Cached input is a subset of Input, so the stack must subtract it.
+                // A malformed snapshot can also reach this path after Rust rejects the difference.
+                let delta = usage.inputTokens.subtractingReportingOverflow(usage.cachedInputTokens)
+                let uncached = delta.overflow ? (usage.inputTokens < 0 ? 0 : Int64.max) : max(0, delta.partialValue)
                 return [
-                    .init(id: "input", title: "Uncached input", tokens: max(0, usage.inputTokens - usage.cachedInputTokens)),
+                    .init(id: "input", title: "Uncached input", tokens: uncached),
                     .init(id: "cached", title: "Cached input", tokens: usage.cachedInputTokens),
                     .init(id: "output", title: "Output", tokens: usage.outputTokens)
                 ]
@@ -146,7 +145,7 @@ struct UsageAnalyticsPresentation {
                 .init(id: "output", title: "Output", tokens: usage.outputTokens)
             ]
         }
-        let leading = leadingModels
+        let leading = chartLeaders(snapshot.models)
         let leadingIDs = Set(leading.map(\.id))
         var result = leading.map { model in
             SettingsUsageSeries(id: "model:\(model.id)", title: model.displayName,
@@ -161,6 +160,16 @@ struct UsageAnalyticsPresentation {
     }
 }
 
+
+// Keep Swift's label ordering on ties. Sort small keys so we compute each
+// total once and copy only the models needed for the legend.
+private func chartLeaders(_ models: [ModelUsageSummary]) -> [ModelUsageSummary] {
+    let keys = models.indices.map { (index: $0, total: models[$0].usage.totalTokens) }
+    return keys.sorted {
+        if $0.total != $1.total { return $0.total > $1.total }
+        return models[$0.index].id < models[$1.index].id
+    }.prefix(5).map { models[$0.index] }
+}
 
 #if CODERIM_RUST_ACCOUNTING
 /// The chart uses Swift's canonical string equality for IDs and its ordering for
@@ -179,7 +188,7 @@ private struct RustAnalyticsProjection {
     init(models: [ModelUsageSummary], grouping: SettingsUsageGrouping, showsCachedInput: Bool) {
         if grouping == .model {
             mode = 2
-            let leading = models.sorted(by: ModelUsageSummary.byUsageThenName).prefix(5)
+            let leading = chartLeaders(models)
             var labels: [Label] = []
             var masks: [String: UInt8] = [:]
             for (index, model) in leading.enumerated() {
@@ -229,11 +238,17 @@ private struct RustAnalyticsProjection {
                                    output: usage.outputTokens, model_slots: 0)
             return cr_project_chart_stack(&row, 1, mode)
         }
-        let rows = models.map { model in
-            cr_chart_row(input: model.usage.inputTokens, cached: model.usage.cachedInputTokens,
-                         output: model.usage.outputTokens, model_slots: mode == 2 ? masks[model.id] ?? 0 : 0)
+        if models.isEmpty { return cr_project_chart_stack(nil, 0, mode) }
+        // The bridge borrows these numeric rows only for this projection.
+        return withUnsafeTemporaryAllocation(of: cr_chart_row.self, capacity: models.count) { rows in
+            for index in models.indices {
+                let model = models[index]
+                let row = cr_chart_row(input: model.usage.inputTokens, cached: model.usage.cachedInputTokens,
+                                       output: model.usage.outputTokens, model_slots: mode == 2 ? masks[model.id] ?? 0 : 0)
+                rows.initializeElement(at: index, to: row)
+            }
+            return cr_project_chart_stack(rows.baseAddress, rows.count, mode)
         }
-        return rows.withUnsafeBufferPointer { cr_project_chart_stack($0.baseAddress, $0.count, mode) }
     }
 }
 

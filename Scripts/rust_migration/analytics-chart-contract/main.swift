@@ -64,11 +64,37 @@ private struct Record: Encodable {
     let selected: [[Series]]
 }
 private func validate() throws {
+    // Even when the stored counters are inconsistent, clamp the mathematical
+    // difference and preserve the original cached and output counters.
+    for (input, cached, expected) in [(Int64.min, Int64(1), Int64(0)), (.max, -1, .max),
+                                      (.min, .max, 0), (.max, .min, .max), (9, 12, 0), (9, 4, 5)] {
+        let model = row("boundary", input, cached, 7)
+        let sample = snapshot([model], [[model]])
+        let data = UsageAnalyticsPresentation(snapshot: sample, grouping: .tokenType, showsCachedInput: true)
+        let tokens = [expected, cached, 7]
+        precondition(data.series.map(\.tokens) == tokens)
+        precondition(data.points.map(\.tokens) == tokens)
+        precondition(data.series(for: sample.buckets.first).map(\.tokens) == tokens)
+    }
+
     let special = [row(nil, 8, 3, 5), row("unknown-model", 17, 2, 0), row("Café", 9, 3, 3),
                    row("Cafe\u{301}", 10, 0, 2), row("", 12, 15, 0), row("Other models", 6, 0, 6),
                    row("other-models", 6, 1, 6), row("👨‍👩‍👧", 4, 1, 8), row("가", 12, 0, 0)]
     let extremes = [row("m", .max, 0, -5), row("n", 3, 0, 4), row("p", -19, 0, 3),
                     row("q", 8, 0, 8), row("r", 9, 0, 5),row("s", .min, 0, 9),row("t", -1, 0, 0)]
+    // Check the original full-row sort independently of both chart paths.
+    let tied = [nil, "unknown-model", "Café", "Cafe\u{301}", "月", "A", "a", "A", "가"].map { row($0, 3, 2, 5) }
+    let large = generated(7, days: 0, count: 1000).models
+    let aliases = [row(nil, 90, 1, 0), row("unknown-model", 90, 2, 0)] + tied
+    for models in [tied, Array(tied.reversed()), aliases, Array(aliases.reversed()), special + extremes, large,
+                   large.sorted(by: ModelUsageSummary.byUsageThenName), Array(large.reversed())] {
+        let expected = models.sorted(by: ModelUsageSummary.byUsageThenName).prefix(5)
+        let sample = snapshot(models, [models])
+        let data = UsageAnalyticsPresentation(snapshot: sample, grouping: .model, showsCachedInput: false)
+        precondition(data.series.map(\.id) == expected.map { "model:\($0.id)" } + ["other-models"])
+        precondition(data.series.map(\.title) == expected.map(\.displayName) + ["Other models"])
+    }
+
     var fixtures = [snapshot([], []),snapshot([], [[],special]), snapshot([special[0]], [[]]),
                     snapshot(special, [special.reversed(), [], [row("not-in-legend", 5, 10, 2)],special]),
                     snapshot(extremes, [extremes,extremes.reversed(),[row("x",.min,0,0),row("y",-1,0,.max)]]),
