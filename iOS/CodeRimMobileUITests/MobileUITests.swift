@@ -146,12 +146,27 @@ final class MobileUITests: XCTestCase {
         app.launchArguments = ["--ui-settings"]
         app.launch()
         let options = app.buttons["device-options-mac"]
-        XCTAssertTrue(options.waitForExistence(timeout: 15))
+        guard options.waitForExistence(timeout: 15), app.state == .runningForeground,
+              options.label == "Options for Personal Mac", options.isEnabled, options.isHittable else {
+            return XCTFail("Personal Mac options are not ready for a tap")
+        }
         options.tap()
-        XCTAssertTrue(app.buttons["Disconnect Personal Mac"].waitForExistence(timeout: 5))
-        app.buttons["Disconnect Personal Mac"].tap()
-        XCTAssertTrue(app.staticTexts["Disconnect this device?"].waitForExistence(timeout: 5)
-                      || app.buttons["Cancel"].waitForExistence(timeout: 2))
+        let action = app.buttons["Disconnect Personal Mac"]
+        guard action.waitForExistence(timeout: 5), action.isEnabled, action.isHittable else {
+            attach("missing-disconnect-menu", app.screenshot())
+            return XCTFail("The visible menu did not offer Disconnect Personal Mac")
+        }
+        action.tap()
+        let cancel = app.buttons["Cancel"]
+        guard app.staticTexts["Disconnect this device?"].waitForExistence(timeout: 5),
+              cancel.waitForExistence(timeout: 2), cancel.isHittable else {
+            attach("missing-device-confirmation", app.screenshot())
+            return XCTFail("Expected the device confirmation with a Cancel button")
+        }
+        cancel.tap()
+        XCTAssertTrue(cancel.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(options.isHittable)
+        XCTAssertTrue(app.buttons["device-options-pc"].isHittable)
     }
 
     @MainActor
