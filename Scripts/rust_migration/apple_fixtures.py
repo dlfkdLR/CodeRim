@@ -170,6 +170,10 @@ def compare_storage(work, archive, parallel=False):
         "import-selection", "session-completion", "source-fingerprint", "analytics-catalog-join",
         "sqlite-checkpoint", "statistics-bounds",
         "macos-thread-catalog", "analytics-db-contract",
+        # Each database lives in its own directory. The counter and import
+        # drivers share only immutable compiled modules. Discovery reads
+        # private APFS fixtures before the separate FSEvents comparison.
+        "sqlite-session-counter", "sqlite-event-import", "source-discovery",
     ) if parallel else ()
     run_fixtures(suites, compare, independent)
 
