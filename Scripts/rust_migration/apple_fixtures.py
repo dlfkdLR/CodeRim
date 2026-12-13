@@ -166,7 +166,10 @@ def compare_storage(work, archive, parallel=False):
     independent = (
         # Start the three-version snapshot comparison alongside the legacy schema
         # driver. Only the former builds the shared usage module on a cold run.
-        "snapshot-quality", "sqlite-legacy-ids", "storage-identity-contract", "macos-session-groups",
+        "snapshot-quality", "sqlite-legacy-ids",
+        # The monitor owns its registry and PID. Only the parent read time is fixed.
+        # Queue its four builds early. Its optional CPU benchmark is not enabled.
+        "claude-monitor-poll", "storage-identity-contract", "macos-session-groups",
         "import-selection", "session-completion", "source-fingerprint", "analytics-catalog-join",
         "sqlite-checkpoint", "statistics-bounds",
         "macos-thread-catalog", "analytics-db-contract",
