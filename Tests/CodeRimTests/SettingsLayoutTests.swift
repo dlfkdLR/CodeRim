@@ -1,4 +1,5 @@
 import AppKit
+import ScreenCaptureKit
 import SwiftUI
 import XCTest
 @testable import CodeRim
@@ -88,6 +89,9 @@ final class SettingsLayoutTests: XCTestCase {
                                              content: (NSSize, Bool) -> Content) async throws {
         _ = NSApplication.shared
         var lightPixels: [NSColor] = []
+        var lightRows: [NSColor] = []
+        var lightRowFrames: [CGRect] = []
+        var lightBackingSize: CGSize = .zero
         for dark in [false, true] {
             let frame = NSRect(origin: .zero, size: size)
             let style: NSWindow.StyleMask = fullWindow
@@ -97,6 +101,7 @@ final class SettingsLayoutTests: XCTestCase {
             defer { if fullWindow { window.orderOut(nil) } }
             window.appearance = appearance
             let host: NSView
+            var rows: [CGRect] = []
             if fullWindow {
                 // The viewport includes the toolbar. A fixed SwiftUI content height
                 // would add the title bar safe area again when the split view mounts.
@@ -133,6 +138,7 @@ final class SettingsLayoutTests: XCTestCase {
                 XCTAssertEqual(sidebar.numberOfRows, SettingsCategory.allCases.count, name)
                 for row in 0..<sidebar.numberOfRows {
                     let rect = sidebar.convert(sidebar.rect(ofRow: row), to: nil)
+                    rows.append(rect)
                     XCTAssertTrue(window.contentLayoutRect.contains(rect), "\(name) clipped row \(row) at \(rect)")
                 }
                 window.displayIfNeeded()
@@ -147,9 +153,17 @@ final class SettingsLayoutTests: XCTestCase {
             for _ in 0..<8 { host.layoutSubtreeIfNeeded() }
             XCTAssertEqual(host.bounds.size, size, name)
             XCTAssertEqual(host.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]), appearance.name, name)
-            let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-            appearance.performAsCurrentDrawingAppearance {
-                host.cacheDisplay(in: host.bounds, to: bitmap)
+            let bitmap: NSBitmapImageRep
+            if fullWindow, #available(macOS 14.4, *) {
+                let number = window.windowNumber
+                let windowID = try XCTUnwrap(number > 0 ? CGWindowID(exactly: number) : nil, name)
+                let image = try await Self.composite(windowID, size: size)
+                bitmap = NSBitmapImageRep(cgImage: image)
+            } else {
+                bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+                appearance.performAsCurrentDrawingAppearance {
+                    host.cacheDisplay(in: host.bounds, to: bitmap)
+                }
             }
             let backingSize = host.convertToBacking(NSRect(origin: .zero, size: size)).size
             let rightToLeft = host.userInterfaceLayoutDirection == .rightToLeft
@@ -161,13 +175,40 @@ final class SettingsLayoutTests: XCTestCase {
             let width = min(bitmap.pixelsWide, Int(200 * backingSize.width / size.width))
             let start = rightToLeft ? bitmap.pixelsWide - width : 0
             var pixels: [NSColor] = []
+            var rowPixels: [NSColor] = []
+            var covered = Set<Int>()
             for y in stride(from: 0, to: bitmap.pixelsHigh, by: 8) {
                 for x in stride(from: start, to: start + width, by: 8) {
-                    pixels.append(try XCTUnwrap(bitmap.colorAt(x: x, y: y)))
+                    let color = try XCTUnwrap(bitmap.colorAt(x: x, y: y))
+                    pixels.append(color)
+                    if fullWindow {
+                        // Bitmap rows start at the top. AppKit window coordinates start at the bottom.
+                        let point = CGPoint(x: (CGFloat(x) + 0.5) * size.width / backingSize.width,
+                                            y: size.height - (CGFloat(y) + 0.5) * size.height / backingSize.height)
+                        if let row = rows.firstIndex(where: { $0.contains(point) }) {
+                            covered.insert(row)
+                            rowPixels.append(color)
+                        }
+                    }
                 }
             }
             XCTAssertGreaterThanOrEqual(Set(pixels).count, SettingsCategory.allCases.count,
                                         "\(name) lacks the sidebar's range of colors")
+            if fullWindow {
+                // Toolbar or title-bar changes alone must not satisfy the appearance check.
+                XCTAssertEqual(covered.count, SettingsCategory.allCases.count, name)
+                XCTAssertGreaterThanOrEqual(Set(rowPixels).count, SettingsCategory.allCases.count, name)
+                if dark {
+                    XCTAssertEqual(rows, lightRowFrames, name)
+                    XCTAssertEqual(backingSize, lightBackingSize, name)
+                    XCTAssertEqual(rowPixels.count, lightRows.count, name)
+                    XCTAssertFalse(rowPixels == lightRows, "\(name) sidebar row samples did not change")
+                } else {
+                    lightRowFrames = rows
+                    lightBackingSize = backingSize
+                    lightRows = rowPixels
+                }
+            }
             if dark {
                 XCTAssertFalse(pixels == lightPixels, "\(name) rendered the same samples in both appearances")
             } else {
@@ -180,6 +221,26 @@ final class SettingsLayoutTests: XCTestCase {
                 try png.write(to: dir.appendingPathComponent("\(name)-\(dark ? "dark" : "light").png"))
             }
         }
+    }
+
+    // A view cache omits the background AppKit composites behind a vibrant
+    // sidebar. Capture just this process's test window, including that material.
+    @available(macOS 14.4, *)
+    private nonisolated static func composite(_ id: CGWindowID, size: CGSize) async throws -> CGImage {
+        let content = try await SCShareableContent.currentProcess
+        let target = try XCTUnwrap(content.windows.first {
+            $0.windowID == id && $0.frame.size == size
+                && $0.owningApplication?.processID == ProcessInfo.processInfo.processIdentifier
+        }, "Settings test window unavailable")
+        let filter = SCContentFilter(desktopIndependentWindow: target)
+        let configuration = SCStreamConfiguration()
+        configuration.showsCursor = false
+        configuration.ignoreShadowsSingleWindow = true
+        configuration.includeChildWindows = false
+        let scale = CGFloat(filter.pointPixelScale)
+        configuration.width = Int(target.frame.width * scale)
+        configuration.height = Int(target.frame.height * scale)
+        return try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: configuration)
     }
 
     // MARK: fixtures
