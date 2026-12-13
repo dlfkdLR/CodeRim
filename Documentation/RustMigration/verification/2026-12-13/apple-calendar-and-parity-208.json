@@ -1,0 +1,2487 @@
+{
+  "reviewedRevision": "9e98a01b85611543551e6bdcc9df7784a2638f47",
+  "publicRelease": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "sourceInventory": {
+    "previousRevision": "c837ddcf1285ef50f61da2f587a3447fbf13f834",
+    "priorReview": "verification/2026-12-13/ranking-and-parity-207.json",
+    "previousCount": 204,
+    "currentCount": 203,
+    "previousIndexSHA256": "f4c72de2e1cf0a93110764e287d5cbb45519162d16e26a407ed15e877694c5dd",
+    "currentIndexSHA256": "483d581f923949a47fecbdcfbaa7a234c459d70e34d50359995e3f02226d8a8b",
+    "changed": {
+      "Rust/bridge/src/analytics_calendar.rs": {
+        "previous": "35fbe03e4a3577d06bc5f992928469582362e7c0",
+        "current": null
+      },
+      "Rust/bridge/src/lib.rs": {
+        "previous": "2690a348c06f804592d2aca2a278a817ee5f1b46",
+        "current": "fc201e79185e2043a143febeec7bfcb62d959095"
+      },
+      "Rust/bridge/src/sqlite_analytics.rs": {
+        "previous": "c44887ac042258284bdc00b81a4c1dbd0544c026",
+        "current": "ea4c2d5df8a6700a7a1d769408ada10200e3f950"
+      },
+      "Rust/bridge/src/sqlite_analytics_projects.rs": {
+        "previous": "8ca82cf004de7262852e750338303f146318364a",
+        "current": "fb9674c54bdbf52f583a586d3410e1cffd248ac7"
+      },
+      "Rust/bridge/src/sqlite_analytics_sessions.rs": {
+        "previous": "6eae36e06f03dc41ebce95aba9a44bc6aede96d7",
+        "current": "57bf2a2e0c5a6837858ba3fbe7def0e35e76afbc"
+      }
+    },
+    "scope": "Foundation owns the Apple calendar. The bridge no longer exports the private calendar entry point. Three Rust files implement the updated usage scan. The 199 other entries retain their prior reviews. Hosted run 208 precedes these five changes."
+  },
+  "hosted": {
+    "windows": {
+      "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/49093973769",
+      "attempt": 1,
+      "conclusion": "success",
+      "outcomes": {
+        "success": 7,
+        "skipped": 1
+      },
+      "failed": {}
+    },
+    "ordinary": {
+      "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/49093973924",
+      "attempt": 1,
+      "conclusion": "success",
+      "outcomes": {
+        "success": 6
+      },
+      "failed": {}
+    },
+    "parity": {
+      "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/49093973881",
+      "attempt": 1,
+      "conclusion": "failure",
+      "outcomes": {
+        "success": 25,
+        "failure": 8
+      },
+      "failed": {
+        "macos-storage-menu (macos-26, arm64)": [
+          "Compare native status menu actions and rendering"
+        ],
+        "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+          "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+        ],
+        "iphone-provider-search": [
+          "Compare actual provider selection and search on the same iPhone Simulator",
+          "Compare full iPhone search and selection screenshots"
+        ],
+        "macos-menu-replay": [
+          "Replay the signed menu probes in opposite order on a fresh Mac"
+        ],
+        "macos-15-intel-desktop": [
+          "Compare the published and packaged Settings windows"
+        ],
+        "macos-settings-window-x86_64": [
+          "Compare the published and packaged Settings windows on the runner desktop"
+        ],
+        "macos-bundle-x86_64": [
+          "Observe the production update restart callback and bounded AppKit veto"
+        ],
+        "iphone-provider-frames": [
+          "Require exact provider frames across builds and their repeats"
+        ]
+      }
+    },
+    "revision": "111c8cf1ebaf1926d672b37ed232e63f8e1b9206",
+    "paritySeconds": 2652,
+    "jobs": {
+      "macos-package-build": {
+        "id": 151016601950,
+        "startedAfterSeconds": 3,
+        "durationSeconds": 374
+      },
+      "iphone-provider-search": {
+        "id": 151016643493,
+        "startedAfterSeconds": 172,
+        "durationSeconds": 1624,
+        "searchSeconds": 1461
+      },
+      "macos-app-resources": {
+        "id": 151018461624,
+        "startedAfterSeconds": 1435,
+        "durationSeconds": 860
+      },
+      "macos-app-resources-x86_64": {
+        "id": 151018461680,
+        "startedAfterSeconds": 1780,
+        "durationSeconds": 871
+      },
+      "mobile-contracts": {
+        "id": 151016601860,
+        "startedAfterSeconds": 4,
+        "durationSeconds": 1062
+      }
+    },
+    "macPeakAcrossCIAndParity": 5,
+    "steps": {
+      "iphone-provider-search": {
+        "Compare actual provider selection and search on the same iPhone Simulator": "failure",
+        "Observe dashboard freshness with the source Rust candidate": "success",
+        "Compare full iPhone search and selection screenshots": "failure"
+      },
+      "mobile-contracts": {
+        "Verify iPhone wire, lifecycle and dashboard compatibility": "success"
+      },
+      "macos-bundle": {
+        "Install both verified packages on the Intel desktop": "skipped",
+        "Observe the production update restart callback and bounded AppKit veto": "success",
+        "Exercise the legacy app rename and cancellation": "success",
+        "Reopen published usage data across upgrade, rollback and backup replay": "success"
+      },
+      "macos-bundle-x86_64": {
+        "Install both verified packages on the Intel desktop": "success",
+        "Observe the production update restart callback and bounded AppKit veto": "failure",
+        "Exercise the legacy app rename and cancellation": "success",
+        "Reopen published usage data across upgrade, rollback and backup replay": "success"
+      },
+      "macos-15-intel-desktop": {
+        "Compare the published and packaged Settings windows": "failure",
+        "Compare recovery alerts and bounded restart callbacks": "success"
+      }
+    },
+    "desktop": {
+      "windows-arm64": {
+        "exactStored": {
+          "session-detail-dense": [
+            980,
+            680
+          ],
+          "windows-analytics-session-list-end": [
+            394,
+            521
+          ],
+          "windows-analytics-dense-timeline": [
+            534,
+            611
+          ],
+          "connection-clawrouter": [
+            980,
+            680
+          ],
+          "connection-openrouter": [
+            980,
+            680
+          ]
+        },
+        "compositor": 25,
+        "desktop": 0,
+        "desktopAvailable": 0,
+        "archive": {
+          "id": 16667509422,
+          "digest": "sha256:8a62a6d025dddbefb77bdf72a9d4f154934d621ba314b5e9d0ef8f961878ce4b"
+        },
+        "msi": 15,
+        "publicPhases": 6,
+        "msix": [
+          "installs-per-user-without-administrator",
+          "cli-aliases-registered",
+          "both-cli-aliases-run-cli",
+          "cli-regressions-through-alias",
+          "packaged-native-ui-smoke",
+          "uninstall-removes-app-and-aliases"
+        ],
+        "trayComplete": false,
+        "trayError": "public attempt 1: the hidden Win32 control failed at added",
+        "registered": {
+          "public": 0,
+          "rust": 0
+        }
+      },
+      "windows-x64": {
+        "exactStored": {
+          "session-detail-dense": [
+            980,
+            680
+          ],
+          "windows-analytics-session-list-end": [
+            394,
+            521
+          ],
+          "windows-analytics-dense-timeline": [
+            534,
+            611
+          ],
+          "connection-clawrouter": [
+            980,
+            680
+          ],
+          "connection-openrouter": [
+            980,
+            680
+          ]
+        },
+        "compositor": 25,
+        "desktop": 25,
+        "desktopAvailable": 25,
+        "archive": {
+          "id": 16667589227,
+          "digest": "sha256:73353203952fa84e382b64a7111ff011033afabbeaa953f4211cd23f7e953f7d"
+        },
+        "msi": 15,
+        "publicPhases": 6,
+        "msix": [
+          "installs-per-user-without-administrator",
+          "cli-aliases-registered",
+          "both-cli-aliases-run-cli",
+          "cli-regressions-through-alias",
+          "packaged-native-ui-smoke",
+          "uninstall-removes-app-and-aliases"
+        ],
+        "trayComplete": true,
+        "trayError": null,
+        "registered": {
+          "public": 5,
+          "rust": 5
+        }
+      },
+      "mac-arm64": {
+        "order": [
+          "release",
+          "rust"
+        ],
+        "keychainPhases": 8,
+        "between": [
+          {
+            "changedPixels": 4,
+            "bounds": [
+              214,
+              135,
+              230,
+              151
+            ]
+          },
+          {
+            "changedPixels": 4,
+            "bounds": [
+              214,
+              135,
+              230,
+              151
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "changedPixels": 0,
+            "bounds": null
+          }
+        ],
+        "failures": [
+          "The status button menu pixels differ"
+        ],
+        "replayOrder": [
+          "rust",
+          "release"
+        ],
+        "matched": 4,
+        "positions": [
+          {
+            "position": 1,
+            "reference": "release-button-popup.png",
+            "retry": "rust-button-popup.png",
+            "differentFields": [
+              "windowBounds"
+            ],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "position": 2,
+            "reference": "rust-button-popup.png",
+            "retry": "release-button-popup.png",
+            "differentFields": [
+              "windowBounds"
+            ],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "position": 3,
+            "reference": "release-popup.png",
+            "retry": "rust-popup.png",
+            "differentFields": [],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "position": 4,
+            "reference": "rust-popup.png",
+            "retry": "release-popup.png",
+            "differentFields": [],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "position": 5,
+            "reference": "rust-repeat-popup.png",
+            "retry": "release-repeat-popup.png",
+            "differentFields": [],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "position": 6,
+            "reference": "release-repeat-popup.png",
+            "retry": "rust-repeat-popup.png",
+            "differentFields": [],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 0,
+            "bounds": null
+          }
+        ],
+        "replayFirstPair": [
+          {
+            "changedPixels": 4,
+            "bounds": [
+              214,
+              135,
+              230,
+              151
+            ]
+          },
+          {
+            "changedPixels": 4,
+            "bounds": [
+              214,
+              135,
+              230,
+              151
+            ]
+          }
+        ],
+        "replayFailures": [
+          "The status button menu pixels differ",
+          "paired popup captures: Matched popup positions differ across attempts"
+        ],
+        "first": {
+          "buttonVsFixed": [
+            4,
+            0
+          ],
+          "reverse": 0,
+          "ownFirst": 0,
+          "ownSecond": 0
+        },
+        "second": {
+          "buttonVsFixed": [
+            4,
+            0
+          ],
+          "reverse": 0,
+          "ownFirst": 0,
+          "ownSecond": 0
+        }
+      },
+      "mac-x86_64": {
+        "order": [
+          "release",
+          "rust"
+        ],
+        "keychainPhases": 8,
+        "between": [
+          {
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "changedPixels": 0,
+            "bounds": null
+          }
+        ],
+        "fixed": [
+          {
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "changedPixels": 0,
+            "bounds": null
+          }
+        ],
+        "failures": []
+      }
+    },
+    "settings": {
+      "intel26": {
+        "archive": {
+          "id": 16668293483,
+          "digest": "sha256:df3d6084c3e60442bccbab43b4afca52aa14f2562cb72ab67d25aa2536628f74"
+        },
+        "requested": 24,
+        "available": 20,
+        "normalAndCompact": [
+          "Dark",
+          "Light"
+        ],
+        "report": "comparison-incomplete.json",
+        "pixels": 11783200,
+        "errors": [
+          "reference/Dark",
+          "reference/Light"
+        ],
+        "missingFiles": 12,
+        "wrongAppearance": [],
+        "invalidPanes": {},
+        "comparedAXEqual": 20,
+        "pixelDifferences": {},
+        "iconWaitSamples": [
+          "reference/Dark/selection-timeout.sample.txt",
+          "reference/Light/selection-timeout.sample.txt"
+        ],
+        "candidateInformationFrames": 4
+      },
+      "arm64": {
+        "archive": {
+          "id": 16669240650,
+          "digest": "sha256:4566e6a38cedf4f5aacb9300cb3303806cc60184cf87fc1b5d6f52b54b492eeb"
+        },
+        "requested": 24,
+        "available": 24,
+        "normalAndCompact": [
+          "Dark",
+          "Light"
+        ],
+        "report": "comparison.json",
+        "pixels": 14139840,
+        "errors": [],
+        "missingFiles": 0,
+        "wrongAppearance": [],
+        "invalidPanes": null,
+        "comparedAXEqual": 24,
+        "pixelDifferences": {},
+        "iconWaitSamples": [],
+        "candidateInformationFrames": 4
+      },
+      "intel15": {
+        "archive": {
+          "id": 16668613232,
+          "digest": "sha256:c1a8fbc0ca7833f594feff7a09b538985e7735d84b64bcff9ae31275e561cd70"
+        },
+        "requested": 24,
+        "available": 24,
+        "normalAndCompact": [
+          "Dark",
+          "Light"
+        ],
+        "report": "comparison.json",
+        "pixels": 14139840,
+        "errors": [],
+        "missingFiles": 0,
+        "wrongAppearance": [],
+        "invalidPanes": null,
+        "comparedAXEqual": 23,
+        "pixelDifferences": {
+          "Light/compact-information": {
+            "between": [
+              1,
+              1
+            ]
+          },
+          "Light/normal-general": {
+            "between": [
+              1,
+              1
+            ]
+          }
+        },
+        "iconWaitSamples": [],
+        "candidateInformationFrames": 4,
+        "generalStatus": {
+          "beforeReference": "Checking…",
+          "beforeCandidate": "Unavailable",
+          "afterBoth": "Unavailable"
+        }
+      }
+    },
+    "restart": {
+      "arm64": {
+        "archive": {
+          "id": 16669146811,
+          "digest": "sha256:25c57fb1c920ebe00d0be0f35aca11e71ae79ac8ca5896bc097ff2f9284bb770"
+        },
+        "completed": [
+          "published",
+          "rust",
+          "rapid-exit",
+          "rolled-back-bundle",
+          "published-veto-through-timeout",
+          "veto-through-timeout"
+        ],
+        "recoveryErrors": []
+      },
+      "x86_64": {
+        "archive": {
+          "id": 16668593222,
+          "digest": "sha256:83b20649ddb7fe23cf06b46909ccee2a80bcdd4729926447e0af5dde8d75f4ea"
+        },
+        "completed": [
+          "published",
+          "rust",
+          "rapid-exit",
+          "rolled-back-bundle",
+          "published-veto-through-timeout",
+          "veto-through-timeout"
+        ],
+        "recoveryErrors": [
+          "published",
+          "candidate"
+        ]
+      }
+    },
+    "app": {
+      "arm64": {
+        "archive": {
+          "id": 16669505928,
+          "digest": "sha256:7bdfe3a476e3f444aa72bd4d6077a67bc8ee292b14c15a21fbbc88a7a5dea611"
+        },
+        "os": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+        "power": "Now drawing from 'AC Power'",
+        "idle": {
+          "reference": {
+            "cpu_ms": 1138.25795833,
+            "energy_nj": 0,
+            "disk_read_bytes": 0,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 414,
+            "package_idle_wakeups": 332,
+            "logical_writes": 0,
+            "cpu_percent": 1.2640347642388148,
+            "resident_bytes": 88965120,
+            "footprint_bytes": 20662400,
+            "peak_footprint_bytes": 20760704
+          },
+          "candidate": {
+            "cpu_ms": 278.05604166,
+            "energy_nj": 0,
+            "disk_read_bytes": 16384,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 394,
+            "package_idle_wakeups": 280,
+            "logical_writes": 0,
+            "cpu_percent": 0.308721585309324,
+            "resident_bytes": 87556096,
+            "footprint_bytes": 19417088,
+            "peak_footprint_bytes": 19482624
+          }
+        },
+        "visibilityMs": {
+          "reference": {
+            "fresh_profile": 376.5319999999974,
+            "reopened_profile": 389.8238750000189
+          },
+          "candidate": {
+            "fresh_profile": 389.93208300001925,
+            "reopened_profile": 342.58774999997854
+          }
+        },
+        "pairedDelta": {
+          "fresh_profile": {
+            "visibleMs": -21.141,
+            "cpuMs": -24.137,
+            "userMs": -18.412,
+            "systemMs": -10.09,
+            "runnableMs": -74.832,
+            "pageins": 5,
+            "reads": 0
+          },
+          "reopened_profile": {
+            "visibleMs": -51.962,
+            "cpuMs": -27.043,
+            "userMs": -21.799,
+            "systemMs": 1.156,
+            "runnableMs": -136.96,
+            "pageins": 5,
+            "reads": 0
+          }
+        },
+        "visibilityIntervals": {
+          "fresh_profile": [
+            "earlier",
+            "overlap",
+            "overlap",
+            "overlap",
+            "overlap"
+          ],
+          "reopened_profile": [
+            "earlier",
+            "earlier",
+            "overlap",
+            "overlap",
+            "earlier"
+          ]
+        }
+      },
+      "x86_64": {
+        "archive": {
+          "id": 16669835142,
+          "digest": "sha256:f046fe216152b0a5fd44f2f7d95eba9770049bb0c2902bd5781d70ecf9c5294e"
+        },
+        "os": "macOS-26.7.3-x86_64-i386-64bit-Mach-O",
+        "power": "Now drawing from 'AC Power'",
+        "idle": {
+          "reference": {
+            "cpu_ms": 1058.637248,
+            "energy_nj": 0,
+            "disk_read_bytes": 0,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 404,
+            "package_idle_wakeups": 296,
+            "logical_writes": 0,
+            "cpu_percent": 1.1746968795452366,
+            "resident_bytes": 50376704,
+            "footprint_bytes": 13918208,
+            "peak_footprint_bytes": 13967360
+          },
+          "candidate": {
+            "cpu_ms": 224.16217399999994,
+            "energy_nj": 0,
+            "disk_read_bytes": 0,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 386,
+            "package_idle_wakeups": 277,
+            "logical_writes": 0,
+            "cpu_percent": 0.2488943944027909,
+            "resident_bytes": 48930816,
+            "footprint_bytes": 12816384,
+            "peak_footprint_bytes": 12857344
+          }
+        },
+        "visibilityMs": {
+          "reference": {
+            "fresh_profile": 600.0001810000413,
+            "reopened_profile": 525.3476430000319
+          },
+          "candidate": {
+            "fresh_profile": 523.3013120000578,
+            "reopened_profile": 514.7211819999029
+          }
+        },
+        "pairedDelta": {
+          "fresh_profile": {
+            "visibleMs": -108.65,
+            "cpuMs": -67.0,
+            "userMs": -51.395,
+            "systemMs": -15.605,
+            "runnableMs": -118.195,
+            "pageins": 13,
+            "reads": 0
+          },
+          "reopened_profile": {
+            "visibleMs": 20.045,
+            "cpuMs": 24.836,
+            "userMs": 22.464,
+            "systemMs": 1.139,
+            "runnableMs": 6.075,
+            "pageins": 13,
+            "reads": 0
+          }
+        },
+        "visibilityIntervals": {
+          "fresh_profile": [
+            "earlier",
+            "earlier",
+            "earlier",
+            "earlier",
+            "overlap"
+          ],
+          "reopened_profile": [
+            "earlier",
+            "earlier",
+            "overlap",
+            "overlap",
+            "later"
+          ]
+        }
+      }
+    },
+    "macPackage": {
+      "head": "111c8cf1ebaf1926d672b37ed232e63f8e1b9206",
+      "qa": {
+        "id": 16667693469,
+        "digest": "sha256:bbd8d3f7d1dd8ffdf53d2e286c88ff563bc8270166a73db2d5bf109bf6834ba0"
+      },
+      "dmg": {
+        "bytes": 30839481,
+        "sha256": "5650e9a888f1d4963be5925dc54369cbf4ce56f8f2da40c187b1c7142a6bf197"
+      },
+      "candidate": {
+        "bytes": 27376180,
+        "sha256": "78c4154d24fde00f7f3d4980299a0db09e165764ec68e36a5bdf47c13d54177d",
+        "executables": {
+          "MacOS/CodeRim": {
+            "bytes": 59778912,
+            "sha256": "6dc8a55dac761af9fe7ed72d466fcf9357a2687924cd71ac6a66d29abb632525",
+            "slices": {
+              "x86_64": {
+                "bytes": 30862208,
+                "__PAGEZERO": 0,
+                "__TEXT": 26157056,
+                "machineCode": 22935385,
+                "__DATA_CONST": 540672,
+                "__DATA": 569344,
+                "__LINKEDIT": 3595136,
+                "signature": 257376
+              },
+              "arm64": {
+                "bytes": 28895072,
+                "__PAGEZERO": 0,
+                "__TEXT": 24313856,
+                "machineCode": 20699304,
+                "__DATA_CONST": 606208,
+                "__DATA": 573440,
+                "__LINKEDIT": 3401568,
+                "signature": 74592
+              }
+            }
+          },
+          "PlugIns/CodeRimWidget.appex/Contents/MacOS/CodeRimWidget": {
+            "bytes": 1046592,
+            "sha256": "55417b1881e2fb1feba7a84cdab85ea687e76b692c2533173899b972b6c7d7a6",
+            "slices": {
+              "x86_64": {
+                "bytes": 505632,
+                "__PAGEZERO": 0,
+                "__TEXT": 335872,
+                "machineCode": 276887,
+                "__DATA_CONST": 12288,
+                "__DATA": 8192,
+                "__LINKEDIT": 149280,
+                "signature": 22832
+              },
+              "arm64": {
+                "bytes": 522304,
+                "__PAGEZERO": 0,
+                "__TEXT": 344064,
+                "machineCode": 274392,
+                "__DATA_CONST": 16384,
+                "__DATA": 16384,
+                "__LINKEDIT": 145472,
+                "signature": 20048
+              }
+            }
+          },
+          "Helpers/CodeRimClaudeBridge": {
+            "bytes": 137168,
+            "sha256": "7449c4140e85aad4850881d507eb967f29301f94e564624c640db2a472941c77",
+            "slices": {
+              "x86_64": {
+                "bytes": 47152,
+                "__PAGEZERO": 0,
+                "__TEXT": 16384,
+                "machineCode": 9040,
+                "__DATA_CONST": 4096,
+                "__DATA": 4096,
+                "__LINKEDIT": 22576,
+                "signature": 18496
+              },
+              "arm64": {
+                "bytes": 71632,
+                "__PAGEZERO": 0,
+                "__TEXT": 16384,
+                "machineCode": 8076,
+                "__DATA_CONST": 16384,
+                "__DATA": 16384,
+                "__LINKEDIT": 22480,
+                "signature": 18400
+              }
+            }
+          },
+          "Helpers/CodeRimCLI": {
+            "bytes": 1942784,
+            "sha256": "2d5538ec6fd30b176c0e04df3f063e0a5e18058157ba81c04d2637828f12c619",
+            "slices": {
+              "x86_64": {
+                "bytes": 955536,
+                "__PAGEZERO": 0,
+                "__TEXT": 671744,
+                "machineCode": 533696,
+                "__DATA_CONST": 20480,
+                "__DATA": 4096,
+                "__LINKEDIT": 259216,
+                "signature": 25568
+              },
+              "arm64": {
+                "bytes": 959744,
+                "__PAGEZERO": 0,
+                "__TEXT": 655360,
+                "machineCode": 463016,
+                "__DATA_CONST": 32768,
+                "__DATA": 16384,
+                "__LINKEDIT": 255232,
+                "signature": 20128
+              }
+            }
+          }
+        },
+        "identity": {
+          "CFBundleIdentifier": "dev.codexmeter.CodexMeter",
+          "CFBundleShortVersionString": "2.1.41",
+          "CFBundleVersion": "20141"
+        },
+        "contentsBytes": 66782702
+      },
+      "published": {
+        "bytes": 33022789,
+        "sha256": "4ac0af13250c2517683f3dd423df612db04a496913625cfea4021b19a0d4cf78",
+        "executables": {
+          "MacOS/CodeRim": {
+            "bytes": 109470416,
+            "sha256": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+            "slices": {
+              "x86_64": {
+                "bytes": 55765728,
+                "__PAGEZERO": 0,
+                "__TEXT": 24227840,
+                "machineCode": 21319087,
+                "__DATA_CONST": 479232,
+                "__DATA": 565248,
+                "__LINKEDIT": 30493408,
+                "signature": 451296
+              },
+              "arm64": {
+                "bytes": 53682896,
+                "__PAGEZERO": 0,
+                "__TEXT": 22396928,
+                "machineCode": 19278432,
+                "__DATA_CONST": 557056,
+                "__DATA": 557056,
+                "__LINKEDIT": 30171856,
+                "signature": 123744
+              }
+            }
+          },
+          "PlugIns/CodeRimWidget.appex/Contents/MacOS/CodeRimWidget": {
+            "bytes": 1788640,
+            "sha256": "b11b936763e2ff0902d536b5792f8506334f1d269db52573483edeb52ce8bfd1",
+            "slices": {
+              "x86_64": {
+                "bytes": 876960,
+                "__PAGEZERO": 0,
+                "__TEXT": 290816,
+                "machineCode": 237264,
+                "__DATA_CONST": 12288,
+                "__DATA": 8192,
+                "__LINKEDIT": 565664,
+                "signature": 25776
+              },
+              "arm64": {
+                "bytes": 887520,
+                "__PAGEZERO": 0,
+                "__TEXT": 294912,
+                "machineCode": 234764,
+                "__DATA_CONST": 16384,
+                "__DATA": 16384,
+                "__LINKEDIT": 559840,
+                "signature": 20816
+              }
+            }
+          },
+          "Helpers/CodeRimClaudeBridge": {
+            "bytes": 341600,
+            "sha256": "87cbcd4fc7fea4968a169c4dd03fd165974da2a7f24bd3724225ce954bd8f785",
+            "slices": {
+              "x86_64": {
+                "bytes": 145712,
+                "__PAGEZERO": 0,
+                "__TEXT": 40960,
+                "machineCode": 31018,
+                "__DATA_CONST": 4096,
+                "__DATA": 4096,
+                "__LINKEDIT": 96560,
+                "signature": 19408
+              },
+              "arm64": {
+                "bytes": 177760,
+                "__PAGEZERO": 0,
+                "__TEXT": 49152,
+                "machineCode": 30060,
+                "__DATA_CONST": 16384,
+                "__DATA": 16384,
+                "__LINKEDIT": 95840,
+                "signature": 18736
+              }
+            }
+          },
+          "Helpers/CodeRimCLI": {
+            "bytes": 2359760,
+            "sha256": "63e21843437284359290d3acf6b363638b9053bdfa5338cbf8d555b5ffad7016",
+            "slices": {
+              "x86_64": {
+                "bytes": 1166224,
+                "__PAGEZERO": 0,
+                "__TEXT": 356352,
+                "machineCode": 294944,
+                "__DATA_CONST": 16384,
+                "__DATA": 16384,
+                "__LINKEDIT": 777104,
+                "signature": 27328
+              },
+              "arm64": {
+                "bytes": 1163728,
+                "__PAGEZERO": 0,
+                "__TEXT": 360448,
+                "machineCode": 274116,
+                "__DATA_CONST": 16384,
+                "__DATA": 16384,
+                "__LINKEDIT": 770512,
+                "signature": 20640
+              }
+            }
+          }
+        },
+        "identity": {
+          "CFBundleIdentifier": "dev.codexmeter.CodexMeter",
+          "CFBundleShortVersionString": "2.1.41",
+          "CFBundleVersion": "20141"
+        },
+        "contentsBytes": 117676887
+      }
+    },
+    "iPhone": {
+      "archive": {
+        "id": 16668458409,
+        "digest": "sha256:a93106a1ed8790e5928e2b70a2a5b98b2bbe221f6c3f0d4931ea077bd9036fa1"
+      },
+      "sourceRevisions": {
+        "previous": "68adbbaede03385ca2e2953b671199ee60fbd1cd",
+        "candidate": "111c8cf1ebaf1926d672b37ed232e63f8e1b9206",
+        "published": "14c332b30fd35cd266b40a4f9384b4b065b63707"
+      },
+      "testCases": {
+        "1-previous": {
+          "testSearch()": "Failed",
+          "testSelectionTraits()": "Passed"
+        },
+        "2-candidate": {
+          "testSearch()": "Passed",
+          "testSelectionTraits()": "Passed"
+        },
+        "3-candidate": {
+          "testSearch()": "Passed",
+          "testSelectionTraits()": "Passed"
+        },
+        "4-previous": {
+          "testSearch()": "Passed",
+          "testSelectionTraits()": "Passed"
+        },
+        "5-published": {
+          "testSearch()": "Passed",
+          "testSelectionTraits()": "Passed"
+        }
+      },
+      "failedMessages": {
+        "1-previous": [
+          "Failed to get matching snapshot: Timed out while evaluating UI query."
+        ]
+      },
+      "exact": false,
+      "missing": {
+        "1-previous": {
+          "settled-no-provider": "Expected one PNG for settled-no-provider"
+        }
+      },
+      "frames": {
+        "settled-provider-list": {
+          "planned": 10,
+          "available": 10,
+          "equal": 10,
+          "unequal": {}
+        },
+        "settled-provider-match": {
+          "planned": 10,
+          "available": 10,
+          "equal": 10,
+          "unequal": {}
+        },
+        "settled-no-provider": {
+          "planned": 10,
+          "available": 6,
+          "equal": 1,
+          "unequal": {
+            "2-candidate vs 3-candidate": 394,
+            "2-candidate vs 4-previous": 394,
+            "2-candidate vs 5-published": 394,
+            "3-candidate vs 4-previous": 394,
+            "4-previous vs 5-published": 394
+          }
+        },
+        "before-provider-selection-screen": {
+          "planned": 10,
+          "available": 10,
+          "equal": 10,
+          "unequal": {}
+        }
+      },
+      "scope": "Hosted iOS Simulator. Four search and selection states on five visits. Pixel comparisons include each full recorded frame.",
+      "seconds": {
+        "1-previous": {
+          "Clock Monotonic Time": [
+            3.30267,
+            2.411041,
+            2.00323,
+            3.568246,
+            2.112198,
+            2.271305,
+            2.24518
+          ],
+          "CPU Time (mobile)": [
+            1.152964,
+            0.990504,
+            0.835723,
+            1.36401,
+            0.730052,
+            0.769829,
+            0.685144
+          ]
+        },
+        "2-candidate": {
+          "Clock Monotonic Time": [
+            2.684251,
+            2.269094,
+            2.021648,
+            2.054565,
+            2.216809,
+            2.087819,
+            2.2917
+          ],
+          "CPU Time (mobile)": [
+            0.681938,
+            0.804991,
+            0.795209,
+            0.676232,
+            0.821851,
+            0.714503,
+            0.829164
+          ]
+        },
+        "3-candidate": {
+          "Clock Monotonic Time": [
+            2.243677,
+            2.131681,
+            2.015392,
+            2.093222,
+            2.093355,
+            2.227682,
+            2.386921
+          ],
+          "CPU Time (mobile)": [
+            0.788647,
+            0.8023,
+            0.760832,
+            0.790622,
+            0.759332,
+            0.772733,
+            0.587014
+          ]
+        },
+        "4-previous": {
+          "Clock Monotonic Time": [
+            2.240601,
+            1.907393,
+            1.835895,
+            2.144318,
+            1.737232,
+            1.932796,
+            1.730817
+          ],
+          "CPU Time (mobile)": [
+            0.669831,
+            0.573888,
+            0.590603,
+            0.642422,
+            0.466861,
+            0.506452,
+            0.483356
+          ]
+        },
+        "5-published": {
+          "Clock Monotonic Time": [
+            2.907134,
+            2.560266,
+            2.725006,
+            2.435338,
+            3.230075,
+            3.015587,
+            2.533824
+          ],
+          "CPU Time (mobile)": [
+            0.667314,
+            0.781362,
+            0.792231,
+            0.716408,
+            0.789534,
+            0.764131,
+            0.632383
+          ]
+        }
+      },
+      "differentBounds": {
+        "1-previous vs 2-candidate": null,
+        "1-previous vs 3-candidate": null,
+        "1-previous vs 4-previous": null,
+        "1-previous vs 5-published": null,
+        "2-candidate vs 3-candidate": [
+          572,
+          1476,
+          577,
+          1541
+        ],
+        "2-candidate vs 4-previous": [
+          572,
+          1476,
+          577,
+          1541
+        ],
+        "2-candidate vs 5-published": [
+          572,
+          1476,
+          577,
+          1541
+        ],
+        "3-candidate vs 4-previous": [
+          572,
+          1476,
+          577,
+          1541
+        ],
+        "3-candidate vs 5-published": null,
+        "4-previous vs 5-published": [
+          572,
+          1476,
+          577,
+          1541
+        ]
+      }
+    },
+    "menuPlacement": {
+      "release-at-0": {
+        "popup": {
+          "Height": 152,
+          "Width": 231,
+          "X": 749,
+          "Y": 31
+        },
+        "placement": {
+          "atClick": {
+            "barHeight": 22,
+            "bounds": "{{763, 742}, {34, 22}}",
+            "inMenuBar": true,
+            "screen": "{{0, 0}, {1024, 768}}"
+          },
+          "initial": {
+            "barHeight": 22,
+            "bounds": "{{0, -11}, {34, 22}}",
+            "inMenuBar": false,
+            "screen": "{{0, 0}, {1024, 768}}"
+          }
+        }
+      },
+      "rust-at-1": {
+        "popup": {
+          "Height": 152,
+          "Width": 231,
+          "X": 749,
+          "Y": 31
+        },
+        "placement": {
+          "atClick": {
+            "barHeight": 22,
+            "bounds": "{{763, 742}, {34, 22}}",
+            "inMenuBar": true,
+            "screen": "{{0, 0}, {1024, 768}}"
+          },
+          "initial": {
+            "barHeight": 22,
+            "bounds": "{{0, -11}, {34, 22}}",
+            "inMenuBar": false,
+            "screen": "{{0, 0}, {1024, 768}}"
+          }
+        }
+      },
+      "rust-at-0": {
+        "popup": {
+          "Height": 152,
+          "Width": 231,
+          "X": 741,
+          "Y": 31
+        },
+        "placement": {
+          "atClick": {
+            "barHeight": 22,
+            "bounds": "{{755, 742}, {34, 22}}",
+            "inMenuBar": true,
+            "screen": "{{0, 0}, {1024, 768}}"
+          },
+          "initial": {
+            "barHeight": 22,
+            "bounds": "{{0, -11}, {34, 22}}",
+            "inMenuBar": false,
+            "screen": "{{0, 0}, {1024, 768}}"
+          }
+        }
+      },
+      "release-at-1": {
+        "popup": {
+          "Height": 152,
+          "Width": 231,
+          "X": 741,
+          "Y": 31
+        },
+        "placement": {
+          "atClick": {
+            "barHeight": 22,
+            "bounds": "{{755, 742}, {34, 22}}",
+            "inMenuBar": true,
+            "screen": "{{0, 0}, {1024, 768}}"
+          },
+          "initial": {
+            "barHeight": 22,
+            "bounds": "{{0, -11}, {34, 22}}",
+            "inMenuBar": false,
+            "screen": "{{0, 0}, {1024, 768}}"
+          }
+        }
+      }
+    },
+    "desktopScope": "Two full-frame decoders. Both signed orders differed on four pixels at the bottom right of the first ARM status popup. Same-position replay matched all six pixel buffers but only four complete observations. The button and popup both shifted eight points horizontally between runs. Both Intel 26 reference Information selections timed out in IconServices. Only Windows x64 supplied desktop pixels and successful tray registration. ARM64 failed the public control when adding its icon.",
+    "phoneScope": "The simulator reported seven timing samples per visit. After measurement, the first run of the previous build timed out locating the search field to enter no-such-provider. Its selection case passed. Four frame pairs were unavailable. Five available pairs differ in the same six by 66 pixel area in empty search, including two visits to the candidate. The separate dashboard step and mobile contract job passed.",
+    "scope": "First attempt on hosted machines. Idle uses three pairs, each with 45 seconds of warmup and 90 seconds of observation. Launch values are first visible window polling times and sample costs with five fresh and five reopened pairs on each Mac. Median paired deltas are candidate minus published. Zero energy counters cannot establish power or battery impact. The package here is ad hoc."
+  },
+  "changes": {
+    "calendar": {
+      "commit": "118a9d27edbfb06c35ff16ce5ceb60139db03e79",
+      "formal": "INCONCLUSIVE",
+      "independentDimensions": 6,
+      "verification": [
+        "released-calendar-bits",
+        "calendar-cost-and-boundary-probes",
+        "complete-sqlite-reads",
+        "prior-driver-and-bridge-build"
+      ]
+    },
+    "privateStorage": {
+      "commit": "cfd55d5b96768a99b8fee8eb309de214208d3ec4",
+      "formal": "INCONCLUSIVE",
+      "independentDimensions": 6,
+      "verification": [
+        "synthetic-and-failure-scheduling",
+        "published-private-stores",
+        "paired-timing",
+        "preserve-timeouts-and-serial-sites"
+      ]
+    },
+    "aggregates": {
+      "commit": "5cb7b233e75ea139a22e0a1b24b46504b9517feb",
+      "formal": "INCONCLUSIVE",
+      "independentDimensions": 6,
+      "verification": [
+        "cargo-fmt-clippy-tests",
+        "public-and-prior-database-output",
+        "group-boundaries-and-interruption",
+        "paired-db-performance"
+      ]
+    },
+    "limits": {
+      "commit": "dddee068ac73d96e56f044969369eee8748a9e70",
+      "formal": "INCONCLUSIVE",
+      "independentDimensions": 6,
+      "verification": [
+        "public-and-prior-persisted-oracles",
+        "limits-and-overflow",
+        "regression-injection",
+        "no-removed-assertions"
+      ]
+    },
+    "general": {
+      "commit": "9e98a01b85611543551e6bdcc9df7784a2638f47",
+      "formal": "INCONCLUSIVE",
+      "independentDimensions": 6,
+      "verification": [
+        "replay-hosted-ax-trees",
+        "reject-missing-stale-and-other-controls",
+        "retain-timeout-and-before-after-signals",
+        "verify-original-screenshot-contract"
+      ]
+    }
+  },
+  "calendar": {
+    "decision": "The callback was only used for macOS calendar operations. Compute both the requested interval and the boundaries in one Foundation pass, using the original end instant. Preserve the 120-month switch and the one-microsecond upper bound. The historical Swift comparison links its original private calendar object only in the test driver.",
+    "exact": {
+      "calendars": 16,
+      "timeZones": 10,
+      "epochs": 12,
+      "rangesPerArchitecture": 84480,
+      "bucketsPerArchitecture": 2531678,
+      "sha256": "1c0c4a9e414c8eb0c193a5d6a83f920c900f198c1391045349f3d07a99086b6e",
+      "variants": [
+        "published",
+        "prior Rust bridge",
+        "native with Rust accounting",
+        "native without Rust accounting"
+      ]
+    },
+    "method": "Apple Silicon and Rosetta. 18 balanced process observations of 1,500 schedules for each range. New York, Gregorian. The all-time history span rotates. Peak RSS covers the whole process. The database deltas are native minus prior in CPU ns, elapsed ns and peak resident bytes, with 16 balanced pairs per shape. Daily and longer projections use synthetic schema 18 data.",
+    "interruptedMeasurement": "The first Rosetta timing parser received an error instead of numbers. The failing side and original message were lost. A new run logging failures finished all pairs. The separate reopen check observed no error in 1,920 processes. The initial cause remains unknown.",
+    "measurements": {
+      "arm64": {
+        "schedule": {
+          "today": {
+            "cpuNs": {
+              "published": 50804.6667,
+              "bridge": 4870.3333,
+              "native": 4710.6667
+            },
+            "elapsedNs": {
+              "published": 50883.4723,
+              "bridge": 4964.0833,
+              "native": 4789.5557
+            },
+            "peakResidentBytes": {
+              "published": 6815744.0,
+              "bridge": 6979584.0,
+              "native": 6717440.0
+            }
+          },
+          "sevenDays": {
+            "cpuNs": {
+              "published": 58149.6667,
+              "bridge": 11299.6667,
+              "native": 11212.0
+            },
+            "elapsedNs": {
+              "published": 58217.153,
+              "bridge": 11407.2917,
+              "native": 11303.6253
+            },
+            "peakResidentBytes": {
+              "published": 6815744.0,
+              "bridge": 6979584.0,
+              "native": 6717440.0
+            }
+          },
+          "thirtyDays": {
+            "cpuNs": {
+              "published": 77355.6667,
+              "bridge": 31931.6667,
+              "native": 30792.6667
+            },
+            "elapsedNs": {
+              "published": 77998.0833,
+              "bridge": 32298.9167,
+              "native": 31163.028
+            },
+            "peakResidentBytes": {
+              "published": 6848512.0,
+              "bridge": 7012352.0,
+              "native": 6750208.0
+            }
+          },
+          "allTime": {
+            "cpuNs": {
+              "published": 123971.3333,
+              "bridge": 99963.0,
+              "native": 99570.3333
+            },
+            "elapsedNs": {
+              "published": 124129.236,
+              "bridge": 100201.361,
+              "native": 99670.4167
+            },
+            "peakResidentBytes": {
+              "published": 6881280.0,
+              "bridge": 7045120.0,
+              "native": 6848512.0
+            }
+          }
+        },
+        "driverReopens": {
+          "before": 480,
+          "after": 480
+        },
+        "databasePairedMedianDeltas": {
+          "0/today": [
+            -900.0,
+            -898.5,
+            -8192.0
+          ],
+          "0/sevenDays": [
+            -708.5,
+            -699.5,
+            -16384.0
+          ],
+          "0/thirtyDays": [
+            -2883.0,
+            -2878.5,
+            -24576.0
+          ],
+          "0/allTime": [
+            -550.0,
+            -642.0,
+            -16384.0
+          ],
+          "85/today": [
+            -650.0,
+            -1144.0,
+            32768.0
+          ],
+          "85/sevenDays": [
+            -958.0,
+            -1673.0,
+            49152.0
+          ],
+          "85/thirtyDays": [
+            -1783.5,
+            -852.0,
+            49152.0
+          ],
+          "85/allTime": [
+            -3716.5,
+            -4550.5,
+            49152.0
+          ],
+          "5000/today": [
+            -8375.0,
+            -8213.0,
+            32768.0
+          ],
+          "5000/sevenDays": [
+            49375.0,
+            132406.0,
+            57344.0
+          ],
+          "5000/thirtyDays": [
+            -53625.0,
+            46922.0,
+            32768.0
+          ],
+          "5000/allTime": [
+            45875.0,
+            22292.0,
+            24576.0
+          ]
+        }
+      },
+      "x86_64": {
+        "schedule": {
+          "today": {
+            "cpuNs": {
+              "published": 92856.6667,
+              "bridge": 9339.6667,
+              "native": 8577.0
+            },
+            "elapsedNs": {
+              "published": 93008.9303,
+              "bridge": 9520.3613,
+              "native": 8716.861
+            },
+            "peakResidentBytes": {
+              "published": 4067328.0,
+              "bridge": 4186112.0,
+              "native": 4046848.0
+            }
+          },
+          "sevenDays": {
+            "cpuNs": {
+              "published": 106433.0,
+              "bridge": 21751.0,
+              "native": 20420.0
+            },
+            "elapsedNs": {
+              "published": 106765.3893,
+              "bridge": 21953.2637,
+              "native": 20667.236
+            },
+            "peakResidentBytes": {
+              "published": 4091904.0,
+              "bridge": 4192256.0,
+              "native": 4046848.0
+            }
+          },
+          "thirtyDays": {
+            "cpuNs": {
+              "published": 147371.3333,
+              "bridge": 59945.0,
+              "native": 57401.0
+            },
+            "elapsedNs": {
+              "published": 147667.8193,
+              "bridge": 60105.7637,
+              "native": 57949.0553
+            },
+            "peakResidentBytes": {
+              "published": 4089856.0,
+              "bridge": 4188160.0,
+              "native": 4048896.0
+            }
+          },
+          "allTime": {
+            "cpuNs": {
+              "published": 236026.3333,
+              "bridge": 190288.3333,
+              "native": 183715.0
+            },
+            "elapsedNs": {
+              "published": 236568.2777,
+              "bridge": 190861.028,
+              "native": 184655.625
+            },
+            "peakResidentBytes": {
+              "published": 4149248.0,
+              "bridge": 4253696.0,
+              "native": 4192256.0
+            }
+          }
+        },
+        "driverReopens": {
+          "before": 480,
+          "after": 480
+        },
+        "databasePairedMedianDeltas": {
+          "0/today": [
+            -475.0,
+            142.5,
+            -2048.0
+          ],
+          "0/sevenDays": [
+            -2908.0,
+            -2864.0,
+            -28672.0
+          ],
+          "0/thirtyDays": [
+            -4483.5,
+            -3520.0,
+            -4096.0
+          ],
+          "0/allTime": [
+            -1083.5,
+            -1506.5,
+            -28672.0
+          ],
+          "85/today": [
+            -3933.5,
+            -3205.0,
+            -22528.0
+          ],
+          "85/sevenDays": [
+            -1008.0,
+            -1334.5,
+            -4096.0
+          ],
+          "85/thirtyDays": [
+            -13059.0,
+            -13691.0,
+            -38912.0
+          ],
+          "85/allTime": [
+            3041.5,
+            4798.5,
+            -8192.0
+          ],
+          "5000/today": [
+            2375.0,
+            -1417.0,
+            -6144.0
+          ],
+          "5000/sevenDays": [
+            8375.0,
+            11083.5,
+            16384.0
+          ],
+          "5000/thirtyDays": [
+            425500.0,
+            112026.0,
+            24576.0
+          ],
+          "5000/allTime": [
+            189125.0,
+            574604.0,
+            83968.0
+          ]
+        }
+      }
+    }
+  },
+  "storageCI": {
+    "scope": "Two local before/after pairs per architecture for three drivers. The second pair reversed the order. Each discovery driver compares the same files across three builds. File identities differ between independent temporary directories. These timings exclude the rest of CI.",
+    "pairsSeconds": {
+      "arm64": [
+        [
+          40.0228,
+          23.4634
+        ],
+        [
+          36.5723,
+          24.3171
+        ]
+      ],
+      "x86_64": [
+        [
+          56.0477,
+          32.0664
+        ],
+        [
+          54.7886,
+          31.6048
+        ]
+      ]
+    },
+    "decision": "The existing two workers now cover 15 of 22 primary storage comparisons. Event import, counter recovery and APFS discovery have private stores. All 27 commands and time limits are unchanged. Multi-failure reporting keeps all errors but may name a different failure first. Three Python versions exercised 28 schedules each."
+  },
+  "sqlite": {
+    "decision": "Rust consumes one sorted SQLite range scan. Model IDs index totals directly. Each model tracks its most recent bucket index in a single vector of populated pairs. Project and session limits still count distinct model groups, and incomplete cache writes still participate in overflow checks.",
+    "variants": "Before uses the hosted source. Calendar only uses Foundation with the preceding Rust query. Combined adds the flat Rust scan. The hash experiment kept the bucket hash table. The per-model experiment used separate vectors and regressed when 512 models occupied one bucket. Both experiments were discarded.",
+    "direct": "Five separate C processes per measured shape and implementation. Rows are bucket count by model count. Values are median changes in bytes in use across malloc zones between the prepared, warmed, indexed synthetic statement and the first callback, including any SQLite allocation. The scan has all summaries at that point. This is separate from peak resident memory.",
+    "coverage": "Per architecture, 276 persisted outputs or errors compared with v2.1.41, 48 additional comparisons across four calendars, 18 cardinality checks, three interruption cases, ten timing inputs with serialized snapshots and 25 low-level bucket cases. The latter compare sorted records and include existing and new pairs at the 8,192 limit, overflow, missing values and threshold inputs.",
+    "timing": "18 balanced process triples. Each cell lists median CPU ns and elapsed ns per query and process peak resident bytes. Nonempty original fixtures rotate session projects, causing the legacy session query to handle ambiguous IDs. Stable fixtures keep a single project per session. The independent published comparison took seven alternating observations of seven calls per side. No app launch or GUI in these measurements.",
+    "measurements": {
+      "arm64": {
+        "sqlite": {
+          "stable/85/thirtyDays": {
+            "cpuNs": {
+              "before": 221353.0,
+              "calendarOnly": 219060.0,
+              "combined": 206973.5,
+              "pairedDeltaFromBefore": -13534.5,
+              "pairedDeltaFromCalendarOnly": -12914.0,
+              "improvedPairsFromCalendarOnly": 18,
+              "improvedPairsFromBefore": 17
+            },
+            "elapsedNs": {
+              "before": 221423.0,
+              "calendarOnly": 219295.0,
+              "combined": 206994.0,
+              "pairedDeltaFromBefore": -13260.5,
+              "pairedDeltaFromCalendarOnly": -13280.0,
+              "improvedPairsFromCalendarOnly": 18,
+              "improvedPairsFromBefore": 17
+            },
+            "peakResidentBytes": {
+              "before": 8912896.0,
+              "calendarOnly": 8962048.0,
+              "combined": 8912896.0,
+              "pairedDeltaFromBefore": 8192.0,
+              "pairedDeltaFromCalendarOnly": -57344.0,
+              "improvedPairsFromCalendarOnly": 12,
+              "improvedPairsFromBefore": 7
+            }
+          },
+          "stable/5000/thirtyDays": {
+            "cpuNs": {
+              "before": 4819500.0,
+              "calendarOnly": 4835500.0,
+              "combined": 4355500.0,
+              "pairedDeltaFromBefore": -533500.0,
+              "pairedDeltaFromCalendarOnly": -558500.0,
+              "improvedPairsFromCalendarOnly": 18,
+              "improvedPairsFromBefore": 18
+            },
+            "elapsedNs": {
+              "before": 4815625.0,
+              "calendarOnly": 4832604.0,
+              "combined": 4406500.0,
+              "pairedDeltaFromBefore": -451791.5,
+              "pairedDeltaFromCalendarOnly": -543209.0,
+              "improvedPairsFromCalendarOnly": 16,
+              "improvedPairsFromBefore": 16
+            },
+            "peakResidentBytes": {
+              "before": 9240576.0,
+              "calendarOnly": 9273344.0,
+              "combined": 9109504.0,
+              "pairedDeltaFromBefore": -131072.0,
+              "pairedDeltaFromCalendarOnly": -163840.0,
+              "improvedPairsFromCalendarOnly": 18,
+              "improvedPairsFromBefore": 17
+            }
+          },
+          "stable/5000/sevenDays": {
+            "cpuNs": {
+              "before": 1137333.0,
+              "calendarOnly": 1136083.0,
+              "combined": 986083.0,
+              "pairedDeltaFromBefore": -144416.0,
+              "pairedDeltaFromCalendarOnly": -139999.5,
+              "improvedPairsFromCalendarOnly": 16,
+              "improvedPairsFromBefore": 18
+            },
+            "elapsedNs": {
+              "before": 1137708.0,
+              "calendarOnly": 1140045.0,
+              "combined": 985631.5,
+              "pairedDeltaFromBefore": -144240.0,
+              "pairedDeltaFromCalendarOnly": -139941.0,
+              "improvedPairsFromCalendarOnly": 16,
+              "improvedPairsFromBefore": 18
+            },
+            "peakResidentBytes": {
+              "before": 9109504.0,
+              "calendarOnly": 9158656.0,
+              "combined": 9093120.0,
+              "pairedDeltaFromBefore": -16384.0,
+              "pairedDeltaFromCalendarOnly": -65536.0,
+              "improvedPairsFromCalendarOnly": 17,
+              "improvedPairsFromBefore": 10
+            }
+          },
+          "stable/65000/thirtyDays": {
+            "cpuNs": {
+              "before": 68820000.0,
+              "calendarOnly": 69348000.0,
+              "combined": 61758000.0,
+              "pairedDeltaFromBefore": -6876500.0,
+              "pairedDeltaFromCalendarOnly": -6555500.0,
+              "improvedPairsFromCalendarOnly": 17,
+              "improvedPairsFromBefore": 17
+            },
+            "elapsedNs": {
+              "before": 68851979.0,
+              "calendarOnly": 69600000.0,
+              "combined": 61966812.5,
+              "pairedDeltaFromBefore": -6873145.5,
+              "pairedDeltaFromCalendarOnly": -6554396.0,
+              "improvedPairsFromCalendarOnly": 14,
+              "improvedPairsFromBefore": 15
+            },
+            "peakResidentBytes": {
+              "before": 14385152.0,
+              "calendarOnly": 14417920.0,
+              "combined": 14262272.0,
+              "pairedDeltaFromBefore": -122880.0,
+              "pairedDeltaFromCalendarOnly": -147456.0,
+              "improvedPairsFromCalendarOnly": 18,
+              "improvedPairsFromBefore": 18
+            }
+          },
+          "original/0/thirtyDays": {
+            "cpuNs": {
+              "before": 51124.5,
+              "calendarOnly": 48416.0,
+              "combined": 48399.5,
+              "pairedDeltaFromBefore": -2400.0,
+              "pairedDeltaFromCalendarOnly": 317.0,
+              "improvedPairsFromCalendarOnly": 8,
+              "improvedPairsFromBefore": 15
+            },
+            "elapsedNs": {
+              "before": 51068.0,
+              "calendarOnly": 48372.5,
+              "combined": 48396.0,
+              "pairedDeltaFromBefore": -2399.0,
+              "pairedDeltaFromCalendarOnly": 312.0,
+              "improvedPairsFromCalendarOnly": 8,
+              "improvedPairsFromBefore": 15
+            },
+            "peakResidentBytes": {
+              "before": 8175616.0,
+              "calendarOnly": 8159232.0,
+              "combined": 8208384.0,
+              "pairedDeltaFromBefore": 32768.0,
+              "pairedDeltaFromCalendarOnly": 49152.0,
+              "improvedPairsFromCalendarOnly": 1,
+              "improvedPairsFromBefore": 3
+            }
+          },
+          "original/85/thirtyDays": {
+            "cpuNs": {
+              "before": 283558.0,
+              "calendarOnly": 280958.0,
+              "combined": 270608.0,
+              "pairedDeltaFromBefore": -12600.5,
+              "pairedDeltaFromCalendarOnly": -9467.0,
+              "improvedPairsFromCalendarOnly": 17,
+              "improvedPairsFromBefore": 17
+            },
+            "elapsedNs": {
+              "before": 283524.5,
+              "calendarOnly": 280940.0,
+              "combined": 270694.5,
+              "pairedDeltaFromBefore": -12632.5,
+              "pairedDeltaFromCalendarOnly": -8336.5,
+              "improvedPairsFromCalendarOnly": 16,
+              "improvedPairsFromBefore": 17
+            },
+            "peakResidentBytes": {
+              "before": 8814592.0,
+              "calendarOnly": 8863744.0,
+              "combined": 8798208.0,
+              "pairedDeltaFromBefore": -24576.0,
+              "pairedDeltaFromCalendarOnly": -81920.0,
+              "improvedPairsFromCalendarOnly": 18,
+              "improvedPairsFromBefore": 11
+            }
+          },
+          "original/5000/today": {
+            "cpuNs": {
+              "before": 230100.0,
+              "calendarOnly": 223500.0,
+              "combined": 221700.0,
+              "pairedDeltaFromBefore": -9700.0,
+              "pairedDeltaFromCalendarOnly": -5100.0,
+              "improvedPairsFromCalendarOnly": 12,
+              "improvedPairsFromBefore": 11
+            },
+            "elapsedNs": {
+              "before": 229749.5,
+              "calendarOnly": 223100.0,
+              "combined": 221283.0,
+              "pairedDeltaFromBefore": -9762.5,
+              "pairedDeltaFromCalendarOnly": -5146.0,
+              "improvedPairsFromCalendarOnly": 12,
+              "improvedPairsFromBefore": 11
+            },
+            "peakResidentBytes": {
+              "before": 8650752.0,
+              "calendarOnly": 8732672.0,
+              "combined": 8683520.0,
+              "pairedDeltaFromBefore": 32768.0,
+              "pairedDeltaFromCalendarOnly": -40960.0,
+              "improvedPairsFromCalendarOnly": 12,
+              "improvedPairsFromBefore": 3
+            }
+          },
+          "original/5000/sevenDays": {
+            "cpuNs": {
+              "before": 1916200.0,
+              "calendarOnly": 1911100.0,
+              "combined": 1841400.0,
+              "pairedDeltaFromBefore": -104600.0,
+              "pairedDeltaFromCalendarOnly": -66600.0,
+              "improvedPairsFromCalendarOnly": 16,
+              "improvedPairsFromBefore": 15
+            },
+            "elapsedNs": {
+              "before": 1916129.0,
+              "calendarOnly": 1910658.0,
+              "combined": 1841150.0,
+              "pairedDeltaFromBefore": -105583.5,
+              "pairedDeltaFromCalendarOnly": -63912.5,
+              "improvedPairsFromCalendarOnly": 16,
+              "improvedPairsFromBefore": 16
+            },
+            "peakResidentBytes": {
+              "before": 9068544.0,
+              "calendarOnly": 9117696.0,
+              "combined": 9052160.0,
+              "pairedDeltaFromBefore": 0.0,
+              "pairedDeltaFromCalendarOnly": -73728.0,
+              "improvedPairsFromCalendarOnly": 16,
+              "improvedPairsFromBefore": 7
+            }
+          },
+          "original/5000/thirtyDays": {
+            "cpuNs": {
+              "before": 8817400.0,
+              "calendarOnly": 8967300.0,
+              "combined": 8420800.0,
+              "pairedDeltaFromBefore": -480900.0,
+              "pairedDeltaFromCalendarOnly": -472600.0,
+              "improvedPairsFromCalendarOnly": 18,
+              "improvedPairsFromBefore": 18
+            },
+            "elapsedNs": {
+              "before": 8966128.5,
+              "calendarOnly": 9068908.0,
+              "combined": 8508254.0,
+              "pairedDeltaFromBefore": -506866.0,
+              "pairedDeltaFromCalendarOnly": -470733.5,
+              "improvedPairsFromCalendarOnly": 16,
+              "improvedPairsFromBefore": 17
+            },
+            "peakResidentBytes": {
+              "before": 9453568.0,
+              "calendarOnly": 9502720.0,
+              "combined": 9412608.0,
+              "pairedDeltaFromBefore": -49152.0,
+              "pairedDeltaFromCalendarOnly": -114688.0,
+              "improvedPairsFromCalendarOnly": 17,
+              "improvedPairsFromBefore": 15
+            }
+          },
+          "original/5000/allTime": {
+            "cpuNs": {
+              "before": 9001500.0,
+              "calendarOnly": 8975700.0,
+              "combined": 8654900.0,
+              "pairedDeltaFromBefore": -399900.0,
+              "pairedDeltaFromCalendarOnly": -477700.0,
+              "improvedPairsFromCalendarOnly": 18,
+              "improvedPairsFromBefore": 18
+            },
+            "elapsedNs": {
+              "before": 9014250.0,
+              "calendarOnly": 8988295.5,
+              "combined": 8674604.0,
+              "pairedDeltaFromBefore": -390129.0,
+              "pairedDeltaFromCalendarOnly": -484104.5,
+              "improvedPairsFromCalendarOnly": 17,
+              "improvedPairsFromBefore": 18
+            },
+            "peakResidentBytes": {
+              "before": 9338880.0,
+              "calendarOnly": 9363456.0,
+              "combined": 9314304.0,
+              "pairedDeltaFromBefore": -32768.0,
+              "pairedDeltaFromCalendarOnly": -49152.0,
+              "improvedPairsFromCalendarOnly": 17,
+              "improvedPairsFromBefore": 16
+            }
+          }
+        },
+        "atFirstCallbackBytes": {
+          "512x16": {
+            "before": 2661952,
+            "hash": 2661952,
+            "flat": 1121856,
+            "perModel": 1056320
+          },
+          "30x13": {
+            "before": 102704,
+            "hash": 102704,
+            "flat": 86320,
+            "perModel": 57648
+          },
+          "30x5": {
+            "before": 51696,
+            "hash": 51696,
+            "flat": 51696,
+            "perModel": 23024
+          },
+          "30x256": {
+            "before": 2766592,
+            "hash": 2766592,
+            "flat": 1226496,
+            "perModel": 1160960
+          },
+          "1x512": {
+            "before": 412416,
+            "hash": 396032,
+            "flat": 297728,
+            "perModel": 477952
+          },
+          "7x256": {
+            "before": 456448,
+            "hash": 456448,
+            "flat": 390912,
+            "perModel": 374528
+          },
+          "512x1": {
+            "before": 181840,
+            "hash": 181840,
+            "flat": 83536,
+            "perModel": 67152
+          },
+          "1x1": {
+            "before": 2384,
+            "hash": 2384,
+            "flat": 2256,
+            "perModel": 2128
+          },
+          "2x512": {
+            "before": 576256,
+            "hash": 559872,
+            "flat": 363264
+          },
+          "3x128": {
+            "before": 163072,
+            "hash": 163072,
+            "flat": 146688
+          },
+          "30x1": {
+            "before": 13904,
+            "hash": 13904,
+            "flat": 6736
+          },
+          "120x4": {
+            "before": 182736,
+            "hash": 182736,
+            "flat": 84432
+          },
+          "24x3": {
+            "before": 26256,
+            "hash": 26256,
+            "flat": 22160
+          },
+          "18x127": {
+            "before": 735984,
+            "hash": 707312,
+            "flat": 592624
+          },
+          "31x98": {
+            "before": 701472,
+            "hash": 701472,
+            "flat": 586784
+          }
+        },
+        "publicVsCombinedMs": {
+          "0": {
+            "release": 0.229565,
+            "rust": 0.066839
+          },
+          "85": {
+            "release": 0.619196,
+            "rust": 0.34525
+          },
+          "5000": {
+            "release": 18.950488,
+            "rust": 8.505077
+          },
+          "65000": {
+            "release": 313.331452,
+            "rust": 142.731732
+          }
+        },
+        "verificationSHA256": {
+          "publicDatabase": "2845368719629f5cd70bbaca9796f61916d64e28d21729ded954fdd43be6e117",
+          "limitsAndCalendars": "9df07027da7a8e68f1723a86349b64dc4f4f62da5b78a1fac0aca37c075780d8",
+          "bucketResults": "dc19caf7a8ede4bd0a952661a7003ab018860768871dc8cedd84f96693272475"
+        }
+      },
+      "x86_64": {
+        "sqlite": {
+          "stable/85/thirtyDays": {
+            "cpuNs": {
+              "before": 397465.0,
+              "calendarOnly": 385741.0,
+              "combined": 355163.5,
+              "pairedDeltaFromBefore": -33940.0,
+              "pairedDeltaFromCalendarOnly": -26594.5,
+              "improvedPairsFromCalendarOnly": 16,
+              "improvedPairsFromBefore": 18
+            },
+            "elapsedNs": {
+              "before": 399181.5,
+              "calendarOnly": 385900.5,
+              "combined": 355291.5,
+              "pairedDeltaFromBefore": -35398.5,
+              "pairedDeltaFromCalendarOnly": -26345.5,
+              "improvedPairsFromCalendarOnly": 16,
+              "improvedPairsFromBefore": 17
+            },
+            "peakResidentBytes": {
+              "before": 5734400.0,
+              "calendarOnly": 5564416.0,
+              "combined": 5517312.0,
+              "pairedDeltaFromBefore": -124928.0,
+              "pairedDeltaFromCalendarOnly": -2048.0,
+              "improvedPairsFromCalendarOnly": 9,
+              "improvedPairsFromBefore": 14
+            }
+          },
+          "stable/5000/thirtyDays": {
+            "cpuNs": {
+              "before": 7778500.0,
+              "calendarOnly": 7996500.0,
+              "combined": 6757500.0,
+              "pairedDeltaFromBefore": -1048500.0,
+              "pairedDeltaFromCalendarOnly": -1064500.0,
+              "improvedPairsFromCalendarOnly": 18,
+              "improvedPairsFromBefore": 18
+            },
+            "elapsedNs": {
+              "before": 7774125.0,
+              "calendarOnly": 8010146.0,
+              "combined": 6760729.0,
+              "pairedDeltaFromBefore": -1050250.0,
+              "pairedDeltaFromCalendarOnly": -1058938.0,
+              "improvedPairsFromCalendarOnly": 17,
+              "improvedPairsFromBefore": 17
+            },
+            "peakResidentBytes": {
+              "before": 6031360.0,
+              "calendarOnly": 6037504.0,
+              "combined": 5949440.0,
+              "pairedDeltaFromBefore": -69632.0,
+              "pairedDeltaFromCalendarOnly": -90112.0,
+              "improvedPairsFromCalendarOnly": 17,
+              "improvedPairsFromBefore": 18
+            }
+          },
+          "stable/5000/sevenDays": {
+            "cpuNs": {
+              "before": 1820666.0,
+              "calendarOnly": 1840916.5,
+              "combined": 1581249.5,
+              "pairedDeltaFromBefore": -248750.0,
+              "pairedDeltaFromCalendarOnly": -260333.5,
+              "improvedPairsFromCalendarOnly": 18,
+              "improvedPairsFromBefore": 18
+            },
+            "elapsedNs": {
+              "before": 1829465.0,
+              "calendarOnly": 1849378.0,
+              "combined": 1598829.5,
+              "pairedDeltaFromBefore": -249316.5,
+              "pairedDeltaFromCalendarOnly": -263041.5,
+              "improvedPairsFromCalendarOnly": 18,
+              "improvedPairsFromBefore": 18
+            },
+            "peakResidentBytes": {
+              "before": 5777408.0,
+              "calendarOnly": 5851136.0,
+              "combined": 5765120.0,
+              "pairedDeltaFromBefore": -14336.0,
+              "pairedDeltaFromCalendarOnly": -30720.0,
+              "improvedPairsFromCalendarOnly": 12,
+              "improvedPairsFromBefore": 10
+            }
+          },
+          "stable/65000/thirtyDays": {
+            "cpuNs": {
+              "before": 105683000.0,
+              "calendarOnly": 102269500.0,
+              "combined": 89934000.0,
+              "pairedDeltaFromBefore": -15457000.0,
+              "pairedDeltaFromCalendarOnly": -11881500.0,
+              "improvedPairsFromCalendarOnly": 18,
+              "improvedPairsFromBefore": 17
+            },
+            "elapsedNs": {
+              "before": 106355542.0,
+              "calendarOnly": 103047125.0,
+              "combined": 90536916.5,
+              "pairedDeltaFromBefore": -15255125.5,
+              "pairedDeltaFromCalendarOnly": -12156333.0,
+              "improvedPairsFromCalendarOnly": 15,
+              "improvedPairsFromBefore": 15
+            },
+            "peakResidentBytes": {
+              "before": 11214848.0,
+              "calendarOnly": 11223040.0,
+              "combined": 11114496.0,
+              "pairedDeltaFromBefore": -102400.0,
+              "pairedDeltaFromCalendarOnly": -118784.0,
+              "improvedPairsFromCalendarOnly": 17,
+              "improvedPairsFromBefore": 17
+            }
+          },
+          "original/0/thirtyDays": {
+            "cpuNs": {
+              "before": 97649.5,
+              "calendarOnly": 91174.5,
+              "combined": 93491.0,
+              "pairedDeltaFromBefore": -4583.5,
+              "pairedDeltaFromCalendarOnly": 1991.5,
+              "improvedPairsFromCalendarOnly": 4,
+              "improvedPairsFromBefore": 16
+            },
+            "elapsedNs": {
+              "before": 97650.5,
+              "calendarOnly": 91063.5,
+              "combined": 93427.0,
+              "pairedDeltaFromBefore": -4616.0,
+              "pairedDeltaFromCalendarOnly": 1759.0,
+              "improvedPairsFromCalendarOnly": 5,
+              "improvedPairsFromBefore": 15
+            },
+            "peakResidentBytes": {
+              "before": 5146624.0,
+              "calendarOnly": 5124096.0,
+              "combined": 5144576.0,
+              "pairedDeltaFromBefore": -14336.0,
+              "pairedDeltaFromCalendarOnly": 18432.0,
+              "improvedPairsFromCalendarOnly": 4,
+              "improvedPairsFromBefore": 11
+            }
+          },
+          "original/85/thirtyDays": {
+            "cpuNs": {
+              "before": 508058.0,
+              "calendarOnly": 500383.0,
+              "combined": 477933.0,
+              "pairedDeltaFromBefore": -26975.5,
+              "pairedDeltaFromCalendarOnly": -18600.0,
+              "improvedPairsFromCalendarOnly": 16,
+              "improvedPairsFromBefore": 18
+            },
+            "elapsedNs": {
+              "before": 508360.0,
+              "calendarOnly": 500609.0,
+              "combined": 478851.0,
+              "pairedDeltaFromBefore": -27601.0,
+              "pairedDeltaFromCalendarOnly": -17428.5,
+              "improvedPairsFromCalendarOnly": 16,
+              "improvedPairsFromBefore": 17
+            },
+            "peakResidentBytes": {
+              "before": 5474304.0,
+              "calendarOnly": 5482496.0,
+              "combined": 5419008.0,
+              "pairedDeltaFromBefore": -34816.0,
+              "pairedDeltaFromCalendarOnly": -28672.0,
+              "improvedPairsFromCalendarOnly": 11,
+              "improvedPairsFromBefore": 14
+            }
+          },
+          "original/5000/today": {
+            "cpuNs": {
+              "before": 443500.0,
+              "calendarOnly": 443000.0,
+              "combined": 437500.0,
+              "pairedDeltaFromBefore": -9400.0,
+              "pairedDeltaFromCalendarOnly": -3900.0,
+              "improvedPairsFromCalendarOnly": 9,
+              "improvedPairsFromBefore": 13
+            },
+            "elapsedNs": {
+              "before": 442474.5,
+              "calendarOnly": 441383.0,
+              "combined": 436041.0,
+              "pairedDeltaFromBefore": -10116.5,
+              "pairedDeltaFromCalendarOnly": -3771.0,
+              "improvedPairsFromCalendarOnly": 9,
+              "improvedPairsFromBefore": 12
+            },
+            "peakResidentBytes": {
+              "before": 5421056.0,
+              "calendarOnly": 5404672.0,
+              "combined": 5435392.0,
+              "pairedDeltaFromBefore": 16384.0,
+              "pairedDeltaFromCalendarOnly": 20480.0,
+              "improvedPairsFromCalendarOnly": 6,
+              "improvedPairsFromBefore": 6
+            }
+          },
+          "original/5000/sevenDays": {
+            "cpuNs": {
+              "before": 2991500.0,
+              "calendarOnly": 3009400.0,
+              "combined": 2872500.0,
+              "pairedDeltaFromBefore": -201300.0,
+              "pairedDeltaFromCalendarOnly": -163600.0,
+              "improvedPairsFromCalendarOnly": 15,
+              "improvedPairsFromBefore": 17
+            },
+            "elapsedNs": {
+              "before": 2993428.5,
+              "calendarOnly": 3012649.5,
+              "combined": 2886845.5,
+              "pairedDeltaFromBefore": -200742.0,
+              "pairedDeltaFromCalendarOnly": -170987.5,
+              "improvedPairsFromCalendarOnly": 15,
+              "improvedPairsFromBefore": 16
+            },
+            "peakResidentBytes": {
+              "before": 5758976.0,
+              "calendarOnly": 5756928.0,
+              "combined": 5810176.0,
+              "pairedDeltaFromBefore": 30720.0,
+              "pairedDeltaFromCalendarOnly": 45056.0,
+              "improvedPairsFromCalendarOnly": 5,
+              "improvedPairsFromBefore": 3
+            }
+          },
+          "original/5000/thirtyDays": {
+            "cpuNs": {
+              "before": 13479000.0,
+              "calendarOnly": 13241200.0,
+              "combined": 12480600.0,
+              "pairedDeltaFromBefore": -872800.0,
+              "pairedDeltaFromCalendarOnly": -717600.0,
+              "improvedPairsFromCalendarOnly": 15,
+              "improvedPairsFromBefore": 16
+            },
+            "elapsedNs": {
+              "before": 13572183.0,
+              "calendarOnly": 13368029.0,
+              "combined": 12611837.5,
+              "pairedDeltaFromBefore": -897708.5,
+              "pairedDeltaFromCalendarOnly": -707975.0,
+              "improvedPairsFromCalendarOnly": 14,
+              "improvedPairsFromBefore": 15
+            },
+            "peakResidentBytes": {
+              "before": 7174144.0,
+              "calendarOnly": 6354944.0,
+              "combined": 7159808.0,
+              "pairedDeltaFromBefore": -49152.0,
+              "pairedDeltaFromCalendarOnly": 6144.0,
+              "improvedPairsFromCalendarOnly": 8,
+              "improvedPairsFromBefore": 12
+            }
+          },
+          "original/5000/allTime": {
+            "cpuNs": {
+              "before": 13476200.0,
+              "calendarOnly": 13347300.0,
+              "combined": 12552300.0,
+              "pairedDeltaFromBefore": -797000.0,
+              "pairedDeltaFromCalendarOnly": -901300.0,
+              "improvedPairsFromCalendarOnly": 18,
+              "improvedPairsFromBefore": 18
+            },
+            "elapsedNs": {
+              "before": 13584370.5,
+              "calendarOnly": 13365141.5,
+              "combined": 12692916.5,
+              "pairedDeltaFromBefore": -850141.5,
+              "pairedDeltaFromCalendarOnly": -898600.5,
+              "improvedPairsFromCalendarOnly": 15,
+              "improvedPairsFromBefore": 18
+            },
+            "peakResidentBytes": {
+              "before": 6764544.0,
+              "calendarOnly": 6815744.0,
+              "combined": 6963200.0,
+              "pairedDeltaFromBefore": 8192.0,
+              "pairedDeltaFromCalendarOnly": 24576.0,
+              "improvedPairsFromCalendarOnly": 5,
+              "improvedPairsFromBefore": 8
+            }
+          }
+        },
+        "atFirstCallbackBytes": {
+          "512x16": {
+            "before": 4024688,
+            "hash": 4026224,
+            "flat": 1137008,
+            "perModel": 1086832
+          },
+          "30x13": {
+            "before": 187184,
+            "hash": 187184,
+            "flat": 118064,
+            "perModel": 57648
+          },
+          "30x5": {
+            "before": 87344,
+            "hash": 87344,
+            "flat": 83760,
+            "perModel": 23344
+          },
+          "30x256": {
+            "before": 4129632,
+            "hash": 4131680,
+            "flat": 1311584,
+            "perModel": 1173856
+          },
+          "1x512": {
+            "before": 557408,
+            "hash": 559456,
+            "flat": 459104,
+            "perModel": 622944
+          },
+          "7x256": {
+            "before": 688992,
+            "hash": 691040,
+            "flat": 492384,
+            "perModel": 394080
+          },
+          "512x1": {
+            "before": 315408,
+            "hash": 315344,
+            "flat": 115152,
+            "perModel": 97744
+          },
+          "1x1": {
+            "before": 2224,
+            "hash": 2160,
+            "flat": 2032,
+            "perModel": 2000
+          },
+          "2x512": {
+            "before": 819552,
+            "hash": 821600,
+            "flat": 524640
+          },
+          "3x128": {
+            "before": 262496,
+            "hash": 261984,
+            "flat": 193376
+          },
+          "30x1": {
+            "before": 15888,
+            "hash": 15824,
+            "flat": 6096
+          },
+          "120x4": {
+            "before": 316688,
+            "hash": 316688,
+            "flat": 116496
+          },
+          "24x3": {
+            "before": 31312,
+            "hash": 31248,
+            "flat": 18960
+          },
+          "18x127": {
+            "before": 1146704,
+            "hash": 1101648,
+            "flat": 604496
+          },
+          "31x98": {
+            "before": 1096576,
+            "hash": 1097088,
+            "flat": 599936
+          }
+        },
+        "publicVsCombinedMs": {
+          "0": {
+            "release": 0.38872,
+            "rust": 0.146583
+          },
+          "85": {
+            "release": 1.060892,
+            "rust": 0.620077
+          },
+          "5000": {
+            "release": 27.154845,
+            "rust": 12.610803
+          },
+          "65000": {
+            "release": 423.296839,
+            "rust": 197.119184
+          }
+        },
+        "verificationSHA256": {
+          "publicDatabase": "2845368719629f5cd70bbaca9796f61916d64e28d21729ded954fdd43be6e117",
+          "limitsAndCalendars": "9df07027da7a8e68f1723a86349b64dc4f4f62da5b78a1fac0aca37c075780d8",
+          "bucketResults": "dc19caf7a8ede4bd0a952661a7003ab018860768871dc8cedd84f96693272475"
+        }
+      }
+    }
+  },
+  "limits": {
+    "comparisonsPerArchitecture": 288,
+    "additionalPerArchitecture": 12,
+    "negativeControls": 19,
+    "scope": "The same comparison hosts now check SQL integer overflow after a missing write count in three time zones and four periods. The C callback probe checks every model total and bucket record at 8,192 pairs. An existing pair can still accumulate. An excess pair falls back before any callbacks. Replacing one pair by the SQL NULL model keeps the other 512 distinct models."
+  },
+  "general": {
+    "scope": "Replay of 72 recorded General before and after tree pairs from runs 206 to 208 on Python 3.9, 3.14 and 3.15. Three initial trees still showed Checking. The simulation used the recorded later tree as the next input. Each interpreter rejected 27 negative cases. No live window was opened locally.",
+    "decision": "The switch can be disabled during a refresh or still show the old label. Save the initial observation, require a resolved state inside the original 30-second request budget and fail if unrelated controls change. The approval button and switch must agree with the resolved state. Require the complete before and after trees around the original two stable frames. The original run remains failed."
+  },
+  "status": "Open. Five separate independent reviews accompany the direct checks. All five formal harness decisions are inconclusive. Prior unresolved gates remain open. No merge or release."
+}
