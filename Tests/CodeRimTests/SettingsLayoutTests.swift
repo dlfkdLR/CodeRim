@@ -57,8 +57,8 @@ final class SettingsLayoutTests: XCTestCase {
         }
     }
 
-    func testFullSettingsWindowSidebarRenders() throws {
-        try checkSidebar("settings-window", size: NSSize(width: 980, height: 640)) { size, dark in
+    func testFullSettingsWindowSidebarRenders() async throws {
+        try await checkSidebar("settings-window", size: NSSize(width: 980, height: 640), fullWindow: true) { size, dark in
             SettingsView()
                 .frame(width: size.width, height: size.height)
                 .environmentObject(makeEnvironment(claudeConnected: true))
@@ -67,8 +67,8 @@ final class SettingsLayoutTests: XCTestCase {
         }
     }
 
-    func testSidebarChipListRenders() throws {
-        try checkSidebar("settings-sidebar", size: NSSize(width: 260, height: 520),
+    func testSidebarChipListRenders() async throws {
+        try await checkSidebar("settings-sidebar", size: NSSize(width: 260, height: 520),
                          background: .windowBackgroundColor) { size, dark in
             List(SettingsCategory.allCases, id: \.self) { category in
                 Label {
@@ -84,22 +84,63 @@ final class SettingsLayoutTests: XCTestCase {
         }
     }
 
-    private func checkSidebar<Content: View>(_ name: String, size: NSSize, background: NSColor? = nil,
-                                             content: (NSSize, Bool) -> Content) throws {
+    private func checkSidebar<Content: View>(_ name: String, size: NSSize, fullWindow: Bool = false,
+                                             background: NSColor? = nil,
+                                             content: (NSSize, Bool) -> Content) async throws {
         _ = NSApplication.shared
         var lightPixels: [NSColor] = []
         for dark in [false, true] {
-            let host = NSHostingView(rootView: content(size, dark))
-            host.sizingOptions = []
-            let window = NSWindow(contentRect: NSRect(origin: .zero, size: size),
-                                  styleMask: [.titled], backing: .buffered, defer: false)
-            window.contentView = host
-            window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-            if let background { window.backgroundColor = background }
-            host.frame = NSRect(origin: .zero, size: size)
+            let frame = NSRect(origin: .zero, size: size)
+            let style: NSWindow.StyleMask = fullWindow
+                ? [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView] : [.titled]
+            let window = NSWindow(contentRect: frame, styleMask: style, backing: .buffered, defer: false)
+            let appearance = try XCTUnwrap(NSAppearance(named: dark ? .darkAqua : .aqua))
+            window.appearance = appearance
+            let host: NSView
+            if fullWindow {
+                // As in SettingsWindowController, keep the capture viewport separate
+                // from the SwiftUI split view that can extend behind the title bar.
+                window.titlebarAppearsTransparent = true
+                window.toolbarStyle = .unified
+                window.toolbar = NSToolbar(identifier: "CodeRim.Settings.LayoutTest")
+                let container = NSViewController()
+                container.view = NSView(frame: frame)
+                window.contentViewController = container
+                let controller = NSHostingController(rootView: content(size, dark))
+                container.addChild(controller)
+                host = container.view
+                let split = controller.view
+                split.translatesAutoresizingMaskIntoConstraints = false
+                host.addSubview(split)
+                NSLayoutConstraint.activate([
+                    split.leadingAnchor.constraint(equalTo: host.leadingAnchor),
+                    split.trailingAnchor.constraint(equalTo: host.trailingAnchor),
+                    split.topAnchor.constraint(equalTo: host.topAnchor),
+                    split.bottomAnchor.constraint(equalTo: host.bottomAnchor),
+                ])
+                window.setContentSize(size)
+                for _ in 0..<4 {
+                    try await Task.sleep(for: .milliseconds(25))
+                    window.layoutIfNeeded()
+                    host.layoutSubtreeIfNeeded()
+                }
+                let sidebar = try XCTUnwrap(descendants(of: NSOutlineView.self, in: host).first, name)
+                XCTAssertEqual(sidebar.numberOfRows, SettingsCategory.allCases.count, name)
+            } else {
+                let list = NSHostingView(rootView: content(size, dark))
+                list.sizingOptions = []
+                window.contentView = list
+                if let background { window.backgroundColor = background }
+                list.frame = frame
+                host = list
+            }
             for _ in 0..<8 { host.layoutSubtreeIfNeeded() }
+            XCTAssertEqual(host.bounds.size, size, name)
+            XCTAssertEqual(host.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]), appearance.name, name)
             let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-            host.cacheDisplay(in: host.bounds, to: bitmap)
+            appearance.performAsCurrentDrawingAppearance {
+                host.cacheDisplay(in: host.bounds, to: bitmap)
+            }
             let backingSize = host.convertToBacking(NSRect(origin: .zero, size: size)).size
             let rightToLeft = host.userInterfaceLayoutDirection == .rightToLeft
             XCTAssertEqual(bitmap.pixelsWide, Int(backingSize.width), name)
