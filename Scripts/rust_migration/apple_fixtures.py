@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import platform
 import subprocess
+import time
 import traceback
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -70,20 +71,36 @@ def run_fixtures(suites, compare, parallel_suites):
             compare(suite)
         return
 
+    def timed(suite):
+        # Completion order alone cannot tell which concurrent driver took time.
+        # Only log the fixed suite name or script path, never arguments or inputs.
+        name = suite if isinstance(suite, str) else suite[0]
+        start = time.monotonic()
+        compare(suite)
+        return f"Fixture {name} completed in {time.monotonic() - start:.3f}s"
+
+    def report(line):
+        # Write on the collecting thread. A closed CI log must not turn a
+        # successful comparison into the first failure.
+        try:
+            print(line, flush=True)
+        except (OSError, ValueError):
+            pass
+
     # Draining map() stops at the first exception and cancels queued work.
     # Finish each comparison and report every error before failing the job.
     failures = []
     with ThreadPoolExecutor(max_workers=2) as pool:
-        pending = [pool.submit(compare, suite) for suite in parallel_suites]
+        pending = [pool.submit(timed, suite) for suite in parallel_suites]
         for future in pending:
             try:
-                future.result()
+                report(future.result())
             except Exception as error:
                 failures.append(error)
     for suite in suites:
         if suite not in parallel_suites:
             try:
-                compare(suite)
+                report(timed(suite))
             except Exception as error:
                 failures.append(error)
     # Preserve the first error's type and traceback on all host Python versions.
