@@ -46,6 +46,20 @@ final class NotchProviderOrderTests: XCTestCase {
                        ["claude", "cursor", "codex"])
     }
 
+    func testMatchingPrefixesKeepDistinctRegistrationsAndIgnoreObsoletePreferences() {
+        let ids = ["café", "cafe\u{301}", "codex", "claude"]
+        func positions(_ order: [String]) -> [Int] {
+            ProviderOrder.arrange(Array(ids.indices), by: order) { ids[$0] }
+        }
+
+        let obsolete = Array(repeating: "removed", count: 5_000)
+        XCTAssertEqual(positions(["cafe\u{301}", "café"]), [0, 1, 2, 3])
+        XCTAssertEqual(positions(ids + obsolete), [0, 1, 2, 3])
+        XCTAssertEqual(positions(obsolete), [0, 1, 2, 3])
+        XCTAssertEqual(positions(["café", "claude"]), [0, 3, 1, 2])
+        XCTAssertEqual(positions(["codex", "café", "claude", "café"] + obsolete), [2, 0, 3, 1])
+    }
+
     func testProvidersFollowTheStoredOrder() {
         XCTAssertEqual(arrange(["claude", "cursor", "codex"], by: ["codex", "claude", "cursor"]),
                        ["codex", "claude", "cursor"])

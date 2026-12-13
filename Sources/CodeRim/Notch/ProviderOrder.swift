@@ -18,14 +18,16 @@ enum ProviderOrder {
     static func arrange<T>(_ items: [T], by order: [String], id: (T) -> String) -> [T] {
         guard !order.isEmpty else { return items }
 
-        #if CODERIM_RUST_ACCOUNTING
-        if items.count == order.count {
-            var firstDifference = 0
-            while firstDifference < items.count && id(items[firstDifference]) == order[firstDifference] {
-                firstDifference += 1
-            }
-            if firstDifference == items.count { return items }
+        // If either list ends within the matching prefix, every unmatched
+        // item is already in registration order, or no items remain.
+        let sharedCount = min(items.count, order.count)
+        var firstDifference = 0
+        while firstDifference < sharedCount && id(items[firstDifference]) == order[firstDifference] {
+            firstDifference += 1
         }
+        if firstDifference == sharedCount { return items }
+
+        #if CODERIM_RUST_ACCOUNTING
         if (128...4096).contains(items.count), (32...4096).contains(order.count) {
             var remaining = items
             var result: [T] = []
@@ -62,12 +64,16 @@ enum ProviderOrder {
             // corruption: a `~/.claude-work` that is not on this Mac today.
             guard let index = remaining.firstIndex(where: { id($0) == providerID })
             else { continue }
+            if arranged.isEmpty { arranged.reserveCapacity(items.count) }
             arranged.append(remaining.remove(at: index))
+            if remaining.isEmpty { return arranged }
         }
         // Appended rather than dropped: a provider added by a new version has to
         // turn up somewhere, and the end is the one position that is never a lie
         // about what the user chose.
-        return arranged + remaining
+        if arranged.isEmpty { return items }
+        arranged.append(contentsOf: remaining)
+        return arranged
     }
 
     #if CODERIM_RUST_ACCOUNTING
