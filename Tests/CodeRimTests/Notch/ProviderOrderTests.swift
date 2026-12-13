@@ -19,6 +19,21 @@ final class NotchProviderOrderTests: XCTestCase {
         XCTAssertEqual(NotchProviderCatalog.ordered(by: []).map(\.id), all)
     }
 
+    func testSettingsDragBackfillsMissingIDsAndKeepsRestoredEntries() {
+        let ids = NotchProviderCatalog.all.map(\.id)
+        let suffix = ids.filter { $0 != "claude" && $0 != "codex" }
+        let saved = ["absent", "codex", "absent", "claude", "claude"]
+        XCTAssertEqual(NotchProviderCatalog.moving("claude", before: "codex", in: saved),
+                       ["absent", "claude", "codex", "absent", "claude"] + suffix)
+        XCTAssertEqual(NotchProviderCatalog.moving("claude", before: "codex", in: []),
+                       ["claude", "codex"] + suffix)
+        let restored = Array(repeating: "missing", count: 5000)
+        XCTAssertEqual(NotchProviderCatalog.moving("codex", before: "claude", in: restored), restored + ids)
+        XCTAssertNil(NotchProviderCatalog.moving("claude", before: "claude", in: saved))
+        XCTAssertNil(NotchProviderCatalog.moving("unknown", before: "codex", in: saved))
+        XCTAssertNil(NotchProviderCatalog.moving("codex", before: "unknown", in: saved))
+    }
+
     private func arrange(_ ids: [String], by order: [String]) -> [String] {
         ProviderOrder.arrange(ids, by: order, id: { $0 })
     }

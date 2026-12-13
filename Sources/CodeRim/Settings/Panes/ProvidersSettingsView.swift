@@ -60,7 +60,7 @@ private struct ProvidersSettingsContent: View {
             if claude.isEnabled { await claude.refresh() }
         }
         .sheet(isPresented: $showsProviderPicker) {
-            ProviderPickerView(rows: providerRows, selectedIDs: Set(notch.selectedProviderIDs),
+            ProviderPickerView(rows: providerRows(), selectedIDs: notch.selectedProviderIDs,
                 onAdd: { notch.addProvider($0) },
                 onConfigure: { id in
                     showsProviderPicker = false
@@ -106,9 +106,7 @@ private struct ProvidersSettingsContent: View {
 
     private var list: some View {
         SettingsForm {
-            let rows = providerRows
-            let added = rows.filter { notch.selectedProviderIDs.contains($0.id) }
-            let available = rows.filter { !notch.selectedProviderIDs.contains($0.id) }
+            let added = providerRows(only: notch.selectedProviderIDs)
 
             SettingsSection(title: "Added Providers") {
                 if added.isEmpty {
@@ -144,7 +142,7 @@ private struct ProvidersSettingsContent: View {
                         Label("Add Provider", systemImage: "plus")
                     }
                     .fixedSize()
-                    .disabled(available.isEmpty)
+                    .disabled(added.count == NotchProviderCatalog.all.count)
                     .accessibilityIdentifier("settings.providers.add")
                     Spacer()
                 }
@@ -161,22 +159,34 @@ private struct ProvidersSettingsContent: View {
 
     // MARK: Rows
 
-    private var providerRows: [ProviderRowModel] {
-        NotchProviderCatalog.ordered(by: notch.providerOrder).map { entry in
+    private func providerRows(only selected: Set<String>? = nil) -> [ProviderRowModel] {
+        let entries = NotchProviderCatalog.ordered(by: notch.providerOrder)
+        // Read each published array once for this render.
+        let snapshots = notch.snapshots
+        let summaries = notch.providerSummaries
+        var rows: [ProviderRowModel] = []
+        rows.reserveCapacity(min(selected?.count ?? entries.count, entries.count))
+        for entry in entries {
+            if let selected, !selected.contains(entry.id) { continue }
             switch entry.id {
-            case "codex":  return codexRow(name: entry.name)
-            case "claude": return claudeRow(name: entry.name)
-            default:       return notchRow(id: entry.id, name: entry.name)
+            case "codex": rows.append(codexRow(name: entry.name))
+            case "claude": rows.append(claudeRow(name: entry.name))
+            default:
+                let snapshot = snapshots.first { $0.id == entry.id }
+                let summary = summaries.first { $0.id == entry.id }
+                rows.append(notchRow(id: entry.id, name: entry.name, snapshot: snapshot, summary: summary))
             }
         }
+        return rows
     }
 
     private func codexRow(name: String) -> ProviderRowModel {
-        let accountLine = [codexAccounts.currentAccountDisplayName, codexAccounts.currentPlanName]
+        let displayName = codexAccounts.currentAccountDisplayName
+        let accountLine = [displayName, codexAccounts.currentPlanName]
             .compactMap { $0 }.joined(separator: " · ")
         return ProviderRowModel(
             id: "codex", name: name, glyph: .openai,
-            connected: codexAccounts.currentAccountDisplayName != nil || limits.snapshot != nil,
+            connected: displayName != nil || limits.snapshot != nil,
             statusLine: AccountLimitPresentation.settingsHeadline(from: limits.snapshot)
                 ?? (accountLine.isEmpty ? "Not connected" : "Signed in"),
             accountLine: accountLine.isEmpty ? nil : accountLine,
@@ -203,9 +213,9 @@ private struct ProvidersSettingsContent: View {
         )
     }
 
-    private func notchRow(id: String, name: String) -> ProviderRowModel {
-        let snapshot = notch.snapshot(for: id)
-        let summary = notch.summary(for: id)
+    private func notchRow(
+        id: String, name: String, snapshot: ProviderSnapshot?, summary: ProviderSummary?
+    ) -> ProviderRowModel {
         let connected = snapshot?.hasReading == true
         let refused = summary?.wasRefusedAccess == true
         return ProviderRowModel(
@@ -285,15 +295,7 @@ private struct ProvidersSettingsContent: View {
     }
 
     private func move(_ moved: String, before target: String) {
-        guard moved != target else { return }
-        // Start from the current order, backfilled with any provider that has
-        // never been dragged so every row has a place.
-        var ids = notch.providerOrder
-        for row in providerRows where !ids.contains(row.id) { ids.append(row.id) }
-        guard let from = ids.firstIndex(of: moved) else { return }
-        ids.remove(at: from)
-        guard let to = ids.firstIndex(of: target) else { return }
-        ids.insert(moved, at: to)
+        guard let ids = NotchProviderCatalog.moving(moved, before: target, in: notch.providerOrder) else { return }
         notch.setProviderOrder(ids)
     }
 }

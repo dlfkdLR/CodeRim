@@ -66,6 +66,21 @@ enum NotchProviderCatalog {
         }.map(\.element)
     }
 
+    /// A drop keeps every saved entry, including inactive profiles and duplicates.
+    /// Missing rows always follow registration order, so no ranked display rows are needed.
+    static func moving(_ moved: String, before target: String, in order: [String]) -> [String]? {
+        guard moved != target else { return nil }
+        var ids = order
+        var missing = Set(all.lazy.map(\.id))
+        missing.subtract(order)
+        for entry in all where missing.remove(entry.id) != nil { ids.append(entry.id) }
+        guard let from = ids.firstIndex(of: moved) else { return nil }
+        ids.remove(at: from)
+        guard let to = ids.firstIndex(of: target) else { return nil }
+        ids.insert(moved, at: to)
+        return ids
+    }
+
     /// The mark for a provider id, known without building the provider — so the
     /// Settings list draws the right glyph before the notch is configured.
     static func glyph(for id: String) -> ProviderGlyph {
