@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Test pin guards, JSON bridging and unchanged QuickJS conversion behavior."""
+from concurrent.futures import ThreadPoolExecutor
 import importlib.util
 import json
 from pathlib import Path
@@ -257,7 +258,8 @@ class DependencyPatchTests(unittest.TestCase):
         units = ["CQuickJSHost.c", "dtoa.c", "libregexp.c", "libunicode.c", "quickjs.c"]
         directory = Path(self.temp.name) / "cquickjs"
         directory.mkdir()
-        for arch in ["arm64", "x86_64"]:
+
+        def compare_assembly(arch):
             for unit in units:
                 assemblies = []
                 for side, source in [("original", self.original), ("patched", self.patched)]:
@@ -272,10 +274,11 @@ class DependencyPatchTests(unittest.TestCase):
                         self.assertNotIn("warning:", result.stderr)
                     assemblies.append(output.read_bytes())
                 self.assertTrue(assemblies[0] == assemblies[1], "QuickJS assembly changed: " + arch + "/" + unit)
+
         # Both optimization levels execute on the actual host architecture.
         # x86_64 execution on Apple Silicon is separately verified with Rosetta.
-        for optimization in ["-O0", "-O2"]:
-            for side, source in [("original", self.original), ("patched", self.patched)]:
+        def check_runtime(side, source):
+            for optimization in ["-O0", "-O2"]:
                 code = source / "Sources/CQuickJS"
                 binary = directory / (side + optimization)
                 flags = ["-Werror=shorten-64-to-32"] if side == "patched" else []
@@ -293,6 +296,17 @@ class DependencyPatchTests(unittest.TestCase):
                 self.assertEqual(checks["failed"], [])
                 self.assertEqual(checks["passed"], checks["total"])
                 self.assertEqual(checks["total"], 25)
+
+        # Assembly files are separate per architecture and runtime binaries per side.
+        # Finish both assembly comparisons before running either host program.
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            assemblies = [pool.submit(compare_assembly, arch) for arch in ("arm64", "x86_64")]
+            for job in assemblies:
+                job.result()
+            original = pool.submit(check_runtime, "original", self.original)
+            patched = pool.submit(check_runtime, "patched", self.patched)
+            original.result()
+            patched.result()
 
     def test_real_json_code_original_and_patched_debug_and_release(self):
         main = Path(self.temp.name) / "main.swift"
