@@ -58,69 +58,76 @@ final class SettingsLayoutTests: XCTestCase {
     }
 
     func testFullSettingsWindowSidebarRenders() throws {
-        _ = NSApplication.shared
-        guard let captureDir = ProcessInfo.processInfo.environment["CODERIM_LAYOUT_CAPTURE_DIR"] else {
-            throw XCTSkip("set CODERIM_LAYOUT_CAPTURE_DIR to capture")
-        }
-        for dark in [false, true] {
-            let winSize = NSSize(width: 980, height: 640)
-            let host = NSHostingView(rootView:
-                SettingsView()
-                    .frame(width: winSize.width, height: winSize.height)
-                    .environmentObject(makeEnvironment(claudeConnected: true))
-                    .environmentObject(makeConnectedClaude())
-                    .environment(\.colorScheme, dark ? .dark : .light)
-            )
-            host.sizingOptions = []
-            let window = NSWindow(contentRect: NSRect(origin: .zero, size: winSize),
-                                  styleMask: [.titled], backing: .buffered, defer: false)
-            window.contentView = host
-            window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-            host.frame = NSRect(origin: .zero, size: winSize)
-            for _ in 0..<8 { host.layoutSubtreeIfNeeded() }
-            let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-            host.cacheDisplay(in: host.bounds, to: bitmap)
-            let dir = URL(fileURLWithPath: captureDir, isDirectory: true)
-            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-            try bitmap.representation(using: .png, properties: [:])?
-                .write(to: dir.appendingPathComponent("settings-window-\(dark ? "dark" : "light").png"))
+        try checkSidebar("settings-window", size: NSSize(width: 980, height: 640)) { size, dark in
+            SettingsView()
+                .frame(width: size.width, height: size.height)
+                .environmentObject(makeEnvironment(claudeConnected: true))
+                .environmentObject(makeConnectedClaude())
+                .environment(\.colorScheme, dark ? .dark : .light)
         }
     }
 
     func testSidebarChipListRenders() throws {
-        _ = NSApplication.shared
-        guard let captureDir = ProcessInfo.processInfo.environment["CODERIM_LAYOUT_CAPTURE_DIR"] else {
-            throw XCTSkip("set CODERIM_LAYOUT_CAPTURE_DIR to capture")
-        }
-        for dark in [false, true] {
-            let winSize = NSSize(width: 260, height: 520)
-            let host = NSHostingView(rootView:
-                List(SettingsCategory.allCases, id: \.self) { category in
-                    Label {
-                        Text(category.title)
-                    } icon: {
-                        SidebarIcon(systemName: category.systemImage, tint: category.chipTint)
-                    }
-                    .padding(.vertical, 3)
+        try checkSidebar("settings-sidebar", size: NSSize(width: 260, height: 520),
+                         background: .windowBackgroundColor) { size, dark in
+            List(SettingsCategory.allCases, id: \.self) { category in
+                Label {
+                    Text(category.title)
+                } icon: {
+                    SidebarIcon(systemName: category.systemImage, tint: category.chipTint)
                 }
-                .listStyle(.sidebar)
-                .frame(width: winSize.width, height: winSize.height)
-                .environment(\.colorScheme, dark ? .dark : .light)
-            )
+                .padding(.vertical, 3)
+            }
+            .listStyle(.sidebar)
+            .frame(width: size.width, height: size.height)
+            .environment(\.colorScheme, dark ? .dark : .light)
+        }
+    }
+
+    private func checkSidebar<Content: View>(_ name: String, size: NSSize, background: NSColor? = nil,
+                                             content: (NSSize, Bool) -> Content) throws {
+        _ = NSApplication.shared
+        var lightPixels: [NSColor] = []
+        for dark in [false, true] {
+            let host = NSHostingView(rootView: content(size, dark))
             host.sizingOptions = []
-            let window = NSWindow(contentRect: NSRect(origin: .zero, size: winSize),
+            let window = NSWindow(contentRect: NSRect(origin: .zero, size: size),
                                   styleMask: [.titled], backing: .buffered, defer: false)
             window.contentView = host
             window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-            window.backgroundColor = .windowBackgroundColor
-            host.frame = NSRect(origin: .zero, size: winSize)
+            if let background { window.backgroundColor = background }
+            host.frame = NSRect(origin: .zero, size: size)
             for _ in 0..<8 { host.layoutSubtreeIfNeeded() }
             let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
             host.cacheDisplay(in: host.bounds, to: bitmap)
-            let dir = URL(fileURLWithPath: captureDir, isDirectory: true)
-            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-            try bitmap.representation(using: .png, properties: [:])?
-                .write(to: dir.appendingPathComponent("settings-sidebar-\(dark ? "dark" : "light").png"))
+            let backingSize = host.convertToBacking(NSRect(origin: .zero, size: size)).size
+            let rightToLeft = host.userInterfaceLayoutDirection == .rightToLeft
+            XCTAssertEqual(bitmap.pixelsWide, Int(backingSize.width), name)
+            XCTAssertEqual(bitmap.pixelsHigh, Int(backingSize.height), name)
+
+            // The split view reserves at least 200 points for navigation. Changes
+            // in the detail pane must not hide a blank or unchanged sidebar.
+            let width = min(bitmap.pixelsWide, Int(200 * backingSize.width / size.width))
+            let start = rightToLeft ? bitmap.pixelsWide - width : 0
+            var pixels: [NSColor] = []
+            for y in stride(from: 0, to: bitmap.pixelsHigh, by: 8) {
+                for x in stride(from: start, to: start + width, by: 8) {
+                    pixels.append(try XCTUnwrap(bitmap.colorAt(x: x, y: y)))
+                }
+            }
+            XCTAssertGreaterThanOrEqual(Set(pixels).count, SettingsCategory.allCases.count,
+                                        "\(name) lacks the sidebar's range of colors")
+            if dark {
+                XCTAssertFalse(pixels == lightPixels, "\(name) rendered the same samples in both appearances")
+            } else {
+                lightPixels = pixels
+            }
+            let png = try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
+            if let captureDir = ProcessInfo.processInfo.environment["CODERIM_LAYOUT_CAPTURE_DIR"] {
+                let dir = URL(fileURLWithPath: captureDir, isDirectory: true)
+                try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+                try png.write(to: dir.appendingPathComponent("\(name)-\(dark ? "dark" : "light").png"))
+            }
         }
     }
 
