@@ -50,6 +50,56 @@ def shows_capture_age(tree, age=USAGE_CAPTURE_AGE):
     return updated_age(tree) == age
 
 
+def login_state(labels):
+    rows = [line.split("|") for line in labels.splitlines()]
+    switches = [i for i, row in enumerate(rows)
+                if row[1:2] == ["AXCheckBox"] and "Launch at Login" in row[2:4]]
+    if len(switches) != 1 or switches[0] + 1 >= len(rows):
+        raise RuntimeError("Expected a Launch at Login switch and status")
+    i = switches[0]
+    depth, _, _, _, state, enabled = rows[i]
+    if state not in {"0", "1"} or enabled not in {"enabled=false", "enabled=true"}:
+        raise RuntimeError("Unexpected Launch at Login switch")
+    label = rows[i + 1]
+    if len(label) != 5 or label[:4] != [depth, "AXStaticText", "", ""] or not label[4].startswith("Status, "):
+        raise RuntimeError("Missing Launch at Login status")
+    status = label[4][len("Status, "):]
+    if status not in {"Checking…", "Off", "Enabled", "Approval required", "Unavailable", "Unknown"}:
+        raise RuntimeError("Unexpected Launch at Login status")
+    buttons = [j for j, row in enumerate(rows)
+               if row[1:2] == ["AXButton"] and "Open Login Items Settings" in row[2:4]]
+    if buttons != ([i + 2] if status == "Approval required" else []):
+        raise RuntimeError("Unexpected Login Items approval controls")
+    if status != "Checking…" and state != ("1" if status == "Enabled" else "0"):
+        raise RuntimeError("Inconsistent Launch at Login switch and status")
+    # During refresh the disabled switch can still have the previous status.
+    # Only the value, enabled flag, status and approval button may change.
+    ready = enabled == "enabled=true" and status != "Checking…"
+    return ready, (rows[:i], rows[i][:4], rows[i + 2 + len(buttons):])
+
+
+def general_labels(observe, home, stem):
+    # Keep the first full tree and resolve the live service within the original
+    # tree request budget. Both final AX reads and both frames remain unfiltered.
+    deadline = time.monotonic() + 30
+    first = None
+    while (remaining := deadline - time.monotonic()) > 0:
+        labels = observe("general-tree", timeout=remaining).replace(str(home), "<fixture-home>")
+        if first is None:
+            stem.with_suffix(".initial.txt").write_text(labels + "\n")
+        ready, controls = login_state(labels)
+        if first is None:
+            first = controls
+        elif controls != first:
+            raise RuntimeError("General controls changed during the Launch at Login check")
+        if time.monotonic() > deadline:
+            break
+        if ready:
+            return labels
+        time.sleep(min(0.1, max(0, deadline - time.monotonic())))
+    raise RuntimeError("Launch at Login status did not settle before General capture")
+
+
 def stable_frames(observe, wid, width, height, stem):
     # Snapshot only the owned window, including its title bar.
     def snapshot(path):
@@ -257,7 +307,10 @@ def capture(observer, app, work, output, appearance, anchor=None):
                 receipt.update(capture_usage(observe, wid, width, height, stem, open_usage))
                 return receipt
             tree_command = "general-tree" if title == "General" else "tree"
-            labels = observe(tree_command).replace(str(home), "<fixture-home>")
+            if title == "General":
+                labels = general_labels(observe, home, stem)
+            else:
+                labels = observe(tree_command).replace(str(home), "<fixture-home>")
             if anchor is not None:
                 deadline = time.monotonic() + 12
                 while (
