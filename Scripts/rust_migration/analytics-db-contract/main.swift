@@ -54,15 +54,29 @@ private func probe(_ path: String, interrupted: Bool, projects: Bool, sessions: 
         let result = sqlite3_prepare_v2(connection, sql, -1, &metadata, nil)
         guard result == SQLITE_OK else { throw NSError(domain: "Prepare session lookup", code: Int(result)) }
         defer { sqlite3_finalize(metadata) }
-        var callbacks = (models: 0, sessions: 0)
+        typealias Counts = (models: Int, sessions: Int, projects: Int)
+        var callbacks: Counts = (0, 0, 0)
+        let visitProject: cr_visit_project?
+        if projects {
+            visitProject = { context, _ in
+                context!.assumingMemoryBound(to: Counts.self).pointee.projects += 1
+            }
+        } else {
+            visitProject = nil
+        }
         var complete: Int32 = -1
         let status = cr_read_apple_session_analytics(UnsafeMutableRawPointer(statement), UnsafeMutableRawPointer(metadata), &end, 1,
             PricingContext.highContextInputThreshold, &callbacks, { context, _ in
-                context!.assumingMemoryBound(to: (Int, Int).self).pointee.0 += 1
-            }, nil, { context, _ in
-                context!.assumingMemoryBound(to: (Int, Int).self).pointee.1 += 1
+                context!.assumingMemoryBound(to: Counts.self).pointee.models += 1
+            }, visitProject, { context, _ in
+                context!.assumingMemoryBound(to: Counts.self).pointee.sessions += 1
             }, &complete)
-        print(status, complete, callbacks.models, callbacks.sessions)
+        if projects {
+            let lookups = sqlite3_stmt_status(metadata, SQLITE_STMTSTATUS_RUN, 0)
+            print(status, complete, callbacks.models, callbacks.sessions, callbacks.projects, lookups)
+        } else {
+            print(status, complete, callbacks.models, callbacks.sessions)
+        }
         return
     }
     if projects {
@@ -107,9 +121,10 @@ private func run() async throws {
     let args = CommandLine.arguments
     let source = URL(fileURLWithPath: args[1])
     #if CODERIM_RUST_ACCOUNTING
-    if ["probe", "bucket-limit", "interrupt", "projects", "projects-interrupted", "sessions", "sessions-interrupted"].contains(args[2]) {
+    if ["probe", "bucket-limit", "interrupt", "projects", "projects-interrupted", "sessions", "sessions-interrupted", "combined"].contains(args[2]) {
         try probe(source.path, interrupted: args[2] == "interrupt" || args[2].hasSuffix("-interrupted"),
-                  projects: args[2].hasPrefix("projects"), sessions: args[2].hasPrefix("sessions"),
+                  projects: args[2].hasPrefix("projects") || args[2] == "combined",
+                  sessions: args[2].hasPrefix("sessions") || args[2] == "combined",
                   bucketLimit: args[2] == "bucket-limit")
         return
     }

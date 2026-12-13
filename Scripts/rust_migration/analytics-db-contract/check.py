@@ -234,6 +234,29 @@ def main():
             actual = list(map(int, subprocess.check_output([bins["rust"], paths[key], action], env=ENV).split()))
             if actual != expected:
                 raise RuntimeError(f"{key}/{action}: expected {expected}, got {actual}")
+        # Per-project IDs stop at 256 bytes. Sessions still accept this project.
+        # The long model IDs differ only at the end of their 256-byte spans.
+        path = fixture(base, work/"long-project.sqlite",
+                       (event(-i, "m"*255 + str(i % 2)) for i in range(42)))
+        with closing(sqlite3.connect(path)) as db:
+            db.execute("UPDATE usage_events SET project_path=?", ("p"*257,))
+            db.commit()
+        paths["long-project"] = path
+        # Status, session completion, model and bucket callbacks, session callbacks,
+        # project/model callbacks, metadata runs. Missing rows count as lookups too.
+        combined = {
+            "empty": [0, 1, 0, 0, 0, 0],
+            "session-tree": [0, 1, 8, 7, 28, 7],
+            "session-missing-metadata": [0, 1, 8, 7, 28, 7],
+            "session-legacy-date": [0, 0, 8, 0, 28, 7],
+            "session-display-name": [3, 1, 8, 7, 0, 7],
+            "session-null": [3, 1, 8, 2, 0, 1],
+            "long-project": [3, 1, 4, 7, 0, 7],
+        }
+        for key, expected in combined.items():
+            actual = list(map(int, subprocess.check_output([bins["rust"], paths[key], "combined"], env=ENV).split()))
+            if actual != expected:
+                raise RuntimeError(f"{key}: combined scan returned {actual}, expected {expected}")
         digests = {}
         for key, path in paths.items():
             for zone in ("UTC","America/Los_Angeles","Asia/Kathmandu"):
@@ -241,7 +264,7 @@ def main():
                     command = [path,"snapshot",str(END),zone,interval]
                     left,right = (subprocess.check_output([exe,*command],env=ENV) for exe in bins.values())
                     if left!=right: raise RuntimeError(f"{key}/{zone}/{interval}: analytics changed")
-                    if key in ("normal","unicode","zero-null","empty","many-models"):
+                    if key in ("normal","unicode","zero-null","empty","many-models","long-project"):
                         if "buckets" not in json.loads(left): raise RuntimeError("Unexpected empty analytics response")
                     digests[key+"/"+zone+"/"+interval] = hashlib.sha256(left).hexdigest()
         print(f"{args.arch}: {len(digests)} complete persisted analytics snapshots or errors matched.")
