@@ -3,7 +3,7 @@ import argparse, concurrent.futures as cf, subprocess as sp
 
 p = Path(__file__).resolve().parent
 w = p.parents[2]
-pre = "7a62aed8"
+pre = "7a62aed8a622872b7417c4c4811faf64841adda4"
 release = "v2.1.41"
 
 
@@ -79,6 +79,22 @@ def build(arch, side, out, target):
             ]
         )
     )
+    if side == "previous":
+        # Only the pinned Swift control still calls the old calendar bridge.
+        # Compile its own implementation without shipping it in the product.
+        calendar = stage("Rust/bridge/src/analytics_calendar.rs")
+        header = stage("Rust/bridge/include/coderim_analytics_calendar.h")
+        obj = calendar.with_suffix(".o")
+        cpu = "aarch64" if arch == "arm64" else arch
+        sp.run(
+            [
+                "rustc", "--edition=2024", "--crate-type=lib", "--emit=obj",
+                "-O", "-C", "panic=abort", "--target", cpu + "-apple-darwin",
+                calendar, "-o", obj,
+            ],
+            check=True,
+        )
+        extra += ["-import-objc-header", header, obj]
     if side == "candidate":
         extra += ["-D", "CANDIDATE_SEARCH"]
     sp.run(

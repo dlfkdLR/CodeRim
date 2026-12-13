@@ -6,8 +6,6 @@ mod activity_distribution;
 mod activity_fields;
 mod aggregation;
 #[cfg(target_os = "macos")]
-mod analytics_calendar;
-#[cfg(target_os = "macos")]
 mod analytics_catalog;
 mod analytics_chart;
 #[cfg(target_os = "macos")]
