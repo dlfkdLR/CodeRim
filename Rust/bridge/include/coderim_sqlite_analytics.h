@@ -85,7 +85,9 @@ void cr_read_local_thread_ancestors(void *db, uint8_t fields, const uint8_t *key
    ready flag asks Swift to apply Foundation title rules. Both expire on return. */
 void cr_read_codex_catalog_labels(void *db, uint8_t desktop, void *context,
     void (*visit)(void *, const char *id, const uint8_t *title, size_t length, uint8_t ready));
-/* Read a bound DISTINCT project, session query through SQLITE_DONE or its SQLite error.
+/* Read a bound project, session query through SQLITE_DONE or its SQLite error.
+   Select DISTINCT pairs unless count is zero. With zero keys the query may
+   return duplicates. The reader still steps the statement but never calls visit.
    keys contains count fixed 64-byte lowercase project digests (at most 4096).
    Return -1 before stepping for unsupported inputs. Borrow both row spans only
    during the callback. Non-ASCII project IDs require Swift membership checking. */
