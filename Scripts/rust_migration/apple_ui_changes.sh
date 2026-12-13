@@ -25,6 +25,13 @@ if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
             Sources/CodeRim/Profile/AccountHistoryFooter.swift|Sources/CodeRim/Profile/ProfileUsageModels.swift|Sources/CodeRim/Profile/ProfileUsageStore.swift|\
             Sources/CodeRimUsageCore/UsageSnapshot.swift|Sources/CodeRimUsageCore/TokenUsage.swift|\
             Sources/CodeRim/Domain/AnalyticsModels.swift|Rust/bridge/src/analytics_calendar.rs|\
+            Sources/CodeRim/Persistence/SQLiteDatabase.swift|Sources/CodeRim/Sources/CodexAnalyticsNames.swift|\
+            Sources/CodeRim/Sources/CodexUsageCollector.swift|Rust/bridge/src/sqlite_project_sessions.rs|\
+            Rust/bridge/src/sqlite_analytics*.rs|Rust/bridge/src/analytics_catalog.rs|\
+            Rust/bridge/include/coderim_sqlite_analytics.h|Rust/bridge/include/coderim_storage_identity.h|\
+            Tests/CodeRimTests/SettingsWindowControllerTests.swift|\
+            Tests/CodeRimTests/SettingsLayoutTests.swift|Tests/CodeRimTests/UsageSettingsLayoutTests.swift|\
+            Tests/CodeRimTests/AnalyticsMetricLayoutTests.swift|Tests/CodeRimTests/LayoutUsageIsolation.swift|\
             Rust/bridge/src/analytics_chart.rs|Rust/bridge/src/analytics_search.rs|\
             Rust/bridge/include/coderim_analytics_calendar.h|Rust/bridge/include/coderim_analytics_chart.h|\
             Rust/bridge/*/*settings_navigation*|Scripts/rust_migration/prepare_macos_comparison.sh|Scripts/rust_migration/settings-window/*|Scripts/rust_migration/ui_comparison/*|Scripts/rust_migration/benchmark_gui_idle.py|Scripts/rust_migration/check_macos_data_rollback.py)
