@@ -1066,7 +1066,8 @@ actor SQLiteDatabase {
 
         struct Matches {
             let requested: Set<String>
-            let onlyProject: String?
+            var onlyProject: String?
+            var singleSessions: Set<String> = []
             var sessions: [String: Set<String>] = [:]
         }
         var matches = Matches(requested: requested, onlyProject: requested.count == 1 ? requested.first : nil)
@@ -1085,12 +1086,21 @@ actor SQLiteDatabase {
                         if checkSpelling && !output.pointee.requested.contains(project) { return }
                     }
                     let session = String(decoding: UnsafeBufferPointer(start: sessionBytes, count: sessionLength), as: UTF8.self)
-                    output.pointee.sessions[project, default: []].insert(session)
+                    if output.pointee.onlyProject != nil {
+                        // Preserve the first stored spelling without hashing the same project for every row.
+                        if output.pointee.singleSessions.isEmpty { output.pointee.onlyProject = project }
+                        output.pointee.singleSessions.insert(session)
+                    } else {
+                        output.pointee.sessions[project, default: []].insert(session)
+                    }
                 }
             }
         }
         if status == -1 { return nil }
         guard status == SQLITE_DONE else { throw SQLiteDatabaseError.step(errorMessage) }
+        if let project = matches.onlyProject, !matches.singleSessions.isEmpty {
+            return [project: matches.singleSessions]
+        }
         return matches.sessions
     }
 #endif
