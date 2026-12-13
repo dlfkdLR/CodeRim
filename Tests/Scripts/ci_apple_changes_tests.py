@@ -43,6 +43,41 @@ class AppleChangesTests(unittest.TestCase):
         self.assertEqual(result.stdout, ''.join(f'{key}={str(selected).lower()}\n'
             for key, selected in zip(['macos', 'ios', 'release'], values)))
 
+    def expect_provider_ui(self, shared=False):
+        selector = SCRIPT.with_name('rust_migration') / 'apple_ui_changes.sh'
+        output = subprocess.check_output(['bash', str(selector), self.base], cwd=self.root,
+                                         env=self.env, text=True, timeout=10)
+        phone = str(shared).lower()
+        self.assertEqual(output, f'settings=true\nsearch={phone}\ndashboard={phone}\nresources=true\nrecovery=false\n')
+
+    def test_provider_inputs_select_packaged_settings_independently(self):
+        for path in ('Sources/CodeRim/Providers/ExtendedProviderCatalog.swift',
+                     'Sources/CodeRim/Providers/ExtendedProviderGuides.swift',
+                     'Sources/CodeRim/Notch/NotchController.swift',
+                     'Sources/CodeRim/Notch/NotchUsageStore.swift',
+                     'Sources/CodeRim/Notch/NotchProviderSelection.swift',
+                     'Sources/CodeRim/Notch/ProviderOrder.swift',
+                     'Sources/CodeRim/Notch/NotchProviderCatalog.swift',
+                     'Sources/CodeRim/Notch/ProviderGlyph.swift',
+                     'Sources/CodeRim/Resources/ProviderLogos/ProviderIcon-sample.svg',
+                     'Rust/bridge/src/provider_order.rs', 'Rust/bridge/include/coderim_provider_order.h',
+                     'Rust/bridge/src/glyph_path.rs', 'Rust/bridge/include/coderim_glyph_path.h',
+                     'Rust/bridge/src/glyph_artwork_desktop.bin'):
+            with self.subTest(path=path):
+                self.write(path)
+                self.commit()
+                self.expect_provider_ui()
+                self.base = self.git('rev-parse', 'HEAD').strip()
+
+    def test_shared_glyphs_keep_both_iphone_journeys_and_select_settings(self):
+        for path in ('Rust/bridge/src/glyph_points.rs', 'Rust/bridge/src/glyph_artwork_common.bin',
+                     'Rust/bridge/include/coderim_glyph_points.h'):
+            with self.subTest(path=path):
+                self.write(path)
+                self.commit()
+                self.expect_provider_ui(shared=True)
+                self.base = self.git('rev-parse', 'HEAD').strip()
+
     def test_windows_cli_implementation_and_selector_tests_skip_apple_jobs(self):
         for path in ['Rust/windows-cli/src/main.rs', 'Rust/windows-cli/src/help.txt',
                      'Rust/windows-cli/version.rc.in', 'Rust/windows-cli/THIRD-PARTY-NOTICES.txt',

@@ -54,6 +54,18 @@ if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
             .github/workflows/rust-migration.yml|Scripts/rust_migration/apple_ui_changes.sh)
                 recovery=true ;;
         esac
+        # Provider rows use the catalog, saved order and glyphs outside the Settings tree.
+        # The common glyph sources also select both iPhone journeys above.
+        case "$path" in
+            Sources/CodeRim/Providers/ExtendedProviderCatalog.swift|Sources/CodeRim/Providers/ExtendedProviderGuides.swift|\
+            Sources/CodeRim/Notch/NotchController.swift|Sources/CodeRim/Notch/NotchUsageStore.swift|\
+            Sources/CodeRim/Notch/NotchProviderSelection.swift|Sources/CodeRim/Notch/ProviderOrder.swift|\
+            Sources/CodeRim/Notch/NotchProviderCatalog.swift|Sources/CodeRim/Notch/ProviderGlyph.swift|Sources/CodeRim/Resources/ProviderLogos/*|\
+            Rust/bridge/src/provider_order.rs|Rust/bridge/include/coderim_provider_order.h|\
+            Rust/bridge/src/glyph_path.rs|Rust/bridge/src/glyph_points.rs|Rust/bridge/src/glyph_artwork_*.bin|\
+            Rust/bridge/include/coderim_glyph_path.h|Rust/bridge/include/coderim_glyph_points.h)
+                settings=true ;;
+        esac
         case "$path" in
             Rust/bridge/src/mobile*.rs)
                 dashboard=true ;;
