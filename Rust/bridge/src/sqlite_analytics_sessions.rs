@@ -72,7 +72,9 @@ impl Sessions {
         }
         let id = raw_id.unwrap_or(b"unknown-session");
         let project = row.text(7, 512).ok_or(Fallback)?;
-        if !self.rows.contains_key(id) {
+        let session = if let Some(existing) = self.rows.get_mut(id) {
+            existing
+        } else {
             // SQLite groups raw strings, then Swift combines canonically equivalent
             // session identifiers. Keep that behavior for uncommon or ambiguous IDs.
             if self.rows.len() >= 65_536 || !id.iter().all(|c| (0x20..=0x7e).contains(c)) {
@@ -107,27 +109,22 @@ impl Sessions {
                 }
                 session.images = unsafe { sqlite3_column_int64(metadata, 3) };
             }
-            self.rows.insert(id.to_vec(), session);
-        }
-        let session = self.rows.get_mut(id).ok_or(Fallback)?;
+            self.rows.entry(id.to_vec()).or_insert(session)
+        };
         // A session can move between projects. The release takes MAX(project)
         // from its first model/pricing group, which need not be chronological.
         if session.project.as_deref() != project {
             return Err(Fallback);
         }
         session.activity = session.activity.max(stamp);
-        if !session.models.contains_key(&model) {
-            if self.groups >= 65_536 {
-                return Err(Fallback);
-            }
-            self.groups += 1;
-        }
-        session
-            .models
-            .entry(model)
-            .or_default()
-            .add(class, usage)
-            .ok_or(Fallback)
+        super::add_model(
+            &mut session.models,
+            &mut self.groups,
+            65_536,
+            model,
+            class,
+            usage,
+        )
     }
 
     pub(super) fn emit(

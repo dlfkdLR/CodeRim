@@ -1,7 +1,11 @@
 //! Read model totals and calendar buckets in one chronological SQLite range scan.
 use super::apple_sqlite::*;
 use crate::{RawUsage, TokenUsage};
-use std::{collections::HashMap, ffi::c_void, slice};
+use std::{
+    collections::{HashMap, hash_map::Entry},
+    ffi::c_void,
+    slice,
+};
 #[path = "sqlite_analytics_projects.rs"]
 mod projects;
 use projects::{DimensionError, Projects, VisitProject};
@@ -21,23 +25,35 @@ pub struct Summary {
 
 type Visit = extern "C" fn(*mut c_void, Summary);
 
-#[derive(Clone, Copy)]
-struct Group(RawUsage);
-
-impl Default for Group {
-    fn default() -> Self {
-        Self(RawUsage::from(TokenUsage::ZERO))
-    }
+// SQL SUM must still detect overflow after a missing cache-write count.
+// Track completeness separately from the running sum. The bool also lets
+// Option<Group> represent an unused class without an extra word.
+#[derive(Clone, Copy, Default)]
+struct Group {
+    input: i64,
+    cached: i64,
+    output: i64,
+    written: i64,
+    missing_written: bool,
 }
 
 impl Group {
     fn add(&mut self, row: RawUsage) -> Option<()> {
-        self.0.input = self.0.input.checked_add(row.input)?;
-        self.0.cached = self.0.cached.checked_add(row.cached)?;
-        self.0.output = self.0.output.checked_add(row.output)?;
-        self.0.written = self.0.written.checked_add(row.written)?;
-        self.0.has_written &= row.has_written;
+        self.input = self.input.checked_add(row.input)?;
+        self.cached = self.cached.checked_add(row.cached)?;
+        self.output = self.output.checked_add(row.output)?;
+        self.written = self.written.checked_add(row.written)?;
+        self.missing_written |= row.has_written == 0;
         Some(())
+    }
+
+    fn usage(self) -> TokenUsage {
+        TokenUsage {
+            input: self.input,
+            cached: self.cached,
+            output: self.output,
+            written: (!self.missing_written).then_some(self.written),
+        }
     }
 }
 
@@ -56,7 +72,7 @@ impl Groups {
         let mut unknown = false;
         for (class, group) in self.0.iter().enumerate() {
             let Some(group) = group else { continue };
-            let values = TokenUsage::from(group.0);
+            let values = group.usage();
             if bucket >= 0 && values.is_zero() {
                 continue;
             }
@@ -78,6 +94,37 @@ impl Groups {
             unknown: i32::from(unknown),
         })
     }
+}
+
+// Project and session limits count distinct (owner, model) pairs across
+// the snapshot. Updating an existing pair remains valid at the limit.
+fn add_model(
+    models: &mut HashMap<usize, Groups>,
+    count: &mut usize,
+    limit: usize,
+    model: usize,
+    class: usize,
+    usage: RawUsage,
+) -> Result<(), DimensionError> {
+    let groups = match models.entry(model) {
+        Entry::Occupied(entry) => entry.into_mut(),
+        Entry::Vacant(entry) => {
+            if *count >= limit {
+                return Err(DimensionError::Fallback);
+            }
+            *count += 1;
+            entry.insert(Groups::default())
+        }
+    };
+    groups.add(class, usage).ok_or(DimensionError::Fallback)
+}
+
+#[derive(Default)]
+struct Model {
+    total: Groups,
+    // The time bucket only advances. Keep the current (bucket, row index)
+    // so repeat visits need no hash lookup or per-model bucket allocation.
+    current: Option<(usize, usize)>,
 }
 
 // NULL uses ID zero. The map owns each SQLite text value exactly once.
@@ -212,8 +259,9 @@ pub unsafe extern "C" fn cr_read_apple_session_analytics(
     let mut models = Models {
         ids: HashMap::new(),
     };
-    let mut totals: HashMap<usize, Groups> = HashMap::new();
-    let mut buckets: HashMap<(usize, usize), Groups> = HashMap::new();
+    // Model IDs are dense and bounded by Models::id.
+    let mut totals: Vec<Model> = Vec::new();
+    let mut buckets: Vec<(usize, usize, Groups)> = Vec::new();
     let mut bucket = 0;
     let mut projects = project_visit.map(|_| Projects::default());
     let mut sessions = session_visit.map(|_| Sessions::default());
@@ -226,9 +274,10 @@ pub unsafe extern "C" fn cr_read_apple_session_analytics(
         }
         let kind = |col| unsafe { sqlite3_column_type(stmt, col) };
         let integer = |col| unsafe { sqlite3_column_int64(stmt, col) };
+        let written_kind = kind(6);
         if kind(0) != SQLITE_FLOAT
             || (3..=5).any(|c| kind(c) != SQLITE_INTEGER)
-            || !matches!(kind(6), SQLITE_INTEGER | SQLITE_NULL)
+            || !matches!(written_kind, SQLITE_INTEGER | SQLITE_NULL)
         {
             return 1;
         }
@@ -238,7 +287,7 @@ pub unsafe extern "C" fn cr_read_apple_session_analytics(
             cached: integer(4),
             output: integer(5),
             written: integer(6),
-            has_written: i64::from(kind(6) != SQLITE_NULL),
+            has_written: i64::from(written_kind != SQLITE_NULL),
         };
         if row.input < 0
             || row.cached < 0
@@ -262,7 +311,11 @@ pub unsafe extern "C" fn cr_read_apple_session_analytics(
         let Some(id) = (unsafe { models.id(stmt) }) else {
             return 1;
         };
-        if totals.entry(id).or_default().add(class, row).is_none() {
+        if id >= totals.len() {
+            totals.resize_with(id + 1, Model::default);
+        }
+        let model = &mut totals[id];
+        if model.total.add(class, row).is_none() {
             return 1;
         }
         if let Some(rows) = &mut projects {
@@ -283,15 +336,19 @@ pub unsafe extern "C" fn cr_read_apple_session_analytics(
             bucket += 1;
         }
         if bucket < ends.len() {
-            if buckets.len() >= 8192 && !buckets.contains_key(&(bucket, id)) {
-                return 1;
-            }
-            if buckets
-                .entry((bucket, id))
-                .or_default()
-                .add(class, row)
-                .is_none()
-            {
+            let index = match model.current {
+                Some((current, index)) if current == bucket => index,
+                _ => {
+                    if buckets.len() >= 8192 {
+                        return 1;
+                    }
+                    let index = buckets.len();
+                    buckets.push((bucket, id, Groups::default()));
+                    model.current = Some((bucket, index));
+                    index
+                }
+            };
+            if buckets[index].2.add(class, row).is_none() {
                 return 1;
             }
         }
@@ -300,12 +357,12 @@ pub unsafe extern "C" fn cr_read_apple_session_analytics(
     for (name, &id) in &models.ids {
         names[id] = Some(name.as_slice())
     }
-    for (id, groups) in totals {
-        if let Some(summary) = groups.summary(-1, names[id], threshold) {
+    for (id, model) in totals.into_iter().enumerate() {
+        if let Some(summary) = model.total.summary(-1, names[id], threshold) {
             visit(context, summary)
         }
     }
-    for ((bucket, id), groups) in buckets {
+    for (bucket, id, groups) in buckets {
         if let Some(summary) = groups.summary(bucket as i32, names[id], threshold) {
             visit(context, summary)
         }

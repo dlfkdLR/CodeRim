@@ -113,20 +113,18 @@ impl Projects {
             return Err(Fallback);
         }
         let session = row.text(8, 256).ok_or(Fallback)?;
-        if !self.rows.contains_key(id) {
+        let project = if let Some(existing) = self.rows.get_mut(id) {
+            existing
+        } else {
             if self.rows.len() >= 8192 || !id.iter().all(|b| (0x20..=0x7e).contains(b)) {
                 return Err(Fallback);
             }
-            self.rows.insert(
-                id.to_vec(),
-                Project {
-                    name: None,
-                    sessions: HashSet::new(),
-                    models: HashMap::new(),
-                },
-            );
-        }
-        let project = self.rows.get_mut(id).ok_or(Fallback)?;
+            self.rows.entry(id.to_vec()).or_insert_with(|| Project {
+                name: None,
+                sessions: HashSet::new(),
+                models: HashMap::new(),
+            })
+        };
         if let Some(session) = session {
             if !project.sessions.contains(session) {
                 if self.pairs >= 65_536 {
@@ -145,18 +143,14 @@ impl Projects {
         } else {
             project.observe_name(None)?;
         }
-        if !project.models.contains_key(&model) {
-            if self.groups >= 16_384 {
-                return Err(Fallback);
-            }
-            self.groups += 1;
-        }
-        project
-            .models
-            .entry(model)
-            .or_default()
-            .add(class, usage)
-            .ok_or(Fallback)
+        super::add_model(
+            &mut project.models,
+            &mut self.groups,
+            16_384,
+            model,
+            class,
+            usage,
+        )
     }
 
     pub(super) fn emit(
