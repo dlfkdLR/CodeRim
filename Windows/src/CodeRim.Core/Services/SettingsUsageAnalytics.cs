@@ -111,7 +111,7 @@ public static class SettingsUsageAnalytics
 
     private static IReadOnlyList<SettingsUsageSeries> TokenSeries(TokenUsage usage, bool showsCachedInput) =>
         showsCachedInput
-            ? [new("input", "Uncached input", Math.Max(0, usage.InputTokens - usage.CachedInputTokens)),
+            ? [new("input", "Uncached input", (long)Int128.Clamp((Int128)usage.InputTokens - usage.CachedInputTokens, 0, long.MaxValue)),
                 new("cached", "Cached input", usage.CachedInputTokens), new("output", "Output", usage.OutputTokens)]
             : [new("input", "Input", usage.InputTokens), new("output", "Output", usage.OutputTokens)];
 

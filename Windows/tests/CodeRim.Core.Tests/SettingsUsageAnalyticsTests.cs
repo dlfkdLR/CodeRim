@@ -55,6 +55,29 @@ public sealed class SettingsUsageAnalyticsTests
         Assert.Equal(60, SettingsUsageAnalytics.Series(snapshot, SettingsUsageGrouping.TokenType, true, snapshot.Days[^1])[0].Tokens);
     }
 
+    [Theory]
+    [InlineData(long.MinValue, 1L, 0L)]
+    [InlineData(long.MaxValue, -1L, long.MaxValue)]
+    [InlineData(long.MinValue, long.MaxValue, 0L)]
+    [InlineData(long.MaxValue, long.MinValue, long.MaxValue)]
+    [InlineData(9L, 12L, 0L)]
+    [InlineData(9L, 4L, 5L)]
+    public void TokenSeriesBoundsTheUncachedDifferenceWithoutChangingOtherCounters(long input, long cached, long expected)
+    {
+        var usage = new TokenUsage(input, cached, 7);
+        var day = new SettingsUsageDay(Now.AddDays(-1), Now, usage, []);
+        var snapshot = new SettingsUsageSnapshot(AnalyticsRange.SevenDays, Now, usage, DataQuality.Exact, [day], [], []);
+        var project = SettingsUsageAnalytics.CreateSeriesProjection(snapshot, SettingsUsageGrouping.TokenType, true);
+        foreach (var selected in new SettingsUsageDay?[] { null, day })
+        {
+            var direct = SettingsUsageAnalytics.Series(snapshot, SettingsUsageGrouping.TokenType, true, selected);
+            Assert.Equal(new[] { expected, cached, 7L }, direct.Select(row => row.Tokens));
+            Assert.Equal(direct, project(selected));
+            var combined = SettingsUsageAnalytics.Series(snapshot, SettingsUsageGrouping.TokenType, false, selected);
+            Assert.Equal(new[] { input, 7L }, combined.Select(row => row.Tokens));
+        }
+    }
+
     [Fact]
     public void ModelsUseRangeTopFiveStableIdsOtherAndZeroForMissingDay()
     {
