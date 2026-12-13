@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import platform
 import subprocess
+import traceback
 
 ROOT = Path(__file__).resolve().parents[2]
 RUST = ROOT / "Rust"
@@ -64,13 +65,32 @@ def compare_usage_fixtures(work, archive, parallel=False):
 
 
 def run_fixtures(suites, compare, parallel_suites):
-    if parallel_suites:
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            for _ in pool.map(compare, parallel_suites):
-                pass
+    if not parallel_suites:
+        for suite in suites:
+            compare(suite)
+        return
+
+    # Draining map() stops at the first exception and cancels queued work.
+    # Finish each comparison and report every error before failing the job.
+    failures = []
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        pending = [pool.submit(compare, suite) for suite in parallel_suites]
+        for future in pending:
+            try:
+                future.result()
+            except Exception as error:
+                failures.append(error)
     for suite in suites:
         if suite not in parallel_suites:
-            compare(suite)
+            try:
+                compare(suite)
+            except Exception as error:
+                failures.append(error)
+    # Preserve the first error's type and traceback on all host Python versions.
+    for extra in failures[1:]:
+        traceback.print_exception(type(extra), extra, extra.__traceback__)
+    if failures:
+        raise failures[0]
 
 
 def compare_usage(work, archive, parallel=False):
@@ -94,8 +114,11 @@ def compare_usage(work, archive, parallel=False):
         # These fixture drivers use private temporary directories and do not share
         # a window, preferences, or a timed performance comparison. All new
         # drivers remain serial until their process and filesystem use is checked.
+        # Glyphs and card text draw into private bitmaps. Keep the panel
+        # probes and concurrent companion file publishers outside this pool.
         independent = (
-            "notch-viewport", "pricing-contract", "cost-display", "claude-parser-contract", "line-breaks-contract",
+            "glyph-render", "notch-card-contract", "notch-viewport", "pricing-contract", "cost-display",
+            "claude-parser-contract", "line-breaks-contract",
             "quota-window", "threshold-contract", "analytics-calendar", "log-timestamp",
             "copilot-quota", "ollama-quota", "activity-fields", "provider-order", "provider-refresh-order",
             "analytics-chart-contract", "settings-session-rank", "activity-distribution", "app-server-response",
