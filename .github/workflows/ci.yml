@@ -166,15 +166,26 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Rust standard libraries for Universal 2
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      # The parallel Parity build can publish this commit's Swift cache while Cargo works.
+      - name: Prepare Universal Rust inputs before the Swift cache lookup
+        id: rust-inputs
+        run: |
+          inputs=$(mktemp -d "$RUNNER_TEMP/package-inputs.XXXXXXXX")
+          python3 Scripts/rust_migration/apple.py prepare-bundle "$inputs"
+          echo "path=$inputs" >> "$GITHUB_OUTPUT"
       - uses: ./.github/actions/swift-cache
         id: swift-cache
         with:
           variant: release
-      - name: Install Rust standard libraries for Universal 2
-        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
       - name: Universal release build
         env:
           CODERIM_SWIFT_SCRATCH_PATH: ${{ github.workspace }}/.build/coderim-build
+          CODERIM_RUST_ACCOUNTING_ARCHIVE: ${{ steps.rust-inputs.outputs.path }}/libcoderim_accounting_bridge.a
+          CODERIM_RUST_WIDGET_ARCHIVE: ${{ steps.rust-inputs.outputs.path }}/libcoderim_widget.a
+          CODERIM_MIGRATION_CLI: ${{ steps.rust-inputs.outputs.path }}/CodeRimCLI
+          CODERIM_CLAUDE_STATUS_BRIDGE: ${{ steps.rust-inputs.outputs.path }}/CodeRimClaudeBridge
         run: Scripts/build_release.sh
       - name: Verify architectures
         run: |

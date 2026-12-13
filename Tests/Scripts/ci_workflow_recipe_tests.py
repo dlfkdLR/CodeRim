@@ -21,6 +21,12 @@ jobs:
 """
 
 
+def read_yaml(path):
+    return json.loads(subprocess.check_output([
+        "ruby", "-rjson", "-rpsych", "-e", "puts JSON.generate(Psych.parse_file(ARGV[0]).to_ruby)", path
+    ], text=True))
+
+
 class WorkflowRecipeTests(unittest.TestCase):
     def digest(self, source, reference=PATH, filename=PATH):
         with tempfile.TemporaryDirectory() as directory:
@@ -87,14 +93,9 @@ class MigrationRecipeTests(unittest.TestCase):
     def test_late_lookup_reuses_restore_paths_and_never_downloads(self):
         actions = SCRIPT.parents[1] / ".github/actions/swift-cache"
 
-        def read(path):
-            return json.loads(subprocess.check_output([
-                "ruby", "-rjson", "-rpsych", "-e", "puts JSON.generate(Psych.parse_file(ARGV[0]).to_ruby)", path
-            ], text=True))
-
-        restore = read(actions / "action.yml")
+        restore = read_yaml(actions / "action.yml")
         initial = next(s for s in restore["runs"]["steps"] if s.get("id") == "restore")
-        late, warning, save = read(actions / "save/action.yml")["runs"]["steps"]
+        late, warning, save = read_yaml(actions / "save/action.yml")["runs"]["steps"]
         self.assertEqual(restore["outputs"]["save-key"]["value"],
                          "${{ steps.restore.outputs.cache-hit != 'true' && steps.restore.outputs.cache-primary-key || '' }}")
         self.assertTrue(initial["uses"].startswith("actions/cache/restore@"))
@@ -116,7 +117,7 @@ class MigrationRecipeTests(unittest.TestCase):
 
         for workflow, job in [("ci", "apple-tests"), ("ci", "release-build"),
                               ("rust-migration", "macos-tests"), ("rust-migration", "macos-package-build")]:
-            steps = read(actions.parents[1] / f"workflows/{workflow}.yml")["jobs"][job]["steps"]
+            steps = read_yaml(actions.parents[1] / f"workflows/{workflow}.yml")["jobs"][job]["steps"]
             restore_index, = [i for i, s in enumerate(steps) if s.get("id") == "swift-cache"]
             self.assertLess(restore_index, len(steps) - 2)
             self.assertEqual(steps[restore_index]["uses"], "./.github/actions/swift-cache")
@@ -124,6 +125,29 @@ class MigrationRecipeTests(unittest.TestCase):
             self.assertEqual(steps[-1]["uses"], "./.github/actions/swift-cache/save")
             self.assertEqual(steps[-1]["with"]["key"], "${{ steps.swift-cache.outputs.save-key }}")
             self.assertEqual(steps[-1]["if"], "steps.swift-cache.outputs.save-key != ''")
+
+    def test_release_prepares_rust_before_restoring_swift_outputs(self):
+        path = SCRIPT.parents[1] / ".github/workflows/ci.yml"
+        workflow = read_yaml(path)
+        steps = workflow["jobs"]["release-build"]["steps"]
+        targets, = [i for i, s in enumerate(steps) if s.get("run", "").startswith("rustup target add ")]
+        rust, = [i for i, s in enumerate(steps) if s.get("id") == "rust-inputs"]
+        lookup, = [i for i, s in enumerate(steps) if s.get("id") == "swift-cache"]
+        build, = [i for i, s in enumerate(steps) if s.get("run") == "Scripts/build_release.sh"]
+        self.assertTrue(targets < rust < lookup < build)
+        self.assertIn('python3 Scripts/rust_migration/apple.py prepare-bundle "$inputs"', steps[rust]["run"])
+        self.assertIn('echo "path=$inputs" >> "$GITHUB_OUTPUT"', steps[rust]["run"])
+        for i in (targets, rust, lookup, build):
+            self.assertNotIn("if", steps[i])
+            self.assertNotIn("continue-on-error", steps[i])
+        prefix = "${{ steps.rust-inputs.outputs.path }}/"
+        for key, name in {
+            "CODERIM_RUST_ACCOUNTING_ARCHIVE": "libcoderim_accounting_bridge.a",
+            "CODERIM_RUST_WIDGET_ARCHIVE": "libcoderim_widget.a",
+            "CODERIM_MIGRATION_CLI": "CodeRimCLI",
+            "CODERIM_CLAUDE_STATUS_BRIDGE": "CodeRimClaudeBridge",
+        }.items():
+            self.assertEqual(steps[build]["env"][key], prefix + name)
 
     def test_only_corresponding_migration_pushes_share_a_recipe(self):
         tests = self.recipe("apple-tests")
