@@ -1,0 +1,1480 @@
+{
+  "reviewedRevision": "87edd03a64ec48dc53bfa1eadeba905c96c26c38",
+  "publicRelease": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "changes": {
+    "helper": {
+      "commit": "a5bdbaf0540c150e8eb7d30dbd38188fe661e216",
+      "formal": "INCONCLUSIVE",
+      "independentDimensions": 6,
+      "plannedChecks": [
+        "locked-feature-graphs",
+        "both-slices-and-native-fixtures",
+        "cold-and-warm-resource-comparison",
+        "clippy-and-test",
+        "product-overrides-and-failures"
+      ]
+    },
+    "sidebar": {
+      "commit": "fb0368621fd8d263affea007f644d1ec504eb6b2",
+      "formal": "INCONCLUSIVE",
+      "independentDimensions": 6,
+      "plannedChecks": [
+        "prior-hosted-failures",
+        "both-architecture-swift-compiler",
+        "preserve-pixel-checks",
+        "hosted-appearance-and-size"
+      ]
+    },
+    "contract": {
+      "commit": "e314fa572795851e35929fa9123038d74cd2b92d",
+      "formal": "INCONCLUSIVE",
+      "independentDimensions": 6,
+      "plannedChecks": [
+        "public-header-both-arches",
+        "unchanged-C-declarations",
+        "sqlite-step-diagnostics"
+      ]
+    },
+    "empty": {
+      "commit": "e77e91b18d83f7889bb883754338e0dfb677dc83",
+      "formal": "INCONCLUSIVE",
+      "independentDimensions": 6,
+      "plannedChecks": [
+        "hosted-source-controls",
+        "arm64-and-rosetta-wal",
+        "read-failure-and-recovery",
+        "sqlite-plan-and-duplicate-data",
+        "cpu-wall-and-peak-rss"
+      ]
+    },
+    "regression": {
+      "commit": "87edd03a64ec48dc53bfa1eadeba905c96c26c38",
+      "formal": "INCONCLUSIVE",
+      "independentDimensions": 6,
+      "plannedChecks": [
+        "schema18-and-wal",
+        "analytics-native-source-typecheck",
+        "swift-and-rust-execution",
+        "late-step-negative-control"
+      ]
+    }
+  },
+  "sourceInventory": {
+    "previousRevision": "ae4b26f84950e94714dbb37b586de5f89a17e1cd",
+    "priorReview": "verification/2026-12-13/membership-and-parity-211.json",
+    "previousCount": 203,
+    "currentCount": 203,
+    "previousIndexSHA256": "48756a1c34fb1a0d1119c97382d38ce304ffb6fe59bd9ad8357e2ca14dfad48a",
+    "currentIndexSHA256": "b47344c2a96b4b20b1c8482ba9900d4332e73a53337dc4b1502902585fbbff0b",
+    "changed": {
+      "Rust/cli/build.rs": {
+        "previous": "ab73bbe27eac065d963e66aa930a54982a4c0767",
+        "current": "cc6184f326630b048c6695f406884ada7c9836ce"
+      }
+    },
+    "scope": "All 203 production Rust and embedded asset entries were reconciled by Git object ID. The changed entry is the macOS CLI build script. It no longer compiles platform.m for the stdin helper alone. The adjacent Cargo feature and shell script are outside the 203 entries and covered by the helper review. No other production Rust or binary asset blob changed. The C header documents a zero-key exception. Swift owns preparing the bound statement and encoding the native result. Rust still steps SQLite for all supported inputs and checks the digest membership. Date boundaries, artwork, navigation and OS integration keep their previous owners. No change to signatures, schema or persisted identities."
+  },
+  "local": {
+    "helper": {
+      "medians": {
+        "cold": {
+          "source": {
+            "elapsed": 11.7194,
+            "childCPU": 18.9489,
+            "maxRSS": 281452544.0,
+            "size": 137136.0
+          },
+          "proposal": {
+            "elapsed": 2.6108,
+            "childCPU": 3.6764,
+            "maxRSS": 209797120.0,
+            "size": 137136.0
+          }
+        },
+        "warm": {
+          "source": {
+            "elapsed": 0.1976,
+            "childCPU": 0.1434,
+            "maxRSS": 36962304.0,
+            "size": 137136.0
+          },
+          "proposal": {
+            "elapsed": 0.1441,
+            "childCPU": 0.1223,
+            "maxRSS": 35176448.0,
+            "size": 137136.0
+          }
+        }
+      },
+      "companionCLIBytes": {
+        "source": 1879424,
+        "proposal": 1879456
+      },
+      "scope": "Local universal build, four pairs per state. Elapsed and child CPU in seconds. Maximum resident memory and file size in bytes. Eighteen packages compiled in a fresh target directory before the change and four after. The full feature keeps both binaries. The stdin-only helper omits five normal dependencies and platform.m. Matching instruction section and linked library lists on each slice, different file hashes.",
+      "checks": "Per architecture, 384 stdin documents and seven path or argument cases against each of the published Swift and prior Rust helpers. The separate CLI had 116 process checks and 271 previous Rust versus new Rust comparisons per architecture. Local x86_64 uses Rosetta."
+    },
+    "notApplied": {
+      "simultaneousHelpers": {
+        "medians": {
+          "cold": {
+            "source": {
+              "elapsed": 19.4918,
+              "cpu": 33.682,
+              "maxSampledRSS": 603840512.0
+            },
+            "proposal": {
+              "elapsed": 16.8866,
+              "cpu": 33.7467,
+              "maxSampledRSS": 781869056.0
+            }
+          },
+          "warm": {
+            "source": {
+              "elapsed": 0.4107,
+              "cpu": 0.3181,
+              "maxSampledRSS": 64217088.0
+            },
+            "proposal": {
+              "elapsed": 0.2895,
+              "cpu": 0.3257,
+              "maxSampledRSS": 81616896.0
+            }
+          }
+        },
+        "scope": "Not adopted. Four pairs per state after reducing dependencies. Elapsed and CPU in seconds. Sampled peak sum of process tree RSS in bytes, which can count shared pages more than once. Only the corrected tree sampler is included. Identical hashes for both outputs across the sixteen runs. Faster elapsed times came with higher memory pressure and more complicated error cleanup. Formal verdict inconclusive."
+      },
+      "armCache": {
+        "formal": "REJECT",
+        "decision": "Workflow left unchanged. Frozen verification input. The separate local experiment reused 26 external packages and rebuilt the local crates. No hosted cache or workflow savings claimed.",
+        "localColdSeconds": 22.778,
+        "localRebuildSeconds": 13.329,
+        "localRestoreSeconds": 0.834,
+        "localStagingSeconds": 1.009,
+        "uncompressedBytes": 91384832
+      }
+    },
+    "sidebar": "Both hosted Swift suites reported 1458 cases (20 skipped for Parity, 21 for ordinary CI) and five failed assertions for the full sidebar. Height was 706 instead of 640 and appearance samples were identical. The chip list passed. The new host disables automatic sizing and presents the fixture behind other windows with six additional row containment assertions per appearance. Both source versions type checked locally on both architectures. No live render of this change yet.",
+    "membership": {
+      "samples": {
+        "arm64": {
+          "none": {
+            "cpuMs": {
+              "before": 4.2226,
+              "after": 1.1803,
+              "paired": -3.0415,
+              "reductions": 30,
+              "pairedPercent": -72.7756
+            },
+            "elapsedMs": {
+              "before": 4.2227,
+              "after": 1.1805,
+              "paired": -3.0426,
+              "reductions": 30,
+              "pairedPercent": -72.7264
+            },
+            "peakKiB": {
+              "before": 11504.0,
+              "after": 9344.0,
+              "paired": -2128.0,
+              "reductions": 30,
+              "pairedPercent": -18.5495
+            }
+          },
+          "single-half": {
+            "cpuMs": {
+              "before": 6.4021,
+              "after": 6.3627,
+              "paired": -0.0161,
+              "reductions": 15,
+              "pairedPercent": -0.2483
+            },
+            "elapsedMs": {
+              "before": 6.4047,
+              "after": 6.3766,
+              "paired": -0.0055,
+              "reductions": 16,
+              "pairedPercent": -0.0844
+            },
+            "peakKiB": {
+              "before": 13320.0,
+              "after": 13280.0,
+              "paired": -48.0,
+              "reductions": 24,
+              "pairedPercent": -0.3606
+            }
+          },
+          "all-collector": {
+            "cpuMs": {
+              "before": 11.8144,
+              "after": 11.9469,
+              "paired": 0.0017,
+              "reductions": 15,
+              "pairedPercent": 0.0143
+            },
+            "elapsedMs": {
+              "before": 11.8299,
+              "after": 11.9538,
+              "paired": -0.0602,
+              "reductions": 17,
+              "pairedPercent": -0.5122
+            },
+            "peakKiB": {
+              "before": 16224.0,
+              "after": 16160.0,
+              "paired": -32.0,
+              "reductions": 23,
+              "pairedPercent": -0.1976
+            }
+          }
+        },
+        "x86_64": {
+          "none": {
+            "cpuMs": {
+              "before": 7.7501,
+              "after": 1.787,
+              "paired": -5.9271,
+              "reductions": 30,
+              "pairedPercent": -76.8597
+            },
+            "elapsedMs": {
+              "before": 7.7543,
+              "after": 1.7901,
+              "paired": -5.9276,
+              "reductions": 30,
+              "pairedPercent": -76.8571
+            },
+            "peakKiB": {
+              "before": 9128.0,
+              "after": 7034.0,
+              "paired": -2082.0,
+              "reductions": 30,
+              "pairedPercent": -22.8691
+            }
+          },
+          "single-half": {
+            "cpuMs": {
+              "before": 11.466,
+              "after": 11.8026,
+              "paired": 0.1634,
+              "reductions": 10,
+              "pairedPercent": 1.4581
+            },
+            "elapsedMs": {
+              "before": 11.4784,
+              "after": 11.8743,
+              "paired": 0.2248,
+              "reductions": 9,
+              "pairedPercent": 1.9624
+            },
+            "peakKiB": {
+              "before": 11952.0,
+              "after": 12522.0,
+              "paired": 70.0,
+              "reductions": 12,
+              "pairedPercent": 0.5065
+            }
+          },
+          "all-collector": {
+            "cpuMs": {
+              "before": 19.8275,
+              "after": 19.9249,
+              "paired": 0.0606,
+              "reductions": 11,
+              "pairedPercent": 0.3075
+            },
+            "elapsedMs": {
+              "before": 19.9636,
+              "after": 20.013,
+              "paired": 0.0378,
+              "reductions": 13,
+              "pairedPercent": 0.187
+            },
+            "peakKiB": {
+              "before": 13976.0,
+              "after": 14348.0,
+              "paired": 2.0,
+              "reductions": 14,
+              "pairedPercent": 0.0145
+            }
+          }
+        }
+      },
+      "scope": "Thirty three-way trials per shape, all six orders five times. Only immediate baseline and selected prefix variant are shown. Eight reads per fresh process plus a separate result hash. Median before and after values, median paired changes, reduction counts and median paired percentages. Empty selection and single-project control use 12000 events. Unfiltered read uses 13500 events. Rosetta is not native Intel. Identical SQL on both controls. Time and RSS varied.",
+      "validation": "Six executables agreed on 132 projected outcomes from a private WAL including 24 expected errors. Both C declaration checks stayed equal. With no keys the visitor remained silent for duplicate pairs and a late SQLite error. One isolated XCTest against the proposed query passed in Rust and Swift modes on both targets. An early return made the same test fail once on each. This checks propagation and recovery, not the query plan."
+    }
+  },
+  "hosted": {
+    "windows": {
+      "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/49116837332",
+      "attempt": 1,
+      "conclusion": "success",
+      "outcomes": {
+        "success": 7,
+        "skipped": 1
+      },
+      "failed": {}
+    },
+    "ordinary": {
+      "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/49116837430",
+      "attempt": 1,
+      "conclusion": "failure",
+      "outcomes": {
+        "success": 4,
+        "failure": 2
+      },
+      "failed": {
+        "apple-tests": [
+          "Unit and integration tests"
+        ],
+        "build-and-test": [
+          "Report the required CI result"
+        ]
+      },
+      "appleTestsSkippedSteps": [
+        "Provider matrices (one test per provider and situation)",
+        "Companion CLI integration tests",
+        "Validate release scripts",
+        "Save source timestamps for incremental builds",
+        "Run ./.github/actions/swift-cache/save"
+      ]
+    },
+    "parity": {
+      "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/49116837514",
+      "attempt": 1,
+      "conclusion": "failure",
+      "outcomes": {
+        "success": 24,
+        "failure": 7,
+        "skipped": 2
+      },
+      "failed": {
+        "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+          "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+        ],
+        "macos-storage-menu (macos-26, arm64)": [
+          "Compare native status menu actions and rendering"
+        ],
+        "macos-tests": [
+          "Run Swift package, generated provider suites and CLI with Rust enabled"
+        ],
+        "macos-menu-replay": [
+          "Replay the signed menu probes in opposite order on a fresh Mac"
+        ],
+        "macos-settings-window-x86_64": [
+          "Compare the published and packaged Settings windows on the runner desktop"
+        ],
+        "macos-15-intel-desktop": [
+          "Compare the published and packaged Settings windows"
+        ],
+        "macos-bundle-x86_64": [
+          "Observe the production update restart callback and bounded AppKit veto"
+        ]
+      }
+    },
+    "revision": "108745af9931a6480a4ab9fde8b344669fccbfd5",
+    "paritySeconds": 2322,
+    "jobs": {
+      "macos-package-build": {
+        "id": 151088927667,
+        "startedAfterSeconds": 4,
+        "durationSeconds": 623
+      },
+      "macos-app-resources": {
+        "id": 151092226799,
+        "startedAfterSeconds": 1273,
+        "durationSeconds": 847
+      },
+      "macos-app-resources-x86_64": {
+        "id": 151092226805,
+        "startedAfterSeconds": 1448,
+        "durationSeconds": 873
+      },
+      "mobile-contracts": {
+        "id": 151088927561,
+        "startedAfterSeconds": 3,
+        "durationSeconds": 867
+      },
+      "macos (macos-26, storage)": {
+        "id": 151088981631,
+        "startedAfterSeconds": 872,
+        "durationSeconds": 314,
+        "previousDriverSeconds": 288,
+        "driverSeconds": 244
+      },
+      "macos (macos-26-intel, storage)": {
+        "id": 151088981712,
+        "startedAfterSeconds": 903,
+        "durationSeconds": 788,
+        "previousDriverSeconds": 463,
+        "driverSeconds": 668
+      }
+    },
+    "macPeakAcrossCIAndParity": 5,
+    "steps": {
+      "mobile-contracts": {
+        "Verify iPhone wire, lifecycle and dashboard compatibility": "success"
+      },
+      "macos-bundle": {
+        "Install both verified packages on the Intel desktop": "skipped",
+        "Observe the production update restart callback and bounded AppKit veto": "success",
+        "Exercise the legacy app rename and cancellation": "success",
+        "Reopen published usage data across upgrade, rollback and backup replay": "success"
+      },
+      "macos-bundle-x86_64": {
+        "Install both verified packages on the Intel desktop": "success",
+        "Observe the production update restart callback and bounded AppKit veto": "failure",
+        "Exercise the legacy app rename and cancellation": "success",
+        "Reopen published usage data across upgrade, rollback and backup replay": "success"
+      },
+      "macos-15-intel-desktop": {
+        "Compare the published and packaged Settings windows": "failure",
+        "Compare recovery alerts and bounded restart callbacks": "skipped"
+      }
+    },
+    "desktop": {
+      "windows-arm64": {
+        "exactStored": {
+          "session-detail-dense": [
+            980,
+            680
+          ],
+          "windows-analytics-session-list-end": [
+            394,
+            521
+          ],
+          "windows-analytics-dense-timeline": [
+            534,
+            611
+          ],
+          "connection-clawrouter": [
+            980,
+            680
+          ],
+          "connection-openrouter": [
+            980,
+            680
+          ]
+        },
+        "compositor": 25,
+        "desktop": 0,
+        "desktopAvailable": 0,
+        "msi": 15,
+        "publicPhases": 6,
+        "msix": [
+          "installs-per-user-without-administrator",
+          "cli-aliases-registered",
+          "both-cli-aliases-run-cli",
+          "cli-regressions-through-alias",
+          "packaged-native-ui-smoke",
+          "uninstall-removes-app-and-aliases"
+        ],
+        "trayComplete": false,
+        "trayError": "public attempt 1: the hidden Win32 control failed at added",
+        "registered": {
+          "public": 0,
+          "rust": 0
+        },
+        "controls": {
+          "public": {
+            "hidden": 0,
+            "visible": 0
+          },
+          "rust": {
+            "hidden": 0,
+            "visible": 0
+          }
+        },
+        "archives": {
+          "installation": {
+            "id": 16678465031,
+            "digest": "sha256:956f6a517952b35dda1014de10fbca7f78313d75f66c9d2a2f1753f3d9a6564d"
+          },
+          "sourceFrames": {
+            "id": 16676899052,
+            "digest": "sha256:7c3a817c76ee7c21275e8ee9313e59b4be9e3dd390aa8844e8d6b4cad9f807e8"
+          },
+          "tray": {
+            "id": 16677339804,
+            "digest": "sha256:1d79bdc403c37e2573bcf7e3285db71515d8f1ae2ead42ba75e3bcc672e929e0"
+          }
+        }
+      },
+      "windows-x64": {
+        "exactStored": {
+          "session-detail-dense": [
+            980,
+            680
+          ],
+          "windows-analytics-session-list-end": [
+            394,
+            521
+          ],
+          "windows-analytics-dense-timeline": [
+            534,
+            611
+          ],
+          "connection-clawrouter": [
+            980,
+            680
+          ],
+          "connection-openrouter": [
+            980,
+            680
+          ]
+        },
+        "compositor": 25,
+        "desktop": 25,
+        "desktopAvailable": 25,
+        "msi": 15,
+        "publicPhases": 6,
+        "msix": [
+          "installs-per-user-without-administrator",
+          "cli-aliases-registered",
+          "both-cli-aliases-run-cli",
+          "cli-regressions-through-alias",
+          "packaged-native-ui-smoke",
+          "uninstall-removes-app-and-aliases"
+        ],
+        "trayComplete": true,
+        "trayError": null,
+        "registered": {
+          "public": 5,
+          "rust": 5
+        },
+        "controls": {
+          "public": {
+            "hidden": 5,
+            "visible": 5
+          },
+          "rust": {
+            "hidden": 5,
+            "visible": 5
+          }
+        },
+        "archives": {
+          "installation": {
+            "id": 16678260068,
+            "digest": "sha256:473cf529ff76333f5ae833c2a3e3310729f2f80a4c4654708b50f6c0926f8361"
+          },
+          "sourceFrames": {
+            "id": 16677416958,
+            "digest": "sha256:1810ba5a657514970c7d5d7deafc745a5b3061a836defccda0a968b930bb6a0f"
+          },
+          "tray": {
+            "id": 16677702186,
+            "digest": "sha256:7758ffd1b643d49f5d61499e398c614306add3f57f59afb6adb4c74c5ea8a7a9"
+          }
+        }
+      },
+      "mac-arm64": {
+        "order": [
+          "release",
+          "rust"
+        ],
+        "keychainPhases": 8,
+        "between": [
+          {
+            "changedPixels": 4,
+            "bounds": [
+              214,
+              135,
+              230,
+              151
+            ]
+          },
+          {
+            "changedPixels": 4,
+            "bounds": [
+              214,
+              135,
+              230,
+              151
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "changedPixels": 0,
+            "bounds": null
+          }
+        ],
+        "failures": [
+          "The status button menu pixels differ",
+          "release status button menu changed while open"
+        ],
+        "replayOrder": [
+          "rust",
+          "release"
+        ],
+        "matched": 5,
+        "positions": [
+          {
+            "position": 1,
+            "reference": "release-button-popup.png",
+            "retry": "rust-button-popup.png",
+            "differentFields": [
+              "windowBounds"
+            ],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "position": 2,
+            "reference": "rust-button-popup.png",
+            "retry": "release-button-popup.png",
+            "differentFields": [],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "position": 3,
+            "reference": "release-popup.png",
+            "retry": "rust-popup.png",
+            "differentFields": [],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "position": 4,
+            "reference": "rust-popup.png",
+            "retry": "release-popup.png",
+            "differentFields": [],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "position": 5,
+            "reference": "rust-repeat-popup.png",
+            "retry": "release-repeat-popup.png",
+            "differentFields": [],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "position": 6,
+            "reference": "release-repeat-popup.png",
+            "retry": "rust-repeat-popup.png",
+            "differentFields": [],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 0,
+            "bounds": null
+          }
+        ],
+        "replayFirstPair": [
+          {
+            "changedPixels": 4,
+            "bounds": [
+              214,
+              135,
+              230,
+              151
+            ]
+          },
+          {
+            "changedPixels": 4,
+            "bounds": [
+              214,
+              135,
+              230,
+              151
+            ]
+          }
+        ],
+        "replayFailures": [
+          "The status button menu pixels differ",
+          "rust status button menu changed while open",
+          "paired popup captures: Matched popup positions differ across attempts"
+        ],
+        "first": {
+          "buttonVsFixed": [
+            4,
+            0
+          ],
+          "reverse": 0,
+          "ownFirst": 0,
+          "ownSecond": 0
+        },
+        "second": {
+          "buttonVsFixed": [
+            4,
+            0
+          ],
+          "reverse": 0,
+          "ownFirst": 0,
+          "ownSecond": 0
+        }
+      },
+      "mac-x86_64": {
+        "order": [
+          "release",
+          "rust"
+        ],
+        "keychainPhases": 8,
+        "between": [
+          {
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "changedPixels": 0,
+            "bounds": null
+          }
+        ],
+        "fixed": [
+          {
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "changedPixels": 0,
+            "bounds": null
+          }
+        ],
+        "failures": []
+      }
+    },
+    "settings": {
+      "intel26": {
+        "archive": {
+          "id": 16678611432,
+          "digest": "sha256:c1a7eaa37559dbc18dfe1738ce2559f28fc17a5bdb9c4e7353297239326f56fc"
+        },
+        "requested": 24,
+        "available": 18,
+        "normalAndCompact": [
+          "Dark",
+          "Light"
+        ],
+        "report": "comparison-incomplete.json",
+        "pixels": 10604880,
+        "errors": [
+          "reference/Dark",
+          "reference/Light"
+        ],
+        "missingFiles": 18,
+        "wrongAppearance": [],
+        "invalidPanes": {},
+        "comparedAXEqual": 18,
+        "pixelDifferences": {},
+        "iconWaitSamples": [
+          "reference/Dark/selection-timeout.sample.txt",
+          "reference/Light/selection-timeout.sample.txt"
+        ],
+        "candidateInformationFrames": 4,
+        "coverage": "Six reference pairs missing. Four reference samples from the two appearances include NSWorkspace, IconServices and synchronous XPC. This does not establish the cause or prove equality for the missing frames.",
+        "initialLoginChecksReady": 8,
+        "finalLoginChecksReady": 8,
+        "unavailableLoginChecks": 0
+      },
+      "arm64": {
+        "archive": {
+          "id": 16677648056,
+          "digest": "sha256:9514a4204678ddc0d1e1aed880548f4bb31c09aaeb9559e2f5b392489ea6fe44"
+        },
+        "requested": 24,
+        "available": 24,
+        "normalAndCompact": [
+          "Dark",
+          "Light"
+        ],
+        "report": "comparison.json",
+        "pixels": 14139840,
+        "errors": [],
+        "missingFiles": 0,
+        "wrongAppearance": [],
+        "invalidPanes": null,
+        "comparedAXEqual": 24,
+        "pixelDifferences": {},
+        "iconWaitSamples": [],
+        "candidateInformationFrames": 4,
+        "initialLoginChecksReady": 8,
+        "finalLoginChecksReady": 8,
+        "unavailableLoginChecks": 0
+      },
+      "intel15": {
+        "archive": {
+          "id": 16677598827,
+          "digest": "sha256:76dd7a681e88eadbb26403fa6c2d525601b0a25d2a438a12052fe260e8e18bd6"
+        },
+        "requested": 24,
+        "available": 24,
+        "normalAndCompact": [
+          "Dark",
+          "Light"
+        ],
+        "report": "comparison.json",
+        "pixels": 14139840,
+        "errors": [],
+        "missingFiles": 0,
+        "wrongAppearance": [],
+        "invalidPanes": null,
+        "comparedAXEqual": 24,
+        "pixelDifferences": {
+          "Light/compact-providers": {
+            "between": [
+              1,
+              1
+            ]
+          }
+        },
+        "iconWaitSamples": [],
+        "candidateInformationFrames": 4,
+        "initialLoginChecksReady": 8,
+        "finalLoginChecksReady": 8,
+        "unavailableLoginChecks": 0
+      }
+    },
+    "restart": {
+      "arm64": {
+        "archive": {
+          "id": 16678565810,
+          "digest": "sha256:14106d8d6bb82f67b3a334b4573dca5b00b67dc2fa72e897290437bc74537882"
+        },
+        "completed": [
+          "published",
+          "rust",
+          "rapid-exit",
+          "rolled-back-bundle",
+          "published-veto-through-timeout",
+          "veto-through-timeout"
+        ],
+        "recoveryErrors": []
+      },
+      "x86_64": {
+        "archive": {
+          "id": 16678108293,
+          "digest": "sha256:1d05c6c78dc367d6fea562b3fe1fb5efae61135cf449983264e92c1543f0550f"
+        },
+        "completed": [
+          "published",
+          "rust",
+          "rapid-exit",
+          "rolled-back-bundle",
+          "published-veto-through-timeout",
+          "veto-through-timeout"
+        ],
+        "recoveryErrors": [
+          "published"
+        ]
+      }
+    },
+    "app": {
+      "arm64": {
+        "archive": {
+          "id": 16678408409,
+          "digest": "sha256:496b04eb1054ce79f5b9063918dba00eaeff43fade4f08111181ec026efa6872"
+        },
+        "os": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+        "power": "Now drawing from 'AC Power'",
+        "idle": {
+          "reference": {
+            "cpu_ms": 1391.072125,
+            "energy_nj": 0,
+            "disk_read_bytes": 0,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 430,
+            "package_idle_wakeups": 304,
+            "logical_writes": 0,
+            "cpu_percent": 1.5429270025163129,
+            "resident_bytes": 88211456,
+            "footprint_bytes": 20695232,
+            "peak_footprint_bytes": 20809920
+          },
+          "candidate": {
+            "cpu_ms": 335.54825000000005,
+            "energy_nj": 0,
+            "disk_read_bytes": 12288,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 391,
+            "package_idle_wakeups": 264,
+            "logical_writes": 0,
+            "cpu_percent": 0.3719748685337478,
+            "resident_bytes": 83574784,
+            "footprint_bytes": 19351616,
+            "peak_footprint_bytes": 19449920
+          }
+        },
+        "visibilityMs": {
+          "reference": {
+            "fresh_profile": 333.5932909999997,
+            "reopened_profile": 301.8810420000193
+          },
+          "candidate": {
+            "fresh_profile": 320.88158400000566,
+            "reopened_profile": 322.4227090000227
+          }
+        },
+        "pairedDelta": {
+          "fresh_profile": {
+            "visibleMs": -59.75,
+            "cpuMs": -46.979,
+            "userMs": -40.213,
+            "systemMs": -15.553,
+            "runnableMs": -190.354,
+            "pageins": 5,
+            "reads": 0
+          },
+          "reopened_profile": {
+            "visibleMs": -34.031,
+            "cpuMs": -59.915,
+            "userMs": -12.807,
+            "systemMs": -16.138,
+            "runnableMs": 101.055,
+            "pageins": 5,
+            "reads": 0
+          }
+        },
+        "visibilityIntervals": {
+          "fresh_profile": [
+            "earlier",
+            "earlier",
+            "overlap",
+            "overlap",
+            "earlier"
+          ],
+          "reopened_profile": [
+            "overlap",
+            "overlap",
+            "overlap",
+            "later",
+            "earlier"
+          ]
+        }
+      },
+      "x86_64": {
+        "archive": {
+          "id": 16678354309,
+          "digest": "sha256:9f5f1bafb0b7bfd2fe025b0e4bc534c1547aa45f08f26970f79945a509736d90"
+        },
+        "os": "macOS-26.7.3-x86_64-i386-64bit-Mach-O",
+        "power": "Now drawing from 'AC Power'",
+        "idle": {
+          "reference": {
+            "cpu_ms": 1239.375661,
+            "energy_nj": 0,
+            "disk_read_bytes": 0,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 417,
+            "package_idle_wakeups": 283,
+            "logical_writes": 0,
+            "cpu_percent": 1.3757328880073445,
+            "resident_bytes": 50479104,
+            "footprint_bytes": 13762560,
+            "peak_footprint_bytes": 13824000
+          },
+          "candidate": {
+            "cpu_ms": 234.06264799999997,
+            "energy_nj": 0,
+            "disk_read_bytes": 0,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 392,
+            "package_idle_wakeups": 267,
+            "logical_writes": 0,
+            "cpu_percent": 0.25972260178559314,
+            "resident_bytes": 49045504,
+            "footprint_bytes": 12673024,
+            "peak_footprint_bytes": 12718080
+          }
+        },
+        "visibilityMs": {
+          "reference": {
+            "fresh_profile": 560.1964809999913,
+            "reopened_profile": 610.7154320000063
+          },
+          "candidate": {
+            "fresh_profile": 641.3748510000232,
+            "reopened_profile": 490.14371600003415
+          }
+        },
+        "pairedDelta": {
+          "fresh_profile": {
+            "visibleMs": 92.298,
+            "cpuMs": 31.119,
+            "userMs": 24.846,
+            "systemMs": 6.273,
+            "runnableMs": 88.737,
+            "pageins": 12,
+            "reads": 0
+          },
+          "reopened_profile": {
+            "visibleMs": -21.683,
+            "cpuMs": -44.584,
+            "userMs": -24.876,
+            "systemMs": -19.708,
+            "runnableMs": -58.463,
+            "pageins": 13,
+            "reads": 0
+          }
+        },
+        "visibilityIntervals": {
+          "fresh_profile": [
+            "earlier",
+            "later",
+            "earlier",
+            "later",
+            "later"
+          ],
+          "reopened_profile": [
+            "later",
+            "overlap",
+            "earlier",
+            "overlap",
+            "earlier"
+          ]
+        }
+      }
+    },
+    "macPackage": {
+      "head": "108745af9931a6480a4ab9fde8b344669fccbfd5",
+      "qa": {
+        "id": 16677188579,
+        "digest": "sha256:6bcaed6e47ee02ae7e4059965777df153a765961321f28b18d327054f0cd82c1"
+      },
+      "dmg": {
+        "bytes": 30835867,
+        "sha256": "5657d083d2bc49577a798abb404e7f3ae3aa25f8e001dff0b1e6bf069beb0f39"
+      },
+      "candidate": {
+        "bytes": 27377227,
+        "sha256": "6ed632140bcd7efb4b70edd09588d98014d1409d3ad96ea09d9181b94353c0ed",
+        "executables": {
+          "MacOS/CodeRim": {
+            "bytes": 59778880,
+            "sha256": "e2550adb89a4e83a3804472e19b27ab7f9f679c7b27278ebc49e0ee5e0492cf2",
+            "slices": {
+              "x86_64": {
+                "bytes": 30853904,
+                "__PAGEZERO": 0,
+                "__TEXT": 26148864,
+                "machineCode": 22924809,
+                "__DATA_CONST": 540672,
+                "__DATA": 569344,
+                "__LINKEDIT": 3595024,
+                "signature": 257312
+              },
+              "arm64": {
+                "bytes": 28895040,
+                "__PAGEZERO": 0,
+                "__TEXT": 24313856,
+                "machineCode": 20691688,
+                "__DATA_CONST": 606208,
+                "__DATA": 573440,
+                "__LINKEDIT": 3401536,
+                "signature": 74592
+              }
+            }
+          },
+          "PlugIns/CodeRimWidget.appex/Contents/MacOS/CodeRimWidget": {
+            "bytes": 1046592,
+            "sha256": "0246ea31dc7c5183220d12219796b81d15bee20a6d948e9173b91d2ebb0d7f30",
+            "slices": {
+              "x86_64": {
+                "bytes": 505632,
+                "__PAGEZERO": 0,
+                "__TEXT": 335872,
+                "machineCode": 276887,
+                "__DATA_CONST": 12288,
+                "__DATA": 8192,
+                "__LINKEDIT": 149280,
+                "signature": 22832
+              },
+              "arm64": {
+                "bytes": 522304,
+                "__PAGEZERO": 0,
+                "__TEXT": 344064,
+                "machineCode": 274392,
+                "__DATA_CONST": 16384,
+                "__DATA": 16384,
+                "__LINKEDIT": 145472,
+                "signature": 20048
+              }
+            }
+          },
+          "Helpers/CodeRimClaudeBridge": {
+            "bytes": 137168,
+            "sha256": "7449c4140e85aad4850881d507eb967f29301f94e564624c640db2a472941c77",
+            "slices": {
+              "x86_64": {
+                "bytes": 47152,
+                "__PAGEZERO": 0,
+                "__TEXT": 16384,
+                "machineCode": 9040,
+                "__DATA_CONST": 4096,
+                "__DATA": 4096,
+                "__LINKEDIT": 22576,
+                "signature": 18496
+              },
+              "arm64": {
+                "bytes": 71632,
+                "__PAGEZERO": 0,
+                "__TEXT": 16384,
+                "machineCode": 8076,
+                "__DATA_CONST": 16384,
+                "__DATA": 16384,
+                "__LINKEDIT": 22480,
+                "signature": 18400
+              }
+            }
+          },
+          "Helpers/CodeRimCLI": {
+            "bytes": 1942784,
+            "sha256": "2d5538ec6fd30b176c0e04df3f063e0a5e18058157ba81c04d2637828f12c619",
+            "slices": {
+              "x86_64": {
+                "bytes": 955536,
+                "__PAGEZERO": 0,
+                "__TEXT": 671744,
+                "machineCode": 533696,
+                "__DATA_CONST": 20480,
+                "__DATA": 4096,
+                "__LINKEDIT": 259216,
+                "signature": 25568
+              },
+              "arm64": {
+                "bytes": 959744,
+                "__PAGEZERO": 0,
+                "__TEXT": 655360,
+                "machineCode": 463016,
+                "__DATA_CONST": 32768,
+                "__DATA": 16384,
+                "__LINKEDIT": 255232,
+                "signature": 20128
+              }
+            }
+          }
+        },
+        "identity": {
+          "CFBundleIdentifier": "dev.codexmeter.CodexMeter",
+          "CFBundleShortVersionString": "2.1.41",
+          "CFBundleVersion": "20141"
+        },
+        "contentsBytes": 66782670
+      },
+      "published": {
+        "bytes": 33022789,
+        "sha256": "4ac0af13250c2517683f3dd423df612db04a496913625cfea4021b19a0d4cf78",
+        "executables": {
+          "MacOS/CodeRim": {
+            "bytes": 109470416,
+            "sha256": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+            "slices": {
+              "x86_64": {
+                "bytes": 55765728,
+                "__PAGEZERO": 0,
+                "__TEXT": 24227840,
+                "machineCode": 21319087,
+                "__DATA_CONST": 479232,
+                "__DATA": 565248,
+                "__LINKEDIT": 30493408,
+                "signature": 451296
+              },
+              "arm64": {
+                "bytes": 53682896,
+                "__PAGEZERO": 0,
+                "__TEXT": 22396928,
+                "machineCode": 19278432,
+                "__DATA_CONST": 557056,
+                "__DATA": 557056,
+                "__LINKEDIT": 30171856,
+                "signature": 123744
+              }
+            }
+          },
+          "PlugIns/CodeRimWidget.appex/Contents/MacOS/CodeRimWidget": {
+            "bytes": 1788640,
+            "sha256": "b11b936763e2ff0902d536b5792f8506334f1d269db52573483edeb52ce8bfd1",
+            "slices": {
+              "x86_64": {
+                "bytes": 876960,
+                "__PAGEZERO": 0,
+                "__TEXT": 290816,
+                "machineCode": 237264,
+                "__DATA_CONST": 12288,
+                "__DATA": 8192,
+                "__LINKEDIT": 565664,
+                "signature": 25776
+              },
+              "arm64": {
+                "bytes": 887520,
+                "__PAGEZERO": 0,
+                "__TEXT": 294912,
+                "machineCode": 234764,
+                "__DATA_CONST": 16384,
+                "__DATA": 16384,
+                "__LINKEDIT": 559840,
+                "signature": 20816
+              }
+            }
+          },
+          "Helpers/CodeRimClaudeBridge": {
+            "bytes": 341600,
+            "sha256": "87cbcd4fc7fea4968a169c4dd03fd165974da2a7f24bd3724225ce954bd8f785",
+            "slices": {
+              "x86_64": {
+                "bytes": 145712,
+                "__PAGEZERO": 0,
+                "__TEXT": 40960,
+                "machineCode": 31018,
+                "__DATA_CONST": 4096,
+                "__DATA": 4096,
+                "__LINKEDIT": 96560,
+                "signature": 19408
+              },
+              "arm64": {
+                "bytes": 177760,
+                "__PAGEZERO": 0,
+                "__TEXT": 49152,
+                "machineCode": 30060,
+                "__DATA_CONST": 16384,
+                "__DATA": 16384,
+                "__LINKEDIT": 95840,
+                "signature": 18736
+              }
+            }
+          },
+          "Helpers/CodeRimCLI": {
+            "bytes": 2359760,
+            "sha256": "63e21843437284359290d3acf6b363638b9053bdfa5338cbf8d555b5ffad7016",
+            "slices": {
+              "x86_64": {
+                "bytes": 1166224,
+                "__PAGEZERO": 0,
+                "__TEXT": 356352,
+                "machineCode": 294944,
+                "__DATA_CONST": 16384,
+                "__DATA": 16384,
+                "__LINKEDIT": 777104,
+                "signature": 27328
+              },
+              "arm64": {
+                "bytes": 1163728,
+                "__PAGEZERO": 0,
+                "__TEXT": 360448,
+                "machineCode": 274116,
+                "__DATA_CONST": 16384,
+                "__DATA": 16384,
+                "__LINKEDIT": 770512,
+                "signature": 20640
+              }
+            }
+          }
+        },
+        "identity": {
+          "CFBundleIdentifier": "dev.codexmeter.CodexMeter",
+          "CFBundleShortVersionString": "2.1.41",
+          "CFBundleVersion": "20141"
+        },
+        "contentsBytes": 117676887
+      }
+    },
+    "iPhone": {
+      "jobs": {
+        "iphone-provider-search": "skipped",
+        "iphone-provider-frames": "skipped"
+      },
+      "decision": "Both path filters were false. The differences in Parity 211 remain open. The separate mobile contracts job ran."
+    },
+    "menuPlacement": {
+      "release-at-0": {
+        "popup": {
+          "Height": 152,
+          "Width": 231,
+          "X": 749,
+          "Y": 31
+        },
+        "placement": {
+          "atClick": {
+            "barHeight": 22,
+            "bounds": "{{763, 742}, {34, 22}}",
+            "inMenuBar": true,
+            "screen": "{{0, 0}, {1024, 768}}"
+          },
+          "initial": {
+            "barHeight": 22,
+            "bounds": "{{0, -11}, {34, 22}}",
+            "inMenuBar": false,
+            "screen": "{{0, 0}, {1024, 768}}"
+          }
+        }
+      },
+      "rust-at-1": {
+        "popup": {
+          "Height": 152,
+          "Width": 231,
+          "X": 749,
+          "Y": 31
+        },
+        "placement": {
+          "atClick": {
+            "barHeight": 22,
+            "bounds": "{{763, 742}, {34, 22}}",
+            "inMenuBar": true,
+            "screen": "{{0, 0}, {1024, 768}}"
+          },
+          "initial": {
+            "barHeight": 22,
+            "bounds": "{{0, -11}, {34, 22}}",
+            "inMenuBar": false,
+            "screen": "{{0, 0}, {1024, 768}}"
+          }
+        }
+      },
+      "rust-at-0": {
+        "popup": {
+          "Height": 152,
+          "Width": 231,
+          "X": 787,
+          "Y": 31
+        },
+        "placement": {
+          "atClick": {
+            "barHeight": 22,
+            "bounds": "{{990, 742}, {34, 22}}",
+            "inMenuBar": true,
+            "screen": "{{0, 0}, {1024, 768}}"
+          },
+          "initial": {
+            "barHeight": 22,
+            "bounds": "{{0, -11}, {34, 22}}",
+            "inMenuBar": false,
+            "screen": "{{0, 0}, {1024, 768}}"
+          }
+        }
+      },
+      "release-at-1": {
+        "popup": {
+          "Height": 152,
+          "Width": 231,
+          "X": 749,
+          "Y": 31
+        },
+        "placement": {
+          "atClick": {
+            "barHeight": 22,
+            "bounds": "{{763, 742}, {34, 22}}",
+            "inMenuBar": true,
+            "screen": "{{0, 0}, {1024, 768}}"
+          },
+          "initial": {
+            "barHeight": 22,
+            "bounds": "{{0, -11}, {34, 22}}",
+            "inMenuBar": false,
+            "screen": "{{0, 0}, {1024, 768}}"
+          }
+        }
+      }
+    },
+    "intelMenu": {
+      "receipt": {
+        "id": 16677147827,
+        "digest": "sha256:96c86a1f1adcdc0b859b2a143f8d43808132327a455e02820468f7befb5602fa"
+      },
+      "order": [
+        "release",
+        "rust"
+      ],
+      "size": [
+        231,
+        152
+      ],
+      "release": {
+        "pid": 11348,
+        "bounds": {
+          "Height": 152,
+          "Width": 231,
+          "X": 1645,
+          "Y": 31
+        }
+      },
+      "rust": {
+        "pid": 11359,
+        "bounds": {
+          "Height": 152,
+          "Width": 231,
+          "X": 1645,
+          "Y": 31
+        }
+      },
+      "original": {
+        "count": 0,
+        "detailUpTo32": [
+          [],
+          []
+        ]
+      },
+      "held": {
+        "count": 0,
+        "detailUpTo32": [
+          [],
+          []
+        ]
+      },
+      "fixed": {
+        "count": 0,
+        "detailUpTo32": [
+          [],
+          []
+        ]
+      },
+      "releaseFirstToHeld": {
+        "count": 0,
+        "detailUpTo32": [
+          [],
+          []
+        ]
+      },
+      "rustFirstToHeld": {
+        "count": 0,
+        "detailUpTo32": [
+          [],
+          []
+        ]
+      },
+      "releaseHeldToFixed": {
+        "count": 0,
+        "detailUpTo32": [
+          [],
+          []
+        ]
+      },
+      "rustHeldToFixed": {
+        "count": 0,
+        "detailUpTo32": [
+          [],
+          []
+        ]
+      }
+    },
+    "menuScope": "Full RGBA in two decoders. The first button changed four pixels while held in both ARM orders. Held and fixed frames matched between builds. Across orders six positions matched pixels, five also matched metadata. The first popup X coordinates were 749 and 787. Intel button, held and fixed pairs matched. No missing pair is treated as equivalent.",
+    "recoveryScope": "The Intel 26 published recovery dialog timed out after 45 seconds. Its sample includes an NSWorkspace icon request and synchronous IconServices wait. The six restart cases are separate.",
+    "appScope": "Three alternating pairs for idle and five pairs for each launch phase on hosted Macs. Energy counters were zero. The ad hoc migration archive does not establish release signing or notarization. Empty profiles on AC power. Main process idle samples used 45 seconds of warmup and 90 seconds of measurement. Launch times refer to first notch visibility. The median paired change can have a different sign from the difference of medians. Negative changes mean earlier or lower."
+  },
+  "decision": "The five changes are descendants of the hosted revision. Independent review and direct checks do not establish a formal pass. The dependency cache experiment was rejected and is not in this revision. Strict UI parity, reruns of the new changes, physical desktops, energy and release validation remain open. No merge or release."
+}
