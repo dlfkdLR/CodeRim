@@ -39,15 +39,15 @@ pub type VisitSession = extern "C" fn(*mut c_void, SessionRow);
 
 #[derive(Default)]
 pub(super) struct Sessions {
-    rows: HashMap<Vec<u8>, Session>,
+    rows: HashMap<Box<[u8]>, Session>,
     groups: usize,
 }
 
 #[derive(Default)]
 struct Session {
-    project: Option<Vec<u8>>,
-    name: Option<Vec<u8>>,
-    parent: Option<Vec<u8>>,
+    project: Option<Box<[u8]>>,
+    name: Option<Box<[u8]>>,
+    parent: Option<Box<[u8]>>,
     start: Option<f64>,
     activity: f64,
     images: i64,
@@ -79,13 +79,13 @@ impl Sessions {
                 return Err(Fallback);
             }
             let mut session = Session {
-                project: project.map(<[u8]>::to_vec),
+                project: project.map(Box::from),
                 activity: stamp,
                 ..Session::default()
             };
             if let Some(meta) = row.metadata()? {
                 let metadata = meta.0;
-                session.name = meta.text(0, 1024).ok_or(Fallback)?.map(<[u8]>::to_vec);
+                session.name = meta.text(0, 1024).ok_or(Fallback)?.map(Box::from);
                 session.start = match unsafe { sqlite3_column_type(metadata, 1) } {
                     SQLITE_NULL => None,
                     SQLITE_FLOAT | SQLITE_INTEGER => {
@@ -97,7 +97,7 @@ impl Sessions {
                     }
                     _ => return Err(Fallback),
                 };
-                session.parent = meta.text(2, 256).ok_or(Fallback)?.map(<[u8]>::to_vec);
+                session.parent = meta.text(2, 256).ok_or(Fallback)?.map(Box::from);
                 if session
                     .parent
                     .as_deref()
@@ -107,7 +107,7 @@ impl Sessions {
                 }
                 session.images = unsafe { sqlite3_column_int64(metadata, 3) };
             }
-            self.rows.entry(id.to_vec()).or_insert(session)
+            self.rows.entry(Box::from(id)).or_insert(session)
         };
         // A session can move between projects. The release takes MAX(project)
         // from its first model/pricing group, which need not be chronological.
@@ -156,7 +156,7 @@ impl Sessions {
                     activity: session.activity,
                     has_start: i32::from(session.start.is_some()),
                     images: session.images,
-                    children: children.get(id.as_slice()).copied().unwrap_or_default(),
+                    children: children.get(id.as_ref()).copied().unwrap_or_default(),
                     models: models.as_ptr(),
                     model_count: models.len(),
                 },

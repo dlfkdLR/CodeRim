@@ -21,13 +21,13 @@ pub type VisitProject = extern "C" fn(*mut c_void, ProjectRow);
 
 #[derive(Default)]
 pub(super) struct Projects {
-    rows: HashMap<Vec<u8>, Project>,
+    rows: HashMap<Box<[u8]>, Project>,
     pairs: usize,
     groups: usize,
 }
 struct Project {
-    name: Option<Option<Vec<u8>>>,
-    sessions: HashSet<Vec<u8>>,
+    name: Option<Option<Box<[u8]>>>,
+    sessions: HashSet<Box<[u8]>>,
     models: HashMap<usize, Box<Groups>>,
 }
 
@@ -128,7 +128,7 @@ impl Project {
         if name.is_some_and(|s| s.contains(&0) || std::str::from_utf8(s).is_err()) {
             return Err(Fallback);
         }
-        self.name = Some(name.map(<[u8]>::to_vec));
+        self.name = Some(name.map(Box::from));
         Ok(())
     }
 }
@@ -157,7 +157,7 @@ impl Projects {
             if self.rows.len() >= 8192 || !id.iter().all(|b| (0x20..=0x7e).contains(b)) {
                 return Err(Fallback);
             }
-            self.rows.entry(id.to_vec()).or_insert_with(|| Project {
+            self.rows.entry(Box::from(id)).or_insert_with(|| Project {
                 name: None,
                 sessions: HashSet::new(),
                 models: HashMap::new(),
@@ -175,7 +175,7 @@ impl Projects {
                 } else {
                     project.observe_name(None)?
                 }
-                project.sessions.insert(session.to_vec());
+                project.sessions.insert(Box::from(session));
                 self.pairs += 1;
             }
         } else {

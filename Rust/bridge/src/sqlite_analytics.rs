@@ -131,7 +131,7 @@ struct Model {
 
 // NULL uses ID zero. The map owns each SQLite text value exactly once.
 struct Models {
-    ids: HashMap<Vec<u8>, usize>,
+    ids: HashMap<Box<[u8]>, usize>,
 }
 
 impl Models {
@@ -158,7 +158,7 @@ impl Models {
                     return None;
                 }
                 let id = self.ids.len() + 1;
-                self.ids.insert(name.to_vec(), id);
+                self.ids.insert(Box::from(name), id);
                 Some(id)
             }
             _ => None,
@@ -361,7 +361,7 @@ pub unsafe extern "C" fn cr_read_apple_session_analytics(
     }
     let mut names = vec![None; models.ids.len() + 1];
     for (name, &id) in &models.ids {
-        names[id] = Some(name.as_slice())
+        names[id] = Some(name.as_ref())
     }
     for (id, model) in totals.into_iter().enumerate() {
         if let Some(summary) = model.total.summary(-1, names[id], threshold) {
