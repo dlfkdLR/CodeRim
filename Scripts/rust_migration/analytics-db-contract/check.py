@@ -113,6 +113,43 @@ def fixture(base, path, rows):
 def event(offset, model, value=15, cached=5, output=2, written=0, high=None):
     return (END+offset, model, value, cached, output, written, high)
 
+def check_bucket_limit(driver, base, work):
+    # Exactly 8,192 populated pairs. A later event for an existing pair must
+    # count, while a new pair must fall back without delivering any rows.
+    rows = [event(second - END, f"m{model}", 1, 0, 0) for second in range(16) for model in range(512)]
+    rows.append(event(15.5 - END, "m511", 3, 0, 0))
+    path = fixture(base, work / "bucket-limit.sqlite", rows)
+    # Compare every callback, including model totals, independently of emission order.
+    expected = {(second, f"text:m{model}"): 1 for second in range(16) for model in range(512)}
+    expected[15, "text:m511"] = 4
+
+    def observe(pairs):
+        lines = subprocess.check_output([driver, path, "bucket-limit"], env=ENV, text=True).splitlines()
+        summary = list(map(int, lines.pop().split()))
+        records = pairs.copy()
+        for (_, model), value in pairs.items():
+            records[-1, model] = records.get((-1, model), 0) + value
+        if sorted(lines) != sorted(f"{bucket} {model} {value}" for (bucket, model), value in records.items()):
+            raise RuntimeError("Missing, duplicate or incorrect model or bucket at the pair limit")
+        return summary
+
+    if observe(expected) != [0, 512, 8192, 8195]:
+        raise RuntimeError("An existing model stopped accumulating at the bucket limit")
+    with closing(sqlite3.connect(path)) as db:
+        # NULL has a separate slot and does not exceed the 512 text-model limit.
+        db.execute("UPDATE usage_events SET model = NULL WHERE source_position = 8192")
+        db.commit()
+    if observe({}) != [1, 0, 0, 0]:
+        raise RuntimeError("A new bucket pair exceeded the limit or delivered partial output")
+    with closing(sqlite3.connect(path)) as db:
+        db.execute("DELETE FROM usage_events WHERE source_position = 8191")
+        db.commit()
+    del expected[15, "text:m511"]
+    expected[15, "null"] = 3
+    if observe(expected) != [0, 513, 8192, 8194]:
+        raise RuntimeError("NULL and 512 distinct text models should fit at the bucket limit")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", type=Path, required=True)
@@ -133,6 +170,7 @@ def main():
             "unicode": [event(-i,m,i*3,0,1) for i,m in enumerate([None,"unknown-model","é","e\u0301","한글","🙂","x\0y","A"*257])],
             "storage": [event(-i,"a",n,2,0,None) for i,n in enumerate([40,0,-1,2.5,"special",272000,272001])],
             "overflow": [event(-1,"b",2**63-2,0,1,0,0),event(0,"b",2,0,0,0,0)],
+            "write-overflow": [event(-2,"b",written=2**63-1),event(-1,"b",written=None),event(0,"b",written=1)],
             "across-classes": [event(-2,"a",2**63-2,0,0,0,1),event(-1,"a",20,0,0,0,0)],
             "zero-null": [event(-3600*i,"a" if i%2 else None,0,0,0,None,h) for i,h in enumerate([None,0,1,1])],
             "many-models": [event(-i,"model-"+str(i)) for i in range(530)],
@@ -140,11 +178,12 @@ def main():
         paths = {"empty":base, **{key:fixture(base,work/(key+".sqlite"),rows) for key,rows in cases.items()}}
         for key,path in paths.items():
             status,callbacks = map(int,subprocess.check_output([bins["rust"],path,"probe"],env=ENV).split())
-            expected = int(key in ("storage","overflow","unicode","many-models"))
+            expected = int(key in ("storage","overflow","unicode","many-models","write-overflow"))
             if status != expected or (expected and callbacks) or (key=="normal" and callbacks==0):
                 raise RuntimeError(f"{key}: unexpected projection status or callback count {status}/{callbacks}")
         if subprocess.check_output([bins["rust"],paths["normal"],"interrupt"],env=ENV).split() != [b"2",b"0"]:
             raise RuntimeError("Interrupted SQLite scan delivered partial output")
+        check_bucket_limit(bins["rust"], base, work)
         project_cases = {
             "project-stable": (0, "UPDATE usage_events SET project_path = CASE WHEN source_position % 4 = 0 THEN NULL ELSE 'p' END"),
             "project-null-sessions": (0, "UPDATE usage_events SET session_id=NULL, project_path='no-session' WHERE source_position % 2=0"),

@@ -4,7 +4,7 @@ import Foundation
 import CCodeRimAccounting
 import CSQLite
 
-private func probe(_ path: String, interrupted: Bool, projects: Bool, sessions: Bool) throws {
+private func probe(_ path: String, interrupted: Bool, projects: Bool, sessions: Bool, bucketLimit: Bool) throws {
     var connection: OpaquePointer?
     // A newly copied WAL database can lack its shared-memory sidecar. The product
     // uses a writable connection. query_only prevents database changes during the probe.
@@ -27,6 +27,25 @@ private func probe(_ path: String, interrupted: Bool, projects: Bool, sessions: 
     guard prepared == SQLITE_OK else { throw NSError(domain: String(cString: sqlite3_errmsg(connection)), code: Int(prepared)) }
     defer { sqlite3_finalize(statement) }
     if interrupted { sqlite3_progress_handler(connection, 1, { _ in 1 }, nil) }
+    if bucketLimit {
+        // The fixture places one row for each model on every integer second.
+        let ends = (1...16).map { Double($0) }
+        var observed = (models: 0, pairs: 0, input: Int64(0))
+        let status = cr_read_apple_analytics(UnsafeMutableRawPointer(statement), ends, ends.count,
+                                             PricingContext.highContextInputThreshold, &observed) { context, row in
+            let model = row.model.map { String(decoding: UnsafeBufferPointer(start: $0, count: row.length), as: UTF8.self) }
+            print(row.bucket, model.map { "text:" + $0 } ?? "null", row.usage.input)
+            let result = context!.assumingMemoryBound(to: (Int, Int, Int64).self)
+            if row.bucket < 0 {
+                result.pointee.0 += 1
+            } else {
+                result.pointee.1 += 1
+                result.pointee.2 += row.usage.input
+            }
+        }
+        print(status, observed.models, observed.pairs, observed.input)
+        return
+    }
     var end = Double.greatestFiniteMagnitude
     #if PROJECT_ANALYTICS_PROBE
     if sessions {
@@ -88,9 +107,10 @@ private func run() async throws {
     let args = CommandLine.arguments
     let source = URL(fileURLWithPath: args[1])
     #if CODERIM_RUST_ACCOUNTING
-    if ["probe", "interrupt", "projects", "projects-interrupted", "sessions", "sessions-interrupted"].contains(args[2]) {
+    if ["probe", "bucket-limit", "interrupt", "projects", "projects-interrupted", "sessions", "sessions-interrupted"].contains(args[2]) {
         try probe(source.path, interrupted: args[2] == "interrupt" || args[2].hasSuffix("-interrupted"),
-                  projects: args[2].hasPrefix("projects"), sessions: args[2].hasPrefix("sessions"))
+                  projects: args[2].hasPrefix("projects"), sessions: args[2].hasPrefix("sessions"),
+                  bucketLimit: args[2] == "bucket-limit")
         return
     }
     #endif
