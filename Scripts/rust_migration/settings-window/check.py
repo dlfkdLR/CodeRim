@@ -53,9 +53,23 @@ def shows_capture_age(tree, age=USAGE_CAPTURE_AGE):
 def stable_frames(observe, wid, width, height, stem):
     # Snapshot only the owned window, including its title bar.
     def snapshot(path):
-        subprocess.run(
-            ["/usr/sbin/screencapture", "-x", "-o", "-l", wid, path], check=True, timeout=12
-        )
+        # Before Python 3.15, wait on pipe EOF to avoid 50 ms polling sleeps
+        # between the two frames. Later macOS builds already wait via kqueue.
+        try:
+            result = subprocess.run(
+                ["/usr/sbin/screencapture", "-x", "-o", "-l", wid, path],
+                stdout=subprocess.PIPE if sys.version_info < (3, 15) else None,
+                check=True, timeout=12,
+            )
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+            if error.stdout:
+                try:
+                    sys.stdout.buffer.write(error.stdout)
+                except (OSError, ValueError) as diagnostic:
+                    print(f"Could not forward capture output: {diagnostic}", file=sys.stderr)
+            raise
+        if result.stdout:
+            sys.stdout.buffer.write(result.stdout)
 
     first = stem.with_suffix(".png")
     repeat = stem.with_suffix(".repeat.png")
@@ -105,8 +119,13 @@ def capture_usage(observe, wid, width, height, stem, open_usage):
             frames_ready = time.monotonic()
             after = read_usage("tree")
             tree_ready = time.monotonic()
+        timing = {
+            "samples": samples,
+            "stableFramesSeconds": frames_ready - capture_start,
+            "finalTreeSeconds": tree_ready - frames_ready,
+        }
         if after == labels:
-            return {"samples": samples, "updatedAge": USAGE_CAPTURE_AGE, "clockRetries": attempt}
+            return {**timing, "updatedAge": USAGE_CAPTURE_AGE, "clockRetries": attempt}
 
         # Keep the original trees and images outside the completed-pane file pattern.
         rejected = stem.parent / "clock-observations" / stem.name / str(attempt + 1)
@@ -116,11 +135,7 @@ def capture_usage(observe, wid, width, height, stem, open_usage):
             frame = stem.with_suffix(suffix)
             frame.replace(rejected / frame.name)
         try:
-            (rejected / "timing.json").write_text(json.dumps({
-                "samples": samples,
-                "stableFramesSeconds": frames_ready - capture_start,
-                "finalTreeSeconds": tree_ready - frames_ready,
-            }) + "\n")
+            (rejected / "timing.json").write_text(json.dumps(timing) + "\n")
         except OSError as error:
             print(f"Could not save clock timing for {stem.name}: {error}", file=sys.stderr)
         if not clock_advanced(labels, after):
