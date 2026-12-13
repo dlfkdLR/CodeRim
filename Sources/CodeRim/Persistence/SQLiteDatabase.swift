@@ -50,21 +50,37 @@ private final class AnalyticsQueryOutput {
 
     private var projects: [String: (name: String, count: Int, models: [ModelUsageSummary])] = [:]
 
-    private static func summary(_ row: cr_analytics_summary) -> ModelUsageSummary {
-        let name = row.model.map { String(decoding: UnsafeBufferPointer(start: $0, count: row.length), as: UTF8.self) }
-        return ModelUsageSummary(modelID: name, usage: usage(row.usage), highContextUsage: usage(row.high),
+    // Rust interns at most 512 distinct names for this synchronous read.
+    // Keep only owned Swift strings and use each allocation's address as a
+    // query-local key. Short names fit in a Swift string without allocation.
+    private var longNames: [UInt: String] = [:]
+
+    private func modelName(_ row: cr_analytics_summary) -> String? {
+        guard let bytes = row.model else { return nil }
+        let buffer = UnsafeBufferPointer(start: bytes, count: row.length)
+        guard row.length > 15 else { return String(decoding: buffer, as: UTF8.self) }
+        let key = UInt(bitPattern: bytes)
+        if let name = longNames[key] { return name }
+        let name = String(decoding: buffer, as: UTF8.self)
+        longNames[key] = name
+        return name
+    }
+
+    private func summary(_ row: cr_analytics_summary) -> ModelUsageSummary {
+        let name = modelName(row)
+        return ModelUsageSummary(modelID: name, usage: Self.usage(row.usage), highContextUsage: Self.usage(row.high),
                                  hasUnknownPricingContext: row.unknown != 0)
     }
 
     func append(_ row: cr_analytics_summary) {
-        let model = Self.summary(row)
+        let model = summary(row)
         if row.bucket < 0 { models.append(model) } else { buckets[Int(row.bucket)].append(model) }
     }
 
     func append(_ row: cr_project_summary) {
         let id = String(decoding: UnsafeBufferPointer(start: row.id, count: row.id_len), as: UTF8.self)
         let name = row.name.map { String(decoding: UnsafeBufferPointer(start: $0, count: row.name_len), as: UTF8.self) }
-        projects[id, default: (name ?? "Unknown Project", row.sessions, [])].models.append(Self.summary(row.model))
+        projects[id, default: (name ?? "Unknown Project", row.sessions, [])].models.append(summary(row.model))
     }
 
     func projectSummaries() -> [ProjectUsageSummary] {
@@ -80,7 +96,7 @@ private final class AnalyticsQueryOutput {
             field.bytes.map { String(decoding: UnsafeBufferPointer(start: $0, count: field.length), as: UTF8.self) }
         }
         let models = UnsafeBufferPointer(start: row.models, count: row.model_count)
-            .map(Self.summary).sorted(by: ModelUsageSummary.byUsageThenName)
+            .map(summary).sorted(by: ModelUsageSummary.byUsageThenName)
         sessions.append(SessionUsageSummary(
             id: text(row.id) ?? "unknown-session", projectID: text(row.project), projectName: text(row.name),
             startedAt: row.has_start == 0 ? nil : Date(timeIntervalSince1970: row.start),

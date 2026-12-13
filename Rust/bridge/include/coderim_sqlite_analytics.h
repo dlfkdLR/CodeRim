@@ -5,6 +5,9 @@
 #include <stdbool.h>
 typedef struct {
     int32_t bucket;
+    /* Across all visitors in one read, equal nonempty model names have the
+       same starting address and distinct names have distinct starting addresses.
+       Read bytes only during a callback. Copy any text needed after return. */
     const uint8_t *model;
     size_t length;
     cr_usage usage, high;
