@@ -52,12 +52,48 @@ impl Row {
     }
 }
 
+// Both projections read the same event, but may fall back independently.
+// Borrow the two text columns until the next event step. A metadata lookup,
+// including a missing record, is valid only for this event in this transaction.
+pub(super) struct Dimensions<'a> {
+    event: &'a Row,
+    lookup: Row,
+    pub(super) project: Option<Option<&'a [u8]>>,
+    pub(super) session: Option<Option<&'a [u8]>>,
+    found: Option<bool>,
+}
+
+impl<'a> Dimensions<'a> {
+    pub(super) fn new(event: &'a Row, lookup: Row) -> Self {
+        Self {
+            event,
+            lookup,
+            project: event.text(7, 512),
+            session: event.text(8, 256),
+            found: None,
+        }
+    }
+
+    pub(super) fn metadata(&mut self) -> Result<Option<&Row>, DimensionError> {
+        if self.session.ok_or(Fallback)?.is_none() {
+            return Ok(None);
+        }
+        let found = match self.found {
+            Some(found) => found,
+            None => {
+                // SAFETY: the host lends distinct statements for the full scan.
+                let found = unsafe { step_metadata(self.event.0, self.lookup.0) }?;
+                self.found = Some(found);
+                found
+            }
+        };
+        Ok(found.then_some(&self.lookup))
+    }
+}
+
 // Bind the original SQLite value with its exact storage class. Both statements
 // are exclusively borrowed from the same read transaction.
-pub(super) unsafe fn step_metadata(
-    stmt: *mut c_void,
-    metadata: *mut c_void,
-) -> Result<bool, DimensionError> {
+unsafe fn step_metadata(stmt: *mut c_void, metadata: *mut c_void) -> Result<bool, DimensionError> {
     let value = unsafe { sqlite3_column_value(stmt, 8) };
     if value.is_null()
         || unsafe { sqlite3_reset(metadata) } != 0
@@ -98,21 +134,23 @@ impl Project {
 }
 
 impl Projects {
-    pub(super) unsafe fn add(
+    pub(super) fn add(
         &mut self,
-        stmt: *mut c_void,
-        metadata: *mut c_void,
+        row: &mut Dimensions<'_>,
         model: usize,
         class: usize,
         usage: RawUsage,
     ) -> Result<(), DimensionError> {
-        let row = Row(stmt);
-        let stored_id = row.text(7, 256).ok_or(Fallback)?;
+        let stored_id = row.project.ok_or(Fallback)?;
+        // Session summaries accept 512 bytes. Project IDs stop at 256.
+        if stored_id.is_some_and(|id| id.len() > 256) {
+            return Err(Fallback);
+        }
         let id = stored_id.unwrap_or(b"unknown-project");
         if stored_id == Some(b"unknown-project".as_slice()) {
             return Err(Fallback);
         }
-        let session = row.text(8, 256).ok_or(Fallback)?;
+        let session = row.session.ok_or(Fallback)?;
         let project = if let Some(existing) = self.rows.get_mut(id) {
             existing
         } else {
@@ -132,8 +170,8 @@ impl Projects {
                 }
                 // Both SELECTs share the host's read transaction. Once a project/session
                 // pair is known, its joined name cannot change during this snapshot.
-                if unsafe { step_metadata(stmt, metadata) }? {
-                    project.observe_name(Row(metadata).text(0, 512).ok_or(Fallback)?)?
+                if let Some(meta) = row.metadata()? {
+                    project.observe_name(meta.text(0, 512).ok_or(Fallback)?)?
                 } else {
                     project.observe_name(None)?
                 }

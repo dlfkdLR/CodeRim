@@ -1,5 +1,5 @@
 //! Per-session totals from the same chronological event scan as the charts.
-use super::projects::{DimensionError, Row, step_metadata};
+use super::projects::{DimensionError, Dimensions};
 use super::{Groups, Summary};
 use crate::RawUsage;
 use crate::apple_sqlite::*;
@@ -55,23 +55,21 @@ struct Session {
 }
 
 impl Sessions {
-    pub(super) unsafe fn add(
+    pub(super) fn add(
         &mut self,
-        stmt: *mut c_void,
-        metadata: *mut c_void,
+        row: &mut Dimensions<'_>,
         model: usize,
         class: usize,
         usage: RawUsage,
         stamp: f64,
     ) -> Result<(), DimensionError> {
         use DimensionError::Fallback;
-        let row = Row(stmt);
-        let raw_id = row.text(8, 256).ok_or(Fallback)?;
+        let raw_id = row.session.ok_or(Fallback)?;
         if raw_id == Some(b"unknown-session") {
             return Err(Fallback);
         }
         let id = raw_id.unwrap_or(b"unknown-session");
-        let project = row.text(7, 512).ok_or(Fallback)?;
+        let project = row.project.ok_or(Fallback)?;
         let session = if let Some(existing) = self.rows.get_mut(id) {
             existing
         } else {
@@ -85,8 +83,8 @@ impl Sessions {
                 activity: stamp,
                 ..Session::default()
             };
-            if raw_id.is_some() && unsafe { step_metadata(stmt, metadata) }? {
-                let meta = Row(metadata);
+            if let Some(meta) = row.metadata()? {
+                let metadata = meta.0;
                 session.name = meta.text(0, 1024).ok_or(Fallback)?.map(<[u8]>::to_vec);
                 session.start = match unsafe { sqlite3_column_type(metadata, 1) } {
                     SQLITE_NULL => None,

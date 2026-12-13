@@ -318,18 +318,22 @@ pub unsafe extern "C" fn cr_read_apple_session_analytics(
         if model.total.add(class, row).is_none() {
             return 1;
         }
-        if let Some(rows) = &mut projects {
-            match unsafe { rows.add(stmt, metadata, id, class, row) } {
-                Ok(()) => {}
-                Err(DimensionError::Fallback) => projects = None,
-                Err(DimensionError::Database) => return 2,
+        if projects.is_some() || sessions.is_some() {
+            let event = projects::Row(stmt);
+            let mut fields = projects::Dimensions::new(&event, projects::Row(metadata));
+            if let Some(rows) = &mut projects {
+                match rows.add(&mut fields, id, class, row) {
+                    Ok(()) => {}
+                    Err(DimensionError::Fallback) => projects = None,
+                    Err(DimensionError::Database) => return 2,
+                }
             }
-        }
-        if let Some(rows) = &mut sessions {
-            match unsafe { rows.add(stmt, metadata, id, class, row, stamp) } {
-                Ok(()) => {}
-                Err(DimensionError::Fallback) => sessions = None,
-                Err(DimensionError::Database) => return 2,
+            if let Some(rows) = &mut sessions {
+                match rows.add(&mut fields, id, class, row, stamp) {
+                    Ok(()) => {}
+                    Err(DimensionError::Fallback) => sessions = None,
+                    Err(DimensionError::Database) => return 2,
+                }
             }
         }
         while bucket < ends.len() && stamp >= ends[bucket] {
