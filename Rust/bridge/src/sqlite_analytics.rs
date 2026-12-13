@@ -96,10 +96,12 @@ impl Groups {
     }
 }
 
+// A table with one model still reserves several entries. Store only a
+// pointer to the three pricing totals in each slot and allocate on insert.
 // Project and session limits count distinct (owner, model) pairs across
 // the snapshot. Updating an existing pair remains valid at the limit.
 fn add_model(
-    models: &mut HashMap<usize, Groups>,
+    models: &mut HashMap<usize, Box<Groups>>,
     count: &mut usize,
     limit: usize,
     model: usize,
@@ -113,7 +115,7 @@ fn add_model(
                 return Err(DimensionError::Fallback);
             }
             *count += 1;
-            entry.insert(Groups::default())
+            entry.insert(Box::default())
         }
     };
     groups.add(class, usage).ok_or(DimensionError::Fallback)

@@ -28,7 +28,7 @@ pub(super) struct Projects {
 struct Project {
     name: Option<Option<Vec<u8>>>,
     sessions: HashSet<Vec<u8>>,
-    models: HashMap<usize, Groups>,
+    models: HashMap<usize, Box<Groups>>,
 }
 
 // SAFETY: the caller has stepped the statement to a row. The borrowed bytes

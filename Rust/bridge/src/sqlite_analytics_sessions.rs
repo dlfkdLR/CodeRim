@@ -51,7 +51,7 @@ struct Session {
     start: Option<f64>,
     activity: f64,
     images: i64,
-    models: HashMap<usize, Groups>,
+    models: HashMap<usize, Box<Groups>>,
 }
 
 impl Sessions {
