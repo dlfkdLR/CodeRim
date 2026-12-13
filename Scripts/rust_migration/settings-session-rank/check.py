@@ -58,7 +58,8 @@ def main():
         if args.benchmark_output:
             samples = {}
             for n, limit, shape, rounds in [(5, 5, "mixed", 3000), (100, 100, "ties", 280),
-                    (1000, 5, "mixed", 200), (3000, 100, "mixed", 80), (3000, 100, "ties", 80)]:
+                    (1000, 5, "mixed", 200), (3000, 100, "mixed", 80), (3000, 100, "ties", 80),
+                    (3000, 5, "ascii-mixed", 80), (3000, 5, "ascii-ties", 80)]:
                 row = {label: [] for label in bins}
                 for i in range(5):
                     checksum = set()
