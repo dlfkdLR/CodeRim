@@ -48,10 +48,12 @@ final class ProviderSearchMeasurement: XCTestCase {
       XCTAssertEqual(result.label, "Service 80")
       let clear = field.buttons.firstMatch
       if !capturedResult {
-        let ready = NSPredicate { _, _ in
-          guard let button = try? clear.snapshot() else { return false }
-          return button.label == "Clear text" && button.isEnabled && clear.isHittable
-        }
+        // Resolve the label, enabled state and hit test in one live query.
+        // A separate snapshot can consume the deadline before the hit test.
+        let enabledClear = field.buttons.matching(
+          NSPredicate(format: "label == %@ AND enabled == YES", "Clear text")
+        ).firstMatch
+        let ready = NSPredicate { _, _ in enabledClear.isHittable }
         var clearReady = false
         capture("settled-provider-match") {
           // Try the live query immediately. Charge that query and any later
@@ -67,6 +69,9 @@ final class ProviderSearchMeasurement: XCTestCase {
           clearReady = clock.systemUptime <= deadline
         }
         XCTAssertTrue(clearReady, "The filtered search field did not present an enabled, hittable Clear button")
+        // A second button must not let the filtered query validate a different tap target.
+        XCTAssertEqual(field.buttons.count, 1, "Expected Clear to be the only search field button")
+        XCTAssertTrue(enabledClear.exists, "Clear disappeared or became disabled during capture")
         capturedResult = true
       }
       XCTAssertTrue(clear.exists)
@@ -142,14 +147,16 @@ final class ProviderSearchMeasurement: XCTestCase {
 
   @MainActor private func initialSelectionProblem(codex: XCUIElement, claude: XCUIElement) -> String? {
     guard appears(codex, within: 5) else { return "Missing Codex row" }
-    let label = codex.label
+    guard let initial = try? codex.snapshot() else { return "Missing Codex row" }
+    let label = initial.label
     guard label == "Codex" else { return "Expected Codex, found \(label)" }
-    guard codex.isEnabled else { return "Codex is disabled" }
-    guard codex.isSelected else { return "Codex is not selected initially" }
-    guard claude.exists else { return "Missing Claude row" }
-    guard !claude.isSelected else { return "Claude is already selected" }
+    guard initial.isEnabled else { return "Codex is disabled" }
+    guard initial.isSelected else { return "Codex is not selected initially" }
+    guard let alternative = try? claude.snapshot() else { return "Missing Claude row" }
+    guard !alternative.isSelected else { return "Claude is already selected" }
     let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-      claude.exists && claude.isEnabled && claude.isHittable
+      guard let row = try? claude.snapshot() else { return false }
+      return row.isEnabled && claude.isHittable
     }, object: nil)
     guard XCTWaiter.wait(for: [ready], timeout: 5) == .completed else {
       return "Claude did not become an enabled, hittable provider"
