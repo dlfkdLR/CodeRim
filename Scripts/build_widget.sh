@@ -31,9 +31,20 @@ xcodebuild -quiet \
   -scheme CodeRimWidget -configuration Release \
   -destination 'generic/platform=macOS' -derivedDataPath "${build_root}" \
   "${rust_flags[@]}" CODE_SIGNING_ALLOWED=NO ARCHS='arm64 x86_64' ONLY_ACTIVE_ARCH=NO \
+  DEBUG_INFORMATION_FORMAT=dwarf-with-dsym DEPLOYMENT_POSTPROCESSING=YES \
+  STRIP_INSTALLED_PRODUCT=YES STRIP_STYLE=non-global STRIP_SWIFT_SYMBOLS=NO \
   PRODUCT_BUNDLE_IDENTIFIER="${CODERIM_BUNDLE_ID:-${BUNDLE_IDENTIFIER}}.widget" \
   MARKETING_VERSION="${CODERIM_VERSION:-${MARKETING_VERSION}}" \
   CURRENT_PROJECT_VERSION="${CODERIM_BUILD_NUMBER:-${BUILD_NUMBER}}" build
 widget_path="${build_root}/Build/Products/Release/CodeRimWidget.appex"
-[[ -x "${widget_path}/Contents/MacOS/CodeRimWidget" ]]
+# Keep local symbols out of the installed extension, with both slices available for symbolication.
+widget_binary="${widget_path}/Contents/MacOS/CodeRimWidget"
+[[ -x "${widget_binary}" ]]
+widget_uuids=$(xcrun dwarfdump --uuid "${widget_binary}" | awk '{print $2, $3}' | sort)
+symbol_uuids=$(xcrun dwarfdump --uuid "${widget_path}.dSYM" | awk '{print $2, $3}' | sort)
+if [[ "${widget_uuids}" != *'(arm64)'* || "${widget_uuids}" != *'(x86_64)'* ||
+      "${widget_uuids}" != "${symbol_uuids}" ]]; then
+  print -u2 "Universal widget and dSYM UUIDs must match."
+  exit 1
+fi
 print "Built ${widget_path}"

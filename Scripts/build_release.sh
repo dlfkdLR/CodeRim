@@ -100,6 +100,7 @@ install -m 755 "${binary_path}" "${app_path}/Contents/MacOS/${PRODUCT_NAME}"
 debug_bundle="${binary_path}.dSYM"
 if [[ -n "${CODERIM_MIGRATION_SYMBOLS_DIR:-}" ]]; then
   mkdir "${CODERIM_MIGRATION_SYMBOLS_DIR}"
+  ditto --norsrc --noextattr "${widget_path}.dSYM" "${CODERIM_MIGRATION_SYMBOLS_DIR}/CodeRimWidget.appex.dSYM"
   debug_bundle="${CODERIM_MIGRATION_SYMBOLS_DIR}/${PRODUCT_NAME}.dSYM"
   if [[ -d "${binary_path}.dSYM" ]]; then
     ditto --norsrc --noextattr "${binary_path}.dSYM" "${debug_bundle}"
