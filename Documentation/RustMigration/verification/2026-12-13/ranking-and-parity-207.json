@@ -1,0 +1,2337 @@
+{
+  "reviewedRevision": "c837ddcf1285ef50f61da2f587a3447fbf13f834",
+  "publicRelease": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "sourceInventory": {
+    "previousRevision": "417b146d9cc357ddbbd4153f120e345e5a3536d5",
+    "priorReview": "verification/2026-12-13/chart-and-parity-206.json",
+    "previousCount": 204,
+    "currentCount": 204,
+    "previousIndexSHA256": "ea28f84c6b9babcd63bc7bbe3d5d77b1c2489d7468fee8ec3fa7d4a4d1770a34",
+    "currentIndexSHA256": "f4c72de2e1cf0a93110764e287d5cbb45519162d16e26a407ed15e877694c5dd",
+    "changed": {
+      "Rust/bridge/src/analytics_chart.rs": {
+        "previous": "8baff3b263c42cff9869dba5e89c5bcad22b0017",
+        "current": "de3ad06cfe75e2c3530d41787962640d33f72100"
+      }
+    },
+    "scope": "Only the macOS session ranking implementation and its unit test changed in the registered Rust and embedded binary sources. The 203 other entries retain their prior reviews. Hosted run 207 precedes this Rust change."
+  },
+  "hosted": {
+    "windows": {
+      "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/49081370876",
+      "attempt": 1,
+      "conclusion": "success",
+      "outcomes": {
+        "success": 7,
+        "skipped": 1
+      },
+      "failed": {}
+    },
+    "ordinary": {
+      "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/49081370900",
+      "attempt": 1,
+      "conclusion": "success",
+      "outcomes": {
+        "success": 6
+      },
+      "failed": {}
+    },
+    "parity": {
+      "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/49081370878",
+      "attempt": 1,
+      "conclusion": "failure",
+      "outcomes": {
+        "failure": 8,
+        "success": 25
+      },
+      "failed": {
+        "mobile-contracts": [
+          "Verify iPhone wire, lifecycle and dashboard compatibility"
+        ],
+        "macos-storage-menu (macos-26, arm64)": [
+          "Compare native status menu actions and rendering"
+        ],
+        "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+          "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+        ],
+        "macos-menu-replay": [
+          "Replay the signed menu probes in opposite order on a fresh Mac"
+        ],
+        "macos-bundle-x86_64": [
+          "Observe the production update restart callback and bounded AppKit veto"
+        ],
+        "macos-settings-window-x86_64": [
+          "Compare the published and packaged Settings windows on the runner desktop"
+        ],
+        "macos-15-intel-desktop": [
+          "Compare the published and packaged Settings windows"
+        ],
+        "iphone-provider-frames": [
+          "Require exact provider frames across builds and their repeats"
+        ]
+      }
+    },
+    "revision": "6a7c8d8d1979607d02a978540e124bf0548c8ef3",
+    "paritySeconds": 2538,
+    "jobs": {
+      "macos-package-build": {
+        "id": 150976920998,
+        "startedAfterSeconds": 3,
+        "durationSeconds": 561
+      },
+      "iphone-provider-search": {
+        "id": 150976982134,
+        "startedAfterSeconds": 568,
+        "durationSeconds": 1296,
+        "searchSeconds": 1247
+      },
+      "macos-app-resources": {
+        "id": 150979472197,
+        "startedAfterSeconds": 1676,
+        "durationSeconds": 861
+      },
+      "macos-app-resources-x86_64": {
+        "id": 150979472181,
+        "startedAfterSeconds": 1032,
+        "durationSeconds": 883
+      },
+      "mobile-contracts": {
+        "id": 150976920865,
+        "startedAfterSeconds": 4,
+        "durationSeconds": 745
+      }
+    },
+    "desktop": {
+      "windows-arm64": {
+        "exactStored": {
+          "session-detail-dense": [
+            980,
+            680
+          ],
+          "windows-analytics-session-list-end": [
+            394,
+            521
+          ],
+          "windows-analytics-dense-timeline": [
+            534,
+            611
+          ],
+          "connection-clawrouter": [
+            980,
+            680
+          ],
+          "connection-openrouter": [
+            980,
+            680
+          ]
+        },
+        "compositor": 25,
+        "desktop": 0,
+        "desktopAvailable": 0,
+        "archive": {
+          "id": 16662519384,
+          "digest": "sha256:5e705eb0d8f4b5f33e17bbb4c39ea07bafb01726826bd5abac3be1a2b29b3f87"
+        },
+        "msi": 15,
+        "publicPhases": 6,
+        "msix": [
+          "installs-per-user-without-administrator",
+          "cli-aliases-registered",
+          "both-cli-aliases-run-cli",
+          "cli-regressions-through-alias",
+          "packaged-native-ui-smoke",
+          "uninstall-removes-app-and-aliases"
+        ],
+        "trayComplete": false,
+        "trayError": "public attempt 1: the hidden Win32 control failed at added",
+        "registered": {
+          "public": 0,
+          "rust": 0
+        }
+      },
+      "windows-x64": {
+        "exactStored": {
+          "session-detail-dense": [
+            980,
+            680
+          ],
+          "windows-analytics-dense-timeline": [
+            534,
+            611
+          ],
+          "windows-analytics-session-list-end": [
+            394,
+            521
+          ],
+          "connection-clawrouter": [
+            980,
+            680
+          ],
+          "connection-openrouter": [
+            980,
+            680
+          ]
+        },
+        "compositor": 25,
+        "desktop": 25,
+        "desktopAvailable": 25,
+        "archive": {
+          "id": 16662498888,
+          "digest": "sha256:209733a44ecf65acc45cf26523a4e42131d4ec7c90dde8009a5404a99f579d64"
+        },
+        "msi": 15,
+        "publicPhases": 6,
+        "msix": [
+          "installs-per-user-without-administrator",
+          "cli-aliases-registered",
+          "both-cli-aliases-run-cli",
+          "cli-regressions-through-alias",
+          "packaged-native-ui-smoke",
+          "uninstall-removes-app-and-aliases"
+        ],
+        "trayComplete": true,
+        "trayError": null,
+        "registered": {
+          "public": 5,
+          "rust": 5
+        }
+      },
+      "mac-arm64": {
+        "order": [
+          "rust",
+          "release"
+        ],
+        "keychainPhases": 8,
+        "between": [
+          {
+            "changedPixels": 57,
+            "bounds": [
+              0,
+              0,
+              230,
+              151
+            ]
+          },
+          {
+            "changedPixels": 57,
+            "bounds": [
+              0,
+              0,
+              230,
+              151
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "changedPixels": 0,
+            "bounds": null
+          }
+        ],
+        "failures": [
+          "The status button menu pixels differ"
+        ],
+        "replayOrder": [
+          "release",
+          "rust"
+        ],
+        "matched": 4,
+        "positions": [
+          {
+            "position": 1,
+            "reference": "rust-button-popup.png",
+            "retry": "release-button-popup.png",
+            "differentFields": [],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 57,
+            "bounds": [
+              0,
+              0,
+              230,
+              151
+            ]
+          },
+          {
+            "position": 2,
+            "reference": "release-button-popup.png",
+            "retry": "rust-button-popup.png",
+            "differentFields": [],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 4,
+            "bounds": [
+              214,
+              135,
+              230,
+              151
+            ]
+          },
+          {
+            "position": 3,
+            "reference": "rust-popup.png",
+            "retry": "release-popup.png",
+            "differentFields": [],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "position": 4,
+            "reference": "release-popup.png",
+            "retry": "rust-popup.png",
+            "differentFields": [],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "position": 5,
+            "reference": "release-repeat-popup.png",
+            "retry": "rust-repeat-popup.png",
+            "differentFields": [],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "position": 6,
+            "reference": "rust-repeat-popup.png",
+            "retry": "release-repeat-popup.png",
+            "differentFields": [],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 0,
+            "bounds": null
+          }
+        ],
+        "replayFirstPair": [
+          {
+            "changedPixels": 4,
+            "bounds": [
+              214,
+              135,
+              230,
+              151
+            ]
+          },
+          {
+            "changedPixels": 4,
+            "bounds": [
+              214,
+              135,
+              230,
+              151
+            ]
+          }
+        ],
+        "replayFailures": [
+          "The status button menu pixels differ",
+          "paired popup captures: Matched popup positions differ across attempts"
+        ],
+        "first": {
+          "buttonVsFixed": [
+            58,
+            4
+          ],
+          "reverse": 0,
+          "ownFirst": 0,
+          "ownSecond": 0
+        },
+        "second": {
+          "buttonVsFixed": [
+            4,
+            0
+          ],
+          "reverse": 0,
+          "ownFirst": 0,
+          "ownSecond": 0
+        }
+      },
+      "mac-x86_64": {
+        "order": [
+          "rust",
+          "release"
+        ],
+        "keychainPhases": 8,
+        "between": [
+          {
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "changedPixels": 0,
+            "bounds": null
+          }
+        ],
+        "fixed": [
+          {
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "changedPixels": 0,
+            "bounds": null
+          }
+        ],
+        "failures": []
+      }
+    },
+    "settings": {
+      "intel26": {
+        "archive": {
+          "id": 16663232735,
+          "digest": "sha256:a8af14302ed1b9a61f0358bc8e1565b3b5c9069f30d6dbb307a7c284f877247a"
+        },
+        "requested": 24,
+        "available": 20,
+        "normalAndCompact": [
+          "Dark",
+          "Light"
+        ],
+        "report": "comparison-incomplete.json",
+        "pixels": 11783200,
+        "errors": [
+          "reference/Dark",
+          "reference/Light"
+        ],
+        "missingFiles": 12,
+        "wrongAppearance": [],
+        "invalidPanes": {},
+        "comparedAXEqual": 20,
+        "pixelDifferences": {},
+        "iconWaitSamples": [
+          "reference/Dark/selection-timeout.sample.txt",
+          "reference/Light/selection-timeout.sample.txt"
+        ],
+        "candidateInformationFrames": 4
+      },
+      "arm64": {
+        "archive": {
+          "id": 16663670800,
+          "digest": "sha256:4604680eb6c6fe1b18bcb7ed2a841bc4c540c1c57f3fc01d7fb5d8a583987d7a"
+        },
+        "requested": 24,
+        "available": 24,
+        "normalAndCompact": [
+          "Dark",
+          "Light"
+        ],
+        "report": "comparison.json",
+        "pixels": 14139840,
+        "errors": [],
+        "missingFiles": 0,
+        "wrongAppearance": [],
+        "invalidPanes": null,
+        "comparedAXEqual": 24,
+        "pixelDifferences": {},
+        "iconWaitSamples": [],
+        "candidateInformationFrames": 4
+      },
+      "intel15": {
+        "archive": {
+          "id": 16663826544,
+          "digest": "sha256:cbd4be8581a8e5535192a3a6155c95342e27d3ff00d10b5101962602c63f4cf6"
+        },
+        "requested": 24,
+        "available": 24,
+        "normalAndCompact": [
+          "Dark",
+          "Light"
+        ],
+        "report": "comparison.json",
+        "pixels": 14139840,
+        "errors": [],
+        "missingFiles": 0,
+        "wrongAppearance": [],
+        "invalidPanes": null,
+        "comparedAXEqual": 24,
+        "pixelDifferences": {
+          "Light/normal-providers": {
+            "between": [
+              1,
+              1
+            ]
+          }
+        },
+        "iconWaitSamples": [],
+        "candidateInformationFrames": 4
+      }
+    },
+    "restart": {
+      "arm64": {
+        "archive": {
+          "id": 16662884235,
+          "digest": "sha256:dcf02215a62ceabf534e7037ec2993ed62688c2b2dbad337df851ab980c049c1"
+        },
+        "completed": [
+          "published",
+          "rust",
+          "rapid-exit",
+          "rolled-back-bundle",
+          "published-veto-through-timeout",
+          "veto-through-timeout"
+        ],
+        "recoveryErrors": []
+      },
+      "x86_64": {
+        "archive": {
+          "id": 16663686658,
+          "digest": "sha256:0d9b7d00e84be273aefd655eca30557435c65004626f0b59472ff15d25ee77a7"
+        },
+        "completed": [
+          "published",
+          "rust",
+          "rapid-exit",
+          "rolled-back-bundle",
+          "published-veto-through-timeout",
+          "veto-through-timeout"
+        ],
+        "recoveryErrors": [
+          "candidate",
+          "published"
+        ]
+      }
+    },
+    "app": {
+      "arm64": {
+        "archive": {
+          "id": 16664160314,
+          "digest": "sha256:d315a93eedda2729b6044c4a28f287f8fd9483bef8d1a31dfb708d0cb06d94a0"
+        },
+        "os": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+        "power": "Now drawing from 'AC Power'",
+        "idle": {
+          "reference": {
+            "cpu_ms": 1189.4348750000001,
+            "energy_nj": 0,
+            "disk_read_bytes": 0,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 422,
+            "package_idle_wakeups": 319,
+            "logical_writes": 0,
+            "cpu_percent": 1.3193725658322342,
+            "resident_bytes": 88129536,
+            "footprint_bytes": 20613312,
+            "peak_footprint_bytes": 20793536
+          },
+          "candidate": {
+            "cpu_ms": 303.70391667,
+            "energy_nj": 0,
+            "disk_read_bytes": 16384,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 388,
+            "package_idle_wakeups": 283,
+            "logical_writes": 0,
+            "cpu_percent": 0.3366690491157242,
+            "resident_bytes": 86769664,
+            "footprint_bytes": 19351680,
+            "peak_footprint_bytes": 19564672
+          }
+        },
+        "visibilityMs": {
+          "reference": {
+            "fresh_profile": 450.7141249999904,
+            "reopened_profile": 489.0834580000103
+          },
+          "candidate": {
+            "fresh_profile": 388.50833399999374,
+            "reopened_profile": 371.1478339999985
+          }
+        },
+        "pairedDelta": {
+          "fresh_profile": {
+            "visibleMs": -81.059,
+            "cpuMs": -37.433,
+            "userMs": -38.412,
+            "systemMs": -8.238,
+            "runnableMs": -97.99,
+            "pageins": 5,
+            "reads": 0
+          },
+          "reopened_profile": {
+            "visibleMs": -48.493,
+            "cpuMs": -16.968,
+            "userMs": -11.651,
+            "systemMs": -18.388,
+            "runnableMs": -34.472,
+            "pageins": 5,
+            "reads": 0
+          }
+        },
+        "visibilityIntervals": {
+          "fresh_profile": [
+            "earlier",
+            "overlap",
+            "overlap",
+            "earlier",
+            "earlier"
+          ],
+          "reopened_profile": [
+            "earlier",
+            "overlap",
+            "overlap",
+            "earlier",
+            "earlier"
+          ]
+        }
+      },
+      "x86_64": {
+        "archive": {
+          "id": 16663512349,
+          "digest": "sha256:2f718009ce79f52474ff7b3ff776621282195e306b77170e8edad82a217cc988"
+        },
+        "os": "macOS-26.7.3-x86_64-i386-64bit-Mach-O",
+        "power": "Now drawing from 'AC Power'",
+        "idle": {
+          "reference": {
+            "cpu_ms": 954.1469240000001,
+            "energy_nj": 0,
+            "disk_read_bytes": 0,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 400,
+            "package_idle_wakeups": 295,
+            "logical_writes": 0,
+            "cpu_percent": 1.0595381669305415,
+            "resident_bytes": 50364416,
+            "footprint_bytes": 13656064,
+            "peak_footprint_bytes": 13725696
+          },
+          "candidate": {
+            "cpu_ms": 307.6828129999999,
+            "energy_nj": 0,
+            "disk_read_bytes": 0,
+            "disk_written_bytes": 0,
+            "interrupt_wakeups": 384,
+            "package_idle_wakeups": 270,
+            "logical_writes": 0,
+            "cpu_percent": 0.34155102953051186,
+            "resident_bytes": 46874624,
+            "footprint_bytes": 12591104,
+            "peak_footprint_bytes": 12738560
+          }
+        },
+        "visibilityMs": {
+          "reference": {
+            "fresh_profile": 1175.919762000035,
+            "reopened_profile": 756.1858390000111
+          },
+          "candidate": {
+            "fresh_profile": 664.8773130000336,
+            "reopened_profile": 525.1038000000108
+          }
+        },
+        "pairedDelta": {
+          "fresh_profile": {
+            "visibleMs": -706.013,
+            "cpuMs": -212.246,
+            "userMs": -90.851,
+            "systemMs": -121.395,
+            "runnableMs": -100.061,
+            "pageins": 13,
+            "reads": 0
+          },
+          "reopened_profile": {
+            "visibleMs": -151.586,
+            "cpuMs": -126.352,
+            "userMs": -85.616,
+            "systemMs": -40.736,
+            "runnableMs": -133.679,
+            "pageins": 14,
+            "reads": 0
+          }
+        },
+        "visibilityIntervals": {
+          "fresh_profile": [
+            "earlier",
+            "later",
+            "earlier",
+            "earlier",
+            "overlap"
+          ],
+          "reopened_profile": [
+            "earlier",
+            "earlier",
+            "earlier",
+            "earlier",
+            "earlier"
+          ]
+        }
+      }
+    },
+    "macPackage": {
+      "head": "6a7c8d8d1979607d02a978540e124bf0548c8ef3",
+      "qa": {
+        "id": 16662119522,
+        "digest": "sha256:5e27222544f589f74c5cc458a912847fecf19cedde9615c12d1497cd9b855f53"
+      },
+      "dmg": {
+        "bytes": 30834021,
+        "sha256": "0ed2c252bad3eadedd605b8f39f1a9aff2982c8ebc71a956983ba82b121a6445"
+      },
+      "candidate": {
+        "bytes": 27375064,
+        "sha256": "fad6eeb8b87c9959af214d7c46bced78c7622f4a40b8513142c25e2fe7f08498",
+        "executables": {
+          "MacOS/CodeRim": {
+            "bytes": 59778912,
+            "sha256": "6f359684b30bf1140b50e0254d309656a25980bb9134ed4e5a9b3f075f937084",
+            "slices": {
+              "x86_64": {
+                "bytes": 30862208,
+                "__PAGEZERO": 0,
+                "__TEXT": 26157056,
+                "machineCode": 22931705,
+                "__DATA_CONST": 540672,
+                "__DATA": 569344,
+                "__LINKEDIT": 3595136,
+                "signature": 257376
+              },
+              "arm64": {
+                "bytes": 28895072,
+                "__PAGEZERO": 0,
+                "__TEXT": 24313856,
+                "machineCode": 20697896,
+                "__DATA_CONST": 606208,
+                "__DATA": 573440,
+                "__LINKEDIT": 3401568,
+                "signature": 74592
+              }
+            }
+          },
+          "PlugIns/CodeRimWidget.appex/Contents/MacOS/CodeRimWidget": {
+            "bytes": 1046592,
+            "sha256": "bce82cb8490da0f86d08ee065a780adaa780f2d9428c8c4d6a062da360abddfc",
+            "slices": {
+              "x86_64": {
+                "bytes": 505632,
+                "__PAGEZERO": 0,
+                "__TEXT": 335872,
+                "machineCode": 276887,
+                "__DATA_CONST": 12288,
+                "__DATA": 8192,
+                "__LINKEDIT": 149280,
+                "signature": 22832
+              },
+              "arm64": {
+                "bytes": 522304,
+                "__PAGEZERO": 0,
+                "__TEXT": 344064,
+                "machineCode": 274392,
+                "__DATA_CONST": 16384,
+                "__DATA": 16384,
+                "__LINKEDIT": 145472,
+                "signature": 20048
+              }
+            }
+          },
+          "Helpers/CodeRimClaudeBridge": {
+            "bytes": 137168,
+            "sha256": "7449c4140e85aad4850881d507eb967f29301f94e564624c640db2a472941c77",
+            "slices": {
+              "x86_64": {
+                "bytes": 47152,
+                "__PAGEZERO": 0,
+                "__TEXT": 16384,
+                "machineCode": 9040,
+                "__DATA_CONST": 4096,
+                "__DATA": 4096,
+                "__LINKEDIT": 22576,
+                "signature": 18496
+              },
+              "arm64": {
+                "bytes": 71632,
+                "__PAGEZERO": 0,
+                "__TEXT": 16384,
+                "machineCode": 8076,
+                "__DATA_CONST": 16384,
+                "__DATA": 16384,
+                "__LINKEDIT": 22480,
+                "signature": 18400
+              }
+            }
+          },
+          "Helpers/CodeRimCLI": {
+            "bytes": 1942784,
+            "sha256": "2d5538ec6fd30b176c0e04df3f063e0a5e18058157ba81c04d2637828f12c619",
+            "slices": {
+              "x86_64": {
+                "bytes": 955536,
+                "__PAGEZERO": 0,
+                "__TEXT": 671744,
+                "machineCode": 533696,
+                "__DATA_CONST": 20480,
+                "__DATA": 4096,
+                "__LINKEDIT": 259216,
+                "signature": 25568
+              },
+              "arm64": {
+                "bytes": 959744,
+                "__PAGEZERO": 0,
+                "__TEXT": 655360,
+                "machineCode": 463016,
+                "__DATA_CONST": 32768,
+                "__DATA": 16384,
+                "__LINKEDIT": 255232,
+                "signature": 20128
+              }
+            }
+          }
+        },
+        "identity": {
+          "CFBundleIdentifier": "dev.codexmeter.CodexMeter",
+          "CFBundleShortVersionString": "2.1.41",
+          "CFBundleVersion": "20141"
+        },
+        "contentsBytes": 66782702
+      },
+      "published": {
+        "bytes": 33022789,
+        "sha256": "4ac0af13250c2517683f3dd423df612db04a496913625cfea4021b19a0d4cf78",
+        "executables": {
+          "MacOS/CodeRim": {
+            "bytes": 109470416,
+            "sha256": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+            "slices": {
+              "x86_64": {
+                "bytes": 55765728,
+                "__PAGEZERO": 0,
+                "__TEXT": 24227840,
+                "machineCode": 21319087,
+                "__DATA_CONST": 479232,
+                "__DATA": 565248,
+                "__LINKEDIT": 30493408,
+                "signature": 451296
+              },
+              "arm64": {
+                "bytes": 53682896,
+                "__PAGEZERO": 0,
+                "__TEXT": 22396928,
+                "machineCode": 19278432,
+                "__DATA_CONST": 557056,
+                "__DATA": 557056,
+                "__LINKEDIT": 30171856,
+                "signature": 123744
+              }
+            }
+          },
+          "PlugIns/CodeRimWidget.appex/Contents/MacOS/CodeRimWidget": {
+            "bytes": 1788640,
+            "sha256": "b11b936763e2ff0902d536b5792f8506334f1d269db52573483edeb52ce8bfd1",
+            "slices": {
+              "x86_64": {
+                "bytes": 876960,
+                "__PAGEZERO": 0,
+                "__TEXT": 290816,
+                "machineCode": 237264,
+                "__DATA_CONST": 12288,
+                "__DATA": 8192,
+                "__LINKEDIT": 565664,
+                "signature": 25776
+              },
+              "arm64": {
+                "bytes": 887520,
+                "__PAGEZERO": 0,
+                "__TEXT": 294912,
+                "machineCode": 234764,
+                "__DATA_CONST": 16384,
+                "__DATA": 16384,
+                "__LINKEDIT": 559840,
+                "signature": 20816
+              }
+            }
+          },
+          "Helpers/CodeRimClaudeBridge": {
+            "bytes": 341600,
+            "sha256": "87cbcd4fc7fea4968a169c4dd03fd165974da2a7f24bd3724225ce954bd8f785",
+            "slices": {
+              "x86_64": {
+                "bytes": 145712,
+                "__PAGEZERO": 0,
+                "__TEXT": 40960,
+                "machineCode": 31018,
+                "__DATA_CONST": 4096,
+                "__DATA": 4096,
+                "__LINKEDIT": 96560,
+                "signature": 19408
+              },
+              "arm64": {
+                "bytes": 177760,
+                "__PAGEZERO": 0,
+                "__TEXT": 49152,
+                "machineCode": 30060,
+                "__DATA_CONST": 16384,
+                "__DATA": 16384,
+                "__LINKEDIT": 95840,
+                "signature": 18736
+              }
+            }
+          },
+          "Helpers/CodeRimCLI": {
+            "bytes": 2359760,
+            "sha256": "63e21843437284359290d3acf6b363638b9053bdfa5338cbf8d555b5ffad7016",
+            "slices": {
+              "x86_64": {
+                "bytes": 1166224,
+                "__PAGEZERO": 0,
+                "__TEXT": 356352,
+                "machineCode": 294944,
+                "__DATA_CONST": 16384,
+                "__DATA": 16384,
+                "__LINKEDIT": 777104,
+                "signature": 27328
+              },
+              "arm64": {
+                "bytes": 1163728,
+                "__PAGEZERO": 0,
+                "__TEXT": 360448,
+                "machineCode": 274116,
+                "__DATA_CONST": 16384,
+                "__DATA": 16384,
+                "__LINKEDIT": 770512,
+                "signature": 20640
+              }
+            }
+          }
+        },
+        "identity": {
+          "CFBundleIdentifier": "dev.codexmeter.CodexMeter",
+          "CFBundleShortVersionString": "2.1.41",
+          "CFBundleVersion": "20141"
+        },
+        "contentsBytes": 117676887
+      }
+    },
+    "iPhone": {
+      "archive": {
+        "id": 16663497307,
+        "digest": "sha256:4255b4a891ca159393fc18a6e4f5841f3382524cab7621b6695b2fc2d734051d"
+      },
+      "sourceRevisions": {
+        "candidate": "6a7c8d8d1979607d02a978540e124bf0548c8ef3",
+        "previous": "68adbbaede03385ca2e2953b671199ee60fbd1cd",
+        "published": "14c332b30fd35cd266b40a4f9384b4b065b63707"
+      },
+      "testCases": {
+        "1-candidate": {
+          "testSearch()": "Passed",
+          "testSelectionTraits()": "Passed"
+        },
+        "2-previous": {
+          "testSearch()": "Passed",
+          "testSelectionTraits()": "Passed"
+        },
+        "3-previous": {
+          "testSearch()": "Passed",
+          "testSelectionTraits()": "Passed"
+        },
+        "4-candidate": {
+          "testSearch()": "Passed",
+          "testSelectionTraits()": "Passed"
+        },
+        "5-published": {
+          "testSearch()": "Passed",
+          "testSelectionTraits()": "Passed"
+        }
+      },
+      "failedMessages": {},
+      "exact": false,
+      "missing": {},
+      "frames": {
+        "settled-provider-list": {
+          "planned": 10,
+          "available": 10,
+          "equal": 10,
+          "unequal": {}
+        },
+        "settled-provider-match": {
+          "planned": 10,
+          "available": 10,
+          "equal": 10,
+          "unequal": {}
+        },
+        "settled-no-provider": {
+          "planned": 10,
+          "available": 10,
+          "equal": 6,
+          "unequal": {
+            "1-candidate vs 2-previous": 394,
+            "2-previous vs 3-previous": 394,
+            "2-previous vs 4-candidate": 394,
+            "2-previous vs 5-published": 394
+          }
+        },
+        "before-provider-selection-screen": {
+          "planned": 10,
+          "available": 10,
+          "equal": 10,
+          "unequal": {}
+        }
+      },
+      "scope": "Hosted iOS Simulator. Four search and selection states on five visits. Pixel comparisons include each full recorded frame.",
+      "seconds": {
+        "1-candidate": {
+          "Clock Monotonic Time": [
+            2.538277,
+            1.971383,
+            1.660385,
+            15.692616,
+            1.955648,
+            2.284477,
+            4.556444
+          ],
+          "CPU Time (mobile)": [
+            0.964703,
+            0.666655,
+            0.41611,
+            0.392754,
+            0.425685,
+            0.425043,
+            0.412371
+          ]
+        },
+        "2-previous": {
+          "Clock Monotonic Time": [
+            2.209638,
+            2.083089,
+            2.378791,
+            1.777959,
+            2.122781,
+            1.912452,
+            1.96677
+          ],
+          "CPU Time (mobile)": [
+            0.550225,
+            0.538827,
+            0.495368,
+            0.487326,
+            0.743228,
+            0.544471,
+            0.561737
+          ]
+        },
+        "3-previous": {
+          "Clock Monotonic Time": [
+            1.725182,
+            1.724096,
+            2.035685,
+            1.780617,
+            1.812268,
+            1.754881,
+            1.668335
+          ],
+          "CPU Time (mobile)": [
+            0.40579,
+            0.403297,
+            0.505413,
+            0.447477,
+            0.431974,
+            0.401997,
+            0.41114
+          ]
+        },
+        "4-candidate": {
+          "Clock Monotonic Time": [
+            1.934691,
+            1.85852,
+            2.013091,
+            1.940641,
+            1.815188,
+            2.67338,
+            1.822183
+          ],
+          "CPU Time (mobile)": [
+            0.537864,
+            0.503359,
+            0.55448,
+            0.543963,
+            0.501409,
+            0.552856,
+            0.456724
+          ]
+        },
+        "5-published": {
+          "Clock Monotonic Time": [
+            2.241418,
+            2.323338,
+            2.143176,
+            2.303731,
+            2.560406,
+            2.594448,
+            2.10475
+          ],
+          "CPU Time (mobile)": [
+            0.84007,
+            0.808309,
+            0.747563,
+            0.645552,
+            0.813292,
+            0.720506,
+            0.660555
+          ]
+        }
+      },
+      "differentBounds": {
+        "1-candidate vs 2-previous": [
+          572,
+          1476,
+          577,
+          1541
+        ],
+        "1-candidate vs 3-previous": null,
+        "1-candidate vs 4-candidate": null,
+        "1-candidate vs 5-published": null,
+        "2-previous vs 3-previous": [
+          572,
+          1476,
+          577,
+          1541
+        ],
+        "2-previous vs 4-candidate": [
+          572,
+          1476,
+          577,
+          1541
+        ],
+        "2-previous vs 5-published": [
+          572,
+          1476,
+          577,
+          1541
+        ],
+        "3-previous vs 4-candidate": null,
+        "3-previous vs 5-published": null,
+        "4-candidate vs 5-published": null
+      }
+    },
+    "desktopScope": "Two decoders checked full frames. The first and second ARM button pairs differed by 57 and four pixels. Four of six reversed positions matched. Intel 26 had two published Information selection timeouts with ISIconManager samples and both published and candidate recovery alerts timed out. On Windows only x64 supplied physical frames and successful tray registration. ARM64 failed the public control at added.",
+    "phoneScope": "Seven timed typing samples per simulator visit. All five search and selection journeys passed. Four comparisons involving 2-previous differed by 394 pixels in the empty search state. The repeated previous binary is one of those pairs. A blue vertical mark appears in the other four images. The separate mobile-contracts job passed 71 unit tests. The UI runner then timed out while initializing accessibility. This leaves the UI gate open.",
+    "resourceScope": "AC power on hosted Macs. Main process only. Three 90-second idle pairs, five launch pairs per phase. Paired deltas subtract the published build from the ad hoc build. The visibility intervals can overlap and individual samples vary in both directions. Zero energy counters give no battery verdict. Both helper aliases resolve to CodeRimCLI."
+  },
+  "changes": {
+    "windows": {
+      "commit": "1025d09a5bb2464672920d05c2458b128936e3ce",
+      "formal": "REJECT",
+      "independentDimensions": 6
+    },
+    "models": {
+      "commit": "6a7c8d8d1979607d02a978540e124bf0548c8ef3",
+      "formal": "INCONCLUSIVE",
+      "independentDimensions": 6
+    },
+    "capture": {
+      "commit": "eaa2d6213a0fc1e2e73592b178bce054569b85bb",
+      "formal": "INCONCLUSIVE",
+      "independentDimensions": 6
+    },
+    "pool": {
+      "commit": "06e499a38c8fdaba5296621bd0bf2444780fc010",
+      "formal": "INCONCLUSIVE",
+      "independentDimensions": 6
+    },
+    "inputs": {
+      "commit": "22a1181123694fd3bdddfe848f4ba3d181621b37",
+      "formal": "INCONCLUSIVE",
+      "independentDimensions": 6
+    },
+    "paths": {
+      "commit": "1c688096efb8f13a07e2ecd24627c3aa77d778b7",
+      "formal": "INCONCLUSIVE",
+      "independentDimensions": 6
+    },
+    "ranking": {
+      "commit": "b7e17925020d6104cde1e6c0b23c00709d5fcab0",
+      "formal": "INCONCLUSIVE",
+      "independentDimensions": 6
+    },
+    "placement": {
+      "commit": "c837ddcf1285ef50f61da2f587a3447fbf13f834",
+      "formal": "INCONCLUSIVE",
+      "independentDimensions": 6
+    }
+  },
+  "windowsChart": {
+    "decision": "C# projects the Windows token series directly. Widen the subtraction before clamping to the nonnegative Int64 range. Cached and output tokens keep their original values. Rust still groups models. No data rewrite.",
+    "scope": "macOS arm64 .NET host. The new unit cases exposed four failures before the fix. All 23 tests passed with both managed and Rust-linked builds. The 320 chart records matched between the two updated implementations. Two malformed records intentionally differ from the previous Rust-linked output. The auxiliary timing project emitted nullable-context warnings. Timing medians varied, with no consistent speedup.",
+    "signedBoundaryPairs": 81,
+    "mathMismatches": {
+      "previousManaged": 21,
+      "updatedManaged": 0,
+      "updatedRustLinked": 0
+    },
+    "validInputs": 4096,
+    "validMismatches": {
+      "previousManaged": 0,
+      "updatedManaged": 0,
+      "updatedRustLinked": 0
+    },
+    "dayCountScope": "Before and after use the previous and updated Rust-linked builds, respectively. Times are microseconds per projection.",
+    "byDayCount": {
+      "7": {
+        "cpuUs": {
+          "before": 0.8539,
+          "after": 0.863,
+          "paired": -0.0052,
+          "reductions": 9
+        },
+        "wallUs": {
+          "before": 0.8917,
+          "after": 0.956,
+          "paired": 0.0148,
+          "reductions": 7
+        }
+      },
+      "30": {
+        "cpuUs": {
+          "before": 3.2468,
+          "after": 3.2546,
+          "paired": 0.0594,
+          "reductions": 6
+        },
+        "wallUs": {
+          "before": 3.854,
+          "after": 3.7761,
+          "paired": -0.1091,
+          "reductions": 9
+        }
+      },
+      "121": {
+        "cpuUs": {
+          "before": 13.4417,
+          "after": 13.0365,
+          "paired": -0.3452,
+          "reductions": 10
+        },
+        "wallUs": {
+          "before": 15.0093,
+          "after": 13.7002,
+          "paired": -0.8939,
+          "reductions": 10
+        }
+      }
+    }
+  },
+  "sessionCounts": {
+    "decision": "Swift keeps exact model name equality, optional IDs and row identity. Scan small inputs directly. Otherwise index session names in a single pass, counting each name once per session. Memory scales with distinct IDs including those outside the displayed list. An earlier Rust trial required ordinal staging and has no direct comparison to the final revision.",
+    "checksPerArchitecture": {
+      "contractRecords": 204,
+      "logic": 3380,
+      "headlessXCTest": 4
+    },
+    "scope": "Synthetic Swift driver on Apple Silicon and Rosetta. Keys give model, session and per-session model counts. CPU and wall microseconds per call, process peak RSS bytes, 16 paired processes. Includes no window or row rendering. The dictionary can raise peak memory on short histories.",
+    "rows": {
+      "arm64": {
+        "1-1200-1": {
+          "cpu": {
+            "before": 116.6159,
+            "after": 11.7136,
+            "paired": -104.4341,
+            "reductions": 16
+          },
+          "wall": {
+            "before": 179.551,
+            "after": 15.6236,
+            "paired": -160.0731,
+            "reductions": 16
+          },
+          "rss": {
+            "before": 7454720.0,
+            "after": 6569984.0,
+            "paired": -884736.0,
+            "reductions": 16
+          }
+        },
+        "5-1200-2": {
+          "cpu": {
+            "before": 427.9375,
+            "after": 119.6188,
+            "paired": -313.5938,
+            "reductions": 16
+          },
+          "wall": {
+            "before": 479.5477,
+            "after": 138.9279,
+            "paired": -339.793,
+            "reductions": 16
+          },
+          "rss": {
+            "before": 7143424.0,
+            "after": 6684672.0,
+            "paired": -458752.0,
+            "reductions": 16
+          }
+        },
+        "7-1200-2": {
+          "cpu": {
+            "before": 556.0111,
+            "after": 170.6222,
+            "paired": -379.9222,
+            "reductions": 16
+          },
+          "wall": {
+            "before": 579.2889,
+            "after": 179.5852,
+            "paired": -402.6838,
+            "reductions": 16
+          },
+          "rss": {
+            "before": 7094272.0,
+            "after": 6676480.0,
+            "paired": -425984.0,
+            "reductions": 16
+          }
+        },
+        "8-1200-2": {
+          "cpu": {
+            "before": 593.7667,
+            "after": 166.5,
+            "paired": -418.5222,
+            "reductions": 16
+          },
+          "wall": {
+            "before": 699.5926,
+            "after": 192.3398,
+            "paired": -521.6116,
+            "reductions": 16
+          },
+          "rss": {
+            "before": 6979584.0,
+            "after": 6717440.0,
+            "paired": -262144.0,
+            "reductions": 16
+          }
+        },
+        "14-1200-2": {
+          "cpu": {
+            "before": 1056.22,
+            "after": 199.32,
+            "paired": -866.66,
+            "reductions": 16
+          },
+          "wall": {
+            "before": 1269.825,
+            "after": 223.3342,
+            "paired": -1017.2325,
+            "reductions": 16
+          },
+          "rss": {
+            "before": 6946816.0,
+            "after": 6733824.0,
+            "paired": -212992.0,
+            "reductions": 16
+          }
+        },
+        "32-1200-2": {
+          "cpu": {
+            "before": 1773.9,
+            "after": 187.0,
+            "paired": -1579.45,
+            "reductions": 16
+          },
+          "wall": {
+            "before": 1950.1635,
+            "after": 192.6656,
+            "paired": -1747.202,
+            "reductions": 16
+          },
+          "rss": {
+            "before": 6823936.0,
+            "after": 6717440.0,
+            "paired": -98304.0,
+            "reductions": 16
+          }
+        },
+        "100-1200-2": {
+          "cpu": {
+            "before": 5445.7,
+            "after": 212.7,
+            "paired": -5246.3,
+            "reductions": 16
+          },
+          "wall": {
+            "before": 6382.5833,
+            "after": 229.3792,
+            "paired": -6144.3707,
+            "reductions": 16
+          },
+          "rss": {
+            "before": 6799360.0,
+            "after": 6717440.0,
+            "paired": -65536.0,
+            "reductions": 16
+          }
+        },
+        "32-5000-8": {
+          "cpu": {
+            "before": 24122.5,
+            "after": 2075.75,
+            "paired": -22218.75,
+            "reductions": 16
+          },
+          "wall": {
+            "before": 26468.9688,
+            "after": 2189.5522,
+            "paired": -24139.375,
+            "reductions": 16
+          },
+          "rss": {
+            "before": 13107200.0,
+            "after": 12320768.0,
+            "paired": -770048.0,
+            "reductions": 16
+          }
+        },
+        "100-10-2": {
+          "cpu": {
+            "before": 48.855,
+            "after": 6.984,
+            "paired": -40.83,
+            "reductions": 16
+          },
+          "wall": {
+            "before": 64.9958,
+            "after": 9.5259,
+            "paired": -54.9784,
+            "reductions": 16
+          },
+          "rss": {
+            "before": 6152192.0,
+            "after": 6176768.0,
+            "paired": 16384.0,
+            "reductions": 2
+          }
+        },
+        "100-0-0": {
+          "cpu": {
+            "before": 0.8224,
+            "after": 0.2674,
+            "paired": -0.5583,
+            "reductions": 16
+          },
+          "wall": {
+            "before": 0.9254,
+            "after": 0.2917,
+            "paired": -0.6329,
+            "reductions": 16
+          },
+          "rss": {
+            "before": 6070272.0,
+            "after": 6062080.0,
+            "paired": 0.0,
+            "reductions": 5
+          }
+        },
+        "1000-400-3": {
+          "cpu": {
+            "before": 23768.0,
+            "after": 189.0,
+            "paired": -23584.0,
+            "reductions": 16
+          },
+          "wall": {
+            "before": 26796.875,
+            "after": 196.9688,
+            "paired": -26612.271,
+            "reductions": 16
+          },
+          "rss": {
+            "before": 6569984.0,
+            "after": 6586368.0,
+            "paired": 16384.0,
+            "reductions": 2
+          }
+        },
+        "1000-3-2": {
+          "cpu": {
+            "before": 135.1175,
+            "after": 62.079,
+            "paired": -75.0495,
+            "reductions": 16
+          },
+          "wall": {
+            "before": 149.3324,
+            "after": 73.9,
+            "paired": -76.4091,
+            "reductions": 16
+          },
+          "rss": {
+            "before": 6242304.0,
+            "after": 6242304.0,
+            "paired": -16384.0,
+            "reductions": 13
+          }
+        },
+        "1000-4-2": {
+          "cpu": {
+            "before": 171.7725,
+            "after": 48.2625,
+            "paired": -124.635,
+            "reductions": 16
+          },
+          "wall": {
+            "before": 199.9232,
+            "after": 52.871,
+            "paired": -150.018,
+            "reductions": 16
+          },
+          "rss": {
+            "before": 6291456.0,
+            "after": 6291456.0,
+            "paired": 16384.0,
+            "reductions": 2
+          }
+        },
+        "1000-7-2": {
+          "cpu": {
+            "before": 281.17,
+            "after": 57.4933,
+            "paired": -226.6333,
+            "reductions": 16
+          },
+          "wall": {
+            "before": 321.8967,
+            "after": 64.4799,
+            "paired": -257.6496,
+            "reductions": 16
+          },
+          "rss": {
+            "before": 6299648.0,
+            "after": 6291456.0,
+            "paired": 0.0,
+            "reductions": 5
+          }
+        },
+        "1000-8-2": {
+          "cpu": {
+            "before": 347.1667,
+            "after": 65.1733,
+            "paired": -281.7033,
+            "reductions": 16
+          },
+          "wall": {
+            "before": 405.0357,
+            "after": 78.4149,
+            "paired": -320.3525,
+            "reductions": 16
+          },
+          "rss": {
+            "before": 6307840.0,
+            "after": 6291456.0,
+            "paired": 0.0,
+            "reductions": 4
+          }
+        }
+      },
+      "x86_64": {
+        "1-1200-1": {
+          "cpu": {
+            "before": 225.2023,
+            "after": 23.4023,
+            "paired": -201.1545,
+            "reductions": 16
+          },
+          "wall": {
+            "before": 250.2527,
+            "after": 27.1496,
+            "paired": -220.3813,
+            "reductions": 16
+          },
+          "rss": {
+            "before": 9525248.0,
+            "after": 4530176.0,
+            "paired": -4988928.0,
+            "reductions": 16
+          }
+        },
+        "5-1200-2": {
+          "cpu": {
+            "before": 661.1875,
+            "after": 194.8625,
+            "paired": -485.5188,
+            "reductions": 16
+          },
+          "wall": {
+            "before": 684.4208,
+            "after": 201.62,
+            "paired": -506.1893,
+            "reductions": 16
+          },
+          "rss": {
+            "before": 6141952.0,
+            "after": 4620288.0,
+            "paired": -1529856.0,
+            "reductions": 16
+          }
+        },
+        "7-1200-2": {
+          "cpu": {
+            "before": 1012.5222,
+            "after": 351.3667,
+            "paired": -667.1111,
+            "reductions": 16
+          },
+          "wall": {
+            "before": 1095.8361,
+            "after": 387.1569,
+            "paired": -729.0861,
+            "reductions": 16
+          },
+          "rss": {
+            "before": 5924864.0,
+            "after": 4679680.0,
+            "paired": -1245184.0,
+            "reductions": 16
+          }
+        },
+        "8-1200-2": {
+          "cpu": {
+            "before": 965.7667,
+            "after": 314.3556,
+            "paired": -589.3444,
+            "reductions": 16
+          },
+          "wall": {
+            "before": 980.2815,
+            "after": 321.6597,
+            "paired": -596.4315,
+            "reductions": 16
+          },
+          "rss": {
+            "before": 5480448.0,
+            "after": 4636672.0,
+            "paired": -843776.0,
+            "reductions": 16
+          }
+        },
+        "14-1200-2": {
+          "cpu": {
+            "before": 1458.56,
+            "after": 351.5,
+            "paired": -1097.26,
+            "reductions": 16
+          },
+          "wall": {
+            "before": 1467.3708,
+            "after": 351.2058,
+            "paired": -1096.7558,
+            "reductions": 16
+          },
+          "rss": {
+            "before": 4669440.0,
+            "after": 4587520.0,
+            "paired": -81920.0,
+            "reductions": 16
+          }
+        },
+        "32-1200-2": {
+          "cpu": {
+            "before": 2953.825,
+            "after": 354.25,
+            "paired": -2589.725,
+            "reductions": 16
+          },
+          "wall": {
+            "before": 2961.2125,
+            "after": 357.925,
+            "paired": -2610.8573,
+            "reductions": 16
+          },
+          "rss": {
+            "before": 4665344.0,
+            "after": 4587520.0,
+            "paired": -61440.0,
+            "reductions": 11
+          }
+        },
+        "100-1200-2": {
+          "cpu": {
+            "before": 9602.7,
+            "after": 419.1,
+            "paired": -9172.4,
+            "reductions": 16
+          },
+          "wall": {
+            "before": 9787.5208,
+            "after": 421.0541,
+            "paired": -9344.2375,
+            "reductions": 16
+          },
+          "rss": {
+            "before": 4800512.0,
+            "after": 4679680.0,
+            "paired": -81920.0,
+            "reductions": 15
+          }
+        },
+        "32-5000-8": {
+          "cpu": {
+            "before": 46023.5,
+            "after": 3996.75,
+            "paired": -42222.25,
+            "reductions": 16
+          },
+          "wall": {
+            "before": 46347.2085,
+            "after": 4068.6668,
+            "paired": -42550.7188,
+            "reductions": 16
+          },
+          "rss": {
+            "before": 12378112.0,
+            "after": 10125312.0,
+            "paired": -2248704.0,
+            "reductions": 16
+          }
+        },
+        "100-10-2": {
+          "cpu": {
+            "before": 74.095,
+            "after": 10.913,
+            "paired": -62.483,
+            "reductions": 16
+          },
+          "wall": {
+            "before": 74.4005,
+            "after": 11.0928,
+            "paired": -62.3777,
+            "reductions": 16
+          },
+          "rss": {
+            "before": 4085760.0,
+            "after": 4077568.0,
+            "paired": 20480.0,
+            "reductions": 6
+          }
+        },
+        "100-0-0": {
+          "cpu": {
+            "before": 0.8358,
+            "after": 0.3388,
+            "paired": -0.4918,
+            "reductions": 16
+          },
+          "wall": {
+            "before": 0.8378,
+            "after": 0.3383,
+            "paired": -0.4918,
+            "reductions": 16
+          },
+          "rss": {
+            "before": 3989504.0,
+            "after": 3997696.0,
+            "paired": 8192.0,
+            "reductions": 6
+          }
+        },
+        "1000-400-3": {
+          "cpu": {
+            "before": 41933.75,
+            "after": 311.75,
+            "paired": -41607.0,
+            "reductions": 16
+          },
+          "wall": {
+            "before": 42761.7602,
+            "after": 315.625,
+            "paired": -42430.854,
+            "reductions": 16
+          },
+          "rss": {
+            "before": 4474880.0,
+            "after": 4454400.0,
+            "paired": 24576.0,
+            "reductions": 7
+          }
+        },
+        "1000-3-2": {
+          "cpu": {
+            "before": 208.4815,
+            "after": 109.4115,
+            "paired": -110.379,
+            "reductions": 16
+          },
+          "wall": {
+            "before": 210.4727,
+            "after": 113.5944,
+            "paired": -106.3669,
+            "reductions": 16
+          },
+          "rss": {
+            "before": 4325376.0,
+            "after": 4251648.0,
+            "paired": -61440.0,
+            "reductions": 10
+          }
+        },
+        "1000-4-2": {
+          "cpu": {
+            "before": 250.4025,
+            "after": 63.3038,
+            "paired": -188.5563,
+            "reductions": 16
+          },
+          "wall": {
+            "before": 251.3411,
+            "after": 63.3296,
+            "paired": -189.2797,
+            "reductions": 16
+          },
+          "rss": {
+            "before": 4159488.0,
+            "after": 4165632.0,
+            "paired": 20480.0,
+            "reductions": 6
+          }
+        },
+        "1000-7-2": {
+          "cpu": {
+            "before": 421.2367,
+            "after": 70.1167,
+            "paired": -352.3133,
+            "reductions": 16
+          },
+          "wall": {
+            "before": 421.1946,
+            "after": 70.27,
+            "paired": -352.3106,
+            "reductions": 16
+          },
+          "rss": {
+            "before": 4145152.0,
+            "after": 4165632.0,
+            "paired": 20480.0,
+            "reductions": 3
+          }
+        },
+        "1000-8-2": {
+          "cpu": {
+            "before": 495.74,
+            "after": 72.4267,
+            "paired": -421.4467,
+            "reductions": 16
+          },
+          "wall": {
+            "before": 495.7039,
+            "after": 72.3897,
+            "paired": -421.4374,
+            "reductions": 16
+          },
+          "rss": {
+            "before": 4159488.0,
+            "after": 4165632.0,
+            "paired": 20480.0,
+            "reductions": 6
+          }
+        }
+      }
+    }
+  },
+  "sessionRanking": {
+    "decision": "For ASCII IDs on Mac the Rust bridge ranks borrowed totals and returns the requested prefix. Up to five indices fit on the stack. The caller compares tied IDs synchronously and original ordinal breaks remaining ties. Larger prefixes retain partial selection and sorting. Swift keeps the public sort for histories with non-ASCII IDs.",
+    "checks": "Each architecture passed four filtered bridge tests including 684 stable-sort and output guard cases. Release, prior and candidate drivers agreed on 600 observations per locale in three locales on each architecture. The original 480 observations are preserved. Some of the 120 additions return early. Separate search comparisons covered 2352 queries, 720 input changes and two canonical ordering reports. Release Clippy was run for arm64.",
+    "scope": "Apple Silicon and Rosetta. Direct calls used a counted Swift comparator and 12 process pairs per shape. All 30 compact shapes had lower paired median CPU and elapsed time per architecture. Selected direct rows report nanoseconds, calls per sort and process peak RSS in bytes. Visible sessions used 16 pairs, an empty query and fresh search state. Those times are elapsed nanoseconds including the native caller. The benchmarks exclude UI rendering.",
+    "limits": "Some individual ties took more calls, including 56 to 72 for one 37-row sample. For 3000 rows and limit 100, all four direct CPU medians and peak RSS medians increased slightly. The expanded caller times went in both directions. The expanded code still allocates all indices. An application-level gain for that path remains unverified.",
+    "measurements": {
+      "arm64": {
+        "directSelection": {
+          "32-5-better": {
+            "cpu": {
+              "before": 207.936,
+              "after": 109.952,
+              "paired": -96.0,
+              "reductions": 12
+            },
+            "wall": {
+              "before": 212.104,
+              "after": 112.648,
+              "paired": -97.0098,
+              "reductions": 12
+            },
+            "rss": {
+              "before": 6201344.0,
+              "after": 6127616.0,
+              "paired": -73728.0,
+              "reductions": 12
+            },
+            "calls": {
+              "before": 0.0,
+              "after": 0.0,
+              "paired": 0.0,
+              "reductions": 0
+            }
+          },
+          "3000-5-normal": {
+            "cpu": {
+              "before": 6575.0,
+              "after": 2363.0,
+              "paired": -4347.0,
+              "reductions": 12
+            },
+            "wall": {
+              "before": 6571.5,
+              "after": 2358.542,
+              "paired": -4367.834,
+              "reductions": 12
+            },
+            "rss": {
+              "before": 6832128.0,
+              "after": 6717440.0,
+              "paired": -114688.0,
+              "reductions": 12
+            },
+            "calls": {
+              "before": 0.0,
+              "after": 0.0,
+              "paired": 0.0,
+              "reductions": 0
+            }
+          },
+          "3000-5-ties": {
+            "cpu": {
+              "before": 397800.0,
+              "after": 187166.6667,
+              "paired": -195900.0,
+              "reductions": 12
+            },
+            "wall": {
+              "before": 397650.0,
+              "after": 187050.0,
+              "paired": -195941.6667,
+              "reductions": 12
+            },
+            "rss": {
+              "before": 6832128.0,
+              "after": 6717440.0,
+              "paired": -114688.0,
+              "reductions": 12
+            },
+            "calls": {
+              "before": 6560.5,
+              "after": 3093.0,
+              "paired": -3451.5,
+              "reductions": 12
+            }
+          },
+          "3000-5-offset": {
+            "cpu": {
+              "before": 482000.0,
+              "after": 312333.3333,
+              "paired": -169933.3333,
+              "reductions": 12
+            },
+            "wall": {
+              "before": 481909.7333,
+              "after": 312180.5333,
+              "paired": -169970.8333,
+              "reductions": 12
+            },
+            "rss": {
+              "before": 6832128.0,
+              "after": 6717440.0,
+              "paired": -114688.0,
+              "reductions": 12
+            },
+            "calls": {
+              "before": 7094.0,
+              "after": 4315.0,
+              "paired": -2779.0,
+              "reductions": 12
+            }
+          },
+          "3000-100-normal": {
+            "cpu": {
+              "before": 8059.0,
+              "after": 8109.0,
+              "paired": 29.0,
+              "reductions": 5
+            },
+            "wall": {
+              "before": 8101.208,
+              "after": 8104.708,
+              "paired": 11.209,
+              "reductions": 6
+            },
+            "rss": {
+              "before": 6864896.0,
+              "after": 6881280.0,
+              "paired": 16384.0,
+              "reductions": 1
+            },
+            "calls": {
+              "before": 0.0,
+              "after": 0.0,
+              "paired": 0.0,
+              "reductions": 0
+            }
+          },
+          "3000-100-ties": {
+            "cpu": {
+              "before": 442466.6667,
+              "after": 444300.0,
+              "paired": 8400.0,
+              "reductions": 3
+            },
+            "wall": {
+              "before": 442333.3333,
+              "after": 444145.8333,
+              "paired": 8388.8667,
+              "reductions": 3
+            },
+            "rss": {
+              "before": 6864896.0,
+              "after": 6881280.0,
+              "paired": 16384.0,
+              "reductions": 0
+            },
+            "calls": {
+              "before": 7288.0,
+              "after": 7288.0,
+              "paired": 0.0,
+              "reductions": 0
+            }
+          },
+          "15000-5-ties": {
+            "cpu": {
+              "before": 1759100.0,
+              "after": 915200.0,
+              "paired": -837400.0,
+              "reductions": 12
+            },
+            "wall": {
+              "before": 1769429.2,
+              "after": 917141.7,
+              "paired": -838837.5,
+              "reductions": 12
+            },
+            "rss": {
+              "before": 8159232.0,
+              "after": 8060928.0,
+              "paired": -98304.0,
+              "reductions": 12
+            },
+            "calls": {
+              "before": 29379.5,
+              "after": 15114.0,
+              "paired": -14278.0,
+              "reductions": 12
+            }
+          }
+        },
+        "visibleSessions": {
+          "5-5-ascii-mixed": {
+            "before": 1121.0,
+            "after": 1089.5,
+            "paired": -33.0,
+            "reductions": 12
+          },
+          "32-5-ascii-ties": {
+            "before": 2248.0,
+            "after": 2142.5,
+            "paired": -168.5,
+            "reductions": 10
+          },
+          "1000-5-ascii-mixed": {
+            "before": 23210.5,
+            "after": 21582.0,
+            "paired": -1061.5,
+            "reductions": 14
+          },
+          "3000-5-ascii-ties": {
+            "before": 114645.5,
+            "after": 85958.0,
+            "paired": -28733.5,
+            "reductions": 16
+          },
+          "3000-5-ascii-mixed": {
+            "before": 78054.5,
+            "after": 69350.5,
+            "paired": -9650.0,
+            "reductions": 16
+          },
+          "3000-100-ascii-mixed": {
+            "before": 98836.5,
+            "after": 98426.0,
+            "paired": 586.5,
+            "reductions": 7
+          },
+          "3000-100-ascii-ties": {
+            "before": 163464.0,
+            "after": 160516.5,
+            "paired": -766.5,
+            "reductions": 9
+          }
+        }
+      },
+      "x86_64": {
+        "directSelection": {
+          "32-5-better": {
+            "cpu": {
+              "before": 245.792,
+              "after": 160.064,
+              "paired": -86.8267,
+              "reductions": 12
+            },
+            "wall": {
+              "before": 245.6329,
+              "after": 159.9236,
+              "paired": -86.8067,
+              "reductions": 12
+            },
+            "rss": {
+              "before": 4050944.0,
+              "after": 4030464.0,
+              "paired": -20480.0,
+              "reductions": 12
+            },
+            "calls": {
+              "before": 0.0,
+              "after": 0.0,
+              "paired": 0.0,
+              "reductions": 0
+            }
+          },
+          "3000-5-normal": {
+            "cpu": {
+              "before": 7783.0,
+              "after": 3605.0,
+              "paired": -4183.0,
+              "reductions": 12
+            },
+            "wall": {
+              "before": 7770.499,
+              "after": 3590.375,
+              "paired": -4186.499,
+              "reductions": 12
+            },
+            "rss": {
+              "before": 4419584.0,
+              "after": 4395008.0,
+              "paired": -28672.0,
+              "reductions": 11
+            },
+            "calls": {
+              "before": 0.0,
+              "after": 0.0,
+              "paired": 0.0,
+              "reductions": 0
+            }
+          },
+          "3000-5-ties": {
+            "cpu": {
+              "before": 649633.3333,
+              "after": 316000.0,
+              "paired": -302800.0,
+              "reductions": 12
+            },
+            "wall": {
+              "before": 648983.3,
+              "after": 315304.1333,
+              "paired": -305704.2,
+              "reductions": 12
+            },
+            "rss": {
+              "before": 4456448.0,
+              "after": 4419584.0,
+              "paired": -40960.0,
+              "reductions": 11
+            },
+            "calls": {
+              "before": 6560.5,
+              "after": 3093.0,
+              "paired": -3451.5,
+              "reductions": 12
+            }
+          },
+          "3000-5-offset": {
+            "cpu": {
+              "before": 681200.0,
+              "after": 453333.3333,
+              "paired": -230400.0,
+              "reductions": 12
+            },
+            "wall": {
+              "before": 681754.1333,
+              "after": 452859.7,
+              "paired": -232448.6,
+              "reductions": 12
+            },
+            "rss": {
+              "before": 4435968.0,
+              "after": 4392960.0,
+              "paired": -36864.0,
+              "reductions": 11
+            },
+            "calls": {
+              "before": 7094.0,
+              "after": 4315.0,
+              "paired": -2779.0,
+              "reductions": 12
+            }
+          },
+          "3000-100-normal": {
+            "cpu": {
+              "before": 9142.0,
+              "after": 9204.0,
+              "paired": 63.0,
+              "reductions": 4
+            },
+            "wall": {
+              "before": 9122.583,
+              "after": 9381.875,
+              "paired": 68.083,
+              "reductions": 4
+            },
+            "rss": {
+              "before": 4452352.0,
+              "after": 4462592.0,
+              "paired": 8192.0,
+              "reductions": 1
+            },
+            "calls": {
+              "before": 0.0,
+              "after": 0.0,
+              "paired": 0.0,
+              "reductions": 0
+            }
+          },
+          "3000-100-ties": {
+            "cpu": {
+              "before": 704266.6667,
+              "after": 711866.6667,
+              "paired": -2400.0,
+              "reductions": 7
+            },
+            "wall": {
+              "before": 703777.8,
+              "after": 711369.4667,
+              "paired": -2408.3,
+              "reductions": 7
+            },
+            "rss": {
+              "before": 4448256.0,
+              "after": 4456448.0,
+              "paired": 8192.0,
+              "reductions": 2
+            },
+            "calls": {
+              "before": 7288.0,
+              "after": 7288.0,
+              "paired": 0.0,
+              "reductions": 0
+            }
+          },
+          "15000-5-ties": {
+            "cpu": {
+              "before": 3005000.0,
+              "after": 1483400.0,
+              "paired": -1531200.0,
+              "reductions": 12
+            },
+            "wall": {
+              "before": 3001891.6,
+              "after": 1490008.3,
+              "paired": -1402541.6,
+              "reductions": 12
+            },
+            "rss": {
+              "before": 5885952.0,
+              "after": 5849088.0,
+              "paired": -61440.0,
+              "reductions": 11
+            },
+            "calls": {
+              "before": 29379.5,
+              "after": 15114.0,
+              "paired": -14278.0,
+              "reductions": 12
+            }
+          }
+        },
+        "visibleSessions": {
+          "5-5-ascii-mixed": {
+            "before": 3171.5,
+            "after": 2805.0,
+            "paired": -325.0,
+            "reductions": 11
+          },
+          "32-5-ascii-ties": {
+            "before": 5043.5,
+            "after": 4761.0,
+            "paired": -437.5,
+            "reductions": 10
+          },
+          "1000-5-ascii-mixed": {
+            "before": 46726.5,
+            "after": 38191.0,
+            "paired": -7966.0,
+            "reductions": 14
+          },
+          "3000-5-ascii-ties": {
+            "before": 228408.0,
+            "after": 173827.5,
+            "paired": -60457.5,
+            "reductions": 13
+          },
+          "3000-5-ascii-mixed": {
+            "before": 214772.5,
+            "after": 145698.5,
+            "paired": -58414.0,
+            "reductions": 14
+          },
+          "3000-100-ascii-mixed": {
+            "before": 214750.5,
+            "after": 198675.0,
+            "paired": -12574.5,
+            "reductions": 9
+          },
+          "3000-100-ascii-ties": {
+            "before": 262779.0,
+            "after": 256951.5,
+            "paired": 2814.5,
+            "reductions": 8
+          }
+        }
+      }
+    }
+  },
+  "ciTools": {
+    "bitmapSeconds": {
+      "arm64": {
+        "before": 10.1252,
+        "after": 4.9774,
+        "paired": -4.8733,
+        "reductions": 4
+      },
+      "x86_64": {
+        "before": 18.4592,
+        "after": 16.3589,
+        "paired": -5.3666,
+        "reductions": 3
+      }
+    },
+    "pool": "Two workers now cover 25 of 28 usage suites. Panels and file publisher stress stay exclusive. The scheduler passed 37 synthetic cases per Python 3.9.6, 3.14.4 and 3.15.2. The two native bitmap suites ran in four pairs per architecture before the error reporting revision. One Rosetta pair took longer. These timings do not cover the whole workflow.",
+    "capture": "On Python 3.14.6 a synthetic child exit trial reduced the paired median for two captures by 62.18 ms across 20 pairs. No local screen capture ran. Python 3.15 retains its wait mechanism.",
+    "paths": "Six directly linked analytics paths now select packaged Settings. Checked 52 path events and 26 regression tests. The original selector failed the six new cases.",
+    "placement": "Both sources compiled for both architectures. Tested 576 synthetic geometry cases per architecture, eight prior menu records and timeout reporting. The button probe now allows one second for placement and still clicks once. Neither its live geometry nor its effect on the observed pixel differences has been verified."
+  },
+  "status": "Open. Independent reviews and direct tests are recorded separately. The formal harness rejected the Windows change because the requested regression tests changed a frozen verification input. The other seven harness runs were inconclusive. No merge or release authorization."
+}
