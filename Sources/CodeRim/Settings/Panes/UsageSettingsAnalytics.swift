@@ -409,9 +409,10 @@ struct UsageSettingsAnalytics: View {
 
     private func modelList(_ snapshot: AnalyticsSnapshot) -> some View {
         let models = snapshot.models.sorted(by: ModelUsageSummary.byUsageThenName)
+        let counts = UsageAnalyticsPresentation.modelSessionCounts(for: models, in: snapshot.sessions)
         let rows = models.enumerated().map { index, model in
             RankedRow(id: model.id, title: model.displayName, tint: colors[index % colors.count],
-                      count: snapshot.sessions.filter { $0.models.contains { $0.id == model.id } }.count,
+                      count: counts[index],
                       tokens: model.usage.totalTokens)
         }
         return VStack(spacing: 0) {

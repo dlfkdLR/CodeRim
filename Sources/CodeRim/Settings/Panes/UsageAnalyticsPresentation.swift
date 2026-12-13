@@ -77,6 +77,43 @@ struct UsageAnalyticsPresentation {
         }
     }
 
+    /// Counts follow the displayed order. IDs use Swift equality, including
+    /// canonical spellings and the fallback name for a missing model.
+    static func modelSessionCounts(for models: [ModelUsageSummary], in sessions: [SessionUsageSummary]) -> [Int] {
+        guard !models.isEmpty else { return [] }
+        guard !sessions.isEmpty else { return Array(repeating: 0, count: models.count) }
+        // For short lists a direct count costs less than building a string index.
+        if models.count < 8 || sessions.count < 4 {
+            return models.map { model in
+                var count = 0
+                for session in sessions where session.models.contains(where: { $0.id == model.id }) {
+                    count += 1
+                }
+                return count
+            }
+        }
+        // A model can appear more than once in a session. Track row positions
+        // because distinct rows can also share the same session ID.
+        struct Membership {
+            var last = -1
+            var count = 0
+
+            mutating func visit(_ session: Int) {
+                guard session != last else { return }
+                last = session
+                count += 1
+            }
+        }
+        var counts: [String: Membership] = [:]
+        counts.reserveCapacity(min(models.count, sessions.count))
+        for (index, session) in sessions.enumerated() {
+            for model in session.models {
+                counts[model.id, default: Membership()].visit(index)
+            }
+        }
+        return models.map { counts[$0.id]?.count ?? 0 }
+    }
+
     static func rankedSessions(_ sessions: [SessionUsageSummary]) -> [SessionUsageSummary] {
         sessions.sorted {
             if $0.usage.totalTokens != $1.usage.totalTokens {

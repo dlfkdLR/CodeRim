@@ -80,6 +80,24 @@ private func validate() throws {
     let special = [row(nil, 8, 3, 5), row("unknown-model", 17, 2, 0), row("Café", 9, 3, 3),
                    row("Cafe\u{301}", 10, 0, 2), row("", 12, 15, 0), row("Other models", 6, 0, 6),
                    row("other-models", 6, 1, 6), row("👨‍👩‍👧", 4, 1, 8), row("가", 12, 0, 0)]
+    // Session identity here is a row position. Repeated names in a row count once.
+    let repeated = special + [special[0], special[2]]
+    let sessions = [special, [], repeated, [special[1]], [special[3], special[2]],
+                    [row("unlisted", 1, 0, 0)], repeated, special, [special[1]], []]
+        .map { models in
+            SessionUsageSummary(id: "same", projectID: nil, projectName: nil, startedAt: nil,
+                                lastActivityAt: Date(timeIntervalSince1970: 0), usage: .zero, models: models,
+                                directSubagentCount: 0, imageAttachmentCount: 0, parentSessionID: nil)
+        }
+    for length in 0...repeated.count {
+        let visible = Array(repeated.prefix(length).reversed())
+        for size in 0...sessions.count {
+            let rows = Array(sessions.prefix(size))
+            let expected = visible.map { model in rows.filter { $0.models.contains { $0.id == model.id } }.count }
+            precondition(UsageAnalyticsPresentation.modelSessionCounts(for: visible, in: rows) == expected)
+        }
+    }
+
     let extremes = [row("m", .max, 0, -5), row("n", 3, 0, 4), row("p", -19, 0, 3),
                     row("q", 8, 0, 8), row("r", 9, 0, 5),row("s", .min, 0, 9),row("t", -1, 0, 0)]
     // Check the original full-row sort independently of both chart paths.
