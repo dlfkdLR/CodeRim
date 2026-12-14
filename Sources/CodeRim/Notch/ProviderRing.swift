@@ -217,19 +217,13 @@ struct ProviderCell: View {
     var isRefreshing: Bool = false
     var percentageMode: NotchPercentageMode = .used
 
-    /// A dash, not "0%": nothing read is not the same as nothing used.
-    private var percentText: String {
-        if snapshot.hasReading, snapshot.usedFraction == nil,
-           let count = snapshot.headline?.remaining ?? snapshot.headline?.used {
-            return NotchNumberFormatting.count(count, style: TokenNumberStyle(rawValue: numberStyle) ?? .compact)
-        }
-        return percentageMode.text(for: snapshot)
-    }
-
     var body: some View {
+        let reading = percentageMode.reading(for: snapshot,
+                                             countStyle: TokenNumberStyle(rawValue: numberStyle) ?? .compact)
+        let accessibleText = reading.accessibleText
         VStack(spacing: NotchLayout.ringLabelGap) {
             ProviderRing(
-                usedFraction: snapshot.hasReading ? snapshot.ringFraction : nil,
+                usedFraction: reading.usedFraction,
                 glyph: snapshot.glyph,
                 isStale: snapshot.status.isStale || !snapshot.hasReading,
                 isBlocked: snapshot.block != nil,
@@ -237,7 +231,7 @@ struct ProviderCell: View {
                 isRefreshing: isRefreshing,
                 percentageMode: percentageMode
             )
-            Text(percentText)
+            Text(reading.text)
                 .font(NotchType.percent)
                 .foregroundStyle(NotchPalette.textPrimary)
                 // Never squeezed: across a horizontal edge the cell is only as
@@ -246,16 +240,16 @@ struct ProviderCell: View {
                 // that is already there for it.
                 .lineLimit(1)
                 .minimumScaleFactor(0.65)
-                .frame(width: snapshot.usedFraction == nil ? NotchLayout.ringDiameter + 12 : nil)
-                .fixedSize(horizontal: snapshot.usedFraction != nil, vertical: false)
+                .frame(width: reading.usedFraction == nil ? NotchLayout.ringDiameter + 12 : nil)
+                .fixedSize(horizontal: reading.usedFraction != nil, vertical: false)
                 .frame(height: NotchLayout.percentLineHeight)
                 .contentTransition(.numericText())
-                .animation(NotchMotion.reading, value: percentText)
+                .animation(NotchMotion.reading, value: reading.text)
         }
         .frame(height: NotchLayout.cellExtent)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(snapshot.displayName)
-        .accessibilityValue(snapshot.usedFraction == nil ? percentText : percentageMode.accessibleReading(for: snapshot))
-        .help("\(snapshot.displayName): \(snapshot.usedFraction == nil ? percentText : percentageMode.accessibleReading(for: snapshot))")
+        .accessibilityValue(accessibleText)
+        .help("\(snapshot.displayName): \(accessibleText)")
     }
 }
