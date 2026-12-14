@@ -163,6 +163,18 @@ public static class CompanionFile
             try { Publish(temporary, path); }
             catch (Exception error) when (OperatingSystem.IsWindows() && IsBlockedRename(error))
             {
+                // A directory reader can block File.Move from reopening the parent even
+                // after all retries. The staged handle can still rename within that parent.
+                // The native operation refuses replacement even if a new file races us.
+                if (error is IOException && (error.HResult & 0xffff) == 32
+                    && lease is { IsInvalid: false } && !File.Exists(path))
+                {
+                    try { WindowsFileRename.InSameDirectory(lease, Path.GetFileName(path)); return; }
+                    catch (Exception retry) when (retry is IOException or EncoderFallbackException)
+                    {
+                        // Keep the original sharing violation and its cleanup diagnostics.
+                    }
+                }
                 // Observe only our two paths before cleanup; no user data or file names.
                 error.Data[PublicationState] = $"deleteLease={lease is { IsInvalid: false }}, stagedFileVisible={File.Exists(temporary)}, destinationFileVisible={File.Exists(path)}";
                 throw;
