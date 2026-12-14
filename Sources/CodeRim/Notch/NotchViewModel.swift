@@ -419,15 +419,21 @@ final class NotchViewModel: ObservableObject {
     }
 
     func sessionPresentation(for snapshot: ProviderSnapshot, cellCount: Int) -> SessionPresentation {
-        SessionPresentation(summary: activity(for: snapshot.id), cap: sessionCap(cellCount: cellCount),
+        sessionPresentation(for: snapshot, cap: sessionCap(cellCount: cellCount))
+    }
+
+    private func sessionPresentation(for snapshot: ProviderSnapshot, cap: Int) -> SessionPresentation {
+        SessionPresentation(summary: activity(for: snapshot.id), cap: cap,
             expanded: expandedSessionProviderID == snapshot.id)
     }
 
     func maxCardHeight(cellCount: Int) -> CGFloat {
-        let natural = visibleSnapshots.map {
-            sessionPresentation(for: $0, cellCount: cellCount)
-                .height(snapshot: $0, now: now, accountAction: onSwitchAccount != nil)
-        }.max() ?? NotchLayout.maxCardHeight(sessionCap: sessionCap(cellCount: cellCount))
+        // All cards on this page share one screen budget and provider list for this layout pass.
+        let cap = sessionCap(cellCount: cellCount)
+        let natural = visibleSnapshots.lazy.map {
+            self.sessionPresentation(for: $0, cap: cap)
+                .height(snapshot: $0, now: self.now, accountAction: self.onSwitchAccount != nil)
+        }.max() ?? NotchLayout.maxCardHeight(sessionCap: cap)
         guard screenSize != .zero else { return natural }
         return min(natural, max(1, cardBudget(cellCount: cellCount)))
     }
