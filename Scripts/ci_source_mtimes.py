@@ -5,7 +5,10 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
+import stat
 import subprocess
+import tempfile
 
 
 def unlinked(path, root):
@@ -15,6 +18,40 @@ def unlinked(path, root):
         if current.is_symlink():
             return False
     return True
+
+
+def limit_restored_archives(root, tracked):
+    # Only these isolated jobs restore the Swift cache before building.
+    # Keep two recent inputs per product for incremental builds. A miss is
+    # safe because apple.py pins and verifies the requested bytes before use.
+    temp = os.environ.get('RUNNER_TEMP')
+    workspace = os.environ.get('GITHUB_WORKSPACE')
+    if (os.environ.get('GITHUB_ACTIONS') != 'true' or not temp
+            or os.environ.get('GITHUB_JOB') not in ('apple-tests', 'macos-tests', 'release-build', 'macos-package-build')
+            or not workspace or Path(workspace) != root or not Path(temp).is_absolute()):
+        return
+    if Path(os.path.realpath(temp)).is_relative_to(root):
+        return
+    for name in ('.build/coderim-build/rust-bridge', '.build/widget-extension/native-archives'):
+        cache = root / name
+        if not unlinked(cache, root) or any(f.casefold().startswith(name + '/') for f in tracked):
+            continue
+        try:
+            archives = []
+            for file in cache.glob('*.a'):
+                if not re.fullmatch(r'[0-9a-f]{64}[.]a', file.name):
+                    continue
+                info = file.lstat()
+                if info.st_mode == (stat.S_IFREG | 0o444) and info.st_nlink == 1:
+                    archives.append((info.st_mtime_ns, file))
+            if len(archives) > 2:
+                # Move only generated cache entries. Leave disposal to the runner.
+                retired = Path(tempfile.mkdtemp(prefix='coderim-archives-', dir=temp))
+                for _, file in sorted(archives)[:-2]:
+                    file.rename(retired / file.name)
+                print(f'Moved {len(archives) - 2} old link inputs out of {name}')
+        except OSError as error:
+            print(f'Could not trim {name} (errno {error.errno})')
 
 
 def main():
@@ -33,6 +70,8 @@ def main():
     if manifest.relative_to(root).as_posix() in files:
         parser.error('The mtime manifest cannot replace a tracked file')
     state = json.loads(manifest.read_text()) if args.command == 'restore' else {}
+    if args.command == 'restore' and manifest == root / '.build/ci-source-mtimes.json':
+        limit_restored_archives(root, files)
     count = 0
     for name in files:
         path = root / name
