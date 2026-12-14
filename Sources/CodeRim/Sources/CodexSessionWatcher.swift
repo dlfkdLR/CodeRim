@@ -98,7 +98,14 @@ final class CodexSessionWatcher: @unchecked Sendable {
                 | kFSEventStreamEventFlagMount | kFSEventStreamEventFlagUnmount
         )
         if flags & rescanFlags != 0 { return true }
-        let url = URL(fileURLWithPath: path)
+        return matchesEventPath(path)
+    }
+
+    // Keep Foundation URL setup off the immediate rescan path.
+    private func matchesEventPath(_ path: String) -> Bool {
+        // Only path components are compared. Inferring the directory hint from
+        // the event avoids querying a file that may already have disappeared.
+        let url = URL(filePath: path, directoryHint: .inferFromPath)
         #if CODERIM_RUST_ACCOUNTING
         if matchesSource(url.standardizedFileURL.path) { return true }
         return matchesSource(url.resolvingSymlinksInPath().standardizedFileURL.path)
