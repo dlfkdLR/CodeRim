@@ -71,11 +71,11 @@ def check_cached_products(manifest, revision, fresh):
     origin = {"revision": revision, "measurement": hashlib.sha256((HERE / "SimulatorMeasurement.swift").read_bytes()).hexdigest(),
               "files": entries}
     receipt = products / "coderim-test-origin.json"
-    if receipt.is_symlink():
-        raise ValueError("Linked iPhone cache origin")
+    if receipt.is_symlink() or (receipt.exists() and not receipt.is_file()):
+        raise ValueError("Linked or irregular iPhone cache origin")
     if fresh:
         receipt.write_text(json.dumps(origin, sort_keys=True))
-    elif json.loads(receipt.read_bytes()) != origin:
+    elif not receipt.is_file() or json.loads(receipt.read_bytes()) != origin:
         raise ValueError(f"Cached iPhone test products differ from their build record for {revision}")
 
 
@@ -285,8 +285,8 @@ def measure_builds(args, out, order, revisions, cleanup, cache_ready_output=None
             cleanup.enter_context(fixed_clock(args.device))
         if pinned_reference:
             manifest = pinned_manifest(build, label)
-            if args.reuse_published_build:
-                check_cached_products(manifest, revisions[label], build_first)
+            # A restored previous build needs the same checks even when it is the only pinned app.
+            check_cached_products(manifest, revisions[label], build_first)
             action = "test-without-building"
             options = ["-xctestrun", manifest]
         command = ["xcodebuild", action, *options, "-destination", test_destination, *suite, "-resultBundlePath", result]

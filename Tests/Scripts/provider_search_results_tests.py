@@ -166,6 +166,50 @@ class ProviderSearchResultsTests(unittest.TestCase):
                              [(revisions[k], False) for k in ("previous", "previous", "published")])
             self.assertEqual(handoff.read_text(), "commit phone\n")
 
+    def test_standalone_pinned_control_checks_its_products_before_launch(self):
+        args = SimpleNamespace(optimized=True, reuse_reference_build=True, reuse_published_build=False,
+                               restored_reference_products=False, wait_for_boot=False, device="phone")
+        revision = DRIVER_FUNCTIONS["BRIDGE_CONTROL"]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "search"
+            (root / "previous").mkdir(parents=True)
+            products = root.with_name("search-reference-build") / "Build/Products"
+            built = products / "Release-iphonesimulator"
+            for bundle in ("CodeRimMobile.app", "CodeRimMobileUITests-Runner.app", "CodeRimLiveActivity.appex"):
+                (built / bundle).mkdir(parents=True)
+                (built / bundle / "program").write_bytes(b"fixture")
+            (products / "phone.xctestrun").write_bytes(b"manifest")
+            receipt = products / "coderim-test-origin.json"
+            binary = built / "CodeRimMobile.app/program"
+            binary.chmod(0o755)
+
+            def visit(invalid=False):
+                with ExitStack() as cleanup:
+                    run = cleanup.enter_context(patch("subprocess.run", return_value=subprocess.CompletedProcess([], 0)))
+                    cleanup.enter_context(patch.dict(MEASURE_BUILDS.__globals__, {"record_results": Mock()}))
+                    if invalid:
+                        with self.assertRaises(ValueError):
+                            MEASURE_BUILDS(args, root, ["previous"], {"previous": revision}, cleanup)
+                        run.assert_not_called()
+                    else:
+                        MEASURE_BUILDS(args, root, ["previous"], {"previous": revision}, cleanup)
+                        self.assertEqual(run.call_args.args[0][1], "test-without-building")
+
+            visit()
+            self.assertEqual(json.loads(receipt.read_bytes())["revision"], revision)
+            args.restored_reference_products = True
+            visit()
+            binary.write_bytes(b"changed")
+            visit(invalid=True)
+            binary.write_bytes(b"fixture")
+            binary.chmod(0o644)
+            visit(invalid=True)
+            binary.chmod(0o755)
+            moved = receipt.rename(root / "saved.json")
+            visit(invalid=True)
+            receipt.symlink_to(moved)
+            visit(invalid=True)
+
     def test_failed_candidate_never_marks_the_dashboard_build_ready(self):
         args = SimpleNamespace(optimized=True, reuse_published_build=False, reuse_reference_build=False,
                                wait_for_boot=False, device="phone")
