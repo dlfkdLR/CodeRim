@@ -115,6 +115,10 @@ def launch_sampler(observer, pid):
         yield lambda deadline: request(b"\n", deadline)
 
 
+def launch_counters(sample):
+    return {key: sample[key] for key in ("user_cpu_ms", "system_cpu_ms", "runnable_ms", "pageins")}
+
+
 def launch(executable, directory, policy, observer):
     records = {}
     for phase in ("fresh_profile", "reopened_profile"):
@@ -125,7 +129,9 @@ def launch(executable, directory, policy, observer):
             with launch_sampler(observer, app.pid) as read_sample:
                 first_probe = None
                 last_absent = None
-                last_absent_cpu_ms = None
+                last_absent_sample = None
+                previous_end = None
+                total_probe_ms = longest_probe_ms = longest_gap_ms = 0.0
                 polls = 0
                 while time.monotonic() < started + 30:
                     if app.poll() is not None:
@@ -133,20 +139,23 @@ def launch(executable, directory, policy, observer):
                     poll_start = (time.monotonic() - started) * 1000
                     sample = read_sample(started + 30)
                     poll_end = (time.monotonic() - started) * 1000
+                    # Keep constant space even when WindowServer is unavailable for many probes.
+                    duration = poll_end - poll_start
+                    total_probe_ms += duration
+                    longest_probe_ms = max(longest_probe_ms, duration)
+                    if previous_end is not None:
+                        longest_gap_ms = max(longest_gap_ms, poll_start - previous_end)
+                    previous_end = poll_end
                     polls += 1
                     if first_probe is None:
+                        first_sample = sample
                         first_probe = {"start_ms": poll_start, "end_ms": poll_end,
                                        "visible_notches": sample["visible_notches"], "cpu_ms": sample["cpu_ms"]}
                     if sample["visible_notches"] > 0:
-                        # WindowServer observes the notch somewhere inside each probe call.
-                        records[phase] = {"visible_window_ms": poll_end, "sample": sample,
-                                          "notch_probe": {"count": polls, "first": first_probe, "last_absent_ms": last_absent,
-                                                          "last_absent_cpu_ms": last_absent_cpu_ms,
-                                                          "first_visible_start_ms": poll_start}}
                         break
                     if sample["visible_notches"] == 0:
                         last_absent = {"start": poll_start, "end": poll_end}
-                        last_absent_cpu_ms = sample["cpu_ms"]
+                        last_absent_sample = sample
                     time.sleep(0.01)
                 else:
                     raise RuntimeError("The isolated app did not show a notch")
@@ -154,6 +163,21 @@ def launch(executable, directory, policy, observer):
                 if app.poll() is not None or time.monotonic() >= started + 30:
                     raise RuntimeError("The isolated app did not initialize its database")
                 time.sleep(0.01)
+        # The native observer reads process counters before querying WindowServer.
+        # Probe time can overlap app work. Never subtract it from the visibility measurement.
+        records[phase] = {
+            "visible_window_ms": poll_end,
+            "sample": sample,
+            "notch_probe": {
+                "count": polls, "first": first_probe, "last_absent_ms": last_absent,
+                "last_absent_cpu_ms": last_absent_sample["cpu_ms"] if last_absent_sample else None,
+                "first_visible_start_ms": poll_start,
+                "total_probe_ms": total_probe_ms, "longest_probe_ms": longest_probe_ms,
+                "longest_gap_ms": longest_gap_ms if polls > 1 else None,
+                "first_counters": launch_counters(first_sample),
+                "last_absent_counters": launch_counters(last_absent_sample) if last_absent_sample else None,
+            },
+        }
     return records
 
 
