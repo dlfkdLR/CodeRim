@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Differential of the complete production Codex source ledger, including reopen and load failures."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import base64
 import hashlib
 import importlib.util
@@ -148,10 +149,15 @@ def main():
     args = p.parse_args()
     with tempfile.TemporaryDirectory(prefix="coderim-ledger-") as path:
         work = Path(path)
-        binaries = {name: selection.build(work/name, args.arch, archive, source_root=root, driver=HERE/"main.swift")
+        # Each compiler stages its own inputs. Resolve in reference order and
+        # join both workers before comparing outputs or taking timings.
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            jobs = {name: pool.submit(selection.build, work/name, args.arch, archive,
+                                      source_root=root, driver=HERE/"main.swift")
                     for name, root, archive in [("published", selection.ROOT, None),
                         ("previous", args.previous_source.resolve(), args.previous_archive.resolve()),
                         ("candidate", selection.ROOT, args.archive.resolve())]}
+            binaries = {name: job.result() for name, job in jobs.items()}
         report = exercise(binaries, work, args.benchmark)
         args.output.write_text(json.dumps(report, indent=2) + "\n")
 
