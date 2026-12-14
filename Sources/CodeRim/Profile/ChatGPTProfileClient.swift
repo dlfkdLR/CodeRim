@@ -183,6 +183,7 @@ private enum ProfileResponseDecoder {
 }
 
 private struct ProfileDay: Hashable, Comparable, Sendable {
+    private static let fields: Set<Calendar.Component> = [.year, .month, .day]
     let year: Int
     let month: Int
     let day: Int
@@ -208,22 +209,16 @@ private struct ProfileDay: Hashable, Comparable, Sendable {
         validationCalendar.timeZone = TimeZone(secondsFromGMT: 0)!
         let components = DateComponents(year: year, month: month, day: day)
         guard let date = validationCalendar.date(from: components) else { return nil }
-        let roundTrip = validationCalendar.dateComponents([.year, .month, .day], from: date)
+        let roundTrip = validationCalendar.dateComponents(Self.fields, from: date)
         guard roundTrip.year == year, roundTrip.month == month, roundTrip.day == day else {
             return nil
         }
     }
 
     func date(in calendar: Calendar) -> Date? {
-        let components = DateComponents(
-            calendar: calendar,
-            timeZone: calendar.timeZone,
-            year: year,
-            month: month,
-            day: day
-        )
+        let components = DateComponents(year: year, month: month, day: day)
         guard let date = calendar.date(from: components) else { return nil }
-        let roundTrip = calendar.dateComponents([.year, .month, .day], from: date)
+        let roundTrip = calendar.dateComponents(Self.fields, from: date)
         guard roundTrip.year == year, roundTrip.month == month, roundTrip.day == day else {
             return nil
         }
