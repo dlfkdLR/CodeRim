@@ -112,6 +112,43 @@ final class UsageStoreLifecycleTests: XCTestCase {
         }
     }
 
+    private final class WatcherDefaults: UserDefaults {
+        var policyReads = 0
+
+        override func string(forKey key: String) -> String? {
+            guard key == "refreshMode" else { return super.string(forKey: key) }
+            policyReads += 1
+            return RefreshMode.automatic.rawValue
+        }
+    }
+
+    func testStoppingDuringRefreshDoesNotReconfigureFileObservation() async throws {
+        let fixture = try Fixture()
+        defer { fixture.remove() }
+        try fixture.write(output: 17)
+        let defaults = try XCTUnwrap(WatcherDefaults(suiteName: fixture.defaultsDomain))
+        let store = UsageStore(provider: .claude, automaticallyRefresh: false,
+                               collector: fixture.collector, defaults: defaults)
+        store.startAutomaticRefresh()
+        defer { store.stopAutomaticRefresh() }
+        var readsAtStop: Int?
+        let observation = store.$isRefreshing.sink { refreshing in
+            guard refreshing, readsAtStop == nil else { return }
+            store.stopAutomaticRefresh()
+            readsAtStop = defaults.policyReads
+        }
+        defer { observation.cancel() }
+
+        await store.refresh()
+        XCTAssertEqual(store.snapshot.allTime.totalTokens, 117)
+        let stopped = try XCTUnwrap(readsAtStop)
+        XCTAssertEqual(defaults.policyReads, stopped)
+
+        store.startAutomaticRefresh()
+        await store.refresh()
+        XCTAssertGreaterThan(defaults.policyReads, stopped)
+    }
+
     func testManualWakeAndChangedRefreshPreferenceSurviveReopen() async throws {
         let fixture = try Fixture()
         defer { fixture.remove() }

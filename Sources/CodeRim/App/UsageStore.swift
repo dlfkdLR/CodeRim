@@ -100,6 +100,7 @@ final class UsageStore: ObservableObject {
                 self.refreshIfScheduled()
             }
         }
+        if !sourceRoots.isEmpty { updateWatcher(for: previousRefreshPolicy) }
         wakeTask = Task { [weak self] in
             let notifications = NSWorkspace.shared.notificationCenter.notifications(
                 named: NSWorkspace.didWakeNotification
@@ -124,11 +125,12 @@ final class UsageStore: ObservableObject {
                 if weekStart != self.previousWeekStartRawValue {
                     self.previousWeekStartRawValue = weekStart
                     await self.recalculateVisiblePeriods()
+                    guard !Task.isCancelled else { return }
                 }
                 let policy = self.currentRefreshPolicy
                 if policy != self.previousRefreshPolicy {
                     self.previousRefreshPolicy = policy
-                    self.updateWatcher(for: self.currentRefreshPolicy)
+                    self.updateWatcher(for: policy)
                     await self.refresh()
                 }
             }
@@ -212,7 +214,7 @@ final class UsageStore: ObservableObject {
                     lastAutomaticAnalyticsRevision = result.analyticsRevision
                 }
             }
-            updateWatcher(for: currentRefreshPolicy)
+            resumeWatcherIfNeeded()
             await DiagnosticsLogger.shared.record(
                 .refreshCompleted(
                     quality: result.snapshot.quality,
@@ -326,7 +328,7 @@ final class UsageStore: ObservableObject {
         let collector = CodexUsageCollector(database: setup.0, roots: setup.1, provider: provider)
         self.collector = collector
         sourceRoots = setup.1
-        updateWatcher(for: currentRefreshPolicy)
+        resumeWatcherIfNeeded()
         return collector
     }
 
@@ -448,6 +450,13 @@ final class UsageStore: ObservableObject {
         watcher = nil
     }
 
+    /// A collector can finish setting up or reading after automatic refresh was stopped.
+    /// Manual reads still complete, but only a running scheduler owns file observation.
+    private func resumeWatcherIfNeeded() {
+        guard refreshSchedulerTask != nil else { return }
+        updateWatcher(for: currentRefreshPolicy)
+    }
+
     private func updateWatcher(for policy: UsageRefreshPolicy) {
         if policy.usesFileEvents {
             startWatcher(roots: sourceRoots)
@@ -457,12 +466,8 @@ final class UsageStore: ObservableObject {
     }
 
     private func scheduleRefresh() {
-        scheduleRefresh(delay: .milliseconds(500))
-    }
-
-    private func scheduleRefresh(delay: Duration) {
-        guard currentRefreshPolicy.usesFileEvents else { return }
-        scheduleRefreshRegardlessOfMode(delay: delay)
+        guard debounceTask == nil, currentRefreshPolicy.usesFileEvents else { return }
+        scheduleRefreshRegardlessOfMode(delay: .milliseconds(500))
     }
 
     private func scheduleContinuationRefresh() {
