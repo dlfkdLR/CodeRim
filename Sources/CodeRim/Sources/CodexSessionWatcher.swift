@@ -118,7 +118,8 @@ final class CodexSessionWatcher: @unchecked Sendable {
                 return true
             }
         }
-        return matchesSource(url.resolvingSymlinksInPath().standardizedFileURL.path)
+        let resolved = url.resolvingSymlinksInPath().standardizedFileURL.path
+        return resolved != standard && matchesSource(resolved)
     }
 
     private func matchesSource(_ path: String) -> Bool {
