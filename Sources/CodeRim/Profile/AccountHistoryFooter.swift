@@ -3,7 +3,6 @@ import SwiftUI
 
 struct AccountHistoryFooter: View {
     @EnvironmentObject private var profileStore: ProfileUsageStore
-    @AppStorage("weekStart") private var weekStart = WeekStart.monday.rawValue
     let provider: UsageProvider
 
     var body: some View {
@@ -30,8 +29,7 @@ struct AccountHistoryFooter: View {
                     .accessibilityIdentifier("history.account.disable")
                 } else {
                     Button("Include ChatGPT history") {
-                        profileStore.setEnabled(true)
-                        Task { await profileStore.refresh(weekStart: WeekStart(rawValue: weekStart) ?? .monday) }
+                        profileStore.enableAndRefresh()
                     }
                     .buttonStyle(.link)
                     .accessibilityIdentifier("history.account.enable")

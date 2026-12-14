@@ -110,6 +110,9 @@ struct CodeRimApp: App {
     ) {
         // One pending refresh per selection, even if an old provider ignores cancellation.
         var pendingRefresh: Task<Void, Never>?
+        #if CODERIM_RUST_ACCOUNTING
+        profileStore.observedAccounts = accounts.usesOwnedSelection ? accounts : nil
+        #endif
         accounts.onAccountWillChange = { [weak profileStore, weak accountLimitStore] in
             pendingRefresh?.cancel()
             pendingRefresh = nil
@@ -117,7 +120,11 @@ struct CodeRimApp: App {
             accountLimitStore?.clearForAccountSwitch()
         }
         accounts.onAccountOperationFinished = { [weak profileStore, weak accountLimitStore] in
+            #if CODERIM_RUST_ACCOUNTING
+            profileStore?.acknowledgeAccountSelection()
+            #endif
             let generation = AccountSwitchActivity.generation
+            profileStore?.pendingAccountRefresh = generation
             pendingRefresh = Task {
                 await Self.refreshAfterAccountOperation(
                     limits: accountLimitStore, profile: profileStore, generation: generation
@@ -142,10 +149,13 @@ struct CodeRimApp: App {
             } else {
                 await limits?.refresh()
                 guard !Task.isCancelled, generation == AccountSwitchActivity.generation else { return }
+                profile?.pendingAccountRefresh = nil
                 await profile?.refresh(weekStart: selectedWeekStart)
                 return
             }
-            for await busy in pending.values where !busy { break }
+            // Filter before crossing into the async iterator. Otherwise it can
+            // miss completion between consuming the current true and asking again.
+            for await _ in pending.first(where: { !$0 }).values { break }
         }
     }
 

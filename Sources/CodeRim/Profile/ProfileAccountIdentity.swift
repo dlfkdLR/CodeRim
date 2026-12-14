@@ -3,9 +3,9 @@ import Foundation
 /// The subject distinguishes users sharing a workspace. Only its digest is used
 /// for response ownership; credentials are never persisted in usage snapshots.
 extension ProfileCredential {
-    static func currentAccountKey() throws -> String? {
+    static func currentAccountKey(in defaults: UserDefaults = .standard) throws -> String? {
         #if CODERIM_RUST_ACCOUNTING
-        UserDefaults.standard.string(forKey: CodeRimAccountSelection.key)
+        defaults.string(forKey: CodeRimAccountSelection.key)
         #else
         try CodexAuthCredentialLoader().load().accountKey
         #endif

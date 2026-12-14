@@ -18,6 +18,13 @@ final class ProfileUsageStore: ObservableObject {
     private let fetcher: ProfileUsageFetching
     private var pollingTask: Task<Void, Never>?
     private var identityTask: Task<Void, Never>?
+    private var observedAccountKey: String?
+    // The app will request the current profile as soon as this selection's
+    // limits finish. An older generation never prevents a new request.
+    var pendingAccountRefresh: UInt64?
+    #if CODERIM_RUST_ACCOUNTING
+    weak var observedAccounts: CodexAccountStore?
+    #endif
     private var defaultsTask: Task<Void, Never>?
     private var automaticRefreshTask: Task<Void, Never>?
     private var calendarContextTasks: [Task<Void, Never>] = []
@@ -81,19 +88,36 @@ final class ProfileUsageStore: ObservableObject {
                 await self.refresh(weekStart: self.selectedWeekStart)
             }
         }
+        startIdentityObservationIfNeeded()
+    }
+
+    private func startIdentityObservationIfNeeded() {
+        guard isEnabled, pollingTask != nil, identityTask == nil else { return }
+        observedAccountKey = try? ProfileCredential.currentAccountKey(in: defaults)
         identityTask = Task { [weak self] in
-            var previous = try? ProfileCredential.currentAccountKey()
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(2))
                 guard !Task.isCancelled, let self else { return }
-                let current = try? ProfileCredential.currentAccountKey()
-                if current != previous {
-                    self.clearForAccountSwitch()
-                    self.scheduleAutomaticRefresh()
-                }
-                previous = current
+                self.synchronizeAccountSelection()
             }
         }
+    }
+
+    #if CODERIM_RUST_ACCOUNTING
+    func acknowledgeAccountSelection() {
+        // The app has already queued this selection's refresh. A later change
+        // to the stored marker must still invalidate the displayed totals.
+        guard identityTask != nil else { return }
+        observedAccountKey = try? ProfileCredential.currentAccountKey(in: defaults)
+    }
+    #endif
+
+    func synchronizeAccountSelection() {
+        guard identityTask != nil else { return }
+        let current = try? ProfileCredential.currentAccountKey(in: defaults)
+        guard current != observedAccountKey else { return }
+        observedAccountKey = current
+        scheduleAutomaticRefresh(selectionChanged: true)
     }
 
     deinit {
@@ -109,6 +133,11 @@ final class ProfileUsageStore: ObservableObject {
     func setEnabled(_ enabled: Bool) {
         defaults.set(enabled, forKey: Self.enabledPreferenceKey)
         applyEnabledState(ProfileSyncDecision(allowed: allowsAccountTotals, requested: enabled).enabled)
+    }
+
+    func enableAndRefresh() {
+        setEnabled(true)
+        if isEnabled { scheduleAutomaticRefresh() }
     }
 
     func synchronizeEnabledPreference() {
@@ -134,7 +163,11 @@ final class ProfileUsageStore: ObservableObject {
         if enabled {
             status = snapshot == nil ? .idle : .ready
             scheduleCalendarBoundary()
+            startIdentityObservationIfNeeded()
         } else {
+            identityTask?.cancel()
+            identityTask = nil
+            observedAccountKey = nil
             automaticRefreshTask?.cancel()
             automaticRefreshTask = nil
             calendarBoundaryTask?.cancel()
@@ -145,21 +178,26 @@ final class ProfileUsageStore: ObservableObject {
         }
     }
 
-    private func scheduleAutomaticRefresh() {
-        automaticRefreshTask?.cancel()
+    private func scheduleAutomaticRefresh(selectionChanged: Bool = false) {
+        #if CODERIM_RUST_ACCOUNTING
+        // Selection can also change while history is disabled. Reconcile cached
+        // menu metadata before scheduling. A switch callback owns its own refresh.
+        observedAccounts?.refreshCurrentPlanType()
+        #endif
+        guard pendingAccountRefresh != AccountSwitchActivity.generation else { return }
+        if selectionChanged {
+            clearForAccountSwitch()
+        } else {
+            automaticRefreshTask?.cancel()
+        }
         let weekStart = selectedWeekStart
         let generation = enabledGeneration
         automaticRefreshTask = Task { [weak self] in
             guard let self else { return }
-            while self.isRefreshing {
-                do {
-                    try await Task.sleep(for: .milliseconds(10))
-                } catch {
-                    return
-                }
-                guard self.isEnabled, self.enabledGeneration == generation else { return }
+            while self.isRefreshing && !Task.isCancelled {
+                for await _ in self.$isRefreshing.first(where: { !$0 }).values { break }
             }
-            guard self.isEnabled, self.enabledGeneration == generation else { return }
+            guard !Task.isCancelled, self.isEnabled, self.enabledGeneration == generation else { return }
             await self.refresh(weekStart: weekStart)
             if !Task.isCancelled {
                 self.automaticRefreshTask = nil
@@ -189,7 +227,7 @@ final class ProfileUsageStore: ObservableObject {
         automaticRefreshTask = nil
         inFlightFetchTask?.cancel()
         snapshot = nil
-        status = .idle
+        status = isEnabled ? .idle : .disabled
     }
 
     private func scheduleCalendarBoundary() {
@@ -237,7 +275,8 @@ final class ProfileUsageStore: ObservableObject {
             status = .disabled
             return
         }
-        guard !isRefreshing, !AccountSwitchActivity.isSwitching else { return }
+        guard !isRefreshing, !AccountSwitchActivity.isSwitching,
+              pendingAccountRefresh != AccountSwitchActivity.generation else { return }
 
         isRefreshing = true
         status = .refreshing

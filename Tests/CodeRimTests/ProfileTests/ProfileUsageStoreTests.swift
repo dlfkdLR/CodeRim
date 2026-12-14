@@ -362,6 +362,174 @@ final class ProfileUsageStoreTests: XCTestCase {
         XCTAssertNotNil(store.snapshot)
     }
 
+    #if CODERIM_RUST_ACCOUNTING
+    func testExplicitAccountRefreshIsNotRepeatedByIdentityObservation() async throws {
+        let fixture = try DefaultsFixture(enabled: true)
+        defer { fixture.remove() }
+        let counter = StoreInvocationCounter()
+        let store = ProfileUsageStore(defaults: fixture.defaults) { now, _, _ in
+            await counter.increment()
+            return ProfileUsageSnapshot(today: 1, week: 2, month: 3, lifetime: 4, statsAsOf: now, generatedAt: now)
+        }
+        store.startAutomaticRefresh()
+        store.clearForAccountSwitch()
+        fixture.defaults.set("first", forKey: CodeRimAccountSelection.key)
+        store.acknowledgeAccountSelection()
+        await store.refresh()
+        store.synchronizeAccountSelection()
+        XCTAssertEqual(store.status, .ready)
+        XCTAssertNotNil(store.snapshot)
+
+        fixture.defaults.set("second", forKey: CodeRimAccountSelection.key)
+        store.synchronizeAccountSelection()
+        XCTAssertNil(store.snapshot)
+        try await waitUntil { store.status == .ready }
+        let calls = await counter.value()
+        XCTAssertEqual(calls, 2)
+
+        store.setEnabled(false)
+        store.clearForAccountSwitch()
+        fixture.defaults.removeObject(forKey: CodeRimAccountSelection.key)
+        store.synchronizeAccountSelection()
+        XCTAssertEqual(store.status, .disabled)
+        XCTAssertNil(store.snapshot)
+
+        store.setEnabled(true)
+        await store.refresh()
+        store.synchronizeAccountSelection()
+        XCTAssertEqual(store.status, .ready)
+        fixture.defaults.set("third", forKey: CodeRimAccountSelection.key)
+        store.synchronizeAccountSelection()
+        XCTAssertNil(store.snapshot)
+        try await waitUntil { store.status == .ready }
+        let finalCalls = await counter.value()
+        XCTAssertEqual(finalCalls, 4)
+    }
+    #endif
+
+    func testSwitchRefreshAdmittedAsPreviousReadFinishes() async throws {
+        let fixture = try DefaultsFixture(enabled: true)
+        defer { fixture.remove() }
+        let stale = ProfileUsageSnapshot(today: 1, week: 1, month: 1, lifetime: 1, statsAsOf: Date(), generatedAt: Date())
+        let fresh = ProfileUsageSnapshot(today: 2, week: 2, month: 2, lifetime: 2, statsAsOf: Date(), generatedAt: Date())
+        for _ in 0..<32 {
+            let probe = SuspendedFirstFetchProbe(first: stale, second: fresh)
+            let store = ProfileUsageStore(defaults: fixture.defaults) { _, _, _ in await probe.fetch() }
+            let first = Task { await store.refresh() }
+            try await waitUntil { await probe.fetchCount() == 1 }
+            store.clearForAccountSwitch()
+            let generation = AccountSwitchActivity.generation
+            let replacement = Task {
+                await CodeRimApp.refreshAfterAccountOperation(limits: nil, profile: store, generation: generation)
+            }
+            await probe.resumeFirstFetch()
+            await first.value
+            try await waitUntil { store.snapshot == fresh }
+            replacement.cancel()
+            await replacement.value
+            let count = await probe.fetchCount()
+            XCTAssertEqual(count, 2)
+            guard store.snapshot == fresh else { return }
+        }
+    }
+
+    func testEnableHistoryWhileCancelledRequestIsFinishing() async throws {
+        let fixture = try DefaultsFixture(enabled: true)
+        defer { fixture.remove() }
+        fixture.defaults.set(WeekStart.sunday.rawValue, forKey: "weekStart")
+        let old = ProfileUsageSnapshot(today: 1, week: 1, month: 1, lifetime: 1, statsAsOf: Date(), generatedAt: Date())
+        let fresh = ProfileUsageSnapshot(today: 2, week: 2, month: 2, lifetime: 2, statsAsOf: Date(), generatedAt: Date())
+        let probe = SuspendedFirstFetchProbe(first: old, second: fresh)
+        let store = ProfileUsageStore(defaults: fixture.defaults) { _, _, weekStart in
+            XCTAssertEqual(weekStart, .sunday)
+            return await probe.fetch()
+        }
+        let first = Task { await store.refresh(weekStart: .sunday) }
+        try await waitUntil { await probe.fetchCount() == 1 }
+        store.setEnabled(false)
+        store.enableAndRefresh()
+        XCTAssertNil(store.snapshot)
+        await probe.resumeFirstFetch()
+        await first.value
+        try await waitUntil { store.snapshot == fresh }
+        let calls = await probe.fetchCount()
+        XCTAssertEqual(calls, 2)
+        XCTAssertEqual(store.status, .ready)
+    }
+
+    #if CODERIM_RUST_ACCOUNTING
+    func testExternalSelectionUpdatesMenuAndProfileInEitherOrder() async throws {
+        let fixture = try DefaultsFixture(enabled: true)
+        defer { fixture.remove() }
+        let defaults = fixture.defaults
+        let accounts = CodexAccountStore(ownedSelection: defaults, vault: ProfileAccounts())
+        defaults.set(CodeRimAccountSelection.marker(for: "a"), forKey: CodeRimAccountSelection.key)
+        accounts.load()
+        XCTAssertEqual(accounts.currentID, "a")
+        let counter = StoreInvocationCounter()
+        let store = ProfileUsageStore(defaults: defaults) { now, _, _ in
+            await counter.increment()
+            return ProfileUsageSnapshot(today: 1, week: 2, month: 3, lifetime: 4, statsAsOf: now, generatedAt: now)
+        }
+        let limits = AccountLimitStore(provider: ProfileAccounts(), defaults: defaults, pollingInterval: nil)
+        CodeRimApp.configureAccountRefresh(accounts: accounts, profileStore: store, accountLimitStore: limits)
+        store.startAutomaticRefresh()
+        defaults.set(CodeRimAccountSelection.marker(for: "b"), forKey: CodeRimAccountSelection.key)
+        store.synchronizeAccountSelection()
+        XCTAssertEqual(accounts.currentID, "b")
+        try await waitUntil { store.status == .ready }
+        accounts.refreshCurrentPlanType()
+        XCTAssertEqual(store.status, .ready)
+
+        defaults.set(CodeRimAccountSelection.marker(for: "a"), forKey: CodeRimAccountSelection.key)
+        accounts.refreshCurrentPlanType()
+        try await waitUntil { store.status == .ready }
+        store.synchronizeAccountSelection()
+        XCTAssertEqual(store.status, .ready)
+        let calls = await counter.value()
+        XCTAssertEqual(calls, 2)
+
+        store.setEnabled(false)
+        defaults.set(CodeRimAccountSelection.marker(for: "b"), forKey: CodeRimAccountSelection.key)
+        store.enableAndRefresh()
+        XCTAssertEqual(accounts.currentID, "b")
+        try await waitUntil { store.status == .ready }
+        accounts.refreshCurrentPlanType()
+        XCTAssertEqual(store.status, .ready)
+        let afterReenable = await counter.value()
+        XCTAssertEqual(afterReenable, 3)
+    }
+
+    func testEnablingHistoryWaitsForThePendingAccountLimits() async throws {
+        let fixture = try DefaultsFixture(enabled: false)
+        defer { fixture.remove() }
+        let defaults = fixture.defaults
+        let accounts = CodexAccountStore(ownedSelection: defaults, vault: ProfileAccounts())
+        defaults.set(CodeRimAccountSelection.marker(for: "a"), forKey: CodeRimAccountSelection.key)
+        accounts.load()
+        let counter = StoreInvocationCounter()
+        let store = ProfileUsageStore(defaults: defaults) { now, _, _ in
+            await counter.increment()
+            return ProfileUsageSnapshot(today: 1, week: 2, month: 3, lifetime: 4, statsAsOf: now, generatedAt: now)
+        }
+        let pending = SuspendedLimits()
+        let limits = AccountLimitStore(provider: pending, defaults: defaults, pollingInterval: nil)
+        CodeRimApp.configureAccountRefresh(accounts: accounts, profileStore: store, accountLimitStore: limits)
+        store.startAutomaticRefresh()
+        defaults.set(CodeRimAccountSelection.marker(for: "b"), forKey: CodeRimAccountSelection.key)
+        accounts.refreshCurrentPlanType()
+        try await waitUntil { await pending.isWaiting }
+        store.enableAndRefresh()
+        await store.refresh()
+        let before = await counter.value()
+        XCTAssertEqual(before, 0)
+        await pending.finish()
+        try await waitUntil { store.status == .ready }
+        let after = await counter.value()
+        XCTAssertEqual(after, 1)
+    }
+    #endif
+
     private func isoDate(_ value: String) throws -> Date {
         try Date.ISO8601FormatStyle().parse(value)
     }
@@ -376,6 +544,35 @@ final class ProfileUsageStoreTests: XCTestCase {
         XCTFail("Timed out waiting for asynchronous profile state")
     }
 }
+
+#if CODERIM_RUST_ACCOUNTING
+private actor SuspendedLimits: AccountLimitProviding {
+    private var continuation: CheckedContinuation<Void, Never>?
+    var isWaiting: Bool { continuation != nil }
+
+    func readLimits() async throws -> AccountLimitsSnapshot {
+        await withCheckedContinuation { continuation = $0 }
+        throw AccountLimitError.timedOut
+    }
+
+    func finish() {
+        continuation?.resume()
+        continuation = nil
+    }
+}
+
+private struct ProfileAccounts: AccountVault, AccountLimitProviding {
+    func load() throws -> [SavedCodexAccount] {
+        try ["a", "b"].map { id in
+            let row = ["id": id, "workspaceID": id, "email": id + "@example.test", "loginData": ""]
+            return try JSONDecoder().decode(SavedCodexAccount.self, from: JSONSerialization.data(withJSONObject: row))
+        }
+    }
+
+    func save(_ accounts: [SavedCodexAccount]) throws { XCTFail("Unexpected write") }
+    func readLimits() async throws -> AccountLimitsSnapshot { throw AccountLimitError.timedOut }
+}
+#endif
 
 private struct DefaultsFixture {
     let name: String
