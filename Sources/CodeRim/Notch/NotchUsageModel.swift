@@ -219,15 +219,25 @@ struct ProviderSnapshot: Identifiable, Equatable {
     /// store. Keeps per-account state — such as which alerts were already sent — apart.
     var accountIdentity: String?
 
+    /// Match the label’s trimming rules without formatting a string during layout.
+    var hasAccountPlan: Bool {
+        guard let accountPlan else { return false }
+        let whitespace = CharacterSet.whitespacesAndNewlines
+        return accountPlan.unicodeScalars.contains { !whitespace.contains($0) }
+    }
+
     var accountPlanLabel: String? {
         guard let plan = accountPlan?.trimmingCharacters(in: .whitespacesAndNewlines), !plan.isEmpty else { return nil }
         return plan == plan.lowercased() ? plan.replacingOccurrences(of: "_", with: " ").capitalized : plan
     }
 
     var namedWindowGroupCount: Int {
-        windows.enumerated().filter { index, window in
-            window.group != nil && (index == 0 || windows[index - 1].group != window.group)
-        }.count
+        var count = 0
+        for index in windows.indices {
+            guard let group = windows[index].group else { continue }
+            if index == 0 || windows[index - 1].group != group { count += 1 }
+        }
+        return count
     }
 
     /// Use the provider’s declared primary window, not whichever is most constrained. If absent, show
@@ -255,7 +265,11 @@ struct ProviderSnapshot: Identifiable, Equatable {
     /// How many windows are count-only (no fraction, no bar) — they render as
     /// single-line rows and take less vertical space than full bar rows.
     var compactRowCount: Int {
-        windows.filter { $0.usedFraction == nil && $0.used != nil }.count
+        var count = 0
+        for window in windows where window.usedFraction == nil && window.used != nil {
+            count += 1
+        }
+        return count
     }
 
     /// A ring can only be drawn when the provider said what the limit was.

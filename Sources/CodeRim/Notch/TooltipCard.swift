@@ -362,12 +362,13 @@ private struct ProviderTooltip: View {
                     .foregroundStyle(NotchPalette.textPrimary)
             }
 
-            if snapshot.accountPlanLabel != nil || onSwitchAccount != nil {
+            let planLabel = snapshot.accountPlanLabel
+            if planLabel != nil || onSwitchAccount != nil {
                 HStack(spacing: 8) {
-                    Text(snapshot.accountPlanLabel ?? "Account")
+                    Text(planLabel ?? "Account")
                         .foregroundStyle(NotchPalette.textSecondary)
                         .lineLimit(1)
-                        .help(snapshot.accountPlanLabel ?? "Account")
+                        .help(planLabel ?? "Account")
                     Spacer(minLength: 0)
                     if let onSwitchAccount {
                         Button(action: onSwitchAccount) {

@@ -14,6 +14,7 @@ struct ProviderSnapshot {
     var statusMessage: String?
     var showsLocalTokens = false
     var accountPlanLabel: String?
+    var hasAccountPlan: Bool { accountPlanLabel != nil }
     var compactRowCount = 0
 }
 

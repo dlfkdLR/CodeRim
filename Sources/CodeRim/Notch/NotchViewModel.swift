@@ -415,7 +415,7 @@ final class NotchViewModel: ObservableObject {
         return NotchLayout.sessionsFitting(cardBudget: cardBudget(cellCount: cellCount),
                                            windowCount: NotchLayout.maxWindowCount,
                                            hasTodaysTokens: hasTodaysTokens,
-                                           hasAccountRow: onSwitchAccount != nil || snapshots.contains { $0.accountPlanLabel != nil })
+                                           hasAccountRow: onSwitchAccount != nil || snapshots.contains { $0.hasAccountPlan })
     }
 
     func sessionPresentation(for snapshot: ProviderSnapshot, cellCount: Int) -> SessionPresentation {

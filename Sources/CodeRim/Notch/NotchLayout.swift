@@ -416,7 +416,7 @@ enum NotchLayout {
             sessionCount: sessionCount, sessionCap: sessionCap,
             statusMessage: snapshot.statusMessage, blockMessage: snapshot.block?.summary(now: now),
             hasTodaysTokens: snapshot.showsLocalTokens,
-            hasAccountRow: snapshot.accountPlanLabel != nil || showsAccountAction,
+            hasAccountRow: showsAccountAction || snapshot.hasAccountPlan,
             compactRowCount: snapshot.compactRowCount)
     }
 
