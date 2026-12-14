@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json;
 using CodeRim.Core.Domain;
 
@@ -116,7 +117,26 @@ public static partial class MobileSnapshotBuilder
         return new(1, now.ToUnixTimeMilliseconds() / 1000d, providers, activity);
     }
     private static double? Seconds(DateTimeOffset? value) => value?.ToUnixTimeMilliseconds() / 1000d;
-    private static string Short(string value, int maximum) => string.Concat(value.EnumerateRunes().Take(maximum).Select(r => r.ToString()));
+    // Limits count Unicode scalars, including one replacement per unpaired surrogate.
+    private static string Short(string value, int maximum)
+    {
+        int end = 0;
+        bool repair = false;
+        for (int count = 0; count < maximum && end < value.Length; count++)
+        {
+            if (Rune.TryGetRuneAt(value, end, out var rune)) end += rune.Utf16SequenceLength;
+            else { end++; repair = true; }
+        }
+        if (!repair) return end == value.Length ? value : value[..end];
+
+        // U+FFFD occupies the same single UTF-16 code unit as the invalid input.
+        return string.Create(end, value, static (buffer, text) =>
+        {
+            int offset = 0;
+            var runes = text.AsSpan(0, buffer.Length).EnumerateRunes();
+            while (runes.MoveNext()) offset += runes.Current.EncodeToUtf16(buffer[offset..]);
+        });
+    }
     private static string State(ReadingState state) => state switch {
         ReadingState.Ready => "ready", ReadingState.Stale => "stale", ReadingState.Loading => "loading",
         ReadingState.NeedsAuth => "needsAuth", ReadingState.Unsupported => "unsupported",

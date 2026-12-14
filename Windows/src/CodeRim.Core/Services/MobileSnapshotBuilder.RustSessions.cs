@@ -1,6 +1,5 @@
 #if CODERIM_RUST_ACCOUNTING
 using System.Buffers;
-using System.Text;
 using System.Runtime.InteropServices;
 
 namespace CodeRim.Core.Services;
@@ -47,7 +46,7 @@ public static partial class MobileSnapshotBuilder
                 var session = source[positions[index]];
                 var key = keys[index];
                 string phase = key.Rank switch { 0 => "waiting", 1 => "working", 2 => "idle", _ => "unavailable" };
-                result[i] = new(session.Provider, phase, shareTitles ? SessionTitle(session.Name) : "",
+                result[i] = new(session.Provider, phase, shareTitles ? Short(session.Name, 60) : "",
                     double.IsNegativeInfinity(key.Since) ? null : key.Since);
             }
             return result;
@@ -57,18 +56,6 @@ public static partial class MobileSnapshotBuilder
             if (rentedKeys is not null) ArrayPool<RustMobileSessionOrder.Key>.Shared.Return(rentedKeys);
             if (rentedPositions is not null) ArrayPool<int>.Shared.Return(rentedPositions);
         }
-    }
-
-    // Keep .NET's Unicode scalar and replacement-character behavior and publish at most 60.
-    private static string SessionTitle(string value)
-    {
-        int end = 0;
-        for (int runes = 0; runes < 60 && end < value.Length; runes++)
-        {
-            if (Rune.DecodeFromUtf16(value.AsSpan(end), out _, out int chars) != OperationStatus.Done) return Short(value, 60);
-            end += chars;
-        }
-        return end == value.Length ? value : value[..end];
     }
 }
 #endif
