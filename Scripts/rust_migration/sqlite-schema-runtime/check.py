@@ -11,6 +11,7 @@ import statistics
 import subprocess
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from pathlib import Path
 from types import SimpleNamespace
@@ -122,8 +123,12 @@ def check():
                         "-I", legacy.ROOT / "Rust/bridge/include", HERE / "abi.c", args.archive,
                         "-lsqlite3", "-framework", "Foundation", "-framework", "CoreGraphics", "-framework", "Security", "-o", abi], check=True)
         subprocess.run([abi], check=True)
-        bins = {kind: legacy.compile_app(work, kind, args, HERE / "main.swift")
-                for kind in ("release", "swift", "rust")}
+        # Each compiler owns a separate directory. Join both workers before
+        # creating the comparison databases or racing the openers.
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            builds = {kind: pool.submit(legacy.compile_app, work, kind, args, HERE / "main.swift")
+                      for kind in ("release", "swift", "rust")}
+            bins = {kind: task.result() for kind, task in builds.items()}
         seeds = [work / f"v{version}.db" for version in range(19)]
         with closing(sqlite3.connect(seeds[0])) as db:
             db.execute("PRAGMA journal_mode = WAL")
