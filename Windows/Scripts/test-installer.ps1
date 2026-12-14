@@ -15,8 +15,40 @@ $sentinel=Join-Path $data 'account-settings-history-sentinel';[IO.File]::WriteAl
 $msi=Join-Path $env:WINDIR 'System32\msiexec.exe'
 $logIndex=0
 $lifecycleComplete=$false
+function Save-InstallerFixtures {
+    # Only network reads overlap. Keep all file hashes at the point of use,
+    # before extraction or installation, even when the files arrive early.
+    $files = @(
+        @{Name='2.1.8 ZIP'; Path=$oldZip; Uri="https://github.com/dlfkdLR/CodeRim/releases/download/v2.1.8/CodeRim-Windows-2.1.8-$Architecture.zip"}
+        @{Name='2.1.11 MSI'; Path=$publicMsi; Uri="https://github.com/dlfkdLR/CodeRim/releases/download/v2.1.11/CodeRim-Windows-2.1.11-$Architecture-Setup.msi"}
+    )
+    if ($VerifyLatestPublicUpgrade) {
+        $files += @{Name="$stableVersion MSI"; Path=$stableMsi; Uri="https://github.com/dlfkdLR/CodeRim/releases/download/v$stableVersion/CodeRim-Windows-$stableVersion-$Architecture-Setup.msi"}
+    }
+    $download = {
+        $file = $_
+        $limits = @{TimeoutSec=180}
+        if ((Get-Command Invoke-WebRequest).Parameters.ContainsKey('OperationTimeoutSeconds')) {
+            $limits.OperationTimeoutSeconds = 180
+        }
+        Write-Host "Fetching $($file.Name)"
+        Invoke-WebRequest -Uri $file.Uri -OutFile $file.Path @limits -ErrorAction Stop
+        Write-Host "Fetched $($file.Name)"
+        $file.Name
+    }
+    if ($PSVersionTable.PSVersion.Major -ge 7) {
+        $completed = @($files | ForEach-Object -Parallel $download -ThrottleLimit 3)
+    } else {
+        $completed = @($files | ForEach-Object -Process $download)
+    }
+    # A failed parallel worker can leave the other workers running.
+    foreach ($file in $files) {
+        if ($completed -cnotcontains $file.Name) { throw "Failed to fetch $($file.Name)" }
+    }
+}
 function Invoke-Msi([string[]]$Arguments,[bool]$Success=$true) {
     $script:logIndex++
+    Write-Host "MSI invocation $script:logIndex started"
     $log=Join-Path $repo "Artifacts/windows-msi-$Architecture-$script:logIndex.log"
     # A refusal must be supported by the log written by this invocation.
     if (Test-Path -LiteralPath $log) { Remove-Item -LiteralPath $log -ErrorAction Stop }
@@ -24,6 +56,7 @@ function Invoke-Msi([string[]]$Arguments,[bool]$Success=$true) {
     if (-not $process.WaitForExit(180000)) { throw 'MSI is still running; no rollback or app restart is assumed.' }
     if ($Success -and $process.ExitCode -ne 0) { throw "MSI failed with $($process.ExitCode). See $log" }
     if (-not $Success -and $process.ExitCode -eq 0) { throw 'MSI did not reject the failure fixture.' }
+    Write-Host "MSI invocation $script:logIndex exited with $($process.ExitCode)"
     return $process.ExitCode
 }
 function Assert-RustFiles([bool]$Present) {
@@ -109,7 +142,10 @@ try {
     }
     [IO.File]::Delete($legacyMarker);$results.Add('signed-legacy-installation-rejected-before-write')
     $oldZip=Join-Path $qa 'previous.zip'
-    Invoke-WebRequest "https://github.com/dlfkdLR/CodeRim/releases/download/v2.1.8/CodeRim-Windows-2.1.8-$Architecture.zip" -OutFile $oldZip
+    $publicMsi=Join-Path $qa 'public-2.1.11.msi'
+    $stableVersion = '2.1.41'
+    $stableMsi = Join-Path $qa "published-$stableVersion.msi"
+    Save-InstallerFixtures
     $expected=if($Architecture -eq 'x64'){'e6003944eff3be3421d92682732157f4f895d2919be46838e3fe3309deb37371'}else{'614e6e76cf96a1a3e70dc77ba30287c4fecc4d9639a58bc91c5755508974d6a4'}
     if((Get-FileHash $oldZip -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected){throw 'Previous release hash mismatch'}
     $old=Join-Path $qa 'previous';Expand-Archive $oldZip $old
@@ -214,8 +250,6 @@ try {
     # Reproduce the two-path state observed on the user's PC with the exact public MSI.
     [Environment]::SetEnvironmentVariable('Path',($originalPath.TrimEnd(';')+';'+(Join-Path $app 'bin')),'User')
     if ([version]$version -le [version]'2.1.11') { throw 'Public MSI upgrade requires a version newer than 2.1.11.' }
-    $publicMsi=Join-Path $qa 'public-2.1.11.msi'
-    Invoke-WebRequest "https://github.com/dlfkdLR/CodeRim/releases/download/v2.1.11/CodeRim-Windows-2.1.11-$Architecture-Setup.msi" -OutFile $publicMsi
     $publicHash=if($Architecture -eq 'x64'){'493165b349879fe4ff7d74ea35e2b6932e8e5d447785f79d52647ed834d746fb'}else{'79798bad8089765fcc3bee66f8e78bd7486ac5d35b09ff287a856d9e1a161343'}
     if((Get-FileHash $publicMsi -Algorithm SHA256).Hash.ToLowerInvariant() -cne $publicHash){throw 'Public 2.1.11 MSI hash mismatch.'}
     [void](Invoke-Msi @('/i',('"'+$publicMsi+'"'),'LAUNCHAPP=0'))

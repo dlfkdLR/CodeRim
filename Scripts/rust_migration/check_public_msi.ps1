@@ -1,6 +1,5 @@
 # Called by the disposable Windows installer suite after its last uninstall.
 function Test-PublicMsiTransition {
-    $stableVersion = '2.1.41'
     # Only MSI registration advances. The payload is the unmodified candidate publish directory.
     $fixtureVersion = '2.1.42'
     $hashes = @{
@@ -16,9 +15,7 @@ function Test-PublicMsiTransition {
         return [ordered]@{files=$all.Count; bytes=($all | Measure-Object Length -Sum).Sum; publicCliBytes=(Get-Item (Join-Path $app 'CodeRimCLI.exe')).Length}
     }
     try {
-        $stableMsi = Join-Path $qa 'published-2.1.41.msi'
-        $url = "https://github.com/dlfkdLR/CodeRim/releases/download/v$stableVersion/CodeRim-Windows-$stableVersion-$Architecture-Setup.msi"
-        Invoke-WebRequest $url -OutFile $stableMsi
+        # test-installer.ps1 fetched this fixed release alongside the earlier fixtures.
         if ((Get-FileHash $stableMsi).Hash.ToLowerInvariant() -cne $hashes[$Architecture]) { throw 'Published 2.1.41 MSI hash mismatch.' }
         $upgrade = Join-Path $qa 'migration-upgrade.msi'
         $failure = Join-Path $qa 'migration-rollback.msi'
