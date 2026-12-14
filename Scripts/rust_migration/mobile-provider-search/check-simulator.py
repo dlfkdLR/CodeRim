@@ -217,6 +217,34 @@ def measure_builds(args, out, order, revisions, cleanup, cache_ready_output=None
     failed_visits = []
     passed_references = {}
     dashboard_build = out / "dashboard-candidate-build"
+    suite = ["-parallel-testing-enabled", "NO", "-only-testing:CodeRimMobileUITests/ProviderSearchMeasurement"]
+    test_destination = "platform=iOS Simulator,id=" + args.device
+    if args.optimized:
+        test_destination += ",arch=arm64"
+
+    def project_options(build):
+        options = ["-project", "iOS/CodeRimMobile.xcodeproj", "-scheme", "CodeRimMobile",
+                   "-derivedDataPath", build]
+        if args.optimized:
+            # DEBUG supplies the existing synthetic relay; the optimized target and
+            # the application code under measurement otherwise use Release settings.
+            options.extend(["-configuration", "Release", "SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) DEBUG",
+                            "ENABLE_TESTABILITY=YES", "ARCHS=arm64", "ONLY_ACTIVE_ARCH=YES",
+                            # Earlier projects copy signed XCTest support and the signed extension.
+                            "COPY_PHASE_STRIP=NO"])
+        return options
+
+    def compile_tests(name, destination, options):
+        # build-for-testing writes the .xctestrun used on cold and restored reference visits.
+        compile_dir = out / "compile"
+        compile_dir.mkdir(exist_ok=True)
+        with (out / (name + "-build.log")).open("w") as log:
+            # The optimized build already specifies arm64 and can compile while the device boots.
+            subprocess.run(["xcodebuild", "build-for-testing", *options,
+                            "-destination", "generic/platform=iOS Simulator", *suite, "-resultBundlePath",
+                            compile_dir / (name + ".xcresult")], cwd=destination, stdout=log,
+                           stderr=subprocess.STDOUT, check=True)
+
     for index, label in enumerate(order, 1):
         if label == "candidate" and args.optimized:
             dashboard_build.unlink(missing_ok=True)
@@ -235,35 +263,23 @@ def measure_builds(args, out, order, revisions, cleanup, cache_ready_output=None
             # Keep the two manifests separate. Build v2.1.41 only after the original four runs.
             suffix = "published" if label == "published" else "reference"
             build = out.with_name(f"{out.name}-{suffix}-build")
-        test_destination = "platform=iOS Simulator,id=" + args.device
-        suite = ["-parallel-testing-enabled", "NO", "-only-testing:CodeRimMobileUITests/ProviderSearchMeasurement"]
-        options = ["-project", "iOS/CodeRimMobile.xcodeproj", "-scheme", "CodeRimMobile",
-                   "-derivedDataPath", build]
-        if args.optimized:
-            test_destination += ",arch=arm64"
-            # DEBUG supplies the existing synthetic relay; the optimized target and
-            # the application code under measurement otherwise use Release settings.
-            options.extend(["-configuration", "Release", "SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) DEBUG",
-                            "ENABLE_TESTABILITY=YES", "ARCHS=arm64", "ONLY_ACTIVE_ARCH=YES",
-                            # Earlier projects copy signed XCTest support and the signed extension.
-                            "COPY_PHASE_STRIP=NO"])
+        options = project_options(build)
         booting = index == 1 and args.wait_for_boot
         if pinned_reference:
             build_first = not args.restored_reference_products and label not in completed_builds
         else:
             build_first = booting
         if build_first:
-            # build-for-testing writes the .xctestrun used on cold and restored reference visits.
-            compile_dir = out / "compile"
-            compile_dir.mkdir(exist_ok=True)
-            name = "first" if index == 1 else suffix
-            with (out / (name + "-build.log")).open("w") as log:
-                # The optimized build already specifies arm64 and can compile while the device boots.
-                subprocess.run(["xcodebuild", "build-for-testing", *options,
-                                "-destination", "generic/platform=iOS Simulator", *suite, "-resultBundlePath",
-                                compile_dir / (name + ".xcresult")], cwd=destination, stdout=log,
-                               stderr=subprocess.STDOUT, check=True)
+            compile_tests("first" if index == 1 else suffix, destination, options)
             action = "test-without-building"
+        elif booting and pinned_reference and label == "previous" and "candidate" in order:
+            # A restored control needs no compilation. Use the same generic arm64
+            # build as candidate-first runs while the Simulator is still starting.
+            candidate = out / "candidate"
+            if not candidate.exists():
+                stage(revisions["candidate"], candidate)
+            compile_tests("candidate", candidate, project_options(out / "candidate-build"))
+            completed_builds.add("candidate")
         if booting:
             subprocess.run(["xcrun", "simctl", "bootstatus", args.device, "-b"], check=True)
             cleanup.enter_context(fixed_clock(args.device))

@@ -119,6 +119,53 @@ class ProviderSearchResultsTests(unittest.TestCase):
                                  ["test", "test", "test-without-building", "test-without-building", "test"])
                 self.assertEqual((root / "dashboard-candidate-build").read_text(), "revision phone\n")
 
+    def test_restored_control_compiles_candidate_during_boot_without_reordering_visits(self):
+        args = SimpleNamespace(optimized=True, reuse_reference_build=True, reuse_published_build=True,
+                               restored_reference_products=True, wait_for_boot=True, device="phone")
+        order = ["previous", "candidate", "candidate", "previous", "published"]
+        revisions = {"candidate": "commit", "previous": DRIVER_FUNCTIONS["BRIDGE_CONTROL"],
+                     "published": DRIVER_FUNCTIONS["PUBLISHED"]}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "search"
+            root.mkdir()
+            for suffix in ("reference", "published"):
+                products = root.with_name(f"search-{suffix}-build") / "Build/Products"
+                products.mkdir(parents=True)
+                (products / "phone.xctestrun").touch()
+            events = []
+            handoff = root / "dashboard-candidate-build"
+
+            def run(command, **kwargs):
+                if command[0] == "xcodebuild":
+                    if command[1] == "build-for-testing":
+                        self.assertTrue(kwargs["check"])
+                        self.assertEqual(kwargs["cwd"], root / "candidate")
+                        self.assertEqual(command[command.index("-derivedDataPath") + 1], root / "candidate-build")
+                        self.assertIn("generic/platform=iOS Simulator", command)
+                        events.append("build")
+                    else:
+                        self.assertEqual(command[1], "test-without-building")
+                        self.assertIn("platform=iOS Simulator,id=phone,arch=arm64", command)
+                        if kwargs["cwd"] == root / "candidate":
+                            self.assertFalse(handoff.exists())
+                        events.append(command[-1].stem)
+                elif command[2] == "bootstatus":
+                    events.append("boot")
+                return subprocess.CompletedProcess(command, 0)
+
+            verify, record = Mock(), Mock()
+            with patch("subprocess.run", side_effect=run), patch.dict(MEASURE_BUILDS.__globals__, {
+                "record_results": record, "check_cached_products": verify,
+                "stage": lambda revision, destination: destination.mkdir(),
+            }), ExitStack() as clock:
+                MEASURE_BUILDS(args, root, order, revisions, clock)
+            visits = [f"{i}-{name}" for i, name in enumerate(order, 1)]
+            self.assertEqual(events, ["build", "boot", *visits])
+            self.assertEqual([call.args[2] for call in record.call_args_list], visits)
+            self.assertEqual([call.args[1:] for call in verify.call_args_list],
+                             [(revisions[k], False) for k in ("previous", "previous", "published")])
+            self.assertEqual(handoff.read_text(), "commit phone\n")
+
     def test_failed_candidate_never_marks_the_dashboard_build_ready(self):
         args = SimpleNamespace(optimized=True, reuse_published_build=False, reuse_reference_build=False,
                                wait_for_boot=False, device="phone")
