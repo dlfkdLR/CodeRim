@@ -1,5 +1,6 @@
 """Time clean-process notification icon creation, first visible popup and isolated Rust decisions."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import itertools
 import json
@@ -28,15 +29,20 @@ env = dict(os.environ, DOTNET_CLI_TELEMETRY_OPTOUT="1")
 try:
     with tempfile.TemporaryDirectory(prefix="coderim-tray-startup-") as temporary:
         work = Path(temporary)
-        hosts = {}
-        for side, source in sources.items():
+        def build(side, source):
             artifacts = work / side
             cmd = ["dotnet", "build", HERE / "TrayProbe.csproj", "-c", "Release", "-m:1", "-p:NuGetAudit=false",
                    "-p:CodeRimSource=" + str(source), "--artifacts-path", artifacts]
             if side in libs:
                 cmd.extend(["-p:CodeRimRustAccounting=true", "-p:CodeRimRustAccountingLibrary=" + str(libs[side])])
             subprocess.run(cmd, env=env, check=True)
-            hosts[side] = next((artifacts / "bin/TrayProbe").rglob("TrayProbe.dll"))
+            return next((artifacts / "bin/TrayProbe").rglob("TrayProbe.dll"))
+
+        # The builds use separate artifact roots. Join in source order before timing any UI.
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            jobs = {side: pool.submit(build, side, source) for side, source in sources.items()}
+            hosts = {side: job.result() for side, job in jobs.items()}
+
         # Each side runs twice in each position. All timings use an untouched process.
         for trial, order in enumerate(itertools.permutations(hosts)):
             for history in ((False, True) if trial % 2 == 0 else (True, False)):
