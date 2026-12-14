@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Compare the session watcher's path filtering and delivery through native FSEvents."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 import hashlib
 import json
@@ -24,7 +25,7 @@ def build(folder, arch, archive):
                        subprocess.check_output(["git", "show", PUBLIC + ":" + str(WATCHER)], cwd=ROOT))
     options = ["-D", "CODERIM_RUST_ACCOUNTING", "-I", ROOT / "Rust/bridge/include", archive] if archive else []
     binary = folder / "watcher"
-    subprocess.run(["swiftc", "-target", arch + "-apple-macosx14.0", "-swift-version", "6", "-O",
+    subprocess.run(["swiftc", "-target", arch + "-apple-macosx14.0", "-swift-version", "6", "-O", "-whole-module-optimization",
                     "-warnings-as-errors", source, HERE / "main.swift", *options, "-o", binary], check=True)
     return binary
 
@@ -143,8 +144,10 @@ def main():
             (root / name).write_text("{}\n")
         for name, target in [("alias", "sessions"), ("foreign", "sibling"), ("chain", "foreign"), ("dangling", "nobody")]:
             (root / name).symlink_to(root / target, target_is_directory=True)
-        binaries = [build(Path(build_dir) / label, args.arch, archive)
-                    for label, archive in [("public", None), ("rust", args.archive)]]
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            builds = [pool.submit(build, Path(build_dir) / label, args.arch, archive)
+                      for label, archive in (("public", None), ("rust", args.archive))]
+            binaries = [job.result() for job in builds]
         hosts = [Host(stack, binary, "check") for binary in binaries]
         result = compare_paths(root, hosts)
         result["live"] = live(root, binaries)

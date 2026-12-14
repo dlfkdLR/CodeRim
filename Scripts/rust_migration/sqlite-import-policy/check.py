@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Compare real collector import policies in isolated, concurrently updated SQLite databases."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 import hashlib
 import importlib.util
@@ -134,9 +135,12 @@ def main():
     comparisons = 0
     with tempfile.TemporaryDirectory() as name, ExitStack() as stack:
         root = Path(name)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            jobs = {label: pool.submit(contract.build, root / label, args.arch, archive=archive, driver=HERE / "main.swift")
+                    for label, archive in (("public", None), ("rust", args.archive))}
+            binaries = {label: job.result() for label, job in jobs.items()}
         hosts = []
-        for label, archive in [("public", None), ("rust", args.archive)]:
-            binary = contract.build(root / label, args.arch, archive=archive, driver=HERE / "main.swift")
+        for label, binary in binaries.items():
             host = Host(binary, root / (label + ".sqlite"))
             stack.callback(host.close)
             hosts.append(host)

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Compare release and candidate UsageStore scheduling against isolated native defaults."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import gzip
 import hashlib
 import json
@@ -68,8 +69,7 @@ def main():
     fixture = (HERE / "fixture.swift").read_text()
     with tempfile.TemporaryDirectory(prefix="coderim-usage-refresh-") as temporary:
         tmp = Path(temporary)
-        executables = {}
-        for name, source in [("release", original), ("swift", current), ("rust", current)]:
+        def build(name, source):
             extracted = fixture.replace("/* STORE */", governed_store(source, name == "release"))
             enum_source = source[source.index("enum RefreshMode:"):]
             program = tmp / (name + ".swift")
@@ -78,9 +78,16 @@ def main():
             flags = ["-D","CODERIM_RUST_ACCOUNTING","-I",ROOT/"Rust/bridge/include",
                      args.archive.resolve(),"-framework","CoreGraphics","-lsqlite3"] if name == "rust" else []
             exe = tmp / name
-            subprocess.run(["swiftc","-O","-swift-version","6","-parse-as-library","-target",
+            subprocess.run(["swiftc","-O","-whole-module-optimization","-swift-version","6","-parse-as-library","-target",
                             args.arch + "-apple-macosx14.0",program,*files,*flags,"-o",exe],check=True)
-            executables[name] = exe
+            return exe
+
+        # Join compilation before any scheduler traces or timing samples run.
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            jobs = {name: pool.submit(build, name, source)
+                    for name, source in (("release", original), ("swift", current), ("rust", current))}
+            executables = {name: job.result() for name, job in jobs.items()}
+
         def run(name, *options):
             return subprocess.check_output(["sandbox-exec","-p","(version 1)(allow default)(deny network*)",
                                             executables[name],*options])
