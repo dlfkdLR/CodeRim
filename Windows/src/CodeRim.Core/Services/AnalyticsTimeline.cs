@@ -44,7 +44,8 @@ public static class AnalyticsTimeline
             break;
         }
         UsageAnalytics.MissingCostExports missing = default;
-        var excludedModels = UsageAnalytics.Estimate(events, ref missing).ExcludedModels.ToHashSet(StringComparer.Ordinal);
+        var excluded = UsageAnalytics.Estimate(events, ref missing).ExcludedModels;
+        var excludedModels = excluded.Count == 0 ? null : excluded.ToHashSet(StringComparer.Ordinal);
         var output = new List<AnalyticsBucket>(); var index = 0;
         for (var cursor = start; cursor <= now;)
         {

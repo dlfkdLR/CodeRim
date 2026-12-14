@@ -64,7 +64,7 @@ public static class UsageAnalytics
     {
         decimal amount = 0;
         long excluded = 0;
-        var models = new HashSet<string>(StringComparer.Ordinal);
+        List<string>? models = null;
         var any = false;
         foreach (var group in events.GroupBy(item => item.Model, StringComparer.Ordinal))
         {
@@ -73,7 +73,7 @@ public static class UsageAnalytics
             {
                 if (RustModelCost.TrySummarize(group) is { } summary)
                 {
-                    any |= AddPricedModel(group.Key, summary, excludingModels, models, ref amount, ref excluded);
+                    any |= AddPricedModel(group.Key, summary, excludingModels, ref models, ref amount, ref excluded);
                     continue;
                 }
                 missing.Model = true;
@@ -89,7 +89,7 @@ public static class UsageAnalytics
                     item.PricingContext is not (null or PricingContext.Standard or PricingContext.HighContext)
                     || item.PricingContext is null && item.Usage.InputTokens > HighContextInputThreshold)))
             {
-                Exclude(group.Key, usage, models, ref excluded);
+                Exclude(group.Key, usage, ref models, ref excluded);
                 continue;
             }
             any = true;
@@ -104,10 +104,10 @@ public static class UsageAnalytics
                 amount += TierCost(tierUsage, price, tier.Key);
             }
         }
-        return new CostSummary(any || models.Count == 0 ? amount : null, excluded, models.Order(StringComparer.Ordinal).ToArray());
+        return FinishEstimate(any, amount, excluded, models);
     }
 
-    internal static CostSummary EstimateBucket(ReadOnlySpan<UsageEvent> rows, IReadOnlySet<string> excluding,
+    internal static CostSummary EstimateBucket(ReadOnlySpan<UsageEvent> rows, IReadOnlySet<string>? excluding,
         ref MissingCostExports missing, out TokenUsage usage)
     {
         if (rows.IsEmpty)
@@ -133,19 +133,19 @@ public static class UsageAnalytics
     {
         decimal amount = 0;
         long excluded = 0;
-        var models = new HashSet<string>(StringComparer.Ordinal);
+        List<string>? models = null;
         var any = false;
         for (int i = 0; i < table.Names.Count; i++)
-            any |= AddPricedModel(table.Names[i], table[i], excluding, models, ref amount, ref excluded);
-        return new CostSummary(any || models.Count == 0 ? amount : null, excluded, models.Order(StringComparer.Ordinal).ToArray());
+            any |= AddPricedModel(table.Names[i], table[i], excluding, ref models, ref amount, ref excluded);
+        return FinishEstimate(any, amount, excluded, models);
     }
 
     private static bool AddPricedModel(string name, RustModelCost.Summary summary, IReadOnlySet<string>? excludingModels,
-        HashSet<string> models, ref decimal amount, ref long excluded)
+        ref List<string>? models, ref decimal amount, ref long excluded)
     {
         var total = summary.Total.ToUsage();
         var coverage = AddModelCharge(name, summary, total, excludingModels, ref amount);
-        if (coverage == ModelCoverage.Excluded) Exclude(name, total, models, ref excluded);
+        if (coverage == ModelCoverage.Excluded) Exclude(name, total, ref models, ref excluded);
         return coverage == ModelCoverage.Priced;
     }
 
@@ -195,10 +195,19 @@ public static class UsageAnalytics
             && (price.CacheWriteInputMultiplier is null || usage.CacheWriteInputTokens is not null || usage.InputTokens <= 0);
     }
 
-    private static void Exclude(string name, TokenUsage usage, HashSet<string> models, ref long excluded)
+    private static void Exclude(string name, TokenUsage usage, ref List<string>? models, ref long excluded)
     {
         excluded = new TokenUsage(excluded, 0, 0).Add(new TokenUsage(Math.Max(0, usage.TotalTokens), 0, 0)).InputTokens;
-        models.Add(name);
+        (models ??= []).Add(name);
+    }
+
+    // Both GroupBy and the Rust table's index visit each ordinal model name once.
+    private static CostSummary FinishEstimate(bool any, decimal amount, long excluded, List<string>? models)
+    {
+        if (models is null) return new CostSummary(amount, excluded, []);
+        var names = models.ToArray();
+        Array.Sort(names, StringComparer.Ordinal);
+        return new CostSummary(any ? amount : null, excluded, names);
     }
 
     private static decimal TierCost(TokenUsage usage, ModelPrice price, bool high)
