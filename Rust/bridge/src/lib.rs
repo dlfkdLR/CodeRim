@@ -96,6 +96,8 @@ mod ollama_quota;
 mod opencode_activity;
 #[cfg(target_os = "macos")]
 mod pricing;
+#[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux", test))]
+mod profile_usage;
 #[cfg(target_os = "macos")]
 mod provider_order;
 #[cfg(any(target_os = "macos", test))]

@@ -1,5 +1,8 @@
 import CodeRimUsageCore
 import Foundation
+#if CODERIM_RUST_ACCOUNTING
+import CCodeRimAccounting
+#endif
 
 struct ChatGPTProfileClient: Sendable {
     static let endpoint = URL(string: "https://chatgpt.com/backend-api/wham/profiles/me")!
@@ -109,30 +112,10 @@ private enum ProfileResponseDecoder {
         calendar baseCalendar: Calendar,
         weekStart: WeekStart
     ) throws -> ProfileUsageSnapshot {
-        let response: ProfileResponseDTO
-        do {
-            response = try JSONDecoder().decode(ProfileResponseDTO.self, from: data)
-        } catch {
-            throw ProfileUsageError.invalidResponse
-        }
-
-        guard response.stats.lifetimeTokens >= 0 else {
-            throw ProfileUsageError.invalidResponse
-        }
-        guard let generatedAt = parseGeneratedAt(response.metadata.generatedAt),
-              let statsAsOfDay = ProfileDay(response.metadata.statsAsOf)
-        else {
-            throw ProfileUsageError.invalidResponse
-        }
-
         var calendar = Calendar(identifier: .gregorian)
         calendar.locale = baseCalendar.locale
         calendar.timeZone = baseCalendar.timeZone
         calendar.firstWeekday = weekStart.rawValue
-        guard let statsAsOf = statsAsOfDay.date(in: calendar) else {
-            throw ProfileUsageError.invalidResponse
-        }
-
         let currentDay = calendar.startOfDay(for: now)
         let currentWeek = calendar.dateInterval(of: .weekOfYear, for: currentDay)
         let currentMonth = calendar.dateInterval(of: .month, for: currentDay)
@@ -140,22 +123,35 @@ private enum ProfileResponseDecoder {
             throw ProfileUsageError.invalidResponse
         }
 
+        let response: ProfileResponseDTO
+        do {
+            response = try JSONDecoder().decode(
+                ProfileResponseDTO.self, from: data, configuration: (calendar, currentWeek, currentMonth)
+            )
+        } catch {
+            throw ProfileUsageError.invalidResponse
+        }
+
+        #if CODERIM_RUST_ACCOUNTING
+        let totals = response.totals
+        let (today, week, month) = (totals.today, totals.week, totals.month)
+        #else
         var seenDays = Set<ProfileDay>()
         var today: Int64 = 0
         var week: Int64 = 0
         var month: Int64 = 0
 
-        for bucket in response.stats.dailyUsageBuckets {
+        for bucket in response.dailyUsageBuckets {
             guard bucket.tokens >= 0,
                   let day = ProfileDay(bucket.startDate),
-                  day <= statsAsOfDay,
+                  day <= response.statsAsOfDay,
                   seenDays.insert(day).inserted,
                   let date = day.date(in: calendar)
             else {
                 throw ProfileUsageError.invalidResponse
             }
 
-            if day == statsAsOfDay {
+            if day == response.statsAsOfDay {
                 today = bucket.tokens
             }
             if date >= currentWeek.start, date < currentWeek.end {
@@ -165,30 +161,25 @@ private enum ProfileResponseDecoder {
                 month = try checkedAdd(month, bucket.tokens)
             }
         }
+        #endif
 
         return ProfileUsageSnapshot(
             today: today,
             week: week,
             month: month,
-            lifetime: response.stats.lifetimeTokens,
-            statsAsOf: statsAsOf,
-            generatedAt: generatedAt
+            lifetime: response.lifetimeTokens,
+            statsAsOf: response.statsAsOf,
+            generatedAt: response.generatedAt
         )
     }
 
+    #if !CODERIM_RUST_ACCOUNTING
     private static func checkedAdd(_ lhs: Int64, _ rhs: Int64) throws -> Int64 {
         let result = lhs.addingReportingOverflow(rhs)
         guard !result.overflow else { throw ProfileUsageError.invalidResponse }
         return result.partialValue
     }
-
-    private static func parseGeneratedAt(_ value: String) -> Date? {
-        guard value == value.trimmingCharacters(in: .whitespacesAndNewlines) else { return nil }
-        if let date = try? Date.ISO8601FormatStyle(includingFractionalSeconds: true).parse(value) {
-            return date
-        }
-        return try? Date.ISO8601FormatStyle().parse(value)
-    }
+    #endif
 }
 
 private struct ProfileDay: Hashable, Comparable, Sendable {
@@ -197,19 +188,22 @@ private struct ProfileDay: Hashable, Comparable, Sendable {
     let day: Int
 
     init?(_ value: String) {
-        let bytes = Array(value.utf8)
-        guard bytes.count == 10,
-              bytes[4] == 45,
-              bytes[7] == 45,
-              bytes.enumerated().allSatisfy({ index, byte in
-                  index == 4 || index == 7 || (48 ... 57).contains(byte)
-              })
-        else { return nil }
-
-        year = Int(value.prefix(4)) ?? 0
-        month = Int(value.dropFirst(5).prefix(2)) ?? 0
-        day = Int(value.suffix(2)) ?? 0
-
+        guard value.utf8.count == 10 else { return nil }
+        var number = 0
+        for (index, byte) in value.utf8.enumerated() {
+            if index == 4 || index == 7 {
+                guard byte == 45 else { return nil }
+            } else {
+                guard (48 ... 57).contains(byte) else { return nil }
+                number = number * 10 + Int(byte - 48)
+            }
+        }
+        year = number / 10_000
+        month = number / 100 % 100
+        day = number % 100
+        // Every use also round-trips the components through the local calendar.
+        // Preserve UTC validation around the historical Gregorian transition.
+        guard year < 1600 else { return }
         var validationCalendar = Calendar(identifier: .gregorian)
         validationCalendar.timeZone = TimeZone(secondsFromGMT: 0)!
         let components = DateComponents(year: year, month: month, day: day)
@@ -241,19 +235,101 @@ private struct ProfileDay: Hashable, Comparable, Sendable {
     }
 }
 
-private struct ProfileResponseDTO: Decodable {
-    let stats: ProfileStatsDTO
-    let metadata: ProfileMetadataDTO
-}
-
-private struct ProfileStatsDTO: Decodable {
+private struct ProfileResponseDTO: DecodableWithConfiguration {
+    let generatedAt: Date
+    let statsAsOf: Date
     let lifetimeTokens: Int64
+    #if CODERIM_RUST_ACCOUNTING
+    let totals: cr_profile_totals
+    #else
+    let statsAsOfDay: ProfileDay
     let dailyUsageBuckets: [ProfileDailyBucketDTO]
+    #endif
 
-    private enum CodingKeys: String, CodingKey {
+    private enum Keys: String, CodingKey { case metadata, stats }
+    private enum StatsKeys: String, CodingKey {
         case lifetimeTokens = "lifetime_tokens"
         case dailyUsageBuckets = "daily_usage_buckets"
     }
+
+    typealias DecodingConfiguration = (calendar: Calendar, week: DateInterval, month: DateInterval)
+
+    init(from decoder: Decoder, configuration: DecodingConfiguration) throws {
+        let calendar = configuration.calendar
+        let root = try decoder.container(keyedBy: Keys.self)
+        let metadata = try root.decode(ProfileMetadataDTO.self, forKey: .metadata)
+        let stats = try root.nestedContainer(keyedBy: StatsKeys.self, forKey: .stats)
+        lifetimeTokens = try stats.decode(Int64.self, forKey: .lifetimeTokens)
+        guard lifetimeTokens >= 0,
+              let generatedAt = Self.parseGeneratedAt(metadata.generatedAt),
+              let day = ProfileDay(metadata.statsAsOf),
+              let asOf = day.date(in: calendar) else {
+            throw ProfileUsageError.invalidResponse
+        }
+        self.generatedAt = generatedAt
+        statsAsOf = asOf
+        #if CODERIM_RUST_ACCOUNTING
+        // Decode directly into the one mutable buffer lent to Rust. No array of
+        // date strings needs to remain alive alongside the normalized days.
+        var buckets = try stats.nestedUnkeyedContainer(forKey: .dailyUsageBuckets)
+        let bounds = try cr_profile_bounds(
+            as_of: Self.seconds(asOf),
+            week_start: Self.seconds(configuration.week.start),
+            week_end: Self.seconds(configuration.week.end),
+            month_start: Self.seconds(configuration.month.start),
+            month_end: Self.seconds(configuration.month.end)
+        )
+        var rows = [cr_profile_bucket]()
+        let count = buckets.count ?? 0
+        let checkpoint = count >= 1_024 ? count / 2 : 0
+        guard count <= 32_768 else { throw ProfileUsageError.invalidResponse }
+        rows.reserveCapacity(count)
+        while !buckets.isAtEnd {
+            let bucket = try buckets.decode(ProfileDailyBucketDTO.self)
+            // Stop decoding malformed runs early. Rust checks the entire set,
+            // including duplicates separated by other dates.
+            guard bucket.tokens >= 0, let date = ProfileDay(bucket.startDate)?.date(in: calendar),
+                  date <= asOf else { throw ProfileUsageError.invalidResponse }
+            let key = try Self.seconds(date)
+            guard rows.last?.day != key else { throw ProfileUsageError.invalidResponse }
+            rows.append(cr_profile_bucket(day: key, tokens: bucket.tokens))
+            // Catch distant duplicates and overflow before decoding the second
+            // half of a large history. Still check all days together at the end.
+            if rows.count == checkpoint {
+                _ = try Self.aggregate(&rows, bounds)
+            }
+        }
+        totals = try Self.aggregate(&rows, bounds)
+        #else
+        statsAsOfDay = day
+        dailyUsageBuckets = try stats.decode([ProfileDailyBucketDTO].self, forKey: .dailyUsageBuckets)
+        #endif
+    }
+
+    private static func parseGeneratedAt(_ value: String) -> Date? {
+        guard value == value.trimmingCharacters(in: .whitespacesAndNewlines) else { return nil }
+        if let date = try? Date.ISO8601FormatStyle(includingFractionalSeconds: true).parse(value) {
+            return date
+        }
+        return try? Date.ISO8601FormatStyle().parse(value)
+    }
+
+    #if CODERIM_RUST_ACCOUNTING
+    private static func aggregate(_ rows: inout [cr_profile_bucket], _ bounds: cr_profile_bounds) throws -> cr_profile_totals {
+        let totals = rows.withUnsafeMutableBufferPointer {
+            cr_profile_usage_v1($0.baseAddress, $0.count, bounds)
+        }
+        guard totals.today >= 0 else { throw ProfileUsageError.invalidResponse }
+        return totals
+    }
+
+    private static func seconds(_ date: Date) throws -> Int64 {
+        guard let value = Int64(exactly: date.timeIntervalSinceReferenceDate) else {
+            throw ProfileUsageError.invalidResponse
+        }
+        return value
+    }
+    #endif
 }
 
 private struct ProfileDailyBucketDTO: Decodable {

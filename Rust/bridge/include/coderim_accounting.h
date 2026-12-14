@@ -105,6 +105,14 @@ cr_increment_counts cr_try_token_increment(cr_increment_counts previous,
 cr_result cr_normalize_apple(cr_state state, cr_observation sample);
 cr_result_ticks cr_normalize_windows(cr_state_ticks state, cr_observation_ticks sample);
 
+/* Borrow up to 32768 initialized, aligned daily buckets exclusively. The order
+   can change. Pass one calendar scale for all days and both half-open intervals.
+   A negative today means the response is invalid. Empty input may be NULL. */
+typedef struct { int64_t day, tokens; } cr_profile_bucket;
+typedef struct { int64_t as_of, week_start, week_end, month_start, month_end; } cr_profile_bounds;
+typedef struct { int64_t today, week, month; } cr_profile_totals;
+cr_profile_totals cr_profile_usage_v1(cr_profile_bucket *rows, size_t count, cr_profile_bounds bounds);
+
 /* One zero-initialized ledger per Windows input source. Dates are .NET UTC ticks.
    Boundary kind 0 installs the first session metadata, 1 checks task-start at
    whole seconds, and 2 checks an attachment at full precision. A missing date
