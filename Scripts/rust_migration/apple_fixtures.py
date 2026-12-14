@@ -136,10 +136,13 @@ def compare_usage(work, archive, parallel=False):
         independent = (
             "glyph-render", "notch-card-contract", "notch-viewport", "pricing-contract", "cost-display",
             "claude-parser-contract", "line-breaks-contract",
-            "quota-window", "threshold-contract", "analytics-calendar", "log-timestamp",
-            "copilot-quota", "ollama-quota", "activity-fields", "provider-order", "provider-refresh-order",
-            "analytics-chart-contract", "settings-session-rank", "activity-distribution", "app-server-response",
-            "opencode-activity-contract", "transcript-contract", "turn-activity", "ollama-local", "desktop-mobile-order",
+            # Start the longer transcript and ordering checks before the short
+            # responses so both workers have work near the end of the queue.
+            "quota-window", "transcript-contract", "threshold-contract", "analytics-calendar", "log-timestamp",
+            "copilot-quota", "ollama-quota", "activity-fields", "desktop-mobile-order",
+            "provider-order", "provider-refresh-order", "analytics-chart-contract",
+            "settings-session-rank", "activity-distribution", "turn-activity",
+            "opencode-activity-contract", "app-server-response", "ollama-local",
         )
     run_fixtures(suites, compare, independent)
 
@@ -187,17 +190,16 @@ def compare_storage(work, archive, parallel=False):
         # The monitor owns its registry and PID. Only the parent read time is fixed.
         # Queue its four builds early. Its optional CPU benchmark is not enabled.
         "claude-monitor-poll", "storage-identity-contract", "macos-session-groups",
-        "import-selection", "session-completion", "source-fingerprint", "analytics-catalog-join",
+        # Maintenance uses a private WAL and can overlap the catalog reader.
+        # Leave short checks for the last available worker.
+        "import-selection", "sqlite-history-maintenance", "analytics-catalog-join",
         "sqlite-checkpoint", "statistics-bounds",
         "macos-thread-catalog", "analytics-db-contract",
         # Each database lives in its own directory. The counter and import
         # drivers share only immutable compiled modules. Discovery reads
         # private APFS fixtures before the separate FSEvents comparison.
         "sqlite-session-counter", "sqlite-event-import", "source-discovery",
-        # The maintenance reader and the family snapshot writer operate
-        # on separate private WAL files. Neither uses a timing threshold
-        # to coordinate database changes.
-        "sqlite-history-maintenance", "notch-family-totals",
+        "notch-family-totals", "session-completion", "source-fingerprint",
     ) if parallel else ()
     run_fixtures(suites, compare, independent)
 
