@@ -15,16 +15,19 @@ enum NotchPercentageMode: String, CaseIterable, Identifiable {
     }
 
     func text(for snapshot: ProviderSnapshot) -> String {
-        guard snapshot.hasReading else { return "—" }
-        guard let used = snapshot.usedFraction else { return snapshot.headlineText }
-        guard used.isFinite else { return "—" }
-        if self == .used { return Percent.text(for: max(0, used)) + "%" }
-        return Percent.halves(for: max(0, used)).left + "%"
+        reading(for: snapshot, accessible: false)
     }
 
     func accessibleReading(for snapshot: ProviderSnapshot) -> String {
-        let reading = text(for: snapshot)
-        guard snapshot.usedFraction?.isFinite == true else { return reading }
-        return "\(reading) \(title.lowercased())"
+        reading(for: snapshot, accessible: true)
+    }
+
+    private func reading(for snapshot: ProviderSnapshot, accessible: Bool) -> String {
+        guard let index = snapshot.headlineIndex else { return "—" }
+        guard let used = snapshot.windows[index].usedFraction else { return snapshot.windows[index].countOrDisplayText }
+        guard used.isFinite else { return "—" }
+        let value = max(0, used)
+        let text = (self == .used ? Percent.text(for: value) : Percent.remainingText(for: value)) + "%"
+        return accessible ? "\(text) \(title.lowercased())" : text
     }
 }

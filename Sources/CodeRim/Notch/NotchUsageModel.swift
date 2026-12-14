@@ -83,6 +83,14 @@ enum Percent {
         #endif
     }
 
+    static func remainingText(for fraction: Double) -> String {
+        #if CODERIM_RUST_ACCOUNTING
+        return cr_quota_percent(fraction, true).left.displayText
+        #else
+        return halves(for: fraction).left
+        #endif
+    }
+
     private static func small(_ value: Double) -> String {
         if value <= 0 { return "0" }
         let tenths = (value * 10).rounded() / 10
@@ -137,6 +145,13 @@ struct LimitWindow: Identifiable, Codable, Equatable {
         if count < 10_000 { return "\(count)" }
         if count < 1_000_000 { return "\(count / 1_000)k" }
         return String(format: "%.1fM", Double(count) / 1_000_000)
+    }
+
+    var countOrDisplayText: String {
+        if let displayValue { return displayValue.count <= 10 ? displayValue : "…" }
+        if let remaining { return Self.compact(remaining) }
+        if let used { return Self.compact(used) }
+        return "—"
     }
 
     /// What the tooltip says on the line under the bar.
@@ -242,20 +257,22 @@ struct ProviderSnapshot: Identifiable, Equatable {
 
     /// Use the provider’s declared primary window, not whichever is most constrained. If absent, show
     /// no headline rather than relabelling another window.
-    var headline: LimitWindow? {
-        guard let headlineID else { return windows.first }
-        return windows.first { $0.id == headlineID }
+    var headlineIndex: Int? {
+        guard let headlineID else { return windows.isEmpty ? nil : 0 }
+        return windows.firstIndex { $0.id == headlineID }
     }
 
-    var usedFraction: Double? { headline?.usedFraction }
+    var headline: LimitWindow? { headlineIndex.map { windows[$0] } }
+    var usedFraction: Double? {
+        guard let index = headlineIndex else { return nil }
+        return windows[index].usedFraction
+    }
 
     /// What the cell prints under the ring.
     var headlineText: String {
-        if let usedFraction { return Percent.text(for: usedFraction) + "%" }
-        if let value = headline?.displayValue { return value.count <= 10 ? value : "…" }
-        if let remaining = headline?.remaining { return LimitWindow.compact(remaining) }
-        if let used = headline?.used { return LimitWindow.compact(used) }
-        return "—"
+        guard let index = headlineIndex else { return "—" }
+        if let used = windows[index].usedFraction { return Percent.text(for: used) + "%" }
+        return windows[index].countOrDisplayText
     }
 
     /// True when there is no reading to show — the cell draws an empty ring and
