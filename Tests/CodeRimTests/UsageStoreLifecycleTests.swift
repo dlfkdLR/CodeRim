@@ -184,6 +184,49 @@ final class UsageStoreLifecycleTests: XCTestCase {
         XCTAssertEqual(store.snapshot.allTime.totalTokens, 889)
     }
 
+    func testRemovingObservedSessionRefreshesWithoutErasingUsage() async throws {
+        let fixture = try Fixture()
+        defer { fixture.remove() }
+        try fixture.write(output: 17)
+        fixture.defaults.set(RefreshMode.automatic.rawValue, forKey: "refreshMode")
+        let store = fixture.store
+        await store.refresh()
+        XCTAssertEqual(store.snapshot.allTime.totalTokens, 117)
+
+        XCTAssertEqual(store.sourceCount, 1)
+        store.startAutomaticRefresh()
+        defer { store.stopAutomaticRefresh() }
+        // Let setup events and the debounce settle before measuring the deletion.
+        try await Task.sleep(for: .milliseconds(1500))
+        XCTAssertFalse(store.isRefreshing)
+        XCTAssertEqual(store.sourceCount, 1)
+        let initial = try XCTUnwrap(store.lastSourceRefreshAt)
+        try FileManager.default.removeItem(at: fixture.source)
+
+        let clock = ContinuousClock()
+        let deadline = clock.now + .seconds(5)
+        while store.lastSourceRefreshAt == initial || store.isRefreshing {
+            guard clock.now < deadline else { break }
+            try await Task.sleep(for: .milliseconds(25))
+        }
+        XCTAssertNotEqual(store.lastSourceRefreshAt, initial)
+        XCTAssertFalse(store.isRefreshing)
+        XCTAssertEqual(store.snapshot.allTime.totalTokens, 117)
+        XCTAssertEqual(store.sourceCount, 0)
+        let cached = try await fixture.collector.cachedSnapshot(weekStart: .monday)
+        XCTAssertEqual(cached.allTime.totalTokens, 117)
+
+        store.stopAutomaticRefresh()
+        try fixture.write(output: 17)
+        await store.refresh()
+        XCTAssertEqual(store.sourceCount, 1)
+        XCTAssertEqual(store.snapshot.allTime.totalTokens, 117)
+        try fixture.write(output: 789)
+        await store.refresh()
+        XCTAssertEqual(store.sourceCount, 1)
+        XCTAssertEqual(store.snapshot.allTime.totalTokens, 889)
+    }
+
     func testManualWakeAndChangedRefreshPreferenceSurviveReopen() async throws {
         let fixture = try Fixture()
         defer { fixture.remove() }
