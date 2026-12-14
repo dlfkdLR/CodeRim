@@ -8,11 +8,67 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import queue
 import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
+
+
+def compare_watch(mode, argv, first, second, replacement, watched):
+    """Read two exact frames, then require EOF even if another writer inherited stdout."""
+    if not first or not second or first == second:
+        raise AssertionError(f"{mode} watch requires two distinct, nonempty frames")
+    results = queue.Queue()
+    proc = subprocess.Popen(command(mode, "CodeRimCLI", argv + ["--watch", "1"]),
+                            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=env)
+    start = time.monotonic()
+
+    def read_frames():
+        # The reader alone owns and closes the buffered pipe. A descendant holding
+        # a write handle must never block the test runner's shutdown.
+        try:
+            with proc.stdout as stream:
+                for size in (len(first), len(second), 1):
+                    results.put(stream.read(size))
+        except OSError as exc:
+            results.put(exc)
+
+    def receive(phase, timeout):
+        try:
+            data = results.get(timeout=timeout)
+        except queue.Empty as exc:
+            raise AssertionError(f"{mode} watcher timed out on {phase}") from exc
+        if isinstance(data, OSError):
+            raise data
+        return data
+
+    try:
+        threading.Thread(target=read_frames, daemon=True).start()
+        for number, expected in enumerate((first, second), 1):
+            received = receive(f"frame {number}", 10)
+            if received != expected or proc.poll() is not None:
+                raise AssertionError(f"{mode} watcher frame {number} mismatch or early exit "
+                                     f"({len(received)}/{len(expected)} bytes, exit={proc.returncode})")
+            if number == 1:
+                os.replace(replacement, watched)
+        if os.name == "posix":
+            proc.send_signal(signal.SIGINT)
+            if proc.wait(timeout=5) != 0:
+                raise AssertionError(f"{mode} watcher did not exit cleanly on interrupt")
+        else:
+            proc.terminate()
+            proc.wait(timeout=5)
+        if receive("EOF", 5):
+            elapsed = time.monotonic() - start
+            raise AssertionError(f"{mode} watcher emitted data after frame 2 ({elapsed:.3f}s)")
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+            proc.wait(timeout=5)
+
 
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument("--library", type=Path, required=True)
@@ -140,12 +196,6 @@ with tempfile.TemporaryDirectory(prefix="coderim-offline-cli-") as temp:
     # Observe two real iterations through the same watch process and atomically replace
     # its synthetic file. Never select a real user's default data directory.
     watched = snapshots/"watched.json"
-    def await_prefix(proc, output, expected):
-        deadline=time.monotonic()+10
-        while time.monotonic()<deadline and proc.poll() is None:
-            if output.read_bytes().startswith(expected): return
-            time.sleep(.025)
-        raise AssertionError("The watched CLI did not publish the expected frame.")
     watched_states=[]
     for mode in modes:
         watched.write_bytes((snapshots/"small.json").read_bytes())
@@ -156,24 +206,7 @@ with tempfile.TemporaryDirectory(prefix="coderim-offline-cli-") as temp:
         replacement=snapshots/"replacement.json"
         replacement.write_bytes(b"\xfe\xff"+json.dumps(updated).encode("utf-16-be"))
         second=subprocess.check_output(command(mode,"CodeRimCLI",["tokens","--snapshot",replacement]),env=env)
-        if first==second:
-            raise AssertionError(f"{mode} watch fixture did not change")
-        output=work/(mode+"-watch.stdout")
-        with output.open("wb") as stream:
-            proc=subprocess.Popen(command(mode,"CodeRimCLI",argv+["--watch","1"]),stdout=stream,stderr=subprocess.PIPE,env=env)
-            try:
-                await_prefix(proc,output,first)
-                os.replace(replacement,watched)
-                await_prefix(proc,output,first+second)
-                if os.name=="posix":
-                    proc.send_signal(signal.SIGINT)
-                    if proc.wait(timeout=5)!=0:
-                        raise AssertionError(f"{mode} watcher did not exit cleanly on interrupt")
-            finally:
-                if proc.poll() is None: proc.terminate()
-                proc.wait(timeout=5)
-        if output.read_bytes()!=first+second:
-            raise AssertionError(f"{mode} watcher did not emit exactly the two expected frames")
+        compare_watch(mode, argv, first, second, replacement, watched)
         watched_states.append(hashlib.sha256(first+second).hexdigest())
     if len(set(watched_states))!=1:
         raise AssertionError("Watch output differed between implementations")
