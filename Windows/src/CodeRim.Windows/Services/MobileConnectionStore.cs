@@ -47,10 +47,15 @@ internal sealed class MobileConnectionStore : INotifyPropertyChanged, IDisposabl
     {
         this.vault = vault; this.snapshot = snapshot; this.enabled = enabled;
         if (!enabled) return; // UI fixtures never read a live credential or publish data.
+        CredentialVault.Snapshot? entry = null;
         try
         {
-            if (!File.Exists(stoppedPath) && vault.Load(Key) is { } raw && JsonSerializer.Deserialize<MobileCredential>(raw) is { } saved)
+            if (!File.Exists(stoppedPath)) entry = vault.LoadVersioned(Key);
+            if (entry is not null)
             {
+                var saved = JsonSerializer.Deserialize<MobileCredential>(entry.Value);
+                if (saved is null || string.IsNullOrWhiteSpace(saved.Endpoint))
+                    throw new InvalidDataException("Missing relay endpoint.");
                 // The relay extends a token each time it is used, so the expiry saved at pairing is only
                 // where it started; the relay alone decides, with 401, when the iPhone must pair again.
                 Activate(saved);
@@ -58,10 +63,13 @@ internal sealed class MobileConnectionStore : INotifyPropertyChanged, IDisposabl
         }
         catch (Exception e) when (e is InvalidDataException or IOException or UnauthorizedAccessException or CryptographicException or JsonException or ArgumentException)
         {
-            // Remove unusable saved relay credentials when possible so startup does
-            // not repeat the same failure forever.
-            try { vault.Delete(Key); }
-            catch (Exception cleanup) when (cleanup is IOException or UnauthorizedAccessException or CryptographicException) { }
+            // A read or decryption failure cannot establish that a pairing is invalid.
+            // Even after validation fails, another process may have replaced it.
+            if (entry is not null && e is (InvalidDataException or JsonException or ArgumentException))
+            {
+                try { vault.DeleteIfUnchanged(Key, entry.Version); }
+                catch (Exception cleanup) when (cleanup is InvalidDataException or IOException or UnauthorizedAccessException or CryptographicException) { }
+            }
             Status = "Reconnect iPhone";
         }
         timer.Tick += Tick;
