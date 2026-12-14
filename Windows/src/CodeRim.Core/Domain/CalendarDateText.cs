@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text;
 
 namespace CodeRim.Core.Domain;
 
@@ -19,18 +18,20 @@ public static class CalendarDateText
     private static string MonthDayFormat(CultureInfo culture)
     {
         var pattern = culture.DateTimeFormat.MonthDayPattern;
-        var result = new StringBuilder(pattern.Length);
+        // Date patterns only shrink. Keep at most 512 bytes of text on the stack.
+        Span<char> result = pattern.Length <= 256 ? stackalloc char[pattern.Length] : new char[pattern.Length];
+        var written = 0;
         for (var index = 0; index < pattern.Length;)
         {
             var token = pattern[index++];
-            result.Append(token);
-            if (token is '\\' or '%' && index < pattern.Length) { result.Append(pattern[index++]); continue; }
+            result[written++] = token;
+            if (token is '\\' or '%' && index < pattern.Length) { result[written++] = pattern[index++]; continue; }
             if (token is '\'' or '"')
             {
                 while (index < pattern.Length)
                 {
-                    var quoted = pattern[index++]; result.Append(quoted);
-                    if (quoted == '\\' && index < pattern.Length) result.Append(pattern[index++]);
+                    var quoted = pattern[index++]; result[written++] = quoted;
+                    if (quoted == '\\' && index < pattern.Length) result[written++] = pattern[index++];
                     else if (quoted == token) break;
                 }
                 continue;
@@ -38,10 +39,12 @@ public static class CalendarDateText
             var count = 1;
             while (index < pattern.Length && pattern[index] == token) { index++; count++; }
             var length = token == 'M' && count == 4 ? 3 : token == 'd' && count == 2 ? 1 : count;
-            result.Append(token, length - 1);
+            result.Slice(written, length - 1).Fill(token);
+            written += length - 1;
         }
         // A single custom day/month token would otherwise become a standard
         // date format when passed to ToString (for example dd -> d).
-        return result.Length == 1 && result[0] is 'd' or 'M' ? "%" + result : result.ToString();
+        if (written == 1 && result[0] is 'd' or 'M') return result[0] == 'd' ? "%d" : "%M";
+        return written == pattern.Length ? pattern : new string(result[..written]);
     }
 }
