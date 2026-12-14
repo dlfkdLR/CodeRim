@@ -504,10 +504,13 @@ internal sealed partial class UsagePane : StackPanel
             {
                 var empty = Ui.Text("No matching " + destination + ".", 11, "#A6A6AA"); empty.Margin = new Thickness(24); readings.Children.Add(empty);
             }
-            foreach (var group in groups)
+            var dates = destination == "sessions" && groups.Length > 1
+                ? AnalyticsDateText.TryFormatSessionDates(groups, static group => group.LastActivity) : null;
+            for (var i = 0; i < groups.Length; i++)
             {
+                var group = groups[i];
                 var detail = destination == "projects" ? group.Sessions.ToString("N0", CultureInfo.CurrentCulture) + (group.Sessions == 1 ? " session" : " sessions")
-                    : SessionListDetail(group.Id, group.LastActivity, childCounts);
+                    : SessionListDetail(group.Id, dates?[i] ?? AnalyticsDateText.Format(group.LastActivity, AnalyticsDateStyle.DayAndTime), childCounts);
                 var costText = settings.Current.CostEstimatesEnabled && provider == "codex" && quality != DataQuality.Unavailable && group.Cost.Amount is { } amount
                     ? "~" + AnalyticsCurrency(amount) + (group.Cost.IsPartial ? " · subtotal" : "") : "";
                 readings.Children.Add(AnalyticsRowButton(group.Name, detail, group.Total, costText,
@@ -555,9 +558,9 @@ internal sealed partial class UsagePane : StackPanel
         }
         return isSession ? AnalyticsEventNames.SessionName(named, id) : named.Project;
     }
-    private string SessionListDetail(string id, DateTimeOffset lastActivity, IReadOnlyDictionary<string, int> childCounts)
+    private string SessionListDetail(string id, string lastActivity, IReadOnlyDictionary<string, int> childCounts)
     {
-        var parts = new List<string> { AnalyticsDateText.Format(lastActivity, AnalyticsDateStyle.DayAndTime) };
+        var parts = new List<string> { lastActivity };
         if (settings.Current.AgentDetailsEnabled)
         {
             var count = childCounts.GetValueOrDefault(id);

@@ -31,6 +31,79 @@ internal static class AnalyticsDateText
     internal static string? TryFormat(DateTimeOffset date, AnalyticsDateStyle style, CultureInfo culture, TimeZoneInfo timeZone)
     {
         if (HasFormattingOverrides(culture, style)) return null;
+        try
+        {
+            var formatter = new Formatter(style, culture, timeZone);
+            try { return formatter.TryFormat(date); }
+            finally { formatter.Dispose(); }
+        }
+        catch (DllNotFoundException) { return null; }
+        catch (EntryPointNotFoundException) { return null; }
+    }
+
+    internal static string[]? TryFormatSessionDates<T>(T[] rows, Func<T, DateTimeOffset> activity)
+    {
+        var culture = CultureInfo.CurrentCulture;
+        var useIcu = !HasFormattingOverrides(culture, AnalyticsDateStyle.DayAndTime);
+        var zone = TimeZoneInfo.Local;
+        var result = new string[rows.Length];
+        try
+        {
+            var formatter = new Formatter(AnalyticsDateStyle.DayAndTime, culture, zone);
+            try
+            {
+                for (var i = 0; i < rows.Length; i++)
+                {
+                    var date = activity(rows[i]);
+                    var text = useIcu ? formatter.TryFormat(date) : null;
+                    result[i] = text ?? Fallback(date, AnalyticsDateStyle.DayAndTime, culture, zone);
+                }
+                return result;
+            }
+            finally { formatter.Dispose(); }
+        }
+        catch (DllNotFoundException) { return null; }
+        catch (EntryPointNotFoundException) { return null; }
+    }
+
+    // One synchronous render owns the formatter. ICU receives a fixed GMT zone,
+    // so dates across an offset transition need a new handle even in one list.
+    private ref struct Formatter(AnalyticsDateStyle style, CultureInfo culture, TimeZoneInfo zone)
+    {
+        private IntPtr handle;
+        private TimeSpan previousOffset;
+        private char[]? buffer;
+
+        internal string? TryFormat(DateTimeOffset date)
+        {
+            var offset = zone.GetUtcOffset(date);
+            var status = 0;
+            if (handle == IntPtr.Zero || offset != previousOffset)
+            {
+                Dispose();
+                handle = Create(style, culture, offset, ref status);
+                if (handle == IntPtr.Zero) return null;
+                previousOffset = offset;
+                if (status > 0) { Dispose(); return null; }
+            }
+            status = 0; // ICU warnings are negative.
+            buffer ??= new char[256];
+            var length = Render(handle, date.ToUnixTimeMilliseconds(), buffer, buffer.Length, IntPtr.Zero, ref status);
+            if (status <= 0 && length > 0 && length < buffer.Length) return new string(buffer, 0, length);
+            Dispose();
+            return null;
+        }
+
+        public void Dispose()
+        {
+            var previous = handle;
+            handle = IntPtr.Zero;
+            if (previous != IntPtr.Zero) Close(previous);
+        }
+    }
+
+    private static IntPtr Create(AnalyticsDateStyle style, CultureInfo culture, TimeSpan offset, ref int status)
+    {
         var (timeStyle, dateStyle) = style switch
         {
             AnalyticsDateStyle.Day => (-1, 2),
@@ -43,7 +116,6 @@ internal static class AnalyticsDateText
         };
         // Supply the offset at this instant, rather than ICU's cached default
         // time zone. This also preserves the two sides of a daylight-saving fold.
-        var offset = timeZone.GetUtcOffset(date);
         var zone = "GMT" + (offset < TimeSpan.Zero ? "-" : "+") + offset.Duration().ToString(@"hh\:mm", CultureInfo.InvariantCulture);
         var locale = culture.Name.Length == 0 ? "en-US-POSIX" : culture.Name;
         // OS ICU/CLDR releases differ in date/time joining words and whitespace.
@@ -51,23 +123,7 @@ internal static class AnalyticsDateText
         // calendar and localized symbols rather than assembling translated text.
         var pattern = ReferencePattern(locale, style);
         if (pattern is not null) (timeStyle, dateStyle) = (-2, -2); // UDAT_PATTERN
-        try
-        {
-            var status = 0;
-            var formatter = Open(timeStyle, dateStyle, System.Text.Encoding.UTF8.GetBytes(locale + "\0"), zone, zone.Length, pattern, pattern?.Length ?? 0, ref status);
-            if (formatter == IntPtr.Zero) return null;
-            try
-            {
-                if (status > 0) return null; // ICU warnings are negative; errors positive.
-                status = 0;
-                var buffer = new char[256];
-                var length = Render(formatter, date.ToUnixTimeMilliseconds(), buffer, buffer.Length, IntPtr.Zero, ref status);
-                return status <= 0 && length > 0 && length < buffer.Length ? new string(buffer, 0, length) : null;
-            }
-            finally { Close(formatter); }
-        }
-        catch (DllNotFoundException) { return null; }
-        catch (EntryPointNotFoundException) { return null; }
+        return Open(timeStyle, dateStyle, System.Text.Encoding.UTF8.GetBytes(locale + "\0"), zone, zone.Length, pattern, pattern?.Length ?? 0, ref status);
     }
 
     private static bool HasFormattingOverrides(CultureInfo culture, AnalyticsDateStyle style)
