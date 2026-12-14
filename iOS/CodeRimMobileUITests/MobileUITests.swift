@@ -157,14 +157,31 @@ final class MobileUITests: XCTestCase {
             return XCTFail("The visible menu did not offer Disconnect Personal Mac")
         }
         action.tap()
-        let cancel = app.buttons["Cancel"]
-        guard app.staticTexts["Disconnect this device?"].waitForExistence(timeout: 5),
-              cancel.waitForExistence(timeout: 2), cancel.isHittable else {
+        let title = app.staticTexts["Disconnect this device?"]
+        let confirm = app.sheets["Disconnect this device?"].buttons["Disconnect"]
+        guard title.waitForExistence(timeout: 5), confirm.exists, confirm.isEnabled, confirm.isHittable else {
             attach("missing-device-confirmation", app.screenshot())
-            return XCTFail("Expected the device confirmation with a Cancel button")
+            return XCTFail("Expected the device confirmation with a Disconnect button")
         }
-        cancel.tap()
-        XCTAssertTrue(cancel.waitForNonExistence(timeout: 5))
+
+        // SwiftUI can present a popover with a named dismissal region instead of a Cancel button.
+        let cancel = app.buttons["Cancel"]
+        let dismiss = app.otherElements["PopoverDismissRegion"]
+        if cancel.waitForExistence(timeout: 2) {
+            guard cancel.isEnabled, cancel.isHittable else { return XCTFail("Cancel is not available") }
+            cancel.tap()
+            XCTAssertTrue(cancel.waitForNonExistence(timeout: 5))
+        } else {
+            guard app.popovers.count == 1, dismiss.exists, dismiss.label == "dismiss popup",
+                  dismiss.isHittable else {
+                attach("missing-device-cancellation", app.screenshot())
+                return XCTFail("Expected Cancel or the popover dismissal control")
+            }
+            dismiss.tap()
+            XCTAssertTrue(dismiss.waitForNonExistence(timeout: 5))
+        }
+        XCTAssertTrue(title.waitForNonExistence(timeout: 5))
+        XCTAssertFalse(confirm.exists)
         XCTAssertTrue(options.isHittable)
         XCTAssertTrue(app.buttons["device-options-pc"].isHittable)
     }
