@@ -155,18 +155,29 @@ internal sealed partial class UsagePane
         AutomationProperties.SetAutomationId(axis, "usage.chart.axis." + (cost ? "cost" : "tokens"));
         var labels = new Canvas { IsHitTestVisible = false }; axis.Children.Add(labels);
         Grid.SetRow(axis, 1); chart.Children.Add(axis);
-        var marks = ticks.Select(tick =>
+        static AnalyticsDateStyle Style(AnalyticsAxisTick tick) => tick.Unit switch
         {
+            AnalyticsAxisUnit.Second => AnalyticsDateStyle.AxisSecond,
+            AnalyticsAxisUnit.Minute => AnalyticsDateStyle.Time,
+            AnalyticsAxisUnit.Hour => AnalyticsDateStyle.AxisHour,
+            _ => AnalyticsDateStyle.AxisDay
+        };
+
+        // AnalyticsAxis chooses one unit for the entire range. Keep the formatter local to this axis.
+        var dates = ticks.Count > 1
+            ? AnalyticsDateText.FormatDates(ticks, Style(ticks[0]), static tick => tick.Date) : null;
+        var marks = new (DateTimeOffset Date, System.Windows.Shapes.Line Line, TextBlock Text)[ticks.Count];
+        for (var i = 0; i < ticks.Count; i++)
+        {
+            var tick = ticks[i];
             var line = new System.Windows.Shapes.Line { StrokeThickness = 1, StrokeDashArray = new DoubleCollection([3, 3]), IsHitTestVisible = false, Tag = tick.Date };
             line.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "DividerBrush"); lines.Children.Add(line);
-            var style = tick.Unit switch { AnalyticsAxisUnit.Second => AnalyticsDateStyle.AxisSecond,
-                AnalyticsAxisUnit.Minute => AnalyticsDateStyle.Time, AnalyticsAxisUnit.Hour => AnalyticsDateStyle.AxisHour, _ => AnalyticsDateStyle.AxisDay };
-            var text = Ui.Text(AnalyticsDateText.Format(tick.Date, style), 11, "#A6A6AA");
+            var text = Ui.Text(dates?[i] ?? AnalyticsDateText.Format(tick.Date, Style(tick)), 11, "#A6A6AA");
             text.Margin = new Thickness(0); text.Tag = tick.Date; text.IsHitTestVisible = false;
             text.TextWrapping = TextWrapping.NoWrap; text.TextTrimming = TextTrimming.CharacterEllipsis;
             labels.Children.Add(text); Canvas.SetTop(text, 4);
-            return (tick.Date, Line: line, Text: text);
-        }).ToArray();
+            marks[i] = (tick.Date, line, text);
+        }
         var layout = new WindowsTimelineLayout(marks.Select(mark => mark.Date), start, through, axis: true);
         (CultureInfo, FlowDirection, FontFamily, FontStyle, FontWeight, FontStretch, double, double)? previousFont = null;
         var ellipsis = 0d;
