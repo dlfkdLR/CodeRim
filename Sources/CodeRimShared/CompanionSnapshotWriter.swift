@@ -32,6 +32,9 @@ private final class Publication: @unchecked Sendable {
 
     func encoded() throws -> Data {
         guard let sharedEncoding else { return try CompanionSnapshotFile.encode(snapshot) }
+        // Rust borrows self during encoding and returns a result owned by
+        // this publication. Keep both alive until Data or the error is copied.
+        defer { withExtendedLifetime(self) {} }
         let context = Unmanaged.passUnretained(self).toOpaque()
         let result = cr_companion_encode_once(sharedEncoding, context) { context in
             let work = Unmanaged<Publication>.fromOpaque(context!).takeUnretainedValue()
