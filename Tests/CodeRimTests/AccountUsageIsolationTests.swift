@@ -140,6 +140,65 @@ final class AccountProfileIsolationTests: XCTestCase {
         XCTAssertEqual(store.status, .ready)
     }
 
+    func testSupersededAccountCallbackDoesNotFetchTheNewProfileAgain() async throws {
+        let suite = "CodeRim.SupersededAccount.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(true, forKey: ProfileUsageStore.enabledPreferenceKey)
+        let expected = profile(total: 1_000)
+        let probe = AccountProfileFetchProbe(first: expected, next: .failure(.transportFailure))
+        let store = ProfileUsageStore(defaults: defaults) { _, _, _ in try await probe.fetch() }
+        let current = AccountSwitchActivity.generation
+
+        await CodeRimApp.refreshAfterAccountOperation(limits: nil, profile: store, generation: current &- 1)
+        XCTAssertNil(store.snapshot)
+        await CodeRimApp.refreshAfterAccountOperation(limits: nil, profile: store, generation: current)
+        let count = await probe.fetchCount
+        XCTAssertEqual(count, 1)
+        XCTAssertEqual(store.snapshot, expected)
+        XCTAssertEqual(store.status, .ready)
+    }
+
+    func testOnlyUncancelledWaiterRefreshesAfterLateProfileRead() async throws {
+        let suite = "CodeRim.LateProfileRead.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(true, forKey: ProfileUsageStore.enabledPreferenceKey)
+        let expected = profile(total: 1_000)
+        let probe = AccountProfileFetchProbe(first: profile(total: 2_000), next: .success(expected), suspendFirst: true)
+        let store = ProfileUsageStore(defaults: defaults) { _, _, _ in try await probe.fetch() }
+        let departing = Task { await store.refresh() }
+        for _ in 0..<100 {
+            if await probe.isSuspended() { break }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        let suspended = await probe.isSuspended()
+        guard suspended else {
+            departing.cancel()
+            await probe.resumeFirst()
+            XCTFail("Expected a pending profile read")
+            return
+        }
+        store.clearForAccountSwitch()
+        let generation = AccountSwitchActivity.generation
+        let cancelled = Task {
+            await CodeRimApp.refreshAfterAccountOperation(limits: nil, profile: store, generation: generation)
+        }
+        let active = Task {
+            await CodeRimApp.refreshAfterAccountOperation(limits: nil, profile: store, generation: generation)
+        }
+        await Task.yield()
+        cancelled.cancel()
+        await probe.resumeFirst()
+        await departing.value
+        await cancelled.value
+        await active.value
+        let count = await probe.fetchCount
+        XCTAssertEqual(count, 2)
+        XCTAssertEqual(store.snapshot, expected)
+        XCTAssertEqual(store.status, .ready)
+    }
+
     private func profile(total: Int64) -> ProfileUsageSnapshot {
         ProfileUsageSnapshot(today: 0, week: total, month: total, lifetime: total,
                              statsAsOf: Date(), generatedAt: Date())
@@ -169,6 +228,8 @@ private actor AccountProfileFetchProbe {
         }
         return try next.get()
     }
+
+    var fetchCount: Int { count }
 
     func isSuspended() -> Bool { continuation != nil }
 

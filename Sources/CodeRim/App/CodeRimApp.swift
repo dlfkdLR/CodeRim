@@ -72,21 +72,7 @@ struct CodeRimApp: App {
             }
         }
         claudeIntegrationStore.startAutomaticRefresh()
-        CodexAccountStore.shared.onAccountWillChange = { [weak profileStore, weak accountLimitStore] in
-            profileStore?.clearForAccountSwitch()
-            accountLimitStore?.clearForAccountSwitch()
-        }
-        CodexAccountStore.shared.onAccountOperationFinished = { [weak profileStore, weak accountLimitStore] in
-            Task {
-                // An old read-only app-server may still be winding down; its result is
-                // discarded by the generation guard before requesting the new account.
-                while accountLimitStore?.isRefreshing == true || profileStore?.isRefreshing == true {
-                    try? await Task.sleep(for: .milliseconds(100))
-                }
-                await accountLimitStore?.refresh()
-                await profileStore?.refresh(weekStart: Self.selectedWeekStart)
-            }
-        }
+        Self.configureAccountRefresh(accounts: .shared, profileStore: profileStore, accountLimitStore: accountLimitStore)
         Task { @MainActor [weak store] in
             await store?.refresh()
         }
@@ -116,6 +102,50 @@ struct CodeRimApp: App {
                 }
                 .keyboardShortcut(",", modifiers: .command)
             }
+        }
+    }
+
+    static func configureAccountRefresh(
+        accounts: CodexAccountStore, profileStore: ProfileUsageStore, accountLimitStore: AccountLimitStore
+    ) {
+        // One pending refresh per selection, even if an old provider ignores cancellation.
+        var pendingRefresh: Task<Void, Never>?
+        accounts.onAccountWillChange = { [weak profileStore, weak accountLimitStore] in
+            pendingRefresh?.cancel()
+            pendingRefresh = nil
+            profileStore?.clearForAccountSwitch()
+            accountLimitStore?.clearForAccountSwitch()
+        }
+        accounts.onAccountOperationFinished = { [weak profileStore, weak accountLimitStore] in
+            let generation = AccountSwitchActivity.generation
+            pendingRefresh = Task {
+                await Self.refreshAfterAccountOperation(
+                    limits: accountLimitStore, profile: profileStore, generation: generation
+                )
+            }
+        }
+    }
+
+    static func refreshAfterAccountOperation(
+        limits: AccountLimitStore?,
+        profile: ProfileUsageStore?,
+        generation: UInt64
+    ) async {
+        // The old profile request may still be finishing. Wait for the active
+        // read to publish its completion, then check both stores again.
+        while !Task.isCancelled, generation == AccountSwitchActivity.generation {
+            let pending: Published<Bool>.Publisher
+            if let limits, limits.isRefreshing {
+                pending = limits.$isRefreshing
+            } else if let profile, profile.isRefreshing {
+                pending = profile.$isRefreshing
+            } else {
+                await limits?.refresh()
+                guard !Task.isCancelled, generation == AccountSwitchActivity.generation else { return }
+                await profile?.refresh(weekStart: selectedWeekStart)
+                return
+            }
+            for await busy in pending.values where !busy { break }
         }
     }
 
