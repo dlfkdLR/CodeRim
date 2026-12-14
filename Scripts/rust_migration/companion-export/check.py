@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Compare Swift/Rust snapshot publication on a private real directory and reopen with both readers."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 from pathlib import Path
@@ -22,8 +23,7 @@ def main():
     args = p.parse_args()
     with tempfile.TemporaryDirectory(prefix="coderim-export-") as directory:
         work = Path(directory)
-        programs, outputs = {}, {}
-        for mode in ["release", "candidate"]:
+        def build(mode):
             folder = work / mode
             folder.mkdir()
             sources = []
@@ -39,7 +39,16 @@ def main():
             subprocess.run(["swiftc", "-target", args.arch + "-apple-macosx14.0", "-swift-version", "6",
                             "-warnings-as-errors", "-O", "-whole-module-optimization", *sources,
                             HERE / "main.swift", *flags, "-o", exe], check=True)
-            programs[mode] = exe
+            return exe
+
+        # Compile into private folders. Keep file writes, reader order and
+        # concurrent replacement checks separate from compiler activity.
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            builds = {mode: pool.submit(build, mode) for mode in ("release", "candidate")}
+            programs = {mode: job.result() for mode, job in builds.items()}
+        outputs = {}
+        for mode, exe in programs.items():
+            folder = exe.parent
             outputs[mode] = subprocess.check_output([exe, "check", folder / "fixture"])
         if len(set(outputs.values())) != 1:
             import difflib

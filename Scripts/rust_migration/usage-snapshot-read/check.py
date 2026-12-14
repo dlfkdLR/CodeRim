@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Read the public and candidate menu snapshots through their live SQLite actors."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 import hashlib
 import importlib.util
@@ -186,8 +187,13 @@ if __name__=="__main__":
     p.add_argument("--benchmark",action="store_true");args=p.parse_args()
     with tempfile.TemporaryDirectory() as name, ExitStack() as stack:
         work=Path(name)
-        paths={s:contract.build(work/(s+"-build"),args.arch,archive=a,driver=HERE/"main.swift")
-               for s,a in [("public",None),("candidate",args.archive)]}
+        # Only the builds overlap. Both must finish before opening the SQLite
+        # actors, running the WAL writer or starting the timed comparisons.
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            builds = {side: pool.submit(contract.build, work / (side + "-build"), args.arch,
+                                        archive=lib, driver=HERE / "main.swift")
+                      for side, lib in [("public", None), ("candidate", args.archive)]}
+            paths = {side: job.result() for side, job in builds.items()}
         def hosts(prefix):
             result={}
             for k,path in paths.items():
