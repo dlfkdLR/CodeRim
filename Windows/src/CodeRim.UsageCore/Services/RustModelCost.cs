@@ -120,9 +120,9 @@ internal static class RustModelCost
         }
     }
 
-    internal static unsafe ModelTable SummarizeModels(ReadOnlySpan<UsageEvent> events) => SummarizeModels(events, null);
+    internal static unsafe ModelTable? TrySummarizeModels(ReadOnlySpan<UsageEvent> events) => SummarizeModels(events, null);
 
-    internal static unsafe ModelTable SummarizeBucket(ReadOnlySpan<UsageEvent> events, out TokenUsage usage)
+    internal static unsafe ModelTable? TrySummarizeBucket(ReadOnlySpan<UsageEvent> events, out TokenUsage usage)
     {
         var total = RawUsage.From(TokenUsage.Zero);
         var table = SummarizeModels(events, &total);
@@ -130,11 +130,19 @@ internal static class RustModelCost
         return table;
     }
 
-    private static unsafe ModelTable SummarizeModels(ReadOnlySpan<UsageEvent> events, RawUsage* total)
+    private static unsafe ModelTable? SummarizeModels(ReadOnlySpan<UsageEvent> events, RawUsage* total)
     {
         var table = new ModelTable();
         try
         {
+            if (events.Length == 1)
+            {
+                var row = events[0];
+                table.Add(row.Model);
+                var item = Pack(row);
+                table.Fold(&item, 1, total);
+                return table;
+            }
             var indexes = new Dictionary<string, int>(StringComparer.Ordinal);
             int nullIndex = -1;
             const int capacity = 128;
@@ -164,14 +172,26 @@ internal static class RustModelCost
             }
             return table;
         }
-        catch
+        catch (Exception error)
         {
             table.Dispose();
+            if (Unavailable(error)) return null;
             throw;
         }
     }
 
-    internal static unsafe Summary Summarize(IEnumerable<UsageEvent> events)
+    // Partial installations may support only the earlier per-model export.
+    // A rejected native result is a data error, not a missing library.
+    private static bool Unavailable(Exception error) =>
+        error is DllNotFoundException or EntryPointNotFoundException or BadImageFormatException;
+
+    internal static Summary? TrySummarize(IEnumerable<UsageEvent> events)
+    {
+        try { return Summarize(events); }
+        catch (Exception error) when (Unavailable(error)) { return null; }
+    }
+
+    private static unsafe Summary Summarize(IEnumerable<UsageEvent> events)
     {
         const int capacity = 128;
         Event* buffer = stackalloc Event[capacity];

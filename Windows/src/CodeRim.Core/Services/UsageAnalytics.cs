@@ -28,12 +28,20 @@ public static class UsageAnalytics
             || events is List<UsageEvent> { Count: 0 } list && list.GetType() == typeof(List<UsageEvent>))
             return new CostSummary(0m, 0, []);
 #if CODERIM_RUST_ACCOUNTING
-        if (events is UsageEvent[] { Length: >= 512 and <= 1_000_000 } rows)
+        // Small queries can reuse a loaded bridge. Building a table for one or two
+        // events can cost more than grouping them locally.
+        if (events is UsageEvent[] { Length: >= 3 and <= 1_000_000 } rows
+            && (rows.Length >= 512 || RustAccountingLoadState.IsLoaded))
         {
-            using var table = RustModelCost.SummarizeModels(rows);
-            return PriceTable(table, excludingModels);
+            using var table = RustModelCost.TrySummarizeModels(rows);
+            if (table is not null) return PriceTable(table, excludingModels);
         }
 #endif
+        return EstimateGroups(events, excludingModels);
+    }
+
+    private static CostSummary EstimateGroups(IEnumerable<UsageEvent> events, IReadOnlySet<string>? excludingModels)
+    {
         decimal amount = 0;
         long excluded = 0;
         var models = new HashSet<string>(StringComparer.Ordinal);
@@ -41,9 +49,10 @@ public static class UsageAnalytics
         foreach (var group in events.GroupBy(item => item.Model, StringComparer.Ordinal))
         {
 #if CODERIM_RUST_ACCOUNTING
-            if (group is ICollection<UsageEvent> { Count: >= 32 })
+            if (group is ICollection<UsageEvent> { Count: >= 32 }
+                && RustModelCost.TrySummarize(group) is { } summary)
             {
-                any |= AddPricedModel(group.Key, RustModelCost.Summarize(group), excludingModels, models, ref amount, ref excluded);
+                any |= AddPricedModel(group.Key, summary, excludingModels, models, ref amount, ref excluded);
                 continue;
             }
 #endif
@@ -61,6 +70,11 @@ public static class UsageAnalytics
                 continue;
             }
             any = true;
+            if (group is IList<UsageEvent> { Count: 1 } single)
+            {
+                amount += TierCost(usage, price, single[0].PricingContext == PricingContext.HighContext);
+                continue;
+            }
             foreach (var tier in group.GroupBy(item => item.PricingContext == PricingContext.HighContext))
             {
                 var tierUsage = tier.Aggregate(TokenUsage.Zero, (sum, item) => sum.Add(item.Usage));
@@ -69,7 +83,6 @@ public static class UsageAnalytics
         }
         return new CostSummary(any || models.Count == 0 ? amount : null, excluded, models.Order(StringComparer.Ordinal).ToArray());
     }
-#if CODERIM_RUST_ACCOUNTING
     internal static CostSummary EstimateBucket(ReadOnlySpan<UsageEvent> rows, IReadOnlySet<string> excluding, out TokenUsage usage)
     {
         if (rows.IsEmpty)
@@ -77,10 +90,19 @@ public static class UsageAnalytics
             usage = TokenUsage.Zero;
             return new CostSummary(0m, 0, []);
         }
-        using var table = RustModelCost.SummarizeBucket(rows, out usage);
-        return PriceTable(table, excluding);
+#if CODERIM_RUST_ACCOUNTING
+        if (RustAccountingLoadState.IsLoaded)
+        {
+            using var table = RustModelCost.TrySummarizeBucket(rows, out usage);
+            if (table is not null) return PriceTable(table, excluding);
+        }
+#endif
+        usage = TokenUsage.Zero;
+        foreach (var row in rows) usage = usage.Add(row.Usage);
+        return Estimate(rows.ToArray(), excluding);
     }
 
+#if CODERIM_RUST_ACCOUNTING
     private static CostSummary PriceTable(RustModelCost.ModelTable table, IReadOnlySet<string>? excluding)
     {
         decimal amount = 0;
@@ -185,12 +207,12 @@ public static class UsageAnalytics
         {
             try
             {
-                var table = RustModelCost.SummarizeBucket(events, out var total);
-                return new EntitySummary(table, total);
+                var table = RustModelCost.TrySummarizeBucket(events, out var total);
+                return table is null ? null : new EntitySummary(table, total);
             }
-            catch (Exception error) when (error is DllNotFoundException or EntryPointNotFoundException or BadImageFormatException or InvalidDataException)
+            catch (InvalidDataException)
             {
-                // A partial update can still provide the older model-table export.
+                // Leave the entity unprepared if the combined summary was rejected.
             }
         }
 #endif
@@ -202,15 +224,8 @@ public static class UsageAnalytics
 #if CODERIM_RUST_ACCOUNTING
         if (dimension is not ("project" or "session" or "day") && events is UsageEvent[] { Length: >= 512 and <= 1_000_000 } rows)
         {
-            try
-            {
-                using var table = RustModelCost.SummarizeModels(rows);
-                return GroupModels(table);
-            }
-            catch (Exception error) when (error is DllNotFoundException or EntryPointNotFoundException or BadImageFormatException)
-            {
-                // Mixed installations may still handle these model groups through the earlier path.
-            }
+            using var table = RustModelCost.TrySummarizeModels(rows);
+            if (table is not null) return GroupModels(table);
         }
 #endif
         return events
