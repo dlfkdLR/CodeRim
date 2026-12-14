@@ -45,18 +45,15 @@ internal sealed partial class UsagePane
     private Grid SettingsUsageChart(SettingsUsageSnapshot snapshot, SettingsUsageGrouping grouping, bool line)
     {
         var project = SettingsUsageAnalytics.CreateSeriesProjection(snapshot, grouping, settings.Current.ShowCachedInput);
-        var series = project(null);
-        var days = snapshot.Days.Select(day => (Day: day, Series: project(day))).ToArray();
-        var cellCount = checked(days.Length * series.Count);
+        var dayCount = snapshot.Days.Count;
+        // The range determines the columns even when the first day has no usage.
+        // Project each day once and keep the projection out of the resize callbacks.
+        var first = project(dayCount == 0 ? null : snapshot.Days[0]);
+        var seriesCount = first.Count;
+        var cellCount = checked(dayCount * seriesCount);
         // The chart owns a snapshot for subsequent WPF resizes. Bound the temporary input to 2 KiB of stack.
         Span<long> tokens = cellCount <= 256 ? stackalloc long[cellCount] : new long[cellCount];
         var cell = 0;
-        foreach (var row in days)
-        {
-            for (var column = 0; column < row.Series.Count; column++)
-                tokens[cell++] = row.Series[column].Tokens;
-        }
-        var layout = new WindowsSettingsChart(tokens[..cell], days.Length, series.Count, line);
         var chart = new Grid { Height = line ? 160 : 190, Margin = new Thickness(0, 18, 0, 0) };
         chart.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(48) }); chart.ColumnDefinitions.Add(new ColumnDefinition());
         chart.RowDefinitions.Add(new RowDefinition()); chart.RowDefinitions.Add(new RowDefinition { Height = new GridLength(18) });
@@ -64,20 +61,24 @@ internal sealed partial class UsagePane
         var plot = new Canvas { ClipToBounds = true, IsHitTestVisible = false }; Grid.SetColumn(plot, 1); chart.Children.Add(plot);
         var yAxis = new Canvas { IsHitTestVisible = false }; chart.Children.Add(yAxis);
         var xAxis = new Canvas { IsHitTestVisible = false, ClipToBounds = true }; Grid.SetColumn(xAxis, 1); Grid.SetRow(xAxis, 1); chart.Children.Add(xAxis);
-        var marks = new List<(Button Button, StackPanel? Stack, SettingsUsageDay Day)>();
-        for (var i = 0; i < days.Length; i++)
+        var marks = new List<(Button Button, StackPanel? Stack, DateTimeOffset Start)>(dayCount);
+        for (var i = 0; i < dayCount; i++)
         {
-            var day = days[i].Day;
-            var values = days[i].Series;
-            var label = AnalyticsDateText.Format(day.Start, AnalyticsDateStyle.Day) + ": "
+            var day = snapshot.Days[i];
+            var start = day.Start;
+            var values = i == 0 ? first : project(day);
+            var columns = values.Count;
+            for (var column = 0; column < columns; column++)
+                tokens[cell++] = values[column].Tokens;
+            var label = AnalyticsDateText.Format(start, AnalyticsDateStyle.Day) + ": "
                 + day.Usage.TotalTokens.ToString("N0", CultureInfo.CurrentCulture) + " tokens, "
                 + string.Join(", ", values.Select(value => value.Title + ": " + value.Tokens.ToString("N0", CultureInfo.CurrentCulture) + " tokens"));
-            var button = Ui.Button("", () => { settingsSelectedDate = day.Start; Update(); });
+            var button = Ui.Button("", () => { settingsSelectedDate = start; Update(); });
             button.Template = ChartBarTemplate(); Motion.SetFeedback(button, false);
             button.Background = Brushes.Transparent; button.BorderThickness = new Thickness(0); button.Margin = new Thickness(0); button.Padding = new Thickness(0);
             button.MinWidth = button.MinHeight = 0; button.HorizontalAlignment = HorizontalAlignment.Left; button.VerticalAlignment = VerticalAlignment.Stretch;
             button.HorizontalContentAlignment = HorizontalAlignment.Stretch; button.VerticalContentAlignment = VerticalAlignment.Stretch;
-            button.Cursor = System.Windows.Input.Cursors.Arrow; button.Tag = day.Start;
+            button.Cursor = System.Windows.Input.Cursors.Arrow; button.Tag = start;
             var content = new Grid(); StackPanel? stack = null;
             if (!line)
             {
@@ -87,14 +88,16 @@ internal sealed partial class UsagePane
                 content.Children.Add(stack);
             }
             button.Content = content; button.ToolTip = label; AutomationProperties.SetName(button, label);
-            AutomationProperties.SetAutomationId(button, (line ? "settings.usage.modelBucket." : "settings.usage.bucket.") + day.Start.ToUnixTimeSeconds());
+            AutomationProperties.SetAutomationId(button, (line ? "settings.usage.modelBucket." : "settings.usage.bucket.") + start.ToUnixTimeSeconds());
             timelineButtons[AutomationProperties.GetAutomationId(button)] = button;
-            Grid.SetColumn(button, 1); chart.Children.Add(button); marks.Add((button, stack, day));
+            Grid.SetColumn(button, 1); chart.Children.Add(button); marks.Add((button, stack, start));
         }
+        var layout = new WindowsSettingsChart(tokens[..cell], dayCount, seriesCount, line);
         var axes = new List<(Line Gridline, TextBlock Label)>();
         var dates = new List<(int Day, TextBlock Label)>();
         var polylines = new List<Polyline>();
         var symbols = new List<Shape>();
+        var interval = snapshot.Range == AnalyticsRange.SevenDays ? 3 : 10;
         var initialized = false;
 
         void CreateVisuals()
@@ -109,22 +112,21 @@ internal sealed partial class UsagePane
                 text.TextTrimming = TextTrimming.CharacterEllipsis; yAxis.Children.Add(text);
                 axes.Add((gridline, text));
             }
-            var interval = snapshot.Range == AnalyticsRange.SevenDays ? 3 : 10;
             for (var i = 0; i < marks.Count; i += interval)
             {
-                var date = Ui.Text(AnalyticsDateText.Format(marks[i].Day.Start, AnalyticsDateStyle.AxisDay), 11, "#A6A6AA");
+                var date = Ui.Text(AnalyticsDateText.Format(marks[i].Start, AnalyticsDateStyle.AxisDay), 11, "#A6A6AA");
                 date.Margin = new Thickness(0); date.TextWrapping = TextWrapping.NoWrap;
                 date.TextTrimming = TextTrimming.CharacterEllipsis; xAxis.Children.Add(date);
                 dates.Add((i, date));
             }
             if (line)
             {
-                for (var index = 0; index < series.Count; index++)
+                for (var index = 0; index < seriesCount; index++)
                 {
                     var color = SettingsSeriesColor(index);
                     var path = new Polyline { Stroke = color, StrokeThickness = 2 };
                     if (index == 0) path.SetResourceReference(Shape.StrokeProperty, "AccentBrush");
-                    for (var i = 0; i < days.Length; i++)
+                    for (var i = 0; i < dayCount; i++)
                     {
                         path.Points.Add(new Point());
                         var symbol = SettingsSeriesSymbol(index, color);
@@ -161,7 +163,7 @@ internal sealed partial class UsagePane
             }
             foreach (var (day, label) in dates)
             {
-                label.Text = AnalyticsDateText.Format(marks[day].Day.Start, AnalyticsDateStyle.AxisDay);
+                label.Text = AnalyticsDateText.Format(marks[day].Start, AnalyticsDateStyle.AxisDay);
                 label.MaxWidth = double.PositiveInfinity;
                 label.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
                 label.MaxWidth = width;
@@ -170,11 +172,11 @@ internal sealed partial class UsagePane
             }
             for (var index = 0; index < polylines.Count; index++)
             {
-                for (var i = 0; i < days.Length; i++)
+                for (var i = 0; i < dayCount; i++)
                 {
                     var x = layout.Days[i].Center; var y = layout.Cell(i, index);
                     polylines[index].Points[i] = new Point(x, y);
-                    var symbol = symbols[index * days.Length + i];
+                    var symbol = symbols[index * dayCount + i];
                     Canvas.SetLeft(symbol, x - 2); Canvas.SetTop(symbol, y - 2);
                 }
             }
