@@ -26,10 +26,8 @@ private final class Publication: @unchecked Sendable {
         sharedEncoding = large ? cr_companion_encoding_new(releaseCompanionObject) : nil
     }
 
-    deinit { cr_companion_encoding_free(sharedEncoding) }
-
-    func confirmed() -> Publication {
-        sharedEncoding == nil ? self : Publication(snapshot, sharing: false)
+    deinit {
+        if let sharedEncoding { cr_companion_encoding_free(sharedEncoding) }
     }
 
     func encoded() throws -> Data {
@@ -67,8 +65,11 @@ public final class CompanionSnapshotWriter: @unchecked Sendable {
     private let lock = NSLock()
     private var pending: Publication?
     private var running = false
-    private var lastWritten: CompanionSnapshot?
     #endif
+
+    // Only this destination's serial queue reads or updates its last success.
+    // Keep the typed snapshot without retaining the shared encoding.
+    private var lastWritten: CompanionSnapshot?
 
     private init(label: String, operation: @escaping @Sendable (Publication) throws -> Void,
                  completion: @escaping Completion) {
@@ -112,25 +113,6 @@ public final class CompanionSnapshotWriter: @unchecked Sendable {
     }
 
     private func drain() {
-        #if CODERIM_RUST_ACCOUNTING
-        while true {
-            let work = cr_companion_queue_take(state)
-            guard let submission = work.submission else { return }
-            let publication = Unmanaged<Publication>.fromOpaque(submission).takeRetainedValue()
-            let snapshot = publication.snapshot
-            if let previous = work.last_success,
-               Unmanaged<Publication>.fromOpaque(previous).takeUnretainedValue().snapshot.providers == snapshot.providers {
-                continue
-            }
-            do {
-                try write(publication)
-                // The successful comparison model outlives this submission; retain
-                // only its typed values and release its transient encoded bytes.
-                cr_companion_queue_commit(state, Unmanaged.passRetained(publication.confirmed()).toOpaque())
-                completion(snapshot, true)
-            } catch { completion(snapshot, false) }
-        }
-        #else
         while let publication = takeNext() {
             let snapshot = publication.snapshot
             guard snapshot.providers != lastWritten?.providers else { continue }
@@ -140,16 +122,18 @@ public final class CompanionSnapshotWriter: @unchecked Sendable {
                 completion(snapshot, true)
             } catch { completion(snapshot, false) }
         }
-        #endif
     }
 
-    #if !CODERIM_RUST_ACCOUNTING
     private func takeNext() -> Publication? {
+        #if CODERIM_RUST_ACCOUNTING
+        guard let submission = cr_companion_queue_pop(state) else { return nil }
+        return Unmanaged<Publication>.fromOpaque(submission).takeRetainedValue()
+        #else
         lock.withLock {
             guard let value = pending else { running = false; return nil }
             pending = nil
             return value
         }
+        #endif
     }
-    #endif
 }

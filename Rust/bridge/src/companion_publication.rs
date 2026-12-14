@@ -29,19 +29,11 @@ impl Drop for Owned {
 struct State {
     running: bool,
     pending: Option<Owned>,
-    last_success: Option<Owned>,
 }
 
 pub struct Queue {
     state: Mutex<State>,
     release: Release,
-}
-
-#[repr(C)]
-#[derive(Default)]
-pub struct Work {
-    submission: *mut c_void,
-    last_success: *mut c_void,
 }
 
 #[unsafe(no_mangle)]
@@ -91,42 +83,21 @@ pub unsafe extern "C" fn cr_companion_queue_submit(
 }
 
 /// # Safety
-/// Only the one serial consumer may take work. The returned submission transfers
-/// an owning reference; last_success is borrowed until this consumer commits.
+/// The queue must be live. Only the single serial consumer may pop work.
+/// A nonnull result transfers the retained host reference to that consumer.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn cr_companion_queue_take(queue: *const Queue) -> Work {
+pub unsafe extern "C" fn cr_companion_queue_pop(queue: *const Queue) -> *mut c_void {
     let Some(queue) = (unsafe { queue.as_ref() }) else {
-        return Work::default();
+        return ptr::null_mut();
     };
     let mut state = queue.state.lock().unwrap();
     let Some(item) = state.pending.take() else {
         state.running = false;
-        return Work::default();
+        return ptr::null_mut();
     };
     let submission = item.value.as_ptr();
     std::mem::forget(item);
-    Work {
-        submission,
-        last_success: state
-            .last_success
-            .as_ref()
-            .map_or(ptr::null_mut(), |s| s.value.as_ptr()),
-    }
-}
-
-/// # Safety
-/// After a successful write the serial consumer transfers a retained model. Its
-/// owner must exclude the cached encoded bytes from this longer-lived reference.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn cr_companion_queue_commit(queue: *const Queue, model: *mut c_void) {
-    let (Some(queue), Some(value)) = (unsafe { queue.as_ref() }, NonNull::new(model)) else {
-        return;
-    };
-    let old = queue.state.lock().unwrap().last_success.replace(Owned {
-        value,
-        release: queue.release,
-    });
-    drop(old);
+    submission
 }
 
 pub struct Encoding {
