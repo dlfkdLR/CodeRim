@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# The runner signals this shell first. Terminate only this step's two process groups.
+# The runner signals this shell first. Terminate only this step's process groups.
 set -m
 # shellcheck disable=SC2329  # Invoked by the INT and TERM traps.
 cancel_setup() {
@@ -25,7 +25,22 @@ trap 'cancel_setup 143' TERM
 simulator_setup=$!
 rustup target add "$@" &
 toolchain_setup=$!
-toolchain_status=0
-wait "$toolchain_setup" || toolchain_status=$?
-wait "$simulator_setup"
-exit "$toolchain_status"
+# The compiled simulator cache excludes Cargo's registry. Resolve just the
+# bridge while the device boots. A workspace fetch also pulls unrelated CLIs.
+registry_setup=
+if [[ ${GITHUB_JOB:-} == mobile-contracts ]]; then
+  targets=()
+  for target in "$@"; do targets+=(--target "$target"); done
+  cargo tree --locked --manifest-path Rust/Cargo.toml --package coderim-accounting-bridge \
+    "${targets[@]}" --edges normal,build --depth 0 >/dev/null &
+  registry_setup=$!
+fi
+
+# Join every child even on failure. Preserve the simulator's error precedence.
+status=0
+if [[ -n "$registry_setup" ]]; then
+  wait "$registry_setup" || status=$?
+fi
+wait "$toolchain_setup" || status=$?
+wait "$simulator_setup" || status=$?
+exit "$status"
