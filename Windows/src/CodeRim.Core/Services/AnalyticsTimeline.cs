@@ -43,7 +43,8 @@ public static class AnalyticsTimeline
             events = events.OrderBy(e => e.OccurredAt).ToArray();
             break;
         }
-        var excludedModels = UsageAnalytics.Estimate(events).ExcludedModels.ToHashSet(StringComparer.Ordinal);
+        UsageAnalytics.MissingCostExports missing = default;
+        var excludedModels = UsageAnalytics.Estimate(events, ref missing).ExcludedModels.ToHashSet(StringComparer.Ordinal);
         var output = new List<AnalyticsBucket>(); var index = 0;
         for (var cursor = start; cursor <= now;)
         {
@@ -52,7 +53,7 @@ public static class AnalyticsTimeline
             var end = next <= now ? next : now == DateTimeOffset.MaxValue ? now : now.AddTicks(1);
             var first = index;
             while (index < events.Length && events[index].OccurredAt < end) index++;
-            var cost = UsageAnalytics.EstimateBucket(events.AsSpan(first, index - first), excludedModels, out var usage);
+            var cost = UsageAnalytics.EstimateBucket(events.AsSpan(first, index - first), excludedModels, ref missing, out var usage);
             output.Add(new(cursor, end, usage, cost));
             if (next <= cursor || next > now) break;
             cursor = next;

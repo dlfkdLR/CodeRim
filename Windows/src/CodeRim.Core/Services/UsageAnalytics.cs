@@ -23,6 +23,24 @@ public static class UsageAnalytics
     private static readonly Dictionary<string, ModelPrice> Prices = ProviderCatalog.ReadResource<ModelPrice[]>("pricing.json").ToDictionary(x => x.Model, StringComparer.Ordinal);
     public static CostSummary Estimate(IEnumerable<UsageEvent> events, IReadOnlySet<string>? excludingModels = null)
     {
+        MissingCostExports missing = default;
+        return Estimate(events, ref missing, excludingModels);
+    }
+
+    // Partial installations may support only some exports. Retry each missing
+    // binding on the next request, without throwing again for every bucket.
+    internal struct MissingCostExports
+    {
+#if CODERIM_RUST_ACCOUNTING
+        internal bool Table;
+        internal bool Timeline;
+        internal bool Model;
+#endif
+    }
+
+    internal static CostSummary Estimate(IEnumerable<UsageEvent> events, ref MissingCostExports missing,
+        IReadOnlySet<string>? excludingModels = null)
+    {
         // A derived List may reimplement IEnumerable and yield rows even with an empty backing list.
         if (events is UsageEvent[] { Length: 0 }
             || events is List<UsageEvent> { Count: 0 } list && list.GetType() == typeof(List<UsageEvent>))
@@ -30,17 +48,19 @@ public static class UsageAnalytics
 #if CODERIM_RUST_ACCOUNTING
         // Small queries can reuse a loaded bridge. Building a table for one or two
         // events can cost more than grouping them locally.
-        if (events is UsageEvent[] { Length: >= 3 and <= 1_000_000 } rows
+        if (!missing.Table && events is UsageEvent[] { Length: >= 3 and <= 1_000_000 } rows
             && (rows.Length >= 512 || RustAccountingLoadState.IsLoaded))
         {
             using var table = RustModelCost.TrySummarizeModels(rows);
             if (table is not null) return PriceTable(table, excludingModels);
+            missing.Table = true;
         }
 #endif
-        return EstimateGroups(events, excludingModels);
+        return EstimateGroups(events, excludingModels, ref missing);
     }
 
-    private static CostSummary EstimateGroups(IEnumerable<UsageEvent> events, IReadOnlySet<string>? excludingModels)
+    private static CostSummary EstimateGroups(IEnumerable<UsageEvent> events, IReadOnlySet<string>? excludingModels,
+        ref MissingCostExports missing)
     {
         decimal amount = 0;
         long excluded = 0;
@@ -49,11 +69,14 @@ public static class UsageAnalytics
         foreach (var group in events.GroupBy(item => item.Model, StringComparer.Ordinal))
         {
 #if CODERIM_RUST_ACCOUNTING
-            if (group is ICollection<UsageEvent> { Count: >= 32 }
-                && RustModelCost.TrySummarize(group) is { } summary)
+            if (!missing.Model && group is ICollection<UsageEvent> { Count: >= 32 })
             {
-                any |= AddPricedModel(group.Key, summary, excludingModels, models, ref amount, ref excluded);
-                continue;
+                if (RustModelCost.TrySummarize(group) is { } summary)
+                {
+                    any |= AddPricedModel(group.Key, summary, excludingModels, models, ref amount, ref excluded);
+                    continue;
+                }
+                missing.Model = true;
             }
 #endif
             var usage = group.Aggregate(TokenUsage.Zero, (sum, item) => sum.Add(item.Usage));
@@ -83,7 +106,9 @@ public static class UsageAnalytics
         }
         return new CostSummary(any || models.Count == 0 ? amount : null, excluded, models.Order(StringComparer.Ordinal).ToArray());
     }
-    internal static CostSummary EstimateBucket(ReadOnlySpan<UsageEvent> rows, IReadOnlySet<string> excluding, out TokenUsage usage)
+
+    internal static CostSummary EstimateBucket(ReadOnlySpan<UsageEvent> rows, IReadOnlySet<string> excluding,
+        ref MissingCostExports missing, out TokenUsage usage)
     {
         if (rows.IsEmpty)
         {
@@ -91,15 +116,16 @@ public static class UsageAnalytics
             return new CostSummary(0m, 0, []);
         }
 #if CODERIM_RUST_ACCOUNTING
-        if (RustAccountingLoadState.IsLoaded)
+        if (!missing.Timeline && RustAccountingLoadState.IsLoaded)
         {
             using var table = RustModelCost.TrySummarizeBucket(rows, out usage);
             if (table is not null) return PriceTable(table, excluding);
+            missing.Timeline = true;
         }
 #endif
         usage = TokenUsage.Zero;
         foreach (var row in rows) usage = usage.Add(row.Usage);
-        return Estimate(rows.ToArray(), excluding);
+        return Estimate(rows.ToArray(), ref missing, excluding);
     }
 
 #if CODERIM_RUST_ACCOUNTING
