@@ -2,9 +2,6 @@ import CodeRimUsageCore
 import Combine
 import CodeRimShared
 import Foundation
-#if CODERIM_RUST_ACCOUNTING
-import CCodeRimAccounting
-#endif
 import WidgetKit
 import os
 
@@ -289,45 +286,44 @@ final class CompanionSnapshotPublisher {
         return minutes < Double(Int32.max) ? Int(minutes) : 0
     }
 
-    #if CODERIM_RUST_ACCOUNTING
-    /// The wire model's local totals are integers. Its fallible floating-point values
-    /// occur in the window readings, history costs and staleness interval.
-    private static func publicationValues(_ provider: CompanionProvider) -> UInt8 {
-        var values: [CRCompanionPublicationValue] = []
-        values.reserveCapacity(4 + provider.limits.windows.count + (provider.history?.days.count ?? 0))
-        func append(_ number: Double?, _ date: Date?) {
-            values.append(CRCompanionPublicationValue(number: number ?? 0,
-                                                      reference_date: date?.timeIntervalSinceReferenceDate ?? 0))
+    /// Match Foundation’s default JSON number policy in place. For dates outside
+    /// 1970–2099, let the actual ISO 8601 encoder decide whether it can write them.
+    private static func publicationValues(areEncodableFor provider: CompanionProvider) -> Bool {
+        var needsEncoder = false
+        func checkDate(_ date: Date?) {
+            if let date, !(-978_307_200.0..<3_124_137_600.0).contains(date.timeIntervalSinceReferenceDate) {
+                needsEncoder = true
+            }
         }
-        append(provider.limits.staleAfterSeconds, provider.limits.updatedAt)
-        for window in provider.limits.windows { append(window.usedPercent, window.resetsAt) }
+
+        guard provider.limits.staleAfterSeconds.isFinite else { return false }
+        checkDate(provider.limits.updatedAt)
+        for window in provider.limits.windows {
+            guard window.usedPercent?.isFinite != false else { return false }
+            checkDate(window.resetsAt)
+        }
         if let local = provider.localUsage {
-            append(nil, local.updatedAt)
-            append(nil, local.periodsAsOf)
+            checkDate(local.updatedAt)
+            checkDate(local.periodsAsOf)
         }
         if let history = provider.history {
-            append(history.estimatedCostUSD, history.updatedAt)
-            for day in history.days { append(day.estimatedCostUSD, day.date) }
+            guard history.estimatedCostUSD?.isFinite != false else { return false }
+            checkDate(history.updatedAt)
+            for day in history.days {
+                guard day.estimatedCostUSD?.isFinite != false else { return false }
+                checkDate(day.date)
+            }
         }
-        return cr_companion_publication_values(values, values.count)
+        guard needsEncoder else { return true }
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        return (try? encoder.encode(provider)) != nil
     }
-    #endif
 
     /// A provider whose projection still cannot be written is replaced by an unavailable entry, so it alone
     /// is missing from the CLI and widgets, never everyone else's numbers.
     static func encodable(_ provider: CompanionProvider) -> CompanionProvider {
-        #if CODERIM_RUST_ACCOUNTING
-        let disposition = Int(publicationValues(provider))
-        if disposition == CR_COMPANION_ENCODABLE { return provider }
-        let needsEncoder = disposition == CR_COMPANION_CHECK_ENCODER
-        #else
-        let needsEncoder = true
-        #endif
-        if needsEncoder {
-            let encoder = JSONEncoder()
-            encoder.dateEncodingStrategy = .iso8601
-            if (try? encoder.encode(provider)) != nil { return provider }
-        }
+        if publicationValues(areEncodableFor: provider) { return provider }
         return CompanionProvider(id: provider.id, name: provider.name, localUsage: nil,
             limits: CompanionLimits(state: .unavailable, updatedAt: nil, windows: [],
                                     message: "Usage is temporarily unavailable."),
