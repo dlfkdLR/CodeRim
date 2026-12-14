@@ -34,7 +34,10 @@ fi
 cd "${project_root}"
 rust_inputs=""
 staging_root=""
+widget_pid=""
 cleanup_build() {
+  # On a failed Swift build the widget may still be reading our Rust inputs.
+  if [[ -n "${widget_pid}" ]]; then wait "${widget_pid}" || true; fi
   if [[ -n "${rust_inputs}" ]]; then rm -rf -- "${rust_inputs}"; fi
   if [[ -n "${staging_root}" ]]; then rm -rf -- "${staging_root}"; fi
 }
@@ -51,6 +54,22 @@ for rust_input in "${CODERIM_RUST_ACCOUNTING_ARCHIVE}" "${CODERIM_RUST_WIDGET_AR
   lipo "${rust_input}" -verify_arch arm64
   lipo "${rust_input}" -verify_arch x86_64
 done
+# These CI jobs own a fresh checkout. The widget uses its own Xcode
+# project and DerivedData, so it can compile alongside the Swift package.
+# Custom scratch paths and releases retain the sequential build.
+if [[ "${GITHUB_ACTIONS:-}" == true &&
+      ( "${GITHUB_JOB:-}" == macos-package-build || "${GITHUB_JOB:-}" == release-build ) &&
+      "${swift_scratch_path}" == "${project_root}/.build/coderim-build" &&
+      -z "${CODERIM_WIDGET_BUILD_PATH:-}" && "${CODERIM_REQUIRE_RELEASE_TAG:-0}" == 0 ]]; then
+  # SwiftPM normally rejects linked roots before the widget runs.
+  # Check both restored build roots before starting either process.
+  if [[ -L .build || -L .build/coderim-build || -L .build/widget-extension ]]; then
+    print -u2 "CI requires separate build directories without symbolic links."
+    exit 1
+  fi
+  "${script_dir}/build_widget.sh" &
+  widget_pid=$!
+fi
 # SwiftPM and the widget builder snapshot their native link inputs by content.
 accounting_flags=(-Xswiftc -DCODERIM_RUST_ACCOUNTING -Xswiftc -I
   -Xswiftc "${project_root}/Rust/bridge/include" -Xlinker "${CODERIM_RUST_ACCOUNTING_ARCHIVE:A}")
@@ -66,7 +85,13 @@ if [[ ! -d "${sparkle_framework}" && -d "${product_directory}/Sparkle.framework"
   sparkle_framework="${product_directory}/Sparkle.framework"
 fi
 
-"${script_dir}/build_widget.sh"
+if [[ -n "${widget_pid}" ]]; then
+  pid=${widget_pid}
+  widget_pid=""
+  wait "${pid}"
+else
+  "${script_dir}/build_widget.sh"
+fi
 widget_path="${CODERIM_WIDGET_BUILD_PATH:-${project_root}/.build/widget-extension}/Build/Products/Release/CodeRimWidget.appex"
 if [[ ! -x "${cli_path}" ]]; then
   print -u2 "CodeRim CLI was not produced at ${cli_path}"
