@@ -61,6 +61,8 @@ internal sealed partial class UsagePane
         var plot = new Canvas { ClipToBounds = true, IsHitTestVisible = false }; Grid.SetColumn(plot, 1); chart.Children.Add(plot);
         var yAxis = new Canvas { IsHitTestVisible = false }; chart.Children.Add(yAxis);
         var xAxis = new Canvas { IsHitTestVisible = false, ClipToBounds = true }; Grid.SetColumn(xAxis, 1); Grid.SetRow(xAxis, 1); chart.Children.Add(xAxis);
+        var dayLabels = dayCount > 1
+            ? AnalyticsDateText.FormatDates(snapshot.Days, AnalyticsDateStyle.Day, static day => day.Start) : null;
         var marks = new List<(Button Button, StackPanel? Stack, DateTimeOffset Start)>(dayCount);
         for (var i = 0; i < dayCount; i++)
         {
@@ -70,7 +72,7 @@ internal sealed partial class UsagePane
             var columns = values.Count;
             for (var column = 0; column < columns; column++)
                 tokens[cell++] = values[column].Tokens;
-            var label = AnalyticsDateText.Format(start, AnalyticsDateStyle.Day) + ": "
+            var label = (dayLabels?[i] ?? AnalyticsDateText.Format(start, AnalyticsDateStyle.Day)) + ": "
                 + day.Usage.TotalTokens.ToString("N0", CultureInfo.CurrentCulture) + " tokens, "
                 + string.Join(", ", values.Select(value => value.Title + ": " + value.Tokens.ToString("N0", CultureInfo.CurrentCulture) + " tokens"));
             var button = Ui.Button("", () => { settingsSelectedDate = start; Update(); });
@@ -114,7 +116,7 @@ internal sealed partial class UsagePane
             }
             for (var i = 0; i < marks.Count; i += interval)
             {
-                var date = Ui.Text(AnalyticsDateText.Format(marks[i].Start, AnalyticsDateStyle.AxisDay), 11, "#A6A6AA");
+                var date = Ui.Text("", 11, "#A6A6AA");
                 date.Margin = new Thickness(0); date.TextWrapping = TextWrapping.NoWrap;
                 date.TextTrimming = TextTrimming.CharacterEllipsis; xAxis.Children.Add(date);
                 dates.Add((i, date));
@@ -161,9 +163,13 @@ internal sealed partial class UsagePane
                 for (var j = 0; j < stack.Children.Count; j++)
                     ((Border)stack.Children[j]).Height = layout.Cell(i, stack.Children.Count - j - 1);
             }
-            foreach (var (day, label) in dates)
+            // Re-read the culture and time zone on every draw, including after a resize.
+            var axisLabels = dates.Count > 1
+                ? AnalyticsDateText.FormatDates(dates, AnalyticsDateStyle.AxisDay, item => marks[item.Day].Start) : null;
+            for (var i = 0; i < dates.Count; i++)
             {
-                label.Text = AnalyticsDateText.Format(marks[day].Start, AnalyticsDateStyle.AxisDay);
+                var (day, label) = dates[i];
+                label.Text = axisLabels?[i] ?? AnalyticsDateText.Format(marks[day].Start, AnalyticsDateStyle.AxisDay);
                 label.MaxWidth = double.PositiveInfinity;
                 label.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
                 label.MaxWidth = width;

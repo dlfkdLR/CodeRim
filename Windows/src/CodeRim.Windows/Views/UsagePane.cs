@@ -505,7 +505,7 @@ internal sealed partial class UsagePane : StackPanel
                 var empty = Ui.Text("No matching " + destination + ".", 11, "#A6A6AA"); empty.Margin = new Thickness(24); readings.Children.Add(empty);
             }
             var dates = destination == "sessions" && groups.Length > 1
-                ? AnalyticsDateText.TryFormatSessionDates(groups, static group => group.LastActivity) : null;
+                ? AnalyticsDateText.FormatDates(groups, AnalyticsDateStyle.DayAndTime, static group => group.LastActivity) : null;
             for (var i = 0; i < groups.Length; i++)
             {
                 var group = groups[i];

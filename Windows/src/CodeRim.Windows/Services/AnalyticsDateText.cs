@@ -41,29 +41,35 @@ internal static class AnalyticsDateText
         catch (EntryPointNotFoundException) { return null; }
     }
 
-    internal static string[]? TryFormatSessionDates<T>(T[] rows, Func<T, DateTimeOffset> activity)
+    internal static string[] FormatDates<T>(IReadOnlyList<T> rows, AnalyticsDateStyle style, Func<T, DateTimeOffset> dateAt)
     {
         var culture = CultureInfo.CurrentCulture;
-        var useIcu = !HasFormattingOverrides(culture, AnalyticsDateStyle.DayAndTime);
+        var useIcu = !HasFormattingOverrides(culture, style);
         var zone = TimeZoneInfo.Local;
-        var result = new string[rows.Length];
+        var result = new string[rows.Count];
         try
         {
-            var formatter = new Formatter(AnalyticsDateStyle.DayAndTime, culture, zone);
+            var formatter = new Formatter(style, culture, zone);
             try
             {
-                for (var i = 0; i < rows.Length; i++)
+                for (var i = 0; i < result.Length; i++)
                 {
-                    var date = activity(rows[i]);
+                    var date = dateAt(rows[i]);
                     var text = useIcu ? formatter.TryFormat(date) : null;
-                    result[i] = text ?? Fallback(date, AnalyticsDateStyle.DayAndTime, culture, zone);
+                    result[i] = text ?? Fallback(date, style, culture, zone);
                 }
                 return result;
             }
             finally { formatter.Dispose(); }
         }
-        catch (DllNotFoundException) { return null; }
-        catch (EntryPointNotFoundException) { return null; }
+        catch (Exception error) when (error is DllNotFoundException or EntryPointNotFoundException)
+        {
+            // A missing ICU entry point affects the whole batch, including a failed close.
+            // Discard partial output and avoid reopening the same library for every label.
+            for (var i = 0; i < result.Length; i++)
+                result[i] = Fallback(dateAt(rows[i]), style, culture, zone);
+            return result;
+        }
     }
 
     // One synchronous render owns the formatter. ICU receives a fixed GMT zone,
