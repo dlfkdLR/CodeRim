@@ -33,7 +33,61 @@ public static partial class MobileSnapshotBuilder
     public static bool ShouldSend(MobileSnapshot body, MobileSnapshot? last, DateTimeOffset? lastAt, TimeSpan heartbeat, DateTimeOffset now)
     {
         if (last is null || lastAt is not { } sent || now - sent >= heartbeat) return true;
+        // Desktop reports use arrays. Preserve the serializer's enumeration and
+        // error behavior for other collections, unexpected shapes and invalid numbers.
+        if (TryCompareReports(last, body, out bool changed)) return changed;
         return JsonSerializer.Serialize(last with { GeneratedAt = 0 }, Compare) != JsonSerializer.Serialize(body with { GeneratedAt = 0 }, Compare);
+    }
+
+    private static bool TryCompareReports(MobileSnapshot previous, MobileSnapshot next, out bool changed)
+    {
+        changed = false;
+        if (next is null || previous.SchemaVersion != next.SchemaVersion ||
+            previous.Providers is not MobileProvider[] left || next.Providers is not MobileProvider[] right || left.Length != right.Length ||
+            previous.Sessions is not MobileSession[] sessions || next.Sessions is not MobileSession[] updates || sessions.Length != updates.Length)
+            return false;
+
+        // Check every number even after a change. The serializer rejects nonfinite
+        // values and writes different representations for positive and negative zero.
+        static bool CompareNumber(double? a, double? b, ref bool different)
+        {
+            if (a is { } x && !double.IsFinite(x) || b is { } y && !double.IsFinite(y)) return false;
+            different |= a.HasValue != b.HasValue ||
+                BitConverter.DoubleToInt64Bits(a.GetValueOrDefault()) != BitConverter.DoubleToInt64Bits(b.GetValueOrDefault());
+            return true;
+        }
+
+        static bool TextChanged(string? a, string? b)
+        {
+            if (a == b) return false;
+            // Distinct unpaired surrogates can encode as the same replacement character.
+            if (!a.AsSpan().ContainsAnyInRange('\uD800', '\uDFFF') && !b.AsSpan().ContainsAnyInRange('\uD800', '\uDFFF')) return true;
+            return JsonSerializer.Serialize(a, Compare) != JsonSerializer.Serialize(b, Compare);
+        }
+
+        for (int i = 0; i < left.Length; i++)
+        {
+            var a = left[i]; var b = right[i];
+            if (a is null || b is null || !CompareNumber(a.UpdatedAt, b.UpdatedAt, ref changed) ||
+                a.Windows is not MobileWindow[] first || b.Windows is not MobileWindow[] second || first.Length != second.Length)
+                return false;
+            changed = changed || a.TodayTokens != b.TodayTokens || TextChanged(a.Id, b.Id) || TextChanged(a.Name, b.Name) ||
+                TextChanged(a.State, b.State) || TextChanged(a.LocalState, b.LocalState);
+            for (int j = 0; j < first.Length; j++)
+            {
+                var x = first[j]; var y = second[j];
+                if (x is null || y is null || !CompareNumber(x.RemainingPercent, y.RemainingPercent, ref changed) ||
+                    !CompareNumber(x.ResetsAt, y.ResetsAt, ref changed)) return false;
+                changed = changed || TextChanged(x.Name, y.Name);
+            }
+        }
+        for (int i = 0; i < sessions.Length; i++)
+        {
+            var a = sessions[i]; var b = updates[i];
+            if (a is null || b is null || !CompareNumber(a.Since, b.Since, ref changed)) return false;
+            changed = changed || TextChanged(a.ProviderID, b.ProviderID) || TextChanged(a.Phase, b.Phase) || TextChanged(a.Title, b.Title);
+        }
+        return true;
     }
 
     public static MobileSnapshot Create(CompanionSnapshot snapshot, IReadOnlyList<SessionActivity> sessions, bool shareTitles, DateTimeOffset now)
