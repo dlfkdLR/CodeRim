@@ -50,11 +50,18 @@ enum CLIInstaller {
     @discardableResult
     static func repairExistingInstallation(appURL: URL = Bundle.main.bundleURL,
         binDirectory: URL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".local/bin")) throws -> Int {
+        let directory = binDirectory.standardizedFileURL.resolvingSymlinksInPath()
+        // A directory URL can go straight to the installer. Otherwise
+        // confirm the directory is missing before skipping repair. A link
+        // to an existing directory may have no trailing slash.
+        if !directory.hasDirectoryPath, directory.isFileURL,
+           access(directory.path, F_OK) != 0, errno == ENOENT {
+            return 0
+        }
         let manager = FileManager.default
         let app = appURL.standardizedFileURL.resolvingSymlinksInPath()
         let helper = app.appendingPathComponent("Contents/Helpers/CodeRimCLI")
         guard manager.isExecutableFile(atPath: helper.path) else { return 0 }
-        let directory = binDirectory.standardizedFileURL.resolvingSymlinksInPath()
         #if CODERIM_RUST_ACCOUNTING
         if let count = try rustLinks(app: app, helper: helper, directory: directory, install: false) {
             return count
