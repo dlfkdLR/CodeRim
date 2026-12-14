@@ -57,6 +57,9 @@ impl TokenUsage {
         }
     }
 
+    // Keep Windows batch pricing and aggregation in their callers without changing
+    // code generation for the Apple SQLite reader.
+    #[cfg_attr(windows, inline)]
     pub fn adding(self, other: Self) -> Self {
         Self {
             input: add_counts(self.input, other.input),

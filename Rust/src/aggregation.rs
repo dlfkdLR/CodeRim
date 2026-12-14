@@ -33,6 +33,8 @@ impl Default for PeriodTotals {
 }
 
 impl PeriodTotals {
+    // Inline the per-event fold and its token additions together across the Windows bridge.
+    #[cfg_attr(windows, inline)]
     pub fn record(
         &mut self,
         bounds: PeriodBounds,
