@@ -32,6 +32,28 @@ const INVALID: Totals = Totals {
     month: -1,
 };
 
+// Keep this scratch space off the common path for short or ordered histories.
+// Recent DateOnly day numbers fit the bitmap. For sparse inputs or calendar
+// seconds, return false to use sorting. A repeated offset means invalid input
+// (a duplicate day, or a future date which is invalid in its own right).
+#[inline(never)]
+fn dense_unique(rows: &[Bucket], as_of: i64) -> Option<bool> {
+    let mut seen = [0u64; 512];
+    for row in rows {
+        let distance = as_of.abs_diff(row.day);
+        if distance >= 32_768 {
+            return Some(false);
+        }
+        let bit = 1u64 << (distance % 64);
+        let word = &mut seen[(distance / 64) as usize];
+        if *word & bit != 0 {
+            return None;
+        }
+        *word |= bit;
+    }
+    Some(true)
+}
+
 fn aggregate(rows: &mut [Bucket], bounds: Bounds) -> Option<Totals> {
     let week = bounds.week_start..bounds.week_end;
     let month = bounds.month_start..bounds.month_end;
@@ -39,9 +61,13 @@ fn aggregate(rows: &mut [Bucket], bounds: Bounds) -> Option<Totals> {
         return None;
     }
 
-    // The hosts no longer need the temporary rows. Sort in place to detect
-    // duplicates without a second allocation. Only nonnegative sums are valid.
-    rows.sort_unstable_by_key(|row| row.day);
+    // A checked prefix can be reused. Avoid reordering chronological or reverse runs.
+    if !rows.is_sorted_by(|a, b| a.day >= b.day)
+        && !rows.is_sorted_by(|a, b| a.day <= b.day)
+        && (rows.len() < 256 || !dense_unique(rows, bounds.as_of)?)
+    {
+        rows.sort_unstable_by_key(|row| row.day);
+    }
     let mut previous = None;
     let mut result = Totals::default();
     for &Bucket { day, tokens } in rows.iter() {
@@ -179,6 +205,40 @@ mod tests {
             ),
             INVALID
         );
+    }
+
+    #[test]
+    fn monotonic_and_mixed_prefixes_preserve_validation() {
+        let mut rows: Vec<_> = (0..2048)
+            .map(|offset| Bucket {
+                day: 31 - offset,
+                tokens: 1,
+            })
+            .collect();
+        for count in [64, 128, 256, 512, 1024, 2048] {
+            assert_eq!(
+                aggregate(&mut rows[..count], PERIOD),
+                Some(Totals {
+                    today: 1,
+                    week: 5,
+                    month: 2
+                })
+            );
+            assert_eq!(rows[0].day, 31);
+        }
+        rows.swap(0, 700);
+        rows[300].day = 31 - 32_767;
+        assert!(aggregate(&mut rows, PERIOD).is_some());
+        assert_eq!(rows[0].day, 31 - 700);
+        rows[2000].day = rows[300].day;
+        assert!(aggregate(&mut rows, PERIOD).is_none());
+        rows[2000].day = 31 - 32_768;
+        assert!(aggregate(&mut rows, PERIOD).is_some());
+        rows[0].day = i64::MIN;
+        rows[1999].day = i64::MIN;
+        assert!(aggregate(&mut rows, PERIOD).is_none());
+        rows[1999].day = i64::MAX;
+        assert!(aggregate(&mut rows, PERIOD).is_none());
     }
 
     #[test]
