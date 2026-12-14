@@ -27,7 +27,7 @@ internal sealed class ProfileUsageStore : IDisposable
     private CancellationTokenSource? pending;
     private Task? active;
     private string? accountKey;
-    private string? calendarKey;
+    private (DateOnly Day, string Zone, TimeSpan Offset, WeekStart Week)? calendarKey;
     private DateTimeOffset lastAttempt;
     private bool disposed;
     internal ProfileUsageSnapshot? Snapshot { get; private set; }
@@ -66,7 +66,8 @@ internal sealed class ProfileUsageStore : IDisposable
             SystemEvents.TimeChanged += TimeChanged;
             SystemEvents.PowerModeChanged += PowerModeChanged;
             timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(2) };
-            timer.Tick += Tick; timer.Start();
+            timer.Tick += Tick;
+            timer.IsEnabled = Enabled;
         }
     }
     private static ProfileCredential LoadCredential()
@@ -104,7 +105,13 @@ internal sealed class ProfileUsageStore : IDisposable
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Security.SecurityException)
         { throw new ProfileCredentialException(); }
     }
-    private void SettingsChanged(object? sender, EventArgs args) { _ = RefreshAsync(); }
+    private void SettingsChanged(object? sender, EventArgs args)
+    {
+        if (disposed) return;
+        // Settings changes also reach the store while polling is stopped.
+        if (timer is not null) timer.IsEnabled = Enabled;
+        _ = RefreshAsync();
+    }
     private void Tick(object? sender, EventArgs args) { _ = RefreshAsync(); }
     private void TimeChanged(object? sender, EventArgs args) { _ = CalendarContextChangedAsync(); }
     private void PowerModeChanged(object sender, PowerModeChangedEventArgs args)
@@ -181,12 +188,13 @@ internal sealed class ProfileUsageStore : IDisposable
         catch (Exception error) when (error is ProfileCredentialException or IOException or UnauthorizedAccessException)
         { return ProfileUsageStatus.CredentialsUnavailable; }
     }
-    private string CalendarKey(DateTimeOffset now) => now.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) + ":" + TimeZoneInfo.Local.Id + ":" + now.Offset + ":" + settings.Current.WeekStart;
+    private (DateOnly Day, string Zone, TimeSpan Offset, WeekStart Week) CalendarKey(DateTimeOffset now)
+        => (DateOnly.FromDateTime(now.DateTime), TimeZoneInfo.Local.Id, now.Offset, settings.Current.WeekStart);
     private void Reset(ProfileUsageStatus status)
     {
         pending?.Cancel(); pending = null; active = null;
         var changed = Snapshot is not null || Status != status;
-        Snapshot = null; Status = status; accountKey = calendarKey = null; lastAttempt = default;
+        Snapshot = null; Status = status; accountKey = null; calendarKey = null; lastAttempt = default;
         if (changed) Changed?.Invoke();
     }
     public void Dispose()
