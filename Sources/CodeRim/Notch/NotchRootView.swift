@@ -30,20 +30,21 @@ struct NotchRootView: View {
 
                 if let snapshot = model.hoveredSnapshot, let index = model.hoveredIndex,
                    model.isExpanded {
+                    let cardHeight = model.cardHeight(for: snapshot)
                     TooltipCard(
                         snapshot: snapshot,
                         activity: model.activity(for: snapshot.id),
                         now: model.now,
                         direction: model.edge.tooltipDirection,
                         sessionCap: model.sessionCap,
-                        maxHeight: model.cardHeight(for: snapshot),
+                        maxHeight: cardHeight,
                         tokenTotals: model.sessionTokenTotals[snapshot.id] ?? [:],
                         onSessionExpansionChanged: { model.expandedSessionProviderID = $0 ? snapshot.id : nil },
                         resetTimeFormat: model.resetTimeFormat,
                         onSwitchAccount: model.onSwitchAccount.map { action in { action(snapshot.id) } }
                     )
                         // Move one card between cells; only its contents crossfade by identity in TooltipCard.
-                        .position(tooltipCentre(place, index: index, snapshot: snapshot))
+                        .position(tooltipCentre(place, index: index, cardHeight: cardHeight))
                         .transition(.opacity.combined(with: .offset(
                             x: model.edge.outward.x * NotchDesign.px(24),
                             y: model.edge.outward.y * NotchDesign.px(24)
@@ -274,11 +275,9 @@ struct NotchRootView: View {
     /// The tooltip is the card plus its tail; `position` centres that pair, so
     /// the tail lands on the hovered cell and the card sits beyond it.
     private func tooltipCentre(
-        _ place: NotchPlacement, index: Int, snapshot: ProviderSnapshot
+        _ place: NotchPlacement, index: Int, cardHeight: CGFloat
     ) -> CGPoint {
-        let card = model.edge.isVertical
-            ? NotchLayout.cardWidth
-            : model.cardHeight(for: snapshot)
+        let card = model.edge.isVertical ? NotchLayout.cardWidth : cardHeight
         // The ring it points at has moved with the notch, so the tail follows
         // it — but the card beyond the tail is drawn at its own size, and
         // `tooltipInset` already ends where the drawn notch does.
