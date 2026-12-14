@@ -149,6 +149,41 @@ final class UsageStoreLifecycleTests: XCTestCase {
         XCTAssertGreaterThan(defaults.policyReads, stopped)
     }
 
+    func testFileChangesAfterStopAreIgnoredUntilObservationRestarts() async throws {
+        let fixture = try Fixture()
+        defer { fixture.remove() }
+        try fixture.write(output: 17)
+        fixture.defaults.set(RefreshMode.automatic.rawValue, forKey: "refreshMode")
+        let store = fixture.store
+        store.startAutomaticRefresh()
+        defer { store.stopAutomaticRefresh() }
+        let stop = store.$isRefreshing.sink { active in
+            if active { store.stopAutomaticRefresh() }
+        }
+        await store.refresh()
+        stop.cancel()
+        let lastRead = try XCTUnwrap(store.lastSourceRefreshAt)
+        XCTAssertEqual(store.snapshot.allTime.totalTokens, 117)
+
+        try fixture.write(output: 456)
+        // Allow both the file stream latency and the store debounce to elapse.
+        try await Task.sleep(for: .milliseconds(1500))
+        XCTAssertEqual(store.lastSourceRefreshAt, lastRead)
+        XCTAssertEqual(store.snapshot.allTime.totalTokens, 117)
+
+        store.startAutomaticRefresh()
+        try await Task.sleep(for: .milliseconds(200))
+        try fixture.write(output: 789)
+        let clock = ContinuousClock()
+        let deadline = clock.now + .seconds(5)
+        while store.lastSourceRefreshAt == lastRead || store.isRefreshing {
+            guard clock.now < deadline else { break }
+            try await Task.sleep(for: .milliseconds(25))
+        }
+        XCTAssertNotEqual(store.lastSourceRefreshAt, lastRead)
+        XCTAssertEqual(store.snapshot.allTime.totalTokens, 889)
+    }
+
     func testManualWakeAndChangedRefreshPreferenceSurviveReopen() async throws {
         let fixture = try Fixture()
         defer { fixture.remove() }

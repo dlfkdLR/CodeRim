@@ -90,7 +90,8 @@ actor CodexUsageCollector {
 
     private let provider: UsageProvider
     private let database: SQLiteDatabase
-    private let roots: [URL]
+    /// The store watches exactly the directories this collector scans.
+    let roots: [URL]
     private let discovery = CodexSourceDiscovery()
     private let maximumBytesPerRefresh: Int64
     private let maximumRefreshDuration: Duration

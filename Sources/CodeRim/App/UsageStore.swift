@@ -23,7 +23,7 @@ final class UsageStore: ObservableObject {
 
     private let defaults: UserDefaults
     private var collector: CodexUsageCollector?
-    private var sourceRoots: [URL] = []
+    private var sourceRoots: [URL] { collector?.roots ?? [] }
     private var watcher: CodexSessionWatcher?
     private var watcherTask: Task<Void, Never>?
     private var debounceTask: Task<Void, Never>?
@@ -327,7 +327,6 @@ final class UsageStore: ObservableObject {
 
         let collector = CodexUsageCollector(database: setup.0, roots: setup.1, provider: provider)
         self.collector = collector
-        sourceRoots = setup.1
         resumeWatcherIfNeeded()
         return collector
     }
