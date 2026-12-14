@@ -1,3 +1,4 @@
+import CoreServices
 import Foundation
 import XCTest
 @testable import CodeRim
@@ -29,6 +30,25 @@ final class CodexSessionWatcherTests: XCTestCase {
         try Data("{}\n".utf8).write(to: sessions.appendingPathComponent("session.jsonl"))
 
         await fulfillment(of: [event], timeout: 5)
+    }
+
+    func testRemovalUnderPhysicalTemporaryPathMatchesOnlyWatchedDirectory() throws {
+        let name = UUID().uuidString
+        let root = URL(fileURLWithPath: "/tmp", isDirectory: true).appendingPathComponent(name, isDirectory: true)
+        let sessions = root.appendingPathComponent("sessions", isDirectory: true)
+        try FileManager.default.createDirectory(at: sessions, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let file = sessions.appendingPathComponent("오늘 #1.jsonl")
+        try Data("{}\n".utf8).write(to: file)
+        let watcher = CodexSessionWatcher(roots: [root], sourceRoots: [sessions])
+        let physical = "/private/tmp/\(name)"
+        let event = physical + "/sessions/오늘 #1.jsonl"
+        XCTAssertTrue(watcher.shouldRefresh(path: event, flags: 0))
+        try FileManager.default.removeItem(at: file)
+        let removed = FSEventStreamEventFlags(kFSEventStreamEventFlagItemRemoved)
+        XCTAssertTrue(watcher.shouldRefresh(path: event, flags: removed))
+        XCTAssertFalse(watcher.shouldRefresh(path: physical + "/sessions-old", flags: removed))
+        XCTAssertFalse(watcher.shouldRefresh(path: physical + "/other.jsonl", flags: removed))
     }
 
     func testStoppingWatcherFinishesItsEventStream() async {

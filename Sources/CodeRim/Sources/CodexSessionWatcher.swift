@@ -98,29 +98,31 @@ final class CodexSessionWatcher: @unchecked Sendable {
                 | kFSEventStreamEventFlagMount | kFSEventStreamEventFlagUnmount
         )
         if flags & rescanFlags != 0 { return true }
-        return matchesEventPath(path)
+        return matchesEventPath(path, flags: flags)
     }
 
     // Keep Foundation URL setup off the immediate rescan path.
-    private func matchesEventPath(_ path: String) -> Bool {
-        // Only path components are compared. Inferring the directory hint from
-        // the event avoids querying a file that may already have disappeared.
+    private func matchesEventPath(_ path: String, flags: FSEventStreamEventFlags) -> Bool {
         let url = URL(filePath: path, directoryHint: .inferFromPath)
-        #if CODERIM_RUST_ACCOUNTING
-        if matchesSource(url.standardizedFileURL.path) { return true }
-        return matchesSource(url.resolvingSymlinksInPath().standardizedFileURL.path)
-        #else
-        let paths = [url.standardizedFileURL.path, url.resolvingSymlinksInPath().standardizedFileURL.path]
-        return paths.contains { path in
-            sourceRoots.contains { root in
-                path == root || path.hasPrefix(root + "/") || root.hasPrefix(path + "/")
+        let standard = url.standardizedFileURL.path
+        if matchesSource(standard) { return true }
+
+        // After unlink, the event may retain /private/tmp or /private/var while
+        // the registered root uses /tmp or /var. Check the exact name first.
+        // Only accept the alias if Foundation confirms the surviving parent.
+        if flags & FSEventStreamEventFlags(kFSEventStreamEventFlagItemRemoved) != 0,
+           path.hasPrefix("/private/"), standard == path, !path.utf8.contains(0) {
+            let alias = String(path.dropFirst("/private".count))
+            if matchesSource(alias),
+               url.deletingLastPathComponent().standardizedFileURL.path == (alias as NSString).deletingLastPathComponent {
+                return true
             }
         }
-        #endif
+        return matchesSource(url.resolvingSymlinksInPath().standardizedFileURL.path)
     }
 
-    #if CODERIM_RUST_ACCOUNTING
     private func matchesSource(_ path: String) -> Bool {
+        #if CODERIM_RUST_ACCOUNTING
         if let asciiRoots {
             var path = path
             let result = path.withUTF8 { bytes in
@@ -128,11 +130,11 @@ final class CodexSessionWatcher: @unchecked Sendable {
             }
             if result < 2 { return result == 1 }
         }
+        #endif
         return sourceRoots.contains { root in
             path == root || path.hasPrefix(root + "/") || root.hasPrefix(path + "/")
         }
     }
-    #endif
 
     func stop() {
         lock.lock()
