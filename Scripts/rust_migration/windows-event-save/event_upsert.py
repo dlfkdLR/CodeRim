@@ -4,12 +4,12 @@ import hashlib
 import json
 import shutil
 import sqlite3
-from session_writer import invoke
+from session_writer import compare_encodings, invoke
 
 
 def compare_upserts(work, bins, contents):
-    receipts = {}
-    for provider, encoding in (("codex", "UTF-8"), ("claude", "UTF-16be")):
+    def compare(provider, encoding):
+        receipts = {}
         seed = work / f"upsert-{provider}-seed.db"
         with closing(sqlite3.connect(seed)) as db, db:
             db.execute(f"PRAGMA encoding='{encoding}'")
@@ -64,4 +64,6 @@ def compare_upserts(work, bins, contents):
             assert all(r == records[0] for r in records), (provider, mode, source, count)
             text = json.dumps(records[0], sort_keys=True, default=lambda blob: {"blob": blob.hex()})
             receipts[f"{provider}/{mode}/{source}/{count}"] = hashlib.sha256(text.encode()).hexdigest()
-    return receipts
+        return receipts
+
+    return compare_encodings((("codex", "UTF-8"), ("claude", "UTF-16be")), compare)

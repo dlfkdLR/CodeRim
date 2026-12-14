@@ -1,4 +1,5 @@
 """Exercise the session writer through public repository operations and its shipped SQLite provider."""
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 import hashlib
 import json
@@ -28,11 +29,26 @@ def seed(path, encoding, binary, provider):
         db.execute("INSERT INTO cutoffs VALUES (?, -3)", (provider,))
 
 
+def compare_encodings(cases, compare):
+    # Each lane owns its files. Preserve input order and join all workers before
+    # any timed writes, even if a comparison or a child process fails.
+    results = {}
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        pending = [pool.submit(compare, provider, encoding) for provider, encoding in cases]
+        for future in pending:
+            batch = future.result()
+            if results.keys() & batch.keys():
+                raise ValueError("Duplicate history comparison")
+            results.update(batch)
+    return results
+
+
 def compare_session_writes(work, bins, library, contents):
     identity = invoke(bins["rust"], library, "session-writer-identity")
     assert identity["verified"] and identity["mismatchesRejected"] == 3
-    receipts = {}
-    for provider, encoding in (("codex", "UTF-8"), ("claude", "UTF-16le"), ("Codex", "UTF-16be")):
+
+    def compare(provider, encoding):
+        receipts = {}
         for mode in ("merge", "rebuild", "enumerator", "null-image", "link", "metadata", "attachment"):
             values = []
             for label, binary in bins.items():
@@ -64,6 +80,9 @@ def compare_session_writes(work, bins, library, contents):
                 values.append((result, after, resumed, contents(path)))
             assert values[0] == values[1] == values[2], (provider, mode)
             receipts[f"{provider}/{mode}"] = hashlib.sha256(json.dumps(values[0]).encode()).hexdigest()
+        return receipts
+
+    receipts = compare_encodings((("codex", "UTF-8"), ("claude", "UTF-16le"), ("Codex", "UTF-16be")), compare)
     timings = {}
     for provider in ("codex", "claude"):
         for links, images in ((1, 0), (300, 6), (1500, 1)):

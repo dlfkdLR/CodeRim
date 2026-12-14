@@ -4,12 +4,12 @@ import hashlib
 import json
 import sqlite3
 import statistics
-from session_writer import invoke
+from session_writer import compare_encodings, invoke
 
 
 def compare_repair_marks(work, bins, contents):
-    cases = {}
-    for provider, encoding in (("codex", "UTF-8"), ("claude", "UTF-16le"), ("codex", "UTF-16be")):
+    def compare(provider, encoding):
+        cases = {}
         for mode in ("merge", "rebuild", "abort"):
             sides = []
             for label, binary in bins.items():
@@ -39,7 +39,9 @@ def compare_repair_marks(work, bins, contents):
                 sides.append((result, state, resume, contents(path)))
             assert sides[0] == sides[1] == sides[2], (provider, mode)
             cases[f"{encoding}/{mode}"] = hashlib.sha256(json.dumps(sides[0]).encode()).hexdigest()
+        return cases
 
+    cases = compare_encodings((("codex", "UTF-8"), ("claude", "UTF-16le"), ("codex", "UTF-16be")), compare)
     timings = {}
     for mode in ("ordinary", "damaged"):
         outputs = {}
