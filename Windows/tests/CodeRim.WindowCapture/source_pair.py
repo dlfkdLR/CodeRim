@@ -552,10 +552,7 @@ def main():
         if record["compositorPixelsEqual"] is None:
             missing.append(name + " (WGC)")
         if record["physicalPixelsEqual"] is None:
-            if args.arch == "x64":
-                missing.append(name + " (desktop)")
-            else:
-                print(f"::warning::{name}: ARM64 desktop comparison is unverified. See the ownership receipts.")
+            missing.append(name + " (desktop)")
     samples = {"projects-first": 1, "sessions-first": 1, "projects-refresh": 7, "sessions-search-all": 7, "sessions-search-one": 7}
     for version, timings in costs.items():
         if (not timings or set(timings) != set(samples)
