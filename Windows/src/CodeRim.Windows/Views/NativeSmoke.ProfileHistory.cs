@@ -13,6 +13,22 @@ namespace CodeRim.Windows.Views;
 
 internal static partial class NativeSmoke
 {
+    // Keep owner-rendered MSI and MSIX frames intact. Compare the input state at
+    // capture time without moving the pointer or retaining external window details.
+    private sealed record MonthInput(bool PointerInside, bool FixtureAtPointer, bool FixtureForeground,
+        bool IsMouseOver, bool IsPressed, bool IsKeyboardFocusWithin);
+
+    private static MonthInput ObserveMonth(Window window, Button month)
+    {
+        var handle = new System.Windows.Interop.WindowInteropHelper(window).Handle;
+        var cursor = System.Windows.Forms.Cursor.Position;
+        var local = month.PointFromScreen(new Point(cursor.X, cursor.Y));
+        return new(local.X >= 0 && local.Y >= 0 && local.X < month.ActualWidth && local.Y < month.ActualHeight,
+            handle != IntPtr.Zero && IsFixtureAt(handle, cursor.X, cursor.Y),
+            handle != IntPtr.Zero && ForegroundWindow() == handle,
+            month.IsMouseOver, month.IsPressed, month.IsKeyboardFocusWithin);
+    }
+
     private static async Task ProfileHistoryRegression(AppSettingsStore settings, CredentialVault vault, string directory)
     {
         var before = settings.Current; DashboardWindow? window = null; DashboardStore? localStore = null;
@@ -74,7 +90,8 @@ internal static partial class NativeSmoke
                 && todayMetric.Text == TokenFormatter.Format(expectedToday, settings.Current.NumberStyle),
                 "Account history navigation changed the Today total or its formatted text.");
             Capture(window, Path.Combine(directory, "windows-account-history-overview.png"));
-            var screen = CaptureScreen(window, Path.Combine(directory, "windows-account-history-overview.screen.png"));
+            var screen = CaptureScreen(window, Path.Combine(directory, "windows-account-history-overview.screen.png"),
+                Button("usage.history.month"));
             var metricOrigin = todayMetric.PointToScreen(new Point());
             var metricDpi = System.Windows.Media.VisualTreeHelper.GetDpi(todayMetric);
             var metricScreenBounds = new Rect(metricOrigin, new Size(todayMetric.ActualWidth * metricDpi.DpiScaleX,

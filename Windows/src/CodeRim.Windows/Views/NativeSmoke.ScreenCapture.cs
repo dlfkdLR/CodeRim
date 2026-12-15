@@ -47,8 +47,10 @@ internal static partial class NativeSmoke
     // An active WPF window may still be covered by setup or a different desktop.
     // Save only owner-rendered pixels after a physical-screen comparison. The
     // separate WPF .png and geometry remain available if this check cannot run.
-    private static DesktopCapture CaptureScreen(Window window, string output)
+    private static DesktopCapture CaptureScreen(Window window, string output,
+        System.Windows.Controls.Button? historyMonth = null)
     {
+        var beforeScreen = historyMonth is null ? null : ObserveMonth(window, historyMonth);
         File.Delete(output); // A previous run must not survive an unverified attempt.
         File.Delete(output + ".capture.json");
         var ownedOutput = Path.ChangeExtension(output, "hwnd.png");
@@ -105,6 +107,7 @@ internal static partial class NativeSmoke
             captureStatus = reason, screenPixelsVerified = verified, method = "PrintWindow client / desktop exact RGB",
             requested, nativeClient, virtualScreen, visibleBounds = bounds,
             ownedSamplePoints, samplePoints = 9, attempts,
+            historyMonth = historyMonth is null ? null : new { beforeScreen, afterScreen = ObserveMonth(window, historyMonth) },
             captured,
             fullWindowCaptured = verified && nativeClient.HasValue && requested == nativeClient.Value && requested == bounds,
             window.Left, window.Top, window.ActualWidth, window.ActualHeight, window.IsActive,

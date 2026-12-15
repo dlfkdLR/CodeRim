@@ -18,11 +18,19 @@ internal static class OwnedBackdrop
     internal static object Compare(nint source, int pid, Rectangle client, byte[] frame, bool straightAlpha, bool traceOverlap)
     {
         var top = Samples(source, 0, client);
-        if (top != 9) return new { status = "fixture-not-visible", initiallyOwned = top,
-            fixtureVisible = IsWindowVisible(source), fixtureMinimized = IsIconic(source),
-            fixtureForeground = GetForegroundWindow() == source, foregroundPresent = GetForegroundWindow() != 0,
-            fixtureDesktopReceivesInput = DesktopReceivesInput(source), interactive = Environment.UserInteractive,
-            remoteSession = System.Windows.Forms.SystemInformation.TerminalServerSession };
+        if (top != 9)
+        {
+            // Distinguish foreground occlusion on this runner from tray diagnostics
+            // collected on another machine. Never read a pixel on this failure path.
+            var foreground = GetForegroundWindow();
+            int? foregroundSamples = foreground != 0 && foreground != source ? Samples(foreground, 0, client) : null;
+            return new { status = "fixture-not-visible", initiallyOwned = top,
+                fixtureVisible = IsWindowVisible(source), fixtureMinimized = IsIconic(source),
+                fixtureForeground = foreground == source, foregroundPresent = foreground != 0,
+                otherForegroundSamples = foreground == GetForegroundWindow() ? foregroundSamples : null,
+                fixtureDesktopReceivesInput = DesktopReceivesInput(source), interactive = Environment.UserInteractive,
+                remoteSession = System.Windows.Forms.SystemInformation.TerminalServerSession };
+        }
         nint instance = GetModuleHandleW(null);
         nint brush = CreateSolidBrush((uint)(BackColor.R | BackColor.G << 8 | BackColor.B << 16));
         if (brush == 0) throw new Win32Exception(Marshal.GetLastWin32Error());
