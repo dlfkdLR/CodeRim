@@ -1,0 +1,130 @@
+{
+  "revision": "35c170479305e6103ebbcf58becc8c10c53b1d17",
+  "platform": "Apple Silicon, macOS 26.6.2. x86_64 via Rosetta. Rust 1.99.1. Synthetic probes only.",
+  "ownership": {
+    "mobile": {
+      "base": "e7bae7e91fd4040bdca8049a57e2bbf45537360f",
+      "commit": "89d00e53a64142a2b7bde1b8544a505ff23ae1b7",
+      "sourcesSHA256": {
+        "Rust/bridge/src/mobile.rs": "84e97646aedbda05b889385f4bb782fc6bb9682e6fa99ce8d1218ec8338126f8",
+        "Rust/bridge/src/digest_text.rs": "aa2dede3c7e32a6417a536ec7b83b8827b925c33aca3db7b756665b06080b50c",
+        "Rust/bridge/include/coderim_mobile.h": "21142d2f3c0820b0664a59988401869c2ad90071e82a0eaee7f1fc07d747892b"
+      },
+      "checks": [
+        "fmt",
+        "clippy",
+        "build-iphoneos",
+        "build-iphonesimulator",
+        "link-iphoneos-arm64",
+        "link-iphonesimulator-arm64",
+        "link-iphonesimulator-x86_64",
+        "test-aarch64",
+        "bridge-aarch64",
+        "swift-aarch64",
+        "test-x86_64",
+        "bridge-x86_64",
+        "swift-x86_64"
+      ],
+      "bridgeTestsPerMacArchitecture": 128,
+      "formalController": "INCONCLUSIVE",
+      "independentlyReviewedDimensions": 6,
+      "callers": [
+        "iOS/CodeRimMobile/MobileAppModel.swift",
+        "Rust/bridge/src/storage_identity.rs"
+      ],
+      "registration": {
+        "driver": "Scripts/rust_migration/mobile-registration/check.py",
+        "scope": "Published Swift, native fallback and Rust with a scripted relay and virtual waits",
+        "rowsPerArchitecture": 738,
+        "outputSHA256": "658d66258e3f7fd9aaf726213d67c0d42ac1da64ce1e42f1f7cc3e717a39113d"
+      },
+      "extraProbe": {
+        "scope": "Local C caller on both revisions and both Mac architectures. Initialized output with sentinel bytes. Uninitialized output is separately covered by the candidate Rust tests.",
+        "exactLengthRange": [
+          1,
+          4096
+        ],
+        "oneByteShortRange": [
+          1,
+          4096
+        ],
+        "empty": 1,
+        "sharedMobileAndDesktopDigestComparisons": 256
+      },
+      "iosLink": {
+        "deploymentTarget": "17.2",
+        "archiveBuilder": "iOS/Config/build_mobile_rust.py",
+        "device": [
+          "arm64"
+        ],
+        "simulator": [
+          "arm64",
+          "x86_64"
+        ],
+        "symbols": [
+          "cr_mobile_push_token_hex",
+          "cr_mobile_digest_hex"
+        ],
+        "execution": false
+      },
+      "limits": [
+        "First isolated Clippy lacked Windows providers.json and build properties. They were copied from the same commit before running the complete workspace lint again.",
+        "Apple nm failed on Rust LLVM 23 compiler-builtins bitcode in the static archive. Each iOS slice was then linked using the real C header. Both exports were checked in each linked executable. No runtime on iPhone.",
+        "Host is Apple Silicon, x86_64 via Rosetta. Pre-change caller comparison uses initialized output only. No live token, network or provider."
+      ]
+    },
+    "desktop": {
+      "base": "89d00e53a64142a2b7bde1b8544a505ff23ae1b7",
+      "commit": "35c170479305e6103ebbcf58becc8c10c53b1d17",
+      "sourcesSHA256": {
+        "Rust/bridge/src/mobile_session_order.rs": "6a4eff5f890122129fb87507642951b67d35f9a7a45c980dcc8ccb7004092f53",
+        "Rust/bridge/src/windows_claude_event.rs": "7e24293bb4d9b1f5e509c17da337f6932a24a63bec74373e15b954d56dde9f77"
+      },
+      "checks": [
+        "fmt",
+        "clippy",
+        "test-aarch64",
+        "bridge-aarch64",
+        "test-x86_64",
+        "bridge-x86_64"
+      ],
+      "bridgeTestsPerMacArchitecture": 130,
+      "formalController": "INCONCLUSIVE",
+      "independentlyReviewedDimensions": 6,
+      "callers": [
+        "Windows/src/CodeRim.UsageCore/Domain/RustAccountingLibrary.cs",
+        "Windows/src/CodeRim.UsageCore/Domain/TokenUsage.cs",
+        "Windows/src/CodeRim.UsageCore/Parsing/RustClaudeEventParser.cs",
+        "Windows/src/CodeRim.UsageCore/Services/RustMobileSessionOrder.cs",
+        "Windows/src/CodeRim.Core/Services/MobileSnapshotBuilder.RustSessions.cs",
+        "Sources/CodeRim/Services/MobileConnectionStore.swift"
+      ],
+      "dotnetHost": "macOS arm64 .NET 10.0.401 local C# interop only, synthetic fixtures. No Windows-x64, Windows-on-ARM, UI or end-to-end service execution.",
+      "localHarness": "Windows callers copied at e7bae7e91fd4040bdca8049a57e2bbf45537360f. RustAccountingLibrary and TokenUsage unchanged. RustMobileSessionOrder partial for private Sort, original Select and imports intact. RustClaudeEventParser copied through private Parse, preserving Field.Read and Event. No full application parser called.",
+      "comparison": {
+        "exit": 0,
+        "bytes": 13984,
+        "sha256": "f0c52d793fdb7cd3bf5f7e20bf7c82c1b15509e29c3758370da780acbeb562fc",
+        "sessionCases": 17,
+        "eventCases": 15,
+        "eventStatuses": {
+          "1": 8,
+          "0": 5,
+          "2": 2
+        },
+        "sessionRejections": 5
+      },
+      "limits": [
+        "Apple Silicon and Rosetta host tests. Managed comparison uses .NET on Mac arm64 and the caller declarations. No Windows desktop or native Intel execution.",
+        "Seventeen session samples cover selected input sizes up to 4096. The wider 76-slot .NET case checked the returned prefix and exterior guards only. An uninitialized Rust test covers a single extra sentinel slot.",
+        "The scratch writer uses write_copy_of_slice, stable since Rust 1.93. Remote builds remain separate."
+      ]
+    }
+  },
+  "remaining": [
+    "Native Windows and Intel macOS execution",
+    "Installed iPhone and live push registration",
+    "Signed package, update and rollback",
+    "Formal controller checks and final review"
+  ]
+}
