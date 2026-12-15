@@ -1,0 +1,2063 @@
+{
+  "reviewedRevision": "1bb0df1f033ff6d6e5ff4fa938a8f50f3f416089",
+  "sourceInventory": {
+    "previousRevision": "45abab2b1fbb0501ba5d57e49f1bd94e1da2309a",
+    "previousCount": 204,
+    "currentCount": 204,
+    "previousIndexSHA256": "c128b0f300b2edef39ca436ea8881b9f1052eae1b021042e04f9d04df9d28ea0",
+    "currentIndexSHA256": "c128b0f300b2edef39ca436ea8881b9f1052eae1b021042e04f9d04df9d28ea0",
+    "priorReview": "verification/2026-12-15/parity-228-and-windows-fallbacks.json",
+    "changed": {}
+  },
+  "protectedRefs": {
+    "refs/heads/legacy/pre-rust-migration": "d99600a26d4bc3b5729a3021bc0a44b8deef951d",
+    "refs/heads/legacy/pre-rust-migration-v2.1.41": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+    "refs/heads/main": "6ae4bb7132a7d5af9088530f8f62c4edcefa0f2b",
+    "refs/tags/pre-rust-migration-v2.1.40-20261125": "30f907ad65e9ba725b4276c56c3011c814115e24",
+    "refs/tags/pre-rust-migration-v2.1.40-20261125^{}": "d99600a26d4bc3b5729a3021bc0a44b8deef951d",
+    "refs/tags/pre-rust-migration-v2.1.41-20261126": "0c7662c81f6c40cce5649f90d7557206bbd059a6",
+    "refs/tags/pre-rust-migration-v2.1.41-20261126^{}": "14c332b30fd35cd266b40a4f9384b4b065b63707"
+  },
+  "hosted": {
+    "revision": "f72d31a0d0b4fc78ba49dfe1f8594e09d15fea65",
+    "runs": {
+      "ordinary": {
+        "number": 691,
+        "id": 49425665475,
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/49425665475",
+        "head": "f72d31a0d0b4fc78ba49dfe1f8594e09d15fea65",
+        "attempt": 1,
+        "conclusion": "failure",
+        "outcomes": {
+          "success": 3,
+          "cancelled": 2,
+          "failure": 1
+        },
+        "failed": {
+          "release-build": [],
+          "apple-tests": [],
+          "build-and-test": [
+            "Report the required CI result"
+          ]
+        }
+      },
+      "windows": {
+        "number": 694,
+        "id": 49425665401,
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/49425665401",
+        "head": "f72d31a0d0b4fc78ba49dfe1f8594e09d15fea65",
+        "attempt": 1,
+        "conclusion": "success",
+        "outcomes": {
+          "success": 7,
+          "skipped": 1
+        },
+        "failed": {}
+      },
+      "parity": {
+        "number": 229,
+        "id": 49425665584,
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/49425665584",
+        "head": "f72d31a0d0b4fc78ba49dfe1f8594e09d15fea65",
+        "attempt": 1,
+        "conclusion": "failure",
+        "outcomes": {
+          "cancelled": 2,
+          "success": 20,
+          "failure": 3,
+          "skipped": 6
+        },
+        "failed": {
+          "mobile-contracts": [],
+          "macos-storage-menu (macos-26, arm64)": [],
+          "windows-package (windows-2025, x64, x86_64-pc-windows-msvc)": [
+            "Compare stable and candidate native WPF views"
+          ],
+          "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+            "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+          ],
+          "macos-bundle-x86_64": [
+            "Observe the production update restart callback and bounded AppKit veto"
+          ]
+        }
+      }
+    },
+    "cancelledJobs": {
+      "152137396540": {
+        "workflow": "ordinary",
+        "name": "release-build",
+        "runner": "no allocation",
+        "minutes": 34.8
+      },
+      "152137396558": {
+        "workflow": "ordinary",
+        "name": "apple-tests",
+        "runner": "no allocation",
+        "minutes": 26.18
+      },
+      "152137258797": {
+        "workflow": "parity",
+        "name": "mobile-contracts",
+        "runner": "no allocation",
+        "minutes": 30.02
+      },
+      "152137259304": {
+        "workflow": "parity",
+        "name": "macos-storage-menu (macos-26, arm64)",
+        "runner": "no allocation",
+        "minutes": 25.02
+      }
+    },
+    "windowsUnitTests": {
+      "x64": {
+        "job": 152137355039,
+        "log": "6f25d835632d36d1ad67894beb608c22d44886f7b562124b255756c3b0086fae",
+        "usagePassed": 41,
+        "corePassed": 4715,
+        "skipped": 0
+      },
+      "arm64": {
+        "job": 152137354629,
+        "log": "c07a3764fc5548627f866599c2304149d4a0b58da133aad3366592f47c90c44d",
+        "usagePassed": 41,
+        "corePassed": 4715,
+        "skipped": 0
+      }
+    },
+    "parityArchives": {
+      "macos-migration-installation": {
+        "id": 16827709712,
+        "digest": "sha256:d78e0efc2827e4f9179e53b7fd89d91b4ae79d6334d93c4227f708fad811d358"
+      },
+      "macos-migration-installation-x86_64": {
+        "id": 16829530368,
+        "digest": "sha256:83896b6827bd87906a5898033a3620d5fa993bd4d420811efb83db61df5d962a"
+      },
+      "macos-migration-qa-f72d31a0d0b4fc78ba49dfe1f8594e09d15fea65": {
+        "id": 16827523222,
+        "digest": "sha256:9da2219542f9f7820ff10878655e7bf3f3970c92cbfa55c4a9d1f8b9ef385de2"
+      },
+      "macos-x86_64-storage-and-menu": {
+        "id": 16826579029,
+        "digest": "sha256:2fc1a29deaf0fd64641cfb6788bf1c282e4394f2cf28c6731227db15cee832d0"
+      },
+      "windows-arm64-migration-installation": {
+        "id": 16827183005,
+        "digest": "sha256:b35acc724e49fcc0bf35023066e3773708b0d598a3649099d23b1e763ae143af"
+      },
+      "windows-arm64-source-frames-1": {
+        "id": 16827196675,
+        "digest": "sha256:9cb5c9f35b932e53da5f7a8816b62091dd971f7489393ff1577a17cf48568e3f"
+      },
+      "windows-arm64-tray-menu": {
+        "id": 16827477184,
+        "digest": "sha256:8f5c9d91c7070398825940ab6089a4d84c1b2b8a51ba51eeeb19b6955b017cc4"
+      },
+      "windows-x64-source-frames-1": {
+        "id": 16827251785,
+        "digest": "sha256:b41bffb0f48511c8059d2e95e7bf1822ab9586c43771f6b6706d17842793b14c"
+      },
+      "windows-x64-tray-menu": {
+        "id": 16826859087,
+        "digest": "sha256:7ebb55b2ebfcc860963df8a9706a8b7e57ee49cf2eaa50b750872def49e1435d"
+      },
+      "windows-arm64-model-cost": {
+        "id": 16827460947,
+        "digest": "sha256:24ad1672a6f535fc0dc79178c7ef509b53c60db7823ed5640eb77e3018244416"
+      },
+      "windows-arm64-tray-first-popup": {
+        "id": 16826928847,
+        "digest": "sha256:0000c6399021ac64fd5b620aacdb24aaa16eda7ae23e970800903c66c95e21ed"
+      },
+      "windows-x64-model-cost": {
+        "id": 16826047293,
+        "digest": "sha256:8e0e7b0215b740bf4a5f9eda7f7c9590981bb4d55b376b278d529c1fe97b21e5"
+      },
+      "windows-x64-tray-first-popup": {
+        "id": 16827073587,
+        "digest": "sha256:e478e380245e8cac256eb0622ff0ec26887c949b3274ff32b7c33aa069c1cb02"
+      },
+      "windows-x64-event-save": {
+        "id": 16826062754,
+        "digest": "sha256:096da817ab7ee936e37dc27280b656cd1c79d67d3b0a97e68dfb2a16e00188b5"
+      },
+      "windows-x64-settings-chart-layout": {
+        "id": 16827327182,
+        "digest": "sha256:1f5151d8ad378b4a5c4243c94875d463763258c623eca57dad42b6aa9808b384"
+      },
+      "windows-x64-activity-timeline-layout": {
+        "id": 16827721407,
+        "digest": "sha256:7b154d0da028ddc4058290e57b6e988c6cf98a1a5cd8b78e8bd731a1f9158212"
+      },
+      "windows-arm64-event-save": {
+        "id": 16827142117,
+        "digest": "sha256:1888de55cb489dca7b2ff05429d540ad8d811e54a3faa26d604f339323a00bde"
+      },
+      "windows-arm64-settings-chart-layout": {
+        "id": 16827277227,
+        "digest": "sha256:7798e1dd3e5e0fd618671b67660ab25f32ae19843c88283db480e9b72931aefd"
+      },
+      "windows-arm64-activity-timeline-layout": {
+        "id": 16825987889,
+        "digest": "sha256:643a5e129be9be1cd20102742c174032da2aebc97a6fd378b553c27951e3f7fc"
+      }
+    },
+    "desktop": {
+      "windows-arm64": {
+        "archive": {
+          "id": 16827196675,
+          "digest": "sha256:9cb5c9f35b932e53da5f7a8816b62091dd971f7489393ff1577a17cf48568e3f"
+        },
+        "stored": {
+          "session-detail-dense": [
+            0,
+            0
+          ],
+          "windows-analytics-session-list-end": [
+            0,
+            0
+          ],
+          "windows-analytics-dense-timeline": [
+            0,
+            0
+          ],
+          "connection-clawrouter": [
+            0,
+            0
+          ],
+          "connection-openrouter": [
+            0,
+            0
+          ]
+        },
+        "compositor": 25,
+        "desktop": 0,
+        "desktopAvailable": 0,
+        "differences": {},
+        "trayComplete": false,
+        "registered": {
+          "public": 0,
+          "rust": 0
+        },
+        "controls": {
+          "public": {
+            "hidden": 0,
+            "visible": 0
+          },
+          "rust": {
+            "hidden": 0,
+            "visible": 0
+          }
+        },
+        "installation": {
+          "id": 16827183005,
+          "digest": "sha256:b35acc724e49fcc0bf35023066e3773708b0d598a3649099d23b1e763ae143af"
+        },
+        "msi": 15,
+        "publicPhases": 6,
+        "msix": [
+          "installs-per-user-without-administrator",
+          "cli-aliases-registered",
+          "both-cli-aliases-run-cli",
+          "cli-regressions-through-alias",
+          "packaged-native-ui-smoke",
+          "uninstall-removes-app-and-aliases"
+        ]
+      },
+      "windows-x64": {
+        "archive": {
+          "id": 16827251785,
+          "digest": "sha256:b41bffb0f48511c8059d2e95e7bf1822ab9586c43771f6b6706d17842793b14c"
+        },
+        "stored": {
+          "session-detail-dense": [
+            0,
+            0
+          ],
+          "windows-analytics-session-list-end": [
+            383,
+            383
+          ],
+          "windows-analytics-dense-timeline": [
+            0,
+            0
+          ],
+          "connection-clawrouter": [
+            0,
+            0
+          ],
+          "connection-openrouter": [
+            0,
+            0
+          ]
+        },
+        "compositor": 24,
+        "desktop": 24,
+        "desktopAvailable": 25,
+        "differences": {
+          "windows-analytics-session-list-end": {
+            "count": 383,
+            "bounds": [
+              85,
+              277,
+              199,
+              285
+            ]
+          }
+        },
+        "trayComplete": true,
+        "registered": {
+          "public": 5,
+          "rust": 5
+        },
+        "controls": {
+          "public": {
+            "hidden": 5,
+            "visible": 5
+          },
+          "rust": {
+            "hidden": 5,
+            "visible": 5
+          }
+        },
+        "msi": "not evaluated"
+      },
+      "mac-x86_64": {
+        "order": [
+          "rust",
+          "release"
+        ],
+        "keychainPhases": 8,
+        "between": [
+          {
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "changedPixels": 0,
+            "bounds": null
+          }
+        ],
+        "fixed": [
+          {
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "changedPixels": 0,
+            "bounds": null
+          }
+        ],
+        "failures": [],
+        "restarted": 6,
+        "renames": 15,
+        "renameMedianMs": {
+          "public": 203.82560900003455,
+          "rust": 121.49941000001263
+        },
+        "schema": 18,
+        "alertResults": [
+          "candidate"
+        ],
+        "timeouts": [
+          "published"
+        ],
+        "reopenSeconds": {
+          "published": 0.2044,
+          "rust": 0.1132
+        }
+      },
+      "mac-arm64": {
+        "restarted": 6,
+        "renames": 15,
+        "renameMedianMs": {
+          "public": 237.85583299996915,
+          "rust": 109.4297079999933
+        },
+        "schema": 18,
+        "alertResults": [
+          "candidate",
+          "published"
+        ],
+        "timeouts": [],
+        "reopenSeconds": {
+          "published": 0.1076,
+          "rust": 0.095
+        }
+      }
+    },
+    "pricing": {
+      "arm64": {
+        "stateDigests": {
+          "prices": "0428dc7ee7f7ad3b514c26cd4a8ba9ade479d355ea5b48ca8e5e013294d54dbd",
+          "timeline": "145e29836318d8ef428aed4c567db77a3ebbf86a254ebab62d1183912f594bba",
+          "groups": "4eefa07a5bce7b875cd2d22ca5d425fadeceb509415e06b7f153a06977ddaa53",
+          "entities": "ad07811826da9a1ff36f4bc50e25df3d8cb46eb533cd1151077e83620a0f0d7d"
+        },
+        "measurements": {
+          "release": {
+            "128": {
+              "elapsedUs": 75.34,
+              "bytes": 47792
+            },
+            "4096": {
+              "elapsedUs": 871.79,
+              "bytes": 471376
+            },
+            "16384": {
+              "elapsedUs": 3824.94,
+              "bytes": 1768072
+            }
+          },
+          "rust": {
+            "128": {
+              "elapsedUs": 46.46,
+              "bytes": 34272
+            },
+            "4096": {
+              "elapsedUs": 507.56000000000006,
+              "bytes": 196056
+            },
+            "16384": {
+              "elapsedUs": 2407.52,
+              "bytes": 736728
+            }
+          }
+        },
+        "percentChanges": {
+          "128": {
+            "elapsedUs": -38.333,
+            "bytes": -28.289
+          },
+          "4096": {
+            "elapsedUs": -41.78,
+            "bytes": -58.408
+          },
+          "16384": {
+            "elapsedUs": -37.057,
+            "bytes": -58.332
+          }
+        },
+        "lowerTimeAndBytes": 14
+      },
+      "x64": {
+        "stateDigests": {
+          "prices": "986fb319f5075dcdfc91b1c53dfff4f4b84c2791b7ff7b1ef4be366b3369a7f7",
+          "timeline": "145e29836318d8ef428aed4c567db77a3ebbf86a254ebab62d1183912f594bba",
+          "groups": "6c01525cee8113b9a9f79f4dd2e319a027f2129ca968b8aa5e8f6bc07686041a",
+          "entities": "ad07811826da9a1ff36f4bc50e25df3d8cb46eb533cd1151077e83620a0f0d7d"
+        },
+        "measurements": {
+          "release": {
+            "128": {
+              "elapsedUs": 85.88,
+              "bytes": 47792
+            },
+            "4096": {
+              "elapsedUs": 872.4399999999999,
+              "bytes": 471376
+            },
+            "16384": {
+              "elapsedUs": 4536.8099999999995,
+              "bytes": 1768072
+            }
+          },
+          "rust": {
+            "128": {
+              "elapsedUs": 70.65,
+              "bytes": 34272
+            },
+            "4096": {
+              "elapsedUs": 638.61,
+              "bytes": 196056
+            },
+            "16384": {
+              "elapsedUs": 3403.12,
+              "bytes": 738326
+            }
+          }
+        },
+        "percentChanges": {
+          "128": {
+            "elapsedUs": -17.734,
+            "bytes": -28.289
+          },
+          "4096": {
+            "elapsedUs": -26.802,
+            "bytes": -58.408
+          },
+          "16384": {
+            "elapsedUs": -24.989,
+            "bytes": -58.241
+          }
+        },
+        "lowerTimeAndBytes": 14
+      }
+    },
+    "layout": {
+      "229-windows-x64-settings-chart-layout": {
+        "checks": [
+          60,
+          18,
+          18,
+          6,
+          6
+        ],
+        "medianPercentChanges": {
+          "stack-token/7": {
+            "ns": -49.0,
+            "bytes": -45.864
+          },
+          "stack-model/7": {
+            "ns": -54.966,
+            "bytes": -41.903
+          },
+          "line-model/7": {
+            "ns": -65.85,
+            "bytes": -76.55
+          },
+          "stack-token/30": {
+            "ns": -31.595,
+            "bytes": -33.227
+          },
+          "stack-model/30": {
+            "ns": -24.515,
+            "bytes": -23.037
+          },
+          "line-model/30": {
+            "ns": -75.955,
+            "bytes": -86.506
+          }
+        }
+      },
+      "229-windows-x64-activity-timeline-layout": {
+        "checks": [
+          96,
+          12,
+          12,
+          12,
+          6
+        ],
+        "medianPercentChanges": {
+          "midnight/token/1": {
+            "ns": -5.94,
+            "bytes": -2.618
+          },
+          "midnight/cost/1": {
+            "ns": -6.097,
+            "bytes": -1.93
+          },
+          "half-hour/token/1": {
+            "ns": -10.622,
+            "bytes": -8.893
+          },
+          "half-hour/cost/1": {
+            "ns": -11.284,
+            "bytes": -9.239
+          },
+          "hours/token/20": {
+            "ns": -5.626,
+            "bytes": -3.971
+          },
+          "hours/cost/20": {
+            "ns": -1.986,
+            "bytes": -4.473
+          },
+          "seven/token/7": {
+            "ns": -1.584,
+            "bytes": -4.866
+          },
+          "seven/cost/7": {
+            "ns": 0.516,
+            "bytes": -5.667
+          },
+          "thirty/token/30": {
+            "ns": -0.456,
+            "bytes": -2.495
+          },
+          "thirty/cost/30": {
+            "ns": -1.695,
+            "bytes": -3.544
+          },
+          "sparse/token/30": {
+            "ns": -2.952,
+            "bytes": -5.62
+          },
+          "sparse/cost/30": {
+            "ns": -2.406,
+            "bytes": -6.168
+          }
+        }
+      },
+      "229-windows-arm64-settings-chart-layout": {
+        "checks": [
+          60,
+          18,
+          18,
+          6,
+          6
+        ],
+        "medianPercentChanges": {
+          "stack-token/7": {
+            "ns": -49.566,
+            "bytes": -45.884
+          },
+          "stack-model/7": {
+            "ns": -43.338,
+            "bytes": -41.897
+          },
+          "line-model/7": {
+            "ns": -62.011,
+            "bytes": -75.25
+          },
+          "stack-token/30": {
+            "ns": -37.253,
+            "bytes": -33.25
+          },
+          "stack-model/30": {
+            "ns": -34.271,
+            "bytes": -23.046
+          },
+          "line-model/30": {
+            "ns": -74.579,
+            "bytes": -86.517
+          }
+        }
+      },
+      "229-windows-arm64-activity-timeline-layout": {
+        "checks": [
+          96,
+          12,
+          12,
+          12,
+          6
+        ],
+        "medianPercentChanges": {
+          "midnight/token/1": {
+            "ns": 1.553,
+            "bytes": -2.618
+          },
+          "midnight/cost/1": {
+            "ns": -0.377,
+            "bytes": -1.93
+          },
+          "half-hour/token/1": {
+            "ns": -8.181,
+            "bytes": -8.893
+          },
+          "half-hour/cost/1": {
+            "ns": -10.357,
+            "bytes": -9.239
+          },
+          "hours/token/19": {
+            "ns": -14.422,
+            "bytes": -3.797
+          },
+          "hours/cost/19": {
+            "ns": -1.571,
+            "bytes": -4.255
+          },
+          "seven/token/7": {
+            "ns": -6.245,
+            "bytes": -4.825
+          },
+          "seven/cost/7": {
+            "ns": -6.771,
+            "bytes": -5.612
+          },
+          "thirty/token/30": {
+            "ns": -3.718,
+            "bytes": -2.495
+          },
+          "thirty/cost/30": {
+            "ns": -4.457,
+            "bytes": -3.544
+          },
+          "sparse/token/30": {
+            "ns": -4.812,
+            "bytes": -5.557
+          },
+          "sparse/cost/30": {
+            "ns": -11.425,
+            "bytes": -6.101
+          }
+        }
+      }
+    },
+    "firstPopupMedians": {
+      "arm64": [
+        {
+          "side": "public",
+          "phase": "first-popup",
+          "history": false,
+          "values": {
+            "createUs": 83927.5,
+            "createBytes": 282000.0,
+            "popupUs": 35896.35,
+            "popupBytes": 85048.0,
+            "elapsedToPaintUs": 120759.85
+          }
+        },
+        {
+          "side": "public",
+          "phase": "first-popup",
+          "history": true,
+          "values": {
+            "createUs": 83841.54999999999,
+            "createBytes": 282000.0,
+            "popupUs": 33984.05,
+            "popupBytes": 85048.0,
+            "elapsedToPaintUs": 117904.9
+          }
+        },
+        {
+          "side": "prior",
+          "phase": "first-popup",
+          "history": false,
+          "values": {
+            "createUs": 87236.5,
+            "createBytes": 266168.0,
+            "popupUs": 28590.55,
+            "popupBytes": 79848.0,
+            "elapsedToPaintUs": 115652.6
+          }
+        },
+        {
+          "side": "prior",
+          "phase": "first-popup",
+          "history": true,
+          "values": {
+            "createUs": 84408.75,
+            "createBytes": 265656.0,
+            "popupUs": 32197.05,
+            "popupBytes": 79848.0,
+            "elapsedToPaintUs": 116987.79999999999
+          }
+        },
+        {
+          "side": "prior",
+          "phase": "policy-cost",
+          "history": false,
+          "values": {
+            "commandUs": 2514.25,
+            "commandBytes": 1392.0,
+            "stateUs": 278.35,
+            "stateBytes": 344.0
+          }
+        },
+        {
+          "side": "prior",
+          "phase": "policy-cost",
+          "history": true,
+          "values": {
+            "commandUs": 985.2,
+            "commandBytes": 880.0,
+            "stateUs": 246.89999999999998,
+            "stateBytes": 344.0
+          }
+        },
+        {
+          "side": "candidate",
+          "phase": "first-popup",
+          "history": false,
+          "values": {
+            "createUs": 83126.6,
+            "createBytes": 277024.0,
+            "popupUs": 36265.850000000006,
+            "popupBytes": 79804.0,
+            "elapsedToPaintUs": 122311.70000000001
+          }
+        },
+        {
+          "side": "candidate",
+          "phase": "first-popup",
+          "history": true,
+          "values": {
+            "createUs": 82972.25,
+            "createBytes": 264688.0,
+            "popupUs": 34268.3,
+            "popupBytes": 79804.0,
+            "elapsedToPaintUs": 119358.75
+          }
+        },
+        {
+          "side": "candidate",
+          "phase": "policy-cost",
+          "history": false,
+          "values": {
+            "commandUs": 555.85,
+            "commandBytes": 248.0,
+            "stateUs": 152.6,
+            "stateBytes": 0.0
+          }
+        },
+        {
+          "side": "candidate",
+          "phase": "policy-cost",
+          "history": true,
+          "values": {
+            "commandUs": 575.25,
+            "commandBytes": 248.0,
+            "stateUs": 167.55,
+            "stateBytes": 0.0
+          }
+        }
+      ],
+      "x64": [
+        {
+          "side": "public",
+          "phase": "first-popup",
+          "history": false,
+          "values": {
+            "createUs": 93282.55,
+            "createBytes": 288168.0,
+            "popupUs": 67327.79999999999,
+            "popupBytes": 86412.0,
+            "elapsedToPaintUs": 162594.4
+          }
+        },
+        {
+          "side": "public",
+          "phase": "first-popup",
+          "history": true,
+          "values": {
+            "createUs": 92888.7,
+            "createBytes": 288168.0,
+            "popupUs": 58275.7,
+            "popupBytes": 86432.0,
+            "elapsedToPaintUs": 153916.8
+          }
+        },
+        {
+          "side": "prior",
+          "phase": "first-popup",
+          "history": false,
+          "values": {
+            "createUs": 96995.9,
+            "createBytes": 278504.0,
+            "popupUs": 68482.70000000001,
+            "popupBytes": 81240.0,
+            "elapsedToPaintUs": 168120.8
+          }
+        },
+        {
+          "side": "prior",
+          "phase": "first-popup",
+          "history": true,
+          "values": {
+            "createUs": 94465.1,
+            "createBytes": 277992.0,
+            "popupUs": 69840.1,
+            "popupBytes": 81200.0,
+            "elapsedToPaintUs": 164836.3
+          }
+        },
+        {
+          "side": "prior",
+          "phase": "policy-cost",
+          "history": false,
+          "values": {
+            "commandUs": 2585.45,
+            "commandBytes": 1392.0,
+            "stateUs": 340.85,
+            "stateBytes": 344.0
+          }
+        },
+        {
+          "side": "prior",
+          "phase": "policy-cost",
+          "history": true,
+          "values": {
+            "commandUs": 1196.45,
+            "commandBytes": 880.0,
+            "stateUs": 315.85,
+            "stateBytes": 344.0
+          }
+        },
+        {
+          "side": "candidate",
+          "phase": "first-popup",
+          "history": false,
+          "values": {
+            "createUs": 93913.8,
+            "createBytes": 264688.0,
+            "popupUs": 57637.9,
+            "popupBytes": 81192.0,
+            "elapsedToPaintUs": 152912.1
+          }
+        },
+        {
+          "side": "candidate",
+          "phase": "first-popup",
+          "history": true,
+          "values": {
+            "createUs": 95430.15,
+            "createBytes": 277024.0,
+            "popupUs": 59976.55,
+            "popupBytes": 81144.0,
+            "elapsedToPaintUs": 156071.40000000002
+          }
+        },
+        {
+          "side": "candidate",
+          "phase": "policy-cost",
+          "history": false,
+          "values": {
+            "commandUs": 716.7,
+            "commandBytes": 248.0,
+            "stateUs": 227.85000000000002,
+            "stateBytes": 0.0
+          }
+        },
+        {
+          "side": "candidate",
+          "phase": "policy-cost",
+          "history": true,
+          "values": {
+            "commandUs": 666.55,
+            "commandBytes": 248.0,
+            "stateUs": 224.3,
+            "stateBytes": 0.0
+          }
+        }
+      ]
+    },
+    "stepsSeconds": {
+      "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": {
+        "Compare native WPF notch outlines and rendering": 104,
+        "Compare fresh tray creation and first painted popup": 58
+      },
+      "windows-desktop (windows-2025, x86_64-pc-windows-msvc, x64)": {
+        "Compare native WPF notch outlines and rendering": 136,
+        "Compare fresh tray creation and first painted popup": 71
+      },
+      "macos (macos-26, storage)": {
+        "Run python3 Scripts/rust_migration/apple.py check --suite storage --parallel-usage --parallel-storage": 293
+      },
+      "macos (macos-26, usage)": {
+        "Run python3 Scripts/rust_migration/apple.py check --suite usage --parallel-usage --parallel-storage": 246
+      },
+      "macos (macos-26-intel, storage)": {
+        "Run python3 Scripts/rust_migration/apple.py check --suite storage --parallel-usage --parallel-storage": 447
+      },
+      "macos (macos-26-intel, usage)": {
+        "Run python3 Scripts/rust_migration/apple.py check --suite usage --parallel-usage --parallel-storage": 421
+      }
+    },
+    "macPackage": {
+      "candidate": {
+        "zipBytes": 27379212,
+        "archiveSHA256": "78961b097673ba8f0fc9cc546417a40c4a4ad4fecea60c4e61968caea9a0375b",
+        "contentsBytes": 66785470,
+        "executables": {
+          "MacOS/CodeRim": 59781680,
+          "PlugIns/CodeRimWidget.appex/Contents/MacOS/CodeRimWidget": 1046592,
+          "Helpers/CodeRimClaudeBridge": 137168,
+          "Helpers/CodeRimCLI": 1942784
+        }
+      },
+      "published": {
+        "zipBytes": 33022789,
+        "archiveSHA256": "4ac0af13250c2517683f3dd423df612db04a496913625cfea4021b19a0d4cf78",
+        "contentsBytes": 117676887,
+        "executables": {
+          "MacOS/CodeRim": 109470416,
+          "PlugIns/CodeRimWidget.appex/Contents/MacOS/CodeRimWidget": 1788640,
+          "Helpers/CodeRimClaudeBridge": 341600,
+          "Helpers/CodeRimCLI": 2359760
+        }
+      }
+    },
+    "macQAImage": {
+      "bytes": 30846823,
+      "sha256": "a2c2d086bccccd26bf4dd166c3cf6b4744262262241e53b022204a9bb0622d55"
+    },
+    "limits": [
+      "No acquisition for four jobs on Mac ARM64. No mobile contracts or ARM64 menu result. The separate iOS unit job succeeded.",
+      "No decision for x64 MSI while the runner lost communication. That job had already failed the narrow session list. ARM64 desktop pixels unavailable and tray registration failed.",
+      "Intel recovery alert timed out in v2.1.41. Both candidates produced the alert. The timeout stack included NSAlert initialization and icon lookup.",
+      "The candidate uses ad hoc signing. Public downloads have different signing and build settings. File sizes describe those artifacts only."
+    ]
+  },
+  "changes": {
+    "ring": {
+      "commit": "c057753860b04fa686e96df3238dd72454ab3916",
+      "formal": "INCONCLUSIVE",
+      "independentDimensions": 6,
+      "plannedChecks": [
+        "offline-cross-build",
+        "identical-compiler-output",
+        "preserve-ui-trial-order",
+        "failure-propagation",
+        "concurrency-bound",
+        "timing-samples",
+        "independent-review"
+      ]
+    },
+    "model": {
+      "commit": "f1175bfb6a9e639419d6f2182fe74ed5712c9daf",
+      "formal": "INCONCLUSIVE",
+      "independentDimensions": 6,
+      "plannedChecks": [
+        "managed-and-rust-build",
+        "cost-coverage",
+        "mixed-library",
+        "timeline-differential",
+        "ordering-and-overflow",
+        "paired-timing",
+        "independent-review"
+      ]
+    },
+    "usage": {
+      "commit": "e899fd23245a94eb8777b566f934a92be0b9d144",
+      "formal": "INCONCLUSIVE",
+      "independentDimensions": 6,
+      "plannedChecks": [
+        "usage-option-help",
+        "cli-routing",
+        "local-usage-comparison",
+        "identical-output",
+        "preserve-suite-order",
+        "failure-propagation",
+        "concurrency-bound",
+        "timing-samples",
+        "independent-review"
+      ]
+    },
+    "fixture": {
+      "commit": "1bb0df1f033ff6d6e5ff4fa938a8f50f3f416089",
+      "formal": "REJECT",
+      "independentDimensions": 6,
+      "plannedChecks": [
+        "symmetric-omissions",
+        "source-pair-checks",
+        "cross-build",
+        "failure-paths",
+        "hosted-archive-evidence",
+        "independent-review"
+      ]
+    }
+  },
+  "windowsProviderBuilds": {
+    "samples": 4,
+    "simulationCount": 36,
+    "identicalOutputsPerRun": {
+      "public": 52,
+      "rust": 54
+    },
+    "scope": "Apple Silicon .NET cross-compilation only. No WPF launch. Single worker per compiler, pre-build load guard, no shared compiler. Timings exclude sleeps, archives and cleanup. CPU is summed for child processes. Load varied during trials.",
+    "measurements": {
+      "wall": {
+        "source": [
+          44.24142979200019,
+          84.97008912499996,
+          65.44588466699997,
+          66.22140287499997
+        ],
+        "proposal": [
+          25.039388791999954,
+          32.46022670799994,
+          40.74439270899984,
+          26.825017291000222
+        ],
+        "medians": [
+          65.83364377099997,
+          29.64262199950008
+        ],
+        "changes": [
+          -43.40284907218886,
+          -61.79805500704192,
+          -37.74338460498412,
+          -59.49192235985195
+        ],
+        "medianChange": -51.447385716020406
+      },
+      "cpu": {
+        "source": [
+          58.288799,
+          82.59690599999999,
+          81.24926500000002,
+          77.95033299999994
+        ],
+        "proposal": [
+          64.684127,
+          86.813405,
+          89.52402399999997,
+          71.39216300000005
+        ],
+        "medians": [
+          79.59979899999999,
+          79.10278400000003
+        ],
+        "changes": [
+          10.971795799052252,
+          5.104911556856639,
+          10.184410898978523,
+          -8.413267458395456
+        ],
+        "medianChange": 7.644661227917581
+      },
+      "disk": {
+        "source": [
+          294183943,
+          294183943,
+          294183943,
+          294183943
+        ],
+        "proposal": [
+          294183943,
+          294183943,
+          294183943,
+          294183943
+        ],
+        "medians": [
+          294183943.0,
+          294183943.0
+        ],
+        "changes": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "medianChange": 0.0
+      }
+    },
+    "aggregateChildCPUPercent": 4.108
+  },
+  "windowsModelIndex": {
+    "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+    "tests": 81,
+    "compared": {
+      "total": 1774,
+      "sources": 805263,
+      "exceptions": 428,
+      "buckets": 22759,
+      "selections": 91036,
+      "costBits": 17676,
+      "prior": [],
+      "dbErrors": [],
+      "differences": [],
+      "distinctQueries": 1751
+    },
+    "mixed": {
+      "withoutTimeline": {
+        "total": 1662,
+        "distinctCaseIndices": 1661,
+        "distinctQueries": 1638
+      },
+      "onlyModel": {
+        "total": 1662,
+        "distinctCaseIndices": 1661,
+        "distinctQueries": 1638
+      },
+      "absent": {
+        "total": 1661,
+        "distinctCaseIndices": 1661,
+        "distinctQueries": 1638
+      },
+      "invalid": {
+        "total": 1661,
+        "distinctCaseIndices": 1661,
+        "distinctQueries": 1638
+      }
+    },
+    "timed": {
+      "full": {
+        "3,1,sorted,cost,36000": {
+          "cpu": [
+            367.042,
+            298.556,
+            -20.452,
+            11
+          ],
+          "ns": [
+            395.343,
+            321.946,
+            -21.639,
+            10
+          ],
+          "bytes": [
+            520.0,
+            304.0,
+            -41.538,
+            12
+          ]
+        },
+        "31,1,sorted,cost,16000": {
+          "cpu": [
+            965.969,
+            688.531,
+            -25.091,
+            12
+          ],
+          "ns": [
+            1057.878,
+            729.744,
+            -25.467,
+            12
+          ],
+          "bytes": [
+            520.0,
+            304.0,
+            -41.538,
+            12
+          ]
+        },
+        "512,1,sorted,cost,1500": {
+          "cpu": [
+            10889.0,
+            7665.0,
+            -25.929,
+            12
+          ],
+          "ns": [
+            11247.367,
+            8127.033,
+            -25.953,
+            12
+          ],
+          "bytes": [
+            520.0,
+            304.0,
+            -41.538,
+            12
+          ]
+        },
+        "4096,1,sorted,cost,280": {
+          "cpu": [
+            78205.357,
+            56503.571,
+            -26.246,
+            12
+          ],
+          "ns": [
+            81395.714,
+            58539.464,
+            -24.102,
+            12
+          ],
+          "bytes": [
+            520.0,
+            304.0,
+            -41.538,
+            12
+          ]
+        },
+        "4096,2,sorted,cost,240": {
+          "cpu": [
+            76387.5,
+            78318.75,
+            1.254,
+            5
+          ],
+          "ns": [
+            78520.208,
+            80966.042,
+            0.313,
+            6
+          ],
+          "bytes": [
+            520.0,
+            520.0,
+            0.0,
+            0
+          ]
+        },
+        "4096,3,sorted,cost,240": {
+          "cpu": [
+            79212.5,
+            79793.75,
+            0.377,
+            6
+          ],
+          "ns": [
+            83308.333,
+            83327.917,
+            -1.342,
+            7
+          ],
+          "bytes": [
+            592.0,
+            592.0,
+            0.0,
+            1
+          ]
+        },
+        "4096,128,sorted,cost,200": {
+          "cpu": [
+            97137.5,
+            106530.0,
+            1.279,
+            4
+          ],
+          "ns": [
+            99925.25,
+            111375.75,
+            1.69,
+            4
+          ],
+          "bytes": [
+            15768.0,
+            15768.0,
+            0.0,
+            0
+          ]
+        },
+        "4096,4096,sorted,cost,12": {
+          "cpu": [
+            724833.333,
+            686000.0,
+            0.953,
+            5
+          ],
+          "ns": [
+            807100.0,
+            650241.667,
+            -3.059,
+            6
+          ],
+          "bytes": [
+            615960.0,
+            615960.0,
+            0.0,
+            3
+          ]
+        },
+        "16600,8300,sorted,cost,5": {
+          "cpu": [
+            2150800.0,
+            1733900.0,
+            -8.113,
+            9
+          ],
+          "ns": [
+            1982930.0,
+            1662730.0,
+            -2.066,
+            7
+          ],
+          "bytes": [
+            1044532.8,
+            1042992.0,
+            0.0,
+            4
+          ]
+        },
+        "30,1,sorted,timeline,2000": {
+          "cpu": [
+            8367.0,
+            7646.0,
+            -9.485,
+            10
+          ],
+          "ns": [
+            8889.1,
+            7871.825,
+            -7.128,
+            9
+          ],
+          "bytes": [
+            13728.0,
+            13296.0,
+            -3.147,
+            12
+          ]
+        },
+        "128,3,sorted,timeline,840": {
+          "cpu": [
+            23722.619,
+            23086.31,
+            -2.021,
+            8
+          ],
+          "ns": [
+            24970.119,
+            23937.679,
+            -0.742,
+            6
+          ],
+          "bytes": [
+            23256.0,
+            23256.0,
+            0.0,
+            0
+          ]
+        },
+        "4096,1,sorted,timeline,100": {
+          "cpu": [
+            202775.0,
+            158325.0,
+            -22.431,
+            12
+          ],
+          "ns": [
+            209065.0,
+            161926.5,
+            -22.628,
+            11
+          ],
+          "bytes": [
+            52768.0,
+            46072.0,
+            -12.69,
+            12
+          ]
+        },
+        "4096,3,sorted,timeline,100": {
+          "cpu": [
+            205495.0,
+            219820.0,
+            2.004,
+            4
+          ],
+          "ns": [
+            210309.0,
+            233006.0,
+            0.648,
+            6
+          ],
+          "bytes": [
+            55000.0,
+            55000.0,
+            0.0,
+            0
+          ]
+        },
+        "4096,128,sorted,timeline,36": {
+          "cpu": [
+            603583.333,
+            578861.111,
+            -2.145,
+            6
+          ],
+          "ns": [
+            636205.556,
+            608693.056,
+            -6.167,
+            8
+          ],
+          "bytes": [
+            528008.0,
+            528008.0,
+            0.0,
+            0
+          ]
+        }
+      }
+    },
+    "names": {
+      "4096,1,sameRef,cost,120": {
+        "first": {
+          "cpu": -25.668,
+          "ns": -25.418,
+          "bytes": -41.538
+        },
+        "blocks": {
+          "cpu": -25.679,
+          "ns": -25.32,
+          "bytes": -41.538
+        }
+      },
+      "4096,2,sameRef,cost,120": {
+        "first": {
+          "cpu": 2.632,
+          "ns": 2.224,
+          "bytes": 0.0
+        },
+        "blocks": {
+          "cpu": -1.122,
+          "ns": -1.992,
+          "bytes": 0.0
+        }
+      },
+      "4096,3,sameRef,cost,120": {
+        "first": {
+          "cpu": 0.455,
+          "ns": -0.283,
+          "bytes": 0.0
+        },
+        "blocks": {
+          "cpu": 1.326,
+          "ns": 0.636,
+          "bytes": 0.0
+        }
+      },
+      "4096,128,sameRef,cost,120": {
+        "first": {
+          "cpu": 2.688,
+          "ns": 2.789,
+          "bytes": 0.0
+        },
+        "blocks": {
+          "cpu": 1.576,
+          "ns": 1.62,
+          "bytes": 0.0
+        }
+      },
+      "4096,4096,sameRef,cost,120": {
+        "first": {
+          "cpu": 0.86,
+          "ns": -0.907,
+          "bytes": -0.0
+        },
+        "blocks": {
+          "cpu": -1.469,
+          "ns": -1.627,
+          "bytes": -0.005
+        }
+      },
+      "4096,1,distinct,cost,110": {
+        "first": {
+          "cpu": -30.125,
+          "ns": -29.29,
+          "bytes": -41.538
+        },
+        "blocks": {
+          "cpu": -32.115,
+          "ns": -32.738,
+          "bytes": -41.538
+        }
+      },
+      "4096,2,distinct,cost,110": {
+        "first": {
+          "cpu": 3.888,
+          "ns": 4.056,
+          "bytes": 0.0
+        },
+        "blocks": {
+          "cpu": 0.067,
+          "ns": 0.673,
+          "bytes": 0.0
+        }
+      },
+      "4096,3,distinct,cost,110": {
+        "first": {
+          "cpu": 1.279,
+          "ns": 1.208,
+          "bytes": 0.0
+        },
+        "blocks": {
+          "cpu": -1.987,
+          "ns": -1.274,
+          "bytes": 0.0
+        }
+      },
+      "4096,128,distinct,cost,110": {
+        "first": {
+          "cpu": 2.228,
+          "ns": 3.917,
+          "bytes": 0.0
+        },
+        "blocks": {
+          "cpu": 1.422,
+          "ns": 2.188,
+          "bytes": 0.0
+        }
+      },
+      "4096,4096,distinct,cost,110": {
+        "first": {
+          "cpu": -0.874,
+          "ns": 0.243,
+          "bytes": 0.0
+        },
+        "blocks": {
+          "cpu": 0.803,
+          "ns": 2.174,
+          "bytes": 0.0
+        }
+      },
+      "4096,1,distinct-block,cost,105": {
+        "first": {
+          "cpu": -30.171,
+          "ns": -30.376,
+          "bytes": -41.538
+        },
+        "blocks": {
+          "cpu": -30.709,
+          "ns": -31.022,
+          "bytes": -41.538
+        }
+      },
+      "4096,2,distinct-block,cost,105": {
+        "first": {
+          "cpu": 2.369,
+          "ns": 2.638,
+          "bytes": 0.0
+        },
+        "blocks": {
+          "cpu": 0.278,
+          "ns": 0.596,
+          "bytes": 0.0
+        }
+      },
+      "4096,3,distinct-block,cost,105": {
+        "first": {
+          "cpu": 2.505,
+          "ns": 1.29,
+          "bytes": 0.0
+        },
+        "blocks": {
+          "cpu": -0.38,
+          "ns": -0.137,
+          "bytes": 0.0
+        }
+      },
+      "4096,128,distinct-block,cost,105": {
+        "first": {
+          "cpu": 3.263,
+          "ns": 3.818,
+          "bytes": 0.0
+        },
+        "blocks": {
+          "cpu": 1.002,
+          "ns": 1.581,
+          "bytes": 0.0
+        }
+      },
+      "4096,4096,distinct-block,cost,105": {
+        "first": {
+          "cpu": 1.495,
+          "ns": 1.364,
+          "bytes": 0.0
+        },
+        "blocks": {
+          "cpu": -0.892,
+          "ns": -0.916,
+          "bytes": 0.0
+        }
+      },
+      "4096,1,distinct-long,cost,9": {
+        "first": {
+          "cpu": -77.458,
+          "ns": -77.54,
+          "bytes": -41.538
+        },
+        "blocks": {
+          "cpu": -78.367,
+          "ns": -78.913,
+          "bytes": -41.538
+        }
+      },
+      "4096,2,distinct-long,cost,9": {
+        "first": {
+          "cpu": 1.33,
+          "ns": 2.028,
+          "bytes": 0.0
+        },
+        "blocks": {
+          "cpu": 0.329,
+          "ns": -0.051,
+          "bytes": 0.0
+        }
+      },
+      "4096,3,distinct-long,cost,9": {
+        "first": {
+          "cpu": 1.547,
+          "ns": 2.272,
+          "bytes": 0.0
+        },
+        "blocks": {
+          "cpu": -1.08,
+          "ns": -1.748,
+          "bytes": 0.0
+        }
+      },
+      "4096,128,distinct-long,cost,9": {
+        "first": {
+          "cpu": 0.154,
+          "ns": 0.11,
+          "bytes": 0.0
+        },
+        "blocks": {
+          "cpu": 0.59,
+          "ns": 1.036,
+          "bytes": 0.0
+        }
+      },
+      "4096,4096,distinct-long,cost,9": {
+        "first": {
+          "cpu": -1.075,
+          "ns": -1.621,
+          "bytes": 0.0
+        },
+        "blocks": {
+          "cpu": -0.849,
+          "ns": -1.679,
+          "bytes": 0.0
+        }
+      }
+    },
+    "cross": {
+      "candidate-native-win-x64": {
+        "CodeRim.Core.dll": {
+          "sha": "ec873177e6586709c5d4c01c6bf34d89987dfbd03a79ddabed6220d70e6c85fe",
+          "size": 1461248,
+          "prev": 1461248
+        },
+        "CodeRim.UsageCore.dll": {
+          "sha": "2aeb68f10f4eeff21a3714700cc4535fc1b5979ee3a0922013838ea0fe96da08",
+          "size": 94720,
+          "prev": 94720
+        }
+      },
+      "candidate-bridge-win-x64": {
+        "CodeRim.Core.dll": {
+          "sha": "16403c21a286d5aea428b7434e865c21da936ee9a63e04d322105ddcb88acca6",
+          "size": 1504256,
+          "prev": 1504256
+        },
+        "CodeRim.UsageCore.dll": {
+          "sha": "541e987ffd46e81675d5aaf92258c0cb48db416f15748aee43c3b96243f2cf95",
+          "size": 239616,
+          "prev": 239104
+        }
+      },
+      "candidate-native-win-arm64": {
+        "CodeRim.Core.dll": {
+          "sha": "b2fb51f2030197e5718b5e4a2a137e5f18f2ebb7ea919a99da1b57709377be78",
+          "size": 1461248,
+          "prev": 1461248
+        },
+        "CodeRim.UsageCore.dll": {
+          "sha": "4872e8c659cb0dc64e4f90b4ca91c5123e31d57ada50280b79ce989a20f4292f",
+          "size": 94720,
+          "prev": 94720
+        }
+      },
+      "candidate-bridge-win-arm64": {
+        "CodeRim.Core.dll": {
+          "sha": "3d6566d046d0cb2f4911854b25df6ab3235257b0e5239116670d61d4bd68519d",
+          "size": 1504256,
+          "prev": 1504256
+        },
+        "CodeRim.UsageCore.dll": {
+          "sha": "44d558950f1b397ec3f68c384d83221d0100fe0905407f81aac2b1f91d54e9f7",
+          "size": 239616,
+          "prev": 239104
+        }
+      }
+    },
+    "ffi": {
+      "prior-True": {
+        "summary": "d4062a2085094f26dd6f412f42479f50659140ccb7677361eecebd0a9f3bb8a3",
+        "trace": "f3e20c5ad85bf300ee77dbcf7061a357ac4d11124a9cdf2250debea286f62bbb",
+        "executable": "bdf6909514bd9dd3b29f8fea11b0f0f1e16788718d8708684b9140c4a8263b2c",
+        "calls": 13572,
+        "models": "e1e5d695b2658712c1548fa1d6e062a77f3825acf632883f6a2242bc88bad150",
+        "host": "d7c595c37db42729ab9e3042b9761bdb8ae9401f316cb3d21b38b9b325a7c834"
+      },
+      "prior-False": {
+        "summary": "d4062a2085094f26dd6f412f42479f50659140ccb7677361eecebd0a9f3bb8a3",
+        "trace": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "executable": "bdf6909514bd9dd3b29f8fea11b0f0f1e16788718d8708684b9140c4a8263b2c",
+        "calls": 0,
+        "models": "e1e5d695b2658712c1548fa1d6e062a77f3825acf632883f6a2242bc88bad150",
+        "host": "4901614d196879219746a1f4712a4cff2fcf6799c35ba21dc83941d7bb3c63fe"
+      },
+      "candidate-True": {
+        "summary": "d4062a2085094f26dd6f412f42479f50659140ccb7677361eecebd0a9f3bb8a3",
+        "trace": "f3e20c5ad85bf300ee77dbcf7061a357ac4d11124a9cdf2250debea286f62bbb",
+        "executable": "bdf6909514bd9dd3b29f8fea11b0f0f1e16788718d8708684b9140c4a8263b2c",
+        "calls": 13572,
+        "models": "5981563212d25ab8ed299788813a75c4ae3c5b3adac327147c2ad4807fc11656",
+        "host": "d7c595c37db42729ab9e3042b9761bdb8ae9401f316cb3d21b38b9b325a7c834"
+      },
+      "candidate-False": {
+        "summary": "d4062a2085094f26dd6f412f42479f50659140ccb7677361eecebd0a9f3bb8a3",
+        "trace": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "executable": "bdf6909514bd9dd3b29f8fea11b0f0f1e16788718d8708684b9140c4a8263b2c",
+        "calls": 0,
+        "models": "5981563212d25ab8ed299788813a75c4ae3c5b3adac327147c2ad4807fc11656",
+        "host": "4901614d196879219746a1f4712a4cff2fcf6799c35ba21dc83941d7bb3c63fe"
+      }
+    },
+    "cold": {
+      "cold": {
+        "1": {
+          "wallMs": 0.697,
+          "cpuMs": -0.15,
+          "elapsedMs": -0.019,
+          "threadBytes": -0.545
+        },
+        "3": {
+          "wallMs": -0.623,
+          "cpuMs": -0.567,
+          "elapsedMs": 0.156,
+          "threadBytes": 0.0
+        },
+        "128": {
+          "wallMs": 1.593,
+          "cpuMs": 0.862,
+          "elapsedMs": 0.514,
+          "threadBytes": 0.0
+        }
+      },
+      "rss": {
+        "1": {
+          "wallMs": -1.009,
+          "cpuMs": -0.487,
+          "elapsedMs": -0.035,
+          "threadBytes": -0.545,
+          "rss": 0.0
+        },
+        "3": {
+          "wallMs": 1.005,
+          "cpuMs": 0.883,
+          "elapsedMs": 0.959,
+          "threadBytes": 0.0,
+          "rss": 0.044
+        },
+        "128": {
+          "wallMs": -0.795,
+          "cpuMs": -0.359,
+          "elapsedMs": 0.327,
+          "threadBytes": 0.0,
+          "rss": -0.129
+        }
+      }
+    },
+    "notes": [
+      "Cold probe uses the usage library and a new process reading a copy of a synthetic 4096-event SQLite database. Mac .NET PeakWorkingSet64 returned zero. First report division failed after all results were written. Separate OS time -lp measurements supply peak RSS.",
+      "distinct-block uses 128-event runs, at most 32 unique names even with larger requested name families.",
+      "Apple Silicon, .NET 10 Release, single worker. Cross compilation does not verify native Windows.",
+      "No new Rust ABI or application UI. Previous two test variants did not ship."
+    ],
+    "units": "Keys give rows, model count, input order, operation and repetitions. Timed entries give prior and candidate medians, median paired % change and count lower in 12 pairs. CPU and elapsed ns per operation, managed thread allocations in bytes. Cold and name results give median paired % change. Names compares the earlier trial (first) and the integrated batch version (blocks) to the previous implementation.",
+    "priorManagedRevision": "45abab2b1fbb0501ba5d57e49f1bd94e1da2309a",
+    "precedingHostedRevision": "f72d31a0d0b4fc78ba49dfe1f8594e09d15fea65",
+    "counts": "The same inputs were used for both earlier pricing changes in the Parity 228 record. Its mixed.unique fields count case indices. Several indices carry identical queries. Repetitions count toward total."
+  },
+  "macUsage": {
+    "head": "c057753860b04fa686e96df3238dd72454ab3916",
+    "names": [
+      "glyph-render",
+      "notch-card-contract",
+      "notch-viewport",
+      "pricing-contract",
+      "cost-display",
+      "claude-parser-contract",
+      "line-breaks-contract",
+      "quota-window",
+      "transcript-contract",
+      "threshold-contract",
+      "analytics-calendar",
+      "log-timestamp",
+      "copilot-quota",
+      "ollama-quota",
+      "activity-fields",
+      "desktop-mobile-order",
+      "provider-order",
+      "provider-refresh-order",
+      "analytics-chart-contract",
+      "settings-session-rank",
+      "activity-distribution",
+      "turn-activity",
+      "opencode-activity-contract",
+      "app-server-response",
+      "ollama-local"
+    ],
+    "archive": "7271e44fbcd35b3af56b4e927c20c583bd6953481d4a22523767737e78c00d26",
+    "arm64Only": true,
+    "metrics": {
+      "wall": {
+        "before": [
+          75.59060799999997,
+          69.77204225000014,
+          69.27093733399988
+        ],
+        "after": [
+          47.84463487499988,
+          53.61726462500019,
+          60.87588845800019
+        ],
+        "pairedChanges": [
+          -36.706,
+          -23.154,
+          -12.119
+        ],
+        "median": -23.154,
+        "warmedMedian": -17.636499999999998
+      },
+      "cpu": {
+        "before": [
+          123.98541399999999,
+          122.68056499999994,
+          117.55702400000001
+        ],
+        "after": [
+          127.74597600000001,
+          138.95836800000004,
+          134.76288599999998
+        ],
+        "pairedChanges": [
+          3.033,
+          13.268,
+          14.636
+        ],
+        "median": 13.268,
+        "warmedMedian": 13.952
+      },
+      "peakSum": {
+        "before": [
+          863191040,
+          651657216,
+          648642560
+        ],
+        "after": [
+          973209600,
+          976486400,
+          973848576
+        ],
+        "pairedChanges": [
+          12.746,
+          49.847,
+          50.136
+        ],
+        "median": 49.847,
+        "warmedMedian": 49.9915
+      }
+    },
+    "scope": [
+      "Only the 25 opt-in independent comparisons measured. The three serial calls are simulated for order only and the separate parser and widget groups excluded.",
+      "The source ran with a fresh Swift module cache in the first pair. Pairs two and three reused that cache and reversed order.",
+      "Peak sum is an estimate adding maximum resident set sizes reported by time -lp for overlapping jobs. It is not a simultaneous footprint.",
+      "Hosted execution, slow machines and contention not measured.",
+      "All outputs matched each suite."
+    ],
+    "simulations": 60,
+    "helpChecked": true,
+    "optionRoutes": 16,
+    "units": "Seconds for wall and child CPU. Bytes for peakSum. Each change is a percent. Three pairs, second and third with warm caches."
+  },
+  "sessionFrameCheck": {
+    "total": 136,
+    "acceptedValid": 4,
+    "previouslyRejected": 22,
+    "additionallyRejected": 110,
+    "simulatedPointerCases": 24,
+    "unitTestsEach": 5,
+    "priorFirstAttempts": 25,
+    "priorFailures": [
+      {
+        "run": 49186652391,
+        "archive": "sha256:eaecd9fd6d8f65dc7c2bc3e440574bf5ce72f651831c1f4b796eb0bb90f1cc6d",
+        "head": "8287e3738af0cb3bb32e1e87fff9c293ebb64916",
+        "label": "Dec 14, 2026 at 12:45 AM · 2 whole-session images",
+        "narrow": {
+          "count": 375,
+          "bounds": [
+            85,
+            277,
+            199,
+            285
+          ]
+        },
+        "wide": {
+          "count": 89,
+          "bounds": [
+            51,
+            277,
+            75,
+            287
+          ]
+        }
+      },
+      {
+        "run": 49266078391,
+        "archive": "sha256:6e5a1c4b4b7478a1a60986951a4bcfbb6d6e06f6cd6421f3ede2ae8f3abf85c4",
+        "head": "7885164b9a0baccf91be847c545a6248e197d408",
+        "label": "Dec 14, 2026 at 10:37 AM · 2 whole-session images",
+        "narrow": {
+          "count": 387,
+          "bounds": [
+            85,
+            277,
+            199,
+            285
+          ]
+        },
+        "wide": {
+          "count": 669,
+          "bounds": [
+            43,
+            277,
+            199,
+            287
+          ]
+        }
+      },
+      {
+        "run": 49425665584,
+        "archive": "sha256:b41bffb0f48511c8059d2e95e7bf1822ab9586c43771f6b6706d17842793b14c",
+        "head": "f72d31a0d0b4fc78ba49dfe1f8594e09d15fea65",
+        "label": "Dec 15, 2026 at 12:07 AM · 2 whole-session images",
+        "narrow": {
+          "count": 383,
+          "bounds": [
+            85,
+            277,
+            199,
+            285
+          ]
+        },
+        "wide": {
+          "count": 0
+        }
+      }
+    ],
+    "limits": [
+      "v4 hardens the Python collector. Prior x64 cross-builds use v1 with identical source generation and C# fixture, compared by AST and byte checks. Simulated inputs and cross compilation only. No local desktop interaction.",
+      "No attribution of rendering differences or claim of hosted improvement until measured.",
+      "Harness treats both requested test files as frozen. Independent direct checks are separate."
+    ],
+    "verificationInputs": [
+      {
+        "test_path": "Windows/tests/CodeRim.WindowCapture/SourceViews.fixture",
+        "prior_sha256": "1e7ccdecabb412c681cd8a5859cc455283d12db6f22e88bd8d9c5a8340c43769",
+        "test_sha256": "228778d8e4cf0fdb141da16055ab79e2f7b4f8c7b02e01e4b5282ea3fe4f5d37"
+      },
+      {
+        "test_path": "Windows/tests/CodeRim.WindowCapture/source_pair.py",
+        "prior_sha256": "98709a382129bac2909a4c210f8d88cad07d5eb0398b228a406ea370f0a904e6",
+        "test_sha256": "6bf8c65e4ad53e5f0b23b5f607b6b44a5f4d1da5544ebfd9d6d0880989c1412b"
+      }
+    ],
+    "harness": "293 v4 REJECT · critical SECURITY / EVIDENCE_INVALID · Verification input changed",
+    "hostedAfterChange": "Not evaluated in this comparison"
+  },
+  "unadoptedArray": {
+    "applied": false,
+    "variant": "Use a resizable array and ReadOnlySpan instead of a list for ordinal model names",
+    "wallAndCPUMedianPercent": {
+      "ns": 3.544,
+      "cpu": 4.23
+    },
+    "firstMedianPercent": 18.365,
+    "generation2Count": {
+      "prior": 52,
+      "candidate": 58
+    },
+    "scope": "16,600 events, 8,300 names. First 12 pairs with five repetitions, then 20 pairs with 18 repetitions and collection counters across four pairs of processes."
+  },
+  "limits": [
+    "Windows results in Parity 229 precede all four changes. Managed local trials used .NET Release on an Apple Silicon Mac. No Windows shell or WPF at these later commits is established here.",
+    "No power, full-product memory or overall launch improvements established. No merge or release."
+  ],
+  "pushes": [
+    {
+      "previous": "b340f7d08bc06781c1935ed7040dc62d774c50e1",
+      "head": "f72d31a0d0b4fc78ba49dfe1f8594e09d15fea65",
+      "checkedEntries": 8,
+      "refs": 6,
+      "peeledTags": 2
+    },
+    {
+      "previous": "f72d31a0d0b4fc78ba49dfe1f8594e09d15fea65",
+      "head": "1bb0df1f033ff6d6e5ff4fa938a8f50f3f416089",
+      "checkedEntries": 8,
+      "refs": 6,
+      "peeledTags": 2
+    }
+  ]
+}
