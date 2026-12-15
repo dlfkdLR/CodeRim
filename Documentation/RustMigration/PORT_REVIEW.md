@@ -797,3 +797,11 @@ Intel reopened later in three pairs, earlier in one and with overlapping observa
 The new storage schedule keeps six sensitive checks serial. In two local pairs, 21 independent drivers took 25.30% less elapsed time and 10.71% more child CPU on average. The sum of peak RSS for overlapping drivers rose 26.19%. This proxy does not measure simultaneous memory use. The final 27-driver execution passed once. We checked 420 simulated schedules and 16 CLI routes. The Intel dependency cache key changes with the CLI, so record cache state in the next comparison.
 
 Revert the two file changes in reverse order if needed. Revert the scheduler and help together. No storage format changed. The individual reviews do not establish a final gate. The formal controller decisions remain inconclusive. Merge and release require explicit approval.
+
+## JSON dependency update on December 15
+
+[Dependency checks at 14e53026](verification/2026-12-15/serde-json-dependencies.json) compare the candidate with `3616304f`. RustSec reported [0649](https://rustsec.org/advisories/RUSTSEC-2026-0649.html), [0650](https://rustsec.org/advisories/RUSTSEC-2026-0650.html) and [0659](https://rustsec.org/advisories/RUSTSEC-2026-0659.html) against serde_json 1.0.154. The workspace now requires at least 1.0.157. The three yanked serde packages moved to 1.0.230. No other lock entries changed. Both Rust lockfiles returned zero matches and warnings against the same database. All three notice files now identify the new versions.
+
+The Apple Silicon and Rosetta runs each passed 139 Rust tests, 116 companion CLI checks and 271 comparisons with the published Mac CLI. On macOS the Windows CLI produced identical output across 393 pairs before and after the update. One pair reached the missing managed host on both builds. The Settings selector now covers the Cargo lock, workspace manifest and bridge manifest. In local tests, changing any one of these files in isolation previously skipped the packaged Settings comparison.
+
+The independent reviews confirmed the source changes. The formal selector check was inconclusive. The controller rejected the frozen lockfile change. Native Windows execution, actual Intel hardware, signed packages and release readiness require separate evidence. A rollback must retain patched dependencies or use another verified fix.

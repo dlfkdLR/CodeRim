@@ -1,0 +1,155 @@
+{
+  "date": "2026-12-15",
+  "baseline": "3616304f16c51ce12d3a0fd13079a3f3ef5c8f03",
+  "reviewedHead": "14e53026b099bbcacb354d45176c3e72228069d7",
+  "scope": "Locked dependency versions and isolated CLI compatibility. Hosted results for the baseline do not cover the new dependencies.",
+  "rust": {
+    "database": "https://github.com/RustSec/advisory-db/tree/e38d1f9528843c0beafa140dfd9f646e74728dec",
+    "records": 1650,
+    "before": {
+      "serde_json": "1.0.154",
+      "advisories": {
+        "RUSTSEC-2026-0650": [
+          ">=1.0.157"
+        ],
+        "RUSTSEC-2026-0649": [
+          ">=1.0.157"
+        ],
+        "RUSTSEC-2026-0659": [
+          ">=1.0.156"
+        ]
+      },
+      "yankedAt_1_0_229": [
+        "serde",
+        "serde_core",
+        "serde_derive"
+      ]
+    },
+    "locks": {
+      "Rust/Cargo.lock": {
+        "hash": "b289f358d89e8c5e9114e72bb63b083d8e9c6a0b37b3d7d0ed03760d87ee46e1",
+        "packages": 28,
+        "matched": 0,
+        "warnings": {}
+      },
+      "Experiments/Normalization/Cargo.lock": {
+        "hash": "f79371c3e2dacdba7f96ef51e68f2ac103c36bb078db626ccd041f4c3d1d5e2a",
+        "packages": 1,
+        "matched": 0,
+        "warnings": {}
+      }
+    },
+    "delta": {
+      "before": "520d3d809d9b6c45c35086c0e4da0c9d76c8434a0406492b5f69030984f18276",
+      "after": "b289f358d89e8c5e9114e72bb63b083d8e9c6a0b37b3d7d0ed03760d87ee46e1",
+      "entryCount": 28,
+      "changedFields": [
+        "checksum",
+        "version"
+      ],
+      "changedEntries": [
+        "serde",
+        "serde_core",
+        "serde_derive",
+        "serde_json"
+      ]
+    },
+    "after": {
+      "serde_json": "1.0.157",
+      "serde": "1.0.230",
+      "serde_core": "1.0.230",
+      "serde_derive": "1.0.230"
+    },
+    "notices": [
+      "Rust/THIRD-PARTY-NOTICES.txt",
+      "Rust/cli/THIRD-PARTY-NOTICES.txt",
+      "Rust/windows-cli/THIRD-PARTY-NOTICES.txt"
+    ],
+    "checks": "Compared both versions of each affected crate archive with the lock and local registry index. License texts unchanged. Notices updated in source. Audited both resulting locks with warnings denied."
+  },
+  "nuget": {
+    "revision": "3616304f16c51ce12d3a0fd13079a3f3ef5c8f03",
+    "source": "https://api.nuget.org/v3/index.json",
+    "projects": 8,
+    "uniqueDirectAndTransitiveVersions": 27,
+    "matches": 0
+  },
+  "swift": {
+    "revision": "3616304f16c51ce12d3a0fd13079a3f3ef5c8f03",
+    "source": "https://api.osv.dev/v1/querybatch",
+    "lockSHA256": "9482b5b4ed0e20dae76d17f901ddba7423636612f93f727d63e9b0d93defa6fa",
+    "pins": 9,
+    "tagged": 6,
+    "matches": 0,
+    "olderSparkleControl": {
+      "version": "2.9.1",
+      "ids": [
+        "GHSA-g3hp-f6mg-559v",
+        "GHSA-gmj2-gq3j-vqmj",
+        "GHSA-hg88-v3cw-3qrh"
+      ]
+    }
+  },
+  "darwin": {
+    "host": "Apple Silicon. Rosetta for x86_64.",
+    "perSlice": {
+      "aarch64": {
+        "cargo": 139,
+        "cli": 116,
+        "publishedCliPairs": 271
+      },
+      "x86_64": {
+        "cargo": 139,
+        "cli": 116,
+        "publishedCliPairs": 271
+      }
+    },
+    "referenceZipSHA256": "4ac0af13250c2517683f3dd423df612db04a496913625cfea4021b19a0d4cf78",
+    "cli": "The unbundled candidate returned the development version. Retested the unchanged executables under Contents/Helpers with the QA Info.plist. Compared exit code, stdout and stderr with v2.1.41."
+  },
+  "windowsCliOnMac": {
+    "preUpdateVsUpdated": {
+      "successes": 392,
+      "processed": 393,
+      "successfulFormats": {
+        "usage-json": 232,
+        "usage-text": 54,
+        "tokens-json": 53,
+        "limits-json": 53
+      },
+      "differing": 0,
+      "unverifiedManagedHost": [
+        "typedExtension: case-variant SchemaVersion triggered expected host delegation on both sides, matching exit 1 and missing CodeRimCLIHost diagnostic. Managed output not exercised."
+      ]
+    },
+    "numbers": {
+      "seed": 30011,
+      "distinctFiniteFloats": 51260,
+      "integerInputs": 15,
+      "checkedCostAndEstimatedCostRows": 51275,
+      "matchedEarlierReferenceInputAndStdoutHashBatches": 161
+    },
+    "dates": 53,
+    "rebuild": "Invoking the toolchain directly produced strip warnings on both sides. Rebuilt through rustup without warnings. The 393 comparisons reproduced the first run outputs. Native Windows installation and managed host behavior still require their own checks."
+  },
+  "selector": {
+    "commit": "7204c4a943f5680e74eceec57ac20ba6bb4bfead",
+    "isolatedMissesBefore": 3,
+    "passedTests": 27,
+    "comparedPathSets": 18,
+    "settingsAdded": 8,
+    "otherPathSetsUnchanged": 10,
+    "unknownBaseSelectsAll": 3
+  },
+  "independentReview": "The two reviews were checked against their source and candidate file hashes. Neither formal decision is an acceptance.",
+  "controller": {
+    "selector": "INCONCLUSIVE",
+    "dependencies": "REJECT",
+    "reason": "No native command adapter or operator attestation. The dependency change touched the frozen Cargo.lock. Direct runs and independent reviews are separate."
+  },
+  "remaining": [
+    "Rebuild and verify the exact revision on every supported target.",
+    "Verify signed artifacts, notices, update and recovery.",
+    "Advisory matches do not measure application exploitability or cover all vendor code."
+  ]
+}
