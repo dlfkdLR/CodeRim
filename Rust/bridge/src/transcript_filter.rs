@@ -69,13 +69,23 @@ pub(crate) fn read_regular_file(
     }
     let mut stat = MaybeUninit::<libc::stat>::uninit();
     // SAFETY: fstat initializes stat on success and does not consume the descriptor.
-    if unsafe { libc::fstat(fd, stat.as_mut_ptr()) } != 0
-        || unsafe { stat.assume_init() }.st_mode & libc::S_IFMT != libc::S_IFREG
-    {
+    if unsafe { libc::fstat(fd, stat.as_mut_ptr()) } != 0 {
         return -1;
     }
+    // SAFETY: fstat succeeded and initialized this value.
+    let stat = unsafe { stat.assume_init() };
+    if stat.st_mode & libc::S_IFMT != libc::S_IFREG || stat.st_size < 0 {
+        return -1;
+    }
+    // An upper bound beyond the file is valid. EOF before the initially
+    // readable range, however, must not leave a reusable partial result.
+    let expected = end.min(stat.st_size as u64);
     let mut state = LineState::default();
-    read_lines(fd, end, line_limit, &mut state, cancelled, consume)
+    let status = read_lines(fd, end, line_limit, &mut state, cancelled, consume);
+    if status == 0 && state.offset < expected {
+        return 2;
+    }
+    status
 }
 
 #[derive(Default)]
@@ -202,6 +212,50 @@ mod tests {
         // SAFETY: this test supplies a unique Vec and copies the borrowed record.
         let output = unsafe { &mut *context.cast::<Vec<Vec<u8>>>() };
         output.push(unsafe { slice::from_raw_parts(bytes, len) }.to_vec());
+    }
+
+    #[test]
+    fn truncation_after_delivery_is_incomplete_and_later_appends_are_readable() {
+        let path = std::env::temp_dir().join(format!("coderim-short-read-{}", std::process::id()));
+        let mut file = OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create_new(true)
+            .open(&path)
+            .unwrap();
+        std::fs::remove_file(path).unwrap();
+        let initial = b"first\n";
+        file.write_all(initial).unwrap();
+        file.set_len(CHUNK as u64).unwrap();
+        file.seek(std::io::SeekFrom::End(0)).unwrap();
+        file.write_all(b"second\n").unwrap();
+        let end = file.stream_position().unwrap();
+        let mut calls = 0;
+        let result = read_regular_file(file.as_raw_fd(), end, CHUNK, running, |line| {
+            assert_eq!(line, b"first");
+            calls += 1;
+            file.set_len(0).unwrap();
+        });
+        assert_eq!(result, 2);
+        assert_eq!(calls, 1);
+        assert_eq!(file.stream_position().unwrap(), end);
+
+        file.rewind().unwrap();
+        file.write_all(b"first\nsecond").unwrap();
+        for expected in [1, 2] {
+            let mut rows = Vec::new();
+            let size = file.stream_position().unwrap();
+            assert_eq!(
+                read_regular_file(file.as_raw_fd(), size, CHUNK, running, |line| {
+                    rows.push(line.to_vec())
+                }),
+                0
+            );
+            assert_eq!(rows, [b"first".to_vec(), b"second".to_vec()][..expected]);
+            if expected == 1 {
+                file.write_all(b"\n").unwrap();
+            }
+        }
     }
 
     #[test]
