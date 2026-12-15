@@ -138,6 +138,28 @@ private func validate(_ directory: URL) async throws -> [Capture] {
     precondition(chmod(file.path, 0o600) == 0)
     let recovered = await retry.snapshot(provider: .codex, range: .sevenDays, now: fixed, calendar: calendar)
     precondition(recovered.tools.total == 2)
+    // Bound a regression before it can stall this standalone fixture. Both
+    // the named pipe and a link to it must decline before reducer dispatch.
+    let pipe = directory.appendingPathComponent("pipe.jsonl")
+    let alias = directory.appendingPathComponent("link.jsonl")
+    precondition(mkfifo(pipe.path, 0o600) == 0)
+    try FileManager.default.createSymbolicLink(at: alias, withDestinationURL: pipe)
+    alarm(10)
+    for input in [pipe, alias, boundary] {
+        let accepted = TranscriptLines.forEachLine(of: input, containingAny: ["edge"],
+                                                  reduceFile: { _, _, _ in preconditionFailure() }) { _ in
+            preconditionFailure()
+        }
+        precondition(!accepted)
+    }
+    alarm(0)
+    try FileManager.default.removeItem(at: alias)
+    try FileManager.default.createSymbolicLink(at: alias, withDestinationURL: file)
+    var matches = 0
+    let complete = TranscriptLines.forEachLine(of: alias, containingAny: ["custom_tool_call"]) { _ in
+        matches += 1
+    }
+    precondition(complete && matches == 2)
     #endif
     return result
 }

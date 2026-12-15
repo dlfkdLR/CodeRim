@@ -14,18 +14,29 @@ enum TranscriptLines {
     static func forEachLine(of url: URL, containingAny needles: [String], copying: Bool = true,
                             reduceFile: (Int32, UInt64, Int) -> Int32 = { _, _, _ in -1 },
                             _ body: (Data) -> Void) -> Bool {
-        guard let handle = try? FileHandle(forReadingFrom: url) else { return false }
-        defer { try? handle.close() }
-        guard let size = try? handle.seekToEnd() else { return false }
-        let end = min(size, fileLimit)
+        // A .jsonl entry can be replaced between enumeration and open. Never
+        // wait for a pipe writer. Validate the file we actually opened, so a
+        // link to a regular transcript still works.
+        guard url.isFileURL else { return false }
+        let descriptor = url.withUnsafeFileSystemRepresentation { path -> Int32 in
+            guard let path else { return -1 }
+            return Darwin.open(path, O_RDONLY | O_NONBLOCK | O_CLOEXEC | O_NOCTTY)
+        }
+        guard descriptor >= 0 else { return false }
+        defer { Darwin.close(descriptor) }
+        var info = stat()
+        guard fstat(descriptor, &info) == 0, info.st_mode & S_IFMT == S_IFREG,
+              info.st_size >= 0 else { return false }
+        let end = min(UInt64(info.st_size), fileLimit)
         #if CODERIM_RUST_ACCOUNTING
         // Only negative bridge results decline before the first callback.
         // Never replay records after cancellation or a late read error.
-        let reduced = reduceFile(handle.fileDescriptor, end, TranscriptLineCursor.lineBytes)
+        let reduced = reduceFile(descriptor, end, TranscriptLineCursor.lineBytes)
         if reduced >= 0 { return reduced == 0 }
-        let visited = visitMatchingLines(handle, through: end, needles: needles, body)
+        let visited = visitMatchingLines(descriptor, through: end, needles: needles, body)
         if visited >= 0 { return visited == 0 }
         #endif
+        let handle = FileHandle(fileDescriptor: descriptor, closeOnDealloc: false)
         let needleData = needles.map { Data($0.utf8) }
         func matches(_ line: Data) -> Bool { needleData.contains { line.range(of: $0) != nil } }
         var cursor = TranscriptLineCursor()
@@ -40,7 +51,7 @@ enum TranscriptLines {
     }
 
     #if CODERIM_RUST_ACCOUNTING
-    private static func visitMatchingLines(_ handle: FileHandle, through end: UInt64, needles: [String],
+    private static func visitMatchingLines(_ descriptor: Int32, through end: UInt64, needles: [String],
                                            _ body: (Data) -> Void) -> Int32 {
         if end == 0 || needles.isEmpty { return 0 }
         guard needles.count <= 64 else { return -1 }
@@ -59,7 +70,7 @@ enum TranscriptLines {
                     // The Rust reader borrows the callback until return. Swift Data owns
                     // every delivered line, including lines the caller retains after this read.
                     withUnsafeMutablePointer(to: &callback) { callbackPointer in
-                        cr_transcript_match_file(handle.fileDescriptor, end, TranscriptLineCursor.lineBytes,
+                        cr_transcript_match_file(descriptor, end, TranscriptLineCursor.lineBytes,
                             bytes.bindMemory(to: UInt8.self).baseAddress, bytes.count, sizes.baseAddress, sizes.count,
                             callbackPointer, { Task.isCancelled }, { context, record, count in
                                 guard let context, let record else { return }
