@@ -14,10 +14,21 @@ public sealed class WindowsTimelineLayout
     private readonly bool axis;
     private double lastWidth = double.NaN;
 
-    public WindowsTimelineLayout(IEnumerable<DateTimeOffset> dates, DateTimeOffset start, DateTimeOffset through, bool axis)
+    // Snapshot ticks once. Resize callbacks keep only numeric buffers and their own WPF controls.
+    public static WindowsTimelineLayout FromDates<T>(IReadOnlyList<T> rows, Func<T, DateTimeOffset> date,
+        DateTimeOffset start, DateTimeOffset through, bool axis)
     {
-        this.dates = dates.Select(date => date.UtcTicks).ToArray();
-        positions = new TimelinePosition[this.dates.Length];
+        ArgumentNullException.ThrowIfNull(rows);
+        ArgumentNullException.ThrowIfNull(date);
+        var ticks = new long[rows.Count];
+        for (var i = 0; i < ticks.Length; i++) ticks[i] = date(rows[i]).UtcTicks;
+        return new WindowsTimelineLayout(ticks, start, through, axis);
+    }
+
+    private WindowsTimelineLayout(long[] dates, DateTimeOffset start, DateTimeOffset through, bool axis)
+    {
+        this.dates = dates;
+        positions = new TimelinePosition[dates.Length];
         this.start = start.UtcTicks;
         this.through = through.UtcTicks;
         this.axis = axis;

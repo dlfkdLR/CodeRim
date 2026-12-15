@@ -92,7 +92,7 @@ internal sealed partial class UsagePane
             if (axisHeight > 0) AddChartAxis(chart, range, domainStart, through, cost);
             var values = buckets.Select(b => cost ? b.Cost.Amount.HasValue ? (double?)b.Cost.Amount.Value : null : b.Usage.TotalTokens).ToArray();
             var maximum = values.Where(v => v.HasValue).Select(v => v!.Value).DefaultIfEmpty(0).Max();
-            var marks = new List<(Button Button, Border Fill, DateTimeOffset Start)>();
+            var marks = new (Button Button, Border Fill)[buckets.Count];
             for (var i = 0; i < buckets.Count; i++)
             {
                 var bucket = buckets[i]; var value = values[i];
@@ -112,13 +112,13 @@ internal sealed partial class UsagePane
                 AutomationProperties.SetAutomationId(button, "usage.bucket." + (cost ? "cost." : "tokens.") + bucket.Start.ToUnixTimeSeconds());
                 timelineButtons[AutomationProperties.GetAutomationId(button)] = button;
                 chart.Children.Add(button);
-                marks.Add((button, fill, bucket.Start));
+                marks[i] = (button, fill);
             }
-            var layout = new WindowsTimelineLayout(marks.Select(mark => mark.Start), domainStart, through, axis: false);
+            var layout = WindowsTimelineLayout.FromDates(buckets, static bucket => bucket.Start, domainStart, through, axis: false);
             chart.SizeChanged += (_, _) =>
             {
                 var positions = layout.Resize(chart.ActualWidth);
-                for (var i = 0; i < marks.Count; i++)
+                for (var i = 0; i < marks.Length; i++)
                 {
                     var position = positions[i];
                     marks[i].Button.Width = position.Width;
@@ -166,7 +166,7 @@ internal sealed partial class UsagePane
         // AnalyticsAxis chooses one unit for the entire range. Keep the formatter local to this axis.
         var dates = ticks.Count > 1
             ? AnalyticsDateText.FormatDates(ticks, Style(ticks[0]), static tick => tick.Date) : null;
-        var marks = new (DateTimeOffset Date, System.Windows.Shapes.Line Line, TextBlock Text)[ticks.Count];
+        var marks = new (System.Windows.Shapes.Line Line, TextBlock Text)[ticks.Count];
         for (var i = 0; i < ticks.Count; i++)
         {
             var tick = ticks[i];
@@ -176,9 +176,9 @@ internal sealed partial class UsagePane
             text.Margin = new Thickness(0); text.Tag = tick.Date; text.IsHitTestVisible = false;
             text.TextWrapping = TextWrapping.NoWrap; text.TextTrimming = TextTrimming.CharacterEllipsis;
             labels.Children.Add(text); Canvas.SetTop(text, 4);
-            marks[i] = (tick.Date, line, text);
+            marks[i] = (line, text);
         }
-        var layout = new WindowsTimelineLayout(marks.Select(mark => mark.Date), start, through, axis: true);
+        var layout = WindowsTimelineLayout.FromDates(ticks, static tick => tick.Date, start, through, axis: true);
         (CultureInfo, FlowDirection, FontFamily, FontStyle, FontWeight, FontStretch, double, double)? previousFont = null;
         var ellipsis = 0d;
         chart.SizeChanged += (_, _) =>
