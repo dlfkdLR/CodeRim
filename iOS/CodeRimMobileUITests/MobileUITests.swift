@@ -131,12 +131,24 @@ final class MobileUITests: XCTestCase {
         XCTAssertTrue(start.waitForExistence(timeout: 8))
         start.tap()
         let recent = app.staticTexts["Relay checked just now"]
+        // The label lasts only five seconds. Probe immediately after each tap
+        // and count the initial accessibility query against the same timeout.
+        func showsRecentCheck() -> Bool {
+            let clock = ProcessInfo.processInfo
+            let deadline = clock.systemUptime + 8
+            if !recent.exists {
+                let remaining = deadline - clock.systemUptime
+                guard remaining > 0, recent.waitForExistence(timeout: remaining) else { return false }
+            }
+            return clock.systemUptime <= deadline
+        }
+
         let elapsed = app.staticTexts.containing(NSPredicate(format: "label MATCHES %@", "Relay checked [0-9]+s ago")).firstMatch
-        XCTAssertTrue(recent.waitForExistence(timeout: 8))
+        XCTAssertTrue(showsRecentCheck())
         XCTAssertTrue(elapsed.waitForExistence(timeout: 12))
         app.buttons["dashboard-computer-picker"].tap()
         app.buttons["show-device-pc"].tap()
-        XCTAssertTrue(recent.waitForExistence(timeout: 8))
+        XCTAssertTrue(showsRecentCheck())
         XCTAssertTrue(elapsed.waitForExistence(timeout: 12))
     }
 
