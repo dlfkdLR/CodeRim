@@ -11,10 +11,10 @@ comparison-hosts = []
 
 [dependencies]
 serde = "1"
-serde_json = { version = "1", features = ["float_roundtrip", "raw_value"] }
+serde_json = { version = "1.0.157", features = ["float_roundtrip", "raw_value"] }
 
 [build-dependencies]
-serde_json = "1"
+serde_json = "1.0.157"
 
 [[bin]]
 name = "CodeRimRustCLI"

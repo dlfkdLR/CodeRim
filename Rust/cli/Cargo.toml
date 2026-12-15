@@ -27,7 +27,7 @@ required-features = ["macos-companion"]
 coderim-usage-core = { path = "..", optional = true }
 libc = { version = "0.2", optional = true }
 serde = { version = "1", features = ["derive"], optional = true }
-serde_json = { version = "1", features = ["raw_value", "float_roundtrip"], optional = true }
+serde_json = { version = "1.0.157", features = ["raw_value", "float_roundtrip"], optional = true }
 unicode-segmentation = { version = "1", optional = true }
 
 [build-dependencies]
