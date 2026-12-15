@@ -1,31 +1,10 @@
 """Exercise atomically replaced snapshots with redirected CLI output and real cancellation."""
-from contextlib import contextmanager
 import hashlib
 import json
 import os
-from pathlib import Path
 import signal
 import subprocess
-import tempfile
 import time
-
-
-@contextmanager
-def private_fixture():
-    temporary = tempfile.TemporaryDirectory(prefix="coderim-standalone-cli-")
-    try:
-        yield Path(temporary.name)
-    finally:
-        # Windows can keep a single-file helper's image mapped briefly after exit.
-        deadline = time.monotonic() + 5
-        while True:
-            try:
-                temporary.cleanup()
-                break
-            except PermissionError as error:
-                if getattr(error, "winerror", None) != 32 or time.monotonic() >= deadline:
-                    raise
-                time.sleep(0.1)
 
 
 def compare_watch_frames(legacy, native, snapshot, env, interrupt):

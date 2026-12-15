@@ -11,8 +11,11 @@ import shutil
 import statistics
 import struct
 import subprocess
-import tempfile
+import sys
 import time
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from windows_cli_fixture import private_fixture
 
 REPO = Path(__file__).resolve().parents[3]
 SIGNATURE = bytes.fromhex("8b1202b96a612038727b930214d7a03213f5b9e6efae3318ee3b2dce24b36aae")
@@ -130,8 +133,7 @@ def main():
     args = p.parse_args()
     if args.pairs < 1:
         p.error("--pairs must be positive")
-    with tempfile.TemporaryDirectory(prefix="coderim-host-size-") as directory:
-        temp = Path(directory)
+    with private_fixture("coderim-host-size-") as temp:
         full = args.full_host
         if full is None:
             if not args.rid or not args.library:

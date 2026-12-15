@@ -15,7 +15,10 @@ import time
 
 from large_history import with_history
 from provider_stream import fallback_streams, valid_streams
-from watch_frames import compare_watch_frames, private_fixture
+from watch_frames import compare_watch_frames
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from windows_cli_fixture import private_fixture
 
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('--binary',type=Path,required=True)
@@ -28,8 +31,8 @@ binary=args.binary.resolve(strict=True)
 here=Path(__file__).resolve().parent
 repo=here.parents[2]
 suffix='.exe' if os.name=='nt' else ''
-with private_fixture() as tmp:
-    base=Path(tmp);bin_dir=base/'app';data=base/'data';data.mkdir();bin_dir.mkdir()
+with private_fixture("coderim-standalone-cli-") as base:
+    bin_dir=base/'app';data=base/'data';data.mkdir();bin_dir.mkdir()
     env=dict(os.environ,CODERIM_DATA_DIR=str(data),DOTNET_CLI_TELEMETRY_OPTOUT='1')
     # Real Windows CI compares the released self-contained publishing configuration. Keep
     # the Mac development harness framework-dependent and use its explicit .NET runtime.
