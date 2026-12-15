@@ -7,6 +7,31 @@ import CCodeRimAccounting
 enum TranscriptLines {
     static let fileLimit: UInt64 = 256 * 1024 * 1024
 
+    /// Transfers one descriptor to the caller. The size belongs to this open file.
+    private static func openRegularFile(_ url: URL) -> (descriptor: Int32, size: UInt64)? {
+        // A .jsonl entry can be replaced between enumeration and open. Never
+        // wait for a pipe writer. Validate the file we actually opened, so a
+        // link to a regular transcript still works.
+        guard url.isFileURL else { return nil }
+        let descriptor = url.withUnsafeFileSystemRepresentation { path -> Int32 in
+            guard let path else { return -1 }
+            return Darwin.open(path, O_RDONLY | O_NONBLOCK | O_CLOEXEC | O_NOCTTY)
+        }
+        guard descriptor >= 0 else { return nil }
+        var info = stat()
+        guard fstat(descriptor, &info) == 0, info.st_mode & S_IFMT == S_IFREG,
+              info.st_size >= 0 else {
+            Darwin.close(descriptor)
+            return nil
+        }
+        return (descriptor, UInt64(info.st_size))
+    }
+
+    static func openHandle(_ url: URL) -> (handle: FileHandle, size: UInt64)? {
+        guard let file = openRegularFile(url) else { return nil }
+        return (FileHandle(fileDescriptor: file.descriptor, closeOnDealloc: true), file.size)
+    }
+
     /// Emit matching complete lines only; oversized records are skipped through their newline.
     /// Return true only after a complete scan. A caller may display a partial
     /// result, but it must retry the file before reusing that result.
@@ -14,20 +39,9 @@ enum TranscriptLines {
     static func forEachLine(of url: URL, containingAny needles: [String], copying: Bool = true,
                             reduceFile: (Int32, UInt64, Int) -> Int32 = { _, _, _ in -1 },
                             _ body: (Data) -> Void) -> Bool {
-        // A .jsonl entry can be replaced between enumeration and open. Never
-        // wait for a pipe writer. Validate the file we actually opened, so a
-        // link to a regular transcript still works.
-        guard url.isFileURL else { return false }
-        let descriptor = url.withUnsafeFileSystemRepresentation { path -> Int32 in
-            guard let path else { return -1 }
-            return Darwin.open(path, O_RDONLY | O_NONBLOCK | O_CLOEXEC | O_NOCTTY)
-        }
-        guard descriptor >= 0 else { return false }
+        guard let (descriptor, size) = openRegularFile(url) else { return false }
         defer { Darwin.close(descriptor) }
-        var info = stat()
-        guard fstat(descriptor, &info) == 0, info.st_mode & S_IFMT == S_IFREG,
-              info.st_size >= 0 else { return false }
-        let end = min(UInt64(info.st_size), fileLimit)
+        let end = min(size, fileLimit)
         #if CODERIM_RUST_ACCOUNTING
         // Only negative bridge results decline before the first callback.
         // Never replay records after cancellation or a late read error.

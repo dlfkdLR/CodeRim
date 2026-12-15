@@ -88,7 +88,7 @@ enum CodexChatTitle {
             if size.uint64Value > saved.size, saved.title == nil,
                saved.size >= UInt64(maximumScanBytes) { return nil }
         }
-        guard let handle = try? FileHandle(forReadingFrom: url) else { return nil }
+        guard let handle = TranscriptLines.openHandle(url)?.handle else { return nil }
         defer { try? handle.close() }
         if let saved, saved.title != nil, size.uint64Value > saved.size,
            let prefix = try? handle.read(upToCount: Int(saved.scannedBytes)),

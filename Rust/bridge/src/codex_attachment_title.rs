@@ -4,7 +4,7 @@ use std::{
     collections::HashMap,
     ffi::{CStr, c_char, c_void},
     fs::File,
-    os::unix::{ffi::OsStrExt, fs::FileExt},
+    os::unix::fs::FileExt,
     sync::{Arc, LazyLock, Mutex},
 };
 
@@ -130,7 +130,7 @@ fn read(
             return None;
         }
     }
-    let file = File::open(std::ffi::OsStr::from_bytes(path.to_bytes())).ok()?;
+    let file = super::open_regular_rollout(path)?;
     if let Some(entry) = saved
         && size > entry.size
         && entry.title.is_some()

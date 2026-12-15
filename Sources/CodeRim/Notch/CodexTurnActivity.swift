@@ -60,7 +60,7 @@ enum CodexTurnActivity {
                   let size = (attributes[.size] as? NSNumber)?.uint64Value,
                   let device = attributes[.systemNumber] as? NSNumber,
                   let inode = attributes[.systemFileNumber] as? NSNumber,
-                  let handle = try? FileHandle(forReadingFrom: url) else { return nil }
+                  let handle = TranscriptLines.openHandle(url)?.handle else { return nil }
             return (handle, CRTurnMetadata(device: device.uint64Value, inode: inode.uint64Value,
                 size: size, modified: modified.timeIntervalSinceReferenceDate))
         }
@@ -106,7 +106,7 @@ enum CodexTurnActivity {
                   let size = (attributes[.size] as? NSNumber)?.uint64Value,
                   let device = attributes[.systemNumber] as? NSNumber,
                   let inode = attributes[.systemFileNumber] as? NSNumber,
-                  let handle = try? FileHandle(forReadingFrom: url) else { return nil }
+                  let handle = TranscriptLines.openHandle(url)?.handle else { return nil }
             defer { try? handle.close() }
             let identity = "\(device):\(inode)"
             do {
@@ -158,10 +158,9 @@ enum CodexTurnActivity {
     /// cutoff: chunks bound scanning memory, not how long a turn remains visible.
     static func read(_ url: URL, maximumBytes: Int? = nil) -> Event? {
         guard maximumBytes.map({ $0 > 0 }) ?? true,
-              let handle = try? FileHandle(forReadingFrom: url) else { return nil }
+              let (handle, end) = TranscriptLines.openHandle(url) else { return nil }
         defer { try? handle.close() }
         do {
-            let end = try handle.seekToEnd()
             let start = maximumBytes.map { end - min(end, UInt64($0)) } ?? 0
             return try scan(handle, from: start, through: end,
                             includesFirstRecord: start == 0).event

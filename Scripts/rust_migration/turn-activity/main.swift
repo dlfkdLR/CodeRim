@@ -36,6 +36,23 @@ if CommandLine.arguments.count > 1 {
     var rows: [String] = []
     var step = 0
     var reader = CodexTurnActivity.Reader()
+    #if CODERIM_RUST_ACCOUNTING
+    // A non-regular input must not wait for another process, including
+    // when the turn cursor delegates a symbolic link to the native reader.
+    let pipe = root.appendingPathComponent("pipe.jsonl")
+    let alias = root.appendingPathComponent("alias.jsonl")
+    precondition(mkfifo(pipe.path, 0o600) == 0)
+    try FileManager.default.createSymbolicLink(at: alias, withDestinationURL: pipe)
+    alarm(10)
+    for input in [pipe, alias, root] {
+        precondition(reader.read(input) == nil)
+        precondition(CodexTurnActivity.read(input, maximumBytes: 512) == nil)
+    }
+    alarm(0)
+    try FileManager.default.removeItem(at: pipe)
+    try (start + lf).write(to: pipe)
+    precondition(CodexTurnActivity.read(alias, maximumBytes: 512)?.isRunning == true)
+    #endif
     func record(_ data: Data, atomic: Bool = false, limited: [Int] = []) throws {
         try data.write(to: file, options: atomic ? .atomic : [])
         step += 1

@@ -211,6 +211,23 @@ fn reference_mtime(value: &libc::stat) -> f64 {
     (i128::from(value.st_mtime) - 978_307_200) as f64 + value.st_mtime_nsec as f64 / 1e9
 }
 
+// A rollout can be replaced after lstat. Keep alias handling with the
+// native reader and never wait for a writer or read a special file here.
+fn open_regular_rollout(path: &std::ffi::CStr) -> Option<std::fs::File> {
+    use std::os::fd::FromRawFd;
+
+    let flags =
+        libc::O_RDONLY | libc::O_CLOEXEC | libc::O_NONBLOCK | libc::O_NOCTTY | libc::O_NOFOLLOW;
+    // SAFETY: path is NUL-terminated and borrowed through open. No file creation.
+    let fd = unsafe { libc::open(path.as_ptr(), flags) };
+    if fd < 0 {
+        return None;
+    }
+    // SAFETY: open returned a new descriptor. File takes sole ownership.
+    let file = unsafe { std::fs::File::from_raw_fd(fd) };
+    file.metadata().ok()?.is_file().then_some(file)
+}
+
 /// # Safety
 /// The NUL-terminated filesystem path is borrowed for this call.
 #[unsafe(no_mangle)]
@@ -226,7 +243,7 @@ pub unsafe extern "C" fn cr_open_turn_rollout(
     path: *const std::ffi::c_char,
     out: *mut Metadata,
 ) -> i32 {
-    use std::os::fd::{AsRawFd, FromRawFd, IntoRawFd, OwnedFd};
+    use std::os::fd::IntoRawFd;
     if out.is_null() {
         return -1;
     }
@@ -237,19 +254,11 @@ pub unsafe extern "C" fn cr_open_turn_rollout(
     // The monitor's earlier eligibility check and this metadata observation are
     // intentionally independent. The older cursor accepts the pathname metadata
     // preceding open, including if a writer replaces the file between these calls.
-    let fd = unsafe { libc::open(path, libc::O_RDONLY | libc::O_CLOEXEC) };
-    if fd < 0 {
+    // SAFETY: file_stat rejected null. The caller lends a NUL-terminated path.
+    let path = unsafe { std::ffi::CStr::from_ptr(path) };
+    let Some(file) = open_regular_rollout(path) else {
         return -1;
-    }
-    let owned = unsafe { OwnedFd::from_raw_fd(fd) };
-    let mut after = std::mem::MaybeUninit::uninit();
-    if unsafe { libc::fstat(owned.as_raw_fd(), after.as_mut_ptr()) } != 0 {
-        return -1;
-    }
-    // Unlike raw open, FileHandle rejects directories even when readable.
-    if unsafe { after.assume_init() }.st_mode & libc::S_IFMT != libc::S_IFREG {
-        return -2;
-    }
+    };
     unsafe {
         out.write(Metadata {
             device: s.st_dev as u64,
@@ -258,7 +267,7 @@ pub unsafe extern "C" fn cr_open_turn_rollout(
             modified: reference_mtime(&s),
         })
     };
-    owned.into_raw_fd()
+    file.into_raw_fd()
 }
 
 /// # Safety

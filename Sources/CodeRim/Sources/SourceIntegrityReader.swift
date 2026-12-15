@@ -201,7 +201,9 @@ final class SourceIntegrityReader {
     }
 
     func open(_ source: CodexSessionSource) throws -> (handle: FileHandle, metadata: stat) {
-        let descriptor = Darwin.open(source.url.path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW)
+        // The discovered entry may now be a pipe. Do not wait for a writer
+        // before checking the opened type and the original file identity.
+        let descriptor = Darwin.open(source.url.path, O_RDONLY | O_NONBLOCK | O_NOCTTY | O_CLOEXEC | O_NOFOLLOW)
         guard descriptor >= 0 else { throw SourceReadError.sourceUnavailable }
         let handle = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
         var metadata = stat()
