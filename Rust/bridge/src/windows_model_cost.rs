@@ -74,16 +74,20 @@ unsafe extern "C" fn cr_windows_model_cost_v1(
     count: usize,
     high_context_threshold: i64,
 ) -> i32 {
-    if summary.is_null() || events.is_null() || !(1..=128).contains(&count) {
+    if !(1..=128).contains(&count) {
+        return 0;
+    }
+    let (Some(output), Some(input)) = (span(summary, 1), span(events, count)) else {
+        return 0;
+    };
+    if overlap(&output, &input) {
         return 0;
     }
     let summary = unsafe { &mut *summary };
     let rows = unsafe { std::slice::from_raw_parts(events, count) };
-    let mut result = *summary;
     for row in rows {
-        result.add(row.usage, row.context, high_context_threshold);
+        summary.add(row.usage, row.context, high_context_threshold);
     }
-    *summary = result;
     1
 }
 
@@ -334,6 +338,29 @@ mod tests {
             (groups[0].total.input, groups[1].total.input),
             (10, 272_001)
         );
+    }
+
+    #[test]
+    fn rejects_misaligned_or_overlapping_model_buffers_before_writing() {
+        let row = event(1, 0, Some(0), 0);
+        let mut output = Summary::default();
+        output.add(event(7, 1, None, 1).usage, 1, 272_000);
+        let out = &raw mut output;
+        let input = &raw const row;
+        for (target, source) in [
+            (out, out.cast::<Event>().cast_const()),
+            (out, out.cast::<Event>().wrapping_add(1).cast_const()),
+            (out, input.wrapping_byte_add(1)),
+            (out.wrapping_byte_add(1), input),
+        ] {
+            unsafe {
+                assert_eq!(cr_windows_model_cost_v1(target, source, 1, 272_000), 0);
+            }
+            assert_eq!(output.flags, HIGH | FIRST_HIGH);
+            assert_eq!(output.total.input, 7);
+            assert_eq!(output.high.input, 7);
+            assert_eq!(output.standard.input, 0);
+        }
     }
 
     #[test]
