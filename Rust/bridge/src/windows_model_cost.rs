@@ -35,23 +35,26 @@ impl Summary {
     fn add(&mut self, raw: RawUsage, context: i32, high_context_threshold: i64) {
         let usage = TokenUsage::from(raw);
         if self.flags == 0 {
-            let zero: RawUsage = TokenUsage::ZERO.into();
-            self.total = zero;
-            self.standard = zero;
-            self.high = zero;
-            if context == 1 {
-                self.flags |= FIRST_HIGH;
-            }
-        }
-        self.total = TokenUsage::from(self.total).adding(usage).into();
-        let tier = if context == 1 {
-            self.flags |= HIGH;
-            &mut self.high
+            // Adding to ZERO preserves every count, including an unknown cache write.
+            // Convert through TokenUsage to canonicalize the optional field.
+            self.total = usage.into();
+            let zero = TokenUsage::ZERO.into();
+            (self.standard, self.high, self.flags) = if context == 1 {
+                (zero, self.total, HIGH | FIRST_HIGH)
+            } else {
+                (self.total, zero, STANDARD)
+            };
         } else {
-            self.flags |= STANDARD;
-            &mut self.standard
-        };
-        *tier = TokenUsage::from(*tier).adding(usage).into();
+            self.total = TokenUsage::from(self.total).adding(usage).into();
+            let tier = if context == 1 {
+                self.flags |= HIGH;
+                &mut self.high
+            } else {
+                self.flags |= STANDARD;
+                &mut self.standard
+            };
+            *tier = TokenUsage::from(*tier).adding(usage).into();
+        }
         if !usage.is_valid() {
             self.flags |= INVALID_USAGE;
         }
