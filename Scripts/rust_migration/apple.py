@@ -284,7 +284,7 @@ def main():
     check = sub.add_parser("check")
     check.add_argument("--suite", choices=("all", "usage", "storage"), default="all")
     check.add_argument("--parallel-usage", action="store_true",
-                       help="Run at most two isolated usage fixture drivers concurrently")
+                       help="Run up to three isolated usage fixture drivers at once (two on hosts reporting fewer than three CPUs or no CPU count)")
     check.add_argument("--parallel-storage", action="store_true",
                        help="Run at most two isolated storage fixture drivers concurrently")
     sub.add_parser("test", help="run the Swift package and CLI tests with Rust accounting")

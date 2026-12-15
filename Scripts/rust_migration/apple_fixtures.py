@@ -65,7 +65,7 @@ def compare_usage_fixtures(work, archive, parallel=False):
             raise failures[0]
 
 
-def run_fixtures(suites, compare, parallel_suites):
+def run_fixtures(suites, compare, parallel_suites, *, workers=2):
     if not parallel_suites:
         for suite in suites:
             compare(suite)
@@ -90,7 +90,7 @@ def run_fixtures(suites, compare, parallel_suites):
     # Draining map() stops at the first exception and cancels queued work.
     # Finish each comparison and report every error before failing the job.
     failures = []
-    with ThreadPoolExecutor(max_workers=2) as pool:
+    with ThreadPoolExecutor(max_workers=workers) as pool:
         pending = [pool.submit(timed, suite) for suite in parallel_suites]
         for future in pending:
             try:
@@ -137,14 +137,17 @@ def compare_usage(work, archive, parallel=False):
             "glyph-render", "notch-card-contract", "notch-viewport", "pricing-contract", "cost-display",
             "claude-parser-contract", "line-breaks-contract",
             # Start the longer transcript and ordering checks before the short
-            # responses so both workers have work near the end of the queue.
+            # responses so workers have work near the end of the queue.
             "quota-window", "transcript-contract", "threshold-contract", "analytics-calendar", "log-timestamp",
             "copilot-quota", "ollama-quota", "activity-fields", "desktop-mobile-order",
             "provider-order", "provider-refresh-order", "analytics-chart-contract",
             "settings-session-rank", "activity-distribution", "turn-activity",
             "opencode-activity-contract", "app-server-response", "ollama-local",
         )
-    run_fixtures(suites, compare, independent)
+    # Limit concurrent drivers, not the number of child processes or threads.
+    # Leave the storage and widget groups at two drivers.
+    workers = 3 if (os.cpu_count() or 1) >= 3 else 2
+    run_fixtures(suites, compare, independent, workers=workers)
 
 def compare_widgets(work, archive, parallel):
     release = "14c332b30fd35cd266b40a4f9384b4b065b63707"
