@@ -44,32 +44,33 @@ struct ButtonPlacement {
   }
 }
 
-func reportMissingPlacement(_ first: ButtonPlacement, _ current: ButtonPlacement) {
-  // A click without a popup never reaches the tracking timer.
-  guard !current.inMenuBar else { return }
-  let message = ["initial": first.report, "atClick": current.report]
+func logButtonPlacement(_ message: [String: [String: Any]]) {
   if var data = try? JSONSerialization.data(withJSONObject: message, options: [.sortedKeys]) {
     data.append(0x0A)
     try? FileHandle.standardError.write(contentsOf: data)
   }
 }
 
+@MainActor func buttonPlacement(_ button: NSStatusBarButton) -> ButtonPlacement {
+  let window = button.window
+  let rect = button.convert(button.bounds, to: nil)
+  return ButtonPlacement(bounds: window?.convertToScreen(rect) ?? .zero,
+                         screen: window?.screen?.frame ?? .zero,
+                         barHeight: NSStatusBar.system.thickness)
+}
+
 @MainActor func observePlacement(_ button: NSStatusBarButton) -> (ButtonPlacement, ButtonPlacement) {
-  func read() -> ButtonPlacement {
-    let window = button.window
-    let rect = button.convert(button.bounds, to: nil)
-    return ButtonPlacement(bounds: window?.convertToScreen(rect) ?? .zero,
-                           screen: window?.screen?.frame ?? .zero,
-                           barHeight: NSStatusBar.system.thickness)
-  }
-  let first = read()
+  let first = buttonPlacement(button)
   var current = first
   let deadline = ContinuousClock.now + .seconds(1)
   while !current.inMenuBar && ContinuousClock.now < deadline {
     RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.02))
-    current = read()
+    current = buttonPlacement(button)
   }
-  reportMissingPlacement(first, current)
+  // A click without a popup may never reach the tracking timer.
+  if !current.inMenuBar {
+    logButtonPlacement(["initial": first.report, "atClick": current.report])
+  }
   return (first, current)
 }
 
@@ -160,7 +161,15 @@ if CommandLine.arguments.contains("--bench") {
         "visibleChildren": menu.accessibilityChildren()?.count ?? -1, "rows": describe(menu),
       ]
       if let (initial, atClick) = placement {
-        event["buttonPlacement"] = ["initial": initial.report, "atClick": atClick.report]
+        // A button in the menu bar can still move after the click. Sample it
+        // alongside the popup without waiting for a particular position.
+        let snapshots = [
+          "initial": initial.report, "atClick": atClick.report,
+          "atObservation": buttonPlacement(button).report,
+        ]
+        event["buttonPlacement"] = snapshots
+        // The recorder rejects observations without an owned popup.
+        if own.isEmpty { logButtonPlacement(snapshots) }
       }
       emit(event)
       if fromButton && !recording { menu.cancelTracking() }
