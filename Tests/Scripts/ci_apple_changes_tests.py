@@ -43,12 +43,20 @@ class AppleChangesTests(unittest.TestCase):
         self.assertEqual(result.stdout, ''.join(f'{key}={str(selected).lower()}\n'
             for key, selected in zip(['macos', 'ios', 'release'], values)))
 
-    def expect_settings_ui(self, shared=False):
+    def expect_settings_ui(self, shared=False, *, recovery=False):
         selector = SCRIPT.with_name('rust_migration') / 'apple_ui_changes.sh'
         output = subprocess.check_output(['bash', str(selector), self.base], cwd=self.root,
                                          env=self.env, text=True, timeout=10)
         phone = str(shared).lower()
-        self.assertEqual(output, f'settings=true\nsearch={phone}\ndashboard={phone}\nresources=true\nrecovery=false\n')
+        self.assertEqual(output, f'settings=true\nsearch={phone}\ndashboard={phone}\nresources=true\nrecovery={str(recovery).lower()}\n')
+
+    def test_cargo_bridge_inputs_check_packaged_settings_and_recovery(self):
+        for path in ('Rust/Cargo.lock', 'Rust/Cargo.toml', 'Rust/bridge/Cargo.toml'):
+            with self.subTest(path=path):
+                self.base = self.git('rev-parse', 'HEAD').strip()
+                self.write(path)
+                self.commit()
+                self.expect_settings_ui(recovery=True)
 
     def test_provider_inputs_select_packaged_settings_independently(self):
         for path in ('Sources/CodeRim/Providers/ExtendedProviderCatalog.swift',

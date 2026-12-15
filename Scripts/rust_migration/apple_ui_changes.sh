@@ -19,6 +19,8 @@ if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
     resources=false
     while IFS= read -r -d '' path; do
         case "$path" in
+            # The packaged app links the accounting bridge built from these Cargo inputs.
+            Rust/Cargo.lock|Rust/Cargo.toml|Rust/bridge/Cargo.toml|\
             Sources/CodeRim/Settings/*|Sources/CodeRim/Providers/*SettingsView.swift|Sources/CodeRim/MenuBar/*|\
             Sources/CodeRim/App/AppPreferences.swift|Sources/CodeRim/App/UsageStore.swift|Sources/CodeRim/Domain/UsageProvider.swift|\
             Sources/CodeRim/App/UsageDisplayPolicy.swift|Sources/CodeRim/Utilities/TokenFormatter.swift|\
