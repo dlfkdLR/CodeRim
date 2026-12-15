@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
@@ -17,6 +18,7 @@ from pathlib import Path
 FILES = Path("Windows/src/CodeRim.Windows/Views")
 HERE = Path(__file__).resolve().parent
 SESSION_END = "windows-analytics-session-list-end"
+SESSION_WIDE = "windows-analytics-session-list-wide"
 DENSE_SESSION = "session-detail-dense"
 DENSE_TIMELINE = "windows-analytics-dense-timeline"
 CONNECTION_VIEWS = ("connection-clawrouter", "connection-openrouter")
@@ -26,7 +28,7 @@ VIEWS = (
     "min-dark-general", "min-dark-usage", "min-dark-providers", "min-dark-notch",
     "min-light-general", "min-light-usage", "min-light-providers", "min-light-notch",
     "analytics-selected", "session-detail", DENSE_SESSION,
-    "windows-analytics-project-list-end", "windows-analytics-session-list-end", "windows-analytics-session-list-wide",
+    "windows-analytics-project-list-end", SESSION_END, SESSION_WIDE,
     "windows-analytics-task-titles", "windows-analytics-project-titles",
     DENSE_TIMELINE,
 )
@@ -94,7 +96,7 @@ def prepare(source, work, rust_library):
                 window.Top = area.Top + Math.Max(0, (area.Height - window.ActualHeight) / 2);
                 window.Activate();
                 await Idle();
-                if (Path.GetFileName(target) == "windows-analytics-session-list-end")
+                if (Path.GetFileName(target) is "windows-analytics-session-list-end" or "windows-analytics-session-list-wide")
                 {
                     window.UpdateLayout();
                     var visible = row.TransformToAncestor(viewport).TransformBounds(new Rect(row.RenderSize));
@@ -105,17 +107,24 @@ def prepare(source, work, rust_library):
                         && peer.GetAutomationId() == id && row.Focusable, "Session list did not reach its keyboard-accessible final row");
                     var tooltips = Descendants<TextBlock>(row).Select(text => text.ToolTip).OfType<string>().ToArray();
                     Require(tooltips.Length > 0, "Session row tooltip content is missing.");
+                    var visibleRows = Rows("session").Select(button => (button,
+                        bounds: button.TransformToAncestor(viewport).TransformBounds(new Rect(button.RenderSize))))
+                        .Where(item => item.bounds.Top < viewport.ActualHeight && item.bounds.Bottom > 0)
+                        .Select(item => new
+                        {
+                            id = AutomationProperties.GetAutomationId(item.button), name = AutomationProperties.GetName(item.button),
+                            item.button.IsMouseOver, item.bounds.X, item.bounds.Y, item.bounds.Width, item.bounds.Height,
+                            labels = Descendants<TextBlock>(item.button).Select(label => label.Text).ToArray()
+                        }).ToArray();
+                    Require(visibleRows.Any(item => item.id == id), "Missing visible final session.");
                     File.WriteAllText(Path.Combine(target, "row-layout.json"), JsonSerializer.Serialize(new
                     {
-                        id = peer.GetAutomationId(), name = peer.GetName(), row.Focusable, tooltips,
+                        id = peer.GetAutomationId(), name = peer.GetName(), row.Focusable, tooltips, visibleRows,
                         visible.X, visible.Y, visible.Width, visible.Height, viewport.VerticalOffset,
                         viewport.ScrollableHeight, viewport.ViewportHeight
                     }));
-                    // The native title bar is above the client origin of this framed window.
-                    await OfferStaticSessionWindow(window, target, -SystemParameters.CaptionHeight / 2);
                 }
-                else
-                    await OfferCompositorWindow(window, target);""")
+                await OfferCompositorWindow(window, target);""")
     replace_once(lists, '            await Click("usage.destination.projects");', '''            var timings = new Dictionary<string, List<object>>();
             void Measure(string key, Action work)
             {
@@ -134,7 +143,12 @@ def prepare(source, work, rust_library):
             }
             Measure("projects-first", () => Open("projects"));
             await Idle();''')
-    replace_once(lists, '            await Click("usage.destination.sessions");', '''            Measure("sessions-first", () => Open("sessions"));
+    replace_once(lists, '            await Click("usage.destination.sessions");', '''            // Start before the list opens, so neither scrolling nor resizing can put
+            // a row under the runner pointer. Keep placement out of the measurements.
+            await WithNeutralSessionPointer(window, -SystemParameters.CaptionHeight / 2, CheckSessions);
+            async Task CheckSessions()
+            {
+            Measure("sessions-first", () => Open("sessions"));
             await Idle();''')
     replace_once(lists, '            await End("usage.project.project-0",', '''            for (int sample = 0; sample < 7; sample++) Measure("projects-refresh", pane.Update);
             await End("usage.project.project-0",''')
@@ -147,6 +161,8 @@ def prepare(source, work, rust_library):
             }
             File.WriteAllText(Path.Combine(directory, "windows-entity-costs.json"), JsonSerializer.Serialize(timings));
             filter.Text = ""; await Idle(); Continuous("session", 121);''')
+    wide = '            await End("usage.session.session-120", "windows-analytics-session-list-wide.png");'
+    replace_once(lists, wide, wide + "\n            }")
     labels = views / "NativeSmoke.AnalyticsLabels.cs"
     replace_once(labels, "DateTimeOffset.Now.AddMinutes(-1)", """DateTimeOffset.Parse(
                 Environment.GetEnvironmentVariable("CODERIM_FIXTURE_SEED_CLOCK")!,
@@ -332,6 +348,8 @@ def run(version, work, probe, seed_clock=None):
                     (directory / "account-compositor.done").touch()
             else:
                 receipts[view].update(capture())
+                if view == SESSION_WIDE:
+                    receipts[view]["rowLayout"] = json.loads((directory / "row-layout.json").read_text())
             if view == "account":
                 receipts[view]["metrics"] = json.loads((directory / "account-metrics.json").read_text())
         if fixture.wait(timeout=60) != 0:
@@ -397,12 +415,55 @@ def compare(root, folder, release, current):
                "compositorPixelsEqual": ai["bgraSha256"] == bi["bgraSha256"] if compositor else None}
     if folder.name in (SESSION_END, DENSE_SESSION):
         receipt["capturesSettled"] = all(r.get("captureSettled") is True for r in (release, current))
-    if folder.name == SESSION_END:
+    if folder.name in (SESSION_END, SESSION_WIDE):
         receipt["rowLayoutEqual"] = bool(release.get("rowLayout")) and release["rowLayout"] == current.get("rowLayout")
     if compositor:
         receipt["changedCompositorPixels"] = changed_pixels(
             root, (release["Width"], release["Height"]), (ai["bgraSha256"], bi["bgraSha256"]), folder)
     return receipt
+
+
+def valid_session_rows(layout):
+    # Agreement alone would also accept the same missing data on both sides.
+    last = "usage.session.session-120"
+    if not isinstance(layout, dict) or layout.get("id") != last or layout.get("Focusable") is not True:
+        return False
+    rows = layout.get("visibleRows")
+    if not isinstance(rows, list) or not rows:
+        return False
+    previous = None
+    for row in rows:
+        if not isinstance(row, dict) or row.get("IsMouseOver") is not False:
+            return False
+        key = row.get("id")
+        if not isinstance(key, str) or not re.fullmatch(r"usage\.session\.session-[0-9]{1,3}", key):
+            return False
+        index = int(key.rsplit("-", 1)[1])
+        if previous is not None and index != previous + 1:
+            return False
+        previous = index
+        # AnalyticsListsRegression publishes one event per task with costs off.
+        # Check visible text as well as the automation name. The chevron and an
+        # empty estimate alone must not count as session content.
+        title, tokens = f"Task {index:03}", str(index + 1)
+        prefix = f"{title}: {tokens} tokens, "
+        name, labels = row.get("name"), row.get("labels")
+        if not isinstance(name, str) or not name.startswith(prefix):
+            return False
+        detail = name[len(prefix):]
+        suffix = " · 2 whole-session images"
+        if (not detail.endswith(suffix) or not detail[:-len(suffix)].strip()
+                or not isinstance(labels, list)
+                or not all(isinstance(x, str) for x in labels)
+                or not all(text in labels for text in (title, tokens, detail))):
+            return False
+        for field in ("X", "Y", "Width", "Height"):
+            value = row.get(field)
+            if type(value) not in (int, float) or not math.isfinite(value):
+                return False
+        if row["Width"] <= 0 or row["Height"] <= 0:
+            return False
+    return rows[-1]["id"] == last and rows[-1]["name"] == layout.get("name")
 
 
 def main():
@@ -448,6 +509,10 @@ def main():
             sample = views[name][version]
             if sample.get("independent", {}).get("bgraSha256"):
                 save_owned_png(root / version / "views" / name, sample, args.output.parent / name / (version + ".png"))
+        wide = views[SESSION_WIDE][version]
+        if wide.get("independent", {}).get("bgraSha256"):
+            save_owned_png(root / version / "views" / SESSION_WIDE, wide,
+                           args.output.parent / SESSION_END / ("wide-" + version + ".png"))
     routes = {}
     for version in ("release", "candidate"):
         path = root / version / "views/switch-route.json"
@@ -476,8 +541,12 @@ def main():
             different.append(name)
         if name in (SESSION_END, DENSE_SESSION) and not record["capturesSettled"]:
             different.append(name + " (unstable capture)")
-        if name == SESSION_END and not record["rowLayoutEqual"]:
-            different.append(name + " (final row layout)")
+        if name in (SESSION_END, SESSION_WIDE):
+            if not record["rowLayoutEqual"]:
+                different.append(name + " (session row layout)")
+            for version in ("release", "candidate"):
+                if not valid_session_rows(record[version].get("rowLayout")):
+                    different.append(f"{name} ({version} invalid or hovered session rows)")
         if any(record[k].get("fullClient") is False for k in ("release", "candidate")):
             different.append(name + " (client clipped)")
         if record["compositorPixelsEqual"] is None:

@@ -207,20 +207,20 @@ internal static partial class NativeSmoke
             dashboard.Activate();
             await Idle();
             if (view == "session-detail-dense")
-                await OfferStaticSessionWindow(dashboard, target, titleY: 20, raiseForCapture: true);
+                await WithNeutralSessionPointer(dashboard, 20, () => OfferCompositorWindow(dashboard, target, raiseForCapture: true));
             else
                 await OfferCompositorWindow(dashboard, target);
         }
     }
 
-    // A tooltip is a separate HWND. Keep the pointer on the title bar while
-    // comparing a static session window against its own compositor surface.
-    private static async Task OfferStaticSessionWindow(Window window, string target, double titleY, bool raiseForCapture = false)
+    // Park only on the disposable runner. A transient hover can invalidate a row
+    // even if the tooltip is gone by the time the compositor returns a frame.
+    private static async Task WithNeutralSessionPointer(Window window, double titleY, Func<Task> capture)
     {
         if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true" ||
             Environment.GetEnvironmentVariable("RUNNER_ENVIRONMENT") != "github-hosted")
         {
-            await OfferCompositorWindow(window, target, raiseForCapture);
+            await capture();
             return;
         }
 
@@ -242,8 +242,8 @@ internal static partial class NativeSmoke
         try
         {
             if (moved) await Idle();
-            Console.WriteLine($"{Path.GetFileName(target)} neutral pointer: moved={moved}, parked={System.Windows.Forms.Cursor.Position == neutral}.");
-            await OfferCompositorWindow(window, target, raiseForCapture);
+            Console.WriteLine($"Session fixture neutral pointer: moved={moved}, parked={System.Windows.Forms.Cursor.Position == neutral}.");
+            await capture();
         }
         catch (Exception captureFailure)
         {
