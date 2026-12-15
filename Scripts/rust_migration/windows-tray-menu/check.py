@@ -1,6 +1,7 @@
 """Compare the production tray's native menu, accessible commands, icon and lifecycle."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
@@ -47,27 +48,43 @@ def main():
     report = {"completed": False, "architecture": platform.machine(), "samples": samples, "shell": shell, "createAfterHistory": after_history}
     env = {**os.environ, "DOTNET_CLI_TELEMETRY_OPTOUT": "1"}
 
-    def run(command, stage, directory):
-        report["stage"] = stage
-        result = subprocess.run(command, cwd=directory, env=env, capture_output=True, timeout=300)
+    def execute(command, directory):
+        return subprocess.run(command, cwd=directory, env=env, capture_output=True, timeout=300)
+
+    def output(result, stage):
         if result.returncode:
             (images / (stage + ".out")).write_bytes(result.stdout)
             (images / (stage + ".err")).write_bytes(result.stderr)
             raise RuntimeError(f"{stage} returned {result.returncode}: {(result.stderr or result.stdout).decode(errors='replace')[-2000:]}")
         return result.stdout
 
+    def run(command, stage, directory):
+        report["stage"] = stage
+        return output(execute(command, directory), stage)
+
     try:
         with tempfile.TemporaryDirectory(prefix="coderim-native-tray-") as temporary:
             sandbox = Path(temporary)
-            hosts = {}
-            for side, source in [("public", args.reference_source.resolve(strict=True)), ("rust", ROOT)]:
-                output = sandbox / side
+
+            def build(side, source):
+                artifacts = sandbox / side
                 cmd = ["dotnet", "build", HERE / "TrayProbe.csproj", "-m:1", "-c", "Release",
-                       "-p:CodeRimSource=" + str(source), "--artifacts-path", output]
+                       "-p:CodeRimSource=" + str(source), "--artifacts-path", artifacts]
                 if side == "rust":
                     cmd += ["-p:CodeRimRustAccounting=true", "-p:CodeRimRustAccountingLibrary=" + str(args.library.resolve(strict=True))]
-                run(cmd, "build-" + side, sandbox)
-                hosts[side] = next((output / "bin/TrayProbe").rglob("TrayProbe.dll"))
+                return execute(cmd, sandbox)
+
+            # Only the isolated builds can overlap. Report in source order and
+            # finish both builds before either host touches the notification area.
+            sources = {"public": args.reference_source.resolve(strict=True), "rust": ROOT}
+            hosts = {}
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                jobs = {side: pool.submit(build, side, source) for side, source in sources.items()}
+                for side, job in jobs.items():
+                    report["stage"] = stage = "build-" + side
+                    output(job.result(), stage)
+                    hosts[side] = next((sandbox / side / "bin/TrayProbe").rglob("TrayProbe.dll"))
+
             expected = None
             for i in range(5):
                 for side in list(hosts) if i % 2 == 0 else list(reversed(hosts)):
