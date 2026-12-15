@@ -293,7 +293,17 @@ def capture(observer, app, work, output, appearance, anchor=None):
             time.sleep(0.25)
         else:
             raise RuntimeError("Fixture did not reach its known database state")
-        observe("open")
+        try:
+            observe("open")
+        except subprocess.TimeoutExpired:
+            # Opening can stall before any pane or selection diagnostics exist.
+            # Sample the same disposable child before isolated_process reaps it.
+            try:
+                output.mkdir(parents=True)
+                sample_app(proc, output / "open-timeout.sample.txt")
+            except (OSError, subprocess.SubprocessError) as diagnostic_error:
+                print(f"Open diagnostics failed: {diagnostic_error}", file=sys.stderr)
+            raise
         output.mkdir(parents=True)
         focus = {"afterOpen": observe("focus-state"), "panes": {}}
 
