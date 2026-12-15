@@ -228,7 +228,7 @@ public sealed class UsageScanner
                     }
                     else sameFile = false;
                 }
-                if (!sameFile)
+                if (!sameFile || parsed.PrefixHash is null)
                 {
                     BeforeCacheChange();
                     cache.Remove(source);

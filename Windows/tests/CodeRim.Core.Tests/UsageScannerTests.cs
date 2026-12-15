@@ -10,6 +10,32 @@ public sealed class UsageScannerTests
 
     public static bool IsWindows => OperatingSystem.IsWindows();
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(65536)]
+    public void ShortReadDoesNotCertifyTheFrozenPrefix(int padding)
+    {
+        var root = CreateTemporaryDirectory();
+        try
+        {
+            var source = Path.Combine(root, "short.jsonl");
+            var record = TokenLine("2026-08-27T01:00:01Z", 1, 100, 60, 20) + "\n";
+            var tail = TokenLine("2026-08-27T01:00:02Z", 2, 150, 90, 30) + "\n";
+            File.WriteAllText(source, """{"type":"session_meta","payload":{"id":"short"}}""" + new string(' ', padding) + "\n" + record);
+            var length = new FileInfo(source).Length + System.Text.Encoding.UTF8.GetByteCount(tail);
+            var token = TestContext.Current.CancellationToken;
+            var shortRead = UsageSourceReader.Read(source, 100, length, "codex", null, false, token);
+            Assert.True(shortRead.Partial);
+            Assert.False(shortRead.ResourceLimitReached);
+            Assert.Null(shortRead.PrefixHash);
+            File.AppendAllText(source, tail);
+            var complete = UsageSourceReader.Read(source, 100, length, "codex", null, false, token);
+            Assert.True(UsageSourceReader.VerifyPrefix(source, length, complete, token));
+            Assert.Equal(2, complete.Events.Count);
+        }
+        finally { Directory.Delete(root, true); }
+    }
+
     [Fact(Skip = "Requires native Windows file identity", SkipUnless = nameof(IsWindows))]
     public void RejectsIdenticalContentFromReplacedWindowsFileIdentity()
     {

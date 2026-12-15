@@ -18,8 +18,12 @@ internal static class UsageSourceReader
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         BoundedLineReader.Consume(session, stream, maximumBytes, hash, cancellationToken);
         var parsed = session.Complete();
-        return new UsageSourceReadResult(parsed.Events, parsed.Partial, parsed.ResourceLimitReached,
-            parsed.ResourceLimitReached ? null : hash.GetHashAndReset(), identity, parsed.Details)
+        // A concurrent truncate can end a read before the frozen prefix.
+        // A digest of fewer bytes must never certify that prefix, even if
+        // the writer restores the original size and time before validation.
+        var shortRead = !parsed.ResourceLimitReached && stream.Position < maximumBytes;
+        return new UsageSourceReadResult(parsed.Events, parsed.Partial || shortRead, parsed.ResourceLimitReached,
+            parsed.ResourceLimitReached || shortRead ? null : hash.GetHashAndReset(), identity, parsed.Details)
             { UncountedUsage = parsed.UncountedUsage };
     }
 
