@@ -46,6 +46,7 @@ impl PartialOrd for Entry {
 /// # Safety
 /// Nonempty arrays must have the declared length, valid alignment and no overlap.
 /// The caller keeps the input immutable until this synchronous function returns.
+/// Output slots are writable and need not be initialized.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cr_mobile_session_order(
     keys: *const SessionKey,
@@ -80,10 +81,10 @@ pub unsafe extern "C" fn cr_mobile_session_order(
             *worst = row;
         }
     }
-    // SAFETY: validate the entire input before writing any output.
-    let output = unsafe { slice::from_raw_parts_mut(indices, limit) };
-    for (slot, row) in output.iter_mut().zip(best.into_sorted_vec()) {
-        *slot = row.index;
+    for (index, row) in best.into_sorted_vec().into_iter().enumerate() {
+        // SAFETY: at most limit rows, validated above. Initialize each slot
+        // directly because the desktop caller can supply stack storage.
+        unsafe { indices.add(index).write(row.index) };
     }
     limit as u32
 }
@@ -131,6 +132,22 @@ mod tests {
         let (n, out) = run(&keys, 8);
         assert_eq!(n, 8);
         assert_eq!(out[..8], [2, 5, 6, 1, 3, 7, 4, 0]);
+    }
+    #[test]
+    fn initializes_only_the_selected_prefix() {
+        use std::mem::MaybeUninit;
+        let keys = [key(3, 1.0), key(0, 2.0)];
+        let mut order = [MaybeUninit::<u32>::uninit(); 3];
+        order[2].write(u32::MAX);
+        // SAFETY: the keys and the three writable output slots are disjoint.
+        let count =
+            unsafe { cr_mobile_session_order(keys.as_ptr(), 2, order.as_mut_ptr().cast(), 3) };
+        assert_eq!(count, 2);
+        // SAFETY: the function filled two slots. The third holds the sentinel.
+        assert_eq!(
+            order.map(|slot| unsafe { slot.assume_init() }),
+            [1, 0, u32::MAX]
+        );
     }
     #[test]
     fn invalid_input_preserves_destination() {

@@ -3,7 +3,7 @@
 use crate::{RawUsage, claude_json::Keyed, token_json::MAX_COUNT};
 use memchr::{memchr2_iter, memmem};
 use serde::Deserialize;
-use std::borrow::Cow;
+use std::{borrow::Cow, mem::MaybeUninit};
 
 #[derive(Deserialize)]
 #[serde(transparent)]
@@ -87,7 +87,7 @@ fn valid_id(text: &str) -> bool {
 
 struct Fields<'a> {
     bytes: &'a [u8],
-    scratch: &'a mut [u8],
+    scratch: &'a mut [MaybeUninit<u8>],
     used: usize,
 }
 
@@ -108,7 +108,7 @@ impl Fields<'_> {
                 self.used = start.checked_add(length)?;
                 self.scratch
                     .get_mut(start..self.used)?
-                    .copy_from_slice(s.as_bytes());
+                    .write_copy_of_slice(s.as_bytes());
                 start as u32 | 0x8000_0000
             }
         };
@@ -124,7 +124,7 @@ enum Outcome {
     Event(Projected),
 }
 
-fn project(bytes: &[u8], scratch: &mut [u8]) -> Option<Outcome> {
+fn project(bytes: &[u8], scratch: &mut [MaybeUninit<u8>]) -> Option<Outcome> {
     // JsonDocument limits nesting to 64 even in skipped bodies. This upper
     // includes opening braces inside strings. Let .NET decide
     // lone surrogate behavior, including exceptions from accessed properties.
@@ -200,7 +200,7 @@ fn project(bytes: &[u8], scratch: &mut [u8]) -> Option<Outcome> {
 
 /// # Safety
 /// A supported input must reference `length` initialized readable bytes. The
-/// scratch buffer must be writable for `capacity` bytes. Both buffers and the
+/// scratch buffer must be writable for `capacity` bytes and may be uninitialized. Both buffers and the
 /// aligned writable output must be disjoint and live through this call.
 /// Status 0 requests typed decoding, 1 supplies metadata, and 2 ignores a row.
 #[unsafe(no_mangle)]
@@ -220,7 +220,10 @@ pub unsafe extern "C" fn cr_windows_claude_event(
         return 0;
     }
     let bytes = unsafe { std::slice::from_raw_parts(input, length) };
-    let scratch = unsafe { std::slice::from_raw_parts_mut(scratch, capacity) };
+    // SAFETY: the caller supplies disjoint writable storage. Only escaped
+    // fields initialize bytes, and only their ranges are returned on success.
+    let scratch =
+        unsafe { std::slice::from_raw_parts_mut(scratch.cast::<MaybeUninit<u8>>(), capacity) };
     match project(bytes, scratch) {
         None => 0,
         Some(Outcome::Ignored) => 2,
@@ -242,7 +245,7 @@ mod tests {
         let mut allocation = vec![b'x'; 13];
         allocation.extend_from_slice(LINE);
         let bytes = &allocation[13..];
-        let mut scratch = [0x77; 30];
+        let mut scratch = [MaybeUninit::new(0x77); 30];
         let Some(Outcome::Event(row)) = project(bytes, &mut scratch) else {
             panic!("missing usage")
         };
@@ -260,9 +263,11 @@ mod tests {
             b"with space"
         );
         assert_eq!(row.cwd.offset, 0x8000_0000);
+        // SAFETY: all slots started initialized to the sentinel.
+        let scratch = scratch.map(|byte| unsafe { byte.assume_init() });
         assert_eq!(&scratch[..row.cwd.length as usize], br"C:\users\folder");
         assert_eq!(scratch[row.cwd.length as usize], 0x77);
-        assert!(project(bytes, &mut [0; 2]).is_none());
+        assert!(project(bytes, &mut [MaybeUninit::uninit(); 2]).is_none());
     }
 
     #[test]
@@ -273,16 +278,38 @@ mod tests {
             "\"cache_read_input_tokens\":null",
         );
         assert!(matches!(
-            project(nul.as_bytes(), &mut [0; 30]),
+            project(nul.as_bytes(), &mut [MaybeUninit::uninit(); 30]),
             Some(Outcome::Ignored)
         ));
         let array = base.replace(
             r#"{"input_tokens":2,"cache_read_input_tokens":3,"output_tokens":4}"#,
             "[2,4,3,0]",
         );
-        assert!(project(array.as_bytes(), &mut [0; 30]).is_none());
+        assert!(project(array.as_bytes(), &mut [MaybeUninit::uninit(); 30]).is_none());
         let ambiguous = base.replace("with space", r"\uD800");
-        assert!(project(ambiguous.as_bytes(), &mut [0; 30]).is_none());
+        assert!(project(ambiguous.as_bytes(), &mut [MaybeUninit::uninit(); 30]).is_none());
+    }
+
+    #[test]
+    fn ffi_initializes_exactly_the_escaped_field() {
+        const PATH: &[u8] = br"C:\users\folder";
+        let mut scratch = [MaybeUninit::<u8>::uninit(); PATH.len()];
+        let mut record = Projected::default();
+        // SAFETY: all buffers are disjoint and live for this call.
+        let status = unsafe {
+            cr_windows_claude_event(
+                LINE.as_ptr(),
+                LINE.len(),
+                scratch.as_mut_ptr().cast(),
+                scratch.len(),
+                &mut record,
+            )
+        };
+        assert_eq!(status, 1);
+        assert_eq!(record.cwd.offset, 0x8000_0000);
+        assert_eq!(record.cwd.length as usize, scratch.len());
+        // SAFETY: the returned field covers the entire scratch buffer.
+        assert_eq!(scratch.map(|byte| unsafe { byte.assume_init() }), PATH);
     }
 
     #[test]
