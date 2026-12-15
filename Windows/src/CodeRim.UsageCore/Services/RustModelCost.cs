@@ -143,14 +143,34 @@ internal static class RustModelCost
                 table.Fold(&item, 1, total);
                 return table;
             }
-            var indexes = new Dictionary<string, int>(StringComparer.Ordinal);
-            int nullIndex = -1;
+            if (events.IsEmpty) return table;
+            // A session often has one model. Keep its first ordinal name at index zero.
+            var first = events[0].Model;
+            table.Add(first);
+            Dictionary<string, int>? indexes = null;
+            int nullIndex = first is null ? 0 : -1;
             const int capacity = 128;
             Event* buffer = stackalloc Event[capacity];
             for (int start = 0; start < events.Length; start += capacity)
             {
                 int size = Math.Min(capacity, events.Length - start);
-                for (int i = 0; i < size; i++)
+                int i = 0;
+                if (indexes is null)
+                {
+                    while (i < size && events[start + i].Model == first)
+                    {
+                        buffer[i] = Pack(events[start + i]);
+                        i++;
+                    }
+                    if (i == size)
+                    {
+                        table.Fold(buffer, size, total);
+                        continue;
+                    }
+                    indexes = new Dictionary<string, int>(StringComparer.Ordinal);
+                    if (first is not null) indexes.Add(first, 0);
+                }
+                for (; i < size; i++)
                 {
                     var row = events[start + i];
                     int index;
