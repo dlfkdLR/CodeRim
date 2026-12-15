@@ -4,18 +4,18 @@ import Foundation
 
 enum RustCodexTokenParser {
     /// Unrecognized input delegates the entire line to the shipping parser.
-    static func parse(_ line: Data, parseTimestamp: (String) -> Date?) -> CodexParsedLine? {
+    static func parse(_ line: Data) -> CodexParsedLine? {
         line.withUnsafeBytes { buffer in
             let bytes = buffer.bindMemory(to: UInt8.self)
             let event = cr_parse_codex_event(bytes.baseAddress, bytes.count)
-            return decode(event, bytes: bytes, parseTimestamp: parseTimestamp)
+            return decode(event, bytes: bytes)
         }
     }
 
     // Common token rows are reduced in the Rust parser. A fallback token, metadata
     // or unusual JSON continues from the same parsed event or Foundation reader.
-    static func parseForLedger(_ line: Data, state: inout cr_codex_ledger,
-                               parseTimestamp: (String) -> Date?) -> (CodexParsedLine?, cr_codex_ledger_effect?, Double) {
+    static func parseForLedger(_ line: Data, state: inout cr_codex_ledger)
+        -> (CodexParsedLine?, cr_codex_ledger_effect?, Double) {
         line.withUnsafeBytes { buffer in
             let bytes = buffer.bindMemory(to: UInt8.self)
             let result = cr_parse_codex_ledger_event(&state, bytes.baseAddress, bytes.count, PricingContext.highContextInputThreshold)
@@ -24,23 +24,25 @@ enum RustCodexTokenParser {
                     ? observation(result.event.token, at: Date(timeIntervalSinceReferenceDate: result.at)) : .ignored
                 return (parsed, result.effect, result.at)
             }
-            return (decode(result.event, bytes: bytes, parseTimestamp: parseTimestamp), nil, 0)
+            return (decode(result.event, bytes: bytes), nil, 0)
         }
     }
 
-    private static func decode(_ event: cr_codex_event, bytes: UnsafeBufferPointer<UInt8>,
-                               parseTimestamp: (String) -> Date?) -> CodexParsedLine? {
-        func string(_ span: cr_json_span) -> String? {
+    private static func decode(_ event: cr_codex_event, bytes: UnsafeBufferPointer<UInt8>) -> CodexParsedLine? {
+        func field(_ span: cr_json_span) -> Slice<UnsafeBufferPointer<UInt8>>? {
             guard span.offset >= 0, span.length > 0, span.offset <= bytes.count,
                   span.length <= bytes.count - span.offset else { return nil }
-            return String(decoding: bytes[span.offset..<(span.offset + span.length)], as: UTF8.self)
+            return bytes[span.offset..<(span.offset + span.length)]
+        }
+        func string(_ span: cr_json_span) -> String? {
+            field(span).map { String(decoding: $0, as: UTF8.self) }
         }
         let metadata = event.metadata
         switch Int(event.kind) {
         case CR_EVENT_TOKEN:
             let token = event.token
             guard token.timestamp_length > 0, token.timestamp_length <= 64,
-                  let timestamp = string(cr_json_span(offset: token.timestamp_offset, length: token.timestamp_length))
+                  let timestamp = field(cr_json_span(offset: token.timestamp_offset, length: token.timestamp_length))
             else { return nil }
             guard let date = parseTimestamp(timestamp) else {
                 return .malformed("token event is missing a valid timestamp")
@@ -51,12 +53,12 @@ enum RustCodexTokenParser {
                 id: string(metadata.id), model: string(metadata.model), workingDirectory: string(metadata.cwd),
                 forkedFromID: string(metadata.fork_id), parentThreadID: string(metadata.parent),
                 subagentHistoryStartOrdinal: metadata.has_ordinal == 0 ? nil : metadata.ordinal,
-                occurredAt: string(metadata.timestamp).flatMap(parseTimestamp)
+                occurredAt: field(metadata.timestamp).flatMap(parseTimestamp)
             ))
         case CR_EVENT_CONTEXT:
             return .turnContext(TurnContextMetadata(model: string(metadata.model), workingDirectory: string(metadata.cwd)))
         case CR_EVENT_TASK:
-            guard let date = string(metadata.timestamp).flatMap(parseTimestamp) else {
+            guard let date = field(metadata.timestamp).flatMap(parseTimestamp) else {
                 return .malformed("task start is missing a valid timestamp")
             }
             return .taskStarted(TaskStartedMetadata(
@@ -69,6 +71,17 @@ enum RustCodexTokenParser {
         default:
             return nil
         }
+    }
+
+    // Borrow the validated field while the JSON line is pinned. Only Foundation needs a String.
+    private static func parseTimestamp(_ bytes: Slice<UnsafeBufferPointer<UInt8>>) -> Date? {
+        if (20...35).contains(bytes.count) {
+            let seconds = UnsafeBufferPointer(rebasing: bytes).withMemoryRebound(to: CChar.self) {
+                cr_log_reference_date($0.baseAddress, $0.count, false)
+            }
+            if seconds.isFinite { return Date(timeIntervalSinceReferenceDate: seconds) }
+        }
+        return CodexJSONLParser.parseFoundationTimestamp(String(decoding: bytes, as: UTF8.self))
     }
 
     private static func observation(_ token: cr_token_json, at date: Date) -> CodexParsedLine {

@@ -56,7 +56,7 @@ package struct CodexJSONLParser: Sendable {
 
     package func parse(_ line: Data) -> CodexParsedLine {
 #if CODERIM_RUST_ACCOUNTING
-        if let token = RustCodexTokenParser.parse(line, parseTimestamp: parseTimestamp) {
+        if let token = RustCodexTokenParser.parse(line) {
             return token
         }
 #endif
@@ -66,7 +66,7 @@ package struct CodexJSONLParser: Sendable {
     #if CODERIM_RUST_ACCOUNTING
     package func parseForLedger(_ line: Data, state: inout cr_codex_ledger)
         -> (line: CodexParsedLine, effect: cr_codex_ledger_effect?, at: Double) {
-        let (parsed, effect, at) = RustCodexTokenParser.parseForLedger(line, state: &state, parseTimestamp: parseTimestamp)
+        let (parsed, effect, at) = RustCodexTokenParser.parseForLedger(line, state: &state)
         return (parsed ?? parseFoundation(line), effect, at)
     }
     #endif
@@ -267,6 +267,10 @@ package struct CodexJSONLParser: Sendable {
             if seconds.isFinite { return Date(timeIntervalSinceReferenceDate: seconds) }
         }
         #endif
+        return Self.parseFoundationTimestamp(value)
+    }
+
+    static func parseFoundationTimestamp(_ value: String) -> Date? {
         let fractional = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
         if let date = try? fractional.parse(value) {
             return date
