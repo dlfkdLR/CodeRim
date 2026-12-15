@@ -1,6 +1,7 @@
 """Compare the real public and candidate Settings charts in an isolated, synthetic WPF dashboard."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
@@ -32,9 +33,10 @@ def main():
         "observations": [],
     }
 
-    def run(command, stage):
-        report["stage"] = stage
-        p = subprocess.run(command, check=False, capture_output=True, env=env)
+    def execute(command):
+        return subprocess.run(command, check=False, capture_output=True, env=env)
+
+    def output(p, stage):
         if p.returncode:
             (images / (stage + ".out")).write_bytes(p.stdout)
             (images / (stage + ".err")).write_bytes(p.stderr)
@@ -43,14 +45,15 @@ def main():
             )
         return p.stdout
 
+    def run(command, stage):
+        report["stage"] = stage
+        return output(execute(command), stage)
+
     try:
         with tempfile.TemporaryDirectory(prefix="coderim-wpf-settings-charts-") as tmp:
             work = Path(tmp)
-            hosts = {}
-            for side, src in [
-                ("public", args.reference_source.resolve(strict=True)),
-                ("rust", ROOT),
-            ]:
+
+            def build(side, src):
                 out = work / side
                 cmd = [
                     "dotnet",
@@ -69,8 +72,18 @@ def main():
                         "-p:CodeRimRustAccountingLibrary="
                         + str(args.library.resolve(strict=True)),
                     ]
-                run(cmd, "build-" + side)
-                hosts[side] = next((out / "bin/Charts").rglob("Charts.dll"))
+                return execute(cmd)
+
+            # Separate build trees can overlap. Keep diagnostics, focus and timing in order.
+            sources = {"public": args.reference_source.resolve(strict=True), "rust": ROOT}
+            hosts = {}
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                jobs = {side: pool.submit(build, side, src) for side, src in sources.items()}
+                for side, job in jobs.items():
+                    report["stage"] = stage = "build-" + side
+                    output(job.result(), stage)
+                    hosts[side] = next((work / side / "bin/Charts").rglob("Charts.dll"))
+
             expected = None
             for i in range(5):
                 for side in list(hosts) if i % 2 == 0 else list(reversed(hosts)):
