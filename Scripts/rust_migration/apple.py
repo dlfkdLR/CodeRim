@@ -283,10 +283,10 @@ def main():
     sub = parser.add_subparsers(dest="action", required=True)
     check = sub.add_parser("check")
     check.add_argument("--suite", choices=("all", "usage", "storage"), default="all")
-    check.add_argument("--parallel-usage", action="store_true",
-                       help="Run up to three isolated usage fixture drivers at once (two on hosts reporting fewer than three CPUs or no CPU count)")
-    check.add_argument("--parallel-storage", action="store_true",
-                       help="Run at most two isolated storage fixture drivers concurrently")
+    for suite in ("usage", "storage"):
+        check.add_argument(f"--parallel-{suite}", action="store_true",
+                           help=f"Run up to three isolated {suite} fixture drivers at once "
+                                "(two on hosts reporting fewer than three CPUs or no CPU count)")
     sub.add_parser("test", help="run the Swift package and CLI tests with Rust accounting")
     artifacts = sub.add_parser("prepare-bundle", help="build missing Universal 2 Rust inputs for the package builder")
     artifacts.add_argument("directory", type=Path, help="existing staging directory for the archives and CLI")

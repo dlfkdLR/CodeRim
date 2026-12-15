@@ -65,7 +65,7 @@ def compare_usage_fixtures(work, archive, parallel=False):
             raise failures[0]
 
 
-def run_fixtures(suites, compare, parallel_suites, *, workers=2):
+def run_fixtures(suites, compare, parallel_suites):
     if not parallel_suites:
         for suite in suites:
             compare(suite)
@@ -90,6 +90,8 @@ def run_fixtures(suites, compare, parallel_suites, *, workers=2):
     # Draining map() stops at the first exception and cancels queued work.
     # Finish each comparison and report every error before failing the job.
     failures = []
+    # Bound concurrent drivers. Each can spawn compiler subprocesses.
+    workers = 3 if (os.cpu_count() or 1) >= 3 else 2
     with ThreadPoolExecutor(max_workers=workers) as pool:
         pending = [pool.submit(timed, suite) for suite in parallel_suites]
         for future in pending:
@@ -150,10 +152,7 @@ def compare_usage(work, archive, widget_archive, parallel=False):
             "settings-session-rank", "activity-distribution", "turn-activity",
             "opencode-activity-contract", "app-server-response", "ollama-local",
         )
-    # Limit concurrent drivers, not the number of child processes or threads.
-    # The independent storage group still uses two drivers.
-    workers = 3 if (os.cpu_count() or 1) >= 3 else 2
-    run_fixtures(suites + widgets, compare, independent, workers=workers)
+    run_fixtures(suites + widgets, compare, independent)
 
 
 def published_widget_source(work):
@@ -180,9 +179,15 @@ def compare_storage(work, archive, parallel=False):
         "claude-monitor-poll", "session-completion", "usage-refresh",
     )
 
+    arch = platform.machine()
+    links = ("cli-link-install/check.py", "--arch", arch)
+    activity = ("claude-tail-activity/compare-projections.py", "--arch", arch, "--include-activity")
+    providers = ("companion-providers/check.py",)
+
     def compare(suite):
-        subprocess.run(["python3", Path(__file__).parent / suite / "check.py",
-                        "--archive", archive], env=environment, check=True)
+        path, *flags = (suite + "/check.py",) if isinstance(suite, str) else suite
+        subprocess.run(["python3", Path(__file__).parent / path, "--archive", archive, *flags],
+                       env=environment, check=True)
 
     # These drivers compare deterministic output in private directories. Their
     # optional timing modes are disabled here. Migration races, watcher and deadline checks
@@ -191,6 +196,9 @@ def compare_storage(work, archive, parallel=False):
         # Start the three-version snapshot comparison alongside the legacy schema
         # driver. Only the former builds the shared usage module on a cold run.
         "snapshot-quality", "sqlite-legacy-ids",
+        # The projection, provider and link tests only use private files.
+        # Start projections early and leave the two short drivers for the tail.
+        activity,
         # The monitor owns its registry and PID. Only the parent read time is fixed.
         # Queue its four builds early. Its optional CPU benchmark is not enabled.
         "claude-monitor-poll", "storage-identity-contract", "macos-session-groups",
@@ -204,20 +212,13 @@ def compare_storage(work, archive, parallel=False):
         # private APFS fixtures before the separate FSEvents comparison.
         "sqlite-session-counter", "sqlite-event-import", "source-discovery",
         "notch-family-totals", "session-completion", "source-fingerprint",
+        providers, links,
     ) if parallel else ()
-    run_fixtures(suites, compare, independent)
-
-    def run_driver(driver):
-        path, *flags = driver
-        subprocess.run(["python3", Path(__file__).parent / path, "--archive", archive, *flags],
-                       env=environment, check=True)
-
-    arch = platform.machine()
-    run_driver(("source-read-snapshot/check.py", "--arch", arch))
-    run_driver(("usage-snapshot-read/check.py", "--arch", arch))
-
-    # Only the private, untimed drivers can overlap. Keep both pressure tests above serial.
-    links = ("cli-link-install/check.py", "--arch", arch)
-    activity = ("claude-tail-activity/compare-projections.py", "--arch", arch, "--include-activity")
-    providers = ("companion-providers/check.py",)
-    run_fixtures((links, activity, providers), run_driver, (activity, providers, links) if parallel else ())
+    # Put the pressure checks last in parallel mode. The collector reports
+    # them even if a private driver failed. Serial mode keeps its original order.
+    drivers = (
+        ("source-read-snapshot/check.py", "--arch", arch),
+        ("usage-snapshot-read/check.py", "--arch", arch),
+        links, activity, providers,
+    )
+    run_fixtures(suites + drivers, compare, independent)
