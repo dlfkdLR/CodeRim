@@ -60,6 +60,21 @@ final class NotchProviderOrderTests: XCTestCase {
         XCTAssertEqual(positions(["codex", "café", "claude", "café"] + obsolete), [2, 0, 3, 1])
     }
 
+    func testMatchingHalfConsumesDuplicateIDsBeforeRankingTheTail() {
+        for count in [7, 8, 62, 63, 64, 70, 127, 128, 350] {
+            let split = (count + 1) / 2
+            var ids = (0..<count).map { "profile-\($0)" }
+            ids[0] = "café"
+            ids[count - 1] = "cafe\u{301}"
+            let stored = Array(ids.prefix(split)) + Array(repeating: "removed", count: 100)
+                + ["café", ids[split + 1], "café"]
+            var expected = Array(0..<split)
+            expected += [count - 1, split + 1, split]
+            expected += (split + 2)..<(count - 1)
+            XCTAssertEqual(ProviderOrder.arrange(Array(ids.indices), by: stored) { ids[$0] }, expected)
+        }
+    }
+
     func testProvidersFollowTheStoredOrder() {
         XCTAssertEqual(arrange(["claude", "cursor", "codex"], by: ["codex", "claude", "cursor"]),
                        ["codex", "claude", "cursor"])

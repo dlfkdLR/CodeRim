@@ -27,16 +27,30 @@ enum ProviderOrder {
         }
         if firstDifference == sharedCount { return items }
 
+        // Each match consumes one registration even when IDs repeat.
+        // On short lists copying a suffix costs more than rescanning.
+        // Skip at least 32 front removals and copy at most half the list.
+        let start = firstDifference >= 32 && firstDifference >= items.count - firstDifference
+            ? firstDifference : 0
+        return arrangeRemaining(items, by: order, startingAt: start, id: id)
+    }
+
+    private static func arrangeRemaining<T>(_ items: [T], by order: [String],
+                                            startingAt start: Int, id: (T) -> String) -> [T] {
         #if CODERIM_RUST_ACCOUNTING
+        // Use the original sizes here. A short tail can still face thousands of stale ranks.
         if (128...4096).contains(items.count), (32...4096).contains(order.count) {
-            var remaining = items
+            var remaining = start == 0 ? items : Array(items[start...])
+            let count = remaining.count
             var result: [T] = []
             result.reserveCapacity(items.count)
+            if start > 0 { result.append(contentsOf: items[..<start]) }
             // Near the start, scanning a handful of rows costs less than interning
             // all their names. Switch once aggregate comparisons exceed six passes.
             var comparisons = 0
-            for (rank, key) in order.enumerated() {
-                if comparisons >= items.count * 6 {
+            for rank in start..<order.count {
+                let key = order[rank]
+                if comparisons >= count * 6 {
                     let tail = groupedOrder(remaining, by: order[rank...], id: id)
                     result.append(contentsOf: tail)
                     return result
@@ -44,6 +58,7 @@ enum ProviderOrder {
                 if let i = remaining.firstIndex(where: { id($0) == key }) {
                     comparisons += i + 1
                     result.append(remaining.remove(at: i))
+                    if remaining.isEmpty { return result }
                 } else {
                     comparisons += remaining.count
                 }
@@ -53,18 +68,22 @@ enum ProviderOrder {
         }
         #endif
 
-        return firstMatchingOrder(items, by: order[...], id: id)
+        return firstMatchingOrder(items, by: order[start...], start: start, id: id)
     }
 
-    private static func firstMatchingOrder<T>(_ items: [T], by order: ArraySlice<String>, id: (T) -> String) -> [T] {
-        var remaining = items
+    private static func firstMatchingOrder<T>(_ items: [T], by order: ArraySlice<String>,
+                                              start: Int = 0, id: (T) -> String) -> [T] {
+        var remaining = start == 0 ? items : Array(items[start...])
         var arranged: [T] = []
         for providerID in order {
             // A stored id no provider claims is the ordinary case, not
             // corruption: a `~/.claude-work` that is not on this Mac today.
             guard let index = remaining.firstIndex(where: { id($0) == providerID })
             else { continue }
-            if arranged.isEmpty { arranged.reserveCapacity(items.count) }
+            if arranged.isEmpty {
+                arranged.reserveCapacity(items.count)
+                if start > 0 { arranged.append(contentsOf: items[..<start]) }
+            }
             arranged.append(remaining.remove(at: index))
             if remaining.isEmpty { return arranged }
         }
