@@ -1,0 +1,3037 @@
+{
+  "reviewedRevision": "45abab2b1fbb0501ba5d57e49f1bd94e1da2309a",
+  "sourceInventory": {
+    "previousRevision": "6f43b788b286f48e49861b23832ac2c01c482291",
+    "previousCount": 204,
+    "currentCount": 204,
+    "previousIndexSHA256": "c128b0f300b2edef39ca436ea8881b9f1052eae1b021042e04f9d04df9d28ea0",
+    "currentIndexSHA256": "c128b0f300b2edef39ca436ea8881b9f1052eae1b021042e04f9d04df9d28ea0",
+    "priorReview": "verification/2026-12-15/parity-227-and-activity-timeline.json",
+    "changed": {}
+  },
+  "protectedRefs": {
+    "refs/heads/legacy/pre-rust-migration": "d99600a26d4bc3b5729a3021bc0a44b8deef951d",
+    "refs/heads/legacy/pre-rust-migration-v2.1.41": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+    "refs/heads/main": "6ae4bb7132a7d5af9088530f8f62c4edcefa0f2b",
+    "refs/tags/pre-rust-migration-v2.1.40-20261125": "30f907ad65e9ba725b4276c56c3011c814115e24",
+    "refs/tags/pre-rust-migration-v2.1.40-20261125^{}": "d99600a26d4bc3b5729a3021bc0a44b8deef951d",
+    "refs/tags/pre-rust-migration-v2.1.41-20261126": "0c7662c81f6c40cce5649f90d7557206bbd059a6",
+    "refs/tags/pre-rust-migration-v2.1.41-20261126^{}": "14c332b30fd35cd266b40a4f9384b4b065b63707"
+  },
+  "hosted": {
+    "revision": "b340f7d08bc06781c1935ed7040dc62d774c50e1",
+    "runs": {
+      "ordinary": {
+        "number": 690,
+        "id": 49319212216,
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/49319212216",
+        "head": "b340f7d08bc06781c1935ed7040dc62d774c50e1",
+        "attempt": 1,
+        "conclusion": "success",
+        "outcomes": {
+          "success": 3,
+          "skipped": 3
+        },
+        "failed": {}
+      },
+      "windows": {
+        "number": 693,
+        "id": 49319211944,
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/49319211944",
+        "head": "b340f7d08bc06781c1935ed7040dc62d774c50e1",
+        "attempt": 1,
+        "conclusion": "failure",
+        "outcomes": {
+          "success": 2,
+          "skipped": 3,
+          "failure": 3
+        },
+        "failed": {
+          "windows-build": [
+            "Test numeric history, scripts, and contracts"
+          ],
+          "test-and-package": [
+            "Report the required Windows result"
+          ],
+          "native-arm64": [
+            "Report the required Windows result"
+          ]
+        }
+      },
+      "attempt-2/windows": {
+        "number": 693,
+        "id": 49319211944,
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/49319211944",
+        "head": "b340f7d08bc06781c1935ed7040dc62d774c50e1",
+        "attempt": 2,
+        "conclusion": "success",
+        "outcomes": {
+          "success": 7,
+          "skipped": 1
+        },
+        "failed": {}
+      },
+      "parity": {
+        "number": 228,
+        "id": 49319212140,
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/49319212140",
+        "head": "b340f7d08bc06781c1935ed7040dc62d774c50e1",
+        "attempt": 1,
+        "conclusion": "failure",
+        "outcomes": {
+          "failure": 6,
+          "cancelled": 4,
+          "success": 16,
+          "skipped": 5
+        },
+        "failed": {
+          "macos-storage-menu (macos-26, arm64)": [
+            "Compare native status menu actions and rendering"
+          ],
+          "macos-package-build": [],
+          "mobile-contracts": [],
+          "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+            "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+          ],
+          "windows-package (windows-2025, x64, x86_64-pc-windows-msvc)": [],
+          "mobile-relay-and-device": [],
+          "macos (macos-26, usage)": [],
+          "macos-menu-replay": [
+            "Replay the signed menu probes in opposite order on a fresh Mac"
+          ],
+          "macos-bundle-x86_64": [
+            "Require a successful universal build and offline installation"
+          ],
+          "macos-bundle": [
+            "Require a successful universal build and offline installation"
+          ]
+        }
+      }
+    },
+    "firstWindowsTests": {
+      "x64": {
+        "id": 16769328855,
+        "digest": "sha256:3d28d393ba390e3cf9c5b4c94bcf982f896d95e6385870a19892957caf1fda6c",
+        "core": {
+          "total": 4714,
+          "failed": 1,
+          "succeeded": 4713,
+          "skipped": 0
+        },
+        "usage": {
+          "total": 41,
+          "failed": 0,
+          "succeeded": 41,
+          "skipped": 0
+        }
+      },
+      "arm64": {
+        "id": 16768693740,
+        "digest": "sha256:ddc0eddd5c80e9673d3bf4ce2086101e7a8f1820620f1c379ab1a46135ca4ddf",
+        "core": {
+          "total": 4714,
+          "failed": 0,
+          "succeeded": 4714,
+          "skipped": 0
+        },
+        "usage": {
+          "total": 41,
+          "failed": 0,
+          "succeeded": 41,
+          "skipped": 0
+        }
+      }
+    },
+    "retryX64": {
+      "job": 151763859443,
+      "usagePassed": 41,
+      "corePassed": 4714,
+      "logSHA256": "039f3c00f923d56691ab1824837a51fea51530fb57d3f88a58e58ba4a65fd869",
+      "logBytes": 72937
+    },
+    "parityArchives": {
+      "arm64-menu-opposite-order-1": {
+        "id": 16774553501,
+        "digest": "sha256:ab3974e0f7efb044ff26f2687138dda969b0964f1c9d74a6bbc446e9c3ffeaef"
+      },
+      "arm64-menu-reference-49319212140": {
+        "id": 16774836301,
+        "digest": "sha256:e59e01bfe7810d1ab4e91ae6bb718dae893db42955a3109c7063942511636562"
+      },
+      "macos-arm64-storage-and-menu": {
+        "id": 16772578106,
+        "digest": "sha256:30a7f778ce8e2800b3355003c6eb8aa9736fd07e37329f61f7a350d93606d803"
+      },
+      "macos-x86_64-storage-and-menu": {
+        "id": 16774025488,
+        "digest": "sha256:f284519df54d6b15c48dba52698d75fe15b91727cd2a72d81b379b20471fb77d"
+      },
+      "windows-arm64-migration-installation": {
+        "id": 16774536312,
+        "digest": "sha256:08113650da3abaad018ffa4a562e433f75c5bb22a9ba68c0cf902d11469fa992"
+      },
+      "windows-arm64-source-frames-1": {
+        "id": 16772205271,
+        "digest": "sha256:c0ce1c866db48a3ba33cb6121459022389a874f0d3084f581d691a969f40199d"
+      },
+      "windows-arm64-tray-menu": {
+        "id": 16772976026,
+        "digest": "sha256:62e2024cc8ace1785e25ee9b7d0a073a27fe8acab029a97fd06d9194af59c842"
+      },
+      "windows-x64-source-frames-1": {
+        "id": 16770355159,
+        "digest": "sha256:770a4c3790489ea939ceca34135e29f4d06ee4af38477a0783fa70bc7bc3e6fc"
+      },
+      "windows-x64-tray-menu": {
+        "id": 16774231241,
+        "digest": "sha256:9a26840d7a11efeba29db4c4588f410d2e4b06cb3559036a83f587f7635a495f"
+      },
+      "windows-arm64-model-cost": {
+        "id": 16768068684,
+        "digest": "sha256:f6ea73f6f52fd94cfff9f867d1adb970d71ab65415456d5e658a8ab23af8ec09"
+      },
+      "windows-arm64-tray-first-popup": {
+        "id": 16773110608,
+        "digest": "sha256:b9448422ed2d7bf0fe0cdf382a027b0548aae67cbaf35243226e81c819bfd1ba"
+      },
+      "windows-x64-model-cost": {
+        "id": 16766794894,
+        "digest": "sha256:25e8dee758a67e23b60866f59ac9905e6ff9e835cfa7fc74e74a94856acacea8"
+      },
+      "windows-x64-tray-first-popup": {
+        "id": 16774570944,
+        "digest": "sha256:9d8aa7f1c6f126cafc1dcb9eb1efe4608091f07786d609065f141b4b4983143e"
+      },
+      "windows-x64-event-save": {
+        "id": 16770080422,
+        "digest": "sha256:3deda5bfca6522f66a065c0358e6cc12a621cd6d108c4b33bbbe2960c10efbac"
+      },
+      "windows-x64-settings-chart-layout": {
+        "id": 16772955392,
+        "digest": "sha256:8fe42403f9d730b89ee715c1852e087588c83c30412e4adf0729ed0e9d44b2f5"
+      },
+      "windows-x64-activity-timeline-layout": {
+        "id": 16774255372,
+        "digest": "sha256:d1b1574d849cdd8a245c776e4f2d4026159306378bffa6786f0850d9e3bd9c01"
+      },
+      "windows-arm64-event-save": {
+        "id": 16771945212,
+        "digest": "sha256:32b91ce7b7130ce39730e3a78ff8c724c0669493d76eb0dec3fec2d0ce9c20a3"
+      },
+      "windows-arm64-settings-chart-layout": {
+        "id": 16771975103,
+        "digest": "sha256:acee4f7a01db20da80b79e880d300fce2c435ebca83d584d2839d2ac05b1685a"
+      },
+      "windows-arm64-activity-timeline-layout": {
+        "id": 16772485160,
+        "digest": "sha256:cb499c48f8b344fa4aa46bc766be90cf237a4813bdbfba3a19ded15398f824b0"
+      }
+    },
+    "desktop": {
+      "windows-arm64": {
+        "exactStored": {
+          "session-detail-dense": [
+            980,
+            680
+          ],
+          "windows-analytics-session-list-end": [
+            394,
+            521
+          ],
+          "windows-analytics-dense-timeline": [
+            534,
+            611
+          ],
+          "connection-clawrouter": [
+            980,
+            680
+          ],
+          "connection-openrouter": [
+            980,
+            680
+          ]
+        },
+        "compositor": 25,
+        "desktop": 0,
+        "desktopAvailable": 0,
+        "trayComplete": false,
+        "trayError": "public attempt 1: the hidden Win32 control failed at added",
+        "registered": {
+          "public": 0,
+          "rust": 0
+        },
+        "controls": {
+          "public": {
+            "hidden": 0,
+            "visible": 0
+          },
+          "rust": {
+            "hidden": 0,
+            "visible": 0
+          }
+        },
+        "archive": {
+          "id": 16774536312,
+          "digest": "sha256:08113650da3abaad018ffa4a562e433f75c5bb22a9ba68c0cf902d11469fa992"
+        },
+        "msi": 15,
+        "publicPhases": 6,
+        "msix": [
+          "installs-per-user-without-administrator",
+          "cli-aliases-registered",
+          "both-cli-aliases-run-cli",
+          "cli-regressions-through-alias",
+          "packaged-native-ui-smoke",
+          "uninstall-removes-app-and-aliases"
+        ]
+      },
+      "windows-x64": {
+        "exactStored": {
+          "session-detail-dense": [
+            980,
+            680
+          ],
+          "windows-analytics-session-list-end": [
+            394,
+            521
+          ],
+          "windows-analytics-dense-timeline": [
+            534,
+            611
+          ],
+          "connection-clawrouter": [
+            980,
+            680
+          ],
+          "connection-openrouter": [
+            980,
+            680
+          ]
+        },
+        "compositor": 25,
+        "desktop": 25,
+        "desktopAvailable": 25,
+        "trayComplete": true,
+        "trayError": null,
+        "registered": {
+          "public": 5,
+          "rust": 5
+        },
+        "controls": {
+          "public": {
+            "hidden": 5,
+            "visible": 5
+          },
+          "rust": {
+            "hidden": 5,
+            "visible": 5
+          }
+        },
+        "msi": "not evaluated"
+      },
+      "mac-arm64": {
+        "order": [
+          "release",
+          "rust"
+        ],
+        "keychainPhases": 8,
+        "between": [
+          {
+            "changedPixels": 4,
+            "bounds": [
+              214,
+              135,
+              230,
+              151
+            ]
+          },
+          {
+            "changedPixels": 4,
+            "bounds": [
+              214,
+              135,
+              230,
+              151
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "changedPixels": 0,
+            "bounds": null
+          }
+        ],
+        "failures": [
+          "The status button menu pixels differ",
+          "release status button menu changed while open"
+        ],
+        "replayOrder": [
+          "rust",
+          "release"
+        ],
+        "matched": 5,
+        "positions": [
+          {
+            "position": 1,
+            "reference": "release-button-popup.png",
+            "retry": "rust-button-popup.png",
+            "differentFields": [],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "position": 2,
+            "reference": "rust-button-popup.png",
+            "retry": "release-button-popup.png",
+            "differentFields": [
+              "windowBounds"
+            ],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "position": 3,
+            "reference": "release-popup.png",
+            "retry": "rust-popup.png",
+            "differentFields": [],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "position": 4,
+            "reference": "rust-popup.png",
+            "retry": "release-popup.png",
+            "differentFields": [],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "position": 5,
+            "reference": "rust-repeat-popup.png",
+            "retry": "release-repeat-popup.png",
+            "differentFields": [],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "position": 6,
+            "reference": "release-repeat-popup.png",
+            "retry": "rust-repeat-popup.png",
+            "differentFields": [],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 0,
+            "bounds": null
+          }
+        ],
+        "replayFirstPair": [
+          {
+            "changedPixels": 4,
+            "bounds": [
+              214,
+              135,
+              230,
+              151
+            ]
+          },
+          {
+            "changedPixels": 4,
+            "bounds": [
+              214,
+              135,
+              230,
+              151
+            ]
+          }
+        ],
+        "replayFailures": [
+          "The status button menu pixels differ",
+          "rust status button menu changed while open",
+          "paired popup captures: Matched popup positions differ across attempts"
+        ],
+        "first": {
+          "buttonVsFixed": [
+            4,
+            0
+          ],
+          "reverse": 0,
+          "ownFirst": 0,
+          "ownSecond": 0
+        },
+        "second": {
+          "buttonVsFixed": [
+            4,
+            0
+          ],
+          "reverse": 0,
+          "ownFirst": 0,
+          "ownSecond": 0
+        }
+      },
+      "mac-x86_64": {
+        "order": [
+          "release",
+          "rust"
+        ],
+        "keychainPhases": 8,
+        "between": [
+          {
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "changedPixels": 0,
+            "bounds": null
+          }
+        ],
+        "fixed": [
+          {
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "changedPixels": 0,
+            "bounds": null
+          }
+        ],
+        "failures": []
+      }
+    },
+    "armMenuBounds": {
+      "release-at-0": {
+        "Height": 152,
+        "Width": 231,
+        "X": 746,
+        "Y": 31
+      },
+      "rust-at-1": {
+        "Height": 152,
+        "Width": 231,
+        "X": 787,
+        "Y": 31
+      },
+      "rust-at-0": {
+        "Height": 152,
+        "Width": 231,
+        "X": 746,
+        "Y": 31
+      },
+      "release-at-1": {
+        "Height": 152,
+        "Width": 231,
+        "X": 746,
+        "Y": 31
+      }
+    },
+    "withinOrderPixelCounts": {
+      "macos-arm64-storage-and-menu": {
+        "original": 4,
+        "held": 0,
+        "fixed": 0,
+        "releaseFirstToHeld": 4,
+        "rustFirstToHeld": 0,
+        "releaseHeldToFixed": 0,
+        "rustHeldToFixed": 0
+      },
+      "macos-x86_64-storage-and-menu": {
+        "original": 0,
+        "held": 0,
+        "fixed": 0,
+        "releaseFirstToHeld": 0,
+        "rustFirstToHeld": 0,
+        "releaseHeldToFixed": 0,
+        "rustHeldToFixed": 0
+      },
+      "arm64-menu-opposite-order-1": {
+        "original": 4,
+        "held": 0,
+        "fixed": 0,
+        "rustFirstToHeld": 4,
+        "releaseFirstToHeld": 0,
+        "rustHeldToFixed": 0,
+        "releaseHeldToFixed": 0
+      }
+    },
+    "pricing": {
+      "arm64": {
+        "stateDigests": {
+          "prices": "0428dc7ee7f7ad3b514c26cd4a8ba9ade479d355ea5b48ca8e5e013294d54dbd",
+          "timeline": "145e29836318d8ef428aed4c567db77a3ebbf86a254ebab62d1183912f594bba",
+          "groups": "4eefa07a5bce7b875cd2d22ca5d425fadeceb509415e06b7f153a06977ddaa53",
+          "entities": "ad07811826da9a1ff36f4bc50e25df3d8cb46eb533cd1151077e83620a0f0d7d"
+        },
+        "measurements": {
+          "release": {
+            "128": {
+              "elapsedUs": 43.39,
+              "bytes": 47792
+            },
+            "4096": {
+              "elapsedUs": 636.87,
+              "bytes": 471376
+            },
+            "16384": {
+              "elapsedUs": 2976.75,
+              "bytes": 1768072
+            }
+          },
+          "rust": {
+            "128": {
+              "elapsedUs": 35.42,
+              "bytes": 38832
+            },
+            "4096": {
+              "elapsedUs": 343.1,
+              "bytes": 200616
+            },
+            "16384": {
+              "elapsedUs": 1770.08,
+              "bytes": 741288
+            }
+          }
+        },
+        "percentChanges": {
+          "128": {
+            "elapsedUs": -18.368,
+            "bytes": -18.748
+          },
+          "4096": {
+            "elapsedUs": -46.127,
+            "bytes": -57.44
+          },
+          "16384": {
+            "elapsedUs": -40.536,
+            "bytes": -58.074
+          }
+        },
+        "lowerTimeAndBytes": 14
+      },
+      "x64": {
+        "stateDigests": {
+          "prices": "986fb319f5075dcdfc91b1c53dfff4f4b84c2791b7ff7b1ef4be366b3369a7f7",
+          "timeline": "145e29836318d8ef428aed4c567db77a3ebbf86a254ebab62d1183912f594bba",
+          "groups": "6c01525cee8113b9a9f79f4dd2e319a027f2129ca968b8aa5e8f6bc07686041a",
+          "entities": "ad07811826da9a1ff36f4bc50e25df3d8cb46eb533cd1151077e83620a0f0d7d"
+        },
+        "measurements": {
+          "release": {
+            "128": {
+              "elapsedUs": 89.55,
+              "bytes": 47792
+            },
+            "4096": {
+              "elapsedUs": 1032.33,
+              "bytes": 471376
+            },
+            "16384": {
+              "elapsedUs": 4223.71,
+              "bytes": 1768072
+            }
+          },
+          "rust": {
+            "128": {
+              "elapsedUs": 80.17999999999999,
+              "bytes": 38832
+            },
+            "4096": {
+              "elapsedUs": 619.38,
+              "bytes": 200616
+            },
+            "16384": {
+              "elapsedUs": 2754.2400000000002,
+              "bytes": 741288
+            }
+          }
+        },
+        "percentChanges": {
+          "128": {
+            "elapsedUs": -10.463,
+            "bytes": -18.748
+          },
+          "4096": {
+            "elapsedUs": -40.002,
+            "bytes": -57.44
+          },
+          "16384": {
+            "elapsedUs": -34.791,
+            "bytes": -58.074
+          }
+        },
+        "lowerTimeAndBytes": 14
+      }
+    },
+    "layouts": {
+      "228-windows-x64-settings-chart-layout": {
+        "checks": [
+          60,
+          18,
+          18,
+          6,
+          6
+        ],
+        "medianPercentChanges": {
+          "stack-token/7": {
+            "ns": -53.916,
+            "bytes": -45.864
+          },
+          "stack-model/7": {
+            "ns": -59.247,
+            "bytes": -41.903
+          },
+          "line-model/7": {
+            "ns": -69.771,
+            "bytes": -77.913
+          },
+          "stack-token/30": {
+            "ns": -25.654,
+            "bytes": -33.261
+          },
+          "stack-model/30": {
+            "ns": -23.261,
+            "bytes": -23.058
+          },
+          "line-model/30": {
+            "ns": -79.854,
+            "bytes": -89.331
+          }
+        }
+      },
+      "228-windows-x64-activity-timeline-layout": {
+        "checks": [
+          96,
+          12,
+          12,
+          12,
+          6
+        ],
+        "medianPercentChanges": {
+          "midnight/token/1": {
+            "ns": -3.144,
+            "bytes": -2.618
+          },
+          "midnight/cost/1": {
+            "ns": -2.076,
+            "bytes": -1.93
+          },
+          "half-hour/token/1": {
+            "ns": -9.624,
+            "bytes": -8.893
+          },
+          "half-hour/cost/1": {
+            "ns": -11.182,
+            "bytes": -9.239
+          },
+          "hours/token/20": {
+            "ns": -5.763,
+            "bytes": -3.971
+          },
+          "hours/cost/20": {
+            "ns": -12.961,
+            "bytes": -4.473
+          },
+          "seven/token/7": {
+            "ns": -0.404,
+            "bytes": -4.866
+          },
+          "seven/cost/7": {
+            "ns": -0.817,
+            "bytes": -5.667
+          },
+          "thirty/token/30": {
+            "ns": 0.277,
+            "bytes": -2.495
+          },
+          "thirty/cost/30": {
+            "ns": -2.727,
+            "bytes": -3.544
+          },
+          "sparse/token/30": {
+            "ns": -6.948,
+            "bytes": -5.62
+          },
+          "sparse/cost/30": {
+            "ns": -11.121,
+            "bytes": -6.168
+          }
+        }
+      },
+      "228-windows-arm64-settings-chart-layout": {
+        "checks": [
+          60,
+          18,
+          18,
+          6,
+          6
+        ],
+        "medianPercentChanges": {
+          "stack-token/7": {
+            "ns": -47.922,
+            "bytes": -45.876
+          },
+          "stack-model/7": {
+            "ns": -43.466,
+            "bytes": -41.903
+          },
+          "line-model/7": {
+            "ns": -70.648,
+            "bytes": -75.294
+          },
+          "stack-token/30": {
+            "ns": -35.15,
+            "bytes": -33.251
+          },
+          "stack-model/30": {
+            "ns": -28.138,
+            "bytes": -23.046
+          },
+          "line-model/30": {
+            "ns": -79.115,
+            "bytes": -87.014
+          }
+        }
+      },
+      "228-windows-arm64-activity-timeline-layout": {
+        "checks": [
+          96,
+          12,
+          12,
+          12,
+          6
+        ],
+        "medianPercentChanges": {
+          "midnight/token/1": {
+            "ns": -1.376,
+            "bytes": -2.618
+          },
+          "midnight/cost/1": {
+            "ns": -1.848,
+            "bytes": -1.93
+          },
+          "half-hour/token/1": {
+            "ns": -6.668,
+            "bytes": -8.893
+          },
+          "half-hour/cost/1": {
+            "ns": -6.935,
+            "bytes": -9.239
+          },
+          "hours/token/19": {
+            "ns": -5.302,
+            "bytes": -3.797
+          },
+          "hours/cost/19": {
+            "ns": 2.873,
+            "bytes": -4.254
+          },
+          "seven/token/7": {
+            "ns": 1.699,
+            "bytes": -4.825
+          },
+          "seven/cost/7": {
+            "ns": -8.313,
+            "bytes": -5.619
+          },
+          "thirty/token/30": {
+            "ns": -4.375,
+            "bytes": -2.495
+          },
+          "thirty/cost/30": {
+            "ns": -18.251,
+            "bytes": -3.585
+          },
+          "sparse/token/30": {
+            "ns": -5.555,
+            "bytes": -5.557
+          },
+          "sparse/cost/30": {
+            "ns": -1.175,
+            "bytes": -6.101
+          }
+        }
+      }
+    },
+    "priorTrayStepSeconds": {
+      "x64": 69,
+      "arm64": 42
+    },
+    "trayHistory": {
+      "first": 216,
+      "last": 228,
+      "firstAttempts": 13,
+      "fields": [
+        "numberLower",
+        "medianPercent",
+        "minimumPercent",
+        "maximumPercent"
+      ],
+      "trees": {
+        "Windows/src/CodeRim.Windows/Tray": "134b1a67286f7822757a2eaf2c566e14826ec8dd",
+        "Windows/src/CodeRim.UsageCore/Domain/WindowsTray.cs": "96e90cc486631236a2e4eb51509aeeb43cd546d4",
+        "Scripts/rust_migration/windows-tray-menu": "06792d791ea6d1c04c645c8950ab305648d4f97e"
+      },
+      "measurements": {
+        "x64-True": {
+          "createUs": [
+            5,
+            0.5,
+            -3.175,
+            1.871
+          ],
+          "createBytes": [
+            9,
+            -3.867,
+            -8.148,
+            0.432
+          ],
+          "popupUs": [
+            5,
+            0.743,
+            -9.575,
+            14.274
+          ],
+          "popupBytes": [
+            13,
+            -6.049,
+            -6.15,
+            -5.961
+          ],
+          "elapsedToPaintUs": [
+            5,
+            1.634,
+            -3.228,
+            4.934
+          ]
+        },
+        "x64-False": {
+          "createUs": [
+            7,
+            -0.12,
+            -1.946,
+            1.73
+          ],
+          "createBytes": [
+            13,
+            -4.04,
+            -8.148,
+            -1.765
+          ],
+          "popupUs": [
+            6,
+            6.734,
+            -10.212,
+            19.282
+          ],
+          "popupBytes": [
+            13,
+            -6.018,
+            -6.051,
+            -5.944
+          ],
+          "elapsedToPaintUs": [
+            6,
+            1.079,
+            -3.64,
+            5.125
+          ]
+        },
+        "arm64-True": {
+          "createUs": [
+            7,
+            -0.129,
+            -3.235,
+            1.376
+          ],
+          "createBytes": [
+            13,
+            -6.008,
+            -8.148,
+            -1.804
+          ],
+          "popupUs": [
+            7,
+            -2.167,
+            -16.685,
+            22.617
+          ],
+          "popupBytes": [
+            13,
+            -6.114,
+            -6.218,
+            -6.066
+          ],
+          "elapsedToPaintUs": [
+            8,
+            -1.947,
+            -5.959,
+            7.799
+          ]
+        },
+        "arm64-False": {
+          "createUs": [
+            3,
+            0.673,
+            -1.548,
+            2.448
+          ],
+          "createBytes": [
+            10,
+            -3.867,
+            -6.008,
+            2.66
+          ],
+          "popupUs": [
+            7,
+            -1.332,
+            -22.818,
+            27.869
+          ],
+          "popupBytes": [
+            13,
+            -6.114,
+            -6.218,
+            -6.017
+          ],
+          "elapsedToPaintUs": [
+            4,
+            0.713,
+            -4.66,
+            13.524
+          ]
+        }
+      }
+    },
+    "limits": [
+      "Four jobs acquired no runner. Two package checks failed their prerequisite. No Mac package or phone results.",
+      "Hosted runner communication was lost while the x64 MSI step showed in progress. No installation archive or conclusion for that step. No assumption about the cause.",
+      "The Windows retry predates the snapshot change. Timing samples compare the public and migration source builds inside each run."
+    ],
+    "priorTrayStepSeconds216Through228": {
+      "x64": {
+        "times": [
+          61,
+          62,
+          74,
+          67,
+          73,
+          73,
+          78,
+          76,
+          77,
+          75,
+          75,
+          69,
+          69
+        ],
+        "median": 73,
+        "range": [
+          61,
+          78
+        ]
+      },
+      "arm64": {
+        "times": [
+          40,
+          63,
+          58,
+          39,
+          62,
+          65,
+          65,
+          58,
+          64,
+          62,
+          62,
+          63,
+          42
+        ],
+        "median": 62,
+        "range": [
+          39,
+          65
+        ]
+      }
+    }
+  },
+  "localChanges": {
+    "bindings": {
+      "commit": "1eb555d39927f02906e3605a075b1526c9bfcb51",
+      "formal": "INCONCLUSIVE",
+      "independentDimensions": 6,
+      "plannedChecks": [
+        "managed-and-rust-build",
+        "cost-coverage",
+        "mixed-library",
+        "timeline-differential",
+        "ordering-and-overflow",
+        "paired-timing",
+        "independent-review"
+      ]
+    },
+    "snapshot": {
+      "commit": "2f3fd21c66ae38c30fce2f91ea99d05127510fce",
+      "formal": "INCONCLUSIVE",
+      "independentDimensions": 6,
+      "plannedChecks": [
+        "windows-control-and-conditional-case",
+        "production-instrumentation",
+        "managed-error-paths",
+        "tests",
+        "offline-build",
+        "independent-review"
+      ]
+    },
+    "tray": {
+      "commit": "d094faa8dfe065e2090f0db98f2b444023d25a71",
+      "formal": "INCONCLUSIVE",
+      "independentDimensions": 6,
+      "plannedChecks": [
+        "offline-cross-build",
+        "identical-compiler-output",
+        "preserve-ui-trial-order",
+        "failure-propagation",
+        "concurrency-bound",
+        "timing-samples",
+        "independent-review"
+      ]
+    },
+    "exclusions": {
+      "commit": "45abab2b1fbb0501ba5d57e49f1bd94e1da2309a",
+      "formal": "INCONCLUSIVE",
+      "independentDimensions": 6,
+      "plannedChecks": [
+        "managed-and-rust-build",
+        "cost-coverage",
+        "mixed-library",
+        "timeline-differential",
+        "ordering-and-overflow",
+        "paired-timing",
+        "independent-review"
+      ]
+    }
+  },
+  "missingExports": {
+    "head": "b340f7d08bc06781c1935ed7040dc62d774c50e1",
+    "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+    "testsPerHost": 81,
+    "compared": {
+      "total": 1774,
+      "sources": 805263,
+      "exceptions": 428,
+      "buckets": 22759,
+      "selections": 91036,
+      "costBits": 17676,
+      "prior": [],
+      "dbErrors": [],
+      "differences": []
+    },
+    "mixed": {
+      "withoutTimeline": {
+        "total": 1662,
+        "unique": 1661
+      },
+      "onlyModel": {
+        "total": 1662,
+        "unique": 1661
+      },
+      "absent": {
+        "total": 1661,
+        "unique": 1661
+      },
+      "invalid": {
+        "total": 1661,
+        "unique": 1661
+      }
+    },
+    "cross": {
+      "native-win-x64": {
+        "CodeRim.Core.dll": {
+          "sha": "9840dd07afa60f71bc083505ec6d7f2c89ee0e109933a4eb662e7689545f0f02",
+          "size": 1460736,
+          "prev": 1460736
+        },
+        "CodeRim.UsageCore.dll": {
+          "sha": "e2a5be04c796e3db833a270ba77f4aadc33d44dbeb6e37282f2f74339ab9dca9",
+          "size": 94720,
+          "prev": 94720
+        }
+      },
+      "bridge-win-x64": {
+        "CodeRim.Core.dll": {
+          "sha": "8ec0c3e7eeb832a88e9aa62ad32221a0c1d6a6fa80c108c2bbe1ea40548f6846",
+          "size": 1503744,
+          "prev": 1503744
+        },
+        "CodeRim.UsageCore.dll": {
+          "sha": "722361f2987489873ff5f682153aea08c6bc0a899c6fbca93413fa62ed6efc8b",
+          "size": 239104,
+          "prev": 239104
+        }
+      },
+      "native-win-arm64": {
+        "CodeRim.Core.dll": {
+          "sha": "48f5182c1cd6b5d8df235bf4211f404fd832305655b25d4a62cea8f62f373d41",
+          "size": 1460736,
+          "prev": 1460736
+        },
+        "CodeRim.UsageCore.dll": {
+          "sha": "7f2961dd42fff268cf349ebbc81ac6f2cc62d63b85497b825eb7107d4d32ec68",
+          "size": 94720,
+          "prev": 94720
+        }
+      },
+      "bridge-win-arm64": {
+        "CodeRim.Core.dll": {
+          "sha": "4c92e263c5f2fe02179ffd838d95971777781df64d796e2b9c90a091a8318d62",
+          "size": 1503744,
+          "prev": 1503744
+        },
+        "CodeRim.UsageCore.dll": {
+          "sha": "d729e9d3df03162fb28f47d4df944352f7b0cb2aed8ce9e6cb641f65474d7e2c",
+          "size": 239104,
+          "prev": 239104
+        }
+      }
+    },
+    "notificationsPerCalculation": {
+      "full": {
+        "prior": [
+          0,
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0,
+          0
+        ]
+      },
+      "noTimeline": {
+        "prior": [
+          30,
+          30,
+          30
+        ],
+        "candidate": [
+          1,
+          1,
+          1
+        ]
+      },
+      "onlyModel": {
+        "prior": [
+          61,
+          61,
+          61
+        ],
+        "candidate": [
+          2,
+          2,
+          2
+        ]
+      },
+      "absent": {
+        "prior": [
+          188,
+          188,
+          188,
+          0,
+          0,
+          0
+        ],
+        "candidate": [
+          4,
+          4,
+          4,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "timed": {
+      "full": {
+        "512,3,sorted,cost,2400": {
+          "cpu": [
+            17862.292,
+            17960.417,
+            0.12,
+            6
+          ],
+          "ns": [
+            17858.167,
+            17980.812,
+            0.383,
+            5
+          ],
+          "bytes": [
+            896.0,
+            896.0,
+            0.0,
+            0
+          ]
+        },
+        "30,3,sorted,timeline,2000": {
+          "cpu": [
+            18596.75,
+            18259.0,
+            -1.498,
+            12
+          ],
+          "ns": [
+            18628.025,
+            18292.875,
+            -1.452,
+            11
+          ],
+          "bytes": [
+            17912.0,
+            17912.0,
+            0.0,
+            0
+          ]
+        },
+        "128,3,sorted,timeline,1600": {
+          "cpu": [
+            49220.0,
+            49990.312,
+            0.622,
+            3
+          ],
+          "ns": [
+            49255.031,
+            50111.281,
+            0.728,
+            3
+          ],
+          "bytes": [
+            32680.0,
+            32680.0,
+            0.0,
+            0
+          ]
+        },
+        "4096,3,sorted,timeline,150": {
+          "cpu": [
+            369330.0,
+            367133.333,
+            0.165,
+            5
+          ],
+          "ns": [
+            369527.0,
+            367121.333,
+            0.27,
+            5
+          ],
+          "bytes": [
+            64424.0,
+            64424.0,
+            0.0,
+            0
+          ]
+        },
+        "4096,128,sorted,timeline,100": {
+          "cpu": [
+            1171195.0,
+            1161590.0,
+            -0.34,
+            8
+          ],
+          "ns": [
+            1175254.5,
+            1161407.5,
+            -0.36,
+            8
+          ],
+          "bytes": [
+            741528.0,
+            741528.0,
+            0.0,
+            0
+          ]
+        },
+        "4096,128,sorted,cost,120": {
+          "cpu": [
+            180808.333,
+            179229.167,
+            -0.491,
+            8
+          ],
+          "ns": [
+            180907.917,
+            179228.333,
+            -0.482,
+            8
+          ],
+          "bytes": [
+            22656.0,
+            22656.0,
+            0.0,
+            0
+          ]
+        },
+        "3,1,sorted,cost,30000": {
+          "cpu": [
+            754.95,
+            752.117,
+            -0.628,
+            9
+          ],
+          "ns": [
+            754.943,
+            752.297,
+            -0.645,
+            9
+          ],
+          "bytes": [
+            696.0,
+            696.0,
+            0.0,
+            0
+          ]
+        }
+      },
+      "noTimeline": {
+        "512,3,sorted,cost,40": {
+          "cpu": [
+            17925.0,
+            18112.5,
+            1.408,
+            2
+          ],
+          "ns": [
+            17888.75,
+            18092.5,
+            1.467,
+            3
+          ],
+          "bytes": [
+            896.0,
+            896.0,
+            0.0,
+            0
+          ]
+        },
+        "30,3,sorted,timeline,8": {
+          "cpu": [
+            8794125.0,
+            337562.5,
+            -96.147,
+            12
+          ],
+          "ns": [
+            8793818.75,
+            337293.75,
+            -96.149,
+            12
+          ],
+          "bytes": [
+            60152.0,
+            27904.0,
+            -53.611,
+            12
+          ]
+        },
+        "128,3,sorted,timeline,8": {
+          "cpu": [
+            9152562.5,
+            364375.0,
+            -96.035,
+            12
+          ],
+          "ns": [
+            9169537.5,
+            364268.75,
+            -96.038,
+            12
+          ],
+          "bytes": [
+            75464.0,
+            35800.0,
+            -52.56,
+            12
+          ]
+        },
+        "4096,3,sorted,timeline,6": {
+          "cpu": [
+            9607166.667,
+            710500.0,
+            -92.636,
+            12
+          ],
+          "ns": [
+            9612033.333,
+            710391.667,
+            -92.637,
+            12
+          ],
+          "bytes": [
+            138952.0,
+            99288.0,
+            -28.545,
+            12
+          ]
+        },
+        "4096,128,sorted,timeline,4": {
+          "cpu": [
+            10686250.0,
+            1640875.0,
+            -84.607,
+            12
+          ],
+          "ns": [
+            10688187.5,
+            1647925.0,
+            -84.559,
+            12
+          ],
+          "bytes": [
+            1178456.0,
+            788472.0,
+            -33.093,
+            12
+          ]
+        },
+        "4096,128,sorted,cost,4": {
+          "cpu": [
+            176750.0,
+            178000.0,
+            0.706,
+            4
+          ],
+          "ns": [
+            176450.0,
+            177700.0,
+            0.864,
+            4
+          ],
+          "bytes": [
+            22656.0,
+            22656.0,
+            0.0,
+            0
+          ]
+        },
+        "3,1,sorted,cost,4000": {
+          "cpu": [
+            762.875,
+            747.75,
+            -0.861,
+            6
+          ],
+          "ns": [
+            763.188,
+            747.55,
+            -0.857,
+            6
+          ],
+          "bytes": [
+            696.0,
+            696.0,
+            0.0,
+            0
+          ]
+        }
+      },
+      "onlyModel": {
+        "512,3,sorted,cost,40": {
+          "cpu": [
+            117937.5,
+            117537.5,
+            -0.182,
+            6
+          ],
+          "ns": [
+            117915.0,
+            117508.75,
+            -0.455,
+            7
+          ],
+          "bytes": [
+            15328.0,
+            15336.0,
+            0.052,
+            0
+          ]
+        },
+        "30,3,sorted,timeline,8": {
+          "cpu": [
+            2015125.0,
+            170437.5,
+            -91.551,
+            12
+          ],
+          "ns": [
+            2023843.75,
+            170106.25,
+            -91.614,
+            12
+          ],
+          "bytes": [
+            63592.0,
+            31352.0,
+            -50.698,
+            12
+          ]
+        },
+        "128,3,sorted,timeline,8": {
+          "cpu": [
+            4107375.0,
+            224187.5,
+            -94.554,
+            12
+          ],
+          "ns": [
+            4126000.0,
+            223700.0,
+            -94.583,
+            12
+          ],
+          "bytes": [
+            139472.0,
+            58776.0,
+            -57.858,
+            12
+          ]
+        },
+        "4096,3,sorted,timeline,6": {
+          "cpu": [
+            5163750.0,
+            1040166.667,
+            -79.65,
+            12
+          ],
+          "ns": [
+            5184525.0,
+            1049508.333,
+            -79.667,
+            12
+          ],
+          "bytes": [
+            391776.0,
+            311080.0,
+            -20.597,
+            12
+          ]
+        },
+        "4096,128,sorted,timeline,4": {
+          "cpu": [
+            6901000.0,
+            2547875.0,
+            -63.222,
+            12
+          ],
+          "ns": [
+            6914000.0,
+            2547262.5,
+            -63.219,
+            12
+          ],
+          "bytes": [
+            2032640.0,
+            1239224.0,
+            -39.034,
+            12
+          ]
+        },
+        "4096,128,sorted,cost,4": {
+          "cpu": [
+            583750.0,
+            578000.0,
+            0.154,
+            6
+          ],
+          "ns": [
+            583162.5,
+            577325.0,
+            0.026,
+            6
+          ],
+          "bytes": [
+            122168.0,
+            122176.0,
+            0.007,
+            0
+          ]
+        },
+        "3,1,sorted,cost,4000": {
+          "cpu": [
+            65672.625,
+            65691.5,
+            0.463,
+            4
+          ],
+          "ns": [
+            65887.575,
+            65889.8,
+            0.632,
+            4
+          ],
+          "bytes": [
+            2200.0,
+            2208.0,
+            0.364,
+            0
+          ]
+        }
+      },
+      "absent": {
+        "512,3,sorted,cost,40": {
+          "cpu": [
+            582675.0,
+            315062.5,
+            -45.975,
+            12
+          ],
+          "ns": [
+            583805.0,
+            315022.5,
+            -46.017,
+            12
+          ],
+          "bytes": [
+            30888.0,
+            24776.0,
+            -19.788,
+            12
+          ]
+        },
+        "30,3,sorted,timeline,8": {
+          "cpu": [
+            30937.5,
+            31062.5,
+            2.263,
+            5
+          ],
+          "ns": [
+            30781.25,
+            30862.5,
+            2.055,
+            5
+          ],
+          "bytes": [
+            28600.0,
+            28600.0,
+            0.0,
+            0
+          ]
+        },
+        "128,3,sorted,timeline,8": {
+          "cpu": [
+            468375.0,
+            214187.5,
+            -54.73,
+            12
+          ],
+          "ns": [
+            468112.5,
+            213831.25,
+            -54.753,
+            12
+          ],
+          "bytes": [
+            66968.0,
+            60808.0,
+            -9.198,
+            12
+          ]
+        },
+        "4096,3,sorted,timeline,6": {
+          "cpu": [
+            13216833.333,
+            1187500.0,
+            -91.005,
+            12
+          ],
+          "ns": [
+            13259033.333,
+            1203216.667,
+            -91.043,
+            12
+          ],
+          "bytes": [
+            682320.0,
+            396848.0,
+            -41.838,
+            12
+          ]
+        },
+        "4096,128,sorted,timeline,4": {
+          "cpu": [
+            19007750.0,
+            2577625.0,
+            -86.854,
+            12
+          ],
+          "ns": [
+            19154950.0,
+            2576687.5,
+            -87.146,
+            12
+          ],
+          "bytes": [
+            1631576.0,
+            1237464.0,
+            -24.155,
+            12
+          ]
+        },
+        "4096,128,sorted,cost,4": {
+          "cpu": [
+            16879625.0,
+            701375.0,
+            -95.833,
+            12
+          ],
+          "ns": [
+            16897200.0,
+            700712.5,
+            -95.841,
+            12
+          ],
+          "bytes": [
+            527984.0,
+            133872.0,
+            -74.645,
+            12
+          ]
+        },
+        "3,1,sorted,cost,4000": {
+          "cpu": [
+            832.125,
+            838.875,
+            2.575,
+            5
+          ],
+          "ns": [
+            835.112,
+            838.575,
+            2.359,
+            5
+          ],
+          "bytes": [
+            832.0,
+            832.0,
+            0.0,
+            0
+          ]
+        }
+      }
+    },
+    "sameDirectoryCheckBytes": {
+      "prior": {
+        "512,3,sorted,cost,24": 15328,
+        "4096,128,sorted,cost,8": 122168,
+        "3,1,sorted,cost,24": 2200
+      },
+      "candidate": {
+        "512,3,sorted,cost,24": 15336,
+        "4096,128,sorted,cost,8": 122176,
+        "3,1,sorted,cost,24": 2208
+      },
+      "balanced": {
+        "512,3,sorted,cost,24": 15328,
+        "4096,128,sorted,cost,8": 122168,
+        "3,1,sorted,cost,24": 2200
+      },
+      "identical-path-trial": {
+        "512,3,sorted,cost,24": 15352,
+        "4096,128,sorted,cost,8": 122192,
+        "3,1,sorted,cost,24": 2224
+      }
+    },
+    "note": "The only-model exception path initially used eight more bytes in three standalone cases. Both builds used the same bytes when run at each matching path. No loaded library replacement was tested."
+  },
+  "excludedModels": {
+    "head": "2f3fd21c66ae38c30fce2f91ea99d05127510fce",
+    "public": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+    "testsPerHost": 81,
+    "nameCoverage": {
+      "public": {
+        "sha": "34635962bf5568d2653ec9ca341c8026b74a1960abfd85e86a0f937c849e12dd",
+        "count": 1560,
+        "errors": 0,
+        "maxExcluded": 16600
+      },
+      "earlier": {
+        "sha": "34635962bf5568d2653ec9ca341c8026b74a1960abfd85e86a0f937c849e12dd",
+        "count": 1560,
+        "errors": 0,
+        "maxExcluded": 16600
+      },
+      "candidate": {
+        "sha": "34635962bf5568d2653ec9ca341c8026b74a1960abfd85e86a0f937c849e12dd",
+        "count": 1560,
+        "errors": 0,
+        "maxExcluded": 16600
+      },
+      "managed": {
+        "sha": "34635962bf5568d2653ec9ca341c8026b74a1960abfd85e86a0f937c849e12dd",
+        "count": 1560,
+        "errors": 0,
+        "maxExcluded": 16600
+      }
+    },
+    "recovery": "Mac restart removed temporary outputs. Verified four rebuilt sets against original input and binary hashes. Seven cross builds use saved records and the last ARM64 build was completed after restart.",
+    "compared": {
+      "total": 1774,
+      "sources": 805263,
+      "exceptions": 428,
+      "buckets": 22759,
+      "selections": 91036,
+      "costBits": 17676,
+      "prior": [],
+      "dbErrors": [],
+      "differences": []
+    },
+    "mixed": {
+      "withoutTimeline": {
+        "total": 1662,
+        "unique": 1661
+      },
+      "onlyModel": {
+        "total": 1662,
+        "unique": 1661
+      },
+      "absent": {
+        "total": 1661,
+        "unique": 1661
+      },
+      "invalid": {
+        "total": 1661,
+        "unique": 1661
+      }
+    },
+    "cross": {
+      "candidate-native-win-x64": {
+        "CodeRim.Core.dll": {
+          "sha": "6bf1f229a923babf01c13a771aa69c2e537db38e31af54c8e099386dc8c912b7",
+          "size": 1461248,
+          "prev": 1461248
+        },
+        "CodeRim.UsageCore.dll": {
+          "sha": "7f44fd78a5a377ef80a06a28d2d04ef0750f1b3a0e15b9df90bebb24cb921c75",
+          "size": 94720,
+          "prev": 94720
+        }
+      },
+      "candidate-bridge-win-x64": {
+        "CodeRim.Core.dll": {
+          "sha": "573ee85e3b307b669e9fbf177023ee58a7d56acbd00cf49c503eb612524ea43f",
+          "size": 1504256,
+          "prev": 1504256
+        },
+        "CodeRim.UsageCore.dll": {
+          "sha": "7ad5db6844b39d47b228fae0daf9822cf5d0a1aadc15aa2cb9c52dcfd7693742",
+          "size": 239104,
+          "prev": 239104
+        }
+      },
+      "candidate-native-win-arm64": {
+        "CodeRim.Core.dll": {
+          "sha": "5097e4d2d6a2343ad015996cd9e8827d6cd09b7581d901625803f454bc37531a",
+          "size": 1461248,
+          "prev": 1461248
+        },
+        "CodeRim.UsageCore.dll": {
+          "sha": "37f9cb2ccd6057517b2e271abacb0c8fe88a0d294b54e9b012f1901c8aeb1add",
+          "size": 94720,
+          "prev": 94720
+        }
+      },
+      "candidate-bridge-win-arm64": {
+        "CodeRim.Core.dll": {
+          "sha": "1423cbf084ee477917fe2de1d9eae5ee6e5ea34dc5d5327543280d5f484247bd",
+          "size": 1504256,
+          "prev": 1504256
+        },
+        "CodeRim.UsageCore.dll": {
+          "sha": "d34225f8af26b0e8ba255e1d91a8a211758fde02eee2f60b60aba5089b8b2758",
+          "size": 239104,
+          "prev": 239104
+        }
+      }
+    },
+    "notificationsPerCalculation": {
+      "full": {
+        "prior": [
+          0,
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0,
+          0
+        ]
+      },
+      "noTimeline": {
+        "prior": [
+          1,
+          1,
+          1
+        ],
+        "candidate": [
+          1,
+          1,
+          1
+        ]
+      },
+      "onlyModel": {
+        "prior": [
+          2,
+          2,
+          2
+        ],
+        "candidate": [
+          2,
+          2,
+          2
+        ]
+      },
+      "absent": {
+        "prior": [
+          4,
+          4,
+          4,
+          0,
+          0,
+          0
+        ],
+        "candidate": [
+          4,
+          4,
+          4,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "timed": {
+      "full": {
+        "512,3,sorted,cost,2400": {
+          "cpu": [
+            18177.708,
+            17899.583,
+            -1.502,
+            9
+          ],
+          "ns": [
+            18176.521,
+            17898.75,
+            -1.315,
+            9
+          ],
+          "bytes": [
+            896.0,
+            592.0,
+            -33.929,
+            12
+          ]
+        },
+        "30,3,sorted,timeline,2000": {
+          "cpu": [
+            18310.25,
+            13686.75,
+            -25.172,
+            12
+          ],
+          "ns": [
+            18313.675,
+            13702.425,
+            -25.173,
+            12
+          ],
+          "bytes": [
+            17912.0,
+            12720.0,
+            -28.986,
+            12
+          ]
+        },
+        "128,3,sorted,timeline,1600": {
+          "cpu": [
+            49276.875,
+            42237.812,
+            -14.538,
+            12
+          ],
+          "ns": [
+            49331.25,
+            42304.219,
+            -14.502,
+            12
+          ],
+          "bytes": [
+            32680.0,
+            23256.0,
+            -28.837,
+            12
+          ]
+        },
+        "4096,3,sorted,timeline,150": {
+          "cpu": [
+            370940.0,
+            363526.667,
+            -1.874,
+            10
+          ],
+          "ns": [
+            372060.0,
+            364021.333,
+            -1.973,
+            11
+          ],
+          "bytes": [
+            64424.0,
+            55000.0,
+            -14.628,
+            12
+          ]
+        },
+        "4096,128,sorted,timeline,100": {
+          "cpu": [
+            1165990.0,
+            967810.0,
+            -16.719,
+            12
+          ],
+          "ns": [
+            1167881.5,
+            968378.0,
+            -16.741,
+            12
+          ],
+          "bytes": [
+            741528.0,
+            528008.0,
+            -28.795,
+            12
+          ]
+        },
+        "4096,128,sorted,cost,120": {
+          "cpu": [
+            179991.667,
+            173658.333,
+            -3.009,
+            11
+          ],
+          "ns": [
+            180537.083,
+            174327.083,
+            -2.938,
+            11
+          ],
+          "bytes": [
+            22656.0,
+            15768.0,
+            -30.403,
+            12
+          ]
+        },
+        "3,1,sorted,cost,30000": {
+          "cpu": [
+            752.333,
+            610.983,
+            -18.838,
+            12
+          ],
+          "ns": [
+            753.803,
+            613.26,
+            -18.743,
+            12
+          ],
+          "bytes": [
+            696.0,
+            520.0,
+            -25.287,
+            12
+          ]
+        }
+      },
+      "noTimeline": {
+        "512,3,sorted,cost,40": {
+          "cpu": [
+            18012.5,
+            17725.0,
+            -0.638,
+            7
+          ],
+          "ns": [
+            17963.75,
+            17692.5,
+            -0.739,
+            7
+          ],
+          "bytes": [
+            896.0,
+            592.0,
+            -33.929,
+            12
+          ]
+        },
+        "30,3,sorted,timeline,8": {
+          "cpu": [
+            346000.0,
+            340187.5,
+            -1.288,
+            10
+          ],
+          "ns": [
+            346006.25,
+            340525.0,
+            -1.291,
+            10
+          ],
+          "bytes": [
+            27896.0,
+            22704.0,
+            -18.612,
+            12
+          ]
+        },
+        "128,3,sorted,timeline,8": {
+          "cpu": [
+            365812.5,
+            358312.5,
+            -2.693,
+            11
+          ],
+          "ns": [
+            365662.5,
+            358318.75,
+            -2.688,
+            11
+          ],
+          "bytes": [
+            35792.0,
+            26368.0,
+            -26.33,
+            12
+          ]
+        },
+        "4096,3,sorted,timeline,6": {
+          "cpu": [
+            717833.333,
+            712583.333,
+            -1.399,
+            9
+          ],
+          "ns": [
+            717775.0,
+            713866.667,
+            -1.164,
+            9
+          ],
+          "bytes": [
+            99280.0,
+            89856.0,
+            -9.492,
+            12
+          ]
+        },
+        "4096,128,sorted,timeline,4": {
+          "cpu": [
+            1675250.0,
+            1395000.0,
+            -12.985,
+            11
+          ],
+          "ns": [
+            1678862.5,
+            1397912.5,
+            -13.048,
+            11
+          ],
+          "bytes": [
+            788464.0,
+            574944.0,
+            -27.081,
+            12
+          ]
+        },
+        "4096,128,sorted,cost,4": {
+          "cpu": [
+            179875.0,
+            175000.0,
+            -4.053,
+            12
+          ],
+          "ns": [
+            179525.0,
+            174725.0,
+            -4.043,
+            12
+          ],
+          "bytes": [
+            22656.0,
+            15768.0,
+            -30.403,
+            12
+          ]
+        },
+        "3,1,sorted,cost,4000": {
+          "cpu": [
+            798.125,
+            647.25,
+            -17.594,
+            10
+          ],
+          "ns": [
+            799.15,
+            647.45,
+            -17.842,
+            10
+          ],
+          "bytes": [
+            696.0,
+            520.0,
+            -25.287,
+            12
+          ]
+        }
+      },
+      "onlyModel": {
+        "512,3,sorted,cost,40": {
+          "cpu": [
+            117562.5,
+            116362.5,
+            0.345,
+            6
+          ],
+          "ns": [
+            117518.75,
+            116325.0,
+            0.346,
+            6
+          ],
+          "bytes": [
+            15328.0,
+            15024.0,
+            -1.983,
+            12
+          ]
+        },
+        "30,3,sorted,timeline,8": {
+          "cpu": [
+            165437.5,
+            166625.0,
+            -0.677,
+            7
+          ],
+          "ns": [
+            165231.25,
+            167862.5,
+            0.633,
+            6
+          ],
+          "bytes": [
+            31336.0,
+            26144.0,
+            -16.569,
+            12
+          ]
+        },
+        "128,3,sorted,timeline,8": {
+          "cpu": [
+            220875.0,
+            212500.0,
+            -3.534,
+            10
+          ],
+          "ns": [
+            220768.75,
+            212268.75,
+            -3.445,
+            10
+          ],
+          "bytes": [
+            58760.0,
+            49336.0,
+            -16.038,
+            12
+          ]
+        },
+        "4096,3,sorted,timeline,6": {
+          "cpu": [
+            1028333.333,
+            1027250.0,
+            -1.166,
+            9
+          ],
+          "ns": [
+            1027808.333,
+            1026941.667,
+            -1.086,
+            8
+          ],
+          "bytes": [
+            311064.0,
+            301640.0,
+            -3.03,
+            12
+          ]
+        },
+        "4096,128,sorted,timeline,4": {
+          "cpu": [
+            2546875.0,
+            2262250.0,
+            -8.897,
+            10
+          ],
+          "ns": [
+            2547212.5,
+            2271287.5,
+            -8.93,
+            10
+          ],
+          "bytes": [
+            1239208.0,
+            1025688.0,
+            -17.23,
+            12
+          ]
+        },
+        "4096,128,sorted,cost,4": {
+          "cpu": [
+            570750.0,
+            573875.0,
+            -1.681,
+            7
+          ],
+          "ns": [
+            570112.5,
+            574262.5,
+            -1.392,
+            7
+          ],
+          "bytes": [
+            122168.0,
+            115280.0,
+            -5.638,
+            12
+          ]
+        },
+        "3,1,sorted,cost,4000": {
+          "cpu": [
+            66374.0,
+            66597.0,
+            0.447,
+            6
+          ],
+          "ns": [
+            66673.238,
+            66912.387,
+            0.546,
+            6
+          ],
+          "bytes": [
+            2200.0,
+            2024.0,
+            -8.0,
+            12
+          ]
+        }
+      },
+      "absent": {
+        "512,3,sorted,cost,40": {
+          "cpu": [
+            309600.0,
+            304050.0,
+            -0.801,
+            10
+          ],
+          "ns": [
+            309582.5,
+            304011.25,
+            -0.767,
+            10
+          ],
+          "bytes": [
+            24680.0,
+            24376.0,
+            -1.232,
+            12
+          ]
+        },
+        "30,3,sorted,timeline,8": {
+          "cpu": [
+            34437.5,
+            24625.0,
+            -27.253,
+            12
+          ],
+          "ns": [
+            34100.0,
+            24456.25,
+            -27.115,
+            12
+          ],
+          "bytes": [
+            28600.0,
+            23408.0,
+            -18.154,
+            12
+          ]
+        },
+        "128,3,sorted,timeline,8": {
+          "cpu": [
+            212687.5,
+            197562.5,
+            -7.753,
+            12
+          ],
+          "ns": [
+            212475.0,
+            197425.0,
+            -7.742,
+            12
+          ],
+          "bytes": [
+            60760.0,
+            51336.0,
+            -15.51,
+            12
+          ]
+        },
+        "4096,3,sorted,timeline,6": {
+          "cpu": [
+            1291916.667,
+            1138166.667,
+            -7.875,
+            10
+          ],
+          "ns": [
+            1291675.0,
+            1137808.333,
+            -7.881,
+            10
+          ],
+          "bytes": [
+            396752.0,
+            387328.0,
+            -2.375,
+            12
+          ]
+        },
+        "4096,128,sorted,timeline,4": {
+          "cpu": [
+            2539375.0,
+            2107125.0,
+            -11.547,
+            12
+          ],
+          "ns": [
+            2538862.5,
+            2108275.0,
+            -11.557,
+            12
+          ],
+          "bytes": [
+            1237368.0,
+            1023848.0,
+            -17.256,
+            12
+          ]
+        },
+        "4096,128,sorted,cost,4": {
+          "cpu": [
+            709750.0,
+            665750.0,
+            -7.335,
+            10
+          ],
+          "ns": [
+            709237.5,
+            665387.5,
+            -7.316,
+            10
+          ],
+          "bytes": [
+            133776.0,
+            126888.0,
+            -5.149,
+            12
+          ]
+        },
+        "3,1,sorted,cost,4000": {
+          "cpu": [
+            974.25,
+            674.125,
+            -29.272,
+            12
+          ],
+          "ns": [
+            974.062,
+            675.263,
+            -29.282,
+            12
+          ],
+          "bytes": [
+            832.0,
+            656.0,
+            -21.154,
+            12
+          ]
+        }
+      }
+    },
+    "lowerAllocationPairs": 336
+  },
+  "snapshot": {
+    "originalJointDecision": "REJECT",
+    "reason": "The first attempt added a new frozen verification input. It also tried to read the control before releasing its DELETE handle. That fixture was discarded.",
+    "newTestSHA256": "3eda032462df312b91ff274644193d160e0f54bd2db96e6afce5816a7b782d50",
+    "separateFixtureReview": true,
+    "windowsExecution": "unverified",
+    "simulatedOnly": {
+      "prior": {
+        "ok": {
+          "mode": "ok",
+          "result": "complete",
+          "Moves": 1,
+          "Waits": 0,
+          "Fallbacks": 0,
+          "error": null,
+          "code": null,
+          "original": false,
+          "cleanup": 0,
+          "diagnostic": null
+        },
+        "transient": {
+          "mode": "transient",
+          "result": "complete",
+          "Moves": 4,
+          "Waits": 3,
+          "Fallbacks": 0,
+          "error": null,
+          "code": null,
+          "original": false,
+          "cleanup": 0,
+          "diagnostic": null
+        },
+        "absent": {
+          "mode": "absent",
+          "result": "missing",
+          "Moves": 8,
+          "Waits": 7,
+          "Fallbacks": 0,
+          "error": "IOException",
+          "code": 32,
+          "original": true,
+          "cleanup": 0,
+          "diagnostic": "deleteLease=True, stagedFileVisible=True, destinationFileVisible=False"
+        },
+        "present": {
+          "mode": "present",
+          "result": "original",
+          "Moves": 8,
+          "Waits": 7,
+          "Fallbacks": 0,
+          "error": "IOException",
+          "code": 32,
+          "original": true,
+          "cleanup": 0,
+          "diagnostic": "deleteLease=True, stagedFileVisible=True, destinationFileVisible=True"
+        },
+        "reader": {
+          "mode": "reader",
+          "result": "original",
+          "Moves": 8,
+          "Waits": 7,
+          "Fallbacks": 0,
+          "error": "IOException",
+          "code": 32,
+          "original": true,
+          "cleanup": 0,
+          "diagnostic": "deleteLease=True, stagedFileVisible=True, destinationFileVisible=True"
+        },
+        "acl": {
+          "mode": "acl",
+          "result": "missing",
+          "Moves": 8,
+          "Waits": 7,
+          "Fallbacks": 0,
+          "error": "UnauthorizedAccessException",
+          "code": 5,
+          "original": true,
+          "cleanup": 0,
+          "diagnostic": "deleteLease=True, stagedFileVisible=True, destinationFileVisible=False"
+        },
+        "lock": {
+          "mode": "lock",
+          "result": "missing",
+          "Moves": 8,
+          "Waits": 7,
+          "Fallbacks": 0,
+          "error": "IOException",
+          "code": 33,
+          "original": true,
+          "cleanup": 0,
+          "diagnostic": "deleteLease=True, stagedFileVisible=True, destinationFileVisible=False"
+        },
+        "noLease": {
+          "mode": "noLease",
+          "result": "missing",
+          "Moves": 8,
+          "Waits": 7,
+          "Fallbacks": 0,
+          "error": "IOException",
+          "code": 32,
+          "original": true,
+          "cleanup": 0,
+          "diagnostic": "deleteLease=False, stagedFileVisible=True, destinationFileVisible=False"
+        },
+        "race": {
+          "mode": "race",
+          "result": "missing",
+          "Moves": 8,
+          "Waits": 7,
+          "Fallbacks": 0,
+          "error": "IOException",
+          "code": 32,
+          "original": true,
+          "cleanup": 0,
+          "diagnostic": "deleteLease=True, stagedFileVisible=True, destinationFileVisible=False"
+        },
+        "nativeFailure": {
+          "mode": "nativeFailure",
+          "result": "missing",
+          "Moves": 8,
+          "Waits": 7,
+          "Fallbacks": 0,
+          "error": "IOException",
+          "code": 32,
+          "original": true,
+          "cleanup": 0,
+          "diagnostic": "deleteLease=True, stagedFileVisible=True, destinationFileVisible=False"
+        },
+        "encoding": {
+          "mode": "encoding",
+          "result": "missing",
+          "Moves": 8,
+          "Waits": 7,
+          "Fallbacks": 0,
+          "error": "IOException",
+          "code": 32,
+          "original": true,
+          "cleanup": 0,
+          "diagnostic": "deleteLease=True, stagedFileVisible=True, destinationFileVisible=False"
+        },
+        "lost": {
+          "mode": "lost",
+          "result": "missing",
+          "Moves": 1,
+          "Waits": 0,
+          "Fallbacks": 0,
+          "error": "FileNotFoundException",
+          "code": 2,
+          "original": true,
+          "cleanup": 0,
+          "diagnostic": null
+        },
+        "readonly": {
+          "mode": "readonly",
+          "result": "missing",
+          "Moves": 8,
+          "Waits": 7,
+          "Fallbacks": 0,
+          "error": "UnauthorizedAccessException",
+          "code": 5,
+          "original": true,
+          "cleanup": 0,
+          "diagnostic": "deleteLease=True, stagedFileVisible=True, destinationFileVisible=False"
+        },
+        "invalid": {
+          "mode": "invalid",
+          "result": "missing",
+          "Moves": 1,
+          "Waits": 0,
+          "Fallbacks": 0,
+          "error": "IOException",
+          "code": 17,
+          "original": true,
+          "cleanup": 0,
+          "diagnostic": null
+        }
+      },
+      "next": {
+        "ok": {
+          "mode": "ok",
+          "result": "complete",
+          "Moves": 1,
+          "Waits": 0,
+          "Fallbacks": 0,
+          "error": null,
+          "code": null,
+          "original": false,
+          "cleanup": 0,
+          "diagnostic": null
+        },
+        "transient": {
+          "mode": "transient",
+          "result": "complete",
+          "Moves": 4,
+          "Waits": 3,
+          "Fallbacks": 0,
+          "error": null,
+          "code": null,
+          "original": false,
+          "cleanup": 0,
+          "diagnostic": null
+        },
+        "absent": {
+          "mode": "absent",
+          "result": "complete",
+          "Moves": 8,
+          "Waits": 7,
+          "Fallbacks": 1,
+          "error": null,
+          "code": null,
+          "original": false,
+          "cleanup": 0,
+          "diagnostic": null
+        },
+        "present": {
+          "mode": "present",
+          "result": "original",
+          "Moves": 8,
+          "Waits": 7,
+          "Fallbacks": 0,
+          "error": "IOException",
+          "code": 32,
+          "original": true,
+          "cleanup": 0,
+          "diagnostic": "deleteLease=True, stagedFileVisible=True, destinationFileVisible=True"
+        },
+        "reader": {
+          "mode": "reader",
+          "result": "original",
+          "Moves": 8,
+          "Waits": 7,
+          "Fallbacks": 0,
+          "error": "IOException",
+          "code": 32,
+          "original": true,
+          "cleanup": 0,
+          "diagnostic": "deleteLease=True, stagedFileVisible=True, destinationFileVisible=True"
+        },
+        "acl": {
+          "mode": "acl",
+          "result": "missing",
+          "Moves": 8,
+          "Waits": 7,
+          "Fallbacks": 0,
+          "error": "UnauthorizedAccessException",
+          "code": 5,
+          "original": true,
+          "cleanup": 0,
+          "diagnostic": "deleteLease=True, stagedFileVisible=True, destinationFileVisible=False"
+        },
+        "lock": {
+          "mode": "lock",
+          "result": "missing",
+          "Moves": 8,
+          "Waits": 7,
+          "Fallbacks": 0,
+          "error": "IOException",
+          "code": 33,
+          "original": true,
+          "cleanup": 0,
+          "diagnostic": "deleteLease=True, stagedFileVisible=True, destinationFileVisible=False"
+        },
+        "noLease": {
+          "mode": "noLease",
+          "result": "missing",
+          "Moves": 8,
+          "Waits": 7,
+          "Fallbacks": 0,
+          "error": "IOException",
+          "code": 32,
+          "original": true,
+          "cleanup": 0,
+          "diagnostic": "deleteLease=False, stagedFileVisible=True, destinationFileVisible=False"
+        },
+        "race": {
+          "mode": "race",
+          "result": "competitor",
+          "Moves": 8,
+          "Waits": 7,
+          "Fallbacks": 1,
+          "error": "IOException",
+          "code": 32,
+          "original": true,
+          "cleanup": 0,
+          "diagnostic": "deleteLease=True, stagedFileVisible=True, destinationFileVisible=True"
+        },
+        "nativeFailure": {
+          "mode": "nativeFailure",
+          "result": "missing",
+          "Moves": 8,
+          "Waits": 7,
+          "Fallbacks": 1,
+          "error": "IOException",
+          "code": 32,
+          "original": true,
+          "cleanup": 0,
+          "diagnostic": "deleteLease=True, stagedFileVisible=True, destinationFileVisible=False"
+        },
+        "encoding": {
+          "mode": "encoding",
+          "result": "missing",
+          "Moves": 8,
+          "Waits": 7,
+          "Fallbacks": 1,
+          "error": "IOException",
+          "code": 32,
+          "original": true,
+          "cleanup": 0,
+          "diagnostic": "deleteLease=True, stagedFileVisible=True, destinationFileVisible=False"
+        },
+        "lost": {
+          "mode": "lost",
+          "result": "missing",
+          "Moves": 1,
+          "Waits": 0,
+          "Fallbacks": 0,
+          "error": "FileNotFoundException",
+          "code": 2,
+          "original": true,
+          "cleanup": 0,
+          "diagnostic": null
+        },
+        "readonly": {
+          "mode": "readonly",
+          "result": "missing",
+          "Moves": 8,
+          "Waits": 7,
+          "Fallbacks": 0,
+          "error": "UnauthorizedAccessException",
+          "code": 5,
+          "original": true,
+          "cleanup": 0,
+          "diagnostic": "deleteLease=True, stagedFileVisible=True, destinationFileVisible=False"
+        },
+        "invalid": {
+          "mode": "invalid",
+          "result": "missing",
+          "Moves": 1,
+          "Waits": 0,
+          "Fallbacks": 0,
+          "error": "IOException",
+          "code": 17,
+          "original": true,
+          "cleanup": 0,
+          "diagnostic": null
+        }
+      }
+    },
+    "integrated": {
+      "head": "2f3fd21c66ae38c30fce2f91ea99d05127510fce",
+      "hosts": [
+        "Rust linked",
+        "managed only"
+      ],
+      "testsPerHost": 162,
+      "passedPerHost": 149,
+      "skippedWindowsOnlyPerHost": 13
+    }
+  },
+  "trayBuild": {
+    "summary": {
+      "wall": {
+        "source": [
+          132.4086965409988,
+          140.47884012499708,
+          161.25304741699802
+        ],
+        "proposal": [
+          87.3404478750017,
+          91.42098345800332,
+          132.56203095800083
+        ],
+        "medians": [
+          140.47884012499708,
+          91.42098345800332
+        ],
+        "changes": [
+          -34.03722704274356,
+          -34.92188334082373,
+          -17.792542168088545
+        ],
+        "medianChange": -34.03722704274356
+      },
+      "cpu": {
+        "source": [
+          176.633416,
+          203.02874399999996,
+          224.5186049999999
+        ],
+        "proposal": [
+          179.191791,
+          179.98584,
+          285.205132
+        ],
+        "medians": [
+          203.02874399999996,
+          179.98584
+        ],
+        "changes": [
+          1.4484093994988845,
+          -11.349577181051751,
+          27.029620551936052
+        ],
+        "medianChange": 1.4484093994988845
+      }
+    },
+    "scope": "Apple Silicon .NET cross-compilation only. No WPF launch. Worker process count capped at one per compiler and dependency copy suppressed during the space-constrained build. Includes the gap after the interrupted fourth run.",
+    "driverInputs": "6f43b788",
+    "managedHashesPerSet": 12,
+    "simulations": 24,
+    "totalCPUPercent": 6.654,
+    "limits": [
+      "Offline .NET cross build on Apple Silicon. Several trials were interrupted. The long gaps before two paired samples constrain interpretation. No conclusion for hosted Windows.",
+      "Already submitted builds can finish after a failure. Exceptions are propagated in source order. Cancellation behavior is unverified."
+    ]
+  },
+  "localMeasurement": {
+    "host": "Apple Silicon macOS arm64 .NET Release, synthetic data",
+    "comparison": "Each change against the preceding integrated pricing code. First-chance exception notifications are distinct from system loads or calls.",
+    "units": "Workloads specify rows, models, order, operation and repetitions. Each metric lists prior median, candidate median, median of paired percent changes and number lower in twelve pairs. CPU and elapsed time (ns) are nanoseconds per operation. Bytes are managed allocations on the measuring thread.",
+    "unverified": [
+      "Windows execution at these later commits",
+      "full app memory, launch and energy",
+      "native WPF and Accessibility",
+      "installer and rollback at these commits",
+      "formal acceptance"
+    ]
+  }
+}
