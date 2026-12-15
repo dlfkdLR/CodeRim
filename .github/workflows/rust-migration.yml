@@ -343,18 +343,19 @@ jobs:
             ${{ runner.temp }}/mobile-rust/release
             ${{ runner.temp }}/mobile-rust/aarch64-apple-ios-sim/release
             ${{ runner.temp }}/mobile-rust/x86_64-apple-ios/release
-      - name: Prepare the iPhone Simulator and both Rust targets in parallel
+      - name: Build both Rust archives while preparing the iPhone Simulator
         id: simulator
         shell: bash
+        env:
+          IPHONEOS_DEPLOYMENT_TARGET: "17.2"
+          CARGO_TARGET_DIR: ${{ runner.temp }}/mobile-rust
         run: exec bash Scripts/rust_migration/prepare_iphone_simulator.sh aarch64-apple-ios-sim x86_64-apple-ios
-      - name: Build the Rust iPhone simulator archives
+      - name: Merge the Rust iPhone simulator archives and isolate dependency outputs
         shell: bash
         env:
           IPHONEOS_DEPLOYMENT_TARGET: "17.2"
           CARGO_TARGET_DIR: ${{ runner.temp }}/mobile-rust
         run: |
-          cargo build --manifest-path Rust/Cargo.toml --locked --release --package coderim-accounting-bridge \
-            --target aarch64-apple-ios-sim --target x86_64-apple-ios
           lipo -create "$CARGO_TARGET_DIR/aarch64-apple-ios-sim/release/libcoderim_accounting_bridge.a" \
             "$CARGO_TARGET_DIR/x86_64-apple-ios/release/libcoderim_accounting_bridge.a" \
             -output "$CARGO_TARGET_DIR/libcoderim_mobile_simulator.a"

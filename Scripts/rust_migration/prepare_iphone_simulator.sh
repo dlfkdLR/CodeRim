@@ -42,5 +42,12 @@ if [[ -n "$registry_setup" ]]; then
   wait "$registry_setup" || status=$?
 fi
 wait "$toolchain_setup" || status=$?
+# Cargo needs the SDK targets and registry, but can compile while simctl
+# finishes. Use a separate job so cancellation reaches the compiler group.
+if [[ -n "$registry_setup" && "$status" == 0 ]]; then
+  cargo build --manifest-path Rust/Cargo.toml --locked --release --package coderim-accounting-bridge \
+    "${targets[@]}" &
+  wait "$!" || status=$?
+fi
 wait "$simulator_setup" || status=$?
 exit "$status"
