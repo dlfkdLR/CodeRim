@@ -161,9 +161,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash Scripts/rust_migration/prepare_macos_comparison.sh "$RUNNER_TEMP/resources"
+      # Each build goes first three times. Keep fresh and reopened starts paired.
       - name: Measure fresh and reopened launches to the first visible notch
         working-directory: ${{ runner.temp }}/resources
-        run: python3 "$GITHUB_WORKSPACE/Scripts/rust_migration/benchmark_gui_idle.py" reference/CodeRim.app candidate/CodeRim.app launch.json --launch --pairs 5
+        run: python3 "$GITHUB_WORKSPACE/Scripts/rust_migration/benchmark_gui_idle.py" reference/CodeRim.app candidate/CodeRim.app launch.json --launch --pairs 6
       - name: Preserve completed launch measurements before idle sampling
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
