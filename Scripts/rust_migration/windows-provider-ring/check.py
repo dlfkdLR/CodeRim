@@ -1,6 +1,7 @@
 """Compare the public WPF provider ring with the Rust-backed element on a Windows desktop."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
@@ -38,9 +39,10 @@ def main():
         "drawSamples": times,
     }
 
-    def run(command, stage):
-        proof["stage"] = stage
-        process = subprocess.run(command, check=False, capture_output=True, env=env)
+    def execute(command):
+        return subprocess.run(command, check=False, capture_output=True, env=env)
+
+    def output(process, stage):
         if process.returncode:
             for label, data in [("stdout", process.stdout), ("stderr", process.stderr)]:
                 (directory / (stage + "." + label + ".log")).write_bytes(data)
@@ -50,16 +52,17 @@ def main():
             raise RuntimeError(f"{stage} exited {process.returncode}: {message}")
         return process.stdout
 
+    def run(command, stage):
+        proof["stage"] = stage
+        return output(execute(command), stage)
+
     try:
         with tempfile.TemporaryDirectory(
             prefix="coderim-wpf-provider-ring-"
         ) as temporary:
             work = Path(temporary)
-            hosts = {}
-            for side, src in [
-                ("public", args.reference_source.resolve(strict=True)),
-                ("rust", ROOT),
-            ]:
+
+            def build(side, src):
                 out = work / side
                 command = [
                     "dotnet",
@@ -80,8 +83,18 @@ def main():
                             + str(args.library.resolve(strict=True)),
                         ]
                     )
-                run(command, "build-" + side)
-                hosts[side] = next((out / "bin/Probe").rglob("Probe.dll"))
+                return execute(command)
+
+            # Keep diagnostics and rendering on the main thread in public-first order.
+            sources = {"public": args.reference_source.resolve(strict=True), "rust": ROOT}
+            hosts = {}
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                jobs = {side: pool.submit(build, side, src) for side, src in sources.items()}
+                for side, job in jobs.items():
+                    proof["stage"] = stage = "build-" + side
+                    output(job.result(), stage)
+                    hosts[side] = next((work / side / "bin/Probe").rglob("Probe.dll"))
+
             for sample in range(5):
                 for side in list(hosts) if sample % 2 == 0 else list(reversed(hosts)):
                     command = ["dotnet", hosts[side]]
