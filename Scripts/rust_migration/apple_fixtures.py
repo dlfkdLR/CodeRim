@@ -110,7 +110,7 @@ def run_fixtures(suites, compare, parallel_suites, *, workers=2):
         raise failures[0]
 
 
-def compare_usage(work, archive, parallel=False):
+def compare_usage(work, archive, widget_archive, parallel=False):
     compare_usage_fixtures(work, archive, parallel)
     suites = (
         "pricing-contract", "cost-display", "claude-parser-contract", "analytics-chart-contract",
@@ -122,9 +122,13 @@ def compare_usage(work, archive, parallel=False):
         "desktop-mobile-order", "companion-export",
     )
 
+    widgets = ("widget-contract", "widget-history")
+    published = published_widget_source(work)
+
     def compare(suite):
-        subprocess.run(["python3", Path(__file__).parent / suite / "check.py",
-                        "--archive", archive], check=True)
+        options = (["--archive", widget_archive, "--reference-source", published]
+                   if suite in widgets else ["--archive", archive])
+        subprocess.run(["python3", Path(__file__).parent / suite / "check.py", *options], check=True)
 
     independent = ()
     if parallel:
@@ -135,7 +139,9 @@ def compare_usage(work, archive, parallel=False):
         # probes and concurrent companion file publishers outside this pool.
         independent = (
             "glyph-render", "notch-card-contract", "notch-viewport", "pricing-contract", "cost-display",
-            "claude-parser-contract", "line-breaks-contract",
+            # Both widget drivers read the same immutable reference sources.
+            # Their generated data, binaries and output directories are private.
+            "widget-history", "widget-contract", "claude-parser-contract", "line-breaks-contract",
             # Start the longer transcript and ordering checks before the short
             # responses so workers have work near the end of the queue.
             "quota-window", "transcript-contract", "threshold-contract", "analytics-calendar", "log-timestamp",
@@ -145,11 +151,12 @@ def compare_usage(work, archive, parallel=False):
             "opencode-activity-contract", "app-server-response", "ollama-local",
         )
     # Limit concurrent drivers, not the number of child processes or threads.
-    # Leave the storage and widget groups at two drivers.
+    # The independent storage group still uses two drivers.
     workers = 3 if (os.cpu_count() or 1) >= 3 else 2
-    run_fixtures(suites, compare, independent, workers=workers)
+    run_fixtures(suites + widgets, compare, independent, workers=workers)
 
-def compare_widgets(work, archive, parallel):
+
+def published_widget_source(work):
     release = "14c332b30fd35cd266b40a4f9384b4b065b63707"
     source = work / "published-widget"
     shared = Path("Sources/CodeRimShared")
@@ -157,13 +164,7 @@ def compare_widgets(work, archive, parallel):
     for name in ("CompanionSnapshot.swift", "CompanionSnapshotFile.swift"):
         path = shared / name
         (source / path).write_bytes(subprocess.check_output(["git", "show", f"{release}:{path}"], cwd=ROOT))
-
-    def compare(suite):
-        subprocess.run(["python3", Path(__file__).parent / suite / "check.py", "--archive", archive,
-                        "--reference-source", source], check=True)
-
-    suites = ("widget-contract", "widget-history")
-    run_fixtures(suites, compare, suites if parallel else ())
+    return source
 
 
 def compare_storage(work, archive, parallel=False):

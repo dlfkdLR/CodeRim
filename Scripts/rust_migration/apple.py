@@ -166,8 +166,8 @@ def compare_hosts(work, suite="all", parallel_usage=False, parallel_storage=Fals
 
     archive = build_library()
     if suite in ("all", "usage"):
-        apple_fixtures.compare_usage(work, archive, parallel_usage)
-        apple_fixtures.compare_widgets(work, build_library(package="coderim-widget"), parallel_usage)
+        widget_archive = build_library(package="coderim-widget")
+        apple_fixtures.compare_usage(work, archive, widget_archive, parallel_usage)
     if suite in ("all", "storage"):
         apple_fixtures.compare_storage(work, archive, parallel_storage)
 
