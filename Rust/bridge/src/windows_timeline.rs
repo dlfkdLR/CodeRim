@@ -28,32 +28,48 @@ fn project(
             width * (date.abs_diff(start) as f64 / duration)
         }
     };
-    let Some(&first) = dates.first() else { return };
+    let Some((&first, remaining)) = dates.split_first() else {
+        return;
+    };
+    let Some((last, targets)) = output.split_last_mut() else {
+        return;
+    };
     let mut current = x(first);
-    let mut previous = current;
-    for (i, target) in output.iter_mut().enumerate() {
-        let next = dates.get(i + 1).copied().map(x);
-        let (left, span) = if axis {
-            (
-                current + 4.0,
-                next.map_or(width - current - 4.0, |x| x - current - 8.0),
-            )
-        } else {
-            let left = if i == 0 {
-                0.0
-            } else {
-                (previous + current) / 2.0
+    let pairs = targets.iter_mut().zip(remaining);
+    if axis {
+        for (target, &date) in pairs {
+            let next = x(date);
+            *target = Position {
+                x: current,
+                left: current + 4.0,
+                width: (next - current - 8.0).max(0.0),
             };
-            let right = next.map_or(width, |x| (current + x) / 2.0);
-            (left, right - left)
+            current = next;
+        }
+        *last = Position {
+            x: current,
+            left: current + 4.0,
+            width: (width - current - 4.0).max(0.0),
         };
-        *target = Position {
+    } else {
+        // Adjacent bars share a boundary even when their dates are not consecutive.
+        let mut left = 0.0;
+        for (target, &date) in pairs {
+            let next = x(date);
+            let right = (current + next) / 2.0;
+            *target = Position {
+                x: current,
+                left,
+                width: (right - left).max(0.0),
+            };
+            left = right;
+            current = next;
+        }
+        *last = Position {
             x: current,
             left,
-            width: span.max(0.0),
+            width: (width - left).max(0.0),
         };
-        previous = current;
-        current = next.unwrap_or(current);
     }
 }
 
