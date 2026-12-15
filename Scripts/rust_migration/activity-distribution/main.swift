@@ -93,6 +93,41 @@ private func validate(_ directory: URL) async throws -> [Capture] {
             for chart in [value.messages, value.tools, value.skills] { result.append(Capture(chart)) }
         }
     }
+    // Fresh file, split marker, exact and oversized lines, and a partial
+    // last record. A subsequent append must complete that record only once.
+    let boundary = directory.appendingPathComponent("boundary")
+    try FileManager.default.createDirectory(at: boundary, withIntermediateDirectories: true)
+    let file = boundary.appendingPathComponent("fixture.jsonl")
+    let session = #"{"type":"session_meta","id":"edge"}"#
+    let turn = #"{"timestamp":"2026-10-29T01:03:00Z","type":"turn_context","model":"edge-model"}"#
+    let call = #"{"type":"custom_tool_call","name":"edge","timestamp":"2026-10-29T01:05:30Z"}"#
+    let exact = call.padding(toLength: 1_048_576, withPad: " ", startingAt: 0)
+    let split = String(repeating: " ", count: 65_532) + session
+    let lines = [split, turn, exact, exact + " ", call].joined(separator: "\n")
+    let edge = UsageActivityScanner(roots: .init(claudeProjects: claude, codexSessions: [boundary]), calendar: calendar)
+    for (suffix, expected) in [("", 1), ("\n", 2)] {
+        try (lines + suffix).write(to: file, atomically: true, encoding: .utf8)
+        let value = await edge.snapshot(provider: .codex, range: .sevenDays, now: fixed, calendar: calendar)
+        precondition(value.tools.total == expected && value.traits.count == 1)
+        precondition(value.traits[UsageActivityScanner.identifier("edge")]?.models == ["edge-model": 1])
+        result.append(Capture(value.tools))
+    }
+    #if CODERIM_RUST_ACCOUNTING
+    // Exercise the file entry point itself. Declined input must not mutate
+    // either copy and accepting a regular file must leave its offset alone.
+    let handle = try FileHandle(forReadingFrom: file)
+    defer { try? handle.close() }
+    let end = try handle.seekToEnd()
+    let empty = CodexActivityParser(days: ActivityDayResolver(calendar: calendar))
+    var branch = empty
+    precondition(!branch.consume(file: handle.fileDescriptor, through: end, lineLimit: 1_048_577))
+    precondition(branch.finish() == FileActivity() && branch.rawSessionID == nil)
+    precondition(branch.consume(file: handle.fileDescriptor, through: end, lineLimit: 1_048_576))
+    let offset = try handle.offset()
+    precondition(offset == end && branch.rawSessionID == "edge")
+    precondition(branch.finish().days.values.first?.tools == ["edge": 2])
+    precondition(empty.finish() == FileActivity() && empty.rawSessionID == nil)
+    #endif
     return result
 }
 @inline(never) private func sum(_ value: ActivityChart) -> Int {

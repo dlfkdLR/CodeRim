@@ -26,22 +26,12 @@ pub unsafe extern "C" fn cr_transcript_match_file(
     let (Some(cancelled), Some(visit)) = (cancelled, visit) else {
         return -1;
     };
-    if fd < 0
-        || end > 256 * 1024 * 1024
-        || line_limit > 1024 * 1024
-        || count == 0
+    if count == 0
         || count > 64
         || bytes == 0
         || bytes > 16_384
         || lengths.is_null()
         || packed.is_null()
-    {
-        return -1;
-    }
-    let mut stat = MaybeUninit::<libc::stat>::uninit();
-    // SAFETY: fstat initializes stat on success and does not consume the descriptor.
-    if unsafe { libc::fstat(fd, stat.as_mut_ptr()) } != 0
-        || unsafe { stat.assume_init() }.st_mode & libc::S_IFMT != libc::S_IFREG
     {
         return -1;
     }
@@ -58,12 +48,34 @@ pub unsafe extern "C" fn cr_transcript_match_file(
     if !packed.is_empty() {
         return -1;
     }
-    let mut state = LineState::default();
-    read_lines(fd, end, line_limit, &mut state, cancelled, |line| {
+    read_regular_file(fd, end, line_limit, cancelled, |line| {
         if matchers.iter().any(|needle| needle.find(line).is_some()) {
             visit(context, line.as_ptr(), line.len());
         }
     })
+}
+
+/// A negative result always precedes the first record. The caller may then
+/// switch readers without replaying any records already reduced.
+pub(crate) fn read_regular_file(
+    fd: i32,
+    end: u64,
+    line_limit: usize,
+    cancelled: Cancelled,
+    consume: impl FnMut(&[u8]),
+) -> i32 {
+    if fd < 0 || end > 256 * 1024 * 1024 || line_limit > 1024 * 1024 {
+        return -1;
+    }
+    let mut stat = MaybeUninit::<libc::stat>::uninit();
+    // SAFETY: fstat initializes stat on success and does not consume the descriptor.
+    if unsafe { libc::fstat(fd, stat.as_mut_ptr()) } != 0
+        || unsafe { stat.assume_init() }.st_mode & libc::S_IFMT != libc::S_IFREG
+    {
+        return -1;
+    }
+    let mut state = LineState::default();
+    read_lines(fd, end, line_limit, &mut state, cancelled, consume)
 }
 
 #[derive(Default)]
@@ -221,6 +233,24 @@ mod tests {
                 Some(record),
             )
         };
+        let fd = file.as_raw_fd();
+        let unexpected = |_: &[u8]| panic!("invalid or cancelled file emitted a record");
+        assert_eq!(read_regular_file(-1, before, 8, running, unexpected), -1);
+        assert_eq!(
+            read_regular_file(fd, 256 * 1024 * 1024 + 1, 8, running, unexpected),
+            -1
+        );
+        assert_eq!(
+            read_regular_file(fd, before, 1024 * 1024 + 1, running, unexpected),
+            -1
+        );
+        assert_eq!(read_regular_file(fd, before, 8, cancelled, unexpected), 1);
+        let mut bounded = Vec::new();
+        assert_eq!(
+            read_regular_file(fd, before, 6, running, |line| bounded.push(line.to_vec())),
+            0
+        );
+        assert_eq!(bounded, [b"hit1".to_vec(), b"unused".to_vec()]);
         assert_eq!(scan(0, before, running), -1);
         assert_eq!(scan(4, before, running), -1);
         assert_eq!(scan(3, before, cancelled), 1);

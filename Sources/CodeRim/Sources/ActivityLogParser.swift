@@ -456,6 +456,15 @@ struct CodexActivityParser {
 
     func finish() -> FileActivity { activity }
     #endif
+
+    mutating func consume(file: Int32, through end: UInt64, lineLimit: Int) -> Bool {
+        #if CODERIM_RUST_ACCOUNTING
+        if !isKnownUniquelyReferenced(&reduction) { reduction = CodexFileReduction(copying: reduction) }
+        return reduction.consume(file: file, through: end, lineLimit: lineLimit)
+        #else
+        return false
+        #endif
+    }
 }
 
 #if CODERIM_RUST_ACCOUNTING
@@ -503,30 +512,46 @@ private final class CodexFileReduction {
         return id
     }
 
+    private static let day: CRActivityDay = { context, data, count in
+        let reducer = Unmanaged<CodexFileReduction>.fromOpaque(context!).takeUnretainedValue()
+        let stamp = String(decoding: UnsafeBufferPointer(start: data, count: count), as: UTF8.self)
+        return reducer.days.day(of: stamp)?.timeIntervalSinceReferenceDate ?? .nan
+    }
+
+    private static let name: CRActivityName = { context, kind, data, count, slot in
+        let reducer = Unmanaged<CodexFileReduction>.fromOpaque(context!).takeUnretainedValue()
+        let raw = String(decoding: UnsafeBufferPointer(start: data, count: count), as: UTF8.self)
+        let name: String
+        switch Int(kind) {
+        case CR_ACTIVITY_TOOL_NAME: name = ActivityNames.tool(raw)
+        case CR_ACTIVITY_EFFORT_NAME: name = ActivityNames.effort(raw)
+        case CR_ACTIVITY_SPEED_NAME: name = ActivityNames.speed(raw)
+        default: name = raw
+        }
+        return reducer.label(name, spelling: slot)
+    }
+
+    private static let test: CRActivityTextTest = { kind, data, count in
+        let raw = String(decoding: UnsafeBufferPointer(start: data, count: count), as: UTF8.self)
+        if Int(kind) == CR_ACTIVITY_BACKSLASH { return raw.contains("\\") }
+        return raw.hasPrefix("<") || raw.hasPrefix("# AGENTS")
+    }
+
     func consume(_ line: Data) {
-        let context = Unmanaged.passUnretained(self).toOpaque()
-        line.withUnsafeBytes { bytes in
-            cr_codex_activity_session_consume(handle, bytes.bindMemory(to: UInt8.self).baseAddress, bytes.count, context,
-                { context, data, count in
-                    let reducer = Unmanaged<CodexFileReduction>.fromOpaque(context!).takeUnretainedValue()
-                    let stamp = String(decoding: UnsafeBufferPointer(start: data, count: count), as: UTF8.self)
-                    return reducer.days.day(of: stamp)?.timeIntervalSinceReferenceDate ?? .nan
-                }, { context, kind, data, count, slot in
-                    let reducer = Unmanaged<CodexFileReduction>.fromOpaque(context!).takeUnretainedValue()
-                    let raw = String(decoding: UnsafeBufferPointer(start: data, count: count), as: UTF8.self)
-                    let name: String
-                    switch Int(kind) {
-                    case CR_ACTIVITY_TOOL_NAME: name = ActivityNames.tool(raw)
-                    case CR_ACTIVITY_EFFORT_NAME: name = ActivityNames.effort(raw)
-                    case CR_ACTIVITY_SPEED_NAME: name = ActivityNames.speed(raw)
-                    default: name = raw
-                    }
-                    return reducer.label(name, spelling: slot)
-                }, { kind, data, count in
-                    let raw = String(decoding: UnsafeBufferPointer(start: data, count: count), as: UTF8.self)
-                    if Int(kind) == CR_ACTIVITY_BACKSLASH { return raw.contains("\\") }
-                    return raw.hasPrefix("<") || raw.hasPrefix("# AGENTS")
-                })
+        withExtendedLifetime(self) {
+            let context = Unmanaged.passUnretained(self).toOpaque()
+            line.withUnsafeBytes { bytes in
+                cr_codex_activity_session_consume(handle, bytes.bindMemory(to: UInt8.self).baseAddress, bytes.count,
+                                                  context, Self.day, Self.name, Self.test)
+            }
+        }
+    }
+
+    func consume(file: Int32, through end: UInt64, lineLimit: Int) -> Bool {
+        withExtendedLifetime(self) {
+            let context = Unmanaged.passUnretained(self).toOpaque()
+            return cr_codex_activity_session_read(handle, file, end, lineLimit, context, { Task.isCancelled },
+                                                  Self.day, Self.name, Self.test) >= 0
         }
     }
 

@@ -9,12 +9,16 @@ enum TranscriptLines {
 
     /// Emit matching complete lines only; oversized records are skipped through their newline.
     static func forEachLine(of url: URL, containingAny needles: [String], copying: Bool = true,
+                            reduceFile: (Int32, UInt64, Int) -> Bool = { _, _, _ in false },
                             _ body: (Data) -> Void) {
         guard let handle = try? FileHandle(forReadingFrom: url) else { return }
         defer { try? handle.close() }
         guard let size = try? handle.seekToEnd() else { return }
         let end = min(size, fileLimit)
         #if CODERIM_RUST_ACCOUNTING
+        // A file reducer can decline only before consuming any records.
+        // Cancellation and late read errors preserve the partial result.
+        if reduceFile(handle.fileDescriptor, end, TranscriptLineCursor.lineBytes) { return }
         if visitMatchingLines(handle, through: end, needles: needles, body) { return }
         #endif
         let needleData = needles.map { Data($0.utf8) }

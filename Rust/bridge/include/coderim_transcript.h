@@ -168,6 +168,12 @@ typedef bool (*CRActivityTextTest)(uint8_t test, const uint8_t *raw, size_t leng
    calendar. Names supply Swift canonical equality and the spelling to display. */
 void cr_codex_activity_session_consume(CRCodexActivitySession *session, const uint8_t *bytes, size_t length,
                                       void *context, CRActivityDay day, CRActivityName name, CRActivityTextTest test);
+/* Borrow the open file and exclusive session synchronously. Required callbacks
+   cannot access the session. Same results as cr_transcript_match_file. Only a
+   negative result allows restarting with the per-line reader. */
+int32_t cr_codex_activity_session_read(CRCodexActivitySession *session, int32_t fd, uint64_t end, size_t line_limit,
+                                      void *context, CRTranscriptCancelled cancelled, CRActivityDay day,
+                                      CRActivityName name, CRActivityTextTest test);
 /* ID borrows from the immutable session until its next mutation or release. */
 CRActivityToolText cr_codex_activity_session_id(const CRCodexActivitySession *session);
 enum { CR_ACTIVITY_MESSAGES, CR_ACTIVITY_TOOLS, CR_ACTIVITY_SKILLS,

@@ -248,7 +248,8 @@ actor UsageActivityScanner {
 
     private func readCodex(_ url: URL) -> FileActivity {
         var parser = CodexActivityParser(days: days)
-        TranscriptLines.forEachLine(of: url, containingAny: CodexActivityParser.needles, copying: false) {
+        TranscriptLines.forEachLine(of: url, containingAny: CodexActivityParser.needles, copying: false,
+                                    reduceFile: { parser.consume(file: $0, through: $1, lineLimit: $2) }) {
             parser.consume($0)
         }
         var activity = parser.finish()

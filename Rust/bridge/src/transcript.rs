@@ -2,6 +2,7 @@
 use std::slice;
 #[path = "transcript_filter.rs"]
 mod filter;
+pub(super) use filter::read_regular_file;
 #[path = "claude_title_cursor.rs"]
 mod title_cursor;
 

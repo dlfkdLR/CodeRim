@@ -348,6 +348,35 @@ pub unsafe extern "C" fn cr_codex_activity_session_consume(
 }
 
 /// # Safety
+/// The host lends an exclusive session and a readable descriptor until return.
+/// Callbacks must be synchronous, must not access the session or close the
+/// descriptor, and may not retain borrowed record or label bytes.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cr_codex_activity_session_read(
+    session: &mut Session,
+    fd: i32,
+    end: u64,
+    line_limit: usize,
+    context: *mut c_void,
+    cancelled: extern "C" fn() -> bool,
+    day: Day,
+    name: Name,
+    test: Test,
+) -> i32 {
+    let host = Host {
+        context,
+        day,
+        name,
+        test,
+    };
+    // codex_record already rejects every line lacking the six activity
+    // markers. Keep its precedence rules and feed it the borrowed slice.
+    super::transcript::read_regular_file(fd, end, line_limit, cancelled, |line| {
+        session.consume(line, &host)
+    })
+}
+
+/// # Safety
 /// The session remains immutable while the caller copies the optional ID.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cr_codex_activity_session_id(session: &Session) -> Text {
