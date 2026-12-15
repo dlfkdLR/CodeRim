@@ -227,15 +227,16 @@ actor UsageActivityScanner {
         // its replacements. The projection must not keep old transcripts alive.
         projections[provider] = nil
         #endif
-        let activity = provider == .claude ? readClaude(file.url) : readCodex(file.url)
+        let (activity, complete) = provider == .claude ? readClaude(file.url) : readCodex(file.url)
         let cached = Cached(size: file.size, modified: file.modified, activity: activity)
-        cache[cacheKey] = cached
+        // Read access and cancellation can change without a size or mtime change.
+        cache[cacheKey] = complete ? cached : nil
         return cached
     }
 
-    private func readClaude(_ url: URL) -> FileActivity {
+    private func readClaude(_ url: URL) -> (activity: FileActivity, complete: Bool) {
         var parser = ClaudeActivityParser(days: days)
-        TranscriptLines.forEachLine(of: url, containingAny: ClaudeActivityParser.needles, copying: false) {
+        let complete = TranscriptLines.forEachLine(of: url, containingAny: ClaudeActivityParser.needles, copying: false) {
             parser.consume($0)
         }
         var activity = parser.finish()
@@ -243,12 +244,12 @@ actor UsageActivityScanner {
         if !url.pathComponents.contains("subagents") {
             activity.sessionID = Self.identifier("claude-session|\(url.deletingPathExtension().lastPathComponent)")
         }
-        return activity
+        return (activity, complete)
     }
 
-    private func readCodex(_ url: URL) -> FileActivity {
+    private func readCodex(_ url: URL) -> (activity: FileActivity, complete: Bool) {
         var parser = CodexActivityParser(days: days)
-        TranscriptLines.forEachLine(of: url, containingAny: CodexActivityParser.needles, copying: false,
+        let complete = TranscriptLines.forEachLine(of: url, containingAny: CodexActivityParser.needles, copying: false,
                                     reduceFile: { parser.consume(file: $0, through: $1, lineLimit: $2) }) {
             parser.consume($0)
         }
@@ -257,7 +258,7 @@ actor UsageActivityScanner {
         let stem = url.deletingPathExtension().lastPathComponent
         let raw = parser.rawSessionID ?? (stem.count >= 36 ? String(stem.suffix(36)) : nil)
         activity.sessionID = raw.map(Self.identifier)
-        return activity
+        return (activity, complete)
     }
 
     /// The analytics keeps no raw session id; it files each under the SHA-256 of it.

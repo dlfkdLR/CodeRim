@@ -457,12 +457,12 @@ struct CodexActivityParser {
     func finish() -> FileActivity { activity }
     #endif
 
-    mutating func consume(file: Int32, through end: UInt64, lineLimit: Int) -> Bool {
+    mutating func consume(file: Int32, through end: UInt64, lineLimit: Int) -> Int32 {
         #if CODERIM_RUST_ACCOUNTING
         if !isKnownUniquelyReferenced(&reduction) { reduction = CodexFileReduction(copying: reduction) }
         return reduction.consume(file: file, through: end, lineLimit: lineLimit)
         #else
-        return false
+        return -1
         #endif
     }
 }
@@ -547,11 +547,11 @@ private final class CodexFileReduction {
         }
     }
 
-    func consume(file: Int32, through end: UInt64, lineLimit: Int) -> Bool {
+    func consume(file: Int32, through end: UInt64, lineLimit: Int) -> Int32 {
         withExtendedLifetime(self) {
             let context = Unmanaged.passUnretained(self).toOpaque()
             return cr_codex_activity_session_read(handle, file, end, lineLimit, context, { Task.isCancelled },
-                                                  Self.day, Self.name, Self.test) >= 0
+                                                  Self.day, Self.name, Self.test)
         }
     }
 

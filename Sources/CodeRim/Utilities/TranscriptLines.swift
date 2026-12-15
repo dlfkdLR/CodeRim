@@ -8,37 +8,47 @@ enum TranscriptLines {
     static let fileLimit: UInt64 = 256 * 1024 * 1024
 
     /// Emit matching complete lines only; oversized records are skipped through their newline.
+    /// Return true only after a complete scan. A caller may display a partial
+    /// result, but it must retry the file before reusing that result.
+    @discardableResult
     static func forEachLine(of url: URL, containingAny needles: [String], copying: Bool = true,
-                            reduceFile: (Int32, UInt64, Int) -> Bool = { _, _, _ in false },
-                            _ body: (Data) -> Void) {
-        guard let handle = try? FileHandle(forReadingFrom: url) else { return }
+                            reduceFile: (Int32, UInt64, Int) -> Int32 = { _, _, _ in -1 },
+                            _ body: (Data) -> Void) -> Bool {
+        guard let handle = try? FileHandle(forReadingFrom: url) else { return false }
         defer { try? handle.close() }
-        guard let size = try? handle.seekToEnd() else { return }
+        guard let size = try? handle.seekToEnd() else { return false }
         let end = min(size, fileLimit)
         #if CODERIM_RUST_ACCOUNTING
-        // A file reducer can decline only before consuming any records.
-        // Cancellation and late read errors preserve the partial result.
-        if reduceFile(handle.fileDescriptor, end, TranscriptLineCursor.lineBytes) { return }
-        if visitMatchingLines(handle, through: end, needles: needles, body) { return }
+        // Only negative bridge results decline before the first callback.
+        // Never replay records after cancellation or a late read error.
+        let reduced = reduceFile(handle.fileDescriptor, end, TranscriptLineCursor.lineBytes)
+        if reduced >= 0 { return reduced == 0 }
+        let visited = visitMatchingLines(handle, through: end, needles: needles, body)
+        if visited >= 0 { return visited == 0 }
         #endif
         let needleData = needles.map { Data($0.utf8) }
         func matches(_ line: Data) -> Bool { needleData.contains { line.range(of: $0) != nil } }
         var cursor = TranscriptLineCursor()
-        try? cursor.read(handle, through: end) { line in
-            if matches(line) { body(copying ? Data(line) : line) }
+        do {
+            try cursor.read(handle, through: end) { line in
+                if matches(line) { body(copying ? Data(line) : line) }
+            }
+            return cursor.readOffset == end
+        } catch {
+            return false
         }
     }
 
     #if CODERIM_RUST_ACCOUNTING
     private static func visitMatchingLines(_ handle: FileHandle, through end: UInt64, needles: [String],
-                                           _ body: (Data) -> Void) -> Bool {
-        if end == 0 || needles.isEmpty { return true }
-        guard needles.count <= 64 else { return false }
+                                           _ body: (Data) -> Void) -> Int32 {
+        if end == 0 || needles.isEmpty { return 0 }
+        guard needles.count <= 64 else { return -1 }
         var markers = Data()
         var lengths = [Int]()
         for needle in needles {
             let length = needle.utf8.count
-            guard length > 0, length <= 16_384 - markers.count else { return false }
+            guard length > 0, length <= 16_384 - markers.count else { return -1 }
             markers.append(contentsOf: needle.utf8)
             lengths.append(length)
         }
@@ -55,7 +65,7 @@ enum TranscriptLines {
                                 guard let context, let record else { return }
                                 let visit = context.assumingMemoryBound(to: ((Data) -> Void).self).pointee
                                 visit(Data(bytes: record, count: count))
-                            }) >= 0
+                            })
                     }
                 }
             }

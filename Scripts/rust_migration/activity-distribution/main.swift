@@ -120,13 +120,24 @@ private func validate(_ directory: URL) async throws -> [Capture] {
     let end = try handle.seekToEnd()
     let empty = CodexActivityParser(days: ActivityDayResolver(calendar: calendar))
     var branch = empty
-    precondition(!branch.consume(file: handle.fileDescriptor, through: end, lineLimit: 1_048_577))
+    precondition(branch.consume(file: handle.fileDescriptor, through: end, lineLimit: 1_048_577) < 0)
     precondition(branch.finish() == FileActivity() && branch.rawSessionID == nil)
-    precondition(branch.consume(file: handle.fileDescriptor, through: end, lineLimit: 1_048_576))
+    precondition(branch.consume(file: handle.fileDescriptor, through: end, lineLimit: 1_048_576) == 0)
     let offset = try handle.offset()
     precondition(offset == end && branch.rawSessionID == "edge")
     precondition(branch.finish().days.values.first?.tools == ["edge": 2])
     precondition(empty.finish() == FileActivity() && empty.rawSessionID == nil)
+
+    // Losing read access leaves the bytes and modification time unchanged.
+    // The same scanner must recover without waiting for another write.
+    let retry = UsageActivityScanner(roots: .init(claudeProjects: claude, codexSessions: [boundary]), calendar: calendar)
+    precondition(chmod(file.path, 0o000) == 0)
+    defer { _ = chmod(file.path, 0o600) }
+    let missing = await retry.snapshot(provider: .codex, range: .sevenDays, now: fixed, calendar: calendar)
+    precondition(missing.tools.total == 0)
+    precondition(chmod(file.path, 0o600) == 0)
+    let recovered = await retry.snapshot(provider: .codex, range: .sevenDays, now: fixed, calendar: calendar)
+    precondition(recovered.tools.total == 2)
     #endif
     return result
 }
