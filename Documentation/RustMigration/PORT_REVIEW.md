@@ -756,3 +756,44 @@ For the EOF change alone, 36 pairs showed +1.68% elapsed, +0.885% CPU and +1.12%
 At `be7addfb` two widget checks share the existing bounded usage workers. The 27 private drivers produced identical output across four Apple Silicon runs. Both pairs finished sooner, by 7.63 and 0.69 seconds. Mean elapsed time fell 6.16% and child CPU rose 3.62%. The sum of peak RSS values for overlapping drivers increased in one pair. This proxy does not measure simultaneous memory use. The trials excluded library builds, initial parser and normalization checks and three serial probes. The comparison covered 36 simulated entry-point pairs and 96 scheduling pairs. The widget archive and reference files are now prerequisites for the main pool. A preparation failure fails the job and can prevent additional checks from starting. The changed driver also affects the Intel cache key.
 
 Each of the five changes received independent review. Formal decisions remain `INCONCLUSIVE` without native controller adapters. Local scanner measurements cannot establish whole-app performance, battery use or desktop parity. Hosted results for these changes belong to a later run.
+
+## Release checks after Parity 235
+
+[Evidence for Parity 235 and subsequent local changes](verification/2026-12-15/parity-235-and-regular-inputs.json) covers [the hosted revision](https://github.com/dlfkdLR/CodeRim/actions/runs/49469433284) at `be7addfb` and local changes through `b0f256bd`. The regular-file fixes and the new storage schedule came **after** the hosted run. Two of 204 Rust source entries changed, the cursor and attachment title reader.
+
+**Two of 23 required checks have complete evidence at this checkpoint.** Numbers follow the original migration checklist. The [feature inventory](BASELINE.md) describes what must be compared. Each outcome still needs evidence. The reference checks cover remote main, both backup branches and both annotated tags and their targets.
+
+| Status | Checks | Evidence required to close |
+| --- | --- | --- |
+| Verified | 1, 2 | Protected history and scoped product inventory |
+| In progress | 3 | Complete ownership review of remaining cross-platform rules and remove superseded implementations only after verification |
+| Under verification | 4–8, 11–19, 21 | Functionality, UI, approved differences, data, recovery, automation, builds, warnings, lint, security, release defects, performance and rollback on the same final candidate |
+| Blocked on environment | 9, 10, 20, 22 | Supported interactive desktops, device coverage and signed upgrade and artifact checks |
+| Not started | 23 | Independent final review of the complete candidate after all required suites run |
+
+**Five areas still lack matching UI evidence.** A skipped check carries its previous open result forward.
+
+| Area | Observed result | Next required evidence |
+| --- | --- | --- |
+| Windows ARM64 desktop | All 25 compositor comparisons matched. None of the 25 desktop comparisons was available. Both app builds and both visible and hidden tray controls failed registration. x64 supplied all 25 desktop views. | Repeat on a Windows 11 ARM64 desktop with a usable shell and foreground switching. Require the account screen, all 25 physical views and the tray actions. |
+| macOS menu | On Apple Silicon, opening either binary first changed four pixels. All six same-position pixel comparisons matched across reversed orders. Window bounds differed at positions one and two. Both Intel probes lacked a captured status popup. | Compare first-open, held and reversed captures, geometry and menu actions with working WindowServer sessions. Keep all first frames. |
+| Intel settings | Run 234 lacked four Intel 26 comparisons. Intel 15 had six differing pixels across five panes and a missing pair. Run 235 skipped Settings. | Require all original light and dark captures and accessibility trees on both Intel versions. |
+| Intel update recovery | Neither Intel 26 dialog appeared in 45 seconds. Across 28 available runs with the same recovery sources and icon, both dialogs passed together 0 times on Intel 26, 28 times on Apple Silicon and 10 times in 10 Intel 15 observations. Of 56 Intel 26 dialog attempts, 48 showed a synchronous IconServices wait in NSAlert, seven passed and one was inconclusive. | Run the unchanged time limit on Intel 26 with responsive system icon services. Require both dialogs and their actions. |
+| iPhone | Run 234 passed both functional tests on all five visits and matched 29 of 40 frame pairs. The eleven differences track the search insertion point within a 6 by 66 pixel area. Capture phase remains uncertain. Run 235 skipped these tests. | Require every original frame pair and interaction, plus physical device coverage for Live Activity, Dynamic Island and push updates. |
+
+Ordinary CI 697 passed six jobs. Windows 700 passed seven and skipped one. Parity 235 took 36m40s with 24 passes, five failures and three skips. The combined audit failed on missing Intel menu records. We verified 28 archive digests and run identities separately. Both Mac hosts passed 296 stream and 44 transaction cases, six restart scenarios, 15 renames and schema 18 rollback with watermarks 100, 125, 133 and 133. Both Windows targets completed 15 MSI checks, six upgrade phases and six MSIX checks.
+
+**Application performance.** Idle measurements used three pairs per architecture, an empty profile, AC power and the main process. Launch medians use five pairs. ZIP size fell from 33,022,789 to 27,379,311 bytes.
+
+| Host | Idle CPU | Resident bytes saved | Fresh start, ms | Reopened profile, ms |
+| --- | --- | ---: | --- | --- |
+| Apple Silicon | 2.15% → 0.45% | 1,294,336 | 592 → 461 | 520 → 507 |
+| Intel 26 | 1.48% → 0.21% | 1,433,600 | 665 → 578 | 744 → 830 |
+
+Intel reopened later in three pairs, earlier in one and with overlapping observation intervals in one. Keep this regression open. All energy counters were zero. The resource jobs started 522 and 494 seconds after packaging. They ran for 858 and 887 seconds. Independent work can proceed during that queue and measurement time. Keep matched idle windows intact.
+
+**Subsequent local changes.** The scanner, turn state, title and import paths check the opened file before use. The larger scanner replacement case stalled five times in six before and zero times after. The combined turn and import driver waited for writers in ten of 48 cases before and none after. Restoring the original input worked after 3,000 rejected opens in each Swift and Rust-backed configuration on Apple Silicon and Rosetta. Title reads already rejected direct pipes. The replacement race in the title path was reviewed without injection. Timing was mixed and cold title reads cost more CPU. Retain the changes for availability and file identity safety. Keep small string, drawing and navigation experiments without demonstrated product impact for post-release consideration.
+
+The new storage schedule keeps six sensitive checks serial. In two local pairs, 21 independent drivers took 25.30% less elapsed time and 10.71% more child CPU on average. The sum of peak RSS for overlapping drivers rose 26.19%. This proxy does not measure simultaneous memory use. The final 27-driver execution passed once. We checked 420 simulated schedules and 16 CLI routes. The Intel dependency cache key changes with the CLI, so record cache state in the next comparison.
+
+Revert the two file changes in reverse order if needed. Revert the scheduler and help together. No storage format changed. The individual reviews do not establish a final gate. The formal controller decisions remain inconclusive. Merge and release require explicit approval.

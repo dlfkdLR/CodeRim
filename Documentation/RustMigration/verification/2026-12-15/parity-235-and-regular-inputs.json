@@ -1,0 +1,3035 @@
+{
+  "reviewedRevision": "b0f256bddb56f8c7f994888926445a718d1cd66f",
+  "sourceInventory": {
+    "previousRevision": "be7addfb0afc2dd4011e41f7b74038fb2d2ca919",
+    "previousCount": 204,
+    "currentCount": 204,
+    "previousIndexSHA256": "552ab6f627203bf8cabc21149ae7fa64a2d5b3a7ff1c9eef58f05310ac839ab1",
+    "currentIndexSHA256": "ecd0921fa6698f8b2211d0a54badbec3ce71982a48bfb45dec2c0c3757a214ac",
+    "priorReview": "verification/2026-12-15/parity-234-and-codex-activity.json",
+    "changed": {
+      "Rust/bridge/src/codex_attachment_title.rs": {
+        "before": "2742bcf1bee05578a9cdb8c58e55dd89eeec7060",
+        "after": "0431d7c9b1e86d3dc285ea5b8155abc1c6305fd7"
+      },
+      "Rust/bridge/src/turn_cursor.rs": {
+        "before": "e2b42c1dc675ef2f9e71edf573eaae0c5ab8fd7b",
+        "after": "f8348e5f1509db91d1a830a8e74159a84a46c457"
+      }
+    }
+  },
+  "protectedRefs": {
+    "refs/heads/legacy/pre-rust-migration": "d99600a26d4bc3b5729a3021bc0a44b8deef951d",
+    "refs/heads/legacy/pre-rust-migration-v2.1.41": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+    "refs/heads/main": "6ae4bb7132a7d5af9088530f8f62c4edcefa0f2b",
+    "refs/tags/pre-rust-migration-v2.1.40-20261125": "30f907ad65e9ba725b4276c56c3011c814115e24",
+    "refs/tags/pre-rust-migration-v2.1.40-20261125^{}": "d99600a26d4bc3b5729a3021bc0a44b8deef951d",
+    "refs/tags/pre-rust-migration-v2.1.41-20261126": "0c7662c81f6c40cce5649f90d7557206bbd059a6",
+    "refs/tags/pre-rust-migration-v2.1.41-20261126^{}": "14c332b30fd35cd266b40a4f9384b4b065b63707"
+  },
+  "hosted": {
+    "revision": "be7addfb0afc2dd4011e41f7b74038fb2d2ca919",
+    "runs": {
+      "windows": {
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/49469433241",
+        "attempt": 1,
+        "conclusion": "success",
+        "outcomes": {
+          "success": 7,
+          "skipped": 1
+        },
+        "failed": {},
+        "id": 49469433241,
+        "number": 700,
+        "seconds": 1027,
+        "head": "be7addfb0afc2dd4011e41f7b74038fb2d2ca919"
+      },
+      "ordinary": {
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/49469433234",
+        "attempt": 1,
+        "conclusion": "success",
+        "outcomes": {
+          "success": 6
+        },
+        "failed": {},
+        "id": 49469433234,
+        "number": 697,
+        "seconds": 1393,
+        "head": "be7addfb0afc2dd4011e41f7b74038fb2d2ca919"
+      },
+      "parity": {
+        "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/49469433284",
+        "attempt": 1,
+        "conclusion": "failure",
+        "outcomes": {
+          "success": 24,
+          "failure": 5,
+          "skipped": 3
+        },
+        "failed": {
+          "macos-storage-menu (macos-26-intel, x86_64)": [
+            "Compare native status menu actions and rendering"
+          ],
+          "macos-storage-menu (macos-26, arm64)": [
+            "Compare native status menu actions and rendering"
+          ],
+          "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+            "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+          ],
+          "macos-menu-replay": [
+            "Replay the signed menu probes in opposite order on a fresh Mac"
+          ],
+          "macos-bundle-x86_64": [
+            "Observe the production update restart callback and bounded AppKit veto"
+          ]
+        },
+        "id": 49469433284,
+        "number": 235,
+        "seconds": 2200,
+        "head": "be7addfb0afc2dd4011e41f7b74038fb2d2ca919"
+      }
+    },
+    "parityArchives": {
+      "arm64-menu-reference-49469433284": {
+        "id": 16845962005,
+        "digest": "sha256:a1e6161231d798d0b58304afe404df43f13d483bac84562984562a23a3315f19"
+      },
+      "macos-migration-qa-be7addfb0afc2dd4011e41f7b74038fb2d2ca919": {
+        "id": 16846454371,
+        "digest": "sha256:a309a211d8745c0da97b11f77f9f64fc720fe1e1fbc55b8d22dc4cb9b4b6ecd5"
+      },
+      "macos-app-resource-comparison": {
+        "id": 16849380139,
+        "digest": "sha256:68781cfa1a80dff6a1952fbc7214555a53dd1eff1dfe58f88df14e4ba568ff09"
+      },
+      "macos-launch-comparison": {
+        "id": 16847782142,
+        "digest": "sha256:65138e6b210fa5bdcbc4fe4e848afd30ccc3913b381d9c5172e69262f65aa0f2"
+      },
+      "arm64-menu-opposite-order-1": {
+        "id": 16847871619,
+        "digest": "sha256:c224b03ffc2ad80818b88e26134beb0674d372b373623a924439023ae8b702f2"
+      },
+      "windows-arm64-source-frames-1": {
+        "id": 16847655163,
+        "digest": "sha256:09db2e0655cf99c0198a1dbc30154b74bccc83e5a4f59f24a33558eb451be273"
+      },
+      "macos-arm64-storage-and-menu": {
+        "id": 16845722486,
+        "digest": "sha256:be19a19e6799f6f37f937183bc3bab4c1720218ffeeec89fcd6e05380529ddcc"
+      },
+      "windows-arm64-migration-installation": {
+        "id": 16847785483,
+        "digest": "sha256:8e363626b2bb3a2c2248dffd18ec259eca248a6f9d007bb101094b64a74feeaa"
+      },
+      "macos-migration-installation-x86_64": {
+        "id": 16847239470,
+        "digest": "sha256:5973e01084450003b9b702b1d80180f49a5f7ec85b286ab72a5ceadbec00270b"
+      },
+      "macos-launch-comparison-x86_64": {
+        "id": 16847517936,
+        "digest": "sha256:b38aec564d31f5ac7ca630df099c74992ca0f781a6fedd4200ede06db404e430"
+      },
+      "macos-x86_64-storage-and-menu": {
+        "id": 16847596148,
+        "digest": "sha256:f215ba258d8552924d9987b7877895bab33191f4f34ffa3a450d392474b580be"
+      },
+      "macos-app-resource-comparison-x86_64": {
+        "id": 16849215238,
+        "digest": "sha256:d3aed2850fc88dbca8a1b1b19312b4ebf05880cfb4bff0478dcce0f1738b3876"
+      },
+      "macos-migration-installation": {
+        "id": 16846739435,
+        "digest": "sha256:5c920b86bef069ef193ff727ec8d0222fbf26dbb6feb02834abe8bd4aefc3700"
+      },
+      "windows-x64-source-frames-1": {
+        "id": 16846736764,
+        "digest": "sha256:897edb1f2a01d1f08899ebdaa4ba83d9d246472268cdb05311ff48efbf753163"
+      },
+      "windows-arm64-tray-menu": {
+        "id": 16847481782,
+        "digest": "sha256:5392d79b11abd37ffbd738856dcf542ecf971c9f542c3bf45b1a1d5ae08e4b73"
+      },
+      "windows-x64-tray-menu": {
+        "id": 16847735891,
+        "digest": "sha256:114f6c7befb2d04a7348b19f0d328e5ee86d5086c8fffb25093e73f85ec75048"
+      },
+      "windows-x64-migration-installation": {
+        "id": 16847586762,
+        "digest": "sha256:1ab8674f781a98dcbcbe206e776e588bc36744ea1f382033d9815e991fc22d6d"
+      },
+      "macos-15-intel-desktop-comparison": {
+        "id": 16848066601,
+        "digest": "sha256:520cf66ae8748ac3e8e555048f154570c5839a66a88fcf3110b3ffbb88cfd064"
+      },
+      "windows-x64-event-save": {
+        "id": 16847250835,
+        "digest": "sha256:bdbbb1fb4087dda8bee3d6880ed8a19b3481556656169b31920a62d48c83ebbb"
+      },
+      "windows-x64-settings-chart-layout": {
+        "id": 16846832945,
+        "digest": "sha256:e0c7f0bfbc7101247042ad86db86cea1c0972a05f85f3f5ed8f65dddcfd2f8f0"
+      },
+      "windows-x64-activity-timeline-layout": {
+        "id": 16846278935,
+        "digest": "sha256:9ac6d7c7228e0563bbf58994faaf4472d9cde92f86da05fe3703ec5e5a99b7d0"
+      },
+      "windows-arm64-event-save": {
+        "id": 16845583516,
+        "digest": "sha256:42685e96d96d0226cb61eb600cab9f7ffd904128b0bd372616878170c27e980e"
+      },
+      "windows-arm64-settings-chart-layout": {
+        "id": 16845954185,
+        "digest": "sha256:5f8882633fd5b9b82664f2b3b1a8cf54661c90b19ea94b46c7a86bcf10abb0be"
+      },
+      "windows-arm64-activity-timeline-layout": {
+        "id": 16845987902,
+        "digest": "sha256:bd2a23cec0f23ad6c0f265391bb50cccad749d129fc4fe4ec0abb922232e5de3"
+      },
+      "windows-arm64-model-cost": {
+        "id": 16845702662,
+        "digest": "sha256:c709121d36a544e7d2d0746a01d6cb66807b371ae56c2b8a37683ddc97af7076"
+      },
+      "windows-x64-tray-first-popup": {
+        "id": 16845763812,
+        "digest": "sha256:98922e6b576ac57c54ebc53cd94530ad13bd0c37d1f53854bd2397e13f92beb1"
+      },
+      "windows-x64-model-cost": {
+        "id": 16845983387,
+        "digest": "sha256:6c018dd84ec160878b8b5a39b2ae680a867eb8493edb5a288ba05854fc0b6466"
+      },
+      "windows-arm64-tray-first-popup": {
+        "id": 16845973460,
+        "digest": "sha256:689bb5c40050e7399abaf9628991fbc473975b8c010a7662ac8d31c84952b4bc"
+      }
+    },
+    "analysisFailures": {
+      "failed": {
+        "macos-x86_64-storage-and-menu": 1,
+        "desktop": 1
+      },
+      "notStarted": [],
+      "note": "Overall audit failed on missing Intel menu visual metadata and screenshot. The independent partial checks below do not replace it."
+    },
+    "macResourceMetrics": {
+      "arm64": {
+        "archive": {
+          "id": 16849380139,
+          "digest": "sha256:68781cfa1a80dff6a1952fbc7214555a53dd1eff1dfe58f88df14e4ba568ff09"
+        },
+        "idle": {
+          "os": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+          "power_source": "Now drawing from 'AC Power'",
+          "scope": "Main app PID. Empty profile, network and personal home blocked. No control of concurrent system load.",
+          "median": {
+            "reference": {
+              "cpu_ms": 1940.0457083300003,
+              "energy_nj": 0,
+              "disk_read_bytes": 0,
+              "disk_written_bytes": 0,
+              "interrupt_wakeups": 423,
+              "package_idle_wakeups": 302,
+              "logical_writes": 0,
+              "cpu_percent": 2.1495870222437423,
+              "resident_bytes": 89112576,
+              "footprint_bytes": 20105408,
+              "peak_footprint_bytes": 20236480
+            },
+            "candidate": {
+              "cpu_ms": 402.45420833000003,
+              "energy_nj": 0,
+              "disk_read_bytes": 0,
+              "disk_written_bytes": 0,
+              "interrupt_wakeups": 353,
+              "package_idle_wakeups": 247,
+              "logical_writes": 0,
+              "cpu_percent": 0.44619102455329207,
+              "resident_bytes": 87818240,
+              "footprint_bytes": 18761792,
+              "peak_footprint_bytes": 19007616
+            }
+          },
+          "sampleRows": 6
+        },
+        "launch": {
+          "os": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+          "power_source": "Now drawing from 'AC Power'",
+          "scope": "Process spawn to the first observed layer-25 notch. One new profile and one reopen per pair. OS file caches are uncontrolled; network and personal home are blocked.",
+          "median": {
+            "reference": {
+              "fresh_profile": 591.8304160000076,
+              "reopened_profile": 520.1401669999939
+            },
+            "candidate": {
+              "fresh_profile": 460.5610419999948,
+              "reopened_profile": 507.2227920000074
+            }
+          },
+          "sampleRows": 10,
+          "launches": 20,
+          "samplesPerAppAndPhase": 5
+        },
+        "launchPairs": {
+          "fresh_profile": {
+            "first": [
+              "reference",
+              "candidate",
+              "reference",
+              "candidate",
+              "reference"
+            ],
+            "intervals": [
+              "earlier",
+              "earlier",
+              "overlap",
+              "earlier",
+              "earlier"
+            ],
+            "deltas": {
+              "visibleMs": [
+                -687.064,
+                -152.362,
+                -5.747,
+                -58.852,
+                -262.936
+              ],
+              "cpuMs": [
+                -211.309,
+                -88.855,
+                14.196,
+                8.004,
+                39.625
+              ],
+              "userMs": [
+                -85.641,
+                -47.465,
+                17.515,
+                5.05,
+                28.239
+              ],
+              "systemMs": [
+                -125.668,
+                -41.391,
+                -3.319,
+                2.954,
+                11.386
+              ],
+              "runnableMs": [
+                -140.759,
+                -19.442,
+                95.337,
+                -87.062,
+                1.914
+              ],
+              "pageins": [
+                -990,
+                5,
+                2,
+                6,
+                8
+              ],
+              "reads": [
+                -1585152,
+                0,
+                -16384,
+                16384,
+                32768
+              ]
+            }
+          },
+          "reopened_profile": {
+            "first": [
+              "reference",
+              "candidate",
+              "reference",
+              "candidate",
+              "reference"
+            ],
+            "intervals": [
+              "overlap",
+              "overlap",
+              "later",
+              "earlier",
+              "earlier"
+            ],
+            "deltas": {
+              "visibleMs": [
+                -35.906,
+                -12.917,
+                138.475,
+                -228.105,
+                -82.602
+              ],
+              "cpuMs": [
+                -66.191,
+                -24.287,
+                20.14,
+                -87.123,
+                -20.289
+              ],
+              "userMs": [
+                -33.72,
+                -18.723,
+                16.641,
+                -69.321,
+                -15.175
+              ],
+              "systemMs": [
+                -32.47,
+                -5.564,
+                3.499,
+                -17.802,
+                -5.114
+              ],
+              "runnableMs": [
+                128.75,
+                -84.829,
+                154.238,
+                -784.706,
+                -194.975
+              ],
+              "pageins": [
+                -1,
+                9,
+                61,
+                5,
+                11
+              ],
+              "reads": [
+                -16384,
+                -16384,
+                1114112,
+                0,
+                -16384
+              ]
+            }
+          }
+        }
+      },
+      "x86_64": {
+        "archive": {
+          "id": 16849215238,
+          "digest": "sha256:d3aed2850fc88dbca8a1b1b19312b4ebf05880cfb4bff0478dcce0f1738b3876"
+        },
+        "idle": {
+          "os": "macOS-26.7.3-x86_64-i386-64bit-Mach-O",
+          "power_source": "Now drawing from 'AC Power'",
+          "scope": "Main app PID. Empty profile, network and personal home blocked. No control of concurrent system load.",
+          "median": {
+            "reference": {
+              "cpu_ms": 1333.1601440000002,
+              "energy_nj": 0,
+              "disk_read_bytes": 0,
+              "disk_written_bytes": 0,
+              "interrupt_wakeups": 412,
+              "package_idle_wakeups": 272,
+              "logical_writes": 0,
+              "cpu_percent": 1.4790314468415147,
+              "resident_bytes": 50348032,
+              "footprint_bytes": 13799424,
+              "peak_footprint_bytes": 13881344
+            },
+            "candidate": {
+              "cpu_ms": 193.54244499999993,
+              "energy_nj": 0,
+              "disk_read_bytes": 0,
+              "disk_written_bytes": 0,
+              "interrupt_wakeups": 358,
+              "package_idle_wakeups": 237,
+              "logical_writes": 0,
+              "cpu_percent": 0.2148516392298358,
+              "resident_bytes": 48914432,
+              "footprint_bytes": 12800000,
+              "peak_footprint_bytes": 12812288
+            }
+          },
+          "sampleRows": 6
+        },
+        "launch": {
+          "os": "macOS-26.7.3-x86_64-i386-64bit-Mach-O",
+          "power_source": "Now drawing from 'AC Power'",
+          "scope": "Process spawn to the first observed layer-25 notch. One new profile and one reopen per pair. OS file caches are uncontrolled; network and personal home are blocked.",
+          "median": {
+            "reference": {
+              "fresh_profile": 665.0320630000124,
+              "reopened_profile": 744.1944260000355
+            },
+            "candidate": {
+              "fresh_profile": 578.2232639999165,
+              "reopened_profile": 829.9838699999782
+            }
+          },
+          "sampleRows": 10,
+          "launches": 20,
+          "samplesPerAppAndPhase": 5
+        },
+        "launchPairs": {
+          "fresh_profile": {
+            "first": [
+              "reference",
+              "candidate",
+              "reference",
+              "candidate",
+              "reference"
+            ],
+            "intervals": [
+              "earlier",
+              "later",
+              "overlap",
+              "earlier",
+              "overlap"
+            ],
+            "deltas": {
+              "visibleMs": [
+                -429.897,
+                328.964,
+                -42.514,
+                -626.863,
+                3.705
+              ],
+              "cpuMs": [
+                113.144,
+                88.575,
+                -58.203,
+                -511.976,
+                54.897
+              ],
+              "userMs": [
+                7.452,
+                71.244,
+                -36.912,
+                -337.223,
+                43.201
+              ],
+              "systemMs": [
+                105.692,
+                17.331,
+                -21.291,
+                -174.753,
+                11.696
+              ],
+              "runnableMs": [
+                -375.915,
+                369.657,
+                -135.837,
+                -684.159,
+                -13.176
+              ],
+              "pageins": [
+                -7,
+                14,
+                11,
+                11,
+                11
+              ],
+              "reads": [
+                -155648,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "reopened_profile": {
+            "first": [
+              "reference",
+              "candidate",
+              "reference",
+              "candidate",
+              "reference"
+            ],
+            "intervals": [
+              "later",
+              "later",
+              "overlap",
+              "later",
+              "earlier"
+            ],
+            "deltas": {
+              "visibleMs": [
+                246.336,
+                162.553,
+                -45.129,
+                85.789,
+                -808.0
+              ],
+              "cpuMs": [
+                15.009,
+                92.449,
+                -27.813,
+                77.671,
+                -592.914
+              ],
+              "userMs": [
+                -27.744,
+                67.611,
+                -11.307,
+                95.626,
+                -530.638
+              ],
+              "systemMs": [
+                42.753,
+                24.839,
+                -16.506,
+                -17.955,
+                -62.276
+              ],
+              "runnableMs": [
+                315.85,
+                102.064,
+                -102.624,
+                149.028,
+                -827.058
+              ],
+              "pageins": [
+                11,
+                13,
+                14,
+                13,
+                12
+              ],
+              "reads": [
+                0,
+                0,
+                -4096,
+                0,
+                4096
+              ]
+            }
+          }
+        }
+      }
+    },
+    "macLifecycle": {
+      "arm64": {
+        "archive": {
+          "id": 16846739435,
+          "digest": "sha256:5c920b86bef069ef193ff727ec8d0222fbf26dbb6feb02834abe8bd4aefc3700"
+        },
+        "completed": [
+          "published",
+          "rust",
+          "rapid-exit",
+          "rolled-back-bundle",
+          "published-veto-through-timeout",
+          "veto-through-timeout"
+        ],
+        "recoveryErrors": [],
+        "installations": {
+          "bundleID": "dev.codexmeter.CodexMeter",
+          "version": "2.1.41",
+          "hostArch": "arm64",
+          "installations": {
+            "zip": {
+              "executableSha256": "96651b762c4673f6056fa7180974e5bf416100d6c6db2f37fd31a79d20a1c411",
+              "widgetSha256": "55417b1881e2fb1feba7a84cdab85ea687e76b692c2533173899b972b6c7d7a6",
+              "restartHelperSha256": "da47f1c2a4426cf7e2ccd969ec11c50910523dd98e8420fd53bef5bd38590177",
+              "renameHelperSha256": "da47f1c2a4426cf7e2ccd969ec11c50910523dd98e8420fd53bef5bd38590177",
+              "verifiedRustWidget": true,
+              "version": "CodeRim CLI 2.1.41 (schema 1)",
+              "bytes": 27379311,
+              "packageSha256": "ebe709469db6117c115f106547703c9bf6653ef46710a455c28311c8b3f8a64f"
+            },
+            "dmg": {
+              "executableSha256": "96651b762c4673f6056fa7180974e5bf416100d6c6db2f37fd31a79d20a1c411",
+              "widgetSha256": "55417b1881e2fb1feba7a84cdab85ea687e76b692c2533173899b972b6c7d7a6",
+              "restartHelperSha256": "da47f1c2a4426cf7e2ccd969ec11c50910523dd98e8420fd53bef5bd38590177",
+              "renameHelperSha256": "da47f1c2a4426cf7e2ccd969ec11c50910523dd98e8420fd53bef5bd38590177",
+              "verifiedRustWidget": true,
+              "version": "CodeRim CLI 2.1.41 (schema 1)",
+              "bytes": 30849609,
+              "packageSha256": "58dbdc30a592ea7f1782bf1711ace10b780a9f32d4dfd8da4932482a23f806a9"
+            }
+          }
+        },
+        "recoveryOrder": [
+          "candidate",
+          "published"
+        ],
+        "alerts": [
+          "candidate",
+          "published"
+        ],
+        "rollback": {
+          "stable": 100,
+          "upgrade": 125,
+          "rollback": 133,
+          "restoredAndReplayed": 133
+        },
+        "schema": 18,
+        "renameCount": 15,
+        "renameMedianMs": {
+          "public": 293.97029199998315,
+          "rust": 124.87166700003627
+        }
+      },
+      "x86_64": {
+        "archive": {
+          "id": 16847239470,
+          "digest": "sha256:5973e01084450003b9b702b1d80180f49a5f7ec85b286ab72a5ceadbec00270b"
+        },
+        "completed": [
+          "published",
+          "rust",
+          "rapid-exit",
+          "rolled-back-bundle",
+          "published-veto-through-timeout",
+          "veto-through-timeout"
+        ],
+        "recoveryErrors": [
+          "candidate",
+          "published"
+        ],
+        "installations": {
+          "bundleID": "dev.codexmeter.CodexMeter",
+          "version": "2.1.41",
+          "hostArch": "x86_64",
+          "installations": {
+            "zip": {
+              "executableSha256": "96651b762c4673f6056fa7180974e5bf416100d6c6db2f37fd31a79d20a1c411",
+              "widgetSha256": "55417b1881e2fb1feba7a84cdab85ea687e76b692c2533173899b972b6c7d7a6",
+              "restartHelperSha256": "da47f1c2a4426cf7e2ccd969ec11c50910523dd98e8420fd53bef5bd38590177",
+              "renameHelperSha256": "da47f1c2a4426cf7e2ccd969ec11c50910523dd98e8420fd53bef5bd38590177",
+              "verifiedRustWidget": true,
+              "version": "CodeRim CLI 2.1.41 (schema 1)",
+              "bytes": 27379311,
+              "packageSha256": "ebe709469db6117c115f106547703c9bf6653ef46710a455c28311c8b3f8a64f"
+            },
+            "dmg": {
+              "executableSha256": "96651b762c4673f6056fa7180974e5bf416100d6c6db2f37fd31a79d20a1c411",
+              "widgetSha256": "55417b1881e2fb1feba7a84cdab85ea687e76b692c2533173899b972b6c7d7a6",
+              "restartHelperSha256": "da47f1c2a4426cf7e2ccd969ec11c50910523dd98e8420fd53bef5bd38590177",
+              "renameHelperSha256": "da47f1c2a4426cf7e2ccd969ec11c50910523dd98e8420fd53bef5bd38590177",
+              "verifiedRustWidget": true,
+              "version": "CodeRim CLI 2.1.41 (schema 1)",
+              "bytes": 30849609,
+              "packageSha256": "58dbdc30a592ea7f1782bf1711ace10b780a9f32d4dfd8da4932482a23f806a9"
+            }
+          }
+        },
+        "recoveryOrder": [
+          "candidate",
+          "published"
+        ],
+        "alerts": [],
+        "rollback": {
+          "stable": 100,
+          "upgrade": 125,
+          "rollback": 133,
+          "restoredAndReplayed": 133
+        },
+        "schema": 18,
+        "renameCount": 15,
+        "renameMedianMs": {
+          "public": 225.57576200006224,
+          "rust": 185.37995200017576
+        }
+      }
+    },
+    "packages": {
+      "head": "be7addfb0afc2dd4011e41f7b74038fb2d2ca919",
+      "qa": {
+        "id": 16846454371,
+        "digest": "sha256:a309a211d8745c0da97b11f77f9f64fc720fe1e1fbc55b8d22dc4cb9b4b6ecd5"
+      },
+      "dmg": {
+        "bytes": 30849609,
+        "sha256": "58dbdc30a592ea7f1782bf1711ace10b780a9f32d4dfd8da4932482a23f806a9"
+      },
+      "candidate": {
+        "bytes": 27379311,
+        "sha256": "ebe709469db6117c115f106547703c9bf6653ef46710a455c28311c8b3f8a64f",
+        "executables": {
+          "MacOS/CodeRim": {
+            "bytes": 59781680,
+            "sha256": "96651b762c4673f6056fa7180974e5bf416100d6c6db2f37fd31a79d20a1c411",
+            "slices": {
+              "x86_64": {
+                "bytes": 30860944,
+                "__PAGEZERO": 0,
+                "__TEXT": 26152960,
+                "machineCode": 22927945,
+                "__DATA_CONST": 540672,
+                "__DATA": 569344,
+                "__LINKEDIT": 3597968,
+                "signature": 257376
+              },
+              "arm64": {
+                "bytes": 28897840,
+                "__PAGEZERO": 0,
+                "__TEXT": 24313856,
+                "machineCode": 20687400,
+                "__DATA_CONST": 606208,
+                "__DATA": 573440,
+                "__LINKEDIT": 3404336,
+                "signature": 74592
+              }
+            }
+          },
+          "PlugIns/CodeRimWidget.appex/Contents/MacOS/CodeRimWidget": {
+            "bytes": 1046592,
+            "sha256": "55417b1881e2fb1feba7a84cdab85ea687e76b692c2533173899b972b6c7d7a6",
+            "slices": {
+              "x86_64": {
+                "bytes": 505632,
+                "__PAGEZERO": 0,
+                "__TEXT": 335872,
+                "machineCode": 276887,
+                "__DATA_CONST": 12288,
+                "__DATA": 8192,
+                "__LINKEDIT": 149280,
+                "signature": 22832
+              },
+              "arm64": {
+                "bytes": 522304,
+                "__PAGEZERO": 0,
+                "__TEXT": 344064,
+                "machineCode": 274392,
+                "__DATA_CONST": 16384,
+                "__DATA": 16384,
+                "__LINKEDIT": 145472,
+                "signature": 20048
+              }
+            }
+          },
+          "Helpers/CodeRimClaudeBridge": {
+            "bytes": 137168,
+            "sha256": "b382cab59d2dfe36771872e96285f2a358d5b9cb115dbcb9c539e5b769aaa34d",
+            "slices": {
+              "x86_64": {
+                "bytes": 47152,
+                "__PAGEZERO": 0,
+                "__TEXT": 16384,
+                "machineCode": 9040,
+                "__DATA_CONST": 4096,
+                "__DATA": 4096,
+                "__LINKEDIT": 22576,
+                "signature": 18496
+              },
+              "arm64": {
+                "bytes": 71632,
+                "__PAGEZERO": 0,
+                "__TEXT": 16384,
+                "machineCode": 8076,
+                "__DATA_CONST": 16384,
+                "__DATA": 16384,
+                "__LINKEDIT": 22480,
+                "signature": 18400
+              }
+            }
+          },
+          "Helpers/CodeRimCLI": {
+            "bytes": 1942784,
+            "sha256": "da47f1c2a4426cf7e2ccd969ec11c50910523dd98e8420fd53bef5bd38590177",
+            "slices": {
+              "x86_64": {
+                "bytes": 955536,
+                "__PAGEZERO": 0,
+                "__TEXT": 671744,
+                "machineCode": 533696,
+                "__DATA_CONST": 20480,
+                "__DATA": 4096,
+                "__LINKEDIT": 259216,
+                "signature": 25568
+              },
+              "arm64": {
+                "bytes": 959744,
+                "__PAGEZERO": 0,
+                "__TEXT": 655360,
+                "machineCode": 463016,
+                "__DATA_CONST": 32768,
+                "__DATA": 16384,
+                "__LINKEDIT": 255232,
+                "signature": 20128
+              }
+            }
+          }
+        },
+        "identity": {
+          "CFBundleIdentifier": "dev.codexmeter.CodexMeter",
+          "CFBundleShortVersionString": "2.1.41",
+          "CFBundleVersion": "20141"
+        },
+        "contentsBytes": 66785470
+      },
+      "published": {
+        "bytes": 33022789,
+        "sha256": "4ac0af13250c2517683f3dd423df612db04a496913625cfea4021b19a0d4cf78",
+        "executables": {
+          "MacOS/CodeRim": {
+            "bytes": 109470416,
+            "sha256": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+            "slices": {
+              "x86_64": {
+                "bytes": 55765728,
+                "__PAGEZERO": 0,
+                "__TEXT": 24227840,
+                "machineCode": 21319087,
+                "__DATA_CONST": 479232,
+                "__DATA": 565248,
+                "__LINKEDIT": 30493408,
+                "signature": 451296
+              },
+              "arm64": {
+                "bytes": 53682896,
+                "__PAGEZERO": 0,
+                "__TEXT": 22396928,
+                "machineCode": 19278432,
+                "__DATA_CONST": 557056,
+                "__DATA": 557056,
+                "__LINKEDIT": 30171856,
+                "signature": 123744
+              }
+            }
+          },
+          "PlugIns/CodeRimWidget.appex/Contents/MacOS/CodeRimWidget": {
+            "bytes": 1788640,
+            "sha256": "b11b936763e2ff0902d536b5792f8506334f1d269db52573483edeb52ce8bfd1",
+            "slices": {
+              "x86_64": {
+                "bytes": 876960,
+                "__PAGEZERO": 0,
+                "__TEXT": 290816,
+                "machineCode": 237264,
+                "__DATA_CONST": 12288,
+                "__DATA": 8192,
+                "__LINKEDIT": 565664,
+                "signature": 25776
+              },
+              "arm64": {
+                "bytes": 887520,
+                "__PAGEZERO": 0,
+                "__TEXT": 294912,
+                "machineCode": 234764,
+                "__DATA_CONST": 16384,
+                "__DATA": 16384,
+                "__LINKEDIT": 559840,
+                "signature": 20816
+              }
+            }
+          },
+          "Helpers/CodeRimClaudeBridge": {
+            "bytes": 341600,
+            "sha256": "87cbcd4fc7fea4968a169c4dd03fd165974da2a7f24bd3724225ce954bd8f785",
+            "slices": {
+              "x86_64": {
+                "bytes": 145712,
+                "__PAGEZERO": 0,
+                "__TEXT": 40960,
+                "machineCode": 31018,
+                "__DATA_CONST": 4096,
+                "__DATA": 4096,
+                "__LINKEDIT": 96560,
+                "signature": 19408
+              },
+              "arm64": {
+                "bytes": 177760,
+                "__PAGEZERO": 0,
+                "__TEXT": 49152,
+                "machineCode": 30060,
+                "__DATA_CONST": 16384,
+                "__DATA": 16384,
+                "__LINKEDIT": 95840,
+                "signature": 18736
+              }
+            }
+          },
+          "Helpers/CodeRimCLI": {
+            "bytes": 2359760,
+            "sha256": "63e21843437284359290d3acf6b363638b9053bdfa5338cbf8d555b5ffad7016",
+            "slices": {
+              "x86_64": {
+                "bytes": 1166224,
+                "__PAGEZERO": 0,
+                "__TEXT": 356352,
+                "machineCode": 294944,
+                "__DATA_CONST": 16384,
+                "__DATA": 16384,
+                "__LINKEDIT": 777104,
+                "signature": 27328
+              },
+              "arm64": {
+                "bytes": 1163728,
+                "__PAGEZERO": 0,
+                "__TEXT": 360448,
+                "machineCode": 274116,
+                "__DATA_CONST": 16384,
+                "__DATA": 16384,
+                "__LINKEDIT": 770512,
+                "signature": 20640
+              }
+            }
+          }
+        },
+        "identity": {
+          "CFBundleIdentifier": "dev.codexmeter.CodexMeter",
+          "CFBundleShortVersionString": "2.1.41",
+          "CFBundleVersion": "20141"
+        },
+        "contentsBytes": 117676887
+      }
+    },
+    "desktop": {
+      "windows-x64": {
+        "exactStored": {
+          "session-detail-dense": [
+            980,
+            680
+          ],
+          "windows-analytics-session-list-end": [
+            394,
+            521
+          ],
+          "windows-analytics-dense-timeline": [
+            534,
+            611
+          ],
+          "connection-clawrouter": [
+            980,
+            680
+          ],
+          "connection-openrouter": [
+            980,
+            680
+          ]
+        },
+        "compositor": 25,
+        "desktop": 25,
+        "desktopAvailable": 25,
+        "archive": {
+          "id": 16847586762,
+          "digest": "sha256:1ab8674f781a98dcbcbe206e776e588bc36744ea1f382033d9815e991fc22d6d"
+        },
+        "cliMeasurements": {
+          "samples": 120,
+          "hostDelta": -5157605,
+          "retainedUpdater": {
+            "CodeRim.exe": 2613440,
+            "CodeRim.UpdateWorker.exe": 2613440
+          }
+        },
+        "msi": 15,
+        "publicPhases": 6,
+        "msix": [
+          "installs-per-user-without-administrator",
+          "cli-aliases-registered",
+          "both-cli-aliases-run-cli",
+          "cli-regressions-through-alias",
+          "packaged-native-ui-smoke",
+          "uninstall-removes-app-and-aliases"
+        ],
+        "trayComplete": true,
+        "trayError": null,
+        "registered": {
+          "public": 5,
+          "rust": 5
+        },
+        "controls": {
+          "public": {
+            "hidden": 5,
+            "visible": 5
+          },
+          "rust": {
+            "hidden": 5,
+            "visible": 5
+          }
+        }
+      },
+      "windows-arm64": {
+        "exactStored": {
+          "session-detail-dense": [
+            980,
+            680
+          ],
+          "windows-analytics-session-list-end": [
+            394,
+            521
+          ],
+          "windows-analytics-dense-timeline": [
+            534,
+            611
+          ],
+          "connection-clawrouter": [
+            980,
+            680
+          ],
+          "connection-openrouter": [
+            980,
+            680
+          ]
+        },
+        "compositor": 25,
+        "desktop": 0,
+        "desktopAvailable": 0,
+        "archive": {
+          "id": 16847785483,
+          "digest": "sha256:8e363626b2bb3a2c2248dffd18ec259eca248a6f9d007bb101094b64a74feeaa"
+        },
+        "cliMeasurements": {
+          "samples": 120,
+          "hostDelta": -5157605,
+          "retainedUpdater": {
+            "CodeRim.exe": 2613440,
+            "CodeRim.UpdateWorker.exe": 2613440
+          }
+        },
+        "msi": 15,
+        "publicPhases": 6,
+        "msix": [
+          "installs-per-user-without-administrator",
+          "cli-aliases-registered",
+          "both-cli-aliases-run-cli",
+          "cli-regressions-through-alias",
+          "packaged-native-ui-smoke",
+          "uninstall-removes-app-and-aliases"
+        ],
+        "trayComplete": false,
+        "trayError": "public attempt 1: the hidden Win32 control failed at added",
+        "registered": {
+          "public": 0,
+          "rust": 0
+        },
+        "controls": {
+          "public": {
+            "hidden": 0,
+            "visible": 0
+          },
+          "rust": {
+            "hidden": 0,
+            "visible": 0
+          }
+        }
+      },
+      "mac-arm64": {
+        "archive": {
+          "id": 16845722486,
+          "digest": "sha256:be19a19e6799f6f37f937183bc3bab4c1720218ffeeec89fcd6e05380529ddcc"
+        },
+        "order": [
+          "rust",
+          "release"
+        ],
+        "keychainPhases": 8,
+        "failures": [
+          "The status button menu pixels differ",
+          "rust status button menu changed while open"
+        ],
+        "transactions": {
+          "scenarios": 44,
+          "outcomeSha256": "f2f194f992310c77973964662f599c8045ed84c703bcde49ffbb6b837941ad60",
+          "finalTablesSha256": "9bf26301bda30ede66b5c0a9f250e14f6277283eccd6aac5bf7f5ae1ab93eed3"
+        },
+        "stream": {
+          "passes": 296,
+          "intermediateAndFinalCommits": 1861,
+          "semanticSha256": "c8398a00abab5845f84b7676611ae6792f9f258bf1cf99445d3ebaaa043e2466"
+        },
+        "between": [
+          {
+            "changedPixels": 4,
+            "bounds": [
+              214,
+              135,
+              230,
+              151
+            ]
+          },
+          {
+            "changedPixels": 4,
+            "bounds": [
+              214,
+              135,
+              230,
+              151
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "changedPixels": 0,
+            "bounds": null
+          }
+        ],
+        "replayOrder": [
+          "release",
+          "rust"
+        ],
+        "matched": 4,
+        "positions": [
+          {
+            "position": 1,
+            "reference": "rust-button-popup.png",
+            "retry": "release-button-popup.png",
+            "differentFields": [
+              "windowBounds"
+            ],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "position": 2,
+            "reference": "release-button-popup.png",
+            "retry": "rust-button-popup.png",
+            "differentFields": [
+              "windowBounds"
+            ],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "position": 3,
+            "reference": "rust-popup.png",
+            "retry": "release-popup.png",
+            "differentFields": [],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "position": 4,
+            "reference": "release-popup.png",
+            "retry": "rust-popup.png",
+            "differentFields": [],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "position": 5,
+            "reference": "release-repeat-popup.png",
+            "retry": "rust-repeat-popup.png",
+            "differentFields": [],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 0,
+            "bounds": null
+          },
+          {
+            "position": 6,
+            "reference": "rust-repeat-popup.png",
+            "retry": "release-repeat-popup.png",
+            "differentFields": [],
+            "size": [
+              231,
+              152
+            ],
+            "changedPixels": 0,
+            "bounds": null
+          }
+        ],
+        "replayFirstPair": [
+          {
+            "changedPixels": 4,
+            "bounds": [
+              214,
+              135,
+              230,
+              151
+            ]
+          },
+          {
+            "changedPixels": 4,
+            "bounds": [
+              214,
+              135,
+              230,
+              151
+            ]
+          }
+        ],
+        "replayFailures": [
+          "The status button menu pixels differ",
+          "release status button menu changed while open",
+          "paired popup captures: Matched popup positions differ across attempts"
+        ],
+        "first": {
+          "buttonVsFixed": [
+            4,
+            0
+          ],
+          "reverse": 0,
+          "ownFirst": 0,
+          "ownSecond": 0
+        },
+        "second": {
+          "buttonVsFixed": [
+            4,
+            0
+          ],
+          "reverse": 0,
+          "ownFirst": 0,
+          "ownSecond": 0
+        }
+      },
+      "mac-x86_64": {
+        "archive": {
+          "id": 16847596148,
+          "digest": "sha256:f215ba258d8552924d9987b7877895bab33191f4f34ffa3a450d392474b580be"
+        },
+        "order": [
+          "rust",
+          "release"
+        ],
+        "keychainPhases": 8,
+        "failures": [
+          "rust statusButton: Expected one owned menu window with a valid window ID (listed=0, eligible=0)",
+          "release statusButton: Expected one owned menu window with a valid window ID (listed=0, eligible=0)"
+        ],
+        "transactions": {
+          "scenarios": 44,
+          "outcomeSha256": "f2f194f992310c77973964662f599c8045ed84c703bcde49ffbb6b837941ad60",
+          "finalTablesSha256": "9bf26301bda30ede66b5c0a9f250e14f6277283eccd6aac5bf7f5ae1ab93eed3"
+        },
+        "stream": {
+          "passes": 296,
+          "intermediateAndFinalCommits": 1861,
+          "semanticSha256": "c8398a00abab5845f84b7676611ae6792f9f258bf1cf99445d3ebaaa043e2466"
+        },
+        "fixedChangedPixels": 0,
+        "referenceFirstToHeld": null,
+        "candidateStatusButton": null,
+        "pairedStatusButton": null,
+        "placementLogs": [
+          "2026-12-15T05:24:41.1079880Z {\"atClick\":{\"barHeight\":22,\"bounds\":\"{{1886, 1054}, {34, 22}}\",\"inMenuBar\":true,\"screen\":\"{{0, 0}, {1920, 1080}}\"},\"atObservation\":{\"barHeight\":22,\"bounds\":\"{{1886, 1054}, {34, 22}}\",\"inMenuBar\":true,\"screen\":\"{{0, 0}, {1920, 1080}}\"},\"initial\":{\"barHeight\":22,\"bounds\":\"{{0, -11}, {34, 22}}\",\"inMenuBar\":false,\"screen\":\"{{0, 0}, {1920, 1080}}\"}}",
+          "2026-12-15T05:24:42.4462070Z {\"atClick\":{\"barHeight\":22,\"bounds\":\"{{1886, 1054}, {34, 22}}\",\"inMenuBar\":true,\"screen\":\"{{0, 0}, {1920, 1080}}\"},\"atObservation\":{\"barHeight\":22,\"bounds\":\"{{1886, 1054}, {34, 22}}\",\"inMenuBar\":true,\"screen\":\"{{0, 0}, {1920, 1080}}\"},\"initial\":{\"barHeight\":22,\"bounds\":\"{{0, -11}, {34, 22}}\",\"inMenuBar\":false,\"screen\":\"{{0, 0}, {1920, 1080}}\"}}"
+        ]
+      }
+    },
+    "intel15": {
+      "order": [
+        "candidate",
+        "published"
+      ],
+      "alerts": [
+        "candidate",
+        "published"
+      ],
+      "completed": [
+        "published",
+        "rust",
+        "rapid-exit",
+        "rolled-back-bundle",
+        "published-veto-through-timeout",
+        "veto-through-timeout"
+      ]
+    },
+    "timings": {
+      "windows-desktop (windows-2025, x86_64-pc-windows-msvc, x64)": {
+        "jobId": 152285798928,
+        "durationSeconds": 901,
+        "steps": {
+          "Run actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68": 33,
+          "Verify native host and build Rust DLL": 35,
+          "Compare native WPF notch outlines and rendering": 124,
+          "Compare SQLite-backed analytics costs and session lists with the release": 29,
+          "Compare the Windows activity tree and reverse transcript reader with the release": 77,
+          "Compare published WPF activity transitions and callbacks": 60,
+          "Compare mounted Settings charts, day selection and resize cost with the release": 64,
+          "Compare mounted activity token and cost timelines with the release": 58,
+          "Compare the Settings chart legend and day stacks": 23,
+          "Compare complete daily, model and session Settings history": 23,
+          "Compare tray session history totals": 24,
+          "Compare offline Windows CLI output and snapshot performance": 71,
+          "Compare retained SQLite history and rollback": 71,
+          "Compare canonical and mixed Windows token parsing": 16,
+          "Compare fresh tray creation and first painted popup": 72,
+          "Compare native tray keyboard commands, icon lifecycle and popup rendering": 41
+        }
+      },
+      "macos-package-build": {
+        "jobId": 152285798967,
+        "durationSeconds": 767,
+        "steps": {
+          "Run ./.github/actions/swift-cache": 56,
+          "Build universal ad-hoc migration bundle": 662,
+          "Verify offline install from the release ZIP and DMG": 31
+        }
+      },
+      "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": {
+        "jobId": 152285798976,
+        "durationSeconds": 896,
+        "steps": {
+          "Run actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68": 51,
+          "Verify native host and build Rust DLL": 47,
+          "Check out the stable Windows data reader": 12,
+          "Compare native WPF notch outlines and rendering": 105,
+          "Compare SQLite-backed analytics costs and session lists with the release": 26,
+          "Check out the previous Windows reverse transcript reader": 11,
+          "Compare the Windows activity tree and reverse transcript reader with the release": 71,
+          "Check out the previous Windows activity timer implementation": 12,
+          "Compare published WPF activity transitions and callbacks": 57,
+          "Compare mounted Settings charts, day selection and resize cost with the release": 56,
+          "Compare mounted activity token and cost timelines with the release": 48,
+          "Compare the Settings chart legend and day stacks": 18,
+          "Compare complete daily, model and session Settings history": 19,
+          "Compare tray session history totals": 19,
+          "Compare offline Windows CLI output and snapshot performance": 63,
+          "Compare retained SQLite history and rollback": 67,
+          "Compare canonical and mixed Windows token parsing": 15,
+          "Check out the migration tray before WinForms owned its state": 13,
+          "Compare fresh tray creation and first painted popup": 61,
+          "Compare native tray keyboard commands, icon lifecycle and popup rendering": 57
+        }
+      },
+      "macos (macos-26, storage)": {
+        "jobId": 152285857217,
+        "durationSeconds": 335,
+        "steps": {
+          "Run python3 Scripts/rust_migration/apple.py check --suite storage --parallel-usage --parallel-storage": 289,
+          "Compare released and resumed Codex imports on the native host": 29
+        }
+      },
+      "macos (macos-26-intel, usage)": {
+        "jobId": 152285857223,
+        "durationSeconds": 593,
+        "steps": {
+          "Run python3 Scripts/rust_migration/apple.py check --suite usage --parallel-usage --parallel-storage": 516,
+          "Check the Rust CLI on the native host": 39
+        }
+      },
+      "macos (macos-26, usage)": {
+        "jobId": 152285857290,
+        "durationSeconds": 220,
+        "steps": {
+          "Run python3 Scripts/rust_migration/apple.py check --suite usage --parallel-usage --parallel-storage": 190,
+          "Check the Rust CLI on the native host": 18
+        }
+      },
+      "macos (macos-26-intel, storage)": {
+        "jobId": 152285857332,
+        "durationSeconds": 908,
+        "steps": {
+          "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": 19,
+          "Identify the Intel dependency cache": 15,
+          "Run python3 Scripts/rust_migration/apple.py check --suite storage --parallel-usage --parallel-storage": 772,
+          "Compare released and resumed Codex imports on the native host": 83
+        }
+      },
+      "macos-app-resources-x86_64": {
+        "jobId": 152291964653,
+        "durationSeconds": 887,
+        "secondsAfterPackageJob": 494,
+        "steps": {
+          "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": 11,
+          "Fetch and verify both Mac comparison packages": 11,
+          "Measure fresh and reopened launches to the first visible notch": 32,
+          "Measure CPU, memory, energy, disk activity and wakeups with the notch visible": 820
+        }
+      },
+      "macos-app-resources": {
+        "jobId": 152291964740,
+        "durationSeconds": 858,
+        "secondsAfterPackageJob": 522,
+        "steps": {
+          "Measure fresh and reopened launches to the first visible notch": 16,
+          "Measure CPU, memory, energy, disk activity and wakeups with the notch visible": 821
+        }
+      }
+    }
+  },
+  "changes": {
+    "priorReview": {
+      "commit": "6c7a9e3386be7ce6841d7e1dd5447b3a6baffe15",
+      "formal": "INCONCLUSIVE",
+      "independentDimensions": 6,
+      "plannedChecks": [
+        "source-catalog",
+        "exact-hosted-revision",
+        "archive-integrity",
+        "hosted-and-local-separation",
+        "frame-and-event-comparisons",
+        "scanner-and-scheduler-benchmarks",
+        "docs-overlay",
+        "independent-review"
+      ]
+    },
+    "activityReads": {
+      "commit": "01a66a900686b6a98016989d4b39b8704823574e",
+      "formal": "INCONCLUSIVE",
+      "independentDimensions": 6,
+      "plannedChecks": [
+        "reproduction",
+        "swift6-warnings",
+        "bounded-descriptor",
+        "scanner-recovery",
+        "cursor-regression",
+        "cpu-rss-elapsed",
+        "independent-review"
+      ]
+    },
+    "turnAndImport": {
+      "commit": "a8f6789eb54fb6d34c9208fc268bf2b3803426c4",
+      "formal": "INCONCLUSIVE",
+      "independentDimensions": 6,
+      "plannedChecks": [
+        "file-kind-reproduction",
+        "swift6-warnings",
+        "descriptor-ownership",
+        "turn-and-title-equivalence",
+        "import-identity",
+        "rust-tests-fmt-clippy",
+        "scanner-regression",
+        "timing",
+        "independent-review"
+      ]
+    },
+    "storageChecks": {
+      "commit": "b0f256bddb56f8c7f994888926445a718d1cd66f",
+      "formal": "INCONCLUSIVE",
+      "independentDimensions": 6,
+      "plannedChecks": [
+        "command-selection",
+        "failure-propagation",
+        "concurrency-limits",
+        "serial-route",
+        "swift-comparison",
+        "cpu-rss-elapsed",
+        "independent-review"
+      ]
+    }
+  },
+  "local": {
+    "activityReads": {
+      "head": "be7addfb0afc2dd4011e41f7b74038fb2d2ca919",
+      "probes": 28,
+      "regressionsPerArch": {
+        "charts": 222,
+        "cursor": 469,
+        "matchingReads": 50
+      },
+      "initialScanner": [
+        {
+          "arch": "arm64",
+          "version": "before",
+          "kind": "fifo",
+          "waitingReaders": 0,
+          "count": 0,
+          "elapsedMs": 7.09
+        },
+        {
+          "arch": "arm64",
+          "version": "fixed",
+          "kind": "fifo",
+          "waitingReaders": 0,
+          "count": 0,
+          "elapsedMs": 6.45
+        },
+        {
+          "arch": "arm64",
+          "version": "before",
+          "kind": "link",
+          "waitingReaders": 1,
+          "count": 0,
+          "elapsedMs": 2010.83
+        },
+        {
+          "arch": "arm64",
+          "version": "fixed",
+          "kind": "link",
+          "waitingReaders": 0,
+          "count": 0,
+          "elapsedMs": 9.17
+        },
+        {
+          "arch": "arm64",
+          "version": "before",
+          "kind": "switch",
+          "waitingReaders": 0,
+          "count": 640000,
+          "elapsedMs": 91.75
+        },
+        {
+          "arch": "arm64",
+          "version": "fixed",
+          "kind": "switch",
+          "waitingReaders": 0,
+          "count": 640000,
+          "elapsedMs": 100.03
+        },
+        {
+          "arch": "arm64",
+          "version": "before",
+          "kind": "switch",
+          "waitingReaders": 0,
+          "count": 640000,
+          "elapsedMs": 77.12
+        },
+        {
+          "arch": "arm64",
+          "version": "fixed",
+          "kind": "switch",
+          "waitingReaders": 0,
+          "count": 640000,
+          "elapsedMs": 84.68
+        },
+        {
+          "arch": "arm64",
+          "version": "before",
+          "kind": "switch",
+          "waitingReaders": 0,
+          "count": 640000,
+          "elapsedMs": 75.11
+        },
+        {
+          "arch": "arm64",
+          "version": "fixed",
+          "kind": "switch",
+          "waitingReaders": 0,
+          "count": 640000,
+          "elapsedMs": 74.97
+        },
+        {
+          "arch": "x86_64",
+          "version": "before",
+          "kind": "fifo",
+          "waitingReaders": 0,
+          "count": 0,
+          "elapsedMs": 42.64
+        },
+        {
+          "arch": "x86_64",
+          "version": "fixed",
+          "kind": "fifo",
+          "waitingReaders": 0,
+          "count": 0,
+          "elapsedMs": 17.49
+        },
+        {
+          "arch": "x86_64",
+          "version": "before",
+          "kind": "link",
+          "waitingReaders": 1,
+          "count": 0,
+          "elapsedMs": 2011.04
+        },
+        {
+          "arch": "x86_64",
+          "version": "fixed",
+          "kind": "link",
+          "waitingReaders": 0,
+          "count": 0,
+          "elapsedMs": 23.45
+        },
+        {
+          "arch": "x86_64",
+          "version": "before",
+          "kind": "switch",
+          "waitingReaders": 0,
+          "count": 640000,
+          "elapsedMs": 138.64
+        },
+        {
+          "arch": "x86_64",
+          "version": "fixed",
+          "kind": "switch",
+          "waitingReaders": 0,
+          "count": 320000,
+          "elapsedMs": 80.34
+        },
+        {
+          "arch": "x86_64",
+          "version": "before",
+          "kind": "switch",
+          "waitingReaders": 1,
+          "count": 320000,
+          "elapsedMs": 2061.3
+        },
+        {
+          "arch": "x86_64",
+          "version": "fixed",
+          "kind": "switch",
+          "waitingReaders": 0,
+          "count": 640000,
+          "elapsedMs": 108.03
+        },
+        {
+          "arch": "x86_64",
+          "version": "before",
+          "kind": "switch",
+          "waitingReaders": 0,
+          "count": 640000,
+          "elapsedMs": 110.58
+        },
+        {
+          "arch": "x86_64",
+          "version": "fixed",
+          "kind": "switch",
+          "waitingReaders": 0,
+          "count": 640000,
+          "elapsedMs": 112.43
+        }
+      ],
+      "slowerInput": [
+        {
+          "arch": "arm64",
+          "version": "before",
+          "kind": "switch",
+          "waitingReaders": 1,
+          "count": 900000,
+          "elapsedMs": 2050.79
+        },
+        {
+          "arch": "arm64",
+          "version": "fixed",
+          "kind": "switch",
+          "waitingReaders": 0,
+          "count": 900000,
+          "elapsedMs": 111.04
+        },
+        {
+          "arch": "arm64",
+          "version": "before",
+          "kind": "switch",
+          "waitingReaders": 1,
+          "count": 900000,
+          "elapsedMs": 2048.92
+        },
+        {
+          "arch": "arm64",
+          "version": "fixed",
+          "kind": "switch",
+          "waitingReaders": 0,
+          "count": 900000,
+          "elapsedMs": 101.41
+        },
+        {
+          "arch": "arm64",
+          "version": "before",
+          "kind": "switch",
+          "waitingReaders": 1,
+          "count": 900000,
+          "elapsedMs": 2050.4
+        },
+        {
+          "arch": "arm64",
+          "version": "fixed",
+          "kind": "switch",
+          "waitingReaders": 0,
+          "count": 900000,
+          "elapsedMs": 112.89
+        },
+        {
+          "arch": "x86_64",
+          "version": "before",
+          "kind": "switch",
+          "waitingReaders": 0,
+          "count": 0,
+          "elapsedMs": 66.28
+        },
+        {
+          "arch": "x86_64",
+          "version": "fixed",
+          "kind": "switch",
+          "waitingReaders": 0,
+          "count": 900000,
+          "elapsedMs": 184.1
+        },
+        {
+          "arch": "x86_64",
+          "version": "before",
+          "kind": "switch",
+          "waitingReaders": 1,
+          "count": 900000,
+          "elapsedMs": 2050.65
+        },
+        {
+          "arch": "x86_64",
+          "version": "fixed",
+          "kind": "switch",
+          "waitingReaders": 0,
+          "count": 900000,
+          "elapsedMs": 192.74
+        },
+        {
+          "arch": "x86_64",
+          "version": "before",
+          "kind": "switch",
+          "waitingReaders": 1,
+          "count": 900000,
+          "elapsedMs": 2055.35
+        },
+        {
+          "arch": "x86_64",
+          "version": "fixed",
+          "kind": "switch",
+          "waitingReaders": 0,
+          "count": 900000,
+          "elapsedMs": 178.39
+        }
+      ],
+      "openAndMatch": {
+        "arm64-failure": [
+          74128583,
+          72914,
+          32768,
+          32768,
+          32768,
+          6078464,
+          1655192,
+          0,
+          3
+        ],
+        "arm64-open": {
+          "metrics": {
+            "source": [
+              11352042.0,
+              11294.0,
+              6160384.0,
+              1671576.0
+            ],
+            "proposal": [
+              10367208.5,
+              10340.0,
+              6045696.0,
+              1622424.0
+            ]
+          },
+          "percent": [
+            -8.675,
+            -8.447,
+            -1.862,
+            -2.94
+          ]
+        },
+        "arm64-scan": {
+          "metrics": {
+            "source": [
+              13863146.0,
+              13800.0,
+              6471680.0,
+              1851848.0
+            ],
+            "proposal": [
+              12794625.0,
+              12730.5,
+              6397952.0,
+              1827272.0
+            ]
+          },
+          "percent": [
+            -7.708,
+            -7.75,
+            -1.139,
+            -1.327
+          ]
+        },
+        "x86_64-failure": [
+          67924708,
+          67377,
+          32768,
+          32768,
+          32768,
+          3952640,
+          2994968,
+          0,
+          3
+        ],
+        "x86_64-open": {
+          "metrics": {
+            "source": [
+              12765437.5,
+              12539.5,
+              3995648.0,
+              3027748.0
+            ],
+            "proposal": [
+              11481104.0,
+              11328.0,
+              3975168.0,
+              3007256.0
+            ]
+          },
+          "percent": [
+            -10.061,
+            -9.661,
+            -0.513,
+            -0.677
+          ]
+        },
+        "x86_64-scan": {
+          "metrics": {
+            "source": [
+              17731042.0,
+              17431.5,
+              4423680.0,
+              3488716.0
+            ],
+            "proposal": [
+              16096646.0,
+              15825.0,
+              4376576.0,
+              3460044.0
+            ]
+          },
+          "percent": [
+            -9.218,
+            -9.216,
+            -1.065,
+            -0.822
+          ]
+        }
+      },
+      "scanner": {
+        "perf": {
+          "arm64": {
+            "medians": {
+              "before": [
+                10872187.5,
+                10539.0,
+                11829248.0,
+                4227672.0
+              ],
+              "fixed": [
+                10764146.5,
+                10503.5,
+                11911168.0,
+                4293184.0
+              ]
+            },
+            "changes": [
+              -0.994,
+              -0.337,
+              0.693,
+              1.55
+            ],
+            "executableBytes": {
+              "before": 4056256,
+              "fixed": 4056240
+            },
+            "pairedWallDeltaNs": -120498.0
+          },
+          "x86_64": {
+            "medians": {
+              "before": [
+                16989958.0,
+                16638.0,
+                6502400.0,
+                4750476.0
+              ],
+              "fixed": [
+                17579313.5,
+                16885.5,
+                6588416.0,
+                4834492.0
+              ]
+            },
+            "changes": [
+              3.469,
+              1.488,
+              1.323,
+              1.769
+            ],
+            "executableBytes": {
+              "before": 4053496,
+              "fixed": 4053624
+            },
+            "pairedWallDeltaNs": 16396.5
+          }
+        },
+        "repeat": {
+          "arm64": {
+            "medians": {
+              "before": [
+                75913352.5,
+                75189.5,
+                12599296.0,
+                5005888.0
+              ],
+              "fixed": [
+                80733895.0,
+                75463.5,
+                12623872.0,
+                5005888.0
+              ]
+            },
+            "changes": [
+              6.35,
+              0.364,
+              0.195,
+              0.0
+            ],
+            "executableBytes": {
+              "before": 4056256,
+              "fixed": 4056240
+            },
+            "pairedWallDeltaNs": 79645.5
+          },
+          "x86_64": {
+            "medians": {
+              "before": [
+                118402729.0,
+                117720.0,
+                7849984.0,
+                6100144.0
+              ],
+              "fixed": [
+                118528998.5,
+                117327.5,
+                7817216.0,
+                6118684.0
+              ]
+            },
+            "changes": [
+              0.107,
+              -0.333,
+              -0.417,
+              0.304
+            ],
+            "executableBytes": {
+              "before": 4053496,
+              "fixed": 4053624
+            },
+            "pairedWallDeltaNs": 549313.5
+          }
+        }
+      },
+      "blocks": {
+        "arm64": {
+          "blocks": 18,
+          "summary": {
+            "pairedMedian": [
+              -0.3097658511250767,
+              0.022850056910167504,
+              0.06506183625921702,
+              -0.16394419862871268
+            ],
+            "absoluteBeforeRepeatMedian": [
+              2.976008457129825,
+              1.3036870920351329,
+              0.259572690459986,
+              0.4955965074946389
+            ],
+            "wins": [
+              9,
+              9,
+              7,
+              11
+            ]
+          }
+        },
+        "x86_64": {
+          "blocks": 18,
+          "summary": {
+            "pairedMedian": [
+              -0.01663746944272071,
+              -0.5201635425128415,
+              1.3194575936641195,
+              1.5238741597023653
+            ],
+            "absoluteBeforeRepeatMedian": [
+              4.1877280943934005,
+              2.6795925388010176,
+              1.405573679956057,
+              2.387955981311818
+            ],
+            "wins": [
+              10,
+              9,
+              5,
+              3
+            ]
+          }
+        }
+      },
+      "checks": [
+        "Swift 6 fatal warnings and linker warnings, both native and Rust paths on Apple Silicon and Rosetta",
+        "Descriptors 0..1023 equal before and after each timed loop. 3000 injected failures interleaved with rejected directories and named pipes per arch. No real user data or desktop activity."
+      ],
+      "limits": [
+        "First Rosetta probe exceeded the launch budget. The replacement times the read separately after the ready marker with the same two-second budget.",
+        "Direct FIFO entries did not block the full scanner. Links and a file replacement during scanning can block. Replacing two 320k-line files often missed the interval. In the 900k-line trials one baseline enumerated no rows.",
+        "Scanner timings vary under background contention. 36 single pairs, 24 eight-pass pairs and 18 balanced four-process blocks with fresh scanner actors. No claim of a whole-app win.",
+        "A regular file reached through a link remains supported. This is descriptor validation, not root confinement. It cannot prevent slow network filesystems or a change to another regular input."
+      ]
+    },
+    "turnAndImport": {
+      "base": "01a66a900686b6a98016989d4b39b8704823574e",
+      "probes": 48,
+      "waits": [
+        10,
+        0,
+        0
+      ],
+      "sourceDiscovery": {
+        "arm64-Rust": "discovery original replacement link fifo restored 3000 rejections fd stable",
+        "arm64-Swift": "discovery original replacement link fifo restored 3000 rejections fd stable",
+        "x86_64-Rust": "discovery original replacement link fifo restored 3000 rejections fd stable",
+        "x86_64-Swift": "discovery original replacement link fifo restored 3000 rejections fd stable"
+      },
+      "summary": {
+        "arm64": {
+          "binaryBytes": {
+            "source": 3904976,
+            "first": 3909680,
+            "proposal": 3905264
+          },
+          "overall": {
+            "source": [
+              45602479.0,
+              45484.5,
+              8986624.0,
+              3334660.0
+            ],
+            "proposal": [
+              45989978.0,
+              45728.5,
+              8962048.0,
+              3359224.0
+            ],
+            "first": [
+              46763687.0,
+              46486.5,
+              8978432.0,
+              3285508.0
+            ],
+            "medianPct": [
+              0.85,
+              0.536,
+              -0.273,
+              0.737
+            ],
+            "pairedPct": [
+              -0.532,
+              -0.519,
+              -0.183,
+              0.246
+            ],
+            "vsFirstPct": [
+              -1.808,
+              -1.714,
+              -0.183,
+              1.989
+            ]
+          }
+        },
+        "x86_64": {
+          "binaryBytes": {
+            "source": 3886432,
+            "first": 3900056,
+            "proposal": 3885200
+          },
+          "overall": {
+            "source": [
+              54816000.5,
+              54638.0,
+              5699584.0,
+              4400052.0
+            ],
+            "proposal": [
+              55457083.0,
+              55130.0,
+              5685248.0,
+              4391836.0
+            ],
+            "first": [
+              55684395.5,
+              55501.0,
+              5720064.0,
+              4395944.0
+            ],
+            "medianPct": [
+              1.17,
+              0.9,
+              -0.252,
+              -0.187
+            ],
+            "pairedPct": [
+              0.093,
+              -0.204,
+              -0.431,
+              -0.046
+            ],
+            "vsFirstPct": [
+              -0.214,
+              -0.516,
+              -0.714,
+              0.046
+            ]
+          }
+        }
+      },
+      "dimensions": [
+        "elapsed ns",
+        "user and system us",
+        "maxrss bytes",
+        "end footprint bytes"
+      ],
+      "perArch": {
+        "turn": 1150,
+        "charts": 222,
+        "states": 469,
+        "matches": 50,
+        "threadRows": 280,
+        "joins": 96,
+        "bridgeTests": 126,
+        "fingerprint": 845
+      },
+      "rationale": [
+        "Keep the second variant. Pairwise CPU and binary size improve versus the first fix. Against the old blocking path aggregate medians and paired medians disagree. The gain is availability and fewer redundant seeks, not reliable total CPU or latency savings. Title cold misses perform one extra fstat for type safety.",
+        "Internal CLI probe binaries only. 24 three-way cycles per slice, four per permutation. No UI, package, physical Intel, app energy or real user data.",
+        "The isolated timing and FIFO driver extracts the full open function using simplified adjacent types. Identity.swift also runs the complete real discovery and reader in both configurations with replacement and restore. Source release adapters are not the entire collector.",
+        "An initial buffered ready marker discarded one title line. Raw reads, 32 rechecks and the full second trial match. Initial formatting failure corrected with rustfmt.",
+        "Cursor links retain pathname metadata and delegate to Swift. Direct title pipes already returned nil. A race between title metadata and open is defended by construction, not injected. No general root confinement, mounted filesystem timeout or regular-to-regular race guarantee."
+      ]
+    },
+    "storageChecks": {
+      "head": "a8f6789eb54fb6d34c9208fc268bf2b3803426c4",
+      "bench": [
+        {
+          "label": "source",
+          "number": 0,
+          "wall": 88.84897895900212,
+          "cpu": 124.64212400000001,
+          "concurrency": 2,
+          "peakSum": 765231104
+        },
+        {
+          "label": "proposal",
+          "number": 1,
+          "wall": 61.402820458999486,
+          "cpu": 135.50430299999996,
+          "concurrency": 3,
+          "peakSum": 883195904
+        },
+        {
+          "label": "proposal",
+          "number": 2,
+          "wall": 61.03332204099934,
+          "cpu": 133.12244700000008,
+          "concurrency": 3,
+          "peakSum": 893534208
+        },
+        {
+          "label": "source",
+          "number": 3,
+          "wall": 75.06252158300049,
+          "cpu": 117.99664199999995,
+          "concurrency": 2,
+          "peakSum": 642744320
+        },
+        {
+          "label": "final",
+          "number": 4,
+          "wall": 83.17863483300243,
+          "cpu": 141.80062800000002,
+          "concurrency": 3,
+          "peakSum": 903217152
+        }
+      ],
+      "meanChangePercent": {
+        "wall": -25.3,
+        "cpu": 10.71,
+        "peakSum": 26.19
+      },
+      "wallPairsSeconds": [
+        -27.446,
+        -14.029
+      ],
+      "scenarios": 420,
+      "firstTrialOmittedPressure": 24,
+      "sourceHash": "a3dc7e105e20d3fad39f085b58b513dc4a181d702b634b0a6495b977ed20fb94",
+      "proposalHash": "201891fc75f67cf214217a5c081b1b9b7b00f1ab2b7b27c14ba1e1afb5366387",
+      "firstHash": "40990429cd90f65035491a763cb19f9863dcc8629ed29933daf7b0dfb7bb5cb4",
+      "parallelDrivers": [
+        "analytics-catalog-join",
+        "analytics-db-contract",
+        "claude-monitor-poll",
+        "claude-tail-activity",
+        "cli-link-install",
+        "companion-providers",
+        "import-selection",
+        "macos-session-groups",
+        "macos-thread-catalog",
+        "notch-family-totals",
+        "session-completion",
+        "snapshot-quality",
+        "source-discovery",
+        "source-fingerprint",
+        "sqlite-checkpoint",
+        "sqlite-event-import",
+        "sqlite-history-maintenance",
+        "sqlite-legacy-ids",
+        "sqlite-session-counter",
+        "statistics-bounds",
+        "storage-identity-contract"
+      ],
+      "serialDrivers": [
+        "session-watcher",
+        "source-read-snapshot",
+        "sqlite-import-policy",
+        "sqlite-schema-runtime",
+        "usage-refresh",
+        "usage-snapshot-read"
+      ],
+      "notes": [
+        "Apple Silicon, background priority, isolated disposable inputs. Four measured runs cover 21 independent drivers only. Two extra snapshot pressure tests and four other serial checks were intercepted only in the timing trials. Their zero times are excluded from any speed comparison.",
+        "The first trial could skip pressure tests after an early failure. Final routing uses the same independent queue and includes both serial pressure checks in error collection. Final full pass ran all 27 real drivers. Both schedules exercised 420 command scenarios including 6 core counts and injected errors. First final report failed on a summary key typo and was regenerated.",
+        "20 fixture outputs identical. Discovery embeds paths, identity and time, so each temporary tree has a different digest. Within each run the 65 discovery comparisons are byte-exact among three implementations, alongside 56,560 rotated source passes.",
+        "CPU is summed child time. Peak sum is a proxy using the sum of per-driver maximum RSS for overlapping intervals, not simultaneous total RSS or an application benchmark. No physical Intel or hosted CI speed claim."
+      ],
+      "cliRoutes": 16,
+      "trialReview": {
+        "formal": "INCONCLUSIVE",
+        "independentDimensions": 6,
+        "plannedChecks": [
+          "command-selection",
+          "failure-propagation",
+          "concurrency-limits",
+          "serial-route",
+          "swift-comparison",
+          "cpu-rss-elapsed",
+          "independent-review"
+        ]
+      }
+    }
+  },
+  "limits": [
+    "The normal audit failed on two missing Intel menu results. The 28 individually verified archives only support partial comparisons. All five failed jobs remain open. Three path-dependent checks were skipped.",
+    "Power counters are for the main process only. A zero energy reading cannot establish any energy improvement. The CodeRim package comparison and macOS resources predate both regular-file fixes.",
+    "The scheduling experiment used local private drivers. A separate pass exercised the final command routes. Wall-time and CPU measurements are for 21 independent drivers only. Formal controller verdicts are inconclusive."
+  ],
+  "crossRunEvidence": {
+    "intelRecovery": {
+      "205": {
+        "arm": [
+          "candidate",
+          "published"
+        ],
+        "id": 16652764421,
+        "intel15": [],
+        "key": "0032924a26",
+        "order": [
+          "candidate",
+          "published"
+        ],
+        "outcome": [
+          "service",
+          "service"
+        ],
+        "sha": "sha256:fc5ab975335566ef9844541a23ecdbc1af2d7f361aee9aad820751c28c8ba5c1"
+      },
+      "206": {
+        "arm": [
+          "candidate",
+          "published"
+        ],
+        "id": 16655985926,
+        "intel15": [
+          "candidate",
+          "published"
+        ],
+        "key": "0032924a26",
+        "order": [
+          "published",
+          "candidate"
+        ],
+        "outcome": [
+          "service",
+          "pass"
+        ],
+        "sha": "sha256:a7eb80f755eb476be36f9e39f30f5392e990e3d58283dcecfb2b61a69767d15a"
+      },
+      "207": {
+        "arm": [
+          "candidate",
+          "published"
+        ],
+        "id": 16663686658,
+        "intel15": [],
+        "key": "0032924a26",
+        "order": [
+          "candidate",
+          "published"
+        ],
+        "outcome": [
+          "service",
+          "service"
+        ],
+        "sha": "sha256:0d9b7d00e84be273aefd655eca30557435c65004626f0b59472ff15d25ee77a7"
+      },
+      "208": {
+        "arm": [
+          "candidate",
+          "published"
+        ],
+        "id": 16668593222,
+        "intel15": [
+          "candidate",
+          "published"
+        ],
+        "key": "0032924a26",
+        "order": [
+          "published",
+          "candidate"
+        ],
+        "outcome": [
+          "service",
+          "service"
+        ],
+        "sha": "sha256:83b20649ddb7fe23cf06b46909ccee2a80bcdd4729926447e0af5dde8d75f4ea"
+      },
+      "209": {
+        "arm": [
+          "candidate",
+          "published"
+        ],
+        "id": 16671835176,
+        "intel15": [
+          "candidate",
+          "published"
+        ],
+        "key": "0032924a26",
+        "order": [
+          "candidate",
+          "published"
+        ],
+        "outcome": [
+          "service",
+          "service"
+        ],
+        "sha": "sha256:459ef29c43687804128352abbe3f753268d4df8543d4e7b1d9f109d2b2063783"
+      },
+      "210": {
+        "arm": [
+          "candidate",
+          "published"
+        ],
+        "id": 16674311038,
+        "intel15": [
+          "candidate",
+          "published"
+        ],
+        "key": "0032924a26",
+        "order": [
+          "published",
+          "candidate"
+        ],
+        "outcome": [
+          "service",
+          "service"
+        ],
+        "sha": "sha256:120a1475d1a804679506f7c8a941ff1afb524ee2a237d3d26bbb9d7777405c9d"
+      },
+      "211": {
+        "arm": [
+          "candidate",
+          "published"
+        ],
+        "id": 16675654675,
+        "intel15": [
+          "candidate",
+          "published"
+        ],
+        "key": "0032924a26",
+        "order": [
+          "candidate",
+          "published"
+        ],
+        "outcome": [
+          "service",
+          "service"
+        ],
+        "sha": "sha256:2df543273fd8df07e5318522e8e6a607083d40091ea77139ee141f5dc0ddbaba"
+      },
+      "212": {
+        "arm": [
+          "candidate",
+          "published"
+        ],
+        "id": 16678108293,
+        "intel15": [],
+        "key": "0032924a26",
+        "order": [
+          "published",
+          "candidate"
+        ],
+        "outcome": [
+          "service",
+          "pass"
+        ],
+        "sha": "sha256:1d05c6c78dc367d6fea562b3fe1fb5efae61135cf449983264e92c1543f0550f"
+      },
+      "213": {
+        "arm": [
+          "candidate",
+          "published"
+        ],
+        "id": 16680976602,
+        "intel15": [
+          "candidate",
+          "published"
+        ],
+        "key": "0032924a26",
+        "order": [
+          "candidate",
+          "published"
+        ],
+        "outcome": [
+          "service",
+          "service"
+        ],
+        "sha": "sha256:41755ca8688f445e33ac11eb211cec1c8794f91f4519e823ba68299ab635788d"
+      },
+      "214": {
+        "arm": [
+          "candidate",
+          "published"
+        ],
+        "id": 16707447700,
+        "intel15": [],
+        "key": "0032924a26",
+        "order": [
+          "published",
+          "candidate"
+        ],
+        "outcome": [
+          "pass",
+          "service"
+        ],
+        "sha": "sha256:7950dd7e317b1554ddf7347e05ac0716985c470af715b60c4f43c3c39b191339"
+      },
+      "215": {
+        "arm": [
+          "candidate",
+          "published"
+        ],
+        "id": 16710090676,
+        "intel15": [],
+        "key": "0032924a26",
+        "order": [
+          "candidate",
+          "published"
+        ],
+        "outcome": [
+          "service",
+          "service"
+        ],
+        "sha": "sha256:f1758d03dca5dfef4b0c2c92d58db22c4c3bd623606afed4f153cdb34f5b50cf"
+      },
+      "216": {
+        "arm": [
+          "candidate",
+          "published"
+        ],
+        "id": 16712349499,
+        "intel15": [],
+        "key": "0032924a26",
+        "order": [
+          "published",
+          "candidate"
+        ],
+        "outcome": [
+          "service",
+          "service"
+        ],
+        "sha": "sha256:1d70ca848e4b87f821b57fae0e5f24867239bacb7148c7a32f71d04a18d199a9"
+      },
+      "217": {
+        "arm": [
+          "candidate",
+          "published"
+        ],
+        "id": 16714623717,
+        "intel15": [],
+        "key": "0032924a26",
+        "order": [
+          "candidate",
+          "published"
+        ],
+        "outcome": [
+          "service",
+          "service"
+        ],
+        "sha": "sha256:dc0fe2c55d7dd3763cef28fe049c1005944d302d99f348a9cbe4f8f0e61f26dc"
+      },
+      "218": {
+        "arm": [
+          "candidate",
+          "published"
+        ],
+        "id": 16717811646,
+        "intel15": [],
+        "key": "0032924a26",
+        "order": [
+          "published",
+          "candidate"
+        ],
+        "outcome": [
+          "service",
+          "service"
+        ],
+        "sha": "sha256:02c79ff73d965ee1b6d9a0988c3f5f0b5338c3c249c124f5c15d2dc0d9e7a594"
+      },
+      "219": {
+        "arm": [
+          "candidate",
+          "published"
+        ],
+        "id": 16720882247,
+        "intel15": [
+          "candidate",
+          "published"
+        ],
+        "key": "0032924a26",
+        "order": [
+          "candidate",
+          "published"
+        ],
+        "outcome": [
+          "service",
+          "service"
+        ],
+        "sha": "sha256:144b459243765f45395a762c7d0987e7e42886781e65d1f93d8c19ce695267de"
+      },
+      "220": {
+        "arm": [
+          "candidate",
+          "published"
+        ],
+        "id": 16722579327,
+        "intel15": [],
+        "key": "0032924a26",
+        "order": [
+          "published",
+          "candidate"
+        ],
+        "outcome": [
+          "service",
+          "service"
+        ],
+        "sha": "sha256:95b858ef6a1ff361a428974e8f4ecfc502dd1a6f1a2431547fb299714eb69a3c"
+      },
+      "221": {
+        "arm": [
+          "candidate",
+          "published"
+        ],
+        "id": 16725952900,
+        "intel15": [],
+        "key": "0032924a26",
+        "order": [
+          "candidate",
+          "published"
+        ],
+        "outcome": [
+          "service",
+          "service"
+        ],
+        "sha": "sha256:6212b453d6c5dc42d99f695f70ed0cae18f6508a13e049b981a4c82b67404784"
+      },
+      "222": {
+        "arm": [
+          "candidate",
+          "published"
+        ],
+        "id": 16728862530,
+        "intel15": [],
+        "key": "0032924a26",
+        "order": [
+          "published",
+          "candidate"
+        ],
+        "outcome": [
+          "service",
+          "service"
+        ],
+        "sha": "sha256:2355b16594a9c0fca8f77075bda743ea93eb0474b31d76f5c4d01ee51bb99d92"
+      },
+      "223": {
+        "arm": [
+          "candidate",
+          "published"
+        ],
+        "id": 16730719715,
+        "intel15": [],
+        "key": "0032924a26",
+        "order": [
+          "candidate",
+          "published"
+        ],
+        "outcome": [
+          "service",
+          "service"
+        ],
+        "sha": "sha256:6c242a3bede585ca444007efafd2da6ef0325e6359f5ba189e9d19e59c5dace6"
+      },
+      "225": {
+        "arm": [
+          "candidate",
+          "published"
+        ],
+        "id": 16750670195,
+        "intel15": [],
+        "key": "0032924a26",
+        "order": [
+          "candidate",
+          "published"
+        ],
+        "outcome": [
+          "service",
+          "pass"
+        ],
+        "sha": "sha256:ea672688ada81c8669f2841b4231bc08bc22ef9d7224e03b583d8c341d60acce"
+      },
+      "226": {
+        "arm": [
+          "candidate",
+          "published"
+        ],
+        "id": 16756375849,
+        "intel15": [],
+        "key": "0032924a26",
+        "order": [
+          "published",
+          "candidate"
+        ],
+        "outcome": [
+          "service",
+          "service"
+        ],
+        "sha": "sha256:3015ddb0a147cede8c66559b2d91e6f06a3559042a603f85f1019a31a526da2c"
+      },
+      "229": {
+        "arm": [
+          "candidate",
+          "published"
+        ],
+        "id": 16829530368,
+        "intel15": [],
+        "key": "0032924a26",
+        "order": [
+          "candidate",
+          "published"
+        ],
+        "outcome": [
+          "pass",
+          "service"
+        ],
+        "sha": "sha256:83896b6827bd87906a5898033a3620d5fa993bd4d420811efb83db61df5d962a"
+      },
+      "230": {
+        "arm": [
+          "candidate",
+          "published"
+        ],
+        "id": 16832785097,
+        "intel15": [
+          "candidate",
+          "published"
+        ],
+        "key": "0032924a26",
+        "order": [
+          "published",
+          "candidate"
+        ],
+        "outcome": [
+          "other",
+          "service"
+        ],
+        "sha": "sha256:4cf42bd08df7a32010d694da3be574e7cd586389c3cfca172b8c93d1b6b9aed6"
+      },
+      "231": {
+        "arm": [
+          "candidate",
+          "published"
+        ],
+        "id": 16834273925,
+        "intel15": [],
+        "key": "0032924a26",
+        "order": [
+          "candidate",
+          "published"
+        ],
+        "outcome": [
+          "service",
+          "service"
+        ],
+        "sha": "sha256:f6197977b72b94fd603639a2eec3c0b49ad2c87e9ceaa75633eb6caa7448e6ab"
+      },
+      "232": {
+        "arm": [
+          "candidate",
+          "published"
+        ],
+        "id": 16839658232,
+        "intel15": [],
+        "key": "0032924a26",
+        "order": [
+          "published",
+          "candidate"
+        ],
+        "outcome": [
+          "service",
+          "service"
+        ],
+        "sha": "sha256:935ad2a80bd0522c8b95c0ca6cefb79c081826b39057876bb6fbc49b8779752d"
+      },
+      "233": {
+        "arm": [
+          "candidate",
+          "published"
+        ],
+        "id": 16842891170,
+        "intel15": [
+          "candidate",
+          "published"
+        ],
+        "key": "0032924a26",
+        "order": [
+          "candidate",
+          "published"
+        ],
+        "outcome": [
+          "service",
+          "pass"
+        ],
+        "sha": "sha256:337c75db095d87773de4b0c4cd96d01d2717fec56daa3d39a9bfe1c142961283"
+      },
+      "234": {
+        "arm": [
+          "candidate",
+          "published"
+        ],
+        "id": 16845308283,
+        "intel15": [],
+        "key": "0032924a26",
+        "order": [
+          "published",
+          "candidate"
+        ],
+        "outcome": [
+          "service",
+          "pass"
+        ],
+        "sha": "sha256:113c8d1474a1a2d848194cf2320ccfb85c1ca9458d90f7d940b141a0e46e3ca1"
+      },
+      "235": {
+        "arm": [
+          "candidate",
+          "published"
+        ],
+        "id": 16847239470,
+        "intel15": [
+          "candidate",
+          "published"
+        ],
+        "key": "0032924a26",
+        "order": [
+          "candidate",
+          "published"
+        ],
+        "outcome": [
+          "service",
+          "service"
+        ],
+        "sha": "sha256:5973e01084450003b9b702b1d80180f49a5f7ec85b286ab72a5ceadbec00270b"
+      }
+    },
+    "providerImages234": {
+      "settled-provider-match": {
+        "bounds": [
+          416,
+          1476,
+          421,
+          1541
+        ],
+        "visits": {
+          "1-previous": {
+            "digest": "80a2031cd5ab04fb632ea908fbe8314a762d59fb42ec313637b0a9b898a7e9cf",
+            "eventToAppLookupSec": 2.83,
+            "eventToAttachmentSec": 3.16,
+            "centralPixel": [
+              251,
+              251,
+              255,
+              255
+            ],
+            "bluePixels": 0
+          },
+          "2-candidate": {
+            "digest": "32f9c046651918da64a41c9a0a316f420fa11057b07f08a18d3c79620951f44f",
+            "eventToAppLookupSec": 2.39,
+            "eventToAttachmentSec": 2.59,
+            "centralPixel": [
+              0,
+              136,
+              255,
+              255
+            ],
+            "bluePixels": 318
+          },
+          "3-candidate": {
+            "digest": "0c48666ef9bf9015d3931620880b885bffac6308f532cbcd3c672ecc91711e1b",
+            "eventToAppLookupSec": 3.27,
+            "eventToAttachmentSec": 3.74,
+            "centralPixel": [
+              63,
+              165,
+              255,
+              255
+            ],
+            "bluePixels": 0
+          },
+          "4-previous": {
+            "digest": "32f9c046651918da64a41c9a0a316f420fa11057b07f08a18d3c79620951f44f",
+            "eventToAppLookupSec": 2.39,
+            "eventToAttachmentSec": 2.68,
+            "centralPixel": [
+              0,
+              136,
+              255,
+              255
+            ],
+            "bluePixels": 318
+          },
+          "5-published": {
+            "digest": "32f9c046651918da64a41c9a0a316f420fa11057b07f08a18d3c79620951f44f",
+            "eventToAppLookupSec": 2.55,
+            "eventToAttachmentSec": 2.86,
+            "centralPixel": [
+              0,
+              136,
+              255,
+              255
+            ],
+            "bluePixels": 318
+          }
+        },
+        "changedPixelsByRow": {
+          "5": 2,
+          "6": 64
+        }
+      },
+      "settled-no-provider": {
+        "bounds": [
+          572,
+          1476,
+          577,
+          1541
+        ],
+        "visits": {
+          "1-previous": {
+            "digest": "c86882256a863d6d0639a272e9b8bfd112ab9550ece4aa13bff56a6dfe4c8b9a",
+            "eventToAppLookupSec": 1.79,
+            "eventToAttachmentSec": 2.06,
+            "centralPixel": [
+              187,
+              221,
+              255,
+              255
+            ],
+            "bluePixels": 0
+          },
+          "2-candidate": {
+            "digest": "26590edd9a2161606bdbda6e29fe754466271eaf00fcbf364541c0562e70c329",
+            "eventToAppLookupSec": 3.1,
+            "eventToAttachmentSec": 3.35,
+            "centralPixel": [
+              0,
+              136,
+              255,
+              255
+            ],
+            "bluePixels": 318
+          },
+          "3-candidate": {
+            "digest": "26590edd9a2161606bdbda6e29fe754466271eaf00fcbf364541c0562e70c329",
+            "eventToAppLookupSec": 1.21,
+            "eventToAttachmentSec": 1.43,
+            "centralPixel": [
+              0,
+              136,
+              255,
+              255
+            ],
+            "bluePixels": 318
+          },
+          "4-previous": {
+            "digest": "26590edd9a2161606bdbda6e29fe754466271eaf00fcbf364541c0562e70c329",
+            "eventToAppLookupSec": 1.08,
+            "eventToAttachmentSec": 1.28,
+            "centralPixel": [
+              0,
+              136,
+              255,
+              255
+            ],
+            "bluePixels": 318
+          },
+          "5-published": {
+            "digest": "26590edd9a2161606bdbda6e29fe754466271eaf00fcbf364541c0562e70c329",
+            "eventToAppLookupSec": 1.12,
+            "eventToAttachmentSec": 1.35,
+            "centralPixel": [
+              0,
+              136,
+              255,
+              255
+            ],
+            "bluePixels": 318
+          }
+        },
+        "changedPixelsByRow": {
+          "5": 2,
+          "6": 64
+        }
+      }
+    }
+  },
+  "releaseCriteria": {
+    "verified": [
+      1,
+      2
+    ],
+    "implementing": [
+      3
+    ],
+    "verifying": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      21
+    ],
+    "external": [
+      9,
+      10,
+      20,
+      22
+    ],
+    "notStarted": [
+      23
+    ]
+  }
+}
