@@ -10,13 +10,20 @@ private final class AboutApplicationIcon: ObservableObject {
     func loadIfNeeded() {
         guard image == nil, !isLoading else { return }
         isLoading = true
-        // The first named lookup can wait for IconServices. Prime AppKit's cache
-        // off the main thread, then let NSApplication supply its display image.
+        // A named lookup can leave IconServices work for NSApp.applicationIconImage.
+        // Render the system icon (including Finder overrides) at AppKit's 128 pt
+        // canvas size here, so opening any settings pane won't block on that work.
         DispatchQueue.global(qos: .userInitiated).async {
-            let available = NSImage(named: NSImage.applicationIconName) != nil
+            let size = NSSize(width: 128, height: 128)
+            let icon = NSWorkspace.shared.icon(forFile: Bundle.main.bundlePath)
+            let canvas = NSImage(size: size, flipped: false) { rect in
+                icon.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1)
+                return true
+            }
+            let snapshot = canvas.cgImage(forProposedRect: nil, context: nil, hints: nil)
             DispatchQueue.main.async {
-                if available, let icon = NSApp.applicationIconImage {
-                    self.image = icon
+                if let snapshot {
+                    self.image = NSImage(cgImage: snapshot, size: size)
                 }
                 self.isLoading = false
             }
