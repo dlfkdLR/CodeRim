@@ -39,6 +39,7 @@ final class ProviderSearchMeasurement: XCTestCase {
     opts.iterationCount = 7
     opts.invocationOptions = [.manuallyStart, .manuallyStop]
     var capturedResult = false
+    var clearAttempt = 0
     measure(metrics: [XCTCPUMetric(application: app), XCTClockMetric()], options: opts) {
       startMeasuring()
       field.typeText("Service 80")
@@ -75,14 +76,15 @@ final class ProviderSearchMeasurement: XCTestCase {
         capturedResult = true
       }
       XCTAssertTrue(clear.exists)
+      clearAttempt += 1
       clear.tap()
-      XCTAssertTrue(appears(app.buttons["show-provider-codex"], within: 3),
+      XCTAssertTrue(appears(app.buttons["show-provider-codex"], within: 3, trace: ("Clear", clearAttempt)),
                     "Tapping Clear did not restore the unfiltered Codex row. See the XCTest accessibility hierarchy.")
     }
     let missingQuery = "no-such-provider"
     field.typeText(missingQuery)
     let emptyHeading = app.staticTexts["No Results for “\(missingQuery)”"]
-    XCTAssertTrue(appears(emptyHeading, within: 3))
+    XCTAssertTrue(appears(emptyHeading, within: 3, trace: ("Empty results", 1)))
     XCTAssertEqual(app.searchFields["Find a service"].value as? String, missingQuery)
     let providerRows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "show-provider-"))
     XCTAssertFalse(providerRows.firstMatch.exists)
@@ -91,14 +93,27 @@ final class ProviderSearchMeasurement: XCTestCase {
 
   // Outside the timed search, query immediately and charge both the query
   // and any remaining XCTest wait to the same deadline.
-  @MainActor private func appears(_ element: XCUIElement, within timeout: TimeInterval) -> Bool {
+  @MainActor private func appears(_ element: XCUIElement, within timeout: TimeInterval,
+                                  trace: (phase: String, attempt: Int)? = nil) -> Bool {
     let clock = ProcessInfo.processInfo
-    let deadline = clock.systemUptime + timeout
-    if !element.exists {
-      let remaining = deadline - clock.systemUptime
-      guard remaining > 0, element.waitForExistence(timeout: remaining) else { return false }
+    let start = clock.systemUptime
+    let deadline = start + timeout
+    let present = element.exists
+    let queried = clock.systemUptime
+    let remaining = deadline - queried
+    let waited = !present && remaining > 0
+    let found = present || (waited && element.waitForExistence(timeout: remaining))
+    let finished = waited ? clock.systemUptime : queried
+    if found && finished <= deadline { return true }
+
+    // Report only after the failed verdict. Another accessibility query could
+    // hide whether the initial lookup alone exhausted the deadline.
+    if let trace {
+      print("\(trace.phase) attempt \(trace.attempt) lookup failed with budget \(timeout)s. "
+        + "exists=\(present) querySeconds=\(queried - start) remainingSeconds=\(remaining) "
+        + "waited=\(waited) found=\(found) totalSeconds=\(finished - start)")
     }
-    return clock.systemUptime <= deadline
+    return false
   }
 
   @MainActor func testSelectionTraits() {
