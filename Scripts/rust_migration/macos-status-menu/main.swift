@@ -44,11 +44,24 @@ struct ButtonPlacement {
   }
 }
 
-func logButtonPlacement(_ message: [String: [String: Any]]) {
+func logMenuDiagnostic(_ message: [String: [String: Any]]) {
   if var data = try? JSONSerialization.data(withJSONObject: message, options: [.sortedKeys]) {
     data.append(0x0A)
     try? FileHandle.standardError.write(contentsOf: data)
   }
+}
+
+// Report only counts and timestamps for an empty owner list. A failed
+// WindowServer query is different from a successful query with no matches.
+func logMissingMenuWindow(windowCount: Int?, timing: [String: UInt64], visibleChildren: Int) {
+  var detail: [String: Any] = [
+    "windowListAvailable": windowCount != nil, "visibleChildren": visibleChildren,
+  ]
+  if let windowCount { detail["windowCount"] = windowCount }
+  for key in ["requestNs", "observationNs", "trackingNs"] {
+    if let value = timing[key] { detail[key] = value }
+  }
+  logMenuDiagnostic(["missingMenuWindow": detail])
 }
 
 @MainActor func buttonPlacement(_ button: NSStatusBarButton) -> ButtonPlacement {
@@ -69,7 +82,7 @@ func logButtonPlacement(_ message: [String: [String: Any]]) {
   }
   // A click without a popup may never reach the tracking timer.
   if !current.inMenuBar {
-    logButtonPlacement(["initial": first.report, "atClick": current.report])
+    logMenuDiagnostic(["initial": first.report, "atClick": current.report])
   }
   return (first, current)
 }
@@ -136,9 +149,10 @@ if CommandLine.arguments.contains("--bench") {
     MainActor.assumeIsolated {
       guard let menu = statusItem()?.menu else { return }
       let timing = clock.observation()
-      let windows =
+      let windowList =
         CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
-        as? [[String: Any]] ?? []
+        as? [[String: Any]]
+      let windows = windowList ?? []
       let own = windows.filter { ($0[kCGWindowOwnerPID as String] as? Int32) == id }
       let listed = own.map { w in
         [
@@ -169,7 +183,11 @@ if CommandLine.arguments.contains("--bench") {
         ]
         event["buttonPlacement"] = snapshots
         // The recorder rejects observations without an owned popup.
-        if own.isEmpty { logButtonPlacement(snapshots) }
+        if own.isEmpty { logMenuDiagnostic(snapshots) }
+      }
+      if own.isEmpty {
+        logMissingMenuWindow(windowCount: windowList?.count, timing: timing,
+                             visibleChildren: event["visibleChildren"] as? Int ?? -1)
       }
       emit(event)
       if fromButton && !recording { menu.cancelTracking() }

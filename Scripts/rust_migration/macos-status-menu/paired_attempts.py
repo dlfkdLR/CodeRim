@@ -47,6 +47,8 @@ def receipt(directory):
             "Invalid native comparison failures")
     for side in SIDES:
         for key, mode in (("actions", "actions"), ("statusButton", "open")):
+            require(isinstance(data.get(side), dict) and key in data[side],
+                    f"{side}: incomplete capture, missing {key}")
             observation(json.dumps(data[side][key]), mode)
         samples = data[side]["timings"]
         require(type(ctx["requestedSamples"]) is int and ctx["requestedSamples"] >= 0
