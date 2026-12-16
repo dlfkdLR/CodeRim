@@ -118,7 +118,7 @@ def launch_sampler(observer, pid):
 
 
 def launch_counters(sample):
-    return {key: sample[key] for key in ("user_cpu_ms", "system_cpu_ms", "runnable_ms", "pageins")}
+    return {key: sample[key] for key in ("user_cpu_ms", "system_cpu_ms", "runnable_ms", "pageins", "disk_read_bytes")}
 
 
 
@@ -201,6 +201,8 @@ def launch(executable, directory, policy, observer, *, diagnostic=None):
                 last_absent = None
                 last_absent_sample = None
                 previous_end = None
+                previous_start_ms = previous_reads = 0
+                largest_read = None
                 total_probe_ms = longest_probe_ms = longest_gap_ms = 0.0
                 polls = 0
                 while time.monotonic() < started + 30:
@@ -215,6 +217,17 @@ def launch(executable, directory, policy, observer, *, diagnostic=None):
                     longest_probe_ms = max(longest_probe_ms, duration)
                     if previous_end is not None:
                         longest_gap_ms = max(longest_gap_ms, poll_start - previous_end)
+                    # rusage precedes the window query. Bound a read increase by the
+                    # previous request's start and this response's end. The first
+                    # interval starts at spawn. No extra reads or sampling passes.
+                    reads = sample["disk_read_bytes"]
+                    if reads < previous_reads:
+                        raise RuntimeError("The launch disk read counter moved backwards")
+                    increase = reads - previous_reads
+                    if increase and (largest_read is None or increase > largest_read["bytes"]):
+                        largest_read = {"start_ms": previous_start_ms, "end_ms": poll_end,
+                                        "bytes": increase, "probe": polls + 1}
+                    previous_start_ms, previous_reads = poll_start, reads
                     previous_end = poll_end
                     polls += 1
                     if first_probe is None:
@@ -246,6 +259,7 @@ def launch(executable, directory, policy, observer, *, diagnostic=None):
                 "first_visible_start_ms": poll_start,
                 "total_probe_ms": total_probe_ms, "longest_probe_ms": longest_probe_ms,
                 "longest_gap_ms": longest_gap_ms if polls > 1 else None,
+                "largest_read_interval": largest_read,
                 "first_counters": launch_counters(first_sample),
                 "last_absent_counters": launch_counters(last_absent_sample) if last_absent_sample else None,
             },
@@ -309,7 +323,8 @@ def main():
                     result = measure(applications[kind], run, policy, observer, args.warmup, args.seconds)
                     print(kind, pair + 1, round(result["cpu_percent"], 3), flush=True)
                 report["samples"].append({"pair": pair + 1, "app": kind, **result})
-        if args.launch and os.environ.get("RUNNER_ENVIRONMENT") == "github-hosted" and platform.machine() == "x86_64":
+        if (args.launch and os.environ.get("RUNNER_ENVIRONMENT") == "github-hosted"
+                and platform.machine() in ("arm64", "x86_64")):
             # Keep the optional trace out of the measured series and the primary verdict.
             traces = report["separate_launch_diagnostics"] = {}
             for kind in initial_order:
