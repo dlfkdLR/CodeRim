@@ -81,7 +81,7 @@ public sealed partial class UsageRepository
         if (IsNewerSchema) throw new InvalidDataException("Local history was saved by a newer version of CodeRim. Update CodeRim to keep it current.");
     }
 
-    /// How many rows the last Merge/Rebuild had to correct; callers report the period as partial when it is not zero.
+    /// Number of rows corrected by the last write. A snapshot uses only repairs within its own periods.
     public int LastWriteRepairedEvents { get; private set; }
 
     /// A stored row (uncached input, cache reads, output, cache writes) that a TokenUsage can be rebuilt from.
@@ -350,6 +350,23 @@ public sealed partial class UsageRepository
         command.Parameters.AddWithValue("$time", attachment.OccurredAt.ToUnixTimeMilliseconds());
         command.Parameters.AddWithValue("$count", attachment.Count);
         command.ExecuteNonQuery();
+    }
+
+    /// A cache hit still needs a readable history. Probe at most one event and
+    /// its repair marker without creating a missing database or reloading the ledger.
+    public void EnsureHistoryReadable(string provider)
+    {
+        using var connection = new SqliteConnection(new SqliteConnectionStringBuilder(connectionString)
+            { Mode = SqliteOpenMode.ReadOnly }.ToString());
+        connection.Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            SELECT e.time,r.time FROM events e
+            LEFT JOIN repaired_events r ON r.provider=e.provider AND r.id=e.id
+            WHERE e.provider=$provider LIMIT 1
+            """;
+        command.Parameters.AddWithValue("$provider", provider);
+        command.ExecuteScalar();
     }
 
     /// Whether a stored event at or after `since` had to be corrected when it was saved.

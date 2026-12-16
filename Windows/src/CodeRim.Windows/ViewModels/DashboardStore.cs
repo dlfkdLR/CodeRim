@@ -183,12 +183,12 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
                             && Events.ContainsKey(id) && SessionDetails.ContainsKey(id) && DataStatistics.ContainsKey(id);
                         // Codex thread names live outside the session files, so they are re-read now and then regardless.
                         var refreshLabels = id == "codex" && DateTimeOffset.Now - labelsReadAt >= TimeSpan.FromMinutes(1);
-                        var periodStart = UsageAggregation.CurrentPeriodStart(DateTimeOffset.Now, settings.Current.WeekStart);
                         var known = unchanged ? Events[id] : null;
                         var imported = await Task.Run(() =>
                         {
+                            if (known is not null) repository.EnsureHistoryReadable(id);
                             var retained = known ?? repository.Merge(id, scan.Events, scan.Sessions);
-                            return (Events: retained, Repaired: repository.HasRepairedEventsSince(id, periodStart),
+                            return (Events: retained,
                                 Sessions: known is null ? repository.ReadSessionDetails(id) : null,
                                 Statistics: known is null ? repository.Statistics(id) : null,
                                 Labels: id == "codex" && (known is null || refreshLabels) ? ReadAnalyticsLabels(retained, lifetime.Token) : null);
@@ -207,8 +207,9 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
                         if (imported.Statistics is { } statistics) DataStatistics[id] = statistics;
                         var through = DateTimeOffset.Now;
                         var sourcesPartial = scan.Snapshot.SourcesPartial || scan.HasMoreWork;
-                        Usage[id] = LocalTokenPresentation.CompletedRead(UsageAggregation.Aggregate(events, through, settings.Current.WeekStart,
-                            sourcesPartial || imported.Repaired, sourcesPartial: sourcesPartial));
+                        // Use the same stored event times and final calendar bounds for repairs and totals.
+                        Usage[id] = LocalTokenPresentation.CompletedRead(
+                            UsageAggregation.Aggregate(events, through, settings.Current.WeekStart, partial: sourcesPartial));
                         PublishLocalAnalyticsRead(id, through, analyticsEpoch, maintenance: false);
                         Status = scan.StatusMessage;
                         if (settings.Current.DebugLogging) AppDiagnostics.Record(id, scan.Snapshot.Quality.ToString(), events.Count);

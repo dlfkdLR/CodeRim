@@ -94,7 +94,8 @@ internal static partial class NativeSmoke
             File.WriteAllText(source, Row(100, 10));
             settings.Save(before with { EnabledProviders = ["codex"], AccountLimitsEnabled = false, ProfileSyncEnabled = false,
                 Visibility = NotchVisibility.AlwaysShow, CompletionSound = false, PeekOnCompletion = false, ReduceMotion = true, NumberStyle = TokenNumberStyle.Detailed });
-            store = new DashboardStore(settings, vault, usageRepository: new UsageRepository(database));
+            var repository = new UsageRepository(database);
+            store = new DashboardStore(settings, vault, usageRepository: repository);
             var quota = new ProviderReading("codex", ReadingState.NeedsAuth, [], Message: "Synthetic unavailable quota");
             store.Readings["codex"] = quota;
             var quotaRequests = 0;
@@ -105,10 +106,13 @@ internal static partial class NativeSmoke
                 "A newly opened empty local repository presented an unmeasured zero before scanning.");
             await store.RefreshLocalAsync(); await Idle();
             Require(notch.PopupIsOpen && Tokens() == "Today  110 tokens", "Transcript refresh did not update the open production popup.");
+            repository.Merge("codex", [new("future-repair", DateTimeOffset.UtcNow.AddDays(2), new(1, 0, 0)) { Repaired = true }]);
             File.AppendAllText(source, Row(120, 15)); store.Invalidate([source]);
             await store.RefreshLocalAsync(); await Idle();
             Require(Tokens() == "Today  135 tokens" && quotaRequests == 0 && ReferenceEquals(quota, store.Readings["codex"]),
                 "Local file changes waited for or replaced account quotas.");
+            Require(store.Events["codex"].Any(e => e.EventKey == "future-repair" && e.Repaired)
+                && store.Usage["codex"].Quality == DataQuality.Exact, "A future repair made current tokens partial.");
             File.Move(database, database + ".saved"); Directory.CreateDirectory(database);
             await store.RefreshLocalAsync(); await Idle();
             Require(store.Usage["codex"].Quality == DataQuality.Stale && Tokens() == "Today  135 tokens (stale)",
@@ -119,12 +123,13 @@ internal static partial class NativeSmoke
             Directory.Delete(database); File.Move(database + ".saved", database);
             await store.RefreshLocalAsync(); await Idle();
             Require(Tokens() == "Today  135 tokens", "Local usage did not recover after the database became readable.");
+            Require(store.Usage["codex"].Quality == DataQuality.Exact, "A cached read counted a future repair.");
             await store.ClearLocalHistoryAsync("codex"); await Idle();
             Require(Tokens() == "Today  Unavailable" && File.ReadAllText(source) == Row(100, 10) + Row(120, 15),
                 "Clear left a permanent loading row or changed the original transcript.");
             File.WriteAllText(Path.Combine(directory, "windows-local-token-refresh.json"), JsonSerializer.Serialize(new { completed = true, quotaRequests,
                 checks = new List<string> { "Production popup follows local JSONL changes without quota refresh", "SQLite failure distinguishes stale and unavailable",
-                    "Database recovery restores current tokens", "Clear finishes loading without modifying transcripts" } }, JsonOptions));
+                    "Future repairs do not lower current quality", "Database recovery restores current tokens", "Clear finishes loading without modifying transcripts" } }, JsonOptions));
         }
         catch (Exception error) when (error is not OutOfMemoryException) { failure = error; }
         finally
