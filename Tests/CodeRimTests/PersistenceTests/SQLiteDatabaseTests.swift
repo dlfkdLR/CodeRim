@@ -318,6 +318,42 @@ final class SQLiteDatabaseTests: XCTestCase {
         XCTAssertNotNil(savedCheckpoint)
     }
 
+    func testClearHistoryAfterClockRollbackKeepsTheLatestBoundaryOnReopen() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        for excludesMessages in [false, true] {
+            let url = directory.appendingPathComponent(excludesMessages ? "claude.sqlite" : "codex.sqlite")
+            let latest = Date(timeIntervalSince1970: 1_800_000_000.375)
+            let initialEpoch: Int64
+            do {
+                let database = try SQLiteDatabase(url: url)
+                initialEpoch = try await database.dataEpoch()
+                for offset in [-600.0, 0, -0.125] {
+                    _ = try await database.clearLocalHistory(
+                        at: latest.addingTimeInterval(offset), preservesMessageExclusions: excludesMessages
+                    )
+                }
+                try await database.rebuildStatistics()
+            }
+            let reopened = try SQLiteDatabase(url: url)
+            let policy = try await reopened.importPolicy()
+            XCTAssertEqual(policy.cutoff, latest)
+            XCTAssertEqual(policy.dataEpoch, initialEpoch + 4)
+        }
+    }
+
+    func testClearHistoryReplacesUnreadableWhitespaceInRestoredCutoff() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("db.sqlite")
+        let database = try SQLiteDatabase(url: url)
+        try executeRecoverySQL("INSERT OR REPLACE INTO app_metadata VALUES('import_cutoff',' 1800000000.375 ')", at: url)
+        let cutoff = Date(timeIntervalSince1970: 1_800_000_000.25)
+        _ = try await database.clearLocalHistory(at: cutoff)
+        let policy = try await database.importPolicy()
+        XCTAssertEqual(policy.cutoff, cutoff)
+    }
+
     func testClearHistoryPersistsCutoffAndRebuildPreservesIt() async throws {
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent(UUID().uuidString, isDirectory: true)

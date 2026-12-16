@@ -83,7 +83,15 @@ pub unsafe extern "C" fn cr_reset_usage_history(
             c"DELETE FROM partial_evidence",
         ] { db.execute(sql)?; }
         if mode != 0 {
-            bound_update(&db,c"INSERT INTO app_metadata(key, value) VALUES('import_cutoff', ?1)\nON CONFLICT(key) DO UPDATE SET value = excluded.value",|stmt| {
+            // Never reopen cleared history when the clock moves backwards. Keep the
+            // host's original spelling and replace non-calendar values as before.
+            let sql = c"INSERT INTO app_metadata(key, value) VALUES('import_cutoff', ?1)
+ON CONFLICT(key) DO UPDATE SET value = excluded.value
+WHERE datetime(excluded.value, 'unixepoch') IS NULL
+   OR datetime(app_metadata.value, 'unixepoch') IS NULL
+   OR app_metadata.value GLOB '*[^0-9eE+.-]*'
+   OR CAST(excluded.value AS REAL) > CAST(app_metadata.value AS REAL)";
+            bound_update(&db,sql,|stmt| {
                 // SQLITE_TRANSIENT mirrors the host's bind failure boundary under SQLite limits.
                 unsafe { sqlite3_bind_text(stmt,1,cutoff_text,-1,(-1isize) as *const c_void) }
             })?;

@@ -1524,6 +1524,10 @@ actor SQLiteDatabase {
                     """
                     INSERT INTO app_metadata(key, value) VALUES('import_cutoff', ?1)
                     ON CONFLICT(key) DO UPDATE SET value = excluded.value
+                    WHERE datetime(excluded.value, 'unixepoch') IS NULL
+                       OR datetime(app_metadata.value, 'unixepoch') IS NULL
+                       OR app_metadata.value GLOB '*[^0-9eE+.-]*'
+                       OR CAST(excluded.value AS REAL) > CAST(app_metadata.value AS REAL)
                     """
                 )
                 defer { sqlite3_finalize(statement) }
