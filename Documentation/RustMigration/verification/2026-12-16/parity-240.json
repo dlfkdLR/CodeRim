@@ -1,0 +1,1148 @@
+{
+ "ciRevision": "6ceb899f1001318335e95b70b383b9b9e10317f5",
+ "localRevision": "531c8b969a613839082d1a5eac5c64b925ca1230",
+ "reference": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+ "workflows": {
+  "ordinary": {
+   "run": 702,
+   "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/49683557341",
+   "conclusion": "success",
+   "seconds": 2557,
+   "counts": {
+    "success": 6
+   },
+   "required": 6,
+   "matched": 6,
+   "otherOutcomes": {},
+   "missing": []
+  },
+  "windows": {
+   "run": 705,
+   "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/49683557372",
+   "conclusion": "success",
+   "seconds": 1025,
+   "counts": {
+    "success": 7,
+    "skipped": 1
+   },
+   "required": 7,
+   "matched": 7,
+   "otherOutcomes": {},
+   "missing": []
+  },
+  "parity": {
+   "run": 240,
+   "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/49683557614",
+   "conclusion": "failure",
+   "seconds": 3795,
+   "counts": {
+    "failure": 9,
+    "success": 22,
+    "cancelled": 2
+   },
+   "required": 33,
+   "matched": 22,
+   "otherOutcomes": {
+    "macos-storage-menu (macos-26, arm64)": "failure",
+    "macos-tests": "cancelled",
+    "windows-package (windows-11-arm, arm64, aarch64-pc-windows-msvc)": "failure",
+    "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": "failure",
+    "iphone-provider-search": "failure",
+    "macos (macos-26, storage)": "cancelled",
+    "macos-menu-replay": "failure",
+    "macos-bundle-x86_64": "failure",
+    "macos-settings-window-x86_64": "failure",
+    "macos-15-intel-desktop": "failure",
+    "iphone-provider-frames": "failure"
+   },
+   "missing": []
+  }
+ },
+ "mac": {
+  "arm64": {
+   "freshProfile": {
+    "candidate": {
+     "firstMs": 1248.4996249999938,
+     "fullMedianMs": 263.86718749999716,
+     "nextFiveMedianMs": 234.7756249999975,
+     "firstPageins": 1180,
+     "nextFivePageins": 72
+    },
+    "reference": {
+     "firstMs": 745.2964579999986,
+     "fullMedianMs": 268.3682080000054,
+     "nextFiveMedianMs": 259.24012500000515,
+     "firstPageins": 91,
+     "nextFivePageins": 67
+    },
+    "pairedMedianMs": 1.7394169999889186,
+    "pairedCpuMedianMs": -10.675791664999991
+   },
+   "reopenedProfile": {
+    "candidate": {
+     "firstMs": 343.44187499999634,
+     "fullMedianMs": 277.5202704999984,
+     "nextFiveMedianMs": 244.42920799999968,
+     "firstPageins": 82,
+     "nextFivePageins": 72
+    },
+    "reference": {
+     "firstMs": 413.6831250000057,
+     "fullMedianMs": 300.83406249999456,
+     "nextFiveMedianMs": 299.7358749999961,
+     "firstPageins": 67,
+     "nextFivePageins": 67
+    },
+    "pairedMedianMs": -35.370978999999636,
+    "pairedCpuMedianMs": -30.013229165000013
+   },
+   "firstApp": "candidate",
+   "idleMedians": {
+    "reference": {
+     "cpu_ms": 1323.2270833399998,
+     "energy_nj": 0,
+     "disk_read_bytes": 24576,
+     "disk_written_bytes": 0,
+     "interrupt_wakeups": 431,
+     "package_idle_wakeups": 295,
+     "logical_writes": 0,
+     "cpu_percent": 1.4667733111902472,
+     "resident_bytes": 89112576,
+     "footprint_bytes": 20728000,
+     "peak_footprint_bytes": 20924544
+    },
+    "candidate": {
+     "cpu_ms": 357.5000416700001,
+     "energy_nj": 0,
+     "disk_read_bytes": 0,
+     "disk_written_bytes": 0,
+     "interrupt_wakeups": 343,
+     "package_idle_wakeups": 254,
+     "logical_writes": 0,
+     "cpu_percent": 0.3962515454298797,
+     "resident_bytes": 87719936,
+     "footprint_bytes": 19335232,
+     "peak_footprint_bytes": 19417280
+    }
+   },
+   "rollback": [
+    {
+     "schema": 18,
+     "integrity": "ok",
+     "watermarks": [
+      100
+     ],
+     "offsets": [
+      352
+     ],
+     "fingerprintPreserved": true
+    },
+    {
+     "schema": 18,
+     "integrity": "ok",
+     "watermarks": [
+      125
+     ],
+     "offsets": [
+      635
+     ],
+     "fingerprintPreserved": true
+    },
+    {
+     "schema": 18,
+     "integrity": "ok",
+     "watermarks": [
+      133
+     ],
+     "offsets": [
+      917
+     ],
+     "fingerprintPreserved": true
+    },
+    {
+     "schema": 18,
+     "integrity": "ok",
+     "watermarks": [
+      133
+     ],
+     "offsets": [
+      917
+     ]
+    }
+   ],
+   "restartCallbacks": 6,
+   "renameCases": 15,
+   "alerts": [
+    "candidate",
+    "published"
+   ],
+   "missingAlerts": []
+  },
+  "x86_64": {
+   "freshProfile": {
+    "candidate": {
+     "firstMs": 1775.1272599999766,
+     "fullMedianMs": 887.1014650000291,
+     "nextFiveMedianMs": 884.4752120000408,
+     "firstPageins": 211,
+     "nextFivePageins": 194
+    },
+    "reference": {
+     "firstMs": 1406.622146000018,
+     "fullMedianMs": 752.1538070000133,
+     "nextFiveMedianMs": 741.5577250000069,
+     "firstPageins": 182,
+     "nextFivePageins": 182
+    },
+    "pairedMedianMs": 126.90460400000347,
+    "pairedCpuMedianMs": -7.611976999999968
+   },
+   "reopenedProfile": {
+    "candidate": {
+     "firstMs": 671.1377940000034,
+     "fullMedianMs": 783.8582040000119,
+     "nextFiveMedianMs": 896.5786140000205,
+     "firstPageins": 194,
+     "nextFivePageins": 193
+    },
+    "reference": {
+     "firstMs": 746.0315619999847,
+     "fullMedianMs": 759.8825325000007,
+     "nextFiveMedianMs": 773.7335030000168,
+     "firstPageins": 183,
+     "nextFivePageins": 182
+    },
+    "pairedMedianMs": -15.306818999960115,
+    "pairedCpuMedianMs": -51.275345000000016
+   },
+   "firstApp": "candidate",
+   "idleMedians": {
+    "reference": {
+     "cpu_ms": 1899.256978,
+     "energy_nj": 0,
+     "disk_read_bytes": 0,
+     "disk_written_bytes": 0,
+     "interrupt_wakeups": 410,
+     "package_idle_wakeups": 10,
+     "logical_writes": 0,
+     "cpu_percent": 2.106823560689952,
+     "resident_bytes": 50356224,
+     "footprint_bytes": 13803520,
+     "peak_footprint_bytes": 13856768
+    },
+    "candidate": {
+     "cpu_ms": 342.07828400000005,
+     "energy_nj": 0,
+     "disk_read_bytes": 0,
+     "disk_written_bytes": 0,
+     "interrupt_wakeups": 360,
+     "package_idle_wakeups": 155,
+     "logical_writes": 0,
+     "cpu_percent": 0.37935580909177175,
+     "resident_bytes": 49004544,
+     "footprint_bytes": 12804096,
+     "peak_footprint_bytes": 12849152
+    }
+   },
+   "rollback": [
+    {
+     "schema": 18,
+     "integrity": "ok",
+     "watermarks": [
+      100
+     ],
+     "offsets": [
+      352
+     ],
+     "fingerprintPreserved": true
+    },
+    {
+     "schema": 18,
+     "integrity": "ok",
+     "watermarks": [
+      125
+     ],
+     "offsets": [
+      635
+     ],
+     "fingerprintPreserved": true
+    },
+    {
+     "schema": 18,
+     "integrity": "ok",
+     "watermarks": [
+      133
+     ],
+     "offsets": [
+      917
+     ],
+     "fingerprintPreserved": true
+    },
+    {
+     "schema": 18,
+     "integrity": "ok",
+     "watermarks": [
+      133
+     ],
+     "offsets": [
+      917
+     ]
+    }
+   ],
+   "restartCallbacks": 6,
+   "renameCases": 15,
+   "alerts": [
+    "published"
+   ],
+   "missingAlerts": [
+    "candidate"
+   ]
+  }
+ },
+ "windows": {
+  "x64": {
+   "msi": 15,
+   "upgrade": 6,
+   "msix": 6,
+   "packages": {
+    "zip": 150780298,
+    "msi": 143015936,
+    "msix": 112567613
+   },
+   "views": 26,
+   "compositor": 26,
+   "desktop": 26,
+   "unavailable": 0,
+   "tray": true,
+   "registered": {
+    "public": [
+     5,
+     5
+    ],
+    "rust": [
+     5,
+     5
+    ]
+   },
+   "controls": {
+    "public": [
+     5,
+     5
+    ],
+    "rust": [
+     5,
+     5
+    ]
+   },
+   "account": {
+    "parityMsiVsMsix": {
+     "render": {
+      "changed": 464,
+      "bounds": [
+       484,
+       349,
+       719,
+       407
+      ]
+     },
+     "hwnd": {
+      "changed": 62,
+      "bounds": [
+       484,
+       352,
+       719,
+       407
+      ]
+     }
+    },
+    "hovered": {
+     "installed": true,
+     "msix-x64": false
+    },
+    "controlledMsi": {
+     "before": {
+      "Target": 705548,
+      "Backing": 52,
+      "Complete": true
+     },
+     "after": {
+      "Target": 705548,
+      "Backing": 52,
+      "Complete": true
+     },
+     "status": "controlled-frame-compared",
+     "transparent": 52,
+     "partial": 0,
+     "total": 705600,
+     "different": 0,
+     "exact": true
+    },
+    "windows705": {
+     "digest": "sha256:8aaba5633b7b746afb59599f4f04ce06093980b432cde8012f3f063a2488d11d",
+     "id": 16948332433,
+     "inputStable": true,
+     "sameInputs": true,
+     "directScreenVerified": 0,
+     "changedPixels": {
+      "render": {
+       "different": 0,
+       "zipVsMsi": 0,
+       "zipVsMsix": 0
+      },
+      "hwnd": {
+       "different": 0,
+       "zipVsMsi": 0,
+       "zipVsMsix": 0
+      }
+     }
+    }
+   }
+  },
+  "arm64": {
+   "msi": 15,
+   "upgrade": 6,
+   "msix": 6,
+   "packages": {
+    "zip": 142455112,
+    "msi": 134049792,
+    "msix": 106124870
+   },
+   "views": 26,
+   "compositor": 26,
+   "desktop": 0,
+   "unavailable": 26,
+   "tray": false,
+   "registered": {
+    "public": [
+     0,
+     5
+    ],
+    "rust": [
+     0,
+     5
+    ]
+   },
+   "controls": {
+    "public": [
+     0,
+     0
+    ],
+    "rust": [
+     0,
+     0
+    ]
+   },
+   "account": {
+    "parityMsiVsMsix": {
+     "render": {
+      "changed": 0
+     },
+     "hwnd": {
+      "changed": 0
+     }
+    },
+    "hovered": {
+     "installed": false,
+     "msix-arm64": false
+    },
+    "controlledMsi": {
+     "status": "fixture-not-visible",
+     "fixtureForeground": false,
+     "initiallyOwned": 0,
+     "otherForegroundSamples": 9
+    },
+    "windows705": {
+     "digest": "sha256:4dd6e9957902ad91b8380ff1f77d443ccb6cb028022ee716d47246a0543f9a4d",
+     "id": 16948496674,
+     "inputStable": true,
+     "sameInputs": false,
+     "directScreenVerified": 0,
+     "changedPixels": {
+      "render": {
+       "different": 0,
+       "zipVsMsi": 0,
+       "zipVsMsix": 0
+      },
+      "hwnd": {
+       "different": 0,
+       "zipVsMsi": 0,
+       "zipVsMsix": 0
+      }
+     }
+    }
+   },
+   "sourceForeground": {
+    "release": {
+     "total": 26,
+     "allNineOtherForeground": 26,
+     "desktopExact": 0
+    },
+    "candidate": {
+     "total": 26,
+     "allNineOtherForeground": 26,
+     "desktopExact": 0
+    }
+   }
+  }
+ },
+ "phone": {
+  "settled-provider-list": {
+   "expected": 10,
+   "available": 10,
+   "equal": 10,
+   "changed": []
+  },
+  "settled-provider-match": {
+   "expected": 10,
+   "available": 10,
+   "equal": 3,
+   "changed": [
+    394,
+    1961,
+    2355
+   ]
+  },
+  "settled-no-provider": {
+   "expected": 10,
+   "available": 6,
+   "equal": 6,
+   "changed": []
+  },
+  "before-provider-selection-screen": {
+   "expected": 10,
+   "available": 10,
+   "equal": 10,
+   "changed": []
+  }
+ },
+ "reviewedChanges": [
+  {
+   "commit": "c8580393c234a96f57c09d5a77fb7f1ea2300419",
+   "formalDecision": "REJECT",
+   "packet": "9dbbe253556c87cd5669912bd1398770c2d8e1f493d003e36b9e2480d02f20a2",
+   "independentReviewSha256": "901c12cb61aa5265d72db8321669aeffe9c1117fc243dd6e62fee94173ba2c48"
+  },
+  {
+   "commit": "6ceb899f1001318335e95b70b383b9b9e10317f5",
+   "formalDecision": "REJECT",
+   "packet": "b022d2238ecd6dc258b9a94bbd16424523f8e1c9822c88e0ccd567666af9ac9f",
+   "independentReviewSha256": "b95975dc231de9f3e7ac0d62e748331c1ba740f9a626b1f6ac5ee7efad28b3b8"
+  },
+  {
+   "commit": "cd0505e235ce14ca30120b42eb3c1f047a769f83",
+   "formalDecision": "INCONCLUSIVE",
+   "packet": "609e90ef71888f44fd62e3db98feb09af1dff4e4d47431dec64802dcb5446733",
+   "independentReviewSha256": "4611202447d9be54b297f3ed05a17952eec86614866862a815ecf6135f847e91"
+  },
+  {
+   "commit": "2c589c08c2d3432b092a8cb81cb5e768c8ce76b6",
+   "formalDecision": "INCONCLUSIVE",
+   "packet": "3e3c3552a88333c41496345b77cd7bba3f2121b1d5e7c981c0525b610199d71d",
+   "independentReviewSha256": "469fb09457a0b36aebe3696c482d3c017c39cf72186bdc350a99b447c40331e8"
+  },
+  {
+   "commit": "531c8b969a613839082d1a5eac5c64b925ca1230",
+   "formalDecision": "INCONCLUSIVE",
+   "packet": "c8d77d4aa10bd3d924f9e8615a4d86106d3b0259237cdf6f10abb3238bad3693",
+   "independentReviewSha256": "3fefbbe91f534f3af430d1795938c95e64535ddb6264a125c8acb57ccfe321bc"
+  }
+ ],
+ "status": {
+  "required": 23,
+  "verified": [
+   1,
+   2,
+   15
+  ],
+  "implementing": [
+   3
+  ],
+  "verifying": [
+   4,
+   5,
+   6,
+   7,
+   8,
+   11,
+   12,
+   13,
+   14,
+   16,
+   17,
+   18,
+   19,
+   21
+  ],
+  "external": [
+   9,
+   10,
+   20,
+   22
+  ],
+  "notStarted": [
+   23
+  ],
+  "deferred": "Only optional tuning without measured user impact. No required condition deferred."
+ },
+ "phoneCases": {
+  "1-previous": {
+   "testSearch()": "Failed",
+   "testSelectionTraits()": "Passed"
+  },
+  "2-candidate": {
+   "testSearch()": "Passed",
+   "testSelectionTraits()": "Passed"
+  },
+  "3-candidate": {
+   "testSearch()": "Passed",
+   "testSelectionTraits()": "Passed"
+  },
+  "4-previous": {
+   "testSearch()": "Passed",
+   "testSelectionTraits()": "Passed"
+  },
+  "5-published": {
+   "testSearch()": "Passed",
+   "testSelectionTraits()": "Passed"
+  }
+ },
+ "phoneMissing": {
+  "1-previous": {
+   "settled-no-provider": "Expected one PNG for settled-no-provider"
+  }
+ },
+ "phoneSearchBounds": {
+  "1-previous vs 2-candidate": [
+   876,
+   1484,
+   926,
+   1534
+  ],
+  "1-previous vs 3-candidate": [
+   876,
+   1484,
+   926,
+   1534
+  ],
+  "1-previous vs 4-previous": [
+   876,
+   1484,
+   926,
+   1534
+  ],
+  "1-previous vs 5-published": [
+   416,
+   1476,
+   926,
+   1541
+  ],
+  "2-candidate vs 3-candidate": null,
+  "2-candidate vs 4-previous": null,
+  "2-candidate vs 5-published": [
+   416,
+   1476,
+   421,
+   1541
+  ],
+  "3-candidate vs 4-previous": null,
+  "3-candidate vs 5-published": [
+   416,
+   1476,
+   421,
+   1541
+  ],
+  "4-previous vs 5-published": [
+   416,
+   1476,
+   421,
+   1541
+  ]
+ },
+ "settings": {
+  "intel15": {
+   "requested": 24,
+   "available": 24,
+   "comparedAXEqual": 24,
+   "pixelDifferences": {
+    "Dark/compact-general": {
+     "between": [
+      1,
+      1
+     ]
+    },
+    "Dark/normal-general": {
+     "between": [
+      1,
+      1
+     ]
+    },
+    "Dark/normal-providers": {
+     "between": [
+      2,
+      2
+     ]
+    },
+    "Light/compact-general": {
+     "between": [
+      1,
+      1
+     ]
+    },
+    "Light/normal-general": {
+     "between": [
+      1,
+      1
+     ]
+    },
+    "Light/normal-providers": {
+     "between": [
+      1,
+      1
+     ]
+    }
+   }
+  },
+  "intel26": {
+   "requested": 24,
+   "available": 18,
+   "comparedAXEqual": 18,
+   "pixelDifferences": {
+    "Light/compact-general": {
+     "between": [
+      13,
+      13
+     ]
+    }
+   },
+   "missing": [
+    "reference/Dark/compact-information.ax.txt",
+    "reference/Dark/normal-information.ax.txt",
+    "candidate/Dark/normal-usage.ax.txt",
+    "reference/Light/compact-information.ax.txt",
+    "candidate/Light/compact-usage.ax.txt",
+    "reference/Light/normal-information.ax.txt"
+   ]
+  },
+  "arm64": {
+   "requested": 24,
+   "available": 24,
+   "comparedAXEqual": 24,
+   "pixelDifferences": {}
+  }
+ },
+ "menu": {
+  "macos-arm64-storage-and-menu": {
+   "order": [
+    "release",
+    "rust"
+   ],
+   "changes": {
+    "original": 4,
+    "held": 0,
+    "fixed": 0,
+    "releaseFirstToHeld": 4,
+    "rustFirstToHeld": 0,
+    "releaseHeldToFixed": 0,
+    "rustHeldToFixed": 0
+   }
+  },
+  "arm64-menu-opposite-order-1": {
+   "order": [
+    "rust",
+    "release"
+   ],
+   "changes": {
+    "original": 4,
+    "held": 0,
+    "fixed": 0,
+    "rustFirstToHeld": 4,
+    "releaseFirstToHeld": 0,
+    "rustHeldToFixed": 0,
+    "releaseHeldToFixed": 0
+   }
+  },
+  "macos-x86_64-storage-and-menu": {
+   "order": [
+    "release",
+    "rust"
+   ],
+   "changes": {
+    "original": 0,
+    "held": 0,
+    "fixed": 0,
+    "releaseFirstToHeld": 0,
+    "rustFirstToHeld": 0,
+    "releaseHeldToFixed": 0,
+    "rustHeldToFixed": 0
+   }
+  }
+ },
+ "intel26RecoveryTimeouts": {
+  "236": [
+   "candidate"
+  ],
+  "237": [
+   "candidate",
+   "published"
+  ],
+  "238": [
+   "published"
+  ],
+  "239": [
+   "published"
+  ],
+  "240": [
+   "candidate"
+  ]
+ },
+ "archives": {
+  "arm64-menu-opposite-order-1": "16947497766 sha256:798ce48c7d5907b154b1686194e6bdcd7e4d9a8b593f421f59421b957eb35db9",
+  "arm64-menu-reference-49683557614": "16946532559 sha256:a06428098b117df1d9977a6ea2f9a9ada75d62f21f3dc9ad16fe088ba1787aa9",
+  "iphone": "16952401036 sha256:d19fac72362306073e942c758b6dab466177d9381e30d499392454f93a18140e",
+  "iphone-dashboard-source-freshness": "16951683967 sha256:22eebbf7bbbbfcc27e2b2a3ed33d8444897d28d16f755c14bcd407d5fdfc1d76",
+  "macos-15-intel-desktop-comparison": "16949305728 sha256:777fc1d8f0c930918fda5152df557ce8173d9a6b06f51e3576fa2a9b9d35a78d",
+  "macos-app-resource-comparison": "16949303212 sha256:80b1a25007d7aea7e68fe811751306c681b231eaa2a6f00be192f3942139bdb6",
+  "macos-app-resource-comparison-x86_64": "16949519526 sha256:0c837bf1fb03b7d0193584f52e0c1512ff8ae2a4a176263c2301a7f68c6ae792",
+  "macos-arm64-storage-and-menu": "16946642498 sha256:33327ac81d9ed6f38234e955ae0f5170b8933da8ca8876ea123c667734675a20",
+  "macos-launch-comparison": "16948677242 sha256:50ac130470c273da8001ce93af771da16cffdec799cd6b0be3f2b1a2ccfca41a",
+  "macos-launch-comparison-x86_64": "16948785691 sha256:b9fd8c1a7d60956d1587046449ca8e9a44179cc4d2545d001b1ca7934ee179bf",
+  "macos-migration-installation": "16949143399 sha256:6ba5ca317a6179ed549bb0bbf8a99c2b0925d8f8f652ef561e6a22f61775ab32",
+  "macos-migration-installation-x86_64": "16949003025 sha256:bcc8591a4558fcf5d68e72a1dd5189f304ec27da248ff8065197df456cf38e6f",
+  "macos-migration-qa-6ceb899f1001318335e95b70b383b9b9e10317f5": "16946572681 sha256:bc0e39c78dc71250a78832a95e8b013f9d0c491f16a2ad86b9724a154755ad57",
+  "macos-settings-window-comparison": "16949647157 sha256:5919bdc5ad7d0d172549bcd0288f2cb33f879a819e2b92040094f2e6708a0f6d",
+  "macos-settings-window-comparison-x86_64": "16948796523 sha256:6cdf7091c6aff04f209b2323d40627cd18fa02660d1e7b23427a3e34a7eae0ab",
+  "macos-x86_64-storage-and-menu": "16947192784 sha256:57a508530b6b00269fcbae64970d24f65e947c139434aeb3cfafc2ed5462a09b",
+  "windows-arm64-migration-installation": "16948417674 sha256:ae89b8d38242dc62306917cad23613b845132b36e1e0371f84cd8fa58fc0ecc5",
+  "windows-arm64-source-frames-1": "16946832610 sha256:86a96bbdc4ce7be9fce0ae194cb432e3284a6a58a325690d614bc15860783843",
+  "windows-arm64-tray-menu": "16949665904 sha256:570e42c7c26f93820a9dc6afd8b9d0825e1309dfc59b2cfb700c5ee92048bdf8",
+  "windows-x64-migration-installation": "16949025157 sha256:ba2235ff05219f145aae29837832f318c6cdb42edc8dbf1a3c38593f9b93e16c",
+  "windows-x64-source-frames-1": "16947267999 sha256:ab00e18a340c8cd7e5def20c17b263cd8ec2982faf495c3fdb67bfd441c19d06",
+  "windows-x64-tray-menu": "16948705953 sha256:ecea41fd351348b8ff8ae78beb61d7d3211f1f865e3815103d43a82988992200"
+ },
+ "localAppleSilicon": {
+  "command": [
+   "-B",
+   "Scripts/prepare_swift_dependencies.py",
+   "--scratch-path",
+   ".build/owned-account-integrated-20261207",
+   "--run-swift",
+   "test",
+   "--jobs",
+   "3",
+   "--filter",
+   "CodeRimUsageCoreTests|CodexUsageStressTests|SQLiteFingerprintFileTypeTests|SQLiteDatabaseTests|CodexUsageCollectorTests",
+   "-Xswiftc",
+   "-warnings-as-errors"
+  ],
+  "subset": true,
+  "logSha256": "ceacb0c95643a2279c820d346fbaea83ad54d3c58b7e0a7278ce36c41d7902ad",
+  "bundles": {
+   "CodeRimUsageCoreTests.xctest": 2,
+   "CodeRimTests.xctest": 60,
+   "CodeRimCompanionTests.xctest": 0
+  },
+  "passed": 62,
+  "archive": "4ba0e26ff85530d028b95f8837f106068373402ebf2df41cc21686a2123ce96f",
+  "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "supplementary": {
+   "local": "2c589c08c2d3432b092a8cb81cb5e768c8ce76b6",
+   "underlyingSource": "6ceb899f1001318335e95b70b383b9b9e10317f5",
+   "appTestsExecutable": "5439e284481214c2cfafeb977e67c898668a9700ae05e5d296630dbb828333ec",
+   "cliExecutable": "58e705a6b23540f2288bae72f3cf975b09fd0e5354a3f859b332d6c0a0d5f7d4",
+   "results": {
+    "ProviderFetchMatrixTests": {
+     "exitCode": 0,
+     "digest": "d72e9e72abac9ce8391bdfabb153985f8601c6a1b82c8b1af6cb9d0f0f3039fe",
+     "checks": 1357,
+     "failures": 0
+    },
+    "ProviderAddFlowMatrixTests": {
+     "exitCode": 0,
+     "digest": "ad08f3374938040f1b35bd9bfc5b2fc4749388b8750e9a2940daed65564ddf15",
+     "checks": 477,
+     "failures": 0
+    },
+    "cli": {
+     "exitCode": 0,
+     "digest": "4f2504a70dee0e1d46ac16f15bed11771242a4bdfd393c67b9b27b35005c079b",
+     "checks": 116,
+     "providers": 70
+    }
+   },
+   "scope": "Synthetic matrix tests and CLI process checks in disposable homes on a Mac. An unassigned hosted suite remains open."
+  },
+  "storage": {
+   "checkedSource": "2c589c08c2d3432b092a8cb81cb5e768c8ce76b6",
+   "ciSource": "6ceb899f1001318335e95b70b383b9b9e10317f5",
+   "arch": "arm64",
+   "digest": "605787e78e97b0adb149f1a0bc340db2cdee7aa73a4d085b464176fb519a3cfb",
+   "result": 0,
+   "archive": "773b7c2210b3b9246d92d9a02c9fcc3bddbdb0d61cb1ce133a58bc548ca9c046",
+   "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+   "warningCount": 0,
+   "fixtures": [
+    "snapshot-quality",
+    "sqlite-legacy-ids",
+    "claude-tail-activity/compare-projections.py",
+    "claude-monitor-poll",
+    "storage-identity-contract",
+    "macos-session-groups",
+    "import-selection",
+    "sqlite-history-maintenance",
+    "analytics-catalog-join",
+    "sqlite-checkpoint",
+    "statistics-bounds",
+    "macos-thread-catalog",
+    "analytics-db-contract",
+    "sqlite-session-counter",
+    "sqlite-event-import",
+    "source-discovery",
+    "notch-family-totals",
+    "session-completion",
+    "source-fingerprint",
+    "companion-providers/check.py",
+    "cli-link-install/check.py",
+    "sqlite-import-policy",
+    "session-watcher",
+    "sqlite-schema-runtime",
+    "usage-refresh",
+    "source-read-snapshot/check.py",
+    "usage-snapshot-read/check.py"
+   ]
+  },
+  "reopen": {
+   "local": "2c589c08c2d3432b092a8cb81cb5e768c8ce76b6",
+   "source": "6ceb899f1001318335e95b70b383b9b9e10317f5",
+   "previous": "e6d71836939c90159e6bb87b615f3a23283fca1e",
+   "previousArchive": "9acb1149e2039e9c46e9920facd862fd117b8339888dce8e7a85081da34bebf5",
+   "currentArchive": "773b7c2210b3b9246d92d9a02c9fcc3bddbdb0d61cb1ce133a58bc548ca9c046",
+   "warningCount": 0,
+   "result": "288821ee59c7f8460f1bae037bd3de1bc9e5f25e393131228ba65bcc901d322f",
+   "cases": {
+    "compatible": {
+     "references": [
+      "published",
+      "previous",
+      "candidate"
+     ],
+     "scenarios": 122,
+     "rows": 2878,
+     "events": 108,
+     "evidence": 281,
+     "failedReads": 2,
+     "sha256": "b979572106cdbb94ea12dc60fcb6c9ae5838ce315ce84453d4dcfbf49a8998a3"
+    },
+    "damaged": {
+     "references": [
+      "previous",
+      "candidate"
+     ],
+     "scenarios": 32,
+     "rows": 192,
+     "events": 48,
+     "evidence": 24,
+     "failedReads": 0,
+     "sha256": "ce96e6f1ab5bd39a9ab0338a51c2cdc12cf8cefe351a08b5b121dbab8e26e293"
+    }
+   }
+  },
+  "initialHomebrewAttempt": {
+   "sha256": "33314bc7be9501e79c164ef1aebbe437380fa7bba98b345daed0e5f51cca34d1",
+   "result": 1,
+   "fatalLinkWarnings": 4,
+   "aboveDeploymentTarget": 391
+  },
+  "cancelled": {
+   "macos-tests": {
+    "id": 153038918802,
+    "messages": [
+     "The job was not acquired by Runner of type hosted even after multiple attempts",
+     "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+    ]
+   },
+   "macos (macos-26, storage)": {
+    "id": 153039006807,
+    "messages": [
+     "The job was not acquired by Runner of type hosted even after multiple attempts",
+     "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+    ]
+   }
+  }
+ },
+ "deploymentTargets": {
+  "ciRevision": "6ceb899f1001318335e95b70b383b9b9e10317f5",
+  "local": "2c589c08c2d3432b092a8cb81cb5e768c8ce76b6",
+  "qaArtifact": 16946572681,
+  "summary": {
+   "default": {
+    "sha256": "c7dfc1e3861d7eb3b967ce7db6351d0988ac8f0ff0463afc93e82ca078074905",
+    "arches": {
+     "arm64": {
+      "14.0": 45,
+      "26.0": 391,
+      "objects": 436,
+      "laterThan14": 391
+     }
+    }
+   },
+   "rustup": {
+    "sha256": "4ba0e26ff85530d028b95f8837f106068373402ebf2df41cc21686a2123ce96f",
+    "arches": {
+     "arm64": {
+      "14.0": 45,
+      "11.0": 391,
+      "objects": 436,
+      "laterThan14": 0
+     }
+    }
+   },
+   "packagedBridge": {
+    "sha256": "4a3336baed64c85ee2fff3a932020261037e7c58b38e78faeebbb58fecf98f56",
+    "arches": {
+     "arm64": {
+      "14.0": 45,
+      "11.0": 409,
+      "objects": 454,
+      "laterThan14": 0
+     },
+     "x86_64": {
+      "14.0": 46,
+      "10.12": 312,
+      "objects": 358,
+      "laterThan14": 0
+     }
+    }
+   }
+  },
+  "scope": "Deployment version in Mach-O members with load commands. This does not test real OS availability or signed packages."
+ },
+ "windowsMobileTrial": {
+  "revision": "2c589c08c2d3432b092a8cb81cb5e768c8ce76b6",
+  "published": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "trial": {
+   "checks": 3680,
+   "categories": {
+    "empty": 2,
+    "disabled": 2,
+    "caps": 14,
+    "disabled-interleaved": 14,
+    "empty-limits": 6,
+    "numeric-ranges": 816,
+    "local-usage": 48,
+    "rank-ties-duplicate-reset-freshness": 378,
+    "seed-240": 2400
+   },
+   "providers": 11790,
+   "windows": 20400,
+   "methods": [
+    "v2.1.41",
+    "current",
+    "single",
+    "rust"
+   ],
+   "wireSha256": "D38E8F97DF492E3A2E450697BEB408FF230D7944E0D180189523DA6078E8551A",
+   "runtime": "10.0.12",
+   "platform": "macOS 26.6.2",
+   "arch": "Arm64",
+   "zone": "ROK",
+   "bridge": true
+  },
+  "medians": {
+   "0": {
+    "current": {
+     "ns": 314.95,
+     "cpuNs": 306.0,
+     "managedBytes": 224.0
+    },
+    "rust": {
+     "ns": 181.82,
+     "cpuNs": 175.13,
+     "managedBytes": 144.0
+    },
+    "single": {
+     "ns": 183.61,
+     "cpuNs": 177.1,
+     "managedBytes": 168.0
+    }
+   },
+   "1": {
+    "current": {
+     "ns": 1487.2,
+     "cpuNs": 1461.06,
+     "managedBytes": 1264.0
+    },
+    "rust": {
+     "ns": 630.03,
+     "cpuNs": 624.78,
+     "managedBytes": 608.0
+    },
+    "single": {
+     "ns": 619.27,
+     "cpuNs": 618.16,
+     "managedBytes": 608.0
+    }
+   },
+   "2": {
+    "current": {
+     "ns": 2487.97,
+     "cpuNs": 2483.14,
+     "managedBytes": 2176.0
+    },
+    "rust": {
+     "ns": 1121.32,
+     "cpuNs": 1121.34,
+     "managedBytes": 1104.0
+    },
+    "single": {
+     "ns": 1114.79,
+     "cpuNs": 1114.86,
+     "managedBytes": 1104.0
+    }
+   },
+   "8": {
+    "current": {
+     "ns": 6998.5,
+     "cpuNs": 6906.92,
+     "managedBytes": 7352.0
+    },
+    "rust": {
+     "ns": 2883.38,
+     "cpuNs": 2857.63,
+     "managedBytes": 4072.0
+    },
+    "single": {
+     "ns": 2775.85,
+     "cpuNs": 2747.56,
+     "managedBytes": 4072.0
+    }
+   },
+   "100": {
+    "current": {
+     "ns": 73772.22,
+     "cpuNs": 72680.56,
+     "managedBytes": 83120.0
+    },
+    "rust": {
+     "ns": 28028.61,
+     "cpuNs": 27332.64,
+     "managedBytes": 45984.0
+    },
+    "single": {
+     "ns": 26067.22,
+     "cpuNs": 25663.19,
+     "managedBytes": 45984.0
+    }
+   }
+  },
+  "rounds": 12,
+  "files": {
+   "verified.json": "dff0c2f6ca1253f5907b6d405c937a00905916501748a1b3d085544e8206f80a",
+   "timings.jsonl": "007dcef769ad435ddaecb6a6130752e24fbdb83c275030d850eb0898c1527a79",
+   "hashes.json": "5051eb8628fe5ef85a9e691f46a3e94d61006cef7bf74617296570e130ada7e6",
+   "batch-template.rs": "3e7f365d78b60a507e930d21b363e976fd3a70c0b0a4813b652b807a0c99ffbb",
+   "generate.py": "701276754e8cb38024d8cebdad1370ec534c78b394731a2078dc009cd12e0375"
+  },
+  "scope": "Synthetic Windows MobileSnapshotBuilder.Create trial on macOS ARM64 .NET. Time per call and managed allocation only. No Windows runtime, network transport, native heap or end-to-end performance inference."
+ },
+ "scope": "Main PID on AC, empty isolated profile, six launch pairs, three 90-second idle pairs after 45 seconds of warmup. No inference of battery life. UI evidence is from hosted VMs or Simulator. All failed comparisons remain open."
+}
