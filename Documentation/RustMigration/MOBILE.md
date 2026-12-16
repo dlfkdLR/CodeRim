@@ -62,6 +62,8 @@ The specialization requires at least 2 KiB of response data and 24–1,700 combi
 
 The phone negotiates device selection versions on snapshots and sends its confirmed ID and pairing version to `POST /v1/device-removals`. A stale pairing or a rollback to v2.1.41 refreshes the list and asks the owner to choose again. When connected to an older relay, the new phone sends a legacy command only after matching its selection to one unchanged list entry and one literal path segment. Phones running v2.1.41 retain their original behavior. [Mixed-release scenarios and limitations](verification/2026-12-01/relay-removal-rollback.json)
 
+The 404 from v2.1.41 protects that pending request only. Its next full cleanup can delete a restored computer after an unrelated login expires. Keep the retention patch on both Worker entry points during [Relay recovery](../../MobileRelay/migration/README.md#relay-recovery).
+
 ## Initial optional-build comparison
 
 Using the original v2.1.41 app model and shared state, the default Swift candidate, and the opt-in Rust candidate, the host differential compared 920 selection operations and 5,000 Live Activity update pairs. The option IDs, names, requested updates or rejections, and state ordering decisions were byte-identical. The combined result SHA-256 was `1a76014821ddd4b3d5ccdfafe7f9087fe72814238efd1da5b4aa547ce4a9c58c`. Inputs included duplicate and canonically equivalent identifiers, empty and oversized selections, absent timestamps, tied revisions, and nonfinite directly constructed timestamps.

@@ -40,7 +40,7 @@ When a desktop posts a report with at least 16 providers and sessions combined, 
 
 Run `node Scripts/rust_migration/relay-snapshot-equality/check-policy.mjs <output.json>` for field and numeric boundaries. In the same directory, `check-worker.mjs <miniflare-install-dir> <output.json>` verifies actual HTTP replies, SQL rows, repeated failures and restarts. The `measure.mjs` script takes those two arguments plus the macOS process counter. The measured costs and restored-row cases are in `Documentation/RustMigration/verification/2026-11-30/relay-snapshot-equality.json`.
 
-The default Worker uses Rust to retire expired sessions and decide whether an account needs to retain a departed desktop’s last sequence. An expired pairing offer removes a computer only if it has never reported. When a restored desktop’s stored identity disagrees with its SQLite row, automatic cleanup preserves the device record and its usage. The expired credential still retires, and the owner can pair a replacement, remove the retained computer, or delete the account. These operations use the existing SQLite schema.
+The default Worker uses Rust to retire expired sessions and decide whether an account needs to retain a departed desktop’s last sequence. An expired pairing offer removes a computer only if it has never reported. When a restored desktop’s stored identity disagrees with its SQLite row, automatic cleanup preserves the device record and its usage. The expired credential still retires, and the owner can pair a replacement, remove the retained computer, or delete the account. When a restored computer references another owner's login or a mobile login, the Worker records the device ID and session in `device_retention_guards` before retiring that login. Later cleanup preserves the matching row.
 
 The scripts under `Scripts/rust_migration/relay-expiry-maintenance/` compare the released and migration Workers. Run `check-policy.mjs` with Node to check the packaged Wasm. Run `check-worker.mjs` and `check-restore.mjs` with a local Miniflare installation directory and an output JSON path to check the HTTP responses, alarms, transactions, persisted files, and replacement pairing. The CPU measurements in `Documentation/RustMigration/verification/2026-11-30/relay-expiry-maintenance.json` include the local workerd process, with the shorter and longer uninterrupted alarm workloads recorded separately.
 
@@ -51,3 +51,14 @@ Run the policy and HTTP comparisons in `Scripts/rust_migration/relay-snapshot-sa
 The default Worker keeps live request counts and expiry times in a private Rust/Wasm instance for each Relay object. At the 10,000-window boundary the engine checks the earliest expiry before scanning the table. The SQL-backed limits keep using the existing digest, row types and database queries. A denied durable request leaves its stored row intact.
 
 The comparisons in `Scripts/rust_migration/relay-request-admission/` exercise synthetic clocks, the packaged Wasm, local workerd Fetch, and closed SQLite files across fresh instances. Run `check-policy.mjs` with Node. Run `check-worker.mjs <miniflare-directory> <output.json>` for the Worker and database sequences. The cost measurements use the same macOS process counter as the other Relay comparisons.
+
+## Relay recovery
+
+**Do not roll a protected store back to the original v2.1.41 or `0db2808b` Worker.** Both ignore the retention table. In local Miniflare each reopened four synthetic stores with the device intact, then deleted it in all four on the first full cleanup.
+
+1. Verify a recoverable backup. Check the retained device and usage rows, owner and role mismatches, session links and guard entries. Keep the original records intact.
+2. If Wasm must be disabled, prepare a separate build with `src/worker.mjs` from the same patched revision. Changing the Rust feature flags alone leaves the Wasm import in place. Verify the fallback bundle has no Wasm dependency.
+3. Preserve the `coderim-relay` Worker, `RELAY` binding, `RelayObject` class, named object `relay`, existing SQLite storage, Pages routing and APNs settings. Keep the Free plan.
+4. After reopening and the first full cleanup, compare protected rows, usage sequences, active sessions and guards with the backup. Stop on unexpected changes. Exercise explicit device and account deletion only on isolated test copies.
+
+Local Miniflare alternated both patched entry points in 24 synthetic scenarios with 96 database opens and integrity checks. The same cases passed on Wrangler 4.168.0 dry-run bundles. The JavaScript build contained no Wasm file and the default build contained one. [Verification scope](../../Documentation/RustMigration/VERIFICATION.md) covers these local runs. Production recovery remains unverified.

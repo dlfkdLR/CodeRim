@@ -4,6 +4,8 @@
 
 Cloudflare Worker with one SQLite-backed Durable Object. Deploy it on the Workers **Free** plan only: it cannot bill, and when a daily allowance runs out, requests fail until 00:00 UTC. The relay rations its own use before that point, pausing new connections and notifying connected people. Keep the APNs key in Wrangler secrets, never in Git. This source is not an already deployed service.
 
+**Protect restored computers during recovery.** The original v2.1.41 and `0db2808b` Workers can delete retained usage on the first full cleanup. For a JavaScript fallback, use `src/worker.mjs` from the same patched revision. [Recovery checks and limits](migration/README.md#relay-recovery)
+
 ```sh
 npm test                 # Node 24, no dependencies
 npx wrangler deploy --dry-run --outdir ./.wrangler/local-build
