@@ -117,8 +117,23 @@ jobs:
       - name: Verify and extract the exact x64 archive
         run: ./Windows/Scripts/expand-release-archive.ps1 -Architecture x64
       - name: MSI lifecycle and rollback on x64
+        id: x64_msi
         run: |
           $setup = (Get-ChildItem Artifacts/packaged -Filter '*-x64-Setup.msi' -Recurse).FullName
+          # Parity keeps the original pointer. Start this independent smoke above
+          # the history buttons so the MSI can be compared to the ZIP and MSIX.
+          if ($env:GITHUB_ACTIONS -ceq 'true' -and $env:RUNNER_ENVIRONMENT -ceq 'github-hosted') {
+            try {
+              Add-Type -AssemblyName System.Windows.Forms
+              $area = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+              $point = [System.Drawing.Point]::new($area.Left + $area.Width / 2, $area.Top + $area.Height / 3)
+              [System.Windows.Forms.Cursor]::Position = $point
+              if (-not [System.Windows.Forms.Cursor]::Position.Equals($point)) { throw 'Hosted cursor did not move.' }
+            } catch {
+              Write-Warning "Pointer setup failed. Finish all installation checks before reporting the failure."
+              'pointer_error=true' >> $env:GITHUB_OUTPUT
+            }
+          }
           ./Windows/Scripts/test-installer.ps1 -Architecture x64 -Installer $setup -VerifyRustAccounting
       - name: Native x64 UI and CLI regressions
         run: ./Windows/Scripts/test-native.ps1 -Architecture x64
@@ -133,6 +148,9 @@ jobs:
         run: |
           $package = (Get-ChildItem Artifacts/store -Filter 'CodeRim-Windows-*-x64.msix').FullName
           ./Windows/Scripts/test-msix.ps1 -Package $package -Architecture x64 -OwnedAccounts
+      - name: Report x64 input setup failure after all package checks
+        if: ${{ !cancelled() && steps.x64_msi.outputs.pointer_error == 'true' }}
+        run: throw 'Unable to set the initial hosted pointer position for the MSI comparison.'
       - name: Upload x64 execution evidence
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
