@@ -30,25 +30,31 @@ public sealed class InvalidHistoryDateTests : IDisposable
     public void RejectsInvalidStoredDatesUntilRecoveredWithoutChangingRows(string table, string column, long invalid)
     {
         var repo = new UsageRepository(Database);
+        var schema = Execute("PRAGMA schema_version", 0);
         repo.Merge("claude", [Row("other") with { Provider = "claude" }]);
         repo.Merge("codex", [Row("kept")], [new("s", null, [new("image", Time, 1)])
             { StartedAt = Time, ProjectName = "Project", ProjectObservedAt = Time }]);
+        Assert.Equal(schema, Execute("PRAGMA schema_version", 0));
         var update = $"UPDATE {table} SET {column}=$time WHERE provider='codex' RETURNING {column}";
         Assert.Equal(invalid, Execute(update, invalid));
         var restored = new UsageRepository(Database);
-        if (table == "events")
+        // All three readers must preserve the released platform exception and message.
+        void AssertDateError(Action read)
         {
-            // The public reader preserves the released conversion error, including its message.
             var expected = Assert.Throws<ArgumentOutOfRangeException>(() => DateTimeOffset.FromUnixTimeMilliseconds(invalid));
-            var actual = Assert.Throws<ArgumentOutOfRangeException>(() => restored.Read("codex"));
+            var actual = Assert.Throws<ArgumentOutOfRangeException>(read);
             Assert.Equal(expected.ParamName, actual.ParamName);
             Assert.Equal(expected.Message, actual.Message);
-            Assert.Throws<InvalidDataException>(() => restored.Statistics("codex"));
         }
-        else Assert.Throws<InvalidDataException>(() => restored.ReadSessionDetails("codex"));
-        Assert.Throws<InvalidDataException>(() => restored.EnsureHistoryReadable("codex"));
-        Assert.Throws<InvalidDataException>(() => restored.Merge("codex", [Row("kept"), Row("other")]));
-        Assert.Throws<InvalidDataException>(() => restored.Rebuild("codex", [Row("other")]));
+        if (table == "events")
+        {
+            AssertDateError(() => restored.Read("codex"));
+            AssertDateError(() => restored.Statistics("codex"));
+        }
+        else AssertDateError(() => restored.ReadSessionDetails("codex"));
+        AssertDateError(() => restored.EnsureHistoryReadable("codex"));
+        AssertDateError(() => restored.Merge("codex", [Row("kept"), Row("other")]));
+        AssertDateError(() => restored.Rebuild("codex", [Row("other")]));
         Assert.Equal(invalid, Execute($"SELECT {column} FROM {table} WHERE provider='codex'", 0));
         Assert.Equal(1L, Execute("SELECT COUNT(*) FROM events WHERE provider='codex'", 0));
         restored.EnsureHistoryReadable("claude");
@@ -59,6 +65,7 @@ public sealed class InvalidHistoryDateTests : IDisposable
         Assert.Equal("kept", Assert.Single(restored.Read("codex")).EventKey);
         Assert.Equal("image", Assert.Single(Assert.Single(restored.ReadSessionDetails("codex")).Attachments).Id);
         Assert.Equal(2, restored.Merge("codex", [Row("added")]).Count);
+        Assert.Equal(schema, Execute("PRAGMA schema_version", 0));
     }
 
     [Fact]

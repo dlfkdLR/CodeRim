@@ -92,10 +92,8 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
                     Events[id] = history; SessionDetails[id] = sessions;
                     RecordLocalAnalyticsRead(id, through);
                 }
-                catch (Exception error) when (error is InvalidDataException
-                    or ArgumentOutOfRangeException { ParamName: "milliseconds" })
+                catch (Exception error) when (IsUnreadableHistory(error))
                 {
-                    // Read preserves the public DateTimeOffset conversion error.
                     // An unreadable provider must not prevent startup or publish a partial load.
                     MarkHistoryUnreadable(id);
                 }
@@ -170,6 +168,10 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
             AnalyticsSources[id] = frame with { Local = retained };
     }
 
+    // A restored date can fail the platform conversion in any of the three public readers.
+    private static bool IsUnreadableHistory(Exception error) =>
+        error is InvalidDataException or ArgumentOutOfRangeException { ParamName: "milliseconds" };
+
     internal Task WaitForLocalIdleAsync() => localScanTask ?? Task.CompletedTask;
     internal Task RefreshLocalAsync()
     {
@@ -235,11 +237,11 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
                         Status = scan.StatusMessage;
                         if (settings.Current.DebugLogging) AppDiagnostics.Record(id, scan.Snapshot.Quality.ToString(), events.Count);
                     }
-                    catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException
+                    catch (Exception error) when (IsUnreadableHistory(error) || error is IOException or UnauthorizedAccessException
                         or System.Security.SecurityException or Microsoft.Data.Sqlite.SqliteException)
                     {
                         if (generation != Generation(id) || !CanPublishLocalAnalytics(id, analyticsEpoch, maintenance: false)) continue;
-                        if (error is InvalidDataException) MarkHistoryUnreadable(id);
+                        if (IsUnreadableHistory(error)) MarkHistoryUnreadable(id);
                         else Usage[id] = LocalTokenPresentation.AfterFailure(Usage.GetValueOrDefault(id));
                         Status = "Local history could not be refreshed. Your existing reading is retained.";
                     }

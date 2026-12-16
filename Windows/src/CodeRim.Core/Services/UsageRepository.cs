@@ -77,12 +77,10 @@ public sealed partial class UsageRepository
     public const long SchemaVersion = 2; // 2: repaired_events
     /// The database was written by a newer CodeRim: readable, but every write is refused.
     public bool IsNewerSchema { get; }
-    private long RequireCurrentSchema(SqliteCommand? command = null)
+    private void RequireCurrentSchema(SqliteCommand? command = null)
     {
-        var version = command is null ? SchemaVersion : ReadSchemaVersion(command);
-        if (IsNewerSchema || version > SchemaVersion)
+        if (IsNewerSchema || (command is not null && ReadSchemaVersion(command) > SchemaVersion))
             throw new InvalidDataException("Local history was saved by a newer version of CodeRim. Update CodeRim to keep it current.");
-        return version;
     }
 
     /// Number of rows corrected by the last write. A snapshot uses only repairs within its own periods.
@@ -107,18 +105,8 @@ public sealed partial class UsageRepository
         using var transaction = connection.BeginTransaction();
         using var command = connection.CreateCommand();
         command.Transaction = transaction;
-        if (RequireCurrentSchema(command) == SchemaVersion)
-        {
-            // Only a normal write may install these indexes. A failed validation or
-            // import rolls them back with the transaction. Reads also work without them.
-            command.CommandText = $"""
-                CREATE INDEX IF NOT EXISTS attachments_invalid_date ON attachments(provider) WHERE {InvalidAttachmentDate};
-                CREATE INDEX IF NOT EXISTS session_metadata_invalid_date ON session_metadata(provider) WHERE {InvalidSessionDate};
-                """;
-            command.ExecuteNonQuery();
-        }
-        // A merge could mask a corrupt date with MIN, and a rebuild deletes rows.
-        // Check the same write transaction before either can alter the original.
+        RequireCurrentSchema(command);
+        // Check before MIN can mask an invalid date or a rebuild can discard it.
         RequireHistoryDates(command, provider);
         if (replace)
         {
@@ -369,31 +357,33 @@ public sealed partial class UsageRepository
         command.ExecuteNonQuery();
     }
 
-    // SQLite partial indexes require identical, parameter-free predicates. These
-    // are DateTimeOffset's inclusive Unix millisecond bounds. NULL dates stay valid.
-    private const string OutsideRange = " NOT BETWEEN -62135596800000 AND 253402300799999";
-    private const string InvalidAttachmentDate = "time" + OutsideRange;
-    private const string InvalidSessionDate = "(started" + OutsideRange + " OR projectTime" + OutsideRange + ")";
-
-    // Keep both event range probes on the existing (provider,time) index.
+    // Keep both event range probes on the (provider,time) index. Session dates
+    // are not indexed. Check them in SQLite without materializing session objects.
     private static void RequireHistoryDates(SqliteCommand command, string provider)
     {
-        command.CommandText = $"""
-            SELECT EXISTS(SELECT 1 FROM events WHERE provider=$provider AND time<$min)
-                OR EXISTS(SELECT 1 FROM events WHERE provider=$provider AND time>$max)
-                OR EXISTS(SELECT 1 FROM attachments WHERE provider=$provider AND {InvalidAttachmentDate})
-                OR EXISTS(SELECT 1 FROM session_metadata WHERE provider=$provider AND {InvalidSessionDate})
+        command.CommandText = """
+            SELECT time FROM events WHERE provider=$provider AND time<$min
+            UNION ALL SELECT time FROM events WHERE provider=$provider AND time>$max
+            UNION ALL SELECT time FROM attachments WHERE provider=$provider AND time NOT BETWEEN $min AND $max
+            UNION ALL SELECT CASE WHEN started NOT BETWEEN $min AND $max THEN started ELSE projectTime END
+                FROM session_metadata WHERE provider=$provider
+                  AND (started NOT BETWEEN $min AND $max OR projectTime NOT BETWEEN $min AND $max)
+            LIMIT 1
             """;
         command.Parameters.AddWithValue("$provider", provider);
         command.Parameters.AddWithValue("$min", DateTimeOffset.MinValue.ToUnixTimeMilliseconds());
         command.Parameters.AddWithValue("$max", DateTimeOffset.MaxValue.ToUnixTimeMilliseconds());
-        if (command.ExecuteScalar() is not 0L)
+        if (command.ExecuteScalar() is { } invalid)
+        {
+            // Keep the public reader's exception and parameter for out-of-range milliseconds.
+            if (invalid is long milliseconds) _ = DateTimeOffset.FromUnixTimeMilliseconds(milliseconds);
             throw new InvalidDataException("Local history contains an invalid date.");
+        }
         command.Parameters.Clear();
     }
 
-    /// A cache hit still needs a readable history and repair ledger. Never create a
-    /// missing database or republish a cache over invalid restored timestamps.
+    /// A cached scan must still detect a damaged restore without creating a missing file.
+    /// Validate the stored dates and probe the repair ledger in the same read transaction.
     public void EnsureHistoryReadable(string provider)
     {
         using var connection = new SqliteConnection(new SqliteConnectionStringBuilder(connectionString)
@@ -458,14 +448,6 @@ public sealed partial class UsageRepository
         return result;
     }
 
-    private static DateTimeOffset HistoryDate(long milliseconds)
-    {
-        if (milliseconds < DateTimeOffset.MinValue.ToUnixTimeMilliseconds() ||
-            milliseconds > DateTimeOffset.MaxValue.ToUnixTimeMilliseconds())
-            throw new InvalidDataException("Local history contains an invalid date.");
-        return DateTimeOffset.FromUnixTimeMilliseconds(milliseconds);
-    }
-
     private static UsageEvent ReadEvent(SqliteDataReader reader, string provider) =>
         new UsageEvent(reader.GetString(0), DateTimeOffset.FromUnixTimeMilliseconds(reader.GetInt64(1)),
             new TokenUsage(reader.GetInt64(2) + reader.GetInt64(3) + (reader.IsDBNull(5) ? 0 : reader.GetInt64(5)), reader.GetInt64(3), reader.GetInt64(4), reader.IsDBNull(5) ? null : reader.GetInt64(5)),
@@ -476,10 +458,10 @@ public sealed partial class UsageRepository
     public IReadOnlyList<SessionDetails> ReadSessionDetails(string provider)
     {
         using var connection = Open();
+        // Keep session links and attachments on the same database snapshot.
         using var snapshot = connection.BeginTransaction(deferred: true);
         using var command = connection.CreateCommand();
         command.Transaction = snapshot;
-        if (!IsNewerSchema) RequireHistoryDates(command, provider);
         command.CommandText = "SELECT links.id,links.parentId,metadata.started,metadata.project,metadata.projectTime FROM session_links links LEFT JOIN session_metadata metadata ON metadata.provider=links.provider AND metadata.id=links.id WHERE links.provider=$provider";
         command.Parameters.AddWithValue("$provider", provider);
 #if CODERIM_RUST_ACCOUNTING
@@ -488,9 +470,9 @@ public sealed partial class UsageRepository
         var links = new List<SessionDetails>();
         using (var reader = command.ExecuteReader())
             while (reader.Read()) links.Add(new(reader.GetString(0), reader.IsDBNull(1) ? null : reader.GetString(1), []) {
-                StartedAt = reader.IsDBNull(2) ? null : HistoryDate(reader.GetInt64(2)),
+                StartedAt = reader.IsDBNull(2) ? null : DateTimeOffset.FromUnixTimeMilliseconds(reader.GetInt64(2)),
                 ProjectName = reader.IsDBNull(3) ? null : reader.GetString(3),
-                ProjectObservedAt = reader.IsDBNull(4) ? null : HistoryDate(reader.GetInt64(4)) });
+                ProjectObservedAt = reader.IsDBNull(4) ? null : DateTimeOffset.FromUnixTimeMilliseconds(reader.GetInt64(4)) });
         command.CommandText = "SELECT id,session,time,count FROM attachments WHERE provider=$provider";
         var images = new Dictionary<string, List<AttachmentObservation>>(StringComparer.Ordinal);
         using (var reader = command.ExecuteReader())
@@ -498,7 +480,7 @@ public sealed partial class UsageRepository
             {
                 var session = reader.GetString(1);
                 if (!images.TryGetValue(session, out var list)) images[session] = list = [];
-                list.Add(new AttachmentObservation(reader.GetString(0), HistoryDate(reader.GetInt64(2)), reader.GetInt32(3)));
+                list.Add(new AttachmentObservation(reader.GetString(0), DateTimeOffset.FromUnixTimeMilliseconds(reader.GetInt64(2)), reader.GetInt32(3)));
             }
         return links.Select(x => x with { Attachments = images.GetValueOrDefault(x.Id) ?? [] }).ToArray();
     }
@@ -539,8 +521,8 @@ public sealed partial class UsageRepository
         long bytes = 0;
         foreach (var path in new[] { databasePath, databasePath + "-wal" })
             if (File.Exists(path)) bytes = checked(bytes + new FileInfo(path).Length);
-        return new(bytes, reader.GetInt64(0), reader.IsDBNull(1) ? null : HistoryDate(reader.GetInt64(1)),
-            reader.IsDBNull(2) ? null : HistoryDate(reader.GetInt64(2)));
+        return new(bytes, reader.GetInt64(0), reader.IsDBNull(1) ? null : DateTimeOffset.FromUnixTimeMilliseconds(reader.GetInt64(1)),
+            reader.IsDBNull(2) ? null : DateTimeOffset.FromUnixTimeMilliseconds(reader.GetInt64(2)));
     }
 
     private SqliteConnection Open()
