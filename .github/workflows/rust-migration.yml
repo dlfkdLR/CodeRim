@@ -367,7 +367,9 @@ jobs:
       # Only a new dependency cache needs workspace products removed. XCTest
       # always links the merged archive outside the three cached directories.
       - name: Exclude local crates before saving simulator dependencies
-        if: &save-simulator-deps steps.simulator_deps.outputs.cache-hit != 'true' && steps.simulator_deps.outputs.cache-primary-key != ''
+        # YAML aliases make the cache recipe depend on every job in the workflow.
+        id: isolate_simulator_deps
+        if: steps.simulator_deps.outputs.cache-hit != 'true' && steps.simulator_deps.outputs.cache-primary-key != ''
         shell: bash
         env:
           IPHONEOS_DEPLOYMENT_TARGET: "17.2"
@@ -381,7 +383,7 @@ jobs:
             --target x86_64-apple-ios "${local_packages[@]}"
       # Keep external crates from a successful build even if a later simulator test fails.
       - name: Save compiled iPhone simulator dependencies
-        if: *save-simulator-deps
+        if: steps.isolate_simulator_deps.outcome == 'success'
         continue-on-error: true
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:

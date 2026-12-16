@@ -79,6 +79,21 @@ class MigrationRecipeTests(unittest.TestCase):
             "ruby", "-rpsych", "-e", 'puts Psych.parse_file(ARGV[0]).to_ruby["runs"]["steps"].find '
             '{ |step| step["id"] == "recipe" }.fetch("run")', action], text=True)
 
+    def test_simulator_cache_tracks_its_job_and_ignores_other_jobs(self):
+        path = self.parity.relative_to(self.root)
+        source = (SCRIPT.parents[1] / path).read_text()
+
+        def digest(workflow):
+            self.parity.write_text(workflow)
+            return subprocess.check_output(["ruby", SCRIPT, path, "mobile-contracts"], cwd=self.root)
+
+        original = digest(source)
+        unrelated = source.replace("\njobs:\n", "\njobs:\n  other: {runs-on: macos-26, steps: [{run: echo other}]}\n", 1)
+        self.assertNotEqual(source, unrelated)
+        self.assertEqual(original, digest(unrelated))
+        changed = source.replace("  mobile-contracts:\n", "  mobile-contracts:\n    env: {RUSTFLAGS: -Copt-level=1}\n", 1)
+        self.assertNotEqual(original, digest(changed))
+
     def recipe(self, job, event="push", ref="refs/heads/migration/full-rust"):
         path = self.parity if job.startswith("macos-") else self.ci
         variant = {"apple-tests": "tests", "macos-tests": "rust-migration-tests"}.get(job, "release")
