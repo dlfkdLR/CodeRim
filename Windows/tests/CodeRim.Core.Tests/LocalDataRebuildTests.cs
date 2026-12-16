@@ -11,6 +11,60 @@ public sealed class LocalDataRebuildTests : IDisposable
     public LocalDataRebuildTests() { Directory.CreateDirectory(directory); repository = new UsageRepository(Path.Combine(directory, "usage.sqlite")); }
     private static UsageEvent Event(string id, long input = 100, string provider = "codex", int minute = 0)
         => new(id, Time.AddMinutes(minute), new(input, 0, 10, 0), "gpt-6-astra", "project", "session", provider);
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RepeatedClearAfterClockRollbackKeepsTheLatestCutoffOnRestart(bool rebuild)
+    {
+        repository.Merge("claude", [Event("other", provider: "claude")]);
+        foreach (var minute in new[] { 2, 10, 3 })
+            repository.Clear("codex", Time.AddMinutes(minute));
+
+        var restored = new UsageRepository(Path.Combine(directory, "usage.sqlite"));
+        UsageEvent[] events = [Event("before", minute: 9), Event("at", minute: 10), Event("after", minute: 11)];
+        SessionDetails[] sessions = [new("session", null, [
+            new("before-image", Time.AddMinutes(9), 1), new("at-image", Time.AddMinutes(10), 1),
+            new("after-image", Time.AddMinutes(11), 1)])];
+        var result = rebuild ? restored.Rebuild("codex", events, sessions) : restored.Merge("codex", events, sessions);
+        Assert.Equal("after", Assert.Single(result).EventKey);
+        Assert.Equal("after-image", Assert.Single(Assert.Single(restored.ReadSessionDetails("codex")).Attachments).Id);
+        Assert.Equal("other", Assert.Single(restored.Read("claude")).EventKey);
+    }
+
+    [Theory]
+    [InlineData("clear")]
+    [InlineData("merge")]
+    [InlineData("rebuild")]
+    [InlineData("cache")]
+    public void AnOpenRepositoryDetectsANewerHistoryBeforeWritingOrReusingACache(string operation)
+    {
+        repository.Merge("codex", [Event("kept")], [new("session", null, [new("image", Time, 1)])]);
+        var path = Path.Combine(directory, "usage.sqlite");
+        using (var connection = new Microsoft.Data.Sqlite.SqliteConnection("Data Source=" + path + ";Pooling=False"))
+        {
+            connection.Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = "PRAGMA user_version = " + (UsageRepository.SchemaVersion + 1);
+            command.ExecuteNonQuery();
+        }
+
+        Assert.Throws<InvalidDataException>(() =>
+        {
+            switch (operation)
+            {
+                case "clear": repository.Clear("codex", Time); break;
+                case "merge": repository.Merge("codex", [Event("new")]); break;
+                case "rebuild": repository.Rebuild("codex", [Event("new")]); break;
+                case "cache": repository.EnsureHistoryReadable("codex"); break;
+                default: throw new ArgumentOutOfRangeException(nameof(operation));
+            }
+        });
+        var restored = new UsageRepository(path);
+        Assert.True(restored.IsNewerSchema);
+        Assert.Equal("kept", Assert.Single(restored.Read("codex")).EventKey);
+        Assert.Equal("image", Assert.Single(Assert.Single(restored.ReadSessionDetails("codex")).Attachments).Id);
+    }
+
     [Fact]
     public void RebuildReplacesInflatedDerivedCountersAndOldLinksWithoutTouchingOtherProvider()
     {

@@ -20,11 +20,17 @@ public sealed partial class UsageRepository
         using var command = connection.CreateCommand();
         // The schema carries a version from now on. A database written by a newer CodeRim is read as far
         // as its known columns allow and never written, so an older build cannot break what it does not know.
-        command.CommandText = "PRAGMA user_version";
-        var version = Convert.ToInt64(command.ExecuteScalar(), CultureInfo.InvariantCulture);
+        var version = ReadSchemaVersion(command);
+        if (version > SchemaVersion) { IsNewerSchema = true; return; }
+        command.CommandText = "PRAGMA journal_mode=WAL";
+        command.ExecuteNonQuery();
+        // A normal open must not take a writer lock. Pin the schema and all
+        // additive changes to one snapshot, reserving writes for older layouts.
+        using var migration = connection.BeginTransaction(deferred: version == SchemaVersion);
+        command.Transaction = migration;
+        version = ReadSchemaVersion(command);
         if (version > SchemaVersion) { IsNewerSchema = true; return; }
         command.CommandText = """
-            PRAGMA journal_mode=WAL;
             CREATE TABLE IF NOT EXISTS events (
                 provider TEXT NOT NULL, id TEXT NOT NULL, time INTEGER NOT NULL,
                 input INTEGER NOT NULL, cached INTEGER NOT NULL, output INTEGER NOT NULL, written INTEGER,
@@ -44,41 +50,37 @@ public sealed partial class UsageRepository
                 time INTEGER NOT NULL, count INTEGER NOT NULL, PRIMARY KEY(provider,id));
             """;
         command.ExecuteNonQuery();
-        // Existing schemas need only a read. Serialize actual migrations and
-        // recheck after acquiring the write lock in case another startup won.
-        bool HasContext()
+        command.CommandText = "PRAGMA table_info(events)";
+        var hasContext = false;
+        using (var columns = command.ExecuteReader())
+            while (columns.Read()) if (columns.GetString(1) == "highContext") { hasContext = true; break; }
+        if (!hasContext)
         {
-            command.CommandText = "PRAGMA table_info(events)";
-            using var columns = command.ExecuteReader();
-            while (columns.Read()) if (columns.GetString(1) == "highContext") return true;
-            return false;
+            command.CommandText = "ALTER TABLE events ADD COLUMN highContext INTEGER CHECK(highContext IN (0,1))";
+            command.ExecuteNonQuery();
         }
-        if (!HasContext())
-        {
-            using var migration = connection.BeginTransaction(); command.Transaction = migration;
-            if (!HasContext())
-            {
-                command.CommandText = "ALTER TABLE events ADD COLUMN highContext INTEGER CHECK(highContext IN (0,1))";
-                command.ExecuteNonQuery();
-            }
-            migration.Commit();
-        }
-        // Every version so far only adds tables or columns, which the statements above create when missing.
         if (version < SchemaVersion)
         {
-            command.Transaction = null;
             command.CommandText = "PRAGMA user_version = " + SchemaVersion.ToString(CultureInfo.InvariantCulture);
             command.ExecuteNonQuery();
         }
+        migration.Commit();
+    }
+
+    private static long ReadSchemaVersion(SqliteCommand command)
+    {
+        command.CommandText = "PRAGMA user_version";
+        return Convert.ToInt64(command.ExecuteScalar(), CultureInfo.InvariantCulture);
     }
 
     /// The schema this build reads and writes. Raise it with each migration added above.
     public const long SchemaVersion = 2; // 2: repaired_events
     /// The database was written by a newer CodeRim: readable, but every write is refused.
     public bool IsNewerSchema { get; }
-    private void RequireWritableSchema()
+    private void RequireCurrentSchema(SqliteCommand? command = null)
     {
-        if (IsNewerSchema) throw new InvalidDataException("Local history was saved by a newer version of CodeRim. Update CodeRim to keep it current.");
+        if (IsNewerSchema || (command is not null && ReadSchemaVersion(command) > SchemaVersion))
+            throw new InvalidDataException("Local history was saved by a newer version of CodeRim. Update CodeRim to keep it current.");
     }
 
     /// Number of rows corrected by the last write. A snapshot uses only repairs within its own periods.
@@ -98,11 +100,12 @@ public sealed partial class UsageRepository
     private List<UsageEvent> Write(string provider, IEnumerable<UsageEvent> events, IEnumerable<SessionDetails>? sessions, bool replace)
     {
         ArgumentNullException.ThrowIfNull(events);
-        RequireWritableSchema();
+        RequireCurrentSchema();
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
         using var command = connection.CreateCommand();
         command.Transaction = transaction;
+        RequireCurrentSchema(command);
         if (replace)
         {
             command.CommandText = DeleteHistory;
@@ -359,7 +362,10 @@ public sealed partial class UsageRepository
         using var connection = new SqliteConnection(new SqliteConnectionStringBuilder(connectionString)
             { Mode = SqliteOpenMode.ReadOnly }.ToString());
         connection.Open();
+        using var probe = connection.BeginTransaction(deferred: true);
         using var command = connection.CreateCommand();
+        command.Transaction = probe;
+        RequireCurrentSchema(command);
         command.CommandText = """
             SELECT e.time,r.time FROM events e
             LEFT JOIN repaired_events r ON r.provider=e.provider AND r.id=e.id
@@ -367,6 +373,7 @@ public sealed partial class UsageRepository
             """;
         command.Parameters.AddWithValue("$provider", provider);
         command.ExecuteScalar();
+        probe.Commit();
     }
 
     /// Whether a stored event at or after `since` had to be corrected when it was saved.
@@ -449,13 +456,14 @@ public sealed partial class UsageRepository
 
     public void Clear(string provider, DateTimeOffset cutoff)
     {
-        RequireWritableSchema();
+        RequireCurrentSchema();
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
         using var command = connection.CreateCommand();
         command.Transaction = transaction;
+        RequireCurrentSchema(command);
         command.CommandText = "INSERT OR IGNORE INTO exclusions SELECT provider,id FROM events WHERE provider=$provider; INSERT OR IGNORE INTO exclusions SELECT provider,id FROM attachments WHERE provider=$provider; "
-            + DeleteHistory + "; INSERT INTO cutoffs VALUES($provider,$time) ON CONFLICT(provider) DO UPDATE SET time=excluded.time";
+            + DeleteHistory + "; INSERT INTO cutoffs VALUES($provider,$time) ON CONFLICT(provider) DO UPDATE SET time=MAX(cutoffs.time,excluded.time)";
         command.Parameters.AddWithValue("$provider", provider);
         command.Parameters.AddWithValue("$time", cutoff.ToUnixTimeMilliseconds());
         command.ExecuteNonQuery();
