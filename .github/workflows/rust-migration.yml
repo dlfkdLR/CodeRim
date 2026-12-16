@@ -355,7 +355,7 @@ jobs:
           IPHONEOS_DEPLOYMENT_TARGET: "17.2"
           CARGO_TARGET_DIR: ${{ runner.temp }}/mobile-rust
         run: exec bash Scripts/rust_migration/prepare_iphone_simulator.sh aarch64-apple-ios-sim x86_64-apple-ios
-      - name: Merge the Rust iPhone simulator archives and isolate dependency outputs
+      - name: Merge the Rust iPhone simulator archives
         shell: bash
         env:
           IPHONEOS_DEPLOYMENT_TARGET: "17.2"
@@ -364,8 +364,15 @@ jobs:
           lipo -create "$CARGO_TARGET_DIR/aarch64-apple-ios-sim/release/libcoderim_accounting_bridge.a" \
             "$CARGO_TARGET_DIR/x86_64-apple-ios/release/libcoderim_accounting_bridge.a" \
             -output "$CARGO_TARGET_DIR/libcoderim_mobile_simulator.a"
-          # The merged archive used by XCTest is outside the cached directories.
-          # Remove workspace outputs so both CodeRim crates compile even on a cache hit.
+      # Only a new dependency cache needs workspace products removed. XCTest
+      # always links the merged archive outside the three cached directories.
+      - name: Exclude local crates before saving simulator dependencies
+        if: &save-simulator-deps steps.simulator_deps.outputs.cache-hit != 'true' && steps.simulator_deps.outputs.cache-primary-key != ''
+        shell: bash
+        env:
+          IPHONEOS_DEPLOYMENT_TARGET: "17.2"
+          CARGO_TARGET_DIR: ${{ runner.temp }}/mobile-rust
+        run: |
           local_names=$(cargo metadata --no-deps --locked --format-version 1 --manifest-path Rust/Cargo.toml |
             jq -er '.packages[].name')
           local_packages=()
@@ -374,7 +381,7 @@ jobs:
             --target x86_64-apple-ios "${local_packages[@]}"
       # Keep external crates from a successful build even if a later simulator test fails.
       - name: Save compiled iPhone simulator dependencies
-        if: steps.simulator_deps.outputs.cache-hit != 'true' && steps.simulator_deps.outputs.cache-primary-key != ''
+        if: *save-simulator-deps
         continue-on-error: true
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -793,10 +800,12 @@ jobs:
       contents: read
       actions: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &menu-probe-source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+      - &menu-probe-download
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           artifact-ids: ${{ needs.macos-storage-menu.outputs.replay-artifact }}
           github-token: ${{ github.token }}
@@ -817,6 +826,32 @@ jobs:
             ${{ runner.temp }}/status-menu/observations.json
             ${{ runner.temp }}/status-menu/*-popup.png
             ${{ runner.temp }}/status-menu/matched-positions.json
+          if-no-files-found: error
+
+  macos-menu-release-control:
+    needs: macos-storage-menu
+    if: ${{ !cancelled() && github.run_attempt == '1' && needs.macos-storage-menu.outputs.replay-artifact != '' }}
+    runs-on: macos-26
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - *menu-probe-source
+      - *menu-probe-download
+      - name: Compare two first opens of the same signed release probe on a fresh Mac
+        env:
+          MENU_CHECK_RUN_ID: ${{ job.check_run_id }}
+        run: |
+          python3 Scripts/rust_migration/macos-status-menu/release_control.py \
+            --reference-capture "$RUNNER_TEMP/prior-menu" --output "$RUNNER_TEMP/menu-control"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() }}
+        with:
+          name: arm64-menu-release-control-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/menu-control/control.json
+            ${{ runner.temp }}/menu-control/*-popup.png
           if-no-files-found: error
 
   windows:

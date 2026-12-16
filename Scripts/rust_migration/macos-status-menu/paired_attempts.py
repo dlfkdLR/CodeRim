@@ -108,9 +108,9 @@ def frames(directory, data):
     return result
 
 
-def copy_bundles(source, destination, data):
+def copy_bundles(source, destination, data, *, sides=SIDES):
     binaries = {}
-    for side in SIDES:
+    for side in sides:
         for relative in BUNDLE_FILES:
             src = source / side / relative
             require(src.is_file() and src.resolve() == source.resolve() / side / relative,
@@ -149,33 +149,44 @@ def save(source, destination):
         staged.rename(destination)
 
 
+def same_attempt_host(reference, current):
+    ids = [context.get("checkRunId") for context in (reference, current)]
+    return (reference["attempt"] == current.get("attempt") and reference.get("job") == "macos-storage-menu"
+            and reference.get("environment") == current.get("environment") == "github-hosted"
+            and all(isinstance(value, str) and re.fullmatch(r"[1-9][0-9]*", value) for value in ids)
+            and ids[0] != ids[1])
+
+
 def is_later_capture(reference, current):
     attempt = current.get("attempt")
     if not isinstance(attempt, str) or not re.fullmatch(r"[1-9][0-9]*", attempt):
         return False
     if current.get("job") == "macos-menu-replay":
-        ids = [context.get("checkRunId") for context in (reference, current)]
-        return (reference["attempt"] == attempt and reference.get("job") == "macos-storage-menu"
-                and reference.get("environment") == current.get("environment") == "github-hosted"
-                and all(isinstance(value, str) and re.fullmatch(r"[1-9][0-9]*", value) for value in ids)
-                and ids[0] != ids[1])
+        return same_attempt_host(reference, current)
     return int(reference["attempt"]) < int(attempt)
 
 
-def restore(source, destination, root):
+def checked_reference(source, root, *, release_control=False):
     from check import hosted_job
 
     data = receipt(source)
     ctx = data["captureContext"]
     current = hosted_job()
+    independent = (current["job"] == "macos-menu-release-control" and same_attempt_host(ctx, current)
+                   if release_control else is_later_capture(ctx, current))
     require(os.environ.get("GITHUB_ACTIONS") == "true" and ctx["runId"] == os.environ.get("GITHUB_RUN_ID")
-            and is_later_capture(ctx, current)
+            and independent
             and ctx["head"] == subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
             and ctx["machine"] == os.uname().machine, "Reference came from another run, revision or architecture")
-    if current["job"] == "macos-menu-replay":
+    if release_control or current["job"] == "macos-menu-replay":
         require(ctx["osBuild"] == subprocess.check_output(["sw_vers", "-buildVersion"], text=True).strip()
                 and ctx["runnerImage"] == os.environ.get("ImageVersion"), "Different replay runner image")
     frames(source, data)
+    return data
+
+
+def restore(source, destination, root):
+    data = checked_reference(source, root)
     return copy_bundles(source, destination, data), data["popupCaptureOrder"][1]
 
 
