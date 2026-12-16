@@ -2,8 +2,10 @@
 """Compare process-level resource use in two isolated, folded, empty macOS app windows."""
 import argparse
 from contextlib import contextmanager
+import datetime
 import hashlib
 import json
+import os
 from pathlib import Path
 import platform
 import plistlib
@@ -119,9 +121,77 @@ def launch_counters(sample):
     return {key: sample[key] for key in ("user_cpu_ms", "system_cpu_ms", "runnable_ms", "pageins")}
 
 
-def launch(executable, directory, policy, observer):
+
+def launch_stages(events, executable, process, offset):
+    """Use event times, never delivery times. Keep neither log text nor process identifiers."""
+    stages = {"will_finish_ms": None, "status_item_ms": None, "panel_ms": None}
+    for line in events:
+        if not line.startswith(b"{"):
+            continue
+        try:
+            item = json.loads(line)
+            if (item.get("processID") != process["pid"] or item.get("processImagePath") != str(executable)
+                    or item.get("subsystem") != "dev.coderim.CodeRim"):
+                continue
+            stamp = datetime.datetime.fromisoformat(item["timestamp"])
+            if stamp.tzinfo is None:
+                continue
+            instant = stamp.timestamp() - offset
+            if not process["start"] <= instant <= process["end"]:
+                continue
+            category, message = item["category"], item["eventMessage"]
+            if category == "lifecycle" and message == "willFinishLaunching":
+                stage = "will_finish_ms"
+            elif category == "statusitem" and message.startswith("status item installed (image: "):
+                stage = "status_item_ms"
+            elif category == "notch" and message.startswith("panel ") and " on screen " in message:
+                stage = "panel_ms"
+            else:
+                continue
+            elapsed = (instant - process["start"]) * 1000
+            if stages[stage] is None or elapsed < stages[stage]:
+                stages[stage] = elapsed
+        except (KeyError, TypeError, AttributeError, ValueError, OverflowError):
+            continue
+    return stages
+
+
+def diagnose_launch(executable, directory, policy, observer):
+    """A separate fresh profile after all measured pairs. Streaming can affect timing."""
+    executable = executable.resolve()
+    predicate = (f'processImagePath == "{executable}" AND subsystem == "dev.coderim.CodeRim" AND '
+                 '(category == "lifecycle" OR category == "statusitem" OR category == "notch")')
+    command = ["/usr/bin/log", "stream", "--style", "ndjson", "--level", "debug", "--predicate", predicate]
+    process = {}
+    directory.mkdir()
+    with tempfile.TemporaryFile() as events, subprocess.Popen(command, stdout=events) as stream:
+        try:
+            time.sleep(1)
+            if stream.poll() is not None:
+                return {"unavailable": "log stream exited"}
+            offset = time.time() - time.monotonic()
+            result = launch(executable, directory, policy, observer, diagnostic=process)["fresh_profile"]
+            drift = abs(time.time() - time.monotonic() - offset) * 1000
+            time.sleep(0.5)
+            stopped = stream.poll() is not None
+        finally:
+            if stream.poll() is None:
+                stream.terminate()
+                try:
+                    stream.wait(timeout=3)
+                except subprocess.TimeoutExpired:
+                    stream.kill()
+                    stream.wait(timeout=3)
+        if stopped or drift > 1:
+            return {"unavailable": "log stream interrupted" if stopped else "clock changed"}
+        events.seek(0)
+        stages = launch_stages(events, executable, process, offset)
+        return {"stages": stages, "clock_drift_ms": drift, "observation": result}
+
+def launch(executable, directory, policy, observer, *, diagnostic=None):
     records = {}
-    for phase in ("fresh_profile", "reopened_profile"):
+    phases = ("fresh_profile",) if diagnostic is not None else ("fresh_profile", "reopened_profile")
+    for phase in phases:
         with isolated_process(executable, directory, policy) as (app, home, started):
             db = home / "Library/Application Support/CodexMeter/CodexMeter.sqlite"
             if phase == "reopened_profile" and not db.is_file():
@@ -163,6 +233,8 @@ def launch(executable, directory, policy, observer):
                 if app.poll() is not None or time.monotonic() >= started + 30:
                     raise RuntimeError("The isolated app did not initialize its database")
                 time.sleep(0.01)
+            if diagnostic is not None:
+                diagnostic.update(pid=app.pid, start=started, end=time.monotonic())
         # The native observer reads process counters before querying WindowServer.
         # Probe time can overlap app work. Never subtract it from the visibility measurement.
         records[phase] = {
@@ -237,6 +309,14 @@ def main():
                     result = measure(applications[kind], run, policy, observer, args.warmup, args.seconds)
                     print(kind, pair + 1, round(result["cpu_percent"], 3), flush=True)
                 report["samples"].append({"pair": pair + 1, "app": kind, **result})
+        if args.launch and os.environ.get("RUNNER_ENVIRONMENT") == "github-hosted" and platform.machine() == "x86_64":
+            # Keep the optional trace out of the measured series and the primary verdict.
+            traces = report["separate_launch_diagnostics"] = {}
+            for kind in initial_order:
+                try:
+                    traces[kind] = diagnose_launch(applications[kind], root / f"trace-{kind}", policy, observer)
+                except (OSError, RuntimeError, subprocess.SubprocessError, ValueError) as error:
+                    traces[kind] = {"unavailable": type(error).__name__}
     report["median"] = {}
     for kind in ("reference", "candidate"):
         samples = [r for r in report["samples"] if r["app"] == kind]
