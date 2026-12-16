@@ -190,14 +190,20 @@ def main():
     parser.add_argument("--warmup", type=float, default=15)
     parser.add_argument("--seconds", type=float, default=65)
     parser.add_argument("--launch", action="store_true", help="time process launch to the first visible notch on a new and retained profile")
+    parser.add_argument("--launch-first", choices=("reference", "candidate"),
+                        help="app to start first in the first launch pair (default: reference)")
     args = parser.parse_args()
+    if args.launch_first is not None and not args.launch:
+        parser.error("--launch-first requires --launch")
     if args.pairs < 1 or args.warmup < 0 or args.seconds <= 0:
         parser.error("Invalid sampling window or pair count")
+    initial_order = ("candidate", "reference") if args.launch_first == "candidate" else ("reference", "candidate")
     report = {"os": platform.platform(), "warmup_s": args.warmup, "interval_s": args.seconds,
               "power_source": subprocess.check_output(["pmset", "-g", "batt"], text=True).splitlines()[0],
               "scope": "Main app PID. Empty profile, network and personal home blocked. No control of concurrent system load.",
               "sha256": {}, "samples": []}
     if args.launch:
+        report["launch_first"] = initial_order[0]
         report.pop("warmup_s")
         report.pop("interval_s")
         report["scope"] = ("Process spawn to the first observed layer-25 notch. One new profile and one reopen per pair. "
@@ -220,7 +226,7 @@ def main():
             with applications[kind].open("rb") as stream:
                 report["sha256"][kind] = hashlib.file_digest(stream, "sha256").hexdigest()
         for pair in range(args.pairs):
-            order = ("reference", "candidate") if pair % 2 == 0 else ("candidate", "reference")
+            order = initial_order if pair % 2 == 0 else initial_order[::-1]
             for kind in order:
                 run = root / f"{pair}-{kind}"
                 run.mkdir()
