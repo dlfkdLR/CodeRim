@@ -241,8 +241,7 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
                         or System.Security.SecurityException or Microsoft.Data.Sqlite.SqliteException)
                     {
                         if (generation != Generation(id) || !CanPublishLocalAnalytics(id, analyticsEpoch, maintenance: false)) continue;
-                        if (IsUnreadableHistory(error)) MarkHistoryUnreadable(id);
-                        else Usage[id] = LocalTokenPresentation.AfterFailure(Usage.GetValueOrDefault(id));
+                        MarkHistoryUnreadable(id);
                         Status = "Local history could not be refreshed. Your existing reading is retained.";
                     }
                     Changed();

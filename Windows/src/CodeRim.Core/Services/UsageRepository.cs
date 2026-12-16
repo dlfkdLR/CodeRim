@@ -10,12 +10,16 @@ public sealed partial class UsageRepository
 {
     private const string DeleteHistory = "DELETE FROM events WHERE provider=$provider; DELETE FROM attachments WHERE provider=$provider; DELETE FROM session_links WHERE provider=$provider; DELETE FROM session_metadata WHERE provider=$provider; DELETE FROM repaired_events WHERE provider=$provider";
     private readonly string connectionString;
+    private readonly string importConnectionString;
     private readonly string databasePath;
     public UsageRepository(string path)
     {
         databasePath = Path.GetFullPath(path);
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
-        connectionString = new SqliteConnectionStringBuilder { DataSource = path, Pooling = false }.ToString();
+        var options = new SqliteConnectionStringBuilder { DataSource = path, Pooling = false };
+        connectionString = options.ToString();
+        options.Mode = SqliteOpenMode.ReadWrite;
+        importConnectionString = options.ToString();
         using var connection = Open();
         using var command = connection.CreateCommand();
         // The schema carries a version from now on. A database written by a newer CodeRim is read as far
@@ -101,7 +105,9 @@ public sealed partial class UsageRepository
     {
         ArgumentNullException.ThrowIfNull(events);
         RequireCurrentSchema();
-        using var connection = Open();
+        // A refresh during a restore must not create an empty file at the missing database path.
+        using var connection = new SqliteConnection(importConnectionString);
+        connection.Open();
         using var transaction = connection.BeginTransaction();
         using var command = connection.CreateCommand();
         command.Transaction = transaction;

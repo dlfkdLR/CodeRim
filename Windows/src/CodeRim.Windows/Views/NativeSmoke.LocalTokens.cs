@@ -138,10 +138,14 @@ internal static partial class NativeSmoke
             await store.RefreshLocalAsync(); await Idle();
             Require(store.Usage["codex"].Quality == DataQuality.Exact && Tokens() == "Today  135 tokens",
                 "Restoring the invalid date did not recover the cached provider.");
+            var previousFrame = store.AnalyticsSources["codex"];
             File.Move(database, database + ".saved"); Directory.CreateDirectory(database);
             await store.RefreshLocalAsync(); await Idle();
             Require(store.Usage["codex"].Quality == DataQuality.Stale && Tokens() == "Today  135 tokens (stale)",
                 "A real SQLite open failure presented retained local tokens as fresh.");
+            Require(store.AnalyticsSources["codex"].Local.Quality == DataQuality.Stale
+                && store.AnalyticsSources["codex"].Through == previousFrame.Through,
+                "A failed SQLite open left local analytics fresh or advanced their timestamp.");
             store.Usage.Remove("codex"); await store.RefreshLocalAsync(); await Idle();
             Require(store.Usage["codex"].Quality == DataQuality.Error && Tokens() == "Today  Unavailable",
                 "A first-read failure left local tokens loading or fabricated zero.");
@@ -149,6 +153,17 @@ internal static partial class NativeSmoke
             await store.RefreshLocalAsync(); await Idle();
             Require(Tokens() == "Today  135 tokens", "Local usage did not recover after the database became readable.");
             Require(store.Usage["codex"].Quality == DataQuality.Exact, "A cached read counted a future repair.");
+            File.Move(database, database + ".saved");
+            await store.RefreshLocalAsync(); await Idle();
+            await store.RefreshLocalAsync(); await Idle();
+            Require(!File.Exists(database) && Tokens() == "Today  135 tokens (stale)",
+                "A retry created a missing database or lost the last reading.");
+            File.Move(database + ".saved", database);
+            repository.Merge("codex", [new("restored-event", DateTimeOffset.Now, new(17, 0, 1))]);
+            await store.RefreshLocalAsync(); await Idle();
+            Require(Tokens() == "Today  153 tokens" && store.Usage["codex"].Quality == DataQuality.Exact
+                && store.AnalyticsSources["codex"].Local is { Quality: DataQuality.Exact, Today.TotalTokens: 153 },
+                "Recovery with unchanged transcripts published the old cached total.");
             await store.ClearLocalHistoryAsync("codex"); await Idle();
             Require(Tokens() == "Today  Unavailable" && File.ReadAllText(source) == Row(100, 10) + Row(120, 15),
                 "Clear left a permanent loading row or changed the original transcript.");
