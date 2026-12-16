@@ -36,9 +36,9 @@ final class CompanionSnapshotPublisher {
         let quality: DataQuality
         let value: CompanionHistory
 
-        func matches(_ snapshot: AnalyticsSnapshot) -> Bool {
+        func matches(_ snapshot: AnalyticsSnapshot, timeZoneIdentifier: String) -> Bool {
             guard through == snapshot.through, quality == snapshot.quality, usage == snapshot.usage,
-                  value.timeZoneIdentifier == TimeZone.current.identifier else { return false }
+                  value.timeZoneIdentifier == timeZoneIdentifier else { return false }
             // The saved arrays stay alive during comparison. Sharing the same immutable
             // buffer proves that its elements and all nested model arrays still match.
             func sharesElements<T>(_ previous: [T], _ current: [T]) -> Bool {
@@ -51,26 +51,27 @@ final class CompanionSnapshotPublisher {
         }
     }
     private var histories: [CompanionProviderID: HistoryInput] = [:]
+    #endif
 
-    private func history(_ id: CompanionProviderID, _ snapshot: AnalyticsSnapshot?) -> CompanionHistory? {
+    private func history(_ id: CompanionProviderID, _ store: UsageStore) -> CompanionHistory? {
+        let snapshot = store.analyticsSnapshot(for: .thirtyDays)
+        let zone = store.analyticsCalendars[.thirtyDays]?.timeZone.identifier ?? TimeZone.current.identifier
+        #if CODERIM_RUST_ACCOUNTING
         guard let snapshot, snapshot.quality != .unavailable, snapshot.quality != .error else {
             histories.removeValue(forKey: id)
             return nil
         }
-        if let held = histories[id], held.matches(snapshot) { return held.value }
-        guard let value = Self.history(snapshot) else { return nil }
+        if let held = histories[id], held.matches(snapshot, timeZoneIdentifier: zone) { return held.value }
+        guard let value = Self.history(snapshot, timeZoneIdentifier: zone) else { return nil }
         histories[id] = HistoryInput(models: snapshot.models, buckets: snapshot.buckets, usage: snapshot.usage,
                                      through: snapshot.through, quality: snapshot.quality, value: value)
         return value
+        #else
+        return Self.history(snapshot, timeZoneIdentifier: zone)
+        #endif
     }
-    #else
-    private func history(_ id: CompanionProviderID, _ snapshot: AnalyticsSnapshot?) -> CompanionHistory? {
-        Self.history(snapshot)
-    }
-    #endif
 
     private var requestedHistory: Set<UsageProvider> = []
-    private var localPeriodsAsOf: [UsageProvider: Date] = [:]
     private let codex: UsageStore
     private let claude: UsageStore
     private let limits: AccountLimitStore
@@ -84,18 +85,6 @@ final class CompanionSnapshotPublisher {
         self.limits = limits
         self.claudeIntegration = claudeIntegration
         self.notch = notch
-        // UsageSnapshot.updatedAt is the last event date, not the aggregation date.
-        // Every newly emitted aggregate was calculated for the current calendar.
-        for store in [codex, claude] {
-            store.$lastSourceRefreshAt.dropFirst().compactMap { $0 }.sink { [weak self, weak store] date in
-                guard let store else { return }
-                self?.localPeriodsAsOf[store.provider] = date
-            }.store(in: &subscriptions)
-            store.$snapshot.dropFirst().sink { [weak self, weak store] _ in
-                guard let store else { return }
-                self?.localPeriodsAsOf[store.provider] = Date()
-            }.store(in: &subscriptions)
-        }
         Publishers.MergeMany([
             codex.objectWillChange.eraseToAnyPublisher(),
             claude.objectWillChange.eraseToAnyPublisher(),
@@ -138,17 +127,17 @@ final class CompanionSnapshotPublisher {
             switch id {
             case .codex:
                 return CompanionProvider(id: id.rawValue, name: id.name,
-                    localUsage: Self.localUsage(codex, calculatedAt: localPeriodsAsOf[.codex]),
+                    localUsage: Self.localUsage(codex, calculatedAt: codex.localPeriods?.asOf),
                     limits: Self.limitUsage(limits.snapshot, state: codexState,
                         codexPlan: CodexAccountStore.shared.currentPlanType),
-                    history: history(.codex, codex.analyticsSnapshot(for: .thirtyDays)),
+                    history: history(.codex, codex),
                     plan: CodexAccountStore.shared.currentPlanType)
             case .claude:
                 return CompanionProvider(id: id.rawValue, name: id.name,
                     localUsage: claudeIntegration.isEnabled
-                        ? Self.localUsage(claude, calculatedAt: localPeriodsAsOf[.claude]) : nil,
+                        ? Self.localUsage(claude, calculatedAt: claude.localPeriods?.asOf) : nil,
                     limits: Self.limitUsage(claudeIntegration.snapshot, state: claudeState),
-                    history: claudeIntegration.isEnabled ? history(.claude, claude.analyticsSnapshot(for: .thirtyDays)) : nil)
+                    history: claudeIntegration.isEnabled ? history(.claude, claude) : nil)
             default:
                 return Self.provider(id, snapshot: readings[id.rawValue],
                                      updatedAt: notch.lastUpdatedAt(providerID: id.rawValue))
@@ -182,7 +171,8 @@ final class CompanionSnapshotPublisher {
         }
     }
 
-    static func history(_ snapshot: AnalyticsSnapshot?) -> CompanionHistory? {
+    static func history(_ snapshot: AnalyticsSnapshot?,
+                        timeZoneIdentifier: String = TimeZone.current.identifier) -> CompanionHistory? {
         guard let snapshot, snapshot.quality != .unavailable, snapshot.quality != .error else { return nil }
         let state: CompanionState = snapshot.quality == .stale ? .stale : snapshot.quality == .partial ? .partial : .ready
         #if CODERIM_RUST_ACCOUNTING
@@ -196,7 +186,8 @@ final class CompanionSnapshotPublisher {
                 CompanionHistoryDay(date: snapshot.buckets[i].start, tokens: rows[i + 1].tokens,
                                     estimatedCostUSD: amount(i + 1), costIsPartial: rows[i + 1].partial != 0)
             }
-            return CompanionHistory(state: state, updatedAt: snapshot.through, days: days,
+            return CompanionHistory(state: state, updatedAt: snapshot.through,
+                                    timeZoneIdentifier: timeZoneIdentifier, days: days,
                                     totalTokens: snapshot.usage.totalTokens, estimatedCostUSD: amount(0),
                                     costIsPartial: rows[0].partial != 0)
         }
@@ -207,7 +198,8 @@ final class CompanionSnapshotPublisher {
                 estimatedCostUSD: value.cost.amountUSD.map { NSDecimalNumber(decimal: $0).doubleValue },
                 costIsPartial: value.cost.isPartial)
         }
-        return CompanionHistory(state: state, updatedAt: snapshot.through, days: days,
+        return CompanionHistory(state: state, updatedAt: snapshot.through,
+            timeZoneIdentifier: timeZoneIdentifier, days: days,
             totalTokens: snapshot.usage.totalTokens,
             estimatedCostUSD: costs.total.amountUSD.map { NSDecimalNumber(decimal: $0).doubleValue },
             costIsPartial: costs.total.isPartial)
@@ -348,7 +340,8 @@ final class CompanionSnapshotPublisher {
                 cachedInputTokens: value.cachedInputTokens, outputTokens: value.outputTokens)
         }
         return CompanionLocalUsage(state: state, updatedAt: store.lastSourceRefreshAt,
-            periodsAsOf: calculatedAt, totals: totals, historyComplete: !snapshot.historyIncomplete)
+            periodsAsOf: calculatedAt, timeZoneIdentifier: store.localPeriods?.timeZoneIdentifier ?? TimeZone.current.identifier,
+            totals: totals, historyComplete: !snapshot.historyIncomplete)
     }
 
     static func limitUsage(_ snapshot: AccountLimitsSnapshot?, state: CompanionState,

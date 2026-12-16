@@ -7,6 +7,8 @@ import SwiftUI
 final class UsageStore: ObservableObject {
     let provider: UsageProvider
     @Published private(set) var snapshot = UsageSnapshot.empty
+    // The day and zone belong to the aggregate, even if a scan finishes after midnight.
+    private(set) var localPeriods: (asOf: Date, timeZoneIdentifier: String)?
     @Published private(set) var hasLoadedSnapshot = false
     @Published private(set) var isRefreshing = false
     @Published private(set) var isImportingHistory = false
@@ -41,7 +43,7 @@ final class UsageStore: ObservableObject {
     private var analyticsRequests: [AnalyticsRange: UUID] = [:]
     private var lastAutomaticAnalyticsRevision: UInt64?
     private var analyticsRefreshDates: [AnalyticsRange: Date] = [:]
-    private var analyticsCalendars: [AnalyticsRange: Calendar] = [:]
+    private(set) var analyticsCalendars: [AnalyticsRange: Calendar] = [:]
     private var previousWeekStartRawValue = WeekStart.monday.rawValue
     private var previousRefreshPolicy = UsageRefreshPolicy(nil)
 
@@ -196,16 +198,22 @@ final class UsageStore: ObservableObject {
             let collector = try await collector()
             let weekStart = selectedWeekStart
             if snapshot.updatedAt == nil {
-                let cached = try await collector.cachedSnapshot(weekStart: weekStart)
+                let now = Date()
+                let calendar = Calendar.current
+                let cached = try await collector.cachedSnapshot(now: now, calendar: calendar, weekStart: weekStart)
                 hasLoadedSnapshot = true
                 if cached.updatedAt != nil {
+                    localPeriods = (now, calendar.timeZone.identifier)
                     snapshot = cached
                     statusMessage = "Updating local usage…"
                 } else {
                     statusMessage = "Scanning local \(provider.title) usage…"
                 }
             }
-            let result = try await collector.refresh(weekStart: weekStart)
+            let now = Date()
+            let calendar = Calendar.current
+            let result = try await collector.refresh(now: now, calendar: calendar, weekStart: weekStart)
+            localPeriods = (now, calendar.timeZone.identifier)
             if !hasLoadedSnapshot { hasLoadedSnapshot = true }
             let snapshotChanged = result.snapshot != snapshot
             if snapshotChanged {
@@ -293,11 +301,14 @@ final class UsageStore: ObservableObject {
         do {
             let collector = try await collector()
             let weekStart = selectedWeekStart
+            let now = Date()
+            let calendar = Calendar.current
             let result = if rebuilding {
-                try await collector.rebuild(weekStart: weekStart)
+                try await collector.rebuild(now: now, calendar: calendar, weekStart: weekStart)
             } else {
-                try await collector.clearLocalHistory(weekStart: weekStart)
+                try await collector.clearLocalHistory(at: now, calendar: calendar, weekStart: weekStart)
             }
+            localPeriods = (now, calendar.timeZone.identifier)
             snapshot = result.snapshot
             hasLoadedSnapshot = true
             dataStatistics = result.statistics
@@ -373,12 +384,13 @@ final class UsageStore: ObservableObject {
             isAnalyticsRefreshing = !analyticsRequests.isEmpty
         }
         do {
-            let snapshot = try await collector.analyticsSnapshot(range: range)
+            let calendar = Calendar.current
+            let snapshot = try await collector.analyticsSnapshot(range: range, calendar: calendar)
             guard revision == analyticsRevision, analyticsRequests[range] == request,
                   !Task.isCancelled else { return false }
             analyticsSnapshots[range] = snapshot
             analyticsRefreshDates[range] = snapshot.through
-            analyticsCalendars[range] = .current
+            analyticsCalendars[range] = calendar
             analyticsStatusMessage = "Analytics updated"
             return true
         } catch {
@@ -514,14 +526,15 @@ final class UsageStore: ObservableObject {
         Task { await refresh(forceAnalytics: false) }
     }
 
-    func recalculateVisiblePeriods() async {
+    func recalculateVisiblePeriods(now: Date = Date(), calendar: Calendar = .current) async {
         guard !isMaintainingData, !isRefreshing else {
             _ = refreshRequests.begin(whileBusy: true, forceAnalytics: true)
             return
         }
         do {
             let collector = try await collector()
-            let cached = try await collector.cachedSnapshot(weekStart: selectedWeekStart)
+            let cached = try await collector.cachedSnapshot(now: now, calendar: calendar, weekStart: selectedWeekStart)
+            localPeriods = (now, calendar.timeZone.identifier)
             hasLoadedSnapshot = true
             if cached != snapshot {
                 snapshot = cached
