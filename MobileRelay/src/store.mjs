@@ -34,6 +34,8 @@ export class Store {
       CREATE TABLE IF NOT EXISTS pairs (id TEXT PRIMARY KEY, secret TEXT NOT NULL, owner TEXT, data TEXT NOT NULL, expires REAL NOT NULL);
       CREATE TABLE IF NOT EXISTS devices (id TEXT PRIMARY KEY, owner TEXT NOT NULL, session TEXT NOT NULL UNIQUE, data TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS device_removal_guards (id TEXT PRIMARY KEY REFERENCES devices(id) ON DELETE CASCADE);
+      CREATE TABLE IF NOT EXISTS device_retention_guards (
+        id TEXT PRIMARY KEY REFERENCES devices(id) ON DELETE CASCADE, session TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS views (session TEXT PRIMARY KEY, data TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS activities (id TEXT PRIMARY KEY, owner TEXT NOT NULL, session TEXT NOT NULL, data TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS starters (session TEXT PRIMARY KEY, owner TEXT NOT NULL, data TEXT NOT NULL);
@@ -80,7 +82,7 @@ export class Store {
   // An activity may check an existing session without extending its lifetime.
   validSession(row, role, now) { return this.sessionAccess.access(row, role, now) >= CURRENT; }
   devices(owner, now, writingSession) {
-    return this.sql.all('SELECT d.*, s.expires FROM devices d LEFT JOIN sessions s ON d.session=s.hash WHERE d.owner=? ORDER BY d.rowid', owner)
+    return this.sql.all("SELECT d.*, s.expires FROM devices d LEFT JOIN sessions s ON d.session=s.hash AND s.owner=d.owner AND s.role='desktop' WHERE d.owner=? ORDER BY d.rowid", owner)
       .map(row => { const data = pairedData(row, writingSession); return { ...data, id: row.id, session: row.session,
         receivedAt: row.expires > now ? data.receivedAt : 0 }; });
   }
@@ -161,6 +163,9 @@ export class Store {
       return { seq: typeof value === 'number' ? value : value.seq, receivedAt: 0 };
     });
   }
+  addDevice(owner, { id, session, ...data }) {
+    this.run('INSERT INTO devices VALUES (?,?,?,?)', id, owner, session, JSON.stringify(data));
+  }
   saveDevice(owner, device) {
     const { id, session, ...data } = device;
     this.run('INSERT INTO devices VALUES (?,?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data', id, owner, session, JSON.stringify(data));
@@ -203,14 +208,27 @@ export class Store {
   meta(key) { const row = this.one('SELECT value FROM meta WHERE key=?', key); return row ? JSON.parse(row.value) : undefined; }
   saveMeta(key, value) { this.run('INSERT OR REPLACE INTO meta VALUES (?,?)', key, JSON.stringify(value)); }
   /** Retire a credential and its associated state in one transaction. */
-  revoke(hash, reason = EXPLICIT, selectedOwner) {
+  revoke(hash, reason = EXPLICIT, { selectedOwner, login, offer } = {}) {
     this.transaction(() => {
-      // Keep the account's content sequence from going backwards when its newest computer goes away.
-      const device = selectedOwner === undefined
+      // The authenticated logout already has the login in this synchronous turn.
+      const device = login || reason === ORPHAN
         ? this.one('SELECT id, session, owner, data FROM devices WHERE session=?', hash)
         : this.one(`SELECT d.id, d.session, d.owner, d.data, s.owner AS sessionOwner, s.role AS sessionRole
-          FROM devices d LEFT JOIN sessions s ON s.hash=d.session WHERE d.owner=? AND d.session=?`, selectedOwner, hash);
-      if (selectedOwner !== undefined && !device) throw new HTTPError(404, 'not_found');
+          FROM devices d LEFT JOIN sessions s ON s.hash=d.session WHERE d.session=?`, hash);
+      if (selectedOwner !== undefined && device?.owner !== selectedOwner) throw new HTTPError(404, 'not_found');
+      const sessionOwner = login ? login.owner : device?.sessionOwner;
+      const role = login ? login.role : device?.sessionRole;
+      const linked = device && sessionOwner === device.owner && role === 'desktop';
+      if (reason === OFFER && (!linked || offer.owner !== device.owner
+          || (offer.deviceID !== undefined && offer.deviceID !== device.id))) return;
+      if (device && selectedOwner === undefined && reason !== ORPHAN && !linked) {
+        // Revoking an unrelated login must not turn someone else's restored
+        // computer into an ordinary orphan on the next maintenance pass.
+        this.run('INSERT OR REPLACE INTO device_retention_guards VALUES (?,?)', device.id, hash);
+        this.removeSessionState(hash, true);
+        return;
+      }
+      // Keep the account's content sequence from going backwards when its newest computer goes away.
       const data = device && JSON.parse(device.data);
       const conflict = Boolean(device && reason !== EXPLICIT && conflictsWithPairing(data, device));
       const reported = reason === OFFER && Boolean(device && data.receivedAt);
@@ -231,7 +249,7 @@ export class Store {
       }
       // A restored device's session reference can point at an unrelated login.
       // Only the displayed device belongs to this deletion in that case.
-      if (selectedOwner !== undefined && (device.sessionOwner !== selectedOwner || device.sessionRole !== 'desktop')) {
+      if (selectedOwner !== undefined && !linked) {
         this.run('DELETE FROM devices WHERE id=? AND owner=?', device.id, selectedOwner);
       } else this.removeSessionState(hash, action === PRESERVE_DEVICE);
     });
@@ -247,16 +265,18 @@ export class Store {
     if (this.one('SELECT 1 AS x FROM pairs WHERE expires<=? LIMIT 1', now)) {
       // A computer the iPhone added but that never used its token (it was cancelled, or never got the answer)
       // goes with its expired code, rather than staying listed until the token expires a year later.
-      for (const pair of this.sql.all('SELECT data FROM pairs WHERE expires<=? AND owner IS NOT NULL', now)) {
-        const { session } = JSON.parse(pair.data);
-        if (session) this.revoke(session, OFFER);
+      for (const pair of this.sql.all('SELECT owner, data FROM pairs WHERE expires<=? AND owner IS NOT NULL', now)) {
+        const { session, deviceID } = JSON.parse(pair.data);
+        if (session) this.revoke(session, OFFER, { offer: { owner: pair.owner, deviceID } });
       }
       this.run('DELETE FROM pairs WHERE expires<=?', now);
     }
     if (this.one('SELECT 1 AS x FROM limits WHERE until<=? LIMIT 1', now)) this.run('DELETE FROM limits WHERE until<=?', now);
     for (const { hash } of this.sql.all('SELECT hash FROM sessions WHERE expires<=?', now)) this.revoke(hash, SESSION);
     // Ordinary orphaned desktops no longer hold a usable credential.
-    for (const { session } of this.sql.all('SELECT d.session FROM devices d LEFT JOIN sessions s ON d.session=s.hash WHERE s.hash IS NULL')) {
+    for (const { session } of this.sql.all(`SELECT d.session FROM devices d
+        LEFT JOIN sessions s ON d.session=s.hash WHERE s.hash IS NULL AND NOT EXISTS (
+          SELECT 1 FROM device_retention_guards g WHERE g.id=d.id AND g.session=d.session)`)) {
       this.revoke(session, ORPHAN);
     }
   }
@@ -271,7 +291,7 @@ export class Store {
   }
   /** Computers that can still connect: the pairing limit counts only these. */
   hasPairingSlot(owner, now, limit, pairing = jsPairing) {
-    const active = 'FROM devices d JOIN sessions s ON d.session=s.hash WHERE d.owner=? AND s.expires>?';
+    const active = "FROM devices d JOIN sessions s ON d.session=s.hash WHERE d.owner=? AND s.owner=d.owner AND s.role='desktop' AND s.expires>?";
     let usable = this.one('SELECT COUNT(*) AS n ' + active, owner, now).n;
     const initial = pairing.slots(usable, usable, limit);
     if (initial !== INSPECT) return initial === OPEN;

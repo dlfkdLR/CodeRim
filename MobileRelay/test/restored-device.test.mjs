@@ -248,3 +248,108 @@ test('the confirmed command is owner-scoped and consumes only the selected pairi
   assert.deepEqual(c.store.one('SELECT data FROM devices WHERE id=?', pc.id), before);
   await assert.rejects(command(selected), { status: 404 });
 });
+
+for (const [owner, role] of [['bob', 'desktop'], ['alice', 'mobile'], ['bob', 'mobile']]) {
+  for (const action of ['logout', 'expiry']) {
+    test(`${action} keeps a restored computer linked to the wrong ${owner} ${role} across cleanup`, async t => {
+      const c = setup(t, { pushConfigured: false });
+      const login = c.store.issue(owner, role, epoch);
+      const target = hash(login.token);
+      c.store.run("UPDATE devices SET session=?,data=? WHERE id='fixture-mac'", target,
+        JSON.stringify({ seq: 98, receivedAt: epoch, snapshot: snapshot() }));
+      const row = () => c.store.one("SELECT * FROM devices WHERE id='fixture-mac'");
+      const before = row();
+      if (action === 'logout') {
+        await c.route('DELETE', '/v1/session', {}, login.token);
+        await c.relay.settle();
+      } else {
+        c.store.run('UPDATE sessions SET expires=? WHERE hash=?', epoch, target);
+        c.store.prune(epoch);
+      }
+      assert.equal(c.store.one('SELECT hash FROM sessions WHERE hash=?', target), undefined);
+      assert.deepEqual(row(), before);
+      const reopened = new Store(c.store.sql);
+      reopened.prune(epoch + 1);
+      assert.deepEqual(row(), before);
+      assert.equal(reopened.user('alice').dataFloor, undefined);
+      await c.route('DELETE', '/v1/devices/fixture-mac', {});
+      assert.equal(row(), undefined);
+      assert.equal(reopened.user('alice').dataFloor, 98);
+      assert.deepEqual(reopened.sql.all('SELECT * FROM device_retention_guards'), []);
+    });
+  }
+}
+
+test('account removal follows the computer owner in both directions after a restore', async t => {
+  const c = setup(t);
+  const foreign = c.store.issue('bob', 'desktop', epoch);
+  const target = hash(foreign.token);
+  c.store.run("UPDATE devices SET session=? WHERE id='fixture-mac'", target);
+  c.store.saveDevice('bob', { id: 'sibling', session: hash(c.mac), seq: 123, receivedAt: epoch, snapshot: snapshot() });
+  const rows = () => c.store.sql.all("SELECT * FROM devices WHERE owner='bob'");
+  const before = rows();
+  const login = () => c.store.one('SELECT * FROM sessions WHERE hash=?', target);
+  const kept = login();
+  await c.route('DELETE', '/v1/account', {});
+  await c.relay.settle();
+  new Store(c.store.sql).prune(epoch);
+  assert.deepEqual(rows(), before);
+  assert.deepEqual(login(), kept);
+  assert.equal(c.store.user('bob').dataFloor, undefined);
+  for (const table of ['devices', 'sessions'])
+    assert.equal(c.store.one(`SELECT 1 FROM ${table} WHERE owner='alice'`), undefined);
+});
+
+test('a damaged phone picker rolls back the entire confirmed removal', async t => {
+  const c = setup(t);
+  const [device] = (await c.relay.route('GET', '/v1/snapshot', {}, c.mobile, 'fixture', true)).devices;
+  c.store.saveView(hash(c.mobile), { revision: 31, pickerOpen: true });
+  const other = hash(c.store.issue('alice', 'mobile', epoch).token);
+  c.store.run('INSERT INTO views VALUES (?,?)', other, '{');
+  const state = () => ['devices', 'sessions', 'views', 'users'].map(table => c.store.sql.all('SELECT * FROM ' + table));
+  const before = state();
+  const remove = () => c.route('POST', '/v1/device-removals',
+    { deviceID: device.id, removalVersion: device.removalVersion });
+  await assert.rejects(remove(), SyntaxError);
+  assert.deepEqual(state(), before);
+  c.store.saveView(other, { revision: 21 });
+  assert.equal((await remove()).ok, true);
+  assert.equal(c.store.view(hash(c.mobile)).revision, 32);
+  assert.equal(c.store.view(other).revision, 22);
+});
+
+test('a restored pairing label cannot replace an existing computer or select its session', async t => {
+  const c = setup(t);
+  const offer = await c.route('POST', '/v1/pairing/start', { name: 'Mac' }, null);
+  const proof = { id: offer.id, secret: offer.secret };
+  const state = () => ['devices', 'sessions'].map(table => c.store.sql.all('SELECT * FROM ' + table));
+  const before = state();
+  for (const field of [{ id: 'fixture-mac' }, { session: hash(c.mac) }]) {
+    c.store.run('UPDATE pairs SET data=? WHERE id=?', JSON.stringify({ label: { name: 'Mac', ...field } }), offer.id);
+    await assert.rejects(c.route('POST', '/v1/pairing/claim', proof), { status: 401, message: 'pairing_expired' });
+    assert.deepEqual(state(), before);
+    assert.equal(c.store.one('SELECT owner FROM pairs WHERE id=?', offer.id).owner, null);
+  }
+});
+
+test('unused offers retire only the computer they were issued for', t => {
+  const c = setup(t);
+  const session = hash(c.mac);
+  for (const [owner, deviceID] of [['bob', 'fixture-mac'], ['alice', 'different']]) {
+    c.store.run('INSERT INTO pairs VALUES (?,?,?,?,?)', 'offer', 'unused', owner, JSON.stringify({ session, deviceID }), epoch);
+    c.store.prune(epoch);
+    assert.ok(c.store.one('SELECT 1 FROM devices WHERE session=?', session));
+    assert.ok(c.store.one('SELECT 1 FROM sessions WHERE hash=?', session));
+    assert.equal(c.store.one('SELECT 1 FROM pairs'), undefined);
+  }
+});
+
+test('claim preserves the exact name already normalized at pairing start', async t => {
+  const c = setup(t);
+  const expected = 'a'.repeat(23) + ' ';
+  const offer = await c.route('POST', '/v1/pairing/start', { name: expected + 'X', platform: 'windows' }, null);
+  const claimed = await c.route('POST', '/v1/pairing/claim', { id: offer.id, secret: offer.secret });
+  assert.equal(claimed.name, expected);
+  const stored = c.store.one('SELECT data FROM devices WHERE id=?', claimed.deviceID);
+  assert.equal(JSON.parse(stored.data).name, expected);
+});

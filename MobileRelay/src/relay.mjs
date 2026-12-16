@@ -237,11 +237,19 @@ export class Relay {
       if (this.pairAction(CLAIM, pair, proof, now) === USED) throw new HTTPError(409, 'pairing_used');
       // Expired computers must pair again anyway, so they never hold a place under the limit.
       requireValue(store.hasPairingSlot(session.owner, now, 16, this.pairing), 'device_limit');
-      const { label } = JSON.parse(pair.data);
+      const { label: stored } = JSON.parse(pair.data);
+      if (!stored || typeof stored !== 'object' || Array.isArray(stored)
+          || Object.keys(stored).some(key => key !== 'platform' && key !== 'name'))
+        throw new HTTPError(401, 'pairing_expired');
+      // Pairing start already trimmed and truncated the label. Trimming again
+      // would remove a space that landed at the truncation boundary.
+      if (typeof stored.name !== 'string' || !['macOS', 'windows'].includes(stored.platform))
+        throw new HTTPError(401, 'pairing_expired');
+      const label = { platform: stored.platform, name: stored.name };
       const result = store.transaction(() => {
         const token = store.issue(session.owner, 'desktop', now), deviceID = secret(), hash = digest(token.token);
         const grant = sealPairingGrant(token.token, body.secret, { pairID: pair.id, owner: session.owner, session: hash });
-        store.saveDevice(session.owner, { id: deviceID, session: hash, ...label, snapshot: null, receivedAt: 0 });
+        store.addDevice(session.owner, { ...label, id: deviceID, session: hash, snapshot: null, receivedAt: 0 });
         store.run('UPDATE pairs SET owner=?, data=? WHERE id=?', session.owner,
           JSON.stringify({ label, grant, expiresAt: token.expiresAt, deviceID, session: hash }), pair.id);
         return { deviceID, ...label };
@@ -253,19 +261,23 @@ export class Relay {
     if (method === 'DELETE' && path === '/v1/session') {
       if (session.role === 'desktop') store.checkDevicePairing(session);
       // Mark endings durably before revoking access; tick retries APNs failures.
-      this.endActivities(store.activities(session.owner).filter(a => a.session === session.hash));
-      store.revoke(session.hash);
-      this.settlePickers(session.owner, { context: session.role === 'desktop' });
+      store.transaction(() => {
+        this.endActivities(store.activities(session.owner).filter(a => a.session === session.hash));
+        store.revoke(session.hash, EXPLICIT, { login: session });
+        this.settlePickers(session.owner, { context: session.role === 'desktop' });
+      });
       this.later(() => this.tick(session.owner));
       return { ok: true };
     }
     if (method === 'DELETE' && path === '/v1/account') {
-      this.endActivities(store.activities(session.owner));
       store.transaction(() => {
+        this.endActivities(store.activities(session.owner));
         for (const { hash } of store.sql.all('SELECT hash FROM sessions WHERE owner=?', session.owner)) store.revoke(hash);
         // Expiry can preserve a restored computer after its credential has expired.
         for (const { session: orphan } of store.sql.all(`SELECT d.session FROM devices d
           WHERE d.owner=? AND NOT EXISTS (SELECT 1 FROM sessions s WHERE s.hash=d.session)`, session.owner)) store.removeSessionState(orphan);
+        // A restored computer can reference another account's still-live login.
+        store.run('DELETE FROM devices WHERE owner=?', session.owner);
         store.run('DELETE FROM users WHERE id=?', session.owner);
       });
       // The endings go out now, not whenever the next alarm happens to run.
@@ -307,10 +319,12 @@ export class Relay {
     if (confirmedRemoval || (method === 'DELETE' && path.startsWith('/v1/devices/'))) {
       const id = confirmedRemoval ? body?.deviceID : path.slice('/v1/devices/'.length);
       if (confirmedRemoval) requireValue(typeof id === 'string' && id.length > 0 && id.length <= 256);
-      const desktopSession = store.removalSession(session.owner, id, now, body?.removalVersion, confirmedRemoval || versionedSelection);
-      if (desktopSession == null) throw new HTTPError(404, 'not_found');
-      store.revoke(desktopSession, EXPLICIT, session.owner);
-      this.settlePickers(session.owner, { context: true });
+      store.transaction(() => {
+        const desktopSession = store.removalSession(session.owner, id, now, body?.removalVersion, confirmedRemoval || versionedSelection);
+        if (desktopSession == null) throw new HTTPError(404, 'not_found');
+        store.revoke(desktopSession, EXPLICIT, { selectedOwner: session.owner });
+        this.settlePickers(session.owner, { context: true });
+      });
       this.later(() => this.tick(session.owner));
       return { ok: true };
     }
