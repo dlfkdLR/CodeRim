@@ -32,7 +32,7 @@ final class MobileConnectionStore: ObservableObject {
             Task { [weak self] in await self?.sendDeviceName(generation: run) }
         }
     }
-    @Published var shareTaskTitles = false {
+    @Published var shareTaskTitles: Bool {
         didSet { defaults.set(shareTaskTitles, forKey: "mobileShareTaskTitles") }
     }
     private let defaults: UserDefaults
