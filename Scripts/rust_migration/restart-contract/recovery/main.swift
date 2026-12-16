@@ -105,6 +105,16 @@ private final class RecoveryProbe: NSObject, NSApplicationDelegate {
 
 MainActor.assumeIsolated {
     let app = NSApplication.shared
+    if CommandLine.arguments.dropFirst().elementsEqual(["--alert-init-only"]) {
+        guard app.setActivationPolicy(.prohibited), !app.isActive else { exit(2) }
+        FileHandle.standardOutput.write(Data("enter".utf8))
+        let alert = NSAlert()
+        withExtendedLifetime(alert) {
+            FileHandle.standardOutput.write(Data(",return".utf8))
+            guard !app.isActive, !app.windows.contains(where: { $0.isVisible }) else { exit(3) }
+        }
+        return
+    }
     let delegate = RecoveryProbe()
     app.delegate = delegate
     app.setActivationPolicy(.accessory)

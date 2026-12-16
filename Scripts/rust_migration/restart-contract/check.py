@@ -228,10 +228,7 @@ def recovery_icon(candidate):
     return data
 
 
-def check_recovery(work, source, frameworks, arch, rust, samples, icon, package_bridge):
-    """Start the real updater, replace the disposable app executable and dismiss the actual alert."""
-    root = work / ("recovery-candidate" if rust else "recovery-public")
-    driver = build_driver(root, source, frameworks, arch, rust, package_bridge, recovery=True)
+def recovery_bundle(root, driver, icon):
     app = root / "Recovery QA.app"
     executable = app / "Contents/MacOS/Probe"
     executable.parent.mkdir(parents=True)
@@ -248,6 +245,40 @@ def check_recovery(work, source, frameworks, arch, rust, samples, icon, package_
                 SUSignedFeedFailureExpirationInterval=0, SUEnableAutomaticChecks=False)
     (app / "Contents/Info.plist").write_bytes(plistlib.dumps(info))
     subprocess.run(["codesign", "--force", "--sign", "-", app], check=True)
+    return executable
+
+
+def observe_alert_init(work):
+    """Use a fresh, intact QA bundle without starting Sparkle or showing a modal."""
+    root = work / "alert-init"
+    driver = work / "recovery-public/Probe"
+    executable = recovery_bundle(root, driver, recovery_icon(False))
+    env = {**os.environ, "CFFIXED_USER_HOME": str(root)}
+    with subprocess.Popen([executable, "--alert-init-only"], env=env, stdout=subprocess.PIPE) as probe:
+        try:
+            output, _ = probe.communicate(timeout=5)
+        except subprocess.TimeoutExpired as timeout:
+            # This short diagnostic deadline is independent of the 45s recovery check.
+            result = {"timeoutSeconds": 5, "enteredInit": bool(timeout.output and timeout.output.startswith(b"enter")),
+                      "returned": timeout.output == b"enter,return"}
+            try:
+                result["sample"] = main_thread_sample(probe, root / "init.sample.txt")
+            except (OSError, subprocess.SubprocessError) as error:
+                result["sampleError"] = str(error) or type(error).__name__
+            finally:
+                if probe.poll() is None:
+                    probe.kill()
+            return result
+        if probe.returncode or output != b"enter,return":
+            raise RuntimeError(f"Alert initialization control failed (exit {probe.returncode})")
+        return {"enteredInit": True, "returned": True}
+
+
+def check_recovery(work, source, frameworks, arch, rust, samples, icon, package_bridge):
+    """Start the real updater, replace the disposable app executable and dismiss the actual alert."""
+    root = work / ("recovery-candidate" if rust else "recovery-public")
+    driver = build_driver(root, source, frameworks, arch, rust, package_bridge, recovery=True)
+    executable = recovery_bundle(root, driver, icon)
     env = {**os.environ, "CFFIXED_USER_HOME": str(root)}
     with subprocess.Popen([executable], env=env, stdout=subprocess.PIPE) as probe:
         try:
@@ -345,10 +376,20 @@ def main():
                 for row in workers.map(run_case, deadlines):
                     results.append(row)
                     print(json.dumps(row), flush=True)
+        # Run last so the control cannot warm either production path. Never
+        # replace a missing alert or turn an earlier failure into a pass.
+        control = None
+        if samples and args.arch == "x86_64":
+            try:
+                control = observe_alert_init(work)
+            except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
+                control = {"error": str(error) or type(error).__name__}
     report = {"arch": args.arch, "results": results, "recoveryOrder": [item[0] for item in recovery_order],
               "recoveryAlerts": alerts, "recoveryErrors": alert_errors, "recoveryIconInputSHA256": icon_hashes}
     if samples:
         report["recoveryTimeoutSamples"] = samples
+    if control is not None:
+        report["recoveryInitControl"] = control
     if "candidate" in alerts:
         report["recoveryAlert"] = alerts["candidate"]
     args.output.write_text(json.dumps(report, indent=2) + "\n")
