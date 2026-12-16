@@ -467,7 +467,7 @@ public sealed partial class UsageRepository
     }
 
     private static UsageEvent ReadEvent(SqliteDataReader reader, string provider) =>
-        new UsageEvent(reader.GetString(0), HistoryDate(reader.GetInt64(1)),
+        new UsageEvent(reader.GetString(0), DateTimeOffset.FromUnixTimeMilliseconds(reader.GetInt64(1)),
             new TokenUsage(reader.GetInt64(2) + reader.GetInt64(3) + (reader.IsDBNull(5) ? 0 : reader.GetInt64(5)), reader.GetInt64(3), reader.GetInt64(4), reader.IsDBNull(5) ? null : reader.GetInt64(5)),
             reader.GetString(6), reader.GetString(7), reader.GetString(8), provider, reader.GetString(9)) {
                 PricingContext = reader.IsDBNull(10) ? null : reader.GetInt64(10) switch { 0 => PricingContext.Standard, 1 => PricingContext.HighContext, _ => null },

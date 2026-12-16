@@ -92,8 +92,10 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
                     Events[id] = history; SessionDetails[id] = sessions;
                     RecordLocalAnalyticsRead(id, through);
                 }
-                catch (InvalidDataException)
+                catch (Exception error) when (error is InvalidDataException
+                    or ArgumentOutOfRangeException { ParamName: "milliseconds" })
                 {
+                    // Read preserves the public DateTimeOffset conversion error.
                     // An unreadable provider must not prevent startup or publish a partial load.
                     MarkHistoryUnreadable(id);
                 }

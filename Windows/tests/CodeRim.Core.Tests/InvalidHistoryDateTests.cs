@@ -38,7 +38,11 @@ public sealed class InvalidHistoryDateTests : IDisposable
         var restored = new UsageRepository(Database);
         if (table == "events")
         {
-            Assert.Throws<InvalidDataException>(() => restored.Read("codex"));
+            // The public reader preserves the released conversion error, including its message.
+            var expected = Assert.Throws<ArgumentOutOfRangeException>(() => DateTimeOffset.FromUnixTimeMilliseconds(invalid));
+            var actual = Assert.Throws<ArgumentOutOfRangeException>(() => restored.Read("codex"));
+            Assert.Equal(expected.ParamName, actual.ParamName);
+            Assert.Equal(expected.Message, actual.Message);
             Assert.Throws<InvalidDataException>(() => restored.Statistics("codex"));
         }
         else Assert.Throws<InvalidDataException>(() => restored.ReadSessionDetails("codex"));
