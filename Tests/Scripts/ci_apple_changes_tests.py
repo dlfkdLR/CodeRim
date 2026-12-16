@@ -217,6 +217,35 @@ class AppleChangesTests(unittest.TestCase):
                 else:
                     self.assertEqual(flags['recovery'], 'true')
 
+    def test_menu_and_phone_drivers_keep_their_parity_checks_on_migration_pushes(self):
+        self.env.update(GITHUB_EVENT_NAME='push', GITHUB_REF='refs/heads/migration/full-rust')
+        workflow = '.github/workflows/rust-migration.yml'
+        self.write(workflow)
+        self.commit()
+        self.base = self.git('rev-parse', 'HEAD').strip()
+        for name in ['macos-status-menu/main.swift', 'macos-status-menu/check.py',
+                     'mobile-provider-search/SimulatorMeasurement.swift']:
+            with self.subTest(driver=name):
+                before = self.git('rev-parse', 'HEAD').strip()
+                self.write('Scripts/rust_migration/' + name)
+                self.commit()
+                self.expect(False, [before])
+                self.env.update(GITHUB_EVENT_NAME='pull_request', GITHUB_REF='refs/pull/1/merge')
+                self.expect(True, [before])
+                self.env.update(GITHUB_EVENT_NAME='push', GITHUB_REF='refs/heads/migration/full-rust')
+        # Both status-menu jobs run on every migration push. The simulator is conditional.
+        selector = SCRIPT.with_name('rust_migration') / 'apple_ui_changes.sh'
+        flags = subprocess.check_output(['bash', str(selector), self.base], cwd=self.root,
+                                        env=self.env, text=True, timeout=10)
+        self.assertIn('search=true', flags.splitlines())
+        self.write('Tests/CodeRimTests/SettingsLayoutTests.swift')
+        self.write('iOS/CodeRimMobileUITests/MobileUITests.swift')
+        self.commit()
+        self.expect((True, True, False))
+        (self.root / workflow).write_text('different workflow')
+        self.commit()
+        self.expect(True)
+
     def test_mac_probe_filter_is_limited_to_migration_pushes(self):
         self.write('.github/workflows/rust-migration.yml')
         self.commit()

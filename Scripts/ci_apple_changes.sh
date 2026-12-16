@@ -19,6 +19,8 @@ if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
       .github/workflows/rust-migration.yml|Scripts/rust_migration/pricing-contract/check.py) ;;
       # These probes run in the separate parity workflow. Keep the general
       # builds if its definition is missing or changes in the same push.
+      Scripts/rust_migration/macos-status-menu/main.swift|Scripts/rust_migration/macos-status-menu/check.py|\
+      Scripts/rust_migration/mobile-provider-search/SimulatorMeasurement.swift|\
       Scripts/rust_migration/benchmark_gui_idle.py|Scripts/rust_migration/restart-contract/check.py|\
       Scripts/rust_migration/restart-contract/main.swift|Scripts/rust_migration/restart-contract/recovery/main.swift)
         workflow=.github/workflows/rust-migration.yml
