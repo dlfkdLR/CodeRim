@@ -847,3 +847,13 @@ On the hosted Intel launch job an additional pair will run after the original si
 A separate Apple Silicon .NET trial compared Windows MobileSnapshotBuilder.Create from the public source and current branch with a single-pass C# alternative and a batched Rust alternative. The four produced byte-identical serialized reports for 1,840 synthetic inputs with title sharing both enabled and disabled (3,680 reports). With eight providers and eight sessions the current, single-pass and batch medians were 7.00, 2.78 and 2.88 microseconds per call. A few microseconds every 15 seconds do not justify a new bridge for different desktop ranking rules. The Windows code remains unchanged. Real Windows cost and native allocations are unmeasured.
 
 The two workflow changes received formal REJECT decisions for changed verification inputs. The three subsequent changes were INCONCLUSIVE. Independent reviews and direct tests are separate evidence. Release signing, installation, security, sustained resource checks, final review and explicit approval remain required.
+
+## Windows usage quality on December 16
+
+[945aa4c9](https://github.com/dlfkdLR/CodeRim/commit/945aa4c91fe32ef8f5eab9226ac132dd1819a879) deliberately changes v2.1.41 behavior. Refresh and rebuild now count repairs only on stored events from the earlier of the current week and month starts through the reporting instant, inclusive. A future repair can no longer mark current usage partial. Source gaps still affect all ranges. Token totals and storage formats are unchanged.
+
+Cached refreshes check SQLite readability and preserve stale or unavailable displays on failure. This check cannot guarantee detection of external edits or database replacement.
+
+On Apple Silicon, equivalent aggregation calls across 287 synthetic databases changed 67 readings from partial to exact and two from partial to unavailable. Totals and timestamps matched. The comparison included 134 direct rebuilds and seven scanner-derived refreshes. Four strict scans stopped before rebuild. A separate seven-step cache experiment confirmed the transition at the repair timestamp.
+
+Managed and Rust-linked Core configurations each passed 78 tests and skipped one requiring Windows file identity. Both WPF builds were cross-compiled only. The implementation received a development-harness `REJECT` because two new tests changed [a frozen test file](../../Windows/tests/CodeRim.Core.Tests/UsagePeriodContractTests.cs). Direct checks and independent review remain separate evidence. Native Windows checks still need to cover file identity, dashboard refresh and recovery.
