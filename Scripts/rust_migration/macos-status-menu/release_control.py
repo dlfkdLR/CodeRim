@@ -2,6 +2,8 @@
 """Compare two first button captures of the same signed v2.1.41 probe on a fresh Mac."""
 import argparse
 import json
+import os
+import re
 from pathlib import Path
 import subprocess
 
@@ -9,20 +11,57 @@ import check
 import paired_attempts as paired
 
 
+def build_release(output, report):
+    report.update(mode="independent-release-build", referencePositionComparison="unverified: no reference capture")
+    job = check.hosted_job()
+    run_id = os.environ.get("GITHUB_RUN_ID", "")
+    image = os.environ.get("ImageVersion", "")
+    paired.require(os.environ.get("GITHUB_ACTIONS") == "true" and job["environment"] == "github-hosted"
+                   and job["job"] == "macos-menu-release-control" and job["attempt"] == "1"
+                   and os.environ.get("REFERENCE_ID") == "" and image.strip()
+                   and all(re.fullmatch(r"[1-9][0-9]*", value or "") for value in (run_id, job["checkRunId"])),
+                   "Expected an independent first hosted control without a reference artifact")
+
+    def revision(ref):
+        return subprocess.check_output(["git", "rev-parse", "--verify", ref], cwd=check.ROOT, text=True).strip()
+
+    head = revision("HEAD")
+    release = revision("refs/tags/v2.1.41^{commit}")
+    paired.require(re.fullmatch(r"[0-9a-f]{40}", head) and head == os.environ.get("GITHUB_SHA")
+                   and release == "14c332b30fd35cd266b40a4f9384b4b065b63707", "Unexpected checkout or release tag")
+    version = subprocess.check_output(["sw_vers", "-productVersion"], text=True).strip()
+    build = subprocess.check_output(["sw_vers", "-buildVersion"], text=True).strip()
+    paired.require(os.uname().machine == "arm64" and version.split(".")[0] == "26" and build,
+                   "Expected an Apple Silicon macOS 26 host")
+    report["captureContext"] = {**job, "runId": run_id, "head": head, "releaseCommit": release,
+                                "machine": "arm64", "osBuild": build, "runnerImage": image}
+    binary = check.build("release", "arm64", None, output)
+    report["captureContext"]["releaseSha256"] = paired.sha(binary)
+    return binary
+
+
 def run(source, output, report):
-    reference = paired.checked_reference(source, check.ROOT, release_control=True)
-    context = reference["captureContext"]
-    binary = paired.copy_bundles(source, output, reference, sides=("release",))["release"]
-    report.update(
-        captureContext={**{key: context[key] for key in ("head", "runId", "machine", "osBuild", "runnerImage")},
-                        **check.hosted_job(), "releaseSha256": paired.sha(binary)},
-        referenceCheckRunId=context["checkRunId"], referenceFailures=reference.get("failures", []),
-        referenceOrder=reference["popupCaptureOrder"],
-    )
+    if source is None:
+        binary = build_release(output, report)
+        expected_actions = None
+    else:
+        reference = paired.checked_reference(source, check.ROOT, release_control=True)
+        context = reference["captureContext"]
+        binary = paired.copy_bundles(source, output, reference, sides=("release",))["release"]
+        report.update(
+            captureContext={**{key: context[key] for key in ("head", "runId", "machine", "osBuild", "runnerImage")},
+                            **check.hosted_job(), "releaseSha256": paired.sha(binary)},
+            referenceCheckRunId=context["checkRunId"], referenceFailures=reference.get("failures", []),
+            referenceOrder=reference["popupCaptureOrder"],
+        )
+        expected_actions = reference["release"]["actions"]
     failures = report["failures"]
     # Mirror both pre-popup action processes without launching the candidate.
     for position in (1, 2):
-        if check.observe(binary) != reference["release"]["actions"]:
+        actions = check.observe(binary)
+        if expected_actions is None:
+            expected_actions = actions
+        elif actions != expected_actions:
             failures.append(f"Release actions differ at position {position}")
 
     paths = [output / f"release-{position}-button-popup.png" for position in (1, 2)]
@@ -64,13 +103,17 @@ def run(source, output, report):
             if held["differentPixels"]:
                 failures.append(f"{label}: menu changed while open")
         # Keep the same-position comparison separate from the release-only result.
-        side = reference["popupCaptureOrder"][index]
-        row["againstReferencePosition"] = check.compare_rasters(decoder, [path, source / f"{side}-button-popup.png"])
+        if source is not None:
+            side = report["referenceOrder"][index]
+            row["againstReferencePosition"] = check.compare_rasters(decoder, [path, source / f"{side}-button-popup.png"])
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--reference-capture", required=True, type=Path)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--reference-capture", type=Path)
+    source.add_argument("--build-release", action="store_true",
+                        help="independent diagnostic only when the original capture could not be saved")
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=False)

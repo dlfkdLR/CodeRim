@@ -661,6 +661,7 @@ jobs:
   macos-storage-menu:
     name: macos-storage-menu (macos-26, arm64)
     outputs:
+      popup-outcome: ${{ steps.popup.outcome }}
       replay-artifact: ${{ steps.popup.outcome == 'failure' && steps.saved.outputs.artifact-id || '' }}
     runs-on: macos-26
     timeout-minutes: 25
@@ -805,6 +806,7 @@ jobs:
         with:
           persist-credentials: false
       - &menu-probe-download
+        if: needs.macos-storage-menu.outputs.replay-artifact != ''
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           artifact-ids: ${{ needs.macos-storage-menu.outputs.replay-artifact }}
@@ -830,7 +832,7 @@ jobs:
 
   macos-menu-release-control:
     needs: macos-storage-menu
-    if: ${{ !cancelled() && github.run_attempt == '1' && needs.macos-storage-menu.outputs.replay-artifact != '' }}
+    if: ${{ !cancelled() && github.run_attempt == '1' && needs.macos-storage-menu.outputs.popup-outcome == 'failure' }}
     runs-on: macos-26
     timeout-minutes: 10
     permissions:
@@ -842,9 +844,18 @@ jobs:
       - name: Compare two first opens of the same signed release probe on a fresh Mac
         env:
           MENU_CHECK_RUN_ID: ${{ job.check_run_id }}
+          REFERENCE_ID: ${{ needs.macos-storage-menu.outputs.replay-artifact }}
         run: |
+          if [[ -n "$REFERENCE_ID" ]]; then
+            source_args=(--reference-capture "$RUNNER_TEMP/prior-menu")
+          else
+            # A missing first popup prevents saving a complete replay artifact.
+            # Build the pinned control separately. Never substitute it for replay.
+            git fetch --no-tags --depth=1 origin refs/tags/v2.1.41:refs/tags/v2.1.41
+            source_args=(--build-release)
+          fi
           python3 Scripts/rust_migration/macos-status-menu/release_control.py \
-            --reference-capture "$RUNNER_TEMP/prior-menu" --output "$RUNNER_TEMP/menu-control"
+            "${source_args[@]}" --output "$RUNNER_TEMP/menu-control"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: ${{ !cancelled() }}
         with:
