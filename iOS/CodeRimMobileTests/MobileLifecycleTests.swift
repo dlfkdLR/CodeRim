@@ -422,11 +422,16 @@ private actor ProviderChoiceRelay: MobileRelayServing {
     var selected = "codex"
     var revision = 0
     private(set) var request: MobileNavigation?
-    init(_ mode: ResultMode, conflictID: String = "codex") { self.mode = mode; self.conflictID = conflictID }
+    private var deviceID: String
+    private let replyDeviceID: String?
+    init(_ mode: ResultMode, conflictID: String = "codex", deviceID: String = "mac", replyDeviceID: String? = nil) {
+        self.mode = mode; self.conflictID = conflictID
+        self.deviceID = deviceID; self.replyDeviceID = replyDeviceID
+    }
     func get<Response: Decodable & Sendable>(_ path: String, token: String) throws -> Response {
         let options = [MobileProviderOption(id: "codex", name: "Codex"), .init(id: "claude", name: "Claude")]
         let provider = MobileProvider(id: selected, name: selected == "codex" ? "Codex" : "Claude", state: "unavailable", windows: [], todayTokens: nil, localState: "unavailable", updatedAt: nil)
-        let state = MobileActivityState(focus: .init(deviceID: "mac", deviceName: "Mac", platform: "macOS", deviceIndex: 1, deviceCount: 1, providerIndex: selected == "codex" ? 1 : 2, providerCount: 2), viewRevision: revision, connection: "offline", updatedAt: 0, staleAt: 0, providers: [provider], sessions: [], additionalSessionCount: 0, workingCount: 0, waitingCount: 0, unavailableCount: 0)
+        let state = MobileActivityState(focus: .init(deviceID: deviceID, deviceName: "Mac", platform: "macOS", deviceIndex: 1, deviceCount: 1, providerIndex: selected == "codex" ? 1 : 2, providerCount: 2), viewRevision: revision, connection: "offline", updatedAt: 0, staleAt: 0, providers: [provider], sessions: [], additionalSessionCount: 0, workingCount: 0, waitingCount: 0, unavailableCount: 0)
         let response = MobileSnapshotResponse(state: state, preferences: MobilePreferences(), availableProviders: options, displayProviders: options)
         return try JSONDecoder().decode(Response.self, from: JSONEncoder().encode(response))
     }
@@ -436,6 +441,7 @@ private actor ProviderChoiceRelay: MobileRelayServing {
         revision += 1
         if mode == .success { selected = request?.providerID ?? selected }
         if mode == .conflict { selected = conflictID }
+        if let replyDeviceID { deviceID = replyDeviceID }
         return try get("/v1/snapshot", token: token ?? "")
     }
 }
@@ -468,6 +474,24 @@ extension MobileLifecycleTests {
         XCTAssertFalse(changed); XCTAssertEqual(model.state.viewRevision, 1)
         XCTAssertEqual(model.state.providers.first?.id, "codex"); XCTAssertNotNil(model.errorMessage)
     }
+    func testProviderChoiceRequiresTheSameRelayDeviceBytesAfterAConflict() async throws {
+        let original = "é", replacement = "e\u{301}"
+        let relay = ProviderChoiceRelay(.conflict, conflictID: "claude", deviceID: original, replyDeviceID: replacement)
+        let model = MobileAppModel(credentials: MemoryCredentials(credential()), makeClient: { _ in relay })
+        await model.restore()
+
+        let changed = await model.showProvider("claude")
+        let request = await relay.request
+        XCTAssertEqual(request?.deviceID.map { Array($0.utf8) }, Array(original.utf8))
+        XCTAssertEqual(request?.expectedRevision, 0)
+        XCTAssertFalse(changed)
+        XCTAssertNotNil(model.errorMessage)
+        XCTAssertFalse(model.busy)
+        XCTAssertEqual(model.state.viewRevision, 1)
+        XCTAssertEqual(model.state.focus.map { Array($0.deviceID.utf8) }, Array(replacement.utf8))
+        XCTAssertEqual(model.state.providers.first?.id, "claude")
+    }
+
     func testRechoosingCheckedServiceStillValidatesNewerIslandFocus() async throws {
         let relay = ProviderChoiceRelay(.conflict, conflictID: "claude")
         let model = MobileAppModel(credentials: MemoryCredentials(credential()), makeClient: { _ in relay })

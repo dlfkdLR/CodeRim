@@ -338,7 +338,8 @@ final class MobileAppModel: ObservableObject {
             guard generation == loginGeneration else { return false }
             let applied = try await apply(response, token: credential.token)
             guard generation == loginGeneration else { return false }
-            guard applied, state.providers.first?.id == id, state.focus?.deviceID == deviceID else {
+            guard applied, state.providers.first?.id == id,
+                  state.focus?.deviceID.utf8.elementsEqual(deviceID.utf8) == true else {
                 errorMessage = "The Island changed while you were choosing. Please choose again."
                 return false
             }
