@@ -2,6 +2,7 @@ import AppKit
 import CSQLite
 import Foundation
 import XCTest
+import os
 @testable import CodeRim
 
 @MainActor
@@ -330,6 +331,58 @@ final class UsageStoreLifecycleTests: XCTestCase {
         override func integer(forKey key: String) -> Int {
             super.integer(forKey: key == "weekStart" ? "fixtureWeekStart" : key)
         }
+    }
+
+    func testCancelledFirstReadAndClearShareCollectorSetup() async throws {
+        let fixture = try Fixture()
+        defer { fixture.remove() }
+        try fixture.write(output: 17)
+        let collector = fixture.collector
+        _ = try await collector.refresh(weekStart: .monday)
+        let attempts = OSAllocatedUnfairLock(initialState: 0)
+        let gate = DispatchSemaphore(value: 0)
+        defer { gate.signal() }
+        let store = UsageStore(provider: .claude, automaticallyRefresh: false, defaults: fixture.defaults) { _ in
+            let first = attempts.withLock { $0 += 1; return $0 == 1 }
+            if first, gate.wait(timeout: .now() + 5) != .success { throw CancellationError() }
+            return collector
+        }
+
+        let history = Task { await store.refreshAnalytics(range: .thirtyDays) }
+        let deadline = ContinuousClock.now + .seconds(5)
+        while attempts.withLock({ $0 == 0 }) {
+            guard ContinuousClock.now < deadline else { return XCTFail("Collector setup never started") }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        history.cancel()
+        // The main actor can release setup once the clear has suspended awaiting its collector.
+        Task { @MainActor in gate.signal() }
+        await store.clearLocalHistory()
+        await history.value
+
+        XCTAssertFalse(store.dataOperationFailed)
+        XCTAssertEqual(store.analyticsSnapshot(for: .thirtyDays)?.usage.totalTokens, 0)
+        XCTAssertEqual(attempts.withLock { $0 }, 1)
+    }
+
+    func testFailedCollectorSetupCanRetryAndReuseTheResult() async throws {
+        let fixture = try Fixture()
+        defer { fixture.remove() }
+        try fixture.write(output: 17)
+        let collector = fixture.collector
+        let attempts = OSAllocatedUnfairLock(initialState: 0)
+        let store = UsageStore(provider: .claude, automaticallyRefresh: false, defaults: fixture.defaults) { _ in
+            if attempts.withLock({ $0 += 1; return $0 == 1 }) { throw CocoaError(.fileReadUnknown) }
+            return collector
+        }
+
+        await store.refreshAnalytics(range: .thirtyDays)
+        XCTAssertNil(store.analyticsSnapshot(for: .thirtyDays))
+        await store.refresh()
+        await store.refreshAnalytics(range: .thirtyDays)
+        XCTAssertEqual(store.snapshot.allTime.totalTokens, 117)
+        XCTAssertEqual(store.analyticsSnapshot(for: .thirtyDays)?.usage.totalTokens, 117)
+        XCTAssertEqual(attempts.withLock { $0 }, 2)
     }
 
     func testConcurrentRequestsCannotRestoreClearedAnalysis() async throws {

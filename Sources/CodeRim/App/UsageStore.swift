@@ -23,6 +23,8 @@ final class UsageStore: ObservableObject {
 
     private let defaults: UserDefaults
     private var collector: CodexUsageCollector?
+    private var collectorSetup: Task<CodexUsageCollector, Error>?
+    private let makeCollector: @Sendable (UsageProvider) throws -> CodexUsageCollector
     private var sourceRoots: [URL] { collector?.roots ?? [] }
     private var watcher: CodexSessionWatcher?
     private var watcherTask: Task<Void, Never>?
@@ -71,10 +73,15 @@ final class UsageStore: ObservableObject {
         initialSnapshot: UsageSnapshot? = nil,
         automaticallyRefresh: Bool = true,
         collector: CodexUsageCollector? = nil,
-        defaults: UserDefaults = .standard
+        defaults: UserDefaults = .standard,
+        makeCollector: @escaping @Sendable (UsageProvider) throws -> CodexUsageCollector = { provider in
+            let database = try SQLiteDatabase(url: provider.databaseURL)
+            return CodexUsageCollector(database: database, roots: provider.sourceRoots(), provider: provider)
+        }
     ) {
         self.provider = provider
         self.collector = collector
+        self.makeCollector = makeCollector
         self.defaults = defaults
         statusMessage = "Looking for \(provider.title) usage…"
         self.analyticsSnapshots = analyticsSnapshots
@@ -318,17 +325,21 @@ final class UsageStore: ObservableObject {
     private func collector() async throws -> CodexUsageCollector {
         if let collector { return collector }
 
-        let provider = self.provider
-        let setup = try await Task.detached(priority: .utility) {
-            let database = try SQLiteDatabase(url: provider.databaseURL)
-            let roots = provider.sourceRoots()
-            return (database, roots)
-        }.value
-
-        let collector = CodexUsageCollector(database: setup.0, roots: setup.1, provider: provider)
-        self.collector = collector
-        resumeWatcherIfNeeded()
-        return collector
+        // Initial history and the first refresh can both arrive before the database opens.
+        let setup = collectorSetup ?? Task.detached(priority: .utility) { [provider, makeCollector] in
+            try makeCollector(provider)
+        }
+        collectorSetup = setup
+        defer {
+            // A late waiter on a failed setup must not clear a newer retry.
+            if collectorSetup == setup { collectorSetup = nil }
+        }
+        let ready = try await setup.value
+        if collector == nil {
+            collector = ready
+            resumeWatcherIfNeeded()
+        }
+        return ready
     }
 
     func analyticsSnapshot(for range: AnalyticsRange) -> AnalyticsSnapshot? {
