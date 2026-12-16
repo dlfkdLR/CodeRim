@@ -17,6 +17,16 @@ if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
       ''|Windows/*|docs/*|Documentation/*|website/*|MobileRelay/*|*.md|.github/workflows/windows*.yml) ;;
       # The separate migration workflow runs this fixture on both Mac architectures.
       .github/workflows/rust-migration.yml|Scripts/rust_migration/pricing-contract/check.py) ;;
+      # These probes run in the separate parity workflow. Keep the general
+      # builds if its definition is missing or changes in the same push.
+      Scripts/rust_migration/benchmark_gui_idle.py|Scripts/rust_migration/restart-contract/check.py|\
+      Scripts/rust_migration/restart-contract/main.swift|Scripts/rust_migration/restart-contract/recovery/main.swift)
+        workflow=.github/workflows/rust-migration.yml
+        if [[ ${GITHUB_EVENT_NAME:-} != push || ${GITHUB_REF:-} != refs/heads/migration/full-rust ]] ||
+          ! git cat-file -e "HEAD:$workflow" 2>/dev/null ||
+          ! git diff --quiet --no-renames "$base" HEAD -- "$workflow"; then
+          macos=true; ios=true; release=true
+        fi ;;
       # The native parity matrix always runs these Mac comparison drivers on both architectures.
       Scripts/rust_migration/apple_fixtures.py|Scripts/rust_migration/claude-tail-activity/check.py|\
       Scripts/rust_migration/claude-tail-activity/compare-projections.py|Scripts/rust_migration/claude-tail-activity/main.swift|\

@@ -197,6 +197,63 @@ class AppleChangesTests(unittest.TestCase):
         self.commit()
         self.expect(True)
 
+    def test_mac_probe_pushes_keep_their_native_parity_jobs(self):
+        self.env.update(GITHUB_EVENT_NAME='push', GITHUB_REF='refs/heads/migration/full-rust')
+        self.write('.github/workflows/rust-migration.yml')
+        self.commit()
+        selector = SCRIPT.with_name('rust_migration') / 'apple_ui_changes.sh'
+        for path in ['benchmark_gui_idle.py', 'restart-contract/check.py',
+                     'restart-contract/main.swift', 'restart-contract/recovery/main.swift']:
+            with self.subTest(path=path):
+                before = self.git('rev-parse', 'HEAD').strip()
+                self.write('Scripts/rust_migration/' + path)
+                self.commit()
+                self.expect(False, [before])
+                result = subprocess.check_output(['bash', str(selector), before], cwd=self.root,
+                                                 env=self.env, text=True, timeout=10)
+                flags = dict(line.split('=') for line in result.splitlines())
+                if path == 'benchmark_gui_idle.py':
+                    self.assertEqual((flags['settings'], flags['resources']), ('true', 'true'))
+                else:
+                    self.assertEqual(flags['recovery'], 'true')
+
+    def test_mac_probe_filter_is_limited_to_migration_pushes(self):
+        self.write('.github/workflows/rust-migration.yml')
+        self.commit()
+        self.base = self.git('rev-parse', 'HEAD').strip()
+        self.write('Scripts/rust_migration/restart-contract/check.py')
+        self.commit()
+        for event, ref in [('push', 'refs/heads/main'), ('pull_request', 'refs/pull/1/merge'),
+                           ('workflow_dispatch', 'refs/heads/migration/full-rust'), ('', '')]:
+            with self.subTest(event=event, ref=ref):
+                self.env.update(GITHUB_EVENT_NAME=event, GITHUB_REF=ref)
+                self.expect(True)
+        self.env.update(GITHUB_EVENT_NAME='push', GITHUB_REF='refs/heads/migration/full-rust')
+        self.write('Sources/CodeRim/Services/UpdateService.swift')
+        self.commit()
+        self.expect((True, False, True))
+        self.write('Scripts/rust_migration/restart-contract/new-input.py')
+        self.commit()
+        self.expect(True)
+
+    def test_mac_probe_requires_an_existing_unchanged_parity_workflow(self):
+        self.env.update(GITHUB_EVENT_NAME='push', GITHUB_REF='refs/heads/migration/full-rust')
+        workflow = '.github/workflows/rust-migration.yml'
+        self.write('Scripts/rust_migration/benchmark_gui_idle.py')
+        self.commit()
+        self.expect(True)
+        self.write(workflow)
+        self.commit()
+        self.expect(True)
+        self.base = self.git('rev-parse', 'HEAD').strip()
+        self.write('Scripts/rust_migration/restart-contract/main.swift')
+        (self.root / workflow).write_text('changed\n')
+        self.commit()
+        self.expect(True)
+        (self.root / workflow).unlink()
+        self.commit()
+        self.expect(True)
+
     def test_windows_cli_parity_drivers_skip_ordinary_apple_jobs(self):
         for directory in ['windows-cli', 'windows-standalone', 'windows-cli-host-size']:
             with self.subTest(directory=directory):
