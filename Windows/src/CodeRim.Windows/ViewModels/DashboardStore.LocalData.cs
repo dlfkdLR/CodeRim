@@ -98,7 +98,10 @@ internal sealed partial class DashboardStore
         catch (OperationCanceledException)
         { DataOperationMessages[id] = committed ? "Local data updated. Refresh to reload the summary." : "The operation was interrupted. Existing statistics were retained."; }
         catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or System.Security.SecurityException or Microsoft.Data.Sqlite.SqliteException)
-        { DataOperationMessages[id] = committed ? "Local data updated. The summary could not be refreshed." : "Local data could not be updated. Existing statistics were retained."; }
+        {
+            if (!committed && error is InvalidDataException) MarkHistoryUnreadable(id);
+            DataOperationMessages[id] = committed ? "Local data updated. The summary could not be refreshed." : "Local data could not be updated. Existing statistics were retained.";
+        }
         finally
         {
             if (entered) refreshLock.Release(); RebuildingProviders.Remove(id); localDataTasks.Remove(id); localDataClearOperations.Remove(id); Changed();

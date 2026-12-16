@@ -113,6 +113,31 @@ internal static partial class NativeSmoke
                 "Local file changes waited for or replaced account quotas.");
             Require(store.Events["codex"].Any(e => e.EventKey == "future-repair" && e.Repaired)
                 && store.Usage["codex"].Quality == DataQuality.Exact, "A future repair made current tokens partial.");
+            void ReplaceFutureTime(long value)
+            {
+                using var db = new Microsoft.Data.Sqlite.SqliteConnection(new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder
+                    { DataSource = database, Pooling = false }.ToString());
+                db.Open();
+                using var command = db.CreateCommand();
+                command.CommandText = "UPDATE events SET time=$value WHERE provider='codex' AND id='future-repair'";
+                command.Parameters.AddWithValue("$value", value);
+                Require(command.ExecuteNonQuery() == 1, "Expected the synthetic future row.");
+            }
+            var future = store.Events["codex"].Single(e => e.EventKey == "future-repair").OccurredAt;
+            ReplaceFutureTime(long.MaxValue);
+            using (var restored = new DashboardStore(settings, vault, usageRepository: new UsageRepository(database)))
+            {
+                Require(restored.Usage["codex"].Quality == DataQuality.Error && !restored.Events.ContainsKey("codex")
+                    && !restored.AnalyticsSources.ContainsKey("codex") && restored.Usage["claude"].Quality == DataQuality.Unavailable,
+                    "Invalid history blocked startup or published an incomplete provider.");
+            }
+            await store.RefreshLocalAsync(); await Idle();
+            Require(Tokens() == "Today  135 tokens (stale)" && store.AnalyticsSources["codex"].Local.Quality == DataQuality.Stale,
+                "A stale cached provider was published as fresh after date corruption.");
+            ReplaceFutureTime(future.ToUnixTimeMilliseconds());
+            await store.RefreshLocalAsync(); await Idle();
+            Require(store.Usage["codex"].Quality == DataQuality.Exact && Tokens() == "Today  135 tokens",
+                "Restoring the invalid date did not recover the cached provider.");
             File.Move(database, database + ".saved"); Directory.CreateDirectory(database);
             await store.RefreshLocalAsync(); await Idle();
             Require(store.Usage["codex"].Quality == DataQuality.Stale && Tokens() == "Today  135 tokens (stale)",

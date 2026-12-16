@@ -83,11 +83,20 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
             scanners[id] = new UsageScanner(id, projectKey: projectKey);
             if (!synthetic)
             {
-                var history = repository.Read(id);
-                Events[id] = history; SessionDetails[id] = repository.ReadSessionDetails(id);
-                var through = DateTimeOffset.Now;
-                Usage[id] = LocalTokenPresentation.CompletedRead(UsageAggregation.Aggregate(history, through, settings.Current.WeekStart, true));
-                RecordLocalAnalyticsRead(id, through);
+                try
+                {
+                    var history = repository.Read(id);
+                    var sessions = repository.ReadSessionDetails(id);
+                    var through = DateTimeOffset.Now;
+                    Usage[id] = LocalTokenPresentation.CompletedRead(UsageAggregation.Aggregate(history, through, settings.Current.WeekStart, true));
+                    Events[id] = history; SessionDetails[id] = sessions;
+                    RecordLocalAnalyticsRead(id, through);
+                }
+                catch (InvalidDataException)
+                {
+                    // An unreadable provider must not prevent startup or publish a partial load.
+                    MarkHistoryUnreadable(id);
+                }
             }
         }
         Mobile = new MobileConnectionStore(
@@ -149,6 +158,16 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
             .Select(RefreshProviderAsync).ToArray();
         await Task.WhenAll(remote.Append(local).Append(activity).Append(profile).Append(claude)).ConfigureAwait(true);
     }
+    private void MarkHistoryUnreadable(string id)
+    {
+        // An external restoration may leave the transcript scan unchanged.
+        storedScans.Remove(id);
+        var retained = LocalTokenPresentation.AfterFailure(Usage.GetValueOrDefault(id));
+        Usage[id] = retained;
+        if (AnalyticsSources.TryGetValue(id, out var frame))
+            AnalyticsSources[id] = frame with { Local = retained };
+    }
+
     internal Task WaitForLocalIdleAsync() => localScanTask ?? Task.CompletedTask;
     internal Task RefreshLocalAsync()
     {
@@ -218,7 +237,8 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
                         or System.Security.SecurityException or Microsoft.Data.Sqlite.SqliteException)
                     {
                         if (generation != Generation(id) || !CanPublishLocalAnalytics(id, analyticsEpoch, maintenance: false)) continue;
-                        Usage[id] = LocalTokenPresentation.AfterFailure(Usage.GetValueOrDefault(id));
+                        if (error is InvalidDataException) MarkHistoryUnreadable(id);
+                        else Usage[id] = LocalTokenPresentation.AfterFailure(Usage.GetValueOrDefault(id));
                         Status = "Local history could not be refreshed. Your existing reading is retained.";
                     }
                     Changed();
