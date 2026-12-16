@@ -462,10 +462,22 @@ public sealed partial class UsageRepository
         using var command = connection.CreateCommand();
         command.Transaction = transaction;
         RequireCurrentSchema(command);
-        command.CommandText = "INSERT OR IGNORE INTO exclusions SELECT provider,id FROM events WHERE provider=$provider; INSERT OR IGNORE INTO exclusions SELECT provider,id FROM attachments WHERE provider=$provider; "
-            + DeleteHistory + "; INSERT INTO cutoffs VALUES($provider,$time) ON CONFLICT(provider) DO UPDATE SET time=MAX(cutoffs.time,excluded.time)";
+        // SQLite accepts TEXT and BLOB in a non-strict INTEGER column and sorts both above
+        // every number. Only a representable Unix millisecond can extend a clear cutoff.
+        command.CommandText = """
+            INSERT OR IGNORE INTO exclusions SELECT provider,id FROM events WHERE provider=$provider;
+            INSERT OR IGNORE INTO exclusions SELECT provider,id FROM attachments WHERE provider=$provider;
+            """ + DeleteHistory + """
+            ; INSERT INTO cutoffs(provider,time) VALUES($provider,$time)
+            ON CONFLICT(provider) DO UPDATE SET time=excluded.time
+            WHERE typeof(cutoffs.time) <> 'integer'
+               OR cutoffs.time NOT BETWEEN $minTime AND $maxTime
+               OR cutoffs.time < excluded.time
+            """;
         command.Parameters.AddWithValue("$provider", provider);
         command.Parameters.AddWithValue("$time", cutoff.ToUnixTimeMilliseconds());
+        command.Parameters.AddWithValue("$minTime", DateTimeOffset.MinValue.ToUnixTimeMilliseconds());
+        command.Parameters.AddWithValue("$maxTime", DateTimeOffset.MaxValue.ToUnixTimeMilliseconds());
         command.ExecuteNonQuery();
         transaction.Commit();
     }

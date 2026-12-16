@@ -31,6 +31,50 @@ public sealed class LocalDataRebuildTests : IDisposable
         Assert.Equal("other", Assert.Single(restored.Read("claude")).EventKey);
     }
 
+    private void RestoreCutoff(object value)
+    {
+        using var connection = new Microsoft.Data.Sqlite.SqliteConnection("Data Source=" + Path.Combine(directory, "usage.sqlite") + ";Pooling=False");
+        connection.Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = "INSERT INTO cutoffs(provider,time) VALUES('codex',$time)";
+        command.Parameters.AddWithValue("$time", value);
+        command.ExecuteNonQuery();
+    }
+
+    [Theory]
+    [InlineData("2026-09-02T00:00:00Z")]
+    [InlineData(new byte[] { 0x31, 0x32 })]
+    [InlineData(1900000000000.5)]
+    [InlineData(253402300800000L)]
+    public void ExplicitClearRecoversInvalidCutoffForEventsAndAttachments(object stored)
+    {
+        RestoreCutoff(stored);
+        var path = Path.Combine(directory, "usage.sqlite");
+        new UsageRepository(path).Clear("codex", Time);
+
+        var restored = new UsageRepository(path);
+        var after = Time.AddMilliseconds(1);
+        var events = restored.Merge("codex", [Event("at"), Event("after") with { OccurredAt = after }],
+            [new("session", null, [new("at-image", Time, 1), new("after-image", after, 1)])]);
+        Assert.Equal("after", Assert.Single(events).EventKey);
+        Assert.Equal("after-image", Assert.Single(Assert.Single(restored.ReadSessionDetails("codex")).Attachments).Id);
+    }
+
+    [Theory]
+    [InlineData("-62135596800000", -62135596800000L)]
+    [InlineData("1.900000000001e12", 1900000000001L)]
+    [InlineData("253402300799999.0", 253402300799999L)]
+    public void ClearHonorsValidIntegerAffinityCutoffsThroughTheFullUnixMillisecondRange(string stored, long expected)
+    {
+        RestoreCutoff(stored);
+        repository.Clear("codex", DateTimeOffset.MinValue);
+        using var connection = new Microsoft.Data.Sqlite.SqliteConnection("Data Source=" + Path.Combine(directory, "usage.sqlite") + ";Pooling=False");
+        connection.Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT time FROM cutoffs WHERE provider='codex'";
+        Assert.Equal(expected, Assert.IsType<long>(command.ExecuteScalar()));
+    }
+
     [Theory]
     [InlineData("clear")]
     [InlineData("merge")]
