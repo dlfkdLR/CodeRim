@@ -4,8 +4,18 @@ import SwiftUI
 private final class AboutApplicationIcon: ObservableObject {
     static let shared = AboutApplicationIcon()
     @Published private(set) var image: NSImage?
-
+    @Published private(set) var bundledImage: NSImage?
     private var isLoading = false
+
+    private nonisolated static let size = NSSize(width: 128, height: 128)
+
+    private nonisolated static func snapshot(of icon: NSImage) -> CGImage? {
+        let canvas = NSImage(size: size, flipped: false) { rect in
+            icon.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1)
+            return true
+        }
+        return canvas.cgImage(forProposedRect: nil, context: nil, hints: nil)
+    }
 
     func loadIfNeeded() {
         guard image == nil, !isLoading else { return }
@@ -14,16 +24,21 @@ private final class AboutApplicationIcon: ObservableObject {
         // Render the system icon (including Finder overrides) at AppKit's 128 pt
         // canvas size here, so opening any settings pane won't block on that work.
         DispatchQueue.global(qos: .userInitiated).async {
-            let size = NSSize(width: 128, height: 128)
-            let icon = NSWorkspace.shared.icon(forFile: Bundle.main.bundlePath)
-            let canvas = NSImage(size: size, flipped: false) { rect in
-                icon.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1)
-                return true
+            // IconServices may stall. Supply the bundled artwork on the same
+            // queue first, preserving the Finder override when it becomes available.
+            if let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleIconFile") as? String,
+               let url = Bundle.main.url(forResource: name, withExtension: "icns"),
+               let bundled = NSImage(contentsOf: url), let preview = Self.snapshot(of: bundled) {
+                DispatchQueue.main.async {
+                    self.bundledImage = NSImage(cgImage: preview, size: Self.size)
+                }
             }
-            let snapshot = canvas.cgImage(forProposedRect: nil, context: nil, hints: nil)
+            let icon = NSWorkspace.shared.icon(forFile: Bundle.main.bundlePath)
+            let snapshot = Self.snapshot(of: icon)
             DispatchQueue.main.async {
                 if let snapshot {
-                    self.image = NSImage(cgImage: snapshot, size: size)
+                    self.image = NSImage(cgImage: snapshot, size: Self.size)
+                    self.bundledImage = nil
                 }
                 self.isLoading = false
             }
@@ -89,7 +104,7 @@ struct AboutSettingsView: View {
     private var appHeader: some View {
         VStack(spacing: 8) {
             Group {
-                if let icon = applicationIcon.image {
+                if let icon = applicationIcon.image ?? applicationIcon.bundledImage {
                     Image(nsImage: icon).resizable()
                 } else {
                     Image(nsImage: CodeRimMark.image(size: 64)).resizable()
