@@ -5,6 +5,7 @@ use serde::de::{Error, MapAccess, SeqAccess, Visitor};
 use serde::{Deserialize, Deserializer};
 use serde_json::value::RawValue;
 use std::fmt;
+use std::mem::MaybeUninit;
 
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
@@ -185,7 +186,11 @@ impl<'de> Deserialize<'de> for Totals {
     }
 }
 
-fn decode(bytes: &[u8], rows: &mut [Row], date: &mut Range) -> Option<i32> {
+fn decode(
+    bytes: &[u8],
+    rows: &mut [MaybeUninit<Row>],
+    date: &mut MaybeUninit<Range>,
+) -> Option<i32> {
     let text = std::str::from_utf8(bytes).ok()?;
     if !text.trim_ascii_start().starts_with('{') {
         return None;
@@ -200,9 +205,9 @@ fn decode(bytes: &[u8], rows: &mut [Row], date: &mut Range) -> Option<i32> {
     };
     let string = |raw: &RawValue| raw.get().starts_with('"').then(|| range(raw));
     let optional = |raw: Option<&RawValue>| raw.map(range).unwrap_or_default();
-    *date = string(envelope.generated_at)?;
-    for (Object(p), row) in envelope.providers.iter().zip(rows) {
-        *row = Row {
+    date.write(string(envelope.generated_at)?);
+    for (Object(p), slot) in envelope.providers.iter().zip(rows) {
+        let row = slot.write(Row {
             id: string(p.id)?,
             name: string(p.name)?,
             limits: range(p.limits),
@@ -210,7 +215,7 @@ fn decode(bytes: &[u8], rows: &mut [Row], date: &mut Range) -> Option<i32> {
             account_scope: optional(p.account_scope),
             enabled: i32::from(p.enabled),
             ..Row::default()
-        };
+        });
         if let Some(Object(u)) = &p.local_usage {
             row.scope = string(u.scope)?;
             row.state = string(u.state)?;
@@ -226,8 +231,11 @@ fn decode(bytes: &[u8], rows: &mut [Row], date: &mut Range) -> Option<i32> {
 }
 
 /// # Safety
-/// All three ranges are pinned and nonoverlapping for this call. Output rows may be consumed only
-/// after a nonnegative return. No reference to the original snapshot or its strings escapes.
+/// Keep all three ranges pinned and disjoint for this call. Provide `size` readable,
+/// immutable bytes and aligned, exclusively writable storage for `capacity` rows
+/// and one date range. Both outputs may be uninitialized. A nonnegative result
+/// initializes the date and exactly that many leading rows. Discard both outputs
+/// on failure. No reference to the original snapshot or its strings escapes.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cr_windows_companion_v1(
     data: *const u8,
@@ -245,8 +253,12 @@ pub unsafe extern "C" fn cr_windows_companion_v1(
         return -1;
     }
     let bytes = unsafe { std::slice::from_raw_parts(data, size as usize) };
-    let output = unsafe { std::slice::from_raw_parts_mut(rows, capacity as usize) };
-    decode(bytes, output, unsafe { &mut *date }).unwrap_or(-1)
+    // SAFETY: The caller supplies writable storage, including any unused pool slots.
+    let output = unsafe {
+        std::slice::from_raw_parts_mut(rows.cast::<MaybeUninit<Row>>(), capacity as usize)
+    };
+    let generated = unsafe { &mut *date.cast::<MaybeUninit<Range>>() };
+    decode(bytes, output, generated).unwrap_or(-1)
 }
 
 #[cfg(test)]
@@ -256,13 +268,48 @@ mod tests {
     #[test]
     fn empty_envelope_lends_the_original_datetime_token() {
         let json = br#"{ "schemaVersion":1, "generatedAt":"2020-05-09", "providers":[] }"#;
-        let mut generated = Range::default();
+        let mut generated = MaybeUninit::uninit();
         assert_eq!(decode(json, &mut [], &mut generated), Some(0));
+        // SAFETY: Successful decoding initializes the date even without rows.
+        let generated = unsafe { generated.assume_init() };
         let start = generated.start as usize;
         assert_eq!(
             &json[start..start + generated.length as usize],
             br#""2020-05-09""#
         );
+    }
+
+    #[test]
+    fn export_initializes_only_the_reported_prefix_and_date() {
+        let json = br#"{"schemaVersion":1,"generatedAt":"2020-05-09T00:00:00Z","providers":[
+            {"id":"codex","name":"Codex","enabled":true,"limits":{"id":"codex","state":"ready","windows":[]}}]}"#;
+        let mut rows = [MaybeUninit::<Row>::uninit(); 70];
+        rows[1..].fill(MaybeUninit::new(Row {
+            enabled: -7,
+            ..Row::default()
+        }));
+        let mut date = MaybeUninit::uninit();
+        // SAFETY: The input and both output buffers are live and disjoint.
+        let count = unsafe {
+            cr_windows_companion_v1(
+                json.as_ptr(),
+                json.len() as i32,
+                rows.as_mut_ptr().cast(),
+                rows.len() as i32,
+                date.as_mut_ptr(),
+            )
+        };
+        assert_eq!(count, 1);
+        // SAFETY: Success initialized the date and first row. We seeded the tail.
+        let (date, first) = unsafe { (date.assume_init(), rows[0].assume_init()) };
+        let token = |r: Range| &json[r.start as usize..(r.start + r.length) as usize];
+        assert_eq!(token(date), br#""2020-05-09T00:00:00Z""#);
+        assert_eq!(token(first.id), br#""codex""#);
+        assert_eq!(first.enabled, 1);
+        for slot in &rows[1..] {
+            // SAFETY: Each tail slot was initialized before the call.
+            assert_eq!(unsafe { slot.assume_init_ref() }.enabled, -7);
+        }
     }
 
     #[test]
@@ -273,7 +320,7 @@ mod tests {
             br#"{"schemaVersion":1,"generatedAt":"t","providers":[["x","p",true,null,{}]]}"#,
             br#"{"schemaVersion":1,"generatedAt":"t","providers":[{"id":"a","name":"a","enabled":true,"limits":{},"localUsage":[]}]}"#,
         ] {
-            assert!(decode(input, &mut [Row::default()], &mut Range::default()).is_none());
+            assert!(decode(input, &mut [MaybeUninit::uninit()], &mut MaybeUninit::uninit()).is_none());
         }
     }
 }

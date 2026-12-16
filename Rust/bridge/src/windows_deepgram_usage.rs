@@ -9,6 +9,7 @@ use serde_json::value::RawValue;
 use std::{fmt, slice};
 
 const MAX_BYTES: usize = 64 * 1024;
+const MAX_OUTPUT: usize = 1024;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -166,7 +167,8 @@ fn project(body: &[u8], output: &mut [u8]) -> Option<usize> {
 
 /// # Safety
 /// The input and output must be disjoint readable/writable buffers of the
-/// stated sizes. Neither buffer is retained. Zero selects the unchanged body.
+/// stated sizes. The output may be uninitialized. A positive result initializes
+/// that prefix only. Neither buffer is retained. Zero selects the unchanged body.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cr_windows_deepgram_usage(
     body: *const u8,
@@ -177,13 +179,20 @@ pub unsafe extern "C" fn cr_windows_deepgram_usage(
     if body.is_null()
         || output.is_null()
         || !(1536..=MAX_BYTES).contains(&length)
-        || capacity > 1024
+        || capacity > MAX_OUTPUT
     {
         return 0;
     }
     let body = unsafe { slice::from_raw_parts(body, length) };
-    let output = unsafe { slice::from_raw_parts_mut(output, capacity) };
-    project(body, output).unwrap_or(0)
+    // The managed caller supplies stack storage. Give serde an initialized
+    // slice and publish only a complete projection, never a partial JSON value.
+    let mut scratch = [0; MAX_OUTPUT];
+    let Some(n) = project(body, &mut scratch[..capacity]) else {
+        return 0;
+    };
+    // SAFETY: the cursor wrote n <= capacity bytes into a disjoint local array.
+    unsafe { output.copy_from_nonoverlapping(scratch.as_ptr(), n) };
+    n
 }
 
 #[cfg(test)]
@@ -212,6 +221,42 @@ mod tests {
         assert_eq!(page["results"][0]["requests"], 64);
         assert_eq!(page["results"][0]["tokens_out"], 0);
         assert!(page["results"][0].get("grouping").is_none());
+    }
+
+    #[test]
+    fn initializes_only_the_complete_projection() {
+        use std::mem::MaybeUninit;
+
+        let body =
+            breakdown(&vec![r#"{"requests":1,"hours":2,"tokens_out":3,"tokens_in":4}"#.into(); 32]);
+        let mut expected = [0; MAX_OUTPUT];
+        let n = project(&body, &mut expected).unwrap();
+        let mut output = [MaybeUninit::<u8>::uninit(); MAX_OUTPUT];
+        output[n].write(0xab);
+        // SAFETY: the output has MAX_OUTPUT writable bytes, separate from body.
+        let written = unsafe {
+            cr_windows_deepgram_usage(
+                body.as_ptr(),
+                body.len(),
+                output.as_mut_ptr().cast(),
+                MAX_OUTPUT,
+            )
+        };
+        assert_eq!(written, n);
+        // SAFETY: the returned prefix and the sentinel are initialized.
+        let bytes = unsafe { output[..=n].assume_init_ref() };
+        assert_eq!(&bytes[..n], &expected[..n]);
+        assert_eq!(bytes[n], 0xab);
+
+        let mut short = [0xcd; MAX_OUTPUT];
+        // SAFETY: the declared capacity is smaller than the disjoint array.
+        assert_eq!(
+            unsafe {
+                cr_windows_deepgram_usage(body.as_ptr(), body.len(), short.as_mut_ptr(), n - 1)
+            },
+            0
+        );
+        assert_eq!(short, [0xcd; MAX_OUTPUT]);
     }
 
     #[test]
