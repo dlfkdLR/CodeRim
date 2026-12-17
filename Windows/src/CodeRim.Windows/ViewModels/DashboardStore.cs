@@ -282,6 +282,7 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
         await Task.Yield();
         RefreshingProviders.Add(id); Changed();
         var entered = false;
+        var limitsChanged = false;
         var generation = Generation(id);
         string? requestScope = null;
         try
@@ -299,7 +300,8 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
             var accountVersion = accountSummaries.GetValueOrDefault(id)?.Version;
             lastRefresh[id] = DateTimeOffset.Now;
             if (Synthetic) { SeedPreview(publishLocal: false); return; }
-            var result = await connections.FetchForStoreAsync(id, settings.Current, requestScope, lifetime.Token).ConfigureAwait(true);
+            var requested = settings.Current;
+            var result = await connections.FetchForStoreAsync(id, requested, requestScope, lifetime.Token).ConfigureAwait(true);
             await RefreshProviderAccountAsync(id).ConfigureAwait(true);
             // No await between the request/generation checks, exact rotation-version
             // acceptance and the normal current-scope guard on this owning UI context.
@@ -307,8 +309,11 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
                 && connections.TryAcceptScopeRotation(id, requestScope, result.Rotation, out var rotatedScope))
             { scopes[id] = rotatedScope; requestScope = rotatedScope; }
             EnsureScope(id);
+            // A toggle joins the running refresh. Discard a response for the old
+            // preference before it can update the cache or fire a threshold alert.
+            limitsChanged = id == "codex" && requested.AccountLimitsEnabled != settings.Current.AccountLimitsEnabled;
             var reading = result.Reading;
-            if (result.SourceChanged || disposed || generation != Generation(id) || requestScope != scopes.GetValueOrDefault(id) || !CanReadProvider(id)
+            if (limitsChanged || result.SourceChanged || disposed || generation != Generation(id) || requestScope != scopes.GetValueOrDefault(id) || !CanReadProvider(id)
                 || accountVersion != accountSummaries.GetValueOrDefault(id)?.Version) return;
             Readings[id] = ReadingRetention.Merge(reading, requestScope is null || !connections.CanCache(id) ? null : Readings.GetValueOrDefault(id));
             // Command Code refreshes Account after subscription succeeds, even
@@ -336,7 +341,7 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
         {
             if (entered) remoteSlots.Release();
             RefreshingProviders.Remove(id); remoteTasks.Remove(id); Changed();
-            if (!disposed && generation != Generation(id)) _ = RefreshProviderAsync(id);
+            if (!disposed && (limitsChanged || generation != Generation(id))) _ = RefreshProviderAsync(id);
         }
     }
     // The dispatcher owns projection. The SQLite worker may publish a prepared
