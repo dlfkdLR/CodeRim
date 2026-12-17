@@ -126,12 +126,12 @@ final class CompanionSnapshotPublisher {
         let providers = Self.projectedProviders(selected: selected) { id in
             switch id {
             case .codex:
+                let plan = CodexAccountStore.shared.quotaPlan(for: limits.snapshot)
                 return CompanionProvider(id: id.rawValue, name: id.name,
                     localUsage: Self.localUsage(codex, calculatedAt: codex.localPeriods?.asOf),
-                    limits: Self.limitUsage(limits.snapshot, state: codexState,
-                        codexPlan: CodexAccountStore.shared.currentPlanType),
+                    limits: Self.limitUsage(limits.snapshot, state: codexState, codexPlan: plan),
                     history: history(.codex, codex),
-                    plan: CodexAccountStore.shared.currentPlanType)
+                    plan: plan)
             case .claude:
                 return CompanionProvider(id: id.rawValue, name: id.name,
                     localUsage: claudeIntegration.isEnabled

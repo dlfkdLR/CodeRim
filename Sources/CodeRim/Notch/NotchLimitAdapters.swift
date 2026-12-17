@@ -102,13 +102,9 @@ final class CodexNotchProvider: NotchProvider {
         if ProviderInteractionContext.current == .userInitiated {
             await limits.refresh()
         }
-        // From the live login, not the saved vault: most people never save an
-        // account into CodeRim, and reading the plan from an empty vault
-        // would silently draw Pro's phantom five-hour window anyway.
         accounts.refreshCurrentPlanType()
-        let source = CodexPlanLimits.visibleWindows(
-            limits.snapshot?.windows ?? [], plan: accounts.currentPlanType
-        )
+        let plan = accounts.quotaPlan(for: limits.snapshot)
+        let source = CodexPlanLimits.visibleWindows(limits.snapshot?.windows ?? [], plan: plan)
         let windows = NotchLimitMapping.windows(source)
         let status: ProviderStatus
         switch limits.status {
@@ -125,7 +121,7 @@ final class CodexNotchProvider: NotchProvider {
             windows: windows,
             headlineID: NotchLimitMapping.headlineID(source),
             todaysTokens: NotchLimitMapping.todaysTokens(usage),
-            accountPlan: accounts.currentPlanName
+            accountPlan: CodexAccountStore.planName(plan)
         )
     }
 }

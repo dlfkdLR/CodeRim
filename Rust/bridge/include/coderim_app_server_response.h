@@ -17,7 +17,9 @@ typedef struct {
 typedef void (*cr_rpc_receive_window)(void *, const cr_rpc_window *);
 enum { CR_LIMIT_FALLBACK, CR_LIMIT_OK, CR_LIMIT_MALFORMED, CR_LIMIT_SERVER };
 typedef struct {
-    cr_rpc_label message;
+    // Optional response plan on CR_LIMIT_OK or error message on CR_LIMIT_SERVER.
+    // Borrowed from the selected line. Neither identifies the signed-in account.
+    cr_rpc_label detail;
     int64_t count;
     double expires;
     uint8_t status, has_count, unlimited;

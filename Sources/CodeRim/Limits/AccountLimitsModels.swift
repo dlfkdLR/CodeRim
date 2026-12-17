@@ -135,6 +135,8 @@ struct AccountLimitsSnapshot: Equatable, Sendable {
     let windows: [AccountLimitWindow]
     let resetCredits: ResetCreditSummary?
     let fetchedAt: Date
+    /// Display metadata from this quota reply only. Never a verified account identity.
+    var reportedPlan: String? = nil
 }
 
 enum AccountLimitStatus: Equatable, Sendable {

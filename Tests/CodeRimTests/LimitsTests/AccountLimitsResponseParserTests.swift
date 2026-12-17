@@ -5,6 +5,28 @@ import XCTest
 final class AccountLimitsResponseParserTests: XCTestCase {
     private let parser = AccountLimitsResponseParser()
 
+    func testOnlyConsistentPlansFromTheSelectedLimitsReplyAreReported() throws {
+        let cases: [(String, String?)] = [
+            (#""rateLimits":{"planType":"pro"}"#, "pro"),
+            (#""rateLimitsByLimitId":{"codex":{"planType":"prolite"}}"#, "prolite"),
+            (#""rateLimits":{"planType":null},"rateLimitsByLimitId":{"a":{"planType":"promax"}}"#, "promax"),
+            (#""rateLimitsByLimitId":{"a":{"planType":"pro"},"b":{"planType":"pro"}}"#, "pro"),
+            (#""rateLimits":{"planType":"plus"},"rateLimitsByLimitId":{"a":{"planType":"pro"}}"#, nil),
+            (#""rateLimitsByLimitId":{"a":{"planType":"pro"},"b":{"planType":false}}"#, nil),
+            (#""rateLimits":{"planType":"unexpected label"}"#, nil),
+            (#""rateLimits":{"planType":"pro\n"}"#, nil),
+            (#""planType":"pro","rateLimits":{}"#, nil)
+        ]
+        let first = #"{"id":2,"result":{"rateLimits":{"planType":"pro"}}}"#
+        for (views, expected) in cases {
+            for id in ["2", "2.0"] { // Rust projection and Foundation fallback
+                let line = #"{"id":\#(id),"result":{\#(views)}}"#
+                let reply = try parser.parse(Data((first + "\n" + line).utf8))
+                XCTAssertEqual(reply.reportedPlan, expected, line)
+            }
+        }
+    }
+
     func testParsesEveryReportedWindowWithoutInventingPrimarySemantics() throws {
         let response = #"{"id":2,"result":{"rateLimitsByLimitId":{"codex":{"limitName":"Codex","primary":{"usedPercent":14,"windowDurationMins":10080,"resetsAt":1788466804},"secondary":null},"codex_bengalfox":{"limitName":"GPT-5.3-Codex-Spark","primary":{"usedPercent":0,"windowDurationMins":300,"resetsAt":1788000000},"secondary":{"usedPercent":1.5,"windowDurationMins":10080,"resetsAt":1788466804}}},"rateLimitResetCredits":{"availableCount":1,"unlimited":false,"expiresAt":1790000000}}}"#
 

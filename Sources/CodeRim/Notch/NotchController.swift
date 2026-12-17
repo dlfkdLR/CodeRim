@@ -286,9 +286,12 @@ final class NotchController: ObservableObject {
     /// writes so saving the notch cache cannot feed a polling loop.
     private func wireLimitBridge() {
         guard whileVisible.isEmpty, let codexLimits, let claudeIntegration else { return }
-        let codex = codexLimits.$snapshot.map { $0?.windows ?? [] }
+        let codex = codexLimits.$snapshot
             .combineLatest(codexLimits.$status)
-            .removeDuplicates { $0.0 == $1.0 && $0.1 == $1.1 }
+            .removeDuplicates { previous, next in
+                previous.1 == next.1 && previous.0?.reportedPlan == next.0?.reportedPlan
+                    && (previous.0?.windows ?? []) == (next.0?.windows ?? [])
+            }
             .map { _ in () }
         let claude = claudeIntegration.$snapshot.map { $0?.windows ?? [] }
             .combineLatest(claudeIntegration.$status)

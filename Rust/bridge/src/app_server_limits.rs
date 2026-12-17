@@ -66,6 +66,8 @@ impl<'de: 'a, 'a> Deserialize<'de> for Groups<'a> {
 #[serde(rename_all = "camelCase")]
 struct Group<'a> {
     #[serde(borrow)]
+    plan_type: Option<&'a str>,
+    #[serde(borrow)]
     limit_name: Option<&'a str>,
     #[serde(borrow)]
     model_name: Option<&'a str>,
@@ -157,7 +159,7 @@ pub struct QuotaWindow {
 }
 #[repr(C)]
 pub struct Summary {
-    message: Text,
+    detail: Text,
     count: i64,
     expires: f64,
     status: u8,
@@ -167,7 +169,7 @@ pub struct Summary {
 impl Summary {
     fn status(status: u8) -> Self {
         Self {
-            message: None.into(),
+            detail: None.into(),
             count: 0,
             expires: f64::NAN,
             status,
@@ -185,7 +187,7 @@ fn project(line: &[u8], mut emit: impl FnMut(&QuotaWindow)) -> Option<Summary> {
     }
     if let Some(Object(error)) = reply.error {
         let mut result = Summary::status(3);
-        result.message = error.message.into();
+        result.detail = error.message.into();
         return Some(result);
     }
     let Some(Object(limits)) = reply.result else {
@@ -206,6 +208,18 @@ fn project(line: &[u8], mut emit: impl FnMut(&QuotaWindow)) -> Option<Summary> {
     let Groups(mut groups) = limits
         .rate_limits_by_limit_id
         .unwrap_or_else(|| Groups(Vec::new()));
+    // The official reply repeats one plan across its legacy view and groups.
+    // Never attribute conflicting plans to a quota, or use them as identity.
+    let mut plans = limits
+        .rate_limits
+        .iter()
+        .chain(groups.iter().map(|(_, group)| group))
+        .filter_map(|Object(g)| g.plan_type);
+    if let Some(plan) = plans.next()
+        && plans.all(|next| next == plan)
+    {
+        out.detail = Some(plan).into();
+    }
     if groups.is_empty()
         && let Some(group) = limits.rate_limits
     {
@@ -255,4 +269,51 @@ pub unsafe extern "C" fn cr_project_account_limits(
     }
     let line = unsafe { slice::from_raw_parts(data, count) };
     project(line, |w| unsafe { receive(ctx, w) }).unwrap_or_else(|| Summary::status(0))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn plan_is_scoped_to_the_selected_reply_and_preserves_the_abi() {
+        #[cfg(target_pointer_width = "64")]
+        assert_eq!(size_of::<Summary>(), 40);
+        for (views, expected) in [
+            (r#""rateLimits":{"planType":"pro"}"#, Some("pro")),
+            (
+                r#""rateLimitsByLimitId":{"a":{},"b":{"planType":"plus"}}"#,
+                Some("plus"),
+            ),
+            (
+                r#""rateLimits":{"planType":null},"rateLimitsByLimitId":{"a":{"planType":"prolite"}}"#,
+                Some("prolite"),
+            ),
+            (
+                r#""rateLimits":{"planType":"pro"},"rateLimitsByLimitId":{"a":{"planType":"pro"}}"#,
+                Some("pro"),
+            ),
+            (
+                r#""rateLimits":{"planType":"pro"},"rateLimitsByLimitId":{"a":{"planType":"plus"}}"#,
+                None,
+            ),
+            (
+                r#""rateLimitsByLimitId":{"a":{"planType":"pro"},"b":{"planType":"promax"}}"#,
+                None,
+            ),
+            (r#""planType":"pro","rateLimits":{"planType":null}"#, None),
+        ] {
+            let input = format!(r#"{{"id":2,"result":{{{views}}}}}"#);
+            let result = project(input.as_bytes(), |_| panic!("unexpected window")).unwrap();
+            assert_eq!(result.status, 1);
+            if let Some(plan) = expected {
+                let offset = input.find(&format!("\"{plan}\"")).unwrap() + 1;
+                assert_eq!(result.detail.bytes, input.as_bytes()[offset..].as_ptr());
+                assert_eq!(result.detail.count, plan.len());
+            } else {
+                assert!(result.detail.bytes.is_null());
+                assert_eq!(result.detail.count, 0);
+            }
+        }
+    }
 }

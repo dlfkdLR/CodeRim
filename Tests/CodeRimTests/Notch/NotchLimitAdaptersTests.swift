@@ -122,6 +122,51 @@ final class NotchLimitAdaptersTests: XCTestCase {
         XCTAssertEqual(ps.status, .ok)
     }
 
+    #if CODERIM_RUST_ACCOUNTING
+    func testUnselectedCodexProUsesOnlyTheWeeklyAlertWithoutReadingTheLogin() async throws {
+        let defaults = try makeDefaults()
+        struct UnavailableLogin: CodexLoginStoring {
+            var lastModified: Date? { XCTFail("Unexpected login metadata access"); return nil }
+            func read() throws -> Data? { XCTFail("Unexpected login read"); return nil }
+            func replace(with data: Data, expecting original: Data?) throws { XCTFail("Unexpected login write") }
+        }
+        let accounts = CodexAccountStore(ownedSelection: defaults, vault: EmptyVault(), login: UnavailableLogin())
+        var alerts: [ThresholdAlert] = []
+        let notifier = ThresholdNotifier(deliver: { alerts.append($0) })
+        for weekly in [40, 85, 85] {
+            let line = #"{"id":2,"result":{"rateLimits":{"planType":"pro","primary":{"usedPercent":95,"windowDurationMins":300},"secondary":{"usedPercent":\#(weekly),"windowDurationMins":10080}}}}"#
+            let reply = try AccountLimitsResponseParser().parse(Data(line.utf8))
+            XCTAssertEqual(reply.windows.count, 2)
+            let store = AccountLimitStore(provider: OneShotLimitProvider(reply), defaults: defaults, pollingInterval: nil)
+            await store.refresh()
+            let snapshot = try await CodexNotchProvider(limits: store, accounts: accounts).fetchSnapshot()
+            XCTAssertEqual(snapshot.windows.map(\.label), ["Weekly"])
+            XCTAssertEqual(snapshot.accountPlanLabel, "Pro 20x")
+            XCTAssertNil(accounts.currentPlanType)
+            XCTAssertNil(accounts.currentID)
+            let companion = CompanionSnapshotPublisher.limitUsage(reply, state: .ready,
+                                                                  codexPlan: accounts.quotaPlan(for: reply))
+            XCTAssertEqual(companion.windows.map(\.durationMinutes), [10_080])
+            notifier.observe([snapshot])
+            if weekly == 40 { XCTAssertTrue(alerts.isEmpty) }
+        }
+        XCTAssertEqual(alerts.map(\.threshold), [80])
+        XCTAssertEqual(alerts.map(\.windowLabel), ["Weekly"])
+    }
+
+    func testReplyPlanDoesNotOverrideAnOwnedSelectionOrPersistAcrossReplies() throws {
+        let defaults = try makeDefaults()
+        let accounts = CodexAccountStore(ownedSelection: defaults, vault: EmptyVault(), login: EmptyLogin())
+        var reply = AccountLimitsSnapshot(windows: [], resetCredits: nil, fetchedAt: Date(), reportedPlan: "pro")
+        XCTAssertEqual(accounts.quotaPlan(for: reply), "pro")
+        reply.reportedPlan = nil
+        XCTAssertNil(accounts.quotaPlan(for: reply))
+        reply.reportedPlan = "pro"
+        defaults.set("unresolved", forKey: CodeRimAccountSelection.key)
+        XCTAssertNil(accounts.quotaPlan(for: reply))
+    }
+    #endif
+
     func testExplicitCodexRefreshReplacesPreResetQuotaAndResetDate() async throws {
         let before = resetSnapshot(usedPercent: 99, resetsAt: Date().addingTimeInterval(3600))
         let after = resetSnapshot(usedPercent: 0, resetsAt: Date().addingTimeInterval(7 * 86400))

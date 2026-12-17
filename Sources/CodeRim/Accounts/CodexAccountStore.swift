@@ -41,14 +41,20 @@ final class CodexAccountStore: ObservableObject {
         guard let currentAccountEmail else { return nil }
         return accounts.first(where: { $0.id == currentID })?.menuTitle(in: accounts) ?? currentAccountEmail
     }
-    /// The plan the signed-in login is on ("pro", "plus", …), from the live
-    /// `auth.json` rather than the saved vault — most people never save an
-    /// account here, and the plan decides which limits are worth drawing.
+    /// Metadata of the selected account. A quota reply never mutates it.
     @Published private(set) var currentPlanType: String?
-    /// Display labels follow ChatGPT's plan identifiers. Keep the raw value
-    /// above for limit filtering and account metadata.
-    var currentPlanName: String? {
-        guard let plan = currentPlanType?.trimmingCharacters(in: .whitespacesAndNewlines),
+
+    func quotaPlan(for snapshot: AccountLimitsSnapshot?) -> String? {
+        #if CODERIM_RUST_ACCOUNTING
+        if usesOwnedSelection && selectedOwnedMarker == nil { return snapshot?.reportedPlan }
+        #endif
+        return currentPlanType
+    }
+
+    var currentPlanName: String? { Self.planName(currentPlanType) }
+
+    static func planName(_ raw: String?) -> String? {
+        guard let plan = raw?.trimmingCharacters(in: .whitespacesAndNewlines),
               !plan.isEmpty else { return nil }
         switch plan.lowercased() {
         case "prolite": return "Pro 5x"

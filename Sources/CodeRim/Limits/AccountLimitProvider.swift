@@ -74,10 +74,11 @@ struct AccountLimitsResponseParser: Sendable {
                 let credits = count != nil || result.unlimited != 0 || until != nil
                     ? ResetCreditSummary(availableCount: count, unlimited: result.unlimited != 0, expiresAt: until)
                     : nil
-                return AccountLimitsSnapshot(windows: displayOrder(windows), resetCredits: credits, fetchedAt: fetchedAt)
+                return AccountLimitsSnapshot(windows: displayOrder(windows), resetCredits: credits, fetchedAt: fetchedAt,
+                                             reportedPlan: result.detail.count <= 32 ? knownPlan(result.detail.text) : nil)
             case CR_LIMIT_MALFORMED: throw AccountLimitError.malformedResponse
             case CR_LIMIT_SERVER:
-                throw AccountLimitError.server(sanitizedText(result.message.text) ?? "Codex app-server rejected the limits request.")
+                throw AccountLimitError.server(sanitizedText(result.detail.text) ?? "Codex app-server rejected the limits request.")
             default: return nil
             }
         }
@@ -100,8 +101,38 @@ struct AccountLimitsResponseParser: Sendable {
         return AccountLimitsSnapshot(
             windows: parseWindows(result),
             resetCredits: parseResetCredits(result["rateLimitResetCredits"]),
-            fetchedAt: fetchedAt
+            fetchedAt: fetchedAt,
+            reportedPlan: reportedPlan(result)
         )
+    }
+
+    // Only publish documented plan labels to the notch and companion.
+    private func knownPlan(_ value: String?) -> String? {
+        switch value {
+        case "free", "go", "plus", "pro", "prolite", "promax", "team", "business",
+             "self_serve_business_prolite", "self_serve_business_usage_based", "ent26",
+             "hc_consumption", "law", "finserv", "enterprise_cbp_automation",
+             "enterprise_cbp_usage_based", "enterprise", "edu", "edu_plus", "edu_pro",
+             "sci", "sci_plus": value
+        default: nil
+        }
+    }
+
+    // Foundation compatibility path for noncanonical JSON. Null or missing
+    // plans carry no information. A conflict invalidates only the plan.
+    private func reportedPlan(_ result: [String: Any]) -> String? {
+        var plan: String?
+        func accept(_ group: Any?) -> Bool {
+            guard let value = (group as? [String: Any])?["planType"], !(value is NSNull) else { return true }
+            guard let name = knownPlan(value as? String), plan == nil || plan == name else { return false }
+            plan = name
+            return true
+        }
+        guard accept(result["rateLimits"]) else { return nil }
+        if let groups = result["rateLimitsByLimitId"] as? [String: Any], !groups.values.allSatisfy(accept) {
+            return nil
+        }
+        return plan
     }
 
     private func parseWindows(_ result: [String: Any]) -> [AccountLimitWindow] {
