@@ -113,36 +113,167 @@ def _apps(args, scripts, env, work):
     return apps, hashes
 
 
-def _launch_metrics(doc, hashes):
-    if doc["sha256"] != hashes:
-        raise ValueError("Wrong application")
+# The native observer prints cumulative counters, not differences or percentages.
+COUNTERS = ("cpu_ms", "energy_nj", "disk_read_bytes", "disk_written_bytes",
+            "interrupt_wakeups", "package_idle_wakeups", "logical_writes")
+MEMORY = ("resident_bytes", "footprint_bytes", "peak_footprint_bytes")
+CPU_TIMES = ("user_cpu_ms", "system_cpu_ms", "runnable_ms")
+
+
+def _number(value):
+    # bool compares equal to 0/1. All native counters fit in unsigned 64 bits.
+    if type(value) not in (int, float) or not 0 <= value < 2**64 or not math.isfinite(value):
+        raise ValueError("Invalid resource value")
+    return value
+
+
+def _match(reported, expected):
+    # These values are written and recomputed using the same Python operations.
+    if (not isinstance(reported, dict) or reported.keys() != expected.keys()
+            or any(_number(reported[k]) != v for k, v in expected.items())):
+        raise ValueError("Inconsistent reported metrics")
+
+
+def _samples(doc, hashes, pairs, order=SIDES):
     rows = doc["samples"]
-    expected = [(i, side) for i in range(1, 7) for side in (SIDES if i % 2 else SIDES[::-1])]
-    if [(row["pair"], row["app"]) for row in rows] != expected:
-        raise ValueError("Incomplete or reordered launch samples")
+    expected = [(i, side) for i in range(1, pairs + 1) for side in (order if i % 2 else order[::-1])]
+    if (doc["sha256"] != hashes or not isinstance(rows, list) or len(rows) != len(expected)
+            or any(type(row["pair"]) is not int or (row["pair"], row["app"]) != pair
+                   for row, pair in zip(rows, expected, strict=True))):
+        raise ValueError("Unmatched applications or incomplete or reordered samples")
+    return rows
+
+
+def _check_sample(sample):
+    if (type(sample["session_locked"]) is not int or sample["session_locked"] != 0
+            or type(sample["visible_notches"]) is not int or sample["visible_notches"] != 1):
+        raise ValueError("Expected one visible notch on an unlocked desktop")
+    for key in (*COUNTERS, *MEMORY, *CPU_TIMES, "pageins"):
+        value = _number(sample[key])
+        if key not in CPU_TIMES and key != "cpu_ms" and type(value) is not int:
+            raise ValueError("Expected an integer counter")
+        if key in MEMORY and not value:
+            raise ValueError("Missing memory measurement")
+    if sample["peak_footprint_bytes"] < sample["footprint_bytes"]:
+        raise ValueError("Peak footprint below current footprint")
+    _check_cpu(sample, sample["cpu_ms"])
+
+
+def _check_cpu(sample, cpu):
+    # mac_process_usage.c rounds the three CPU times independently to eight decimal places.
+    if not math.isclose(cpu, sample["user_cpu_ms"] + sample["system_cpu_ms"],
+                        rel_tol=0, abs_tol=2e-8):
+        raise ValueError("Inconsistent process CPU time")
+
+
+def _probe_counters(values, cpu, upper):
+    for key in (*CPU_TIMES, "pageins", "disk_read_bytes"):
+        if (_number(values[key]) > upper[key]
+                or (key not in CPU_TIMES and type(values[key]) is not int)):
+            raise ValueError("Inconsistent launch counters")
+    _check_cpu(values, _number(cpu))
+
+
+def _launch_time(record):
+    sample = record["sample"]
+    _check_sample(sample)
+    elapsed = _number(record["visible_window_ms"])
+    probe = record["notch_probe"]
+    count, first = probe["count"], probe["first"]
+    begin, end = _number(first["start_ms"]), _number(first["end_ms"])
+    start = _number(probe["first_visible_start_ms"])
+    total, longest = _number(probe["total_probe_ms"]), _number(probe["longest_probe_ms"])
+    counters, prior = probe["first_counters"], probe["last_absent_counters"]
+    absent, gap = probe["last_absent_ms"], probe["longest_gap_ms"]
+    if (type(count) is not int or count < 1 or not begin < end <= elapsed <= 30_000
+            or not begin <= start < elapsed
+            or type(first["visible_notches"]) is not int or first["visible_notches"] != int(count == 1)
+            or not max(end - begin, elapsed - start) <= longest <= total <= elapsed - begin):
+        raise ValueError("Invalid first visible notch timing")
+    _probe_counters(counters, first["cpu_ms"], sample)
+    if count == 1:
+        if (absent is not None or gap is not None or prior is not None or probe["last_absent_cpu_ms"] is not None
+                or begin != start or end != elapsed or first["cpu_ms"] != sample["cpu_ms"]
+                or any(counters[k] != sample[k] for k in counters) or total != elapsed - start):
+            raise ValueError("Inconsistent single notch probe")
+        return elapsed
+
+    _probe_counters(prior, probe["last_absent_cpu_ms"], sample)
+    _probe_counters(counters, first["cpu_ms"], prior)
+    left, right = _number(absent["start"]), _number(absent["end"])
+    if not begin <= left < right < start or right - left > longest or _number(gap) < start - right:
+        raise ValueError("Invalid last absent probe")
+    if count == 2:
+        if (start - end + 1e-6 < 10 or (left, right) != (begin, end) or prior != counters or probe["last_absent_cpu_ms"] != first["cpu_ms"]
+                or gap != start - end or total != (end - begin) + (elapsed - start)
+                or longest != max(end - begin, elapsed - start)):
+            raise ValueError("Inconsistent two-probe launch")
+    else:
+        # Each absent probe sleeps 10 ms before the next request. Only the first,
+        # last absent and visible timings survive aggregation. Bound the missing
+        # intervals and allow one nanosecond for floating-point timing arithmetic.
+        slack = 1e-6
+        gaps = elapsed - begin - total
+        known = end - begin + (right - left) + (elapsed - start)
+        if (left - end + slack < 10 * (count - 2) or start - right + slack < 10
+                or not gap + 10 * (count - 2) - slack <= gaps <= (count - 1) * gap + slack
+                or not known - slack <= total <= known + (count - 3) * longest + slack
+                or longest > max(end - begin, right - left, elapsed - start, total - known) + slack):
+            raise ValueError("Inconsistent launch probe totals")
+    return elapsed
+
+
+def _launch_metrics(doc, hashes, *, expected_first="reference"):
+    # Physical runs use the default. CI alternates the first app by run number.
+    if expected_first not in SIDES or doc["launch_first"] != expected_first:
+        raise ValueError("Wrong launch order")
+    rows = _samples(doc, hashes, 6, SIDES if expected_first == SIDES[0] else SIDES[::-1])
     result = {}
+    medians = {side: {} for side in SIDES}
     for phase in PHASES:
-        times = {side: [r[phase]["visible_window_ms"] for r in rows if r["app"] == side] for side in SIDES}
-        if not all(math.isfinite(ms) and ms > 0 for values in times.values() for ms in values):
-            raise ValueError("Invalid timing")
+        times = {side: [_launch_time(r[phase]) for r in rows if r["app"] == side] for side in SIDES}
+        for side in SIDES:
+            medians[side][phase] = statistics.median(times[side])
         deltas = [c - r for r, c in zip(*times.values(), strict=True)]
         result[phase] = {"pairedDeltaMs": deltas, "medianDeltaMs": statistics.median(deltas)}
+    for side in SIDES:
+        _match(doc["median"][side], medians[side])
     return result
 
 
 def _idle_metrics(doc, hashes):
-    rows = doc["samples"]
-    if (doc["sha256"] != hashes or doc["warmup_s"] != 45 or doc["interval_s"] != 90
-            or len(rows) != 6 or {(r["pair"], r["app"]) for r in rows} !=
-            {(i, s) for s in SIDES for i in range(1, 4)}):
-        raise ValueError("Incomplete idle samples")
-    medians = doc["median"]
-    for side in SIDES:
-        for k in ("cpu_percent", "footprint_bytes", "resident_bytes", "energy_nj"):
-            value = medians[side][k]
-            if not math.isfinite(value) or value < 0 or (k.endswith("_bytes") and value == 0):
-                raise ValueError("Invalid resource counters")
+    rows = _samples(doc, hashes, 3)
+    if doc["warmup_s"] != 45 or doc["interval_s"] != 90:
+        raise ValueError("Wrong idle schedule")
+    values = {side: [] for side in SIDES}
+    for row in rows:
+        start, end = row["start"], row["end"]
+        _check_sample(start)
+        _check_sample(end)
+        seconds = _number(row["seconds"])
+        # The second observer request follows the full sleep and has a 30-second timeout.
+        if not doc["interval_s"] <= seconds <= doc["interval_s"] + 30:
+            raise ValueError("Invalid idle interval")
+        if any(end[k] < start[k] for k in (*COUNTERS, *CPU_TIMES, "pageins", "peak_footprint_bytes")):
+            raise ValueError("Cumulative counter moved backwards")
+        delta = {k: end[k] - start[k] for k in COUNTERS}
+        _match(row["delta"], delta)
+        percent = delta["cpu_ms"] / (seconds * 10)
+        if _number(row["cpu_percent"]) != percent:
+            raise ValueError("Inconsistent CPU percentage")
+        values[row["app"]].append({**delta, "cpu_percent": percent, **{k: end[k] for k in MEMORY}})
+    medians = {}
+    for side, samples in values.items():
+        medians[side] = {k: statistics.median(s[k] for s in samples) for k in samples[0]}
+        _match(doc["median"][side], medians[side])
     return medians
+
+
+def _energy_status(rows):
+    missing = sum(row["delta"]["energy_nj"] == 0 for row in rows)
+    if missing:
+        return "UNVERIFIED", f"{missing} of {len(rows)} intervals recorded zero energy change. Battery comparison unavailable."
+    return "PASS", "All main-process energy counters advanced. Battery life requires separate verification."
 
 
 def _recovery(scripts, frameworks, bridge, arch, work, output):
@@ -255,7 +386,9 @@ def _execute(args, root, out, work):
         path = out / "idle.json"
         invoke("idle", scripts / "benchmark_gui_idle.py", *apps, path, "--pairs", "3",
                "--warmup", "45", "--seconds", "90", timeout=1500)
-        data = _idle_metrics(json.loads(path.read_bytes()), hashes)
+        doc = json.loads(path.read_bytes())
+        data = _idle_metrics(doc, hashes)
+        add("Energy counters", *_energy_status(doc["samples"]))
         results["idleMedian"] = data
         return "Three main-process samples per app. " + ", ".join(
             f"{s} {data[s]['cpu_percent']:.3f}% CPU, {data[s]['footprint_bytes'] / 1048576:.2f} MiB footprint"

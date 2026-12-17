@@ -15,6 +15,157 @@ KIT = ROOT / "Scripts/rust_migration/release_checks"
 SPEC = importlib.util.spec_from_file_location("release_checks", KIT / "run.py")
 tool = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(tool)
+MAC_SPEC = importlib.util.spec_from_file_location("macos_checks", KIT / "macos.py")
+mac = importlib.util.module_from_spec(MAC_SPEC)
+MAC_SPEC.loader.exec_module(mac)
+
+
+class MacSamples(unittest.TestCase):
+    hashes = {"reference": "a" * 64, "candidate": "b" * 64}
+
+    @staticmethod
+    def observer(cpu, energy=0):
+        return dict(session_locked=0, visible_notches=1, cpu_ms=cpu, user_cpu_ms=cpu - 2,
+                    system_cpu_ms=2, runnable_ms=cpu * 2, resident_bytes=8192, footprint_bytes=2048,
+                    peak_footprint_bytes=4096, interrupt_wakeups=5, package_idle_wakeups=2,
+                    disk_read_bytes=1024, disk_written_bytes=512, logical_writes=5, energy_nj=energy, pageins=1)
+
+    @staticmethod
+    def pairs(count):
+        for pair in range(1, count + 1):
+            for side in (("reference", "candidate") if pair % 2 else ("candidate", "reference")):
+                yield pair, side
+
+    def idle(self):
+        rows = []
+        for pair, side in self.pairs(3):
+            change = 90 * pair
+            delta = dict(cpu_ms=change, energy_nj=pair, disk_read_bytes=0, disk_written_bytes=0,
+                         interrupt_wakeups=0, package_idle_wakeups=0, logical_writes=0)
+            rows.append(dict(pair=pair, app=side, seconds=90, start=self.observer(100),
+                             end=self.observer(100 + change, pair), delta=delta, cpu_percent=pair / 10))
+        median = dict(rows[2]["delta"], cpu_percent=0.2, resident_bytes=8192, footprint_bytes=2048,
+                      peak_footprint_bytes=4096)
+        return dict(sha256=self.hashes, samples=rows, warmup_s=45, interval_s=90,
+                    median={"reference": median.copy(), "candidate": median.copy()})
+
+    def launches(self):
+        def phase(ms):
+            counters = dict(user_cpu_ms=1, system_cpu_ms=0, runnable_ms=1, pageins=0, disk_read_bytes=0)
+            probe = dict(count=2, first=dict(start_ms=1, end_ms=2, visible_notches=0, cpu_ms=1),
+                         first_counters=counters, last_absent_counters=counters.copy(),
+                         last_absent_ms=dict(start=1, end=2), last_absent_cpu_ms=1,
+                         first_visible_start_ms=ms - 1,
+                         longest_gap_ms=ms - 3, longest_probe_ms=1, total_probe_ms=2)
+            return dict(visible_window_ms=ms, sample=self.observer(10), notch_probe=probe)
+
+        rows = []
+        for pair, side in self.pairs(6):
+            ms = 100 + pair + (5 if side == "candidate" else 0)
+            rows.append(dict(pair=pair, app=side, fresh_profile=phase(ms), reopened_profile=phase(ms - 10)))
+        return dict(sha256=self.hashes, launch_first="reference", samples=rows,
+                    median={"reference": dict(fresh_profile=103.5, reopened_profile=93.5),
+                            "candidate": dict(fresh_profile=108.5, reopened_profile=98.5)})
+
+    def test_launch_checks_both_profiles_and_visibility(self):
+        doc = self.launches()
+        result = mac._launch_metrics(doc, self.hashes)
+        self.assertEqual(result["fresh_profile"]["pairedDeltaMs"], [5] * 6)
+        self.assertEqual(result["reopened_profile"]["medianDeltaMs"], 5)
+        for key, bad in (("session_locked", 1), ("session_locked", -1), ("visible_notches", 0),
+                         ("visible_notches", 2), ("visible_notches", True), ("cpu_ms", float("nan"))):
+            doc = self.launches()
+            doc["samples"][-1]["reopened_profile"]["sample"][key] = bad
+            with self.subTest(key=key, bad=bad), self.assertRaises(ValueError):
+                mac._launch_metrics(doc, self.hashes)
+        doc = self.launches()
+        doc["median"]["candidate"]["fresh_profile"] += 1
+        with self.assertRaises(ValueError):
+            mac._launch_metrics(doc, self.hashes)
+        doc = self.launches()
+        doc["samples"][0]["fresh_profile"]["notch_probe"]["last_absent_ms"]["end"] = 120
+        with self.assertRaises(ValueError):
+            mac._launch_metrics(doc, self.hashes)
+
+    def test_first_probe_may_already_see_the_window(self):
+        doc = self.launches()
+        phase = doc["samples"][0]["fresh_profile"]
+        elapsed = phase["visible_window_ms"]
+        phase["notch_probe"] = dict(count=1, first=dict(start_ms=1, end_ms=elapsed, visible_notches=1, cpu_ms=10),
+                                    first_counters=dict(user_cpu_ms=8, system_cpu_ms=2, runnable_ms=20,
+                                                        pageins=1, disk_read_bytes=1024),
+                                    last_absent_counters=None, last_absent_ms=None, last_absent_cpu_ms=None,
+                                    first_visible_start_ms=1,
+                                    longest_gap_ms=None, longest_probe_ms=elapsed - 1, total_probe_ms=elapsed - 1)
+        self.assertEqual(mac._launch_metrics(doc, self.hashes)["fresh_profile"]["medianDeltaMs"], 5)
+        phase["visible_window_ms"] += 1
+        with self.assertRaises(ValueError):
+            mac._launch_metrics(doc, self.hashes)
+
+    def test_launch_probe_intervals_and_counter_history(self):
+        for key, value in (("count", 1000000), ("longest_gap_ms", 11), ("total_probe_ms", 3),
+                           ("first_counters", None), ("last_absent_counters", None),
+                           ("first_visible_start_ms", 101), ("last_absent_cpu_ms", 1.5)):
+            doc = self.launches()
+            doc["samples"][0]["fresh_profile"]["notch_probe"][key] = value
+            with self.subTest(key=key), self.assertRaises((ValueError, TypeError)):
+                mac._launch_metrics(doc, self.hashes)
+        doc = self.launches()
+        phase = doc["samples"][10]["reopened_profile"]
+        phase["visible_window_ms"] = phase["notch_probe"]["first_visible_start_ms"]
+        with self.assertRaises(ValueError):
+            mac._launch_metrics(doc, self.hashes)
+
+    def test_longest_probe_must_fit_an_interval(self):
+        phase = self.launches()["samples"][0]["fresh_profile"]
+        probe = phase["notch_probe"]
+        probe.update(count=3, last_absent_ms=dict(start=51, end=52),
+                     longest_gap_ms=49, total_probe_ms=3)
+        self.assertEqual(mac._launch_time(phase), 101)
+        probe["longest_probe_ms"] = 2
+        with self.assertRaises(ValueError):
+            mac._launch_time(phase)
+
+    def test_launch_order_must_match_the_requested_schedule(self):
+        doc = self.launches()
+        doc["launch_first"] = "candidate"
+        rows = doc["samples"]
+        for index in range(0, len(rows), 2):
+            rows[index:index + 2] = reversed(rows[index:index + 2])
+        with self.assertRaises(ValueError):
+            mac._launch_metrics(doc, self.hashes)
+        result = mac._launch_metrics(doc, self.hashes, expected_first="candidate")
+        self.assertEqual(result["fresh_profile"]["pairedDeltaMs"], [5] * 6)
+
+    def test_idle_requires_raw_samples_and_recomputes_every_interval(self):
+        doc = self.idle()
+        self.assertEqual(mac._idle_metrics(doc, self.hashes), doc["median"])
+        doc["samples"] = [dict(pair=r["pair"], app=r["app"]) for r in doc["samples"]]
+        with self.assertRaises((KeyError, ValueError)):
+            mac._idle_metrics(doc, self.hashes)
+        for group, key, bad in (("", "seconds", 89), ("", "seconds", float("inf")), ("", "cpu_percent", 0.5),
+                               ("start", "session_locked", 1), ("end", "visible_notches", 0),
+                               ("end", "resident_bytes", 0), ("end", "disk_read_bytes", 512),
+                               ("start", "peak_footprint_bytes", 1),
+                               ("delta", "cpu_ms", 30), ("delta", "logical_writes", False)):
+            doc = self.idle()
+            row = doc["samples"][0]
+            (row[group] if group else row)[key] = bad
+            with self.subTest(group=group, key=key), self.assertRaises(ValueError):
+                mac._idle_metrics(doc, self.hashes)
+        for key in self.idle()["median"]["candidate"]:
+            doc = self.idle()
+            doc["median"]["candidate"][key] += 1
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                mac._idle_metrics(doc, self.hashes)
+
+    def test_zero_energy_change_is_unverified_even_with_nonzero_medians(self):
+        doc = self.idle()
+        self.assertEqual(mac._energy_status(doc["samples"])[0], "PASS")
+        first = doc["samples"][0]
+        first["delta"]["energy_nj"] = first["end"]["energy_nj"] = 0
+        self.assertEqual(mac._idle_metrics(doc, self.hashes)["reference"]["energy_nj"], 2)
+        self.assertEqual(mac._energy_status(doc["samples"])[0], "UNVERIFIED")
 
 
 class ReleaseChecks(unittest.TestCase):
