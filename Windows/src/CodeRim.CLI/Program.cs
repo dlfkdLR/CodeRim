@@ -110,7 +110,7 @@ static async Task<int> RunAsync(string[] arguments, bool snapshotStdin)
             {
                 Console.WriteLine(JsonSerializer.Serialize(new { snapshot.SchemaVersion, snapshot.GeneratedAt, command, period,
                     providers = providers.Select(item => new { item.Id, item.Name, item.Enabled,
-                        localUsage = command == "limits" ? null : item.LocalUsage is { } local ? local with { Totals = local.Totals.Where(pair => pair.Key == period).ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal) } : null,
+                        localUsage = command == "limits" ? null : item.LocalUsage?.ForPeriod(period) is { } local ? local with { Totals = local.Totals.Where(pair => pair.Key == period).ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal) } : null,
                         limits = command == "tokens" ? null : item.Limits with { Account = null } }) }, CompanionFile.ExportJsonOptions));
             }
             else
@@ -119,7 +119,7 @@ static async Task<int> RunAsync(string[] arguments, bool snapshotStdin)
                 foreach (var item in providers)
                 {
                     Console.WriteLine(item.Name);
-                    if (command != "limits" && item.LocalUsage is { } local && local.Totals.TryGetValue(period, out var tokens))
+                    if (command != "limits" && item.LocalUsage?.ForPeriod(period) is { } local && local.Totals.TryGetValue(period, out var tokens))
                     {
                         if (local.State is "unavailable" or "error")
                             Console.WriteLine($"  {period} · This PC · unavailable");

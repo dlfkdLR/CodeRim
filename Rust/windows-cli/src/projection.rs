@@ -67,7 +67,11 @@ fn local<'input>(v: &J<'input>, period: Option<&str>, now: i64) -> Option<J<'inp
         "timeZoneIdentifier",
         "totals",
     ];
-    v.fields(&keys, &["stale"])?;
+    v.fields(&keys, &["stale", "historyComplete"])?;
+    let incomplete_history = match v.nullable("historyComplete") {
+        J::Null => false,
+        flag => !flag.boolean()?,
+    };
     if v.get("scope")?.s()? != "this-pc" {
         return None;
     }
@@ -100,6 +104,10 @@ fn local<'input>(v: &J<'input>, period: Option<&str>, now: i64) -> Option<J<'inp
             || now - clock > 5 * MINUTE
             || clock - now > MINUTE
             || crate::system::stale_local_day(clock, now, zone)?;
+        if period == Some("all-time") && !selected.is_empty() && incomplete_history {
+            stale |= state == "stale";
+            state = "partial";
+        }
         if stale && state != "partial" {
             state = "stale";
         }
@@ -457,4 +465,41 @@ fn finish(
         ("providers", J::Array(output)),
     ]);
     result.pretty().map(Ok)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn lifetime_repairs_preserve_staleness_and_stay_out_of_calendar_output() {
+        // Use an expired observation to avoid depending on the machine's time zone.
+        let stamp = "2026-07-01T00:00:00+00:00";
+        let now = date::parse(stamp).unwrap().utc + 6 * MINUTE;
+        let mut reading = J::object([
+            ("scope", J::text("this-pc")),
+            ("state", J::text("ready")),
+            ("periodsAsOf", J::text(stamp)),
+            ("timeZoneIdentifier", J::text("UTC")),
+            (
+                "totals",
+                J::object([
+                    ("week", J::object([("inputTokens", J::Int(100))])),
+                    ("all-time", J::object([("inputTokens", J::Int(150))])),
+                ]),
+            ),
+        ]);
+        let check = |input: &J, period, expected| {
+            let output = local(input, Some(period), now).unwrap();
+            assert_eq!(output.get("state").and_then(J::s), Some(expected));
+            assert_eq!(output.get("stale").and_then(J::boolean), Some(true));
+            assert!(output.get("historyComplete").is_none());
+        };
+        check(&reading, "all-time", "stale");
+        reading.put("historyComplete", J::Bool(false)).unwrap();
+        check(&reading, "week", "stale");
+        check(&reading, "all-time", "partial");
+        reading.put("historyComplete", J::Bool(true)).unwrap();
+        check(&reading, "all-time", "stale");
+    }
 }

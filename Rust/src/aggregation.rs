@@ -17,6 +17,8 @@ pub struct PeriodTotals {
     pub all_time: TokenUsage,
     pub newest: Option<(i64, i32)>,
     pub marked: bool,
+    /// Repairs included in the lifetime total, even when both calendar periods are clean.
+    pub history_marked: bool,
 }
 
 impl Default for PeriodTotals {
@@ -28,6 +30,7 @@ impl Default for PeriodTotals {
             all_time: TokenUsage::ZERO,
             newest: None,
             marked: false,
+            history_marked: false,
         }
     }
 }
@@ -56,6 +59,7 @@ impl PeriodTotals {
         if at >= bounds.month {
             self.month = self.month.adding(usage);
         }
+        self.history_marked |= repaired;
         self.marked |= repaired && at >= bounds.week.min(bounds.month);
         if self.newest.is_none_or(|(time, _)| at > time) {
             self.newest = Some((at, index));

@@ -96,6 +96,11 @@ cr_sqlite_period_totals cr_read_apple_periods(void *statement, double today, dou
    -2 reports invalid arguments. The host retains the original timestamp offset. */
 cr_period_totals cr_aggregate_windows(cr_period_totals totals, cr_period_bounds_ticks bounds,
                                      const cr_period_event_ticks *events, int32_t count, int32_t first_index);
+/* Same storage and borrow rules. Start marked at 0 and carry it across batches.
+   1 indicates a repair within the current week or month, 2 only earlier repairs.
+   Events after through do not affect either state. */
+cr_period_totals cr_aggregate_windows_v2(cr_period_totals totals, cr_period_bounds_ticks bounds,
+                                        const cr_period_event_ticks *events, int32_t count, int32_t first_index);
 /* For chronological observations with both cumulative snapshots present. A
    negative returned input delegates the entire observation to cr_normalize_windows.
    A successful delta has a known write count exactly when both inputs supplied one. */

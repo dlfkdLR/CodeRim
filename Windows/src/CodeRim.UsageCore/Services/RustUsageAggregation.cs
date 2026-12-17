@@ -23,7 +23,7 @@ internal static class RustUsageAggregation
     static RustUsageAggregation() => RustAccountingLibrary.EnsureResolverInstalled();
 
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    [DllImport(BridgeName, EntryPoint = "cr_aggregate_windows", ExactSpelling = true, CallingConvention = CallingConvention.Cdecl)]
+    [DllImport(BridgeName, EntryPoint = "cr_aggregate_windows_v2", ExactSpelling = true, CallingConvention = CallingConvention.Cdecl)]
     private static extern Totals AggregateBatch(Totals totals, Bounds bounds,
         nint events, int count, int start);
 
@@ -68,10 +68,12 @@ internal static class RustUsageAggregation
             }
         }
         DateTimeOffset? newest = totals.NewestIndex < 0 ? null : events[totals.NewestIndex].OccurredAt;
-        var quality = partial || totals.Marked != 0 ? DataQuality.Partial
+        // v2 distinguishes current repairs (1) from older repairs alone (2).
+        if (totals.Marked is < 0 or > 2) throw new InvalidDataException("Invalid repair evidence from Rust aggregation.");
+        var quality = partial || totals.Marked == 1 ? DataQuality.Partial
             : newest.HasValue ? DataQuality.Exact : DataQuality.Unavailable;
         return new UsageSnapshot(totals.Today.ToUsage(), totals.Week.ToUsage(), totals.Month.ToUsage(),
             totals.AllTime.ToUsage(), quality, newest)
-        { SourcesPartial = sourcesPartial, Through = now, TimeZoneIdentifier = zone };
+        { SourcesPartial = sourcesPartial, HistoryRepaired = totals.Marked != 0, Through = now, TimeZoneIdentifier = zone };
     }
 }

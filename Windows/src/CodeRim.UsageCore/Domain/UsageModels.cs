@@ -34,6 +34,10 @@ public sealed record UsageSnapshot(
     /// is partial. Records known to be incomplete are marked one by one instead (`UsageEvent.Repaired`).
     public bool SourcesPartial { get; init; }
 
+    // Lifetime totals can include repairs outside the current week and month.
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool HistoryRepaired { get; init; }
+
     public static UsageSnapshot Empty { get; } = new(
         TokenUsage.Zero,
         TokenUsage.Zero,

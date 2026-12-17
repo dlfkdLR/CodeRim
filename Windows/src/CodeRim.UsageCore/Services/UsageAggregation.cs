@@ -44,6 +44,9 @@ public static class UsageAggregation
         var month = TokenUsage.Zero;
         var allTime = TokenUsage.Zero;
         DateTimeOffset? newest = null;
+        var current = weekStartUtc < monthStartUtc ? weekStartUtc : monthStartUtc;
+        var marked = false;
+        var historyRepaired = false;
 
         foreach (var usageEvent in events)
         {
@@ -52,6 +55,11 @@ public static class UsageAggregation
                 continue;
             }
 
+            if (usageEvent.Repaired)
+            {
+                historyRepaired = true;
+                marked |= usageEvent.OccurredAt >= current;
+            }
             allTime = allTime.Add(usageEvent.Usage);
             if (usageEvent.OccurredAt >= monthStartUtc)
             {
@@ -76,12 +84,10 @@ public static class UsageAggregation
 
         // A record in the current week or month that was marked when it was read or saved makes them partial,
         // even after the file that held it is gone.
-        var current = weekStartUtc < monthStartUtc ? weekStartUtc : monthStartUtc;
-        var marked = events.Any(e => e.Repaired && e.OccurredAt >= current && e.OccurredAt <= now);
         var quality = newest is null
             ? partial ? DataQuality.Partial : DataQuality.Unavailable
             : partial || marked ? DataQuality.Partial : DataQuality.Exact;
-        return new UsageSnapshot(today, week, month, allTime, quality, newest) { SourcesPartial = sourcesPartial ?? partial, Through = now, TimeZoneIdentifier = timeZone.Id };
+        return new UsageSnapshot(today, week, month, allTime, quality, newest) { SourcesPartial = sourcesPartial ?? partial, HistoryRepaired = historyRepaired, Through = now, TimeZoneIdentifier = timeZone.Id };
 #endif
     }
 

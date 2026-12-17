@@ -53,3 +53,13 @@ The recovery test starts with 100 counted tokens, injects a stored counter of âˆ
 ## Windows period aggregation
 
 The opt-in Windows scanner folds visible events in Rust for the daily, weekly, monthly and all-time snapshots. The installed Windows calendar resolves local midnights, week starts and daylight-saving rules. The call passes only UTC ticks, counts and the repaired flag, in blocks of at most 256 events. .NET pins a pooled numeric buffer until the scan ends. No model, session or project strings cross this boundary. The first event wins equal newest timestamps, and the host keeps its original offset. A future row never contributes; an older existing repair affects only its applicable current period. Presence of cache writes and component-wise saturating arithmetic use the same Rust token type as normalization.
+
+### Windows companion lifetime totals
+
+The Windows v2.1.41 companion uses one status for every period. A repaired record from an earlier month can contribute to the lifetime total even when the current week and month are exact. For example, 50 such tokens plus 100 clean tokens this week give an all-time total of 150. A future repair is excluded until its timestamp.
+
+The Rust fold now carries that distinction across the existing numeric batches. Its v2 entry point preserves the layout and the original entry point still reports the calendar flag alone. The native calendar remains responsible for local time and week start.
+
+For this case the v1 snapshot adds an optional `historyComplete: false` to local usage. Older readers ignore it. The Windows CLI reports `partial` for the selected `all-time` total and keeps any stale indicator. The field stays out of CLI JSON. Current totals and their quality, source errors, unavailable readings and previously saved snapshots without this evidence keep their previous behavior. The Rust CLI reads the field directly. The existing strict companion bridge delegates extended documents to the managed v1 reader.
+
+If the extra member alone pushes a valid file past 8 MiB, the writer removes JSON indentation and retains all fields. Both readers and the final write still enforce 8 MiB. Files whose original payload exceeded that limit remain rejected before replacement.

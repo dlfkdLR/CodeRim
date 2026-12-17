@@ -23,6 +23,22 @@ public sealed record LocalUsage(string Scope, string State, DateTimeOffset? Upda
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Stale { get; init; }
 
+    // Snapshot-only evidence. Older v1 files omit it and keep their original state.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public bool? HistoryComplete { get; init; }
+
+    public LocalUsage ForPeriod(string period)
+    {
+        if (HistoryComplete is null) return this;
+        var partial = period == "all-time" && HistoryComplete == false && Totals.ContainsKey(period)
+            && State is "ready" or "partial" or "stale";
+        return this with
+        {
+            State = partial ? "partial" : State,
+            Stale = Stale || (partial && State == "stale"),
+            HistoryComplete = null
+        };
+    }
+
     public LocalUsage Evaluated(DateTimeOffset now) => State is "ready" or "partial" or "stale"
         && (Stale || now - PeriodsAsOf > TimeSpan.FromMinutes(5) || PeriodsAsOf > now.AddMinutes(1)
             || PeriodsAsOf.LocalDateTime.Date != now.LocalDateTime.Date || TimeZoneIdentifier != TimeZoneInfo.Local.Id)
@@ -44,6 +60,7 @@ public static class CompanionFile
         private static readonly bool RepairAt958 = LosesPrecision(Math.ScaleB(1, -958));
         internal static readonly JsonSerializerOptions Export = Options(compact: false);
         internal static readonly JsonSerializerOptions Disk = Options(compact: true);
+        internal static readonly JsonSerializerOptions CompactDisk = new(Disk) { WriteIndented = false };
 
         private static bool LosesPrecision(double magnitude) =>
             JsonSerializer.Deserialize<double>(JsonSerializer.SerializeToUtf8Bytes(magnitude)) != magnitude;
@@ -153,6 +170,19 @@ public static class CompanionFile
     {
         Validate(snapshot);
         var payload = JsonSerializer.SerializeToUtf8Bytes(snapshot, SnapshotWriteOptions);
+        // At most one historyComplete member per provider (under 64 bytes including
+        // indentation and CRLF). Only retry documents the original writer could fit.
+        if (payload.Length > MaximumBytes && payload.Length - MaximumBytes <= 64 * snapshot.Providers.Count
+            && snapshot.Providers.Any(p => p.LocalUsage?.HistoryComplete is not null))
+        {
+            var previous = snapshot with
+            {
+                Providers = snapshot.Providers.Select(p => p.LocalUsage is { HistoryComplete: not null } local
+                    ? p with { LocalUsage = local with { HistoryComplete = null } } : p).ToArray()
+            };
+            if (JsonSerializer.SerializeToUtf8Bytes(previous, SnapshotWriteOptions).Length <= MaximumBytes)
+                payload = JsonSerializer.SerializeToUtf8Bytes(snapshot, RoundTripDoubleConverter.CompactDisk);
+        }
         if (payload.Length > MaximumBytes) throw new InvalidDataException("Snapshot is too large.");
         path ??= SnapshotPath;
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
@@ -284,5 +314,10 @@ public static class CompanionFile
                 throw new InvalidDataException("Invalid quota window.");
     }
     public static LocalUsage Local(UsageSnapshot snapshot, DateTimeOffset now) => new("this-pc", snapshot.Quality == DataQuality.Exact ? "ready" : (snapshot.Quality == DataQuality.Partial || snapshot.RetainsPartialHistory) ? "partial" : snapshot.Quality == DataQuality.Stale ? "stale" : "unavailable", snapshot.UpdatedAt,
-        snapshot.Through ?? snapshot.UpdatedAt ?? now, snapshot.TimeZoneIdentifier ?? "", new Dictionary<string, TokenUsage>(StringComparer.Ordinal) { ["today"] = snapshot.Today, ["week"] = snapshot.Week, ["month"] = snapshot.Month, ["all-time"] = snapshot.AllTime }) { Stale = snapshot.Quality == DataQuality.Stale };
+        snapshot.Through ?? snapshot.UpdatedAt ?? now, snapshot.TimeZoneIdentifier ?? "", new Dictionary<string, TokenUsage>(StringComparer.Ordinal) { ["today"] = snapshot.Today, ["week"] = snapshot.Week, ["month"] = snapshot.Month, ["all-time"] = snapshot.AllTime })
+        {
+            Stale = snapshot.Quality == DataQuality.Stale,
+            HistoryComplete = snapshot.HistoryRepaired && !snapshot.RetainsPartialHistory
+                && snapshot.Quality is DataQuality.Exact or DataQuality.Stale ? false : null
+        };
 }

@@ -66,6 +66,11 @@ public sealed class UsagePeriodContractTests
                 Assert.Equal(100, now.Week.TotalTokens);
                 Assert.Equal(0, now.Month.TotalTokens);
                 Assert.Equal(150, now.AllTime.TotalTokens);
+                Assert.True(now.HistoryRepaired);
+                var local = CompanionFile.Local(now, through);
+                Assert.False(local.HistoryComplete);
+                Assert.Equal("partial", local.ForPeriod("all-time").State);
+                Assert.Equal("ready", local.ForPeriod("week").State);
                 Assert.Equal(through.AddDays(-1), now.UpdatedAt);
                 Assert.True(At(through, missing: true).SourcesPartial);
                 Assert.Equal(DataQuality.Partial, At(through, missing: true).Quality);
@@ -103,6 +108,82 @@ public sealed class UsagePeriodContractTests
             Assert.False(File.Exists(path));
         }
         finally { Directory.Delete(root, true); }
+    }
+
+    [Fact]
+    public void AllTimeRepairsSurviveBatchingAndCompanionRoundTripsWithoutChangingTheCalendar()
+    {
+        var now = DateTimeOffset.Now;
+        var previous = new UsageEvent("old", now.AddDays(-45), new(50, 0, 0)) { Repaired = true };
+        var later = previous with { OccurredAt = now.AddTicks(1) };
+        var current = new UsageEvent("current", now, new(1, 0, 0));
+        UsageSnapshot Aggregate(UsageEvent first) => UsageAggregation.Aggregate(
+            [first, .. Enumerable.Repeat(current, 256), later], now, WeekStart.Monday, false);
+        var snapshot = Aggregate(previous);
+        var clean = Aggregate(previous with { Repaired = false });
+        Assert.False(clean.HistoryRepaired);
+        Assert.Null(CompanionFile.Local(clean, now).HistoryComplete);
+        Assert.Equal(DataQuality.Exact, snapshot.Quality);
+        Assert.Equal(306, snapshot.AllTime.TotalTokens);
+        Assert.Equal(256, snapshot.Today.TotalTokens);
+        var directory = Directory.CreateTempSubdirectory("coderim-all-time-");
+        try
+        {
+            var path = Path.Combine(directory.FullName, "snapshot.json");
+            foreach (var stale in new[] { false, true })
+            {
+                var local = CompanionFile.Local(stale ? LocalTokenPresentation.AfterFailure(snapshot) : snapshot, now);
+                CompanionFile.Write(new(1, now, [new("codex", "Codex", true, local, new("codex", ReadingState.Unavailable, []))]), path);
+                using var file = File.OpenRead(path);
+                foreach (var saved in new[] { CompanionFile.Read(path), CompanionFile.ReadForCli(path), CompanionFile.ReadCliSnapshotStream(file) })
+                {
+                    var reading = saved.Providers.Single().LocalUsage!;
+                    Assert.False(reading.HistoryComplete);
+                    foreach (var period in new[] { "today", "week", "month" })
+                        Assert.Equal(stale ? "stale" : "ready", reading.ForPeriod(period).State);
+                    var lifetime = reading.ForPeriod("all-time");
+                    Assert.Equal("partial", lifetime.State);
+                    Assert.Equal(stale, lifetime.Stale);
+                    Assert.Equal(306, lifetime.Totals["all-time"].TotalTokens);
+                    Assert.DoesNotContain("historyComplete", JsonSerializer.Serialize(lifetime, CompanionFile.ExportJsonOptions));
+                }
+            }
+        }
+        finally { directory.Delete(true); }
+    }
+
+    [Fact]
+    public void HistoryEvidenceKeepsTheOriginalEightMiBWriteLimitAndPreservesThePreviousFile()
+    {
+        const int limit = 8 * 1024 * 1024;
+        var at = DateTimeOffset.UnixEpoch;
+        var local = CompanionFile.Local(UsageSnapshot.Empty with { Quality = DataQuality.Exact, UpdatedAt = at }, at);
+        var provider = new CompanionProvider("codex", "x", true, local, new("codex", ReadingState.Unavailable, []));
+        var snapshot = new CompanionSnapshot(1, at, [provider]);
+        var initial = JsonSerializer.SerializeToUtf8Bytes(snapshot, CompanionFile.JsonOptions).Length;
+        var length = limit - initial + 1;
+        var directory = Directory.CreateTempSubdirectory("coderim-history-size-");
+        try
+        {
+            var path = Path.Combine(directory.FullName, "snapshot.json");
+            CompanionSnapshot Marked(int n) => snapshot with
+            {
+                Providers = [provider with { Name = new string('x', n), LocalUsage = local with { HistoryComplete = false } }]
+            };
+            foreach (var n in new[] { length - 1, length })
+            {
+                CompanionFile.Write(Marked(n), path);
+                Assert.InRange(new FileInfo(path).Length, 1L, limit);
+                var saved = Assert.Single(CompanionFile.ReadForCli(path).Providers);
+                Assert.Equal(n, saved.Name.Length);
+                Assert.False(saved.LocalUsage!.HistoryComplete);
+                Assert.Equal("partial", saved.LocalUsage.ForPeriod("all-time").State);
+            }
+            var before = System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(path));
+            Assert.Throws<InvalidDataException>(() => CompanionFile.Write(Marked(length + 1), path));
+            Assert.Equal(before, System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(path)));
+        }
+        finally { directory.Delete(true); }
     }
 
     private sealed record Fixture(string Name, long Now, string TimeZone, string WeekStart, Event[] Events, Expected Expected);
