@@ -10,7 +10,7 @@ public static class CompanionLimitPresentation
         if (reading.State is not (ReadingState.Ready or ReadingState.Stale))
             return reading with { Windows = [], UpdatedAt = null };
         var windows = reading.Id == "codex"
-            ? CodexPlanLimits.VisibleWindows(reading.Windows.Where(window => window.Id != "rate-limit-reset-credits").ToArray(), rawPlan)
+            ? CodexPlanLimits.MeteredWindows(reading.Windows, rawPlan)
             : reading.Windows;
         var namesNeeded = windows.Select(window => AccountLimitPresentation.Name(window, reading.Id)).Distinct(StringComparer.Ordinal).Skip(1).Any();
         return reading with { Windows = windows.Select(window => window with

@@ -158,7 +158,7 @@ mod status_menu;
 mod storage_identity;
 #[cfg(any(target_os = "macos", target_os = "windows", test))]
 mod thread_spawn;
-#[cfg(any(target_os = "macos", test))]
+#[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
 mod threshold;
 mod token_json;
 #[cfg(target_os = "macos")]

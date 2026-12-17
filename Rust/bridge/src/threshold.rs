@@ -1,5 +1,5 @@
 //! The desktop quota notifier's per-provider, per-account crossing state.
-//! Swift owns identity, mute lookup, callback sequencing and session lifetime.
+//! Hosts retain account and window identity, mute lookup and delivery.
 #[derive(Clone, Copy, Default)]
 #[repr(C)]
 pub struct Memory {
@@ -17,7 +17,48 @@ pub struct Transition {
 
 const FIRST: u8 = 80;
 const FINAL: u8 = 100;
-const NEW_PERIOD_SECONDS: f64 = 30.0 * 60.0;
+const NEW_PERIOD_SECONDS: i64 = 30 * 60;
+
+#[repr(C)]
+pub struct Crossings {
+    level: u8,
+    alerts: u8,
+}
+
+fn crossings(previous: u8, percent: f64, new_period: bool) -> Crossings {
+    if !percent.is_finite() {
+        return Crossings {
+            level: previous,
+            alerts: 0,
+        };
+    }
+    let level = if percent >= f64::from(FINAL) {
+        FINAL
+    } else if percent >= f64::from(FIRST) {
+        FIRST
+    } else {
+        0
+    };
+    let last = if new_period { 0 } else { previous };
+    let alerts =
+        u8::from(last < FIRST && level >= FIRST) | (u8::from(last < FINAL && level >= FINAL) << 1);
+    Crossings { level, alerts }
+}
+
+/// Windows supplies percentages directly. Keep the reset shift in signed 100 ns ticks
+/// so one tick past the boundary remains distinct even for distant calendar dates.
+#[unsafe(no_mangle)]
+pub extern "C" fn cr_threshold_windows(
+    previous: u8,
+    percent: f64,
+    reset_shift_ticks: i64,
+) -> Crossings {
+    crossings(
+        previous,
+        percent,
+        reset_shift_ticks > NEW_PERIOD_SECONDS * 10_000_000,
+    )
+}
 
 #[unsafe(no_mangle)]
 pub extern "C" fn cr_threshold_observe(
@@ -36,18 +77,9 @@ pub extern "C" fn cr_threshold_observe(
     }
     // A finite fraction may overflow on multiplication. The original clamps before converting.
     let percent = (fraction * 100.0).clamp(0.0, 1_000.0);
-    let level = if percent >= f64::from(FINAL) {
-        FINAL
-    } else if percent >= f64::from(FIRST) {
-        FIRST
-    } else {
-        0
-    };
     let rolled_over =
-        has_reset && previous.has_reset && reset - previous.reset > NEW_PERIOD_SECONDS;
-    let last = if rolled_over { 0 } else { previous.level };
-    let alerts =
-        u8::from(last < FIRST && level >= FIRST) | (u8::from(last < FINAL && level >= FINAL) << 1);
+        has_reset && previous.has_reset && reset - previous.reset > NEW_PERIOD_SECONDS as f64;
+    let Crossings { level, alerts } = crossings(previous.level, percent, rolled_over);
     Transition {
         memory: Memory {
             reset: if has_reset { reset } else { previous.reset },
@@ -66,6 +98,22 @@ pub extern "C" fn cr_threshold_observe(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn windows_percentage_and_reset_thresholds_are_exact() {
+        assert_eq!(std::mem::size_of::<Crossings>(), 2);
+        assert_eq!(cr_threshold_windows(0, 80.0_f64.next_down(), 0).alerts, 0);
+        assert_eq!(cr_threshold_windows(0, 80.0, 0).alerts, 1);
+        assert_eq!(cr_threshold_windows(80, 100.0_f64.next_down(), 0).alerts, 0);
+        assert_eq!(cr_threshold_windows(80, 100.0, 0).alerts, 2);
+        assert_eq!(cr_threshold_windows(100, 100.0, 18_000_000_000).alerts, 0);
+        assert_eq!(cr_threshold_windows(100, 100.0, 18_000_000_001).alerts, 3);
+        assert_eq!(cr_threshold_windows(100, 100.0, i64::MIN).alerts, 0);
+        for value in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            let invalid = cr_threshold_windows(80, value, i64::MAX);
+            assert_eq!((invalid.level, invalid.alerts), (80, 0));
+        }
+    }
 
     #[test]
     fn a_missing_current_reset_retains_only_the_same_windows_previous_date() {

@@ -74,8 +74,10 @@ public sealed record ProviderReading(string Id, ReadingState State, IReadOnlyLis
     [System.Text.Json.Serialization.JsonIgnore]
     public ProviderAccountPlanUpdate? AccountPlanUpdate { get; init; }
     public LimitWindow? Headline => Windows.Count == 0 ? null : Id is "codex" or "claude"
-        ? Windows.Where(x => x.UsedPercent is { } used && double.IsFinite(used)).MaxBy(x => x.UsedPercent) ?? Windows[0]
-        : Windows[0];
+        ? LocalHeadline(Windows) : Windows[0];
+    internal static LimitWindow? LocalHeadline(IReadOnlyList<LimitWindow> windows) =>
+        windows.Where(x => x.UsedPercent is { } used && double.IsFinite(used)).MaxBy(x => x.UsedPercent)
+        ?? (windows.Count == 0 ? null : windows[0]);
     public bool IsStale(DateTimeOffset now)
     {
         if (UpdatedAt is not { } updated) return true;
@@ -134,20 +136,29 @@ public static class NotchGeometry
 /// to a later period, the climb starts over even if its low readings were never seen.
 public sealed class ThresholdTracker
 {
-    private static readonly int[] Thresholds = [80, 100];
-    private static readonly TimeSpan NewPeriodShift = TimeSpan.FromMinutes(30);
-    private readonly Dictionary<string, (int Level, string? Window, DateTimeOffset? ResetsAt)> levels = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (byte Level, string? Window, DateTimeOffset? ResetsAt)> levels = new(StringComparer.Ordinal);
     public IReadOnlyList<int> Observe(ProviderReading reading, DateTimeOffset now, string? account = null)
     {
         ArgumentNullException.ThrowIfNull(reading);
-        if (reading.State != ReadingState.Ready || reading.IsStale(now) || reading.Headline is not { UsedPercent: { } percent } headline
-            || !double.IsFinite(percent)) return [];
-        var level = percent >= 100 ? 100 : percent >= 80 ? 80 : 0;
+        if (reading.State != ReadingState.Ready || reading.IsStale(now)) return [];
+        // The official Codex reader captures the raw plan with this account's quota.
+        // Do not re-read the vault or use a hidden window to advance alert memory.
+        var headline = reading.Id == "codex"
+            ? ProviderReading.LocalHeadline(CodexPlanLimits.MeteredWindows(reading.Windows, reading.Plan))
+            : reading.Headline;
+        if (headline?.UsedPercent is not { } percent || !double.IsFinite(percent)) return [];
         var key = reading.Id + "|" + account;
         levels.TryGetValue(key, out var memory);
-        if (memory.Window == headline.Id && headline.ResetsAt is { } next && memory.ResetsAt is { } last && next - last > NewPeriodShift) memory.Level = 0;
-        var old = memory.Level;
-        levels[key] = (level, headline.Id, headline.ResetsAt ?? (memory.Window == headline.Id ? memory.ResetsAt : null));
-        return Thresholds.Where(x => x > old && x <= level).ToArray();
+        var same = memory.Window == headline.Id;
+        var shift = same && headline.ResetsAt is { } next && memory.ResetsAt is { } last ? next - last : TimeSpan.Zero;
+#if CODERIM_RUST_ACCOUNTING
+        var (level, alerts) = Services.RustThreshold.Observe(memory.Level, percent, shift.Ticks);
+#else
+        byte level = percent >= 100 ? (byte)100 : percent >= 80 ? (byte)80 : (byte)0;
+        var old = shift > TimeSpan.FromMinutes(30) ? 0 : memory.Level;
+        var alerts = (old < 80 && level >= 80 ? 1 : 0) | (old < 100 && level >= 100 ? 2 : 0);
+#endif
+        levels[key] = (level, headline.Id, headline.ResetsAt ?? (same ? memory.ResetsAt : null));
+        return alerts switch { 1 => [80], 2 => [100], 3 => [80, 100], _ => [] };
     }
 }

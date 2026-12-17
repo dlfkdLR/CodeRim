@@ -2,7 +2,7 @@ using CodeRim.Core.Domain;
 namespace CodeRim.Windows.Services;
 internal static class ProviderDisplayPolicy
 {
-    internal const string ResetCreditsId = "rate-limit-reset-credits";
+    internal const string ResetCreditsId = CodexPlanLimits.ResetCreditsId;
     internal static ProviderReading? ForSettings(ProviderReading? reading)
     {
         // Mac removes these providers' snapshot on a failed fetch. Keep the
@@ -18,8 +18,7 @@ internal static class ProviderDisplayPolicy
         var displayed = Apply(reading, settings);
         // The reference maps only quota windows into its notch snapshot.
         // Reset credits have their own read-only row in Usage > Codex Limits.
-        return displayed?.Id == "codex" ? displayed with { Windows = CodexPlanLimits.VisibleWindows(
-            displayed.Windows.Where(x => x.Id != ResetCreditsId).ToArray(), rawPlan) } : displayed;
+        return displayed?.Id == "codex" ? displayed with { Windows = CodexPlanLimits.MeteredWindows(displayed.Windows, rawPlan) } : displayed;
     }
     internal static ProviderReading? Apply(ProviderReading? reading, AppSettings settings)
     {
