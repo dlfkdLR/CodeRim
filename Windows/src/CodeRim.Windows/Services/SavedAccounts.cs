@@ -153,9 +153,11 @@ internal sealed class SavedAccounts(CredentialVault vault, Func<AccountOperation
         }
         finally { Interlocked.Exchange(ref switching, 0); }
     }
-    internal async Task AddAsync(string provider, string executable, CancellationToken token)
+    internal async Task AddAsync(string provider, string executable, CancellationToken token,
+        Action<string>? onReplaced = null)
     {
         token.ThrowIfCancellationRequested();
+        string? replacedId = null;
         if (Interlocked.CompareExchange(ref switching, 1, 0) != 0) throw new AccountOperationBusyException();
         try
         {
@@ -173,9 +175,13 @@ internal sealed class SavedAccounts(CredentialVault vault, Func<AccountOperation
                 var configuration = await AppServerClient.ReadAsync(executable, "config/read", token).ConfigureAwait(true);
                 LoginIdentity.ValidateCodexPolicy(Get(configuration, "config"), added.Identity.Organization);
             }
-            token.ThrowIfCancellationRequested(); Save(added);
+            token.ThrowIfCancellationRequested();
+            if (Save(added)) replacedId = added.Identity.Id;
         }
         finally { Interlocked.Exchange(ref switching, 0); }
+        // Refresh is blocked while switching. Notify on this same UI turn after
+        // releasing the lease, before a pending quota response can resume.
+        if (replacedId is not null) onReplaced?.Invoke(replacedId);
     }
     internal static async Task<string> VerifyCurrentIdAsync(string provider, string executable, CancellationToken token = default)
     {
@@ -201,13 +207,16 @@ internal sealed class SavedAccounts(CredentialVault vault, Func<AccountOperation
                 throw new InvalidOperationException("The official Claude CLI could not verify the selected account.");
         }
     }
-    private void Save(SavedLogin account)
+    // True only when this save replaced a login already in the vault.
+    private bool Save(SavedLogin account)
     {
-        var entries = Read(account.Provider).Where(x => x.Identity.Id != account.Identity.Id).Append(account).ToArray();
+        var previous = Read(account.Provider);
+        var entries = previous.Where(x => x.Identity.Id != account.Identity.Id).Append(account).ToArray();
         if (entries.Length > 12) throw new InvalidOperationException("You can save up to 12 accounts per provider.");
         var json = JsonSerializer.Serialize(entries);
         if (json.Length > 500000) throw new InvalidOperationException("The saved account vault is full.");
         vault.Save(AccountsKey(account.Provider), json);
+        return entries.Length == previous.Count;
     }
     internal void Remove(string provider, string id)
     {

@@ -81,7 +81,15 @@ internal sealed class AccountsPane : DockPanel
         {
             await WaitForCurrentProbeAsync();
             feedback.Text = "Finish sign-in in your browser. Your current CLI account stays selected.";
-            await accounts.AddAsync(provider, Executable(), cancellation.Token).ConfigureAwait(true);
+            await accounts.AddAsync(provider, Executable(), cancellation.Token, replacedId =>
+            {
+                // The same account ID can now have a different subscription.
+                if (OwnedProviderAccess.Enabled && provider == "codex" && replacedId == store.AccountScope(provider))
+                {
+                    store.InvalidateAccount(provider);
+                    _ = store.RefreshProviderAsync(provider);
+                }
+            }).ConfigureAwait(true);
             await RefreshAccountsAsync(); feedback.Text = "Account added. Select Switch when you want to use it.";
         }
         catch (OperationCanceledException) { feedback.Text = "Sign-in cancelled. Your current account is unchanged."; }
