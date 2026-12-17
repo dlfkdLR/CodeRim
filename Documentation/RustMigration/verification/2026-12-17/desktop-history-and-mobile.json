@@ -1,0 +1,507 @@
+{
+ "reference": "v2.1.41",
+ "referenceCommit": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+ "hosted": {
+  "revision": "5592c4be5e9d5e9a1955692c7773f130fbf20313",
+  "runs": {
+   "ordinary": {
+    "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/49939440495",
+    "conclusion": "success",
+    "jobs": {
+     "success": 5,
+     "skipped": 1
+    }
+   },
+   "parity": {
+    "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/49939440580",
+    "conclusion": "failure",
+    "jobs": {
+     "success": 22,
+     "failure": 6,
+     "cancelled": 2,
+     "skipped": 4
+    }
+   },
+   "windows": {
+    "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/49939440548",
+    "conclusion": "success",
+    "jobs": {
+     "success": 7,
+     "skipped": 1
+    }
+   }
+  },
+  "unsuccessfulJobs": [
+   {
+    "name": "windows-storage (windows-11-arm, aarch64-pc-windows-msvc, arm64)",
+    "job": 153923330654,
+    "outcome": "failure",
+    "steps": [
+     "Compare stored Windows activity titles and ancestry"
+    ]
+   },
+   {
+    "name": "macos-storage-menu (macos-26, arm64)",
+    "job": 153923330819,
+    "outcome": "cancelled",
+    "steps": []
+   },
+   {
+    "name": "macos-tests",
+    "job": 153923330872,
+    "outcome": "cancelled",
+    "steps": []
+   },
+   {
+    "name": "windows-package (windows-11-arm, arm64, aarch64-pc-windows-msvc)",
+    "job": 153923331034,
+    "outcome": "failure",
+    "steps": [
+     "Compare stable and candidate native WPF views"
+    ]
+   },
+   {
+    "name": "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)",
+    "job": 153923331151,
+    "outcome": "failure",
+    "steps": [
+     "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+    ]
+   },
+   {
+    "name": "macos-15-intel-desktop",
+    "job": 153929433786,
+    "outcome": "failure",
+    "steps": [
+     "Compare the published and packaged Settings windows"
+    ]
+   },
+   {
+    "name": "macos-bundle-x86_64",
+    "job": 153929433813,
+    "outcome": "failure",
+    "steps": [
+     "Observe the production update restart callback and bounded AppKit veto"
+    ]
+   },
+   {
+    "name": "macos-settings-window-x86_64",
+    "job": 153929433816,
+    "outcome": "failure",
+    "steps": [
+     "Compare the published and packaged Settings windows on the runner desktop"
+    ]
+   }
+  ],
+  "mac": {
+   "arm64": {
+    "os": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+    "profileOrder": "candidate",
+    "launchDeltaMs": {
+     "fresh_profile": [
+      573.2922,
+      -1.8881,
+      -163.9947,
+      57.4813,
+      45.5226,
+      -56.1423
+     ],
+     "reopened_profile": [
+      -19.7875,
+      -31.943,
+      -127.6437,
+      -76.7967,
+      -51.0224,
+      -1.0015
+     ]
+    },
+    "idleMedian": {
+     "reference": {
+      "cpu_percent": 1.5395584161341078,
+      "footprint_bytes": 20662464,
+      "resident_bytes": 88948736,
+      "interrupt_wakeups": 429,
+      "energy_nj": 0
+     },
+     "candidate": {
+      "cpu_percent": 0.3377230354514035,
+      "footprint_bytes": 19220608,
+      "resident_bytes": 87523328,
+      "interrupt_wakeups": 354,
+      "energy_nj": 0
+     }
+    },
+    "settings": {
+     "pairs": 24,
+     "pixelEqual": 24,
+     "axEqual": 24,
+     "missing": 0
+    },
+    "restart": {
+     "arch": "arm64",
+     "cases": [
+      "published",
+      "rust",
+      "rapid-exit",
+      "rolled-back-bundle",
+      "published-veto-through-timeout",
+      "veto-through-timeout"
+     ],
+     "failures": [],
+     "alerts": [
+      "published",
+      "candidate"
+     ],
+     "errors": []
+    },
+    "rename": {
+     "arch": "arm64",
+     "samples": 15,
+     "deadlines": [
+      {
+       "waitingAt58": "true",
+       "status": "1"
+      }
+     ],
+     "errors": []
+    }
+   },
+   "x86_64": {
+    "os": "macOS-26.7.3-x86_64-i386-64bit-Mach-O",
+    "profileOrder": "candidate",
+    "launchDeltaMs": {
+     "fresh_profile": [
+      -67.3848,
+      25.8843,
+      -81.1136,
+      -31.8262,
+      67.3476,
+      -41.9665
+     ],
+     "reopened_profile": [
+      157.1627,
+      -42.2565,
+      -50.9123,
+      -57.3068,
+      -15.5877,
+      -66.2702
+     ]
+    },
+    "idleMedian": {
+     "reference": {
+      "cpu_percent": 1.2071659170858726,
+      "footprint_bytes": 13733888,
+      "resident_bytes": 50368512,
+      "interrupt_wakeups": 414,
+      "energy_nj": 0
+     },
+     "candidate": {
+      "cpu_percent": 0.2009548644147797,
+      "footprint_bytes": 12668928,
+      "resident_bytes": 48791552,
+      "interrupt_wakeups": 356,
+      "energy_nj": 0
+     }
+    },
+    "settings": {
+     "pairs": 20,
+     "pixelEqual": 20,
+     "axEqual": 20,
+     "missing": 4
+    },
+    "restart": {
+     "arch": "x86_64",
+     "cases": [
+      "published",
+      "rust",
+      "rapid-exit",
+      "rolled-back-bundle",
+      "published-veto-through-timeout",
+      "veto-through-timeout"
+     ],
+     "failures": [],
+     "alerts": [],
+     "errors": [
+      "published",
+      "candidate"
+     ]
+    },
+    "rename": {
+     "arch": "x86_64",
+     "samples": 15,
+     "deadlines": [
+      {
+       "waitingAt58": "true",
+       "status": "1"
+      }
+     ],
+     "errors": []
+    }
+   },
+   "intel15Settings": {
+    "pairs": 24,
+    "pixelEqual": 21,
+    "axEqual": 24,
+    "missing": 0,
+    "diffs": [
+     {
+      "key": "Dark/normal-general",
+      "ax": true,
+      "pixels": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "key": "Light/compact-general",
+      "ax": true,
+      "pixels": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "key": "Light/normal-providers",
+      "ax": true,
+      "pixels": [
+       1,
+       0,
+       0
+      ]
+     }
+    ]
+   }
+  },
+  "windows": {
+   "x64": {
+    "compositor": 26,
+    "desktop": 26,
+    "unavailable": 0,
+    "registered": {
+     "public": [
+      5,
+      5
+     ],
+     "rust": [
+      5,
+      5
+     ]
+    },
+    "size": {
+     "candidate": {
+      "files": 22,
+      "bytes": 207301012.0,
+      "publicCliBytes": 762880
+     },
+     "candidateMsiBytes": 143011840,
+     "publishedMsiBytes": 144211968,
+     "published": {
+      "files": 18,
+      "bytes": 210192960.0,
+      "publicCliBytes": 85476168
+     }
+    }
+   },
+   "arm64": {
+    "compositor": 26,
+    "desktop": 0,
+    "unavailable": 26,
+    "registered": {
+     "public": [
+      0,
+      5
+     ],
+     "rust": [
+      0,
+      5
+     ]
+    },
+    "size": {
+     "candidate": {
+      "files": 22,
+      "bytes": 210691497.0,
+      "publicCliBytes": 679424
+     },
+     "publishedMsiBytes": 135503872,
+     "published": {
+      "files": 18,
+      "bytes": 213780552.0,
+      "publicCliBytes": 94323542
+     },
+     "candidateMsiBytes": 134045696
+    }
+   }
+  },
+  "artifactSHA256": {
+   "macos-app-resource-comparison": "a60aea672daa21e24b6d6c69f4387b9fe470de9988090542aa3c41f313356e82",
+   "macos-app-resource-comparison-x86_64": "6d762dbc6802a74b7af80889cf582d1697b131ca6e0c6437ee6515fd59c884fc",
+   "macos-settings-window-comparison": "dff5d701023863bf2701bee1ea1c1e9379e965250371d6f1b7fc03a758909ac4",
+   "macos-launch-comparison": "e6cd2a0621499f05865abaff69060a3a35837856fad5fbb76b7f0fd5e0a618e9",
+   "macos-settings-window-comparison-x86_64": "cafa59c63f5600171c56241fa78ad6083c45824ce674f8c09f6b3684047d1557",
+   "macos-launch-comparison-x86_64": "09fea75460291181c12146e6959f26f7b0581403520a7399930ac432482c2c91",
+   "macos-migration-installation-x86_64": "fa401d42f4604ce68558aa54ddf77635aa6aa954535a2a9d4ae249f7c07d0422",
+   "macos-15-intel-desktop-comparison": "ace0ddf96d4c49fabc95df7bb995107799550f98821962aea21048ce96662fd1",
+   "macos-x86_64-storage-and-menu": "2b22302363340f4eea4c95182549024459e47e22f7d16dba6e73c711dbe5bc59",
+   "macos-migration-installation": "da0a4e3d135c13cc1a6d42b178c46784ee33265aa0ea3096d4e1ce9d4b85f5b4",
+   "windows-arm64-migration-installation": "7f4b63393b61b8382a66e2ce5171f1ff5708c3d0086318e39f9a8f726c1087de",
+   "windows-arm64-source-frames-1": "7406ae0a755b20bcbafa63850cfa194da3dc47b3beffa3f8d5535004adbfba4a",
+   "windows-arm64-tray-menu": "e49ffd35be2397c3ce76b6c651a92aa229e9cd4969d6dd4f167e33f2b1fbe93d",
+   "windows-x64-migration-installation": "d5094132b5a95b349b5dbb5140eefb1fe07c3e8bb01fa76715ec51ea6b1ca189",
+   "windows-x64-source-frames-1": "69419796d918cdf31b93c7b0254c25ed08da5aac8ef05d377726301da7db0a29",
+   "windows-x64-tray-menu": "eb5f974b4fff1b4d8054cfac00f8420bba69ff7199cbc2134f7d4f09b6483c69"
+  }
+ },
+ "subsequentLocalChecks": {
+  "revisions": [
+   {
+    "revision": "ae416b7936cdc0abd633c02c8cb08a71a428bb6d",
+    "formalReview": "INCONCLUSIVE",
+    "changedVerificationInputs": []
+   },
+   {
+    "revision": "0308e146045fab80d2b369972671ecbca99dea8d",
+    "formalReview": "REJECT",
+    "changedVerificationInputs": [
+     ".github/workflows/rust-migration.yml"
+    ]
+   },
+   {
+    "revision": "119900e3b77292ae0fe3974415d21e355378a723",
+    "formalReview": "INCONCLUSIVE",
+    "changedVerificationInputs": []
+   },
+   {
+    "revision": "9f9a8106750cbf6f0465d5547bc9367094548701",
+    "formalReview": "REJECT",
+    "changedVerificationInputs": [
+     "Windows/tests/CodeRim.Core.Tests/LocalDataRebuildTests.cs"
+    ]
+   },
+   {
+    "revision": "a31f7e1ff4576f72b9f41b54166d7d92b7d5915e",
+    "formalReview": "REJECT",
+    "changedVerificationInputs": [
+     ".github/workflows/rust-migration.yml"
+    ]
+   },
+   {
+    "revision": "7e1574561b8d7f377a3689e6de21d705af2d446c",
+    "formalReview": "INCONCLUSIVE",
+    "changedVerificationInputs": []
+   }
+  ],
+  "host": "macOS on Apple Silicon with synthetic inputs. Windows builds were cross-compiled.",
+  "analyticsPairedAllocatedByteDeltas": {
+   "hidden": [
+    -799128.0,
+    -799224.0,
+    -801688.0,
+    -799224.0,
+    -799224.0,
+    -799224.0,
+    -799105.6,
+    -799224.0
+   ],
+   "visible": [
+    -1596808.0,
+    -1599272.0,
+    -1599272.0,
+    -1599272.0,
+    -1599272.0,
+    -1599272.0,
+    -1599272.0,
+    -1599272.0
+   ],
+   "import": [
+    -799624,
+    -799660,
+    -799556,
+    -796688,
+    -799668,
+    -799604,
+    -798648,
+    -798680
+   ]
+  },
+  "cutoffs": {
+   "managed": {
+    "checked": 84,
+    "invalid": 54,
+    "lostBefore": 12,
+    "refusedAfter": 54,
+    "validUnchanged": 30,
+    "tests": 121,
+    "skipped": 0
+   },
+   "linked": {
+    "checked": 84,
+    "invalid": 54,
+    "lostBefore": 12,
+    "refusedAfter": 54,
+    "validUnchanged": 30,
+    "tests": 121,
+    "skipped": 0
+   }
+  },
+  "rollbackPhases": [
+   173,
+   173,
+   213,
+   213,
+   213,
+   222,
+   222,
+   173
+  ],
+  "phone": {
+   "cases": {
+    "quotaStates": 9,
+    "localInputs": 11,
+    "windows": [
+     0,
+     1,
+     2
+    ],
+    "connection": [
+     "connected",
+     "offline",
+     "deadline"
+    ],
+    "total": 891
+   },
+   "emptyBefore": 40,
+   "emptyAfter": 0,
+   "unchangedNonempty": 851,
+   "labels": {
+    "Usage needs a refresh": 32,
+    "Check permissions": 1,
+    "Limits turned off": 1,
+    "Checking usage": 1,
+    "Sign in required": 1,
+    "No quota data": 2,
+    "Usage unavailable": 1,
+    "Quota unsupported": 1
+   }
+  },
+  "clear": {
+   "managed": {
+    "checks": 8,
+    "clearCommitted": 6,
+    "rejectedBeforeCommit": 2,
+    "postCommitFailureCorrected": 4,
+    "otherProviderKept": 8,
+    "wpfWarnings": 0
+   },
+   "linked": {
+    "checks": 8,
+    "clearCommitted": 6,
+    "rejectedBeforeCommit": 2,
+    "postCommitFailureCorrected": 4,
+    "otherProviderKept": 8,
+    "wpfWarnings": 0
+   }
+  }
+ }
+}

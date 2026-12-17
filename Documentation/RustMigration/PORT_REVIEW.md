@@ -857,3 +857,31 @@ Cached refreshes check SQLite readability and preserve stale or unavailable disp
 On Apple Silicon, equivalent aggregation calls across 287 synthetic databases changed 67 readings from partial to exact and two from partial to unavailable. Totals and timestamps matched. The comparison included 134 direct rebuilds and seven scanner-derived refreshes. Four strict scans stopped before rebuild. A separate seven-step cache experiment confirmed the transition at the repair timestamp.
 
 Managed and Rust-linked Core configurations each passed 78 tests and skipped one requiring Windows file identity. Both WPF builds were cross-compiled only. The implementation received a development-harness `REJECT` because two new tests changed [a frozen test file](../../Windows/tests/CodeRim.Core.Tests/UsagePeriodContractTests.cs). Direct checks and independent review remain separate evidence. Native Windows checks still need to cover file identity, dashboard refresh and recovery.
+
+## History recovery, mobile usage and desktop measurements · 2026-12-17
+
+[Parity 252](https://github.com/dlfkdLR/CodeRim/actions/runs/49939440580) compared `5592c4be` against v2.1.41. The [job results, artifact hashes, paired measurements and later local checks](verification/2026-12-17/desktop-history-and-mobile.json) separate that hosted build from the changes through `7e157456`. Ordinary CI and Windows passed. Parity had 22 passes, six failures, two cancellations and four skipped jobs.
+
+### When can Windows reuse a reading?
+
+`119900e3` supersedes the cache limitation described above. Reuse requires the same transcript version and a known, matching volume and file index. The refresh reads history again if the identity is unknown. A detected replacement during assembly invalidates the result. Only initialization may create a missing file. The tests used macOS device and inode numbers as substitutes and a separate path without identity. They do not establish native Windows handle behavior or detect every in-place or WAL-only update.
+
+`9f9a8106` checks the provider's stored clear cutoff in the existing SQLite transaction, before a rebuild can delete rows. A malformed boundary can otherwise discard the entire replacement and suppress future imports. A cached refresh must pass the same check. Explicit Clear can recover an invalid boundary. Valid future boundaries and exclusions still apply. In both managed and Rust-linked tests, 12 of 54 damaged cases originally lost all events and attachments. All 54 now refuse the operation and keep the database unchanged. The 30 valid controls matched the prior build. The schema stays at version 2.
+
+`7e157456` clears the dashboard and publishes the empty companion reading after SQLite commits and before the next statistics query. A clear that fails before the database commit leaves the previous reading intact in the tested missing-file case. The isolated test moved the database away either before the write or after the commit. It also cancelled the subsequent query while the store remained active. The app and CLI readers checked both providers on disk. Shutdown, blocked snapshot writes and concurrent readers still require separate coverage.
+
+The Rust aggregation uses existing batch inputs. The Windows dispatcher owns the published reading and its lifetime. Reusing immutable event arrays reduced allocations across all 24 pairs on Apple Silicon .NET with 100,000 events. CPU and elapsed time varied. The trial preceded file identity checks and cannot establish Windows UI performance.
+
+### What the phone can display
+
+The Mac checks the snapshot date and time zone when it determines whether usage is stale. The v1 mobile report carries the resulting state and optional count. It omits the period time zone and expiry. The phone hides a retained count flagged as stale. If no quota window or warning would occupy the card, `a31f7e1f` shows an existing refresh or quota message. Across 891 synthetic combinations this filled 40 empty cards and preserved the other 851. These were row-level comparisons. The UI test checks that a stale count of 117 is absent. If a Mac sleeps through midnight, the phone may have no new report to tell it that the day has changed.
+
+### Remaining desktop checks
+
+Apple Silicon matched all 24 Settings pairs. Intel 26 matched 20 and lacked four published Information pane captures. Intel 15 differed by one pixel in each of three pairs. Both recovery alerts on Intel 26 timed out. Sampled call stacks showed a synchronous system icon request. An isolated NSAlert initializer also stalled. Apple Silicon passed both alerts. Two Apple Silicon jobs never acquired a runner.
+
+Windows x64 matched 26 desktop pairs and both builds registered all five tray icons. ARM64 matched 26 compositor pairs but exposed no readable desktop pairs or successful tray registrations for either build. The ARM64 activity catalogue comparison also failed when the published build missed a full sample.
+
+On each Mac architecture the idle measurement used three 90-second observations per build after warm-up. Idle CPU and footprint fell on both hosts. The energy counters returned zero. Across six fresh profiles the median paired time to first visible notch changed by +21.82 ms on Apple Silicon and −36.90 ms on Intel. The launch order alternated across six pairs, starting with the candidate. The first Apple Silicon pair was +573.29 ms and remains in the result. Startup consistency and battery impact remain open.
+
+The development harness rejected edits to frozen regression and workflow inputs. Unsupported native checks were inconclusive. Direct verification and independent reviews remain separate from those verdicts.
