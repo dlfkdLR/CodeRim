@@ -79,6 +79,7 @@ type Result<T> = std::result::Result<T, Error>;
 
 #[link(name = "sqlite3")]
 unsafe extern "C" {
+    fn sqlite3_get_autocommit(db: *mut c_void) -> c_int;
     fn sqlite3_prepare_v2(
         db: *mut c_void,
         sql: *const c_char,
@@ -101,6 +102,7 @@ unsafe extern "C" {
 // to step (e.g. preparing the event UPSERT in a checkpoint-only commit).
 pub struct CommitCache {
     db: Connection,
+    rebuilding: bool,
     idle: RefCell<Vec<(*const c_char, *mut c_void)>>,
     schema: Cell<Option<i64>>,
     cacheable: Cell<bool>,
@@ -109,6 +111,7 @@ impl CommitCache {
     fn new(db: *mut c_void) -> Self {
         Self {
             db: Connection(db),
+            rebuilding: false,
             idle: RefCell::new(Vec::new()),
             schema: Cell::new(None),
             cacheable: Cell::new(false),
@@ -659,6 +662,40 @@ pub unsafe extern "C" fn cr_read_import_policy(
     }
 }
 
+/// Stage the reset and subsequent batches in the caller's single write transaction.
+/// Normal caches always start their own transaction, even if a caller has an open one.
+///
+/// # Safety
+/// The dedicated writer owns a live connection and a fresh, writable cache slot.
+/// Roll back on any failure and dispose of the cache before closing the writer.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cr_stage_usage_rebuild(
+    db: *mut c_void,
+    slot: *mut *mut CommitCache,
+    context: *mut c_void,
+    report: Option<unsafe extern "C" fn(*mut c_void, *const c_char)>,
+) -> i32 {
+    let (Some(slot), Some(report)) = (unsafe { slot.as_mut() }, report) else {
+        return 7;
+    };
+    if db.is_null() || !slot.is_null() || unsafe { sqlite3_get_autocommit(db) } != 0 {
+        return 7;
+    }
+    let mut cache = CommitCache::new(db);
+    if let Err(Failure::Statement(message) | Failure::Step(message) | Failure::Migration(message)) =
+        cache
+            .db
+            .advance_epoch()
+            .and_then(|()| cache.db.clear_derived_rows())
+    {
+        unsafe { report(context, message.as_ptr()) };
+        return 1;
+    }
+    cache.rebuilding = true;
+    *slot = Box::into_raw(Box::new(cache));
+    0
+}
+
 /// # Safety
 /// Database and request must be live for this entire synchronous operation. Arrays
 /// must contain the specified number of initialized values and input bytes. The
@@ -702,10 +739,21 @@ pub unsafe extern "C" fn cr_commit_usage_source(
     if cache.db.0 != db {
         return 7;
     }
-    match cache.db.immediate(|| {
+    let apply = || {
         cache.refresh();
         request.apply(cache, arena, evidence, excluded, context, writer)
-    }) {
+    };
+    let result = if cache.rebuilding {
+        // SQLite can roll back the entire transaction on an I/O or disk-full error.
+        // Never publish the next batch independently after such an abort.
+        if unsafe { sqlite3_get_autocommit(db) } != 0 {
+            return 7;
+        }
+        apply()
+    } else {
+        cache.db.immediate(apply)
+    };
+    match result {
         Ok(()) => 0,
         Err(Error::Sql(Failure::Statement(message) | Failure::Migration(message))) => {
             unsafe { report(context, message.as_ptr()) };

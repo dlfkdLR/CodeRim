@@ -78,17 +78,21 @@ unsafe fn directory(root: Ref, keys: Ref, skip_packages: bool) -> Ref {
     unsafe { CFURLEnumeratorCreateForDirectoryURL(ptr::null(), root, flags, keys) }
 }
 
-unsafe fn next_url(enumerator: Ref) -> Option<Ref> {
+unsafe fn next_url(enumerator: Ref, strict: bool) -> Result<Option<Ref>, ()> {
     loop {
         let mut url = ptr::null();
         let mut failure = ptr::null();
         match unsafe { CFURLEnumeratorGetNextURL(enumerator, &mut url, &mut failure) } {
-            1 => return Some(url),
+            1 => return Ok(Some(url)),
+            2 => return Ok(None),
             3 => {
-                // FileManager's nil error handler skips entries it cannot enumerate.
+                // Only rebuilds require a complete walk. Release the retained CFError.
                 drop(Owned::new(failure));
+                if strict {
+                    return Err(());
+                }
             }
-            _ => return None,
+            _ => return Err(()),
         }
     }
 }
@@ -115,6 +119,32 @@ pub unsafe extern "C" fn cr_next_source_url(
     url: *mut Ref,
     error: *mut Ref,
 ) -> i8 {
+    unsafe { next_source_url(enumerator, keys, extension, cancelled, url, error, false) }
+}
+
+/// # Safety
+/// Same as `cr_next_source_url`. Returns -3 if the directory walk is incomplete.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cr_next_rebuild_source_url(
+    enumerator: Ref,
+    keys: Ref,
+    extension: Ref,
+    cancelled: Option<extern "C" fn() -> u8>,
+    url: *mut Ref,
+    error: *mut Ref,
+) -> i8 {
+    unsafe { next_source_url(enumerator, keys, extension, cancelled, url, error, true) }
+}
+
+unsafe fn next_source_url(
+    enumerator: Ref,
+    keys: Ref,
+    extension: Ref,
+    cancelled: Option<extern "C" fn() -> u8>,
+    url: *mut Ref,
+    error: *mut Ref,
+    strict: bool,
+) -> i8 {
     let (Some(out), Some(error), Some(cancelled)) = (
         unsafe { url.as_mut() },
         unsafe { error.as_mut() },
@@ -128,7 +158,12 @@ pub unsafe extern "C" fn cr_next_source_url(
         return 0;
     }
     let match_missing = unsafe { CFStringGetLength(extension) == 0 };
-    while let Some(url) = unsafe { next_url(enumerator) } {
+    loop {
+        let url = match unsafe { next_url(enumerator, strict) } {
+            Ok(Some(url)) => url,
+            Ok(None) => return 0,
+            Err(()) => return -3,
+        };
         if cancelled() != 0 {
             return -1;
         }
@@ -151,7 +186,6 @@ pub unsafe extern "C" fn cr_next_source_url(
             return 1;
         }
     }
-    0
 }
 
 type VisitLog = extern "C" fn(*mut c_void, Ref, u64, f64);
@@ -178,7 +212,7 @@ pub unsafe extern "C" fn cr_visit_activity_logs(
         return;
     };
     let match_missing = unsafe { CFStringGetLength(extension) == 0 };
-    while let Some(url) = unsafe { next_url(enumerator.get()) } {
+    while let Ok(Some(url)) = unsafe { next_url(enumerator.get(), false) } {
         if !unsafe { matches_extension(url, extension, match_missing) } {
             continue;
         }

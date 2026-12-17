@@ -24,6 +24,12 @@ typedef struct {
 typedef struct cr_commit_cache cr_commit_cache;
 /* Use a separate initially NULL slot per connection and dispose it before close. */
 void cr_dispose_source_commit_cache(cr_commit_cache **cache);
+/* Only on a private writer after BEGIN IMMEDIATE, with an empty cache slot.
+   The reset and subsequent source writes remain uncommitted. Roll back on any
+   failure. Dispose of the cache on completion, before closing that writer.
+   Status: 0 staged, 1 SQL error, 7 invalid call. Error text is borrowed. */
+int32_t cr_stage_usage_rebuild(void *db, cr_commit_cache **cache, void *context,
+    void (*report)(void *, const char *));
 /* Read the import cutoff and epoch in a deferred transaction on the caller's connection.
    The cutoff callback borrows the original SQLite UTF-8 bytes. Return 0 on
    success, 1 on prepare failure, 2 on step failure, or 7 for an invalid call. */

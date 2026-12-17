@@ -180,6 +180,7 @@ actor SQLiteDatabase {
         let externalChanges: Int64
     }
 #if !CODERIM_RUST_ACCOUNTING
+    private var rebuilding = false
     private struct UsageCache {
         let revision: ReadRevision
         let today: Date
@@ -424,7 +425,7 @@ actor SQLiteDatabase {
                 try writeEvents(events, to: statement, generation: checkpoint.generation, mergesMessageUsage: mergesMessageUsage)
             }
         #else
-        try execute("BEGIN IMMEDIATE")
+        if !rebuilding { try execute("BEGIN IMMEDIATE") }
         do {
             if let expectedEpoch, try dataEpochWithinTransaction() != expectedEpoch {
                 throw SQLiteDatabaseError.staleScan
@@ -679,9 +680,9 @@ actor SQLiteDatabase {
                 }
             }
 
-            try execute("COMMIT")
+            if !rebuilding { try execute("COMMIT") }
         } catch {
-            try? execute("ROLLBACK")
+            if !rebuilding { try? execute("ROLLBACK") }
             throw error
         }
         #endif
@@ -1443,6 +1444,61 @@ actor SQLiteDatabase {
         try dataEpochWithinTransaction()
     }
 
+    /// Keep the application connection available for readers while the private writer
+    /// holds the reset, epoch and all imported batches in one WAL transaction.
+    func replaceStatistics<T: Sendable>(
+        importing: @Sendable (SQLiteDatabase, ImportPolicy) async throws -> T
+    ) async throws -> T {
+        let writer = try SQLiteDatabase(url: databaseURL, maximumDatabaseBytes: databaseByteLimit)
+        return try await writer.replayStatistics(importing: importing)
+    }
+
+    private func replayStatistics<T: Sendable>(
+        importing: @Sendable (SQLiteDatabase, ImportPolicy) async throws -> T
+    ) async throws -> T {
+        try Task.checkCancellation()
+        try execute("BEGIN IMMEDIATE")
+        do {
+            let hadHistory = try hasRecordedUsage()
+            #if CODERIM_RUST_ACCOUNTING
+            guard let connection else { throw SQLiteDatabaseError.statement("database is closed") }
+            var message = "Unable to stage usage rebuild"
+            let status = withUnsafeMutablePointer(to: &message) { context in
+                cr_stage_usage_rebuild(UnsafeMutableRawPointer(connection.rawValue), &commitCache.handle, context,
+                    { raw, text in
+                        guard let raw, let text else { return }
+                        raw.assumingMemoryBound(to: String.self).pointee = String(cString: text)
+                    })
+            }
+            guard status == 0 else { throw SQLiteDatabaseError.statement(message) }
+            #else
+            rebuilding = true
+            defer { rebuilding = false }
+            try resetHistory(cutoff: nil, preservesMessageExclusions: false)
+            #endif
+            let policy = try ImportPolicy(cutoff: importCutoffWithinTransaction(), dataEpoch: dataEpochWithinTransaction())
+            let result = try await importing(self, policy)
+            // Inaccessible or unusable logs must never turn Rebuild into Clear.
+            if hadHistory, try !hasRecordedUsage() {
+                throw SQLiteDatabaseError.step("No usage could be rebuilt from local sources")
+            }
+            try Self.protectDatabaseFiles(at: databaseURL)
+            try Task.checkCancellation()
+            try execute("COMMIT")
+            return result
+        } catch {
+            try? execute("ROLLBACK")
+            throw error
+        }
+    }
+
+    private func hasRecordedUsage() throws -> Bool {
+        let statement = try prepare("SELECT EXISTS(SELECT 1 FROM usage_events)")
+        defer { sqlite3_finalize(statement) }
+        guard sqlite3_step(statement) == SQLITE_ROW else { throw SQLiteDatabaseError.step(errorMessage) }
+        return sqlite3_column_int(statement, 0) != 0
+    }
+
     func rebuildStatistics() throws {
         try resetHistory(cutoff: nil, preservesMessageExclusions: false)
         try Self.protectDatabaseFiles(at: databaseURL)
@@ -1497,7 +1553,7 @@ actor SQLiteDatabase {
         default: throw SQLiteDatabaseError.statement(message)
         }
         #else
-        try execute("BEGIN IMMEDIATE")
+        if !rebuilding { try execute("BEGIN IMMEDIATE") }
         do {
             try incrementDataEpoch()
             if let cutoff, preservesMessageExclusions {
@@ -1536,9 +1592,9 @@ actor SQLiteDatabase {
                     throw SQLiteDatabaseError.step(errorMessage)
                 }
             }
-            try execute("COMMIT")
+            if !rebuilding { try execute("COMMIT") }
         } catch {
-            try? execute("ROLLBACK")
+            if !rebuilding { try? execute("ROLLBACK") }
             throw error
         }
         #endif

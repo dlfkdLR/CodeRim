@@ -313,7 +313,6 @@ final class UsageStore: ObservableObject {
             hasLoadedSnapshot = true
             dataStatistics = result.statistics
             sourceCount = result.sourceCount
-            refreshRequests.takePending()
             lastSourceRefreshAt = Date()
             isImportingHistory = result.hasMoreWork
             await refreshRequestedAnalytics(using: collector)
@@ -323,7 +322,9 @@ final class UsageStore: ObservableObject {
             statusMessage = result.hasMoreWork ? "Importing local history…" : completion
             dataOperationMessage = statusMessage
             dataOperationFailed = !rebuilding && result.maintenanceWarning != nil
-            if result.hasMoreWork { scheduleContinuationRefresh() }
+            // A watched source can change while a different source is being rebuilt.
+            // Drain requests after the final suspension and coalesce them with any continuation.
+            if refreshRequests.takePending() || result.hasMoreWork { scheduleContinuationRefresh() }
         } catch {
             await DiagnosticsLogger.shared.record(rebuilding ? .rebuildFailed : .clearFailed)
             snapshot.quality = snapshot.updatedAt == nil ? .error : .stale

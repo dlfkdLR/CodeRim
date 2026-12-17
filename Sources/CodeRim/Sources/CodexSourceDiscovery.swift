@@ -13,9 +13,12 @@ struct CodexSessionSource: Equatable, Sendable {
 
 enum CodexSourceDiscoveryError: Error, LocalizedError {
     case sourceLimitExceeded(Int)
+    case incompleteScan
 
     var errorDescription: String? {
         switch self {
+        case .incompleteScan:
+            "Some Codex session files could not be scanned"
         case let .sourceLimitExceeded(limit):
             "More than \(limit.formatted()) Codex session files were found"
         }
@@ -40,7 +43,8 @@ struct CodexSourceDiscovery: Sendable {
 
     func discover(
         in roots: [URL],
-        maximumSourceCount: Int = Self.maximumSourceCount
+        maximumSourceCount: Int = Self.maximumSourceCount,
+        forRebuild: Bool = false
     ) throws -> [CodexSessionSource] {
         guard maximumSourceCount > 0 else {
             throw CodexSourceDiscoveryError.sourceLimitExceeded(maximumSourceCount)
@@ -51,26 +55,50 @@ struct CodexSourceDiscovery: Sendable {
         for root in roots {
             let rootPath = root.standardizedFileURL.path
             let rootPrefix = rootPath + "/"
-            guard FileManager.default.fileExists(atPath: rootPath) else { continue }
+            if forRebuild {
+                // An optional root can be absent. Once present, its entire scan must succeed.
+                var info = stat()
+                guard stat(rootPath, &info) == 0 else {
+                    // A missing link target also yields ENOENT. Skip only a missing root entry.
+                    if errno == ENOENT, lstat(rootPath, &info) != 0, errno == ENOENT { continue }
+                    throw CodexSourceDiscoveryError.incompleteScan
+                }
+                guard info.st_mode & S_IFMT == S_IFDIR else { throw CodexSourceDiscoveryError.incompleteScan }
+            } else if !FileManager.default.fileExists(atPath: rootPath) {
+                continue
+            }
             #if CODERIM_RUST_ACCOUNTING
             let resourceKeys = keys.map(\.rawValue) as CFArray
-            guard let enumerator = cr_create_source_directory(root as CFURL, resourceKeys) else { continue }
+            guard let enumerator = cr_create_source_directory(root as CFURL, resourceKeys) else {
+                if forRebuild { throw CodexSourceDiscoveryError.incompleteScan }
+                continue
+            }
+            let advance = forRebuild ? cr_next_rebuild_source_url : cr_next_source_url
             let fileExtension = "jsonl" as CFString
             func nextCandidate() throws -> URL? {
                 var url: Unmanaged<CFURL>?
                 var error: Unmanaged<CFError>?
-                let result = cr_next_source_url(enumerator, resourceKeys, fileExtension,
-                                                { Task.isCancelled ? 1 : 0 }, &url, &error)
+                let result = advance(enumerator, resourceKeys, fileExtension,
+                                     { Task.isCancelled ? 1 : 0 }, &url, &error)
                 if result == -1 { throw CancellationError() }
                 if let error { throw error.takeRetainedValue() as Error }
+                if forRebuild && result < 0 { throw CodexSourceDiscoveryError.incompleteScan }
                 return url?.takeUnretainedValue() as URL?
             }
             #else
+            var interrupted = false
             guard let enumerator = FileManager.default.enumerator(
                 at: root,
                 includingPropertiesForKeys: keys,
-                options: [.skipsHiddenFiles, .skipsPackageDescendants]
-            ) else { continue }
+                options: [.skipsHiddenFiles, .skipsPackageDescendants],
+                errorHandler: forRebuild ? { _, _ in
+                    interrupted = true
+                    return false
+                } : nil
+            ) else {
+                if forRebuild { throw CodexSourceDiscoveryError.incompleteScan }
+                continue
+            }
 
             func nextCandidate() throws -> URL? {
                 while let candidate = enumerator.nextObject() as? URL {
@@ -82,6 +110,7 @@ struct CodexSourceDiscovery: Sendable {
                     }
                     if values.isRegularFile == true, candidate.pathExtension == "jsonl" { return candidate }
                 }
+                if interrupted { throw CodexSourceDiscoveryError.incompleteScan }
                 return nil
             }
             #endif
@@ -92,7 +121,11 @@ struct CodexSourceDiscovery: Sendable {
                 guard path == rootPath || path.hasPrefix(rootPrefix) else {
                     continue
                 }
-                guard let stat = fileStat(at: path), stat.isRegular else { continue }
+                guard let stat = fileStat(at: path) else {
+                    if forRebuild { throw CodexSourceDiscoveryError.incompleteScan }
+                    continue
+                }
+                guard stat.isRegular else { continue }
                 guard discovered.count < maximumSourceCount else {
                     throw CodexSourceDiscoveryError.sourceLimitExceeded(maximumSourceCount)
                 }

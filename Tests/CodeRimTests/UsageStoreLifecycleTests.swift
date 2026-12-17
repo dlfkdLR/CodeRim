@@ -75,6 +75,120 @@ final class UsageStoreLifecycleTests: XCTestCase {
         }
     }
 
+    func testRebuildPreservesHistoryWhenSourcesAreMissingEmptyOrUnusable() async throws {
+        let fixture = try Fixture()
+        defer { fixture.remove() }
+        try fixture.write(output: 10)
+        await fixture.store.refresh()
+        let url = fixture.root.appendingPathComponent("Claude.sqlite")
+        let original = try SQLiteDatabase(url: url)
+        let epoch = try await original.dataEpoch()
+        for bytes in [nil, Data(), Data("{bad}\n".utf8)] as [Data?] {
+            if let bytes { try bytes.write(to: fixture.source) }
+            else { try FileManager.default.removeItem(at: fixture.source) }
+            await fixture.store.rebuildStatistics()
+            XCTAssertTrue(fixture.store.dataOperationFailed)
+            XCTAssertEqual(fixture.store.dataOperationMessage, "Unable to rebuild statistics")
+            XCTAssertEqual(fixture.store.snapshot.quality, .stale)
+            let reopened = try SQLiteDatabase(url: url)
+            let after = try await reopened.dataEpoch()
+            let snapshot = try await reopened.usageSnapshot(now: Date(), calendar: .current, weekStart: .monday)
+            XCTAssertEqual(after, epoch)
+            XCTAssertEqual(snapshot.allTime.totalTokens, 110)
+        }
+        try fixture.write(output: 30)
+        await fixture.store.rebuildStatistics()
+        XCTAssertFalse(fixture.store.dataOperationFailed)
+        XCTAssertEqual(fixture.store.snapshot.allTime.totalTokens, 130)
+        let next = try await original.dataEpoch()
+        XCTAssertEqual(next, epoch + 1)
+    }
+
+    func testRebuildCancellationAfterFirstSourceRollsBackAllBatches() async throws {
+        let fixture = try Fixture()
+        defer { fixture.remove() }
+        try fixture.write(output: 10)
+        await fixture.store.refresh()
+        let url = fixture.root.appendingPathComponent("Claude.sqlite")
+        let original = try SQLiteDatabase(url: url)
+        let epoch = try await original.dataEpoch()
+        try fixture.write(output: 30)
+        let second = fixture.sources.appendingPathComponent("z.jsonl")
+        try Data("{}".utf8).write(to: second)
+        do {
+            _ = try await CodexUsageCollector.$afterSourceReadForTesting.withValue({ url, _ in
+                if url == second { throw CancellationError() }
+            }) {
+                try await fixture.collector.rebuild(weekStart: .monday)
+            }
+            XCTFail("Expected the second source to abort the rebuild")
+        } catch is CancellationError {}
+        let reopened = try SQLiteDatabase(url: url)
+        let after = try await reopened.dataEpoch()
+        let snapshot = try await reopened.usageSnapshot(now: Date(), calendar: .current, weekStart: .monday)
+        XCTAssertEqual(after, epoch)
+        XCTAssertEqual(snapshot.allTime.totalTokens, 110)
+        await fixture.store.rebuildStatistics()
+        XCTAssertEqual(fixture.store.snapshot.allTime.totalTokens, 130)
+    }
+
+    func testRebuildCommitsLastLineAcrossOverlappingReads() async throws {
+        let fixture = try Fixture()
+        defer { fixture.remove() }
+        try fixture.write(output: 10)
+        let first = try String(contentsOf: fixture.source, encoding: .utf8)
+        let last = first.replacingOccurrences(of: "test-message", with: "last-message")
+        let budget = 1_048_577
+        func padding(_ size: Int) -> String {
+            let suffix = "{}\n"
+            return String(repeating: " ", count: size - suffix.utf8.count) + suffix
+        }
+        let input = first + padding(budget - 1024 - first.utf8.count) + padding(budget) + last
+        try Data(input.utf8).write(to: fixture.source)
+        let database = try SQLiteDatabase(url: fixture.root.appendingPathComponent("Claude.sqlite"))
+        let collector = CodexUsageCollector(database: database, roots: [fixture.sources], provider: .claude,
+                                            maximumBytesPerRefresh: Int64(budget * 2))
+        let rebuilt = try await collector.rebuild(weekStart: .monday)
+        XCTAssertFalse(rebuilt.hasMoreWork)
+        XCTAssertEqual(rebuilt.snapshot.allTime.totalTokens, 220)
+        let replay = try await collector.refresh(weekStart: .monday)
+        XCTAssertEqual(replay.snapshot.allTime.totalTokens, 220)
+    }
+
+    func testRefreshQueuedDuringRebuildObservesLaterChangeToFirstSource() async throws {
+        let fixture = try Fixture()
+        defer { fixture.remove() }
+        try fixture.write(output: 10)
+        let second = fixture.sources.appendingPathComponent("z.jsonl")
+        try Data("{}\n".utf8).write(to: second)
+        let entered = OSAllocatedUnfairLock(initialState: false)
+        let resume = DispatchSemaphore(value: 0)
+        let store = fixture.store
+        let maintenance = Task {
+            await CodexUsageCollector.$afterSourceReadForTesting.withValue({ url, _ in
+                if url == second, entered.withLock({ value in defer { value = true }; return !value }) {
+                    guard resume.wait(timeout: .now() + 5) == .success else { throw CancellationError() }
+                }
+            }) { await store.rebuildStatistics() }
+        }
+        defer { resume.signal() }
+        let deadline = ContinuousClock.now + .seconds(5)
+        while !entered.withLock({ $0 }) {
+            guard ContinuousClock.now < deadline else { return XCTFail("Second source was never read") }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        try fixture.write(output: 45)
+        await store.refresh()
+        resume.signal()
+        await maintenance.value
+        XCTAssertFalse(store.dataOperationFailed)
+        let refreshed = ContinuousClock.now + .seconds(5)
+        while store.snapshot.allTime.totalTokens != 145 {
+            guard ContinuousClock.now < refreshed else { return XCTFail("Dropped the queued refresh") }
+            try await Task.sleep(for: .milliseconds(15))
+        }
+    }
+
     func testFailedMaintenanceKeepsCachedUsageAndReleasesMaintenanceState() async throws {
         for rebuilding in [false, true] {
             let fixture = try Fixture()

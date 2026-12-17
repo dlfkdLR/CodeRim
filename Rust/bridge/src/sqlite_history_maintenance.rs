@@ -50,6 +50,22 @@ fn bound_update(
     }
 }
 
+impl Connection {
+    pub(super) fn advance_epoch(&self) -> Result<(), Failure> {
+        self.execute(c"INSERT INTO app_metadata(key, value) VALUES('data_epoch', '1')\nON CONFLICT(key) DO UPDATE SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT)")
+    }
+
+    pub(super) fn clear_derived_rows(&self) -> Result<(), Failure> {
+        for sql in [
+            c"DELETE FROM usage_events", c"DELETE FROM parsing_state", c"DELETE FROM session_counters",
+            c"DELETE FROM session_metadata", c"DELETE FROM analytics_backfill_sources",
+            c"DELETE FROM app_metadata WHERE key IN ('legacy_partial_quality', 'legacy_partial_quality_through') OR key GLOB 'partial_source_quality:*'",
+            c"DELETE FROM partial_evidence",
+        ] { self.execute(sql)?; }
+        Ok(())
+    }
+}
+
 /// # Safety
 /// The actor lends a live exclusively used SQLite connection. When clearing, cutoff_text
 /// points to Foundation's NUL-terminated spelling. The synchronous callback retains no pointers.
@@ -68,7 +84,7 @@ pub unsafe extern "C" fn cr_reset_usage_history(
     }
     let db = Connection(database);
     let result = db.immediate(|| {
-        db.execute(c"INSERT INTO app_metadata(key, value) VALUES('data_epoch', '1')\nON CONFLICT(key) DO UPDATE SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT)")?;
+        db.advance_epoch()?;
         if mode == 2 {
             db.execute(CREATE_MESSAGE_EXCLUSIONS)?;
             bound_update(&db,c"INSERT OR IGNORE INTO claude_message_exclusions(event_key)\nSELECT event_key FROM usage_events WHERE occurred_at <= ?1",|stmt| {
@@ -76,12 +92,7 @@ pub unsafe extern "C" fn cr_reset_usage_history(
                 unsafe { sqlite3_bind_double(stmt,1,cutoff) }; 0
             })?;
         }
-        for sql in [
-            c"DELETE FROM usage_events", c"DELETE FROM parsing_state", c"DELETE FROM session_counters",
-            c"DELETE FROM session_metadata", c"DELETE FROM analytics_backfill_sources",
-            c"DELETE FROM app_metadata WHERE key IN ('legacy_partial_quality', 'legacy_partial_quality_through') OR key GLOB 'partial_source_quality:*'",
-            c"DELETE FROM partial_evidence",
-        ] { db.execute(sql)?; }
+        db.clear_derived_rows()?;
         if mode != 0 {
             // Never reopen cleared history when the clock moves backwards. Keep the
             // host's original spelling and replace non-calendar values as before.

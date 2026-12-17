@@ -12,6 +12,10 @@
 CFURLEnumeratorRef cr_create_source_directory(CFURLRef root, CFArrayRef keys) CF_RETURNS_RETAINED;
 int8_t cr_next_source_url(CFURLEnumeratorRef enumerator, CFArrayRef keys, CFStringRef extension,
                           uint8_t (*cancelled)(void), CFURLRef *url, CFErrorRef *error);
+/* Same ownership and statuses as cr_next_source_url. Stop on the first directory
+   enumeration error and return -3 instead of skipping the inaccessible subtree. */
+int8_t cr_next_rebuild_source_url(CFURLEnumeratorRef enumerator, CFArrayRef keys, CFStringRef extension,
+                                  uint8_t (*cancelled)(void), CFURLRef *url, CFErrorRef *error);
 /* Activity charts include package descendants, skip hidden entries, and apply inclusive
    date/size limits to every matching extension. Dates are CF absolute time. */
 void cr_visit_activity_logs(CFURLRef root, CFArrayRef keys, CFStringRef extension,

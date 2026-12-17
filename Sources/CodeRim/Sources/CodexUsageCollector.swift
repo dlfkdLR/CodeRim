@@ -217,9 +217,59 @@ actor CodexUsageCollector {
     }
 
     func rebuild(now: Date = Date(), calendar: Calendar = .current, weekStart: WeekStart) async throws -> CollectorRefreshResult {
-        try await database.rebuildStatistics()
+        let sources = try discovery.discover(in: roots, forRebuild: true)
+        let replay = try await database.replaceStatistics { [roots, provider, maximumBytesPerRefresh, maximumRefreshDuration] writer, policy in
+            let importer = CodexUsageCollector(database: writer, roots: roots, provider: provider,
+                maximumBytesPerRefresh: maximumBytesPerRefresh, maximumRefreshDuration: maximumRefreshDuration)
+            return try await importer.replay(sources, policy: policy)
+        }
+        sourceReader.reset()
+        nextSourcePath = nil
         analyticsRevision &+= 1
-        return try await refresh(now: now, calendar: calendar, weekStart: weekStart)
+        let snapshot = try await database.usageSnapshot(now: now, calendar: calendar, weekStart: weekStart)
+        return CollectorRefreshResult(snapshot: snapshot, sourceCount: sources.count,
+            processedBytes: replay.processed, fingerprintBytesRead: replay.fingerprint,
+            statistics: try await database.dataStatistics(), hasMoreWork: replay.growing,
+            maintenanceWarning: nil, analyticsRevision: analyticsRevision)
+    }
+
+    /// Only the private writer may replay. A source error aborts the rebuild.
+    /// Keep each read bounded and leave newly appended bytes for normal refresh.
+    private func replay(_ sources: [CodexSessionSource], policy: ImportPolicy) async throws
+        -> (processed: Int64, fingerprint: Int64, growing: Bool) {
+        var processed: Int64 = 0, fingerprint: Int64 = 0
+        var growing = false
+        for source in sources {
+            let key = Self.checkpointKey(source)
+            var previousOffset: Int64 = 0
+            while true {
+                try Task.checkCancellation()
+                let result = try await process(source, checkpointKey: key, importCutoff: policy.cutoff,
+                    expectedEpoch: policy.dataEpoch, maximumBytes: maximumBytesPerRefresh,
+                    deadline: ContinuousClock.now.advanced(by: maximumRefreshDuration))
+                processed += result.processedBytes
+                fingerprint += result.fingerprintBytesRead
+                guard result.hasMore else {
+                    guard result.processedBytes >= source.size - previousOffset else {
+                        throw SourceReadError.sourceChangedDuringRead
+                    }
+                    break
+                }
+                // A line split across two reads is counted twice in processedBytes.
+                // Only the persisted checkpoint proves how much was imported.
+                let offset = try await database.checkpoint(for: key)?.committedOffset ?? 0
+                if offset > source.size || (offset == source.size && previousOffset == offset) {
+                    growing = true
+                    break
+                }
+                guard offset > previousOffset || (result.processedBytes == 0 && result.fingerprintBytesRead > 0) else {
+                    throw SourceReadError.sourceChangedDuringRead
+                }
+                previousOffset = offset
+            }
+            sourceReader.reset()
+        }
+        return (processed, fingerprint, growing)
     }
 
     func clearLocalHistory(at cutoff: Date = Date(), calendar: Calendar = .current, weekStart: WeekStart) async throws -> CollectorRefreshResult {
