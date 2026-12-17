@@ -885,3 +885,25 @@ Windows x64 matched 26 desktop pairs and both builds registered all five tray ic
 On each Mac architecture the idle measurement used three 90-second observations per build after warm-up. Idle CPU and footprint fell on both hosts. The energy counters returned zero. Across six fresh profiles the median paired time to first visible notch changed by +21.82 ms on Apple Silicon and −36.90 ms on Intel. The launch order alternated across six pairs, starting with the candidate. The first Apple Silicon pair was +573.29 ms and remains in the result. Startup consistency and battery impact remain open.
 
 The development harness rejected edits to frozen regression and workflow inputs. Unsupported native checks were inconclusive. Direct verification and independent reviews remain separate from those verdicts.
+
+## Clearing Windows history and checking the phone · 2026-12-17
+
+The [test results, revisions and artifact hashes](verification/2026-12-17/phone-and-companion-recovery.json) cover three separate runs. The Windows and local phone checks used `f2073d36`. The earlier hosted phone and Mac comparisons used `a31f7e1f`.
+
+### What happens when the companion file is locked?
+
+`435ed4fa` supersedes the ordering in `7e157456`. Windows now publishes cleared local usage before committing the SQLite transaction. A blocked publication rolls back the deletion. If the commit fails after publication, the live app attempts to restore the reading. This extends the write transaction. A reader holding the old file can still see the old bytes. SQLite and the companion file cannot commit atomically. Process loss or a failed restore can leave an empty reading until the next refresh.
+
+[Windows 719](https://github.com/dlfkdLR/CodeRim/actions/runs/49954527582) passed seven jobs and skipped the signing handoff. All six native results covered the ZIP, MSI and MSIX builds on x64 and ARM64. With replacement blocked, SQLite retained the fixture event. The popup and the in-process reader used by the CLI both reported 159 tokens. This check did not launch a separate CLI process. Retrying after unlocking cleared all four companion periods. The transcript stayed intact and the quota request count stayed at zero. These checks leave interactive desktop and tray comparisons open.
+
+### Which phone states were comparable?
+
+[Parity 253](https://github.com/dlfkdLR/CodeRim/actions/runs/49945574855) finished with 23 successful jobs, ten failures and one cancellation. The phone job passed 24 contract, 48 lifecycle and seven UI tests. The stale card hid 117. Two runtime issues appeared when presenting the Settings menu. In the separate search comparison, 24 frame pairs matched, 12 differed in the insertion caret area and four were unavailable. The first Clear lookup took 3.556 seconds, including 3.331 seconds locating the search field. The first candidate visit failed the three-second assertion. The lookup did not record whether the button was hittable.
+
+Five additional UI tests used identical test bodies on fresh iPhone 17 Pro simulators running iOS 26.5. The candidate passed all five. The published source passed four. Its first low-quota capture remained compact and the test could not find the expanded status and controls. None of the 26 full-screen pairs matched exactly. Both the clock and SpringBoard were live. Differences also reached the welcome indicators and the provider navigation header. No pixels were excluded. Device behavior and visual parity remain open.
+
+### What did the Mac measurements establish?
+
+The [release-only menu control](https://github.com/dlfkdLR/CodeRim/actions/runs/49945574855/job/153954910641) failed on Apple Silicon. The first frames from two launches of the same signed probe differed at four pixels. The held frames matched. The first-frame comparison remains required for both builds.
+
+In Parity 253, median idle CPU fell from 1.347% to 0.321% on Apple Silicon and from 1.253% to 0.289% on Intel. Median footprint fell on both hosts. Energy readings were zero, so battery impact remains unknown. On Apple Silicon the first observation of the visible notch in the first fresh pair ended at 1,108.447 ms for the published build and 498.206 ms for the candidate. The published build ran first and recorded 1,201 page-ins against 76. The previous run started with the candidate and the first pair favored the published build. Both pairs remain in the record. These observations do not isolate the effect of launch order.

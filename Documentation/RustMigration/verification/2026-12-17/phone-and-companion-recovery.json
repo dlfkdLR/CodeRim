@@ -1,0 +1,255 @@
+{
+ "published": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+ "parity253": {
+  "candidate": "a31f7e1ff4576f72b9f41b54166d7d92b7d5915e",
+  "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/49945574855",
+  "jobs": {
+   "success": 23,
+   "failure": 10,
+   "cancelled": 1
+  },
+  "iphone": {
+   "archiveSHA256": {
+    "ios.zip": "sha256:fdcf35932b92c14a9533f3c1876032d5887f81d830e6b4ce4831e7ff9df3ba76",
+    "search.zip": "sha256:5bfdb63b0e5117f32aee0f752bcd6f801aac62f4648a8e800ebed9ddc69b2392"
+   },
+   "passedTests": {
+    "MobileContractTests": 24,
+    "MobileLifecycleTests": 48,
+    "MobileUITests": 7
+   },
+   "warningIssues": 2,
+   "staleCardSha256": "de343bf58b921a7c86c8f4b8bfc5495ac70bd09f9ccea6f67aad4059224b98fb",
+   "searchFramePairs": {
+    "equal": 24,
+    "different": 12,
+    "unavailable": 4
+   },
+   "initialClearLookup": {
+    "findButtonSeconds": 3.556,
+    "searchFieldSeconds": 3.330821,
+    "clearEnabledSeconds": 0.03576,
+    "hittableBoolean": "not recorded",
+    "timelyReadiness": "unverified"
+   }
+  },
+  "mac": {
+   "arm64": {
+    "digest": "sha256:c3621ab5c7062968838bc2ed389bc186a839061ae576b2ec31b7f45b7fdaa113",
+    "firstFreshPair": {
+     "pair": 1,
+     "first": "reference",
+     "reference": {
+      "lastAbsentStart": 1033.464,
+      "firstVisibleEnd": 1108.447,
+      "cpuMs": 441.848,
+      "readKiB": 1312.0,
+      "pageIns": 1201,
+      "lastAbsentPageIns": 1192
+     },
+     "candidate": {
+      "lastAbsentStart": 390.709,
+      "firstVisibleEnd": 498.206,
+      "cpuMs": 313.971,
+      "readKiB": 16.0,
+      "pageIns": 76,
+      "lastAbsentPageIns": 76
+     },
+     "deltaMs": -610.241,
+     "cpuDeltaMs": -127.877,
+     "pageInsDelta": -1125,
+     "pollDeltaRangeMs": [
+      -717.738,
+      -535.258
+     ]
+    },
+    "freshPairDeltasMs": [
+     -610.2412,
+     -17.409,
+     -5.9654,
+     13.1402,
+     -9.4896,
+     -11.886
+    ],
+    "idleMedian": {
+     "reference": {
+      "cpu_percent": 1.3469722797888588,
+      "footprint_bytes": 20744320,
+      "interrupt_wakeups": 433,
+      "energy_nj": 0
+     },
+     "candidate": {
+      "cpu_percent": 0.3214604810706773,
+      "footprint_bytes": 19122304,
+      "interrupt_wakeups": 356,
+      "energy_nj": 0
+     }
+    }
+   },
+   "x86_64": {
+    "digest": "sha256:954cf479e2652f9c99a2eaf4be902cfb93486dc5e17b9dab2041fd75476422ea",
+    "firstFreshPair": {
+     "pair": 1,
+     "first": "reference",
+     "reference": {
+      "lastAbsentStart": 1242.153,
+      "firstVisibleEnd": 1322.914,
+      "cpuMs": 572.442,
+      "readKiB": 148.0,
+      "pageIns": 199,
+      "lastAbsentPageIns": 197
+     },
+     "candidate": {
+      "lastAbsentStart": 607.145,
+      "firstVisibleEnd": 710.105,
+      "cpuMs": 488.286,
+      "readKiB": 0.0,
+      "pageIns": 196,
+      "lastAbsentPageIns": 194
+     },
+     "deltaMs": -612.809,
+     "cpuDeltaMs": -84.156,
+     "pageInsDelta": -3,
+     "pollDeltaRangeMs": [
+      -715.769,
+      -532.048
+     ]
+    },
+    "freshPairDeltasMs": [
+     -612.8094,
+     149.862,
+     45.8884,
+     -97.7356,
+     -29.852,
+     -64.9725
+    ],
+    "idleMedian": {
+     "reference": {
+      "cpu_percent": 1.2527432777889527,
+      "footprint_bytes": 13770752,
+      "interrupt_wakeups": 408,
+      "energy_nj": 0
+     },
+     "candidate": {
+      "cpu_percent": 0.28913315351220886,
+      "footprint_bytes": 12599296,
+      "interrupt_wakeups": 354,
+      "energy_nj": 0
+     }
+    }
+   }
+  },
+  "releaseMenuControl": {
+   "digest": "sha256:59c9c3594a0fd36c93388da2b68d460196a66a579080a546fb438ea89133ee7c",
+   "firstDifferent": 4,
+   "heldDifferent": 0
+  }
+ },
+ "windows719": {
+  "candidate": "f2073d36a281acb2deb3fce3ea84ddd2473020db",
+  "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/49954527582",
+  "outcomes": {
+   "success": 7,
+   "skipped": 1
+  },
+  "sourceSha256": "9d08f7f5df2b61ebf5916f13272828408a79dc165672d1ecfebeb9503718f808",
+  "checks": [
+   "Production popup follows local JSONL changes without quota refresh",
+   "SQLite failure distinguishes stale and unavailable",
+   "Future repairs do not lower current quality",
+   "Database recovery restores current tokens",
+   "Blocked companion publication rolls back Clear",
+   "Clear retry empties companion totals",
+   "Clear finishes loading without modifying transcripts"
+  ],
+  "artifacts": [
+   {
+    "arch": "x64",
+    "job": 153978907090,
+    "artifact": {
+     "digest": "sha256:96258fce0260311219853450403d08b9ede3d7b3cc01895894e04db7b0096bb0",
+     "name": "CodeRim-Windows-X64-Native",
+     "id": 17070928699,
+     "size_in_bytes": 14366177
+    },
+    "reportSha256": {
+     "installed/windows-local-token-refresh.json": "807239f68d9dc6d9cc402bfb4a0b6c99dee1ed1e7e00c10d30e562e81fad77b9",
+     "msix-x64/windows-local-token-refresh.json": "807239f68d9dc6d9cc402bfb4a0b6c99dee1ed1e7e00c10d30e562e81fad77b9",
+     "windows-local-token-refresh.json": "807239f68d9dc6d9cc402bfb4a0b6c99dee1ed1e7e00c10d30e562e81fad77b9"
+    }
+   },
+   {
+    "arch": "arm64",
+    "job": 153978907164,
+    "artifact": {
+     "digest": "sha256:b825c20329a7f91d36e84754a898672d323445599fe0524b5a2501b869a4b8a9",
+     "name": "CodeRim-Windows-ARM64-Native",
+     "id": 17071872101,
+     "size_in_bytes": 14403756
+    },
+    "reportSha256": {
+     "Artifacts/installed/windows-local-token-refresh.json": "807239f68d9dc6d9cc402bfb4a0b6c99dee1ed1e7e00c10d30e562e81fad77b9",
+     "Artifacts/msix-arm64/windows-local-token-refresh.json": "807239f68d9dc6d9cc402bfb4a0b6c99dee1ed1e7e00c10d30e562e81fad77b9",
+     "Artifacts/windows-local-token-refresh.json": "807239f68d9dc6d9cc402bfb4a0b6c99dee1ed1e7e00c10d30e562e81fad77b9"
+    }
+   }
+  ]
+ },
+ "additionalPhoneChecks": {
+  "candidate": {
+   "revision": "f2073d36a281acb2deb3fce3ea84ddd2473020db",
+   "passed": 5,
+   "failed": 0,
+   "skipped": 0,
+   "testBinary": {
+    "CodeRimMobile.app/CodeRimMobile.debug.dylib": "df9639f3257fd782db83c33275048250bb9f8c59f1b0a84902ce1beb84d7778d",
+    "CodeRimMobile.app/PlugIns/CodeRimLiveActivity.appex/CodeRimLiveActivity.debug.dylib": "a9b9a66f96da308cfbc664b99cd73a05b7babdff86c61291099f219917b6fc71"
+   },
+   "runtimeWarnings": [],
+   "testResults": {
+    "testChooseFirstProviderAndSearchLongList()": "Passed",
+    "testExpandedQuotaBoundariesOfflineAndUnknownStates()": "Passed",
+    "testHundredProvidersQuickAccessPinsAndRangeNavigation()": "Passed",
+    "testScannerRejectsLegacyPairingURLsWithoutOpeningAnEnrollment()": "Passed",
+    "testSettingsAndRealDynamicIslandPresentation()": "Passed"
+   },
+   "device": {
+    "modelName": "iPhone 17 Pro",
+    "osVersion": "26.5",
+    "osBuildNumber": "23F77"
+   }
+  },
+  "published": {
+   "revision": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+   "passed": 4,
+   "failed": 1,
+   "skipped": 0,
+   "testBinary": {
+    "CodeRimMobile.app/CodeRimMobile.debug.dylib": "723a419c1df003fac8f9598f39f10baaed9906770fb89d97fcb29657f64b10cd",
+    "CodeRimMobile.app/PlugIns/CodeRimLiveActivity.appex/CodeRimLiveActivity.debug.dylib": "0c8731238eca485e9e30bbcddb444f5b5813534e0a402b7b44c4d8f9b4174c7e"
+   },
+   "runtimeWarnings": [],
+   "testResults": {
+    "testChooseFirstProviderAndSearchLongList()": "Passed",
+    "testExpandedQuotaBoundariesOfflineAndUnknownStates()": "Failed",
+    "testHundredProvidersQuickAccessPinsAndRangeNavigation()": "Passed",
+    "testScannerRejectsLegacyPairingURLsWithoutOpeningAnEnrollment()": "Passed",
+    "testSettingsAndRealDynamicIslandPresentation()": "Passed"
+   },
+   "device": {
+    "modelName": "iPhone 17 Pro",
+    "osVersion": "26.5",
+    "osBuildNumber": "23F77"
+   }
+  },
+  "frames": {
+   "total": 26,
+   "exact": 0,
+   "different": 26,
+   "missing": 0
+  },
+  "frameReportSha256": "dd7621f4b2ea928ef437063b96f539a56b7be361e964e49a2d08c3251adc68c3",
+  "comparedAllPixels": true,
+  "evidence": "Fresh background simulators on one Apple Silicon Mac. Xcode 27.3 Debug builds using the project defaults. Identical test bodies. Candidate first. Wall clocks and SpringBoard state were live."
+ }
+}
