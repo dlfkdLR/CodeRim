@@ -180,12 +180,26 @@ internal static partial class NativeSmoke
             Require(Tokens() == "Today  159 tokens" && !ReferenceEquals(current, store.AnalyticsSources["codex"])
                 && ReferenceEquals(current.Events, store.AnalyticsSources["codex"].Events),
                 "A cached refresh failed to publish a new reading with the same frozen events.");
+            LocalUsage? LocalReading() => CompanionFile.ReadForCli().Providers.Single(p => p.Id == "codex").LocalUsage;
+            Require(LocalReading()?.Totals["today"].TotalTokens == 159, "Companion did not follow the recovered history.");
+            // Deny replacement while still allowing the CLI to open the previous snapshot.
+            using (File.Open(CompanionFile.SnapshotPath, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                await store.ClearLocalHistoryAsync("codex"); await Idle();
+                Require(store.DataOperationMessages["codex"].Contains("not cleared", StringComparison.Ordinal)
+                    && repository.Read("codex").Any(e => e.EventKey == "different-event")
+                    && Tokens() == "Today  159 tokens" && LocalReading()?.Totals["today"].TotalTokens == 159,
+                    "A blocked companion replacement did not retain local and CLI history together.");
+            }
             await store.ClearLocalHistoryAsync("codex"); await Idle();
+            Require(LocalReading() is { State: "unavailable" } cleared && cleared.Totals.Count == 4
+                && cleared.Totals.Values.All(usage => usage.TotalTokens == 0) && repository.Read("codex").Count == 0,
+                "A retry after releasing the reader left old usage in the database or CLI.");
             Require(Tokens() == "Today  Unavailable" && File.ReadAllText(source) == Row(100, 10) + Row(120, 15),
                 "Clear left a permanent loading row or changed the original transcript.");
             File.WriteAllText(Path.Combine(directory, "windows-local-token-refresh.json"), JsonSerializer.Serialize(new { completed = true, quotaRequests,
                 checks = new List<string> { "Production popup follows local JSONL changes without quota refresh", "SQLite failure distinguishes stale and unavailable",
-                    "Future repairs do not lower current quality", "Database recovery restores current tokens", "Clear finishes loading without modifying transcripts" } }, JsonOptions));
+                    "Future repairs do not lower current quality", "Database recovery restores current tokens", "Blocked companion publication rolls back Clear", "Clear retry empties companion totals", "Clear finishes loading without modifying transcripts" } }, JsonOptions));
         }
         catch (Exception error) when (error is not OutOfMemoryException) { failure = error; }
         finally

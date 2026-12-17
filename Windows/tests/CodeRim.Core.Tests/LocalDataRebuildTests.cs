@@ -11,6 +11,30 @@ public sealed class LocalDataRebuildTests : IDisposable
     public LocalDataRebuildTests() { Directory.CreateDirectory(directory); repository = new UsageRepository(Path.Combine(directory, "usage.sqlite")); }
     private static UsageEvent Event(string id, long input = 100, string provider = "codex", int minute = 0)
         => new(id, Time.AddMinutes(minute), new(input, 0, 10, 0), "gpt-6-astra", "project", "session", provider);
+    [Fact]
+    public void FailedCompanionWriteRollsBackClearAndAllowsRetry()
+    {
+        SessionDetails[] sessions = [new("session", null, [new("image", Time, 1)])];
+        repository.Merge("codex", [Event("existing")], sessions);
+        repository.Merge("claude", [Event("other", provider: "claude")]);
+        Assert.Throws<IOException>(() => repository.Clear("codex", Time.AddMinutes(5),
+            () => throw new IOException("Snapshot unavailable.")));
+
+        var reopened = new UsageRepository(Path.Combine(directory, "usage.sqlite"));
+        Assert.Equal("existing", Assert.Single(reopened.Read("codex")).EventKey);
+        Assert.Equal("image", Assert.Single(Assert.Single(reopened.ReadSessionDetails("codex")).Attachments).Id);
+        // Rebuilding would filter both new and previously seen keys if the cutoff
+        // or the exclusion rows survived the failed clear.
+        Assert.Equal(2, reopened.Rebuild("codex", [Event("existing"), Event("new", minute: 2)], sessions).Count);
+        Assert.Single(Assert.Single(reopened.ReadSessionDetails("codex")).Attachments);
+        var publications = 0;
+        reopened.Clear("codex", Time.AddMinutes(5), () => publications++);
+        Assert.Equal(1, publications);
+        Assert.Empty(reopened.Read("codex"));
+        Assert.Empty(reopened.ReadSessionDetails("codex"));
+        Assert.Equal("other", Assert.Single(reopened.Read("claude")).EventKey);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
