@@ -1,0 +1,219 @@
+"""Compare two private captures offline. Never enumerate, launch or modify a device."""
+import hashlib
+import importlib.util
+import json
+import math
+from pathlib import Path
+import re
+import shlex
+import statistics
+import struct
+import subprocess
+import tempfile
+import xml.etree.ElementTree as ET
+
+STATES = ("dashboard", "settings", "providers", "search", "device-menu",
+          "disconnect-confirmation", "disconnect-cancelled", "island-compact", "island-expanded")
+DIGEST = re.compile("[0-9a-f]{64}")
+UDID = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{8}-[0-9a-f]{16})", re.I)
+
+
+def plan(args, root):
+    return [
+        "Offline only. See IPHONE.ko.md for physical iPhone collection on a dedicated test fixture.",
+        "Use two different build captures with capture.json, screens/*.png and runs/NN.trace.",
+        "Read only xctrace export --toc from each local trace. Compare the iPhone, OS and app target.",
+        "Compare every original PNG pixel and report all manual launch, CPU and footprint samples.",
+        "No installation, launch, termination or device discovery. Independent review remains required.",
+    ]
+
+
+def require(valid):
+    if not valid:
+        raise ValueError("Missing or inconsistent capture")
+
+
+def pairs(items):
+    result = dict(items)
+    require(len(result) == len(items))
+    return result
+
+
+def capture(folder):
+    path = folder / "capture.json"
+    require(path.is_file() and not path.is_symlink() and path.stat().st_size <= 65536)
+    raw = path.read_bytes()
+    meta = json.loads(raw, object_pairs_hook=pairs)
+    require(isinstance(meta, dict) and meta.get("source") == "physical-iphone"
+            and meta.get("dedicatedFixture") is True and meta.get("bundleID") == "dev.coderim.mobile")
+    for key in ("executableSHA256", "protocolSHA256"):
+        require(DIGEST.fullmatch(meta[key]) and len(set(meta[key])) > 1)
+    steps = meta["observed"]
+    require(isinstance(steps, dict) and set(steps) == set(STATES)
+            and all(type(x) is bool for x in steps.values()))
+    return meta, hashlib.sha256(raw).hexdigest()
+
+
+def trace_digest(path):
+    # Bind relative names and file contents without retaining individual trace records.
+    require(path.is_dir() and not path.is_symlink())
+    checksum = hashlib.sha256()
+    files = 0
+    for p in sorted(path.rglob("*")):
+        require(not p.is_symlink() and (p.is_dir() or p.is_file()))
+        if p.is_file():
+            checksum.update(p.relative_to(path).as_posix().encode() + b"\0")
+            with p.open("rb") as stream:
+                checksum.update(hashlib.file_digest(stream, "sha256").digest())
+            files += 1
+    require(files)
+    return checksum.hexdigest()
+
+
+def read_target(path):
+    # Keep any identifying TOC fields in memory only.
+    trace = trace_digest(path)
+    xml = subprocess.check_output(
+        ["/usr/bin/xctrace", "export", "--input", path, "--toc"],
+        stderr=subprocess.DEVNULL, timeout=90)
+    require(len(xml) <= 16 * 1024 * 1024 and b"<!DOCTYPE" not in xml)
+    toc = ET.fromstring(xml)
+    require(toc.tag == "trace-toc")
+    run, = toc.findall("run")
+    target = run.find("info/target")
+    require(target is not None and run.find("data/table") is not None)
+    device, = target.findall("device")
+    process, = target.findall("process")
+    require(process.get("name") == "CodeRimMobile" and int(process.get("pid", "0")) > 0)
+    udid = device.get("uuid") or device.get("udid") or device.get("device-id") or ""
+    model, version = device.get("model", ""), device.get("os-version", "")
+    require(UDID.fullmatch(udid) and model.startswith("iPhone") and version
+            and device.get("platform") == "iOS" and "simulator" not in model.lower())
+    return (udid.lower(), model, version), hashlib.sha256(xml).hexdigest(), trace
+
+
+def metrics(sample):
+    start, end, fps = (sample[k] for k in ("tapFrame", "readyFrame", "fps"))
+    require(all(type(x) is int for x in (start, end, fps))
+            and 0 <= start < end <= 10_000_000 and 1 <= fps <= 1000)
+    cpu, peak = sample["cpuSeconds"], sample["peakFootprintMiB"]
+    require(all(type(x) in (int, float) and math.isfinite(x) and 0 < x < 1e6 for x in (cpu, peak)))
+    return dict(launchMs=(end - start) * 1000 / fps, cpuSeconds=cpu, peakFootprintMiB=peak)
+
+
+def traces(folders, records, device):
+    series = [data["samples"] for data in records]
+    require(all(isinstance(s, list) for s in series) and 1 <= len(series[0]) == len(series[1]) <= 99)
+    names = [f"{i + 1:02}.trace" for i in range(len(series[0]))]
+    seen = set()
+    identity = None
+    samples = []
+    for folder, group in zip(folders, series):
+        runs = folder / "runs"
+        require(not runs.is_symlink() and set(runs.glob("*.trace")) == {runs / n for n in names})
+        values = []
+        for name, data in zip(names, group):
+            sample = metrics(data)
+            target, digest, trace = read_target(runs / name)
+            require(digest not in seen and trace not in seen and (not device or target[0] == device.lower()))
+            seen.update((digest, trace))
+            identity = identity or target
+            require(identity == target)
+            values.append(dict(tocSHA256=digest, traceSHA256=trace, tapFrame=data["tapFrame"],
+                               readyFrame=data["readyFrame"], fps=data["fps"], **sample))
+        samples.append(values)
+    summary = {}
+    for key in ("launchMs", "cpuSeconds", "peakFootprintMiB"):
+        a, b = [statistics.median(row[key] for row in group) for group in samples]
+        summary[key] = dict(referenceMedian=a, candidateMedian=b, delta=b - a)
+    return dict(reference=samples[0], candidate=samples[1], manualMedians=summary)
+
+
+def png(path):
+    require(not path.is_symlink() and path.is_file() and path.stat().st_size <= 64 * 1024 * 1024)
+    with path.open("rb") as f:
+        header = f.read(29)
+        require(header[:16] == b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
+        w, h, depth, color = struct.unpack(">IIBB", header[16:26])
+        require(0 < w <= 8192 and 0 < h <= 8192 and w * h <= 16_000_000
+                and depth == 8 and color in (2, 6))
+        f.seek(0)
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def images(folders, root, out):
+    sources = [folder / "screens" for folder in folders]
+    required = {state + ".png" for state in STATES}
+    names = []
+    for base in sources:
+        require(not base.is_symlink() and base.is_dir())
+        files = {p.name for p in base.iterdir() if p.name != ".DS_Store"}
+        require(required <= files and len(files) <= 150
+                and all(re.fullmatch(r"[a-z0-9-]{1,64}\.png", name) for name in files))
+        names.append(files)
+    require(names[0] == names[1])
+    tools = root / "Scripts/rust_migration/ui_comparison"
+    spec = importlib.util.spec_from_file_location("coderim_pixels", tools / "pixels.py")
+    pixels = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pixels)
+    result = []
+    with tempfile.TemporaryDirectory(dir=out) as scratch:
+        decoder = Path(scratch) / "decode"
+        flags = shlex.split(subprocess.check_output(
+            ["pkg-config", "--cflags", "--libs", "libpng"], text=True, timeout=10))
+        subprocess.run(["cc", "-O2", tools / "decode_rgba.c", "-o", decoder, *flags],
+                       check=True, timeout=60, capture_output=True)
+        for name in sorted(names[0]):
+            a, b = [base / name for base in sources]
+            row = dict(screen=name if name in required else "additional",
+                       referenceSHA256=png(a), candidateSHA256=png(b))
+            left, x = pixels.decode(decoder, a, Path(scratch) / "raw")
+            right, y = pixels.decode(decoder, b, Path(scratch) / "raw")
+            row.update(referenceSize=left, candidateSize=right)
+            if left == right:
+                row.update(pixels.compare_rgba(left, x, y))
+            else:
+                row["changedPixels"] = None
+            result.append(row)
+    return result
+
+
+def run(args, root, out):
+    checks = []
+    result = {"checks": checks}
+    def check(name, status, detail):
+        checks.append(dict(name=name, status=status, detail=detail))
+
+    bad = (OSError, TypeError, KeyError, ValueError, OverflowError, subprocess.SubprocessError,
+           ET.ParseError, struct.error, RecursionError)
+    folders = (args.reference, args.candidate)
+    try:
+        (old, ref), (new, cand) = map(capture, folders)
+        require(old["executableSHA256"] != new["executableSHA256"]
+                and old["protocolSHA256"] == new["protocolSHA256"])
+    except bad:
+        check("iPhone inputs", "BLOCKED", "Need two physical build captures of the same test protocol.")
+        return result
+    result["captureSHA256"] = dict(reference=ref, candidate=cand)
+    result["declaredExecutableSHA256"] = dict(reference=old["executableSHA256"], candidate=new["executableSHA256"])
+    result["declaredProtocolSHA256"] = old["protocolSHA256"]
+    failed = [s for s in STATES if not old["observed"][s] or not new["observed"][s]]
+    check("Manual actions", "FAIL" if failed else "UNVERIFIED",
+          "Reported failure in " + ", ".join(failed) if failed else
+          "Review all nine recorded transitions and verify the two build identities independently.")
+    try:
+        result["performance"] = traces(folders, (old, new), args.device)
+    except bad:
+        check("Instruments", "BLOCKED", "Check original traces, TOC format, target iPhone, samples and xctrace.")
+    else:
+        check("Instruments", "UNVERIFIED", "Compare each manually entered sample with the original trace and video.")
+    try:
+        rows = result["screens"] = images(folders, root, out)
+    except bad:
+        check("Full PNGs", "BLOCKED", "Check required original PNG pairs, helper sources, cc, pkg-config and libpng.")
+    else:
+        differences = sum(row["changedPixels"] != 0 for row in rows)
+        check("Full PNGs", "FAIL" if differences else "UNVERIFIED",
+              f"{differences} of {len(rows)} full images differ. Review unedited originals and provenance.")
+    (out / "iphone-comparison.json").write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
+    return result

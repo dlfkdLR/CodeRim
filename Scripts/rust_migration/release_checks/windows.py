@@ -1,0 +1,395 @@
+"""Opt-in checks for trusted, unpacked Windows release pairs on a disposable desktop."""
+
+import ctypes
+from ctypes import wintypes as wt
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+import time
+
+MACHINE = {"windows-x64": (0x8664, "X64"), "windows-arm64": (0xAA64, "Arm64")}
+PUBLIC = "14c332b30fd35cd266b40a4f9384b4b065b63707"
+BRIDGE = "coderim_accounting_bridge.dll"
+RENDERS = (
+    "dashboard", "tray-light", "tray-dark",
+    *(f"tray-mark-{size}" for size in (16, 20, 24, 32, 48)),
+    *(f"{page}-{theme}-min" for page in ("general", "usage", "providers", "notch")
+      for theme in ("dark", "light", "high-contrast")),
+)
+DESKTOP = (
+    "account-history-overview",
+    *(f"notch-shell-{edge}" for edge in ("Left", "Right", "Top", "Bottom")),
+    *(f"settings-frame-{case}" for case in ("default", "offscreen", "oversized", "restored", "caption-restored")),
+)
+RECEIPTS = ("native-host", "ui-checks", "tray-reference", "settings-reference")
+
+
+def plan(args, root):
+    return [
+        f"Use native Python 3.11+ on an unlocked, disposable Windows 11 {MACHINE[args.platform][1]} desktop.",
+        "Use trusted complete unpacked packages (folder or CodeRim.exe), no personal apps, data or accounts.",
+        "Smoke changes and restores HKCU startup registration and may capture the visible desktop. Keep it unobstructed.",
+        "Run isolated copies with --smoke-test --capture. Compare routed commands, WPF and tray PNGs.",
+        "Record desktop verification separately, plus smoke CPU, peak working set and time to first visible HWND.",
+        "Supply --reference-source (public checkout) and native .NET 10 SDK for the Explorer tray lifecycle probe.",
+        "Use clean, separate Git checkouts, with the public one at 14c332b3. Keep output outside both.",
+        "The 26-pair source display check remains restricted to disposable GitHub runners.",
+        "No installer, update, ordinary launch or physical input. Review measurements and missing checks separately.",
+    ]
+
+
+def _row(name, status, detail):
+    return dict(name=name, status=status, detail=detail)
+
+
+def _sha(path):
+    with path.open("rb") as file:
+        return hashlib.file_digest(file, "sha256").hexdigest()
+
+
+def _machine(path):
+    with path.open("rb") as file:
+        header = file.read(64)
+        if len(header) == 64 and header.startswith(b"MZ"):
+            file.seek(int.from_bytes(header[60:], "little"))
+            pe = file.read(6)
+            if len(pe) == 6 and pe[:4] == b"PE\0\0":
+                return int.from_bytes(pe[4:], "little")
+    return None
+
+
+def _file_version(path):
+    version = ctypes.windll.version
+    size = version.GetFileVersionInfoSizeW(str(path), None)
+    if size <= 0:
+        return None
+    buffer = ctypes.create_string_buffer(size)
+    fixed = ctypes.POINTER(wt.DWORD)()
+    count = wt.UINT()
+    if (not version.GetFileVersionInfoW(str(path), 0, size, buffer)
+            or not version.VerQueryValueW(buffer, "\\", ctypes.byref(fixed), ctypes.byref(count))
+            or count.value < 52 or not fixed or fixed[0] != 0xFEEF04BD):
+        return None
+    return (fixed[2] >> 16, fixed[2] & 65535, fixed[3] >> 16, fixed[3] & 65535)
+
+
+def _plain(path):
+    info = path.lstat()
+    if (stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+            or not (stat.S_ISDIR(info.st_mode) or stat.S_ISREG(info.st_mode))):
+        raise ValueError("Unsupported linked or special input")
+    return path
+
+
+def _package(source, dest, machine, candidate):
+    _plain(source)
+    if source.is_file():
+        if source.name.lower() != "coderim.exe":
+            raise ValueError("Expected CodeRim.exe")
+        source = source.parent
+    for name in ("CodeRim.exe", "CodeRimCLI.exe", *((BRIDGE,) if candidate else ())):
+        if _machine(_plain(source / name)) != machine:
+            raise ValueError("Invalid or wrong-architecture package")
+    if dest.is_relative_to(source) or (source / ".coderim-install.json").exists():
+        raise ValueError("Use an unpacked release in a separate directory")
+    # A dedicated package directory only. Never walk the desktop, logs or profile.
+    dest.mkdir()
+    files = {}
+    for path in source.iterdir():
+        if path.name not in ("bin", "ThirdParty", "CodeRim.exe", "CodeRim.UpdateWorker.exe",
+                              "CodeRimCLI.exe", "CodeRimCLIHost.exe", "CodeRim.bootstrap.json",
+                              "LICENSE.txt", "NOTICE.txt", "README.md", "Rust-CLI-Notices.txt", "Rust-Notices.txt",
+                              "install.ps1", "connect-claude.ps1") and path.suffix.lower() not in (".dll", ".pdb"):
+            raise ValueError("Unexpected entry in release directory")
+        _plain(path)
+        if path.is_dir():
+            if path.name not in ("bin", "ThirdParty"):
+                raise ValueError("Unexpected package directory")
+            for child in path.rglob("*"):
+                _plain(child)
+            shutil.copytree(path, dest / path.name)
+        else:
+            shutil.copyfile(path, dest / path.name)
+    for path in sorted(dest.rglob("*")):
+        if path.is_file():
+            files[path.relative_to(dest).as_posix()] = _sha(path)
+    return files
+
+
+def _environment(home):
+    env = {name: os.environ[name] for name in (
+        "SystemRoot", "WINDIR", "SystemDrive", "ComSpec", "ProgramFiles", "ProgramFiles(x86)",
+        "ProgramData", "PROCESSOR_ARCHITECTURE", "NUMBER_OF_PROCESSORS", "PATHEXT"
+    ) if name in os.environ}
+    system = Path(env["SystemRoot"]) / "System32"
+    env["PATH"] = os.pathsep.join(map(str, (system, system.parent, system / "WindowsPowerShell/v1.0")))
+    for name, sub in (("TEMP", "tmp"), ("TMP", "tmp"), ("APPDATA", "roaming"), ("LOCALAPPDATA", "local"),
+                      ("CODEX_HOME", "codex"), ("CLAUDE_CONFIG_DIR", "claude"), ("CODERIM_DATA_DIR", "data"),
+                      ("DOTNET_BUNDLE_EXTRACT_BASE_DIR", "bundle"), ("DOTNET_CLI_HOME", "sdk")):
+        (home / sub).mkdir(parents=True, exist_ok=True)
+        env[name] = str(home / sub)
+    env.update(HOME=str(home), USERPROFILE=str(home), DOTNET_CLI_TELEMETRY_OPTOUT="1")
+    return env
+
+
+def _clean_desktop():
+    import winreg
+    ui = ctypes.windll.user32
+    ui.FindWindowW.restype = wt.HWND
+    ui.OpenInputDesktop.restype = wt.HANDLE
+    handle = ui.OpenInputDesktop(0, False, 0x0100)
+    if not handle:
+        return False
+    ui.CloseDesktop(wt.HANDLE(handle))
+    if not ui.FindWindowW("Shell_TrayWnd", None):
+        return False
+    for suffix in ("Run", r"Explorer\StartupApproved\Run"):
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Software\\Microsoft\\Windows\\CurrentVersion\\" + suffix) as key:
+                # A null data buffer queries existence without retrieving the user's command.
+                status = ctypes.windll.advapi32.RegQueryValueExW(wt.HANDLE(int(key)), "CodeRim", None, None, None, None)
+                if status != 2:  # ERROR_FILE_NOT_FOUND
+                    return False
+        except FileNotFoundError:
+            pass
+    return True
+
+
+def _visible(pid):
+    ui = ctypes.windll.user32
+    found = False
+
+    @ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM)
+    def inspect(hwnd, unused):
+        nonlocal found
+        owner = wt.DWORD()
+        ui.GetWindowThreadProcessId(wt.HWND(hwnd), ctypes.byref(owner))
+        rect = wt.RECT()
+        if (owner.value == pid and ui.IsWindowVisible(wt.HWND(hwnd))
+                and ui.GetClientRect(wt.HWND(hwnd), ctypes.byref(rect)) and rect.right > 0 and rect.bottom > 0):
+            found = True
+            return False
+        return True
+
+    ui.EnumWindows(inspect, 0)
+    return found
+
+
+def _peak(handle):
+    class Counters(ctypes.Structure):
+        _fields_ = [("cb", wt.DWORD), ("faults", wt.DWORD), ("peak", ctypes.c_size_t),
+                    ("remaining", ctypes.c_size_t * 7)]
+
+    mem = Counters(cb=ctypes.sizeof(Counters))
+    if ctypes.windll.psapi.GetProcessMemoryInfo(wt.HANDLE(int(handle)), ctypes.byref(mem), mem.cb):
+        return mem.peak
+    return 0
+
+
+def _cpu_ms(handle):
+    times = [ctypes.c_uint64() for _ in range(4)]
+    if not ctypes.windll.kernel32.GetProcessTimes(wt.HANDLE(int(handle)), *(ctypes.byref(t) for t in times)):
+        return None
+    return (times[2].value + times[3].value) / 10_000
+
+
+def _smoke(package, work, captures):
+    env = _environment(work)
+    captures.mkdir()
+    start = time.perf_counter()
+    first = None
+    peak = 0
+    command = [package / "CodeRim.exe", "--smoke-test", "--capture", captures / "windows-dashboard.png"]
+    with subprocess.Popen(command, cwd=work, env=env, stdin=subprocess.DEVNULL,
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as proc:
+        try:
+            while proc.poll() is None:
+                elapsed = time.perf_counter() - start
+                if elapsed >= 180:
+                    raise subprocess.TimeoutExpired("NativeSmoke", 180)
+                peak = max(peak, _peak(proc._handle))
+                if first is None and _visible(proc.pid):
+                    first = round((time.perf_counter() - start) * 1000, 2)
+                time.sleep(0.02)
+            result = dict(exit_code=proc.returncode, first_visible_hwnd_ms=first,
+                          elapsed_ms=round((time.perf_counter() - start) * 1000, 2))
+            result.update(cpu_ms=_cpu_ms(proc._handle), peak_working_set_bytes=peak)
+            return result
+        finally:
+            if proc.poll() is None:
+                proc.kill()  # Only the still-owned, temporary smoke child.
+                proc.wait()
+
+
+def _receipt(path):
+    data = json.loads(_plain(path).read_bytes())
+    if not isinstance(data, dict):
+        raise ValueError("Invalid receipt")
+    return data
+
+
+def _png(path):
+    with _plain(path).open("rb") as stream:
+        head = stream.read(24)
+        if (not head.startswith(b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR") or
+                not all(int.from_bytes(head[i:i+4], "big") for i in (16, 20))):
+            raise ValueError("Invalid image")
+        stream.seek(-12, 2)
+        if stream.read() != b"\0\0\0\0IEND\xaeB\x60\x82":
+            raise ValueError("Incomplete image")
+    return _sha(path)
+
+
+def _inspect(src, dest, arch, candidate):
+    dest.mkdir()
+    checks, renders, desktop = {}, {}, {}
+    for name in RECEIPTS:
+        path = src / f"windows-{name}.json"
+        receipt = _receipt(path)
+        if name == "native-host":
+            if any(receipt.get(k) != arch for k in ("os_architecture", "process_architecture")):
+                raise ValueError("Emulated or wrong host")
+        else:
+            values = receipt["checks"]
+            if not isinstance(values, list) or not values or not all(isinstance(s, str) and s for s in values):
+                raise ValueError("Missing smoke checks")
+            if name == "ui-checks":
+                if "Usage window renders" not in values:
+                    raise ValueError("No dashboard render")
+            elif receipt.get("completed") is not True:
+                raise ValueError("Incomplete fixture")
+            checks[name] = values
+        shutil.copyfile(path, dest / path.name)
+    for name in RENDERS:
+        path = src / f"windows-{name}.png"
+        renders[name] = _png(path)
+        shutil.copyfile(path, dest / path.name)
+    # Public captures can include other windows. Keep only owner-verified candidate pixels.
+    if candidate:
+        for name in DESKTOP:
+            path = src / f"windows-{name}.screen.png"
+            meta = path.with_name(path.name + ".capture.json")
+            data = _receipt(meta)
+            shutil.copyfile(meta, dest / meta.name)
+            desktop[name] = data.get("captureStatus") == "verified" and data.get("screenPixelsVerified") is True
+            if desktop[name]:
+                _png(path)
+                shutil.copyfile(path, dest / path.name)
+    return checks, renders, desktop
+
+
+def _revision(git, source, env):
+    def read(*options):
+        return subprocess.check_output(
+            [git, "--no-optional-locks", "-c", "core.fsmonitor=false", "-C", source, *options],
+            env=env, stdin=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30,
+        ).strip()
+
+    if read("rev-parse", "--show-prefix") or read("status", "--porcelain=v1", "-z", "--untracked-files=normal"):
+        return None
+    return read("rev-parse", "--verify", "HEAD").decode("ascii")
+
+
+def _tray(args, root, bridge, work, out, machine):
+    name = "Explorer tray lifecycle (source probe)"
+    source = args.reference_source
+    tool = root / "Scripts/rust_migration/windows-tray-menu/check.py"
+    dotnet, git = shutil.which("dotnet"), shutil.which("git")
+    if (not source or not (source / "Windows/src/CodeRim.Windows/CodeRim.Windows.csproj").is_file()
+            or source.samefile(root) or not tool.is_file() or not dotnet or not git or _machine(Path(dotnet)) != machine):
+        return _row(name, "BLOCKED", "Supply a distinct public --reference-source checkout, Git and native .NET 10 SDK.")
+    env = _environment(work)
+    env["PATH"] = str(Path(dotnet).parent) + os.pathsep + env["PATH"]
+    try:
+        reference, candidate = (_revision(git, src, env) for src in (source, root))
+    except subprocess.SubprocessError:
+        return _row(name, "BLOCKED", "Unable to verify the requested Git revisions.")
+    if reference != PUBLIC or not candidate or candidate == PUBLIC:
+        return _row(name, "BLOCKED", "Require clean public 14c332b3 and candidate Git checkouts.")
+    sdk = subprocess.run([dotnet, "--list-sdks"], cwd=work, env=env, stdin=subprocess.DEVNULL,
+                         capture_output=True, timeout=30)
+    if sdk.returncode or not any(line.startswith(b"10.") for line in sdk.stdout.splitlines()):
+        return _row(name, "BLOCKED", "Native .NET 10 SDK missing.")
+    report = out / "tray.json"
+    run = subprocess.run([sys.executable, "-IB", tool, "--reference-source", source.resolve(),
+                          "--library", bridge, "--output", report], cwd=work, env=env,
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    data = _receipt(report)
+    complete = run.returncode == 0 and data.get("completed") is True and data.get("stage") == "complete"
+    for key in ("samples", "shell", "createAfterHistory"):
+        for side in ("public", "rust"):
+            entries = data.get(key, {}).get(side)
+            complete &= isinstance(entries, list) and len(entries) == 5
+    return _row(name, "PASS" if complete else "FAIL", f"Helper exit {run.returncode}. Public {reference}, candidate {candidate}. See tray.json.")
+
+
+def run(args, root, out):
+    rows = [_row("26 display pairs", "BLOCKED",
+                 "Separate GitHub Actions source_pair.py and WindowCapture probe require a disposable GitHub runner.")]
+    report = {"checks": rows, "measurements": {}, "inputSHA256": {}}
+    if (sys.platform != "win32" or not args.isolated_desktop or sys.getwindowsversion().build < 22000
+            or not _clean_desktop()):
+        rows.append(_row("desktop", "BLOCKED", "Requires an empty disposable Windows 11 profile and interactive Explorer."))
+        return report
+    machine, arch = MACHINE[args.platform]
+    pairs = {}
+    with tempfile.TemporaryDirectory(prefix="cr-check-") as temp:
+        base = Path(temp)
+        for side in ("reference", "candidate"):
+            try:
+                report["inputSHA256"][side] = _package(getattr(args, side), base / side, machine, side == "candidate")
+            except (OSError, ValueError) as error:
+                rows.append(_row(side, "BLOCKED", f"Check complete unpacked {arch} package ({type(error).__name__})."))
+                return report
+        public, candidate = report["inputSHA256"]["reference"], report["inputSHA256"]["candidate"]
+        if (public["CodeRim.exe"] == candidate["CodeRim.exe"] or (base / "reference" / BRIDGE).exists()
+                or _file_version(base / "reference/CodeRim.exe") != (2, 1, 41, 0)):
+            rows.append(_row("packages", "BLOCKED", "Require a public 2.1.41 release without a bridge and a distinct candidate GUI."))
+            return report
+        for side in ("reference", "candidate"):
+            captures = base / (side + "-captures")
+            try:
+                metrics = _smoke(base / side, base / (side + "-home"), captures)
+                report["measurements"][side] = metrics
+                if metrics["exit_code"] != 0:
+                    raise ValueError("Native failure")
+                pairs[side] = _inspect(captures, out / side, arch, side == "candidate")
+                rows.append(_row(side, "PASS", "Native synthetic smoke and required receipts completed."))
+                absent = [k for k in ("cpu_ms", "peak_working_set_bytes", "first_visible_hwnd_ms") if not metrics[k]]
+                rows.append(_row(side + " metrics", "FAIL" if absent else "PASS",
+                                 ("Missing " + ", ".join(absent)) if absent else
+                                 "One smoke process. Peak working set and first visible HWND polled at 20 ms."))
+            except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired) as error:
+                progress = captures / "windows-ui-progress.json"
+                if progress.exists():
+                    shutil.copyfile(_plain(progress), out / (side + "-progress.json"))
+                rows.append(_row(side, "FAIL", f"Native smoke or required evidence failed ({type(error).__name__})."))
+            if not _clean_desktop():
+                rows.append(_row("desktop recovery", "FAIL", "Desktop unavailable or startup registration remains. Discard this profile."))
+                return report
+        if len(pairs) == 2:
+            left, right = pairs["reference"], pairs["candidate"]
+            for name in ("tray-reference", "settings-reference"):
+                rows.append(_row(name, "PASS" if left[0][name] == right[0][name] else "FAIL",
+                                 "Compared ordered native command and settings checks."))
+            different = [key for key in RENDERS if left[1][key] != right[1][key]]
+            rows.append(_row("native render PNG bytes", "FAIL" if different else "PASS",
+                             ", ".join(different) or f"All {len(RENDERS)} image pairs identical."))
+            missing = [key for key in DESKTOP if not right[2][key]]
+            rows.append(_row("candidate desktop pixels", "FAIL" if missing else "PASS",
+                             ", ".join(missing) or f"{len(DESKTOP)} HWND captures verified against desktop."))
+        else:
+            rows.append(_row("paired comparison", "FAIL", "Missing native evidence."))
+        try:
+            rows.append(_tray(args, root, base / "candidate" / BRIDGE, base / "tray-home", out, machine))
+        except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as error:
+            rows.append(_row("Explorer tray", "FAIL", f"Incomplete tray evidence ({type(error).__name__})."))
+    rows.append(_row("release scope", "UNVERIFIED",
+                     "Public desktop ownership, physical input, ordinary startup, power, signing and install/rollback require separate checks."))
+    return report
