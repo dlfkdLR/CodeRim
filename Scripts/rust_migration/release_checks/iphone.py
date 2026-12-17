@@ -203,26 +203,40 @@ def run(args, root, out):
     bad = (OSError, TypeError, KeyError, ValueError, OverflowError, subprocess.SubprocessError,
            ET.ParseError, struct.error, RecursionError)
     folders = (args.reference, args.candidate)
-    try:
-        (old, ref), (new, cand) = map(capture, folders)
-        identified = all(record.get("executableSHA256") is not None for record in (old, new))
-        require(old["protocolSHA256"] == new["protocolSHA256"])
-        if identified:
-            require(old["executableSHA256"] != new["executableSHA256"])
-    except bad:
-        check("iPhone inputs", "BLOCKED", "Need two physical build captures of the same test protocol.")
-        return result
-    result["captureSHA256"] = dict(reference=ref, candidate=cand)
-    result["declaredProtocolSHA256"] = old["protocolSHA256"]
+    # A valid capture can report failures even when the pair cannot be compared.
+    captures = {}
+    for side, folder in zip(("reference", "candidate"), folders):
+        try:
+            captures[side] = capture(folder)
+        except bad:
+            continue
     # A failed confirmation can leave the following cancellation unobservable.
     actions = [(f"{side}/{state}", record["observed"][state])
-               for side, record in (("reference", old), ("candidate", new)) for state in STATES]
+               for side, (record, _) in captures.items() for state in STATES]
     failed = [name for name, value in actions if value is False]
     missing = [name for name, value in actions if value is None]
     if failed:
         check("Manual actions", "FAIL", "Reported failure in " + ", ".join(failed))
     if missing:
         check("Missing actions", "BLOCKED", "Not observed in " + ", ".join(missing))
+    if len(captures) != 2:
+        check("iPhone inputs", "BLOCKED", "Need two valid physical captures. Manual failures are unconfirmed reports only.")
+        return result
+    (old, ref), (new, cand) = captures["reference"], captures["candidate"]
+    identified = all(record.get("executableSHA256") is not None for record in (old, new))
+    if old["protocolSHA256"] != new["protocolSHA256"] or (
+            identified and old["executableSHA256"] == new["executableSHA256"]):
+        # The captures cannot establish which build failed under a common protocol.
+        # Keep explicit reports visible without attributing them to a verified pair.
+        result["unpairedActions"] = list(checks)
+        detail = "Need distinct builds with the same protocol. Manual reports are unconfirmed."
+        for row in checks:
+            detail += " " + row["detail"] + "."
+        checks.clear()
+        check("iPhone inputs", "BLOCKED", detail)
+        return result
+    result["captureSHA256"] = dict(reference=ref, candidate=cand)
+    result["declaredProtocolSHA256"] = old["protocolSHA256"]
     if not identified:
         check("iPhone inputs", "BLOCKED", "Missing build identity. Manual failures are unconfirmed reports only.")
         return result

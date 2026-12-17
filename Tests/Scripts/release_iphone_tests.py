@@ -133,6 +133,27 @@ class ManualActions(unittest.TestCase):
         self.assertEqual([row["status"] for row in result["checks"]],
                          ["UNVERIFIED", "UNVERIFIED", "FAIL", "BLOCKED"])
 
+    def test_valid_side_keeps_its_reports_when_the_other_capture_is_invalid(self):
+        for side, valid, invalid in (("candidate", self.cand, self.ref), ("reference", self.ref, self.cand)):
+            with self.subTest(side=side), patch.dict(valid["observed"], search=False, settings=None), \
+                    patch.dict(invalid, source="simulator", observed=dict.fromkeys(iphone.STATES, False)):
+                checks = self.collect(False)
+                self.assertEqual([row["status"] for row in checks], ["FAIL", "BLOCKED", "BLOCKED"])
+                self.assertEqual(checks[0]["detail"], "Reported failure in " + side + "/search")
+                self.assertEqual(checks[1]["detail"], "Not observed in " + side + "/settings")
+                self.assertIn("unconfirmed", checks[2]["detail"])
+
+    def test_conflicting_builds_preserve_unconfirmed_actions_in_blocked_report(self):
+        self.ref["observed"]["search"] = False
+        self.cand["observed"]["device-menu"] = None
+        for conflict in (dict(executableSHA256=self.ref["executableSHA256"]),
+                         dict(protocolSHA256=self.ref["executableSHA256"])):
+            with self.subTest(conflict=conflict), patch.dict(self.cand, conflict):
+                row, = self.collect(False)
+                self.assertEqual(row["status"], "BLOCKED")
+                self.assertIn("Reported failure in reference/search", row["detail"])
+                self.assertIn("Not observed in candidate/device-menu", row["detail"])
+
     def test_invalid_keys_types_and_provenance_still_block_before_comparison(self):
         steps = self.cand["observed"]
         steps.update(search=False, settings=None)
