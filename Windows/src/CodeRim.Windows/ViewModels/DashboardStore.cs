@@ -85,7 +85,7 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
             {
                 try
                 {
-                    var history = repository.Read(id);
+                    var history = repository.ReadForAggregation(id);
                     var sessions = repository.ReadSessionDetails(id);
                     var through = DateTimeOffset.Now;
                     Usage[id] = LocalTokenPresentation.CompletedRead(UsageAggregation.Aggregate(history, through, settings.Current.WeekStart, true));
@@ -214,7 +214,7 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
                             if (known is not null) repository.EnsureHistoryReadable(id);
                             // Freeze a new import on the worker. Cached refreshes publish a new
                             // time and quality without copying the same history on the dispatcher.
-                            var retained = known ?? AnalyticsSourceFrame.SnapshotEvents(repository.Merge(id, scan.Events, scan.Sessions));
+                            var retained = known ?? AnalyticsSourceFrame.SnapshotEvents(repository.MergeForAggregation(id, scan.Events, scan.Sessions));
                             var result = (File: file, Events: retained,
                                 Sessions: known is null ? repository.ReadSessionDetails(id) : null,
                                 Statistics: known is null ? repository.Statistics(id) : null,

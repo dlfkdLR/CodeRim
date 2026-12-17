@@ -91,19 +91,26 @@ public sealed partial class UsageRepository
     /// Number of rows corrected by the last write. A snapshot uses only repairs within its own periods.
     public int LastWriteRepairedEvents { get; private set; }
 
-    /// A stored row (uncached input, cache reads, output, cache writes) that a TokenUsage can be rebuilt from.
-    internal static bool IsValidRow(long uncached, long cached, long output, long? written)
+    private static bool IsValidRow(long uncached, long cached, long output, long? written, bool repairOverflow)
         => uncached >= 0 && cached >= 0 && output >= 0 && written is null or >= 0
-            && uncached <= long.MaxValue - cached - written.GetValueOrDefault();
+            && (!repairOverflow || uncached <= long.MaxValue - cached - written.GetValueOrDefault());
 
+    // Raw storage operations preserve the original counters for recovery and inspection.
+    // Only the ForAggregation operations can return history for a usage snapshot.
     public IReadOnlyList<UsageEvent> Merge(string provider, IEnumerable<UsageEvent> events, IEnumerable<SessionDetails>? sessions = null)
-        => Write(provider, events, sessions, replace: false);
+        => Write(provider, events, sessions, replace: false, forAggregation: false);
+
+    public IReadOnlyList<UsageEvent> MergeForAggregation(string provider, IEnumerable<UsageEvent> events, IEnumerable<SessionDetails>? sessions = null)
+        => Write(provider, events, sessions, replace: false, forAggregation: true);
 
     /// Replaces derived statistics atomically; cleared history remains excluded.
     public IReadOnlyList<UsageEvent> Rebuild(string provider, IEnumerable<UsageEvent> events, IEnumerable<SessionDetails>? sessions = null)
-        => Write(provider, events, sessions, replace: true);
+        => Write(provider, events, sessions, replace: true, forAggregation: false);
 
-    private List<UsageEvent> Write(string provider, IEnumerable<UsageEvent> events, IEnumerable<SessionDetails>? sessions, bool replace)
+    public IReadOnlyList<UsageEvent> RebuildForAggregation(string provider, IEnumerable<UsageEvent> events, IEnumerable<SessionDetails>? sessions = null)
+        => Write(provider, events, sessions, replace: true, forAggregation: true);
+
+    private List<UsageEvent> Write(string provider, IEnumerable<UsageEvent> events, IEnumerable<SessionDetails>? sessions, bool replace, bool forAggregation)
     {
         ArgumentNullException.ThrowIfNull(events);
         RequireCurrentSchema();
@@ -145,8 +152,11 @@ public sealed partial class UsageRepository
                     WHEN written IS NULL THEN excluded.written WHEN excluded.written IS NULL THEN written ELSE MAX(written,excluded.written) END
             RETURNING input, cached, output, written;
             """.Replace("TAKES_NEW", takesNew, StringComparison.Ordinal);
-        // The stored row, not only each input, has to be a valid split; one that is not is replaced by the
-        // incoming (valid) value and reported like any other repair.
+        // Whole-split upserts only overflow when the retained input was already corrupt.
+        // Claude takes per-column maxima, so even two valid splits can overflow together.
+        // Never replace that history with a smaller input. The final snapshot check will
+        // roll the transaction back. Raw recovery retains the original repair policy.
+        bool repairOverflow = forAggregation && provider != "claude";
         using var fix = connection.CreateCommand();
         fix.Transaction = transaction;
         fix.CommandText = "UPDATE events SET input=$input, cached=$cached, output=$output, written=$written WHERE provider=$provider AND id=$id";
@@ -203,7 +213,7 @@ public sealed partial class UsageRepository
             bool stored;
 #if CODERIM_RUST_ACCOUNTING
             if (eventWriter != null && NativeSessionWriter.HasEventParameters(usageEvent))
-                stored = eventWriter.Upsert(command, usageEvent, storedUsage, context);
+                stored = eventWriter.Upsert(command, usageEvent, storedUsage, context, repairOverflow);
             else
 #endif
             {
@@ -221,7 +231,7 @@ public sealed partial class UsageRepository
                 SetParameter(parameters, 11, "$parent", (object?)usageEvent.ImportParentSessionId ?? DBNull.Value);
                 SetParameter(parameters, 12, "$projectId", usageEvent.ProjectId);
                 using var reader = command.ExecuteReader();
-                stored = !reader.Read() || IsValidRow(reader.GetInt64(0), reader.GetInt64(1), reader.GetInt64(2), reader.IsDBNull(3) ? null : reader.GetInt64(3));
+                stored = !reader.Read() || IsValidRow(reader.GetInt64(0), reader.GetInt64(1), reader.GetInt64(2), reader.IsDBNull(3) ? null : reader.GetInt64(3), repairOverflow);
             }
             if (!stored)
             {
@@ -291,7 +301,7 @@ public sealed partial class UsageRepository
                 }
             }
         }
-        var result = Read(provider, connection, IsNewerSchema, transaction);
+        var result = Read(provider, connection, IsNewerSchema, forAggregation, transaction);
         transaction.Commit();
         LastWriteRepairedEvents = repairedRows.Count;
         return result;
@@ -425,12 +435,16 @@ public sealed partial class UsageRepository
         return Convert.ToInt64(command.ExecuteScalar(), CultureInfo.InvariantCulture) != 0;
     }
 
-    public IReadOnlyList<UsageEvent> Read(string provider)
+    public IReadOnlyList<UsageEvent> Read(string provider) => Read(provider, forAggregation: false);
+
+    public IReadOnlyList<UsageEvent> ReadForAggregation(string provider) => Read(provider, forAggregation: true);
+
+    private List<UsageEvent> Read(string provider, bool forAggregation)
     {
         using var connection = Open();
-        return Read(provider, connection, IsNewerSchema);
+        return Read(provider, connection, IsNewerSchema, forAggregation);
     }
-    private static List<UsageEvent> Read(string provider, SqliteConnection connection, bool newerSchema, SqliteTransaction? transaction = null)
+    private static List<UsageEvent> Read(string provider, SqliteConnection connection, bool newerSchema, bool forAggregation, SqliteTransaction? transaction = null)
     {
         using var command = connection.CreateCommand();
         command.Transaction = transaction;
@@ -450,17 +464,17 @@ public sealed partial class UsageRepository
         command.Parameters.AddWithValue("$provider", provider);
         using var reader = command.ExecuteReader();
 #if CODERIM_RUST_ACCOUNTING
-        if (!newerSchema) return ReadStoredEvents(reader, provider);
+        if (!newerSchema) return ReadStoredEvents(reader, provider, forAggregation);
 #endif
         var result = new List<UsageEvent>();
         while (reader.Read())
-            result.Add(RequireValidUsage(ReadEvent(reader, provider)));
+            result.Add(CheckUsage(ReadEvent(reader, provider), forAggregation));
         return result;
     }
 
     // A damaged row can subtract from an otherwise valid period total. Check after
     // upserts have had a chance to repair it, but before publishing or committing.
-    private static UsageEvent RequireValidUsage(UsageEvent item) => item.Usage.IsValid
+    private static UsageEvent CheckUsage(UsageEvent item, bool forAggregation) => !forAggregation || item.Usage.IsValid
         ? item : throw new InvalidDataException("Local history contains invalid token counts.");
 
     private static UsageEvent ReadEvent(SqliteDataReader reader, string provider) =>

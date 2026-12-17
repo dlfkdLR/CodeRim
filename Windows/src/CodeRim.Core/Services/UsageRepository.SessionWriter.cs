@@ -42,11 +42,13 @@ public sealed partial class UsageRepository
         internal static bool HasEventParameters(UsageEvent item) => item is
             { EventKey: not null, Model: not null, Project: not null, SessionId: not null, ProjectId: not null };
 
-        internal bool Upsert(SqliteCommand command, UsageEvent item, RustStoredUsage.Prepared usage, int context)
+        internal bool Upsert(SqliteCommand command, UsageEvent item, RustStoredUsage.Prepared usage, int context, bool repairOverflow)
         {
             upsert ??= Prepare(command.CommandText);
             int rc = writer.Upsert(upsert.DangerousGetHandle(), item, usage, context, timeoutMs, out int status);
             SqliteException.ThrowExceptionForRC(rc, database);
+            const int InputOverflow = 5; // cr_write_windows_event_row
+            if (status == InputOverflow) return !repairOverflow;
             if (status < 2) return status == 0;
             // Restored tables can lack the current NOT NULL constraints. Obtain the
             // provider's original localized read error without executing the write again.

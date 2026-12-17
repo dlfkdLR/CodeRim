@@ -7,20 +7,20 @@ namespace CodeRim.Core.Services;
 
 public sealed partial class UsageRepository
 {
-    private static List<UsageEvent> ReadStoredEvents(SqliteDataReader reader, string provider)
+    private static List<UsageEvent> ReadStoredEvents(SqliteDataReader reader, string provider, bool forAggregation)
     {
         var events = new List<UsageEvent>();
         // Short histories use the existing reader without opening another native handle.
         while (events.Count < 16)
         {
             if (!reader.Read()) return events;
-            events.Add(RequireValidUsage(ReadStoredEvent(reader, provider)));
+            events.Add(CheckUsage(ReadStoredEvent(reader, provider), forAggregation));
         }
         if (!reader.Read()) return events;
         using var native = OpenStoredEventReader();
         do
         {
-            events.Add(RequireValidUsage(native?.Read(reader.Handle!, provider) ?? ReadStoredEvent(reader, provider)));
+            events.Add(CheckUsage(native?.Read(reader.Handle!, provider) ?? ReadStoredEvent(reader, provider), forAggregation));
         } while (reader.Read());
         return events;
     }

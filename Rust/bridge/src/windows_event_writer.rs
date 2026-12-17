@@ -3,13 +3,18 @@ use super::{SQLITE_MISUSE, SQLITE_OK, SQLITE_ROW, Statement, Text, Writer, check
 
 const SQLITE_NULL: i32 = 5;
 
-// The three disjoint input counters must also fit in a single signed total.
-fn valid_counts([uncached, cached, output, written]: [i64; 4]) -> bool {
-    uncached >= 0
-        && cached >= 0
-        && output >= 0
-        && written >= 0
-        && uncached <= i64::MAX - cached - written
+// Negative counters are always repaired. A split that overflows only when
+// combined needs a separate decision before publishing a usage snapshot.
+const INPUT_OVERFLOW: i32 = 5;
+
+fn count_status([uncached, cached, output, written]: [i64; 4]) -> i32 {
+    if uncached < 0 || cached < 0 || output < 0 || written < 0 {
+        1
+    } else if uncached > i64::MAX - cached - written {
+        INPUT_OVERFLOW
+    } else {
+        0
+    }
 }
 
 #[repr(C)]
@@ -82,8 +87,8 @@ impl Writer {
                     *count = unsafe { (self.api.column_integer)(stmt, column) };
                 }
             }
-            if status == 0 && !valid_counts(counts) {
-                status = 1;
+            if status == 0 {
+                status = count_status(counts);
             }
         }
         self.finish(stmt, rc)?;
@@ -95,7 +100,8 @@ impl Writer {
 /// The caller exclusively owns the live writer and its connection's event UPSERT
 /// statement. Text contains pinned UTF-16 units until return. The output integer is
 /// aligned, writable and disjoint from the inputs. Zero means valid or excluded,
-/// one means repair, and 2 through 4 identify a required NULL column in a restored DB.
+/// one means a negative counter, 2 through 4 identify a required NULL column
+/// in a restored DB, and 5 means the non-negative input split exceeds i64.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn cr_write_windows_event_row(
     writer: *mut Writer,
@@ -125,20 +131,21 @@ pub unsafe extern "C" fn cr_write_windows_event_row(
 
 #[cfg(test)]
 mod tests {
-    use super::valid_counts;
+    use super::{INPUT_OVERFLOW, count_status};
 
     #[test]
     fn requires_a_representable_input_split_after_upsert() {
         let max = i64::MAX;
-        assert!(valid_counts([max, 0, max, 0]));
-        assert!(valid_counts([max - 2, 1, 5, 1]));
-        assert!(!valid_counts([max, 1, 5, 0]));
-        assert!(!valid_counts([max, 0, 5, 1]));
-        assert!(!valid_counts([max, max, 5, max]));
+        assert_eq!(count_status([max, 0, max, 0]), 0);
+        assert_eq!(count_status([max - 2, 1, 5, 1]), 0);
+        assert_eq!(count_status([max, 1, 5, 0]), INPUT_OVERFLOW);
+        assert_eq!(count_status([max, 0, 5, 1]), INPUT_OVERFLOW);
+        assert_eq!(count_status([max, max, 5, max]), INPUT_OVERFLOW);
+        assert_eq!(count_status([max, 1, -1, 0]), 1);
         for index in 0..4 {
             let mut counts = [0; 4];
             counts[index] = i64::MIN;
-            assert!(!valid_counts(counts));
+            assert_eq!(count_status(counts), 1);
         }
     }
 }

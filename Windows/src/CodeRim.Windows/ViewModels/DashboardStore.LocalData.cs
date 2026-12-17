@@ -133,7 +133,7 @@ internal sealed partial class DashboardStore
             // As above: a rebuild whose follow-up is cancelled (the two-minute deadline) or fails leaves the next
             // refresh to re-read the rebuilt database, never to reuse the events from before it.
             storedScans.Remove(id);
-            var events = await Task.Run(() => repository.Rebuild(id, scan.Events, scan.Sessions), cancellation.Token).ConfigureAwait(true);
+            var events = await Task.Run(() => repository.RebuildForAggregation(id, scan.Events, scan.Sessions), cancellation.Token).ConfigureAwait(true);
             committed = true;
             if (!CanPublishLocalAnalytics(id, epoch, maintenance: true)) return;
             var labels = id == "codex" ? await Task.Run(() => ReadAnalyticsLabels(events, cancellation.Token), cancellation.Token).ConfigureAwait(true) : null;
