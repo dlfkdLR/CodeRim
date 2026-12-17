@@ -1651,22 +1651,19 @@ jobs:
           python3 Scripts/rust_migration/check_macos_package.py \
             --existing-packages "$directory/qa" --require-rust-widget --require-restart-helper --require-rename-helper \
             "$directory/candidate/CodeRim.app" "$directory/native-install"
-      - name: Observe the production update restart callback and bounded AppKit veto
+      - name: Fetch published restart and rename sources
+        if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
+        run: git fetch --no-tags --depth=1 origin 14c332b30fd35cd266b40a4f9384b4b065b63707
+      - name: Exercise update restart, AppKit veto, legacy app rename and cancellation
         if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
         env:
           BRIDGE_SHA256: ${{ needs.macos-package-build.outputs.bridge-sha256 }}
         run: |
-          git fetch --no-tags --depth=1 origin 14c332b30fd35cd266b40a4f9384b4b065b63707
           app="$RUNNER_TEMP/bundle-checks/candidate/CodeRim.app"
           python3 Scripts/rust_migration/restart-contract/check.py --frameworks "$app/Contents/Frameworks" \
             --package-bridge "$RUNNER_TEMP/bundle-checks/qa/libcoderim_accounting_bridge.a" "$BRIDGE_SHA256" \
-            --helper "$app/Contents/Helpers/CodeRimRestart" --veto-timeout --output "$RUNNER_TEMP/bundle-checks/qa/restart.json"
-      - name: Exercise the legacy app rename and cancellation
-        if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
-        run: |
-          python3 Scripts/rust_migration/rename-contract/check.py --check-timeout --arch "$(uname -m)" \
-            --helper "$RUNNER_TEMP/bundle-checks/candidate/CodeRim.app/Contents/Helpers/CodeRimCLI" \
-            --output "$RUNNER_TEMP/bundle-checks/qa/rename.json"
+            --helper "$app/Contents/Helpers/CodeRimRestart" --veto-timeout --output "$RUNNER_TEMP/bundle-checks/qa/restart.json" \
+            --with-rename "$app/Contents/Helpers/CodeRimCLI" "$RUNNER_TEMP/bundle-checks/qa/rename.json"
       - name: Reopen published usage data across upgrade, rollback and backup replay
         if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
         run: |

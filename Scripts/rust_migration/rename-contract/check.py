@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Compare the production filename migration using only synthetic temporary app bundles."""
 import argparse
+from contextlib import nullcontext
 import json
 import os
 from pathlib import Path
@@ -111,14 +112,14 @@ def exercise(folder, driver, helper, mode, action):
     return result
 
 
-def main():
+def main(argv=None, deadline_window=nullcontext):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--helper", required=True, type=Path)
     parser.add_argument("--arch", choices=["arm64", "x86_64"], required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--pairs", type=int, default=1)
     parser.add_argument("--check-timeout", action="store_true", help="Hold the old app for 62 seconds")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.pairs < 1:
         parser.error("--pairs must be at least one")
     samples = []
@@ -137,7 +138,8 @@ def main():
             for action in ("normal", "eof", "short", "wrong"):
                 run(mode, action)
         if args.check_timeout:
-            run("rust", "deadline")
+            with deadline_window():
+                run("rust", "deadline")
         for i in range(args.pairs):
             for mode in (("rust", "public") if i % 2 else ("public", "rust")):
                 run(mode, "delay")

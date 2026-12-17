@@ -3,6 +3,7 @@
 import argparse
 import base64
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager, nullcontext
 import ctypes
 from functools import cache
 import hashlib
@@ -12,12 +13,14 @@ from pathlib import Path
 import platform
 import plistlib
 import re
+import runpy
 import shutil
 import signal
 import subprocess
 import sys
 import tempfile
 import time
+import traceback
 import uuid
 
 HERE = Path(__file__).resolve().parent
@@ -312,7 +315,39 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--package-bridge", nargs=2, metavar=("ARCHIVE", "SHA256"),
                         help="Link the verified library from this run's package build instead of rebuilding it")
+    parser.add_argument("--with-rename", nargs=2, metavar=("CLI", "OUTPUT"),
+                        help="Run the full rename contract, sharing only the long veto window")
     args = parser.parse_args()
+    if args.with_rename and not args.veto_timeout:
+        parser.error("--with-rename requires --veto-timeout")
+    if not args.with_rename:
+        return check_restart(args)
+
+    rename_attempted = rename_failed = False
+
+    def check_rename(window=nullcontext):
+        nonlocal rename_attempted, rename_failed
+        rename_attempted = True
+        try:
+            helper, output = args.with_rename
+            rename = runpy.run_path(str(HERE.parent / "rename-contract/check.py"))
+            rename["main"](["--check-timeout", "--arch", os.uname().machine, "--helper", helper, "--output", output], window)
+        except (Exception, SystemExit):
+            # Preserve the traceback and let restart finish its own checks and report.
+            traceback.print_exc()
+            rename_failed = True
+
+    try:
+        check_restart(args, check_rename)
+    except Exception:
+        if not rename_attempted:
+            check_rename()  # Restart setup failed before the shared window.
+        raise
+    if rename_failed:
+        raise SystemExit("Legacy app rename checks failed")
+
+
+def check_restart(args, check_rename=None):
     frameworks = args.frameworks.resolve(strict=True)
     released = subprocess.check_output(["git", "-C", ROOT, "show", f"{STABLE}:{SERVICE}"], text=True)
     with tempfile.TemporaryDirectory(prefix="coderim-restart-") as temp:
@@ -372,10 +407,28 @@ def main():
             # different bundle ID, working directory, parent and reopen record.
             deadlines = [("published-veto-through-timeout", "published", None, 80),
                          ("veto-through-timeout", "candidate", args.helper, 72)]
-            with ThreadPoolExecutor(max_workers=2) as workers:
-                for row in workers.map(run_case, deadlines):
-                    results.append(row)
-                    print(json.dumps(row), flush=True)
+            started = False
+
+            @contextmanager
+            def vetoes():
+                nonlocal started
+                started = True
+                with ThreadPoolExecutor(max_workers=2) as workers:
+                    rows = workers.map(run_case, deadlines)
+                    try:
+                        yield
+                    finally:
+                        for row in rows:
+                            results.append(row)
+                            print(json.dumps(row), flush=True)
+
+            if check_rename:
+                check_rename(vetoes)
+            if not started:  # Standalone, or rename failed before reaching its deadline.
+                with vetoes():
+                    pass
+            if len(results) != len(cases) + len(deadlines):
+                raise RuntimeError("Missing restart veto observations")
         # Run last so the control cannot warm either production path. Never
         # replace a missing alert or turn an earlier failure into a pass.
         control = None
