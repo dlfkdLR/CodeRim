@@ -69,7 +69,8 @@ def exercise(folder, driver, helper, mode, action):
     inode = legacy.stat().st_ino
     env = dict(os.environ, CODERIM_TEST_APPLICATIONS=str(folder), CODERIM_TEST_BUNDLE_ID=bundle_id)
     result = {"mode": mode, "action": action}
-    with subprocess.Popen([executable, action], env=env) as parent:
+    parent = subprocess.Popen([executable, action], env=env)
+    try:
         if action == "delay":
             record = wait_record(folder / "helper")
             require(record["name"] == ("CodeRimRename" if mode == "rust" else "sh"),
@@ -86,12 +87,14 @@ def exercise(folder, driver, helper, mode, action):
             result["waitingChildren"] = descendants
             released = time.monotonic()
             (folder / "release").touch()
-        try:
-            status = parent.wait(timeout=80 if action == "deadline" else 15)
-            require(status == 0, f"{mode} {action} parent exited with status {status}")
-        except subprocess.TimeoutExpired:
+        status = parent.wait(timeout=80 if action == "deadline" else 15)
+        require(status == 0, f"{mode} {action} parent exited with status {status}")
+    finally:
+        # The handshake or child checks can fail before the timed wait.
+        # Popen.__exit__ would otherwise wait indefinitely for this fixture.
+        if parent.poll() is None:
             parent.kill()
-            raise
+            parent.wait(timeout=5)
     require(not legacy.exists() and target.stat().st_ino == inode, "Bundle identity changed during rename")
     require(not (folder / "returned").exists(), "The normal migration should exit the original process")
     if action in ("normal", "delay"):

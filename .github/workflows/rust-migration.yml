@@ -1664,6 +1664,9 @@ jobs:
         if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
         run: git fetch --no-tags --depth=1 origin 14c332b30fd35cd266b40a4f9384b4b065b63707
       - name: Exercise update restart, AppKit veto, legacy app rename and cancellation
+        # A stalled AppKit or LaunchServices probe must fail before the job
+        # deadline so the independent rollback and upload steps can still run.
+        timeout-minutes: 12
         if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
         env:
           BRIDGE_SHA256: ${{ needs.macos-package-build.outputs.bridge-sha256 }}

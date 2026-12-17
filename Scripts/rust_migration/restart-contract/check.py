@@ -5,6 +5,7 @@ import base64
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager, nullcontext
 import ctypes
+import faulthandler
 from functools import cache
 import hashlib
 import json
@@ -93,6 +94,8 @@ def fixture_pid(directory, binary):
     if not ready.is_file():
         return None
     pid = int(ready.read_text())
+    if not 1 < pid <= 0x7fffffff:
+        raise ValueError("Invalid fixture PID")
     executable = ctypes.create_string_buffer(4096)
     length = ctypes.CDLL("/usr/lib/libproc.dylib").proc_pidpath(pid, executable, len(executable))
     if length <= 0:
@@ -127,6 +130,7 @@ def exercise(directory, label, driver, helper, arch, hold):
                               stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                               stderr=subprocess.DEVNULL)
     opened = directory / "reopened.json"
+    released = False
     try:
         wait_file(directory / "ready", 25, parent)
         pid = fixture_pid(directory, binary)
@@ -167,6 +171,7 @@ def exercise(directory, label, driver, helper, arch, hold):
             if fixture_pid(directory, binary) != pid:
                 raise RuntimeError("The vetoed fixture exited before release")
             os.kill(pid, signal.SIGKILL)
+            released = True
             parent.wait(timeout=5)
             wait_file(opened, 20)
             elapsed = time.monotonic() - clear
@@ -179,15 +184,25 @@ def exercise(directory, label, driver, helper, arch, hold):
         return {"case": label, "callback": expected, "launchServicesEvent": result["event"], "observedWaitChildren": len(descendants),
                 "waitChildNames": sorted({name for _, name in descendants}), "secondsToReopen": round(elapsed, 4)}
     finally:
-        if parent.poll() is None:
+        # open -W and the vetoed application have separate lifetimes.
+        # Even after the launcher exits, verify ownership before signalling.
+        try:
+            if not released:
+                owned = fixture_pid(directory, binary)
+                if owned is not None:
+                    os.kill(owned, signal.SIGKILL)
+                    released = True
+        finally:
+            if parent.poll() is None:
+                try:
+                    parent.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    parent.kill()
+                    parent.wait(timeout=5)
+        if not released:  # The fixture may have published ready during the wait.
             owned = fixture_pid(directory, binary)
             if owned is not None:
                 os.kill(owned, signal.SIGKILL)
-            try:
-                parent.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                parent.kill()
-                parent.wait(timeout=5)
 
 
 def main_thread_sample(proc, path):
@@ -251,13 +266,25 @@ def recovery_bundle(root, driver, icon):
     return executable
 
 
+@contextmanager
+def recovery_probe(command, env):
+    probe = subprocess.Popen(command, env=env, stdout=subprocess.PIPE)
+    try:
+        yield probe
+    finally:
+        probe.stdout.close()
+        if probe.poll() is None:
+            probe.kill()
+            probe.wait(timeout=5)
+
+
 def observe_alert_init(work):
     """Use a fresh, intact QA bundle without starting Sparkle or showing a modal."""
     root = work / "alert-init"
     driver = work / "recovery-public/Probe"
     executable = recovery_bundle(root, driver, recovery_icon(False))
     env = {**os.environ, "CFFIXED_USER_HOME": str(root)}
-    with subprocess.Popen([executable, "--alert-init-only"], env=env, stdout=subprocess.PIPE) as probe:
+    with recovery_probe([executable, "--alert-init-only"], env) as probe:
         try:
             output, _ = probe.communicate(timeout=5)
         except subprocess.TimeoutExpired as timeout:
@@ -268,9 +295,6 @@ def observe_alert_init(work):
                 result["sample"] = main_thread_sample(probe, root / "init.sample.txt")
             except (OSError, subprocess.SubprocessError) as error:
                 result["sampleError"] = str(error) or type(error).__name__
-            finally:
-                if probe.poll() is None:
-                    probe.kill()
             return result
         if probe.returncode or output != b"enter,return":
             raise RuntimeError(f"Alert initialization control failed (exit {probe.returncode})")
@@ -283,7 +307,7 @@ def check_recovery(work, source, frameworks, arch, rust, samples, icon, package_
     driver = build_driver(root, source, frameworks, arch, rust, package_bridge, recovery=True)
     executable = recovery_bundle(root, driver, icon)
     env = {**os.environ, "CFFIXED_USER_HOME": str(root)}
-    with subprocess.Popen([executable], env=env, stdout=subprocess.PIPE) as probe:
+    with recovery_probe([executable], env) as probe:
         try:
             output, _ = probe.communicate(timeout=45)
             if probe.returncode:
@@ -295,9 +319,6 @@ def check_recovery(work, source, frameworks, arch, rust, samples, icon, package_
             except (OSError, subprocess.SubprocessError) as error:
                 samples[label] = [f"Could not sample the recovery probe: {error}"]
             raise
-        finally:
-            if probe.poll() is None:
-                probe.kill()
     controls = json.loads(output)
     expected = {"Restart CodeRim to finish updating", "Restart Now", "Later"}
     if (not isinstance(controls, list) or len(controls) != 1 or not isinstance(controls[0], list)
@@ -451,4 +472,11 @@ def check_restart(args, check_rename=None):
 
 
 if __name__ == "__main__":
-    main()
+    # Emit Python stacks once before the hosted step deadline. No local
+    # variables, credentials, retries or changes to per-case timeouts.
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        faulthandler.dump_traceback_later(9 * 60)
+    try:
+        main()
+    finally:
+        faulthandler.cancel_dump_traceback_later()
