@@ -1,8 +1,8 @@
 {
- "scope": "2026-12-17 · v2.1.41 → f2073d36 실행 근거 및 631fa322까지의 검토 기록. 상태는 고정 시점의 판정이며 다른 소스나 장비에 자동 승계되지 않는다.",
+ "scope": "2026-12-17 · v2.1.41 대비 원격 실행 380ecaf5와 8353ddeb까지의 로컬 부분 검증. 다른 커밋이나 실제 기기의 결과로 승계하지 않는다.",
  "baseline": "14c332b30fd35cd266b40a4f9384b4b065b63707",
- "tested": "f2073d36a281acb2deb3fce3ea84ddd2473020db",
- "reviewedThrough": "631fa322b96a150ff5acef59381a8faee3d78681",
+ "tested": "380ecaf5478f4beb965795deea2e7a2f1981d2fd",
+ "reviewedThrough": "8353ddeb428d08ec6b34e4027fdb80ecd4ecdba2",
  "tracks": {
   "A": "Windows ARM64 트레이와 데스크톱",
   "B": "Intel 설정과 업데이트 복구",
@@ -103,13 +103,17 @@
     ".github/workflows/rust-migration.yml"
    ],
    "commits": [
-    "f2073d36"
+    "f2073d36",
+    "e44b2d4e",
+    "48f8d1f2"
    ],
-   "result": "iOS 26.4.1 시뮬레이터 79건 통과. Windows 719 패키지별 동작과 실기기 전체 검증을 구분한다.",
+   "result": "Parity 261의 iOS 26.4.1 시험 79건이 통과했지만 260의 취소 직후 QR 화면 문제는 미해결이다. 48f8d1f2의 메뉴 시험은 동일한 시험 실행기로 공개판과 후보 각각 iOS 26.5 시뮬레이터에서 1건씩 통과했다. 실기기 확인이 남았다.",
    "evidence": [
     "https://github.com/dlfkdLR/CodeRim/actions/runs/49954527535/job/153974325321",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/49954527582",
-    "Documentation/RustMigration/verification/2026-12-17/phone-and-companion-recovery.json"
+    "Documentation/RustMigration/verification/2026-12-17/phone-and-companion-recovery.json",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/49998036990",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50007076536"
    ],
    "externalBlocker": "지원 기기와 테스트 계정",
    "dependsOn": [
@@ -132,14 +136,17 @@
    ],
    "commits": [
     "a31f7e1f",
-    "f2073d36"
+    "f2073d36",
+    "380ecaf5",
+    "48f8d1f2"
    ],
-   "result": "ARM64 데스크톱 26쌍 미수집, 별도 Win32 트레이 대조 실패. Apple Silicon 최초 메뉴 4픽셀 차이. iOS 추가 화면 26쌍 모두 불일치.",
+   "result": "Parity 262에서 Windows ARM64 트레이 시험이 실패했고 데스크톱 26쌍은 수집하지 못했다. 기존 Apple Silicon 메뉴 첫 열기 4픽셀 차이도 남아 있다. iOS 26.5 취소와 재열기 캡처 전체를 비교해 두 장면 모두 시스템 시계에서만 682픽셀 차이가 났다. 마스킹하지 않았다.",
    "evidence": [
     "https://github.com/dlfkdLR/CodeRim/actions/runs/49954527535/job/153974325244",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/49954527535/job/153974325431",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/49954527535/job/153980472299",
-    "Documentation/RustMigration/verification/2026-12-17/phone-and-companion-recovery.json"
+    "Documentation/RustMigration/verification/2026-12-17/phone-and-companion-recovery.json",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50007076536"
    ],
    "externalBlocker": "실제 Windows 셸, Intel WindowServer, 실제 iPhone",
    "dependsOn": [
@@ -157,13 +164,17 @@
    "code": [
     "Windows/src/CodeRim.Windows/ViewModels/DashboardStore.LocalData.cs",
     "Windows/src/CodeRim.Core/Services/UsageRepository.cs",
-    "Scripts/rust_migration/restart-contract/check.py"
+    "Scripts/rust_migration/restart-contract/check.py",
+    "Windows/src/CodeRim.Core/Services/BoundedProcess.cs",
+    "Windows/src/CodeRim.Windows/Services/ProviderConnections.cs",
+    "Windows/src/CodeRim.Windows/Services/SavedAccountLimitReader.cs"
    ],
    "commits": [
     "945aa4c9",
-    "f2073d36"
+    "f2073d36",
+    "3c87ddc4"
    ],
-   "result": "Windows는 현재 집계에 기여한 보정만 경고한다. 공개판의 잘못된 부분 집계 표시를 바로잡았고 불완전한 자료의 경고는 유지했다.",
+   "result": "Windows는 집계에 기여한 보정만 경고한다. 3c87ddc4는 잘못된 Codex 응답이 갱신을 중단시키던 오류를 해당 연결의 데이터 오류로 처리한다. 정상 응답과 갱신된 계정의 저장 규칙을 유지했다. Windows 네이티브 시험이 남았다.",
    "evidence": [
     "Documentation/RustMigration/PORT_REVIEW.md",
     "Documentation/RustMigration/verification/2026-12-17/phone-and-companion-recovery.json"
@@ -184,17 +195,22 @@
    "code": [
     "Windows/src/CodeRim.Core/Services/UsageRepository.cs",
     "Windows/src/CodeRim.Windows/ViewModels/DashboardStore.LocalData.cs",
-    "MobileRelay/migration/device_report.rs"
+    "MobileRelay/migration/device_report.rs",
+    "Scripts/rust_migration/windows-sqlite/Program.cs",
+    "Scripts/rust_migration/windows-sqlite/check.py"
    ],
    "commits": [
     "435ed4fa",
-    "f2073d36"
+    "f2073d36",
+    "4be889da",
+    "380ecaf5"
    ],
-   "result": "Windows 잠금 시 기존 이벤트와 팝업·CLI용 파일 판독값을 보존했다. 실사용 프로필 전체는 미검증이다.",
+   "result": "Parity 262의 Windows x64·ARM64에서 SQLite 판독 및 중단 비교 34건이 일치했다. 두 경로의 중단 뒤 연결을 재사용했다. 전체 사용자 프로필과 새 계정 오류 처리는 별도 검증이 필요하다.",
    "evidence": [
     "Documentation/RustMigration/verification/2026-12-17/desktop-history-and-mobile.json",
     "Documentation/RustMigration/verification/2026-12-17/phone-and-companion-recovery.json",
-    "https://github.com/dlfkdLR/CodeRim/actions/runs/49954527582"
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/49954527582",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50007076536"
    ],
    "externalBlocker": "레거시 프로필을 갖춘 테스트 환경",
    "dependsOn": [
@@ -241,15 +257,21 @@
    "code": [
     "Scripts/rust_migration/restart-contract/check.py",
     "Windows/Scripts/test-installer.ps1",
-    "CODE_SIGNING_POLICY.ko.md"
+    "CODE_SIGNING_POLICY.ko.md",
+    "Scripts/rust_migration/release_checks/README.ko.md",
+    "Scripts/rust_migration/release_checks/macos.py",
+    "Scripts/rust_migration/release_checks/run.py"
    ],
    "commits": [
-    "f2073d36"
+    "f2073d36",
+    "e44b2d4e",
+    "1d581a02"
    ],
-   "result": "Intel 26에서 두 복구 알림 모두 45초를 넘겼다. 독립 NSAlert 초기화도 5초를 넘겼고 세 호출 모두 IconServices에 대기했다.",
+   "result": "Parity 261에서 Intel 후보를 먼저 실행하자 45초를 넘겼다. 뒤이어 실행한 공개판은 Later를 처리했고 독립 초기화도 5초를 넘겼다. 1d581a02의 순서·중단·진단 모의 시험 8건은 통과했다. 실제 복구 성공은 미확인이다.",
    "evidence": [
     "https://github.com/dlfkdLR/CodeRim/actions/runs/49954527535/job/153976850505",
-    "Documentation/RustMigration/PORT_REVIEW.md"
+    "Documentation/RustMigration/PORT_REVIEW.md",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/49998036990"
    ],
    "externalBlocker": "정상 시스템 아이콘 서비스와 서명된 테스트 환경",
    "dependsOn": [
@@ -271,13 +293,16 @@
     "iOS/CodeRimMobileUITests/MobileUITests.swift"
    ],
    "commits": [
-    "f2073d36"
+    "f2073d36",
+    "380ecaf5"
    ],
-   "result": "ARM64 데스크톱 소유 창을 읽을 수 없었다. 에뮬레이션과 시뮬레이터는 실제 기기 판정에서 제외한다.",
+   "result": "Windows ARM64에서 Explorer의 트레이 및 데스크톱 검증이 실패했다. 262의 Apple Silicon 실행기 미배정과 구분한다. 실제 Intel Mac과 iPhone의 미확인 항목도 유지한다.",
    "evidence": [
     "Documentation/RustMigration/BASELINE.md",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/49954527535/job/153974325244",
-    "Documentation/RustMigration/verification/2026-12-17/phone-and-companion-recovery.json"
+    "Documentation/RustMigration/verification/2026-12-17/phone-and-companion-recovery.json",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50007076490",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50007076536"
    ],
    "externalBlocker": "미확보 지원 기기와 대화형 데스크톱",
    "dependsOn": [
@@ -294,17 +319,24 @@
    "environment": "호스팅 CI 및 지원 기기",
    "code": [
     ".github/workflows/rust-migration.yml",
-    ".github/workflows/windows.yml"
+    ".github/workflows/windows.yml",
+    "Windows/tests/CodeRim.Core.Tests/AppServerProtocolTests.cs",
+    "Windows/tests/CodeRim.ProcessFixture/Program.cs",
+    "Windows/tests/CodeRim.SavedAccountProbeTests/Program.cs"
    ],
    "commits": [
-    "f2073d36"
+    "f2073d36",
+    "380ecaf5",
+    "3c87ddc4"
    ],
-   "result": "Parity 254에서 Mac ARM64 storage, usage, bundle 세 작업은 실행기가 배정되지 않아 시작 단계가 없었다. 기존 실행으로 대체하지 않는다.",
+   "result": "380ecaf5에서 Apple Silicon 실행기 미배정 6건과 선행 산출물 누락이 있었다. 새 Windows 한도 시험은 macOS의 .NET에서 Rust 연결 및 관리 코드별로 75건과 저장 계정 11건 통과. 전체 자동화 검증은 미완료다.",
    "evidence": [
     "https://github.com/dlfkdLR/CodeRim/actions/runs/49954527535",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/49954527535/job/153974468031",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/49954527535/job/153974468046",
-    "https://github.com/dlfkdLR/CodeRim/actions/runs/49954527535/job/153976850502"
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/49954527535/job/153976850502",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50007076490",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50007076536"
    ],
    "externalBlocker": "GitHub Apple Silicon 실행기 부족",
    "dependsOn": [
@@ -325,13 +357,17 @@
    ],
    "commits": [
     "f2073d36",
-    "d2c5ef7a"
+    "d2c5ef7a",
+    "380ecaf5"
    ],
-   "result": "CI 716과 Windows 719 성공. Parity 254는 성공 17, 실패 7, 취소 3, 생략 5건이다. Windows 병렬 빌드의 새 실행 결과도 필요하다.",
+   "result": "380ecaf5의 CI 724는 성공 4, 실패 1, 취소 1건이다. Windows 727은 성공 3, 생략 5건이다. Parity 262는 성공 16, 실패 4, 취소 5, 생략 7건이다. 생략과 취소는 통과에 포함하지 않았다.",
    "evidence": [
     "https://github.com/dlfkdLR/CodeRim/actions/runs/49954527530",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/49954527582",
-    "https://github.com/dlfkdLR/CodeRim/actions/runs/49954527535"
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/49954527535",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50007076490",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50007076504",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50007076536"
    ],
    "externalBlocker": "실행기 공급과 서명용 환경",
    "dependsOn": [
@@ -355,13 +391,16 @@
     "Rust/Cargo.toml"
    ],
    "commits": [
-    "f2073d36"
+    "f2073d36",
+    "380ecaf5",
+    "3c87ddc4"
    ],
-   "result": "Mac 패키지 빌드와 Swift 테스트, Windows 719 빌드 작업이 통과했다. 최종 배포 조합 전체의 기록이 필요하다.",
+   "result": "CI 724에서 Universal 빌드가 통과했다. 3c87ddc4의 Rust 연결 WPF Release 교차 빌드는 경고와 오류가 없었다. 최종 네이티브 구성 전체 검증은 남았다.",
    "evidence": [
     "https://github.com/dlfkdLR/CodeRim/actions/runs/49954527535/job/153974325285",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/49954527535/job/153974325367",
-    "https://github.com/dlfkdLR/CodeRim/actions/runs/49954527582"
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/49954527582",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50007076490"
    ],
    "externalBlocker": null,
    "dependsOn": [
@@ -408,11 +447,13 @@
     "Rust/Cargo.lock"
    ],
    "commits": [
-    "f2073d36"
+    "f2073d36",
+    "380ecaf5"
    ],
-   "result": "Parity 254의 cargo 작업에서 Rustfmt 및 Clippy 통과. 이후 CI·문서 변경은 Rust 입력을 수정하지 않았다.",
+   "result": "380ecaf5에서 cargo fmt, Clippy 경고 금지, 워크스페이스 Release 시험이 통과했다. 8353ddeb까지 Rust 입력은 그대로다.",
    "evidence": [
-    "https://github.com/dlfkdLR/CodeRim/actions/runs/49954527535/job/153974324842"
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/49954527535/job/153974324842",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50007076536/job/154147103572"
    ],
    "externalBlocker": null,
    "dependsOn": []
@@ -428,13 +469,20 @@
    "code": [
     "Rust/bridge",
     "Rust/Cargo.lock",
-    "SECURITY.ko.md"
+    "SECURITY.ko.md",
+    "Windows/src/CodeRim.Core/Services/BoundedProcess.cs",
+    "Windows/src/CodeRim.Windows/Services/ProviderConnections.cs",
+    "Windows/src/CodeRim.Windows/Services/SavedAccountLimitReader.cs",
+    "Windows/tests/CodeRim.Core.Tests/AppServerProtocolTests.cs",
+    "Windows/tests/CodeRim.ProcessFixture/Program.cs",
+    "Windows/tests/CodeRim.SavedAccountProbeTests/Program.cs"
    ],
    "commits": [
     "14e53026",
-    "f2073d36"
+    "f2073d36",
+    "3c87ddc4"
    ],
-   "result": "의존성 수정 후 기존 경보는 재검사에서 일치하지 않았다. FFI 비교와 에뮬레이션 범위는 최종 전수 검토를 대체하지 않는다.",
+   "result": "Windows 호출 경계에서 잘못된 RPC 필드와 한도 이름을 처리했다. 합성 계정의 갱신 정보 보존, 임시 홈 정리와 취소 전파를 확인했다. 실제 Windows ABI와 전체 보안 검토는 남았다.",
    "evidence": [
     "Documentation/RustMigration/verification/2026-12-15/serde-json-dependencies.json",
     "Documentation/RustMigration/verification/2026-12-15/ffi-outputs.json",
@@ -496,12 +544,14 @@
    ],
    "commits": [
     "a31f7e1f",
-    "f2073d36"
+    "f2073d36",
+    "e44b2d4e"
    ],
-   "result": "Parity 253에서 Mac 두 아키텍처의 유휴 CPU와 풋프린트가 감소했다. 전력 값이 0이어서 배터리 효과는 알 수 없다.",
+   "result": "Parity 261 Apple Silicon에서 각 쌍의 후보 시간에서 공개판 시간을 뺀 값의 중앙값은 첫 실행과 재실행에서 각각 −71.15ms와 −69.69ms였다. Intel 지연을 별도로 추적한다. 에너지 계측값이 0인 구간으로 배터리 개선을 판단할 수 없다.",
    "evidence": [
     "Documentation/RustMigration/verification/2026-12-17/phone-and-companion-recovery.json",
-    "Documentation/RustMigration/PORT_REVIEW.md"
+    "Documentation/RustMigration/PORT_REVIEW.md",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/49998036990"
    ],
    "externalBlocker": "실기기 장시간 측정 환경",
    "dependsOn": [
@@ -522,12 +572,15 @@
    ],
    "commits": [
     "a31f7e1f",
-    "f2073d36"
+    "f2073d36",
+    "e44b2d4e",
+    "d176f711"
    ],
-   "result": "Mac의 첫 실행 순서에 따라 관측 방향이 바뀌었다. 빠른 표본만 채택하지 않는다.",
+   "result": "Parity 261 Intel 재실행 6쌍 모두 후보가 느렸고 짝별 차이의 중앙값은 +114.71ms였다. 259와 260은 각각 −49.41ms와 −60.57ms였다. d176f711은 두 앱의 기존 측정과 첫 실행 진단 뒤에만 재실행 진단을 추가한다. 원인과 해소 여부는 미확인이다.",
    "evidence": [
     "Documentation/RustMigration/verification/2026-12-17/desktop-history-and-mobile.json",
-    "Documentation/RustMigration/verification/2026-12-17/phone-and-companion-recovery.json"
+    "Documentation/RustMigration/verification/2026-12-17/phone-and-companion-recovery.json",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/49998036990"
    ],
    "externalBlocker": "일관된 초기 상태를 갖춘 실기기",
    "dependsOn": [
@@ -545,16 +598,19 @@
    "code": [
     "Windows/Scripts/test-installer.ps1",
     "Windows/Scripts/test-msix.ps1",
-    "CODE_SIGNING_POLICY.ko.md"
+    "CODE_SIGNING_POLICY.ko.md",
+    "Scripts/rust_migration/check_public_msi.ps1"
    ],
    "commits": [
-    "f2073d36"
+    "f2073d36",
+    "380ecaf5"
    ],
-   "result": "Windows 719 네이티브 6건 통과. Parity 254에서는 x64 MSI 도중 실행기 통신이 끊겼다. MSI·MSIX 설치 증거가 없으며 정식 서명 인계도 남았다.",
+   "result": "Parity 262에서 x64·ARM64의 MSI 설치, 공개판 업그레이드 및 MSIX 검사 단계가 통과했다. 각 설치 결과를 전체 데스크톱이나 서명된 사용자 업데이트 성공으로 간주하지 않는다.",
    "evidence": [
     "https://github.com/dlfkdLR/CodeRim/actions/runs/49954527582",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/49954527535/job/153974325153",
-    "https://github.com/dlfkdLR/CodeRim/actions/runs/49954527535/job/153974325244"
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/49954527535/job/153974325244",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50007076536"
    ],
    "externalBlocker": "서명·시험 장비 및 완전한 설치 기록",
    "dependsOn": [
@@ -576,13 +632,15 @@
     "MobileRelay/migration/README.md"
    ],
    "commits": [
-    "f2073d36"
+    "f2073d36",
+    "380ecaf5"
    ],
-   "result": "스키마 18 합성 복구와 잠금 재시도는 부분 근거다. 보호 표식이 있는 Relay를 무패치 구버전으로 전환하는 경로는 차단한다.",
+   "result": "Parity 262에서 거부된 Windows 다운그레이드 뒤 설치 파일 목록과 해시를 대조했다. 실제 앱과 데이터의 전체 복구는 미검증이다. 보호 표식이 있는 Relay는 무패치 구버전으로 전환하지 않는다.",
    "evidence": [
     "Documentation/RustMigration/PORT_REVIEW.md",
     "Documentation/RustMigration/VERIFICATION.md",
-    "Documentation/RustMigration/verification/2026-12-17/phone-and-companion-recovery.json"
+    "Documentation/RustMigration/verification/2026-12-17/phone-and-companion-recovery.json",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50007076536"
    ],
    "externalBlocker": "서명 패키지 시험 환경",
    "dependsOn": [
@@ -601,12 +659,14 @@
    "code": [
     "CODE_SIGNING_POLICY.ko.md",
     ".github/workflows/windows.yml",
-    "Windows/Scripts/package.ps1"
+    "Windows/Scripts/package.ps1",
+    "Scripts/rust_migration/release_checks/windows.py"
    ],
    "commits": [
-    "f2073d36"
+    "f2073d36",
+    "8353ddeb"
    ],
-   "result": "CI 산출물 해시는 확인한 범위의 무결성만 보증한다. Windows 719의 서명 인계는 실행하지 않았다.",
+   "result": "8353ddeb의 모의 패키지 비교 152건에서 부트스트랩 또는 내장 목록과 대조했다. 내장 목록은 작업자 자체를 포함하지 않는다. 실제 패키지와 소스의 동일성, 게시자 신뢰와 서명·공증은 미확인이다.",
    "evidence": [
     "https://github.com/dlfkdLR/CodeRim/actions/runs/49954527582",
     "CODE_SIGNING_POLICY.ko.md",
@@ -632,9 +692,14 @@
    ],
    "commits": [
     "631fa322",
-    "d2c5ef7a"
+    "d2c5ef7a",
+    "3c87ddc4",
+    "48f8d1f2",
+    "d176f711",
+    "1d581a02",
+    "8353ddeb"
    ],
-   "result": "부분 검토만 존재한다. Windows 워크플로 수정의 공식 하네스 판정은 REJECT, 증거 문서는 INCONCLUSIVE다. 사용자 최종 승인 전 병합·릴리즈·배포 금지.",
+   "result": "개별 변경의 독립 검토만 진행했다. Windows 시험 파일 추가는 고정 검증 입력 변경으로 하네스 REJECT, 제품 변경과 기기 도구는 INCONCLUSIVE다. 전체 최종 리뷰와 사용자 승인 전 병합·릴리즈·배포를 보류한다.",
    "evidence": [
     "Documentation/RustMigration/PORT_REVIEW.md",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/49954527535"
