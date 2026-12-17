@@ -45,13 +45,18 @@ internal sealed partial class DashboardStore
                 // refresh must read the database again rather than republish the numbers held in memory.
                 storedScans.Remove(id);
                 await Task.Run(() => repository.Clear(id, cutoff), cancellation.Token).ConfigureAwait(true); committed = true;
-                var clearStatistics = await Task.Run(() => repository.Statistics(id), lifetime.Token).ConfigureAwait(true);
                 if (!CanPublishLocalAnalytics(id, epoch, maintenance: true)) return;
                 scanners[id].InvalidateCachedSources(); Usage[id] = UsageSnapshot.Empty; Events.Remove(id); SessionDetails.Remove(id);
                 if (id == "codex") CodexAnalyticsLabels = new Dictionary<string, CodexAnalyticsLabel>(StringComparer.OrdinalIgnoreCase);
-                DataStatistics[id] = clearStatistics;
+                // Clearing has committed. Retire the old totals and task labels before
+                // another await can fail or a companion request can observe them.
+                DataStatistics.Remove(id);
                 PublishLocalAnalyticsRead(id, DateTimeOffset.Now, epoch, maintenance: true);
-                DataOperationMessages[id] = "Local history cleared."; Persist(); return;
+                Persist();
+                var clearStatistics = await Task.Run(() => repository.Statistics(id), lifetime.Token).ConfigureAwait(true);
+                if (!CanPublishLocalAnalytics(id, epoch, maintenance: true)) return;
+                DataStatistics[id] = clearStatistics;
+                DataOperationMessages[id] = "Local history cleared."; return;
             }
             // A separate scanner preserves the last usable cache until a complete,
             // bounded read can atomically replace derived records.
