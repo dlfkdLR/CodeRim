@@ -38,12 +38,12 @@ internal static class CodexQuota
                 ? slot with { Used = Math.Clamp(used, 0, 100) } : default;
         }
 
-        foreach (ref var pair in groups)
+        for (var i = 0; i < groups.Length; i++)
         {
-            var first = Select(pair.Primary);
-            var second = Select(pair.Secondary);
+            var first = Select(groups[i].Primary);
+            var second = Select(groups[i].Secondary);
             if (first.Duration == second.Duration && first.Reset.Equals(second.Reset)) second = default;
-            pair = new(first, second);
+            groups[i] = new(first, second);
         }
     }
 #endif
