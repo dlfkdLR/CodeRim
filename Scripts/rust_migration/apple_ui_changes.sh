@@ -89,6 +89,7 @@ if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
             Sources/*|Assets/*|Config/*|Package.swift|Package.resolved|Rust/*|WidgetExtension/*|LICENSE|NOTICE|\
             Scripts/build*|Scripts/package*|Scripts/prepare_swift_dependencies.py|Scripts/ci_source_mtimes.py|Scripts/ci_workflow_recipe.rb|Scripts/verify*|Scripts/sign_app.sh|\
             Scripts/rust_migration/apple.py|Scripts/rust_migration/benchmark_gui_idle.py|Scripts/rust_migration/mac_process_usage.c|\
+            Scripts/rust_migration/check_macos_resources.py|Scripts/rust_migration/release_checks/macos.py|\
             Scripts/rust_migration/check_macos_data_rollback.py|Scripts/rust_migration/prepare_macos_comparison.sh|\
             .github/actions/swift-cache/*|.github/workflows/rust-migration.yml|Scripts/rust_migration/apple_ui_changes.sh)
                 resources=true ;;

@@ -197,6 +197,17 @@ class AppleChangesTests(unittest.TestCase):
         self.commit()
         self.expect(True)
 
+    def test_resource_check_changes_select_native_mac_measurements(self):
+        selector = SCRIPT.with_name('rust_migration') / 'apple_ui_changes.sh'
+        for path in ['check_macos_resources.py', 'release_checks/macos.py']:
+            with self.subTest(path=path):
+                before = self.git('rev-parse', 'HEAD').strip()
+                self.write('Scripts/rust_migration/' + path)
+                self.commit()
+                result = subprocess.check_output(['bash', str(selector), before], cwd=self.root,
+                                                 env=self.env, text=True, timeout=10)
+                self.assertIn('resources=true', result.splitlines())
+
     def test_mac_probe_pushes_keep_their_native_parity_jobs(self):
         self.env.update(GITHUB_EVENT_NAME='push', GITHUB_REF='refs/heads/migration/full-rust')
         self.write('.github/workflows/rust-migration.yml')

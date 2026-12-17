@@ -190,6 +190,12 @@ jobs:
           if-no-files-found: warn
           retention-days: 3
 
+      # Keep both raw artifacts even when the observer returned contradictory counters.
+      - name: Verify launch and idle samples against the two measured executables
+        if: ${{ !cancelled() && steps.bundles.outcome == 'success' }}
+        working-directory: ${{ runner.temp }}/resources
+        run: python3 -ESB "$GITHUB_WORKSPACE/Scripts/rust_migration/check_macos_resources.py"
+
   iphone-provider-search:
     needs: apple-ui-changes
     if: needs.apple-ui-changes.outputs.search == 'true' || needs.apple-ui-changes.outputs.dashboard == 'true'
