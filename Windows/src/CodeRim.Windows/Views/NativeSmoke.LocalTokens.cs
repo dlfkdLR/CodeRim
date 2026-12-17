@@ -164,6 +164,22 @@ internal static partial class NativeSmoke
             Require(Tokens() == "Today  153 tokens" && store.Usage["codex"].Quality == DataQuality.Exact
                 && store.AnalyticsSources["codex"].Local is { Quality: DataQuality.Exact, Today.TotalTokens: 153 },
                 "Recovery with unchanged transcripts published the old cached total.");
+            var replacement = database + ".incoming";
+            new UsageRepository(replacement).Merge("codex", [new("different-event", DateTimeOffset.Now, new(23, 0, 1))]);
+            File.SetLastWriteTimeUtc(replacement, File.GetLastWriteTimeUtc(database));
+            File.Move(database, database + ".before-swap");
+            File.Move(replacement, database);
+            await store.RefreshLocalAsync(); await Idle();
+            Require(Tokens() == "Today  159 tokens" && store.Usage["codex"].Quality == DataQuality.Exact
+                && store.AnalyticsSources["codex"].Local.Today.TotalTokens == 159
+                && store.Events["codex"].Any(e => e.EventKey == "different-event")
+                && !store.Events["codex"].Any(e => e.EventKey == "restored-event"),
+                "A database swap between successful scans reused the previous file's events.");
+            var current = store.AnalyticsSources["codex"];
+            await store.RefreshLocalAsync(); await Idle();
+            Require(Tokens() == "Today  159 tokens" && !ReferenceEquals(current, store.AnalyticsSources["codex"])
+                && ReferenceEquals(current.Events, store.AnalyticsSources["codex"].Events),
+                "A cached refresh failed to publish a new reading with the same frozen events.");
             await store.ClearLocalHistoryAsync("codex"); await Idle();
             Require(Tokens() == "Today  Unavailable" && File.ReadAllText(source) == Row(100, 10) + Row(120, 15),
                 "Clear left a permanent loading row or changed the original transcript.");

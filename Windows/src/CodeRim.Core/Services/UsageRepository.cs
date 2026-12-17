@@ -10,17 +10,18 @@ public sealed partial class UsageRepository
 {
     private const string DeleteHistory = "DELETE FROM events WHERE provider=$provider; DELETE FROM attachments WHERE provider=$provider; DELETE FROM session_links WHERE provider=$provider; DELETE FROM session_metadata WHERE provider=$provider; DELETE FROM repaired_events WHERE provider=$provider";
     private readonly string connectionString;
-    private readonly string importConnectionString;
     private readonly string databasePath;
     public UsageRepository(string path)
     {
         databasePath = Path.GetFullPath(path);
-        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
-        var options = new SqliteConnectionStringBuilder { DataSource = path, Pooling = false };
-        connectionString = options.ToString();
+        Directory.CreateDirectory(Path.GetDirectoryName(databasePath)!);
+        // Only initialization may create history. Later reads must not recreate
+        // the file if it disappears between the import and the session query.
+        var options = new SqliteConnectionStringBuilder { DataSource = databasePath, Pooling = false };
+        using var connection = new SqliteConnection(options.ToString());
+        connection.Open();
         options.Mode = SqliteOpenMode.ReadWrite;
-        importConnectionString = options.ToString();
-        using var connection = Open();
+        connectionString = options.ToString();
         using var command = connection.CreateCommand();
         // The schema carries a version from now on. A database written by a newer CodeRim is read as far
         // as its known columns allow and never written, so an older build cannot break what it does not know.
@@ -105,9 +106,7 @@ public sealed partial class UsageRepository
     {
         ArgumentNullException.ThrowIfNull(events);
         RequireCurrentSchema();
-        // A refresh during a restore must not create an empty file at the missing database path.
-        using var connection = new SqliteConnection(importConnectionString);
-        connection.Open();
+        using var connection = Open();
         using var transaction = connection.BeginTransaction();
         using var command = connection.CreateCommand();
         command.Transaction = transaction;
@@ -530,6 +529,11 @@ public sealed partial class UsageRepository
         return new(bytes, reader.GetInt64(0), reader.IsDBNull(1) ? null : DateTimeOffset.FromUnixTimeMilliseconds(reader.GetInt64(1)),
             reader.IsDBNull(2) ? null : DateTimeOffset.FromUnixTimeMilliseconds(reader.GetInt64(2)));
     }
+
+    // A restored file can have identical length and timestamps. This identifies
+    // a replacement, not writes to the same file or its WAL.
+    public (uint Volume, ulong Index)? GetDatabaseFileId() =>
+        SourceFileIdentity.TryRead(databasePath) is { } file ? (file.VolumeSerialNumber, file.FileIndex) : null;
 
     private SqliteConnection Open()
     {

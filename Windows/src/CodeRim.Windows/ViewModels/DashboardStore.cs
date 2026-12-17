@@ -25,7 +25,7 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
     private Task? activityTask;
     private bool disposed;
     private readonly Dictionary<string, string?> scopes = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, string> storedScans = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (string Version, (uint Volume, ulong Index)? File)> storedScans = new(StringComparer.Ordinal);
     private DateTimeOffset labelsReadAt;
     private readonly Dictionary<string, int> generations = new(StringComparer.Ordinal);
     private int Generation(string id) => generations.GetValueOrDefault(id);
@@ -201,27 +201,32 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
                     {
                         var scan = await scanners[id].ScanAsync(settings.Current.WeekStart, lifetime.Token).ConfigureAwait(true);
                         if (generation != Generation(id) || !CanPublishLocalAnalytics(id, analyticsEpoch, maintenance: false)) continue;
-                        // Nothing was read since the last stored scan: skip re-storing and re-reading the whole history.
-                        var unchanged = storedScans.GetValueOrDefault(id) == scan.ContentVersion
+                        var unchanged = storedScans.TryGetValue(id, out var saved) && saved.Version == scan.ContentVersion
                             && Events.ContainsKey(id) && SessionDetails.ContainsKey(id) && DataStatistics.ContainsKey(id);
                         // Codex thread names live outside the session files, so they are re-read now and then regardless.
                         var refreshLabels = id == "codex" && DateTimeOffset.Now - labelsReadAt >= TimeSpan.FromMinutes(1);
-                        var known = unchanged ? Events[id] : null;
+                        var cached = unchanged ? Events[id] : null;
                         var imported = await Task.Run(() =>
                         {
+                            // A backup may have replaced the database between two successful scans.
+                            var file = repository.GetDatabaseFileId();
+                            var known = file is not null && file == saved.File ? cached : null;
                             if (known is not null) repository.EnsureHistoryReadable(id);
                             // Freeze a new import on the worker. Cached refreshes publish a new
                             // time and quality without copying the same history on the dispatcher.
                             var retained = known ?? AnalyticsSourceFrame.SnapshotEvents(repository.Merge(id, scan.Events, scan.Sessions));
-                            return (Events: retained,
+                            var result = (File: file, Events: retained,
                                 Sessions: known is null ? repository.ReadSessionDetails(id) : null,
                                 Statistics: known is null ? repository.Statistics(id) : null,
                                 Labels: id == "codex" && (known is null || refreshLabels) ? ReadAnalyticsLabels(retained, lifetime.Token) : null);
+                            if (file != repository.GetDatabaseFileId())
+                                throw new IOException("Local history changed during refresh.");
+                            return result;
                         }, lifetime.Token).ConfigureAwait(true);
                         // Recorded only once the result is published below: a scan whose result is dropped here
                         // (account switch, maintenance) must be stored and read again next time, not skipped.
                         if (generation != Generation(id) || !CanPublishLocalAnalytics(id, analyticsEpoch, maintenance: false)) continue;
-                        storedScans[id] = scan.ContentVersion;
+                        storedScans[id] = (scan.ContentVersion, imported.File);
                         if (imported.Labels is not null) labelsReadAt = DateTimeOffset.Now;
                         pendingRefresh |= scan.HasMoreWork;
                         var events = imported.Events;
