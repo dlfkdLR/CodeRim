@@ -43,8 +43,36 @@ jobs:
           dotnet-version: '10.0.x'
       - name: Test dependency-free usage core
         run: dotnet test Windows/tests/CodeRim.UsageCore.Tests --configuration Release
-      - name: Test numeric history, scripts, and contracts
-        run: dotnet test Windows/tests/CodeRim.Core.Tests --configuration Release
+      - name: Test numeric history, scripts, and contracts while preparing the x64 Rust package
+        id: core
+        shell: pwsh
+        run: |
+          # The managed suite builds under Windows. Cargo writes only to Rust/target.
+          # Leave ARM64 compilation in package.ps1 so its failure cannot prevent
+          # collecting the x64 ZIP. Both packages retain their locked build and checks.
+          $tests = Start-Process dotnet -NoNewWindow -PassThru -ArgumentList 'test Windows/tests/CodeRim.Core.Tests --configuration Release'
+          try {
+            rustup target add x86_64-pc-windows-msvc aarch64-pc-windows-msvc
+            $rustExit = $LASTEXITCODE
+            if ($rustExit -eq 0) {
+              cargo build --locked --release --jobs 2 --manifest-path Rust/Cargo.toml --target-dir Rust/target `
+                --target x86_64-pc-windows-msvc `
+                -p coderim-accounting-bridge -p coderim-windows-companion
+              $rustExit = $LASTEXITCODE
+            }
+          } catch {
+            $rustExit = 'exception'
+            Write-Warning $_.Exception.Message
+          } finally {
+            $tests.WaitForExit()
+          }
+          $testExit = $tests.ExitCode
+          if ($testExit -isnot [int]) { throw 'Missing Core test exit code.' }
+          # Keep the original order for reporting failures. A Rust failure must
+          # still allow the independent managed checks and solution build to run.
+          Write-Host "Core tests exited with $testExit. Rust package preparation returned $rustExit."
+          "rust_exit=$rustExit" >> $env:GITHUB_OUTPUT
+          exit $testExit
       - name: Saved-account probe regression tests
         run: dotnet run --project Windows/tests/CodeRim.SavedAccountProbeTests --configuration Release
       - name: Validate release version declarations
@@ -57,8 +85,14 @@ jobs:
         run: ./Windows/Scripts/test_release_archive.ps1
       - name: Build WPF application and CLI
         run: dotnet build Windows/CodeRim.Windows.sln --configuration Release
-      - name: Install Rust targets for Windows packages
-        run: rustup target add x86_64-pc-windows-msvc aarch64-pc-windows-msvc
+      - name: Require successful Rust preparation before packaging
+        if: ${{ !cancelled() && steps.core.outcome == 'success' }}
+        env:
+          RUST_EXIT: ${{ steps.core.outputs.rust_exit }}
+        run: |
+          if ($env:RUST_EXIT -cne '0') {
+            throw "Rust package preparation failed or returned no result (exit '$env:RUST_EXIT')."
+          }
       - name: Package x64
         run: ./Windows/Scripts/package.ps1 -RuntimeIdentifier win-x64 -ResetManifest
       - name: Package ARM64
