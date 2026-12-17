@@ -50,7 +50,7 @@ def capture(folder):
         require(DIGEST.fullmatch(meta[key]) and len(set(meta[key])) > 1)
     steps = meta["observed"]
     require(isinstance(steps, dict) and set(steps) == set(STATES)
-            and all(type(x) is bool for x in steps.values()))
+            and all(type(x) is bool or x is None for x in steps.values()))
     return meta, hashlib.sha256(raw).hexdigest()
 
 
@@ -197,10 +197,18 @@ def run(args, root, out):
     result["captureSHA256"] = dict(reference=ref, candidate=cand)
     result["declaredExecutableSHA256"] = dict(reference=old["executableSHA256"], candidate=new["executableSHA256"])
     result["declaredProtocolSHA256"] = old["protocolSHA256"]
-    failed = [s for s in STATES if not old["observed"][s] or not new["observed"][s]]
-    check("Manual actions", "FAIL" if failed else "UNVERIFIED",
-          "Reported failure in " + ", ".join(failed) if failed else
-          "Review all nine recorded transitions and verify the two build identities independently.")
+    # A failed confirmation can leave the following cancellation unobservable.
+    actions = [(f"{side}/{state}", record["observed"][state])
+               for side, record in (("reference", old), ("candidate", new)) for state in STATES]
+    failed = [name for name, value in actions if value is False]
+    missing = [name for name, value in actions if value is None]
+    if failed:
+        check("Manual actions", "FAIL", "Reported failure in " + ", ".join(failed))
+    if missing:
+        check("Missing actions", "BLOCKED", "Not observed in " + ", ".join(missing))
+    if not failed and not missing:
+        check("Manual actions", "UNVERIFIED",
+              "Review all nine recorded transitions and verify the two build identities independently.")
     try:
         result["performance"] = traces(folders, (old, new), args.device)
     except bad:
