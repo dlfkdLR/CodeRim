@@ -16,6 +16,64 @@ namespace CodeRim.Windows.Views;
 internal static partial class NativeSmoke
 {
     private static readonly string[] MiniMaxEnvironmentKeys = ["MINIMAX_USAGE_SOURCE", "MINIMAX_REGION", "MINIMAX_COOKIE", "MINIMAX_COOKIE_HEADER", "MINIMAX_API_KEY", "MINIMAX_CODING_API_KEY"];
+    private static readonly string[] MiniMaxApiEnvironmentKeys = ["MINIMAX_REGION", "MINIMAX_CODING_API_KEY", "MINIMAX_API_KEY"];
+    private static async Task OwnedMiniMaxRegionRegression(AppSettingsStore settings, CredentialVault vault)
+    {
+        const string legacy = "provider:minimax", marker = "setting:minimax:LEGACY_REGION", selected = "setting:minimax:MINIMAX_REGION";
+        var slots = new[] { legacy, legacy + ":global", legacy + ":cn", marker, selected };
+        var previous = slots.ToDictionary(key => key, vault.Load);
+        var environment = MiniMaxApiEnvironmentKeys.ToDictionary(key => key, Environment.GetEnvironmentVariable);
+        var calls = new List<(string Host, string? Key)>();
+        using var connections = new ProviderConnections(vault, new NativeProviders(new AmpFixtureHandler(request =>
+        {
+            calls.Add((request.RequestUri!.Host, request.Headers.Authorization?.Parameter));
+            return new(HttpStatusCode.OK) { Content = new StringContent("""{"model_remains":[{"model_name":"general","current_interval_remaining_percent":20}]}""") };
+        })));
+        try
+        {
+            foreach (var key in environment.Keys) Environment.SetEnvironmentVariable(key, null);
+            foreach (var slot in slots) vault.Delete(slot);
+            vault.Save(legacy, "fixture-old");
+            var read = await connections.FetchAsync("minimax", settings.Current, CancellationToken.None);
+            Require(read.State == ReadingState.Ready && calls.Count == 1 && calls[0] == ("api.minimax.io", "fixture-old")
+                && vault.Load(marker) == "global", "The earlier MiniMax key was not bound to Global.");
+            var scope = connections.Scope("minimax");
+            vault.Delete(marker);
+            ProviderConnections.BindMiniMaxLegacy(vault);
+            vault.Save(selected, "cn");
+            Require((await connections.FetchAsync("minimax", settings.Current, CancellationToken.None)).State == ReadingState.NeedsAuth
+                && calls.Count == 1 && vault.Load(marker) == "global", "The earlier key crossed the region change.");
+            vault.Save(legacy + ":cn", "fixture-cn");
+            var stale = await connections.FetchForStoreAsync("minimax", settings.Current, scope, CancellationToken.None);
+            Require(stale.SourceChanged && calls.Count == 1, "A stale refresh fetched a different MiniMax account.");
+            var china = await connections.FetchAsync("minimax", settings.Current, CancellationToken.None);
+            Require(china.State == ReadingState.Ready && calls.Count == 2 && calls[1] == ("api.minimaxi.com", "fixture-cn")
+                && vault.Load(legacy) == "fixture-old", "The selected MiniMax key changed the legacy slot.");
+            vault.Delete(marker);
+            ProviderConnections.RemoveOwnedMiniMaxKey(vault, legacy + ":cn");
+            Require((await connections.FetchAsync("minimax", settings.Current, CancellationToken.None)).State == ReadingState.NeedsAuth
+                && calls.Count == 2 && vault.Load(legacy) == "fixture-old", "Removing a key reactivated an unassigned account.");
+            vault.Delete(marker);
+            vault.Save(selected, "unknown");
+            ProviderConnections.BindMiniMaxLegacy(vault);
+            vault.Save(selected, "cn");
+            Require((await connections.FetchAsync("minimax", settings.Current, CancellationToken.None)).State == ReadingState.NeedsAuth
+                && calls.Count == 2 && vault.Load(marker) == ProviderConnections.MiniMaxPending, "Invalid region migrated to China.");
+            var version = vault.Version(legacy)!;
+            var pending = vault.Version(marker)!;
+            Require(!ProviderConnections.ConfirmMiniMaxRegion(vault, "global", version, pending)
+                && ProviderConnections.ConfirmMiniMaxRegion(vault, "cn", version, pending)
+                && !ProviderConnections.ConfirmMiniMaxRegion(vault, "cn", version, pending), "MiniMax confirmation was stale or repeated.");
+            Require((await connections.FetchAsync("minimax", settings.Current, CancellationToken.None)).State == ReadingState.Ready
+                && calls.Count == 3 && calls[2] == ("api.minimaxi.com", "fixture-old"), "Confirmed MiniMax key was unavailable.");
+        }
+        finally
+        {
+            foreach (var (key, value) in previous) { if (value is null) vault.Delete(key); else vault.Save(key, value); }
+            foreach (var (key, value) in environment) Environment.SetEnvironmentVariable(key, value);
+        }
+    }
+
     private static async Task MiniMaxConnectionRegression(DashboardWindow owner, AppSettingsStore settings, CredentialVault vault, string directory)
     {
         var enabled = settings.Current.EnabledProviders; var requests = 0; var changeOnResponse = false;

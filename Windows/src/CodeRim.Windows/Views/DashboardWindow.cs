@@ -874,11 +874,12 @@ internal sealed partial class DashboardWindow : Window
     {
         try
         {
+            if (id == "minimax" && key == "setting:minimax:MINIMAX_REGION") ProviderConnections.BindMiniMaxLegacy(vault);
             vault.Save(key, value); store.InvalidateAccount(id);
             if (navigate) Navigate(id);
             _ = store.RefreshProviderAsync(id);
         }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Security.Cryptography.CryptographicException)
+        catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or System.Security.Cryptography.CryptographicException)
         { MessageBox.Show(this, failure, "CodeRim"); }
     }
     private void AddSettingField(string key, string id)
@@ -930,8 +931,19 @@ internal sealed partial class DashboardWindow : Window
         }));
         body.Children.Add(Ui.Button("Remove saved value", () =>
         {
-            try { vault.Delete(key); if (id == "minimax" && key == "provider:minimax:" + vault.Load("setting:minimax:LEGACY_REGION")) vault.Delete("provider:minimax"); store.InvalidateAccount(id); result.Text = "Removed."; _ = store.RefreshProviderAsync(id); }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { result.Text = "Could not remove the setting."; }
+            try
+            {
+                if (OwnedProviderAccess.Enabled && id == "minimax" && key is "provider:minimax:global" or "provider:minimax:cn")
+                    ProviderConnections.RemoveOwnedMiniMaxKey(vault, key);
+                else
+                {
+                    vault.Delete(key);
+                    if (id == "minimax" && key == "provider:minimax:" + vault.Load(ProviderConnections.MiniMaxMarker)) vault.Delete("provider:minimax");
+                }
+                store.InvalidateAccount(id); result.Text = "Removed."; _ = store.RefreshProviderAsync(id);
+            }
+            catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException or System.Security.Cryptography.CryptographicException)
+            { result.Text = "Could not remove the setting."; }
         })); body.Children.Add(result);
     }
     private void MoveProvider(string id, int direction)

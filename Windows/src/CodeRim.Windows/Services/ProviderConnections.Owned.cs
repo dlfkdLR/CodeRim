@@ -12,22 +12,29 @@ internal sealed partial class ProviderConnections
         : (id == "clinepass" && key == "CLINE_API_KEY") || (id == "openrouter" && key == "OPENROUTER_MANAGEMENT_API_KEY") || OwnedProviderAccess.AllowsEnvironmentSetting(key) ? EffectiveSetting(vault, id, key)
         : vault.Load("setting:" + id + ":" + key)?.Trim();
 
-    private string? OwnedCredential(string id)
+    private string? OwnedCredential(string id, out string? regionSetting)
     {
+        // Read the region once. The account scope and the endpoint must use
+        // the same setting that selected the key, even during a picker change.
+        regionSetting = null;
         if (id == "clinepass") return EffectiveSetting(vault, id, "CLINE_API_KEY");
         var keys = OwnedProviderAccess.CredentialKeys(id);
         if (keys.Count == 0) return null;
         if (id == "moonshot")
-            return MoonshotAuthentication.Region(OwnedSetting(id, "MOONSHOT_REGION")) is { } moonshotRegion
+        {
+            regionSetting = OwnedSetting(id, "MOONSHOT_REGION");
+            return MoonshotAuthentication.Region(regionSetting) is { } moonshotRegion
                 ? MoonshotAuthentication.Credential(moonshotRegion, vault.Load, Environment.GetEnvironmentVariable) : null;
+        }
         if (id == "deepseek")
             return DeepSeekAuthentication.Resolve("api", vault.Load, Environment.GetEnvironmentVariable)?.Token;
         if (id == "minimax")
         {
-            var region = MiniMaxAuthentication.Region(OwnedSetting(id, "MINIMAX_REGION"));
+            regionSetting = OwnedSetting(id, "MINIMAX_REGION");
+            var region = MiniMaxAuthentication.Region(regionSetting);
             if (region is null) return null;
             return vault.Load("provider:minimax:" + region)
-                ?? (vault.Load("setting:minimax:LEGACY_REGION") == region ? vault.Load("provider:minimax") : null)
+                ?? (MiniMaxLegacyRegion(vault, region) == region ? vault.Load("provider:minimax") : null)
                 ?? (MiniMaxAuthentication.Region(Environment.GetEnvironmentVariable("MINIMAX_REGION")) == region
                     ? Environment.GetEnvironmentVariable("MINIMAX_CODING_API_KEY") ?? Environment.GetEnvironmentVariable("MINIMAX_API_KEY") : null);
         }
@@ -67,12 +74,19 @@ internal sealed partial class ProviderConnections
     {
         if (id is "codex" or "claude") return SelectedAccount(id)?.Identity.Id;
         if (OwnedProviderAccess.HasLocalEndpoint(id)) return null;
-        var key = OwnedCredential(id);
-        if (key is null) return null;
+        var key = OwnedCredential(id, out var region);
+        return key is null ? null : OwnedScope(id, key, region);
+    }
+
+    private string OwnedScope(string id, string key, string? region)
+    {
         ScriptProviders.TryGetOwnedDefinition(id, out var script);
         var names = ScopeSettingNames(id, script);
-        return HashOwnedScope(id, key, names.Select(name => ReadScopeSetting(id, name, script, key)));
+        return HashOwnedScope(id, key, names.Select(name => IsOwnedRegion(id, name) ? region : ReadScopeSetting(id, name, script, key)));
     }
+
+    private static bool IsOwnedRegion(string id, string name) =>
+        (id, name) is ("moonshot", "MOONSHOT_REGION") or ("minimax", "MINIMAX_REGION");
 
     private string? ReadScopeSetting(string id, string name, ScriptDefinition? script, string credential)
     {
@@ -130,7 +144,10 @@ internal sealed partial class ProviderConnections
         }
         if (!OwnedProviderAccess.HasKey(id) && !OwnedProviderAccess.HasLocalEndpoint(id))
             return new(id, ReadingState.Unsupported, [], Message: OwnedProviderAccess.Unavailable);
-        var credential = OwnedCredential(id);
+        var credential = OwnedCredential(id, out var region);
+        if (capture is not null && id is "moonshot" or "minimax"
+            && capture.SourceScope != (credential is null ? null : OwnedScope(id, credential, region)))
+            return ChangedConnection(id, capture);
         if (id is "factory" or "groq" && credential is not null && !OwnedProviderAccess.IsPlainApiKey(credential)) credential = null;
         if (credential is null && !OwnedProviderAccess.HasLocalEndpoint(id))
         {
@@ -142,6 +159,7 @@ internal sealed partial class ProviderConnections
         {
             "DEEPSEEK_USAGE_SOURCE" or "KIMI_USAGE_SOURCE" or "AMP_USAGE_SOURCE" or "ALIBABA_CODING_PLAN_SOURCE" or "MINIMAX_USAGE_SOURCE" => "api",
             "ANTIGRAVITY_USAGE_SOURCE" => "oauth",
+            _ when IsOwnedRegion(id, name) => region,
             _ => OwnedSetting(id, name)
         };
         if (ScriptProviders.TryGetOwnedDefinition(id, out var script))

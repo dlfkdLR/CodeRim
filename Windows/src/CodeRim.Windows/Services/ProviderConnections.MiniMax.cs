@@ -9,11 +9,40 @@ internal sealed partial class ProviderConnections
     private sealed record MiniMaxChoice(string Mode, string Region, string Source, string? Raw, MiniMaxWebCredential? Web);
     internal static void BindMiniMaxLegacy(CredentialVault vault)
     {
-        // Bind the legacy slot before a region change without decrypting an unrelated API credential.
-        if (vault.Load("setting:minimax:LEGACY_REGION") is null
-            && MiniMaxAuthentication.Region(EffectiveSetting(vault, "minimax", "MINIMAX_REGION")) is { } region)
-            vault.Save("setting:minimax:LEGACY_REGION", region);
+        var region = MiniMaxAuthentication.Region(EffectiveSetting(vault, "minimax", "MINIMAX_REGION"));
+        if (region is not null || OwnedProviderAccess.Enabled)
+            _ = MiniMaxLegacyRegion(vault, region);
     }
+
+    internal const string MiniMaxMarker = "setting:minimax:LEGACY_REGION";
+    internal const string MiniMaxPending = "unconfirmed";
+
+    private static string? MiniMaxLegacyRegion(CredentialVault vault, string? region)
+    {
+        var saved = vault.Load(MiniMaxMarker);
+        if (saved is not null || vault.Version("provider:minimax") is null) return saved;
+        // Only the first reader may claim the old slot. A concurrent picker
+        // change must honor the winner without touching the saved API key.
+        var binding = region ?? MiniMaxPending;
+        return vault.SaveIfUnchanged(MiniMaxMarker, null, binding) ? binding : vault.Load(MiniMaxMarker);
+    }
+
+    internal static void RemoveOwnedMiniMaxKey(CredentialVault vault, string key)
+    {
+        // An unassigned older account must not silently replace a removed key.
+        var binding = MiniMaxLegacyRegion(vault, null);
+        vault.Delete(key);
+        if (key == "provider:minimax:" + binding) vault.Delete("provider:minimax");
+    }
+    internal static bool ConfirmMiniMaxRegion(CredentialVault vault, string region, string keyVersion, string markerVersion)
+    {
+        if (region is not ("global" or "cn")
+            || MiniMaxAuthentication.Region(EffectiveSetting(vault, "minimax", "MINIMAX_REGION")) != region
+            || vault.Version("provider:minimax") != keyVersion || vault.Version("provider:minimax:" + region) is not null)
+            return false;
+        return vault.SaveIfUnchanged(MiniMaxMarker, markerVersion, region);
+    }
+
     private MiniMaxChoice? ResolveMiniMax(BrowserCookieJar? browserOverride = null)
     {
         var region = MiniMaxAuthentication.Region(EffectiveSetting(vault, "minimax", "MINIMAX_REGION"));

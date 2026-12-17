@@ -52,6 +52,7 @@ internal sealed partial class DashboardWindow
                 _ => "provider:" + id
             };
             if (id == "moonshot") body.Children.Add(Ui.Text(key.EndsWith(":china", StringComparison.Ordinal) ? "Moonshot China API key" : "Moonshot International API key"));
+            if (id == "minimax") AddPendingMiniMaxKey(key);
             if (id == "ollama") AddOwnedOllamaKey(key);
             else AddSecretField(key, id, id == "copilot" ? "Save access token" : "Save API key");
         }
@@ -78,6 +79,40 @@ internal sealed partial class DashboardWindow
             if (field.Type == "secure") AddSecretField(key, id, "Save credential");
             else AddSettingField(key, id);
         }
+    }
+
+    private void AddPendingMiniMaxKey(string key)
+    {
+        const string legacy = "provider:minimax";
+        const string marker = ProviderConnections.MiniMaxMarker;
+        string? Region() => MiniMaxAuthentication.Region(ProviderConnections.EffectiveSetting(vault, "minimax", "MINIMAX_REGION"));
+        try
+        {
+            if (vault.Version(legacy) is not { } version || vault.Version(key) is not null
+                || vault.LoadVersioned(marker) is not { Value: ProviderConnections.MiniMaxPending } pending
+                || Region() is not { } region || key != legacy + ":" + region) return;
+            var name = region == "cn" ? "China" : "Global";
+            var feedback = Ui.Text("An earlier MiniMax API key is saved. Confirm its region to use it.", 12);
+            body.Children.Add(feedback);
+            body.Children.Add(Ui.Button("Use earlier key for " + name, () =>
+            {
+                try
+                {
+                    if (!ProviderConnections.ConfirmMiniMaxRegion(vault, region, version, pending.Version))
+                    {
+                        feedback.Text = "The connection changed. Reopen MiniMax settings.";
+                        return;
+                    }
+                    store.InvalidateAccount("minimax");
+                    Navigate("minimax");
+                    _ = store.RefreshProviderAsync("minimax");
+                }
+                catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or CryptographicException)
+                { feedback.Text = "Could not confirm the key’s region."; }
+            }));
+        }
+        catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or CryptographicException)
+        { body.Children.Add(Ui.Text("Could not check the earlier MiniMax key.", 12)); }
     }
 
     private void AddEarlierScriptKey(string id)

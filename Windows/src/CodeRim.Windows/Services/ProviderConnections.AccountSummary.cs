@@ -30,7 +30,7 @@ internal sealed partial class ProviderConnections
         {
             if (OwnedProviderAccess.Enabled)
             {
-                var owned = OwnedCredential(id);
+                var owned = OwnedCredential(id, out _);
                 if (owned is null) return null;
                 return id == "glm" && GlmAuthentication.Clean(owned) is { } glm
                     ? NativeAccountSummary.Glm(new(glm, OwnedSetting(id, "Z_AI_REGION") ?? "global", "api"))

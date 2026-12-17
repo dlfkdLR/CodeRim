@@ -431,6 +431,8 @@ internal static partial class NativeSmoke
                 dashboard.Navigate("usage");
             }
             Record("Owned account settings, explicit keys and rejected external connection controls");
+            await OwnedMiniMaxRegionRegression(settings, vault);
+            Record("Earlier MiniMax API keys remain bound to the original region through a selection change");
         }
         await MoonshotRegionRegression(dashboard, settings, vault, directory);
         Record("Moonshot region switching preserves separate encrypted keys");
