@@ -111,9 +111,9 @@ internal sealed partial class ProviderConnections
     private static string HashOwnedScope(string id, string key, IEnumerable<string?> values) =>
         ScopeHash(JsonSerializer.Serialize(new { source = "coderim-owned-v1", id, key, settings = values.ToArray() }));
 
-    private static ProviderReading ChangedConnection(string id, RotationCapture capture)
+    private static ProviderReading ChangedConnection(string id, RotationCapture? capture)
     {
-        capture.SourceChanged = true;
+        if (capture is not null) capture.SourceChanged = true;
         return new(id, ReadingState.Unavailable, [], Message: "The connection changed. Refresh the selected account.");
     }
 
@@ -132,9 +132,12 @@ internal sealed partial class ProviderConnections
             try
             {
                 var read = await SavedAccountLimitReader.ReadAsync(selected, executable, token: token).ConfigureAwait(false);
-                if (read.RotatedCredential is { } rotated) accounts.StoreRotated(selected, rotated);
+                var identity = read.RotatedCredential is { } rotated
+                    ? accounts.StoreRotatedIdentity(selected, rotated)
+                    : selected.Identity;
+                if (identity is null) return ChangedConnection(id, capture);
                 return new(id, read.Windows.Count > 0 ? ReadingState.Ready : ReadingState.Unavailable, read.Windows, DateTimeOffset.Now,
-                    Plan: selected.Identity.Plan, Account: new(selected.Identity.Email, "Codex"));
+                    Plan: identity.Plan, Account: new(identity.Email, "Codex"));
             }
             catch (SavedAccountReadException error)
             {

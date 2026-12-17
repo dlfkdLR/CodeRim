@@ -98,17 +98,23 @@ internal sealed class SavedAccounts(CredentialVault vault, Func<AccountOperation
     /// <summary>
     /// Renew only an unchanged saved credential; removal/replacement wins and failed persistence returns false.
     /// </summary>
-    internal bool StoreRotated(SavedLogin original, string renewedCredential)
+    internal bool StoreRotated(SavedLogin original, string renewedCredential) =>
+        StoreRotatedIdentity(original, renewedCredential) is not null;
+
+    // Return only the identity accepted by the compare-and-swap. Reading the
+    // store again could pair this response with a later sign-in.
+    internal LoginIdentity? StoreRotatedIdentity(SavedLogin original, string renewedCredential)
     {
         var provider = original.Provider; var id = original.Identity.Id;
         var snapshot = vault.LoadVersioned(AccountsKey(provider));
-        if (snapshot is null) return false;
+        if (snapshot is null) return null;
         var renewed = ParseLogin(provider, renewedCredential, null);
-        if (renewed.Identity.Id != id) return false;
+        if (renewed.Identity.Id != id) return null;
         var accounts = ParseSaved(provider, snapshot.Value);
-        if (accounts.SingleOrDefault(x => x.Identity.Id == id)?.Credential != original.Credential) return false;
+        if (accounts.SingleOrDefault(x => x.Identity.Id == id)?.Credential != original.Credential) return null;
         var updated = accounts.Select(x => x.Identity.Id == id ? renewed : x).ToArray();
-        return vault.SaveIfUnchanged(AccountsKey(provider), snapshot.Version, JsonSerializer.Serialize(updated));
+        return vault.SaveIfUnchanged(AccountsKey(provider), snapshot.Version, JsonSerializer.Serialize(updated))
+            ? renewed.Identity : null;
     }
     internal static string? CurrentAccountLabel(string provider, bool synthetic)
     {
