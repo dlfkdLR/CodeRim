@@ -1,0 +1,204 @@
+{
+ "date": "2026-12-18",
+ "host": "macOS 26.6.2 arm64, synthetic data only",
+ "branch": "migration/full-rust",
+ "reference": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+ "lastHosted": "5d832301ea4fa6f3e8128895db839d7465639506",
+ "hosted": {
+  "263": {
+   "ordinary": {
+    "run": 725,
+    "head": "9c2f118e0a1337abc6b6586bf2ac71df19c0bb0d",
+    "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/50017701159",
+    "outcome": "failure",
+    "counts": {
+     "success": 4,
+     "cancelled": 1,
+     "failure": 1
+    }
+   },
+   "windows": {
+    "run": 728,
+    "head": "9c2f118e0a1337abc6b6586bf2ac71df19c0bb0d",
+    "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/50017701092",
+    "outcome": "success",
+    "counts": {
+     "success": 7,
+     "skipped": 1
+    }
+   },
+   "parity": {
+    "run": 263,
+    "head": "9c2f118e0a1337abc6b6586bf2ac71df19c0bb0d",
+    "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/50017701152",
+    "outcome": "failure",
+    "counts": {
+     "success": 18,
+     "failure": 7,
+     "cancelled": 3,
+     "skipped": 4
+    }
+   }
+  },
+  "264": {
+   "ordinary": {
+    "run": 726,
+    "head": "4384249c930e0631009f086deaaab84d289d6b76",
+    "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/50024116720",
+    "outcome": "success",
+    "counts": {
+     "success": 3,
+     "skipped": 3
+    }
+   },
+   "windows": {
+    "run": 729,
+    "head": "4384249c930e0631009f086deaaab84d289d6b76",
+    "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/50024116673",
+    "outcome": "success",
+    "counts": {
+     "success": 7,
+     "skipped": 1
+    }
+   },
+   "parity": {
+    "run": 264,
+    "head": "4384249c930e0631009f086deaaab84d289d6b76",
+    "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/50024116664",
+    "outcome": "failure",
+    "counts": {
+     "success": 19,
+     "cancelled": 3,
+     "failure": 3,
+     "skipped": 7
+    }
+   }
+  },
+  "265": {
+   "ordinary": {
+    "run": 727,
+    "head": "5d832301ea4fa6f3e8128895db839d7465639506",
+    "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/50034433435",
+    "outcome": "success",
+    "counts": {
+     "success": 3,
+     "skipped": 3
+    }
+   },
+   "windows": {
+    "run": 730,
+    "head": "5d832301ea4fa6f3e8128895db839d7465639506",
+    "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/50034433581",
+    "outcome": "success",
+    "counts": {
+     "success": 7,
+     "skipped": 1
+    }
+   },
+   "parity": {
+    "run": 265,
+    "head": "5d832301ea4fa6f3e8128895db839d7465639506",
+    "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/50034433445",
+    "outcome": "failure",
+    "counts": {
+     "failure": 5,
+     "success": 14,
+     "cancelled": 6,
+     "skipped": 7
+    }
+   }
+  }
+ },
+ "beforeFix": {
+  "appleSQLite": {
+   "sqlite": "3.51.0",
+   "faultRuns": 64,
+   "forcedKills": 40,
+   "pinnedRows": 32,
+   "rejectedCommits": 20,
+   "fullRetries": 4
+  },
+  "windowsRepository": {
+   "host": "macOS arm64, .NET 10 managed and Rust-linked hosts, CS1701",
+   "counts": {
+    "controls": 4,
+    "SIGKILL": 16,
+    "beforeCommit": 8,
+    "afterCommit": 8,
+    "withPinnedReader": 8,
+    "withoutPinnedReader": 8,
+    "writerInterrupts": 4,
+    "interruptAfterUpsertStarted": 1500,
+    "replayMatchesControls": 20,
+    "unexpectedDivergences": 0
+   },
+   "nativeWindows": false
+  },
+  "rebuild": "Both v2.1.41 and 5d832301 lost all 110 saved tokens when rebuild began with a cancelled task or an insert was rejected. Each storage transaction was isolated but the reset committed before replay."
+ },
+ "relay": {
+  "commit": "1480c726a507c6dfed47b6a51ef1cf4d31af5297",
+  "direct": {
+   "direct-baseline.log": {
+    "tests": 3,
+    "pass": 0,
+    "fail": 3,
+    "skipped": 0
+   },
+   "proposal.log": {
+    "tests": 138,
+    "pass": 138,
+    "fail": 0,
+    "skipped": 0
+   }
+  },
+  "localWorker": "Node, Wasm and file SQLite adapter. Corrupt phone view returned 500. Reopen kept 40213 tokens and sequence 9. First authenticated failure consumed the grant. QR poll returned 401. Repair and retry after 301 seconds returned 200."
+ },
+ "macOS": {
+  "commit": "78b3046944442a57adaa7f69446ae29cde5b3eee",
+  "swiftBuild": "Debug, linked Rust, warnings as errors",
+  "storage": {
+   "maintenance": 67,
+   "sourceCommit": 44
+  },
+  "preliminary": "Before strict directory enumeration, both Swift-only and Rust-linked collectors retained all tables in 18 failure cases each. Four dedicated children per variant were killed after the first source and before the second completed. All eight reopened at 110 and retried at 280.",
+  "lineBoundary": {
+   "size": 2096352,
+   "offset": 2096352,
+   "report": {
+    "epoch": 5,
+    "result": "ok",
+    "rows": 2,
+    "sources": 1,
+    "tokens": 260
+   }
+  },
+  "integrated": "Two providers, one inaccessible directory, a dangling root and a denied file. All six retained 260 tokens through reopen and retry. Missing optional roots remain allowed.",
+  "nativeXCTest": {
+   "firstPassed": 95,
+   "firstSkipped": 1,
+   "independentProjection": "Re-ran the skipped case with 240 synthetic numeric events and 60 duplicates. The independent period totals matched, 44949 lifetime tokens.",
+   "afterLinkFix": "Five discovery tests including one new case and one affected store lifecycle test passed."
+  },
+  "suites": [
+   "UsageStoreLifecycleTests",
+   "ClaudeUsageTests",
+   "CodexUsageCollectorTests",
+   "SQLiteDatabaseTests",
+   "CodexSourceDiscoveryTests",
+   "CompanionPeriodTests"
+  ]
+ },
+ "rust": {
+  "passed": 151,
+  "ignored": 0,
+  "fmt": "passed",
+  "clippy": "workspace, all targets, locked, deny warnings"
+ },
+ "limitations": [
+  "Partial inventory remains possible if paths have actually disappeared, including missing parent symlinks. A successful rebuild uses observable sources. Explicit Clear retains its own cutoff semantics.",
+  "Rollback covers failures through commit. A later display read can still fail. A long rebuild holds the SQLite writer until completion or rollback.",
+  "SIGKILL and page limits simulate process loss and capacity errors. Actual power loss, disk exhaustion, signed installers, Intel and Windows hardware, iPhone, Cloudflare and APNs are unverified.",
+  "Direct checks and independent review are separate from the INCONCLUSIVE development-harness verdict. No approval or deployment."
+ ]
+}
