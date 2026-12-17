@@ -75,6 +75,10 @@ internal static class Program
                     if (id.GetInt32() == 1) Console.WriteLine("{\"id\":1,\"result\":{}}");
                     else
                     {
+                        if (rpcMode == "non-object") Console.WriteLine("[]");
+                        if (rpcMode == "invalid-id") Console.WriteLine("""{"id":true,"result":{}}""");
+                        if (rpcMode == "invalid-key") Console.WriteLine("""{"id":2,"result":{},"\ud800":0}""");
+                        if (rpcMode == "string-id") Console.WriteLine("""{"id":"2","result":{}}""");
                         var method = request.RootElement.GetProperty("method").GetString();
                         var hasParameters = request.RootElement.TryGetProperty("params", out var parameters);
                         var valid = method switch

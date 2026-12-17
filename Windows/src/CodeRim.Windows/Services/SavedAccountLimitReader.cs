@@ -20,6 +20,16 @@ internal static class SavedAccountLimitReader
 {
     internal delegate Task<JsonElement> Rpc(string executable, string method, IReadOnlyDictionary<string, string?> environment, CancellationToken token);
 
+    internal static IReadOnlyList<LimitWindow> ParseResponse(JsonElement result)
+    {
+        // JsonDocument defers decoding escaped UTF-16 until a name or a string is read.
+        try { return Codex(result); }
+        catch (InvalidOperationException error) when (error is not ObjectDisposedException)
+        {
+            throw new InvalidDataException("Invalid Codex account limit response.", error);
+        }
+    }
+
     /// <summary>Limits for <paramref name="saved"/>, plus the renewed credential when the probe rotated it.</summary>
     internal static async Task<(IReadOnlyList<LimitWindow> Windows, string? RotatedCredential)> ReadAsync(
         SavedLogin saved, string executable, Rpc? rpc = null, CancellationToken token = default)
@@ -40,7 +50,7 @@ internal static class SavedAccountLimitReader
             try
             {
                 var result = await rpc(executable, "account/rateLimits/read", IsolatedAccountSignIn.EnvironmentFor("codex", root), token).ConfigureAwait(false);
-                windows = Codex(result);
+                windows = ParseResponse(result);
             }
             catch (Exception error) { failure = error; }
             // The probe may have renewed the login whether or not the read worked.

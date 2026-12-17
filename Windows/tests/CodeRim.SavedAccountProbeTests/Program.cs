@@ -13,12 +13,40 @@ try
         foreach (var mutation in new[] { "unchanged", "remove", "sign-in" })
             await SuspendedProbe(fails, mutation);
     CompareExchangeRejectsAWriteAfterSnapshot();
-    Console.WriteLine("Saved-account probe checks passed (7 scenarios).");
+    foreach (var renewed in new[] { false, true })
+    {
+        await InvalidResponse("""{"rateLimits":{"limitName":"\ud800"}}""", renewed);
+        await InvalidResponse("""{"rateLimitsByLimitId":{"\udfff":{}}}""", renewed);
+    }
+    Console.WriteLine("Saved-account probe checks passed (11 scenarios).");
 }
 finally
 {
     Environment.SetEnvironmentVariable("CODERIM_DATA_DIR", previous);
     Directory.Delete(root, recursive: true);
+}
+
+static async Task InvalidResponse(string json, bool renewed)
+{
+    var original = Login("1"); var replacement = Login("2");
+    using var payload = JsonDocument.Parse(json);
+    string? home = null;
+    try
+    {
+        await SavedAccountLimitReader.ReadAsync(original, "synthetic-never-launched", (_, _, environment, _) =>
+        {
+            home = environment["CODEX_HOME"]!;
+            if (renewed) File.WriteAllText(Path.Combine(home, "auth.json"), replacement.Credential);
+            return Task.FromResult(payload.RootElement);
+        });
+        throw new InvalidOperationException("Malformed account limits were accepted.");
+    }
+    catch (InvalidDataException error) when (!renewed && error.InnerException is InvalidOperationException) { }
+    catch (SavedAccountReadException error) when (renewed && error.InnerException is InvalidDataException)
+    {
+        Check(error.RotatedCredential == replacement.Credential, "malformed limits lost the renewed login");
+    }
+    Check(home is not null && !Directory.Exists(home), "malformed limits left the private home behind");
 }
 
 static async Task SuspendedProbe(bool fails, string mutation)

@@ -49,7 +49,7 @@ internal sealed partial class ProviderConnections : IDisposable
                 var executable = settings.CodexExecutable ?? ResolveCodex();
                 if (executable is null) return new(id, ReadingState.NeedsAuth, [], Message: "Install Codex and sign in, or select codex.exe in Settings.");
                 var result = await AppServerClient.ReadAsync(executable, "account/rateLimits/read", token).ConfigureAwait(false);
-                var windows = ProviderParsers.Codex(result);
+                var windows = SavedAccountLimitReader.ParseResponse(result);
                 return new(id, windows.Count > 0 ? ReadingState.Ready : ReadingState.Unavailable, windows, DateTimeOffset.Now,
                     windows.Count > 0 ? null : "No account limit was returned.");
             }

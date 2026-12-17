@@ -182,6 +182,16 @@ public static class BoundedProcess
 
 public static class AppServerClient
 {
+    private static bool TryReadField(JsonElement root, string field, out JsonElement value)
+    {
+        // An unrelated key can contain invalid UTF-16 discovered during property lookup.
+        try { return root.TryGetProperty(field, out value); }
+        catch (InvalidOperationException error) when (error is not ObjectDisposedException)
+        {
+            throw new InvalidDataException("Invalid account service response field.", error);
+        }
+    }
+
     public static Task<JsonElement> ReadAsync(string executable, string method, CancellationToken cancellationToken = default)
         => ReadAsync(executable, method, null, true, cancellationToken);
 
@@ -230,8 +240,14 @@ public static class AppServerClient
                     var line = text[..newline]; text = text[(newline + 1)..];
                     using var document = JsonDocument.Parse(line);
                     var root = document.RootElement;
-                    if (!root.TryGetProperty("id", out var id) || !id.TryGetInt32(out var number)) continue;
-                    if (root.TryGetProperty("error", out _)) throw new IOException("Sign in to the provider and refresh.");
+                    if (root.ValueKind != JsonValueKind.Object)
+                        throw new InvalidDataException("Expected an account service response object.");
+                    // Notifications and string IDs cannot match either of our numeric requests.
+                    if (!TryReadField(root, "id", out var id) || id.ValueKind == JsonValueKind.String) continue;
+                    if (id.ValueKind != JsonValueKind.Number)
+                        throw new InvalidDataException("Invalid account service response ID.");
+                    if (!id.TryGetInt32(out var number)) continue;
+                    if (TryReadField(root, "error", out _)) throw new IOException("Sign in to the provider and refresh.");
                     if (number == 1)
                     {
                         await Send("""{"method":"initialized","params":{}}""").ConfigureAwait(false);
@@ -239,7 +255,7 @@ public static class AppServerClient
                         else if (method == "account/read") await Send(JsonSerializer.Serialize(new { id = 2, method, @params = new { refreshToken = false } })).ConfigureAwait(false);
                         else await Send(JsonSerializer.Serialize(new { id = 2, method })).ConfigureAwait(false);
                     }
-                    else if (number == 2 && root.TryGetProperty("result", out var result)) return result.Clone();
+                    else if (number == 2 && TryReadField(root, "result", out var result)) return result.Clone();
                 }
                 pending.Clear(); pending.Append(text);
             }

@@ -35,6 +35,26 @@ public sealed class AppServerProtocolTests : IDisposable
         else if (method == "config/read") Assert.False(parameters.GetProperty("includeLayers").GetBoolean());
         else Assert.Equal(JsonValueKind.Null, parameters.ValueKind);
     }
+    [Theory]
+    [InlineData("non-object")]
+    [InlineData("invalid-id")]
+    [InlineData("invalid-key")]
+    public async Task MalformedAccountFramesAreDataErrors(string mode)
+    {
+        var environment = ChildEnvironment();
+        environment["SYNTHETIC_RPC_MODE"] = mode;
+        await Assert.ThrowsAsync<InvalidDataException>(() => AppServerClient.ReadAsync(Executable,
+            "account/rateLimits/read", environment, false, TestContext.Current.CancellationToken));
+    }
+    [Fact]
+    public async Task UnrelatedStringIdDoesNotSupplyTheNumericResponse()
+    {
+        var environment = ChildEnvironment();
+        environment["SYNTHETIC_RPC_MODE"] = "string-id";
+        var result = await AppServerClient.ReadAsync(Executable, "account/rateLimits/read", environment,
+            false, TestContext.Current.CancellationToken);
+        Assert.Equal("account/rateLimits/read", result.GetProperty("method").GetString());
+    }
     [Fact]
     public async Task StrictChildRejectsThePreviousAccountRequest()
     {
