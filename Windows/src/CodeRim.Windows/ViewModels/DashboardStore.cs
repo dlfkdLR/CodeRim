@@ -339,10 +339,29 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
             if (!disposed && generation != Generation(id)) _ = RefreshProviderAsync(id);
         }
     }
+    // The dispatcher owns projection. The SQLite worker may publish a prepared
+    // snapshot during Clear, without calling back into the dispatcher.
+    private readonly object companionWriteLock = new();
+    private CompanionSnapshot? pendingClearSnapshot;
+    private volatile string? clearedCompanionProvider;
+
+    private void TryPersist()
+    {
+        try { Persist(); }
+        catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or JsonException or System.Security.SecurityException)
+        { Status = "The latest reading could not be saved. Retry refresh."; }
+    }
+
     private void Persist()
     {
         if (disposed || Synthetic) return;
-        CompanionFile.Write(CreateCompanionSnapshot(DateTimeOffset.Now));
+        lock (companionWriteLock)
+        {
+            var snapshot = CreateCompanionSnapshot(DateTimeOffset.Now);
+            // Keep remote readings and account invalidations made while SQLite was busy.
+            if (pendingClearSnapshot is not null) pendingClearSnapshot = snapshot;
+            CompanionFile.Write(snapshot);
+        }
     }
     internal CompanionSnapshot CreateCompanionSnapshot(DateTimeOffset now) => new(1, now,
         settings.Current.EnabledProviders.Select(id =>
@@ -362,7 +381,8 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
                 display = CompanionLimitPresentation.ForDisplay(owned, account.RawPlan);
             }
             return new CompanionProvider(id, ProviderCatalog.Find(id)!.Name, true,
-                Usage.TryGetValue(id, out var usage) ? CompanionFile.Local(usage, now) : null,
+                id == clearedCompanionProvider ? CompanionFile.Local(UsageSnapshot.Empty, now) :
+                    Usage.TryGetValue(id, out var usage) ? CompanionFile.Local(usage, now) : null,
                 // Account display metadata stays in the owner-scoped restart cache,
                 // not the public quota projection used by companion consumers.
                 display with { Account = null }, scopes.GetValueOrDefault(id),
@@ -565,9 +585,7 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
     {
         generations[id] = Generation(id) + 1; Readings.Remove(id); lastRefresh.Remove(id);
         accountSummaries.Remove(id); accountPlans.Remove(id);
-        try { Persist(); }
-        catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or JsonException or System.Security.SecurityException)
-        { Status = "The latest reading could not be saved. Retry refresh."; }
+        TryPersist();
         // In-memory ownership invalidation must complete even on a read-only disk.
         Changed();
     }

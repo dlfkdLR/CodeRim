@@ -494,7 +494,11 @@ public sealed partial class UsageRepository
         return links.Select(x => x with { Attachments = images.GetValueOrDefault(x.Id) ?? [] }).ToArray();
     }
 
-    public void Clear(string provider, DateTimeOffset cutoff)
+    public void Clear(string provider, DateTimeOffset cutoff) => Clear(provider, cutoff, null);
+
+    // Run only after all deletion statements succeed. A failed publication rolls
+    // back the records, exclusions and cutoff together. Do not reenter SQLite.
+    public void Clear(string provider, DateTimeOffset cutoff, Action? beforeCommit)
     {
         RequireCurrentSchema();
         using var connection = Open();
@@ -519,6 +523,7 @@ public sealed partial class UsageRepository
         command.Parameters.AddWithValue("$minTime", DateTimeOffset.MinValue.ToUnixTimeMilliseconds());
         command.Parameters.AddWithValue("$maxTime", DateTimeOffset.MaxValue.ToUnixTimeMilliseconds());
         command.ExecuteNonQuery();
+        beforeCommit?.Invoke();
         transaction.Commit();
     }
 

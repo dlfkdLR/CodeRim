@@ -27,6 +27,42 @@ internal sealed partial class DashboardStore
         DataOperationMessages[id] = clear ? "Clearing local history…" : "Rebuilding statistics…";
         var task = RunLocalDataOperationAsync(id, clear, epoch); localDataTasks[id] = task; localDataClearOperations[id] = clear; Changed(); return task;
     }
+    private sealed class ClearPublicationException(Exception inner) : IOException("Could not publish cleared usage.", inner);
+
+    private void RefreshPendingClear(object? sender, EventArgs args)
+    {
+        if (disposed) return;
+        lock (companionWriteLock)
+        {
+            if (clearedCompanionProvider is null)
+            {
+                pendingClearSnapshot = CreateCompanionSnapshot(DateTimeOffset.Now);
+                return;
+            }
+        }
+        // The file has already been published. Apply the new provider selection
+        // with the cleared usage still masked until the dispatcher resumes.
+        TryPersist();
+    }
+
+    private void PublishClearedUsage(string id, CancellationToken cancellation)
+    {
+        lock (companionWriteLock)
+        {
+            cancellation.ThrowIfCancellationRequested();
+            var snapshot = pendingClearSnapshot ?? throw new InvalidOperationException();
+            var empty = CompanionFile.Local(UsageSnapshot.Empty, snapshot.GeneratedAt);
+            var providers = snapshot.Providers.Select(p => p.Id == id ? p with { LocalUsage = empty } : p).ToArray();
+            try { CompanionFile.Write(snapshot with { Providers = providers }); }
+            catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException
+                or System.Text.Json.JsonException or System.Security.SecurityException)
+            { throw new ClearPublicationException(error); }
+            // An intervening remote refresh must not undo this write while the
+            // dispatcher's local state still reflects the previous reading.
+            clearedCompanionProvider = id;
+        }
+    }
+
     private async Task RunLocalDataOperationAsync(string id, bool clear, long epoch)
     {
         await Task.Yield(); // Register the shared task before any synchronous completion.
@@ -44,15 +80,32 @@ internal sealed partial class DashboardStore
                 // Before the write, not after it succeeds: if what follows is cancelled or fails, the next
                 // refresh must read the database again rather than republish the numbers held in memory.
                 storedScans.Remove(id);
-                await Task.Run(() => repository.Clear(id, cutoff), cancellation.Token).ConfigureAwait(true); committed = true;
+                // A new CLI reader must never see the old totals after commit, even
+                // if the app exits before the dispatcher resumes. refreshLock admits
+                // just one clear. No live account or UI state crosses to the worker.
+                pendingClearSnapshot = CreateCompanionSnapshot(cutoff);
+                settings.SettingsChanged += RefreshPendingClear;
+                try
+                {
+                    await Task.Run(() => repository.Clear(id, cutoff, () => PublishClearedUsage(id, cancellation.Token)),
+                        cancellation.Token).ConfigureAwait(true);
+                    committed = true;
+                }
+                finally
+                {
+                    settings.SettingsChanged -= RefreshPendingClear;
+                    pendingClearSnapshot = null;
+                    var published = clearedCompanionProvider == id;
+                    clearedCompanionProvider = null;
+                    // A rejected SQLite COMMIT leaves the history intact. Rebuild
+                    // from current account ownership, never restore an old file.
+                    if (!committed && published) TryPersist();
+                }
                 if (!CanPublishLocalAnalytics(id, epoch, maintenance: true)) return;
                 scanners[id].InvalidateCachedSources(); Usage[id] = UsageSnapshot.Empty; Events.Remove(id); SessionDetails.Remove(id);
                 if (id == "codex") CodexAnalyticsLabels = new Dictionary<string, CodexAnalyticsLabel>(StringComparer.OrdinalIgnoreCase);
-                // Clearing has committed. Retire the old totals and task labels before
-                // another await can fail or a companion request can observe them.
                 DataStatistics.Remove(id);
                 PublishLocalAnalyticsRead(id, DateTimeOffset.Now, epoch, maintenance: true);
-                Persist();
                 var clearStatistics = await Task.Run(() => repository.Statistics(id), lifetime.Token).ConfigureAwait(true);
                 if (!CanPublishLocalAnalytics(id, epoch, maintenance: true)) return;
                 DataStatistics[id] = clearStatistics;
@@ -100,6 +153,8 @@ internal sealed partial class DashboardStore
             PublishLocalAnalyticsRead(id, through, epoch, maintenance: true);
             DataOperationMessages[id] = "Statistics rebuilt."; Persist();
         }
+        catch (ClearPublicationException)
+        { DataOperationMessages[id] = "Local history was not cleared. The companion snapshot could not be saved."; }
         catch (OperationCanceledException)
         { DataOperationMessages[id] = committed ? "Local data updated. Refresh to reload the summary." : "The operation was interrupted. Existing statistics were retained."; }
         catch (Exception error) when (IsUnreadableHistory(error) || error is IOException or UnauthorizedAccessException
