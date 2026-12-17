@@ -135,6 +135,10 @@ actor DebugSettingsRelay: MobileRelayServing {
             state.providers = [.init(id: id, name: name, state: "ready",
                 windows: [.init(name: "5h", remainingPercent: 68, resetsAt: now + 7_800), .init(name: "Week", remainingPercent: 41, resetsAt: now + 260_000)],
                 todayTokens: 284_000, localState: "ready", updatedAt: now)]
+            if idleUsage && ProcessInfo.processInfo.arguments.contains("--ui-stale-local-usage") {
+                state.providers = [.init(id: id, name: name, state: "unavailable", windows: [],
+                    todayTokens: 117, localState: "stale", updatedAt: now)]
+            }
             if busy {
                 state.sessions = [.init(providerID: id, phase: .waiting, title: "Review the iPhone dashboard", since: now - 140),
                                   .init(providerID: id, phase: .working, title: "Refactor relay polling", since: now - 610)]

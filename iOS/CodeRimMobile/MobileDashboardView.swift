@@ -336,6 +336,11 @@ struct MobileDashboardView: View {
                     Label("Last reported usage · may be out of date", systemImage: "clock.arrow.circlepath")
                         .font(.footnote).foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                } else if provider.windows.isEmpty && !presentation.showsTokens {
+                    // Yesterday's total can still be present while the desktop recalculates today.
+                    Text(provider.localState == "stale" ? "Usage needs a refresh" :
+                        (IslandReading(state: state, stale: false).quotaMessage ?? "Usage unavailable"))
+                        .font(.subheadline).foregroundStyle(.secondary)
                 }
                 ForEach(provider.windows.indices, id: \.self) { index in
                     UsageBar(window: provider.windows[index], drawsQuota: presentation.drawsQuota)

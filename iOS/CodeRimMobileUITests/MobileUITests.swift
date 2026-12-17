@@ -122,6 +122,17 @@ final class MobileUITests: XCTestCase {
     }
 
     @MainActor
+    func testStaleLocalUsageWithNoQuotaExplainsHiddenTokens() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-settings", "--ui-dashboard", "--ui-idle-usage", "--ui-stale-local-usage"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Usage needs a refresh"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "117")).firstMatch.exists)
+        XCTAssertFalse(app.staticTexts["Today on Personal Mac"].exists)
+        attach("dashboard-stale-local-usage", app.screenshot())
+    }
+
+    @MainActor
     func testDashboardFreshnessChangesAndRestartsAfterDeviceSelection() throws {
         let app = XCUIApplication()
         app.launchArguments = ["--ui-settings", "--ui-dashboard", "--ui-idle-usage", "--ui-start-dashboard-on-tap"]

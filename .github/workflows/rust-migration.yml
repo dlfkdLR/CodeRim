@@ -414,6 +414,7 @@ jobs:
             -only-testing:CodeRimMobileTests \
             -only-testing:CodeRimMobileUITests/MobileUITests/testDashboardFreshnessChangesAndRestartsAfterDeviceSelection \
             -only-testing:CodeRimMobileUITests/MobileUITests/testIdleDashboardKeepsUsageAndLetsThePersonChooseAComputer \
+            -only-testing:CodeRimMobileUITests/MobileUITests/testStaleLocalUsageWithNoQuotaExplainsHiddenTokens \
             -only-testing:CodeRimMobileUITests/MobileUITests/testHomeScreenOffersToPairWhenEmptyAndShowsTheRelayNotice \
             -only-testing:CodeRimMobileUITests/MobileUITests/testAComputerCanBeDisconnectedFromAVisibleMenu \
             -only-testing:CodeRimMobileUITests/MobileUITests/testSetupAppearanceAndProviderDiscovery \
