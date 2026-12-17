@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Collections.Immutable;
 using System.Runtime.InteropServices;
 using CodeRim.Core.Domain;
 using static CodeRim.Core.Domain.RustAccountingLibrary;
@@ -35,6 +36,8 @@ internal static class RustUsageAggregation
         var length = events.Count;
         if (length > 0)
         {
+            // Avoid an interface dispatch per event for the dashboard's immutable history.
+            var snapshot = events is ImmutableArray<UsageEvent> history ? history.AsSpan() : default;
             const int capacity = 256;
             var block = ArrayPool<NumericEvent>.Shared.Rent(Math.Min(length, capacity));
             GCHandle pinned = default;
@@ -49,7 +52,7 @@ internal static class RustUsageAggregation
                     var count = Math.Min(capacity, length - start);
                     for (var i = 0; i < count; i++)
                     {
-                        var e = events[start + i];
+                        var e = snapshot.IsEmpty ? events[start + i] : snapshot[start + i];
                         block[i] = new(e.OccurredAt.UtcTicks, RawUsage.From(e.Usage), e.Repaired ? 1 : 0);
                     }
                     totals = AggregateBatch(totals, bounds, address, count, start);

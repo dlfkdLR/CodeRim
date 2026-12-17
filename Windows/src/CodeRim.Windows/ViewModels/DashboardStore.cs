@@ -210,7 +210,9 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
                         var imported = await Task.Run(() =>
                         {
                             if (known is not null) repository.EnsureHistoryReadable(id);
-                            var retained = known ?? repository.Merge(id, scan.Events, scan.Sessions);
+                            // Freeze a new import on the worker. Cached refreshes publish a new
+                            // time and quality without copying the same history on the dispatcher.
+                            var retained = known ?? AnalyticsSourceFrame.SnapshotEvents(repository.Merge(id, scan.Events, scan.Sessions));
                             return (Events: retained,
                                 Sessions: known is null ? repository.ReadSessionDetails(id) : null,
                                 Statistics: known is null ? repository.Statistics(id) : null,

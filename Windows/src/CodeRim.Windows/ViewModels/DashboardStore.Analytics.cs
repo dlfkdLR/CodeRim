@@ -14,6 +14,6 @@ internal sealed partial class DashboardStore
     private void PublishLocalAnalyticsRead(string id, DateTimeOffset through, long epoch, bool maintenance)
     {
         if (!CanPublishLocalAnalytics(id, epoch, maintenance) || !Usage.TryGetValue(id, out var local)) return;
-        AnalyticsSources[id] = new(through, local, Array.AsReadOnly((Events.GetValueOrDefault(id) ?? []).ToArray()));
+        AnalyticsSources[id] = new(through, local, AnalyticsSourceFrame.SnapshotEvents(Events.GetValueOrDefault(id) ?? []));
     }
 }

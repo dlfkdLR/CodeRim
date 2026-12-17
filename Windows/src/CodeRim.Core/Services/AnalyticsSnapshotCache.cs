@@ -1,9 +1,15 @@
+using System.Collections.Immutable;
 using CodeRim.Core.Domain;
 
 namespace CodeRim.Core.Services;
 
 /// <summary>A completed local read. Through is the query time, not the last event time.</summary>
-public sealed record AnalyticsSourceFrame(DateTimeOffset Through, UsageSnapshot Local, IReadOnlyList<UsageEvent> Events);
+public sealed record AnalyticsSourceFrame(DateTimeOffset Through, UsageSnapshot Local, IReadOnlyList<UsageEvent> Events)
+{
+    // An IReadOnlyList can still wrap a mutable list. Only reuse an immutable snapshot.
+    public static IReadOnlyList<UsageEvent> SnapshotEvents(IReadOnlyList<UsageEvent> events) =>
+        events is ImmutableArray<UsageEvent> ? events : events.ToImmutableArray();
+}
 
 /// <summary>Retains successful publications only for ranges actually requested by this pane.</summary>
 public sealed class AnalyticsSnapshotCache
@@ -27,7 +33,7 @@ public sealed class AnalyticsSnapshotCache
         if (!ReferenceEquals(this.publication, publication))
         {
             this.publication = publication;
-            owned = publication with { Events = Array.AsReadOnly(publication.Events.ToArray()) };
+            owned = publication with { Events = AnalyticsSourceFrame.SnapshotEvents(publication.Events) };
         }
         if (refreshing || currentQuality is null or DataQuality.Stale or DataQuality.Error)
             return queried.Contains(key) ? owned : null;
