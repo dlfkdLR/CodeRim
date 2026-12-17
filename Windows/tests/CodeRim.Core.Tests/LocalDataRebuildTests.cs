@@ -61,6 +61,28 @@ public sealed class LocalDataRebuildTests : IDisposable
     }
 
     [Theory]
+    [InlineData("2026-09-02T00:00:00Z")]
+    [InlineData(new byte[] { 0x31, 0x32 })]
+    [InlineData(1900000000000.5)]
+    [InlineData(-62135596800001L)]
+    [InlineData(253402300800000L)]
+    public void DamagedCutoffBlocksRefreshAndRebuildWithoutLosingStoredHistory(object stored)
+    {
+        repository.Merge("codex", [Event("kept") with { Repaired = true }],
+            [new("session", null, [new("kept-image", Time, 1)])]);
+        RestoreCutoff(stored);
+        var restored = new UsageRepository(Path.Combine(directory, "usage.sqlite"));
+
+        Assert.Throws<InvalidDataException>(() => restored.EnsureHistoryReadable("codex"));
+        Assert.Throws<InvalidDataException>(() => restored.Merge("codex", [Event("new")]));
+        Assert.Throws<InvalidDataException>(() => restored.Rebuild("codex", [Event("replacement")]));
+        Assert.Equal("kept", Assert.Single(restored.Read("codex")).EventKey);
+        Assert.True(restored.HasRepairedEventsSince("codex", Time));
+        Assert.Equal("kept-image", Assert.Single(Assert.Single(restored.ReadSessionDetails("codex")).Attachments).Id);
+        Assert.Single(restored.Merge("claude", [Event("other", provider: "claude")]));
+    }
+
+    [Theory]
     [InlineData("-62135596800000", -62135596800000L)]
     [InlineData("1.900000000001e12", 1900000000001L)]
     [InlineData("253402300799999.0", 253402300799999L)]

@@ -373,6 +373,10 @@ public sealed partial class UsageRepository
             UNION ALL SELECT CASE WHEN started NOT BETWEEN $min AND $max THEN started ELSE projectTime END
                 FROM session_metadata WHERE provider=$provider
                   AND (started NOT BETWEEN $min AND $max OR projectTime NOT BETWEEN $min AND $max)
+            -- A malformed cutoff can silently filter out every insert after a rebuild's DELETE.
+            -- Only an explicit Clear may replace it. Return a sentinel even for NULL or a large BLOB.
+            UNION ALL SELECT 0 FROM cutoffs WHERE provider=$provider
+                AND (typeof(time) <> 'integer' OR time NOT BETWEEN $min AND $max)
             LIMIT 1
             """;
         command.Parameters.AddWithValue("$provider", provider);
