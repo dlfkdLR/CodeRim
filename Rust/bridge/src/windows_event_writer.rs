@@ -3,6 +3,15 @@ use super::{SQLITE_MISUSE, SQLITE_OK, SQLITE_ROW, Statement, Text, Writer, check
 
 const SQLITE_NULL: i32 = 5;
 
+// The three disjoint input counters must also fit in a single signed total.
+fn valid_counts([uncached, cached, output, written]: [i64; 4]) -> bool {
+    uncached >= 0
+        && cached >= 0
+        && output >= 0
+        && written >= 0
+        && uncached <= i64::MAX - cached - written
+}
+
 #[repr(C)]
 pub struct EventRow {
     id: Text,
@@ -62,15 +71,19 @@ impl Writer {
         let rc = self.first_step(stmt, timeout_ms)?;
         let mut status = 0;
         if rc == SQLITE_ROW {
-            for column in 0..4 {
+            let mut counts = [0; 4]; // A NULL cache write contributes zero to input.
+            for (column, count) in (0..).zip(&mut counts) {
                 if unsafe { (self.api.column_type)(stmt, column) } == SQLITE_NULL {
                     if column < 3 {
                         status = 2 + column;
                         break;
                     }
-                } else if unsafe { (self.api.column_integer)(stmt, column) } < 0 {
-                    status = 1;
+                } else {
+                    *count = unsafe { (self.api.column_integer)(stmt, column) };
                 }
+            }
+            if status == 0 && !valid_counts(counts) {
+                status = 1;
             }
         }
         self.finish(stmt, rc)?;
@@ -107,5 +120,25 @@ pub unsafe extern "C" fn cr_write_windows_event_row(
             SQLITE_OK
         }
         Err(rc) => rc,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::valid_counts;
+
+    #[test]
+    fn requires_a_representable_input_split_after_upsert() {
+        let max = i64::MAX;
+        assert!(valid_counts([max, 0, max, 0]));
+        assert!(valid_counts([max - 2, 1, 5, 1]));
+        assert!(!valid_counts([max, 1, 5, 0]));
+        assert!(!valid_counts([max, 0, 5, 1]));
+        assert!(!valid_counts([max, max, 5, max]));
+        for index in 0..4 {
+            let mut counts = [0; 4];
+            counts[index] = i64::MIN;
+            assert!(!valid_counts(counts));
+        }
     }
 }

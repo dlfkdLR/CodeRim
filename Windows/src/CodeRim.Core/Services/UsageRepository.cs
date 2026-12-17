@@ -93,7 +93,8 @@ public sealed partial class UsageRepository
 
     /// A stored row (uncached input, cache reads, output, cache writes) that a TokenUsage can be rebuilt from.
     internal static bool IsValidRow(long uncached, long cached, long output, long? written)
-        => uncached >= 0 && cached >= 0 && output >= 0 && written is null or >= 0;
+        => uncached >= 0 && cached >= 0 && output >= 0 && written is null or >= 0
+            && uncached <= long.MaxValue - cached - written.GetValueOrDefault();
 
     public IReadOnlyList<UsageEvent> Merge(string provider, IEnumerable<UsageEvent> events, IEnumerable<SessionDetails>? sessions = null)
         => Write(provider, events, sessions, replace: false);
@@ -453,9 +454,14 @@ public sealed partial class UsageRepository
 #endif
         var result = new List<UsageEvent>();
         while (reader.Read())
-            result.Add(ReadEvent(reader, provider));
+            result.Add(RequireValidUsage(ReadEvent(reader, provider)));
         return result;
     }
+
+    // A damaged row can subtract from an otherwise valid period total. Check after
+    // upserts have had a chance to repair it, but before publishing or committing.
+    private static UsageEvent RequireValidUsage(UsageEvent item) => item.Usage.IsValid
+        ? item : throw new InvalidDataException("Local history contains invalid token counts.");
 
     private static UsageEvent ReadEvent(SqliteDataReader reader, string provider) =>
         new UsageEvent(reader.GetString(0), DateTimeOffset.FromUnixTimeMilliseconds(reader.GetInt64(1)),

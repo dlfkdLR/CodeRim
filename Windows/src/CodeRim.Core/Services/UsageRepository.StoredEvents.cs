@@ -14,13 +14,13 @@ public sealed partial class UsageRepository
         while (events.Count < 16)
         {
             if (!reader.Read()) return events;
-            events.Add(ReadStoredEvent(reader, provider));
+            events.Add(RequireValidUsage(ReadStoredEvent(reader, provider)));
         }
         if (!reader.Read()) return events;
         using var native = OpenStoredEventReader();
         do
         {
-            events.Add(native?.Read(reader.Handle!, provider) ?? ReadStoredEvent(reader, provider));
+            events.Add(RequireValidUsage(native?.Read(reader.Handle!, provider) ?? ReadStoredEvent(reader, provider)));
         } while (reader.Read());
         return events;
     }
