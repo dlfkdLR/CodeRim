@@ -52,6 +52,8 @@ with tempfile.TemporaryDirectory(prefix="coderim-history-db-") as tmp:
             compare(name+"-"+provider,"query",path,provider)
     compare("single-connection-interrupt","interrupt",fixtures["clean"])
     assert results["single-connection-interrupt"].splitlines()==["sqlite interrupted 9","1"]
+    compare("aggregate-connection-interrupt","interrupt-aggregation",fixtures["clean"])
+    assert results["aggregate-connection-interrupt"].splitlines()==["sqlite interrupted 9","1"]
     compare("visible-after-commit","snapshot",fixtures["small"])
     assert results["visible-after-commit"].split()==["91","91"]
     invalid=work/"invalid.db";shutil.copyfile(fixtures["small"],invalid)

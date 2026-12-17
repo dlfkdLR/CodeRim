@@ -58,15 +58,16 @@ if(args[0]=="snapshot")
     var after=repo.Read("codex").Sum(x=>x.Usage.InputTokens);
     Console.WriteLine((after-before)+" "+repo.Read("codex").Count);return;
 }
-if(args[0]=="interrupt")
+if(args[0] is "interrupt" or "interrupt-aggregation")
 {
     // Exercise the actual cursor on this test-owned live connection, so SQLite can
     // interrupt the reader at a deterministic progress callback and we can verify cleanup.
     using var c=Open();
     var read=typeof(UsageRepository).GetMethod("Read",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static)!;
+    bool forAggregation=args[0]=="interrupt-aggregation";
     int steps=0;
     raw.sqlite3_progress_handler(c.Handle,100,_=>++steps>=10 ? 1 : 0,null);
-    try { read.Invoke(null,["codex",c,repo.IsNewerSchema,null]); throw new InvalidOperationException("The SQLite interrupt was ignored."); }
+    try { read.Invoke(null,["codex",c,repo.IsNewerSchema,forAggregation,null]); throw new InvalidOperationException("The SQLite interrupt was ignored."); }
     catch(System.Reflection.TargetInvocationException ex) when(ex.InnerException is SqliteException db)
     { Console.WriteLine("sqlite interrupted "+db.SqliteErrorCode); }
     finally { raw.sqlite3_progress_handler(c.Handle,0,null,null); }
@@ -115,7 +116,7 @@ IReadOnlyList<UsageEvent> SqlOnly()
 }
 long Consume()
 {
-    var rows=mode=="app"?repo.Read("codex"):SqlOnly();
+    var rows=mode=="app"?repo.ReadForAggregation("codex"):SqlOnly();
     long sum=0;foreach(var x in rows)sum=unchecked(sum*17+x.OccurredAt.Ticks+x.Usage.InputTokens+x.Usage.CachedInputTokens+
         x.Usage.OutputTokens+x.Usage.CacheWriteInputTokens.GetValueOrDefault()+x.Model.Length+x.Project.Length+x.SessionId.Length+(x.Repaired?1:0));return sum;
 }
