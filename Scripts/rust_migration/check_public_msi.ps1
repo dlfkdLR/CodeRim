@@ -57,7 +57,7 @@ function Test-PublicMsiTransition {
             return $json
         }
         function Get-InstalledInventory {
-            $entries = foreach ($item in Get-ChildItem -LiteralPath $app -Recurse -File | Sort-Object FullName) {
+            $entries = foreach ($item in Get-ChildItem -LiteralPath $app -Recurse -File -Force | Sort-Object FullName) {
                 $relative = [IO.Path]::GetRelativePath($app, $item.FullName)
                 "$relative $((Get-FileHash -LiteralPath $item.FullName).Hash)"
             }
@@ -89,7 +89,7 @@ function Test-PublicMsiTransition {
         Require-InjectedRollback
         Compare-State $stable (Product-State)
         Assert-RustFiles $false
-        if ((Get-InstalledInventory) -cne $publicInventory) { throw 'Failed upgrade changed the published file inventory.' }
+        if (-not [string]::Equals((Get-InstalledInventory), $publicInventory, [StringComparison]::Ordinal)) { throw 'Failed upgrade changed the published file inventory.' }
         if ((Read-InstalledTokens) -cne $expected) { throw 'Failed upgrade changed CLI output.' }
         $phases.Add('failed-upgrade-restored-public-registration-binaries-and-profile')
 
@@ -116,9 +116,11 @@ function Test-PublicMsiTransition {
         $footprint.candidateMsiBytes = (Get-Item -LiteralPath $Installer).Length
         $phases.Add('upgraded-candidate-loaded-preserved-profile')
 
+        $candidateInventory = Get-InstalledInventory
         $refused = Invoke-Msi @('/i', ('"'+$stableMsi+'"'), 'LAUNCHAPP=0') $false
         Assert-MsiLaunchRejection $refused 'WIX_DOWNGRADE_DETECTED' 'A newer CodeRim version is already installed.'
         Compare-State $candidate (Product-State)
+        if (-not [string]::Equals((Get-InstalledInventory), $candidateInventory, [StringComparison]::Ordinal)) { throw 'Refused downgrade changed the candidate file inventory.' }
         if ((Read-InstalledTokens) -cne $expected) { throw 'Refused downgrade changed CLI output.' }
         $phases.Add('direct-downgrade-refused-with-data-intact')
 
@@ -128,7 +130,7 @@ function Test-PublicMsiTransition {
         [void](Invoke-Msi @('/i', ('"'+$stableMsi+'"'), 'LAUNCHAPP=0'))
         Compare-State $stable (Product-State)
         Require-OneCliPath
-        if ((Get-InstalledInventory) -cne $publicInventory) { throw 'Restored file inventory differs from the published MSI.' }
+        if (-not [string]::Equals((Get-InstalledInventory), $publicInventory, [StringComparison]::Ordinal)) { throw 'Restored file inventory differs from the published MSI.' }
         if ((Read-InstalledTokens) -cne $expected) { throw 'Restored release changed CLI output.' }
         $phases.Add('published-msi-reinstalled-and-profile-read')
 
