@@ -6,8 +6,10 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import stat
+import struct
 import subprocess
 import sys
 import tempfile
@@ -16,6 +18,10 @@ import time
 MACHINE = {"windows-x64": (0x8664, "X64"), "windows-arm64": (0xAA64, "Arm64")}
 PUBLIC = "14c332b30fd35cd266b40a4f9384b4b065b63707"
 BRIDGE = "coderim_accounting_bridge.dll"
+WORKER = "CodeRim.UpdateWorker.exe"
+BOOTSTRAP = "CodeRim.bootstrap.json"
+PINS = {"guiSha256": "CodeRim.exe", "cliSha256": "CodeRimCLI.exe", "workerSha256": WORKER,
+        "hostSha256": "CodeRimCLIHost.exe", "bridgeSha256": BRIDGE}
 RENDERS = (
     "dashboard", "tray-light", "tray-dark",
     *(f"tray-mark-{size}" for size in (16, 20, 24, 32, 48)),
@@ -34,6 +40,7 @@ def plan(args, root):
     return [
         f"Use native Python 3.11+ on an unlocked, disposable Windows 11 {MACHINE[args.platform][1]} desktop.",
         "Use trusted complete unpacked packages (folder or CodeRim.exe), no personal apps, data or accounts.",
+        "Use the original candidate bootstrap or embedded worker inventory. Verify publisher and build source separately.",
         "Smoke changes and restores HKCU startup registration and may capture the visible desktop. Keep it unobstructed.",
         "Run isolated copies with --smoke-test --capture. Compare routed commands, WPF and tray PNGs.",
         "Record desktop verification separately, plus smoke CPU, peak working set and time to first visible HWND.",
@@ -120,6 +127,103 @@ def _package(source, dest, machine, candidate):
         if path.is_file():
             files[path.relative_to(dest).as_posix()] = _sha(path)
     return files
+
+
+def _worker_inventory(worker):
+    """Read the Required ZIP worker's neutral RT_RCDATA 21001 without loading or running it.
+
+    Mirror SignedInstallPayload.ReadResource bounds. Authenticode trust requires separate verification.
+    """
+    length = worker.stat().st_size
+    with worker.open("rb") as stream:
+        def read(offset, size):
+            if offset < 0 or offset + size > length:
+                raise ValueError("Truncated worker")
+            stream.seek(offset)
+            data = stream.read(size)
+            if len(data) != size:
+                raise ValueError("Short read")
+            return data
+
+        # _machine already checked the DOS and PE signatures and target architecture.
+        pe, = struct.unpack("<I", read(60, 4))
+        sections, optional_size = struct.unpack("<H12xH", read(pe + 6, 16))
+        optional = read(pe + 24, optional_size)
+        if (not 1 <= sections <= 96 or optional[:2] != b"\x0b\x02"
+                or struct.unpack_from("<I", optional, 108)[0] < 5):
+            raise ValueError("Invalid PE32+ worker")
+        tree_rva, tree_size = struct.unpack_from("<II", optional, 112 + 2 * 8)
+        cert, cert_size = struct.unpack_from("<ii", optional, 112 + 4 * 8)
+        if cert <= 0 or cert_size < 8 or cert + cert_size > length or not 16 <= tree_size <= 4 * 1024**2:
+            raise ValueError("Missing certificate table or resources")
+        table = read(pe + 24 + optional_size, sections * 40)
+
+        def read_rva(rva, size):
+            # SignedInstallPayload rejects manifest RVAs outside the signed PE reader's range.
+            if rva > 0x7fffffff:
+                raise ValueError("Worker resource RVA exceeds Int32")
+            offsets = [raw + rva - start for start, span, raw in struct.iter_unpack("<12xiii16x", table)
+                       if 0 <= start <= rva and rva + size <= start + span]
+            if len(offsets) != 1 or (offsets[0] < cert + cert_size and offsets[0] + size > cert):
+                raise ValueError("Invalid worker resource location")
+            return read(offsets[0], size)
+
+        tree = read_rva(tree_rva, tree_size)
+        offset = 0
+        for key, directory in ((10, True), (21001, True), (0, False)):
+            count = sum(struct.unpack_from("<HH", tree, offset + 12))
+            if count > 512 or offset + 16 + 8 * count > len(tree):
+                raise ValueError("Invalid worker resource directory")
+            entries = tree[offset + 16:offset + 16 + 8 * count]
+            hits = [target for tag, target in struct.iter_unpack("<II", entries) if tag == key]
+            if len(hits) != 1 or bool(hits[0] >> 31) != directory:
+                raise ValueError("Missing or ambiguous worker inventory")
+            offset = hits[0] & 0x7fffffff
+        rva, size = struct.unpack_from("<II8x", tree, offset)
+        if not 1 <= size <= 1024**2:
+            raise ValueError("Invalid worker inventory size")
+        return read_rva(rva, size)
+
+
+def _candidate_inventory(package, files, machine, arch):
+    """Check copied files against the package's own inventory before either smoke starts."""
+    for name in PINS.values():
+        if name not in files or _machine(_plain(package / name)) != machine:
+            raise ValueError("Incomplete or mixed-architecture candidate")
+    version = _file_version(package / "CodeRim.exe")
+    if not version or version[3] != 0:
+        raise ValueError("Missing candidate version")
+    for name in ("CodeRimCLI.exe", "CodeRimCLIHost.exe"):
+        if _file_version(package / name) != version:
+            raise ValueError("Mismatched candidate version")
+    release = ".".join(map(str, version[:3]))
+    if BOOTSTRAP in files:
+        # Match package-installer.ps1. Never fall back if a supplied bootstrap is invalid.
+        def unique(pairs):
+            obj = dict(pairs)
+            if len(obj) != len(pairs):
+                raise ValueError("Duplicate bootstrap field")
+            return obj
+
+        with (package / BOOTSTRAP).open("rb") as stream:
+            raw = stream.read(4097)
+        if len(raw) > 4096 or _file_version(package / WORKER) != version:
+            raise ValueError("Invalid bootstrap or worker version")
+        pins = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
+        declared = pins.get("version") if isinstance(pins, dict) else None
+        if (not isinstance(declared, str) or not re.fullmatch(re.escape(release) + r"(?:[.-][0-9A-Za-z.-]+)?", declared)
+                or pins != {"version": declared, **{key: files[name] for key, name in PINS.items()}}):
+            raise ValueError("Stale or invalid candidate bootstrap")
+        return "Bootstrap SHA-256 matches the GUI, CLI, companion host, update worker and Rust DLL."
+
+    # Required mode embeds update_payload_manifest.py's canonical inventory before signing the worker.
+    # Generate it from local names only. Never interpret any embedded path as a filesystem path.
+    inventory = [{"path": name, "size": (package / name).stat().st_size, "sha256": files[name]}
+                 for name in sorted(files) if name != WORKER]
+    expected = dict(schema=1, product="CodeRim", version=release, architecture=arch.lower(), files=inventory)
+    if _worker_inventory(package / WORKER) != json.dumps(expected, separators=(",", ":")).encode("utf-8"):
+        raise ValueError("Mismatched worker inventory")
+    return "Embedded inventory matches the staged payload excluding the update worker itself."
 
 
 def _environment(home):
@@ -352,6 +456,15 @@ def run(args, root, out):
                 or _file_version(base / "reference/CodeRim.exe") != (2, 1, 41, 0)):
             rows.append(_row("packages", "BLOCKED", "Require a public 2.1.41 release without a bridge and a distinct candidate GUI."))
             return report
+        try:
+            detail = _candidate_inventory(base / "candidate", candidate, machine, arch)
+        except (OSError, ValueError, RecursionError, struct.error):
+            rows.append(_row("candidate inventory", "BLOCKED",
+                             "Missing or inconsistent candidate files, versions, bootstrap or embedded worker inventory."))
+            return report
+        rows.append(_row("candidate inventory", "PASS", detail))
+        rows.append(_row("build provenance", "UNVERIFIED",
+                         "Verify publisher, official release hashes and package-to-source identity separately."))
         for side in ("reference", "candidate"):
             captures = base / (side + "-captures")
             try:
@@ -387,7 +500,10 @@ def run(args, root, out):
         else:
             rows.append(_row("paired comparison", "FAIL", "Missing native evidence."))
         try:
-            rows.append(_tray(args, root, base / "candidate" / BRIDGE, base / "tray-home", out, machine))
+            bridge = base / "candidate" / BRIDGE
+            if args.reference_source and _sha(_plain(bridge)) != candidate[BRIDGE]:
+                raise ValueError("Candidate bridge changed after smoke")
+            rows.append(_tray(args, root, bridge, base / "tray-home", out, machine))
         except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as error:
             rows.append(_row("Explorer tray", "FAIL", f"Incomplete tray evidence ({type(error).__name__})."))
     rows.append(_row("release scope", "UNVERIFIED",
