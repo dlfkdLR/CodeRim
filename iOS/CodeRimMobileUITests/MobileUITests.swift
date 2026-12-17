@@ -207,6 +207,21 @@ final class MobileUITests: XCTestCase {
         XCTAssertFalse(confirm.exists)
         XCTAssertTrue(options.isHittable)
         XCTAssertTrue(app.buttons["device-options-pc"].isHittable)
+
+        // A sheet can cover the list even while both buttons report as hittable.
+        let scanner = app.navigationBars["Scan QR code"]
+        let paste = app.buttons["pastePairingLink"]
+        attach("device-cancelled", app.screenshot())
+        guard !scanner.exists, !paste.exists else {
+            return XCTFail("Cancelling the disconnect opened the pairing scanner")
+        }
+        options.tap()
+        let reopened = action.waitForExistence(timeout: 5)
+        attach("device-menu-reopened", app.screenshot())
+        XCTAssertFalse(scanner.exists)
+        XCTAssertFalse(paste.exists)
+        XCTAssertTrue(reopened && action.isEnabled && action.isHittable,
+                      "Could not reopen Disconnect Personal Mac after cancellation")
     }
 
     @MainActor
