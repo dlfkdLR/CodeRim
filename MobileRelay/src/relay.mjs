@@ -355,8 +355,10 @@ export class Relay {
           const devices = all ?? store.devices(session.owner, now, session.hash);
           device.seq = this.nextDeviceSequence(session.owner, devices, user, now);
         }
-        store.saveDevice(session.owner, device);
-        this.settlePickers(session.owner, { context: device.id });
+        store.transaction(() => {
+          store.saveDevice(session.owner, device);
+          this.settlePickers(session.owner, { context: device.id });
+        });
         this.later(() => this.tick(session.owner));
       }
       return { ok: true };
@@ -375,7 +377,6 @@ export class Relay {
       const interval = HEARTBEAT[this.level()], onlineWindow = Math.max(ONLINE_WINDOW, interval + 60);
       const lastSeen = this.seen.get(device.id) ?? 0;
       const previousWindow = device.onlineWindow ?? ONLINE_WINDOW;
-      this.seen.set(device.id, now);
       // Steady unchanged content is a heartbeat: remembered in memory, never written.
       const changed = !device.receivedAt || !sameSnapshot(device.snapshot, next, this.snapshotEquality);
       const plan = this.deviceReport?.(changed, device.receivedAt, lastSeen, previousWindow, onlineWindow, now)
@@ -392,16 +393,18 @@ export class Relay {
           device.seq = this.nextDeviceSequence(session.owner, versions, user, now);
         }
         device.snapshot = next; device.receivedAt = now; device.onlineWindow = onlineWindow;
-        store.saveDevice(session.owner, device);
-        if (catalogChanged
-            || eligibleProviders(device, user.preferences).length < 2) {
-          this.settlePickers(session.owner, { deviceID: device.id, context: catalogChanged && previousProviders.length > 0 ? device.id : false });
-        }
+        store.transaction(() => {
+          store.saveDevice(session.owner, device);
+          if (catalogChanged || eligibleProviders(device, user.preferences).length < 2) {
+            this.settlePickers(session.owner, { deviceID: device.id, context: catalogChanged && previousProviders.length > 0 ? device.id : false });
+          }
+        });
       } else if (plan & REPORT_DEADLINE) {
         // Persist the advertised deadline once per interval change, without changing the content sequence.
         device.onlineWindow = onlineWindow; device.receivedAt = now;
         store.saveDevice(session.owner, device);
       }
+      this.seen.set(device.id, now);
       if (plan & REPORT_TICK) this.later(() => this.tick(session.owner));
       return { ok: true, interval, notice: this.notice() };
     }

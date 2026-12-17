@@ -353,3 +353,47 @@ test('claim preserves the exact name already normalized at pairing start', async
   const stored = c.store.one('SELECT data FROM devices WHERE id=?', claimed.deviceID);
   assert.equal(JSON.parse(stored.data).name, expected);
 });
+
+for (const action of ['first snapshot', 'changed snapshot', 'rename']) {
+  test(`a corrupt phone view rolls back a ${action} until the view is repaired`, async t => {
+    const c = setup(t, { pushConfigured: false });
+    const first = action === 'first snapshot';
+    const { deviceID, token } = first ? await pairDevice(c, 'macOS', 'New Mac')
+      : { deviceID: 'fixture-mac', token: c.mac };
+    const original = snapshot();
+    original.providers[0].todayTokens = 40213;
+    if (!first) await c.route('POST', '/v1/snapshot', original, token);
+    await c.relay.settle();
+
+    const other = hash(c.store.issue('alice', 'mobile', epoch).token);
+    c.store.saveView(hash(c.mobile), { deviceID, providerID: 'qa', revision: 31, pickerOpen: true });
+    c.store.run('INSERT INTO views VALUES (?,?)', other, '{');
+    const rows = () => ['devices', 'views'].map(table =>
+      hash(JSON.stringify(c.store.sql.all('SELECT * FROM ' + table + ' ORDER BY rowid'))));
+    const pairs = () => c.store.one('SELECT COUNT(*) AS count FROM pairs').count;
+    const before = rows();
+    assert.equal(pairs(), first ? 1 : 0);
+    const next = snapshot();
+    next.providers[0].todayTokens = 91111;
+    const relay = new Relay({ store: c.store, now: () => epoch + 1, pushConfigured: false });
+    const submit = () => action === 'rename'
+      ? relay.route('PUT', '/v1/device', { name: 'Updated' }, token, 'restore-fixture')
+      : relay.route('POST', '/v1/snapshot', next, token, 'restore-fixture');
+    await assert.rejects(submit(), SyntaxError);
+    // The computer proved it has the token. A failed write must not reopen QR delivery.
+    assert.equal(pairs(), 0);
+    assert.deepEqual(rows(), before);
+    assert.equal(relay.seen.has(deviceID), false);
+
+    c.store.saveView(other, {});
+    assert.equal((await submit()).ok, true);
+    await relay.settle();
+    const saved = JSON.parse(c.store.one('SELECT data FROM devices WHERE id=?', deviceID).data);
+    if (action === 'rename') assert.equal(saved.name, 'Updated');
+    else assert.equal(relay.seen.get(deviceID), epoch + 1);
+    assert.equal(saved.snapshot.providers[0].todayTokens, action === 'rename' ? 40213 : 91111);
+    assert.equal(pairs(), 0);
+    assert.equal(c.store.view(hash(c.mobile)).revision, 32);
+    assert.equal(c.store.view(hash(c.mobile)).pickerOpen, false);
+  });
+}
