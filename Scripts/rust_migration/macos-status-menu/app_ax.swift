@@ -42,8 +42,37 @@ func printJSON(_ object: Any) {
   let data = try! JSONSerialization.data(withJSONObject: object, options: [.sortedKeys])
   print(String(decoding: data, as: UTF8.self))
 }
+func owned(_ element: AXUIElement) -> Bool {
+  var owner: pid_t = 0
+  return AXUIElementGetPid(element, &owner) == .success && owner == pid
+}
+func standardWindows() -> [AXUIElement] {
+  // A failed AX read must never count as evidence that the window disappeared.
+  guard AXIsProcessTrusted(), let windows = attr(app, "AXWindows") as? [AXUIElement] else {
+    fail("Cannot enumerate owned windows")
+  }
+  return windows.filter { window in
+    guard owned(window), str(window, "AXRole") == "AXWindow",
+      let subrole = attr(window, "AXSubrole") as? String
+    else { fail("Cannot verify window ownership or role") }
+    return subrole == "AXStandardWindow"
+  }
+}
 if arguments[3] == "windows" {
-  printJSON((attr(app, "AXWindows") as? [AXUIElement] ?? []).map { str($0, "AXTitle") })
+  printJSON(standardWindows().map { str($0, "AXTitle") })
+  exit(0)
+}
+if arguments[3] == "close-settings" {
+  let windows = standardWindows()
+  guard arguments.count == 5, ["Usage", "Settings", "CodeRim Settings", "General"].contains(arguments[4]),
+    windows.count == 1, let window = windows.first, str(window, "AXTitle") == arguments[4],
+    let ref = attr(window, "AXCloseButton"), CFGetTypeID(ref) == AXUIElementGetTypeID()
+  else { fail("Expected one owned settings window with a close button") }
+  let closeButton = ref as! AXUIElement
+  guard owned(closeButton), str(closeButton, "AXRole") == "AXButton",
+    str(closeButton, "AXSubrole") == "AXCloseButton",
+    AXUIElementPerformAction(closeButton, kAXPressAction as CFString) == .success
+  else { fail("Could not close the owned settings window") }
   exit(0)
 }
 if arguments[3] == "popup-window" {
@@ -105,6 +134,9 @@ if arguments[3] == "tree" {
   ["Settings…", "Token Usage…", "Quit CodeRim", "Show Notch"].contains(arguments[4]),
   let row = children(menu).first(where: { str($0, "AXTitle") == arguments[4] })
 {
+  if arguments[4] == "Token Usage…", !standardWindows().isEmpty {
+    fail("A settings window was already open before Token Usage")
+  }
   let result = AXUIElementPerformAction(row, kAXPressAction as CFString)
   if result != .success { fail("Selection failed: \(result.rawValue)") }
 } else {

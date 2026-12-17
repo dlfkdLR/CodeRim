@@ -46,19 +46,27 @@ def drive(app, profile, observer, capture_path):
                         time.sleep(0.35)
                         subprocess.run(["/usr/sbin/screencapture", "-x", "-o", f"-l{window['window']}", capture_path], check=True, timeout=4)
                         result["popupBounds"] = window["bounds"]
+                    if action == "Token Usage…" and json.loads(observe("windows")) != []:
+                        raise RuntimeError("Settings reopened before Token Usage was selected")
                     subprocess.run([*command, "choose", action], timeout=6, check=True)
                     if action == "Quit CodeRim":
                         record["exitCode"] = process.wait(timeout=10)
                     else:
                         titles = {"Usage"} if action == "Token Usage…" else {"Usage", "Settings", "CodeRim Settings", "General"}
-                        windows = observe("windows", accept=lambda value: bool(titles.intersection(json.loads(value))))
-                        record["settingsTitles"] = sorted(titles.intersection(json.loads(windows)))
-                    result["actions"].append(record)
+                        expected = [[title] for title in titles]
+                        windows = observe("windows", accept=lambda value: json.loads(value) in expected)
+                        record["settingsTitles"] = json.loads(windows)
                 finally:
                     try:
                         opener.wait(timeout=7)
                     except subprocess.TimeoutExpired:
                         opener.kill()
+            if action == "Settings…":
+                # Settings can already show Usage. Require a fresh transition for the next action.
+                subprocess.run([*command, "close-settings", record["settingsTitles"][0]], timeout=6, check=True)
+                observe("windows", accept=lambda value: json.loads(value) == [])
+                record["settingsClosed"] = True
+            result["actions"].append(record)
     return result
 
 
