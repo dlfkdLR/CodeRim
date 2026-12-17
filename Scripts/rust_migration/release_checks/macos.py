@@ -41,6 +41,7 @@ def plan(args, root):
         "trees, menu actions and the owned popup. Keep raw captures and diagnostics private.",
         "Optional --package-bridge ARCHIVE SHA256 from the candidate package build enables "
         "source-built recovery alert probes. Keep the matching source checkout and v2.1.41 Git object. "
+        "Use --recovery-first candidate to reproduce a candidate-first timeout. "
         "Full update, restart and signing checks remain separate.",
     ]
 
@@ -276,24 +277,62 @@ def _energy_status(rows):
     return "PASS", "All main-process energy counters advanced. Battery life requires separate verification."
 
 
-def _recovery(scripts, frameworks, bridge, arch, work, output):
+def _recovery_frames(sample):
+    # Only fixed markers in call order. Raw frames can contain paths, addresses and thread IDs.
+    markers = ("NSAlert", "NSApplication", "NSImage", "IconServices", "ISIcon", "LaunchServices",
+               "CoreServices", "AppKit", "CoreFoundation", "Sparkle", "dispatch_sync", "mach_msg")
+    return [next((name for name in markers if name in line), "other") for line in sample[:97]]
+
+
+def _recovery(scripts, frameworks, bridge, arch, work, output, first="published"):
     """Run only the temporary, uniquely named recovery probes, never restart the desktop app."""
     contract = runpy.run_path(str(scripts / "restart-contract/check.py"))
     service = contract["SERVICE"]
     repo = contract["ROOT"]
     released = subprocess.check_output(["git", "-C", repo, "show", f"{contract['STABLE']}:{service}"], text=True)
-    alerts, failures, samples, source_sha = {}, {}, {}, {}
-    for side, source, rust in (("published", released, False), ("candidate", (repo / service).read_text(), True)):
+    alerts, failures, samples, source_sha, icons = {}, {}, {}, {}, {}
+    probes = [("published", released, False), ("candidate", (repo / service).read_text(), True)]
+    if first == "candidate":
+        probes.reverse()
+    elif first != "published":
+        raise ValueError("Unknown recovery order")
+    report = {"sourceProbes": alerts, "errors": failures, "arch": arch,
+              "sourceSha256": source_sha, "bridgeSha256": bridge[1],
+              "recoveryOrder": [], "recoveryIconInputSHA256": icons, "complete": False}
+
+    def checkpoint():
+        report["timedOut"] = sorted(samples)
+        report["timeoutFrames"] = {side: _recovery_frames(lines) for side, lines in samples.items()}
+        partial = output.with_suffix(".partial")
+        partial.write_text(json.dumps(report, indent=2), encoding="utf-8")
+        partial.replace(output)
+
+    for side, source, rust in probes:
         source_sha[side] = hashlib.sha256(source.encode("utf-8")).hexdigest()
         try:
+            icon = contract["recovery_icon"](rust)
+            icons[side] = hashlib.sha256(icon).hexdigest()
             alerts[side] = contract["check_recovery"](
-                work, source, frameworks, arch, rust, samples, contract["recovery_icon"](rust), bridge)
+                work, source, frameworks, arch, rust, samples, icon, bridge)
         except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
             failures[side] = type(exc).__name__
-    output.write_text(json.dumps({"sourceProbes": alerts, "errors": failures, "arch": arch,
-                                  "sourceSha256": source_sha, "bridgeSha256": bridge[1],
-                                  "timedOut": sorted(samples)}, indent=2), encoding="utf-8")
-    return not failures and alerts["published"] == alerts["candidate"]
+        report["recoveryOrder"].append(side)
+        checkpoint()
+    # Match the hosted Intel control. Never warm a measured probe or retry a failed alert.
+    if samples and arch == "x86_64":
+        try:
+            control = contract["observe_alert_init"](work)
+            report["recoveryInitControl"] = {
+                "enteredInit": control["enteredInit"], "returned": control["returned"],
+                "timeoutSeconds": control.get("timeoutSeconds"),
+                "frames": _recovery_frames(control.get("sample", [])),
+                "sampleFailed": "sampleError" in control,
+            }
+        except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
+            report["recoveryInitControl"] = {"error": type(exc).__name__}
+    report["complete"] = True
+    checkpoint()
+    return not failures and not samples and alerts["published"] == alerts["candidate"]
 
 
 def _desktop_available(env):
@@ -448,19 +487,24 @@ def _execute(args, root, out, work):
         archive = Path(archive).expanduser().absolute()
         if archive.is_symlink() or not archive.is_file() or _digest(archive) != pin:
             raise ValueError("Unverified bridge")
+        first = args.recovery_first or "published"
         # Limit the probe to alert comparison. The separate restart contract enumerates processes.
         script = (
             "import runpy,sys\nfrom pathlib import Path\n"
-            "adapter,helpers,frameworks,archive,pin,arch,work,dest=sys.argv[1:]\n"
+            "adapter,helpers,frameworks,archive,pin,arch,work,dest,first=sys.argv[1:]\n"
             "compare=runpy.run_path(adapter)['_recovery']\n"
-            "sys.exit(0 if compare(Path(helpers),Path(frameworks),(archive,pin),arch,Path(work),Path(dest)) else 1)"
+            "sys.exit(0 if compare(Path(helpers),Path(frameworks),(archive,pin),arch,Path(work),Path(dest),first) else 1)"
         )
-        invoke("recovery", "-c", script, Path(__file__).resolve(), scripts, apps[1] / "Contents/Frameworks",
-               archive, pin, arch, work, out / "recovery.json", timeout=420)
+        # The sample tool can print process IDs and user paths to stderr. Keep only structured results.
+        if _command([*python, "-c", script, Path(__file__).resolve(), scripts, apps[1] / "Contents/Frameworks",
+                     archive, pin, arch, work, out / "recovery.json", first], env, work, 420):
+            raise RuntimeError("Recovery check failed")
         doc = json.loads((out / "recovery.json").read_bytes())
         controls = doc["sourceProbes"]
         expected = {"Restart CodeRim to finish updating", "Restart Now", "Later"}
-        if (doc["errors"] or doc["timedOut"] or doc["arch"] != arch or doc["bridgeSha256"] != pin
+        if (doc["complete"] is not True or doc["errors"] or doc["timedOut"] or doc["arch"] != arch or doc["bridgeSha256"] != pin
+                or doc["recoveryOrder"] != [first, "candidate" if first == "published" else "published"]
+                or set(doc["recoveryIconInputSHA256"]) != {"published", "candidate"}
                 or controls["published"] != controls["candidate"] or len(controls["candidate"]) != 1
                 or not expected.issubset(controls["candidate"][0])):
             raise ValueError("Missing or mismatched recovery alerts")

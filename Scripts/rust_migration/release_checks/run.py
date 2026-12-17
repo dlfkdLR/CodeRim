@@ -136,6 +136,8 @@ def main(argv=None):
     ap.add_argument("--reference-source", type=Path, help="v2.1.41 checkout for the Windows tray comparison")
     ap.add_argument("--device", help="Optional test iPhone identifier")
     ap.add_argument("--package-bridge", nargs=2, metavar=("ARCHIVE", "SHA256"))
+    ap.add_argument("--recovery-first", choices=("published", "candidate"),
+                    help="First macOS recovery probe with --package-bridge (default: published)")
     args = ap.parse_args(argv)
     if args.status or args.gate:
         return show_gates(args.gate)
@@ -152,6 +154,8 @@ def main(argv=None):
     desktop = args.platform != "iphone"
     if args.package_bridge and TARGETS[args.platform] != "macos":
         ap.error("--package-bridge is only supported on macOS")
+    if args.recovery_first and (TARGETS[args.platform] != "macos" or not (args.plan or args.package_bridge)):
+        ap.error("--recovery-first requires a macOS plan or --package-bridge")
     if args.reference_source:
         if TARGETS[args.platform] != "windows":
             ap.error("--reference-source is only supported on Windows")
