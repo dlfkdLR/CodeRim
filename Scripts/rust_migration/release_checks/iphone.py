@@ -47,6 +47,8 @@ def capture(folder):
     require(isinstance(meta, dict) and meta.get("source") == "physical-iphone"
             and meta.get("dedicatedFixture") is True and meta.get("bundleID") == "dev.coderim.mobile")
     for key in ("executableSHA256", "protocolSHA256"):
+        if key == "executableSHA256" and meta.get(key) is None:
+            continue  # Report explicit manual failures only. Do not compare unidentified builds.
         require(DIGEST.fullmatch(meta[key]) and len(set(meta[key])) > 1)
     steps = meta["observed"]
     require(isinstance(steps, dict) and set(steps) == set(STATES)
@@ -94,11 +96,14 @@ def read_target(path):
 
 def metrics(sample):
     start, end, fps = (sample[k] for k in ("tapFrame", "readyFrame", "fps"))
-    require(all(type(x) is int for x in (start, end, fps))
-            and 0 <= start < end <= 10_000_000 and 1 <= fps <= 1000)
+    require(all(x is None or (type(x) is int and 0 <= x <= 10_000_000) for x in (start, end)))
+    require(fps is None or (type(fps) is int and 1 <= fps <= 1000))
+    require(start is None or end is None or start < end)
+    launch = None if None in (start, end, fps) else (end - start) * 1000 / fps
     cpu, peak = sample["cpuSeconds"], sample["peakFootprintMiB"]
-    require(all(type(x) in (int, float) and math.isfinite(x) and 0 < x < 1e6 for x in (cpu, peak)))
-    return dict(launchMs=(end - start) * 1000 / fps, cpuSeconds=cpu, peakFootprintMiB=peak)
+    require(all(x is None or (type(x) in (int, float) and math.isfinite(x) and 0 < x < 1e6)
+                for x in (cpu, peak)))
+    return dict(launchMs=launch, cpuSeconds=cpu, peakFootprintMiB=peak)
 
 
 def traces(folders, records, device):
@@ -123,10 +128,15 @@ def traces(folders, records, device):
                                readyFrame=data["readyFrame"], fps=data["fps"], **sample))
         samples.append(values)
     summary = {}
+    missing = []
     for key in ("launchMs", "cpuSeconds", "peakFootprintMiB"):
+        # Never compute a median over a subset of the planned pairs.
+        if any(row[key] is None for group in samples for row in group):
+            missing.append(key)
+            continue
         a, b = [statistics.median(row[key] for row in group) for group in samples]
         summary[key] = dict(referenceMedian=a, candidateMedian=b, delta=b - a)
-    return dict(reference=samples[0], candidate=samples[1], manualMedians=summary)
+    return dict(reference=samples[0], candidate=samples[1], manualMedians=summary, missingMetrics=missing)
 
 
 def png(path):
@@ -148,10 +158,8 @@ def images(folders, root, out):
     for base in sources:
         require(not base.is_symlink() and base.is_dir())
         files = {p.name for p in base.iterdir() if p.name != ".DS_Store"}
-        require(required <= files and len(files) <= 150
-                and all(re.fullmatch(r"[a-z0-9-]{1,64}\.png", name) for name in files))
+        require(len(files) <= 150)
         names.append(files)
-    require(names[0] == names[1])
     tools = root / "Scripts/rust_migration/ui_comparison"
     spec = importlib.util.spec_from_file_location("coderim_pixels", tools / "pixels.py")
     pixels = importlib.util.module_from_spec(spec)
@@ -163,12 +171,20 @@ def images(folders, root, out):
             ["pkg-config", "--cflags", "--libs", "libpng"], text=True, timeout=10))
         subprocess.run(["cc", "-O2", tools / "decode_rgba.c", "-o", decoder, *flags],
                        check=True, timeout=60, capture_output=True)
-        for name in sorted(names[0]):
-            a, b = [base / name for base in sources]
-            row = dict(screen=name if name in required else "additional",
-                       referenceSHA256=png(a), candidateSHA256=png(b))
-            left, x = pixels.decode(decoder, a, Path(scratch) / "raw")
-            right, y = pixels.decode(decoder, b, Path(scratch) / "raw")
+        # A missing or corrupt pair must not hide a difference in any other pair.
+        for name in sorted(required | names[0] | names[1]):
+            row = dict(screen=name if name in required else "additional")
+            try:
+                require(name in names[0] and name in names[1]
+                        and re.fullmatch(r"[a-z0-9-]{1,64}\.png", name))
+                a, b = [base / name for base in sources]
+                row.update(referenceSHA256=png(a), candidateSHA256=png(b))
+                left, x = pixels.decode(decoder, a, Path(scratch) / "raw")
+                right, y = pixels.decode(decoder, b, Path(scratch) / "raw")
+            except (OSError, ValueError, subprocess.SubprocessError, struct.error):
+                row["blocked"] = True
+                result.append(row)
+                continue
             row.update(referenceSize=left, candidateSize=right)
             if left == right:
                 row.update(pixels.compare_rgba(left, x, y))
@@ -189,13 +205,14 @@ def run(args, root, out):
     folders = (args.reference, args.candidate)
     try:
         (old, ref), (new, cand) = map(capture, folders)
-        require(old["executableSHA256"] != new["executableSHA256"]
-                and old["protocolSHA256"] == new["protocolSHA256"])
+        identified = all(record.get("executableSHA256") is not None for record in (old, new))
+        require(old["protocolSHA256"] == new["protocolSHA256"])
+        if identified:
+            require(old["executableSHA256"] != new["executableSHA256"])
     except bad:
         check("iPhone inputs", "BLOCKED", "Need two physical build captures of the same test protocol.")
         return result
     result["captureSHA256"] = dict(reference=ref, candidate=cand)
-    result["declaredExecutableSHA256"] = dict(reference=old["executableSHA256"], candidate=new["executableSHA256"])
     result["declaredProtocolSHA256"] = old["protocolSHA256"]
     # A failed confirmation can leave the following cancellation unobservable.
     actions = [(f"{side}/{state}", record["observed"][state])
@@ -206,6 +223,10 @@ def run(args, root, out):
         check("Manual actions", "FAIL", "Reported failure in " + ", ".join(failed))
     if missing:
         check("Missing actions", "BLOCKED", "Not observed in " + ", ".join(missing))
+    if not identified:
+        check("iPhone inputs", "BLOCKED", "Missing build identity. Manual failures are unconfirmed reports only.")
+        return result
+    result["declaredExecutableSHA256"] = dict(reference=old["executableSHA256"], candidate=new["executableSHA256"])
     if not failed and not missing:
         check("Manual actions", "UNVERIFIED",
               "Review all nine recorded transitions and verify the two build identities independently.")
@@ -214,14 +235,21 @@ def run(args, root, out):
     except bad:
         check("Instruments", "BLOCKED", "Check original traces, TOC format, target iPhone, samples and xctrace.")
     else:
-        check("Instruments", "UNVERIFIED", "Compare each manually entered sample with the original trace and video.")
+        incomplete = result["performance"].get("missingMetrics")
+        if incomplete:
+            check("Missing measurements", "BLOCKED", "Incomplete samples for " + ", ".join(incomplete))
+        check("Instruments", "UNVERIFIED", "Check the 30-second interval and each value against the trace and video.")
     try:
         rows = result["screens"] = images(folders, root, out)
     except bad:
         check("Full PNGs", "BLOCKED", "Check required original PNG pairs, helper sources, cc, pkg-config and libpng.")
     else:
-        differences = sum(row["changedPixels"] != 0 for row in rows)
-        check("Full PNGs", "FAIL" if differences else "UNVERIFIED",
-              f"{differences} of {len(rows)} full images differ. Review unedited originals and provenance.")
+        blocked = sum(bool(row.get("blocked")) for row in rows)
+        differences = sum(row["changedPixels"] != 0 for row in rows if not row.get("blocked"))
+        if differences or not blocked:
+            check("Full PNGs", "FAIL" if differences else "UNVERIFIED",
+                  f"{differences} of {len(rows) - blocked} compared images differ. Review originals and provenance.")
+        if blocked:
+            check("Incomplete PNGs", "BLOCKED", f"Missing or invalid image pairs: {blocked}. See the screen records.")
     (out / "iphone-comparison.json").write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
     return result

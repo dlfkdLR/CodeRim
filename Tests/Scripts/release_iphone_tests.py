@@ -65,6 +65,74 @@ class ManualActions(unittest.TestCase):
         self.assertIn("candidate/search", checks[0]["detail"])
         self.assertNotIn("reference/search", checks[0]["detail"])
 
+    def test_unknown_executable_preserves_reported_failures_without_comparing(self):
+        self.cand["executableSHA256"] = None
+        self.cand["observed"].update({"disconnect-confirmation": False, "disconnect-cancelled": None})
+        checks = self.collect(False)
+        self.assertEqual([row["status"] for row in checks], ["FAIL", "BLOCKED", "BLOCKED"])
+        self.assertIn("candidate/disconnect-confirmation", checks[0]["detail"])
+        self.assertIn("candidate/disconnect-cancelled", checks[1]["detail"])
+        self.assertEqual(checks[2]["name"], "iPhone inputs")
+
+    def test_partial_samples_never_use_a_subset_for_medians(self):
+        sample = dict(tapFrame=12, readyFrame=24, fps=60, cpuSeconds=0.25, peakFootprintMiB=12)
+        for folder, record in ((self.args.reference, self.ref), (self.args.candidate, self.cand)):
+            runs = folder / "runs"
+            runs.mkdir(parents=True)
+            for name in ("01.trace", "02.trace"):
+                (runs / name).mkdir()
+            record["samples"] = [sample.copy(), sample.copy()]
+            (folder / "capture.json").write_text(json.dumps(record))
+
+        for key, missing in (("tapFrame", "launchMs"), ("readyFrame", "launchMs"), ("fps", "launchMs"),
+                             ("cpuSeconds", "cpuSeconds"), ("peakFootprintMiB", "peakFootprintMiB")):
+            with self.subTest(key=key), patch.dict(self.cand["samples"][0], {key: None}):
+                (self.args.candidate / "capture.json").write_text(json.dumps(self.cand))
+                targets = [(("test", "iPhone", "iOS"), f"toc{i}", f"trace{i}") for i in range(4)]
+                with patch.object(iphone, "read_target", side_effect=targets), \
+                        patch.object(iphone, "images", return_value=[{"changedPixels": 0}]):
+                    result = iphone.run(self.args, ROOT, self.out)
+                data = result["performance"]
+                self.assertEqual(data["missingMetrics"], [missing])
+                self.assertIsNone(data["candidate"][0][missing])
+                self.assertIsNotNone(data["candidate"][1][missing])
+                self.assertEqual(set(data["manualMedians"]), {"launchMs", "cpuSeconds", "peakFootprintMiB"} - {missing})
+                self.assertEqual([row["status"] for row in result["checks"]],
+                                 ["UNVERIFIED", "BLOCKED", "UNVERIFIED", "UNVERIFIED"])
+        for invalid in (dict(tapFrame=-1), dict(fps=False), dict(readyFrame=10),
+                        dict(cpuSeconds=float("inf")), dict(peakFootprintMiB=0)):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                iphone.metrics({**sample, **invalid})
+
+    def test_other_png_failures_survive_a_missing_or_corrupt_pair(self):
+        for folder, record in ((self.args.reference, self.ref), (self.args.candidate, self.cand)):
+            (folder / "screens").mkdir(parents=True)
+            (folder / "capture.json").write_text(json.dumps(record))
+            for name in iphone.STATES:
+                (folder / "screens" / (name + ".png")).touch()
+
+        def decode(argv, **kwargs):
+            if argv[0] == "pkg-config":
+                return ""
+            _, image, raw = argv
+            if image == self.args.reference / "screens" / "settings.png":
+                raise ValueError("Malformed image")
+            delta = int(image == self.args.candidate / "screens" / "providers.png")
+            raw.write_bytes(bytes([1, 2, 3, 255, 4, 5, 6, 255 - delta]))
+            return b"2 1"
+
+        (self.args.candidate / "screens" / "dashboard.png").unlink()
+        with patch.object(iphone, "traces", return_value={}), patch.object(iphone, "png", return_value="digest"), \
+                patch.object(iphone.subprocess, "run"), patch.object(iphone.subprocess, "check_output", side_effect=decode):
+            result = iphone.run(self.args, ROOT, self.out)
+        rows = {row["screen"]: row for row in result["screens"]}
+        self.assertEqual(len(rows), 9)
+        self.assertEqual({name for name, row in rows.items() if row.get("blocked")}, {"dashboard.png", "settings.png"})
+        self.assertEqual(rows["providers.png"]["changedPixels"], 1)
+        self.assertEqual(rows["providers.png"]["bounds"], [1, 0, 1, 0])
+        self.assertEqual([row["status"] for row in result["checks"]],
+                         ["UNVERIFIED", "UNVERIFIED", "FAIL", "BLOCKED"])
+
     def test_invalid_keys_types_and_provenance_still_block_before_comparison(self):
         steps = self.cand["observed"]
         steps.update(search=False, settings=None)
