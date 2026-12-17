@@ -118,7 +118,7 @@ public static class MsiUpdateExecution
         using var lease = InstallerUpdates.OpenVerifiedInstaller(downloaded);
         AllowInstallerServiceRead(downloaded.Path);
         var installedExe = Path.Combine(location.InstallRoot, "CodeRim.exe");
-        var previous = Snapshot(location.InstallRoot);
+        var previous = Snapshot(location.InstallRoot, arch);
         if (previous.Version != ReleaseUpdates.CurrentVersion) throw new InvalidDataException("The MSI registration does not match the running app.");
         InstallFileSystem.WriteNew(Path.Combine(launcher, "ready"), [1]);
         var exited = parent.WaitAsync(TimeSpan.FromSeconds(60), CancellationToken.None);
@@ -144,11 +144,13 @@ public static class MsiUpdateExecution
         using var process = Process.Start(start) ?? throw new IOException("Windows Installer could not be started.");
         // Never kill msiexec or report rollback while its service-side transaction may still be running.
         await process.WaitForExitAsync().ConfigureAwait(false);
-        var after = Snapshot(location.InstallRoot);
-        var unchanged = previous.Version == after.Version && previous.ProductCode == after.ProductCode && IsRegistered(after.ProductCode)
-            && previous.Hashes.Count == after.Hashes.Count && previous.Hashes.All(pair => after.Hashes.TryGetValue(pair.Key, out var value) && pair.Value == value);
+        var after = Snapshot(location.InstallRoot, arch);
+        var unchanged = previous.Version == after.Version && previous.ProductCode == after.ProductCode
+            && IsRegistered(after.ProductCode) && previous.Payload.CanReopenAfterFailure(after.Payload);
         var installedVersion = File.Exists(installedExe) ? FileVersionInfo.GetVersionInfo(installedExe).FileVersion : null;
-        var status = Classify(process.ExitCode, unchanged, installedVersion == package.Version.ToString(3) + ".0" && after.Version == package.Version.ToString(3) && IsRegistered(after.ProductCode));
+        var updated = installedVersion == package.Version.ToString(3) + ".0" && after.Version == package.Version.ToString(3)
+            && IsRegistered(after.ProductCode) && after.Payload.MatchesBootstrap;
+        var status = Classify(process.ExitCode, unchanged, updated);
         var result = Record(location, id, new(status, process.ExitCode));
         if (status != MsiUpdateStatus.Applied) ShowResult(result);
         if (status == MsiUpdateStatus.Applied || unchanged && status is MsiUpdateStatus.FailedRestored or MsiUpdateStatus.Cancelled or MsiUpdateStatus.Busy)
@@ -188,20 +190,12 @@ public static class MsiUpdateExecution
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)] private static extern int MessageBoxW(nint window, string text, string caption, uint type);
 
-    private sealed record InstalledState(string? Version, string? ProductCode, Dictionary<string, string> Hashes);
-    private static readonly string[] IdentityFiles = ["CodeRim.exe", "CodeRimCLI.exe", "CodeRim.UpdateWorker.exe", "CodeRim.install.json"];
-    private static InstalledState Snapshot(string root)
+    private sealed record InstalledState(string? Version, string? ProductCode, MsiPayloadIdentity Payload);
+    private static InstalledState Snapshot(string root, string architecture)
     {
         using var registry = Registry.CurrentUser.OpenSubKey(@"Software\CodeRim\Installer");
-        var hashes = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var name in IdentityFiles)
-        {
-            var path = Path.Combine(root, name); InstallFileSystem.CheckPath(path);
-            if (!File.Exists(path)) continue;
-            using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-            hashes.Add(name, Convert.ToHexString(SHA256.HashData(file)));
-        }
-        return new(registry?.GetValue("Version") as string, registry?.GetValue("ProductCode") as string, hashes);
+        var version = registry?.GetValue("Version") as string;
+        return new(version, registry?.GetValue("ProductCode") as string, MsiPayloadIdentity.Capture(root, version, architecture));
     }
     private static bool IsRegistered(string? product) => product is not null && Guid.TryParse(product, out _) && MsiQueryProductStateW(product) == 5;
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
@@ -219,5 +213,82 @@ public static class MsiUpdateExecution
     {
         InstallFileSystem.WriteNew(Path.Combine(location.PrivateDirectory("Results"), "msi-" + id + ".json"), JsonSerializer.SerializeToUtf8Bytes(result));
         return result;
+    }
+}
+
+// Detect incomplete file replacement independently of the registered product and GUI version.
+// The installed bootstrap is a consistency check. The signed MSI manifest authorizes the download.
+internal sealed record MsiPayloadIdentity(
+    string? Gui, string? Cli, string? Worker, string? Marker, string? Host, string? Bridge,
+    string? Bootstrap, bool MatchesBootstrap)
+{
+    internal bool CanReopenAfterFailure(MsiPayloadIdentity after)
+    {
+        if (this != after || Gui is null || Cli is null || Worker is null || Marker is null) return false;
+#if !CODERIM_RUST_ACCOUNTING
+        // The managed handoff fixture predates the separate CLI host and accounting library.
+        if (Host is null && Bridge is null && Bootstrap is null) return true;
+#endif
+        return MatchesBootstrap;
+    }
+
+    internal static MsiPayloadIdentity Capture(string root, string? version, string architecture)
+    {
+        string? Digest(string name)
+        {
+            var path = Path.Combine(root, name);
+            InstallFileSystem.CheckPath(path);
+            if (!File.Exists(path)) return null;
+            using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            return Convert.ToHexStringLower(SHA256.HashData(file));
+        }
+
+        var gui = Digest("CodeRim.exe");
+        var cli = Digest("CodeRimCLI.exe");
+        var worker = Digest("CodeRim.UpdateWorker.exe");
+        var host = Digest("CodeRimCLIHost.exe");
+        var bridge = Digest("coderim_accounting_bridge.dll");
+        static bool Has(JsonElement item, string field, string? expected) =>
+            expected is not null && item.GetProperty(field).ValueKind == JsonValueKind.String
+            && item.GetProperty(field).ValueEquals(expected);
+
+        // Keep absence distinct from malformed metadata, including oversized files.
+        string? marker = null;
+        string? bootstrap = null;
+        var matches = false;
+        try
+        {
+            var markerPath = Path.Combine(root, "CodeRim.install.json");
+            var bootstrapPath = Path.Combine(root, "CodeRim.bootstrap.json");
+            InstallFileSystem.CheckPath(markerPath);
+            InstallFileSystem.CheckPath(bootstrapPath);
+            var contents = File.Exists(markerPath) ? InstallFileSystem.ReadBounded(markerPath, 4096) : null;
+            if (contents is not null) marker = Convert.ToHexStringLower(SHA256.HashData(contents));
+            if (File.Exists(bootstrapPath))
+            {
+                bootstrap = string.Empty;
+                var bytes = InstallFileSystem.ReadBounded(bootstrapPath, 4096);
+                bootstrap = Convert.ToHexStringLower(SHA256.HashData(bytes));
+                using var doc = JsonDocument.Parse(bytes);
+                var item = doc.RootElement;
+                InstallPayloadManifest.ExactObject(item, "version", "guiSha256", "cliSha256", "workerSha256", "hostSha256", "bridgeSha256");
+                if (contents is not null)
+                {
+                    using var metadata = JsonDocument.Parse(contents);
+                    var info = metadata.RootElement;
+                    InstallPayloadManifest.ExactObject(info, "product", "format", "version", "architecture");
+                    matches = Has(info, "product", "CodeRim.Windows") && Has(info, "format", "msi")
+                        && Has(info, "version", version) && Has(info, "architecture", architecture)
+                        && Has(item, "version", version) && Has(item, "guiSha256", gui)
+                        && Has(item, "cliSha256", cli) && Has(item, "workerSha256", worker)
+                        && Has(item, "hostSha256", host) && Has(item, "bridgeSha256", bridge);
+                }
+            }
+        }
+        catch (Exception ex) when (ex is InvalidDataException or JsonException)
+        {
+            matches = false;
+        }
+        return new(gui, cli, worker, marker, host, bridge, bootstrap, matches);
     }
 }

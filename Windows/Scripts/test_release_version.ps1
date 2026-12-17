@@ -34,6 +34,13 @@ $publishStart = $packageSyntax.EndBlock.Statements | Where-Object { $_.Extent.Te
 $publishEnd = $packageSyntax.EndBlock.Statements | Where-Object { $_.Extent.Text -ceq 'Copy-Item -LiteralPath $workerPath -Destination $publishRoot' } | Select-Object -First 1
 if (-not $publishStart -or -not $publishEnd) { throw 'The packaging publish sequence was not found.' }
 $publishBody = [scriptblock]::Create($packageSyntax.Extent.Text.Substring($publishStart.Extent.StartOffset, $publishEnd.Extent.EndOffset - $publishStart.Extent.StartOffset).Replace('$PSScriptRoot', '$scriptDirectory'))
+# Run the installer identity check against the files below, stopping before any WiX or installer action.
+$installerSyntax = [Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'package-installer.ps1'), [ref]$tokens, [ref]$parseErrors)
+if ($parseErrors) { throw 'Installer packaging script did not parse.' }
+$guardStart = $installerSyntax.EndBlock.Statements | Where-Object { $_.Extent.Text -like '$bootstrapPath = *' }
+$guardEnd = $installerSyntax.EndBlock.Statements | Where-Object { $_.Extent.Text -like '$tools = *' }
+if (-not $guardStart -or -not $guardEnd) { throw 'The MSI bootstrap preflight was not found.' }
+$checkBootstrap = [scriptblock]::Create($installerSyntax.Extent.Text.Substring($guardStart.Extent.StartOffset, $guardEnd.Extent.StartOffset - $guardStart.Extent.StartOffset))
 foreach ($mode in 'Unsigned', 'Required') {
     & {
         param($mode)
@@ -56,7 +63,7 @@ foreach ($mode in 'Unsigned', 'Required') {
             $output = $args[([Array]::IndexOf($args, '--output') + 1)]
             New-Item -ItemType Directory -Force $output | Out-Null
             $file = switch ($projectName) { 'CodeRim.Windows' { 'CodeRim.exe' }; 'CodeRim.CLI' { if ($args -cnotcontains '-p:CodeRimInstalledCliHost=true') { throw 'Missing installed CLI host mode.' }; 'CodeRimCLIHost.exe' }; 'CodeRim.UpdateWorker' { 'CodeRim.UpdateWorker.exe' }; default { throw 'Unexpected publish project.' } }
-            [IO.File]::WriteAllText((Join-Path $output $file), 'synthetic executable')
+            [IO.File]::WriteAllText((Join-Path $output $file), "synthetic $projectName")
             if ($projectName -eq 'CodeRim.Windows') {
                 [IO.File]::WriteAllText((Join-Path $output 'install.ps1'), '$signedPackage = $false')
                 [IO.File]::WriteAllText((Join-Path $output 'coderim_accounting_bridge.dll'), 'fixture bridge')
@@ -65,7 +72,11 @@ foreach ($mode in 'Unsigned', 'Required') {
         }
         # This fixture observes the publish/sign order. ZIP and installer jobs compare actual Rust bytes.
         function Assert-RustPayload {}
-        function Copy-Item {}
+        function Copy-Item {
+            if ($args[0] -eq '-LiteralPath' -and $args[1] -in @($RustCliExecutable, $workerPath)) {
+                Microsoft.PowerShell.Management\Copy-Item @args
+            }
+        }
         function Sign-PayloadFile([string]$Path) { $publishOrder.Add('sign:' + [IO.Path]::GetFileName($Path)) }
         function python {
             $publishOrder.Add('manifest')
@@ -73,6 +84,8 @@ foreach ($mode in 'Unsigned', 'Required') {
             $global:LASTEXITCODE = 0
         }
         . ([scriptblock]::Create($publisher.Extent.Text))
+        New-Item -ItemType Directory -Force $windowsRoot | Out-Null
+        [IO.File]::WriteAllText($RustCliExecutable, 'synthetic Rust CLI')
         . $publishBody
         $expectedOrder = if ($mode -eq 'Unsigned') { @('CodeRim.CLI', 'CodeRim.UpdateWorker', 'CodeRim.Windows') }
             else { @('CodeRim.Windows', 'CodeRim.CLI', 'sign:coderim_accounting_bridge.dll', 'sign:CodeRim.exe', 'sign:CodeRimCLI.exe', 'sign:CodeRimCLIHost.exe', 'sign:install.ps1', 'sign:connect-claude.ps1', 'manifest', 'CodeRim.UpdateWorker', 'sign:CodeRim.UpdateWorker.exe') }
@@ -82,6 +95,44 @@ foreach ($mode in 'Unsigned', 'Required') {
         if ($mode -eq 'Unsigned') {
             $bootstrap = Get-Content (Join-Path $publishRoot 'CodeRim.bootstrap.json') -Raw | ConvertFrom-Json
             if ($bootstrap.version -cne $Version -or $bootstrap.guiSha256 -cne (Get-FileHash (Join-Path $publishRoot 'CodeRim.exe') -Algorithm SHA256).Hash.ToLowerInvariant() -or $bootstrap.workerSha256 -cne (Get-FileHash $workerPath -Algorithm SHA256).Hash.ToLowerInvariant()) { throw 'The final GUI and worker were not inventoried.' }
+            if ($bootstrap.hostSha256 -cne (Get-FileHash -LiteralPath (Join-Path $publishRoot 'CodeRimCLIHost.exe') -Algorithm SHA256).Hash.ToLowerInvariant() -or
+                $bootstrap.cliSha256 -cne (Get-FileHash -LiteralPath $RustCliExecutable -Algorithm SHA256).Hash.ToLowerInvariant() -or
+                $bootstrap.bridgeSha256 -cne (Get-FileHash -LiteralPath (Join-Path $publishRoot 'coderim_accounting_bridge.dll') -Algorithm SHA256).Hash.ToLowerInvariant()) {
+                throw 'The final CLI host, Rust CLI and accounting bridge were not inventoried.'
+            }
+            $publish = $publishRoot
+            $identity = Join-Path $publish 'CodeRim.bootstrap.json'
+            $original = [IO.File]::ReadAllText($identity)
+            & $checkBootstrap
+            function Expect-Rejection([string]$Case) {
+                try { & $checkBootstrap } catch { return }
+                throw "MSI bootstrap accepted $Case."
+            }
+            foreach ($name in 'CodeRim.exe', 'CodeRim.UpdateWorker.exe', 'CodeRimCLIHost.exe', 'CodeRimCLI.exe', 'coderim_accounting_bridge.dll') {
+                $file = Join-Path $publish $name
+                $content = [IO.File]::ReadAllBytes($file)
+                [IO.File]::AppendAllText($file, 'changed after publication')
+                Expect-Rejection "changed $name"
+                [IO.File]::WriteAllBytes($file, $content)
+            }
+            foreach ($key in 'workerSha256', 'guiSha256', 'hostSha256', 'cliSha256', 'bridgeSha256') {
+                $record = $original | ConvertFrom-Json
+                $record.$key = $true
+                [IO.File]::WriteAllText($identity, ($record | ConvertTo-Json -Compress))
+                Expect-Rejection "boolean $key"
+                $record.PSObject.Properties.Remove($key)
+                [IO.File]::WriteAllText($identity, ($record | ConvertTo-Json -Compress))
+                Expect-Rejection "missing $key"
+            }
+            [IO.File]::WriteAllText($identity, ('{"version":"ignored",' + $original.Substring(1)))
+            Expect-Rejection 'duplicate version'
+            [IO.File]::WriteAllText($identity, ('{"Count":"6",' + $original.Substring(1)))
+            Expect-Rejection 'unexpected Count property'
+            [IO.File]::WriteAllText($identity, $original)
+            & $checkBootstrap
+            Write-Host 'PASS MSI bootstrap payload and metadata changes'
+        } elseif (Test-Path -LiteralPath (Join-Path $publishRoot 'CodeRim.bootstrap.json')) {
+            throw 'Required signing must not emit an unsigned MSI bootstrap.'
         }
     } $mode
     Write-Host "PASS $mode-publish-order"

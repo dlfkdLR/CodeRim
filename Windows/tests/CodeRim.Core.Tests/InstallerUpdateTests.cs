@@ -152,6 +152,98 @@ public sealed class InstallerUpdateTests : IDisposable
         InstallerUpdates.VerifyManifest(p, bytes, signature, Convert.FromBase64String(InstallerUpdates.PublicKey));
         Assert.Throws<InvalidDataException>(() => InstallerUpdates.ParseAuthorization(bytes, signature, "x64", new Version(2, 1, 8)));
     }
+    private string WriteMsiFixture()
+    {
+        Directory.CreateDirectory(root);
+        string Write(string name)
+        {
+            var path = Path.Combine(root, name);
+            File.WriteAllText(path, "fixture-" + name);
+            return Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(path)));
+        }
+        File.WriteAllBytes(Path.Combine(root, "CodeRim.install.json"), JsonSerializer.SerializeToUtf8Bytes(
+            new { version = "2.1.42", product = "CodeRim.Windows", format = "msi", architecture = "arm64" }));
+        var bootstrap = new
+        {
+            version = "2.1.42", guiSha256 = Write("CodeRim.exe"), cliSha256 = Write("CodeRimCLI.exe"),
+            workerSha256 = Write("CodeRim.UpdateWorker.exe"), hostSha256 = Write("CodeRimCLIHost.exe"),
+            bridgeSha256 = Write("coderim_accounting_bridge.dll")
+        };
+        var path = Path.Combine(root, "CodeRim.bootstrap.json");
+        File.WriteAllBytes(path, JsonSerializer.SerializeToUtf8Bytes(bootstrap));
+        return path;
+    }
+
+    [Theory]
+    [InlineData("CodeRim.exe")]
+    [InlineData("CodeRimCLI.exe")]
+    [InlineData("CodeRimCLIHost.exe")]
+    [InlineData("CodeRim.UpdateWorker.exe")]
+    [InlineData("coderim_accounting_bridge.dll")]
+    [InlineData("CodeRim.bootstrap.json")]
+    public void MixedOrMissingMsiFilesCannotReopen(string name)
+    {
+        WriteMsiFixture();
+        MsiPayloadIdentity Capture() => MsiPayloadIdentity.Capture(root, "2.1.42", "arm64");
+        var original = Capture();
+        Assert.True(original.MatchesBootstrap);
+        Assert.True(original.CanReopenAfterFailure(Capture()));
+        var path = Path.Combine(root, name);
+        File.WriteAllText(path, "prior build");
+        var mixed = Capture();
+        Assert.False(mixed.MatchesBootstrap);
+        Assert.False(original.CanReopenAfterFailure(mixed));
+        Assert.False(mixed.CanReopenAfterFailure(Capture()));
+        File.Delete(path);
+        Assert.False(Capture().MatchesBootstrap);
+        Assert.False(original.CanReopenAfterFailure(Capture()));
+        WriteMsiFixture();
+        Assert.True(original.CanReopenAfterFailure(Capture()));
+    }
+
+    [Fact]
+    public void MsiBootstrapRequiresAnExactVersionAndUnambiguousPins()
+    {
+        var path = WriteMsiFixture();
+        var text = File.ReadAllText(path);
+        Assert.False(MsiPayloadIdentity.Capture(root, "2.1.41", "arm64").MatchesBootstrap);
+        foreach (var invalid in new[] { "{}", new string('x', 4097), text.Replace("2.1.42", "2.1.41"),
+                     text.Replace("\"version\":\"2.1.42\"", "\"version\":42"), "{\"version\":\"2.1.42\"," + text[1..] })
+        {
+            File.WriteAllText(path, invalid);
+            Assert.False(MsiPayloadIdentity.Capture(root, "2.1.42", "arm64").MatchesBootstrap);
+        }
+    }
+
+    [Fact]
+    public void MsiRollbackRequiresTheOriginalMarker()
+    {
+        WriteMsiFixture();
+        var previous = MsiPayloadIdentity.Capture(root, "2.1.42", "arm64");
+        var marker = Path.Combine(root, "CodeRim.install.json");
+        Assert.False(MsiPayloadIdentity.Capture(root, "2.1.42", "x64").MatchesBootstrap);
+        File.WriteAllText(marker, File.ReadAllText(marker).Replace("2.1.42", "2.1.41"));
+        Assert.False(MsiPayloadIdentity.Capture(root, "2.1.42", "arm64").MatchesBootstrap);
+        File.WriteAllText(marker, "");
+        Assert.False(previous.CanReopenAfterFailure(MsiPayloadIdentity.Capture(root, "2.1.42", "arm64")));
+        File.Delete(marker);
+        Assert.False(MsiPayloadIdentity.Capture(root, "2.1.42", "arm64").MatchesBootstrap);
+    }
+
+    [Fact]
+    public void OversizedBootstrapCannotMasqueradeAsALegacyRollback()
+    {
+        var path = WriteMsiFixture();
+        File.Delete(path);
+        File.Delete(Path.Combine(root, "CodeRimCLIHost.exe"));
+        File.Delete(Path.Combine(root, "coderim_accounting_bridge.dll"));
+        var previous = MsiPayloadIdentity.Capture(root, "2.1.42", "arm64");
+        File.WriteAllText(path, new string('a', 4097));
+        var current = MsiPayloadIdentity.Capture(root, "2.1.42", "arm64");
+        Assert.False(previous.CanReopenAfterFailure(current));
+        Assert.False(current.MatchesBootstrap);
+    }
+
     private sealed class Handler(Func<HttpRequestMessage, HttpResponseMessage> respond) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) { cancellationToken.ThrowIfCancellationRequested(); return Task.FromResult(respond(request)); }

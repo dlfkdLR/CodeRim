@@ -7,11 +7,32 @@ $arch = $RuntimeIdentifier.Replace('win-','')
 $publish = Join-Path $windowsRoot "artifacts\publish\$RuntimeIdentifier"
 if ([Diagnostics.FileVersionInfo]::GetVersionInfo((Join-Path $publish 'CodeRim.exe')).FileVersion -cne "$version.0") { throw 'Publish the matching application before building an MSI.' }
 $bootstrapPath = Join-Path $publish 'CodeRim.bootstrap.json'
-if (-not (Test-Path $bootstrapPath)) { throw 'MSI packaging requires the public build with a pinned installer worker; keep Required builds on the signed ZIP channel.' }
-$bootstrap = Get-Content $bootstrapPath -Raw | ConvertFrom-Json
-if ($bootstrap.version -cne $version -or
-    $bootstrap.workerSha256 -cne (Get-FileHash (Join-Path $publish 'CodeRim.UpdateWorker.exe') -Algorithm SHA256).Hash.ToLowerInvariant() -or
-    $bootstrap.guiSha256 -cne (Get-FileHash (Join-Path $publish 'CodeRim.exe') -Algorithm SHA256).Hash.ToLowerInvariant()) { throw 'The MSI bootstrap identity is stale or modified.' }
+if (-not (Test-Path -LiteralPath $bootstrapPath -PathType Leaf)) { throw 'MSI packaging requires the public build with a pinned installer worker; keep Required builds on the signed ZIP channel.' }
+# Match the worker's strict UTF-8 object contract. ConvertFrom-Json loses duplicate keys
+# and PowerShell comparisons can coerce malformed hash values to booleans or arrays.
+$invalid = 'The MSI bootstrap identity is stale or modified.'
+if ((Get-Item -LiteralPath $bootstrapPath).Length -gt 4096) { throw $invalid }
+$bootstrap = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
+$document = [System.Text.Json.JsonDocument]::Parse([ReadOnlyMemory[byte]]::new([IO.File]::ReadAllBytes($bootstrapPath)))
+try {
+    foreach ($field in $document.RootElement.EnumerateObject()) {
+        if ($field.Value.ValueKind -ne [System.Text.Json.JsonValueKind]::String -or
+            -not $bootstrap.TryAdd($field.Name, $field.Value.GetString())) { throw $invalid }
+    }
+} finally { $document.Dispose() }
+$pins = @{
+    workerSha256 = 'CodeRim.UpdateWorker.exe'
+    guiSha256 = 'CodeRim.exe'
+    hostSha256 = 'CodeRimCLIHost.exe'
+    cliSha256 = 'CodeRimCLI.exe'
+    bridgeSha256 = 'coderim_accounting_bridge.dll'
+}
+if ($bootstrap.get_Count() -ne ($pins.Count + 1) -or
+    -not [string]::Equals($bootstrap['version'], $version, [StringComparison]::Ordinal)) { throw $invalid }
+foreach ($key in $pins.Keys) {
+    $hash = (Get-FileHash -LiteralPath (Join-Path $publish $pins[$key]) -Algorithm SHA256).Hash.ToLowerInvariant()
+    if (-not [string]::Equals($bootstrap[$key], $hash, [StringComparison]::Ordinal)) { throw $invalid }
+}
 $tools = Join-Path $windowsRoot 'artifacts\wix-5.0.2'
 if (-not (Test-Path (Join-Path $tools 'wix.exe'))) {
     dotnet tool install wix --version 5.0.2 --allow-roll-forward --tool-path $tools

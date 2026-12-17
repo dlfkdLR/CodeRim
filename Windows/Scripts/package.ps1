@@ -108,6 +108,41 @@ function Assert-RustMachine([string]$Path, [bool]$IsDll) {
                 $headers.PEHeader.Magic.ToString() -ne 'PE32Plus' -or $null -ne $headers.CorHeader) {
                 throw "Rust binary does not match $RuntimeIdentifier or its payload type: $Path"
             }
+            if ($IsDll) {
+                # Cross-publishing must never load a DLL. Check the PE name and ordinal
+                # tables for the companion and quota APIs before clearing the prior build.
+                $exports = $headers.PEHeader.ExportTableDirectory
+                if ($exports.Size -lt 40) { throw 'Rust accounting bridge has no export table.' }
+                $table = [byte[]]$reader.GetSectionData($exports.RelativeVirtualAddress).GetContent(0, 40)
+                $functionCount = [BitConverter]::ToUInt32($table, 20)
+                $nameCount = [BitConverter]::ToUInt32($table, 24)
+                if ($nameCount -lt 2 -or $nameCount -gt 65536) { throw 'Invalid Rust bridge export count.' }
+                $functions = $reader.GetSectionData([BitConverter]::ToInt32($table, 28))
+                $names = $reader.GetSectionData([BitConverter]::ToInt32($table, 32))
+                $ordinals = $reader.GetSectionData([BitConverter]::ToInt32($table, 36))
+                foreach ($symbol in 'cr_threshold_windows', 'cr_windows_companion_v1') {
+                    # Windows resolves named exports from a sorted ASCII table.
+                    $lo = 0
+                    $hi = $nameCount - 1
+                    $found = $false
+                    while ($lo -le $hi) {
+                        $mid = ($lo + $hi) -shr 1
+                        $rva = [BitConverter]::ToInt32([byte[]]$names.GetContent(4 * $mid, 4), 0)
+                        $name = $reader.GetSectionData($rva)
+                        $prefix = [byte[]]$name.GetContent(0, [Math]::Min($name.Length, $symbol.Length + 1))
+                        $comparison = [string]::CompareOrdinal([Text.Encoding]::ASCII.GetString($prefix), $symbol + [char]0)
+                        if ($comparison -lt 0) { $lo = $mid + 1; continue }
+                        if ($comparison -gt 0) { $hi = $mid - 1; continue }
+                        $ordinal = [BitConverter]::ToUInt16([byte[]]$ordinals.GetContent(2 * $mid, 2), 0)
+                        if ($ordinal -ge $functionCount) { break }
+                        $target = [BitConverter]::ToInt32([byte[]]$functions.GetContent(4 * $ordinal, 4), 0)
+                        $found = $target -gt 0 -and $reader.GetSectionData($target).Length -gt 0 -and
+                            ($target -lt $exports.RelativeVirtualAddress -or $target -ge $exports.RelativeVirtualAddress + $exports.Size)
+                        break
+                    }
+                    if (-not $found) { throw "Missing required Rust accounting bridge export: $symbol" }
+                }
+            }
         } finally { $reader.Dispose() }
     } finally { $stream.Dispose() }
 }
@@ -190,7 +225,14 @@ else {
     Publish-Project $projectPath $publishRoot 'Installer bootstrap pin publish failed.' @("-p:CodeRimInstallerWorkerSha256=$installerWorkerHash", '-p:CodeRimPublisherSpkiSha256=')
     if (-not (Test-Path $executablePath)) { throw "Published executable is missing: $executablePath" }
     Assert-RustPayload
-    $bootstrap = @{version=$Version; workerSha256=$installerWorkerHash; guiSha256=(Get-FileHash $executablePath -Algorithm SHA256).Hash.ToLowerInvariant()}
+    $bootstrap = @{
+        version = $Version
+        workerSha256 = $installerWorkerHash
+        guiSha256 = (Get-FileHash -LiteralPath $executablePath -Algorithm SHA256).Hash.ToLowerInvariant()
+        hostSha256 = (Get-FileHash -LiteralPath (Join-Path $publishRoot 'CodeRimCLIHost.exe') -Algorithm SHA256).Hash.ToLowerInvariant()
+        cliSha256 = (Get-FileHash -LiteralPath (Join-Path $publishRoot 'CodeRimCLI.exe') -Algorithm SHA256).Hash.ToLowerInvariant()
+        bridgeSha256 = (Get-FileHash -LiteralPath (Join-Path $publishRoot 'coderim_accounting_bridge.dll') -Algorithm SHA256).Hash.ToLowerInvariant()
+    }
     [IO.File]::WriteAllText((Join-Path $publishRoot 'CodeRim.bootstrap.json'), ($bootstrap | ConvertTo-Json -Compress), [Text.UTF8Encoding]::new($false))
 }
 Copy-Item -LiteralPath $workerPath -Destination $publishRoot
