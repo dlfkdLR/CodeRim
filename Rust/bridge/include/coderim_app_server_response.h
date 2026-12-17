@@ -27,4 +27,12 @@ typedef struct {
 cr_rpc_limits cr_project_account_limits(const uint8_t *line, size_t length, void *context,
                                         cr_rpc_receive_window receive);
 
+// One writable pair per group in primary, secondary order. Missing numbers use
+// NaN. A zero duration on return omits the slot. Returns 1 for a valid buffer.
+typedef struct {
+    int64_t duration;
+    double used, remaining, reset;
+} cr_codex_slot;
+uint8_t cr_codex_quota_windows_v1(cr_codex_slot (*groups)[2], size_t count);
+
 #endif

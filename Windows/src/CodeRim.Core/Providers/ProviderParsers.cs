@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using CodeRim.Core.Domain;
+using CodeRim.Core.Services;
 
 namespace CodeRim.Core.Providers;
 
@@ -10,9 +11,29 @@ public static class ProviderParsers
     {
         var result = new List<LimitWindow>();
         var buckets = Get(root, "rateLimitsByLimitId");
-        if (buckets.ValueKind == JsonValueKind.Object && buckets.EnumerateObject().Any())
-            foreach (var pair in buckets.EnumerateObject().OrderBy(pair => pair.Name, StringComparer.Ordinal)) AddCodexBucket(pair.Value, pair.Name, result);
-        else AddCodexBucket(Get(root, "rateLimits"), "codex", result);
+        (string Id, JsonElement Bucket)[] groups = buckets.ValueKind == JsonValueKind.Object
+            ? buckets.EnumerateObject().Select(p => (Id: p.Name, Bucket: p.Value))
+                .OrderBy(p => p.Id, StringComparer.Ordinal).ToArray()
+            : [];
+        if (groups.Length == 0) groups = [("codex", Get(root, "rateLimits"))];
+
+        // Keep the original JsonElements on this side of the boundary. The two
+        // positions stay fixed even if the primary window is invalid.
+        Span<CodexQuota.Pair> pairs = groups.Length <= 8
+            ? stackalloc CodexQuota.Pair[groups.Length] : new CodexQuota.Pair[groups.Length];
+        for (var i = 0; i < groups.Length; i++)
+        {
+            var bucket = groups[i].Bucket;
+            pairs[i] = new(ReadCodexSlot(Get(bucket, "primary")), ReadCodexSlot(Get(bucket, "secondary")));
+        }
+        CodexQuota.Normalize(pairs);
+        for (var i = 0; i < groups.Length; i++)
+        {
+            var (id, bucket) = groups[i];
+            var name = AccountLimitName(Text(bucket, "limitName")) ?? AccountLimitName(Text(bucket, "modelName"));
+            AddCodexSlot(result, id, name, "primary", pairs[i].Primary);
+            AddCodexSlot(result, id, name, "secondary", pairs[i].Secondary);
+        }
         result = result.OrderBy(window => AccountLimitPresentation.Name(window, "codex"), StringComparer.Ordinal)
             .ThenBy(window => window.DurationMinutes).ToList();
         var credits = Get(root, "rateLimitResetCredits");
@@ -25,23 +46,21 @@ public static class ProviderParsers
                 Unit: "resets", DisplayValue: unlimited ? "Unlimited resets" : count is null ? "Reset count unavailable" : null));
         return result;
     }
-    private static void AddCodexBucket(JsonElement bucket, string id, List<LimitWindow> result)
+    private static CodexQuota.Slot ReadCodexSlot(JsonElement window) => new(
+        CodexInteger(Get(window, "windowDurationMins")) ?? 0,
+        Number(window, "usedPercent") ?? double.NaN,
+        Number(window, "remainingPercent") ?? double.NaN,
+        Number(window, "resetsAt") ?? double.NaN);
+
+    private static void AddCodexSlot(List<LimitWindow> result, string id, string? name, string slot, CodexQuota.Slot window)
     {
-        var name = AccountLimitName(Text(bucket, "limitName")) ?? AccountLimitName(Text(bucket, "modelName"));
-        var seen = new HashSet<(int Duration, double? Reset)>();
-        foreach (var slot in new[] { "primary", "secondary" })
-        {
-            var window = Get(bucket, slot);
-            var duration = CodexInteger(Get(window, "windowDurationMins"));
-            if (duration is not (> 0 and <= int.MaxValue)) continue;
-            var percent = Number(window, "usedPercent") ?? (Number(window, "remainingPercent") is { } remaining ? 100 - remaining : (double?)null);
-            if (percent is null || !double.IsFinite(percent.Value)) continue;
-            var resetSeconds = Number(window, "resetsAt");
-            if (!seen.Add(((int)duration.Value, resetSeconds))) continue;
-            result.Add(new LimitWindow(id + "." + slot, (id.Equals("codex", StringComparison.OrdinalIgnoreCase) ? "" : id + " · ") + AccountLimitPresentation.WindowLabel((int)duration.Value),
-                Math.Clamp(percent.Value, 0, 100), CodexDate(Get(window, "resetsAt")), (int)duration.Value, AccountLimitName: name));
-        }
+        if (window.Duration == 0) return;
+        var duration = checked((int)window.Duration);
+        var prefix = id.Equals("codex", StringComparison.OrdinalIgnoreCase) ? "" : id + " · ";
+        result.Add(new LimitWindow(id + "." + slot, prefix + AccountLimitPresentation.WindowLabel(duration),
+            window.Used, CodexDate(window.Reset), duration, AccountLimitName: name));
     }
+
     private static JsonElement FirstPresent(JsonElement root, params string[] names)
     {
         foreach (var name in names) if (Get(root, name) is var value && value.ValueKind != JsonValueKind.Undefined) return value;
@@ -54,9 +73,12 @@ public static class ProviderParsers
         return value.TryGetDouble(out var number) && double.IsFinite(number) && number >= long.MinValue && number < 9223372036854775808d
             && Math.Truncate(number) == number ? (long)number : null;
     }
-    private static DateTimeOffset? CodexDate(JsonElement value)
+    private static DateTimeOffset? CodexDate(JsonElement value) =>
+        value.ValueKind == JsonValueKind.Number && value.TryGetDouble(out var seconds) ? CodexDate(seconds) : null;
+
+    private static DateTimeOffset? CodexDate(double seconds)
     {
-        if (value.ValueKind != JsonValueKind.Number || !value.TryGetDouble(out var seconds) || !double.IsFinite(seconds)) return null;
+        if (!double.IsFinite(seconds)) return null;
         try { return DateTimeOffset.UnixEpoch.AddSeconds(seconds); }
         catch (ArgumentOutOfRangeException) { return null; }
     }

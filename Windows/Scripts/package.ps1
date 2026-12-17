@@ -116,11 +116,11 @@ function Assert-RustMachine([string]$Path, [bool]$IsDll) {
                 $table = [byte[]]$reader.GetSectionData($exports.RelativeVirtualAddress).GetContent(0, 40)
                 $functionCount = [BitConverter]::ToUInt32($table, 20)
                 $nameCount = [BitConverter]::ToUInt32($table, 24)
-                if ($nameCount -lt 2 -or $nameCount -gt 65536) { throw 'Invalid Rust bridge export count.' }
+                if ($nameCount -lt 3 -or $nameCount -gt 65536) { throw 'Invalid Rust bridge export count.' }
                 $functions = $reader.GetSectionData([BitConverter]::ToInt32($table, 28))
                 $names = $reader.GetSectionData([BitConverter]::ToInt32($table, 32))
                 $ordinals = $reader.GetSectionData([BitConverter]::ToInt32($table, 36))
-                foreach ($symbol in 'cr_threshold_windows', 'cr_windows_companion_v1') {
+                foreach ($symbol in 'cr_threshold_windows', 'cr_windows_companion_v1', 'cr_codex_quota_windows_v1') {
                     # Windows resolves named exports from a sorted ASCII table.
                     $lo = 0
                     $hi = $nameCount - 1

@@ -2,6 +2,7 @@
 //! response selector has already checked ordinary JSON number/string spellings.
 //! Platform text normalization, case conversion and final display order stay
 //! with the host so the public labels and identities remain byte-compatible.
+use crate::codex_quota::{Desktop, Slot};
 use crate::json_compat::Object;
 use serde::{
     Deserialize, Deserializer,
@@ -73,7 +74,7 @@ struct Group<'a> {
     #[serde(borrow)]
     secondary: Option<Object<Window<'a>>>,
 }
-#[derive(Deserialize)]
+#[derive(Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Window<'a> {
     #[serde(borrow)]
@@ -211,29 +212,24 @@ fn project(line: &[u8], mut emit: impl FnMut(&QuotaWindow)) -> Option<Summary> {
         groups.push(("codex", group));
     }
     for (id, Object(g)) in groups {
-        let mut first = None;
-        for Object(w) in [g.primary, g.secondary].into_iter().flatten() {
-            let Some(duration) = integer(w.window_duration_mins).filter(|n| *n > 0) else {
-                continue;
-            };
-            let Some(used) =
-                number(w.used_percent).or_else(|| number(w.remaining_percent).map(|n| 100.0 - n))
-            else {
-                continue;
-            };
-            let reset = number(w.resets_at);
-            let key = (duration, reset.unwrap_or(-1.0).to_bits());
-            if first == Some(key) {
-                continue;
+        let mut pair = [g.primary, g.secondary].map(|window| {
+            let w = window.map(|Object(w)| w).unwrap_or_default();
+            Slot {
+                duration: integer(w.window_duration_mins).unwrap_or(0),
+                used: number(w.used_percent).unwrap_or(f64::NAN),
+                remaining: number(w.remaining_percent).unwrap_or(f64::NAN),
+                reset: number(w.resets_at).unwrap_or(f64::NAN),
             }
-            first = Some(key);
+        });
+        Desktop::Mac.normalize(&mut pair);
+        for slot in pair.into_iter().filter(|s| s.duration != 0) {
             emit(&QuotaWindow {
                 group: Some(id).into(),
                 limit_name: g.limit_name.into(),
                 model_name: g.model_name.into(),
-                duration,
-                used: used.clamp(0.0, 100.0),
-                resets_at: reset.unwrap_or(f64::NAN),
+                duration: slot.duration,
+                used: slot.used,
+                resets_at: slot.reset,
             });
         }
     }
