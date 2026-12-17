@@ -156,21 +156,22 @@ def launch_stages(events, executable, process, offset):
     return stages
 
 
-def diagnose_launch(executable, directory, policy, observer):
-    """A separate fresh profile after all measured pairs. Streaming can affect timing."""
+def diagnose_launch(executable, directory, policy, observer, *, phase):
+    """Trace one launch after all measured pairs. Streaming can affect timing."""
     executable = executable.resolve()
     predicate = (f'processImagePath == "{executable}" AND subsystem == "dev.coderim.CodeRim" AND '
                  '(category == "lifecycle" OR category == "statusitem" OR category == "notch")')
     command = ["/usr/bin/log", "stream", "--style", "ndjson", "--level", "debug", "--predicate", predicate]
     process = {}
-    directory.mkdir()
+    if phase == "fresh_profile":
+        directory.mkdir()
     with tempfile.TemporaryFile() as events, subprocess.Popen(command, stdout=events) as stream:
         try:
             time.sleep(1)
             if stream.poll() is not None:
                 return {"unavailable": "log stream exited"}
             offset = time.time() - time.monotonic()
-            result = launch(executable, directory, policy, observer, diagnostic=process)["fresh_profile"]
+            result = launch(executable, directory, policy, observer, diagnostic=process, phases=(phase,))[phase]
             drift = abs(time.time() - time.monotonic() - offset) * 1000
             time.sleep(0.5)
             stopped = stream.poll() is not None
@@ -188,12 +189,15 @@ def diagnose_launch(executable, directory, policy, observer):
         stages = launch_stages(events, executable, process, offset)
         return {"stages": stages, "clock_drift_ms": drift, "observation": result}
 
-def launch(executable, directory, policy, observer, *, diagnostic=None):
+
+def launch(executable, directory, policy, observer, *, diagnostic=None, phases=("fresh_profile", "reopened_profile")):
     records = {}
-    phases = ("fresh_profile",) if diagnostic is not None else ("fresh_profile", "reopened_profile")
+    db = directory / "home/Library/Application Support/CodexMeter/CodexMeter.sqlite"
     for phase in phases:
-        with isolated_process(executable, directory, policy) as (app, home, started):
-            db = home / "Library/Application Support/CodexMeter/CodexMeter.sqlite"
+        # A second process could recreate a lost database before the first probe.
+        if phase == "reopened_profile" and not db.is_file():
+            raise RuntimeError("The profile from the first launch was lost")
+        with isolated_process(executable, directory, policy) as (app, _, started):
             if phase == "reopened_profile" and not db.is_file():
                 raise RuntimeError("The profile from the first launch was lost")
             with launch_sampler(observer, app.pid) as read_sample:
@@ -326,12 +330,18 @@ def main():
         if (args.launch and os.environ.get("RUNNER_ENVIRONMENT") == "github-hosted"
                 and platform.machine() in ("arm64", "x86_64")):
             # Keep the optional trace out of the measured series and the primary verdict.
-            traces = report["separate_launch_diagnostics"] = {}
-            for kind in initial_order:
-                try:
-                    traces[kind] = diagnose_launch(applications[kind], root / f"trace-{kind}", policy, observer)
-                except (OSError, RuntimeError, subprocess.SubprocessError, ValueError) as error:
-                    traces[kind] = {"unavailable": type(error).__name__}
+            fresh = report["separate_launch_diagnostics"] = {}
+            reopened = report["separate_reopen_diagnostics"] = {}
+            for phase, traces in (("fresh_profile", fresh), ("reopened_profile", reopened)):
+                for kind in initial_order:
+                    if phase == "reopened_profile" and "unavailable" in fresh[kind]:
+                        traces[kind] = {"unavailable": "fresh diagnostic unavailable"}
+                        continue
+                    directory = root / f"trace-{kind}"
+                    try:
+                        traces[kind] = diagnose_launch(applications[kind], directory, policy, observer, phase=phase)
+                    except (OSError, RuntimeError, subprocess.SubprocessError, ValueError) as error:
+                        traces[kind] = {"unavailable": type(error).__name__}
     report["median"] = {}
     for kind in ("reference", "candidate"):
         samples = [r for r in report["samples"] if r["app"] == kind]
