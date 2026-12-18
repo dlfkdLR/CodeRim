@@ -38,6 +38,7 @@ final class UsageStore: ObservableObject {
     private var timeZoneChangeTask: Task<Void, Never>?
     private var calendarBoundaryTask: Task<Void, Never>?
     private var refreshRequests = UsageRefreshRequests()
+    private var needsPeriodRecalculation = false
     private var requestedAnalyticsRanges: Set<AnalyticsRange> = [.today]
     private var analyticsRevision: UInt64 = 0
     private var analyticsRequests: [AnalyticsRange: UUID] = [:]
@@ -252,6 +253,7 @@ final class UsageStore: ObservableObject {
                     statusMessage = "Refresh failed"
                 }
             }
+            await applyPendingPeriodChanges()
         } catch is CancellationError {
             isImportingHistory = false
             hasLoadedSnapshot = true
@@ -322,6 +324,7 @@ final class UsageStore: ObservableObject {
             statusMessage = result.hasMoreWork ? "Importing local history…" : completion
             dataOperationMessage = statusMessage
             dataOperationFailed = !rebuilding && result.maintenanceWarning != nil
+            await applyPendingPeriodChanges()
             // A watched source can change while a different source is being rebuilt.
             // Drain requests after the final suspension and coalesce them with any continuation.
             if refreshRequests.takePending() || result.hasMoreWork { scheduleContinuationRefresh() }
@@ -529,9 +532,22 @@ final class UsageStore: ObservableObject {
 
     func recalculateVisiblePeriods(now: Date = Date(), calendar: Calendar = .current) async {
         guard !isMaintainingData, !isRefreshing else {
-            _ = refreshRequests.begin(whileBusy: true, forceAnalytics: true)
+            needsPeriodRecalculation = true
             return
         }
+        await loadVisiblePeriods(now: now, calendar: calendar)
+    }
+
+    // A clock or week change must not turn into a source import in manual mode.
+    // Keep the active operation in charge until the cached periods are current.
+    private func applyPendingPeriodChanges() async {
+        while needsPeriodRecalculation && !Task.isCancelled {
+            await loadVisiblePeriods(now: Date(), calendar: .current)
+        }
+    }
+
+    private func loadVisiblePeriods(now: Date, calendar: Calendar) async {
+        needsPeriodRecalculation = false
         do {
             let collector = try await collector()
             let cached = try await collector.cachedSnapshot(now: now, calendar: calendar, weekStart: selectedWeekStart)

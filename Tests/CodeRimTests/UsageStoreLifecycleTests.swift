@@ -159,17 +159,78 @@ final class UsageStoreLifecycleTests: XCTestCase {
         let fixture = try Fixture()
         defer { fixture.remove() }
         try fixture.write(output: 10)
+        let store = fixture.store
+        try await pauseAtSecondSource(fixture, rebuilding: true) { await store.refresh() }
+        let refreshed = ContinuousClock.now + .seconds(5)
+        while store.snapshot.allTime.totalTokens != 145 {
+            guard ContinuousClock.now < refreshed else { return XCTFail("Dropped the queued refresh") }
+            try await Task.sleep(for: .milliseconds(15))
+        }
+    }
+
+    func testWeekChangeDuringCollectionUsesPersistedUsageOnly() async throws {
+        for rebuilding in [true, false] {
+            let fixture = try Fixture()
+            defer { fixture.remove() }
+            let store = fixture.store
+            let calendar = Calendar.current
+            let now = Date()
+            let weekday = calendar.component(.weekday, from: now)
+            // The most recent Sunday (Saturday on Sundays) belongs to only one of the two weeks.
+            let offset = weekday == 1 ? -1 : 1 - weekday
+            let date = try XCTUnwrap(calendar.date(byAdding: .day, value: offset, to: now))
+            try fixture.write(output: 10, timestamp: date.formatted(.iso8601))
+            try await pauseAtSecondSource(fixture, rebuilding: rebuilding) {
+                fixture.defaults.set(1, forKey: "weekStart")
+                await store.recalculateVisiblePeriods()
+            }
+            let expected: Int64 = weekday == 1 ? 0 : 110
+            let deadline = ContinuousClock.now + .seconds(3)
+            while store.snapshot.week.totalTokens != expected && store.snapshot.allTime.totalTokens == 110 {
+                guard ContinuousClock.now < deadline else { return XCTFail("Week change was dropped") }
+                try await Task.sleep(for: .milliseconds(15))
+            }
+            XCTAssertEqual(store.snapshot.week.totalTokens, expected)
+            XCTAssertEqual(store.snapshot.allTime.totalTokens, 110, "Unexpected import during calendar update, rebuild = \(rebuilding)")
+            await store.refresh()
+            XCTAssertEqual(store.snapshot.allTime.totalTokens, 145)
+        }
+    }
+
+    func testCalendarChangeKeepsSkippedSourcePartialUntilSuccessfulRead() async throws {
+        let fixture = try Fixture()
+        defer { fixture.remove() }
+        let store = fixture.store
+        try fixture.write(output: 10)
+        try await pauseAtSecondSource(fixture, rebuilding: false, skipSecond: true) {
+            await store.recalculateVisiblePeriods()
+        }
+        XCTAssertEqual(store.snapshot.allTime.totalTokens, 110)
+        XCTAssertEqual(store.snapshot.quality, .partial)
+        await store.recalculateVisiblePeriods()
+        XCTAssertEqual(store.snapshot.quality, .partial)
+        await store.refresh()
+        XCTAssertEqual(store.snapshot.allTime.totalTokens, 145)
+        XCTAssertEqual(store.snapshot.quality, .exact)
+    }
+
+    private func pauseAtSecondSource(
+        _ fixture: Fixture, rebuilding: Bool, skipSecond: Bool = false, queued: () async -> Void
+    ) async throws {
         let second = fixture.sources.appendingPathComponent("z.jsonl")
         try Data("{}\n".utf8).write(to: second)
         let entered = OSAllocatedUnfairLock(initialState: false)
         let resume = DispatchSemaphore(value: 0)
         let store = fixture.store
-        let maintenance = Task {
+        let operation = Task {
             await CodexUsageCollector.$afterSourceReadForTesting.withValue({ url, _ in
                 if url == second, entered.withLock({ value in defer { value = true }; return !value }) {
                     guard resume.wait(timeout: .now() + 5) == .success else { throw CancellationError() }
+                    if skipSecond { throw SourceReadError.sourceUnavailable }
                 }
-            }) { await store.rebuildStatistics() }
+            }) {
+                if rebuilding { await store.rebuildStatistics() } else { await store.refresh() }
+            }
         }
         defer { resume.signal() }
         let deadline = ContinuousClock.now + .seconds(5)
@@ -178,15 +239,10 @@ final class UsageStoreLifecycleTests: XCTestCase {
             try await Task.sleep(for: .milliseconds(10))
         }
         try fixture.write(output: 45)
-        await store.refresh()
+        await queued()
         resume.signal()
-        await maintenance.value
+        await operation.value
         XCTAssertFalse(store.dataOperationFailed)
-        let refreshed = ContinuousClock.now + .seconds(5)
-        while store.snapshot.allTime.totalTokens != 145 {
-            guard ContinuousClock.now < refreshed else { return XCTFail("Dropped the queued refresh") }
-            try await Task.sleep(for: .milliseconds(15))
-        }
     }
 
     func testFailedMaintenanceKeepsCachedUsageAndReleasesMaintenanceState() async throws {

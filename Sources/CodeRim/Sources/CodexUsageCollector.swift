@@ -102,6 +102,9 @@ actor CodexUsageCollector {
     private(set) var lastSourceWriteFailure: String?
     private var analyticsRevision: UInt64 = 0
     private var lastImportEpoch: Int64?
+    // A skipped source is known only to this collector. Period-specific corrections
+    // are computed separately by the database for the newly selected interval.
+    private var lastScanSkippedSource = false
 
     init(
         database: SQLiteDatabase,
@@ -121,7 +124,9 @@ actor CodexUsageCollector {
     }
 
     func cachedSnapshot(now: Date = Date(), calendar: Calendar = .current, weekStart: WeekStart) async throws -> UsageSnapshot {
-        try await database.usageSnapshot(now: now, calendar: calendar, weekStart: weekStart)
+        var snapshot = try await database.usageSnapshot(now: now, calendar: calendar, weekStart: weekStart)
+        if lastScanSkippedSource { snapshot.quality = .partial }
+        return snapshot
     }
 
     func analyticsSnapshot(
@@ -204,6 +209,7 @@ actor CodexUsageCollector {
             snapshot.quality = .partial
         }
         let statistics = try await database.dataStatistics()
+        lastScanSkippedSource = skippedSource
         return CollectorRefreshResult(
             snapshot: snapshot,
             sourceCount: sources.count,
@@ -223,6 +229,7 @@ actor CodexUsageCollector {
                 maximumBytesPerRefresh: maximumBytesPerRefresh, maximumRefreshDuration: maximumRefreshDuration)
             return try await importer.replay(sources, policy: policy)
         }
+        lastScanSkippedSource = false
         sourceReader.reset()
         nextSourcePath = nil
         analyticsRevision &+= 1
