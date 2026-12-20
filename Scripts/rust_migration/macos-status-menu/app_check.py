@@ -14,6 +14,7 @@ sys.path.insert(0, str(HERE.parent))
 from benchmark_gui_idle import isolated_process
 from check_macos_data_rollback import PROFILE
 from check import compare_rasters
+from release_checks.macos import validate_popup
 
 
 def drive(app, profile, observer, capture_path):
@@ -45,7 +46,16 @@ def drive(app, profile, observer, capture_path):
                         window = json.loads(observe("popup-window"))
                         time.sleep(0.35)
                         subprocess.run(["/usr/sbin/screencapture", "-x", "-o", f"-l{window['window']}", capture_path], check=True, timeout=4)
+                        result["popupWindow"] = window["window"]
                         result["popupBounds"] = window["bounds"]
+                        # Check the same owned window immediately after the original capture.
+                        # A failed observation stays missing in the saved report. Never recapture.
+                        try:
+                            follow = subprocess.run([*command, "popup-window"], capture_output=True, text=True,
+                                                    timeout=6, check=True)
+                            result["popupAfterCapture"] = json.loads(follow.stdout)
+                        except (OSError, ValueError, subprocess.SubprocessError) as error:
+                            result["popupObservationError"] = type(error).__name__
                     if action == "Token Usage…" and json.loads(observe("windows")) != []:
                         raise RuntimeError("Settings reopened before Token Usage was selected")
                     subprocess.run([*command, "choose", action], timeout=6, check=True)
@@ -98,8 +108,8 @@ def main():
             subprocess.run(["xcrun", "swiftc", HERE / "rgba.swift", "-o", decoder], check=True)
             output["visual"] = compare_rasters(decoder, [args.capture_dir / f"{side}.png" for side in ("reference", "candidate")])
     args.output.write_text(json.dumps(output, indent=2) + "\n")
-    if args.capture_dir and output["visual"]["differentPixels"]:
-        raise RuntimeError("The two packaged popup captures differ; inspect the PNGs")
+    if args.capture_dir:
+        validate_popup(output)
     if output["reference"]["actions"] != output["candidate"]["actions"]:
         raise RuntimeError("Accessibility properties, action results or exit status differed")
 

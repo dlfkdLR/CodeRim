@@ -90,6 +90,55 @@ class MacSamples(unittest.TestCase):
     hashes = {"reference": "a" * 64, "candidate": "b" * 64}
 
     @staticmethod
+    def popup():
+        def capture(window):
+            bounds = {"X": -293.5, "Y": -1, "Width": 231, "Height": 152}
+            return dict(popupWindow=window, popupBounds=bounds,
+                        popupAfterCapture=dict(window=window, bounds=bounds.copy()))
+        return dict(reference=capture(12), candidate=capture(31),
+                    visual=dict(size=[462, 304], differentPixels=0))
+
+    def test_packaged_menu_compares_position_even_for_identical_rasters(self):
+        mac.validate_popup(self.popup())
+        for key in ("X", "Y", "Width", "Height"):
+            doc = self.popup()
+            doc["candidate"]["popupBounds"][key] += 38
+            doc["candidate"]["popupAfterCapture"]["bounds"][key] += 38
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                mac.validate_popup(doc)
+
+    def test_packaged_menu_rejects_movement_or_replacement(self):
+        for side in mac.SIDES:
+            for mutation in ("missing", "window", "movement", "missingBounds"):
+                doc = self.popup()
+                item = doc[side]
+                if mutation == "missing":
+                    del item["popupAfterCapture"]
+                elif mutation == "window":
+                    item["popupAfterCapture"]["window"] += 1
+                elif mutation == "movement":
+                    item["popupAfterCapture"]["bounds"]["X"] += 0.5
+                else:
+                    del item["popupBounds"]
+                with self.subTest(side=side, mutation=mutation), self.assertRaises(ValueError):
+                    mac.validate_popup(doc)
+
+    def test_packaged_menu_rejects_matching_invalid_metadata_and_pixel_differences(self):
+        for key, value in [("X", True), ("Y", float("nan")), ("Width", 0), ("Width", float("inf")),
+                           ("Height", -1), ("Height", "152"), ("X", 10 ** 500)]:
+            doc = self.popup()
+            for side in mac.SIDES:
+                doc[side]["popupBounds"][key] = doc[side]["popupAfterCapture"]["bounds"][key] = value
+            with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                mac.validate_popup(doc)
+        for change in (dict(differentPixels=4), dict(differentPixels=False), dict(size=[0, 304]),
+                       dict(size=[462]), dict(size=[True, 304])):
+            doc = self.popup()
+            doc["visual"].update(change)
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                mac.validate_popup(doc)
+
+    @staticmethod
     def observer(cpu, energy=0):
         return dict(session_locked=0, visible_notches=1, cpu_ms=cpu, user_cpu_ms=cpu - 2,
                     system_cpu_ms=2, runnable_ms=cpu * 2, resident_bytes=8192, footprint_bytes=2048,

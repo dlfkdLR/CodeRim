@@ -121,6 +121,39 @@ MEMORY = ("resident_bytes", "footprint_bytes", "peak_footprint_bytes")
 CPU_TIMES = ("user_cpu_ms", "system_cpu_ms", "runnable_ms")
 
 
+def validate_popup(doc):
+    """Require a stationary owned window on each side and exact placement across the two apps."""
+    def geometry(bounds):
+        if not isinstance(bounds, dict):
+            raise ValueError("Missing popup bounds")
+        values = tuple(bounds.get(key) for key in ("X", "Y", "Width", "Height"))
+        # Coordinates can be fractional or negative, including on secondary displays.
+        if (any(type(v) not in (int, float) or not -sys.float_info.max <= v <= sys.float_info.max for v in values)
+                or values[2] <= 0 or values[3] <= 0):
+            raise ValueError("Invalid popup bounds")
+        return values
+
+    frames = []
+    for side in SIDES:
+        item = doc[side]
+        window = item.get("popupWindow")
+        after = item.get("popupAfterCapture")
+        if (type(window) is not int or window <= 0 or not isinstance(after, dict)
+                or type(after.get("window")) is not int or after["window"] != window):
+            raise ValueError("Owned popup changed during capture")
+        frame = geometry(item.get("popupBounds"))
+        if geometry(after.get("bounds")) != frame:
+            raise ValueError("Popup moved during capture")
+        frames.append(frame)
+    if frames[0] != frames[1]:
+        raise ValueError("Packaged popup positions or dimensions differ")
+    visual = doc["visual"]
+    size = visual.get("size")
+    if (not isinstance(size, list) or len(size) != 2 or any(type(v) is not int or v <= 0 for v in size)
+            or type(visual.get("differentPixels")) is not int or visual["differentPixels"] != 0):
+        raise ValueError("Different or incomplete popup captures")
+
+
 def _number(value):
     # bool compares equal to 0/1. All native counters fit in unsigned 64 bits.
     if type(value) not in (int, float) or not 0 <= value < 2**64 or not math.isfinite(value):
@@ -478,9 +511,10 @@ def _execute(args, root, out, work):
             if (doc[side]["sha256"] != hashes[side] or [a["selection"] for a in actions]
                     != ["Settings…", "Token Usage…", "Quit CodeRim"] or actions[-1]["exitCode"] != 0):
                 raise ValueError("Incomplete menu actions")
-        if doc["visual"]["differentPixels"] or doc["reference"]["actions"] != doc["candidate"]["actions"]:
-            raise ValueError("Different menu captures")
-        return "Settings, Token Usage and Quit on disposable copies. One owned popup pair matched."
+        validate_popup(doc)
+        if doc["reference"]["actions"] != doc["candidate"]["actions"]:
+            raise ValueError("Different menu actions")
+        return "Settings, Token Usage and Quit on disposable copies. Popup position, size and pixels matched."
 
     def recovery():
         archive, pin = args.package_bridge
