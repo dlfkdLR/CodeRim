@@ -153,6 +153,8 @@ def traces(folders, records, device):
             values.append(dict(tocSHA256=digest, traceSHA256=trace, tapFrame=data["tapFrame"],
                                readyFrame=data["readyFrame"], fps=data["fps"], **sample))
         samples.append(values)
+    # The same fixed camera rate must apply across both builds and all repetitions.
+    rates = {row["fps"] for group in samples for row in group if row["fps"] is not None}
     summary = {}
     missing = []
     for key in ("launchMs", "cpuSeconds", "peakFootprintMiB"):
@@ -160,9 +162,14 @@ def traces(folders, records, device):
         if any(row[key] is None for group in samples for row in group):
             missing.append(key)
             continue
+        if key == "launchMs" and len(rates) > 1:
+            continue
         a, b = [statistics.median(row[key] for row in group) for group in samples]
         summary[key] = dict(referenceMedian=a, candidateMedian=b, delta=b - a)
-    return dict(reference=samples[0], candidate=samples[1], manualMedians=summary, missingMetrics=missing)
+    result = dict(reference=samples[0], candidate=samples[1], manualMedians=summary, missingMetrics=missing)
+    if len(rates) > 1:
+        result["mixedFrameRates"] = sorted(rates)
+    return result
 
 
 def png(path):
@@ -289,6 +296,9 @@ def run(args, root, out):
         incomplete = result["performance"].get("missingMetrics")
         if incomplete:
             check("Missing measurements", "BLOCKED", "Incomplete samples for " + ", ".join(incomplete))
+        if result["performance"].get("mixedFrameRates"):
+            check("Launch timing", "BLOCKED",
+                  "Mixed camera frame rates (fps). Use one fixed rate across both builds and all runs.")
         check("Instruments", "UNVERIFIED", "Check the 30-second interval and each value against the trace and video.")
     try:
         rows = result["screens"] = images(folders, root, out)

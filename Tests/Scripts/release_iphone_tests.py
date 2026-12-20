@@ -165,6 +165,59 @@ class ManualActions(unittest.TestCase):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 iphone.metrics({**sample, **invalid})
 
+    def timing_result(self, reference_rates, candidate_rates):
+        targets = []
+        for folder, record, rates in ((self.args.reference, self.ref, reference_rates),
+                                      (self.args.candidate, self.cand, candidate_rates)):
+            record["samples"] = []
+            for i, fps in enumerate(rates, 1):
+                (folder / "runs" / f"{i:02}.trace").mkdir(parents=True, exist_ok=True)
+                record["samples"].append(dict(tapFrame=1, readyFrame=19, fps=fps,
+                                              cpuSeconds=0.125 * i, peakFootprintMiB=31.5 + i))
+                targets.append((("test", "iPhone", "iOS"), f"toc{len(targets)}", f"trace{len(targets)}"))
+            (folder / "capture.json").write_text(json.dumps(record))
+        with patch.object(iphone, "read_target", side_effect=targets), \
+                patch.object(iphone, "images", return_value=[{"changedPixels": 1}]):
+            return iphone.run(self.args, ROOT, self.out)
+
+    def test_mixed_fps_blocks_only_launch_comparison_and_retains_failures(self):
+        self.cand["observed"]["search"] = False
+        for ref, cand in (((60, 60), (30, 30)), ((60, 30), (60, 30)), ((30, 60), (60, 60))):
+            with self.subTest(reference=ref, candidate=cand):
+                result = self.timing_result(ref, cand)
+                data = result["performance"]
+                self.assertEqual(set(data["manualMedians"]), {"cpuSeconds", "peakFootprintMiB"})
+                self.assertEqual(data["manualMedians"]["cpuSeconds"]["candidateMedian"], 0.1875)
+                self.assertEqual(data["manualMedians"]["peakFootprintMiB"]["referenceMedian"], 33.0)
+                self.assertEqual(data["mixedFrameRates"], [30, 60])
+                for side, rates in (("reference", ref), ("candidate", cand)):
+                    self.assertEqual([row["fps"] for row in data[side]], list(rates))
+                    self.assertEqual([row["launchMs"] for row in data[side]], [18000 / fps for fps in rates])
+                checks = {row["name"]: row for row in result["checks"]}
+                self.assertEqual(checks["Launch timing"]["status"], "BLOCKED")
+                self.assertIn("fps", checks["Launch timing"]["detail"])
+                self.assertEqual(checks["Manual actions"]["status"], "FAIL")
+                self.assertEqual(checks["Full PNGs"]["status"], "FAIL")
+
+    def test_null_fps_and_conflicting_rates_are_reported_separately(self):
+        result = self.timing_result((60, 60), (None, 30))
+        self.assertEqual(result["performance"]["missingMetrics"], ["launchMs"])
+        self.assertIsNone(result["performance"]["candidate"][0]["launchMs"])
+        self.assertNotIn("launchMs", result["performance"]["manualMedians"])
+        blocked = {row["name"] for row in result["checks"] if row["status"] == "BLOCKED"}
+        self.assertEqual(blocked, {"Missing measurements", "Launch timing"})
+
+    def test_fixed_integer_fps_still_compares_and_fractional_input_stays_invalid(self):
+        data = self.timing_result((60, 60), (60, 60))["performance"]
+        self.assertNotIn("mixedFrameRates", data)
+        self.assertEqual(data["manualMedians"]["launchMs"],
+                         dict(referenceMedian=300, candidateMedian=300, delta=0))
+        for value in (60.0, 59.94):
+            with self.subTest(fps=value):
+                result = self.timing_result((60, 60), (60, value))
+                self.assertNotIn("performance", result)
+                self.assertIn(("Instruments", "BLOCKED"), [(r["name"], r["status"]) for r in result["checks"]])
+
     def test_other_png_failures_survive_a_missing_or_corrupt_pair(self):
         for folder, record in ((self.args.reference, self.ref), (self.args.candidate, self.cand)):
             (folder / "screens").mkdir(parents=True)
