@@ -28,6 +28,8 @@ private struct SourceProcessResult {
     let processedBytes: Int64
     let fingerprintBytesRead: Int64
     let hasMore: Bool
+    // The time budget can expire after the last complete row, before an EOF read.
+    var committedThroughEnd = false
 }
 
 #if CODERIM_RUST_ACCOUNTING
@@ -102,9 +104,10 @@ actor CodexUsageCollector {
     private(set) var lastSourceWriteFailure: String?
     private var analyticsRevision: UInt64 = 0
     private var lastImportEpoch: Int64?
-    // A skipped source is known only to this collector. Period-specific corrections
-    // are computed separately by the database for the newly selected interval.
-    private var lastScanSkippedSource = false
+    // A budgeted pass may visit only unrelated files. Keep failed checkpoint
+    // keys until those files finish importing or leave the discovered set.
+    // Period-specific corrections remain the database's responsibility.
+    private var skippedSourceKeys: Set<String> = []
 
     init(
         database: SQLiteDatabase,
@@ -125,7 +128,7 @@ actor CodexUsageCollector {
 
     func cachedSnapshot(now: Date = Date(), calendar: Calendar = .current, weekStart: WeekStart) async throws -> UsageSnapshot {
         var snapshot = try await database.usageSnapshot(now: now, calendar: calendar, weekStart: weekStart)
-        if lastScanSkippedSource { snapshot.quality = .partial }
+        if !skippedSourceKeys.isEmpty { snapshot.quality = .partial }
         return snapshot
     }
 
@@ -165,16 +168,21 @@ actor CodexUsageCollector {
         if let nextSourcePath {
             pass.cursor = sources.firstIndex { $0.url.path == nextSourcePath } ?? 0
         }
-        // Most passes have no partial fingerprint or frozen descriptor to prune.
-        // If there are any, retain the keys for the individual checkpoint reads below.
-        let checkpointKeys = sourceReader.hasCachedSources ? sources.map(Self.checkpointKey) : nil
-        if let checkpointKeys { sourceReader.prune(activeKeys: Set(checkpointKeys)) }
         let importPolicy = try await database.importPolicy()
         if lastImportEpoch != importPolicy.dataEpoch {
             analyticsRevision &+= 1
             lastImportEpoch = importPolicy.dataEpoch
+            skippedSourceKeys.removeAll()
         }
-        var skippedSource = false
+        // Only hash the entire list when there is state to prune. Reuse the
+        // resulting keys for the individual checkpoint reads below.
+        let needsPruning = sourceReader.hasCachedSources || !skippedSourceKeys.isEmpty
+        let checkpointKeys = needsPruning ? sources.map(Self.checkpointKey) : nil
+        if let checkpointKeys {
+            let activeKeys = Set(checkpointKeys)
+            sourceReader.prune(activeKeys: activeKeys)
+            skippedSourceKeys.formIntersection(activeKeys)
+        }
         while pass.visited < sources.count {
             try Task.checkCancellation()
             guard let step = pass.next(count: sources.count, maximumBytes: maximumBytesPerRefresh,
@@ -182,34 +190,32 @@ actor CodexUsageCollector {
             // Publish the continuation before awaiting a source. A reentrant refresh can observe it.
             nextSourcePath = sources[pass.cursor].url.path
             let source = sources[step.index]
+            let key = checkpointKeys?[step.index] ?? Self.checkpointKey(source)
             do {
                 let result = try await process(
                     source,
-                    checkpointKey: checkpointKeys?[step.index] ?? Self.checkpointKey(source),
+                    checkpointKey: key,
                     importCutoff: importPolicy.cutoff,
                     expectedEpoch: importPolicy.dataEpoch,
                     maximumBytes: step.bytes,
                     deadline: deadline
                 )
                 pass.complete(result, at: step.index)
+                if !result.hasMore || result.committedThroughEnd { skippedSourceKeys.remove(key) }
             } catch is SourceReadError {
-                skippedSource = true
+                skippedSourceKeys.insert(key)
             } catch let SQLiteDatabaseError.step(message) {
                 // One source's rejected write must not stop the other sources or the refresh;
                 // its checkpoint stays put and the period is reported as partial.
-                skippedSource = true
+                skippedSourceKeys.insert(key)
                 lastSourceWriteFailure = message
             }
         }
 
         if pass.preferred_plus_one != 0 { nextSourcePath = sources[pass.preferred_plus_one - 1].url.path }
 
-        var snapshot = try await database.usageSnapshot(now: now, calendar: calendar, weekStart: weekStart)
-        if skippedSource {
-            snapshot.quality = .partial
-        }
+        let snapshot = try await cachedSnapshot(now: now, calendar: calendar, weekStart: weekStart)
         let statistics = try await database.dataStatistics()
-        lastScanSkippedSource = skippedSource
         return CollectorRefreshResult(
             snapshot: snapshot,
             sourceCount: sources.count,
@@ -229,7 +235,7 @@ actor CodexUsageCollector {
                 maximumBytesPerRefresh: maximumBytesPerRefresh, maximumRefreshDuration: maximumRefreshDuration)
             return try await importer.replay(sources, policy: policy)
         }
-        lastScanSkippedSource = false
+        skippedSourceKeys.removeAll()
         sourceReader.reset()
         nextSourcePath = nil
         analyticsRevision &+= 1
@@ -653,8 +659,8 @@ actor CodexUsageCollector {
         #endif
         var finalStat = stat()
         snapshotCompleted = !stoppedForBudget
-        let sourceGrewWhileReading = fstat(liveHandle.fileDescriptor, &finalStat) == 0
-            && Int64(finalStat.st_size) > readOffset
+        let hasFinalSize = fstat(liveHandle.fileDescriptor, &finalStat) == 0
+        let sourceGrewWhileReading = hasFinalSize && Int64(finalStat.st_size) > readOffset
         session.checkpoint.hasPendingImport = stoppedForBudget || sourceGrewWhileReading
 
         if session.checkpoint.committedOffset > startingOffset || session.checkpoint != previousCheckpoint {
@@ -674,7 +680,9 @@ actor CodexUsageCollector {
         return SourceProcessResult(
             processedBytes: readOffset - startingOffset,
             fingerprintBytesRead: fingerprintBytesRead,
-            hasMore: stoppedForBudget || sourceGrewWhileReading
+            hasMore: stoppedForBudget || sourceGrewWhileReading,
+            committedThroughEnd: hasFinalSize && Int64(finalStat.st_size) == readOffset
+                && readOffset == openedSize && session.checkpoint.committedOffset == readOffset
         )
     }
 

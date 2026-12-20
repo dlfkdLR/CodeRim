@@ -197,6 +197,66 @@ final class UsageStoreLifecycleTests: XCTestCase {
         }
     }
 
+    func testSkippedSourceStaysPartialAcrossUnrelatedPass() async throws {
+        let fixture = try Fixture()
+        defer { fixture.remove() }
+        try fixture.write(output: 10)
+        let first = try String(contentsOf: fixture.source, encoding: .utf8)
+        let second = first.replacingOccurrences(of: "test-message", with: "other-message")
+        try Data(second.utf8).write(to: fixture.sources.appendingPathComponent("z.jsonl"))
+        let database = try SQLiteDatabase(url: fixture.root.appendingPathComponent("Claude.sqlite"))
+        // A zero time budget still allows the first source in each pass.
+        let collector = CodexUsageCollector(database: database, roots: [fixture.sources], provider: .claude,
+                                            maximumRefreshDuration: .zero)
+        let skipped = try await CodexUsageCollector.$afterSourceReadForTesting.withValue({ _, _ in
+            throw SourceReadError.sourceUnavailable
+        }) {
+            try await collector.refresh(weekStart: .monday)
+        }
+        XCTAssertTrue(skipped.hasMoreWork)
+        XCTAssertEqual(skipped.snapshot.quality, .partial)
+        let next = try await collector.refresh(weekStart: .monday)
+        XCTAssertEqual(next.snapshot.allTime.totalTokens, 110)
+        XCTAssertEqual(next.snapshot.quality, .partial)
+        let cached = try await collector.cachedSnapshot(weekStart: .sunday)
+        XCTAssertEqual(cached.quality, .partial)
+        let retry = try await collector.refresh(weekStart: .monday)
+        XCTAssertEqual(retry.snapshot.allTime.totalTokens, 220)
+        XCTAssertEqual(retry.snapshot.quality, .exact)
+    }
+
+    func testSkippedSourceStaysPartialUntilLastChunkCommits() async throws {
+        let fixture = try Fixture()
+        defer { fixture.remove() }
+        try fixture.write(output: 10)
+        let first = try String(contentsOf: fixture.source, encoding: .utf8)
+        let last = first.replacingOccurrences(of: "test-message", with: "last-message")
+        let padding = String(repeating: " ", count: 256 * 1024 - first.utf8.count - 3) + "{}\n"
+        try Data((first + padding + last).utf8).write(to: fixture.source)
+        let database = try SQLiteDatabase(url: fixture.root.appendingPathComponent("Claude.sqlite"))
+        let collector = CodexUsageCollector(database: database, roots: [fixture.sources], provider: .claude,
+                                            maximumRefreshDuration: .zero)
+        let skipped = try await CodexUsageCollector.$afterSourceReadForTesting.withValue({ _, _ in
+            throw SourceReadError.sourceUnavailable
+        }) {
+            try await collector.refresh(weekStart: .monday)
+        }
+        XCTAssertEqual(skipped.snapshot.quality, .partial)
+        let chunk = try await collector.refresh(weekStart: .monday)
+        XCTAssertTrue(chunk.hasMoreWork)
+        XCTAssertEqual(chunk.snapshot.allTime.totalTokens, 110)
+        XCTAssertEqual(chunk.snapshot.quality, .partial)
+        let end = try await collector.refresh(weekStart: .monday)
+        XCTAssertEqual(end.snapshot.allTime.totalTokens, 220)
+        XCTAssertEqual(end.snapshot.quality, .exact)
+        let cached = try await collector.cachedSnapshot(weekStart: .sunday)
+        XCTAssertEqual(cached.quality, .exact)
+        let confirmation = try await collector.refresh(weekStart: .monday)
+        XCTAssertFalse(confirmation.hasMoreWork)
+        XCTAssertEqual(confirmation.snapshot.allTime.totalTokens, 220)
+        XCTAssertEqual(confirmation.snapshot.quality, .exact)
+    }
+
     func testCalendarChangeKeepsSkippedSourcePartialUntilSuccessfulRead() async throws {
         let fixture = try Fixture()
         defer { fixture.remove() }
