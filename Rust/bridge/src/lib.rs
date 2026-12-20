@@ -92,7 +92,7 @@ mod notch_path;
 mod notch_viewport;
 #[cfg(target_os = "macos")]
 mod ollama_local;
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
 mod ollama_quota;
 #[cfg(target_os = "macos")]
 mod opencode_activity;

@@ -95,6 +95,9 @@ public sealed partial class NativeProviders : IDisposable
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(45));
         var documents = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
         ProviderAccountPlanUpdate? accountPlanUpdate = null;
+#if CODERIM_RUST_ACCOUNTING
+        List<LimitWindow>? projectedOllama = null;
+#endif
         string? tokenPlanSec = setting(id == "qwencloud" ? "QWEN_CLOUD_SEC_TOKEN" : "ALIBABA_TOKEN_PLAN_SEC_TOKEN");
         JsonElement googleAuth = default; string? googleProject = null; string? googleOnboardTier = null;
         string? kiroProfile = setting("KIRO_PROFILE_ARN");
@@ -275,6 +278,16 @@ public sealed partial class NativeProviders : IDisposable
                 output.Write(buffer, 0, count);
             }
             requestDeadline.Token.ThrowIfCancellationRequested();
+#if CODERIM_RUST_ACCOUNTING
+            // Ollama has a single successful response and no secondary metadata
+            // requests. Consume its bounded buffer before ToArray and DOM cloning.
+            if (id == "ollama" && response.IsSuccessStatusCode &&
+                ReadOllamaResponse(output.GetBuffer().AsSpan(0, (int)output.Length)) is { } windows)
+            {
+                projectedOllama = windows;
+                return default;
+            }
+#endif
             var bytes = output.ToArray();
             if (!response.IsSuccessStatusCode && id == "opencode-zen" && ZenSignedOut(System.Text.Encoding.UTF8.GetString(bytes)))
                 throw new ProviderRequestException(HttpStatusCode.Unauthorized);
@@ -485,6 +498,13 @@ public sealed partial class NativeProviders : IDisposable
                 endpoint = "https://api.fireworks.ai/v1/accounts/" + slug + "/billing/summary?startTime=" + Uri.EscapeDataString(now.AddDays(-30).ToString("O", CultureInfo.InvariantCulture)) + "&endTime=" + Uri.EscapeDataString(now.ToString("O", CultureInfo.InvariantCulture));
             }
             documents["main"] = await GetJson(endpoint).ConfigureAwait(false);
+#if CODERIM_RUST_ACCOUNTING
+            if (projectedOllama is not null)
+            {
+                deadline.Token.ThrowIfCancellationRequested();
+                return OllamaReading(projectedOllama);
+            }
+#endif
             if (id == "deepinfra") documents["usage"] = await GetJson("https://api.deepinfra.com/payment/usage?from=current").ConfigureAwait(false);
             if (id == "commandcode")
             {
@@ -678,6 +698,36 @@ public sealed partial class NativeProviders : IDisposable
             windows.Count > 0 ? null : "No metered usage was returned for this account.", source is null ? plan : ProviderAccountMetadata.DisplayText(plan),
             Account: source is null ? null : new(null, source));
     }
+#if CODERIM_RUST_ACCOUNTING
+    private static List<LimitWindow>? ReadOllamaResponse(ReadOnlySpan<byte> body)
+    {
+        Span<RustOllamaQuota.Row> rows = stackalloc RustOllamaQuota.Row[RustOllamaQuota.Capacity];
+        var count = RustOllamaQuota.Read(body, rows);
+        if (count < 0) return null;
+        var windows = new List<LimitWindow>(count);
+        foreach (var row in rows[..count])
+        {
+            if (row.Period is < 1 or > 3) return null;
+            var (key, label) = row.Period switch
+            {
+                1 => ("monthly", "Monthly usage"),
+                2 => ("session", "Session usage"),
+                _ => ("weekly", "Weekly usage")
+            };
+            if (row.Requests == -1)
+            {
+                windows.Add(new(key, label, row.Fraction * 100));
+                continue;
+            }
+            if (row.Requests is < 0 or > 1_000_000_000_000_000 || row.Offset > (nuint)body.Length
+                || row.Length > (nuint)body.Length - row.Offset) return null;
+            var name = System.Text.Encoding.UTF8.GetString(body.Slice((int)row.Offset, (int)row.Length));
+            windows.Add(new(key + "." + name, name, UsedCount: row.Requests, Unit: "requests"));
+        }
+        return windows;
+    }
+#endif
+
     private static List<LimitWindow> OllamaWindows(JsonElement root)
     {
         var windows = new List<LimitWindow>();
