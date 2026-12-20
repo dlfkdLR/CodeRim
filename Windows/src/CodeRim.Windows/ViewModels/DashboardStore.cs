@@ -25,7 +25,7 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
     private Task? activityTask;
     private bool disposed;
     private readonly Dictionary<string, string?> scopes = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, (string Version, (uint Volume, ulong Index)? File)> storedScans = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (string Version, (uint Volume, ulong Index)? File, bool HasMoreWork)> storedScans = new(StringComparer.Ordinal);
     private DateTimeOffset labelsReadAt;
     private readonly Dictionary<string, int> generations = new(StringComparer.Ordinal);
     private int Generation(string id) => generations.GetValueOrDefault(id);
@@ -146,7 +146,14 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
     public async Task RefreshAsync(bool userInitiated = false)
     {
         if (disposed) return;
-        if (userInitiated) foreach (var scanner in scanners.Values) scanner.InvalidateCachedSources();
+        if (userInitiated)
+        {
+            // Finish a bounded import before forcing a fresh read. An explicit rescan
+            // still invalidates all sources through Invalidate(null).
+            foreach (var (id, scanner) in scanners)
+                if (!storedScans.TryGetValue(id, out var saved) || !saved.HasMoreWork)
+                    scanner.InvalidateCachedSources();
+        }
         // Local scans never wait for provider network requests.
         foreach (var id in ReadableProviders) EnsureScope(id);
         var claude = userInitiated || Synthetic ? Claude.RefreshAsync() : Task.CompletedTask;
@@ -226,7 +233,7 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
                         // Recorded only once the result is published below: a scan whose result is dropped here
                         // (account switch, maintenance) must be stored and read again next time, not skipped.
                         if (generation != Generation(id) || !CanPublishLocalAnalytics(id, analyticsEpoch, maintenance: false)) continue;
-                        storedScans[id] = (scan.ContentVersion, imported.File);
+                        storedScans[id] = (scan.ContentVersion, imported.File, scan.HasMoreWork);
                         if (imported.Labels is not null) labelsReadAt = DateTimeOffset.Now;
                         pendingRefresh |= scan.HasMoreWork;
                         var events = imported.Events;
