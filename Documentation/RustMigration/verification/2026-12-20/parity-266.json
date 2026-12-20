@@ -1,0 +1,677 @@
+{
+ "date": "2026-12-20",
+ "reference": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+ "hostedCommit": "3b63e743384d1eb3dbb3a407387e58b5a29f3ede",
+ "hosted": {
+  "ordinary": {
+   "number": 728,
+   "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/50187520621",
+   "conclusion": "success",
+   "outcomes": {
+    "success": 6
+   },
+   "failed": {},
+   "elapsedSeconds": 1706,
+   "peakConcurrentJobs": 3
+  },
+  "windows": {
+   "number": 731,
+   "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/50187520473",
+   "conclusion": "success",
+   "outcomes": {
+    "success": 7,
+    "skipped": 1
+   },
+   "failed": {},
+   "elapsedSeconds": 1049,
+   "peakConcurrentJobs": 2
+  },
+  "parity": {
+   "number": 266,
+   "run": "https://github.com/dlfkdLR/CodeRim/actions/runs/50187520399",
+   "conclusion": "failure",
+   "outcomes": {
+    "failure": 9,
+    "success": 23,
+    "skipped": 2
+   },
+   "failed": {
+    "macos-storage-menu (macos-26, arm64)": [
+     "Compare native status menu actions and rendering"
+    ],
+    "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)": [
+     "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+    ],
+    "windows-package (windows-11-arm, arm64, aarch64-pc-windows-msvc)": [
+     "Compare stable and candidate native WPF views"
+    ],
+    "macos-menu-release-control": [
+     "Compare two first opens of the same signed release probe on a fresh Mac"
+    ],
+    "macos-menu-replay": [
+     "Replay the signed menu probes in opposite order on a fresh Mac"
+    ],
+    "macos-settings-window-x86_64": [
+     "Compare the published and packaged Settings windows on the runner desktop"
+    ],
+    "macos-15-intel-desktop": [
+     "Compare the published and packaged Settings windows"
+    ],
+    "macos-app-resources-x86_64": [
+     "Verify launch and idle samples against the two measured executables"
+    ],
+    "macos-bundle-x86_64": [
+     "Exercise update restart, AppKit veto, legacy app rename and cancellation"
+    ]
+   },
+   "elapsedSeconds": 2521,
+   "peakConcurrentJobs": 14
+  }
+ },
+ "macOSCheckGroups": {
+  "154776096167": {
+   "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/50187520621/job/154776096167",
+   "tests": [
+    "1491 tests, with 21 tests skipped and 0 failures (0 unexpected)",
+    "1357 tests, with 0 failures (0 unexpected)",
+    "476 tests, with 0 failures (0 unexpected)"
+   ],
+   "skipped": [
+    "CodeRimTests.AppServerLimitProviderIntegrationTests testReadsLimitsFromInstalledSignedCodexAppServer",
+    "CodeRimTests.ClaudeUsageTests testIndependentLocalAccountingProjection",
+    "CodeRimTests.CodexAccountSwitchingTests testIsolatedKeychainRoundTripIntegration",
+    "CodeRimTests.CodexAccountSwitchingTests testReadOnlyInstalledDesktopRuntimeIntegration",
+    "CodeRimTests.CodexUsageStressTests testLargeHistoryStreamingAndIncrementalReplay",
+    "CodeRimTests.LiveDeviceFlowTests testGitHubIssuesADeviceCode",
+    "CodeRimTests.LiveHybridProbeTests testCopilotThroughTheUpstreamReaderWithAToken",
+    "CodeRimTests.LiveProfileHistoryTests testLiveReadOnlyProfileHistory",
+    "CodeRimTests.LiveProviderProbeTests testProbeProviders",
+    "CodeRimTests.LiveRawUpstreamTests testRawErrors",
+    "CodeRimTests.LiveUnconfiguredUpstreamTests testUnconfiguredUpstreamsReadAsSignedOut",
+    "CodeRimTests.NotchClaudeTranscriptReaderTests testSubagentCacheBenchmarkWhenRequested",
+    "CodeRimTests.NotchControlsTests testControlRelocationRendersIntermediateFramesInBothDirections",
+    "CodeRimTests.NotchKeychainTests testOllamaCredentialsRoundTripsThroughTheStore",
+    "CodeRimTests.NotchKeychainTests testStoreReadDelete",
+    "CodeRimTests.NotchRingStyleTests testLiveRingTimelineMovesAndStopsWhenTurnedOff",
+    "CodeRimTests.ProviderModeInventoryTests testPrintModes",
+    "CodeRimTests.ProviderRingResetTests testMissingReadingRetractsBeforeTheArcDisappears",
+    "CodeRimTests.ProviderRingResetTests testRemainingModeGrowsToFullAllowanceWhenUsageResets",
+    "CodeRimTests.ProviderRingResetTests testUsedResetRetractsTheLiveArcFromItsEndForFixedAndMovingGradient",
+    "CodeRimTests.StartupPerformanceTests testInstalledSignatureValidationBenchmark"
+   ]
+  },
+  "154776026206": {
+   "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/50187520399/job/154776026206",
+   "tests": [
+    "1491 tests, with 20 tests skipped and 0 failures (0 unexpected)",
+    "1357 tests, with 0 failures (0 unexpected)",
+    "476 tests, with 0 failures (0 unexpected)"
+   ],
+   "skipped": [
+    "CodeRimTests.AppServerLimitProviderIntegrationTests testReadsLimitsFromInstalledSignedCodexAppServer",
+    "CodeRimTests.ClaudeUsageTests testIndependentLocalAccountingProjection",
+    "CodeRimTests.CodexAccountSwitchingTests testIsolatedKeychainRoundTripIntegration",
+    "CodeRimTests.CodexAccountSwitchingTests testReadOnlyInstalledDesktopRuntimeIntegration",
+    "CodeRimTests.LiveDeviceFlowTests testGitHubIssuesADeviceCode",
+    "CodeRimTests.LiveHybridProbeTests testCopilotThroughTheUpstreamReaderWithAToken",
+    "CodeRimTests.LiveProfileHistoryTests testLiveReadOnlyProfileHistory",
+    "CodeRimTests.LiveProviderProbeTests testProbeProviders",
+    "CodeRimTests.LiveRawUpstreamTests testRawErrors",
+    "CodeRimTests.LiveUnconfiguredUpstreamTests testUnconfiguredUpstreamsReadAsSignedOut",
+    "CodeRimTests.NotchClaudeTranscriptReaderTests testSubagentCacheBenchmarkWhenRequested",
+    "CodeRimTests.NotchControlsTests testControlRelocationRendersIntermediateFramesInBothDirections",
+    "CodeRimTests.NotchKeychainTests testOllamaCredentialsRoundTripsThroughTheStore",
+    "CodeRimTests.NotchKeychainTests testStoreReadDelete",
+    "CodeRimTests.NotchRingStyleTests testLiveRingTimelineMovesAndStopsWhenTurnedOff",
+    "CodeRimTests.ProviderModeInventoryTests testPrintModes",
+    "CodeRimTests.ProviderRingResetTests testMissingReadingRetractsBeforeTheArcDisappears",
+    "CodeRimTests.ProviderRingResetTests testRemainingModeGrowsToFullAllowanceWhenUsageResets",
+    "CodeRimTests.ProviderRingResetTests testUsedResetRetractsTheLiveArcFromItsEndForFixedAndMovingGradient",
+    "CodeRimTests.StartupPerformanceTests testInstalledSignatureValidationBenchmark"
+   ]
+  },
+  "154776096119": {
+   "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/50187520621/job/154776096119",
+   "tests": [
+    "73 tests, with 0 failures (0 unexpected)"
+   ],
+   "skipped": []
+  },
+  "154776026075": {
+   "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/50187520399/job/154776026075",
+   "tests": [
+    "72 tests, with 0 failures (0 unexpected)",
+    "7 tests, with 0 failures (0 unexpected)"
+   ],
+   "skipped": []
+  }
+ },
+ "settings": [
+  {
+   "artifact": "macos-settings-window-comparison.zip",
+   "sha256": "5f884fdc09e3ee41823d134ade084f3827db3aeab6a896b8916634b94ece682a",
+   "check": "PASS",
+   "counts": {
+    "PASS": 24,
+    "FAIL": 0,
+    "UNOBSERVED": 0
+   },
+   "missingOrDifferent": {}
+  },
+  {
+   "artifact": "macos-settings-window-comparison-x86_64.zip",
+   "sha256": "d2e46f2f6c65bf590d4d2ab51842b4af3d18b5c6fc13f53d4d7240e417785b7d",
+   "check": "FAIL",
+   "counts": {
+    "PASS": 19,
+    "FAIL": 0,
+    "UNOBSERVED": 5
+   },
+   "missingOrDifferent": {
+    "Dark/normal-information": null,
+    "Dark/compact-usage": null,
+    "Dark/compact-information": null,
+    "Light/normal-information": null,
+    "Light/compact-information": null
+   }
+  },
+  {
+   "artifact": "macos-15-intel-desktop-comparison.zip",
+   "sha256": "d1a52bab91874a37a326d6d1e09a1bf398658b90f93ccc8561055f23725b4e41",
+   "check": "FAIL",
+   "counts": {
+    "PASS": 20,
+    "FAIL": 4,
+    "UNOBSERVED": 0
+   },
+   "missingOrDifferent": {
+    "Dark/compact-general": 1,
+    "Light/normal-general": 1,
+    "Light/normal-providers": 1,
+    "Light/compact-information": 1
+   }
+  }
+ ],
+ "macOSInstall": [
+  {
+   "archive": "macos-migration-installation.zip",
+   "sha256": "5a112e62e3d3fb08b94331ef8cf007dcf1fac784ca951e34d9af431f72d855d0",
+   "installation": {
+    "status": "PASS",
+    "formats": [
+     "zip",
+     "dmg"
+    ],
+    "verifiedRustWidget": true
+   },
+   "rollback": {
+    "status": "PASS",
+    "schema": 18,
+    "integrity": "ok",
+    "watermarks": {
+     "stable": 100,
+     "upgrade": 125,
+     "rollback": 133,
+     "restoredAndReplayed": 133
+    },
+    "replayMatchesRollback": true
+   },
+   "rename": {
+    "status": "PASS",
+    "samples": 15,
+    "deadline": "Rust helper stopped at the deadline without relaunch"
+   },
+   "updateRecoveryAlert": {
+    "order": [
+     "published",
+     "candidate"
+    ],
+    "iconSha256": {
+     "published": "0455d0793dea9645476f5ac2f0a430281a97686862bba1c37a84f01341af5923",
+     "candidate": "0455d0793dea9645476f5ac2f0a430281a97686862bba1c37a84f01341af5923"
+    },
+    "capture": {
+     "published": "PASS",
+     "candidate": "PASS"
+    },
+    "comparison": "PASS",
+    "identicalControls": [
+     "A newer version was downloaded but can't replace CodeRim while it is running. Restarting applies it. You can keep using this version until then.",
+     "Later",
+     "Restart CodeRim to finish updating",
+     "Restart Now"
+    ]
+   },
+   "check": "PASS"
+  },
+  {
+   "archive": "macos-migration-installation-x86_64.zip",
+   "sha256": "3f9f8d2ad9a7b13039c264f382925bcf532fa3eca4c50858bd2320c23e51d08e",
+   "installation": {
+    "status": "PASS",
+    "formats": [
+     "zip",
+     "dmg"
+    ],
+    "verifiedRustWidget": true
+   },
+   "rollback": {
+    "status": "PASS",
+    "schema": 18,
+    "integrity": "ok",
+    "watermarks": {
+     "stable": 100,
+     "upgrade": 125,
+     "rollback": 133,
+     "restoredAndReplayed": 133
+    },
+    "replayMatchesRollback": true
+   },
+   "rename": {
+    "status": "PASS",
+    "samples": 15,
+    "deadline": "Rust helper stopped at the deadline without relaunch"
+   },
+   "updateRecoveryAlert": {
+    "order": [
+     "published",
+     "candidate"
+    ],
+    "iconSha256": {
+     "published": "0455d0793dea9645476f5ac2f0a430281a97686862bba1c37a84f01341af5923",
+     "candidate": "0455d0793dea9645476f5ac2f0a430281a97686862bba1c37a84f01341af5923"
+    },
+    "capture": {
+     "published": "FAIL",
+     "candidate": "FAIL"
+    },
+    "timeoutSeconds": 45,
+    "comparison": "UNOBSERVED",
+    "control": {
+     "timeoutSeconds": 5,
+     "enteredInit": true,
+     "returned": false
+    },
+    "commonStackMarkers": [
+     "-[NSAlert init]",
+     "-[ISIconManager _init]",
+     "mach_msg2_trap"
+    ],
+    "assessment": "공개판과 후보 모두 알림을 얻기 전에 시간 초과. 단독 대조도 같은 AppKit 및 IconServices 경로에서 대기했다. 호스트 영향의 근거가 있으나 원인 확정과 알림 동등성 입증은 보류한다."
+   },
+   "check": "FAIL"
+  }
+ ],
+ "menu": {
+  "arm64": "The 4 changed pixels moved from release to candidate with first-open order. Cross-run x varied by 38 pt. The release-only probe did not capture on the required image. Comparison failed.",
+  "x86_64": "Six available PNGs compared equal."
+ },
+ "windows": {
+  "x64": {
+   "result": "PASS",
+   "libraryReceipt": {
+    "commit": "3b63e743384d1eb3dbb3a407387e58b5a29f3ede",
+    "architecture": "x64",
+    "librarySha256": "0654a1b995f9fbc17868b11e8e716a9aef9dac7811196332e9871b94ccf6fa2a",
+    "zipBridgeSha256": "0654a1b995f9fbc17868b11e8e716a9aef9dac7811196332e9871b94ccf6fa2a"
+   },
+   "sourcePairs": 26,
+   "geometryMatches": 26,
+   "compositorEqual": 26,
+   "physicalCompared": 26,
+   "physicalEqual": 26,
+   "physicalMissing": 0
+  },
+  "arm64": {
+   "result": "FAIL_MISSING_DESKTOP_EVIDENCE",
+   "libraryReceipt": {
+    "commit": "3b63e743384d1eb3dbb3a407387e58b5a29f3ede",
+    "architecture": "arm64",
+    "librarySha256": "53f4c250de97e65d77fc2f58f918f63c9c2234b13acac1ec124fd176116ce85a",
+    "zipBridgeSha256": "53f4c250de97e65d77fc2f58f918f63c9c2234b13acac1ec124fd176116ce85a"
+   },
+   "sourcePairs": 26,
+   "geometryMatches": 26,
+   "compositorEqual": 26,
+   "physicalCompared": 0,
+   "physicalEqual": 0,
+   "physicalMissing": 26
+  }
+ },
+ "windowsScope": "The windows table covers source frames. Parity 266 separately observed tray registration for each build x64 5/5, ARM64 0/5. The independent ARM64 control also failed. Both MSI fixtures passed six transitions. Windows 731 packaged screen ownership was 0/30 per architecture.",
+ "resourceComparison": {
+  "run": 266,
+  "units": "Median within-pair elapsed differences in milliseconds, candidate minus reference. Six paired fresh and six reopen comparisons per architecture. Energy was not measurable.",
+  "arm64": {
+   "fresh": -8.83,
+   "reopen": -1.89,
+   "slowerFresh": 2,
+   "slowerReopen": 3,
+   "idleCpuMedianPercent": [
+    1.88239,
+    0.39507
+   ],
+   "idleFootprintMedianBytes": [
+    20514944,
+    19073024
+   ]
+  },
+  "x86_64": {
+   "fresh": 216.24,
+   "reopen": 165.2,
+   "slowerFresh": 6,
+   "slowerReopen": 5,
+   "result": "INVALID. Diagnostic timings only. Candidate fresh pair 6 reported peak 11866112 bytes below current 11870208 bytes."
+  }
+ },
+ "rebuildDriver": {
+  "scope": "macOS arm64. Extracted production collector, SQLite and core plus Swift fixture driver. Unrelated analyticsSnapshot member omitted. Four interleaved pairs, fresh DB clone from a single seed, read-only snapshots every 20 ms. Whole host CPU and peak RSS, elapsed to final computed snapshot. No GUI or installed process, no power inference.",
+  "commit": "3b63e743384d1eb3dbb3a407387e58b5a29f3ede",
+  "fixture": {
+   "files": 16,
+   "bytes": 15816240,
+   "original": {
+    "epoch": 4,
+    "firstNs": 386136042,
+    "pending": false,
+    "readyNs": 386139333,
+    "rounds": 1,
+    "rows": 1500,
+    "tokens": 165000
+   },
+   "events": 24000
+  },
+  "medians": {
+   "candidate": {
+    "completedMs": 860.3875625000001,
+    "cpuMs": 660.0,
+    "rssBytes": 30351360.0,
+    "peakFootprint": 20210276.0,
+    "walObservedBytes": 13394152.0,
+    "maxReaderMs": 9.007291500000001,
+    "intermediate": 0.0
+   },
+   "release": {
+    "completedMs": 6895.0435415,
+    "cpuMs": 5535.0,
+    "rssBytes": 46776320.0,
+    "peakFootprint": 37552776.0,
+    "walObservedBytes": 5520832.0,
+    "maxReaderMs": 110.93943750000001,
+    "intermediate": 97.0
+   }
+  },
+  "readerSamples": [
+   {
+    "prog": "release",
+    "snapshots": 266,
+    "intermediate": 96,
+    "walObservedBytes": 5842192
+   },
+   {
+    "prog": "candidate",
+    "snapshots": 67,
+    "intermediate": 0,
+    "walObservedBytes": 13394152
+   },
+   {
+    "prog": "candidate",
+    "snapshots": 37,
+    "intermediate": 0,
+    "walObservedBytes": 13394152
+   },
+   {
+    "prog": "release",
+    "snapshots": 347,
+    "intermediate": 98,
+    "walObservedBytes": 5434312
+   },
+   {
+    "prog": "release",
+    "snapshots": 209,
+    "intermediate": 97,
+    "walObservedBytes": 5607352
+   },
+   {
+    "prog": "candidate",
+    "snapshots": 27,
+    "intermediate": 0,
+    "walObservedBytes": 13394152
+   },
+   {
+    "prog": "candidate",
+    "snapshots": 41,
+    "intermediate": 0,
+    "walObservedBytes": 13394152
+   },
+   {
+    "prog": "release",
+    "snapshots": 219,
+    "intermediate": 97,
+    "walObservedBytes": 5339552
+   }
+  ],
+  "durability": "Single transaction raises observed WAL space requirements. These are local fixture results, not GUI or physical-disk measurements."
+ },
+ "pressure": {
+  "inputs": "SQLite page ceilings 288/1224, per-file byte limits 3000000/7000000 with and without a pinned reader, plus a held write lock. Synthetic data on Apple Silicon.",
+  "preserved": {
+   "release": 1,
+   "candidate": 9
+  },
+  "casesPerSide": 9,
+  "candidateOriginalAndReopened": [
+   1500,
+   165000,
+   4
+  ],
+  "candidateRetry": [
+   24000,
+   2640000,
+   5
+  ],
+  "fields": [
+   "rows",
+   "tokens",
+   "epoch"
+  ]
+ },
+ "copilot": {
+  "source": "7869c860",
+  "unchangedFrom": "3b63e743384d1eb3dbb3a407387e58b5a29f3ede",
+  "macOSSwiftProjection": 19,
+  "windowsManagedSteps": 40,
+  "windowsLinkedRustThresholdSubset": 27,
+  "scope": "Compared with v2.1.41 on Apple Silicon using synthetic inputs and extracted code. No Windows ABI, production service or delivery claim."
+ },
+ "evidenceSHA256": {
+  "calendar.json": "c9d75f58f6096d786627fb5acb7d99c81d3bcd0137f01775fec2f2519f564870",
+  "ci-final.json": "02b2203b0e9fd0eb38a2a58e469b2d344b7860dbf3688f7ce987babc9bfd8222",
+  "copilot.json": "2ead4d79e275243b8329931d15fc9fedb9310d7cd9b853e8b4b083fd093c3bdb",
+  "head-refs.json": "2926f67b8224d2bc319980471806d36c786720a9581fd1edce14aa4634e8a240",
+  "msi-actual.json": "a04ec14be416e0b8faf693f076a2d7b61ef391a33a63a9c0d7fb3d8b1f97f720",
+  "native.json": "bdfe185f22702373126beefead4c9a84e2635fa2c2d8930ff57629ee0b16a68f",
+  "packaged-native.json": "6c968bd513b1ae019033ae454c7c2c1482cf3bd7bdb57eb6a9d2fb171cdb1f76",
+  "rebuild-peer.json": "dd67d30f61af4e5c6dcb2701a3f827c0b4f0525b3056fa49a8a959de5359f6a3",
+  "rebuild.json": "d92bee331153259db71fefc22157c3d452803ae01dfa506ef9da8b96520107ab",
+  "resource-review.json": "52243e766e6a507d6fa58719847d0cf7598f875abaf28c847b4106bf87f26f63",
+  "results-page.json": "fede55802751da3146c6fa3282befa28f781a85640d57764d7b847e9d70d1c0c",
+  "settings-review.json": "05d4fbfb0a6003460e5514f7b6610cf39b82e8e4efcc5bdb3c1b53ee7e497b25",
+  "threshold.json": "ec860879a000b96f0c194a81ae12ecbe7bdeb7f251e384ce983e08c314c41ccf",
+  "windows-desktop.json": "81780874d7cbd966ffd2e62f30732f99e91dce3eb6c22fcc550ab084cfc4f26d",
+  "windows-linked.json": "3d4eec1f9f3e014f9ffe80ff02f60bd3890796b99008baf9a01b6077a0d21eea",
+  "followup.json": "859b3879406268acd56bd7c17548ac3eeb7ed61e1e16c9eb57524327c81af9c9",
+  "menu-controls.json": "ed7b7ab14781d264b7533729447738a63f316eb246c8cad75250e96a9c6e3f88",
+  "menu-review.json": "9569cb4ab5da0478236c1ca3b4b9056f79f455d8fd75a562c27b5e6625b92805"
+ },
+ "macOS": {
+  "commit": "debe58b4b34dd6894d9042472f74c34fff18b730",
+  "profile": "Apple Silicon, debug XCTest with Rust and synthetic Claude input, no production profile or network.",
+  "calendar": {
+   "head": "7869c860eb026ceaa00014d65ca8318a7f4012c4",
+   "base": "3b63e743384d1eb3dbb3a407387e58b5a29f3ede",
+   "files": {
+    "Sources/CodeRim/App/UsageStore.swift": "9c8928806b32ff72684eaa2a442cdc165e0d921989dbe1ff9de688e7c85f4270",
+    "Tests/CodeRimTests/UsageStoreLifecycleTests.swift": "e2091c531bc869aa2add50dc38d01ec528c0184ed7df132f54cf51ba665eaf34",
+    "Sources/CodeRim/Sources/CodexUsageCollector.swift": "124e8f6398888d222a826e607801f8e88d45052bcf861012249043d5bf92af4c"
+   },
+   "build": "0a7b664d78285a176956c4589caf5a7221472f2a78b4cbfc9bd46bd69545022c",
+   "binary": "a2642212c9a70c01838f71b235262bfc22faa1162e4a62df96b45dd01d2feecd",
+   "tests": {
+    "UsageStoreLifecycleTests": 19,
+    "CodexUsageCollectorTests": 34,
+    "ClaudeUsageTests": 13
+   },
+   "unique": 66,
+   "initial": 65,
+   "additional": 1,
+   "oracle": {
+    "now": 1797476400.0,
+    "events": 240,
+    "today": 237,
+    "week": 1692,
+    "month": 11710,
+    "allTime": 44949
+   },
+   "verdict": "INCONCLUSIVE",
+   "review": "2e40105cf24d391c85720d8ae05a630385cc98901fc7c8b14b5f5b84d4d70630",
+   "scope": "macOS arm64, Debug with Rust and temporary test profiles. Calendar-only refresh and last-pass quality. No remote CI or production installs for this change."
+  },
+  "source": {
+   "head": "debe58b4b34dd6894d9042472f74c34fff18b730",
+   "base": "7869c860eb026ceaa00014d65ca8318a7f4012c4",
+   "files": {
+    "Tests/CodeRimTests/UsageStoreLifecycleTests.swift": "f0544fdfdbeca5f0f0ab7bf4e7a6f7c8609b3c677704df3c8971f353e6359749",
+    "Sources/CodeRim/Sources/CodexUsageCollector.swift": "774ff75f08aa2454dafdf61d3effb59fb08b92fe2fa765ca5cfbc5265fdf6302"
+   },
+   "build": "e8df1b5e0df0a1e39bc2432d9310df417e9a022112b863e0a91e1df887a0c7bf",
+   "binary": "6eeffe56a1f2dc871849b05de87ade0c407b98d399a22bb33dfe00a2ecf9208f",
+   "tests": {
+    "UsageStoreLifecycleTests": 21,
+    "CodexUsageCollectorTests": 34,
+    "ClaudeUsageTests": 13
+   },
+   "unique": 68,
+   "initial": 68,
+   "additional": 0,
+   "oracle": {
+    "now": 1797476400.0,
+    "events": 240,
+    "today": 237,
+    "week": 1692,
+    "month": 11710,
+    "allTime": 44949
+   },
+   "verdict": "INCONCLUSIVE",
+   "review": "8ec8d86cc6d133c45ba9437df46b81c2fa91c06327f5be9d1a7f89c6eb7f2a34",
+   "scope": "macOS arm64, Debug with Rust and temporary test profiles. Budgeted reads and per-source recovery. No remote CI or production installs for this change."
+  },
+  "regression": {
+   "test": "testSkippedSourceStaysPartialAcrossUnrelatedPass",
+   "baselineFailedAssertions": 2,
+   "firstChangeFailedAssertions": 1,
+   "finalFailedAssertions": 0,
+   "splitCase": "testSkippedSourceStaysPartialUntilLastChunkCommits",
+   "expected": "110 partial, 220 exact after commit, 220 exact on confirmation",
+   "logsSHA256": [
+    "ffc11f24bc177c785d34c2d4cacffb014bccc1e29161b986b1862e739f2a7ded",
+    "c62eaeacd1ead7fd9d80e411035eaec3809bdb147cc791b5fc14bd2d0ac11643",
+    "10dc9e4c2d30e5cae75ddd7cf750d4c46b54dc1e0bff4e58df87bb5709d52580"
+   ]
+  },
+  "extractedFollowup": {
+   "commit": "debe58b4b34dd6894d9042472f74c34fff18b730",
+   "scope": "arm64 macOS Swift 6 synthetic Claude collector with Rust bridge. Extracted driver only. Analytics method excluded. No installed app, live accounts, or release approval.",
+   "runtime": "Zero per-pass duration. TaskLocal sourceUnavailable after read. Temporary roots and denied network.",
+   "fixture": {
+    "chunkBytes": 262144,
+    "lastLineBytes": 199,
+    "lastLineBytesInFirstChunk": 93,
+    "totalBytes": 262250,
+    "lastLineStart": 262051
+   },
+   "sha256": {
+    "driver": "3d7e1057994fe6bf8716f92d952510ed0c47791e32cb447fa43c5d65114e8c15",
+    "swift": "b159f720f48614e97d024e396b7fab15794fb9a8718c68d8f5484363205b8cbd",
+    "collectorSource": "774ff75f08aa2454dafdf61d3effb59fb08b92fe2fa765ca5cfbc5265fdf6302",
+    "rust": "76df80542814891a56c6fdfc397d606669d2e832d74ec934801cc71b85e5a542",
+    "core": "ac306593dd5949d77e9d2cb9f13535e8dec47456c3bc6e6abb62d5b7d3fc2634"
+   },
+   "passed": true,
+   "cases": [
+    {
+     "case": "split",
+     "integrity": "ok",
+     "finalCounts": [
+      2,
+      220
+     ]
+    },
+    {
+     "case": "multiple",
+     "integrity": "ok",
+     "finalCounts": [
+      2,
+      220
+     ]
+    },
+    {
+     "case": "remove",
+     "integrity": "ok",
+     "finalCounts": [
+      1,
+      110
+     ]
+    },
+    {
+     "case": "replace",
+     "integrity": "ok",
+     "finalCounts": [
+      2,
+      269
+     ]
+    }
+   ]
+  }
+ },
+ "limitations": [
+  "The native checks and scoped peer review do not replace formal approval. Both local harness runs are INCONCLUSIVE.",
+  "No production sign-off, device coverage, rollback approval or release. No energy comparison. Jobs marked skipped were not exercised.",
+  "Source keys live only for this collector. A full inventory can be hashed again after a source failure. Throughput on a large population of failed sources was not measured."
+ ],
+ "gateIDs": {
+  "검증 완료": [
+   1,
+   2,
+   15
+  ],
+  "구현 중": [
+   3
+  ],
+  "검증 중": [
+   4,
+   5,
+   6,
+   7,
+   8,
+   11,
+   12,
+   13,
+   14,
+   16,
+   17,
+   18,
+   19,
+   21
+  ],
+  "외부 환경에 의해 차단": [
+   9,
+   10,
+   20,
+   22
+  ],
+  "미착수": [
+   23
+  ]
+ }
+}
