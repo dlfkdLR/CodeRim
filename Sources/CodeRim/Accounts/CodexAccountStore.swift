@@ -12,10 +12,13 @@ final class CodexAccountStore: ObservableObject {
     #if CODERIM_RUST_ACCOUNTING
     static let shared = CodexAccountStore(ownedSelection: .standard)
     var selectedOwnedMarker: String? { ownedSelection?.string(forKey: CodeRimAccountSelection.key) }
+    private func selectedAccount(for marker: String) -> SavedCodexAccount? {
+        accounts.first { !$0.requiresSignIn && CodeRimAccountSelection.marker(for: $0.id) == marker }
+    }
     func selectedSavedID(for marker: String) throws -> String? {
-        if let id = accounts.first(where: { CodeRimAccountSelection.marker(for: $0.id) == marker })?.id { return id }
+        if let selected = selectedAccount(for: marker) { return selected.id }
         accounts = try vault.load()
-        let selected = accounts.first { CodeRimAccountSelection.marker(for: $0.id) == marker }
+        let selected = selectedAccount(for: marker)
         if selectedOwnedMarker == marker { updateCurrentMetadata(selected) }
         return selected?.id
     }
@@ -39,7 +42,8 @@ final class CodexAccountStore: ObservableObject {
     @Published private(set) var currentAccountEmail: String?
     var currentAccountDisplayName: String? {
         guard let currentAccountEmail else { return nil }
-        return accounts.first(where: { $0.id == currentID })?.menuTitle(in: accounts) ?? currentAccountEmail
+        return accounts.first { !$0.requiresSignIn && SavedCodexAccount.sameID($0.id, currentID) }?
+            .menuTitle(in: accounts) ?? currentAccountEmail
     }
     /// Metadata of the selected account. A quota reply never mutates it.
     @Published private(set) var currentPlanType: String?
@@ -104,10 +108,7 @@ final class CodexAccountStore: ObservableObject {
         }
         #if CODERIM_RUST_ACCOUNTING
         if ownedSelection != nil {
-            let selected = selectedOwnedMarker.flatMap { marker in
-                accounts.first { CodeRimAccountSelection.marker(for: $0.id) == marker }
-            }
-            updateCurrentMetadata(selected)
+            updateCurrentMetadata(selectedOwnedMarker.flatMap { selectedAccount(for: $0) })
             clearLoadFailure()
             return
         }
@@ -134,10 +135,7 @@ final class CodexAccountStore: ObservableObject {
     func refreshCurrentPlanType() {
         #if CODERIM_RUST_ACCOUNTING
         if ownedSelection != nil {
-            let selected = selectedOwnedMarker.flatMap { marker in
-                accounts.first { CodeRimAccountSelection.marker(for: $0.id) == marker }
-            }
-            updateCurrentMetadata(selected)
+            updateCurrentMetadata(selectedOwnedMarker.flatMap { selectedAccount(for: $0) })
             return
         }
         #endif
@@ -160,14 +158,15 @@ final class CodexAccountStore: ObservableObject {
     }
 
     private func updateCurrentMetadata(_ account: SavedCodexAccount?) {
-        let externalChange = hasReadIdentity && currentID != account?.id
+        let identityChanged = !SavedCodexAccount.sameID(currentID, account?.id)
+        let externalChange = hasReadIdentity && identityChanged
             && !AccountSwitchActivity.isSwitching
         if externalChange {
             AccountSwitchActivity.generation &+= 1
             onAccountWillChange()
         }
         hasReadIdentity = true
-        if currentID != account?.id { currentID = account?.id }
+        if identityChanged { currentID = account?.id }
         if currentAccountEmail != account?.email { currentAccountEmail = account?.email }
         if currentPlanType != account?.planType { currentPlanType = account?.planType }
         if externalChange { onAccountOperationFinished() }
@@ -262,11 +261,13 @@ final class CodexAccountStore: ObservableObject {
             let lease = try acquireLock()
             defer { withExtendedLifetime(lease) {} }
             // Reload Keychain instead of trusting a stale view or a row's credential.
-            guard let selected = try savedAccount(id) else { throw AccountSwitchError.invalidLogin }
+            let rows = try vault.load()
+            guard let selected = try savedAccount(id, in: rows) else { throw AccountSwitchError.invalidLogin }
             try await runtime.checkPolicy(for: selected.workspaceID)
             #if CODERIM_RUST_ACCOUNTING
             if let ownedSelection {
                 ownedSelection.set(CodeRimAccountSelection.marker(for: id), forKey: CodeRimAccountSelection.key)
+                accounts = rows
                 updateCurrentMetadata(selected)
                 succeed("CodeRim now displays this account.")
                 return
@@ -332,11 +333,20 @@ final class CodexAccountStore: ObservableObject {
 
     /// The saved login for `id`, read from the vault rather than the published list.
     func savedAccount(_ id: String) throws -> SavedCodexAccount? {
-        guard let saved = try vault.load().first(where: { $0.hasID(id) }) else { return nil }
+        try savedAccount(id, in: vault.load())
+    }
+
+    private func savedAccount(_ id: String, in rows: [SavedCodexAccount]) throws -> SavedCodexAccount? {
+        guard let saved = rows.first(where: { $0.hasID(id) }) else { return nil }
         // The vault may include a legacy row retained only for recovery.
         let selected = try SavedCodexAccount(loginData: saved.loginData)
         guard selected.hasID(id) else { throw AccountSwitchError.invalidLogin }
         return selected
+    }
+
+    /// Recheck reads that did not already compare and swap the saved login.
+    func stillSaved(_ account: SavedCodexAccount) throws -> Bool {
+        try vault.load().contains { $0.hasID(account.id) && $0.loginData == account.loginData }
     }
 
     enum RotationSaveResult { case saved, superseded, retry }
@@ -371,10 +381,34 @@ final class CodexAccountStore: ObservableObject {
 
     private func upsert(_ account: SavedCodexAccount) throws {
         var saved = try vault.load()
-        if let index = try savedIndex(for: account.id, in: saved) { saved[index] = account }
+        let index = try savedIndex(for: account.id, in: saved)
+        let previous = index.map { saved[$0] }
+        if let index { saved[index] = account }
         else { saved.append(account) }
         guard saved.count <= 12 else { throw AccountSwitchError.tooManyAccounts }
+        #if CODERIM_RUST_ACCOUNTING
+        let marker = selectedOwnedMarker
+        let selected = marker != nil && marker == CodeRimAccountSelection.marker(for: account.id)
+        // A previous removal may have stopped between deleting the row and
+        // clearing its marker. A fresh add must still require explicit selection.
+        let orphan = selected && previous == nil
+        if orphan { ownedSelection?.removeObject(forKey: CodeRimAccountSelection.key) }
+        do { try vault.save(saved) } catch {
+            if orphan && selectedOwnedMarker == nil { ownedSelection?.set(marker, forKey: CodeRimAccountSelection.key) }
+            throw error
+        }
+        if selected && previous?.loginData != account.loginData {
+            AccountSwitchActivity.generation &+= 1
+            onAccountWillChange()
+            accounts = saved
+            hasReadIdentity = false
+            updateCurrentMetadata(orphan ? nil : account)
+            onAccountOperationFinished()
+            return
+        }
+        #else
         try vault.save(saved)
+        #endif
         accounts = saved
     }
 

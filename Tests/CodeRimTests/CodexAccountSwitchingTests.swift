@@ -44,6 +44,126 @@ final class CodexAccountSwitchingTests: XCTestCase {
         XCTAssertEqual(h.login.data, h.departing.loginData)
     }
 
+    func testOwnedSelectionRefreshesTheRowBeforeDisplayingAReplacement() async throws {
+        let h = try makeHarness()
+        let old = try account(subject: "\u{e9}", email: "old@example.test")
+        let new = try account(subject: "e\u{301}", email: "new@example.test")
+        let suite = "CodeRimSelectionRowTest-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = CodexAccountStore(ownedSelection: defaults, vault: h.vault, login: h.login,
+                                      runtime: h.runtime, acquireLock: { nil })
+        h.vault.accounts = [old]
+        store.load()
+        h.vault.accounts = [new]
+        await store.switchAccount(to: new.id)
+        XCTAssertFalse(store.isError)
+        XCTAssertEqual(store.currentAccountDisplayName, new.email)
+        XCTAssertTrue(store.accounts == [new])
+        store.refreshCurrentPlanType()
+        XCTAssertTrue(store.currentID?.utf8.elementsEqual(new.id.utf8) == true)
+    }
+
+    func testOwnedLimitReaderChangesToByteDistinctReplacement() async throws {
+        let h = try makeHarness()
+        let a = try account(subject: "\u{e9}")
+        let b = try account(subject: "e\u{301}", revision: "replacement")
+        let suite = "CodeRimLimitReplacementTest-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = CodexAccountStore(ownedSelection: defaults, vault: h.vault, login: h.login,
+                                      runtime: h.runtime, acquireLock: { nil })
+        var reads: [Data] = []
+        let viewer = ViewedCodexAccountLimits { data in
+            reads.append(data)
+            return (AccountLimitsSnapshot(windows: [], resetCredits: nil, fetchedAt: Date()), nil)
+        }
+        let limits = SelectedAccountLimitProvider(saved: viewer, accounts: store)
+        h.vault.accounts = [a]
+        defaults.set(CodeRimAccountSelection.marker(for: a.id), forKey: CodeRimAccountSelection.key)
+        store.load()
+        _ = try await limits.readLimits()
+        let generation = AccountSwitchActivity.generation
+        // Another window removed the first account and selected the replacement.
+        h.vault.accounts = [b]
+        defaults.set(CodeRimAccountSelection.marker(for: b.id), forKey: CodeRimAccountSelection.key)
+        store.load()
+        XCTAssertTrue(store.currentID?.utf8.elementsEqual(b.id.utf8) == true)
+        XCTAssertNotEqual(AccountSwitchActivity.generation, generation)
+        _ = try await limits.readLimits()
+        XCTAssertTrue(viewer.accountID?.utf8.elementsEqual(b.id.utf8) == true)
+        XCTAssertTrue(reads == [a.loginData, b.loginData])
+    }
+
+    func testReplacingSelectedLoginInvalidatesOnlyAfterSuccess() async throws {
+        let h = try makeHarness()
+        let suite = "CodeRimReloginTest-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let marker = CodeRimAccountSelection.marker(for: h.departing.id)
+        defaults.set(marker, forKey: CodeRimAccountSelection.key)
+        let store = CodexAccountStore(ownedSelection: defaults, vault: h.vault, login: h.login,
+                                      runtime: h.runtime, acquireLock: { nil })
+        store.load()
+        var operations: [String] = []
+        store.onAccountWillChange = { operations.append("clear") }
+        store.onAccountOperationFinished = { operations.append("refresh") }
+        let generation = AccountSwitchActivity.generation
+        let updated = try account(email: "updated@example.test", revision: "updated")
+        h.runtime.signedInAccount = updated
+        h.vault.saveError = .keychain
+        store.addAccount()
+        try await waitForSignIn(store)
+        XCTAssertTrue(store.isError)
+        h.vault.saveError = nil
+        h.runtime.signedInAccount = try account(workspace: "workspace-b", subject: "subject-b", revision: "other")
+        store.addAccount()
+        try await waitForSignIn(store)
+        XCTAssertTrue(operations.isEmpty)
+        XCTAssertEqual(generation, AccountSwitchActivity.generation)
+        h.runtime.signedInAccount = updated
+        store.addAccount()
+        try await waitForSignIn(store)
+        XCTAssertFalse(store.isError)
+        XCTAssertEqual(operations, ["clear", "refresh"])
+        XCTAssertNotEqual(generation, AccountSwitchActivity.generation)
+        XCTAssertEqual(store.currentAccountEmail, updated.email)
+        XCTAssertEqual(store.selectedOwnedMarker, marker)
+        store.addAccount()
+        try await waitForSignIn(store)
+        XCTAssertFalse(store.isError)
+        XCTAssertEqual(operations, ["clear", "refresh"])
+    }
+
+    func testAddingAnAbsentAccountDoesNotAdoptAnOrphanedMarker() async throws {
+        let h = try makeHarness()
+        let suite = "CodeRimOrphanTest-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        h.vault.accounts = [h.departing]
+        defaults.set(CodeRimAccountSelection.marker(for: h.target.id), forKey: CodeRimAccountSelection.key)
+        let store = CodexAccountStore(ownedSelection: defaults, vault: h.vault, login: h.login,
+                                      runtime: h.runtime, acquireLock: { nil })
+        store.load()
+        h.runtime.signedInAccount = h.target
+        h.vault.saveError = .keychain
+        store.addAccount()
+        try await waitForSignIn(store)
+        XCTAssertTrue(store.isError)
+        XCTAssertEqual(store.selectedOwnedMarker, CodeRimAccountSelection.marker(for: h.target.id))
+        XCTAssertTrue(h.vault.accounts == [h.departing])
+        h.vault.saveError = nil
+        store.addAccount()
+        try await waitForSignIn(store)
+        XCTAssertFalse(store.isError)
+        store.load()
+        XCTAssertNil(store.currentID)
+        XCTAssertNil(store.selectedOwnedMarker)
+        XCTAssertTrue(h.vault.accounts == [h.departing, h.target])
+        await store.switchAccount(to: h.target.id)
+        XCTAssertEqual(store.currentID, h.target.id)
+    }
+
     func testOwnedSignInCannotReplaceCanonicalAliasOrLoseSelection() async throws {
         let h = try makeHarness()
         let original = try account(subject: "caf\u{e9}")
@@ -270,6 +390,22 @@ final class CodexAccountSwitchingTests: XCTestCase {
         let data = try JSONEncoder().encode([preserved, h.target])
         h.vault.accounts = try KeychainAccountVault.decodeStoredAccounts(data)
         XCTAssertTrue(h.vault.accounts == [preserved, h.target])
+        #if CODERIM_RUST_ACCOUNTING
+        let suite = "CodeRimRestoredMarkerTest-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let marker = CodeRimAccountSelection.marker(for: legacy.id)
+        defaults.set(marker, forKey: CodeRimAccountSelection.key)
+        let owned = CodexAccountStore(ownedSelection: defaults, vault: h.vault, login: h.login,
+                                      runtime: h.runtime, acquireLock: { nil })
+        owned.load()
+        owned.refreshCurrentPlanType()
+        XCTAssertNil(owned.currentID)
+        XCTAssertNil(owned.currentAccountEmail)
+        XCTAssertNil(try owned.selectedSavedID(for: marker))
+        XCTAssertEqual(owned.selectedOwnedMarker, marker)
+        XCTAssertEqual(owned.accounts.count, 2)
+        #endif
         XCTAssertThrowsError(try h.store.savedAccount(legacy.id))
         XCTAssertTrue(try h.store.savedAccount(h.target.id) == h.target)
         let encoded = try KeychainAccountVault.encodedForStorage(h.vault.accounts)

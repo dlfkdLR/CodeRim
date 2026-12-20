@@ -40,13 +40,13 @@ final class SelectedAccountLimitProvider: AccountLimitProviding {
     func readLimits() async throws -> AccountLimitsSnapshot {
         guard let marker = accounts.selectedOwnedMarker else { return try await follow.readLimits() }
         guard let id = try accounts.selectedSavedID(for: marker) else { throw AccountSwitchError.invalidLogin }
-        if saved.accountID == id {
+        if SavedCodexAccount.sameID(saved.accountID, id) {
             await saved.refresh(accounts: accounts)
         } else {
             await saved.selectSaved(id, accounts: accounts)
         }
         try Task.checkCancellation()
-        guard accounts.selectedOwnedMarker == marker, saved.accountID == id, saved.status == .ready,
+        guard accounts.selectedOwnedMarker == marker, SavedCodexAccount.sameID(saved.accountID, id), saved.status == .ready,
               let snapshot = saved.snapshot else { throw AccountLimitError.processLaunchFailed }
         return snapshot
     }

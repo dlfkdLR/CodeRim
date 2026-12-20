@@ -154,6 +154,110 @@ final class ViewedCodexAccountLimitsTests: XCTestCase {
         XCTAssertEqual(reads.last, signedAgain.loginData)
     }
 
+    func testRotationContinuesFromAPendingLoginSavedDuringTheRead() async throws {
+        for fails in [false, true] {
+            for replaced in [false, true] {
+                let f = try fixture()
+                let waiting = try login(workspace: "b", revision: "waiting")
+                let next = try login(workspace: "b", revision: "next")
+                let replacement = try SavedCodexAccount(loginData: login(workspace: "b", revision: "new-sign-in"))
+                let probe = PausedSavedAccountProbe()
+                let viewed = ViewedCodexAccountLimits { [unowned self] data in
+                    if data == f.other.loginData { return (self.snapshot(), waiting) }
+                    if data == waiting { return try await probe.read(data) }
+                    return (self.snapshot(), nil)
+                }
+                lockAvailable = false
+                await viewed.selectSaved(f.other.id, accounts: f.store)
+                let suspended = Task { await viewed.refresh(accounts: f.store) }
+                await probe.waitUntilRequested()
+                lockAvailable = true
+                await viewed.selectSaved(f.signedIn.id, accounts: f.store)
+                XCTAssertTrue(try f.store.savedAccount(f.other.id)?.loginData == waiting)
+                if replaced { try f.vault.save([f.signedIn, replacement]) }
+                probe.finish(snapshot: snapshot(), renewed: next, fails: fails)
+                await suspended.value
+                let expected = replaced ? replacement.loginData : next
+                XCTAssertTrue(try f.store.savedAccount(f.other.id)?.loginData == expected)
+                XCTAssertEqual(viewed.accountID, f.signedIn.id)
+                XCTAssertEqual(viewed.status, .ready)
+            }
+        }
+    }
+
+    func testLateRotationCannotReplaceANewerWaitingRenewal() async throws {
+        for fails in [false, true] {
+            let f = try fixture()
+            let early = PausedSavedAccountProbe()
+            let older = try login(workspace: "b", revision: "old")
+            let newer = try login(workspace: "b", revision: "new")
+            reads = []
+            let viewed = ViewedCodexAccountLimits { [unowned self] data in
+                self.reads.append(data)
+                if self.reads.count == 1 { return try await early.read(data) }
+                return (self.snapshot(), self.reads.count == 2 ? newer : nil)
+            }
+            let task = Task { await viewed.selectSaved(f.other.id, accounts: f.store) }
+            await early.waitUntilRequested()
+            lockAvailable = false
+            await viewed.refresh(accounts: f.store)
+            XCTAssertEqual(viewed.status, .ready)
+            lockAvailable = true
+            early.finish(snapshot: snapshot(), renewed: older, fails: fails)
+            await task.value
+            await viewed.refresh(accounts: f.store)
+            XCTAssertTrue(try f.store.savedAccount(f.other.id)?.loginData == newer)
+            XCTAssertTrue(reads == [f.other.loginData, f.other.loginData, newer])
+        }
+    }
+
+    func testLateResultsCannotBecomeReadyAfterRemovalOrSignIn() async throws {
+        for remove in [true, false] {
+            for rotate in [true, false] {
+                let f = try fixture()
+                let newer = try SavedCodexAccount(loginData: login(workspace: "b", revision: "newer"))
+                let probe = PausedSavedAccountProbe()
+                let viewed = ViewedCodexAccountLimits { data in try await probe.read(data) }
+                let task = Task { await viewed.selectSaved(f.other.id, accounts: f.store) }
+                await probe.waitUntilRequested()
+                try f.vault.save(remove ? [f.signedIn] : [f.signedIn, newer])
+                if rotate {
+                    probe.finish(snapshot: snapshot(), renewed: try login(workspace: "b", revision: "rotated"), fails: false)
+                } else {
+                    probe.finishWithoutRotation(snapshot())
+                }
+                await task.value
+                XCTAssertNil(viewed.snapshot)
+                XCTAssertEqual(viewed.status, .unavailable)
+                XCTAssertFalse(viewed.isRefreshing)
+                XCTAssertTrue(try f.store.savedAccount(f.other.id) == (remove ? nil : newer))
+                if !remove {
+                    probe.nextSnapshot = snapshot()
+                    await viewed.refresh(accounts: f.store)
+                    XCTAssertEqual(viewed.status, .ready)
+                    XCTAssertTrue(probe.reads.last == newer.loginData)
+                }
+            }
+        }
+    }
+
+    func testNewerRefreshWinsWhenAnEarlierResponseArrivesLast() async throws {
+        let f = try fixture()
+        let probe = PausedSavedAccountProbe()
+        let viewed = ViewedCodexAccountLimits { data in try await probe.read(data) }
+        let task = Task { await viewed.selectSaved(f.other.id, accounts: f.store) }
+        await probe.waitUntilRequested()
+        let newest = AccountLimitsSnapshot(windows: [], resetCredits: nil, fetchedAt: Date(timeIntervalSince1970: 100))
+        probe.nextSnapshot = newest
+        await viewed.refresh(accounts: f.store)
+        XCTAssertEqual(viewed.snapshot, newest)
+        probe.finishWithoutRotation(AccountLimitsSnapshot(windows: [], resetCredits: nil, fetchedAt: Date(timeIntervalSince1970: 1)))
+        await task.value
+        XCTAssertEqual(viewed.snapshot, newest)
+        XCTAssertEqual(viewed.status, .ready)
+        XCTAssertFalse(viewed.isRefreshing)
+    }
+
     func testRemovalDuringASuspendedReadWinsOnSuccessAndRotatedFailure() async throws {
         for fails in [false, true] {
             let f = try fixture()
@@ -208,6 +312,11 @@ private final class PausedSavedAccountProbe {
         let deadline = ContinuousClock.now.advanced(by: .seconds(2))
         while continuation == nil, ContinuousClock.now < deadline { await Task.yield() }
         XCTAssertNotNil(continuation)
+    }
+
+    func finishWithoutRotation(_ snapshot: AccountLimitsSnapshot) {
+        continuation?.resume(returning: (snapshot, nil))
+        continuation = nil
     }
 
     func finish(snapshot: AccountLimitsSnapshot, renewed: Data, fails: Bool) {

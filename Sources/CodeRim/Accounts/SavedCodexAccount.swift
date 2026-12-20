@@ -37,10 +37,24 @@ struct SavedCodexAccount: Codable, Identifiable, Equatable, Sendable {
     let email: String
     let workspaceID: String
     let loginData: Data
+    // Derived when the vault is opened. Do not change the persisted format.
+    private(set) var requiresSignIn = false
+    private enum CodingKeys: CodingKey { case id, email, workspaceID, loginData }
 
     // The persisted selection marker uses the original UTF-8 bytes. Swift
     // String equality also matches canonical aliases of the opaque ID.
-    func hasID(_ other: String) -> Bool { id.utf8.elementsEqual(other.utf8) }
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        // Compare the four stored fields, including the original ID bytes.
+        lhs.hasID(rhs.id) && lhs.workspaceID.utf8.elementsEqual(rhs.workspaceID.utf8)
+            && lhs.email == rhs.email && lhs.loginData == rhs.loginData
+    }
+
+    static func sameID(_ lhs: String?, _ rhs: String?) -> Bool {
+        guard let lhs, let rhs else { return lhs == nil && rhs == nil }
+        return lhs.utf8.elementsEqual(rhs.utf8)
+    }
+
+    func hasID(_ other: String) -> Bool { Self.sameID(id, other) }
 
     /// The ChatGPT plan this login is on ("pro", "plus", "team", …), read from
     /// the id token's own claim. Display and shaping metadata only — it decides
@@ -84,6 +98,7 @@ struct SavedCodexAccount: Codable, Identifiable, Equatable, Sendable {
             // Older vaults accepted canonically equivalent spellings. Keep the
             // row recoverable without letting it authorize a read or a switch.
             guard listingExistingRow && claimedID == accountID else { throw AccountSwitchError.invalidLogin }
+            requiresSignIn = true
         }
         // JWT claims are display/selection metadata, not an assertion of authorization.
         // Length-prefixed components avoid identity collisions; email is never the key.
@@ -149,15 +164,15 @@ struct KeychainAccountVault: AccountVault {
               let accounts = try? JSONDecoder().decode([SavedCodexAccount].self, from: data),
               accounts.count <= 12
         else { throw AccountSwitchError.keychain }
-        let validated = try accounts.map {
-            try SavedCodexAccount(loginData: $0.loginData, listingExistingRow: true)
+        guard Set(accounts.map(\.id)).count == accounts.count else { throw AccountSwitchError.keychain }
+        return try accounts.map { row in
+            let validated = try SavedCodexAccount(loginData: row.loginData, listingExistingRow: true)
+            guard validated.hasID(row.id), validated.email == row.email,
+                  validated.workspaceID.utf8.elementsEqual(row.workspaceID.utf8) else {
+                throw AccountSwitchError.keychain
+            }
+            return validated
         }
-        guard validated == accounts,
-              zip(validated, accounts).allSatisfy({ $0.hasID($1.id) && $0.workspaceID.utf8.elementsEqual($1.workspaceID.utf8) }),
-              Set(accounts.map(\.id)).count == accounts.count else {
-            throw AccountSwitchError.keychain
-        }
-        return accounts
     }
 
     func save(_ accounts: [SavedCodexAccount]) throws {

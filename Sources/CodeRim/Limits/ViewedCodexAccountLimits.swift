@@ -56,7 +56,7 @@ final class ViewedCodexAccountLimits: ObservableObject {
     /// A login the probe renewed that could not be saved yet, with the saved
     /// copy it replaces. Until it is saved the old copy may no longer work, so
     /// reads use this one, and it is saved at the next chance.
-    private var unsaved: [String: (base: Data, renewed: Data)] = [:]
+    private var unsaved: [Data: (base: Data, renewed: Data, operation: Int)] = [:]
 
     init(reader: @escaping (Data) async throws -> (snapshot: AccountLimitsSnapshot, rotatedLogin: Data?)
             = { try await SavedAccountLimitReader().read(loginData: $0) }) {
@@ -66,19 +66,20 @@ final class ViewedCodexAccountLimits: ObservableObject {
     /// Saves any renewed login that is still waiting, unless the saved copy has
     /// changed since (the account was signed in again), when the new one wins.
     private func saveWaiting(accounts: CodexAccountStore) {
-        for (id, pending) in unsaved {
+        for (key, pending) in unsaved {
+            let id = String(decoding: key, as: UTF8.self)
             switch accounts.storeRotatedLogin(pending.renewed, for: id, expecting: pending.base) {
-            case .saved, .superseded: unsaved[id] = nil
+            case .saved, .superseded: unsaved[key] = nil
             case .retry: break
             }
         }
     }
     func select(_ id: String?, accounts: CodexAccountStore) async {
-        await selectSaved(id == accounts.currentID ? nil : id, accounts: accounts)
+        await selectSaved(SavedCodexAccount.sameID(id, accounts.currentID) ? nil : id, accounts: accounts)
     }
 
     func selectSaved(_ target: String?, accounts: CodexAccountStore) async {
-        guard target != accountID else { return }
+        guard !SavedCodexAccount.sameID(target, accountID) else { return }
         generation += 1
         accountID = target
         snapshot = nil
@@ -90,27 +91,57 @@ final class ViewedCodexAccountLimits: ObservableObject {
 
     func refresh(accounts: CodexAccountStore) async {
         guard let id = accountID else { return }
+        // Requests for the same row can overlap when another refresh is already in flight.
+        generation += 1
         let operation = generation
+        let key = Data(id.utf8)
         isRefreshing = true
         defer { if generation == operation { isRefreshing = false } }
-        var base: Data?
+        var readLogin: Data?
         // A renewed login is kept whichever account is on screen by now:
         // dropping it would leave a saved copy that no longer works.
-        func keep(_ rotated: Data) {
-            guard let base else { return }
-            switch accounts.storeRotatedLogin(rotated, for: id, expecting: base) {
-            case .saved, .superseded: unsaved[id] = nil
-            case .retry: unsaved[id] = (base, rotated)
+        @discardableResult
+        func keep(_ rotated: Data) -> CodexAccountStore.RotationSaveResult {
+            guard let readLogin else { return .superseded }
+            // A later request may have renewed this same login while the vault
+            // was unavailable. Its pending replacement owns the next retry.
+            let base: Data
+            if let pending = unsaved[key] {
+                guard pending.operation <= operation else { return .superseded }
+                base = pending.renewed == readLogin ? pending.base : readLogin
+            } else {
+                // Another refresh can persist the pending login during this
+                // request. Compare against the login the reader actually used.
+                base = readLogin
             }
+            let outcome = accounts.storeRotatedLogin(rotated, for: id, expecting: base)
+            switch outcome {
+            case .saved, .superseded:
+                if unsaved[key]?.base == base { unsaved[key] = nil }
+            case .retry:
+                unsaved[key] = (base, rotated, operation)
+            }
+            return outcome
         }
         do {
             saveWaiting(accounts: accounts)
             guard let saved = try accounts.savedAccount(id) else { throw AccountSwitchError.invalidLogin }
-            if unsaved[id]?.base != saved.loginData { unsaved[id] = nil }
-            base = unsaved[id]?.base ?? saved.loginData
-            let result = try await reader(unsaved[id]?.renewed ?? saved.loginData)
-            if let rotated = result.rotatedLogin { keep(rotated) }
+            if unsaved[key]?.base != saved.loginData { unsaved[key] = nil }
+            let input = unsaved[key]?.renewed ?? saved.loginData
+            readLogin = input
+            let result = try await reader(input)
+            let rotation = result.rotatedLogin.map(keep)
             guard generation == operation else { return }
+            let current: Bool
+            switch rotation {
+            case .saved: current = true
+            case .superseded: current = false
+            case .retry, nil: current = try accounts.stillSaved(saved)
+            }
+            guard current else {
+                snapshot = nil
+                throw AccountSwitchError.changedLogin
+            }
             snapshot = result.snapshot
             status = .ready
             statusMessage = LimitFreshness.text(fetchedAt: result.snapshot.fetchedAt, now: Date())
