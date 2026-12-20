@@ -40,6 +40,7 @@ jobs:
       search: ${{ steps.changes.outputs.search }}
       dashboard: ${{ steps.changes.outputs.dashboard }}
       resources: ${{ steps.changes.outputs.resources }}
+      menu_order: ${{ steps.menu_order.outputs.measure }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -48,6 +49,18 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: bash Scripts/rust_migration/apple_ui_changes.sh "$BASE" >> "$GITHUB_OUTPUT"
+      - name: Select first-frame diagnostics only when the menu probes change
+        id: menu_order
+        if: github.event_name == 'push' && github.run_attempt == '1'
+        env:
+          BASE: ${{ github.event.before }}
+        run: |
+          if [[ "$BASE" =~ ^[0-9a-f]{40}$ ]] && git cat-file -e "$BASE^{commit}" 2>/dev/null &&
+            changes=$(git diff --no-renames --name-only "$BASE" HEAD -- Scripts/rust_migration/macos-status-menu/); then
+            if [[ -n "$changes" ]]; then echo 'measure=true' >> "$GITHUB_OUTPUT"; fi
+          else
+            echo 'measure=error' >> "$GITHUB_OUTPUT"
+          fi
 
   macos-settings-window:
     name: macos-settings-window${{ matrix.suffix }}
@@ -665,6 +678,31 @@ jobs:
         with:
           key: ${{ steps.intel_deps.outputs.key }}
           path: ${{ runner.temp }}/intel-usage-cargo
+
+      # These two separate sessions have already completed their fixture tests.
+      # Do not prime any of the three desktop jobs that compare the original menus.
+      - name: Report a failed menu selection after the fixture checks
+        if: matrix.arch == 'arm64' && needs.apple-ui-changes.outputs.menu_order == 'error'
+        run: |
+          echo '::error::Could not determine whether menu probes changed'
+          exit 1
+      - name: Measure first recording and first display separately on the released menu
+        id: menu_order
+        if: matrix.arch == 'arm64' && needs.apple-ui-changes.outputs.menu_order == 'true'
+        env:
+          MENU_CHECK_RUN_ID: ${{ job.check_run_id }}
+          BEFORE: ${{ matrix.suite == 'usage' && 'display' || 'recording' }}
+        run: python3 -B Scripts/rust_migration/macos-status-menu/first_frame.py --before "$BEFORE"
+      - name: Preserve the release-only ordering observations
+        if: ${{ !cancelled() && (steps.menu_order.outcome == 'success' || steps.menu_order.outcome == 'failure') }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: macos-menu-order-${{ matrix.suite }}
+          path: |
+            ${{ runner.temp }}/menu-order/order.json
+            ${{ runner.temp }}/menu-order/*-popup.png
+          if-no-files-found: error
+          retention-days: 3
 
   # Only the ARM64 job produces the signed captures consumed by the replay.
   macos-storage-menu:
