@@ -14,9 +14,16 @@ import subprocess
 import sys
 import tempfile
 import time
+import zlib
 
 MACHINE = {"windows-x64": (0x8664, "X64"), "windows-arm64": (0xAA64, "Arm64")}
 PUBLIC = "14c332b30fd35cd266b40a4f9384b4b065b63707"
+# v2.1.41 ZIPs. Hash the sorted JSON map of relative paths to file SHA-256s,
+# not directory timestamps or archive compression. The public bootstrap omits the CLI.
+PUBLIC_INVENTORIES = {
+    "X64": "72037f217ce1b0e954096170d082f02df4ab72265e673554ebd37eeaa39923da",
+    "Arm64": "6a782091f3c39a01588b91942c572c02410843853077d02512107e47b897e43f",
+}
 BRIDGE = "coderim_accounting_bridge.dll"
 WORKER = "CodeRim.UpdateWorker.exe"
 BOOTSTRAP = "CodeRim.bootstrap.json"
@@ -40,7 +47,7 @@ def plan(args, root):
     return [
         f"Use native Python 3.11+ on an unlocked, disposable Windows 11 {MACHINE[args.platform][1]} desktop.",
         "Use trusted complete unpacked packages (folder or CodeRim.exe), no personal apps, data or accounts.",
-        "Use the original candidate bootstrap or embedded worker inventory. Verify publisher and build source separately.",
+        "Use the full public 2.1.41 ZIP and the original candidate bootstrap or embedded worker inventory. Verify publisher and build source separately.",
         "Smoke changes and restores HKCU startup registration and may capture the visible desktop. Keep it unobstructed.",
         "Run isolated copies with --smoke-test --capture. Compare routed commands, WPF and tray PNGs.",
         "Record desktop verification separately, plus smoke CPU, peak working set and time to first visible HWND.",
@@ -100,7 +107,7 @@ def _package(source, dest, machine, candidate):
         if source.name.lower() != "coderim.exe":
             raise ValueError("Expected CodeRim.exe")
         source = source.parent
-    for name in ("CodeRim.exe", "CodeRimCLI.exe", *((BRIDGE,) if candidate else ())):
+    for name in ("CodeRim.exe", "CodeRimCLI.exe", WORKER, *((BRIDGE,) if candidate else ())):
         if _machine(_plain(source / name)) != machine:
             raise ValueError("Invalid or wrong-architecture package")
     if dest.is_relative_to(source) or (source / ".coderim-install.json").exists():
@@ -127,6 +134,11 @@ def _package(source, dest, machine, candidate):
         if path.is_file():
             files[path.relative_to(dest).as_posix()] = _sha(path)
     return files
+
+
+def _reference_inventory(files, arch):
+    raw = json.dumps(files, sort_keys=True, separators=(",", ":")).encode("ascii")
+    return hashlib.sha256(raw).hexdigest() == PUBLIC_INVENTORIES[arch]
 
 
 def _worker_inventory(worker):
@@ -338,16 +350,80 @@ def _receipt(path):
     return data
 
 
-def _png(path):
+def _png(path, expected_size=None):
+    # Verify the chunk framing and CRCs while hashing. The native probe owns
+    # the RGB comparison. This reader does not decompress untrusted images.
+    digest = hashlib.sha256()
     with _plain(path).open("rb") as stream:
-        head = stream.read(24)
-        if (not head.startswith(b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR") or
-                not all(int.from_bytes(head[i:i+4], "big") for i in (16, 20))):
-            raise ValueError("Invalid image")
-        stream.seek(-12, 2)
-        if stream.read() != b"\0\0\0\0IEND\xaeB\x60\x82":
-            raise ValueError("Incomplete image")
-    return _sha(path)
+        def read(size):
+            data = stream.read(size)
+            if len(data) != size:
+                raise ValueError("Incomplete PNG")
+            digest.update(data)
+            return data
+
+        if read(8) != b"\x89PNG\r\n\x1a\n":
+            raise ValueError("Invalid PNG")
+        header = False
+        pixels = False
+        while True:
+            length, kind = struct.unpack(">I4s", read(8))
+            if length > 0x7fffffff or (not header and kind != b"IHDR") or (kind == b"IEND" and length):
+                raise ValueError("Invalid PNG chunk")
+            checksum = zlib.crc32(kind)
+            if kind == b"IHDR":
+                if header or length != 13:
+                    raise ValueError("Invalid PNG header")
+                dimensions = read(8)
+                size = struct.unpack(">II", dimensions)
+                if not all(size) or (expected_size is not None and size != expected_size):
+                    raise ValueError("Invalid or mismatched PNG dimensions")
+                checksum = zlib.crc32(dimensions, checksum)
+                length -= 8
+                header = True
+            if kind == b"IDAT" and length:
+                pixels = True
+            while length:
+                part = read(min(length, 65536))
+                checksum = zlib.crc32(part, checksum)
+                length -= len(part)
+            if checksum != int.from_bytes(read(4), "big"):
+                raise ValueError("Corrupt PNG chunk")
+            if kind == b"IEND":
+                if not pixels or stream.read(1):
+                    raise ValueError("Invalid PNG end")
+                return digest.hexdigest()
+
+
+def _rect(value):
+    if isinstance(value, dict):
+        rect = tuple(value.get(k) for k in ("X", "Y", "Width", "Height"))
+        if all(type(v) is int for v in rect) and rect[2] > 0 and rect[3] > 0:
+            return rect
+    return None
+
+
+def _verified_client(data):
+    # The native recorder checks only the visible intersection. WPF's requested
+    # rectangle can include chrome or rounding and is not the client rectangle.
+    client = _rect(data.get("nativeClient"))
+    screen = _rect(data.get("virtualScreen"))
+    attempts = data.get("attempts")
+    if (data.get("captureStatus") != "verified" or data.get("screenPixelsVerified") is not True
+            or not client or not screen or _rect(data.get("captured")) != client
+            or not isinstance(attempts, list) or not attempts or not isinstance(attempts[-1], dict)):
+        return None
+    x, y, width, height = client
+    sx, sy, sw, sh = screen
+    last = attempts[-1]
+    if (sx <= x and sy <= y and x + width <= sx + sw and y + height <= sy + sh
+            and data.get("samplePoints") == data.get("ownedSamplePoints") == 9
+            and last.get("OwnedBefore") == last.get("OwnedAfter") == 9
+            and last.get("Status") == "verified" and last.get("HasDrawing") is True
+            and type(last.get("DifferentPixels")) is int and last["DifferentPixels"] == 0
+            and not last.get("OwnershipMisses")):
+        return width, height
+    return None
 
 
 def _inspect(src, dest, arch, candidate):
@@ -381,9 +457,10 @@ def _inspect(src, dest, arch, candidate):
             meta = path.with_name(path.name + ".capture.json")
             data = _receipt(meta)
             shutil.copyfile(meta, dest / meta.name)
-            desktop[name] = data.get("captureStatus") == "verified" and data.get("screenPixelsVerified") is True
-            if desktop[name]:
-                _png(path)
+            size = _verified_client(data)
+            desktop[name] = size is not None
+            if size:
+                _png(path, size)
                 shutil.copyfile(path, dest / path.name)
     return checks, renders, desktop
 
@@ -456,6 +533,10 @@ def run(args, root, out):
                 or _file_version(base / "reference/CodeRim.exe") != (2, 1, 41, 0)):
             rows.append(_row("packages", "BLOCKED", "Require a public 2.1.41 release without a bridge and a distinct candidate GUI."))
             return report
+        if not _reference_inventory(public, arch):
+            rows.append(_row("reference inventory", "BLOCKED", "Unpack the complete original 2.1.41 ZIP for this architecture."))
+            return report
+        rows.append(_row("reference inventory", "PASS", "Every staged file matches the public 2.1.41 ZIP."))
         try:
             detail = _candidate_inventory(base / "candidate", candidate, machine, arch)
         except (OSError, ValueError, RecursionError, struct.error):
@@ -464,7 +545,7 @@ def run(args, root, out):
             return report
         rows.append(_row("candidate inventory", "PASS", detail))
         rows.append(_row("build provenance", "UNVERIFIED",
-                         "Verify publisher, official release hashes and package-to-source identity separately."))
+                         "Verify publisher, candidate release hashes and package-to-source identity separately."))
         for side in ("reference", "candidate"):
             captures = base / (side + "-captures")
             try:
@@ -496,7 +577,7 @@ def run(args, root, out):
                              ", ".join(different) or f"All {len(RENDERS)} image pairs identical."))
             missing = [key for key in DESKTOP if not right[2][key]]
             rows.append(_row("candidate desktop pixels", "FAIL" if missing else "PASS",
-                             ", ".join(missing) or f"{len(DESKTOP)} HWND captures verified against desktop."))
+                             ", ".join(missing) or f"{len(DESKTOP)} complete native client areas verified against desktop."))
         else:
             rows.append(_row("paired comparison", "FAIL", "Missing native evidence."))
         try:

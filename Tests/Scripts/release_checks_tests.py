@@ -1,5 +1,7 @@
 """Local contract tests for release verification. No GUI, credentials or device."""
 from contextlib import redirect_stderr, redirect_stdout
+import base64
+import hashlib
 import importlib.util
 import io
 import json
@@ -8,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -18,6 +21,69 @@ SPEC.loader.exec_module(tool)
 MAC_SPEC = importlib.util.spec_from_file_location("macos_checks", KIT / "macos.py")
 mac = importlib.util.module_from_spec(MAC_SPEC)
 MAC_SPEC.loader.exec_module(mac)
+WIN_SPEC = importlib.util.spec_from_file_location("windows_checks", KIT / "windows.py")
+win = importlib.util.module_from_spec(WIN_SPEC)
+WIN_SPEC.loader.exec_module(win)
+
+
+class WindowsEvidence(unittest.TestCase):
+    def test_public_zip_checks_every_staged_file_before_launch(self):
+        files = {"CodeRim.exe": "1" * 64, "CodeRimCLI.exe": "2" * 64, win.WORKER: "3" * 64}
+        canonical = hashlib.sha256(json.dumps(files, separators=(",", ":"), sort_keys=True).encode()).hexdigest()
+        for arch in ("X64", "Arm64"):
+            with self.subTest(arch=arch), patch.dict(win.PUBLIC_INVENTORIES, {arch: canonical}):
+                self.assertTrue(win._reference_inventory(dict(reversed(list(files.items()))), arch))
+                for name in files:
+                    missing = files.copy()
+                    del missing[name]
+                    self.assertFalse(win._reference_inventory(missing, arch))
+                    self.assertFalse(win._reference_inventory({**files, name: "f" * 64}, arch))
+                self.assertFalse(win._reference_inventory({**files, "extra.dll": "4" * 64}, arch))
+
+    def test_wrong_release_inventory_blocks_both_smokes(self):
+        host = SimpleNamespace(platform="win32", getwindowsversion=lambda: SimpleNamespace(build=22621))
+        args = SimpleNamespace(isolated_desktop=True, platform="windows-x64", reference="ref", candidate="next")
+        with (patch.object(win, "sys", host), patch.object(win, "_clean_desktop", return_value=True),
+              patch.object(win, "_package", side_effect=[{"CodeRim.exe": "a"}, {"CodeRim.exe": "b"}]),
+              patch.object(win, "_file_version", return_value=(2, 1, 41, 0)),
+              patch.object(win, "_smoke") as smoke):
+            result = win.run(args, None, None)
+            self.assertEqual((result["checks"][-1]["name"], result["checks"][-1]["status"]),
+                             ("reference inventory", "BLOCKED"))
+            smoke.assert_not_called()
+
+    def test_complete_client_at_negative_origin_and_fractional_dpi(self):
+        client = dict(X=-1100, Y=30, Width=980, Height=720)
+        virtual = dict(X=-1920, Y=0, Width=3840, Height=1080)
+        success = dict(OwnedBefore=9, OwnedAfter=9, Status="verified", HasDrawing=True, DifferentPixels=0)
+        receipt = dict(captureStatus="verified", screenPixelsVerified=True, samplePoints=9, ownedSamplePoints=9,
+                       attempts=[{"Status": "hwnd-render-unavailable"}, success], virtualScreen=virtual,
+                       requested=dict(client, Width=981), fullWindowCaptured=False, nativeClient=client, captured=client)
+        self.assertEqual(win._verified_client(receipt), (980, 720))
+        for change in (dict(nativeClient=dict(client, X=-1932), captured=dict(client, X=-1920, Width=968)),
+                       dict(nativeClient=dict(client, X=-1932), captured=dict(client, X=-1932)),
+                       dict(captured=dict(client, X=-1099)), dict(captured=None), dict(ownedSamplePoints=8),
+                       dict(attempts=[]), dict(attempts=[dict(success, OwnedAfter=8)]),
+                       dict(attempts=[dict(success, DifferentPixels=False)]),
+                       dict(attempts=[dict(success, DifferentPixels=1)]), dict(screenPixelsVerified=False)):
+            with self.subTest(change=change):
+                self.assertIsNone(win._verified_client({**receipt, **change}))
+
+    def test_client_image_size_must_match(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "client.png"
+            path.write_bytes(base64.b64decode(
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII="))
+            self.assertEqual(win._png(path, (1, 1)), hashlib.sha256(path.read_bytes()).hexdigest())
+            with self.assertRaises(ValueError):
+                win._png(path, (2, 1))
+            valid = path.read_bytes()
+            for damaged in (valid[:-1], valid + b"!", valid[:33] + valid[-12:],
+                            valid[:43] + bytes([valid[43] ^ 1]) + valid[44:],
+                            valid[:-16] + bytes.fromhex("ef9a033f") + valid[-12:]):
+                path.write_bytes(damaged)
+                with self.assertRaises(ValueError):
+                    win._png(path, (1, 1))
 
 
 class MacSamples(unittest.TestCase):
