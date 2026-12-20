@@ -15,7 +15,8 @@ namespace CodeRim.Windows.Views;
 internal static partial class NativeSmoke
 {
     private readonly record struct ClientAttempt(uint Flags, string Status, int DifferentPixels, bool HasDrawing,
-        PixelDifferences? Differences = null, int? OwnedBefore = null, int? OwnedAfter = null);
+        PixelDifferences? Differences = null, int? OwnedBefore = null, int? OwnedAfter = null,
+        IReadOnlyList<OwnershipMiss>? OwnershipMisses = null);
     private readonly record struct DesktopCapture(Rect VisibleWindowBounds, Rect? VerifiedClientBounds)
     {
         internal static DesktopCapture From(Rectangle windowBounds, Rectangle? comparedClient)
@@ -135,15 +136,18 @@ internal static partial class NativeSmoke
         }
         var part = new Rectangle(bounds.X - requested.X, bounds.Y - requested.Y, bounds.Width, bounds.Height);
         using var visible = owned.Clone(part, PixelFormat.Format24bppRgb);
-        var before = OwnedClientSamples(handle, bounds);
+        // At most nine rejected sample points, or the first failed pixel during
+        // a full scan. Retain exactly the same ownership gates on both sides.
+        var misses = new List<OwnershipMiss>(9);
+        var before = OwnedClientSamples(handle, bounds, misses);
         ClientAttempt comparison;
-        if (before == 9 && EntireClientOwned(handle, bounds))
+        if (before == 9 && EntireClientOwned(handle, bounds, misses))
         {
             using var physical = new Bitmap(bounds.Width, bounds.Height, PixelFormat.Format24bppRgb);
             using (var graphics = Graphics.FromImage(physical))
                 graphics.CopyFromScreen(bounds.Location, System.Drawing.Point.Empty, bounds.Size, CopyPixelOperation.SourceCopy);
-            var after = OwnedClientSamples(handle, bounds);
-            if (after == 9 && EntireClientOwned(handle, bounds))
+            var after = OwnedClientSamples(handle, bounds, misses);
+            if (after == 9 && EntireClientOwned(handle, bounds, misses))
             {
                 var cursor = System.Windows.Forms.Cursor.Position;
                 var differences = new PixelDifferences(requested, bounds, cursor);
@@ -158,14 +162,18 @@ internal static partial class NativeSmoke
         if (comparison.HasDrawing && (!File.Exists(ownedOutput) || comparison.Status == "verified"))
             visible.Save(ownedOutput, ImageFormat.Png);
         if (comparison.Status == "verified") visible.Save(output, ImageFormat.Png);
-        return comparison;
+        return misses.Count == 0 ? comparison : comparison with { OwnershipMisses = misses };
     }
 
-    private static bool EntireClientOwned(IntPtr handle, Rectangle bounds)
+    private static bool EntireClientOwned(IntPtr handle, Rectangle bounds, List<OwnershipMiss> misses)
     {
         for (int y = bounds.Top; y < bounds.Bottom; y++)
         for (int x = bounds.Left; x < bounds.Right; x++)
-            if (!IsFixtureAt(handle, x, y)) return false;
+            if (!IsFixtureAt(handle, x, y, out var hit))
+            {
+                misses.Add(DescribeMiss(handle, bounds, x - bounds.Left, y - bounds.Top, hit));
+                return false;
+            }
         return true;
     }
 
