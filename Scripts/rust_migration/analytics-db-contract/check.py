@@ -69,7 +69,7 @@ def build(work, arch, archive=None, revision=None, driver=None, additional_sourc
     flags = ["swiftc", "-swift-version", "6", "-target", arch+"-apple-macos14.0", "-O", "-whole-module-optimization",
              "-warnings-as-errors", "-package-name", "CodeRim"]
     names = ("TokenUsage", "UsageSnapshot", "UsageEvent", "CodexTokenObservation", "UsageNormalizer",
-             "UsagePeriodBounds", "AggregationService")
+             "UsagePeriodBounds")
     core = usage_core(work, flags, {name + ".swift": source("Sources/CodeRimUsageCore/" + name + ".swift")
                                     for name in names})
     # SQLiteDatabase exposes this value type from the collector. Pull the exact declaration

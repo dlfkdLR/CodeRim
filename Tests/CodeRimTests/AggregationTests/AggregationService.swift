@@ -1,9 +1,11 @@
+import CodeRimUsageCore
 import Foundation
 
-package struct AggregationService: Sendable {
-    package init() {}
+/// Independent event-by-event reference for the persisted Rust snapshot tests.
+struct AggregationService: Sendable {
+    init() {}
 
-    package func snapshot(
+    func snapshot(
         from events: [UsageEvent],
         now: Date,
         calendar baseCalendar: Calendar,
