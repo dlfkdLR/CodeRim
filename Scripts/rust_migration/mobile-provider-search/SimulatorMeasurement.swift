@@ -49,27 +49,38 @@ final class ProviderSearchMeasurement: XCTestCase {
       XCTAssertEqual(result.label, "Service 80")
       let clear = field.buttons.firstMatch
       if !capturedResult {
-        // Resolve the label, enabled state and hit test in one live query.
-        // A separate snapshot can consume the deadline before the hit test.
-        let enabledClear = field.buttons.matching(
+        // The native toolbar contains the search field in all three builds.
+        // Limit the readiness traversal without changing the measured typing.
+        let search = app.toolbars.firstMatch.searchFields["Find a service"]
+        let enabledClear = search.buttons.matching(
           NSPredicate(format: "label == %@ AND enabled == YES", "Clear text")
         ).firstMatch
         let ready = NSPredicate { _, _ in enabledClear.isHittable }
         var clearReady = false
+        var failureTiming = ""
         capture("settled-provider-match") {
-          // Try the live query immediately. Charge that query and any later
-          // XCTest polling to the same three-second readiness deadline.
+          // Include the first live hit test and any polling in the same deadline.
           let clock = ProcessInfo.processInfo
-          let deadline = clock.systemUptime + 3
-          if !ready.evaluate(with: nil) {
+          let start = clock.systemUptime
+          let deadline = start + 3
+          let firstHit = ready.evaluate(with: nil)
+          let queried = clock.systemUptime
+          var found = firstHit
+          if !firstHit && queried < deadline {
             let condition = XCTNSPredicateExpectation(predicate: ready, object: nil)
             let remaining = deadline - clock.systemUptime
-            guard remaining > 0,
-                  XCTWaiter.wait(for: [condition], timeout: remaining) == .completed else { return }
+            found = remaining > 0 && XCTWaiter.wait(for: [condition], timeout: remaining) == .completed
           }
-          clearReady = clock.systemUptime <= deadline
+          let finished = clock.systemUptime
+          clearReady = found && finished <= deadline
+          if !clearReady {
+            failureTiming = "firstHit=\(firstHit) querySeconds=\(queried - start) "
+              + "found=\(found) totalSeconds=\(finished - start)"
+          }
         }
-        XCTAssertTrue(clearReady, "The filtered search field did not present an enabled, hittable Clear button")
+        XCTAssertTrue(clearReady, "The filtered search field did not present an enabled, hittable Clear button. \(failureTiming)")
+        // The scoped readiness query and the original tap must identify the same field.
+        XCTAssertEqual(app.searchFields.count, 1, "Expected a single provider search field")
         // A second button must not let the filtered query validate a different tap target.
         XCTAssertEqual(field.buttons.count, 1, "Expected Clear to be the only search field button")
         XCTAssertTrue(enabledClear.exists, "Clear disappeared or became disabled during capture")
