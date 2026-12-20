@@ -63,17 +63,27 @@ static int process_timebase(mach_timebase_info_data_t *timebase) {
 }
 
 static int sample(int pid, mach_timebase_info_data_t timebase) {
+    // XNU fills the V6 lifetime peak before fill_task_rusage reads the current
+    // footprint. A growing process can gain a page between those reads. Always
+    // measure current first, then the peak for that same process. Keep the later
+    // V6 footprint as a separate observation, even when it exceeds that peak.
+    struct rusage_info_v0 first = {0};
     struct rusage_info_v6 usage = {0};
-    if (proc_pid_rusage(pid, RUSAGE_INFO_V6, (rusage_info_t *)&usage) != 0) return 1;
+    if (proc_pid_rusage(pid, RUSAGE_INFO_V0, (rusage_info_t *)&first) != 0 ||
+        proc_pid_rusage(pid, RUSAGE_INFO_V6, (rusage_info_t *)&usage) != 0 ||
+        !first.ri_proc_start_abstime || first.ri_proc_start_abstime != usage.ri_proc_start_abstime ||
+        first.ri_proc_exit_abstime || usage.ri_proc_exit_abstime)
+        return 1;
     double cpu_ms = milliseconds(usage.ri_user_time + usage.ri_system_time, timebase);
     // Runnable time accumulates across threads and can exceed elapsed time.
     printf("{\"session_locked\":%d,\"visible_notches\":%d,\"cpu_ms\":%.8f,\"resident_bytes\":%" PRIu64
-           ",\"footprint_bytes\":%" PRIu64 ",\"peak_footprint_bytes\":%" PRIu64
+           ",\"footprint_bytes\":%" PRIu64 ",\"peak_footprint_bytes\":%" PRIu64 ",\"v6_footprint_bytes\":%" PRIu64
            ",\"interrupt_wakeups\":%" PRIu64 ",\"package_idle_wakeups\":%" PRIu64
            ",\"disk_read_bytes\":%" PRIu64 ",\"disk_written_bytes\":%" PRIu64
            ",\"logical_writes\":%" PRIu64 ",\"energy_nj\":%" PRIu64
            ",\"user_cpu_ms\":%.8f,\"system_cpu_ms\":%.8f,\"runnable_ms\":%.8f,\"pageins\":%" PRIu64 "}\n",
-           session_locked(), visible_notches(pid), cpu_ms, usage.ri_resident_size, usage.ri_phys_footprint, usage.ri_lifetime_max_phys_footprint,
+           session_locked(), visible_notches(pid), cpu_ms, usage.ri_resident_size,
+           first.ri_phys_footprint, usage.ri_lifetime_max_phys_footprint, usage.ri_phys_footprint,
            usage.ri_interrupt_wkups, usage.ri_pkg_idle_wkups, usage.ri_diskio_bytesread,
            usage.ri_diskio_byteswritten, usage.ri_logical_writes, usage.ri_energy_nj,
            milliseconds(usage.ri_user_time, timebase), milliseconds(usage.ri_system_time, timebase),
