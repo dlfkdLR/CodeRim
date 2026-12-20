@@ -60,6 +60,42 @@ public sealed class CloudRegressionTests
         var reading = await provider.FetchAsync("bedrock", "secret", key => key == "AWS_ACCESS_KEY_ID" ? "fixture" : null, TestContext.Current.CancellationToken);
         Assert.Equal(ReadingState.Partial, reading.State); Assert.Single(reading.Windows);
     }
+    [Theory]
+    [InlineData("outputTokens", false)]
+    [InlineData("requests", false)]
+    [InlineData("outputTokens", true)]
+    [InlineData("requests", true)]
+    public async Task LateCloudWatchOverflowKeepsOnlyMonthlyBilling(string metric, bool twoPages)
+    {
+        var pages = 0;
+        using var provider = new NativeProviders(new Handler(request =>
+        {
+            if (request.RequestUri!.Host.StartsWith("ce.", StringComparison.Ordinal))
+                return Ok("""{"ResultsByTime":[{"TimePeriod":{"Start":"2026-09-01"},"Groups":[{"Keys":["Amazon Bedrock"],"Metrics":{"UnblendedCost":{"Amount":"25","Unit":"USD"}}}]}]}""");
+            pages++;
+            var value = twoPages ? 4611686018427387904d : 9223372036854775808d;
+            return Ok(JsonSerializer.Serialize(new
+            {
+                MetricDataResults = new[]
+                {
+                    new { Id = "inputTokens", StatusCode = "Complete", Values = new[] { (double)pages } },
+                    new { Id = metric, StatusCode = "Complete", Values = new[] { value } },
+                },
+                NextToken = twoPages && pages == 1 ? "second" : null
+            }));
+        }));
+        var reading = await provider.FetchAsync("bedrock", "fixture", key => key switch
+        {
+            "AWS_ACCESS_KEY_ID" => "fixture", "CODEXBAR_BEDROCK_BUDGET" => "100", _ => null
+        }, TestContext.Current.CancellationToken);
+        Assert.Equal(twoPages ? 2 : 1, pages);
+        Assert.Equal(ReadingState.Partial, reading.State);
+        var bill = Assert.Single(reading.Windows);
+        Assert.Equal("monthly-spend", bill.Id);
+        Assert.Equal(25, bill.UsedPercent);
+        Assert.Equal(25, Assert.Single(reading.CostUsage!.Entries).Cost);
+        reading.CostUsage.Validate();
+    }
     [Fact]
     public async Task AwsProfileUsesArgumentListAndSelectedRegion()
     {

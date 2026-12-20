@@ -86,9 +86,13 @@ public sealed partial class NativeProviders
                 page = Text(response, "NextToken"); if (string.IsNullOrWhiteSpace(page)) break;
                 if (!seen.Add(page) || index == 19) throw new InvalidDataException("Incomplete CloudWatch pagination.");
             }
+            // A partial result must retain only the independent Cost Explorer data.
+            foreach (var totalValue in totals.Values)
+                if (!double.IsFinite(totalValue) || totalValue >= 9223372036854775808d)
+                    throw new InvalidDataException("Invalid metric total.");
             foreach (var (id, label) in new[] { ("inputTokens", "Claude input · last 14 days"), ("outputTokens", "Claude output · last 14 days"), ("requests", "Claude requests · last 14 days") })
             {
-                var value = totals.GetValueOrDefault(id); if (!double.IsFinite(value) || value >= 9223372036854775808d) throw new InvalidDataException("Invalid metric total.");
+                var value = totals.GetValueOrDefault(id);
                 windows.Add(new(id, label, UsedCount: (long)Math.Round(value), Unit: id == "requests" ? "requests" : "tokens", DisplayValue: $"{value:N0}"));
             }
         }
