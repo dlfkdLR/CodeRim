@@ -147,9 +147,10 @@ enum Output<'a> {
 }
 
 fn project(bytes: &[u8], mut output: Output<'_>, dates: &mut RootDates) -> Option<usize> {
+    let windows = matches!(output, Output::Windows(_));
     // Unescaped UTF-8 can be borrowed on Windows. JsonDocument accepts
     // high-precision metadata even when no measurement uses that number.
-    if matches!(output, Output::Windows(_)) {
+    if windows {
         if !crate::json_compat::supported_document::<false, 19>(bytes, |s| {
             std::str::from_utf8(s).is_ok()
         }) {
@@ -162,7 +163,7 @@ fn project(bytes: &[u8], mut output: Output<'_>, dates: &mut RootDates) -> Optio
     let crate::json_compat::Object(mut root) =
         serde_json::from_slice::<crate::json_compat::Object<Root<'_>>>(bytes).ok()?;
     let entries = &mut root.quota_snapshots.0;
-    if matches!(output, Output::Windows(_)) {
+    if windows {
         // Move the single premium row to the front without reordering the rest.
         if let Some(index) = entries
             .iter()
@@ -198,6 +199,13 @@ fn project(bytes: &[u8], mut output: Output<'_>, dates: &mut RootDates) -> Optio
                 used.map_or_else(|| e as f64 - remaining.unwrap_or(e) as f64, |n| n as f64);
             consumed.max(0.0) / e as f64
         });
+        // Decode all spellings on every target so duplicate fields still fall back.
+        // Only the Mac projection treats reset_at and resets_at as aliases.
+        let reset = if windows {
+            q.reset_date
+        } else {
+            q.reset_date.or(q.reset_at).or(q.resets_at)
+        };
         let id_offset = id.as_ptr() as usize - bytes.as_ptr() as usize;
         match &mut output {
             Output::Windows(rows) => {
@@ -215,7 +223,7 @@ fn project(bytes: &[u8], mut output: Output<'_>, dates: &mut RootDates) -> Optio
                     used: count(used),
                     remaining: count(remaining),
                     percent: fraction.map_or(-1.0, |f| f * 100.0),
-                    stamp: stamp(q.reset_date, bytes)?,
+                    stamp: stamp(reset, bytes)?,
                 };
             }
             #[cfg(any(target_os = "macos", test))]
@@ -232,7 +240,7 @@ fn project(bytes: &[u8], mut output: Output<'_>, dates: &mut RootDates) -> Optio
                     kind,
                     fraction: fraction.unwrap_or_default(),
                     amount,
-                    stamp: stamp(q.reset_date.or(q.reset_at).or(q.resets_at), bytes)?,
+                    stamp: stamp(reset, bytes)?,
                 };
             }
         }
@@ -364,6 +372,29 @@ mod tests {
     }
 
     #[test]
+    fn only_mac_selects_reset_aliases_and_explicit_nulls_mask_later_dates() {
+        for (fields, mac, windows) in [
+            (r#""resets_at":42"#, 42, 0),
+            (r#""reset_at":31,"resets_at":42"#, 31, 0),
+            (r#""reset_at":null,"resets_at":42"#, 0, 0),
+            (r#""reset_date":null,"reset_at":31,"resets_at":42"#, 0, 0),
+            (r#""reset_date":12,"reset_at":31,"resets_at":42"#, 12, 12),
+        ] {
+            let body = format!(r#"{{"quota_snapshots":{{"a":{{"used":1,{fields}}}}}}}"#);
+            let input = body.as_bytes();
+            let mut dates = RootDates::default();
+            let mut m = [Row::default()];
+            let mut w = [WindowsRow::default()];
+            assert_eq!(project(input, Output::Mac(&mut m), &mut dates), Some(1));
+            assert_eq!(project(input, Output::Windows(&mut w), &mut dates), Some(1));
+            for (stamp, expected) in [(m[0].stamp, mac), (w[0].stamp, windows)] {
+                assert_eq!(stamp.kind, if expected == 0 { 0 } else { 2 });
+                assert_eq!(stamp.number, f64::from(expected));
+            }
+        }
+    }
+
+    #[test]
     fn windows_borrows_unicode_and_bounds_counts_independently_of_percent() {
         let json = r#"{"quota_snapshots":{"사용량":{"entitlement":1000000000000000,"used":1000000000000001,"remaining":1000000000000000,"percent_remaining":87.66666666666667}}}"#.as_bytes();
         let mut rows = [WindowsRow::default()];
@@ -388,6 +419,8 @@ mod tests {
             br#"{"quota_snapshots":{"q\u0061":{"used":0}}}"#,
             br#"{"quota_snapshots":{"a":{"used":0},"a":{"used":1}}}"#,
             br#"{"quota_snapshots":{"a":{"used":0}},"extra":1e999}"#,
+            br#"{"quota_snapshots":{"a":{"used":1,"reset_at":1,"reset_at":2}}}"#,
+            br#"{"quota_snapshots":{"a":{"used":1,"resets_at":1,"resets_at":2}}}"#,
             br#"{"quota_snapshots":{"a":{"used":0},"b":{"used":1}}}"#,
         ] {
             let mut dates = RootDates::default();
