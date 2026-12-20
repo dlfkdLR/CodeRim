@@ -21,6 +21,7 @@ pub struct RootDates {
     utc: Stamp,
     day: Stamp,
 }
+#[cfg(any(target_os = "macos", test))]
 #[derive(Default)]
 #[repr(C)]
 pub struct Row {
@@ -126,14 +127,52 @@ fn rank(id: &str) -> u8 {
         _ => 3,
     }
 }
-fn project(bytes: &[u8], output: &mut [Row], dates: &mut RootDates) -> Option<usize> {
-    if !crate::json_compat::supported(bytes, <[u8]>::is_ascii) {
+/// Windows shows both counters alongside the percentage. Negative values
+/// indicate a missing measurement, never a negative count or consumption.
+#[repr(C)]
+#[derive(Default)]
+pub struct WindowsRow {
+    id_offset: usize,
+    id_length: usize,
+    used: i64,
+    remaining: i64,
+    percent: f64,
+    stamp: Stamp,
+}
+
+enum Output<'a> {
+    #[cfg(any(target_os = "macos", test))]
+    Mac(&'a mut [Row]),
+    Windows(&'a mut [WindowsRow]),
+}
+
+fn project(bytes: &[u8], mut output: Output<'_>, dates: &mut RootDates) -> Option<usize> {
+    // Unescaped UTF-8 can be borrowed on Windows. JsonDocument accepts
+    // high-precision metadata even when no measurement uses that number.
+    if matches!(output, Output::Windows(_)) {
+        if !crate::json_compat::supported_document::<false, 19>(bytes, |s| {
+            std::str::from_utf8(s).is_ok()
+        }) {
+            return None;
+        }
+    } else if !crate::json_compat::supported_strings::<false>(bytes, <[u8]>::is_ascii) {
         return None;
     }
-    let mut root: Root<'_> = serde_json::from_slice(bytes).ok()?;
-    root.quota_snapshots
-        .0
-        .sort_unstable_by(|(a, _), (b, _)| rank(a).cmp(&rank(b)).then_with(|| a.cmp(b)));
+    // Reject positional arrays even if their length matches the root struct.
+    let crate::json_compat::Object(mut root) =
+        serde_json::from_slice::<crate::json_compat::Object<Root<'_>>>(bytes).ok()?;
+    let entries = &mut root.quota_snapshots.0;
+    if matches!(output, Output::Windows(_)) {
+        // Move the single premium row to the front without reordering the rest.
+        if let Some(index) = entries
+            .iter()
+            .position(|(id, _)| *id == "premium_interactions")
+        {
+            entries[..=index].rotate_right(1);
+        }
+    } else {
+        entries.sort_unstable_by(|(a, _), (b, _)| rank(a).cmp(&rank(b)).then_with(|| a.cmp(b)));
+    }
     dates.utc = stamp(root.quota_reset_date_utc, bytes)?;
     dates.day = stamp(root.quota_reset_date, bytes)?;
     let mut written = 0;
@@ -150,30 +189,59 @@ fn project(bytes: &[u8], output: &mut [Row], dates: &mut RootDates) -> Option<us
         let ent = integer(q.entitlement)?;
         let used = integer(q.used)?;
         let remaining = integer(q.remaining)?;
-        let (kind, fraction, amount) = match (ent, remaining, used) {
-            (Some(0), _, _) => continue,
-            (Some(e), remaining, used) if e > 0 => {
-                let consumed = used.unwrap_or_else(|| (e - remaining.unwrap_or(e)).max(0));
-                (1, (consumed as f64 / e as f64).max(0.0), 0)
+        if ent == Some(0) {
+            continue;
+        }
+        // Subtract as doubles like both hosts, including usage above the allowance.
+        let fraction = ent.filter(|&e| e > 0).map(|e| {
+            let consumed =
+                used.map_or_else(|| e as f64 - remaining.unwrap_or(e) as f64, |n| n as f64);
+            consumed.max(0.0) / e as f64
+        });
+        let id_offset = id.as_ptr() as usize - bytes.as_ptr() as usize;
+        match &mut output {
+            Output::Windows(rows) => {
+                if used.is_none() && remaining.is_none() {
+                    continue;
+                }
+                let count = |value: Option<i64>| {
+                    value
+                        .filter(|n| (0..=1_000_000_000_000_000).contains(n))
+                        .unwrap_or(-1)
+                };
+                *rows.get_mut(written)? = WindowsRow {
+                    id_offset,
+                    id_length: id.len(),
+                    used: count(used),
+                    remaining: count(remaining),
+                    percent: fraction.map_or(-1.0, |f| f * 100.0),
+                    stamp: stamp(q.reset_date, bytes)?,
+                };
             }
-            (_, Some(n), None) if n >= 0 => (2, 0.0, n),
-            (_, _, Some(n)) if n >= 0 => (3, 0.0, n),
-            _ => continue,
-        };
-        let row = output.get_mut(written)?;
-        *row = Row {
-            id_offset: id.as_ptr() as usize - bytes.as_ptr() as usize,
-            id_length: id.len(),
-            kind,
-            fraction,
-            amount,
-            stamp: stamp(q.reset_date.or(q.reset_at).or(q.resets_at), bytes)?,
-        };
+            #[cfg(any(target_os = "macos", test))]
+            Output::Mac(rows) => {
+                let (kind, amount) = match (fraction, remaining, used) {
+                    (Some(_), _, _) => (1, 0),
+                    (_, Some(n), None) if n >= 0 => (2, n),
+                    (_, _, Some(n)) if n >= 0 => (3, n),
+                    _ => continue,
+                };
+                *rows.get_mut(written)? = Row {
+                    id_offset,
+                    id_length: id.len(),
+                    kind,
+                    fraction: fraction.unwrap_or_default(),
+                    amount,
+                    stamp: stamp(q.reset_date.or(q.reset_at).or(q.resets_at), bytes)?,
+                };
+            }
+        }
         written += 1;
     }
     Some(written)
 }
 
+#[cfg(any(target_os = "macos", test))]
 /// # Safety
 /// Input and output are disjoint, borrowed only for this call. The host supplies
 /// initialized, aligned storage and disregards every output on a fallback (-1).
@@ -201,7 +269,38 @@ pub unsafe extern "C" fn cr_copilot_quotas(
             &mut *dates,
         )
     };
-    project(input, out, root).map_or(-1, |n| n as isize)
+    project(input, Output::Mac(out), root).map_or(-1, |n| n as isize)
+}
+
+/// # Safety
+/// The caller pins the input and initialized, disjoint, aligned output buffers
+/// until return. A negative count means all outputs must be discarded.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cr_windows_copilot_quotas_v1(
+    bytes: *const u8,
+    length: usize,
+    rows: *mut WindowsRow,
+    capacity: usize,
+    dates: *mut RootDates,
+) -> isize {
+    if bytes.is_null()
+        || length == 0
+        || length > 2 * 1024 * 1024
+        || rows.is_null()
+        || capacity > LIMIT
+        || dates.is_null()
+    {
+        return -1;
+    }
+    // SAFETY: Both lengths are bounded above. The host owns the buffers for this call.
+    let (input, out, root) = unsafe {
+        (
+            slice::from_raw_parts(bytes, length),
+            slice::from_raw_parts_mut(rows, capacity),
+            &mut *dates,
+        )
+    };
+    project(input, Output::Windows(out), root).map_or(-1, |n| n as isize)
 }
 
 #[cfg(test)]
@@ -213,7 +312,7 @@ mod tests {
         let json = br#"{"quota_snapshots":{"z":{"used":0},"chat":{"remaining":4,"reset_date":null,"reset_at":2},"premium_interactions":{"entitlement":8,"used":2}},"quota_reset_date":"2030-01-01","pct":39.1234}"#;
         let mut rows = [Row::default(), Row::default(), Row::default()];
         let mut dates = RootDates::default();
-        assert_eq!(project(json, &mut rows, &mut dates), Some(3));
+        assert_eq!(project(json, Output::Mac(&mut rows), &mut dates), Some(3));
         let ids = rows
             .each_ref()
             .map(|r| &json[r.id_offset..r.id_offset + r.id_length]);
@@ -230,15 +329,77 @@ mod tests {
     }
 
     #[test]
+    fn windows_keeps_both_counters_and_stable_order_with_its_own_reset_rule() {
+        let json = br#"{"quota_snapshots":{"z":{"used":0,"reset_at":3},"chat":{"entitlement":4},"premium_interactions":{"entitlement":4,"used":7,"remaining":2,"reset_date":12},"a":{"entitlement":10,"remaining":11},"off":{"entitlement":0,"used":0}},"quota_reset_date_utc":55}"#;
+        let mut rows = [
+            WindowsRow::default(),
+            WindowsRow::default(),
+            WindowsRow::default(),
+        ];
+        let mut dates = RootDates::default();
+        assert_eq!(
+            project(json, Output::Windows(&mut rows), &mut dates),
+            Some(3)
+        );
+        let ids = rows
+            .each_ref()
+            .map(|r| &json[r.id_offset..r.id_offset + r.id_length]);
+        assert_eq!(ids, [&b"premium_interactions"[..], &b"z"[..], &b"a"[..]]);
+        assert_eq!(
+            (rows[0].used, rows[0].remaining, rows[0].percent),
+            (7, 2, 175.0)
+        );
+        assert_eq!(
+            (rows[1].used, rows[1].remaining, rows[1].percent),
+            (0, -1, -1.0)
+        );
+        assert_eq!(
+            (rows[2].used, rows[2].remaining, rows[2].percent),
+            (-1, 11, 0.0)
+        );
+        assert_eq!(
+            (rows[0].stamp.number, rows[1].stamp.kind, dates.utc.number),
+            (12.0, 0, 55.0)
+        );
+    }
+
+    #[test]
+    fn windows_borrows_unicode_and_bounds_counts_independently_of_percent() {
+        let json = r#"{"quota_snapshots":{"사용량":{"entitlement":1000000000000000,"used":1000000000000001,"remaining":1000000000000000,"percent_remaining":87.66666666666667}}}"#.as_bytes();
+        let mut rows = [WindowsRow::default()];
+        assert_eq!(
+            project(json, Output::Windows(&mut rows), &mut RootDates::default()),
+            Some(1)
+        );
+        let row = &rows[0];
+        assert_eq!(
+            &json[row.id_offset..row.id_offset + row.id_length],
+            "사용량".as_bytes()
+        );
+        assert_eq!((row.used, row.remaining), (-1, 1_000_000_000_000_000));
+        assert!(row.percent > 100.0);
+    }
+
+    #[test]
     fn fallback_preserves_ambiguous_metadata_and_small_output_buffers() {
         for json in [
             &br#"{"quota_snapshots":{"a":{"used":0.5}}}"#[..],
+            br#"[{"chat":{"used":3}},null,null]"#,
             br#"{"quota_snapshots":{"q\u0061":{"used":0}}}"#,
             br#"{"quota_snapshots":{"a":{"used":0},"a":{"used":1}}}"#,
             br#"{"quota_snapshots":{"a":{"used":0}},"extra":1e999}"#,
             br#"{"quota_snapshots":{"a":{"used":0},"b":{"used":1}}}"#,
         ] {
-            assert!(project(json, &mut [Row::default()], &mut RootDates::default()).is_none());
+            let mut dates = RootDates::default();
+            assert!(project(json, Output::Mac(&mut [Row::default()]), &mut dates).is_none());
+            assert!(
+                project(
+                    json,
+                    Output::Windows(&mut [WindowsRow::default()]),
+                    &mut dates
+                )
+                .is_none()
+            );
         }
     }
 }

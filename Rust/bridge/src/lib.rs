@@ -47,7 +47,7 @@ mod codex_quota;
 mod companion_export;
 #[cfg(target_os = "macos")]
 mod companion_publication;
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux", test))]
 mod copilot_quota;
 #[cfg(any(target_os = "windows", target_os = "macos"))]
 mod desktop_sha256;

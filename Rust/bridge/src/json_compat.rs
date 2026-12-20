@@ -98,6 +98,15 @@ pub(super) fn supported_strings<const SIMPLE_ESCAPES: bool>(
     bytes: &[u8],
     valid_text: impl Fn(&[u8]) -> bool,
 ) -> bool {
+    supported_document::<SIMPLE_ESCAPES, 15>(bytes, valid_text)
+}
+
+// Desktop quota readers differ on how much precision can appear in
+// unconsumed metadata. Keep the same token length and exponent bounds.
+pub(super) fn supported_document<const SIMPLE_ESCAPES: bool, const MANTISSA_DIGITS: usize>(
+    bytes: &[u8],
+    valid_text: impl Fn(&[u8]) -> bool,
+) -> bool {
     let mut i = 0;
     let mut depth = 0_u16;
     while i < bytes.len() {
@@ -147,7 +156,7 @@ pub(super) fn supported_strings<const SIMPLE_ESCAPES: bool>(
                     .iter()
                     .filter(|byte| byte.is_ascii_digit())
                     .count()
-                    > 15
+                    > MANTISSA_DIGITS
                 {
                     return false;
                 }

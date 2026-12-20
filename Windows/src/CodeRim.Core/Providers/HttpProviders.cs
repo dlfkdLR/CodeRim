@@ -93,6 +93,11 @@ public sealed partial class HttpProviders : IDisposable
             finally { pool?.Return(bytes, clearArray: true); }
             deadline.Token.ThrowIfCancellationRequested();
 #if CODERIM_RUST_ACCOUNTING
+            if (id == "copilot" && ReadCopilotResponse(memory.GetBuffer().AsSpan(0, (int)memory.Length)) is { } quotas)
+            {
+                deadline.Token.ThrowIfCancellationRequested();
+                return MeteredReading(id, quotas);
+            }
             if (id == "moonshot" && RustMoonshotBalance.TryRead(memory.GetBuffer().AsSpan(0, (int)memory.Length), out var amounts))
             {
                 var reading = MoonshotReading(moonshotRegion!, amounts.Available, amounts.Cash);
@@ -122,8 +127,7 @@ public sealed partial class HttpProviders : IDisposable
             }
             var windows = Parse(id, document.RootElement);
             deadline.Token.ThrowIfCancellationRequested();
-            return new(id, windows.Count > 0 ? ReadingState.Ready : ReadingState.Unavailable, windows, DateTimeOffset.Now,
-                windows.Count > 0 ? null : "No metered usage was returned.");
+            return MeteredReading(id, windows);
         }
         catch (Exception e) when (e is HttpRequestException or IOException or InvalidDataException or JsonException or OperationCanceledException)
         {
@@ -131,6 +135,10 @@ public sealed partial class HttpProviders : IDisposable
             return new(id, ReadingState.Error, [], Message: "Unable to refresh. Check the provider connection.");
         }
     }
+    private static ProviderReading MeteredReading(string id, IReadOnlyList<LimitWindow> windows) =>
+        new(id, windows.Count > 0 ? ReadingState.Ready : ReadingState.Unavailable, windows, DateTimeOffset.Now,
+            windows.Count > 0 ? null : "No metered usage was returned.");
+
     public static ProviderReading ParseMoonshot(JsonElement root, string region)
     {
         static double? Amount(JsonElement data, string name) => Get(data, name) is { ValueKind: JsonValueKind.Number } value

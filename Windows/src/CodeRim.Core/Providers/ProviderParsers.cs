@@ -154,6 +154,39 @@ public static class ProviderParsers
     private static DateTime DayAtOffset(DateTimeOffset instant, TimeSpan offset) =>
         new DateTime(Math.Clamp(instant.UtcTicks + offset.Ticks, DateTime.MinValue.Ticks, DateTime.MaxValue.Ticks), DateTimeKind.Unspecified).Date;
 
+#if CODERIM_RUST_ACCOUNTING
+    internal static LimitWindow[]? ReadCopilotResponse(ReadOnlySpan<byte> body)
+    {
+        // Reserve one object for the root and one for the quota dictionary. An extra
+        // brace in a string or nested metadata only selects the full managed reader.
+        if (body.Count((byte)'{') > RustCopilotQuota.Capacity + 2) return null;
+        Span<RustCopilotQuota.Row> rows = stackalloc RustCopilotQuota.Row[RustCopilotQuota.Capacity];
+        var count = RustCopilotQuota.Read(body, rows, out var dates);
+        if (count < 0) return null;
+
+        static string TextAt(ReadOnlySpan<byte> bytes, nuint offset, nuint length) =>
+            System.Text.Encoding.UTF8.GetString(bytes.Slice(checked((int)offset), checked((int)length)));
+
+        static DateTimeOffset? Reset(ReadOnlySpan<byte> bytes, RustCopilotQuota.Stamp stamp) => stamp.Kind switch
+        {
+            1 => ParseDateText(TextAt(bytes, stamp.Offset, stamp.Length)),
+            2 => UnixDate(stamp.Number, milliseconds: false),
+            _ => null
+        };
+
+        var result = new LimitWindow[count];
+        for (var i = 0; i < count; i++)
+        {
+            ref readonly var row = ref rows[i];
+            var id = TextAt(body, row.IdOffset, row.IdLength);
+            var reset = Reset(body, row.Reset) ?? Reset(body, dates.Utc) ?? Reset(body, dates.Day);
+            result[i] = new(id, id.Replace('_', ' '), row.Percent >= 0 ? row.Percent : null, reset,
+                UsedCount: row.Used >= 0 ? row.Used : null, RemainingCount: row.Remaining >= 0 ? row.Remaining : null,
+                Unit: "requests");
+        }
+        return result;
+    }
+#endif
     public static IReadOnlyList<LimitWindow> Copilot(JsonElement root)
     {
         var quotas = Get(root, "quota_snapshots");
@@ -209,9 +242,12 @@ public static class ProviderParsers
     public static long? Count(JsonElement root, string name) => Number(root, name) is { } number && number >= 0 && number <= 1e15 && Math.Truncate(number) == number ? (long)number : null;
     public static DateTimeOffset? Date(JsonElement value, bool milliseconds = false)
     {
-        if (value.ValueKind == JsonValueKind.String && DateTimeOffset.TryParse(value.GetString(), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var date)) return date;
+        if (value.ValueKind == JsonValueKind.String) return ParseDateText(value.GetString());
         return value.ValueKind == JsonValueKind.Number && value.TryGetDouble(out var number) ? UnixDate(number, milliseconds) : null;
     }
+
+    private static DateTimeOffset? ParseDateText(string? text) =>
+        DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var date) ? date : null;
 
     private static DateTimeOffset? UnixDate(double number, bool milliseconds)
     {

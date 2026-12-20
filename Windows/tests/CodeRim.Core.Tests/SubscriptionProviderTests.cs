@@ -153,6 +153,48 @@ public sealed class SubscriptionProviderTests
         Assert.Equal(ReadingState.NeedsAuth, (await provider.FetchAsync("kilo", "fixture", _ => null, TestContext.Current.CancellationToken)).State);
     }
 
+    [Fact]
+    public async Task CopilotPreservesCounterPairsOrderAndResetPrecedence()
+    {
+        const string body = """
+            {"quota_reset_date_utc":"2027-02-01T00:00:00Z","quota_snapshots":{
+              "z":{"remaining":2,"reset_at":10},"chat":{"entitlement":5},
+              "premium_interactions":{"used":7,"remaining":1,"entitlement":4,"reset_date":1790812800},
+              "a":{"used":3,"unlimited":true},"no_access":{"entitlement":0,"used":1},
+              "second_limit":{"entitlement":10,"remaining":11}}}
+            """;
+        using var provider = new HttpProviders(new Handler(_ => new(HttpStatusCode.OK) { Content = new StringContent(body) }));
+        var reading = await provider.FetchAsync("copilot", "fixture", TestContext.Current.CancellationToken);
+        Assert.Equal(ReadingState.Ready, reading.State);
+        var rootReset = new DateTimeOffset(2027, 2, 1, 0, 0, 0, TimeSpan.Zero);
+        Assert.Equal(new LimitWindow[]
+        {
+            new("premium_interactions", "premium interactions", 175, DateTimeOffset.FromUnixTimeSeconds(1790812800),
+                UsedCount: 7, RemainingCount: 1, Unit: "requests"),
+            new("z", "z", ResetsAt: rootReset, RemainingCount: 2, Unit: "requests"),
+            new("second_limit", "second limit", 0, rootReset, RemainingCount: 11, Unit: "requests")
+        }, reading.Windows);
+    }
+
+    [Theory]
+    [InlineData("""{"quota_snapshots":{"a":{"used":1},"b":{"used":1.5,"entitlement":2}}}""")]
+    [InlineData("""{"quota_snapshots":{"a":{"used":1},"b":{"used":6,"used":3,"entitlement":4}}}""")]
+    public async Task CopilotReusesOneResponseWhenTheLastQuotaRequiresManagedDecoding(string body)
+    {
+        var requests = 0;
+        using var provider = new HttpProviders(new Handler(_ =>
+        {
+            requests++;
+            return new(HttpStatusCode.OK) { Content = new StringContent(body) };
+        }));
+        var reading = await provider.FetchAsync("copilot", "fixture", TestContext.Current.CancellationToken);
+        Assert.Equal(1, requests);
+        Assert.Equal(ReadingState.Ready, reading.State);
+        Assert.Equal(2, reading.Windows.Count);
+        Assert.Equal(1L, reading.Windows[0].UsedCount);
+        Assert.Equal(75.0, reading.Windows[1].UsedPercent);
+    }
+
     [Theory]
     [InlineData("""{"character_count":9,"character_limit":4,"open_invoices":[{"amount_due_cents":200}]}""", 9L, 0L, 225.0)]
     [InlineData("""{"character_count":2.0,"character_limit":4}""", 2L, 2L, 50.0)]
