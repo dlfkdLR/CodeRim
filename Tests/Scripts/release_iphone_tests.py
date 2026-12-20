@@ -24,6 +24,9 @@ class ManualActions(unittest.TestCase):
         self.ref, self.cand = [
             dict(source="physical-iphone", dedicatedFixture=True, bundleID="dev.coderim.mobile",
                  executableSHA256=hashlib.sha256(build).hexdigest(), protocolSHA256=hashlib.sha256(b"same").hexdigest(),
+                 extensionSHA256=hashlib.sha256(build + b"-extension").hexdigest(),
+                 sourceCommit=iphone.REFERENCE_COMMIT if build == b"published" else hashlib.sha256(build).hexdigest()[:40],
+                 installOrder=1 if build == b"published" else 2, supportsDynamicIsland=True,
                  observed=dict.fromkeys(iphone.STATES, True))
             for build in (b"published", b"candidate")
         ]
@@ -40,6 +43,64 @@ class ManualActions(unittest.TestCase):
             self.assertEqual(result, json.loads((self.out / "iphone-comparison.json").read_text()))
         self.assertNotIn("PASS", [row["status"] for row in result["checks"]])
         return result["checks"]
+
+    def test_legacy_record_keeps_failures_and_requires_lock_screen_and_builds(self):
+        for record in (self.ref, self.cand):
+            record["observed"] = dict.fromkeys(iphone.LEGACY_STATES, True)
+            for key in ("extensionSHA256", "sourceCommit", "installOrder", "supportsDynamicIsland"):
+                del record[key]
+        self.ref["observed"]["search"] = False
+        checks = self.collect()
+        self.assertEqual([row["status"] for row in checks], ["FAIL", "BLOCKED", "BLOCKED", "UNVERIFIED", "UNVERIFIED"])
+        self.assertIn("reference/search", checks[0]["detail"])
+        for side in ("reference", "candidate"):
+            for action in ("lock-screen", "lock-screen-navigation", "lock-screen-accessibility"):
+                self.assertIn(side + "/" + action, checks[1]["detail"])
+        self.assertEqual(checks[2]["name"], "Live Activity builds")
+
+    def test_lock_screen_actions_on_phones_without_an_island_are_still_reported(self):
+        for record in (self.ref, self.cand):
+            record["supportsDynamicIsland"] = False
+            record["observed"].update({"island-compact": None, "island-expanded": None})
+        self.cand["observed"].update({"lock-screen-navigation": False, "lock-screen-accessibility": None})
+        checks = self.collect()
+        self.assertIn("candidate/lock-screen-navigation", checks[0]["detail"])
+        self.assertEqual(checks[0]["status"], "FAIL")
+        self.assertIn("candidate/lock-screen-accessibility", checks[1]["detail"])
+        self.assertIn("reference/island-compact", checks[1]["detail"])
+        self.assertEqual((checks[2]["name"], checks[2]["status"]), ("Dynamic Island", "BLOCKED"))
+        # Even a contradictory claim of successful Island observations cannot pass.
+        for record in (self.ref, self.cand):
+            record["observed"] = dict.fromkeys(iphone.STATES, True)
+        self.assertEqual(self.collect()[0]["status"], "BLOCKED")
+
+    def test_install_order_is_independent_of_role_and_declarations_are_unverified(self):
+        self.ref["installOrder"], self.cand["installOrder"] = 2, 1
+        # Two signed applications may contain the same unmodified extension.
+        self.cand["extensionSHA256"] = self.ref["extensionSHA256"]
+        self.assertEqual([row["status"] for row in self.collect()], ["UNVERIFIED"] * 3)
+        result = json.loads((self.out / "iphone-comparison.json").read_text())
+        self.assertEqual(result["declaredLiveActivityBuilds"]["candidate"]["installOrder"], 1)
+        self.assertEqual(result["declaredLiveActivityBuilds"]["reference"]["sourceCommit"],
+                         "14c332b30fd35cd266b40a4f9384b4b065b63707")
+
+    def test_incomplete_identity_does_not_hide_failures_or_publish_raw_fields(self):
+        self.ref["observed"]["lock-screen"] = False
+        for invalid in (dict(extensionSHA256="private string"), dict(extensionSHA256=None),
+                        dict(extensionSHA256=self.ref["executableSHA256"]), dict(extensionSHA256="0" * 64),
+                        dict(sourceCommit=self.ref["sourceCommit"]), dict(sourceCommit="bad"),
+                        dict(installOrder=True), dict(installOrder=1), dict(installOrder=3),
+                        dict(supportsDynamicIsland=False), dict(supportsDynamicIsland=1)):
+            with self.subTest(invalid=invalid), patch.dict(self.cand, invalid):
+                checks = self.collect()
+                self.assertEqual([row["status"] for row in checks], ["FAIL", "BLOCKED", "UNVERIFIED", "UNVERIFIED"])
+                self.assertIn("reference/lock-screen", checks[0]["detail"])
+                self.assertEqual(checks[1]["name"], "Live Activity builds")
+                text = (self.out / "iphone-comparison.json").read_text()
+                self.assertNotIn("private string", text)
+                self.assertNotIn("declaredLiveActivityBuilds", text)
+        self.ref["sourceCommit"], self.cand["sourceCommit"] = self.cand["sourceCommit"], self.ref["sourceCommit"]
+        self.assertEqual(self.collect()[1]["name"], "Live Activity builds")
 
     def test_explicit_failure_survives_unavailable_followup_on_either_build(self):
         self.cand["observed"].update({"disconnect-confirmation": False, "disconnect-cancelled": None})
@@ -108,7 +169,7 @@ class ManualActions(unittest.TestCase):
         for folder, record in ((self.args.reference, self.ref), (self.args.candidate, self.cand)):
             (folder / "screens").mkdir(parents=True)
             (folder / "capture.json").write_text(json.dumps(record))
-            for name in iphone.STATES:
+            for name in iphone.SCREENS:
                 (folder / "screens" / (name + ".png")).touch()
 
         def decode(argv, **kwargs):
@@ -126,7 +187,8 @@ class ManualActions(unittest.TestCase):
                 patch.object(iphone.subprocess, "run"), patch.object(iphone.subprocess, "check_output", side_effect=decode):
             result = iphone.run(self.args, ROOT, self.out)
         rows = {row["screen"]: row for row in result["screens"]}
-        self.assertEqual(len(rows), 9)
+        self.assertEqual(len(rows), 10)
+        self.assertEqual(set(rows), {name + ".png" for name in iphone.SCREENS})
         self.assertEqual({name for name, row in rows.items() if row.get("blocked")}, {"dashboard.png", "settings.png"})
         self.assertEqual(rows["providers.png"]["changedPixels"], 1)
         self.assertEqual(rows["providers.png"]["bounds"], [1, 0, 1, 0])

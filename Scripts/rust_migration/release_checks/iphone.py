@@ -12,8 +12,11 @@ import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
 
-STATES = ("dashboard", "settings", "providers", "search", "device-menu",
-          "disconnect-confirmation", "disconnect-cancelled", "island-compact", "island-expanded")
+LEGACY_STATES = ("dashboard", "settings", "providers", "search", "device-menu",
+                 "disconnect-confirmation", "disconnect-cancelled", "island-compact", "island-expanded")
+SCREENS = LEGACY_STATES + ("lock-screen",)
+STATES = SCREENS + ("lock-screen-navigation", "lock-screen-accessibility")
+REFERENCE_COMMIT = "14c332b30fd35cd266b40a4f9384b4b065b63707"  # v2.1.41
 DIGEST = re.compile("[0-9a-f]{64}")
 UDID = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{8}-[0-9a-f]{16})", re.I)
 
@@ -22,6 +25,7 @@ def plan(args, root):
     return [
         "Offline only. See IPHONE.ko.md for physical iPhone collection on a dedicated test fixture.",
         "Use two different build captures with capture.json, screens/*.png and runs/NN.trace.",
+        "Record both app and Live Activity binaries, source commits, install order and Lock Screen observations.",
         "Read only xctrace export --toc from each local trace. Compare the iPhone, OS and app target.",
         "Compare every original PNG pixel and report all manual launch, CPU and footprint samples.",
         "No installation, launch, termination or device discovery. Independent review remains required.",
@@ -51,9 +55,31 @@ def capture(folder):
             continue  # Report explicit manual failures only. Do not compare unidentified builds.
         require(DIGEST.fullmatch(meta[key]) and len(set(meta[key])) > 1)
     steps = meta["observed"]
-    require(isinstance(steps, dict) and set(steps) == set(STATES)
+    # Keep explicit failures and original PNGs from older captures even when the
+    # Lock Screen was never measured. An arbitrary partial schema is invalid.
+    require(isinstance(steps, dict) and set(steps) in (set(STATES), set(LEGACY_STATES))
             and all(type(x) is bool or x is None for x in steps.values()))
     return meta, hashlib.sha256(raw).hexdigest()
+
+
+def live_builds(old, new):
+    """Sanitize declared build identities. These do not attest to an installation."""
+    builds = {}
+    for side, record in (("reference", old), ("candidate", new)):
+        extension = record.get("extensionSHA256")
+        commit = record.get("sourceCommit")
+        order = record.get("installOrder")
+        island = record.get("supportsDynamicIsland")
+        require(isinstance(extension, str) and DIGEST.fullmatch(extension) and len(set(extension)) > 1
+                and extension not in (old["executableSHA256"], new["executableSHA256"]))
+        require(isinstance(commit, str) and re.fullmatch("[0-9a-f]{40}", commit) and len(set(commit)) > 1
+                and (commit == REFERENCE_COMMIT) == (side == "reference"))
+        require(type(order) is int and order in (1, 2) and type(island) is bool)
+        builds[side] = dict(extensionSHA256=extension, sourceCommit=commit, installOrder=order,
+                            supportsDynamicIsland=island)
+    require(old["installOrder"] != new["installOrder"]
+            and old["supportsDynamicIsland"] == new["supportsDynamicIsland"])
+    return builds
 
 
 def trace_digest(path):
@@ -153,7 +179,7 @@ def png(path):
 
 def images(folders, root, out):
     sources = [folder / "screens" for folder in folders]
-    required = {state + ".png" for state in STATES}
+    required = {state + ".png" for state in SCREENS}
     names = []
     for base in sources:
         require(not base.is_symlink() and base.is_dir())
@@ -211,7 +237,7 @@ def run(args, root, out):
         except bad:
             continue
     # A failed confirmation can leave the following cancellation unobservable.
-    actions = [(f"{side}/{state}", record["observed"][state])
+    actions = [(f"{side}/{state}", record["observed"].get(state))
                for side, (record, _) in captures.items() for state in STATES]
     failed = [name for name, value in actions if value is False]
     missing = [name for name, value in actions if value is None]
@@ -241,9 +267,20 @@ def run(args, root, out):
         check("iPhone inputs", "BLOCKED", "Missing build identity. Manual failures are unconfirmed reports only.")
         return result
     result["declaredExecutableSHA256"] = dict(reference=old["executableSHA256"], candidate=new["executableSHA256"])
+    try:
+        result["declaredLiveActivityBuilds"] = live_builds(old, new)
+    except ValueError:
+        # Keep collecting failures independently. Incomplete provenance cannot
+        # turn a failed interaction or a changed screen into a missing sample.
+        check("Live Activity builds", "BLOCKED",
+              "Check both extension hashes, source commits, installation order and device capabilities.")
+    else:
+        if not old["supportsDynamicIsland"]:
+            check("Dynamic Island", "BLOCKED",
+                  "Preserve Lock Screen evidence. Record Island states separately on a supported iPhone.")
     if not failed and not missing:
         check("Manual actions", "UNVERIFIED",
-              "Review all nine recorded transitions and verify the two build identities independently.")
+              "Review transitions, accessibility, source and both installed binaries for each build.")
     try:
         result["performance"] = traces(folders, (old, new), args.device)
     except bad:

@@ -53,7 +53,7 @@ py -3.11 -IB Scripts/rust_migration/release_checks/run.py --platform windows-arm
 
 ## 실제 iPhone
 
-[실기기 측정 지침과 입력 양식](IPHONE.ko.md)을 따른다. 같은 테스트 기기에서 두 빌드를 별도로 기록한다. Mac에서 원본 Instruments 추적, 실행 시점과 첫 표시 프레임, 동일 조건을 기록한 양식 및 전체 PNG 9쌍 이상을 비교한다.
+[실기기 측정 지침과 입력 양식](IPHONE.ko.md)을 따른다. 같은 테스트 기기에서 두 빌드를 별도로 기록한다. Mac에서 원본 Instruments 추적, 실행 시점과 첫 표시 프레임, 앱과 Live Activity 확장 각각의 실행 파일 지문, 설치 순서 및 잠금 화면을 포함한 전체 PNG 10쌍 이상을 비교한다. Dynamic Island가 없는 기기의 잠금 화면 결과는 유지하며, 축소·확장 검증은 지원 기기에서 별도로 진행한다.
 
 ```sh
 python3 -IB Scripts/rust_migration/release_checks/run.py --platform iphone \

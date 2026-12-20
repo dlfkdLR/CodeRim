@@ -4,7 +4,7 @@
 
 ## 준비
 
-- 두 빌드의 앱 ID가 모두 `dev.coderim.mobile`이므로 같은 기기에 나란히 설치할 수 없다. 시험 담당자가 같은 날 같은 테스트 기기와 iOS에 각각의 서명본을 순서대로 준비할 수 있어야 한다. 한 빌드의 원본을 모두 보관한 뒤 승인된 시험 절차로 다음 빌드를 준비한다. 기존에 같은 조건에서 수집한 원본도 사용할 수 있다. 두 번째 빌드를 준비할 수 없거나 이전 실행이 합성 데이터와 초기 상태를 바꿨으면 비교를 보류한다. 계정, 키체인, 페어링, 알림 설정을 변경하거나 다른 프로세스를 강제 종료하지 않는다.
+- 두 빌드의 앱 ID가 모두 `dev.coderim.mobile`이므로 같은 기기에 나란히 설치할 수 없다. 시험 담당자가 같은 날 같은 테스트 기기와 iOS에 각각의 서명본을 순서대로 준비할 수 있어야 한다. 한 빌드의 원본을 모두 보관한 뒤 승인된 시험 절차로 다음 빌드를 준비한다. 기존에 같은 조건에서 수집한 원본도 사용할 수 있다. 기준은 데스크톱 v2.1.41 태그의 iOS 소스다. 내부 TestFlight 테스트 빌드를 사용할 때도 해당 소스로 만든 빌드인지 확인한다. 앱과 확장이 모두 같은 버전·빌드 번호를 쓸 수 있어 번호만으로는 구분할 수 없다. 두 번째 빌드를 준비할 수 없거나 이전 실행이 합성 데이터와 초기 상태를 바꿨으면 비교를 보류한다. 계정, 키체인, 페어링, 알림 설정을 변경하거나 다른 프로세스를 강제 종료하지 않는다.
 - 합성 기기 두 대와 테스트 전용 공급자, Live Activity가 준비된 환경만 사용한다. 개인 기기, 실계정, 실제 페어링 링크·QR, 사용자 이름, 메시지 및 알림이 보이는 화면은 수집하지 않는다. 개인정보가 섞이면 원본을 가리거나 잘라 쓰지 말고 검증을 보류한다. 테스트 중 연결 해제는 확인창에서 취소한다.
 - Xcode의 Instruments와 `xctrace`, Python 3.11 이상, `cc`, `pkg-config`, `libpng`가 있는 Mac에서 실행한다. 도구는 저장소의 `ui_comparison/decode_rgba.c`와 `pixels.py`를 쓴다. 신뢰하는 저장소와 직접 측정한 추적 파일만 사용한다.
 - 두 입력은 서로 다른 비공개 디렉터리다. 아래 예시는 저장소 루트에서 실행하며 `WORK`는 로컬 전용 경로다. 기기 식별자는 입력이나 보고서에 적지 않는다.
@@ -49,14 +49,18 @@ test ! -e "$TRACE" && /usr/bin/xctrace record \
 | `disconnect-cancelled.png` | 취소 후 두 기기가 모두 유지되고 조작 가능함 |
 | `island-compact.png` | 테스트용 Live Activity의 축소 상태 확인 |
 | `island-expanded.png` | 길게 눌러 확장한 뒤 공급자와 수치 확인 |
+| `lock-screen.png` | 잠금 화면에서 같은 Live Activity의 기기, 공급자와 수치를 조작 전에 확인 |
+
+6. 잠금 화면에서 공급자 전환과 기기 선택을 순서대로 수행하고 화면 갱신 및 복귀를 `lock-screen-navigation`에 기록한다. 두 빌드의 전환을 같은 조건으로 촬영하고 애니메이션과 중간 상태도 검토한다. VoiceOver로 초점 순서, 공급자 이름·값과 기기 선택 버튼을 확인해 `lock-screen-accessibility`에 기록한다. 동영상과 접근성 관찰 원본은 측정 폴더에 비공개로 보관한다. 알림이나 실사용 정보가 섞일 수 있으면 해당 시험을 보류한다.
+7. Dynamic Island가 없는 기기에서는 `supportsDynamicIsland`를 `false`로 적고 두 Island 동작은 `null`로 남긴다. 해당 이미지를 대체하지 않는다. 이 비교에서도 잠금 화면과 나머지 항목은 검사된다. Island 항목은 `BLOCKED`로 남기고 지원 기기에서 두 빌드의 비교 세트를 별도로 만든다. 기기별 결과를 합쳐 한 번의 성공으로 보고하지 않는다.
 
 ## 입력 형식
 
-각 디렉터리의 `capture.json`은 다음 형식이다. 아래 예시는 의도적으로 실행할 수 없는 빈 양식이다. 실제 테스트 기기에서 수집한 경우에만 `source`를 `physical-iphone`, `dedicatedFixture`를 `true`로 기록한다. 동작 확인에는 성공 시 `true`, 실패 시 `false`를 적는다. 빠진 항목에는 값을 추정해 채우지 않는다. 각 추적 번호에 대응하는 `samples` 항목을 순서대로 하나씩 추가한다. 공개판과 후보의 실행 파일 SHA-256은 각각 준비한 서명본에서 구한다. 수집 전에 공개판 v2.1.41과 후보 커밋, 설치 순서, 실제 설치한 빌드 번호와 해시를 별도로 대조한다. 도구는 입력한 해시만으로 실제 기기에 설치된 버전이나 공개판·후보 순서를 증명할 수 없다.
+각 디렉터리의 `capture.json`은 다음 형식이다. 아래 예시는 의도적으로 실행할 수 없는 빈 양식이다. 실제 테스트 기기에서 수집한 경우에만 `source`를 `physical-iphone`, `dedicatedFixture`를 `true`로 기록한다. 동작 확인에는 성공 시 `true`, 실패 시 `false`를 적는다. 빠진 항목에는 값을 추정해 채우지 않는다. 각 추적 번호에 대응하는 `samples` 항목을 순서대로 하나씩 추가한다. 두 빌드 모두 실제 설치에 사용한 동일 서명본 안에서 앱과 확장 실행 파일의 SHA-256을 각각 구한다. `APP`은 해당 `CodeRimMobile.app` 경로다. `sourceCommit`에는 서명본 빌드 기록에서 확인한 소스의 전체 커밋 ID를 적는다. 기준은 `14c332b30fd35cd266b40a4f9384b4b065b63707`이고 후보는 검증할 커밋이다. 실제 먼저 설치한 쪽은 `installOrder`에 `1`, 나중은 `2`로 기록한다. 설치 순서와 기준·후보 역할은 별개다. 기기가 Dynamic Island를 지원하면 `supportsDynamicIsland`를 `true`로 적는다. 수집 전에 공개판 v2.1.41과 후보 커밋, 설치 순서, 실제 설치한 빌드 번호와 해시를 별도로 대조한다. 도구는 입력한 해시만으로 실제 기기에 설치된 버전이나 공개판·후보 순서를 증명할 수 없다.
 
 ```sh
-shasum -a 256 "$WORK/protocol.txt"
-shasum -a 256 "${APP:?}/CodeRimMobile"
+shasum -a 256 "$WORK/protocol.txt" "${APP:?}/CodeRimMobile" \
+  "$APP/PlugIns/CodeRimLiveActivity.appex/CodeRimLiveActivity"
 ```
 
 ```json
@@ -65,17 +69,24 @@ shasum -a 256 "${APP:?}/CodeRimMobile"
   "dedicatedFixture": null,
   "bundleID": "dev.coderim.mobile",
   "executableSHA256": null,
+  "extensionSHA256": null,
+  "sourceCommit": null,
+  "installOrder": null,
+  "supportsDynamicIsland": null,
   "protocolSHA256": null,
   "observed": {
     "dashboard": null, "settings": null, "providers": null,
     "search": null, "device-menu": null, "disconnect-confirmation": null,
-    "disconnect-cancelled": null, "island-compact": null, "island-expanded": null
+    "disconnect-cancelled": null, "island-compact": null, "island-expanded": null,
+    "lock-screen": null, "lock-screen-navigation": null, "lock-screen-accessibility": null
   },
   "samples": [
     {"tapFrame": null, "readyFrame": null, "fps": null, "cpuSeconds": null, "peakFootprintMiB": null}
   ]
 }
 ```
+
+이전 9개 동작 양식은 기존 실패와 이미지 차이를 유지한다. 새 관찰값과 빌드 지문이 없는 항목은 `BLOCKED`로 남는다. 두 빌드의 확장이 같을 수 있다. `declaredLiveActivityBuilds`는 선언값이므로 설치한 앱과 그 안의 확장, 서명·소스 연결을 원본과 대조해야 한다.
 
 측정할 수 없었던 항목은 양식의 키와 반복 순서를 유지하고 `null`로 남긴다. 예를 들어 앱이 이미 열려 있으면 세 영상 항목을 비워 두고 해당 회차의 30초 추적과 CPU·메모리 값을 기록한다. 한쪽 한 회차라도 빠진 지표에는 중앙값을 내지 않는다. 정해진 양쪽 추적 파일 개수와 대상 일치 조건은 유지한다.
 
