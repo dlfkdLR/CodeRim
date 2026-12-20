@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json;
 using CodeRim.Core.Domain;
 using CodeRim.Core.Providers;
+using CodeRim.Core.Services;
 
 namespace CodeRim.Core.Tests;
 
@@ -230,6 +231,55 @@ public sealed class SubscriptionProviderTests
         var reading = await provider.FetchAsync("copilot", "fixture", TestContext.Current.CancellationToken);
         Assert.Equal(state, reading.State);
         Assert.Equal(state == ReadingState.Ready ? count : 0, reading.Windows.Count);
+    }
+
+    [Theory]
+    [InlineData('a', 1080000, ReadingState.Ready)]
+    [InlineData('가', 360000, ReadingState.Error)]
+    [InlineData('<', 1080000, ReadingState.Error)]
+    public async Task CopilotChecksEscapedQuotaSizeWithoutAnIdentifierLengthCutoff(char value, int count, ReadingState state)
+    {
+        var body = "{\"quota_snapshots\":{\"" + new string(value, count) + "\":{\"used\":1}}}";
+        using var provider = new HttpProviders(new Handler(_ => new(HttpStatusCode.OK) { Content = new StringContent(body) }));
+        var reading = await provider.FetchAsync("copilot", "fixture", TestContext.Current.CancellationToken);
+        Assert.Equal(state, reading.State);
+        if (state == ReadingState.Ready) Assert.Equal(count, Assert.Single(reading.Windows).Id.Length);
+        else Assert.Empty(reading.Windows);
+    }
+
+    [Theory]
+    [InlineData(ReadingState.Ready)]
+    [InlineData(ReadingState.Stale)]
+    public void OversizedCopilotCacheCannotBlockAnotherProvidersRefresh(ReadingState state)
+    {
+        var now = DateTimeOffset.UtcNow;
+        var id = new string('a', 1080000);
+        var reading = new ProviderReading("copilot", state, [new(id, id, UsedCount: 1)], now);
+        var copilot = new CompanionProvider("copilot", "GitHub Copilot", true, null, reading, "scope");
+        var other = new CompanionProvider("elevenlabs", "ElevenLabs", true, null,
+            new("elevenlabs", ReadingState.Ready, [new("characters", "Characters", UsedCount: 17)], now));
+        var snapshot = new CompanionSnapshot(1, now, [copilot, other]);
+        var directory = Directory.CreateTempSubdirectory("coderim-quota-");
+        try
+        {
+            var path = Path.Combine(directory.FullName, "snapshot.json");
+            Assert.Same(snapshot, CompanionFile.WriteDashboard(snapshot, path));
+            var original = File.ReadAllBytes(path);
+            var cached = copilot with { CachedLimits = reading with { Account = new(null, "GitHub") } };
+            var oversized = snapshot with { Providers = [cached, other] };
+            Assert.Throws<InvalidDataException>(() => CompanionFile.Write(oversized, path));
+            Assert.Equal(original, File.ReadAllBytes(path));
+            var published = CompanionFile.WriteDashboard(oversized, path);
+            foreach (var result in new[] { published, CompanionFile.Read(path) })
+            {
+                Assert.Equal(ReadingState.Error, result.Providers[0].Limits.State);
+                Assert.Empty(result.Providers[0].Limits.Windows);
+                Assert.Null(result.Providers[0].CachedLimits);
+                Assert.Equal("scope", result.Providers[0].AccountScope);
+                Assert.Equal(17, result.Providers[1].Limits.Headline!.UsedCount);
+            }
+        }
+        finally { directory.Delete(true); }
     }
 
     [Theory]

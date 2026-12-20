@@ -140,7 +140,11 @@ public sealed partial class HttpProviders : IDisposable
         var reading = new ProviderReading(id, windows.Count > 0 ? ReadingState.Ready : ReadingState.Unavailable, windows,
             DateTimeOffset.Now, windows.Count > 0 ? null : "No metered usage was returned.");
         // A malformed quota must not prevent other providers from saving a snapshot.
-        if (id == "copilot") reading.Validate(id);
+        if (id == "copilot")
+        {
+            reading.Validate(id);
+            Services.CompanionFile.CheckCopilotSize(reading);
+        }
         return reading;
     }
 

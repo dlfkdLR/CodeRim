@@ -337,9 +337,16 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
                 if (planUpdate.Plan is { } plan) accountPlans[id] = plan;
                 else accountPlans.Remove(id);
             }
-            if (settings.Current.DebugLogging) AppDiagnostics.Record(id, Readings[id].State.ToString(), Readings[id].Windows.Count);
-            ReadingUpdated?.Invoke(Readings[id]);
-            Persist();
+            // A large Copilot response may only overflow after adding the restart
+            // cache and the other providers. Resolve that case before alerting.
+            var publishFirst = CompanionFile.HasLargeCopilotQuota(Readings[id]);
+            try { if (publishFirst) Persist(); }
+            finally
+            {
+                if (settings.Current.DebugLogging) AppDiagnostics.Record(id, Readings[id].State.ToString(), Readings[id].Windows.Count);
+                ReadingUpdated?.Invoke(Readings[id]);
+            }
+            if (!publishFirst) Persist();
         }
         catch (OperationCanceledException) { }
         catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException)
@@ -372,7 +379,12 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
             var snapshot = CreateCompanionSnapshot(DateTimeOffset.Now);
             // Keep remote readings and account invalidations made while SQLite was busy.
             if (pendingClearSnapshot is not null) pendingClearSnapshot = snapshot;
-            CompanionFile.Write(snapshot);
+            var published = CompanionFile.WriteDashboard(snapshot);
+            if (!ReferenceEquals(published, snapshot))
+            {
+                Readings["copilot"] = published.Providers.Single(p => p.Id == "copilot").Limits;
+                if (pendingClearSnapshot is not null) pendingClearSnapshot = published;
+            }
         }
     }
     internal CompanionSnapshot CreateCompanionSnapshot(DateTimeOffset now) => new(1, now,

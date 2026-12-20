@@ -166,7 +166,65 @@ public static class CompanionFile
         return result with { Providers = result.Providers.Select(p => p with
             { Limits = p.Limits.Evaluated(now), LocalUsage = p.LocalUsage?.Evaluated(now) }).ToArray() };
     }
-    public static void Write(CompanionSnapshot snapshot, string? path = null)
+    // Only large identifiers can dominate a snapshot. This threshold selects a size
+    // check, never a rejection. A name can occur in the ID, label, headline and cache.
+    public static bool HasLargeCopilotQuota(ProviderReading reading)
+    {
+        if (reading.Id != "copilot" || reading.State is not (ReadingState.Ready or ReadingState.Stale)) return false;
+        var remaining = MaximumBytes / 128;
+        for (var i = 0; i < reading.Windows.Count; i++)
+            if ((remaining -= reading.Windows[i].Id.Length) < 0) return true;
+        return false;
+    }
+
+    internal static void CheckCopilotSize(ProviderReading reading)
+    {
+        if (!HasLargeCopilotQuota(reading)) return;
+        // The connector derives the label by replacing underscores with spaces.
+        // Both are single bytes in the disk encoder. Count the first window twice
+        // for Headline. Reject obvious overflows before allocating the full payload.
+        long textBytes = 0;
+        for (var i = 0; i < reading.Windows.Count; i++)
+        {
+            var id = reading.Windows[i].Id;
+            textBytes += (i == 0 ? 4L : 2L) * JsonEncodedText.Encode(id, SnapshotWriteOptions.Encoder).EncodedUtf8Bytes.Length;
+            if (textBytes > MaximumBytes) throw new InvalidDataException("Snapshot is too large.");
+        }
+        var provider = new CompanionProvider(reading.Id, ProviderCatalog.Find(reading.Id)!.Name, true, null, reading);
+        var minimum = new CompanionSnapshot(1, reading.UpdatedAt!.Value, [provider]);
+        if (Encode(minimum).Length > MaximumBytes) throw new InvalidDataException("Snapshot is too large.");
+    }
+
+    public static void Write(CompanionSnapshot snapshot, string? path = null) => WritePayload(Encode(snapshot), path);
+
+    // Only a live dashboard can turn a failed refresh into a provider error.
+    // Backup, import and explicit writes still reject the entire oversized document.
+    public static CompanionSnapshot WriteDashboard(CompanionSnapshot snapshot, string? path = null)
+    {
+        var payload = Encode(snapshot);
+        if (payload.Length > MaximumBytes &&
+            snapshot.Providers.Any(p => HasLargeCopilotQuota(p.Limits)))
+        {
+            var error = new ProviderReading("copilot", ReadingState.Error, [],
+                Message: "Unable to refresh. Check the provider connection.");
+            var isolated = snapshot with
+            {
+                Providers = snapshot.Providers.Select(p => p.Id == "copilot"
+                    ? p with { Limits = error, CachedLimits = null } : p).ToArray()
+            };
+            var smaller = Encode(isolated);
+            // Do not discard a small, valid reading to make space for unrelated data.
+            if (smaller.Length < payload.Length - smaller.Length)
+            {
+                snapshot = isolated;
+                payload = smaller;
+            }
+        }
+        WritePayload(payload, path);
+        return snapshot;
+    }
+
+    private static byte[] Encode(CompanionSnapshot snapshot)
     {
         Validate(snapshot);
         var payload = JsonSerializer.SerializeToUtf8Bytes(snapshot, SnapshotWriteOptions);
@@ -183,6 +241,11 @@ public static class CompanionFile
             if (JsonSerializer.SerializeToUtf8Bytes(previous, SnapshotWriteOptions).Length <= MaximumBytes)
                 payload = JsonSerializer.SerializeToUtf8Bytes(snapshot, RoundTripDoubleConverter.CompactDisk);
         }
+        return payload;
+    }
+
+    private static void WritePayload(byte[] payload, string? path)
+    {
         if (payload.Length > MaximumBytes) throw new InvalidDataException("Snapshot is too large.");
         path ??= SnapshotPath;
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
