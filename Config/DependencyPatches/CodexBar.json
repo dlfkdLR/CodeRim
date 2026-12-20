@@ -1,7 +1,7 @@
 {
   "identity": "codexbar",
   "revision": "51ed16bdd3abe35ec53af99818e1b5f0d2a631d3",
-  "patch_sha256": "91907f33d5bc8a658d262d8e2e9d6ac4cd96fdc4536ab83e821a98fa94955eba",
+  "patch_sha256": "d2a361ed7ce0b5abb41d984cee94517005b03cbf25a43b11f57460c4841ad2ac",
   "files": {
     "Sources/CodexBarCore/Providers/Cursor/CursorLocalCSVReader.swift": {
       "before": "761946f280f63d18ae8b61529e98f69c6c0649d74aae2fd9f20b8c6787a5737f",
@@ -34,6 +34,10 @@
     "Sources/CodexBarCore/Providers/Bedrock/BedrockUsageStats.swift": {
       "before": "41401e7fd0f38f682e7f459f4e151ca71d83cb605e052fd8b1f68cb762da99c9",
       "after": "a25cdc07bdf5546fd40e6f85ea9a121fc4c28ddc1b44e06bd85c3f330c02bdba"
+    },
+    "Sources/CodexBarCore/Providers/Chutes/ChutesUsageStats.swift": {
+      "before": "aa2d67533fa898d03a5c1e7d2dd563c65d0920da0f042292f4ace141075de9e4",
+      "after": "47bb48c770f6551be6ac653bf26e45a7c58aee4292b5a0bf801e29756ff6540e"
     }
   },
   "binary_cache": {
