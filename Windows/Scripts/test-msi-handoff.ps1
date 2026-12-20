@@ -18,7 +18,8 @@ if(Test-Path (Join-Path $app 'CodeRim.exe')){throw 'Existing app cannot be used 
 New-Item -ItemType Directory -Force $publish,$worker | Out-Null
 $env:CODERIM_DATA_DIR=Join-Path $qa 'Data 한글'
 New-Item -ItemType Directory $env:CODERIM_DATA_DIR | Out-Null
-[IO.File]::WriteAllText((Join-Path $env:CODERIM_DATA_DIR 'settings.json'),'{"CheckForUpdates":false,"EnabledProviders":[]}')
+$settingsPath = Join-Path $env:CODERIM_DATA_DIR 'settings.json'
+[IO.File]::WriteAllText($settingsPath,'{"CheckForUpdates":false,"EnabledProviders":[]}')
 $sentinel=Join-Path $env:CODERIM_DATA_DIR 'preserve-sentinel';[IO.File]::WriteAllText($sentinel,'settings and credentials stay outside MSI')
 $argsCommon=@('--configuration','Release','--runtime',"win-$Architecture",'--self-contained','true',"-p:Version=$PreviousVersion","-p:AssemblyVersion=$PreviousVersion.0","-p:FileVersion=$PreviousVersion.0",'-p:DebugType=None','-p:DebugSymbols=false','-p:CodeRimPublisherSpkiSha256=','-p:CodeRimUpdateWin32Resource=')
 # QA source uses the same production worker; only the old GUI/Core fixture includes the test entry.
@@ -81,5 +82,25 @@ if([IO.File]::ReadAllText($sentinel) -cne 'settings and credentials stay outside
 if(-not(Test-Path (Join-Path $env:CODERIM_DATA_DIR 'usage.sqlite'))){throw 'Relaunched app did not retain the isolated data-directory environment.'}
 # This is the process started by this test on an ephemeral runner, not a user application.
 $relaunched | Stop-Process
-$receipt=@{architecture=$Architecture;previousFixtureVersion=$PreviousVersion;version=$version;sha256=$manifest.sha256;operation=$id;verified=@('real-release-Ed25519-signature','cached-MSI-rehash','compiled-worker-pin','anonymous-pipe-environment','parent-ready-confirm-exit','MSI-service-completion','registered-version-and-product','automatic-new-version-relaunch','separate-user-data-preserved');status='PASS'}
+# AppSettingsStore may expand and reformat this file. Check the original values after relaunch.
+$settingsDocument = $null
+try {
+    $text = [IO.File]::ReadAllText($settingsPath, [Text.UTF8Encoding]::new($false, $true))
+    $settingsDocument = [System.Text.Json.JsonDocument]::Parse($text)
+    $root = $settingsDocument.RootElement
+    $keys = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+    foreach ($field in $root.EnumerateObject()) {
+        if (-not $keys.Add($field.Name)) { throw 'Ambiguous settings.' }
+    }
+    $providers = $root.GetProperty('EnabledProviders')
+    if ($root.GetProperty('CheckForUpdates').ValueKind -ne [System.Text.Json.JsonValueKind]::False -or
+        $providers.ValueKind -ne [System.Text.Json.JsonValueKind]::Array -or $providers.GetArrayLength() -ne 0) {
+        throw 'Unexpected settings.'
+    }
+} catch {
+    throw 'The MSI handoff did not preserve settings.json with updates disabled and no enabled providers.'
+} finally {
+    if ($null -ne $settingsDocument) { $settingsDocument.Dispose() }
+}
+$receipt=@{architecture=$Architecture;previousFixtureVersion=$PreviousVersion;version=$version;sha256=$manifest.sha256;operation=$id;verified=@('real-release-Ed25519-signature','cached-MSI-rehash','compiled-worker-pin','anonymous-pipe-environment','parent-ready-confirm-exit','MSI-service-completion','registered-version-and-product','automatic-new-version-relaunch','separate-user-data-preserved','settings-values-preserved');status='PASS'}
 $receipt | ConvertTo-Json -Depth 5 | Set-Content (Join-Path $ReleaseDirectory 'handoff-result.json')
