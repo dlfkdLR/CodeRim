@@ -77,6 +77,29 @@ private extension CollectorRefreshPass {
     }
 }
 
+/// Keep just the part already checked, including visits across the end of the list.
+private struct PausedSourceScan {
+    let sourceCount: Int
+    let cursor: Int
+    let checked: [CodexSessionSource]
+
+    init(sources: [CodexSessionSource], pass: CollectorRefreshPass) {
+        sourceCount = sources.count
+        cursor = pass.cursor
+        let start = pass.cursor + sources.count - pass.visited
+        checked = (0..<pass.visited).map { sources[(start + $0) % sources.count] }
+    }
+
+    func matchingVisits(in sources: [CodexSessionSource], at index: Int) -> Int {
+        guard sources.count == sourceCount, index == cursor else { return 0 }
+        let start = cursor + sourceCount - checked.count
+        for i in checked.indices where checked[i] != sources[(start + i) % sourceCount] {
+            return 0
+        }
+        return checked.count
+    }
+}
+
 private enum CollectorResourceLimits {
     // Streaming buffers remain 256 KiB; fewer continuation passes avoid
     // repeated discovery and aggregation while authenticating a large prefix.
@@ -100,6 +123,7 @@ actor CodexUsageCollector {
     private var sourceFingerprintKeyData: Data?
     private let sourceReader = SourceIntegrityReader()
     private var nextSourcePath: String?
+    private var pausedScan: PausedSourceScan?
     /// The last per-source write the database rejected; kept for diagnostics, never shown as a number.
     private(set) var lastSourceWriteFailure: String?
     private var analyticsRevision: UInt64 = 0
@@ -173,7 +197,11 @@ actor CodexUsageCollector {
             analyticsRevision &+= 1
             lastImportEpoch = importPolicy.dataEpoch
             skippedSourceKeys.removeAll()
+            pausedScan = nil
         }
+        pass.visited = pausedScan?.matchingVisits(in: sources, at: pass.cursor) ?? 0
+        pausedScan = nil
+        let priorVisits = pass.visited
         // Only hash the entire list when there is state to prune. Reuse the
         // resulting keys for the individual checkpoint reads below.
         let needsPruning = sourceReader.hasCachedSources || !skippedSourceKeys.isEmpty
@@ -185,8 +213,16 @@ actor CodexUsageCollector {
         }
         while pass.visited < sources.count {
             try Task.checkCancellation()
+            // A pending import needs another full rotation, even if we run out
+            // of time before reaching it. Budget exhaustion alone can resume.
+            let hadPendingRead = pass.has_more != 0
             guard let step = pass.next(count: sources.count, maximumBytes: maximumBytesPerRefresh,
-                                       beforeDeadline: pass.visited == 0 || clock.now < deadline) else { break }
+                                       beforeDeadline: pass.visited == priorVisits || clock.now < deadline) else {
+                if !hadPendingRead {
+                    pausedScan = PausedSourceScan(sources: sources, pass: pass)
+                }
+                break
+            }
             // Publish the continuation before awaiting a source. A reentrant refresh can observe it.
             nextSourcePath = sources[pass.cursor].url.path
             let source = sources[step.index]
@@ -238,6 +274,7 @@ actor CodexUsageCollector {
         skippedSourceKeys.removeAll()
         sourceReader.reset()
         nextSourcePath = nil
+        pausedScan = nil
         analyticsRevision &+= 1
         let snapshot = try await database.usageSnapshot(now: now, calendar: calendar, weekStart: weekStart)
         return CollectorRefreshResult(snapshot: snapshot, sourceCount: sources.count,

@@ -197,6 +197,59 @@ final class UsageStoreLifecycleTests: XCTestCase {
         }
     }
 
+    func testBudgetedRefreshFinishesAfterOneStableRotation() async throws {
+        let fixture = try Fixture()
+        defer { fixture.remove() }
+        let collector = try await twoCachedSources(fixture)
+        let first = try await collector.refresh(weekStart: .monday)
+        XCTAssertTrue(first.hasMoreWork)
+        let last = try await collector.refresh(weekStart: .monday)
+        XCTAssertFalse(last.hasMoreWork)
+        XCTAssertEqual(last.snapshot.allTime.totalTokens, 220)
+        XCTAssertEqual(first.processedBytes + last.processedBytes, 0)
+
+        // A later explicit refresh still checks the entire inventory.
+        let restarted = try await collector.refresh(weekStart: .monday)
+        XCTAssertTrue(restarted.hasMoreWork)
+        let completed = try await collector.refresh(weekStart: .monday)
+        XCTAssertFalse(completed.hasMoreWork)
+    }
+
+    func testBudgetedRefreshRevisitsAnEarlierSourceThatGrewBetweenPasses() async throws {
+        let fixture = try Fixture()
+        defer { fixture.remove() }
+        let collector = try await twoCachedSources(fixture)
+        let first = try await collector.refresh(weekStart: .monday)
+        XCTAssertTrue(first.hasMoreWork)
+        let line = try String(contentsOf: fixture.source, encoding: .utf8)
+        let file = try FileHandle(forWritingTo: fixture.source)
+        try file.seekToEnd()
+        try file.write(contentsOf: Data(line.replacingOccurrences(of: "test-message", with: "new-message").utf8))
+        try file.close()
+
+        var next = try await collector.refresh(weekStart: .monday)
+        XCTAssertTrue(next.hasMoreWork)
+        for _ in 0..<6 where next.hasMoreWork {
+            next = try await collector.refresh(weekStart: .monday)
+        }
+        XCTAssertFalse(next.hasMoreWork)
+        XCTAssertEqual(next.snapshot.allTime.totalTokens, 330)
+        XCTAssertEqual(next.snapshot.quality, .exact)
+    }
+
+    private func twoCachedSources(_ fixture: Fixture) async throws -> CodexUsageCollector {
+        try fixture.write(output: 10)
+        let first = try String(contentsOf: fixture.source, encoding: .utf8)
+        let second = first.replacingOccurrences(of: "test-message", with: "other-message")
+        try Data(second.utf8).write(to: fixture.sources.appendingPathComponent("z.jsonl"))
+        let seed = try await fixture.collector.refresh(weekStart: .monday)
+        XCTAssertFalse(seed.hasMoreWork)
+        XCTAssertEqual(seed.snapshot.allTime.totalTokens, 220)
+        let database = try SQLiteDatabase(url: fixture.root.appendingPathComponent("Claude.sqlite"))
+        return CodexUsageCollector(database: database, roots: [fixture.sources], provider: .claude,
+                                   maximumRefreshDuration: .zero)
+    }
+
     func testSkippedSourceStaysPartialAcrossUnrelatedPass() async throws {
         let fixture = try Fixture()
         defer { fixture.remove() }
