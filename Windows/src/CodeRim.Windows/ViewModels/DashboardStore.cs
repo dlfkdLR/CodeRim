@@ -40,7 +40,11 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
     public HashSet<string> RefreshingProviders { get; } = new(StringComparer.Ordinal);
     public IReadOnlyList<SessionActivity> Sessions { get; private set; } = [];
     public bool IsRefreshing => localRefreshing || RebuildingProviders.Count > 0 || RefreshingProviders.Count > 0;
-    public string Status { get; private set; } = "Reading local usage…";
+    private string localStatus = "Reading local usage…";
+    private bool snapshotWriteFailed;
+    private readonly HashSet<string> rejectedQuotaWrites = new(StringComparer.Ordinal);
+    public string Status => snapshotWriteFailed || rejectedQuotaWrites.Count > 0
+        ? "The latest reading could not be saved. Retry refresh." : localStatus;
     public event PropertyChangedEventHandler? PropertyChanged;
     public event Action<ProviderReading>? ReadingUpdated;
     public event Action<SessionActivity>? SessionAttentionRequested;
@@ -248,7 +252,7 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
                         Usage[id] = LocalTokenPresentation.CompletedRead(
                             UsageAggregation.Aggregate(events, through, settings.Current.WeekStart, partial: sourcesPartial));
                         PublishLocalAnalyticsRead(id, through, analyticsEpoch, maintenance: false);
-                        Status = scan.StatusMessage;
+                        localStatus = scan.StatusMessage;
                         if (settings.Current.DebugLogging) AppDiagnostics.Record(id, scan.Snapshot.Quality.ToString(), events.Count);
                     }
                     catch (Exception error) when (IsUnreadableHistory(error) || error is IOException or UnauthorizedAccessException
@@ -256,7 +260,7 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
                     {
                         if (generation != Generation(id) || !CanPublishLocalAnalytics(id, analyticsEpoch, maintenance: false)) continue;
                         MarkHistoryUnreadable(id);
-                        Status = "Local history could not be refreshed. Your existing reading is retained.";
+                        localStatus = "Local history could not be refreshed. Your existing reading is retained.";
                     }
                     Changed();
                 }
@@ -269,7 +273,7 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
         }
         catch (OperationCanceledException) { }
         catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException)
-        { Status = "Local history could not be refreshed. Your existing reading is retained."; }
+        { localStatus = "Local history could not be refreshed. Your existing reading is retained."; }
         finally { localRefreshing = false; localScanTask = null; refreshLock.Release(); Changed(); }
     }
     public Task WaitForProviderIdleAsync(string id) => remoteTasks.GetValueOrDefault(id) ?? Task.CompletedTask;
@@ -322,7 +326,15 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
             var reading = result.Reading;
             if (limitsChanged || result.SourceChanged || disposed || generation != Generation(id) || requestScope != scopes.GetValueOrDefault(id) || !CanReadProvider(id)
                 || accountVersion != accountSummaries.GetValueOrDefault(id)?.Version) return;
-            Readings[id] = ReadingRetention.Merge(reading, requestScope is null || !connections.CanCache(id) ? null : Readings.GetValueOrDefault(id));
+            var merged = ReadingRetention.Merge(reading, requestScope is null || !connections.CanCache(id) ? null : Readings.GetValueOrDefault(id));
+            // Large quotas can overflow only after adding the other providers and
+            // restart copies. Keep rejected data out of alert and refresh state.
+            var publishFirst = !Synthetic && CompanionFile.RequiresQuotaSizeCheck(merged);
+            if (publishFirst)
+            {
+                if (!TryPersist(merged)) return;
+            }
+            else Readings[id] = merged;
             // Command Code refreshes Account after subscription succeeds, even
             // if the later usage request fails. Consume only this response's
             // transient update after all account/generation guards above.
@@ -337,20 +349,16 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
                 if (planUpdate.Plan is { } plan) accountPlans[id] = plan;
                 else accountPlans.Remove(id);
             }
-            // A large quota response may only overflow after adding the restart
-            // cache and the other providers. Resolve that case before alerting.
-            var publishFirst = CompanionFile.RequiresQuotaSizeCheck(Readings[id]);
-            try { if (publishFirst) Persist(); }
-            finally
-            {
-                if (settings.Current.DebugLogging) AppDiagnostics.Record(id, Readings[id].State.ToString(), Readings[id].Windows.Count);
-                ReadingUpdated?.Invoke(Readings[id]);
-            }
-            if (!publishFirst) Persist();
+            if (settings.Current.DebugLogging) AppDiagnostics.Record(id, Readings[id].State.ToString(), Readings[id].Windows.Count);
+            ReadingUpdated?.Invoke(Readings[id]);
+            // A small replacement is already in Readings. Even if writing now
+            // fails, a later full snapshot will include it in the retry.
+            if (!publishFirst) TryPersist();
+            rejectedQuotaWrites.Remove(id);
         }
         catch (OperationCanceledException) { }
         catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException)
-        { Status = "The latest reading could not be saved. Retry refresh."; }
+        { snapshotWriteFailed = true; }
         finally
         {
             if (entered) remoteSlots.Release();
@@ -364,22 +372,33 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
     private CompanionSnapshot? pendingClearSnapshot;
     private volatile string? clearedCompanionProvider;
 
-    private void TryPersist()
+    private bool TryPersist(ProviderReading? stagedQuota = null)
     {
-        try { Persist(); }
+        try { Persist(stagedQuota); return true; }
         catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or JsonException or System.Security.SecurityException)
-        { Status = "The latest reading could not be saved. Retry refresh."; }
+        {
+            // A normal retry writes all current readings. A rejected quota is
+            // absent from that snapshot and needs its own successful refresh.
+            if (stagedQuota is null) snapshotWriteFailed = true;
+            else rejectedQuotaWrites.Add(stagedQuota.Id);
+            return false;
+        }
     }
 
-    private void Persist()
+    private void Persist(ProviderReading? stagedQuota = null)
     {
         if (disposed || Synthetic) return;
         lock (companionWriteLock)
         {
-            var snapshot = CreateCompanionSnapshot(DateTimeOffset.Now);
-            // Keep remote readings and account invalidations made while SQLite was busy.
-            if (pendingClearSnapshot is not null) pendingClearSnapshot = snapshot;
+            var now = DateTimeOffset.Now;
+            var snapshot = CreateCompanionSnapshot(now, stagedQuota);
+            // Keep current account invalidations even if the write fails. The
+            // SQLite worker must never publish an unaccepted staged reading.
+            if (pendingClearSnapshot is not null)
+                pendingClearSnapshot = stagedQuota is null ? snapshot : CreateCompanionSnapshot(now);
             var published = CompanionFile.WriteDashboard(snapshot);
+            snapshotWriteFailed = false;
+            if (stagedQuota is not null) Readings[stagedQuota.Id] = stagedQuota;
             if (!ReferenceEquals(published, snapshot))
             {
                 // WriteDashboard preserves order and reuses every unaffected provider.
@@ -388,14 +407,14 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
                     var provider = published.Providers[i];
                     if (!ReferenceEquals(provider, snapshot.Providers[i])) Readings[provider.Id] = provider.Limits;
                 }
-                if (pendingClearSnapshot is not null) pendingClearSnapshot = published;
             }
+            if (pendingClearSnapshot is not null) pendingClearSnapshot = published;
         }
     }
-    internal CompanionSnapshot CreateCompanionSnapshot(DateTimeOffset now) => new(1, now,
+    internal CompanionSnapshot CreateCompanionSnapshot(DateTimeOffset now, ProviderReading? stagedQuota = null) => new(1, now,
         settings.Current.EnabledProviders.Select(id =>
         {
-            var raw = Readings.GetValueOrDefault(id) ?? new(id, ReadingState.Loading, []);
+            var raw = stagedQuota?.Id == id ? stagedQuota : Readings.GetValueOrDefault(id) ?? new(id, ReadingState.Loading, []);
             var display = raw;
             if (id is "codex" or "claude")
             {
@@ -440,7 +459,7 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
             Readings["codex"] = codex with { Windows = [..codex.Windows,
                 new("review", "Code review", 14, DateTimeOffset.Now.AddDays(2)),
                 new("rate-limit-reset-credits", "Reset credits", null, RemainingCount: 2, Unit: "resets", DisplayValue: "2 resets remaining")] };
-        Status = "Synthetic Windows UI verification";
+        localStatus = "Synthetic Windows UI verification";
     }
     public Task RefreshActivityAsync()
     {
@@ -614,6 +633,7 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
     {
         generations[id] = Generation(id) + 1; Readings.Remove(id); lastRefresh.Remove(id);
         accountSummaries.Remove(id); accountPlans.Remove(id);
+        rejectedQuotaWrites.Remove(id);
         TryPersist();
         // In-memory ownership invalidation must complete even on a read-only disk.
         Changed();
