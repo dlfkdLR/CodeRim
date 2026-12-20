@@ -190,6 +190,41 @@ def diagnose_launch(executable, directory, policy, observer, *, phase):
         return {"stages": stages, "clock_drift_ms": drift, "observation": result}
 
 
+def trace_pair(applications, root, policy, observer, order, *, prefix, consecutive):
+    phases = ("fresh_profile", "reopened_profile")
+    traces = {phase: {} for phase in phases}
+    # Intel mirrors the measured pair, including a direct reopen of each private profile.
+    # Keep the previous phase-first scheduling for the Apple Silicon comparison.
+    schedule = ([(kind, phase) for kind in order for phase in phases] if consecutive else
+                [(kind, phase) for phase in phases for kind in order])
+    for kind, phase in schedule:
+        if phase == "reopened_profile" and "unavailable" in traces["fresh_profile"][kind]:
+            traces[phase][kind] = {"unavailable": "fresh diagnostic unavailable"}
+            continue
+        try:
+            traces[phase][kind] = diagnose_launch(applications[kind], root / f"{prefix}-{kind}",
+                                                  policy, observer, phase=phase)
+        except (OSError, RuntimeError, subprocess.SubprocessError, ValueError) as error:
+            traces[phase][kind] = {"unavailable": type(error).__name__}
+    return traces
+
+
+def recheck_footprint(app, observer, started):
+    """Take one later reading. Never repair or substitute the contradictory measurement."""
+    if app.poll() is not None:
+        return {"unavailable": "app exited"}
+    begin = time.monotonic()
+    try:
+        later = json.loads(subprocess.check_output([observer, str(app.pid)], timeout=2))
+        end = time.monotonic()
+        if app.poll() is not None:
+            return {"unavailable": "app exited"}
+        return {"start_ms": (begin - started) * 1000, "end_ms": (end - started) * 1000,
+                "footprint_bytes": later["footprint_bytes"], "peak_footprint_bytes": later["peak_footprint_bytes"]}
+    except (OSError, subprocess.SubprocessError, ValueError, TypeError, KeyError) as error:
+        return {"unavailable": type(error).__name__}
+
+
 def launch(executable, directory, policy, observer, *, diagnostic=None, phases=("fresh_profile", "reopened_profile")):
     records = {}
     db = directory / "home/Library/Application Support/CodexMeter/CodexMeter.sqlite"
@@ -252,6 +287,9 @@ def launch(executable, directory, policy, observer, *, diagnostic=None, phases=(
                 time.sleep(0.01)
             if diagnostic is not None:
                 diagnostic.update(pid=app.pid, start=started, end=time.monotonic())
+            follow_up = None
+            if sample["peak_footprint_bytes"] < sample["footprint_bytes"]:
+                follow_up = recheck_footprint(app, observer, started)
         # The native observer reads process counters before querying WindowServer.
         # Probe time can overlap app work. Never subtract it from the visibility measurement.
         records[phase] = {
@@ -268,6 +306,8 @@ def launch(executable, directory, policy, observer, *, diagnostic=None, phases=(
                 "last_absent_counters": launch_counters(last_absent_sample) if last_absent_sample else None,
             },
         }
+        if follow_up is not None:
+            records[phase]["footprint_follow_up"] = follow_up
     return records
 
 
@@ -330,18 +370,14 @@ def main():
         if (args.launch and os.environ.get("RUNNER_ENVIRONMENT") == "github-hosted"
                 and platform.machine() in ("arm64", "x86_64")):
             # Keep the optional trace out of the measured series and the primary verdict.
-            fresh = report["separate_launch_diagnostics"] = {}
-            reopened = report["separate_reopen_diagnostics"] = {}
-            for phase, traces in (("fresh_profile", fresh), ("reopened_profile", reopened)):
-                for kind in initial_order:
-                    if phase == "reopened_profile" and "unavailable" in fresh[kind]:
-                        traces[kind] = {"unavailable": "fresh diagnostic unavailable"}
-                        continue
-                    directory = root / f"trace-{kind}"
-                    try:
-                        traces[kind] = diagnose_launch(applications[kind], directory, policy, observer, phase=phase)
-                    except (OSError, RuntimeError, subprocess.SubprocessError, ValueError) as error:
-                        traces[kind] = {"unavailable": type(error).__name__}
+            intel = platform.machine() == "x86_64"
+            traces = trace_pair(applications, root, policy, observer, initial_order,
+                                prefix="trace", consecutive=intel)
+            report["separate_launch_diagnostics"] = traces["fresh_profile"]
+            report["separate_reopen_diagnostics"] = traces["reopened_profile"]
+            if intel:
+                report["reverse_order_diagnostics"] = trace_pair(
+                    applications, root, policy, observer, initial_order[::-1], prefix="reverse", consecutive=True)
     report["median"] = {}
     for kind in ("reference", "candidate"):
         samples = [r for r in report["samples"] if r["app"] == kind]
