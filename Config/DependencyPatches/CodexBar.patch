@@ -2345,3 +2345,11 @@
          goto fail;
      return obj;
  fail:
+--- a/Sources/CodexBarCore/Providers/Bedrock/BedrockUsageStats.swift
++++ b/Sources/CodexBarCore/Providers/Bedrock/BedrockUsageStats.swift
+@@ -39,3 +39,4 @@
+         guard let input = self.inputTokens, let output = self.outputTokens else { return nil }
+-        return input + output
++        let (total, overflow) = input.addingReportingOverflow(output)
++        return overflow ? nil : total
+     }
