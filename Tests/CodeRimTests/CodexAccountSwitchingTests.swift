@@ -43,6 +43,83 @@ final class CodexAccountSwitchingTests: XCTestCase {
         XCTAssertEqual(h.runtime.openCount, 0)
         XCTAssertEqual(h.login.data, h.departing.loginData)
     }
+
+    func testOwnedSignInCannotReplaceCanonicalAliasOrLoseSelection() async throws {
+        let h = try makeHarness()
+        let original = try account(subject: "caf\u{e9}")
+        let alias = try account(subject: "cafe\u{301}", revision: "other")
+        let renewed = try account(subject: "caf\u{e9}", revision: "updated")
+        XCTAssertEqual(original.id, alias.id)
+        XCTAssertNotEqual(Array(original.id.utf8), Array(alias.id.utf8))
+        XCTAssertNotEqual(CodeRimAccountSelection.marker(for: original.id),
+                          CodeRimAccountSelection.marker(for: alias.id))
+        h.vault.accounts = [original]
+        let suite = "CodeRimOwnedIdentityTest-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = CodexAccountStore(ownedSelection: defaults, vault: h.vault, login: h.login,
+                                      runtime: h.runtime, acquireLock: { nil })
+        let marker = CodeRimAccountSelection.marker(for: original.id)
+        defaults.set(marker, forKey: CodeRimAccountSelection.key)
+        store.load()
+        h.trace.events.removeAll()
+        h.runtime.signedInAccount = alias
+        store.addAccount()
+        try await waitForSignIn(store)
+        XCTAssertTrue(store.isError)
+        XCTAssertEqual(h.vault.saveCount, 0)
+        XCTAssertTrue(h.vault.accounts == [original])
+        XCTAssertTrue(store.accounts == [original])
+        XCTAssertEqual(store.selectedOwnedMarker, marker)
+        XCTAssertTrue(try store.selectedSavedID(for: marker)?.utf8.elementsEqual(original.id.utf8) == true)
+        h.runtime.signedInAccount = renewed
+        store.addAccount()
+        try await waitForSignIn(store)
+        XCTAssertFalse(store.isError)
+        XCTAssertTrue(h.vault.accounts == [renewed])
+        XCTAssertEqual(store.selectedOwnedMarker, marker)
+        XCTAssertFalse(h.trace.events.contains("login.read"))
+        XCTAssertEqual(h.login.replaceCount, 0)
+    }
+
+    func testOwnedAliasCannotReadSelectOrRemoveAnotherSavedRow() async throws {
+        let h = try makeHarness()
+        let original = try account(subject: "\u{e9}")
+        let alias = try account(subject: "e\u{301}")
+        h.vault.accounts = [original]
+        let suite = "CodeRimOwnedAliasTest-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = CodexAccountStore(ownedSelection: defaults, vault: h.vault, login: h.login,
+                                      runtime: h.runtime, acquireLock: { nil })
+        store.load()
+        h.trace.events.removeAll()
+        XCTAssertNil(try store.savedAccount(alias.id))
+        await store.switchAccount(to: alias.id)
+        XCTAssertTrue(store.isError)
+        XCTAssertNil(store.selectedOwnedMarker)
+        store.remove(alias.id)
+        XCTAssertTrue(store.isError)
+        XCTAssertTrue(h.vault.accounts == [original])
+        XCTAssertEqual(h.vault.saveCount, 0)
+        XCTAssertFalse(h.trace.events.contains("login.read"))
+        XCTAssertEqual(h.login.replaceCount, 0)
+    }
+
+    func testOwnedMarkerMustMatchTheExactStoredLogin() throws {
+        let h = try makeHarness()
+        let original = try account(subject: "\u{e9}")
+        let alias = try account(subject: "e\u{301}")
+        let data = try JSONEncoder().encode(original)
+        let row = try changing(data) { $0["id"] = alias.id }
+        let mismatched = try JSONDecoder().decode(SavedCodexAccount.self, from: row)
+        h.vault.accounts = [mismatched]
+        let suite = "CodeRimOwnedMetadataTest-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(CodeRimAccountSelection.marker(for: alias.id), forKey: CodeRimAccountSelection.key)
+        XCTAssertThrowsError(try CodeRimAccountSelection.profileCredential(defaults: defaults, vault: h.vault))
+    }
     #endif
 
     func testLoadReadFailureRetainsLastVerifiedIdentity() throws {
@@ -179,6 +256,53 @@ final class CodexAccountSwitchingTests: XCTestCase {
         harness.store.refreshCurrentPlanType()
         XCTAssertNil(harness.store.currentID)
         XCTAssertTrue(harness.trace.events.contains("will-change"))
+    }
+
+    func testLegacyWorkspaceSpellingDoesNotBlockRecoveryOfOtherRows() throws {
+        let h = try makeHarness()
+        let legacy = try account(workspace: "\u{e9}")
+        let login = try loginData(workspace: legacy.workspaceID, claims: [
+            "sub": "subject-a", "email": legacy.email,
+            "https://api.openai.com/auth": ["chatgpt_account_id": "e\u{301}"]
+        ])
+        let row = try changing(JSONEncoder().encode(legacy)) { $0["loginData"] = login.base64EncodedString() }
+        let preserved = try JSONDecoder().decode(SavedCodexAccount.self, from: row)
+        let data = try JSONEncoder().encode([preserved, h.target])
+        h.vault.accounts = try KeychainAccountVault.decodeStoredAccounts(data)
+        XCTAssertTrue(h.vault.accounts == [preserved, h.target])
+        XCTAssertThrowsError(try h.store.savedAccount(legacy.id))
+        XCTAssertTrue(try h.store.savedAccount(h.target.id) == h.target)
+        let encoded = try KeychainAccountVault.encodedForStorage(h.vault.accounts)
+        let restored = try KeychainAccountVault.decodeStoredAccounts(encoded)
+        XCTAssertTrue(restored[0].loginData == login)
+        XCTAssertTrue(restored[1] == h.target)
+        let corrupt = try changing(row) { $0["workspaceID"] = "e\u{301}" }
+        XCTAssertThrowsError(try KeychainAccountVault.decodeStoredAccounts(Data("[".utf8) + corrupt + Data("]".utf8)))
+    }
+
+    func testManagedWorkspaceAllowsOnlyTheDeclaredSpelling() throws {
+        for list in ["\u{e9}" as Any, ["other", "\u{e9}"] as Any] {
+            let config = ["forced_chatgpt_workspace_id": list]
+            XCTAssertNoThrow(try CodexAccountPolicy.validate(config: config, workspaceID: "\u{e9}"))
+            XCTAssertThrowsError(try CodexAccountPolicy.validate(config: config, workspaceID: "e\u{301}")) {
+                XCTAssertEqual($0 as? AccountSwitchError, .managedAccount)
+            }
+        }
+    }
+
+    func testVaultWillNotEncodeIDsThatCollideInNativeLists() throws {
+        let a = try account(subject: "\u{e9}")
+        let b = try account(subject: "e\u{301}")
+        XCTAssertThrowsError(try KeychainAccountVault.encodedForStorage([a, b]))
+        XCTAssertNoThrow(try KeychainAccountVault.encodedForStorage([a, account(subject: "other")]))
+    }
+
+    func testDeclaredWorkspaceMustMatchTheExactAccountBytes() throws {
+        let data = try loginData(workspace: "\u{e9}", claims: [
+            "sub": "test", "email": "synthetic@example.test",
+            "https://api.openai.com/auth": ["chatgpt_account_id": "e\u{301}"]
+        ])
+        XCTAssertThrowsError(try SavedCodexAccount(loginData: data))
     }
 
     func testAccountIdentityUsesWorkspaceAndSubjectNotEmail() throws {

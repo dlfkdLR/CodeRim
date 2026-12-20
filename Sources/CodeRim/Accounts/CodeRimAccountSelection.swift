@@ -14,7 +14,7 @@ enum CodeRimAccountSelection {
                                   vault: any AccountVault = KeychainAccountVault()) throws -> ProfileCredential {
         guard let id = defaults.string(forKey: key),
               let account = try vault.load().first(where: { marker(for: $0.id) == id }),
-              try SavedCodexAccount(loginData: account.loginData).id == account.id else {
+              try SavedCodexAccount(loginData: account.loginData).hasID(account.id) else {
             throw ProfileUsageError.credentialsUnavailable
         }
         return try CodexAuthCredentialLoader.decode(account.loginData)

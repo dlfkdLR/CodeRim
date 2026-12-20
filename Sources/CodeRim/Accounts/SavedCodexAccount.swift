@@ -2,7 +2,7 @@ import Foundation
 import Security
 
 enum AccountSwitchError: Error, LocalizedError, Equatable {
-    case invalidLogin, unsafeFile, changedLogin, keychain, unsupportedStorage, managedAccount
+    case invalidLogin, conflictingIdentity, unsafeFile, changedLogin, keychain, unsupportedStorage, managedAccount
     case codexRunning, quitCancelled, loginFailed, loginCancelled, tooManyAccounts, vaultFull, unavailable, busy, openCodexFirst
     case processInspectionFailed, cliVerificationFailed
 
@@ -10,6 +10,7 @@ enum AccountSwitchError: Error, LocalizedError, Equatable {
         switch self {
         case .cliVerificationFailed: "The selected Codex CLI account could not be verified. Check codex login status before continuing, and restart existing CLI sessions."
         case .invalidLogin: "A complete ChatGPT login was not found. Sign in to Codex, then save the account again."
+        case .conflictingIdentity: "This account ID conflicts with another saved account. Nothing was changed."
         case .unsafeFile: "The Codex login file or folder has unsafe ownership or access permissions. Nothing was changed."
         case .changedLogin: "Codex changed its login during the switch. Nothing was overwritten. Try again."
         case .keychain: "Saved accounts could not be accessed. Unlock your macOS login Keychain and try again."
@@ -37,6 +38,10 @@ struct SavedCodexAccount: Codable, Identifiable, Equatable, Sendable {
     let workspaceID: String
     let loginData: Data
 
+    // The persisted selection marker uses the original UTF-8 bytes. Swift
+    // String equality also matches canonical aliases of the opaque ID.
+    func hasID(_ other: String) -> Bool { id.utf8.elementsEqual(other.utf8) }
+
     /// The ChatGPT plan this login is on ("pro", "plus", "team", …), read from
     /// the id token's own claim. Display and shaping metadata only — it decides
     /// which limits are worth drawing, never what the app is allowed to do.
@@ -55,6 +60,10 @@ struct SavedCodexAccount: Codable, Identifiable, Equatable, Sendable {
     }
 
     init(loginData: Data) throws {
+        try self.init(loginData: loginData, listingExistingRow: false)
+    }
+
+    fileprivate init(loginData: Data, listingExistingRow: Bool) throws {
         guard loginData.count <= 262_144,
               let root = try? JSONSerialization.jsonObject(with: loginData) as? [String: Any],
               root["OPENAI_API_KEY"] == nil || root["OPENAI_API_KEY"] is NSNull,
@@ -71,8 +80,10 @@ struct SavedCodexAccount: Codable, Identifiable, Equatable, Sendable {
             throw AccountSwitchError.invalidLogin
         }
         let auth = claims["https://api.openai.com/auth"] as? [String: Any]
-        if let claimedID = auth?["chatgpt_account_id"] as? String, claimedID != accountID {
-            throw AccountSwitchError.invalidLogin
+        if let claimedID = auth?["chatgpt_account_id"] as? String, !claimedID.utf8.elementsEqual(accountID.utf8) {
+            // Older vaults accepted canonically equivalent spellings. Keep the
+            // row recoverable without letting it authorize a read or a switch.
+            guard listingExistingRow && claimedID == accountID else { throw AccountSwitchError.invalidLogin }
         }
         // JWT claims are display/selection metadata, not an assertion of authorization.
         // Length-prefixed components avoid identity collisions; email is never the key.
@@ -129,12 +140,21 @@ struct KeychainAccountVault: AccountVault {
         var result: CFTypeRef?
         let status = SecItemCopyMatching(request as CFDictionary, &result)
         if status == errSecItemNotFound { return [] }
-        guard status == errSecSuccess, let data = result as? Data, data.count <= Self.maximumEncodedBytes,
+        guard status == errSecSuccess, let data = result as? Data else { throw AccountSwitchError.keychain }
+        return try Self.decodeStoredAccounts(data)
+    }
+
+    static func decodeStoredAccounts(_ data: Data) throws -> [SavedCodexAccount] {
+        guard data.count <= maximumEncodedBytes,
               let accounts = try? JSONDecoder().decode([SavedCodexAccount].self, from: data),
               accounts.count <= 12
         else { throw AccountSwitchError.keychain }
-        let validated = try accounts.map { try SavedCodexAccount(loginData: $0.loginData) }
-        guard validated == accounts, Set(accounts.map(\.id)).count == accounts.count else {
+        let validated = try accounts.map {
+            try SavedCodexAccount(loginData: $0.loginData, listingExistingRow: true)
+        }
+        guard validated == accounts,
+              zip(validated, accounts).allSatisfy({ $0.hasID($1.id) && $0.workspaceID.utf8.elementsEqual($1.workspaceID.utf8) }),
+              Set(accounts.map(\.id)).count == accounts.count else {
             throw AccountSwitchError.keychain
         }
         return accounts
@@ -162,6 +182,8 @@ struct KeychainAccountVault: AccountVault {
 
     static func encodedForStorage(_ accounts: [SavedCodexAccount]) throws -> Data {
         guard accounts.count <= 12 else { throw AccountSwitchError.tooManyAccounts }
+        // A SwiftUI list and the existing vault reader both require unique String IDs.
+        guard Set(accounts.map(\.id)).count == accounts.count else { throw AccountSwitchError.conflictingIdentity }
         let data = try JSONEncoder().encode(accounts)
         // Base64 plus account metadata can exceed the reader's bound even when
         // every individual login fits. Reject before updating the existing item.

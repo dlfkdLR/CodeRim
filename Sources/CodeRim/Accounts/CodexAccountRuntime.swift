@@ -32,7 +32,7 @@ struct CodexAccountPolicy {
             else { throw AccountSwitchError.managedAccount }
             // The first check gates the sign-in method. The returned account is
             // checked against this allowlist before it can be saved or activated.
-            if let workspaceID, !allowed.contains(workspaceID) { throw AccountSwitchError.managedAccount }
+            if let workspaceID, !allowed.contains(where: { $0.utf8.elementsEqual(workspaceID.utf8) }) { throw AccountSwitchError.managedAccount }
         }
     }
 }

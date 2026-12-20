@@ -229,7 +229,8 @@ final class CodexAccountStore: ObservableObject {
         do {
             let lease = try acquireLock()
             defer { withExtendedLifetime(lease) {} }
-            let remaining = try vault.load().filter { $0.id != id }
+            var remaining = try vault.load()
+            if let index = try savedIndex(for: id, in: remaining) { remaining.remove(at: index) }
             try vault.save(remaining)
             accounts = remaining
             #if CODERIM_RUST_ACCOUNTING
@@ -261,11 +262,7 @@ final class CodexAccountStore: ObservableObject {
             let lease = try acquireLock()
             defer { withExtendedLifetime(lease) {} }
             // Reload Keychain instead of trusting a stale view or a row's credential.
-            guard let saved = try vault.load().first(where: { $0.id == id }) else {
-                throw AccountSwitchError.invalidLogin
-            }
-            let selected = try SavedCodexAccount(loginData: saved.loginData)
-            guard selected.id == id else { throw AccountSwitchError.invalidLogin }
+            guard let selected = try savedAccount(id) else { throw AccountSwitchError.invalidLogin }
             try await runtime.checkPolicy(for: selected.workspaceID)
             #if CODERIM_RUST_ACCOUNTING
             if let ownedSelection {
@@ -335,7 +332,11 @@ final class CodexAccountStore: ObservableObject {
 
     /// The saved login for `id`, read from the vault rather than the published list.
     func savedAccount(_ id: String) throws -> SavedCodexAccount? {
-        try vault.load().first { $0.id == id }
+        guard let saved = try vault.load().first(where: { $0.hasID(id) }) else { return nil }
+        // The vault may include a legacy row retained only for recovery.
+        let selected = try SavedCodexAccount(loginData: saved.loginData)
+        guard selected.hasID(id) else { throw AccountSwitchError.invalidLogin }
+        return selected
     }
 
     enum RotationSaveResult { case saved, superseded, retry }
@@ -343,13 +344,14 @@ final class CodexAccountStore: ObservableObject {
     /// Replaces only the login this probe read. Superseded results are discarded;
     /// lock or vault failures let the caller retain the renewed login for retry.
     func storeRotatedLogin(_ loginData: Data, for id: String, expecting base: Data) -> RotationSaveResult {
-        guard !isBusy, !AccountSwitchActivity.isSwitching,
-              let lease = try? acquireLock(),
-              let account = try? SavedCodexAccount(loginData: loginData), account.id == id else { return .retry }
+        guard let account = try? SavedCodexAccount(loginData: loginData), account.hasID(id) else {
+            return .superseded
+        }
+        guard !isBusy, !AccountSwitchActivity.isSwitching, let lease = try? acquireLock() else { return .retry }
         return withExtendedLifetime(lease) {
             do {
                 var saved = try vault.load()
-                guard let index = saved.firstIndex(where: { $0.id == id }), saved[index].loginData == base else {
+                guard let index = saved.firstIndex(where: { $0.hasID(id) }), saved[index].loginData == base else {
                     return .superseded
                 }
                 saved[index] = account
@@ -360,9 +362,16 @@ final class CodexAccountStore: ObservableObject {
         }
     }
 
+    /// A canonical alias cannot share a native row ID or replace the original row.
+    private func savedIndex(for id: String, in saved: [SavedCodexAccount]) throws -> Int? {
+        guard let index = saved.firstIndex(where: { $0.id == id }) else { return nil }
+        guard saved[index].hasID(id) else { throw AccountSwitchError.conflictingIdentity }
+        return index
+    }
+
     private func upsert(_ account: SavedCodexAccount) throws {
         var saved = try vault.load()
-        if let index = saved.firstIndex(where: { $0.id == account.id }) { saved[index] = account }
+        if let index = try savedIndex(for: account.id, in: saved) { saved[index] = account }
         else { saved.append(account) }
         guard saved.count <= 12 else { throw AccountSwitchError.tooManyAccounts }
         try vault.save(saved)
