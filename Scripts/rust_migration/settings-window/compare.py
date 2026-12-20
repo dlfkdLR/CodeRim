@@ -13,7 +13,7 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "ui_comparison"))
-from pixels import compare_rgba, decode
+from pixels import color_signature, compare_rgba, decode
 
 
 def median_channel(pixels):
@@ -60,6 +60,7 @@ def compare_pane(base, appearance, name, decoder, work):
     }
     # Retain at most the four frames of this pane. Only byte-identical PNGs share a decode.
     frames = {}
+    colors = set()
     medians = {}
     decoded = {}
     images = {}
@@ -70,6 +71,7 @@ def compare_pane(base, appearance, name, decoder, work):
             png = image.read_bytes()
             if png not in frames:
                 shape, pixels = decode(decoder, image, work / "image.rgba")
+                colors.add(color_signature(image))
                 frames[png] = (shape, pixels, hashlib.sha256(png).hexdigest(), median_channel(pixels))
             shape, pixels, checksum, median = frames[png]
             if size and size != shape:
@@ -81,6 +83,7 @@ def compare_pane(base, appearance, name, decoder, work):
     entry.update(
         size=size,
         sha256=images,
+        colorMismatch=len(colors) > 1,
         medianOpaqueRed=medians,
     )
     entry["between"] = compare_rgba(
@@ -203,7 +206,7 @@ def main():
     differences = [
         f"{r['appearanceRequested']} {r['pane']}"
         for r in entries
-        if not r["axEqual"] or not all(r.get("axBracket", {}).values())
+        if r["colorMismatch"] or not r["axEqual"] or not all(r.get("axBracket", {}).values())
         or r["between"]["changedPixels"]
         or r["referenceRepeat"]["changedPixels"] or r["candidateRepeat"]["changedPixels"]
     ]

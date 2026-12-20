@@ -214,6 +214,13 @@ def images(folders, root, out):
                 row.update(referenceSHA256=png(a), candidateSHA256=png(b))
                 left, x = pixels.decode(decoder, a, Path(scratch) / "raw")
                 right, y = pixels.decode(decoder, b, Path(scratch) / "raw")
+                if row["referenceSHA256"] != row["candidateSHA256"] and pixels.color_signature(a) != pixels.color_signature(b):
+                    row["colorMismatch"] = True
+                    # Keep a proven difference even when color metadata also changed.
+                    if left == right and x == y:
+                        row["blocked"] = True
+                        result.append(row)
+                        continue
             except (OSError, ValueError, subprocess.SubprocessError, struct.error):
                 row["blocked"] = True
                 result.append(row)

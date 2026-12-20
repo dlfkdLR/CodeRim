@@ -1,6 +1,32 @@
 """Decode the complete images and bound differences against repeated animation captures."""
+import hashlib
 from pathlib import Path
 import subprocess
+
+
+def color_signature(image):
+    """Compare color declarations separately. Equal raw bytes can render differently."""
+    digest = hashlib.sha256()
+    with image.open("rb") as stream:
+        if stream.read(8) != b"\x89PNG\r\n\x1a\n":
+            raise ValueError("Invalid PNG header")
+        # Color space chunks precede IDAT. The decoder checks CRCs and the complete stream.
+        while True:
+            header = stream.read(8)
+            if len(header) != 8:
+                raise ValueError("Missing PNG image data")
+            length, tag = int.from_bytes(header[:4], "big"), header[4:]
+            if tag == b"IDAT":
+                return digest.hexdigest()
+            if tag in (b"gAMA", b"cHRM", b"sRGB", b"iCCP", b"cICP", b"mDCV", b"cLLI", b"sBIT"):
+                digest.update(header)
+                while length:
+                    block = stream.read(min(length, 65536))
+                    if not block:
+                        raise ValueError("Incomplete PNG color data")
+                    digest.update(block)
+                    length -= len(block)
+            stream.seek(length + 4, 1)
 
 
 def decode(decoder, image, raw_file):
@@ -47,6 +73,8 @@ def difference(decoder, first, second, raw_file):
     other_size, candidate = decode(decoder, second, raw_file)
     if size != other_size:
         raise ValueError(f"{first.name} dimensions differ: {size} and {other_size}")
+    if color_signature(first) != color_signature(second):
+        raise ValueError(f"{first.name} PNG color declarations differ")
     return {"size": size, **compare_rgba(size, original, candidate)}
 
 

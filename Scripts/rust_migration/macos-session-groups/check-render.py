@@ -8,9 +8,12 @@ import os
 from pathlib import Path
 import shlex
 import subprocess
+import sys
 import tempfile
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "ui_comparison"))
+from pixels import color_signature
 
 
 def main():
@@ -71,6 +74,7 @@ def main():
                 observations.append(
                     {
                         "phase": phase,
+                        "colorSHA256": color_signature(dest / f"{phase}.png"),
                         "size": size,
                         "visibleLabels": rows,
                         "sha256": hashlib.sha256(pixels).hexdigest(),
@@ -87,6 +91,8 @@ def main():
                 raise ValueError(
                     f"Visible session labels or view size differs in {mode} phase {left['phase']}"
                 )
+            if left["colorSHA256"] != right["colorSHA256"]:
+                raise ValueError(f"PNG color declarations differ in {mode} phase {left['phase']}")
             if left["sha256"] != right["sha256"]:
                 raise ValueError(
                     f"Decoded pixels differ in {mode} phase {left['phase']}"

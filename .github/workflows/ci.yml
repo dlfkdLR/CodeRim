@@ -148,6 +148,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Exercise original PNG channels and screenshot integrity
+        run: python3 -IB Tests/Scripts/png_comparison_tests.py
       - name: Prepare the iPhone simulator and Rust targets in parallel
         id: simulator
         run: exec bash Scripts/rust_migration/prepare_iphone_simulator.sh aarch64-apple-ios-sim x86_64-apple-ios

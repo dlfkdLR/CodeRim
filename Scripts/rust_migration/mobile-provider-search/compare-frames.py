@@ -15,7 +15,7 @@ import tempfile
 
 PIXEL_TOOLS = Path(__file__).resolve().parent.parent / "ui_comparison"
 sys.path.insert(0, str(PIXEL_TOOLS))
-from pixels import compare_rgba, decode
+from pixels import color_signature, compare_rgba, decode
 
 CAPTURES = {
     "ProviderSearchMeasurement/testSearch()": ("settled-provider-list", "settled-provider-match", "settled-no-provider"),
@@ -152,7 +152,9 @@ def collect_frames(bundles, scratch, device):
                         names = paths.get(state, [])
                         if len(names) != 1 or names[0] is None:
                             raise ValueError(f"Expected one PNG for {state}")
-                        size, data = decode(decoder, output / names[0], raw)
+                        image = output / names[0]
+                        size, data = decode(decoder, image, raw)
+                        colors = color_signature(image)
                     except (OSError, ValueError, subprocess.CalledProcessError) as error:
                         errors.setdefault(bundle.stem, {})[state] = str(error)
                         continue
@@ -161,7 +163,7 @@ def collect_frames(bundles, scratch, device):
                     saved = scratch / digest
                     if not saved.exists():
                         raw.replace(saved)
-                    captures[state][bundle.stem] = {"size": size, "sha256": digest}
+                    captures[state][bundle.stem] = {"size": size, "sha256": digest, "colorSHA256": colors}
     return captures, errors
 
 
@@ -178,7 +180,7 @@ def frame_report(sources, names, captures, errors, scratch, compared):
             if first is None or second is None or first["size"] != second["size"]:
                 count = None
             elif first["sha256"] == second["sha256"]:
-                count = 0
+                count = 0 if first.get("colorSHA256") == second.get("colorSHA256") else None
             else:
                 digests = tuple(sorted((first["sha256"], second["sha256"])))
                 key = (first["size"], digests)
