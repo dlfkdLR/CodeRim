@@ -290,28 +290,14 @@ public static class CompanionFile
             if (provider is null || ProviderCatalog.Find(provider.Id) is null || !ids.Add(provider.Id) || string.IsNullOrWhiteSpace(provider.Name)
                 || provider.AccountScope?.Length > 128
                 || provider.Limits is null || provider.Limits.Id != provider.Id || !Enum.IsDefined(provider.Limits.State)
-                || provider.Limits.Windows is null || provider.Limits.Windows.Count > 512)
+                || provider.Limits.Windows is null || provider.Limits.Windows.Count > ProviderReading.MaximumWindows)
                 throw new InvalidDataException("Invalid provider reading.");
-            ValidateReading(provider.Id, provider.Limits);
-            if (provider.CachedLimits is { } cached) ValidateReading(provider.Id, cached);
+            provider.Limits.Validate(provider.Id);
+            provider.CachedLimits?.Validate(provider.Id);
             if (provider.LocalUsage is { } local && (local.Scope != "this-pc" || local.Totals is null || local.Totals.Count > 4
                 || local.Totals.Any(x => x.Key is not ("today" or "week" or "month" or "all-time") || !x.Value.IsValid)))
                 throw new InvalidDataException("Invalid local usage.");
         }
-    }
-    private static void ValidateReading(string id, ProviderReading reading)
-    {
-        if (reading.Id != id || !Enum.IsDefined(reading.State) || reading.Windows is null || reading.Windows.Count > 512)
-            throw new InvalidDataException("Invalid provider cache.");
-        reading.CostUsage?.Validate();
-        reading.Account?.Validate();
-        var windows = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var window in reading.Windows)
-            if (window is null || string.IsNullOrWhiteSpace(window.Id) || !windows.Add(window.Id) || string.IsNullOrWhiteSpace(window.Name)
-                || window.DurationMinutes < 0 || window.UsedCount < 0 || window.RemainingCount < 0
-                || window.AccountLimitName is { } name && (string.IsNullOrWhiteSpace(name) || System.Text.Encoding.UTF8.GetByteCount(name) > 256 || name.Any(char.IsControl))
-                || window.UsedPercent is { } percent && (!double.IsFinite(percent) || percent < 0))
-                throw new InvalidDataException("Invalid quota window.");
     }
     public static LocalUsage Local(UsageSnapshot snapshot, DateTimeOffset now) => new("this-pc", snapshot.Quality == DataQuality.Exact ? "ready" : (snapshot.Quality == DataQuality.Partial || snapshot.RetainsPartialHistory) ? "partial" : snapshot.Quality == DataQuality.Stale ? "stale" : "unavailable", snapshot.UpdatedAt,
         snapshot.Through ?? snapshot.UpdatedAt ?? now, snapshot.TimeZoneIdentifier ?? "", new Dictionary<string, TokenUsage>(StringComparer.Ordinal) { ["today"] = snapshot.Today, ["week"] = snapshot.Week, ["month"] = snapshot.Month, ["all-time"] = snapshot.AllTime })

@@ -78,6 +78,21 @@ public sealed record ProviderReading(string Id, ReadingState State, IReadOnlyLis
     internal static LimitWindow? LocalHeadline(IReadOnlyList<LimitWindow> windows) =>
         windows.Where(x => x.UsedPercent is { } used && double.IsFinite(used)).MaxBy(x => x.UsedPercent)
         ?? (windows.Count == 0 ? null : windows[0]);
+    internal const int MaximumWindows = 512;
+    internal void Validate(string expectedId)
+    {
+        if (Id != expectedId || !Enum.IsDefined(State) || Windows is null || Windows.Count > MaximumWindows)
+            throw new InvalidDataException("Invalid provider cache.");
+        CostUsage?.Validate();
+        Account?.Validate();
+        var windows = new HashSet<string>(Windows.Count, StringComparer.Ordinal);
+        foreach (var window in Windows)
+            if (window is null || string.IsNullOrWhiteSpace(window.Id) || !windows.Add(window.Id) || string.IsNullOrWhiteSpace(window.Name)
+                || window.DurationMinutes < 0 || window.UsedCount < 0 || window.RemainingCount < 0
+                || window.AccountLimitName is { } name && (string.IsNullOrWhiteSpace(name) || System.Text.Encoding.UTF8.GetByteCount(name) > 256 || name.Any(char.IsControl))
+                || window.UsedPercent is { } percent && (!double.IsFinite(percent) || percent < 0))
+                throw new InvalidDataException("Invalid quota window.");
+    }
     public bool IsStale(DateTimeOffset now)
     {
         if (UpdatedAt is not { } updated) return true;

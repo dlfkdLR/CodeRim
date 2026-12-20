@@ -192,16 +192,21 @@ public static class ProviderParsers
         var quotas = Get(root, "quota_snapshots");
         if (quotas.ValueKind != JsonValueKind.Object) return [];
         var result = new List<LimitWindow>();
-        foreach (var quota in quotas.EnumerateObject().OrderBy(x => x.Name == "premium_interactions" ? 0 : 1))
+        var premiumCount = 0;
+        foreach (var quota in quotas.EnumerateObject())
         {
+            var id = quota.Name;
             var q = quota.Value;
             if (Get(q, "unlimited").ValueKind == JsonValueKind.True) continue;
             var total = Number(q, "entitlement"); var used = Number(q, "used"); var remaining = Number(q, "remaining");
             if (total == 0 || used is null && remaining is null) continue;
+            if (result.Count >= ProviderReading.MaximumWindows) throw new InvalidDataException("Too many Copilot quotas.");
             var reset = Date(Get(q, "reset_date")) ?? Date(Get(root, "quota_reset_date_utc")) ?? Date(Get(root, "quota_reset_date"));
-            result.Add(new LimitWindow(quota.Name, quota.Name.Replace('_', ' '),
+            var window = new LimitWindow(id, id.Replace('_', ' '),
                 total > 0 ? Math.Max(0, used ?? total.Value - remaining!.Value) / total * 100 : null,
-                reset, UsedCount: Count(q, "used"), RemainingCount: Count(q, "remaining"), Unit: "requests"));
+                reset, UsedCount: Count(q, "used"), RemainingCount: Count(q, "remaining"), Unit: "requests");
+            if (id == "premium_interactions") result.Insert(premiumCount++, window);
+            else result.Add(window);
         }
         return result;
     }

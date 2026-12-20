@@ -196,6 +196,43 @@ public sealed class SubscriptionProviderTests
     }
 
     [Theory]
+    [InlineData("""{"quota_snapshots":{"\ud800":{"used":1}}}""")]
+    [InlineData("""{"quota_snapshots":{"a":{"used":1,"reset_date":"\udfff"}}}""")]
+    [InlineData("""{"quota_snapshots":{"a":{"used":1,"entitlement":5e-324}}}""")]
+    [InlineData("""{"quota_snapshots":{"a":{"used":1},"\u0061":{"used":2}}}""")]
+    [InlineData("""{"quota_snapshots":{"a":{"used":1},"_":{"used":2}}}""")]
+    [InlineData("""{"quota_snapshots":{"\u2028":{"used":1}}}""")]
+    public async Task CopilotRejectsUnsavableReadingsBeforePublication(string body)
+    {
+        var requests = 0;
+        using var provider = new HttpProviders(new Handler(_ =>
+        {
+            requests++;
+            return new(HttpStatusCode.OK) { Content = new StringContent(body) };
+        }));
+        var reading = await provider.FetchAsync("copilot", "fixture", TestContext.Current.CancellationToken);
+        Assert.Equal(1, requests);
+        Assert.Equal(ReadingState.Error, reading.State);
+        Assert.Empty(reading.Windows);
+        Assert.Null(reading.UpdatedAt);
+        Assert.Equal("Unable to refresh. Check the provider connection.", reading.Message);
+    }
+
+    [Theory]
+    [InlineData(512, ReadingState.Ready)]
+    [InlineData(513, ReadingState.Error)]
+    public async Task CopilotSnapshotLimitCountsOnlyMeteredQuotas(int count, ReadingState state)
+    {
+        var quotas = Enumerable.Range(0, count).ToDictionary(i => "q" + i, _ => (object)new { used = 1 });
+        quotas.Add("hidden", new { used = 2, unlimited = true });
+        var body = JsonSerializer.Serialize(new { quota_snapshots = quotas });
+        using var provider = new HttpProviders(new Handler(_ => new(HttpStatusCode.OK) { Content = new StringContent(body) }));
+        var reading = await provider.FetchAsync("copilot", "fixture", TestContext.Current.CancellationToken);
+        Assert.Equal(state, reading.State);
+        Assert.Equal(state == ReadingState.Ready ? count : 0, reading.Windows.Count);
+    }
+
+    [Theory]
     [InlineData("""{"character_count":9,"character_limit":4,"open_invoices":[{"amount_due_cents":200}]}""", 9L, 0L, 225.0)]
     [InlineData("""{"character_count":2.0,"character_limit":4}""", 2L, 2L, 50.0)]
     [InlineData("""{"character_count":1,"character_count":3,"character_limit":4}""", 3L, 1L, 75.0)]

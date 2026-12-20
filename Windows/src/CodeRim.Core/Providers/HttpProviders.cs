@@ -135,9 +135,14 @@ public sealed partial class HttpProviders : IDisposable
             return new(id, ReadingState.Error, [], Message: "Unable to refresh. Check the provider connection.");
         }
     }
-    private static ProviderReading MeteredReading(string id, IReadOnlyList<LimitWindow> windows) =>
-        new(id, windows.Count > 0 ? ReadingState.Ready : ReadingState.Unavailable, windows, DateTimeOffset.Now,
-            windows.Count > 0 ? null : "No metered usage was returned.");
+    private static ProviderReading MeteredReading(string id, IReadOnlyList<LimitWindow> windows)
+    {
+        var reading = new ProviderReading(id, windows.Count > 0 ? ReadingState.Ready : ReadingState.Unavailable, windows,
+            DateTimeOffset.Now, windows.Count > 0 ? null : "No metered usage was returned.");
+        // A malformed quota must not prevent other providers from saving a snapshot.
+        if (id == "copilot") reading.Validate(id);
+        return reading;
+    }
 
     public static ProviderReading ParseMoonshot(JsonElement root, string region)
     {
@@ -164,7 +169,15 @@ public sealed partial class HttpProviders : IDisposable
     public static IReadOnlyList<LimitWindow> Parse(string id, JsonElement root)
     {
         if (id == "moonshot") return ParseMoonshot(root, "international").Windows;
-        if (id == "copilot") return Copilot(root);
+        if (id == "copilot")
+        {
+            // JsonDocument defers UTF-8 and surrogate checks until names and dates are read.
+            try { return Copilot(root); }
+            catch (InvalidOperationException error) when (error is not ObjectDisposedException)
+            {
+                throw new InvalidDataException("Invalid Copilot quota text.", error);
+            }
+        }
         if (id == "glm") return Glm(root);
         var result = new List<LimitWindow>();
         switch (id)
