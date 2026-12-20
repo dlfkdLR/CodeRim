@@ -2395,3 +2395,60 @@
 -            return Int((value * 30 * 24 * 60).rounded())
 +            return Int(exactly: (value * 30 * 24 * 60).rounded())
          }
+--- a/Sources/CodexBarCore/Providers/AiAnd/AiAndUsageFetcher.swift
++++ b/Sources/CodexBarCore/Providers/AiAnd/AiAndUsageFetcher.swift
+@@ -87,3 +87,4 @@
+         transport: any ProviderHTTPTransport = ProviderHTTPClient.shared,
+-        now: Date = Date()) async throws -> AiAndUsageSnapshot
++        now: Date = Date(),
++        distinctRequests: Bool = false) async throws -> AiAndUsageSnapshot
+     {
+@@ -93,2 +94,5 @@
+
++        // CodeRim treats the opaque pair as bytes, including canonically distinct Unicode.
++        struct Cursor: Hashable { let after: Data; let id: Data }
++        var cursors = Set<Cursor>()
+         var rows: [LogsEnvelope.Row] = []
+@@ -114,2 +118,7 @@
+             }
++            if distinctRequests {
++                guard !nextAfter.isEmpty, !nextAfterID.isEmpty,
++                      cursors.insert(Cursor(after: Data(nextAfter.utf8), id: Data(nextAfterID.utf8))).inserted
++                else { break }
++            }
+             after = nextAfter
+@@ -118,3 +127,3 @@
+
+-        return self.summarize(rows: rows, isComplete: isComplete, now: now)
++        return self.summarize(rows: rows, isComplete: isComplete, now: now, distinctRequests: distinctRequests)
+     }
+@@ -167,3 +176,4 @@
+         isComplete: Bool,
+-        now: Date) -> AiAndUsageSnapshot
++        now: Date,
++        distinctRequests: Bool) -> AiAndUsageSnapshot
+     {
+@@ -171,2 +181,3 @@
+         // currency, and only rows in that currency are summed.
++        var seen = Set<Data>()
+         var currency: String?
+@@ -183,2 +194,4 @@
+             guard rowCurrency == currency else { continue }
++            // Anonymous rows and rows without a price cannot identify a replay.
++            if distinctRequests, let id = row.id, !id.isEmpty, !seen.insert(Data(id.utf8)).inserted { continue }
+             total += cost
+@@ -209,4 +222,14 @@
+     struct Row: Decodable {
++        let id: String?
+         let cost: String?
+         let currency: String?
++
++        private enum CodingKeys: CodingKey { case id, cost, currency }
++
++        init(from decoder: Decoder) throws {
++            let fields = try decoder.container(keyedBy: CodingKeys.self)
++            self.id = try? fields.decode(String.self, forKey: .id)
++            self.cost = try fields.decodeIfPresent(String.self, forKey: .cost)
++            self.currency = try fields.decodeIfPresent(String.self, forKey: .currency)
++        }
+     }

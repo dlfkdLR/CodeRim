@@ -32,6 +32,62 @@ public sealed class LedgerProviderTests
         Assert.Empty((await empty.FetchAsync("aiand", "fixture", _ => null, TestContext.Current.CancellationToken)).Windows);
     }
     [Fact]
+    public async Task AiAndCountsNewChargesFromARepeatedCursorOnlyOnce()
+    {
+        var calls = 0;
+        using var provider = new NativeProviders(new Handler(_ => ++calls == 1
+            ? Ok("""{"data":[{"id":"one","cost":"1.25","currency":"usd"}],"has_more":true,"next_after":"t","next_after_id":"a"}""")
+            : Ok("""{"data":[{"id":"one","cost":"1.25","currency":"USD"},{"id":"two","cost":"1.25","currency":"USD"}],"has_more":true,"next_after":"t","next_after_id":"a"}""")));
+        var reading = await provider.FetchAsync("aiand", "fixture", _ => null, TestContext.Current.CancellationToken);
+        Assert.Equal(2, calls);
+        Assert.Equal(ReadingState.Partial, reading.State);
+        Assert.Equal($"{2.50m:N2} USD", reading.Headline!.DisplayValue);
+    }
+
+    [Fact]
+    public async Task AiAndOnlyTracksPricedRowsWithNonemptyStringIds()
+    {
+        using var provider = new NativeProviders(new Handler(_ => Ok("""
+            {"data":[{"id":"x","cost":null,"currency":"USD"},{"id":"x","cost":"0.10","currency":"USD"},
+                     {"id":"x","cost":"0.10","currency":"USD"},{"id":"X","cost":"1.25","currency":"USD"},
+                     {"cost":"1.20","currency":"USD"},{"cost":"1.20","currency":"USD"},
+                     {"id":7,"cost":"1.20","currency":"USD"}],"has_more":false}
+            """)));
+        var reading = await provider.FetchAsync("aiand", "fixture", _ => null, TestContext.Current.CancellationToken);
+        Assert.Equal(ReadingState.Ready, reading.State);
+        Assert.Equal($"{4.95m:N2} USD", reading.Headline!.DisplayValue);
+    }
+
+    [Fact]
+    public async Task AiAndMalformedLogIdentityKeepsThePriceAndInvalidCursorStopsPaging()
+    {
+        var calls = 0;
+        using var provider = new NativeProviders(new Handler(_ =>
+        {
+            calls++;
+            return Ok("""
+                {"data":[{"id":"\ud800","cost":"1.25","currency":"usd"},{"id":"\ud800","cost":"1.25","currency":"usd"}],
+                 "has_more":true,"next_after":"t","next_after_id":"\udfff"}
+                """);
+        }));
+        var reading = await provider.FetchAsync("aiand", "fixture", _ => null, TestContext.Current.CancellationToken);
+        Assert.Equal(1, calls);
+        Assert.Equal(ReadingState.Partial, reading.State);
+        Assert.Equal($"{2.50m:N2} USD", reading.Headline!.DisplayValue);
+    }
+
+    [Fact]
+    public async Task AiAndInvalidBillingTextDoesNotPublishAnIncompleteTotal()
+    {
+        using var provider = new NativeProviders(new Handler(_ => Ok("""
+            {"data":[{"cost":"1.25","currency":"usd"},{"cost":"2.50","currency":"\udfff"}],"has_more":false}
+            """)));
+        var reading = await provider.FetchAsync("aiand", "fixture", _ => null, TestContext.Current.CancellationToken);
+        Assert.Equal(ReadingState.Error, reading.State);
+        Assert.Empty(reading.Windows);
+    }
+
+    [Fact]
     public async Task LongCatActivePackPreventsLegacyQuotaMixing()
     {
         using var handler = new Handler(request =>

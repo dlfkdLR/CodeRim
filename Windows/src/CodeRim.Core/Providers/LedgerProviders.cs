@@ -16,6 +16,21 @@ public sealed partial class NativeProviders
         if (code.HasValue && code is not (0 or 200)) throw new InvalidDataException();
         var data = Get(root, "data"); return data.ValueKind == JsonValueKind.Undefined ? root : data;
     }
+    // JsonDocument can defer string validation until GetString. An unreadable
+    // optional ID is anonymous and an unusable cursor ends the page sequence.
+    // Never publish a total that silently omits an undecodable charge.
+    private static string? AiAndText(JsonElement owner, string field)
+    {
+        var value = Get(owner, field);
+        if (value.ValueKind != JsonValueKind.String) return null;
+        try { return value.GetString(); }
+        catch (InvalidOperationException error)
+        {
+            if (field is "id" or "next_after" or "next_after_id") return null;
+            throw new InvalidDataException("Invalid ai& billing text.", error);
+        }
+    }
+
     private static async Task<ProviderReading> FetchLedger(string id, Func<string, Task<JsonElement>> get, CancellationToken token)
     {
         var payloads = new Dictionary<string, JsonElement>(); var partial = false;
@@ -32,7 +47,7 @@ public sealed partial class NativeProviders
                 if (Get(page, "data").ValueKind != JsonValueKind.Array) { if (index == 0) throw new InvalidDataException(); break; }
                 payloads[index.ToString(CultureInfo.InvariantCulture)] = page;
                 if (Get(page, "has_more").ValueKind != JsonValueKind.True) { complete = true; break; }
-                if (Text(page, "next_after") is not { Length: > 0 and <= 1024 } after || Text(page, "next_after_id") is not { Length: > 0 and <= 1024 } afterId) break;
+                if (AiAndText(page, "next_after") is not { Length: > 0 and <= 1024 } after || AiAndText(page, "next_after_id") is not { Length: > 0 and <= 1024 } afterId) break;
                 next = endpoint + "&after=" + Uri.EscapeDataString(after) + "&after_id=" + Uri.EscapeDataString(afterId);
             }
             var reading = ParseLedger(id, payloads);
@@ -58,15 +73,18 @@ public sealed partial class NativeProviders
         if (id == "aiand")
         {
             decimal total = 0; string? currency = null;
+            var pricedRequests = new HashSet<string>(StringComparer.Ordinal);
             foreach (var page in payloads.Values)
             {
                 var rows = Get(page, "data"); if (rows.ValueKind != JsonValueKind.Array) continue;
                 foreach (var row in rows.EnumerateArray())
                 {
-                    if (!decimal.TryParse(Text(row, "cost"), NumberStyles.Float, CultureInfo.InvariantCulture, out var cost)
-                        || Text(row, "currency")?.Trim().ToUpperInvariant() is not { Length: > 0 and <= 16 } code) continue;
+                    if (!decimal.TryParse(AiAndText(row, "cost"), NumberStyles.Float, CultureInfo.InvariantCulture, out var cost)
+                        || AiAndText(row, "currency")?.Trim().ToUpperInvariant() is not { Length: > 0 and <= 16 } code) continue;
                     currency ??= code;
                     if (currency != code) continue;
+                    // Pages can overlap. Only a priced row in the selected currency claims its log ID.
+                    if (AiAndText(row, "id") is { Length: > 0 } logId && !pricedRequests.Add(logId)) continue;
                     try { total += cost; } catch (OverflowException) { throw new InvalidDataException(); }
                 }
             }

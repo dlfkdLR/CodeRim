@@ -1,7 +1,7 @@
 {
   "identity": "codexbar",
   "revision": "51ed16bdd3abe35ec53af99818e1b5f0d2a631d3",
-  "patch_sha256": "d2a361ed7ce0b5abb41d984cee94517005b03cbf25a43b11f57460c4841ad2ac",
+  "patch_sha256": "3fa2129b596cd93ab0fb129b03fd48ade382ad625785d96c11bace5733774d3b",
   "files": {
     "Sources/CodexBarCore/Providers/Cursor/CursorLocalCSVReader.swift": {
       "before": "761946f280f63d18ae8b61529e98f69c6c0649d74aae2fd9f20b8c6787a5737f",
@@ -38,6 +38,10 @@
     "Sources/CodexBarCore/Providers/Chutes/ChutesUsageStats.swift": {
       "before": "aa2d67533fa898d03a5c1e7d2dd563c65d0920da0f042292f4ace141075de9e4",
       "after": "47bb48c770f6551be6ac653bf26e45a7c58aee4292b5a0bf801e29756ff6540e"
+    },
+    "Sources/CodexBarCore/Providers/AiAnd/AiAndUsageFetcher.swift": {
+      "before": "4f4542f935dae5bbdbeaa69fe93b036e4cc52ebe05d27ac926befc7bcff496df",
+      "after": "36d61aa5730f785d5a182d00c6ff8c4caa7ec29ecbd617710df91d61c16873a7"
     }
   },
   "binary_cache": {

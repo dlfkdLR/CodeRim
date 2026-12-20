@@ -296,6 +296,12 @@ enum MigrationProviderAccess {
             // The existing CodeRim Fireworks API reader never writes the upstream tool's config.
             return try await ExtendedNotchProvider.fetchUpstream(descriptor, context: context)
         }
+        if descriptor.id == .aiand {
+            guard let key = AiAndSettingsReader.apiKey(environment: context.env) else { throw NotchProviderError.needsAuth }
+            let usage = try await AiAndUsageFetcher.fetchUsage(key, distinctRequests: true)
+            return ProviderFetchResult(usage: usage.toUsageSnapshot(), credits: nil, dashboard: nil,
+                sourceLabel: "api", strategyID: "aiand.api", strategyKind: .apiToken)
+        }
         if descriptor.id == .codebuff {
             guard let key = context.env["CODEBUFF_API_KEY"] else { throw NotchProviderError.needsAuth }
             let usage = try await CodebuffUsageFetcher.fetchUsage(apiKey: key, environment: context.env,
