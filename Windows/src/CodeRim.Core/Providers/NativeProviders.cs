@@ -563,6 +563,7 @@ public sealed partial class NativeProviders : IDisposable
         var root = payloads.GetValueOrDefault("main");
         if (id == "kimi") return ParseKimi(root);
         if (id == "amp") return ParseAmp(root);
+        if (id == "ollama") return OllamaReading(OllamaWindows(root));
         var windows = new List<LimitWindow>(); string? plan = null;
         void Percent(string key, string name, double? used, DateTimeOffset? reset = null, int minutes = 0)
         { if (used is >= 0 && double.IsFinite(used.Value)) windows.Add(new(key, name, used, reset, minutes)); }
@@ -576,18 +577,6 @@ public sealed partial class NativeProviders : IDisposable
                 {
                     var value = Get(Get(root, "usage"), key); var reset = Date(Get(value, "resetsAt"));
                     Percent(key, name, Number(value, "percent"), reset, minutes != 0 ? minutes : reset.HasValue ? (int)(reset.Value - reset.Value.AddMonths(-1)).TotalMinutes : 0);
-                }
-                break;
-            case "ollama":
-                foreach (var key in new[] { "monthly", "weekly", "session" })
-                {
-                    var value = Get(Get(root, "limits"), key);
-                    Percent(key, CultureInfo.InvariantCulture.TextInfo.ToTitleCase(key) + " usage", Number(value, "usage") * 100);
-                    var models = Get(value, "models");
-                    if (models.ValueKind == JsonValueKind.Array)
-                        foreach (var model in models.EnumerateArray())
-                            if (Text(model, "name") is { } name && Count(model, "request_count") is { } count)
-                                windows.Add(new(key + "." + name, name, UsedCount: count, Unit: "requests"));
                 }
                 break;
             case "grok":
@@ -684,11 +673,52 @@ public sealed partial class NativeProviders : IDisposable
                 Amount("balance", "Prepaid balance", remainingCredits); Amount("month", "Current month cost", Number(Get(Get(root, "usage"), "current_month"), "cost_usd"));
                 plan = Text(subscriptionQuota, "plan"); break;
         }
-        var source = id switch { "cursor" => "Cursor", "grok" => "Grok", "commandcode" => "Command Code", "ollama" => "Ollama", "opencode" => "OpenCode", _ => null };
+        var source = id switch { "cursor" => "Cursor", "grok" => "Grok", "commandcode" => "Command Code", "opencode" => "OpenCode", _ => null };
         return new(id, windows.Count > 0 ? ReadingState.Ready : ReadingState.Unavailable, windows.DistinctBy(x => x.Id).ToArray(), DateTimeOffset.Now,
             windows.Count > 0 ? null : "No metered usage was returned for this account.", source is null ? plan : ProviderAccountMetadata.DisplayText(plan),
             Account: source is null ? null : new(null, source));
     }
+    private static List<LimitWindow> OllamaWindows(JsonElement root)
+    {
+        var windows = new List<LimitWindow>();
+        try
+        {
+            var limits = Get(root, "limits");
+            foreach (var key in new[] { "monthly", "weekly", "session" })
+            {
+                var value = Get(limits, key);
+                if (Number(value, "usage") * 100 is >= 0 and double used && double.IsFinite(used))
+                    windows.Add(new(key, CultureInfo.InvariantCulture.TextInfo.ToTitleCase(key) + " usage", used));
+                var models = Get(value, "models");
+                if (models.ValueKind != JsonValueKind.Array) continue;
+                // IDs include the period. Only the first metered row per name counts.
+                var seen = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var model in models.EnumerateArray())
+                {
+                    if (Text(model, "name") is not { } name || Count(model, "request_count") is not { } count || !seen.Add(name)) continue;
+                    if (windows.Count >= ProviderReading.MaximumWindows) throw new InvalidDataException("Too many quota windows.");
+                    windows.Add(new(key + "." + name, name, UsedCount: count, Unit: "requests"));
+                }
+            }
+        }
+        catch (InvalidOperationException error) when (error is not ObjectDisposedException)
+        {
+            // JsonDocument defers UTF-8 and surrogate validation until a string is read.
+            throw new InvalidDataException("Invalid Ollama quota text.", error);
+        }
+        return windows;
+    }
+
+    private static ProviderReading OllamaReading(List<LimitWindow> windows)
+    {
+        var reading = new ProviderReading("ollama", windows.Count > 0 ? ReadingState.Ready : ReadingState.Unavailable,
+            windows, DateTimeOffset.Now, windows.Count > 0 ? null : "No metered usage was returned for this account.",
+            Account: new(null, "Ollama"));
+        reading.Validate("ollama");
+        Services.CompanionFile.CheckQuotaSize(reading);
+        return reading;
+    }
+
     private static string? CommandCodePlan(JsonElement subscription)
     {
         var plan = Text(subscription, "planId");

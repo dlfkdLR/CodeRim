@@ -143,7 +143,7 @@ public sealed partial class HttpProviders : IDisposable
         if (id == "copilot")
         {
             reading.Validate(id);
-            Services.CompanionFile.CheckCopilotSize(reading);
+            Services.CompanionFile.CheckQuotaSize(reading);
         }
         return reading;
     }

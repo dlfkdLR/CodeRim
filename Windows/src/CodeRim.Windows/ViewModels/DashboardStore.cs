@@ -337,9 +337,9 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
                 if (planUpdate.Plan is { } plan) accountPlans[id] = plan;
                 else accountPlans.Remove(id);
             }
-            // A large Copilot response may only overflow after adding the restart
+            // A large quota response may only overflow after adding the restart
             // cache and the other providers. Resolve that case before alerting.
-            var publishFirst = CompanionFile.HasLargeCopilotQuota(Readings[id]);
+            var publishFirst = CompanionFile.RequiresQuotaSizeCheck(Readings[id]);
             try { if (publishFirst) Persist(); }
             finally
             {
@@ -382,7 +382,12 @@ internal sealed partial class DashboardStore : INotifyPropertyChanged, IDisposab
             var published = CompanionFile.WriteDashboard(snapshot);
             if (!ReferenceEquals(published, snapshot))
             {
-                Readings["copilot"] = published.Providers.Single(p => p.Id == "copilot").Limits;
+                // WriteDashboard preserves order and reuses every unaffected provider.
+                for (var i = 0; i < published.Providers.Count; i++)
+                {
+                    var provider = published.Providers[i];
+                    if (!ReferenceEquals(provider, snapshot.Providers[i])) Readings[provider.Id] = provider.Limits;
+                }
                 if (pendingClearSnapshot is not null) pendingClearSnapshot = published;
             }
         }

@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json;
 using CodeRim.Core.Domain;
 using CodeRim.Core.Providers;
+using CodeRim.Core.Services;
 
 namespace CodeRim.Core.Tests;
 
@@ -27,6 +28,115 @@ public sealed class NativeProviderTests
         Assert.Equal(15.2, reading.Headline!.UsedPercent!.Value, 5); Assert.Null(reading.Headline.ResetsAt);
         Assert.Equal("requests", reading.Windows[1].Unit); Assert.Equal(8, reading.Windows[1].UsedCount);
     }
+    private sealed class OllamaHandler(byte[] body) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Assert.Equal(new Uri("https://ollama.com/api/usage"), request.RequestUri);
+            Assert.Equal(HttpMethod.Get, request.Method);
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(body) });
+        }
+    }
+
+    private static async Task<ProviderReading> FetchOllama(string json, bool invalidUtf8 = false)
+    {
+        var body = System.Text.Encoding.UTF8.GetBytes(json);
+        if (invalidUtf8) body[Array.IndexOf(body, (byte)'!')] = 0xff;
+        using var provider = new NativeProviders(new OllamaHandler(body));
+        return await provider.FetchAsync("ollama", "fixture", _ => null, TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
+    public async Task OllamaKeepsZeroUsageAndFirstMeteredModelPerPeriod()
+    {
+        var reading = await FetchOllama("""
+            {"limits":{"monthly":{"usage":0},"session":{"usage":1.5},"weekly":{"models":[
+              {"name":"a"},{"name":"a","request_count":0},{"name":"a","request_count":7},
+              {"name":"A","request_count":3},{"name":"서울","request_count":1}]}}}
+            """);
+        Assert.Equal(ReadingState.Ready, reading.State);
+        Assert.Equal(["monthly", "weekly.a", "weekly.A", "weekly.서울", "session"], reading.Windows.Select(x => x.Id));
+        Assert.Equal(0, reading.Headline!.UsedPercent);
+        Assert.Equal(0, reading.Windows[1].UsedCount);
+        Assert.Equal(150, reading.Windows[^1].UsedPercent);
+        Assert.Equal("Ollama", reading.Account!.Source);
+    }
+
+    [Theory]
+    [InlineData("", false)]
+    [InlineData("   ", false)]
+    [InlineData("\u3000", false)]
+    [InlineData("\\uD800", false)]
+    [InlineData("!", true)]
+    public async Task OllamaInvalidMeteredNameFailsOnlyThisRefresh(string name, bool invalidUtf8)
+    {
+        var reading = await FetchOllama("{\"limits\":{\"weekly\":{\"usage\":0.25,\"models\":[{\"name\":\""
+            + name + "\",\"request_count\":1}]}}}", invalidUtf8);
+        Assert.Equal(ReadingState.Error, reading.State);
+        Assert.Empty(reading.Windows);
+        Assert.Null(reading.UpdatedAt);
+        Assert.Equal("Unable to refresh provider usage. Check the connection.", reading.Message);
+    }
+
+    [Theory]
+    [InlineData(511, ReadingState.Ready)]
+    [InlineData(512, ReadingState.Error)]
+    public async Task OllamaCountsOnlyDistinctMeteredWindowsIncludingUsage(int count, ReadingState state)
+    {
+        var models = Enumerable.Range(0, count).Append(0).Select(i => new { name = "q" + i, request_count = 1 });
+        var reading = await FetchOllama(JsonSerializer.Serialize(new { limits = new { monthly = new { usage = 0, models } } }));
+        Assert.Equal(state, reading.State);
+        Assert.Equal(state == ReadingState.Ready ? 512 : 0, reading.Windows.Count);
+    }
+
+    [Theory]
+    [InlineData('a', 1020000, ReadingState.Ready)]
+    [InlineData('a', 1080000, ReadingState.Error)]
+    [InlineData('<', 360000, ReadingState.Error)]
+    public async Task OllamaAccountsForEscapingAndRestartCopy(char c, int length, ReadingState state)
+    {
+        var reading = await FetchOllama("{\"limits\":{\"monthly\":{\"models\":[{\"name\":\""
+            + new string(c, length) + "\",\"request_count\":1}]}}}");
+        Assert.Equal(state, reading.State);
+        if (state == ReadingState.Ready) Assert.Equal(length, Assert.Single(reading.Windows).Name.Length);
+        else Assert.Empty(reading.Windows);
+    }
+
+    [Theory]
+    [InlineData(ReadingState.Ready)]
+    [InlineData(ReadingState.Stale)]
+    public void OllamaDashboardIsolatesOnlyTheDominantReading(ReadingState state)
+    {
+        var now = DateTimeOffset.Now;
+        var name = new string('x', 1020000);
+        var limits = new ProviderReading("ollama", state, [new("weekly." + name, name, UsedCount: 7)], now);
+        var ollama = new CompanionProvider("ollama", "Ollama", true, null, limits, "scope", limits with { Account = new(null, "Ollama") });
+        var other = new string('a', 80000);
+        var copilot = new CompanionProvider("copilot", "GitHub Copilot", true, null,
+            new("copilot", ReadingState.Ready, [new(other, other, UsedCount: 4)], now));
+        var snapshot = new CompanionSnapshot(1, now, [copilot, ollama]);
+        var directory = Directory.CreateTempSubdirectory("coderim-ollama-");
+        try
+        {
+            var path = Path.Combine(directory.FullName, "snapshot.json");
+            CompanionFile.Write(snapshot with { Providers = [ollama] }, path);
+            var before = File.ReadAllBytes(path);
+            Assert.Throws<InvalidDataException>(() => CompanionFile.Write(snapshot, path));
+            Assert.Equal(before, File.ReadAllBytes(path));
+            var published = CompanionFile.WriteDashboard(snapshot, path);
+            Assert.Same(copilot, published.Providers[0]);
+            foreach (var result in new[] { published, CompanionFile.Read(path) })
+            {
+                Assert.Equal(4, result.Providers[0].Limits.Headline!.UsedCount);
+                Assert.Equal(ReadingState.Error, result.Providers[1].Limits.State);
+                Assert.Empty(result.Providers[1].Limits.Windows);
+                Assert.Equal("scope", result.Providers[1].AccountScope);
+                Assert.Null(result.Providers[1].CachedLimits);
+            }
+        }
+        finally { directory.Delete(true); }
+    }
+
     [Fact]
     public void CursorUsesAutoInsteadOfBlendedTotal()
     {

@@ -168,29 +168,32 @@ public static class CompanionFile
     }
     // Only large identifiers can dominate a snapshot. This threshold selects a size
     // check, never a rejection. A name can occur in the ID, label, headline and cache.
-    public static bool HasLargeCopilotQuota(ProviderReading reading)
+    public static bool RequiresQuotaSizeCheck(ProviderReading reading)
     {
-        if (reading.Id != "copilot" || reading.State is not (ReadingState.Ready or ReadingState.Stale)) return false;
+        if (reading.Id is not ("copilot" or "ollama") || reading.State is not (ReadingState.Ready or ReadingState.Stale)) return false;
         var remaining = MaximumBytes / 128;
         for (var i = 0; i < reading.Windows.Count; i++)
             if ((remaining -= reading.Windows[i].Id.Length) < 0) return true;
         return false;
     }
 
-    internal static void CheckCopilotSize(ProviderReading reading)
+    internal static void CheckQuotaSize(ProviderReading reading)
     {
-        if (!HasLargeCopilotQuota(reading)) return;
-        // The connector derives the label by replacing underscores with spaces.
-        // Both are single bytes in the disk encoder. Count the first window twice
-        // for Headline. Reject obvious overflows before allocating the full payload.
+        if (!RequiresQuotaSizeCheck(reading)) return;
+        // Headline repeats the first window. When account metadata is present
+        // the dashboard also keeps the original reading for a same-owner restart.
         long textBytes = 0;
+        var copies = reading.Account is null ? 1L : 2L;
         for (var i = 0; i < reading.Windows.Count; i++)
         {
-            var id = reading.Windows[i].Id;
-            textBytes += (i == 0 ? 4L : 2L) * JsonEncodedText.Encode(id, SnapshotWriteOptions.Encoder).EncodedUtf8Bytes.Length;
+            var window = reading.Windows[i];
+            var bytes = JsonEncodedText.Encode(window.Id, SnapshotWriteOptions.Encoder).EncodedUtf8Bytes.Length
+                + JsonEncodedText.Encode(window.Name, SnapshotWriteOptions.Encoder).EncodedUtf8Bytes.Length;
+            textBytes += copies * (i == 0 ? 2 : 1) * bytes;
             if (textBytes > MaximumBytes) throw new InvalidDataException("Snapshot is too large.");
         }
-        var provider = new CompanionProvider(reading.Id, ProviderCatalog.Find(reading.Id)!.Name, true, null, reading);
+        var provider = new CompanionProvider(reading.Id, ProviderCatalog.Find(reading.Id)!.Name, true, null,
+            reading with { Account = null }, CachedLimits: reading.Account is null ? null : reading);
         var minimum = new CompanionSnapshot(1, reading.UpdatedAt!.Value, [provider]);
         if (Encode(minimum).Length > MaximumBytes) throw new InvalidDataException("Snapshot is too large.");
     }
@@ -202,22 +205,26 @@ public static class CompanionFile
     public static CompanionSnapshot WriteDashboard(CompanionSnapshot snapshot, string? path = null)
     {
         var payload = Encode(snapshot);
-        if (payload.Length > MaximumBytes &&
-            snapshot.Providers.Any(p => HasLargeCopilotQuota(p.Limits)))
+        if (payload.Length > MaximumBytes)
         {
-            var error = new ProviderReading("copilot", ReadingState.Error, [],
-                Message: "Unable to refresh. Check the provider connection.");
-            var isolated = snapshot with
+            foreach (var provider in snapshot.Providers)
             {
-                Providers = snapshot.Providers.Select(p => p.Id == "copilot"
-                    ? p with { Limits = error, CachedLimits = null } : p).ToArray()
-            };
-            var smaller = Encode(isolated);
-            // Do not discard a small, valid reading to make space for unrelated data.
-            if (smaller.Length < payload.Length - smaller.Length)
-            {
+                if (!RequiresQuotaSizeCheck(provider.Limits)) continue;
+                var error = new ProviderReading(provider.Id, ReadingState.Error, [],
+                    Message: provider.Id == "ollama" ? "Unable to refresh provider usage. Check the connection."
+                        : "Unable to refresh. Check the provider connection.");
+                var isolated = snapshot with
+                {
+                    Providers = snapshot.Providers.Select(p => p.Id == provider.Id
+                        ? p with { Limits = error, CachedLimits = null } : p).ToArray()
+                };
+                var smaller = Encode(isolated);
+                // Preserve the previous file if no single quota dominates the
+                // overflow or if removing that quota would still exceed the cap.
+                if (smaller.Length > MaximumBytes || smaller.Length >= payload.Length - smaller.Length) continue;
                 snapshot = isolated;
                 payload = smaller;
+                break;
             }
         }
         WritePayload(payload, path);
