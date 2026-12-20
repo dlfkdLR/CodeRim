@@ -10,13 +10,25 @@ internal sealed class CredentialVault
     private int revision;
     internal Action? BeforeCompareExchange { get; set; }
     public string? Load(string id) => LoadVersioned(id)?.Value;
-    internal Snapshot? LoadVersioned(string id) => entries.GetValueOrDefault(id);
+    internal Action<string>? AfterLoad { get; set; }
+    internal Snapshot? LoadVersioned(string id)
+    {
+        var saved = entries.GetValueOrDefault(id);
+        AfterLoad?.Invoke(id);
+        return saved;
+    }
     public void Save(string id, string value) => entries[id] = new(value, (++revision).ToString(System.Globalization.CultureInfo.InvariantCulture));
     internal bool SaveIfUnchanged(string id, string? expectedVersion, string value)
     {
         BeforeCompareExchange?.Invoke();
         if (LoadVersioned(id)?.Version != expectedVersion) return false;
         Save(id, value); return true;
+    }
+    internal string? Version(string id) => LoadVersioned(id)?.Version;
+    internal bool DeleteIfUnchanged(string id, string version)
+    {
+        BeforeCompareExchange?.Invoke();
+        return Version(id) == version && entries.Remove(id);
     }
     public void Delete(string id) => entries.Remove(id);
     internal void PublishClaudeHookIdentity(string selectionVersion, string accountsVersion, LoginIdentity identity, string executable)
@@ -39,8 +51,11 @@ internal static class ProviderConnections
 }
 internal static class IsolatedAccountSignIn
 {
+    internal static SavedLogin? Result { get; set; }
     internal static Task<SavedLogin> RunAsync(string provider, string executable, CancellationToken token)
-        => throw new InvalidOperationException("Synthetic fixture must never launch a sign-in.");
+        => Result is { } login && provider == login.Provider
+            ? Task.FromResult(login)
+            : throw new InvalidOperationException("Synthetic fixture must never launch a sign-in.");
     internal static IReadOnlyDictionary<string, string?> EnvironmentFor(string provider, string root)
         => new Dictionary<string, string?> { ["CODEX_HOME"] = root };
 }

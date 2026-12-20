@@ -19,9 +19,10 @@ with tempfile.TemporaryDirectory(prefix='coderim-owned-account-qa-') as tmp:
     out = scratch / 'app'
     library = args.library.resolve(strict=True)
     project = root / 'Windows/src/CodeRim.Windows/CodeRim.Windows.csproj'
-    subprocess.run(['dotnet', 'build', project, '-c', 'Release', '-r', args.rid, '--self-contained', 'false',
-                    '-m:1', '-p:PublishSingleFile=false', '-p:CodeRimRustAccounting=true',
-                    '-p:CodeRimRustAccountingLibrary=' + str(library), '-o', out], check=True)
+    build_options = ['-c', 'Release', '-r', args.rid, '--self-contained', 'false', '-m:1',
+                     '-p:PublishSingleFile=false', '-p:CodeRimRustAccounting=true',
+                     '-p:CodeRimRustAccountingLibrary=' + str(library)]
+    subprocess.run(['dotnet', 'build', project, *build_options, '-o', out], check=True)
     receipt = scratch / 'result.json'
     process = subprocess.run([out / 'CodeRim.exe', '--smoke-test-owned-accounts', receipt], timeout=90)
     if process.returncode != 0 or not receipt.is_file():
@@ -37,3 +38,10 @@ with tempfile.TemporaryDirectory(prefix='coderim-owned-account-qa-') as tmp:
     assert report['syntheticWeeklyPercent'] == 25 and report['syntheticDisconnected']
     assert report['veniceBalance'] == 'DIEM 2.63 / 8.00 epoch allocation' and report['veniceDisconnected']
     print(f"{args.rid}: {report['providers']} provider routes, device approval, DPAPI restore and explicit API key passed")
+
+    # The regular Windows workflow exercises the managed fallback. Require the
+    # linked account path here, including list conflicts with a quota renewal.
+    probe = scratch / 'probe'
+    tests = root / 'Windows/tests/CodeRim.SavedAccountProbeTests/CodeRim.SavedAccountProbeTests.csproj'
+    subprocess.run(['dotnet', 'build', tests, *build_options, '-o', probe], check=True)
+    subprocess.run([probe / 'CodeRim.SavedAccountProbeTests.exe', '--require-owned'], check=True, timeout=90)

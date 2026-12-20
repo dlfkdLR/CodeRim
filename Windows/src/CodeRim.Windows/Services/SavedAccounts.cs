@@ -12,6 +12,10 @@ internal sealed record SavedLogin(string Provider, LoginIdentity Identity, strin
     string? OfficialExecutable = null);
 internal sealed class AccountSwitchCommittedException() : InvalidOperationException(
     "The Codex login was changed, but verification did not finish. Check the current account in the official CLI before retrying.");
+internal sealed class SavedAccountConflictException() : IOException(
+    "Saved accounts changed. Check the account list and try again.");
+internal sealed class AccountRemovalCommittedException(Exception cause) : IOException(
+    "Account removed. CodeRim could not clear its selection. Check access to the Windows credential store.", cause);
 internal sealed class SavedAccounts(CredentialVault vault, Func<AccountOperationLease>? operationLease = null)
 {
     internal delegate Task<JsonElement> CodexRpc(string executable, string method, CancellationToken token);
@@ -37,18 +41,41 @@ internal sealed class SavedAccounts(CredentialVault vault, Func<AccountOperation
     private static string AccountsKey(string provider) =>
         (OwnedProviderAccess.Enabled ? "official-accounts:" : "accounts:") + provider;
 
-    internal IReadOnlyList<SavedLogin> Read(string provider)
+    internal IReadOnlyList<SavedLogin> Read(string provider) => ReadList(provider).Accounts;
+
+    private (SavedLogin[] Accounts, string? Version) ReadList(string provider)
     {
-        var json = vault.Load(AccountsKey(provider));
-        if (json is null) return [];
-        return ParseSaved(provider, json);
+        var snapshot = vault.LoadVersioned(AccountsKey(provider));
+        return snapshot is null ? ([], null) : (ParseSaved(provider, snapshot.Value), snapshot.Version);
     }
+
+    // Quota renewals commit outside the account operation lease. Never overwrite
+    // a newer list, even when the user is editing a different row.
+    private void WriteList(string provider, string? version, string json)
+    {
+        var key = AccountsKey(provider);
+        if (!OwnedProviderAccess.Enabled) vault.Save(key, json);
+        else if (!vault.SaveIfUnchanged(key, version, json))
+            throw new SavedAccountConflictException();
+    }
+
+    private bool ClearSelection(string provider, string id)
+    {
+        var key = "selected-account:" + provider;
+        return vault.LoadVersioned(key) is not { } marker || marker.Value != id ||
+            vault.DeleteIfUnchanged(key, marker.Version);
+    }
+
     internal SavedLogin? SelectedForCodeRim(string provider)
     {
-        var selection = vault.LoadVersioned("selected-account:" + provider);
+        var selectionKey = "selected-account:" + provider;
+        var selection = vault.LoadVersioned(selectionKey);
         if (selection is null || vault.LoadVersioned(AccountsKey(provider)) is not { } snapshot) return null;
         var accounts = ParseSaved(provider, snapshot.Value);
         var selected = accounts.SingleOrDefault(account => account.Identity.Id == selection.Value);
+        // A re-add can retire an orphaned selection between the two reads.
+        if (OwnedProviderAccess.Enabled && selected is not null && vault.Version(selectionKey) != selection.Version)
+            return null;
         if (OwnedProviderAccess.Enabled && provider == "claude" && selected is not null &&
             accounts.Count(x => x.Identity.Email == selected.Identity.Email && x.Identity.Organization == selected.Identity.Organization) == 1 &&
             (selected.OfficialExecutable ?? ProviderConnections.ResolveExecutable("claude.exe")) is { } executable)
@@ -106,15 +133,25 @@ internal sealed class SavedAccounts(CredentialVault vault, Func<AccountOperation
     internal LoginIdentity? StoreRotatedIdentity(SavedLogin original, string renewedCredential)
     {
         var provider = original.Provider; var id = original.Identity.Id;
-        var snapshot = vault.LoadVersioned(AccountsKey(provider));
+        var key = AccountsKey(provider);
+        var snapshot = vault.LoadVersioned(key);
         if (snapshot is null) return null;
         var renewed = ParseLogin(provider, renewedCredential, null);
         if (renewed.Identity.Id != id) return null;
-        var accounts = ParseSaved(provider, snapshot.Value);
-        if (accounts.SingleOrDefault(x => x.Identity.Id == id)?.Credential != original.Credential) return null;
-        var updated = accounts.Select(x => x.Identity.Id == id ? renewed : x).ToArray();
-        return vault.SaveIfUnchanged(AccountsKey(provider), snapshot.Version, JsonSerializer.Serialize(updated))
-            ? renewed.Identity : null;
+        for (var attempt = 0; ; attempt++)
+        {
+            var accounts = ParseSaved(provider, snapshot.Value);
+            var current = accounts.SingleOrDefault(x => x.Identity.Id == id);
+            if (current?.Credential != original.Credential || (OwnedProviderAccess.Enabled && current != original)) return null;
+            var updated = accounts.Select(x => x.Identity.Id == id ? renewed : x).ToArray();
+            if (vault.SaveIfUnchanged(key, snapshot.Version, JsonSerializer.Serialize(updated))) return renewed.Identity;
+
+            // An unrelated edit can commit while the probe saves the only
+            // renewed login. Rebase once, only if the full target row still matches.
+            if (!OwnedProviderAccess.Enabled || attempt != 0) return null;
+            snapshot = vault.LoadVersioned(key);
+            if (snapshot is null) return null;
+        }
     }
     internal static string? CurrentAccountLabel(string provider, bool synthetic)
     {
@@ -210,13 +247,18 @@ internal sealed class SavedAccounts(CredentialVault vault, Func<AccountOperation
     // True only when this save replaced a login already in the vault.
     private bool Save(SavedLogin account)
     {
-        var previous = Read(account.Provider);
+        var (previous, version) = ReadList(account.Provider);
         var entries = previous.Where(x => x.Identity.Id != account.Identity.Id).Append(account).ToArray();
         if (entries.Length > 12) throw new InvalidOperationException("You can save up to 12 accounts per provider.");
         var json = JsonSerializer.Serialize(entries);
         if (json.Length > 500000) throw new InvalidOperationException("The saved account vault is full.");
-        vault.Save(AccountsKey(account.Provider), json);
-        return entries.Length == previous.Count;
+        var replaced = entries.Length == previous.Length;
+        // Removal commits the list first. An interrupted removal must not
+        // silently select a later sign-in with the same ID.
+        if (OwnedProviderAccess.Enabled && !replaced && !ClearSelection(account.Provider, account.Identity.Id))
+            throw new SavedAccountConflictException();
+        WriteList(account.Provider, version, json);
+        return replaced;
     }
     internal void Remove(string provider, string id)
     {
@@ -224,9 +266,18 @@ internal sealed class SavedAccounts(CredentialVault vault, Func<AccountOperation
         try
         {
             using var lease = acquireOperation();
-            vault.Save(AccountsKey(provider), JsonSerializer.Serialize(Read(provider).Where(x => x.Identity.Id != id).ToArray()));
-            if (OwnedProviderAccess.Enabled && vault.Load("selected-account:" + provider) == id)
-                vault.Delete("selected-account:" + provider);
+            var (previous, version) = ReadList(provider);
+            WriteList(provider, version, JsonSerializer.Serialize(previous.Where(x => x.Identity.Id != id).ToArray()));
+            // A selection made after this commit belongs to the newer writer.
+            if (OwnedProviderAccess.Enabled)
+            {
+                try { _ = ClearSelection(provider, id); }
+                catch (Exception error) when (error is IOException or UnauthorizedAccessException or
+                    InvalidDataException or System.Security.Cryptography.CryptographicException)
+                {
+                    throw new AccountRemovalCommittedException(error);
+                }
+            }
         }
         finally { Interlocked.Exchange(ref switching, 0); }
     }

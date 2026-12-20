@@ -75,7 +75,7 @@ internal sealed class AccountsPane : DockPanel
     {
         if (busy || SavedAccounts.OperationInProgress) { feedback.Text = "Wait for the current account operation to finish."; return; }
         using var cancellation = new CancellationTokenSource(); signInCancellation = cancellation;
-        string? busyMessage = null;
+        string? operationMessage = null;
         ShowSignInProgress(true);
         try
         {
@@ -93,9 +93,10 @@ internal sealed class AccountsPane : DockPanel
             await RefreshAccountsAsync(); feedback.Text = "Account added. Select Switch when you want to use it.";
         }
         catch (OperationCanceledException) { feedback.Text = "Sign-in cancelled. Your current account is unchanged."; }
-        catch (AccountOperationBusyException error) { busyMessage = error.UserMessage; feedback.Text = busyMessage; }
+        catch (AccountOperationBusyException error) { operationMessage = error.UserMessage; }
+        catch (SavedAccountConflictException error) { operationMessage = error.Message; }
         catch (Exception e) when (e is not OutOfMemoryException) { feedback.Text = "The new account could not be verified. Your current CLI login and saved accounts are unchanged."; }
-        finally { signInCancellation = null; ShowSignInProgress(false); Populate(); if (busyMessage is not null) feedback.Text = busyMessage; }
+        finally { signInCancellation = null; ShowSignInProgress(false); Populate(); if (operationMessage is not null) feedback.Text = operationMessage; }
     }
     private void CancelSignIn() => signInCancellation?.Cancel();
     private void SetBusy(bool active)
@@ -267,7 +268,7 @@ internal sealed class AccountsPane : DockPanel
                     System.Windows.Automation.AutomationProperties.SetName(view, "View limits for " + account.Identity.Email);
                     view.Margin = new Thickness(0, 0, 4, 0); actions.Children.Add(view);
                 }
-                var remove = Ui.Button("Remove", () => Run(() => { if (MessageBox.Show(Window.GetWindow(this), "Remove the saved login for " + account.Identity.Email + "? Its current CLI session and usage history are preserved.", "Remove saved account", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes) { accounts.Remove(provider, account.Identity.Id); if (OwnedProviderAccess.Enabled) store.InvalidateAccount(provider); Populate(); } }));
+                var remove = Ui.Button("Remove", () => RemoveAccount(account));
                 System.Windows.Automation.AutomationProperties.SetName(remove, "Remove saved account " + account.Identity.Email);
                 // A borderless minus-in-circle, as macOS draws it.
                 remove.Content = new System.Windows.Shapes.Path { Data = System.Windows.Media.Geometry.Parse("M8,1 A7,7 0 1 1 7.99,1 Z M4.5,8 H11.5"),
@@ -282,10 +283,30 @@ internal sealed class AccountsPane : DockPanel
         }
         catch (Exception e) when (e is not OutOfMemoryException) { feedback.Text = "Saved accounts could not be read. Check access to the Windows user credential store."; }
     }
-    private void Run(Action action)
+    private void RemoveAccount(SavedLogin account)
     {
-        try { action(); }
+        try
+        {
+            if (MessageBox.Show(Window.GetWindow(this), "Remove the saved login for " + account.Identity.Email +
+                "? Its current CLI session and usage history are preserved.", "Remove saved account",
+                MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            string? warning = null;
+            try { accounts.Remove(provider, account.Identity.Id); }
+            catch (AccountRemovalCommittedException error) { warning = error.Message; }
+            if (OwnedProviderAccess.Enabled) store.InvalidateAccount(provider);
+            // A successful retry retires the earlier conflict. Populate may
+            // still need to report a fresh failure reading the vault.
+            feedback.Text = string.Empty;
+            Populate();
+            if (warning is not null) feedback.Text = warning;
+        }
+        catch (SavedAccountConflictException error) { Populate(); feedback.Text = error.Message; }
+        catch (AccountOperationBusyException blocked) { feedback.Text = blocked.UserMessage; }
         catch (Exception e) when (e is not OutOfMemoryException)
-        { feedback.Text = e is AccountOperationBusyException blocked ? blocked.UserMessage : SavedAccounts.OperationInProgress ? "Wait for the current account operation to finish, then retry." : "A complete CLI subscription login is required. Finish sign-in through the official provider CLI, then retry."; }
+        {
+            feedback.Text = SavedAccounts.OperationInProgress ? "Wait for the current account operation to finish, then retry."
+                : OwnedProviderAccess.Enabled ? "Check the saved account list and access to the Windows credential store."
+                : "A complete CLI subscription login is required. Finish sign-in through the official provider CLI, then retry.";
+        }
     }
 }
