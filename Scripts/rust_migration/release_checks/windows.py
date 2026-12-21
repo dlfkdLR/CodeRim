@@ -520,6 +520,24 @@ def _inspect(src, dest, arch, candidate):
     return checks, renders, desktop
 
 
+def _window_renders(src, dest, candidate):
+    # The WPF renderer and PrintWindow draw the fixture itself. Neither proves
+    # that the client was visible. Never retain the public desktop bitmap.
+    renders = {}
+    for name in DESKTOP:
+        wpf = src / f"windows-{name}.png"
+        renders[name] = _png(wpf)
+        shutil.copyfile(wpf, dest / wpf.name)
+        if candidate:
+            receipt = _receipt(dest / f"windows-{name}.screen.png.capture.json")
+            if any(attempt.get("HasDrawing") is True for attempt in receipt["attempts"]):
+                # The HWND image can be clipped and uses device pixels, unlike WPF.
+                owned = src / f"windows-{name}.screen.hwnd.png"
+                _png(owned)
+                shutil.copyfile(owned, dest / owned.name)
+    return renders
+
+
 def _revision(git, source, env):
     def read(*options):
         return subprocess.check_output(
@@ -628,6 +646,7 @@ def run(args, root, out):
             rows.append(_row("release scope", "UNVERIFIED",
                              "Package smoke, tray, hosted parity, physical input, startup and install tests are separate."))
             return report
+        window_renders = {}
         for side in ("reference", "candidate"):
             captures = base / (side + "-captures")
             try:
@@ -646,6 +665,12 @@ def run(args, root, out):
                 if progress.exists():
                     shutil.copyfile(_plain(progress), out / (side + "-progress.json"))
                 rows.append(_row(side, "FAIL", f"Native smoke or required evidence failed ({type(error).__name__})."))
+            if side in pairs:
+                try:
+                    window_renders[side] = _window_renders(captures, out / side, side == "candidate")
+                except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+                    rows.append(_row(side + " window renders", "FAIL",
+                                     f"Incomplete WPF or PrintWindow evidence ({type(error).__name__})."))
             if not _clean_desktop():
                 rows.append(_row("desktop recovery", "FAIL", "Desktop unavailable or startup registration remains. Discard this profile."))
                 return report
@@ -662,6 +687,10 @@ def run(args, root, out):
                              ", ".join(missing) or f"{len(DESKTOP)} complete native client areas verified against desktop."))
         else:
             rows.append(_row("paired comparison", "FAIL", "Missing native evidence."))
+        if len(window_renders) == 2:
+            different = [key for key in DESKTOP if window_renders["reference"][key] != window_renders["candidate"][key]]
+            rows.append(_row("window WPF PNG bytes", "FAIL" if different else "PASS",
+                             ", ".join(different) or f"All {len(DESKTOP)} WPF window pairs identical."))
         try:
             bridge = base / "candidate" / BRIDGE
             if args.reference_source and _sha(_plain(bridge)) != candidate[BRIDGE]:

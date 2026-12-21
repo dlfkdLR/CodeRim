@@ -76,6 +76,45 @@ class WindowsEvidence(unittest.TestCase):
         return (len(data).to_bytes(4, "big") + kind + data
                 + zlib.crc32(kind + data).to_bytes(4, "big"))
 
+    def test_window_renders_never_substitute_for_verified_desktop_pixels(self):
+        chunk = self.png_chunk
+        header = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", b"\0\0\0\1\0\0\0\1\x08\x02\0\0\0")
+        image = header + chunk(b"IDAT", zlib.compress(b"\0\x10\x20\x30")) + chunk(b"IEND", b"")
+        name = "windows-notch-shell-Top.screen.hwnd.png"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            src = root / "src"
+            src.mkdir()
+            for key in win.DESKTOP:
+                (src / f"windows-{key}.png").write_bytes(image)
+                (src / f"windows-{key}.screen.png").write_bytes(b"unverified screen")
+            (src / name).write_bytes(image)
+            receipt = dict(captureStatus="fixture-ownership-incomplete", screenPixelsVerified=False,
+                           attempts=[dict(HasDrawing=True), dict(HasDrawing=False)])
+            self.assertIsNone(win._verified_client(receipt))
+            for candidate in (False, True):
+                dest = root / str(candidate)
+                dest.mkdir()
+                if candidate:
+                    for key in win.DESKTOP:
+                        draw = receipt if key == "notch-shell-Top" else {"attempts": [dict(HasDrawing=False)]}
+                        (dest / f"windows-{key}.screen.png.capture.json").write_text(json.dumps(draw))
+                renders = win._window_renders(src, dest, candidate)
+                self.assertEqual(len(renders), 10)
+                self.assertEqual(set(renders.values()), {hashlib.sha256(image).hexdigest()})
+                self.assertEqual(len(list(dest.glob("*.png"))), 10 + int(candidate))
+                self.assertFalse(list(dest.glob("*.screen.png")))
+                self.assertEqual((dest / name).exists(), candidate)
+            (src / name).write_bytes(image[:-1])
+            with self.assertRaises(ValueError):
+                win._window_renders(src, dest, True)
+            (src / name).unlink()
+            with self.assertRaises(FileNotFoundError):
+                win._window_renders(src, dest, True)
+            (src / "windows-notch-shell-Top.png").write_bytes(image[:-1])
+            with self.assertRaises(ValueError):
+                win._window_renders(src, dest, False)
+
     def test_only_complete_single_frame_smoke_images(self):
         chunk = self.png_chunk
 
