@@ -122,15 +122,74 @@ def launch_counters(sample):
 
 
 
-def launch_stages(events, executable, process, offset):
+def launch_activity(events, observation):
+    """Compare thread identity only within this launch, never across processes or reports."""
+    absent = observation["notch_probe"]["last_absent_ms"]
+    visible = observation["visible_window_ms"]
+    # Use the full clock drift limit plus timestamp precision, not the measured
+    # endpoint difference as an assertion of sub-millisecond accuracy.
+    guard_ms = 1.001
+
+    def position(ms):
+        if ms - guard_ms > visible:
+            return "after_visible_response"
+        if absent is not None:
+            if ms + guard_ms < absent["start"]:
+                return "before_absent_request"
+            if ms - guard_ms > absent["start"] and ms + guard_ms < visible:
+                return "observation_interval"
+        return "unknown"
+
+    start = events["will_finish_ms"]
+    if len(start) != 1:
+        return {"unavailable": "missing or ambiguous willFinishLaunching"}
+    origin, thread = start[0]
+
+    def relation(other):
+        if other is None or thread is None:
+            return "unknown"
+        return "same" if thread == other else "different"
+
+    def single(items):
+        if len(items) != 1 or items[0][0] <= origin:
+            return {"count": len(items), "thread": "unknown", "position": "unknown"}
+        ms, other = items[0]
+        return {"count": 1, "ms": ms, "thread": relation(other), "position": position(ms)}
+
+    # Delivery can be reordered. Equal event timestamps cannot establish order.
+    panels = sorted(events["panel_ms"], key=lambda pair: pair[0])
+    first = single(panels[:1])
+    later = dict(before_absent_request=0, observation_interval=0, after_visible_response=0, unknown=0)
+    last_before = None
+    if len(panels) > 1 and panels[0][0] == panels[1][0]:
+        first = {"count": 1, "thread": "unknown", "position": "unknown"}
+    for ms, other in panels[1:]:
+        label = position(ms) if first["thread"] == relation(other) == "same" else "unknown"
+        later[label] += 1
+        if label == "before_absent_request":
+            last_before = ms
+    return {"status_item": single(events["status_item_ms"]), "first_panel": first,
+            "did_finish": single(events["did_finish_ms"]), "later_panels": later,
+            "last_same_thread_panel_before_absent_ms": last_before}
+
+
+def launch_stages(events, executable, process, offset, observation):
     """Use event times, never delivery times. Keep neither log text nor process identifiers."""
+    def unique_fields(pairs):
+        item = dict(pairs)
+        if len(item) != len(pairs):
+            raise ValueError("Ambiguous launch event")
+        return item
+
     stages = {"will_finish_ms": None, "status_item_ms": None, "panel_ms": None}
+    timeline = {name: [] for name in (*stages, "did_finish_ms")}
     for line in events:
         if not line.startswith(b"{"):
             continue
         try:
-            item = json.loads(line)
-            if (item.get("processID") != process["pid"] or item.get("processImagePath") != str(executable)
+            item = json.loads(line, object_pairs_hook=unique_fields)
+            if (type(item.get("processID")) is not int or item["processID"] != process["pid"]
+                    or item.get("processImagePath") != str(executable)
                     or item.get("subsystem") != "dev.coderim.CodeRim"):
                 continue
             stamp = datetime.datetime.fromisoformat(item["timestamp"])
@@ -142,6 +201,8 @@ def launch_stages(events, executable, process, offset):
             category, message = item["category"], item["eventMessage"]
             if category == "lifecycle" and message == "willFinishLaunching":
                 stage = "will_finish_ms"
+            elif category == "lifecycle" and message == "didFinishLaunching":
+                stage = "did_finish_ms"
             elif category == "statusitem" and message.startswith("status item installed (image: "):
                 stage = "status_item_ms"
             elif category == "notch" and message.startswith("panel ") and " on screen " in message:
@@ -149,11 +210,15 @@ def launch_stages(events, executable, process, offset):
             else:
                 continue
             elapsed = (instant - process["start"]) * 1000
-            if stages[stage] is None or elapsed < stages[stage]:
+            thread = item.get("threadID")
+            if type(thread) is not int or not 0 < thread < 2**64:
+                thread = None
+            timeline[stage].append((elapsed, thread))
+            if stage in stages and (stages[stage] is None or elapsed < stages[stage]):
                 stages[stage] = elapsed
         except (KeyError, TypeError, AttributeError, ValueError, OverflowError):
             continue
-    return stages
+    return stages, launch_activity(timeline, observation)
 
 
 def diagnose_launch(executable, directory, policy, observer, *, phase):
@@ -186,8 +251,8 @@ def diagnose_launch(executable, directory, policy, observer, *, phase):
         if stopped or drift > 1:
             return {"unavailable": "log stream interrupted" if stopped else "clock changed"}
         events.seek(0)
-        stages = launch_stages(events, executable, process, offset)
-        return {"stages": stages, "clock_drift_ms": drift, "observation": result}
+        stages, activity = launch_stages(events, executable, process, offset, result)
+        return {"stages": stages, "activity": activity, "clock_drift_ms": drift, "observation": result}
 
 
 def trace_pair(applications, root, policy, observer, order, *, prefix, consecutive):

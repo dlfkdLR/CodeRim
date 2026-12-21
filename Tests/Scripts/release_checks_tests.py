@@ -86,6 +86,95 @@ class WindowsEvidence(unittest.TestCase):
                     win._png(path, (1, 1))
 
 
+class LaunchDiagnostics(unittest.TestCase):
+    def setUp(self):
+        self.addCleanup(setattr, sys, "path", sys.path[:])
+        sys.path.insert(0, str(KIT.parent))
+        spec = importlib.util.spec_from_file_location("gui_idle", KIT.parent / "benchmark_gui_idle.py")
+        self.bench = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.bench)
+        self.app = Path("/private/isolated/CodeRim")
+        self.pid = 923772
+        self.observe = {"notch_probe": {"last_absent_ms": {"start": 150, "end": 154}},
+                        "visible_window_ms": 175}
+
+    def event(self, ms, stage, thread=845385, **change):
+        category, text = {
+            "start": ("lifecycle", "willFinishLaunching"),
+            "status": ("statusitem", "status item installed (image: true)"),
+            "did": ("lifecycle", "didFinishLaunching"),
+            "panel": ("notch", "panel private-rect on screen private-display"),
+        }[stage]
+        item = dict(processID=self.pid, processImagePath=str(self.app), threadID=thread,
+                    category=category, eventMessage=text, subsystem="dev.coderim.CodeRim",
+                    timestamp=f"2026-12-20T12:00:00.{ms:06d}+0000")
+        return json.dumps({**item, **change}).encode()
+
+    def read(self, *events):
+        clock = self.bench.datetime.datetime.fromisoformat("2026-12-20T12:00:00.010+00:00").timestamp()
+        process = dict(pid=self.pid, start=100, end=100.250)
+        return self.bench.launch_stages(iter(events), self.app, process, clock - 100, self.observe)
+
+    def test_post_panel_events_in_timestamp_order_without_identity_or_log_text(self):
+        stages, info = self.read(self.event(180000, "panel"), self.event(55000, "status"),
+                                 self.event(90000, "panel"), self.event(105000, "did"),
+                                 self.event(200000, "panel"), self.event(115000, "panel"),
+                                 self.event(80000, "panel"), self.event(30000, "start"))
+        self.assertEqual(set(stages), {"will_finish_ms", "status_item_ms", "panel_ms"})
+        for field, expected in (("will_finish_ms", 20), ("status_item_ms", 45), ("panel_ms", 70)):
+            self.assertAlmostEqual(stages[field], expected, places=3)
+        self.assertEqual(info["did_finish"]["position"], "before_absent_request")
+        for field in ("status_item", "did_finish", "first_panel"):
+            self.assertEqual(info[field]["thread"], "same")
+        self.assertEqual(info["later_panels"], dict(before_absent_request=2, observation_interval=1,
+                                                    after_visible_response=1, unknown=0))
+        self.assertAlmostEqual(info["last_same_thread_panel_before_absent_ms"], 105, places=3)
+        for sensitive in ("private", "2026-", "923772", "845385", "CodeRim", "lifecycle"):
+            self.assertNotIn(sensitive, json.dumps(info))
+
+    def test_ambiguous_json_and_noninteger_process_are_not_launch_events(self):
+        start = self.event(15000, "start")
+        panel = self.event(40000, "panel")
+        invalid = [panel.replace(b'"threadID":', b'"threadID": 99, "threadID":'),
+                   panel.replace(b'"timestamp":', b'"timestamp": null, "timestamp":'),
+                   self.event(50000, "panel", processID=float(self.pid))]
+        stages, info = self.read(start, *invalid)
+        self.assertIsNone(stages["panel_ms"])
+        self.assertEqual(info["first_panel"]["count"], 0)
+        self.assertEqual(sum(info["later_panels"].values()), 0)
+
+    def test_wrong_process_unrelated_lines_and_ambiguous_events(self):
+        start = self.event(20000, "start")
+        ignored = [b"not an event", b"{", self.event(500, "start"), self.event(270000, "start"),
+                   self.event(30000, "start", processID=1), self.event(35000, "start", subsystem="other"),
+                   self.event(40000, "start", processImagePath="/other"),
+                   self.event(45000, "start", timestamp="2026-12-20T12:00:00.045")]
+        for events in (ignored, [start, start]):
+            self.assertIn("unavailable", self.read(*events)[1])
+        stages, info = self.read(*ignored, start, self.event(19000, "status"), self.event(50000, "did"),
+                                 self.event(51000, "did"), self.event(80000, "panel"),
+                                 self.event(80000, "panel", 11), self.event(82000, "panel"))
+        self.assertAlmostEqual(stages["will_finish_ms"], 10, places=3)
+        self.assertEqual(info["later_panels"]["unknown"], 2)
+        for field in ("first_panel", "did_finish", "status_item"):
+            self.assertEqual(info[field]["thread"], "unknown")
+
+    def test_boundaries_and_invalid_threads_never_certify_progress(self):
+        start, panel = self.event(20000, "start"), self.event(30000, "panel")
+        _, info = self.read(start, panel, self.event(35000, "did", 7),
+                            *(self.event(t, "panel") for t in (159000, 160000, 161000, 184000, 185000, 186000)),
+                            *(self.event(100000+i, "panel", tid) for i, tid in
+                              enumerate((None, False, True, 0, -1, 845385.0, "845385", 222, 2**64))))
+        self.assertEqual(info["later_panels"]["unknown"], 15)
+        self.assertIsNone(info["last_same_thread_panel_before_absent_ms"])
+        self.assertEqual(info["did_finish"]["thread"], "different")
+        self.observe["notch_probe"]["last_absent_ms"] = None
+        _, info = self.read(start, panel, self.event(90000, "panel"))
+        self.assertEqual(info["did_finish"]["count"], 0)
+        self.assertEqual(info["later_panels"]["unknown"], 1)
+        self.assertIsNone(info["last_same_thread_panel_before_absent_ms"])
+
+
 class MacSamples(unittest.TestCase):
     hashes = {"reference": "a" * 64, "candidate": "b" * 64}
 
