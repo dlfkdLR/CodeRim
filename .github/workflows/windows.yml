@@ -149,7 +149,11 @@ jobs:
           name: CodeRim-Windows
           path: Artifacts/packaged
       - name: Verify and extract the exact x64 archive
-        run: ./Windows/Scripts/expand-release-archive.ps1 -Architecture x64
+        id: native_zip
+        run: |
+          ./Windows/Scripts/expand-release-archive.ps1 -Architecture x64
+          $verified = Get-Content -LiteralPath 'Artifacts/windows-native-archive.json' -Raw | ConvertFrom-Json
+          "zip_sha256=$($verified.sha256)" >> $env:GITHUB_OUTPUT
       - name: MSI lifecycle and rollback on x64
         id: x64_msi
         run: |
@@ -185,6 +189,12 @@ jobs:
       - name: Report x64 input setup failure after all package checks
         if: ${{ !cancelled() && steps.x64_msi.outputs.pointer_error == 'true' }}
         run: throw 'Unable to set the initial hosted pointer position for the MSI comparison.'
+      - name: Run the provider ABI tests with the verified ZIP bridge
+        if: ${{ !cancelled() && steps.native_zip.outcome == 'success' }}
+        timeout-minutes: 5
+        env:
+          ZIP_SHA256: ${{ steps.native_zip.outputs.zip_sha256 }}
+        run: ./Windows/Scripts/test_packaged_quota_abi.ps1 -Architecture x64 -Source native
       - name: Upload x64 execution evidence
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
@@ -248,7 +258,11 @@ jobs:
           name: CodeRim-Windows
           path: Artifacts/packaged
       - name: Verify and extract the exact ARM64 archive
-        run: ./Windows/Scripts/expand-release-archive.ps1 -Architecture arm64
+        id: native_zip
+        run: |
+          ./Windows/Scripts/expand-release-archive.ps1 -Architecture arm64
+          $verified = Get-Content -LiteralPath 'Artifacts/windows-native-archive.json' -Raw | ConvertFrom-Json
+          "zip_sha256=$($verified.sha256)" >> $env:GITHUB_OUTPUT
       - name: MSI lifecycle and rollback on ARM64
         run: |
           $setup = (Get-ChildItem Artifacts/packaged -Filter '*-arm64-Setup.msi' -Recurse).FullName
@@ -265,6 +279,12 @@ jobs:
         run: |
           $package = (Get-ChildItem Artifacts/store -Filter 'CodeRim-Windows-*-arm64.msix').FullName
           ./Windows/Scripts/test-msix.ps1 -Package $package -Architecture arm64 -OwnedAccounts
+      - name: Run the provider ABI tests with the verified ZIP bridge
+        if: ${{ !cancelled() && steps.native_zip.outcome == 'success' }}
+        timeout-minutes: 5
+        env:
+          ZIP_SHA256: ${{ steps.native_zip.outputs.zip_sha256 }}
+        run: ./Windows/Scripts/test_packaged_quota_abi.ps1 -Architecture arm64 -Source native
       - name: Upload ARM64 execution evidence
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
