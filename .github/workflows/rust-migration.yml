@@ -1826,11 +1826,18 @@ jobs:
             ConvertTo-Json | Set-Content 'Artifacts/windows-source-library.json'
           if ($env:ZIP_BRIDGE_SHA256 -and $digest -cne $env:ZIP_BRIDGE_SHA256) { throw 'Source fixture DLL differs from the verified ZIP.' }
           $probeDirectory = Join-Path $env:RUNNER_TEMP 'coderim-window-capture-probe'
+          if (Test-Path -LiteralPath $probeDirectory) { throw 'Capture build output already exists.' }
+          dotnet build Windows/tests/CodeRim.WindowCapture -c Release -o $probeDirectory
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $probe = Join-Path $probeDirectory 'CodeRim.WindowCapture.dll'
-          if (!(Test-Path -LiteralPath $probe)) {
-            dotnet build Windows/tests/CodeRim.WindowCapture -c Release -o $probeDirectory
-            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (!(Test-Path -LiteralPath $probe -PathType Leaf)) {
+            throw 'Capture probe missing after build.'
           }
+          # Snapshot every companion file before the first process runs. A desktop
+          # comparison failure does not invalidate a successful probe build.
+          $archive = Join-Path $env:RUNNER_TEMP 'coderim-window-capture.zip'
+          [IO.Compression.ZipFile]::CreateFromDirectory($probeDirectory, $archive, [IO.Compression.CompressionLevel]::NoCompression, $false)
+          "capture_sha256=$((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash)" >> $env:GITHUB_OUTPUT
           python -B Windows/tests/CodeRim.WindowCapture/test_source_pair.py
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python Windows/tests/CodeRim.WindowCapture/source_pair.py --arch ${{ matrix.arch }} --reference-source .migration-display-oracle --library "$library" --probe "$probe" --output "Artifacts/windows-source-frame-pair.json"
@@ -1850,19 +1857,41 @@ jobs:
             Artifacts/connection-openrouter/*.png
           if-no-files-found: error
           retention-days: 3
-      - name: Exercise MSI installation, rollback, repair and removal
-        id: msi_lifecycle
+      - name: Prepare the MSI process fixture and verified window probe
+        id: msi_inputs
         if: ${{ !cancelled() && steps.package_measurements.outcome == 'success' }}
+        env:
+          SOURCE_RESULT: ${{ steps.source_frames.outcome }}
+          CAPTURE_SHA256: ${{ steps.source_frames.outputs.capture_sha256 }}
         run: |
           dotnet build Windows/tests/CodeRim.ProcessFixture --configuration Release
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          $setup = Get-Item 'Artifacts/CodeRim-Windows-*-${{ matrix.arch }}-Setup.msi'
-          $captureProbe = Join-Path $env:RUNNER_TEMP 'coderim-window-capture-probe'
-          $probe = Join-Path $captureProbe 'CodeRim.WindowCapture.dll'
-          if ('${{ steps.source_frames.outcome }}' -ne 'success' -or !(Test-Path -LiteralPath $probe)) {
-            dotnet build Windows/tests/CodeRim.WindowCapture -c Release -o $captureProbe
+          $directory = Join-Path $env:RUNNER_TEMP 'coderim-installed-window-probe'
+          if (Test-Path -LiteralPath $directory) { throw 'Installed capture output already exists.' }
+          if ($env:CAPTURE_SHA256) {
+            $archive = [IO.File]::OpenRead((Join-Path $env:RUNNER_TEMP 'coderim-window-capture.zip'))
+            try {
+              if ((Get-FileHash -InputStream $archive -Algorithm SHA256).Hash -cne $env:CAPTURE_SHA256) {
+                throw 'Capture build archive changed.'
+              }
+              $archive.Position = 0
+              [IO.Compression.ZipFile]::ExtractToDirectory($archive, $directory)
+            } finally { $archive.Dispose() }
+          } else {
+            if ($env:SOURCE_RESULT -ceq 'success') { throw 'Missing capture build fingerprint.' }
+            # No completed build receipt. Keep the source failure and exercise MSI independently.
+            dotnet build Windows/tests/CodeRim.WindowCapture -c Release -o $directory
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
+          if (!(Test-Path -LiteralPath (Join-Path $directory 'CodeRim.WindowCapture.dll') -PathType Leaf)) {
+            throw 'Missing installed capture probe.'
+          }
+      - name: Exercise MSI installation, rollback, repair and removal
+        id: msi_lifecycle
+        if: ${{ !cancelled() && steps.msi_inputs.outcome == 'success' }}
+        run: |
+          $setup = Get-Item 'Artifacts/CodeRim-Windows-*-${{ matrix.arch }}-Setup.msi'
+          $probe = Join-Path $env:RUNNER_TEMP 'coderim-installed-window-probe/CodeRim.WindowCapture.dll'
           ./Windows/Scripts/test-installer.ps1 -Architecture ${{ matrix.arch }} -Installer $setup.FullName -VerifyRustAccounting -VerifyLatestPublicUpgrade -WindowCaptureProbe $probe
       - name: Install, activate and remove the Store candidate
         if: ${{ !cancelled() && steps.msi_lifecycle.outcome == 'success' }}
