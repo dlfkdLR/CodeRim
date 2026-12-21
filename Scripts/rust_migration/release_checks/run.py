@@ -104,7 +104,36 @@ def verify(root):
         raise ValueError("Missing results")
     tools = report["toolSHA256"]
     expected = {"run.py", TARGETS[report["platform"]] + ".py"}
-    if report["results"].get("physicalWpfOnly") is True:
+    results = report["results"]
+    verdict = status(results["checks"])
+    if type(report["schema"]) is not int:
+        raise ValueError("Invalid schema")
+    if report["schema"] == 2:
+        # Only a requested tray source probe uses this schema, even when
+        # collection stopped before restore. No paths come from the report.
+        if (TARGETS[report["platform"]] != "windows" or "physicalWpfOnly" in results
+                or "wpfInputs" in results or not isinstance(tools, dict)):
+            raise ValueError("Invalid tray metadata")
+        import windows_pair
+        inputs = results.get("trayInputs")
+        if (not isinstance(inputs, dict) or inputs.get("verifier") != tools.get("windows_pair.py")
+                or inputs.get("verifier") != digest(HERE / "windows_pair.py")
+                or inputs.get("expectedFeed") != windows_pair.FEED):
+            raise ValueError("Missing or inconsistent tray inputs")
+        expected.add("windows_pair.py")
+    elif report["schema"] != 1 or "trayInputs" in results:
+        raise ValueError("Unexpected report schema or tray metadata")
+    # Older collectors used schema 1 for all measurements. A current
+    # Windows report must not lose its tray inputs by changing the schema.
+    if (TARGETS[report["platform"]] == "windows" and isinstance(tools, dict)
+            and (report["schema"] == 2 or tools.get("run.py") == digest(Path(__file__)))):
+        import windows
+        passed = any(row["name"] == windows.TRAY_NAME and row["status"] == "PASS" for row in results["checks"])
+        if passed and "tray.json" not in files:
+            raise ValueError("Missing successful tray evidence")
+        if "tray.json" in files and report["schema"] != 2:
+            raise ValueError("Missing tray metadata for this collector")
+    if results.get("physicalWpfOnly") is True:
         inputs = report["results"].get("wpfInputs")
         if (TARGETS[report["platform"]] != "windows" or not isinstance(tools, dict)
                 or inputs is not None and (not isinstance(inputs, dict) or inputs.get("verifier") != tools.get("windows_pair.py"))):
@@ -116,8 +145,8 @@ def verify(root):
                 "startedUTC", "endedUTC", "hostOS", "systemVersion"))
             or report["status"] == "PASS"):
         raise ValueError("Invalid metadata or unsupported release verdict")
-    if (report["schema"] != 1 or report["platform"] not in TARGETS
-            or report["status"] != status(report["results"]["checks"])
+    if (report["platform"] not in TARGETS
+            or report["status"] != verdict
             or report["evidenceSHA256"] != files):
         raise ValueError("Incomplete evidence")
     print("Local inventory matches the report. This is not a signature or a release verdict.")
@@ -154,6 +183,7 @@ def main(argv=None):
     ap.add_argument("--recovery-first", choices=("published", "candidate"),
                     help="First macOS recovery probe with --package-bridge (default: published)")
     args = ap.parse_args(argv)
+    sys.path.insert(0, str(HERE))
     if args.wpf_only and (args.status or args.gate or args.verify):
         ap.error("--wpf-only requires a plan or a measurement")
     if (args.mac_only or args.settings_first) and (args.status or args.gate or args.verify):
@@ -163,7 +193,7 @@ def main(argv=None):
     if args.verify:
         try:
             return verify(args.verify.resolve(strict=True))
-        except (OSError, ValueError, TypeError, KeyError):
+        except (OSError, ValueError, TypeError, KeyError, ImportError):
             print("Incomplete or changed evidence.", file=sys.stderr)
             return 1
 
@@ -194,7 +224,6 @@ def main(argv=None):
     if args.device and desktop:
         ap.error("--device is only supported for iPhone evidence")
     root = args.repo.expanduser() if args.wpf_only else args.repo.expanduser().resolve()
-    sys.path.insert(0, str(HERE))
     adapter = importlib.import_module(TARGETS[args.platform])
     if args.wpf_only:
         revision, feed = args.wpf_only
@@ -244,6 +273,19 @@ def main(argv=None):
         protected.extend((root, feed))
     if any(output.is_relative_to(src) for src in protected):
         ap.error("Output must be outside the inputs and the tool directory")
+    tray_inputs = None
+    if args.reference_source:
+        args.tray_feed = adapter.tray_feed()
+        try:
+            import windows_pair
+            tray_inputs = dict(verifier=digest(HERE / "windows_pair.py"), expectedFeed=windows_pair.FEED)
+            # A missing feed still yields the usual tray failure after package smoke.
+            if not windows_pair._fixed(args.tray_feed, new=True):
+                raise ValueError("Invalid tray feed")
+        except (OSError, ValueError, ImportError):
+            ap.error("Use the complete kit and an absolute, unlinked tray feed path on a local fixed disk.")
+        if output.is_relative_to(args.tray_feed.resolve()):
+            ap.error("Output must be outside the tray feed")
     output.mkdir(mode=0o700, parents=True, exist_ok=False)
     print(f"Evidence directory  {output}", flush=True)
     started = utc()
@@ -264,8 +306,11 @@ def main(argv=None):
         tools = [Path(__file__), Path(adapter.__file__)]
         if args.wpf_only:
             results["physicalWpfOnly"] = True
+        if tray_inputs:
+            results["trayInputs"] = tray_inputs
+        if args.wpf_only or tray_inputs:
             tools.append(HERE / "windows_pair.py")
-        report = dict(schema=1, platform=args.platform, startedUTC=started, endedUTC=utc(),
+        report = dict(schema=2 if tray_inputs else 1, platform=args.platform, startedUTC=started, endedUTC=utc(),
                       hostOS=platform.system(), systemVersion=platform.release(),
                       toolSHA256={f.name: digest(f) for f in tools},
                       status=verdict, results=results, evidenceSHA256=files)

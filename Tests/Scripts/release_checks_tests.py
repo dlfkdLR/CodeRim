@@ -5,6 +5,7 @@ import hashlib
 import importlib.util
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -742,6 +743,112 @@ class ReleaseChecks(unittest.TestCase):
                                 str(source), "--reference", str(self.ref / "CodeRim.exe"), "--candidate",
                                 str(self.cand / "CodeRim.exe"), "--output", str(folder / "results"))
                 self.assertFalse((folder / "results").exists())
+
+    def test_tray_output_cannot_create_or_enter_the_feed(self):
+        sys.path.insert(0, str(KIT))
+        import windows_pair
+        kit = self.work / "kit"
+        script = kit / "Scripts/rust_migration/release_checks/windows.py"
+        for override, feed in (({}, kit / "packages"), ({"CODERIM_TRAY_FEED": str(self.work / "feed")}, self.work / "feed")):
+            for present in (False, True):
+                if present:
+                    feed.mkdir(parents=True)
+                with (self.subTest(feed=feed, exists=present),
+                      patch.dict(os.environ, override, clear=True), patch.object(win, "__file__", str(script)),
+                      patch.object(tool, "host", return_value="windows-x64"),
+                      patch.object(tool.importlib, "import_module", return_value=win),
+                      patch.object(windows_pair, "_fixed", return_value=True) as fixed, patch.object(win, "run") as run,
+                      self.assertRaises(SystemExit)):
+                    self.invoke("--platform", "windows-x64", "--isolated-desktop", "--reference-source", str(self.work / "src"),
+                                *self.inputs[:-1], str(feed / "sub" / "output"))
+                fixed.assert_called_once_with(feed, new=True)
+                run.assert_not_called()
+                self.assertEqual(feed.exists(), present)
+                self.assertFalse((feed / "sub").exists())
+
+    def test_tray_receipt_requires_the_helper_and_feed_even_if_rehashed(self):
+        sys.path.insert(0, str(KIT))
+        import windows_pair
+        feed = self.work / "feed"
+        feed.mkdir()
+
+        def collect(args, root, out):
+            self.assertEqual(args.tray_feed, feed)
+            (out / "tray.json").write_text("{}")
+            return {"checks": [win._row("package", "BLOCKED", "fixture"), win._row(win.TRAY_NAME, "PASS", "fixture")]}
+
+        with (patch.dict(os.environ, {"CODERIM_TRAY_FEED": str(feed)}),
+              patch.object(tool, "host", return_value="windows-arm64"),
+              patch.object(tool.importlib, "import_module", return_value=win),
+              patch.object(windows_pair, "_fixed", return_value=True), patch.object(win, "run", side_effect=collect)):
+            self.assertEqual(self.invoke("--platform", "windows-arm64", "--isolated-desktop",
+                                         "--reference-source", str(self.work / "src"), *self.inputs), 2)
+        path = self.out / "report.json"
+        original = path.read_bytes()
+        saved = json.loads(original)
+        self.assertEqual(saved["schema"], 2)
+        self.assertEqual(saved["toolSHA256"]["windows_pair.py"], tool.digest(KIT / "windows_pair.py"))
+        self.assertEqual(saved["results"]["trayInputs"],
+                         {"verifier": saved["toolSHA256"]["windows_pair.py"], "expectedFeed": windows_pair.FEED})
+        self.assertEqual(self.invoke("--verify", str(self.out)), 2)
+
+        def rewrite(record):
+            path.write_text(json.dumps(record))
+            (self.out / "report.sha256").write_bytes((tool.digest(path) + "\n").encode("ascii"))
+            return self.invoke("--verify", str(self.out))
+
+        for change in ("missing verifier", "missing feed", "wrong feed", "missing metadata", "wrong tool",
+                       "wrong both", "missing tool", "wpf", "downgrade"):
+            item = json.loads(original)
+            inputs = item["results"]["trayInputs"]
+            tools = item["toolSHA256"]
+            if change == "missing verifier":
+                del inputs["verifier"]
+            elif change == "missing feed":
+                del inputs["expectedFeed"]
+            elif change == "wrong feed":
+                inputs["expectedFeed"] = "0" * 64
+            elif change == "missing metadata":
+                del item["results"]["trayInputs"]
+            elif change in ("wrong tool", "wrong both"):
+                tools["windows_pair.py"] = "0" * 64
+                if change == "wrong both":
+                    inputs["verifier"] = tools["windows_pair.py"]
+            elif change == "missing tool":
+                del tools["windows_pair.py"]
+            elif change == "wpf":
+                item["results"]["physicalWpfOnly"] = True
+            else:
+                item["schema"] = 1
+                del item["results"]["trayInputs"], tools["windows_pair.py"]
+            with self.subTest(change=change):
+                self.assertEqual(rewrite(item), 1)
+        (self.out / "tray.json").unlink()
+        no_evidence = json.loads(original)
+        del no_evidence["evidenceSHA256"]["tray.json"]
+        self.assertEqual(rewrite(no_evidence), 1)
+        no_evidence["schema"] = 1
+        del no_evidence["results"]["trayInputs"], no_evidence["toolSHA256"]["windows_pair.py"]
+        self.assertEqual(rewrite(no_evidence), 1)
+        (self.out / "tray.json").write_text("{}")
+        legacy = json.loads(original)
+        legacy["schema"] = 1
+        legacy["toolSHA256"]["run.py"] = "b" * 64
+        del legacy["results"]["trayInputs"], legacy["toolSHA256"]["windows_pair.py"]
+        self.assertEqual(rewrite(legacy), 2)
+
+    def test_windows_without_reference_source_keeps_the_package_only_report(self):
+        with (patch.dict(os.environ, {"CODERIM_TRAY_FEED": "unused"}),
+              patch.object(tool, "host", return_value="windows-x64"),
+              patch.object(tool.importlib, "import_module", return_value=win),
+              patch.object(win, "tray_feed", side_effect=AssertionError("Not requested")),
+              patch.object(win, "run", return_value={"checks": [win._row("tray", "BLOCKED", "fixture")]})):
+            self.assertEqual(self.invoke("--platform", "windows-x64", "--isolated-desktop", *self.inputs), 2)
+        saved = json.loads((self.out / "report.json").read_bytes())
+        self.assertEqual(saved["schema"], 1)
+        self.assertNotIn("windows_pair.py", saved["toolSHA256"])
+        self.assertNotIn("trayInputs", saved["results"])
+        self.assertEqual(self.invoke("--verify", str(self.out)), 2)
 
     def test_wpf_only_requires_a_separate_native_windows_session(self):
         sha = "2" * 40

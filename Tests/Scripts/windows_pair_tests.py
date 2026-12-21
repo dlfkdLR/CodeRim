@@ -103,6 +103,46 @@ class SourcePairs(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     pair._configure(folder, sdk, self.feed, pair.win._environment(folder / "home"))
 
+    def test_tray_uses_only_the_pinned_feed_and_rejects_a_different_package_before_build(self):
+        pkg = self.feed / "test.nupkg"
+        pkg.write_bytes(b"reviewed")
+        digest = pair._tree(self.feed)
+        public = self.folder / "public"
+        project = public / "Windows/src/CodeRim.Windows/CodeRim.Windows.csproj"
+        tool = self.folder / "Scripts/rust_migration/windows-tray-menu/check.py"
+        for item in (project, tool):
+            item.parent.mkdir(parents=True)
+            item.touch()
+        sdk = self.folder / "sdk/dotnet.exe"
+        args = SimpleNamespace(reference_source=public)
+        approved = {"SystemRoot": r"C:\Windows", "CODERIM_TRAY_FEED": str(self.feed),
+                    "NUGET_PACKAGES": "personal", "RestoreConfigFile": "personal"}
+        with (patch.dict(os.environ, approved, clear=True), patch.object(pair, "FEED", digest),
+              patch.object(pair, "_fixed", side_effect=lambda path: path == self.feed),
+              patch.object(pair.win.shutil, "which", side_effect=lambda name: str(sdk) if name == "dotnet" else "git"),
+              patch.object(pair.win, "_machine", return_value=0x8664),
+              patch.object(pair.win, "_revision", side_effect=[pair.win.PUBLIC, "b" * 40] * 2),
+              patch.object(subprocess, "run", return_value=subprocess.CompletedProcess([], 0, stdout=b"10.0.401")) as run):
+            receipt = {key: {side: [{}] * 5 for side in ("rust", "public")}
+                       for key in ("samples", "shell", "createAfterHistory")}
+            (self.folder / "tray.json").write_text(json.dumps(dict(receipt, completed=True, stage="complete")))
+            work = self.folder / "fresh"
+            outcome = pair.win._tray(args, self.folder, self.folder / "stub.dll", work, self.folder, 0x8664)
+            self.assertEqual(outcome["status"], "PASS")
+            self.assertEqual(run.call_args.args[0][2], tool)
+            env = run.call_args.kwargs["env"]
+            self.assertEqual(env["NUGET_PACKAGES"], str(work / "packages"))
+            self.assertEqual(env["RestoreConfigFile"], str(work / "NuGet.Config"))
+            self.assertEqual(pair._tree(work / "offline"), digest)
+            self.assertNotIn("CODERIM_ISOLATED_WPF_ROOT", env)
+            pkg.write_bytes(b"changed")
+            run.reset_mock()
+            failed = pair.win._tray(args, self.folder, self.folder / "stub.dll", self.folder / "other",
+                                    self.folder, 0x8664)
+            self.assertEqual(failed["status"], "FAIL")
+            self.assertEqual(run.call_count, 1)
+            self.assertEqual(run.call_args.args[0][1], "--list-sdks")
+
     def test_refuse_linked_feed_or_capture(self):
         path = self.feed / "link"
         try:

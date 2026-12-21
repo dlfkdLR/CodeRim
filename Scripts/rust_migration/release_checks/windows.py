@@ -24,6 +24,7 @@ PUBLIC_INVENTORIES = {
     "X64": "72037f217ce1b0e954096170d082f02df4ab72265e673554ebd37eeaa39923da",
     "Arm64": "6a782091f3c39a01588b91942c572c02410843853077d02512107e47b897e43f",
 }
+TRAY_NAME = "Explorer tray lifecycle (source probe)"
 BRIDGE = "coderim_accounting_bridge.dll"
 WORKER = "CodeRim.UpdateWorker.exe"
 BOOTSTRAP = "CodeRim.bootstrap.json"
@@ -62,6 +63,7 @@ def plan(args, root):
         "Record desktop verification separately, plus smoke CPU, peak working set and time to first visible HWND.",
         "Supply --reference-source (public checkout) and native .NET 10 SDK for the Explorer tray lifecycle probe.",
         "Use clean, separate Git checkouts, with the public one at 14c332b3. Keep output outside both.",
+        "Use the kit's pinned packages folder or set CODERIM_TRAY_FEED to its absolute local path.",
         "Use --wpf-only COMMIT FEED separately for the 26 physical source pairs. Keep hosted results separate.",
         "No installer, update, ordinary launch or physical input. Review measurements and missing checks separately.",
     ]
@@ -530,8 +532,12 @@ def _revision(git, source, env):
     return read("rev-parse", "--verify", "HEAD").decode("ascii")
 
 
+def tray_feed():
+    return Path(os.environ.get("CODERIM_TRAY_FEED", Path(__file__).resolve().parents[3] / "packages"))
+
+
 def _tray(args, root, bridge, work, out, machine):
-    name = "Explorer tray lifecycle (source probe)"
+    name = TRAY_NAME
     source = args.reference_source
     tool = root / "Scripts/rust_migration/windows-tray-menu/check.py"
     dotnet, git = shutil.which("dotnet"), shutil.which("git")
@@ -539,7 +545,6 @@ def _tray(args, root, bridge, work, out, machine):
             or source.samefile(root) or not tool.is_file() or not dotnet or not git or _machine(Path(dotnet)) != machine):
         return _row(name, "BLOCKED", "Supply a distinct public --reference-source checkout, Git and native .NET 10 SDK.")
     env = _environment(work)
-    env["PATH"] = str(Path(dotnet).parent) + os.pathsep + env["PATH"]
     try:
         reference, candidate = (_revision(git, src, env) for src in (source, root))
     except subprocess.SubprocessError:
@@ -550,6 +555,17 @@ def _tray(args, root, bridge, work, out, machine):
                          capture_output=True, timeout=30)
     if sdk.returncode or not any(line.startswith(b"10.") for line in sdk.stdout.splitlines()):
         return _row(name, "BLOCKED", "Native .NET 10 SDK missing.")
+    # The probe builds both checkouts in the disposable profile. Use the same
+    # verified, private restore source as the offline WPF comparison.
+    import windows_pair
+    feed = getattr(args, "tray_feed", None) or tray_feed()
+    try:
+        if not windows_pair._fixed(feed):
+            raise ValueError("Expected a local feed")
+        windows_pair._configure(work, Path(dotnet), feed, env)
+        env.pop("CODERIM_ISOLATED_WPF_ROOT")
+    except (OSError, ValueError):
+        return _row(name, "FAIL", "Supply the complete pinned packages folder on a local fixed disk.")
     report = out / "tray.json"
     run = subprocess.run([sys.executable, "-IB", tool, "--reference-source", source.resolve(),
                           "--library", bridge, "--output", report], cwd=work, env=env,
@@ -560,7 +576,8 @@ def _tray(args, root, bridge, work, out, machine):
         for side in ("public", "rust"):
             entries = data.get(key, {}).get(side)
             complete &= isinstance(entries, list) and len(entries) == 5
-    return _row(name, "PASS" if complete else "FAIL", f"Helper exit {run.returncode}. Public {reference}, candidate {candidate}. See tray.json.")
+    return _row(name, "PASS" if complete else "FAIL", f"Helper exit {run.returncode}. Public {reference}, candidate {candidate}. "
+                f"Offline feed {windows_pair.FEED}. See tray.json.")
 
 
 def run(args, root, out):
