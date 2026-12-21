@@ -1,5 +1,6 @@
 """Compare native WPF account, settings, session and analytics views on a disposable Windows runner."""
 import argparse
+import base64
 import hashlib
 import json
 import math
@@ -94,6 +95,42 @@ def _restrict_local_app(views, role):
         if (!store.Synthetic || Path.GetFileName(output) is not ("controlled-views-fixture.png" or "controlled-source-fixture.png"))
             throw new InvalidOperationException("Expected a synthetic source fixture.");
         """ + marker)
+
+
+def _stage_notch_observation(views, entry, head):
+    # Keep the shell regression's sequence and cleanup. Only the hosted source copies
+    # get the extra process entry and substitute for their forbidden desktop read.
+    shutil.copy2(HERE / "NotchFrames.fixture", views / "NativeSmoke.NotchFrames.cs")
+    replace_once(entry, head, head + '''
+        if (Path.GetFileName(output) == "controlled-notch-fixture.png")
+        {
+            Require(store.Synthetic && Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true"
+                && Environment.GetEnvironmentVariable("CODERIM_ISOLATED_WPF_ROOT") is null,
+                "Notch observations require an isolated hosted fixture.");
+            settings.Save(settings.Current with { EnabledProviders = ["codex"], Visibility = NotchVisibility.AlwaysShow });
+            await store.RefreshAsync(true);
+            SettingsTheme.Apply(dark: true, highContrast: false);
+            dashboard.Navigate("notch"); await Idle();
+            await NotchShellRegression(dashboard, notch, store, settings, Path.GetDirectoryName(Path.GetFullPath(output))!);
+            return;
+        }
+''')
+    shell = views / "NativeSmoke.NotchShell.cs"
+    saved = "var saved = settings.Current;"
+    replace_once(shell, saved, "RenderTargetBitmap? preceding = null; double previousGearY = 0; " + saved)
+    current = "var current = TransparentSurface(notch);"
+    replace_once(shell, current, current + """
+                if (edge == NotchEdge.Right && scale == 0.8 && atStart)
+                {
+                    Require(settings.Current.Scale == 0.8 && settings.Current.ControlsPosition == "Start", "Missing Start state.");
+                    preceding = current; previousGearY = center.Y;
+                }""")
+    replace_once(shell, 'CaptureScreen(notch, Path.Combine(directory, "windows-notch-shell-" + edge + ".screen.png"));',
+                 """if (edge == NotchEdge.Right)
+                    {
+                        Require(settings.Current.Scale == 1 && settings.Current.ControlsPosition == "End", "Missing End state.");
+                        await ObserveNotchFrames(notch, preceding, current, previousGearY, center.Y, directory);
+                    }""")
 
 
 def prepare(source, work, rust_library, *, local=False):
@@ -282,6 +319,8 @@ def prepare(source, work, rust_library, *, local=False):
     capture.write_text(text, encoding="utf-8")
     if local:
         _restrict_local_app(views, work.name)
+    else:
+        _stage_notch_observation(views, entry, head)
     project = isolated / "Windows/src/CodeRim.Windows/CodeRim.Windows.csproj"
     cmd = [dotnet, "build", str(project), "-c", "Release", "-o", str(work / "app")]
     if rust_library:
@@ -562,6 +601,127 @@ def valid_session_rows(layout):
     return rows[-1]["id"] == last and rows[-1]["name"] == layout.get("name")
 
 
+def _notch_process(work, seed_clock):
+    folder = work / "notch"
+    args = [str(work / "app/CodeRim.exe"), "--smoke-test", "--capture", str(folder / "controlled-notch-fixture.png")]
+    env = dict(os.environ, CODERIM_FIXTURE_SEED_CLOCK=seed_clock)
+    result = {}
+    try:
+        folder.mkdir()
+    except OSError as error:
+        return {"stage": "create", "error": type(error).__name__}
+    try:
+        with subprocess.Popen(args, env=env) as process:
+            result["pid"] = process.pid
+            try:
+                result["exit"] = process.wait(timeout=75)
+            finally:
+                if process.poll() is None:
+                    process.kill()
+    except (OSError, subprocess.SubprocessError) as error:
+        result["error"] = type(error).__name__
+    try:
+        path = folder / "notch-frames.json"
+        result["stage"] = "before-first"
+        if path.is_file():
+            result["frames"] = json.loads(path.read_bytes())
+            count = len(result["frames"]["samples"])
+            result["stage"] = {1: "first", 2: "first-render", 3: "both-renders"}.get(count, "unexpected-count")
+        failure = folder / "controlled-notch-fixture.error.txt"
+        if failure.is_file():
+            # Do not upload exception text, local paths or stack traces.
+            match = re.match(r"System\.([a-zA-Z.]+Exception):", failure.read_text(encoding="utf-8-sig"))
+            result["exception"] = match[1] if match else "other"
+    except (OSError, KeyError, ValueError, TypeError) as error:
+        result["readError"] = type(error).__name__
+    return result
+
+
+def _notch_checks(result, arch):
+    def pixels(frame, field, width, height, size):
+        data = base64.b64decode(frame[field], validate=True)
+        if len(data) != width * height * size or data == data[:size] * (width * height):
+            raise ValueError("Incomplete or uniform notch frame")
+        return data
+
+    def surface(value):
+        width, height = value["width"], value["height"]
+        if not all(type(i) is int and i > 0 for i in (width, height)):
+            raise ValueError("Missing WPF surface")
+        data = pixels(value, "pbgra32", width, height, 4)
+        return width, height, hashlib.sha256(data).hexdigest()
+
+    frames = result["frames"]
+    previous, target = surface(frames["previousStart"]), surface(frames["expectedEnd"])
+    start_y, end_y = frames["previousGearY"], frames["expectedGearY"]
+    samples = frames["samples"]
+    # Compare row positions only at the 96 dpi of the native smoke reference.
+    # WPF pixels here are premultiplied BGRA. Ignore no RGB value, including
+    # partially transparent edges. The full WPF hashes still cover all four channels.
+    reference = base64.b64decode(frames["expectedEnd"]["pbgra32"], validate=True)
+    pitch = 4 * target[0]
+    expected_rows = [y for y in range(target[1])
+                     if any(any(reference[y * pitch + c:(y + 1) * pitch:4]) for c in range(3))]
+    geometry, native, wpf, drawing = [], [], [], []
+    for sample in samples:
+        x, y, width, height, dx, dy = bounds = tuple(sample[k] for k in ("X", "Y", "Width", "Height", "DpiScaleX", "DpiScaleY"))
+        if (not all(type(i) is int for i in (x, y, width, height)) or min(width, height) <= 0
+                or not all(type(d) in (int, float) and 0 < d < math.inf for d in (dx, dy))
+                or abs(width - target[0] * dx) > 1 or abs(height - target[1] * dy) > 1):
+            raise ValueError("Invalid notch client geometry")
+        data = pixels(sample, "bgr24", width, height, 3)
+        geometry.append(bounds)
+        native.append(hashlib.sha256(data).hexdigest())
+        wpf.append(surface(sample["wpf"]))
+        # Also catch a frozen preceding frame on BOTH sides. This is a necessary
+        # layout check in addition to full-byte equality, never a substitute for it.
+        stride = width * 3
+        rows = [row for row in range(height) if any(data[row * stride:(row + 1) * stride])]
+        drawing.append(rows)
+    ticks = [s["elapsed"] for s in samples]
+    renders = [s["renderingTicks"] for s in samples[1:]]
+    checks = {
+        "process": (result.get("exit") == 0 and not {"exception", "readError", "error"}.intersection(result)
+                    and frames["pid"] == result["pid"] and frames["architecture"].lower() == arch),
+        "transition": (previous[0] < target[0] and previous[1] < target[1]
+                       and 0 < start_y < previous[1] and start_y < end_y < target[1]),
+        "endGearDrawn": int(end_y) in expected_rows and all(int(end_y * b[-1]) in rows for rows, b in zip(drawing, geometry)),
+        "sameResolution": all(b[2:4] == target[:2] and b[-2:] == (1, 1) for b in geometry),
+        "sameDrawnRows": drawing == [expected_rows] * 3,
+        "order": (len(samples) == 3 and samples[0]["renderingTicks"] is None
+                  and all(type(v) is int for v in ticks + renders)
+                  and 0 <= ticks[0] < ticks[1] < ticks[2] and 0 <= renders[0] < renders[1]),
+        "sameClient": len(set(geometry)) == 1,
+        "sameWpf": wpf == [target] * 3,
+        "firstMatchesNext": len(native) >= 2 and native[0] == native[1],
+        "nextMatchesLast": len(native) == 3 and native[1] == native[2],
+    }
+    return dict(checks=checks, geometry=geometry, previous=previous, target=target, wpf=wpf, printWindow=native,
+                gearCentersY=[start_y, end_y], expectedRows=expected_rows, drawnRows=drawing)
+
+
+def _observe_notch(root, clock, arch, combined, output):
+    if os.environ.get("GITHUB_ACTIONS") != "true" or "CODERIM_ISOLATED_WPF_ROOT" in os.environ:
+        raise SystemExit("This observation runs only on a disposable GitHub runner")
+    # Never select a later matching frame or substitute it for a desktop check.
+    pair = combined["rightNotchFrames"] = {"stableAndEqual": False, "physicalPresentation": "unknown"}
+    for role in ("release", "candidate"):
+        observation = pair[role] = _notch_process(root / role, clock)
+        try:
+            observation["comparison"] = _notch_checks(observation, arch)
+        except (KeyError, ValueError, TypeError, AttributeError) as error:
+            observation["invalid"] = type(error).__name__
+        if role == "candidate":
+            left, right = (pair[key].get("comparison") for key in ("release", "candidate"))
+            pair["pairEqual"] = left is not None and left == right
+            pair["stableAndEqual"] = pair["pairEqual"] and all(left["checks"].values())
+        # A crash in the second app must not erase the original 26 results or the first app.
+        tmp = output.with_suffix(".partial")
+        tmp.write_text(json.dumps(combined, indent=2) + "\n", encoding="utf-8")
+        tmp.replace(output)
+    return pair
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--arch", required=True, choices=("x64", "arm64"))
@@ -582,7 +742,7 @@ def main():
         ]
         for build in builds:
             build.result()
-    exercise(root, args.probe.resolve(), args.output)
+    exercise(root, args.probe.resolve(), args.output, arch=args.arch)
 
 
 def _export_owned(root, views, directory):
@@ -597,7 +757,7 @@ def _export_owned(root, views, directory):
                            directory / SESSION_END / ("wide-" + version + ".png"))
 
 
-def exercise(root, probe, output, *, local=False):
+def exercise(root, probe, output, *, local=False, arch=None):
     if local:
         _local_root(root)
     elif os.environ.get("GITHUB_ACTIONS") != "true" or "CODERIM_ISOLATED_WPF_ROOT" in os.environ:
@@ -684,6 +844,10 @@ def exercise(root, probe, output, *, local=False):
                           "officialLogin": version == "candidate"}
         if route != expected_route:
             raise SystemExit(f"The {version} account route or empty-vault actions did not match")
+    if not local:
+        observation = _observe_notch(root, seed_clock, arch, combined, output)
+        if not observation["stableAndEqual"]:
+            different.append("right notch (first or subsequent HWND/WPF samples missing, unstable or different)")
     if different or missing:
         if different and not local:
             print("::error::Window geometry, pixels or composition differed on " + ", ".join(different))

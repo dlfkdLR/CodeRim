@@ -1,0 +1,122 @@
+using System.Diagnostics;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Text.Json;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using Bitmap = System.Drawing.Bitmap;
+using Bgr = System.Drawing.Imaging.PixelFormat;
+
+namespace CodeRim.Windows.Views;
+
+// Only in the hosted, synthetic copies of the two apps. PrintWindow can return
+// the previous layout even after the WPF dispatcher has reached ApplicationIdle.
+// Keep the original sample. Rendering events are not proof of desktop presentation.
+internal static partial class NativeSmoke
+{
+    private static async Task ObserveNotchFrames(NotchWindow notch, BitmapSource? previous, BitmapSource current,
+        double previousGearY, double expectedGearY, string directory)
+    {
+        var handle = new WindowInteropHelper(notch).Handle;
+        var timer = Stopwatch.StartNew();
+        var samples = new List<object>();
+        var path = Path.Combine(directory, "notch-frames.json");
+
+        System.Drawing.Rectangle Client()
+        {
+            var origin = new PointerPoint();
+            Require(handle != IntPtr.Zero && new WindowInteropHelper(notch).Handle == handle && notch.IsVisible
+                && WindowProcess(handle, out var pid) != 0 && pid == Environment.ProcessId, "Expected the original owned notch HWND.");
+            Require(NotchClient(handle, out var area) && NotchOrigin(handle, ref origin), "Missing notch client.");
+            var bounds = new System.Drawing.Rectangle(origin.X, origin.Y, area.Right - area.Left, area.Bottom - area.Top);
+            Require(bounds.Width > 0 && bounds.Height > 0 && System.Windows.Forms.SystemInformation.VirtualScreen.Contains(bounds),
+                "Notch client is empty or clipped.");
+            return bounds;
+        }
+
+        static object Surface(BitmapSource source)
+        {
+            var stride = checked(source.PixelWidth * 4);
+            var bytes = new byte[checked(stride * source.PixelHeight)];
+            source.CopyPixels(bytes, stride, 0);
+            return new { width = source.PixelWidth, height = source.PixelHeight, pbgra32 = bytes };
+        }
+
+        void CapturePhase(long? renderingTicks)
+        {
+            var rect = Client();
+            var dpi = VisualTreeHelper.GetDpi(notch);
+            using var bitmap = new Bitmap(rect.Width, rect.Height, Bgr.Format24bppRgb);
+            long elapsed;
+            using (var graphics = System.Drawing.Graphics.FromImage(bitmap))
+            {
+                graphics.Clear(System.Drawing.Color.Black);
+                var dc = graphics.GetHdc();
+                try
+                {
+                    elapsed = timer.Elapsed.Ticks;
+                    Require(PrintNotchClient(handle, dc, 3), "PrintWindow failed for the synthetic notch.");
+                }
+                finally { graphics.ReleaseHdc(dc); }
+            }
+            Require(Client() == rect, "Notch moved during PrintWindow.");
+            var stride = checked(rect.Width * 3);
+            var bytes = new byte[checked(stride * rect.Height)];
+            var data = bitmap.LockBits(new System.Drawing.Rectangle(0, 0, rect.Width, rect.Height),
+                System.Drawing.Imaging.ImageLockMode.ReadOnly, Bgr.Format24bppRgb);
+            try
+            {
+                for (var y = 0; y < rect.Height; ++y)
+                    Marshal.Copy(data.Scan0 + y * data.Stride, bytes, y * stride, stride);
+            }
+            finally { bitmap.UnlockBits(data); }
+            samples.Add(new { renderingTicks, elapsed, rect.X, rect.Y, rect.Width, rect.Height, dpi.DpiScaleX, dpi.DpiScaleY,
+                bgr24 = bytes, wpf = Surface(TransparentSurface(notch)) });
+        }
+
+        CapturePhase(null);
+        // Write the initial sample even if a later compositor callback is missing.
+        var receipt = new { pid = Environment.ProcessId, architecture = RuntimeInformation.ProcessArchitecture.ToString(),
+            previousGearY, expectedGearY, previousStart = Surface(previous ?? throw new InvalidOperationException("Missing preceding 0.8 Start surface.")),
+            expectedEnd = Surface(current), samples };
+        void Save()
+        {
+            // Never truncate the previous receipt while observing a later frame.
+            File.WriteAllText(path + ".tmp", JsonSerializer.Serialize(receipt));
+            File.Move(path + ".tmp", path, true);
+        }
+        Save();
+        long last = -1;
+        for (int i = 0; i < 2; i++)
+        {
+            var next = new TaskCompletionSource<long>(TaskCreationOptions.RunContinuationsAsynchronously);
+            void Rendering(object? sender, EventArgs args)
+            {
+                var ticks = ((RenderingEventArgs)args).RenderingTime.Ticks;
+                if (ticks > last) next.TrySetResult(ticks);
+            }
+            CompositionTarget.Rendering += Rendering;
+            try { last = await next.Task.WaitAsync(TimeSpan.FromSeconds(3)); }
+            finally { CompositionTarget.Rendering -= Rendering; }
+            await Idle();
+            CapturePhase(last);
+            Save();
+        }
+    }
+
+#pragma warning disable SYSLIB1054
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [DllImport("user32.dll", EntryPoint = "GetClientRect", ExactSpelling = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool NotchClient(IntPtr handle, out PointerRectangle rect);
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [DllImport("user32.dll", EntryPoint = "ClientToScreen", ExactSpelling = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool NotchOrigin(IntPtr handle, ref PointerPoint point);
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [DllImport("user32.dll", EntryPoint = "PrintWindow", ExactSpelling = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool PrintNotchClient(IntPtr handle, IntPtr dc, uint flags);
+#pragma warning restore SYSLIB1054
+}

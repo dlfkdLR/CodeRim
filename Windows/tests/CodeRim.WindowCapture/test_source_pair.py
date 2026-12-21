@@ -1,3 +1,4 @@
+import base64
 import hashlib
 import json
 import os
@@ -102,6 +103,108 @@ class SessionListCapture(unittest.TestCase):
             (root / "release" / folder / "owned-frame.bgra").write_bytes(bytes(4))
             with self.assertRaises(RuntimeError):
                 save_owned_png(root / "release" / folder, results[0], png)
+
+
+class HostedNotch(unittest.TestCase):
+    @staticmethod
+    def _sample(pid=17):
+        def surface(n):
+            return dict(width=n, height=n, pbgra32=base64.b64encode(bytes(range(4 * n * n))).decode())
+
+        pixels = base64.b64encode(bytes(range(27))).decode()
+        samples = [dict(X=1, Y=2, Width=3, Height=3, DpiScaleX=1, DpiScaleY=1, wpf=surface(3),
+                        bgr24=pixels, elapsed=i + 1, renderingTicks=t) for i, t in enumerate((None, 21, 30))]
+        return dict(pid=pid, exit=0, frames=dict(pid=pid, architecture="Arm64", samples=samples,
+                                                previousStart=surface(2), expectedEnd=surface(3),
+                                                previousGearY=0.5, expectedGearY=2.25))
+
+    def _compare(self, *results):
+        with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}, clear=True), \
+                mock.patch.object(source_pair, "_notch_process", side_effect=results) as run:
+            with tempfile.TemporaryDirectory() as temp:
+                output = Path(temp) / "result.json"
+                pair = source_pair._observe_notch(Path("root"), "clock", "arm64", {"retained": True}, output)
+                self.assertTrue(json.loads(output.read_bytes())["retained"])
+            self.assertEqual(run.call_args_list, [mock.call(Path("root") / role, "clock") for role in ("release", "candidate")])
+            return pair
+
+    def test_first_is_mandatory_even_when_both_apps_change_identically(self):
+        self.assertTrue(self._compare(self._sample(), self._sample(22))["stableAndEqual"])
+        a, b = self._sample(), self._sample(22)
+        changed = base64.b64encode(bytes(range(26)) + b"x").decode()
+        for result in (a, b):
+            result["frames"]["samples"][0]["bgr24"] = changed
+        pair = self._compare(a, b)
+        self.assertTrue(pair["pairEqual"])
+        self.assertFalse(pair["stableAndEqual"])
+        self.assertEqual(pair["candidate"]["frames"]["samples"][0]["bgr24"], changed)
+        checks = pair["candidate"]["comparison"]["checks"]
+        self.assertFalse(checks["firstMatchesNext"])
+        self.assertTrue(checks["nextMatchesLast"])
+
+    def test_both_clients_repeating_the_old_smaller_layout_cannot_pass(self):
+        a = self._sample()
+        for frame in a["frames"]["samples"]:
+            frame["bgr24"] = base64.b64encode(bytes(range(18)) + bytes(9)).decode()
+        pair = self._compare(a, a.copy())
+        self.assertTrue(pair["pairEqual"])
+        self.assertFalse(pair["stableAndEqual"])
+        self.assertFalse(pair["release"]["comparison"]["checks"]["endGearDrawn"])
+        # A wrong size can also span the correct gear. Require every painted row,
+        # with the original WPF and HWND hashes checked independently.
+        a = self._sample()
+        for frame in a["frames"]["samples"]:
+            frame["bgr24"] = base64.b64encode(bytes(range(9)) + bytes(9) + bytes(range(9))).decode()
+        pair = self._compare(a, a.copy())
+        checks = pair["release"]["comparison"]["checks"]
+        self.assertTrue(checks["endGearDrawn"])
+        self.assertFalse(checks["sameDrawnRows"])
+        self.assertFalse(pair["stableAndEqual"])
+
+    def test_failure_in_second_process_preserves_first_sample_and_existing_results(self):
+        first = self._sample()
+        with tempfile.TemporaryDirectory() as temp, mock.patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}, clear=True), \
+                mock.patch.object(source_pair, "_notch_process", side_effect=[first, RuntimeError("interrupted")]):
+            output = Path(temp) / "evidence.json"
+            with self.assertRaisesRegex(RuntimeError, "interrupted"):
+                source_pair._observe_notch(Path(temp), "clock", "arm64", {"views": {"existing": False}}, output)
+            saved = json.loads(output.read_bytes())
+            self.assertEqual(saved["views"], {"existing": False})
+            self.assertFalse(saved["rightNotchFrames"]["stableAndEqual"])
+            self.assertEqual(saved["rightNotchFrames"]["release"]["frames"], first["frames"])
+
+    def test_full_frame_pair_and_process_identity(self):
+        for key, value in (("pid", 9), ("architecture", "X64"), ("previousStart", {})):
+            a = self._sample()
+            a["frames"][key] = value
+            self.assertFalse(self._compare(a, a.copy())["stableAndEqual"])
+        for key, value in (("X", 8), ("Width", 0), ("DpiScaleY", 2), ("elapsed", 1), ("renderingTicks", 21),
+                           ("bgr24", "bad"), ("bgr24", base64.b64encode(bytes(27)).decode()), ("wpf", {})):
+            with self.subTest(key=key):
+                a = self._sample()
+                a["frames"]["samples"][2][key] = value
+                self.assertFalse(self._compare(a, a.copy())["stableAndEqual"])
+        b = self._sample(22)
+        for item in b["frames"]["samples"]:
+            item["bgr24"] = base64.b64encode(bytes(reversed(range(27)))).decode()
+        self.assertFalse(self._compare(self._sample(), b)["pairEqual"])
+        failed = self._sample()
+        failed["exit"] = 1
+        self.assertFalse(self._compare(failed, failed.copy())["stableAndEqual"])
+        partial = self._sample()
+        partial["frames"]["samples"] = partial["frames"]["samples"][:1]
+        result = self._compare(partial, {"error": "TimeoutExpired"})
+        self.assertFalse(result["stableAndEqual"])
+        self.assertEqual(len(result["release"]["frames"]["samples"]), 1)
+        self.assertEqual(len(result["release"]["comparison"]["printWindow"]), 1)
+        self.assertIn("invalid", result["candidate"])
+
+    def test_local_or_mixed_environment_never_launches_the_notch_process(self):
+        for env in ({}, {"GITHUB_ACTIONS": "true", "CODERIM_ISOLATED_WPF_ROOT": "root"}):
+            with mock.patch.dict(os.environ, env, clear=True), mock.patch.object(source_pair, "_notch_process") as launch:
+                with self.assertRaises(SystemExit):
+                    source_pair._observe_notch(Path("root"), "clock", "arm64", {}, Path("unused"))
+                launch.assert_not_called()
 
 
 class IsolatedSource(unittest.TestCase):
