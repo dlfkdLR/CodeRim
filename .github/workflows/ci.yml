@@ -55,7 +55,7 @@ jobs:
           node --test MobileRelay/test/*.test.mjs
           python3 website/scripts/test-language.py
       - name: Test offline release verification with synthetic inputs
-        run: python3 -B -m unittest Tests/Scripts/release_checks_tests.py Tests/Scripts/release_iphone_tests.py Tests/Scripts/relaunch_contract_tests.py
+        run: python3 -B -m unittest Tests/Scripts/release_checks_tests.py Tests/Scripts/windows_pair_tests.py Tests/Scripts/release_iphone_tests.py Tests/Scripts/relaunch_contract_tests.py
 
   apple-tests:
     needs: apple-changes

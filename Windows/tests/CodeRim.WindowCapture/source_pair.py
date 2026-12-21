@@ -41,7 +41,74 @@ def replace_once(path, old, new):
     path.write_text(text.replace(old, new), encoding="utf-8")
 
 
-def prepare(source, work, rust_library):
+def _local_root(root):
+    # The separate launcher supplies a fresh workspace, pinned inputs and a scrubbed environment.
+    if (not root.is_absolute() or root != root.resolve(strict=True)
+            or root != Path(os.environ.get("CODERIM_ISOLATED_WPF_ROOT", ""))
+            or any(k in ("CI", "GITHUB_ACTIONS") or k.startswith("RUNNER_") for k in os.environ)):
+        raise ValueError("Invalid isolated WPF workspace")
+
+
+def _dotnet(local):
+    if not local:
+        return "dotnet"
+    # The isolated launcher verified this host. Never search the working directory or PATH.
+    host = Path(os.environ.get("DOTNET_ROOT", "")) / "dotnet.exe"
+    if not host.is_absolute() or not host.is_file() or host.resolve() != host:
+        raise ValueError("Expected an absolute, verified local .NET host")
+    return str(host)
+
+
+def _local_process(work, purpose):
+    home = work / purpose
+    home.mkdir(parents=True)  # Never reuse data from another journey.
+    env = os.environ.copy()
+    for name in ("TEMP", "TMP", "APPDATA", "LOCALAPPDATA", "CODEX_HOME", "CLAUDE_CONFIG_DIR", "CODERIM_DATA_DIR"):
+        directory = home / name
+        directory.mkdir()
+        env[name] = str(directory)
+    env.update(HOME=str(home), USERPROFILE=str(home))
+    return dict(cwd=home, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def _restrict_local_app(views, role):
+    # Staged copies must never enter the installed app or the general smoke path (HKCU writes).
+    app = views.parent / "App.xaml.cs"
+    replace_once(app, "        base.OnStartup(e);", """
+        var localRoot = Environment.GetEnvironmentVariable("CODERIM_ISOLATED_WPF_ROOT");
+        if (string.IsNullOrEmpty(localRoot) || !Path.IsPathFullyQualified(localRoot)
+            || Environment.GetEnvironmentVariable("GITHUB_ACTIONS") is not null
+            || e.Args is not ["--smoke-test", "--capture", _]
+            || !string.Equals(Environment.ProcessPath, Path.Combine(localRoot, "ROLE", "app", "CodeRim.exe"), StringComparison.OrdinalIgnoreCase)
+            || (e.Args[2] != Path.Combine(localRoot, "ROLE", "observed", "controlled-source-fixture.png")
+                && e.Args[2] != Path.Combine(localRoot, "ROLE", "views", "controlled-views-fixture.png")))
+        {
+            Shutdown(2);
+            return;
+        }
+        base.OnStartup(e);""".replace('"ROLE"', f'"{role}"'))
+    replace_once(app, 'if (dashboard is not null) NativeSmoke.Capture(dashboard, Path.ChangeExtension(output, ".failure.png"));', "")
+    replace_once(app, 'File.WriteAllText(Path.ChangeExtension(output, ".error.txt"), error.ToString());', "")
+    marker = 'if (Path.GetFileName(output) == "controlled-views-fixture.png")'
+    replace_once(views / "NativeSmoke.cs", marker, """
+        if (!store.Synthetic || Path.GetFileName(output) is not ("controlled-views-fixture.png" or "controlled-source-fixture.png"))
+            throw new InvalidOperationException("Expected a synthetic source fixture.");
+        """ + marker)
+
+
+def prepare(source, work, rust_library, *, local=False):
+    dotnet = _dotnet(local)
+    if local:
+        _local_root(work.parent)
+        if work.name != ("candidate" if rust_library else "release") or work.resolve() != work:
+            raise ValueError("Wrong local source role")
+        options = _local_process(work, "build-home")
+        bridge = "coderim_accounting_bridge.dll"
+        if rust_library:
+            if rust_library.name != bridge or not rust_library.is_absolute() or rust_library.resolve() != rust_library:
+                raise ValueError("Invalid packaged bridge")
+            expected = hashlib.sha256(rust_library.read_bytes()).digest()
+
     isolated = work / "source"
     for path in ["Windows/src", "Sources/CodeRim/Resources/ProviderScripts"]:
         shutil.copytree(source / path, isolated / path, ignore=shutil.ignore_patterns("bin", "obj"))
@@ -213,11 +280,22 @@ def prepare(source, work, rust_library):
         '  private static void ForbidSourceScreenRead() => throw new System.InvalidOperationException("Unexpected desktop read");\n'
         "}\n", encoding="utf-8")
     capture.write_text(text, encoding="utf-8")
+    if local:
+        _restrict_local_app(views, work.name)
     project = isolated / "Windows/src/CodeRim.Windows/CodeRim.Windows.csproj"
-    cmd = ["dotnet", "build", str(project), "-c", "Release", "-o", str(work / "app")]
+    cmd = [dotnet, "build", str(project), "-c", "Release", "-o", str(work / "app")]
     if rust_library:
         cmd += ["-p:CodeRimRustAccounting=true", f"-p:CodeRimRustAccountingLibrary={rust_library}"]
-    subprocess.run(cmd, check=True)
+    if local:
+        subprocess.run([*cmd, "--disable-build-servers"], timeout=300, check=True, **options)
+        staged = work / "app" / bridge
+        if rust_library:
+            if staged.resolve() != staged or hashlib.sha256(staged.read_bytes()).digest() != expected:
+                raise RuntimeError("Staged bridge differs from package")
+        elif os.path.lexists(staged):
+            raise RuntimeError("Unexpected bridge in public fixture")
+    else:
+        subprocess.run(cmd, check=True)
 
 
 def settled_session_frame(capture):
@@ -302,22 +380,38 @@ def valid_process_samples(receipts, pid):
     return True
 
 
-def run(version, work, probe, seed_clock=None):
+def run(version, work, probe, seed_clock=None, *, local=False):
+    dotnet = _dotnet(local)
     batch = seed_clock is not None
     output = work / ("views" if batch else "observed")
-    output.mkdir()
+    if local:
+        _local_root(work.parent)
+        exe = work / "app/CodeRim.exe"
+        if (version not in ("release", "candidate") or work.name != version
+                or probe != work.parent / "probe/CodeRim.WindowCapture.dll"
+                or any(not f.is_file() or f.resolve() != f for f in (exe, probe))):
+            raise ValueError("Unexpected isolated fixture")
     directories = {view: output / view for view in VIEWS} if batch else {"account": output}
-    for directory in directories.values():
-        directory.mkdir(exist_ok=True)
-        (directory / "account-compositor.request").touch()
+    try:
+        output.mkdir()
+        for directory in directories.values():
+            if batch:
+                directory.mkdir(exist_ok=not local)
+            (directory / "account-compositor.request").touch(exist_ok=not local)
+    except OSError:
+        if not local:
+            raise
+        raise RuntimeError("Could not create fresh isolated fixture markers") from None
     entry = "controlled-views-fixture.png" if batch else "controlled-source-fixture.png"
-    env = os.environ.copy()
+    app_options = _local_process(work, output.name + "-home") if local else {"env": os.environ.copy()}
+    probe_options = _local_process(work, output.name + "-probe-home") if local else {}
+    env = app_options["env"]
     env.pop("CODERIM_FIXTURE_SEED_CLOCK", None)
     if seed_clock:
         env["CODERIM_FIXTURE_SEED_CLOCK"] = seed_clock
     launched = time.monotonic_ns()
     fixture = subprocess.Popen([str(work / "app/CodeRim.exe"), "--smoke-test", "--capture", str(output / entry)],
-                               env=env)
+                               **app_options)
     receipts = {name: {"status": "fixture-not-reached"} for name in directories}
     error = None
     first_view = next(iter(directories))
@@ -330,10 +424,11 @@ def run(version, work, probe, seed_clock=None):
                 time.sleep(0.05)
             if view == first_view:
                 receipts[view]["launchToFirstWindowOfferMs"] = (time.monotonic_ns() - launched) / 1_000_000
-            command = ["dotnet", str(probe), str(fixture.pid), str(directory), version]
+            command = [dotnet, str(probe), str(fixture.pid), str(directory), version]
 
             def capture():
-                subprocess.run(command, timeout=90, check=True)
+                argv = [*command, "--isolated-source"] if local else command
+                subprocess.run(argv, timeout=90, check=True, **probe_options)
                 return json.loads((directory / "account-compositor.json").read_text())
 
             if view in (SESSION_END, DENSE_SESSION):
@@ -345,7 +440,7 @@ def run(version, work, probe, seed_clock=None):
                     if view == SESSION_END:
                         receipts[view]["rowLayout"] = json.loads((directory / "row-layout.json").read_text())
                 finally:
-                    (directory / "account-compositor.done").touch()
+                    (directory / "account-compositor.done").touch(exist_ok=not local)
             else:
                 receipts[view].update(capture())
                 if view == SESSION_WIDE:
@@ -357,15 +452,16 @@ def run(version, work, probe, seed_clock=None):
         if not valid_process_samples(receipts, fixture.pid):
             raise RuntimeError("Incomplete CPU or working-set samples for the WPF fixture process")
     except (RuntimeError, subprocess.SubprocessError, OSError) as exc:
-        error = str(exc)
+        error = type(exc).__name__ if local else str(exc)
         file = (output / entry).with_suffix(".error.txt")
-        if file.is_file():
+        if not local and file.is_file():
             error += ": " + file.read_text(encoding="utf-8-sig").splitlines()[0]
-        print(f"::error::{version} {entry}: {error}")
+        if not local:
+            print(f"::error::{version} {entry}: {error}")
     finally:
         if fixture.poll() is None:
             fixture.kill()
-            fixture.wait()
+            fixture.wait(timeout=10 if local else None)
     return receipts, error
 
 
@@ -474,7 +570,7 @@ def main():
     parser.add_argument("--probe", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
-    if os.environ.get("GITHUB_ACTIONS") != "true":
+    if os.environ.get("GITHUB_ACTIONS") != "true" or "CODERIM_ISOLATED_WPF_ROOT" in os.environ:
         raise SystemExit("This display check runs only on a disposable GitHub runner")
     root = Path(os.environ["RUNNER_TEMP"]) / "coderim-controlled-source"
     root.mkdir()  # A stale fixture is an error.
@@ -486,9 +582,28 @@ def main():
         ]
         for build in builds:
             build.result()
-    probe = args.probe.resolve()
-    releases, release_error = run("release", root / "release", probe)
-    candidates, candidate_error = run("candidate", root / "candidate", probe)
+    exercise(root, args.probe.resolve(), args.output)
+
+
+def _export_owned(root, views, directory):
+    for version in ("release", "candidate"):
+        for name in (SESSION_END, DENSE_SESSION, DENSE_TIMELINE, *CONNECTION_VIEWS):
+            sample = views[name][version]
+            if sample.get("independent", {}).get("bgraSha256"):
+                save_owned_png(root / version / "views" / name, sample, directory / name / (version + ".png"))
+        wide = views[SESSION_WIDE][version]
+        if wide.get("independent", {}).get("bgraSha256"):
+            save_owned_png(root / version / "views" / SESSION_WIDE, wide,
+                           directory / SESSION_END / ("wide-" + version + ".png"))
+
+
+def exercise(root, probe, output, *, local=False):
+    if local:
+        _local_root(root)
+    elif os.environ.get("GITHUB_ACTIONS") != "true" or "CODERIM_ISOLATED_WPF_ROOT" in os.environ:
+        raise SystemExit("This display check runs only on a disposable GitHub runner")
+    releases, release_error = run("release", root / "release", probe, local=local)
+    candidates, candidate_error = run("candidate", root / "candidate", probe, local=local)
     errors = {"accountRelease": release_error, "accountCandidate": candidate_error}
     account = compare(root, Path("observed"), releases["account"], candidates["account"])
     account["processMeasurementScope"] = (
@@ -499,20 +614,13 @@ def main():
     account["scope"] = "stable source and candidate source; original synthetic account navigation"
     account["accountMetricsEqual"] = ("metrics" in releases["account"]
                                       and releases["account"]["metrics"] == candidates["account"].get("metrics"))
-    args.output.write_text(json.dumps(account, indent=2) + "\n", encoding="utf-8")
+    output.write_text(json.dumps(account, indent=2) + "\n", encoding="utf-8")
     seed_clock = datetime.now(timezone.utc).isoformat()
-    releases, errors["viewsRelease"] = run("release", root / "release", probe, seed_clock)
-    candidates, errors["viewsCandidate"] = run("candidate", root / "candidate", probe, seed_clock)
+    releases, errors["viewsRelease"] = run("release", root / "release", probe, seed_clock, local=local)
+    candidates, errors["viewsCandidate"] = run("candidate", root / "candidate", probe, seed_clock, local=local)
     views = {view: compare(root, Path("views") / view, releases[view], candidates[view]) for view in VIEWS}
-    for version in ("release", "candidate"):
-        for name in (SESSION_END, DENSE_SESSION, DENSE_TIMELINE, *CONNECTION_VIEWS):
-            sample = views[name][version]
-            if sample.get("independent", {}).get("bgraSha256"):
-                save_owned_png(root / version / "views" / name, sample, args.output.parent / name / (version + ".png"))
-        wide = views[SESSION_WIDE][version]
-        if wide.get("independent", {}).get("bgraSha256"):
-            save_owned_png(root / version / "views" / SESSION_WIDE, wide,
-                           args.output.parent / SESSION_END / ("wide-" + version + ".png"))
+    if not local:
+        _export_owned(root, views, output.parent)
     routes = {}
     for version in ("release", "candidate"):
         path = root / version / "views/switch-route.json"
@@ -531,11 +639,12 @@ def main():
         costs[version] = json.loads(path.read_text()) if path.is_file() else None
     combined = {**account, "dashboardEntityCosts": costs, "previewSeedClock": seed_clock, "views": views, "fixtureErrors": errors,
                 "codexAccountSwitch": routes, "dashboardEntityLists": lists, "dashboardAnalyticsLabels": labels}
-    args.output.write_text(json.dumps(combined, indent=2) + "\n", encoding="utf-8")
+    output.write_text(json.dumps(combined, indent=2) + "\n", encoding="utf-8")
     different = []
     missing = []
     for name, record in (("account", account), *views.items()):
-        print(name, json.dumps({k: v for k, v in record.items() if k not in ("release", "candidate")}))
+        if not local:
+            print(name, json.dumps({k: v for k, v in record.items() if k not in ("release", "candidate")}))
         if any(record[k] is False for k in ("clientSizeEqual", "clientPositionEqual", "physicalPixelsEqual",
                                             "compositorPixelsEqual", "bothBlendChecksExact")):
             different.append(name)
@@ -576,11 +685,14 @@ def main():
         if route != expected_route:
             raise SystemExit(f"The {version} account route or empty-vault actions did not match")
     if different or missing:
-        if different:
+        if different and not local:
             print("::error::Window geometry, pixels or composition differed on " + ", ".join(different))
-        if missing:
+        if missing and not local:
             print("::error::Required native display evidence missing on " + ", ".join(missing))
         raise SystemExit(1)
+    if local:
+        # Export only after every pair has passed both ownership and pixel checks.
+        _export_owned(root, views, output.parent)
 
 
 if __name__ == "__main__":

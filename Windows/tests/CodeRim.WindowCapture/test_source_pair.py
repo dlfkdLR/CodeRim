@@ -1,9 +1,14 @@
 import hashlib
+import json
+import os
 import struct
 import tempfile
 import unittest
 import zlib
 from pathlib import Path
+from unittest import mock
+
+import source_pair
 
 from source_pair import DENSE_SESSION, SESSION_END, compare, save_owned_png, settled_session_frame, valid_process_samples
 
@@ -97,6 +102,115 @@ class SessionListCapture(unittest.TestCase):
             (root / "release" / folder / "owned-frame.bgra").write_bytes(bytes(4))
             with self.assertRaises(RuntimeError):
                 save_owned_png(root / "release" / folder, results[0], png)
+
+
+class IsolatedSource(unittest.TestCase):
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.root = Path(scratch.name).resolve()
+        self.work = self.root / "release"
+        self.probe = self.root / "probe/CodeRim.WindowCapture.dll"
+        self.output = self.root / "summary.json"
+        self.dotnet = self.root / "verified sdk/dotnet.exe"
+        for item in (self.probe, self.work / "app/CodeRim.exe", self.dotnet):
+            item.parent.mkdir(parents=True)
+            item.touch()
+        env = mock.patch.dict(os.environ, {"CODERIM_ISOLATED_WPF_ROOT": str(self.root),
+                                          "DOTNET_ROOT": str(self.dotnet.parent)}, clear=True)
+        env.start()
+        self.addCleanup(env.stop)
+
+    def test_hosted_and_local_require_separate_authorization(self):
+        with mock.patch.object(source_pair, "run") as run:
+            with self.assertRaises(SystemExit):
+                source_pair.exercise(self.root, self.probe, self.output)
+            for key in ("CI", "GITHUB_ACTIONS", "RUNNER_TEMP", "RUNNER_ENVIRONMENT", "CODERIM_ISOLATED_WPF_ROOT"):
+                with self.subTest(key=key), mock.patch.dict(os.environ, {key: "untrusted"}):
+                    with self.assertRaises(ValueError):
+                        source_pair.exercise(self.root, self.probe, self.output, local=True)
+            run.assert_not_called()
+
+    def test_local_build_and_probe_reject_missing_or_relative_host_before_work(self):
+        self.assertEqual(source_pair._dotnet(False), "dotnet")
+        with mock.patch.object(source_pair.subprocess, "Popen") as launch:
+            for value in (None, "", "relative", str(self.root / "missing")):
+                with self.subTest(value=value):
+                    if value is None:
+                        del os.environ["DOTNET_ROOT"]
+                    else:
+                        os.environ["DOTNET_ROOT"] = value
+                    with self.assertRaisesRegex(ValueError, "local .NET host"):
+                        source_pair.prepare(self.root / "source", self.work, None, local=True)
+                    with self.assertRaisesRegex(ValueError, "local .NET host"):
+                        source_pair.exercise(self.root, self.probe, self.output, local=True)
+            launch.assert_not_called()
+        self.assertEqual(list(self.work.iterdir()), [self.work / "app"])
+
+    def test_wrong_role_or_probe_never_launches(self):
+        with mock.patch.object(source_pair.subprocess, "Popen") as launch:
+            for role, probe in (("candidate", self.probe), ("release", self.root / "other.dll")):
+                with self.assertRaises(ValueError):
+                    source_pair.run(role, self.work, probe, local=True)
+            launch.assert_not_called()
+
+    def test_local_views_preserve_order_holds_and_process_checks(self):
+        child = mock.Mock(pid=42)
+        child.wait.return_value = 0
+        child.poll.return_value = None
+        child.wait.side_effect = lambda timeout: (child.poll.configure_mock(return_value=0) or 0)
+        calls = []
+
+        def launch(argv, **kwargs):
+            self.assertEqual(argv[1:3], ["--smoke-test", "--capture"])
+            output = Path(argv[3]).parent
+            self.assertEqual(output, self.work / "views")
+            for view in source_pair.VIEWS:
+                (output / view / "account-compositor.ready").touch()
+            for view in (SESSION_END, source_pair.SESSION_WIDE):
+                (output / view / "row-layout.json").write_text("{}")
+            self.assertEqual(kwargs["env"]["CODERIM_FIXTURE_SEED_CLOCK"], "seed")
+            return child
+
+        def capture(argv, **kwargs):
+            directory = Path(argv[3])
+            calls.append(directory.name)
+            self.assertEqual(kwargs["timeout"], 90)
+            self.assertEqual(argv[:3], [str(self.dotnet), str(self.probe), "42"])
+            hold = {SESSION_END: ["--hold-session-list"], DENSE_SESSION: ["--hold-session-detail"]}
+            self.assertEqual(argv[4:], ["release", *hold.get(directory.name, []), "--isolated-source"])
+            frame = dict(sample(), status="compositor-owned-frame",
+                         fixtureProcess=dict(pid=42, cpuTicks100ns=1, workingSetBytes=10, peakWorkingSetBytes=20))
+            (directory / "account-compositor.json").write_text(json.dumps(frame))
+
+        with mock.patch.object(source_pair.subprocess, "Popen", side_effect=launch) as app, \
+                mock.patch.object(source_pair.subprocess, "run", side_effect=capture) as probe:
+            receipts, error = source_pair.run("release", self.work, self.probe, "seed", local=True)
+        self.assertIsNone(error)
+        self.assertEqual(list(receipts), list(source_pair.VIEWS))
+        self.assertEqual(calls, [v for v in source_pair.VIEWS for _ in range(2 if v in (SESSION_END, DENSE_SESSION) else 1)])
+        self.assertEqual(len(receipts), 25)
+        temps = {Path(proc.call_args.kwargs["env"]["TEMP"]) for proc in (app, probe)}
+        self.assertEqual(len(temps), 2)
+        self.assertTrue(all(path.is_dir() and path.is_relative_to(self.work) for path in temps))
+
+    def test_local_failure_redacts_errors_and_bounds_cleanup(self):
+        child = mock.Mock(pid=42)
+        child.poll.return_value = None
+
+        def launch(argv, **kwargs):
+            entry = Path(argv[-1])
+            (entry.parent / "account-compositor.ready").touch()
+            entry.with_suffix(".error.txt").write_text("private fixture error")
+            return child
+
+        with mock.patch.object(source_pair.subprocess, "Popen", side_effect=launch), \
+                mock.patch.object(source_pair.subprocess, "run", side_effect=OSError(str(self.root))):
+            receipts, error = source_pair.run("release", self.work, self.probe, local=True)
+        self.assertEqual(error, "OSError")
+        self.assertEqual(receipts["account"]["status"], "fixture-not-reached")
+        child.kill.assert_called_once()
+        child.wait.assert_called_once_with(timeout=10)
 
 
 if __name__ == "__main__":

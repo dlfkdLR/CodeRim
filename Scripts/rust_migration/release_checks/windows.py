@@ -44,6 +44,15 @@ RECEIPTS = ("native-host", "ui-checks", "tray-reference", "settings-reference")
 
 
 def plan(args, root):
+    if getattr(args, "wpf_only", None):
+        return [
+            f"Use a disposable Windows 11 {MACHINE[args.platform][1]} physical console, native Python, Git and .NET 10.",
+            "Use a fresh non-admin account, disconnect all network interfaces and keep Explorer unobstructed.",
+            "Supply --isolated-desktop, complete public and candidate packages and --repo with both reviewed commits.",
+            "Use --wpf-only COMMIT FEED for the candidate HEAD and the pinned offline NuGet package directory.",
+            "Compare 26 synthetic source pairs including full physical pixels, composition and process measurements.",
+            "This separate check leaves package smoke, tray, installation, input and hosted results open.",
+        ]
     return [
         f"Use native Python 3.11+ on an unlocked, disposable Windows 11 {MACHINE[args.platform][1]} desktop.",
         "Use trusted complete unpacked packages (folder or CodeRim.exe), no personal apps, data or accounts.",
@@ -53,7 +62,7 @@ def plan(args, root):
         "Record desktop verification separately, plus smoke CPU, peak working set and time to first visible HWND.",
         "Supply --reference-source (public checkout) and native .NET 10 SDK for the Explorer tray lifecycle probe.",
         "Use clean, separate Git checkouts, with the public one at 14c332b3. Keep output outside both.",
-        "The 26-pair source display check remains restricted to disposable GitHub runners.",
+        "Use --wpf-only COMMIT FEED separately for the 26 physical source pairs. Keep hosted results separate.",
         "No installer, update, ordinary launch or physical input. Review measurements and missing checks separately.",
     ]
 
@@ -555,8 +564,9 @@ def _tray(args, root, bridge, work, out, machine):
 
 
 def run(args, root, out):
-    rows = [_row("26 display pairs", "BLOCKED",
-                 "Separate GitHub Actions source_pair.py and WindowCapture probe require a disposable GitHub runner.")]
+    physical = bool(getattr(args, "wpf_only", None))
+    rows = [] if physical else [_row("26 display pairs", "BLOCKED",
+                                     "Use --wpf-only COMMIT FEED in a separate, disconnected test session.")]
     report = {"checks": rows, "measurements": {}, "inputSHA256": {}}
     if (sys.platform != "win32" or not args.isolated_desktop or sys.getwindowsversion().build < 22000
             or not _clean_desktop()):
@@ -564,8 +574,8 @@ def run(args, root, out):
         return report
     machine, arch = MACHINE[args.platform]
     pairs = {}
-    with tempfile.TemporaryDirectory(prefix="cr-check-") as temp:
-        base = Path(temp)
+    with tempfile.TemporaryDirectory(prefix="cr-check-", dir=args.wpf_temp if physical else None) as temp:
+        base = Path(temp).resolve() if physical else Path(temp)
         for side in ("reference", "candidate"):
             try:
                 report["inputSHA256"][side] = _package(getattr(args, side), base / side, machine, side == "candidate")
@@ -590,6 +600,17 @@ def run(args, root, out):
         rows.append(_row("candidate inventory", "PASS", detail))
         rows.append(_row("build provenance", "UNVERIFIED",
                          "Verify publisher, candidate release hashes and package-to-source identity separately."))
+        if physical:
+            import windows_pair
+            try:
+                windows_pair.run(args, root, base / "source-only", base / "candidate" / BRIDGE,
+                                 candidate[BRIDGE], report, out)
+            except (OSError, ValueError, TypeError, AttributeError, KeyError, RecursionError,
+                    RuntimeError, subprocess.SubprocessError) as error:
+                rows.append(_row(windows_pair.NAME, "FAIL", f"Incomplete comparison ({type(error).__name__})."))
+            rows.append(_row("release scope", "UNVERIFIED",
+                             "Package smoke, tray, hosted parity, physical input, startup and install tests are separate."))
+            return report
         for side in ("reference", "candidate"):
             captures = base / (side + "-captures")
             try:

@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
@@ -8,22 +9,30 @@ using System.Security.Cryptography;
 
 namespace CodeRim.WindowCapture;
 
-// CI-only. Never retain physical pixels. All source pixels are composed on the
+// Only for hosted or explicitly isolated fixtures. Never retain physical pixels. All source pixels are composed on the
 // test's own opaque background and every sampled screen point must belong to one of these two windows.
 internal static class OwnedBackdrop
 {
     private static readonly Color BackColor = Color.FromArgb(31, 101, 179);
     private static readonly WindowProc Procedure = DefWindowProcW;
 
-    internal static object Compare(nint source, int pid, Rectangle client, byte[] frame, bool straightAlpha, bool traceOverlap)
+    internal static bool InputActive(nint source, Process process) =>
+        Environment.UserInteractive && !System.Windows.Forms.SystemInformation.TerminalServerSession &&
+        WTSGetActiveConsoleSessionId() == process.SessionId &&
+        NativeCapture.Owned(source, process.Id) && DesktopReceivesInput(source) == true &&
+        IsWindowVisible(source) && !IsIconic(source) && (GetWindowLongW(source, -20) & 8 /* WS_EX_TOPMOST */) == 0;
+
+    internal static object Compare(nint source, int pid, Rectangle client, byte[] frame, bool straightAlpha,
+        bool traceOverlap, Func<bool>? valid)
     {
-        var top = Samples(source, 0, client);
+        int localOwner = valid == null ? 0 : pid;
+        var top = Samples(source, 0, client, localOwner);
         if (top != 9)
         {
             // Distinguish foreground occlusion on this runner from tray diagnostics
             // collected on another machine. Never read a pixel on this failure path.
             var foreground = GetForegroundWindow();
-            int? foregroundSamples = foreground != 0 && foreground != source ? Samples(foreground, 0, client) : null;
+            int? foregroundSamples = valid == null && foreground != 0 && foreground != source ? Samples(foreground, 0, client) : null;
             return new { status = "fixture-not-visible", initiallyOwned = top,
                 fixtureVisible = IsWindowVisible(source), fixtureMinimized = IsIconic(source),
                 fixtureForeground = foreground == source, foregroundPresent = foreground != 0,
@@ -49,19 +58,28 @@ internal static class OwnedBackdrop
                 area.X, area.Y, area.Width, area.Height, 0, 0, instance, 0);
             if (backing == 0 || !NativeCapture.Owned(backing, Environment.ProcessId))
                 throw new InvalidOperationException("Unable to own the fixture background.");
+            if (valid != null && !valid()) return new { status = "controlled-fixture-changed" };
             if (!SetWindowPos(backing, source, area.X, area.Y, area.Width, area.Height, 0x50 /* SHOWWINDOW | NOACTIVATE */))
                 throw new Win32Exception(Marshal.GetLastWin32Error());
             UpdateWindow(backing);
             Marshal.ThrowExceptionForHR(DwmFlush());
-            var before = Ownership(source, backing, client);
-            if (!before.Complete || !NativeCapture.Owned(source, pid))
+            bool StableDesktop() => valid == null ||
+                (NativeCapture.Owned(backing, Environment.ProcessId) && DesktopReceivesInput(backing) == true &&
+                 NativeCapture.Bounds(source).Client == client && Unobstructed(source, backing, client) && valid());
+            var before = Ownership(source, backing, client, localOwner);
+            if (!before.Complete || !NativeCapture.Owned(source, pid) || (valid != null && before.Target == 0))
                 return new { status = "controlled-ownership-incomplete-before", before };
             using var physical = new Bitmap(client.Width, client.Height, PixelFormat.Format32bppArgb);
             using (var g = Graphics.FromImage(physical))
+            {
+                if (!StableDesktop()) return new { status = "controlled-ownership-incomplete-before", before };
                 g.CopyFromScreen(client.Location, Point.Empty, client.Size, CopyPixelOperation.SourceCopy);
+            }
             var screenReadAt = DateTimeOffset.UtcNow;
-            var after = Ownership(source, backing, client);
-            if (!after.Complete || !NativeCapture.Owned(source, pid))
+            bool sameDesktop = StableDesktop();
+            var after = Ownership(source, backing, client, localOwner);
+            if (!after.Complete || !NativeCapture.Owned(source, pid) || !sameDesktop ||
+                (valid != null && (after.Target == 0 || !valid())))
                 return new { status = "controlled-ownership-incomplete-after", before, after };
             int different = 0, transparent = 0, partial = 0;
             int left = client.Width, topRow = client.Height, right = -1, bottom = -1;
@@ -113,6 +131,22 @@ internal static class OwnedBackdrop
         }
     }
 
+    // A transparent overlay may be skipped by WindowFromPoint. For a physical machine
+    // also reject an unknown or overlapping visible window above our backdrop.
+    private static bool Unobstructed(nint source, nint backing, Rectangle client)
+    {
+        bool found = false;
+        var above = GetWindow(backing, 3 /* GW_HWNDPREV */);
+        for (int count = 0; above != 0 && count < 128; count++, above = GetWindow(above, 3))
+        {
+            if (above == source) found = true;
+            else if (IsWindowVisible(above) && !IsIconic(above) &&
+                     (NativeCapture.FrameBounds(above) is not { } bounds || bounds.IntersectsWith(client)))
+                return false;
+        }
+        return found && above == 0;
+    }
+
     // Hit testing ignores some transparent windows. Record geometry immediately after
     // a dense mismatch. A rectangle alone does not establish which window drew a pixel.
     private static object DescribeOverlap(nint source, int pid, Rectangle client, Rectangle difference)
@@ -156,34 +190,38 @@ internal static class OwnedBackdrop
             ? input != 0 : null;
     }
 
-    private static int Samples(nint target, nint backing, Rectangle area)
+    private static int Samples(nint target, nint backing, Rectangle area, int localOwner = 0)
     {
         int count = 0;
         for (int i = 1; i <= 5; i += 2)
         for (int j = 1; j <= 5; j += 2)
-            if (OwnerAt(target, backing, new(area.X + area.Width * i / 6, area.Y + area.Height * j / 6)) != 0) count++;
+            if (OwnerAt(target, backing, new(area.X + area.Width * i / 6, area.Y + area.Height * j / 6), localOwner) != 0) count++;
         return count;
     }
 
     private readonly record struct Coverage(int Target, int Backing, bool Complete);
-    private static Coverage Ownership(nint source, nint backing, Rectangle area)
+    private static Coverage Ownership(nint source, nint backing, Rectangle area, int localOwner)
     {
         int targetCount = 0, backingCount = 0;
         for (int y = area.Top; y < area.Bottom; y++)
         for (int x = area.Left; x < area.Right; x++)
         {
-            int owner = OwnerAt(source, backing, new(x, y));
+            int owner = OwnerAt(source, backing, new(x, y), localOwner);
             if (owner == 0) return new(targetCount, backingCount, false);
             if (owner == 1) targetCount++; else backingCount++;
         }
         return new(targetCount, backingCount, true);
     }
 
-    private static int OwnerAt(nint source, nint backing, Point point)
+    private static int OwnerAt(nint source, nint backing, Point point, int localOwner)
     {
         nint hwnd = WindowFromPoint(point);
         if (hwnd == 0) return 0;
-        if (hwnd != source && hwnd != backing) hwnd = GetAncestor(hwnd, 2);
+        if (hwnd != source && hwnd != backing)
+        {
+            if (localOwner != 0 && !NativeCapture.Owned(hwnd, localOwner)) return 0;
+            hwnd = GetAncestor(hwnd, 2);
+        }
         return hwnd == source ? 1 : hwnd != 0 && hwnd == backing ? 2 : 0;
     }
 
@@ -200,6 +238,7 @@ internal static class OwnedBackdrop
         internal string name;
     }
 
+    [DllImport("kernel32.dll", ExactSpelling = true)] private static extern uint WTSGetActiveConsoleSessionId();
     [DllImport("user32.dll", ExactSpelling = true)] private static extern nint DefWindowProcW(nint w, uint msg, nint wp, nint lp);
     [DllImport("user32.dll", ExactSpelling = true, SetLastError = true)] private static extern ushort RegisterClassW(ref WindowClass cls);
     [DllImport("user32.dll", ExactSpelling = true, CharSet = CharSet.Unicode)] private static extern bool UnregisterClassW(string name, nint instance);

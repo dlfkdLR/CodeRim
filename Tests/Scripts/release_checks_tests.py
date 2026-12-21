@@ -576,6 +576,71 @@ class ReleaseChecks(unittest.TestCase):
                                 str(self.cand / "CodeRim.exe"), "--output", str(folder / "results"))
                 self.assertFalse((folder / "results").exists())
 
+    def test_wpf_only_requires_a_separate_native_windows_session(self):
+        sha = "2" * 40
+        args = ["--wpf-only", sha, str(self.work)]
+        for platform in ("windows-x64", "windows-arm64"):
+            self.assertEqual(self.invoke("--platform", platform, *args, "--plan"), 0)
+        for flags in (["--platform", "iphone", *args], ["--platform", "macos-arm64", *args],
+                      ["--platform", "windows-x64", "--reference-source", str(self.work), *args],
+                      *[["--platform", "windows-arm64", "--wpf-only", rev, str(self.work)]
+                        for rev in ("HEAD", "2" * 39, "X" * 40, win.PUBLIC)]):
+            with self.subTest(flags=flags), self.assertRaises(SystemExit):
+                self.invoke(*flags, "--plan")
+        sys.path.insert(0, str(KIT))
+        import windows_pair
+        with (patch.object(tool, "host", return_value="windows-x64"),
+              patch.object(windows_pair, "preflight", return_value=self.work)):
+            with self.assertRaises(SystemExit):
+                self.invoke(*args, *self.inputs)
+            with self.assertRaises(SystemExit):
+                self.invoke("--isolated-desktop", *args, *self.inputs)  # output inside feed
+            missing = self.work / "missing"
+            with self.assertRaises(SystemExit):
+                self.invoke("--isolated-desktop", "--wpf-only", sha, str(missing), *self.inputs)
+            self.assertFalse(self.out.exists())
+
+    def test_online_wpf_preflight_stops_before_any_argument_path_access(self):
+        sys.path.insert(0, str(KIT))
+        import windows_pair
+        with (patch.object(tool, "host", return_value="windows-x64"),
+              patch.object(windows_pair, "preflight", side_effect=ValueError),
+              patch.object(Path, "resolve", side_effect=AssertionError("premature resolution")),
+              patch.object(Path, "exists", side_effect=AssertionError("premature lookup")),
+              self.assertRaises(SystemExit)):
+            self.invoke("--platform", "windows-x64", "--isolated-desktop", "--wpf-only", "2" * 40,
+                        str(self.work), *self.inputs)
+
+    def test_only_wpf_supplement_preflights_packages_and_never_runs_smoke(self):
+        feed = self.work / "feed"
+        feed.mkdir()
+        args = ["--platform", "windows-x64", "--isolated-desktop", "--wpf-only", "a" * 40, str(feed), *self.inputs]
+        host = SimpleNamespace(platform="win32", getwindowsversion=lambda: SimpleNamespace(build=22621))
+        with (patch.object(tool, "host", return_value="windows-x64"),
+              patch.object(win, "sys", host), patch.object(win, "_clean_desktop", return_value=True),
+              patch.object(win, "_package", side_effect=[{"CodeRim.exe": "a"}, {"CodeRim.exe": "b", win.BRIDGE: "f" * 64}]),
+              patch.object(win, "_file_version", return_value=(2, 1, 41, 0)),
+              patch.object(win, "_reference_inventory", return_value=True) as public,
+              patch.object(win, "_candidate_inventory", return_value="verified fixture") as candidate,
+              patch.object(tool.importlib, "import_module", return_value=win),
+              patch.object(win, "_smoke") as smoke, patch.object(win, "_tray") as tray):
+            sys.path.insert(0, str(KIT))
+            import windows_pair
+            with (patch.object(windows_pair, "preflight", return_value=self.work),
+                  patch.object(windows_pair, "run", side_effect=ValueError("private test path")) as compare):
+                self.assertEqual(self.invoke(*args), 1)
+            compare.assert_called_once()
+            public.assert_called_once()
+            candidate.assert_called_once()
+            smoke.assert_not_called()
+            tray.assert_not_called()
+        report = (self.out / "report.json").read_text()
+        self.assertNotIn("private test path", report)
+        self.assertTrue(json.loads(report)["results"]["physicalWpfOnly"])
+        self.assertIn("windows_pair.py", json.loads(report)["toolSHA256"])
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(tool.verify(self.out), 1)
+
     def test_bad_collection_never_passes(self):
         for checks in [[], [{"name": "missing", "status": "PASS"}], [None],
                        [{"name": "x", "status": "SKIPPED", "detail": "y"}]]:

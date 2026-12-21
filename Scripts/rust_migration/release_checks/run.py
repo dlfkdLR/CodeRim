@@ -100,8 +100,17 @@ def verify(root):
             or (root / "report.sha256").read_bytes() != (digest(path) + "\n").encode("ascii")):
         raise ValueError("Changed report")
     # Each adapter deliberately leaves part of the release scope open.
+    if not isinstance(report.get("results"), dict):
+        raise ValueError("Missing results")
     tools = report["toolSHA256"]
-    if (not isinstance(tools, dict) or set(tools) != {"run.py", TARGETS[report["platform"]] + ".py"}
+    expected = {"run.py", TARGETS[report["platform"]] + ".py"}
+    if report["results"].get("physicalWpfOnly") is True:
+        inputs = report["results"].get("wpfInputs")
+        if (TARGETS[report["platform"]] != "windows" or not isinstance(tools, dict)
+                or inputs is not None and (not isinstance(inputs, dict) or inputs.get("verifier") != tools.get("windows_pair.py"))):
+            raise ValueError("Mismatched source comparison metadata")
+        expected.add("windows_pair.py")
+    if (not isinstance(tools, dict) or set(tools) != expected
             or not all(isinstance(d, str) and re.fullmatch("[0-9a-f]{64}", d) for d in tools.values())
             or not all(isinstance(report[key], str) and report[key].strip() for key in (
                 "startedUTC", "endedUTC", "hostOS", "systemVersion"))
@@ -134,11 +143,15 @@ def main(argv=None):
     ap.add_argument("--isolated-desktop", action="store_true",
                     help="Confirm use of an isolated interactive test account with synthetic data")
     ap.add_argument("--reference-source", type=Path, help="v2.1.41 checkout for the Windows tray comparison")
+    ap.add_argument("--wpf-only", nargs=2, metavar=("COMMIT", "FEED"),
+                    help="Only the offline Windows source comparison, using the full candidate SHA and local NuGet folder")
     ap.add_argument("--device", help="Optional test iPhone identifier")
     ap.add_argument("--package-bridge", nargs=2, metavar=("ARCHIVE", "SHA256"))
     ap.add_argument("--recovery-first", choices=("published", "candidate"),
                     help="First macOS recovery probe with --package-bridge (default: published)")
     args = ap.parse_args(argv)
+    if args.wpf_only and (args.status or args.gate or args.verify):
+        ap.error("--wpf-only requires a plan or a measurement")
     if args.status or args.gate:
         return show_gates(args.gate)
     if args.verify:
@@ -162,9 +175,15 @@ def main(argv=None):
         args.reference_source = args.reference_source.expanduser().absolute()
     if args.device and desktop:
         ap.error("--device is only supported for iPhone evidence")
-    root = args.repo.expanduser().resolve()
+    root = args.repo.expanduser() if args.wpf_only else args.repo.expanduser().resolve()
     sys.path.insert(0, str(HERE))
     adapter = importlib.import_module(TARGETS[args.platform])
+    if args.wpf_only:
+        revision, feed = args.wpf_only
+        if (TARGETS[args.platform] != "windows" or args.reference_source
+                or not re.fullmatch("[0-9a-f]{40}", revision) or revision == adapter.PUBLIC):
+            ap.error("--wpf-only requires Windows and a full candidate commit, without --reference-source")
+        args.wpf_only = (revision, Path(feed).expanduser().absolute())
     if args.plan:
         print("\n".join(adapter.plan(args, root)))
         return 0
@@ -172,6 +191,13 @@ def main(argv=None):
         ap.error("Use native Python on the requested desktop in a dedicated account with --isolated-desktop.")
     if not args.reference or not args.candidate:
         ap.error("--reference and --candidate are required")
+    if args.wpf_only:
+        import windows_pair
+        try:
+            args.wpf_temp = windows_pair.preflight(args)
+        except (OSError, ValueError, KeyError, subprocess.SubprocessError):
+            ap.error("Use a disconnected Windows 11 standard user console and unlinked paths on local fixed disks.")
+        root = root.resolve(strict=True)
     for key in ("reference", "candidate"):
         value = getattr(args, key).expanduser()
         if not value.exists() or value.is_symlink() or (
@@ -192,6 +218,12 @@ def main(argv=None):
         protected.append(src if src.is_dir() else src.parent)
     if args.reference_source:
         protected.extend((root, args.reference_source.resolve()))
+    if args.wpf_only:
+        feed = args.wpf_only[1]
+        if not feed.is_dir() or feed.resolve() != feed or feed.is_symlink() or (
+                getattr(feed.lstat(), "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
+            ap.error("Supply an unlinked, local directory of trusted offline NuGet packages")
+        protected.extend((root, feed))
     if any(output.is_relative_to(src) for src in protected):
         ap.error("Output must be outside the inputs and the tool directory")
     output.mkdir(mode=0o700, parents=True, exist_ok=False)
@@ -211,9 +243,13 @@ def main(argv=None):
         files = fingerprints(output)
         if {"report.json", "report.sha256"} & files.keys():
             raise ValueError("Reserved file")
+        tools = [Path(__file__), Path(adapter.__file__)]
+        if args.wpf_only:
+            results["physicalWpfOnly"] = True
+            tools.append(HERE / "windows_pair.py")
         report = dict(schema=1, platform=args.platform, startedUTC=started, endedUTC=utc(),
                       hostOS=platform.system(), systemVersion=platform.release(),
-                      toolSHA256={f.name: digest(f) for f in (Path(__file__), Path(adapter.__file__))},
+                      toolSHA256={f.name: digest(f) for f in tools},
                       status=verdict, results=results, evidenceSHA256=files)
         with (output / "report.json").open("x", encoding="utf-8") as fp:
             json.dump(report, fp, indent=2, ensure_ascii=False, allow_nan=False)
