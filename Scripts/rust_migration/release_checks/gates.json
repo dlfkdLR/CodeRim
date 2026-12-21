@@ -1,8 +1,8 @@
 {
- "scope": "2026-12-21 · v2.1.41 기준. 273차 609fc9c2와 274차 60aec7b3의 실행·생략·실패를 분리했다. 3번은 공통 엔진의 책임과 실제 연결에 한정한다. 최종 검토·병합·배포는 보류한다.",
+ "scope": "2026-12-21 · v2.1.41 기준. 275차 acaf54a8과 276차 32f50b11의 실제 실행·생략·실패를 구분한다. 3번은 공통 엔진의 책임과 연결에 한정한다. 최종 검토와 병합·배포는 보류한다.",
  "baseline": "14c332b30fd35cd266b40a4f9384b4b065b63707",
- "tested": "60aec7b3afe17700b457e6109725b686bd0347b7",
- "reviewedThrough": "60aec7b3afe17700b457e6109725b686bd0347b7",
+ "tested": "32f50b1159b671aa6c4b4dc3e7e4ab3a0c1fc2eb",
+ "reviewedThrough": "32f50b1159b671aa6c4b4dc3e7e4ab3a0c1fc2eb",
  "tracks": {
   "A": "Windows ARM64 트레이와 데스크톱",
   "B": "Intel 설정과 업데이트 복구",
@@ -26,6 +26,8 @@
     "Documentation/RustMigration/BASELINE.md"
    ],
    "commits": [
+    "acaf54a8",
+    "32f50b11",
     "609fc9c2",
     "60aec7b3",
     "6ae4bb71",
@@ -35,8 +37,9 @@
     "5d832301",
     "3b63e743"
    ],
-   "result": "274차 개발 브랜치는 60aec7b3이다. 원격 참조 8개에서 main 6ae4bb71, 백업 브랜치 두 개와 주석 태그 두 개의 대상 d99600a2·14c332b3을 확인했다.",
+   "result": "276차 직전 원격 참조 8개를 대조했다. 개발 브랜치 32f50b11, 원격 main 6ae4bb71과 기존 두 백업 브랜치 및 두 주석 태그의 대상 d99600a2·14c332b3을 확인했다.",
    "evidence": [
+    "Documentation/RustMigration/verification/2026-12-21/parity-276.json",
     "Documentation/RustMigration/verification/2026-12-21/parity-273.json",
     "Documentation/RustMigration/verification/2026-12-20/parity-266.json",
     "Documentation/RustMigration/BASELINE.md",
@@ -60,6 +63,8 @@
     "Documentation/RustMigration/ARCHITECTURE.md"
    ],
    "commits": [
+    "acaf54a8",
+    "32f50b11",
     "94b2ccc9",
     "609fc9c2",
     "60aec7b3",
@@ -68,6 +73,7 @@
    ],
    "result": "데스크톱, CLI, 위젯, iPhone, Relay의 기능과 검증 경로를 목록화했다. 각 기능의 통과 여부는 4번에서 관리한다.",
    "evidence": [
+    "Documentation/RustMigration/verification/2026-12-21/parity-276.json",
     "Documentation/RustMigration/verification/2026-12-21/parity-273.json",
     "Documentation/RustMigration/BASELINE.md",
     "Documentation/RustMigration/ARCHITECTURE.md"
@@ -96,9 +102,13 @@
     "Rust/bridge/src/source_fingerprint.rs",
     "Documentation/RustMigration/PORT_REVIEW.md",
     "Windows/src/CodeRim.UsageCore/Services/RustUsageAggregation.cs",
-    "Rust/bridge/src/codex_quota.rs"
+    "Rust/bridge/src/codex_quota.rs",
+    "iOS/CodeRimMobile/CodeRimMobileApp.swift",
+    "iOS/CodeRimMobileUITests/MobileUITests.swift"
    ],
    "commits": [
+    "acaf54a8",
+    "32f50b11",
     "94b2ccc9",
     "957c1f5c",
     "f05e2a78",
@@ -120,8 +130,18 @@
     "7869c860",
     "debe58b4"
    ],
-   "result": "공통 집계·한도·모바일 투영의 실제 호출, 빌린 입력과 배치 크기, 전체 입력 호환 처리, 기존 계산의 시험 전용 분리를 검토했다. 273차 두 Windows ZIP 경로와 274차 비교 ZIP의 양쪽 DLL에서 각각 6건을 대조했다. Mac 두 슬라이스와 모바일 앱·확장·Relay의 연결도 확인했다. 94b2ccc9에 네이티브 유지 근거를 정리했다. 저장 충돌은 8·16번에서 추적한다.",
+   "result": "공통 집계·한도·모바일 투영의 실제 호출, 빌린 입력과 배치 크기, 전체 입력 호환 처리, 기존 계산의 시험 전용 분리를 검토했다. 273차 두 Windows ZIP 경로와 274차 비교 ZIP의 양쪽 DLL에서 각각 6건을 대조했다. Mac 두 슬라이스와 모바일 앱·확장·Relay의 연결도 확인했다. 94b2ccc9에 네이티브 유지 근거를 정리했다. 저장 충돌은 8·16번에서 추적한다. 274~276차에 Rust·Windows 제품·Mac 제품 소스 변경은 없었다. iOS 변경은 합성 기기 시험의 DEBUG 경로와 UI 시험에 한정했다.",
    "evidence": [
+    "Documentation/RustMigration/verification/2026-12-21/parity-276.json",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882120",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882226",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932649",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932640",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932706",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108791",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108800",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157/job/156616573622",
     "Documentation/RustMigration/verification/2026-12-21/parity-273.json",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559724",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559771",
@@ -165,9 +185,15 @@
     "Sources/CodeRim/Limits/AppServerLimitProvider.swift",
     "Tests/CodeRimTests/CodexProcessInspectorTests.swift",
     "Sources/CodeRim/Sources/SourceIntegrityReader.swift",
-    "Rust/bridge/src/source_fingerprint.rs"
+    "Rust/bridge/src/source_fingerprint.rs",
+    "iOS/CodeRimMobile/CodeRimMobileApp.swift",
+    "Scripts/rust_migration/ollama-keychain/PrivateKeychain.swift",
+    "Scripts/rust_migration/provider-access/restart.swift"
    ],
    "commits": [
+    "3340d341",
+    "acaf54a8",
+    "32f50b11",
     "304c5d04",
     "6fca9105",
     "202bb90b",
@@ -184,8 +210,18 @@
     "7869c860",
     "debe58b4"
    ],
-   "result": "274차 Mac에서 스트림 296회·상태 1,861개, SQLite 트랜잭션 44건과 중첩 앱 경로 회귀 사례를 확인했다. 별도의 키체인 시험 8단계는 Rust 정책을 링크하지 않았다. 273차 iPhone 검색은 두 번 모두 4/5, 선택은 각각 5/5다. 실제 앱 열기와 지원 서비스의 정상·오류 경로가 남았다.",
+   "result": "276차 시뮬레이터의 검색 5회와 접근성 선택 5회, 대시보드 갱신을 확인했다. 별도 시험에서 Mac 해제 취소·재선택·확인 뒤 PC가 남았다. 합성 키체인 재개방과 지역 미확정 키 보존을 확인했다. 실제 앱 열기, 실기기, 연결·갱신 오류와 장기 실행은 남았다.",
    "evidence": [
+    "Documentation/RustMigration/verification/2026-12-21/parity-276.json",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882120",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882226",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932649",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932640",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932706",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108791",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108800",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157/job/156616573622",
     "Documentation/RustMigration/verification/2026-12-21/parity-273.json",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559724",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559771",
@@ -222,9 +258,13 @@
     ".github/workflows/rust-migration.yml",
     "Documentation/RustMigration/UI_COMPARISON.md",
     "Windows/src/CodeRim.Windows/Views/NativeSmoke.ScreenCapture.cs",
-    "Scripts/rust_migration/release_checks/windows.py"
+    "Scripts/rust_migration/release_checks/windows.py",
+    "iOS/CodeRimMobile/CodeRimMobileApp.swift",
+    "Windows/tests/CodeRim.WindowCapture/Program.cs"
    ],
    "commits": [
+    "acaf54a8",
+    "32f50b11",
     "4955ea59",
     "38e1a5fe",
     "e5ddacb2",
@@ -240,8 +280,14 @@
     "5d832301",
     "3b63e743"
    ],
-   "result": "273차 Mac 설정은 72쌍 중 64쌍 일치, 4쌍은 1픽셀 차이, 4쌍은 미관측이다. 274차 ARM 메뉴의 4픽셀 변화는 공개판끼리도 나타났고 별도 실행 간 창 위치도 달랐다. Windows 합성 창은 기종별로 26쌍 일치, 데스크톱에서 직접 확인한 결과는 x64 26쌍 일치·ARM64 26쌍 미관측이다. 설치본은 각각 20건 미확인이다. iPhone 273차의 두 시도는 각각 총 40쌍 중 25쌍 일치·3쌍 차이·12쌍 누락이다.",
+   "result": "276차 Apple Silicon 첫 메뉴가 공개판끼리도 4픽셀 달랐다. 두 Windows에서 창 합성은 기종별 26쌍, 제어 화면은 x64 26쌍이 일치했다. ARM64는 전경이 두 시도 모두 0쌍이다. 설치본은 기종별 40회 모두 화면 복사 전 거부됐다. ARM64 설치 경로 사이의 설정 창 5개는 각각 28픽셀, 오른쪽 노치의 PrintWindow는 2,428픽셀 달랐다. Windows 742차의 실제 화면도 0/60창이며 설정 복원 WPF는 12쌍, PrintWindow는 9쌍이 일치했다. iPhone 검색은 32/40쌍, 로컬 앱 화면은 19/44쌍 일치했다. 이전 Intel 설정 검증 누락과 차이를 유지한다.",
    "evidence": [
+    "Documentation/RustMigration/verification/2026-12-21/parity-276.json",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932649",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108791",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108800",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157/job/156616573622",
     "Documentation/RustMigration/verification/2026-12-21/parity-273.json",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559724",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50721566189",
@@ -285,16 +331,21 @@
     "Sources/CodeRim/Accounts/CodexAccountRuntime.swift",
     "Sources/CodeRim/Accounts/CodexDesktopSession.swift",
     "Sources/CodeRim/Limits/AppServerLimitProvider.swift",
-    "Tests/CodeRimTests/CodexProcessInspectorTests.swift"
+    "Tests/CodeRimTests/CodexProcessInspectorTests.swift",
+    "MobileRelay/test/restored-device.test.mjs",
+    "MobileRelay/src/worker.mjs"
    ],
    "commits": [
+    "3340d341",
+    "945aa4c9",
+    "acaf54a8",
+    "32f50b11",
     "768455d0",
     "ab9bfb0c",
     "b609ec86",
     "6ae8026d",
     "609fc9c2",
     "60aec7b3",
-    "945aa4c9",
     "f2073d36",
     "3c87ddc4",
     "d0497456",
@@ -307,8 +358,11 @@
     "7869c860",
     "debe58b4"
    ],
-   "result": "중첩 CLI 경로에서 잘못된 앱을 고르던 오류, 갱신된 계정 덮어쓰기와 부분 집계 표시 오류를 수정했다. 공백 키 보존, 지역 미확정 키 전송 보류, 손상된 기기 재페어링, 숫자 보존 및 60초 재시작 제한을 일반 동등성과 구분한다. UI·동작 차이의 최종 확인은 남았다.",
+   "result": "공백 키·지역·정확한 숫자·부분 집계·중첩 앱 선택·60초 제한의 예외와 근거는 이전 기록을 따른다. 복원 후 잘못 연결된 ID의 쓰기와 자동 정리는 재페어링을 요구한다. 소유자의 명시적 해제는 목록에서 확인한 기기만 처리한다. 공개판에서 잘못된 기기가 삭제된 경우와 구분한다.",
    "evidence": [
+    "Documentation/RustMigration/verification/2026-12-21/parity-276.json",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932649",
     "Documentation/RustMigration/verification/2026-12-21/parity-273.json",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559724",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50721566189",
@@ -344,9 +398,17 @@
     "Windows/src/CodeRim.Windows/Views/AccountsPane.cs",
     "Windows/src/CodeRim.Windows/ViewModels/DashboardStore.cs",
     "Sources/CodeRim/Sources/CodexUsageCollector.swift",
-    "Tests/CodeRimTests/UsageStoreLifecycleTests.swift"
+    "Tests/CodeRimTests/UsageStoreLifecycleTests.swift",
+    "Scripts/rust_migration/ollama-keychain/PrivateKeychain.swift",
+    "Scripts/rust_migration/provider-access/restart.swift",
+    "Scripts/rust_migration/windows-owned-hooks/check.py",
+    "Scripts/rust_migration/windows-owned-hooks/Program.cs",
+    "Scripts/rust_migration/windows-owned-hooks/AccountWriters.cs",
+    "Scripts/rust_migration/windows-owned-hooks/Producer.csproj"
    ],
    "commits": [
+    "acaf54a8",
+    "32f50b11",
     "768455d0",
     "ab9bfb0c",
     "b609ec86",
@@ -366,8 +428,18 @@
     "7869c860",
     "debe58b4"
    ],
-   "result": "274차 두 Mac에서 스키마 18, 합계 100→125→133, 복원·재생 133과 위치 917을 확인했다. Windows 두 아키텍처에서는 스키마 2와 8단계 롤백을 확인했다. 모의 계정 저장과 실제 레거시 프로필 업데이트를 구분한다.",
+   "result": "양 Mac에서 기종별 296회 스트림과 중간·최종 상태 1,861개, 호환 원장 122건과 손상 원장 32건의 결과를 대조했다. 양 Windows에서 공개판의 3건·173토큰을 후보와 교차로 읽고 쓴 뒤 백업으로 복원했다. 계정별 파일과 실제 설치본 검증은 남았다.",
    "evidence": [
+    "Documentation/RustMigration/verification/2026-12-21/parity-276.json",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882120",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882226",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932649",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932640",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932706",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108791",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108800",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157/job/156616573622",
     "Documentation/RustMigration/verification/2026-12-21/parity-273.json",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559724",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559771",
@@ -412,9 +484,18 @@
     "Rust/bridge/src/sqlite_source_commit.rs",
     "MobileRelay/src/relay.mjs",
     "Sources/CodeRim/Sources/SourceIntegrityReader.swift",
-    "Rust/bridge/src/source_fingerprint.rs"
+    "Rust/bridge/src/source_fingerprint.rs",
+    "MobileRelay/test/restored-device.test.mjs",
+    "MobileRelay/src/worker.mjs",
+    "Scripts/rust_migration/windows-owned-hooks/check.py",
+    "Scripts/rust_migration/windows-owned-hooks/Program.cs",
+    "Scripts/rust_migration/windows-owned-hooks/AccountWriters.cs",
+    "Scripts/rust_migration/windows-owned-hooks/Producer.csproj"
    ],
    "commits": [
+    "3340d341",
+    "acaf54a8",
+    "32f50b11",
     "6ae8026d",
     "304c5d04",
     "6fca9105",
@@ -433,8 +514,18 @@
     "3b63e743",
     "debe58b4"
    ],
-   "result": "Apple Silicon 격리 APFS에서 후보 4건 모두 디스크 부족 뒤 기존 8개 테이블·1,500행·165,000토큰·지문 키를 보존했다. 공개판은 4건 모두 부분 변경이 남았다. 공간 확보 후 8건 모두 새 후보로 24,000행·2,640,000토큰을 복구했다. 공개판 한 건은 시작 여유가 달랐다.",
+   "result": "Windows 두 기종의 실제 WPF·DPAPI에서 경합 뒤 재개방, 삭제된 계정 갱신 거절과 다른 계정 갱신 보존을 확인했다. 로컬 Worker 12개 복원 사례와 파일 닫기 뒤 무결성 검사 48건을 확인했다. 실제 기기에서 Relay와 연결해 삭제·동기화·복구 검증이 남았다.",
    "evidence": [
+    "Documentation/RustMigration/verification/2026-12-21/parity-276.json",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882120",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882226",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932649",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932640",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932706",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108791",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108800",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157/job/156616573622",
     "Documentation/RustMigration/verification/2026-12-21/parity-273.json",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559724",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559771",
@@ -470,9 +561,12 @@
     "CODE_SIGNING_POLICY.ko.md",
     "Scripts/rust_migration/release_checks/README.ko.md",
     "Scripts/rust_migration/release_checks/macos.py",
-    "Scripts/rust_migration/release_checks/run.py"
+    "Scripts/rust_migration/release_checks/run.py",
+    "Scripts/rust_migration/check_public_msi.ps1"
    ],
    "commits": [
+    "acaf54a8",
+    "32f50b11",
     "670fce5c",
     "609fc9c2",
     "60aec7b3",
@@ -484,8 +578,11 @@
     "5d832301",
     "3b63e743"
    ],
-   "result": "274차 두 Mac에서 재시작 콜백 6건씩 확인했다. ARM 복구 알림과 Intel 공개판의 나중에 선택은 관측됐지만 Intel 후보가 45초를 넘겼다. Intel 공개판의 독립 NSAlert 초기화도 5초를 넘겼다. 273차에는 양쪽이 실패했다. 원인은 미확정이다.",
+   "result": "276차 Intel에서 후보는 Later 알림이 관측됐고 공개판은 45초 내 표시되지 않았다. 275차는 양쪽 모두, 274차는 후보만 지연됐다. 별도 NSAlert 초기화도 5초 내 완료되지 않았다. 실제 업데이트와 Restart Now는 미확인이다.",
    "evidence": [
+    "Documentation/RustMigration/verification/2026-12-21/parity-276.json",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932649",
     "Documentation/RustMigration/verification/2026-12-21/parity-273.json",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559724",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50721566189",
@@ -518,6 +615,8 @@
     "iOS/CodeRimMobileUITests/MobileUITests.swift"
    ],
    "commits": [
+    "acaf54a8",
+    "32f50b11",
     "4ebe736a",
     "609fc9c2",
     "60aec7b3",
@@ -528,8 +627,14 @@
     "5d832301",
     "3b63e743"
    ],
-   "result": "274차 Windows x64 트레이는 공개판·후보 각 5/5, ARM64는 각 0/5였다. ARM64의 별도 Win32 가시·숨김 창도 등록에 실패했다. Intel 15·설정·iPhone 전용 작업은 274차에 생략됐다.",
+   "result": "호스팅한 Mac과 Windows에서 일부 검사만 수행했다. iPhone 17 Pro 시뮬레이터 iOS 26.4.1과 26.5의 결과를 구분했다. 지원 OS 범위 전체, ARM64 대화형 셸과 실제 iPhone은 검증하지 못했다.",
    "evidence": [
+    "Documentation/RustMigration/verification/2026-12-21/parity-276.json",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932649",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108791",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108800",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157/job/156616573622",
     "Documentation/RustMigration/verification/2026-12-21/parity-273.json",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559724",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50721566189",
@@ -565,9 +670,16 @@
     "Windows/tests/CodeRim.SavedAccountProbeTests/Program.cs",
     "Sources/CodeRim/Sources/CodexUsageCollector.swift",
     "Tests/CodeRimTests/UsageStoreLifecycleTests.swift",
-    "Tests/CodeRimTests/CodexProcessInspectorTests.swift"
+    "Tests/CodeRimTests/CodexProcessInspectorTests.swift",
+    "iOS/CodeRimMobile/CodeRimMobileApp.swift",
+    "iOS/CodeRimMobileUITests/MobileUITests.swift",
+    "MobileRelay/test/restored-device.test.mjs",
+    "MobileRelay/src/worker.mjs"
    ],
    "commits": [
+    "3340d341",
+    "acaf54a8",
+    "32f50b11",
     "873c93c8",
     "3ea19c1f",
     "4e213487",
@@ -586,8 +698,18 @@
     "7869c860",
     "debe58b4"
    ],
-   "result": "274차와 CI 736의 첫 Mac 묶음은 각각 1,530건 중 20건·21건 생략, 뒤의 1,357건과 476건은 실패가 없었다. iOS 72·7 및 CI 73, Relay 138과 Windows 기종별 41·65·3·4,814건을 확인했다. 중복 범위가 있다. 전용 작업 실패·미실행은 남아 있다.",
+   "result": "276차 Rust 122·5·6건, Relay 139건, 각 Windows 41·65·3·4,814건이 통과했다. Parity의 Mac 1,530건 중 20건은 생략됐다. 별도 1,357·476건과 iOS 계약 72+7건이 통과했다. CI 739차의 21개 생략 중 이력 스트레스 시험은 Parity에서 통과했다. Windows 네 가지 패키지별 ABI 시험은 각 6건 통과했다. 중복 실행은 합산하지 않았다. 화면·설치 실패와 미실행 검사가 남았다.",
    "evidence": [
+    "Documentation/RustMigration/verification/2026-12-21/parity-276.json",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882120",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882226",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932649",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932640",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932706",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108791",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108800",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157/job/156616573622",
     "Documentation/RustMigration/verification/2026-12-21/parity-273.json",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559724",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559771",
@@ -636,6 +758,8 @@
     "Tests/CodeRimTests/UsageStoreLifecycleTests.swift"
    ],
    "commits": [
+    "acaf54a8",
+    "32f50b11",
     "2d9bd6eb",
     "4e213487",
     "670fce5c",
@@ -651,8 +775,18 @@
     "7869c860",
     "debe58b4"
    ],
-   "result": "273차는 최초 23개 성공·11개 실패, 부분 재실행 후 24개 성공·10개 실패다. 274차 최초 32분 46초에 최대 17개 병렬로 23개 성공·6개 실패·4개 생략, ARM 자원 작업만 다시 실행한 뒤에도 같다. CI 736은 6개 성공, Windows 739는 3개 성공과 5개 생략으로 일반 패키지를 새로 빌드하지 않았다.",
+   "result": "275차 Parity 성공 21·실패 6·생략 5. 276차 3184초에 최대 18개 작업이 겹쳤다. 첫 시도는 성공 22·실패 7·생략 3이다. 통신이 끊긴 ARM64 패키지 한 건만 다시 실행했으며 설치 단계가 통과한 뒤에도 앞선 화면 검사가 실패해 전체 판정은 유지됐다. 일반 CI 738차는 성공 4·생략 2, Windows 741차는 성공 3·생략 5다. 같은 소스의 추가 실행에서 CI 739차는 6개 성공, Windows 742차는 7개 성공, 서명 인계 1개 생략이다. Mac 설정·앱 자원·Intel 15 작업은 276차에 실행되지 않았다.",
    "evidence": [
+    "Documentation/RustMigration/verification/2026-12-21/parity-276.json",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882120",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882226",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932649",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932640",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932706",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108791",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108800",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157/job/156616573622",
     "Documentation/RustMigration/verification/2026-12-21/parity-273.json",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559724",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559771",
@@ -691,9 +825,9 @@
   {
    "id": 13,
    "name": "컴파일 오류 없음",
-   "state": "검증 중",
+   "state": "검증 완료",
    "tracks": "GH",
-   "remaining": "동일한 최종 소스에서 Windows 일반 빌드와 모든 지원 플랫폼의 앱·도구·확장 컴파일과 링크를 확인한다.",
+   "remaining": "현재 소스의 컴파일·링크 범위에서 없음. 빌드 입력이 바뀌면 해당 대상을 재검증한다. 실행·화면·경고·배포 검증은 별도다.",
    "exitCriteria": "모든 필수 대상의 컴파일과 링크 오류 0건",
    "environment": "Xcode와 Windows 네이티브 빌드 호스트 및 Rust 대상",
    "code": [
@@ -701,9 +835,17 @@
     ".github/workflows/windows.yml",
     "Rust/Cargo.toml",
     "Sources/CodeRim/Sources/CodexUsageCollector.swift",
-    "Tests/CodeRimTests/UsageStoreLifecycleTests.swift"
+    "Tests/CodeRimTests/UsageStoreLifecycleTests.swift",
+    ".github/workflows/ci.yml",
+    "Scripts/build_release.sh",
+    "Scripts/build_widget.sh",
+    "Windows/Scripts/package.ps1",
+    "iOS/CodeRimMobile.xcodeproj/project.pbxproj",
+    "MobileRelay/migration/build.mjs"
    ],
    "commits": [
+    "acaf54a8",
+    "32f50b11",
     "3ea19c1f",
     "609fc9c2",
     "60aec7b3",
@@ -718,8 +860,18 @@
     "7869c860",
     "debe58b4"
    ],
-   "result": "274차 Mac Universal과 두 Windows 비교 패키지가 빌드됐다. Claude 보조 도구는 두 아키텍처에서 각 384+7건을 대조했다. 273차의 iOS 일반 기기 대상 Release는 서명 없이 빌드했다. 274차의 전체 지원 빌드가 검증된 것은 아니다.",
+   "result": "32f50b11에서 일반 CI 739차 및 Parity 276차의 Mac Universal 앱·위젯·CLI·도우미, Windows 742차의 x64·ARM64 제품과 Rust 도구, 기기용 iPhone 앱·Live Activity 확장, Relay의 Wasm 컴파일과 링크를 확인했다. iPhone 기기용 빌드는 무서명이다. 알려진 화면 검사 실패 및 경고는 별도 조건에서 유지한다.",
    "evidence": [
+    "Documentation/RustMigration/verification/2026-12-21/parity-276.json",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882120",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882226",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932649",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932640",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932706",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108791",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108800",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157/job/156616573622",
     "Documentation/RustMigration/verification/2026-12-21/parity-273.json",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559724",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559771",
@@ -765,9 +917,12 @@
     "Documentation/RustMigration/PORT_REVIEW.md",
     "Sources/CodeRim/Sources/CodexUsageCollector.swift",
     "Tests/CodeRimTests/UsageStoreLifecycleTests.swift",
-    "Scripts/rust_migration/ollama-keychain/PrivateKeychain.swift"
+    "Scripts/rust_migration/ollama-keychain/PrivateKeychain.swift",
+    "Scripts/rust_migration/provider-access/restart.swift"
    ],
    "commits": [
+    "acaf54a8",
+    "32f50b11",
     "609fc9c2",
     "60aec7b3",
     "f2073d36",
@@ -778,8 +933,18 @@
     "7869c860",
     "debe58b4"
    ],
-   "result": "274차 첫 시도에서 실제 실행된 38개 작업에 임시 키체인 테스트 전용 사용 중단 경고 12건과 다운로드 액션의 Node 경고 2건이 있었다. 추가 ARM 성능 작업 로그에는 같은 경고가 없었다. 전체 배포 빌드는 미확인이다.",
+   "result": "276차 최초 실행 36개 중 로그가 남은 35개에서 임시 파일 키체인 수명 관리의 사용 중단 경고 12건과 다운로드 액션의 Node 경고 2건이 있다. ARM64 재시도 로그는 경고가 없었다. 같은 소스의 일반 CI 739차와 Windows 742차의 13개 로그에서 Windows 다운로드 액션의 DEP0005 경고 4건을 추가로 확인했다. iOS UI 시험의 SwiftUI 뷰 재배치 경고는 별도 실행 중 경고다. 파일 격리 및 실제 잠금 거부를 유지했다. 경고는 미해결이다.",
    "evidence": [
+    "Documentation/RustMigration/verification/2026-12-21/parity-276.json",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882120",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882226",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932649",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932640",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932706",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108791",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108800",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157/job/156616573622",
     "Documentation/RustMigration/verification/2026-12-21/parity-273.json",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559724",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559771",
@@ -822,6 +987,8 @@
     "Tests/CodeRimTests/UsageStoreLifecycleTests.swift"
    ],
    "commits": [
+    "acaf54a8",
+    "32f50b11",
     "609fc9c2",
     "60aec7b3",
     "f2073d36",
@@ -834,8 +1001,11 @@
     "7869c860",
     "debe58b4"
    ],
-   "result": "274차에서 cargo fmt --all --check와 cargo clippy --locked --workspace --all-targets -- -D warnings가 성공했다. Rust 시험 122건·5건·6건은 실패와 생략이 없었다.",
+   "result": "276차에서 cargo fmt --all --check와 cargo clippy --locked --workspace --all-targets -- -D warnings를 통과했다. 최종 후보에서 전체 필수 검증을 수행한다.",
    "evidence": [
+    "Documentation/RustMigration/verification/2026-12-21/parity-276.json",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932649",
     "Documentation/RustMigration/verification/2026-12-21/parity-273.json",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559724",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50721566189",
@@ -875,9 +1045,18 @@
     "Sources/CodeRim/Sources/CodexUsageCollector.swift",
     "Tests/CodeRimTests/UsageStoreLifecycleTests.swift",
     "Sources/CodeRim/Accounts/CodexAccountRuntime.swift",
-    "Sources/CodeRim/Accounts/CodexDesktopSession.swift"
+    "Sources/CodeRim/Accounts/CodexDesktopSession.swift",
+    "MobileRelay/test/restored-device.test.mjs",
+    "MobileRelay/src/worker.mjs",
+    "Scripts/rust_migration/windows-owned-hooks/check.py",
+    "Scripts/rust_migration/windows-owned-hooks/Program.cs",
+    "Scripts/rust_migration/windows-owned-hooks/AccountWriters.cs",
+    "Scripts/rust_migration/windows-owned-hooks/Producer.csproj"
    ],
    "commits": [
+    "3340d341",
+    "acaf54a8",
+    "32f50b11",
     "768455d0",
     "ab9bfb0c",
     "b609ec86",
@@ -897,8 +1076,18 @@
     "7869c860",
     "debe58b4"
    ],
-   "result": "RustSec 6fe4086e의 공지 1,667개와 두 잠금 파일 대조에서 경고·취약점이 없었다. 공급자 ABI의 입력 길이·차용·오류 뒤 재호출과 앱에 저장된 계정 검증을 대조했다. NuGet 의존성은 잠겨 있지 않다. 서명본까지 포함한 최종 평가는 남았다.",
+   "result": "이전 RustSec 검사 이후 Rust 소스와 잠금 파일이 그대로다. Windows 742차의 .NET 실행 파일 6개를 다시 읽었다. 제품 DLL 48건은 738차에서 NuGet 원본과 직접 검증한 길이와 지문이 모두 같았다. 실제 런타임 로드와 최신 서명본, 최종 FFI·권한 및 보안 문제의 해소 여부는 남았다. 손상된 Relay에 수정 전 Worker를 재적용하지 않는다.",
    "evidence": [
+    "Documentation/RustMigration/verification/2026-12-21/parity-276.json",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882120",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882226",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932649",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932640",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932706",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108791",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108800",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157/job/156616573622",
     "Documentation/RustMigration/verification/2026-12-21/parity-273.json",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559724",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559771",
@@ -933,9 +1122,14 @@
     ".github/workflows/rust-migration.yml",
     "Documentation/RustMigration/BASELINE.md",
     "Sources/CodeRim/Sources/CodexUsageCollector.swift",
-    "Tests/CodeRimTests/UsageStoreLifecycleTests.swift"
+    "Tests/CodeRimTests/UsageStoreLifecycleTests.swift",
+    "Windows/Scripts/test-installer.ps1",
+    "Scripts/rust_migration/check_public_msi.ps1",
+    "Windows/tests/CodeRim.WindowCapture/Program.cs"
    ],
    "commits": [
+    "acaf54a8",
+    "32f50b11",
     "4955ea59",
     "670fce5c",
     "b8677e50",
@@ -948,8 +1142,14 @@
     "7869c860",
     "debe58b4"
    ],
-   "result": "ARM64 트레이·전경 확보, 설치본 실제 화면, Intel 설정·복구, 메뉴 첫 표시와 위치, iPhone 첫 화면 및 앱 실행 변동이 남았다. 공개판이나 독립 대조에서도 재현된 실패는 원인과 해소를 확인할 때까지 유지한다.",
+   "result": "ARM64 셸과 설치, 설치본 화면 소유권, Intel 설정과 복구, 메뉴 위치와 렌더링, iPhone 첫 표시와 검색 화면, 앱 실행 시간 편차가 남았다. 원인 미확정 항목을 기기나 실행기 문제로 단정하지 않았다.",
    "evidence": [
+    "Documentation/RustMigration/verification/2026-12-21/parity-276.json",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932649",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108791",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108800",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157/job/156616573622",
     "Documentation/RustMigration/verification/2026-12-21/parity-273.json",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559724",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50721566189",
@@ -986,9 +1186,12 @@
    "environment": "두 Mac 아키텍처, Windows 11 x64·ARM64, 실제 iPhone의 안정된 전원과 측정 도구",
    "code": [
     "Scripts/rust_migration/benchmark_gui_idle.py",
-    "Scripts/rust_migration/benchmark_macos_battery.py"
+    "Scripts/rust_migration/benchmark_macos_battery.py",
+    "iOS/CodeRimMobile/MobileDashboardView.swift"
    ],
    "commits": [
+    "acaf54a8",
+    "32f50b11",
     "63115062",
     "8a8dba30",
     "609fc9c2",
@@ -1001,8 +1204,14 @@
     "5d832301",
     "3b63e743"
    ],
-   "result": "274차 유휴 CPU 중앙값은 Apple Silicon 1.2892%→0.3171%, Intel 1.2626%→0.2081%다. ARM 2차도 1.3267%→0.2723%, 물리 메모리는 20,580,480→18,974,720바이트였다. Windows 시험 설치 크기는 x64 2,802,577바이트, ARM64 2,992,764바이트 줄었다. 전력은 미확인이다.",
+   "result": "274차 Apple Silicon 대조에서는 유휴 CPU 중앙값이 1.326662%에서 0.272266%로 감소했다. 276차는 Mac 자원 측정을 생략했다. 로컬 iPhone 시뮬레이터 다크 대시보드는 평균 3.817%와 3.883%다. 공개판 대비 Mac ZIP 크기는 16.82%, Windows 742차 x64·ARM64 ZIP은 0.95%·1.03% 감소했다. Windows 앱 주 실행 파일은 각각 0.20%·0.22% 증가했다. 서명·빌드 조건 차이가 있어 실기기 자원·전력과 정식 크기 검증이 남았다.",
    "evidence": [
+    "Documentation/RustMigration/verification/2026-12-21/parity-276.json",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932649",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108791",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108800",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157/job/156616573622",
     "Documentation/RustMigration/verification/2026-12-21/parity-273.json",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559724",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50721566189",
@@ -1030,9 +1239,12 @@
    "environment": "콜드·웜 상태와 전원 조건을 일치시킨 지원 기기",
    "code": [
     "Scripts/rust_migration/benchmark_gui_idle.py",
-    "Windows/src/CodeRim.Core/Services/UsageRepository.cs"
+    "Windows/src/CodeRim.Core/Services/UsageRepository.cs",
+    "Scripts/rust_migration/windows-standalone/installed_dates.py"
    ],
    "commits": [
+    "acaf54a8",
+    "32f50b11",
     "609fc9c2",
     "63115062",
     "8a8dba30",
@@ -1046,8 +1258,14 @@
     "5d832301",
     "3b63e743"
    ],
-   "result": "274차 새 프로필과 재실행의 짝별 지연 중앙값은 ARM +93.83/+13.64ms, 반대 순서에서 +9.50/+25.50ms다. Intel은 −64.91/−89.99ms다. 273차 ARM·Intel과 부호가 계속 같지는 않다. Windows 첫 CLI·창 준비와 메모리 피크, 재구축 WAL 증가도 해소 미확인이다.",
+   "result": "274차 Apple Silicon 신규 프로필과 재실행의 짝별 지연 중앙값은 +93.83/+13.64ms, 반대 순서에서 +9.50/+25.50ms다. 설치 CLI 275·276차 84개 결과가 일치했다. 각 작업의 21개 항목 중 19개는 후보 최댓값이 공개판 최솟값보다 작았다. 276차 typedExtension 중앙값 차이는 x64 +26.45ms·ARM64 +29.77ms다. 첫 호환 입력 calendarFloorText도 후보의 후속 6회보다 +388.09ms·+577.85ms 느렸다. 설치 전 복제본 시간은 별도다.",
    "evidence": [
+    "Documentation/RustMigration/verification/2026-12-21/parity-276.json",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932649",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108791",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108800",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157/job/156616573622",
     "Documentation/RustMigration/verification/2026-12-21/parity-273.json",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559724",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50721566189",
@@ -1077,9 +1295,12 @@
     "Windows/Scripts/test-installer.ps1",
     "Windows/Scripts/test-msix.ps1",
     "CODE_SIGNING_POLICY.ko.md",
-    "Scripts/rust_migration/check_public_msi.ps1"
+    "Scripts/rust_migration/check_public_msi.ps1",
+    "Windows/tests/CodeRim.WindowCapture/Program.cs"
    ],
    "commits": [
+    "acaf54a8",
+    "32f50b11",
     "3b6165dc",
     "3ea19c1f",
     "609fc9c2",
@@ -1091,8 +1312,18 @@
     "5d832301",
     "3b63e743"
    ],
-   "result": "274차 두 Mac의 ZIP·DMG 및 Windows x64·ARM64 비교 작업의 MSI·MSIX 설치 단계를 확인했다. 273차 일반 패키지 검증은 274차로 옮기지 않았다. 실제 설치본의 데스크톱·정식 서명 업데이트는 미확인이다.",
+   "result": "276차 양 Mac의 시험 ZIP·DMG와 Windows x64 MSI 15건, 공개판 복구 6단계, MSIX 6건을 확인했다. ARM64는 첫 시도 통신 중단 뒤 두 번째 시도에서 MSI 15건·공개판 복구 6단계·MSIX 6건이 통과했다. Windows 742차의 두 기종도 각각 MSI 15건과 MSIX 6건을 확인했다. 정식 서명본과 대화형 설치는 미확인이다.",
    "evidence": [
+    "Documentation/RustMigration/verification/2026-12-21/parity-276.json",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882120",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882226",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932649",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932640",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932706",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108791",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108800",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157/job/156616573622",
     "Documentation/RustMigration/verification/2026-12-21/parity-273.json",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559724",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559771",
@@ -1135,9 +1366,12 @@
    "code": [
     "Windows/Scripts/test-installer.ps1",
     "Scripts/rust_migration/check_macos_data_rollback.py",
-    "MobileRelay/migration/README.md"
+    "MobileRelay/migration/README.md",
+    "Scripts/rust_migration/check_public_msi.ps1"
    ],
    "commits": [
+    "acaf54a8",
+    "32f50b11",
     "3b6165dc",
     "609fc9c2",
     "60aec7b3",
@@ -1148,8 +1382,18 @@
     "5d832301",
     "3b63e743"
    ],
-   "result": "274차 두 Mac에서 스키마 18의 DB를 복원·재생했고 Windows 양쪽에서 낮은 MSI 버전의 직접 덮어쓰기 거부와 공개판 재설치를 확인했다. 시험용 버전 2.1.42의 내용물은 2.1.41이다. 보호된 Relay 기록과 정식 업데이트 실패 후 롤백은 남았다.",
+   "result": "276차 양 Mac에서 스키마 18 복원 후 재생 결과 3건·133토큰과 위치 917을 확인했다. 양 Windows의 별도 스키마 2 데이터 시험에서 8단계 교차 읽기·복원이 확인됐다. ARM64 재시도와 x64에서 각각 6단계 공개판 MSI 복구를 확인했다. 서명본 자동 업데이트 중단·재시작과 실제 프로필 복구는 미검증이다. 손상된 Relay 저장소에 수정 전 Worker를 복구하지 않는다.",
    "evidence": [
+    "Documentation/RustMigration/verification/2026-12-21/parity-276.json",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882120",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882226",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932649",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932640",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932706",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108791",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108800",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157/job/156616573622",
     "Documentation/RustMigration/verification/2026-12-21/parity-273.json",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559724",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559771",
@@ -1194,6 +1438,8 @@
     "Scripts/rust_migration/release_checks/windows.py"
    ],
    "commits": [
+    "acaf54a8",
+    "32f50b11",
     "3ea19c1f",
     "609fc9c2",
     "60aec7b3",
@@ -1204,8 +1450,18 @@
     "5d832301",
     "3b63e743"
    ],
-   "result": "274차 Mac QA ZIP·DMG, CLI 상대 링크·도우미·프레임워크 및 Windows 비교 ZIP 안의 실제 DLL을 대조했다. Mac 기본 실행 파일은 273차와 다르며 Rust 아카이브와 CLI는 같다. 정식 서명·공증과 배포 채널은 검증하지 않았다.",
+   "result": "276차 Mac QA ZIP·DMG·브리지와 앱·위젯·CLI 지문을 기록했다. Windows 742차 원본과 내부 ZIP·MSI 및 기종별 21개 파일을 대조했다. 같은 소스에서도 Parity와 일반 빌드의 ZIP·MSI·DLL 지문이 달라 결과를 서로 대체하지 않았다. 정식 서명·공증·업데이트 서명 및 채널 무결성은 확인하지 않았다.",
    "evidence": [
+    "Documentation/RustMigration/verification/2026-12-21/parity-276.json",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882120",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882226",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932649",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932640",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932706",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108791",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108800",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157/job/156616573622",
     "Documentation/RustMigration/verification/2026-12-21/parity-273.json",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559724",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559771",
@@ -1251,6 +1507,10 @@
     "Tests/CodeRimTests/UsageStoreLifecycleTests.swift"
    ],
    "commits": [
+    "d0353499",
+    "3340d341",
+    "acaf54a8",
+    "32f50b11",
     "94b2ccc9",
     "609fc9c2",
     "60aec7b3",
@@ -1270,8 +1530,18 @@
     "7869c860",
     "debe58b4"
    ],
-   "result": "이전 원장 뒤 49개 변경의 독립 검토를 연결했다. development-harness의 고정 입력 변경 REJECT 16건과 INCONCLUSIVE 33건은 그대로다. 15개 고정 경로의 차이 검토와 직접 실행 결과를 정식 승인으로 간주하지 않았다. 최종 리뷰는 미착수다.",
+   "result": "274차 장부 기준 뒤 4개 변경의 독립 검토와 원본 지문을 확인했다. development-harness는 고정된 Relay 시험 입력 변경에 REJECT 1건, 나머지에 INCONCLUSIVE 3건이다. 부분 검토로 최종 코드 리뷰를 승인하지 않는다.",
    "evidence": [
+    "Documentation/RustMigration/verification/2026-12-21/parity-276.json",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882120",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882226",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932649",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932640",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50739932706",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108791",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50755108800",
+    "https://github.com/dlfkdLR/CodeRim/actions/runs/50745882157/job/156616573622",
     "Documentation/RustMigration/verification/2026-12-21/parity-273.json",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559724",
     "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559771",
