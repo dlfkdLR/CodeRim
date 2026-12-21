@@ -246,6 +246,7 @@ actor CodexUsageCollector {
         let sources = try autoreleasepool { try discovery.discover(in: roots) }
         var scanVersion: SHA256.Digest?
         var failures = IndexSet()
+        var unfinishedSource = false
         var pass = CollectorRefreshPass()
         if let nextSourcePath {
             pass.cursor = sources.firstIndex { $0.url.path == nextSourcePath } ?? 0
@@ -302,7 +303,11 @@ actor CodexUsageCollector {
                     deadline: deadline,
                     result: &result
                 )
-                if !result.hasMore || result.committedThroughEnd { skippedSourceKeys.remove(key) }
+                if !result.hasMore || result.committedThroughEnd {
+                    skippedSourceKeys.remove(key)
+                } else {
+                    unfinishedSource = true
+                }
             } catch {
                 switch error {
                 case is SourceReadError: break
@@ -323,7 +328,10 @@ actor CodexUsageCollector {
 
         let snapshot = try await cachedSnapshot(now: now, calendar: calendar, weekStart: weekStart)
         let statistics = try await database.dataStatistics()
-        if pass.has_more != 0, !failures.isEmpty {
+        // An EOF confirmation can keep the scheduler running after every row
+        // is durable. Retry skipped sources on that next rotation. Keep their
+        // deferral only while this scan still needs bytes or has unvisited files.
+        if pass.has_more != 0, !failures.isEmpty, unfinishedSource || pass.visited < sources.count {
             failedScan = (scanVersion ?? Self.discoveryVersion(sources), failures)
         }
         return CollectorRefreshResult(
