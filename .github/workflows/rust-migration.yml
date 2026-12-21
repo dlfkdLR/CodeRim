@@ -1805,6 +1805,50 @@ jobs:
             Artifacts/windows-rust-package.json
             Artifacts/windows-cli-host-size.json
           if-no-files-found: error
+      - name: Run the provider ABI tests with the verified ZIP bridge
+        id: zip_quota
+        if: ${{ !cancelled() && steps.package_contents.outcome == 'success' }}
+        timeout-minutes: 5
+        env:
+          ZIP_BRIDGE_SHA256: ${{ steps.package_contents.outputs.bridge_sha256 }}
+        run: |
+          $dll = Join-Path $env:RUNNER_TEMP 'coderim-migration-zip/coderim_accounting_bridge.dll'
+          $project = 'Windows/tests/CodeRim.UsageCore.Tests'
+          $output = Join-Path $project 'bin/Release/net10.0'
+          $copy = Join-Path $output 'coderim_accounting_bridge.dll'
+          $suite = 'CodeRim.UsageCore.Tests.RustQuotaProjectionTests'
+          $digest = (Get-FileHash -LiteralPath $dll -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($digest -cne $env:ZIP_BRIDGE_SHA256) { throw 'ZIP bridge changed after verification.' }
+          if (Test-Path -LiteralPath $copy) { throw 'Unexpected existing quota test bridge.' }
+          dotnet build $project -c Release -p:CodeRimRustAccounting=true "-p:CodeRimRustAccountingLibrary=$dll"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # The resolver loads this exact sibling of the test assembly. Keep the verified bytes open for reading.
+          $pin = [IO.File]::Open((Resolve-Path -LiteralPath $copy).Path, 'Open', 'Read', 'Read')
+          try {
+            if ((Get-FileHash -Algorithm SHA256 -InputStream $pin).Hash.ToLowerInvariant() -cne $digest) {
+              throw 'Quota test bridge differs from ZIP.'
+            }
+            $results = Join-Path $env:RUNNER_TEMP 'coderim-zip-quota'
+            New-Item -ItemType Directory -Path $results | Out-Null
+            dotnet (Join-Path $output 'CodeRim.UsageCore.Tests.dll') --filter-class $suite --minimum-expected-tests 6 --fail-skips on --fail-warns on --report-xunit --report-xunit-filename quota.xml --results-directory $results
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            [xml]$report = Get-Content -LiteralPath (Join-Path $results 'quota.xml') -Raw
+            $cases = @($report.SelectNodes('//test'))
+            $methods = @($cases.method | Sort-Object -Unique)
+            $required = @(
+              'BothReadersHonorTheExactInputByteLimit'
+              'BothReadersRequireSpaceForTheCompleteProjection'
+              'CopilotReturnsBorrowedIdsAndDatesRelativeToTheInputSlice'
+              'InvalidOrUnsupportedDocumentsDeferTheWholeBodyAndDoNotDisableLaterCalls'
+              'OllamaSeparatesFractionRowsFromZeroAndWideModelCounts'
+              'ParallelCallsKeepRowsAndDatesWithTheirOwnInput'
+            )
+            if (@($required | Where-Object { $_ -cnotin $methods }).Count -or @($cases | Where-Object { !$_.method -or $_.type -cne $suite -or $_.result -cne 'Pass' }).Count) {
+              throw 'Missing or unsuccessful packaged quota ABI tests.'
+            }
+            [ordered]@{commit=$env:GITHUB_SHA; architecture='${{ matrix.arch }}'; zipBridgeSha256=$digest; suite=$suite; passed=$methods} |
+              ConvertTo-Json | Set-Content 'Artifacts/windows-zip-quota-abi.json'
+          } finally { $pin.Dispose() }
       - name: Check out the stable WPF account history fixture
         id: source_oracle
         timeout-minutes: 3
@@ -1912,6 +1956,7 @@ jobs:
             Artifacts/windows-cli-host-size.json
             Artifacts/windows-source-frame-pair.json
             Artifacts/windows-source-library.json
+            Artifacts/windows-zip-quota-abi.json
             Artifacts/session-detail-dense/*.png
             Artifacts/windows-analytics-session-list-end/*.png
             Artifacts/windows-analytics-dense-timeline/*.png
