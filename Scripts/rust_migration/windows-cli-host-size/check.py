@@ -121,6 +121,53 @@ def compare(public, full, companion, temp, pairs):
     return result
 
 
+def observe_first_use(temp, full, output_sha):
+    """Compare two identical published hosts after all public CLI timings have finished."""
+    previous = temp / "full" / full.name
+    bridge = "coderim_accounting_bridge.dll"
+    digests = {}
+
+    def digest(directory, name):
+        value = hashlib.sha256()
+        with (directory / name).open("rb") as source:
+            for block in iter(lambda: source.read(1024 * 1024), b""):
+                value.update(block)
+        return value.hexdigest()
+
+    for name in (full.name, bridge):
+        if (previous.parent / name).samefile(full.parent / name):
+            raise RuntimeError("The timing controls must use separate files")
+        digests[name] = digest(previous.parent, name)
+        if digest(full.parent, name) != digests[name]:
+            raise RuntimeError("The timing controls must use identical host and bridge bytes")
+
+    payload = (temp / "typed-extension.json").read_bytes()
+    env = dict(os.environ, CODERIM_DATA_DIR=str(temp / "owned"),
+               DOTNET_BUNDLE_EXTRACT_BASE_DIR=str(temp / "extract" / "full" / "warm"))
+    samples = []
+    # The original publish directory has only been read. The copy has run in compare().
+    # Popen return is a parent-side observation, not a runtime initialization event.
+    for host in (previous, full, full, previous):
+        command = [host, "--coderim-snapshot-stdin", "usage", "--period", "today", "--format", "json"]
+        start = time.perf_counter_ns()
+        with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE, env=env) as process:
+            returned = time.perf_counter_ns()
+            try:
+                stdout, stderr = process.communicate(payload, timeout=30)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.communicate()
+                raise
+            end = time.perf_counter_ns()
+        if process.returncode or stderr or hashlib.sha256(stdout).hexdigest() != output_sha:
+            raise RuntimeError(f"Direct host snapshot output changed (exit {process.returncode})")
+        samples.append({"directory": host.parent.name, "popenMs": (returned - start) / 1_000_000,
+                        "communicateMs": (end - returned) / 1_000_000})
+    return {"files": digests, "inputSha256": hashlib.sha256(payload).hexdigest(), "outputSha256": output_sha,
+            "sharedExtractionDirectory": True, "samples": samples}
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--public", required=True, type=Path)
@@ -160,7 +207,11 @@ def main():
                    "removedBytes": before[UPDATER_LIBRARY], "retainedUpdaterAssemblyBytes": consumers,
                    "publicCliSha256": hashlib.sha256(args.public.read_bytes()).hexdigest(),
                    "wallClock": compare(args.public, full, args.companion_host, temp, args.pairs)}
-        args.output.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+        try:
+            if args.full_host is None and os.name == "nt":
+                receipt["firstUse"] = observe_first_use(temp, full, receipt["wallClock"]["snapshot-reused"]["outputSha256"])
+        finally:
+            args.output.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
