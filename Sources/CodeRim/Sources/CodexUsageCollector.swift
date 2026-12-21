@@ -122,6 +122,10 @@ actor CodexUsageCollector {
     private let maximumRefreshDuration: Duration
     private var sourceFingerprintKeyData: Data?
     private let sourceReader = SourceIntegrityReader()
+    // Actor isolation ends at each await. One import must own the file cursors,
+    // snapshots and checkpoint state until its last database call returns.
+    private var importing = false
+    private var importWaiters: [(id: UUID, waiter: CheckedContinuation<Void, any Error>)] = []
     private var nextSourcePath: String?
     private var pausedScan: PausedSourceScan?
     /// The last per-source write the database rejected; kept for diagnostics, never shown as a number.
@@ -183,7 +187,48 @@ actor CodexUsageCollector {
         return displayed
     }
 
+    private func beginImport() async throws {
+        guard importing else {
+            importing = true
+            return
+        }
+        let id = UUID()
+        try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { (waiter: CheckedContinuation<Void, any Error>) in
+                guard !Task.isCancelled else {
+                    waiter.resume(throwing: CancellationError())
+                    return
+                }
+                importWaiters.append((id, waiter))
+            }
+        } onCancel: {
+            Task { await self.cancelImportWaiter(id) }
+        }
+    }
+
+    private func cancelImportWaiter(_ id: UUID) {
+        guard let index = importWaiters.firstIndex(where: { $0.id == id }) else { return }
+        importWaiters.remove(at: index).waiter.resume(throwing: CancellationError())
+    }
+
+    private func endImport() {
+        if importWaiters.isEmpty {
+            importing = false
+        } else {
+            // Transfer ownership before resuming. A cancelled successor releases
+            // it from its own defer, without advancing or clearing the database.
+            importWaiters.removeFirst().waiter.resume()
+        }
+    }
+
     func refresh(now: Date = Date(), calendar: Calendar = .current, weekStart: WeekStart) async throws -> CollectorRefreshResult {
+        try await beginImport()
+        defer { endImport() }
+        try Task.checkCancellation()
+        return try await refreshSources(now: now, calendar: calendar, weekStart: weekStart)
+    }
+
+    private func refreshSources(now: Date, calendar: Calendar, weekStart: WeekStart) async throws -> CollectorRefreshResult {
         // The pass budget starts before discovery, so listing many sources counts against it too.
         let clock = ContinuousClock()
         let deadline = clock.now.advanced(by: maximumRefreshDuration)
@@ -223,7 +268,7 @@ actor CodexUsageCollector {
                 }
                 break
             }
-            // Publish the continuation before awaiting a source. A reentrant refresh can observe it.
+            // Preserve the next source even when cancellation interrupts this one.
             nextSourcePath = sources[pass.cursor].url.path
             let source = sources[step.index]
             let key = checkpointKeys?[step.index] ?? Self.checkpointKey(source)
@@ -238,13 +283,17 @@ actor CodexUsageCollector {
                 )
                 pass.complete(result, at: step.index)
                 if !result.hasMore || result.committedThroughEnd { skippedSourceKeys.remove(key) }
-            } catch is SourceReadError {
+            } catch {
+                switch error {
+                case is SourceReadError: break
+                case let SQLiteDatabaseError.step(message): lastSourceWriteFailure = message
+                default: throw error
+                }
+                // A failed file can stay discoverable indefinitely. Free its clone
+                // even if reopening failed before selectRead. Retry from the stored
+                // checkpoint and keep results partial until this source catches up.
+                sourceReader.discardRead(key)
                 skippedSourceKeys.insert(key)
-            } catch let SQLiteDatabaseError.step(message) {
-                // One source's rejected write must not stop the other sources or the refresh;
-                // its checkpoint stays put and the period is reported as partial.
-                skippedSourceKeys.insert(key)
-                lastSourceWriteFailure = message
             }
         }
 
@@ -265,6 +314,9 @@ actor CodexUsageCollector {
     }
 
     func rebuild(now: Date = Date(), calendar: Calendar = .current, weekStart: WeekStart) async throws -> CollectorRefreshResult {
+        try await beginImport()
+        defer { endImport() }
+        try Task.checkCancellation()
         let sources = try discovery.discover(in: roots, forRebuild: true)
         let replay = try await database.replaceStatistics { [roots, provider, maximumBytesPerRefresh, maximumRefreshDuration] writer, policy in
             let importer = CodexUsageCollector(database: writer, roots: roots, provider: provider,
@@ -323,12 +375,15 @@ actor CodexUsageCollector {
     }
 
     func clearLocalHistory(at cutoff: Date = Date(), calendar: Calendar = .current, weekStart: WeekStart) async throws -> CollectorRefreshResult {
+        try await beginImport()
+        defer { endImport() }
+        try Task.checkCancellation()
         sourceReader.reset()
         let compactionStatus = try await database.clearLocalHistory(
             at: cutoff, preservesMessageExclusions: provider == .claude
         )
         analyticsRevision &+= 1
-        let result = try await refresh(now: cutoff, calendar: calendar, weekStart: weekStart)
+        let result = try await refreshSources(now: cutoff, calendar: calendar, weekStart: weekStart)
         return CollectorRefreshResult(
             snapshot: result.snapshot,
             sourceCount: result.sourceCount,

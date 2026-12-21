@@ -224,8 +224,7 @@ final class SourceIntegrityReader {
     func selectRead(key: String, descriptor: Int32, metadata: stat,
                     checkpoint: SourceCheckpoint, snapshotThreshold: Int64) -> ReadSelection {
         if let snapshot = readSnapshots[key], !snapshot.accepts(metadata) {
-            readSnapshots.removeValue(forKey: key)
-            invalidateFingerprint(key)
+            discardRead(key)
         }
         let unchanged = checkpoint.fileIdentity == "\(UInt64(metadata.st_dev)):\(UInt64(metadata.st_ino))"
             && checkpoint.observedSize == Int64(metadata.st_size)
@@ -238,6 +237,11 @@ final class SourceIntegrityReader {
         }
         if let snapshot = readSnapshots[key] { return .snapshot(snapshot) }
         return .live
+    }
+
+    func discardRead(_ key: String) {
+        readSnapshots.removeValue(forKey: key)
+        invalidateFingerprint(key)
     }
 
     func finishRead(key: String, completed: Bool) {

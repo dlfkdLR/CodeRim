@@ -1325,6 +1325,116 @@ final class CodexUsageCollectorTests: XCTestCase {
         XCTAssertEqual(afterRewrite.fingerprintBytesRead, verificationBudget)
     }
 
+    func testOverlappingRefreshesResumeOneFrozenSourceWithoutSharingItsCursor() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let sessions = root.appendingPathComponent("sessions", isDirectory: true)
+        try FileManager.default.createDirectory(at: sessions, withIntermediateDirectories: true)
+        let source = sessions.appendingPathComponent("active.jsonl")
+        let metadata = #"{"type":"session_meta","timestamp":"2026-08-27T00:00:00Z","payload":{"id":"eeeeeeee-eeee-eeee-eeee-eeeeeeeeeee0"}}"#
+        let token = tokenLineWithoutOrdinal(timestamp: "2026-08-27T00:01:00Z",
+            input: 101, cached: 0, output: 10, lastInput: 101, lastCached: 0, lastOutput: 10)
+        let padding = String(repeating: "{\"padding\":\"" + String(repeating: "p", count: 32_750) + "\"}\n", count: 33)
+        let data = Data((metadata + "\n" + token + "\n" + padding).utf8)
+        try data.write(to: source)
+        let database = try SQLiteDatabase(url: root.appendingPathComponent("usage.sqlite"))
+        let collector = CodexUsageCollector(database: database, roots: [sessions],
+            maximumBytesPerRefresh: Int64((CodexJSONLParser.maximumLineBytes + 1) * 2),
+            maximumRefreshDuration: .seconds(5))
+        let now = try Date.ISO8601FormatStyle().parse("2026-08-27T01:00:00Z")
+        let calendar = utcCalendar
+        async let first = collector.refresh(now: now, calendar: calendar, weekStart: .monday)
+        async let second = collector.refresh(now: now, calendar: calendar, weekStart: .monday)
+        let results = try await [first, second]
+        XCTAssertEqual(results.filter(\.hasMoreWork).count, 1)
+        XCTAssertEqual(results.filter { $0.processedBytes > 0 }.count, 2)
+        let checkpoint = try await database.checkpoint(for: storageIdentifier(source.standardizedFileURL.path))
+        XCTAssertEqual(checkpoint?.committedOffset, Int64(data.count))
+        XCTAssertEqual(checkpoint?.hasPendingImport, false)
+        let final = try await collector.refresh(now: now, calendar: calendar, weekStart: .monday)
+        XCTAssertFalse(final.hasMoreWork)
+        XCTAssertEqual(final.processedBytes, 0)
+        XCTAssertEqual(final.snapshot.quality, .exact)
+        XCTAssertEqual(final.snapshot.allTime.totalTokens, 111)
+        let count = try await database.eventCount()
+        XCTAssertEqual(count, 1)
+    }
+
+    func testFourFailedSnapshotReadsDoNotStarveHealthyLargeFile() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let sessions = root.appendingPathComponent("sessions", isDirectory: true)
+        try FileManager.default.createDirectory(at: sessions, withIntermediateDirectories: true)
+        let maxBytes = Int64((CodexJSONLParser.maximumLineBytes + 1) * 2)
+        let padding = String(repeating: "{\"padding\":\"" + String(repeating: "p", count: 32_750) + "\"}\n", count: 33)
+        var sources: [URL] = []
+        var sizes: [Int64] = []
+        for i in 0..<5 {
+            let source = sessions.appendingPathComponent("\(i).jsonl")
+            let metadata = #"{"type":"session_meta","timestamp":"2026-08-27T00:00:00Z","payload":{"id":"eeeeeeee-eeee-eeee-eeee-eeeeeeeeeee\#(i)"}}"#
+            let input = Int64(101 + i)
+            let event = tokenLineWithoutOrdinal(timestamp: "2026-08-27T00:01:00Z",
+                input: input, cached: 0, output: 10, lastInput: input, lastCached: 0, lastOutput: 10)
+            let data = Data((metadata + "\n" + event + "\n" + padding).utf8)
+            XCTAssertGreaterThan(Int64(data.count), maxBytes / 2)
+            try data.write(to: source)
+            sources.append(source)
+            sizes.append(Int64(data.count))
+        }
+        let db = try SQLiteDatabase(url: root.appendingPathComponent("usage.sqlite"))
+        let collector = CodexUsageCollector(database: db, roots: [sessions], maximumBytesPerRefresh: maxBytes,
+                                              maximumRefreshDuration: .seconds(5))
+        let now = try Date.ISO8601FormatStyle().parse("2026-08-27T01:00:00Z")
+        let calendar = utcCalendar
+        let failing = Set(sources.prefix(4).map(\.lastPathComponent))
+        var completed = false
+        for _ in 0..<6 {
+            let result = try await CodexUsageCollector.$afterSourceReadForTesting.withValue({ url, _ in
+                if failing.contains(url.lastPathComponent) { throw SourceReadError.sourceUnavailable }
+            }) {
+                try await collector.refresh(now: now, calendar: calendar, weekStart: .monday)
+            }
+            XCTAssertEqual(result.sourceCount, 5)
+            XCTAssertEqual(result.snapshot.quality, .partial)
+            if !result.hasMoreWork {
+                completed = true
+                XCTAssertEqual(result.snapshot.allTime.totalTokens, 115)
+                break
+            }
+        }
+        XCTAssertTrue(completed, "The healthy source should settle while the first four keep failing")
+        let count = try await db.eventCount()
+        XCTAssertEqual(count, 1)
+        for (index, source) in sources.enumerated() {
+            let checkpoint = try await db.checkpoint(for: storageIdentifier(source.standardizedFileURL.path))
+            if index == 4 {
+                XCTAssertEqual(checkpoint?.committedOffset, sizes[index])
+                XCTAssertEqual(checkpoint?.hasPendingImport, false)
+            } else {
+                XCTAssertNil(checkpoint)
+            }
+        }
+        var recovered = try await collector.refresh(now: now, calendar: calendar, weekStart: .monday)
+        for _ in 1..<24 where recovered.hasMoreWork {
+            recovered = try await collector.refresh(now: now, calendar: calendar, weekStart: .monday)
+        }
+        XCTAssertFalse(recovered.hasMoreWork)
+        XCTAssertEqual(recovered.snapshot.quality, .exact)
+        XCTAssertEqual(recovered.snapshot.allTime.totalTokens, 565)
+        for (index, source) in sources.enumerated() {
+            let checkpoint = try await db.checkpoint(for: storageIdentifier(source.standardizedFileURL.path))
+            XCTAssertEqual(checkpoint?.committedOffset, sizes[index])
+            XCTAssertEqual(checkpoint?.hasPendingImport, false)
+        }
+        let stable = try await collector.refresh(now: now, calendar: calendar, weekStart: .monday)
+        XCTAssertFalse(stable.hasMoreWork)
+        XCTAssertEqual(stable.processedBytes, 0)
+        XCTAssertEqual(stable.fingerprintBytesRead, 0)
+        XCTAssertEqual(stable.snapshot.allTime.totalTokens, 565)
+        let finalCount = try await db.eventCount()
+        XCTAssertEqual(finalCount, 5)
+    }
+
     func testLargeGrowingSourceMakesProgressWithoutStarvingOtherSources() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
