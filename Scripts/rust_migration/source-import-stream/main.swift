@@ -71,6 +71,7 @@ struct Pass: Codable {
     let skipping: Bool
     let budget: Int64
     let expired: Bool
+    let needsBoundary: Bool?
 }
 struct Report: Codable {
     var states: [Saved]
@@ -88,6 +89,9 @@ func run(_ pass: Pass) async throws -> Report {
     var session = Session(provider: provider, checkpoint: Checkpoint(committedOffset: startingOffset,
                                                                     isSkippingOversizedLine: pass.skipping))
     var parsedFingerprintAccumulator = BytesDigest()
+    // Historical fixtures describe the initial pass. Product XCTest covers
+    // the persisted checkpoint and rebuild decisions that set this flag.
+    var needsBoundary: Bool { pass.needsBoundary == true }
     var states: [Saved] = []
     // The candidate charges reads on scope exit, including the last chunk before a stop.
     struct ReadCounts { var processedBytes: Int64 = -1 }

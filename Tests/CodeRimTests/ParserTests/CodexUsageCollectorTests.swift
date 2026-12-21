@@ -1326,6 +1326,116 @@ final class CodexUsageCollectorTests: XCTestCase {
         XCTAssertEqual(afterRewrite.fingerprintBytesRead, verificationBudget)
     }
 
+    func testExpiredDeadlineResumesLongFirstRowAndRebuildsWithoutLosingIt() async throws {
+        for length in [256 * 1_024, CodexJSONLParser.maximumLineBytes] {
+            let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+            defer { try? FileManager.default.removeItem(at: root) }
+            let sessions = root.appendingPathComponent("sessions", isDirectory: true)
+            try FileManager.default.createDirectory(at: sessions, withIntermediateDirectories: true)
+            let file = sessions.appendingPathComponent("0.jsonl")
+            let event = tokenLineWithoutOrdinal(timestamp: "2026-08-27T00:01:00Z", input: 101, cached: 0,
+                output: 10, lastInput: 101, lastCached: 0, lastOutput: 10)
+            let bytes = Data((event + String(repeating: " ", count: length - event.utf8.count) + "\n").utf8)
+            try bytes.write(to: file)
+            let database = try SQLiteDatabase(url: root.appendingPathComponent("usage.sqlite"))
+            let limit = Int64(CodexJSONLParser.maximumLineBytes + 1) * 2
+            let collector = CodexUsageCollector(database: database, roots: [sessions],
+                maximumBytesPerRefresh: limit, maximumRefreshDuration: .zero)
+            let key = storageIdentifier(file.standardizedFileURL.path)
+            let initial = try await collector.refresh(weekStart: .monday)
+            XCTAssertTrue(initial.hasMoreWork)
+            XCTAssertEqual(initial.processedBytes, 256 * 1_024)
+            XCTAssertEqual(initial.snapshot.allTime.totalTokens, 0)
+            let pending = try await database.checkpoint(for: key)
+            XCTAssertEqual(pending?.committedOffset, 0)
+            XCTAssertEqual(pending?.hasPendingImport, true)
+            var last = initial
+            for _ in 0..<3 where last.hasMoreWork {
+                last = try await collector.refresh(weekStart: .monday)
+                XCTAssertLessThanOrEqual(last.processedBytes + last.fingerprintBytesRead, limit)
+            }
+            XCTAssertFalse(last.hasMoreWork)
+            XCTAssertEqual(last.snapshot.allTime.totalTokens, 111)
+            let finished = try await database.checkpoint(for: key)
+            XCTAssertEqual(finished?.committedOffset, Int64(bytes.count))
+            XCTAssertEqual(finished?.hasPendingImport, false)
+            let rebuilt = try await collector.rebuild(weekStart: .monday)
+            XCTAssertFalse(rebuilt.hasMoreWork)
+            XCTAssertEqual(rebuilt.snapshot.allTime.totalTokens, 111)
+            let count = try await database.eventCount()
+            XCTAssertEqual(count, 1)
+        }
+    }
+
+    func testExpiredDeadlineWaitsForNewlineWithoutSchedulingTheSameTailForever() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let sessions = root.appendingPathComponent("sessions", isDirectory: true)
+        try FileManager.default.createDirectory(at: sessions, withIntermediateDirectories: true)
+        let file = sessions.appendingPathComponent("0.jsonl")
+        let event = tokenLineWithoutOrdinal(timestamp: "2026-08-27T00:01:00Z", input: 101, cached: 0,
+            output: 10, lastInput: 101, lastCached: 0, lastOutput: 10)
+        let bytes = Data(event.utf8)
+        try bytes.write(to: file)
+        let database = try SQLiteDatabase(url: root.appendingPathComponent("usage.sqlite"))
+        let collector = CodexUsageCollector(database: database, roots: [sessions], maximumRefreshDuration: .zero)
+        let key = storageIdentifier(file.standardizedFileURL.path)
+        let initial = try await collector.refresh(weekStart: .monday)
+        XCTAssertTrue(initial.hasMoreWork)
+        let waiting = try await collector.refresh(weekStart: .monday)
+        XCTAssertFalse(waiting.hasMoreWork)
+        XCTAssertEqual(waiting.snapshot.allTime.totalTokens, 0)
+        let tail = try await database.checkpoint(for: key)
+        XCTAssertEqual(tail?.committedOffset, 0)
+        XCTAssertEqual(tail?.hasPendingImport, false)
+        let rebuilt = try await collector.rebuild(weekStart: .monday)
+        XCTAssertFalse(rebuilt.hasMoreWork)
+        XCTAssertEqual(rebuilt.snapshot.allTime.totalTokens, 0)
+        let writer = try FileHandle(forWritingTo: file)
+        try writer.seekToEnd()
+        try writer.write(contentsOf: Data([0x0A]))
+        try writer.close()
+        let completed = try await collector.refresh(weekStart: .monday)
+        XCTAssertEqual(completed.snapshot.allTime.totalTokens, 111)
+        let final = try await collector.refresh(weekStart: .monday)
+        XCTAssertFalse(final.hasMoreWork)
+        XCTAssertEqual(final.snapshot.allTime.totalTokens, 111)
+        let end = try await database.checkpoint(for: key)
+        XCTAssertEqual(end?.committedOffset, Int64(bytes.count + 1))
+        let count = try await database.eventCount()
+        XCTAssertEqual(count, 1)
+    }
+
+    func testExpiredDeadlineDoesNotCycleBetweenSeveralUnterminatedTails() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let sessions = root.appendingPathComponent("sessions", isDirectory: true)
+        try FileManager.default.createDirectory(at: sessions, withIntermediateDirectories: true)
+        let event = tokenLineWithoutOrdinal(timestamp: "2026-08-27T00:01:00Z", input: 101, cached: 0,
+            output: 10, lastInput: 101, lastCached: 0, lastOutput: 10)
+        let first = event + String(repeating: " ", count: 256 * 1_024 - event.utf8.count) + "\n"
+        let files = (0..<3).map { sessions.appendingPathComponent("\($0).jsonl") }
+        for (index, file) in files.enumerated() {
+            try Data(((index == 1 ? first : "") + "{\"incomplete\":").utf8).write(to: file)
+        }
+        let database = try SQLiteDatabase(url: root.appendingPathComponent("usage.sqlite"))
+        let collector = CodexUsageCollector(database: database, roots: [sessions], maximumRefreshDuration: .zero)
+        var result = try await collector.refresh(weekStart: .monday)
+        for _ in 1..<12 where result.hasMoreWork {
+            result = try await collector.refresh(weekStart: .monday)
+        }
+        XCTAssertFalse(result.hasMoreWork)
+        XCTAssertEqual(result.snapshot.allTime.totalTokens, 111)
+        for (index, file) in files.enumerated() {
+            let key = storageIdentifier(file.standardizedFileURL.path)
+            let checkpoint = try await database.checkpoint(for: key)
+            XCTAssertEqual(checkpoint?.hasPendingImport, false)
+            XCTAssertEqual(checkpoint?.committedOffset, index == 1 ? Int64(first.utf8.count) : 0)
+        }
+        let count = try await database.eventCount()
+        XCTAssertEqual(count, 1)
+    }
+
     func testReleasedWriteFailureRetriesWhileAnotherFileIsStillGrowing() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         defer { try? FileManager.default.removeItem(at: root) }

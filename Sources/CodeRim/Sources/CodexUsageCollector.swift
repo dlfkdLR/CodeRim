@@ -383,7 +383,8 @@ actor CodexUsageCollector {
                 var result = SourceProcessResult()
                 try await process(source, checkpointKey: key, importCutoff: policy.cutoff,
                     expectedEpoch: policy.dataEpoch, maximumBytes: maximumBytesPerRefresh,
-                    deadline: ContinuousClock.now.advanced(by: maximumRefreshDuration), result: &result)
+                    deadline: ContinuousClock.now.advanced(by: maximumRefreshDuration),
+                    rebuilding: true, result: &result)
                 processed += result.processedBytes
                 fingerprint += result.fingerprintBytesRead
                 guard result.hasMore else {
@@ -466,6 +467,7 @@ actor CodexUsageCollector {
         expectedEpoch: Int64,
         maximumBytes: Int64,
         deadline: ContinuousClock.Instant,
+        rebuilding: Bool = false,
         result: inout SourceProcessResult
     ) async throws {
         var checkpoint = try await database.checkpoint(for: checkpointKey)
@@ -599,6 +601,10 @@ actor CodexUsageCollector {
             return
         }
         let scanByteBudget = min(remainingIOBudget / 2, CollectorResourceLimits.maximumParsingBytesPerSource)
+        // After an EOF with a partial row, hasPendingImport is false. A later
+        // rotation must still finish that same tail or several files can keep
+        // rearming each other. Check the size after any generation reset.
+        let needsBoundary = rebuilding || checkpoint.hasPendingImport || checkpoint.observedSize == openedSize
         checkpoint.observedSize = openedSize
         checkpoint.modificationTimeNanoseconds = openedModificationTime
         guard openedSize > checkpoint.committedOffset else {
@@ -659,12 +665,20 @@ actor CodexUsageCollector {
         defer { result.processedBytes = readOffset - startingOffset }
         var stoppedForBudget = false
         let clock = ContinuousClock()
+        // A timed-out first fragment has no durable cursor. On a return visit
+        // or private rebuild, reach one line boundary, oversize skip or EOF
+        // before yielding to the clock. The byte cap and cancellation still apply.
+        func stopAtDeadline() -> Bool {
+            clock.now >= deadline && (!needsBoundary
+                || session.checkpoint.committedOffset > startingOffset
+                || session.checkpoint.isSkippingOversizedLine)
+        }
         #if CODERIM_RUST_ACCOUNTING
         let stream = try SourceImportStream(offset: startingOffset, budget: scanByteBudget,
             maximumLine: CodexJSONLParser.maximumLineBytes, codex: provider == .codex,
             skipping: session.checkpoint.isSkippingOversizedLine)
         while true {
-            let count = try stream.read(descriptor: handle.fileDescriptor, deadlineExpired: clock.now >= deadline)
+            let count = try stream.read(descriptor: handle.fileDescriptor, deadlineExpired: stopAtDeadline())
             guard count > 0 else {
                 stoppedForBudget = count == -2
                 break
@@ -707,7 +721,8 @@ actor CodexUsageCollector {
 
         while true {
             let scannedBytes = readOffset - startingOffset
-            if scannedBytes >= scanByteBudget || (scannedBytes > 0 && clock.now >= deadline) {
+            let deadlineExpired = stopAtDeadline()
+            if scannedBytes >= scanByteBudget || (scannedBytes > 0 && deadlineExpired) {
                 stoppedForBudget = true
                 break
             }
