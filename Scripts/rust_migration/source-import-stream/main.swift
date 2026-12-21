@@ -89,9 +89,16 @@ func run(_ pass: Pass) async throws -> Report {
                                                                     isSkippingOversizedLine: pass.skipping))
     var parsedFingerprintAccumulator = BytesDigest()
     var states: [Saved] = []
-    // PRODUCT_LOOP
+    // The candidate charges reads on scope exit, including the last chunk before a stop.
+    struct ReadCounts { var processedBytes: Int64 = -1 }
+    var result = ReadCounts()
+    let stopped: Bool
+    do {
+        // PRODUCT_LOOP
+        stopped = stoppedForBudget
+    }
     states.append(session.save(parsedFingerprintAccumulator))
-    return Report(states: states, processed: readOffset - startingOffset, stoppedForBudget: stoppedForBudget)
+    return Report(states: states, processed: result.processedBytes, stoppedForBudget: stopped)
 }
 
 let passes = try JSONDecoder().decode([Pass].self, from: FileHandle.standardInput.readDataToEndOfFile())

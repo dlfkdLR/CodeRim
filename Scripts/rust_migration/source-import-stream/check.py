@@ -35,10 +35,15 @@ def build(out, variant, arch, archive, previous=PREVIOUS):
     if variant == "candidate":
         start = collector.index("        var readOffset = startingOffset")
         body = collector[start:collector.index("        #else", start)]
-        begin = body.index("                    fingerprintBytesRead +=")
+        begin = body.index("                    try await commitSourceBatch(&session,")
         end = body.index("                case .end", begin)
         body = body[:begin] + "                    states.append(session.save(parsedFingerprintAccumulator))\n" + body[end:]
         body = body.replace("        #if CODERIM_RUST_ACCOUNTING\n", "")
+        # The product now reports the start of the chunk after charging the read.
+        hook = "try Self.afterSourceReadForTesting?(source.url, chunkStartOffset)"
+        if body.count(hook) != 1:
+            raise ValueError("Expected one post-read hook in the candidate loop")
+        body = body.replace(hook, "precondition(chunkStartOffset == readOffset - Int64(count))")
     else:
         marker = "var lineBuffer" if variant == "public" else "var lineBreaks"
         start = collector.index("        " + marker)
@@ -46,6 +51,8 @@ def build(out, variant, arch, archive, previous=PREVIOUS):
         begin = body.index("                    fingerprintBytesRead +=")
         end = body.index("                    completedLineCount = 0", begin)
         body = body[:begin] + "                    states.append(session.save(parsedFingerprintAccumulator))\n" + body[end:]
+        # Both historical collectors returned their byte count directly after this loop.
+        body += "\n        result.processedBytes = readOffset - startingOffset\n"
     body = "\n".join(line for line in body.splitlines() if "Self.afterSourceReadForTesting" not in line)
     published_session = source("Sources/CodeRim/Sources/SourceImportSession.swift", PUBLISHED)
     start = published_session.index("        guard line.containsASCII")
