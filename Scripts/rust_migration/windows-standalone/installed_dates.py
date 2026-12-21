@@ -5,6 +5,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import stat
 import statistics
 import subprocess
 import tempfile
@@ -82,6 +83,80 @@ for node in (extended["providers"][0], extended_limits, extended_limits["windows
              extended_limits["costUsage"]["entries"][0]):
     node["futureMetadata"] = {"notes": ["SYNTHETIC_PRIVATE", 1]}
 
+def observe_hosts(cli, candidate, inputs, report):
+    # check_public_msi.ps1 verified the installed payload against the build.
+    # Do not open the managed executable here until the original timings finish.
+    if not cli.is_absolute() or cli.name != "CodeRimCLI.exe":
+        raise RuntimeError("Expected the absolute path to the installed CodeRim CLI")
+    host = cli.with_name("CodeRimCLIHost.exe")
+
+    def identity(path):
+        info = path.lstat()
+        if (not stat.S_ISREG(info.st_mode) or path.resolve(strict=True) != path
+                or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
+            raise RuntimeError(f"Unexpected installed executable: {path.name}")
+        return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns
+
+    def fingerprints():
+        hashes = {}
+        for role, path in (("cli", cli), ("host", host)):
+            identity(path)
+            digest = hashlib.sha256()
+            with path.open("rb") as stream:
+                for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                    digest.update(chunk)
+            hashes[role] = digest.hexdigest()
+        return hashes
+
+    initial = (identity(cli), identity(host))
+    if cli.samefile(host):
+        raise RuntimeError("Installed CLI and host must be distinct files")
+    report["beforeSha256"] = fingerprints()
+    if report["beforeSha256"]["cli"] != candidate["executableSha256"]:
+        raise RuntimeError("Installed CLI changed after the original comparison")
+
+    names = ("typedExtension", "calendarFloorText")
+    with tempfile.TemporaryDirectory(prefix="coderim-host-observation-") as directory:
+        snapshot = Path(directory) / "input.json"
+        # Each input goes first twice. Each role leads once in each input position.
+        for index in range(4):
+            for position, name in enumerate(names if index % 2 == 0 else reversed(names)):
+                payload, fmt = inputs[name]
+                expected = candidate["cases"][name]
+                if hashlib.sha256(payload).hexdigest() != expected["inputSha256"]:
+                    raise RuntimeError(f"Installed {name} observation input changed")
+                snapshot.write_bytes(payload)
+                order = ["cli", "host"] if (index // 2 + position) % 2 == 0 else ["host", "cli"]
+                pair = {"round": index + 1, "case": name, "format": fmt,
+                        "inputSha256": expected["inputSha256"], "order": order}
+                report["pairs"].append(pair)
+                for role in order:
+                    if (identity(cli), identity(host)) != initial:
+                        raise RuntimeError("Installed executables changed during observation")
+                    if role == "cli":
+                        cmd = [cli, "usage", "--snapshot", snapshot, "--format", fmt]
+                        feed = {"stdin": subprocess.DEVNULL}
+                    else:
+                        cmd = [host, "--coderim-snapshot-stdin", "usage", "--period", "today", "--format", fmt]
+                        feed = {"input": payload}
+                    start = time.perf_counter_ns()
+                    process = subprocess.run(cmd, **feed, capture_output=True, timeout=30)
+                    elapsed = (time.perf_counter_ns() - start) / 1_000_000
+                    pair[role] = {"elapsedMs": elapsed, "exitCode": process.returncode,
+                                  "outputSha256": hashlib.sha256(process.stdout).hexdigest(),
+                                  "stderrSha256": hashlib.sha256(process.stderr).hexdigest()}
+                    if role == "cli" and snapshot.read_bytes() != payload:
+                        raise RuntimeError(f"Installed {name} snapshot changed during observation")
+                    for key in ("exitCode", "outputSha256", "stderrSha256"):
+                        if pair[role][key] != expected[key]:
+                            raise RuntimeError(f"Installed {name} {role} observation differs: {key}")
+    report["afterSha256"] = fingerprints()
+    if report["afterSha256"] != report["beforeSha256"] or (identity(cli), identity(host)) != initial:
+        raise RuntimeError("Installed executables changed during observation")
+    report["completed"] = True
+
+
+observed_inputs = {}
 source_runtime = ".NET 10.0.12 source" if args.source_runtime_10_0_12 else "shipped MSI (.NET 10.0.15)"
 proof = {"reference": source_runtime, "executableSha256": hashlib.sha256(args.cli.read_bytes()).hexdigest(), "cases": {}}
 with tempfile.TemporaryDirectory(prefix="coderim-installed-dates-") as directory:
@@ -158,6 +233,8 @@ with tempfile.TemporaryDirectory(prefix="coderim-installed-dates-") as directory
                                 "samplesMs": samples, "medianMs": statistics.median(samples),
                                 "exitCode": process.returncode, "stderrSha256": hashlib.sha256(process.stderr).hexdigest()}
 
+        if name in ("typedExtension", "calendarFloorText"):
+            observed_inputs[name] = payload, output_format
         if name == "exactBoundaries":
             proof["cases"][name]["observedHexValues"] = observed_values
             if not args.published:
@@ -172,4 +249,11 @@ if args.published:
             assert result[key] == published["cases"][name][expected_key], f"{name} {key} differs from the installed public MSI"
     proof = {"comparison": "Seven fresh CLI processes per input in separate installed MSI phases.",
              "published": published, "candidate": proof}
-args.output.write_text(json.dumps(proof, indent=2) + "\n", encoding="utf-8")
+
+try:
+    if args.published and not args.source_runtime_10_0_12:
+        proof["hostDiagnostics"] = {"completed": False, "phase": "afterInstalledComparison", "pairs": []}
+        observe_hosts(args.cli, proof["candidate"], observed_inputs, proof["hostDiagnostics"])
+finally:
+    # Keep the full installed comparison and partial observations on diagnostic failure.
+    args.output.write_text(json.dumps(proof, indent=2) + "\n", encoding="utf-8")
