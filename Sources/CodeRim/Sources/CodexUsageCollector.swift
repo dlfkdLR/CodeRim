@@ -1,4 +1,5 @@
 import CodeRimUsageCore
+import CryptoKit
 import Darwin
 import Foundation
 #if CODERIM_RUST_ACCOUNTING
@@ -25,9 +26,10 @@ struct DataStatistics: Equatable, Sendable {
 }
 
 private struct SourceProcessResult {
-    let processedBytes: Int64
-    let fingerprintBytesRead: Int64
-    let hasMore: Bool
+    // Charge bytes as they are read, before a later validation or write can fail.
+    var processedBytes: Int64 = 0
+    var fingerprintBytesRead: Int64 = 0
+    var hasMore = false
     // The time budget can expire after the last complete row, before an EOF read.
     var committedThroughEnd = false
 }
@@ -136,6 +138,9 @@ actor CodexUsageCollector {
     // keys until those files finish importing or leave the discovered set.
     // Period-specific corrections remain the database's responsibility.
     private var skippedSourceKeys: Set<String> = []
+    // A pending scan can wrap back to a failed source. Retain the failed
+    // indices and the discovery order, without keeping up to 50,000 URLs.
+    private var failedScan: (version: SHA256.Digest, indices: IndexSet)?
 
     init(
         database: SQLiteDatabase,
@@ -232,7 +237,15 @@ actor CodexUsageCollector {
         // The pass budget starts before discovery, so listing many sources counts against it too.
         let clock = ContinuousClock()
         let deadline = clock.now.advanced(by: maximumRefreshDuration)
-        let sources = try discovery.discover(in: roots)
+        // A thrown refresh must leave every failed source eligible for retry.
+        // Only publish a continuation after the snapshot and statistics succeed.
+        let priorFailures = failedScan
+        failedScan = nil
+        // Drain Foundation's transient URLs and strings before the next
+        // suspension. Several budgeted passes can run on the same executor.
+        let sources = try autoreleasepool { try discovery.discover(in: roots) }
+        var scanVersion: SHA256.Digest?
+        var failures = IndexSet()
         var pass = CollectorRefreshPass()
         if let nextSourcePath {
             pass.cursor = sources.firstIndex { $0.url.path == nextSourcePath } ?? 0
@@ -243,6 +256,9 @@ actor CodexUsageCollector {
             lastImportEpoch = importPolicy.dataEpoch
             skippedSourceKeys.removeAll()
             pausedScan = nil
+        } else if let priorFailures {
+            scanVersion = Self.discoveryVersion(sources)
+            if priorFailures.version == scanVersion { failures = priorFailures.indices }
         }
         pass.visited = pausedScan?.matchingVisits(in: sources, at: pass.cursor) ?? 0
         pausedScan = nil
@@ -250,7 +266,7 @@ actor CodexUsageCollector {
         // Only hash the entire list when there is state to prune. Reuse the
         // resulting keys for the individual checkpoint reads below.
         let needsPruning = sourceReader.hasCachedSources || !skippedSourceKeys.isEmpty
-        let checkpointKeys = needsPruning ? sources.map(Self.checkpointKey) : nil
+        let checkpointKeys = needsPruning ? autoreleasepool { sources.map(Self.checkpointKey) } : nil
         if let checkpointKeys {
             let activeKeys = Set(checkpointKeys)
             sourceReader.prune(activeKeys: activeKeys)
@@ -270,18 +286,22 @@ actor CodexUsageCollector {
             }
             // Preserve the next source even when cancellation interrupts this one.
             nextSourcePath = sources[pass.cursor].url.path
+            // Re-reading two rejected prefixes on alternate passes can keep
+            // both pending forever. A changed input list starts a fresh attempt.
+            if failures.contains(step.index) { continue }
             let source = sources[step.index]
             let key = checkpointKeys?[step.index] ?? Self.checkpointKey(source)
+            var result = SourceProcessResult()
             do {
-                let result = try await process(
+                try await process(
                     source,
                     checkpointKey: key,
                     importCutoff: importPolicy.cutoff,
                     expectedEpoch: importPolicy.dataEpoch,
                     maximumBytes: step.bytes,
-                    deadline: deadline
+                    deadline: deadline,
+                    result: &result
                 )
-                pass.complete(result, at: step.index)
                 if !result.hasMore || result.committedThroughEnd { skippedSourceKeys.remove(key) }
             } catch {
                 switch error {
@@ -294,13 +314,18 @@ actor CodexUsageCollector {
                 // checkpoint and keep results partial until this source catches up.
                 sourceReader.discardRead(key)
                 skippedSourceKeys.insert(key)
+                failures.insert(step.index)
             }
+            pass.complete(result, at: step.index)
         }
 
         if pass.preferred_plus_one != 0 { nextSourcePath = sources[pass.preferred_plus_one - 1].url.path }
 
         let snapshot = try await cachedSnapshot(now: now, calendar: calendar, weekStart: weekStart)
         let statistics = try await database.dataStatistics()
+        if pass.has_more != 0, !failures.isEmpty {
+            failedScan = (scanVersion ?? Self.discoveryVersion(sources), failures)
+        }
         return CollectorRefreshResult(
             snapshot: snapshot,
             sourceCount: sources.count,
@@ -324,6 +349,7 @@ actor CodexUsageCollector {
             return try await importer.replay(sources, policy: policy)
         }
         skippedSourceKeys.removeAll()
+        failedScan = nil
         sourceReader.reset()
         nextSourcePath = nil
         pausedScan = nil
@@ -346,9 +372,10 @@ actor CodexUsageCollector {
             var previousOffset: Int64 = 0
             while true {
                 try Task.checkCancellation()
-                let result = try await process(source, checkpointKey: key, importCutoff: policy.cutoff,
+                var result = SourceProcessResult()
+                try await process(source, checkpointKey: key, importCutoff: policy.cutoff,
                     expectedEpoch: policy.dataEpoch, maximumBytes: maximumBytesPerRefresh,
-                    deadline: ContinuousClock.now.advanced(by: maximumRefreshDuration))
+                    deadline: ContinuousClock.now.advanced(by: maximumRefreshDuration), result: &result)
                 processed += result.processedBytes
                 fingerprint += result.fingerprintBytesRead
                 guard result.hasMore else {
@@ -398,6 +425,28 @@ actor CodexUsageCollector {
         )
     }
 
+    // Transient to this process. Frame both strings by their byte counts
+    // and include every field used to identify an ordered discovery result.
+    // This never replaces the authenticated prefix or authorizes a commit.
+    private static func discoveryVersion(_ sources: [CodexSessionSource]) -> SHA256.Digest {
+        autoreleasepool {
+            var digest = SHA256()
+            var fields = [Int64](repeating: 0, count: 4)
+            for source in sources {
+                var location = source.url.absoluteString
+                var identity = source.identity
+                fields[0] = Int64(location.utf8.count)
+                fields[1] = Int64(identity.utf8.count)
+                fields[2] = source.size
+                fields[3] = source.modificationTimeNanoseconds
+                fields.withUnsafeBytes { digest.update(bufferPointer: $0) }
+                location.withUTF8 { digest.update(bufferPointer: UnsafeRawBufferPointer($0)) }
+                identity.withUTF8 { digest.update(bufferPointer: UnsafeRawBufferPointer($0)) }
+            }
+            return digest.finalize()
+        }
+    }
+
     private static func checkpointKey(_ source: CodexSessionSource) -> String {
         UsageStorageIdentity.digest(source.url.standardizedFileURL.path)
     }
@@ -408,13 +457,13 @@ actor CodexUsageCollector {
         importCutoff: Date?,
         expectedEpoch: Int64,
         maximumBytes: Int64,
-        deadline: ContinuousClock.Instant
-    ) async throws -> SourceProcessResult {
+        deadline: ContinuousClock.Instant,
+        result: inout SourceProcessResult
+    ) async throws {
         var checkpoint = try await database.checkpoint(for: checkpointKey)
             ?? SourceCheckpoint.fresh(sourcePath: checkpointKey, fileIdentity: source.identity)
         let previousCheckpoint = checkpoint
         let fingerprintKey = try await sourceFingerprintKey()
-        var fingerprintBytesRead: Int64 = 0
 
         let opened = try sourceReader.open(source)
         let liveHandle = opened.handle
@@ -428,7 +477,8 @@ actor CodexUsageCollector {
             handle = snapshot.handle
             openedStat = snapshot.metadata
         case .deferred:
-            return SourceProcessResult(processedBytes: 0, fingerprintBytesRead: 0, hasMore: true)
+            result.hasMore = true
+            return
         }
         var snapshotCompleted = false
         defer { sourceReader.finishRead(key: checkpointKey, completed: snapshotCompleted) }
@@ -459,11 +509,8 @@ actor CodexUsageCollector {
             )
         } else if unchangedSource {
             snapshotCompleted = true
-            return SourceProcessResult(
-                processedBytes: 0,
-                fingerprintBytesRead: 0,
-                hasMore: liveHasBytes(after: checkpoint.committedOffset)
-            )
+            result.hasMore = liveHasBytes(after: checkpoint.committedOffset)
+            return
         }
 
         var fingerprintAccumulator = sourceReader.accumulator(key: checkpointKey, checkpoint: checkpoint,
@@ -474,8 +521,7 @@ actor CodexUsageCollector {
                 fileDescriptor: handle.fileDescriptor,
                 to: checkpoint.committedOffset,
                 maximumBytes: maximumBytes
-            )
-            fingerprintBytesRead += advance.bytesRead
+            ) { result.fingerprintBytesRead += $0 }
             guard advance.reachedTarget else {
                 sourceReader.cacheFingerprintState(
                     checkpointKey: checkpointKey,
@@ -485,11 +531,8 @@ actor CodexUsageCollector {
                     fileDescriptor: handle.fileDescriptor,
                     accumulator: fingerprintAccumulator
                 )
-                return SourceProcessResult(
-                    processedBytes: 0,
-                    fingerprintBytesRead: fingerprintBytesRead,
-                    hasMore: true
-                )
+                result.hasMore = true
+                return
             }
             try sourceReader.verifyOpenedSourceState(
                 fileDescriptor: handle.fileDescriptor,
@@ -520,7 +563,7 @@ actor CodexUsageCollector {
                 fingerprintAccumulator = SourceFingerprintAccumulator(key: fingerprintKey)
             }
         }
-        let remainingIOBudget = maximumBytes - fingerprintBytesRead
+        let remainingIOBudget = maximumBytes - result.fingerprintBytesRead
         let minimumScanBytes = Int64(CodexJSONLParser.maximumLineBytes + 1)
         guard remainingIOBudget >= minimumScanBytes * 2 else {
             snapshotCompleted = checkpoint.committedOffset >= openedSize
@@ -544,11 +587,8 @@ actor CodexUsageCollector {
                 fileDescriptor: handle.fileDescriptor,
                 accumulator: fingerprintAccumulator
             )
-            return SourceProcessResult(
-                processedBytes: 0,
-                fingerprintBytesRead: fingerprintBytesRead,
-                hasMore: openedSize > checkpoint.committedOffset || liveHasBytes(after: checkpoint.committedOffset)
-            )
+            result.hasMore = openedSize > checkpoint.committedOffset || liveHasBytes(after: checkpoint.committedOffset)
+            return
         }
         let scanByteBudget = min(remainingIOBudget / 2, CollectorResourceLimits.maximumParsingBytesPerSource)
         checkpoint.observedSize = openedSize
@@ -557,12 +597,13 @@ actor CodexUsageCollector {
             snapshotCompleted = true
             checkpoint.hasPendingImport = liveHasBytes(after: checkpoint.committedOffset)
             if checkpoint.contentFingerprint.isEmpty {
-                fingerprintBytesRead += try sourceReader.updateCheckpointFingerprint(
+                try sourceReader.updateCheckpointFingerprint(
                     &checkpoint,
                     accumulator: &fingerprintAccumulator,
                     expectedFingerprint: fingerprintAccumulator.fingerprint,
                     expectedStatusChangeTime: openedStatusChangeTime,
-                    fileDescriptor: handle.fileDescriptor
+                    fileDescriptor: handle.fileDescriptor,
+                    bytesRead: &result.fingerprintBytesRead
                 )
             }
             if checkpoint != previousCheckpoint {
@@ -584,11 +625,8 @@ actor CodexUsageCollector {
                 fileDescriptor: handle.fileDescriptor,
                 accumulator: fingerprintAccumulator
             )
-            return SourceProcessResult(
-                processedBytes: 0,
-                fingerprintBytesRead: fingerprintBytesRead,
-                hasMore: checkpoint.hasPendingImport
-            )
+            result.hasMore = checkpoint.hasPendingImport
+            return
         }
 
         if checkpoint.sessionID == nil {
@@ -610,6 +648,7 @@ actor CodexUsageCollector {
         }
 
         var readOffset = startingOffset
+        defer { result.processedBytes = readOffset - startingOffset }
         var stoppedForBudget = false
         let clock = ContinuousClock()
         #if CODERIM_RUST_ACCOUNTING
@@ -622,9 +661,10 @@ actor CodexUsageCollector {
                 stoppedForBudget = count == -2
                 break
             }
-            try Self.afterSourceReadForTesting?(source.url, readOffset)
-            try Task.checkCancellation()
+            let chunkStartOffset = readOffset
             readOffset += Int64(count)
+            try Self.afterSourceReadForTesting?(source.url, chunkStartOffset)
+            try Task.checkCancellation()
             chunk: while true {
                 let step = try stream.next(pendingEvents: session.pendingEvents.count) {
                     parsedFingerprintAccumulator.append($0)
@@ -636,10 +676,11 @@ actor CodexUsageCollector {
                     try await session.consume(row, position: position, preselected: provider == .codex)
                 case .commit:
                     session.checkpoint.committedOffset = stream.committedOffset
-                    fingerprintBytesRead += try await commitSourceBatch(&session, previous: previousCheckpoint,
+                    try await commitSourceBatch(&session, previous: previousCheckpoint,
                         expectedEpoch: expectedEpoch, accumulator: &fingerprintAccumulator,
                         parsedFingerprint: parsedFingerprintAccumulator.fingerprint,
-                        statusChangeTime: openedStatusChangeTime, descriptor: handle.fileDescriptor)
+                        statusChangeTime: openedStatusChangeTime, descriptor: handle.fileDescriptor,
+                        fingerprintBytesRead: &result.fingerprintBytesRead)
                 case .end(let oversized, let evidencePosition):
                     session.checkpoint.committedOffset = stream.committedOffset
                     if oversized { session.normalizationState.quality = .partial }
@@ -670,10 +711,10 @@ actor CodexUsageCollector {
                 throw SourceReadError.sourceUnavailable
             }
             guard !chunk.isEmpty else { break }
-            try Self.afterSourceReadForTesting?(source.url, readOffset)
-            try Task.checkCancellation()
             let chunkStartOffset = readOffset
             readOffset += Int64(chunk.count)
+            try Self.afterSourceReadForTesting?(source.url, chunkStartOffset)
+            try Task.checkCancellation()
 
             // The retained prefix was scanned completely in the previous read.
             let retainedByteCount = lineBuffer.count
@@ -713,10 +754,11 @@ actor CodexUsageCollector {
                 if completedLineCount >= 1_000 || session.pendingEvents.count >= 256 {
                     parsedFingerprintAccumulator.append(lineBuffer[fingerprintStart..<consumedThrough])
                     fingerprintStart = consumedThrough
-                    fingerprintBytesRead += try await commitSourceBatch(&session, previous: previousCheckpoint,
+                    try await commitSourceBatch(&session, previous: previousCheckpoint,
                         expectedEpoch: expectedEpoch, accumulator: &fingerprintAccumulator,
                         parsedFingerprint: parsedFingerprintAccumulator.fingerprint,
-                        statusChangeTime: openedStatusChangeTime, descriptor: handle.fileDescriptor)
+                        statusChangeTime: openedStatusChangeTime, descriptor: handle.fileDescriptor,
+                        fingerprintBytesRead: &result.fingerprintBytesRead)
                     completedLineCount = 0
                 }
             }
@@ -756,10 +798,11 @@ actor CodexUsageCollector {
         session.checkpoint.hasPendingImport = stoppedForBudget || sourceGrewWhileReading
 
         if session.checkpoint.committedOffset > startingOffset || session.checkpoint != previousCheckpoint {
-            fingerprintBytesRead += try await commitSourceBatch(&session, previous: previousCheckpoint,
+            try await commitSourceBatch(&session, previous: previousCheckpoint,
                 expectedEpoch: expectedEpoch, accumulator: &fingerprintAccumulator,
                 parsedFingerprint: parsedFingerprintAccumulator.fingerprint,
-                statusChangeTime: openedStatusChangeTime, descriptor: handle.fileDescriptor)
+                statusChangeTime: openedStatusChangeTime, descriptor: handle.fileDescriptor,
+                fingerprintBytesRead: &result.fingerprintBytesRead)
         }
         sourceReader.cacheFingerprintState(
             checkpointKey: checkpointKey,
@@ -769,20 +812,18 @@ actor CodexUsageCollector {
             fileDescriptor: handle.fileDescriptor,
             accumulator: fingerprintAccumulator
         )
-        return SourceProcessResult(
-            processedBytes: readOffset - startingOffset,
-            fingerprintBytesRead: fingerprintBytesRead,
-            hasMore: stoppedForBudget || sourceGrewWhileReading,
-            committedThroughEnd: hasFinalSize && Int64(finalStat.st_size) == readOffset
-                && readOffset == openedSize && session.checkpoint.committedOffset == readOffset
-        )
+        result.hasMore = stoppedForBudget || sourceGrewWhileReading
+        result.committedThroughEnd = hasFinalSize && Int64(finalStat.st_size) == readOffset
+            && readOffset == openedSize && session.checkpoint.committedOffset == readOffset
     }
 
     private func commitSourceBatch(_ session: inout SourceImportSession, previous: SourceCheckpoint,
                                    expectedEpoch: Int64, accumulator: inout SourceFingerprintAccumulator,
-                                   parsedFingerprint: String, statusChangeTime: Int64, descriptor: Int32) async throws -> Int64 {
-        let read = try sourceReader.updateCheckpointFingerprint(&session.checkpoint, accumulator: &accumulator,
-            expectedFingerprint: parsedFingerprint, expectedStatusChangeTime: statusChangeTime, fileDescriptor: descriptor)
+                                   parsedFingerprint: String, statusChangeTime: Int64, descriptor: Int32,
+                                   fingerprintBytesRead: inout Int64) async throws {
+        try sourceReader.updateCheckpointFingerprint(&session.checkpoint, accumulator: &accumulator,
+            expectedFingerprint: parsedFingerprint, expectedStatusChangeTime: statusChangeTime,
+            fileDescriptor: descriptor, bytesRead: &fingerprintBytesRead)
         let committed = try await database.commit(events: session.pendingEvents, checkpoint: session.checkpoint,
             normalizationState: session.normalizationState, expectedEpoch: expectedEpoch,
             expectedNormalizationState: session.checkpoint.sessionID == nil ? nil : session.persistedNormalizationState,
@@ -801,7 +842,6 @@ actor CodexUsageCollector {
         session.pendingEvidence.removeAll(keepingCapacity: true)
         session.pendingEvents.removeAll(keepingCapacity: true)
         session.excludedEventKeys.removeAll(keepingCapacity: true)
-        return read
     }
 
     private func analyticsMetadataChanged(_ current: SourceCheckpoint, from previous: SourceCheckpoint) -> Bool {

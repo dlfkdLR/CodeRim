@@ -1,4 +1,5 @@
 import CodeRimUsageCore
+import CSQLite
 import CryptoKit
 import Foundation
 import XCTest
@@ -1323,6 +1324,189 @@ final class CodexUsageCollectorTests: XCTestCase {
         XCTAssertTrue(afterRewrite.hasMoreWork)
         XCTAssertEqual(afterRewrite.processedBytes, 0)
         XCTAssertEqual(afterRewrite.fingerprintBytesRead, verificationBudget)
+    }
+
+    func testReleasedWriteFailureRetriesWhileAnotherFileIsStillGrowing() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let sessions = root.appendingPathComponent("sessions", isDirectory: true)
+        try FileManager.default.createDirectory(at: sessions, withIntermediateDirectories: true)
+        let file = sessions.appendingPathComponent("a.jsonl")
+        let growing = sessions.appendingPathComponent("b.jsonl")
+        let metadata = #"{"type":"session_meta","timestamp":"2026-08-27T00:00:00Z","payload":{"id":"eeeeeeee-eeee-eeee-eeee-eeeeeeeeeee0"}}"#
+        let event = tokenLineWithoutOrdinal(timestamp: "2026-08-27T00:01:00Z", input: 101, cached: 0,
+            output: 10, lastInput: 101, lastCached: 0, lastOutput: 10)
+        try Data((metadata + "\n" + event + "\n").utf8).write(to: file)
+        let page = Data(String(repeating: String(repeating: " ", count: 32_765) + "{}\n", count: 64).utf8)
+        try page.write(to: growing)
+        let url = root.appendingPathComponent("usage.sqlite")
+        let db = try SQLiteDatabase(url: url)
+        let collector = CodexUsageCollector(database: db, roots: [sessions],
+            maximumBytesPerRefresh: 3 * 1_024 * 1_024, maximumRefreshDuration: .seconds(5))
+        let now = try Date.ISO8601FormatStyle().parse("2026-08-27T01:00:00Z")
+        let calendar = utcCalendar
+        let key = storageIdentifier(file.standardizedFileURL.path)
+        try executeCheckpointFixture(url, """
+            CREATE TRIGGER reject_first BEFORE INSERT ON parsing_state WHEN NEW.source_path = '\(key)'
+            BEGIN SELECT RAISE(ABORT, 'checkpoint rejected'); END;
+            """)
+        let first = try await collector.refresh(now: now, calendar: calendar, weekStart: .monday)
+        XCTAssertTrue(first.hasMoreWork)
+        XCTAssertEqual(first.snapshot.quality, .partial)
+        let failure = await collector.lastSourceWriteFailure
+        XCTAssertNotNil(failure)
+        try executeCheckpointFixture(url, "DROP TRIGGER reject_first")
+        var recovered = false
+        for _ in 0..<5 {
+            let writer = try FileHandle(forWritingTo: growing)
+            defer { try? writer.close() }
+            try writer.seekToEnd()
+            try writer.write(contentsOf: page)
+            let next = try await collector.refresh(now: now, calendar: calendar, weekStart: .monday)
+            XCTAssertTrue(next.hasMoreWork, "The growing input must remain pending during the retry")
+            if next.snapshot.allTime.totalTokens == 111 {
+                XCTAssertEqual(next.snapshot.quality, .exact)
+                recovered = true
+                break
+            }
+        }
+        XCTAssertTrue(recovered, "A repaired source must not wait for an unrelated growing file to end")
+        let count = try await db.eventCount()
+        XCTAssertEqual(count, 1)
+    }
+
+    func testAbortedScanRetriesPriorFailureOnTheNextRefresh() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let sessions = root.appendingPathComponent("sessions", isDirectory: true)
+        try FileManager.default.createDirectory(at: sessions, withIntermediateDirectories: true)
+        let file = sessions.appendingPathComponent("a.jsonl")
+        let data = Data("{}\n".utf8)
+        try data.write(to: file)
+        try data.write(to: sessions.appendingPathComponent("b.jsonl"))
+        let db = try SQLiteDatabase(url: root.appendingPathComponent("usage.sqlite"))
+        let collector = CodexUsageCollector(database: db, roots: [sessions])
+        do {
+            _ = try await CodexUsageCollector.$afterSourceReadForTesting.withValue({ url, _ in
+                if url.lastPathComponent == "a.jsonl" { throw SourceReadError.sourceUnavailable }
+                throw CancellationError()
+            }) {
+                try await collector.refresh(weekStart: .monday)
+            }
+            XCTFail("Expected the second read to interrupt collection")
+        } catch is CancellationError {}
+        let cached = try await collector.cachedSnapshot(weekStart: .monday)
+        XCTAssertEqual(cached.quality, .partial)
+        let retry = try await collector.refresh(weekStart: .monday)
+        XCTAssertFalse(retry.hasMoreWork)
+        XCTAssertEqual(retry.processedBytes, Int64(data.count * 2))
+        let checkpoint = try await db.checkpoint(for: storageIdentifier(file.standardizedFileURL.path))
+        XCTAssertEqual(checkpoint?.committedOffset, Int64(data.count))
+    }
+
+    private func executeCheckpointFixture(_ url: URL, _ sql: String) throws {
+        var connection: OpaquePointer?
+        defer { sqlite3_close(connection) }
+        XCTAssertEqual(sqlite3_open_v2(url.path, &connection, SQLITE_OPEN_READWRITE, nil), SQLITE_OK)
+        let handle = try XCTUnwrap(connection)
+        XCTAssertEqual(sqlite3_exec(handle, sql, nil, nil, nil), SQLITE_OK)
+    }
+
+    func testFailedReadStillConsumesTheBytesAlreadyScanned() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let sessions = root.appendingPathComponent("sessions", isDirectory: true)
+        try FileManager.default.createDirectory(at: sessions, withIntermediateDirectories: true)
+        let data = Data("{}\n".utf8)
+        try data.write(to: sessions.appendingPathComponent("a.jsonl"))
+        let db = try SQLiteDatabase(url: root.appendingPathComponent("usage.sqlite"))
+        let collector = CodexUsageCollector(database: db, roots: [sessions])
+        let failed = try await CodexUsageCollector.$afterSourceReadForTesting.withValue({ _, _ in
+            throw SourceReadError.sourceUnavailable
+        }) {
+            try await collector.refresh(weekStart: .monday)
+        }
+        XCTAssertEqual(failed.processedBytes, Int64(data.count))
+        XCTAssertEqual(failed.fingerprintBytesRead, 0)
+        XCTAssertEqual(failed.snapshot.quality, .partial)
+        XCTAssertFalse(failed.hasMoreWork)
+        let retry = try await collector.refresh(weekStart: .monday)
+        XCTAssertEqual(retry.processedBytes, Int64(data.count))
+        XCTAssertEqual(retry.fingerprintBytesRead, Int64(data.count))
+        XCTAssertFalse(retry.hasMoreWork)
+    }
+
+    func testRejectedCheckpointsCannotKeepAlternatingPrefixReadsAlive() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let sessions = root.appendingPathComponent("sessions", isDirectory: true)
+        try FileManager.default.createDirectory(at: sessions, withIntermediateDirectories: true)
+        let url = root.appendingPathComponent("usage.sqlite")
+        let database = try SQLiteDatabase(url: url)
+        let budget: Int64 = 6 * 1_024 * 1_024
+        let collector = CodexUsageCollector(database: database, roots: [sessions],
+            maximumBytesPerRefresh: budget, maximumRefreshDuration: .seconds(5))
+        let now = try Date.ISO8601FormatStyle().parse("2026-08-27T01:00:00Z")
+        let calendar = utcCalendar
+        let block = 32 * 1_024
+        let size = 4 * 1_024 * 1_024
+        let sources = (0..<2).map { sessions.appendingPathComponent("\($0).jsonl") }
+        func page(_ text: String = "") -> Data {
+            Data((text + String(repeating: " ", count: block - text.utf8.count - 3) + "{}\n").utf8)
+        }
+        func drain() async throws -> [CollectorRefreshResult] {
+            var passes: [CollectorRefreshResult] = []
+            for _ in 0..<12 {
+                let next = try await collector.refresh(now: now, calendar: calendar, weekStart: .monday)
+                XCTAssertLessThanOrEqual(next.processedBytes + next.fingerprintBytesRead, budget)
+                passes.append(next)
+                if !next.hasMoreWork { return passes }
+            }
+            XCTFail("A rejected checkpoint kept the continuation alive")
+            return passes
+        }
+        let padding = page()
+        for (i, source) in sources.enumerated() {
+            let metadata = #"{"type":"session_meta","timestamp":"2026-08-27T00:00:00Z","payload":{"id":"eeeeeeee-eeee-eeee-eeee-eeeeeeeeeee\#(i)"}}"#
+            let event = tokenLineWithoutOrdinal(timestamp: "2026-08-27T00:01:00Z", input: 101, cached: 0,
+                output: 10, lastInput: 101, lastCached: 0, lastOutput: 10)
+            var data = page(metadata + "\n" + event + "\n")
+            for _ in 1..<(size / block) { data.append(padding) }
+            try data.write(to: source)
+        }
+        let initial = try await drain()
+        XCTAssertEqual(initial.last?.snapshot.allTime.totalTokens, 222)
+        for source in sources {
+            let event = tokenLineWithoutOrdinal(timestamp: "2026-08-27T00:02:00Z", input: 202, cached: 0,
+                output: 20, lastInput: 101, lastCached: 0, lastOutput: 10)
+            let writer = try FileHandle(forWritingTo: source)
+            defer { try? writer.close() }
+            try writer.seekToEnd()
+            try writer.write(contentsOf: page(event + "\n"))
+        }
+        try executeCheckpointFixture(url, """
+            CREATE TRIGGER reject_write BEFORE INSERT ON parsing_state
+            BEGIN SELECT RAISE(ABORT, 'checkpoint rejected'); END;
+            """)
+        let rejected = try await drain()
+        XCTAssertEqual(rejected.last?.snapshot.quality, .partial)
+        XCTAssertEqual(rejected.last?.snapshot.allTime.totalTokens, 222)
+        XCTAssertEqual(rejected.reduce(0) { $0 + $1.processedBytes }, Int64(block * 2))
+        XCTAssertEqual(rejected.reduce(0) { $0 + $1.fingerprintBytesRead }, Int64((size + block) * 2))
+        for source in sources {
+            let checkpoint = try await database.checkpoint(for: storageIdentifier(source.standardizedFileURL.path))
+            XCTAssertEqual(checkpoint?.committedOffset, Int64(size))
+        }
+        try executeCheckpointFixture(url, "DROP TRIGGER reject_write")
+        let recovered = try await drain()
+        XCTAssertEqual(recovered.last?.snapshot.quality, .exact)
+        XCTAssertEqual(recovered.last?.snapshot.allTime.totalTokens, 444)
+        let count = try await database.eventCount()
+        XCTAssertEqual(count, 4)
+        let stable = try await drain()
+        XCTAssertEqual(stable.count, 1)
+        XCTAssertEqual(stable.first?.processedBytes, 0)
+        XCTAssertEqual(stable.first?.fingerprintBytesRead, 0)
     }
 
     func testOverlappingRefreshesResumeOneFrozenSourceWithoutSharingItsCursor() async throws {

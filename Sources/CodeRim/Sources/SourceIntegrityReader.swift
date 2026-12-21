@@ -38,15 +38,16 @@ struct SourceFingerprintAccumulator {
     mutating func advance(
         fileDescriptor: Int32,
         to offset: Int64,
-        maximumBytes: Int64
+        maximumBytes: Int64,
+        recordRead: (Int64) -> Void = { _ in }
     ) throws -> FingerprintAdvanceResult {
         guard offset >= authenticatedOffset else {
             throw SourceReadError.sourceChangedDuringRead
         }
         let startingOffset = authenticatedOffset
         #if CODERIM_RUST_ACCOUNTING
-        let status = withUnsafeMutablePointer(to: &self) { accumulator in
-            cr_visit_usage_prefix(fileDescriptor, startingOffset, offset, maximumBytes, accumulator) {
+        let visit = withUnsafeMutablePointer(to: &self) { accumulator in
+            cr_read_usage_prefix(fileDescriptor, startingOffset, offset, maximumBytes, accumulator) {
                 context, bytes, length in
                 guard let bytes else { return Task.isCancelled ? 1 : 0 }
                 guard let context else { return 1 }
@@ -56,8 +57,11 @@ struct SourceFingerprintAccumulator {
                 return 0
             }
         }
-        if status == 2 { throw CancellationError() }
-        guard status == 0 else { throw SourceReadError.sourceChangedDuringRead }
+        // A final short read consumes budget even when the incomplete chunk
+        // cannot be added to the authenticated prefix.
+        recordRead(visit.bytes_read)
+        if visit.status == 2 { throw CancellationError() }
+        guard visit.status == 0 else { throw SourceReadError.sourceChangedDuringRead }
         #else
         let byteLimit = authenticatedOffset + min(offset - authenticatedOffset, max(0, maximumBytes))
         while authenticatedOffset < offset, authenticatedOffset < byteLimit {
@@ -70,7 +74,8 @@ struct SourceFingerprintAccumulator {
             let sample = try readFingerprintSample(
                 fileDescriptor: fileDescriptor,
                 startingAt: authenticatedOffset,
-                byteCount: byteCount
+                byteCount: byteCount,
+                recordRead: recordRead
             )
             append(sample)
         }
@@ -137,7 +142,8 @@ private struct FingerprintVerificationState {
 private func readFingerprintSample(
     fileDescriptor: Int32,
     startingAt start: Int64,
-    byteCount: Int
+    byteCount: Int,
+    recordRead: (Int64) -> Void
 ) throws -> Data {
     var bytes = [UInt8](repeating: 0, count: byteCount)
     let readCount = bytes.withUnsafeMutableBytes { buffer -> Int in
@@ -156,6 +162,7 @@ private func readFingerprintSample(
         }
         return total
     }
+    recordRead(Int64(readCount))
     guard readCount == byteCount else {
         throw SourceReadError.sourceChangedDuringRead
     }
@@ -265,8 +272,9 @@ final class SourceIntegrityReader {
         accumulator: inout SourceFingerprintAccumulator,
         expectedFingerprint: String,
         expectedStatusChangeTime: Int64,
-        fileDescriptor: Int32
-    ) throws -> Int64 {
+        fileDescriptor: Int32,
+        bytesRead: inout Int64
+    ) throws {
         var currentStat = stat()
         guard readSourceStat(fileDescriptor, &currentStat) == 0,
               (currentStat.st_mode & S_IFMT) == S_IFREG,
@@ -279,7 +287,7 @@ final class SourceIntegrityReader {
             fileDescriptor: fileDescriptor,
             to: checkpoint.committedOffset,
             maximumBytes: checkpoint.committedOffset - accumulator.authenticatedOffset
-        )
+        ) { bytesRead += $0 }
         guard advance.reachedTarget else { throw SourceReadError.sourceChangedDuringRead }
         let fingerprint = accumulator.fingerprint
         guard fingerprint == expectedFingerprint,
@@ -293,7 +301,6 @@ final class SourceIntegrityReader {
         }
         checkpoint.contentFingerprint = fingerprint
         accumulator.discardLegacyFingerprint()
-        return advance.bytesRead
     }
 
     func cacheFingerprintState(
