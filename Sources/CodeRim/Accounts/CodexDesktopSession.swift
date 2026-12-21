@@ -52,12 +52,21 @@ struct CodexDesktopSession: Sendable {
     /// legacy path is returned so the failure is the same signature check it
     /// always was rather than a new error.
     static func bundledExecutable(in bundle: URL, fileManager: FileManager = .default) -> URL {
-        let resources = bundle.appendingPathComponent("Contents/Resources")
-        let layouts = [
-            resources.appendingPathComponent("codex-cli/CodexCLI.app/Contents/MacOS/codex"),
-            resources.appendingPathComponent("codex"),
-        ]
-        return layouts.first { fileManager.isExecutableFile(atPath: $0.path) } ?? layouts[1]
+        let layouts = executableLayouts(in: bundle)
+        return fileManager.isExecutableFile(atPath: layouts.nested.path) ? layouts.nested : layouts.legacy
+    }
+
+    private static func executableLayouts(in bundle: URL) -> (nested: URL, legacy: URL) {
+        let resources = bundle.appendingPathComponent("Contents/Resources", isDirectory: true)
+        return (resources.appendingPathComponent("codex-cli/CodexCLI.app/Contents/MacOS/codex", isDirectory: false),
+                resources.appendingPathComponent("codex", isDirectory: false))
+    }
+
+    // Keep each CLI paired with the desktop that owns it. The nearest .app can be CodexCLI.app.
+    static let installedCandidates: [CodexDesktopSession] = ["ChatGPT.app", "Codex.app"].flatMap { name in
+        let bundle = URL(fileURLWithPath: "/Applications/" + name, isDirectory: true)
+        let layouts = executableLayouts(in: bundle)
+        return [layouts.nested, layouts.legacy].map { CodexDesktopSession(bundle: bundle, executable: $0) }
     }
 
     func verifySignature() throws {

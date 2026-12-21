@@ -199,14 +199,13 @@ final class TrustedExecutableValidationCache: @unchecked Sendable {
 enum TrustedCodexExecutable {
     private static let validationCache = TrustedExecutableValidationCache()
     static func resolve() throws -> URL {
-        let candidates = [
-            URL(fileURLWithPath: "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex"),
-            URL(fileURLWithPath: "/Applications/ChatGPT.app/Contents/Resources/codex"),
-            URL(fileURLWithPath: "/Applications/Codex.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex"),
-            URL(fileURLWithPath: "/Applications/Codex.app/Contents/Resources/codex")
-        ]
-        for candidate in candidates where FileManager.default.isExecutableFile(atPath: candidate.path) {
-            if validationCache.validate(candidate, using: isTrusted) { return candidate }
+        try resolveDesktop().executable
+    }
+
+    static func resolveDesktop() throws -> CodexDesktopSession {
+        for candidate in CodexDesktopSession.installedCandidates {
+            guard FileManager.default.isExecutableFile(atPath: candidate.executable.path) else { continue }
+            if validationCache.validate(candidate.executable, using: isTrusted) { return candidate }
         }
         throw AccountLimitError.trustedAppServerNotFound
     }

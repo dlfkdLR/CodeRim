@@ -286,6 +286,20 @@ final class CodexDesktopLayoutTests: XCTestCase {
                        app.appendingPathComponent("Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex").path)
     }
 
+    func testInstalledCLIOrderKeepsTheOuterApplicationForBothLayouts() {
+        let candidates = CodexDesktopSession.installedCandidates
+        XCTAssertEqual(candidates.map(\.bundle.path), [
+            "/Applications/ChatGPT.app", "/Applications/ChatGPT.app",
+            "/Applications/Codex.app", "/Applications/Codex.app",
+        ])
+        XCTAssertEqual(candidates.map(\.executable.path), [
+            "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex",
+            "/Applications/ChatGPT.app/Contents/Resources/codex",
+            "/Applications/Codex.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex",
+            "/Applications/Codex.app/Contents/Resources/codex",
+        ])
+    }
+
     func testLegacyLayoutIsStillFound() throws {
         let app = try bundle(with: ["Contents/Resources/codex"])
         XCTAssertEqual(CodexDesktopSession.bundledExecutable(in: app).path,

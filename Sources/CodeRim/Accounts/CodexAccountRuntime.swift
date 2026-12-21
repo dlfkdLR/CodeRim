@@ -94,7 +94,7 @@ final class LocalCodexAccountRuntime: CodexAccountRuntime {
         guard let desktop else { throw AccountSwitchError.openCodexFirst }
         let current = try await CodexDesktopSession.running()
         guard current.bundle == desktop.bundle else { throw AccountSwitchError.changedLogin }
-        let bundle = try applicationURL()
+        let bundle = desktop.bundle
         let apps = NSWorkspace.shared.runningApplications.filter { $0.bundleURL?.standardizedFileURL == bundle.standardizedFileURL }
         for app in apps {
             guard app.terminate() else { throw AccountSwitchError.quitCancelled }
@@ -122,9 +122,19 @@ final class LocalCodexAccountRuntime: CodexAccountRuntime {
     }
 
     func openCodex() async throws {
-        let url = try applicationURL()
-        let session = CodexDesktopSession(bundle: url, executable: CodexDesktopSession.bundledExecutable(in: url))
-        try await Task.detached { try session.verifySignature() }.value
+        let url = try await Task.detached { [desktop] in
+            let session: CodexDesktopSession
+            if let desktop {
+                // Recheck the same app after a restart, even if its CLI layout changed.
+                session = CodexDesktopSession(bundle: desktop.bundle,
+                                              executable: CodexDesktopSession.bundledExecutable(in: desktop.bundle))
+            } else {
+                do { session = try TrustedCodexExecutable.resolveDesktop() }
+                catch { throw AccountSwitchError.unavailable }
+            }
+            try session.verifySignature()
+            return session.bundle
+        }.value
         _ = try await NSWorkspace.shared.openApplication(at: url, configuration: .init())
     }
 
@@ -133,11 +143,6 @@ final class LocalCodexAccountRuntime: CodexAccountRuntime {
         // identity check; never force token renewal or send a model request.
         let response = try await request("account/read", params: ["refreshToken": false])
         try CLIAccountVerification.requireCodex(response, account: account)
-    }
-
-    private func applicationURL() throws -> URL {
-        if let desktop { return desktop.bundle }
-        return try executable().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
     }
 
     private func executable() throws -> URL {
