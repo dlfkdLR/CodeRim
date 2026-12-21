@@ -155,6 +155,12 @@ class IsolatedSource(unittest.TestCase):
             launch.assert_not_called()
 
     def test_local_views_preserve_order_holds_and_process_checks(self):
+        self.assertIsNone(self._mock_view_capture(1_000_000))
+
+    def test_local_views_reject_zero_launch_duration(self):
+        self.assertEqual(self._mock_view_capture(0), "RuntimeError")
+
+    def _mock_view_capture(self, elapsed_ns):
         child = mock.Mock(pid=42)
         child.wait.return_value = 0
         child.poll.return_value = None
@@ -183,16 +189,21 @@ class IsolatedSource(unittest.TestCase):
                          fixtureProcess=dict(pid=42, cpuTicks100ns=1, workingSetBytes=10, peakWorkingSetBytes=20))
             (directory / "account-compositor.json").write_text(json.dumps(frame))
 
-        with mock.patch.object(source_pair.subprocess, "Popen", side_effect=launch) as app, \
+        # The fake process can offer the first window within one tick on a coarse clock.
+        ticks = (1_000_000_000, 1_000_000_000 + elapsed_ns)
+        with mock.patch.object(source_pair.time, "monotonic_ns", side_effect=ticks) as clock, \
+                mock.patch.object(source_pair.subprocess, "Popen", side_effect=launch) as app, \
                 mock.patch.object(source_pair.subprocess, "run", side_effect=capture) as probe:
             receipts, error = source_pair.run("release", self.work, self.probe, "seed", local=True)
-        self.assertIsNone(error)
+        self.assertEqual(clock.call_count, 2)
+        self.assertEqual(receipts[source_pair.VIEWS[0]]["launchToFirstWindowOfferMs"], elapsed_ns / 1_000_000)
         self.assertEqual(list(receipts), list(source_pair.VIEWS))
         self.assertEqual(calls, [v for v in source_pair.VIEWS for _ in range(2 if v in (SESSION_END, DENSE_SESSION) else 1)])
         self.assertEqual(len(receipts), 25)
         temps = {Path(proc.call_args.kwargs["env"]["TEMP"]) for proc in (app, probe)}
         self.assertEqual(len(temps), 2)
         self.assertTrue(all(path.is_dir() and path.is_relative_to(self.work) for path in temps))
+        return error
 
     def test_local_failure_redacts_errors_and_bounds_cleanup(self):
         child = mock.Mock(pid=42)
