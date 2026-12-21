@@ -1,0 +1,1331 @@
+{
+ "scope": "2026-12-21 · v2.1.41 기준. 273차 609fc9c2와 274차 60aec7b3의 실행·생략·실패를 분리했다. 3번은 공통 엔진의 책임과 실제 연결에 한정한다. 최종 검토·병합·배포는 보류한다.",
+ "reference": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+ "tested": "60aec7b3afe17700b457e6109725b686bd0347b7",
+ "previous": {
+  "gateSHA256": "b8670372cd2f40b4d0c5ac1bd12ab29490de1f2ebfdf5111a079c2b6e6f882b0",
+  "tested": "3b63e743384d1eb3dbb3a407387e58b5a29f3ede",
+  "record": "Documentation/RustMigration/verification/2026-12-20/parity-266.json"
+ },
+ "refs": {
+  "refs/heads/legacy/pre-rust-migration": "d99600a26d4bc3b5729a3021bc0a44b8deef951d",
+  "refs/heads/legacy/pre-rust-migration-v2.1.41": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+  "refs/heads/main": "6ae4bb7132a7d5af9088530f8f62c4edcefa0f2b",
+  "refs/heads/migration/full-rust": "60aec7b3afe17700b457e6109725b686bd0347b7",
+  "refs/tags/pre-rust-migration-v2.1.40-20261125": "30f907ad65e9ba725b4276c56c3011c814115e24",
+  "refs/tags/pre-rust-migration-v2.1.40-20261125^{}": "d99600a26d4bc3b5729a3021bc0a44b8deef951d",
+  "refs/tags/pre-rust-migration-v2.1.41-20261126": "0c7662c81f6c40cce5649f90d7557206bbd059a6",
+  "refs/tags/pre-rust-migration-v2.1.41-20261126^{}": "14c332b30fd35cd266b40a4f9384b4b065b63707"
+ },
+ "firstAttempts": {
+  "273": {
+   "parity": {
+    "head": "609fc9c2752dd1bbec9a09ea4664be6694b3593b",
+    "id": 50721566189,
+    "name": "Rust migration parity",
+    "run": 273,
+    "link": "https://github.com/dlfkdLR/CodeRim/actions/runs/50721566189",
+    "status": "failure",
+    "attempt": 1,
+    "counts": {
+     "failure": 11,
+     "success": 23
+    },
+    "wallSeconds": 2437,
+    "peak": 17,
+    "jobSeconds": 14821,
+    "skipped": [],
+    "failedJobs": [
+     {
+      "id": 156514810794,
+      "job": "macos-storage-menu (macos-26, arm64)",
+      "steps": [
+       "Compare native status menu actions and rendering"
+      ]
+     },
+     {
+      "id": 156514811150,
+      "job": "macos-storage-menu (macos-26-intel, x86_64)",
+      "steps": [
+       "Verify the native host and fetch the fixed comparison sources",
+       "Run actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a"
+      ]
+     },
+     {
+      "id": 156514811187,
+      "job": "windows-package (windows-11-arm, arm64, aarch64-pc-windows-msvc)",
+      "steps": [
+       "Compare stable and candidate native WPF views"
+      ]
+     },
+     {
+      "id": 156514811213,
+      "job": "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)",
+      "steps": [
+       "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+      ]
+     },
+     {
+      "id": 156514856686,
+      "job": "iphone-provider-search",
+      "steps": [
+       "Compare actual provider selection and search on the same iPhone Simulator",
+       "Compare full iPhone search and selection screenshots"
+      ]
+     },
+     {
+      "id": 156515622572,
+      "job": "macos-menu-release-control",
+      "steps": [
+       "Compare two first opens of the same signed release probe on a fresh Mac"
+      ]
+     },
+     {
+      "id": 156515622573,
+      "job": "macos-menu-replay",
+      "steps": [
+       "Replay the signed menu probes in opposite order on a fresh Mac"
+      ]
+     },
+     {
+      "id": 156518857159,
+      "job": "macos-15-intel-desktop",
+      "steps": [
+       "Compare the published and packaged Settings windows"
+      ]
+     },
+     {
+      "id": 156518857201,
+      "job": "macos-bundle-x86_64",
+      "steps": [
+       "Exercise update restart, AppKit veto, legacy app rename and cancellation"
+      ]
+     },
+     {
+      "id": 156518857212,
+      "job": "macos-settings-window-x86_64",
+      "steps": [
+       "Compare the published and packaged Settings windows on the runner desktop"
+      ]
+     },
+     {
+      "id": 156527167813,
+      "job": "iphone-provider-frames",
+      "steps": [
+       "Require exact provider frames across builds and their repeats"
+      ]
+     }
+    ]
+   },
+   "ci": {
+    "head": "609fc9c2752dd1bbec9a09ea4664be6694b3593b",
+    "id": 50721566194,
+    "name": "CI",
+    "run": 735,
+    "link": "https://github.com/dlfkdLR/CodeRim/actions/runs/50721566194",
+    "status": "success",
+    "attempt": 1,
+    "counts": {
+     "success": 6
+    },
+    "wallSeconds": 1179,
+    "peak": 3,
+    "jobSeconds": 1297,
+    "skipped": [],
+    "failedJobs": []
+   },
+   "windows": {
+    "head": "609fc9c2752dd1bbec9a09ea4664be6694b3593b",
+    "id": 50721566035,
+    "name": "Windows",
+    "run": 738,
+    "link": "https://github.com/dlfkdLR/CodeRim/actions/runs/50721566035",
+    "status": "success",
+    "attempt": 1,
+    "counts": {
+     "success": 7,
+     "skipped": 1
+    },
+    "wallSeconds": 1104,
+    "peak": 2,
+    "jobSeconds": 1693,
+    "skipped": [
+     "msi-handoff"
+    ],
+    "failedJobs": []
+   }
+  },
+  "274": {
+   "parity": {
+    "head": "60aec7b3afe17700b457e6109725b686bd0347b7",
+    "id": 50729559724,
+    "name": "Rust migration parity",
+    "run": 274,
+    "link": "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559724",
+    "status": "failure",
+    "attempt": 1,
+    "counts": {
+     "success": 23,
+     "failure": 6,
+     "skipped": 4
+    },
+    "wallSeconds": 1966,
+    "peak": 17,
+    "jobSeconds": 12119,
+    "skipped": [
+     "iphone-provider-search",
+     "iphone-provider-frames",
+     "macos-15-intel-desktop",
+     "macos-settings-window${{ matrix.suffix }}"
+    ],
+    "failedJobs": [
+     {
+      "id": 156540062124,
+      "job": "windows-desktop (windows-11-arm, aarch64-pc-windows-msvc, arm64)",
+      "steps": [
+       "Compare native tray keyboard commands, icon lifecycle and popup rendering"
+      ]
+     },
+     {
+      "id": 156540062215,
+      "job": "macos-storage-menu (macos-26, arm64)",
+      "steps": [
+       "Compare native status menu actions and rendering"
+      ]
+     },
+     {
+      "id": 156540062376,
+      "job": "windows-package (windows-11-arm, arm64, aarch64-pc-windows-msvc)",
+      "steps": [
+       "Compare stable and candidate native WPF views"
+      ]
+     },
+     {
+      "id": 156542690397,
+      "job": "macos-menu-release-control",
+      "steps": [
+       "Compare two first opens of the same signed release probe on a fresh Mac"
+      ]
+     },
+     {
+      "id": 156542690410,
+      "job": "macos-menu-replay",
+      "steps": [
+       "Replay the signed menu probes in opposite order on a fresh Mac"
+      ]
+     },
+     {
+      "id": 156543618752,
+      "job": "macos-bundle-x86_64",
+      "steps": [
+       "Exercise update restart, AppKit veto, legacy app rename and cancellation"
+      ]
+     }
+    ]
+   },
+   "ci": {
+    "head": "60aec7b3afe17700b457e6109725b686bd0347b7",
+    "id": 50729559771,
+    "name": "CI",
+    "run": 736,
+    "link": "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559771",
+    "status": "success",
+    "attempt": 1,
+    "counts": {
+     "success": 6
+    },
+    "wallSeconds": 1315,
+    "peak": 3,
+    "jobSeconds": 1243,
+    "skipped": [],
+    "failedJobs": []
+   },
+   "windows": {
+    "head": "60aec7b3afe17700b457e6109725b686bd0347b7",
+    "id": 50729559800,
+    "name": "Windows",
+    "run": 739,
+    "link": "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559800",
+    "status": "success",
+    "attempt": 1,
+    "counts": {
+     "success": 3,
+     "skipped": 5
+    },
+    "wallSeconds": 19,
+    "peak": 2,
+    "jobSeconds": 18,
+    "skipped": [
+     "msi-handoff",
+     "windows-build",
+     "windows-arm64-core",
+     "native-x64",
+     "windows-arm64-tests"
+    ],
+    "failedJobs": []
+   }
+  }
+ },
+ "selectedReruns": [
+  {
+   "skippedAgain": [],
+   "run": 50721566189,
+   "head": "609fc9c2752dd1bbec9a09ea4664be6694b3593b",
+   "attempt": 2,
+   "runConclusion": "failure",
+   "coverage": {
+    "success": 24,
+    "failure": 10
+   },
+   "carried": 33,
+   "executed": {
+    "macos-storage-menu (macos-26-intel, x86_64)": {
+     "oldJob": 156514811150,
+     "job": 156529999036,
+     "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/50721566189/job/156529999036",
+     "prior": "failure",
+     "result": "success",
+     "started": "2026-12-21T04:12:16Z",
+     "completed": "2026-12-21T04:16:05Z",
+     "runnerChanged": true
+    }
+   }
+  },
+  {
+   "skippedAgain": [],
+   "run": 50721566189,
+   "head": "609fc9c2752dd1bbec9a09ea4664be6694b3593b",
+   "attempt": 3,
+   "runConclusion": "failure",
+   "coverage": {
+    "success": 24,
+    "failure": 10
+   },
+   "carried": 32,
+   "executed": {
+    "iphone-provider-frames": {
+     "oldJob": 156530002488,
+     "job": 156541843706,
+     "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/50721566189/job/156541843706",
+     "prior": "failure",
+     "result": "failure",
+     "started": "2026-12-21T04:43:54Z",
+     "completed": "2026-12-21T04:43:57Z",
+     "runnerChanged": true
+    },
+    "iphone-provider-search": {
+     "oldJob": 156530002708,
+     "job": 156533066213,
+     "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/50721566189/job/156533066213",
+     "prior": "failure",
+     "result": "failure",
+     "started": "2026-12-21T04:20:15Z",
+     "completed": "2026-12-21T04:43:52Z",
+     "runnerChanged": true
+    }
+   }
+  },
+  {
+   "skippedAgain": [
+    "iphone-provider-frames",
+    "iphone-provider-search",
+    "macos-15-intel-desktop",
+    "macos-settings-window${{ matrix.suffix }}"
+   ],
+   "run": 50729559724,
+   "head": "60aec7b3afe17700b457e6109725b686bd0347b7",
+   "attempt": 2,
+   "runConclusion": "failure",
+   "coverage": {
+    "success": 23,
+    "failure": 6,
+    "skipped": 4
+   },
+   "carried": 28,
+   "executed": {
+    "macos-app-resources": {
+     "oldJob": 156543618760,
+     "job": 156553328776,
+     "url": "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559724/job/156553328776",
+     "prior": "success",
+     "result": "success",
+     "started": "2026-12-21T05:15:02Z",
+     "completed": "2026-12-21T05:29:27Z",
+     "runnerChanged": true
+    }
+   }
+  }
+ ],
+ "gateReview": {
+  "base": "4b98a8227e88c911d599c76bf520a6ba31409613",
+  "reviewedThrough": "60aec7b3afe17700b457e6109725b686bd0347b7",
+  "formal": {
+   "INCONCLUSIVE": 33,
+   "REJECT": 16
+  },
+  "note": "49개 변경의 개별 검토 기록이다. 16건의 고정 검증 입력 변경 거부와 33건의 판정 보류는 그대로 유효하다. 개별 독립 검토, 직접 시험과 CI로 정식 판정을 바꾸지 않았다. 이번 원장 갱신은 범위 밖이다."
+ },
+ "macTestPackage": {
+  "head": "60aec7b3afe17700b457e6109725b686bd0347b7",
+  "artifact": {
+   "artifact": 17408337471,
+   "name": "macos-migration-qa-60aec7b3afe17700b457e6109725b686bd0347b7",
+   "sha": "sha256:551a2cb585d94dced81d7c0bfbdc44e150e18087a8b8fa4be0e26da106989e11",
+   "bytes": 80341146,
+   "entries": 5,
+   "json": [
+    "verified.json"
+   ]
+  },
+  "entries": {
+   "CodeRim-2.1.41.dmg": {
+    "bytes": 30939086,
+    "sha256": "8c47a7d64660f96336db901488d56f37c518659c8224d3179c9c87eaa21fcdc0"
+   },
+   "CodeRim-2.1.41.zip": {
+    "bytes": 27467450,
+    "sha256": "c85c3ea128ceb3d9aab6c19892ecc396bd9592c97efb8718318be336a62dfbfb"
+   },
+   "SHA256SUMS.txt": {
+    "bytes": 170,
+    "sha256": "477f70480e09e5799590f689d8d4c4f3b2345ec66f76dc75fcbb2ff62a11033f"
+   },
+   "libcoderim_accounting_bridge.a": {
+    "bytes": 73246472,
+    "sha256": "737f153f016eaf236e25ccbab46dfcd9bf87c92bd6d70818f0072ef3f0b4dce6"
+   },
+   "verified.json": {
+    "bytes": 1309,
+    "sha256": "8f7e91ac8dc800c4099eb0486f12e294902220a09da4007e81bd5369ffd96580"
+   }
+  },
+  "manualOnly": true,
+  "unpacked": false
+ },
+ "macPerformance": [
+  {
+   "commit": "609fc9c2752dd1bbec9a09ea4664be6694b3593b",
+   "attempt": 1,
+   "arch": "arm64",
+   "startsWith": "reference",
+   "executableSHA256": {
+    "reference": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+    "candidate": "95694707561282e0870b57238f32d75a080c53f3c0d83c5452b2182b762c604c"
+   },
+   "launchSHA256": "3c691e0edb7263f164b6da67e9276e00ab29eb36b81d402f4b1ae9dc8110eae2",
+   "idleSHA256": "867591eea3e18beb7c32ef2d887e9a843e910d3bef07f816aeeab6b927c94f07",
+   "medianPairDeltaMs": {
+    "fresh_profile": -58.3792,
+    "reopened_profile": -48.6387
+   },
+   "pairsMs": {
+    "fresh_profile": [
+     -988.4225,
+     -80.9563,
+     -13.0865,
+     -19.3893,
+     -50.367,
+     -66.3914
+    ],
+    "reopened_profile": [
+     -77.4712,
+     28.1097,
+     -71.9278,
+     26.0055,
+     -25.3495,
+     -82.8884
+    ]
+   },
+   "medianIdle": {
+    "reference": {
+     "energy_nj": 0,
+     "interrupt_wakeups": 416,
+     "cpu_percent": 1.612345345754717,
+     "resident_bytes": 88473600,
+     "footprint_bytes": 20662336,
+     "peak_footprint_bytes": 20777024
+    },
+    "candidate": {
+     "energy_nj": 0,
+     "interrupt_wakeups": 353,
+     "cpu_percent": 0.36867260745117997,
+     "resident_bytes": 86949888,
+     "footprint_bytes": 18958272,
+     "peak_footprint_bytes": 19138496
+    }
+   },
+   "energy": "UNVERIFIED"
+  },
+  {
+   "commit": "609fc9c2752dd1bbec9a09ea4664be6694b3593b",
+   "attempt": 1,
+   "arch": "x86_64",
+   "startsWith": "reference",
+   "executableSHA256": {
+    "reference": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+    "candidate": "95694707561282e0870b57238f32d75a080c53f3c0d83c5452b2182b762c604c"
+   },
+   "launchSHA256": "5594606aca2ed290cf1d1c48f5fe2ef2da53383aed05b43906f49851f0b5057a",
+   "idleSHA256": "ade4134b0778d585e1ecc9faf3487f740064ef0952e1d181a5ea0c257be10094",
+   "medianPairDeltaMs": {
+    "fresh_profile": -90.4206,
+    "reopened_profile": -37.6966
+   },
+   "pairsMs": {
+    "fresh_profile": [
+     -614.2732,
+     21.2921,
+     -175.6618,
+     -77.1047,
+     -103.7365,
+     -65.7564
+    ],
+    "reopened_profile": [
+     -190.0973,
+     21.7596,
+     88.6845,
+     -97.1529,
+     -131.8859,
+     37.0454
+    ]
+   },
+   "medianIdle": {
+    "reference": {
+     "energy_nj": 0,
+     "interrupt_wakeups": 404,
+     "cpu_percent": 1.4627805317737719,
+     "resident_bytes": 50352128,
+     "footprint_bytes": 13852672,
+     "peak_footprint_bytes": 13905920
+    },
+    "candidate": {
+     "energy_nj": 0,
+     "interrupt_wakeups": 357,
+     "cpu_percent": 0.2168819188189348,
+     "resident_bytes": 48832512,
+     "footprint_bytes": 12726272,
+     "peak_footprint_bytes": 12926976
+    }
+   },
+   "energy": "UNVERIFIED"
+  },
+  {
+   "commit": "60aec7b3afe17700b457e6109725b686bd0347b7",
+   "attempt": 1,
+   "arch": "arm64",
+   "startsWith": "candidate",
+   "executableSHA256": {
+    "reference": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+    "candidate": "32920d5bfe3b967488f5b7a6ce1f5cc9d45aa3d790c803a0ce79ce22891c1eac"
+   },
+   "launchSHA256": "ff0379a2ad9bbe0a834f531a80b19ec66ab6785703a312675c735b56c21b66e0",
+   "idleSHA256": "136800bf4b86e4da50160e862171d1f6b5504385be7aea2578dd77dfbcf10a3c",
+   "medianPairDeltaMs": {
+    "fresh_profile": 93.8271,
+    "reopened_profile": 13.6425
+   },
+   "pairsMs": {
+    "fresh_profile": [
+     693.3161,
+     -154.7425,
+     139.5158,
+     54.8445,
+     70.1323,
+     117.5219
+    ],
+    "reopened_profile": [
+     -137.8569,
+     -8.7515,
+     36.0365,
+     -15.643,
+     92.5626,
+     152.9665
+    ]
+   },
+   "medianIdle": {
+    "reference": {
+     "energy_nj": 0,
+     "interrupt_wakeups": 424,
+     "cpu_percent": 1.2892476633465306,
+     "resident_bytes": 89194496,
+     "footprint_bytes": 20482112,
+     "peak_footprint_bytes": 20727936
+    },
+    "candidate": {
+     "energy_nj": 0,
+     "interrupt_wakeups": 352,
+     "cpu_percent": 0.3171424621494633,
+     "resident_bytes": 87916544,
+     "footprint_bytes": 19073024,
+     "peak_footprint_bytes": 19269632
+    }
+   },
+   "energy": "UNVERIFIED"
+  },
+  {
+   "commit": "60aec7b3afe17700b457e6109725b686bd0347b7",
+   "attempt": 1,
+   "arch": "x86_64",
+   "startsWith": "candidate",
+   "executableSHA256": {
+    "reference": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+    "candidate": "32920d5bfe3b967488f5b7a6ce1f5cc9d45aa3d790c803a0ce79ce22891c1eac"
+   },
+   "launchSHA256": "2dc2437b4a095d74e4fe056e4882a0b74b8d99a60c72b042a749b20d7fe74186",
+   "idleSHA256": "4c665db6c7b7e81f8d33f90fb2d53e6731527060a6b29b700bc6e6c568391c66",
+   "medianPairDeltaMs": {
+    "fresh_profile": -64.9066,
+    "reopened_profile": -89.9937
+   },
+   "pairsMs": {
+    "fresh_profile": [
+     2438.1868,
+     -31.118,
+     -55.7988,
+     -74.0144,
+     -160.5439,
+     -327.8985
+    ],
+    "reopened_profile": [
+     457.9877,
+     -73.8877,
+     -106.0997,
+     -49.8822,
+     -242.1911,
+     -332.8331
+    ]
+   },
+   "medianIdle": {
+    "reference": {
+     "energy_nj": 0,
+     "interrupt_wakeups": 421,
+     "cpu_percent": 1.2625945791493198,
+     "resident_bytes": 50393088,
+     "footprint_bytes": 13758464,
+     "peak_footprint_bytes": 13803520
+    },
+    "candidate": {
+     "energy_nj": 0,
+     "interrupt_wakeups": 353,
+     "cpu_percent": 0.2081166785337589,
+     "resident_bytes": 48742400,
+     "footprint_bytes": 12685312,
+     "peak_footprint_bytes": 12849152
+    }
+   },
+   "energy": "UNVERIFIED"
+  },
+  {
+   "commit": "60aec7b3afe17700b457e6109725b686bd0347b7",
+   "attempt": 2,
+   "arch": "arm64",
+   "startsWith": "reference",
+   "executableSHA256": {
+    "reference": "5f4a4b3c2245b578b18110d0a552e8bdbf36d5c5db95b95fe036d30467624d64",
+    "candidate": "32920d5bfe3b967488f5b7a6ce1f5cc9d45aa3d790c803a0ce79ce22891c1eac"
+   },
+   "launchSHA256": "05a48ff864e12df4397ff35b210c33a1f0df5938efbd9156b7d6b231fa7ea026",
+   "idleSHA256": "9d4c588e9f7ccfe2755fbb640228d2e2659e01349d48a536064e923b8501ea47",
+   "medianPairDeltaMs": {
+    "fresh_profile": 9.4967,
+    "reopened_profile": 25.5005
+   },
+   "pairsMs": {
+    "fresh_profile": [
+     -799.918,
+     90.986,
+     146.2217,
+     -30.8445,
+     -29.5187,
+     48.512
+    ],
+    "reopened_profile": [
+     -112.3915,
+     83.4734,
+     -88.9432,
+     78.2407,
+     21.0675,
+     29.9335
+    ]
+   },
+   "medianIdle": {
+    "reference": {
+     "energy_nj": 0,
+     "interrupt_wakeups": 421,
+     "cpu_percent": 1.3266615038732583,
+     "resident_bytes": 89112576,
+     "footprint_bytes": 20580480,
+     "peak_footprint_bytes": 20662400
+    },
+    "candidate": {
+     "energy_nj": 0,
+     "interrupt_wakeups": 350,
+     "cpu_percent": 0.272266396067022,
+     "resident_bytes": 87769088,
+     "footprint_bytes": 18974720,
+     "peak_footprint_bytes": 19122176
+    }
+   },
+   "energy": "UNVERIFIED"
+  }
+ ],
+ "apfs": {
+  "scope": "Apple Silicon에서 수집기 경로를 추출해 실행했다. 합성 입력 16개, 시험마다 별도 APFS 이미지, 먼저 1,500행·165,000토큰·epoch 4를 저장했다. 오류 직후 1MiB 쓰기를 별도로 시험했다. 공간 회복 후 모두 새 후보 프로세스로 재시도했다. 시스템 전체나 설치판 시험이 아니다.",
+  "cases": [
+   {
+    "variant": "candidate",
+    "heldReader": false,
+    "targetFree": 7340032,
+    "availableBefore": 7340032,
+    "oneMiBWriteErrno": 28,
+    "retained": true,
+    "reopened": [
+     1500,
+     165000,
+     "4"
+    ],
+    "recovered": [
+     24000,
+     2640000,
+     "5"
+    ]
+   },
+   {
+    "variant": "release",
+    "heldReader": false,
+    "targetFree": 7340032,
+    "availableBefore": 7340032,
+    "oneMiBWriteErrno": 28,
+    "retained": false,
+    "reopened": [
+     2524,
+     277640,
+     "5"
+    ],
+    "recovered": [
+     24000,
+     2640000,
+     "6"
+    ]
+   },
+   {
+    "variant": "release",
+    "heldReader": true,
+    "targetFree": 7340032,
+    "availableBefore": 4927488,
+    "oneMiBWriteErrno": 28,
+    "retained": false,
+    "reopened": [
+     1024,
+     112640,
+     "5"
+    ],
+    "recovered": [
+     24000,
+     2640000,
+     "6"
+    ]
+   },
+   {
+    "variant": "candidate",
+    "heldReader": true,
+    "targetFree": 7340032,
+    "availableBefore": 7340032,
+    "oneMiBWriteErrno": 28,
+    "retained": true,
+    "reopened": [
+     1500,
+     165000,
+     "4"
+    ],
+    "recovered": [
+     24000,
+     2640000,
+     "5"
+    ]
+   },
+   {
+    "variant": "candidate",
+    "heldReader": false,
+    "targetFree": 11534336,
+    "availableBefore": 11534336,
+    "oneMiBWriteErrno": 28,
+    "retained": true,
+    "reopened": [
+     1500,
+     165000,
+     "4"
+    ],
+    "recovered": [
+     24000,
+     2640000,
+     "5"
+    ]
+   },
+   {
+    "variant": "release",
+    "heldReader": false,
+    "targetFree": 11534336,
+    "availableBefore": 11534336,
+    "oneMiBWriteErrno": 28,
+    "retained": false,
+    "reopened": [
+     9512,
+     1046320,
+     "5"
+    ],
+    "recovered": [
+     24000,
+     2640000,
+     "6"
+    ]
+   },
+   {
+    "variant": "release",
+    "heldReader": true,
+    "targetFree": 11534336,
+    "availableBefore": 11534336,
+    "oneMiBWriteErrno": 28,
+    "retained": false,
+    "reopened": [
+     4500,
+     495000,
+     "5"
+    ],
+    "recovered": [
+     24000,
+     2640000,
+     "6"
+    ]
+   },
+   {
+    "variant": "candidate",
+    "heldReader": true,
+    "targetFree": 11534336,
+    "availableBefore": 11534336,
+    "oneMiBWriteErrno": 28,
+    "retained": true,
+    "reopened": [
+     1500,
+     165000,
+     "4"
+    ],
+    "recovered": [
+     24000,
+     2640000,
+     "5"
+    ]
+   }
+  ],
+  "finalUsageSHA256": "78e963bb2145100ae63f50b0aab820e101f7cc9d052b31c24c731346d19355d0",
+  "limits": "공개판의 7MiB 목표·읽기 유지 한 건은 실제 4,927,488바이트에서 시작했다. 나머지 7건은 목표와 같았다. 모든 재개방·복구의 무결성과 외래 키 검사 및 지문 키 보존을 확인했다. 복구 후 사용량 행은 같지만 epoch·파싱 및 세션 상태까지 일치하지는 않는다."
+ },
+ "ownership": {
+  "criterion": "공통 계산을 Rust가 직접 실행하며 네이티브 유지 사유, 복사 비용과 구 구현 제거 근거를 검토 완료",
+  "technicalReview": "94b2ccc9b1adff7582adda5fd13db11bc3b3c757",
+  "shippingTests": "609fc9c2752dd1bbec9a09ea4664be6694b3593b",
+  "sourceIndexSHA256": "92a2327443f694efec13826fc43b657572fd22f82c3f407b4bb4fc96aad03b3f",
+  "documentationSHA256": {
+   "Documentation/RustMigration/ARCHITECTURE.md": "d06fecdb5bc28fdb252e16e2fb3e8c88b4d08d7cd51152efff0ba5dfc62b708b",
+   "Documentation/RustMigration/PORT_REVIEW.md": "68f8b70a1f57b184cdfb06aef6d9e77ad7a1b51b1825b8fae387f824edd72a01"
+  },
+  "boundary": [
+   "235차 색인과 대조한 183개 경로 유지, 21개 변경과 codex_quota.rs 추가를 검토했다. 273차부터 274차까지 Rust·Windows 제품 코드는 동일하다. 274차의 새로운 데스크톱 앱 경로와 서명 확인은 macOS가 맡는다.",
+   "Rust가 Windows의 최대 256행 숫자 묶음 집계, Mac의 SQLite 연결을 빌린 사용량 조회, 공통 한도 및 지원되는 Copilot·Ollama 입력을 처리한다. 지원 범위를 벗어나면 전체 본문을 호환 경로로 돌린다. 원문과 부분 변환 결과를 섞지 않는다.",
+   "네이티브 계층은 화면·접근성·운영체제의 달력 및 저장소·네트워크 수명과 복사 비용이 큰 서비스별 형식을 유지한다. 이전 집계기는 테스트에서 기준값을 계산한다. PORT_REVIEW와 ARCHITECTURE에 경로별 이유를 남겼다.",
+   "Mac 두 아키텍처에서 아카이브와 앱의 공통 브리지 심벌 277개, 직접 분기 또는 점프가 보이는 171개를 대조했다. 정적 연결은 각 경로의 실행 횟수가 아니다. 274차 양쪽의 스트림 296회와 중간·최종 상태 1,861개가 일치했다.",
+   "iOS 일반 기기 대상의 기본 빌드에서 앱 등록과 앱·확장 도형 심벌을 확인했다. 별도 아카이브 지정 빌드는 링크까지만 확인했다. Relay는 Wasm 빌드·검사와 로컬 재생으로 한정한다.",
+   "Windows의 ZIP별 실제 DLL로 아래 6개 테스트를 실행했다. 계정 저장 충돌과 게시 시점의 데이터 보존 및 권한 확인은 8·16번에 남긴다. 전체 기능·설치·전력·정식 리뷰는 별도다."
+  ]
+ },
+ "windowsBridge": [
+  {
+   "job": 156514812297,
+   "step": 8,
+   "commit": "609fc9c2752dd1bbec9a09ea4664be6694b3593b",
+   "runId": "50721566189",
+   "source": "parity",
+   "architecture": "x64",
+   "zipSha256": "e95efd628edea3be2f5f437941ae83de17fa8f73f971299630ecf0f7e1861985",
+   "zipBridgeSha256": "5ae3bdfc955dccde7d4d5c4c492566a85a7ca4141844cce8e4bcaf122dab20ee",
+   "passed": 6
+  },
+  {
+   "job": 156518357113,
+   "step": 12,
+   "commit": "609fc9c2752dd1bbec9a09ea4664be6694b3593b",
+   "runId": "50721566035",
+   "source": "native",
+   "architecture": "x64",
+   "zipSha256": "a0e2839883840854912c5d41995358515e0924b5f9df24d303f65592a05cc2d1",
+   "zipBridgeSha256": "5d5e150a1f90448de9e1699c0a2946fb956b37bba8b29238b2ad37274c304857",
+   "passed": 6
+  },
+  {
+   "job": 156514811187,
+   "step": 8,
+   "commit": "609fc9c2752dd1bbec9a09ea4664be6694b3593b",
+   "runId": "50721566189",
+   "source": "parity",
+   "architecture": "arm64",
+   "zipSha256": "5e9f2b016d5325cf34c78876a54b1448ee41b70d655e83e0d552c2d5665d8d1d",
+   "zipBridgeSha256": "2e1c141540a85753b68a33015b0a3b056d62fc43602fe7c1e37c6e53f1f6d52a",
+   "passed": 6
+  },
+  {
+   "job": 156518357157,
+   "step": 11,
+   "commit": "609fc9c2752dd1bbec9a09ea4664be6694b3593b",
+   "runId": "50721566035",
+   "source": "native",
+   "architecture": "arm64",
+   "zipSha256": "5670324eb6184059c671bc25a9e23bbf3bc5aa946855caf438ba73126bbcf2c8",
+   "zipBridgeSha256": "1a748bc786faf239026ebfbfeec2a8482c7bbf164493e1b729b0f24c8645ffa3",
+   "passed": 6
+  },
+  {
+   "job": 156540062111,
+   "step": 8,
+   "commit": "60aec7b3afe17700b457e6109725b686bd0347b7",
+   "runId": "50729559724",
+   "source": "parity",
+   "architecture": "x64",
+   "zipSha256": "14171cbf504f96ed656bc2213eba0011302b45070b95b0d7293328f3bff57291",
+   "zipBridgeSha256": "468a2bc3fbbc0267f1160204fe54bc39b4f1b30005637785b97c0beba220eb6b",
+   "passed": 6
+  },
+  {
+   "job": 156540062376,
+   "step": 8,
+   "commit": "60aec7b3afe17700b457e6109725b686bd0347b7",
+   "runId": "50729559724",
+   "source": "parity",
+   "architecture": "arm64",
+   "zipSha256": "f3b048aaf64640d13c14521b6c1dd2449a7b5f8d8f2676ad81472bf2a89dcba1",
+   "zipBridgeSha256": "f182a54bb69eb5bf47e24f61ec607b02d9dcc1a949543cba6f557eba46b000cf",
+   "passed": 6
+  }
+ ],
+ "quotaTests": [
+  "BothReadersHonorTheExactInputByteLimit",
+  "BothReadersRequireSpaceForTheCompleteProjection",
+  "CopilotReturnsBorrowedIdsAndDatesRelativeToTheInputSlice",
+  "InvalidOrUnsupportedDocumentsDeferTheWholeBodyAndDoNotDisableLaterCalls",
+  "OllamaSeparatesFractionRowsFromZeroAndWideModelCounts",
+  "ParallelCallsKeepRowsAndDatesWithTheirOwnInput"
+ ],
+ "windowsPackageSizeVsRelease": {
+  "x64": {
+   "msi": {
+    "bytes": 143032320,
+    "priorBytes": 144211968,
+    "delta": -1179648
+   },
+   "installed": {
+    "bytes": 207390383,
+    "priorBytes": 210192960,
+    "delta": -2802577
+   },
+   "cliOnly": {
+    "bytes": 762880,
+    "priorBytes": 85476168,
+    "delta": -84713288
+   }
+  },
+  "arm64": {
+   "msi": {
+    "bytes": 134086656,
+    "priorBytes": 135503872,
+    "delta": -1417216
+   },
+   "installed": {
+    "bytes": 210787788,
+    "priorBytes": 213780552,
+    "delta": -2992764
+   },
+   "cliOnly": {
+    "bytes": 679936,
+    "priorBytes": 94323542,
+    "delta": -93643606
+   }
+  }
+ },
+ "macStorage": {
+  "arm64": "success",
+  "x86_64": "success",
+  "sourceStream": {
+   "passes": 296,
+   "intermediateAndFinalCommits": 1861,
+   "semanticSha256": "c8398a00abab5845f84b7676611ae6792f9f258bf1cf99445d3ebaaa043e2466"
+  },
+  "importTransactions": {
+   "scenarios": 44,
+   "outcomeSha256": "f2f194f992310c77973964662f599c8045ed84c703bcde49ffbb6b837941ad60",
+   "finalTablesSha256": "9bf26301bda30ede66b5c0a9f250e14f6277283eccd6aac5bf7f5ae1ab93eed3"
+  }
+ },
+ "windowsCapture": {
+  "run": 274,
+  "WGC": {
+   "x64": 26,
+   "arm64": 26
+  },
+  "sourceDesktopPairs": {
+   "x64": 26,
+   "arm64": 0
+  },
+  "installedDesktopPairs": {
+   "x64": 0,
+   "arm64": 0
+  },
+  "detail": "소스에는 통제된 배경을 썼다. 설치 후 10장과 MSIX 10장씩, 각 기종 40회 시도에서 소유권을 확인하지 못했다. x64도 일부 창의 9점 표본이 모두 맞았지만 첫 모서리는 창 영역 밖이었다. ARM64는 WWAHost 전경이 관측됐다. ARM64의 MSIX 복원 전후 WPF 4쌍은 일치했고 PrintWindow 4쌍은 달랐다. 소유권 실패를 WPF나 합성 캡처로 대체하지 않는다."
+ },
+ "settings": {
+  "run": 273,
+  "counts": {
+   "availableSingleSideFinalCaptures": 140,
+   "changedPixels": 4,
+   "counts": {
+    "FAIL_PIXEL": 4,
+    "MATCH": 64,
+    "UNOBSERVED": 4
+   },
+   "hostedSettingsPass": false,
+   "observedPairs": 68,
+   "sumPixels": 40062880,
+   "verifiedAXPairs": 68
+  },
+  "detail": "Apple Silicon 26은 24/24, Intel 26은 20/24로 공개판 정보 화면 4개가 없었다. Intel 15는 20/24로 4쌍이 각 1픽셀 달랐다. Intel에서 NSWorkspace 아이콘 조회 중인 기록이 있으나 원인을 단정하지 않는다. 274차에는 이 작업들이 생략됐다."
+ },
+ "menu": {
+  "run": 274,
+  "detail": "공개판 두 프로세스에서도 같은 버튼과 창 위치에서 첫 표시와 유지 화면의 4픽셀이 달랐다. 공개판·후보의 순서를 바꾸면 첫 실행 쪽으로 차이가 이동했다. RGB 최대 차이 2, 알파 동일. 별도 실행 간 같은 순번의 RGBA가 같아도 X 좌표 746과 787은 다르다. Intel의 메뉴 PNG 6장이 모두 같아도 위치는 다르다. 화면 이동이나 픽셀 보정은 하지 않았다."
+ },
+ "phone": {
+  "run": 273,
+  "attempts": [
+   1,
+   3
+  ],
+  "perAttempt": {
+   "searchCompleted": 4,
+   "searchExpected": 5,
+   "selectionCompleted": 5,
+   "selectionExpected": 5,
+   "allPairs": {
+    "equal": 25,
+    "different": 3,
+    "missing": 12
+   },
+   "publicVsCandidate": {
+    "equal": 5,
+    "different": 0,
+    "missing": 3
+   }
+  },
+  "detail": "시뮬레이터의 첫 후보 검색이 두 차례 실패했다. 1차 스크린샷 요청이 30초를 넘겼다. 3차에서는 두 번의 빈 조회 뒤 실패 시점에야 대상이 나타났다. 동영상의 늦은 첫 표시와 AX 진단은 누락 프레임을 대체하지 않는다. 대조 빌드의 차이는 1차 빈 화면 394픽셀에서 3차 검색 결과 1,961픽셀로 달라졌다. 실제 기기·잠금 화면·Dynamic Island·전력은 미확인이다."
+ },
+ "launchLimits": "Mac 노치 관측 시간이 짧을수록 빠르다. 한 쌍의 후보에서 공개판을 뺀 값으로, 시작 순서를 번갈아 실행했다. 274차 ARM 첫 쌍은 +693.32ms에서 −799.92ms로 뒤집혔다. 첫 시도의 신규 프로필 중앙값 지연은 두 번째에도 양수지만 두 번째 중앙 구간 −28.88~+50.07ms는 0을 포함한다. 읽기 0인 표본에서도 지연이 남았다. 다른 실행기, 같은 실행 파일이며 인과관계를 확정할 수 없다. 유휴 에너지 증가 0은 미측정이다.",
+ "testGroups": {
+  "run": 274,
+  "overlap": "서로 범위가 겹치며 합산하지 않는다. 생략은 통과에 포함하지 않는다.",
+  "mac": [
+   {
+    "job": 156540062137,
+    "total": 1530,
+    "skipped": 20
+   },
+   {
+    "job": 156540108311,
+    "total": 1530,
+    "skipped": 21
+   }
+  ],
+  "additionalMacGroups": [
+   1357,
+   476
+  ],
+  "mobileContracts": [
+   72,
+   7
+  ],
+  "ciIOS": [
+   73
+  ],
+  "relay": [
+   138
+  ],
+  "cargo": [
+   122,
+   5,
+   6
+  ],
+  "windowsEach": [
+   41,
+   65,
+   3,
+   4814
+  ]
+ },
+ "macOpen": {
+  "commit": "60aec7b3afe17700b457e6109725b686bd0347b7",
+  "reason": "중첩된 CodexCLI.app에서 바깥 GUI 앱을 찾지 못했다. 두 배치의 소유 앱을 확인하고 경로·서명 검증은 메인 스레드 밖으로 옮겼다.",
+  "evidence": "Apple Silicon에서 출시판과 273차의 잘못된 선택을 확인하고 설치된 서명본으로 후보의 선택을 검증했다. 추출 XCTest 17개와 274차 두 Mac 시험 묶음의 회귀 사례를 확인했다. 실제 사용자 세션 전환과 NSWorkspace의 최종 열기는 실행하지 않았다."
+ },
+ "checks": [
+  "Mac 보조 실행 파일 5개와 Sparkle 프레임워크의 arm64·x86_64 지문은 두 ZIP에서 일치했다. Claude 보조 도구는 Apple Silicon에서 아키텍처별 입력 384건과 경로·인자 7건을 대조했다. 병렬 로그의 줄 순서는 기종별로 확정할 수 없다. 임시 서명본이다.",
+  "키체인 경고 12건은 테스트 전용 생성·경로·잠금·재개방에 쓰는 6개 위치에서 발생했다. 격리를 위해 일반 키체인으로 폴백하지 않는다. 274차 최초 38개 실행 로그와 별도의 2차 성능 작업 로그를 구분했다.",
+  "의존성 검토는 확인한 잠금 파일과 해석된 버전 및 커밋에 한정한다. 이전 Swift Crypto 버전 번호만으로는 누락된 사례가 있어 커밋도 대조했다. NuGet 잠금 파일과 최종 서명 산출물은 이 범위 밖이다.",
+  "Windows의 합성 계정 저장과 충돌 검증은 운영 사용자의 저장소나 실제 서비스 호출을 포함하지 않는다. 시험용 DB와 설치 기록을 서명된 최종 업데이트 및 정식 롤백 증거로 쓰지 않는다.",
+  "설정 원본·실제 메뉴 창 위치·iPhone 첫 화면·Windows 데스크톱을 보완하려면 동일한 최종 빌드와 독립 세션이 필요하다. 전체 필수 검사를 끝내기 전에는 검증 대상 커밋에 정식 승인이나 배포가 없다."
+ ],
+ "dependencies": {
+  "inventory": {
+   "sha": "d7b1e0dd0da9b622effd13583d74fc992eecbad49914b9dab8cc48419bb4bf81",
+   "packages": "74b6c7a357ab3d7a4f3513fc00c463f4dce32464bc4401fb3dcc5f2be90e7c72",
+   "swift": 9,
+   "swiftRevisionQueries": 9,
+   "swiftVersionQueries": 7,
+   "nuget": {
+    "uniqueInSolution": 27,
+    "product": 11,
+    "tests": 16,
+    "buildReferencePacks": 2,
+    "installerTool": 1,
+    "lockfiles": false
+   },
+   "npm": {
+    "relayApp": 0,
+    "relayTestTools": 1
+   },
+   "cratesIo": 23
+  },
+  "versionEvidence": "이전 버전은 대조 표본이다. 5.0.3에 해당하는 현재 Swift Crypto 리비전을 별도 확인했다.",
+  "sources": [
+   "https://github.com/apple/swift-crypto/security/advisories/GHSA-jwv7-rv4f-rff2",
+   "https://rustsec.org/",
+   "https://osv.dev/",
+   "https://github.com/advisories"
+  ]
+ },
+ "localReceipts": "각 SHA-256은 로컬 대조 결과의 식별자다. 비공개 프로필이나 원본 로그를 저장소에 넣지 않았다. GitHub 작업·아티팩트 식별자 및 기록된 원시 지문과 함께 범위를 확인한다.",
+ "windowsCLI": {
+  "limits": "첫 합성 스냅샷과 후속 14건 중앙값을 비교했다. 동일한 전체 호스트의 별도 경로 대조는 처음 1건과 다른 3건의 중앙값 차이다. Popen에는 부모 준비 시간도 들어간다. 배포용 보조 호스트와 전체 호스트는 서로 다른 파일이다.",
+  "50721566189": {
+   "arm64": {
+    "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/50721566189/job/156514811187",
+    "hostPathFirstMinusOther3": {
+     "popenMs": {
+      "first": 1181.2161,
+      "others": 12.1262,
+      "deltaMs": 1169.0899
+     },
+     "communicateMs": {
+      "first": 175.6255,
+      "others": 171.9947,
+      "deltaMs": 3.6308
+     }
+    },
+    "publicFirstMinusLater14": {
+     "full": {
+      "first": 1054.5983,
+      "others": 225.1125,
+      "deltaMs": 829.4858
+     },
+     "companion": {
+      "first": 834.0811,
+      "others": 226.26235,
+      "deltaMs": 607.8188
+     }
+    }
+   },
+   "x64": {
+    "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/50721566189/job/156514812297",
+    "hostPathFirstMinusOther3": {
+     "popenMs": {
+      "first": 468.1279,
+      "others": 3.3829,
+      "deltaMs": 464.745
+     },
+     "communicateMs": {
+      "first": 114.5683,
+      "others": 110.0288,
+      "deltaMs": 4.5395
+     }
+    },
+    "publicFirstMinusLater14": {
+     "full": {
+      "first": 649.9879,
+      "others": 139.62085000000002,
+      "deltaMs": 510.367
+     },
+     "companion": {
+      "first": 543.1802,
+      "others": 131.60125,
+      "deltaMs": 411.579
+     }
+    }
+   }
+  },
+  "50729559724": {
+   "arm64": {
+    "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559724/job/156540062376",
+    "hostPathFirstMinusOther3": {
+     "popenMs": {
+      "first": 585.3031,
+      "others": 11.4532,
+      "deltaMs": 573.8499
+     },
+     "communicateMs": {
+      "first": 169.944,
+      "others": 164.3394,
+      "deltaMs": 5.6046
+     }
+    },
+    "publicFirstMinusLater14": {
+     "full": {
+      "first": 1013.2354,
+      "others": 214.48955,
+      "deltaMs": 798.7459
+     },
+     "companion": {
+      "first": 795.955,
+      "others": 210.74665,
+      "deltaMs": 585.2084
+     }
+    }
+   },
+   "x64": {
+    "job": "https://github.com/dlfkdLR/CodeRim/actions/runs/50729559724/job/156540062111",
+    "hostPathFirstMinusOther3": {
+     "popenMs": {
+      "first": 4.9471,
+      "others": 3.6143,
+      "deltaMs": 1.3328
+     },
+     "communicateMs": {
+      "first": 131.8922,
+      "others": 129.6515,
+      "deltaMs": 2.2407
+     }
+    },
+    "publicFirstMinusLater14": {
+     "full": {
+      "first": 651.4064,
+      "others": 142.9383,
+      "deltaMs": 508.4681
+     },
+     "companion": {
+      "first": 640.5694,
+      "others": 146.15159999999997,
+      "deltaMs": 494.4178
+     }
+    }
+   }
+  }
+ },
+ "windowsAccounts": {
+  "run": 274,
+  "checksPerArchitecture": 23,
+  "detail": "양쪽 연결형 저장 계정 시험은 메모리 대역을 포함한다. 일반 Windows의 별도 11건은 739차에서 생략됐다. 설치 후와 MSIX의 합성 WPF 시험은 공백 키 거부, 잠금 시 원본과 초안 보존, 별도 저장소 객체의 갱신 후 오래된 삭제 거부를 확인했다. 각기 다른 파일에 처음 쓴 표본은 같은 파일 경쟁을 입증하지 않는다.",
+  "cases": "기종별 70개 공급자 경로에서 연결 전 발신 0건과 합성 HTTP 13건을 대조했다. MSI와 MSIX의 WPF 합성 설정 검사 플래그는 각 11개가 참이었다. 별도의 게시 100건 중 성공 56건·잠금 거부 20건의 내용을 확인했고 두 번째 핸들을 얻지 못한 24건은 이동 결과가 없다. 프로세스 간 계정 갱신 경쟁은 미확인이다."
+ },
+ "warningScope": {
+  "observed": 38,
+  "additional": 1,
+  "fixtureAPISites": 6,
+  "fixtureWarnings": 12,
+  "nodeRuntimeWarnings": 2,
+  "script": "Scripts/rust_migration/ollama-keychain/PrivateKeychain.swift"
+ },
+ "receiptSHA256": {
+  "review-base-273/lineage274.json": "15acaf8cd53d245a5f2d0932db96bf3702f7494e7019201afae549f11f01b74a",
+  "review-base-273/frozen-review.json": "904b840a923e15fae141bbcb4a0c80365dd3b6d4bd01bddea6994a027e781349",
+  "review-base-273/warnings-1.json": "515719c20047a4bbd670d9a05c9a34c28a267e8f4f1d42c17d7c66d4f11ca9f1",
+  "review-base-273/warnings-2.json": "4946b47f3790e13dcc8739e3eef9ffce59630cbd724a36e5970af9bec0ff4605",
+  "review-base-273/warnings-3.json": "689a296a7881f5f8e91456d746e21bc1116c7c74c3a416b2a93d69cd8bf58ae9",
+  "review-base-273/warnings-274.json": "b5dd049a159bb3dba330dcfd319a5150e61eba2da59d09395a729368843eebd0",
+  "review-base-273/account274.json": "b499bb20478d69f6bea1bc51ec20d4045e7c6a8b7a41296b87bf1994ff11b812",
+  "dependencies-273/summary.json": "8f9992f03a9fb5c07589558c0d7cc7501575c0fcc78162f5ab4b54747851e077",
+  "ownership-evaluation-273/summary.json": "c94e58642ca3583eb0a02b767cbcf013ac346759ba31fddb5daafa0f06460714",
+  "build-coverage-273/summary.json": "565448eb16b3d5606d5335275fd9a15a317c905d909afc33347c8759a424ef82",
+  "account-proof-273/summary.json": "d1ce80192b6a2493ca26f12365c5b451987bbcae5254a48e5ee0117bd0bbbcf7",
+  "account-proof-274/summary.json": "9face54c14ceb1027a40380b299e699c153befb7b16f26af1bc9403be3c7cfad",
+  "mac-final-resources-274/summary.json": "2e85da2eb5759c51c2448dbcf254884c9c8f48771e3d41eec544f5b36fb6f56f",
+  "helpers-274/summary.json": "ea34b29d946c7247624c7d55a3a92e1e445d72573bd1b0cf7a72f06936eedfc7",
+  "keychain-scope-274/summary.json": "5b4bdfea39fc5e5914cf643f53aa48c51db31ee43ff7fa543187c577979e4558",
+  "ffi-delta-273/summary.json": "7f3698de17487f6b1c9280e4db7d802a6051b66a7036fddef270a9ff875f95d8",
+  "ios-first-display-273/summary.json": "91739a12c04c8e8d87153cffb2e8fdb3e6309157437d23e8900043affcd64d5a",
+  "claude-projection-273/summary.json": "1699848e9307ab9454471b39e7f98bd549a0049b03f8b84a83b1742b891d4dd6",
+  "mac-final-resources-274/counterorder.json": "173155e6b3a43f6233d78a793f42fc85abca3c3c99c21a0901d1369350a9d35b",
+  "mac-open-desktop-273/suite.json": "968e2a0c4ab26515acf4aa518a04924358fabfd5657425586e37cb81d0cfa3f1",
+  "mac-open-desktop-273/observed.json": "d8be20f7a0a0e6aea9e02fd379edbe1585ec4b1cfec6eaba5e1fc7c7ac692448",
+  "skipped-mac-273/pairs.json": "18c60943647eea924f723a9c2c329871553b4f52a9571e5768e24f9993ded236",
+  "rebuild-volume-274/volume.json": "756e01e259515d2c892d99c09dd2169c1908b9b62f1cb96cc1623224c8f40858",
+  "rebuild-volume-274/review.json": "f362d951a425ea1f4433be8dce30bcbd4565229e9d4c085e6d5d4945fa682fe5",
+  "dispatch-274/refs-274.txt": "edb9862d340e9ca941efe1f2533fae638f01ad4bc260bc84f86643cc6fa7d2c8",
+  "run273-20261221/workflow-overview.json": "6b95fc846fefaea409cdfc4ffb31d6d0fb06afb5060b8a4473f3130815a813eb",
+  "run273-20261221/parity/attempt-2.json": "c40ef080130675ef853a4ebd6ae5fde303a9bf142c7dceab90ae2392a1acd97f",
+  "run273-20261221/parity/attempt-3.json": "0b371709b5bb3c4187ec2544877fc3f3440605fdfa6655e5ac89b2054668f1ea",
+  "run273-20261221/mac-link/summary.json": "fe1205225bd7f970ead35c03c6120553acfe882ced6bb11216f560d033523fee",
+  "run273-20261221/mobile-link/summary.json": "c243baba6621251842c1d0954579c9c964852df45a8b83e1e42ea2491341e0c6",
+  "run273-20261221/settings-local/settings273.json": "184c34a8f52ff64b14e0b5e87111d095cf642ff862a3b532b653959df2a431a6",
+  "run273-20261221/install-local/comparison273.json": "8331f33ec7b4463e1d24f81a46596b5f3da6692350de353e04ec262bcd3fcb51",
+  "run273-20261221/win-local/summary.json": "1b58417aec1ee5526d980d83f6e907feeb5c330d4392ac6b97bbc180f3dac9e8",
+  "run273-20261221/win-install-local/review.json": "686eee29cebd1a3a9c6e30e3de3a7b3c153340ee94f19c049963d69aef3a854a",
+  "run273-20261221/ordinary/summary.json": "dd9f5609f9f700b077dc619773a17fee014fb1e30455a899a46863c003cf68ee",
+  "run273-20261221/phone-local/summary.json": "d99d35790cb7f343b745ec03bff5ca3a9f286362136295f6f1e0760a1a4bb254",
+  "run273-20261221/phone-timeout/finding.json": "9507ba369f32e4394c33fce30fa637d3cbd798d0cf5e68895640dbaa6ead4cc2",
+  "run273-20261221/attempt3/phone-local/summary.json": "8e4efcbc4e9da8be3f5aa6b8715d4d4114275a255a69479dc322fc8a8a2c8efc",
+  "run273-20261221/attempt3/phone-startup/finding.json": "655cd05ee2b3df08d9e2347af2ce7edbc8abec0b15e93d02c32abf0b073a52ea",
+  "run273-20261221/app-resources-273.json": "c54ea541a80084c4230189d712194ec8adcdb793032cab5e25d979d71344a9dc",
+  "run274-20261221/workflow-overview.json": "7167ec4ac1accffdf04b0d1fec5f0c206994aa7d5963172315da2adc5148ed03",
+  "run274-20261221/test-records.json": "5824d184e25a0c39aa05cb5a07c48f3a996dc3d81fe61f2350b5f0c0656b3504",
+  "run274-20261221/mac-link/summary.json": "4b60c6c594f29b87e633464cd80ee6a6578ce3d8074bf38866ce2e026f08e201",
+  "run274-20261221/menu-local/summary.json": "9b3c3366b2e025db1bafaacfa222f8d66855376428e510d9fce958040f10896f",
+  "run274-20261221/menu-local/control-history.json": "d360277d80a0acadd4d4bd9771ca494c0486b3f6f0586794af16f567aeab37ca",
+  "run274-20261221/win-local/summary.json": "4429f4d46ed5bd5547d6b705b3fa9388d5133114c542d503b05d34a956c2a0f9",
+  "run274-20261221/install-local/summary.json": "8773c30d49780880d9e97878a90bcc36f7043351f5169328897e09cde23fb324",
+  "run274-20261221/win-install-local/review.json": "dc09ca4383b813042af75600f3174c65ca951091679c1fc7157419d39511eaa1",
+  "run274-20261221/app-resources-274.json": "791752acdca4553f798d8e2b7eefc9f5690f9ca9dae2a0a8e11b8a3567b6f121",
+  "run274-20261221/counterorder/app-resources-274-order2.json": "711ea98d2996ae985fb5db0ae3d71dac3f76d4978819a2d8ef95dfed68e5221f",
+  "run274-20261221/counterorder/warning-order2.json": "f3f8cc3b0619ce146905cfe5fad5cc9458d16ff0b7712d2556de97dc310fc35b",
+  "run274-20261221/counterorder/parity/attempt-2.json": "db252781153db0ae681ae657901e4314dab1edcfda940d70acd55979977b6f46",
+  "installed-window-274/summary.json": "73c9f03a5b3fe1b80f84b205d8885b1ddf5335cc1ecb153292f8152a56eb05b7",
+  "run273-20261221/cli-first-use.json": "1f35b474f378afb4822ac96195528657d5563ad165fb0ee3368f94ef844072d6",
+  "run274-20261221/cli-first-use.json": "2fc01e205a9690b7243367fa13b04658435c94d3485804f62cb8deeecdbbe405"
+ },
+ "gateIDs": {
+  "검증 완료": [
+   1,
+   2,
+   3,
+   15
+  ],
+  "검증 중": [
+   4,
+   5,
+   6,
+   7,
+   8,
+   11,
+   12,
+   13,
+   14,
+   16,
+   17,
+   18,
+   19,
+   21
+  ],
+  "외부 환경에 의해 차단": [
+   9,
+   10,
+   20,
+   22
+  ],
+  "미착수": [
+   23
+  ]
+ }
+}
