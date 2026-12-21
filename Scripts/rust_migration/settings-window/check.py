@@ -443,11 +443,15 @@ def prepare_appearance(source, directory, appearance):
     return bundle, receipt
 
 
-def capture_order(run_number):
-    if run_number is None:
+def capture_order(run_number, first=None):
+    if first is not None and (run_number is not None or first not in ("reference", "candidate")):
+        raise ValueError("Invalid local Settings order")
+    if run_number is None and first is None:
         return [(side, mode) for side in ("reference", "candidate") for mode in ("Dark", "Light")]
     # Each side runs first in one appearance. Across successive runs, each opens in every position.
-    first, second = ("candidate", "reference") if int(run_number) % 2 else ("reference", "candidate")
+    if first is None:
+        first = "candidate" if int(run_number) % 2 else "reference"
+    second = "reference" if first == "candidate" else "candidate"
     return [(first, "Dark"), (second, "Dark"), (second, "Light"), (first, "Light")]
 
 
@@ -461,7 +465,11 @@ def main():
         action="store_true",
         help="Capture the seven-day chart with current synthetic events and verify its data",
     )
+    parser.add_argument("--settings-first", choices=("reference", "candidate"),
+                        help="Local only. Reverse the app order for the Light appearance.")
     args = parser.parse_args()
+    if args.settings_first and any(k in os.environ for k in ("CI", "GITHUB_ACTIONS", "GITHUB_RUN_NUMBER")):
+        parser.error("Cannot override CI Settings order")
     anchor = datetime.now(timezone.utc).date() if args.populated_usage else None
     out = args.output.resolve()
     out.mkdir(exist_ok=False)
@@ -475,7 +483,8 @@ def main():
     ):
         raise ValueError("Expected the published executable and a distinct candidate")
     run_number = os.environ.get("GITHUB_RUN_NUMBER") if os.environ.get("GITHUB_ACTIONS") == "true" else None
-    order = capture_order(run_number)
+    order = capture_order(run_number, args.settings_first)
+    sessions = []
     prepared = {"reference": {}, "candidate": {}}
     tested = {"reference": {}, "candidate": {}}
     failures = {}
@@ -489,6 +498,7 @@ def main():
         )
         for kind, appearance in order:
             label = f"{kind}/{appearance}"
+            sessions.append(label)
             try:
                 with tempfile.TemporaryDirectory(dir=root, prefix=f"{kind}-{appearance}-") as directory:
                     work = Path(directory)
@@ -507,7 +517,7 @@ def main():
             {
                 "sha256": hashes,
                 "captureFailures": failures,
-                "sessionOrder": [f"{kind}/{appearance}" for kind, appearance in order],
+                "sessionOrder": sessions,
                 "preparedBundles": prepared,
                 "testedBundles": tested,
                 "categories": ["Usage"] if anchor is not None else list(CATEGORIES),

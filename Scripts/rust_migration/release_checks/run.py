@@ -147,11 +147,17 @@ def main(argv=None):
                     help="Only the offline Windows source comparison, using the full candidate SHA and local NuGet folder")
     ap.add_argument("--device", help="Optional test iPhone identifier")
     ap.add_argument("--package-bridge", nargs=2, metavar=("ARCHIVE", "SHA256"))
+    ap.add_argument("--mac-only", choices=("settings", "recovery"),
+                    help="Run only the two Settings suites or recovery alerts on an isolated Mac")
+    ap.add_argument("--settings-first", choices=("reference", "candidate"),
+                    help="Mac only. First app in Dark, then reverse the order in Light")
     ap.add_argument("--recovery-first", choices=("published", "candidate"),
                     help="First macOS recovery probe with --package-bridge (default: published)")
     args = ap.parse_args(argv)
     if args.wpf_only and (args.status or args.gate or args.verify):
         ap.error("--wpf-only requires a plan or a measurement")
+    if (args.mac_only or args.settings_first) and (args.status or args.gate or args.verify):
+        ap.error("Mac check options require a plan or a measurement")
     if args.status or args.gate:
         return show_gates(args.gate)
     if args.verify:
@@ -165,6 +171,18 @@ def main(argv=None):
     if args.platform not in TARGETS:
         ap.error("Use native Python on a supported host, or choose --platform for --plan.")
     desktop = args.platform != "iphone"
+    if (args.mac_only or args.settings_first) and TARGETS[args.platform] != "macos":
+        ap.error("--mac-only and --settings-first are only supported on macOS")
+    if args.mac_only == "settings" and (args.recovery_first or args.package_bridge):
+        ap.error("Recovery options are incompatible with --mac-only settings")
+    if args.mac_only == "recovery":
+        if args.settings_first:
+            ap.error("--settings-first is incompatible with --mac-only recovery")
+        if not (args.plan or args.package_bridge):
+            ap.error("--mac-only recovery requires --package-bridge ARCHIVE SHA256")
+    # The physical adapter gives tools a clean environment. Reject CI overrides before that boundary.
+    if args.settings_first and not args.plan and any(k in os.environ for k in ("CI", "GITHUB_ACTIONS", "GITHUB_RUN_NUMBER")):
+        ap.error("Cannot override CI Settings order")
     if args.package_bridge and TARGETS[args.platform] != "macos":
         ap.error("--package-bridge is only supported on macOS")
     if args.recovery_first and (TARGETS[args.platform] != "macos" or not (args.plan or args.package_bridge)):

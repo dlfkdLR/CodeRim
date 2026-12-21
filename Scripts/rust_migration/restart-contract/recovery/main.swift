@@ -40,7 +40,7 @@ private final class RecoveryProbe: NSObject, NSApplicationDelegate {
     }
 
     func dismiss() {
-        guard let view = NSApp.modalWindow?.contentView else { return }
+        guard let modal = NSApp.modalWindow, let view = modal.contentView else { return }
         let controls = readControls(view)
         let buttons = controls.compactMap { $0 as? NSButton }
         guard let later = buttons.first(where: { $0.title == "Later" }) else { return }
@@ -50,6 +50,7 @@ private final class RecoveryProbe: NSObject, NSApplicationDelegate {
             record("observed Later, checking reentrancy")
             nestedCheck = true
             service.checkForUpdates()
+            precondition(NSApp.modalWindow === modal && later.window === modal)
         }
         later.performClick(nil)
     }
@@ -78,7 +79,8 @@ private final class RecoveryProbe: NSObject, NSApplicationDelegate {
         precondition(UpdateService.currentExecutableIdentity() == initial)
         try files.removeItem(at: executable)
         try files.copyItem(at: original, to: executable)
-        precondition(service.pendingUpdateNeedsRestart && UpdateService.currentExecutableIdentity()?.inode != initial?.inode)
+        let replacement = UpdateService.currentExecutableIdentity()
+        precondition(replacement != nil && replacement?.inode != initial?.inode && service.pendingUpdateNeedsRestart)
 
         record("replacement detected, opening recovery alert")
         let timer = Timer(timeInterval: 0.05, repeats: true) { _ in
@@ -97,6 +99,10 @@ private final class RecoveryProbe: NSObject, NSApplicationDelegate {
         }
         service.checkForUpdates()
         precondition(nestedCheck && observed.count == 1)
+        // Later dismisses the prompt while the running process still needs the replacement on disk.
+        precondition(NSApp.modalWindow == nil && service.pendingUpdateNeedsRestart)
+        precondition(UpdateService.currentExecutableIdentity() == replacement)
+        precondition(files.contentsEqual(atPath: original.path, andPath: executable.path))
         let expected = Set(["Restart CodeRim to finish updating", "Restart Now", "Later"])
         precondition(expected.isSubset(of: Set(observed[0])))
         FileHandle.standardOutput.write(try JSONEncoder().encode(observed))

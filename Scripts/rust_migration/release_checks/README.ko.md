@@ -18,7 +18,7 @@ Windows에서는 `python3` 대신 네이티브 Python을 가리키는 `py -3.11`
 
 ## Apple Silicon 및 Intel Mac
 
-두 Mac 모두 로그인한 전용 계정에서 코드 서명을 검증한 Universal 앱 두 개를 사용한다. 공개판은 배포 ZIP의 원본 실행 파일이어야 한다. Xcode 도구, `sandbox-exec`, `pkg-config`, libpng, 접근성 및 화면 기록 권한이 필요하다. 계정을 다크 모드로 미리 설정한다. 라이트 모드 비교에는 임시 QA 복사본을 쓴다. 실행 도중 화면을 잠그거나 창을 조작하지 않는다.
+두 Mac 모두 로그인한 전용 계정에서 코드 서명을 검증한 Universal 앱 두 개를 사용한다. 공개판은 배포 ZIP의 원본 실행 파일이어야 한다. Xcode 도구와 `sandbox-exec`가 필요하다. 전체 검사와 설정 검사에는 `pkg-config`, libpng, 접근성 및 화면 기록 권한도 필요하다. 계정을 다크 모드로 미리 설정한다. 라이트 모드 비교에는 임시 QA 복사본을 쓴다. 실행 도중 화면을 잠그거나 창을 조작하지 않는다.
 
 Apple Silicon에서는 다음 명령을 쓴다. Intel은 `macos-arm64`를 `macos-x86_64`로 바꾼다. 플랫폼을 생략하면 네이티브 Python의 아키텍처로 자동 선택한다.
 
@@ -33,6 +33,31 @@ python3 -IB Scripts/rust_migration/release_checks/run.py --platform macos-arm64 
 - 복구 알림까지 점검하려면 같은 명령에 `--repo "$HOME/QA/migration" --package-bridge "$HOME/QA/libcoderim_accounting_bridge.a" "$BRIDGE_SHA256"`를 붙인다. 후보와 일치하는 소스, Git에 보존된 공개판 커밋과 후보 패키지 빌드에서 별도로 확인한 라이브러리 SHA-256이 필요하다. 임시 앱에 구성한 두 소스의 복구 알림을 비교한다. 실제 업데이트나 사용자의 앱 재시작은 수행하지 않는다.
 - 복구 알림은 기본적으로 공개판부터 연다. Intel에서 후보를 먼저 열었을 때의 지연을 재현하려면 위 복구 명령에 `--recovery-first candidate`를 붙인다. `recovery.json`에 실행 순서와 두 아이콘의 SHA-256을 기록한다. 45초가 지나면 해당 앱을 실패로 기록한다. Intel에서 시간 초과가 발생하면 두 앱 시험이 끝난 뒤 별도 알림 초기화를 5초 동안 관찰한다. 이 결과와 호출 경로의 주요 모듈 이름은 원인 분석에만 쓴다. 원본 스택과 식별자는 보고서에 넣지 않는다.
 - Intel의 복구 시한과 정보 창 정지, 메뉴의 첫 열기·유지·반대 순서, 애니메이션과 실사용 키보드 동작은 기존 필수 검사를 병행한다. 먼저 연 창만 달라도 원본 전체 차이를 남긴다.
+
+### 설정 또는 복구 알림만 다시 확인하기
+
+`--repo`에는 이 키트와 같은 검증 코드를 가진 체크아웃을 지정한다. 설정·복구 도구를 실행하기 전과 후에 해당 파일들의 SHA-256을 키트와 대조한다. 복구 검사는 `Later` 클릭 후 알림이 닫히고 교체한 파일과 재시작 필요 상태가 유지되는지 양쪽에서 확인한다. 검사 파일의 지문은 `report.json`에, 복구 프로브가 확인한 지문은 `recovery.json`의 `observerSHA256`에도 남긴다. 앱과 브리지가 동일한 검증 빌드에서 나왔는지는 해당 빌드의 보관 기록과 대조한다.
+
+기본 명령은 전체 검사를 수행한다. Intel에서 순서에 따른 차이를 좁혀 볼 때는 아래처럼 검사 범위를 선택한다. Apple Silicon에서는 `--platform macos-arm64`를 쓴다. 두 입력은 위와 같은 서명된 Universal 앱이다. 각 실행에 새 출력 폴더를 쓰고 첫 실패와 원본을 보관한다.
+
+```sh
+python3 -IB Scripts/rust_migration/release_checks/run.py --platform macos-x86_64 --plan --mac-only settings --settings-first candidate
+python3 -IB Scripts/rust_migration/release_checks/run.py --platform macos-x86_64 --isolated-desktop \
+  --reference "$HOME/QA/public/CodeRim.app" --candidate "$HOME/QA/candidate/CodeRim.app" \
+  --mac-only settings --settings-first candidate --output "$HOME/CodeRim-settings-candidate-first"
+
+python3 -IB Scripts/rust_migration/release_checks/run.py --platform macos-x86_64 --plan --mac-only recovery --recovery-first candidate
+python3 -IB Scripts/rust_migration/release_checks/run.py --platform macos-x86_64 --isolated-desktop \
+  --reference "$HOME/QA/public/CodeRim.app" --candidate "$HOME/QA/candidate/CodeRim.app" \
+  --mac-only recovery --recovery-first candidate --repo "$HOME/QA/migration" \
+  --package-bridge "$HOME/QA/libcoderim_accounting_bridge.a" "${BRIDGE_SHA256:?}" \
+  --output "$HOME/CodeRim-recovery-candidate-first"
+```
+
+- `--mac-only settings`는 설정 24쌍과 합성 이력이 있는 사용량 4쌍을 모두 검사한다. 접근성·화면 기록 권한, 반복 캡처, 픽셀과 접근성 트리 판정은 전체 검사와 같다. 순서를 생략하면 각 검사에서 공개판 다크·라이트, 후보 다크·라이트 순으로 진행한다.
+- 전체 또는 설정 검사에서 `--settings-first candidate`를 지정하면 다크에서 후보 → 공개판, 라이트에서 공개판 → 후보 순이다. `reference`를 지정하면 두 순서가 바뀐다. CI에서는 임의로 순서를 지정할 수 없다. 두 폴더 `settings/`와 `populated/`의 `capture.json` 및 `comparison.json`에서 `sessionOrder`를 대조한다. 실패하면 해당 로그, `captureFailures`, 생성된 경우 `comparison-incomplete.json`도 확인한다.
+- `--mac-only recovery`는 두 임시 복구 알림만 확인한다. 실행 전 후보 빌드에서 독립 확인한 SHA-256을 `BRIDGE_SHA256`에 설정한다. 실제 실행에는 `--package-bridge`가 필요하다. `--recovery-first published`가 기본이다. `recovery.json`에서 `recoveryOrder`, `complete`, `errors`, `timedOut`을 확인한다.
+- 선택한 검사와 관계없는 필수 항목은 `report.json`에 `UNVERIFIED`로 남는다. 선택한 검사가 모두 통과해도 종료 코드는 3이다. 실패는 1, 차단은 2가 우선한다. 두 실행의 결과를 합쳐 전체 검사 통과로 처리하지 않는다.
 
 ## Windows 11 x64 및 ARM64
 

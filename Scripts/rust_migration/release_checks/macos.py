@@ -27,23 +27,61 @@ ISOLATION = ("Use --isolated-desktop only from a new, logged-in local QA account
              "Use trusted packages and keep the desktop unlocked, dark and undisturbed.")
 
 
+def _settings_order(first):
+    if first is None:
+        return [f"{side}/{mode}" for side in SIDES for mode in ("Dark", "Light")]
+    second = "reference" if first == "candidate" else "candidate"
+    return [f"{first}/Dark", f"{second}/Dark", f"{second}/Light", f"{first}/Light"]
+
+
+def _scope(args):
+    only = getattr(args, "mac_only", None)
+    selected = {None: CHECKS, "settings": CHECKS[3:5], "recovery": CHECKS[6:]}[only]
+    results = {"checks": []}
+    if only:
+        results["macOnly"] = only
+        for name in CHECKS:
+            if name not in selected:
+                results["checks"].append(dict(name=name, status="UNVERIFIED",
+                                              detail=f"Not run with --mac-only {only}."))
+    if getattr(args, "settings_first", None):
+        results["settingsFirst"] = args.settings_first
+    return selected, results
+
+
 def plan(args, root):
-    return [
+    only = getattr(args, "mac_only", None)
+    first = getattr(args, "settings_first", None)
+    steps = [
         ISOLATION,
-        "Use native Python 3.11+, Xcode tools, sandbox-exec, pkg-config and libpng. "
-        "Enable Accessibility and Screen Recording for the test launcher in that account.",
+        "Use native Python 3.11+, Xcode tools and sandbox-exec.",
         "Check signed Universal v2.1.41 and distinct migration .app inputs. "
         "Run only temporary copies. No system appearance switch or settings reset.",
-        "Compare six alternating fresh/reopened launch pairs and three 90-second idle pairs "
-        "after 45 seconds of warm-up. Keep this Mac on the same power source.",
-        "Exercise upgrade, rollback and replay using a disposable SQLite database.",
-        "Compare 24 Settings and four populated Usage pairs, repeat captures, accessibility "
-        "trees, menu actions and the owned popup. Keep raw captures and diagnostics private.",
-        "Optional --package-bridge ARCHIVE SHA256 from the candidate package build enables "
-        "source-built recovery alert probes. Keep the matching source checkout and v2.1.41 Git object. "
-        "Use --recovery-first candidate to reproduce a candidate-first timeout. "
-        "Full update, restart and signing checks remain separate.",
     ]
+    if only:
+        steps.append(f"Only {only}. Other required checks remain UNVERIFIED.")
+    else:
+        steps.extend([
+            "Compare six alternating fresh/reopened launch pairs and three 90-second idle pairs "
+            "after 45 seconds of warm-up. Keep this Mac on the same power source.",
+            "Exercise upgrade, rollback and replay using a disposable SQLite database.",
+        ])
+    if only != "recovery":
+        steps.extend([
+            "Use pkg-config and libpng. Enable Accessibility and Screen Recording for the test launcher.",
+            "Compare 24 Settings and four populated Usage pairs, repeat captures and accessibility trees. "
+            "Keep raw captures and diagnostics private.",
+            "Order for each Settings suite: " + ", ".join(_settings_order(first)),
+        ])
+        if not only:
+            steps.append("Compare menu actions and the owned popup.")
+    if only != "settings":
+        steps.append(("Required" if only else "Optional") + " --package-bridge ARCHIVE SHA256 from the "
+                     "candidate package build for source-built recovery alert probes. Use --repo with the "
+                     "matching source checkout and v2.1.41 Git object. First probe: "
+                     + (getattr(args, "recovery_first", None) or "published")
+                     + ". Full update, restart and signing checks remain separate.")
+    return steps
 
 
 def _digest(path):
@@ -317,8 +355,30 @@ def _recovery_frames(sample):
     return [next((name for name in markers if name in line), "other") for line in sample[:97]]
 
 
+_RECOVERY_TOOLS = ("restart-contract/recovery/main.swift", "restart-contract/check.py", "apple.py")
+_SETTINGS_TOOLS = ("settings-window/check.py", "settings-window/compare.py", "settings-window/main.swift",
+                   "settings-window/populated.py", "ui_comparison/pixels.py", "ui_comparison/decode_rgba.c")
+
+
+def _tool_inputs(scripts, names):
+    # A separate --repo can contain older observers that emit the same JSON fields.
+    # Require the exact observer sources shipped with this verifier on both sides.
+    bundled = Path(__file__).resolve().parents[1]
+    inputs = {}
+    for name in names:
+        path = scripts / name
+        if path.resolve(strict=True) != path or not path.is_file():
+            raise ValueError("Missing or linked observation tool")
+        digest = _digest(path)
+        if digest != _digest(bundled / name):
+            raise ValueError("Use the migration checkout matching this verifier")
+        inputs[name] = digest
+    return inputs
+
+
 def _recovery(scripts, frameworks, bridge, arch, work, output, first="published"):
     """Run only the temporary, uniquely named recovery probes, never restart the desktop app."""
+    tools = _tool_inputs(scripts, _RECOVERY_TOOLS)
     contract = runpy.run_path(str(scripts / "restart-contract/check.py"))
     service = contract["SERVICE"]
     repo = contract["ROOT"]
@@ -330,7 +390,7 @@ def _recovery(scripts, frameworks, bridge, arch, work, output, first="published"
     elif first != "published":
         raise ValueError("Unknown recovery order")
     report = {"sourceProbes": alerts, "errors": failures, "arch": arch,
-              "sourceSha256": source_sha, "bridgeSha256": bridge[1],
+              "sourceSha256": source_sha, "bridgeSha256": bridge[1], "observerSHA256": tools,
               "recoveryOrder": [], "recoveryIconInputSHA256": icons, "complete": False}
 
     def checkpoint():
@@ -363,6 +423,8 @@ def _recovery(scripts, frameworks, bridge, arch, work, output, first="published"
             }
         except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
             report["recoveryInitControl"] = {"error": type(exc).__name__}
+    if tools != _tool_inputs(scripts, _RECOVERY_TOOLS):
+        raise ValueError("Recovery tools changed during capture")
     report["complete"] = True
     checkpoint()
     return not failures and not samples and alerts["published"] == alerts["candidate"]
@@ -397,14 +459,15 @@ def _permissions():
 def _execute(args, root, out, work):
     scripts = root / "Scripts/rust_migration"
     arch = args.platform.removeprefix("macos-")
-    checks = []
-    results = {"checks": checks}
+    selected, results = _scope(args)
+    checks = results["checks"]
+    first_settings = getattr(args, "settings_first", None)
 
     def add(name, status, detail):
         checks.append(dict(name=name, status=status, detail=detail))
 
     def block(reason):
-        for name in CHECKS:
+        for name in selected:
             add(name, "BLOCKED", reason)
         return results
 
@@ -480,13 +543,16 @@ def _execute(args, root, out, work):
         return "Disposable schema 18 upgrade, rollback and restored replay. Watermarks 100, 125, 133, 133."
 
     def settings(populated):
+        tools = _tool_inputs(scripts, _SETTINGS_TOOLS)
+        results["settingsObserverSHA256"] = tools
         label = "populated" if populated else "settings"
         path = out / label
         # hosted.sh changes the desktop appearance. Invoke its two checks directly.
         failed = None
         try:
             invoke(label, scripts / "settings-window/check.py", *apps, path,
-                   *(["--populated-usage"] if populated else []), timeout=1200)
+                   *(["--populated-usage"] if populated else []),
+                   *(["--settings-first", first_settings] if first_settings else []), timeout=1200)
         except RuntimeError as exc:
             if not (path / "capture.json").is_file():
                 raise
@@ -495,6 +561,13 @@ def _execute(args, root, out, work):
         if failed:
             raise failed
         comparison = json.loads((path / "comparison.json").read_bytes())
+        if tools != _tool_inputs(scripts, _SETTINGS_TOOLS):
+            raise ValueError("Settings tools changed during capture")
+        if first_settings:
+            capture = json.loads((path / "capture.json").read_bytes())
+            expected = _settings_order(first_settings)
+            if capture["sessionOrder"] != expected or comparison["sessionOrder"] != expected:
+                raise ValueError("Unexpected Settings session order")
         count = 4 if populated else 24
         if (comparison["sha256"] != hashes or len(comparison["pairs"]) != count
                 or comparison["wrongAppearance"] or comparison["captureFailures"]):
@@ -521,6 +594,8 @@ def _execute(args, root, out, work):
         archive = Path(archive).expanduser().absolute()
         if archive.is_symlink() or not archive.is_file() or _digest(archive) != pin:
             raise ValueError("Unverified bridge")
+        tools = _tool_inputs(scripts, _RECOVERY_TOOLS)
+        results["recoveryObserverSHA256"] = tools
         first = args.recovery_first or "published"
         # Limit the probe to alert comparison. The separate restart contract enumerates processes.
         script = (
@@ -537,44 +612,50 @@ def _execute(args, root, out, work):
         controls = doc["sourceProbes"]
         expected = {"Restart CodeRim to finish updating", "Restart Now", "Later"}
         if (doc["complete"] is not True or doc["errors"] or doc["timedOut"] or doc["arch"] != arch or doc["bridgeSha256"] != pin
+                or doc["observerSHA256"] != tools or tools != _tool_inputs(scripts, _RECOVERY_TOOLS)
                 or doc["recoveryOrder"] != [first, "candidate" if first == "published" else "published"]
                 or set(doc["recoveryIconInputSHA256"]) != {"published", "candidate"}
                 or controls["published"] != controls["candidate"] or len(controls["candidate"]) != 1
                 or not expected.issubset(controls["candidate"][0])):
             raise ValueError("Missing or mismatched recovery alerts")
-        return "Matched temporary source-built recovery prompts using the candidate's Sparkle framework and pinned bridge."
+        return "Both temporary probes dismissed Later with the same replacement still present and a restart pending."
 
-    # Keep measurements ahead of UI work and never overlap foreground observers.
-    record(CHECKS[0], launch)
-    record(CHECKS[1], idle)
-    add("Performance interpretation", "UNVERIFIED",
-        "Sample completion is not a speed or battery verdict. Inspect all pairs, outliers, power source and "
-        "wakeups. Zero energy counters provide no battery evidence.")
-    record(CHECKS[2], rollback)
-    try:
-        permitted = _permissions()
-    except (AttributeError, OSError):
-        permitted = False
-    if not permitted:
-        for name in CHECKS[3:6]:
-            add(name, "BLOCKED", "Requires Accessibility and Screen Recording in the isolated desktop session.")
-    else:
-        pkg = shutil.which("pkg-config", path=TOOLS)
+    if CHECKS[0] in selected:
+        # Keep measurements ahead of UI work and never overlap foreground observers.
+        record(CHECKS[0], launch)
+        record(CHECKS[1], idle)
+        add("Performance interpretation", "UNVERIFIED",
+            "Sample completion is not a speed or battery verdict. Inspect all pairs, outliers, power source and "
+            "wakeups. Zero energy counters provide no battery evidence.")
+        record(CHECKS[2], rollback)
+    if CHECKS[3] in selected:
         try:
-            png = pkg and _command([pkg, "--exists", "libpng"], env, work, 15) == 0
-        except (OSError, subprocess.SubprocessError):
-            png = False
-        if not png:
-            for name in CHECKS[3:5]:
-                add(name, "BLOCKED", "Install pkg-config and libpng in the native toolchain.")
+            permitted = _permissions()
+        except (AttributeError, OSError):
+            permitted = False
+        if not permitted:
+            for name in CHECKS[3:6]:
+                if name in selected:
+                    add(name, "BLOCKED", "Requires Accessibility and Screen Recording in the isolated desktop session.")
         else:
-            record(CHECKS[3], lambda: settings(False))
-            record(CHECKS[4], lambda: settings(True))
-        record(CHECKS[5], menu)
-    if getattr(args, "package_bridge", None):
-        record(CHECKS[6], recovery)
-    else:
-        add(CHECKS[6], "BLOCKED", "Requires --package-bridge ARCHIVE SHA256 from the matching Mac package build.")
+            pkg = shutil.which("pkg-config", path=TOOLS)
+            try:
+                png = pkg and _command([pkg, "--exists", "libpng"], env, work, 15) == 0
+            except (OSError, subprocess.SubprocessError):
+                png = False
+            if not png:
+                for name in CHECKS[3:5]:
+                    add(name, "BLOCKED", "Install pkg-config and libpng in the native toolchain.")
+            else:
+                record(CHECKS[3], lambda: settings(False))
+                record(CHECKS[4], lambda: settings(True))
+            if CHECKS[5] in selected:
+                record(CHECKS[5], menu)
+    if CHECKS[6] in selected:
+        if getattr(args, "package_bridge", None):
+            record(CHECKS[6], recovery)
+        else:
+            add(CHECKS[6], "BLOCKED", "Requires --package-bridge ARCHIVE SHA256 from the matching Mac package build.")
     add("Remaining platform checks", "UNVERIFIED",
         "Hosted signed first-open, held and reverse-order menu comparisons, full restart and veto cases, "
         "installer, live update and signing checks remain separate.")
@@ -586,6 +667,8 @@ def run(args, root, out):
     if (not getattr(args, "isolated_desktop", False) or sys.platform != "darwin"
             or args.platform != "macos-" + platform.machine() or os.geteuid() == 0
             or os.stat("/dev/console").st_uid != os.getuid()):
-        return {"checks": [{"name": "Desktop isolation", "status": "BLOCKED", "detail": ISOLATION}]}
+        _, results = _scope(args)
+        results["checks"].append(dict(name="Desktop isolation", status="BLOCKED", detail=ISOLATION))
+        return results
     with tempfile.TemporaryDirectory(prefix="coderim-release-", dir="/private/tmp") as temp:
         return _execute(args, root, out, Path(temp))

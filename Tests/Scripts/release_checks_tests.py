@@ -443,6 +443,173 @@ class MacSamples(unittest.TestCase):
         self.assertEqual(mac._energy_status(doc["samples"])[0], "UNVERIFIED")
 
 
+class MacFocusedChecks(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.addCleanup(setattr, sys, "path", sys.path[:])
+        self.home = Path(temp.name).resolve()
+        self.hashes = dict(reference="1" * 64, candidate="2" * 64)
+
+    def test_plans_and_incompatible_arguments_do_not_launch(self):
+        platform = ["--platform", "macos-x86_64"]
+        with patch.object(tool.importlib, "import_module", return_value=mac), patch.object(mac, "run") as run:
+            for kind, option, expected in [("settings", "--settings-first", "candidate/Dark"),
+                                           ("recovery", "--recovery-first", "Required --package-bridge")]:
+                stream = io.StringIO()
+                with redirect_stdout(stream):
+                    self.assertEqual(tool.main([*platform, "--mac-only", kind, option, "candidate", "--plan"]), 0)
+                self.assertIn(expected, stream.getvalue())
+                self.assertIn("UNVERIFIED", stream.getvalue())
+                self.assertNotIn("launch pairs", stream.getvalue())
+            bad = [["--platform", "iphone", "--mac-only", "settings", "--plan"],
+                   ["--platform", "windows-x64", "--settings-first", "candidate", "--plan"],
+                   [*platform, "--mac-only", "settings", "--package-bridge", "archive", "pin", "--plan"],
+                   [*platform, "--mac-only", "settings", "--recovery-first", "candidate", "--plan"],
+                   [*platform, "--mac-only", "recovery", "--settings-first", "reference", "--plan"],
+                   [*platform, "--mac-only", "recovery"]]
+            for argv in bad:
+                with self.subTest(argv=argv), redirect_stderr(io.StringIO()) as log, self.assertRaises(SystemExit):
+                    tool.main(argv)
+                self.assertIn("error:", log.getvalue())
+            with patch.dict(tool.os.environ, {"GITHUB_ACTIONS": "true"}), redirect_stderr(io.StringIO()) as log:
+                with self.assertRaises(SystemExit):
+                    tool.main([*platform, "--settings-first", "reference"])
+                self.assertIn("Cannot override CI", log.getvalue())
+            run.assert_not_called()
+
+    def test_settings_capture_orders_and_no_hosted_override(self):
+        spec = importlib.util.spec_from_file_location("settings_check", KIT.parent / "settings-window/check.py")
+        check = importlib.util.module_from_spec(spec)
+        # Exercise the order and argument handling without loading any platform helpers.
+        deps = {"populated": SimpleNamespace(), "benchmark_gui_idle": SimpleNamespace(isolated_process=None, observer_session=None),
+                "check_macos_data_rollback": SimpleNamespace(PROFILE=None, STABLE_EXECUTABLE_SHA256=None, add_tokens=None, query=None)}
+        with patch.dict(sys.modules, deps):
+            spec.loader.exec_module(check)
+        self.assertEqual(check.capture_order(None), [("reference", "Dark"), ("reference", "Light"),
+                                                   ("candidate", "Dark"), ("candidate", "Light")])
+        for number, first, second in [(10, "reference", "candidate"), (11, "candidate", "reference")]:
+            order = [(first, "Dark"), (second, "Dark"), (second, "Light"), (first, "Light")]
+            self.assertEqual(check.capture_order(str(number)), order)
+            self.assertEqual(check.capture_order(None, first), order)
+            self.assertEqual(mac._settings_order(first), [f"{role}/{mode}" for role, mode in order])
+            with self.assertRaises(ValueError):
+                check.capture_order(str(number), first)
+        with patch.dict(tool.os.environ, {"CI": "true"}), redirect_stderr(io.StringIO()) as log, \
+                patch.object(sys, "argv", ["check.py", "a", "b", str(self.home / "out"), "--settings-first", "candidate"]):
+            with self.assertRaises(SystemExit):
+                check.main()
+            self.assertIn("Cannot override CI", log.getvalue())
+            self.assertFalse((self.home / "out").exists())
+
+    def focused(self, only, *, first=None, issue=None):
+        out = Path(tempfile.mkdtemp(dir=self.home))
+        bridge = out / "fixture.a"
+        bridge.write_bytes(b"fixture")
+        pin = mac._digest(bridge)
+        args = SimpleNamespace(platform="macos-x86_64", mac_only=only, settings_first=first,
+                               package_bridge=[str(bridge), pin] if only == "recovery" else None,
+                               recovery_first="candidate")
+        calls = []
+        expected = mac._settings_order(first)
+
+        def command(argv, env, work, timeout, log=None):
+            if "--find" in argv or "--exists" in argv:
+                return 0
+            if "-c" in argv:
+                self.assertEqual((only, timeout, argv[-1]), ("recovery", 420, "candidate"))
+                calls.append("recovery")
+                buttons = [["Restart CodeRim to finish updating", "Restart Now", "Later"]]
+                order = ["candidate", "published"]
+                doc = dict(complete=True, errors={}, timedOut=[], arch="x86_64", bridgeSha256=pin,
+                           recoveryOrder=order[::-1] if issue == "reversed" else order,
+                           observerSHA256={} if issue == "observer" else {"probe": "d" * 64},
+                           recoveryIconInputSHA256=dict(published="a", candidate="b"),
+                           sourceProbes=dict(published=buttons, candidate=buttons))
+                (out / "recovery.json").write_text(json.dumps(doc))
+                return 0
+            calls.append(log.stem)
+            populated = log.stem.startswith("populated")
+            folder = out / ("populated" if populated else "settings")
+            if argv[4].name == "check.py":
+                self.assertEqual("--populated-usage" in argv, populated)
+                self.assertEqual(argv[7], folder)
+                if first:
+                    self.assertEqual(argv[-2:], ["--settings-first", first])
+                else:
+                    self.assertNotIn("--settings-first", argv)
+                folder.mkdir()
+                order = expected[::-1] if not populated and issue == "capture order" else expected
+                (folder / "capture.json").write_text(json.dumps(dict(sessionOrder=order)))
+                return int(not populated and issue == "capture exit")
+            self.assertEqual(argv[4].name, "compare.py")
+            count = 4 if populated else 24
+            doc = dict(sha256=self.hashes, pairs=[{}] * count, wrongAppearance=[], captureFailures={}, sessionOrder=expected)
+            if populated:
+                if issue == "comparison order":
+                    doc["sessionOrder"] = expected[::-1]
+                if issue == "missing":
+                    doc["pairs"].pop()
+                if issue == "identity":
+                    doc["sha256"] = {}
+            (folder / "comparison.json").write_text(json.dumps(doc))
+            return int(not populated and issue == "compare exit")
+
+        with patch.object(mac, "_environment", return_value={}), patch.object(mac, "_desktop_available", return_value=True), \
+                patch.object(mac, "_apps", return_value=([self.home / "left", self.home / "right"], self.hashes)), \
+                patch.object(mac, "_tool_inputs", return_value={"probe": "d" * 64}), \
+                patch.object(mac, "_command", side_effect=command), patch.object(Path, "is_file", return_value=True), \
+                patch.object(mac.shutil, "which", return_value="pkg-config"), redirect_stdout(io.StringIO()), \
+                patch.object(mac, "_permissions", return_value=issue != "permissions") as permissions:
+            results = mac._execute(args, self.home, out, self.home)
+        self.assertEqual(permissions.call_count, int(only == "settings"))
+        self.assertEqual(results["executableSHA256"], self.hashes)
+        self.assertEqual(results["macOnly"], only)
+        rows = results["checks"]
+        selected = mac.CHECKS[3:5] if only == "settings" else mac.CHECKS[6:]
+        self.assertEqual(sorted(row["name"] for row in rows if row["name"] in mac.CHECKS), sorted(mac.CHECKS))
+        self.assertTrue(all(row["status"] == "UNVERIFIED" for row in rows
+                            if row["name"] in mac.CHECKS and row["name"] not in selected))
+        return calls, [row["status"] for row in rows if row["name"] in selected], tool.status(rows)
+
+    def test_separate_older_observers_cannot_claim_new_results(self):
+        root = self.home / "Scripts/rust_migration"
+        for group in (mac._RECOVERY_TOOLS, mac._SETTINGS_TOOLS):
+            for name in group:
+                file = root / name
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_bytes((KIT.parent / name).read_bytes())
+            expected = {name: tool.digest(root / name) for name in group}
+            self.assertEqual(mac._tool_inputs(root, group), expected)
+            for name in group:
+                with self.subTest(name=name):
+                    file = root / name
+                    original = file.read_bytes()
+                    file.write_bytes(b"older observer")
+                    with self.assertRaises(ValueError):
+                        mac._tool_inputs(root, group)
+                    file.unlink()
+                    with self.assertRaises(FileNotFoundError):
+                        mac._tool_inputs(root, group)
+                    file.write_bytes(original)
+
+    def test_settings_never_hides_a_failure_or_skips_the_second_suite(self):
+        sequence = ["settings", "settings-compare", "populated", "populated-compare"]
+        for first in (None, "reference", "candidate"):
+            with self.subTest(first=first):
+                self.assertEqual(self.focused("settings", first=first), (sequence, ["PASS", "PASS"], "UNVERIFIED"))
+        for error in ("capture order", "capture exit", "compare exit", "comparison order", "missing", "identity"):
+            with self.subTest(error=error):
+                states = ["FAIL", "PASS"] if error in ("capture order", "capture exit", "compare exit") else ["PASS", "FAIL"]
+                self.assertEqual(self.focused("settings", first="candidate", issue=error), (sequence, states, "FAIL"))
+        self.assertEqual(self.focused("settings", issue="permissions"), ([], ["BLOCKED", "BLOCKED"], "BLOCKED"))
+
+    def test_recovery_stays_separate_and_checks_order(self):
+        self.assertEqual(self.focused("recovery"), (["recovery"], ["PASS"], "UNVERIFIED"))
+        self.assertEqual(self.focused("recovery", issue="reversed"), (["recovery"], ["FAIL"], "FAIL"))
+        self.assertEqual(self.focused("recovery", issue="observer"), (["recovery"], ["FAIL"], "FAIL"))
+
+
 class ReleaseChecks(unittest.TestCase):
     def setUp(self):
         work = tempfile.TemporaryDirectory()
