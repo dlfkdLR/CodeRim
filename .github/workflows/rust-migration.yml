@@ -785,8 +785,12 @@ jobs:
           artifact-ids: ${{ steps.reference.outputs.id }}
           github-token: ${{ github.token }}
           run-id: ${{ github.run_id }}
-          path: ${{ runner.temp }}/prior-menu
+          path: ${{ runner.temp }}/raw-menu
+          skip-decompress: true
           digest-mismatch: error
+      - name: Unpack the verified first menu capture
+        if: steps.reference.outputs.id != ''
+        run: python3 -IB Scripts/ci_unpack_artifact.py "$RUNNER_TEMP/raw-menu" "$RUNNER_TEMP/prior-menu"
       - name: Compare native status menu actions and rendering
         id: popup
         env:
@@ -861,8 +865,13 @@ jobs:
           artifact-ids: ${{ needs.macos-storage-menu.outputs.replay-artifact }}
           github-token: ${{ github.token }}
           run-id: ${{ github.run_id }}
-          path: ${{ runner.temp }}/prior-menu
+          path: ${{ runner.temp }}/raw-menu
+          skip-decompress: true
           digest-mismatch: error
+      - &menu-probe-unpack
+        name: Unpack the verified menu probes for replay
+        if: needs.macos-storage-menu.outputs.replay-artifact != ''
+        run: python3 -IB Scripts/ci_unpack_artifact.py "$RUNNER_TEMP/raw-menu" "$RUNNER_TEMP/prior-menu"
       - name: Replay the signed menu probes in opposite order on a fresh Mac
         env:
           MENU_CHECK_RUN_ID: ${{ job.check_run_id }}
@@ -890,6 +899,7 @@ jobs:
     steps:
       - *menu-probe-source
       - *menu-probe-download
+      - *menu-probe-unpack
       - name: Compare two first opens of the same signed release probe on a fresh Mac
         env:
           MENU_CHECK_RUN_ID: ${{ job.check_run_id }}

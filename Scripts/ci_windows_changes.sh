@@ -11,7 +11,7 @@ if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
     Rust/bridge/src Rust/bridge/build.rs Rust/windows-cli ':(exclude)Rust/windows-cli/README.md' \
     Rust/THIRD-PARTY-NOTICES.txt LICENSE NOTICE Documentation/WINDOWS.md Config/Release.env \
     Sources/CodeRim/Resources/ProviderScripts Tests/Fixtures .gitattributes \
-    .github/workflows/windows.yml Scripts/ci_windows_changes.sh Scripts/ci_required_result.sh Scripts/ci_cargo_workspace_is_local.sh 2>/dev/null &&
+    .github/workflows/windows.yml Scripts/ci_windows_changes.sh Scripts/ci_required_result.sh Scripts/ci_cargo_workspace_is_local.sh Scripts/ci_unpack_artifact.py 2>/dev/null &&
   # Cargo discovers target names in every workspace member, including the unbuilt Apple crates.
   git diff --quiet --no-renames --ignore-submodules=none --diff-filter=ADT "$base" HEAD -- \
     Rust/{cli,widget}/src/{bin,lib.rs,main.rs} Rust/{examples,benches,tests} \

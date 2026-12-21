@@ -56,6 +56,7 @@ class WindowsChangesTests(unittest.TestCase):
         for path in ['Windows/new.cs', 'Sources/CodeRim/Resources/ProviderScripts/provider.mjs',
                      'Tests/Fixtures/contract.json', '.gitattributes', '.github/workflows/windows.yml',
                      'Scripts/ci_windows_changes.sh', 'Scripts/ci_required_result.sh', 'Scripts/ci_cargo_workspace_is_local.sh',
+                     'Scripts/ci_unpack_artifact.py',
                      '.cargo/config', '.cargo/config.toml', 'rust-toolchain', 'rust-toolchain.toml',
                      'Rust/Cargo.toml', 'Rust/Cargo.lock', 'Rust/src/lib.rs', 'Rust/bridge/Cargo.toml',
                      'Rust/bridge/src/windows_history.rs', 'Rust/bridge/build.rs', 'Rust/windows-cli/src/main.rs',
