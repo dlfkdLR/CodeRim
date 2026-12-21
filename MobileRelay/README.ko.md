@@ -4,7 +4,7 @@
 
 SQLite 기반 Durable Object 하나를 쓰는 Cloudflare Worker입니다. Workers **Free** 플랜에서만 배포합니다. 이 플랜은 요금이 청구되지 않으며, 하루 한도를 다 쓰면 00:00 UTC까지 요청이 실패합니다. relay는 그 전에 스스로 사용을 줄여 새 연결을 멈추고 연결된 사용자에게 알립니다. APNs 키는 Git이 아니라 Wrangler secret에 보관합니다. 이 소스가 이미 배포된 서비스를 뜻하지는 않습니다.
 
-**복원한 기기의 사용량을 보호하려면** v2.1.41 또는 `0db2808b` 원본 Worker로 되돌리지 마세요. 첫 전체 정리 때 보호 중인 기기와 사용량이 삭제될 수 있습니다. JavaScript로 전환할 때는 동일한 보호 패치가 적용된 리비전의 `src/worker.mjs`를 사용하세요. [복구 전후 점검과 검증 범위](migration/README.md#relay-recovery)
+**복원한 기기의 사용량을 보호하려면** v2.1.41 또는 `0db2808b` 원본 Worker로 되돌리지 마세요. 첫 전체 정리 때 보호 중인 기기와 사용량이 삭제될 수 있습니다. 보호 기록이 비어 있어도 기기 JSON이 다른 기기의 세션을 가리키면 v2.1.41에서는 정리 전에 다른 기기가 삭제될 수 있습니다. 복원한 사본에서 SQLite 행과 세션 연결을 먼저 대조하세요. JavaScript로 전환할 때는 동일한 보호 패치가 적용된 리비전의 `src/worker.mjs`를 사용하세요. [복구 전후 점검과 검증 범위](migration/README.md#relay-recovery)
 
 ```sh
 npm test                 # Node 24, no dependencies

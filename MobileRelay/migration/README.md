@@ -54,9 +54,11 @@ The comparisons in `Scripts/rust_migration/relay-request-admission/` exercise sy
 
 ## Relay recovery
 
-**Do not roll a protected store back to the original v2.1.41 or `0db2808b` Worker.** Both ignore the retention table. In local Miniflare each reopened four synthetic stores with the device intact, then deleted it in all four on the first full cleanup.
+**Keep restored stores on the patched Worker, including stores with no guard rows.** A v2.1.41 relay can disconnect the wrong computer before cleanup. In a synthetic restore, computer A's JSON contained B's session. Both list reads showed unique, stable names and IDs. Selecting A returned success and deleted B. Repeating the list check on the phone cannot verify the underlying session. The [regression test](../test/restored-device.test.mjs) checks the selected SQL pairing and preserves the other computer's usage and login.
 
-1. Verify a recoverable backup. Check the retained device and usage rows, owner and role mismatches, session links and guard entries. Keep the original records intact.
+The original v2.1.41 and `0db2808b` Workers also ignore the retention table. In local Miniflare each reopened four synthetic stores with the device intact, then deleted it in all four on the first full cleanup.
+
+1. Keep the original backup intact and check an isolated copy before accepting requests. For every device, compare any top-level JSON `id` and `session` with the corresponding SQLite columns. Check the login owner and desktop role, usage sequences and both guard tables. A mismatch requires re-pairing. Preserve the original row and stop recovery if the copy loses data or the pairing cannot be verified.
 2. If Wasm must be disabled, prepare a separate build with `src/worker.mjs` from the same patched revision. Changing the Rust feature flags alone leaves the Wasm import in place. Verify the fallback bundle has no Wasm dependency.
 3. Preserve the `coderim-relay` Worker, `RELAY` binding, `RelayObject` class, named object `relay`, existing SQLite storage, Pages routing and APNs settings. Keep the Free plan.
 4. After reopening and the first full cleanup, compare protected rows, usage sequences, active sessions and guards with the backup. Stop on unexpected changes. Exercise explicit device and account deletion only on isolated test copies.

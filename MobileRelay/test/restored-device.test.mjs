@@ -189,6 +189,50 @@ for (const removeFirst of ['fixture-mac', 'pc']) {
   });
 }
 
+test('a restored JSON session cannot redirect a confirmed disconnect to another listed computer', async t => {
+  const c = setup(t, { pushConfigured: false });
+  const peer = hash(c.store.issue('alice', 'desktop', epoch).token);
+  c.store.saveDevice('alice', { id: 'pc', session: peer, name: 'Work PC',
+    platform: 'windows', seq: 42, receivedAt: epoch, snapshot: snapshot() });
+  const list = async () => (await c.relay.route('GET', '/v1/snapshot', {}, c.mobile, 'fixture', true)).devices;
+  const original = await list();
+  const [mac, pc] = original;
+  const labels = devices => devices.map(({ id, name, platform }) => [id, name, platform]);
+  const expected = [['fixture-mac', 'Mac', 'macOS'], ['pc', 'Work PC', 'windows']];
+  assert.deepEqual(labels(original), expected);
+  for (const device of [mac, pc]) {
+    assert.equal(typeof device.removalVersion, 'string');
+    assert.ok(device.removalVersion.length > 0);
+  }
+  assert.notEqual(mac.removalVersion, pc.removalVersion);
+  // Both labels and IDs still look right when the restored payload names the other login.
+  const restored = { session: peer, name: 'Mac', platform: 'macOS', seq: 91, receivedAt: epoch, snapshot: snapshot() };
+  c.store.run('UPDATE devices SET data=? WHERE id=?', JSON.stringify(restored), mac.id);
+  const rows = () => c.store.sql.all('SELECT * FROM devices ORDER BY id');
+  const login = session => c.store.one('SELECT * FROM sessions WHERE hash=?', session);
+  const own = hash(c.mac);
+  const before = rows(), ownLogin = login(own), peerLogin = login(peer);
+  assert.deepEqual(before.map(row => [row.id, row.session]), [[mac.id, own], [pc.id, peer]]);
+  assert.equal(ownLogin.role, 'desktop');
+  assert.equal(peerLogin.role, 'desktop');
+  const refreshed = await list();
+  assert.deepEqual(labels(refreshed), expected);
+  const [selected, other] = refreshed;
+  assert.equal(selected.removalVersion, mac.removalVersion);
+  assert.equal(other.removalVersion, pc.removalVersion);
+  const remove = removalVersion => c.route('POST', '/v1/device-removals', { deviceID: selected.id, removalVersion });
+  await assert.rejects(remove(other.removalVersion), { status: 409 });
+  assert.deepEqual(rows(), before);
+  assert.deepEqual(login(own), ownLogin);
+  assert.deepEqual(login(peer), peerLogin);
+  assert.equal((await remove(selected.removalVersion)).ok, true);
+  await c.relay.settle();
+  assert.deepEqual(rows(), before.filter(row => row.id === pc.id));
+  assert.deepEqual(login(peer), peerLogin);
+  assert.equal(login(own), undefined);
+  assert.equal(c.store.user('alice').dataFloor, 91);
+});
+
 test('a versioned phone reselects when the pairing changes while a confirmation is open', async t => {
   const c = setup(t);
   const capability = (method, path, body) => c.relay.route(method, path, body, c.mobile, 'fixture', true);

@@ -62,7 +62,7 @@ The specialization requires at least 2 KiB of response data and 24–1,700 combi
 
 The phone negotiates device selection versions on snapshots and sends its confirmed ID and pairing version to `POST /v1/device-removals`. A stale pairing or a rollback to v2.1.41 refreshes the list and asks the owner to choose again. When connected to an older relay, the new phone sends a legacy command only after matching its selection to one unchanged list entry and one literal path segment. Phones running v2.1.41 retain their original behavior. [Mixed-release scenarios and limitations](verification/2026-12-01/relay-removal-rollback.json)
 
-The 404 from v2.1.41 protects that pending request only. Its next full cleanup can delete a restored computer after an unrelated login expires. Keep the retention patch on both Worker entry points during [Relay recovery](../../MobileRelay/migration/README.md#relay-recovery).
+The 404 from v2.1.41 protects that pending request only. Even two identical lists cannot reveal a restored JSON session pointing at a different computer. A subsequent legacy disconnect can remove that other computer before cleanup. The next full cleanup can also delete a restored computer after an unrelated login expires. Keep the retention patch on both Worker entry points during [Relay recovery](../../MobileRelay/migration/README.md#relay-recovery).
 
 ## Initial optional-build comparison
 
