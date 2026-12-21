@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zlib
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -68,6 +69,76 @@ class WindowsEvidence(unittest.TestCase):
                        dict(attempts=[dict(success, DifferentPixels=1)]), dict(screenPixelsVerified=False)):
             with self.subTest(change=change):
                 self.assertIsNone(win._verified_client({**receipt, **change}))
+
+    @staticmethod
+    def png_chunk(kind, data):
+        return (len(data).to_bytes(4, "big") + kind + data
+                + zlib.crc32(kind + data).to_bytes(4, "big"))
+
+    def test_only_complete_single_frame_smoke_images(self):
+        chunk = self.png_chunk
+
+        def png(width, height, compressed, *, header=b"\x08\x02\0\0\0", before=b"", after=b""):
+            shape = width.to_bytes(4, "big") + height.to_bytes(4, "big")
+            return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", shape + header) + before
+                    + chunk(b"IDAT", compressed) + after + chunk(b"IEND", b""))
+
+        row = b"\x02\x44\x74\x1f"
+        stream = zlib.compress(row)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "dashboard.png"
+            path.write_bytes(png(1, 1, stream[:2], after=chunk(b"IDAT", stream[2:])))
+            self.assertEqual(win._png(path), hashlib.sha256(path.read_bytes()).hexdigest())
+            srgb = chunk(b"sRGB", b"\0")
+            gamma = chunk(b"gAMA", (45455).to_bytes(4, "big"))
+            linear = chunk(b"gAMA", (100000).to_bytes(4, "big"))
+            for prefix in (gamma + srgb, srgb + gamma, linear):
+                path.write_bytes(png(1, 1, stream, before=prefix))
+                self.assertEqual(win._png(path), hashlib.sha256(path.read_bytes()).hexdigest())
+            for name, damaged in {
+                "sRGB then incompatible gamma": png(1, 1, stream, before=srgb + linear),
+                "incompatible gamma then sRGB": png(1, 1, stream, before=linear + srgb),
+                "gamma overflow": png(1, 1, stream, before=chunk(b"gAMA", b"\x80" + bytes(3))),
+                "density x overflow": png(1, 1, stream, before=chunk(b"pHYs", b"\x80" + bytes(8))),
+                "density y overflow": png(1, 1, stream, before=chunk(b"pHYs", bytes(4) + b"\x80" + bytes(4))),
+                "arbitrary payload": png(1, 1, b"no pixels"),
+                "bad zlib checksum": png(1, 1, stream[:-1] + bytes([stream[-1] ^ 1])),
+                "truncated": png(1, 1, stream[:-2]),
+                "missing row": png(1, 2, stream),
+                "invalid filter": png(1, 2, zlib.compress(row + b"\x05abc")),
+                "too many pixels": png(1, 1, zlib.compress(row * 20000)),
+                "second stream": png(1, 1, stream + stream),
+                "extra stream": png(1, 1, stream, after=chunk(b"IDAT", stream)),
+                "separated": png(1, 1, stream[:3], after=chunk(b"tEXt", b"a\0b") + chunk(b"IDAT", stream[3:])),
+                "broken transparency": png(1, 1, stream, before=chunk(b"tRNS", b"\0")),
+                "bad intent": png(1, 1, stream, before=chunk(b"sRGB", b"\4")),
+                "duplicate intent": png(1, 1, stream, before=chunk(b"sRGB", b"\0") * 2),
+                "late color": png(1, 1, stream, after=chunk(b"gAMA", b"\0\0\1\0")),
+                "zero gamma": png(1, 1, stream, before=chunk(b"gAMA", bytes(4))),
+                "bad units": png(1, 1, stream, before=chunk(b"pHYs", bytes(8) + b"\2")),
+                "unknown critical": png(1, 1, stream, before=chunk(b"ABCD", b"")),
+                "animation": png(1, 1, stream, before=chunk(b"acTL", bytes.fromhex("0000000200000000"))),
+                "frame after image": png(1, 1, stream, after=chunk(b"fdAT", stream)),
+                "impossible dimensions": png(2**31, 2**31, stream),
+                "bad color": png(1, 1, stream, header=b"\x08\x05\0\0\0"),
+            }.items():
+                with self.subTest(case=name), self.assertRaises(ValueError):
+                    path.write_bytes(damaged)
+                    win._png(path)
+
+    def test_smoke_images_can_span_decoder_blocks_and_many_data_chunks(self):
+        chunk = self.png_chunk
+        width = 8192
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "large.png"
+            for channels, kind in ((2, 4), (3, 2), (4, 6)):
+                raw = b"".join(bytes([i % 5]) + bytes(range(256)) * (channels * width // 256)
+                               for i in range(19))
+                stream = zlib.compress(raw, level=0)
+                header = width.to_bytes(4, "big") + (19).to_bytes(4, "big") + bytes([8, kind, 0, 0, 0])
+                data = b"".join(chunk(b"IDAT", stream[i:i+85321]) for i in range(0, len(stream), 85321))
+                path.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + data + chunk(b"IEND", b""))
+                self.assertEqual(win._png(path, (width, 19)), hashlib.sha256(path.read_bytes()).hexdigest())
 
     def test_client_image_size_must_match(self):
         with tempfile.TemporaryDirectory() as directory:

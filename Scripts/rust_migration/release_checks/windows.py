@@ -351,9 +351,12 @@ def _receipt(path):
 
 
 def _png(path, expected_size=None):
-    # Verify the chunk framing and CRCs while hashing. The native probe owns
-    # the RGB comparison. This reader does not decompress untrusted images.
+    # Compare file bytes as before. A valid outer CRC alone does not show that
+    # the smoke encoder produced even one complete row. Check the single,
+    # non-interlaced 8-bit stream without retaining or converting any pixels.
     digest = hashlib.sha256()
+    decoder = zlib.decompressobj()
+    decoded = 0
     with _plain(path).open("rb") as stream:
         def read(size):
             data = stream.read(size)
@@ -362,10 +365,24 @@ def _png(path, expected_size=None):
             digest.update(data)
             return data
 
+        def pixels(data):
+            nonlocal decoded
+            while data:
+                try:
+                    block = decoder.decompress(data, min(65536, total - decoded + 1))
+                except zlib.error as error:
+                    raise ValueError("Corrupt PNG compression") from error
+                if decoder.unused_data or decoded + len(block) > total:
+                    raise ValueError("Excess PNG data")
+                if any(filter_type > 4 for filter_type in block[(-decoded) % stride::stride]):
+                    raise ValueError("Invalid PNG filter")
+                decoded += len(block)
+                data = decoder.unconsumed_tail
+
         if read(8) != b"\x89PNG\r\n\x1a\n":
             raise ValueError("Invalid PNG")
-        header = False
-        pixels = False
+        header = started = False
+        metadata = {}
         while True:
             length, kind = struct.unpack(">I4s", read(8))
             if length > 0x7fffffff or (not header and kind != b"IHDR") or (kind == b"IEND" and length):
@@ -374,23 +391,50 @@ def _png(path, expected_size=None):
             if kind == b"IHDR":
                 if header or length != 13:
                     raise ValueError("Invalid PNG header")
-                dimensions = read(8)
-                size = struct.unpack(">II", dimensions)
-                if not all(size) or (expected_size is not None and size != expected_size):
-                    raise ValueError("Invalid or mismatched PNG dimensions")
-                checksum = zlib.crc32(dimensions, checksum)
-                length -= 8
+                info = read(13)
+                width, height, depth, color, compression, filtering, interlace = struct.unpack(">IIBBBBB", info)
+                channels = {0: 1, 2: 3, 4: 2, 6: 4}.get(color)
+                if not channels or depth != 8 or compression or filtering or interlace:
+                    raise ValueError("Unsupported smoke PNG encoding")
+                if not width or not height or width * height > 64 * 1024 * 1024:
+                    raise ValueError("Invalid PNG dimensions")
+                if expected_size is not None and (width, height) != expected_size:
+                    raise ValueError("Mismatched PNG dimensions")
+                stride = width * channels + 1
+                total = height * stride
+                checksum = zlib.crc32(info, checksum)
+                length = 0
                 header = True
-            if kind == b"IDAT" and length:
-                pixels = True
+            elif kind == b"IDAT":
+                started = True
+            elif kind != b"IEND":
+                # Only the declarations produced by the smoke encoders are
+                # supported. Never silently skip transparency or animation.
+                sizes = {b"sRGB": 1, b"gAMA": 4, b"pHYs": 9}
+                if started or kind in metadata or length != sizes.get(kind):
+                    raise ValueError("Unsupported smoke PNG metadata")
+                payload = read(length)
+                metadata[kind] = payload
+                # PNG 3, four-byte unsigned integers and table 17 (sRGB).
+                # https://www.w3.org/TR/png-3/
+                if ((kind == b"sRGB" and payload[0] > 3)
+                        or (kind == b"gAMA" and (payload[0] >= 128 or not any(payload)))
+                        or (kind == b"pHYs" and (payload[0] >= 128 or payload[4] >= 128 or payload[8] > 1))
+                        or (b"sRGB" in metadata and b"gAMA" in metadata
+                            and int.from_bytes(metadata[b"gAMA"], "big") != 45455)):
+                    raise ValueError("Invalid smoke PNG metadata")
+                checksum = zlib.crc32(payload, checksum)
+                length = 0
             while length:
                 part = read(min(length, 65536))
                 checksum = zlib.crc32(part, checksum)
+                if kind == b"IDAT":
+                    pixels(part)
                 length -= len(part)
             if checksum != int.from_bytes(read(4), "big"):
                 raise ValueError("Corrupt PNG chunk")
             if kind == b"IEND":
-                if not pixels or stream.read(1):
+                if not decoder.eof or decoded != total or stream.read(1):
                     raise ValueError("Invalid PNG end")
                 return digest.hexdigest()
 
