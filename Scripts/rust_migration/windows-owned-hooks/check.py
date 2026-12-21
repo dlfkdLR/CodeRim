@@ -12,6 +12,39 @@ import subprocess
 import tempfile
 import time
 
+
+def account_writers(producer):
+    """Two overlapping writers, then an independent process reopens their private profile."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    with tempfile.TemporaryDirectory(prefix="coderim-writers-") as tmp:
+        root = Path(tmp).resolve()
+        data = root / "profile"
+        data.mkdir()
+        env = dict(os.environ, CODERIM_DATA_DIR=str(data), CODEX_HOME=str(root / "unused"),
+                   TEMP=str(root.parent), TMP=str(root.parent))
+
+        def run_side(side):
+            process = subprocess.run(
+                [producer, "writer-" + side], cwd=root, env=env, timeout=75,
+                stdout=subprocess.PIPE, check=True,
+            )
+            result = json.loads(process.stdout)
+            if result.pop("side") != side or set(result) != {"cas", "renewal"} or any(
+                role not in ("left", "right") for role in result.values()
+            ):
+                raise RuntimeError("Invalid saved-account writer result")
+            return result
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            left, right = pool.map(run_side, ["left", "right"])
+        reopened = run_side("reopen")
+        if left != right or left != reopened:
+            raise RuntimeError("Processes disagree on the persisted account revisions")
+        return dict(casWinner=left["cas"], renewalWinner=left["renewal"], reopened=True,
+                    deletedAccountRejected=True, otherRenewalSaved=True, selectionCleared=True)
+
+
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument("--cli", required=True, type=Path)
 p.add_argument(
@@ -314,6 +347,7 @@ with tempfile.TemporaryDirectory(prefix="coderim-official-hook-") as tmp:
     assert trap.read_bytes() == b"UNRELATED-PRIVATE-CANARY" and list(
         outside.iterdir()
     ) == [trap]
+writers = account_writers(args.producer.resolve(strict=True)) if args.producer else None
 args.output.write_text(
     json.dumps(
         {
@@ -322,6 +356,7 @@ args.output.write_text(
             "cliSha256": upper(cli.read_bytes()),
             "actualWpfDpapi": args.producer is not None,
             "cases": results,
+            **({"accountWriters": writers} if writers is not None else {}),
         },
         indent=2,
     )

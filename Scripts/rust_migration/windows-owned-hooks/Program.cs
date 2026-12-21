@@ -6,7 +6,7 @@ using System.Text.Json;
 using System.Windows;
 using CodeRim.Core.Services;
 
-internal static class Program
+internal static partial class Program
 {
     private const BindingFlags Methods = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
     private static readonly Stopwatch Elapsed = Stopwatch.StartNew();
@@ -34,16 +34,20 @@ internal static class Program
         return app.Run();
     }
 
+    private static object? Call(object instance, string name, params object?[] arguments) =>
+        instance.GetType().GetMethod(name, Methods)!.Invoke(instance, arguments);
+
     private static async Task<int> RunOnDispatcher(string mode)
     {
+        var writer = mode.StartsWith("writer-", StringComparison.Ordinal);
+        if (writer) await PrepareWriter(mode);
         var assembly = Assembly.Load("CodeRim");
         var vaultType = assembly.GetType("CodeRim.Windows.Services.CredentialVault", true)!;
         var savedType = assembly.GetType("CodeRim.Windows.Services.SavedAccounts", true)!;
         var vault = Activator.CreateInstance(vaultType)!;
         Phase("vault opened");
-        var saved = Activator.CreateInstance(savedType, Methods, null, [vault, null], null)!;
-        object? Call(object instance, string name, params object?[] arguments) =>
-            instance.GetType().GetMethod(name, Methods)!.Invoke(instance, arguments);
+        var saved = Activator.CreateInstance(savedType, Methods, null, [vault, writer ? WriterLease(assembly) : null], null)!;
+        if (writer) return await CheckWriters(mode, vault, saved);
         if (mode == "-")
         {
             Call(vault, "Delete", "selected-account:claude");
