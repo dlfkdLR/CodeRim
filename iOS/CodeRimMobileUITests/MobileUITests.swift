@@ -166,7 +166,7 @@ final class MobileUITests: XCTestCase {
     @MainActor
     func testAComputerCanBeDisconnectedFromAVisibleMenu() throws {
         let app = XCUIApplication()
-        app.launchArguments = ["--ui-settings"]
+        app.launchArguments = ["--ui-settings", "--ui-versioned-devices"]
         app.launch()
         let options = app.buttons["device-options-mac"]
         guard options.waitForExistence(timeout: 15), app.state == .runningForeground,
@@ -222,6 +222,24 @@ final class MobileUITests: XCTestCase {
         XCTAssertFalse(paste.exists)
         XCTAssertTrue(reopened && action.isEnabled && action.isHittable,
                       "Could not reopen Disconnect Personal Mac after cancellation")
+
+        action.tap()
+        guard title.waitForExistence(timeout: 5), confirm.exists, confirm.isEnabled, confirm.isHittable else {
+            return XCTFail("The reopened Mac menu did not offer confirmation")
+        }
+        confirm.tap()
+        let pc = app.buttons["device-options-pc"]
+        guard title.waitForNonExistence(timeout: 5), options.waitForNonExistence(timeout: 5),
+              !app.buttons["settings-computer-picker"].exists,
+              pc.exists, pc.label == "Options for Work PC", pc.isEnabled, pc.isHittable else {
+            attach("unexpected-disconnect-result", app.screenshot())
+            return XCTFail("Expected only Work PC after confirming the Mac disconnect")
+        }
+        attach("device-disconnected", app.screenshot())
+        pc.tap()
+        let remaining = app.buttons["Disconnect Work PC"]
+        XCTAssertTrue(remaining.waitForExistence(timeout: 5) && remaining.isEnabled && remaining.isHittable,
+                      "The remaining computer's menu is no longer usable")
     }
 
     @MainActor

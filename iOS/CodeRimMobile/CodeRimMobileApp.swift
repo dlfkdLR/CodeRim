@@ -107,8 +107,12 @@ actor DebugSettingsRelay: MobileRelayServing {
     var preferences = MobilePreferences()
     var selectedID = "codex"
     var selectedDeviceID = "mac"
+    private let versionedDevices: Bool
+    private var macDisconnected = false
     var revision = 0
     init(empty: Bool, noServices: Bool, busy: Bool = false, idleUsage: Bool = false) {
+        let flags = ProcessInfo.processInfo.arguments
+        versionedDevices = flags.contains("--ui-versioned-devices") && !flags.contains("--ui-restored-device-ids")
         self.empty = empty; self.noServices = noServices; self.busy = busy; self.idleUsage = idleUsage
     }
     func get<Response: Decodable & Sendable>(_ path: String, token: String) throws -> Response {
@@ -116,9 +120,12 @@ actor DebugSettingsRelay: MobileRelayServing {
         let options: [MobileProviderOption] = (empty || noServices) ? [] : [.init(id: "codex", name: "Codex"), .init(id: "claude", name: "Claude")]
             + (1...80).map { .init(id: "service-\($0)", name: "Service \($0)") }
         let macID = ProcessInfo.processInfo.arguments.contains("--ui-restored-device-ids") ? "pc" : "mac"
-        let devices: [MobileDevice] = empty ? [] : [
-            .init(id: macID, name: "Personal Mac", platform: "macOS", online: true, lastSeen: now),
-            .init(id: "pc", name: "Work PC", platform: "windows", online: false, lastSeen: now - 600)]
+        var devices: [MobileDevice] = empty ? [] : [
+            .init(id: macID, name: "Personal Mac", platform: "macOS", online: true, lastSeen: now,
+                  removalVersion: versionedDevices ? "sample-mac" : nil),
+            .init(id: "pc", name: "Work PC", platform: "windows", online: false, lastSeen: now - 600,
+                  removalVersion: versionedDevices ? "sample-pc" : nil)]
+        if macDisconnected { devices.removeAll { $0.id == "mac" } }
         let selectedDevice = devices.first { $0.id == selectedDeviceID }
         let displayed = options.filter { preferences.providerIDs.isEmpty || preferences.providerIDs.contains($0.id) }
         let selected = displayed.first(where: { $0.id == selectedID }) ?? displayed.first
@@ -154,6 +161,18 @@ actor DebugSettingsRelay: MobileRelayServing {
     func send<Response: Decodable & Sendable, Body: Encodable & Sendable>(
         _ method: String, _ path: String, token: String?, body: Body
     ) throws -> Response {
+        if versionedDevices, path == "/v1/device-removals" {
+            // Only the Mac and its own confirmation may disappear in this scenario.
+            let selection = try JSONDecoder().decode([String: String].self, from: JSONEncoder().encode(body))
+            guard method == "POST", token?.isEmpty == false, !empty, !macDisconnected,
+                  selection == ["deviceID": "mac", "removalVersion": "sample-mac"] else {
+                throw MobileRelayError.rejected(409)
+            }
+            macDisconnected = true
+            selectedDeviceID = "pc"
+            revision += 1
+            return try JSONDecoder().decode(Response.self, from: Data(#"{"ok":true}"#.utf8))
+        }
         if path == "/v1/view" {
             let request = try JSONDecoder().decode(MobileNavigation.self, from: JSONEncoder().encode(body))
             if request.expectedRevision == revision {
