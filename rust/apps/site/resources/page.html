@@ -1,0 +1,92 @@
+<!doctype html>
+<!-- Generated with cargo run --locked -p coderim-site -- --write -->
+<html lang="{{lang}}" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{{title}}</title>
+  <link rel="icon" type="image/svg+xml" href="assets/coderim.svg">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="preview.css">
+  <script src="preview.js" defer></script>
+</head>
+<body class="preview"{{matcher}}>
+  <a class="skip-link" href="#main" {{text:skip}}</a>
+  <header class="section-shell">
+    <a class="brand" href="index.html"><img src="assets/coderim.svg" alt="" width="32" height="32">CodeRim</a>
+    <nav>
+      <a id="switch" href="{{other}}" lang="{{other-lang}}">{{switch}}</a>
+      <a class="button button-small button-outline" href="index.html#download" id="stable" {{text:stable}}</a>
+    </nav>
+  </header>
+  <main class="section-shell" id="main">
+    <div class="intro">
+      <p class="version"><span class="indicator"></span>CodeRim Preview <span id="version">{{version}}</span></p>
+      <h1 {{text:heading}}</h1>
+      <p {{text:lead}}</p>
+      <a class="jump" href="#connections" {{text:find}}</a>
+    </div>
+    <section class="guide" aria-labelledby="guide-title">
+      <h2 id="guide-title" {{text:before}}</h2>
+      <div>
+        <details open>
+          <summary {{text:install}}</summary>
+          <p {{text:builds}}</p>
+          <dl id="builds">{{builds}}</dl>
+          <p {{text:mac}}</p>
+          <p {{text:replace}}</p>
+        </details>
+        <details>
+          <summary {{text:history}}</summary>
+          <p {{text:compare}}</p>
+          <p {{text:revert}}</p>
+        </details>
+        <details>
+          <summary {{text:privacy}}</summary>
+          <p {{text:separate}}</p>
+          <p {{text:sign_in}}</p>
+          <p {{text:sharing}}</p>
+        </details>
+        <details>
+          <summary {{text:limits}}</summary>
+          <p {{text:changes}}</p>
+          <p {{text:remaining}}</p>
+          <p {{text:after}}</p>
+          <strong>macOS · Terminal</strong>
+          <pre class="examples"><code>{{mac_cli}}</code></pre>
+          <strong>Windows · PowerShell</strong>
+          <pre class="examples"><code>{{win_cli}}</code></pre>
+          <a class="manual" href="#recovery" {{text:help}}</a>
+        </details>
+      </div>
+    </section>
+    <section id="recovery" class="guide" aria-labelledby="recovery-title">
+      <h2 id="recovery-title" {{text:recovery}}</h2>
+      <div>
+        <p {{text:recover}}</p>
+        <strong>macOS · Terminal</strong>
+        <pre class="examples"><code>{{mac_recovery}}</code></pre>
+        <strong>Windows · PowerShell</strong>
+        <pre class="examples"><code>{{win_recovery}}</code></pre>
+        <p {{text:confirm}}</p>
+      </div>
+    </section>
+    <section id="connections" aria-labelledby="provider-title">
+      <h2 id="provider-title" {{text:providers}}</h2>
+      <p {{text:instructions}}</p>
+      <div class="search-row" id="search" hidden>
+        <label for="filter" class="sr-only" {{text:field}}</label>
+        <input type="search" id="filter" autocomplete="off" spellcheck="false" maxlength="120" placeholder="{{placeholder}}">
+        <output for="filter" id="matches" aria-live="polite"></output>
+      </div>
+      <label class="charges" hidden><input type="checkbox" id="paid"><span {{text:paid_filter}}</span></label>
+      <ul id="catalog">
+{{catalog}}
+      </ul>
+      <p id="empty" hidden {{text:empty}}</p>
+    </section>
+  </main>
+  <footer class="section-shell"><a href="#main" {{text:top}}</a></footer>
+</body>
+</html>

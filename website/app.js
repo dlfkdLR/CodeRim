@@ -150,6 +150,7 @@
     const anchorTop = anchor?.getBoundingClientRect().top;
     language = value === 'en' ? 'en' : 'ko';
     root.lang = language;
+    document.getElementById("preview-guide").href = `preview.html?lang=${language}`;
     for (const node of translatedNodes) {
       if (language === 'ko') node.innerHTML = originals.get(node);
       else node.textContent = node.dataset.en;

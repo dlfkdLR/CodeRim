@@ -342,6 +342,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "coderim-site"
+version = "2.1.41-rust.1"
+dependencies = [
+ "coderim-contracts",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "coderim-storage"
 version = "2.1.41-rust.1"
 dependencies = [

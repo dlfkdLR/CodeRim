@@ -621,3 +621,7 @@ code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
   .feature-controls { gap: 14px; margin-bottom: 15px; }
   .feature-arrow { width: 42px; height: 42px; }
 }
+
+.preview-link { margin-top: 22px; text-align: center; color: var(--muted); font-size: 13px; }
+.preview-link a { text-decoration: underline; text-underline-offset: .23em; }
+.preview-link a:hover { color: var(--ink); }
