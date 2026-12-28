@@ -1,0 +1,11 @@
+fixture	image	request_clamped	actual	maximum
+A	general-980-680-en-dark-100-end.png	354.0	354.0	354.0
+A	notch-980-680-en-dark-100-end.png	971.0	971.0	971.0
+A	claude-980-680-en-dark-100-end.png	1012.0	1012.0	1012.0
+A	analytics-980-680-en-dark-100-s520.png	520.0	520.0	2391.0
+A	analytics-980-680-en-dark-100-s1090.png	1090.0	1090.0	2391.0
+A	analytics-980-680-en-dark-100-s1660.png	1660.0	1660.0	2391.0
+A	analytics-980-680-en-dark-100-end.png	2391.0	2391.0	2391.0
+A	private-usage-980-680-en-dark-100-s520.png	520.0	520.0	1017.0
+B	projects30-980-680-en-dark-100-end.png	0.0	0.0	0.0
+B	sessionsall-980-680-en-dark-100-end.png	0.0	0.0	0.0

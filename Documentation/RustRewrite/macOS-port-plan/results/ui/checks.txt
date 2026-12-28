@@ -1,0 +1,77 @@
+R0 · cargo test --locked -p coderim-desktop -- usage_dashboard::interface
+test engine::tests::usage_dashboard::interface::two_picker_additions_keep_search_and_detail_selection ... FAILED
+  left: 0
+ right: 1950
+  left: Seven
+ right: Thirty
+test engine::tests::usage_dashboard::interface::session_only_search_keeps_total_and_restores_expanded_rows_on_cancel ... FAILED
+test engine::tests::usage_dashboard::interface::overview_ranges_and_lists_first ... FAILED
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 144 filtered out; finished in 0.09s
+
+R2, R4 · cargo test --locked -p coderim-desktop -- --test-threads=4
+test engine::tests::usage_dashboard::interface::catalog_roles_report_sources_and_oauth_sign_in_availability_are_localized ... ok
+test engine::tests::usage_dashboard::interface::cloud_configuration_from_notch_has_a_return_path_and_the_list_retains_its_own ... ok
+test engine::tests::usage_dashboard::interface::a_temporary_limit_disclosure_is_bound_to_one_card_and_not_logged ... ok
+test engine::tests::usage_dashboard::interface::history_keeps_64_ancestors_and_offers_a_safe_root_after_expiry ... ok
+test engine::tests::usage_dashboard::interface::picker_save_failure_first_failure_and_stale_retry_remain_distinct ... ok
+test engine::tests::usage_dashboard::interface::overview_ranges_and_lists_first ... ok
+test engine::tests::usage_dashboard::interface::fixed_calendar_and_saved_destination_ranges_distinguish_the_31st_day ... ok
+test engine::tests::usage_dashboard::interface::reordering_under_a_filter_keeps_every_hidden_slot ... ok
+test engine::tests::usage_dashboard::interface::two_picker_additions_keep_search_and_detail_selection ... ok
+test engine::tests::usage_dashboard::interface::session_only_search_keeps_total_and_restores_expanded_rows_on_cancel ... ok
+test engine::tests::usage_dashboard::interface::repeated_labels_filtered_before_49_50_51_and_hidden_time_or_project_never_match ... ok
+test engine::tests::account_switch::isolated_lookup_preserves_usage_selection_publication_and_alerts ... ok
+test engine::tests::account_switch::view_discards_changed_login_closed_window_privacy_and_cancelled_requests ... ok
+test engine::tests::payment_consent_is_one_use_and_never_applies_to_bulk_refresh_or_relaunch ... ok
+test engine::tests::usage_dashboard::credit_only_account_cannot_leak_a_hidden_count_through_the_ring_summary ... ok
+test engine::tests::usage_dashboard::extra_limits_and_reset_credits_are_independent_across_every_view ... ok
+test engine::tests::usage_dashboard::searching_and_screen_protection_clear_sensitive_session_data_and_history ... ok
+test engine::tests::usage_dashboard::stale_limits_always_include_the_original_measurement_time ... ok
+test result: ok. 171 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.77s
+
+R2, R4 · cargo clippy --locked -p coderim-desktop -p coderim-macos --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.11s
+
+AppKit · --self-test
+PASS 70 debug provider logos
+PASS marked Korean composition, caret, Command-F eligibility and Command-R refresh
+PASS one AppKit sheet and query, two registrations, duplicate prevention, repeated save failure, retry and Return
+PASS 21 AppKit setup routes and 3 registered routes restore picker query, scroll and focus
+PASS 21 provider transitions at 464x380, 872x604, 980x680, top 0, refresh and Back
+PASS AppKit provider arrows, Space and local drags agree in both directions, ordered account menu
+PASS sidebar drags 200/241/260, focus, manual hide, icon mode and width restoration
+PASS history 1/32/33/64/65, busy to settled focus by identity, search cancellation, expired and revoked scopes
+PASS separate AppKit copy targets for two session identifiers
+PASS 0, 1, 12 saved accounts, same name in different workspaces, Tab to Done, close, reopen and privacy at both sizes
+PASS expired QR dismissal, masked connection form, cleared inputs, retained blank values and private path selection
+PASS Settings menu keeps detail and query, application reopen requests Usage. Invalid session focus falls back.
+
+AppKit · --self-test-layout
+PASS 192 settings layouts, 8734 measured text fields, two appearances and languages, 100% and 150% type
+PASS 48 additional provider, navigation and analytics layouts
+PASS outer 980x680 @1, viewport 764x628pt
+PASS outer 840x560 @1, viewport 624x508pt
+PASS outer 980x680 @1.25, viewport 726x628pt
+PASS outer 667x560 @1, viewport 613x508pt
+PASS outer 668x560 @1, viewport 452x508pt
+PASS 35 AppKit outer frames, 667/668 switch, projects, sessions, 7 days, paired plots, limits and notch preview
+
+AppKit · --self-test-catalog
+PASS AppKit flow with 308 real button actions, 7 chart bars and 12 numeric rows
+PASS 70 providers × 2 languages × 4 privacy/extra states, 181 readings, 64 hidden (35 providers, 8 fully), 70 retained (11 hidden)
+
+AppKit · isolated renderer × 2
+Binary 009be0bc5f8098a6ef45c4f85fb2b70f272865c2a11dd7a3c4adc46f874e9c66
+first A 59 PNGs, 133 measurements
+first B 10 PNGs, 10 measurements
+first D 3 PNGs, 5 measurements
+second A 59 PNGs, 133 measurements
+second B 10 PNGs, 10 measurements
+second D 3 PNGs, 5 measurements
+PASS interface.md and ui.md local links
+PASS gallery links 417 articles 67
+PASS dimensions, counts, hashes
+PASS no absolute paths in logged results
+PASS all current source and artwork hashes, renderer, references
+PASS 67 panels identical to the pre-transition check
+PASS 9 TSV tables identical

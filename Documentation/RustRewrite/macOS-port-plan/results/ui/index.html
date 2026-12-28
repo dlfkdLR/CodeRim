@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CodeRim · macOS 화면 67쌍</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.65 system-ui,sans-serif;--line:color-mix(in srgb,CanvasText 17%,Canvas)}
+body{max-width:1200px;margin:0 auto;padding:1.4rem 4vw 6rem}
+h1{font-size:clamp(1.8rem,4vw,2.9rem);line-height:1.2;letter-spacing:-.04em}
+nav{line-height:2.15;margin-bottom:1rem} nav a{white-space:nowrap}
+a{color:LinkText;text-underline-offset:3px}
+div{position:sticky;top:0;z-index:1;padding:.65rem 0;background:Canvas;border-bottom:1px solid var(--line)}
+label{display:inline-block;cursor:pointer;border:1px solid var(--line);border-radius:.6rem;padding:.4rem 1rem;margin-right:.5rem}
+input{width:1rem;height:1rem;vertical-align:middle}
+body:has(#previous:checked) .after,body:has(#current:checked) .before{display:none}
+body:has(#previous:checked) label[for=previous],body:has(#current:checked) label[for=current]{background:Highlight;color:HighlightText}
+h2,article{scroll-margin-top:6rem}
+h2{font-size:1.4rem;margin:3rem 0 1rem}
+article{margin:1rem 0 2rem;border:1px solid var(--line);border-radius:.75rem;overflow:hidden}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem;padding:.65rem 1rem}
+img{display:block;max-width:100%;height:auto;margin:auto}
+</style>
+<h1 id="top">CodeRim · macOS 화면 67쌍</h1>
+<p>이전과 현재를 전환해 같은 위치에서 확인하세요. 그림의 좌우 설명은 각 비교 대상을 가리킵니다.
+Swift 원본은 고정했습니다. Rust끼리 비교하는 장면에서는 양쪽 모두 다시 그렸습니다.</p>
+<p><a href="../ui.md">검사 결과</a>　<a href="captures.tsv">비교판 기록</a>　<a href="measurements.tsv">창 치수</a>　<a href="readings.tsv">한도 181행</a></p>
+<nav><a href="#group-1">설정 창</a>　<a href="#group-10">서비스와 한도</a>　<a href="#group-23">분석과 검색</a>　<a href="#group-28">서비스 추가와 계정</a>　<a href="#group-34">창 외곽 기준</a>　<a href="#group-40">한국어</a>　<a href="#group-44">첫 실행과 작은 창</a>　<a href="#group-51">기간과 목록</a>　<a href="#group-61">공유·사이드바·계정</a>　<a href="#group-65">빈 이력</a></nav>
+<div role="radiogroup" aria-label="표시할 시점">
+<input id="current" type="radio" name="version" checked><label for="current">현재</label>
+<input id="previous" type="radio" name="version"><label for="previous">이전</label>
+<a href="#top">맨 위로</a>
+</div>
+<main>
+<h2 id="group-1">설정 창</h2>
+<article id="general">
+<header><strong>01　일반 · 기본값 980 × 680 pt · EN · 다크</strong>
+<span><a href="../../../macOS-recheck/ui/general.png">이전 원본</a>　<a href="general.png">현재 원본</a></span></header>
+<a class="after" href="general.png"><img loading="lazy" src="general.png" alt="변경 후 일반 · 기본값 980 × 680 pt · EN · 다크 — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/general.png"><img loading="lazy" src="../../../macOS-recheck/ui/general.png" alt="변경 전 일반 · 기본값 980 × 680 pt · EN · 다크"></a>
+</article>
+<article id="usage">
+<header><strong>02　사용량 분석 · 기본값 980 × 680 pt · EN · 다크</strong>
+<span><a href="../../../macOS-recheck/ui/usage.png">이전 원본</a>　<a href="usage.png">현재 원본</a></span></header>
+<a class="after" href="usage.png"><img loading="lazy" src="usage.png" alt="변경 후 사용량 분석 · 기본값 980 × 680 pt · EN · 다크 — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/usage.png"><img loading="lazy" src="../../../macOS-recheck/ui/usage.png" alt="변경 전 사용량 분석 · 기본값 980 × 680 pt · EN · 다크"></a>
+</article>
+<article id="providers">
+<header><strong>03　제공업체 · 기본값 980 × 680 pt · EN · 다크</strong>
+<span><a href="../../../macOS-recheck/ui/providers.png">이전 원본</a>　<a href="providers.png">현재 원본</a></span></header>
+<a class="after" href="providers.png"><img loading="lazy" src="providers.png" alt="변경 후 제공업체 · 기본값 980 × 680 pt · EN · 다크 — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/providers.png"><img loading="lazy" src="../../../macOS-recheck/ui/providers.png" alt="변경 전 제공업체 · 기본값 980 × 680 pt · EN · 다크"></a>
+</article>
+<article id="notch">
+<header><strong>04　노치 · 기본값 980 × 680 pt · EN · 다크</strong>
+<span><a href="../../../macOS-recheck/ui/notch.png">이전 원본</a>　<a href="notch.png">현재 원본</a></span></header>
+<a class="after" href="notch.png"><img loading="lazy" src="notch.png" alt="변경 후 노치 · 기본값 980 × 680 pt · EN · 다크 — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/notch.png"><img loading="lazy" src="../../../macOS-recheck/ui/notch.png" alt="변경 전 노치 · 기본값 980 × 680 pt · EN · 다크"></a>
+</article>
+<article id="diagnostics">
+<header><strong>05　진단 · 기본값 980 × 680 pt · EN · 다크</strong>
+<span><a href="../../../macOS-recheck/ui/diagnostics.png">이전 원본</a>　<a href="diagnostics.png">현재 원본</a></span></header>
+<a class="after" href="diagnostics.png"><img loading="lazy" src="diagnostics.png" alt="변경 후 진단 · 기본값 980 × 680 pt · EN · 다크 — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/diagnostics.png"><img loading="lazy" src="../../../macOS-recheck/ui/diagnostics.png" alt="변경 전 진단 · 기본값 980 × 680 pt · EN · 다크"></a>
+</article>
+<article id="information">
+<header><strong>06　정보 · 기본값 980 × 680 pt · EN · 다크</strong>
+<span><a href="../../../macOS-recheck/ui/information.png">이전 원본</a>　<a href="information.png">현재 원본</a></span></header>
+<a class="after" href="information.png"><img loading="lazy" src="information.png" alt="변경 후 정보 · 기본값 980 × 680 pt · EN · 다크 — Swift 2.1.41 / Rust Preview · AppKit"></a>
+<a class="before" href="../../../macOS-recheck/ui/information.png"><img loading="lazy" src="../../../macOS-recheck/ui/information.png" alt="변경 전 정보 · 기본값 980 × 680 pt · EN · 다크"></a>
+</article>
+<article id="general-end">
+<header><strong>07　일반 · 각 화면 맨 아래 · EN · 다크</strong>
+<span><a href="../../../macOS-recheck/ui/general-end.png">이전 원본</a>　<a href="general-end.png">현재 원본</a></span></header>
+<a class="after" href="general-end.png"><img loading="lazy" src="general-end.png" alt="변경 후 일반 · 각 화면 맨 아래 · EN · 다크 — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/general-end.png"><img loading="lazy" src="../../../macOS-recheck/ui/general-end.png" alt="변경 전 일반 · 각 화면 맨 아래 · EN · 다크"></a>
+</article>
+<article id="notch-end">
+<header><strong>08　노치 · 각 화면 맨 아래 · EN · 다크</strong>
+<span><a href="../../../macOS-recheck/ui/notch-end.png">이전 원본</a>　<a href="notch-end.png">현재 원본</a></span></header>
+<a class="after" href="notch-end.png"><img loading="lazy" src="notch-end.png" alt="변경 후 노치 · 각 화면 맨 아래 · EN · 다크 — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/notch-end.png"><img loading="lazy" src="../../../macOS-recheck/ui/notch-end.png" alt="변경 전 노치 · 각 화면 맨 아래 · EN · 다크"></a>
+</article>
+<article id="claude-end">
+<header><strong>09　Claude Code · 각 화면 맨 아래 · EN · 다크</strong>
+<span><a href="../../../macOS-recheck/ui/claude-end.png">이전 원본</a>　<a href="claude-end.png">현재 원본</a></span></header>
+<a class="after" href="claude-end.png"><img loading="lazy" src="claude-end.png" alt="변경 후 Claude Code · 각 화면 맨 아래 · EN · 다크 — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/claude-end.png"><img loading="lazy" src="../../../macOS-recheck/ui/claude-end.png" alt="변경 전 Claude Code · 각 화면 맨 아래 · EN · 다크"></a>
+</article>
+<h2 id="group-10">서비스와 한도</h2>
+<article id="codex">
+<header><strong>10　Codex 상세 · 기본값 980 × 680 pt</strong>
+<span><a href="../../../macOS-recheck/ui/codex.png">이전 원본</a>　<a href="codex.png">현재 원본</a></span></header>
+<a class="after" href="codex.png"><img loading="lazy" src="codex.png" alt="변경 후 Codex 상세 · 기본값 980 × 680 pt — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/codex.png"><img loading="lazy" src="../../../macOS-recheck/ui/codex.png" alt="변경 전 Codex 상세 · 기본값 980 × 680 pt"></a>
+</article>
+<article id="claude">
+<header><strong>11　Claude Code 상세 · 기본값 980 × 680 pt</strong>
+<span><a href="../../../macOS-recheck/ui/claude.png">이전 원본</a>　<a href="claude.png">현재 원본</a></span></header>
+<a class="after" href="claude.png"><img loading="lazy" src="claude.png" alt="변경 후 Claude Code 상세 · 기본값 980 × 680 pt — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/claude.png"><img loading="lazy" src="../../../macOS-recheck/ui/claude.png" alt="변경 전 Claude Code 상세 · 기본값 980 × 680 pt"></a>
+</article>
+<article id="overview">
+<header><strong>12　개요 · 기본값 980 × 680 pt</strong>
+<span><a href="../../../macOS-recheck/ui/overview.png">이전 원본</a>　<a href="overview.png">현재 원본</a></span></header>
+<a class="after" href="overview.png"><img loading="lazy" src="overview.png" alt="변경 후 개요 · 기본값 980 × 680 pt — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/overview.png"><img loading="lazy" src="../../../macOS-recheck/ui/overview.png" alt="변경 전 개요 · 기본값 980 × 680 pt"></a>
+</article>
+<article id="limits">
+<header><strong>13　Codex 한도 · 기본값 980 × 680 pt</strong>
+<span><a href="../../../macOS-recheck/ui/limits.png">이전 원본</a>　<a href="limits.png">현재 원본</a></span></header>
+<a class="after" href="limits.png"><img loading="lazy" src="limits.png" alt="변경 후 Codex 한도 · 기본값 980 × 680 pt — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/limits.png"><img loading="lazy" src="../../../macOS-recheck/ui/limits.png" alt="변경 전 Codex 한도 · 기본값 980 × 680 pt"></a>
+</article>
+<article id="claude-usage">
+<header><strong>14　Claude Code 분석 · 기본값 980 × 680 pt</strong>
+<span><a href="../../../macOS-recheck/ui/claude-usage.png">이전 원본</a>　<a href="claude-usage.png">현재 원본</a></span></header>
+<a class="after" href="claude-usage.png"><img loading="lazy" src="claude-usage.png" alt="변경 후 Claude Code 분석 · 기본값 980 × 680 pt — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/claude-usage.png"><img loading="lazy" src="../../../macOS-recheck/ui/claude-usage.png" alt="변경 전 Claude Code 분석 · 기본값 980 × 680 pt"></a>
+</article>
+<article id="claude-limits">
+<header><strong>15　Claude Code 한도 · 기본값 980 × 680 pt</strong>
+<span><a href="../../../macOS-recheck/ui/claude-limits.png">이전 원본</a>　<a href="claude-limits.png">현재 원본</a></span></header>
+<a class="after" href="claude-limits.png"><img loading="lazy" src="claude-limits.png" alt="변경 후 Claude Code 한도 · 기본값 980 × 680 pt — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/claude-limits.png"><img loading="lazy" src="../../../macOS-recheck/ui/claude-limits.png" alt="변경 전 Claude Code 한도 · 기본값 980 × 680 pt"></a>
+</article>
+<article id="stale">
+<header><strong>16　마지막 한도 보관 · 기본값 980 × 680 pt</strong>
+<span><a href="../../../macOS-recheck/ui/stale.png">이전 원본</a>　<a href="stale.png">현재 원본</a></span></header>
+<a class="after" href="stale.png"><img loading="lazy" src="stale.png" alt="변경 후 마지막 한도 보관 · 기본값 980 × 680 pt — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/stale.png"><img loading="lazy" src="../../../macOS-recheck/ui/stale.png" alt="변경 전 마지막 한도 보관 · 기본값 980 × 680 pt"></a>
+</article>
+<article id="failed">
+<header><strong>17　조회 실패 · 캐시 없음 · 기본값 980 × 680 pt</strong>
+<span><a href="../../../macOS-recheck/ui/failed.png">이전 원본</a>　<a href="failed.png">현재 원본</a></span></header>
+<a class="after" href="failed.png"><img loading="lazy" src="failed.png" alt="변경 후 조회 실패 · 캐시 없음 · 기본값 980 × 680 pt — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/failed.png"><img loading="lazy" src="../../../macOS-recheck/ui/failed.png" alt="변경 전 조회 실패 · 캐시 없음 · 기본값 980 × 680 pt"></a>
+</article>
+<article id="nothing">
+<header><strong>18　추가한 제공업체 없음 · 기본값 980 × 680 pt</strong>
+<span><a href="../../../macOS-recheck/ui/nothing.png">이전 원본</a>　<a href="nothing.png">현재 원본</a></span></header>
+<a class="after" href="nothing.png"><img loading="lazy" src="nothing.png" alt="변경 후 추가한 제공업체 없음 · 기본값 980 × 680 pt — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/nothing.png"><img loading="lazy" src="../../../macOS-recheck/ui/nothing.png" alt="변경 전 추가한 제공업체 없음 · 기본값 980 × 680 pt"></a>
+</article>
+<article id="today">
+<header><strong>19　상세 · 오늘 · 기본값 980 × 680 pt</strong>
+<span><a href="../../../macOS-recheck/ui/today.png">이전 원본</a>　<a href="today.png">현재 원본</a></span></header>
+<a class="after" href="today.png"><img loading="lazy" src="today.png" alt="변경 후 상세 · 오늘 · 기본값 980 × 680 pt — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/today.png"><img loading="lazy" src="../../../macOS-recheck/ui/today.png" alt="변경 전 상세 · 오늘 · 기본값 980 × 680 pt"></a>
+</article>
+<article id="model">
+<header><strong>20　모델별 분석 · 기본값 980 × 680 pt</strong>
+<span><a href="../../../macOS-recheck/ui/model.png">이전 원본</a>　<a href="model.png">현재 원본</a></span></header>
+<a class="after" href="model.png"><img loading="lazy" src="model.png" alt="변경 후 모델별 분석 · 기본값 980 × 680 pt — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/model.png"><img loading="lazy" src="../../../macOS-recheck/ui/model.png" alt="변경 전 모델별 분석 · 기본값 980 × 680 pt"></a>
+</article>
+<article id="analyticsall">
+<header><strong>21　전체 기간 분석 · 기본값 980 × 680 pt</strong>
+<span><a href="../../../macOS-recheck/ui/analyticsall.png">이전 원본</a>　<a href="analyticsall.png">현재 원본</a></span></header>
+<a class="after" href="analyticsall.png"><img loading="lazy" src="analyticsall.png" alt="변경 후 전체 기간 분석 · 기본값 980 × 680 pt — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/analyticsall.png"><img loading="lazy" src="../../../macOS-recheck/ui/analyticsall.png" alt="변경 전 전체 기간 분석 · 기본값 980 × 680 pt"></a>
+</article>
+<article id="bucket">
+<header><strong>22　마지막 날짜 선택 · 기본값 980 × 680 pt</strong>
+<span><a href="../../../macOS-recheck/ui/bucket.png">이전 원본</a>　<a href="bucket.png">현재 원본</a></span></header>
+<a class="after" href="bucket.png"><img loading="lazy" src="bucket.png" alt="변경 후 마지막 날짜 선택 · 기본값 980 × 680 pt — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/bucket.png"><img loading="lazy" src="../../../macOS-recheck/ui/bucket.png" alt="변경 전 마지막 날짜 선택 · 기본값 980 × 680 pt"></a>
+</article>
+<h2 id="group-23">분석과 검색</h2>
+<article id="sessions">
+<header><strong>23　세션과 프로젝트 · 520 pt 스크롤</strong>
+<span><a href="../../../macOS-recheck/ui/sessions.png">이전 원본</a>　<a href="sessions.png">현재 원본</a></span></header>
+<a class="after" href="sessions.png"><img loading="lazy" src="sessions.png" alt="변경 후 세션과 프로젝트 · 520 pt 스크롤 — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/sessions.png"><img loading="lazy" src="../../../macOS-recheck/ui/sessions.png" alt="변경 전 세션과 프로젝트 · 520 pt 스크롤"></a>
+</article>
+<article id="tools">
+<header><strong>24　도구와 스킬 · 1090 pt 스크롤</strong>
+<span><a href="../../../macOS-recheck/ui/tools.png">이전 원본</a>　<a href="tools.png">현재 원본</a></span></header>
+<a class="after" href="tools.png"><img loading="lazy" src="tools.png" alt="변경 후 도구와 스킬 · 1090 pt 스크롤 — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/tools.png"><img loading="lazy" src="../../../macOS-recheck/ui/tools.png" alt="변경 전 도구와 스킬 · 1090 pt 스크롤"></a>
+</article>
+<article id="messages">
+<header><strong>25　메시지와 활동 · 1660 pt 스크롤</strong>
+<span><a href="../../../macOS-recheck/ui/messages.png">이전 원본</a>　<a href="messages.png">현재 원본</a></span></header>
+<a class="after" href="messages.png"><img loading="lazy" src="messages.png" alt="변경 후 메시지와 활동 · 1660 pt 스크롤 — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/messages.png"><img loading="lazy" src="../../../macOS-recheck/ui/messages.png" alt="변경 전 메시지와 활동 · 1660 pt 스크롤"></a>
+</article>
+<article id="activity">
+<header><strong>26　하단 활동 · 각 화면 맨 아래</strong>
+<span><a href="../../../macOS-recheck/ui/activity.png">이전 원본</a>　<a href="activity.png">현재 원본</a></span></header>
+<a class="after" href="activity.png"><img loading="lazy" src="activity.png" alt="변경 후 하단 활동 · 각 화면 맨 아래 — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/activity.png"><img loading="lazy" src="../../../macOS-recheck/ui/activity.png" alt="변경 전 하단 활동 · 각 화면 맨 아래"></a>
+</article>
+<article id="no-result">
+<header><strong>27　검색 결과 없음 · xyznonexistent</strong>
+<span><a href="../../../macOS-recheck/ui/no-result.png">이전 원본</a>　<a href="no-result.png">현재 원본</a></span></header>
+<a class="after" href="no-result.png"><img loading="lazy" src="no-result.png" alt="변경 후 검색 결과 없음 · xyznonexistent — Swift · 세션 검색 위치 / Rust Preview · 검색 후 상단"></a>
+<a class="before" href="../../../macOS-recheck/ui/no-result.png"><img loading="lazy" src="../../../macOS-recheck/ui/no-result.png" alt="변경 전 검색 결과 없음 · xyznonexistent"></a>
+</article>
+<h2 id="group-28">서비스 추가와 계정</h2>
+<article id="picker">
+<header><strong>28　추가 · 600 × 520 pt</strong>
+<span><a href="../../../macOS-recheck/ui/picker.png">이전 원본</a>　<a href="picker.png">현재 원본</a></span></header>
+<a class="after" href="picker.png"><img loading="lazy" src="picker.png" alt="변경 후 추가 · 600 × 520 pt — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/picker.png"><img loading="lazy" src="../../../macOS-recheck/ui/picker.png" alt="변경 전 추가 · 600 × 520 pt"></a>
+</article>
+<article id="aws">
+<header><strong>29　검색 · aws</strong>
+<span><a href="../../../macOS-recheck/ui/aws.png">이전 원본</a>　<a href="aws.png">현재 원본</a></span></header>
+<a class="after" href="aws.png"><img loading="lazy" src="aws.png" alt="변경 후 검색 · aws — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/aws.png"><img loading="lazy" src="../../../macOS-recheck/ui/aws.png" alt="변경 전 검색 · aws"></a>
+</article>
+<article id="codex-search">
+<header><strong>30　검색 · codex</strong>
+<span><a href="../../../macOS-recheck/ui/codex-search.png">이전 원본</a>　<a href="codex-search.png">현재 원본</a></span></header>
+<a class="after" href="codex-search.png"><img loading="lazy" src="codex-search.png" alt="변경 후 검색 · codex — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/codex-search.png"><img loading="lazy" src="../../../macOS-recheck/ui/codex-search.png" alt="변경 전 검색 · codex"></a>
+</article>
+<article id="none">
+<header><strong>31　검색 · xyznonexistent</strong>
+<span><a href="../../../macOS-recheck/ui/none.png">이전 원본</a>　<a href="none.png">현재 원본</a></span></header>
+<a class="after" href="none.png"><img loading="lazy" src="none.png" alt="변경 후 검색 · xyznonexistent — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/none.png"><img loading="lazy" src="../../../macOS-recheck/ui/none.png" alt="변경 전 검색 · xyznonexistent"></a>
+</article>
+<article id="account">
+<header><strong>32　계정 · 560 × 400 pt</strong>
+<span><a href="../../../macOS-recheck/ui/account.png">이전 원본</a>　<a href="account.png">현재 원본</a></span></header>
+<a class="after" href="account.png"><img loading="lazy" src="account.png" alt="변경 후 계정 · 560 × 400 pt — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/account.png"><img loading="lazy" src="../../../macOS-recheck/ui/account.png" alt="변경 전 계정 · 560 × 400 pt"></a>
+</article>
+<article id="account-small">
+<header><strong>33　계정 · 500 × 300 pt</strong>
+<span><a href="../../../macOS-recheck/ui/account-small.png">이전 원본</a>　<a href="account-small.png">현재 원본</a></span></header>
+<a class="after" href="account-small.png"><img loading="lazy" src="account-small.png" alt="변경 후 계정 · 500 × 300 pt — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/account-small.png"><img loading="lazy" src="../../../macOS-recheck/ui/account-small.png" alt="변경 전 계정 · 500 × 300 pt"></a>
+</article>
+<h2 id="group-34">창 외곽 기준</h2>
+<article id="frame-usage">
+<header><strong>34　사용량 분석 · 외곽 980 × 680 pt · 제목 영역 제외</strong>
+<span><a href="../../../macOS-recheck/ui/frame-usage.png">이전 원본</a>　<a href="frame-usage.png">현재 원본</a></span></header>
+<a class="after" href="frame-usage.png"><img loading="lazy" src="frame-usage.png" alt="변경 후 사용량 분석 · 외곽 980 × 680 pt · 제목 영역 제외 — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/frame-usage.png"><img loading="lazy" src="../../../macOS-recheck/ui/frame-usage.png" alt="변경 전 사용량 분석 · 외곽 980 × 680 pt · 제목 영역 제외"></a>
+</article>
+<article id="frame-notch">
+<header><strong>35　노치 · 외곽 980 × 680 pt · 제목 영역 제외</strong>
+<span><a href="../../../macOS-recheck/ui/frame-notch.png">이전 원본</a>　<a href="frame-notch.png">현재 원본</a></span></header>
+<a class="after" href="frame-notch.png"><img loading="lazy" src="frame-notch.png" alt="변경 후 노치 · 외곽 980 × 680 pt · 제목 영역 제외 — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/frame-notch.png"><img loading="lazy" src="../../../macOS-recheck/ui/frame-notch.png" alt="변경 전 노치 · 외곽 980 × 680 pt · 제목 영역 제외"></a>
+</article>
+<article id="frame-today">
+<header><strong>36　상세 · 오늘 · 외곽 840 × 560 pt · 제목 영역 제외</strong>
+<span><a href="../../../macOS-recheck/ui/frame-today.png">이전 원본</a>　<a href="frame-today.png">현재 원본</a></span></header>
+<a class="after" href="frame-today.png"><img loading="lazy" src="frame-today.png" alt="변경 후 상세 · 오늘 · 외곽 840 × 560 pt · 제목 영역 제외 — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/frame-today.png"><img loading="lazy" src="../../../macOS-recheck/ui/frame-today.png" alt="변경 전 상세 · 오늘 · 외곽 840 × 560 pt · 제목 영역 제외"></a>
+</article>
+<article id="frame-providers">
+<header><strong>37　제공업체 · 외곽 840 × 560 pt · 제목 영역 제외</strong>
+<span><a href="../../../macOS-recheck/ui/frame-providers.png">이전 원본</a>　<a href="frame-providers.png">현재 원본</a></span></header>
+<a class="after" href="frame-providers.png"><img loading="lazy" src="frame-providers.png" alt="변경 후 제공업체 · 외곽 840 × 560 pt · 제목 영역 제외 — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/frame-providers.png"><img loading="lazy" src="../../../macOS-recheck/ui/frame-providers.png" alt="변경 전 제공업체 · 외곽 840 × 560 pt · 제목 영역 제외"></a>
+</article>
+<article id="frame-overview">
+<header><strong>38　개요 · 외곽 840 × 560 pt · 제목 영역 제외</strong>
+<span><a href="../../../macOS-recheck/ui/frame-overview.png">이전 원본</a>　<a href="frame-overview.png">현재 원본</a></span></header>
+<a class="after" href="frame-overview.png"><img loading="lazy" src="frame-overview.png" alt="변경 후 개요 · 외곽 840 × 560 pt · 제목 영역 제외 — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/frame-overview.png"><img loading="lazy" src="../../../macOS-recheck/ui/frame-overview.png" alt="변경 전 개요 · 외곽 840 × 560 pt · 제목 영역 제외"></a>
+</article>
+<article id="frame-limits">
+<header><strong>39　한도 · 외곽 840 × 560 pt · 제목 영역 제외</strong>
+<span><a href="../../../macOS-recheck/ui/frame-limits.png">이전 원본</a>　<a href="frame-limits.png">현재 원본</a></span></header>
+<a class="after" href="frame-limits.png"><img loading="lazy" src="frame-limits.png" alt="변경 후 한도 · 외곽 840 × 560 pt · 제목 영역 제외 — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/frame-limits.png"><img loading="lazy" src="../../../macOS-recheck/ui/frame-limits.png" alt="변경 전 한도 · 외곽 840 × 560 pt · 제목 영역 제외"></a>
+</article>
+<h2 id="group-40">한국어</h2>
+<article id="ko-dark">
+<header><strong>40　사용량 분석 · 980 × 680 pt · KO 요청 · 다크</strong>
+<span><a href="../../../macOS-recheck/ui/ko-dark.png">이전 원본</a>　<a href="ko-dark.png">현재 원본</a></span></header>
+<a class="after" href="ko-dark.png"><img loading="lazy" src="ko-dark.png" alt="변경 후 사용량 분석 · 980 × 680 pt · KO 요청 · 다크 — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/ko-dark.png"><img loading="lazy" src="../../../macOS-recheck/ui/ko-dark.png" alt="변경 전 사용량 분석 · 980 × 680 pt · KO 요청 · 다크"></a>
+</article>
+<article id="ko-providers">
+<header><strong>41　제공업체 · 840 × 560 pt · KO 요청 · 라이트</strong>
+<span><a href="../../../macOS-recheck/ui/ko-providers.png">이전 원본</a>　<a href="ko-providers.png">현재 원본</a></span></header>
+<a class="after" href="ko-providers.png"><img loading="lazy" src="ko-providers.png" alt="변경 후 제공업체 · 840 × 560 pt · KO 요청 · 라이트 — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/ko-providers.png"><img loading="lazy" src="../../../macOS-recheck/ui/ko-providers.png" alt="변경 전 제공업체 · 840 × 560 pt · KO 요청 · 라이트"></a>
+</article>
+<article id="ko-usage">
+<header><strong>42　사용량 분석 · 840 × 560 pt · KO 요청 · 라이트</strong>
+<span><a href="../../../macOS-recheck/ui/ko-usage.png">이전 원본</a>　<a href="ko-usage.png">현재 원본</a></span></header>
+<a class="after" href="ko-usage.png"><img loading="lazy" src="ko-usage.png" alt="변경 후 사용량 분석 · 840 × 560 pt · KO 요청 · 라이트 — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/ko-usage.png"><img loading="lazy" src="../../../macOS-recheck/ui/ko-usage.png" alt="변경 전 사용량 분석 · 840 × 560 pt · KO 요청 · 라이트"></a>
+</article>
+<article id="ko-general">
+<header><strong>43　일반 · 980 × 680 pt · KO 요청 · 라이트</strong>
+<span><a href="../../../macOS-recheck/ui/ko-general.png">이전 원본</a>　<a href="ko-general.png">현재 원본</a></span></header>
+<a class="after" href="ko-general.png"><img loading="lazy" src="ko-general.png" alt="변경 후 일반 · 980 × 680 pt · KO 요청 · 라이트 — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/ko-general.png"><img loading="lazy" src="../../../macOS-recheck/ui/ko-general.png" alt="변경 전 일반 · 980 × 680 pt · KO 요청 · 라이트"></a>
+</article>
+<h2 id="group-44">첫 실행과 작은 창</h2>
+<article id="onboarding">
+<header><strong>44　기본값 980 × 680 pt · EN · 다크</strong>
+<span><a href="../../../macOS-recheck/ui/onboarding.png">이전 원본</a>　<a href="onboarding.png">현재 원본</a></span></header>
+<a class="after" href="onboarding.png"><img loading="lazy" src="onboarding.png" alt="변경 후 기본값 980 × 680 pt · EN · 다크 — Rust Preview · 처음 열 때의 일반 화면 / Rust Preview · 제공업체가 없을 때의 사용량"></a>
+<a class="before" href="../../../macOS-recheck/ui/onboarding.png"><img loading="lazy" src="../../../macOS-recheck/ui/onboarding.png" alt="변경 전 기본값 980 × 680 pt · EN · 다크"></a>
+</article>
+<article id="provider-search">
+<header><strong>45　기본값 980 × 680 pt · EN · 다크</strong>
+<span><a href="../../../macOS-recheck/ui/provider-search.png">이전 원본</a>　<a href="provider-search.png">현재 원본</a></span></header>
+<a class="after" href="provider-search.png"><img loading="lazy" src="provider-search.png" alt="변경 후 기본값 980 × 680 pt · EN · 다크 — Rust Preview · 제공업체 검색 / Rust Preview · 결과 없음"></a>
+<a class="before" href="../../../macOS-recheck/ui/provider-search.png"><img loading="lazy" src="../../../macOS-recheck/ui/provider-search.png" alt="변경 전 기본값 980 × 680 pt · EN · 다크"></a>
+</article>
+<article id="privacy">
+<header><strong>46　기본값 980 × 680 pt · EN · 다크</strong>
+<span><a href="../../../macOS-recheck/ui/privacy.png">이전 원본</a>　<a href="privacy.png">현재 원본</a></span></header>
+<a class="after" href="privacy.png"><img loading="lazy" src="privacy.png" alt="변경 후 기본값 980 × 680 pt · EN · 다크 — Rust Preview · 화면 공유 모드 끔 / Rust Preview · 화면 공유 모드 켬"></a>
+<a class="before" href="../../../macOS-recheck/ui/privacy.png"><img loading="lazy" src="../../../macOS-recheck/ui/privacy.png" alt="변경 전 기본값 980 × 680 pt · EN · 다크"></a>
+</article>
+<article id="compact-usage">
+<header><strong>47　분석 · 464 × 380 pt · 한국어</strong>
+<span><a href="../../../macOS-recheck/ui/compact-usage.png">이전 원본</a>　<a href="compact-usage.png">현재 원본</a></span></header>
+<a class="after" href="compact-usage.png"><img loading="lazy" src="compact-usage.png" alt="변경 후 분석 · 464 × 380 pt · 한국어 — Rust Preview · 100% / Rust Preview · 150%"></a>
+<a class="before" href="../../../macOS-recheck/ui/compact-usage.png"><img loading="lazy" src="../../../macOS-recheck/ui/compact-usage.png" alt="변경 전 분석 · 464 × 380 pt · 한국어"></a>
+</article>
+<article id="compact-providers">
+<header><strong>48　제공업체 · 464 × 380 pt · 한국어</strong>
+<span><a href="../../../macOS-recheck/ui/compact-providers.png">이전 원본</a>　<a href="compact-providers.png">현재 원본</a></span></header>
+<a class="after" href="compact-providers.png"><img loading="lazy" src="compact-providers.png" alt="변경 후 제공업체 · 464 × 380 pt · 한국어 — Rust Preview · 100% / Rust Preview · 150%"></a>
+<a class="before" href="../../../macOS-recheck/ui/compact-providers.png"><img loading="lazy" src="../../../macOS-recheck/ui/compact-providers.png" alt="변경 전 제공업체 · 464 × 380 pt · 한국어"></a>
+</article>
+<article id="compact-general">
+<header><strong>49　일반 · 464 × 380 pt · 한국어</strong>
+<span><a href="../../../macOS-recheck/ui/compact-general.png">이전 원본</a>　<a href="compact-general.png">현재 원본</a></span></header>
+<a class="after" href="compact-general.png"><img loading="lazy" src="compact-general.png" alt="변경 후 일반 · 464 × 380 pt · 한국어 — Rust Preview · 100% / Rust Preview · 150%"></a>
+<a class="before" href="../../../macOS-recheck/ui/compact-general.png"><img loading="lazy" src="../../../macOS-recheck/ui/compact-general.png" alt="변경 전 일반 · 464 × 380 pt · 한국어"></a>
+</article>
+<article id="picker-small">
+<header><strong>50　추가 · EN · 다크</strong>
+<span><a href="../../../macOS-recheck/ui/picker-small.png">이전 원본</a>　<a href="picker-small.png">현재 원본</a></span></header>
+<a class="after" href="picker-small.png"><img loading="lazy" src="picker-small.png" alt="변경 후 추가 · EN · 다크 — Rust Preview · 600 × 520 pt / Rust Preview · 작은 창"></a>
+<a class="before" href="../../../macOS-recheck/ui/picker-small.png"><img loading="lazy" src="../../../macOS-recheck/ui/picker-small.png" alt="변경 전 추가 · EN · 다크"></a>
+</article>
+<h2 id="group-51">기간과 목록</h2>
+<article id="two-overview">
+<header><strong>51　개요 · 오늘과 10일 전 · 기본값 980 × 680 pt</strong>
+<span><a href="../../../macOS-recheck/ui/two-overview.png">이전 원본</a>　<a href="two-overview.png">현재 원본</a></span></header>
+<a class="after" href="two-overview.png"><img loading="lazy" src="two-overview.png" alt="변경 후 개요 · 오늘과 10일 전 · 기본값 980 × 680 pt — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/two-overview.png"><img loading="lazy" src="../../../macOS-recheck/ui/two-overview.png" alt="변경 전 개요 · 오늘과 10일 전 · 기본값 980 × 680 pt"></a>
+</article>
+<article id="two-analytics">
+<header><strong>52　분석 · 동일한 30일 · 기본값 980 × 680 pt</strong>
+<span><a href="../../../macOS-recheck/ui/two-analytics.png">이전 원본</a>　<a href="two-analytics.png">현재 원본</a></span></header>
+<a class="after" href="two-analytics.png"><img loading="lazy" src="two-analytics.png" alt="변경 후 분석 · 동일한 30일 · 기본값 980 × 680 pt — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/two-analytics.png"><img loading="lazy" src="../../../macOS-recheck/ui/two-analytics.png" alt="변경 전 분석 · 동일한 30일 · 기본값 980 × 680 pt"></a>
+</article>
+<article id="two-projects">
+<header><strong>53　프로젝트 · 기본 기간 · 기본값 980 × 680 pt</strong>
+<span><a href="../../../macOS-recheck/ui/two-projects.png">이전 원본</a>　<a href="two-projects.png">현재 원본</a></span></header>
+<a class="after" href="two-projects.png"><img loading="lazy" src="two-projects.png" alt="변경 후 프로젝트 · 기본 기간 · 기본값 980 × 680 pt — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/two-projects.png"><img loading="lazy" src="../../../macOS-recheck/ui/two-projects.png" alt="변경 전 프로젝트 · 기본 기간 · 기본값 980 × 680 pt"></a>
+</article>
+<article id="two-sessions">
+<header><strong>54　세션 · 기본 기간 · 기본값 980 × 680 pt</strong>
+<span><a href="../../../macOS-recheck/ui/two-sessions.png">이전 원본</a>　<a href="two-sessions.png">현재 원본</a></span></header>
+<a class="after" href="two-sessions.png"><img loading="lazy" src="two-sessions.png" alt="변경 후 세션 · 기본 기간 · 기본값 980 × 680 pt — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/two-sessions.png"><img loading="lazy" src="../../../macOS-recheck/ui/two-sessions.png" alt="변경 전 세션 · 기본 기간 · 기본값 980 × 680 pt"></a>
+</article>
+<article id="two-usage">
+<header><strong>55　개요에서 사용량 · 기본 기간 · 기본값 980 × 680 pt</strong>
+<span><a href="../../../macOS-recheck/ui/two-usage.png">이전 원본</a>　<a href="two-usage.png">현재 원본</a></span></header>
+<a class="after" href="two-usage.png"><img loading="lazy" src="two-usage.png" alt="변경 후 개요에서 사용량 · 기본 기간 · 기본값 980 × 680 pt — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/two-usage.png"><img loading="lazy" src="../../../macOS-recheck/ui/two-usage.png" alt="변경 전 개요에서 사용량 · 기본 기간 · 기본값 980 × 680 pt"></a>
+</article>
+<article id="two-week">
+<header><strong>56　이번 주 · 같은 기간 · 기본값 980 × 680 pt</strong>
+<span><a href="../../../macOS-recheck/ui/two-week.png">이전 원본</a>　<a href="two-week.png">현재 원본</a></span></header>
+<a class="after" href="two-week.png"><img loading="lazy" src="two-week.png" alt="변경 후 이번 주 · 같은 기간 · 기본값 980 × 680 pt — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/two-week.png"><img loading="lazy" src="../../../macOS-recheck/ui/two-week.png" alt="변경 전 이번 주 · 같은 기간 · 기본값 980 × 680 pt"></a>
+</article>
+<article id="two-projects30">
+<header><strong>57　프로젝트 · 동일한 30일 · 기본값 980 × 680 pt</strong>
+<span><a href="../../../macOS-recheck/ui/two-projects30.png">이전 원본</a>　<a href="two-projects30.png">현재 원본</a></span></header>
+<a class="after" href="two-projects30.png"><img loading="lazy" src="two-projects30.png" alt="변경 후 프로젝트 · 동일한 30일 · 기본값 980 × 680 pt — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/two-projects30.png"><img loading="lazy" src="../../../macOS-recheck/ui/two-projects30.png" alt="변경 전 프로젝트 · 동일한 30일 · 기본값 980 × 680 pt"></a>
+</article>
+<article id="two-sessionsall">
+<header><strong>58　세션 · 동일한 전체 기간 · 기본값 980 × 680 pt</strong>
+<span><a href="../../../macOS-recheck/ui/two-sessionsall.png">이전 원본</a>　<a href="two-sessionsall.png">현재 원본</a></span></header>
+<a class="after" href="two-sessionsall.png"><img loading="lazy" src="two-sessionsall.png" alt="변경 후 세션 · 동일한 전체 기간 · 기본값 980 × 680 pt — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/two-sessionsall.png"><img loading="lazy" src="../../../macOS-recheck/ui/two-sessionsall.png" alt="변경 전 세션 · 동일한 전체 기간 · 기본값 980 × 680 pt"></a>
+</article>
+<article id="projects-end">
+<header><strong>59　프로젝트 · 30일 · 오늘과 10일 전</strong>
+<span><a href="../../../macOS-recheck/ui/projects-end.png">이전 원본</a>　<a href="projects-end.png">현재 원본</a></span></header>
+<a class="after" href="projects-end.png"><img loading="lazy" src="projects-end.png" alt="변경 후 프로젝트 · 30일 · 오늘과 10일 전 — Swift 2.1.41 · 상단 / Rust Preview · 맨 아래"></a>
+<a class="before" href="../../../macOS-recheck/ui/projects-end.png"><img loading="lazy" src="../../../macOS-recheck/ui/projects-end.png" alt="변경 전 프로젝트 · 30일 · 오늘과 10일 전"></a>
+</article>
+<article id="sessions-end">
+<header><strong>60　세션 · 전체 기간 · 오늘과 10일 전</strong>
+<span><a href="../../../macOS-recheck/ui/sessions-end.png">이전 원본</a>　<a href="sessions-end.png">현재 원본</a></span></header>
+<a class="after" href="sessions-end.png"><img loading="lazy" src="sessions-end.png" alt="변경 후 세션 · 전체 기간 · 오늘과 10일 전 — Swift 2.1.41 · 상단 / Rust Preview · 맨 아래"></a>
+<a class="before" href="../../../macOS-recheck/ui/sessions-end.png"><img loading="lazy" src="../../../macOS-recheck/ui/sessions-end.png" alt="변경 전 세션 · 전체 기간 · 오늘과 10일 전"></a>
+</article>
+<h2 id="group-61">공유·사이드바·계정</h2>
+<article id="privacy-list">
+<header><strong>61　520 pt 스크롤 · EN · 다크</strong>
+<span><a href="../../../macOS-recheck/ui/privacy-list.png">이전 원본</a>　<a href="privacy-list.png">현재 원본</a></span></header>
+<a class="after" href="privacy-list.png"><img loading="lazy" src="privacy-list.png" alt="변경 후 520 pt 스크롤 · EN · 다크 — Rust Preview · 화면 공유 모드 끔 / Rust Preview · 화면 공유 모드 켬"></a>
+<a class="before" href="../../../macOS-recheck/ui/privacy-list.png"><img loading="lazy" src="../../../macOS-recheck/ui/privacy-list.png" alt="변경 전 520 pt 스크롤 · EN · 다크"></a>
+</article>
+<article id="sidebar">
+<header><strong>62　행 위치</strong>
+<span><a href="../../../macOS-recheck/ui/sidebar.png">이전 원본</a>　<a href="sidebar.png">현재 원본</a></span></header>
+<a class="after" href="sidebar.png"><img loading="lazy" src="sidebar.png" alt="변경 후 행 위치 — Swift · 레이어 / Rust · 뷰"></a>
+<a class="before" href="../../../macOS-recheck/ui/sidebar.png"><img loading="lazy" src="../../../macOS-recheck/ui/sidebar.png" alt="변경 전 행 위치"></a>
+</article>
+<article id="accounts-560">
+<header><strong>63　워크스페이스 12개 · 560 × 400 pt</strong>
+<span><a href="../../../macOS-recheck/ui/accounts-560.png">이전 원본</a>　<a href="accounts-560.png">현재 원본</a></span></header>
+<a class="after" href="accounts-560.png"><img loading="lazy" src="accounts-560.png" alt="변경 후 워크스페이스 12개 · 560 × 400 pt — Swift 2.1.41 / Rust Preview · AppKit"></a>
+<a class="before" href="../../../macOS-recheck/ui/accounts-560.png"><img loading="lazy" src="../../../macOS-recheck/ui/accounts-560.png" alt="변경 전 워크스페이스 12개 · 560 × 400 pt"></a>
+</article>
+<article id="accounts-500">
+<header><strong>64　워크스페이스 12개 · 500 × 300 pt</strong>
+<span><a href="../../../macOS-recheck/ui/accounts-500.png">이전 원본</a>　<a href="accounts-500.png">현재 원본</a></span></header>
+<a class="after" href="accounts-500.png"><img loading="lazy" src="accounts-500.png" alt="변경 후 워크스페이스 12개 · 500 × 300 pt — Swift 2.1.41 / Rust Preview · AppKit"></a>
+<a class="before" href="../../../macOS-recheck/ui/accounts-500.png"><img loading="lazy" src="../../../macOS-recheck/ui/accounts-500.png" alt="변경 전 워크스페이스 12개 · 500 × 300 pt"></a>
+</article>
+<h2 id="group-65">빈 이력</h2>
+<article id="empty-overview">
+<header><strong>65　Codex 개요 · 추가 완료 · 세션 파일 0개</strong>
+<span><a href="../../../macOS-recheck/ui/empty-overview.png">이전 원본</a>　<a href="empty-overview.png">현재 원본</a></span></header>
+<a class="after" href="empty-overview.png"><img loading="lazy" src="empty-overview.png" alt="변경 후 Codex 개요 · 추가 완료 · 세션 파일 0개 — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/empty-overview.png"><img loading="lazy" src="../../../macOS-recheck/ui/empty-overview.png" alt="변경 전 Codex 개요 · 추가 완료 · 세션 파일 0개"></a>
+</article>
+<article id="empty-codex">
+<header><strong>66　Codex 분석 · 추가 완료 · 세션 파일 0개</strong>
+<span><a href="../../../macOS-recheck/ui/empty-codex.png">이전 원본</a>　<a href="empty-codex.png">현재 원본</a></span></header>
+<a class="after" href="empty-codex.png"><img loading="lazy" src="empty-codex.png" alt="변경 후 Codex 분석 · 추가 완료 · 세션 파일 0개 — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/empty-codex.png"><img loading="lazy" src="../../../macOS-recheck/ui/empty-codex.png" alt="변경 전 Codex 분석 · 추가 완료 · 세션 파일 0개"></a>
+</article>
+<article id="empty-claude">
+<header><strong>67　Claude Code 분석 · 추가 완료 · 세션 파일 0개</strong>
+<span><a href="../../../macOS-recheck/ui/empty-claude.png">이전 원본</a>　<a href="empty-claude.png">현재 원본</a></span></header>
+<a class="after" href="empty-claude.png"><img loading="lazy" src="empty-claude.png" alt="변경 후 Claude Code 분석 · 추가 완료 · 세션 파일 0개 — Swift 2.1.41 / Rust Preview 2.1.41-rust.1"></a>
+<a class="before" href="../../../macOS-recheck/ui/empty-claude.png"><img loading="lazy" src="../../../macOS-recheck/ui/empty-claude.png" alt="변경 전 Claude Code 분석 · 추가 완료 · 세션 파일 0개"></a>
+</article>
+</main>
+</html>
