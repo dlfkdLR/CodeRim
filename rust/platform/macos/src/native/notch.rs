@@ -237,6 +237,7 @@ pub(super) struct Notch {
     page: Cell<usize>,
     pointer: Cell<Option<NSPoint>>,
     frame_time: Cell<Option<f64>>,
+    replay_display: Cell<Option<Display>>,
     hit: Cell<Hit>,
     pressed: RefCell<Option<press::Press>>,
     pub(super) choice: RefCell<Option<String>>,
@@ -299,6 +300,7 @@ impl Notch {
             page: Cell::default(),
             pointer: Cell::default(),
             frame_time: Cell::default(),
+            replay_display: Cell::default(),
             hit: Cell::default(),
             pressed: RefCell::default(),
             choice: RefCell::default(),
@@ -323,6 +325,11 @@ impl Notch {
     fn screen(&self) -> Option<Retained<NSScreen>> {
         let mtm = self.panel.mtm();
         NSScreen::mainScreen(mtm).or_else(|| NSScreen::screens(mtm).firstObject())
+    }
+    fn display(&self, screen: &NSScreen) -> Display {
+        self.replay_display
+            .get()
+            .unwrap_or_else(|| Display::from(screen))
     }
     pub(super) fn layout(&self) -> Option<Layout> {
         self.surface.ivars().borrow().as_ref().map(|d| d.layout)
@@ -399,7 +406,7 @@ impl Notch {
         let Some(screen) = self.screen() else {
             return self.hide();
         };
-        let display = Display::from(&*screen);
+        let display = self.display(&screen);
         if current.is_none_or(|p| {
             p.display != Layout::on_display(display, model, p.open, p.first).display
         }) {
@@ -476,7 +483,7 @@ impl Notch {
             self.expansion.set(None);
         }
         let access = Access::current(model);
-        let next_display = Display::from(screen);
+        let next_display = self.display(screen);
         let moved = self.layout().is_some_and(|p| {
             p.display != Layout::on_display(next_display, model, p.open, p.first).display
                 || (p.edge != model.edge && access.reduce)

@@ -321,7 +321,18 @@ pub(super) fn check(shell: &Shell, sample: &DesktopState) -> Result<(), String> 
             }
         }
     }
-    shell.notch.hide();
+    // At 700 usable points the large vertical rail must paginate 2 + 1.
+    // Also exercise this case on development displays that fit all three.
+    let compact = DesktopState {
+        edge: Edge::Right,
+        size: Size::Large,
+        reduce_motion: true,
+        ..many
+    };
+    crate::native::notch::checks::on_viewport(&shell.notch, 1024., 700., || {
+        scenario(shell, compact, 3, 2, false, "compact-right-large")
+    })?;
+    println!("PASS compact 1024×700 notch paging with three large rings");
     println!(
         "PASS {cases} notch configurations, {counts} provider counts × hidden/hover/always, AppKit hit tests, AX, page boundaries, pass-through and motion (system reduce {system_reduce})"
     );

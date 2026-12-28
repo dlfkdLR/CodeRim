@@ -220,6 +220,12 @@ fn opening(
 }
 
 pub(super) fn check(shell: &Shell, actions: &mpsc::Receiver<DesktopAction>) -> Result<(), String> {
+    // This trace includes both boundaries between three simultaneous rings.
+    // The real monitor and compact pagination are exercised by matrix::check.
+    crate::native::notch::checks::on_viewport(&shell.notch, 1440., 900., || replay(shell, actions))
+}
+
+fn replay(shell: &Shell, actions: &mpsc::Receiver<DesktopAction>) -> Result<(), String> {
     let mut state = trio();
     state.reduce_motion = NSWorkspace::sharedWorkspace().accessibilityDisplayShouldReduceMotion();
     let mut counts = Counts::default();
@@ -243,6 +249,5 @@ pub(super) fn check(shell: &Shell, actions: &mpsc::Receiver<DesktopAction>) -> R
     );
     cancel::check(shell, actions)?;
     visual::check(shell)?;
-    shell.notch.hide();
     Ok(())
 }

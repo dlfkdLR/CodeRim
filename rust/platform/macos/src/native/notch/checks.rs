@@ -4,6 +4,27 @@ use super::*;
 use coderim_presentation::notch::{Limit, Session, SessionPhase};
 use objc2::rc::autoreleasepool;
 
+/// Keep re-renders triggered by real AppKit events on the same reference
+/// viewport. The real monitor and its accessibility settings stay untouched.
+pub(in crate::native) fn on_viewport(
+    notch: &Notch,
+    width: f64,
+    height: f64,
+    check: impl FnOnce() -> Result<(), String>,
+) -> Result<(), String> {
+    let screen = Bounds::new(0., 0., width, height);
+    let previous = notch.replay_display.replace(Some(Display {
+        screen,
+        area: screen,
+        scale: notch.panel.backingScaleFactor(),
+        camera: None,
+    }));
+    let result = check();
+    notch.hide();
+    notch.replay_display.set(previous);
+    result
+}
+
 fn text_heights(p: Layout) -> Result<(), String> {
     let mut labels = [
         "",
