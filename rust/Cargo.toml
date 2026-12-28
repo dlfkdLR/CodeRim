@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/*", "compat"]
+members = ["crates/*", "compat", "apps/*"]
 
 [workspace.package]
 edition = "2024"
@@ -9,6 +9,7 @@ license = "MIT"
 rust-version = "1.95"
 
 [workspace.dependencies]
+coderim-providers = { path = "crates/providers" }
 coderim-domain = { path = "crates/domain" }
 coderim-ingest = { path = "crates/ingest" }
 coderim-contracts = { path = "crates/contracts" }
