@@ -1,0 +1,256 @@
+crate,version,SPDX,repository,registry,sha256
+aho-corasick,1.1.5,Unlicense OR MIT,https://github.com/BurntSushi/aho-corasick,https://crates.io/crates/aho-corasick/1.1.5,c982642fa9e8606056828ee9a8505737230110bb1099153c79efe865c59d12ba
+anyhow,1.0.105,MIT OR Apache-2.0,https://github.com/dtolnay/anyhow,https://crates.io/crates/anyhow/1.0.105,2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902
+atomic-waker,1.1.2,Apache-2.0 OR MIT,https://github.com/smol-rs/atomic-waker,https://crates.io/crates/atomic-waker/1.1.2,1505bd5d3d116872e7271a6d4e16d81d0c8570876c8de68093a09ac269d8aac0
+base64,0.22.1,MIT OR Apache-2.0,https://github.com/marshallpierce/rust-base64,https://crates.io/crates/base64/0.22.1,72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6
+base64,0.23.1,MIT OR Apache-2.0,https://github.com/marshallpierce/rust-base64,https://crates.io/crates/base64/0.23.1,ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5
+base64ct,1.8.3,Apache-2.0 OR MIT,https://github.com/RustCrypto/formats,https://crates.io/crates/base64ct/1.8.3,2af50177e190e07a26ab74f8b1efbfe2ef87da2116221318cb1c2e82baf7de06
+bitflags,2.13.2,MIT OR Apache-2.0,https://github.com/bitflags/bitflags,https://crates.io/crates/bitflags/2.13.2,3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06
+block-buffer,0.10.4,MIT OR Apache-2.0,https://github.com/RustCrypto/utils,https://crates.io/crates/block-buffer/0.10.4,3078c7629b62d3f0439517fa394996acacc5cbc91c5a20d8c658e77abd503a71
+block2,0.6.2,MIT,https://github.com/madsmtm/objc2,https://crates.io/crates/block2/0.6.2,cdeb9d870516001442e364c5220d3574d2da8dc765554b4a617230d33fa58ef5
+bumpalo,3.20.4,MIT OR Apache-2.0,https://github.com/fitzgen/bumpalo,https://crates.io/crates/bumpalo/3.20.4,87a0cf66fd1eb2fb7b822cb78370d82303750809bc6ba855f3f58e517d3238db
+byteorder,1.5.1,Unlicense OR MIT,https://github.com/BurntSushi/byteorder,https://crates.io/crates/byteorder/1.5.1,34fb07aac3b9f547c7af8dc897dfe73c10847b6c71130c364bdd7891d979c816
+bytes,1.12.2,MIT,https://github.com/tokio-rs/bytes,https://crates.io/crates/bytes/1.12.2,776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c
+cc,1.16.0,MIT OR Apache-2.0,https://github.com/rust-lang/cc-rs,https://crates.io/crates/cc/1.16.0,7739e4728d64ba8d226aaa7b43327ae0f9c96845bd55e846e2611132900b3be4
+cfg-if,1.0.5,MIT OR Apache-2.0,https://github.com/rust-lang/cfg-if,https://crates.io/crates/cfg-if/1.0.5,4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600
+cfg_aliases,0.2.2,MIT,https://github.com/katharostech/cfg_aliases,https://crates.io/crates/cfg_aliases/0.2.2,f079e83a288787bcd14a6aea84cee5c87a67c5a3e660c30f557a3d24761b3527
+const-oid,0.9.6,Apache-2.0 OR MIT,https://github.com/RustCrypto/formats/tree/master/const-oid,https://crates.io/crates/const-oid/0.9.6,c2459377285ad874054d797f3ccebf984978aa39129f6eafde5cdc8315b612f8
+constant_time_eq,0.6.2,CC0-1.0 OR MIT-0 OR Apache-2.0,https://codeberg.org/cesarb/constant_time_eq,https://crates.io/crates/constant_time_eq/0.6.2,144e7f1de087984240b7816d47f698b414979faa6f40839c5b86d6bd47db57b7
+core-foundation,0.10.1,MIT OR Apache-2.0,https://github.com/servo/core-foundation-rs,https://crates.io/crates/core-foundation/0.10.1,b2a6cd9ae233e7f62ba4e9353e81a88df7fc8a5987b8d445b4d90c879bd156f6
+core-foundation,0.9.4,MIT OR Apache-2.0,https://github.com/servo/core-foundation-rs,https://crates.io/crates/core-foundation/0.9.4,91e195e091a93c46f7102ec7818a2aa394e1e1771c3ab4825963fa03e45afb8f
+core-foundation-sys,0.8.7,MIT OR Apache-2.0,https://github.com/servo/core-foundation-rs,https://crates.io/crates/core-foundation-sys/0.8.7,773648b94d0e5d620f64f280777445740e61fe701025087ec8b57f45c791888b
+cpufeatures,0.2.17,MIT OR Apache-2.0,https://github.com/RustCrypto/utils,https://crates.io/crates/cpufeatures/0.2.17,59ed5838eebb26a2bb2e58f6d5b5316989ae9d08bab10e0e6d103e656d1b0280
+crc32fast,1.5.6,MIT OR Apache-2.0,https://github.com/srijs/rust-crc32fast,https://crates.io/crates/crc32fast/1.5.6,fd9ae8fcb3ea71b0b26338b4ffb13006bb175de8fd07921089a906ce7e5e6945
+crypto-common,0.1.7,MIT OR Apache-2.0,https://github.com/RustCrypto/traits,https://crates.io/crates/crypto-common/0.1.7,78c8292055d1c1df0cce5d180393dc8cce0abec0a7102adb6c7b1eef6016d60a
+curve25519-dalek,4.1.4,BSD-3-Clause,https://github.com/dalek-cryptography/curve25519-dalek/tree/main/curve25519-dalek,https://crates.io/crates/curve25519-dalek/4.1.4,00ec63202285a38b173f6a32e4d8accb41002d00329bffad4e59b9f2741dc8e2
+curve25519-dalek-derive,0.1.1,MIT/Apache-2.0,https://github.com/dalek-cryptography/curve25519-dalek,https://crates.io/crates/curve25519-dalek-derive/0.1.1,f46882e17999c6cc590af592290432be3bce0428cb0d5f8b6715e4dc7b383eb3
+der,0.7.10,Apache-2.0 OR MIT,https://github.com/RustCrypto/formats/tree/master/der,https://crates.io/crates/der/0.7.10,e7c1832837b905bbfb5101e07cc24c8deddf52f93225eee6ead5f4d63d53ddcb
+deranged,0.5.9,MIT OR Apache-2.0,https://github.com/jhpratt/deranged,https://crates.io/crates/deranged/0.5.9,9e9de72ce2ad1f90dc62fa25f0f430ef85eb4b0d8fa0be4f30373bc40a21d28e
+digest,0.10.7,MIT OR Apache-2.0,https://github.com/RustCrypto/traits,https://crates.io/crates/digest/0.10.7,9ed9a281f7bc9b7576e61468ba615a66a5c8cfdff42420a70aa82701a3b1e292
+dispatch2,0.3.1,Zlib OR Apache-2.0 OR MIT,https://github.com/madsmtm/objc2,https://crates.io/crates/dispatch2/0.3.1,1e0e367e4e7da84520dedcac1901e4da967309406d1e51017ae1abfb97adbd38
+displaydoc,0.2.7,MIT OR Apache-2.0,https://github.com/yaahc/displaydoc,https://crates.io/crates/displaydoc/0.2.7,c6232dd377dcc64799954cbd3a9bb882e9cdc1308ccd87b1c098f1fb2eaf82a8
+ed25519,2.2.3,Apache-2.0 OR MIT,https://github.com/RustCrypto/signatures/tree/master/ed25519,https://crates.io/crates/ed25519/2.2.3,115531babc129696a58c64a4fef0a8bf9e9698629fb97e9e40767d235cfbcd53
+ed25519-dalek,2.2.0,BSD-3-Clause,https://github.com/dalek-cryptography/curve25519-dalek/tree/main/ed25519-dalek,https://crates.io/crates/ed25519-dalek/2.2.0,70e796c081cee67dc755e1a36a0a172b897fab85fc3f6bc48307991f64e4eca9
+either,1.19.0,MIT OR Apache-2.0,https://github.com/rayon-rs/either,https://crates.io/crates/either/1.19.0,0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be
+equivalent,1.0.3,Apache-2.0 OR MIT,https://github.com/indexmap-rs/equivalent,https://crates.io/crates/equivalent/1.0.3,00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826
+errno,0.3.15,MIT OR Apache-2.0,https://github.com/lambda-fairy/rust-errno,https://crates.io/crates/errno/0.3.15,e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776
+fallible-iterator,0.3.0,MIT/Apache-2.0,https://github.com/sfackler/rust-fallible-iterator,https://crates.io/crates/fallible-iterator/0.3.0,2acce4a10f12dc2fb14a218589d4f1f62ef011b2d0cc4b3cb1bba8e94da14649
+fallible-streaming-iterator,0.1.9,MIT/Apache-2.0,https://github.com/sfackler/fallible-streaming-iterator,https://crates.io/crates/fallible-streaming-iterator/0.1.9,7360491ce676a36bf9bb3c56c1aa791658183a54d2744120f27285738d90465a
+fastrand,2.5.0,Apache-2.0 OR MIT,https://github.com/smol-rs/fastrand,https://crates.io/crates/fastrand/2.5.0,da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223
+fiat-crypto,0.2.9,MIT OR Apache-2.0 OR BSD-1-Clause,https://github.com/mit-plv/fiat-crypto,https://crates.io/crates/fiat-crypto/0.2.9,28dea519a9695b9977216879a3ebfddf92f1c08c05d984f8996aecd6ecdc811d
+find-msvc-tools,0.1.18,MIT OR Apache-2.0,https://github.com/rust-lang/cc-rs,https://crates.io/crates/find-msvc-tools/0.1.18,4bdf85a5bc8b49a7a104626cda0d7687a65acf630529b5486b88f92a0d1160c1
+flate2,1.2.0,MIT OR Apache-2.0,https://github.com/rust-lang/flate2-rs,https://crates.io/crates/flate2/1.2.0,975a0ab832310b6b56696e262b2e54af2f39ef6bdf51a5b82a2f559d5e3986c7
+foldhash,0.2.0,Zlib,https://github.com/orlp/foldhash,https://crates.io/crates/foldhash/0.2.0,77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb
+foreign-types,0.3.2,MIT/Apache-2.0,https://github.com/sfackler/foreign-types,https://crates.io/crates/foreign-types/0.3.2,f6f339eb8adc052cd2ca78910fda869aefa38d22d5cb648e6485e4d3fc06f3b1
+foreign-types-shared,0.1.1,MIT/Apache-2.0,https://github.com/sfackler/foreign-types,https://crates.io/crates/foreign-types-shared/0.1.1,00b0228411908ca8685dba7fc2cdd70ec9990a6e753e89b6ac91a84c40fbaf4b
+form_urlencoded,1.2.3,MIT OR Apache-2.0,https://github.com/servo/rust-url,https://crates.io/crates/form_urlencoded/1.2.3,afa489199eaffb1211795df1c6236ce1ad0d41a6fa45250add73e3b02420f06e
+fs2,0.4.3,MIT/Apache-2.0,https://github.com/danburkert/fs2-rs,https://crates.io/crates/fs2/0.4.3,9564fc758e15025b46aa6643b1b77d047d1a56a1aea6e01002ac0c7026876213
+futures-channel,0.3.34,MIT OR Apache-2.0,https://github.com/rust-lang/futures-rs,https://crates.io/crates/futures-channel/0.3.34,b1f9e3d69d39e4862ffed03ed071a76f9a13ba1d9109d355b0f0aa6b15e393c4
+futures-core,0.3.34,MIT OR Apache-2.0,https://github.com/rust-lang/futures-rs,https://crates.io/crates/futures-core/0.3.34,92d699e522242e69e3003b94ecc1f960f3a5e015aa7c5d7486e65ad01dd94f5e
+futures-io,0.3.34,MIT OR Apache-2.0,https://github.com/rust-lang/futures-rs,https://crates.io/crates/futures-io/0.3.34,53c0fa8157de1303bfffdaa1cc2a673bfffb60102f76b0ef4441659124373fed
+futures-sink,0.3.34,MIT OR Apache-2.0,https://github.com/rust-lang/futures-rs,https://crates.io/crates/futures-sink/0.3.34,1944426bf7d03f1d14f708785e4b33efd750b36d48a157b836b3efc15ede8e1d
+futures-task,0.3.34,MIT OR Apache-2.0,https://github.com/rust-lang/futures-rs,https://crates.io/crates/futures-task/0.3.34,cd417de3d1d015fc3bfd2b1ea46dfc7bab72ef86f1cc7cc9c78e728b34a6d1fd
+futures-util,0.3.34,MIT OR Apache-2.0,https://github.com/rust-lang/futures-rs,https://crates.io/crates/futures-util/0.3.34,0d50a92467f8ba5dd6e3ee5d4bd04d73ab2e4e1c44474a0674821dfce14b79bc
+generic-array,0.14.7,MIT,https://github.com/fizyk20/generic-array.git,https://crates.io/crates/generic-array/0.14.7,85649ca51fd72272d7821adaf274ad91c288277713d9c18820d8499a7ff69e9a
+getrandom,0.2.17,MIT OR Apache-2.0,https://github.com/rust-random/getrandom,https://crates.io/crates/getrandom/0.2.17,ff2abc00be7fca6ebc474524697ae276ad847ad0a6b3faa4bcb027e9a4614ad0
+getrandom,0.4.4,MIT OR Apache-2.0,https://github.com/rust-random/getrandom,https://crates.io/crates/getrandom/0.4.4,5f75376cdd048a779756122d303fbc591883b726d51683b0d6f681990d188f3f
+hashbrown,0.17.2,MIT OR Apache-2.0,https://github.com/rust-lang/hashbrown,https://crates.io/crates/hashbrown/0.17.2,735eaa21a6a5ffb2e84362faaeb90c05ba8e19797ca30428478cb6ea3a4921bc
+hashlink,0.12.3,MIT OR Apache-2.0,https://github.com/djc/hashlink,https://crates.io/crates/hashlink/0.12.3,8fe4badf6aa94b0c8888a01da97c6c5b5757556ca683880f3bc77ff3ca3d2aae
+hmac,0.12.1,MIT OR Apache-2.0,https://github.com/RustCrypto/MACs,https://crates.io/crates/hmac/0.12.1,6c49c37c09c17a53d937dfbb742eb3a961d65a994e6bcdcf37e7399d0cc8ab5e
+http,1.6.0,MIT OR Apache-2.0,https://github.com/hyperium/http,https://crates.io/crates/http/1.6.0,a07dc2d082802d1782faa5b3c8ac252f3a4fc89f51e76c3f37dc2d1a5b857c05
+http-body,1.1.0,MIT,https://github.com/hyperium/http-body,https://crates.io/crates/http-body/1.1.0,ca2a8f2913ee65f60facd6a5905613afaa448497a0230cc41ce022d93290bc2c
+http-body-util,0.1.5,MIT,https://github.com/hyperium/http-body,https://crates.io/crates/http-body-util/0.1.5,23169fe34a5fbcdd3f3862e78fb9b6fccd5f02a6dc6f732547005d45631ce71c
+httparse,1.10.1,MIT OR Apache-2.0,https://github.com/seanmonstar/httparse,https://crates.io/crates/httparse/1.10.1,6dbf3de79e51f3d586ab4cb9d5c3e2c14aa28ed23d180cf89b4df0454a69cc87
+hyper,1.13.1,MIT,https://github.com/hyperium/hyper,https://crates.io/crates/hyper/1.13.1,0b4103e2402359816f712c8d94e2258d6a1af36030e67bdec27448b22526eb0c
+hyper-tls,0.6.0,MIT/Apache-2.0,https://github.com/hyperium/hyper-tls,https://crates.io/crates/hyper-tls/0.6.0,70206fc6890eaca9fde8a0bf71caa2ddfc9fe045ac9e5c70df101a7dbde866e0
+hyper-util,0.1.22,MIT,https://github.com/hyperium/hyper-util,https://crates.io/crates/hyper-util/0.1.22,94af64f0498600fb68aac31ebe9a148489f3f12b989fc22072be2b82368e268a
+icu_collections,2.4.0,Unicode-3.0,https://github.com/unicode-org/icu4x,https://crates.io/crates/icu_collections/2.4.0,fe090a42a0d3140fed8c63263ed1fecc02422cb2f4bfe55cd8de2de1b8e105dd
+icu_locale_core,2.4.0,Unicode-3.0,https://github.com/unicode-org/icu4x,https://crates.io/crates/icu_locale_core/2.4.0,25d29b57c17c6528d0dc4c2141cfa2d08200465acb537a3909c8b9b8a4a984c0
+icu_normalizer,2.4.0,Unicode-3.0,https://github.com/unicode-org/icu4x,https://crates.io/crates/icu_normalizer/2.4.0,404a3b8c486f205c87fe7f23ab6894d84a4ad76d6e4671ae1981ba7def87c599
+icu_normalizer_data,2.4.0,Unicode-3.0,https://github.com/unicode-org/icu4x,https://crates.io/crates/icu_normalizer_data/2.4.0,20f0088bfb7441f7a37fa0c9e20cb1e9cba1cac6b9ce8cd2a6dc44294f8e8cbc
+icu_properties,2.4.0,Unicode-3.0,https://github.com/unicode-org/icu4x,https://crates.io/crates/icu_properties/2.4.0,2ea83d991c56158f7cf898bf86436c1dfe7c07ee82fe88951f2695c9f37a379f
+icu_properties_data,2.4.0,Unicode-3.0,https://github.com/unicode-org/icu4x,https://crates.io/crates/icu_properties_data/2.4.0,b98f29af82d02b163fe50161388350e743bb3107cc8e8c2f7314cb505faddfcf
+icu_provider,2.4.0,Unicode-3.0,https://github.com/unicode-org/icu4x,https://crates.io/crates/icu_provider/2.4.0,413099315636c588ee8f011190b329b971a09a8fae9d157e01dcae8379468514
+idna,1.1.0,MIT OR Apache-2.0,https://github.com/servo/rust-url/,https://crates.io/crates/idna/1.1.0,3b0875f23caa03898994f6ddc501886a45c7d3d62d04d2d90788d47be1b1e4de
+idna_adapter,1.2.2,Apache-2.0 OR MIT,https://github.com/hsivonen/idna_adapter,https://crates.io/crates/idna_adapter/1.2.2,cb68373c0d6620ef8105e855e7745e18b0d00d3bdb07fb532e434244cdb9a714
+indexmap,2.15.0,Apache-2.0 OR MIT,https://github.com/indexmap-rs/indexmap,https://crates.io/crates/indexmap/2.15.0,79f7d9f3c5adb32b20c91a75e49ba642d67cf8a0c3df7432e685f2bfefa14b78
+inotify,0.11.5,ISC,https://github.com/hannobraun/inotify-rs,https://crates.io/crates/inotify/0.11.5,4cc00ea907cab49550b7da656f80ebb97be1b997d931fbcd28d39734e17ce592
+inotify-sys,0.1.8,ISC,https://github.com/hannobraun/inotify-sys,https://crates.io/crates/inotify-sys/0.1.8,c033f80b2c113cdf91ab7a33faa9cbc014726dcad99880c8609af2a370edf37d
+ipnet,2.12.3,MIT OR Apache-2.0,https://github.com/krisprice/ipnet,https://crates.io/crates/ipnet/2.12.3,007d6e6b91097094791302ccc6cd0588e0700ddac5c6829035bcd71eff4dc433
+itertools,0.15.0,MIT OR Apache-2.0,https://github.com/rust-itertools/itertools,https://crates.io/crates/itertools/0.15.0,8b4baf93f58d4425749ca49a51c50ebab072c5df6994d08fed93541c331481dc
+itoa,1.0.19,MIT OR Apache-2.0,https://github.com/dtolnay/itoa,https://crates.io/crates/itoa/1.0.19,3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4
+jiff,0.2.46,Unlicense OR MIT,https://github.com/BurntSushi/jiff,https://crates.io/crates/jiff/0.2.46,175dc66334db3b9ab9985bf8b61cfed50dc16d20964bb47f9e479adcae984a7f
+jiff-core,0.1.8,Unlicense OR MIT,https://github.com/BurntSushi/jiff,https://crates.io/crates/jiff-core/0.1.8,e599b80292e597019b8b3e392de3f4bea2959ddfb8c7dff60e035e9e311a2c1b
+jiff-static,0.2.46,Unlicense OR MIT,https://github.com/BurntSushi/jiff,https://crates.io/crates/jiff-static/0.2.46,c7b1af7547d47354bc438d797e3854601bde8f8d185780c5ba4ab27afa54f1ba
+jiff-tzdb,0.1.10,Unlicense OR MIT,https://github.com/BurntSushi/jiff,https://crates.io/crates/jiff-tzdb/0.1.10,0980fca2cc272465bd60e82397607ba9f33add9e48defd77923301bbd03808f2
+jiff-tzdb-platform,0.1.3,Unlicense OR MIT,https://github.com/BurntSushi/jiff,https://crates.io/crates/jiff-tzdb-platform/0.1.3,875a5a69ac2bab1a891711cf5eccbec1ce0341ea805560dcd90b7a2e925132e8
+js-sys,0.3.108,MIT OR Apache-2.0,https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/js-sys,https://crates.io/crates/js-sys/0.3.108,33915f1f0a132c7128a9498205a2a52446ad796544e3e3b95dda059c48b7a849
+keyring,3.6.3,MIT OR Apache-2.0,https://github.com/hwchen/keyring-rs.git,https://crates.io/crates/keyring/3.6.3,eebcc3aff044e5944a8fbaf69eb277d11986064cba30c468730e8b9909fb551c
+kqueue,1.2.1,MIT,https://gitlab.com/rust-kqueue/rust-kqueue,https://crates.io/crates/kqueue/1.2.1,8d763e5b24120b4ddf50de6c92308156765aabfbbccebf401da7cff2d70a41ea
+kqueue-sys,1.1.2,MIT,https://gitlab.com/rust-kqueue/rust-kqueue-sys,https://crates.io/crates/kqueue-sys/1.1.2,07293a4e297ac234359b510362495713f75ea345d5307140414f20c69ffeb087
+libc,0.2.192,MIT OR Apache-2.0,https://github.com/rust-lang/libc,https://crates.io/crates/libc/0.2.192,8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308
+libsqlite3-sys,0.41.0,MIT,https://github.com/rusqlite/rusqlite,https://crates.io/crates/libsqlite3-sys/0.41.0,7afda52a0fe64b054cb7027592478e1121f85e3a81cb767e9920eeb4578572aa
+linux-raw-sys,0.12.1,Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT,https://github.com/sunfishcode/linux-raw-sys,https://crates.io/crates/linux-raw-sys/0.12.1,32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53
+litemap,0.8.3,Unicode-3.0,https://github.com/unicode-org/icu4x,https://crates.io/crates/litemap/0.8.3,47d9d19d1d6efa0109d2f65ff4c85cddd50bd572e5a00127ab10987290bcefae
+log,0.4.35,MIT OR Apache-2.0,https://github.com/rust-lang/log,https://crates.io/crates/log/0.4.35,5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c
+memchr,2.8.4,Unlicense OR MIT,https://github.com/BurntSushi/memchr,https://crates.io/crates/memchr/2.8.4,4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36
+mio,1.2.6,MIT,https://github.com/tokio-rs/mio,https://crates.io/crates/mio/1.2.6,2cdc282e00476816b4c0672d24e3cbf09caf9fef4916d8910fd9ffcefaebdc0b
+native-tls,0.2.18,MIT OR Apache-2.0,https://github.com/rust-native-tls/rust-native-tls,https://crates.io/crates/native-tls/0.2.18,465500e14ea162429d264d44189adc38b199b62b1c21eea9f69e4b73cb03bbf2
+nix,0.32.0,MIT,https://github.com/nix-rust/nix,https://crates.io/crates/nix/0.32.0,77730ed34f01f4990cb2ea67fec715ecebc6fab9a6396cf83c5529b13f581bdc
+notify,8.2.2,CC0-1.0,https://github.com/notify-rs/notify.git,https://crates.io/crates/notify/8.2.2,c41a04a5f59df9322cc657286dd2d79f90816119b22c5f847607c850110205ab
+notify-types,2.3.1,MIT OR Apache-2.0,https://github.com/notify-rs/notify.git,https://crates.io/crates/notify-types/2.3.1,cbd044e85df3d939d8e32a1c35a3b737c7d0a4eeb7acd737bd207644e00f4e5f
+ntapi,0.4.3,Apache-2.0 OR MIT,https://github.com/MSxDOS/ntapi,https://crates.io/crates/ntapi/0.4.3,c3b335231dfd352ffb0f8017f3b6027a4917f7df785ea2143d8af2adc66980ae
+num-conv,0.2.2,MIT OR Apache-2.0,https://github.com/jhpratt/num-conv,https://crates.io/crates/num-conv/0.2.2,521739c6d2bac4aa25192232afe6841231376b2b26d4d9fae5ecf8ca5772e441
+objc2,0.6.5,MIT,https://github.com/madsmtm/objc2,https://crates.io/crates/objc2/0.6.5,08849bbd4767dfae9457696856ae1c84fe4e0281bbe4a7abff2d0e06fb7981f8
+objc2-app-kit,0.3.2,Zlib OR Apache-2.0 OR MIT,https://github.com/madsmtm/objc2,https://crates.io/crates/objc2-app-kit/0.3.2,d49e936b501e5c5bf01fda3a9452ff86dc3ea98ad5f283e1455153142d97518c
+objc2-core-foundation,0.3.2,Zlib OR Apache-2.0 OR MIT,https://github.com/madsmtm/objc2,https://crates.io/crates/objc2-core-foundation/0.3.2,2a180dd8642fa45cdb7dd721cd4c11b1cadd4929ce112ebd8b9f5803cc79d536
+objc2-core-graphics,0.3.2,Zlib OR Apache-2.0 OR MIT,https://github.com/madsmtm/objc2,https://crates.io/crates/objc2-core-graphics/0.3.2,e022c9d066895efa1345f8e33e584b9f958da2fd4cd116792e15e07e4720a807
+objc2-core-services,0.3.2,Zlib OR Apache-2.0 OR MIT,https://github.com/madsmtm/objc2,https://crates.io/crates/objc2-core-services/0.3.2,583300ad934cba24ff5292aee751ecc070f7ca6b39a574cc21b7b5e588e06a0b
+objc2-encode,4.1.0,MIT,https://github.com/madsmtm/objc2,https://crates.io/crates/objc2-encode/4.1.0,ef25abbcd74fb2609453eb695bd2f860d389e457f67dc17cafc8b8cbc89d0c33
+objc2-foundation,0.3.2,MIT,https://github.com/madsmtm/objc2,https://crates.io/crates/objc2-foundation/0.3.2,e3e0adef53c21f888deb4fa59fc59f7eb17404926ee8a6f59f5df0fd7f9f3272
+objc2-io-kit,0.3.2,Zlib OR Apache-2.0 OR MIT,https://github.com/madsmtm/objc2,https://crates.io/crates/objc2-io-kit/0.3.2,33fafba39597d6dc1fb709123dfa8289d39406734be322956a69f0931c73bb15
+objc2-io-surface,0.3.2,Zlib OR Apache-2.0 OR MIT,https://github.com/madsmtm/objc2,https://crates.io/crates/objc2-io-surface/0.3.2,180788110936d59bab6bd83b6060ffdfffb3b922ba1396b312ae795e1de9d81d
+objc2-quartz-core,0.3.2,Zlib OR Apache-2.0 OR MIT,https://github.com/madsmtm/objc2,https://crates.io/crates/objc2-quartz-core/0.3.2,96c1358452b371bf9f104e21ec536d37a650eb10f7ee379fff67d2e08d537f1f
+objc2-user-notifications,0.3.2,Zlib OR Apache-2.0 OR MIT,https://github.com/madsmtm/objc2,https://crates.io/crates/objc2-user-notifications/0.3.2,9df9128cbbfef73cda168416ccf7f837b62737d748333bfe9ab71c245d76613e
+once_cell,1.21.4,MIT OR Apache-2.0,https://github.com/matklad/once_cell,https://crates.io/crates/once_cell/1.21.4,9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50
+openssl,0.10.83,Apache-2.0,https://github.com/rust-openssl/rust-openssl,https://crates.io/crates/openssl/0.10.83,5afbb421262f92493420c49d81f59a59357241666f42859ed77403785685df51
+openssl-macros,0.1.2,MIT OR Apache-2.0,https://github.com/rust-openssl/rust-openssl,https://crates.io/crates/openssl-macros/0.1.2,69b95b14a57dba1226deefbd9a1199f14bd1e8fbe47f87166ce2af627c8f7842
+openssl-probe,0.2.2,MIT OR Apache-2.0,https://github.com/rustls/openssl-probe,https://crates.io/crates/openssl-probe/0.2.2,7e036b411754132fd6b74e94b74e9a13c5cf606fa93d1885c35860d3060820b1
+openssl-sys,0.9.119,MIT,https://github.com/rust-openssl/rust-openssl,https://crates.io/crates/openssl-sys/0.9.119,22848cd05d6e4ca75458b03a9723dfec6c9d8827032e53a0d1dc32f2a6e06608
+percent-encoding,2.3.2,MIT OR Apache-2.0,https://github.com/servo/rust-url/,https://crates.io/crates/percent-encoding/2.3.2,9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220
+pin-project-lite,0.2.19,Apache-2.0 OR MIT,https://github.com/taiki-e/pin-project-lite,https://crates.io/crates/pin-project-lite/0.2.19,f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe
+pkcs8,0.10.2,Apache-2.0 OR MIT,https://github.com/RustCrypto/formats/tree/master/pkcs8,https://crates.io/crates/pkcs8/0.10.2,f950b2377845cebe5cf8b5165cb3cc1a5e0fa5cfa3e1f7f55707d8fd82e0a7b7
+pkg-config,0.3.34,MIT OR Apache-2.0,https://github.com/rust-lang/pkg-config-rs,https://crates.io/crates/pkg-config/0.3.34,f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548
+plist,1.11.0,MIT,https://github.com/ebarnard/rust-plist/,https://crates.io/crates/plist/1.11.0,24b7d8d5181a0c291c2d97c98490da4bc3bd8968c4826523d80f6f5b04e60a0e
+portable-atomic,1.15.0,Apache-2.0 OR MIT,https://github.com/taiki-e/portable-atomic,https://crates.io/crates/portable-atomic/1.15.0,05c8b63e8d9609db387f0324918f81d68fe27748f084ef092fb35954d0539a85
+portable-atomic-util,0.2.8,Apache-2.0 OR MIT,https://github.com/taiki-e/portable-atomic-util,https://crates.io/crates/portable-atomic-util/0.2.8,10ab3eb7f3becc3a1cbc4f2c6f20267996cfc1a6467a873763411b136a122715
+potential_utf,0.1.6,Unicode-3.0,https://github.com/unicode-org/icu4x,https://crates.io/crates/potential_utf/0.1.6,d83eb9bc6d8e5cf568e7a1101d60ee05e81ed50ea106026f3d18deeb046d7661
+powerfmt,0.2.1,MIT OR Apache-2.0,https://github.com/jhpratt/powerfmt,https://crates.io/crates/powerfmt/0.2.1,4a6394b9e965e73d0a289ee54f589087e2c676aedf60885baf52c76b771e4958
+proc-macro2,1.0.113,MIT OR Apache-2.0,https://github.com/dtolnay/proc-macro2,https://crates.io/crates/proc-macro2/1.0.113,00f528c9ee4b908f08eb962dc889d0131b4f10de6eecd9e83c18fbaee1bef229
+prost,0.14.6,Apache-2.0,https://github.com/tokio-rs/prost,https://crates.io/crates/prost/0.14.6,3ef0b569d1d907ab3a28596aee62cf1f61dacb0529a4bedcd8e7460e2d5228b4
+prost-derive,0.14.6,Apache-2.0,https://github.com/tokio-rs/prost,https://crates.io/crates/prost-derive/0.14.6,1ad9c5423459fa2f729b8d9235fab810aa29628b171467744fc86d21460ad70d
+qrcode,0.14.1,MIT OR Apache-2.0,https://github.com/kennytm/qrcode-rust,https://crates.io/crates/qrcode/0.14.1,d68782463e408eb1e668cf6152704bd856c78c5b6417adaee3203d8f4c1fc9ec
+quick-xml,0.42.0,MIT,https://github.com/tafia/quick-xml,https://crates.io/crates/quick-xml/0.42.0,41b1177fdf999d2321d3fb46ff47159d9c1fb9ad66a4879f8c50a0b504615e9b
+quote,1.0.47,MIT OR Apache-2.0,https://github.com/dtolnay/quote,https://crates.io/crates/quote/1.0.47,1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001
+r-efi,7.2.0,MIT OR Apache-2.0 OR LGPL-2.1-or-later,https://github.com/r-efi/r-efi,https://crates.io/crates/r-efi/7.2.0,985ede7b27e96936c369ba18787c9178af0ef38d130792fc88e936242a7071c4
+rand_core,0.6.4,MIT OR Apache-2.0,https://github.com/rust-random/rand,https://crates.io/crates/rand_core/0.6.4,ec0be4795e2f6a28069bec0b5ff3e2ac9bafc99e6a9a7dc3547996c5c816922c
+regex,1.13.2,MIT OR Apache-2.0,https://github.com/rust-lang/regex,https://crates.io/crates/regex/1.13.2,9807af0e638c12e753aa1b4e601791bf2a8f71274023c8bbeec12fc149950857
+regex-automata,0.4.19,MIT OR Apache-2.0,https://github.com/rust-lang/regex,https://crates.io/crates/regex-automata/0.4.19,41d60ef07df457506a0a1a2073112eb4aae5733dbd2813c3da77d1b0fd441158
+regex-syntax,0.8.12,MIT OR Apache-2.0,https://github.com/rust-lang/regex,https://crates.io/crates/regex-syntax/0.8.12,d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6
+reqwest,0.12.28,MIT OR Apache-2.0,https://github.com/seanmonstar/reqwest,https://crates.io/crates/reqwest/0.12.28,eddd3ca559203180a307f12d114c268abf583f59b03cb906fd0b3ff8646c1147
+roxmltree,0.21.3,MIT OR Apache-2.0,https://github.com/RazrFalcon/roxmltree,https://crates.io/crates/roxmltree/0.21.3,4a9cd7b33b8883867a277a43930e18c9ba8a6e0c4950fddc95e4bab50609787a
+rsqlite-vfs,0.2.0,MIT,https://github.com/Spxg/sqlite-wasm-rs,https://crates.io/crates/rsqlite-vfs/0.2.0,353b74f9810d5b085b6c42c9d86a5f0fdb795553235cdd48753b32e3809d18a7
+rusqlite,0.44.0,MIT,https://github.com/rusqlite/rusqlite,https://crates.io/crates/rusqlite/0.44.0,18c59678a9392184cbb205d0b162dd5a96950101ed44679c7afbe676dd6e2cb9
+rustc_version,0.4.1,MIT OR Apache-2.0,https://github.com/djc/rustc-version-rs,https://crates.io/crates/rustc_version/0.4.1,cfcb3a22ef46e85b45de6ee7e79d063319ebb6594faafcf1c225ea92ab6e9b92
+rustix,1.1.7,Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT,https://github.com/bytecodealliance/rustix,https://crates.io/crates/rustix/1.1.7,78fc28619c8989d5a51b5e9d2aa50debdfbb0ede0659b117f31a1bf800072f51
+rustls-pki-types,1.16.0,MIT OR Apache-2.0,https://github.com/rustls/pki-types,https://crates.io/crates/rustls-pki-types/1.16.0,102f35f7de7b06d8c61f1cff6592f5253e0dea431c74867aad5dfd70f44663fb
+rustversion,1.0.23,MIT OR Apache-2.0,https://github.com/dtolnay/rustversion,https://crates.io/crates/rustversion/1.0.23,cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f
+ryu,1.0.23,Apache-2.0 OR BSL-1.0,https://github.com/dtolnay/ryu,https://crates.io/crates/ryu/1.0.23,9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f
+same-file,1.0.6,Unlicense/MIT,https://github.com/BurntSushi/same-file,https://crates.io/crates/same-file/1.0.6,93fc1dc3aaa9bfed95e02e6eadabb4baf7e3078b0bd1b4d7b6b0b68378900502
+schannel,0.1.31,MIT,https://github.com/steffengy/schannel-rs,https://crates.io/crates/schannel/0.1.31,9d6a5ee0111f29595ffb95fc780133e0761a4482075b081b45b35a75aa526078
+security-framework,2.11.1,MIT OR Apache-2.0,https://github.com/kornelski/rust-security-framework,https://crates.io/crates/security-framework/2.11.1,897b2245f0b511c87893af39b033e5ca9cce68824c4d7e7630b5a1d339658d02
+security-framework,3.7.0,MIT OR Apache-2.0,https://github.com/kornelski/rust-security-framework,https://crates.io/crates/security-framework/3.7.0,b7f4bc775c73d9a02cde8bf7b2ec4c9d12743edf609006c7facc23998404cd1d
+security-framework-sys,2.17.0,MIT OR Apache-2.0,https://github.com/kornelski/rust-security-framework,https://crates.io/crates/security-framework-sys/2.17.0,6ce2691df843ecc5d231c0b14ece2acc3efb62c0a398c7e1d875f3983ce020e3
+semver,1.0.28,MIT OR Apache-2.0,https://github.com/dtolnay/semver,https://crates.io/crates/semver/1.0.28,8a7852d02fc848982e0c167ef163aaff9cd91dc640ba85e263cb1ce46fae51cd
+serde,1.0.230,MIT OR Apache-2.0,https://github.com/serde-rs/serde,https://crates.io/crates/serde/1.0.230,8437a8b4601ee770ce0c773480d21c760ee62f8fd64acfa662c4ab70a984f7a9
+serde_core,1.0.230,MIT OR Apache-2.0,https://github.com/serde-rs/serde,https://crates.io/crates/serde_core/1.0.230,10d1b8f4d9b0d838d1d99669695e4f1624eee663c864b8082bf19e9ee97d9d28
+serde_derive,1.0.230,MIT OR Apache-2.0,https://github.com/serde-rs/serde,https://crates.io/crates/serde_derive/1.0.230,b0ae7ca74a3d1f19b1f0505dd53c9be96d8f4b54175516764124da7422cfb85e
+serde_json,1.0.157,MIT OR Apache-2.0,https://github.com/serde-rs/json,https://crates.io/crates/serde_json/1.0.157,debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc
+serde_urlencoded,0.7.1,MIT/Apache-2.0,https://github.com/nox/serde_urlencoded,https://crates.io/crates/serde_urlencoded/0.7.1,d3491c14715ca2294c4d6a88f15e84739788c1d030eed8c110436aafdaa2f3fd
+sha1_smol,1.0.1,BSD-3-Clause,https://github.com/mitsuhiko/sha1-smol,https://crates.io/crates/sha1_smol/1.0.1,bbfa15b3dddfee50a0fff136974b3e1bde555604ba463834a7eb7deb6417705d
+sha2,0.10.9,MIT OR Apache-2.0,https://github.com/RustCrypto/hashes,https://crates.io/crates/sha2/0.10.9,a7507d819769d01a365ab707794a4084392c824f54a7a6a7862f8c3d0892b283
+shlex,2.0.1,MIT OR Apache-2.0,https://github.com/comex/rust-shlex,https://crates.io/crates/shlex/2.0.1,f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba
+signal-hook-registry,1.4.9,MIT OR Apache-2.0,https://github.com/vorner/signal-hook,https://crates.io/crates/signal-hook-registry/1.4.9,e8688983a5d291cd2220e0f2823aa7b29a2c221ae7066b5815408ea3a3808a34
+signature,2.2.0,Apache-2.0 OR MIT,https://github.com/RustCrypto/traits/tree/master/signature,https://crates.io/crates/signature/2.2.0,77549399552de45a898a580c1b41d445bf730df867cc44e6c0233bbc4b8329de
+slab,0.4.12,MIT,https://github.com/tokio-rs/slab,https://crates.io/crates/slab/0.4.12,0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5
+smallvec,1.16.7,MIT OR Apache-2.0,https://github.com/smallvec/smallvec,https://crates.io/crates/smallvec/1.16.7,a45c9b37f353e2af7d6d19bee9af91fb0c46dec0cdf92fa014e882ee916cb56b
+socket2,0.6.7,MIT OR Apache-2.0,https://github.com/rust-lang/socket2,https://crates.io/crates/socket2/0.6.7,6c82ecb6d3ec0fdcb95f7888314ae961077031c05fb6977ed0f27dab5433f17b
+spki,0.7.3,Apache-2.0 OR MIT,https://github.com/RustCrypto/formats/tree/master/spki,https://crates.io/crates/spki/0.7.3,d91ed6c858b01f942cd56b37a94b3e0a1798290327d1236e4d9cf4eaca44d29d
+sqlite-wasm-rs,0.7.1,MIT,https://github.com/Spxg/sqlite-wasm-rs,https://crates.io/crates/sqlite-wasm-rs/0.7.1,96a699020b511fe064f00451f05c8730f19da4d06a1c979e601737569e8ab468
+stable_deref_trait,1.2.1,MIT OR Apache-2.0,https://github.com/storyyeller/stable_deref_trait,https://crates.io/crates/stable_deref_trait/1.2.1,6ce2be8dc25455e1f91df71bfa12ad37d7af1092ae736f3a6cd0e37bc7810596
+subtle,2.6.1,BSD-3-Clause,https://github.com/dalek-cryptography/subtle,https://crates.io/crates/subtle/2.6.1,13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292
+syn,2.0.119,MIT OR Apache-2.0,https://github.com/dtolnay/syn,https://crates.io/crates/syn/2.0.119,872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297
+syn,3.0.12,MIT OR Apache-2.0,https://github.com/dtolnay/syn,https://crates.io/crates/syn/3.0.12,b72eeaa69e2cd64084ba427a92c2838858189ee7942021345e2e5cedf20f3ae5
+sync_wrapper,1.0.3,Apache-2.0,https://github.com/Actyx/sync_wrapper,https://crates.io/crates/sync_wrapper/1.0.3,38e2e59f9899319b8392d162b49e5c1aa92bea310f46378de43eba6e47f5aebb
+synstructure,0.14.0,MIT,https://github.com/mystor/synstructure,https://crates.io/crates/synstructure/0.14.0,901704edd0dfe137f1987838ee4f259e4e063c31371bdb423f7ae38ec6f77f02
+sysinfo,0.37.2,MIT,https://github.com/GuillaumeGomez/sysinfo,https://crates.io/crates/sysinfo/0.37.2,16607d5caffd1c07ce073528f9ed972d88db15dd44023fa57142963be3feb11f
+tempfile,3.27.0,MIT OR Apache-2.0,https://github.com/Stebalien/tempfile,https://crates.io/crates/tempfile/3.27.0,32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd
+terminal_size,0.4.4,MIT OR Apache-2.0,https://github.com/eminence/terminal-size,https://crates.io/crates/terminal_size/0.4.4,230a1b821ccbd75b185820a1f1ff7b14d21da1e442e22c0863ea5f08771a8874
+thiserror,2.0.27,MIT OR Apache-2.0,https://github.com/dtolnay/thiserror,https://crates.io/crates/thiserror/2.0.27,ea02127266918ef4da7ab8c4599b7fbd21e7bc6627fc2454b9834b3a17cfb7c6
+thiserror-impl,2.0.27,MIT OR Apache-2.0,https://github.com/dtolnay/thiserror,https://crates.io/crates/thiserror-impl/2.0.27,8affb847cf9e2042115052c2c7103652ebffd3a83225849e2434b0266e7a0e1f
+time,0.3.55,MIT OR Apache-2.0,https://github.com/time-rs/time,https://crates.io/crates/time/0.3.55,cdb87b95ec50ddfa440816d227a17b2ccbdda963a316a727fda0fc4334f7d134
+time-core,0.1.9,MIT OR Apache-2.0,https://github.com/time-rs/time,https://crates.io/crates/time-core/0.1.9,9e1c906769ad99c88eaa54e728060edef082f8e358ff32030cb7c7d315e81109
+time-macros,0.2.32,MIT OR Apache-2.0,https://github.com/time-rs/time,https://crates.io/crates/time-macros/0.2.32,7e689342a48d2ea927c87ea50cabf8594854bf940e9310208848d680d668ed85
+tinystr,0.8.5,Unicode-3.0,https://github.com/unicode-org/icu4x,https://crates.io/crates/tinystr/0.8.5,abc840c238154d58f9e86b2792261edfde565a17696e1cda1a449de27979801a
+tokio,1.55.1,MIT,https://github.com/tokio-rs/tokio,https://crates.io/crates/tokio/1.55.1,a24fcb985fb3225094813ef0a31bf46ac93c9cae3c875f0930cf111b55c347ec
+tokio-macros,2.7.2,MIT,https://github.com/tokio-rs/tokio,https://crates.io/crates/tokio-macros/2.7.2,78773a2a397f451582ce068015985c33193cf6dea8b74d2a639fe457b2f07b0e
+tokio-native-tls,0.3.1,MIT,https://github.com/tokio-rs/tls,https://crates.io/crates/tokio-native-tls/0.3.1,bbae76ab933c85776efabc971569dd6119c580d8f5d448769dec1764bf796ef2
+tower,0.5.3,MIT,https://github.com/tower-rs/tower,https://crates.io/crates/tower/0.5.3,ebe5ef63511595f1344e2d5cfa636d973292adc0eec1f0ad45fae9f0851ab1d4
+tower-http,0.6.11,MIT,https://github.com/tower-rs/tower-http,https://crates.io/crates/tower-http/0.6.11,4cfcf7e2740e6fc6d4d688b4ef00650406bb94adf4731e43c096c3a19fe40840
+tower-layer,0.3.3,MIT,https://github.com/tower-rs/tower,https://crates.io/crates/tower-layer/0.3.3,121c2a6cda46980bb0fcd1647ffaf6cd3fc79a013de288782836f6df9c48780e
+tower-service,0.3.3,MIT,https://github.com/tower-rs/tower,https://crates.io/crates/tower-service/0.3.3,8df9b6e13f2d32c91b9bd719c00d1958837bc7dec474d94952798cc8e69eeec3
+tracing,0.1.45,MIT,https://github.com/tokio-rs/tracing,https://crates.io/crates/tracing/0.1.45,9261c4c33832b1ab2d4467efefbcb48b616461db0bc85dbbb398ef8058d71e77
+tracing-core,0.1.37,MIT,https://github.com/tokio-rs/tracing,https://crates.io/crates/tracing-core/0.1.37,35ce68ad442924d0ecb5b35745e9f6c4acff2825ebb76cfccafacef9eed5315f
+try-lock,0.2.5,MIT,https://github.com/seanmonstar/try-lock,https://crates.io/crates/try-lock/0.2.5,e421abadd41a4225275504ea4d6566923418b7f05506fbc9c0fe86ba7396114b
+typed-path,0.13.0,MIT OR Apache-2.0,https://github.com/chipsenkbeil/typed-path,https://crates.io/crates/typed-path/0.13.0,9ce898823d8cd0f028662d2f349694b1af0a5cc9be83f1d213a00d3147445e1e
+typenum,1.20.1,MIT OR Apache-2.0,https://github.com/paholg/typenum,https://crates.io/crates/typenum/1.20.1,b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20
+unicode-ident,1.0.27,(MIT OR Apache-2.0) AND Unicode-3.0,https://github.com/dtolnay/unicode-ident,https://crates.io/crates/unicode-ident/1.0.27,a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563
+unicode-segmentation,1.14.0,MIT OR Apache-2.0,https://github.com/unicode-rs/unicode-segmentation,https://crates.io/crates/unicode-segmentation/1.14.0,8d309bcbf7a8c8c9b320728bfe9b8c49c0f177e26fd5bff47528db4cb7df8ddc
+unicode-width,0.2.3,MIT OR Apache-2.0,https://github.com/unicode-rs/unicode-width,https://crates.io/crates/unicode-width/0.2.3,ca718471876992059f251e33aafc334346ada08042b7661dd1fe313a9bced557
+url,2.5.9,MIT OR Apache-2.0,https://github.com/servo/rust-url,https://crates.io/crates/url/2.5.9,f00cd2407bb42c0ef17be88d4cf020f5cceffd121665bac9b8b9493a369b3b1a
+utf8_iter,1.1.0,Apache-2.0 OR MIT,https://github.com/hsivonen/utf8_iter,https://crates.io/crates/utf8_iter/1.1.0,af3bd9d3e571c26fcce9d033b87ea5ab061b8d2ffe9b7a5675d810d68f03edf0
+utf_types,1.0.0,Apache-2.0 OR MIT,https://github.com/hsivonen/utf_types,https://crates.io/crates/utf_types/1.0.0,3a3b425286980a367278453f3b6d28cdcb134b574e5a35824a6ff5eebad50bb6
+uuid,1.30.0,Apache-2.0 OR MIT,https://github.com/uuid-rs/uuid,https://crates.io/crates/uuid/1.30.0,22fba122fa19a06b197404c06a270ca3f71336b6be37e3caacbb1f8060bd844b
+vcpkg,0.2.15,MIT/Apache-2.0,https://github.com/mcgoo/vcpkg-rs,https://crates.io/crates/vcpkg/0.2.15,accd4ea62f7bb7a82fe23066fb0957d48ef677f6eeb8215f372f52e48bb32426
+version_check,0.9.5,MIT/Apache-2.0,https://github.com/SergioBenitez/version_check,https://crates.io/crates/version_check/0.9.5,0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a
+walkdir,2.5.1,Unlicense/MIT,https://github.com/BurntSushi/walkdir,https://crates.io/crates/walkdir/2.5.1,b42e295b7452c4604982280d8586001fcad9b8b201cac67bca9771e7a7475403
+want,0.3.2,MIT,https://github.com/seanmonstar/want,https://crates.io/crates/want/0.3.2,ec4cdd0dd910afe868b7ef477227d8d538b46b3075031afee8a9f2acb0a2ed0b
+wasi,0.11.1+wasi-snapshot-preview1,Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT,https://github.com/bytecodealliance/wasi,https://crates.io/crates/wasi/0.11.1+wasi-snapshot-preview1,ccf3ec651a847eb01de73ccad15eb7d99f80485de043efb2f370cd654f4ea44b
+wasm-bindgen,0.2.131,MIT OR Apache-2.0,https://github.com/wasm-bindgen/wasm-bindgen,https://crates.io/crates/wasm-bindgen/0.2.131,18e5f814917065b8ddd19846d13f505774b4a5467eecb0bbe8d4b09212855868
+wasm-bindgen-futures,0.4.81,MIT OR Apache-2.0,https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/futures,https://crates.io/crates/wasm-bindgen-futures/0.4.81,251b574f4957d9436b8af2536b4a26570593b4d752187881b07d9e231d5e608c
+wasm-bindgen-macro,0.2.131,MIT OR Apache-2.0,https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/macro,https://crates.io/crates/wasm-bindgen-macro/0.2.131,d872aa2e0562d356030319721e531a8ed7d9a5993665fdbec34164f39b91b1a8
+wasm-bindgen-macro-support,0.2.131,MIT OR Apache-2.0,https://github.com/wasm-bindgen/wasm-bindgen/tree/main/crates/macro-support,https://crates.io/crates/wasm-bindgen-macro-support/0.2.131,7ee02243e690d838d8614750216a99a50c90d06273916bfe0fc863c708b95fe1
+wasm-bindgen-shared,0.2.131,MIT OR Apache-2.0,https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/shared,https://crates.io/crates/wasm-bindgen-shared/0.2.131,dade1fafdb9d96e4fe7a4797eab844745770c213fed7782d44f9315167bc87b4
+web-sys,0.3.108,MIT OR Apache-2.0,https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/web-sys,https://crates.io/crates/web-sys/0.3.108,9c9d4be7b2cd23cc3846041f92aad9858065ac34a8c384770c82e5f6a5a2f937
+winapi,0.3.9,MIT/Apache-2.0,https://github.com/retep998/winapi-rs,https://crates.io/crates/winapi/0.3.9,5c839a674fcd7a98952e593242ea400abe93992746761e38641405d28b00f419
+winapi-i686-pc-windows-gnu,0.4.0,MIT/Apache-2.0,https://github.com/retep998/winapi-rs,https://crates.io/crates/winapi-i686-pc-windows-gnu/0.4.0,ac3b87c63620426dd9b991e5ce0329eff545bccbbb34f3be09ff6fb6ab51b7b6
+winapi-util,0.1.11,Unlicense OR MIT,https://github.com/BurntSushi/winapi-util,https://crates.io/crates/winapi-util/0.1.11,c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22
+winapi-x86_64-pc-windows-gnu,0.4.0,MIT/Apache-2.0,https://github.com/retep998/winapi-rs,https://crates.io/crates/winapi-x86_64-pc-windows-gnu/0.4.0,712e227841d057c1ee1cd2fb22fa7e5a5461ae8e48fa2ca79ec42cfc1931183f
+windows,0.61.3,MIT OR Apache-2.0,https://github.com/microsoft/windows-rs,https://crates.io/crates/windows/0.61.3,9babd3a767a4c1aef6900409f85f5d53ce2544ccdfaa86dad48c91782c6d6893
+windows-collections,0.2.0,MIT OR Apache-2.0,https://github.com/microsoft/windows-rs,https://crates.io/crates/windows-collections/0.2.0,3beeceb5e5cfd9eb1d76b381630e82c4241ccd0d27f1a39ed41b2760b255c5e8
+windows-core,0.61.2,MIT OR Apache-2.0,https://github.com/microsoft/windows-rs,https://crates.io/crates/windows-core/0.61.2,c0fdd3ddb90610c7638aa2b3a3ab2904fb9e5cdbecc643ddb3647212781c4ae3
+windows-future,0.2.1,MIT OR Apache-2.0,https://github.com/microsoft/windows-rs,https://crates.io/crates/windows-future/0.2.1,fc6a41e98427b19fe4b73c550f060b59fa592d7d686537eebf9385621bfbad8e
+windows-implement,0.60.2,MIT OR Apache-2.0,https://github.com/microsoft/windows-rs,https://crates.io/crates/windows-implement/0.60.2,053e2e040ab57b9dc951b72c264860db7eb3b0200ba345b4e4c3b14f67855ddf
+windows-interface,0.59.3,MIT OR Apache-2.0,https://github.com/microsoft/windows-rs,https://crates.io/crates/windows-interface/0.59.3,3f316c4a2570ba26bbec722032c4099d8c8bc095efccdc15688708623367e358
+windows-link,0.1.3,MIT OR Apache-2.0,https://github.com/microsoft/windows-rs,https://crates.io/crates/windows-link/0.1.3,5e6ad25900d524eaabdbbb96d20b4311e1e7ae1699af4fb28c17ae66c80d798a
+windows-link,0.101.0,MIT OR Apache-2.0,https://github.com/microsoft/windows-rs,https://crates.io/crates/windows-link/0.101.0,f4e57b2aae53a240c62b65069a63eaf8d5fa747f5d0d8e670c5210a98847bce4
+windows-link,0.2.1,MIT OR Apache-2.0,https://github.com/microsoft/windows-rs,https://crates.io/crates/windows-link/0.2.1,f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5
+windows-numerics,0.2.0,MIT OR Apache-2.0,https://github.com/microsoft/windows-rs,https://crates.io/crates/windows-numerics/0.2.0,9150af68066c4c5c07ddc0ce30421554771e528bde427614c61038bc2c92c2b1
+windows-result,0.3.4,MIT OR Apache-2.0,https://github.com/microsoft/windows-rs,https://crates.io/crates/windows-result/0.3.4,56f42bd332cc6c8eac5af113fc0c1fd6a8fd2aa08a0119358686e5160d0586c6
+windows-strings,0.4.2,MIT OR Apache-2.0,https://github.com/microsoft/windows-rs,https://crates.io/crates/windows-strings/0.4.2,56e6c93f3a0c3b36176cb1327a4958a0353d5d166c2a35cb268ace15e91d3b57
+windows-sys,0.101.0,MIT OR Apache-2.0,https://github.com/microsoft/windows-rs,https://crates.io/crates/windows-sys/0.101.0,eed2df9f5f458664c87437f6758f0d93085b06433bf66b2b84c23c19f3d2012c
+windows-sys,0.60.2,MIT OR Apache-2.0,https://github.com/microsoft/windows-rs,https://crates.io/crates/windows-sys/0.60.2,f2f500e4d28234f72040990ec9d39e3a6b950f9f22d3dba18416c35882612bcb
+windows-sys,0.61.2,MIT OR Apache-2.0,https://github.com/microsoft/windows-rs,https://crates.io/crates/windows-sys/0.61.2,ae137229bcbd6cdf0f7b80a31df61766145077ddf49416a728b02cb3921ff3fc
+windows-targets,0.53.5,MIT OR Apache-2.0,https://github.com/microsoft/windows-rs,https://crates.io/crates/windows-targets/0.53.5,4945f9f551b88e0d65f3db0bc25c33b8acea4d9e41163edf90dcd0b19f9069f3
+windows-threading,0.1.0,MIT OR Apache-2.0,https://github.com/microsoft/windows-rs,https://crates.io/crates/windows-threading/0.1.0,b66463ad2e0ea3bbf808b7f1d371311c80e115c0b71d60efc142cafbcfb057a6
+windows_aarch64_gnullvm,0.53.1,MIT OR Apache-2.0,https://github.com/microsoft/windows-rs,https://crates.io/crates/windows_aarch64_gnullvm/0.53.1,a9d8416fa8b42f5c947f8482c43e7d89e73a173cead56d044f6a56104a6d1b53
+windows_aarch64_msvc,0.53.1,MIT OR Apache-2.0,https://github.com/microsoft/windows-rs,https://crates.io/crates/windows_aarch64_msvc/0.53.1,b9d782e804c2f632e395708e99a94275910eb9100b2114651e04744e9b125006
+windows_i686_gnu,0.53.1,MIT OR Apache-2.0,https://github.com/microsoft/windows-rs,https://crates.io/crates/windows_i686_gnu/0.53.1,960e6da069d81e09becb0ca57a65220ddff016ff2d6af6a223cf372a506593a3
+windows_i686_gnullvm,0.53.1,MIT OR Apache-2.0,https://github.com/microsoft/windows-rs,https://crates.io/crates/windows_i686_gnullvm/0.53.1,fa7359d10048f68ab8b09fa71c3daccfb0e9b559aed648a8f95469c27057180c
+windows_i686_msvc,0.53.1,MIT OR Apache-2.0,https://github.com/microsoft/windows-rs,https://crates.io/crates/windows_i686_msvc/0.53.1,1e7ac75179f18232fe9c285163565a57ef8d3c89254a30685b57d83a38d326c2
+windows_x86_64_gnu,0.53.1,MIT OR Apache-2.0,https://github.com/microsoft/windows-rs,https://crates.io/crates/windows_x86_64_gnu/0.53.1,9c3842cdd74a865a8066ab39c8a7a473c0778a3f29370b5fd6b4b9aa7df4a499
+windows_x86_64_gnullvm,0.53.1,MIT OR Apache-2.0,https://github.com/microsoft/windows-rs,https://crates.io/crates/windows_x86_64_gnullvm/0.53.1,0ffa179e2d07eee8ad8f57493436566c7cc30ac536a3379fdf008f47f6bb7ae1
+windows_x86_64_msvc,0.53.1,MIT OR Apache-2.0,https://github.com/microsoft/windows-rs,https://crates.io/crates/windows_x86_64_msvc/0.53.1,d6bbff5f0aada427a1e5a6da5f1f98158182f26556f345ac9e04d36d0ebed650
+writeable,0.6.4,Unicode-3.0,https://github.com/unicode-org/icu4x,https://crates.io/crates/writeable/0.6.4,3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc
+yoke,0.8.4,Unicode-3.0,https://github.com/unicode-org/icu4x,https://crates.io/crates/yoke/0.8.4,417ef3fcf6c300b7dbd25c85531a746931c02ad536f3cf4786ed1e88223340b3
+yoke-derive,0.8.4,Unicode-3.0,https://github.com/unicode-org/icu4x,https://crates.io/crates/yoke-derive/0.8.4,ec8ebde2db3681e8c9980cc27822030e68752690ddfa9473e739aeb4dbde6d71
+zerofrom,0.1.8,Unicode-3.0,https://github.com/unicode-org/icu4x,https://crates.io/crates/zerofrom/0.1.8,0ec05a11813ea801ff6d75110ad09cd0824ddba17dfe17128ea0d5f68e6c5272
+zerofrom-derive,0.1.8,Unicode-3.0,https://github.com/unicode-org/icu4x,https://crates.io/crates/zerofrom-derive/0.1.8,f75b4683f6c7f45248d4d64056a24298c6281e0993356d7d1b4a1a962ef10d4a
+zeroize,1.9.2,Apache-2.0 OR MIT,https://github.com/RustCrypto/utils,https://crates.io/crates/zeroize/1.9.2,85ccff8a4805aba1eaa4cd4afcd49f7557dd2cf5fd79ffc37f8959466effc5aa
+zeroize_derive,1.5.0,Apache-2.0 OR MIT,https://github.com/RustCrypto/utils,https://crates.io/crates/zeroize_derive/1.5.0,3c50655cbb0fe3fc43170059e702f1ce5e19b84cec58dc87b037a09935c2f328
+zerotrie,0.2.5,Unicode-3.0,https://github.com/unicode-org/icu4x,https://crates.io/crates/zerotrie/0.2.5,4ea269c3bd32f0a32c321907a2ae912ba6f4649bb0fc764a15627e99a7095a3f
+zerovec,0.11.9,Unicode-3.0,https://github.com/unicode-org/icu4x,https://crates.io/crates/zerovec/0.11.9,f58a2799cfe9a1670c7ea8edbd52ef8edb93cb37a7f83bf31ba9e35d9dae6a40
+zerovec-derive,0.11.7,Unicode-3.0,https://github.com/unicode-org/icu4x,https://crates.io/crates/zerovec-derive/0.11.7,c3743ddbf47738d929cd1ae2e199d40d0162979dfe31aef8ae646d2bf00bf97a
+zip,9.10.1,MIT,https://github.com/zip-rs/zip2,https://crates.io/crates/zip/9.10.1,2818a6b0a5ec71ca380f55ac6af397b26bfdb8e3764115e2e628245e096a6611
+zlib-rs,0.6.10,Zlib,https://github.com/trifectatechfoundation/zlib-rs,https://crates.io/crates/zlib-rs/0.6.10,7e4ed0bf7436019eef56a2c8f4a7a7b420b63852ef94040b93a82877682feb14
+zmij,1.0.23,MIT,https://github.com/dtolnay/zmij,https://crates.io/crates/zmij/1.0.23,29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b
