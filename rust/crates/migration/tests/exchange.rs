@@ -274,6 +274,56 @@ fn occupied_store_with_an_uncommitted_writer_is_never_moved() {
 }
 
 #[test]
+fn resume_rechecks_writers_and_the_moved_inventory_before_installing() {
+    let sample = Sample::new();
+    sample
+        .preview()
+        .commit(Selection::default(), b"{}", || Ok(()))
+        .unwrap();
+    let active = sample.lock.root().join(ACTIVE);
+    let original = fs::read(active.join("codex.sqlite")).unwrap();
+    let busy = Connection::open(active.join("codex.sqlite")).unwrap();
+    busy.execute_batch("BEGIN IMMEDIATE").unwrap();
+    assert!(matches!(
+        exchange::resume(&sample.lock, |_| panic!("moved a busy store")),
+        Err(Error::Busy)
+    ));
+    assert!(active.is_dir());
+    busy.execute_batch("ROLLBACK").unwrap();
+    drop(busy);
+
+    // Model a writer that finished between releasing the Windows handles
+    // and moving the directory. The retained bytes must still match.
+    let archived = || {
+        let item = exchange::kept(&sample.lock).unwrap().remove(0);
+        sample
+            .lock
+            .root()
+            .join(item.id)
+            .join("records/codex.sqlite")
+    };
+    let result = exchange::resume(&sample.lock, |step| {
+        assert_eq!(step, Step::Archived);
+        Connection::open(archived())?.execute_batch("UPDATE metadata SET revision=revision+1")?;
+        Ok(())
+    });
+    assert!(matches!(result, Err(Error::Changed)));
+    assert!(exchange::pending(&sample.lock).unwrap());
+    assert!(matches!(
+        exchange::pending_copy(&sample.lock),
+        Err(Error::Changed)
+    ));
+    assert!(matches!(
+        exchange::resume(&sample.lock, |_| panic!("installed over a changed archive")),
+        Err(Error::Changed)
+    ));
+    assert!(!active.exists());
+    fs::write(archived(), original).unwrap();
+    sample.finish();
+    assert_eq!(sample.total(), 1577);
+}
+
+#[test]
 fn a_damaged_archive_is_blocked_before_the_active_clear_and_discarded_only_by_request() {
     let sample = Sample::new();
     sample

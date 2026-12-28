@@ -284,7 +284,13 @@ impl Review {
             return Err(Error::Changed);
         }
         for name in self.staged.files.keys() {
-            fs::File::open(staging.join(name))?.sync_all()?;
+            // Windows requires write access to flush a file. Never create or
+            // truncate a file after verifying the staged inventory.
+            fs::File::options()
+                .read(true)
+                .write(cfg!(windows))
+                .open(staging.join(name))?
+                .sync_all()?;
         }
         sync(&staging)?;
         sync(preview.workspace.path())?;
@@ -400,6 +406,11 @@ pub fn resume(
         }
         if journal.had_directory {
             let _held = journal.previous.inventory.reserve(&active)?;
+            // Windows refuses a directory rename while any child is open.
+            // Close our own handles at the last possible point. DirectoryLock
+            // stays held and the moved inventory is rechecked before install.
+            #[cfg(windows)]
+            drop(_held);
             fs::rename(&active, &retained)?;
         } else {
             fs::create_dir(&retained)?;
