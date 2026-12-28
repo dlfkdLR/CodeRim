@@ -130,6 +130,34 @@ impl Members {
     }
 }
 
+#[test]
+fn apple_requires_executable_mode_even_with_a_matching_tree_digest() {
+    use std::{fs::File, io::Write};
+    use zip::{System, ZipWriter, write::SimpleFileOptions};
+
+    let dir = tempfile::tempdir().unwrap();
+    for (system, mode, executable) in [
+        (System::Unix, 0o755, true),
+        (System::Unix, 0o644, false),
+        (System::Dos, 0o755, false),
+    ] {
+        let mut zip = ZipWriter::new(File::create(dir.path().join("app.zip")).unwrap());
+        let options = SimpleFileOptions::default()
+            .system(system)
+            .unix_permissions(mode);
+        zip.start_file("CodeRimPhone.app/CodeRimPhone", options)
+            .unwrap();
+        zip.write_all(b"app").unwrap();
+        zip.finish().unwrap();
+
+        let app = Members::read(dir.path(), "app.zip", "CodeRimPhone.app/", &[]).unwrap();
+        assert_eq!(app.tree["CodeRimPhone"]["executable"], executable);
+        let digest = sha(strict::canonical(&json!(app.tree)).as_bytes());
+        let product = json!({"appTreeDigest":digest});
+        assert_eq!(app.apple(&product, "CodeRimPhone").is_ok(), executable);
+    }
+}
+
 fn apple_build(version: &str) -> Result<String> {
     let (base, revision) = version
         .split_once("-rust.")

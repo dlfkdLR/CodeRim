@@ -1,1 +1,7 @@
 Tests/Fixtures/mobile-pairing-v1.txt text eol=lf
+
+# coderim-site compares the rendered template and generated files byte for byte.
+rust/apps/site/resources/page.html text eol=lf
+website/preview.html text eol=lf
+website/preview-en.html text eol=lf
+website/preview-providers.json text eol=lf

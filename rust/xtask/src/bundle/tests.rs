@@ -14,7 +14,7 @@ fn canonical_snapshot_matches_independent_python_digest_and_rejects_duplicate_ke
 use crate::CATALOG;
 use std::io::Write;
 use tempfile::TempDir;
-use zip::{ZipWriter, write::SimpleFileOptions};
+use zip::{System, ZipWriter, write::SimpleFileOptions};
 
 const VERSION: &str = "2.1.41-rust.1";
 const STEM: &str = "CodeRim-Preview-2.1.41-rust.1";
@@ -37,12 +37,12 @@ fn package(dir: &Path, archive: &str, prefix: &str, files: &Payload) -> String {
     fs::create_dir_all(path.parent().unwrap()).unwrap();
     let mut zip = ZipWriter::new(File::create(path).unwrap());
     let mut tree = json!({});
+    // On Windows the writer defaults to DOS, which loses executable bits on read.
+    let options = SimpleFileOptions::default()
+        .system(System::Unix)
+        .unix_permissions(0o755);
     for (name, data) in files {
-        zip.start_file(
-            format!("{prefix}{name}"),
-            SimpleFileOptions::default().unix_permissions(0o755),
-        )
-        .unwrap();
+        zip.start_file(format!("{prefix}{name}"), options).unwrap();
         zip.write_all(data).unwrap();
         tree[name] = json!({"size":data.len(), "sha256":sha(data), "executable":true});
     }

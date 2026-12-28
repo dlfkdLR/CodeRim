@@ -407,6 +407,16 @@ fn main() -> Result<()> {
 mod tests {
     use super::*;
     #[test]
+    fn preview_files_use_lf_in_both_static_and_wasm_builds() {
+        let site = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../website");
+        for wasm in [false, true] {
+            for (name, text) in generated(&site, wasm).unwrap() {
+                assert!(text.ends_with('\n') && !text.contains('\r'), "{name}");
+            }
+        }
+    }
+
+    #[test]
     fn static_pages_contain_versions_bilingual_content_and_all_providers() {
         let site = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../website");
         let generated = generated(&site, false).unwrap();
