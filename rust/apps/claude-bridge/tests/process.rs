@@ -374,14 +374,15 @@ fn mac_preview_path_rate_projection_and_restore() {
     env.set(&original);
     env.run(&["--install-mac"], b"", 1);
     env.run(&["--install-mac", "--replace-statusline"], b"", 0);
+    let allowed = env.path().join("preview").join("Claude/ClaudeLimits.json");
+    let args = ["--output", allowed.to_str().unwrap()];
+    let quoted = args[1].replace('\'', "'\\''");
     assert!(
         env.settings()["statusLine"]["command"]
             .as_str()
             .unwrap()
-            .contains("--output")
+            .ends_with(&format!(" --output '{quoted}'"))
     );
-    let allowed = env.path().join("preview/Claude/ClaudeLimits.json");
-    let args = ["--output", allowed.to_str().unwrap()];
     env.login("A");
     env.run(&["--session-mac"], br#"{"session_id":"fixture-a"}"#, 0);
     let input=br#"{"session_id":"fixture-a","conversation":"synthetic-private-body","rate_limits":{"five_hour":{"used_percentage":25},"seven_day":{"used_percentage":80,"resets_at":1900000000}}}"#;

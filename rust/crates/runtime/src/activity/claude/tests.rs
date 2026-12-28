@@ -308,11 +308,9 @@ fn title_changes_and_live_children_stay_with_their_running_parent_only() {
     let root = p.log.with_extension("").join("subagents");
     fs::create_dir_all(&root).unwrap();
     let write = |id: &str, done: bool| {
-        let log = root.join(format!("agent-{id}.jsonl"));
-        fs::write(&log, "{}\n").unwrap();
-        fs::File::open(log)
-            .unwrap()
-            .set_modified(std::time::UNIX_EPOCH + std::time::Duration::from_millis(NOW as u64))
+        let mut log = fs::File::create(root.join(format!("agent-{id}.jsonl"))).unwrap();
+        log.write_all(b"{}\n").unwrap();
+        log.set_modified(std::time::UNIX_EPOCH + std::time::Duration::from_millis(NOW as u64))
             .unwrap();
         fs::write(
             root.join(format!("agent-{id}.meta.json")),
