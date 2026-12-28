@@ -9,7 +9,25 @@ import tempfile
 
 runner = sys.argv[1:]
 assert runner, "Pass the CLI executable, or dotnet and the CLI DLL"
+preview = runner[-2:] == ["--profile", "windows"]
 now = datetime.datetime.now(datetime.timezone.utc)
+
+
+def fixture_env(root):
+    # Keep the existing CLI's output location unchanged. In preview tests
+    # the legacy variable is a trap: no output may appear there.
+    return dict(os.environ, HOME=str(root), USERPROFILE=str(root),
+                LOCALAPPDATA=str(root / "local"), APPDATA=str(root / "roaming"),
+                CODEX_HOME=str(root / "codex"), CLAUDE_CONFIG_DIR=str(root / "claude"),
+                CODERIM_DATA_DIR=str(root / ("stable" if preview else "data")),
+                CODERIM_PREVIEW_DATA_DIR=str(root / "data"))
+
+
+def snapshot_command(args, **options):
+    root = pathlib.Path(args[args.index("--snapshot") + 1]).resolve().parent
+    return subprocess.run(args, env=fixture_env(root), **options)
+
+
 with tempfile.TemporaryDirectory(prefix="coderim-cli-review-") as directory:
     path = pathlib.Path(directory) / "snapshot.json"
     for age in (0, 3600):
@@ -23,11 +41,11 @@ with tempfile.TemporaryDirectory(prefix="coderim-cli-review-") as directory:
              "limits": {"id": "codex", "state": "ready", "windows": [], "updatedAt": now.isoformat()}}]}
         path.write_text(json.dumps(snapshot), encoding="utf-8")
         args = runner + ["tokens", "--snapshot", str(path)]
-        text = subprocess.run(args, check=True, capture_output=True, text=True, encoding="utf-8", timeout=10).stdout
+        text = snapshot_command(args, check=True, capture_output=True, text=True, encoding="utf-8", timeout=10).stdout
         assert "partial" in text and "110 tokens" in text, text
         if age:
             assert "stale" in text, text
-        structured = json.loads(subprocess.run(args + ["--format", "json"], check=True,
+        structured = json.loads(snapshot_command(args + ["--format", "json"], check=True,
                                                capture_output=True, text=True, encoding="utf-8", timeout=10).stdout)
         assert structured["providers"][0]["localUsage"]["state"] == "partial"
 print("PASS: CLI preserves partial quality in fresh/stale text and JSON (4 process checks)")
@@ -44,7 +62,7 @@ with tempfile.TemporaryDirectory(prefix="coderim-cli-failed-local-") as director
                                 "inputTokens": 100, "cachedInputTokens": 0, "outputTokens": 10}}},
              "limits": {"id": "codex", "state": "unavailable", "windows": []}}]}
         path.write_text(json.dumps(snapshot), encoding="utf-8")
-        text = subprocess.run(runner + ["tokens", "--snapshot", str(path)], check=True,
+        text = snapshot_command(runner + ["tokens", "--snapshot", str(path)], check=True,
                               capture_output=True, text=True, encoding="utf-8", timeout=10).stdout
         if state in ("unavailable", "error"):
             assert "unavailable" in text and "110 tokens" not in text and "Input" not in text, text
@@ -63,7 +81,7 @@ with tempfile.TemporaryDirectory(prefix="coderim-cli-units-") as directory:
                     "windows": [{"id": "credits", "name": "Credits", "usedPercent": 25,
                                  "displayValue": "$123.45", "durationMinutes": 0}]}}]}
     path.write_text(json.dumps(snapshot), encoding="utf-8")
-    output = subprocess.run(runner + ["limits", "--snapshot", str(path)],
+    output = snapshot_command(runner + ["limits", "--snapshot", str(path)],
                             check=True, capture_output=True, text=True, encoding="utf-8", timeout=10).stdout
     assert "25% used" in output and "$123.45" in output, output
 print("PASS: CLI retains the original currency alongside a reported percentage")
@@ -74,7 +92,7 @@ with tempfile.TemporaryDirectory(prefix="coderim-claude-review-") as directory:
     config = root / "claude"
     config.mkdir()
     output = root / "data"
-    env = {**os.environ, "CLAUDE_CONFIG_DIR": str(config), "CODERIM_DATA_DIR": str(output)}
+    env = fixture_env(root)
     def login(name):
         (config / ".credentials.json").write_text(json.dumps({"claudeAiOauth": {
             "accessToken": "synthetic-access", "refreshToken": "synthetic-refresh",
@@ -105,6 +123,8 @@ with tempfile.TemporaryDirectory(prefix="coderim-claude-review-") as directory:
     (config / ".credentials.json").unlink()
     invoke("claude-status", "B-session")
     assert snapshot.read_bytes() == current, "Unknown login replaced account quota"
+    if preview:
+        assert not (root / "stable").exists(), "Preview wrote into the previous release's folder"
 print("PASS: CLI session bindings reject cross-account and unknown-account writes")
 
 
@@ -121,12 +141,12 @@ with tempfile.TemporaryDirectory(prefix="coderim-cli-unicode-") as directory:
          "limits": {"id": "codex", "state": "ready", "updatedAt": timestamp,
                     "windows": [{"id": "unicode", "name": label, "displayValue": value, "durationMinutes": 0}]}}]}
     path.write_text(json.dumps(snapshot, ensure_ascii=False), encoding="utf-8")
-    raw = subprocess.run(runner + ["usage", "--snapshot", str(path)], check=True,
+    raw = snapshot_command(runner + ["usage", "--snapshot", str(path)], check=True,
                          capture_output=True, timeout=10).stdout
     assert not raw.startswith(b"\\xef\\xbb\\xbf"), "Redirected output unexpectedly has a UTF-8 BOM"
     text = raw.decode("utf-8", errors="strict")
     assert name in text and label in text and value in text, text
-    data = json.loads(subprocess.run(runner + ["limits", "--snapshot", str(path), "--format", "json"],
+    data = json.loads(snapshot_command(runner + ["limits", "--snapshot", str(path), "--format", "json"],
                                     check=True, capture_output=True, timeout=10).stdout.decode("utf-8", errors="strict"))
     assert data["providers"][0]["name"] == name
     assert data["providers"][0]["limits"]["windows"][0]["displayValue"] == value
@@ -150,10 +170,10 @@ with tempfile.TemporaryDirectory(prefix="coderim-cli-quota-cache-") as directory
     path.write_text(json.dumps(snapshot), encoding="utf-8")
     before = path.read_bytes()
     for command in ("usage", "limits"):
-        output = subprocess.run(runner + [command, "--snapshot", str(path)], check=True,
+        output = snapshot_command(runner + [command, "--snapshot", str(path)], check=True,
                                 capture_output=True, text=True, encoding="utf-8", timeout=10).stdout
         assert "Weekly" in output and "5 hours" not in output and "Reset credits" not in output, output
-        data = json.loads(subprocess.run(runner + [command, "--snapshot", str(path), "--format", "json"],
+        data = json.loads(snapshot_command(runner + [command, "--snapshot", str(path), "--format", "json"],
                                          check=True, capture_output=True, timeout=10).stdout)
         provider = data["providers"][0]
         assert provider["limits"]["state"] == "ready", provider
@@ -162,7 +182,7 @@ with tempfile.TemporaryDirectory(prefix="coderim-cli-quota-cache-") as directory
     assert path.read_bytes() == before, "CLI modified the desktop restart cache"
     snapshot["providers"][0]["limits"] = {"id": "codex", "state": "needsAuth", "windows": []}
     path.write_text(json.dumps(snapshot), encoding="utf-8")
-    output = subprocess.run(runner + ["limits", "--snapshot", str(path)], check=True,
+    output = snapshot_command(runner + ["limits", "--snapshot", str(path)], check=True,
                             capture_output=True, text=True, encoding="utf-8", timeout=10).stdout
     assert "Weekly" not in output and "5 hours" not in output and "Reset credits" not in output, output
 print("PASS: CLI publishes only visible quotas and never falls back to the retained restart cache")
@@ -178,7 +198,7 @@ with tempfile.TemporaryDirectory(prefix="coderim-cli-account-display-") as direc
     original = path.read_bytes()
     for command in ("usage", "limits", "tokens"):
         for extra in ([], ["--format", "json"]):
-            output = subprocess.run(runner + [command, "--snapshot", str(path)] + extra,
+            output = snapshot_command(runner + [command, "--snapshot", str(path)] + extra,
                                     check=True, capture_output=True, text=True, encoding="utf-8", timeout=10).stdout
             assert "private-fixture@example.invalid" not in output, output
             assert '"account"' not in output, output
