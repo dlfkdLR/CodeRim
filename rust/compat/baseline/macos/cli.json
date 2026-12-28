@@ -1,0 +1,106 @@
+{
+  "generatedAt": "2026-01-15T12:00:00Z",
+  "providers": [
+    {
+      "enabled": true,
+      "fidelity": "official",
+      "id": "codex",
+      "limits": {
+        "headlineID": "weekly",
+        "staleAfterSeconds": 300,
+        "state": "stale",
+        "updatedAt": "2026-01-15T11:59:45Z",
+        "windows": [
+          {
+            "durationMinutes": 10080,
+            "id": "weekly",
+            "name": "Weekly",
+            "resetsAt": "2026-01-16T12:00:00Z",
+            "usedPercent": 79
+          }
+        ]
+      },
+      "localUsage": {
+        "historyComplete": false,
+        "periodsAsOf": "2026-01-15T12:00:00Z",
+        "scope": "this-mac",
+        "state": "stale",
+        "timeZoneIdentifier": "UTC",
+        "totals": {
+          "all-time": {
+            "cachedInputTokens": 555,
+            "inputTokens": 1350,
+            "outputTokens": 227,
+            "totalTokens": 1577
+          },
+          "month": {
+            "cachedInputTokens": 455,
+            "inputTokens": 1150,
+            "outputTokens": 215,
+            "totalTokens": 1365
+          },
+          "today": {
+            "cachedInputTokens": 400,
+            "inputTokens": 1000,
+            "outputTokens": 200,
+            "totalTokens": 1200
+          },
+          "week": {
+            "cachedInputTokens": 415,
+            "inputTokens": 1050,
+            "outputTokens": 205,
+            "totalTokens": 1255
+          }
+        },
+        "updatedAt": "2026-01-15T11:59:55Z"
+      },
+      "name": "Codex"
+    },
+    {
+      "enabled": true,
+      "fidelity": "official",
+      "id": "claude",
+      "limits": {
+        "staleAfterSeconds": 300,
+        "state": "needsAuth",
+        "windows": []
+      },
+      "localUsage": {
+        "historyComplete": true,
+        "periodsAsOf": "2026-01-15T12:00:00Z",
+        "scope": "this-mac",
+        "state": "stale",
+        "timeZoneIdentifier": "UTC",
+        "totals": {
+          "all-time": {
+            "cachedInputTokens": 240,
+            "inputTokens": 307,
+            "outputTokens": 17,
+            "totalTokens": 324
+          },
+          "month": {
+            "cachedInputTokens": 240,
+            "inputTokens": 307,
+            "outputTokens": 17,
+            "totalTokens": 324
+          },
+          "today": {
+            "cachedInputTokens": 140,
+            "inputTokens": 177,
+            "outputTokens": 12,
+            "totalTokens": 189
+          },
+          "week": {
+            "cachedInputTokens": 240,
+            "inputTokens": 307,
+            "outputTokens": 17,
+            "totalTokens": 324
+          }
+        },
+        "updatedAt": "2026-01-15T11:59:55Z"
+      },
+      "name": "Claude Code"
+    }
+  ],
+  "schemaVersion": 1
+}

@@ -1,0 +1,25 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "compat"]
+
+[workspace.package]
+edition = "2024"
+version = "2.1.41-rust.1"
+license = "MIT"
+rust-version = "1.95"
+
+[workspace.dependencies]
+coderim-domain = { path = "crates/domain" }
+coderim-ingest = { path = "crates/ingest" }
+coderim-contracts = { path = "crates/contracts" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+jiff = { version = "0.2", features = ["serde"] }
+thiserror = "2"
+sha2 = "0.10"
+hmac = "0.12"
+tempfile = "3"
+rusqlite = { version = "0.44", features = ["bundled", "backup", "fallible_uint"] }
+
+[profile.release]
+strip = "debuginfo"

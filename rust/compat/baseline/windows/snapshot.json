@@ -1,0 +1,268 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-01-15T12:00:00+00:00",
+  "providers": [
+    {
+      "id": "codex",
+      "name": "Codex",
+      "enabled": true,
+      "localUsage": {
+        "scope": "this-pc",
+        "state": "ready",
+        "updatedAt": "2026-01-15T11:59:00+00:00",
+        "periodsAsOf": "2026-01-15T12:00:00+00:00",
+        "timeZoneIdentifier": "UTC",
+        "totals": {
+          "today": {
+            "inputTokens": 1000,
+            "cachedInputTokens": 400,
+            "outputTokens": 200,
+            "cacheWriteInputTokens": null,
+            "isZero": false,
+            "totalTokens": 1200,
+            "isValid": true,
+            "uncachedInputTokens": 600
+          },
+          "week": {
+            "inputTokens": 1100,
+            "cachedInputTokens": 400,
+            "outputTokens": 250,
+            "cacheWriteInputTokens": null,
+            "isZero": false,
+            "totalTokens": 1350,
+            "isValid": true,
+            "uncachedInputTokens": 700
+          },
+          "month": {
+            "inputTokens": 1400,
+            "cachedInputTokens": 480,
+            "outputTokens": 360,
+            "cacheWriteInputTokens": null,
+            "isZero": false,
+            "totalTokens": 1760,
+            "isValid": true,
+            "uncachedInputTokens": 920
+          },
+          "all-time": {
+            "inputTokens": 1416,
+            "cachedInputTokens": 483,
+            "outputTokens": 364,
+            "cacheWriteInputTokens": null,
+            "isZero": false,
+            "totalTokens": 1780,
+            "isValid": true,
+            "uncachedInputTokens": 933
+          }
+        }
+      },
+      "limits": {
+        "id": "codex",
+        "state": "ready",
+        "windows": [
+          {
+            "id": "codex.primary",
+            "name": "5 hours",
+            "usedPercent": 68,
+            "resetsAt": "2026-01-15T14:00:00+00:00",
+            "durationMinutes": 300,
+            "usedCount": null,
+            "remainingCount": null,
+            "unit": null,
+            "displayValue": null,
+            "remainingPercent": 32
+          }
+        ],
+        "updatedAt": "2026-01-15T11:59:00+00:00",
+        "message": null,
+        "plan": "Plus",
+        "costUsage": null,
+        "account": {
+          "label": "fixture@example.invalid",
+          "source": "api"
+        },
+        "headline": {
+          "id": "codex.primary",
+          "name": "5 hours",
+          "usedPercent": 68,
+          "resetsAt": "2026-01-15T14:00:00+00:00",
+          "durationMinutes": 300,
+          "usedCount": null,
+          "remainingCount": null,
+          "unit": null,
+          "displayValue": null,
+          "remainingPercent": 32
+        }
+      },
+      "accountScope": "fixture-scope",
+      "cachedLimits": {
+        "id": "codex",
+        "state": "ready",
+        "windows": [
+          {
+            "id": "codex.primary",
+            "name": "5 hours",
+            "usedPercent": 68,
+            "resetsAt": "2026-01-15T14:00:00+00:00",
+            "durationMinutes": 300,
+            "usedCount": null,
+            "remainingCount": null,
+            "unit": null,
+            "displayValue": null,
+            "remainingPercent": 32
+          },
+          {
+            "id": "rate-limit-reset-credits",
+            "name": "Reset credits",
+            "usedPercent": null,
+            "resetsAt": null,
+            "durationMinutes": 0,
+            "usedCount": null,
+            "remainingCount": 2,
+            "unit": "credits",
+            "displayValue": null,
+            "remainingPercent": null
+          }
+        ],
+        "updatedAt": "2026-01-15T11:59:00+00:00",
+        "message": null,
+        "plan": null,
+        "costUsage": null,
+        "headline": {
+          "id": "codex.primary",
+          "name": "5 hours",
+          "usedPercent": 68,
+          "resetsAt": "2026-01-15T14:00:00+00:00",
+          "durationMinutes": 300,
+          "usedCount": null,
+          "remainingCount": null,
+          "unit": null,
+          "displayValue": null,
+          "remainingPercent": 32
+        }
+      }
+    },
+    {
+      "id": "claude",
+      "name": "Claude Code",
+      "enabled": true,
+      "localUsage": {
+        "scope": "this-pc",
+        "state": "partial",
+        "updatedAt": "2026-01-15T11:45:00+00:00",
+        "periodsAsOf": "2026-01-15T12:00:00+00:00",
+        "timeZoneIdentifier": "UTC",
+        "totals": {
+          "today": {
+            "inputTokens": 140,
+            "cachedInputTokens": 11,
+            "outputTokens": 66,
+            "cacheWriteInputTokens": 14,
+            "isZero": false,
+            "totalTokens": 206,
+            "isValid": true,
+            "uncachedInputTokens": 115
+          },
+          "week": {
+            "inputTokens": 140,
+            "cachedInputTokens": 11,
+            "outputTokens": 66,
+            "cacheWriteInputTokens": 14,
+            "isZero": false,
+            "totalTokens": 206,
+            "isValid": true,
+            "uncachedInputTokens": 115
+          },
+          "month": {
+            "inputTokens": 140,
+            "cachedInputTokens": 11,
+            "outputTokens": 66,
+            "cacheWriteInputTokens": 14,
+            "isZero": false,
+            "totalTokens": 206,
+            "isValid": true,
+            "uncachedInputTokens": 115
+          },
+          "all-time": {
+            "inputTokens": 140,
+            "cachedInputTokens": 11,
+            "outputTokens": 66,
+            "cacheWriteInputTokens": 14,
+            "isZero": false,
+            "totalTokens": 206,
+            "isValid": true,
+            "uncachedInputTokens": 115
+          }
+        }
+      },
+      "limits": {
+        "id": "claude",
+        "state": "needsAuth",
+        "windows": [],
+        "updatedAt": null,
+        "message": null,
+        "plan": null,
+        "costUsage": null,
+        "headline": null
+      },
+      "accountScope": null
+    },
+    {
+      "id": "crof",
+      "name": "Crof",
+      "enabled": true,
+      "localUsage": null,
+      "limits": {
+        "id": "crof",
+        "state": "partial",
+        "windows": [
+          {
+            "id": "quota",
+            "name": "Balance",
+            "usedPercent": 25,
+            "resetsAt": null,
+            "durationMinutes": 0,
+            "usedCount": null,
+            "remainingCount": null,
+            "unit": null,
+            "displayValue": "\u20AC 23.45",
+            "remainingPercent": 75
+          }
+        ],
+        "updatedAt": "2026-01-15T11:59:57+00:00",
+        "message": null,
+        "plan": null,
+        "costUsage": null,
+        "headline": {
+          "id": "quota",
+          "name": "Balance",
+          "usedPercent": 25,
+          "resetsAt": null,
+          "durationMinutes": 0,
+          "usedCount": null,
+          "remainingCount": null,
+          "unit": null,
+          "displayValue": "\u20AC 23.45",
+          "remainingPercent": 75
+        }
+      },
+      "accountScope": null
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "enabled": false,
+      "localUsage": null,
+      "limits": {
+        "id": "cursor",
+        "state": "disabled",
+        "windows": [],
+        "updatedAt": null,
+        "message": null,
+        "plan": null,
+        "costUsage": null,
+        "headline": null
+      },
+      "accountScope": null
+    }
+  ]
+}

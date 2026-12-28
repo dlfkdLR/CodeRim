@@ -1,0 +1,13 @@
+[package]
+name = "coderim-compat"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dev-dependencies]
+coderim-domain.workspace = true
+coderim-ingest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+jiff.workspace = true
