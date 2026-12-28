@@ -10,6 +10,10 @@
 
 CodeRim은 작은 가장자리 노치에서 코딩 도구의 사용 한도, 초기화 시각, 세션 활동을 보여줍니다. **네이티브 macOS 앱**과 **Windows 11 앱**을 제공하며 Codex·Claude Code의 로컬 토큰 기록을 별도로 관리합니다.
 
+**Rust 시험판** · [빌드와 테스트](rust/README.md) · [시험판 사용 안내](docs/ko/rust-preview.md) · [검증 보고서](Documentation/RustRewrite/evidence/Final.md)
+
+시험판은 별도 앱 ID와 데이터 폴더, `coderim-preview` 명령을 사용합니다. 이전을 시험할 때는 기존 앱과 데이터를 보관하세요. 아래 다운로드 링크는 기존 정식 버전을 가리킵니다.
+
 ## 플랫폼별 기능
 
 | 기능 | macOS | Windows |

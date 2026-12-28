@@ -7,6 +7,7 @@
   ],
   "pairs": {
     "docs/README.md": "docs/ko/README.md",
+    "docs/rust-preview.md": "docs/ko/rust-preview.md",
     "docs/getting-started.md": "docs/ko/getting-started.md",
     "docs/usage.md": "docs/ko/usage.md",
     "docs/accounts.md": "docs/ko/accounts.md",

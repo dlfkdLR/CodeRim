@@ -1,0 +1,272 @@
+--- a/crates/storage/Cargo.toml
++++ b/crates/storage/Cargo.toml
+@@ -23,6 +23,8 @@
+ tempfile.workspace = true
+ 
+ [target.'cfg(target_os = "macos")'.dependencies]
++rustix = { version = "1.1", features = ["fs"] }
++tempfile.workspace = true
+ objc2 = "0.6.5"
+ objc2-foundation = { version = "0.3.2", default-features = false, features = [
+     "std", "NSArray", "NSDictionary", "NSError", "NSString", "NSURL", "NSValue"
+--- a/crates/storage/src/collect.rs
++++ b/crates/storage/src/collect.rs
+@@ -11,6 +11,9 @@
+     io::{self, BufRead, BufReader, Read, Seek, SeekFrom},
+     path::{Path, PathBuf},
+ };
++
++#[cfg(target_os = "macos")]
++mod snapshot;
+ 
+ type Fingerprint = Hmac<Sha256>;
+ // A nonterminal batch can have a matching stamp and an offset below the
+@@ -394,6 +397,12 @@
+             return Err(Error::SourceChanged);
+         }
+         let length = meta.len();
++        #[cfg(target_os = "macos")]
++        let mut view = if self.platform == Platform::Mac && !backfill {
++            snapshot::Capture::take(&mut file, meta, &fingerprint)
++        } else {
++            None
++        };
+         let mut version = store.version()?;
+         let mut saved = store.cursor(&key)?.unwrap_or_default();
+         let mut scan = Scan::default();
+@@ -549,8 +558,18 @@
+             saved.checkpoint = batch.checkpoint;
+             tx.save_cursor(&key, &saved)?;
+             signal(Progress::Staged)?;
+-            if stamp(&file.metadata()?)? != fingerprint
+-                || stamp(&fs::symlink_metadata(&path)?)? != fingerprint
++            #[cfg(target_os = "macos")]
++            let stable = if let Some(view) = &mut view {
++                view.check(&file, &path, &mut signal)?;
++                true
++            } else {
++                false
++            };
++            #[cfg(not(target_os = "macos"))]
++            let stable = false;
++            if !stable
++                && (stamp(&file.metadata()?)? != fingerprint
++                    || stamp(&fs::symlink_metadata(&path)?)? != fingerprint)
+             {
+                 return Err(Error::SourceChanged);
+             }
+@@ -558,6 +577,13 @@
+             scan.batches += 1;
+             signal(Progress::AfterCommit)?;
+             if end == length || scan.incomplete {
++                #[cfg(target_os = "macos")]
++                if view
++                    .as_ref()
++                    .is_some_and(|captured| captured.advanced(&fingerprint))
++                {
++                    scan.incomplete = true;
++                }
+                 return Ok(scan);
+             }
+         }
+--- /dev/null
++++ b/crates/storage/src/collect/snapshot.rs
+@@ -0,0 +1,198 @@
++//! Optional, short-lived APFS view. This file never becomes a data source,
++//! cursor key or persistent log. The stable read path is always available.
++use super::*;
++use rustix::fs::{CloneFlags, fclonefileat};
++use std::os::unix::fs::{FileExt, MetadataExt, PermissionsExt};
++use std::sync::atomic::{AtomicUsize, Ordering};
++
++const LIMIT: usize = 4;
++const THRESHOLD: u64 = 64 * 1024 * 1024;
++static ACTIVE: AtomicUsize = AtomicUsize::new(0);
++
++struct Slot;
++impl Slot {
++    fn acquire() -> Option<Self> {
++        ACTIVE
++            .try_update(Ordering::AcqRel, Ordering::Acquire, |n| {
++                (n < LIMIT).then_some(n + 1)
++            })
++            .ok()?;
++        Some(Self)
++    }
++}
++impl Drop for Slot {
++    fn drop(&mut self) {
++        ACTIVE.fetch_sub(1, Ordering::AcqRel);
++    }
++}
++
++pub(super) struct Capture {
++    live: File,
++    original: Metadata,
++    verified: String,
++    _slot: Slot,
++}
++
++impl Capture {
++    /// Neither a failed clone nor a full/unsupported volume admits a
++    /// different version. The caller then keeps its normal strict policy.
++    pub(super) fn take(file: &mut File, meta: Metadata, mark: &str) -> Option<Self> {
++        Self::in_dir(file, meta, mark, &std::env::temp_dir(), false)
++    }
++    fn in_dir(
++        file: &mut File,
++        meta: Metadata,
++        mark: &str,
++        parent: &Path,
++        no_space: bool,
++    ) -> Option<Self> {
++        if meta.len() <= THRESHOLD {
++            return None;
++        }
++        let slot = Slot::acquire()?;
++        let dir = tempfile::Builder::new()
++            .prefix("coderim-read-")
++            .permissions(fs::Permissions::from_mode(0o700))
++            .tempdir_in(parent)
++            .ok()?;
++        let root = File::open(dir.path()).ok()?;
++        let result = if no_space {
++            Err(rustix::io::Errno::NOSPC)
++        } else {
++            fclonefileat(&*file, root, "view", CloneFlags::NOOWNERCOPY)
++        };
++        result.ok()?;
++        let path = dir.path().join("view");
++        let frozen = open(&path).ok()?;
++        fs::remove_file(&path).ok()?;
++        dir.close().ok()?;
++        if stamp(&file.metadata().ok()?).ok()? != mark
++            || frozen.metadata().ok()?.len() != meta.len()
++        {
++            return None;
++        }
++        Some(Self {
++            live: std::mem::replace(file, frozen),
++            original: meta,
++            verified: mark.to_owned(),
++            _slot: slot,
++        })
++    }
++
++    /// Accept only a verified append to this inode. An edit in any part
++    /// of the initial extent or a write during comparison cancels the batch.
++    pub(super) fn check(
++        &mut self,
++        frozen: &File,
++        path: &Path,
++        signal: &mut impl FnMut(Progress) -> Result<()>,
++    ) -> Result<()> {
++        let current = self.live.metadata()?;
++        let mark = stamp(&current)?;
++        if mark != stamp(&fs::symlink_metadata(path)?)? {
++            return Err(Error::SourceChanged);
++        }
++        if mark == self.verified {
++            return Ok(());
++        }
++        if current.dev() != self.original.dev()
++            || current.ino() != self.original.ino()
++            || current.len() <= self.original.len()
++        {
++            return Err(Error::SourceChanged);
++        }
++        let mut offset = 0;
++        let mut a = vec![0u8; 256 * 1024];
++        let mut b = vec![0u8; 256 * 1024];
++        while offset < self.original.len() {
++            signal(Progress::Verifying)?;
++            let n = (self.original.len() - offset).min(a.len() as u64) as usize;
++            self.live.read_exact_at(&mut a[..n], offset)?;
++            frozen.read_exact_at(&mut b[..n], offset)?;
++            if a[..n] != b[..n] {
++                return Err(Error::SourceChanged);
++            }
++            offset += n as u64;
++        }
++        if stamp(&self.live.metadata()?)? != mark || stamp(&fs::symlink_metadata(path)?)? != mark {
++            return Err(Error::SourceChanged);
++        }
++        self.verified = mark;
++        Ok(())
++    }
++    pub(super) fn advanced(&self, mark: &str) -> bool {
++        self.verified != mark
++    }
++}
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use std::{io::Write, time::Instant};
++
++    #[test]
++    fn held_views_and_cleanup() {
++        let tmp = tempfile::tempdir().unwrap();
++        let pool = tmp.path().join("snapshots");
++        fs::create_dir(&pool).unwrap();
++        for count in [1, 4, 5] {
++            let start = Instant::now();
++            let mut views = Vec::new();
++            let mut blocks = 0;
++            for i in 0..count {
++                let path = tmp.path().join(format!("source-{i}"));
++                let mut original = File::create(&path).unwrap();
++                let block = vec![b'0'; 1 << 20];
++                for _ in 0..66 {
++                    original.write_all(&block).unwrap();
++                }
++                let mut source = open(&path).unwrap();
++                let meta = source.metadata().unwrap();
++                let mark = stamp(&meta).unwrap();
++                let captured = Capture::in_dir(&mut source, meta, &mark, &pool, false);
++                assert_eq!(captured.is_some(), i < LIMIT);
++                let Some(view) = captured else { continue };
++                assert_eq!(source.metadata().unwrap().nlink(), 0);
++                assert_eq!(fs::read_dir(&pool).unwrap().count(), 0);
++                blocks += source.metadata().unwrap().blocks();
++                views.push((source, view, path, original));
++            }
++            let elapsed = start.elapsed().as_nanos();
++            let begin = Instant::now();
++            for (f, v, path, original) in &mut views {
++                original.write_all(b"append").unwrap();
++                assert_eq!(f.metadata().unwrap().len(), 66 << 20);
++                v.check(f, path, &mut |_| Ok(())).unwrap();
++                let stamp = stamp(&v.live.metadata().unwrap()).unwrap();
++                original.write_all(b"more").unwrap();
++                assert!(matches!(
++                    v.check(f, path, &mut |_| Err(Error::Cancelled)),
++                    Err(Error::Cancelled)
++                ));
++                assert_eq!(v.verified, stamp);
++            }
++            println!(
++                "HELD,{count},{},{blocks},{elapsed},{}",
++                views.len(),
++                begin.elapsed().as_nanos()
++            );
++            drop(views);
++            assert_eq!(ACTIVE.load(Ordering::Acquire), 0);
++            assert_eq!(fs::read_dir(&pool).unwrap().count(), 0);
++        }
++        let source = tmp.path().join("source-0");
++        for failed in [false, true] {
++            let mut file = open(&source).unwrap();
++            let meta = file.metadata().unwrap();
++            let mark = stamp(&meta).unwrap();
++            let dir = if failed {
++                pool.clone()
++            } else {
++                tmp.path().join("missing")
++            };
++            assert!(Capture::in_dir(&mut file, meta, &mark, &dir, failed).is_none());
++            assert_eq!(stamp(&file.metadata().unwrap()).unwrap(), mark);
++            assert_eq!(ACTIVE.load(Ordering::Acquire), 0);
++            assert_eq!(fs::read_dir(&pool).unwrap().count(), 0);
++        }
++    }
++}
