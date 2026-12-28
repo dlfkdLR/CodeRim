@@ -54,7 +54,8 @@ class AppleChangesTests(unittest.TestCase):
         self.expect(False)
 
     def test_windows_and_its_workflows_skip_apple_jobs(self):
-        for path in ['Windows/src/App.cs', '.github/workflows/windows.yml',
+        for path in ['rust/platform/windows/src/lib.rs', 'rust/compat/baseline/windows/Reference.cs',
+                     'rust/apps/update-worker/src/main.rs', 'Windows/src/App.cs', '.github/workflows/windows.yml',
                      '.github/workflows/windows-desktop-probe.yml']:
             self.write(path)
         self.commit()
@@ -74,7 +75,9 @@ class AppleChangesTests(unittest.TestCase):
         self.expect(True)
 
     def test_shared_and_unknown_paths_run_apple_jobs(self):
-        for path in ['Tests/Fixtures/pairing.txt', '.gitattributes', 'Package.swift', 'Package.resolved',
+        for path in ['Tests/Fixtures/pairing.txt', 'rust/Cargo.toml', 'rust/crates/domain/src/lib.rs',
+                     'rust/crates/mobile/README.md',
+                     'rust/platform/apple-bridge/src/lib.rs', 'rust/apps/desktop/src/main.rs', '.gitattributes', 'Package.swift', 'Package.resolved',
                      'Sources/CodeRimShared/MobileModels.swift', 'Config/Info.plist',
                      'Sources/Shared.swift', 'Scripts/test.sh', '.github/workflows/ci.yml', 'unknown/source.txt']:
             with self.subTest(path=path):
@@ -94,7 +97,8 @@ class AppleChangesTests(unittest.TestCase):
                 self.expect((False, True, False))
 
     def test_mac_runtime_changes_select_tests_and_release(self):
-        for path in ['Sources/CodeRim/Notch/NotchViewModel.swift', 'Sources/CodeRimUsageCore/TokenUsage.swift',
+        for path in ['rust/platform/macos/src/lib.rs', 'rust/compat/baseline/macos/codex.sql',
+                     'Sources/CodeRim/Notch/NotchViewModel.swift', 'Sources/CodeRimUsageCore/TokenUsage.swift',
                      'Sources/CodeRimCLI/main.swift', 'Sources/CodeRimClaudeBridge/main.swift',
                      'Sources/ClaudeBridgeCore/ClaudeRateLimitCodec.swift', 'Sources/CSQLite/module.modulemap',
                      'Sources/CodeRimWidget/CodeRimWidget.swift', 'WidgetExtension/CodeRimWidget.xcodeproj/project.pbxproj',
@@ -106,7 +110,15 @@ class AppleChangesTests(unittest.TestCase):
                 self.expect((True, False, True))
 
     def test_mac_test_changes_skip_ios_and_release(self):
-        for path in ['Tests/CodeRimTests/Providers/ProviderMatrixTests.swift',
+        for path in ['rust/compat/baseline/windows/usage.sql', 'rust/compat/baseline/windows/snapshot.json',
+                     'rust/compat/baseline/windows/check.py', 'rust/crates/providers/README.md',
+                     'website/providers.js', 'Windows/tests/cli_regression_tests.py',
+                     'Windows/src/CodeRim.Core/Resources/pricing.json',
+                     'Windows/src/CodeRim.Core/Resources/providers.json',
+                     'Windows/src/CodeRim.Core/Services/InstallerUpdates.cs',
+                     'Windows/src/CodeRim.Core/Services/UsageRepository.cs',
+                     'Windows/src/CodeRim.Windows/Assets/ProviderLogos/Test.svg',
+                     'Tests/CodeRimTests/Providers/ProviderMatrixTests.swift',
                      'Tests/CodeRimUsageCoreTests/UsageCoreTests.swift',
                      'Tests/CodeRimCompanionTests/CompanionTests.swift']:
             with self.subTest(path=path):

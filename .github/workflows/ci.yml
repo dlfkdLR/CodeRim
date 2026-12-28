@@ -37,6 +37,8 @@ jobs:
         run: |
           python3 Scripts/validate_docs.py
           python3 Tests/Scripts/docs_validation_tests.py
+          python3 Tests/Scripts/rust_validation_tests.py
+          python3 -B -m unittest rust.compat.test_packages
           python3 Tests/Scripts/ci_source_mtimes_tests.py
           python3 Tests/Scripts/ci_apple_changes_tests.py
           python3 Tests/Scripts/ci_required_result_tests.py
@@ -44,8 +46,23 @@ jobs:
           python3 website/scripts/sync-providers.py --check
           node --check website/app.js
           node --check website/providers.js
+          python3 -m json.tool website/preview-providers.json > /dev/null
+          node --check website/preview.js
           node --test MobileRelay/test/*.test.mjs
           python3 website/scripts/test-language.py
+      - name: Verify Rust relay against v1 and the migration matrix
+        working-directory: rust
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo fetch --locked
+          cargo run --locked -p xtask -- ledger
+          cargo run --locked -p coderim-site -- --check
+          cargo clippy --locked --target wasm32-unknown-unknown -p coderim-site --lib -- -D warnings
+          cargo build --locked --target wasm32-unknown-unknown --lib --release -p coderim-site
+          cargo run --locked -p coderim-site -- --bundle "$RUNNER_TEMP/preview" target/wasm32-unknown-unknown/release/coderim_site.wasm
+          python3 -B ../website/scripts/test-language.py --site "$RUNNER_TEMP/preview" --require-wasm
+          cargo clippy --locked --target wasm32-unknown-unknown -p coderim-relay -- -D warnings
+          python3 -B apps/relay/verify.py
 
   apple-tests:
     needs: checks
@@ -57,6 +74,8 @@ jobs:
       - uses: ./.github/actions/swift-cache
         with:
           variant: tests
+      - name: Verify Rust workspace and build native binaries
+        run: python3 Scripts/verify_rust.py
       - name: Swift version
         run: swift --version
       - name: Prepare pinned dependency fixes
@@ -122,9 +141,15 @@ jobs:
     needs: checks
     if: needs.checks.outputs.ios == 'true'
     runs-on: macos-26
-    timeout-minutes: 20
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Verify Rust iPhone app, Live Activity and UI in a fresh simulator
+        working-directory: rust
+        run: |
+          rustup target add aarch64-apple-ios aarch64-apple-ios-sim
+          cargo fetch --locked
+          python3 -B apple/ios.py
       - name: iPhone app unit tests (simulator, ad-hoc signed)
         run: |
           device="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for r,l in d.items() if "iOS" in r for x in l if x["name"].startswith("iPhone")))')"
@@ -144,6 +169,12 @@ jobs:
       - uses: ./.github/actions/swift-cache
         with:
           variant: release
+      - name: Verify independent Rust Universal preview and widgets
+        working-directory: rust
+        run: |
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+          cargo fetch --locked
+          python3 -B apple/macos.py
       - name: Universal release build
         env:
           CODERIM_SWIFT_SCRATCH_PATH: ${{ github.workspace }}/.build/coderim-build

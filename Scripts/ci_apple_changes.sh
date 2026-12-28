@@ -13,7 +13,16 @@ if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
   # No rename detection: the deleted source must still select its original platform.
   while IFS= read -r path; do
     case "$path" in
+      # Cargo includes these sources and test fixtures even on a Mac. Keep
+      # them ahead of the ordinary Windows, website and Markdown exclusions.
+      rust/crates/mobile/README.md) macos=true; ios=true; release=true ;;
+      rust/crates/providers/README.md|rust/compat/baseline/windows/*.json|rust/compat/baseline/windows/usage.sql|rust/compat/baseline/windows/check.py|\
+      Windows/src/CodeRim.Core/Resources/pricing.json|Windows/src/CodeRim.Core/Resources/providers.json|\
+      Windows/src/CodeRim.Core/Services/UsageRepository.cs|Windows/src/CodeRim.Core/Services/InstallerUpdates.cs|\
+      Windows/src/CodeRim.Windows/Assets/ProviderLogos/*|Windows/tests/cli_regression_tests.py|website/providers.js) macos=true ;;
       ''|Windows/*|docs/*|Documentation/*|website/*|MobileRelay/*|*.md|.github/workflows/windows*.yml) ;;
+      rust/platform/windows/*|rust/compat/baseline/windows/*|rust/apps/update-worker/*) ;;
+      rust/platform/macos/*|rust/compat/baseline/macos/*) macos=true; release=true ;;
       iOS/*) ios=true ;;
       Tests/CodeRimTests/*|Tests/CodeRimUsageCoreTests/*|Tests/CodeRimCompanionTests/*) macos=true ;;
       Sources/CodeRim/*|Sources/CodeRimUsageCore/*|Sources/CodeRimCLI/*|Sources/CodeRimClaudeBridge/*|Sources/ClaudeBridgeCore/*|Sources/CSQLite/*|Sources/CodeRimWidget/*|WidgetExtension/*|Assets/*)
