@@ -160,8 +160,10 @@ jobs:
         shell: bash
 
   release-build:
-    needs: checks
-    if: needs.checks.outputs.release == 'true'
+    # Keep at most two hosted macOS runners busy per PR. The release build
+    # still runs if the Mac tests fail or only release inputs changed.
+    needs: [checks, apple-tests]
+    if: ${{ !cancelled() && needs.checks.result == 'success' && needs.checks.outputs.release == 'true' }}
     runs-on: macos-26
     timeout-minutes: 60
     steps:
