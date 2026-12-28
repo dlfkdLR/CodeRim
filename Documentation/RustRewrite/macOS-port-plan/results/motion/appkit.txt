@@ -1,0 +1,17 @@
+PASS 1120 measured Korean card layouts with reachable footers and 456 text measurements at 100/125/150%
+PASS 2368 cursor and AppKit target comparisons, 8 hidden panel round trips, 16 hosted hits
+PASS 72 notch configurations, 360 provider counts × hidden/hover/always, AppKit hit tests, AX, page boundaries, pass-through and motion (system reduce false)
+PASS AppKit 4-edge Option-drag, center, display changes and stable idle controls
+PASS 1092 probe points, 243 moving presses and 117 clipped buttons, 12 stationary pointers, both midpoints
+PASS held press cancellation, replaced card and offer, paid ring, 950ms cooldown, 4.9/5.1/6.9/7.1s return routes
+PASS Aurora phases [0, 60, 120, 180, 240, 300, 0] origin 0°
+PASS Ocean phases [0, 60, 120, 180, 240, 300, 0] origin 358°
+PASS Sunset phases [0, 60, 120, 180, 240, 300, 0] origin 359°
+PASS Spectrum phases [0, 60, 120, 180, 240, 300, 0] origin 1°
+PASS preview observers on scroll, suspension, repeated resume and detach
+PASS display-link ownership on motion reduction, resume, sleep and hide (preview exposed false)
+PASS gear/account widths [17.0, 17.5]pt, delayed account and transparent corner
+PASS confirmed 90% at 224.4ms and 0% at 428.3ms, pixel masks and accessibility
+PASS notch hover, pointer pass-through, scoped refresh, tooltip links, account scrub, 70-provider paging, VoiceOver and menu
+PASS explicit session priority, disclosure, remote and nested sessions, Korean text, reduced motion and one-shot return
+PASS token/cost three-interval drag, vertical cancellation, focus, Return, VoiceOver and confirmed totals
