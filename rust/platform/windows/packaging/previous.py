@@ -42,7 +42,7 @@ def copy_inputs(destination, current):
     rust.mkdir()
     # Build from workspace sources only. Never mutate the original workspace,
     # borrow a cached candidate image or copy a profile or a target directory.
-    for name in ("apps", "crates", "platform", "compat"):
+    for name in ("apps", "crates", "platform", "compat", "xtask"):
         for path in (WORKSPACE / name).rglob("*"):
             if path.is_symlink():
                 raise ValueError("Unrecognized linked input")

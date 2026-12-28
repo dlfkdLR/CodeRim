@@ -42,9 +42,7 @@ $ownedStartup = '"' + (Join-Path $target 'CodeRim.exe') + '"'
 $protectedProfile = $null
 $protectedState = $null
 $initialPath = [string][Environment]::GetEnvironmentVariable('Path', 'User')
-$startup = foreach ($name in @('CodeRim','CodeRim Rust Preview')) {
-    Get-ItemPropertyValue -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name $name -ErrorAction SilentlyContinue
-}
+$startup = $null -ne (Get-OptionalRegistryValue $runKey 'CodeRim') -or $null -ne (Read-PreviewStartup)
 if ((Test-Path -LiteralPath $target) -or (Test-Path -LiteralPath $marker) -or (Test-Path -LiteralPath $shortcut) -or $startup -or
     ($initialPath -split ';' | Where-Object { $_.TrimEnd('\') -ieq (Join-Path $target 'bin') })) {
     throw 'Existing installation or startup configuration found. Use a clean VM.'
@@ -134,7 +132,7 @@ function Uninstall-Candidate([string]$Name, [hashtable]$Extras = @{}) {
         foreach ($key in $Extras.Keys) { if ($remaining[$key] -cne $Extras[$key]) { throw 'Unrelated file changed.' } }
     } elseif (Test-Path -LiteralPath $target) { throw 'Installation directory was not removed.' }
     if ((Test-Path -LiteralPath $shortcut) -or
-        (Get-ItemPropertyValue -LiteralPath $marker -Name ProductCode -ErrorAction SilentlyContinue) -or
+        $null -ne (Get-OptionalRegistryValue $marker 'ProductCode') -or
         $path.TrimEnd(';') -cne $initialPath.TrimEnd(';')) { throw 'Incomplete uninstall.' }
 }
 
@@ -208,7 +206,7 @@ $protectedProfile = $profiles[0].FullName
 $protectedState = (Get-TreeState $protectedProfile) | ConvertTo-Json -Compress
 if (-not $lab) { New-PreviewStartup $ownedStartup }
 Uninstall-Candidate 'remove-fresh'
-Assert-Startup ''
+Assert-Startup $null
 if (-not $lab) {
     Invoke-Msi 'path-opt-in' '/i' $installer 0 @('ADDLOCAL=Application,CommandLine')
     Assert-Installed $true
@@ -284,7 +282,7 @@ Assert-Installed $true
 }
 $repairedTotals = Invoke-DesktopFlow (Join-Path $target 'CodeRim.exe') $cli $qa
 Uninstall-Candidate 'uninstall'
-Assert-Startup ''
+Assert-Startup $null
 if (-not $lab) { Test-PortableAdoption $old }
 Assert-ProtectedProfile
 [ordered]@{

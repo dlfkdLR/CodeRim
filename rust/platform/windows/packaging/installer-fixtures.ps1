@@ -31,8 +31,20 @@ function Assert-ProtectedProfile {
     }
 }
 
+function Get-OptionalRegistryValue([string]$Key, [string]$Name) {
+    # Get-ItemPropertyValue throws for an absent value even with SilentlyContinue.
+    # Preserve empty strings as occupied values and propagate registry read errors.
+    if (-not (Test-Path -LiteralPath $Key)) { return $null }
+    $values = Get-ItemProperty -LiteralPath $Key
+    if ($null -eq $values) { return $null }
+    $entry = $values.PSObject.Properties[$Name]
+    if ($null -eq $entry) { return $null }
+    if ($entry.Value -isnot [string]) { throw "Unexpected registry value type for $Name." }
+    return $entry.Value
+}
+
 function Read-PreviewStartup {
-    return [string](Get-ItemPropertyValue -LiteralPath $runKey -Name $previewName -ErrorAction SilentlyContinue)
+    return Get-OptionalRegistryValue $runKey $previewName
 }
 
 function Assert-FixtureHost {
@@ -43,13 +55,13 @@ function Assert-FixtureHost {
 
 function New-PreviewStartup([string]$Command) {
     Assert-FixtureHost
-    if (Read-PreviewStartup) { throw 'The preview startup value is occupied.' }
+    if ($null -ne (Read-PreviewStartup)) { throw 'The preview startup value is occupied.' }
     if (-not (Test-Path -LiteralPath $runKey)) { $null = New-Item -Path $runKey }
     $null = New-ItemProperty -LiteralPath $runKey -Name $previewName -Value $Command -PropertyType String
     if ((Read-PreviewStartup) -cne $Command) { throw 'Startup fixture creation failed.' }
 }
 
-function Assert-Startup([string]$Expected) {
+function Assert-Startup($Expected) {
     if ((Read-PreviewStartup) -cne $Expected) { throw 'Incorrect preview startup ownership or rollback.' }
 }
 
@@ -129,7 +141,7 @@ function Assert-InjectedRollback([string]$Label) {
 
 function Test-PortableAdoption([string]$PreviousRoot) {
     Assert-FixtureHost
-    if ((Test-Path -LiteralPath $target) -or (Test-Path -LiteralPath $shortcut) -or (Read-PreviewStartup)) {
+    if ((Test-Path -LiteralPath $target) -or (Test-Path -LiteralPath $shortcut) -or $null -ne (Read-PreviewStartup)) {
         throw 'Portable fixture requires a fresh preview directory.'
     }
     $portable = Join-Path $qa 'previous-portable'
@@ -156,7 +168,7 @@ function Test-PortableAdoption([string]$PreviousRoot) {
     Assert-InjectedRollback 'portable-rollback'
     if (((Get-TreeState $target) | ConvertTo-Json -Compress) -cne $before -or
         (Get-FileDigest $shortcut) -cne $shortcutHash -or
-        (Get-ItemPropertyValue -LiteralPath $marker -Name ProductCode -ErrorAction SilentlyContinue) -or
+        $null -ne (Get-OptionalRegistryValue $marker 'ProductCode') -or
         [string][Environment]::GetEnvironmentVariable('Path','User') -cne $portablePath) {
         throw 'Failed MSI adoption changed a portable file, shortcut, registration or PATH.'
     }
@@ -168,7 +180,7 @@ function Test-PortableAdoption([string]$PreviousRoot) {
     Assert-Installed $true $extras
     Assert-Startup $ownedStartup
     Uninstall-Candidate 'portable-uninstall' $extras
-    Assert-Startup ''
+    Assert-Startup $null
     if ((Get-FileDigest $unowned) -cne $extras['existing-user-notes.txt']) { throw 'User file was not preserved.' }
     # The disposable test owns this single known fixture. Never recursively
     # delete an installation directory or clean up an unrecognized file.

@@ -9,6 +9,27 @@ function Require-Rejection([scriptblock]$Case) {
     throw 'The validation unexpectedly accepted an invalid fixture.'
 }
 
+function Test-RegistryChecks([string]$Directory) {
+    $runKey = $Directory
+    $previewName = 'CodeRim Rust Preview'
+    # Exercise a missing key, missing value, occupied value and read failure
+    # without consulting the user's actual startup configuration.
+    function Get-ItemProperty([string]$LiteralPath) {
+        if ($LiteralPath -cne $Directory -or $null -eq $values) { throw 'Unexpected registry read.' }
+        return $values
+    }
+    $values = $null
+    Assert-Startup $null
+    $null = New-Item -ItemType Directory -Path $Directory
+    Require-Rejection { Read-PreviewStartup }
+    $values = [pscustomobject]@{ Unrelated = 'preserve' }
+    Assert-Startup $null
+    $values = [pscustomobject]@{ CodeRim = ''; 'CodeRim Rust Preview' = '"other.exe"' }
+    if ($null -eq (Get-OptionalRegistryValue $runKey 'CodeRim')) { throw 'Ignored an occupied startup value.' }
+    Assert-Startup '"other.exe"'
+    Require-Rejection { Assert-Startup $null }
+}
+
 function Test-CandidateReports([string]$Directory, [string]$Arch) {
     $null = New-Item -ItemType Directory -Path $Directory
     $zip = 'a' * 64; $installer = 'b' * 64; $store = 'c' * 64
@@ -69,6 +90,11 @@ function Test-CandidateReports([string]$Directory, [string]$Arch) {
 $scratch = Join-Path ([IO.Path]::GetTempPath()) ('coderim-preview-policy-' + [guid]::NewGuid().ToString('N'))
 $null = New-Item -ItemType Directory -Path $scratch
 try {
+    # RC embeds even malformed XML. Windows parses it before either binary can start.
+    [xml]$application = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'CodeRim.manifest')
+    $level = $application.assembly.trustInfo.security.requestedPrivileges.requestedExecutionLevel
+    if ($level.level -cne 'asInvoker' -or $level.uiAccess -cne 'false') { throw 'Unexpected execution privileges.' }
+    Test-RegistryChecks (Join-Path $scratch 'registry')
     $tree = Join-Path $scratch 'owned'
     $null = New-Item -ItemType Directory -Path $tree
     foreach ($name in @('CodeRim.exe','coderim-claude-bridge.exe','bin-alias.cmd','pricing.json')) {
