@@ -85,6 +85,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 
 [[package]]
+name = "coderim-apple-bridge"
+version = "2.1.41-rust.1"
+dependencies = [
+ "coderim-contracts",
+ "coderim-mobile",
+ "coderim-presentation",
+ "jiff",
+ "libc",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "coderim-claude-bridge"
 version = "2.1.41-rust.1"
 dependencies = [
