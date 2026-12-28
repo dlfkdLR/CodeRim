@@ -171,6 +171,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "coderim-desktop"
+version = "2.1.41-rust.1"
+dependencies = [
+ "coderim-contracts",
+ "coderim-domain",
+ "coderim-ingest",
+ "coderim-macos",
+ "coderim-migration",
+ "coderim-mobile",
+ "coderim-presentation",
+ "coderim-providers",
+ "coderim-runtime",
+ "coderim-storage",
+ "coderim-windows",
+ "jiff",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "coderim-domain"
 version = "2.1.41-rust.1"
 dependencies = [
