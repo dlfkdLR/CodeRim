@@ -1,0 +1,303 @@
+{
+  "seconds": 65,
+  "pairs": 3,
+  "system": "27.3.1",
+  "arch": "arm64",
+  "cpu": "Apple M5",
+  "nsPerTick": 41.666666666666664,
+  "samples": [
+    {
+      "windows": [
+        2,
+        2
+      ],
+      "edition": "before",
+      "state": "collapsed",
+      "pair": 1,
+      "seconds": 65.01,
+      "cpuMs": 167.1193,
+      "oneCorePct": 0.25707,
+      "pkg": 28,
+      "irq": 76,
+      "residentMiB": 75.344,
+      "footprintMiB": 34.954
+    },
+    {
+      "windows": [
+        3,
+        3
+      ],
+      "edition": "after",
+      "state": "collapsed",
+      "pair": 1,
+      "seconds": 65.01,
+      "cpuMs": 182.8819,
+      "oneCorePct": 0.28131,
+      "pkg": 28,
+      "irq": 78,
+      "residentMiB": 88.062,
+      "footprintMiB": 44.876
+    },
+    {
+      "windows": [
+        2,
+        2
+      ],
+      "edition": "before",
+      "state": "hidden",
+      "pair": 1,
+      "seconds": 65.01,
+      "cpuMs": 83.8131,
+      "oneCorePct": 0.12892,
+      "pkg": 25,
+      "irq": 71,
+      "residentMiB": 74.75,
+      "footprintMiB": 35.438
+    },
+    {
+      "windows": [
+        3,
+        3
+      ],
+      "edition": "after",
+      "state": "hidden",
+      "pair": 1,
+      "seconds": 65.01,
+      "cpuMs": 108.7285,
+      "oneCorePct": 0.16725,
+      "pkg": 33,
+      "irq": 71,
+      "residentMiB": 86.859,
+      "footprintMiB": 45.188
+    },
+    {
+      "windows": [
+        2,
+        3
+      ],
+      "edition": "before",
+      "state": "closed",
+      "pair": 1,
+      "seconds": 65.01,
+      "cpuMs": 169.9422,
+      "oneCorePct": 0.26141,
+      "pkg": 27,
+      "irq": 69,
+      "residentMiB": 95.078,
+      "footprintMiB": 34.032
+    },
+    {
+      "windows": [
+        3,
+        4
+      ],
+      "edition": "after",
+      "state": "closed",
+      "pair": 1,
+      "seconds": 65.01,
+      "cpuMs": 187.3406,
+      "oneCorePct": 0.28817,
+      "pkg": 34,
+      "irq": 96,
+      "residentMiB": 112.297,
+      "footprintMiB": 47.501
+    },
+    {
+      "windows": [
+        3,
+        3
+      ],
+      "edition": "after",
+      "state": "collapsed",
+      "pair": 2,
+      "seconds": 65.01,
+      "cpuMs": 212.0146,
+      "oneCorePct": 0.32612,
+      "pkg": 28,
+      "irq": 77,
+      "residentMiB": 88.078,
+      "footprintMiB": 44.813
+    },
+    {
+      "windows": [
+        2,
+        2
+      ],
+      "edition": "before",
+      "state": "collapsed",
+      "pair": 2,
+      "seconds": 65.01,
+      "cpuMs": 194.0459,
+      "oneCorePct": 0.29848,
+      "pkg": 33,
+      "irq": 79,
+      "residentMiB": 75.109,
+      "footprintMiB": 34.798
+    },
+    {
+      "windows": [
+        3,
+        3
+      ],
+      "edition": "after",
+      "state": "hidden",
+      "pair": 2,
+      "seconds": 65.01,
+      "cpuMs": 132.6592,
+      "oneCorePct": 0.20406,
+      "pkg": 38,
+      "irq": 76,
+      "residentMiB": 87.703,
+      "footprintMiB": 45.954
+    },
+    {
+      "windows": [
+        2,
+        2
+      ],
+      "edition": "before",
+      "state": "hidden",
+      "pair": 2,
+      "seconds": 65.01,
+      "cpuMs": 89.6587,
+      "oneCorePct": 0.13791,
+      "pkg": 34,
+      "irq": 71,
+      "residentMiB": 74.203,
+      "footprintMiB": 35.173
+    },
+    {
+      "windows": [
+        3,
+        4
+      ],
+      "edition": "after",
+      "state": "closed",
+      "pair": 2,
+      "seconds": 65.01,
+      "cpuMs": 200.5207,
+      "oneCorePct": 0.30844,
+      "pkg": 30,
+      "irq": 78,
+      "residentMiB": 106.391,
+      "footprintMiB": 42.22
+    },
+    {
+      "windows": [
+        2,
+        3
+      ],
+      "edition": "before",
+      "state": "closed",
+      "pair": 2,
+      "seconds": 65.01,
+      "cpuMs": 177.7378,
+      "oneCorePct": 0.2734,
+      "pkg": 40,
+      "irq": 89,
+      "residentMiB": 101.969,
+      "footprintMiB": 39.61
+    },
+    {
+      "windows": [
+        2,
+        2
+      ],
+      "edition": "before",
+      "state": "collapsed",
+      "pair": 3,
+      "seconds": 65.01,
+      "cpuMs": 212.2328,
+      "oneCorePct": 0.32646,
+      "pkg": 29,
+      "irq": 79,
+      "residentMiB": 75.188,
+      "footprintMiB": 34.891
+    },
+    {
+      "windows": [
+        3,
+        3
+      ],
+      "edition": "after",
+      "state": "collapsed",
+      "pair": 3,
+      "seconds": 65.01,
+      "cpuMs": 232.7985,
+      "oneCorePct": 0.35809,
+      "pkg": 32,
+      "irq": 75,
+      "residentMiB": 88.062,
+      "footprintMiB": 45.204
+    },
+    {
+      "windows": [
+        2,
+        2
+      ],
+      "edition": "before",
+      "state": "hidden",
+      "pair": 3,
+      "seconds": 65.01,
+      "cpuMs": 108.8945,
+      "oneCorePct": 0.1675,
+      "pkg": 25,
+      "irq": 76,
+      "residentMiB": 74.906,
+      "footprintMiB": 35.626
+    },
+    {
+      "windows": [
+        3,
+        3
+      ],
+      "edition": "after",
+      "state": "hidden",
+      "pair": 3,
+      "seconds": 65.01,
+      "cpuMs": 95.6313,
+      "oneCorePct": 0.1471,
+      "pkg": 31,
+      "irq": 77,
+      "residentMiB": 87.516,
+      "footprintMiB": 45.735
+    },
+    {
+      "windows": [
+        2,
+        3
+      ],
+      "edition": "before",
+      "state": "closed",
+      "pair": 3,
+      "seconds": 65.01,
+      "cpuMs": 191.4373,
+      "oneCorePct": 0.29447,
+      "pkg": 31,
+      "irq": 75,
+      "residentMiB": 95.891,
+      "footprintMiB": 34.704
+    },
+    {
+      "windows": [
+        3,
+        4
+      ],
+      "edition": "after",
+      "state": "closed",
+      "pair": 3,
+      "seconds": 65.01,
+      "cpuMs": 211.5052,
+      "oneCorePct": 0.32534,
+      "pkg": 32,
+      "irq": 77,
+      "residentMiB": 106.312,
+      "footprintMiB": 41.829
+    }
+  ],
+  "sha256": {
+    "before": "3f45071a8e456052b1ec9d55c9df278be581693e2c111fddd9a1757cc3cb3352",
+    "after": "cf8797b45d540b7df1ccc86ef854fc54e6622b47e8f661edc576ebb497f940b8"
+  },
+  "scope": "Instrumented arm64 release source copies only. No packaged app launches. Synthetic Codex, no network, transparent panel, no menu or global observers. Window counts at startup and after 100 closes (closed variant)."
+}

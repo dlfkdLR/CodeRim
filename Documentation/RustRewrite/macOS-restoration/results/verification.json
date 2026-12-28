@@ -1,0 +1,260 @@
+{
+  "dateUtc": "2026-12-28",
+  "host": {
+    "machine": "Apple M5",
+    "memoryGiB": 16,
+    "macOS": "27.3.1 (26C91)",
+    "native": "arm64"
+  },
+  "macBuild": {
+    "version": "2.1.41-rust.1",
+    "build": "20141.1",
+    "identifier": "dev.coderim.CodeRim.RustPreview",
+    "architectures": [
+      "aarch64-apple-darwin",
+      "x86_64-apple-darwin"
+    ],
+    "codeSigning": "ad hoc",
+    "notarized": false,
+    "sparkleFeedConfigured": false,
+    "baseCommit": "6ae4bb7132a7d5af9088530f8f62c4edcefa0f2b",
+    "inputDigest": "aaddb4cf69c5d9bc39e38c366ced89a92f9b01cee6d0e254662bef63199dd58c",
+    "xcode": [
+      "Xcode 27.3",
+      "Build version 27C47"
+    ],
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "matchedFiles": 252
+  },
+  "macSHA256": {
+    "CodeRim-Preview-2.1.41-rust.1-macOS-universal.zip": "72d9dcde48c9e4b0b5bc05affc4fb23005e3402ff90ef065bcdb6bb5c157c82d",
+    "CodeRim-Preview-2.1.41-rust.1-macOS-universal.dmg": "461bfa62b8add787942981efe67a8e8d7b0aa9ebdb823e9f7ce49fa466c5ceca",
+    "coderim-preview.rb": "9bcf061043f5e7b6bcce598aecaa369ca286929f81ca7910e38ed277c167b261",
+    "macos-build.json": "1e6e61f09654d960a91404f6b947df3c4b61eb787c01a73abad37b267eaaa849"
+  },
+  "deepStrictCodeSignValid": true,
+  "scope": {
+    "userAccounts": 0,
+    "billableRequests": 0,
+    "published": false,
+    "originalInstallReplaced": false,
+    "testData": "synthetic, isolated paths",
+    "nativeWindowsExecution": false,
+    "physicalPhone": false,
+    "sparkleInstallerHelper": false
+  },
+  "workflows": {
+    "분리": 5,
+    "로컬 확인": 86,
+    "환경 검증 대기": 21,
+    "부분 지원": 1
+  },
+  "workflowByPlan": {
+    "분리": {
+      "분리": 5
+    },
+    "유지": {
+      "로컬 확인": 29,
+      "환경 검증 대기": 8
+    },
+    "보완": {
+      "로컬 확인": 20,
+      "환경 검증 대기": 2
+    },
+    "복원": {
+      "로컬 확인": 33,
+      "환경 검증 대기": 11,
+      "부분 지원": 1
+    },
+    "수정": {
+      "로컬 확인": 4
+    }
+  },
+  "providerRows": 70,
+  "workspaceRustTests": 684,
+  "compatibility": {
+    "cliProcessChecks": 116,
+    "windowsFormatCliTests": 8,
+    "desktopIntegrationTests": 18,
+    "catalog": [
+      "PASS AppKit flow with 308 real button actions, 7 chart bars and 12 numeric rows",
+      "PASS macos CLI catalog, 68 providers, 54 exact counts and 96 original display values",
+      "PASS windows CLI catalog, 68 providers, 54 exact counts and 96 original display values",
+      "PASS native macos catalog, 70 providers, 181 windows, 54 exact counts"
+    ]
+  },
+  "macPackageChecks": [
+    "PASS Swift WidgetKit projection, 4 kinds, 9 sizes, 70 providers, 5 metrics, 25 captures, ABI cancellation",
+    "PASS Sparkle 2.9.6 verifies CodeRim-Preview-2.1.41-rust.1-macOS-universal.zip and rejects unrelated bytes",
+    "PASS Sparkle manual signed appcast, dismissed before download",
+    "PASS Sparkle scheduled signed check, dismissed and rescheduled for 86400 seconds",
+    "PASS Sparkle refused a changed appcast (1000)",
+    "PASS changed download rejected by sign_update, host remains usable",
+    "PASS missing staged update restores the original fixture",
+    "PASS restarted replacement reports latest version",
+    "PASS signed retry, synthetic fixture replacement, restart guard and login transitions",
+    "PASS both Terminal wrappers, paths with spaces and exact arguments",
+    "PASS codex v18 totals (1200, 1255, 1365, 1577)",
+    "PASS claude v18 totals (189, 324, 324, 324)",
+    "PASS Mac v1 CLI JSON, filters, four periods, path, invalid options and missing snapshot",
+    "PASS 70 bundled provider logos",
+    "PASS 72 notch configurations, 360 provider counts × hidden/hover/always, AppKit hit tests, AX, page boundaries, pass-through and motion (system reduce false)",
+    "PASS AppKit 4-edge Option-drag, center, display changes and stable idle controls",
+    "PASS notch hover, pointer pass-through, scoped refresh, tooltip links, account scrub, 70-provider paging, VoiceOver and menu",
+    "PASS explicit session priority, disclosure, remote and nested sessions, Korean text, reduced motion and one-shot return",
+    "PASS 21 provider transitions at 464x380, 872x604, 980x680, top 0, refresh and Back",
+    "PASS AppKit typed switch, menu and segmented control values and actions",
+    "PASS setting hover enter and exit without layout or activation",
+    "PASS AppKit provider arrows, Space and local drags agree in both directions, ordered account menu",
+    "PASS separate AppKit copy targets for two session identifiers",
+    "PASS 12 saved accounts, scoped actions, fixed controls, close, reopen and privacy at both account sizes",
+    "PASS expired QR dismissal, masked connection form, cleared inputs, retained blank values and private path selection",
+    "PASS Settings menu keeps detail and query, application reopen requests Usage. Invalid session focus falls back.",
+    "PASS AppKit menu, update actions, Cmd+U, Cmd+F, Korean search and caret, keyboard focus after redraw, widget URL, 4 edges, hover, focus, visibility, AX labels and press, Reduce Motion, sound resources, notification routes, privacy, secure input, QR, chart, session paging, 6 sections at 5 sizes with 100–150% type; 1 display(s), scales [2.0]",
+    "PASS AppKit flow with 30 real button actions, 7 chart bars and 12 numeric rows",
+    "PASS deferred settings, first AppKit open 83.725ms",
+    "PASS 192 settings layouts, 8452 measured text fields, two appearances and languages, 100% and 150% type",
+    "PASS 36 additional provider, navigation and analytics layouts",
+    "PASS 100 AppKit open cycles p50=1.031ms p95=3.824ms max=5.743ms",
+    "PASS 100 AppKit navigate cycles p50=24.859ms p95=45.577ms max=56.220ms",
+    "PASS 100 AppKit status cycles p50=0.304ms p95=2.379ms max=3.952ms",
+    "PASS isolated install, relaunch, synthetic scan, CLI install/removal, helper and legacy sentinels",
+    "PASS isolated Homebrew Cask, app installation, CLI link, version and removal",
+    "PASS Sparkle 2.9.6 verifies CodeRim-Preview-2.1.41-rust.1-macOS-universal.dmg and rejects unrelated bytes"
+  ],
+  "macAppKitProcessing": {
+    "firstOpenMs": 83.725,
+    "cycles": {
+      "open": {
+        "n": 100,
+        "p50Ms": 1.031,
+        "p95Ms": 3.824,
+        "maxMs": 5.743
+      },
+      "navigate": {
+        "n": 100,
+        "p50Ms": 24.859,
+        "p95Ms": 45.577,
+        "maxMs": 56.22
+      },
+      "status": {
+        "n": 100,
+        "p50Ms": 0.304,
+        "p95Ms": 2.379,
+        "maxMs": 3.952
+      }
+    }
+  },
+  "watcherSample": {
+    "countPerScenario": 1,
+    "swift": [
+      "0 startedMs 1906.6920280456543 events 0",
+      "0 completedMs 1995.116949081421 events 1",
+      "1 startedMs 2001.9840002059937 events 0",
+      "1 80 x 8KiB true events 0",
+      "1 completedMs 1953.2179832458496 events 1"
+    ],
+    "rust": [
+      "isolated activity Manual Running elapsed=205.63475ms file_signal=true",
+      "isolated activity Manual Running elapsed=224.880083ms file_signal=true",
+      "isolated activity Manual Done elapsed=216.57175ms file_signal=true",
+      "isolated activity Manual observed 3 file signals in 3 scans",
+      "isolated activity Automatic Running elapsed=212.468875ms file_signal=true",
+      "isolated activity Automatic Running elapsed=492.482292ms file_signal=false",
+      "isolated activity Automatic Done elapsed=207.289291ms file_signal=true",
+      "isolated activity Automatic observed 2 file signals in 3 scans"
+    ]
+  },
+  "curves": {
+    "samplesPerCurve": 1501,
+    "stepMs": 1,
+    "columns": "curve, Swift@80ms, Rust@80ms, Swift peak@ms, Rust peak@ms, max absolute error@ms",
+    "values": [
+      "FOLD 0.3783647 0.3783647 1.01992374@336 1.01992374@336 0.00039697@671",
+      "CELL 0.4512840 0.4512840 1.01109948@314 1.01109948@314 0.00013591@548",
+      "GLIDE 0.2845696 0.2845696 1.00501894@490 1.00501894@490 0.00038159@764",
+      "READING 0.1118422 0.1118422 1.00152375@1032 1.00152375@1032 0.00049743@1340"
+    ]
+  },
+  "referenceFixtures": {
+    "matchedFiles": 2,
+    "generatedAt": "2026-12-28T19:22:12Z"
+  },
+  "screensSHA256": {
+    "Diagnostics-980-ko-light.png": "dffef055ca56a76a5af963feb11871c0c4ce02e3b5b31811465085bcfcaaaeb6",
+    "General-980-ko-light.png": "44ab5f055cabbf72c0f98ac591e1664607d1757d7f26a996bf4aaae12c12fe04",
+    "Information-980-ko-light.png": "7e44e1ffcc04c7c6ad69695d2734803beadeb0cd3a8a4c648431fd2d920685fa",
+    "Notch-980-ko-light.png": "fff062af9944c6162333f0ad7c10c8fa6fb9d02759194f863a1819e1c7634003",
+    "Providers-980-ko-light.png": "0ed23c2cee9bea5f5e465ed5bf1f11982dd18d73e16befac45c02d96bc7a6515",
+    "Usage-980-ko-light.png": "ed021522876a167d8585489a1ec2bf4282b99def1d8d400a1933d829b7fb93f5",
+    "accounts-500.png": "078a768a1774bbaa60539c2d9485bcd6683ceb95d5f3dab31e8f52eb3e19ed71",
+    "analytics-464.png": "c40ff10621425f91e450f03fb1068b722bbb4c0270ba7c800b8a8c998e516abc",
+    "bedrock-464.png": "57cb9a069c5dc948ecf285ec38d619b8142e75876e6d72fd4a4bf2044df606af",
+    "codex-464.png": "4cc210bffb94019dac642f29c705c92731198629f458e1970b5d797ceb74a93a",
+    "flow-provider-picker.png": "ad13c7b475c70a6e018440e5bf4bb79118d9e41a1bc57b82f38b418f97b78b7e",
+    "notch-activity-remote.png": "a016123a50f4b205e469685dfbf8e40a1424d3dd849707c608fc80d5b31806c8",
+    "notch-activity-top.png": "660beaa250851b1722941214ec686eafa921f5bd9c83271b8062280fd886c79a",
+    "notch-second-provider.png": "1b4b033f2a66cad032eb4f6cb2f8d55a5e3ce128f5173883c36c0844e3b117ee",
+    "start-980.png": "83bd62546f1da07baf1d3e78b939a2edfab47c2a0b6840a584e7a55da7c6730d"
+  },
+  "referenceSHA256": {
+    "analytics.png": "1f9a4965729500e00ce22f4b9a6c4cebfc2f3f41349b79913e27980ee0a0c727",
+    "codex.png": "b0498afa89cf571dd32b6eab0dae630aac8e1170494e32bb0e6e2ef52fcf8344",
+    "limits.png": "f10640140979235e502d5e2cbf31ae17ae62f499190d465e1ba4bbacd5adaef4",
+    "motion.png": "e62319a02263a0a153e3eea18956e5d1b19f38233d98f479b6bf1dd080850395",
+    "notch.png": "c848f5d1c85dc6b2c1b602577f81337c097632a1de1118efaed26acecb071754",
+    "overview.png": "33cd4fd1b09fcff6c5915ff6844e8848044eb8f9dbb9282cd7253ee0dfafad18",
+    "providers.png": "0a4a82cad9dd1f2f0cb39823583f326cc9fefd7e559b12fce79087d051b70939",
+    "today.png": "e8b4ce2271f02eaff26d4d5671f92e4af1a911b03b1eea6166835bf9cb0745b1"
+  },
+  "iOS": {
+    "simulator": "iPhone 17 Pro / iOS 27.3",
+    "unitTests": 13,
+    "uiTests": 7,
+    "deviceAppAndExtensionBuild": true
+  },
+  "windowsCrossBuild": {
+    "architectures": [
+      "x64",
+      "arm64"
+    ],
+    "target": "pc-windows-gnullvm",
+    "verifiedLayouts": [
+      "ZIP",
+      "MSI",
+      "Store"
+    ]
+  },
+  "fullSource": {
+    "format": 1,
+    "gitHead": "6ae4bb7132a7d5af9088530f8f62c4edcefa0f2b",
+    "sourceDigest": "693b3a810906e7972a7b1a174f7e31fed7a632ce6acab0bc60c46be3b8969c87",
+    "version": "2.1.41-rust.1",
+    "matchedFiles": 775
+  },
+  "otherChecks": {
+    "unittests": {
+      "docsValidation": 2,
+      "rustValidation": 7,
+      "ciSourceMtimes": 5,
+      "ciAppleChanges": 13,
+      "ciRequiredResult": 3,
+      "ciWindowsChanges": 10,
+      "packaging": 19,
+      "candidate": 10
+    },
+    "browser": [
+      "PASS: ko → en → ko, 162 guide paths, expanded/search/filter/theme/platform/pause/carousel/styles retained",
+      "PASS: preview at 390px, all 70 providers, 3 billing notices, 3 archives, aliases and language switch local filter",
+      "PASS: Korean and English at 360px with scripts disabled, offline recovery guide"
+    ],
+    "docs": {
+      "bilingualPairs": 114,
+      "markdownFiles": 228,
+      "localLinks": 1940,
+      "providers": 70,
+      "matchingCodeBlocks": 37,
+      "providerEnvironmentPairs": 70
+    }
+  }
+}

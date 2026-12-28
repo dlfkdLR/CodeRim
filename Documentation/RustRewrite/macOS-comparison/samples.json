@@ -1,0 +1,1804 @@
+{
+  "description": "Synthetic macOS comparison on Apple M5, arm64, macOS 27.3.1. Collection durations in seconds, RSS and logical sizes in bytes. No account or user session data.",
+  "scope": {
+    "swiftCommit": "6ae4bb7132a7d5af9088530f8f62c4edcefa0f2b",
+    "rustVersion": "2.1.41-rust.1",
+    "rustWorkingTreeDigest": "83adb8334492366eefc49dd21d941b7d885f1a4a05dd7e12909c4fdb0ec93008",
+    "verifiedInputs": 699,
+    "codexBarRevision": "51ed16bdd3abe35ec53af99818e1b5f0d2a631d3"
+  },
+  "sourceVersions": {
+    "swift": "2.1.41",
+    "rust": "2.1.41-rust.1"
+  },
+  "appLogicalFileBytesAndHashes": {
+    "Swift": {
+      "_CodeSignature": 35978,
+      "MacOS": 109433344,
+      "PlugIns": 1770547,
+      "Resources": 723195,
+      "Frameworks": 2933956,
+      "Helpers": 2632096,
+      "app": 117531333,
+      "desktopArch": [
+        "x86_64",
+        "arm64"
+      ],
+      "desktopHash": "ec2d9f37b4d94dcc788f8a72acd37bdad554f2dcf6dad1216af2f14fccdbf088",
+      "desktopBytes": 109433344,
+      "cliArch": [
+        "x86_64",
+        "arm64"
+      ],
+      "cliHash": "b1192dcfaf67fff64b8327be1df4eaa4dd38609f244f5a364a74ff31aeaffd84",
+      "cliBytes": 2325056
+    },
+    "Rust": {
+      "_CodeSignature": 115848,
+      "MacOS": 28897456,
+      "PlugIns": 19504158,
+      "Resources": 1645313,
+      "Frameworks": 3110068,
+      "Helpers": 5445760,
+      "app": 58720221,
+      "desktopArch": [
+        "x86_64",
+        "arm64"
+      ],
+      "desktopHash": "afb136d25e4f2c4cdb4a87da7c1974af795cfc7c13da8b9b57779af19dac5ab1",
+      "desktopBytes": 28897456,
+      "cliArch": [
+        "x86_64",
+        "arm64"
+      ],
+      "cliHash": "5def3b900a74005e235d4a3e7a551354fda6557eb4685e6355f7ee3742ae370f",
+      "cliBytes": 3327296
+    }
+  },
+  "collector": {
+    "ended": "2026-12-28T16:06:27.970895+00:00",
+    "sha256": {
+      "Rust": "ae87ca93d5656601dd0f94e995e985975a5f013fe601fa906fe05dd81e01e1dd",
+      "Swift": "abc50c0b557cb47943c205318793fc313ad4af80771ea5a14cab1ea3e24122d6"
+    },
+    "sizes": [
+      {
+        "bytes": 2821263,
+        "count": 10000,
+        "median": {
+          "Rust": {
+            "append_fingerprint_bytes": 2821263.0,
+            "append_processed_bytes": 285.0,
+            "append_seconds": 0.0051324795,
+            "initial_seconds": 0.055790854,
+            "peak_rss_bytes": 12378112.0,
+            "replay_fingerprint_bytes": 0.0,
+            "replay_processed_bytes": 0.0,
+            "replay_seconds": 5.9979e-05
+          },
+          "Swift": {
+            "append_fingerprint_bytes": 2821548.0,
+            "append_processed_bytes": 285.0,
+            "append_seconds": 0.005376563,
+            "initial_seconds": 0.5897415415,
+            "peak_rss_bytes": 32940032.0,
+            "replay_fingerprint_bytes": 0.0,
+            "replay_processed_bytes": 0.0,
+            "replay_seconds": 0.00034525
+          }
+        },
+        "samples": [
+          {
+            "lang": "Swift",
+            "order": 1,
+            "values": {
+              "append_fingerprint_bytes": 2821548,
+              "append_processed_bytes": 285,
+              "append_seconds": 0.005231792,
+              "initial_seconds": 0.600649959,
+              "peak_rss_bytes": 32964608,
+              "replay_fingerprint_bytes": 0,
+              "replay_processed_bytes": 0,
+              "replay_seconds": 0.000367125
+            }
+          },
+          {
+            "lang": "Rust",
+            "order": 1,
+            "values": {
+              "append_fingerprint_bytes": 2821263,
+              "append_processed_bytes": 285,
+              "append_seconds": 0.005135417,
+              "initial_seconds": 0.054879417,
+              "peak_rss_bytes": 12288000,
+              "replay_fingerprint_bytes": 0,
+              "replay_processed_bytes": 0,
+              "replay_seconds": 6.3667e-05
+            }
+          },
+          {
+            "lang": "Rust",
+            "order": 2,
+            "values": {
+              "append_fingerprint_bytes": 2821263,
+              "append_processed_bytes": 285,
+              "append_seconds": 0.005334625,
+              "initial_seconds": 0.056594541,
+              "peak_rss_bytes": 12271616,
+              "replay_fingerprint_bytes": 0,
+              "replay_processed_bytes": 0,
+              "replay_seconds": 5.6791e-05
+            }
+          },
+          {
+            "lang": "Swift",
+            "order": 2,
+            "values": {
+              "append_fingerprint_bytes": 2821548,
+              "append_processed_bytes": 285,
+              "append_seconds": 0.005628209,
+              "initial_seconds": 0.586561916,
+              "peak_rss_bytes": 33128448,
+              "replay_fingerprint_bytes": 0,
+              "replay_processed_bytes": 0,
+              "replay_seconds": 0.000358667
+            }
+          },
+          {
+            "lang": "Swift",
+            "order": 3,
+            "values": {
+              "append_fingerprint_bytes": 2821548,
+              "append_processed_bytes": 285,
+              "append_seconds": 0.00547075,
+              "initial_seconds": 0.586402958,
+              "peak_rss_bytes": 32915456,
+              "replay_fingerprint_bytes": 0,
+              "replay_processed_bytes": 0,
+              "replay_seconds": 0.000331833
+            }
+          },
+          {
+            "lang": "Rust",
+            "order": 3,
+            "values": {
+              "append_fingerprint_bytes": 2821263,
+              "append_processed_bytes": 285,
+              "append_seconds": 0.005018708,
+              "initial_seconds": 0.055807042,
+              "peak_rss_bytes": 12468224,
+              "replay_fingerprint_bytes": 0,
+              "replay_processed_bytes": 0,
+              "replay_seconds": 5.325e-05
+            }
+          },
+          {
+            "lang": "Rust",
+            "order": 4,
+            "values": {
+              "append_fingerprint_bytes": 2821263,
+              "append_processed_bytes": 285,
+              "append_seconds": 0.004936167,
+              "initial_seconds": 0.056381,
+              "peak_rss_bytes": 12419072,
+              "replay_fingerprint_bytes": 0,
+              "replay_processed_bytes": 0,
+              "replay_seconds": 6.3167e-05
+            }
+          },
+          {
+            "lang": "Swift",
+            "order": 4,
+            "values": {
+              "append_fingerprint_bytes": 2821548,
+              "append_processed_bytes": 285,
+              "append_seconds": 0.005032958,
+              "initial_seconds": 0.593000333,
+              "peak_rss_bytes": 32931840,
+              "replay_fingerprint_bytes": 0,
+              "replay_processed_bytes": 0,
+              "replay_seconds": 0.000319458
+            }
+          },
+          {
+            "lang": "Swift",
+            "order": 5,
+            "values": {
+              "append_fingerprint_bytes": 2821548,
+              "append_processed_bytes": 285,
+              "append_seconds": 0.005314084,
+              "initial_seconds": 0.588415208,
+              "peak_rss_bytes": 32948224,
+              "replay_fingerprint_bytes": 0,
+              "replay_processed_bytes": 0,
+              "replay_seconds": 0.000328458
+            }
+          },
+          {
+            "lang": "Rust",
+            "order": 5,
+            "values": {
+              "append_fingerprint_bytes": 2821263,
+              "append_processed_bytes": 285,
+              "append_seconds": 0.005129542,
+              "initial_seconds": 0.055514625,
+              "peak_rss_bytes": 12337152,
+              "replay_fingerprint_bytes": 0,
+              "replay_processed_bytes": 0,
+              "replay_seconds": 4.7125e-05
+            }
+          },
+          {
+            "lang": "Rust",
+            "order": 6,
+            "values": {
+              "append_fingerprint_bytes": 2821263,
+              "append_processed_bytes": 285,
+              "append_seconds": 0.005384208,
+              "initial_seconds": 0.055774666,
+              "peak_rss_bytes": 12451840,
+              "replay_fingerprint_bytes": 0,
+              "replay_processed_bytes": 0,
+              "replay_seconds": 7.75e-05
+            }
+          },
+          {
+            "lang": "Swift",
+            "order": 6,
+            "values": {
+              "append_fingerprint_bytes": 2821548,
+              "append_processed_bytes": 285,
+              "append_seconds": 0.005439042,
+              "initial_seconds": 0.591067875,
+              "peak_rss_bytes": 32899072,
+              "replay_fingerprint_bytes": 0,
+              "replay_processed_bytes": 0,
+              "replay_seconds": 0.000411458
+            }
+          }
+        ],
+        "sha256": "220e1f7e1426104d93824bbb8a3e291f3825f2a02cd2bc008d4b41e3c6655ec4"
+      },
+      {
+        "bytes": 28611267,
+        "count": 100000,
+        "median": {
+          "Rust": {
+            "append_fingerprint_bytes": 28611267.0,
+            "append_processed_bytes": 289.0,
+            "append_seconds": 0.048342188,
+            "initial_seconds": 1.0907721659999998,
+            "peak_rss_bytes": 22388736.0,
+            "replay_fingerprint_bytes": 0.0,
+            "replay_processed_bytes": 0.0,
+            "replay_seconds": 8.618800000000001e-05
+          },
+          "Swift": {
+            "append_fingerprint_bytes": 28611556.0,
+            "append_processed_bytes": 289.0,
+            "append_seconds": 0.0632301455,
+            "initial_seconds": 6.889033188,
+            "peak_rss_bytes": 163586048.0,
+            "replay_fingerprint_bytes": 0.0,
+            "replay_processed_bytes": 0.0,
+            "replay_seconds": 0.000347146
+          }
+        },
+        "samples": [
+          {
+            "lang": "Swift",
+            "order": 1,
+            "values": {
+              "append_fingerprint_bytes": 28611556,
+              "append_processed_bytes": 289,
+              "append_seconds": 0.062269834,
+              "initial_seconds": 6.874053041,
+              "peak_rss_bytes": 163627008,
+              "replay_fingerprint_bytes": 0,
+              "replay_processed_bytes": 0,
+              "replay_seconds": 0.000357167
+            }
+          },
+          {
+            "lang": "Rust",
+            "order": 1,
+            "values": {
+              "append_fingerprint_bytes": 28611267,
+              "append_processed_bytes": 289,
+              "append_seconds": 0.048225167,
+              "initial_seconds": 1.083046208,
+              "peak_rss_bytes": 22609920,
+              "replay_fingerprint_bytes": 0,
+              "replay_processed_bytes": 0,
+              "replay_seconds": 9.4667e-05
+            }
+          },
+          {
+            "lang": "Rust",
+            "order": 2,
+            "values": {
+              "append_fingerprint_bytes": 28611267,
+              "append_processed_bytes": 289,
+              "append_seconds": 0.047674208,
+              "initial_seconds": 1.087664416,
+              "peak_rss_bytes": 22315008,
+              "replay_fingerprint_bytes": 0,
+              "replay_processed_bytes": 0,
+              "replay_seconds": 9.1833e-05
+            }
+          },
+          {
+            "lang": "Swift",
+            "order": 2,
+            "values": {
+              "append_fingerprint_bytes": 28611556,
+              "append_processed_bytes": 289,
+              "append_seconds": 0.061425125,
+              "initial_seconds": 6.875087125,
+              "peak_rss_bytes": 163594240,
+              "replay_fingerprint_bytes": 0,
+              "replay_processed_bytes": 0,
+              "replay_seconds": 0.000378334
+            }
+          },
+          {
+            "lang": "Swift",
+            "order": 3,
+            "values": {
+              "append_fingerprint_bytes": 28611556,
+              "append_processed_bytes": 289,
+              "append_seconds": 0.065352,
+              "initial_seconds": 6.883140917,
+              "peak_rss_bytes": 163577856,
+              "replay_fingerprint_bytes": 0,
+              "replay_processed_bytes": 0,
+              "replay_seconds": 0.000374875
+            }
+          },
+          {
+            "lang": "Rust",
+            "order": 3,
+            "values": {
+              "append_fingerprint_bytes": 28611267,
+              "append_processed_bytes": 289,
+              "append_seconds": 0.0489695,
+              "initial_seconds": 1.101827792,
+              "peak_rss_bytes": 22380544,
+              "replay_fingerprint_bytes": 0,
+              "replay_processed_bytes": 0,
+              "replay_seconds": 8.5334e-05
+            }
+          },
+          {
+            "lang": "Rust",
+            "order": 4,
+            "values": {
+              "append_fingerprint_bytes": 28611267,
+              "append_processed_bytes": 289,
+              "append_seconds": 0.048223875,
+              "initial_seconds": 1.08636475,
+              "peak_rss_bytes": 22315008,
+              "replay_fingerprint_bytes": 0,
+              "replay_processed_bytes": 0,
+              "replay_seconds": 8.125e-05
+            }
+          },
+          {
+            "lang": "Swift",
+            "order": 4,
+            "values": {
+              "append_fingerprint_bytes": 28611556,
+              "append_processed_bytes": 289,
+              "append_seconds": 0.064165083,
+              "initial_seconds": 6.894986333,
+              "peak_rss_bytes": 163561472,
+              "replay_fingerprint_bytes": 0,
+              "replay_processed_bytes": 0,
+              "replay_seconds": 0.000337125
+            }
+          },
+          {
+            "lang": "Swift",
+            "order": 5,
+            "values": {
+              "append_fingerprint_bytes": 28611556,
+              "append_processed_bytes": 289,
+              "append_seconds": 0.062295208,
+              "initial_seconds": 6.8949254589999995,
+              "peak_rss_bytes": 163561472,
+              "replay_fingerprint_bytes": 0,
+              "replay_processed_bytes": 0,
+              "replay_seconds": 0.000312458
+            }
+          },
+          {
+            "lang": "Rust",
+            "order": 5,
+            "values": {
+              "append_fingerprint_bytes": 28611267,
+              "append_processed_bytes": 289,
+              "append_seconds": 0.048459209,
+              "initial_seconds": 1.093879916,
+              "peak_rss_bytes": 22429696,
+              "replay_fingerprint_bytes": 0,
+              "replay_processed_bytes": 0,
+              "replay_seconds": 8.7042e-05
+            }
+          },
+          {
+            "lang": "Rust",
+            "order": 6,
+            "values": {
+              "append_fingerprint_bytes": 28611267,
+              "append_processed_bytes": 289,
+              "append_seconds": 0.049815708,
+              "initial_seconds": 1.113143917,
+              "peak_rss_bytes": 22396928,
+              "replay_fingerprint_bytes": 0,
+              "replay_processed_bytes": 0,
+              "replay_seconds": 8.2958e-05
+            }
+          },
+          {
+            "lang": "Swift",
+            "order": 6,
+            "values": {
+              "append_fingerprint_bytes": 28611556,
+              "append_processed_bytes": 289,
+              "append_seconds": 0.067490167,
+              "initial_seconds": 6.914214125,
+              "peak_rss_bytes": 163594240,
+              "replay_fingerprint_bytes": 0,
+              "replay_processed_bytes": 0,
+              "replay_seconds": 0.0003255
+            }
+          }
+        ],
+        "sha256": "5aff3909769f6894646f0e370be062cd7c1bb5902dcd841324dd12029b3c87a9"
+      }
+    ],
+    "started": "2026-12-28T16:05:33.990776+00:00"
+  },
+  "matchingLog": {
+    "sha256": "b32f74a6c65b4c39f4abcd89225e7a5f8466a9d7564bacbe50b784ba499c9418",
+    "totals": {
+      "cachedInputTokens": 400,
+      "inputTokens": 1000,
+      "outputTokens": 200,
+      "totalTokens": 1200
+    }
+  },
+  "migratedSyntheticDatabases": {
+    "originalFilesUnchanged": true,
+    "previewEqualsActivated": true,
+    "comparisons": [
+      {
+        "after": {
+          "digest": "889934a8bdd4484dcfd0191b24ed268670005b2394f83f103d5e41163038d1b0",
+          "events": 4,
+          "models": 2,
+          "projects": 2,
+          "sessions": 2,
+          "summary": {
+            "has_evidence": true,
+            "periods_as_of_ms": 1768478400000,
+            "quality": "exact",
+            "totals": [
+              {
+                "cache_write": null,
+                "cached": 400,
+                "input": 1000,
+                "output": 200
+              },
+              {
+                "cache_write": null,
+                "cached": 415,
+                "input": 1050,
+                "output": 205
+              },
+              {
+                "cache_write": null,
+                "cached": 455,
+                "input": 1150,
+                "output": 215
+              },
+              {
+                "cache_write": null,
+                "cached": 555,
+                "input": 1350,
+                "output": 227
+              }
+            ],
+            "updated_ms": 1768471260000
+          }
+        },
+        "before": {
+          "digest": "889934a8bdd4484dcfd0191b24ed268670005b2394f83f103d5e41163038d1b0",
+          "events": 4,
+          "models": 2,
+          "projects": 2,
+          "sessions": 2,
+          "summary": {
+            "has_evidence": true,
+            "periods_as_of_ms": 1768478400000,
+            "quality": "exact",
+            "totals": [
+              {
+                "cache_write": null,
+                "cached": 400,
+                "input": 1000,
+                "output": 200
+              },
+              {
+                "cache_write": null,
+                "cached": 415,
+                "input": 1050,
+                "output": 205
+              },
+              {
+                "cache_write": null,
+                "cached": 455,
+                "input": 1150,
+                "output": 215
+              },
+              {
+                "cache_write": null,
+                "cached": 555,
+                "input": 1350,
+                "output": 227
+              }
+            ],
+            "updated_ms": 1768471260000
+          }
+        },
+        "checkpoints": 2,
+        "cutoff_ms": 1766188800000,
+        "cutoff_sub_ms_ns": 0,
+        "excluded": 0,
+        "history_without_source": 0,
+        "images": 1,
+        "origin_version": 18,
+        "revision": 1,
+        "source": "codex",
+        "uncertain_ids": 0
+      },
+      {
+        "after": {
+          "digest": "e9d5f96be0678e7034f539289adb1e8ec5a051e69008430c96d047ba14eb73de",
+          "events": 2,
+          "models": 1,
+          "projects": 1,
+          "sessions": 2,
+          "summary": {
+            "has_evidence": false,
+            "periods_as_of_ms": 1768478400000,
+            "quality": "exact",
+            "totals": [
+              {
+                "cache_write": 25,
+                "cached": 140,
+                "input": 177,
+                "output": 12
+              },
+              {
+                "cache_write": 45,
+                "cached": 240,
+                "input": 307,
+                "output": 17
+              },
+              {
+                "cache_write": 45,
+                "cached": 240,
+                "input": 307,
+                "output": 17
+              },
+              {
+                "cache_write": 45,
+                "cached": 240,
+                "input": 307,
+                "output": 17
+              }
+            ],
+            "updated_ms": 1768474800000
+          }
+        },
+        "before": {
+          "digest": "e9d5f96be0678e7034f539289adb1e8ec5a051e69008430c96d047ba14eb73de",
+          "events": 2,
+          "models": 1,
+          "projects": 1,
+          "sessions": 2,
+          "summary": {
+            "has_evidence": false,
+            "periods_as_of_ms": 1768478400000,
+            "quality": "exact",
+            "totals": [
+              {
+                "cache_write": 25,
+                "cached": 140,
+                "input": 177,
+                "output": 12
+              },
+              {
+                "cache_write": 45,
+                "cached": 240,
+                "input": 307,
+                "output": 17
+              },
+              {
+                "cache_write": 45,
+                "cached": 240,
+                "input": 307,
+                "output": 17
+              },
+              {
+                "cache_write": 45,
+                "cached": 240,
+                "input": 307,
+                "output": 17
+              }
+            ],
+            "updated_ms": 1768474800000
+          }
+        },
+        "checkpoints": 2,
+        "cutoff_ms": 1766188800000,
+        "cutoff_sub_ms_ns": 0,
+        "excluded": 1,
+        "history_without_source": 0,
+        "images": 0,
+        "origin_version": 18,
+        "revision": 1,
+        "source": "claude",
+        "uncertain_ids": 0
+      }
+    ]
+  },
+  "ageSecondsAtCreation": [
+    {
+      "age": 3,
+      "source": "swift",
+      "attempt": 1,
+      "periods": "2026-12-28T16:09:47Z",
+      "updated": "2026-12-28T16:09:47Z",
+      "published": "ready",
+      "zone": "Asia/Seoul",
+      "tokens": 1200,
+      "swiftCLI": "ready",
+      "rustCLI": "ready"
+    },
+    {
+      "age": 3,
+      "source": "swift",
+      "attempt": 2,
+      "periods": "2026-12-28T16:09:47Z",
+      "updated": "2026-12-28T16:09:47Z",
+      "published": "ready",
+      "zone": "Asia/Seoul",
+      "tokens": 1200,
+      "swiftCLI": "ready",
+      "rustCLI": "ready"
+    },
+    {
+      "age": 3,
+      "source": "rust",
+      "attempt": 1,
+      "periods": "2026-12-28T16:09:47Z",
+      "updated": "2026-12-28T16:09:44Z",
+      "published": "ready",
+      "zone": "Asia/Seoul",
+      "tokens": 1200,
+      "swiftCLI": "ready",
+      "rustCLI": "ready"
+    },
+    {
+      "age": 3,
+      "source": "rust",
+      "attempt": 2,
+      "periods": "2026-12-28T16:09:47Z",
+      "updated": "2026-12-28T16:09:44Z",
+      "published": "ready",
+      "zone": "Asia/Seoul",
+      "tokens": 1200,
+      "swiftCLI": "ready",
+      "rustCLI": "ready"
+    },
+    {
+      "age": 270,
+      "source": "swift",
+      "attempt": 1,
+      "periods": "2026-12-28T16:09:47Z",
+      "updated": "2026-12-28T16:09:47Z",
+      "published": "ready",
+      "zone": "Asia/Seoul",
+      "tokens": 1200,
+      "swiftCLI": "ready",
+      "rustCLI": "ready"
+    },
+    {
+      "age": 270,
+      "source": "swift",
+      "attempt": 2,
+      "periods": "2026-12-28T16:09:47Z",
+      "updated": "2026-12-28T16:09:47Z",
+      "published": "ready",
+      "zone": "Asia/Seoul",
+      "tokens": 1200,
+      "swiftCLI": "ready",
+      "rustCLI": "ready"
+    },
+    {
+      "age": 270,
+      "source": "rust",
+      "attempt": 1,
+      "periods": "2026-12-28T16:09:48Z",
+      "updated": "2026-12-28T16:05:17Z",
+      "published": "ready",
+      "zone": "Asia/Seoul",
+      "tokens": 1200,
+      "swiftCLI": "ready",
+      "rustCLI": "ready"
+    },
+    {
+      "age": 270,
+      "source": "rust",
+      "attempt": 2,
+      "periods": "2026-12-28T16:09:48Z",
+      "updated": "2026-12-28T16:05:17Z",
+      "published": "ready",
+      "zone": "Asia/Seoul",
+      "tokens": 1200,
+      "swiftCLI": "ready",
+      "rustCLI": "ready"
+    },
+    {
+      "age": 330,
+      "source": "swift",
+      "attempt": 1,
+      "periods": "2026-12-28T16:09:48Z",
+      "updated": "2026-12-28T16:09:48Z",
+      "published": "ready",
+      "zone": "Asia/Seoul",
+      "tokens": 1200,
+      "swiftCLI": "ready",
+      "rustCLI": "ready"
+    },
+    {
+      "age": 330,
+      "source": "swift",
+      "attempt": 2,
+      "periods": "2026-12-28T16:09:48Z",
+      "updated": "2026-12-28T16:09:48Z",
+      "published": "ready",
+      "zone": "Asia/Seoul",
+      "tokens": 1200,
+      "swiftCLI": "ready",
+      "rustCLI": "ready"
+    },
+    {
+      "age": 330,
+      "source": "rust",
+      "attempt": 1,
+      "periods": "2026-12-28T16:09:48Z",
+      "updated": "2026-12-28T16:04:18Z",
+      "published": "ready",
+      "zone": "Asia/Seoul",
+      "tokens": 1200,
+      "swiftCLI": "stale",
+      "rustCLI": "stale"
+    },
+    {
+      "age": 330,
+      "source": "rust",
+      "attempt": 2,
+      "periods": "2026-12-28T16:09:48Z",
+      "updated": "2026-12-28T16:04:18Z",
+      "published": "ready",
+      "zone": "Asia/Seoul",
+      "tokens": 1200,
+      "swiftCLI": "stale",
+      "rustCLI": "stale"
+    },
+    {
+      "age": 600,
+      "source": "swift",
+      "attempt": 1,
+      "periods": "2026-12-28T16:09:48Z",
+      "updated": "2026-12-28T16:09:48Z",
+      "published": "ready",
+      "zone": "Asia/Seoul",
+      "tokens": 1200,
+      "swiftCLI": "ready",
+      "rustCLI": "ready"
+    },
+    {
+      "age": 600,
+      "source": "swift",
+      "attempt": 2,
+      "periods": "2026-12-28T16:09:48Z",
+      "updated": "2026-12-28T16:09:48Z",
+      "published": "ready",
+      "zone": "Asia/Seoul",
+      "tokens": 1200,
+      "swiftCLI": "ready",
+      "rustCLI": "ready"
+    },
+    {
+      "age": 600,
+      "source": "rust",
+      "attempt": 1,
+      "periods": "2026-12-28T16:09:48Z",
+      "updated": "2026-12-28T15:59:48Z",
+      "published": "ready",
+      "zone": "Asia/Seoul",
+      "tokens": 1200,
+      "swiftCLI": "stale",
+      "rustCLI": "stale"
+    },
+    {
+      "age": 600,
+      "source": "rust",
+      "attempt": 2,
+      "periods": "2026-12-28T16:09:48Z",
+      "updated": "2026-12-28T15:59:48Z",
+      "published": "ready",
+      "zone": "Asia/Seoul",
+      "tokens": 1200,
+      "swiftCLI": "stale",
+      "rustCLI": "stale"
+    }
+  ],
+  "fixedAgeSeconds": {
+    "swift": {
+      "299": "ready",
+      "300": "ready",
+      "301": "stale"
+    },
+    "rust": {
+      "299": "ready",
+      "300": "ready",
+      "301": "stale"
+    }
+  },
+  "activityTurns": {
+    "epoch": 1798475404,
+    "cases": {
+      "p-0-ref": {
+        "payloadKiB": 16,
+        "times": 1,
+        "appendBytes": 16498,
+        "terminal": "task_complete",
+        "readIntermediate": true,
+        "sha256": "d01de889d5d0fe60fd5e38f096079355f6672c9c4c7279bb989d236604fa7474",
+        "Swift": [
+          {
+            "step": 0,
+            "phase": "busy",
+            "events": 0
+          },
+          {
+            "step": 1,
+            "phase": "busy",
+            "events": 0
+          },
+          {
+            "step": 2,
+            "phase": "idle",
+            "events": 1
+          }
+        ],
+        "Rust": [
+          {
+            "step": 0,
+            "phase": "Running",
+            "events": 0
+          },
+          {
+            "step": 1,
+            "phase": "Running",
+            "events": 0
+          },
+          {
+            "step": 2,
+            "phase": "Done",
+            "events": 1
+          }
+        ]
+      },
+      "p-1-ref": {
+        "payloadKiB": 500,
+        "times": 1,
+        "appendBytes": 512114,
+        "terminal": "task_complete",
+        "readIntermediate": true,
+        "sha256": "c4b7f90f0ea94f481e9c88ee52eec81c5e84989fa262e078cb7fd60a2ca2400d",
+        "Swift": [
+          {
+            "step": 0,
+            "phase": "busy",
+            "events": 0
+          },
+          {
+            "step": 1,
+            "phase": "busy",
+            "events": 0
+          },
+          {
+            "step": 2,
+            "phase": "idle",
+            "events": 1
+          }
+        ],
+        "Rust": [
+          {
+            "step": 0,
+            "phase": "Running",
+            "events": 0
+          },
+          {
+            "step": 1,
+            "phase": "Running",
+            "events": 0
+          },
+          {
+            "step": 2,
+            "phase": "Done",
+            "events": 1
+          }
+        ]
+      },
+      "p-2-large": {
+        "payloadKiB": 512,
+        "times": 1,
+        "appendBytes": 524402,
+        "terminal": "task_complete",
+        "readIntermediate": true,
+        "sha256": "56fa6e933597761806d78ade83cb2f6e0a8752436fdd565c2fab377926a1f44e",
+        "Swift": [
+          {
+            "step": 0,
+            "phase": "busy",
+            "events": 0
+          },
+          {
+            "step": 1,
+            "phase": "busy",
+            "events": 0
+          },
+          {
+            "step": 2,
+            "phase": "idle",
+            "events": 1
+          }
+        ],
+        "Rust": [
+          {
+            "step": 0,
+            "phase": "Running",
+            "events": 0
+          },
+          {
+            "step": 1,
+            "phase": "missing",
+            "events": 0
+          },
+          {
+            "step": 2,
+            "phase": "Done",
+            "events": 0
+          }
+        ]
+      },
+      "p-3-large": {
+        "payloadKiB": 640,
+        "times": 1,
+        "appendBytes": 655474,
+        "terminal": "task_complete",
+        "readIntermediate": true,
+        "sha256": "bbf3de533358d04b55c49118ab6b6030caab0c2f5d8a71f3482729d93ffa9d18",
+        "Swift": [
+          {
+            "step": 0,
+            "phase": "busy",
+            "events": 0
+          },
+          {
+            "step": 1,
+            "phase": "busy",
+            "events": 0
+          },
+          {
+            "step": 2,
+            "phase": "idle",
+            "events": 1
+          }
+        ],
+        "Rust": [
+          {
+            "step": 0,
+            "phase": "Running",
+            "events": 0
+          },
+          {
+            "step": 1,
+            "phase": "missing",
+            "events": 0
+          },
+          {
+            "step": 2,
+            "phase": "Done",
+            "events": 0
+          }
+        ]
+      },
+      "p-4-many": {
+        "payloadKiB": 8,
+        "times": 80,
+        "appendBytes": 664480,
+        "terminal": "task_complete",
+        "readIntermediate": true,
+        "sha256": "ab4c81e620c4cc7c0f31d9f9b74b5ef4fd1fd5c6131aa48edcb77f760f83f25d",
+        "Swift": [
+          {
+            "step": 0,
+            "phase": "busy",
+            "events": 0
+          },
+          {
+            "step": 1,
+            "phase": "busy",
+            "events": 0
+          },
+          {
+            "step": 2,
+            "phase": "idle",
+            "events": 1
+          }
+        ],
+        "Rust": [
+          {
+            "step": 0,
+            "phase": "Running",
+            "events": 0
+          },
+          {
+            "step": 1,
+            "phase": "missing",
+            "events": 0
+          },
+          {
+            "step": 2,
+            "phase": "Done",
+            "events": 0
+          }
+        ]
+      },
+      "p-5-skip": {
+        "payloadKiB": 8,
+        "times": 80,
+        "appendBytes": 664480,
+        "terminal": "task_complete",
+        "readIntermediate": false,
+        "sha256": "ab4c81e620c4cc7c0f31d9f9b74b5ef4fd1fd5c6131aa48edcb77f760f83f25d",
+        "Swift": [
+          {
+            "step": 0,
+            "phase": "busy",
+            "events": 0
+          },
+          {
+            "step": 2,
+            "phase": "idle",
+            "events": 1
+          }
+        ],
+        "Rust": [
+          {
+            "step": 0,
+            "phase": "Running",
+            "events": 0
+          },
+          {
+            "step": 2,
+            "phase": "Done",
+            "events": 1
+          }
+        ]
+      },
+      "p-6-stop": {
+        "payloadKiB": 16,
+        "times": 1,
+        "appendBytes": 16498,
+        "terminal": "turn_aborted",
+        "readIntermediate": true,
+        "sha256": "ef384b3538898c37b5b25e2258d47141068ed6658a40433833b92926d15b760c",
+        "Swift": [
+          {
+            "step": 0,
+            "phase": "busy",
+            "events": 0
+          },
+          {
+            "step": 1,
+            "phase": "busy",
+            "events": 0
+          },
+          {
+            "step": 2,
+            "phase": "idle",
+            "events": 1
+          }
+        ],
+        "Rust": [
+          {
+            "step": 0,
+            "phase": "Running",
+            "events": 0
+          },
+          {
+            "step": 1,
+            "phase": "Running",
+            "events": 0
+          },
+          {
+            "step": 2,
+            "phase": "Stopped",
+            "events": 0
+          }
+        ]
+      },
+      "p-7-wait": {
+        "payloadKiB": 16,
+        "times": 1,
+        "appendBytes": 16498,
+        "terminal": "request_user_input",
+        "readIntermediate": true,
+        "sha256": "4e8b7672504c0b58165941389600a5c49b4122f93dab6a6ce6574cd4374678e3",
+        "Swift": [
+          {
+            "step": 0,
+            "phase": "busy",
+            "events": 0
+          },
+          {
+            "step": 1,
+            "phase": "busy",
+            "events": 0
+          },
+          {
+            "step": 2,
+            "phase": "busy",
+            "events": 0
+          }
+        ],
+        "Rust": [
+          {
+            "step": 0,
+            "phase": "Running",
+            "events": 0
+          },
+          {
+            "step": 1,
+            "phase": "Running",
+            "events": 0
+          },
+          {
+            "step": 2,
+            "phase": "Waiting",
+            "events": 1
+          }
+        ]
+      }
+    }
+  },
+  "thresholds": [
+    {
+      "usage": [
+        79,
+        100
+      ],
+      "swift": [
+        80,
+        100
+      ],
+      "rust": [
+        100
+      ]
+    },
+    {
+      "usage": [
+        79,
+        81,
+        100
+      ],
+      "swift": [
+        80,
+        100
+      ],
+      "rust": [
+        80,
+        100
+      ]
+    }
+  ],
+  "crossCLI": [
+    {
+      "source": "swift_expanded",
+      "reader": "swift",
+      "selection": "all",
+      "status": 0,
+      "count": 70,
+      "enabled": 2,
+      "disabled": 68
+    },
+    {
+      "source": "swift_expanded",
+      "reader": "swift",
+      "selection": "both",
+      "status": 0,
+      "count": 2,
+      "enabled": 2,
+      "disabled": 0
+    },
+    {
+      "source": "swift_expanded",
+      "reader": "swift",
+      "selection": "copilot",
+      "status": 0,
+      "count": 1,
+      "enabled": 0,
+      "disabled": 1
+    },
+    {
+      "source": "swift_expanded",
+      "reader": "rust",
+      "selection": "all",
+      "status": 0,
+      "count": 70,
+      "enabled": 2,
+      "disabled": 68
+    },
+    {
+      "source": "swift_expanded",
+      "reader": "rust",
+      "selection": "both",
+      "status": 0,
+      "count": 2,
+      "enabled": 2,
+      "disabled": 0
+    },
+    {
+      "source": "swift_expanded",
+      "reader": "rust",
+      "selection": "copilot",
+      "status": 0,
+      "count": 1,
+      "enabled": 0,
+      "disabled": 1
+    },
+    {
+      "source": "rust_published",
+      "reader": "swift",
+      "selection": "all",
+      "status": 0,
+      "count": 2,
+      "enabled": 2,
+      "disabled": 0
+    },
+    {
+      "source": "rust_published",
+      "reader": "swift",
+      "selection": "both",
+      "status": 0,
+      "count": 2,
+      "enabled": 2,
+      "disabled": 0
+    },
+    {
+      "source": "rust_published",
+      "reader": "swift",
+      "selection": "copilot",
+      "status": 69,
+      "count": 0,
+      "enabled": 0,
+      "disabled": 0
+    },
+    {
+      "source": "rust_published",
+      "reader": "rust",
+      "selection": "all",
+      "status": 0,
+      "count": 2,
+      "enabled": 2,
+      "disabled": 0
+    },
+    {
+      "source": "rust_published",
+      "reader": "rust",
+      "selection": "both",
+      "status": 0,
+      "count": 2,
+      "enabled": 2,
+      "disabled": 0
+    },
+    {
+      "source": "rust_published",
+      "reader": "rust",
+      "selection": "copilot",
+      "status": 69,
+      "count": 0,
+      "enabled": 0,
+      "disabled": 0
+    }
+  ],
+  "swiftSelectedXCTests": {
+    "AnalyticsMetricLayoutTests": {
+      "tests": 3,
+      "failed": 1
+    },
+    "CodexActivityTests": {
+      "tests": 25,
+      "failed": 0
+    },
+    "NotchSessionCompletionTests": {
+      "tests": 16,
+      "failed": 0
+    },
+    "NotchThresholdNotifierTests": {
+      "tests": 10,
+      "failed": 0
+    },
+    "NotchTooltipRenderTests": {
+      "tests": 2,
+      "failed": 0
+    },
+    "SettingsLayoutTests": {
+      "tests": 3,
+      "failed": 0
+    },
+    "UsageSettingsLayoutTests": {
+      "tests": 1,
+      "failed": 0
+    },
+    "testAccountControlRevealsAfterSettingsAndSurvivesTheGapAndMenu": {
+      "tests": 1,
+      "failed": 0
+    },
+    "testTooltipBudgetContainsItsActualContentIncludingTodayPlanAndActions": {
+      "tests": 1,
+      "failed": 0
+    }
+  },
+  "swiftSparseCopyResults": [
+    "order 0 step 0 total 150 quality exact models [(\"gpt-5.5\", 150)]",
+    "order 0 step 1 total 150 quality exact models [(\"gpt-5.5\", 150)]",
+    "order 0 removed source rebuild total 0 quality unavailable",
+    "order 1 step 0 total 150 quality exact models [(\"gpt-5.5\", 130), (\"gpt-5.4\", 20)]",
+    "order 1 step 1 total 150 quality exact models [(\"gpt-5.5\", 130), (\"gpt-5.4\", 20)]",
+    "order 1 removed source rebuild total 0 quality unavailable",
+    "compact 1250 1.25K"
+  ],
+  "rustSelectedStorageTests": [
+    "test accounting_tests::rebuild::correction_preserves_sources_that_are_absent_replaced_or_imported ... ok",
+    "test accounting_tests::rebuild::failed_cancelled_and_changed_rebuilds_expose_only_the_previous_snapshot ... ok",
+    "test accounting_tests::rebuild::explicit_rebuild_replaces_corrected_usage_cost_quality_images_and_projects ... ok",
+    "test accounting_tests::corrections::after_clear_an_unverified_cumulative_never_counts_the_missing_deleted_turn ... ok",
+    "test accounting_tests::copies::complete_and_sparse_copies_keep_identical_usage_in_both_orders ... ok"
+  ],
+  "selectedNavigationInPoints": {
+    "872x604": [
+      {
+        "service": "ibmbob",
+        "top": 0,
+        "viewport": 512,
+        "document": 512
+      },
+      {
+        "service": "bedrock",
+        "top": 9,
+        "viewport": 512,
+        "document": 521
+      },
+      {
+        "service": "azureopenai",
+        "top": 0,
+        "viewport": 512,
+        "document": 512
+      },
+      {
+        "service": "doubao",
+        "top": 0,
+        "viewport": 512,
+        "document": 512
+      },
+      {
+        "service": "openrouter",
+        "top": 0,
+        "viewport": 512,
+        "document": 512
+      },
+      {
+        "service": "groq",
+        "top": 0,
+        "viewport": 512,
+        "document": 512
+      },
+      {
+        "service": "gemini",
+        "top": 0,
+        "viewport": 512,
+        "document": 512
+      },
+      {
+        "service": "codex",
+        "top": 0,
+        "viewport": 512,
+        "document": 512
+      },
+      {
+        "service": "claude",
+        "top": 0,
+        "viewport": 512,
+        "document": 512
+      }
+    ],
+    "464x380": [
+      {
+        "service": "ibmbob",
+        "top": 40,
+        "viewport": 288,
+        "document": 328
+      },
+      {
+        "service": "bedrock",
+        "top": 233,
+        "viewport": 288,
+        "document": 521
+      },
+      {
+        "service": "azureopenai",
+        "top": 173,
+        "viewport": 288,
+        "document": 461
+      },
+      {
+        "service": "doubao",
+        "top": 113,
+        "viewport": 288,
+        "document": 401
+      },
+      {
+        "service": "openrouter",
+        "top": 128,
+        "viewport": 288,
+        "document": 416
+      },
+      {
+        "service": "groq",
+        "top": 53,
+        "viewport": 288,
+        "document": 341
+      },
+      {
+        "service": "gemini",
+        "top": 173,
+        "viewport": 288,
+        "document": 461
+      },
+      {
+        "service": "codex",
+        "top": 40,
+        "viewport": 288,
+        "document": 328
+      },
+      {
+        "service": "claude",
+        "top": 40,
+        "viewport": 288,
+        "document": 447
+      }
+    ]
+  },
+  "afterDisconnect": [
+    "AFTER DISCONNECT Providers, services=0 records=true import=false readonly=false",
+    "AFTER DISCONNECT Diagnostics, services=0 records=true import=false readonly=true"
+  ],
+  "catalogNamesAndOrder": [
+    {
+      "id": "codex",
+      "name": "Codex"
+    },
+    {
+      "id": "claude",
+      "name": "Claude Code"
+    },
+    {
+      "id": "copilot",
+      "name": "GitHub Copilot"
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor"
+    },
+    {
+      "id": "grok",
+      "name": "Grok"
+    },
+    {
+      "id": "opencode",
+      "name": "OpenCode Go"
+    },
+    {
+      "id": "commandcode",
+      "name": "Command Code"
+    },
+    {
+      "id": "glm",
+      "name": "GLM"
+    },
+    {
+      "id": "ollama",
+      "name": "Ollama Cloud"
+    },
+    {
+      "id": "gemini",
+      "name": "Antigravity"
+    },
+    {
+      "id": "ollama-local",
+      "name": "Ollama Local"
+    },
+    {
+      "id": "openai",
+      "name": "OpenAI"
+    },
+    {
+      "id": "azureopenai",
+      "name": "Azure OpenAI"
+    },
+    {
+      "id": "clinepass",
+      "name": "ClinePass"
+    },
+    {
+      "id": "opencode-zen",
+      "name": "OpenCode"
+    },
+    {
+      "id": "alibaba",
+      "name": "Alibaba"
+    },
+    {
+      "id": "alibabatokenplan",
+      "name": "Alibaba Token Plan"
+    },
+    {
+      "id": "qwencloud",
+      "name": "Qwen Cloud"
+    },
+    {
+      "id": "factory",
+      "name": "Droid"
+    },
+    {
+      "id": "fireworks",
+      "name": "Fireworks"
+    },
+    {
+      "id": "gemini-cli",
+      "name": "Gemini"
+    },
+    {
+      "id": "devin",
+      "name": "Devin"
+    },
+    {
+      "id": "minimax",
+      "name": "MiniMax"
+    },
+    {
+      "id": "manus",
+      "name": "Manus"
+    },
+    {
+      "id": "kimi",
+      "name": "Kimi Code"
+    },
+    {
+      "id": "kilo",
+      "name": "Kilo"
+    },
+    {
+      "id": "kiro",
+      "name": "Kiro"
+    },
+    {
+      "id": "vertexai",
+      "name": "Vertex AI"
+    },
+    {
+      "id": "augment",
+      "name": "Augment"
+    },
+    {
+      "id": "jetbrains",
+      "name": "JetBrains AI"
+    },
+    {
+      "id": "moonshot",
+      "name": "Moonshot / Kimi Open Platform"
+    },
+    {
+      "id": "amp",
+      "name": "Amp"
+    },
+    {
+      "id": "t3chat",
+      "name": "T3 Chat"
+    },
+    {
+      "id": "synthetic",
+      "name": "Synthetic"
+    },
+    {
+      "id": "openrouter",
+      "name": "OpenRouter"
+    },
+    {
+      "id": "elevenlabs",
+      "name": "ElevenLabs"
+    },
+    {
+      "id": "warp",
+      "name": "Warp"
+    },
+    {
+      "id": "windsurf",
+      "name": "Windsurf"
+    },
+    {
+      "id": "zed",
+      "name": "Zed"
+    },
+    {
+      "id": "perplexity",
+      "name": "Perplexity"
+    },
+    {
+      "id": "mimo",
+      "name": "Xiaomi MiMo"
+    },
+    {
+      "id": "doubao",
+      "name": "Doubao"
+    },
+    {
+      "id": "sakana",
+      "name": "Sakana AI"
+    },
+    {
+      "id": "abacus",
+      "name": "Abacus AI"
+    },
+    {
+      "id": "mistral",
+      "name": "Mistral"
+    },
+    {
+      "id": "deepseek",
+      "name": "DeepSeek"
+    },
+    {
+      "id": "deepinfra",
+      "name": "DeepInfra"
+    },
+    {
+      "id": "codebuff",
+      "name": "Codebuff"
+    },
+    {
+      "id": "crof",
+      "name": "Crof"
+    },
+    {
+      "id": "venice",
+      "name": "Venice"
+    },
+    {
+      "id": "qoder",
+      "name": "Qoder"
+    },
+    {
+      "id": "stepfun",
+      "name": "StepFun"
+    },
+    {
+      "id": "bedrock",
+      "name": "AWS Bedrock"
+    },
+    {
+      "id": "groq",
+      "name": "Groq"
+    },
+    {
+      "id": "llmproxy",
+      "name": "LLM Proxy"
+    },
+    {
+      "id": "litellm",
+      "name": "LiteLLM"
+    },
+    {
+      "id": "deepgram",
+      "name": "Deepgram"
+    },
+    {
+      "id": "poe",
+      "name": "Poe"
+    },
+    {
+      "id": "chutes",
+      "name": "Chutes"
+    },
+    {
+      "id": "neuralwatt",
+      "name": "Neuralwatt"
+    },
+    {
+      "id": "clawrouter",
+      "name": "ClawRouter"
+    },
+    {
+      "id": "longcat",
+      "name": "LongCat"
+    },
+    {
+      "id": "sub2api",
+      "name": "sub2api"
+    },
+    {
+      "id": "wayfinder",
+      "name": "Wayfinder"
+    },
+    {
+      "id": "zenmux",
+      "name": "ZenMux"
+    },
+    {
+      "id": "aiand",
+      "name": "ai&"
+    },
+    {
+      "id": "zoommate",
+      "name": "ZoomMate"
+    },
+    {
+      "id": "xai",
+      "name": "xAI"
+    },
+    {
+      "id": "notion",
+      "name": "Notion AI"
+    },
+    {
+      "id": "ibmbob",
+      "name": "IBM Bob"
+    }
+  ],
+  "captureSha256": {
+    "bedrock-regular.png": "33630c3a4619471dcbb50d301f2e3b09fbc64b0e860aeb787b3f817940610cf1",
+    "bedrock-small.png": "188e621ff4a8dbeb21f5d2c29e06f52fb05a24c69c9e9199ae804faef5c0f382",
+    "codex-rust.png": "137e3e17e8a601ec24abbb1967693fba9178d8cd9087a62fdad6da4d4a351d3c",
+    "codex-swift.png": "9b6dd4e89080de1743bbbdb82bcad7c1853c26840e587594dde1c9c885ba3b8c",
+    "controls-rust.png": "c86eef70de6276a6b61f3b6ad318779b2c517c105b464013562407bd18121cba",
+    "controls-swift.png": "0cf0210d793032a981c1faa3d41efdde8b11bc26f59e0ec5bef3e50307681540",
+    "cost-rust.png": "97b486c0765d77c25a54bda5a5a7a1c6d1a2f6c865a1d58c07413022b3c6d0e1",
+    "cost-swift.png": "5d1914730a5ca7fa3bd4f27a9029260d761bc8fa6b8227f707763799a1ffd3c6",
+    "notch-rust.png": "364733407fe4dc052cf75c9af495792e6a0504399884f2cc0f849e35ac45b24d",
+    "notch-swift.png": "2c17987d9f7224418744d2af1588ffee531f4e59d6ce4dfb9193225b38cf98a4",
+    "services-rust.png": "0376892ab6fbe9383c8b7f12c5f3e2e20e03598af9ccba719152327971724e82",
+    "services-swift.png": "ef80ce696a3081b90c934695f7bafed2a81019f5e44a4ed57f7f9e1014e487ba",
+    "usage-rust.png": "72a4dc81a9fa4ff090cc708c5f82ef5b7b6852eb490744e9c03d2cbecaf78337",
+    "usage-swift.png": "d76569f0ce71e90642b07ca9fd2a9fa1e29e4359c909a56caafae7d18e7bd325"
+  }
+}

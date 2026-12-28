@@ -1,0 +1,37 @@
+engine	view	element	index	x_from_left	y_from_top	width	height	selected_index
+Swift	general-980-680-en-dark-100	NSTableView row	0	0.0	0.0	216.0	34.0	0
+Swift	general-980-680-en-dark-100	NSTableView row	1	0.0	34.0	216.0	34.0	0
+Swift	general-980-680-en-dark-100	NSTableView row	2	0.0	68.0	216.0	34.0	0
+Swift	general-980-680-en-dark-100	NSTableView row	3	0.0	102.0	216.0	34.0	0
+Swift	general-980-680-en-dark-100	NSTableView row	4	0.0	136.0	216.0	34.0	0
+Swift	general-980-680-en-dark-100	NSTableView row	5	0.0	170.0	216.0	34.0	0
+Swift	providers-980-680-en-dark-100	NSTableView row	0	0.0	0.0	216.0	34.0	2
+Swift	providers-980-680-en-dark-100	NSTableView row	1	0.0	34.0	216.0	34.0	2
+Swift	providers-980-680-en-dark-100	NSTableView row	2	0.0	68.0	216.0	34.0	2
+Swift	providers-980-680-en-dark-100	NSTableView row	3	0.0	102.0	216.0	34.0	2
+Swift	providers-980-680-en-dark-100	NSTableView row	4	0.0	136.0	216.0	34.0	2
+Swift	providers-980-680-en-dark-100	NSTableView row	5	0.0	170.0	216.0	34.0	2
+Swift	usage-840-560-en-dark-100	NSTableView row	0	0.0	0.0	216.0	34.0	1
+Swift	usage-840-560-en-dark-100	NSTableView row	1	0.0	34.0	216.0	34.0	1
+Swift	usage-840-560-en-dark-100	NSTableView row	2	0.0	68.0	216.0	34.0	1
+Swift	usage-840-560-en-dark-100	NSTableView row	3	0.0	102.0	216.0	34.0	1
+Swift	usage-840-560-en-dark-100	NSTableView row	4	0.0	136.0	216.0	34.0	1
+Swift	usage-840-560-en-dark-100	NSTableView row	5	0.0	170.0	216.0	34.0	1
+Rust	general-980-680-en-dark-100	NSButton	0	7.0	11	202.0	34.0	0
+Rust	general-980-680-en-dark-100	NSButton	1	7.0	47	202.0	34.0	0
+Rust	general-980-680-en-dark-100	NSButton	2	7.0	83	202.0	34.0	0
+Rust	general-980-680-en-dark-100	NSButton	3	7.0	119	202.0	34.0	0
+Rust	general-980-680-en-dark-100	NSButton	4	7.0	155	202.0	34.0	0
+Rust	general-980-680-en-dark-100	NSButton	5	7.0	191	202.0	34.0	0
+Rust	providers-980-680-en-dark-100	NSButton	0	7.0	11	202.0	34.0	2
+Rust	providers-980-680-en-dark-100	NSButton	1	7.0	47	202.0	34.0	2
+Rust	providers-980-680-en-dark-100	NSButton	2	7.0	83	202.0	34.0	2
+Rust	providers-980-680-en-dark-100	NSButton	3	7.0	119	202.0	34.0	2
+Rust	providers-980-680-en-dark-100	NSButton	4	7.0	155	202.0	34.0	2
+Rust	providers-980-680-en-dark-100	NSButton	5	7.0	191	202.0	34.0	2
+Rust	usage-840-560-en-dark-100	NSButton	0	7.0	11	202.0	34.0	1
+Rust	usage-840-560-en-dark-100	NSButton	1	7.0	47	202.0	34.0	1
+Rust	usage-840-560-en-dark-100	NSButton	2	7.0	83	202.0	34.0	1
+Rust	usage-840-560-en-dark-100	NSButton	3	7.0	119	202.0	34.0	1
+Rust	usage-840-560-en-dark-100	NSButton	4	7.0	155	202.0	34.0	1
+Rust	usage-840-560-en-dark-100	NSButton	5	7.0	191	202.0	34.0	1

@@ -1,0 +1,182 @@
+번호,ID,서비스,상태,대표 창,한국어 요약,카드 순서,측정 ID,제목,한국어 상세,사용률 퍼센트,단위,리셋 표시,공유 중 이 수치 숨김,추가 한도 끌 때 이 행 유지,계정 동작,카드 새로고침,잔여율 선택 후 카드 문구
+1,codex,Codex,확인됨,5h,60% 사용,1,primary,5h,60% 사용,60.0,,예,아니요,예,예,예,40% 남음
+2,claude,Claude Code,확인됨,5h,35% 사용,1,primary,5h,35% 사용,35.0,,예,아니요,예,예,예,65% 남음
+3,copilot,GitHub Copilot,확인됨,premium interactions,85% 사용 · 요청 3회 남음,1,premium_interactions,premium interactions,85% 사용 · 요청 3회 남음,85.0,requests,아니요,아니요,예,예,예,요청 3회 남음 (15%)
+3,copilot,GitHub Copilot,확인됨,premium interactions,85% 사용 · 요청 3회 남음,2,suggestions,suggestions,요청 40회 사용,,requests,아니요,아니요,아니요,예,예,요청 40회 사용
+4,cursor,Cursor,확인됨,Auto usage,0% 사용,1,auto,Auto usage,0% 사용,0.0,,아니요,아니요,예,예,예,100% 남음
+4,cursor,Cursor,확인됨,Auto usage,0% 사용,2,api,API usage,25% 사용,25.0,,아니요,아니요,아니요,예,예,75% 남음
+5,grok,Grok,오래됨,build,35% 사용,1,credits,build,35% 사용,35.0,,예,아니요,예,예,예,65% 남음
+6,opencode,OpenCode Go,오래됨,5h limit,11% 사용,1,rolling,5h limit,11% 사용,11.0,,아니요,아니요,예,예,예,89% 남음
+6,opencode,OpenCode Go,오래됨,5h limit,11% 사용,2,weekly,Weekly limit,42% 사용,42.0,,아니요,아니요,아니요,예,예,58% 남음
+6,opencode,OpenCode Go,오래됨,5h limit,11% 사용,3,monthly,Monthly limit,50% 사용,50.0,,예,아니요,아니요,예,예,50% 남음
+7,commandcode,Command Code,확인됨,Monthly limit,25% 사용,1,monthly,Monthly limit,25% 사용,25.0,,아니요,아니요,예,예,예,75% 남음
+7,commandcode,Command Code,확인됨,Monthly limit,25% 사용,2,fiveHour,5h limit,40% 사용,40.0,,아니요,아니요,아니요,예,예,60% 남음
+8,glm,GLM,확인됨,5 hours,25% 사용 · 250 토큰,1,5 hours,5 hours,250 토큰 사용 (25%),25.0,tokens,예,아니요,예,예,예,75% 남음 · 250 토큰 사용
+8,glm,GLM,확인됨,5 hours,25% 사용 · 250 토큰,2,hourly,Hourly tokens,15 토큰 사용,,tokens,아니요,아니요,아니요,예,예,15 토큰 사용
+8,glm,GLM,확인됨,5 hours,25% 사용 · 250 토큰,3,daily,Daily tokens,450 토큰 사용,,tokens,아니요,아니요,아니요,예,예,450 토큰 사용
+9,ollama,Ollama Cloud,확인됨,Monthly usage,15% 사용,1,monthly,Monthly usage,15% 사용,15.2,,아니요,아니요,예,예,예,85% 남음
+9,ollama,Ollama Cloud,확인됨,Monthly usage,15% 사용,2,monthly.test-model,test-model,요청 5회 사용,,requests,아니요,아니요,아니요,예,예,요청 5회 사용
+10,gemini,Antigravity,확인됨,gemini-model,30% 사용,1,gemini-model,gemini-model,30% 사용,30.000000000000004,,아니요,아니요,예,예,예,70% 남음
+11,ollama-local,Ollama Local,확인됨,Loaded models,모델 1개 사용,1,loaded,Loaded models,모델 1개 사용,,models,아니요,아니요,예,아니요,예,모델 1개 사용
+11,ollama-local,Ollama Local,확인됨,Loaded models,모델 1개 사용,2,model.tool,tool,2 MB,,MB,아니요,예,아니요,아니요,예,2 MB
+12,openai,OpenAI,확인됨,Last 30 days,1.23 USD,1,spend,Last 30 days,1.23 USD,,USD,아니요,예,예,예,예,1.23 USD
+12,openai,OpenAI,확인됨,Last 30 days,1.23 USD,2,requests,Requests,요청 2회 사용,,requests,아니요,아니요,아니요,예,예,요청 2회 사용
+12,openai,OpenAI,확인됨,Last 30 days,1.23 USD,3,tokens,Tokens,109 토큰 사용,,tokens,아니요,아니요,아니요,예,예,109 토큰 사용
+12,openai,OpenAI,확인됨,Last 30 days,1.23 USD,4,cached,Cached input,11 토큰 사용,,tokens,아니요,아니요,아니요,예,예,11 토큰 사용
+13,azureopenai,Azure OpenAI,확인됨,Deployment verified · model,fixture-model,1,deployment,Deployment verified · model,fixture-model,,status,아니요,예,예,예,아니요,fixture-model
+14,clinepass,ClinePass,오래됨,5 hours,32% 사용,1,five_hour,5 hours,32% 사용,32.0,,예,아니요,예,예,예,68% 남음
+14,clinepass,ClinePass,오래됨,5 hours,32% 사용,2,weekly,Weekly,4% 사용,4.0,,아니요,아니요,아니요,예,예,96% 남음
+15,opencode-zen,OpenCode Zen,오래됨,5h limit,32% 사용,1,rolling,5h limit,32% 사용,32.0,,예,아니요,예,예,예,68% 남음
+15,opencode-zen,OpenCode Zen,오래됨,5h limit,32% 사용,2,weekly,Weekly limit,10% 사용,10.0,,예,아니요,아니요,예,예,90% 남음
+16,alibaba,Alibaba,오래됨,5-hour limit,40% 사용 · 요청 8회,1,five-hour,5-hour limit,요청 8회 사용 (40%) · 요청 12회 남음 · 한도 요청 20회,40.0,requests,예,아니요,예,예,예,요청 12회 남음 (60%) · 요청 8회 사용 · 한도 요청 20회
+16,alibaba,Alibaba,오래됨,5-hour limit,40% 사용 · 요청 8회,2,weekly,Weekly limit,요청 50회 사용 (50%) · 요청 50회 남음 · 한도 요청 100회,50.0,requests,아니요,아니요,아니요,예,예,요청 50회 남음 (50%) · 요청 50회 사용 · 한도 요청 100회
+16,alibaba,Alibaba,오래됨,5-hour limit,40% 사용 · 요청 8회,3,monthly,Monthly limit,요청 51회 사용 (10%) · 요청 449회 남음 · 한도 요청 500회,10.2,requests,아니요,아니요,아니요,예,예,요청 449회 남음 (90%) · 요청 51회 사용 · 한도 요청 500회
+17,alibabatokenplan,Alibaba Token Plan,오래됨,Token Plan allowance,250.00 / 1000.00 credits,1,quota,Token Plan allowance,250.00 / 1000.00 credits,25.0,credits,예,아니요,예,예,예,250.00 / 1000.00 credits
+18,qwencloud,Qwen Cloud,오래됨,5-hour limit,25% used · allowance 100,1,five-hour,5-hour limit,25% used · allowance 100,25.0,,예,아니요,예,예,예,25% used · allowance 100
+18,qwencloud,Qwen Cloud,오래됨,5-hour limit,25% used · allowance 100,2,weekly,Weekly limit,60% used · allowance 1000,60.0,,아니요,아니요,아니요,예,예,60% used · allowance 1000
+19,factory,Droid,오래됨,5h limit,31% 사용,1,standard.fiveHour,5h limit,31% 사용,31.0,,예,아니요,예,예,예,69% 남음
+19,factory,Droid,오래됨,5h limit,31% 사용,2,standard.weekly,Weekly limit,18% 사용,18.0,,아니요,아니요,아니요,예,예,82% 남음
+19,factory,Droid,오래됨,5h limit,31% 사용,3,standard.monthly,Monthly limit,0% 사용,0.0,,아니요,아니요,아니요,예,예,100% 남음
+19,factory,Droid,오래됨,5h limit,31% 사용,4,extra,Extra usage balance,1.12 USD,,USD,아니요,예,아니요,예,예,1.12 USD
+20,fireworks,Fireworks,확인됨,Last 30 days,12.75 USD,1,spend,Last 30 days,12.75 USD,,USD,아니요,예,예,예,예,12.75 USD
+21,gemini-cli,Gemini CLI,확인됨,gemini-pro,68% 사용,1,gemini-pro,gemini-pro,68% 사용,68.0,,아니요,아니요,예,예,예,32% 남음
+21,gemini-cli,Gemini CLI,확인됨,gemini-pro,68% 사용,2,lite,lite,90% 사용,90.0,,아니요,아니요,아니요,예,예,10% 남음
+22,devin,Devin,확인됨,Daily limit,45% 사용,1,daily,Daily limit,45% 사용,45.0,,아니요,아니요,예,예,예,55% 남음
+22,devin,Devin,확인됨,Daily limit,45% 사용,2,weekly,Weekly limit,12% 사용,12.0,,아니요,아니요,아니요,예,예,88% 남음
+22,devin,Devin,확인됨,Daily limit,45% 사용,3,balance,Extra usage balance,1.50 USD,,USD,아니요,예,아니요,예,예,1.50 USD
+23,minimax,MiniMax,오래됨,MiniMax-M3,1.5× quota,1,MiniMax-M3.interval,MiniMax-M3,1.5× quota,40.0,,예,아니요,예,예,예,1.5× quota
+23,minimax,MiniMax,오래됨,MiniMax-M3,1.5× quota,2,MiniMax-M3.weekly,MiniMax-M3 · Weekly,Unlimited,,,아니요,예,아니요,예,예,Unlimited
+23,minimax,MiniMax,오래됨,MiniMax-M3,1.5× quota,3,points,Points balance,300.00 points,,points,아니요,예,아니요,예,예,300.00 points
+24,manus,Manus,확인됨,Monthly credits,45% 사용 · 110 크레딧 남음,1,monthly,Monthly credits,45% 사용 · 110 크레딧 남음 · 한도 200 크레딧,45.0,credits,아니요,아니요,예,예,예,110 크레딧 남음 (55%) · 한도 200 크레딧
+24,manus,Manus,확인됨,Monthly credits,45% 사용 · 110 크레딧 남음,2,refresh,Refresh credits,80% 사용 · 10 크레딧 남음 · 한도 50 크레딧,80.0,credits,아니요,아니요,아니요,예,예,10 크레딧 남음 (20%) · 한도 50 크레딧
+24,manus,Manus,확인됨,Monthly credits,45% 사용 · 110 크레딧 남음,3,balance,Credit balance,120.00 credits,,credits,아니요,예,아니요,예,예,120.00 credits
+24,manus,Manus,확인됨,Monthly credits,45% 사용 · 110 크레딧 남음,4,free,Free credits,20.00 credits,,credits,아니요,예,아니요,예,예,20.00 credits
+25,kimi,Kimi Code,오래됨,Weekly limit,8% 사용,1,limit_7d,Weekly limit,8% 사용,8.0,,예,아니요,예,예,예,92% 남음
+25,kimi,Kimi Code,오래됨,Weekly limit,8% 사용,2,limit_5h,5h limit,25% 사용,25.0,,아니요,아니요,아니요,예,예,75% 남음
+26,kilo,Kilo,확인됨,Credit balance,4.00 USD remaining,1,credits,Credit balance,4.00 USD remaining,60.0,USD,아니요,아니요,예,예,예,4.00 USD remaining
+26,kilo,Kilo,확인됨,Credit balance,4.00 USD remaining,2,pass,Kilo Pass,4.00 / 20.00 USD used,20.0,USD,아니요,아니요,아니요,예,예,4.00 / 20.00 USD used
+26,kilo,Kilo,확인됨,Credit balance,4.00 USD remaining,3,bonus,Pass bonus,5.00 USD,,USD,아니요,예,아니요,예,예,5.00 USD
+27,kiro,Kiro,확인됨,Plan credits,15.00 / 50.00 credits,1,credits,Plan credits,15.00 / 50.00 credits,30.0,credits,예,아니요,예,예,예,15.00 / 50.00 credits
+27,kiro,Kiro,확인됨,Plan credits,15.00 / 50.00 credits,2,overage,Overage credits,0.50 credits,,credits,예,예,아니요,예,예,0.50 credits
+27,kiro,Kiro,확인됨,Plan credits,15.00 / 50.00 credits,3,charges,Overage charges,1.23 USD,,USD,아니요,예,아니요,예,예,1.23 USD
+28,vertexai,Vertex AI,확인됨,requests · a,30.00 / 100.00,1,requests|minute|a,requests · a,30.00 / 100.00,30.0,quota,아니요,아니요,예,예,예,30.00 / 100.00
+29,augment,Augment,확인됨,Credits,50 / 200 credits,1,credits,Credits,50 / 200 credits,25.0,credits,예,아니요,예,예,예,50 / 200 credits
+30,jetbrains,JetBrains AI,확인됨,AI Assistant credits,3.00 / 12.00 credits,1,quota,AI Assistant credits,3.00 / 12.00 credits,25.0,credits,예,아니요,예,예,예,3.00 / 12.00 credits
+31,moonshot,Moonshot / Kimi Open Platform,확인됨,Available balance,30.00 USD,1,balance,Available balance,30.00 USD,,USD,아니요,예,예,예,예,30.00 USD
+32,amp,Amp,확인됨,Amp Free,7.50 / 10.00 USD remaining,1,free,Amp Free,7.50 / 10.00 USD remaining,25.0,USD,아니요,아니요,예,예,예,7.50 / 10.00 USD remaining
+32,amp,Amp,확인됨,Amp Free,7.50 / 10.00 USD remaining,2,credits,Individual credits,5.00 USD,,USD,아니요,예,아니요,예,예,5.00 USD
+32,amp,Amp,확인됨,Amp Free,7.50 / 10.00 USD remaining,3,workspace,Workspace clean,2.00 USD,,USD,아니요,예,아니요,예,예,2.00 USD
+33,t3chat,T3 Chat,확인됨,Base,48% 사용,1,base,Base,48% 사용,48.0,,예,아니요,예,예,예,52% 남음
+33,t3chat,T3 Chat,확인됨,Base,48% 사용,2,overage,Overage,6% 사용,6.0,,아니요,아니요,아니요,예,예,94% 남음
+34,synthetic,Synthetic,오래됨,Weekly token limit,15% 사용,1,weeklyTokenLimit,Weekly token limit,15% 사용,15.0,,예,아니요,예,예,예,85% 남음
+34,synthetic,Synthetic,오래됨,Weekly token limit,15% 사용,2,subscription,Subscription,요청 2회 사용 (4%),4.0,requests,아니요,아니요,아니요,예,예,96% 남음 · 요청 2회 사용
+35,openrouter,OpenRouter,확인됨,Daily key spending,4.00 / 10.00 USD,1,spend,Daily key spending,4.00 / 10.00 USD,40.0,USD,아니요,아니요,예,예,예,4.00 / 10.00 USD
+35,openrouter,OpenRouter,확인됨,Daily key spending,4.00 / 10.00 USD,2,key-left,Key remaining,6.00 USD,,USD,아니요,예,아니요,예,예,6.00 USD
+35,openrouter,OpenRouter,확인됨,Daily key spending,4.00 / 10.00 USD,3,lifetime,Lifetime key spending,40.00 USD,,USD,아니요,예,아니요,예,예,40.00 USD
+35,openrouter,OpenRouter,확인됨,Daily key spending,4.00 / 10.00 USD,4,account-credits,Account credits purchased,20.00 USD,,USD,아니요,예,아니요,예,예,20.00 USD
+35,openrouter,OpenRouter,확인됨,Daily key spending,4.00 / 10.00 USD,5,account-usage,Account usage,5.00 USD,,USD,아니요,예,아니요,예,예,5.00 USD
+35,openrouter,OpenRouter,확인됨,Daily key spending,4.00 / 10.00 USD,6,balance,Remaining balance,15.00 USD,,USD,아니요,예,아니요,예,예,15.00 USD
+36,elevenlabs,ElevenLabs,확인됨,Subscription credits,30% 사용 · 3K 크레딧,1,characters,Subscription credits,"3,000 크레딧 사용 (30%) · 7,000 크레딧 남음",30.0,credits,아니요,아니요,예,예,예,"7,000 크레딧 남음 (70%) · 3,000 크레딧 사용"
+37,warp,Warp,확인됨,Monthly requests,65% 사용 · 요청 13회,1,requests,Monthly requests,요청 13회 사용 (65%),65.0,requests,예,아니요,예,예,예,35% 남음 · 요청 13회 사용
+37,warp,Warp,확인됨,Monthly requests,65% 사용 · 요청 13회,2,bonus,Bonus credits,50% 사용 · 5 크레딧 남음,50.0,credits,아니요,아니요,아니요,예,예,5 크레딧 남음 (50%)
+38,windsurf,Windsurf,확인됨,Daily,25% 사용,1,daily,Daily,25% 사용,25.0,,아니요,아니요,예,예,예,75% 남음
+38,windsurf,Windsurf,확인됨,Daily,25% 사용,2,weekly,Weekly,50% 사용,50.0,,아니요,아니요,아니요,예,예,50% 남음
+39,zed,Zed,오래됨,Edit predictions,50% 사용 · 예측 25회,1,edit-predictions,Edit predictions,예측 25회 사용 (50%) · 한도 예측 50회,50.0,predictions,예,아니요,예,예,예,50% 남음 · 예측 25회 사용 · 한도 예측 50회
+39,zed,Zed,오래됨,Edit predictions,50% 사용 · 예측 25회,2,billing-elapsed,Billing cycle,46.8% elapsed,,,예,예,아니요,예,예,46.8% elapsed
+40,perplexity,Perplexity,확인됨,Recurring credits,250 / 500 credits,1,recurring,Recurring credits,250 / 500 credits,50.0,credits,예,아니요,예,예,예,250 / 500 credits
+40,perplexity,Perplexity,확인됨,Recurring credits,250 / 500 credits,2,purchased,Purchased credits,0 / 10 credits,0.0,credits,아니요,아니요,아니요,예,예,0 / 10 credits
+40,perplexity,Perplexity,확인됨,Recurring credits,250 / 500 credits,3,bonus,Promotional credits,0 / 35 credits,0.0,credits,예,아니요,아니요,예,예,0 / 35 credits
+41,mimo,Xiaomi MiMo,오래됨,Custom credits,12 / 50 credits,1,credits.0,Custom credits,12 / 50 credits,24.0,credits,예,아니요,예,예,예,12 / 50 credits
+41,mimo,Xiaomi MiMo,오래됨,Custom credits,12 / 50 credits,2,balance,Available balance,35.00 CNY,,CNY,아니요,예,아니요,예,예,35.00 CNY
+41,mimo,Xiaomi MiMo,오래됨,Custom credits,12 / 50 credits,3,cash,Cash balance,20.00 CNY,,CNY,아니요,예,아니요,예,예,20.00 CNY
+41,mimo,Xiaomi MiMo,오래됨,Custom credits,12 / 50 credits,4,gift,Gift balance,15.00 CNY,,CNY,아니요,예,아니요,예,예,15.00 CNY
+42,doubao,Doubao,확인됨,session,10% 사용,1,session,session,10% 사용,10.0,,예,아니요,예,예,아니요,90% 남음
+42,doubao,Doubao,확인됨,session,10% 사용,2,AFPFiveHour,Agent 5-hour,25.00 / 100.00 AFP,25.0,AFP,예,아니요,아니요,예,아니요,25.00 / 100.00 AFP
+43,sakana,Sakana AI,오래됨,5-hour limit,25% 사용,1,fivehour,5-hour limit,25% 사용,25.0,,예,아니요,예,예,예,75% 남음
+43,sakana,Sakana AI,오래됨,5-hour limit,25% 사용,2,weekly,Weekly limit,60% 사용,60.0,,아니요,아니요,아니요,예,예,40% 남음
+43,sakana,Sakana AI,오래됨,5-hour limit,25% 사용,3,balance,Pay as you go balance,1242.25 USD,,USD,아니요,예,아니요,예,예,1242.25 USD
+44,abacus,Abacus AI,오래됨,Compute credits,200 / 500 credits remaining,1,credits,Compute credits,200 / 500 credits remaining,60.0,credits,예,아니요,예,예,예,200 / 500 credits remaining
+45,mistral,Mistral,오래됨,Vibe monthly,25% 사용,1,vibe,Vibe monthly,25% 사용,25.0,,예,아니요,예,예,예,75% 남음
+45,mistral,Mistral,오래됨,Vibe monthly,25% 사용,2,spend,API spend · this month,13.5000 EUR,,EUR,아니요,예,아니요,예,예,13.5000 EUR
+45,mistral,Mistral,오래됨,Vibe monthly,25% 사용,3,input,Input · this month,10 토큰 사용,,tokens,아니요,아니요,아니요,예,예,10 토큰 사용
+45,mistral,Mistral,오래됨,Vibe monthly,25% 사용,4,cached,Cached input · this month,5 토큰 사용,,tokens,아니요,아니요,아니요,예,예,5 토큰 사용
+45,mistral,Mistral,오래됨,Vibe monthly,25% 사용,5,output,Output · this month,0 토큰 사용,,tokens,아니요,아니요,아니요,예,예,0 토큰 사용
+45,mistral,Mistral,오래됨,Vibe monthly,25% 사용,6,balance,Available credit,90.00 EUR,,EUR,아니요,예,아니요,예,예,90.00 EUR
+46,deepseek,DeepSeek,확인됨,Available balance,3.75 USD · Paid 1.25 USD · Granted 2.50 USD,1,USD,Available balance,3.75 USD · Paid 1.25 USD · Granted 2.50 USD,,USD,아니요,예,예,예,예,3.75 USD · Paid 1.25 USD · Granted 2.50 USD
+46,deepseek,DeepSeek,확인됨,Available balance,3.75 USD · Paid 1.25 USD · Granted 2.50 USD,2,CNY,Available balance,10.00 CNY · Paid 10.00 CNY · Granted 0.00 CNY,,CNY,아니요,예,아니요,예,예,10.00 CNY · Paid 10.00 CNY · Granted 0.00 CNY
+47,deepinfra,DeepInfra,확인됨,Available balance,9.75 USD,1,balance,Available balance,9.75 USD,,USD,아니요,예,예,예,예,9.75 USD
+47,deepinfra,DeepInfra,확인됨,Available balance,9.75 USD,2,owed,Amount owed,0.00 USD,,USD,아니요,예,아니요,예,예,0.00 USD
+47,deepinfra,DeepInfra,확인됨,Available balance,9.75 USD,3,month,Current month spend,3.50 USD,,USD,아니요,예,아니요,예,예,3.50 USD
+48,codebuff,Codebuff,확인됨,Credits,2.5 / 25 credits,1,credits,Credits,2.5 / 25 credits,10.0,credits,아니요,아니요,예,예,예,2.5 / 25 credits
+48,codebuff,Codebuff,확인됨,Credits,2.5 / 25 credits,2,remaining,Credits remaining,22.50 credits,,credits,아니요,예,아니요,예,예,22.50 credits
+48,codebuff,Codebuff,확인됨,Credits,2.5 / 25 credits,3,weekly,Weekly limit,5% 사용,5.0,,아니요,아니요,아니요,예,예,95% 남음
+49,crof,Crof,오래됨,Daily requests,98% 사용 · 요청 20회 남음,1,requests,Daily requests,98% 사용 · 요청 20회 남음,98.0,requests,예,아니요,예,예,예,요청 20회 남음 (2%)
+49,crof,Crof,오래됨,Daily requests,98% 사용 · 요청 20회 남음,2,credits,Credit balance,12.45 USD,,USD,아니요,예,아니요,예,예,12.45 USD
+50,venice,Venice,확인됨,DIEM balance,12.00 DIEM,1,diem,DIEM balance,12.00 DIEM,40.0,DIEM,아니요,아니요,예,예,예,12.00 DIEM
+50,venice,Venice,확인됨,DIEM balance,12.00 DIEM,2,usd,USD balance,2.25 USD,,USD,아니요,예,아니요,예,예,2.25 USD
+51,qoder,Qoder,확인됨,Model credits,30 / 150 credits,1,credits,Model credits,30 / 150 credits,20.0,credits,예,아니요,예,예,예,30 / 150 credits
+52,stepfun,StepFun,확인됨,5h limit,38% 사용,1,five_hour_usage_left_rate,5h limit,38% 사용,38.0,,예,아니요,예,예,예,62% 남음
+52,stepfun,StepFun,확인됨,5h limit,38% 사용,2,weekly_usage_left_rate,Weekly limit,20% 사용,19.999999999999996,,예,아니요,아니요,예,예,80% 남음
+53,bedrock,AWS Bedrock,오래됨,Monthly Bedrock spending,25.00 / 100.00 USD,1,monthly-spend,Monthly Bedrock spending,25.00 / 100.00 USD,25.0,USD,예,아니요,예,예,아니요,25.00 / 100.00 USD
+53,bedrock,AWS Bedrock,오래됨,Monthly Bedrock spending,25.00 / 100.00 USD,2,inputTokens,Claude input · last 14 days,150 토큰 사용,,tokens,아니요,아니요,아니요,예,아니요,150 토큰 사용
+53,bedrock,AWS Bedrock,오래됨,Monthly Bedrock spending,25.00 / 100.00 USD,3,outputTokens,Claude output · last 14 days,20 토큰 사용,,tokens,아니요,아니요,아니요,예,아니요,20 토큰 사용
+53,bedrock,AWS Bedrock,오래됨,Monthly Bedrock spending,25.00 / 100.00 USD,4,requests,Claude requests · last 14 days,요청 3회 사용,,requests,아니요,아니요,아니요,예,아니요,요청 3회 사용
+54,groq,Groq,확인됨,Request rate · last 5 minutes,75.00 requests/min,1,requests,Request rate · last 5 minutes,75.00 requests/min,,requests/min,아니요,예,예,예,예,75.00 requests/min
+54,groq,Groq,확인됨,Request rate · last 5 minutes,75.00 requests/min,2,tokens,Token rate · last 5 minutes,210.00 tokens/min,,tokens/min,아니요,예,아니요,예,예,210.00 tokens/min
+54,groq,Groq,확인됨,Request rate · last 5 minutes,75.00 requests/min,3,cache,Cache hit rate · last 5 minutes,18.00 hits/min,,hits/min,아니요,예,아니요,예,예,18.00 hits/min
+55,llmproxy,LLM Proxy,확인됨,Lowest remaining quota,75% 사용,1,quota,Lowest remaining quota,75% 사용,75.0,,아니요,아니요,예,예,예,25% 남음
+55,llmproxy,LLM Proxy,확인됨,Lowest remaining quota,75% 사용,2,requests,Proxy requests,요청 20회 사용,,requests,아니요,아니요,아니요,예,예,요청 20회 사용
+55,llmproxy,LLM Proxy,확인됨,Lowest remaining quota,75% 사용,3,cost,Approximate proxy cost,6.20 USD,,USD,아니요,예,아니요,예,예,6.20 USD
+56,litellm,LiteLLM,확인됨,Personal budget,20.00 USD used,1,personal,Personal budget,20.00 USD used,25.0,USD,아니요,아니요,예,예,예,20.00 USD used
+56,litellm,LiteLLM,확인됨,Personal budget,20.00 USD used,2,team,Team budget,10.00 USD used,,USD,아니요,예,아니요,예,예,10.00 USD used
+56,litellm,LiteLLM,확인됨,Personal budget,20.00 USD used,3,key,Key spend,3.00 USD,,USD,아니요,예,아니요,예,예,3.00 USD
+57,deepgram,Deepgram,확인됨,Requests,요청 75회 사용,1,requests,Requests,요청 75회 사용,,requests,아니요,아니요,예,예,예,요청 75회 사용
+57,deepgram,Deepgram,확인됨,Requests,요청 75회 사용,2,input,Input tokens,500 토큰 사용,,tokens,아니요,아니요,아니요,예,예,500 토큰 사용
+57,deepgram,Deepgram,확인됨,Requests,요청 75회 사용,3,billable,Billable,2.00 hours,,hours,아니요,예,아니요,예,예,2.00 hours
+58,poe,Poe,확인됨,Current balance,123.00 points,1,points,Current balance,123.00 points,,points,아니요,예,예,예,예,123.00 points
+58,poe,Poe,확인됨,Current balance,123.00 points,2,today-requests,Requests,요청 0회 사용,,requests,아니요,아니요,아니요,예,예,요청 0회 사용
+58,poe,Poe,확인됨,Current balance,123.00 points,3,today,Points,-0.00 points,,points,아니요,예,아니요,예,예,-0.00 points
+58,poe,Poe,확인됨,Current balance,123.00 points,4,week-requests,Requests,요청 1회 사용,,requests,아니요,아니요,아니요,예,예,요청 1회 사용
+58,poe,Poe,확인됨,Current balance,123.00 points,5,week,Points,30.00 points,,points,아니요,예,아니요,예,예,30.00 points
+58,poe,Poe,확인됨,Current balance,123.00 points,6,history-requests,Requests,요청 1회 사용,,requests,아니요,아니요,아니요,예,예,요청 1회 사용
+58,poe,Poe,확인됨,Current balance,123.00 points,7,history,Points,30.00 points,,points,아니요,예,아니요,예,예,30.00 points
+58,poe,Poe,확인됨,Current balance,123.00 points,8,recent-1,01-13 10:00 UTC,30.00 points,,points,아니요,예,아니요,예,예,30.00 points
+59,chutes,Chutes,오래됨,4-hour quota,20.00 / 100.00 credits,1,rolling,4-hour quota,20.00 / 100.00 credits,20.0,credits,예,아니요,예,예,예,20.00 / 100.00 credits
+59,chutes,Chutes,오래됨,4-hour quota,20.00 / 100.00 credits,2,monthly,Monthly quota,25% 사용,25.0,credits,아니요,아니요,아니요,예,예,75% 남음
+60,neuralwatt,Neuralwatt,오래됨,Subscription energy,2.00 / 10.00 kWh,1,subscription,Subscription energy,2.00 / 10.00 kWh,20.0,kWh,예,아니요,예,예,예,2.00 / 10.00 kWh
+60,neuralwatt,Neuralwatt,오래됨,Subscription energy,2.00 / 10.00 kWh,2,key,Key blocked,Blocked,,,아니요,예,아니요,예,예,Blocked
+60,neuralwatt,Neuralwatt,오래됨,Subscription energy,2.00 / 10.00 kWh,3,balance,Prepaid balance,14.00 USD,,USD,아니요,예,아니요,예,예,14.00 USD
+61,clawrouter,ClawRouter,오래됨,Monthly budget,2.50 / 10.00 USD,1,budget,Monthly budget,2.50 / 10.00 USD,25.0,USD,예,아니요,예,예,예,2.50 / 10.00 USD
+61,clawrouter,ClawRouter,오래됨,Monthly budget,2.50 / 10.00 USD,2,actual,Actual cost,2.30 USD,,USD,아니요,예,아니요,예,예,2.30 USD
+61,clawrouter,ClawRouter,오래됨,Monthly budget,2.50 / 10.00 USD,3,ledger,Budget ledger,monthly,,,아니요,예,아니요,예,예,monthly
+61,clawrouter,ClawRouter,오래됨,Monthly budget,2.50 / 10.00 USD,4,requestCount,Requests,요청 2회 사용,,requests,아니요,아니요,아니요,예,예,요청 2회 사용
+61,clawrouter,ClawRouter,오래됨,Monthly budget,2.50 / 10.00 USD,5,successCount,Successful requests,요청 2회 사용,,requests,아니요,아니요,아니요,예,예,요청 2회 사용
+61,clawrouter,ClawRouter,오래됨,Monthly budget,2.50 / 10.00 USD,6,errorCount,Failed requests,요청 0회 사용,,requests,아니요,아니요,아니요,예,예,요청 0회 사용
+61,clawrouter,ClawRouter,오래됨,Monthly budget,2.50 / 10.00 USD,7,inputTokens,Input tokens,90 토큰 사용,,tokens,아니요,아니요,아니요,예,예,90 토큰 사용
+61,clawrouter,ClawRouter,오래됨,Monthly budget,2.50 / 10.00 USD,8,outputTokens,Output tokens,10 토큰 사용,,tokens,아니요,아니요,아니요,예,예,10 토큰 사용
+61,clawrouter,ClawRouter,오래됨,Monthly budget,2.50 / 10.00 USD,9,totalTokens,Total tokens,100 토큰 사용,,tokens,아니요,아니요,아니요,예,예,100 토큰 사용
+62,longcat,LongCat,확인됨,Token quota,35% 사용 · 350 토큰,1,tokens,Token quota,"350 토큰 사용 (35%) · 650 토큰 남음 · 한도 1,000 토큰",35.0,tokens,아니요,아니요,예,예,예,"650 토큰 남음 (65%) · 350 토큰 사용 · 한도 1,000 토큰"
+62,longcat,LongCat,확인됨,Token quota,35% 사용 · 350 토큰,2,fuel,Fuel packs,100 토큰 사용 (50%) · 100 토큰 남음 · 한도 200 토큰,50.0,tokens,예,아니요,아니요,예,예,100 토큰 남음 (50%) · 100 토큰 사용 · 한도 200 토큰
+63,sub2api,sub2api,확인됨,Daily,2.50 / 20.00 USD,1,daily,Daily,2.50 / 20.00 USD,12.5,USD,아니요,아니요,예,예,예,2.50 / 20.00 USD
+63,sub2api,sub2api,확인됨,Daily,2.50 / 20.00 USD,2,5h,5h limit,5.00 / 12.00 USD,41.66666666666667,USD,아니요,아니요,아니요,예,예,5.00 / 12.00 USD
+63,sub2api,sub2api,확인됨,Daily,2.50 / 20.00 USD,3,balance,Balance,12.00 USD,,USD,아니요,예,아니요,예,예,12.00 USD
+64,wayfinder,Wayfinder,확인됨,Gateway,ok,1,gateway,Gateway,ok,,status,아니요,예,예,예,예,ok
+64,wayfinder,Wayfinder,확인됨,Gateway,ok,2,requests,Last 30 days,요청 44회 사용,,requests,아니요,아니요,아니요,예,예,요청 44회 사용
+64,wayfinder,Wayfinder,확인됨,Gateway,ok,3,tokens,Gateway tokens,"32,000 토큰 사용",,tokens,아니요,아니요,아니요,예,예,"32,000 토큰 사용"
+64,wayfinder,Wayfinder,확인됨,Gateway,ok,4,models,Gateway models,모델 1개 사용,,models,아니요,아니요,아니요,예,예,모델 1개 사용
+64,wayfinder,Wayfinder,확인됨,Gateway,ok,5,decision,Mean decision time,12.00 ms,,ms,아니요,예,아니요,예,예,12.00 ms
+64,wayfinder,Wayfinder,확인됨,Gateway,ok,6,saved-percent,Savings · 30 days,25.00%,,,아니요,예,아니요,예,예,25.00%
+64,wayfinder,Wayfinder,확인됨,Gateway,ok,7,saved,Saved vs highest-cost route,1.25 USD,,USD,아니요,예,아니요,예,예,1.25 USD
+65,zenmux,ZenMux,확인됨,5h limit,40% 사용 · 플로 2개,1,quota_5_hour,5h limit,플로 2개 사용 (40%) · 플로 3개 남음 · 한도 플로 5개,40.0,flows,아니요,아니요,예,예,예,플로 3개 남음 (60%) · 플로 2개 사용 · 한도 플로 5개
+65,zenmux,ZenMux,확인됨,5h limit,40% 사용 · 플로 2개,2,quota_7_day,Weekly limit,플로 25개 사용 (25%) · 플로 75개 남음 · 한도 플로 100개,25.0,flows,아니요,아니요,아니요,예,예,플로 75개 남음 (75%) · 플로 25개 사용 · 한도 플로 100개
+65,zenmux,ZenMux,확인됨,5h limit,40% 사용 · 플로 2개,3,payg-balance,Pay as you go balance,1.25 USD,,USD,아니요,예,아니요,예,예,1.25 USD
+66,aiand,ai&,확인됨,Last 30 days,1.50 USD,1,spend,Last 30 days,1.50 USD,,USD,아니요,예,예,예,예,1.50 USD
+67,zoommate,ZoomMate,오래됨,Credits,8.00 / 10.00 credits,1,credits,Credits,8.00 / 10.00 credits,80.0,credits,예,아니요,예,예,예,8.00 / 10.00 credits
+67,zoommate,ZoomMate,오래됨,Credits,8.00 / 10.00 credits,2,overage,Overage,1.20 credits,,credits,아니요,예,아니요,예,예,1.20 credits
+67,zoommate,ZoomMate,오래됨,Credits,8.00 / 10.00 credits,3,today,Today,1.75 credits,,credits,아니요,예,아니요,예,예,1.75 credits
+67,zoommate,ZoomMate,오래됨,Credits,8.00 / 10.00 credits,4,history,Last 30 days,1.75 credits,,credits,아니요,예,아니요,예,예,1.75 credits
+68,xai,xAI,확인됨,Prepaid balance,12.50 USD,1,balance,Prepaid balance,12.50 USD,,USD,아니요,예,예,예,예,12.50 USD
+68,xai,xAI,확인됨,Prepaid balance,12.50 USD,2,spend,Last 30 days,1.01 USD,,USD,아니요,예,아니요,예,예,1.01 USD
+69,notion,Notion AI,오래됨,5h · member,40.00 / 50.00 credits,1,rolling,5h · member,40.00 / 50.00 credits,80.0,credits,예,아니요,예,예,예,40.00 / 50.00 credits
+69,notion,Notion AI,오래됨,5h · member,40.00 / 50.00 credits,2,billing,Billing period,65.00 / 1000.00 credits,6.5,credits,예,아니요,아니요,예,예,65.00 / 1000.00 credits
+70,ibmbob,IBM Bob,확인됨,Team 1,60.00 / 120.00 Bobcoins,1,team-1,Team 1,60.00 / 120.00 Bobcoins,50.0,Bobcoins,아니요,아니요,예,예,예,60.00 / 120.00 Bobcoins

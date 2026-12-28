@@ -1,0 +1,1 @@
+{"cwd":"/synthetic/Lyra","message":{"id":"claude-reply","model":"claude-sonnet-4-6","role":"assistant","usage":{"cache_creation_input_tokens":10,"cache_read_input_tokens":40,"input_tokens":130,"output_tokens":20}},"sessionId":"claude-sample","timestamp":"2026-12-28T19:50:31.069414Z","type":"assistant"}
