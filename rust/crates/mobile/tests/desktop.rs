@@ -298,6 +298,17 @@ fn auth_expiry_stops_publication_disconnect_is_local_first() {
     assert!(advance(&mut d, 2).is_none());
 }
 #[test]
+fn relay_json_preserves_subsecond_provider_timestamps() {
+    let mut review = Snapshot::project(&source(), Profile::Mac, &[], false, now(0), &TimeZone::UTC);
+    // One ULP of drift here makes an unchanged phone preview appear different.
+    review.providers[0].updated_at = Some(1_798_500_530.257_861_9);
+    let wire = serde_json::to_vec(&review).unwrap();
+    let decoded: Snapshot = serde_json::from_slice(&wire).unwrap();
+    assert_eq!(decoded.providers, review.providers);
+    assert!(decoded.same_content(&review));
+}
+
+#[test]
 fn projection_limits_providers_sessions_and_unshared_fields() {
     let mut src = source();
     src.providers[0].plan = Some("PRIVATE PLAN".into());
