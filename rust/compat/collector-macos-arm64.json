@@ -1,0 +1,136 @@
+[
+  {
+    "events": 10000,
+    "median": {
+      "append_fingerprint_bytes": 2821263,
+      "append_processed_bytes": 285,
+      "append_seconds": 0.005258417,
+      "initial_seconds": 0.061041459,
+      "peak_rss_bytes": 10485760,
+      "replay_fingerprint_bytes": 0,
+      "replay_processed_bytes": 0,
+      "replay_seconds": 7.2542e-05
+    },
+    "samples": [
+      {
+        "append_fingerprint_bytes": 2821263,
+        "append_processed_bytes": 285,
+        "append_seconds": 0.005258417,
+        "initial_seconds": 0.063204083,
+        "peak_rss_bytes": 10567680,
+        "replay_fingerprint_bytes": 0,
+        "replay_processed_bytes": 0,
+        "replay_seconds": 8.8375e-05
+      },
+      {
+        "append_fingerprint_bytes": 2821263,
+        "append_processed_bytes": 285,
+        "append_seconds": 0.005409709,
+        "initial_seconds": 0.06211675,
+        "peak_rss_bytes": 10485760,
+        "replay_fingerprint_bytes": 0,
+        "replay_processed_bytes": 0,
+        "replay_seconds": 9.0542e-05
+      },
+      {
+        "append_fingerprint_bytes": 2821263,
+        "append_processed_bytes": 285,
+        "append_seconds": 0.005148875,
+        "initial_seconds": 0.061041459,
+        "peak_rss_bytes": 10485760,
+        "replay_fingerprint_bytes": 0,
+        "replay_processed_bytes": 0,
+        "replay_seconds": 7.2542e-05
+      },
+      {
+        "append_fingerprint_bytes": 2821263,
+        "append_processed_bytes": 285,
+        "append_seconds": 0.005286625,
+        "initial_seconds": 0.05838875,
+        "peak_rss_bytes": 10469376,
+        "replay_fingerprint_bytes": 0,
+        "replay_processed_bytes": 0,
+        "replay_seconds": 6.6584e-05
+      },
+      {
+        "append_fingerprint_bytes": 2821263,
+        "append_processed_bytes": 285,
+        "append_seconds": 0.005051958,
+        "initial_seconds": 0.060518125,
+        "peak_rss_bytes": 10469376,
+        "replay_fingerprint_bytes": 0,
+        "replay_processed_bytes": 0,
+        "replay_seconds": 7.1958e-05
+      }
+    ],
+    "sha256": "220e1f7e1426104d93824bbb8a3e291f3825f2a02cd2bc008d4b41e3c6655ec4",
+    "size": 2821263
+  },
+  {
+    "events": 100000,
+    "median": {
+      "append_fingerprint_bytes": 28611267,
+      "append_processed_bytes": 289,
+      "append_seconds": 0.051099834,
+      "initial_seconds": 1.31852175,
+      "peak_rss_bytes": 20725760,
+      "replay_fingerprint_bytes": 0,
+      "replay_processed_bytes": 0,
+      "replay_seconds": 0.0001125
+    },
+    "samples": [
+      {
+        "append_fingerprint_bytes": 28611267,
+        "append_processed_bytes": 289,
+        "append_seconds": 0.050583833,
+        "initial_seconds": 1.31852175,
+        "peak_rss_bytes": 20676608,
+        "replay_fingerprint_bytes": 0,
+        "replay_processed_bytes": 0,
+        "replay_seconds": 0.000116
+      },
+      {
+        "append_fingerprint_bytes": 28611267,
+        "append_processed_bytes": 289,
+        "append_seconds": 0.051816708,
+        "initial_seconds": 1.361329625,
+        "peak_rss_bytes": 20774912,
+        "replay_fingerprint_bytes": 0,
+        "replay_processed_bytes": 0,
+        "replay_seconds": 0.0001125
+      },
+      {
+        "append_fingerprint_bytes": 28611267,
+        "append_processed_bytes": 289,
+        "append_seconds": 0.051099834,
+        "initial_seconds": 1.337032042,
+        "peak_rss_bytes": 20725760,
+        "replay_fingerprint_bytes": 0,
+        "replay_processed_bytes": 0,
+        "replay_seconds": 0.000121458
+      },
+      {
+        "append_fingerprint_bytes": 28611267,
+        "append_processed_bytes": 289,
+        "append_seconds": 0.051194709,
+        "initial_seconds": 1.3088015,
+        "peak_rss_bytes": 20643840,
+        "replay_fingerprint_bytes": 0,
+        "replay_processed_bytes": 0,
+        "replay_seconds": 0.000112042
+      },
+      {
+        "append_fingerprint_bytes": 28611267,
+        "append_processed_bytes": 289,
+        "append_seconds": 0.050960875,
+        "initial_seconds": 1.310093292,
+        "peak_rss_bytes": 20758528,
+        "replay_fingerprint_bytes": 0,
+        "replay_processed_bytes": 0,
+        "replay_seconds": 0.00010775
+      }
+    ],
+    "sha256": "5aff3909769f6894646f0e370be062cd7c1bb5902dcd841324dd12029b3c87a9",
+    "size": 28611267
+  }
+]
