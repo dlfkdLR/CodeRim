@@ -10,6 +10,7 @@ rust-version = "1.95"
 
 [workspace.dependencies]
 coderim-providers = { path = "crates/providers" }
+coderim-mobile = { path = "crates/mobile" }
 coderim-domain = { path = "crates/domain" }
 coderim-ingest = { path = "crates/ingest" }
 coderim-presentation = { path = "crates/presentation" }

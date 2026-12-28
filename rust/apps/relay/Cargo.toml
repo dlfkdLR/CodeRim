@@ -1,0 +1,23 @@
+[package]
+name = "coderim-relay"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+base64 = "0.22"
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+zeroize = "1"
+regex = { version = "1", default-features = false, features = ["std", "unicode-gencat"] }
+
+[dev-dependencies]
+coderim-mobile.workspace = true
+coderim-contracts.workspace = true
+jiff.workspace = true

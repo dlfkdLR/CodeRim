@@ -1,0 +1,110 @@
+{
+  "state": {
+    "focus": {
+      "deviceID": "computer-1",
+      "deviceName": "Studio",
+      "platform": "macOS",
+      "deviceIndex": 1,
+      "deviceCount": 2,
+      "providerIndex": 1,
+      "providerCount": 2
+    },
+    "viewRevision": 3,
+    "dataVersion": 6,
+    "evaluatedAt": 1000,
+    "providerPicker": {
+      "isOpen": false,
+      "page": 0,
+      "pageCount": 1,
+      "options": [
+        {
+          "id": "codex",
+          "name": "Codex",
+          "isPinned": true,
+          "phase": "working"
+        },
+        {
+          "id": "claude",
+          "name": "Claude Code"
+        }
+      ],
+      "mode": "quick",
+      "groups": [],
+      "canGoBack": false,
+      "isCurrentPinned": true,
+      "canPinCurrent": true
+    },
+    "connection": "connected",
+    "updatedAt": 990,
+    "staleAt": 1660,
+    "providers": [
+      {
+        "id": "codex",
+        "name": "Codex",
+        "state": "ready",
+        "windows": [
+          {
+            "name": "Weekly",
+            "remainingPercent": 73,
+            "resetsAt": 604800
+          }
+        ],
+        "todayTokens": 125300,
+        "localState": "ready",
+        "updatedAt": 990
+      }
+    ],
+    "sessions": [
+      {
+        "providerID": "codex",
+        "phase": "working",
+        "title": "",
+        "since": 947
+      }
+    ],
+    "additionalSessionCount": 0,
+    "workingCount": 1,
+    "waitingCount": 0,
+    "unavailableCount": 0
+  },
+  "preferences": {
+    "providerIDs": []
+  },
+  "availableProviders": [
+    {
+      "id": "codex",
+      "name": "Codex"
+    },
+    {
+      "id": "claude",
+      "name": "Claude Code"
+    }
+  ],
+  "pushConfigured": false,
+  "devices": [
+    {
+      "id": "computer-1",
+      "name": "Studio",
+      "platform": "macOS",
+      "online": true,
+      "lastSeen": 1000
+    },
+    {
+      "id": "computer-2",
+      "name": "Office",
+      "platform": "windows",
+      "online": false,
+      "lastSeen": 100
+    }
+  ],
+  "displayProviders": [
+    {
+      "id": "codex",
+      "name": "Codex"
+    },
+    {
+      "id": "claude",
+      "name": "Claude Code"
+    }
+  ]
+}

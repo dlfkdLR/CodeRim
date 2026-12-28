@@ -1,0 +1,37 @@
+{
+  "generatedAt": 1768478400,
+  "providers": [
+    {
+      "id": "codex",
+      "localState": "ready",
+      "name": "Codex",
+      "state": "ready",
+      "todayTokens": 1200,
+      "updatedAt": 1768478385,
+      "windows": [
+        {
+          "name": "Weekly",
+          "remainingPercent": 21,
+          "resetsAt": 1768564800
+        }
+      ]
+    },
+    {
+      "id": "claude",
+      "localState": "ready",
+      "name": "Claude Code",
+      "state": "needsAuth",
+      "todayTokens": 189,
+      "windows": []
+    }
+  ],
+  "schemaVersion": 1,
+  "sessions": [
+    {
+      "phase": "working",
+      "providerID": "codex",
+      "since": 1768478380,
+      "title": ""
+    }
+  ]
+}

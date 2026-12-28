@@ -1,0 +1,19 @@
+# Isolated Free-plan preview. Intentionally no route or production binding.
+name = "coderim-relay-rust-preview"
+main = "src/worker.mjs"
+compatibility_date = "2026-09-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+preview_urls = false
+
+[[durable_objects.bindings]]
+name = "RELAY"
+class_name = "RelayObject"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RelayObject"]
+
+[vars]
+APPLE_BUNDLE_ID = "dev.coderim.CodeRim.RustPreview.Mobile"
+APNS_ENVIRONMENT = "sandbox"

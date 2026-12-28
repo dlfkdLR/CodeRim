@@ -177,6 +177,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "coderim-mobile"
+version = "2.1.41-rust.1"
+dependencies = [
+ "coderim-contracts",
+ "jiff",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sha2",
+ "thiserror",
+ "url",
+]
+
+[[package]]
 name = "coderim-presentation"
 version = "2.1.41-rust.1"
 dependencies = [
@@ -204,6 +218,21 @@ dependencies = [
  "tempfile",
  "tokio",
  "uuid",
+]
+
+[[package]]
+name = "coderim-relay"
+version = "2.1.41-rust.1"
+dependencies = [
+ "base64 0.22.1",
+ "coderim-contracts",
+ "coderim-mobile",
+ "jiff",
+ "regex",
+ "serde",
+ "serde_json",
+ "sha2",
+ "zeroize",
 ]
 
 [[package]]
