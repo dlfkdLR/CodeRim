@@ -12,9 +12,11 @@ rust-version = "1.95"
 coderim-providers = { path = "crates/providers" }
 coderim-domain = { path = "crates/domain" }
 coderim-ingest = { path = "crates/ingest" }
+coderim-presentation = { path = "crates/presentation" }
 coderim-contracts = { path = "crates/contracts" }
 coderim-storage = { path = "crates/storage" }
 coderim-migration = { path = "crates/migration" }
+coderim-runtime = { path = "crates/runtime" }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["raw_value"] }
 jiff = { version = "0.2", features = ["serde"] }

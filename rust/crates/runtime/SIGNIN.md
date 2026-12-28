@@ -1,0 +1,44 @@
+# CodeRim 데스크톱 브라우저 로그인
+
+이 기능은 사용자가 직접 만든 **CodeRim 전용 OAuth 앱**으로만 사용한다. 등록된 클라이언트의 ID 형식은 검사하지만, 문자열만으로 앱 소유자를 증명할 수는 없다. 기본 클라이언트 ID나 비밀값을 배포하지 않는다. 다른 앱의 설정, 로그인 세션, 브라우저 쿠키, 에디터 프로필을 읽거나 빌려 쓰지 않는다. 브라우저에서 앱 이름과 요청 권한을 확인하고 본인이 시작한 로그인만 승인한다.
+
+## GitHub Copilot
+
+1. GitHub의 개발자 설정에서 CodeRim용 **OAuth App**을 등록하고 **Enable Device Flow**를 켠다. 등록 화면의 홈페이지와 콜백은 앱 소유자가 관리하는 주소로 지정한다. 이 흐름은 등록 화면의 콜백으로 코드를 받지 않는다. [GitHub 앱 등록 절차](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app)
+2. CodeRim의 Copilot(`copilot`) 설정에 해당 앱의 `oauth_client_id`만 입력한다. GitHub에는 클라이언트 비밀값을 사용하지 않는다.
+3. 브라우저 로그인을 시작한 뒤 CodeRim에 표시된 일회용 코드를 [GitHub 기기 인증 페이지](https://github.com/login/device)에서 직접 입력한다. 화면 공유, 로그, 지원 요청에 코드를 포함하지 않는다. 요청 범위는 사용자 프로필을 읽는 `read:user` 하나다. 저장소나 조직 관리 권한은 요청하지 않는다. [GitHub OAuth 범위](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps)
+
+공식 [GitHub 기기 인증 절차](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps)와 [RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)에 따라 응답 간격과 최소 5초 중 큰 값으로 폴링한다. `slow_down`은 최소 5초를 더하고 서버가 지정한 더 긴 간격을 따른다. 일시적 연결 오류와 429·5xx 응답에 한해 대기 시간을 늘려 최대 두 번 재시도한다. 만료 시각은 서버 지정 시간과 15분 중 먼저 오는 시점이다.
+
+인증 성공만으로 Copilot 사용량 조회 권한이 보장되지는 않는다. 기존 조회 경로 `/copilot_internal/user`에 필요한 범위는 [공개 Copilot API 목록](https://docs.github.com/en/rest/copilot)이나 [과금 API 문서](https://docs.github.com/en/rest/billing/usage)에서 확인되지 않는다. 접근이 거절되면 자동으로 권한을 확대하지 않는다.
+
+## Google Antigravity와 Gemini CLI
+
+1. 본인이 관리하는 Google Cloud 프로젝트에서 CodeRim용 동의 화면과 대상 사용자를 설정한다. 테스트 상태라면 허용할 계정을 테스트 사용자로 등록한다. **Desktop app** 유형의 OAuth 클라이언트를 만든다. 조직의 접근 정책, 외부 배포 시 앱 검증 조건도 확인한다. [Google 데스크톱 OAuth 안내](https://developers.google.com/identity/protocols/oauth2/native-app), [Google OAuth 정책](https://developers.google.com/identity/protocols/oauth2/policies)
+2. Antigravity(`gemini`) 또는 Gemini CLI(`gemini-cli`) 설정에 해당 클라이언트의 `oauth_client_id`와 필요한 경우 `oauth_client_secret`을 입력한다. 비밀값은 Google의 토큰 교환 요청 본문에만 들어간다. 데스크톱 클라이언트의 비밀값을 단독 신뢰 수단으로 삼지 않는다.
+3. 시스템 브라우저에서 사용할 계정과 동의 범위를 확인한다. 로컬 기기의 브라우저에서 `http://127.0.0.1:<임시 포트>/callback`으로 돌아올 수 있어야 한다. 웹 애플리케이션용 클라이언트, 다른 기기에서 여는 링크, 조직이 차단한 루프백 연결은 사용할 수 없다.
+
+**권한에 주의한다.** 요청하는 단일 범위 `https://www.googleapis.com/auth/cloud-platform`은 계정의 IAM 권한 내에서 Google Cloud 데이터 조회 외에 변경·설정·삭제와 계정 이메일 확인까지 허용할 수 있다. 사용량 조회만 허용하는 권한으로 간주하면 안 된다. 권한이 제한된 계정과 프로젝트를 사용하고 이 범위에 동의할 수 없다면 승인을 취소한다. [Google 공식 OAuth 범위 목록](https://developers.google.com/identity/protocols/oauth2/scopes)
+
+더 좁은 `cloud-platform.read-only`가 존재하지만 메서드별 지원이 필요하다. CodeRim이 조회하는 `cloudcode-pa.googleapis.com/v1internal`의 `loadCodeAssist`, `fetchAvailableModels`, `retrieveUserQuota`는 [공개 Gemini for Google Cloud API 목록](https://docs.cloud.google.com/gemini/docs/api/reference/rest)에 등재되어 있지 않다. 세 메서드에서 읽기 전용 범위를 허용한다는 공식 근거를 확인하지 못했다. [Google Cloud 인증 문서](https://docs.cloud.google.com/docs/authentication)와 [공개 Gemini 조회 메서드의 OAuth 범위](https://docs.cloud.google.com/gemini/docs/api/reference/rest/v1/projects.locations.loggingSettings.settingBindings/get)를 참고해 단일 Cloud 범위를 선택했다. 이는 내부 메서드의 최소 필요 권한이나 동작을 보장하지 않는다. 계정·프로젝트·클라이언트별 제한으로 인증 후에도 조회가 거절될 수 있다.
+
+## 데이터 처리와 취소
+
+- 작업 스레드에서 `signin::sign_in`을 한 번 호출한다. UI는 이번 요청의 `Prompt`만 전달받는다. 프롬프트와 취소 플래그를 다른 계정이나 재시도에 재사용하지 않는다.
+- Google은 매번 별도 루프백 리스너, 임의의 32바이트 `state`와 별도 32바이트 PKCE verifier를 만든다. S256만 허용하고 메서드·호스트·경로·중복 필드·상태와 응답에 포함된 발급자를 검사한다. 콜백 수신 후 리스너를 닫고 일회용 코드를 한 번만 교환한다. 승인 제한은 5분이다. [Google 권장 사항](https://developers.google.com/identity/protocols/oauth2/resources/best-practices), [RFC 7636](https://datatracker.ietf.org/doc/html/rfc7636), [RFC 8252](https://datatracker.ietf.org/doc/html/rfc8252)
+- 원격 POST 대상은 GitHub 기기 코드·토큰 및 Google 토큰의 고정 HTTPS 주소뿐이다. 리디렉션과 자동 재전송을 끄고, 요청당 6초·응답 32 KiB·콜백 16 KiB로 제한한다. 취소 시 네트워크 대기와 폴링을 중단하고 늦게 도착한 성공도 폐기한다.
+- 토큰, 전체 인증 URL, 응답 원문, 승인 코드, 검증값은 진단 메시지에 넣지 않는다. 성공하면 액세스 토큰 문자열만 반환한다. 호출자는 반환값 자체를 디버그 출력하지 않고 현재 계정과 작업이 유효한 경우에만 OS 보관소에 넣는다. Google에는 `access_type=online`을 요청하며, 어느 서비스에서도 갱신 토큰과 ID 토큰을 저장하지 않는다. 만료되면 새로 로그인한다. 앱에서 값을 지워도 서버 측 승인이 취소되지는 않으므로 완전한 연결 해제에는 공급자의 앱 권한 관리 화면에서 취소가 필요하다.
+
+## 합성 검증과 의존성
+
+`rust/`에서 아래 명령으로 확인한다. 실제 서비스 요청, 계정, 브라우저, 보관소 없이 모의 HTTP 응답과 로컬 루프백만 사용한다. 고정 요청 주소와 POST 형식, 정상 승인, 거절, 만료, 취소, 지연 응답, 폴링·재시도, 비정상 응답과 콜백, 동시 요청 분리, 민감값 비노출을 검증한다.
+
+```sh
+CARGO_BUILD_JOBS=2 CARGO_NET_OFFLINE=true cargo test --locked -p coderim-runtime --lib signin::
+CARGO_BUILD_JOBS=2 CARGO_NET_OFFLINE=true cargo clippy --locked -p coderim-runtime --all-targets -- -D warnings
+CARGO_BUILD_JOBS=2 CARGO_NET_OFFLINE=true python3 -B dependencies.py
+```
+
+기존 잠금 파일의 패키지만 직접 참조했다. `base64 0.22.1`(패딩 없는 URL 인코딩), `httparse 1.10.1`(루프백 HTTP 파싱), `subtle 2.6.1`(상태 비교), `tokio 1.55.1`(취소 가능한 요청), `url 2.5.9`(쿼리 처리), `zeroize 1.9.2`의 serde 기능(민감한 임시 버퍼 정리)을 사용한다. 난수·해시·TLS는 기존 `getrandom`, `sha2`, `reqwest`의 구현을 사용한다. 외부 패키지는 추가되지 않았다.
+
+`python3 -B dependencies.py --write`로 잠긴 아카이브 255개의 원본·체크섬·라이선스 선언을 확인했다. [의존성 목록](../../dependencies.csv)의 변경 전후 SHA-256은 `31fb38fb7a3a7901cb37bc6412055ad9df5cc3f36565e8059714ce7b72a9f921`로 동일했다. 해당 검증은 실계정의 인증과 사용량 조회 성공을 의미하지 않는다.

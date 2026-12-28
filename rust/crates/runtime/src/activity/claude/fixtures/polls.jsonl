@@ -1,0 +1,115 @@
+{"action":"poll"}
+{"action":"write","path":"sessions/fixture.json","text":"{\"pid\":__PID__,\"cwd\":\"/fixture\",\"sessionId\":\"id-é\",\"statusUpdatedAt\":2000000000000}\n","state":"idle","title":"fixture"}
+{"action":"write","path":"projects/-fixture/id-é.jsonl","text":"{\"type\":\"user\",\"timestamp\":\"2033-05-18T03:33:20.000Z\",\"message\":{\"content\":\"fixture\"}}\n","stamp":10,"state":"busy","title":"fixture"}
+{"action":"poll","state":"busy","title":"fixture"}
+{"action":"append","path":"projects/-fixture/id-é.jsonl","text":"{\"type\":\"assistant\",\"timestamp\":\"2033-05-18T03:33:21.000Z\",\"message\":{\"model\":\"claude-qa\",\"content\":[{\"type\":\"tool_use\"}],\"usage\":{\"speed\":\"fast\"}}}\n{\"type\":\"queue-operation\",\"operation\":\"enqueue\",\"timestamp\":\"2033-05-18T03:33:21.000Z\"}\n{\"type\":\"queue-operation\",\"operation\":\"enqueue\",\"timestamp\":\"2033-05-18T03:33:22.000Z\"}\n{\"type\":\"queue-operation\",\"operation\":\"enqueue\",\"timestamp\":\"2033-05-18T03:33:23.000Z\"}\n","stamp":20,"state":"busy","fast":true,"title":"fixture"}
+{"action":"poll","state":"busy","fast":true,"title":"fixture"}
+{"action":"append","path":"projects/-fixture/id-é.jsonl","text":"{\"type\":\"continued-in\",\"timestamp\":\"2033-05-18T03:33:22.000Z\"}\n","stamp":30,"state":"idle","fast":true,"title":"fixture"}
+{"action":"poll","offset_ms":91999,"state":"idle","fast":true,"title":"fixture"}
+{"action":"poll","offset_ms":92000}
+{"action":"poll","offset_ms":92001}
+{"action":"write","path":"sessions/fixture.json","text":"{\"pid\":__PID__,\"cwd\":\"/fixture\",\"sessionId\":\"id-é\",\"statusUpdatedAt\":2000000002000,\"status\":\"waiting\",\"waitingFor\":\"ready?\"}\n","state":"waiting","fast":true,"title":"fixture"}
+{"action":"append","path":"projects/-fixture/id-é.jsonl","text":"{\"type\":\"system\",\"subtype\":\"turn_duration\",\"timestamp\":\"2033-05-18T03:33:24.000Z\"}\n","stamp":40,"state":"idle","fast":true,"title":"fixture"}
+{"action":"poll","state":"idle","fast":true,"title":"fixture"}
+{"action":"append","path":"projects/-fixture/id-é.jsonl","text":"{\"type\":\"custom-title\",\"customTitle\":\"선택\"}\n","stamp":41,"state":"idle","fast":true,"title":"선택"}
+{"action":"poll","state":"idle","fast":true,"title":"선택"}
+{"action":"write","path":"projects/-fixture/id-é.jsonl","text":"{\"type\":\"continued-in\",\"timestamp\":\"2033-05-18T03:33:22.000Z\"}\n","stamp":50,"state":"waiting","title":"fixture"}
+{"action":"write","path":"projects/-fixture/id-é.jsonl","text":"{\"type\":\"not-an-event\",\"timestamp\":\"2033-05-18T03:33:22.000Z\"}\n","stamp":50,"state":"waiting","title":"fixture"}
+{"action":"write","path":"projects/-fixture/id-é.jsonl","text":"{\"type\":\"not-an-event\",\"timestamp\":\"2033-05-18T03:33:22.000Z\"}\n","stamp":1000000,"state":"waiting","title":"fixture"}
+{"action":"write","path":"projects/-fixture/id-é.jsonl","text":"{invalid\n","stamp":2100000,"state":"waiting","title":"fixture"}
+{"action":"replace","path":"projects/-fixture/id-é.jsonl","text":"{\"type\":\"user\",\"timestamp\":\"2033-05-18T03:33:20.000Z\",\"message\":{\"content\":\"fixture\"}}\n","stamp":2200000,"state":"waiting","title":"fixture"}
+{"action":"deny","path":"projects/-fixture/id-é.jsonl","state":"waiting","title":"fixture"}
+{"action":"poll","state":"waiting","title":"fixture"}
+{"action":"restore","path":"projects/-fixture/id-é.jsonl","state":"waiting","title":"fixture"}
+{"action":"append","path":"projects/-fixture/id-é.jsonl","text":"{\"type\":\"assistant\",\"timestamp\":\"2033-05-18T03:33:21.000Z\",\"message\":{\"model\":\"claude-qa\",\"content\":[{\"type\":\"tool_use\"}],\"usage\":{\"speed\":\"fast\"}}}\n","stamp":2300000,"state":"waiting","fast":true,"title":"fixture"}
+{"action":"remove","path":"projects/-fixture/id-é.jsonl","state":"waiting","title":"fixture"}
+{"action":"directory","path":"projects/-fixture/id-é.jsonl","state":"waiting","title":"fixture"}
+{"action":"poll","state":"waiting","title":"fixture"}
+{"action":"remove","path":"projects/-fixture/id-é.jsonl","state":"waiting","title":"fixture"}
+{"action":"write","path":"projects/dummy","text":"{\"type\":\"user\",\"timestamp\":\"2033-05-18T03:33:20.000Z\",\"message\":{\"content\":\"fixture\"}}\n","stamp":222,"state":"waiting","title":"fixture"}
+{"action":"link","path":"projects/-fixture/id-é.jsonl","text":"projects/dummy","state":"waiting","title":"fixture"}
+{"action":"poll","state":"waiting","title":"fixture"}
+{"action":"remove","path":"projects/-fixture/id-é.jsonl","state":"waiting","title":"fixture"}
+{"action":"write","path":"projects/-fixture/id-é.jsonl","text":"{\"type\":\"continued-in\",\"timestamp\":\"2033-05-18T03:33:22.000Z\"}\n","stamp":2400000,"state":"waiting","title":"fixture"}
+{"action":"remove","path":"sessions/fixture.json"}
+{"action":"write","path":"sessions/fixture.json","text":"{\"pid\":__PID__,\"cwd\":\"/fixture\",\"sessionId\":\"id-é\",\"statusUpdatedAt\":2000000000000}\n","state":"idle","title":"fixture"}
+{"action":"poll","state":"idle","title":"fixture"}
+{"action":"write","path":"sessions/fixture.json","text":"{invalid registry"}
+{"action":"write","path":"sessions/fixture.json","text":"{\"pid\":__PID__,\"cwd\":\"/fixture\",\"sessionId\":\"id-é\",\"statusUpdatedAt\":2000000000000,\"status\":\"busy\",\"waitingFor\":\"ready?\"}\n","state":"idle","title":"fixture"}
+{"action":"remove","path":"projects/-fixture/id-é.jsonl","state":"busy","title":"fixture"}
+{"action":"write","path":"projects/other/id-é.jsonl","text":"{\"type\":\"user\",\"timestamp\":\"2033-05-18T03:33:20.000Z\",\"message\":{\"content\":\"fixture\"}}\n","stamp":2500000,"state":"busy","title":"fixture"}
+{"action":"restart","state":"busy","title":"fixture"}
+{"action":"poll","state":"busy","title":"fixture"}
+{"action":"append","path":"projects/other/id-é.jsonl","text":"{\"type\":\"system\",\"subtype\":\"turn_duration\",\"timestamp\":\"2033-05-18T03:33:24.000Z\"}\n","stamp":2600000,"state":"idle","title":"fixture"}
+{"action":"append","path":"projects/other/id-é.jsonl","text":"{\"type\":\"queue-operation\",\"operation\":\"enqueue\",\"timestamp\":\"2033-05-18T03:33:25.000Z\"}","stamp":2700000,"state":"idle","title":"fixture"}
+{"action":"append","path":"projects/other/id-é.jsonl","text":"\n","stamp":2800000,"state":"idle","title":"fixture"}
+{"action":"write","path":"sessions/fixture.json","text":"{\"pid\":__PID__,\"cwd\":\"/fixture\",\"sessionId\":\"id-é\",\"statusUpdatedAt\":2000000000000}\n","state":"idle","title":"fixture"}
+{"action":"poll","state":"idle","title":"fixture"}
+{"action":"write","path":"sessions/fixture.json","text":"{\"pid\":__PID__,\"cwd\":\"/fixture\",\"sessionId\":\"id-é\",\"statusUpdatedAt\":2000000005000,\"status\":\"busy\",\"waitingFor\":\"ready?\"}\n","state":"busy","title":"fixture"}
+{"action":"restart","state":"busy","title":"fixture"}
+{"action":"write","path":"projects/other/id-é/subagents/agent-child.jsonl","text":"{\"type\":\"user\",\"timestamp\":\"2033-05-18T03:33:20.000Z\",\"message\":{\"content\":\"fixture\"}}\n","stamp":20,"state":"busy","title":"fixture"}
+{"action":"write","path":"projects/other/id-é/subagents/agent-child.meta.json","text":"{\"description\":\"child\",\"finished\":false}\n","stamp":30,"state":"busy","title":"fixture","child":"child"}
+{"action":"poll","state":"busy","title":"fixture","child":"child"}
+{"action":"replace","path":"projects/other/id-é/subagents/agent-child.meta.json","text":"{\"description\":\"child\",\"finished\":true}\n","stamp":40,"state":"busy","title":"fixture"}
+{"action":"poll","state":"busy","title":"fixture"}
+{"action":"remove","path":"projects/other/id-é/subagents/agent-child.meta.json","state":"busy","title":"fixture"}
+{"action":"restart","state":"busy","title":"fixture"}
+{"action":"write","path":"projects/other/id-é/subagents/agent-child.meta.json","text":"{\"description\":\"resumed\",\"finished\":false}\n","stamp":50,"state":"busy","title":"fixture","child":"resumed"}
+{"action":"append","path":"projects/other/id-é.jsonl","text":"{\"type\":\"user\",\"timestamp\":\"2033-05-18T03:33:26.000Z\",\"message\":{\"content\":\"[Request interrupted by user]\"}}\n","stamp":5000000,"state":"idle","title":"fixture"}
+{"action":"poll","offset_ms":200000}
+{"action":"write","path":"sessions/fixture.json","text":"{\"pid\":__PID__,\"cwd\":\"/fixture\",\"sessionId\":\"id-é\",\"statusUpdatedAt\":2000000000000}\n","state":"idle","title":"fixture"}
+{"action":"restart","state":"idle","title":"fixture"}
+{"action":"write","path":"projects/other/id-é.jsonl","text":"{\"type\":\"user\"}\n","stamp":388888887,"state":"busy","title":"fixture","child":"resumed"}
+{"action":"poll","state":"busy","title":"fixture","child":"resumed"}
+{"action":"replace","path":"sessions/fixture.json","text":"{\"pid\": __PID__, \"cwd\": \"/\", \"statusUpdatedAt\": 2000000000000, \"waitingFor\": \"first\", \"needs\": \"second\", \"name\": null, \"status\": \"busy\"}","state":"busy","title":"/","displayTitle":""}
+{"action":"replace","path":"sessions/fixture.json","text":"{\"pid\": __PID__, \"cwd\": \"/\", \"statusUpdatedAt\": 2000000000000, \"waitingFor\": \"first\", \"needs\": \"second\", \"name\": \"\", \"status\": \"busy\"}","state":"busy","title":""}
+{"action":"replace","path":"sessions/fixture.json","text":"{\"pid\": __PID__, \"cwd\": \"/\", \"statusUpdatedAt\": 2000000000000, \"waitingFor\": \"first\", \"needs\": \"second\", \"name\": \"표시\", \"status\": \"busy\"}","state":"busy","title":"표시"}
+{"action":"replace","path":"sessions/fixture.json","text":"{\"pid\": __PID__, \"cwd\": \"/fixture/\", \"statusUpdatedAt\": 2000000000000, \"waitingFor\": \"first\", \"needs\": \"second\", \"name\": null, \"status\": \"busy\"}","state":"busy","title":"fixture"}
+{"action":"replace","path":"sessions/fixture.json","text":"{\"pid\": __PID__, \"cwd\": \"/fixture/\", \"statusUpdatedAt\": 2000000000000, \"waitingFor\": \"first\", \"needs\": \"second\", \"name\": \"\", \"status\": \"busy\"}","state":"busy","title":"","displayTitle":"fixture"}
+{"action":"replace","path":"sessions/fixture.json","text":"{\"pid\": __PID__, \"cwd\": \"/fixture/\", \"statusUpdatedAt\": 2000000000000, \"waitingFor\": \"first\", \"needs\": \"second\", \"name\": \"표시\", \"status\": \"busy\"}","state":"busy","title":"표시"}
+{"action":"replace","path":"sessions/fixture.json","text":"{\"pid\": __PID__, \"cwd\": \"/fixture/é\", \"statusUpdatedAt\": 2000000000000, \"waitingFor\": \"first\", \"needs\": \"second\", \"name\": null, \"status\": \"busy\"}","state":"busy","title":"é"}
+{"action":"replace","path":"sessions/fixture.json","text":"{\"pid\": __PID__, \"cwd\": \"/fixture/é\", \"statusUpdatedAt\": 2000000000000, \"waitingFor\": \"first\", \"needs\": \"second\", \"name\": \"\", \"status\": \"busy\"}","state":"busy","title":"","displayTitle":"é"}
+{"action":"replace","path":"sessions/fixture.json","text":"{\"pid\": __PID__, \"cwd\": \"/fixture/é\", \"statusUpdatedAt\": 2000000000000, \"waitingFor\": \"first\", \"needs\": \"second\", \"name\": \"표시\", \"status\": \"busy\"}","state":"busy","title":"표시"}
+{"action":"replace","path":"sessions/fixture.json","text":"{\"pid\": __PID__, \"cwd\": \"__LONG4096__\", \"statusUpdatedAt\": 2000000000000, \"waitingFor\": \"first\", \"needs\": \"second\", \"name\": null, \"status\": \"busy\"}","state":"busy","title":"__LONG4096__","displayTitle":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+{"action":"replace","path":"sessions/fixture.json","text":"{\"pid\": __PID__, \"cwd\": \"__LONG4096__\", \"statusUpdatedAt\": 2000000000000, \"waitingFor\": \"first\", \"needs\": \"second\", \"name\": \"\", \"status\": \"busy\"}","state":"busy","title":"","displayTitle":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+{"action":"replace","path":"sessions/fixture.json","text":"{\"pid\": __PID__, \"cwd\": \"__LONG4096__\", \"statusUpdatedAt\": 2000000000000, \"waitingFor\": \"first\", \"needs\": \"second\", \"name\": \"표시\", \"status\": \"busy\"}","state":"busy","title":"표시"}
+{"action":"replace","path":"sessions/fixture.json","text":"{\"pid\": __PID__, \"cwd\": \"__LONG4097__\", \"statusUpdatedAt\": 2000000000000, \"waitingFor\": \"first\", \"needs\": \"second\", \"name\": null, \"status\": \"busy\"}"}
+{"action":"replace","path":"sessions/fixture.json","text":"{\"pid\": __PID__, \"cwd\": \"__LONG4097__\", \"statusUpdatedAt\": 2000000000000, \"waitingFor\": \"first\", \"needs\": \"second\", \"name\": \"\", \"status\": \"busy\"}"}
+{"action":"replace","path":"sessions/fixture.json","text":"{\"pid\": __PID__, \"cwd\": \"__LONG4097__\", \"statusUpdatedAt\": 2000000000000, \"waitingFor\": \"first\", \"needs\": \"second\", \"name\": \"표시\", \"status\": \"busy\"}"}
+{"action":"replace","path":"sessions/fixture.json","text":"{\"pid\": __PID__, \"cwd\": \"x\\u0000y\", \"statusUpdatedAt\": 2000000000000, \"waitingFor\": \"first\", \"needs\": \"second\", \"name\": null, \"status\": \"busy\"}"}
+{"action":"replace","path":"sessions/fixture.json","text":"{\"pid\": __PID__, \"cwd\": \"x\\u0000y\", \"statusUpdatedAt\": 2000000000000, \"waitingFor\": \"first\", \"needs\": \"second\", \"name\": \"\", \"status\": \"busy\"}"}
+{"action":"replace","path":"sessions/fixture.json","text":"{\"pid\": __PID__, \"cwd\": \"x\\u0000y\", \"statusUpdatedAt\": 2000000000000, \"waitingFor\": \"first\", \"needs\": \"second\", \"name\": \"표시\", \"status\": \"busy\"}"}
+{"action":"replace","path":"sessions/fixture.json","text":"{\"pid\": __PID__, \"cwd\": \"\", \"statusUpdatedAt\": 2000000000000, \"waitingFor\": \"first\", \"needs\": \"second\", \"name\": null, \"status\": \"busy\"}"}
+{"action":"replace","path":"sessions/fixture.json","text":"{\"pid\": __PID__, \"cwd\": \"\", \"statusUpdatedAt\": 2000000000000, \"waitingFor\": \"first\", \"needs\": \"second\", \"name\": \"\", \"status\": \"busy\"}"}
+{"action":"replace","path":"sessions/fixture.json","text":"{\"pid\": __PID__, \"cwd\": \"\", \"statusUpdatedAt\": 2000000000000, \"waitingFor\": \"first\", \"needs\": \"second\", \"name\": \"표시\", \"status\": \"busy\"}"}
+{"action":"replace","path":"sessions/fixture.json","text":"{\"pid\": __PID__, \"cwd\": 1, \"statusUpdatedAt\": 2000000000000, \"waitingFor\": \"first\", \"needs\": \"second\", \"name\": null, \"status\": \"busy\"}"}
+{"action":"replace","path":"sessions/fixture.json","text":"{\"pid\": __PID__, \"cwd\": 1, \"statusUpdatedAt\": 2000000000000, \"waitingFor\": \"first\", \"needs\": \"second\", \"name\": \"\", \"status\": \"busy\"}"}
+{"action":"replace","path":"sessions/fixture.json","text":"{\"pid\": __PID__, \"cwd\": 1, \"statusUpdatedAt\": 2000000000000, \"waitingFor\": \"first\", \"needs\": \"second\", \"name\": \"표시\", \"status\": \"busy\"}"}
+{"action":"replace","path":"sessions/fixture.json","text":"{\"pid\": __PID__, \"cwd\": \"/fixture/é\", \"statusUpdatedAt\": 2000000000000, \"waitingFor\": \"first\", \"needs\": \"second\", \"procStart\": \"__PROCESS_START__\", \"status\": \"busy\", \"sessionId\": \"registry-probe\"}","state":"busy","title":"é"}
+{"action":"replace","path":"sessions/fixture.json","text":"{\"pid\": __PID__, \"cwd\": \"/fixture/é\", \"statusUpdatedAt\": 2000000000000, \"waitingFor\": \"first\", \"needs\": \"second\", \"procStart\": \"__RECYCLED_START__\", \"status\": \"busy\", \"sessionId\": \"registry-probe\"}"}
+{"action":"replace","path":"sessions/fixture.json","text":"{\"pid\": __PID__, \"cwd\": \"/fixture/é\", \"statusUpdatedAt\": 2000000000000, \"waitingFor\": \"first\", \"needs\": \"second\", \"status\": \"busy\", \"startedAt\": 1, \"procStart\": \"__PROCESS_START__\"}"}
+{"action":"replace","path":"sessions/fixture.json","text":"{\"pid\": __PID__, \"cwd\": \"/fixture/é\", \"statusUpdatedAt\": 2000000000000, \"waitingFor\": null, \"needs\": \"한글\", \"status\": \"waiting\", \"entrypoint\": \"claude-vscode\"}","state":"waiting","title":"é"}
+{"action":"replace","path":"sessions/fixture.json","text":"{\"pid\": __PID__, \"cwd\": \"/fixture\", \"sessionId\": \"title-probe\", \"status\": \"busy\", \"statusUpdatedAt\": 2000000000000, \"name\": \"registry\"}","state":"busy","title":"registry"}
+{"action":"write","path":"projects/-fixture/title-probe.jsonl","text":"__PAD65525__{\"type\":\"ai-title\",\"aiTitle\":\" generated","state":"busy","title":"registry"}
+{"action":"append","path":"projects/-fixture/title-probe.jsonl","text":" \"}\n","state":"busy","title":"generated"}
+{"action":"append","path":"projects/-fixture/title-probe.jsonl","text":"{\"type\":\"custom-title\",\"customTitle\":\" 일본어·é \"}\n","state":"busy","title":"일본어·é"}
+{"action":"append","path":"projects/-fixture/title-probe.jsonl","text":"{\"type\":\"ai-title\",\"aiTitle\":\" generated \"}\n","state":"busy","title":"일본어·é"}
+{"action":"replace","path":"projects/-fixture/title-probe.jsonl","state":"busy","title":"registry"}
+{"action":"append","path":"projects/-fixture/title-probe.jsonl","text":"__PAD1048531__{\"type\":\"custom-title\",\"customTitle\":\"exact\"}","state":"busy","title":"registry"}
+{"action":"append","path":"projects/-fixture/title-probe.jsonl","text":"\n","state":"busy","title":"exact"}
+{"action":"append","path":"projects/-fixture/title-probe.jsonl","text":"__PAD1048532__{\"type\":\"custom-title\",\"customTitle\":\"large\"}","state":"busy","title":"exact"}
+{"action":"append","path":"projects/-fixture/title-probe.jsonl","text":"\n{\"type\":\"ai-title\",\"aiTitle\":\" generated \"}\n","state":"busy","title":"exact"}
+{"action":"replace","path":"projects/-fixture/title-probe.jsonl","text":"{\"type\":\"ai-title\",\"aiTitle\":\" generated \"}\n","state":"busy","title":"generated"}
+{"action":"write","path":"projects/-fixture/title-probe/subagents/agent-실험.jsonl","text":"{}\n","stamp":0,"state":"busy","title":"generated"}
+{"action":"write","path":"projects/-fixture/title-probe/subagents/agent-실험.meta.json","text":"{\"description\":\"\",\"agentType\":\"Type\",\"finished\":false}","state":"busy","title":"generated","child":"Type"}
+{"action":"age","path":"projects/-fixture/title-probe/subagents/agent-실험.jsonl","offset_ms":30000,"state":"busy","title":"generated","child":"Type"}
+{"action":"age","path":"projects/-fixture/title-probe/subagents/agent-실험.jsonl","offset_ms":180000,"state":"busy","title":"generated"}
+{"action":"age","path":"projects/-fixture/title-probe/subagents/agent-실험.jsonl","offset_ms":3650000,"state":"busy","title":"generated"}
+{"action":"poll","state":"busy","title":"generated"}
+{"action":"replace","path":"projects/-fixture/title-probe/subagents/agent-실험.jsonl","text":"{}\n","stamp":100000000,"state":"busy","title":"generated","child":"Type"}
+{"action":"replace","path":"projects/-fixture/title-probe/subagents/agent-실험.meta.json","text":"{\"finished\":1}","state":"busy","title":"generated"}
+{"action":"poll","state":"busy","title":"generated"}
+{"action":"replace","path":"projects/-fixture/title-probe/subagents/agent-실험.meta.json","text":"{\"finished\":0,\"description\":\"Resumed\"}","state":"busy","title":"generated","child":"Resumed"}
+{"action":"remove","path":"projects/-fixture/title-probe/subagents/agent-실험.meta.json","state":"busy","title":"generated"}
+{"action":"write","path":"projects/-fixture/title-probe/subagents/agent-실험.meta.json","text":"{}","state":"busy","title":"generated","child":"Sub-agent"}
+{"action":"remove","path":"projects/-fixture/title-probe/subagents/agent-실험.jsonl","state":"busy","title":"generated"}
