@@ -4,10 +4,12 @@ from pathlib import Path
 from html import unescape
 import json
 import re
+import subprocess
 import sys
 import tempfile
 import plistlib
 import unittest
+from unittest.mock import patch
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -15,11 +17,62 @@ sys.path.insert(0, str(ROOT / "Scripts"))
 from validate_docs import anchors, provider_ids, without_fences
 from verify_rust import verify_counts, verify_dependencies
 sys.path.insert(0, str(ROOT / "rust/apple"))
+import ios
 from phone_signing import IDENTITY, DevelopmentPush, validate_relay
 
 
 def document(name):
     return (ROOT / "Documentation/RustRewrite" / (name + ".md")).read_text(encoding="utf-8")
+
+
+class SimulatorTests(unittest.TestCase):
+    def simulate(self, boot_errors, test_error=None):
+        runtimes = json.dumps({"runtimes": [
+            {"name": "iOS 26", "isAvailable": True, "version": "26.5", "identifier": "runtime"},
+        ]})
+        events = []
+
+        def command(*args, **kwargs):
+            action, uid = args[2:4]
+            events.append((action, uid))
+            if action == "bootstatus":
+                self.assertEqual(args[4:], ("-b",))
+                self.assertGreater(kwargs["timeout"], 240)
+                if boot_errors:
+                    raise boot_errors.pop(0)
+
+        def tests(root, xcode, only, uid):
+            events.append(("tests", uid))
+            if test_error:
+                raise test_error
+
+        self.events = events
+        with (tempfile.TemporaryDirectory() as root,
+              patch.object(ios, "read", side_effect=[runtimes, "A", "B"]),
+              patch.object(ios, "run", side_effect=command),
+              patch.object(ios.subprocess, "run", side_effect=lambda args, **kw: command(*args)),
+              patch.object(ios, "run_suites", side_effect=tests),
+              patch("builtins.print")):
+            ios.test(Path(root), ["xcodebuild"], None)
+
+    def test_boot_timeout_replaces_only_the_disposable_device(self):
+        self.simulate([subprocess.TimeoutExpired("bootstatus", 480)])
+        self.assertEqual(self.events, [
+            ("bootstatus", "A"), ("shutdown", "A"), ("delete", "A"),
+            ("bootstatus", "B"), ("tests", "B"), ("shutdown", "B"), ("delete", "B"),
+        ])
+
+    def test_two_failed_boots_are_fatal(self):
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.simulate([subprocess.CalledProcessError(1, "bootstatus") for _ in range(2)])
+        self.assertEqual(self.events, [(step, uid) for uid in ("A", "B")
+                                       for step in ("bootstatus", "shutdown", "delete")])
+
+    def test_xctest_failure_cannot_trigger_boot_retry(self):
+        with self.assertRaises(subprocess.TimeoutExpired):
+            self.simulate([], test_error=subprocess.TimeoutExpired("xcodebuild", 650))
+        self.assertEqual(self.events, [("bootstatus", "A"), ("tests", "A"),
+                                       ("shutdown", "A"), ("delete", "A")])
 
 
 class ValidationTests(unittest.TestCase):

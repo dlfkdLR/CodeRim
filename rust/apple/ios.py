@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build the preview iPhone app and extension, using only a private simulator."""
 import argparse
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
@@ -144,17 +145,48 @@ def build(root, simulator, signing=None):
     return xcode
 
 
-def test(root, xcode, only):
+@contextmanager
+def booted_simulator(root):
     runtimes = json.loads(read("xcrun", "simctl", "list", "runtimes", "--json"))["runtimes"]
     available = [r for r in runtimes if r["name"].startswith("iOS") and r["isAvailable"]]
     validate(available, "Install an iOS Simulator runtime to execute iOS tests")
     runtime = max(available, key=lambda r: tuple(map(int, r["version"].split("."))))
     hardware = "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro"
-    uid = read("xcrun", "simctl", "create", "CodeRim-Preview-" + root.name, hardware, runtime["identifier"])
-    print(f"Testing on a fresh iPhone 17 Pro simulator with {runtime['name']}", flush=True)
+    # A cold hosted runner can spend several minutes migrating simulator data.
+    # Retry only setup. Once XCTest starts, its result is final.
+    for attempt in (1, 2):
+        name = f"CodeRim-Preview-{root.name}-{attempt}"
+        uid = read("xcrun", "simctl", "create", name, hardware, runtime["identifier"])
+        print(f"Booting a fresh iPhone 17 Pro on {runtime['name']} (attempt {attempt}/2)", flush=True)
+        try:
+            log = root / f"boot-{attempt}.log"
+            try:
+                with log.open("w") as output:
+                    run("xcrun", "simctl", "bootstatus", uid, "-b", stdout=output,
+                        stderr=subprocess.STDOUT, timeout=480)
+            except (subprocess.TimeoutExpired, subprocess.CalledProcessError) as error:
+                print(f"Simulator boot failed: {error}\n{log.read_text(errors='replace')[-1200:]}",
+                      file=sys.stderr, flush=True)
+                if attempt == 2:
+                    raise
+                continue
+            yield uid
+            return
+        finally:
+            try:
+                subprocess.run(["xcrun", "simctl", "shutdown", uid], check=False, timeout=60)
+            except subprocess.TimeoutExpired:
+                print("Simulator shutdown timed out, requesting deletion", file=sys.stderr)
+            run("xcrun", "simctl", "delete", uid, timeout=60)
+
+
+def test(root, xcode, only):
+    with booted_simulator(root) as uid:
+        run_suites(root, xcode, only, uid)
+
+
+def run_suites(root, xcode, only, uid):
     try:
-        run("xcrun", "simctl", "boot", uid)
-        run("xcrun", "simctl", "bootstatus", uid, "-b", stdout=subprocess.DEVNULL, timeout=240)
         for group in only or ["PhoneTests", "PhoneUITests"]:
             result = root / (group.replace("/", "-") + ".xcresult")
             run(*xcode, "-destination", "id=" + uid, "-parallel-testing-enabled", "NO",
@@ -180,9 +212,6 @@ def test(root, xcode, only):
                             "--style", "compact", "--predicate", predicate], check=False, stdout=log,
                            timeout=60)
         raise
-    finally:
-        subprocess.run(["xcrun", "simctl", "shutdown", uid], check=False)
-        run("xcrun", "simctl", "delete", uid)
 
 
 def main():

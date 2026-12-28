@@ -118,10 +118,20 @@ final class PhoneUITests: XCTestCase {
 
     func testLargeProviderDirectoryAndSearch() {
         let app = launch(connected: true, options: ["--ui-many-providers"])
+        func searchDirectory() {
+            // A sheet can expose its search field to accessibility before the
+            // navigation transition finishes accepting keyboard focus.
+            let field = app.searchFields["Search providers"].firstMatch
+            XCTAssertTrue(field.wait(for: \.isHittable, toEqual: true, timeout: 10))
+            field.tap()
+            if !app.keyboards.firstMatch.waitForExistence(timeout: 3) && !field.hasFocus {
+                field.tap()
+            }
+            field.typeText("80")
+            XCTAssertEqual(field.value as? String, "80")
+        }
         tap(app.buttons["displayDirectory"])
-        let search = app.searchFields.firstMatch
-        tap(search)
-        search.typeText("80")
+        searchDirectory()
         let service = app.buttons["provider-service-80"]
         XCTAssertTrue(service.waitForExistence(timeout: 10))
         capture("Search", app)
@@ -134,8 +144,7 @@ final class PhoneUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["currentProvider"].label, "Service 80")
         tap(app.buttons["settings"])
         tap(app.buttons["filterDirectory"])
-        tap(search)
-        search.typeText("80")
+        searchDirectory()
         let filter = app.buttons["filter-service-80"]
         XCTAssertTrue(filter.wait(for: \.isSelected, toEqual: true, timeout: 10))
         tap(filter)

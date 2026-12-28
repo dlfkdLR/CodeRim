@@ -47,7 +47,7 @@ python3 -B rust/apple/ios.py
 
 기본 빌드에서 `ios-preview-*/device`의 arm64 Release 앱과 확장은 서명하지 않는다. `simulator`의 Debug 앱은 로컬 시뮬레이터용이다. `--simulator-only`는 기기용 Xcode 빌드를 건너뛴다. `--build-only`는 테스트 기기를 만들지 않는다. `--only-testing PhoneUITests` 또는 `--only-testing PhoneTests`로 시험 범위를 좁힐 수 있다.
 
-테스트에는 Xcode에 설치된 iPhone 17 Pro 시뮬레이터 런타임이 필요하다. 스크립트는 전용 기기를 생성하고 테스트 후 해당 기기만 정리한다. `.xcresult`에 테스트 결과와 합성 화면 캡처를 남긴다. 실패 시 `live.log`에 이 기기의 확장 실행 로그를 남긴다.
+테스트에는 Xcode에 설치된 iPhone 17 Pro 시뮬레이터 런타임이 필요하다. 스크립트가 전용 기기를 만들어 부팅을 최대 8분 기다린다. 부팅이 실패하거나 시간 제한을 넘기면 이 기기를 삭제하고 새 기기로 한 번 더 시도한다. 각 부팅 기록은 `boot-1.log`, `boot-2.log`에 남긴다. XCTest가 시작된 뒤에는 실패한 검사를 자동으로 재시도하지 않는다. 테스트 후 전용 기기만 정리하며 `.xcresult`에 결과와 합성 화면 캡처를 남긴다. 테스트 실패 시 `live.log`에 이 기기의 확장 실행 로그를 남긴다.
 
 시뮬레이터 UI 테스트는 [합성 응답](Tests/Fixture.swift)과 메모리 저장소를 사용한다. 기기용 앱에는 테스트 응답과 `phone.json`을 넣지 않는다. 별도 푸시 권한을 포함한 서명 빌드에서만 `CODERIM_HAS_PUSH`를 사용한다. 기본 빌드는 APNs 토큰을 요청하지 않는다. 실물 QR 촬영, 기기 잠금 화면, 원격 푸시와 백그라운드 동작은 실기기 확인 항목이다.
 
