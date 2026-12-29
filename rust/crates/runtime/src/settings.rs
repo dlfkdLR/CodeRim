@@ -85,10 +85,14 @@ pub struct Settings {
     pub mobile_name: String,
     pub mobile_relay: String,
     pub ordered: Vec<String>,
-    /// Both opt-outs survive temporary disconnect and reattachment.
     pub usage_provider: Option<String>,
+    /// Both opt-outs survive temporary disconnect and reattachment.
     pub limits_disabled: Vec<String>,
     pub collection_disabled: Vec<String>,
+    /// Skip local discovery of tools that have never been connected. This
+    /// is independent of collection and quota choices on a manual connection.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub detection_disabled: Vec<String>,
     pub monitors: BTreeMap<String, Monitor>,
     pub visible: bool,
     pub thresholds: bool,
@@ -150,6 +154,7 @@ impl Default for Settings {
             usage_provider: None,
             limits_disabled: Vec::new(),
             collection_disabled: Vec::new(),
+            detection_disabled: Vec::new(),
             monitors: BTreeMap::new(),
             visible: true,
             thresholds: false,
@@ -254,13 +259,17 @@ impl Settings {
             || self.mobile_relay.chars().any(char::is_control)
             || self.mobile_name.chars().count() > 24
             || self.mobile_name.chars().any(char::is_control)
-            || [&self.limits_disabled, &self.collection_disabled]
-                .into_iter()
-                .any(|ids| {
-                    ids.iter()
-                        .any(|id| !matches!(id.as_str(), "codex" | "claude"))
-                        || ids.iter().collect::<BTreeSet<_>>().len() != ids.len()
-                })
+            || [
+                &self.limits_disabled,
+                &self.collection_disabled,
+                &self.detection_disabled,
+            ]
+            .into_iter()
+            .any(|ids| {
+                ids.iter()
+                    .any(|id| !matches!(id.as_str(), "codex" | "claude"))
+                    || ids.iter().collect::<BTreeSet<_>>().len() != ids.len()
+            })
             || self
                 .usage_provider
                 .as_deref()
@@ -326,6 +335,17 @@ impl Settings {
                     copy.mobile_titles = false;
                 }
             }
+            // A first-use opt-out has no monitor revision. A connection
+            // made since the review must keep its own settings.
+            for id in &self.detection_disabled {
+                if !before.detection_disabled.contains(id)
+                    && !before.monitors.contains_key(id)
+                    && !current.monitors.contains_key(id)
+                    && !copy.detection_disabled.contains(id)
+                {
+                    copy.detection_disabled.push(id.clone());
+                }
+            }
             for id in &before.ordered {
                 let (Some(prior), Some(next), Some(saved)) = (
                     before.monitors.get(id),
@@ -349,10 +369,10 @@ impl Settings {
                 }
                 if !self.ordered.contains(id) {
                     // Preserve unrelated per-service display preferences.
-                    copy.ordered.retain(|other| other != id);
                     m.revision.clone_from(&next.revision);
                     m.account_history = false;
                     m.paused = false;
+                    copy.remove_from_order(id);
                 }
             }
         }
@@ -380,6 +400,7 @@ impl Settings {
             // Older preferences can retain a disconnected profile. Connecting
             // it again never restores consent for an additional API request.
             self.monitor(id)?.account_history = false;
+            self.detection_disabled.retain(|item| item != id);
             self.ordered.push(id.to_owned());
         }
         Ok(())
@@ -389,8 +410,14 @@ impl Settings {
         m.revision = opaque_id()?;
         m.paused = false;
         m.account_history = false;
-        self.ordered.retain(|k| k != id);
+        self.remove_from_order(id);
         Ok(())
+    }
+    fn remove_from_order(&mut self, id: &str) {
+        self.ordered.retain(|k| k != id);
+        if self.usage_provider.as_deref() == Some(id) {
+            self.usage_provider = None;
+        }
     }
     pub fn reorder(&mut self, id: &str, offset: isize) {
         let Some(i) = self.ordered.iter().position(|k| k == id) else {
@@ -455,6 +482,33 @@ mod tests {
         changed.monitor("codex").unwrap().account_history = false;
         assert_eq!(Settings::existing(dir).unwrap(), changed);
         assert!(original.save_user_change(dir, &revoke).is_err());
+        assert_eq!(Settings::existing(dir).unwrap(), changed);
+    }
+
+    #[test]
+    fn first_use_opt_out_merges_only_while_the_service_is_unregistered() {
+        let root = tempfile::tempdir().unwrap();
+        let dir = root.path();
+        let original = Settings::load(dir).unwrap().0;
+        let mut opt_out = original.clone();
+        opt_out.detection_disabled.push("codex".into());
+
+        let mut changed = original.clone();
+        changed.pace = !changed.pace;
+        changed.detection_disabled.push("claude".into());
+        changed.save(dir).unwrap();
+        opt_out.save_user_change(dir, &original).unwrap();
+        changed.detection_disabled.push("codex".into());
+        assert_eq!(Settings::existing(dir).unwrap(), changed);
+        assert!(original.save_user_change(dir, &opt_out).is_err());
+
+        changed.connect("codex").unwrap();
+        changed.save(dir).unwrap();
+        assert!(opt_out.save_user_change(dir, &original).is_err());
+        assert_eq!(Settings::existing(dir).unwrap(), changed);
+        changed.disconnect("codex").unwrap();
+        changed.save(dir).unwrap();
+        assert!(opt_out.save_user_change(dir, &original).is_err());
         assert_eq!(Settings::existing(dir).unwrap(), changed);
     }
 

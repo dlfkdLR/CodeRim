@@ -136,23 +136,64 @@ pub fn discover_while(
     strict: bool,
     keep_running: impl Fn() -> bool,
 ) -> Result<(Vec<PathBuf>, u64)> {
+    let mut files = Vec::new();
+    let (_, unavailable) = walk_logs(root, platform, strict, keep_running, Some(&mut files))?;
+    files.sort();
+    Ok((files, unavailable))
+}
+
+/// Look for the first nonempty session log using the collector's path policy.
+/// This is a metadata-only hint. It neither reads logs nor verifies token use.
+/// Inaccessible children are skipped, as in an incremental refresh. Returning
+/// false from `keep_running` interrupts the search with [`Error::Cancelled`].
+pub fn has_session_log(
+    root: &Path,
+    platform: Platform,
+    keep_running: impl Fn() -> bool,
+) -> Result<bool> {
+    if !keep_running() {
+        return Err(Error::Cancelled);
+    }
+    let (found, _) = walk_logs(root, platform, false, keep_running, None)?;
+    Ok(found)
+}
+
+// With an output list, enumerate every log (including empty files) for
+// collection. A probe instead stops as soon as it finds a nonempty log.
+fn walk_logs(
+    root: &Path,
+    platform: Platform,
+    strict: bool,
+    keep_running: impl Fn() -> bool,
+    mut files: Option<&mut Vec<PathBuf>>,
+) -> Result<(bool, u64)> {
+    const MAX_PENDING_READERS: usize = 8;
+    enum Work {
+        Open(PathBuf),
+        Resume(fs::ReadDir),
+    }
+
     let meta = fs::symlink_metadata(root)?;
     if linked(&meta) || !meta.is_dir() {
         return Err(Error::UnsafePath);
     }
-    let mut folders = vec![root.canonicalize()?];
-    let mut files = Vec::new();
+    let mut folders = vec![Work::Open(root.canonicalize()?)];
     let mut unavailable = 0;
-    while let Some(dir) = folders.pop() {
-        let entries = match fs::read_dir(dir) {
-            Ok(items) => items,
-            Err(e) if strict => return Err(e.into()),
-            Err(_) => {
-                unavailable += 1;
-                continue;
-            }
+    while let Some(work) = folders.pop() {
+        let mut entries = match work {
+            Work::Resume(iter) => iter,
+            // A run of empty directories needs checks between directory opens.
+            Work::Open(_) if files.is_none() && !keep_running() => return Err(Error::Cancelled),
+            Work::Open(dir) => match fs::read_dir(dir) {
+                Ok(items) => items,
+                Err(e) if strict => return Err(e.into()),
+                Err(_) => {
+                    unavailable += 1;
+                    continue;
+                }
+            },
         };
-        for item in entries {
+        for item in entries.by_ref() {
             if !keep_running() {
                 return Err(Error::Cancelled);
             }
@@ -182,14 +223,24 @@ pub fn discover_while(
                 }
             }
             if meta.is_dir() {
-                folders.push(path)
+                // Check a project's contents before listing all its siblings.
+                // Bound open handles, falling back to queued paths at depth.
+                if files.is_none() && folders.len() < MAX_PENDING_READERS {
+                    folders.push(Work::Resume(entries));
+                    folders.push(Work::Open(path));
+                    break;
+                }
+                folders.push(Work::Open(path));
             } else if meta.is_file() && path.extension().is_some_and(|ext| ext == "jsonl") {
-                files.push(path)
+                if let Some(out) = &mut files {
+                    out.push(path);
+                } else if meta.len() > 0 {
+                    return Ok((true, unavailable));
+                }
             }
         }
     }
-    files.sort();
-    Ok((files, unavailable))
+    Ok((false, unavailable))
 }
 
 pub(super) fn stamp(meta: &Metadata) -> Result<String> {

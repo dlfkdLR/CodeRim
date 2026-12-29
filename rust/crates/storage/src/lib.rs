@@ -13,7 +13,8 @@ mod search;
 mod source_checks;
 mod write;
 pub use collect::{
-    Collector, Progress, Scan, discover, discover_available, discover_while, open as open_input,
+    Collector, Progress, Scan, discover, discover_available, discover_while, has_session_log,
+    open as open_input,
 };
 pub use query::{Analysis, Dimension, Group, Query, SessionLabels, SessionTotal, Statistics};
 pub use search::DisplaySearch;
