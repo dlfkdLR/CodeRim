@@ -89,6 +89,12 @@ private struct HostPolicyTests {
             print("FAIL synthetic bundle")
             exit(1)
         }
+        check(monitor.supportsGentleScheduledUpdateReminders, "scheduled reminders enabled")
+        for selector in ["standardUserDriverWillHandleShowingUpdate:forUpdate:state:",
+                         "standardUserDriverDidReceiveUserAttentionForUpdate:",
+                         "standardUserDriverWillFinishUpdateSession"] {
+            check(monitor.responds(to: NSSelectorFromString(selector)), "registered \(selector)")
+        }
         let failure = NSError(domain: SUSparkleErrorDomain, code: Int(SUError.installationError.rawValue))
         check(!monitor.pendingRestart, "unmodified bundle")
         check(!monitor.requiresRestart(after: .updates, error: failure), "unchanged build after install failure")

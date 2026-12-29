@@ -155,6 +155,7 @@ fn build(
     visible: bool,
     ko: bool,
     automatic: Option<UpdateMode>,
+    reminder: bool,
 ) -> Retained<NSMenu> {
     let mtm = delegate.mtm();
     let menu = NSMenu::new(mtm);
@@ -171,7 +172,11 @@ fn build(
         (SETTINGS, localized(ko, "설정…", "Settings…"), ","),
         (
             UPDATES,
-            localized(ko, "업데이트 확인…", "Check for Updates…"),
+            if reminder {
+                localized(ko, "새 업데이트 보기…", "View Available Update…")
+            } else {
+                localized(ko, "업데이트 확인…", "Check for Updates…")
+            },
             "",
         ),
         (
@@ -248,6 +253,7 @@ fn editing_menu(delegate: &Delegate, ko: bool, searchable: bool) -> Retained<NSM
 pub(super) struct StatusMenu {
     pub(super) item: Retained<NSStatusItem>,
     last: std::cell::Cell<Option<Key>>,
+    reminder: std::cell::Cell<bool>,
     pub(super) automatic: std::cell::Cell<Option<UpdateMode>>,
 }
 
@@ -268,10 +274,31 @@ impl StatusMenu {
         let result = Self {
             item,
             last: std::cell::Cell::new(None),
+            reminder: std::cell::Cell::new(false),
             automatic: std::cell::Cell::new(None),
         };
         result.update(delegate, model);
         Ok(result)
+    }
+
+    pub(super) fn set_reminder(&self, show: bool, delegate: &Delegate, model: &DesktopState) {
+        if self.reminder.replace(show) == show {
+            return;
+        }
+        if let Some(button) = self.item.button(delegate.mtm()) {
+            let image = if show {
+                NSImage::imageWithSystemSymbolName_accessibilityDescription(
+                    ns_string!("arrow.down.circle.fill"),
+                    None,
+                )
+                .unwrap_or_else(mark)
+            } else {
+                mark()
+            };
+            button.setImage(Some(&image));
+        }
+        self.last.set(None);
+        self.update(delegate, model);
     }
 
     pub fn set_automatic(
@@ -289,12 +316,24 @@ impl StatusMenu {
     pub fn update(&self, delegate: &Delegate, model: &DesktopState) {
         let mtm = delegate.mtm();
         if let Some(button) = self.item.button(mtm) {
-            let title = if model.status.is_empty() {
+            let title = if self.reminder.get() {
+                localized(
+                    model.ko,
+                    "CodeRim 업데이트가 있습니다",
+                    "CodeRim update available",
+                )
+            } else if model.status.is_empty() {
                 "CodeRim"
             } else {
                 &model.status
             };
-            button.setToolTip(Some(&NSString::from_str(title)));
+            let title = NSString::from_str(title);
+            button.setToolTip(Some(&title));
+            button.setAccessibilityLabel(Some(if self.reminder.get() {
+                &title
+            } else {
+                ns_string!("CodeRim")
+            }));
         }
         let searchable = super::settings::searchable(model);
         let key = Key {
@@ -306,7 +345,15 @@ impl StatusMenu {
         if self.last.replace(Some(key)) == Some(key) {
             return;
         }
-        let create_menu = || build(delegate, model.visible, model.ko, self.automatic.get());
+        let create_menu = || {
+            build(
+                delegate,
+                model.visible,
+                model.ko,
+                self.automatic.get(),
+                self.reminder.get(),
+            )
+        };
         self.item.setMenu(Some(&create_menu()));
         let menu = NSMenu::new(mtm);
         let application = NSMenuItem::new(mtm);

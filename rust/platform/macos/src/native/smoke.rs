@@ -275,6 +275,36 @@ fn exercise(shell: &Shell, actions: &mpsc::Receiver<DesktopAction>) -> Result<()
     )?;
     use coderim_presentation::focus::UpdateMode::{Install, Manual, Notify};
     shell.update_checks(Some(Manual));
+    let update_title = || {
+        shell
+            .menu
+            .item
+            .menu(mtm)
+            .and_then(|m| m.itemWithTag(5))
+            .map(|i| i.title().to_string())
+    };
+    let initial = update_title().ok_or("Missing update menu item")?;
+    // SAFETY: Exercise the same registered void selector and NSObject sender
+    // as the Sparkle main-thread callback, with a live application delegate.
+    let _: () =
+        unsafe { objc2::msg_send![&*shell.delegate, codeRimUpdateAvailable: &*shell.delegate] };
+    let available = update_title().ok_or("Missing update reminder")?;
+    require(available != initial, "Update reminder not shown")?;
+    // SAFETY: Exercise the same registered void selector and NSObject sender
+    // as the Sparkle main-thread callback, with a live application delegate.
+    let _: () =
+        unsafe { objc2::msg_send![&*shell.delegate, codeRimUpdateAvailable: &*shell.delegate] };
+    require(
+        update_title().as_ref() == Some(&available),
+        "Repeated reminder",
+    )?;
+    // SAFETY: Matching void selector, same live sender as above.
+    let _: () =
+        unsafe { objc2::msg_send![&*shell.delegate, codeRimUpdateDismissed: &*shell.delegate] };
+    require(
+        update_title().as_ref() == Some(&initial),
+        "Update reminder not dismissed",
+    )?;
     for (current, button, next) in [
         (Manual, checks, Notify),
         (Notify, install, Install),

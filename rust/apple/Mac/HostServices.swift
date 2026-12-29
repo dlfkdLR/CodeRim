@@ -72,12 +72,41 @@ func setLoginItem(_ enable: Bool, status: () -> SMAppService.Status,
 }
 
 @MainActor
-final class PreviewUpdates: NSObject, SPUUpdaterDelegate {
+final class PreviewUpdates: NSObject, SPUUpdaterDelegate, @MainActor SPUStandardUserDriverDelegate {
     private let address: String
     private let executable: URL
     private let identity: Executable
     private var updater: SPUUpdater?
     private var showingRestart = false
+
+    // An LSUIElement has no Dock icon. Signal the existing Rust status item
+    // while a scheduled update awaits attention. This needs no notification
+    // permission and never requests application activation.
+    var supportsGentleScheduledUpdateReminders: Bool { true }
+    private var reminder = false
+
+    private func setReminder(_ show: Bool) {
+        guard show != reminder else { return }
+        reminder = show
+        let action = show ? "codeRimUpdateAvailable:" : "codeRimUpdateDismissed:"
+        if let delegate = NSApp.delegate {
+            _ = NSApp.sendAction(NSSelectorFromString(action), to: delegate, from: self)
+        }
+    }
+
+    func standardUserDriverWillHandleShowingUpdate(_ handleShowingUpdate: Bool,
+                                                    forUpdate update: SUAppcastItem,
+                                                    state: SPUUserUpdateState) {
+        setReminder(!state.userInitiated)
+    }
+
+    func standardUserDriverDidReceiveUserAttention(forUpdate update: SUAppcastItem) {
+        setReminder(false)
+    }
+
+    func standardUserDriverWillFinishUpdateSession() {
+        setReminder(false)
+    }
 
     static func feed(_ info: [String: Any]) -> String? {
         func flag(_ key: String) -> Bool? {
@@ -276,7 +305,7 @@ final class PreviewUpdates: NSObject, SPUUpdaterDelegate {
         if updates == nil {
             guard let candidate = PreviewUpdates(bundle: .main) else { return -1 }
             do {
-                try candidate.start(driver: SPUStandardUserDriver(hostBundle: .main, delegate: nil))
+                try candidate.start(driver: SPUStandardUserDriver(hostBundle: .main, delegate: candidate))
             } catch { return -1 }
             updates = candidate
         }

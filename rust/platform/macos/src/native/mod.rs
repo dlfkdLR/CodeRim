@@ -251,6 +251,16 @@ define_class!(
                 active(|shell| shell.open(*section));
             }
         }
+        #[unsafe(method(codeRimUpdateAvailable:))]
+        fn update_available(&self, _: &NSObject) {
+            active(|shell| shell.menu.set_reminder(true, self, &shell.model.borrow()));
+        }
+
+        #[unsafe(method(codeRimUpdateDismissed:))]
+        fn update_dismissed(&self, _: &NSObject) {
+            active(|shell| shell.menu.set_reminder(false, self, &shell.model.borrow()));
+        }
+
         #[unsafe(method(codeRimMenu:))]
         fn menu(&self, sender: &NSMenuItem) {
             if let Some(action) = menu::action(sender.tag()) {
