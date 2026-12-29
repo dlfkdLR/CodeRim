@@ -138,8 +138,10 @@ jobs:
           bash Scripts/ci_required_result.sh "$CHECKS_RESULT" "$RELEASE_REQUIRED" "$RELEASE_RESULT"
 
   ios-tests:
-    needs: checks
-    if: needs.checks.outputs.ios == 'true'
+    # Queue one Apple Silicon runner at a time. An iOS-only change or a
+    # failing desktop test must still run the requested simulator suite.
+    needs: [checks, apple-tests]
+    if: ${{ !cancelled() && needs.checks.result == 'success' && needs.checks.outputs.ios == 'true' }}
     runs-on: macos-26
     timeout-minutes: 55
     steps:
@@ -160,11 +162,11 @@ jobs:
         shell: bash
 
   release-build:
-    # Keep at most two hosted macOS runners busy per PR. The release build
-    # still runs if the Mac tests fail or only release inputs changed.
-    needs: [checks, apple-tests]
-    if: ${{ !cancelled() && needs.checks.result == 'success' && needs.checks.outputs.release == 'true' }}
-    runs-on: macos-26
+    # Exercise the Intel slice while apple-tests runs on Apple Silicon.
+    # Both Universal builds still compile and validate both architectures.
+    needs: checks
+    if: needs.checks.outputs.release == 'true'
+    runs-on: macos-26-intel
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
