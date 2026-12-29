@@ -705,7 +705,13 @@ impl Shell {
             }
             self.privacy_pending.set(false);
         }
-        self.update(next);
+        // The smoke driver sends hundreds of frames synchronously, without
+        // the event loop that normally drains AppKit's temporary objects.
+        if self.smoke {
+            autoreleasepool(|_| self.update(next));
+        } else {
+            self.update(next);
+        }
     }
 
     fn update(&self, next: DesktopState) {

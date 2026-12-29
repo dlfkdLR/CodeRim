@@ -2,6 +2,7 @@
 //! descriptions, including transitions while the old clip view is scrolled.
 use super::{Shell, capture, require, settings::button};
 use coderim_presentation::{DesktopAction as Action, DesktopState, Options, Row, Section};
+use objc2::rc::autoreleasepool;
 use objc2_app_kit::{NSAccessibility, NSControl, NSPopUpButton, NSSegmentedControl, NSSwitch};
 use objc2_foundation::{NSPoint, NSSize};
 use std::sync::mpsc::Receiver;
@@ -34,7 +35,7 @@ pub(super) fn exercise(shell: &Shell, actions: &Receiver<Action>) -> Result<(), 
         "groq",
         "gemini",
     ];
-    picker::exercise(shell, actions, &model, ids)?;
+    autoreleasepool(|_| picker::exercise(shell, actions, &model, ids))?;
     let mut passed = 0;
     for (width, height) in [(464., 380.), (872., 604.), (980., 680.)] {
         w.window.setContentSize(NSSize::new(width, height));
@@ -196,7 +197,7 @@ pub(super) fn exercise(shell: &Shell, actions: &Receiver<Action>) -> Result<(), 
     )?;
     println!("PASS setting hover enter and exit without layout or activation");
     reorder::exercise(shell, actions)?;
-    navigation::exercise(shell)?;
+    autoreleasepool(|_| navigation::exercise(shell))?;
     session_copy_targets(shell)?;
     account_window(shell, actions)?;
     Ok(())

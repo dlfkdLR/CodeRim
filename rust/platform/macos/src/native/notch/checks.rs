@@ -13,12 +13,21 @@ pub(in crate::native) fn on_viewport(
     check: impl FnOnce() -> Result<(), String>,
 ) -> Result<(), String> {
     let screen = Bounds::new(0., 0., width, height);
-    let previous = notch.replay_display.replace(Some(Display {
+    let display = Display {
         screen,
         area: screen,
         scale: notch.panel.backingScaleFactor(),
         camera: None,
-    }));
+    };
+    on_display(notch, display, check)
+}
+
+pub(in crate::native) fn on_display(
+    notch: &Notch,
+    display: Display,
+    check: impl FnOnce() -> Result<(), String>,
+) -> Result<(), String> {
+    let previous = notch.replay_display.replace(Some(display));
     let result = check();
     notch.hide();
     notch.replay_display.set(previous);

@@ -265,7 +265,12 @@ fn scenario(
     settle(shell)?;
     require(
         notch.layout().is_some_and(|v| v.open) && !panel.isKeyWindow() && panel.frame() == frame,
-        "Always-visible state moved or activated panel",
+        &format!(
+            "Always-visible panel: open={:?}, key={}, frame {frame:?} -> {:?}",
+            notch.layout().map(|v| v.open),
+            panel.isKeyWindow(),
+            panel.frame(),
+        ),
     )?;
     verify_targets(shell, p)?;
     Ok(())
@@ -276,6 +281,15 @@ pub(super) fn check(shell: &Shell, sample: &DesktopState) -> Result<(), String> 
     crate::native::notch::checks::cursors(shell.notch.panel.mtm())?;
     let main = NSScreen::mainScreen(shell.notch.panel.mtm()).ok_or("Main screen missing")?;
     let display = Display::from(&*main);
+    // Use one real screen snapshot for both the expected capacity and all
+    // render passes. A Dock or active-display change can otherwise move the
+    // panel between the hover and always-visible frames of the same case.
+    crate::native::notch::checks::on_display(&shell.notch, display, || {
+        scenarios(shell, sample, display)
+    })
+}
+
+fn scenarios(shell: &Shell, sample: &DesktopState, display: Display) -> Result<(), String> {
     let system_reduce = NSWorkspace::sharedWorkspace().accessibilityDisplayShouldReduceMotion();
     let mut many = sample.clone();
     for i in 1..70 {

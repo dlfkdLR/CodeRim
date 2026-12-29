@@ -435,8 +435,8 @@ fn exercise(shell: &Shell, actions: &mpsc::Receiver<DesktopAction>) -> Result<()
             }
         }
     }
-    settings::exercise(shell, &state, actions)?;
-    restoration::exercise(shell, actions)?;
+    autoreleasepool(|_| settings::exercise(shell, &state, actions))?;
+    autoreleasepool(|_| restoration::exercise(shell, actions))?;
     // Inspect the native palette view before connecting any real provider.
     // The static samples must be labelled and show all three usage bands.
     let mut preview = DesktopState {
@@ -487,6 +487,7 @@ fn exercise(shell: &Shell, actions: &mpsc::Receiver<DesktopAction>) -> Result<()
             preview.gradient = preview.gradient.next();
         }
     }
+    println!("PASS six ring previews with accessible usage bands");
     state.request = Some(Request {
         serial: 1,
         effect: Effect::Input {
