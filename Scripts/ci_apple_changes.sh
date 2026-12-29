@@ -33,4 +33,22 @@ if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
     esac
   done <<< "$changes"
 fi
+if [[ $# -gt 1 ]]; then
+  swift=$macos
+  swift_ios=$ios
+  if [[ "$2" == pull_request ]]; then
+    release=false
+    if [[ -n "$base" && ! "$base" =~ ^0+$ ]]; then
+      if git diff --quiet --no-renames "$base" HEAD -- Sources Package.swift Package.resolved \
+        Config Assets WidgetExtension 'Tests/CodeRim*' Tests/Fixtures Scripts/prepare_swift_dependencies.py \
+        Tests/Scripts/swift_dependency_patch_tests.py .github/actions/swift-cache 2>/dev/null; then
+        swift=false
+      fi
+      if git diff --quiet --no-renames "$base" HEAD -- iOS Sources/CodeRimShared Config Tests/Fixtures 2>/dev/null; then
+        swift_ios=false
+      fi
+    fi
+  fi
+  printf 'swift=%s\nswift_ios=%s\n' "$swift" "$swift_ios"
+fi
 printf 'macos=%s\nios=%s\nrelease=%s\n' "$macos" "$ios" "$release"

@@ -29,11 +29,11 @@ class RequiredResultTests(unittest.TestCase):
     def test_workflow_gates_reject_each_failed_or_missing_required_job(self):
         gates = [
             ('ci.yml', 'build-and-test', 'checks',
-             {'apple-tests': 'macos', 'ios-tests': 'ios', 'release-build': 'release'}),
+             {'apple-tests': 'macos', 'swift-tests': 'swift', 'ios-tests': 'ios', 'release-build': 'release'}),
             ('windows.yml', 'test-and-package', 'windows-changes',
-             {'windows-build': 'windows', 'native-x64': 'windows', 'rust-x64': 'windows'}),
+             {'windows-build': 'dotnet', 'native-x64': 'packages', 'rust-x64': 'windows'}),
             ('windows.yml', 'native-arm64', 'windows-changes',
-             {'windows-arm64-core': 'windows', 'windows-arm64-tests': 'windows', 'rust-arm64': 'windows'}),
+             {'windows-arm64-core': 'dotnet', 'windows-arm64-tests': 'packages', 'rust-arm64': 'windows'}),
         ]
         for workflow, job, selector, required in gates:
             source = (ROOT / '.github/workflows' / workflow).read_text()

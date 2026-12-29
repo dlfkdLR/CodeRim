@@ -5,6 +5,7 @@ from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
+import platform
 import plistlib
 import re
 import subprocess
@@ -20,12 +21,15 @@ from phone_signing import IDENTITY as ID, DevelopmentPush, validate_relay
 APP = "CodeRimPhone"
 EXT = "CodeRimLive"
 MINIMUM = "17.2"
-TARGETS = {"iphoneos": "aarch64-apple-ios", "iphonesimulator": "aarch64-apple-ios-sim"}
+SIM_ARCH = "x86_64" if platform.machine() == "x86_64" else "arm64"
+TARGETS = {"iphoneos": "aarch64-apple-ios",
+           "iphonesimulator": "x86_64-apple-ios" if SIM_ARCH == "x86_64" else "aarch64-apple-ios-sim"}
 
 
-def compile_rust():
+def compile_rust(simulator_only=False):
     args = ["cargo", "build", "-p", "coderim-apple-bridge", "--release", "--locked"]
-    for target in TARGETS.values():
+    targets = [TARGETS["iphonesimulator"]] if simulator_only else TARGETS.values()
+    for target in targets:
         args += ["--target", target]
     run(*args, cwd=RUST, env={**os.environ, "IPHONEOS_DEPLOYMENT_TARGET": MINIMUM})
 
@@ -78,10 +82,11 @@ def generate(work, simulator, signing=None):
         "ENABLE_USER_SCRIPT_SANDBOXING": "YES", "CLANG_ENABLE_MODULES": "YES",
     })
     libraries = {}
-    for sdk, target in TARGETS.items():
-        lib = Path(data["target_directory"]) / target / "release/libcoderim_apple_bridge.a"
-        validate(lib.is_file(), f"Missing Rust library for {target}")
-        libraries[f"OTHER_LDFLAGS[sdk={sdk}*]"] = [f'"{lib}"']
+    sdk = "iphonesimulator" if simulator else "iphoneos"
+    target = TARGETS[sdk]
+    lib = Path(data["target_directory"]) / target / "release/libcoderim_apple_bridge.a"
+    validate(lib.is_file(), f"Missing Rust library for {target}")
+    libraries[f"OTHER_LDFLAGS[sdk={sdk}*]"] = [f'"{lib}"']
     shared = [APPLE / "Shared/Bridge.swift", *sorted((APPLE / "PhoneShared").glob("*.swift"))]
     fixture = [RUST / "crates/mobile/fixtures/phone.json"] if simulator else []
     if simulator:
@@ -128,8 +133,9 @@ def build(root, simulator, signing=None):
     xcode = ["xcodebuild", "-project", project, "-scheme", APP,
              "-configuration", config, "-derivedDataPath", derived]
     action = "build-for-testing" if simulator else "build"
+    arch = SIM_ARCH if simulator else "arm64"
     run(*xcode, "-quiet", "-destination", "generic/platform=" + platform,
-        "ARCHS=arm64", "ONLY_ACTIVE_ARCH=NO", action)
+        "ARCHS=" + arch, "ONLY_ACTIVE_ARCH=NO", action)
     app = derived / f"Build/Products/{config}-{sdk}/{APP}.app"
     live = app / f"PlugIns/{EXT}.appex"
     for bundle, name, identity in ((app, APP, ID), (live, EXT, ID + ".live")):
@@ -138,7 +144,7 @@ def build(root, simulator, signing=None):
         if signing:
             signing.verify(bundle, extension=identity != ID)
         validate((bundle / "ko.lproj/Localizable.strings").is_file(), "Missing Korean resources")
-        validate(read("xcrun", "lipo", "-archs", bundle / name) == "arm64", "Unexpected architecture")
+        validate(read("xcrun", "lipo", "-archs", bundle / name) == arch, "Unexpected architecture")
         validate((bundle / "Metadata.appintents").is_dir(), "Missing LiveActivityIntent metadata")
     validate((app / "phone.json").exists() == simulator, "Simulator fixture leaked into device product")
     validate((app / "PrivacyInfo.xcprivacy").is_file(), "Missing privacy manifest")
@@ -198,7 +204,7 @@ def run_suites(root, xcode, only, uid):
                      and summary["passedTests"] == summary["totalTestCount"] > 0
                      and summary["skippedTests"] == 0 and summary["failedTests"] == 0,
                      f"Incomplete {group}")
-            if not only:
+            if group in ("PhoneTests", "PhoneUITests"):
                 source = "PhoneUnitTests.swift" if group == "PhoneTests" else "PhoneUITests.swift"
                 expected = re.findall(r"^\s*func test\w+\(", (APPLE / "Tests" / source).read_text(), re.M)
                 validate(len(expected) == summary["totalTestCount"], f"Discovery mismatch in {group}")
@@ -231,7 +237,7 @@ def main():
     BUILD.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="ios-preview-", dir=BUILD))
     print(f"iOS build directory {work}", flush=True)
-    compile_rust()
+    compile_rust(args.simulator_only)
     if not args.simulator_only:
         build(work, False, signing)
     xcode = build(work, True)

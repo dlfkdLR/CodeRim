@@ -21,6 +21,8 @@ jobs:
       macos: ${{ steps.changes.outputs.macos }}
       ios: ${{ steps.changes.outputs.ios }}
       release: ${{ steps.changes.outputs.release }}
+      swift: ${{ steps.changes.outputs.swift }}
+      swift_ios: ${{ steps.changes.outputs.swift_ios }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -29,7 +31,7 @@ jobs:
         id: changes
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: bash Scripts/ci_apple_changes.sh "$BASE" >> "$GITHUB_OUTPUT"
+        run: bash Scripts/ci_apple_changes.sh "$BASE" "$GITHUB_EVENT_NAME" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 24
@@ -68,16 +70,25 @@ jobs:
   apple-tests:
     needs: checks
     if: needs.checks.outputs.macos == 'true'
-    runs-on: macos-26
+    # Keep PRs off the congested Apple Silicon pool. Full tests still run on arm64.
+    runs-on: ${{ github.event_name == 'pull_request' && 'macos-26-intel' || 'macos-26' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/cargo-cache
+      - name: Verify Rust workspace and build native binaries
+        run: python3 Scripts/verify_rust.py ${{ github.event_name == 'pull_request' && '--pr' || '' }}
+
+  swift-tests:
+    needs: checks
+    if: needs.checks.outputs.swift == 'true'
+    runs-on: macos-26-intel
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/swift-cache
         with:
           variant: tests
-      - uses: ./.github/actions/cargo-cache
-      - name: Verify Rust workspace and build native binaries
-        run: python3 Scripts/verify_rust.py
       - name: Swift version
         run: swift --version
       - name: Prepare pinned dependency fixes
@@ -119,7 +130,7 @@ jobs:
         run: python3 Scripts/ci_source_mtimes.py save
 
   build-and-test:
-    needs: [checks, apple-tests, ios-tests, release-build]
+    needs: [checks, apple-tests, swift-tests, ios-tests, release-build]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -130,30 +141,40 @@ jobs:
           CHECKS_RESULT: ${{ needs.checks.result }}
           MACOS_REQUIRED: ${{ needs.checks.outputs.macos }}
           APPLE_RESULT: ${{ needs.apple-tests.result }}
+          SWIFT_REQUIRED: ${{ needs.checks.outputs.swift }}
+          SWIFT_RESULT: ${{ needs.swift-tests.result }}
           IOS_REQUIRED: ${{ needs.checks.outputs.ios }}
           IOS_RESULT: ${{ needs.ios-tests.result }}
           RELEASE_REQUIRED: ${{ needs.checks.outputs.release }}
           RELEASE_RESULT: ${{ needs.release-build.result }}
         run: |
           bash Scripts/ci_required_result.sh "$CHECKS_RESULT" "$MACOS_REQUIRED" "$APPLE_RESULT"
+          bash Scripts/ci_required_result.sh "$CHECKS_RESULT" "$SWIFT_REQUIRED" "$SWIFT_RESULT"
           bash Scripts/ci_required_result.sh "$CHECKS_RESULT" "$IOS_REQUIRED" "$IOS_RESULT"
           bash Scripts/ci_required_result.sh "$CHECKS_RESULT" "$RELEASE_REQUIRED" "$RELEASE_RESULT"
 
   ios-tests:
     needs: checks
     if: needs.checks.outputs.ios == 'true'
-    runs-on: macos-26
+    runs-on: ${{ github.event_name == 'pull_request' && 'macos-26-intel' || 'macos-26' }}
     timeout-minutes: 55
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/cargo-cache
-      - name: Verify Rust iPhone app, Live Activity and UI in a fresh simulator
+      - name: Build iPhone app and Live Activity and test on a fresh simulator
         working-directory: rust
         run: |
-          rustup target add aarch64-apple-ios aarch64-apple-ios-sim
           cargo fetch --locked
-          python3 -B apple/ios.py
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            rustup target add x86_64-apple-ios
+            python3 -B apple/ios.py --simulator-only --only-testing PhoneTests \
+              --only-testing PhoneUITests/PhoneUITests/testLargeProviderDirectoryAndSearch
+          else
+            rustup target add aarch64-apple-ios aarch64-apple-ios-sim
+            python3 -B apple/ios.py
+          fi
       - name: iPhone app unit tests (simulator, ad-hoc signed)
+        if: needs.checks.outputs.swift_ios == 'true'
         run: |
           device="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for r,l in d.items() if "iOS" in r for x in l if x["name"].startswith("iPhone")))')"
           xcodebuild test -project iOS/CodeRimMobile.xcodeproj -scheme CodeRimMobileUnitTests \

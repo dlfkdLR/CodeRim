@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build and test the Rust workspace using its repository-pinned toolchain."""
 from pathlib import Path
+import argparse
 import json
 import os
 import re
@@ -42,6 +43,11 @@ def verify_dependencies(packages):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--pr", action="store_true",
+                        help="Run core tests, native builds, CLI contracts and the macOS AppKit smoke")
+    args = parser.parse_args()
+
     def run(*args, **kwargs):
         print("+ cargo", *args, flush=True)
         return subprocess.run(["cargo", *args], cwd=ROOT, check=True, text=True, **kwargs)
@@ -61,18 +67,23 @@ def main():
         if tests.wait() != 0:
             raise SystemExit("Rust tests failed or were interrupted")
     print("Verified Rust tests:", verify_counts("".join(results)))
-    run("build", "--locked", "--workspace", "--release")
+    profile = "debug" if args.pr else "release"
+    run("build", "--locked", "--workspace", *([] if args.pr else ["--release"]))
     # CI sets the native target explicitly to reuse these artifacts when
     # building the collector and packages with --target on Windows.
-    out = Path(data["target_directory"]) / os.environ.get("CARGO_BUILD_TARGET", "") / "release"
+    out = Path(data["target_directory"]) / os.environ.get("CARGO_BUILD_TARGET", "") / profile
     cli = out / ("coderim-preview.exe" if sys.platform == "win32" else "coderim-preview")
-    if sys.platform in ("darwin","win32"):
+    if args.pr:
+        print("PR checks: native workspace tests, debug binaries and CLI contracts", flush=True)
+    if sys.platform == "darwin" or (sys.platform == "win32" and not args.pr):
         app = out / ("coderim-desktop.exe" if sys.platform == "win32" else "coderim-desktop")
-        subprocess.run([app, "--self-test"], check=True, timeout=120)
-        subprocess.run([sys.executable, "-B", ROOT / "compat/catalog.py", app], check=True)
-    if sys.platform == "darwin":
+        subprocess.run([app, "--self-test"], check=True, timeout=240 if args.pr else 120)
+        if not args.pr:
+            subprocess.run([sys.executable, "-B", ROOT / "compat/catalog.py", app], check=True)
+    if not args.pr and sys.platform == "darwin":
         with tempfile.TemporaryDirectory(prefix="coderim-layout-") as temp:
             subprocess.run([app, "--self-test-layout", Path(temp) / "layout"], check=True, timeout=180)
+    if sys.platform == "darwin":
         subprocess.run([sys.executable, "-B", ROOT.parent / "Tests/Scripts/companion_cli_tests.py",
                         cli], check=True)
         subprocess.run([sys.executable, "-B", ROOT / "compat/baseline/macos/verify.py",
@@ -81,7 +92,8 @@ def main():
                     cli, "--profile", "windows"], check=True)
     subprocess.run([sys.executable, "-B", ROOT.parent / "Windows/tests/cli_regression_tests.py",
                     cli, "--profile", "windows"], check=True)
-    subprocess.run([sys.executable, "-B", ROOT / "compat/desktop.py", out], check=True)
+    if not args.pr:
+        subprocess.run([sys.executable, "-B", ROOT / "compat/desktop.py", out], check=True)
 
 
 if __name__ == "__main__":

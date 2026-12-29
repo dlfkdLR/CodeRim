@@ -26,7 +26,7 @@ class WindowsCandidateTests(unittest.TestCase):
                 self.assertIn('runs-on: ' + runner, candidate)
                 self.assertIn('needs: windows-changes\n', candidate)
                 self.assertIn('fail-fast: false', candidate)
-                self.assertIn('phase: [workspace, candidate]', candidate)
+                self.assertIn("""github.event_name == 'pull_request' && '["pr"]' || '["workspace","candidate"]'""", candidate)
                 self.assertIn('-Phase ${{ matrix.phase }}', candidate)
                 self.assertIn("inputs.msi_handoff != true && needs.windows-changes.outputs.windows == 'true'", candidate)
                 self.assertNotIn('ci-windows.ps1', legacy)
@@ -76,6 +76,21 @@ class WindowsChangesTests(unittest.TestCase):
 
     def test_unchanged_tree_needs_no_windows_runner(self):
         self.expect(False)
+
+    def test_pull_request_scopes_keep_native_packages_for_full_runs(self):
+        def scopes(event):
+            output = subprocess.check_output(['bash', str(SCRIPT), self.base, event],
+                                             cwd=self.root, env=self.env, text=True)
+            return dict(line.split('=') for line in output.splitlines())
+
+        self.write('rust/apps/desktop/src/main.rs')
+        self.commit()
+        self.assertEqual(scopes('pull_request'), dict(windows='true', dotnet='false', packages='false'))
+        self.write('Windows/src/App.cs')
+        self.commit()
+        self.assertEqual(scopes('pull_request'), dict(windows='true', dotnet='true', packages='false'))
+        for event in ('push', 'workflow_dispatch'):
+            self.assertEqual(scopes(event), dict(windows='true', dotnet='true', packages='true'))
 
     def test_docs_apple_and_relay_changes_need_no_windows_runner(self):
         for path in ['Documentation/plan.md', 'README.md', 'Sources/CodeRim/App.swift',

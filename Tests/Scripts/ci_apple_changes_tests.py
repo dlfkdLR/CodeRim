@@ -46,6 +46,26 @@ class AppleChangesTests(unittest.TestCase):
     def test_unchanged_checkout_skips_apple_jobs(self):
         self.expect(False)
 
+    def test_pull_request_scopes_keep_legacy_checks_for_changed_inputs(self):
+        def scopes(event):
+            output = subprocess.check_output(['bash', str(SCRIPT), self.base, event],
+                                             cwd=self.root, env=self.env, text=True)
+            return dict(line.split('=') for line in output.splitlines())
+
+        self.write('rust/apps/desktop/src/main.rs')
+        self.commit()
+        self.assertEqual(scopes('pull_request'), dict(macos='true', ios='true', release='false',
+                                                      swift='false', swift_ios='false'))
+        self.write('Sources/CodeRim/App.swift')
+        self.commit()
+        self.assertEqual(scopes('pull_request')['swift'], 'true')
+        self.assertEqual(scopes('pull_request')['swift_ios'], 'false')
+        self.write('iOS/CodeRimMobile/App.swift')
+        self.commit()
+        self.assertEqual(scopes('pull_request')['swift_ios'], 'true')
+        for event in ('push', 'workflow_dispatch'):
+            self.assertEqual(set(scopes(event).values()), {'true'})
+
     def test_documentation_and_nonapple_trees_skip_apple_jobs(self):
         for path in ['docs/guide.md', 'Documentation/reference.md', 'website/app.js',
                      'MobileRelay/src/http.mjs', 'README.md', 'Sources/README.md']:

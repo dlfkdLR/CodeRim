@@ -22,3 +22,20 @@ if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
   windows=false
 fi
 printf 'windows=%s\n' "$windows"
+
+# Workflows also request the legacy and packaging scopes. Preserve the
+# single-output interface for callers only asking about platform changes.
+if [[ $# -gt 1 ]]; then
+  dotnet=$windows
+  packages=$windows
+  if [[ "$2" == pull_request ]]; then
+    packages=false
+    if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
+      git diff --quiet --no-renames "$base" HEAD -- Windows Tests/Fixtures \
+        Sources/CodeRim/Resources/ProviderScripts Sources/CodeRimShared/CompanionProviderID.swift \
+        ':(exclude)Windows/README.md' ':(exclude)Windows/README.ko.md' 2>/dev/null; then
+      dotnet=false
+    fi
+  fi
+  printf 'dotnet=%s\npackages=%s\n' "$dotnet" "$packages"
+fi
