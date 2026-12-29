@@ -1,0 +1,396 @@
+use super::*;
+
+fn digits(size: f64) -> Retained<NSFont> {
+    let font = NSFont::monospacedDigitSystemFontOfSize_weight(size, 0.3);
+    // SAFETY: AppKit exports the static rounded system-design descriptor.
+    font.fontDescriptor()
+        .fontDescriptorWithDesign(unsafe { objc2_app_kit::NSFontDescriptorSystemDesignRounded })
+        .and_then(|descriptor| NSFont::fontWithDescriptor_size(&descriptor, size))
+        .unwrap_or(font)
+}
+
+fn value(metric: &Metric, compact: bool) -> String {
+    metric
+        .value
+        .map_or_else(|| "—".into(), |n| usage::tokens(n, compact))
+}
+
+impl Canvas<'_> {
+    pub(super) fn metric(&mut self, metric: &Metric, points: f64) {
+        let top = self.p.y;
+        let caption = value(metric, metric.compact);
+        let mut size = points * self.p.scale;
+        let amount = label(self.p.mtm, &caption, &digits(size), &NSColor::labelColor());
+        let accessible =
+            NSString::from_str(&format!("{} · {}", metric.title, value(metric, false)));
+        let arrow = if metric.action.is_some() { 20. } else { 0. };
+        amount.setToolTip(Some(&accessible));
+        amount.setAccessibilityLabel(Some(&accessible));
+        amount.setAccessibilityElement(metric.action.is_none());
+        amount.sizeToFit();
+        let available = (self.width - arrow).max(40.);
+        if amount.frame().size.width > available {
+            size = (size * available / amount.frame().size.width)
+                .floor()
+                .max(13.);
+            amount.setFont(Some(&digits(size)));
+            amount.sizeToFit();
+        }
+        let width = amount.frame().size.width.ceil().min(available);
+        let height = amount.frame().size.height.ceil();
+        let small = points <= 20.;
+        if small {
+            let title = self.text(&metric.title, 12., 0., &NSColor::secondaryLabelColor());
+            title.setAccessibilityElement(false);
+            self.p.y += 3.;
+        } else {
+            amount.setTag(self.metric_tag);
+            self.metric_tag -= 1;
+        }
+        amount.setFrame(rect(self.x, self.p.y, width, height));
+        self.p.view.addSubview(&amount);
+        let left = self.x + width + 8.;
+        let room = self.width - width - 8. - arrow;
+        let mut next = self.p.y + height;
+        if !small {
+            let inline = room > 82. * self.p.scale;
+            let x = if inline { left } else { self.x };
+            let y = if inline {
+                next - 18. * self.p.scale - (size * 0.11)
+            } else {
+                next
+            };
+            let field = self.p.wrapped(
+                &metric.title,
+                13.,
+                0.,
+                &NSColor::secondaryLabelColor(),
+                rect(
+                    x,
+                    y,
+                    if inline { room } else { self.width - arrow },
+                    18. * self.p.scale,
+                ),
+            );
+            field.setAccessibilityElement(false);
+            next = next.max(y + field.frame().size.height);
+        }
+        self.p.y = next;
+        if metric.action.is_some() {
+            self.symbol(
+                "chevron.right",
+                rect(
+                    self.x + self.width - arrow,
+                    top + (next - top - 16.) * 0.5,
+                    16.,
+                    16.,
+                ),
+                &NSColor::secondaryLabelColor(),
+            );
+        }
+        if let Some(action) = &metric.action {
+            self.overlay(
+                action,
+                &accessible.to_string(),
+                rect(self.x, top, self.width, next - top),
+                false,
+            );
+        }
+        if !metric.note.is_empty() {
+            self.p.y += 4.;
+            self.note(&metric.note);
+        }
+    }
+
+    pub(super) fn today(&mut self, total: &Metric, breakdown: &[Metric]) {
+        let (x, y, width) = (self.x, self.p.y, self.width);
+        let inline = width >= 460. * self.p.scale;
+        if inline {
+            self.width = width * 0.51;
+        }
+        self.metric(total, 42.);
+        let bottom = self.p.y;
+        if inline {
+            self.x = x + width * 0.56;
+            self.width = width * 0.44;
+            self.p.y = y;
+        } else {
+            self.p.y += 10.;
+        }
+        for (i, part) in breakdown.iter().enumerate() {
+            if i > 0 {
+                self.p.y += 4.;
+            }
+            let (title, detail) = self.pair(&part.title, &value(part, part.compact), false);
+            let exact = NSString::from_str(&format!("{} · {}", part.title, value(part, false)));
+            detail.setToolTip(Some(&exact));
+            detail.setTag(-2001 - i as isize);
+            detail.setAccessibilityLabel(Some(&exact));
+            title.setAccessibilityElement(false);
+        }
+        self.p.y = self.p.y.max(bottom);
+        (self.x, self.width) = (x, width);
+    }
+    pub(super) fn history(&mut self, metrics: &[Metric]) {
+        if metrics.is_empty() {
+            return;
+        }
+        let (x, width) = (self.x, self.width);
+        let columns = if width / metrics.len() as f64 >= 126. * self.p.scale {
+            metrics.len()
+        } else {
+            1
+        };
+        let step = (width + 14.) / columns as f64;
+        for (i, row) in metrics.chunks(columns).enumerate() {
+            if i > 0 {
+                self.p.y += 10.;
+            }
+            let mut bottom = self.p.y;
+            let top = self.p.y;
+            for (j, metric) in row.iter().enumerate() {
+                self.p.y = top;
+                self.x = x + step * j as f64;
+                self.width = step - 14.;
+                self.metric(metric, 20.);
+                bottom = bottom.max(self.p.y);
+            }
+            self.p.y = bottom;
+        }
+        (self.x, self.width) = (x, width);
+    }
+    fn pair(
+        &mut self,
+        title: &str,
+        detail: &str,
+        link: bool,
+    ) -> (Retained<NSTextField>, Retained<NSTextField>) {
+        let stacked = self.width < 172. * self.p.scale
+            || (self.width < 260. * self.p.scale
+                && title.chars().count() + detail.chars().count() > 36);
+        let (x, y, w) = (self.x, self.p.y, self.width);
+        let label = if link {
+            NSColor::controlAccentColor()
+        } else {
+            NSColor::labelColor()
+        };
+        let short = detail.is_empty();
+        let width = if stacked || short { w } else { w * 0.48 - 4. };
+        let left = self.p.wrapped(
+            title,
+            13.,
+            if link { 0.2 } else { 0. },
+            &label,
+            rect(x, y, width, 18. * self.p.scale),
+        );
+        self.p.y += left.frame().size.height;
+        let (dx, dy, dw) = if stacked || short {
+            (x, self.p.y, w)
+        } else {
+            (x + w * 0.48 + 4., y, w * 0.52 - 4.)
+        };
+        let right = self.p.wrapped(
+            detail,
+            12.,
+            0.,
+            &NSColor::secondaryLabelColor(),
+            rect(dx, dy, dw, 17. * self.p.scale),
+        );
+        if !stacked {
+            right.setAlignment(NSTextAlignment::Right);
+        }
+        if short {
+            right.setHidden(true);
+        } else {
+            self.p.y = self.p.y.max(dy + right.frame().size.height);
+        }
+        (left, right)
+    }
+    pub(super) fn row(&mut self, row: &Row) {
+        let top = self.p.y;
+        let (title, detail) = self.pair(&row.title, &row.detail, row.action.is_some());
+        if let Some(action) = &row.action {
+            title.setAccessibilityElement(false);
+            detail.setAccessibilityElement(false);
+            let text = format!("{} · {}", row.title, row.detail);
+            self.overlay(
+                action,
+                &text,
+                rect(self.x, top - 3., self.width, self.p.y - top + 6.),
+                false,
+            );
+        }
+    }
+    pub(super) fn limit(&mut self, limit: &usage::Limit) {
+        self.pair(&limit.title, &limit.reading, false);
+        if let Some(left) = limit.remaining {
+            self.p.y += 6.;
+            let tint = if limit.stale {
+                NSColor::systemGrayColor()
+            } else if left <= 10. {
+                NSColor::systemRedColor()
+            } else if left <= 25. {
+                NSColor::systemOrangeColor()
+            } else {
+                NSColor::controlAccentColor()
+            };
+            self.bar(self.x, self.p.y, self.width, 8., left * 0.01, &tint);
+            self.p.y += 8.;
+        }
+        let details = [&limit.reset, &limit.pace]
+            .into_iter()
+            .map(String::as_str)
+            .filter(|s| !s.is_empty())
+            .collect::<Vec<_>>()
+            .join(" · ");
+        if !details.is_empty() {
+            self.p.y += 5.;
+            self.note(&details);
+        }
+        self.p.y += 6.;
+    }
+    fn bar(&self, x: f64, y: f64, width: f64, h: f64, share: f64, tint: &NSColor) {
+        self.fill(
+            rect(x, y, width, h),
+            &NSColor::labelColor().colorWithAlphaComponent(0.09),
+            h / 2.,
+        );
+        if share > 0. {
+            self.fill(rect(x, y, width * share.min(1.), h), tint, h / 2.);
+        }
+    }
+    pub(super) fn ranking(&mut self, rows: &[Rank]) {
+        for (index, row) in rows.iter().enumerate() {
+            if index > 0 {
+                self.line();
+            }
+            let top = self.p.y;
+            self.p.y += 9.;
+            let (x, width) = (self.x, self.width);
+            let color = tint(row.tint.unwrap_or(0));
+            let indent = if row.expanded.is_some() {
+                20.
+            } else if row.tint.is_some() {
+                11.
+            } else {
+                0.
+            };
+            let side = width > 264. * self.p.scale;
+            let aside = if side {
+                (width * 0.36).min(176. * self.p.scale)
+            } else {
+                0.
+            };
+            self.x += indent;
+            self.width -= indent + aside;
+            let title = self.text(&row.title, 13., 0.25, &NSColor::labelColor());
+            if let Some(expanded) = row.expanded {
+                self.symbol(
+                    if expanded {
+                        "chevron.down"
+                    } else {
+                        "chevron.right"
+                    },
+                    rect(x, top + 10., 14., 16. * self.p.scale),
+                    &NSColor::secondaryLabelColor(),
+                );
+            } else if row.tint.is_some() {
+                self.fill(
+                    rect(x, top + 10., 3., title.frame().size.height),
+                    &color,
+                    1.5,
+                );
+            }
+            if !row.subtitle.is_empty() {
+                self.p.y += 3.;
+                let field = self.text(&row.subtitle, 12., 0., &NSColor::secondaryLabelColor());
+                field.setAccessibilityElement(row.action.is_none());
+            }
+            let mut bottom = self.p.y;
+            (self.x, self.width) = (x, width);
+            let right = x + width;
+            let w = if side { aside - 8. } else { width - indent };
+            let y = if side { top + 9. } else { bottom + 4. };
+            let amount = self.p.wrapped(
+                &usage::tokens(row.count, self.compact),
+                13.,
+                0.24,
+                &NSColor::labelColor(),
+                rect(right - w, y, w, 18. * self.p.scale),
+            );
+            amount.setAlignment(NSTextAlignment::Right);
+            let exact = count(row.count, false);
+            amount.setToolTip(Some(&NSString::from_str(&exact)));
+            amount.setAccessibilityLabel(Some(&NSString::from_str(&exact)));
+            let mut end = y + amount.frame().size.height;
+            let mut description = [&row.title, &row.subtitle, &exact]
+                .into_iter()
+                .filter(|s| !s.is_empty())
+                .map(String::as_str)
+                .collect::<Vec<_>>()
+                .join(" · ");
+            if row.share >= 0. {
+                let percent = format!("{:.1}%", row.share * 100.);
+                description += &format!(" · {percent}");
+                let percent_w = (62. * self.p.scale).min(w);
+                let share = self.p.wrapped(
+                    &percent,
+                    11.,
+                    0.,
+                    &NSColor::secondaryLabelColor(),
+                    rect(right - percent_w, end, percent_w, 15. * self.p.scale),
+                );
+                share.setAlignment(NSTextAlignment::Right);
+                share.setAccessibilityElement(row.action.is_none());
+                let bar_w = (w - percent_w - 6.).clamp(1., 44.);
+                if bar_w >= 10. {
+                    self.bar(
+                        right - percent_w - bar_w - 4.,
+                        end + share.frame().size.height * 0.5 - 2.5,
+                        bar_w,
+                        5.,
+                        row.share,
+                        &color,
+                    );
+                }
+                end += share.frame().size.height;
+            }
+            bottom = bottom.max(end);
+            self.p.y = bottom + 9.;
+            if let Some(action) = &row.action {
+                title.setAccessibilityElement(false);
+                amount.setAccessibilityElement(false);
+                if let Some(expanded) = row.expanded {
+                    let state = if expanded {
+                        localized(self.p.ko, "접기", "Collapse")
+                    } else {
+                        localized(self.p.ko, "펼치기", "Expand")
+                    };
+                    description += &format!(" · {state}");
+                }
+                self.overlay(
+                    action,
+                    &description,
+                    rect(x, top, width, self.p.y - top),
+                    row.expanded == Some(true),
+                );
+            }
+            if !row.detail.is_empty() {
+                let start = self.p.y;
+                self.x += 15.;
+                self.width -= 15.;
+                for item in &row.detail {
+                    self.item(item);
+                    self.p.y += 8.;
+                }
+                self.fill(
+                    rect(x + 3., start, 2., self.p.y - start - 8.),
+                    &NSColor::separatorColor(),
+                    1.,
+                );
+                (self.x, self.width) = (x, width);
+                self.p.y += 6.;
+            }
+        }
+    }
+}

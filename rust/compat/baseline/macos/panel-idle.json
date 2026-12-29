@@ -1,0 +1,382 @@
+{
+  "cpu": "Apple M5",
+  "cores": 10,
+  "memoryBytes": 17179869184,
+  "macOS": "27.3.1",
+  "arch": "arm64",
+  "machTimebaseNsPerTick": 41.666666666666664,
+  "idleSeconds": 600,
+  "pairs": 5,
+  "workload": "One right Codex ring (60% used). Synthetic panel only. Sequential starts, overlapping idle windows.",
+  "machine": [
+    {
+      "utc": "2026-12-28T07:28:35+00:00",
+      "loadAverage": [
+        8.3,
+        10.8,
+        25.85
+      ],
+      "cpu": "CPU usage: 57.34% user, 42.19% sys, 0.46% idle",
+      "memory": "PhysMem: 15G used (3366M wired, 5912M compressor), 429M unused.",
+      "swap": "total = 5120.00M  used = 3971.75M  free = 1148.25M  (encrypted)"
+    },
+    {
+      "utc": "2026-12-28T07:29:40+00:00",
+      "loadAverage": [
+        9.18,
+        10.91,
+        24.8
+      ],
+      "cpu": "CPU usage: 33.69% user, 26.13% sys, 40.17% idle",
+      "memory": "PhysMem: 15G used (3552M wired, 5635M compressor), 215M unused.",
+      "swap": "total = 5120.00M  used = 3999.44M  free = 1120.56M  (encrypted)"
+    },
+    {
+      "utc": "2026-12-28T07:30:41+00:00",
+      "loadAverage": [
+        7.85,
+        10.32,
+        23.64
+      ],
+      "cpu": "CPU usage: 34.86% user, 35.2% sys, 30.11% idle",
+      "memory": "PhysMem: 15G used (3615M wired, 6222M compressor), 202M unused.",
+      "swap": "total = 5120.00M  used = 3903.38M  free = 1216.62M  (encrypted)"
+    },
+    {
+      "utc": "2026-12-28T07:31:42+00:00",
+      "loadAverage": [
+        11.03,
+        10.82,
+        22.92
+      ],
+      "cpu": "CPU usage: 47.48% user, 29.40% sys, 23.11% idle",
+      "memory": "PhysMem: 15G used (3623M wired, 6242M compressor), 153M unused.",
+      "swap": "total = 5120.00M  used = 3807.38M  free = 1312.62M  (encrypted)"
+    },
+    {
+      "utc": "2026-12-28T07:32:42+00:00",
+      "loadAverage": [
+        10.38,
+        10.71,
+        22.06
+      ],
+      "cpu": "CPU usage: 33.84% user, 21.68% sys, 44.46% idle",
+      "memory": "PhysMem: 15G used (3360M wired, 6380M compressor), 180M unused.",
+      "swap": "total = 5120.00M  used = 4100.31M  free = 1019.69M  (encrypted)"
+    },
+    {
+      "utc": "2026-12-28T07:33:43+00:00",
+      "loadAverage": [
+        8.54,
+        10.21,
+        21.11
+      ],
+      "cpu": "CPU usage: 56.26% user, 28.67% sys, 15.6% idle",
+      "memory": "PhysMem: 15G used (3451M wired, 5510M compressor), 241M unused.",
+      "swap": "total = 5120.00M  used = 4060.31M  free = 1059.69M  (encrypted)"
+    },
+    {
+      "utc": "2026-12-28T07:34:43+00:00",
+      "loadAverage": [
+        12.8,
+        11.17,
+        20.72
+      ],
+      "cpu": "CPU usage: 15.96% user, 14.71% sys, 69.32% idle",
+      "memory": "PhysMem: 15G used (3706M wired, 5389M compressor), 175M unused.",
+      "swap": "total = 5120.00M  used = 3924.31M  free = 1195.69M  (encrypted)"
+    },
+    {
+      "utc": "2026-12-28T07:35:44+00:00",
+      "loadAverage": [
+        6.9,
+        9.73,
+        19.47
+      ],
+      "cpu": "CPU usage: 14.84% user, 19.46% sys, 65.69% idle",
+      "memory": "PhysMem: 15G used (3674M wired, 5468M compressor), 148M unused.",
+      "swap": "total = 5120.00M  used = 3820.31M  free = 1299.69M  (encrypted)"
+    },
+    {
+      "utc": "2026-12-28T07:36:44+00:00",
+      "loadAverage": [
+        8.03,
+        9.44,
+        18.69
+      ],
+      "cpu": "CPU usage: 32.92% user, 25.5% sys, 42.2% idle",
+      "memory": "PhysMem: 15G used (3673M wired, 6173M compressor), 393M unused.",
+      "swap": "total = 5120.00M  used = 3796.31M  free = 1323.69M  (encrypted)"
+    },
+    {
+      "utc": "2026-12-28T07:37:45+00:00",
+      "loadAverage": [
+        11.27,
+        9.9,
+        18.22
+      ],
+      "cpu": "CPU usage: 35.64% user, 46.88% sys, 17.47% idle",
+      "memory": "PhysMem: 15G used (3666M wired, 6360M compressor), 572M unused.",
+      "swap": "total = 5120.00M  used = 3788.31M  free = 1331.69M  (encrypted)"
+    },
+    {
+      "utc": "2026-12-28T07:38:40+00:00",
+      "loadAverage": [
+        6.62,
+        8.85,
+        17.31
+      ],
+      "cpu": "CPU usage: 31.79% user, 21.77% sys, 46.43% idle",
+      "memory": "PhysMem: 15G used (3658M wired, 5138M compressor), 175M unused.",
+      "swap": "total = 5120.00M  used = 3864.50M  free = 1255.50M  (encrypted)"
+    }
+  ],
+  "samples": [
+    {
+      "pair": 1,
+      "panel": "swift",
+      "launchMs": 621.756,
+      "durationSeconds": 600.002444,
+      "cpuMs": 3520.621,
+      "cpuPercentOfOneCore": 0.586768,
+      "packageIdleWakeups": 14,
+      "interruptWakeups": 4724,
+      "endResidentBytes": 17547264,
+      "endFootprintBytes": 20333360,
+      "peakFootprintBytes": 21693280,
+      "peakResidentBytes": 52035584
+    },
+    {
+      "pair": 1,
+      "panel": "rust",
+      "launchMs": 412.211,
+      "durationSeconds": 600.002445,
+      "cpuMs": 40.867292,
+      "cpuPercentOfOneCore": 0.006811,
+      "packageIdleWakeups": 0,
+      "interruptWakeups": 14,
+      "endResidentBytes": 9191424,
+      "endFootprintBytes": 13779688,
+      "peakFootprintBytes": 16515816,
+      "peakResidentBytes": 42369024
+    },
+    {
+      "pair": 2,
+      "panel": "rust",
+      "launchMs": 191.53,
+      "durationSeconds": 600.002441,
+      "cpuMs": 41.132083,
+      "cpuPercentOfOneCore": 0.006855,
+      "packageIdleWakeups": 0,
+      "interruptWakeups": 15,
+      "endResidentBytes": 9125888,
+      "endFootprintBytes": 13812432,
+      "peakFootprintBytes": 16286416,
+      "peakResidentBytes": 42156032
+    },
+    {
+      "pair": 2,
+      "panel": "swift",
+      "launchMs": 171.724,
+      "durationSeconds": 600.002451,
+      "cpuMs": 3558.930292,
+      "cpuPercentOfOneCore": 0.593153,
+      "packageIdleWakeups": 31,
+      "interruptWakeups": 4804,
+      "endResidentBytes": 17612800,
+      "endFootprintBytes": 20251488,
+      "peakFootprintBytes": 21758816,
+      "peakResidentBytes": 52871168
+    },
+    {
+      "pair": 3,
+      "panel": "swift",
+      "launchMs": 159.426,
+      "durationSeconds": 600.00245,
+      "cpuMs": 3427.024583,
+      "cpuPercentOfOneCore": 0.571168,
+      "packageIdleWakeups": 13,
+      "interruptWakeups": 4853,
+      "endResidentBytes": 17612800,
+      "endFootprintBytes": 20284232,
+      "peakFootprintBytes": 21676872,
+      "peakResidentBytes": 52723712
+    },
+    {
+      "pair": 3,
+      "panel": "rust",
+      "launchMs": 167.489,
+      "durationSeconds": 600.00245,
+      "cpuMs": 39.710792,
+      "cpuPercentOfOneCore": 0.006618,
+      "packageIdleWakeups": 0,
+      "interruptWakeups": 15,
+      "endResidentBytes": 9175040,
+      "endFootprintBytes": 13992680,
+      "peakFootprintBytes": 16188136,
+      "peakResidentBytes": 42041344
+    },
+    {
+      "pair": 4,
+      "panel": "rust",
+      "launchMs": 215.579,
+      "durationSeconds": 600.002448,
+      "cpuMs": 41.76325,
+      "cpuPercentOfOneCore": 0.006961,
+      "packageIdleWakeups": 0,
+      "interruptWakeups": 15,
+      "endResidentBytes": 9060352,
+      "endFootprintBytes": 13992704,
+      "peakFootprintBytes": 15729408,
+      "peakResidentBytes": 41566208
+    },
+    {
+      "pair": 4,
+      "panel": "swift",
+      "launchMs": 215.266,
+      "durationSeconds": 600.002448,
+      "cpuMs": 3535.012042,
+      "cpuPercentOfOneCore": 0.589166,
+      "packageIdleWakeups": 20,
+      "interruptWakeups": 4894,
+      "endResidentBytes": 17580032,
+      "endFootprintBytes": 20317024,
+      "peakFootprintBytes": 21889888,
+      "peakResidentBytes": 52920320
+    },
+    {
+      "pair": 5,
+      "panel": "swift",
+      "launchMs": 176.001,
+      "durationSeconds": 600.002456,
+      "cpuMs": 3548.580917,
+      "cpuPercentOfOneCore": 0.591428,
+      "packageIdleWakeups": 33,
+      "interruptWakeups": 4870,
+      "endResidentBytes": 17448960,
+      "endFootprintBytes": 20448096,
+      "peakFootprintBytes": 21791584,
+      "peakResidentBytes": 52936704
+    },
+    {
+      "pair": 5,
+      "panel": "rust",
+      "launchMs": 138.086,
+      "durationSeconds": 600.002441,
+      "cpuMs": 41.96675,
+      "cpuPercentOfOneCore": 0.006994,
+      "packageIdleWakeups": 0,
+      "interruptWakeups": 15,
+      "endResidentBytes": 9060352,
+      "endFootprintBytes": 13845224,
+      "peakFootprintBytes": 16204544,
+      "peakResidentBytes": 42041344
+    }
+  ],
+  "summary": {
+    "swift": {
+      "launchMs": {
+        "median": 176.001,
+        "minimum": 159.426,
+        "maximum": 621.756
+      },
+      "durationSeconds": {
+        "median": 600.00245,
+        "minimum": 600.002444,
+        "maximum": 600.002456
+      },
+      "cpuMs": {
+        "median": 3535.012042,
+        "minimum": 3427.024583,
+        "maximum": 3558.930292
+      },
+      "cpuPercentOfOneCore": {
+        "median": 0.589166,
+        "minimum": 0.571168,
+        "maximum": 0.593153
+      },
+      "packageIdleWakeups": {
+        "median": 20,
+        "minimum": 13,
+        "maximum": 33
+      },
+      "interruptWakeups": {
+        "median": 4853,
+        "minimum": 4724,
+        "maximum": 4894
+      },
+      "endResidentBytes": {
+        "median": 17580032,
+        "minimum": 17448960,
+        "maximum": 17612800
+      },
+      "endFootprintBytes": {
+        "median": 20317024,
+        "minimum": 20251488,
+        "maximum": 20448096
+      },
+      "peakFootprintBytes": {
+        "median": 21758816,
+        "minimum": 21676872,
+        "maximum": 21889888
+      },
+      "peakResidentBytes": {
+        "median": 52871168,
+        "minimum": 52035584,
+        "maximum": 52936704
+      }
+    },
+    "rust": {
+      "launchMs": {
+        "median": 191.53,
+        "minimum": 138.086,
+        "maximum": 412.211
+      },
+      "durationSeconds": {
+        "median": 600.002445,
+        "minimum": 600.002441,
+        "maximum": 600.00245
+      },
+      "cpuMs": {
+        "median": 41.132083,
+        "minimum": 39.710792,
+        "maximum": 41.96675
+      },
+      "cpuPercentOfOneCore": {
+        "median": 0.006855,
+        "minimum": 0.006618,
+        "maximum": 0.006994
+      },
+      "packageIdleWakeups": {
+        "median": 0,
+        "minimum": 0,
+        "maximum": 0
+      },
+      "interruptWakeups": {
+        "median": 15,
+        "minimum": 14,
+        "maximum": 15
+      },
+      "endResidentBytes": {
+        "median": 9125888,
+        "minimum": 9060352,
+        "maximum": 9191424
+      },
+      "endFootprintBytes": {
+        "median": 13845224,
+        "minimum": 13779688,
+        "maximum": 13992704
+      },
+      "peakFootprintBytes": {
+        "median": 16204544,
+        "minimum": 15729408,
+        "maximum": 16515816
+      },
+      "peakResidentBytes": {
+        "median": 42041344,
+        "minimum": 41566208,
+        "maximum": 42369024
+      }
+    }
+  }
+}

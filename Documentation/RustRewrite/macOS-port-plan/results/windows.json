@@ -1,0 +1,47 @@
+{
+  "source": "0b394fc3ae73d29bd5d803b3c973f152c9b8b27baef115c5b71aeec0bb4a6184",
+  "architectures": {
+    "x64": {
+      "architecture": "x64",
+      "target": "x86_64-pc-windows-gnullvm",
+      "version": "2.1.41",
+      "build": "2.1.41-rust.1",
+      "dependencies": 179,
+      "logos": 65,
+      "storeImages": 13,
+      "binarySHA256": {
+        "CodeRim.UpdateWorker.exe": "8e429b7509df26079ec1dee1a659385db976cac8fff9948b541169702c2ee310",
+        "CodeRim.exe": "5c8d65c7980db9deb5846ed4369675cb0d86eccc5dfd0b3e214adfe78cb70d6f",
+        "CodeRimCLI.exe": "638361bf111ef970cedc880cb468dd8e78331e58b2e0e5a70f981b700f4a7e15",
+        "coderim-claude-bridge.exe": "f90c77c64a51156adafcab29293079faf211b2546b0aab6faaad54ad4594fe2a"
+      },
+      "buildRecordSHA256": "b14d98a82f1d2d5205698516def580a9b8ff895cb1942e14f680805ac4b41c75",
+      "portableFiles": 77,
+      "msiFiles": 78,
+      "storeFiles": 88,
+      "zipSHA256": "2eb62003284dd323abcf9b286ef46cdce17254ac0e7c4519d6c025c061cdb52e",
+      "zipBytes": 9146594
+    },
+    "arm64": {
+      "architecture": "arm64",
+      "target": "aarch64-pc-windows-gnullvm",
+      "version": "2.1.41",
+      "build": "2.1.41-rust.1",
+      "dependencies": 178,
+      "logos": 65,
+      "storeImages": 13,
+      "binarySHA256": {
+        "CodeRim.UpdateWorker.exe": "391f652b5523fb35940da95d5f338e67757cf582caabac2e3dd6d162d4b70482",
+        "CodeRim.exe": "9809edc0d3ff9794baa423fd33977ca69b75e233fc264974b02902bb71f5f772",
+        "CodeRimCLI.exe": "61f8fda343b74566ea6f21c63e63cc4791a92ead585ad8d6da470456cddcd44f",
+        "coderim-claude-bridge.exe": "e37db19e621dda744cfb6f85fbb3c3c26fa20ef11164e146f1d8b3e47e4013dc"
+      },
+      "buildRecordSHA256": "3ff84d0b8ee26f92f47ca9ecc2e69e4da7e3294a24646df29a3b67091fcc6de9",
+      "portableFiles": 77,
+      "msiFiles": 78,
+      "storeFiles": 88,
+      "zipSHA256": "23fa011be78243792aef1d2f3297f499c63c1ae3bcb1011a47c8a25e92d2cc87",
+      "zipBytes": 8625020
+    }
+  }
+}

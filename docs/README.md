@@ -5,6 +5,7 @@
 English is the default documentation language. Use the language links on each guide to switch to Korean.
 
 - [Installation](installation.md) — macOS DMG/Homebrew and Windows MSI.
+- [Rust preview](rust-preview.md) — separate evaluation build, migration, recovery and limitations.
 - [Get started](getting-started.md) — providers, rings, and notch settings.
 - [All 70 providers](providers.md) — every provider ID and connection guide.
 - [Usage and token history](usage.md) — This Mac, ChatGPT account history, charts, and estimates.

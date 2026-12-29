@@ -1,0 +1,4 @@
+type,inputs,captures,logical_blocks_512,setup_including_fixture_ns,validate_ns
+HELD,1,1,135168,8140750,22308583
+HELD,4,4,540672,38901709,66180500
+HELD,5,4,540672,35453333,56569042

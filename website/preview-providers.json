@@ -1,0 +1,1314 @@
+{
+  "version": "2.1.41-rust.1",
+  "labels": {
+    "access_key_id": {
+      "ko": "액세스 키 ID",
+      "en": "Access key ID"
+    },
+    "account_id": {
+      "ko": "계정 ID",
+      "en": "Account ID"
+    },
+    "admin_key": {
+      "ko": "관리자 키",
+      "en": "Admin key"
+    },
+    "api_key": {
+      "ko": "API 키",
+      "en": "API key"
+    },
+    "api_version": {
+      "ko": "API 버전",
+      "en": "API version"
+    },
+    "budget": {
+      "ko": "월 예산 (USD)",
+      "en": "Monthly budget (USD)"
+    },
+    "codex_path": {
+      "ko": "Codex 실행 파일 경로",
+      "en": "Codex executable path"
+    },
+    "cost_file": {
+      "ko": "비용 보고서 경로",
+      "en": "Cost report path"
+    },
+    "credential": {
+      "ko": "인증 정보",
+      "en": "Credential"
+    },
+    "csrf": {
+      "ko": "CSRF 토큰",
+      "en": "CSRF token"
+    },
+    "deployment": {
+      "ko": "배포 이름",
+      "en": "Deployment name"
+    },
+    "device_id": {
+      "ko": "기기 ID",
+      "en": "Device ID"
+    },
+    "endpoint": {
+      "ko": "서비스 주소",
+      "en": "Service URL"
+    },
+    "history_days": {
+      "ko": "조회 기간 (일)",
+      "en": "History (days)"
+    },
+    "include_subscription": {
+      "ko": "구독 포함 (true / false)",
+      "en": "Include subscription (true / false)"
+    },
+    "management_key": {
+      "ko": "관리 키",
+      "en": "Management key"
+    },
+    "oauth_client_id": {
+      "ko": "OAuth 클라이언트 ID",
+      "en": "OAuth client ID"
+    },
+    "oauth_client_secret": {
+      "ko": "OAuth 클라이언트 비밀번호",
+      "en": "OAuth client secret"
+    },
+    "organization_id": {
+      "ko": "조직 ID",
+      "en": "Organization ID"
+    },
+    "profile_arn": {
+      "ko": "프로필 ARN",
+      "en": "Profile ARN"
+    },
+    "project_id": {
+      "ko": "프로젝트 ID",
+      "en": "Project ID"
+    },
+    "quota_file": {
+      "ko": "한도 파일 경로",
+      "en": "Quota file path"
+    },
+    "region": {
+      "ko": "리전",
+      "en": "Region"
+    },
+    "sec_token": {
+      "ko": "보안 토큰",
+      "en": "Security token"
+    },
+    "secret_access_key": {
+      "ko": "비밀 액세스 키",
+      "en": "Secret access key"
+    },
+    "session_token": {
+      "ko": "세션 토큰",
+      "en": "Session token"
+    },
+    "team_id": {
+      "ko": "팀 ID",
+      "en": "Team ID"
+    },
+    "token": {
+      "ko": "토큰",
+      "en": "Token"
+    },
+    "user_id": {
+      "ko": "사용자 ID",
+      "en": "User ID"
+    },
+    "vibe_credential": {
+      "ko": "Vibe 인증 정보",
+      "en": "Vibe credential"
+    },
+    "vibe_csrf": {
+      "ko": "Vibe CSRF 토큰",
+      "en": "Vibe CSRF token"
+    },
+    "windsurf_account": {
+      "ko": "Windsurf 계정 JSON",
+      "en": "Windsurf account JSON"
+    },
+    "workspace_id": {
+      "ko": "워크스페이스 ID",
+      "en": "Workspace ID"
+    }
+  },
+  "providers": [
+    {
+      "id": "codex",
+      "name": "Codex",
+      "icon": "codex.svg",
+      "en": "Sign in to the official Codex app or select the Codex CLI.",
+      "ko": "공식 Codex 앱에 로그인하거나 Codex CLI를 선택하세요.",
+      "paid": false,
+      "fields": [
+        "codex_path"
+      ],
+      "units": [
+        "percent",
+        "resets"
+      ]
+    },
+    {
+      "id": "claude",
+      "name": "Claude Code",
+      "icon": "Claude.svg",
+      "en": "Connect the Claude Code status line, start a new session and wait for a response.",
+      "ko": "Claude Code 상태 줄을 연결한 뒤 새 세션에서 첫 응답을 받으세요.",
+      "paid": false,
+      "fields": [],
+      "units": [
+        "percent"
+      ]
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "icon": "cursor.svg",
+      "en": "Sign in with the installed Cursor app. Connect your account or select a usage summary JSON without credentials.",
+      "ko": "설치된 Cursor 앱에서 공식 로그인 후 계정을 연결하거나 인증 정보가 없는 사용량 요약 JSON을 선택하세요.",
+      "paid": false,
+      "fields": [
+        "credential",
+        "quota_file"
+      ],
+      "units": [
+        "USD",
+        "percent"
+      ]
+    },
+    {
+      "id": "copilot",
+      "name": "GitHub Copilot",
+      "icon": "copilot.svg",
+      "en": "Use a Copilot token or enter your registered GitHub OAuth client ID to sign in with a device code.",
+      "ko": "Copilot 토큰을 입력하거나 등록한 GitHub OAuth 클라이언트 ID로 기기 코드를 발급받아 로그인하세요.",
+      "paid": false,
+      "fields": [
+        "token",
+        "oauth_client_id"
+      ],
+      "units": [
+        "requests",
+        "percent"
+      ]
+    },
+    {
+      "id": "gemini-cli",
+      "name": "Gemini CLI",
+      "icon": "gemini-cli.svg",
+      "en": "Use a Google Code Assist access token or your desktop OAuth client and project, or select Gemini CLI quota JSON. API keys and Vertex AI use different quotas.",
+      "ko": "Google Code Assist 토큰 또는 데스크톱 OAuth 클라이언트와 프로젝트를 사용하거나 Gemini CLI 한도 JSON을 선택하세요. API 키와 Vertex AI 한도는 별개입니다.",
+      "paid": false,
+      "fields": [
+        "token",
+        "project_id",
+        "oauth_client_id",
+        "oauth_client_secret",
+        "quota_file"
+      ],
+      "units": [
+        "percent"
+      ]
+    },
+    {
+      "id": "gemini",
+      "name": "Antigravity",
+      "icon": "gemini.svg",
+      "en": "Use an access token or your registered Google desktop OAuth client and project, or select Antigravity group quota JSON.",
+      "ko": "액세스 토큰 또는 등록한 Google 데스크톱 OAuth 클라이언트와 프로젝트를 사용하거나 Antigravity 그룹 한도 JSON을 선택하세요.",
+      "paid": false,
+      "fields": [
+        "token",
+        "project_id",
+        "oauth_client_id",
+        "oauth_client_secret",
+        "quota_file"
+      ],
+      "units": [
+        "percent"
+      ]
+    },
+    {
+      "id": "opencode",
+      "name": "OpenCode Go",
+      "icon": "ProviderIcon-opencode.svg",
+      "en": "Connect your OpenCode Go subscription key.",
+      "ko": "OpenCode Go 구독 키를 연결하세요.",
+      "paid": false,
+      "fields": [
+        "api_key"
+      ],
+      "units": [
+        "percent"
+      ]
+    },
+    {
+      "id": "glm",
+      "name": "GLM",
+      "icon": "glm.svg",
+      "en": "Select intl or cn for your Coding Plan key. Project usage requires both IDs. A quota summary JSON can also be used.",
+      "ko": "Coding Plan 키의 리전(intl, cn)을 선택하세요. 프로젝트 조회에는 조직과 프로젝트 ID가 모두 필요합니다. 한도 요약 JSON도 지원합니다.",
+      "paid": false,
+      "fields": [
+        "api_key",
+        "region",
+        "organization_id",
+        "project_id",
+        "quota_file"
+      ],
+      "units": [
+        "tokens",
+        "percent",
+        "CNY"
+      ]
+    },
+    {
+      "id": "ollama",
+      "name": "Ollama Cloud",
+      "icon": "ollama.svg",
+      "en": "Save an Ollama Cloud API key or set OLLAMA_API_KEY. On Mac, the environment key takes priority. On Windows, the saved key takes priority.",
+      "ko": "Ollama Cloud API 키를 저장하거나 OLLAMA_API_KEY를 설정하세요. Mac에서는 환경 변수, Windows에서는 저장한 키가 우선입니다.",
+      "paid": false,
+      "fields": [
+        "api_key"
+      ],
+      "units": [
+        "percent",
+        "requests"
+      ]
+    },
+    {
+      "id": "ollama-local",
+      "name": "Ollama Local",
+      "icon": "ollama-local.svg",
+      "en": "Start Ollama locally and load a model.",
+      "ko": "이 컴퓨터에서 Ollama를 시작하고 모델을 불러오세요.",
+      "paid": false,
+      "fields": [],
+      "units": [
+        "models",
+        "MB"
+      ]
+    },
+    {
+      "id": "openai",
+      "name": "OpenAI",
+      "icon": "OpenAI.svg",
+      "en": "Use an organization admin key for costs or an API key for available balances.",
+      "ko": "조직 지출은 관리자 키로, 지원되는 잔액은 API 키로 조회하세요.",
+      "paid": false,
+      "fields": [
+        "admin_key",
+        "api_key",
+        "project_id",
+        "history_days"
+      ],
+      "units": [
+        "USD",
+        "tokens",
+        "requests",
+        "percent"
+      ]
+    },
+    {
+      "id": "openrouter",
+      "name": "OpenRouter",
+      "icon": "ProviderIcon-openrouter.svg",
+      "en": "Set any trusted HTTPS API base first. Your API key reads credits and limits. An optional management key reads 30 full days of Activity only from openrouter.ai.",
+      "ko": "필요하면 신뢰하는 HTTPS API 기본 주소를 먼저 설정하세요. API 키로 잔액과 한도를 조회합니다. 선택 사항인 관리 키로는 openrouter.ai에서 최근 완료된 30일의 활동 내역만 조회합니다.",
+      "paid": false,
+      "fields": [
+        "api_key",
+        "management_key",
+        "endpoint"
+      ],
+      "units": [
+        "USD",
+        "percent",
+        "tokens",
+        "requests"
+      ]
+    },
+    {
+      "id": "abacus",
+      "name": "Abacus AI",
+      "icon": "ProviderIcon-abacus.svg",
+      "en": "Connect your Abacus account to check compute credits.",
+      "ko": "Abacus 계정을 연결해 연산 크레딧을 확인하세요.",
+      "paid": false,
+      "fields": [
+        "credential"
+      ],
+      "units": [
+        "credits",
+        "percent"
+      ]
+    },
+    {
+      "id": "aiand",
+      "name": "ai&",
+      "icon": "ProviderIcon-aiand.svg",
+      "en": "Use a key with read access to ai& request logs.",
+      "ko": "ai& 요청 로그를 읽을 수 있는 키를 입력하세요.",
+      "paid": false,
+      "fields": [
+        "api_key"
+      ],
+      "units": [
+        "USD",
+        "EUR",
+        "CNY"
+      ]
+    },
+    {
+      "id": "alibaba",
+      "name": "Alibaba",
+      "icon": "ProviderIcon-alibaba.svg",
+      "en": "Choose the region that issued your Alibaba Coding Plan key, intl or cn.",
+      "ko": "Alibaba Coding Plan 키의 발급 리전(intl 또는 cn)을 선택하세요.",
+      "paid": false,
+      "fields": [
+        "api_key",
+        "region"
+      ],
+      "units": [
+        "percent",
+        "requests",
+        "status"
+      ]
+    },
+    {
+      "id": "alibabatokenplan",
+      "name": "Alibaba Token Plan",
+      "icon": "ProviderIcon-alibaba.svg",
+      "en": "Choose intl or cn for teams and intl-personal or cn-personal for individuals. Connect the gateway or select a CLI usage summary JSON.",
+      "ko": "팀은 intl·cn, 개인은 intl-personal·cn-personal을 선택하세요. 게이트웨이를 연결하거나 CLI 사용량 요약 JSON을 선택하세요.",
+      "paid": false,
+      "fields": [
+        "credential",
+        "region",
+        "sec_token",
+        "csrf",
+        "quota_file"
+      ],
+      "units": [
+        "percent",
+        "credits",
+        "status"
+      ]
+    },
+    {
+      "id": "amp",
+      "name": "Amp",
+      "icon": "ProviderIcon-amp.svg",
+      "en": "Authorize Amp access or select a CLI balance summary JSON with subscription and workspace usage.",
+      "ko": "Amp 계정을 연결하거나 구독·워크스페이스 정보가 담긴 CLI 잔액 요약 JSON을 선택하세요.",
+      "paid": false,
+      "fields": [
+        "token",
+        "quota_file"
+      ],
+      "units": [
+        "USD",
+        "credits",
+        "hours",
+        "percent"
+      ]
+    },
+    {
+      "id": "augment",
+      "name": "Augment",
+      "icon": "ProviderIcon-augment.svg",
+      "en": "Connect your Augment account or select an Auggie CLI or web credit summary JSON.",
+      "ko": "Augment 계정을 연결하거나 Auggie CLI·웹의 크레딧 요약 JSON을 선택하세요.",
+      "paid": false,
+      "fields": [
+        "credential",
+        "quota_file"
+      ],
+      "units": [
+        "credits",
+        "percent"
+      ]
+    },
+    {
+      "id": "bedrock",
+      "name": "AWS Bedrock",
+      "icon": "ProviderIcon-bedrock.svg",
+      "en": "Select the region, then enter AWS keys. Budgets use USD only. Cost Explorer and CloudWatch queries can incur charges.",
+      "ko": "리전을 선택한 후 AWS 키를 입력하세요. 예산 비교는 USD만 지원합니다. Cost Explorer와 CloudWatch 조회 시 비용이 발생할 수 있습니다.",
+      "paid": true,
+      "fields": [
+        "api_key",
+        "access_key_id",
+        "session_token",
+        "region",
+        "budget"
+      ],
+      "units": [
+        "USD",
+        "EUR",
+        "tokens",
+        "requests",
+        "percent"
+      ]
+    },
+    {
+      "id": "azureopenai",
+      "name": "Azure OpenAI",
+      "icon": "OpenAI.svg",
+      "en": "Deployment validation sends a small model request that may incur a charge.",
+      "ko": "배포를 확인할 때 소량의 모델 요청 비용이 발생할 수 있습니다.",
+      "paid": true,
+      "fields": [
+        "api_key",
+        "endpoint",
+        "deployment",
+        "api_version"
+      ],
+      "units": [
+        "status"
+      ]
+    },
+    {
+      "id": "chutes",
+      "name": "Chutes",
+      "icon": "ProviderIcon-chutes.svg",
+      "en": "Use a Chutes key with subscription access.",
+      "ko": "구독을 조회할 수 있는 Chutes 키를 입력하세요.",
+      "paid": false,
+      "fields": [
+        "api_key",
+        "endpoint"
+      ],
+      "units": [
+        "USD",
+        "percent",
+        "credits",
+        "requests",
+        "tokens"
+      ]
+    },
+    {
+      "id": "clawrouter",
+      "name": "ClawRouter",
+      "icon": "ProviderIcon-clawrouter.svg",
+      "en": "Use your ClawRouter URL and key to check the budget.",
+      "ko": "ClawRouter 주소와 키를 입력해 예산을 확인하세요.",
+      "paid": false,
+      "fields": [
+        "api_key",
+        "endpoint",
+        "budget"
+      ],
+      "units": [
+        "USD",
+        "percent",
+        "tokens",
+        "requests"
+      ]
+    },
+    {
+      "id": "clinepass",
+      "name": "ClinePass",
+      "icon": "ProviderIcon-clinepass.svg",
+      "en": "Use a ClinePass subscription key.",
+      "ko": "ClinePass 구독 키를 입력하세요.",
+      "paid": false,
+      "fields": [
+        "api_key"
+      ],
+      "units": [
+        "percent",
+        "requests"
+      ]
+    },
+    {
+      "id": "codebuff",
+      "name": "Codebuff",
+      "icon": "ProviderIcon-codebuff.svg",
+      "en": "Connect a Codebuff token for weekly limits.",
+      "ko": "주간 한도를 조회할 Codebuff 토큰을 입력하세요.",
+      "paid": false,
+      "fields": [
+        "token",
+        "include_subscription"
+      ],
+      "units": [
+        "credits",
+        "percent"
+      ]
+    },
+    {
+      "id": "commandcode",
+      "name": "Command Code",
+      "icon": "commandcode.svg",
+      "en": "Use your Command Code key and select an organization if needed.",
+      "ko": "Command Code 키를 입력하고 필요한 경우 조직을 선택하세요.",
+      "paid": false,
+      "fields": [
+        "api_key",
+        "organization_id"
+      ],
+      "units": [
+        "credits",
+        "percent"
+      ]
+    },
+    {
+      "id": "crof",
+      "name": "Crof",
+      "icon": "ProviderIcon-crof.svg",
+      "en": "Enter a Crof key with account usage access.",
+      "ko": "계정 사용량을 읽을 수 있는 Crof 키를 입력하세요.",
+      "paid": false,
+      "fields": [
+        "api_key"
+      ],
+      "units": [
+        "USD",
+        "requests",
+        "percent"
+      ]
+    },
+    {
+      "id": "deepgram",
+      "name": "Deepgram",
+      "icon": "ProviderIcon-deepgram.svg",
+      "en": "Enter a Deepgram project ID and usage key.",
+      "ko": "Deepgram 프로젝트 ID와 사용량 조회 키를 입력하세요.",
+      "paid": false,
+      "fields": [
+        "api_key",
+        "project_id",
+        "endpoint"
+      ],
+      "units": [
+        "hours",
+        "requests",
+        "tokens",
+        "characters"
+      ]
+    },
+    {
+      "id": "deepinfra",
+      "name": "DeepInfra",
+      "icon": "ProviderIcon-deepinfra.svg",
+      "en": "Use a DeepInfra key with billing access.",
+      "ko": "청구 내역을 볼 수 있는 DeepInfra 키를 입력하세요.",
+      "paid": false,
+      "fields": [
+        "api_key"
+      ],
+      "units": [
+        "USD",
+        "percent"
+      ]
+    },
+    {
+      "id": "deepseek",
+      "name": "DeepSeek",
+      "icon": "ProviderIcon-deepseek.svg",
+      "en": "Enter an API key for the live balance. You can also select DeepSeek usage and cost report JSON files for daily activity.",
+      "ko": "실시간 잔액을 보려면 API 키를 입력하세요. 일별 내역은 DeepSeek 사용량 및 비용 보고서 JSON 파일로도 볼 수 있습니다.",
+      "paid": false,
+      "fields": [
+        "api_key",
+        "quota_file",
+        "cost_file"
+      ],
+      "units": [
+        "USD",
+        "CNY",
+        "requests",
+        "tokens",
+        "keys"
+      ]
+    },
+    {
+      "id": "devin",
+      "name": "Devin",
+      "icon": "ProviderIcon-devin.svg",
+      "en": "Enter your Devin token and organization ID or slug.",
+      "ko": "Devin 토큰과 조직 ID 또는 조직 주소의 슬러그를 입력하세요.",
+      "paid": false,
+      "fields": [
+        "token",
+        "organization_id"
+      ],
+      "units": [
+        "percent",
+        "USD"
+      ]
+    },
+    {
+      "id": "doubao",
+      "name": "Doubao",
+      "icon": "ProviderIcon-doubao.svg",
+      "en": "Enter the Volcengine secret key and access key ID. Coding Plan and Agent Plan lookups may incur charges.",
+      "ko": "Volcengine 비밀 키와 액세스 키 ID를 입력하세요. Coding Plan과 Agent Plan 조회에 비용이 발생할 수 있습니다.",
+      "paid": true,
+      "fields": [
+        "api_key",
+        "access_key_id",
+        "region"
+      ],
+      "units": [
+        "percent",
+        "AFP",
+        "status"
+      ]
+    },
+    {
+      "id": "factory",
+      "name": "Droid",
+      "icon": "ProviderIcon-factory.svg",
+      "en": "Use a Factory key with billing access.",
+      "ko": "청구 내역을 읽을 수 있는 Factory 키를 입력하세요.",
+      "paid": false,
+      "fields": [
+        "api_key"
+      ],
+      "units": [
+        "tokens",
+        "USD",
+        "percent"
+      ]
+    },
+    {
+      "id": "elevenlabs",
+      "name": "ElevenLabs",
+      "icon": "ProviderIcon-elevenlabs.svg",
+      "en": "Use an ElevenLabs key with subscription access.",
+      "ko": "구독 정보를 볼 수 있는 ElevenLabs 키를 입력하세요.",
+      "paid": false,
+      "fields": [
+        "api_key"
+      ],
+      "units": [
+        "credits",
+        "percent"
+      ]
+    },
+    {
+      "id": "fireworks",
+      "name": "Fireworks",
+      "icon": "ProviderIcon-fireworks.svg",
+      "en": "Enter the Fireworks billing account ID and API key. Check the selected account if it changes or disappears.",
+      "ko": "Fireworks 청구 계정 ID와 API 키를 입력하세요. 계정이 변경되거나 삭제된 경우 활성 계정 ID를 다시 확인하세요.",
+      "paid": false,
+      "fields": [
+        "api_key",
+        "account_id"
+      ],
+      "units": [
+        "USD",
+        "EUR"
+      ]
+    },
+    {
+      "id": "grok",
+      "name": "Grok",
+      "icon": "grok.svg",
+      "en": "Use an authorized Grok CLI token or select a CLI or web billing summary JSON.",
+      "ko": "공식 Grok CLI 토큰을 사용하거나 CLI·웹의 결제 사용량 요약 JSON을 선택하세요.",
+      "paid": false,
+      "fields": [
+        "token",
+        "quota_file"
+      ],
+      "units": [
+        "credits",
+        "percent"
+      ]
+    },
+    {
+      "id": "groq",
+      "name": "Groq",
+      "icon": "ProviderIcon-groq.svg",
+      "en": "For rate limits enter a trusted HTTPS API base including /v1, then an organization key with metrics access. For daily activity choose the Groq Console usage JSON.",
+      "ko": "한도 조회 시 /v1을 포함한 신뢰하는 HTTPS API 주소를 설정한 뒤 지표 조회용 조직 키를 입력하세요. 일별 내역은 Groq Console 사용량 JSON을 선택하세요.",
+      "paid": false,
+      "fields": [
+        "api_key",
+        "endpoint",
+        "quota_file"
+      ],
+      "units": [
+        "tokens/min",
+        "requests/min",
+        "hits/min",
+        "requests",
+        "tokens",
+        "USD"
+      ]
+    },
+    {
+      "id": "ibmbob",
+      "name": "IBM Bob",
+      "icon": "ProviderIcon-ibmbob.svg",
+      "en": "Enter a team API key for your IBM Bob subscription.",
+      "ko": "IBM Bob 구독의 팀 API 키를 입력하세요.",
+      "paid": false,
+      "fields": [
+        "api_key",
+        "team_id"
+      ],
+      "units": [
+        "Bobcoins",
+        "percent"
+      ]
+    },
+    {
+      "id": "jetbrains",
+      "name": "JetBrains AI",
+      "icon": "ProviderIcon-jetbrains.svg",
+      "en": "Select the local AI quota file for your JetBrains IDE.",
+      "ko": "JetBrains IDE의 로컬 AI 한도 파일을 선택하세요.",
+      "paid": false,
+      "fields": [
+        "quota_file"
+      ],
+      "units": [
+        "credits",
+        "percent"
+      ]
+    },
+    {
+      "id": "kilo",
+      "name": "Kilo",
+      "icon": "ProviderIcon-kilo.svg",
+      "en": "Authorize Kilo credit and Pass usage. Enter an organization ID for a team subscription.",
+      "ko": "Kilo 기본 크레딧과 Pass 사용량 조회를 승인하세요. 팀 구독은 조직 ID를 입력하세요.",
+      "paid": false,
+      "fields": [
+        "token",
+        "organization_id"
+      ],
+      "units": [
+        "USD",
+        "percent"
+      ]
+    },
+    {
+      "id": "kimi",
+      "name": "Kimi Code",
+      "icon": "ProviderIcon-kimi.svg",
+      "en": "Use a Kimi Code key or select a CLI or web usage summary JSON. Set a custom trusted HTTPS base URL before entering its key.",
+      "ko": "Kimi Code 키를 사용하거나 CLI·웹의 사용량 요약 JSON을 선택하세요. 맞춤 서버는 키보다 먼저 신뢰할 수 있는 HTTPS 기본 주소를 설정하세요.",
+      "paid": false,
+      "fields": [
+        "api_key",
+        "endpoint",
+        "quota_file"
+      ],
+      "units": [
+        "requests",
+        "percent"
+      ]
+    },
+    {
+      "id": "kiro",
+      "name": "Kiro",
+      "icon": "ProviderIcon-kiro.svg",
+      "en": "Enter the profile ARN, region (us-east-1 or eu-central-1) and Kiro token, or select usage JSON. Manage your plan at https://app.kiro.dev/account/usage",
+      "ko": "프로필 ARN·리전(us-east-1, eu-central-1)·Kiro 토큰을 입력하거나 사용량 JSON을 선택하세요. 요금제 관리 https://app.kiro.dev/account/usage",
+      "paid": false,
+      "fields": [
+        "token",
+        "region",
+        "profile_arn",
+        "quota_file"
+      ],
+      "units": [
+        "credits",
+        "percent",
+        "USD"
+      ]
+    },
+    {
+      "id": "litellm",
+      "name": "LiteLLM",
+      "icon": "ProviderIcon-litellm.svg",
+      "en": "Enter your LiteLLM proxy URL and virtual key.",
+      "ko": "LiteLLM 프록시 주소와 가상 키를 입력하세요.",
+      "paid": false,
+      "fields": [
+        "api_key",
+        "endpoint"
+      ],
+      "units": [
+        "USD",
+        "percent"
+      ]
+    },
+    {
+      "id": "llmproxy",
+      "name": "LLM Proxy",
+      "icon": "ProviderIcon-llmproxy.svg",
+      "en": "Enter the HTTPS URL of your trusted proxy and its key.",
+      "ko": "사용하는 프록시의 HTTPS 주소와 키를 입력하세요.",
+      "paid": false,
+      "fields": [
+        "api_key",
+        "endpoint"
+      ],
+      "units": [
+        "USD",
+        "tokens",
+        "percent",
+        "requests"
+      ]
+    },
+    {
+      "id": "longcat",
+      "name": "LongCat",
+      "icon": "ProviderIcon-longcat.svg",
+      "en": "Connect your LongCat account to read limits.",
+      "ko": "LongCat 계정의 한도 조회를 승인하세요.",
+      "paid": false,
+      "fields": [
+        "credential"
+      ],
+      "units": [
+        "tokens",
+        "percent"
+      ]
+    },
+    {
+      "id": "manus",
+      "name": "Manus",
+      "icon": "ProviderIcon-manus.svg",
+      "en": "Connect your Manus account to check credits.",
+      "ko": "크레딧을 확인할 Manus 계정을 연결하세요.",
+      "paid": false,
+      "fields": [
+        "credential"
+      ],
+      "units": [
+        "credits",
+        "percent"
+      ]
+    },
+    {
+      "id": "minimax",
+      "name": "MiniMax",
+      "icon": "ProviderIcon-minimax.svg",
+      "en": "Use a MiniMax Coding Plan key for global or cn, or select a usage JSON with model quotas and billing records.",
+      "ko": "global·cn 리전의 MiniMax Coding Plan 키를 사용하거나 모델별 한도와 청구 내역이 담긴 사용량 JSON을 선택하세요.",
+      "paid": false,
+      "fields": [
+        "api_key",
+        "region",
+        "quota_file"
+      ],
+      "units": [
+        "percent",
+        "points",
+        "tokens",
+        "models",
+        "USD",
+        "CNY"
+      ]
+    },
+    {
+      "id": "mistral",
+      "name": "Mistral",
+      "icon": "ProviderIcon-mistral.svg",
+      "en": "Connect the Mistral billing account. Vibe uses separate, optional console authorization.",
+      "ko": "Mistral 결제 계정을 연결하세요. Vibe 조회에는 별도 콘솔 인증을 추가할 수 있습니다.",
+      "paid": false,
+      "fields": [
+        "credential",
+        "vibe_credential",
+        "vibe_csrf"
+      ],
+      "units": [
+        "USD",
+        "EUR",
+        "tokens",
+        "percent"
+      ]
+    },
+    {
+      "id": "moonshot",
+      "name": "Moonshot / Kimi Open Platform",
+      "icon": "ProviderIcon-kimi.svg",
+      "en": "Select intl (USD) or cn (CNY) first. Re-enter the Moonshot key when switching regions.",
+      "ko": "먼저 intl(USD) 또는 cn(CNY)을 선택하세요. 리전을 바꾸면 해당 리전의 Moonshot 키를 다시 입력해야 합니다.",
+      "paid": false,
+      "fields": [
+        "api_key",
+        "region"
+      ],
+      "units": [
+        "USD",
+        "CNY"
+      ]
+    },
+    {
+      "id": "neuralwatt",
+      "name": "Neuralwatt",
+      "icon": "ProviderIcon-neuralwatt.svg",
+      "en": "Enter a Neuralwatt quota key.",
+      "ko": "Neuralwatt 한도 조회 키를 입력하세요.",
+      "paid": false,
+      "fields": [
+        "api_key"
+      ],
+      "units": [
+        "kWh",
+        "USD",
+        "percent"
+      ]
+    },
+    {
+      "id": "notion",
+      "name": "Notion AI",
+      "icon": "ProviderIcon-notion.svg",
+      "en": "Connect the Notion workspace that uses AI.",
+      "ko": "AI를 사용하는 Notion 워크스페이스를 연결하세요.",
+      "paid": false,
+      "fields": [
+        "credential",
+        "workspace_id"
+      ],
+      "units": [
+        "credits",
+        "percent",
+        "status"
+      ]
+    },
+    {
+      "id": "opencode-zen",
+      "name": "OpenCode Zen",
+      "icon": "ProviderIcon-opencode.svg",
+      "en": "Connect your OpenCode Zen workspace.",
+      "ko": "OpenCode Zen 워크스페이스를 연결하세요.",
+      "paid": false,
+      "fields": [
+        "credential",
+        "workspace_id"
+      ],
+      "units": [
+        "USD",
+        "percent"
+      ]
+    },
+    {
+      "id": "perplexity",
+      "name": "Perplexity",
+      "icon": "ProviderIcon-perplexity.svg",
+      "en": "Connect your Perplexity account to read available credits.",
+      "ko": "Perplexity 계정을 연결해 사용 가능한 크레딧을 확인하세요.",
+      "paid": false,
+      "fields": [
+        "credential"
+      ],
+      "units": [
+        "credits",
+        "percent"
+      ]
+    },
+    {
+      "id": "poe",
+      "name": "Poe",
+      "icon": "ProviderIcon-poe.svg",
+      "en": "Use your Poe API key to check points.",
+      "ko": "Poe API 키로 포인트를 확인하세요.",
+      "paid": false,
+      "fields": [
+        "api_key"
+      ],
+      "units": [
+        "points",
+        "requests",
+        "USD"
+      ]
+    },
+    {
+      "id": "qoder",
+      "name": "Qoder",
+      "icon": "ProviderIcon-qoder.svg",
+      "en": "Select intl or cn before connecting your Qoder account.",
+      "ko": "intl 또는 cn 리전을 선택한 후 Qoder 계정을 연결하세요.",
+      "paid": false,
+      "fields": [
+        "credential",
+        "region"
+      ],
+      "units": [
+        "credits",
+        "percent"
+      ]
+    },
+    {
+      "id": "qwencloud",
+      "name": "Qwen Cloud",
+      "icon": "ProviderIcon-qwencloud.svg",
+      "en": "Authorize the Qwen Cloud individual Token Plan gateway and supply the paired security token.",
+      "ko": "Qwen Cloud 개인용 Token Plan 게이트웨이를 승인하고 연결된 보안 토큰을 입력하세요.",
+      "paid": false,
+      "fields": [
+        "credential",
+        "sec_token",
+        "csrf"
+      ],
+      "units": [
+        "percent",
+        "credits",
+        "status"
+      ]
+    },
+    {
+      "id": "sakana",
+      "name": "Sakana AI",
+      "icon": "ProviderIcon-sakana.svg",
+      "en": "Connect your Sakana AI account to read usage.",
+      "ko": "Sakana AI 계정의 사용량 조회를 승인하세요.",
+      "paid": false,
+      "fields": [
+        "credential"
+      ],
+      "units": [
+        "USD",
+        "percent"
+      ]
+    },
+    {
+      "id": "stepfun",
+      "name": "StepFun",
+      "icon": "ProviderIcon-stepfun.svg",
+      "en": "Use the paired Step Plan token and device ID authorized for this account.",
+      "ko": "이 계정에 승인된 Step Plan 토큰과 해당 기기 ID를 입력하세요.",
+      "paid": false,
+      "fields": [
+        "token",
+        "device_id"
+      ],
+      "units": [
+        "percent"
+      ]
+    },
+    {
+      "id": "sub2api",
+      "name": "sub2api",
+      "icon": "ProviderIcon-sub2api.svg",
+      "en": "Enter your gateway URL and sub2api group key.",
+      "ko": "게이트웨이 주소와 sub2api 그룹 키를 입력하세요.",
+      "paid": false,
+      "fields": [
+        "api_key",
+        "endpoint"
+      ],
+      "units": [
+        "USD",
+        "percent",
+        "requests",
+        "tokens"
+      ]
+    },
+    {
+      "id": "synthetic",
+      "name": "Synthetic",
+      "icon": "ProviderIcon-synthetic.svg",
+      "en": "Enter a Synthetic subscription key.",
+      "ko": "Synthetic 구독 키를 입력하세요.",
+      "paid": false,
+      "fields": [
+        "api_key"
+      ],
+      "units": [
+        "requests",
+        "percent",
+        "USD"
+      ]
+    },
+    {
+      "id": "t3chat",
+      "name": "T3 Chat",
+      "icon": "ProviderIcon-t3chat.svg",
+      "en": "Connect the T3 Chat account holding your subscription.",
+      "ko": "구독 중인 T3 Chat 계정을 연결하세요.",
+      "paid": false,
+      "fields": [
+        "credential"
+      ],
+      "units": [
+        "messages",
+        "percent"
+      ]
+    },
+    {
+      "id": "venice",
+      "name": "Venice",
+      "icon": "ProviderIcon-venice.svg",
+      "en": "Use a Venice key with balance access.",
+      "ko": "잔액을 조회할 수 있는 Venice 키를 입력하세요.",
+      "paid": false,
+      "fields": [
+        "api_key"
+      ],
+      "units": [
+        "DIEM",
+        "USD",
+        "percent"
+      ]
+    },
+    {
+      "id": "vertexai",
+      "name": "Vertex AI",
+      "icon": "ProviderIcon-vertexai.svg",
+      "en": "Grant Google Cloud quota access for your Vertex AI project.",
+      "ko": "Vertex AI 프로젝트의 Google Cloud 한도 조회를 승인하세요.",
+      "paid": false,
+      "fields": [
+        "token",
+        "project_id",
+        "region"
+      ],
+      "units": [
+        "percent",
+        "quota"
+      ]
+    },
+    {
+      "id": "warp",
+      "name": "Warp",
+      "icon": "ProviderIcon-warp.svg",
+      "en": "Connect your Warp account to read request limits.",
+      "ko": "요청 한도를 조회할 Warp 계정을 연결하세요.",
+      "paid": false,
+      "fields": [
+        "token"
+      ],
+      "units": [
+        "requests",
+        "credits",
+        "percent"
+      ]
+    },
+    {
+      "id": "wayfinder",
+      "name": "Wayfinder",
+      "icon": "ProviderIcon-wayfinder.svg",
+      "en": "Start the Wayfinder gateway on this computer.",
+      "ko": "이 컴퓨터에서 Wayfinder 게이트웨이를 시작하세요.",
+      "paid": false,
+      "fields": [
+        "endpoint"
+      ],
+      "units": [
+        "status",
+        "requests",
+        "tokens",
+        "USD",
+        "percent",
+        "models",
+        "ms"
+      ]
+    },
+    {
+      "id": "windsurf",
+      "name": "Windsurf",
+      "icon": "ProviderIcon-windsurf.svg",
+      "en": "Enter the Windsurf account JSON on one line, or choose cachedPlanInfo JSON or Windsurf/User/globalStorage/state.vscdb for local plan usage only.",
+      "ko": "Windsurf 계정 JSON을 한 줄로 입력하거나 로컬 한도만 보려면 cachedPlanInfo JSON 또는 Windsurf/User/globalStorage/state.vscdb를 선택하세요.",
+      "paid": false,
+      "fields": [
+        "token",
+        "quota_file"
+      ],
+      "units": [
+        "credits",
+        "percent",
+        "messages",
+        "actions"
+      ]
+    },
+    {
+      "id": "xai",
+      "name": "xAI",
+      "icon": "ProviderIcon-xai.svg",
+      "en": "Enter an xAI management key and team ID.",
+      "ko": "xAI 관리 키와 팀 ID를 입력하세요.",
+      "paid": false,
+      "fields": [
+        "api_key",
+        "team_id"
+      ],
+      "units": [
+        "USD"
+      ]
+    },
+    {
+      "id": "mimo",
+      "name": "Xiaomi MiMo",
+      "icon": "ProviderIcon-mimo.svg",
+      "en": "Connect your MiMo subscription or choose the local MiMo usage summary JSON. Local token totals do not indicate subscription limits.",
+      "ko": "MiMo 구독을 연결하거나 로컬 MiMo 사용량 요약 JSON을 선택하세요. 로컬 토큰 합계로 구독 한도를 추정하지 않습니다.",
+      "paid": false,
+      "fields": [
+        "credential",
+        "quota_file"
+      ],
+      "units": [
+        "credits",
+        "CNY",
+        "USD",
+        "percent",
+        "tokens",
+        "sessions"
+      ]
+    },
+    {
+      "id": "zed",
+      "name": "Zed",
+      "icon": "ProviderIcon-zed.svg",
+      "en": "Enter your Zed user ID and authorize your subscription.",
+      "ko": "Zed 사용자 ID를 입력하고 구독 정보 조회를 승인하세요.",
+      "paid": false,
+      "fields": [
+        "token",
+        "user_id"
+      ],
+      "units": [
+        "predictions",
+        "percent"
+      ]
+    },
+    {
+      "id": "zenmux",
+      "name": "ZenMux",
+      "icon": "ProviderIcon-zenmux.svg",
+      "en": "Use your ZenMux management key.",
+      "ko": "ZenMux 관리 키를 입력하세요.",
+      "paid": false,
+      "fields": [
+        "api_key"
+      ],
+      "units": [
+        "flows",
+        "USD",
+        "percent"
+      ]
+    },
+    {
+      "id": "zoommate",
+      "name": "ZoomMate",
+      "icon": "ProviderIcon-zoommate.svg",
+      "en": "Connect your ZoomMate account to read credits.",
+      "ko": "ZoomMate 계정을 연결해 크레딧을 확인하세요.",
+      "paid": false,
+      "fields": [
+        "token"
+      ],
+      "units": [
+        "credits",
+        "percent"
+      ]
+    }
+  ]
+}

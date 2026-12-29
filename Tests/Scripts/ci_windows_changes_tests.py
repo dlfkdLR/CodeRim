@@ -2,11 +2,46 @@
 """Verify native Windows selection using real disposable Git histories."""
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import unittest
 
 SCRIPT = Path(__file__).resolve().parents[2] / 'Scripts/ci_windows_changes.sh'
+
+
+class WindowsCandidateTests(unittest.TestCase):
+    def test_native_rust_checks_run_in_parallel_with_the_legacy_build(self):
+        workflow = (SCRIPT.parents[1] / '.github/workflows/windows.yml').read_text(encoding='utf-8')
+
+        def job(name):
+            return re.search(rf'^  {name}:\n(.*?)(?=^  [\w-]+:|\Z)', workflow, re.M | re.S)[1]
+
+        for name, arch, runner in [('native-x64', 'x64', 'windows-2025'),
+                                   ('windows-arm64-tests', 'arm64', 'windows-11-arm')]:
+            with self.subTest(architecture=arch):
+                legacy = job(name)
+                candidate = job('rust-' + arch)
+                self.assertIn('runs-on: ' + runner, legacy)
+                self.assertIn('runs-on: ' + runner, candidate)
+                self.assertIn('needs: windows-changes\n', candidate)
+                self.assertIn('fail-fast: false', candidate)
+                self.assertIn("""github.event_name == 'pull_request' && '["pr-app","pr-data"]' || '["workspace","candidate"]'""", candidate)
+                self.assertIn('-Phase ${{ matrix.phase }}', candidate)
+                self.assertIn("format('-{0}', matrix.phase)", candidate)
+                self.assertIn("inputs.msi_handoff != true && needs.windows-changes.outputs.windows == 'true'", candidate)
+                self.assertNotIn('ci-windows.ps1', legacy)
+                for step in ('test-installer.ps1', 'test-native.ps1', 'test-msix.ps1'):
+                    self.assertIn('Windows/Scripts/' + step, legacy)
+                    self.assertNotIn('Windows/Scripts/' + step, candidate)
+                self.assertIn(f'ci-windows.ps1 -Architecture {arch} -DisposableHost', candidate)
+                self.assertNotIn('continue-on-error', candidate)
+                self.assertNotIn('secrets.', candidate)
+                self.assertIn('if-no-files-found: error', candidate)
+                reports = '${{ runner.temp }}/CodeRim-Rust-' + arch + '/evidence/*.json'
+                paths = candidate.split('          path: |', 1)[1].strip().splitlines()
+                self.assertEqual([line.strip() for line in paths], [reports, reports + '.sha256'])
+        self.assertNotIn('ci-windows.ps1', workflow.split('\n  msi-handoff:\n', 1)[1])
 
 
 class WindowsChangesTests(unittest.TestCase):
@@ -43,8 +78,26 @@ class WindowsChangesTests(unittest.TestCase):
     def test_unchanged_tree_needs_no_windows_runner(self):
         self.expect(False)
 
+    def test_pull_request_scopes_keep_native_packages_for_full_runs(self):
+        def scopes(event):
+            output = subprocess.check_output(['bash', str(SCRIPT), self.base, event],
+                                             cwd=self.root, env=self.env, text=True)
+            return dict(line.split('=') for line in output.splitlines())
+
+        self.write('rust/apps/desktop/src/main.rs')
+        self.commit()
+        self.assertEqual(scopes('pull_request'), dict(windows='true', dotnet='false', packages='false'))
+        self.write('Windows/src/App.cs')
+        self.commit()
+        self.assertEqual(scopes('pull_request'), dict(windows='true', dotnet='true', packages='false'))
+        for event in ('push', 'workflow_dispatch'):
+            self.assertEqual(scopes(event), dict(windows='true', dotnet='true', packages='true'))
+
     def test_docs_apple_and_relay_changes_need_no_windows_runner(self):
         for path in ['Documentation/plan.md', 'README.md', 'Sources/CodeRim/App.swift',
+                     'rust/platform/macos/src/lib.rs', 'rust/platform/apple-bridge/src/lib.rs',
+                     'rust/compat/baseline/macos/Reference.swift', 'rust/compat/baseline/macos/verify.py',
+                     'rust/compat/baseline/macos/build-reference.sh', 'rust/README.md', 'rust/crates/domain/README.md',
                      'MobileRelay/src/http.mjs', '.github/workflows/ci.yml']:
             self.write(path)
         self.commit()
@@ -52,8 +105,16 @@ class WindowsChangesTests(unittest.TestCase):
 
     def test_each_windows_or_shared_input_requires_windows(self):
         for path in ['Windows/new.cs', 'Sources/CodeRim/Resources/ProviderScripts/provider.mjs',
+                     'Sources/CodeRimShared/CompanionProviderID.swift', 'website/providers.js',
+                     'rust/crates/mobile/README.md', 'rust/crates/providers/README.md',
                      'Tests/Fixtures/contract.json', '.gitattributes', '.github/workflows/windows.yml',
-                     'Scripts/ci_windows_changes.sh', 'Scripts/ci_required_result.sh']:
+                     '.github/actions/cargo-cache/action.yml',
+                     'LICENSE', 'NOTICE', 'rust/compat/baseline/macos/schema.sql',
+                     'rust/compat/baseline/macos/inputs/codex/current.jsonl',
+                     'rust/compat/baseline/macos/benchmark.py', 'rust/compat/baseline/macos/release-samples.json',
+                     'rust/platform/windows/packaging/ci-windows.ps1', 'Tests/Scripts/ci_windows_changes_tests.py',
+                     'rust/Cargo.lock', 'rust/crates/domain/src/lib.rs', 'rust/platform/windows/src/lib.rs',
+                     'rust/apps/desktop/src/main.rs', 'Scripts/verify_rust.py', 'Scripts/ci_windows_changes.sh', 'Scripts/ci_required_result.sh']:
             with self.subTest(path=path):
                 self.base = self.git('rev-parse', 'HEAD').strip()
                 self.write(path)
@@ -82,6 +143,14 @@ class WindowsChangesTests(unittest.TestCase):
     def test_moving_windows_code_to_an_excluded_tree_still_requires_windows(self):
         (self.root / 'Documentation').mkdir()
         self.git('mv', 'Windows/original.cs', 'Documentation/original.md')
+        self.commit()
+        self.expect(True)
+
+    def test_deleted_shared_rust_input_requires_windows(self):
+        self.write('rust/crates/domain/src/lib.rs')
+        self.commit()
+        self.base = self.git('rev-parse', 'HEAD').strip()
+        self.git('rm', 'rust/crates/domain/src/lib.rs')
         self.commit()
         self.expect(True)
 

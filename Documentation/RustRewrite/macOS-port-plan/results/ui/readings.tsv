@@ -1,0 +1,182 @@
+provider	index	id	kind	hidden_in_sharing	label_ko	reading_ko	label_en	reading_en
+codex	1	primary	Headline	0	5시간	60% 사용 · 40% 남음	5h	60% used · 40% left
+claude	1	primary	Headline	0	5시간	35% 사용 · 65% 남음	5h	35% used · 65% left
+copilot	1	premium_interactions	Headline	0	프리미엄 상호작용	85% 사용 · 요청 3회 남음 (15%)	premium interactions	85% used · 3 requests left (15%)
+copilot	2	suggestions	Additional	0	추천	요청 40회 사용	suggestions	40 requests used
+cursor	1	auto	Headline	0	자동 모드 사용량	0% 사용 · 100% 남음	Auto usage	0% used · 100% left
+cursor	2	api	Additional	0	API 사용량	25% 사용 · 75% 남음	API usage	25% used · 75% left
+grok	1	credits	Headline	0	build	35% 사용 · 65% 남음	build	35% used · 65% left
+opencode	1	rolling	Headline	0	5시간 한도	11% 사용 · 89% 남음	5h limit	11% used · 89% left
+opencode	2	weekly	Additional	0	주간 한도	42% 사용 · 58% 남음	Weekly limit	42% used · 58% left
+opencode	3	monthly	Additional	0	월간 한도	50% 사용 · 50% 남음	Monthly limit	50% used · 50% left
+commandcode	1	monthly	Headline	0	월간 한도	25% 사용 · 75% 남음	Monthly limit	25% used · 75% left
+commandcode	2	fiveHour	Additional	0	5시간 한도	40% 사용 · 60% 남음	5h limit	40% used · 60% left
+glm	1	5 hours	Headline	0	5시간	250 토큰 사용 (25%) · 75% 남음	5 hours	250 tokens used (25%) · 75% left
+glm	2	hourly	Additional	0	시간당 토큰	15 토큰 사용	Hourly tokens	15 tokens used
+glm	3	daily	Additional	0	일간 토큰	450 토큰 사용	Daily tokens	450 tokens used
+ollama	1	monthly	Headline	0	월간 사용량	15% 사용 · 85% 남음	Monthly usage	15% used · 85% left
+ollama	2	monthly.test-model	Additional	0	test-model	요청 5회 사용	test-model	5 requests used
+gemini	1	gemini-model	Headline	0	gemini-model	30% 사용 · 70% 남음	gemini-model	30% used · 70% left
+ollama-local	1	loaded	Headline	0	로드된 모델	모델 1개 사용	Loaded models	1 model used
+ollama-local	2	model.tool	Additional	1	tool	2 MB	tool	2 MB
+openai	1	spend	Headline	1	최근 30일	1.23 USD	Last 30 days	1.23 USD
+openai	2	requests	Additional	0	요청	요청 2회 사용	Requests	2 requests used
+openai	3	tokens	Additional	0	토큰	109 토큰 사용	Tokens	109 tokens used
+openai	4	cached	Additional	0	캐시 입력	11 토큰 사용	Cached input	11 tokens used
+azureopenai	1	deployment	Headline	1	배포 확인 완료 · 모델	fixture-model	Deployment verified · model	fixture-model
+clinepass	1	five_hour	Headline	0	5시간	32% 사용 · 68% 남음	5 hours	32% used · 68% left
+clinepass	2	weekly	Additional	0	주간	4% 사용 · 96% 남음	Weekly	4% used · 96% left
+opencode-zen	1	rolling	Headline	0	5시간 한도	32% 사용 · 68% 남음	5h limit	32% used · 68% left
+opencode-zen	2	weekly	Additional	0	주간 한도	10% 사용 · 90% 남음	Weekly limit	10% used · 90% left
+alibaba	1	five-hour	Headline	0	5시간 한도	요청 8회 사용 (40%) · 요청 12회 남음 (60%) · 한도 요청 20회	5-hour limit	8 requests used (40%) · 12 requests left (60%) · Limit 20 requests
+alibaba	2	weekly	Additional	0	주간 한도	요청 50회 사용 (50%) · 요청 50회 남음 (50%) · 한도 요청 100회	Weekly limit	50 requests used (50%) · 50 requests left (50%) · Limit 100 requests
+alibaba	3	monthly	Additional	0	월간 한도	요청 51회 사용 (10%) · 요청 449회 남음 (90%) · 한도 요청 500회	Monthly limit	51 requests used (10%) · 449 requests left (90%) · Limit 500 requests
+alibabatokenplan	1	quota	Headline	0	Token Plan 한도	25% 사용 · 75% 남음 · 250.00 / 1000.00 크레딧	Token Plan allowance	25% used · 75% left · 250.00 / 1000.00 credits
+qwencloud	1	five-hour	Headline	0	5시간 한도	25% 사용 · 75% 남음 · 한도 100	5-hour limit	25% used · 75% left · Allowance 100
+qwencloud	2	weekly	Additional	0	주간 한도	60% 사용 · 40% 남음 · 한도 1000	Weekly limit	60% used · 40% left · Allowance 1000
+factory	1	standard.fiveHour	Headline	0	5시간 한도	31% 사용 · 69% 남음	5h limit	31% used · 69% left
+factory	2	standard.weekly	Additional	0	주간 한도	18% 사용 · 82% 남음	Weekly limit	18% used · 82% left
+factory	3	standard.monthly	Additional	0	월간 한도	0% 사용 · 100% 남음	Monthly limit	0% used · 100% left
+factory	4	extra	Balance	1	추가 사용 잔액	1.12 USD	Extra usage balance	1.12 USD
+fireworks	1	spend	Headline	1	최근 30일	12.75 USD	Last 30 days	12.75 USD
+gemini-cli	1	gemini-pro	Headline	0	gemini-pro	68% 사용 · 32% 남음	gemini-pro	68% used · 32% left
+gemini-cli	2	lite	Additional	0	lite	90% 사용 · 10% 남음	lite	90% used · 10% left
+devin	1	daily	Headline	0	일간 한도	45% 사용 · 55% 남음	Daily limit	45% used · 55% left
+devin	2	weekly	Additional	0	주간 한도	12% 사용 · 88% 남음	Weekly limit	12% used · 88% left
+devin	3	balance	Balance	1	추가 사용 잔액	1.50 USD	Extra usage balance	1.50 USD
+minimax	1	MiniMax-M3.interval	Headline	0	MiniMax-M3	40% 사용 · 60% 남음 · 1.5× 한도	MiniMax-M3	40% used · 60% left · 1.5× quota
+minimax	2	MiniMax-M3.weekly	Additional	1	MiniMax-M3 · Weekly	무제한	MiniMax-M3 · Weekly	Unlimited
+minimax	3	points	Balance	1	남은 포인트	300.00 포인트	Points balance	300.00 points
+manus	1	monthly	Headline	0	월간 크레딧	45% 사용 · 110 크레딧 남음 (55%) · 한도 200 크레딧	Monthly credits	45% used · 110 credits left (55%) · Limit 200 credits
+manus	2	refresh	Additional	0	갱신 크레딧	80% 사용 · 10 크레딧 남음 (20%) · 한도 50 크레딧	Refresh credits	80% used · 10 credits left (20%) · Limit 50 credits
+manus	3	balance	Balance	1	남은 크레딧	120.00 크레딧	Credit balance	120.00 credits
+manus	4	free	Balance	1	무료 크레딧	20.00 크레딧	Free credits	20.00 credits
+kimi	1	limit_7d	Headline	0	주간 한도	8% 사용 · 92% 남음	Weekly limit	8% used · 92% left
+kimi	2	limit_5h	Additional	0	5시간 한도	25% 사용 · 75% 남음	5h limit	25% used · 75% left
+kilo	1	credits	Headline	0	남은 크레딧	60% 사용 · 40% 남음 · 4.00 USD 남음	Credit balance	60% used · 40% left · 4.00 USD remaining
+kilo	2	pass	Additional	0	Kilo Pass	20% 사용 · 80% 남음 · 4.00 / 20.00 USD 사용	Kilo Pass	20% used · 80% left · 4.00 / 20.00 USD used
+kilo	3	bonus	Balance	1	패스 보너스	5.00 USD	Pass bonus	5.00 USD
+kiro	1	credits	Headline	0	요금제 크레딧	30% 사용 · 70% 남음 · 15.00 / 50.00 크레딧	Plan credits	30% used · 70% left · 15.00 / 50.00 credits
+kiro	2	overage	Spend	1	초과 크레딧	0.50 크레딧	Overage credits	0.50 credits
+kiro	3	charges	Spend	1	초과 요금	1.23 USD	Overage charges	1.23 USD
+vertexai	1	requests|minute|a	Headline	0	requests · a	30% 사용 · 70% 남음 · 30.00 / 100.00	requests · a	30% used · 70% left · 30.00 / 100.00
+augment	1	credits	Headline	0	크레딧	25% 사용 · 75% 남음 · 50 / 200 크레딧	Credits	25% used · 75% left · 50 / 200 credits
+jetbrains	1	quota	Headline	0	AI Assistant 크레딧	25% 사용 · 75% 남음 · 3.00 / 12.00 크레딧	AI Assistant credits	25% used · 75% left · 3.00 / 12.00 credits
+moonshot	1	balance	Headline	1	사용 가능한 잔액	30.00 USD	Available balance	30.00 USD
+amp	1	free	Headline	0	Amp Free	25% 사용 · 75% 남음 · 7.50 / 10.00 USD 남음	Amp Free	25% used · 75% left · 7.50 / 10.00 USD remaining
+amp	2	credits	Balance	1	개인 크레딧	5.00 USD	Individual credits	5.00 USD
+amp	3	workspace	Balance	1	Workspace clean	2.00 USD	Workspace clean	2.00 USD
+t3chat	1	base	Headline	0	Base	48% 사용 · 52% 남음	Base	48% used · 52% left
+t3chat	2	overage	Spend	0	초과 사용량	6% 사용 · 94% 남음	Overage	6% used · 94% left
+synthetic	1	weeklyTokenLimit	Headline	0	주간 토큰 한도	15% 사용 · 85% 남음	Weekly token limit	15% used · 85% left
+synthetic	2	subscription	Additional	0	구독	요청 2회 사용 (4%) · 96% 남음	Subscription	2 requests used (4%) · 96% left
+openrouter	1	spend	Headline	0	키 일간 지출액	40% 사용 · 60% 남음 · 4.00 / 10.00 USD	Daily key spending	40% used · 60% left · 4.00 / 10.00 USD
+openrouter	2	key-left	Balance	1	키 잔액	6.00 USD	Key remaining	6.00 USD
+openrouter	3	lifetime	Spend	1	키 누적 지출액	40.00 USD	Lifetime key spending	40.00 USD
+openrouter	4	account-credits	Balance	1	계정 구매 크레딧	20.00 USD	Account credits purchased	20.00 USD
+openrouter	5	account-usage	Spend	1	계정 사용량	5.00 USD	Account usage	5.00 USD
+openrouter	6	balance	Balance	1	잔액	15.00 USD	Remaining balance	15.00 USD
+elevenlabs	1	characters	Headline	0	구독 크레딧	3,000 크레딧 사용 (30%) · 7,000 크레딧 남음 (70%)	Subscription credits	3,000 credits used (30%) · 7,000 credits left (70%)
+warp	1	requests	Headline	0	월간 요청	요청 13회 사용 (65%) · 35% 남음	Monthly requests	13 requests used (65%) · 35% left
+warp	2	bonus	Balance	0	보너스 크레딧	50% 사용 · 5 크레딧 남음 (50%)	Bonus credits	50% used · 5 credits left (50%)
+windsurf	1	daily	Headline	0	일간	25% 사용 · 75% 남음	Daily	25% used · 75% left
+windsurf	2	weekly	Additional	0	주간	50% 사용 · 50% 남음	Weekly	50% used · 50% left
+zed	1	edit-predictions	Headline	0	편집 예측	예측 25회 사용 (50%) · 50% 남음 · 한도 예측 50회	Edit predictions	25 predictions used (50%) · 50% left · Limit 50 predictions
+zed	2	billing-elapsed	Additional	1	청구 주기	46.8% 경과	Billing cycle	46.8% elapsed
+perplexity	1	recurring	Headline	0	정기 크레딧	50% 사용 · 50% 남음 · 250 / 500 크레딧	Recurring credits	50% used · 50% left · 250 / 500 credits
+perplexity	2	purchased	Balance	0	구매한 크레딧	0% 사용 · 100% 남음 · 0 / 10 크레딧	Purchased credits	0% used · 100% left · 0 / 10 credits
+perplexity	3	bonus	Balance	0	프로모션 크레딧	0% 사용 · 100% 남음 · 0 / 35 크레딧	Promotional credits	0% used · 100% left · 0 / 35 credits
+mimo	1	credits.0	Headline	0	사용자 지정 크레딧	24% 사용 · 76% 남음 · 12 / 50 크레딧	Custom credits	24% used · 76% left · 12 / 50 credits
+mimo	2	balance	Balance	1	사용 가능한 잔액	35.00 CNY	Available balance	35.00 CNY
+mimo	3	cash	Balance	1	현금 잔액	20.00 CNY	Cash balance	20.00 CNY
+mimo	4	gift	Balance	1	증정 잔액	15.00 CNY	Gift balance	15.00 CNY
+doubao	1	session	Headline	0	세션	10% 사용 · 90% 남음	session	10% used · 90% left
+doubao	2	AFPFiveHour	Additional	0	에이전트 5시간	25% 사용 · 75% 남음 · 25.00 / 100.00 AFP	Agent 5-hour	25% used · 75% left · 25.00 / 100.00 AFP
+sakana	1	fivehour	Headline	0	5시간 한도	25% 사용 · 75% 남음	5-hour limit	25% used · 75% left
+sakana	2	weekly	Additional	0	주간 한도	60% 사용 · 40% 남음	Weekly limit	60% used · 40% left
+sakana	3	balance	Balance	1	종량제 잔액	1242.25 USD	Pay as you go balance	1242.25 USD
+abacus	1	credits	Headline	0	연산 크레딧	60% 사용 · 40% 남음 · 200 / 500 크레딧 남음	Compute credits	60% used · 40% left · 200 / 500 credits remaining
+mistral	1	vibe	Headline	0	Vibe 월간	25% 사용 · 75% 남음	Vibe monthly	25% used · 75% left
+mistral	2	spend	Spend	1	API 지출액 · 이번 달	13.5000 EUR	API spend · this month	13.5000 EUR
+mistral	3	input	Additional	0	입력 · 이번 달	10 토큰 사용	Input · this month	10 tokens used
+mistral	4	cached	Additional	0	캐시 입력 · 이번 달	5 토큰 사용	Cached input · this month	5 tokens used
+mistral	5	output	Additional	0	출력 · 이번 달	0 토큰 사용	Output · this month	0 tokens used
+mistral	6	balance	Balance	1	사용 가능한 크레딧	90.00 EUR	Available credit	90.00 EUR
+deepseek	1	USD	Headline	1	사용 가능한 잔액	3.75 USD · 유료 1.25 USD · 지급 2.50 USD	Available balance	3.75 USD · Paid 1.25 USD · Granted 2.50 USD
+deepseek	2	CNY	Balance	1	사용 가능한 잔액	10.00 CNY · 유료 10.00 CNY · 지급 0.00 CNY	Available balance	10.00 CNY · Paid 10.00 CNY · Granted 0.00 CNY
+deepinfra	1	balance	Headline	1	사용 가능한 잔액	9.75 USD	Available balance	9.75 USD
+deepinfra	2	owed	Spend	1	미납 금액	0.00 USD	Amount owed	0.00 USD
+deepinfra	3	month	Spend	1	이번 달 지출액	3.50 USD	Current month spend	3.50 USD
+codebuff	1	credits	Headline	0	크레딧	10% 사용 · 90% 남음 · 2.5 / 25 크레딧	Credits	10% used · 90% left · 2.5 / 25 credits
+codebuff	2	remaining	Balance	1	남은 크레딧	22.50 크레딧	Credits remaining	22.50 credits
+codebuff	3	weekly	Additional	0	주간 한도	5% 사용 · 95% 남음	Weekly limit	5% used · 95% left
+crof	1	requests	Headline	0	일간 요청	98% 사용 · 요청 20회 남음 (2%)	Daily requests	98% used · 20 requests left (2%)
+crof	2	credits	Balance	1	남은 크레딧	12.45 USD	Credit balance	12.45 USD
+venice	1	diem	Headline	0	DIEM 잔액	40% 사용 · 60% 남음 · 12.00 DIEM	DIEM balance	40% used · 60% left · 12.00 DIEM
+venice	2	usd	Balance	1	USD 잔액	2.25 USD	USD balance	2.25 USD
+qoder	1	credits	Headline	0	모델 크레딧	20% 사용 · 80% 남음 · 30 / 150 크레딧	Model credits	20% used · 80% left · 30 / 150 credits
+stepfun	1	five_hour_usage_left_rate	Headline	0	5시간 한도	38% 사용 · 62% 남음	5h limit	38% used · 62% left
+stepfun	2	weekly_usage_left_rate	Additional	0	주간 한도	20% 사용 · 80% 남음	Weekly limit	20% used · 80% left
+bedrock	1	monthly-spend	Headline	0	Bedrock 월간 지출액	25% 사용 · 75% 남음 · 25.00 / 100.00 USD	Monthly Bedrock spending	25% used · 75% left · 25.00 / 100.00 USD
+bedrock	2	inputTokens	Additional	0	Claude 입력 · 최근 14일	150 토큰 사용	Claude input · last 14 days	150 tokens used
+bedrock	3	outputTokens	Additional	0	Claude 출력 · 최근 14일	20 토큰 사용	Claude output · last 14 days	20 tokens used
+bedrock	4	requests	Additional	0	Claude 요청 · 최근 14일	요청 3회 사용	Claude requests · last 14 days	3 requests used
+groq	1	requests	Headline	1	요청 처리량 · 최근 5분	75.00 요청/분	Request rate · last 5 minutes	75.00 requests/min
+groq	2	tokens	Additional	1	토큰 처리량 · 최근 5분	210.00 토큰/분	Token rate · last 5 minutes	210.00 tokens/min
+groq	3	cache	Additional	1	캐시 적중률 · 최근 5분	18.00 적중/분	Cache hit rate · last 5 minutes	18.00 hits/min
+llmproxy	1	quota	Headline	0	가장 적게 남은 한도	75% 사용 · 25% 남음	Lowest remaining quota	75% used · 25% left
+llmproxy	2	requests	Additional	0	프록시 요청	요청 20회 사용	Proxy requests	20 requests used
+llmproxy	3	cost	Spend	1	예상 프록시 비용	6.20 USD	Approximate proxy cost	6.20 USD
+litellm	1	personal	Headline	0	개인 예산	25% 사용 · 75% 남음 · 20.00 USD 사용	Personal budget	25% used · 75% left · 20.00 USD used
+litellm	2	team	Additional	1	팀 예산	10.00 USD 사용	Team budget	10.00 USD used
+litellm	3	key	Spend	1	키 지출액	3.00 USD	Key spend	3.00 USD
+deepgram	1	requests	Headline	0	요청	요청 75회 사용	Requests	75 requests used
+deepgram	2	input	Additional	0	입력 토큰	500 토큰 사용	Input tokens	500 tokens used
+deepgram	3	billable	Spend	1	과금 대상	2.00 시간	Billable	2.00 hours
+poe	1	points	Headline	1	현재 잔액	123.00 포인트	Current balance	123.00 points
+poe	2	today-requests	Additional	0	요청	요청 0회 사용	Requests	0 requests used
+poe	3	today	Spend	1	포인트	-0.00 포인트	Points	-0.00 points
+poe	4	week-requests	Additional	0	요청	요청 1회 사용	Requests	1 request used
+poe	5	week	Spend	1	포인트	30.00 포인트	Points	30.00 points
+poe	6	history-requests	Additional	0	요청	요청 1회 사용	Requests	1 request used
+poe	7	history	Spend	1	포인트	30.00 포인트	Points	30.00 points
+poe	8	recent-1	Spend	1	01-13 10:00 UTC	30.00 포인트	01-13 10:00 UTC	30.00 points
+chutes	1	rolling	Headline	0	4시간 한도	20% 사용 · 80% 남음 · 20.00 / 100.00 크레딧	4-hour quota	20% used · 80% left · 20.00 / 100.00 credits
+chutes	2	monthly	Additional	0	월간 한도	25% 사용 · 75% 남음	Monthly quota	25% used · 75% left
+neuralwatt	1	subscription	Headline	0	구독 전력량	20% 사용 · 80% 남음 · 2.00 / 10.00 kWh	Subscription energy	20% used · 80% left · 2.00 / 10.00 kWh
+neuralwatt	2	key	Additional	1	키 차단 여부	차단됨	Key blocked	Blocked
+neuralwatt	3	balance	Balance	1	선불 잔액	14.00 USD	Prepaid balance	14.00 USD
+clawrouter	1	budget	Headline	0	월간 예산	25% 사용 · 75% 남음 · 2.50 / 10.00 USD	Monthly budget	25% used · 75% left · 2.50 / 10.00 USD
+clawrouter	2	actual	Spend	1	실제 비용	2.30 USD	Actual cost	2.30 USD
+clawrouter	3	ledger	Spend	1	예산 원장	월간	Budget ledger	monthly
+clawrouter	4	requestCount	Additional	0	요청	요청 2회 사용	Requests	2 requests used
+clawrouter	5	successCount	Additional	0	성공한 요청	요청 2회 사용	Successful requests	2 requests used
+clawrouter	6	errorCount	Additional	0	실패한 요청	요청 0회 사용	Failed requests	0 requests used
+clawrouter	7	inputTokens	Additional	0	입력 토큰	90 토큰 사용	Input tokens	90 tokens used
+clawrouter	8	outputTokens	Additional	0	출력 토큰	10 토큰 사용	Output tokens	10 tokens used
+clawrouter	9	totalTokens	Additional	0	총 토큰	100 토큰 사용	Total tokens	100 tokens used
+longcat	1	tokens	Headline	0	토큰 한도	350 토큰 사용 (35%) · 650 토큰 남음 (65%) · 한도 1,000 토큰	Token quota	350 tokens used (35%) · 650 tokens left (65%) · Limit 1,000 tokens
+longcat	2	fuel	Additional	0	추가 토큰 팩	100 토큰 사용 (50%) · 100 토큰 남음 (50%) · 한도 200 토큰	Fuel packs	100 tokens used (50%) · 100 tokens left (50%) · Limit 200 tokens
+sub2api	1	daily	Headline	0	일간	13% 사용 · 87% 남음 · 2.50 / 20.00 USD	Daily	13% used · 87% left · 2.50 / 20.00 USD
+sub2api	2	5h	Additional	0	5시간 한도	42% 사용 · 58% 남음 · 5.00 / 12.00 USD	5h limit	42% used · 58% left · 5.00 / 12.00 USD
+sub2api	3	balance	Balance	1	잔액	12.00 USD	Balance	12.00 USD
+wayfinder	1	gateway	Headline	1	게이트웨이	정상	Gateway	ok
+wayfinder	2	requests	Additional	0	최근 30일	요청 44회 사용	Last 30 days	44 requests used
+wayfinder	3	tokens	Additional	0	게이트웨이 토큰	32,000 토큰 사용	Gateway tokens	32,000 tokens used
+wayfinder	4	models	Additional	0	게이트웨이 모델	모델 1개 사용	Gateway models	1 model used
+wayfinder	5	decision	Additional	1	평균 결정 시간	12.00 ms	Mean decision time	12.00 ms
+wayfinder	6	saved-percent	Additional	1	절감률 · 30일	25.00%	Savings · 30 days	25.00%
+wayfinder	7	saved	Additional	1	최고 비용 경로 대비 절감액	1.25 USD	Saved vs highest-cost route	1.25 USD
+zenmux	1	quota_5_hour	Headline	0	5시간 한도	플로 2개 사용 (40%) · 플로 3개 남음 (60%) · 한도 플로 5개	5h limit	2 flows used (40%) · 3 flows left (60%) · Limit 5 flows
+zenmux	2	quota_7_day	Additional	0	주간 한도	플로 25개 사용 (25%) · 플로 75개 남음 (75%) · 한도 플로 100개	Weekly limit	25 flows used (25%) · 75 flows left (75%) · Limit 100 flows
+zenmux	3	payg-balance	Balance	1	종량제 잔액	1.25 USD	Pay as you go balance	1.25 USD
+aiand	1	spend	Headline	1	최근 30일	1.50 USD	Last 30 days	1.50 USD
+zoommate	1	credits	Headline	0	크레딧	80% 사용 · 20% 남음 · 8.00 / 10.00 크레딧	Credits	80% used · 20% left · 8.00 / 10.00 credits
+zoommate	2	overage	Spend	1	초과 사용량	1.20 크레딧	Overage	1.20 credits
+zoommate	3	today	Spend	1	오늘	1.75 크레딧	Today	1.75 credits
+zoommate	4	history	Spend	1	최근 30일	1.75 크레딧	Last 30 days	1.75 credits
+xai	1	balance	Headline	1	선불 잔액	12.50 USD	Prepaid balance	12.50 USD
+xai	2	spend	Spend	1	최근 30일	1.01 USD	Last 30 days	1.01 USD
+notion	1	rolling	Headline	0	5시간 · 구성원	80% 사용 · 20% 남음 · 40.00 / 50.00 크레딧	5h · member	80% used · 20% left · 40.00 / 50.00 credits
+notion	2	billing	Additional	0	청구 기간	7% 사용 · 93% 남음 · 65.00 / 1000.00 크레딧	Billing period	7% used · 93% left · 65.00 / 1000.00 credits
+ibmbob	1	team-1	Headline	0	Team 1	50% 사용 · 50% 남음 · 60.00 / 120.00 Bobcoins	Team 1	50% used · 50% left · 60.00 / 120.00 Bobcoins

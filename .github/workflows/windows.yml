@@ -21,6 +21,8 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       windows: ${{ steps.changes.outputs.windows }}
+      dotnet: ${{ steps.changes.outputs.dotnet }}
+      packages: ${{ steps.changes.outputs.packages }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -29,11 +31,11 @@ jobs:
         id: changes
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: bash Scripts/ci_windows_changes.sh "$BASE" >> "$GITHUB_OUTPUT"
+        run: bash Scripts/ci_windows_changes.sh "$BASE" "$GITHUB_EVENT_NAME" >> "$GITHUB_OUTPUT"
 
   windows-build:
     needs: windows-changes
-    if: ${{ inputs.msi_handoff != true && needs.windows-changes.outputs.windows == 'true' }}
+    if: ${{ inputs.msi_handoff != true && needs.windows-changes.outputs.dotnet == 'true' }}
     runs-on: windows-2025
     timeout-minutes: 60
     steps:
@@ -45,6 +47,13 @@ jobs:
         run: dotnet test Windows/tests/CodeRim.UsageCore.Tests --configuration Release
       - name: Test numeric history, scripts, and contracts
         run: dotnet test Windows/tests/CodeRim.Core.Tests --configuration Release
+      - name: Report failing .NET tests
+        if: failure()
+        shell: pwsh
+        run: |
+          Get-ChildItem Windows/tests -Recurse -File -Filter '*.log' |
+            Where-Object { $_.Directory.Name -eq 'TestResults' } |
+            ForEach-Object { Get-Content -LiteralPath $_.FullName -Tail 100 }
       - name: Saved-account probe regression tests
         run: dotnet run --project Windows/tests/CodeRim.SavedAccountProbeTests --configuration Release
       - name: Validate release version declarations
@@ -58,19 +67,23 @@ jobs:
       - name: Build WPF application and CLI
         run: dotnet build Windows/CodeRim.Windows.sln --configuration Release
       - name: Package x64
+        if: needs.windows-changes.outputs.packages == 'true'
         run: ./Windows/Scripts/package.ps1 -RuntimeIdentifier win-x64 -ResetManifest
       - name: Package ARM64
+        if: needs.windows-changes.outputs.packages == 'true'
         run: ./Windows/Scripts/package.ps1 -RuntimeIdentifier win-arm64
       - name: Build MSI installers
+        if: needs.windows-changes.outputs.packages == 'true'
         run: |
           ./Windows/Scripts/package-installer.ps1 -RuntimeIdentifier win-x64
           ./Windows/Scripts/package-installer.ps1 -RuntimeIdentifier win-arm64
       - name: Build Microsoft Store packages
+        if: needs.windows-changes.outputs.packages == 'true'
         shell: pwsh
         run: ./Windows/Scripts/package-msix.ps1
       - name: Upload Store packages
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: always()
+        if: always() && needs.windows-changes.outputs.packages == 'true'
         with:
           name: CodeRim-Windows-Store
           path: |
@@ -78,14 +91,14 @@ jobs:
             Artifacts/CodeRim-Windows-*.msixbundle
       - name: Upload MSI release candidates
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: always()
+        if: always() && needs.windows-changes.outputs.packages == 'true'
         with:
           name: CodeRim-Windows-MSI
           path: |
             Artifacts/CodeRim-Windows-*-Setup.msi
             Artifacts/CodeRim-Windows-*-Setup.msi.sha256
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: always()
+        if: always() && needs.windows-changes.outputs.packages == 'true'
         with:
           name: CodeRim-Windows
           path: |
@@ -96,10 +109,10 @@ jobs:
             Windows/tests/**/TestResults/**
 
   native-x64:
-    if: ${{ inputs.msi_handoff != true }}
-    needs: windows-build
+    if: ${{ inputs.msi_handoff != true && needs.windows-changes.outputs.packages == 'true' }}
+    needs: [windows-changes, windows-build]
     runs-on: windows-2025
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
@@ -146,9 +159,41 @@ jobs:
             Artifacts/windows-*.txt
             Artifacts/windows-msi-*.log
 
+  rust-x64:
+    needs: windows-changes
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: ${{ fromJSON(github.event_name == 'pull_request' && '["pr-app","pr-data"]' || '["workspace","candidate"]') }}
+    if: ${{ inputs.msi_handoff != true && needs.windows-changes.outputs.windows == 'true' }}
+    runs-on: windows-2025
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: '10.0.x'
+      - uses: ./.github/actions/cargo-cache
+      - name: Verify Rust ${{ matrix.phase }} on x64
+        id: rust-native
+        shell: pwsh
+        run: ./rust/platform/windows/packaging/ci-windows.ps1 -Architecture x64 -DisposableHost -Phase ${{ matrix.phase }}
+      - name: Keep isolated Rust x64 reports
+        if: ${{ always() && steps.rust-native.outcome != 'skipped' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: CodeRim-Rust-Checks-x64${{ matrix.phase != 'candidate' && format('-{0}', matrix.phase) || '' }}
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/CodeRim-Rust-x64/evidence/*.json
+            ${{ runner.temp }}/CodeRim-Rust-x64/evidence/*.json.sha256
+
   windows-arm64-core:
     needs: windows-changes
-    if: ${{ inputs.msi_handoff != true && needs.windows-changes.outputs.windows == 'true' }}
+    if: ${{ inputs.msi_handoff != true && needs.windows-changes.outputs.dotnet == 'true' }}
     runs-on: windows-11-arm
     timeout-minutes: 60
     steps:
@@ -160,6 +205,13 @@ jobs:
         run: dotnet test Windows/tests/CodeRim.UsageCore.Tests --configuration Release
       - name: Test core on Windows ARM64
         run: dotnet test Windows/tests/CodeRim.Core.Tests --configuration Release
+      - name: Report failing .NET tests
+        if: failure()
+        shell: pwsh
+        run: |
+          Get-ChildItem Windows/tests -Recurse -File -Filter '*.log' |
+            Where-Object { $_.Directory.Name -eq 'TestResults' } |
+            ForEach-Object { Get-Content -LiteralPath $_.FullName -Tail 100 }
       - name: Saved-account probe regression tests
         run: dotnet run --project Windows/tests/CodeRim.SavedAccountProbeTests --configuration Release
       - name: Validate release version declarations
@@ -177,10 +229,10 @@ jobs:
           if-no-files-found: ignore
 
   windows-arm64-tests:
-    if: ${{ inputs.msi_handoff != true }}
-    needs: [windows-build, windows-arm64-core]
+    if: ${{ inputs.msi_handoff != true && needs.windows-changes.outputs.packages == 'true' }}
+    needs: [windows-changes, windows-build, windows-arm64-core]
     runs-on: windows-11-arm
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
@@ -227,8 +279,40 @@ jobs:
             Artifacts/windows-msi-*.log
             Windows/tests/**/TestResults/**
 
+  rust-arm64:
+    needs: windows-changes
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: ${{ fromJSON(github.event_name == 'pull_request' && '["pr-app","pr-data"]' || '["workspace","candidate"]') }}
+    if: ${{ inputs.msi_handoff != true && needs.windows-changes.outputs.windows == 'true' }}
+    runs-on: windows-11-arm
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: '10.0.x'
+      - uses: ./.github/actions/cargo-cache
+      - name: Verify Rust ${{ matrix.phase }} on arm64
+        id: rust-native
+        shell: pwsh
+        run: ./rust/platform/windows/packaging/ci-windows.ps1 -Architecture arm64 -DisposableHost -Phase ${{ matrix.phase }}
+      - name: Keep isolated Rust ARM64 reports
+        if: ${{ always() && steps.rust-native.outcome != 'skipped' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: CodeRim-Rust-Checks-arm64${{ matrix.phase != 'candidate' && format('-{0}', matrix.phase) || '' }}
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/CodeRim-Rust-arm64/evidence/*.json
+            ${{ runner.temp }}/CodeRim-Rust-arm64/evidence/*.json.sha256
+
   test-and-package:
-    needs: [windows-changes, windows-build, native-x64]
+    needs: [windows-changes, windows-build, native-x64, rust-x64]
     if: ${{ always() && inputs.msi_handoff != true }}
     runs-on: ubuntu-24.04
     steps:
@@ -237,14 +321,18 @@ jobs:
         env:
           CHECKS_RESULT: ${{ needs.windows-changes.result }}
           WINDOWS_REQUIRED: ${{ needs.windows-changes.outputs.windows }}
+          DOTNET_REQUIRED: ${{ needs.windows-changes.outputs.dotnet }}
+          PACKAGES_REQUIRED: ${{ needs.windows-changes.outputs.packages }}
           WINDOWS_RESULT: ${{ needs.windows-build.result }}
           NATIVE_RESULT: ${{ needs.native-x64.result }}
+          RUST_RESULT: ${{ needs.rust-x64.result }}
         run: |
-          bash Scripts/ci_required_result.sh "$CHECKS_RESULT" "$WINDOWS_REQUIRED" "$WINDOWS_RESULT"
-          bash Scripts/ci_required_result.sh "$CHECKS_RESULT" "$WINDOWS_REQUIRED" "$NATIVE_RESULT"
+          bash Scripts/ci_required_result.sh "$CHECKS_RESULT" "$DOTNET_REQUIRED" "$WINDOWS_RESULT"
+          bash Scripts/ci_required_result.sh "$CHECKS_RESULT" "$PACKAGES_REQUIRED" "$NATIVE_RESULT"
+          bash Scripts/ci_required_result.sh "$CHECKS_RESULT" "$WINDOWS_REQUIRED" "$RUST_RESULT"
 
   native-arm64:
-    needs: [windows-changes, windows-arm64-core, windows-arm64-tests]
+    needs: [windows-changes, windows-arm64-core, windows-arm64-tests, rust-arm64]
     if: ${{ always() && inputs.msi_handoff != true }}
     runs-on: ubuntu-24.04
     steps:
@@ -253,11 +341,15 @@ jobs:
         env:
           CHECKS_RESULT: ${{ needs.windows-changes.result }}
           WINDOWS_REQUIRED: ${{ needs.windows-changes.outputs.windows }}
+          DOTNET_REQUIRED: ${{ needs.windows-changes.outputs.dotnet }}
+          PACKAGES_REQUIRED: ${{ needs.windows-changes.outputs.packages }}
           WINDOWS_RESULT: ${{ needs.windows-arm64-tests.result }}
           CORE_RESULT: ${{ needs.windows-arm64-core.result }}
+          RUST_RESULT: ${{ needs.rust-arm64.result }}
         run: |
-          bash Scripts/ci_required_result.sh "$CHECKS_RESULT" "$WINDOWS_REQUIRED" "$CORE_RESULT"
-          bash Scripts/ci_required_result.sh "$CHECKS_RESULT" "$WINDOWS_REQUIRED" "$WINDOWS_RESULT"
+          bash Scripts/ci_required_result.sh "$CHECKS_RESULT" "$DOTNET_REQUIRED" "$CORE_RESULT"
+          bash Scripts/ci_required_result.sh "$CHECKS_RESULT" "$PACKAGES_REQUIRED" "$WINDOWS_RESULT"
+          bash Scripts/ci_required_result.sh "$CHECKS_RESULT" "$WINDOWS_REQUIRED" "$RUST_RESULT"
 
   msi-handoff:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.msi_handoff == true }}

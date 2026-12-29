@@ -1,0 +1,184 @@
+{
+  "reviewDateUTC": "2026-12-28",
+  "remote": "dlfkdLR/CodeRim",
+  "branch": "migration/full-rust",
+  "commit": "ef7b4adc6b0c420a6e26c91df7aa834638ae3d42",
+  "previewBase": "6ae4bb7132a7d5af9088530f8f62c4edcefa0f2b",
+  "previewBuildDigest": "aaddb4cf69c5d9bc39e38c366ced89a92f9b01cee6d0e254662bef63199dd58c",
+  "matchedMacBuildFiles": 252,
+  "environment": "macOS arm64, synthetic data, temporary source copies, no normal application launch",
+  "unchangedBranchTests": {
+    "bridge": 145,
+    "normalization": 5
+  },
+  "branchComparisons": {
+    "notch-viewport": [
+      "arm64 3962 matched viewport rows 2a6d8625b4b682f9231dee377ffde242f079ae648dc569baa4fb0b8dfbf6a7a9"
+    ],
+    "notch-card-contract": [
+      "arm64: 12000 card results matched (d52ed76154c6703c32e39a12286f3c951db7e54fa14e62fb2b353c1a4c3784be).",
+      "arm64: 456 text heights matched, including bitmap draws and cache invalidation."
+    ],
+    "notch-cursor": [
+      "Matched 2368 cursor observations on arm64, SHA256 c2df9d98098738897b33f3129ab4e569f32e83c5d95a147ba63b18153380513c."
+    ],
+    "window-placement": [
+      "arm64: 2020 rows matched, 147df5dad4f6cc5b180d12a5b85bdc78a2a0b365cefb4d9dbe097fbff5ed1d46"
+    ],
+    "claude-poll": [
+      "arm64 240 complete monitor snapshots per host 1f727cb4c6a8a64bfa0bcf33e16cb77a889ed2b99b7bbb47d8f9f783932e6ae0"
+    ],
+    "clone-test": [
+      "frozen generation, descriptor flags, unlinked input, exhausted and single-spare reads passed; temporary directories: 2",
+      "frozen generation, descriptor flags, unlinked input, exhausted and single-spare reads passed; temporary directories: 0"
+    ]
+  },
+  "pairedLayout": {
+    "swiftFixture": "14c332b30fd35cd266b40a4f9384b4b065b63707",
+    "rows": 1470,
+    "pageCapacityMismatches": 0,
+    "lengthTolerancePt": 0.01,
+    "openLengthMismatches": 84,
+    "perRowCSV": "notch.csv",
+    "matchedSwiftAndBranch": "arm64 1470 matched viewport rows 836428522f31f7df01fe4224632a1fdde0cd69c45ca4f89c23c63dcdd3bba924"
+  },
+  "titleSearch": [
+    {
+      "title": "Résumé review",
+      "query": "resume",
+      "branchHits": 1,
+      "previewHits": 0
+    },
+    {
+      "title": "Café notes",
+      "query": "café",
+      "branchHits": 1,
+      "previewHits": 0
+    },
+    {
+      "title": "가격 분석",
+      "query": "가격",
+      "branchHits": 1,
+      "previewHits": 0
+    },
+    {
+      "title": "ＡＰＩ limit",
+      "query": "api",
+      "branchHits": 0,
+      "previewHits": 0
+    },
+    {
+      "title": "CodeRim",
+      "query": "coderim",
+      "branchHits": 1,
+      "previewHits": 1
+    },
+    {
+      "title": "한도 분석",
+      "query": "분석",
+      "branchHits": 1,
+      "previewHits": 1
+    },
+    {
+      "title": "Alpha",
+      "query": "Beta",
+      "branchHits": 0,
+      "previewHits": 0
+    }
+  ],
+  "claudeTranscript": [
+    {
+      "case": "normal",
+      "branch": "inFlight",
+      "preview": "Running"
+    },
+    {
+      "case": "single-interrupt",
+      "branch": "finished",
+      "preview": "Stopped"
+    },
+    {
+      "case": "block-interrupt",
+      "branch": "finished",
+      "preview": "Running"
+    },
+    {
+      "case": "later-block",
+      "branch": "finished",
+      "preview": "Running"
+    },
+    {
+      "case": "near-prefix",
+      "branch": "inFlight",
+      "preview": "Stopped"
+    }
+  ],
+  "claudeRegistry": {
+    "registryTimeMs": -3000,
+    "samples": [
+      {
+        "registry": "busy",
+        "turnDurationRelativeMs": -400,
+        "swiftAndBranch": "idle",
+        "swiftAndBranchTitle": "Project review",
+        "preview": "Running",
+        "previewTitle": "qa-3d"
+      },
+      {
+        "registry": "busy",
+        "turnDurationRelativeMs": -9000,
+        "swiftAndBranch": "busy",
+        "swiftAndBranchTitle": "Project review",
+        "preview": "Running",
+        "previewTitle": "qa-3d"
+      },
+      {
+        "registry": "waiting",
+        "turnDurationRelativeMs": -400,
+        "swiftAndBranch": "idle",
+        "swiftAndBranchTitle": "Project review",
+        "preview": "Waiting",
+        "previewTitle": "qa-3d"
+      },
+      {
+        "registry": "waiting",
+        "turnDurationRelativeMs": -9000,
+        "swiftAndBranch": "waiting",
+        "swiftAndBranchTitle": "Project review",
+        "preview": "Waiting",
+        "previewTitle": "qa-3d"
+      },
+      {
+        "registry": "missing",
+        "turnDurationRelativeMs": -400,
+        "swiftAndBranch": "idle",
+        "swiftAndBranchTitle": "Project review",
+        "preview": "Done",
+        "previewTitle": "qa-3d"
+      },
+      {
+        "registry": "missing",
+        "turnDurationRelativeMs": -9000,
+        "swiftAndBranch": "idle",
+        "swiftAndBranchTitle": "Project review",
+        "preview": "Done",
+        "previewTitle": "qa-3d"
+      }
+    ]
+  },
+  "appendDuringRead": {
+    "branchReadHandle": [
+      "START 69201493",
+      "LIVE 69201762 CLONE 69201493 LINKS 0",
+      "LIVE 69201765 CLONE 69201493 LINKS 0",
+      "LIVE 69201768 CLONE 69201493 LINKS 0",
+      "PASS frozen content equal"
+    ],
+    "previewStorage": [
+      "GROW attempt=1 bytes=69201762 result=Some(SourceChanged) count=0",
+      "GROW attempt=2 bytes=69201765 result=Some(SourceChanged) count=0",
+      "GROW attempt=3 bytes=69201768 result=Some(SourceChanged) count=0",
+      "STABLE events=2 tokens=1350 parsed=69201768 verified=0 batches=8"
+    ]
+  }
+}

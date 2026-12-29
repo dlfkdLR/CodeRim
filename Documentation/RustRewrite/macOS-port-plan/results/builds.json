@@ -1,0 +1,102 @@
+{
+  "mac": {
+    "manifest": {
+      "version": "2.1.41-rust.1",
+      "build": "20141.1",
+      "identifier": "dev.coderim.CodeRim.RustPreview",
+      "architectures": [
+        "aarch64-apple-darwin",
+        "x86_64-apple-darwin"
+      ],
+      "codeSigning": "ad hoc",
+      "notarized": false,
+      "sparkleFeedConfigured": false,
+      "baseCommit": "6ae4bb7132a7d5af9088530f8f62c4edcefa0f2b",
+      "inputDigest": "05821bb01c373bc77d4337533b23dfdbc791bbb5c980da7cbb88c00e275e517e",
+      "xcode": [
+        "Xcode 27.3",
+        "Build version 27C47"
+      ],
+      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+    },
+    "inputs": 274,
+    "sha256": {
+      "MacOS/coderim-desktop": "75f04998bf96bb264182a09abf67993fa32e3fade60ab8a16b47282fef083616",
+      "Helpers/coderim-preview": "d1de475fb9043e836129c172a5ad31230e24902a50eb62234193c6a6ad2137aa",
+      "Helpers/coderim-claude-bridge": "4187cd58fef09c8d9cd5a18f1564c734c4c0fe7d17cf9112b79fdc85c1ecb6ba",
+      "Frameworks/libCodeRimHostServices.dylib": "90664e5d3453bbe8425f4d9a17f777f91d56e8033087a3274263d05e7f38e6af",
+      "PlugIns/CodeRimWidget.appex/Contents/MacOS/CodeRimWidget": "a4011e0c9d9215c4f75c9dc274b16a62666b2133c3b82bed11390b6a77c6c417"
+    },
+    "archives": {
+      "CodeRim-Preview-2.1.41-rust.1-macOS-universal.zip": "18d4fee33c2a21fec1aa15bf66b026378ece927bb271a20956902826ec3aa9f6",
+      "CodeRim-Preview-2.1.41-rust.1-macOS-universal.dmg": "abeb8e568fcafa37a412d34a0d818e727fe2c68676ecf8dda53b7b5293de2e10",
+      "coderim-preview.rb": "787a2bcd02bb440c26a70e61dedd36b1620df53714eb8643f48d3e44ef824e75",
+      "macos-build.json": "9a0d64b40452b33a4135a29d16b6c111dbfac89d0738ba91131df04aa3a5d505"
+    }
+  },
+  "ios": {
+    "sha256": {
+      "device": {
+        "CodeRimPhone": "490f1bce97fd52eb1cbf373a94c6132735edcfc07611c463976a9029b5bb2fb1",
+        "PlugIns/CodeRimLive.appex/CodeRimLive": "d0d29eedfc1dc2a1e8e36683ad470c9f65472eba07613468809775d998cc3b79"
+      },
+      "simulator": {
+        "CodeRimPhone": "d23003395332bda8e2adf5371c0e754c2d5db136263f1ca10bd6232b831d77b4",
+        "PlugIns/CodeRimLive.appex/CodeRimLive": "2fb83f6d5ebe30a882390c4aa2d83eeee8dfd1560c14c967b250450a756db3f1"
+      }
+    },
+    "tests": {
+      "PhoneTests": {
+        "architecture": "arm64",
+        "modelName": "iPhone 17 Pro",
+        "osVersion": "27.3",
+        "osBuildNumber": "24C64",
+        "platform": "iOS Simulator",
+        "passed": 13
+      },
+      "PhoneUITests": {
+        "architecture": "arm64",
+        "modelName": "iPhone 17 Pro",
+        "osVersion": "27.3",
+        "osBuildNumber": "24C64",
+        "platform": "iOS Simulator",
+        "passed": 7
+      }
+    }
+  },
+  "priorMac": {
+    "manifest": {
+      "version": "2.1.41-rust.1",
+      "build": "20141.1",
+      "identifier": "dev.coderim.CodeRim.RustPreview",
+      "architectures": [
+        "aarch64-apple-darwin",
+        "x86_64-apple-darwin"
+      ],
+      "codeSigning": "ad hoc",
+      "notarized": false,
+      "sparkleFeedConfigured": false,
+      "baseCommit": "6ae4bb7132a7d5af9088530f8f62c4edcefa0f2b",
+      "inputDigest": "aaddb4cf69c5d9bc39e38c366ced89a92f9b01cee6d0e254662bef63199dd58c",
+      "xcode": [
+        "Xcode 27.3",
+        "Build version 27C47"
+      ],
+      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+    },
+    "inputs": 252,
+    "sha256": {
+      "MacOS/coderim-desktop": "2b8e491799544c30f82db102643bba7da2ce8ec70f229e9e9c2faa4c37f810c0",
+      "Helpers/coderim-preview": "d1de475fb9043e836129c172a5ad31230e24902a50eb62234193c6a6ad2137aa",
+      "Helpers/coderim-claude-bridge": "4187cd58fef09c8d9cd5a18f1564c734c4c0fe7d17cf9112b79fdc85c1ecb6ba",
+      "Frameworks/libCodeRimHostServices.dylib": "90664e5d3453bbe8425f4d9a17f777f91d56e8033087a3274263d05e7f38e6af",
+      "PlugIns/CodeRimWidget.appex/Contents/MacOS/CodeRimWidget": "f8e340a64ede5acb088601646c3bb9b170ecda8cbab2c38fa590cffc08e7636b"
+    },
+    "archives": {
+      "CodeRim-Preview-2.1.41-rust.1-macOS-universal.zip": "72d9dcde48c9e4b0b5bc05affc4fb23005e3402ff90ef065bcdb6bb5c157c82d",
+      "CodeRim-Preview-2.1.41-rust.1-macOS-universal.dmg": "461bfa62b8add787942981efe67a8e8d7b0aa9ebdb823e9f7ce49fa466c5ceca",
+      "coderim-preview.rb": "9bcf061043f5e7b6bcce598aecaa369ca286929f81ca7910e38ed277c167b261",
+      "macos-build.json": "1e6e61f09654d960a91404f6b947df3c4b61eb787c01a73abad37b267eaaa849"
+    }
+  }
+}

@@ -1,0 +1,138 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <!-- This preview has no ProductCode, UpgradeCode, shortcuts, CLI alias,
+       registry key or installation directory in common with production. -->
+  <Package Name="CodeRim Rust Preview" Manufacturer="CodeRim" Version="$(var.Version)"
+           ProductCode="$(var.ProductCode)" UpgradeCode="DE2A69C7-B8F6-4B48-9D0E-0673ABF3875F"
+           Scope="perUser" InstallerVersion="500" Compressed="yes">
+    <MajorUpgrade Schedule="afterInstallInitialize" AllowSameVersionUpgrades="yes" MigrateFeatures="yes"
+                  DowngradeErrorMessage="A newer CodeRim Rust Preview is installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="medium" />
+    <Launch Condition="NOT RollbackDisabled" Message="Windows Installer rollback must be enabled." />
+    <Launch Condition="VersionNT64 AND REALWINDOWSBUILD &gt;= 22000" Message="Windows 11 is required." />
+    <Property Id="PreviewBuild" Value="$(var.PreviewBuild)" />
+    <Property Id="PreviewInventory" Value="$(var.PreviewInventory)" />
+    <!-- ProductVersion has only three numeric components. The separate
+         fixed-width order also covers direct MSI launches of X.Y.Z-rust.N. -->
+    <Property Id="PreviewRevisionOrder" Value="$(var.PreviewRevisionOrder)" />
+    <Property Id="REGISTEREDPREVIEWVERSION">
+      <RegistrySearch Id="ReadPreviewVersion" Root="HKCU" Key="Software\CodeRim\RustPreview\Installer"
+                      Name="Version" Type="raw" />
+    </Property>
+    <Property Id="REGISTEREDPREVIEWORDER">
+      <RegistrySearch Id="ReadPreviewOrder" Root="HKCU" Key="Software\CodeRim\RustPreview\Installer"
+                      Name="RevisionOrder" Type="raw" />
+    </Property>
+    <Launch Condition="Installed OR NOT REGISTEREDPREVIEWVERSION OR REGISTEREDPREVIEWVERSION &lt;&gt; ProductVersion OR (REGISTEREDPREVIEWORDER AND REGISTEREDPREVIEWORDER &lt; PreviewRevisionOrder)"
+            Message="Another build of this preview version is installed. Choose a newer preview revision." />
+    <Property Id="PREVIEWPROCESSOR">
+      <RegistrySearch Id="ReadNativeArchitecture" Root="HKLM"
+                      Key="SYSTEM\CurrentControlSet\Control\Session Manager\Environment"
+                      Name="PROCESSOR_ARCHITECTURE" Type="raw" Bitness="always64" />
+    </Property>
+    <Launch Condition="Installed OR PREVIEWPROCESSOR ~= &quot;$(var.NativeProcessor)&quot;"
+            Message="Choose a preview matching the native Windows architecture." />
+    <Property Id="PREVIEWLEGACYRECEIPT">
+      <DirectorySearch Id="PreviewReceiptFolder" Path="[LocalAppDataFolder]Programs\CodeRim-Rust-Preview" Depth="0">
+        <FileSearch Id="PreviewLegacyReceipt" Name=".coderim-install.json" />
+      </DirectorySearch>
+    </Property>
+    <Launch Condition="Installed OR NOT PREVIEWLEGACYRECEIPT"
+            Message="This directory belongs to a managed ZIP installation. Preserve it and use its existing update channel." />
+    <Property Id="PREVIEWEXISTINGROOT">
+      <DirectorySearch Id="PreviewExistingRoot" Path="[LocalAppDataFolder]Programs\CodeRim-Rust-Preview" Depth="0" />
+    </Property>
+    <Property Id="PREVIEWEXISTINGSHORTCUT">
+      <DirectorySearch Id="PreviewShortcutFolder" Path="[ProgramMenuFolder]" Depth="0">
+        <FileSearch Id="PreviewExistingShortcut" Name="CodeRim Rust Preview.lnk" />
+      </DirectorySearch>
+    </Property>
+    <Property Id="PREVIEWPORTABLEMARKER">
+      <DirectorySearch Id="PreviewPortableFolder" Path="[LocalAppDataFolder]Programs\CodeRim-Rust-Preview" Depth="0">
+        <FileSearch Id="PreviewPortableMarker" Name="CodeRim.bootstrap.json" />
+      </DirectorySearch>
+    </Property>
+    <Property Id="PREVIEWPORTABLEAPP">
+      <DirectorySearch Id="PreviewBinaryFolder" Path="[LocalAppDataFolder]Programs\CodeRim-Rust-Preview" Depth="0">
+        <FileSearch Id="PreviewPortableApp" Name="CodeRim.exe" />
+      </DirectorySearch>
+    </Property>
+    <Property Id="PREVIEWPORTABLECLI">
+      <DirectorySearch Id="PreviewAliasFolder" Path="[LocalAppDataFolder]Programs\CodeRim-Rust-Preview\bin" Depth="0">
+        <FileSearch Id="PreviewPortableAlias" Name="coderim-preview.cmd" />
+      </DirectorySearch>
+    </Property>
+    <Launch Condition="Installed OR WIX_UPGRADE_DETECTED OR (NOT PREVIEWEXISTINGROOT AND NOT PREVIEWEXISTINGSHORTCUT) OR (PREVIEWPORTABLEMARKER AND PREVIEWPORTABLEAPP AND PREVIEWPORTABLECLI)"
+            Message="The preview folder or shortcut is already in use. Preserve the existing files before installing." />
+    <Property Id="REALWINDOWSBUILD">
+      <RegistrySearch Id="WindowsBuildNumber" Root="HKLM" Key="SOFTWARE\Microsoft\Windows NT\CurrentVersion"
+                      Name="CurrentBuildNumber" Type="raw" Bitness="always64" />
+    </Property>
+    <Property Id="ARPPRODUCTICON" Value="PreviewIcon" />
+    <Property Id="PREVIEWSTARTUP">
+      <RegistrySearch Id="ReadPreviewStartup" Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Run"
+                      Name="CodeRim Rust Preview" Type="raw" />
+    </Property>
+    <SetProperty Id="OWNEDSTARTUP" Value="&quot;[INSTALLFOLDER]CodeRim.exe&quot;"
+                 After="CostFinalize" Sequence="execute" />
+    <Icon Id="PreviewIcon" SourceFile="$(var.IconFile)" />
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsDirectory" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="CodeRim-Rust-Preview">
+          <Component Id="InstallationMarker" Guid="549B5FB1-BD8E-4553-A099-B49C5075D5DF">
+            <RegistryValue Root="HKCU" Key="Software\CodeRim\RustPreview\Installer" Name="Version"
+                           Value="$(var.Version)" Type="string" KeyPath="yes" />
+            <RegistryValue Root="HKCU" Key="Software\CodeRim\RustPreview\Installer" Name="ProductCode"
+                           Value="[ProductCode]" Type="string" />
+            <RegistryValue Root="HKCU" Key="Software\CodeRim\RustPreview\Installer" Name="Build"
+                           Value="$(var.PreviewBuild)" Type="string" />
+            <RegistryValue Root="HKCU" Key="Software\CodeRim\RustPreview\Installer" Name="RevisionOrder"
+                           Value="$(var.PreviewRevisionOrder)" Type="string" />
+            <RegistryValue Root="HKCU" Key="Software\CodeRim\RustPreview\Installer" Name="InventorySha256"
+                           Value="$(var.PreviewInventory)" Type="string" />
+            <RemoveFolder Id="RemovePreview" On="uninstall" />
+          </Component>
+          <Directory Id="CliBinDirectory" Name="bin">
+            <Component Id="CliDirectory" Guid="D2BC7604-0B36-4570-9E8F-60AF0EE9D511">
+              <RegistryValue Root="HKCU" Key="Software\CodeRim\RustPreview\Installer" Name="CliDirectory"
+                             Value="[CliBinDirectory]" Type="string" KeyPath="yes" />
+              <RemoveFolder Id="RemoveCliDirectory" On="uninstall" />
+            </Component>
+            <Component Id="PreviewCliPath" Guid="E99BAE35-BAFC-4925-8282-33ACA8B9F519">
+              <RegistryValue Root="HKCU" Key="Software\CodeRim\RustPreview\Installer" Name="CliPath"
+                             Value="[INSTALLFOLDER]bin" Type="string" KeyPath="yes" />
+              <Environment Id="PreviewPath" Name="PATH" Value="[INSTALLFOLDER]bin"
+                           Action="set" Part="last" System="no" Permanent="no" />
+            </Component>
+          </Directory>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="StartMenuShortcut" Guid="D2C1B07D-3B85-4F8F-9146-BA291716A0F1">
+        <Shortcut Id="PreviewShortcut" Name="CodeRim Rust Preview" Target="[INSTALLFOLDER]CodeRim.exe"
+                  WorkingDirectory="INSTALLFOLDER" Icon="PreviewIcon" />
+        <RegistryValue Root="HKCU" Key="Software\CodeRim\RustPreview\Installer" Name="Shortcut"
+                       Value="1" Type="integer" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+    <Feature Id="Application" Title="CodeRim Rust Preview" Level="1">
+      <ComponentGroupRef Id="Payload" />
+      <ComponentRef Id="InstallationMarker" />
+      <ComponentRef Id="CliDirectory" />
+      <ComponentRef Id="StartMenuShortcut" />
+      <!-- Opt in with ADDLOCAL=Application,CommandLine. Default INSTALLLEVEL is 1. -->
+      <Feature Id="CommandLine" Title="Add coderim-preview to the user PATH" Level="2">
+        <ComponentRef Id="PreviewCliPath" />
+      </Feature>
+    </Feature>
+    <!-- Clean up only the exact owned startup value after a committed uninstall.
+         Failed uninstalls and in-place upgrades leave that value intact. -->
+    <CustomAction Id="RemovePreviewStartup" Directory="SystemFolder"
+      ExeCommand="&quot;[SystemFolder]reg.exe&quot; delete &quot;HKCU\Software\Microsoft\Windows\CurrentVersion\Run&quot; /v &quot;CodeRim Rust Preview&quot; /f"
+      Return="ignore" Impersonate="yes" />
+    <InstallExecuteSequence>
+      <Custom Action="RemovePreviewStartup" After="InstallFinalize"
+              Condition="REMOVE ~= &quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE AND PREVIEWSTARTUP = OWNEDSTARTUP" />
+    </InstallExecuteSequence>
+  </Package>
+</Wix>

@@ -4,6 +4,7 @@
 
 Current developer contracts are listed below; platform scope belongs in [Product](../PRODUCT.md) and the platform guides. The iPhone companion remains unreleased source requiring provisioning and relay configuration. Dated records describe their original runs, not current acceptance.
 
+- [Rust rewrite inventory (Korean working notes)](RustRewrite/README.md) — current features, providers, data flows and scope decisions.
 - [Architecture](ARCHITECTURE.md) — ownership, pipelines, persistence, and async boundaries.
 - [Refactoring plan](REFACTOR_PLAN.md) — stages, shared behavior contracts, and the Rust decision gate.
 - [Usage accounting](USAGE.md) — safe deltas, cache arithmetic, calendar periods, and recovery.

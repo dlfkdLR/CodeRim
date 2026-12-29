@@ -1,0 +1,22 @@
+[package]
+name = "coderim-mobile"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[features]
+default = []
+http = ["dep:reqwest"]
+
+[dependencies]
+coderim-contracts.workspace = true
+jiff.workspace = true
+serde.workspace = true
+serde_json = { workspace = true, features = ["float_roundtrip"] }
+sha2.workspace = true
+thiserror.workspace = true
+url = "2.5"
+
+[target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "native-tls"], optional = true }

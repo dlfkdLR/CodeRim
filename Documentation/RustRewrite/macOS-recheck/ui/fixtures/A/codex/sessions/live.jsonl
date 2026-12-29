@@ -1,0 +1,5 @@
+{"payload":{"cwd":"/synthetic/Orion","id":"d1aee0d6-99fc-4ea7-b264-8fd2eaec9a1e","model":"gpt-5.5"},"timestamp":"2026-12-28T19:48:14.967647Z","type":"session_meta"}
+{"payload":{"type":"task_started"},"timestamp":"2026-12-28T19:48:14.967647Z","type":"event_msg"}
+{"payload":{"content":[{"text":"Synthetic flow","type":"input_text"}],"role":"user","type":"message"},"timestamp":"2026-12-28T19:48:14.967647Z","type":"response_item"}
+{"payload":{"arguments":"{\"cmd\":\"read /synthetic/skills/local-example/SKILL.md\"}","call_id":"one-synthetic-tool","name":"exec_command","type":"function_call"},"timestamp":"2026-12-28T19:48:14.967647Z","type":"response_item"}
+{"payload":{"info":{"last_token_usage":{"cached_input_tokens":400,"input_tokens":1000,"output_tokens":200},"total_token_usage":{"cached_input_tokens":400,"input_tokens":1000,"output_tokens":200}},"type":"token_count"},"timestamp":"2026-12-28T19:48:14.967647Z","type":"event_msg"}

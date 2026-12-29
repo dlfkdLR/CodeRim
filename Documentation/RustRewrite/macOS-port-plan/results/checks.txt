@@ -1,0 +1,244 @@
+[xtask check]
+Builder and verifier agree on 809 package inputs
+Ran 7 tests in 0.150s
+Ran 19 tests in 0.120s
+Verified 255 locked archives, registry origins, repositories and license declarations
+Verified Rust tests: 739
+PASS 1120 measured Korean card layouts with reachable footers and 456 text measurements at 100/125/150%
+PASS 2368 cursor and AppKit target comparisons, 8 hidden panel round trips, 16 hosted hits
+PASS 72 notch configurations, 360 provider counts × hidden/hover/always, AppKit hit tests, AX, page boundaries, pass-through and motion (system reduce false)
+PASS AppKit 4-edge Option-drag, center, display changes and stable idle controls
+PASS 1092 probe points, 243 moving presses and 117 clipped buttons, 12 stationary pointers, both midpoints
+PASS held press cancellation, replaced card and offer, paid ring, 950ms cooldown, 4.9/5.1/6.9/7.1s return routes
+PASS Aurora phases [0, 60, 120, 180, 240, 300, 0] origin 0°
+PASS Ocean phases [0, 60, 120, 180, 240, 300, 0] origin 358°
+PASS Sunset phases [0, 60, 120, 180, 240, 300, 0] origin 359°
+PASS Spectrum phases [0, 60, 120, 180, 240, 300, 0] origin 1°
+PASS display-link ownership on motion reduction, resume, sleep and hide (preview exposed false)
+PASS gear/account widths [17.0, 17.5]pt, delayed account and transparent corner
+PASS confirmed 90% at 224.4ms and 0% at 428.3ms, pixel masks and accessibility
+PASS notch hover, pointer pass-through, scoped refresh, tooltip links, account scrub, 70-provider paging, VoiceOver and menu
+PASS explicit session priority, disclosure, remote and nested sessions, Korean text, reduced motion and one-shot return
+PASS token/cost three-interval drag, vertical cancellation, focus, Return, VoiceOver and confirmed totals
+PASS marked Korean composition, caret, Command-F eligibility and Command-R refresh
+PASS one AppKit sheet and query, two registrations, duplicate prevention, repeated save failure, retry and Return
+PASS 21 AppKit setup routes and 3 registered routes restore picker query, scroll and focus
+PASS pending sheet navigation, privacy dismissal and stale response
+PASS 21 provider transitions at 464x380, 872x604, 980x680, top 0, refresh and Back
+PASS AppKit typed switch, menu and segmented control values and actions
+PASS setting hover enter and exit without layout or activation
+PASS AppKit provider arrows, Space and local drags agree in both directions, ordered account menu
+PASS sidebar drags 200/241/260, focus, manual hide, icon mode and width restoration
+PASS history 1/32/33/64/65, busy to settled focus by identity, search cancellation, expired and revoked scopes
+PASS separate AppKit copy targets for two session identifiers
+PASS 0, 1, 12 saved accounts, same name in different workspaces, Tab to Done, close, reopen and privacy at both sizes
+PASS expired QR dismissal, masked connection form, cleared inputs, retained blank values and private path selection
+PASS Settings menu keeps detail and query, application reopen requests Usage. Invalid session focus falls back.
+PASS AppKit menu, update actions, Cmd+U, Cmd+F, Korean search and caret, keyboard focus after redraw, widget URL, 4 edges, hover, focus, visibility, AX labels and press, Reduce Motion, sound resources, notification routes, privacy, secure input, QR, chart, session paging, 6 sections at 5 sizes with 100–150% type; 1 display(s), scales [2.0]
+PASS AppKit flow with 308 real button actions, 7 chart bars and 12 numeric rows
+PASS 70 providers × 2 languages × 4 privacy/extra states, 181 readings, 64 hidden (35 providers, 8 fully), 70 retained (11 hidden)
+PASS macos CLI catalog, 68 providers, 54 exact counts and 96 original display values
+PASS windows CLI catalog, 68 providers, 54 exact counts and 96 original display values
+PASS native macos catalog, 70 providers, 181 windows, 54 exact counts
+PASS deferred settings, first AppKit open 81.732ms
+PASS 192 settings layouts, 8734 measured text fields, two appearances and languages, 100% and 150% type
+PASS 48 additional provider, navigation and analytics layouts
+PASS outer 980x680 @1, viewport 764x628pt
+PASS outer 840x560 @1, viewport 624x508pt
+PASS outer 980x680 @1.25, viewport 726x628pt
+PASS outer 667x560 @1, viewport 613x508pt
+PASS outer 668x560 @1, viewport 452x508pt
+PASS 35 AppKit outer frames, 667/668 switch, projects, sessions, 7 days, paired plots, limits and notch preview
+PASS 100 AppKit open cycles p50=1.849ms p95=3.141ms max=4.764ms
+PASS 100 AppKit navigate cycles p50=23.211ms p95=44.136ms max=46.851ms
+PASS 100 AppKit status cycles p50=0.215ms p95=0.775ms max=2.282ms
+PASS: 116 CLI process checks, 70 providers, fixture-only; no provider requests.
+PASS codex v18 totals (1200, 1255, 1365, 1577)
+PASS claude v18 totals (189, 324, 324, 324)
+PASS Mac v1 CLI JSON, filters, four periods, path, invalid options and missing snapshot
+Ran 8 tests in 0.054s
+PASS: CLI preserves partial quality in fresh/stale text and JSON (4 process checks)
+PASS: CLI respects explicit stale, stale partial and unavailable local readings
+PASS: CLI retains the original currency alongside a reported percentage
+PASS: CLI session bindings reject cross-account and unknown-account writes
+PASS: CLI redirected text and JSON preserve Korean, Japanese, emoji and currency as BOM-free UTF-8
+PASS: CLI publishes only visible quotas and never falls back to the retained restart cache
+PASS: display-only provider identity stays out of CLI output (6 process checks)
+Ran 18 tests in 7.004s
+
+[verify_rust.py]
+Verified 255 locked archives, registry origins, repositories and license declarations
+Verified Rust tests: 739
+PASS 1120 measured Korean card layouts with reachable footers and 456 text measurements at 100/125/150%
+PASS 2368 cursor and AppKit target comparisons, 8 hidden panel round trips, 16 hosted hits
+PASS 72 notch configurations, 360 provider counts × hidden/hover/always, AppKit hit tests, AX, page boundaries, pass-through and motion (system reduce false)
+PASS AppKit 4-edge Option-drag, center, display changes and stable idle controls
+PASS 1092 probe points, 243 moving presses and 117 clipped buttons, 12 stationary pointers, both midpoints
+PASS held press cancellation, replaced card and offer, paid ring, 950ms cooldown, 4.9/5.1/6.9/7.1s return routes
+PASS Aurora phases [0, 60, 120, 180, 240, 300, 0] origin 0°
+PASS Ocean phases [0, 60, 120, 180, 240, 300, 0] origin 358°
+PASS Sunset phases [0, 60, 120, 180, 240, 300, 0] origin 359°
+PASS Spectrum phases [0, 60, 120, 180, 240, 300, 0] origin 1°
+PASS display-link ownership on motion reduction, resume, sleep and hide (preview exposed false)
+PASS gear/account widths [17.0, 17.5]pt, delayed account and transparent corner
+PASS confirmed 90% at 224.4ms and 0% at 428.3ms, pixel masks and accessibility
+PASS notch hover, pointer pass-through, scoped refresh, tooltip links, account scrub, 70-provider paging, VoiceOver and menu
+PASS explicit session priority, disclosure, remote and nested sessions, Korean text, reduced motion and one-shot return
+PASS token/cost three-interval drag, vertical cancellation, focus, Return, VoiceOver and confirmed totals
+PASS marked Korean composition, caret, Command-F eligibility and Command-R refresh
+PASS one AppKit sheet and query, two registrations, duplicate prevention, repeated save failure, retry and Return
+PASS 21 AppKit setup routes and 3 registered routes restore picker query, scroll and focus
+PASS pending sheet navigation, privacy dismissal and stale response
+PASS 21 provider transitions at 464x380, 872x604, 980x680, top 0, refresh and Back
+PASS AppKit typed switch, menu and segmented control values and actions
+PASS setting hover enter and exit without layout or activation
+PASS AppKit provider arrows, Space and local drags agree in both directions, ordered account menu
+PASS sidebar drags 200/241/260, focus, manual hide, icon mode and width restoration
+PASS history 1/32/33/64/65, busy to settled focus by identity, search cancellation, expired and revoked scopes
+PASS separate AppKit copy targets for two session identifiers
+PASS 0, 1, 12 saved accounts, same name in different workspaces, Tab to Done, close, reopen and privacy at both sizes
+PASS expired QR dismissal, masked connection form, cleared inputs, retained blank values and private path selection
+PASS Settings menu keeps detail and query, application reopen requests Usage. Invalid session focus falls back.
+PASS AppKit menu, update actions, Cmd+U, Cmd+F, Korean search and caret, keyboard focus after redraw, widget URL, 4 edges, hover, focus, visibility, AX labels and press, Reduce Motion, sound resources, notification routes, privacy, secure input, QR, chart, session paging, 6 sections at 5 sizes with 100–150% type; 1 display(s), scales [2.0]
+PASS AppKit flow with 308 real button actions, 7 chart bars and 12 numeric rows
+PASS 70 providers × 2 languages × 4 privacy/extra states, 181 readings, 64 hidden (35 providers, 8 fully), 70 retained (11 hidden)
+PASS macos CLI catalog, 68 providers, 54 exact counts and 96 original display values
+PASS windows CLI catalog, 68 providers, 54 exact counts and 96 original display values
+PASS native macos catalog, 70 providers, 181 windows, 54 exact counts
+PASS deferred settings, first AppKit open 77.152ms
+PASS 192 settings layouts, 8734 measured text fields, two appearances and languages, 100% and 150% type
+PASS 48 additional provider, navigation and analytics layouts
+PASS outer 980x680 @1, viewport 764x628pt
+PASS outer 840x560 @1, viewport 624x508pt
+PASS outer 980x680 @1.25, viewport 726x628pt
+PASS outer 667x560 @1, viewport 613x508pt
+PASS outer 668x560 @1, viewport 452x508pt
+PASS 35 AppKit outer frames, 667/668 switch, projects, sessions, 7 days, paired plots, limits and notch preview
+PASS 100 AppKit open cycles p50=1.691ms p95=2.823ms max=4.813ms
+PASS 100 AppKit navigate cycles p50=21.405ms p95=40.332ms max=42.081ms
+PASS 100 AppKit status cycles p50=0.213ms p95=0.661ms max=3.730ms
+PASS: 116 CLI process checks, 70 providers, fixture-only; no provider requests.
+PASS codex v18 totals (1200, 1255, 1365, 1577)
+PASS claude v18 totals (189, 324, 324, 324)
+PASS Mac v1 CLI JSON, filters, four periods, path, invalid options and missing snapshot
+Ran 8 tests in 0.053s
+PASS: CLI preserves partial quality in fresh/stale text and JSON (4 process checks)
+PASS: CLI respects explicit stale, stale partial and unavailable local readings
+PASS: CLI retains the original currency alongside a reported percentage
+PASS: CLI session bindings reject cross-account and unknown-account writes
+PASS: CLI redirected text and JSON preserve Korean, Japanese, emoji and currency as BOM-free UTF-8
+PASS: CLI publishes only visible quotas and never falls back to the retained restart cache
+PASS: display-only provider identity stays out of CLI output (6 process checks)
+Ran 18 tests in 6.989s
+
+[macos.py]
+PASS Swift WidgetKit projection, 4 kinds, 9 sizes, 70 providers, 5 metrics, 25 captures, ABI cancellation
+Ran 10 tests in 0.019s
+PASS Sparkle manual signed appcast, dismissed before download
+PASS Sparkle scheduled signed check, dismissed and rescheduled for 86400 seconds
+PASS Sparkle refused a changed appcast (1000)
+PASS restarted replacement reports latest version
+PASS codex v18 totals (1200, 1255, 1365, 1577)
+PASS claude v18 totals (189, 324, 324, 324)
+PASS Mac v1 CLI JSON, filters, four periods, path, invalid options and missing snapshot
+PASS 70 bundled provider logos
+PASS 1120 measured Korean card layouts with reachable footers and 456 text measurements at 100/125/150%
+PASS 2368 cursor and AppKit target comparisons, 8 hidden panel round trips, 16 hosted hits
+PASS 72 notch configurations, 360 provider counts × hidden/hover/always, AppKit hit tests, AX, page boundaries, pass-through and motion (system reduce false)
+PASS AppKit 4-edge Option-drag, center, display changes and stable idle controls
+PASS 1092 probe points, 243 moving presses and 117 clipped buttons, 12 stationary pointers, both midpoints
+PASS held press cancellation, replaced card and offer, paid ring, 950ms cooldown, 4.9/5.1/6.9/7.1s return routes
+PASS Aurora phases [0, 60, 120, 180, 240, 300, 0] origin 0°
+PASS Ocean phases [0, 60, 120, 180, 240, 300, 0] origin 358°
+PASS Sunset phases [0, 60, 120, 180, 240, 300, 0] origin 359°
+PASS Spectrum phases [0, 60, 120, 180, 240, 300, 0] origin 1°
+PASS display-link ownership on motion reduction, resume, sleep and hide (preview exposed false)
+PASS gear/account widths [17.0, 17.5]pt, delayed account and transparent corner
+PASS confirmed 90% at 224.4ms and 0% at 428.3ms, pixel masks and accessibility
+PASS notch hover, pointer pass-through, scoped refresh, tooltip links, account scrub, 70-provider paging, VoiceOver and menu
+PASS explicit session priority, disclosure, remote and nested sessions, Korean text, reduced motion and one-shot return
+PASS token/cost three-interval drag, vertical cancellation, focus, Return, VoiceOver and confirmed totals
+PASS marked Korean composition, caret, Command-F eligibility and Command-R refresh
+PASS one AppKit sheet and query, two registrations, duplicate prevention, repeated save failure, retry and Return
+PASS 21 AppKit setup routes and 3 registered routes restore picker query, scroll and focus
+PASS pending sheet navigation, privacy dismissal and stale response
+PASS 21 provider transitions at 464x380, 872x604, 980x680, top 0, refresh and Back
+PASS AppKit typed switch, menu and segmented control values and actions
+PASS setting hover enter and exit without layout or activation
+PASS AppKit provider arrows, Space and local drags agree in both directions, ordered account menu
+PASS sidebar drags 200/241/260, focus, manual hide, icon mode and width restoration
+PASS history 1/32/33/64/65, busy to settled focus by identity, search cancellation, expired and revoked scopes
+PASS separate AppKit copy targets for two session identifiers
+PASS 0, 1, 12 saved accounts, same name in different workspaces, Tab to Done, close, reopen and privacy at both sizes
+PASS expired QR dismissal, masked connection form, cleared inputs, retained blank values and private path selection
+PASS Settings menu keeps detail and query, application reopen requests Usage. Invalid session focus falls back.
+PASS AppKit menu, update actions, Cmd+U, Cmd+F, Korean search and caret, keyboard focus after redraw, widget URL, 4 edges, hover, focus, visibility, AX labels and press, Reduce Motion, sound resources, notification routes, privacy, secure input, QR, chart, session paging, 6 sections at 5 sizes with 100–150% type; 1 display(s), scales [2.0]
+PASS 70 bundled provider logos
+PASS 1120 measured Korean card layouts with reachable footers and 456 text measurements at 100/125/150%
+PASS 2368 cursor and AppKit target comparisons, 8 hidden panel round trips, 16 hosted hits
+PASS 72 notch configurations, 360 provider counts × hidden/hover/always, AppKit hit tests, AX, page boundaries, pass-through and motion (system reduce false)
+PASS AppKit 4-edge Option-drag, center, display changes and stable idle controls
+PASS 1092 probe points, 243 moving presses and 117 clipped buttons, 12 stationary pointers, both midpoints
+PASS held press cancellation, replaced card and offer, paid ring, 950ms cooldown, 4.9/5.1/6.9/7.1s return routes
+PASS Aurora phases [0, 60, 120, 180, 240, 300, 0] origin 0°
+PASS Ocean phases [0, 60, 120, 180, 240, 300, 0] origin 358°
+PASS Sunset phases [0, 60, 120, 180, 240, 300, 0] origin 359°
+PASS Spectrum phases [0, 60, 120, 180, 240, 300, 0] origin 1°
+PASS display-link ownership on motion reduction, resume, sleep and hide (preview exposed false)
+PASS gear/account widths [17.0, 17.5]pt, delayed account and transparent corner
+PASS confirmed 90% at 224.4ms and 0% at 428.3ms, pixel masks and accessibility
+PASS notch hover, pointer pass-through, scoped refresh, tooltip links, account scrub, 70-provider paging, VoiceOver and menu
+PASS explicit session priority, disclosure, remote and nested sessions, Korean text, reduced motion and one-shot return
+PASS token/cost three-interval drag, vertical cancellation, focus, Return, VoiceOver and confirmed totals
+PASS marked Korean composition, caret, Command-F eligibility and Command-R refresh
+PASS one AppKit sheet and query, two registrations, duplicate prevention, repeated save failure, retry and Return
+PASS 21 AppKit setup routes and 3 registered routes restore picker query, scroll and focus
+PASS pending sheet navigation, privacy dismissal and stale response
+PASS 21 provider transitions at 464x380, 872x604, 980x680, top 0, refresh and Back
+PASS AppKit typed switch, menu and segmented control values and actions
+PASS setting hover enter and exit without layout or activation
+PASS AppKit provider arrows, Space and local drags agree in both directions, ordered account menu
+PASS sidebar drags 200/241/260, focus, manual hide, icon mode and width restoration
+PASS history 1/32/33/64/65, busy to settled focus by identity, search cancellation, expired and revoked scopes
+PASS separate AppKit copy targets for two session identifiers
+PASS 0, 1, 12 saved accounts, same name in different workspaces, Tab to Done, close, reopen and privacy at both sizes
+PASS expired QR dismissal, masked connection form, cleared inputs, retained blank values and private path selection
+PASS Settings menu keeps detail and query, application reopen requests Usage. Invalid session focus falls back.
+PASS AppKit menu, update actions, Cmd+U, Cmd+F, Korean search and caret, keyboard focus after redraw, widget URL, 4 edges, hover, focus, visibility, AX labels and press, Reduce Motion, sound resources, notification routes, privacy, secure input, QR, chart, session paging, 6 sections at 5 sizes with 100–150% type; 1 display(s), scales [2.0]
+PASS AppKit flow with 30 real button actions, 7 chart bars and 12 numeric rows
+PASS deferred settings, first AppKit open 80.885ms
+PASS 192 settings layouts, 8734 measured text fields, two appearances and languages, 100% and 150% type
+PASS 48 additional provider, navigation and analytics layouts
+PASS outer 980x680 @1, viewport 764x628pt
+PASS outer 840x560 @1, viewport 624x508pt
+PASS outer 980x680 @1.25, viewport 726x628pt
+PASS outer 667x560 @1, viewport 613x508pt
+PASS outer 668x560 @1, viewport 452x508pt
+PASS 35 AppKit outer frames, 667/668 switch, projects, sessions, 7 days, paired plots, limits and notch preview
+PASS 100 AppKit open cycles p50=2.085ms p95=4.717ms max=6.329ms
+PASS 100 AppKit navigate cycles p50=22.488ms p95=42.411ms max=49.748ms
+PASS 100 AppKit status cycles p50=0.306ms p95=1.848ms max=4.076ms
+PASS AppKit flow with 308 real button actions, 7 chart bars and 12 numeric rows
+PASS 70 providers × 2 languages × 4 privacy/extra states, 181 readings, 64 hidden (35 providers, 8 fully), 70 retained (11 hidden)
+PASS macos CLI catalog, 68 providers, 54 exact counts and 96 original display values
+PASS windows CLI catalog, 68 providers, 54 exact counts and 96 original display values
+PASS native macos catalog, 70 providers, 181 windows, 54 exact counts
+Ran 18 tests in 6.932s
+PASS Sparkle 2.9.6 verifies CodeRim-Preview-2.1.41-rust.1-macOS-universal.zip and rejects unrelated bytes
+PASS changed download rejected by sign_update, host remains usable
+PASS missing staged update restores the original fixture
+PASS signed retry, synthetic fixture replacement, restart guard and login transitions
+PASS both Terminal wrappers, paths with spaces and exact arguments
+PASS isolated install, relaunch, synthetic scan, CLI install/removal, helper and legacy sentinels
+PASS read-only DMG, signature and Applications shortcut .build/rust-rewrite/mac-preview-v7vgcmy7/CodeRim-Preview-2.1.41-rust.1-macOS-universal.dmg
+SKIP isolated Homebrew install (use --test-homebrew)
+PASS Sparkle 2.9.6 verifies CodeRim-Preview-2.1.41-rust.1-macOS-universal.dmg and rejects unrelated bytes
+PASS ad-hoc signed universal app
+PASS local archive
+
+[Homebrew Cask]
+PASS isolated Homebrew Cask, app installation, CLI link, version and removal
+
+[ios.py]
+PhoneTests passed 13 tests.
+PhoneUITests passed 7 tests.

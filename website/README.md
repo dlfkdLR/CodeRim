@@ -4,6 +4,8 @@
 
 Static HTML/CSS/JavaScript product, download and provider guides. No package installation, build or API key is needed. Korean is the default; `/?lang=en` selects English. Only site language/theme persist locally. The page uses Vercel Web Analytics and does not read app accounts, settings or remote fonts.
 
+The [English](preview-en.html) and [Korean](preview.html) Rust preview guides are generated from the desktop catalog. The [site generator](../rust/apps/site/README.md) documents how to update all three public files and test the optional WebAssembly search filter. The checked-in pages also work without JavaScript. The preview does not change the existing release downloads.
+
 ## Preview and checks
 
 From the repository root:

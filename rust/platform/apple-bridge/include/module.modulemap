@@ -1,0 +1,4 @@
+module CodeRimApple {
+    header "CodeRimApple.h"
+    export *
+}

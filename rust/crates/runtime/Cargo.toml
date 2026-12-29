@@ -1,0 +1,37 @@
+[package]
+name = "coderim-runtime"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+coderim-domain.workspace = true
+coderim-ingest.workspace = true
+coderim-storage.workspace = true
+coderim-contracts.workspace = true
+coderim-providers.workspace = true
+coderim-presentation.workspace = true
+sha2.workspace = true
+notify = "8"
+reqwest = {version="0.12",default-features=false,features=["blocking","native-tls"]}
+rusqlite.workspace = true
+sysinfo = { version = "0.37", default-features = false, features = ["system"] }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+jiff.workspace = true
+getrandom = "0.4"
+plist = "1"
+base64 = "0.22"
+httparse = "1"
+subtle = "2"
+tokio = { version = "1", features = ["rt", "net", "time", "macros"] }
+url = "2"
+zeroize = { version = "1", features = ["serde"] }
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+keyring = {version = "3", features = ["apple-native", "windows-native"]}

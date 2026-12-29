@@ -45,7 +45,12 @@ public sealed class AppServerIORegressionTests
             child = Process.GetProcessById(processID);
             Assert.True(child.StartTime.ToUniversalTime() >= startedAt.AddSeconds(-1));
             if (mode == "stderr-overflow")
+            {
+                // A fast reader can terminate the child in less than one PID
+                // polling interval. Observe this process before it floods stderr.
+                File.WriteAllText(Path.Combine(root, "rpc.observed"), string.Empty);
                 await Assert.ThrowsAsync<IOException>(() => response.WaitAsync(TimeSpan.FromSeconds(3), TestContext.Current.CancellationToken));
+            }
             else
                 await Assert.ThrowsAnyAsync<OperationCanceledException>(() => response.WaitAsync(TimeSpan.FromSeconds(3), TestContext.Current.CancellationToken));
             Assert.True(clock.Elapsed < TimeSpan.FromSeconds(2), $"RPC {mode} cleanup took {clock.Elapsed}.");

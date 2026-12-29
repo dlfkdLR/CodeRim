@@ -1,0 +1,126 @@
+//! Real folder discovery, read-only snapshots and retry after a failed pass.
+use coderim_contracts::{Period, Profile, State};
+use coderim_domain::periods::{Bounds, WeekStart};
+use coderim_ingest::Source;
+use coderim_runtime::history::{Error, History};
+use coderim_storage::{Error as StorageError, Query, Store};
+use jiff::tz::TimeZone;
+use std::fs;
+
+const NOW: i64 = 1_768_478_400_000;
+
+fn log(tokens: i64) -> String {
+    let usage =
+        serde_json::json!({"input_tokens":tokens,"cached_input_tokens":0,"output_tokens":0});
+    let m =
+        serde_json::json!({"type":"session_meta","payload":{"id":"test-source","model":"gpt-5.5"}});
+    let e = serde_json::json!({"timestamp":"2026-01-15T11:00:00Z","type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":usage,"last_token_usage":usage}}});
+    format!("{m}\n{e}\n")
+}
+
+#[test]
+fn access_failures_survive_reopen_retry_and_scoped_clear() {
+    for profile in [Profile::Mac, Profile::Windows] {
+        let root = tempfile::tempdir().unwrap();
+        let base = root.path().join("preview");
+        let path = base.join("records/codex.sqlite");
+        let lost = root.path().join("missing");
+        let good = root.path().join("inputs");
+        fs::create_dir(&good).unwrap();
+        let mut db = History::open(&base, Source::Codex, profile).unwrap();
+        let bounds = Bounds::at(NOW, TimeZone::UTC, WeekStart::Monday).unwrap();
+        let read = |state, expected| {
+            let row =
+                History::read_projection(&path, Source::Codex, profile, bounds, &TimeZone::UTC)
+                    .unwrap();
+            let usage = row.local_usage.unwrap();
+            assert_eq!(usage.state, state);
+            assert_eq!(usage.history_complete, Some(state == State::Ready));
+            assert_eq!(usage.totals[&Period::Today].total(), expected);
+            if profile == Profile::Mac {
+                let h = row.history.unwrap();
+                assert_eq!((h.state, h.total_tokens), (state, expected));
+            }
+        };
+        assert!(
+            !Store::read_only(&path, Source::Codex)
+                .unwrap()
+                .statistics()
+                .unwrap()
+                .scanned
+        );
+        let revision = db.store.history_revision().unwrap();
+        let scan = db.refresh(std::slice::from_ref(&lost), NOW).unwrap();
+        assert!(scan.incomplete);
+        assert_eq!(db.store.history_revision().unwrap(), revision);
+        read(State::Unavailable, 0);
+
+        let original = good.join("sample.jsonl");
+        fs::write(&original, log(1200)).unwrap();
+        let roots = [lost.clone(), good.clone()];
+        assert!(db.refresh(&roots, NOW).unwrap().incomplete);
+        read(State::Partial, 1200);
+        let stats = db.store.statistics().unwrap();
+        assert_eq!(
+            (stats.files, stats.unavailable, stats.scanned, stats.events),
+            (1, 1, true, 1)
+        );
+        assert!(db.store.analyze(&Query::all(NOW)).unwrap().partial);
+        let v = db.store.version().unwrap();
+        assert_eq!(db.refresh(&roots, NOW).unwrap().parsed_bytes, 0);
+        assert_eq!(db.store.version().unwrap(), v);
+        assert!(db.rebuild_while(&roots, NOW, || true).is_err());
+        assert_eq!(db.store.version().unwrap(), v);
+        read(State::Partial, 1200);
+        fs::create_dir(&lost).unwrap();
+        assert!(!db.refresh(&roots, NOW).unwrap().incomplete);
+        read(State::Ready, 1200);
+        assert!(!db.store.analyze(&Query::all(NOW)).unwrap().partial);
+        fs::rename(&original, lost.join("archived.jsonl")).unwrap();
+        db.refresh(&roots, NOW).unwrap();
+        read(State::Ready, 1200);
+        let stats = db.store.statistics().unwrap();
+        assert_eq!((stats.files, stats.unavailable, stats.events), (1, 0, 1));
+        db.store.clear(NOW).unwrap();
+        assert!(matches!(
+            db.store.record_sources(v.epoch, 2, 1),
+            Err(StorageError::Conflict)
+        ));
+        let stats = db.store.statistics().unwrap();
+        assert_eq!((stats.files, stats.unavailable, stats.events), (1, 0, 0));
+        assert!(matches!(
+            db.refresh_while(&roots, NOW, || false),
+            Err(Error::Storage(StorageError::Cancelled))
+        ));
+        read(State::Unavailable, 0);
+    }
+}
+
+#[test]
+fn explicit_rebuild_is_atomic_when_one_corrected_file_is_incomplete() {
+    let root = tempfile::tempdir().unwrap();
+    let inputs = root.path().join("inputs");
+    fs::create_dir(&inputs).unwrap();
+    let path = inputs.join("source.jsonl");
+    fs::write(&path, log(1200)).unwrap();
+    let mut db = History::open(&root.path().join("preview"), Source::Codex, Profile::Mac).unwrap();
+    let dirs = &[inputs];
+    db.refresh(dirs, NOW).unwrap();
+    let v = db.store.version().unwrap();
+    fs::write(&path, format!("{}{{", log(700))).unwrap();
+    assert!(db.rebuild_while(dirs, NOW, || true).is_err());
+    assert_eq!(db.store.version().unwrap(), v);
+    assert_eq!(
+        db.store.analyze(&Query::all(NOW)).unwrap().usage.total(),
+        1200
+    );
+    fs::write(&path, log(700)).unwrap();
+    for _ in 0..2 {
+        db.rebuild_while(dirs, NOW, || true).unwrap();
+        assert_eq!(
+            db.store.analyze(&Query::all(NOW)).unwrap().usage.total(),
+            700
+        );
+        assert_eq!(db.store.statistics().unwrap().events, 1);
+    }
+}

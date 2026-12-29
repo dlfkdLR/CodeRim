@@ -1,0 +1,3 @@
+{"timestamp":"2025-12-29T10:00:00Z","type":"session_meta","payload":{"id":"old-session","cwd":"/synthetic/Archive","model":"unknown-model"}}
+{"timestamp":"2025-12-29T10:01:00Z","type":"event_msg","ordinal":1,"payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":200,"cached_input_tokens":100,"output_tokens":12},"last_token_usage":{"input_tokens":200,"cached_input_tokens":100,"output_tokens":12}}}}
+{"timestamp":"2025-12-29T10:02:00Z","type":"event_msg","ordinal":2,"payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":-1,"output_tokens":11}}}}

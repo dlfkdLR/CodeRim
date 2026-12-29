@@ -1,0 +1,29 @@
+{
+  "version": "2.1.41-rust.1",
+  "build": "20141.1",
+  "identifier": "dev.coderim.CodeRim.RustPreview",
+  "architectures": [
+    "aarch64-apple-darwin",
+    "x86_64-apple-darwin"
+  ],
+  "codeSigning": "ad hoc",
+  "notarized": false,
+  "sparkleFeedConfigured": false,
+  "baseCommit": "6ae4bb7132a7d5af9088530f8f62c4edcefa0f2b",
+  "inputDigest": "aaddb4cf69c5d9bc39e38c366ced89a92f9b01cee6d0e254662bef63199dd58c",
+  "checkedInputs": 252,
+  "mismatches": 0,
+  "packagedExecutableSHA256": "2b8e491799544c30f82db102643bba7da2ce8ec70f229e9e9c2faa4c37f810c0",
+  "artifactDirectory": "mac-preview-xvhtddje",
+  "fixturePNGs": {
+    "swift02-en": 150,
+    "swift02-ko": 18,
+    "rust02": 208,
+    "swift03-en": 19,
+    "rust03": 31,
+    "swift05-en": 6,
+    "rust05": 9,
+    "swift04-en": 2
+  },
+  "pairedPNGs": 67
+}

@@ -1,0 +1,159 @@
+{
+  "cpu": "Apple M5",
+  "cores": 10,
+  "memoryBytes": 17179869184,
+  "macOS": "27.3.1",
+  "arch": "arm64",
+  "machTimebaseNsPerTick": 41.666666666666664,
+  "idleSeconds": 0,
+  "pairs": 8,
+  "workload": "One right Codex ring (60% used). Synthetic panel only. Sequential starts and exits.",
+  "machine": [
+    {
+      "utc": "2026-12-28T10:57:56+00:00",
+      "loadAverage": [
+        3.44,
+        3.67,
+        6.37
+      ],
+      "cpu": "CPU usage: 9.75% user, 14.43% sys, 75.81% idle",
+      "memory": "PhysMem: 15G used (3440M wired, 3787M compressor), 268M unused.",
+      "swap": "total = 10240.00M  used = 9185.69M  free = 1054.31M  (encrypted)"
+    },
+    {
+      "utc": "2026-12-28T10:58:00+00:00",
+      "loadAverage": [
+        3.56,
+        3.69,
+        6.36
+      ],
+      "cpu": "CPU usage: 12.26% user, 16.35% sys, 71.37% idle",
+      "memory": "PhysMem: 15G used (3435M wired, 3737M compressor), 257M unused.",
+      "swap": "total = 10240.00M  used = 9185.69M  free = 1054.31M  (encrypted)"
+    }
+  ],
+  "samples": [
+    {
+      "pair": 1,
+      "panel": "swift",
+      "launchMs": 356.905,
+      "peakResidentBytes": 51314688
+    },
+    {
+      "pair": 1,
+      "panel": "rust",
+      "launchMs": 544.597,
+      "peakResidentBytes": 37437440
+    },
+    {
+      "pair": 2,
+      "panel": "rust",
+      "launchMs": 85.147,
+      "peakResidentBytes": 37404672
+    },
+    {
+      "pair": 2,
+      "panel": "swift",
+      "launchMs": 241.912,
+      "peakResidentBytes": 51331072
+    },
+    {
+      "pair": 3,
+      "panel": "swift",
+      "launchMs": 224.096,
+      "peakResidentBytes": 51347456
+    },
+    {
+      "pair": 3,
+      "panel": "rust",
+      "launchMs": 78.847,
+      "peakResidentBytes": 37421056
+    },
+    {
+      "pair": 4,
+      "panel": "rust",
+      "launchMs": 89.337,
+      "peakResidentBytes": 37371904
+    },
+    {
+      "pair": 4,
+      "panel": "swift",
+      "launchMs": 225.851,
+      "peakResidentBytes": 51314688
+    },
+    {
+      "pair": 5,
+      "panel": "swift",
+      "launchMs": 230.881,
+      "peakResidentBytes": 51642368
+    },
+    {
+      "pair": 5,
+      "panel": "rust",
+      "launchMs": 93.227,
+      "peakResidentBytes": 37388288
+    },
+    {
+      "pair": 6,
+      "panel": "rust",
+      "launchMs": 71.274,
+      "peakResidentBytes": 37453824
+    },
+    {
+      "pair": 6,
+      "panel": "swift",
+      "launchMs": 231.651,
+      "peakResidentBytes": 51380224
+    },
+    {
+      "pair": 7,
+      "panel": "swift",
+      "launchMs": 235.418,
+      "peakResidentBytes": 51347456
+    },
+    {
+      "pair": 7,
+      "panel": "rust",
+      "launchMs": 76.694,
+      "peakResidentBytes": 37371904
+    },
+    {
+      "pair": 8,
+      "panel": "rust",
+      "launchMs": 74.898,
+      "peakResidentBytes": 37421056
+    },
+    {
+      "pair": 8,
+      "panel": "swift",
+      "launchMs": 232.595,
+      "peakResidentBytes": 51265536
+    }
+  ],
+  "summary": {
+    "swift": {
+      "launchMs": {
+        "median": 232.123,
+        "minimum": 224.096,
+        "maximum": 356.905
+      },
+      "peakResidentBytes": {
+        "median": 51339264.0,
+        "minimum": 51265536,
+        "maximum": 51642368
+      }
+    },
+    "rust": {
+      "launchMs": {
+        "median": 81.997,
+        "minimum": 71.274,
+        "maximum": 544.597
+      },
+      "peakResidentBytes": {
+        "median": 37412864.0,
+        "minimum": 37371904,
+        "maximum": 37453824
+      }
+    }
+  }
+}

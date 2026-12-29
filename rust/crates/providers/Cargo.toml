@@ -1,0 +1,25 @@
+[package]
+name = "coderim-providers"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+coderim-contracts.workspace = true
+rusqlite.workspace = true
+jiff.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+hmac.workspace = true
+tokio = { version = "1", features = ["rt", "net", "time", "io-util", "macros", "process"] }
+reqwest = { version = "0.12", default-features = false, features = ["native-tls", "json"] }
+base64 = "0.22"
+regex = "1"
+roxmltree = "0.21"
+prost = "0.14"
+uuid = { version = "1", features = ["v4"] }
+
+[dev-dependencies]
+tempfile.workspace = true

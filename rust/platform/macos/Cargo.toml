@@ -1,0 +1,51 @@
+[package]
+name = "coderim-macos"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[features]
+panel-bench = []
+
+[[example]]
+name = "idle"
+required-features = ["panel-bench"]
+
+[dependencies]
+coderim-presentation.workspace = true
+url = "2.5"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+coderim-contracts.workspace = true
+libc = "0.2"
+qrcode = { version = "0.14", default-features = false }
+objc2 = "0.6.5"
+objc2-core-graphics = { version = "0.3.2", default-features = false, features = [
+    "std", "CGContext", "CGColorSpace", "CGGradient", "CGPath", "objc2",
+] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = [
+    "std", "NSAppleScript", "NSAppleEventDescriptor", "NSBundle", "NSData", "NSDictionary", "NSAttributedString", "NSURL", "NSArray", "NSDate", "NSGeometry", "NSEnumerator", "NSNotification", "NSObject", "NSProcessInfo",
+    "NSRunLoop", "NSString", "NSThread", "NSUserDefaults", "NSValue", "objc2-core-foundation"
+] }
+objc2-app-kit = { version = "0.3.2", default-features = false, features = [
+    "std", "block2", "libc", "NSAccessibility", "NSAccessibilityCustomAction", "NSAccessibilityConstants", "NSAccessibilityProtocols", "NSAppearance",
+    "NSAlert", "NSCursor", "NSAnimation", "NSAnimationContext", "NSSplitView", "NSSwitch", "NSPopUpButton", "NSPopUpButtonCell",
+    "NSSegmentedControl", "NSSegmentedCell", "NSToolbar", "NSToolbarItem", "NSVisualEffectView", "NSImageView", "NSPasteboard", "NSSecureTextField", "NSSound",
+    "NSApplication", "NSAttributedString", "NSBitmapImageRep", "NSImageRep", "NSBezierPath", "NSButton", "NSButtonCell", "NSCell", "NSClipView", "NSColor", "NSColorSpace",
+    "NSControl", "NSGraphics", "NSParagraphStyle", "NSStringDrawing", "NSEvent", "NSFont", "NSFontDescriptor", "NSGraphicsContext", "NSImage", "NSMenu", "NSMenuItem",
+    "NSPanel", "NSOpenPanel", "NSSavePanel", "NSResponder", "NSRunningApplication", "NSScreen", "NSScrollView", "NSScroller",
+    "NSSearchField", "NSSearchFieldCell", "NSSlider", "NSSliderCell", "NSStatusBar", "NSStatusBarButton", "NSStatusItem",
+    "NSTitlebarAccessoryViewController", "NSViewController", "NSLayoutConstraint",
+    "NSText", "NSTextField", "NSTrackingArea", "NSView", "NSWindow", "NSWorkspace",
+    "objc2-core-foundation", "objc2-core-graphics", "objc2-quartz-core",
+] }
+objc2-quartz-core = { version = "0.3.2", default-features = false, features = [
+    "std", "CADisplayLink", "CAFrameRateRange", "CAAnimation", "CAMediaTiming", "CAMediaTimingFunction", "CATransaction", "CALayer", "objc2-core-foundation", "objc2-core-graphics",
+] }
+objc2-user-notifications = { version = "0.3.2", default-features = false, features = [
+    "std", "UNNotification", "UNNotificationContent", "UNNotificationRequest", "UNNotificationResponse", "UNNotificationSound", "UNNotificationSettings",
+    "UNUserNotificationCenter", "UNNotificationTrigger", "block2", "bitflags"
+] }
+block2 = "0.6"
+dispatch2 = "0.3"
