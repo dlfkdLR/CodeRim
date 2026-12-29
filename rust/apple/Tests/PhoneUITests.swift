@@ -19,6 +19,9 @@ final class PhoneUITests: XCTestCase {
     }
     private func tap(_ item: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(item.waitForExistence(timeout: 10), file: file, line: line)
+        if !item.isEnabled {
+            XCTAssertTrue(item.wait(for: \.isEnabled, toEqual: true, timeout: 10), file: file, line: line)
+        }
         item.tap()
     }
     private func capture(_ name: String, _ app: XCUIApplication) {
@@ -50,13 +53,15 @@ final class PhoneUITests: XCTestCase {
     func testDashboardFiltersAndDeviceScope() {
         let app = launch(connected: true)
         tap(app.buttons["provider-claude"])
-        XCTAssertEqual(app.staticTexts["currentProvider"].label, "Claude Code")
+        XCTAssertTrue(app.staticTexts["currentProvider"].wait(for: \.label, toEqual: "Claude Code", timeout: 10))
         tap(app.buttons["devices"])
         tap(app.buttons["device-computer-2"])
         XCTAssertTrue(app.descendants(matching: .any)["offline"].waitForExistence(timeout: 8))
         capture("OfficeOffline", app)
         tap(app.buttons["settings"])
         let toggle = app.buttons["filter-codex"]
+        XCTAssertTrue(toggle.wait(for: \.isSelected, toEqual: true, timeout: 10))
+        XCTAssertTrue(toggle.wait(for: \.isHittable, toEqual: true, timeout: 10))
         tap(toggle)
         XCTAssertTrue(toggle.wait(for: \.isSelected, toEqual: false, timeout: 8))
         capture("Filters", app)
@@ -127,15 +132,27 @@ final class PhoneUITests: XCTestCase {
             // Its placeholder is no longer a stable selector once we type.
             let field = app.searchFields.firstMatch
             let keyboard = app.keyboards.firstMatch
-            if !keyboard.waitForExistence(timeout: 20) && !field.hasFocus {
+            if keyboard.waitForExistence(timeout: 10) {
+                // SwiftUI replaces the editor when search opens. The software
+                // keyboard can accept taps before XCTest reports an AX focus
+                // owner for typeText, so enter the query on its actual keys.
+                let eight = keyboard.keys["8"]
+                if !eight.exists {
+                    let names = ["more", "123", "numbers", "More", "Numbers"] as NSArray
+                    let numeric = keyboard.descendants(matching: .any).matching(
+                        NSPredicate(format: "identifier IN %@ OR label IN %@", names, names)
+                    ).firstMatch
+                    tap(numeric)
+                }
+                tap(eight)
+                tap(keyboard.keys["0"])
+            } else {
+                // A simulator with a connected hardware keyboard has no keys
+                // on screen. Re-resolve the editor after the transition.
                 XCTAssertTrue(field.wait(for: \.isHittable, toEqual: true, timeout: 10))
                 field.tap()
-                _ = keyboard.waitForExistence(timeout: 20)
+                field.typeText("80")
             }
-            // The active editor can be outside the navigation bar's search
-            // accessibility subtree. Type into the first responder and verify
-            // that the directory's search field actually received the query.
-            app.typeText("80")
             let entered = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "80"),
                                                     object: field)
             XCTAssertEqual(XCTWaiter.wait(for: [entered], timeout: 10), .completed)

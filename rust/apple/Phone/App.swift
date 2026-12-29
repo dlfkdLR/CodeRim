@@ -15,6 +15,7 @@ struct Home: View {
     @Environment(\.scenePhase) private var phase
     @State private var scanning = false
     @State private var settings = false
+    @State private var showingDirectory = false
 
     var body: some View {
         NavigationStack {
@@ -31,7 +32,8 @@ struct Home: View {
                         .buttonStyle(.borderedProminent)
                         .accessibilityIdentifier("retryRemoval")
                 } else if let screen = model.screen, screen.connectionID != nil {
-                    Dashboard(screen: screen, model: model, scan: { scanning = true })
+                    Dashboard(screen: screen, model: model, scan: { scanning = true },
+                              showingDirectory: $showingDirectory)
                         .refreshable { await model.refresh() }
                         .toolbar {
                             ToolbarItem(placement: .topBarTrailing) {
@@ -64,11 +66,17 @@ struct Home: View {
         .sheet(isPresented: $settings) {
             PhoneSettings(model: model) { settings = false; scanning = true }
         }
-        .onChange(of: model.screen?.connectionID) { _, next in if next == nil { settings = false } }
+        .onChange(of: model.screen?.connectionID) { _, next in
+            if next == nil {
+                settings = false
+                showingDirectory = false
+            }
+        }
         .onOpenURL { url in
             guard url.absoluteString == "coderim-preview://dashboard" else { return }
             settings = false
             scanning = false
+            showingDirectory = false
             Task { await model.refresh() }
         }
         .task { await model.restore() }
@@ -76,7 +84,9 @@ struct Home: View {
             model.setForeground(phase == .active)
             guard phase == .active else { return }
             while !Task.isCancelled {
-                if !scanning { await model.refresh() }
+                // A refresh temporarily disables controls and can interrupt
+                // a filter tap or resign the directory's search field.
+                if !scanning && !settings && !showingDirectory { await model.refresh() }
                 let seconds = model.screen?.refreshSeconds ?? 5
                 do { try await Task.sleep(for: .seconds(seconds)) } catch { return }
             }

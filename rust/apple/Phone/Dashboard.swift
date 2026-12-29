@@ -4,7 +4,7 @@ struct Dashboard: View {
     let screen: Screen
     @ObservedObject var model: PhoneModel
     let scan: () -> Void
-    @State private var showingDirectory = false
+    @Binding var showingDirectory: Bool
 
     private func choose(_ kind: String, _ option: Screen.Choice) {
         model.send(["kind": "select", "selection": ["kind": .string(kind), "id": .string(option.id)]])
