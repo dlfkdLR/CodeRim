@@ -127,12 +127,15 @@ final class PhoneUITests: XCTestCase {
             // Its placeholder is no longer a stable selector once we type.
             let field = app.searchFields.firstMatch
             let keyboard = app.keyboards.firstMatch
-            if !keyboard.waitForExistence(timeout: 6) && !field.hasFocus {
+            if !keyboard.waitForExistence(timeout: 20) && !field.hasFocus {
                 XCTAssertTrue(field.wait(for: \.isHittable, toEqual: true, timeout: 10))
                 field.tap()
-                _ = keyboard.waitForExistence(timeout: 6)
+                _ = keyboard.waitForExistence(timeout: 20)
             }
-            field.typeText("80")
+            // The active editor can be outside the navigation bar's search
+            // accessibility subtree. Type into the first responder and verify
+            // that the directory's search field actually received the query.
+            app.typeText("80")
             let entered = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "80"),
                                                     object: field)
             XCTAssertEqual(XCTWaiter.wait(for: [entered], timeout: 10), .completed)
