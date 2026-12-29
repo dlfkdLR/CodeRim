@@ -309,6 +309,49 @@ fn relay_json_preserves_subsecond_provider_timestamps() {
 }
 
 #[test]
+fn current_limits_expire_independently_of_device_usage() {
+    let mut projected =
+        Snapshot::project(&source(), Profile::Mac, &[], false, now(0), &TimeZone::UTC);
+    let provider = &mut projected.providers[0];
+    let at = provider.updated_at.unwrap();
+    assert!(provider.limits_current(at + 300.));
+    assert!(!provider.limits_current(at + 300.5));
+    provider.windows[0].resets_at = Some(at + 10.);
+    assert!(provider.limits_current(at + 9.));
+    assert!(!provider.limits_current(at + 10.));
+    assert_eq!(provider.today_tokens, Some(1200));
+}
+
+#[test]
+fn local_tokens_preserve_measured_zero_and_never_fill_in_a_quota_clock() {
+    use coderim_contracts::{Period, State, Tokens};
+    let mut data = source();
+    data.providers[0].limits = Default::default();
+    let project = |data: &Companion| {
+        Snapshot::project(data, Profile::Mac, &[], false, now(0), &TimeZone::UTC)
+            .providers
+            .remove(0)
+    };
+    let current = project(&data);
+    assert_eq!(current.today_tokens, Some(1200));
+    assert_eq!(current.updated_at, None);
+    assert!(!current.limits_current(BASE as f64));
+    for (state, expected) in [
+        (State::Unavailable, None),
+        (State::AccessDenied, None),
+        (State::Disabled, None),
+        (State::Ready, Some(0)),
+    ] {
+        let local = data.providers[0].local_usage.as_mut().unwrap();
+        local.totals.insert(Period::Today, Tokens::default());
+        local.state = state;
+        let projected = project(&data);
+        assert_eq!(projected.local_state, state);
+        assert_eq!(projected.today_tokens, expected);
+    }
+}
+
+#[test]
 fn projection_limits_providers_sessions_and_unshared_fields() {
     let mut src = source();
     src.providers[0].plan = Some("PRIVATE PLAN".into());

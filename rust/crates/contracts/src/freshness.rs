@@ -13,7 +13,8 @@ fn expired(now: Timestamp, measured: Option<Timestamp>, threshold: f64) -> bool 
 }
 
 impl Limits {
-    fn expired(&self, id: &str, profile: Profile, now: Timestamp) -> bool {
+    /// Use the same clock for the visible snapshot and outstanding alert actions.
+    pub fn expired(&self, id: &str, profile: Profile, now: Timestamp) -> bool {
         let elapsed = || {
             self.windows
                 .iter()

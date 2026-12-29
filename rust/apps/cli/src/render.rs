@@ -2,7 +2,9 @@
 //! applying terminal escape sequences, even when color is explicitly enabled.
 
 use crate::options::Options;
-use coderim_contracts::{Period, Profile, Provider, Snapshot, State, Timestamp, View, Window};
+use coderim_contracts::{
+    LocalUsage, Period, Profile, Provider, Snapshot, State, Timestamp, View, Window,
+};
 use jiff::tz::TimeZone;
 use std::{
     env,
@@ -96,6 +98,20 @@ fn duration(later: Timestamp, earlier: Timestamp) -> String {
         3600.. => format!("{}h {}m", seconds / 3600, (seconds % 3600) / 60),
         60.. => format!("{}m", seconds / 60),
         _ => format!("{seconds}s"),
+    }
+}
+
+fn local_state(usage: &LocalUsage, period: Period) -> State {
+    if usage.state.readable() && !usage.totals.contains_key(&period) {
+        return State::Unavailable;
+    }
+    if period == Period::AllTime
+        && usage.history_complete == Some(false)
+        && usage.state == State::Ready
+    {
+        State::Partial
+    } else {
+        usage.state
     }
 }
 
@@ -227,14 +243,7 @@ impl Terminal {
             if !row.limits.windows.is_empty() {
                 lines.push(String::new());
             }
-            let state = if period == Period::AllTime
-                && usage.history_complete == Some(false)
-                && usage.state == State::Ready
-            {
-                State::Partial
-            } else {
-                usage.state
-            };
+            let state = local_state(usage, period);
             self.wrap(
                 lines,
                 &format!("{} · This Mac", period.label()),
@@ -312,7 +321,26 @@ impl Terminal {
     }
 
     fn mac(&self, row: &Provider, view: View, period: Period, now: Timestamp) -> String {
-        let state = row.limits.state.as_str();
+        // A Mac can collect logs without checking account limits. The snapshot
+        // does not say whether an unavailable quota was intentionally skipped.
+        let local = row.local_usage.as_ref();
+        let local_status = local.map_or(State::Unavailable, |u| local_state(u, period));
+        let local_primary = view == View::Tokens
+            || view == View::Usage
+                && matches!(row.limits.state, State::Unavailable | State::Disabled)
+                && row.limits.windows.is_empty()
+                && row.limits.message.is_none()
+                && local_status.readable();
+        let state = if local_primary {
+            if row.enabled {
+                local_status
+            } else {
+                State::Disabled
+            }
+        } else {
+            row.limits.state
+        }
+        .as_str();
         let title = if let Some(plan) = &row.plan {
             format!("{} · {plan}", row.name)
         } else {
@@ -336,6 +364,9 @@ impl Terminal {
             }
             if let Some(message) = &row.limits.message {
                 self.wrap(&mut lines, "Status", message);
+            } else if row.limits.windows.is_empty() && matches!(row.id.as_str(), "codex" | "claude")
+            {
+                self.wrap(&mut lines, "Limits", "No account limit reading.");
             } else if row.limits.windows.is_empty() {
                 self.wrap(
                     &mut lines,
@@ -354,14 +385,20 @@ impl Terminal {
         if view != View::Limits {
             self.local(&mut lines, row, view, period);
         }
-        let local_time = row.local_usage.as_ref().and_then(|u| u.updated_at);
-        let updated = if view == View::Tokens {
-            local_time
+        let updated = if local_primary {
+            local.and_then(|u| u.updated_at)
         } else {
-            row.limits.updated_at.or(local_time)
+            row.limits.updated_at
         };
         if let Some(at) = updated {
             lines.push(self.paint(&format!("Updated {} ago", duration(now, at)), 2));
+        } else if view == View::Usage
+            && let Some(at) = local.and_then(|u| u.updated_at)
+        {
+            lines.push(self.paint(
+                &format!("Local source checked {} ago", duration(now, at)),
+                2,
+            ));
         }
         lines.join("\n")
     }
@@ -465,4 +502,50 @@ pub fn text(
         .map(|p| terminal.mac(p, view, options.period, now))
         .collect::<Vec<_>>()
         .join("\n\n")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn mac_views_report_their_own_state_and_clock() {
+        let fixture = include_bytes!("../../../compat/baseline/macos/snapshot.json");
+        let mut snapshot = Snapshot::decode(fixture, Profile::Mac).unwrap();
+        let now = snapshot.generated_at;
+        let row = &mut snapshot.providers[0];
+        let terminal = Terminal {
+            width: 40,
+            color: false,
+        };
+        let render = |row: &Provider, view| terminal.mac(row, view, Period::Today, now);
+        row.limits = Default::default();
+        row.local_usage.as_mut().unwrap().updated_at = Some(now);
+        for view in [View::Usage, View::Tokens] {
+            let text = render(row, view);
+            assert!(text.lines().next().unwrap().ends_with("READY"), "{text}");
+            assert!(text.contains("1,200 tokens [ready]") && text.contains("Updated 0s ago"));
+            assert!(text.lines().all(|line| line.width() <= 40));
+            assert!(!text.contains("Check provider settings"));
+        }
+        let limits = render(row, View::Limits);
+        assert!(limits.contains("UNAVAILABLE") && !limits.contains("Updated"));
+        assert!(render(row, View::Usage).contains("No account limit reading"));
+        let all_time = terminal.mac(row, View::Tokens, Period::AllTime, now);
+        assert!(all_time.lines().next().unwrap().ends_with("PARTIAL"));
+        assert!(all_time.contains("1,577 tokens [partial]"));
+
+        row.limits.state = State::NeedsAuth;
+        assert!(render(row, View::Usage).contains("NEEDSAUTH"));
+        assert!(render(row, View::Tokens).contains("READY"));
+        row.limits.state = State::Ready;
+        row.limits.updated_at = Some(Timestamp::from_second(now.as_second() - 120).unwrap());
+        row.local_usage.as_mut().unwrap().state = State::Stale;
+        let tokens = render(row, View::Tokens);
+        assert!(tokens.contains("STALE") && tokens.contains("Last known"));
+        assert!(render(row, View::Limits).contains("Updated 2m ago"));
+        row.local_usage = None;
+        let missing = render(row, View::Tokens);
+        assert!(missing.contains("UNAVAILABLE") && !missing.contains("Updated"));
+    }
 }

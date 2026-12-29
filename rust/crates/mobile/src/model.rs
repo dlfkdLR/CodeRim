@@ -30,6 +30,19 @@ pub struct Provider {
     pub updated_at: Option<f64>,
 }
 
+impl Provider {
+    /// The relay's provider timestamp belongs to account limits. Local
+    /// tokens have their own state and never make an expired quota current.
+    pub fn limits_current(&self, now: f64) -> bool {
+        matches!(self.state, State::Ready | State::Partial)
+            && self.updated_at.is_some_and(|at| now - at <= 300.)
+            && !self
+                .windows
+                .iter()
+                .any(|w| w.resets_at.is_some_and(|at| at <= now))
+    }
+}
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Phase {
@@ -122,6 +135,9 @@ impl Snapshot {
                     .collect();
                 let local = p.local_usage.as_ref();
                 let today_tokens = local
+                    // The Mac collector fills all periods with zero before
+                    // it has read any usage. A measured zero remains valid.
+                    .filter(|usage| profile != Profile::Mac || usage.state.readable())
                     .and_then(|usage| usage.totals.get(&Period::Today))
                     .map(|v| v.total())
                     .filter(|v| (0..=MAX_SAFE_INTEGER).contains(v));
