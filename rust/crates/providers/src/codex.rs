@@ -690,7 +690,14 @@ mod tests {
 
     #[test]
     fn mac_cli_discovery_uses_fixed_locations_without_a_shell_path() {
-        let locations = mac_candidates(Some(Path::new("/Users/example")));
+        // The simulated home must be absolute on the test host. The fixed
+        // system locations are always macOS paths, even on Windows runners.
+        let home = Path::new(if cfg!(windows) {
+            r"C:\Users\example"
+        } else {
+            "/Users/example"
+        });
+        let locations = mac_candidates(Some(home));
         assert_eq!(
             locations[0],
             Path::new(
@@ -700,16 +707,14 @@ mod tests {
         assert!(locations.contains(&PathBuf::from(
             "/Applications/Codex.app/Contents/Resources/codex"
         )));
-        assert!(locations.contains(&PathBuf::from("/Users/example/.local/bin/codex")));
-        assert!(locations.contains(&PathBuf::from(
-            "/Users/example/Applications/Codex.app/Contents/Resources/codex"
-        )));
+        assert!(locations.contains(&home.join(".local/bin/codex")));
+        assert!(locations.contains(&home.join("Applications/Codex.app/Contents/Resources/codex")));
         assert!(locations.contains(&PathBuf::from("/opt/homebrew/bin/codex")));
         assert!(locations.contains(&PathBuf::from("/usr/local/bin/codex")));
         assert!(
             locations
                 .iter()
-                .all(|p| p.is_absolute() && p.ends_with("codex"))
+                .all(|p| p.has_root() && p.ends_with("codex"))
         );
         assert_eq!(
             mac_candidates(Some(Path::new("relative"))),
