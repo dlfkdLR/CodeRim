@@ -120,6 +120,8 @@ class Candidate(unittest.TestCase):
         defaults = channel()
         self.assertEqual(defaults["SUFeedURL"],
                          "https://raw.githubusercontent.com/dlfkdLR/CodeRim/update-feed/preview/appcast.xml")
+        stable = (Path(__file__).resolve().parents[3] / "Config/Release.env").read_text()
+        self.assertNotIn("SPARKLE_PUBLIC_KEY=" + defaults["SUPublicEDKey"], stable)
         self.assertEqual(defaults["SUScheduledCheckInterval"], 86_400)
         for mode, checks, install in (("manual", False, False), ("notify", True, False),
                                       ("automatic", True, True)):

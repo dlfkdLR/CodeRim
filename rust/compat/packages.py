@@ -38,7 +38,7 @@ SITE_FILES = {
     "robots.txt", "sitemap.xml", "vercel.json",
 }
 STATIC_INPUTS = {"website/" + name for name in SITE_FILES} | {
-    "Config/Release.env", "rust/Cargo.toml", "rust/Cargo.lock", "rust/rust-toolchain.toml", "rust/dependencies.csv",
+    "Config/RustPreview.env", "rust/Cargo.toml", "rust/Cargo.lock", "rust/rust-toolchain.toml", "rust/dependencies.csv",
     "rust/apps/site/resources/page.html", "website/scripts/test-language.py",
     "rust/dependencies.py", "rust/crates/mobile/README.md", "rust/crates/providers/README.md",
     "Tests/Scripts/rust_validation_tests.py", "Tests/Scripts/companion_cli_tests.py",
@@ -321,7 +321,7 @@ def mac_record(file, source, evidence=None):
     report = load(file)
     inputs = report["inputs"]
     required = {"rust/Cargo.toml", "rust/Cargo.lock", "rust/rust-toolchain.toml",
-                "Config/Release.env", "rust/apple/mac_channel.py", "rust/apple/mac_appcast.py",
+                "Config/RustPreview.env", "rust/apple/mac_channel.py", "rust/apple/mac_appcast.py",
                 "rust/apple/macos.py", "rust/apple/mac_distribution.py",
                 "rust/platform/macos/src/lib.rs", "rust/platform/apple-bridge/src/lib.rs",
                 "rust/crates/runtime/src/lib.rs", "rust/apps/desktop/src/main.rs", CATALOG,

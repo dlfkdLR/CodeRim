@@ -32,7 +32,7 @@ python3 -B rust/apple/macos.py --test-homebrew
 
 ### 업데이트와 로그인 항목
 
-기본 앱은 [공개 배포 설정](../../Config/Release.env)의 저장소와 Sparkle 공개 키를 사용한다. 시험판 업데이트는 `update-feed` 브랜치의 `preview/appcast.xml`과 `rust-preview` 채널을 사용한다. 정식 버전 피드와 분리하며 첫 서명 피드가 게시될 때까지 수동 확인에서 오류가 날 수 있다. HTTPS, 피드 서명, 압축 해제 전 파일 서명 검사를 요구한다.
+기본 앱은 [공개 배포 설정](../../Config/RustPreview.env)의 저장소와 Sparkle 공개 키를 사용한다. 시험판 업데이트는 `update-feed` 브랜치의 `preview/appcast.xml`과 `rust-preview` 채널을 사용한다. 정식 버전 피드와 분리하며 첫 서명 피드가 게시될 때까지 수동 확인에서 오류가 날 수 있다. HTTPS, 피드 서명, 압축 해제 전 파일 서명 검사를 요구한다.
 
 **일반 → 업데이트**와 메뉴에서 자동 확인 및 자동 설치를 바꿀 수 있다. Sparkle이 사용자의 선택을 저장한다. `macos.py --update-mode`는 처음 실행할 때의 기본값을 정한다.
 

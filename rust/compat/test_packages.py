@@ -173,7 +173,7 @@ class Checks(unittest.TestCase):
 
     def test_mac_record_rejects_stale_inputs_identity_signing_and_architecture(self):
         names = {"rust/Cargo.toml", "rust/Cargo.lock", "rust/rust-toolchain.toml",
-                 "Config/Release.env", "rust/apple/mac_channel.py", "rust/apple/mac_appcast.py",
+                 "Config/RustPreview.env", "rust/apple/mac_channel.py", "rust/apple/mac_appcast.py",
                  "rust/apple/macos.py", "rust/apple/mac_distribution.py",
                  "rust/platform/macos/src/lib.rs", "rust/platform/apple-bridge/src/lib.rs",
                  "rust/crates/runtime/src/lib.rs", "rust/apps/desktop/src/main.rs", p.CATALOG,

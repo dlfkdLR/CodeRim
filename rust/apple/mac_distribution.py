@@ -28,7 +28,7 @@ def build_manifest(work, outputs, version, info):
     rust = apple.parent
     root = rust.parent
     sources = {rust / name for name in ["Cargo.lock", "Cargo.toml", "rust-toolchain.toml", "dependencies.py"]}
-    sources.add(root / "Config/Release.env")
+    sources.add(root / "Config/RustPreview.env")
     for output in outputs:
         for name in ("coderim-desktop", "coderim-preview", "coderim-claude-bridge", "libcoderim_apple_bridge"):
             # Cargo's Makefile dep-info lists exact local files, including

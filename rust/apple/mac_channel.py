@@ -5,7 +5,7 @@ import re
 from urllib.parse import urlsplit
 
 
-CONFIG = Path(__file__).resolve().parents[2] / "Config/Release.env"
+CONFIG = Path(__file__).resolve().parents[2] / "Config/RustPreview.env"
 CHANNEL = "rust-preview"
 
 
