@@ -352,7 +352,16 @@ fn repeated_labels_filtered_before_49_50_51_and_hidden_time_or_project_never_mat
         app.dispatch(Action::Search(q.to_owned())).unwrap();
         pump(app);
     };
-    search(&mut app, "resume");
+    // DisplaySearch uses the host's matcher even with a Mac profile.
+    // Only macOS folds accents. Other hosts still fold Unicode case.
+    let project_query = if cfg!(target_os = "macos") {
+        "resume"
+    } else {
+        search(&mut app, "resume");
+        assert_eq!(app.usage.lists.matches.as_deref(), Some([].as_slice()));
+        "RÉSUMÉ"
+    };
+    search(&mut app, project_query);
     assert_eq!(total(&app), 355);
     let first = page(&app);
     let first = rows(&first);
@@ -373,7 +382,7 @@ fn repeated_labels_filtered_before_49_50_51_and_hidden_time_or_project_never_mat
     command(&mut app, "projects");
     pump(&mut app);
     assert!(app.search.is_empty() && app.usage.lists.matches.is_none());
-    search(&mut app, "resume");
+    search(&mut app, project_query);
     assert_eq!(app.usage.lists.matches.as_deref(), Some([].as_slice()));
     let date = now.to_zoned(app.zone.clone()).date().to_string();
     search(&mut app, &date);
