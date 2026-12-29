@@ -8,6 +8,8 @@
 
 아래 명령은 `CI=true`와 전용 `RUNNER_TEMP`가 지정된 일회용 Windows 호스트에서만 실행한다. ARM64 호스트에서는 `-Architecture arm64`를 사용한다. 실제 MSI 설치 및 제거가 포함되며 두 호스트 모두 Explorer가 필요하다.
 
+실행기 세션에 작업 표시줄이 없으면 검사 스크립트가 해당 세션에서 Windows Explorer를 시작하고 최대 30초 동안 기다린다. 트레이 아이콘 등록과 재실행은 실제 패키지로 검증하며, Explorer 실행만으로는 통과할 수 없다.
+
 ```powershell
 ./rust/platform/windows/packaging/ci-windows.ps1 -Architecture x64 -DisposableHost
 ```

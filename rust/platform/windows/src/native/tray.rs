@@ -83,8 +83,12 @@ impl Tray {
         write_wide(&mut data.szTip, "CodeRim · Rust");
         // SAFETY: Explorer copies the structure. The icon and window outlive registration.
         unsafe {
-            if Shell_NotifyIconW(NIM_ADD, &data) == 0 && Shell_NotifyIconW(NIM_MODIFY, &data) == 0 {
-                return Err(failure("Shell_NotifyIconW(NIM_ADD)"));
+            if Shell_NotifyIconW(NIM_ADD, &data) == 0 {
+                let add = failure("Shell_NotifyIconW(NIM_ADD)");
+                if Shell_NotifyIconW(NIM_MODIFY, &data) == 0 {
+                    let modify = failure("Shell_NotifyIconW(NIM_MODIFY)");
+                    return Err(format!("{add}, {modify}"));
+                }
             }
             self.installed = true;
             data.Anonymous.uVersion = NOTIFYICON_VERSION_4;
