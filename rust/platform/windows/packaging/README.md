@@ -4,7 +4,7 @@
 
 ## Windows CI에서 한 번에 실행
 
-[Windows 워크플로](../../../../.github/workflows/windows.yml)의 기존 필수 작업에 [Rust 검증](ci-windows.ps1)을 추가했다. 이전 .NET 결과를 보관한 다음 x64는 `native-x64`, ARM64는 `windows-arm64-tests`에서 실행한다. [x64 이미지](https://github.com/actions/runner-images/blob/main/images/windows/Windows2025-Readme.md)는 Windows Server이고 [ARM64 이미지](https://github.com/actions/partner-runner-images/blob/main/images/arm-windows-11-image.md)는 Windows 11이다. Windows 11 x64 사용자 데스크톱에서의 화면·입력·접근성 검사는 별도로 기록한다.
+[Windows 워크플로](../../../../.github/workflows/windows.yml)는 변경 범위를 확인한 뒤 .NET 빌드와 [Rust 검증](ci-windows.ps1)을 별도 실행기에서 동시에 시작한다. `test-and-package`는 기존 x64 검사와 `rust-x64`를, `native-arm64`는 기존 ARM64 검사와 `rust-arm64`를 모두 요구한다. [x64 이미지](https://github.com/actions/runner-images/blob/main/images/windows/Windows2025-Readme.md)는 Windows Server이고 [ARM64 이미지](https://github.com/actions/partner-runner-images/blob/main/images/arm-windows-11-image.md)는 Windows 11이다. Windows 11 x64 사용자 데스크톱에서의 화면·입력·접근성 검사는 별도로 기록한다.
 
 아래 명령은 `CI=true`와 전용 `RUNNER_TEMP`가 지정된 일회용 Windows 호스트에서만 실행한다. ARM64 호스트에서는 `-Architecture arm64`를 사용한다. 실제 MSI 설치 및 제거가 포함되며 두 호스트 모두 Explorer가 필요하다.
 

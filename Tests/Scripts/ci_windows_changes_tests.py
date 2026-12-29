@@ -11,16 +11,25 @@ SCRIPT = Path(__file__).resolve().parents[2] / 'Scripts/ci_windows_changes.sh'
 
 
 class WindowsCandidateTests(unittest.TestCase):
-    def test_native_rust_checks_share_the_required_jobs_and_keep_release_steps_separate(self):
+    def test_native_rust_checks_run_in_parallel_with_the_legacy_build(self):
         workflow = (SCRIPT.parents[1] / '.github/workflows/windows.yml').read_text(encoding='utf-8')
+
+        def job(name):
+            return re.search(rf'^  {name}:\n(.*?)(?=^  [\w-]+:|\Z)', workflow, re.M | re.S)[1]
+
         for name, arch, runner in [('native-x64', 'x64', 'windows-2025'),
                                    ('windows-arm64-tests', 'arm64', 'windows-11-arm')]:
             with self.subTest(architecture=arch):
-                block = re.search(rf'^  {name}:\n(.*?)(?=^  [\w-]+:|\Z)', workflow, re.M | re.S)[1]
-                self.assertIn('runs-on: ' + runner, block)
-                legacy, candidate = block.split('      - name: Verify Rust workspace,', 1)
+                legacy = job(name)
+                candidate = job('rust-' + arch)
+                self.assertIn('runs-on: ' + runner, legacy)
+                self.assertIn('runs-on: ' + runner, candidate)
+                self.assertIn('needs: windows-changes\n', candidate)
+                self.assertIn("inputs.msi_handoff != true && needs.windows-changes.outputs.windows == 'true'", candidate)
+                self.assertNotIn('ci-windows.ps1', legacy)
                 for step in ('test-installer.ps1', 'test-native.ps1', 'test-msix.ps1'):
                     self.assertIn('Windows/Scripts/' + step, legacy)
+                    self.assertNotIn('Windows/Scripts/' + step, candidate)
                 self.assertIn(f'ci-windows.ps1 -Architecture {arch} -DisposableHost', candidate)
                 self.assertNotIn('continue-on-error', candidate)
                 self.assertNotIn('secrets.', candidate)
@@ -80,6 +89,7 @@ class WindowsChangesTests(unittest.TestCase):
                      'Sources/CodeRimShared/CompanionProviderID.swift', 'website/providers.js',
                      'rust/crates/mobile/README.md', 'rust/crates/providers/README.md',
                      'Tests/Fixtures/contract.json', '.gitattributes', '.github/workflows/windows.yml',
+                     '.github/actions/cargo-cache/action.yml',
                      'LICENSE', 'NOTICE', 'rust/compat/baseline/macos/schema.sql',
                      'rust/compat/baseline/macos/inputs/codex/current.jsonl',
                      'rust/compat/baseline/macos/benchmark.py', 'rust/compat/baseline/macos/release-samples.json',

@@ -31,9 +31,9 @@ class RequiredResultTests(unittest.TestCase):
             ('ci.yml', 'build-and-test', 'checks',
              {'apple-tests': 'macos', 'ios-tests': 'ios', 'release-build': 'release'}),
             ('windows.yml', 'test-and-package', 'windows-changes',
-             {'windows-build': 'windows', 'native-x64': 'windows'}),
+             {'windows-build': 'windows', 'native-x64': 'windows', 'rust-x64': 'windows'}),
             ('windows.yml', 'native-arm64', 'windows-changes',
-             {'windows-arm64-core': 'windows', 'windows-arm64-tests': 'windows'}),
+             {'windows-arm64-core': 'windows', 'windows-arm64-tests': 'windows', 'rust-arm64': 'windows'}),
         ]
         for workflow, job, selector, required in gates:
             source = (ROOT / '.github/workflows' / workflow).read_text()

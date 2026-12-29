@@ -50,6 +50,7 @@ jobs:
           node --check website/preview.js
           node --test MobileRelay/test/*.test.mjs
           python3 website/scripts/test-language.py
+      - uses: ./.github/actions/cargo-cache
       - name: Verify Rust relay against v1 and the migration matrix
         working-directory: rust
         run: |
@@ -74,6 +75,7 @@ jobs:
       - uses: ./.github/actions/swift-cache
         with:
           variant: tests
+      - uses: ./.github/actions/cargo-cache
       - name: Verify Rust workspace and build native binaries
         run: python3 Scripts/verify_rust.py
       - name: Swift version
@@ -138,14 +140,13 @@ jobs:
           bash Scripts/ci_required_result.sh "$CHECKS_RESULT" "$RELEASE_REQUIRED" "$RELEASE_RESULT"
 
   ios-tests:
-    # Queue one Apple Silicon runner at a time. An iOS-only change or a
-    # failing desktop test must still run the requested simulator suite.
-    needs: [checks, apple-tests]
-    if: ${{ !cancelled() && needs.checks.result == 'success' && needs.checks.outputs.ios == 'true' }}
+    needs: checks
+    if: needs.checks.outputs.ios == 'true'
     runs-on: macos-26
     timeout-minutes: 55
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/cargo-cache
       - name: Verify Rust iPhone app, Live Activity and UI in a fresh simulator
         working-directory: rust
         run: |
@@ -173,6 +174,7 @@ jobs:
       - uses: ./.github/actions/swift-cache
         with:
           variant: release
+      - uses: ./.github/actions/cargo-cache
       - name: Verify independent Rust Universal preview and widgets
         working-directory: rust
         run: |

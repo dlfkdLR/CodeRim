@@ -16,7 +16,7 @@ if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
     Tests/Scripts/ci_windows_changes_tests.py \
     Windows ':(exclude)Windows/README.md' ':(exclude)Windows/README.ko.md' \
     Sources/CodeRim/Resources/ProviderScripts Sources/CodeRimShared/CompanionProviderID.swift website/providers.js Tests/Fixtures .gitattributes \
-    .github/workflows/windows.yml Scripts/ci_windows_changes.sh Scripts/ci_required_result.sh 2>/dev/null &&
+    .github/workflows/windows.yml .github/actions/cargo-cache Scripts/ci_windows_changes.sh Scripts/ci_required_result.sh 2>/dev/null &&
   git diff --quiet --no-renames "$base" HEAD -- \
     rust/crates/mobile/README.md rust/crates/providers/README.md 2>/dev/null; then
   windows=false

@@ -145,9 +145,22 @@ jobs:
             Artifacts/windows-*.json
             Artifacts/windows-*.txt
             Artifacts/windows-msi-*.log
+
+  rust-x64:
+    needs: windows-changes
+    if: ${{ inputs.msi_handoff != true && needs.windows-changes.outputs.windows == 'true' }}
+    runs-on: windows-2025
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: '10.0.x'
+      - uses: ./.github/actions/cargo-cache
       - name: Verify Rust workspace, collector and native x64 candidate
         id: rust-native
-        if: ${{ !cancelled() }}
         shell: pwsh
         run: ./rust/platform/windows/packaging/ci-windows.ps1 -Architecture x64 -DisposableHost
       - name: Keep isolated Rust x64 reports
@@ -241,9 +254,22 @@ jobs:
             Artifacts/windows-*.txt
             Artifacts/windows-msi-*.log
             Windows/tests/**/TestResults/**
+
+  rust-arm64:
+    needs: windows-changes
+    if: ${{ inputs.msi_handoff != true && needs.windows-changes.outputs.windows == 'true' }}
+    runs-on: windows-11-arm
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: '10.0.x'
+      - uses: ./.github/actions/cargo-cache
       - name: Verify Rust workspace, collector and native ARM64 candidate
         id: rust-native
-        if: ${{ !cancelled() }}
         shell: pwsh
         run: ./rust/platform/windows/packaging/ci-windows.ps1 -Architecture arm64 -DisposableHost
       - name: Keep isolated Rust ARM64 reports
@@ -258,7 +284,7 @@ jobs:
             ${{ runner.temp }}/CodeRim-Rust-arm64/evidence/*.json.sha256
 
   test-and-package:
-    needs: [windows-changes, windows-build, native-x64]
+    needs: [windows-changes, windows-build, native-x64, rust-x64]
     if: ${{ always() && inputs.msi_handoff != true }}
     runs-on: ubuntu-24.04
     steps:
@@ -269,12 +295,14 @@ jobs:
           WINDOWS_REQUIRED: ${{ needs.windows-changes.outputs.windows }}
           WINDOWS_RESULT: ${{ needs.windows-build.result }}
           NATIVE_RESULT: ${{ needs.native-x64.result }}
+          RUST_RESULT: ${{ needs.rust-x64.result }}
         run: |
           bash Scripts/ci_required_result.sh "$CHECKS_RESULT" "$WINDOWS_REQUIRED" "$WINDOWS_RESULT"
           bash Scripts/ci_required_result.sh "$CHECKS_RESULT" "$WINDOWS_REQUIRED" "$NATIVE_RESULT"
+          bash Scripts/ci_required_result.sh "$CHECKS_RESULT" "$WINDOWS_REQUIRED" "$RUST_RESULT"
 
   native-arm64:
-    needs: [windows-changes, windows-arm64-core, windows-arm64-tests]
+    needs: [windows-changes, windows-arm64-core, windows-arm64-tests, rust-arm64]
     if: ${{ always() && inputs.msi_handoff != true }}
     runs-on: ubuntu-24.04
     steps:
@@ -285,9 +313,11 @@ jobs:
           WINDOWS_REQUIRED: ${{ needs.windows-changes.outputs.windows }}
           WINDOWS_RESULT: ${{ needs.windows-arm64-tests.result }}
           CORE_RESULT: ${{ needs.windows-arm64-core.result }}
+          RUST_RESULT: ${{ needs.rust-arm64.result }}
         run: |
           bash Scripts/ci_required_result.sh "$CHECKS_RESULT" "$WINDOWS_REQUIRED" "$CORE_RESULT"
           bash Scripts/ci_required_result.sh "$CHECKS_RESULT" "$WINDOWS_REQUIRED" "$WINDOWS_RESULT"
+          bash Scripts/ci_required_result.sh "$CHECKS_RESULT" "$WINDOWS_REQUIRED" "$RUST_RESULT"
 
   msi-handoff:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.msi_handoff == true }}
