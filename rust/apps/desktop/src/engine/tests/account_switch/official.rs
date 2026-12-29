@@ -229,30 +229,52 @@ fn wrong_workspace_stays_paused_cancelled_signin_reopens_only_verified_original(
 }
 
 #[test]
-fn add_login_requires_a_new_folder_and_only_registers_verified_profiles() {
+fn add_account_creates_a_private_profile_without_asking_for_a_path() {
     for id in ["claude", "codex"] {
-        let (mut trial, driver) = setup(id, false, false, "c-extra");
-        let dir = trial
-            .current
+        let (mut trial, driver) = setup(id, true, false, "c-extra");
+        let app = &mut trial.app;
+        let default = app.prefs.monitors[id].selected.clone();
+        let parent = app
+            .paths
+            .root
             .parent()
             .unwrap()
             .canonicalize()
             .unwrap()
-            .join("additional");
-        for path in [&trial.current, &trial.target, &dir] {
-            command(&mut trial.app, "account-new");
-            let serial = trial.app.render().request.unwrap().serial;
-            trial
-                .app
-                .dispatch(Action::Reply(
-                    serial,
-                    Reply::Text(path.to_string_lossy().into_owned()),
-                ))
-                .unwrap();
-            pump(&mut trial.app);
+            .join("CodeRim Profiles");
+        command(app, "account-new");
+        assert!(app.render().request.is_none());
+        assert!(app.accounts.job.busy());
+        command(app, "account-new"); // Ignore a second click in flight.
+        pump(app);
+        assert_eq!(*driver.journal.lock().unwrap(), ["login"]);
+        assert_eq!(app.prefs.monitors[id].selected, default);
+        let keys = &app.prefs.monitors[id].accounts;
+        assert_eq!(keys.len(), 2);
+        let saved =
+            coderim_runtime::accounts::Account::load(app.vault.as_ref(), id, &keys[1]).unwrap();
+        assert_eq!(saved.folder.parent(), Some(parent.as_path()));
+        assert!(
+            saved
+                .folder
+                .file_name()
+                .unwrap()
+                .to_str()
+                .unwrap()
+                .starts_with(&format!("{id}-"))
+        );
+        assert!(!saved.folder.starts_with(&app.paths.root));
+        assert_eq!(
+            fs::read_to_string(saved.folder.join("identity.mock")).unwrap(),
+            "c-extra"
+        );
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            for path in [&parent, &saved.folder] {
+                assert_eq!(fs::metadata(path).unwrap().permissions().mode() & 0o077, 0);
+            }
         }
-        assert_eq!(*driver.journal.lock().unwrap(), vec!["login"]);
-        assert_eq!(trial.app.prefs.monitors[id].accounts.len(), 2);
         assert_eq!(
             fs::read_to_string(trial.current.join("identity.mock")).unwrap(),
             "a-current"
@@ -261,8 +283,44 @@ fn add_login_requires_a_new_folder_and_only_registers_verified_profiles() {
             fs::read_to_string(trial.target.join("identity.mock")).unwrap(),
             "b-next"
         );
-        assert!(trial.app.stop());
+        let key = keys[1].clone();
+        app.forget_profile(id, &key).unwrap();
+        assert!(saved.folder.join("identity.mock").is_file());
+        assert!(app.stop());
     }
+}
+
+#[test]
+fn cancelled_new_login_only_removes_its_own_empty_folder() {
+    let (mut trial, driver) = setup("codex", true, false, "");
+    let app = &mut trial.app;
+    let before = app.prefs.clone();
+    command(app, "account-new");
+    pump(app);
+    let parent = app.paths.root.parent().unwrap().join("CodeRim Profiles");
+    assert_eq!(fs::read_dir(&parent).unwrap().count(), 0);
+    assert_eq!(*driver.journal.lock().unwrap(), ["login"]);
+    assert_eq!(app.prefs, before);
+    assert!(app.stop());
+}
+
+#[cfg(unix)]
+#[test]
+fn adding_an_account_will_not_follow_a_redirected_profile_directory() {
+    let (mut trial, driver) = setup("codex", false, false, "c-extra");
+    let app = &mut trial.app;
+    let parent = app.paths.root.parent().unwrap().join("CodeRim Profiles");
+    std::os::unix::fs::symlink(&trial.current, &parent).unwrap();
+    let before = app.prefs.clone();
+    command(app, "account-new");
+    pump(app);
+    assert!(driver.journal.lock().unwrap().is_empty());
+    assert_eq!(app.prefs, before);
+    assert_eq!(
+        fs::read_to_string(trial.current.join("identity.mock")).unwrap(),
+        "a-current"
+    );
+    assert!(app.stop());
 }
 
 fn with_history(app: &mut App) {

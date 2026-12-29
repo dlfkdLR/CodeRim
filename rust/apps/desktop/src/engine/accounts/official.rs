@@ -38,7 +38,7 @@ enum Step {
     Review(String),
     Confirm(Plan),
     SignIn(Plan, bool),
-    New(PathBuf),
+    New,
 }
 enum Outcome {
     Preview(Plan),
@@ -98,6 +98,53 @@ struct Check {
     driver: Arc<dyn Driver>,
     ticket: Ticket,
     cleanup: Option<Ticket>,
+}
+
+// Tool-owned sign-ins outlive a forgotten CodeRim reference. Keep them
+// outside the data directory used for exports, history rebuilds and recovery.
+fn new_profile_folder(paths: &Paths, id: &str) -> Option<PathBuf> {
+    let source = local_source(id)?;
+    let parent = paths
+        .root
+        .parent()?
+        .canonicalize()
+        .ok()?
+        .join("CodeRim Profiles");
+    if [&paths.root, &paths.codex, &paths.claude].iter().any(|p| {
+        parent.starts_with(p)
+            || p.canonicalize()
+                .is_ok_and(|actual| parent.starts_with(actual))
+    }) {
+        return None;
+    }
+    let builder = fs::DirBuilder::new();
+    #[cfg(unix)]
+    let builder = {
+        use std::os::unix::fs::DirBuilderExt;
+        let mut restricted = builder;
+        restricted.mode(0o700);
+        restricted
+    };
+    match builder.create(&parent) {
+        Ok(()) => {}
+        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+        Err(_) => return None,
+    }
+    let metadata = fs::symlink_metadata(&parent).ok()?;
+    if !metadata.is_dir() || parent.canonicalize().ok()? != parent {
+        return None;
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        if metadata.permissions().mode() & 0o077 != 0 {
+            return None;
+        }
+    }
+    let folder = parent.join(format!("{}-{}", source.as_str(), opaque_id().ok()?));
+    // Atomic creation, with no reuse of an existing directory or profile.
+    builder.create(&folder).ok()?;
+    Some(folder)
 }
 
 impl Check {
@@ -268,42 +315,26 @@ impl Check {
                     prior,
                 })
             }
-            Step::New(folder) => {
-                if !folder.is_absolute()
-                    || self.monitor.accounts.len() >= 12
-                    || self.monitor.paused
-                    || folder == self.paths.claude
-                    || folder == self.paths.codex
-                    || folder == self.paths.home
-                    || folder.starts_with(&self.paths.root)
-                    || folder.parent()?.canonicalize().ok()? != folder.parent()?
-                {
+            Step::New => {
+                if self.monitor.accounts.len() >= 12 || self.monitor.paused {
                     return None;
                 }
                 let tool = self.driver.tool(&self.request()?, &self.paths.home)?;
-                let builder = fs::DirBuilder::new();
-                #[cfg(unix)]
-                let builder = {
-                    use std::os::unix::fs::DirBuilderExt;
-                    let mut restricted = builder;
-                    restricted.mode(0o700);
-                    restricted
-                };
-                // Must be a brand new directory. Never reuse or erase an
-                // existing login, including when the browser is cancelled.
                 if !self.alive() {
                     return None;
                 }
-                builder.create(&folder).ok()?;
-                if !self.driver.login(
-                    &Run {
-                        id: &self.id,
-                        program: &tool,
-                        folder: &folder,
-                        home: &self.paths.home,
-                    },
-                    &self.ticket,
-                ) {
+                let folder = new_profile_folder(&self.paths, &self.id)?;
+                if !self.alive()
+                    || !self.driver.login(
+                        &Run {
+                            id: &self.id,
+                            program: &tool,
+                            folder: &folder,
+                            home: &self.paths.home,
+                        },
+                        &self.ticket,
+                    )
+                {
                     let _ = fs::remove_dir(&folder); // only succeeds while empty
                     return None;
                 }
@@ -381,8 +412,8 @@ impl App {
         }
         Ok(())
     }
-    pub(in crate::engine) fn new_profile(&mut self, id: String, folder: PathBuf) -> Result<()> {
-        self.start_official(id, Step::New(folder))
+    pub(super) fn new_profile(&mut self, id: String) -> Result<()> {
+        self.start_official(id, Step::New)
     }
     fn start_official(&mut self, id: String, step: Step) -> Result<()> {
         if self.paths.profile != Profile::Mac
@@ -396,7 +427,7 @@ impl App {
         }
         self.accounts.dismiss_review();
         self.accounts.viewed = None;
-        self.accounts.signing_in = matches!(step, Step::New(_) | Step::SignIn(..));
+        self.accounts.signing_in = matches!(step, Step::New | Step::SignIn(..));
         if self.accounts.signing_in {
             self.message(
                 "공식 로그인 창을 완료하세요. 5분 안에 확인합니다.",

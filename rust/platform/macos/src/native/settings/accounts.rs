@@ -420,8 +420,8 @@ impl Accounts {
             add.setFrame(rect(w - 20. - width, h - 12. - header, width, header));
             add.setAccessibilityHelp(Some(&NSString::from_str(localized(
                 ko,
-                "공식 도구에서 별도 계정으로 로그인합니다.",
-                "Sign in to a separate profile with the official tool.",
+                "프로필을 자동으로 만들고 공식 로그인을 엽니다. 기본 계정은 그대로 유지됩니다.",
+                "Create a separate profile and sign in with the official tool. Your default account stays the same.",
             ))));
             root.addSubview(&add);
             footer_keys.push("account-new");

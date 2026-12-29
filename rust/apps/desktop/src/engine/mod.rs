@@ -208,7 +208,6 @@ enum Response {
     Session(Box<activity::Target>),
     Login(bool),
     Folder(String),
-    NewProfile(String),
     Setting(String, String, Option<String>),
     Connection(String, Option<String>),
 }

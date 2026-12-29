@@ -470,8 +470,8 @@ impl App {
                     "공식 도구로 로그인",
                     "Sign in with the official tool",
                     self.text(
-                        "새 폴더에서 별도 프로필로 추가합니다.",
-                        "Add a separate profile in a new directory.",
+                        "별도 프로필을 자동으로 만듭니다. 기본 로그인은 그대로 유지됩니다.",
+                        "Create a separate profile and keep the current default sign-in.",
                     ),
                     "account-new",
                 );
@@ -614,22 +614,7 @@ impl App {
                     && !monitor.paused
                     && monitor.accounts.len() < 12 =>
             {
-                let title = self
-                    .text(
-                        "새 프로필 폴더의 절대 경로",
-                        "Full path for a new profile directory",
-                    )
-                    .into();
-                let detail=self.text("아직 없는 폴더를 입력하세요. 공식 CLI 로그인 창을 엽니다. 프로필은 이 위치에 보관되며 목록에서 제거해도 유지됩니다.",
-                    "Choose a new directory. The official CLI will open sign-in. Its profile stays there when forgotten in CodeRim.").into();
-                self.request(
-                    Effect::Input {
-                        title,
-                        detail,
-                        secret: false,
-                    },
-                    Response::NewProfile(id),
-                );
+                self.new_profile(id)?;
             }
             "account-login" => self.review_login(id, arg.into())?,
             "account-login-confirm" => self.confirm_login(id)?,

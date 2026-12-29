@@ -127,7 +127,7 @@ On Mac, choose **Accounts** beside the tool in **General → On this Mac**, or o
 If Codex reports only a sign-in method, such as **API key connection**, CodeRim can show device usage. Saving a profile requires a verified account.
 
 - Use the circular arrow (**Check sign-in again**) after changing accounts in the official tool. **Save profile**, when available, rechecks the account and workspace before saving a reference. Saving leaves your monitored profile and the CLI’s default login unchanged.
-- **Open signed-in folder…** lets you add an existing `CODEX_HOME` or `CLAUDE_CONFIG_DIR` folder. For a separate login, choose **＋ Add Account…**, specify a new folder and finish signing in with the official tool within five minutes.
+- **Open signed-in folder…** lets you add an existing `CODEX_HOME` or `CLAUDE_CONFIG_DIR` folder. For a separate login, choose **＋ Add Account…** and sign in with the official tool within five minutes. CodeRim creates a private folder in `~/Library/Application Support/CodeRim Profiles/` automatically. Your default login stays the same. Removing a saved reference leaves its folder intact.
 - **Use default…** lets you return to monitoring the Mac’s current sign-in. To remove a saved reference, expand an inactive profile and choose **Forget…**. The tool keeps its files and login.
 
 | If CodeRim monitors A and you want to… | Choose this action for saved profile B |

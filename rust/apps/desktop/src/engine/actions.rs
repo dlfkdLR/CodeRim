@@ -144,7 +144,6 @@ impl App {
                     Response::Setting(..)
                         | Response::Connection(..)
                         | Response::Folder(_)
-                        | Response::NewProfile(_)
                         | Response::Session(_)
                 ))
             ) {
@@ -507,11 +506,6 @@ impl App {
                 );
             }
             (Response::Import, Reply::Text(dir)) => self.begin_preview(PathBuf::from(dir.trim())),
-            (Response::NewProfile(id), Reply::Text(folder))
-                if self.accounts.owner.as_ref() == Some(&id) =>
-            {
-                self.new_profile(id, PathBuf::from(folder.trim()))?;
-            }
             (Response::Folder(id), Reply::Text(text))
                 if self.accounts.owner.as_ref() == Some(&id) =>
             {
