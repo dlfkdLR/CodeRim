@@ -11,9 +11,11 @@ use objc2::rc::{Retained, autoreleasepool};
 use objc2::runtime::ProtocolObject;
 use objc2::{MainThreadOnly, define_class, msg_send, sel};
 use objc2_app_kit::{
-    NSApplication, NSApplicationActivationPolicy, NSApplicationDelegate, NSEvent,
-    NSEventModifierFlags, NSEventType, NSMenuItem, NSScreen, NSSearchField, NSToolbarDelegate,
-    NSWindowDelegate, NSWorkspace, NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification,
+    NSApplication, NSApplicationActivationPolicy, NSApplicationDelegate,
+    NSControlTextEditingDelegate, NSEvent, NSEventModifierFlags, NSEventType, NSMenuItem,
+    NSMenuItemValidation, NSScreen, NSSearchField, NSSearchFieldDelegate, NSTextFieldDelegate,
+    NSToolbarDelegate, NSWindowDelegate, NSWorkspace,
+    NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification,
     NSWorkspaceActiveSpaceDidChangeNotification, NSWorkspaceDidActivateApplicationNotification,
     NSWorkspaceDidWakeNotification,
 };
@@ -114,7 +116,7 @@ fn localized(ko: bool, korean: &'static str, english: &'static str) -> &'static 
 define_class!(
     // SAFETY: This NSObject subclass has no manually managed Objective-C ivars.
     // It is allocated on the application thread and its selectors below match
-    // NSApplicationDelegate, NSWindowDelegate and NSNotificationCenter.
+    // NSApplicationDelegate, NSMenuItemValidation, NSWindowDelegate and NSNotificationCenter.
     #[unsafe(super = NSObject)]
     #[thread_kind = MainThreadOnly]
     #[name = "CodeRimRustApplicationDelegate"]
@@ -211,6 +213,47 @@ define_class!(
         }
     }
 
+    // Observe Escape separately from deleting the last character. Let the
+    // field editor perform its standard cancellation, including IME handling.
+    unsafe impl NSControlTextEditingDelegate for Delegate {
+        #[unsafe(method(control:textView:doCommandBySelector:))]
+        unsafe fn control_text_view_do_command_by_selector(
+            &self, control: &objc2_app_kit::NSControl,
+            _: &objc2_app_kit::NSTextView, selector: objc2::runtime::Sel,
+        ) -> bool {
+            if selector == sel!(cancelOperation:)
+                && let Some(field) = control.downcast_ref::<NSSearchField>() {
+                active(|shell| {
+                    if let Some(settings) = shell.settings.get()
+                        && *settings.search == *field {
+                        settings.note_search_cancel();
+                    }
+                });
+            }
+            false
+        }
+    }
+    unsafe impl NSTextFieldDelegate for Delegate {}
+    unsafe impl NSSearchFieldDelegate for Delegate {}
+
+    unsafe impl NSMenuItemValidation for Delegate {
+        #[unsafe(method(validateMenuItem:))]
+        fn validate_menu_item(&self, item: &NSMenuItem) -> bool {
+            let mut enabled = true;
+            let action = item.action();
+            active(|shell| {
+                if action == Some(sel!(codeRimMenu:)) {
+                    enabled = shell.menu_command(item.tag()).is_some();
+                } else if action == Some(sel!(codeRimSection:)) {
+                    enabled = shell.can_navigate();
+                } else if action == Some(sel!(codeRimFind:)) {
+                    enabled = shell.can_find();
+                }
+            });
+            enabled
+        }
+    }
+
     impl Delegate {
         // Target/action senders are set explicitly by this adapter.
         #[unsafe(method(codeRimBack:))]
@@ -218,16 +261,9 @@ define_class!(
             active(|shell| {
                 let action = {
                     let model = shell.model.borrow();
-                    if model.reviewing || shell.settings.window.attachedSheet().is_some() || settings::composing(&shell.settings.search) { return; }
-                    if model.selected_provider.is_some() && model.section == Section::Providers {
-                        if model.rows.first().and_then(|r|r.action.as_ref())==Some(&DesktopAction::OpenSection(Section::Notch)){
-                            DesktopAction::OpenSection(Section::Notch)
-                        } else {
-                            DesktopAction::OpenSection(Section::Providers)
-                        }
-                    } else if model.usage.as_ref().is_some_and(|p| p.can_go_back) {
-                        DesktopAction::Command("usage/back".into())
-                    } else { return; }
+                    if !shell.can_navigate() { return; }
+                    let Some(action) = model.settings_back() else { return };
+                    action
                 };
                 shell.dispatch(action);
             });
@@ -248,7 +284,9 @@ define_class!(
         #[unsafe(method(codeRimSection:))]
         fn section(&self, item:&NSMenuItem) {
             if let Some(section) = Section::ALL.get(item.tag() as usize) {
-                active(|shell| shell.open(*section));
+                active(|shell| {
+                    if shell.can_navigate() { shell.open(*section); }
+                });
             }
         }
         #[unsafe(method(codeRimUpdateAvailable:))]
@@ -263,25 +301,12 @@ define_class!(
 
         #[unsafe(method(codeRimMenu:))]
         fn menu(&self, sender: &NSMenuItem) {
-            if let Some(action) = menu::action(sender.tag()) {
-                active(|shell| {
-                    if matches!(action,DesktopAction::OpenSection(_) | DesktopAction::Refresh)
-                        && shell.settings.get().is_some_and(|s|s.window.attachedSheet().is_some()) {
-                        return;
-                    }
-                    shell.dispatch(action);
-                });
-            } else if sender.tag() == menu::SETTINGS {
-                active(Shell::show_settings);
-            } else if matches!(sender.tag(), menu::AUTOMATIC_CHECKS | menu::AUTOMATIC_INSTALL) {
-                active(|shell| shell.toggle_updates(sender.tag() == menu::AUTOMATIC_INSTALL));
-            } else {
-                active(|shell| {
-                    if shell.settings.get().is_none() || !shell.settings.window.isKeyWindow() || shell.settings.window.attachedSheet().is_some() {return;}
-                    let action=menu::shortcut(&shell.model.borrow(),sender.tag());
-                    if let Some(action)=action{shell.dispatch(action);}
-                });
-            }
+            active(|shell| match shell.menu_command(sender.tag()) {
+                Some(menu::Command::Send(action)) => shell.dispatch(action),
+                Some(menu::Command::Settings) => shell.show_settings(),
+                Some(menu::Command::ToggleUpdates(install)) => shell.toggle_updates(install),
+                None => {}
+            });
         }
 
         #[unsafe(method(codeRimPickerSearch:))]
@@ -304,6 +329,7 @@ define_class!(
         #[unsafe(method(codeRimFind:))]
         fn find(&self, _: &NSMenuItem) {
             active(|shell| {
+                if !shell.can_find() { return; }
                 let picker=shell.picker.borrow().as_ref().map(|p|(p.panel.clone(),p.search.clone()));
                 if let Some((panel,search))=picker {
                     if !settings::composing(&search) && panel.makeFirstResponder(Some(&search)) {
@@ -327,11 +353,12 @@ define_class!(
             active(|shell| {
                 shell.reposition();
                 // SAFETY: This is the immutable name registered in observe().
-                if unsafe { &*note.name() == NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification }
-                    && let Some(settings) = shell.settings.get()
-                {
-                    settings.motion_changed(&shell.model.borrow(), false);
+                if unsafe { &*note.name() == NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification } {
+                    if let Some(settings) = shell.settings.get() {
+                        settings.motion_changed(&shell.model.borrow(), false);
+                    }
                     if NSWorkspace::sharedWorkspace().accessibilityDisplayShouldReduceMotion() {
+                        shell.account_window.stop_motion();
                         shell.stop_qr_motion();
                     }
                 }
@@ -344,6 +371,7 @@ define_class!(
             let session = unsafe { &*note.name() == objc2_app_kit::NSWorkspaceSessionDidResignActiveNotification };
             active(|shell| {
                 shell.notch.sleep(session, true);
+                shell.account_window.stop_motion();
                 shell.stop_qr_motion();
                 if let Some(settings) = shell.settings.get() {
                     settings.motion_changed(&shell.model.borrow(), true);
@@ -595,10 +623,19 @@ impl Shell {
                 }
                 return;
             }
-            DesktopAction::Command(id)
-                if matches!(id.as_str(), "automatic-updates" | "install-updates") =>
-            {
-                self.toggle_updates(id == "install-updates");
+            DesktopAction::Command(id) if id.starts_with("choose/update-mode/") => {
+                // Menu toggles and the General popup share Sparkle's current
+                // value. Picking a mode is idempotent, never a second toggle.
+                if let Some(current) = self.menu.automatic.get()
+                    && let Some(next) = id
+                        .strip_prefix("choose/update-mode/")
+                        .and_then(|raw| raw.parse::<usize>().ok())
+                        .and_then(|i| UpdateMode::ALL.get(i))
+                        .copied()
+                    && next != current
+                {
+                    self.update_checks(Some(next));
+                }
                 return;
             }
             DesktopAction::OpenAccounts(id)
@@ -610,6 +647,10 @@ impl Shell {
                     .is_some_and(|a| a.provider == *id) =>
             {
                 self.account_window.present(&self.app, self.smoke);
+                return;
+            }
+            DesktopAction::Command(id) if id == "edit-providers" => {
+                self.toggle_provider_edit();
                 return;
             }
             DesktopAction::Command(id) if id == "provider-picker" => {
@@ -644,10 +685,14 @@ impl Shell {
         {
             settings.end_search();
         }
-        if action == DesktopAction::Refresh
-            && let Some(settings) = self.settings.get()
-        {
-            settings.refresh_feedback(&self.model.borrow());
+        if action == DesktopAction::Refresh {
+            let model = self.model.borrow();
+            if !menu::can_refresh(&model) {
+                return;
+            }
+            if let Some(settings) = self.settings.get() {
+                settings.refresh_feedback(&model);
+            }
         }
         if action == DesktopAction::Quit {
             self.stop();
@@ -713,19 +758,16 @@ impl Shell {
         self.update_widgets(&previous, &model);
         if let Some(hub) = &self.notifications {
             let retired = previous.task_revision != model.task_revision;
-            let task_opt_out = previous.task_banners && !model.task_banners;
             if retired {
                 hub.allow_tasks(false);
             }
             if retired || previous.task_banners != model.task_banners {
                 hub.allow_tasks(model.task_banners);
             }
-            if previous.notification.is_some()
-                && model.notification.is_none()
-                && !task_opt_out
-                && !retired
-            {
-                hub.invalidate();
+            // A disconnect can revoke both kinds of banners, even when
+            // a different provider created the most recent notification.
+            if previous.limit_alerts != model.limit_alerts {
+                hub.allow_limits(&model.limit_alerts);
             }
         }
         if let Some(note) = &model.notification
@@ -740,6 +782,7 @@ impl Shell {
             }
         }
         if model.reduce_motion {
+            self.account_window.stop_motion();
             self.stop_qr_motion();
         }
         let qr_closed = self.pairing_sheet.get().is_some_and(|serial| {

@@ -12,6 +12,10 @@ pub(in super::super) fn needs_update(a: &DesktopState, b: &DesktopState) -> bool
         || a.ko != b.ko
         || a.reduce_motion != b.reduce_motion
         || a.usage != b.usage
+        || (b.added_providers.is_some()
+            && (a.alerts != b.alerts
+                || a.limits_disabled != b.limits_disabled
+                || (!b.search.trim().is_empty() && a.provider_choices != b.provider_choices)))
         || (b.section == Section::Usage
             && (a.chart != b.chart || a.rings != b.rings || a.usage_details != b.usage_details))
         || (b.section == Section::Notch

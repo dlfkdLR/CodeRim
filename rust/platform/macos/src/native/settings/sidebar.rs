@@ -355,7 +355,7 @@ impl Settings {
             .selected_provider
             .as_deref()
             .filter(|_| model.section == Section::Providers && !model.reviewing);
-        let back = provider.is_some() || page.is_some_and(|p| p.can_go_back);
+        let back = model.settings_back();
         let section = provider
             .and_then(coderim_contracts::provider)
             .map(|d| d.display_name())
@@ -420,7 +420,7 @@ impl Settings {
             "arrow.clockwise",
             localized(ko, "모두 새로고침", "Refresh all"),
         );
-        let room = (width - if back { 330. } else { 298. }).max(152.);
+        let room = (width - if back.is_some() { 330. } else { 298. }).max(152.);
         let refresh_w = if refresh { 32. } else { 0. };
         let search_w = if search {
             (room - scope_w - refresh_w).clamp(90., 240.)
@@ -435,7 +435,11 @@ impl Settings {
         self.refresh
             .setFrame(rect(scope_w + search_w + 2., 11., 30., 28.));
         self.search.setHidden(!search);
-        let placeholder = NSString::from_str(if page.is_some() && !scope {
+        let placeholder = NSString::from_str(if model.section == Section::General {
+            localized(ko, "설정 검색", "Search settings")
+        } else if model.section == Section::Providers {
+            localized(ko, "제공업체 검색", "Search providers")
+        } else if page.is_some() && !scope {
             localized(ko, "사용량 전체 검색", "Search all usage")
         } else {
             localized(ko, "검색", "Search")
@@ -459,8 +463,18 @@ impl Settings {
                 if *id == *back_id() {
                     let caption = NSString::from_str(localized(ko, "뒤로", "Back"));
                     item.setLabel(&caption);
-                    item.setToolTip(Some(&caption));
-                    item.setHidden(!back);
+                    let target = if let Some(DesktopAction::OpenSection(section)) = &back {
+                        let detail = model
+                            .rows
+                            .first()
+                            .filter(|row| row.action == back && !row.detail.is_empty())
+                            .map_or(String::new(), |row| format!(" · {}", row.detail));
+                        NSString::from_str(&format!("{} · {}{detail}", caption, section.title(ko)))
+                    } else {
+                        caption
+                    };
+                    item.setToolTip(Some(&target));
+                    item.setHidden(back.is_none());
                 }
             }
         }

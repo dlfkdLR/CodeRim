@@ -9,15 +9,15 @@ use objc2_app_kit::{
 };
 use objc2_foundation::{MainThreadMarker, NSPoint, NSRect, NSSize, NSString, ns_string};
 
-use super::{Delegate, localized};
+use super::{Delegate, Shell, localized, settings};
 
-const USAGE: isize = 1;
+pub(super) const USAGE: isize = 1;
 pub(super) const SETTINGS: isize = 2;
 const VISIBILITY: isize = 3;
-const REFRESH: isize = 4;
-const UPDATES: isize = 5;
-const QUIT: isize = 6;
-const PROVIDERS: isize = 7;
+pub(super) const REFRESH: isize = 4;
+pub(super) const UPDATES: isize = 5;
+pub(super) const QUIT: isize = 6;
+pub(super) const PROVIDERS: isize = 7;
 pub(super) const AUTOMATIC_CHECKS: isize = 8;
 pub(super) const AUTOMATIC_INSTALL: isize = 9;
 const NAV_START: isize = 30;
@@ -32,6 +32,9 @@ const SHORTCUTS: [(&str, &str, &str, &str, bool); 6] = [
 
 fn enabled(model: &DesktopState) -> [bool; 6] {
     SHORTCUTS.map(|(command, ..)| {
+        if command == "usage/back" {
+            return model.settings_back().is_some();
+        }
         model.section == Section::Usage
             && !model.reviewing
             && model
@@ -41,10 +44,24 @@ fn enabled(model: &DesktopState) -> [bool; 6] {
     })
 }
 
-pub(super) fn shortcut(model: &DesktopState, tag: isize) -> Option<DesktopAction> {
+fn shortcut(model: &DesktopState, tag: isize) -> Option<DesktopAction> {
     let index = tag.checked_sub(NAV_START)? as usize;
     let command = SHORTCUTS.get(index)?.0;
+    if command == "usage/back" {
+        return model.settings_back();
+    }
     enabled(model)[index].then(|| DesktopAction::Command(command.to_owned()))
+}
+
+// Inline confirmations do not install an AppKit sheet. Their pending action
+// must survive an unrelated refresh, including a retained menu command.
+pub(super) fn can_refresh(model: &DesktopState) -> bool {
+    !model.reviewing
+        && !model.accounts.as_ref().is_some_and(|panel| {
+            panel.reviewing && panel.rows.iter().any(|row| {
+            matches!(&row.action, Some(DesktopAction::Command(id)) if id == "confirm")
+        })
+        })
 }
 
 fn navigation_menu(delegate: &Delegate, ko: bool, available: [bool; 6]) -> Retained<NSMenu> {
@@ -74,6 +91,30 @@ fn navigation_menu(delegate: &Delegate, ko: bool, available: [bool; 6]) -> Retai
     menu
 }
 
+#[test]
+fn refresh_respects_inline_confirmations_without_blocking_read_only_account_views() {
+    let mut model = DesktopState::default();
+    assert!(can_refresh(&model));
+    model.reviewing = true;
+    assert!(!can_refresh(&model));
+    model.reviewing = false;
+    model.accounts = Some(coderim_presentation::AccountPanel {
+        provider: "codex".into(),
+        busy: false,
+        reviewing: true,
+        local: None,
+        rows: vec![coderim_presentation::Row {
+            title: "목록에서 제거".into(),
+            detail: String::new(),
+            action: Some(DesktopAction::Command("confirm".into())),
+        }],
+    });
+    assert!(!can_refresh(&model));
+    model.accounts.as_mut().unwrap().rows[0].action =
+        Some(DesktopAction::Command("account-cancel".into()));
+    assert!(can_refresh(&model));
+}
+
 #[derive(Copy, Clone, PartialEq)]
 struct Key {
     visible: bool,
@@ -82,16 +123,72 @@ struct Key {
     shortcuts: [bool; 6],
 }
 
-pub(super) fn action(tag: isize) -> Option<DesktopAction> {
-    Some(match tag {
-        USAGE => DesktopAction::OpenSection(Section::Usage),
-        PROVIDERS => DesktopAction::OpenSection(Section::Providers),
-        VISIBILITY => DesktopAction::ToggleVisible,
-        REFRESH => DesktopAction::Refresh,
-        UPDATES => DesktopAction::CheckUpdates,
-        QUIT => DesktopAction::Quit,
-        _ => return None,
-    })
+pub(super) enum Command {
+    Send(DesktopAction),
+    Settings,
+    ToggleUpdates(bool),
+}
+
+impl Shell {
+    fn presenting_request(&self) -> bool {
+        self.sheet.borrow().is_some() || self.panel.borrow().is_some()
+    }
+
+    // A sheet can belong to either window. Check the live host without
+    // creating the deferred settings window just to validate its menu.
+    pub(super) fn can_navigate(&self) -> bool {
+        !self.presenting_request()
+            && self.account_window.window.attachedSheet().is_none()
+            && self.settings.get().is_none_or(|s| {
+                s.window.attachedSheet().is_none() && !settings::composing(&s.search)
+            })
+    }
+
+    pub(super) fn can_find(&self) -> bool {
+        let Some(settings) = self.settings.get() else {
+            return false;
+        };
+        let accounts = &self.account_window.window;
+        if self.presenting_request()
+            || !settings.window.isVisible()
+            || accounts.isKeyWindow()
+            || accounts.attachedSheet().is_some()
+        {
+            return false;
+        }
+        if let Some(sheet) = settings.window.attachedSheet() {
+            return self
+                .picker
+                .try_borrow()
+                .is_ok_and(|picker| picker.as_ref().is_some_and(|p| p.panel == sheet));
+        }
+        !settings.search.isHidden()
+    }
+
+    // AppKit validates before displaying a menu. Resolve again on delivery
+    // because key equivalents and retained items can outlive that validation.
+    pub(super) fn menu_command(&self, tag: isize) -> Option<Command> {
+        Some(match tag {
+            SETTINGS => Command::Settings,
+            QUIT => Command::Send(DesktopAction::Quit),
+            VISIBILITY if !self.presenting_request() => Command::Send(DesktopAction::ToggleVisible),
+            AUTOMATIC_CHECKS | AUTOMATIC_INSTALL => {
+                self.menu.automatic.get()?;
+                Command::ToggleUpdates(tag == AUTOMATIC_INSTALL)
+            }
+            _ if !self.can_navigate() => return None,
+            // An update check may replace the active input or pairing sheet.
+            UPDATES => Command::Send(DesktopAction::CheckUpdates),
+            USAGE => Command::Send(DesktopAction::OpenSection(Section::Usage)),
+            PROVIDERS => Command::Send(DesktopAction::OpenSection(Section::Providers)),
+            REFRESH if can_refresh(&self.model.borrow()) => Command::Send(DesktopAction::Refresh),
+            REFRESH => return None,
+            _ if self.settings.get()?.window.isKeyWindow() => {
+                Command::Send(shortcut(&self.model.borrow(), tag)?)
+            }
+            _ => return None,
+        })
+    }
 }
 
 pub(super) fn mark() -> Retained<NSImage> {
