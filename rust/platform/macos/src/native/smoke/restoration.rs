@@ -399,20 +399,10 @@ fn account_window(shell: &Shell, actions: &Receiver<Action>) -> Result<(), Strin
     )?;
     shell.apply(DesktopState::default());
     shell.apply(sample);
-    shell.dispatch(Action::SetPrivacy(true));
-    require(
-        actions.try_recv() == Ok(Action::SetPrivacy(true))
-            && !window.isVisible()
-            && accounts.scroll.documentView().is_none(),
-        "Privacy left saved accounts visible",
-    )?;
-    shell.apply(DesktopState {
-        privacy: true,
-        ..Default::default()
-    });
+    require(window.isVisible(), "Reopening saved accounts failed")?;
     shell.apply(DesktopState::default());
     println!(
-        "PASS 0, 1, 12 saved accounts, same name in different workspaces, Tab to Done, close, reopen and privacy at both sizes"
+        "PASS 0, 1, 12 saved accounts, same name in different workspaces, Tab to Done, close and reopen at both sizes"
     );
     Ok(())
 }

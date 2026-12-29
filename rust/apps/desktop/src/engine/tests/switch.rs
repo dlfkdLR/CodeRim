@@ -142,11 +142,6 @@ fn after_disconnect_or_empty_directory_import_remains_available_and_preserves_em
         let serial = app.render().request.unwrap().serial;
         app.dispatch(Action::Reply(serial, Reply::Cancel)).unwrap();
         assert!(!app.transfer.showing());
-        app.dispatch(Action::SetPrivacy(true)).unwrap();
-        assert!(rendered(&app).contains("Turn off screen sharing"));
-        command(&mut app, "import");
-        assert!(app.render().request.is_none());
-        app.dispatch(Action::SetPrivacy(false)).unwrap();
         select_original(&mut app, &original);
         command(&mut app, "import-apply");
         pump(&mut app);

@@ -118,8 +118,7 @@ define_class!(
             unsafe { let _: () = msg_send![super(self), viewDidChangeEffectiveAppearance]; }
             let Some(window) = self.window() else { return; };
             // Finish AppKit's appearance walk before replacing subviews.
-            // Resolve the current model inside the callback so a privacy
-            // change before delivery cannot restore an earlier frame.
+            // Resolve the latest model inside the callback.
             super::active(|s| {
                 if s.smoke { return; }
                 if s.settings.get().is_some_and(|settings| window == settings.window) {
@@ -401,23 +400,6 @@ impl Page {
                 .any(|row| row.action.as_ref() == Some(action))
         };
         match model.section {
-            Section::General => {
-                let change = DesktopAction::SetPrivacy(!model.privacy);
-                if !has(&change) {
-                    self.toggle(
-                        localized(ko, "화면 공유 모드", "Screen sharing mode"),
-                        model.privacy,
-                        change,
-                    );
-                    self.row(&Row {
-                        title: localized(ko, "민감한 이름 숨기기", "Hide sensitive names").into(),
-                        detail: localized(ko,
-                            "이미 전달된 알림과 모바일 공유는 별도로 관리됩니다.",
-                            "Already delivered notifications and mobile sharing are managed separately.").into(),
-                        action: None,
-                    });
-                }
-            }
             Section::Notch => {
                 if !has(&DesktopAction::ToggleVisible) {
                     self.toggle(
@@ -700,7 +682,7 @@ pub(super) struct Settings {
     picker_origin: std::cell::RefCell<Option<providers::SheetOrigin>>,
     sidebar_hidden: Cell<bool>,
     sidebar_narrow: Cell<bool>,
-    search_context: Cell<Option<(Section, bool, bool, u64)>>,
+    search_context: Cell<Option<(Section, bool, u64)>>,
     empty_submitted: Cell<bool>,
 }
 
@@ -961,10 +943,10 @@ impl Settings {
         let compact = nav < 200.;
         let height = fit_label(&self.status, (nav - 28.).max(100.), 17. * scale)
             .min(51. * scale)
-            .min((self.sidebar.frame().size.height - 6. * 36. * scale - 72.).max(0.));
+            .min((self.sidebar.frame().size.height - 6. * 36. * scale - 32.).max(0.));
         self.status.setHidden(compact || height < 17. * scale);
         self.status
-            .setFrame(rect(14., 53., (nav - 28.).max(0.), height));
+            .setFrame(rect(14., 14., (nav - 28.).max(0.), height));
         let subtitle = self.subtitle.borrow();
         let shown =
             if self.status.isHidden() && !text.starts_with("CodeRim Preview") && !text.is_empty() {
@@ -1038,9 +1020,7 @@ impl Settings {
             });
         let nav = self.layout_sidebar(model, size, scale);
         self.layout_tools(model, width, scale);
-        let subtitle = if model.privacy {
-            localized(ko, "화면 공유 모드", "Screen sharing mode").to_owned()
-        } else if model.section == Section::Providers
+        let subtitle = if model.section == Section::Providers
             && let Some(id) = &model.selected_provider
         {
             let account = model

@@ -410,7 +410,7 @@ fn isolated_flow_ends_with_reopenable_data_for_both_profiles() {
 }
 
 #[test]
-fn quota_counters_reach_usage_and_details_in_both_languages_and_privacy_modes() {
+fn quota_counters_reach_usage_and_details_in_both_languages() {
     for profile in [Profile::Mac, Profile::Windows] {
         let dir = tempfile::tempdir().unwrap();
         let paths = seed(dir.path().join("test"), profile).unwrap();
@@ -485,75 +485,64 @@ fn quota_counters_reach_usage_and_details_in_both_languages_and_privacy_modes() 
                 "7,013 크레딧 남음",
             ),
         ] {
-            for privacy in [false, true] {
-                app.prefs.privacy = privacy;
-                app.prefs.ko = ko;
-                app.prefs.remaining = remaining;
-                app.prefs.compact = true;
-                app.section = Section::Usage;
-                let usage = app.render();
-                assert_eq!(usage.rings[0].detail, head);
-                assert!(
-                    usage
-                        .rows
-                        .iter()
-                        .any(|r| r.action == Some(Action::SelectProvider(id.into()))
-                            && r.detail.starts_with(head))
-                );
-                app.section = Section::Providers;
-                let details = app.render();
-                let percent = if remaining { "70%" } else { "30%" };
-                let both = format!("{exact} ({percent}) · {other}");
-                assert!(details.rows.iter().any(|r| r.detail.contains(&both)));
-                let has = |text: &str| details.rows.iter().any(|r| r.detail.contains(text));
-                assert!(has(if ko {
-                    "0 크레딧 남음"
-                } else {
-                    "0 credits left"
-                }));
-                assert_eq!(
-                    has(if ko {
-                        "한도 1,000 크레딧"
-                    } else {
-                        "Limit 1,000 credits"
-                    }),
-                    !privacy
-                );
-                let uncapped = if ko {
-                    "1 크레딧 사용"
-                } else {
-                    "1 credit used"
-                };
-                let row = details
+            app.prefs.ko = ko;
+            app.prefs.remaining = remaining;
+            app.prefs.compact = true;
+            app.section = Section::Usage;
+            let usage = app.render();
+            assert_eq!(usage.rings[0].detail, head);
+            assert!(
+                usage
                     .rows
                     .iter()
-                    .find(|r| r.detail.starts_with(uncapped))
-                    .unwrap();
-                assert!(!row.detail.contains('%'));
-                assert_eq!(
-                    row.detail.contains(if ko { "무제한" } else { "Unlimited" }),
-                    !privacy
-                );
-                assert!(
-                    details.rings[0]
-                        .details
-                        .iter()
-                        .any(|line| line.contains(&both))
-                );
-                if privacy {
-                    for state in [&usage, &details] {
-                        assert!(state.rows.iter().all(
-                            |r| !r.title.contains("private-") && !r.detail.contains("private-")
-                        ));
-                        assert!(!state.rings[0].details.join(" ").contains("private-"));
-                    }
-                }
-                app.prefs.compact = false;
-                assert_eq!(
-                    app.render().rings[0].detail,
-                    head.replace("7K", "7,013").replace("3K", "3,021")
-                );
-            }
+                    .any(|r| r.action == Some(Action::SelectProvider(id.into()))
+                        && r.detail.starts_with(head))
+            );
+            app.section = Section::Providers;
+            let details = app.render();
+            let percent = if remaining { "70%" } else { "30%" };
+            let both = format!("{exact} ({percent}) · {other}");
+            assert!(details.rows.iter().any(|r| r.detail.contains(&both)));
+            let has = |text: &str| details.rows.iter().any(|r| r.detail.contains(text));
+            assert!(has(if ko {
+                "0 크레딧 남음"
+            } else {
+                "0 credits left"
+            }));
+            assert!(has(if ko {
+                "한도 1,000 크레딧"
+            } else {
+                "Limit 1,000 credits"
+            }));
+            let uncapped = if ko {
+                "1 크레딧 사용"
+            } else {
+                "1 credit used"
+            };
+            let row = details
+                .rows
+                .iter()
+                .find(|r| r.detail.starts_with(uncapped))
+                .unwrap();
+            assert!(!row.detail.contains('%'));
+            assert!(row.detail.contains(if ko { "무제한" } else { "Unlimited" }));
+            assert!(
+                details.rings[0]
+                    .details
+                    .iter()
+                    .any(|line| line.contains(&both))
+            );
+            assert!(
+                details
+                    .rows
+                    .iter()
+                    .any(|r| r.title.contains("private-group"))
+            );
+            app.prefs.compact = false;
+            assert_eq!(
+                app.render().rings[0].detail,
+                head.replace("7K", "7,013").replace("3K", "3,021")
+            );
         }
         assert!(app.stop());
     }

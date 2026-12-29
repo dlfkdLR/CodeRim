@@ -90,10 +90,8 @@ impl App {
         controls
     }
 
-    fn model_name(&self, id: &str, order: usize) -> String {
-        if self.prefs.privacy {
-            format!("{} {}", self.text("모델", "Model"), order + 1)
-        } else if id == "unknown" {
+    fn model_name(&self, id: &str) -> String {
+        if id == "unknown" {
             self.text("미지정 모델", "Unknown model").into()
         } else {
             id.into()
@@ -116,16 +114,14 @@ impl App {
         if model {
             let models = report.groups(Dimension::Model);
             let mut leading = 0_i64;
-            for (i, key) in report.model_order.iter().take(5).enumerate() {
+            for key in report.model_order.iter().take(5) {
                 let index = models.iter().position(|g| g.key == *key);
                 let amount = index.map_or(0, |n| models[n].usage.total());
                 leading = leading.saturating_add(amount);
                 let action = index
-                    .filter(|_| {
-                        key != "unknown" && !self.prefs.privacy && self.selection.model.is_none()
-                    })
+                    .filter(|_| key != "unknown" && self.selection.model.is_none())
                     .map(|i| cmd(format!("usage/pick/model/{i}/{}", self.usage.generation)));
-                add(self.model_name(key, i), amount, action);
+                add(self.model_name(key), amount, action);
             }
             if report.model_order.len() > 5 {
                 add(
@@ -315,19 +311,17 @@ impl App {
     fn token_filters(&self, card: &mut Block, report: &Report) {
         let selected = &report.selection;
         let mut labels = Vec::new();
-        if !self.prefs.privacy {
-            if let Some(model) = &selected.model {
-                labels.push(model.clone());
-            }
-            if let Some(name) = &report.data.selected_project {
-                labels.push(name.clone());
-            }
-            if let Some(session) = &report.session {
-                labels.push(self.group_name(session, Dimension::Session, 0));
-            }
-            if !selected.search.is_empty() {
-                labels.push(format!("“{}”", selected.search));
-            }
+        if let Some(model) = &selected.model {
+            labels.push(model.clone());
+        }
+        if let Some(name) = &report.data.selected_project {
+            labels.push(name.clone());
+        }
+        if let Some(session) = &report.session {
+            labels.push(self.group_name(session, Dimension::Session));
+        }
+        if !selected.search.is_empty() {
+            labels.push(format!("“{}”", selected.search));
         }
         if !labels.is_empty() || selected.project.is_some() || selected.session.is_some() {
             card.content.push(Item::Row(Row {
@@ -369,19 +363,17 @@ impl App {
                     count(report.chart_cost.excluded_tokens, false),
                     self.text("토큰", "tokens")
                 );
-                if !self.prefs.privacy {
-                    note += &format!(
-                        " · {}",
-                        report
-                            .chart_cost
-                            .excluded_models
-                            .iter()
-                            .take(5)
-                            .cloned()
-                            .collect::<Vec<_>>()
-                            .join(", ")
-                    );
-                }
+                note += &format!(
+                    " · {}",
+                    report
+                        .chart_cost
+                        .excluded_models
+                        .iter()
+                        .take(5)
+                        .cloned()
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                );
                 card.content.push(Item::Warning(note));
             }
         }
@@ -496,7 +488,7 @@ impl App {
     }
 
     fn activity_cards(&self, page: &mut UsagePage) {
-        if !matches!(self.selection.range, Range::Seven | Range::Thirty) || self.prefs.privacy {
+        if !matches!(self.selection.range, Range::Seven | Range::Thirty) {
             return;
         }
         if let Some(snapshot) = self.visible_conversation() {

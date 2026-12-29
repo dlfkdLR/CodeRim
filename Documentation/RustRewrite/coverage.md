@@ -187,7 +187,7 @@
 | R3 | 구형 팝오버 제외 | M1·4 | 통과 | 대기 | [M4](evidence/M4.md) |
 | R4 | 위젯 선택 통합 | M7 | 통과 | 대기 | [M7](evidence/M7.md) |
 | F1 | 이전 미리보기 | M3·8 | 통과 | 대기 | [M8](evidence/M8.md) |
-| F2 | 화면 공유 모드 | M5 | 통과 | 대기 | [M5](evidence/M5.md) |
+| F2 | 이름 가리기 제거 | M5 | 통과 | 대기 | [M5](evidence/M5.md) · [전환 검사](../../rust/apps/desktop/src/engine/tests.rs) |
 | F3 | 회복 알림 | M9 | 통과 | 대기 | [M9](evidence/M9.md) |
 | F4 | 직전 기간 비교 | M9 | 통과 | 대기 | [M9](evidence/M9.md) |
 | F5 | 로컬 진단 | M9 | 통과 | 대기 | [M9](evidence/M9.md) |

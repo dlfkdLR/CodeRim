@@ -114,7 +114,6 @@ pub(in crate::native) struct Drawing {
     pub account: Motion,
     pub(super) card: Option<Tooltip>,
     pub(super) changed_rows: Option<Vec<Bounds>>,
-    pub privacy: bool,
     pub ko: bool,
     pub remaining: bool,
     pub controls: bool,
@@ -147,7 +146,6 @@ impl Drawing {
             relocation: Motion::at(1.),
             card: None,
             changed_rows: None,
-            privacy: model.privacy,
             ko: model.ko,
             remaining: model.remaining,
             controls: false,
@@ -210,8 +208,7 @@ impl Drawing {
         self.advance(t);
     }
     pub fn changed_scope(&self, model: &DesktopState) -> bool {
-        self.privacy != model.privacy
-            || self.revision != model.task_revision
+        self.revision != model.task_revision
             || self.generation.iter().any(|(id, scope)| {
                 model
                     .rings

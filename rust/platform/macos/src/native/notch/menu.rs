@@ -102,7 +102,7 @@ impl Notch {
             let Some(action) = &ring.card.account else {
                 continue;
             };
-            if model.privacy || ring.id == "ollama-local" {
+            if ring.id == "ollama-local" {
                 continue;
             }
             let title = match ring.card.plan.as_deref() {
@@ -134,9 +134,7 @@ impl Notch {
         self.surface.setNeedsDisplay(true);
         let menu = {
             let model = shell.model.borrow();
-            if event.is_none()
-                && (model.privacy || !model.rings.iter().any(|r| r.card.account.is_some()))
-            {
+            if event.is_none() && (!model.rings.iter().any(|r| r.card.account.is_some())) {
                 drop(model);
                 shell.open(Section::Providers);
                 return;

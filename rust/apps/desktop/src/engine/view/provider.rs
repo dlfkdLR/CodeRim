@@ -151,7 +151,7 @@ impl App {
                             Status::Failed,
                             format!("{} · {}", self.text("등록됨", "Added"), self.failure(error)),
                         )
-                    } else if updated.is_some() && self.prefs.show_time && !self.prefs.privacy {
+                    } else if updated.is_some() && self.prefs.show_time {
                         (
                             Status::Registered,
                             format!(
@@ -222,8 +222,7 @@ impl App {
         surface: &str,
     ) -> bool {
         self.visible_limit(w, head)
-            || (!self.prefs.privacy
-                && w.unit.as_deref() != Some("resets")
+            || (w.unit.as_deref() != Some("resets")
                 && self.notch_scope(&service.id).is_some_and(|scope| {
                     self.usage
                         .expanded_limits
@@ -236,7 +235,7 @@ impl App {
         service: &Provider,
         surface: &str,
     ) -> Option<(String, Action)> {
-        if self.paths.profile != Profile::Mac || self.prefs.show_extra || self.prefs.privacy {
+        if self.paths.profile != Profile::Mac || self.prefs.show_extra {
             return None;
         }
         let head = service.headline(Profile::Mac);
@@ -449,12 +448,11 @@ impl App {
             ),
         };
         r.info("지원하는 보고 파일", "Supported report", source);
-        if !self.prefs.privacy
-            && self
-                .prefs
-                .monitors
-                .get(&d.id)
-                .is_some_and(|m| m.fields.contains("quota_file") || m.fields.contains("cost_file"))
+        if self
+            .prefs
+            .monitors
+            .get(&d.id)
+            .is_some_and(|m| m.fields.contains("quota_file") || m.fields.contains("cost_file"))
         {
             let at = self
                 .catalog
@@ -480,9 +478,6 @@ impl App {
 
 impl App {
     pub(in crate::engine) fn monitored_label(&self, id: &str) -> String {
-        if self.prefs.privacy {
-            return String::new();
-        }
         let label = self
             .prefs
             .monitors

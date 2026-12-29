@@ -187,9 +187,7 @@ impl App {
     }
 
     pub(super) fn usage_search(&mut self, query: String) {
-        if !self.prefs.show_detail
-            || self.prefs.privacy
-            || matches!(self.usage.current.detail, Some(Detail::Account(_)))
+        if !self.prefs.show_detail || matches!(self.usage.current.detail, Some(Detail::Account(_)))
         {
             return;
         }
@@ -221,7 +219,7 @@ impl App {
     }
 
     fn select_usage_group(&mut self, dim: Dimension, group: &Group) {
-        if group.key == "unknown" || self.prefs.privacy {
+        if group.key == "unknown" {
             return;
         }
         let mut next = self.selection.clone();
@@ -253,12 +251,12 @@ impl App {
     }
 
     /// Graph links use indices scoped to the accepted report. A late click
-    /// cannot select a different row after filtering, ordering or privacy changes.
+    /// cannot select a different row after filtering or reordering.
     fn usage_group_action(&mut self, parts: &[&str]) {
         let [action, kind, index, generation, rest @ ..] = parts else {
             return;
         };
-        if generation.parse::<u64>().ok() != Some(self.usage.generation) || self.prefs.privacy {
+        if generation.parse::<u64>().ok() != Some(self.usage.generation) {
             return;
         }
         let Some(dim) = dimension(kind) else {
@@ -364,8 +362,7 @@ impl App {
         }
         match command {
             "search"
-                if !self.prefs.privacy
-                    && self.prefs.show_sessions
+                if self.prefs.show_sessions
                     && !matches!(
                         self.usage.current.detail,
                         Some(Detail::Projects | Detail::Session | Detail::Account(_))
@@ -516,7 +513,7 @@ impl App {
                     _ => {}
                 }
             }
-            "activity" if !self.prefs.privacy => self.select_activity_series(&parts),
+            "activity" => self.select_activity_series(&parts),
             _ => {}
         }
     }

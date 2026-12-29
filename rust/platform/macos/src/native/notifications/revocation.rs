@@ -14,7 +14,7 @@ fn message(serial: u64, task: bool) -> Notification {
 }
 
 #[test]
-fn privacy_sweeps_all_prior_requests_even_after_the_jump_table_wraps() {
+fn invalidation_revokes_prior_actions_even_after_the_jump_table_wraps() {
     let mut delivery = Delivery::default();
     let binding = Binding {
         id: 7,
@@ -33,23 +33,20 @@ fn privacy_sweeps_all_prior_requests_even_after_the_jump_table_wraps() {
         assert!(binding.action(&key).is_some());
         keys.push(key);
     }
-    let scope = delivery.clear(true).unwrap();
+    delivery.clear();
     for key in &keys {
-        assert!(scope.matches(&binding.prefix, key));
         assert!(!Removal::OlderLaunch.matches(&binding.prefix, key));
         assert!(binding.action(key).is_none());
     }
     assert!(delivery.revoked.withdrawn(true, 1) && delivery.revoked.withdrawn(false, 150));
     assert!(!delivery.revoked.withdrawn(true, 151));
     assert!(binding.action(&binding.key(&message(151, true))).is_some());
-    assert!(!scope.matches(&binding.prefix, &binding.key(&message(151, true))));
     for key in [
         "coderim.10.1.3.2",
         "coderim.100.2.33.usage",
         "coderim.90.2.5.task",
     ] {
         assert!(Removal::OlderLaunch.matches(&binding.prefix, key));
-        assert!(scope.matches(&binding.prefix, key));
         assert!(binding.action(key).is_none());
     }
     for key in [
@@ -59,7 +56,6 @@ fn privacy_sweeps_all_prior_requests_even_after_the_jump_table_wraps() {
         "coderim.1.2.3.4.5",
         "coderim.500.7",
     ] {
-        assert!(!scope.matches(&binding.prefix, key));
         assert!(!Removal::OlderLaunch.matches(&binding.prefix, key));
     }
 }

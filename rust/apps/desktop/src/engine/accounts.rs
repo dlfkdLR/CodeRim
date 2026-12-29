@@ -178,17 +178,7 @@ impl App {
         if !matches!(id, "codex" | "claude") {
             return;
         }
-        if self.prefs.privacy {
-            r.info(
-                "계정",
-                "Accounts",
-                self.text(
-                    "화면 공유 중에는 계정 정보를 숨깁니다.",
-                    "Account details hidden during screen sharing.",
-                ),
-            );
-            return;
-        }
+
         if self.login_cleanup.busy() && !self.accounts.job.busy() {
             r.info(
                 "로그인 상태 확인 중…",
@@ -405,10 +395,7 @@ impl App {
     }
 
     pub(super) fn open_accounts(&mut self, id: &str) {
-        if self.prefs.privacy
-            || !matches!(id, "codex" | "claude")
-            || !self.services.contains_key(id)
-        {
+        if !matches!(id, "codex" | "claude") || !self.services.contains_key(id) {
             return;
         }
         self.accounts = List {
@@ -432,8 +419,7 @@ impl App {
             }
             return Ok(());
         }
-        if self.prefs.privacy
-            || !self.accounts.visible
+        if !self.accounts.visible
             || ((self.accounts.job.busy() || self.login_cleanup.busy()) && cmd != "account-cancel")
         {
             return Ok(());
@@ -602,8 +588,7 @@ impl App {
         default_folder: bool,
         work: Work,
     ) -> Result<()> {
-        if !self.accounts.visible || self.prefs.privacy || self.accounts.owner.as_ref() != Some(&id)
-        {
+        if !self.accounts.visible || self.accounts.owner.as_ref() != Some(&id) {
             return Ok(());
         }
         self.accounts.viewed = None;
@@ -698,8 +683,7 @@ impl App {
         }
         let previous = self.accounts.inspection.take();
         self.accounts.review = None;
-        if self.prefs.privacy
-            || !self.accounts.visible
+        if !self.accounts.visible
             || self.accounts.owner.as_deref() != Some(&id)
             || self.prefs.monitors.get(&id) != Some(&monitor)
         {

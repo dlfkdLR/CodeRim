@@ -358,19 +358,7 @@ impl App {
             );
             return;
         }
-        if self.prefs.privacy {
-            if mac {
-                r.info(
-                    "기록 이전 및 복구",
-                    "History migration and recovery",
-                    self.text(
-                        "화면 공유 모드를 끄면 기록을 비교할 수 있습니다.",
-                        "Turn off screen sharing mode to compare histories.",
-                    ),
-                );
-            }
-            return;
-        }
+
         if mac {
             if self.section == Section::Diagnostics {
                 let paused: Vec<_> = self

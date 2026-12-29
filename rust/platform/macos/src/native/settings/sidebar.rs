@@ -190,7 +190,7 @@ impl Settings {
             .setFrame(rect(width - 3., 0., 6., size.height));
         self.resize_handle.setHidden(hidden || compact);
         self.sidebar.setSubviews(&NSArray::new());
-        let row_h = (34. * scale).min(((size.height - 76.) / 6.).floor());
+        let row_h = (34. * scale).min(((size.height - 40.) / 6.).floor());
         for (i, section) in Section::ALL.iter().copied().enumerate() {
             let title = section.title(ko);
             let selected = section == model.section;
@@ -251,33 +251,6 @@ impl Settings {
             button.setToolTip(Some(&NSString::from_str(title)));
             self.sidebar.addSubview(&button);
         }
-        let privacy = localized(ko, "화면 공유 모드", "Screen sharing mode");
-        let button = Button::new(
-            mtm,
-            "",
-            rect(7., 12., width - 14., 31.),
-            Click::Send(DesktopAction::SetPrivacy(!model.privacy)),
-            false,
-        );
-        button.setBordered(false);
-        button.icon(
-            if model.privacy {
-                "eye.slash.fill"
-            } else {
-                "eye"
-            },
-            privacy,
-        );
-        if !compact {
-            button.setTitle(&NSString::from_str(&format!("  {privacy}")));
-            button.setImagePosition(NSCellImagePosition::ImageLeading);
-            button.setFont(Some(&NSFont::systemFontOfSize(12. * scale)));
-        }
-        if model.privacy {
-            button.setContentTintColor(Some(&NSColor::controlAccentColor()));
-        }
-        button.setAccessibilitySelected(model.privacy);
-        self.sidebar.addSubview(&button);
         if hidden { 0. } else { width }
     }
 }
@@ -393,7 +366,6 @@ impl Settings {
         let search = searchable(model);
         let context = Some((
             model.section,
-            model.privacy,
             search,
             page.map_or(0, |p| p.navigation_epoch),
         ));

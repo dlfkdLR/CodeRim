@@ -5,7 +5,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender};
 use std::time::{Duration, Instant};
 
-use coderim_presentation::{DesktopAction, DesktopState, Section};
+use coderim_presentation::{DesktopAction, DesktopState, Section, focus::UpdateMode};
 use dispatch2::DispatchQueue;
 use objc2::rc::{Retained, autoreleasepool};
 use objc2::runtime::ProtocolObject;
@@ -261,19 +261,10 @@ define_class!(
                     }
                     shell.dispatch(action);
                 });
-            } else if sender.tag()==menu::PRIVACY {
-                active(|shell|{
-                    let enabled=!shell.model.borrow().privacy;
-                    shell.dispatch(DesktopAction::SetPrivacy(enabled));
-                });
             } else if sender.tag() == menu::SETTINGS {
                 active(Shell::show_settings);
-            } else if sender.tag() == menu::AUTOMATIC_CHECKS {
-                active(|shell| {
-                    if let Some(current) = shell.menu.automatic.get() {
-                        shell.update_checks(Some(!current));
-                    }
-                });
+            } else if matches!(sender.tag(), menu::AUTOMATIC_CHECKS | menu::AUTOMATIC_INSTALL) {
+                active(|shell| shell.toggle_updates(sender.tag() == menu::AUTOMATIC_INSTALL));
             } else {
                 active(|shell| {
                     if shell.settings.get().is_none() || !shell.settings.window.isKeyWindow() || shell.settings.window.attachedSheet().is_some() {return;}
@@ -441,7 +432,6 @@ struct Shell {
     panel: RefCell<Option<(u64, Retained<objc2_app_kit::NSOpenPanel>)>>,
     sheet: RefCell<Option<effects::Sheet>>,
     picker: RefCell<Option<settings::Picker>>,
-    privacy_pending: Cell<bool>,
     closing: Cell<bool>,
     started: Cell<bool>,
     smoke: bool,
@@ -489,7 +479,6 @@ impl Shell {
             panel: RefCell::new(None),
             sheet: RefCell::new(None),
             picker: RefCell::new(None),
-            privacy_pending: Cell::new(false),
             closing: Cell::new(false),
             started: Cell::new(false),
             smoke,
@@ -524,11 +513,21 @@ impl Shell {
         }
     }
 
-    fn update_checks(&self, desired: Option<bool>) {
+    fn toggle_updates(&self, install: bool) {
+        if let Some(mode) = self.menu.automatic.get() {
+            self.update_checks(Some(if install {
+                mode.toggle_install()
+            } else {
+                mode.toggle_checks()
+            }));
+        }
+    }
+
+    fn update_checks(&self, desired: Option<UpdateMode>) {
         let actual = if self.smoke {
             desired
         } else {
-            services::automatic_checks(self.app.mtm(), desired)
+            services::update_mode(self.app.mtm(), desired)
         };
         self.menu
             .set_automatic(actual, &self.delegate, &self.model.borrow());
@@ -586,10 +585,10 @@ impl Shell {
                 }
                 return;
             }
-            DesktopAction::Command(id) if id == "automatic-updates" => {
-                if let Some(automatic) = self.menu.automatic.get() {
-                    self.update_checks(Some(!automatic));
-                }
+            DesktopAction::Command(id)
+                if matches!(id.as_str(), "automatic-updates" | "install-updates") =>
+            {
+                self.toggle_updates(id == "install-updates");
                 return;
             }
             DesktopAction::OpenAccounts(id)
@@ -626,7 +625,6 @@ impl Shell {
             DesktopAction::SelectProvider(id) if !self.leave_picker(id) => return,
             DesktopAction::OpenSection(_)
             | DesktopAction::OpenWidget(_)
-            | DesktopAction::SetPrivacy(false)
             | DesktopAction::OpenAccounts(_) => self.close_picker(),
             _ => {}
         }
@@ -653,33 +651,6 @@ impl Shell {
             // A new task revision re-enables allowed banners after titles are cleared.
             hub.allow_tasks(false);
         }
-        if let DesktopAction::SetPrivacy(enabled) = action {
-            self.privacy_pending.set(enabled);
-            if enabled {
-                self.cancel_sheet();
-                // Remove potentially sensitive text immediately while waiting
-                // for the worker's privacy-filtered view, including tooltips.
-                let scrubbed = DesktopState {
-                    privacy: true,
-                    rows: Vec::new(),
-                    added_providers: None,
-                    provider_choices: Vec::new(),
-                    rings: Vec::new(),
-                    chart: None,
-                    usage: None,
-                    accounts: None,
-                    form: Default::default(),
-                    activity: Vec::new(),
-                    request: None,
-                    expand_serial: None,
-                    search: String::new(),
-                    status: String::new(),
-                    notification: None,
-                    ..self.model.borrow().clone()
-                };
-                self.update(scrubbed);
-            }
-        }
         if matches!(
             action,
             DesktopAction::OpenSection(_)
@@ -697,14 +668,6 @@ impl Shell {
     }
 
     fn apply(&self, next: DesktopState) {
-        if self.privacy_pending.get() {
-            if !next.privacy {
-                // A frame queued before the privacy toggle still contains
-                // unfiltered text. Wait until the engine acknowledges it.
-                return;
-            }
-            self.privacy_pending.set(false);
-        }
         // The smoke driver sends hundreds of frames synchronously, without
         // the event loop that normally drains AppKit's temporary objects.
         if self.smoke {
@@ -747,13 +710,12 @@ impl Shell {
             if retired || previous.task_banners != model.task_banners {
                 hub.allow_tasks(model.task_banners);
             }
-            if previous.privacy != model.privacy
-                || (previous.notification.is_some()
-                    && model.notification.is_none()
-                    && !task_opt_out
-                    && !retired)
+            if previous.notification.is_some()
+                && model.notification.is_none()
+                && !task_opt_out
+                && !retired
             {
-                hub.invalidate(model.privacy);
+                hub.invalidate();
             }
         }
         if let Some(note) = &model.notification
@@ -767,8 +729,7 @@ impl Shell {
                 hub.deliver(note.clone());
             }
         }
-        let became_private = model.privacy && !previous.privacy;
-        if model.reduce_motion || became_private {
+        if model.reduce_motion {
             self.stop_qr_motion();
         }
         let qr_closed = self.pairing_sheet.get().is_some_and(|serial| {
@@ -795,14 +756,13 @@ impl Shell {
             }
         }
         drop(model);
-        if became_private || close_accounts || self.expired_sheet() {
+        if close_accounts || self.expired_sheet() {
             self.cancel_sheet();
         }
-        if qr_closed && !became_private && self.model.borrow().request.is_none() {
+        if qr_closed && self.model.borrow().request.is_none() {
             self.restore_pairing_focus();
         }
         if close_accounts
-            && !became_private
             && let Some(panel) = &previous.accounts
             && let Some(settings) = self.settings.get()
             && let Some(page) = settings.scroll.documentView()

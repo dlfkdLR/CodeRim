@@ -37,18 +37,7 @@ impl App {
         panel.content.push(Item::Links(links));
     }
 
-    pub(super) fn group_name(&self, group: &Group, dim: Dimension, index: usize) -> String {
-        if self.prefs.privacy {
-            return format!(
-                "{} {}",
-                match dim {
-                    Dimension::Session => self.text("세션", "Session"),
-                    Dimension::Project => self.text("프로젝트", "Project"),
-                    _ => self.text("모델", "Model"),
-                },
-                index + 1
-            );
-        }
+    pub(super) fn group_name(&self, group: &Group, dim: Dimension) -> String {
         if group.key == "unknown" {
             return match dim {
                 Dimension::Session => self.text("미지정 세션", "Unknown session"),
@@ -88,17 +77,13 @@ impl App {
                 report
                     .groups(Dimension::Session)
                     .iter()
-                    .enumerate()
-                    .find(|(_, g)| g.key == key)
-                    .map(|(i, g)| self.group_name(g, Dimension::Session, i))
+                    .find(|g| g.key == key)
+                    .map(|g| self.group_name(g, Dimension::Session))
             })
             .unwrap_or_else(|| self.text("제목 없는 세션", "Untitled session").into())
     }
 
     fn lead_model(&self, group: &Group) -> String {
-        if self.prefs.privacy {
-            return String::new();
-        }
         let Some((model, _)) = group
             .models
             .iter()
@@ -162,12 +147,11 @@ impl App {
             }
             pieces.push(text);
         }
-        let mut title = self.group_name(group, dimension, i);
+        let mut title = self.group_name(group, dimension);
         if dimension == Dimension::Session && self.prefs.show_agents && group.parent_id.is_some() {
             title = format!("↳ {title}");
         }
-        let enabled = !self.prefs.privacy
-            && group.key != "unknown"
+        let enabled = group.key != "unknown"
             && !(dimension == Dimension::Model && self.selection.model.is_some());
         use std::hash::{DefaultHasher, Hash, Hasher};
         let mut identity = DefaultHasher::new();
@@ -232,20 +216,7 @@ impl App {
         if all {
             panel.subtitle = self.list_total(report);
         }
-        if self.prefs.privacy {
-            if !all {
-                panel.subtitle.clear();
-            }
-            panel.content.push(Item::Text(
-                self.text(
-                    "화면 공유 중에는 프로젝트를 숨깁니다. 합계는 그대로 표시합니다.",
-                    "Projects are hidden during screen sharing. Totals are unchanged.",
-                )
-                .into(),
-            ));
-            page.sections.push(panel);
-            return;
-        }
+
         let offset = if all {
             start(self.usage.current.project_page, groups.len())
         } else {
@@ -329,9 +300,7 @@ impl App {
         selected: bool,
     ) -> Vec<Item> {
         let mut pieces = Vec::new();
-        if self.prefs.privacy {
-            return pieces;
-        }
+
         let p = &self.prefs;
         let source = self.session_reference(&group.key);
         pieces.push(Item::Text(
@@ -471,7 +440,7 @@ impl App {
         } else {
             self.text("상위 세션", "Top sessions")
         };
-        let subtitle = if selected || self.prefs.privacy || !page.search_enabled {
+        let subtitle = if selected || !page.search_enabled {
             ""
         } else {
             self.text(
@@ -483,15 +452,7 @@ impl App {
         if detail == Some(Detail::Sessions) {
             panel.subtitle = self.list_total(report);
         }
-        if self.prefs.privacy {
-            panel.content.push(Item::Text(
-                self.text(
-                    "화면 공유 중에는 세션과 검색을 숨깁니다. 합계는 그대로 표시합니다.",
-                    "Sessions and search are hidden during screen sharing. Totals are unchanged.",
-                )
-                .into(),
-            ));
-        } else if length == 0 {
+        if length == 0 {
             panel.content.push(Item::Text(
                 if self.search.is_empty() {
                     self.text(

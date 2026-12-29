@@ -23,6 +23,39 @@ pub enum Authorization {
     Denied,
 }
 
+/// Sparkle owns the persisted preferences. This is a snapshot for the desktop UI.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum UpdateMode {
+    Manual,
+    Notify,
+    Install,
+}
+
+impl UpdateMode {
+    pub fn checks(self) -> bool {
+        self != Self::Manual
+    }
+    pub fn installs(self) -> bool {
+        self == Self::Install
+    }
+
+    pub fn toggle_checks(self) -> Self {
+        if self.checks() {
+            Self::Manual
+        } else {
+            Self::Notify
+        }
+    }
+
+    pub fn toggle_install(self) -> Self {
+        if self.installs() {
+            Self::Notify
+        } else {
+            Self::Install
+        }
+    }
+}
+
 /// Read-only OS observations. Returning from Settings does not grant consent
 /// to enable any CodeRim preference.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -30,7 +63,7 @@ pub struct SystemStatus {
     pub login: Option<bool>,
     pub needs_approval: bool,
     pub notifications: Authorization,
-    pub automatic_updates: Option<bool>,
+    pub automatic_updates: Option<UpdateMode>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]

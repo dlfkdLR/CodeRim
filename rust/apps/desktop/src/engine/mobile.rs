@@ -150,9 +150,7 @@ impl App {
         Ok(())
     }
     fn show_qr(&mut self) {
-        if !self.prefs.privacy
-            && let Some(offer) = self.mobile.client.offer()
-        {
+        if let Some(offer) = self.mobile.client.offer() {
             self.request(
                 Effect::ShowQr {
                     title: self
@@ -170,14 +168,10 @@ impl App {
     pub(super) fn phone_action(&mut self, command: &str) -> Result<()> {
         match command {
             "phone-restore" if !self.mobile.client.is_connected() => self.restore_mobile(),
-            "phone-pair"
-                if !self.prefs.privacy
-                    && !self.prefs.mobile_paired
-                    && !self.mobile.client.is_pairing() =>
-            {
+            "phone-pair" if !self.prefs.mobile_paired && !self.mobile.client.is_pairing() => {
                 self.pending = Some(Pending::Pair(Box::new(Consent::new(self))))
             }
-            "phone-preview" if !self.prefs.privacy && self.prefs.mobile_paired => {
+            "phone-preview" if self.prefs.mobile_paired => {
                 self.mobile.expanded = !self.mobile.expanded;
             }
             "phone-qr" => self.show_qr(),
@@ -205,11 +199,7 @@ impl App {
                     );
                 }
             }
-            "phone-titles"
-                if self.mobile.client.is_connected()
-                    && !self.prefs.privacy
-                    && self.prefs.show_sessions =>
-            {
+            "phone-titles" if self.mobile.client.is_connected() && self.prefs.show_sessions => {
                 if self.prefs.mobile_titles {
                     self.prefs.mobile_titles = false;
                 } else {
@@ -219,7 +209,7 @@ impl App {
                 }
                 self.mobile.invalidate();
             }
-            "phone-name" if !self.prefs.privacy && !self.mobile.client.is_pairing() => {
+            "phone-name" if !self.mobile.client.is_pairing() => {
                 self.request(
                     Effect::Input {
                         title: self.text("컴퓨터 이름", "Computer name").into(),
@@ -234,11 +224,7 @@ impl App {
                     Response::Computer,
                 );
             }
-            "phone-relay"
-                if !self.prefs.privacy
-                    && !self.prefs.mobile_paired
-                    && !self.mobile.client.is_pairing() =>
-            {
+            "phone-relay" if !self.prefs.mobile_paired && !self.mobile.client.is_pairing() => {
                 self.request(
                     Effect::Input {
                         title: self
@@ -255,7 +241,7 @@ impl App {
         Ok(())
     }
     pub(super) fn phone_input(&mut self, target: Response, value: &str) -> Result<()> {
-        if self.prefs.privacy || self.mobile.client.is_pairing() {
+        if self.mobile.client.is_pairing() {
             return Ok(());
         }
         match target {
@@ -468,40 +454,28 @@ impl App {
     pub(super) fn phone_rows(&self, r: &mut view::Rows) {
         let link = &self.mobile.client;
         if self.prefs.mobile_paired {
-            if self.prefs.privacy {
-                r.info(
-                    "화면 공유 보호",
-                    "Screen sharing protection",
-                    self.text(
-                        "대화 제목은 숨기지만 수치와 작업 상태는 계속 전송될 수 있습니다.",
-                        "Task titles are hidden. Usage and task status may still be sent.",
-                    ),
-                );
-            }
             if link.is_connected() {
                 r.info(
                     "휴대폰에 마지막 전송",
                     "Last sent to phone",
                     self.time(link.last_sent_at()),
                 );
-                if !self.prefs.privacy {
-                    if self.prefs.show_sessions {
-                        r.toggle(
-                            "대화 제목 공유",
-                            "Share task titles",
-                            self.prefs.mobile_titles,
-                            "phone-titles",
-                        );
-                    } else {
-                        r.info(
-                            "대화 제목",
-                            "Task titles",
-                            self.text("세션 숨김으로 제외", "Excluded while sessions are hidden"),
-                        );
-                    }
-                    if let Some(notice) = link.notice() {
-                        r.info("릴레이 공지", "Relay notice", notice);
-                    }
+                if self.prefs.show_sessions {
+                    r.toggle(
+                        "대화 제목 공유",
+                        "Share task titles",
+                        self.prefs.mobile_titles,
+                        "phone-titles",
+                    );
+                } else {
+                    r.info(
+                        "대화 제목",
+                        "Task titles",
+                        self.text("세션 숨김으로 제외", "Excluded while sessions are hidden"),
+                    );
+                }
+                if let Some(notice) = link.notice() {
+                    r.info("릴레이 공지", "Relay notice", notice);
                 }
             } else {
                 r.cmd(
@@ -527,7 +501,7 @@ impl App {
                 },
                 "phone-disconnect",
             );
-            if !self.prefs.privacy && link.is_connected() {
+            if link.is_connected() {
                 r.cmd(
                     "공유 항목 미리보기",
                     "Preview shared data",
@@ -543,7 +517,7 @@ impl App {
                 r.cmd("QR 코드 다시 보기", "Show QR again", "", "phone-qr");
             }
             r.cmd("연결 취소", "Cancel pairing", "", "phone-cancel");
-        } else if !self.prefs.privacy {
+        } else {
             r.cmd(
                 "iPhone 연결",
                 "Pair iPhone",
@@ -552,7 +526,7 @@ impl App {
             );
             r.cmd("릴레이 주소", "Relay origin", self.origin(), "phone-relay");
         }
-        if !self.prefs.privacy && !link.is_pairing() {
+        if !link.is_pairing() {
             r.cmd("컴퓨터 이름", "Computer name", link.name(), "phone-name");
         }
     }

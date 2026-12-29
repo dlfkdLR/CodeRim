@@ -18,8 +18,7 @@ impl Consent {
     }
 
     pub(in crate::engine) fn current(&self, app: &App) -> bool {
-        !app.prefs.privacy
-            && !app.prefs.mobile_paired
+        !app.prefs.mobile_paired
             && self.generation == app.mobile.epoch.load(Ordering::Acquire)
             && self.settings == app.prefs
     }
@@ -27,7 +26,7 @@ impl Consent {
 
 impl App {
     pub(super) fn phone_titles_allowed(&self) -> bool {
-        self.prefs.mobile_titles && self.prefs.show_sessions && !self.prefs.privacy
+        self.prefs.mobile_titles && self.prefs.show_sessions
     }
 
     pub(super) fn sharing_changed(&mut self) {
@@ -98,9 +97,6 @@ impl App {
         show_titles: bool,
         confirm: Option<&str>,
     ) {
-        if self.prefs.privacy {
-            return;
-        }
         let share = self.phone_projection(Timestamp::now(), show_titles);
         rows.group("휴대폰 공유 항목", "Data shared with iPhone");
         rows.info("컴퓨터 이름", "Computer name", self.mobile.client.name());

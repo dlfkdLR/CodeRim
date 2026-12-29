@@ -156,9 +156,6 @@ pub fn run(args: Vec<OsString>) -> Result<()> {
             crate::recovery::resume(&lock, &snapshot, profile)?;
             let (mut before, _) = Settings::load_for(&root, profile)?;
             legacy::finish(&root, &root.join(migration::ACTIVE), &mut before)?;
-            if before.privacy {
-                return Err("Turn off screen sharing mode before reviewing history.".into());
-            }
             let request = crate::recovery::Request {
                 lock: lock.clone(),
                 profile,
@@ -213,9 +210,7 @@ pub fn run(args: Vec<OsString>) -> Result<()> {
         "--kept-histories" | "--discard-kept" => {
             let lock = history::exclusive(&root)?;
             crate::recovery::resume(&lock, &snapshot, profile)?;
-            if Settings::existing(&root)?.privacy {
-                return Err("Turn off screen sharing mode before reviewing history.".into());
-            }
+            Settings::existing(&root)?;
             let mut kept = migration::exchange::kept(&lock)?;
             if cmd == "--discard-kept" {
                 let id = confirm.as_deref().ok_or(HELP)?;

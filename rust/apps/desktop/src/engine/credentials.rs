@@ -267,7 +267,7 @@ impl App {
     /// edits clear prior keys before a new route can be used, even on rollback.
     pub(super) fn save_connection(&mut self, id: &str, values: &[String]) -> Result<()> {
         let schema = contract::provider(id).ok_or("Unknown provider")?;
-        if self.prefs.privacy || values.len() != schema.fields.len() {
+        if values.len() != schema.fields.len() {
             return Err("Form changed".into());
         }
         let edits = schema

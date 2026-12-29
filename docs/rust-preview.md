@@ -16,7 +16,11 @@ Verify the archive’s SHA-256 against the build output and extract it into a se
 
 On Mac you can also open the matching `.dmg` and copy `CodeRim Preview.app` into Applications. The Mac candidate is ad hoc signed. Windows builds are unsigned. Keep system protections on. Public notarization, publisher signatures, Windows installation, Intel execution and automatic delivery still need verification.
 
-Before moving, updating or removing the preview, disconnect the Claude status line in Providers, turn off **General → Open at login** and choose **Diagnostics → Unlink CLI** on Mac if enabled. Choose **Quit CodeRim** from the menu or tray. Closing the window leaves the app running. Keep the data folder and previous build. Reconnect only the options you want.
+On Mac, **General → Updates** offers **Check for updates automatically** and **Download and install automatically**. By default, CodeRim checks daily, downloads signed previews and installs them when you quit. macOS may ask for approval. Turn off automatic installation to be asked before downloading. Turn off automatic checks to use **Check for updates** on demand. Usage refresh settings are independent.
+
+Updates require a newer signed build on the dedicated Mac preview channel. A manual check may report an error until the first feed is published.
+
+Before manually moving, replacing or removing the preview, disconnect the Claude status line in Providers, turn off **General → Open at login** and choose **Diagnostics → Unlink CLI** on Mac if enabled. Choose **Quit CodeRim** from the menu or tray. Closing the window leaves the app running. Keep the data folder and previous build. Reconnect only the options you want.
 
 ## Find your way around on Mac
 
@@ -120,9 +124,9 @@ In **Providers**, open the service's **Connection** settings. When **Quota file 
 
 DeepSeek and Groq can also make a live request if an API key is saved. Remove the key to use only local reports.
 
-## Screen sharing and iPhone
+## iPhone sharing
 
-**General → Screen sharing mode** hides account names, projects and chat titles. Turn it off to manage accounts or compare histories. Prior notifications and phone sharing are separate.
+Account names, projects and chat titles appear on the computer. You can choose separately whether to share titles with your iPhone.
 
 Pairing sends the computer label, selected services, limits, daily totals and activity status to your chosen relay. Titles start off. Stop sharing and check for confirmation to remove this computer. Removing a phone leaves the relay account in place. Use a test relay for test data.
 
@@ -136,8 +140,8 @@ API estimates use published model prices. Your subscription bill may differ. A m
 
 ## Notch, alerts and diagnostics
 
-- **Notch** visibility and notifications work independently. On Mac, configure expansion, banners and sound separately for task alerts. Completion and input requests can use different sounds. Local sounds work without banner permission. Screen sharing mode removes chat titles and session links from notifications. Importing Mac settings leaves task banners off.
+- **Notch** visibility and notifications work independently. On Mac, configure expansion, banners and sound separately for task alerts. Completion and input requests can use different sounds. Local sounds work without banner permission. Importing Mac settings leaves task banners off.
 - **Notify once when available** requires an exhausted limit and a verified identity. It works with Codex, Claude, Zed, Notion, IBM Bob and LiteLLM personal or team budgets. A fresh reading must confirm recovery on the same account. You can cancel one alert or clear all, including hidden limits.
-- **Diagnostics** can record the last 128 timestamps, service IDs and result codes locally. Logging starts off, pauses during screen sharing and keeps the file when turned off.
+- **Diagnostics** can record the last 128 timestamps, service IDs and result codes locally. Logging starts off. Turning it off keeps the existing file.
 
 Four Mac widget kinds retain distinct selections. Live provider connections, installed widget upgrades, device cameras, lock screen and push delivery require separate checks. See [build instructions](../rust/README.md) and [verification status](../Documentation/RustRewrite/status.md) before relying on the preview.

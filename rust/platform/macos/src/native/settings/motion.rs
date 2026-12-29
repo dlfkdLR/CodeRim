@@ -110,17 +110,14 @@ impl Settings {
     }
     pub(in super::super) fn animation(&self, a: &DesktopState, b: &DesktopState) {
         if b.reduce_motion
-            || a.privacy != b.privacy
             || !self.window.isVisible()
             || NSWorkspace::sharedWorkspace().accessibilityDisplayShouldReduceMotion()
         {
             self.motion_changed(b, true);
-            if a.privacy != b.privacy {
-                self.motion_changed(b, false);
-            }
+
             return;
         }
-        if a.status != b.status && !b.status.is_empty() && !b.privacy {
+        if a.status != b.status && !b.status.is_empty() {
             let duration = if b.selected_provider.is_some() {
                 0.16
             } else {

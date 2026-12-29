@@ -154,12 +154,10 @@ impl ChartView {
     }
 
     fn data(state: &DesktopState) -> Option<&Chart> {
-        state.chart.as_ref().filter(|c| {
-            !state.reviewing
-                && !state.privacy
-                && state.section == Section::Usage
-                && !c.bars.is_empty()
-        })
+        state
+            .chart
+            .as_ref()
+            .filter(|c| !state.reviewing && state.section == Section::Usage && !c.bars.is_empty())
     }
 
     pub fn update(&mut self, state: &DesktopState, reset: bool) {
@@ -232,8 +230,7 @@ impl ChartView {
         title(self.header, &heading);
         title(self.next, text(state.ko, "Next", "다음"));
         title(self.back, text(state.ko, "Previous", "이전"));
-        // SAFETY: All button labels are copied, including empty replacements
-        // that remove previous accessible names when screen sharing starts.
+        // SAFETY: The buttons copy their labels, including empty labels for unused bars.
         unsafe {
             for (i, control) in self.bars.iter().enumerate() {
                 let name = page

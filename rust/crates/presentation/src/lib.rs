@@ -153,7 +153,6 @@ pub enum DesktopAction {
     Disconnect(String),
     SetEdge(Edge),
     SetSize(Size),
-    SetPrivacy(bool),
     /// Offset along the chosen screen edge, normalized to -1..=1.
     SetOffset(f64),
     /// A completed Option-drag, in AppKit points from the display center.
@@ -205,8 +204,6 @@ impl Row {
             A::CheckUpdates => ("확인", "Check"),
             A::Refresh => ("새로고침", "Refresh"),
             A::SetOffset(_) | A::SetMacOffset(_) => ("중앙", "Center"),
-            A::SetPrivacy(true) => ("켜기", "Turn on"),
-            A::SetPrivacy(false) => ("끄기", "Turn off"),
             A::ToggleAlerts | A::ToggleVisible | A::ToggleHover => ("전환", "Toggle"),
             A::SetEdge(_) | A::SetSize(_) | A::SetWindowsPosition(_) => ("선택", "Select"),
             A::Command(id) => match id.split('/').next().unwrap_or_default() {
@@ -403,7 +400,7 @@ pub struct DesktopState {
     pub animate_gradient: bool,
     pub folded_arcs: bool,
     pub expand_serial: Option<u64>,
-    /// Already localized and privacy-filtered. Rows can open a specific chat.
+    /// Localized activity rows can open a specific chat.
     pub activity: Vec<Row>,
     pub edge: Edge,
     pub size: Size,
@@ -416,7 +413,6 @@ pub struct DesktopState {
     pub alerts: bool,
     /// Remains available even on frames without a notification.
     pub task_banners: bool,
-    pub privacy: bool,
     pub ko: bool,
     pub reduce_motion: bool,
     pub remaining: bool,
@@ -438,9 +434,9 @@ pub struct DesktopState {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Notification {
     /// Task banners can be revoked independently of quota and recovery alerts.
-    /// A silent, redacted task still belongs to the task preference.
+    /// This also applies to silent tasks without a session title.
     pub task: bool,
-    /// Optional opaque jump target. Redacting a target never changes the chime.
+    /// Optional opaque jump target. Sound preferences apply independently.
     pub activity: Option<u64>,
     pub banner: bool,
     pub serial: u64,
@@ -504,7 +500,6 @@ impl Default for DesktopState {
             visible: true,
             alerts: false,
             task_banners: false,
-            privacy: false,
             ko: false,
             reduce_motion: false,
             remaining: false,
@@ -530,7 +525,6 @@ impl DesktopState {
             && ((self.section == Section::Providers && self.selected_provider.is_none())
                 || (self.section == Section::Usage
                     && self.usage_details
-                    && !self.privacy
                     && self.usage.as_ref().is_none_or(|page| page.search_enabled)))
     }
 

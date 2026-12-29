@@ -168,7 +168,7 @@ define_class!(
         fn down(&self,event:&NSEvent){
             active(|shell| {
                 if event.modifierFlags().contains(NSEventModifierFlags::Option) {
-                    shell.notch.begin_drag(event,shell.model.borrow().privacy);
+                    shell.notch.begin_drag(event);
                 } else {
                     shell.notch.begin_press(event.locationInWindow(),shell);
                 }
@@ -222,7 +222,6 @@ impl Surface {
 #[derive(Clone, Copy)]
 struct Drag {
     start: NSPoint,
-    privacy: bool,
     offset: f64,
     latest: f64,
 }
@@ -419,10 +418,9 @@ impl Notch {
         }
     }
     pub(super) fn render_on(&self, model: &DesktopState, screen: &NSScreen) {
-        let (restricted, same_privacy, keep_choice, page) = {
+        let (restricted, keep_choice, page) = {
             let state = self.surface.ivars().borrow();
             let old = state.as_ref();
-            let same_privacy = old.is_some_and(|d| d.privacy == model.privacy);
             let restricted = old.is_some_and(|d| d.changed_scope(model));
             let survives = |id: &str| {
                 let (_, scope) = old?.generation.iter().find(|(prior, _)| prior == id)?;
@@ -433,23 +431,22 @@ impl Notch {
             };
             let choice = self.choice.borrow();
             let keep = restricted
-                && same_privacy
                 && old.is_some_and(|d| d.revision == model.task_revision)
                 && choice.as_deref().and_then(survives).is_some();
             // On reordering or unrelated removal, anchor the page to the
             // first surviving service, except for an explicit page command.
             let first = self.page.get();
             let page = old
-                .filter(|d| same_privacy && first == d.layout.first)
+                .filter(|d| first == d.layout.first)
                 .and_then(|d| d.cells.iter().find_map(|c| survives(&c.ring.id)))
                 .unwrap_or(first);
-            (restricted, same_privacy, keep, page)
+            (restricted, keep, page)
         };
         if restricted {
             // Drop the left and right sides of every crossfade synchronously.
             let choice = keep_choice.then(|| self.choice.borrow().clone()).flatten();
-            let pin = self.pinned.get() && same_privacy;
-            let inside = self.hovering.get() && same_privacy;
+            let pin = self.pinned.get();
+            let inside = self.hovering.get();
             self.panel.orderOut(None);
             self.panel.setIgnoresMouseEvents(true);
             self.edge.set(None);
@@ -459,14 +456,8 @@ impl Notch {
             self.pinned.set(pin);
             self.hovering.set(inside);
         }
-        if same_privacy {
-            self.page.set(page);
-        }
-        if self
-            .drag_state
-            .get()
-            .is_some_and(|d| d.privacy == model.privacy)
-        {
+        self.page.set(page);
+        if self.drag_state.get().is_some() {
             return;
         }
         if self
@@ -609,7 +600,7 @@ impl Notch {
     }
 
     fn offer(&self, model: &DesktopState, t: f64) {
-        let Some(serial) = model.expand_serial.filter(|_| !model.privacy) else {
+        let Some(serial) = model.expand_serial else {
             self.expansion.set(None);
             if self.peek.take().is_some() {
                 self.pressed.take();

@@ -18,7 +18,8 @@ from xcode_project import Project
 from Tests.widget_fixture import build_fixture
 from mac_resources import FRAMEWORK_SHA, sparkle, stage_resources, test_archive_signature
 from mac_distribution import build_manifest, digest, distribution, minimal_environment
-from mac_updates import service_smoke, settings as update_settings
+from mac_updates import service_smoke
+from mac_channel import channel, settings as update_settings
 from cli_link import change
 
 RUST = ROOT / "rust"
@@ -195,12 +196,16 @@ def main():
                         help="Install and remove the Cask in a separate temporary Homebrew prefix")
     parser.add_argument("--preview-feed", help="Separate HTTPS /preview/ appcast URL")
     parser.add_argument("--public-key", help="Sparkle public EdDSA key for the preview channel")
-    parser.add_argument("--auto-checks", action="store_true", help="Default to scheduled checks for a configured feed")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--update-mode", choices=("automatic", "notify", "manual", "off"),
+                       help="Automatic download and install on quit (default), notify, manual, or offline")
+    modes.add_argument("--auto-checks", action="store_const", const="notify", dest="update_mode",
+                       help="Check on a schedule and ask before downloading")
     args = parser.parse_args()
-    if args.widgets_only and (args.test_homebrew or args.preview_feed or args.public_key or args.auto_checks):
+    if args.widgets_only and (args.test_homebrew or args.preview_feed or args.public_key or args.update_mode):
         parser.error("Homebrew and update checks require the full app")
     try:
-        updates = update_settings(args.preview_feed, args.public_key, args.auto_checks)
+        updates = channel(args.update_mode or "automatic", args.preview_feed, args.public_key)
     except ValueError as error:
         parser.error(str(error))
     BUILD.mkdir(parents=True, exist_ok=True)
@@ -254,7 +259,7 @@ def app_info(version, marketing, number, updates=None):
         "NSAppleEventsUsageDescription": "When you click a session, CodeRim can ask your terminal to select the matching tab.",
         "NSHighResolutionCapable": True, "NSPrincipalClass": "NSApplication",
         "CodeRimPreviewVersion": version,
-        **(updates or update_settings(None, None)),
+        **(channel() if updates is None else updates),
     }
 
 

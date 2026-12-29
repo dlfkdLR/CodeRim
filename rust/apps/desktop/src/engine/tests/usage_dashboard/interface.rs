@@ -197,7 +197,7 @@ fn a_temporary_limit_disclosure_is_bound_to_one_card_and_not_logged() {
             Window {
                 id: "text".into(),
                 name: "Private title".into(),
-                display_value: Some("Never reveal this".into()),
+                display_value: Some("20 requests daily".into()),
                 ..Window::default()
             },
         ]);
@@ -230,12 +230,8 @@ fn a_temporary_limit_disclosure_is_bound_to_one_card_and_not_logged() {
     assert_eq!(count(&app), 3);
     assert_eq!(app.render().rings[0].card.limits.len(), 1);
     assert_eq!(app.prefs, original);
-    app.dispatch(Action::SetPrivacy(true)).unwrap();
-    press(&mut app, "usage/limits");
-    command(&mut app, &expand);
-    assert_eq!(count(&app), 1);
-    assert!(app.usage.expanded_limits.is_empty());
-    assert!(!rendered(&app).contains("Never reveal this"));
+    assert!(page(&app).sections.iter().flat_map(|s| &s.content)
+        .any(|item| matches!(item, Item::Limit(limit) if limit.title == "Private title" && limit.reading == "20 requests daily")));
     assert!(app.stop());
 }
 
@@ -293,12 +289,13 @@ fn fixed_calendar_and_saved_destination_ranges_distinguish_the_31st_day() {
         dated(&mut app, 2100);
         press(&mut app, "usage/back");
     }
-    app.dispatch(Action::SetPrivacy(true)).unwrap();
-    app.dispatch(Action::SetPrivacy(false)).unwrap();
     pump(&mut app);
     press(&mut app, "usage/overview");
     press(&mut app, "usage/open/sessions");
-    assert_eq!(app.selection.range, Range::All);
+    assert_eq!(
+        app.selection.range,
+        Range::Calendar(coderim_domain::periods::Period::Month)
+    );
     assert!(app.stop());
 }
 
@@ -464,9 +461,6 @@ fn catalog_roles_report_sources_and_oauth_sign_in_availability_are_localized() {
             .fields
             .insert("oauth_client_id".into());
         assert!(enabled(&app));
-        app.prefs.privacy = true;
-        assert!(!enabled(&app));
-        app.prefs.privacy = false;
     }
     assert!(app.stop());
 }

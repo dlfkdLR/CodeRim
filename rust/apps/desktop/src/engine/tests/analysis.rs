@@ -142,11 +142,6 @@ fn chat_index_only_labels_real_events_and_project_selections_never_merge_by_titl
                 );
             }
         }
-        app.dispatch(Action::SetPrivacy(true)).unwrap();
-        pump(&mut app);
-        check_selection(&app, 1950);
-        assert!(!rendered(&app).contains("Shared project"));
-        assert!(!rendered(&app).contains("Unique Detailed"));
         assert!(app.stop());
     }
 }

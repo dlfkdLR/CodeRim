@@ -15,8 +15,7 @@ impl App {
         self.selection = Selection::default();
         self.usage.reset();
         let id = route.provider;
-        if self.prefs.privacy
-            || contract::provider(&id).is_none()
+        if contract::provider(&id).is_none()
             || !self.services.contains_key(&id)
             || !self.prefs.ordered.contains(&id)
             || self.clear_pending(&id)

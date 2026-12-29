@@ -78,7 +78,6 @@ pub struct Settings {
     pub cached: bool,
     pub show_time: bool,
     pub reduce_motion: bool,
-    pub privacy: bool,
     pub diagnostics: bool,
     pub launch_at_login: bool,
     pub mobile_paired: bool,
@@ -141,7 +140,6 @@ impl Default for Settings {
             cached: true,
             show_time: true,
             reduce_motion: false,
-            privacy: false,
             diagnostics: false,
             launch_at_login: false,
             mobile_paired: false,
@@ -316,9 +314,6 @@ impl Settings {
         let mut expected = before.clone();
         let mut merged = current.clone();
         for copy in [&mut expected, &mut merged] {
-            if !before.privacy && self.privacy {
-                copy.privacy = true;
-            }
             if before.diagnostics && !self.diagnostics {
                 copy.diagnostics = false;
             }

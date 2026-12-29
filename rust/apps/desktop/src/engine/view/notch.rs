@@ -9,8 +9,7 @@ impl App {
         let service = self.services.get(id)?;
         let mut scope = DefaultHasher::new();
         id.hash(&mut scope);
-        self.prefs.privacy.hash(&mut scope);
-        // An account or privacy change followed by an immediate reversal
+        // An account change followed by an immediate reversal
         // must not make a previously queued action valid again.
         self.activity.revision.hash(&mut scope);
         service.scope().hash(&mut scope);
@@ -32,7 +31,7 @@ impl App {
     }
 
     /// A previously valid click can sit in the queue while the selected
-    /// monitor, privacy mode or account changes. Check again before any I/O.
+    /// monitor or account changes. Check again before any I/O.
     pub(in crate::engine) fn refresh_ring(&mut self, arg: &str) {
         let Some((id, scope)) = arg.split_once('/') else {
             return;
@@ -98,7 +97,6 @@ impl App {
         let stale = s.limits.state == State::Stale || !s.limits.state.readable();
         let scope = self.notch_scope(&s.id).expect("installed service");
         let account = match s.id.as_str() {
-            _ if p.privacy => None,
             "ollama-local" => None,
             "codex" | "claude" => Some(Action::OpenAccounts(s.id.clone())),
             _ => Some(Action::SelectProvider(s.id.clone())),
@@ -110,12 +108,7 @@ impl App {
                 w.used_count.or(w.remaining_count)
             };
             n.map(|n| quantity(n, w.unit.as_deref(), p, true))
-                .or_else(|| {
-                    w.display_value
-                        .as_deref()
-                        .filter(|_| !p.privacy)
-                        .map(|v| self.display_amount(v))
-                })
+                .or_else(|| w.display_value.as_deref().map(|v| self.display_amount(v)))
         });
         let today = s.local_usage.as_ref().and_then(|local| {
             local
@@ -142,22 +135,13 @@ impl App {
             .limits
             .windows
             .iter()
-            .enumerate()
-            .filter(|(_, w)| self.card_limit(s, w, head, "notch"))
-            .map(|(i, w)| Limit {
+            .filter(|w| self.card_limit(s, w, head, "notch"))
+            .map(|w| Limit {
                 kind: self.limit_kind(&s.id, w, head),
                 visibility: self.limit_visibility(w, stale),
-                id: if p.privacy {
-                    format!("limit-{i}")
-                } else {
-                    w.id.clone()
-                },
-                name: if p.privacy {
-                    self.limit_title(i, w)
-                } else {
-                    self.limit_name(&w.name).to_owned()
-                },
-                group: w.group.clone().filter(|g| !p.privacy && !g.is_empty()),
+                id: w.id.clone(),
+                name: self.limit_name(&w.name).to_owned(),
+                group: w.group.clone().filter(|g| !g.is_empty()),
                 used_percent: w.used_percent,
                 reading: self.reading(w, false),
                 reset: self.reset(w, now),
@@ -179,7 +163,7 @@ impl App {
         let mut sessions = Vec::new();
         if !paused && matches!(s.id.as_str(), "codex" | "claude" | "opencode") {
             sessions = self.session_rows(now, Some(&s.id));
-            if s.id == "codex" && !p.privacy {
+            if s.id == "codex" {
                 sessions.extend(self.remote_sessions());
             }
         }
@@ -189,10 +173,7 @@ impl App {
             refreshing,
             refresh: can_refresh.then(|| Action::Command(format!("ring-refresh/{}/{scope}", s.id))),
             account,
-            plan: s
-                .plan
-                .clone()
-                .filter(|value| !p.privacy && !value.is_empty()),
+            plan: s.plan.clone().filter(|value| !value.is_empty()),
             measured: s
                 .limits
                 .updated_at

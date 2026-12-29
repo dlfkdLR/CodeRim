@@ -346,8 +346,11 @@ fn keyboard(shell: &Shell, actions: &mpsc::Receiver<DesktopAction>) -> Result<()
         search: "예시".into(),
         ..DesktopState::sample()
     };
-    for privacy in [false, true] {
-        state.privacy = privacy;
+    for width in [520., 700.] {
+        shell.apply(DesktopState {
+            section: Section::General,
+            ..DesktopState::default()
+        });
         shell.apply(state.clone());
         find(shell)?;
         let editor = s
@@ -390,8 +393,7 @@ fn keyboard(shell: &Shell, actions: &mpsc::Receiver<DesktopAction>) -> Result<()
         editor.setSelectedRange(NSRange::new(2, 0));
         state.status.push('.');
         shell.apply(state.clone());
-        s.window
-            .setContentSize(NSSize::new(if privacy { 700. } else { 520. }, 420.));
+        s.window.setContentSize(NSSize::new(width, 420.));
         require(
             s.search.currentEditor().is_some_and(|field| {
                 *field.string() == *typed && field.selectedRange() == NSRange::new(2, 0)
@@ -421,20 +423,20 @@ fn keyboard(shell: &Shell, actions: &mpsc::Receiver<DesktopAction>) -> Result<()
             "Escape did not cancel the active search",
         )?;
     }
-    state.section = Section::Usage;
+    state.section = Section::General;
     state.search.clear();
     shell.apply(state.clone());
     require(
         s.search.isHidden()
             && s.search.currentEditor().is_none()
             && s.search.stringValue().length() == 0,
-        "Private usage retained the search editor",
+        "General retained the provider search editor",
     )?;
     require(
         find(shell).is_err(),
         "Hidden search still handles Command-F",
     )?;
-    state.privacy = false;
+    state.section = Section::Usage;
     state.search = "프로젝트 검색".into();
     state.chart = Some(coderim_presentation::Chart {
         title: "검색에 일치한 토큰".into(),

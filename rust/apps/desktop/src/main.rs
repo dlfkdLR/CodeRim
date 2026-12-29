@@ -52,7 +52,6 @@ fn main() -> Result<(), String> {
                         DesktopAction::ToggleHover => state.hover = !state.hover,
                         DesktopAction::ToggleVisible => state.visible = !state.visible,
                         DesktopAction::ToggleAlerts => state.alerts = !state.alerts,
-                        DesktopAction::SetPrivacy(enabled) => state.privacy = enabled,
                         DesktopAction::OpenSection(section) => state.section = section,
                         DesktopAction::SetOffset(offset) => {
                             state.offset = offset.clamp(-1.0, 1.0);

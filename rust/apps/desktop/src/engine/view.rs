@@ -64,8 +64,6 @@ impl Rows {
 
 type FieldName = BTreeMap<String, String>;
 
-/// Counted units are adapter constants. Keep unknown free text out of
-/// screen-sharing mode, just like the service's formatted display value.
 fn quantity(n: i64, unit: Option<&str>, prefs: &Settings, summary: bool) -> String {
     let value = count(n, summary && prefs.compact);
     let Some(unit) = unit.filter(|s| !s.is_empty()) else {
@@ -88,7 +86,6 @@ fn quantity(n: i64, unit: Option<&str>, prefs: &Settings, summary: bool) -> Stri
         "USD" | "EUR" | "CNY" | "kWh" | "MB" | "ms" | "DIEM" | "AFP" | "Bobcoins" => {
             return format!("{value} {unit}");
         }
-        _ if prefs.privacy => return value,
         _ => return format!("{value} {unit}"),
     };
     if prefs.ko {
@@ -152,10 +149,7 @@ impl App {
             form: Default::default(),
         };
         let account_id = self.accounts.owner.as_deref().filter(|_| {
-            self.paths.profile == Profile::Mac
-                && self.accounts.visible
-                && !p.privacy
-                && !self.transfer.showing()
+            self.paths.profile == Profile::Mac && self.accounts.visible && !self.transfer.showing()
         });
         let account_prompt = account_id.is_some()
             && matches!(
@@ -287,9 +281,7 @@ impl App {
                         label,
                         self.text("이 기기의 토큰", "Device tokens")
                     );
-                    if !p.privacy
-                        && let Some(model) = &a.selection.model
-                    {
+                    if let Some(model) = &a.selection.model {
                         title.push_str(" · ");
                         title.push_str(model);
                     }
@@ -313,7 +305,11 @@ impl App {
             )
             .to_owned()
         } else {
-            format!("CodeRim Preview · {}", self.cadence())
+            format!(
+                "CodeRim Preview · {} {}",
+                self.text("새로고침", "Refresh"),
+                self.cadence()
+            )
         };
         if self.paths.profile == Profile::Mac {
             for (index, row) in rows.list.iter().enumerate() {
@@ -331,9 +327,6 @@ impl App {
                     }
                     Some(Action::ToggleAlerts) => {
                         rows.form.switches.insert(index, p.thresholds);
-                    }
-                    Some(Action::SetPrivacy(value)) => {
-                        rows.form.switches.insert(index, !value);
                     }
                     _ => {}
                 }
@@ -370,7 +363,6 @@ impl App {
             alerts: p.thresholds,
             task_banners: p.completion
                 && (self.paths.profile == Profile::Windows || p.completion_banners),
-            privacy: p.privacy,
             ko: p.ko,
             reduce_motion: p.reduce_motion,
             remaining: p.remaining,
@@ -535,23 +527,19 @@ impl App {
         stale: bool,
     ) -> coderim_presentation::notch::LimitVisibility {
         use coderim_presentation::notch::LimitVisibility::*;
-        if w.used_count.is_none() && w.remaining_count.is_none() && w.used_percent.is_none() {
-            if w.display_value.as_ref().is_none_or(|s| s.trim().is_empty()) {
-                return Unreported;
-            }
-            if self.prefs.privacy {
-                return Hidden;
-            }
+        if w.used_count.is_none()
+            && w.remaining_count.is_none()
+            && w.used_percent.is_none()
+            && w.display_value.as_ref().is_none_or(|s| s.trim().is_empty())
+        {
+            return Unreported;
         }
         if stale { Stale } else { Reported }
     }
 
     fn reading(&self, w: &Window, summary: bool) -> String {
         let p = &self.prefs;
-        let display = w
-            .display_value
-            .as_deref()
-            .filter(|s| !p.privacy && !s.trim().is_empty());
+        let display = w.display_value.as_deref().filter(|s| !s.trim().is_empty());
         let has_count = w.used_count.is_some() || w.remaining_count.is_some();
         if self.paths.profile == Profile::Mac
             && !summary
@@ -637,14 +625,7 @@ impl App {
         }
         if parts.is_empty() {
             if self.paths.profile == Profile::Mac {
-                return if self.limit_visibility(w, false)
-                    == coderim_presentation::notch::LimitVisibility::Hidden
-                {
-                    self.text("화면 공유 중 숨김", "Hidden during screen sharing")
-                } else {
-                    self.text("미보고", "Not reported")
-                }
-                .into();
+                return self.text("미보고", "Not reported").into();
             }
             return "—".into();
         }
@@ -781,19 +762,39 @@ impl App {
             );
         }
         if mac {
+            r.group("업데이트", "Updates");
             if let Some(automatic) = self.automatic_updates {
                 r.toggle(
                     "업데이트 자동 확인",
                     "Check for updates automatically",
-                    automatic,
+                    automatic.checks(),
                     "automatic-updates",
                 );
+                r.toggle(
+                    "자동 다운로드 및 설치",
+                    "Download and install automatically",
+                    automatic.installs(),
+                    "install-updates",
+                );
+                let help = match automatic {
+                    coderim_presentation::focus::UpdateMode::Manual => self.text(
+                        "업데이트 확인을 누를 때만 새 버전을 찾습니다.",
+                        "Only check for new versions when you choose Check for updates."),
+                    coderim_presentation::focus::UpdateMode::Notify => self.text(
+                        "매일 새 버전을 확인하고 다운로드 전에 알려줍니다.",
+                        "Check daily and ask before downloading."),
+                    coderim_presentation::focus::UpdateMode::Install => self.text(
+                        "매일 확인하고 서명된 업데이트를 내려받아 앱 종료 시 설치합니다. 승인이 필요하면 알려줍니다.",
+                        "Check daily, download signed updates and install on quit. You may be asked for approval."),
+                };
+                r.info("업데이트 방식", "Update behavior", help);
             }
             r.row(
                 self.text("업데이트 확인", "Check for updates"),
                 self.update_channel(),
                 Some(Action::CheckUpdates),
             );
+            r.group("알림", "Notifications");
             r.row(
                 self.text("알림 설정", "Notification settings"),
                 format!(
@@ -834,14 +835,8 @@ impl App {
             p.show_time,
             "time",
         );
-        r.group("접근성과 개인정보 보호", "Accessibility and privacy");
+        r.group("접근성", "Accessibility");
         r.toggle("동작 줄이기", "Reduce motion", p.reduce_motion, "motion");
-        r.row(
-            self.text("화면 공유 모드", "Screen sharing mode"),
-            r.on(p.privacy),
-            Some(Action::SetPrivacy(!p.privacy)),
-        );
-        r.info("가려지는 정보","What is hidden",self.text("계정·프로젝트명과 대화 제목을 숨깁니다. 이미 전달된 알림과 모바일 공유는 별도로 관리합니다.","Hides account names, projects and chat titles. Prior notifications and mobile sharing are separate."));
     }
 
     fn notch(&self, r: &mut Rows) {
@@ -879,7 +874,7 @@ impl App {
             );
         }
         r.toggle("알림 소리", "Sound", p.play_sound, "sound");
-        if self.paths.profile == Profile::Mac && p.play_sound && !p.privacy {
+        if self.paths.profile == Profile::Mac && p.play_sound {
             r.cmd(
                 "작업 완료음",
                 "Completion sound",
@@ -1100,17 +1095,8 @@ impl App {
                         && let Some(head) = row.headline(Profile::Mac)
                         && self.visible_limit(head, Some(head))
                     {
-                        let index = row
-                            .limits
-                            .windows
-                            .iter()
-                            .position(|w| w == head)
-                            .unwrap_or(0);
-                        detail = format!(
-                            "{} · {}",
-                            self.reading(head, true),
-                            self.limit_title(index, head)
-                        );
+                        detail =
+                            format!("{} · {}", self.reading(head, true), self.limit_title(head));
                         if state != State::Ready {
                             detail.push_str(" · ");
                             detail.push_str(self.status(state));
@@ -1181,13 +1167,11 @@ impl App {
             let local = local_source(id).is_some();
             if self.paths.profile == Profile::Mac && local {
                 r.group("계정", "Account");
-                if !self.prefs.privacy {
-                    r.row(
-                        self.text("계정 관리", "Manage accounts"),
-                        self.monitored_label(id),
-                        Some(Action::OpenAccounts(id.clone())),
-                    );
-                }
+                r.row(
+                    self.text("계정 관리", "Manage accounts"),
+                    self.monitored_label(id),
+                    Some(Action::OpenAccounts(id.clone())),
+                );
                 if prefs.is_some_and(|m| !m.paused) {
                     r.toggle(
                         "이 기기에서 사용량 수집",
@@ -1318,12 +1302,7 @@ impl App {
                 let limited = self
                     .history_limited_until
                     .is_some_and(|t| Instant::now() < t);
-                let detail = if self.prefs.privacy {
-                    self.text(
-                        "화면 공유 모드를 해제하면 직접 확인할 수 있습니다.",
-                        "Turn off screen sharing mode to refresh manually.",
-                    )
-                } else if limited {
+                let detail = if limited {
                     self.text(
                         "요청 제한 · 잠시 후 다시 시도하세요.",
                         "Rate limited · try again later.",
@@ -1341,7 +1320,7 @@ impl App {
                         "Leaves device history and limits unchanged.",
                     )
                 };
-                if ready && !busy && !limited && !self.prefs.privacy {
+                if ready && !busy && !limited {
                     r.cmd(
                         "지금 계정 이력 확인",
                         "Refresh account history",
@@ -1395,7 +1374,7 @@ impl App {
                 }
             }
         }
-        if self.paths.profile != Profile::Mac || self.prefs.privacy {
+        if self.paths.profile != Profile::Mac {
             self.account_rows(r, id);
         }
         if id == "claude" {
@@ -1460,7 +1439,7 @@ impl App {
         if !desc.fields.is_empty() {
             r.group("연결 설정", "Connection");
             self.report_hint(r, desc);
-            if self.paths.profile == Profile::Mac && !self.prefs.privacy {
+            if self.paths.profile == Profile::Mac {
                 let saved = desc
                     .fields
                     .iter()
@@ -1483,27 +1462,16 @@ impl App {
         for key in fields {
             let saved = prefs.is_some_and(|m| m.fields.contains(key));
             let name = self.field_name(id, key);
-            let hidden_picker = self.paths.profile == Profile::Mac
-                && self.prefs.privacy
-                && matches!(key.as_str(), "codex_path" | "quota_file" | "cost_file");
             r.row(
                 &name,
-                match (hidden_picker, saved) {
-                    (true, true) => self.text(
-                        "저장됨 · 다른 파일을 선택하려면 화면 공유 모드를 해제하세요.",
-                        "Saved. Turn off screen sharing mode to choose another file.",
-                    ),
-                    (true, false) => self.text(
-                        "파일을 선택하려면 화면 공유 모드를 해제하세요.",
-                        "Turn off screen sharing mode to choose a file.",
-                    ),
-                    (false, true) => self.text("보관소에 저장됨", "Saved in credential store"),
-                    (false, false) if self.paths.profile == Profile::Mac => {
-                        self.field_role(desc, key)
-                    }
-                    (false, false) => self.text("설정", "Configure"),
+                if saved {
+                    self.text("보관소에 저장됨", "Saved in credential store")
+                } else if self.paths.profile == Profile::Mac {
+                    self.field_role(desc, key)
+                } else {
+                    self.text("설정", "Configure")
                 },
-                (!hidden_picker).then(|| Action::Command(format!("set/{key}"))),
+                Some(Action::Command(format!("set/{key}"))),
             );
             if saved {
                 r.cmd(
@@ -1547,10 +1515,8 @@ impl App {
         }
     }
 
-    fn limit_title(&self, i: usize, w: &Window) -> String {
-        if self.prefs.privacy {
-            format!("{} {}", self.text("한도", "Limit"), i + 1)
-        } else if let Some(group) = &w.group {
+    fn limit_title(&self, w: &Window) -> String {
+        if let Some(group) = &w.group {
             format!("{group} · {}", self.limit_name(&w.name))
         } else {
             self.limit_name(&w.name).to_owned()
@@ -1563,7 +1529,7 @@ impl App {
         if let [index] = recovered
             && let Some(window) = service.provider.limits.windows.get(*index)
         {
-            let name = self.limit_title(*index, window);
+            let name = self.limit_title(window);
             return format!(
                 "{name} · {}",
                 self.text("잔여량이 회복되었습니다.", "Quota is available again.")
@@ -1598,7 +1564,7 @@ impl App {
             }
             unidentified |= w.used_percent.is_some_and(|n| n >= 100.) && !service.can_recover(w);
             if let Some(Some(choice)) = choices.get(i) {
-                let name = self.limit_title(i, w);
+                let name = self.limit_title(w);
                 r.toggle(
                     &format!("회복 시 한 번 알림 · {name}"),
                     &format!("Notify once when available · {name}"),
@@ -1692,11 +1658,8 @@ impl App {
         show_measurement: bool,
         detail_card: bool,
     ) {
-        let p = &self.prefs;
         let mut info = self.status(s.limits.state).to_owned();
-        if let Some(plan) = &s.plan
-            && !p.privacy
-        {
+        if let Some(plan) = &s.plan {
             info.push_str(" · ");
             info.push_str(plan);
         }
@@ -1708,13 +1671,13 @@ impl App {
             r.info("계정 한도", "Account limits", info);
         }
         let head = s.headline(self.paths.profile);
-        for (i, w) in s.limits.windows.iter().enumerate() {
+        for w in &s.limits.windows {
             if !self.visible_limit(w, head)
                 && !(detail_card && self.card_limit(s, w, head, "detail"))
             {
                 continue;
             }
-            let title = self.limit_title(i, w);
+            let title = self.limit_title(w);
             let mut detail = self.reading(w, false);
             if let Some(reset) = self.reset(w, now) {
                 detail.push_str(&format!(" · {} {reset}", self.text("초기화", "Reset")));
@@ -1928,32 +1891,17 @@ impl App {
     fn diagnostics(&self, r: &mut Rows, snapshot: &Snapshot) {
         let p = &self.prefs;
         r.group("로그와 내보내기", "Logs and export");
-        if !p.privacy {
-            r.cmd(
-                "로그 폴더 열기",
-                "Open log folder",
-                "Diagnostics",
-                "open-log",
-            );
-        } else {
-            r.info(
-                "경로 숨김",
-                "Paths hidden",
-                self.text(
-                    "화면 공유 모드를 끄면 진단 폴더를 열 수 있습니다.",
-                    "Turn off screen sharing mode to open the diagnostics folder.",
-                ),
-            );
-        }
+        r.cmd(
+            "로그 폴더 열기",
+            "Open log folder",
+            "Diagnostics",
+            "open-log",
+        );
         if self.paths.profile == Profile::Mac {
             let name = self.paths.home.join(".local/bin/coderim-preview");
             let linked = fs::read_link(name)
                 .is_ok_and(|target| target == self.paths.helper("coderim-preview"));
-            let path = if p.privacy {
-                "coderim-preview"
-            } else {
-                "~/.local/bin/coderim-preview"
-            };
+            let path = "~/.local/bin/coderim-preview";
             if linked {
                 r.cmd("CLI 링크 해제", "Unlink CLI", path, "cli");
             } else {
@@ -1980,13 +1928,11 @@ impl App {
             "CLI snapshot exported",
             self.time(self.published),
         );
-        if !p.privacy {
-            r.info(
-                "이 기기의 데이터 위치",
-                "Local data location",
-                self.paths.root.display().to_string(),
-            );
-        }
+        r.info(
+            "이 기기의 데이터 위치",
+            "Local data location",
+            self.paths.root.display().to_string(),
+        );
         r.group("서비스별 기기 기록", "Device history by provider");
         for id in &p.ordered {
             let Some(source) = local_source(id) else {
@@ -2066,14 +2012,12 @@ impl App {
                     }
                 }
             }
-            if !p.privacy {
-                for path in self
-                    .observed_paths(source)
-                    .into_iter()
-                    .flat_map(|p| p.folders(source))
-                {
-                    r.info("원본 위치", "Log source", path.display().to_string());
-                }
+            for path in self
+                .observed_paths(source)
+                .into_iter()
+                .flat_map(|p| p.folders(source))
+            {
+                r.info("원본 위치", "Log source", path.display().to_string());
             }
             if self.clearing.contains(id) {
                 r.info("로컬 기록 삭제 중", "Clearing local history", id);

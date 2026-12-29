@@ -47,17 +47,14 @@ fn widget_selects_an_ephemeral_view_and_rechecks_scope_after_disconnect() {
     app.dispatch(link(Page::Limits, "claude")).unwrap();
     assert!(!app.services.contains_key("claude"));
     assert!(app.usage.current.tab == Tab::Analytics && app.source == Source::Codex);
-    app.dispatch(Action::SetPrivacy(true)).unwrap();
-    for (page, id) in [
-        (Page::Today, "codex"),
-        (Page::Limits, "gemini-cli"),
-        (Page::Limits, "unknown"),
-    ] {
-        app.dispatch(link(page, id)).unwrap();
-        assert_eq!(app.section, Section::Usage);
-        assert!(app.selected.is_none() && app.usage.current.detail.is_none());
-        assert!(app.prefs.privacy && app.effect.is_none());
-    }
+    app.dispatch(link(Page::Limits, "gemini-cli")).unwrap();
+    assert_eq!(app.section, Section::Providers);
+    assert_eq!(app.selected.as_deref(), Some("gemini-cli"));
+    let before = app.render().request;
+    app.dispatch(link(Page::Limits, "unknown")).unwrap();
+    assert_eq!(app.section, Section::Usage);
+    assert!(app.selected.is_none() && app.usage.current.detail.is_none());
+    assert_eq!(app.render().request, before);
 }
 
 #[test]

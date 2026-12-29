@@ -379,7 +379,6 @@ impl App {
     }
     fn start_official(&mut self, id: String, step: Step) -> Result<()> {
         if self.paths.profile != Profile::Mac
-            || self.prefs.privacy
             || !self.accounts.visible
             || self.accounts.owner.as_ref() != Some(&id)
             || self.accounts.job.busy()
@@ -449,7 +448,6 @@ impl App {
         }
         if (!finalizing
             && (!active || self.accounts.owner.as_ref() != Some(&id) || !self.accounts.visible))
-            || self.prefs.privacy
             || self.prefs.monitors.get(&id) != Some(&monitor)
             || !self.prefs.matches_saved(&self.paths.root)?
         {

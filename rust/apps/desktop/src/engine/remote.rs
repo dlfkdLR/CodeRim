@@ -4,7 +4,6 @@ use coderim_presentation::notch::{Session, SessionPhase};
 impl App {
     fn show_remote(&self) -> bool {
         self.paths.profile == Profile::Mac
-            && !self.prefs.privacy
             && self.prefs.show_unknown
             && self.prefs.show_sessions
             && self.prefs.collects("codex")

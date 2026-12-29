@@ -254,9 +254,7 @@ impl App {
                 && (self.paths.profile == Profile::Windows
                     || self.prefs.completion_banners
                     || self.prefs.play_sound
-                    || (self.prefs.peek_on_completion
-                        && self.prefs.visible
-                        && !self.prefs.privacy)),
+                    || (self.prefs.peek_on_completion && self.prefs.visible)),
             mobile: self.mobile.client.is_connected(),
             activity_view: self.section == Section::Usage
                 && self.chat_index_enabled()
@@ -298,10 +296,7 @@ impl App {
         self.schedule_activity(true);
     }
     pub(super) fn schedule_activity(&mut self, discover: bool) {
-        if !self.consumers().expand_on_completion()
-            || !self.prefs.peek_on_completion
-            || self.prefs.privacy
-        {
+        if !self.consumers().expand_on_completion() || !self.prefs.peek_on_completion {
             self.activity.expand = None;
         }
         let enabled = |id: &str| {
@@ -403,7 +398,7 @@ impl App {
         let ticket = self.activity.job.begin();
         let observer = self.activity.observer.clone();
         let discover = std::mem::take(&mut self.activity.force_discovery);
-        let hide_names = self.prefs.privacy || !self.prefs.show_sessions;
+        let hide_names = !self.prefs.show_sessions;
         if !self.reader.submit(move || {
             if !ticket.active() {
                 return;
@@ -454,12 +449,11 @@ impl App {
         {
             let title = contract::provider(item.provider).map_or("CodeRim", |s| s.name.as_str());
             let label = self.phase(item.phase);
-            let mut body =
-                if self.prefs.privacy || !self.prefs.show_sessions || item.title.is_empty() {
-                    label.to_owned()
-                } else {
-                    format!("{} · {label}", item.title)
-                };
+            let mut body = if !self.prefs.show_sessions || item.title.is_empty() {
+                label.to_owned()
+            } else {
+                format!("{} · {label}", item.title)
+            };
             if events.len() > 1 {
                 let more = events.len() - 1;
                 if self.prefs.ko {
@@ -470,7 +464,7 @@ impl App {
             }
             self.serial += 1;
             let waiting = item.phase == Phase::Waiting;
-            let activity = if self.prefs.privacy || !self.prefs.show_sessions {
+            let activity = if !self.prefs.show_sessions {
                 None
             } else {
                 if self.activity.targets.len() >= 32 {
@@ -544,7 +538,7 @@ impl App {
             .iter()
             .enumerate()
             .map(|(i, &(provider, key))| {
-                if !self.prefs.privacy && self.prefs.show_sessions {
+                if self.prefs.show_sessions {
                     if let Some(s) = sessions.get(i) {
                         if !s.title.is_empty() {
                             return s.title.clone();
@@ -566,7 +560,7 @@ impl App {
         tree.ordered
             .iter()
             .map(|&(i, depth)| {
-                let id = if self.prefs.privacy || !self.prefs.show_sessions {
+                let id = if !self.prefs.show_sessions {
                     format!("session-{i}")
                 } else {
                     tree.nodes[i].1.to_owned()
@@ -638,8 +632,7 @@ impl App {
                     },
                     title,
                     detail: text.join(" · "),
-                    action: (!self.prefs.privacy
-                        && self.prefs.show_sessions
+                    action: (self.prefs.show_sessions
                         && !(s.provider == "claude" && s.parent.is_some() && s.owner.is_none()))
                     .then(|| Action::Command(self.activity_command(s))),
                 }
@@ -651,7 +644,6 @@ impl App {
         self.prefs.show_detail
             && self.prefs.collects(id)
             && self.prefs.show_sessions
-            && !self.prefs.privacy
             && self.services.contains_key(id)
             && self.prefs.monitors.get(id).is_some_and(|m| !m.paused)
             && !self.clearing.contains(id)
@@ -808,8 +800,7 @@ impl App {
     }
     fn valid_jump(&self, target: &Target) -> bool {
         let item = &target.item;
-        !self.prefs.privacy
-            && self.prefs.show_sessions
+        self.prefs.show_sessions
             && self.services.contains_key(item.provider)
             && self
                 .prefs
@@ -1023,7 +1014,7 @@ impl App {
         }
     }
     pub(super) fn open_local_session(&mut self, item: &Session) {
-        if self.prefs.privacy || !self.services.contains_key(item.provider) {
+        if !self.services.contains_key(item.provider) {
             return;
         }
         self.section = Section::Usage;
@@ -1153,9 +1144,6 @@ fn chat_rows_page_after_search_and_hide_cached_entries_when_protected() {
         assert_eq!(app.chat_rows()[0].detail, "Claude task");
         app.effect = None;
         app.source = Source::Codex;
-        app.prefs.privacy = true;
-        hidden(&mut app);
-        app.prefs.privacy = false;
         app.prefs.monitor("codex").unwrap().paused = true;
         hidden(&mut app);
         app.prefs.monitor("codex").unwrap().paused = false;

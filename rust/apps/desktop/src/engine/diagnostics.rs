@@ -5,7 +5,6 @@ pub(super) use coderim_runtime::diagnostics::Event;
 impl App {
     pub(super) fn diagnose(&mut self, event: Event, id: Option<&str>) {
         if self.prefs.diagnostics
-            && !self.prefs.privacy
             && diagnostics::record(&self.paths.root, event, id, Timestamp::now()).is_err()
         {
             self.message(
@@ -29,9 +28,6 @@ impl App {
     }
 
     pub(super) fn reveal_diagnostics(&self) -> Result<()> {
-        if self.prefs.privacy {
-            return Ok(());
-        }
         let folder = diagnostics::directory(&self.paths.root)?.canonicalize()?;
         #[cfg(target_os = "macos")]
         {
@@ -67,9 +63,9 @@ impl App {
             "로컬 진단 기록",
             "Local diagnostics",
             self.text(
-                "최근 128건의 시각, 서비스 ID와 결과 코드만 저장합니다. 화면 공유 모드에서는 기록을 멈춥니다.",
-                "Keeps the last 128 timestamps, service IDs and result codes. Paused in screen sharing mode.",
-            )
+                "최근 128건의 시각, 서비스 ID와 결과 코드만 저장합니다.",
+                "Keeps only the last 128 timestamps, service IDs and result codes.",
+            ),
         );
         for id in &p.ordered {
             let method = match id.as_str() {

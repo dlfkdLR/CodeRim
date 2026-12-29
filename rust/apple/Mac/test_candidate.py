@@ -12,6 +12,8 @@ import zipfile
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import macos
+from mac_channel import channel
+from mac_appcast import release_url
 from mac_distribution import cask_definition
 
 VERSION = "2.1.41-rust.1"
@@ -114,6 +116,34 @@ class Candidate(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             macos.check_archive(archive, self.app.name)
 
+    def test_update_defaults_are_scoped_to_the_preview_and_support_offline_builds(self):
+        defaults = channel()
+        self.assertEqual(defaults["SUFeedURL"],
+                         "https://raw.githubusercontent.com/dlfkdLR/CodeRim/update-feed/preview/appcast.xml")
+        self.assertEqual(defaults["SUScheduledCheckInterval"], 86_400)
+        for mode, checks, install in (("manual", False, False), ("notify", True, False),
+                                      ("automatic", True, True)):
+            info = channel(mode)
+            for flag in ("SURequireSignedFeed", "SUVerifyUpdateBeforeExtraction", "SUAllowsAutomaticUpdates"):
+                self.assertIs(info[flag], True)
+            self.assertIs(info["SUEnableAutomaticChecks"], checks)
+            self.assertIs(info["SUAutomaticallyUpdate"], install)
+            self.assertEqual(info["SUSignedFeedFailureExpirationInterval"], 0)
+        self.assertNotIn("SUFeedURL", channel("off"))
+        self.assertEqual(release_url(VERSION), "https://github.com/dlfkdLR/CodeRim/releases/download/"
+                         f"v{VERSION}/CodeRim-Preview-{VERSION}-macOS-universal.zip")
+        for invalid in ("2.1.41", "2.1.41-rust.0", "example/2.1.41-rust.1"):
+            with self.assertRaises(ValueError):
+                release_url(invalid)
+        for mode, feed, key in [
+            ("off", defaults["SUFeedURL"], defaults["SUPublicEDKey"]),
+            ("notify", defaults["SUFeedURL"], None),
+            ("manual", None, defaults["SUPublicEDKey"]),
+            ("automatic", "https://example.org/appcast.xml", defaults["SUPublicEDKey"]),
+        ]:
+            with self.assertRaises(ValueError):
+                channel(mode, feed, key)
+
     def test_mac_product_and_widget_identities_are_checked_together(self):
         widget = {
             "CFBundleIdentifier": macos.IDENTITY + ".widget",
@@ -127,7 +157,7 @@ class Candidate(unittest.TestCase):
         for key, value in [("CFBundleIdentifier", "dev.codexmeter.CodexMeter"),
                            ("CFBundleVersion", "20141.2"), ("CFBundleExecutable", "legacy-cli"),
                            ("CFBundleURLTypes", [{"CFBundleURLSchemes": ["coderim"]}]),
-                           ("SUEnableAutomaticChecks", True)]:
+                           ("SUEnableAutomaticChecks", False), ("SUAutomaticallyUpdate", False)]:
             with self.subTest(key=key), self.assertRaises(RuntimeError):
                 macos.verify_info({**self.info, key: value}, widget, VERSION)
         for key in ("CFBundleExecutable", "CFBundleShortVersionString", "CFBundleVersion", "CFBundleIdentifier"):
@@ -175,6 +205,8 @@ class Candidate(unittest.TestCase):
         image.write_bytes(b"synthetic package")
         spec = cask_definition(image, VERSION)
         self.assertIn(image.resolve().as_uri(), spec)
+        self.assertIn("auto_updates true", spec)
+        self.assertIn("auto_updates false", cask_definition(image, VERSION, auto_updates=False))
         self.assertIn('version "' + VERSION + '"', spec)
         self.assertIn('app "CodeRim Preview.app"', spec)
         self.assertIn('/CodeRim Preview.app/Contents/Helpers/coderim-preview"', spec)

@@ -46,7 +46,6 @@ impl Refresh {
 
     fn changed(&self, previous: &DesktopState, model: &DesktopState, now: Instant) -> Request {
         let urgent = previous.widget_revision.invalidation != model.widget_revision.invalidation
-            || previous.privacy != model.privacy
             || previous.rings.len() != model.rings.len()
             || previous
                 .rings

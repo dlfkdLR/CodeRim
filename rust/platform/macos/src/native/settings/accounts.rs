@@ -92,7 +92,7 @@ impl Accounts {
     }
 
     fn render_in_appearance(&self, model: &DesktopState, reset: bool) {
-        let Some(account) = model.accounts.as_ref().filter(|_| !model.privacy) else {
+        let Some(account) = model.accounts.as_ref() else {
             self.dismissed.set(false);
             self.erase();
             return;

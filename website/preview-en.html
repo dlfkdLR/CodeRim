@@ -32,10 +32,10 @@
       <div>
         <details open>
           <summary data-alt="별도 위치에 설치하기">Use a separate installation</summary>
-          <p data-alt="로컬 검증용 빌드입니다. 공개 다운로드와 업데이트는 2.1.41을 유지합니다. 기존 설치를 보존하고 기기에 맞는 시험판 압축 파일을 별도 폴더에 풀어 주세요.">This is a local test build. Public downloads and automatic updates still target 2.1.41. Keep your current installation and use the matching preview archive in a separate folder.</p>
+          <p data-alt="로컬 검증용 빌드입니다. 정식 버전은 2.1.41입니다. Mac 시험판의 자동 업데이트는 별도 채널에 서명된 새 버전이 게시되면 받을 수 있습니다. 기존 설치를 보존하고 기기에 맞는 시험판 압축 파일을 별도 폴더에 풀어 주세요.">This is a local test build. The stable release remains 2.1.41. Mac previews can update automatically when a newer signed preview is published on their own channel. Keep your current installation and use the matching preview archive in a separate folder.</p>
           <dl id="builds"><dt>macOS 14+ · Apple Silicon / Intel</dt><dd>CodeRim-Preview-2.1.41-rust.1-macOS-universal.zip</dd><dt>Windows · x64</dt><dd>CodeRim-Rust-Windows-2.1.41-rust.1-x64-preview.zip</dd><dt>Windows · ARM64</dt><dd>CodeRim-Rust-Windows-2.1.41-rust.1-arm64-preview.zip</dd></dl>
           <p data-alt="Mac은 같은 이름의 DMG로도 설치할 수 있습니다. Mac은 로컬 서명본이며 Windows 설치 및 게시자 서명 검증은 대기 중입니다. 운영체제의 보호 설정을 유지하세요.">Mac users can also install the matching DMG. The Mac build is ad hoc signed. Windows installer and publisher checks are pending. Keep platform protections enabled.</p>
-          <p data-alt="시험판을 옮기거나 갱신·제거할 때는 기존 시험판에서 연결한 Claude 상태 줄, 로그인 시 실행과 Mac CLI 링크를 먼저 해제하세요. 메뉴나 트레이에서 ‘CodeRim 종료’를 누르고 데이터 폴더와 현재 빌드를 보관하세요. 새 폴더에 푼 뒤 필요한 연결만 다시 설정하세요.">Before moving, updating or removing the preview, disconnect its Claude status line, Open at login and Mac CLI link if enabled. Choose Quit CodeRim from the menu or tray. Keep the data folder and previous build. Extract into a new folder and reconnect the options you use.</p>
+          <p data-alt="시험판을 수동으로 옮기거나 교체·제거할 때는 기존 시험판에서 연결한 Claude 상태 줄, 로그인 시 실행과 Mac CLI 링크를 먼저 해제하세요. 메뉴나 트레이에서 ‘CodeRim 종료’를 누르고 데이터 폴더와 현재 빌드를 보관하세요. 새 폴더에 푼 뒤 필요한 연결만 다시 설정하세요.">Before manually moving, replacing or removing the preview, disconnect its Claude status line, Open at login and Mac CLI link if enabled. Choose Quit CodeRim from the menu or tray. Keep the data folder and previous build. Extract into a new folder and reconnect the options you use.</p>
         </details>
         <details>
           <summary data-alt="기록 비교와 복구">Compare and recover local history</summary>
@@ -44,7 +44,7 @@
         </details>
         <details>
           <summary data-alt="개인정보와 공유 범위">Control what is shared</summary>
-          <p data-alt="기기 기록과 선택한 계정 이력은 구분해서 표시됩니다. 인증 정보는 앱에서만 입력하세요. 계정 이력 조회를 끄면 메모리에서 지웁니다. 화면 공유 모드로 계정·프로젝트 이름과 대화 제목을 가릴 수 있습니다.">Device history and optional account totals appear separately. Enter credentials in the app only. Turning off account history clears it from memory. Screen sharing mode hides names and titles on this computer.</p>
+          <p data-alt="기기 기록과 선택한 계정 이력은 구분해서 표시됩니다. 인증 정보는 앱에서만 입력하세요. 계정 이력 조회를 끄면 메모리에서 지웁니다. 이 컴퓨터에는 계정명, 프로젝트명과 대화 제목이 표시됩니다. iPhone 제목 공유는 기본으로 꺼져 있습니다.">Device history and optional account totals appear separately. Enter credentials in the app only. Turning off account history clears it from memory. Account names, projects and chat titles appear on this computer. Sharing titles with iPhone starts off.</p>
           <p data-alt="Copilot·Antigravity·Gemini CLI는 브라우저 로그인을 지원합니다. 직접 등록한 OAuth 앱을 사용해 권한을 확인하고 토큰이 만료되면 다시 로그인하세요. Google cloud-platform 권한은 IAM이 허용하는 데이터 변경과 삭제를 포함할 수 있습니다.">Copilot, Antigravity and Gemini CLI can open sign-in in your browser. Use your own registered OAuth app, review the permissions and sign in again when the token expires. Google cloud-platform access can include changing and deleting data within your IAM permissions.</p>
           <p data-alt="iPhone을 연결하면 컴퓨터 이름, 선택한 서비스, 한도, 오늘의 토큰 합계와 활동 상태가 선택한 릴레이로 전달됩니다. 대화 제목 공유는 기본으로 꺼져 있습니다. 공유를 중단하면 릴레이에서 이 컴퓨터를 제거합니다. 시험 시에는 별도 릴레이 주소를 지정하세요.">Pairing an iPhone sends your computer label, selected services, limits, today’s token totals and task status through your chosen relay. Titles are off by default. Stop sharing to remove this computer from the relay. Select a separate relay for testing.</p>
         </details>

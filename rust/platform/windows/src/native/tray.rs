@@ -134,17 +134,6 @@ impl Tray {
         }
     }
 
-    pub fn clear(&mut self) {
-        if self.queue.clear() && self.installed {
-            let mut data = self.data();
-            data.uFlags = NIF_INFO;
-            // SAFETY: An empty info buffer withdraws the current balloon.
-            unsafe {
-                Shell_NotifyIconW(NIM_MODIFY, &data);
-            }
-        }
-    }
-
     pub fn menu(
         &self,
         state: &DesktopState,
@@ -186,28 +175,26 @@ impl Tray {
             state.hover,
             DesktopAction::ToggleHover,
         )?;
-        if !state.privacy {
-            let accounts = state
-                .rings
-                .iter()
-                .filter(|r| matches!(r.id.as_str(), "codex" | "claude"));
-            let mut submenu = None;
-            for ring in accounts {
-                if submenu.is_none() {
-                    submenu = Some(Menu::new()?);
-                }
-                if let Some(accounts) = &submenu {
-                    add(
-                        accounts,
-                        &ring.label.replace('&', "&&"),
-                        false,
-                        DesktopAction::OpenAccounts(ring.id.clone()),
-                    )?;
-                }
+        let accounts = state
+            .rings
+            .iter()
+            .filter(|r| matches!(r.id.as_str(), "codex" | "claude"));
+        let mut submenu = None;
+        for ring in accounts {
+            if submenu.is_none() {
+                submenu = Some(Menu::new()?);
             }
-            if let Some(accounts) = submenu {
-                menu.submenu(accounts, text(ko, "Manage acc&ounts", "계정 관리(&O)"))?;
+            if let Some(accounts) = &submenu {
+                add(
+                    accounts,
+                    &ring.label.replace('&', "&&"),
+                    false,
+                    DesktopAction::OpenAccounts(ring.id.clone()),
+                )?;
             }
+        }
+        if let Some(accounts) = submenu {
+            menu.submenu(accounts, text(ko, "Manage acc&ounts", "계정 관리(&O)"))?;
         }
         let positions = Menu::new()?;
         for (edge, label) in [
@@ -250,12 +237,6 @@ impl Tray {
             text(ko, "Limit &alerts", "한도 알림(&A)"),
             state.alerts,
             DesktopAction::ToggleAlerts,
-        )?;
-        add(
-            &menu,
-            text(ko, "Screen sharing &mode", "화면 공유 모드(&M)"),
-            state.privacy,
-            DesktopAction::SetPrivacy(!state.privacy),
         )?;
         menu.separator()?;
         add(

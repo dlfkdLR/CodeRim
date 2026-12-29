@@ -6,29 +6,6 @@ use coderim_migration::{self as convert, Error, exchange};
 mod rows;
 use coderim_runtime::legacy;
 
-const PRIVACY_REQUEST: &str = "screen-sharing.request";
-
-pub(super) fn resume_privacy(root: &std::path::Path, prefs: &mut Settings) -> Result<()> {
-    let marker = root.join(PRIVACY_REQUEST);
-    match read_bounded(&marker, 64) {
-        Err(contract::Error::Missing) => return Ok(()),
-        Ok(value) if value == prefs.namespace.as_bytes() => {}
-        Ok(_) => return Err("Unexpected screen sharing request".into()),
-        Err(error) => return Err(error.into()),
-    }
-    // Never persist settings from the previous side of an activation.
-    prefs.privacy = true;
-    let current = Settings::existing(root)?;
-    if current.namespace != prefs.namespace {
-        return Err("Settings changed during transfer".into());
-    }
-    let mut protected = current.clone();
-    protected.privacy = true;
-    protected.save_after(root, &current)?;
-    fs::remove_file(marker)?;
-    Ok(())
-}
-
 #[derive(Default)]
 pub(super) struct Transfer {
     pub job: Job,
@@ -74,8 +51,7 @@ impl App {
             || self.transfer.pruning
     }
     fn can_review(&self) -> bool {
-        !self.prefs.privacy
-            && (self.paths.profile == Profile::Mac || self.services.is_empty())
+        (self.paths.profile == Profile::Mac || self.services.is_empty())
             && self.incomplete_clear.is_empty()
             && self.clearing.is_empty()
             && !self.transfer_busy()
@@ -288,14 +264,10 @@ impl App {
             "import-purge" if !self.transfer.copies.is_empty() && !self.transfer.pruning => {
                 self.pending = Some(Pending::PurgeCopies)
             }
-            "import-rollback" if !self.prefs.privacy && self.transfer.kept.is_empty() => {
+            "import-rollback" if self.transfer.kept.is_empty() => {
                 self.pending = Some(Pending::Rollback)
             }
-            "import-read"
-                if !self.prefs.privacy
-                    && self.clearing.is_empty()
-                    && self.incomplete_clear.is_empty() =>
-            {
+            "import-read" if self.clearing.is_empty() && self.incomplete_clear.is_empty() => {
                 let post = self.post.clone();
                 let root = self.paths.root.clone();
                 let zone = self.zone.clone();
@@ -410,29 +382,7 @@ impl App {
         );
     }
 
-    pub(super) fn defer_privacy(&mut self) -> Result<()> {
-        write_atomic(
-            &self.paths.root.join(PRIVACY_REQUEST),
-            self.prefs.namespace.as_bytes(),
-        )?;
-        Ok(())
-    }
-
     pub(super) fn transfer_done(&mut self, ticket: Ticket, result: Outcome) -> Result<()> {
-        let protect = self.prefs.privacy;
-        let finished = self.apply_transfer(ticket, result);
-        // A failed save must not unmask this process. An interrupted move
-        // leaves the marker for startup, after recovery and settings handoff.
-        if protect && !self.transfer.committing {
-            self.prefs.privacy = true;
-            if !self.transfer.interrupted {
-                resume_privacy(&self.paths.root, &mut self.prefs)?;
-            }
-        }
-        finished
-    }
-
-    fn apply_transfer(&mut self, ticket: Ticket, result: Outcome) -> Result<()> {
         if !self.transfer.job.complete(&ticket) {
             return Ok(());
         }

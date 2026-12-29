@@ -37,9 +37,6 @@ fn span(start: i64, end: i64, ko: bool) -> String {
 
 impl App {
     fn session_name(&self, g: &Group) -> String {
-        if self.prefs.privacy {
-            return self.text("선택한 세션", "Selected session").into();
-        }
         if g.label != g.key {
             return g.label.clone();
         }
@@ -68,14 +65,11 @@ impl App {
 
     fn analysis_scope(&self, r: &mut Rows, report: &Report) {
         if self.prefs.show_projects
-            && !self.prefs.privacy
             && let Some(name) = &report.data.selected_project
         {
             r.info("선택한 프로젝트", "Selected project", name);
         }
-        if let Some(model) = &report.selection.model
-            && !self.prefs.privacy
-        {
+        if let Some(model) = &report.selection.model {
             r.info("선택한 모델", "Selected model", model);
         }
         if self.prefs.show_sessions
@@ -83,7 +77,6 @@ impl App {
         {
             r.row(self.session_name(session), self.session_info(session), None);
             if self.prefs.show_agents
-                && !self.prefs.privacy
                 && let Some(parent) = &session.parent_id
             {
                 let name = self
@@ -149,14 +142,12 @@ impl App {
             );
             let names = &cost.excluded_models;
             let mut text = count(names.len() as i64, false);
-            if !self.prefs.privacy {
-                for name in names.iter().take(5) {
-                    text.push_str(" · ");
-                    text.push_str(name);
-                }
-                if names.len() > 5 {
-                    text.push_str(" …");
-                }
+            for name in names.iter().take(5) {
+                text.push_str(" · ");
+                text.push_str(name);
+            }
+            if names.len() > 5 {
+                text.push_str(" …");
             }
             r.info("환산에서 제외한 모델", "Models excluded from cost", text);
         }
@@ -274,20 +265,18 @@ impl App {
                 "detail-prev",
             );
         }
-        let index = if report.selection.dimension == Dimension::Session
-            && self.source == Source::Codex
-            && !detail.privacy
-        {
-            self.activity
-                .current
-                .catalog
-                .iter()
-                .filter(|v| !v.index_only)
-                .map(|v| (v.key.as_str(), v))
-                .collect::<BTreeMap<_, _>>()
-        } else {
-            BTreeMap::new()
-        };
+        let index =
+            if report.selection.dimension == Dimension::Session && self.source == Source::Codex {
+                self.activity
+                    .current
+                    .catalog
+                    .iter()
+                    .filter(|v| !v.index_only)
+                    .map(|v| (v.key.as_str(), v))
+                    .collect::<BTreeMap<_, _>>()
+            } else {
+                BTreeMap::new()
+            };
         for (i, g) in data
             .groups
             .iter()
@@ -304,7 +293,6 @@ impl App {
                 }
                 .to_owned(),
                 Dimension::Day => g.label.clone(),
-                _ if detail.privacy => format!("{} {}", self.text("항목", "Item"), i + 1),
                 Dimension::Project if g.key == "unknown" => {
                     self.text("미지정 프로젝트", "Unknown project").into()
                 }

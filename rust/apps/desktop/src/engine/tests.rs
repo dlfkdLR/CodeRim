@@ -203,40 +203,51 @@ fn connected_view_and_cli_read_the_same_values_for_both_profiles() {
 }
 
 #[test]
-fn privacy_clears_names_labels_search_and_pending_input_in_every_section() {
-    let dir = tempfile::tempdir().unwrap();
-    let paths = paths(&dir, Profile::Mac);
-    input(&paths);
-    let mut app = build(paths, Arc::default());
-    app.dispatch(Action::Connect("codex".into())).unwrap();
-    app.dispatch(Action::OpenSection(Section::Usage)).unwrap();
-    pump(&mut app);
-    command(&mut app, "dimension/project");
-    app.dispatch(Action::Search("Orion".into())).unwrap();
-    pump(&mut app);
-    assert!(app.render().rows.iter().any(|r| r.title == "Orion"));
-    app.dispatch(Action::SetPrivacy(true)).unwrap();
-    let check = |app: &App| {
-        let view = rendered(app);
-        for value in [
-            "Orion",
-            "Private account",
-            "Private plan",
-            dir.path().to_str().unwrap(),
-        ] {
-            assert!(!view.contains(value), "Leaked {value}");
-        }
-    };
-    check(&app);
-    for section in Section::ALL {
-        app.dispatch(Action::OpenSection(section)).unwrap();
-        pump(&mut app);
-        check(&app);
-    }
-    app.dispatch(Action::SelectProvider("codex".into()))
+fn legacy_screen_mask_and_pending_marker_cannot_hide_local_names_or_search() {
+    for profile in [Profile::Mac, Profile::Windows] {
+        let dir = tempfile::tempdir().unwrap();
+        let paths = paths(&dir, profile);
+        input(&paths);
+        let (settings, _) = Settings::load_for(&paths.root, paths.profile).unwrap();
+        let mut legacy = serde_json::to_value(&settings).unwrap();
+        legacy["privacy"] = true.into();
+        fs::write(
+            paths.root.join("preferences.json"),
+            serde_json::to_vec(&legacy).unwrap(),
+        )
         .unwrap();
-    check(&app);
-    assert!(app.stop());
+        fs::write(
+            paths.root.join("screen-sharing.request"),
+            &settings.namespace,
+        )
+        .unwrap();
+        let mut app = build(paths.clone(), Arc::default());
+        app.dispatch(Action::Connect("codex".into())).unwrap();
+        app.dispatch(Action::OpenSection(Section::Usage)).unwrap();
+        pump(&mut app);
+        command(&mut app, "dimension/project");
+        app.dispatch(Action::Search("Orion".into())).unwrap();
+        pump(&mut app);
+        assert!(app.render().rows.iter().any(|r| r.title == "Orion"));
+        assert_eq!(app.render().search, "Orion");
+        app.dispatch(Action::SelectProvider("codex".into()))
+            .unwrap();
+        let view = rendered(&app);
+        assert!(
+            view.contains("Private account") && view.contains("Private plan"),
+            "{view}"
+        );
+        for section in Section::ALL {
+            app.dispatch(Action::OpenSection(section)).unwrap();
+            pump(&mut app);
+            let view = rendered(&app);
+            assert!(!view.to_lowercase().contains("screen sharing mode"));
+            assert!(!view.contains("화면 공유 모드"));
+        }
+        let saved = fs::read_to_string(paths.root.join("preferences.json")).unwrap();
+        assert!(!saved.contains("\"privacy\""));
+        assert!(app.stop());
+    }
 }
 
 #[test]
@@ -325,7 +336,6 @@ fn hidden_notch_respects_completion_consent_and_cancels_idle_observers() {
     assert!(app.activity.next.is_none());
     command(&mut app, "completion");
     assert!(app.activity.next.is_some());
-    app.dispatch(Action::SetPrivacy(true)).unwrap();
     let sample = |phase, since_ms| Activity {
         sessions: vec![Session {
             provider: "codex",
@@ -343,11 +353,10 @@ fn hidden_notch_respects_completion_consent_and_cancels_idle_observers() {
         app.apply_activity(job, sample(phase, ms));
     }
     let frame = app.render();
-    assert!(!format!("{frame:?}").contains("Private session title"));
-    let redacted = frame.notification.unwrap();
-    assert_eq!(redacted.body, "Needs input");
-    assert_eq!(redacted.activity, None);
-    assert_eq!(redacted.sound, NotificationSound::NeedsInput("Funk".into()));
+    let notice = frame.notification.unwrap();
+    assert_eq!(notice.body, "Private session title · Needs input");
+    assert_eq!(notice.activity, Some(notice.serial));
+    assert_eq!(notice.sound, NotificationSound::NeedsInput("Funk".into()));
     assert!(frame.expand_serial.is_none() && !frame.visible);
     let job = app.activity.job.begin();
     command(&mut app, "completion");
@@ -478,8 +487,6 @@ fn explicit_profile_change_verifies_identity_before_and_after_and_recovers_on_fa
                 && !text.contains("Private Team")
                 && !text.contains("second")
         );
-        app.dispatch(Action::SetPrivacy(true)).unwrap();
-        assert!(!rendered(&app).contains("Private Team"));
         fs::write(&label, "d-replaced").unwrap();
         app.dispatch(Action::Refresh).unwrap();
         pump(&mut app);
@@ -593,7 +600,7 @@ fn manual_refresh_shares_only_the_last_measurement_and_monitors_activity_until_d
             relay.snapshots.lock().unwrap()[1]["sessions"][0]["title"],
             "Unreleased title"
         );
-        app.dispatch(Action::SetPrivacy(true)).unwrap();
+        command(&mut app, "phone-titles");
         relay_event(&mut app);
         assert_eq!(
             relay.snapshots.lock().unwrap()[2]["sessions"][0]["title"],
@@ -964,7 +971,11 @@ fn completion_target_is_stable_after_reordering_and_falls_back_to_local_usage() 
         .unwrap();
     assert_eq!(app.section, Section::Usage);
     assert_eq!(app.selection.session.as_deref(), Some("first"));
-    app.dispatch(Action::SetPrivacy(true)).unwrap();
+    let opened = app.render().request.unwrap();
+    assert_eq!(opened.effect, Effect::ShowSettings);
+    app.dispatch(Action::Reply(opened.serial, Reply::Success))
+        .unwrap();
+    command(&mut app, "sessions");
     app.dispatch(Action::FocusSession(serial)).unwrap();
     assert!(app.render().request.is_none());
     assert!(app.stop());
@@ -1592,7 +1603,7 @@ fn cancelled_failed_and_stale_sign_ins_preserve_the_previous_token() {
         let serial = app.render().request.unwrap().serial;
         let mut result = Ok("late".into());
         match case {
-            0 => app.dispatch(Action::SetPrivacy(true)).unwrap(),
+            0 => app.dispatch(Action::OpenSection(Section::General)).unwrap(),
             1 => app
                 .dispatch(Action::SelectProvider("gemini".into()))
                 .unwrap(),

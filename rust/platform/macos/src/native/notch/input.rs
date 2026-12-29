@@ -191,7 +191,7 @@ impl Notch {
         let action = self
             .peek
             .take()
-            .filter(|p| Some(p.serial) == model.expand_serial && !model.privacy)
+            .filter(|p| Some(p.serial) == model.expand_serial)
             .and_then(|p| p.focus(t))?;
         self.expansion.set(None);
         self.choice.borrow_mut().take();
@@ -423,13 +423,12 @@ impl Notch {
             }
         }
     }
-    pub fn begin_drag(&self, event: &NSEvent, privacy: bool) {
+    pub fn begin_drag(&self, event: &NSEvent) {
         self.pressed.take();
         if let Some(p) = self.layout() {
             let offset = p.offset_points();
             self.drag_state.set(Some(Drag {
                 start: self.panel.convertPointToScreen(event.locationInWindow()),
-                privacy,
                 offset,
                 latest: offset,
             }));

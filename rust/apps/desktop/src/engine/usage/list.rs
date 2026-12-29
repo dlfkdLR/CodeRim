@@ -32,9 +32,9 @@ fn duplicates<'a>(labels: impl ExactSizeIterator<Item = Cow<'a, str>>) -> Vec<bo
 impl Labels {
     pub fn new(prefs: &Settings) -> Self {
         Self {
-            sessions: prefs.show_sessions && !prefs.privacy,
-            projects: prefs.show_projects && !prefs.privacy,
-            time: prefs.show_time && !prefs.privacy,
+            sessions: prefs.show_sessions,
+            projects: prefs.show_projects,
+            time: prefs.show_time,
             ko: prefs.ko,
         }
     }

@@ -2,7 +2,7 @@ use std::ffi::CString;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
-use coderim_presentation::Reply;
+use coderim_presentation::{Reply, focus::UpdateMode};
 use objc2_foundation::{MainThreadMarker, NSBundle};
 
 type Invoke = unsafe extern "C" fn(u32) -> i32;
@@ -19,6 +19,7 @@ pub(super) enum Service {
     EnableAutomaticChecks = 6,
     DisableAutomaticChecks = 7,
     LoginStatus = 8,
+    EnableAutomaticInstall = 9,
 }
 
 pub(super) fn bundled() -> bool {
@@ -94,15 +95,20 @@ pub(super) fn login_status(mtm: MainThreadMarker) -> Option<i32> {
     call(mtm, Service::LoginStatus).filter(|s| (0..=2).contains(s))
 }
 
-pub(super) fn automatic_checks(mtm: MainThreadMarker, desired: Option<bool>) -> Option<bool> {
+pub(super) fn update_mode(
+    mtm: MainThreadMarker,
+    desired: Option<UpdateMode>,
+) -> Option<UpdateMode> {
     let operation = match desired {
         None => Service::StartUpdater,
-        Some(true) => Service::EnableAutomaticChecks,
-        Some(false) => Service::DisableAutomaticChecks,
+        Some(UpdateMode::Manual) => Service::DisableAutomaticChecks,
+        Some(UpdateMode::Notify) => Service::EnableAutomaticChecks,
+        Some(UpdateMode::Install) => Service::EnableAutomaticInstall,
     };
     match call(mtm, operation)? {
-        0 => Some(false),
-        1 => Some(true),
+        0 => Some(UpdateMode::Manual),
+        1 => Some(UpdateMode::Notify),
+        2 => Some(UpdateMode::Install),
         _ => None,
     }
 }

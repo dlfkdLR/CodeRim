@@ -194,7 +194,7 @@ impl Panel {
         } else {
             0
         };
-        let activity_count = if expanded && !state.privacy {
+        let activity_count = if expanded {
             state
                 .activity
                 .len()
@@ -209,7 +209,7 @@ impl Panel {
         let button_width = scaled(106, dpi);
         let available_lines = ((room - controls - activity_height - preview_header) / line_height)
             .clamp(0, 6) as usize;
-        let preview_lines = if expanded && !state.privacy && work.width >= scaled(266, dpi) {
+        let preview_lines = if expanded && work.width >= scaled(266, dpi) {
             state
                 .rings
                 .iter()
@@ -410,7 +410,7 @@ impl Panel {
     }
 
     pub fn preview(self, state: &DesktopState, selected: usize) -> Option<Preview<'_>> {
-        if state.privacy || self.preview_lines == 0 {
+        if self.preview_lines == 0 {
             return None;
         }
         let ring = state.rings.get(selected)?;
@@ -469,7 +469,7 @@ impl Panel {
             }
         }
         for i in 0..self.activity_count {
-            if !state.privacy && self.activity_area(i).contains(dx, dy) {
+            if self.activity_area(i).contains(dx, dy) {
                 return state.activity.get(i)?.action.clone();
             }
         }
@@ -602,11 +602,7 @@ pub fn name(state: &DesktopState, ring: &Ring) -> String {
             format!(" · {p:.0}% {metric}")
         })
         .unwrap_or_default();
-    if state.privacy {
-        format!("{}{}", ring.id, value)
-    } else {
-        format!("{}{}", ring.label, value)
-    }
+    format!("{}{}", ring.label, value)
 }
 
 pub fn detail(state: &DesktopState, ring: &Ring) -> String {
@@ -615,9 +611,7 @@ pub fn detail(state: &DesktopState, ring: &Ring) -> String {
         parts.push(status);
     }
     parts.push(ring.state.as_str());
-    if !state.privacy {
-        parts.push(&ring.detail);
-    }
+    parts.push(&ring.detail);
     if let Some(reset) = &ring.reset {
         parts.push(reset);
     }
@@ -638,10 +632,8 @@ pub fn panel_name(state: &DesktopState, panel: Panel, selected: usize) -> String
         labels.extend(preview.lines.iter().cloned());
         labels.push(preview.button_title.into());
     }
-    if !state.privacy {
-        for row in state.activity.iter().take(panel.activity_count) {
-            labels.push(format!("{} {}", row.title, row.detail));
-        }
+    for row in state.activity.iter().take(panel.activity_count) {
+        labels.push(format!("{} {}", row.title, row.detail));
     }
     for (_, label, _) in panel.controls(state.ko) {
         labels.push(label.to_owned());
@@ -891,11 +883,10 @@ mod tests {
         );
         state.ko = true;
         state.remaining = true;
-        state.privacy = true;
         state.rings[0].label = "private account".into();
         state.rings[0].detail = "private project".into();
         let label = panel_name(&state, panel, 0);
-        assert!(!label.contains("private"));
+        assert!(label.contains("private account"));
         assert!(label.contains("40% 잔여"));
         state.rings[0].used_percent = Some(f64::NAN);
         assert!(!panel_name(&state, panel, 0).contains('%'));
@@ -937,7 +928,7 @@ mod tests {
                             action: Some(DesktopAction::Command(format!("open-{i}"))),
                         })
                         .collect();
-                    let mut state = DesktopState {
+                    let state = DesktopState {
                         edge,
                         controls,
                         activity,
@@ -974,10 +965,6 @@ mod tests {
                         assert_eq!(action(panel.activity_area(i)), row.action);
                     }
                     assert!(panel_name(&state, panel, 0).contains("private title"));
-                    state.privacy = true;
-                    let protected = Panel::place(&state, WORK, dpi, true, 0);
-                    assert_eq!(protected.activity_count, 0);
-                    assert!(!panel_name(&state, protected, 0).contains("private title"));
                 }
             }
         }
@@ -1047,10 +1034,6 @@ mod tests {
                     );
                     assert!(!panel_name(&state, panel, 1).contains("Test plan"));
                     assert!(!panel_name(&state, panel, 1).contains("Hidden 6"));
-                    state.privacy = true;
-                    assert!(panel.preview(&state, 0).is_none());
-                    assert!(!panel_name(&state, panel, 1).contains("Hidden 0"));
-                    assert!(!panel_name(&state, panel, 0).contains("Test plan"));
                 }
             }
         }

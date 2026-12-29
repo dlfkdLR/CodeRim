@@ -45,7 +45,7 @@ fn enter(app: &mut App, field: &str, value: &str) {
 }
 
 #[test]
-fn mac_privacy_explains_unavailable_file_pickers_and_restores_them() {
+fn mac_file_pickers_stay_available_without_exposing_the_stored_value() {
     for ko in [false, true] {
         let dir = tempfile::tempdir().unwrap();
         let mut app = build(paths(&dir, Profile::Mac), Arc::default());
@@ -62,21 +62,9 @@ fn mac_privacy_explains_unavailable_file_pickers_and_restores_them() {
             }
             let label = app.field_name(id, field);
             let action = Action::Command(format!("set/{field}"));
-            app.dispatch(Action::SetPrivacy(true)).unwrap();
             let state = app.render();
             let row = state.rows.iter().find(|r| r.title == label).unwrap();
-            assert!(row.action.is_none());
-            assert!(row.detail.contains(if ko {
-                "화면 공유 모드"
-            } else {
-                "screen sharing mode"
-            }));
-            assert!(
-                !state
-                    .rows
-                    .iter()
-                    .any(|r| r.action.as_ref() == Some(&action))
-            );
+            assert_eq!(row.action.as_ref(), Some(&action));
             if field == "quota_file" {
                 assert!(
                     state
@@ -86,13 +74,6 @@ fn mac_privacy_explains_unavailable_file_pickers_and_restores_them() {
                 );
             }
             assert!(!rendered(&app).contains("sample-private-value"));
-            app.dispatch(Action::SetPrivacy(false)).unwrap();
-            assert!(
-                app.render()
-                    .rows
-                    .iter()
-                    .any(|r| r.action.as_ref() == Some(&action))
-            );
             app.dispatch(action).unwrap();
             let request = app.render().request.unwrap();
             assert!(matches!(request.effect, Effect::ChoosePath { .. }));
@@ -389,11 +370,10 @@ fn grouped_form_is_atomic_and_private_across_cancel_destination_and_store_errors
     app.vault = memory.clone();
     command(&mut app, "edit-connection");
     let req = app.render().request.unwrap();
-    app.dispatch(Action::SetPrivacy(true)).unwrap();
+    app.dispatch(Action::OpenSection(Section::General)).unwrap();
     app.dispatch(Action::Reply(req.serial, Reply::Fields(changed.clone())))
         .unwrap();
     assert_eq!(memory.config(id, &prefs.monitors[id]).unwrap(), values);
-    app.dispatch(Action::SetPrivacy(false)).unwrap();
     app.save_connection(id, &changed).unwrap();
     assert_eq!(memory.load(id, "api_key").unwrap(), "mock-third");
     assert_eq!(

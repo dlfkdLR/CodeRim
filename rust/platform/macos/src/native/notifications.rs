@@ -106,11 +106,9 @@ define_class!(
                 let key = response.notification().request().identifier().to_string();
                 if let Some(action) = self.ivars().action(&key) {
                     enqueue(self.ivars().id, move |shell| {
-                        if !shell.model.borrow().privacy
-                            && shell.notifications.as_ref().is_some_and(|hub| {
-                                hub.delegate.ivars().action(&key).as_ref() == Some(&action)
-                            })
-                        {
+                        if shell.notifications.as_ref().is_some_and(|hub| {
+                            hub.delegate.ivars().action(&key).as_ref() == Some(&action)
+                        }) {
                             shell.dispatch(action);
                         }
                     });
@@ -175,13 +173,12 @@ impl Delivery {
             })
             .collect()
     }
-    fn clear(&mut self, privacy: bool) -> Option<Removal> {
+    fn clear(&mut self) {
         self.generation = self.generation.wrapping_add(1);
         self.waiting.clear();
         self.revoked
             .all
             .store(self.posted_through, Ordering::Release);
-        privacy.then_some(Removal::Privacy(self.posted_through))
     }
     fn allow_tasks(&mut self, enabled: bool) -> Option<Removal> {
         let blocked = !enabled;
@@ -321,7 +318,7 @@ impl Hub {
     }
 
     pub(super) fn detach(&self) {
-        self.invalidate(false);
+        self.invalidate();
         if self.registered {
             UNUserNotificationCenter::currentNotificationCenter().setDelegate(None);
         }
@@ -410,13 +407,8 @@ impl Hub {
         UNUserNotificationCenter::currentNotificationCenter()
             .addNotificationRequest_withCompletionHandler(&request, Some(&done));
     }
-    pub(super) fn invalidate(&self, privacy: bool) {
-        let removal = self.queue.borrow_mut().clear(privacy);
-        if let Some(removal) = removal
-            && self.registered
-        {
-            removal.apply(&self.delegate.ivars().prefix);
-        }
+    pub(super) fn invalidate(&self) {
+        self.queue.borrow_mut().clear();
     }
     pub(super) fn allow_tasks(&self, enabled: bool) {
         let removal = self.queue.borrow_mut().allow_tasks(enabled);
@@ -483,7 +475,7 @@ mod tests {
         assert!(items.iter().all(|(_, sound)| !*sound));
         queue.enqueue(note(36), true);
         queue.posted_through = 36;
-        assert!(matches!(queue.clear(true), Some(Removal::Privacy(36))));
+        queue.clear();
         assert_eq!(queue.enqueue(note(37), false), Some(1));
         assert!(queue.finish(0, true).is_empty());
         assert_eq!(queue.finish(1, true), [(note(37), false)]);

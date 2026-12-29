@@ -213,7 +213,7 @@ struct App {
     selected: Option<String>,
     provider_search: String,
     chimes: Vec<String>,
-    automatic_updates: Option<bool>,
+    automatic_updates: Option<coderim_presentation::focus::UpdateMode>,
     login_pending: bool,
     inspection: diagnostics::Inspection,
     source: Source,
@@ -275,7 +275,6 @@ impl App {
             &paths.root.join(coderim_migration::ACTIVE),
             &mut prefs,
         )?;
-        transfer::resume_privacy(&paths.root, &mut prefs)?;
         let vault = match vault {
             Some(v) => v,
             None => Arc::new(SystemVault::new(&prefs.namespace)?),
@@ -419,7 +418,7 @@ impl App {
         };
         if let Ok(account) = coderim_runtime::accounts::Account::load(self.vault.as_ref(), id, key)
         {
-            if self.paths.profile == Profile::Mac && !self.prefs.privacy {
+            if self.paths.profile == Profile::Mac {
                 self.catalog.names.insert(
                     id.into(),
                     (

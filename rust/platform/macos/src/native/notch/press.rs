@@ -42,7 +42,7 @@ impl Notch {
         let focus = if matches!(intent, Intent::Handle | Intent::Ring(..)) {
             self.peek
                 .get()
-                .filter(|peek| Some(peek.serial) == model.expand_serial && !model.privacy)
+                .filter(|peek| Some(peek.serial) == model.expand_serial)
                 .and_then(|peek| peek.focus(t))
         } else {
             None

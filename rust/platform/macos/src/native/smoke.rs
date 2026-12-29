@@ -267,27 +267,43 @@ fn exercise(shell: &Shell, actions: &mpsc::Receiver<DesktopAction>) -> Result<()
         )?;
     }
 
-    let automatic = super::menu::AUTOMATIC_CHECKS;
+    let checks = super::menu::AUTOMATIC_CHECKS;
+    let install = super::menu::AUTOMATIC_INSTALL;
     require(
-        menu.itemWithTag(automatic).is_none(),
+        menu.itemWithTag(checks).is_none() && menu.itemWithTag(install).is_none(),
         "Unexpected automatic feed",
     )?;
-    shell.update_checks(Some(false));
-    for current in [false, true] {
+    use coderim_presentation::focus::UpdateMode::{Install, Manual, Notify};
+    shell.update_checks(Some(Manual));
+    for (current, button, next) in [
+        (Manual, checks, Notify),
+        (Notify, install, Install),
+        (Install, checks, Manual),
+        (Manual, install, Install),
+        (Install, install, Notify),
+        (Notify, checks, Manual),
+    ] {
         let status = shell.menu.item.menu(mtm).ok_or("Missing update menu")?;
-        let item = status
-            .itemWithTag(automatic)
-            .ok_or("Missing update setting")?;
+        for (tag, value) in [(checks, current.checks()), (install, current.installs())] {
+            let item = status.itemWithTag(tag).ok_or("Missing update setting")?;
+            require(item.state() == isize::from(value), "Automatic update state")?;
+        }
+        status.performActionForItemAtIndex(status.indexOfItemWithTag(button));
         require(
-            item.state() == isize::from(current),
-            "Automatic update state",
-        )?;
-        status.performActionForItemAtIndex(status.indexOfItemWithTag(automatic));
-        require(
-            shell.menu.automatic.get() == Some(!current),
+            shell.menu.automatic.get() == Some(next),
             "Automatic update action",
         )?;
     }
+    shell.dispatch(DesktopAction::Command("install-updates".into()));
+    require(
+        shell.menu.automatic.get() == Some(Install),
+        "Settings did not enable automatic installation",
+    )?;
+    shell.dispatch(DesktopAction::Command("automatic-updates".into()));
+    require(
+        shell.menu.automatic.get() == Some(Manual),
+        "Settings did not disable automatic checks",
+    )?;
     shell.update_checks(None);
     let updates = menu.indexOfItemWithTag(5);
     require(updates >= 0, "Missing manual update menu")?;
@@ -525,29 +541,13 @@ fn exercise(shell: &Shell, actions: &mpsc::Receiver<DesktopAction>) -> Result<()
         shell.settings.search.stringValue().length() > 0,
         "Missing search text",
     )?;
-    shell.dispatch(DesktopAction::SetPrivacy(true));
+    shell.cancel_sheet();
     require(
-        actions.try_recv() == Ok(DesktopAction::Reply(2, Reply::Cancel)),
-        "Privacy did not dismiss QR",
+        actions.try_recv() == Ok(DesktopAction::Reply(2, Reply::Cancel))
+            && shell.settings.search.stringValue().length() > 0,
+        "Closing QR cleared the active search",
     )?;
-    shell.apply(state.clone());
-    require(
-        shell.settings.search.stringValue().length() == 0
-            && shell.model.borrow().rings.is_empty()
-            && shell.model.borrow().rows.is_empty()
-            && shell.model.borrow().chart.is_none()
-            && shell.model.borrow().activity.is_empty()
-            && actions.try_recv() == Ok(DesktopAction::SetPrivacy(true)),
-        "Privacy toggle allowed an outdated sensitive frame",
-    )?;
-    shell.apply(DesktopState {
-        privacy: true,
-        ..DesktopState::default()
-    });
-    require(
-        !shell.privacy_pending.get(),
-        "Missing privacy acknowledgment",
-    )?;
+    shell.apply(DesktopState::default());
     shell.request(
         Request {
             serial: 3,
@@ -585,7 +585,7 @@ fn exercise(shell: &Shell, actions: &mpsc::Receiver<DesktopAction>) -> Result<()
         "PASS Settings menu keeps detail and query, application reopen requests Usage. Invalid session focus falls back."
     );
     println!(
-        "PASS AppKit menu, update actions, Cmd+U, Cmd+F, Korean search and caret, keyboard focus after redraw, widget URL, 4 edges, hover, focus, visibility, AX labels and press, Reduce Motion, sound resources, notification routes, privacy, secure input, QR, chart, session paging, 6 sections at 5 sizes with 100–150% type; {} display(s), scales {:?}",
+        "PASS AppKit menu, update actions, Cmd+U, Cmd+F, Korean search and caret, keyboard focus after redraw, widget URL, 4 edges, hover, focus, visibility, AX labels and press, Reduce Motion, sound resources, notification routes, secure input, QR, chart, session paging, 6 sections at 5 sizes with 100–150% type; {} display(s), scales {:?}",
         screens.count(),
         screens
             .iter()

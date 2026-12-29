@@ -104,12 +104,7 @@ fn phone_preview_matches_published_payload_without_a_preflight_request() {
                 .all(|s| s.title.is_empty())
         );
         app.prefs.show_sessions = true;
-        app.dispatch(Action::SetPrivacy(true)).unwrap();
-        let private = rendered(&app);
-        assert!(
-            private.contains("may still be sent") && private.contains("Stop sharing with phone")
-        );
-        assert!(!private.contains("64 included") && !private.contains("Unsent client"));
+        assert!(rendered(&app).contains("Stop sharing with phone"));
         command(&mut app, "phone-disconnect");
         assert!(app.stop());
     }

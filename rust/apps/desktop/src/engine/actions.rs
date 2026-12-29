@@ -8,43 +8,6 @@ use jobs::Operation;
 const PROJECT: &str = "https://github.com/dlfkdLR/CodeRim";
 
 impl App {
-    fn protect_screen(&mut self) {
-        self.prefs.privacy = true;
-        self.catalog = view::CatalogState::default();
-        self.usage.reset();
-        self.cancel_sign_in();
-        self.launch_job.cancel();
-        self.accounts = accounts::List::default();
-        self.cancel_pairing();
-        // Retain just the public task status until the redacted rescan.
-        // An empty heartbeat would falsely signal that all work finished.
-        let phases = self
-            .activity
-            .current
-            .sessions
-            .iter()
-            .map(|s| coderim_runtime::activity::Session {
-                provider: s.provider,
-                phase: s.phase,
-                since_ms: s.since_ms,
-                ..Default::default()
-            })
-            .collect();
-        self.reset_activity();
-        if self.activity.next.is_some() {
-            self.activity.current.sessions = phases;
-        }
-        self.mobile.invalidate();
-        self.search.clear();
-        self.provider_search.clear();
-        self.selection = Selection::default();
-        self.invalidate_query();
-        self.banner.clear();
-        self.notice = None;
-        self.effect = None;
-        self.pending = None;
-    }
-
     pub(super) fn dispatch(&mut self, action: Action) -> Result<()> {
         // An obsolete or duplicated notification click must not dismiss a
         // confirmation or cancel a newer focus request while it is in flight.
@@ -75,14 +38,6 @@ impl App {
                 || self.transfer.showing())
         {
             return Ok(());
-        }
-        // The migration writer exclusively owns the reviewed preferences.
-        // Hide immediately and defer just this opt-out to a separate marker.
-        if action == Action::SetPrivacy(true)
-            && (self.transfer.committing || self.transfer.interrupted)
-        {
-            self.protect_screen();
-            return self.defer_privacy();
         }
         // Read-only OS observations must not dismiss a sheet, replace a
         // pending focus request or cancel a provider sign-in.
@@ -150,7 +105,6 @@ impl App {
                 Action::Command(id) if id == "import-apply" || id == "import-cancel" => {
                     return self.transfer_action(&id);
                 }
-                Action::SetPrivacy(true) if !self.transfer.committing => self.transfer.cancel(),
                 _ => return Ok(()),
             }
         }
@@ -173,7 +127,6 @@ impl App {
                 | Action::Connect(_)
                 | Action::Search(_)
                 | Action::SelectProvider(_)
-                | Action::SetPrivacy(_)
                 | Action::Disconnect(_)
         ) {
             self.accounts = accounts::List::default();
@@ -190,7 +143,7 @@ impl App {
                     && self.section == section
                     && self.selected.is_some();
                 #[cfg(target_os = "macos")]
-                if section == Section::Notch && !self.prefs.privacy {
+                if section == Section::Notch {
                     self.chimes = coderim_macos::chime::names(&self.paths.home);
                 }
                 self.section = section;
@@ -234,9 +187,7 @@ impl App {
             }
             Action::Search(needle)
                 if self.section == Section::Providers
-                    || (self.section == Section::Usage
-                        && self.prefs.show_detail
-                        && !self.prefs.privacy) =>
+                    || (self.section == Section::Usage && self.prefs.show_detail) =>
             {
                 self.activity.page = 0;
                 let query = needle
@@ -279,29 +230,6 @@ impl App {
                 self.prefs.windows_position = position;
             }
             Action::SetSize(value) => self.prefs.size = value,
-            Action::SetPrivacy(enabled) => {
-                if enabled {
-                    self.protect_screen();
-                } else {
-                    transfer::resume_privacy(&self.paths.root, &mut self.prefs)?;
-                    let mut next = self.prefs.clone();
-                    next.privacy = false;
-                    self.apply_preferences(next)?;
-                    if self.paths.profile == Profile::Mac {
-                        for id in ["codex", "claude"] {
-                            if self.services.contains_key(id) {
-                                self.resolve_profile(id);
-                            }
-                        }
-                    }
-                    self.mobile.invalidate();
-                    self.search.clear();
-                    self.selection = Selection::default();
-                    self.notice = None;
-                    self.effect = None;
-                }
-                self.analyze();
-            }
             Action::Connect(id) => self.register(&id, true)?,
             // Persist the opt-out even if exporting the smaller list fails.
             Action::Disconnect(id) => projection = self.disconnect(&id),
@@ -326,9 +254,7 @@ impl App {
             }
             _ => {}
         }
-        if self.prefs.show_sessions != previous.show_sessions
-            || previous.privacy && !self.prefs.privacy
-        {
+        if self.prefs.show_sessions != previous.show_sessions {
             self.reset_activity();
             self.mobile.invalidate();
         }
@@ -441,12 +367,12 @@ impl App {
             }
             (Response::Import, Reply::Text(dir)) => self.begin_preview(PathBuf::from(dir.trim())),
             (Response::NewProfile(id), Reply::Text(folder))
-                if self.accounts.owner.as_ref() == Some(&id) && !self.prefs.privacy =>
+                if self.accounts.owner.as_ref() == Some(&id) =>
             {
                 self.new_profile(id, PathBuf::from(folder.trim()))?;
             }
             (Response::Folder(id), Reply::Text(text))
-                if !self.prefs.privacy && self.accounts.owner.as_ref() == Some(&id) =>
+                if self.accounts.owner.as_ref() == Some(&id) =>
             {
                 self.probe_account(id, PathBuf::from(text.trim()), false, accounts::Work::Save)?;
             }
@@ -460,8 +386,7 @@ impl App {
                 self.prefs.launch_at_login = enabled;
             }
             (Response::Connection(id, scope), Reply::Fields(values))
-                if !self.prefs.privacy
-                    && self.selected.as_ref() == Some(&id)
+                if self.selected.as_ref() == Some(&id)
                     && self.section == Section::Providers
                     && self.prefs.monitors.get(&id).map(|m| m.scope()) == scope =>
             {
@@ -597,9 +522,7 @@ impl App {
                 }
             }
             #[cfg(target_os = "macos")]
-            "waiting-chime" | "finished-chime"
-                if self.paths.profile == Profile::Mac && !prefs.privacy =>
-            {
+            "waiting-chime" | "finished-chime" if self.paths.profile == Profile::Mac => {
                 let name = if id == "waiting-chime" {
                     &mut prefs.waiting_chime
                 } else {
@@ -702,7 +625,6 @@ impl App {
             "chats"
                 if prefs.show_sessions
                     && prefs.show_detail
-                    && !prefs.privacy
                     && self.source == Source::Codex
                     && self.section == Section::Usage =>
             {
@@ -779,7 +701,6 @@ impl App {
                     "remote" => self.open_remote(arg),
                     "overview-history"
                         if self.paths.profile == Profile::Mac
-                            && !self.prefs.privacy
                             && self.section == Section::Usage
                             && self.source == Source::Codex
                             && self.usage_tab() == usage::Tab::Overview
@@ -942,9 +863,7 @@ impl App {
         };
         match cmd {
             "edit-connection"
-                if self.paths.profile == Profile::Mac
-                    && !self.prefs.privacy
-                    && !schema.fields.is_empty() =>
+                if self.paths.profile == Profile::Mac && !schema.fields.is_empty() =>
             {
                 let monitor = self.prefs.monitors.get(&id);
                 let fields = schema
@@ -1020,9 +939,7 @@ impl App {
                 let monitor = self.prefs.monitor(&id)?;
                 monitor.muted = !monitor.muted;
             }
-            "history-refresh"
-                if id == "codex" && self.paths.profile == Profile::Mac && !self.prefs.privacy =>
-            {
+            "history-refresh" if id == "codex" && self.paths.profile == Profile::Mac => {
                 self.account_history(Reason::User)
             }
             "history-consent" if id == "codex" => {

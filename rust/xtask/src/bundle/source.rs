@@ -21,6 +21,7 @@ pub(super) const SITE: &[&str] = &[
     "vercel.json",
 ];
 pub(super) const STATIC: &[&str] = &[
+    "Config/Release.env",
     "rust/Cargo.toml",
     "rust/Cargo.lock",
     "rust/rust-toolchain.toml",

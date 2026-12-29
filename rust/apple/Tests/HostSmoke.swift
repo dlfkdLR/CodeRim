@@ -20,6 +20,7 @@ private final class Check: NSObject, SPUUpdaterDelegate, SPUUserDriver {
     let address: String
     let service: PreviewUpdates
     var entered = false
+    var inspected = false
     var found = false
     var responded = false
     var requested = false
@@ -30,27 +31,47 @@ private final class Check: NSObject, SPUUpdaterDelegate, SPUUserDriver {
         self.service = service
     }
 
+    var scheduled: Bool { mode == "auto" || mode == "install" }
     func feedURLString(for updater: SPUUpdater) -> String? { address }
+    func allowedChannels(for updater: SPUUpdater) -> Set<String> { service.allowedChannels(for: updater) }
 
     func updater(_ updater: SPUUpdater, mayPerform updateCheck: SPUUpdateCheck) throws {
-        require(updateCheck.rawValue == (mode == "auto" ? 1 : 0), "Wrong update check path")
+        require(updateCheck.rawValue == (scheduled ? 1 : 0), "Wrong update check path")
         require(updater.updateCheckInterval == 86_400, "Expected a daily update interval")
-        require(!updater.automaticallyDownloadsUpdates, "Unexpected automatic download")
+        require(updater.automaticallyDownloadsUpdates == (mode == "install"), "Wrong download policy")
         try service.updater(updater, mayPerform: updateCheck)
         entered = true
     }
 
     func updater(_ updater: SPUUpdater, didFindValidUpdate item: SUAppcastItem) {
-        require(entered && ["auto", "manual", "download"].contains(mode), "Unexpected accepted update")
-        let enclosure = URL(string: address)?.deletingLastPathComponent().appending(path: "Synthetic.zip")
+        require(entered && ["auto", "manual", "download", "install"].contains(mode), "Unexpected accepted update")
+        let enclosure = URL(string: address)?.deletingLastPathComponent().appending(path: "CodeRim-Preview-4.0.0-rust.1-macOS-universal.zip")
         require(item.signingValidationStatus == .succeeded && item.versionString == "40000"
-                && item.fileURL == enclosure, "Unexpected signature or enclosure")
+                && item.channel == "rust-preview" && item.fileURL == enclosure, "Unexpected signature or enclosure")
         found = true
+    }
+
+    func updater(_ updater: SPUUpdater, shouldProceedWithUpdate item: SUAppcastItem,
+                 updateCheck: SPUUpdateCheck) throws {
+        // Production must reject the local HTTP fixture. Validate the signed item
+        // again with a preview HTTPS origin, without ever contacting that host.
+        do {
+            try service.updater(updater, shouldProceedWithUpdate: item, updateCheck: updateCheck)
+            require(false, "Production admitted a loopback URL")
+        } catch let error as CocoaError {
+            require(error.code == .fileReadCorruptFile, "Unexpected update refusal")
+        }
+        guard let archive = item.fileURL else { exit(1) }
+        let https = URL(string: "https://fixture.invalid/preview/")?.appending(path: archive.lastPathComponent)
+        require(PreviewUpdates.accepts(channel: item.channel, archive: https,
+                                       signed: item.signingValidationStatus == .succeeded),
+                "Production policy rejected the signed preview")
+        inspected = true
     }
 
     func showUpdateFound(with appcastItem: SUAppcastItem, state: SPUUserUpdateState,
                          reply: @escaping (SPUUserUpdateChoice) -> Void) {
-        require(found && !responded && state.userInitiated == (mode != "auto")
+        require(inspected && found && !responded && state.userInitiated == (mode != "auto")
                 && state.stage == .notDownloaded, "Unexpected update prompt")
         responded = true
         reply(mode == "download" ? .install : .dismiss)
@@ -72,8 +93,9 @@ private final class Check: NSObject, SPUUpdaterDelegate, SPUUserDriver {
 
     func updater(_ updater: SPUUpdater, willDownloadUpdate item: SUAppcastItem,
                  with request: NSMutableURLRequest) {
-        require(responded && mode == "download" && !requested && request.url == item.fileURL,
-                "Download without explicit acceptance")
+        require(inspected && found && !requested && request.url == item.fileURL &&
+                ((responded && mode == "download") || (!responded && mode == "install")),
+                "Download did not follow the requested policy")
         requested = true
     }
 
@@ -88,7 +110,7 @@ private final class Check: NSObject, SPUUpdaterDelegate, SPUUserDriver {
         let error = NSError(domain: SUSparkleErrorDomain, code: Int(SUError.relaunchError.rawValue))
         require(service.pendingRestart == replaced
                 && service.requiresRestart(after: .updates, error: error) == replaced
-                && service.perform(5) == (replaced ? -1 : 0), "Replacement detection or restart policy")
+                && service.perform(5) == (replaced ? -1 : (mode == "install" ? 2 : 0)), "Replacement detection or restart policy")
         do {
             try service.updater(updater, mayPerform: .updates)
             require(!replaced, "Old executable accepted another check")
@@ -185,7 +207,7 @@ private struct HostSmoke {
             ("SUVerifyUpdateBeforeExtraction", 1),
             ("SURequireSignedFeed", false),
             ("SUSignedFeedFailureExpirationInterval", 60),
-            ("SUAllowsAutomaticUpdates", true),
+            ("SUAllowsAutomaticUpdates", false),
         ] {
             var mutated = info
             mutated[key] = invalid
@@ -198,10 +220,13 @@ private struct HostSmoke {
         require(service.responds(to: NSSelectorFromString("updater:mayPerformUpdateCheck:error:")), "Missing replacement guard")
         let monitor = Check(mode, address, service)
         try service.start(driver: monitor, delegate: monitor)
-        let auto = mode == "auto"
-        require(service.perform(5) == (auto ? 1 : 0), "Initial update preference")
-        if !auto {
-            require(service.perform(6) == 1 && service.perform(7) == 0, "Toggle update preference")
+        require(service.responds(to: NSSelectorFromString("updater:shouldProceedWithUpdate:updateCheck:error:")),
+                "Missing preview-only admission check")
+        let initial: Int32 = mode == "install" ? 2 : (mode == "auto" ? 1 : 0)
+        require(service.perform(5) == initial, "Initial update preference")
+        if !monitor.scheduled {
+            require(service.perform(9) == 2 && service.perform(5) == 2 && service.perform(6) == 1
+                    && service.perform(7) == 0 && service.perform(5) == 0, "Toggle update preference")
             require(service.perform(4) == 0, "Manual check did not start")
         }
         withExtendedLifetime((service, monitor)) { app.run() }

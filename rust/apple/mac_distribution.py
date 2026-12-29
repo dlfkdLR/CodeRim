@@ -28,6 +28,7 @@ def build_manifest(work, outputs, version, info):
     rust = apple.parent
     root = rust.parent
     sources = {rust / name for name in ["Cargo.lock", "Cargo.toml", "rust-toolchain.toml", "dependencies.py"]}
+    sources.add(root / "Config/Release.env")
     for output in outputs:
         for name in ("coderim-desktop", "coderim-preview", "coderim-claude-bridge", "libcoderim_apple_bridge"):
             # Cargo's Makefile dep-info lists exact local files, including
@@ -89,7 +90,7 @@ def create_image(work: Path, app: Path, archive: Path, validate_app):
     return image
 
 
-def cask_definition(image: Path, version: str):
+def cask_definition(image: Path, version: str, *, auto_updates=True):
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+-rust\.[0-9]+", version):
         raise ValueError("Unexpected preview version")
     return f'''cask "coderim-preview" do
@@ -101,6 +102,7 @@ def cask_definition(image: Path, version: str):
   desc "Local usage and limits in the menu bar"
   homepage "https://github.com/dlfkdLR/CodeRim"
 
+  auto_updates {"true" if auto_updates else "false"}
   depends_on macos: :sonoma
 
   app "CodeRim Preview.app"
@@ -120,7 +122,7 @@ def minimal_environment(home, tmp):
     }
 
 
-def isolated_homebrew(image: Path, cask: Path, version: str, validate_app):
+def isolated_homebrew(image: Path, cask: Path, version: str, validate_app, *, auto_updates):
     """Run the real Cask installer, with copied Homebrew code and no existing tap."""
     installed_brew = shutil.which("brew")
     if not installed_brew:
@@ -148,7 +150,7 @@ def isolated_homebrew(image: Path, cask: Path, version: str, validate_app):
         local_image = base / image.name
         shutil.copyfile(image, local_image)
         local = cask.read_text().replace(image.as_uri(), local_image.as_uri())
-        if local != cask_definition(local_image, version):
+        if local != cask_definition(local_image, version, auto_updates=auto_updates):
             raise RuntimeError("Local cask differs from the packaged candidate")
         (tap / cask.name).write_text(local)
         env = {
@@ -200,14 +202,16 @@ def isolated_homebrew(image: Path, cask: Path, version: str, validate_app):
 
 def distribution(work, app, archive, version, validate_app, *, test_homebrew=False):
     image = create_image(work, app, archive, validate_app)
+    info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
+    auto_updates = info["SUAllowsAutomaticUpdates"]
     cask = work / "coderim-preview.rb"
     with cask.open("x") as out:
-        out.write(cask_definition(image, version))
+        out.write(cask_definition(image, version, auto_updates=auto_updates))
     checks = work / "SHA256SUMS"
     checks.write_text("".join(f"{digest(p)}  {p.name}\n" for p in [archive, image, cask, work / "macos-build.json"]))
     command("shasum", "-a", "256", "-c", checks.name, cwd=work)
     if test_homebrew:
-        isolated_homebrew(image, cask, version, validate_app)
+        isolated_homebrew(image, cask, version, validate_app, auto_updates=auto_updates)
     else:
         print("SKIP isolated Homebrew install (use --test-homebrew)")
     return image

@@ -1,6 +1,6 @@
 //! The macOS pane is projected alongside the existing cross-platform rows.
 //! Every chart, tooltip, interaction and accessibility string uses this same
-//! account-checked, privacy-filtered value. Rendering never opens a database.
+//! account-checked value. Rendering never opens a database.
 use super::*;
 use crate::engine::usage::{Detail, Tab};
 use analytics::{Grain, IntervalStyle};
@@ -114,8 +114,7 @@ impl App {
             return Some(page);
         };
         let tab = self.usage_tab();
-        page.search_enabled =
-            p.show_detail && !p.privacy && !matches!(screen.detail, Some(Detail::Account(_)));
+        page.search_enabled = p.show_detail && !matches!(screen.detail, Some(Detail::Account(_)));
         page.can_choose_scope = page.search_enabled
             && p.show_sessions
             && !matches!(screen.detail, Some(Detail::Projects | Detail::Session));
@@ -133,18 +132,16 @@ impl App {
                 Some(choice)
             })
             .collect();
-        if !p.privacy {
-            let mut account = self.monitored_label(id);
-            if let Some(plan) = provider.plan.as_deref().filter(|s| !s.is_empty()) {
-                account.push_str(" · ");
-                account.push_str(plan);
-            }
-            page.account = Some(link(
-                &account,
-                Action::OpenAccounts(id.into()),
-                "person.crop.circle",
-            ));
+        let mut account = self.monitored_label(id);
+        if let Some(plan) = provider.plan.as_deref().filter(|s| !s.is_empty()) {
+            account.push_str(" · ");
+            account.push_str(plan);
         }
+        page.account = Some(link(
+            &account,
+            Action::OpenAccounts(id.into()),
+            "person.crop.circle",
+        ));
         page.tabs.push(Choice::command(
             self.text("개요", "Overview"),
             "usage/overview",
@@ -437,7 +434,6 @@ impl App {
             ));
         }
         if self.source == Source::Codex
-            && !p.privacy
             && !self.login_cleanup.pauses("codex")
             && let Some(m) = p.monitors.get("codex").filter(|m| !m.paused)
         {
@@ -510,7 +506,7 @@ impl App {
         let service = &self.services[id];
         let limits = &provider.limits;
         let mut title = self.status(limits.state).to_owned();
-        if let Some(plan) = provider.plan.as_deref().filter(|_| !p.privacy) {
+        if let Some(plan) = provider.plan.as_deref() {
             title = format!("{plan} · {title}");
         }
         if let Some(measured) = limits
@@ -524,7 +520,7 @@ impl App {
             card.content.push(Item::Warning(self.failure(error).into()));
         }
         let head = provider.headline(self.paths.profile);
-        for (i, w) in limits.windows.iter().enumerate() {
+        for w in &limits.windows {
             if !self.card_limit(provider, w, head, "usage") {
                 continue;
             }
@@ -546,7 +542,7 @@ impl App {
                 format!("{} {s}", self.text("초기화", "Resets"))
             });
             card.content.push(Item::Limit(Limit {
-                title: self.limit_title(i, w),
+                title: self.limit_title(w),
                 reading,
                 remaining,
                 reset,
@@ -576,7 +572,6 @@ impl App {
         }
         if self.source == Source::Codex
             && p.allows_limits(id)
-            && !p.privacy
             && !self.login_cleanup.pauses(id)
             && !p.monitors.get(id).is_some_and(|m| m.paused)
         {

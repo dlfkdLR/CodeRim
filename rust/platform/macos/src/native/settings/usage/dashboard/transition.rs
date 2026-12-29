@@ -63,7 +63,6 @@ impl Settings {
             return;
         };
         if a.destination != b.destination
-            || before.privacy != after.privacy
             || before.ko != after.ko
             || before.search != after.search
             || before.task_revision != after.task_revision

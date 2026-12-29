@@ -1,5 +1,5 @@
 //! The Usage pane is a responsive document of native AppKit controls. Values
-//! and actions arrive together, after the engine has applied privacy filters.
+//! and actions arrive together from the desktop engine.
 use super::*;
 use crate::native::chart::{self, Plot, tint};
 use coderim_presentation::usage::{
@@ -241,24 +241,19 @@ impl Document {
         if tag > -3001 || self.window().is_none_or(|window| !window.isVisible()) {
             return;
         }
-        crate::native::active(|shell| {
-            if shell.model.borrow().privacy || shell.privacy_pending.get() {
-                return;
-            }
-            let Some(field) = self
-                .viewWithTag(tag)
-                .and_then(|v| v.downcast::<NSTextField>().ok())
-            else {
-                return;
-            };
-            let text = field.stringValue();
-            if text.length() == 0 {
-                return;
-            }
-            let pasteboard = NSPasteboard::generalPasteboard();
-            pasteboard.clearContents();
-            // SAFETY: The immutable AppKit string type denotes plain text.
-            pasteboard.setString_forType(&text, unsafe { NSPasteboardTypeString });
-        });
+        let Some(field) = self
+            .viewWithTag(tag)
+            .and_then(|v| v.downcast::<NSTextField>().ok())
+        else {
+            return;
+        };
+        let text = field.stringValue();
+        if text.length() == 0 {
+            return;
+        }
+        let pasteboard = NSPasteboard::generalPasteboard();
+        pasteboard.clearContents();
+        // SAFETY: The immutable AppKit string type denotes plain text.
+        pasteboard.setString_forType(&text, unsafe { NSPasteboardTypeString });
     }
 }

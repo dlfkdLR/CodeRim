@@ -71,7 +71,7 @@ rust/
 | `storage → domain, ingest`, `migration → storage, ingest, domain, contracts` | 저장 모델과 분석 조회를 제공한다. 구버전 DB를 아는 코드는 migration으로 제한한다. |
 | `providers → contracts` | 서비스별 요청·응답을 공통 측정값과 실패 사유로 변환한다. 화면을 직접 열거나 데이터를 임의로 다시 수집하지 않는다. |
 | `runtime → domain, ingest, storage, providers, contracts, presentation` | 갱신과 신원 확인, 설정·권한, 분석·활동·작업 큐를 제공한다. 데스크톱에서 서비스·OS 보관소와 UI를 조립한다. |
-| `presentation` | 플랫폼 공통 표시 형식과 명령, 기하·행·차트·접근성 모델이다. 제품 크레이트에 의존하지 않는다. 계정·이름 가리기와 구간 선택은 화면을 만드는 엔진에서 처리한다. |
+| `presentation` | 플랫폼 공통 표시 형식과 명령, 기하·행·차트·접근성 모델이다. 제품 크레이트에 의존하지 않는다. 계정·이름 표시와 구간 선택은 화면을 만드는 엔진에서 처리한다. |
 | `cli → contracts` | 일반 조회와 doctor에 수집기·계정 저장소·서비스 클라이언트를 링크하지 않는다. Win의 기존 Claude 명령은 별도 도우미로 전달한다. |
 | `mobile → contracts`, `apps/relay` | 릴레이 규칙과 Wasm의 소유자가 같아 한 패키지로 통합했다. 서버의 `mobile`·`contracts` 의존성은 교차 검사에만 사용한다. 서버와 iPhone은 데스크톱 수집기와 사용자 DB를 링크하지 않는다. |
 
@@ -130,9 +130,9 @@ rust/
 | `CostEstimate` | 통화, 가격표 버전, 환산 금액, 포함 범위, 빠진 모델. 일부만 계산할 수 있으면 부분 합계로 표시한다. |
 | `SessionActivity` | 서비스, 상위 관계, 출처, 진행·대기·종료·미상, 근거 시각. 화면용 이름과 공유용 필드는 분리한다. |
 
-- **데스크톱**  UI에는 현재 상태에서 필요한 필드만 전달한다. 공유 모드에서는 표시 모델을 만들 때 이름을 제거한다. 새 알림·접근성 라벨에도 같은 규칙을 적용한다.
+- **데스크톱**  UI에는 현재 상태에서 필요한 필드만 전달한다. 기기에 표시하는 계정명, 프로젝트명과 대화 제목은 새 알림과 접근성 라벨에도 사용할 수 있다. 인증값은 전달하지 않는다.
 - **CLI·위젯**  내부 구조를 직렬화하지 않고 [Mac v1](../../Sources/CodeRimShared/CompanionSnapshot.swift), [Windows v1](../../Windows/src/CodeRim.Core/Services/CompanionFile.cs) 변환기를 따로 둔다. 같은 버전 번호라도 필드와 상태가 다르다. Windows 재시작용 캐시와 공개 출력을 구분한다. 마지막 정상 파일을 원자적으로 교체한 뒤 위젯 갱신을 요청한다.
-- **모바일**  [MobileModels](../../Sources/CodeRimShared/MobileModels.swift)의 Unix 초와 선택 필드를 유지한다. 전체 앱 모델을 전송하지 않는다. 기기별 마지막 값만 공유하고 제목은 기본 제외한다. 별도 공유 동의와 화면 가리기 설정의 차이를 사용자에게 알린다.
+- **모바일**  [MobileModels](../../Sources/CodeRimShared/MobileModels.swift)의 Unix 초와 선택 필드를 유지한다. 전체 앱 모델을 전송하지 않는다. 기기별 마지막 값만 공유하고 제목은 기본 제외한다. 컴퓨터에서 제목이 보여도 휴대폰으로 보내려면 별도 동의가 필요하다.
 
 ### 4.3 제공업체 70개를 유지하는 방법
 

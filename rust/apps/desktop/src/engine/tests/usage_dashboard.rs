@@ -150,7 +150,7 @@ fn overview_hour_selection_tracks_price_and_analytics_setting() {
 }
 
 #[test]
-fn searching_and_screen_protection_clear_sensitive_session_data_and_history() {
+fn disabling_sessions_clears_the_search_and_rejects_a_stale_model_action() {
     let dir = tempfile::tempdir().unwrap();
     let paths = paths(&dir, Profile::Mac);
     analysis::install_index(&paths);
@@ -165,29 +165,10 @@ fn searching_and_screen_protection_clear_sensitive_session_data_and_history() {
     pick(&mut app, "expand/session/0");
     pick(&mut app, "pick/session/0");
     let stale = format!("usage/pick/model/0/{}", app.usage.generation);
-    app.dispatch(Action::SetPrivacy(true)).unwrap();
+    command(&mut app, "sessions");
     pump(&mut app);
     command(&mut app, &stale);
-    let masked = page(&app);
     assert!(app.selection.model.is_none() && app.selection.session.is_none());
-    assert!(masked.account.is_none() && masked.detail.is_none() && !masked.can_go_back);
-    assert!(app.search.is_empty() && app.usage.current.sessions.is_empty());
-    let description = app.text(
-        "화면 공유 중에는 프로젝트를 숨깁니다",
-        "Projects are hidden",
-    );
-    assert!(masked.sections.iter().any(|s| {
-        s.content
-            .iter()
-            .any(|item| matches!(item, Item::Text(value) if value.starts_with(description)))
-    }));
-    for row in rows(&masked) {
-        assert!(!row.title.contains("Shared project") && !row.title.contains("Unique Detailed"));
-        assert!(!row.detail.iter().any(|i| matches!(i, Item::Identifier(_))));
-    }
-    for c in charts(&masked) {
-        assert!(!c.points.iter().any(|p| p.description.contains("gpt-5.5")));
-    }
     assert_eq!(total(&app), 1950);
     assert!(app.stop());
 }
@@ -265,7 +246,6 @@ fn extra_limits_and_reset_credits_are_independent_across_every_view() {
     press(&mut app, "usage/limits");
     app.prefs.show_time = false;
     app.prefs.visible = true;
-    app.prefs.privacy = false;
     let limits = &mut app.services.get_mut("codex").unwrap().provider.limits;
     limits.windows[0].name = "Primary quota".into();
     limits.windows.extend([
@@ -444,15 +424,12 @@ fn overview_history_requires_authorized_fields_and_explicit_current_consent() {
     assert!(page(&app).contains(&Action::Command("overview-history/off".into())));
     press(&mut app, "overview-history/off");
     assert!(!app.services["codex"].account_consent);
-    app.dispatch(Action::SetPrivacy(true)).unwrap();
-    command(&mut app, "overview-history/on");
-    assert!(!app.services["codex"].account_consent);
-    assert!(!page(&app).contains(&Action::Command("overview-history/on".into())));
+    assert!(page(&app).contains(&Action::Command("overview-history/on".into())));
     assert!(app.stop());
 }
 
 #[test]
-fn limits_page_names_the_bar_balance_and_keeps_the_view_only_shortcut_private() {
+fn limits_page_names_the_bar_balance_and_provides_the_view_only_shortcut() {
     let dir = tempfile::tempdir().unwrap();
     let mut app = analysis::open_usage(paths(&dir, Profile::Mac));
     press(&mut app, "usage/limits");
@@ -472,8 +449,6 @@ fn limits_page_names_the_bar_balance_and_keeps_the_view_only_shortcut_private() 
             |item| matches!(item,Item::Links(links) if links.iter().any(|v|v.action == action))
         )
     );
-    app.dispatch(Action::SetPrivacy(true)).unwrap();
-    assert!(!page(&app).contains(&action));
     assert!(app.stop());
 }
 

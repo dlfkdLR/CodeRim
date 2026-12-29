@@ -75,7 +75,6 @@ impl App {
             reading,
         } = result;
         if !self.accounts.job.complete(&ticket)
-            || self.prefs.privacy
             || !self.accounts.visible
             || self.accounts.owner.as_deref() != Some("codex")
             || self.prefs.monitors.get("codex") != Some(&original)

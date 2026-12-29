@@ -246,22 +246,13 @@ pub(super) fn exercise(
         "PASS 21 AppKit setup routes and 3 registered routes restore picker query, scroll and focus"
     );
     shell.open_picker();
-    search(shell, "private search")?;
-    shell.dispatch(Action::SetPrivacy(true));
-    shell.apply(model.clone());
+    search(shell, "provider search")?;
+    shell.apply(DesktopState::default());
     require(
-        actions.try_recv() == Ok(Action::SetPrivacy(true))
-            && shell.picker.borrow().is_none()
-            && w.window.attachedSheet().is_none()
-            && shell.model.borrow().privacy
-            && shell.model.borrow().provider_choices.is_empty(),
-        "Privacy preserved the sheet or accepted a stale response",
+        shell.picker.borrow().is_none() && w.window.attachedSheet().is_none(),
+        "Leaving providers did not dismiss the picker",
     )?;
-    shell.apply(DesktopState {
-        privacy: true,
-        ..Default::default()
-    });
     shell.apply(model);
-    println!("PASS pending sheet navigation, privacy dismissal and stale response");
+    println!("PASS pending sheet navigation and picker dismissal");
     Ok(())
 }

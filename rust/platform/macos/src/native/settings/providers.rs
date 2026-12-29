@@ -793,14 +793,9 @@ impl Shell {
     }
 
     pub(in super::super) fn sync_picker(&self, previous: &DesktopState, next: &DesktopState) {
-        if next.section != Section::Providers || next.privacy != previous.privacy {
+        if next.section != Section::Providers {
             self.settings.picker_origin.take();
-            if next.privacy != previous.privacy
-                && let Some(p) = self.picker.borrow().as_ref()
-            {
-                p.panel.setAlphaValue(0.);
-                self.submit_provider_page();
-            }
+
             self.close_picker();
             return;
         }

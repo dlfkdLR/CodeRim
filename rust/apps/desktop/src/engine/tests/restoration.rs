@@ -164,9 +164,6 @@ fn account_history_is_separately_scheduled_rate_limited_and_respects_manual_mode
             .any(|r| matches!(&r.action,Some(Action::Command(key)) if key=="history-refresh"))
     };
     assert!(manual(&app));
-    app.prefs.privacy = true;
-    assert!(!manual(&app));
-    app.prefs.privacy = false;
     command(&mut app, "history-refresh");
     assert!(app.services["codex"].account_job.busy());
     let ticket = app.services.get_mut("codex").unwrap().account_job.begin();
@@ -217,13 +214,7 @@ fn provider_list_uses_the_ring_reading_and_bell_targets_only_its_row() {
     assert_eq!(frame.form.muted_providers.len(), 1);
     assert!(frame.form.muted_providers.contains("codex"));
     assert!(!app.prefs.monitors.contains_key("claude"));
-    app.dispatch(Action::SetPrivacy(true)).unwrap();
-    assert!(
-        !app.render()
-            .rows
-            .iter()
-            .any(|row| row.detail.contains("Private account"))
-    );
+    assert!(rendered(&app).contains("Private account"));
     app.dispatch(Action::ToggleAlerts).unwrap();
     command(&mut app, "list-mute/codex");
     assert!(app.prefs.monitors["codex"].muted);

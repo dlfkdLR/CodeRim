@@ -1,4 +1,4 @@
-//! Privacy-filtered readings for one service. No native drawing code has to
+//! Readings for one service. No native drawing code has to
 //! infer a number, state, action or parent from translated text.
 use crate::{ActivityArc, DesktopAction};
 pub mod motion;
@@ -96,7 +96,6 @@ pub enum LimitVisibility {
     #[default]
     Reported,
     Unreported,
-    Hidden,
     Stale,
 }
 

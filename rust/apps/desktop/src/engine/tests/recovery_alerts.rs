@@ -147,12 +147,10 @@ fn per_limit_selection_and_stale_or_hidden_cancellation_work_for_both_profiles()
             assert!(app.alerts.cancel_action(&app.services[id]).is_none());
             command(&mut app, "extra");
             app.dispatch(toggle(&app, "Private weekly", "Off")).unwrap();
-            app.dispatch(Action::SetPrivacy(true)).unwrap();
-            assert!(!rendered(&app).contains("Private weekly"));
-            toggle(&app, "Limit 2", "On");
+            toggle(&app, "Private weekly", "On");
             send(&mut app, id, owner('a'), row(3, 20.));
             let notice = app.render().notification.unwrap();
-            assert_eq!(notice.body, "Limit 2 · Quota is available again.");
+            assert_eq!(notice.body, "Private weekly · Quota is available again.");
             send(&mut app, id, owner('a'), row(4, 10.));
             assert_eq!(app.render().notification.unwrap().serial, notice.serial);
             assert!(app.alerts.cancel_action(&app.services[id]).is_none());

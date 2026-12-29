@@ -73,8 +73,7 @@ fn mac_ring_refresh_rechecks_provider_and_account_before_starting_a_job() {
     app.dispatch(action.clone()).unwrap();
     assert!(!busy(&app, "codex"));
     app.prefs.monitors.get_mut("codex").unwrap().paused = false;
-    app.dispatch(Action::SetPrivacy(true)).unwrap();
-    app.dispatch(Action::SetPrivacy(false)).unwrap();
+    app.reset_activity();
     pump(&mut app);
     app.dispatch(action).unwrap();
     assert!(!busy(&app, "codex"));
@@ -112,7 +111,7 @@ fn mac_provider_reorder_restores_list_notch_and_account_actions_after_restart() 
 }
 
 #[test]
-fn mac_provider_diagnostics_share_scan_export_and_privacy_with_common_page() {
+fn mac_provider_diagnostics_share_scan_export_and_log_source_with_common_page() {
     let dir = tempfile::tempdir().unwrap();
     let mut app = connected(paths(&dir, Profile::Mac), Arc::default());
     // Model an inaccessible source alongside the log read by the worker.
@@ -120,46 +119,43 @@ fn mac_provider_diagnostics_share_scan_export_and_privacy_with_common_page() {
     assert!(stats.scanned && stats.files == 1 && stats.events > 0);
     stats.unavailable = 2;
     stats.size_bytes = 1_572_864;
-    for private in [false, true] {
-        app.dispatch(Action::SetPrivacy(private)).unwrap();
-        pump(&mut app);
-        for id in ["codex", "claude"] {
-            app.dispatch(Action::SelectProvider(id.into())).unwrap();
-            let shortcut = app
-                .render()
-                .rows
-                .into_iter()
-                .find(|row| row.title == "Device diagnostics")
-                .unwrap();
-            app.dispatch(shortcut.action.unwrap()).unwrap();
-            let via_provider = app.render();
-            assert_eq!(via_provider.section, Section::Diagnostics);
-            let rows = via_provider.rows;
-            let summary = rows.iter().find(|r| r.title == id).unwrap();
-            assert_eq!(summary.detail, shortcut.detail);
-            if id == "codex" {
-                assert!(summary.detail.starts_with("1 file at last scan"));
-                assert!(summary.detail.ends_with("1.5 MiB"));
+    pump(&mut app);
+    for id in ["codex", "claude"] {
+        app.dispatch(Action::SelectProvider(id.into())).unwrap();
+        let shortcut = app
+            .render()
+            .rows
+            .into_iter()
+            .find(|row| row.title == "Device diagnostics")
+            .unwrap();
+        app.dispatch(shortcut.action.unwrap()).unwrap();
+        let via_provider = app.render();
+        assert_eq!(via_provider.section, Section::Diagnostics);
+        let rows = via_provider.rows;
+        let summary = rows.iter().find(|r| r.title == id).unwrap();
+        assert_eq!(summary.detail, shortcut.detail);
+        if id == "codex" {
+            assert!(summary.detail.starts_with("1 file at last scan"));
+            assert!(summary.detail.ends_with("1.5 MiB"));
+            assert!(
+                rows.iter()
+                    .any(|r| r.title == "Unreadable sources" && r.detail.starts_with("2 · "))
+            );
+            for name in ["First · latest", "Source checked", "CLI snapshot exported"] {
                 assert!(
-                    rows.iter()
-                        .any(|r| r.title == "Unreadable sources" && r.detail.starts_with("2 · "))
+                    rows.iter().any(|r| r.title == name
+                        && !r.detail.is_empty()
+                        && !r.detail.contains('—')),
+                    "{name}"
                 );
-                for name in ["First · latest", "Source checked", "CLI snapshot exported"] {
-                    assert!(
-                        rows.iter().any(|r| r.title == name
-                            && !r.detail.is_empty()
-                            && !r.detail.contains('—')),
-                        "{name}"
-                    );
-                }
             }
-            assert_eq!(rows.iter().any(|r| r.title == "Log source"), !private);
-            app.dispatch(Action::OpenSection(Section::Providers))
-                .unwrap();
-            app.dispatch(Action::OpenSection(Section::Diagnostics))
-                .unwrap();
-            assert_eq!(app.render().rows, rows);
         }
+        assert!(rows.iter().any(|r| r.title == "Log source"));
+        app.dispatch(Action::OpenSection(Section::Providers))
+            .unwrap();
+        app.dispatch(Action::OpenSection(Section::Diagnostics))
+            .unwrap();
+        assert_eq!(app.render().rows, rows);
     }
     assert!(app.stop());
 }

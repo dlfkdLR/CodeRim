@@ -13,7 +13,7 @@ use std::{
 };
 
 /// Opaque storage session key → display title and project. Empty fields mean
-/// no valid label. Do not persist the map or use it in privacy mode.
+/// no valid label. Do not persist the map.
 pub type CodexNames = BTreeMap<String, (String, String)>;
 
 /// Read labels without starting activity monitoring. Call from a worker using

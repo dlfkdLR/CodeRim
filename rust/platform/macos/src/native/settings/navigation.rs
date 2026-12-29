@@ -2,7 +2,7 @@ use super::*;
 use std::cell::RefCell;
 
 /// Keep destinations and the origin of Back navigation in memory only. The
-/// search string stays in the engine and is discarded on privacy changes.
+/// search string stays in the engine.
 #[derive(Default)]
 pub(super) struct Navigation {
     origin: RefCell<Option<Origin>>,
@@ -102,7 +102,6 @@ impl Settings {
         let same_section = from.section == to.section;
         let usage = &self.navigation.usage;
         if !same_section
-            || from.privacy != to.privacy
             || to.section != Section::Usage
             || from.usage.as_ref().map(|p| p.navigation_epoch)
                 != to.usage.as_ref().map(|p| p.navigation_epoch)
@@ -156,7 +155,7 @@ impl Settings {
         let back_notch = to.section == Section::Notch
             && from.section == Section::Providers
             && from.selected_provider.as_deref() == Some("ollama");
-        if from.privacy != to.privacy || !(providers || enter_notch || back_notch) {
+        if !(providers || enter_notch || back_notch) {
             self.navigation.origin.take();
         } else if enter_notch || (selected && from.selected_provider.is_none()) {
             let top = self.scroll.documentVisibleRect().origin.y;
@@ -180,7 +179,6 @@ impl Settings {
         }
         !same_section
             || selected
-            || from.privacy != to.privacy
             || from.search != to.search
             || from.reviewing != to.reviewing
             || from.usage.as_ref().map(|u| u.destination)

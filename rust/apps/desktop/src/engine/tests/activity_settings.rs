@@ -53,6 +53,51 @@ fn startup_choices_have_distinct_destinations_and_start_empty_stays_empty() {
 }
 
 #[test]
+fn update_switches_follow_sparkle_without_changing_refresh_or_local_preferences() {
+    use coderim_presentation::focus::UpdateMode::{Install, Manual, Notify};
+    let tmp = tempfile::tempdir().unwrap();
+    let mut app = build(paths(&tmp, Profile::Mac), Arc::default());
+    app.dispatch(Action::OpenSection(Section::General)).unwrap();
+    let previous = app.prefs.clone();
+    for (mode, checks, install) in [
+        (Manual, false, false),
+        (Notify, true, false),
+        (Install, true, true),
+    ] {
+        app.dispatch(Action::SystemStatus(SystemStatus {
+            automatic_updates: Some(mode),
+            ..Default::default()
+        }))
+        .unwrap();
+        let page = app.render();
+        assert_eq!(
+            page.form.switches[&command_index(&app, "automatic-updates")],
+            checks
+        );
+        assert_eq!(
+            page.form.switches[&command_index(&app, "install-updates")],
+            install
+        );
+        assert!(
+            page.rows
+                .iter()
+                .any(|row| row.action == Some(Action::CheckUpdates))
+        );
+        assert_eq!(app.prefs, previous);
+    }
+    app.dispatch(Action::SystemStatus(SystemStatus::default()))
+        .unwrap();
+    assert!(
+        !app.render()
+            .rows
+            .iter()
+            .any(|row| matches!(row.action.as_ref(),
+        Some(Action::Command(key)) if key == "automatic-updates" || key == "install-updates"))
+    );
+    assert!(app.stop());
+}
+
+#[test]
 fn approval_settings_and_external_changes_do_not_replace_a_prompt_or_enable_alerts() {
     let tmp = tempfile::tempdir().unwrap();
     let mut app = build(paths(&tmp, Profile::Mac), Arc::default());
@@ -75,7 +120,7 @@ fn approval_settings_and_external_changes_do_not_replace_a_prompt_or_enable_aler
     let status = SystemStatus {
         login: Some(true),
         notifications: Authorization::Denied,
-        automatic_updates: Some(true),
+        automatic_updates: Some(coderim_presentation::focus::UpdateMode::Install),
         ..Default::default()
     };
     app.dispatch(Action::SystemStatus(status)).unwrap();
@@ -188,9 +233,7 @@ fn diagnostics_prioritize_entry_points_and_keep_record_recovery_reachable() {
     assert!(!rendered(&app).contains("First · latest"));
     command(&mut app, "records-expand/codex");
     assert!(rendered(&app).contains("First · latest"));
-    app.dispatch(Action::SetPrivacy(true)).unwrap();
-    assert!(rendered(&app).contains("Paths hidden"));
-    assert!(!rendered(&app).contains("Open log folder"));
+    assert!(rendered(&app).contains("Open log folder"));
     app.dispatch(Action::OpenSection(Section::Information))
         .unwrap();
     let page = app.render();

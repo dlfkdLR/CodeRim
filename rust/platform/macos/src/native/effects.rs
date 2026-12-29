@@ -310,7 +310,6 @@ impl Shell {
         };
         let model = self.model.borrow();
         if self.closing.get()
-            || model.privacy
             || model.section != coderim_presentation::Section::General
             || (!self.smoke && !settings.window.isVisible())
         {
@@ -369,7 +368,7 @@ impl Shell {
                 let Some((_, panel)) = shell.panel.take() else {
                     return;
                 };
-                let value = if response == 1 && !shell.model.borrow().privacy {
+                let value = if response == 1 {
                     panel
                         .URL()
                         .filter(|url| url.isFileURL())
@@ -505,7 +504,7 @@ impl Shell {
                 Reply::Success
             }
             Effect::PreviewChime(name) => {
-                if self.smoke || self.model.borrow().privacy {
+                if self.smoke {
                     Reply::Cancel
                 } else if self
                     .notifications
@@ -522,16 +521,13 @@ impl Shell {
                     // Exercise the normal failed-request fallback without
                     // inspecting or activating any installed application.
                     Reply::Failed
-                } else if self.model.borrow().privacy {
-                    Reply::Cancel
                 } else {
                     let revision = self.model.borrow().task_revision;
                     match super::focus::activate(&self.app, owner) {
                         Ok(target) => {
                             after(self.id, Duration::from_millis(450), move |shell| {
                                 let model = shell.model.borrow();
-                                if model.privacy
-                                    || model.task_revision != revision
+                                if model.task_revision != revision
                                     || model.request.as_ref().is_none_or(|r| r.serial != serial)
                                 {
                                     return;
@@ -551,7 +547,7 @@ impl Shell {
                 directory,
                 initial,
             } => {
-                if self.model.borrow().privacy || self.smoke {
+                if self.smoke {
                     Reply::Cancel
                 } else {
                     return self.choose_path(serial, &title, directory, initial.as_deref());
@@ -569,7 +565,7 @@ impl Shell {
                 detail,
                 fields,
             } => {
-                if self.model.borrow().privacy || fields.is_empty() {
+                if fields.is_empty() {
                     Reply::Cancel
                 } else {
                     return self
@@ -577,16 +573,13 @@ impl Shell {
                 }
             }
             Effect::ShowQr { title, payload } => {
-                if !self.model.borrow().privacy
-                    && let Some(sheet) = Sheet::qr(mtm, serial, ko, &title, payload)
-                {
+                if let Some(sheet) = Sheet::qr(mtm, serial, ko, &title, payload) {
                     return self.show_sheet(sheet);
                 }
                 Reply::Failed
             }
             Effect::Open(destination) => {
-                let safe = crate::links::permitted(&destination)
-                    && !(destination.starts_with("codex:") && self.model.borrow().privacy);
+                let safe = crate::links::permitted(&destination);
                 if safe
                     && !self.smoke
                     && let Some(url) = NSURL::URLWithString(&NSString::from_str(&destination))
@@ -718,22 +711,8 @@ impl Shell {
                 return Err("Editor retained a submitted value".into());
             }
         }
-        model.privacy = true;
-        model.request = Some(Request {
-            serial: 8,
-            effect: Effect::ChoosePath {
-                initial: None,
-                title: "Select".into(),
-                directory: true,
-            },
-        });
-        self.apply(model);
-        expect(8, Reply::Cancel)?;
-        if self.panel.borrow().is_some() || self.sheet.borrow().is_some() {
-            return Err("Private picker still visible".into());
-        }
         println!(
-            "PASS expired QR dismissal, masked connection form, cleared inputs, retained blank values and private path selection"
+            "PASS expired QR dismissal, masked connection form, cleared inputs and retained blank values"
         );
         Ok(())
     }

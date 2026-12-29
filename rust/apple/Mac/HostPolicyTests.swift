@@ -38,15 +38,32 @@ private struct HostPolicyTests {
         let settings: [String: Any] = [
             "SUFeedURL": feed, "SUPublicEDKey": Data(repeating: 3, count: 32).base64EncodedString(),
             "SUEnableAutomaticChecks": false, "SUAutomaticallyUpdate": false,
-            "SUAllowsAutomaticUpdates": false, "SURequireSignedFeed": true,
+            "SUAllowsAutomaticUpdates": true, "SURequireSignedFeed": true, "SUScheduledCheckInterval": 86_400,
             "SUVerifyUpdateBeforeExtraction": true, "SUSignedFeedFailureExpirationInterval": 0,
         ]
         check(PreviewUpdates.feed(settings) == feed, "valid signed-feed settings")
         var automatic = settings
         automatic["SUEnableAutomaticChecks"] = true
         check(PreviewUpdates.feed(automatic) == feed, "scheduled signed-feed settings")
+        automatic["SUAutomaticallyUpdate"] = true
+        check(PreviewUpdates.feed(automatic) == feed, "automatic installation on a signed feed")
+        let archive = URL(string: "https://example.invalid/CodeRim-Preview-2.1.41-rust.2-macOS-universal.zip")
+        check(PreviewUpdates.accepts(channel: "rust-preview", archive: archive, signed: true), "preview archive")
+        check(!PreviewUpdates.accepts(channel: nil, archive: archive, signed: true), "no default channel")
+        check(!PreviewUpdates.accepts(channel: "rust-preview", archive: archive, signed: false), "no unsigned feed")
+        for invalid in ["http://example.invalid/CodeRim-Preview-2.1.41-rust.2-macOS-universal.zip",
+                        "https://example.invalid/CodeRim-2.2.0.zip",
+                        "https://example.invalid/CodeRim-Preview-2.2.0-macOS-universal.zip",
+                        "https://example.invalid/CodeRim-Preview-2.2.0-rust.0-macOS-universal.zip",
+                        "https://example.invalid/CodeRim-Preview-2.2.0-rust.1-macOS-universal.zip?other",
+                        "https://user@example.invalid/CodeRim-Preview-2.1.41-rust.2-macOS-universal.zip"] {
+            check(!PreviewUpdates.accepts(channel: "rust-preview", archive: URL(string: invalid), signed: true),
+                  "refuse foreign download")
+        }
         for (name, value) in [
             ("SUAllowsAutomaticUpdates", 0 as Any),
+            ("SUAllowsAutomaticUpdates", false),
+            ("SUScheduledCheckInterval", 60),
             ("SUAutomaticallyUpdate", true),
             ("SUEnableAutomaticChecks", 1),
             ("SUVerifyUpdateBeforeExtraction", 1),

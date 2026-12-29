@@ -59,7 +59,7 @@ define_class!(
 
         #[unsafe(method(codeRimPress:))]
         fn press(&self, _: &NSControl) {
-            // A synchronous redraw (paging, privacy) can remove this sender.
+            // A synchronous redraw can remove this sender.
             let _sender = self.retain();
             active(|shell| match &self.ivars().action {
                 Click::Send(_) if self.ivars().interval.get().is_some() && self.window().is_none() => {}
@@ -154,7 +154,7 @@ define_class!(
                 return;
             }
             if self.ivars().draggable && event.modifierFlags().contains(NSEventModifierFlags::Option) {
-                active(|shell| shell.notch.begin_drag(event, shell.model.borrow().privacy));
+                active(|shell| shell.notch.begin_drag(event));
             } else {
                 if self.ivars().draggable {
                     active(|shell| shell.notch.begin_press(event.locationInWindow(),shell));
@@ -261,17 +261,13 @@ impl Button {
     }
 
     /// The settings document is rebuilt when measurements arrive. Compare
-    /// controls by intent, including the two states of the same privacy switch.
+    /// controls by intent.
     pub(super) fn same_control(&self, other: &Button) -> bool {
         if self.ivars().interval.get().map(|i| i.key) != other.ivars().interval.get().map(|i| i.key)
         {
             return false;
         }
         match (&self.ivars().action, &other.ivars().action) {
-            (
-                Click::Send(DesktopAction::SetPrivacy(_)),
-                Click::Send(DesktopAction::SetPrivacy(_)),
-            ) => true,
             (Click::Send(a), Click::Send(b)) => a == b,
             _ => false,
         }

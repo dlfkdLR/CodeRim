@@ -421,12 +421,12 @@ impl App {
         };
         let list_labels =
             (self.paths.profile == Profile::Mac).then(|| usage::Labels::new(&self.prefs));
-        let hide_time = self.prefs.privacy || !self.prefs.show_time;
+        let hide_time = !self.prefs.show_time;
         let conversation = self.conversation_scope();
         let week = self.prefs.week;
         let now = Timestamp::now().to_zoned(self.zone.clone());
-        let show_sessions = self.prefs.show_sessions && !self.prefs.privacy;
-        let show_projects = self.prefs.show_projects && !self.prefs.privacy;
+        let show_sessions = self.prefs.show_sessions;
+        let show_projects = self.prefs.show_projects;
         let need_names = self.paths.profile == Profile::Mac
             || !selected.search.is_empty()
             || selected.session.is_some()
@@ -613,7 +613,6 @@ impl App {
             Completed::SignIn(update) => self.sign_in_result(update)?,
             Completed::OpenedTool(ticket, id, scope, ok) => {
                 if !self.launch_job.complete(&ticket)
-                    || self.prefs.privacy
                     || self.accounts.owner.as_deref() != Some(&id)
                     || !self.accounts.visible
                     || self

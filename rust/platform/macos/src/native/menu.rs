@@ -1,5 +1,5 @@
 use block2::RcBlock;
-use coderim_presentation::{DesktopAction, DesktopState, Section};
+use coderim_presentation::{DesktopAction, DesktopState, Section, focus::UpdateMode};
 use objc2::rc::Retained;
 use objc2::runtime::{Bool, Sel};
 use objc2::{MainThreadOnly, sel};
@@ -19,7 +19,7 @@ const UPDATES: isize = 5;
 const QUIT: isize = 6;
 const PROVIDERS: isize = 7;
 pub(super) const AUTOMATIC_CHECKS: isize = 8;
-pub(super) const PRIVACY: isize = 9;
+pub(super) const AUTOMATIC_INSTALL: isize = 9;
 const NAV_START: isize = 30;
 const SHORTCUTS: [(&str, &str, &str, &str, bool); 6] = [
     ("usage/overview", "개요", "Overview", "1", false),
@@ -79,7 +79,6 @@ struct Key {
     visible: bool,
     ko: bool,
     searchable: bool,
-    privacy: bool,
     shortcuts: [bool; 6],
 }
 
@@ -155,8 +154,7 @@ fn build(
     delegate: &Delegate,
     visible: bool,
     ko: bool,
-    privacy: bool,
-    automatic: Option<bool>,
+    automatic: Option<UpdateMode>,
 ) -> Retained<NSMenu> {
     let mtm = delegate.mtm();
     let menu = NSMenu::new(mtm);
@@ -169,11 +167,6 @@ fn build(
         (USAGE, localized(ko, "사용량 보기…", "Usage…"), "u"),
         (VISIBILITY, toggle, ""),
         (REFRESH, localized(ko, "모두 새로고침", "Refresh All"), "r"),
-        (
-            PRIVACY,
-            localized(ko, "화면 공유 모드", "Screen Sharing Mode"),
-            "",
-        ),
         (PROVIDERS, localized(ko, "제공업체…", "Providers…"), ""),
         (SETTINGS, localized(ko, "설정…", "Settings…"), ","),
         (
@@ -186,6 +179,15 @@ fn build(
             localized(ko, "업데이트 자동 확인", "Check for Updates Automatically"),
             "",
         ),
+        (
+            AUTOMATIC_INSTALL,
+            localized(
+                ko,
+                "자동 다운로드 및 설치",
+                "Download and Install Automatically",
+            ),
+            "",
+        ),
         (QUIT, localized(ko, "CodeRim 종료", "Quit CodeRim"), "q"),
     ] {
         if tag == PROVIDERS || tag == QUIT {
@@ -193,12 +195,13 @@ fn build(
         }
         let entry = item(mtm, title, key, Some(sel!(codeRimMenu:)));
         entry.setTag(tag);
-        if tag == PRIVACY {
-            entry.setState(isize::from(privacy));
-        }
-        if tag == AUTOMATIC_CHECKS {
-            let Some(enabled) = automatic else { continue };
-            entry.setState(isize::from(enabled));
+        if matches!(tag, AUTOMATIC_CHECKS | AUTOMATIC_INSTALL) {
+            let Some(mode) = automatic else { continue };
+            entry.setState(isize::from(if tag == AUTOMATIC_CHECKS {
+                mode.checks()
+            } else {
+                mode.installs()
+            }));
         }
         // SAFETY: Shell owns Delegate until the menus have been detached.
         unsafe { entry.setTarget(Some(delegate)) };
@@ -245,7 +248,7 @@ fn editing_menu(delegate: &Delegate, ko: bool, searchable: bool) -> Retained<NSM
 pub(super) struct StatusMenu {
     pub(super) item: Retained<NSStatusItem>,
     last: std::cell::Cell<Option<Key>>,
-    pub(super) automatic: std::cell::Cell<Option<bool>>,
+    pub(super) automatic: std::cell::Cell<Option<UpdateMode>>,
 }
 
 impl StatusMenu {
@@ -271,7 +274,12 @@ impl StatusMenu {
         Ok(result)
     }
 
-    pub fn set_automatic(&self, enabled: Option<bool>, delegate: &Delegate, model: &DesktopState) {
+    pub fn set_automatic(
+        &self,
+        enabled: Option<UpdateMode>,
+        delegate: &Delegate,
+        model: &DesktopState,
+    ) {
         if self.automatic.replace(enabled) != enabled {
             self.last.set(None);
             self.update(delegate, model);
@@ -293,21 +301,12 @@ impl StatusMenu {
             visible: model.visible,
             ko: model.ko,
             searchable,
-            privacy: model.privacy,
             shortcuts: enabled(model),
         };
         if self.last.replace(Some(key)) == Some(key) {
             return;
         }
-        let create_menu = || {
-            build(
-                delegate,
-                model.visible,
-                model.ko,
-                model.privacy,
-                self.automatic.get(),
-            )
-        };
+        let create_menu = || build(delegate, model.visible, model.ko, self.automatic.get());
         self.item.setMenu(Some(&create_menu()));
         let menu = NSMenu::new(mtm);
         let application = NSMenuItem::new(mtm);
