@@ -28,8 +28,8 @@
     "en": "Use a separate installation"
   },
   "builds": {
-    "ko": "Mac은 기존 Swift 앱에서 처음 한 번 직접 전환하면 Rust 전용 채널로 서명된 업데이트를 받습니다. 일반 설정에서 이전 CodeRim의 저장 계정을 연결할 수 있습니다. 정식 버전은 2.1.41입니다. Windows 파일은 로컬 빌드용입니다.",
-    "en": "On Mac, install once to switch from Swift and receive signed updates on the Rust channel. Link previous CodeRim accounts in General. The stable release remains 2.1.41. Windows archives are local build outputs."
+    "ko": "Mac은 기존 Swift 앱에서 처음 한 번 직접 전환하면 Rust 전용 채널로 서명된 업데이트를 받습니다. 제공업체의 계정 관리에서 계정을 새로 추가하세요. 정식 버전은 2.1.41입니다. Windows 파일은 로컬 빌드용입니다.",
+    "en": "On Mac, install once to switch from Swift and receive signed updates on the Rust channel. Add accounts in Providers → Manage accounts. The stable release remains 2.1.41. Windows archives are local build outputs."
   },
   "mac": {
     "ko": "Mac은 같은 이름의 DMG로도 설치할 수 있습니다. Mac은 로컬 서명본이며 Windows 설치 및 게시자 서명 검증은 대기 중입니다. 운영체제의 보호 설정을 유지하세요.",

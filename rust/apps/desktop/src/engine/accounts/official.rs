@@ -148,9 +148,7 @@ impl Check {
         let root = self.home()?;
         if let Some(selected) = &self.monitor.selected {
             let saved = Account::load(self.vault.as_ref(), &self.id, selected).ok()?;
-            if saved.previous.is_none()
-                && saved.folder.canonicalize().ok()? == root.canonicalize().ok()?
-            {
+            if saved.folder.canonicalize().ok()? == root.canonicalize().ok()? {
                 return None;
             }
         }
@@ -158,11 +156,7 @@ impl Check {
         let program = self.driver.tool(&self.request()?, &self.paths.home)?;
         let require_id = target.needs_codex_id(&self.id);
         let previous = self.identify(&root, require_id)?;
-        let verified_target = if target.previous.is_some() {
-            coderim_runtime::legacy_vault::resolve(self.vault.as_ref(), &self.id, &target).ok()?
-        } else {
-            self.identify(&target.folder, require_id)?
-        };
+        let verified_target = self.identify(&target.folder, require_id)?;
         if previous.scope == target.scope || verified_target != target {
             return None;
         }
@@ -252,8 +246,7 @@ impl Check {
                     && actual.as_ref().is_some_and(|a| {
                         a.scope == plan.target.scope
                             && a.label == plan.target.label
-                            && (plan.target.previous.is_some()
-                                || a.workspace == plan.target.workspace)
+                            && a.workspace == plan.target.workspace
                     })
                     && Account::load(self.vault.as_ref(), &self.id, &plan.key).as_ref()
                         == Ok(&plan.target);
@@ -312,12 +305,7 @@ impl Check {
                     let _ = fs::remove_dir(&folder); // only succeeds while empty
                     return None;
                 }
-                let require_id = self.id == "codex"
-                    && self.monitor.accounts.iter().any(|key| {
-                        Account::load(self.vault.as_ref(), &self.id, key)
-                            .is_ok_and(|a| a.previous.is_some())
-                    });
-                self.identify(&folder, require_id).map(Outcome::Added)
+                self.identify(&folder, false).map(Outcome::Added)
             }
         }
     }

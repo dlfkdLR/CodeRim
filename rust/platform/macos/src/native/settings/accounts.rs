@@ -243,9 +243,7 @@ impl Accounts {
             .filter(|row| !footer_keys.contains(&command(row)))
             .peekable();
         while let Some(row) = rows.next() {
-            if command(row).starts_with("previous/") {
-                page.row(row);
-            } else if let Some((_, key)) = command(row).split_once('/') {
+            if let Some((_, key)) = command(row).split_once('/') {
                 let mut group = vec![row];
                 while let Some(next) = rows.next_if(|n| {
                     command(n)

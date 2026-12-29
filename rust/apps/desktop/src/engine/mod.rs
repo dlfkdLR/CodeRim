@@ -43,7 +43,6 @@ pub(super) mod flow;
 mod jobs;
 mod mobile;
 mod options;
-mod previous;
 mod remote;
 mod signin;
 #[cfg(test)]
@@ -167,8 +166,6 @@ enum Completed {
 }
 #[derive(Clone, PartialEq)]
 enum Pending {
-    ReadPrevious(String),
-    ApplyPrevious(Box<coderim_runtime::legacy_vault::Review>),
     SignIn(String),
     Rollback,
     PurgeCopies,
@@ -584,7 +581,7 @@ impl App {
 }
 
 #[cfg(any(target_os = "macos", windows))]
-pub fn run() -> std::result::Result<(), String> {
+pub fn run(show_setup: bool) -> std::result::Result<(), String> {
     let (actions, events) = mpsc::channel();
     let (updates, frames) = mpsc::channel();
     let mut app = App::open(
@@ -594,6 +591,10 @@ pub fn run() -> std::result::Result<(), String> {
         providers::fetch,
     )
     .map_err(|e| e.to_string())?;
+    if show_setup {
+        app.section = Section::General;
+        app.request(Effect::ShowSettings, Response::Native);
+    }
     let initial = app.render();
     let task = std::thread::Builder::new()
         .name("coderim-runtime".to_owned())

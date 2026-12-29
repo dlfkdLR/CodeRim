@@ -6,7 +6,6 @@ pub mod analytics;
 pub mod diagnostics;
 pub mod history;
 pub mod legacy;
-pub mod legacy_vault;
 pub mod profile;
 pub mod refresh;
 pub mod settings;

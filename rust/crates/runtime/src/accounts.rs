@@ -9,17 +9,16 @@ use coderim_providers::{Failure, Identity, MeasuredAccount, Request};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
+// Reject obsolete account references instead of interpreting their synthetic
+// folders as ordinary, signed-in tool profiles.
 #[derive(Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 pub struct Account {
     pub label: String,
     pub workspace: String,
     pub scope: String,
     pub folder: PathBuf,
     pub default_folder: bool,
-    /// An opaque binding to a saved CodeRim account. No credential is part
-    /// of this model, the settings file or its backups.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub previous: Option<String>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub require_codex_account_id: bool,
 }
@@ -31,20 +30,17 @@ impl Account {
             scope: identity.scope,
             folder,
             default_folder,
-            previous: None,
             require_codex_account_id: false,
         };
         value.check()?;
         Ok(value)
     }
     pub fn needs_codex_id(&self, id: &str) -> bool {
-        id == "codex" && (self.previous.is_some() || self.require_codex_account_id)
+        id == "codex" && self.require_codex_account_id
     }
 
     fn check(&self) -> Result<(), Failure> {
-        if self.previous.as_ref().is_some_and(|reference| {
-            reference.len() != 64 || !reference.bytes().all(|c| c.is_ascii_hexdigit())
-        }) || !self.folder.is_absolute()
+        if !self.folder.is_absolute()
             || self.scope.len() != 64
             || !self.scope.bytes().all(|b| b.is_ascii_hexdigit())
             || [&self.label, &self.workspace]
@@ -99,34 +95,8 @@ impl Account {
         monitor.accounts.retain(|k| k != key);
         Ok(())
     }
-    /// Some old account stores do not have a permanent CLI directory.
-    /// A linked Claude account selects a status-line scope. Codex must
-    /// additionally match the official tool's authenticated principal.
-    pub fn link_request(&self, vault: &dyn Vault, request: &mut Request) -> Result<(), Failure> {
-        if self.previous.is_none() {
-            return self.apply(request);
-        }
-        if request.profile != coderim_contracts::Profile::Mac {
-            return Err(Failure::Unsupported);
-        }
-        crate::legacy_vault::resolve(vault, &request.id, self)?;
-        match request.id.as_str() {
-            "claude" => {
-                request
-                    .config
-                    .insert("account_scope".into(), self.scope.clone());
-            }
-            "codex" => request.require_codex_account_id = true,
-            _ => return Err(Failure::Invalid),
-        }
-        Ok(())
-    }
-
     pub fn apply(&self, request: &mut Request) -> Result<(), Failure> {
         self.check()?;
-        if self.previous.is_some() {
-            return Err(Failure::NeedsAuth);
-        }
         request.require_codex_account_id = self.needs_codex_id(&request.id);
         select_folder(request, &self.folder, self.default_folder)
     }
@@ -180,18 +150,11 @@ pub fn checked_fetch(
         return fetch(request);
     };
     let selected = Account::load(vault, &request.id, key)?;
-    selected.link_request(vault, request)?;
-    let verify = |request: &Request| -> Result<String, Failure> {
-        if selected.previous.is_some() && request.id == "claude" {
-            return Ok(crate::legacy_vault::resolve(vault, "claude", &selected)?.scope);
-        }
-        Ok(probe(request)?.scope)
-    };
-    // A linked Codex reading uses the actual owner returned by the signed
-    // app-server in one bracketed exchange. Additional probes would each
-    // start a new server and request the same quota again.
+    selected.apply(request)?;
+    // For profiles with an in-band account ID the quota response already
+    // verifies the principal without starting another app-server.
     let in_band = request.require_codex_account_id;
-    if !in_band && verify(request)? != selected.scope {
+    if !in_band && probe(request)?.scope != selected.scope {
         return Err(Failure::NeedsAuth);
     }
     let value = fetch(request);
@@ -203,9 +166,9 @@ pub fn checked_fetch(
     // The refresh policy may retain old readings on a temporary outage.
     // Recheck the identity even when the service failed before returning data.
     if !in_band {
-        match verify(request) {
+        match probe(request) {
             Err(Failure::Cancelled) => return Err(Failure::Cancelled),
-            Ok(scope) if scope == selected.scope => (),
+            Ok(identity) if identity.scope == selected.scope => (),
             _ => return Err(Failure::NeedsAuth),
         }
     }
@@ -216,11 +179,7 @@ pub fn checked_fetch(
         // case both explicit profile probes must still match.
         MeasuredAccount::Unreported => !in_band,
     };
-    if !matches_reading
-        || (selected.previous.is_some()
-            && crate::legacy_vault::resolve(vault, &request.id, &selected).is_err())
-        || Account::load(vault, &request.id, key).as_ref() != Ok(&selected)
-    {
+    if !matches_reading || Account::load(vault, &request.id, key).as_ref() != Ok(&selected) {
         return Err(Failure::NeedsAuth);
     }
     value

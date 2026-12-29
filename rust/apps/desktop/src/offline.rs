@@ -20,6 +20,7 @@ use std::{
 
 pub const HELP: &str = "CodeRim Preview
   coderim-desktop                         Start the desktop app
+  coderim-desktop --setup                 Open General settings without resetting preferences
   coderim-desktop --self-test             Verify native shell and exit
   coderim-desktop --self-test-flow NEW_DIR Run an isolated UI, collector and snapshot test
   coderim-desktop --self-test-catalog NEW_DIR FIXTURES Verify all providers in isolation

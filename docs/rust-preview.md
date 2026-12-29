@@ -20,19 +20,19 @@ On Mac, **General → Updates** offers **Check for updates automatically** and *
 
 Mac checks the [dedicated Rust preview feed](https://raw.githubusercontent.com/dlfkdLR/CodeRim/update-feed/preview/appcast.xml) for higher build numbers. Sparkle verifies both the feed and the ZIP with the preview public key. Stable installations remain on their original channel.
 
-### Previous CodeRim accounts and connection settings
+### Set up accounts on Mac
 
-1. In **General → Previous CodeRim accounts**, choose **Link saved Codex accounts** or **Link saved Claude Code accounts**. Allow access to that service’s Keychain item, review the account and workspace list and confirm.
-2. Connect the service in **Providers** and open **Manage accounts**. CodeRim references the saved identity without copying login sessions. If the official tool is signed in to a different account, sign in to the matching one or add a verified profile folder. If Codex omits the account ID, the email and plan alone cannot verify a match. Claude Code may need status line integration and a new response.
-3. For Ollama and other supported services, use **Providers → your service → Import previous connection**. Only approved settings are saved to new Keychain items. Existing configurations are skipped. Imported services stay paused until you resume them.
+1. Connect Codex or Claude Code in **Providers** and open **Manage accounts**.
+2. Choose **＋ Add Account…**, specify a new folder, and sign in through the official tool. To use a signed-in profile, select its folder with the folder button. Choose **Save Default** to register the current default login.
+3. For services that need an API key, enter the connection details in the provider's settings.
 
-Keep the previous Keychain items. Removing a link in the Rust app leaves the source intact. Browser cookies, external login sessions and executable paths are excluded. Follow the separate steps below to migrate history.
+The Rust app does not read accounts or connection details from the Swift app's Keychain entries. Forgetting a profile in CodeRim leaves the official tool's login and files in place. Follow the separate steps below to migrate usage history.
 
 Before manually moving, replacing or removing the preview, disconnect the Claude status line in Providers, turn off **General → Open at login** and choose **Diagnostics → Unlink CLI** on Mac if enabled. Choose **Quit CodeRim** from the menu or tray. Closing the window leaves the app running. Keep the data folder and previous build. Reconnect only the options you want.
 
 ## Find your way around on Mac
 
-Open the menu bar icon and choose **Usage…** (⌘U) or **Settings…** (⌘,). Settings returns to the last pane. In **General**, set the language, refresh interval and start of week. You can set up Codex now or **Start without providers**.
+Open the menu bar icon and choose **Usage…** (⌘U) or **Settings…** (⌘,). Settings returns to the last pane. In **General**, set the language, refresh interval and start of week. Choose **Set up Codex** or **Browse providers** to get started.
 
 In **Providers**, search by service name or ID. Open a result to review the connection options, then choose **Connect** when ready. Return to the list to select another service. For Codex and Claude Code, **Collect device usage** and **Check account limits** work independently. Turning off limit checks clears shared limits and stops limit alerts. **Disconnect monitoring** keeps the login and local history.
 

@@ -7,9 +7,9 @@ mod analysis;
 mod connections;
 mod conversation;
 mod deletion;
+mod fresh_accounts;
 mod monitoring;
 mod phone_preview;
-mod previous;
 mod restoration;
 mod session_jumps;
 mod source_clock;
@@ -19,13 +19,6 @@ mod widget;
 #[derive(Default)]
 pub(super) struct Memory(Mutex<BTreeMap<(String, String), String>>);
 impl Vault for Memory {
-    fn previous(
-        &self,
-        item: coderim_runtime::legacy_vault::Item<'_>,
-    ) -> std::result::Result<coderim_runtime::legacy_vault::ItemBytes, VaultError> {
-        let (service, name) = item.address()?;
-        self.load(service, name).map(|s| s.into_bytes().into())
-    }
     fn load(&self, id: &str, k: &str) -> std::result::Result<String, VaultError> {
         self.0
             .lock()
