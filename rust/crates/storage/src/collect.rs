@@ -170,7 +170,9 @@ fn walk_logs(
     const MAX_PENDING_READERS: usize = 8;
     enum Work {
         Open(PathBuf),
-        Resume(fs::ReadDir),
+        // A Windows directory iterator carries a large inline search buffer.
+        // Only interrupted probes need one, never the full collector's path queue.
+        Resume(Box<fs::ReadDir>),
     }
 
     let meta = fs::symlink_metadata(root)?;
@@ -181,7 +183,7 @@ fn walk_logs(
     let mut unavailable = 0;
     while let Some(work) = folders.pop() {
         let mut entries = match work {
-            Work::Resume(iter) => iter,
+            Work::Resume(iter) => *iter,
             // A run of empty directories needs checks between directory opens.
             Work::Open(_) if files.is_none() && !keep_running() => return Err(Error::Cancelled),
             Work::Open(dir) => match fs::read_dir(dir) {
@@ -226,7 +228,7 @@ fn walk_logs(
                 // Check a project's contents before listing all its siblings.
                 // Bound open handles, falling back to queued paths at depth.
                 if files.is_none() && folders.len() < MAX_PENDING_READERS {
-                    folders.push(Work::Resume(entries));
+                    folders.push(Work::Resume(Box::new(entries)));
                     folders.push(Work::Open(path));
                     break;
                 }
