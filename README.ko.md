@@ -12,7 +12,9 @@ CodeRim은 작은 가장자리 노치에서 코딩 도구의 사용 한도, 초�
 
 **[Rust macOS 시험판 다운로드](https://github.com/dlfkdLR/CodeRim/releases/tag/v2.1.41-rust.3)** · [빌드와 테스트](rust/README.md) · [시험판 사용 안내](docs/ko/rust-preview.md) · [검증 보고서](Documentation/RustRewrite/evidence/Final.md)
 
-시험판은 별도 앱 ID와 데이터 폴더, `coderim-preview` 명령을 사용합니다. 기존 Swift 앱에서 한 번 직접 전환하면 Rust 전용 피드로 업데이트를 받습니다. 계정은 제공업체의 계정 관리에서 새로 추가하세요. 아래 다운로드 링크는 기존 정식 버전을 가리킵니다.
+시험판은 별도 앱 ID와 데이터 폴더, `coderim-preview` 명령을 사용합니다. 기존 Swift 앱에서 한 번 직접 전환하면 Rust 전용 피드로 업데이트를 받습니다. 아래 다운로드 링크는 기존 정식 버전을 가리킵니다.
+
+**현재 소스로 빌드한 macOS 시험판**은 로그인 정보나 기기의 세션 기록으로 Codex와 Claude Code를 자동으로 감지합니다. 프로필을 저장하지 않아도 **일반 → 이 Mac → 사용량 보기**에서 기기 합계를 확인할 수 있습니다. 이미 iPhone이 연결돼 있다면 새 서비스는 검토한 뒤 직접 연결하세요. 계정 한도와 ChatGPT 이력은 따로 켤 수 있습니다.
 
 ## 플랫폼별 기능
 
@@ -45,7 +47,7 @@ brew install --cask dlfkdLR/tap/coderim
 
 macOS 2.1.41 앱은 **Developer ID로 서명되고 Apple 공증을 받았습니다**. [설치·첫 실행](docs/ko/installation.md)에서 체크섬·일반적인 macOS 검증·CodexMeter 이전을 확인합니다. Homebrew가 cask나 이전 앱을 찾지 못하면 [복구 안내](docs/ko/troubleshooting.md#homebrew-cannot-find-the-coderim-cask)를 따릅니다.
 
-**Settings → Providers → Add Provider**에서 도구를 연결하고 링에 포인터를 올립니다. [시작하기](docs/ko/getting-started.md).
+정식 버전에서는 **Settings → Providers → Add Provider**에서 도구를 연결하고 링에 포인터를 올립니다. [시작하기](docs/ko/getting-started.md).
 
 ### Windows
 

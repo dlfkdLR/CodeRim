@@ -12,7 +12,9 @@ CodeRim keeps coding-assistant usage limits, reset times, and session activity v
 
 **[Download the Rust macOS preview](https://github.com/dlfkdLR/CodeRim/releases/tag/v2.1.41-rust.3)** · [Build and test](rust/README.md) · [Try the preview](docs/rust-preview.md) · [Verification report in Korean](Documentation/RustRewrite/evidence/Final.md)
 
-The preview uses a separate app ID, data folder, and `coderim-preview` command. Install once to switch from Swift to the dedicated Rust feed. Add accounts in Providers → Manage accounts. The release downloads below still point to the stable version.
+The preview uses a separate app ID, data folder, and `coderim-preview` command. Install once to switch from Swift to the dedicated Rust feed. The release downloads below still point to the stable version.
+
+**In the current macOS source build**, the Rust preview detects Codex and Claude Code from the tool’s sign-in information or a nonempty local session log. Open **General → On this Mac → View usage** for device totals. No saved profile is needed. If you’ve paired an iPhone, review new services before connecting them. Account limits and ChatGPT history are optional.
 
 ## Features by platform
 
@@ -45,7 +47,7 @@ brew install --cask dlfkdLR/tap/coderim
 
 The macOS 2.1.41 app is **Developer ID signed and Apple-notarized**. See [installation and first launch](docs/installation.md) for checksums, normal macOS verification, and CodexMeter migration. If Homebrew cannot find the cask or old app, use the [repair guide](docs/troubleshooting.md#homebrew-cannot-find-the-coderim-cask).
 
-Open **Settings → Providers → Add Provider**, connect your tools, then hover a ring. [Get started](docs/getting-started.md).
+In the stable app, open **Settings → Providers → Add Provider**, connect your tools, then hover a ring. [Get started](docs/getting-started.md).
 
 ### Windows
 

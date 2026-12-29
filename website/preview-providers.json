@@ -154,8 +154,8 @@
       "id": "claude",
       "name": "Claude Code",
       "icon": "Claude.svg",
-      "en": "Connect the Claude Code status line, start a new session and wait for a response.",
-      "ko": "Claude Code 상태 줄을 연결한 뒤 새 세션에서 첫 응답을 받으세요.",
+      "en": "On Mac, turn on “Check account limits” if it’s off. Connect the status line and wait for the first reply in a new Claude Code session.",
+      "ko": "Mac에서 ‘계정 한도 조회’가 꺼져 있으면 켜세요. Claude 상태 줄을 연결한 뒤 새 세션에서 첫 응답을 받으세요.",
       "paid": false,
       "fields": [],
       "units": [

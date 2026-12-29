@@ -16,31 +16,46 @@ Quit the previous CodeRim and retain your data and backups. On Mac, verify the d
 
 On Mac you can also install from the matching `.dmg`. The app uses an ad hoc signature and lacks a Developer ID signature and Apple notarization. macOS may block first launch. Keep system protections enabled. Windows signing and installation and Intel Mac execution still need verification.
 
-On Mac, **General → Updates** offers **Check for updates automatically** and **Download and install automatically**. By default, CodeRim checks daily, downloads signed previews and installs them when you quit. macOS may ask for approval. Turn off automatic installation to be asked before downloading. Turn off automatic checks to use **Check for updates** on demand. Usage refresh settings are independent. A download icon in the menu bar signals a pending update prompt. Choose **View Available Update** to review it.
+On Mac, choose a mode under **General → App updates**. The default, **Auto-install**, checks daily, downloads signed previews and installs them when you quit. macOS may ask for approval. **Notify me** asks before downloading. **Manual** checks only when requested. Use **Check now** in any mode. Usage refresh settings are independent. When a download icon appears in the menu bar, choose **View Available Update** to review the prompt.
 
 Mac checks the [dedicated Rust preview feed](https://raw.githubusercontent.com/dlfkdLR/CodeRim/update-feed/preview/appcast.xml) for higher build numbers. Sparkle verifies both the feed and the ZIP with the preview public key. Stable installations remain on their original channel.
 
-### Set up accounts on Mac
-
-1. Connect Codex or Claude Code in **Providers** and open **Manage accounts**.
-2. Choose **＋ Add Account…**, specify a new folder, and sign in through the official tool. To use a signed-in profile, select its folder with the folder button. Choose **Save Default** to register the current default login.
-3. For services that need an API key, enter the connection details in the provider's settings.
-
-The Rust app does not read accounts or connection details from the Swift app's Keychain entries. Forgetting a profile in CodeRim leaves the official tool's login and files in place. Follow the separate steps below to migrate usage history.
-
 Before manually moving, replacing or removing the preview, disconnect the Claude status line in Providers, turn off **General → Open at login** and choose **Diagnostics → Unlink CLI** on Mac if enabled. Choose **Quit CodeRim** from the menu or tray. Closing the window leaves the app running. Keep the data folder and previous build. Reconnect only the options you want.
 
-## Find your way around on Mac
+## See usage on this Mac
 
-Open the menu bar icon and choose **Usage…** (⌘U) or **Settings…** (⌘,). Settings returns to the last pane. In **General**, set the language, refresh interval and start of week. Choose **Set up Codex** or **Browse providers** to get started.
+In the current macOS source build, CodeRim detects Codex and Claude Code from the tool’s sign-in information or a nonempty local session log. With default settings, you can see device usage without adding a provider or saving a profile.
 
-In **Providers**, search by service name or ID. Open a result to review the connection options, then choose **Connect** when ready. Return to the list to select another service. For Codex and Claude Code, **Collect device usage** and **Check account limits** work independently. Turning off limit checks clears shared limits and stops limit alerts. **Disconnect monitoring** keeps the login and local history.
+1. From the menu bar, open **Settings…** (⌘,) → **General**. Sign in or start a task in Codex or Claude Code. With the default settings, CodeRim detects new tools while the app stays open. Choose **Check again** for an immediate check.
+2. Under **On this Mac**, choose **View usage** beside the tool. **Overview** shows that tool’s totals across accounts on this Mac. Session logs can contribute usage even when the sign-in is unverified.
+3. If totals are missing, start a session and choose **Refresh All** (⌘R). In **General → Refresh interval → Manual**, use this command to read new logs. CodeRim still checks for tools at launch and wake, but skips periodic checks. Task monitoring and iPhone sharing have separate settings.
+
+Automatic setup enables device usage only. Account limits and ChatGPT history stay off. CodeRim keeps your selected profile and respects disabled settings. **Accounts** shows the tool’s current sign-in separately from profiles you save in CodeRim.
+
+- **Reconnect a tool.** Disconnected tools stay disconnected. In **General**, press ⌘F and search for `reconnect Codex` or `reconnect Claude`. Open the tool’s settings from the results and choose **Connect**. CodeRim keeps your previous choices for **Collect device usage** and **Check account limits**.
+- **Choose which tools to detect.** Before connecting a tool, press ⌘F in **General** and search for `Codex setup` or `Claude setup`. Turn **Detect automatically on this Mac** on or off for that tool. Turning it back on checks for the tool immediately.
+- **Connect manually.** In the new tool’s setup, choose **Use logs only** or **Include limits**. Adding it directly from **Add Provider…** enables device usage only.
+- **If an iPhone is paired**, review the tool under **General → On this Mac** and choose one of those two options to connect. Readings for the options you enable can then be shared with the phone.
+
+## Find settings and providers on Mac
+
+In **General**, press ⌘F and search for `refresh` or `새로고침`. Search includes controls inside collapsed groups. Press Esc to clear it. To change the start of the week, open **Usage display → Start of week**.
+
+In **Providers**, press ⌘F to search both added and available services, or choose **Add Provider…** to browse. Search by name or ID. Both `Claude Code` and `클로드 코드` work in either language. Enter API keys in the app only.
+
+In **Providers**, open Codex or Claude Code to set **Collect device usage** and **Check account limits** independently. You can also turn on account checks in **Usage → Limits** (⌘3). Turning off limit checks clears shared limits and stops limit alerts.
+
+If CodeRim can’t find the Codex CLI, expand **Codex CLI** in setup and select the executable or enter its absolute path. For an existing connection, open **Providers → Codex → Manage connection**.
+
+To see Claude Code limits, open **Providers → Claude Code**, turn on **Check account limits** and choose **Connect status line**. On [supported plans](https://code.claude.com/docs/en/statusline#rate-limit-usage), limits appear after the first reply in a new Claude Code session. To replace or disconnect an existing configuration, open **Manage existing status line**. If limit checks are off, expand **Claude status line** first. Device history works without a status line connection.
+
+Use **Providers → Edit** to reorder services or choose **Stop Monitoring**. Your login and device history stay in place. Detection leaves paused and disconnected services alone. Open a paused provider and choose **Resume monitoring**. To reconnect a removed provider, find it in **Providers** and choose **Connect**.
 
 ## Import or switch history
 
 **Quit 2.1.41** before importing. Keep the original data and a backup. The preview reads the source without editing it. Activation briefly needs write access to lock SQLite while it rechecks the original.
 
-- **Mac** — Open **General**, **Providers** with the search cleared, or **Diagnostics**. Choose **Import Swift history** for an empty preview, or **History migration and recovery** if you already have services or records. Select the folder containing `CodexMeter.sqlite` or `Claude.sqlite`. You can keep services connected.
+- **Mac** — Open **Diagnostics**. Choose **Review Swift migration** for an empty preview, or **History migration and recovery** if you already have services or records. Select the folder containing `CodexMeter.sqlite` or `Claude.sqlite`. You can keep services connected. The preview does not restore accounts or credentials from the Swift app’s Keychain.
 - **Windows** — Before adding services to an empty preview, choose **Import 2.1.41 history** and enter the full path to the folder containing `usage.sqlite`.
 
 Compare daily, weekly, monthly and lifetime totals. Check for missing logs, exclusions, uncertain duplicates and unsupported settings. A first import uses **Activate verified copies**. Provider order, mute, start of week and supported display settings can transfer. Set up integrations separately.
@@ -89,7 +104,11 @@ You can also use `coderim-preview doctor` after installing the Mac link in Diagn
 
 On Mac, `usage` lists enabled services in your chosen order. `usage --provider all --format json` includes all 70 entries in a new preview snapshot. Requesting an unselected service by ID returns `disabled`. A service missing from an older file returns exit code 69.
 
-In **Diagnostics**, compare the last usage event, **Source checked** and **CLI snapshot exported**. A successful scan counts even if the logs have not changed. Missing or unreadable sources and exporting again do not advance the check time. Mac local usage becomes stale after five minutes without a successful check. `doctor` shows the latest check and export times. If the date or time zone changed, refresh to recalculate today's totals.
+In **Diagnostics**, compare the last usage event, **Source checked** and **CLI snapshot exported**. A successful scan counts even if the logs have not changed. Missing or unreadable sources and exporting again do not advance the check time. Mac local usage becomes stale after five minutes without a successful check. `doctor` shows the latest check and export times. On Mac, CodeRim recalculates today's totals at midnight and on wake. After switching time zones, activate the app or refresh for an immediate update.
+
+In **Diagnostics → Device history by provider** on Mac, choose a tool to reveal the first and latest events, log paths, rebuild and deletion controls. Read errors and interrupted deletions stay visible when collapsed.
+
+If you see **Save pending**, check free space and write access, then choose **Diagnostics → Retry save**. This writes only the failed snapshot or alert state and preserves your choice about account limits. Wake and refresh also retry pending saves.
 
 ## Connect a service
 
@@ -103,20 +122,28 @@ Saved credentials use the OS credential store. To use **Sign in with browser**, 
 
 ## Codex and Claude Code accounts
 
-On Mac, go to **Providers → Codex or Claude Code → Manage accounts**. Resume monitoring first if paused. **Save default account** saves a reference to your current login. **Add signed-in profile** accepts an existing `CODEX_HOME` or `CLAUDE_CONFIG_DIR` folder. For another login, choose **Sign in with the official tool**, enter a full path for a new folder and complete sign-in within five minutes. Forgetting a profile leaves the tool's files and login in place.
+On Mac, choose **Accounts** beside the tool in **General → On this Mac**, or open **Providers → Codex or Claude Code → Manage accounts**. Resume monitoring first if paused.
+
+If Codex reports only a sign-in method, such as **API key connection**, CodeRim can show device usage. Saving a profile requires a verified account.
+
+- Use the circular arrow (**Check sign-in again**) after changing accounts in the official tool. **Save profile**, when available, rechecks the account and workspace before saving a reference. Saving leaves your monitored profile and the CLI’s default login unchanged.
+- **Open signed-in folder…** lets you add an existing `CODEX_HOME` or `CLAUDE_CONFIG_DIR` folder. For a separate login, choose **＋ Add Account…**, specify a new folder and finish signing in with the official tool within five minutes.
+- **Use default…** lets you return to monitoring the Mac’s current sign-in. To remove a saved reference, expand an inactive profile and choose **Forget…**. The tool keeps its files and login.
 
 | If CodeRim monitors A and you want to… | Choose this action for saved profile B |
 |---|---|
-| Inspect B's Codex limits | **View limits only** with account limit checks enabled. B appears only in this window. Monitoring and shared readings stay on A. |
-| Start a session as B | **Open new CLI…** starts B in a separate terminal. Running sessions, monitoring and the default login stay as they were. |
-| Monitor B | **Review switch** → **Verify and switch**. Check the identity and workspace and close active sessions when prompted. CodeRim clears old limits and account statistics, and keeps device history. The official default login stays unchanged. |
-| Change the official tool's default login | **Switch default login…**. Save work, close CLI sessions and complete the official sign-in. If Codex is open, review **Quit Codex and switch**. Reopening requires identity verification. Claude Desktop has its own sign-in. |
+| Inspect B's Codex limits | **Limits** with account limit checks enabled. B appears only in this window. Monitoring and shared readings stay on A. |
+| Start a session as B | Expand B and choose **Open CLI…** to start a separate terminal. Running sessions, monitoring and the default login stay as they were. |
+| Monitor B | **Switch… → Verify and switch**. Check the identity and workspace and close active sessions when prompted. CodeRim clears old limits and account statistics, and keeps device history. The official default login stays unchanged. |
+| Change the official tool's default login | Expand B and choose **Change default…**. Save work, close CLI sessions and complete the official sign-in. If Codex is open, review **Quit Codex and switch**. Reopening requires identity verification. Claude Desktop has its own sign-in. |
 
 If verification fails, check the official tool's login before resuming limit checks. On Windows, add an existing signed-in folder, switch the monitored profile and close active sessions before launching the CLI with that profile.
 
 ### Optional ChatGPT history
 
-Codex can show separate server totals alongside device usage. On Mac, open **Usage → Overview → Include ChatGPT history** for setup. Once connected, turn history on or off directly from Overview. Enable **Read ChatGPT account history** and save an authorized account API token and account ID. On Mac, choose **5 min** or **15 min** under **Account history interval**. **General → Refresh interval → Manual** stops automatic checks. **Refresh account history** requests one update. Turning off account history clears in-memory totals. **Remove setting** erases saved inputs separately.
+Codex can show separate server totals alongside device usage. On Mac, select Codex in **Usage → Overview** and choose **Set up ChatGPT history**. Enable **Read ChatGPT account history** and save an authorized account API token and account ID. Once connected, use **Include ChatGPT history** or **Stop including ChatGPT history** in Overview.
+
+On Mac, choose **5 min** or **15 min** under **Account history interval**. **General → Refresh interval → Manual** stops automatic checks. **Refresh account history** requests one update. Turning off account history clears in-memory totals. **Remove setting** erases saved inputs separately.
 
 ## Usage report files
 
@@ -134,21 +161,27 @@ DeepSeek and Groq can also make a live request if an API key is saved. Remove th
 
 ## iPhone sharing
 
-Account names, projects and chat titles appear on the computer. You can choose separately whether to share titles with your iPhone.
+On Mac, open **General → iPhone sharing → Pair iPhone** to review what will be shared. Once connected, use **General → iPhone → Preview shared data**. Task titles start off. **Share task titles** is available when **General → Analytics and limits → Sessions** is on.
 
-Pairing sends the computer label, selected services, limits, daily totals and activity status to your chosen relay. Titles start off. Stop sharing and check for confirmation to remove this computer. Removing a phone leaves the relay account in place. Use a test relay for test data.
+Pairing sends the computer label, selected services, limits, daily totals and activity status to your chosen relay. Use **Stop sharing with phone** and check for confirmation. If the connection couldn’t be restored, also remove the computer on your iPhone. Removing a phone leaves the relay account in place. Use a test relay for test data.
 
 ## Explore usage
 
-On Mac, select Codex or Claude Code in **Usage**. Choose **Overview** (⌘1), **Usage analytics** (⌘2) or **Limits** (⌘3). Use `⌘[` to go back from a detail, and ⇧⌘1 or ⇧⌘2 to switch between connected services. If analytics is hidden, enable **Analytics** in the provider settings. These display options apply across services.
+On Mac, open **Usage…** (⌘U). Choose **Overview** (⌘1), **Usage analytics** (⌘2) or **Limits** (⌘3). Use `⌘[` to go back from a detail. Switch to Codex with ⇧⌘1 or Claude Code with ⇧⌘2 when connected. If the analytics tab is hidden, turn on **General → Analytics and limits → Analytics**. These display options apply across services.
 
 Select a period or chart bar to inspect the underlying models, projects and sessions. Choose 7 or 30 days to compare device tokens with messages, tool calls and skills for the monitored profile. Clear search and project filters to see the activity charts. Chats listed only in the index add no tokens.
+
+In **Overview → Last 7 days**, a dot (●) below a bar means the total includes only part of that day. A dash (—) means the amount is unknown. Hover over a day to check the date and verified total. The chart stays hidden if CodeRim cannot determine coverage for individual days.
+
+With an analytics chart focused, use the left and right arrow keys to move between intervals. Press Return or Space to select one. Choose **Clear interval** to return to the full range. A dash (—) indicates an unknown token count. A dated note identifies intervals with incomplete records. Changes are shown only when the comparison has a reliable baseline.
+
+CodeRim skips individual log lines larger than 1 MiB. The date on this notice is when CodeRim detected the line. If the previous cumulative count is unknown, the first counter reading alone cannot establish new usage. When several records are incomplete, the chart explains the latest one in the interval.
 
 API estimates use published model prices. Your subscription bill may differ. A model missing price data for part of a period still contributes tokens. Select a day with complete pricing to recalculate its cost. If files are unreadable, check the log location and access in Diagnostics before rebuilding. Earlier totals can remain visible while coverage is incomplete.
 
 ## Notch, alerts and diagnostics
 
-- **Notch** visibility and notifications work independently. On Mac, configure expansion, banners and sound separately for task alerts. Completion and input requests can use different sounds. Local sounds work without banner permission. Importing Mac settings leaves task banners off.
+- On Mac, turn on **Notch → Completion and input alerts** to reveal expansion and banner options. Turn on **Play sounds for enabled alerts** to choose separate sounds for completion and input requests. Limit alerts can play sounds even with task alerts off. Hiding the notch preserves alert settings. Local sounds work without banner permission. Importing Mac settings leaves task banners off.
 - **Notify once when available** requires an exhausted limit and a verified identity. It works with Codex, Claude, Zed, Notion, IBM Bob and LiteLLM personal or team budgets. A fresh reading must confirm recovery on the same account. You can cancel one alert or clear all, including hidden limits.
 - **Diagnostics** can record the last 128 timestamps, service IDs and result codes locally. Logging starts off. Turning it off keeps the existing file.
 
