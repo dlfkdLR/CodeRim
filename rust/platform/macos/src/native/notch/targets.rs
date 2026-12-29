@@ -8,9 +8,10 @@ pub(super) struct Hot {
     pub(super) intent: Intent,
     owner: Option<String>,
     title: String,
+    navigation: Cell<Option<NavigationState>>,
 }
 impl Hot {
-    fn position(&self, d: &Drawing) {
+    fn position(&self, d: &Drawing, assisted: bool) {
         let area = d.bounds_for(self.area);
         if let Some(frame) = area {
             let rect: NSRect = frame.into();
@@ -21,22 +22,55 @@ impl Hot {
         if self.button.isHidden() == area.is_some() {
             self.button.setHidden(area.is_none());
         }
+        // Pointer and VoiceOver scrolling can change the available actions
+        // without changing the ring's title. Reuse the blocks between edges.
+        if let Area::Ring(index) = self.area {
+            let ring = d.cells.get(index).map(|c| &c.ring);
+            let card = d.card.as_ref().filter(|card| card.presented());
+            let state = NavigationState {
+                first: d.layout.first,
+                ko: d.ko,
+                pages: [false, true].map(|forward| d.layout.page(forward, d.total).is_some()),
+                scroll: card
+                    .zip(ring)
+                    .map_or([false; 2], |(card, r)| card.scroll_directions(&r.id)),
+                dismiss: assisted && card.is_none_or(|c| ring.is_some_and(|r| c.id == r.id)),
+            };
+            if self.navigation.replace(Some(state)) != Some(state) {
+                custom_actions(&self.button, state, ring);
+            }
+        }
     }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct NavigationState {
+    first: usize,
+    ko: bool,
+    pages: [bool; 2],
+    scroll: [bool; 2],
+    dismiss: bool,
 }
 
 #[derive(Clone, Copy)]
 enum Navigation {
     Page(bool),
     Inspect,
+    Dismiss,
     Scroll(bool),
 }
 
-fn custom_actions(button: &Button, p: Layout, total: usize, ko: bool, ring: &Ring) {
+fn custom_actions(button: &Button, state: NavigationState, ring: Option<&Ring>) {
+    let NavigationState {
+        first,
+        ko,
+        pages,
+        scroll,
+        dismiss,
+    } = state;
     let mut actions = Vec::new();
     let mut add = |name: &str, action: Navigation| {
-        let id = ring.id.clone();
-        let scope = ring.card.scope;
-        let first = p.first;
+        let owner = ring.map(|r| (r.id.clone(), r.card.scope));
         let sender = objc2::rc::Weak::new(button);
         let block = RcBlock::new(move || {
             let mut handled = false;
@@ -58,31 +92,51 @@ fn custom_actions(button: &Button, p: Layout, total: usize, ko: bool, ring: &Rin
                 let Some(layout) = n.layout().filter(|l| l.open && l.first == first) else {
                     return;
                 };
-                if !model
-                    .rings
-                    .iter()
-                    .skip(first)
-                    .take(layout.count)
-                    .any(|r| r.id == id && r.card.scope == scope)
-                {
-                    return;
-                }
+                let id = match &owner {
+                    Some((id, scope))
+                        if model
+                            .rings
+                            .iter()
+                            .skip(first)
+                            .take(layout.count)
+                            .any(|r| &r.id == id && r.card.scope == *scope) =>
+                    {
+                        id.as_str()
+                    }
+                    None if model.rings.is_empty() => "",
+                    _ => return,
+                };
                 match action {
                     Navigation::Page(forward) => {
                         if layout.page(forward, model.rings.len()).is_none() {
                             return;
                         }
+                        n.assist(true);
                         n.page_by(forward, &model);
                     }
                     Navigation::Inspect => {
-                        n.clear_deadline.set(None);
-                        n.choice.replace(Some(id.clone()));
+                        n.assist(true);
+                        n.choice.replace(Some(id.to_owned()));
+                        n.render(&model);
+                    }
+                    Navigation::Dismiss => {
+                        if !n.assisted.get()
+                            || n.choice
+                                .borrow()
+                                .as_deref()
+                                .is_some_and(|current| current != id)
+                        {
+                            return;
+                        }
+                        n.assist(false);
+                        n.forget_card();
                         n.render(&model);
                     }
                     Navigation::Scroll(forward) => {
-                        if !n.scroll_card(&id, forward) {
+                        if !n.scroll_card(id, forward, &model) {
                             return;
                         }
+                        n.assist(true);
                     }
                 }
                 handled = true;
@@ -96,28 +150,37 @@ fn custom_actions(button: &Button, p: Layout, total: usize, ko: bool, ring: &Rin
         ));
     };
     for forward in [false, true] {
-        if p.page(forward, total).is_some() {
+        if pages[usize::from(forward)] {
             add(menu::page_title(forward, ko), Navigation::Page(forward));
         }
     }
-    add(
-        localized(ko, "세부 정보 표시", "Show details"),
-        Navigation::Inspect,
-    );
-    add(
-        localized(ko, "카드 위로 스크롤", "Scroll card up"),
-        Navigation::Scroll(false),
-    );
-    add(
-        localized(ko, "카드 아래로 스크롤", "Scroll card down"),
-        Navigation::Scroll(true),
-    );
+    if ring.is_some() {
+        add(
+            localized(ko, "세부 정보 표시", "Show details"),
+            Navigation::Inspect,
+        );
+    }
+    if scroll[0] {
+        add(
+            localized(ko, "카드 위로 스크롤", "Scroll card up"),
+            Navigation::Scroll(false),
+        );
+    }
+    if scroll[1] {
+        add(
+            localized(ko, "카드 아래로 스크롤", "Scroll card down"),
+            Navigation::Scroll(true),
+        );
+    }
+    if dismiss {
+        add(localized(ko, "닫기", "Dismiss"), Navigation::Dismiss);
+    }
     let actions = NSArray::from_retained_slice(&actions);
     button.setAccessibilityCustomActions(Some(&actions));
 }
 
 impl Notch {
-    fn scroll_card(&self, id: &str, forward: bool) -> bool {
+    fn scroll_card(&self, id: &str, forward: bool, model: &DesktopState) -> bool {
         let frame = {
             let mut state = self.surface.ivars().borrow_mut();
             let Some(d) = state.as_mut() else {
@@ -133,6 +196,9 @@ impl Notch {
             frame
         };
         self.position_targets();
+        if self.hit.get().card {
+            self.inspect_frame(model);
+        }
         self.surface.setNeedsDisplayInRect(frame.into());
         self.start_frames();
         true
@@ -175,6 +241,7 @@ impl Notch {
                     intent,
                     owner: owner.map(str::to_owned),
                     title: String::new(),
+                    navigation: Cell::new(None),
                 }
             };
             if hot.title != title {
@@ -188,11 +255,10 @@ impl Notch {
                 {
                     let name = NSString::from_str(&format!("notch.ring.{}", cell.ring.id));
                     hot.button.setAccessibilityIdentifier(Some(&name));
-                    custom_actions(&hot.button, p, d.total, ko, &cell.ring);
                 }
                 hot.title = title;
             }
-            hot.position(d);
+            hot.position(d, self.assisted.get());
             if d.access.reduce {
                 hot.button.stop_feedback();
             }
@@ -215,10 +281,10 @@ impl Notch {
             for (i, c) in d.cells.iter().enumerate() {
                 let r = &c.ring;
                 let mut label = ring_text(r, model.remaining, ko);
-                if let Some(today) = &r.card.today {
+                if let Some(today) = r.card.accessible_today() {
                     label.push_str(&format!(
-                        " · {} {today}",
-                        localized(ko, "오늘 토큰", "Today’s tokens")
+                        " · {} · {today}",
+                        localized(ko, "오늘 토큰 · 이 Mac", "Today’s tokens · This Mac")
                     ));
                 }
                 if r.card.refreshing {
@@ -265,7 +331,7 @@ impl Notch {
         let scene = self.surface.ivars().borrow();
         if let Some(d) = scene.as_ref() {
             for item in self.targets.borrow().iter() {
-                item.position(d);
+                item.position(d, self.assisted.get());
             }
         }
     }

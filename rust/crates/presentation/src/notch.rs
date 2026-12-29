@@ -60,6 +60,9 @@ pub struct Card {
     /// Opaque comparison key, never a title or destination.
     pub scope: u64,
     pub stale: bool,
+    /// Valid readings from an incomplete account snapshot. Independent
+    /// of the local usage total, which carries its own freshness label.
+    pub partial: bool,
     pub refreshing: bool,
     pub refresh: Option<DesktopAction>,
     pub account: Option<DesktopAction>,
@@ -68,10 +71,20 @@ pub struct Card {
     pub guidance: Option<String>,
     /// Localized including the unit, for a count-only headline.
     pub quantity: Option<String>,
+    /// Today's exact local count, only when device collection is current
+    /// and account checks were deliberately switched off. Never a quota.
+    pub device_tokens: Option<i64>,
     pub today: Option<String>,
     pub limits: Vec<Limit>,
     pub extra: Option<(String, DesktopAction)>,
     pub sessions: Vec<Session>,
+}
+impl Card {
+    pub fn accessible_today(&self) -> Option<std::borrow::Cow<'_, str>> {
+        self.device_tokens
+            .map(|total| std::borrow::Cow::Owned(crate::count(total, false)))
+            .or_else(|| self.today.as_deref().map(std::borrow::Cow::Borrowed))
+    }
 }
 impl std::fmt::Debug for Card {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -192,6 +205,20 @@ impl Wheel {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn device_usage_preserves_the_exact_count_for_accessibility() {
+        let mut card = Card::default();
+        assert!(card.accessible_today().is_none());
+        for total in [0, 1, 999, 1_235, 999_999, 9_007_199_254_740_993, i64::MAX] {
+            card.today = Some(crate::count(total, true));
+            card.device_tokens = Some(total);
+            assert_eq!(card.accessible_today().unwrap(), crate::count(total, false));
+        }
+        card.device_tokens = None;
+        card.today = Some("1.2K · 일부 기록".into());
+        assert_eq!(card.accessible_today().unwrap(), "1.2K · 일부 기록");
+    }
+
     #[test]
     fn wheel_obeys_axis_dead_zone_and_debounce_even_after_reversal() {
         let mut wheel = Wheel::default();

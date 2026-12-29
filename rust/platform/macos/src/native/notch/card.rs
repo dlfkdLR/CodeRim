@@ -1,23 +1,18 @@
 //! A measured, top-aligned document. Neither a sliding tail nor a changing
 //! clip height reflows the contents; long localized guidance wraps naturally.
 use super::*;
-use coderim_presentation::notch::{Limit, Session, SessionPhase, percent_pair};
+use coderim_presentation::notch::SessionPhase;
 use paint::{Text, arc, color, logo, point, rounded, symbol, white};
 use std::collections::BTreeSet;
 
+mod readings;
+mod sessions;
+
 const PAD: f64 = px(32.);
 const GAP: f64 = px(20.);
-const GROUP_PAD: f64 = px(16.);
 const BAR: f64 = px(10.5);
-
-fn session_cap(budget: f64, used: f64, font: f64) -> usize {
-    // Compare the actual threshold, including at an exact row boundary.
-    // Subtracting the header then dividing can lose a row to rounding.
-    (3..=12)
-        .rev()
-        .find(|n| used + 62. + f64::from(*n) * (2.6 * font + GAP) <= budget)
-        .unwrap_or(3) as usize
-}
+const ARROW_SPACE: f64 = 15.;
+pub(super) const BODY_FONT: f64 = 11.;
 
 #[derive(Default, Clone, PartialEq)]
 pub(super) struct Disclosure {
@@ -28,6 +23,7 @@ pub(super) struct Disclosure {
 #[derive(PartialEq)]
 enum Kind {
     Text(Text),
+    Total(Text),
     Group,
     Rule,
     Meter(f64, [u8; 3]),
@@ -97,8 +93,8 @@ impl Content {
             links: vec![],
             height: PAD,
             width: layout.card_width,
-            font: px(18.) / 0.714 * access.text_scale,
-            secondary: if access.contrast { 0.95 } else { 0.70 },
+            font: BODY_FONT * access.text_scale,
+            secondary: if access.contrast { 0.95 } else { 0.74 },
             accent: model.accent.rgb(),
         };
         let heading = doc.height;
@@ -111,16 +107,13 @@ impl Content {
         doc.line(
             &ring.label,
             PAD + mark + px(17.),
-            side - mark - px(17.) - 14.,
+            side - mark - px(17.) - ARROW_SPACE,
             px(26.) / 0.714 * access.text_scale,
             0.3,
             1.,
         );
         doc.height = doc.height.max(heading + mark);
-        doc.item(
-            Bounds::new(doc.width - PAD - 10., heading + 3., 10., 10.),
-            Kind::Icon("chevron.right"),
-        );
+        doc.arrow(heading, "chevron.right");
         doc.link(
             heading,
             PAD,
@@ -132,78 +125,28 @@ impl Content {
             ),
             Intent::Send(DesktopAction::SelectProvider(ring.id.clone())),
         );
-        if card.plan.is_some() || card.account.is_some() {
-            doc.height += GAP;
-            let y = doc.height;
-            let action = if card.account.is_some() {
-                localized(ko, "계정 관리", "Accounts")
-            } else {
-                ""
-            };
-            doc.split(card.plan.as_deref().unwrap_or(""), action, PAD, side);
-            if let Some(command) = &card.account {
-                doc.link(
-                    y,
-                    PAD,
-                    side,
-                    &format!("{} · {action}", card.plan.as_deref().unwrap_or(&ring.label)),
-                    Intent::Send(command.clone()),
-                );
-            }
-        }
-        if let Some(today) = &card.today {
-            doc.height += GAP;
-            doc.split(
-                localized(ko, "오늘 토큰", "Today’s tokens"),
-                today,
-                PAD,
-                side,
-            );
-        }
-        if card.stale
-            || card.guidance.is_some()
-            || card.measured.is_some()
-            || card.limits.is_empty()
-        {
-            doc.height += GAP;
-            let status = if card.refreshing {
-                localized(ko, "확인 중…", "Refreshing…")
-            } else {
-                &ring.state
-            };
-            doc.split(status, card.measured.as_deref().unwrap_or(""), PAD, side);
-            if let Some(guidance) = &card.guidance {
-                doc.height += 4.;
-                doc.line(guidance, PAD, side, doc.font, 0., 0.93);
-            }
-        }
-        doc.limits(&card.limits, ko);
-        if let Some((label, action)) = &card.extra {
-            doc.height += GAP;
-            let y = doc.height;
-            doc.line(label, PAD, side, doc.font, 0.24, 1.);
-            doc.link(y, PAD, side, label, Intent::Send(action.clone()));
-        }
-        doc.sessions(&card.sessions, disclosure, layout.card_height, ko);
-        doc.height += GAP;
-        doc.rule();
-        doc.height += GAP;
-        let footer = doc.height;
+        doc.readings(ring, ko);
+        doc.sessions_and_footer(&card.sessions, disclosure, layout.card_height, ko);
+        doc
+    }
+    fn footer(&mut self, ko: bool) {
+        self.section();
+        let footer = self.height;
+        let side = self.interior(0.);
         let text = localized(ko, "전체 새로고침", "Refresh all");
-        doc.item(
-            Bounds::new(PAD, footer + 1., 11., 11.),
+        self.line(text, PAD + 17., side - 17., self.font, 0.18, 0.9);
+        self.item(
+            Bounds::new(PAD, (footer + self.height - 12.) / 2., 12., 12.),
             Kind::Icon("arrow.clockwise"),
         );
-        doc.line(text, PAD + 16., side - 16., doc.font, 0.18, 0.9);
-        doc.link(
+        self.link(
             footer,
             PAD,
             side,
             text,
             Intent::Send(DesktopAction::Refresh),
         );
-        doc.height += PAD;
-        doc
+        self.height += PAD;
     }
     fn interior(&self, indent: f64) -> f64 {
         (self.width - 2. * PAD - indent).max(1.)
@@ -211,31 +154,47 @@ impl Content {
     fn item(&mut self, frame: Bounds, kind: Kind) {
         self.items.push(Item { frame, kind });
     }
+    fn arrow(&mut self, y: f64, symbol: &'static str) {
+        self.item(
+            Bounds::new(
+                self.width - PAD - 10.,
+                (y + self.height - 10.) / 2.,
+                10.,
+                10.,
+            ),
+            Kind::Icon(symbol),
+        );
+    }
     fn line(&mut self, s: &str, x: f64, width: f64, size: f64, weight: f64, alpha: f64) {
         if s.is_empty() {
             return;
         }
-        let text = Text::new(s, size, weight, &white(alpha), false);
-        let height = text.height(width).max(size.ceil());
+        let numeric = s.bytes().any(|b| b.is_ascii_digit());
+        let text = Text::new(s, size, weight, &white(alpha), numeric);
+        let height = text.height(width).max(size.ceil()).max(14.);
         self.item(
             Bounds::new(x, self.height, width.max(1.), height),
             Kind::Text(text),
         );
         self.height += height;
     }
-    fn split(&mut self, name: &str, detail: &str, x: f64, width: f64) {
-        let left = Text::new(name, self.font, 0.17, &white(1.), false);
-        let right = Text::new(detail, self.font, 0., &white(self.secondary), true);
-        let w = right.size().width.ceil();
-        if left.size().width + w + GAP > width {
+    fn split(&mut self, name: &str, detail: &str, x: f64, width: f64, alpha: f64) {
+        if !self.try_split(name, detail, x, width, alpha) {
             self.line(name, x, width, self.font, 0.17, 1.);
             if !name.is_empty() && !detail.is_empty() {
                 self.height += 2.;
             }
-            self.line(detail, x, width, self.font, 0., self.secondary);
-            return;
+            self.line(detail, x, width, self.font, 0., alpha);
         }
-        let height = left.size().height.max(right.size().height).ceil();
+    }
+    fn try_split(&mut self, name: &str, detail: &str, x: f64, width: f64, alpha: f64) -> bool {
+        let left = Text::new(name, self.font, 0.17, &white(1.), false);
+        let right = Text::new(detail, self.font, 0., &white(alpha), true);
+        let w = right.size().width.ceil();
+        if left.size().width + w + GAP > width {
+            return false;
+        }
+        let height = left.height(width - w).max(right.height(w)).max(14.);
         if !name.is_empty() {
             self.item(
                 Bounds::new(x, self.height, width - w, height),
@@ -249,231 +208,25 @@ impl Content {
             );
         }
         self.height += height;
+        true
     }
     fn link(&mut self, y: f64, x: f64, w: f64, label: &str, intent: Intent) {
+        // Subtracting two fractional document positions across a power of
+        // two can leave an exact 14pt row one ULP short of a 20pt target.
+        let height = (self.height - y + 6.).max(20.);
         self.links.push(Link {
-            frame: Bounds::new(x, y - 3., w, self.height - y + 6.),
+            frame: Bounds::new(x, y - 3., w, height),
             label: label.into(),
             intent,
         });
     }
-    fn rule(&mut self) {
+    fn section(&mut self) {
+        self.height += GAP;
         self.item(
             Bounds::new(PAD, self.height, self.interior(0.), px(2.5)),
             Kind::Rule,
         );
-        self.height += px(2.5);
-    }
-    fn limits(&mut self, limits: &[Limit], ko: bool) {
-        let mut rest = limits;
-        while let Some(limit) = rest.first() {
-            let group = limit.group.as_deref();
-            let n = rest
-                .iter()
-                .take_while(|item| item.group.as_deref() == group)
-                .count();
-            self.height += GAP;
-            let mut start = self.height;
-            let (x, width) = if let Some(name) = group {
-                self.line(name, PAD, self.interior(0.), self.font, 0.25, 1.);
-                self.height += px(12.);
-                start = self.height;
-                self.height += GROUP_PAD;
-                (PAD + GROUP_PAD, self.interior(2. * GROUP_PAD))
-            } else {
-                (PAD, self.interior(0.))
-            };
-            for (i, w) in rest[..n].iter().enumerate() {
-                if i > 0 {
-                    self.height += GAP;
-                }
-                if w.used_percent.is_none() && w.reset.is_none() {
-                    let row = self.height;
-                    self.split(&w.name, &w.reading, x, width);
-                    self.link(
-                        row,
-                        x,
-                        width,
-                        &format!("{} · {}", w.name, w.reading),
-                        Intent::Read(w.id.clone()),
-                    );
-                    continue;
-                }
-                let reset = w
-                    .reset
-                    .as_ref()
-                    .map(|r| format!("{} {r}", localized(ko, "초기화", "Reset")))
-                    .unwrap_or_default();
-                self.split(&w.name, &reset, x, width);
-                if let Some(p) = w.used_percent.filter(|v| v.is_finite() && *v >= 0.) {
-                    let row = self.height;
-                    self.height += px(16.8);
-                    let tint = RingStyle::Usage.color(Some(p), self.accent);
-                    self.item(
-                        Bounds::new(x, self.height, width, BAR),
-                        Kind::Meter((p / 100.).clamp(0., 1.), tint),
-                    );
-                    self.height += BAR;
-                    self.height += px(17.8);
-                    let reading = if w.reading.is_empty() {
-                        percent_pair(p, ko)
-                    } else {
-                        w.reading.clone()
-                    };
-                    let meter = localized(ko, "사용률 막대", "Percent used bar");
-                    self.line(&reading, x, width, self.font, 0., 1.);
-                    self.link(
-                        row,
-                        x,
-                        width,
-                        &format!("{} · {meter} · {reading}", w.name),
-                        Intent::Read(w.id.clone()),
-                    );
-                } else {
-                    self.height += px(17.8);
-                    let row = self.height;
-                    self.line(&w.reading, x, width, self.font, 0., 1.);
-                    self.link(
-                        row,
-                        x,
-                        width,
-                        &format!("{} · {} · {reset}", w.name, w.reading),
-                        Intent::Read(w.id.clone()),
-                    );
-                }
-                if let Some(pace) = &w.pace {
-                    self.height += 3.;
-                    self.line(pace, x, width, self.font, 0., self.secondary);
-                }
-            }
-            if group.is_some() {
-                self.height += GROUP_PAD;
-                self.item(
-                    Bounds::new(PAD, start, self.interior(0.), self.height - start),
-                    Kind::Group,
-                );
-            }
-            rest = &rest[n..];
-        }
-    }
-    fn sessions(&mut self, items: &[Session], display: &Disclosure, budget: f64, ko: bool) {
-        if items.is_empty() {
-            return;
-        }
-        self.height += GAP;
-        self.rule();
-        let cap = session_cap(budget, self.height, self.font);
-        let mut hidden = None;
-        let mut shown = 0;
-        let mut more = 0;
-        let mut remote = false;
-        for (i, s) in items.iter().enumerate() {
-            if hidden.is_some_and(|depth| s.depth > depth) {
-                continue;
-            }
-            hidden = None;
-            let has_children = items.get(i + 1).is_some_and(|next| next.depth > s.depth);
-            let collapsed = has_children && display.folded.contains(&s.id);
-            if collapsed {
-                hidden = Some(s.depth);
-            }
-            if !display.all && shown >= cap {
-                more += 1;
-                continue;
-            }
-            if s.remote && !remote {
-                remote = true;
-                self.height += GAP;
-                self.line(
-                    localized(ko, "원격 · 상태 미상", "Remote · Unknown"),
-                    PAD,
-                    self.interior(0.),
-                    self.font,
-                    0.3,
-                    self.secondary,
-                );
-            }
-            shown += 1;
-            self.height += GAP;
-            let y = self.height;
-            let indent = (s.depth.min(5) as f64) * 9.;
-            let x = PAD + indent;
-            let width = self.interior(indent);
-            let pad = if has_children { 15. } else { 0. };
-            let title = if s.depth > 0 {
-                format!("↳ {}", s.title)
-            } else {
-                s.title.clone()
-            };
-            self.line(&title, x + pad, width - pad, self.font, 0.23, 1.);
-            if has_children {
-                let label = if collapsed {
-                    localized(ko, "하위 작업 펼치기", "Expand subtasks")
-                } else {
-                    localized(ko, "하위 작업 접기", "Collapse subtasks")
-                };
-                self.item(
-                    Bounds::new(x, y + 2., 9., 9.),
-                    Kind::Icon(if collapsed {
-                        "chevron.right"
-                    } else {
-                        "chevron.down"
-                    }),
-                );
-                self.link(
-                    y,
-                    x - 2.,
-                    pad + 1.,
-                    &format!("{label} · {}", s.title),
-                    Intent::Family(s.id.clone()),
-                );
-            }
-            self.height += px(10.);
-            let status = if s.phase == SessionPhase::Unknown {
-                0.
-            } else {
-                px(28.)
-            };
-            if status > 0. {
-                self.item(
-                    Bounds::new(x + pad, self.height + 3., px(17.), px(17.)),
-                    Kind::Status(s.phase),
-                );
-            }
-            self.line(
-                &s.detail,
-                x + pad + status,
-                width - pad - status,
-                self.font,
-                0.,
-                self.secondary,
-            );
-            let action = s
-                .action
-                .clone()
-                .map(Intent::Send)
-                .unwrap_or_else(|| Intent::Read(s.id.clone()));
-            self.link(
-                y,
-                x + pad,
-                width - pad,
-                &format!("{} · {}", s.title, s.detail),
-                action,
-            );
-        }
-        if more > 0 || display.all {
-            self.height += GAP;
-            let y = self.height;
-            let title = if display.all {
-                localized(ko, "세션 접기", "Show fewer sessions").to_owned()
-            } else if ko {
-                format!("세션 {more}개 더 보기")
-            } else {
-                format!("Show {more} more sessions")
-            };
-            self.line(&title, PAD, self.interior(0.), self.font, 0.24, 1.);
-            self.link(y, PAD, self.interior(0.), &title, Intent::More);
-        }
+        self.height += px(2.5) + GAP;
     }
     fn draw(
         &self,
@@ -493,6 +246,10 @@ impl Content {
             }
             match &item.kind {
                 Kind::Text(t) => t.draw(r),
+                Kind::Total(t) => {
+                    let (x, y) = r.mid();
+                    t.centered(x, y, r.width);
+                }
                 Kind::Logo(id) => logo(mtm, id, point(r.mid()), r.width),
                 Kind::Icon(id) => symbol(id, point(r.mid()), r.width, 0.),
                 Kind::Group => {
@@ -512,10 +269,10 @@ impl Content {
                         color(*tint).setFill();
                         rounded(
                             Bounds {
-                                width: (r.width * amount).max(BAR).min(r.width),
+                                width: r.width * amount,
                                 ..r
                             },
-                            BAR / 2.,
+                            (r.width * amount).min(BAR) / 2.,
                         )
                         .fill();
                     }
@@ -536,37 +293,6 @@ impl Content {
             }
         }
     }
-}
-
-#[test]
-fn row_budget_respects_one_ulp_and_invalid_inputs() {
-    let mut cases = 0;
-    for windows in [0, 1, 2, 4, 10] {
-        for groups in [0, 1, 2, 5] {
-            for flags in 0_u32..8 {
-                let font = px(18.) / 0.714 * (1. + f64::from(flags % 3) * 0.25);
-                let used = 2. * PAD
-                    + f64::from(windows * 2 + groups) * font
-                    + f64::from(flags.count_ones()) * GAP;
-                for n in 1..=12 {
-                    let threshold = used + 62. + f64::from(n) * (2.6 * font + GAP);
-                    for (budget, cap) in [
-                        (threshold.next_down(), n - 1),
-                        (threshold, n),
-                        (threshold.next_up(), n),
-                    ] {
-                        assert_eq!(session_cap(budget, used, font), cap.max(3) as usize);
-                        cases += 1;
-                    }
-                }
-                for (budget, cap) in [(-1., 3), (0., 3), (f64::NAN, 3), (f64::INFINITY, 12)] {
-                    assert_eq!(session_cap(budget, used, font), cap);
-                    cases += 1;
-                }
-            }
-        }
-    }
-    assert_eq!(cases, 6400);
 }
 
 pub(super) struct Tooltip {
@@ -660,6 +386,17 @@ impl Tooltip {
         self.show.set(t, 0., motion::DISMISS, 0., reduce);
         self.offset.set(t, 0., motion::EXIT_OFFSET, 0., reduce);
     }
+    pub(super) fn stop_motion(&mut self) {
+        settle(&mut [
+            &mut self.along,
+            &mut self.height,
+            &mut self.show,
+            &mut self.offset,
+            &mut self.fade,
+        ]);
+        self.old = None;
+        self.scroll_by(0.);
+    }
     pub fn presented(&self) -> bool {
         self.show.target() > 0.
     }
@@ -695,10 +432,21 @@ impl Tooltip {
         let local = self.content.links.get(index)?.frame;
         placed(local, body, self.scroll).intersection(body.inset(0., 3.))
     }
+    fn scroll_limit(&self) -> f64 {
+        (self.content.height - self.height.target()).max(0.)
+    }
+    pub fn scroll_directions(&self, id: &str) -> [bool; 2] {
+        if !self.presented() || self.id != id {
+            return [false; 2];
+        }
+        [self.scroll > 0., self.scroll < self.scroll_limit()]
+    }
     pub fn scroll_by(&mut self, delta: f64) -> bool {
+        if !delta.is_finite() {
+            return false;
+        }
         let old = self.scroll;
-        self.scroll =
-            (self.scroll + delta).clamp(0., (self.content.height - self.height.target()).max(0.));
+        self.scroll = (self.scroll + delta).clamp(0., self.scroll_limit());
         self.scroll != old
     }
     pub fn moving(&self, t: f64) -> bool {
@@ -762,7 +510,7 @@ impl Tooltip {
         paint::paint(show * fade, |_| {
             path.addClip();
             self.content.draw(mtm, body, self.scroll, elapsed, dirty);
-            let excess = self.content.height - self.height.target();
+            let excess = self.scroll_limit();
             if excess > 0. {
                 let thumb = ((body.height - 24.) * body.height / self.content.height).max(12.);
                 let y =
@@ -772,4 +520,42 @@ impl Tooltip {
             }
         });
     }
+}
+
+#[test]
+fn scroll_actions_follow_the_presented_service_and_the_real_scroll_limit() {
+    let mut tip = Tooltip {
+        id: "codex".into(),
+        content: Content {
+            items: vec![],
+            links: vec![],
+            height: 320.,
+            width: 200.,
+            font: BODY_FONT,
+            secondary: 0.74,
+            accent: [0; 3],
+        },
+        old: None,
+        along: Motion::at(0.),
+        height: Motion::at(180.),
+        show: Motion::at(1.),
+        offset: Motion::at(1.),
+        fade: Motion::at(1.),
+        scroll: 0.,
+        disclosure: Disclosure::default(),
+    };
+    assert_eq!(tip.scroll_directions("claude"), [false, false]);
+    assert_eq!(tip.scroll_directions("codex"), [false, true]);
+    assert!(!tip.scroll_by(-5.));
+    assert!(tip.scroll_by(35.));
+    assert_eq!(tip.scroll_directions("codex"), [true, true]);
+    assert!(tip.scroll_by(500.));
+    assert_eq!(tip.scroll_directions("codex"), [true, false]);
+    assert!(!tip.scroll_by(1.));
+    tip.content.height = 120.;
+    assert!(tip.scroll_by(0.));
+    assert_eq!(tip.scroll_directions("codex"), [false, false]);
+    tip.content.height = 320.;
+    tip.dismiss(1., false);
+    assert_eq!(tip.scroll_directions("codex"), [false, false]);
 }

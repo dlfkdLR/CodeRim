@@ -4,6 +4,7 @@ use super::{
     Shell, active, after,
     button::{Button, Click},
     localized,
+    menu::can_refresh,
 };
 use crate::layout::{
     Bounds, CARD_CORNER, CardRect, Display, LABEL, LABEL_GAP, Layout, Shape, TAIL, TAIL_WIDTH, px,
@@ -103,7 +104,7 @@ pub(super) enum Intent {
     Pin,
     Page(bool),
     More,
-    Family(String),
+    Family { id: String, reveal_all: bool },
     Send(DesktopAction),
     Read(String),
 }
@@ -226,6 +227,12 @@ struct Drag {
     latest: f64,
 }
 
+fn settle(motions: &mut [&mut Motion]) {
+    for value in motions {
+        **value = Motion::at(value.target());
+    }
+}
+
 pub(super) struct Notch {
     pub panel: Retained<NSPanel>,
     pub surface: Retained<Surface>,
@@ -240,6 +247,7 @@ pub(super) struct Notch {
     hit: Cell<Hit>,
     pressed: RefCell<Option<press::Press>>,
     pub(super) choice: RefCell<Option<String>>,
+    assisted: Cell<bool>,
     pinned: Cell<bool>,
     controls: Cell<bool>,
     policy: Cell<Option<bool>>,
@@ -303,6 +311,7 @@ impl Notch {
             hit: Cell::default(),
             pressed: RefCell::default(),
             choice: RefCell::default(),
+            assisted: Cell::default(),
             pinned: Cell::default(),
             controls: Cell::default(),
             policy: Cell::default(),
@@ -337,6 +346,7 @@ impl Notch {
         self.stop_frames();
         self.close_popup();
         self.hovering.set(false);
+        self.assisted.set(false);
         self.pinned.set(false);
         self.controls.set(false);
         self.drag_state.set(None);
@@ -381,6 +391,7 @@ impl Notch {
     }
     fn held(&self, model: &DesktopState) -> bool {
         !model.hover
+            || self.assisted.get()
             || self.pinned.get()
             || self.popup.borrow().is_some()
             || self.peek.get().is_some_and(|p| p.visible(now()))
@@ -447,17 +458,39 @@ impl Notch {
             let choice = keep_choice.then(|| self.choice.borrow().clone()).flatten();
             let pin = self.pinned.get();
             let inside = self.hovering.get();
+            let assisted = keep_choice && self.assisted.get();
             self.panel.orderOut(None);
             self.panel.setIgnoresMouseEvents(true);
             self.edge.set(None);
             self.arrival.set(None);
             self.reset();
             self.choice.replace(choice);
+            self.assisted.set(assisted);
             self.pinned.set(pin);
             self.hovering.set(inside);
         }
         self.page.set(page);
         if self.drag_state.get().is_some() {
+            // Leave the captured view, readings and offset in place until
+            // mouse-up. Accessibility changes still apply to this scene.
+            let reduce = model.reduce_motion
+                || NSWorkspace::sharedWorkspace().accessibilityDisplayShouldReduceMotion();
+            let changed = self
+                .surface
+                .ivars()
+                .borrow_mut()
+                .as_mut()
+                .is_some_and(|d| d.drag_motion(reduce));
+            if changed {
+                if reduce {
+                    for target in self.targets.borrow().iter() {
+                        target.button.stop_feedback();
+                    }
+                }
+                self.position_targets();
+                self.surface.setNeedsDisplay(true);
+                self.start_frames();
+            }
             return;
         }
         if self
@@ -466,6 +499,7 @@ impl Notch {
             .is_some_and(|old| old != model.hover)
         {
             self.pinned.set(false);
+            self.assisted.set(false);
             self.hovering.set(false);
             self.controls.set(false);
             self.choice.borrow_mut().take();
@@ -571,7 +605,7 @@ impl Notch {
         }
         let partial = {
             let mut slot = self.surface.ivars().borrow_mut();
-            let scene = slot.get_or_insert_with(|| Drawing::new(layout, model, t));
+            let scene = slot.get_or_insert_with(|| Drawing::new(layout, model, t, access));
             scene.interactive = interactive;
             scene.update(layout, model, selected, controls, false, t);
             scene
@@ -606,7 +640,7 @@ impl Notch {
                 self.pressed.take();
                 self.fold_deadline.set(None);
                 self.clear_deadline.set(None);
-                if !self.hovering.get() {
+                if !self.hovering.get() && !self.assisted.get() {
                     self.forget_card();
                 }
             }
@@ -626,7 +660,7 @@ impl Notch {
                     return;
                 }
                 s.notch.expansion.set(None);
-                if !s.notch.hovering.get() {
+                if !s.notch.hovering.get() && !s.notch.assisted.get() {
                     s.notch.choice.borrow_mut().take();
                 }
                 s.reposition();
@@ -634,6 +668,7 @@ impl Notch {
         });
     }
     fn cancel_location(&self) {
+        self.assisted.set(false);
         self.forget_card();
         self.close_popup();
         self.pointer.set(None);

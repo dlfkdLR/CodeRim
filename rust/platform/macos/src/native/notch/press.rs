@@ -56,7 +56,8 @@ impl Notch {
                     return None;
                 }
                 if focus.is_none() {
-                    if ring.card.refreshing
+                    if (ring.card.refresh.is_some() && !can_refresh(model))
+                        || ring.card.refreshing
                         || self
                             .last_click
                             .borrow()
@@ -107,8 +108,16 @@ impl Notch {
     }
 
     pub(in crate::native) fn begin_press_at(&self, point: NSPoint, shell: &Shell, t: f64) {
-        self.pressed
-            .replace(self.press_at(point, &shell.model.borrow(), t));
+        let press = if shell.can_navigate() {
+            self.press_at(point, &shell.model.borrow(), t)
+        } else {
+            None
+        };
+        if press.is_some() && self.assisted.get() {
+            self.assist(false);
+            self.inspect(point, &shell.model.borrow());
+        }
+        self.pressed.replace(press);
     }
 
     pub(in crate::native) fn end_press(&self, point: NSPoint, shell: &Shell) {
@@ -133,16 +142,35 @@ impl Notch {
         shell: &Shell,
     ) {
         let t = now();
-        if self
-            .targets
-            .borrow()
-            .iter()
-            .any(|h| h.area == area && std::ptr::eq(&*h.button, button))
-            && self
-                .press_for(area, &shell.model.borrow(), t)
-                .is_some_and(|p| &p.intent == intent)
+        if !shell.can_navigate()
+            || !self
+                .targets
+                .borrow()
+                .iter()
+                .any(|h| h.area == area && std::ptr::eq(&*h.button, button))
         {
-            self.activate_at(intent, shell, t);
+            return;
         }
+        let Some(press) = self
+            .press_for(area, &shell.model.borrow(), t)
+            .filter(|p| &p.intent == intent)
+        else {
+            return;
+        };
+        // Real mouse presses use begin_press/end_press. Keyboard and AX
+        // expansion must remain available when the mouse is elsewhere.
+        if press.focus.is_none() {
+            match intent {
+                Intent::Handle => {
+                    self.assist(true);
+                    self.render(&shell.model.borrow());
+                    return;
+                }
+                Intent::Ring(..) if press.refresh.is_none() => self.assist(true),
+                Intent::More | Intent::Family { .. } => self.assist(true),
+                _ => {}
+            }
+        }
+        self.activate_at(intent, shell, t);
     }
 }

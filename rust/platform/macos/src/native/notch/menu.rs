@@ -88,7 +88,7 @@ impl Notch {
         add(
             localized(ko, "전체 새로고침", "Refresh all"),
             Intent::Send(DesktopAction::Refresh),
-            true,
+            can_refresh(model),
             false,
         );
         add(
@@ -123,12 +123,16 @@ impl Notch {
         menu
     }
     pub(in crate::native) fn menu(&self, event: Option<&NSEvent>, shell: &Shell) {
-        if !self.available(&shell.model.borrow()) || self.popup.borrow().is_some() {
+        if !shell.can_navigate()
+            || !self.available(&shell.model.borrow())
+            || self.popup.borrow().is_some()
+        {
             return;
         }
         let Some(p) = self.layout() else {
             return;
         };
+        self.assist(false);
         self.forget_card();
         self.sync_targets(&shell.model.borrow());
         self.surface.setNeedsDisplay(true);

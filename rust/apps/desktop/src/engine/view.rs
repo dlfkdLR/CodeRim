@@ -707,12 +707,25 @@ impl App {
         }
     }
     fn ring(&self, s: &Provider, now: Timestamp) -> Ring {
+        let mode = (self.paths.profile == Profile::Mac)
+            .then(|| self.monitoring_mode(&s.id))
+            .flatten();
+        let paused = self.prefs.monitors.get(&s.id).is_some_and(|m| m.paused);
         let head = s
             .headline(self.paths.profile)
+            .filter(|_| mode.is_none())
             .filter(|w| self.visible_limit(w, Some(w)));
         let used = head.and_then(|w| w.used_percent);
         let service = &self.services[&s.id];
         let detail = head.map(|w| self.reading(w, true)).unwrap_or_else(|| {
+            if let Some(mode) = mode {
+                if paused {
+                    return mode.short.into();
+                }
+                return self
+                    .text("계정 한도 조회 꺼짐", "Account limits off")
+                    .into();
+            }
             if service.busy() {
                 self.text("조회 중", "Checking").into()
             } else if let Some(code) = service.failure {
@@ -735,9 +748,17 @@ impl App {
             list: Vec::new(),
             form: Default::default(),
         };
-        self.limits(&mut details, s, now);
+        let state = if let Some(mode) = mode {
+            // The ring already announces its service, mode and summary.
+            // Reserve the extra detail list for individual live readings.
+            mode.short
+        } else {
+            self.limits(&mut details, s, now);
+            self.status(s.limits.state)
+        };
+        let (card, state) = self.notch_card_and_state(s, head, now, state);
         Ring {
-            card: self.notch_card(s, head, now),
+            card,
             activity: self.ring_activity(&s.id),
             details: details
                 .list
@@ -751,7 +772,7 @@ impl App {
             used_percent: used,
             detail,
             reset: head.and_then(|w| self.reset(w, now)),
-            state: self.status(s.limits.state).into(),
+            state: state.into(),
             color,
         }
     }
