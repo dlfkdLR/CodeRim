@@ -101,6 +101,10 @@ impl LocalProfiles {
         self.entries.get(id).is_some_and(|e| e.checked.is_some())
     }
 
+    pub fn incomplete(&self, id: &str) -> bool {
+        self.entries.get(id).is_some_and(|e| e.hint.incomplete)
+    }
+
     pub fn available(&self, id: &str) -> bool {
         self.entries.get(id).is_some_and(|entry| {
             entry.identity.is_some() || entry.method.is_some() || entry.has_logs
@@ -154,6 +158,20 @@ impl App {
             self.discover_profile(source, Duration::ZERO);
         }
         Ok(())
+    }
+
+    pub(super) fn can_check_local(&self, id: &str) -> bool {
+        self.may_detect_new(id)
+            || (self.local_profiles.enabled()
+                && self.paths.profile == Profile::Mac
+                && local_source(id).is_some()
+                && self.services.contains_key(id)
+                && self
+                    .prefs
+                    .monitors
+                    .get(id)
+                    .is_some_and(|m| !m.paused && m.selected.is_none())
+                && (self.prefs.collects(id) || self.prefs.allows_limits(id)))
     }
 
     /// A connection editor uses the exact monitor scope from when it opened.

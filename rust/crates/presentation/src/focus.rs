@@ -32,6 +32,26 @@ pub enum UpdateMode {
 }
 
 impl UpdateMode {
+    /// The mode selector and its native target use one ordering. Sparkle is
+    /// still the source of truth for the current selection.
+    pub const ALL: [Self; 3] = [Self::Manual, Self::Notify, Self::Install];
+
+    pub fn options(self, ko: bool) -> crate::Options {
+        let labels = Self::ALL.map(|mode| match (mode, ko) {
+            (Self::Manual, true) => "수동 확인",
+            (Self::Notify, true) => "새 버전 알림",
+            (Self::Install, true) => "자동 설치",
+            (Self::Manual, false) => "Manual",
+            (Self::Notify, false) => "Notify me",
+            (Self::Install, false) => "Auto-install",
+        });
+        crate::Options {
+            selection: Self::ALL.iter().position(|mode| *mode == self).unwrap(),
+            labels: labels.into_iter().map(str::to_owned).collect(),
+            segmented: false,
+        }
+    }
+
     pub fn checks(self) -> bool {
         self != Self::Manual
     }

@@ -8,6 +8,7 @@ mod connections;
 mod conversation;
 mod deletion;
 mod fresh_accounts;
+mod general_settings;
 mod local_discovery;
 mod monitoring;
 mod phone_preview;

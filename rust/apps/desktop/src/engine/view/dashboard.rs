@@ -47,6 +47,24 @@ fn share(total: i64, n: i64) -> Option<f64> {
 }
 
 impl App {
+    pub(super) fn can_refresh_history(&self, id: &str) -> bool {
+        self.history_enabled(id)
+            && self.history_configured()
+            && !self.login_cleanup.pauses(id)
+            && !self.accounts.job.busy()
+            && !self.history_limited()
+    }
+    pub(super) fn history_configured(&self) -> bool {
+        self.prefs.monitors.get("codex").is_some_and(|m| {
+            m.fields.contains("profile_token") && m.fields.contains("profile_account")
+        })
+    }
+
+    fn history_limited(&self) -> bool {
+        self.history_limited_until
+            .is_some_and(|t| Instant::now() < t)
+    }
+
     fn period_label(&self, p: Period) -> &'static str {
         match p {
             Period::Today => self.text("오늘", "Today"),

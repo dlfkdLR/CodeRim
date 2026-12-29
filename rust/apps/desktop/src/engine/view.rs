@@ -1,9 +1,12 @@
 use super::*;
 mod analysis;
 mod dashboard;
+mod general;
 mod limits;
 mod notch;
+mod notch_settings;
 mod provider;
+mod settings_search;
 use analytics::Range;
 use coderim_contracts::{Period, Window};
 use coderim_domain::limits::pace;
@@ -365,6 +368,11 @@ impl App {
                     Some(Action::Command(key)) => {
                         if let Some(options) = self.options(key) {
                             rows.form.menus.insert(index, options);
+                        }
+                    }
+                    Some(Action::CheckUpdates) if self.section == Section::General => {
+                        if let Some(mode) = self.automatic_updates {
+                            rows.form.menus.insert(index, mode.options(p.ko));
                         }
                     }
                     Some(Action::ToggleVisible) => {
@@ -748,376 +756,26 @@ impl App {
         }
     }
 
-    fn general(&self, r: &mut Rows) {
-        let p = &self.prefs;
-        let mac = self.paths.profile == Profile::Mac;
-        if mac && self.services.is_empty() {
-            r.group("시작하기", "Get started");
-            self.migration_rows(r);
-            r.row(
-                self.text("Codex 설정", "Set up Codex"),
-                self.text(
-                    "기기 기록과 한도 조회 옵션을 확인합니다.",
-                    "Review device usage and account limits.",
-                ),
-                Some(Action::SelectProvider("codex".into())),
-            );
-            r.row(
-                self.text("제공업체 둘러보기", "Browse providers"),
-                self.text(
-                    "목록에서 연결할 서비스를 선택합니다.",
-                    "Choose which service to connect.",
-                ),
-                Some(Action::OpenSection(Section::Providers)),
-            );
+    fn disclosure(&self, r: &mut Rows, key: &str, ko: &str, en: &str, hint: &str) -> bool {
+        if self.section == Section::General && !self.search.trim().is_empty() {
+            return true;
         }
-        r.group("앱", "Application");
-        r.toggle(
-            "로그인 시 실행",
-            "Open at login",
-            p.launch_at_login,
-            "login",
-        );
-        if mac && self.login_pending {
-            r.cmd(
-                "승인 대기 중",
-                "Approval pending",
-                self.text(
-                    "시스템 설정의 로그인 항목에서 CodeRim을 허용하세요.",
-                    "Allow CodeRim in System Settings → Login Items.",
-                ),
-                "login-settings",
-            );
-        }
-        r.cmd("새로고침", "Refresh interval", self.cadence(), "cadence");
+        let open = self.expanded_settings.contains(key);
+        let verb = if open { "collapse" } else { "expand" };
         r.cmd(
-            "언어",
-            "Language",
-            self.text("한국어", "English"),
-            "language",
+            ko,
+            en,
+            if open { "" } else { hint },
+            format!("{verb}/{key}"),
         );
-        if p.cadence == Cadence::Manual {
-            r.info(
-                "수동 조회",
-                "Manual refresh",
-                if mac {
-                    self.text(
-                        "직접 새로고침할 때만 한도를 조회합니다. 작업 감시와 iPhone 공유는 별도 설정을 따릅니다.",
-                        "Refresh to check limits. Task monitoring and iPhone sharing keep their own settings.",
-                    )
-                } else {
-                    self.text("백그라운드에서 서비스 요청을 보내지 않습니다.", "No background service requests.")
-                },
-            );
-        }
-        if mac {
-            r.group("업데이트", "Updates");
-            if let Some(automatic) = self.automatic_updates {
-                r.toggle(
-                    "업데이트 자동 확인",
-                    "Check for updates automatically",
-                    automatic.checks(),
-                    "automatic-updates",
-                );
-                r.toggle(
-                    "자동 다운로드 및 설치",
-                    "Download and install automatically",
-                    automatic.installs(),
-                    "install-updates",
-                );
-                let help = match automatic {
-                    coderim_presentation::focus::UpdateMode::Manual => self.text(
-                        "업데이트 확인을 누를 때만 새 버전을 찾습니다.",
-                        "Only check for new versions when you choose Check for updates."),
-                    coderim_presentation::focus::UpdateMode::Notify => self.text(
-                        "매일 새 버전을 확인하고 다운로드 전에 알려줍니다.",
-                        "Check daily and ask before downloading."),
-                    coderim_presentation::focus::UpdateMode::Install => self.text(
-                        "매일 확인하고 서명된 업데이트를 내려받아 앱 종료 시 설치합니다. 승인이 필요하면 알려줍니다.",
-                        "Check daily, download signed updates and install on quit. You may be asked for approval."),
-                };
-                r.info("업데이트 방식", "Update behavior", help);
-            }
-            r.row(
-                self.text("업데이트 확인", "Check for updates"),
-                self.update_channel(),
-                Some(Action::CheckUpdates),
-            );
-            r.group("알림", "Notifications");
-            r.row(
-                self.text("알림 설정", "Notification settings"),
-                format!(
-                    "{} {} · {} {} · {} {} · {} {}",
-                    self.text("작업", "Tasks"),
-                    r.on(p.completion),
-                    self.text("배너", "Banners"),
-                    r.on(p.completion && p.completion_banners),
-                    self.text("소리", "Sound"),
-                    r.on(p.play_sound),
-                    self.text("한도", "Limits"),
-                    r.on(p.thresholds)
-                ),
-                Some(Action::OpenSection(Section::Notch)),
-            );
-            if !self.services.is_empty() {
-                self.migration_rows(r);
-            }
-        }
-        r.group("iPhone", "iPhone");
-        self.phone_rows(r);
-        r.group("사용량과 표시 형식", "Usage and display");
-        r.cmd(
-            "한 주 시작",
-            "Start of week",
-            if p.week == WeekStart::Monday {
-                self.text("월요일", "Monday")
-            } else {
-                self.text("일요일", "Sunday")
-            },
-            "week",
-        );
-        r.toggle("큰 숫자 축약", "Compact counts", p.compact, "compact");
-        r.toggle("캐시 입력 표시", "Show cached input", p.cached, "cached");
-        r.toggle(
-            "측정 시각 표시",
-            "Show measurement times",
-            p.show_time,
-            "time",
-        );
-        r.group("접근성", "Accessibility");
-        r.toggle("동작 줄이기", "Reduce motion", p.reduce_motion, "motion");
-    }
-
-    fn notch(&self, r: &mut Rows) {
-        let p = &self.prefs;
-        r.group("표시 방식", "Visibility");
-        r.row(
-            self.text("노치 표시", "Show notch"),
-            r.on(p.visible),
-            Some(Action::ToggleVisible),
-        );
-        r.row(
-            self.text("호버 시 펼치기", "Expand on hover"),
-            r.on(p.hover),
-            Some(Action::ToggleHover),
-        );
-        r.group("작업 알림", "Task alerts");
-        r.toggle(
-            "작업 완료·입력 대기 알림",
-            "Completion and input alerts",
-            p.completion,
-            "completion",
-        );
-        r.toggle(
-            "작업 알림 때 노치 펼치기",
-            "Expand on task alerts",
-            p.peek_on_completion,
-            "completion-peek",
-        );
-        if self.paths.profile == Profile::Mac {
-            r.toggle(
-                "작업 알림 배너",
-                "Task notification banners",
-                p.completion_banners,
-                "completion-banners",
-            );
-        }
-        r.toggle("알림 소리", "Sound", p.play_sound, "sound");
-        if self.paths.profile == Profile::Mac && p.play_sound {
-            r.cmd(
-                "작업 완료음",
-                "Completion sound",
-                &p.finished_chime,
-                "finished-chime",
-            );
-            r.cmd(
-                "입력 대기음",
-                "Needs input sound",
-                &p.waiting_chime,
-                "waiting-chime",
-            );
-        }
-        r.toggle(
-            "하위 에이전트 소리",
-            "Subagent sounds",
-            p.child_sound,
-            "child-sound",
-        );
-        if self.paths.profile == Profile::Mac {
-            if !p.completion {
-                r.info("작업 알림 꺼짐", "Task alerts are off", self.text(
-                    "작업 완료·입력 대기 알림을 켜면 위의 펼침·배너·소리 설정이 적용됩니다.",
-                    "Turn on completion and input alerts to use the expansion, banner and sound settings above."
-                ));
-            }
-            if !p.visible {
-                r.info(
-                    "노치 숨김",
-                    "Notch hidden",
-                    self.text(
-                        "노치만 숨깁니다. 알림과 iPhone 공유 설정은 유지됩니다.",
-                        "Notifications and iPhone sharing keep their current settings.",
-                    ),
-                );
-            }
-            self.authorization_row(r);
-            r.group("한도 알림", "Limit alerts");
-        }
-        r.row(
-            self.text("한도 알림", "Limit alerts"),
-            r.on(p.thresholds),
-            Some(Action::ToggleAlerts),
-        );
-        if self.paths.profile == Profile::Mac {
-            r.row(
-                self.text(
-                    "서비스별 음소거와 회복 알림",
-                    "Mute and recovery by provider",
-                ),
-                self.text(
-                    "제공업체에서 서비스를 선택하세요. 회복 알림은 원하는 한도에 신청합니다.",
-                    "Select a provider to mute alerts or request recovery for a specific limit.",
-                ),
-                Some(Action::OpenSection(Section::Providers)),
-            );
-        }
-        if self.paths.profile == Profile::Windows {
-            for (edge, ko, en) in [
-                (Edge::Left, "왼쪽", "Left"),
-                (Edge::Right, "오른쪽", "Right"),
-                (Edge::Top, "위", "Top"),
-                (Edge::Bottom, "아래", "Bottom"),
-            ] {
-                r.row(
-                    self.text(ko, en),
-                    if p.edge == edge { "✓" } else { "" },
-                    Some(Action::SetEdge(edge)),
-                );
-            }
-            for (size, ko, en) in [
-                (Size::Small, "작게", "Small"),
-                (Size::Medium, "중간", "Medium"),
-                (Size::Large, "크게", "Large"),
-            ] {
-                r.row(
-                    self.text(ko, en),
-                    if p.size == size { "✓" } else { "" },
-                    Some(Action::SetSize(size)),
-                );
-            }
-            r.row(
-                self.text("가운데로 이동", "Center on edge"),
-                self.text("Alt 키를 누르고 끌어 이동", "Alt-drag to move"),
-                Some(Action::SetOffset(0.)),
-            );
-        }
-        r.cmd(
-            "컨트롤 배치",
-            "Controls",
-            match p.controls {
-                Controls::Automatic => self.text("자동", "Automatic"),
-                Controls::Leading => self.text("위·왼쪽", "Top or left"),
-                Controls::Trailing => self.text("아래·오른쪽", "Bottom or right"),
-            },
-            "placement",
-        );
-        r.group("링과 한도", "Rings and limits");
-        r.cmd(
-            "링 색상",
-            "Ring colors",
-            match p.style {
-                RingStyle::Usage => self.text("사용량", "Usage"),
-                RingStyle::Fixed => self.text("단색", "Fixed"),
-                RingStyle::Gradient => self.text("그라데이션", "Gradient"),
-            },
-            "style",
-        );
-        if p.style == RingStyle::Gradient {
-            r.cmd(
-                "그라데이션 종류",
-                "Gradient preset",
-                p.gradient.title(p.ko),
-                "palette",
-            );
-            r.toggle(
-                "그라데이션 움직임",
-                "Animate gradient",
-                p.animate_gradient,
-                "gradient",
-            );
-        } else {
-            r.cmd("기본 색상", "Ring accent", p.accent.title(p.ko), "accent");
-            if p.style == RingStyle::Usage {
-                r.info(
-                    "사용량별 색상",
-                    "Usage colors",
-                    self.text(
-                        "50%부터 노랑, 70%부터 주황",
-                        "Yellow from 50%, orange from 70%",
-                    ),
-                );
-            }
-        }
-        r.toggle("잔여율로 표시", "Show remaining", p.remaining, "remaining");
-        r.toggle("사용 속도 비교", "Compare usage pace", p.pace, "pace");
-        if self.paths.profile == Profile::Mac {
-            r.cmd(
-                "초기화 시각",
-                "Reset times",
-                if p.automatic_resets {
-                    self.text("자동", "Automatic")
-                } else if p.relative_resets {
-                    self.text("남은 시간", "Time remaining")
-                } else {
-                    self.text("날짜와 시각", "Date and time")
-                },
-                "resets",
-            );
-            r.toggle(
-                "접힌 노치에 원호 표시",
-                "Show arcs when folded",
-                p.folded_arcs,
-                "folded-arcs",
-            );
-            r.row(
-                "Ollama Cloud",
-                self.text("제공업체 설정에서 연결", "Connect in provider settings"),
-                Some(Action::SelectProvider("ollama".into())),
-            );
-        } else {
-            r.toggle(
-                "초기화까지 남은 시간",
-                "Relative reset times",
-                p.relative_resets,
-                "resets",
-            );
-        }
-        r.group("작업 목록", "Sessions");
-        r.toggle(
-            "상태 미상 작업 표시",
-            "Show unknown activity",
-            p.show_unknown,
-            "unknown",
-        );
-        r.toggle(
-            "대화 토큰 표시",
-            "Show chat tokens",
-            p.show_activity_tokens,
-            "activity-tokens",
-        );
-        r.toggle(
-            "작업 시간 표시",
-            "Show elapsed time",
-            p.show_duration,
-            "duration",
-        );
+        open
     }
 
     fn providers(&self, r: &mut Rows, snapshot: &Snapshot, now: Timestamp) {
         let Some(desc) = self.selected.as_deref().and_then(contract::provider) else {
             let needle = self.search.trim().to_lowercase();
             let connected = &self.prefs.ordered;
-            if needle.is_empty() && (self.paths.profile == Profile::Mac || connected.is_empty()) {
+            if needle.is_empty() && self.paths.profile != Profile::Mac && connected.is_empty() {
                 self.migration_rows(r);
             }
             for d in connected
@@ -1138,19 +796,11 @@ impl App {
                     if self.prefs.monitors.get(&d.id).is_some_and(|m| m.muted) {
                         r.form.muted_providers.insert(d.id.clone());
                     }
-                    let state = row.limits.state;
-                    let mut detail = self.status(state).to_owned();
-                    if state.readable()
-                        && let Some(head) = row.headline(Profile::Mac)
-                        && self.visible_limit(head, Some(head))
-                    {
-                        detail =
-                            format!("{} · {}", self.reading(head, true), self.limit_title(head));
-                        if state != State::Ready {
-                            detail.push_str(" · ");
-                            detail.push_str(self.status(state));
-                        }
-                    }
+                    let detail = self.provider_list_reading(
+                        &d.id,
+                        row.limits.state,
+                        row.headline(Profile::Mac),
+                    );
                     r.row(
                         d.display_name(),
                         detail,
@@ -1175,11 +825,11 @@ impl App {
         };
         let id = &desc.id;
         let prefs = self.prefs.monitors.get(id);
-        if self.catalog.parent == Some(Section::Notch) && id == "ollama" {
+        if let Some(parent) = self.catalog.parent {
             r.row(
-                self.text("노치 설정", "Notch settings"),
-                "Ollama Cloud",
-                Some(Action::OpenSection(Section::Notch)),
+                parent.title(self.prefs.ko),
+                "",
+                Some(Action::OpenSection(parent)),
             );
         } else {
             r.row(
@@ -1192,9 +842,59 @@ impl App {
                 Some(Action::OpenSection(Section::Providers)),
             );
         }
+        let local_tool = self.paths.profile == Profile::Mac && local_source(id).is_some();
+        let local_mac = local_tool && self.services.contains_key(id);
+        let choice = self.offer_device_only(id);
+        let guide = if self.prefs.ko {
+            &desc.guide_ko
+        } else {
+            &desc.guide
+        };
         r.row(
             desc.display_name(),
-            if self.paths.profile == Profile::Mac
+            if choice || (local_tool && !local_mac && !self.prefs.allows_limits(id)) {
+                if self.prefs.collects(id) {
+                    self.text(
+                        "프로필을 저장하지 않아도 이 Mac의 사용 기록을 볼 수 있습니다.",
+                        "Read session logs on this Mac without saving a profile.",
+                    )
+                } else {
+                    self.text(
+                        "연결 후 사용할 항목을 켜세요.",
+                        "Connect, then choose what to enable.",
+                    )
+                }
+            } else if local_mac && prefs.is_some_and(|m| m.paused) {
+                self.text(
+                    "조회 재개를 누르면 수집을 시작합니다.",
+                    "Resume monitoring to collect usage.",
+                )
+            } else if local_mac && self.history_enabled(id)
+                && !self.prefs.collects(id) && !self.prefs.allows_limits(id) {
+                if self.history_configured() {
+                    self.text(
+                        "기기 기록과 한도 조회는 꺼져 있습니다. 사용량에서 ChatGPT 계정 이력을 확인하세요.",
+                        "Device usage and limit checks are off. Open Usage to see ChatGPT history.",
+                    )
+                } else {
+                    self.text(
+                        "아래에서 ChatGPT 계정 이력 설정을 마치거나 이력 조회를 끄세요.",
+                        "Complete ChatGPT history setup below or turn it off.",
+                    )
+                }
+            } else if local_mac && !self.prefs.allows_limits(id) {
+                if self.prefs.collects(id) {
+                    self.text(
+                        "계정 한도 조회를 켜면 남은 한도와 초기화 시각을 볼 수 있습니다.",
+                        "Enable account limits to see remaining usage and reset times.",
+                    )
+                } else {
+                    self.text(
+                        "기기 사용량 또는 계정 한도 조회를 켜세요.",
+                        "Enable device usage or account limits to resume.",
+                    )
+                }
+            } else if self.paths.profile == Profile::Mac
                 && let Some(s) = snapshot.providers.iter().find(|s| s.id == *id)
                 && s.limits.state == State::Ready
             {
@@ -1202,15 +902,16 @@ impl App {
                     "이 기기에서 확인한 계정 한도와 연결 설정입니다.",
                     "Account limits and connection settings on this Mac.",
                 )
-            } else if self.prefs.ko {
-                &desc.guide_ko
             } else {
-                &desc.guide
+                guide
             },
             None,
         );
         if self.sign_in_rows(r, id) {
             return;
+        }
+        if self.catalog.focus_history {
+            self.history_settings(r, id);
         }
         if let Some(service) = self.services.get(id) {
             let local = local_source(id).is_some();
@@ -1228,7 +929,6 @@ impl App {
                         self.prefs.collects(id),
                         &format!("pause/{id}"),
                     );
-                    r.group("한도", "Limits");
                     if self.login_cleanup.pauses(id) {
                         r.info(
                             "기본 로그인 확인 중",
@@ -1243,29 +943,25 @@ impl App {
                             &format!("local-limits/{id}"),
                         );
                     }
-                    self.limit_preferences(r);
-                    if !self.prefs.allows_limits(id) && !self.login_cleanup.pauses(id) {
-                        r.info("한도 조회 꺼짐","Account limits off",self.text(
-                            "예약 조회와 한도 알림을 중지하고 공유된 한도를 지웠습니다. 기기 기록은 유지합니다.",
-                            "Scheduled checks and alerts are off. Shared limits have been cleared. Device history is kept."));
+                    if self.prefs.allows_limits(id) {
+                        r.toggle(
+                            "한도 알림 음소거",
+                            "Mute limit alerts",
+                            prefs.is_some_and(|m| m.muted),
+                            "mute",
+                        );
                     }
-                    r.toggle(
-                        "한도 알림 음소거",
-                        "Mute limit alerts",
-                        prefs.is_some_and(|m| m.muted),
-                        "mute",
-                    );
                 }
-                r.group("사용량 분석 · 전체 공통", "Usage analytics · all services");
-                self.analytics_only(r);
             }
-            r.group("최근 측정", "Latest readings");
-            if let Some(row) = snapshot.providers.iter().find(|s| s.id == *id) {
-                self.limits(r, row, now);
-                if self.paths.profile == Profile::Mac {
-                    self.limit_schedule(r, id, service, now);
+            if !local || self.prefs.allows_limits(id) || self.paths.profile != Profile::Mac {
+                r.group("최근 측정", "Latest readings");
+                if let Some(row) = snapshot.providers.iter().find(|s| s.id == *id) {
+                    self.limits(r, row, now);
+                    if self.paths.profile == Profile::Mac {
+                        self.limit_schedule(r, id, service, now);
+                    }
+                    self.recovery_controls(r, service, row, now);
                 }
-                self.recovery_controls(r, service, row, now);
             }
             if let Some(code) = service.failure {
                 let tip = if id == "fireworks" && code == Failure::NeedsAuth {
@@ -1295,18 +991,35 @@ impl App {
                     self.text("비용 발생 가능", "May incur charges"),
                     "paid",
                 );
-            } else {
+            } else if !local_mac
+                || self.prefs.collects(id)
+                || self.prefs.allows_limits(id)
+                || self.can_refresh_history(id)
+            {
                 r.cmd("지금 새로고침", "Refresh now", "", "retry");
             }
             if self.paths.profile == Profile::Windows {
                 self.provider_order(r, id);
             }
         } else {
-            let detail = if local_source(id).is_some() {
-                self.text(
-                    "이 기기의 로그와 계정 한도를 확인합니다.",
-                    "Read local usage logs and account limits.",
-                )
+            if choice {
+                r.group("연결 방식", "Connection options");
+                r.row(
+                    self.text("기기 사용량만", "Device usage only"),
+                    self.connection_detail(
+                        self.text(
+                            "계정 한도 조회는 나중에 켤 수 있습니다.",
+                            "You can turn on account limits later.",
+                        )
+                        .into(),
+                    ),
+                    Some(Action::Command(format!("connect-device/{id}"))),
+                );
+            }
+            let detail = if choice {
+                guide.as_str()
+            } else if local_source(id).is_some() {
+                self.local_connection_detail(id, self.prefs.allows_limits(id))
             } else if desc.paid {
                 self.text(
                     "유료 확인은 별도 동의 후 1회만 실행합니다.",
@@ -1316,176 +1029,91 @@ impl App {
                 self.text("읽기 전용 조회", "Read-only monitoring")
             };
             r.row(
-                self.text("연결", "Connect"),
-                detail,
+                if choice {
+                    self.text("기기 사용량과 계정 한도", "Device usage and account limits")
+                } else {
+                    self.text("연결", "Connect")
+                },
+                self.connection_detail(detail.into()),
                 Some(Action::Connect(id.clone())),
             );
+            if self.can_choose_discovery(id) {
+                r.toggle(
+                    "이 Mac에서 자동 감지",
+                    "Detect automatically on this Mac",
+                    self.may_detect_new(id),
+                    &format!("auto-detect/{id}"),
+                );
+            }
         }
-        if id == "codex"
-            && self.services.contains_key(id)
-            && prefs.is_some_and(|m| !m.paused)
-            && !self.login_cleanup.pauses(id)
-        {
-            r.group("계정 이력 · 선택 사항", "Account history · optional");
-            let enabled = self.services[id].account_consent;
-            r.toggle(
-                "ChatGPT 계정 이력 조회",
-                "Read ChatGPT account history",
-                enabled,
-                "history-consent",
-            );
-            if enabled && self.paths.profile == Profile::Mac {
-                r.cmd(
-                    "계정 이력 확인 주기",
-                    "Account history interval",
-                    self.text(
-                        "수동 모드에서는 자동 확인하지 않습니다.",
-                        "Automatic checks pause in Manual mode.",
-                    ),
-                    "history-interval",
-                );
-                let ready = prefs.is_some_and(|m| {
-                    m.fields.contains("profile_token") && m.fields.contains("profile_account")
-                });
-                let busy = self.services[id].account_job.busy();
-                let limited = self
-                    .history_limited_until
-                    .is_some_and(|t| Instant::now() < t);
-                let detail = if limited {
-                    self.text(
-                        "요청 제한 · 잠시 후 다시 시도하세요.",
-                        "Rate limited · try again later.",
-                    )
-                } else if busy {
-                    self.text("확인 중…", "Checking…")
-                } else if !ready {
-                    self.text(
-                        "아래 두 설정을 먼저 저장하세요.",
-                        "Save both settings below first.",
-                    )
-                } else {
-                    self.text(
-                        "기기 기록과 한도는 바뀌지 않습니다.",
-                        "Leaves device history and limits unchanged.",
-                    )
-                };
-                if ready && !busy && !limited {
-                    r.cmd(
-                        "지금 계정 이력 확인",
-                        "Refresh account history",
-                        detail,
-                        "history-refresh",
-                    );
-                } else {
-                    r.info("계정 이력 확인", "Account history refresh", detail);
-                }
-            }
-            if enabled
-                || prefs.is_some_and(|m| {
-                    m.fields.contains("profile_token") || m.fields.contains("profile_account")
-                })
-            {
-                r.info(
-                    "기기 기록과 별도의 선택 항목",
-                    "Separate from local usage",
-                    self.text(
-                        "승인한 계정의 서버 통계만 메모리에 표시합니다. 해제 시 지웁니다.",
-                        "Server statistics remain in memory only. Turning this off clears them.",
-                    ),
-                );
-                for (field, ko, en) in [
-                    (
-                        "profile_token",
-                        "승인된 계정 API 토큰",
-                        "Authorized account API token",
-                    ),
-                    ("profile_account", "계정 ID", "Account ID"),
-                ] {
-                    let saved = prefs.is_some_and(|m| m.fields.contains(field));
-                    r.cmd(
-                        ko,
-                        en,
-                        if saved {
-                            self.text("보관소에 저장됨", "Saved in credential store")
-                        } else {
-                            self.text("미설정", "Not configured")
-                        },
-                        format!("set/{field}"),
-                    );
-                    if saved {
-                        r.cmd(
-                            "설정 지우기",
-                            "Remove setting",
-                            if self.prefs.ko { ko } else { en },
-                            format!("erase/{field}"),
-                        );
-                    }
-                }
-            }
+        if local_tool {
+            r.group("추가 설정", "More options");
+        }
+        if !self.catalog.focus_history {
+            self.history_settings(r, id);
         }
         if self.paths.profile != Profile::Mac {
             self.account_rows(r, id);
         }
         if id == "claude" {
-            r.group("Claude Code 연동", "Claude Code integration");
-            if self.paths.profile == Profile::Mac {
-                r.info("Claude Desktop", "Claude Desktop", self.text(
-                    "Claude Code와 별도로 로그인합니다. 현재 두 계정이 같은지 확인할 수 없습니다.",
-                    "Claude Desktop signs in separately. We cannot verify whether the accounts match."
-                ));
-            }
-            r.cmd(
-                "Claude 상태 줄 연결",
-                "Connect status line",
-                self.text(
-                    "기존 상태 줄이 있으면 먼저 확인합니다.",
-                    "Keeps existing edits.",
-                ),
-                "claude-hook",
-            );
-            r.cmd(
-                "기존 상태 줄 교체",
-                "Replace existing status line",
-                self.text("확인 후 변경", "Requires confirmation"),
-                "claude-replace",
-            );
-            r.cmd(
-                "상태 줄 연결 해제",
-                "Disconnect status line",
-                self.text(
-                    "상태 줄만 해제합니다. 모니터링과 기존 기록은 유지됩니다.",
-                    "Disconnect only the status line. Keep monitoring and history.",
-                ),
-                "claude-remove",
-            );
+            self.claude_status_line_rows(r, local_mac);
         }
         if local_source(id).is_some() && self.services.contains_key(id) {
             if self.paths.profile != Profile::Mac {
                 r.group("분석 표시 · 전체 공통", "Analytics display · all services");
                 self.analysis_preferences(r);
             }
-            r.group("기기 기록 · 이 서비스", "Device history · this service");
-            if self.paths.profile == Profile::Mac {
-                r.row(
-                    self.text("기기 기록 진단", "Device diagnostics"),
-                    self.stats
-                        .get(id)
-                        .map(|stats| self.device_summary(stats))
-                        .unwrap_or_else(|| self.text("수집 확인 전", "No scan yet").into()),
-                    Some(Action::OpenSection(Section::Diagnostics)),
-                );
-            }
-            self.rebuild_row(r, id, false);
-            if !self.clear_pending(id) {
-                r.cmd(
-                    "기기 기록 지우기",
-                    "Clear device history",
-                    desc.display_name(),
-                    format!("clear/{id}"),
-                );
+            let summary = self
+                .stats
+                .get(id)
+                .map(|stats| self.device_summary(stats))
+                .unwrap_or_else(|| self.text("수집 확인 전", "No scan yet").into());
+            if !local_mac
+                || self.clear_pending(id)
+                || self.disclosure(
+                    r,
+                    "storage",
+                    "기기 기록 관리",
+                    "Manage device history",
+                    &summary,
+                )
+            {
+                r.group("기기 기록 · 이 서비스", "Device history · this service");
+                if self.paths.profile == Profile::Mac {
+                    r.row(
+                        self.text("기기 기록 진단", "Device diagnostics"),
+                        summary,
+                        Some(Action::OpenSection(Section::Diagnostics)),
+                    );
+                }
+                self.rebuild_row(r, id, false);
+                if !self.clear_pending(id) {
+                    r.cmd(
+                        "기기 기록 지우기",
+                        "Clear device history",
+                        desc.display_name(),
+                        format!("clear/{id}"),
+                    );
+                }
             }
         }
-        if !desc.fields.is_empty() {
+        if local_mac
+            && !self.disclosure(
+                r,
+                "connection",
+                "연결 관리",
+                "Manage connection",
+                self.text(
+                    "연결 정보, 표시 순서, 모니터링 해제",
+                    "Connection details, order and disconnect",
+                ),
+            )
+        {
+            return;
+        }
+        if local_tool && id == "codex" && desc.fields.as_slice() == ["codex_path"] {
+            self.codex_cli_rows(r, local_mac);
+        } else if !desc.fields.is_empty() {
             r.group("연결 설정", "Connection");
             self.report_hint(r, desc);
             if self.paths.profile == Profile::Mac {
@@ -1505,30 +1133,30 @@ impl App {
                     "edit-connection",
                 );
             }
-        }
-        let mut fields = desc.fields.iter().collect::<Vec<_>>();
-        fields.sort_by_key(|key| !providers::connection::destination(id, key));
-        for key in fields {
-            let saved = prefs.is_some_and(|m| m.fields.contains(key));
-            let name = self.field_name(id, key);
-            r.row(
-                &name,
-                if saved {
-                    self.text("보관소에 저장됨", "Saved in credential store")
-                } else if self.paths.profile == Profile::Mac {
-                    self.field_role(desc, key)
-                } else {
-                    self.text("설정", "Configure")
-                },
-                Some(Action::Command(format!("set/{key}"))),
-            );
-            if saved {
-                r.cmd(
-                    "설정 지우기",
-                    "Remove setting",
-                    name,
-                    format!("erase/{key}"),
+            let mut fields = desc.fields.iter().collect::<Vec<_>>();
+            fields.sort_by_key(|key| !providers::connection::destination(id, key));
+            for key in fields {
+                let saved = prefs.is_some_and(|m| m.fields.contains(key));
+                let name = self.field_name(id, key);
+                r.row(
+                    &name,
+                    if saved {
+                        self.text("보관소에 저장됨", "Saved in credential store")
+                    } else if self.paths.profile == Profile::Mac {
+                        self.field_role(desc, key)
+                    } else {
+                        self.text("설정", "Configure")
+                    },
+                    Some(Action::Command(format!("set/{key}"))),
                 );
+                if saved {
+                    r.cmd(
+                        "설정 지우기",
+                        "Remove setting",
+                        name,
+                        format!("erase/{key}"),
+                    );
+                }
             }
         }
         if self.services.contains_key(id) {
@@ -1546,6 +1174,133 @@ impl App {
             );
         }
     }
+    fn history_settings(&self, r: &mut Rows, id: &str) {
+        let local_mac = self.paths.profile == Profile::Mac;
+        let prefs = self.prefs.monitors.get(id);
+        if id == "codex"
+            && self.services.contains_key(id)
+            && prefs.is_some_and(|m| !m.paused)
+            && !self.login_cleanup.pauses(id)
+        {
+            let enabled = self.services[id].account_consent;
+            if !local_mac
+                || self.catalog.focus_history
+                || enabled
+                || prefs.is_some_and(|m| {
+                    m.fields.contains("profile_token") || m.fields.contains("profile_account")
+                })
+                || self.disclosure(
+                    r,
+                    "history",
+                    "ChatGPT 계정 이력",
+                    "ChatGPT account history",
+                    self.text(
+                        "선택 사항 · 계정 전체의 사용 기록",
+                        "Optional · usage across the account",
+                    ),
+                )
+            {
+                if !local_mac || self.catalog.focus_history || enabled {
+                    r.group("계정 이력 · 선택 사항", "Account history · optional");
+                }
+                r.toggle(
+                    "ChatGPT 계정 이력 조회",
+                    "Read ChatGPT account history",
+                    enabled,
+                    "history-consent",
+                );
+                if enabled && self.paths.profile == Profile::Mac {
+                    r.cmd(
+                        "계정 이력 확인 주기",
+                        "Account history interval",
+                        self.text(
+                            "수동 모드에서는 자동 확인하지 않습니다.",
+                            "Automatic checks pause in Manual mode.",
+                        ),
+                        "history-interval",
+                    );
+                    let ready = prefs.is_some_and(|m| {
+                        m.fields.contains("profile_token") && m.fields.contains("profile_account")
+                    });
+                    let busy = self.services[id].account_job.busy();
+                    let limited = self
+                        .history_limited_until
+                        .is_some_and(|t| Instant::now() < t);
+                    let detail = if limited {
+                        self.text(
+                            "요청 제한 · 잠시 후 다시 시도하세요.",
+                            "Rate limited · try again later.",
+                        )
+                    } else if busy {
+                        self.text("확인 중…", "Checking…")
+                    } else if !ready {
+                        self.text(
+                            "아래 두 설정을 먼저 저장하세요.",
+                            "Save both settings below first.",
+                        )
+                    } else {
+                        self.text(
+                            "기기 기록과 한도는 바뀌지 않습니다.",
+                            "Leaves device history and limits unchanged.",
+                        )
+                    };
+                    if ready && !busy && !limited {
+                        r.cmd(
+                            "지금 계정 이력 확인",
+                            "Refresh account history",
+                            detail,
+                            "history-refresh",
+                        );
+                    } else {
+                        r.info("계정 이력 확인", "Account history refresh", detail);
+                    }
+                }
+                if enabled
+                    || prefs.is_some_and(|m| {
+                        m.fields.contains("profile_token") || m.fields.contains("profile_account")
+                    })
+                {
+                    r.info(
+                    "기기 기록과 별도의 선택 항목",
+                    "Separate from local usage",
+                    self.text(
+                        "승인한 계정의 서버 통계만 메모리에 표시합니다. 해제 시 지웁니다.",
+                        "Server statistics remain in memory only. Turning this off clears them.",
+                    ),
+                );
+                    for (field, ko, en) in [
+                        (
+                            "profile_token",
+                            "승인된 계정 API 토큰",
+                            "Authorized account API token",
+                        ),
+                        ("profile_account", "계정 ID", "Account ID"),
+                    ] {
+                        let saved = prefs.is_some_and(|m| m.fields.contains(field));
+                        r.cmd(
+                            ko,
+                            en,
+                            if saved {
+                                self.text("보관소에 저장됨", "Saved in credential store")
+                            } else {
+                                self.text("미설정", "Not configured")
+                            },
+                            format!("set/{field}"),
+                        );
+                        if saved {
+                            r.cmd(
+                                "설정 지우기",
+                                "Remove setting",
+                                if self.prefs.ko { ko } else { en },
+                                format!("erase/{field}"),
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     fn provider_order(&self, r: &mut Rows, id: &str) {
         let prefs = self.prefs.monitors.get(id);
         if self.paths.profile == Profile::Windows || local_source(id).is_none() {
@@ -1937,16 +1692,10 @@ impl App {
         )
     }
 
-    fn diagnostics(&self, r: &mut Rows, snapshot: &Snapshot) {
-        let p = &self.prefs;
-        r.group("로그와 내보내기", "Logs and export");
-        r.cmd(
-            "로그 폴더 열기",
-            "Open log folder",
-            "Diagnostics",
-            "open-log",
-        );
-        if self.paths.profile == Profile::Mac {
+    fn diagnostic_tools(&self, r: &mut Rows) {
+        let mac = self.paths.profile == Profile::Mac;
+        if mac {
+            r.group("CLI 및 위젯", "CLI and widgets");
             let name = self.paths.home.join(".local/bin/coderim-preview");
             let linked = fs::read_link(name)
                 .is_ok_and(|target| target == self.paths.helper("coderim-preview"));
@@ -1956,6 +1705,27 @@ impl App {
             } else {
                 r.cmd("CLI 설치", "Install CLI", path, "cli");
             }
+        } else {
+            r.group("로그와 내보내기", "Logs and export");
+            r.cmd(
+                "로그 폴더 열기",
+                "Open log folder",
+                "Diagnostics",
+                "open-log",
+            );
+            r.info(
+                "설치 프로그램에서 PATH에 추가",
+                "Add to PATH in the installer",
+                "coderim-preview doctor",
+            );
+            self.diagnostic_rows(r);
+        }
+        r.info(
+            "CLI 내보내기 시각",
+            "CLI snapshot exported",
+            self.time(self.published),
+        );
+        if mac {
             r.info(
                 "위젯 추가",
                 "Add a widget",
@@ -1964,52 +1734,82 @@ impl App {
                     "Control-click the desktop, choose Edit Widgets and search for CodeRim.",
                 ),
             );
-        } else {
-            r.info(
-                "설치 프로그램에서 PATH에 추가",
-                "Add to PATH in the installer",
-                "coderim-preview doctor",
-            );
+            r.group("진단 로그 및 파일", "Diagnostic logs and files");
+            self.diagnostic_rows(r);
         }
-        self.diagnostic_rows(r);
-        r.info(
-            "CLI 내보내기 시각",
-            "CLI snapshot exported",
-            self.time(self.published),
-        );
         r.info(
             "이 기기의 데이터 위치",
             "Local data location",
             self.paths.root.display().to_string(),
         );
+    }
+
+    fn pending_deletion(&self, r: &mut Rows, id: &str) {
+        let name = contract::provider(id).map_or(id, |p| p.display_name());
+        if self.clearing.contains(id) {
+            r.info("로컬 기록 삭제 중", "Clearing local history", name);
+        } else {
+            r.cmd(
+                "중단된 기록 삭제 재시도",
+                "Retry interrupted deletion",
+                name,
+                format!("clear/{id}"),
+            );
+        }
+    }
+
+    fn diagnostics(&self, r: &mut Rows, snapshot: &Snapshot) {
+        let mac = self.paths.profile == Profile::Mac;
+        if self.pending_writes.any() {
+            r.group("저장 대기 중", "Save pending");
+            let detail = if self.pending_writes.snapshot() {
+                self.text(
+                    "CLI나 위젯에 이전 값이 남을 수 있습니다. 저장 공간과 쓰기 권한을 확인하세요.",
+                    "The CLI or widgets may show older values. Check free space and write access.",
+                )
+            } else {
+                self.text(
+                    "알림 상태를 저장하지 못했습니다. 저장 공간과 쓰기 권한을 확인하세요.",
+                    "Could not save alert state. Check free space and write access.",
+                )
+            };
+            r.cmd("로컬 파일", "Local files", detail, "retry-exports");
+        }
+        if mac {
+            r.group("기록 관리", "Manage history");
+            self.migration_rows(r);
+        } else {
+            self.diagnostic_tools(r);
+        }
         r.group("서비스별 기기 기록", "Device history by provider");
-        for id in &p.ordered {
+        for id in &self.prefs.ordered {
             let Some(source) = local_source(id) else {
                 continue;
             };
-            if self.paths.profile == Profile::Mac {
-                let expanded = self.inspection.expanded.contains(id) || self.clear_pending(id);
+            let expanded = !mac || self.inspection.expanded.contains(id);
+            if mac && self.clear_pending(id) {
+                self.pending_deletion(r, id);
+                continue;
+            }
+            if mac {
                 let cmd = if expanded {
                     "records-collapse"
                 } else {
                     "records-expand"
                 };
+                let name = contract::provider(id).map_or(id.as_str(), |p| p.display_name());
                 r.cmd(
-                    id,
-                    id,
+                    name,
+                    name,
                     self.stats
                         .get(id)
                         .map(|s| self.device_summary(s))
                         .unwrap_or_else(|| self.text("수집 확인 전", "No scan yet").into()),
                     format!("{cmd}/{id}"),
                 );
-                if !expanded {
-                    self.rebuild_row(r, id, true);
-                    continue;
-                }
             }
             if let Some(stats) = self.stats.get(id) {
-                if self.paths.profile != Profile::Mac {
+                if !mac {
                     r.row(id, self.device_summary(stats), None);
                 }
                 if stats.unavailable > 0 {
@@ -2026,15 +1826,9 @@ impl App {
                         ),
                     );
                 }
-                let time = |ms: Option<i64>| {
-                    self.time(ms.and_then(|v| Timestamp::from_millisecond(v).ok()))
-                };
-                r.info(
-                    "첫 기록 · 마지막 기록",
-                    "First · latest",
-                    format!("{} · {}", time(stats.first_ms), time(stats.latest_ms)),
-                );
-                if self.paths.profile == Profile::Mac {
+                // Source health stays visible even when the user hides the
+                // event range, log paths and history deletion controls.
+                if mac {
                     let local = snapshot
                         .providers
                         .iter()
@@ -2060,25 +1854,40 @@ impl App {
                         );
                     }
                 }
+                if expanded {
+                    let time = |ms: Option<i64>| {
+                        self.time(ms.and_then(|v| Timestamp::from_millisecond(v).ok()))
+                    };
+                    r.info(
+                        "첫 기록 · 마지막 기록",
+                        "First · latest",
+                        format!("{} · {}", time(stats.first_ms), time(stats.latest_ms)),
+                    );
+                }
             }
-            for path in self
+            if !expanded {
+                if self.rebuild_state(id) != diagnostics::Rebuild::Ready {
+                    self.rebuild_row(r, id, true);
+                }
+                continue;
+            }
+            let paths = self
                 .observed_paths(source)
                 .into_iter()
                 .flat_map(|p| p.folders(source))
-            {
-                r.info("원본 위치", "Log source", path.display().to_string());
+                .map(|path| path.display().to_string());
+            if mac {
+                let locations = paths.collect::<Vec<_>>();
+                if !locations.is_empty() {
+                    r.info("원본 위치", "Log source", locations.join("\n"));
+                }
+            } else {
+                for path in paths {
+                    r.info("원본 위치", "Log source", path);
+                }
             }
-            if self.clearing.contains(id) {
-                r.info("로컬 기록 삭제 중", "Clearing local history", id);
-                continue;
-            }
-            if self.incomplete_clear.contains(id) {
-                r.cmd(
-                    "중단된 기록 삭제 재시도",
-                    "Retry interrupted deletion",
-                    id,
-                    format!("clear/{id}"),
-                );
+            if self.clear_pending(id) {
+                self.pending_deletion(r, id);
                 continue;
             }
             self.rebuild_row(r, id, true);
@@ -2089,10 +1898,14 @@ impl App {
                 format!("clear/{id}"),
             );
         }
-        r.group("이전과 복구", "Migration and recovery");
-        self.migration_rows(r);
-        r.group("분석 표시 · 전체 공통", "Analytics display · all services");
-        self.analysis_preferences(r);
+        if mac {
+            self.diagnostic_tools(r);
+        } else {
+            r.group("이전과 복구", "Migration and recovery");
+            self.migration_rows(r);
+            r.group("분석 표시 · 전체 공통", "Analytics display · all services");
+            self.analysis_preferences(r);
+        }
     }
 
     fn analysis_preferences(&self, r: &mut Rows) {
@@ -2131,6 +1944,20 @@ impl App {
             ("이미지 개수", "Image counts", p.show_images, "images"),
         ] {
             r.toggle(ko, en, enabled, key);
+            if key == "sessions"
+                && self.paths.profile == Profile::Mac
+                && p.mobile_paired
+                && p.mobile_titles
+            {
+                r.info(
+                    "iPhone 작업 제목",
+                    "Task titles on iPhone",
+                    self.text(
+                        "세션 표시를 켜면 연결된 iPhone에 작업 제목도 공유됩니다.",
+                        "Showing sessions also shares task titles with your paired iPhone.",
+                    ),
+                );
+            }
         }
     }
     fn authorization_row(&self, r: &mut Rows) {
@@ -2189,23 +2016,40 @@ impl App {
     }
 
     fn information(&self, r: &mut Rows) {
+        let mac = self.paths.profile == Profile::Mac;
+        let version = env!("CARGO_PKG_VERSION");
+        let arch = std::env::consts::ARCH;
         r.group("앱", "Application");
         r.info(
             "CodeRim 시험판",
             "CodeRim Preview",
-            format!("{} · {}", env!("CARGO_PKG_VERSION"), std::env::consts::ARCH),
+            if mac {
+                format!(
+                    "{version} · {} {} · {arch}",
+                    self.text("빌드", "Build"),
+                    diagnostics::apple_build()
+                )
+            } else {
+                format!("{version} · {arch}")
+            },
         );
-        if self.paths.profile == Profile::Mac {
-            r.info("빌드 번호", "Build number", diagnostics::apple_build());
-            r.info("채널", "Channel", self.update_channel());
-        }
         r.row(
             self.text("업데이트 확인", "Check for updates"),
-            "",
+            if mac { self.update_channel() } else { "" },
             Some(Action::CheckUpdates),
         );
-        r.cmd("프로젝트", "Project", "GitHub · dlfkdLR/CodeRim", "project");
-        r.group("프로젝트", "Project");
+        if mac {
+            r.group("프로젝트", "Project");
+            r.cmd(
+                "GitHub 저장소",
+                "GitHub repository",
+                "dlfkdLR/CodeRim",
+                "project",
+            );
+        } else {
+            r.cmd("프로젝트", "Project", "GitHub · dlfkdLR/CodeRim", "project");
+            r.group("프로젝트", "Project");
+        }
         r.cmd("버전 기록", "Releases", "", "releases");
         r.cmd("라이선스", "License", "MIT", "licenses");
         r.info(
@@ -2213,7 +2057,8 @@ impl App {
             "Pricing catalog",
             coderim_domain::pricing::VERSION,
         );
-        if self.paths.profile == Profile::Mac {
+        if mac {
+            r.group("고지 사항", "Notices");
             r.info(
                 "제작에 참고한 프로젝트",
                 "Acknowledgements",
