@@ -91,6 +91,9 @@ document.querySelector('iframe').onload = () => {
 
 PREVIEW = r'''<!doctype html><meta charset="utf-8"><pre id="result">RUNNING</pre>
 <iframe src="/preview.html?lang=ko" width="390" height="844"></iframe>
+<!-- Hold the outer load event until the frame finishes async Wasm startup.
+     Chrome --dump-dom does not wait for promises returned by onload. -->
+<img hidden alt="" src="/__preview_pending__">
 <script>
 document.querySelector('iframe').onload = async () => {
   try {
@@ -140,6 +143,7 @@ document.querySelector('iframe').onload = async () => {
     assert(d.documentElement.lang === 'ko' && $('#stable').href.endsWith('index.html?lang=ko#download'), 'back to Korean');
     document.querySelector('#result').textContent = 'PASS';
   } catch (error) { document.querySelector('#result').textContent = 'FAIL ' + error.stack; }
+  finally { await fetch('/__preview_complete__'); }
 };
 </script>'''
 
@@ -175,11 +179,20 @@ window.onload = () => {
 };
 </script>'''
 FIXTURES = {'/__language_test__': FIXTURE, '/__preview_test__': PREVIEW, '/__static_test__': STATIC}
+preview_complete = threading.Event()
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
-        if self.path in FIXTURES:
+        if self.path in ('/__preview_pending__', '/__preview_complete__'):
+            if self.path == '/__preview_complete__':
+                preview_complete.set()
+            else:
+                # A hung frame must still fail the normal PASS assertion.
+                preview_complete.wait(timeout=15)
+            self.send_response(204)
+            self.end_headers()
+        elif self.path in FIXTURES:
             self.send_response(200)
             self.send_header('Content-Type', 'text/html; charset=utf-8')
             self.end_headers()
@@ -201,7 +214,8 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         with tempfile.TemporaryDirectory(prefix='coderim-site-test-') as profile:
             result = subprocess.run([
                 chrome, '--headless', '--disable-gpu', '--no-first-run',
-                f'--user-data-dir={profile}', '--dump-dom', '--virtual-time-budget=3000',
+                f'--user-data-dir={profile}', '--dump-dom',
+                *([] if name == 'preview' else ['--virtual-time-budget=3000']),
                 f'http://127.0.0.1:{server.server_port}/__{name}_test__',
             ], capture_output=True, text=True, timeout=30, check=True)
         outcome = re.search(r'<pre id="result">(.*?)</pre>', result.stdout, flags=re.S)
